@@ -60,13 +60,14 @@ public sealed class VolcanoFrozenLodSourceDiagnostic(ITestOutputHelper output)
             var generated = LodRegion.BuildMeshData(Level, RegionX, RegionZ,
                 source: GeneratedWorldSource.Instance);
             generatedCompleted++;
-            // The crater floor is solid rock now: no lava sheet at the dungeon's lip.
+            // The crater floor is solid rock now: no lava sheet over the throat, at the funnel's bottom.
             var floorTop = TopQuadAt(generated, spec, LocalPatchX, LocalPatchZ);
             generatedQuads++;
+            const int throatTop = 151 - WorldGenerationConfig.VolcanoFunnelDepth;
             Assert.All(floorTop, v =>
             {
                 Assert.NotEqual(lavaTile, v.Layer);
-                Assert.InRange(v.Position.Y, 151 - spec.CellSize, 151);
+                Assert.InRange(v.Position.Y, throatTop - spec.CellSize, throatTop + 1);
                 Assert.NotEqual((uint)253, v.PackedColor >> 24);
             });
 

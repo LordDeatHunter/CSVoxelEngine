@@ -54,6 +54,8 @@ public sealed class VolcanoSiteLocatorDiagnostic
                     var (entrance, exit) = VolcanoDungeons.Ends(site, index);
                     Console.Error.WriteLine($"S5A_DUNGEON index={index} entrance={RampCell(site, entrance)} exit={RampCell(site, exit)}");
                 }
+                Console.Error.WriteLine($"S5A_ARENA opening={VolcanoArena.OpeningCell(site)} chest={VolcanoArena.ChestCellOf(site)} " +
+                    $"landing={RampCell(site, VolcanoArena.LandingU(site))}");
                 foreach (var (cx, cy, cz, facing) in VolcanoDungeons.Chests(site))
                     Console.Error.WriteLine($"S5A_CHEST chest=({cx},{cy},{cz}) facing={facing} " +
                         $"tier={ChestProfile.TierOf(VolcanoShaft.ChestStateAt(site, cx, cy, cz))}");

@@ -1,5 +1,4 @@
 using System;
-using VoxelEngine.Content.Blocks;
 
 namespace VoxelEngine.WorldGen.Volcanoes;
 
@@ -12,8 +11,8 @@ namespace VoxelEngine.WorldGen.Volcanoes;
 /// the floor under it (no daylight reaches below the throat). The top turn has no ceiling, so the hole is as wide as the
 /// throat; a room off its first turn holds a waystone. Every few turns the groove is filled solid and the way on runs
 /// through a cave mini-dungeon outside the throat (<see cref="VolcanoDungeons"/>); inside the chamber the ramp goes on as
-/// a floating ledge down to the arena disc in the lava. Every function is a pure function of the site and the cell, so
-/// the point query (<see cref="VolcanoShape.Classify"/>) equals the stamp.
+/// a floating ledge down onto the boss platform over the lava (<see cref="VolcanoArena"/>). Every function is a pure
+/// function of the site and the cell, so the point query (<see cref="VolcanoShape.Classify"/>) equals the stamp.
 /// </summary>
 internal static class VolcanoShaft
 {
@@ -29,7 +28,6 @@ internal static class VolcanoShaft
     private const int RoomDepth = WorldGenerationConfig.VolcanoWaystoneRoomDepth;
     private const int RoomHalfWidth = WorldGenerationConfig.VolcanoWaystoneRoomHalfWidth;
     private const int RoomHeight = WorldGenerationConfig.VolcanoWaystoneRoomHeight;
-    private const int ArenaRadius = WorldGenerationConfig.VolcanoArenaRadius;
 
     /// <summary>The farthest any shaft cell (a dungeon passage's outer lining) lies from the axis, per horizontal axis.</summary>
     internal const int Reach = VolcanoDungeons.Reach;
@@ -107,47 +105,27 @@ internal static class VolcanoShaft
         return lip && groove <= 1 ? VolcanoCell.Wall : VolcanoCell.None;
     }
 
-    /// <summary>A cell inside the chamber's ellipsoid: lava round the arena disc up to the lava surface, the disc
-    /// itself solid, and above it air but for the ramp's floating ledge (its floor and the block under it, railed on
-    /// its lip).</summary>
+    /// <summary>A cell inside the chamber's ellipsoid: the boss platform (<see cref="VolcanoArena.Cell"/>), lava under it
+    /// up to the lava surface, and above it air but for the ramp's floating ledge (its floor and the block under it,
+    /// railed on its lip), which stops at its last step onto the platform (<see cref="VolcanoArena.LandingU"/>).</summary>
     internal static VolcanoCell ChamberCell(VolcanoSite site, long dx, int y, long dz, long squared)
     {
-        if (y == WorldGenerationConfig.VolcanoChamberLavaSurfaceY + 1)
-        {
-            if (dx == 0 && dz == 0) return VolcanoCell.Heart;
-            if (dx == ArenaChestAlong && dz == 0) return VolcanoCell.Chest;
-        }
-        if (y <= WorldGenerationConfig.VolcanoChamberLavaSurfaceY)
-            return squared <= (long)ArenaRadius * ArenaRadius ? VolcanoCell.Lining : VolcanoCell.Lava;
+        var arena = VolcanoArena.Cell(site, dx, y, dz, squared);
+        if (arena != VolcanoCell.None) return arena;
+        if (y <= WorldGenerationConfig.VolcanoChamberLavaSurfaceY) return VolcanoCell.Lava;
         if (!InRampBand(squared)) return VolcanoCell.Air;
         var phase = Phase(dx, dz);
         var groove = Groove(site, y, phase);
+        // The ramp distance of the surface this cell belongs to, as in RampCell: none of the ledge lies past its landing
+        var surface2 = 2 * y - groove + (groove >= Steps - 2 ? Steps : 0);
+        if (2 * (ThroatTop(site) + 1) - surface2 > VolcanoArena.LandingU(site)) return VolcanoCell.Air;
         var floor = RampFloor(groove, squared, phase);
         if (floor != VolcanoCell.None) return floor;
         return groove >= Steps - 4 ? VolcanoCell.Lining : VolcanoCell.Air;
     }
 
-    // The arena's own chest stands on the disc's +X edge, facing the center
-    private const int ArenaChestAlong = ArenaRadius - 2;
-
-    /// <summary>The cell of the arena's heart, on the disc's center over the lava surface: worldgen's burning
-    /// <c>magma_heart</c> (<see cref="VolcanoCell.Heart"/>) until the boss falls (<c>VolcanoBoss</c>).</summary>
-    internal static (int X, int Y, int Z) HeartCell(VolcanoSite site) =>
-        (site.Deep.AxisX, WorldGenerationConfig.VolcanoChamberLavaSurfaceY + 1, site.Deep.AxisZ);
-
-    /// <summary>The cell of the arena's chest, the deepest tier's, on the disc's +X edge facing the heart.</summary>
-    internal static (int X, int Y, int Z) ArenaChestCell(VolcanoSite site) =>
-        (site.Deep.AxisX + ArenaChestAlong, WorldGenerationConfig.VolcanoChamberLavaSurfaceY + 1, site.Deep.AxisZ);
-
-    /// <summary>Whether a cell lies on the arena: over the disc, in the chamber's air layer right above the lava.</summary>
-    internal static bool InArena(VolcanoSite site, int x, int y, int z)
-    {
-        if (!site.Deep.Exists || y <= WorldGenerationConfig.VolcanoChamberLavaSurfaceY
-            || y > WorldGenerationConfig.VolcanoChamberLavaSurfaceY + Headroom) return false;
-        var dx = (long)x - site.Deep.AxisX;
-        var dz = (long)z - site.Deep.AxisZ;
-        return dx * dx + dz * dz <= (long)ArenaRadius * ArenaRadius;
-    }
+    /// <summary>Whether a standing cell lies on the boss platform (<see cref="VolcanoArena.OnPlatform"/>).</summary>
+    internal static bool InArena(VolcanoSite site, int x, int y, int z) => VolcanoArena.OnPlatform(site, x, y, z);
 
     /// <summary>Whether a cell lies in the volcano dungeon's volume (the shaft, its waystone room and its mini-dungeons,
     /// from the throat down to the chamber's center height): where a target is in the dungeon and other spawners keep out.</summary>
@@ -161,16 +139,13 @@ internal static class VolcanoShaft
     }
 
     /// <summary>The state of the chest at a cell <see cref="VolcanoShape.Classify"/> calls <see cref="VolcanoCell.Chest"/>:
-    /// the arena's (the deepest tier) or a dungeon's (<see cref="VolcanoDungeons.ChestStateAt"/>), 0 where none stands.</summary>
+    /// the arena's (<see cref="VolcanoArena.ChestState"/>) or a dungeon's (<see cref="VolcanoDungeons.ChestStateAt"/>), 0
+    /// where none stands.</summary>
     internal static byte ChestStateAt(VolcanoSite site, int x, int y, int z)
     {
-        if ((x, y, z) == ArenaChestCell(site))
-            return (byte)(FacingToward(-1, 0) | ChestProfile.TierState(WorldGenerationConfig.VolcanoChestTiers - 1));
+        if ((x, y, z) == VolcanoArena.ChestCellOf(site)) return VolcanoArena.ChestState(site);
         return VolcanoDungeons.ChestStateAt(site, x, y, z) ?? 0;
     }
-
-    /// <summary>The engine face index (north -Z 0, south +Z 1, west -X 2, east +X 3) of a cardinal direction.</summary>
-    private static int FacingToward(int x, int z) => x > 0 ? 3 : x < 0 ? 2 : z > 0 ? 1 : 0;
 
     /// <summary>The waystone room's lower waystone cell: on the floor of its back center, off the ramp's first turn on a
     /// hashed cardinal (+Z, -X or -Z, a quarter to three quarters of a turn down).</summary>

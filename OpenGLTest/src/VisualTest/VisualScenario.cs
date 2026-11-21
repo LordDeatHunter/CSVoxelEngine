@@ -276,6 +276,7 @@ public sealed class VisualScenario
                         $"Step {index} (select) needs 'slot' from 1 to {Inventory.SlotCount}."),
             },
             "swaphands" => new VisualStep { Op = "swaphands" },
+            "throw" => new VisualStep { Op = "throw" },
             "panel" => new VisualStep { Op = "panel", On = ReadOpen(element) },
             "tab" => new VisualStep
             {

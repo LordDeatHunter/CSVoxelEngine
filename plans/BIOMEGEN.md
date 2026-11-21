@@ -803,6 +803,10 @@ Owning doc: `docs/agents/biomes.md`.
 groove is blocked and the way on is a cave passage outside the throat (`VolcanoDungeons`), two chest rooms each, the
 dungeon mobs spawning there alone; a waystone room opens off the first turn. Owning doc: `docs/agents/biomes.md`.
 
+**Volcano boss platform (2026-11-21).** The arena disc and its heart block are gone: an X of one-thick arms rises outward
+over the lava round a sunken ring and a lava opening (`VolcanoArena`), where an ember heart thrown in summons the boss.
+Owning doc: `docs/agents/biomes.md`.
+
 Grep `Biome\.` to confirm; at time of writing:
 
 * **Classifier:** `WorldGen/BiomeClassifier.cs` (`Classify`, `DitherBiome`, Dynamic

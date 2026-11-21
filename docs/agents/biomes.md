@@ -121,11 +121,16 @@ over a slab step (`VolcanoDungeons.Chests`); `VolcanoShaft.ChestStateAt` stamps 
 `volcano_supplies`, magmasteel ingots and gear likelier and richer going down, each with a small chance at the boss's
 `ember_heart`), and the one chest per site `VolcanoDungeons.HeartChest` hashes takes its tier plus `VolcanoChestTiers`,
 the `*_heart` twin tables that guarantee the ember heart. The stamp allocates the chunk's state array for a chest. In the
-chamber the ramp goes on as a floating two-thick, railed ledge down to the
-**arena**: a solid disc of `VolcanoArenaRadius` whose top is level with the lava surface
-(Y=-214), source lava filling the ring round it (`VolcanoShaft.InArena`), the burning `magma_heart`
-(`VolcanoCell.Heart`, `VolcanoShaft.HeartCell`) on its center and a deepest-tier locked chest on its +X edge
-facing it (`ArenaChestCell`); the heart is the Magma Tyrant fight's state (see "Volcano dungeon mobs"). Every owned cell,
+chamber the ramp goes on as a floating two-thick, railed ledge down onto the boss **platform** (`VolcanoArena`), which
+no longer reaches down through the pool: source lava fills the chamber up to its surface (Y=-214), and over it stands an X
+of two arms one block thick (`VolcanoArenaArmHalfWidth` either side of their lines, out to `VolcanoArenaRadius`), each
+rising from the center by `VolcanoArenaArmRise` blocks in half-block steps (`ArmSurface2`, slabs on the half steps), round
+a ring of `VolcanoArenaRingRadius` sunk into the lava's surface layer on a floor one block under it, whose middle is a
+lava opening of `VolcanoArenaOpeningRadius` one block deep (`InOpening`): where the boss rises and its summoning item is
+thrown (see "Volcano dungeon mobs"). The X is turned per site so one arm lies under the ledge's last step: the ledge
+stops at `VolcanoArena.LandingU`, the step level with that arm at the band's middle. The deepest-tier locked chest
+stands at the tip of the opposite arm on a full block, facing the center (`ChestCellOf`). `VolcanoShaft.InArena` (the
+platform's standing cells, `OnPlatform`) keeps other spawners out with the rest of the complex. Every owned cell,
 including air, is written and its state reset by `VolcanoStamp` after terrain strata on both
 normal and lake-probe fills; `VolcanoShape.Classify` is the one point query.
 `VolcanoSites.IntersectsOwnedBox` independently rejects underground ruin and waystone boxes
@@ -135,7 +140,8 @@ surface crater guard. The far LOD draws the crater funnel as rock; a heightfield
 hole. `VolcanoShapeTests` (the funnel only falls toward the throat), `VolcanoDeepShapeTests` (a walk from the ramp's top
 step, half a block up or down at a time, reaches the arena only through every dungeon and passes every chest and the
 waystone; the void edge is railed; every chest stands floored facing the axis with one guaranteed heart; owned air,
-dungeons included, is sealed; the pool is sealed) and
+dungeons included, is sealed; the pool is sealed; the platform is one block thick over the lava, rising outward round
+its ring and opening, its chest at an arm's tip) and
 `visual-examples/volcano-shaft.json` (`VOXEL_TIME=294`). `CaveLavaLakes` plans are cleared at `WorldSeed.Apply` and quiesced
 final `EndWorld`, because its seed-only cache key does not carry the profile.
 `CaveLavaLakes.PlanCacheMisses` is a read-only, monotone factory-call diagnostic used to

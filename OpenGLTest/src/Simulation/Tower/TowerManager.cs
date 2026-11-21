@@ -32,9 +32,6 @@ namespace VoxelEngine.Simulation.Tower;
 /// </summary>
 public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerSite?>? findSite = null)
 {
-    /// <summary>The guarded writer past <c>unbreakable</c> on the authoritative side (null on a client's mirror), shared
-    /// with the volcano arena's heart (<c>VolcanoBoss</c>), which writes under the same per-frame budget.</summary>
-    internal TowerBlockWriter? Writer => writer;
 
     private readonly Func<int, int, TowerSite?> _findSite =
         findSite ?? ((x, z) => TowerPlacement.TryFindAt(x, z, out var site) ? site : null);

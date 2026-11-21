@@ -582,8 +582,8 @@ public static class MobConfig
     public const float AshcallerBoltKnockbackSpeed = 2f;
     public const float AshcallerBoltBurnScale = 0.5f;
 
-    // The Magma Tyrant: the volcano dungeon's boss, woken on the arena while its heart burns (VolcanoBoss), spawned
-    // MagmaTyrantSpawnOffsetBlocks off the heart. Within MagmaTyrantSlamTriggerReach, off its cooldown, it slams: at the
+    // The Magma Tyrant: the volcano dungeon's boss, rising from the arena's lava opening when an ember heart is thrown in
+    // (VolcanoBoss). Within MagmaTyrantSlamTriggerReach, off its cooldown, it slams: at the
     // melee clip's "impact" every target within MagmaTyrantSlamRadius horizontally whose feet stand within
     // MagmaTyrantSlamHeight of its own takes MagmaTyrantSlamDamage, a heavy shove and burning. Within
     // MagmaTyrantVolleyRange with a clear line, off its own cooldown, it throws a volley: at the throw clip's "release"
@@ -595,7 +595,7 @@ public static class MobConfig
     public const float MagmaTyrantWalkSpeed = 2.4f;
     public const float MagmaTyrantJumpSpeed = 9f;
     public const float MagmaTyrantShoveSpeed = 0.4f;
-    public const float MagmaTyrantSpawnOffsetBlocks = 8f;
+
     public const float MagmaTyrantSlamTriggerReach = 4f;
     public const float MagmaTyrantSlamRadius = 5f;
     public const float MagmaTyrantSlamHeight = 2f;

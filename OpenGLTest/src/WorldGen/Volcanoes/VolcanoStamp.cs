@@ -13,7 +13,7 @@ internal static class VolcanoStamp
     private static readonly ushort Lining = ContentRegistry.RequireBlock("charred_stone").Id;
     private static readonly ushort Magma = ContentRegistry.RequireBlock("magma_block").Id;
     private static readonly ushort Chest = ContentRegistry.RequireBlock("volcanic_chest").Id;
-    private static readonly ushort Heart = ContentRegistry.RequireBlock("magma_heart").Id;
+
     private static readonly ushort Slab = ContentRegistry.RequireBlock("charred_stone_slab").Id;
     private static readonly ushort Wall = ContentRegistry.RequireBlock("charred_stone_wall").Id;
     private static readonly ushort Waystone = ContentRegistry.RequireBlock("waystone_volcano").Id;
@@ -24,6 +24,20 @@ internal static class VolcanoStamp
             (int)WorldGenerationConfig.VolcanoMinSummit - WorldGenerationConfig.VolcanoCraterDrop
                 - WorldGenerationConfig.VolcanoLiningThickness),
         (int)WorldGenerationConfig.VolcanoMaxSummit - WorldGenerationConfig.VolcanoCraterDrop);
+
+    /// <summary>The block an owned cell kind is stamped as.</summary>
+    internal static ushort BlockOf(VolcanoCell kind) => kind switch
+    {
+        VolcanoCell.Lava => LavaBlock,
+        VolcanoCell.Air => BlockType.Air,
+        VolcanoCell.Magma => Magma,
+        VolcanoCell.Chest => Chest,
+        VolcanoCell.Slab => Slab,
+        VolcanoCell.Wall => Wall,
+        VolcanoCell.Waystone => Waystone,
+        VolcanoCell.WaystoneUpper => WaystoneUpper,
+        _ => Lining
+    };
 
     internal static void Stamp(ushort[] blocks, ref byte[]? state, ColumnData column, int x0, int y0, int z0)
     {
@@ -62,19 +76,7 @@ internal static class VolcanoStamp
                 var kind = VolcanoShape.Classify(site, wx, wy, wz, surface);
                 if (kind == VolcanoCell.None) continue;
                 var i = Chunk.Idx(x, wy - y0, z);
-                blocks[i] = kind switch
-                {
-                    VolcanoCell.Lava => LavaBlock,
-                    VolcanoCell.Air => BlockType.Air,
-                    VolcanoCell.Magma => Magma,
-                    VolcanoCell.Chest => Chest,
-                    VolcanoCell.Heart => Heart,
-                    VolcanoCell.Slab => Slab,
-                    VolcanoCell.Wall => Wall,
-                    VolcanoCell.Waystone => Waystone,
-                    VolcanoCell.WaystoneUpper => WaystoneUpper,
-                    _ => Lining
-                };
+                blocks[i] = BlockOf(kind);
                 if (kind == VolcanoCell.Chest)
                 {
                     // The chest's facing and depth tier ride its state byte, so a chunk without one gets one

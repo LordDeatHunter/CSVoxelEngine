@@ -435,8 +435,14 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // How many depth tiers the dungeon chests split the descent into (volcanic_chest's chest.tiers: upper, mid, deep,
     // then the same three again for the one chest per volcano that guarantees the boss's summoning item).
     public const int VolcanoChestTiers = 3;
-    // The boss arena: a solid disc of this radius in the chamber's lava, its top level with the lava surface.
+    // The boss platform (VolcanoArena): an X of arms VolcanoArenaArmHalfWidth either side of their lines reaching
+    // VolcanoArenaRadius out, rising VolcanoArenaArmRise blocks from the center ring (VolcanoArenaRingRadius, sunk into the
+    // lava's surface layer) to their tips; the ring's middle is a lava opening of VolcanoArenaOpeningRadius.
     public const int VolcanoArenaRadius = 34;
+    public const int VolcanoArenaRingRadius = 7;
+    public const int VolcanoArenaOpeningRadius = 3;
+    public const double VolcanoArenaArmHalfWidth = 2.5;
+    public const int VolcanoArenaArmRise = 4;
     public const int VolcanoChamberCenterY = -208;
     public const int VolcanoChamberRadius = 48;
     public const int VolcanoChamberHalfHeight = 24;

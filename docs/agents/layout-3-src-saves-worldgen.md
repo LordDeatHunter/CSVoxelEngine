@@ -168,8 +168,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   spider on the surface and the desert's scorpions; the volcano dungeon's kinds and bolts
         VolcanoShaftSpawns.cs  # who spawns in a volcano's dungeon: InComplex, InDungeon (the mini-dungeons' passages), the
                                #   passage floor search, the kind roll
-        VolcanoBoss.cs         # the arena's fight: wakes the Magma Tyrant while the heart burns, cools it on the kill,
-                               #   calls the knights in
+        VolcanoBoss.cs         # the arena's fight: an ember heart in the lava opening raises the Magma Tyrant; calls
+                               #   the knights in
       TntManager.cs            # owns the live primed TNT: spawns cubes where firestarter
                                #   strikes and blasts light TNT, ticks their fuses
       Tower/                   # the battle tower's simulation, namespace VoxelEngine.Simulation.Tower
@@ -445,9 +445,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         VolcanoSites.cs        # static cached Q0 verdict, exact crater scan and owned-box exclusion
         VolcanoShape.cs        # pure cone height and the integer crater/shaft/chamber classifier (the point query)
         VolcanoShaft.cs        # pure dungeon geometry: open void, half-step ramp groove, railing, magma studs, waystone
-                               #   room, the groove blocked across each mini-dungeon, arena disc
+                               #   room, the groove blocked across each mini-dungeon, the chamber's ledge to its landing
         VolcanoDungeons.cs     # the cave mini-dungeons: blocked ramp spans, corridors, noisy passages and rooms, chests
-        VolcanoCell.cs         # none, lining, lava, magma and owned air classifications
+        VolcanoArena.cs        # the boss platform: the X of rising arms over the lava, the sunken ring and its opening
+        VolcanoCell.cs         # none, lining, lava, magma, chest, slab, wall, waystone halves and owned air
         VolcanoStamp.cs        # normal/probe post-strata owned volume writes and state reset
       Ocean/                   # generated Dynamic ocean rock and water-closed habitat floors; namespace VoxelEngine.WorldGen.Ocean
         OceanHabitatField.cs   # four-corner generated warmth interpolation, fill admission and explicit-input labels

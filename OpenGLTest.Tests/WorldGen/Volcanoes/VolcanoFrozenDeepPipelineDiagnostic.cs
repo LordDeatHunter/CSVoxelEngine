@@ -53,7 +53,8 @@ public sealed class VolcanoFrozenDeepPipelineDiagnostic(ITestOutputHelper output
             Assert.Equal(-7805, site.Deep.AxisZ);
             Assert.Equal(151, site.Floor);
 
-            var outsideOldGuardX = site.Deep.AxisX + 45;
+            // Past the shaft's and its dungeons' reach, inside the chamber's
+            var outsideOldGuardX = site.Deep.AxisX + VolcanoShaft.Reach + 1;
             Assert.True(VolcanoShape.Distance(site, outsideOldGuardX, site.Deep.AxisZ)
                 > site.CraterRadius + WorldGenerationConfig.VolcanoGuard);
             boxEntered++;
@@ -102,7 +103,6 @@ public sealed class VolcanoFrozenDeepPipelineDiagnostic(ITestOutputHelper output
 
             var lava = ContentRegistry.RequireBlock("lava").Id;
             var lining = ContentRegistry.RequireBlock("charred_stone").Id;
-            var magma = ContentRegistry.RequireBlock("magma_block").Id;
             foreach (var (key, snapshot) in snapshots)
             {
                 var (cx, cy, normal) = key;
@@ -120,15 +120,7 @@ public sealed class VolcanoFrozenDeepPipelineDiagnostic(ITestOutputHelper output
                     var kind = VolcanoShape.Classify(site, wx, wy, wz, height);
                     if (kind == VolcanoCell.None) continue;
                     ownedCells++;
-                    Assert.Equal(kind switch
-                    {
-                        VolcanoCell.Lava => lava,
-                        VolcanoCell.Air => BlockType.Air,
-                        VolcanoCell.Magma => magma,
-                        VolcanoCell.Chest => ContentRegistry.RequireBlock("volcanic_chest").Id,
-                        VolcanoCell.Heart => ContentRegistry.RequireBlock("magma_heart").Id,
-                        _ => lining
-                    }, snapshot.Blocks[i]);
+                    Assert.Equal(VolcanoStamp.BlockOf(kind), snapshot.Blocks[i]);
                     Assert.Equal(kind == VolcanoCell.Chest ? VolcanoShaft.ChestStateAt(site, wx, wy, wz) : (byte)0,
                         snapshot.State[i]);
                     if (!normal || !snapshots.TryGetValue((cx, cy, false), out var other)) continue;
@@ -161,10 +153,10 @@ public sealed class VolcanoFrozenDeepPipelineDiagnostic(ITestOutputHelper output
                 AssertCell(snapshots, ax, 64, az, normal, BlockType.Air); anchors++;
                 AssertCell(snapshots, ax + 5, 64, az, normal, BlockType.Air); anchors++;
             }
-            // The arena disc stands in the chamber's lava with open air over it.
-            AssertCell(snapshots, ax, -214, az, false, lining); anchors++;
-            AssertCell(snapshots, ax + 14, -214, az, false, lining); anchors++;
-            AssertCell(snapshots, ax, -213, az, false, ContentRegistry.RequireBlock("magma_heart").Id); anchors++;
+            // The platform's lava opening on the axis, the ring round it on a floor under both.
+            AssertCell(snapshots, ax, -214, az, false, lava); anchors++;
+            AssertCell(snapshots, ax + 5, -214, az, false, lining); anchors++;
+            AssertCell(snapshots, ax, -215, az, false, lining); anchors++;
             Assert.Equal(4, normalCompleted);
             Assert.Equal(8, probeCompleted);
             Assert.Equal(12, snapshots.Count);

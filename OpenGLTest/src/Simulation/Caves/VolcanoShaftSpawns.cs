@@ -11,7 +11,7 @@ namespace VoxelEngine.Simulation.Caves;
 /// Who spawns in a volcano's dungeon (the shaft, its mini-dungeons and the arena, <see cref="VolcanoShaft"/>): only its
 /// own kinds, the <see cref="CinderKnight"/> and the <see cref="Ashcaller"/>, around a target standing anywhere in it,
 /// and only on the floors of its cave mini-dungeons' passages (<see cref="VolcanoDungeons.InPassage"/>), never on the
-/// spiral, in the waystone room or on the arena; every other cave search refuses a floor anywhere in it
+/// spiral, in the waystone room or on the boss platform; every other cave search refuses a floor anywhere in it
 /// (<see cref="MobSpawner.TryFindCaveSpawn"/>). A boss's own calls spawn directly and are not this rule's. A pure
 /// function of the world's volcano sites and the loaded cells. Main thread only.
 /// </summary>
