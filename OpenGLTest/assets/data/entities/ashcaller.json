@@ -1,0 +1,10 @@
+{
+  "name": "Ashcaller",
+  // The volcano dungeon's caster (Ashcaller, a CaveCaster) that lobs burning magma bolts: spawns only in a volcano's
+  // shaft and arena (VolcanoShaftSpawns). The base pool at depth tier 0; CaveDifficulty scales it with the tier it
+  // spawned at. Placeholder model from tools/generate-volcano-mob-models.py (USER_TODO.md)
+  "hp": 50,
+  "immune": ["burning"],
+  "loot": "ashcaller",
+  "model": "assets/models/entity/ashcaller.bbmodel"
+}

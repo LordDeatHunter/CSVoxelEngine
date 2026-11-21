@@ -535,6 +535,53 @@ public static class MobConfig
     public const float CaveMagmabornKnockbackLift = 4f;
     public const float CaveMagmabornBurnScale = 0.5f;
 
+    // --- The volcano dungeon's mobs (CinderKnight, Ashcaller; CaveMobManager through VolcanoShaftSpawns) ---
+    // They spawn only in a volcano's shaft and arena, around a target standing there, on the ramp's floor or the arena
+    // (never in sky light, so the open void's lip counts by block light alone), on the cave mobs' shared spawn turn:
+    // VolcanoSpawnTries random columns VolcanoSpawnMinRadius..VolcanoSpawnMaxRadius from the target, each scanned from
+    // VolcanoSpawnSearchHalfHeight above its feet down twice that. VolcanoAshcallerShare of the spawns are casters, and a
+    // pack holds up to VolcanoPackMaxSize. Their tier is the cave mobs' depth tier (CaveDifficulty), and their base pools
+    // and blows sit above the battle tower's top floors, which come before the dungeon.
+    public const int VolcanoSpawnTries = 20;
+    public const float VolcanoSpawnMinRadius = 8f;
+    public const float VolcanoSpawnMaxRadius = 30f;
+    public const int VolcanoSpawnSearchHalfHeight = 10;
+    public const float VolcanoAshcallerShare = 0.35f;
+    public const int VolcanoPackMaxSize = 2;
+
+    // The cinder knight: an obsidian-armored brute. Like the magmaborn's, its blow lands at the melee clip's "impact"
+    // only on a target still in reach, shoves hard and sets it burning for CinderKnightBurnScale of the effect.
+    public const float CinderKnightHeight = 2.1f;
+    public const float CinderKnightHalfExtent = 0.45f;
+    public const float CinderKnightWalkSpeed = 2.9f;
+    public const float CinderKnightJumpSpeed = 8.5f;
+    public const float CinderKnightShoveSpeed = 1.2f;
+    public const float CinderKnightMeleeReach = 2.4f;
+    public const float CinderKnightStandoffBlocks = 1.5f;
+    public const int CinderKnightMeleeDamage = 18;
+    public const float CinderKnightMeleeCooldownSeconds = 1.6f;
+    public const float CinderKnightKnockbackSpeed = 7f;
+    public const float CinderKnightKnockbackLift = 3.5f;
+    public const float CinderKnightBurnScale = 0.6f;
+
+    // The ashcaller: a robed caster that lobs magma bolts (the shardling's band and aim, under ThrownProjectile.Gravity,
+    // so the band must stay inside the bolt's level range v^2/g). A bolt that touches a target deals AshcallerBoltDamage
+    // and sets it burning for AshcallerBoltBurnScale of the effect's duration.
+    public const float AshcallerHeight = 1.95f;
+    public const float AshcallerHalfExtent = 0.3f;
+    public const float AshcallerWalkSpeed = 2.6f;
+    public const float AshcallerJumpSpeed = 8.5f;
+    public const float AshcallerShoveSpeed = 3f;
+    public const float AshcallerMinRange = 6f;
+    public const float AshcallerMaxRange = 13f;
+    public const float AshcallerFirstCastDelaySeconds = 1f;
+    public const float AshcallerCooldownSeconds = 2.4f;
+    public const float AshcallerCooldownJitter = 0.5f;
+    public const float AshcallerBoltSpeed = 22f;
+    public const int AshcallerBoltDamage = 9;
+    public const float AshcallerBoltKnockbackSpeed = 2f;
+    public const float AshcallerBoltBurnScale = 0.5f;
+
     // --- Skeletons (SkeletonManager, Skeleton; the battle tower) ---
     // Raised only by the tower's bone piles (a forced spawn with the floor's tier), never by a ring, half of them
     // warriors and half archers. A warrior stabs with its copper dagger in melee reach and otherwise closes in; an

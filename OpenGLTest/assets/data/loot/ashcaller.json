@@ -1,0 +1,18 @@
+{
+  // The ashcaller: embers, sometimes a mana draught, and now and then the volcanic key that opens a dungeon chest.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/ember_shard", "weight": 3, "count": { "min": 2, "max": 4 } },
+        { "item": "item/mana_draught", "weight": 1 },
+        { "empty": true, "weight": 1 }
+      ]
+    },
+    {
+      "chance": 0.1,
+      "rolls": 1,
+      "entries": [ { "item": "item/volcanic_key" } ]
+    }
+  ]
+}

@@ -52,6 +52,12 @@
     { "op": "screenshot", "name": "chamber_arena", "hideHud": true },
     { "op": "teleport", "pos": [-15015.5, -200, -7804.5], "yaw": 180, "pitch": -20 },
     { "op": "wait", "seconds": 5 },
-    { "op": "screenshot", "name": "arena_from_the_lava", "hideHud": true }
+    { "op": "screenshot", "name": "arena_from_the_lava", "hideHud": true },
+    // The dungeon's mobs on the arena: a cinder knight and an ashcaller (the creative flyer is no target, so they idle)
+    { "op": "spawn", "entity": "cinder_knight", "pos": [-15048.5, -213, -7801.5] },
+    { "op": "spawn", "entity": "ashcaller", "pos": [-15050.5, -213, -7808.5] },
+    { "op": "teleport", "pos": [-15040.5, -210, -7804.5], "yaw": 180, "pitch": -15 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "dungeon_mobs" }
   ]
 }

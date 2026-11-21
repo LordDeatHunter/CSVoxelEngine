@@ -585,9 +585,15 @@ OpenGLTest/
       CaveMobs/                # the cave sub-biomes' mobs (see "Cave mobs"): the shared base, the three kinds, the depth tier
         CaveMob.cs             # abstract cave mob (a RealmMob): its depth tier, fixed at spawn, and its tier-scaled pool
         CaveDifficulty.cs      # GL-free: the depth tier of a y (TierAt), Clamp, the tier's multiplier (health, damage)
-        Shardling.cs           # the crystal caves' caster: the range band, a cast with a clear line, the release event's shard
+        CaveCaster.cs          # abstract caster: the range band, a cast with a clear line, the release event's missile
+        CasterTuning.cs        # one caster kind's numbers (body, gait, band, cast pace, missile speed and damage)
+        MeleeBrute.cs          # abstract brute: walk in, the melee clip's impact event, a blow with knockback and burning
+        BruteTuning.cs         # one brute kind's numbers (body, gait, reach, blow, knockback, burn share)
+        Shardling.cs           # the crystal caves' caster (a CaveCaster): its shard chills
         Sporeling.cs           # the fungal caves' walker: the melee clip's impact event as a spore burst (InBurst)
-        Magmaborn.cs           # the magma deep's brute: the melee clip's impact event, a burning blow
+        Magmaborn.cs           # the magma deep's brute (a MeleeBrute): a burning blow
+        CinderKnight.cs        # the volcano dungeon's armored brute (a MeleeBrute)
+        Ashcaller.cs           # the volcano dungeon's caster (a CaveCaster): burning magma bolts
       TowerMobs/               # the battle tower's mobs (see "Skeleton" and "Battle tower"): the skeleton, the Skeleton
                                #   King and the floor-tier pile waves and limits
         Skeleton.cs            # the undead archer or warrior (a RealmMob, Role by kind): melee stab or punch at its impact

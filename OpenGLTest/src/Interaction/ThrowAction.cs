@@ -82,6 +82,7 @@ internal sealed class ThrowAction
             AddProjectiles(_caveMobs.Shards);
             AddProjectiles(_caveMobs.Webs);
             AddProjectiles(_caveMobs.Spits);
+            AddProjectiles(_caveMobs.Bolts);
         }
         if (_skeletons != null) AddProjectiles(_skeletons.Arrows);
         if (_kings != null) AddProjectiles(_kings.Bones);

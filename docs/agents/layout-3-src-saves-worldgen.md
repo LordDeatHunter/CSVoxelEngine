@@ -165,7 +165,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         CaveMobManager.cs      # the cave mobs: the shardlings' shards (MobMissiles; damage + frostburn), the spore burst
                                #   (spore), the magmaborn's burning blow, the spiders' venom bite, the scorpion's pinch
                                #   and sting, loot, despawn, the ring spawn by cave biome, roll and tier, the rare night
-                               #   spider on the surface and the desert's scorpions
+                               #   spider on the surface and the desert's scorpions; the volcano dungeon's kinds and bolts
+        VolcanoShaftSpawns.cs  # who spawns in a volcano's dungeon: InDungeon, the dungeon floor search, the kind roll
       TntManager.cs            # owns the live primed TNT: spawns cubes where firestarter
                                #   strikes and blasts light TNT, ticks their fuses
       Tower/                   # the battle tower's simulation, namespace VoxelEngine.Simulation.Tower

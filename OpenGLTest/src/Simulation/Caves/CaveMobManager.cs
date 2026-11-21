@@ -15,8 +15,9 @@ namespace VoxelEngine.Simulation.Caves;
 
 /// <summary>
 /// Owns the cave sub-biomes' mobs (<see cref="Shardling"/>s, <see cref="Sporeling"/>s and <see cref="Magmaborn"/>s),
-/// the <see cref="Spider"/>s that crawl through every cave and the desert's <see cref="Scorpion"/>s, and the crystal
-/// shards the shardlings throw: on the shared
+/// the <see cref="Spider"/>s that crawl through every cave, the desert's <see cref="Scorpion"/>s and a volcano
+/// dungeon's <see cref="CinderKnight"/>s and <see cref="Ashcaller"/>s (spawned only there, <see cref="VolcanoShaftSpawns"/>,
+/// the ashcallers' magma bolts setting a target burning), and the crystal shards the shardlings throw: on the shared
 /// realm frame (<see cref="RealmMobManager{TMob}"/>) it launches a shard at each cast release and chills a target a
 /// shard touches (damage plus <c>frostburn</c>), fills every target inside a sporeling's burst with spores (damage plus
 /// <c>spore</c>), sets a target a magmaborn's blow lands on burning and poisons one a spider bites (<c>venom</c>). It
@@ -43,6 +44,8 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     private readonly EntityType? _spiderType;
     private readonly EntityType? _broodmotherType;
     private readonly EntityType? _scorpionType;
+    private readonly EntityType? _cinderKnightType;
+    private readonly EntityType? _ashcallerType;
     private float _surfaceTimer;
     private float _desertTimer;
     private int _surfaceCursor;
@@ -51,7 +54,9 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     private readonly MobMissiles _shards = new();
     private readonly MobMissiles _webs = new();
     private readonly MobMissiles _spits = new();
+    private readonly MobMissiles _bolts = new();
     private readonly ushort _shardItemId;
+    private readonly ushort _boltItemId;
     private readonly ushort _silkItemId;
     private readonly ushort _stingerItemId;
 
@@ -74,8 +79,13 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     /// </summary>
     public CaveMobManager(EntityType? shardlingType, EntityType? sporelingType, EntityType? magmabornType,
         MobCaps? caps = null, EntityType? spiderType = null, EntityType? broodmotherType = null,
-        EntityType? scorpionType = null) : base(caps)
+        EntityType? scorpionType = null, EntityType? cinderKnightType = null, EntityType? ashcallerType = null)
+        : base(caps)
     {
+        if (cinderKnightType != null) CinderKnight.ValidateContent(cinderKnightType);
+        if (ashcallerType != null) Ashcaller.ValidateContent(ashcallerType);
+        _cinderKnightType = cinderKnightType;
+        _ashcallerType = ashcallerType;
         if (scorpionType != null) Scorpion.ValidateContent(scorpionType);
         _scorpionType = scorpionType;
         if (shardlingType != null) Shardling.ValidateContent(shardlingType);
@@ -91,6 +101,7 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         _shardItemId = ContentRegistry.RequireBlock("crystal_block").Id;
         _silkItemId = ContentRegistry.RequireItem("spider_silk").Id;
         _stingerItemId = ContentRegistry.RequireItem("scorpion_stinger").Id;
+        _boltItemId = ContentRegistry.RequireItem("ember_shard").Id;
     }
 
     /// <summary>Crystal shards in flight; drawn like the player's own throws.</summary>
@@ -101,6 +112,9 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
 
     /// <summary>Scorpions' spat venom in flight; drawn like the player's own throws.</summary>
     public IReadOnlyList<ThrownProjectile> Spits => _spits.Flying;
+
+    /// <summary>Ashcallers' magma bolts in flight; drawn like the player's own throws.</summary>
+    public IReadOnlyList<ThrownProjectile> Bolts => _bolts.Flying;
 
     /// <summary>Test seam: the cave biome of a spawn floor's standing cell; null reads the world's own
     /// (<see cref="MobSpawner.TryFindCaveSpawn"/>'s default).</summary>
@@ -113,6 +127,8 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         : string.Equals(kind, Sporeling.EntityName, StringComparison.OrdinalIgnoreCase) ? MobConfig.CaveSporelingHeight
         : string.Equals(kind, Magmaborn.EntityName, StringComparison.OrdinalIgnoreCase) ? MobConfig.CaveMagmabornHeight
         : string.Equals(kind, Scorpion.EntityName, StringComparison.OrdinalIgnoreCase) ? ScorpionConfig.BodySize
+        : string.Equals(kind, CinderKnight.EntityName, StringComparison.OrdinalIgnoreCase) ? MobConfig.CinderKnightHeight
+        : string.Equals(kind, Ashcaller.EntityName, StringComparison.OrdinalIgnoreCase) ? MobConfig.AshcallerHeight
         : Spider.BodySizeOf(kind);
 
     /// <summary>
@@ -147,6 +163,10 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
             return new Spider(_broodmotherType, position, tier, broodmother: true, spawnIn);
         if (_scorpionType != null && string.Equals(kind, Scorpion.EntityName, StringComparison.OrdinalIgnoreCase))
             return new Scorpion(_scorpionType, position, tier, spawnIn);
+        if (_cinderKnightType != null && string.Equals(kind, CinderKnight.EntityName, StringComparison.OrdinalIgnoreCase))
+            return new CinderKnight(_cinderKnightType, position, tier, spawnIn);
+        if (_ashcallerType != null && string.Equals(kind, Ashcaller.EntityName, StringComparison.OrdinalIgnoreCase))
+            return new Ashcaller(_ashcallerType, position, tier, spawnIn);
         return null;
     }
 
@@ -168,16 +188,18 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         UpdateSurfaceSpawning(deltaTime, chunks, targets, night);
     }
 
-    // A shardling's release launches its shard; a sporeling's burst lands on every non-immune target inside it at
-    // the clip's impact, a magmaborn's blow on every non-immune target still in reach
+    // A caster's release launches its missile (a shardling's shard, an ashcaller's bolt); a sporeling's burst lands on
+    // every non-immune target inside it at the clip's impact, a brute's blow (a magmaborn's, a cinder knight's) on every
+    // non-immune target still in reach
     /// <inheritdoc />
     protected override void Attack(CaveMob mob, IReadOnlyList<IMobTarget> targets)
     {
         switch (mob)
         {
-            case Shardling shardling:
-                if (shardling.TryTakeShotRelease(out var origin, out var velocity))
-                    _shards.Launch(_shardItemId, origin, velocity, shardling.ShardDamage);
+            case CaveCaster caster:
+                if (!caster.TryTakeShotRelease(out var origin, out var velocity)) return;
+                if (caster is Ashcaller) _bolts.Launch(_boltItemId, origin, velocity, caster.ShotDamage);
+                else _shards.Launch(_shardItemId, origin, velocity, caster.ShotDamage);
                 return;
 
             case Sporeling sporeling:
@@ -192,15 +214,16 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
                 }
                 return;
 
-            case Magmaborn brute:
+            case MeleeBrute brute:
                 if (!brute.TryTakeMeleeImpact()) return;
+                var tuning = brute.Tuning;
                 for (var t = 0; t < targets.Count; t++)
                 {
                     var target = targets[t];
-                    if (target.IsImmune || !Magmaborn.InMeleeReach(brute.Position, target.Eye)) continue;
-                    Hit(target, brute.MeleeDamage, brute.Position, MobConfig.CaveMagmabornKnockbackSpeed,
-                        MobConfig.CaveMagmabornKnockbackLift, brute.Type.DisplayName);
-                    StatusEffects.Apply(target, BurningEffect, MobConfig.CaveMagmabornBurnScale);
+                    if (target.IsImmune || !brute.InMeleeReach(brute.Position, target.Eye)) continue;
+                    Hit(target, brute.MeleeDamage, brute.Position, tuning.KnockbackSpeed, tuning.KnockbackLift,
+                        brute.Type.DisplayName);
+                    StatusEffects.Apply(target, BurningEffect, tuning.BurnScale);
                 }
                 return;
 
@@ -254,13 +277,13 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     /// <inheritdoc />
     protected override float ShoveSpeedOf(CaveMob mob) => mob switch
     {
-        Magmaborn => MobConfig.CaveMagmabornShoveSpeed,
-        Sporeling => MobConfig.CaveSporelingShoveSpeed,
+        MeleeBrute brute => brute.Tuning.ShoveSpeed,
+        CaveCaster caster => caster.Tuning.ShoveSpeed,
         CrawlerMob crawler => crawler.ShoveSpeed,
-        _ => MobConfig.CaveShardlingShoveSpeed,
+        _ => MobConfig.CaveSporelingShoveSpeed,
     };
 
-    // Shards chill, webs slow and spat venom poisons
+    // Shards chill, webs slow, spat venom poisons and magma bolts burn
     private void UpdateMissiles(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets)
     {
         UpdateMissiles(_shards, deltaTime, chunks, targets, MobConfig.CaveShardKnockbackSpeed, ChillEffect,
@@ -269,6 +292,8 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
             SpiderConfig.WebSlownessScale, _spiderType?.DisplayName);
         UpdateMissiles(_spits, deltaTime, chunks, targets, ScorpionConfig.SpitKnockbackSpeed, VenomEffect,
             ScorpionConfig.SpitVenomScale, _scorpionType?.DisplayName);
+        UpdateMissiles(_bolts, deltaTime, chunks, targets, MobConfig.AshcallerBoltKnockbackSpeed, BurningEffect,
+            MobConfig.AshcallerBoltBurnScale, _ashcallerType?.DisplayName);
     }
 
     // A missile flies under gravity; any target it touches stops it, and the first non-immune one takes its damage
@@ -287,15 +312,21 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         }
     }
 
-    // Each turn of the shared timer tries the ring round the next target in turn, and only a target standing
-    // underground outside hell is searched around; the floor's cave biome picks the kind and its depth the tier.
+    // Each turn of the shared timer tries the ring round the next target in turn. A target in a volcano's dungeon
+    // gets the dungeon's own kinds; otherwise only a target standing underground outside hell is searched around, the
+    // floor's cave biome picking the kind and its depth the tier.
     private void UpdateSpawning(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets)
     {
         if (_shardlingType == null && _sporelingType == null && _magmabornType == null && _spiderType == null
-            && _scorpionType == null) return;
+            && _scorpionType == null && _cinderKnightType == null && _ashcallerType == null) return;
         if (!TryTakeSpawnTurn(deltaTime, targets, MobConfig.CaveMobSpawnIntervalSeconds, out var target)) return;
 
         var eye = target.Eye;
+        if (VolcanoShaftSpawns.TargetInDungeon(eye))
+        {
+            SpawnInDungeon(chunks, target);
+            return;
+        }
         if (HellGenerator.InHell(MathUtils.FloorToInt(eye.Y - Camera.EyeHeight))) return;
         if (!MobSpawner.TargetUnderground(chunks, eye)) return;
 
@@ -323,6 +354,25 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         {
             if (MobSpawner.TryFindCaveSpawn(chunks, leaderEye, packSearch, Biomes, out var mx, out var my, out var mz,
                     out _))
+                SpawnOnFloor(kind, mx, my, mz, tier);
+        }
+    }
+
+    // A dungeon pack round a target standing in a volcano's dungeon: the roll picks the leader's kind, every mate shares
+    // it and the leader's depth tier
+    private void SpawnInDungeon(ChunkManager chunks, IMobTarget target)
+    {
+        if (_cinderKnightType == null && _ashcallerType == null) return;
+        if (!VolcanoShaftSpawns.TryFindSpawn(chunks, SpawnOrigin.Of(target), out var x, out var groundY, out var z)) return;
+        var kind = VolcanoShaftSpawns.KindFor(Random.Shared.NextSingle());
+        var tier = CaveDifficulty.TierAt(groundY + 1);
+        if (SpawnOnFloor(kind, x, groundY, z, tier) == null) return;
+
+        var pack = 1 + Random.Shared.Next(MobConfig.VolcanoPackMaxSize);
+        var leaderEye = new Vector3(x + 0.5f, groundY + 1 + Camera.EyeHeight, z + 0.5f);
+        for (var member = 1; member < pack && Caps.AllowsNaturalSpawn; member++)
+        {
+            if (VolcanoShaftSpawns.TryFindSpawn(chunks, leaderEye, out var mx, out var my, out var mz))
                 SpawnOnFloor(kind, mx, my, mz, tier);
         }
     }

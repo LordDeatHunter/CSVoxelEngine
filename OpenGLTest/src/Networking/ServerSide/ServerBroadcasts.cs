@@ -90,6 +90,8 @@ internal sealed class ServerBroadcasts
                 Spider { IsBroodmother: true } => NetEntityKind.SpiderBroodmother,
                 Spider => NetEntityKind.Spider,
                 Scorpion => NetEntityKind.Scorpion,
+                CinderKnight => NetEntityKind.CinderKnight,
+                Ashcaller => NetEntityKind.Ashcaller,
                 Animal animal => NetEntity.KindOf(animal.Kind),
                 _ => NetEntityKind.Goblin,
             };

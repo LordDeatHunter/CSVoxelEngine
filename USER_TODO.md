@@ -370,6 +370,14 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   `tools/generate-cave-mob-models.py`. Keep the humanoid groups (as above), the clip names (`idle`,
   `walk`, `melee`, `hurt`, `death`, `spawn`) and the `impact` event on `melee`, which
   `Magmaborn.ValidateContent` checks at startup, and the `.bbmodel`'s UV layout.
+- [ ] **Cinder knight** — `cinder_knight.bbmodel` and `cinder_knight.png` (128x128 skin, small palette: obsidian plate
+  with glowing cracks, an ember visor and crest). Made by `tools/generate-volcano-mob-models.py`. Keep the humanoid groups,
+  the clip names (`idle`, `walk`, `melee`, `hurt`, `death`, `spawn`) and the `impact` event on `melee`
+  (`CinderKnight.ValidateContent`), and the `.bbmodel`'s UV layout.
+- [ ] **Ashcaller** — `ashcaller.bbmodel` and `ashcaller.png` (64x64 skin, small palette: an ember-red robe under an ash
+  hood with glowing eyes, ember hands). Made by `tools/generate-volcano-mob-models.py`. Keep the humanoid groups, the clip
+  names (`idle`, `walk`, `throw`, `hurt`, `death`, `spawn`) and the `release` event on `throw`
+  (`Ashcaller.ValidateContent`), and the `.bbmodel`'s UV layout.
 
 ## UI
 

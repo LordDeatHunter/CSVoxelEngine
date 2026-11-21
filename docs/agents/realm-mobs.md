@@ -206,6 +206,35 @@ under the torso) checked at startup (each kind's `ValidateContent` over `EntityC
 - Known gaps: the shards, like goblin stones and hell bolts, are not on the wire (a client sees only the damage and the
   chill); cave mobs are not drawn in the water mirror; the burst and blows hit players only; the numbers are first guesses.
 
+### Volcano dungeon mobs
+
+A volcano's dungeon (its shaft and arena, see "Charred" under "Biomes" and `VolcanoShaft`) holds two kinds of its own,
+`CaveMob`s managed by `CaveMobManager` like the cave mobs, scaled by the same depth tier (`CaveDifficulty`), with base pools
+and blows above the battle tower's top floors (it comes after the tower). The two cave bases they share with the cave mobs
+hold the behavior once: **`MeleeBrute`** (the magmaborn and the cinder knight: walk in, swing in reach off the cooldown, the
+blow at the melee clip's `impact` on a target still in reach, billed with the kind's knockback and `burning` share) and
+**`CaveCaster`** (the shardling and the ashcaller: keep the band, cast inside it too with a clear line, the missile at the
+`throw` clip's `release` on `GoblinAim`'s low arc), each kind a sealed subclass naming its `BruteTuning` or `CasterTuning`
+from its `MobConfig` block. Both models and skins come from `tools/generate-volcano-mob-models.py` (on the cave script's
+painters and clips: the knight wears the magmaborn's, the ashcaller the shardling's; placeholder art in `USER_TODO.md`).
+- **The cinder knight** (`cinder_knight.json`, hp 110, immune to `burning`): an obsidian-armored brute, tougher and harder
+  hitting than the magmaborn, whose blow sets its target burning.
+- **The ashcaller** (`ashcaller.json`, hp 50, immune to `burning`): a robed caster that lobs magma bolts (`ember_shard`
+  missiles, `CaveMobManager.Bolts`, drawn by `ThrowAction`) that deal `AshcallerBoltDamage` and set the target burning.
+- **Keys**: both loot tables carry a small chance at the `volcanic_key` the dungeon's locked chests take (see "Chests
+  (I-4)"), so the dungeon pays its own way.
+- **Spawning** (`Simulation/Caves/VolcanoShaftSpawns`): a cave spawn turn whose target stands in a dungeon
+  (`TargetInDungeon`: `VolcanoShaft.InShaft` or `InArena` of the site over it) rings `VolcanoSpawn*` columns for a ramp or
+  arena floor in the dungeon that is not torch-lit (the lava and the magma studs are natural light), picks the kind by
+  `VolcanoAshcallerShare` (`KindFor`) and packs up to `VolcanoPackMaxSize` at the floor's tier. The dungeon is theirs alone:
+  `MobSpawner.TryFindCaveSpawn` refuses a dungeon floor, so cave slimes, goblins and the cave kinds keep out.
+- **Plumbing** as for the cave mobs: `World` hands both types to `CaveMobManager`, the `spawn` op takes `cinder_knight` and
+  `ashcaller`, `MobPasses` builds their rigs, the `EntityList` kinds `CinderKnight` and `Ashcaller` (protocol 71) with the tier
+  in the item byte and `ClientMirror`'s reconcile, saves by kind name with the tier, DevStudio's ENTITIES tab (tier 0).
+  Tests: `VolcanoDungeonMobTests`, `CaveMobTests` (the shared bases). `visual-examples/volcano-shaft.json` films both on the
+  arena.
+- Known gaps: the bolts, like the shards, are not on the wire; the numbers are first guesses.
+
 ### Spiders
 
 The crawlers (`src/Entities/Crawlers/`) are the mobs that walk on every surface on solved legs: the spiders here and the

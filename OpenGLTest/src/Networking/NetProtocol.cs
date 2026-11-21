@@ -335,8 +335,11 @@ public static class NetFraming
     /// regions with per-client completion credit (it also carries 67's crawler posture). It skips 68 and
     /// rejects it: the separate PR15 68 has a different payload meaning and is not part of this branch.
     /// 70: the <see cref="NetEntityKind.Scorchback"/> in <see cref="NetMessage.EntityList"/>; its posture byte is its
-    /// stance (<c>Scorchback.Stance</c>: standing, curled, winding up or launched). An older client would not draw it.</summary>
-    public const int ProtocolVersion = 70;
+    /// stance (<c>Scorchback.Stance</c>: standing, curled, winding up or launched). An older client would not draw it.
+    /// 71: the volcano dungeon's <see cref="NetEntityKind.CinderKnight"/> and <see cref="NetEntityKind.Ashcaller"/> in
+    /// <see cref="NetMessage.EntityList"/>, their depth tier in the item byte like the cave mobs'. An older client would
+    /// not draw them.</summary>
+    public const int ProtocolVersion = 71;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

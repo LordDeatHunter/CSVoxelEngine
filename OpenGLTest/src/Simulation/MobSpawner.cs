@@ -204,6 +204,8 @@ public static class MobSpawner
             // The first floor under two clear cells decides this try
             if (!TryScanFloor(chunks, x, top, z, search.ScanDepth, out var y)) continue;
             if (HellGenerator.InHell(y) || !SlimeSize.IsUnderground(y, surface)) continue;
+            // A volcano's dungeon holds only its own kinds (VolcanoShaftSpawns)
+            if (VolcanoShaftSpawns.InDungeon(x, y + 1, z)) continue;
             if (IsLitByManMadeLight(chunks, x, y + 1, z, search.BlockLightLimit)) continue;
             if ((int)MathF.Round(EntityLight.Sample(chunks, new Vector3(x + 0.5f, y + 1.5f, z + 0.5f)).Sun * 15f)
                 > search.MaxSkyLight) continue;
@@ -336,7 +338,7 @@ public static class MobSpawner
 
     // Scans column (x, z) down from top for at most scanDepth cells to the first solid floor with two
     // clear, dry cells above it; false at an unloaded cell, or when the scan ends without one.
-    private static bool TryScanFloor(ChunkManager chunks, int x, int top, int z, int scanDepth, out int floorY)
+    internal static bool TryScanFloor(ChunkManager chunks, int x, int top, int z, int scanDepth, out int floorY)
     {
         var clearAbove = 0;
         for (var y = top; y > top - scanDepth; y--)
