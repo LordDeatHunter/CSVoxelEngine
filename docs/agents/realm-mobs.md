@@ -223,11 +223,13 @@ painters and clips: the knight wears the magmaborn's, the ashcaller the shardlin
   missiles, `CaveMobManager.Bolts`, drawn by `ThrowAction`) that deal `AshcallerBoltDamage` and set the target burning.
 - **Keys**: both loot tables carry a small chance at the `volcanic_key` the dungeon's locked chests take (see "Chests
   (I-4)"), so the dungeon pays its own way.
-- **Spawning** (`Simulation/Caves/VolcanoShaftSpawns`): a cave spawn turn whose target stands in a dungeon
-  (`TargetInDungeon`: `VolcanoShaft.InShaft` or `InArena` of the site over it) rings `VolcanoSpawn*` columns for a ramp or
-  arena floor in the dungeon that is not torch-lit (the lava and the magma studs are natural light), picks the kind by
-  `VolcanoAshcallerShare` (`KindFor`) and packs up to `VolcanoPackMaxSize` at the floor's tier. The dungeon is theirs alone:
-  `MobSpawner.TryFindCaveSpawn` refuses a dungeon floor, so cave slimes, goblins and the cave kinds keep out.
+- **Spawning** (`Simulation/Caves/VolcanoShaftSpawns`): a cave spawn turn whose target stands anywhere in the dungeon
+  (`TargetInDungeon` over `InComplex`: `VolcanoShaft.InShaft`, the shaft, waystone room and mini-dungeons, or `InArena`)
+  rings `VolcanoSpawn*` columns for a floor in a cave mini-dungeon's passage (`InDungeon`: `VolcanoDungeons.InPassage`;
+  never the spiral, the waystone room or the arena) that is not torch-lit (the lava, the magma studs and patches are
+  natural light), picks the kind by `VolcanoAshcallerShare` (`KindFor`) and packs up to `VolcanoPackMaxSize` at the floor's
+  tier. The whole complex is theirs alone: `MobSpawner.TryFindCaveSpawn` refuses a floor anywhere in it (`InComplex`), so
+  cave slimes, goblins and the cave kinds keep out. A boss's own calls spawn directly and are not this rule's.
 - **Plumbing** as for the cave mobs: `World` hands both types to `CaveMobManager`, the `spawn` op takes `cinder_knight` and
   `ashcaller`, `MobPasses` builds their rigs, the `EntityList` kinds `CinderKnight` and `Ashcaller` (protocol 71) with the tier
   in the item byte and `ClientMirror`'s reconcile, saves by kind name with the tier, DevStudio's ENTITIES tab (tier 0).

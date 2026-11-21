@@ -270,7 +270,9 @@ takes one key from the opener's inventory on the first opening and refuses (null
 singleplayer (`ChestInput.Open`) and on the server (`ChestSessions.OnOpen`, which resends the inventory) alike; once open it
 opens for anyone. A refusal toasts `ChestAccess.LockedMessage` and plays the lid's rattle (`ChestLids.Wobble`); a client,
 which keeps no chest state, does so on the server's closed answer when it holds no key (`ClientSession.ApplyChestContents`),
-so no wire change. Every locked chest is `unbreakable`, since breaking spills a chest (`LockedChestTests`,
+so no wire change. The volcanic chest's last three tiers are its depth tiers' `*_heart` twins, which add a guaranteed
+`ember_heart` (one chest per volcano, see "Charred" under "Biomes"; `LockedChestTests` holds that a heart tier always
+holds one and a plain tier only sometimes). Every locked chest is `unbreakable`, since breaking spills a chest (`LockedChestTests`,
 `ChestServerTests.ALockedChestRefusesAKeylessPlayerAndTakesOneKeyFromItsFirstOpener`).
 `ChestLoot.Materialize(profile, state, cell, seed)` and `ChestManager.NotifyBlockRemoved(..., removedState, ...)` take the
 cell's state (`BlockEditor` passes `brokenState`, `Open` reads it), so opening and breaking unopened agree. A slot is a

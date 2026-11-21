@@ -1,8 +1,9 @@
 {
-  // Volcanic Chest: the locked treasure chest of the volcano dungeon's alcoves (VolcanoShaft). A chest block entity
+  // Volcanic Chest: the locked treasure chest of the volcano dungeon's cave mini-dungeons (VolcanoDungeons). A chest block entity
   // (ChestManager) whose first opening takes a volcanic key (chest.lock) and is refused without one; unbreakable, so it
   // cannot be broken open. Worldgen-made (and creative-placeable): the volcano stamp writes its depth tier into state
-  // bits 2-7, and it holds nothing until first opened, then rolls the table "tiers" names for that tier.
+  // bits 2-7, and it holds nothing until first opened, then rolls the table "tiers" names for that tier (the
+  // last three are the depth tiers' twins that guarantee the boss's summoning item, one chest per volcano).
   // Placeholder art from tools/generate-chest-textures.py (the "volcanic" variant, USER_TODO.md).
   "name": "Volcanic Chest",
   "model": { "parent": "block/chest", "textures": { "front": "chest_volcanic_front", "back": "chest_volcanic_back", "left": "chest_volcanic_left", "right": "chest_volcanic_right", "bottom": "chest_volcanic_bottom", "top": "chest_volcanic_top" } },
@@ -20,6 +21,6 @@
     "slots": 18,
     "skin": "chest_volcanic",
     "lock": "item/volcanic_key",
-    "tiers": [ "volcano_upper", "volcano_mid", "volcano_deep" ]
+    "tiers": [ "volcano_upper", "volcano_mid", "volcano_deep", "volcano_upper_heart", "volcano_mid_heart", "volcano_deep_heart" ]
   }
 }

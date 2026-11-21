@@ -1,0 +1,8 @@
+{
+  // Ember Heart: the volcano boss's summoning item. Thrown into the lava opening at the center of the volcano arena's
+  // platform it is taken and the boss rises (VolcanoBoss). A rare find in the dungeon's volcanic chests, and guaranteed
+  // in one of them per volcano (the *_heart tiers). Placeholder sprite from tools/generate-ember-heart-sprite.py
+  // (USER_TODO.md).
+  "name": "Ember Heart",
+  "texture": "assets/textures/items/ember_heart.png"
+}

@@ -10,9 +10,10 @@ namespace VoxelEngine.WorldGen.Volcanoes;
 /// turn (counter-clockwise seen from above, from +X toward +Z), so a turn descends <see cref="Pitch"/> blocks and every
 /// other step is a slab. A charred stone railing runs along the ramp's edge over the void, with glowing magma studs in
 /// the floor under it (no daylight reaches below the throat). The top turn has no ceiling, so the hole is as wide as the
-/// throat. Treasure alcoves open off the groove; inside the chamber the ramp goes on as a floating ledge down to the
-/// arena disc in the lava. Every function is a pure function of the site and the cell, so the point query
-/// (<see cref="VolcanoShape.Classify"/>) equals the stamp.
+/// throat; a room off its first turn holds a waystone. Every few turns the groove is filled solid and the way on runs
+/// through a cave mini-dungeon outside the throat (<see cref="VolcanoDungeons"/>); inside the chamber the ramp goes on as
+/// a floating ledge down to the arena disc in the lava. Every function is a pure function of the site and the cell, so
+/// the point query (<see cref="VolcanoShape.Classify"/>) equals the stamp.
 /// </summary>
 internal static class VolcanoShaft
 {
@@ -25,16 +26,15 @@ internal static class VolcanoShaft
     internal const int Steps = 2 * Pitch;
 
     private const int Headroom = WorldGenerationConfig.VolcanoShaftHeadroom;
-    private const int AlcoveDepth = WorldGenerationConfig.VolcanoAlcoveDepth;
-    private const int AlcoveHalfWidth = WorldGenerationConfig.VolcanoAlcoveHalfWidth;
-    private const int AlcoveHeight = WorldGenerationConfig.VolcanoAlcoveHeight;
-    private const int AlcoveSpacing = WorldGenerationConfig.VolcanoAlcoveTurnSpacing;
+    private const int RoomDepth = WorldGenerationConfig.VolcanoWaystoneRoomDepth;
+    private const int RoomHalfWidth = WorldGenerationConfig.VolcanoWaystoneRoomHalfWidth;
+    private const int RoomHeight = WorldGenerationConfig.VolcanoWaystoneRoomHeight;
     private const int ArenaRadius = WorldGenerationConfig.VolcanoArenaRadius;
 
-    /// <summary>The farthest any shaft cell (an alcove's back lining) lies from the axis, per horizontal axis.</summary>
-    internal const int Reach = ThroatRadius + AlcoveDepth + TubeLining;
+    /// <summary>The farthest any shaft cell (a dungeon passage's outer lining) lies from the axis, per horizontal axis.</summary>
+    internal const int Reach = VolcanoDungeons.Reach;
 
-    /// <summary>Outward cardinal directions of the alcoves, indexed by the hashed choice, counter-clockwise from +X.</summary>
+    /// <summary>Outward cardinal directions, counter-clockwise from +X: a quarter turn of the ramp each.</summary>
     private static readonly (int X, int Z)[] Cardinals = [(1, 0), (0, 1), (-1, 0), (0, -1)];
 
     /// <summary>The top of the shaft: the floor cell under the funnel's bottom, where the ramp's first step starts.</summary>
@@ -70,20 +70,28 @@ internal static class VolcanoShaft
     internal static VolcanoCell TubeCell(VolcanoSite site, long dx, int y, long dz, long squared)
     {
         if (squared <= (long)VoidRadius * VoidRadius) return VolcanoCell.Air;
-        var alcove = AlcoveCell(site, dx, y, dz);
-        if (alcove is VolcanoCell.Air or VolcanoCell.Chest) return alcove;
-        if (InRampBand(squared))
-        {
-            var phase = Phase(dx, dz);
-            var above = Above(site, y, phase);
-            var groove = Mod(above, Steps);
-            var floor = RampFloor(groove, squared, phase);
-            if (floor != VolcanoCell.None) return floor;
-            return above >= 0 || groove < 2 * Headroom ? VolcanoCell.Air : VolcanoCell.Lining;
-        }
-        if (alcove != VolcanoCell.None) return alcove;
+        var dungeon = VolcanoDungeons.Cell(site, dx, y, dz, squared);
+        if (dungeon is VolcanoCell.Air or VolcanoCell.Chest or VolcanoCell.Slab) return dungeon;
+        var room = WaystoneRoomCell(site, dx, y, dz);
+        if (room is VolcanoCell.Air or VolcanoCell.Waystone or VolcanoCell.WaystoneUpper) return room;
+        if (InRampBand(squared)) return RampCell(site, y, squared, Phase(dx, dz));
+        if (dungeon != VolcanoCell.None) return dungeon;
+        if (room != VolcanoCell.None) return room;
         var lined = ThroatRadius + TubeLining;
         return squared <= (long)lined * lined ? VolcanoCell.Lining : VolcanoCell.None;
+    }
+
+    // A ramp band cell above the chamber: the ramp's floor, railing and headroom, filled solid across a dungeon's span
+    private static VolcanoCell RampCell(VolcanoSite site, int y, long squared, int phase)
+    {
+        var above = Above(site, y, phase);
+        var groove = Mod(above, Steps);
+        var floor = RampFloor(groove, squared, phase);
+        if (floor == VolcanoCell.None && above < 0 && groove >= 2 * Headroom) return VolcanoCell.Lining;
+        // The ramp distance of the surface this cell belongs to: the one under it, or the one it floors
+        var surface2 = 2 * y - groove + (groove >= Steps - 2 ? Steps : 0);
+        if (VolcanoDungeons.Blocks(site, 2 * (ThroatTop(site) + 1) - surface2)) return VolcanoCell.Lining;
+        return floor != VolcanoCell.None ? floor : VolcanoCell.Air;
     }
 
     /// <summary>The ramp's own cells at a groove height: its slab or full floor (on the lip a full block, a magma stud
@@ -141,104 +149,62 @@ internal static class VolcanoShaft
         return dx * dx + dz * dz <= (long)ArenaRadius * ArenaRadius;
     }
 
-    /// <summary>Whether a cell lies in the open shaft's volume (the void and the ramp band, from the throat down to the
-    /// chamber's center height): the dungeon a spawner and a difficulty read.</summary>
+    /// <summary>Whether a cell lies in the volcano dungeon's volume (the shaft, its waystone room and its mini-dungeons,
+    /// from the throat down to the chamber's center height): where a target is in the dungeon and other spawners keep out.</summary>
     internal static bool InShaft(VolcanoSite site, int x, int y, int z)
     {
         if (!site.Deep.Exists || y > ThroatTop(site) + Headroom || y <= WorldGenerationConfig.VolcanoChamberCenterY)
             return false;
         var dx = (long)x - site.Deep.AxisX;
         var dz = (long)z - site.Deep.AxisZ;
-        return dx * dx + dz * dz <= (long)(ThroatRadius + AlcoveDepth) * (ThroatRadius + AlcoveDepth);
+        return dx * dx + dz * dz <= (long)Reach * Reach;
     }
 
-    /// <summary>How many alcoves the site's ramp holds: every one whose room and lining stay above the chamber.</summary>
-    internal static int AlcoveCount(VolcanoSite site)
-    {
-        if (!site.Deep.Exists) return 0;
-        var count = 0;
-        while (AlcoveFits(site, count + 1)) count++;
-        return count;
-    }
-
-    /// <summary>Alcove <paramref name="index"/> (from 1, top down): the floor cell of its room's back center, where
-    /// its chest stands on, and the chest's facing (the engine face index of its front, toward the shaft).</summary>
-    internal static (int X, int FloorY, int Z, int Facing) Alcove(VolcanoSite site, int index)
-    {
-        var (ox, oz) = Cardinals[Direction(site, index)];
-        var along = ThroatRadius + AlcoveDepth;
-        return (site.Deep.AxisX + ox * along, AlcoveFloor(site, index), site.Deep.AxisZ + oz * along,
-            FacingToward(-ox, -oz));
-    }
-
-    /// <summary>The cell state of alcove <paramref name="index"/>'s chest: its facing in bits 0-1 and its depth tier
-    /// (<see cref="WorldGenerationConfig.VolcanoChestTiers"/> even shares of the alcoves, top down) above them.</summary>
-    internal static byte ChestState(VolcanoSite site, int index)
-    {
-        var tier = (index - 1) * WorldGenerationConfig.VolcanoChestTiers / Math.Max(1, AlcoveCount(site));
-        return (byte)(Alcove(site, index).Facing | ChestProfile.TierState(tier));
-    }
-
-    /// <summary>The state of the chest at a cell <see cref="VolcanoShape.Classify"/> calls <see cref="VolcanoCell.Chest"/>,
-    /// or 0 when no alcove's chest stands there.</summary>
+    /// <summary>The state of the chest at a cell <see cref="VolcanoShape.Classify"/> calls <see cref="VolcanoCell.Chest"/>:
+    /// the arena's (the deepest tier) or a dungeon's (<see cref="VolcanoDungeons.ChestStateAt"/>), 0 where none stands.</summary>
     internal static byte ChestStateAt(VolcanoSite site, int x, int y, int z)
     {
         if ((x, y, z) == ArenaChestCell(site))
             return (byte)(FacingToward(-1, 0) | ChestProfile.TierState(WorldGenerationConfig.VolcanoChestTiers - 1));
-        for (var index = 1; index <= AlcoveCount(site); index++)
-        {
-            var (cx, floorY, cz, _) = Alcove(site, index);
-            if (cx == x && cz == z && floorY + 1 == y) return ChestState(site, index);
-        }
-        return 0;
+        return VolcanoDungeons.ChestStateAt(site, x, y, z) ?? 0;
     }
 
     /// <summary>The engine face index (north -Z 0, south +Z 1, west -X 2, east +X 3) of a cardinal direction.</summary>
     private static int FacingToward(int x, int z) => x > 0 ? 3 : x < 0 ? 2 : z > 0 ? 1 : 0;
 
-    private static bool AlcoveFits(VolcanoSite site, int index) =>
-        AlcoveFloor(site, index) - TubeLining > VolcanoShape.ChamberTop;
-
-    // The hashed cardinal of an alcove: an index into Cardinals, a quarter turn of the ramp each
-    private static int Direction(VolcanoSite site, int index) =>
-        (int)(SplitMix64.Hash(site.Deep.AxisX, site.Deep.AxisZ, index) & 3);
-
-    /// <summary>The floor cell under alcove <paramref name="index"/>'s room: the ramp's full floor block where the
-    /// alcove's centerline meets the band (a cardinal's phase is a whole number of blocks).</summary>
-    private static int AlcoveFloor(VolcanoSite site, int index) =>
-        ThroatTop(site) - index * AlcoveSpacing * Pitch - Direction(site, index) * Steps / 8;
-
-    /// <summary>An alcove's room (air), the chest on the floor of its back center, the lining box round it, or
-    /// <see cref="VolcanoCell.None"/>.</summary>
-    private static VolcanoCell AlcoveCell(VolcanoSite site, long dx, int y, long dz)
+    /// <summary>The waystone room's lower waystone cell: on the floor of its back center, off the ramp's first turn on a
+    /// hashed cardinal (+Z, -X or -Z, a quarter to three quarters of a turn down).</summary>
+    internal static (int X, int Y, int Z) WaystoneCell(VolcanoSite site)
     {
-        // Alcoves are AlcoveSpacing * Pitch apart vertically, far more than one room and its lining, so only the
-        // nearest index can hold the cell.
-        var span = AlcoveSpacing * Pitch;
-        var nearest = (int)Math.Round((ThroatTop(site) - y) / (double)span);
-        for (var index = Math.Max(1, nearest - 1); index <= nearest + 1; index++)
-        {
-            if (!AlcoveFits(site, index)) break;
-            var cell = InAlcove(site, index, dx, y, dz);
-            if (cell != VolcanoCell.None) return cell;
-        }
-        return VolcanoCell.None;
+        var (ox, oz) = Cardinals[RoomDirection(site)];
+        var along = ThroatRadius + RoomDepth - 1;
+        return (site.Deep.AxisX + ox * along, RoomFloor(site) + 1, site.Deep.AxisZ + oz * along);
     }
 
-    private static VolcanoCell InAlcove(VolcanoSite site, int index, long dx, int y, long dz)
+    private static int RoomDirection(VolcanoSite site) =>
+        1 + (int)(SplitMix64.Hash(site.Deep.AxisX, site.Deep.AxisZ, 0x3A7) % 3);
+
+    // The full floor block under the room: the ramp's, where the room's centerline crosses it (a cardinal's phase is a
+    // whole number of blocks down)
+    private static int RoomFloor(VolcanoSite site) => ThroatTop(site) - RoomDirection(site) * Steps / 8;
+
+    /// <summary>The waystone room's air, its waystone's two halves, the lining box round it, or
+    /// <see cref="VolcanoCell.None"/>.</summary>
+    private static VolcanoCell WaystoneRoomCell(VolcanoSite site, long dx, int y, long dz)
     {
-        var (ox, oz) = Cardinals[Direction(site, index)];
+        var rise = y - RoomFloor(site);
+        if (rise < 1 - TubeLining || rise > RoomHeight + TubeLining) return VolcanoCell.None;
+        var (ox, oz) = Cardinals[RoomDirection(site)];
         var along = dx * ox + dz * oz;
         var side = Math.Abs(dx * oz - dz * ox);
-        var floor = AlcoveFloor(site, index);
-        var rise = y - floor;
-        if (along >= ThroatRadius - 2 && along <= ThroatRadius + AlcoveDepth && side <= AlcoveHalfWidth
-            && rise >= 1 && rise <= AlcoveHeight)
-            return along == ThroatRadius + AlcoveDepth && side == 0 && rise == 1 ? VolcanoCell.Chest : VolcanoCell.Air;
-        if (along >= ThroatRadius - 2 && along <= ThroatRadius + AlcoveDepth + TubeLining
-            && side <= AlcoveHalfWidth + TubeLining && rise >= 1 - TubeLining && rise <= AlcoveHeight + TubeLining)
-            return VolcanoCell.Lining;
-        return VolcanoCell.None;
+        if (along >= ThroatRadius - 2 && along <= ThroatRadius + RoomDepth && side <= RoomHalfWidth
+            && rise >= 1 && rise <= RoomHeight)
+        {
+            if (along != ThroatRadius + RoomDepth - 1 || side != 0) return VolcanoCell.Air;
+            return rise switch { 1 => VolcanoCell.Waystone, 2 => VolcanoCell.WaystoneUpper, _ => VolcanoCell.Air };
+        }
+        return along >= ThroatRadius - 2 && along <= ThroatRadius + RoomDepth + TubeLining
+            && side <= RoomHalfWidth + TubeLining ? VolcanoCell.Lining : VolcanoCell.None;
     }
 
     private static int Mod(int value, int modulus)

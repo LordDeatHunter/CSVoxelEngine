@@ -799,6 +799,10 @@ floor. Owning doc: `docs/agents/biomes.md`.
 (24) per turn in half-block steps (`charred_stone_slab`) behind a `charred_stone_wall` railing on its void edge.
 Owning doc: `docs/agents/biomes.md`.
 
+**Volcano mini-dungeons and waystone room (2026-11-21).** The treasure alcoves are gone: every two turns the ramp's
+groove is blocked and the way on is a cave passage outside the throat (`VolcanoDungeons`), two chest rooms each, the
+dungeon mobs spawning there alone; a waystone room opens off the first turn. Owning doc: `docs/agents/biomes.md`.
+
 Grep `Biome\.` to confirm; at time of writing:
 
 * **Classifier:** `WorldGen/BiomeClassifier.cs` (`Classify`, `DitherBiome`, Dynamic

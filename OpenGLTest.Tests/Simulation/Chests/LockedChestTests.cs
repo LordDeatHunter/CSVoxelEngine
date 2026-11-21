@@ -85,4 +85,30 @@ public sealed class LockedChestTests
             Assert.True(ItemRegistry.IsItem(b.Chest!.LockKey), $"{b.Name}'s key is not an item");
         });
     }
+    [Fact]
+    public void AVolcanicChestsHeartTierAlwaysHoldsTheSummoningItemAndItsDepthTierOnlySometimes()
+    {
+        var chest = ContentRegistry.RequireBlock("volcanic_chest").Chest!;
+        var heart = ContentRegistry.RequireItem("ember_heart").Id;
+        var random = new System.Random(7);
+        int Holding(byte state, int rolls)
+        {
+            var table = ContentRegistry.LootTableFor(chest.TableFor(state)!)!;
+            var holding = 0;
+            for (var i = 0; i < rolls; i++)
+            {
+                var into = new System.Collections.Generic.List<ushort>();
+                table.Roll(new VoxelEngine.Content.Loot.LootContext(0, 0, 0), into, random);
+                if (into.Contains(heart)) holding++;
+            }
+            return holding;
+        }
+
+        for (var tier = 0; tier < WorldGenerationConfig.VolcanoChestTiers; tier++)
+        {
+            Assert.Equal(200, Holding(ChestProfile.TierState(tier + WorldGenerationConfig.VolcanoChestTiers), 200));
+            var plain = Holding(ChestProfile.TierState(tier), 2000);
+            Assert.InRange(plain, 1, 1000);
+        }
+    }
 }

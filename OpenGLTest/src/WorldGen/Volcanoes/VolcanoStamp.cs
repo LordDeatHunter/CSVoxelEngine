@@ -16,6 +16,8 @@ internal static class VolcanoStamp
     private static readonly ushort Heart = ContentRegistry.RequireBlock("magma_heart").Id;
     private static readonly ushort Slab = ContentRegistry.RequireBlock("charred_stone_slab").Id;
     private static readonly ushort Wall = ContentRegistry.RequireBlock("charred_stone_wall").Id;
+    private static readonly ushort Waystone = ContentRegistry.RequireBlock("waystone_volcano").Id;
+    private static readonly ushort WaystoneUpper = ContentRegistry.RequireBlock("waystone_volcano_upper").Id;
 
     internal static StampBand WriteBand() => new(
         Math.Min(VolcanoShape.ChamberBottom,
@@ -69,6 +71,8 @@ internal static class VolcanoStamp
                     VolcanoCell.Heart => Heart,
                     VolcanoCell.Slab => Slab,
                     VolcanoCell.Wall => Wall,
+                    VolcanoCell.Waystone => Waystone,
+                    VolcanoCell.WaystoneUpper => WaystoneUpper,
                     _ => Lining
                 };
                 if (kind == VolcanoCell.Chest)

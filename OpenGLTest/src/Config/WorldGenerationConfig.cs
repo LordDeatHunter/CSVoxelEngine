@@ -419,13 +419,21 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const int VolcanoShaftLining = 2;
     public const int VolcanoShaftPitch = 24;
     public const int VolcanoShaftHeadroom = 5;
-    // Treasure alcoves: one every VolcanoAlcoveTurnSpacing turns of the ramp, a flat room cut outward on a hashed
-    // cardinal, VolcanoAlcoveDepth deep past the ramp, 2 * VolcanoAlcoveHalfWidth + 1 wide, VolcanoAlcoveHeight tall.
-    public const int VolcanoAlcoveTurnSpacing = 2;
-    public const int VolcanoAlcoveDepth = 4;
-    public const int VolcanoAlcoveHalfWidth = 1;
-    public const int VolcanoAlcoveHeight = 3;
-    // How many depth tiers the alcoves' chests split the descent into (volcanic_chest's chest.tiers: upper, mid, deep).
+    // The cave mini-dungeons (VolcanoDungeons): one every VolcanoDungeonTurnSpacing turns of the ramp, whose groove is
+    // filled solid for VolcanoDungeonSpanSteps half-steps; the way on is a cave passage centered about
+    // VolcanoDungeonRadius from the axis, reached and left by corridors VolcanoDungeonCorridorHeight tall.
+    public const int VolcanoDungeonTurnSpacing = 2;
+    public const int VolcanoDungeonSpanSteps = 24;
+    public const int VolcanoDungeonRadius = 36;
+    public const int VolcanoDungeonCorridorHeight = 4;
+    // The share of the passages' 2x2 floor clumps that are glowing magma.
+    public const float VolcanoDungeonMagmaShare = 0.12f;
+    // The waystone room on the ramp's first turn: VolcanoWaystoneRoomDepth deep past the throat, 2 * HalfWidth + 1 wide.
+    public const int VolcanoWaystoneRoomDepth = 5;
+    public const int VolcanoWaystoneRoomHalfWidth = 2;
+    public const int VolcanoWaystoneRoomHeight = 4;
+    // How many depth tiers the dungeon chests split the descent into (volcanic_chest's chest.tiers: upper, mid, deep,
+    // then the same three again for the one chest per volcano that guarantees the boss's summoning item).
     public const int VolcanoChestTiers = 3;
     // The boss arena: a solid disc of this radius in the chamber's lava, its top level with the lava surface.
     public const int VolcanoArenaRadius = 34;

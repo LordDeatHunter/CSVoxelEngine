@@ -166,7 +166,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   (spore), the magmaborn's burning blow, the spiders' venom bite, the scorpion's pinch
                                #   and sting, loot, despawn, the ring spawn by cave biome, roll and tier, the rare night
                                #   spider on the surface and the desert's scorpions; the volcano dungeon's kinds and bolts
-        VolcanoShaftSpawns.cs  # who spawns in a volcano's dungeon: InDungeon, the dungeon floor search, the kind roll
+        VolcanoShaftSpawns.cs  # who spawns in a volcano's dungeon: InComplex, InDungeon (the mini-dungeons' passages), the
+                               #   passage floor search, the kind roll
         VolcanoBoss.cs         # the arena's fight: wakes the Magma Tyrant while the heart burns, cools it on the kill,
                                #   calls the knights in
       TntManager.cs            # owns the live primed TNT: spawns cubes where firestarter
@@ -443,7 +444,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         VolcanoDeep.cs         # explicit deep-volume data, default none on synthetic surface-only sites
         VolcanoSites.cs        # static cached Q0 verdict, exact crater scan and owned-box exclusion
         VolcanoShape.cs        # pure cone height and the integer crater/shaft/chamber classifier (the point query)
-        VolcanoShaft.cs        # pure dungeon geometry: open void, helical ramp groove, magma studs, alcoves, arena disc
+        VolcanoShaft.cs        # pure dungeon geometry: open void, half-step ramp groove, railing, magma studs, waystone
+                               #   room, the groove blocked across each mini-dungeon, arena disc
+        VolcanoDungeons.cs     # the cave mini-dungeons: blocked ramp spans, corridors, noisy passages and rooms, chests
         VolcanoCell.cs         # none, lining, lava, magma and owned air classifications
         VolcanoStamp.cs        # normal/probe post-strata owned volume writes and state reset
       Ocean/                   # generated Dynamic ocean rock and water-closed habitat floors; namespace VoxelEngine.WorldGen.Ocean

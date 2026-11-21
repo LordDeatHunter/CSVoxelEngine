@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Entities;
@@ -57,7 +58,7 @@ public sealed class VolcanoDungeonMobTests
     }
 
     [Fact]
-    public void TheDungeonIsTheShaftAndTheArenaAndNothingPastThem()
+    public void MobsSpawnOnlyInTheMiniDungeonsWhileTheWholeComplexKeepsOtherSpawnersOut()
     {
         var previousSeed = WorldSeed.Value;
         var previousProfile = WorldSeed.Profile;
@@ -68,17 +69,30 @@ public sealed class VolcanoDungeonMobTests
             Assert.True(site.Exists && site.Deep.Exists);
             var (ax, az) = (site.Deep.AxisX, site.Deep.AxisZ);
             var ramp = (WorldGenerationConfig.VolcanoShaftVoidRadius + WorldGenerationConfig.VolcanoShaftRampRadius) / 2;
+            var top = VolcanoShaft.ThroatTop(site);
+            var arenaY = WorldGenerationConfig.VolcanoChamberLavaSurfaceY + 1;
 
-            Assert.True(VolcanoShaftSpawns.InDungeon(ax + ramp, site.Floor - 30, az));
-            Assert.True(VolcanoShaftSpawns.InDungeon(ax, 0, az));
-            Assert.True(VolcanoShaftSpawns.InDungeon(ax + 20, WorldGenerationConfig.VolcanoChamberLavaSurfaceY + 1, az));
-            // Past the shaft's walls, high over the crater and far from any volcano it is no dungeon
-            Assert.False(VolcanoShaftSpawns.InDungeon(ax + VolcanoShaft.Reach + 2, 0, az));
-            Assert.False(VolcanoShaftSpawns.InDungeon(ax, site.Floor + 40, az));
-            Assert.False(VolcanoShaftSpawns.InDungeon(0, 0, 0));
+            // A dungeon chest's own room is a spawning floor; the spiral, the void, the waystone room and the arena are
+            // not, though all of them keep the other spawners out
+            var (cx, cy, cz, _) = VolcanoDungeons.Chests(site)[0];
+            var room = (x: cx + Math.Sign(ax - cx), z: cz + Math.Sign(az - cz));
+            Assert.True(VolcanoShaftSpawns.InDungeon(room.x, cy, room.z));
+            var (wx, wy, wz) = VolcanoShaft.WaystoneCell(site);
+            foreach (var (x, y, z) in new[] { (ax + ramp, top - 30, az), (ax, 0, az), (ax + 20, arenaY, az),
+                         (wx + Math.Sign(ax - wx), wy, wz + Math.Sign(az - wz)) })
+            {
+                Assert.False(VolcanoShaftSpawns.InDungeon(x, y, z), $"{x},{y},{z} spawns");
+                Assert.True(VolcanoShaftSpawns.InComplex(x, y, z), $"{x},{y},{z} is outside the complex");
+            }
+            Assert.True(VolcanoShaftSpawns.InComplex(room.x, cy, room.z));
+            // Past the dungeons' walls, high over the crater and far from any volcano it is no dungeon at all
+            Assert.False(VolcanoShaftSpawns.InComplex(ax + VolcanoShaft.Reach + 2, 0, az));
+            Assert.False(VolcanoShaftSpawns.InComplex(ax, site.Floor + 40, az));
+            Assert.False(VolcanoShaftSpawns.InComplex(0, 0, 0));
 
             WorldSeed.Apply(1337, WorldGenProfile.Legacy);
-            Assert.False(VolcanoShaftSpawns.InDungeon(ax, 0, az));
+            Assert.False(VolcanoShaftSpawns.InComplex(ax, 0, az));
+            Assert.False(VolcanoShaftSpawns.InDungeon(room.x, cy, room.z));
         }
         finally
         {

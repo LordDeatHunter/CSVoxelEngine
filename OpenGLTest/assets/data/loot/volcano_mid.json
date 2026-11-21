@@ -31,6 +31,12 @@
         { "item": "item/scroll_modifiers" },
         { "item": "item/mana_draught", "weight": 2, "count": { "min": 1, "max": 2 } }
       ]
+    },
+    {
+      // Now and then the boss's summoning item (one chest per volcano always holds one: volcano_mid_heart)
+      "chance": 0.05,
+      "rolls": 1,
+      "entries": [ { "item": "item/ember_heart" } ]
     }
   ]
 }

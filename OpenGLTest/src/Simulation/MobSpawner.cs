@@ -205,7 +205,7 @@ public static class MobSpawner
             if (!TryScanFloor(chunks, x, top, z, search.ScanDepth, out var y)) continue;
             if (HellGenerator.InHell(y) || !SlimeSize.IsUnderground(y, surface)) continue;
             // A volcano's dungeon holds only its own kinds (VolcanoShaftSpawns)
-            if (VolcanoShaftSpawns.InDungeon(x, y + 1, z)) continue;
+            if (VolcanoShaftSpawns.InComplex(x, y + 1, z)) continue;
             if (IsLitByManMadeLight(chunks, x, y + 1, z, search.BlockLightLimit)) continue;
             if ((int)MathF.Round(EntityLight.Sample(chunks, new Vector3(x + 0.5f, y + 1.5f, z + 0.5f)).Sun * 15f)
                 > search.MaxSkyLight) continue;

@@ -1,12 +1,14 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.WorldGen.Volcanoes;
 using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Volcanoes;
 
-/// <summary>Integer-only rules of the volcano dungeon's shaft, ramp, railing, alcoves and chamber arena; no seed,
-/// registry or column is initialized.</summary>
+/// <summary>Integer-only rules of the volcano dungeon's shaft, ramp, railing, waystone room, cave mini-dungeons and
+/// chamber arena; no seed, registry or column is initialized.</summary>
 public sealed class VolcanoDeepShapeTests
 {
     private static readonly VolcanoSite Deep = new(true, 0f, 0f, 100f, 40f, 120, 100f,
@@ -67,37 +69,86 @@ public sealed class VolcanoDeepShapeTests
             Assert.NotEqual(VolcanoCell.Lava, At(SurfaceOnly, 0, y, 0));
     }
 
+    /// <summary>Whether a body can stand on surface <paramref name="surface2"/> (half blocks) of a column: a full block or
+    /// a slab right under it and two open cells over it.</summary>
+    private static bool Stands(VolcanoSite site, int x, int z, int surface2)
+    {
+        var feet = (surface2 + 1) >> 1;
+        var under = At(site, x, feet - 1, z);
+        var floored = (surface2 & 1) == 0 ? Rock(under) : under == VolcanoCell.Slab;
+        return floored && Open(site, x, feet, z) && Open(site, x, feet + 1, z);
+    }
+
+    /// <summary>Every standing place a body reaches from the ramp's top step walking one column at a time and rising or
+    /// falling at most half a block per step (no jumps, no drops): (x, z, surface in half blocks).</summary>
+    private static HashSet<(int X, int Z, int S)> Walk(VolcanoSite site)
+    {
+        var start = (site.Deep.AxisX + 18, site.Deep.AxisZ, 2 * (VolcanoShaft.ThroatTop(site) + 1));
+        Assert.True(Stands(site, start.Item1, start.Item2, start.Item3), "the ramp's top step is no floor");
+        var seen = new HashSet<(int X, int Z, int S)> { start };
+        var queue = new Queue<(int X, int Z, int S)>();
+        queue.Enqueue(start);
+        var reach = VolcanoShaft.Reach;
+        while (queue.Count > 0)
+        {
+            var (x, z, s) = queue.Dequeue();
+            foreach (var (dx, dz) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+            {
+                var nx = x + dx;
+                var nz = z + dz;
+                if (Math.Abs(nx - site.Deep.AxisX) > reach || Math.Abs(nz - site.Deep.AxisZ) > reach) continue;
+                for (var ns = s - 1; ns <= s + 1; ns++)
+                {
+                    if (seen.Contains((nx, nz, ns)) || !Stands(site, nx, nz, ns)) continue;
+                    seen.Add((nx, nz, ns));
+                    queue.Enqueue((nx, nz, ns));
+                }
+            }
+        }
+        return seen;
+    }
+
+    // Whether a walk stands beside (or on top of the floor under) a cell at its feet's level
+    private static bool Beside(HashSet<(int X, int Z, int S)> walk, int x, int y, int z) =>
+        walk.Any(p => (p.S + 1) >> 1 == y && Math.Abs(p.X - x) + Math.Abs(p.Z - z) == 1);
+
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
-    public void TheRampWalksFromTheThroatDownToTheArenaHalfABlockAtATime(int which)
+    public void TheRampWalksHalfABlockAtATimeThroughEveryDungeonToTheArenaReachingEveryChestAndTheWaystone(int which)
     {
         var site = which == 0 ? Deep : Offset;
-        const int radius = (WorldGenerationConfig.VolcanoShaftVoidRadius
-            + WorldGenerationConfig.VolcanoShaftRampRadius) / 2;
-        // The ramp starts flush with the funnel's bottom, on +X
-        var surface2 = 2 * (VolcanoShaft.ThroatTop(site) + 1);
-        var arena2 = 2 * (WorldGenerationConfig.VolcanoChamberLavaSurfaceY + 1);
-        var turns = 0.0;
-        var lastX = int.MinValue;
-        var lastZ = int.MinValue;
-        var x = 0;
-        var z = 0;
-        while (surface2 > arena2)
+        var walk = Walk(site);
+        Assert.Contains(walk, p => VolcanoShaft.InArena(site, p.X, (p.S + 1) >> 1, p.Z));
+        // The groove is blocked across every dungeon's span, so the walk only goes on through each passage
+        var count = VolcanoDungeons.Count(site);
+        Assert.True(count > 1);
+        for (var index = 1; index <= count; index++)
         {
-            turns += 1.0 / 2048;
-            Assert.True(turns < 64, $"the ramp never reached the arena (surface {surface2 / 2f})");
-            var angle = turns * 2 * Math.PI;
-            x = site.Deep.AxisX + (int)Math.Round(radius * Math.Cos(angle));
-            z = site.Deep.AxisZ + (int)Math.Round(radius * Math.Sin(angle));
-            if (x == lastX && z == lastZ) continue;
-            lastX = x;
-            lastZ = z;
-            Assert.True(TryStand(site, x, z, surface2, out var next), $"no floor at {x},{z} near {surface2 / 2f}");
-            Assert.True(Math.Abs(next - surface2) <= 1, $"a step of {(next - surface2) / 2f} at {x},{z}");
-            surface2 = next;
+            var (entrance, exit) = VolcanoDungeons.Ends(site, index);
+            var inside = walk.Count(p => VolcanoDungeons.InPassage(site, p.X, (p.S + 1) >> 1, p.Z)
+                && (p.S <= VolcanoDungeons.Surface2(site, entrance) && p.S >= VolcanoDungeons.Surface2(site, exit)));
+            Assert.True(inside > 0, $"the walk never entered dungeon {index}");
         }
-        Assert.True(VolcanoShaft.InArena(site, x, surface2 / 2, z));
+        foreach (var (cx, cy, cz, _) in VolcanoDungeons.Chests(site))
+            Assert.True(Beside(walk, cx, cy, cz), $"the chest at {cx},{cy},{cz} is out of reach");
+        var (wx, wy, wz) = VolcanoShaft.WaystoneCell(site);
+        Assert.True(Beside(walk, wx, wy, wz), "the waystone is out of reach");
+    }
+
+    [Fact]
+    public void TheWaystoneRoomHoldsBothHalvesOfAWaystoneNearTheTop()
+    {
+        foreach (var site in new[] { Deep, Offset })
+        {
+            var (x, y, z) = VolcanoShaft.WaystoneCell(site);
+            Assert.Equal(VolcanoCell.Waystone, At(site, x, y, z));
+            Assert.Equal(VolcanoCell.WaystoneUpper, At(site, x, y + 1, z));
+            Assert.True(Rock(At(site, x, y - 1, z)));
+            // Within the ramp's first turn, above every dungeon
+            Assert.True(y > VolcanoShaft.ThroatTop(site) - VolcanoShaft.Pitch);
+            Assert.True(2 * y > VolcanoDungeons.Surface2(site, VolcanoDungeons.Ends(site, 1).Entrance));
+        }
     }
 
     [Fact]
@@ -128,45 +179,37 @@ public sealed class VolcanoDeepShapeTests
     }
 
     [Fact]
-    public void EveryAlcoveHoldsAFlooredChestFacingTheRampItOpensOnto()
+    public void EveryDungeonChestStandsFlooredFacingTheAxisWithTiersFallingInDepthOrderAndOneGuaranteedHeart()
     {
         foreach (var site in new[] { Deep, Offset })
         {
-            var count = VolcanoShaft.AlcoveCount(site);
-            Assert.True(count > 1);
+            var chests = VolcanoDungeons.Chests(site);
+            Assert.True(chests.Count > 1);
             var lastTier = 0;
-            for (var index = 1; index <= count; index++)
+            var hearts = 0;
+            var lastY = int.MaxValue / 2;
+            foreach (var (x, y, z, facing) in chests)
             {
-                var (x, floorY, z, facing) = VolcanoShaft.Alcove(site, index);
-                Assert.Equal(VolcanoCell.Chest, At(site, x, floorY + 1, z));
-                Assert.True(Solid(site, x, floorY, z), $"alcove {index}'s chest has no floor");
-                var state = VolcanoShaft.ChestStateAt(site, x, floorY + 1, z);
+                Assert.Equal(VolcanoCell.Chest, At(site, x, y, z));
+                Assert.True(Rock(At(site, x, y - 1, z)), $"the chest at {x},{y},{z} has no full floor");
+                Assert.True(VolcanoDungeons.InPassage(site, x, y + 1, z) || At(site, x, y + 1, z) == VolcanoCell.Air);
+                var state = VolcanoShaft.ChestStateAt(site, x, y, z);
                 Assert.Equal(facing, state & 3);
-                // The chests' depth tiers start at the top, never fall going down and reach the deepest tier
+                Assert.Equal(VolcanoDungeons.Facing(site.Deep.AxisX - x, site.Deep.AxisZ - z), facing);
                 var tier = ChestProfile.TierOf(state);
-                Assert.True(tier >= lastTier && tier < WorldGenerationConfig.VolcanoChestTiers);
-                if (index == 1) Assert.Equal(0, tier);
-                if (index == count) Assert.Equal(WorldGenerationConfig.VolcanoChestTiers - 1, tier);
-                lastTier = tier;
-                Assert.True(floorY - 2 > VolcanoShape.ChamberTop);
-                // Walk from the chest toward the axis along its facing onto the ramp's groove.
-                var (fx, fz) = facing switch { 0 => (0, -1), 1 => (0, 1), 2 => (-1, 0), _ => (1, 0) };
-                var cx = x;
-                var cz = z;
-                var level = floorY;
-                for (var step = 0; step < WorldGenerationConfig.VolcanoAlcoveDepth + 4; step++)
+                if (tier >= WorldGenerationConfig.VolcanoChestTiers)
                 {
-                    cx += fx;
-                    cz += fz;
-                    if (!Open(site, cx, level + 1, cz)) level++;
-                    else if (!Solid(site, cx, level, cz)) level--;
-                    Assert.True(Math.Abs(level - floorY) <= 2, $"alcove {index} drops away from its room");
-                    Assert.True(Open(site, cx, level + 1, cz) && Open(site, cx, level + 2, cz));
+                    hearts++;
+                    tier -= WorldGenerationConfig.VolcanoChestTiers;
                 }
-                var dx = (long)cx - site.Deep.AxisX;
-                var dz = (long)cz - site.Deep.AxisZ;
-                Assert.True(VolcanoShaft.InRampBand(dx * dx + dz * dz));
+                // Top down: no chest lies over the one before it, and the depth tiers never fall back
+                Assert.True(y <= lastY + 2);
+                Assert.True(tier >= lastTier && tier < WorldGenerationConfig.VolcanoChestTiers);
+                lastTier = tier;
+                lastY = y;
             }
+            Assert.Equal(1, hearts);
+            Assert.Equal(WorldGenerationConfig.VolcanoChestTiers - 1, lastTier);
         }
     }
 
@@ -187,13 +230,15 @@ public sealed class VolcanoDeepShapeTests
                 Assert.NotEqual(VolcanoCell.None, At(Deep, x + dx, y + dy, z + dz));
             }
         }
-        // Every alcove room, whose lining reaches farthest out, is sealed too.
-        for (var index = 1; index <= VolcanoShaft.AlcoveCount(Deep); index++)
+        // Every dungeon, whose passages reach farthest out, is sealed too.
+        for (var index = 1; index <= VolcanoDungeons.Count(Deep); index++)
         {
-            var (ax, floorY, az, _) = VolcanoShaft.Alcove(Deep, index);
-            for (var x = ax - 3; x <= ax + 3; x++)
-            for (var z = az - 3; z <= az + 3; z++)
-            for (var y = floorY; y <= floorY + WorldGenerationConfig.VolcanoAlcoveHeight + 1; y++)
+            var (entrance, exit) = VolcanoDungeons.Ends(Deep, index);
+            var top2 = VolcanoDungeons.Surface2(Deep, entrance);
+            var low2 = VolcanoDungeons.Surface2(Deep, exit);
+            foreach (var y in new[] { top2 / 2, top2 / 2 + 3, (top2 + low2) / 4 + 1, low2 / 2, low2 / 2 + 2 })
+            for (var x = -reach; x <= reach; x++)
+            for (var z = -reach; z <= reach; z++)
             {
                 if (At(Deep, x, y, z) != VolcanoCell.Air) continue;
                 foreach (var (dx, dy, dz) in new[] { (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1) })

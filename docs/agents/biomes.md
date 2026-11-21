@@ -102,12 +102,26 @@ over the floor; the ramp starts flush with the funnel's bottom on +X and its top
 the throat's whole width. A `VolcanoShaftLining` ring seals the tube against caves. On the ramp's lip over the void
 (`VolcanoShaft.OnLip`) the floor is a full block under a `charred_stone_wall` railing (`VolcanoCell.Wall`), and every
 other pair of lip steps is a magma stud: sun seeds start at a column's terrain height (the throat), so no daylight
-reaches down the shaft and the studs are its only light. Every `VolcanoAlcoveTurnSpacing` turns a flat treasure alcove opens
-outward on a hashed cardinal (`VolcanoShaft.Alcove`, `AlcoveCount`: every one whose lining stays
-above the chamber), a locked `volcanic_chest` (`VolcanoCell.Chest`, see "Chests (I-4)") on the floor of its back center
-facing the ramp; `VolcanoShaft.ChestState` stamps its facing and its depth tier (`VolcanoChestTiers` even shares of the
-alcoves, top down: the `volcano_upper`, `_mid` and `_deep` tables over `volcano_supplies`, magmasteel ingots and gear
-likelier and richer going down), the stamp allocating the chunk's state array for it. In the chamber the ramp goes on as a floating two-thick, railed ledge down to the
+reaches down the shaft and the studs are its only light. Off the first turn, on a hashed cardinal a quarter to three
+quarters of a turn down, a flat **waystone room** holds a `waystone_volcano` (`VolcanoCell.Waystone` and `WaystoneUpper`,
+`VolcanoShaft.WaystoneCell`; the waystone registry creates its record on first use, so stamping the two halves is all).
+Every `VolcanoDungeonTurnSpacing` turns (a hashed whole-block phase past the turn) a **cave mini-dungeon**
+(`VolcanoDungeons`, pure integer-and-hash geometry) takes over: the ramp's groove is filled solid for
+`VolcanoDungeonSpanSteps` half-steps (`Blocks`, read by `VolcanoShaft.RampCell` from the ramp distance `u`, the half-steps
+descended from the top surface), so the spiral stops at an entrance corridor cut straight out through the throat's wall on
+the edge between its last open step and the first blocked one; a cave passage centered about `VolcanoDungeonRadius` from
+the axis follows the blocked span round the shaft, its floor the blocked ramp's own helix surface carried outward (half a
+block per step, slabs included, so it always walks), its centerline, width and domed ceiling wandering with hashed smooth
+noise, and it bulges into two rooms; an exit corridor brings it back in where the ramp goes on. The lining wraps each
+passage up to its highest possible ceiling and round the neighboring steps' widths, so no jump in the noise opens it to
+the terrain. Clumps of glowing magma in its floor (`VolcanoDungeonMagmaShare`) light it. Each room holds a locked
+`volcanic_chest` (`VolcanoCell.Chest`, see "Chests (I-4)") against its outer wall facing the axis, on a full block even
+over a slab step (`VolcanoDungeons.Chests`); `VolcanoShaft.ChestStateAt` stamps its facing and its depth tier
+(`VolcanoChestTiers` even shares of the chests, top down: the `volcano_upper`, `_mid` and `_deep` tables over
+`volcano_supplies`, magmasteel ingots and gear likelier and richer going down, each with a small chance at the boss's
+`ember_heart`), and the one chest per site `VolcanoDungeons.HeartChest` hashes takes its tier plus `VolcanoChestTiers`,
+the `*_heart` twin tables that guarantee the ember heart. The stamp allocates the chunk's state array for a chest. In the
+chamber the ramp goes on as a floating two-thick, railed ledge down to the
 **arena**: a solid disc of `VolcanoArenaRadius` whose top is level with the lava surface
 (Y=-214), source lava filling the ring round it (`VolcanoShaft.InArena`), the burning `magma_heart`
 (`VolcanoCell.Heart`, `VolcanoShaft.HeartCell`) on its center and a deepest-tier locked chest on its +X edge
@@ -115,11 +129,13 @@ facing it (`ArenaChestCell`); the heart is the Magma Tyrant fight's state (see "
 including air, is written and its state reset by `VolcanoStamp` after terrain strata on both
 normal and lake-probe fills; `VolcanoShape.Classify` is the one point query.
 `VolcanoSites.IntersectsOwnedBox` independently rejects underground ruin and waystone boxes
-reaching the shaft (`VolcanoShaft.Reach` round the axis) or the chamber, even outside a small
+reaching the shaft and its dungeons (`VolcanoShaft.Reach`, the passages' outer lining, round the axis) or the chamber,
+even outside a small
 surface crater guard. The far LOD draws the crater funnel as rock; a heightfield cannot show the
-hole. `VolcanoShapeTests` (the funnel only falls toward the throat), `VolcanoDeepShapeTests` (the ramp walks from the
-throat to the arena half a block at a time, its void edge is railed, alcoves open onto it, owned air is sealed, the pool
-is sealed) and
+hole. `VolcanoShapeTests` (the funnel only falls toward the throat), `VolcanoDeepShapeTests` (a walk from the ramp's top
+step, half a block up or down at a time, reaches the arena only through every dungeon and passes every chest and the
+waystone; the void edge is railed; every chest stands floored facing the axis with one guaranteed heart; owned air,
+dungeons included, is sealed; the pool is sealed) and
 `visual-examples/volcano-shaft.json` (`VOXEL_TIME=294`). `CaveLavaLakes` plans are cleared at `WorldSeed.Apply` and quiesced
 final `EndWorld`, because its seed-only cache key does not carry the profile.
 `CaveLavaLakes.PlanCacheMisses` is a read-only, monotone factory-call diagnostic used to
