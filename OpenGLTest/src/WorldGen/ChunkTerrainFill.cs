@@ -332,17 +332,20 @@ internal static class ChunkTerrainFill
             VolcanoStamp.Stamp(blocks, chunk.StateArray, column, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.Volcano);
 
-        // The habitat stage's four generated warmth corners are read only after profile, own-column
-        // and Y-band admission. A Get may miss under eviction/concurrency.
         // The 3D rock first, so the floor dressing after it sees which floor cells still face water
         if (Admits(stampGates, OceanFormations.WriteBand(), lowerBoundY))
             OceanFormations.Stamp(blocks, chunk.StateArray, column, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.OceanFormations);
+        // The habitat stage's four generated warmth corners are read only after profile, own-column
+        // and Y-band admission. A Get may miss under eviction/concurrency.
         if (Admits(stampGates, OceanHabitats.WriteBand(), lowerBoundY)
             && WorldSeed.Profile == WorldGenProfile.Dynamic && WorldGenerationConfig.WaterEnabled
             && OceanHabitatField.HasRelevantOcean(column))
-            OceanHabitats.Stamp(blocks, chunk.StateArray, column, worldX0, lowerBoundY, worldZ0,
-                OceanHabitatField.ReadGeneratedCorners(worldX0 >> SizeShift, worldZ0 >> SizeShift));
+        {
+            var oceanField = OceanHabitatField.ReadGeneratedCorners(worldX0 >> SizeShift, worldZ0 >> SizeShift);
+            OceanHabitats.Stamp(blocks, chunk.StateArray, column, worldX0, lowerBoundY, worldZ0, oceanField);
+            OceanFormationCaps.Stamp(blocks, chunk.StateArray, column, worldX0, lowerBoundY, worldZ0, oceanField);
+        }
         timer?.Mark(Stage.OceanHabitats);
 
         // Sealed underground rooms and their waystone chambers, after the deep features and the cave life, so no

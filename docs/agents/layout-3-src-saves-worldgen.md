@@ -451,6 +451,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         OceanRelief.cs         # the deep-floor heightmap raise: hills, warped ridge ranges and seamounts, faded by its admission
         OceanSeamount.cs       # one hashed seamount: ellipse, roughened outline, peak/guyot/terraced profile
         OceanSeamountKind.cs   # the seamount profile family
+        OceanFormationCaps.cs  # habitat floor material (or gravel) on formation tops that face open water
         OceanFormations.cs     # the 3D ocean rock in regional patches: lattice-sampled shelves and arches added into source water
       Caves/                   # the overworld cave biomes (plans/CAVE_BIOMES.md), namespace VoxelEngine.WorldGen.Caves
         CaveBiome.cs           # Plain / FrozenEcho / DesertEcho / Crystal / Fungal / MagmaDeep, apart from the surface Biome

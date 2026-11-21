@@ -63,8 +63,9 @@ public sealed class StampGateTests
             {
                 if (WorldSeed.Profile != WorldGenProfile.Dynamic || !WorldGenerationConfig.WaterEnabled
                     || !OceanHabitatField.HasRelevantOcean(c)) return;
-                OceanHabitats.Stamp(b, s, c, x, y, z,
-                    OceanHabitatField.ReadGeneratedCorners(x >> Chunk.SizeShift, z >> Chunk.SizeShift));
+                var field = OceanHabitatField.ReadGeneratedCorners(x >> Chunk.SizeShift, z >> Chunk.SizeShift);
+                OceanHabitats.Stamp(b, s, c, x, y, z, field);
+                OceanFormationCaps.Stamp(b, s, c, x, y, z, field);
             }, false),
         new("FallenLogs", Stage.FallenLogs, (_, nb) => FallenLogGenerator.WriteBand(nb),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => FallenLogGenerator.Stamp(b, ref s, x, y, z), true),

@@ -308,9 +308,11 @@ public static class WorldFeatureConfig
     public const float OceanFormationReach = 26f;
     public const int OceanFormationTopClearance = 3;
     public const int OceanFormationCharredDepth = 85;
+    // Formation tops wear their habitat's floor (or gravel) where the ocean detail noise is at or above this
+    public const float OceanFormationCapPatch = -0.15f;
     // Shelves: a y-squashed noise against a threshold that climbs by the falloff from the floor to the reach
     public const float OceanShelfFrequency = 1f / 30f;
-    public const float OceanShelfYScale = 1.7f;
+    public const float OceanShelfYScale = 0.9f;
     public const float OceanShelfThreshold = 0.08f;
     public const float OceanShelfFalloff = 0.72f;
     // The per-column 2D anchor mixed into the shelf noise by this share, which keeps shelves standing on a mound

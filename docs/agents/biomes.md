@@ -229,7 +229,11 @@ retains the existing seam limitation; supplied chunks and their LOD remain autho
 (`OceanFormationStampTests`, `OceanS6aPureTests`; `visual-examples/ocean-rework.json`).
 The S6b habitat stage reads four fill-owned generated ColumnCache corner-warmth values after profile,
 sea-column and Y-band admission (cache calls, not guaranteed hits under eviction or concurrency; no
-field read returns to Compute). The formations run first; eligible reef, meadow
+field read returns to Compute). After the floors, `OceanFormationCaps` dresses formation tops with the
+same field: a formation cell with open source water over it (across a chunk's top face that is the
+`IsRockAt` query, not a neighbor read), inside an `OceanDetailNoise` patch (`OceanFormationCapPatch`),
+takes its column's habitat floor material, or gravel where the habitat has none; sides and undersides
+stay rock (`OceanFormationCapTests`). The formations run first; eligible reef, meadow
 and warmer deep floors replace the visible solid top at h only when its expected host and
 overlying source-water:0 cell remain intact. An independent OCOR hash admits a small coral
 mound only when the center floor is the lowest of five actual coral:0 supports: each
