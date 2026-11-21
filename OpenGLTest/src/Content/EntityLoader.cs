@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Text.Json;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Loot;
 using VoxelEngine.Content.Models;
@@ -62,6 +63,7 @@ internal static class EntityLoader
             // parse; the loader's own errors already name the model file.
             var parsed = BbmodelLoader.Load(model, Array.Empty<string>());
             var held = ParseHeld(definition.Held, path, [parsed]);
+            var (emissive, emissiveMask) = ParseEmissive(definition.Emissive, assetsRoot, model, parsed, path);
 
             types[name] = new EntityType
             {
@@ -76,6 +78,8 @@ internal static class EntityLoader
                 LavaProof = definition.LavaProof,
                 ModelPath = model,
                 Model = parsed,
+                Emissive = emissive,
+                EmissiveMaskPath = emissiveMask,
                 HeldItemId = held.ItemId,
                 HeldPart = held.Part,
                 HeldTransform = held.Transform,
@@ -83,6 +87,28 @@ internal static class EntityLoader
         }
 
         EntityRegistry.Publish(types);
+    }
+
+    /// <summary>
+    /// An entity's <c>emissive</c> strength (0 when omitted) and its mask,
+    /// <c>textures/entities_emissive/&lt;model file name&gt;.png</c>, which must exist and match the skin's size:
+    /// a mob never glows whole, and a mask laid out unlike the skin would light the wrong texels.
+    /// </summary>
+    internal static (float Strength, string? MaskPath) ParseEmissive(float? value, string assetsRoot, string model,
+        BbmodelData parsed, string path)
+    {
+        if (value is not { } authored) return (0f, null);
+        var strength = BlockSchemaParser.ParseEmissiveStrength(authored, path);
+        var mask = Path.Combine(assetsRoot, "textures", "entities_emissive", Path.GetFileNameWithoutExtension(model) + ".png");
+        if (!File.Exists(mask))
+            throw new InvalidOperationException($"Entity '{path}' glows but has no emissive mask '{mask}'.");
+        using var stream = File.OpenRead(mask);
+        var info = StbImageSharp.ImageInfo.FromStream(stream)
+            ?? throw new InvalidOperationException($"Entity '{path}' has an emissive mask '{mask}' that is not an image.");
+        if (info.Width != parsed.TextureWidth || info.Height != parsed.TextureHeight)
+            throw new InvalidOperationException(
+                $"Entity '{path}' has an emissive mask of {info.Width}x{info.Height}; its skin is {parsed.TextureWidth}x{parsed.TextureHeight}.");
+        return (strength, mask);
     }
 
     /// <summary>Matches every entity's <c>immune</c> names against the loaded status effects, so a typo fails
@@ -155,6 +181,8 @@ internal static class EntityLoader
             throw new InvalidOperationException($"Entity '{path}' has an empty variants list.");
         if (definition.Model is { Length: > 0 })
             throw new InvalidOperationException($"Entity '{path}' sets both model and variants; use one.");
+        if (definition.Emissive != null)
+            throw new InvalidOperationException($"Entity '{path}' sets emissive on variants, whose skins have no masks.");
 
         var parsed = new BbmodelData[variants.Length];
         for (var i = 0; i < variants.Length; i++)

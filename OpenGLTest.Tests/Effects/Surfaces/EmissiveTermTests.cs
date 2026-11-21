@@ -4,7 +4,9 @@ using System.Numerics;
 using System.Text.Json;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Effects.Surfaces;
+using VoxelEngine.Entities;
 using VoxelEngine.Graphics;
+using VoxelEngine.Items;
 using Xunit;
 
 namespace VoxelEngine.Tests.Effects.Surfaces;
@@ -104,5 +106,45 @@ public sealed class EmissiveTermTests
             var info = StbImageSharp.ImageInfo.FromStream(stream)!.Value;
             Assert.Equal((TextureAtlas.TileWidth, TextureAtlas.TileHeight), (info.Width, info.Height));
         }
+    }
+
+    /// <summary>An item mask is laid out like its sprite and only read for a glowing item.</summary>
+    [Fact]
+    public void EveryItemMaskBelongsToAGlowingItemAndMatchesItsSprite()
+    {
+        var folder = Path.Combine(TestContent.FindAssetsRoot(), "textures", "items_emissive");
+        foreach (var path in Directory.GetFiles(folder, "*.png"))
+        {
+            var file = Path.GetFileName(path);
+            var owners = ItemRegistry.All.Where(i => Path.GetFileName(i.TexturePath) == file).ToArray();
+            Assert.NotEmpty(owners);
+            Assert.All(owners, item =>
+            {
+                Assert.True(item.Emissive > 0f, $"mask '{file}' is on item '{item.Name}', which does not glow");
+                Assert.Equal(Path.GetFullPath(path), Path.GetFullPath(item.EmissiveMaskPath!));
+            });
+            Assert.Equal(Size(owners[0].TexturePath), Size(path));
+        }
+    }
+
+    /// <summary>An entity mask is only read for a glowing entity of that model (the loader already refuses a
+    /// glowing entity without one, or with one sized unlike its skin).</summary>
+    [Fact]
+    public void EveryEntityMaskBelongsToAGlowingEntity()
+    {
+        var folder = Path.Combine(TestContent.FindAssetsRoot(), "textures", "entities_emissive");
+        foreach (var path in Directory.GetFiles(folder, "*.png"))
+        {
+            var owner = EntityRegistry.ByName.Values.FirstOrDefault(e =>
+                e.EmissiveMaskPath is { } mask && Path.GetFullPath(mask) == Path.GetFullPath(path));
+            Assert.True(owner is { Emissive: > 0f }, $"mask '{Path.GetFileName(path)}' belongs to no glowing entity");
+        }
+    }
+
+    private static (int, int) Size(string path)
+    {
+        using var stream = File.OpenRead(path);
+        var info = StbImageSharp.ImageInfo.FromStream(stream)!.Value;
+        return (info.Width, info.Height);
     }
 }

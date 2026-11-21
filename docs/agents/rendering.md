@@ -402,10 +402,18 @@ fourth float of its `uTileMaterials` entry (`TileMaterial.Emissive`, from the bl
 plain program's mode is picked by `RenderManager.SetDrawUniforms` (`SetDrawEmissive`) from what the
 texture-unit cache knows is bound on unit 0: the block atlas means 1 (a falling block, a drop, a held
 block), a texture registered in `EmissiveTextures` (an item sprite, an entity skin) means 2, anything else
-or an unknown binding 0, so no draw site has to say whether what it draws glows. The masks are placeholders
-from `tools/generate-emissive-masks.py` (USER_TODO.md). Glowing now: torch flames, lamp panes, the glow
+or an unknown binding 0, so no draw site has to say whether what it draws glows. A mode-2 texture is registered
+next to its upload: `ItemMeshCache` (the world's sRGB cache only, never the UI's) for an item whose JSON sets
+`emissive`, with its `items_emissive/` mask or a white texel, and `RigMeshes.Build` for an entity whose JSON
+does, with its `entities_emissive/` mask; both forget it before deleting. Because the pick reads unit 0, a
+draw site must bind its texture **before** `SetDrawUniforms`. The masks are placeholders from
+`tools/generate-emissive-masks.py` (USER_TODO.md). Glowing now: torch flames, lamp panes, the glow
 mushroom, fern and moss, the fungal glow and cap, the ember bloom and crystal, crystal leaves, blocks and
-log streaks, magma, the tower altar's gems and every waystone's runes; `bloom.json` frames them.
+log streaks, magma, the tower altar's gems and every waystone's runes; the ember heart, shard and charms,
+the fire charm, both staffs' heads, the lava bucket and the fire scroll; the magma elemental, magmaborn,
+ashcaller, cinder knight, cinderwitch, scorchback and hellbrute's molten veins, the skeletons' and spiders'
+eyes (the broodmother's marks), the shardling's crystals, the sporeling's spots and the jellyfish's bands;
+`bloom.json` frames them.
 
 **Wind (SH-27).** `Wind.cs` is the one wind: a GL-free pure function of the lighting clock whose
 heading turns slowly (`SkyConfig.Wind*`), with `Wind.Offset` its bounded closed-form

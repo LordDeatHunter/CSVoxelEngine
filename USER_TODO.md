@@ -285,7 +285,7 @@ would share it.
 
 ### Emissive masks
 
-Under `OpenGLTest/assets/textures/blocks_emissive/`, one per glowing tile, same name and size as the
+Block masks are under `OpenGLTest/assets/textures/blocks_emissive/`, one per glowing tile, same name and size as the
 tile (32x32): white where the texel glows, black where it does not (the engine reads the red channel,
 so grays dim a texel's glow). All picked from the tile's own texels by a rule in
 `tools/generate-emissive-masks.py` (bright and warm for flames and cracks, a hue for gems and glyphs):
@@ -303,6 +303,14 @@ crystal leaves); how strongly each glows is the block's `emissive` JSON.
 - [ ] **Tower altar gems** — `tower_altar_top.png`.
 - [ ] **Waystone glyphs** — `waystone_<realm>_runes.png` and `waystone_<realm>_runes_upper.png` for the
   surface, hell, sky, underground and volcano waystones.
+- [ ] **Item masks** — under `OpenGLTest/assets/textures/items_emissive/`, laid out like the sprite:
+  `ember_heart.png`, `ember_shard.png`, `ember_charm.png`, `fire_charm.png` (the flames, not the gold),
+  `crystal_staff.png`, `wooden_staff.png` (the heads), `lava_bucket.png`, `scroll_fire_projectile.png` (the seal).
+- [ ] **Entity masks** — under `OpenGLTest/assets/textures/entities_emissive/`, the size of the model's skin
+  (an entity's mask is required, so a removed mask means removing its `emissive` too; repaint it whenever the
+  skin is repainted): `magma_elemental`, `magmaborn`, `ashcaller`, `cinder_knight`, `cinderwitch`, `scorchback`,
+  `hellbrute` (molten veins), `skeleton`, `skeleton_warrior`, `skeleton_king`, `spider` (eyes),
+  `spider_broodmother` (eyes and marks), `shardling` (crystals), `sporeling` (spots), `jellyfish` (bands).
 
 ## Entity models
 

@@ -4,5 +4,6 @@
   "hp": 60,
   "immune": ["burning"],
   "loot": "hellbrute",
+  "emissive": 2.0,
   "model": "assets/models/entity/hellbrute.bbmodel"
 }

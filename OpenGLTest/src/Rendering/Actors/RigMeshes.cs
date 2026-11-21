@@ -17,9 +17,13 @@ internal sealed class RigMeshes : IDisposable
 {
     private readonly GL _gl;
 
-    private RigMeshes(GL gl, PlayerRig rig, string[] partNames, Mesh[] meshes, uint texture)
+    // The skin's emissive mask, 0 for a kind that does not glow
+    private readonly uint _mask;
+
+    private RigMeshes(GL gl, PlayerRig rig, string[] partNames, Mesh[] meshes, uint texture, uint mask)
     {
         _gl = gl;
+        _mask = mask;
         Rig = rig;
         PartNames = partNames;
         Meshes = meshes;
@@ -43,7 +47,14 @@ internal sealed class RigMeshes : IDisposable
         for (var i = 0; i < names.Length; i++)
             meshes[i] = byName[names[i]];
         var texture = TextureLoader.Upload(gl, rig.TexturePixels, rig.TextureWidth, rig.TextureHeight, srgb: true);
-        return new RigMeshes(gl, rig, names, meshes, texture);
+        var mask = 0u;
+        if (type.EmissiveMaskPath is { } maskPath)
+        {
+            // A glowing kind's skin is registered, so every world draw that binds it glows through its mask
+            mask = TextureLoader.LoadFromFile(gl, maskPath, srgb: false);
+            EmissiveTextures.Register(texture, mask, type.Emissive);
+        }
+        return new RigMeshes(gl, rig, names, meshes, texture, mask);
     }
 
     /// <summary>The world matrix of part <paramref name="index"/> of <paramref name="mob"/> as the mob poses it
@@ -54,6 +65,8 @@ internal sealed class RigMeshes : IDisposable
     {
         foreach (var mesh in Meshes)
             mesh.Dispose();
+        EmissiveTextures.Forget(Texture);
         _gl.DeleteTexture(Texture);
+        if (_mask != 0) _gl.DeleteTexture(_mask);
     }
 }

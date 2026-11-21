@@ -52,6 +52,13 @@ public sealed class EntityType
     /// <summary>Blockbench project that supplies the entity's mesh and skin.</summary>
     public required string ModelPath { get; init; }
 
+    /// <summary>How strongly the skin glows where <see cref="EmissiveMaskPath"/> says; 0 for a mob that does not
+    /// glow. The renderer registers the skin with <c>EmissiveTextures</c> when it uploads it.</summary>
+    public float Emissive { get; init; }
+
+    /// <summary>The skin's emissive mask (the skin's size, red channel), set exactly when <see cref="Emissive"/> is.</summary>
+    public string? EmissiveMaskPath { get; init; }
+
     /// <summary>
     /// The parsed Blockbench project — parts, skin pixels and animation clips — shared by the
     /// entity, the renderer and the debugger. Parsed once at content load, GL-free.

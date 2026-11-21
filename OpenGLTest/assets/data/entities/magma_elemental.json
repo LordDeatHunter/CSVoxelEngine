@@ -7,5 +7,6 @@
   "immune": ["burning"],
   "lavaProof": true,
   "loot": "magma_elemental",
+  "emissive": 1.0,
   "model": "assets/models/entity/magma_elemental.bbmodel"
 }

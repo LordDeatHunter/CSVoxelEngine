@@ -1,6 +1,7 @@
 """
-Writes the emissive masks: OpenGLTest/assets/textures/blocks_emissive/<tile>.png (and, for items,
-items_emissive/<sprite>.png), one per texture listed in MASKS below. A mask is white where the texel glows
+Writes the emissive masks: OpenGLTest/assets/textures/blocks_emissive/<tile>.png, items_emissive/<sprite>.png
+and entities_emissive/<model>.png (an entity's skin is the first texture of its .bbmodel, embedded or beside it),
+one per texture listed in MASKS below. A mask is white where the texel glows
 and black where it does not; the engine reads its red channel (TextureAtlas.BuildEmissive). Each is picked
 from the texture's own texels by a simple rule (warm and bright for flames and molten cracks, a hue for
 gems and glyphs, brightness for specks), so it is placeholder art: logged in USER_TODO.md, and a mask the
@@ -10,6 +11,8 @@ whole needs no mask at all (no file means all of it glows), so it is not listed.
 Deterministic, standard library only (the PNG codec is inline). --check compares instead of writing and
 exits 1 on any difference.
 """
+import base64
+import json
 import os
 import struct
 import sys
@@ -17,6 +20,7 @@ import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEXTURES = os.path.join(HERE, "..", "OpenGLTest", "assets", "textures")
+ENTITY_MODELS = os.path.join(HERE, "..", "OpenGLTest", "assets", "models", "entity")
 
 
 def read_png(path):
@@ -79,6 +83,28 @@ def read_png(path):
     return rows
 
 
+def read_texels(data):
+    """read_png over bytes already in memory (an embedded skin)."""
+    import tempfile
+    with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
+        f.write(data)
+    try:
+        return read_png(f.name)
+    finally:
+        os.remove(f.name)
+
+
+def entity_skin(name):
+    """The skin of assets/models/entity/<name>.bbmodel: its first texture with a source, a data URI or a file
+    beside the model, as BbmodelLoader reads it."""
+    with open(os.path.join(ENTITY_MODELS, name + ".bbmodel"), encoding="utf-8") as f:
+        project = json.load(f)
+    source = next(t["source"] for t in project["textures"] if t.get("source"))
+    if source.startswith("data:"):
+        return read_texels(base64.b64decode(source.split(",", 1)[1]))
+    return read_png(os.path.join(ENTITY_MODELS, source))
+
+
 def png_bytes(rows):
     """Minimal RGBA8 PNG: IHDR, one IDAT (filter 0 on every row, zlib level 9), IEND."""
     height, width = len(rows), len(rows[0])
@@ -116,6 +142,11 @@ def vivid(min_saturation, min_luma):
     return lambda r, g, b: saturation(r, g, b) >= min_saturation and luma(r, g, b) >= min_luma
 
 
+def fiery(min_red, max_green):
+    """A flame among gold: strongly red, with too little green to be the gold around it."""
+    return lambda r, g, b: r >= min_red and g <= max_green and r - b >= 80
+
+
 def bluish(min_lead, min_luma):
     """Blue and cyan gems and caps: blue leads red by at least min_lead."""
     return lambda r, g, b: b - r >= min_lead and luma(r, g, b) >= min_luma
@@ -144,6 +175,29 @@ MASKS = [
     ("blocks", "waystone_underground_runes_upper", vivid(0.45, 90)),
     ("blocks", "waystone_volcano_runes", vivid(0.45, 90)),
     ("blocks", "waystone_volcano_runes_upper", vivid(0.45, 90)),
+    ("items", "ember_heart", warm(140)),
+    ("items", "ember_shard", warm(120)),
+    ("items", "ember_charm", fiery(190, 150)),
+    ("items", "fire_charm", fiery(190, 150)),
+    ("items", "crystal_staff", bluish(40, 120)),
+    ("items", "lava_bucket", warm(110, 90)),
+    ("items", "scroll_fire_projectile", fiery(170, 120)),
+    ("items", "wooden_staff", bright(185)),
+    ("entities", "magma_elemental", warm(150)),
+    ("entities", "magmaborn", warm(130)),
+    ("entities", "ashcaller", warm(140)),
+    ("entities", "cinder_knight", warm(140)),
+    ("entities", "cinderwitch", warm(140)),
+    ("entities", "scorchback", warm(140)),
+    ("entities", "hellbrute", warm(150)),
+    ("entities", "shardling", bright(190)),
+    ("entities", "sporeling", vivid(0.45, 120)),
+    ("entities", "jellyfish", vivid(0.45, 120)),
+    ("entities", "skeleton", fiery(150, 80)),
+    ("entities", "skeleton_warrior", fiery(150, 80)),
+    ("entities", "skeleton_king", fiery(150, 80)),
+    ("entities", "spider", fiery(150, 80)),
+    ("entities", "spider_broodmother", fiery(150, 80)),
 ]
 
 WHITE = (255, 255, 255, 255)
@@ -156,7 +210,7 @@ def mask_of(source, rule):
 
 def outputs():
     for folder, name, rule in MASKS:
-        source = read_png(os.path.join(TEXTURES, folder, name + ".png"))
+        source = entity_skin(name) if folder == "entities" else read_png(os.path.join(TEXTURES, folder, name + ".png"))
         rows = mask_of(source, rule)
         lit = sum(texel == WHITE for row in rows for texel in row)
         if lit == 0:

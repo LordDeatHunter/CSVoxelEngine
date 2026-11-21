@@ -8,5 +8,6 @@
   "boss": true,
   // A placeholder boss table; BT-7 replaces it with the king's unique loot
   "loot": "skeleton_king",
+  "emissive": 2.5,
   "model": "assets/models/entity/skeleton_king.bbmodel"
 }

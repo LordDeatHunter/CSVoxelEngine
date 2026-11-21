@@ -4,5 +4,6 @@
   "hp": 24,
   "immune": ["burning"],
   "loot": "cinderwitch",
+  "emissive": 2.0,
   "model": "assets/models/entity/cinderwitch.bbmodel"
 }

@@ -7,7 +7,10 @@ The mob base, shared mob rules, the slime and the goblin.
 Entities (mobs) are data-driven like blocks: `assets/data/entities/<name>.json` gives a display
 `name`, an `hp` pool (optional: an entity with none has no health pool, `EntityType.MaxHealth` 0,
 and the `Mob` constructor refuses it), an optional `loot` table rolled on death, an optional `lavaProof`
-(`EntityType.LavaProof`: lava never burns it, read by `Mob.UpdateHazards`; the scorchback), an optional `attitude`
+(`EntityType.LavaProof`: lava never burns it, read by `Mob.UpdateHazards`; the scorchback), an optional `emissive`
+strength (`EntityType.Emissive`: the skin glows where its required mask `assets/textures/entities_emissive/<model file
+name>.png`, the skin's size, says - molten veins, eyes, crystals; `EntityLoader.ParseEmissive`, refused on `variants`;
+`RigMeshes.Build` registers the skin with `EmissiveTextures`, see "Emissive textures"), an optional `attitude`
 (`"hostile"`, the default, or `"neutral"` for a kind that leaves a player alone until provoked or flees: the deer, boar
 and crab; `EntityType.Attitude`, `EntityLoader.ParseAttitude` refuses anything else; it colors the kind's map pin, see
 "Map and minimap"), and an optional

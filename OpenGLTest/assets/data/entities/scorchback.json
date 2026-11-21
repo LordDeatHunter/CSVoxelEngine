@@ -8,5 +8,6 @@
   "lavaProof": true,
   "blood": { "color": [240, 138, 28] },
   "loot": "scorchback",
+  "emissive": 1.5,
   "model": "assets/models/entity/scorchback.bbmodel"
 }

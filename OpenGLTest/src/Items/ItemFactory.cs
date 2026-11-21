@@ -68,7 +68,9 @@ public static class ItemFactory
         HeldModel? HeldModel = null,
         float ThrowChargeNeeded = 0f,
         bool ThrowSticks = false,
-        float ThrowSpeedScale = 1f);
+        float ThrowSpeedScale = 1f,
+        float Emissive = 0f,
+        string? EmissiveMaskPath = null);
 
     /// <summary>
     /// Per-item code classes by file name. The factory consults these before the action mapping,
