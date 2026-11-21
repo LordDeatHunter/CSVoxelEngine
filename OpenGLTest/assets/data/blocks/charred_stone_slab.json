@@ -1,0 +1,17 @@
+{
+  // A bottom half block of charred stone: the volcano dungeon's ramp and platform half-steps, and two from one
+  // charred stone (recipes/charred_stone_slab.json). Collides with its half-height hitbox, so it is stepped onto.
+  "name": "Charred Stone Slab",
+  "model": {
+    "parent": "block/slab",
+    "textures": { "bottom": "charred_stone", "top": "charred_stone", "side": "charred_stone" }
+  },
+  "sfx": "hit_rock",
+  "hardness": 5,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  // A half block must not darken the floor around it the way a full cube would
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0, 0, 0], "max": [1, 0.5, 1] }
+}

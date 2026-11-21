@@ -1,0 +1,15 @@
+{
+  // A charred stone wall: the cobblestone wall's pane shape in charred stone, the volcano dungeon ramp's railing.
+  // Six from six charred stone (recipes/charred_stone_wall.json).
+  "name": "Charred Stone Wall",
+  "model": { "parent": "block/wall_inventory", "textures": { "texture": "charred_stone" } },
+  "renderer": "pane",
+  "pane": { "post": 8, "arm": 6 },
+  "sfx": "hit_rock",
+  "hardness": 5,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  // Stacked walls fuse: no buried caps between a pillar and the pillar above it
+  "cullSelf": true,
+  "castsAO": false
+}

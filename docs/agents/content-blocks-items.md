@@ -243,7 +243,8 @@ made from lumber (`recipes/oak_planks_from_lumber.json`), a plain `cube_all` blo
 that is mined by hand. Its tile is hand-authored and is what the wooden pieces below crop their faces from.
 `visual-examples/planks.json` (`VOXEL_TIME=147`) builds and shoots them.
 
-**Slabs** (`cobblestone_slab`, `oak_planks_slab`, six from three of their block) are bottom half
+**Slabs** (`cobblestone_slab`, `oak_planks_slab`, six from three of their block, and `charred_stone_slab`, two from
+one charred stone, the volcano ramp's half-steps; walls likewise have `charred_stone_wall`, its railing) are bottom half
 blocks: the `block/slab` parent (one 16x8x16 box, `#bottom`/`#top`/`#side`, default UVs so each
 side crops the lower half of its tile) with a `0..0.5` `hitbox` and `collidesByHitbox`, the molds'
 idiom, so the body steps onto and stands on them. There is no top-half or double-slab placement.
