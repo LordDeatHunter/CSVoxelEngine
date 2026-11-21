@@ -8,7 +8,7 @@ namespace VoxelEngine.Tests.WorldGen.Volcanoes;
 /// <summary>Pure caldera geometry and classification rules; these controls need no world scan.</summary>
 public sealed class VolcanoShapeTests
 {
-    private static readonly VolcanoSite Site = new(true, 0f, 0f, 100f, 20f, 120, 100f);
+    private static readonly VolcanoSite Site = new(true, 0f, 0f, 100f, 40f, 120, 100f);
 
     [Fact]
     public void OceanAndOldDesertWinTheSyntheticProvince()
@@ -21,7 +21,7 @@ public sealed class VolcanoShapeTests
     }
 
     [Fact]
-    public void ConeHasExactOutsideIdentityAndAssignedFlatCrater()
+    public void ConeHasExactOutsideIdentityAndAnAssignedCraterFunnel()
     {
         const float oldHeight = 73.125f;
         Assert.Equal(oldHeight, VolcanoShape.HeightAt(default, 0f, 0f, oldHeight));
@@ -62,26 +62,30 @@ public sealed class VolcanoShapeTests
     }
 
     [Fact]
-    public void TheCraterFloorIsSolidWithAMagmaRimAndNoLava()
+    public void TheCraterFloorIsAFunnelOfPlainRockFallingTowardTheThroat()
     {
-        var magma = 0;
         for (var x = -(int)Site.CraterRadius; x <= Site.CraterRadius; x++)
         for (var z = -(int)Site.CraterRadius; z <= Site.CraterRadius; z++)
         {
             if (!VolcanoShape.InCrater(Site, x, z)) continue;
-            for (var y = Site.Floor - WorldGenerationConfig.VolcanoLiningThickness; y <= Site.Floor; y++)
-            {
-                var cell = VolcanoShape.Classify(Site, x, y, z, Site.Floor);
-                Assert.True(cell is VolcanoCell.Lining or VolcanoCell.Magma, $"{cell} at {x},{y},{z}");
-                if (cell == VolcanoCell.Magma)
-                {
-                    magma++;
-                    Assert.Equal(Site.Floor, y);
-                    Assert.True(VolcanoShape.OnMagmaRim(Site, x, z));
-                }
-            }
+            var floor = VolcanoShape.CraterFloorAt(Site, x, z);
+            Assert.InRange(floor, VolcanoShaft.ThroatTop(Site), Site.Floor);
+            for (var y = floor - WorldGenerationConfig.VolcanoLiningThickness; y <= floor; y++)
+                Assert.Equal(VolcanoCell.Lining, VolcanoShape.Classify(Site, x, y, z, floor));
         }
-        Assert.True(magma > 0);
+        // Along every ray the floor never rises toward the throat, from the rim's height down to the throat's
+        foreach (var (dx, dz) in new[] { (1f, 0f), (0.6f, 0.8f), (0f, -1f), (-0.8f, 0.6f) })
+        {
+            var last = int.MinValue;
+            for (var r = 0f; r < Site.CraterRadius; r += 0.25f)
+            {
+                var floor = VolcanoShape.CraterFloorAt(Site, dx * r, dz * r);
+                Assert.True(floor >= last, $"the funnel rises inward at radius {r}");
+                last = floor;
+            }
+            Assert.Equal(VolcanoShaft.ThroatTop(Site), VolcanoShape.CraterFloorAt(Site, 0f, 0f));
+            Assert.Equal(Site.Floor, last);
+        }
         Assert.Equal(VolcanoCell.None,
             VolcanoShape.Classify(Site, 0, Site.Floor, 0, Site.Floor - 1));
     }

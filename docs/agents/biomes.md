@@ -86,26 +86,28 @@ Existing smooth desert and ocean lerps dilute its flanks where they cross those 
 heights inside an accepted disc may change, while classification and sand-only erg ownership do
 not. Outside its disc the cone is the exact identity. Peaks, knolls, lakes, ponds, oasis and hot
 springs yield to accepted cone discs.
-The crater floor is pinned after final water/bank composition, its guard blocks cuts and
-overlapping writers. It holds no lava: a `VolcanoLiningThickness` charred-stone floor with a
-magma ring where it meets the wall (`VolcanoShape.OnMagmaRim`). An accepted Dynamic site also
+The crater floor is pinned after final water/bank composition (`VolcanoShape.CraterFloorAt`), its guard blocks cuts and
+overlapping writers. It holds no lava and no magma: a `VolcanoLiningThickness` charred-stone funnel falling
+`VolcanoFunnelDepth` blocks from `VolcanoSite.Floor` at the crater's edge to the throat (`VolcanoShaft.ThroatRadius`,
+flat at `VolcanoShaft.ThroatTop` over it). An accepted Dynamic site also
 has an integer deep axis at the floor of its fractional center, and on it the **volcano
-dungeon** (`VolcanoShaft`, pure integer geometry): an open shaft from the crater floor into a
+dungeon** (`VolcanoShaft`, pure integer geometry): an open shaft from the throat into a
 sealed ellipsoidal chamber centered at Y=-208 (radius 48, half-height 24, a 3-block shell).
 A void of `VolcanoShaftVoidRadius` stays open the whole way down; the band out to
-`VolcanoShaftRampRadius` is a helical ramp groove cut into lining: a column's `Phase` (its angle,
-counter-clockwise from +X, in `VolcanoShaftPitch` steps) and a cell's `Groove` height over the
-floor sheet under it make each turn drop `VolcanoShaftPitch` blocks, one per step, with
-`VolcanoShaftHeadroom` air over the floor; the ramp starts flush with the crater floor on +X as an
-open trench. A `VolcanoShaftLining` ring seals the tube against caves, and a magma ring marks
-its lip on the crater floor. Every other step of the ramp's inner lip is a magma stud: sun seeds
-start at a column's terrain height (the crater floor), so no daylight reaches down the shaft and
-the studs are its only light. Every `VolcanoAlcoveTurnSpacing` turns a flat treasure alcove opens
+`VolcanoShaftRampRadius` (the throat) is a helical ramp groove cut into lining: a column's `Phase` (its angle,
+counter-clockwise from +X, in half-block `VolcanoShaft.Steps`, two per block of `VolcanoShaftPitch`) and a cell's
+`Groove` height over the ramp surface under it (in half blocks) make each turn drop `VolcanoShaftPitch` blocks, half a
+block per step, so every other step is a `charred_stone_slab` (`VolcanoCell.Slab`), with `VolcanoShaftHeadroom` air
+over the floor; the ramp starts flush with the funnel's bottom on +X and its top turn has no ceiling, so the hole is
+the throat's whole width. A `VolcanoShaftLining` ring seals the tube against caves. On the ramp's lip over the void
+(`VolcanoShaft.OnLip`) the floor is a full block under a `charred_stone_wall` railing (`VolcanoCell.Wall`), and every
+other pair of lip steps is a magma stud: sun seeds start at a column's terrain height (the throat), so no daylight
+reaches down the shaft and the studs are its only light. Every `VolcanoAlcoveTurnSpacing` turns a flat treasure alcove opens
 outward on a hashed cardinal (`VolcanoShaft.Alcove`, `AlcoveCount`: every one whose lining stays
 above the chamber), a locked `volcanic_chest` (`VolcanoCell.Chest`, see "Chests (I-4)") on the floor of its back center
 facing the ramp; `VolcanoShaft.ChestState` stamps its facing and its depth tier (`VolcanoChestTiers` even shares of the
 alcoves, top down: the `volcano_upper`, `_mid` and `_deep` tables over `volcano_supplies`, magmasteel ingots and gear
-likelier and richer going down), the stamp allocating the chunk's state array for it. In the chamber the ramp goes on as a floating two-thick ledge down to the
+likelier and richer going down), the stamp allocating the chunk's state array for it. In the chamber the ramp goes on as a floating two-thick, railed ledge down to the
 **arena**: a solid disc of `VolcanoArenaRadius` whose top is level with the lava surface
 (Y=-214), source lava filling the ring round it (`VolcanoShaft.InArena`), the burning `magma_heart`
 (`VolcanoCell.Heart`, `VolcanoShaft.HeartCell`) on its center and a deepest-tier locked chest on its +X edge
@@ -114,9 +116,10 @@ including air, is written and its state reset by `VolcanoStamp` after terrain st
 normal and lake-probe fills; `VolcanoShape.Classify` is the one point query.
 `VolcanoSites.IntersectsOwnedBox` independently rejects underground ruin and waystone boxes
 reaching the shaft (`VolcanoShaft.Reach` round the axis) or the chamber, even outside a small
-surface crater guard. The far LOD draws the crater floor as rock; a heightfield cannot show the
-hole. `VolcanoDeepShapeTests` (the ramp walks from the floor to the arena one step at a time,
-alcoves open onto it, owned air is sealed, the pool is sealed) and
+surface crater guard. The far LOD draws the crater funnel as rock; a heightfield cannot show the
+hole. `VolcanoShapeTests` (the funnel only falls toward the throat), `VolcanoDeepShapeTests` (the ramp walks from the
+throat to the arena half a block at a time, its void edge is railed, alcoves open onto it, owned air is sealed, the pool
+is sealed) and
 `visual-examples/volcano-shaft.json` (`VOXEL_TIME=294`). `CaveLavaLakes` plans are cleared at `WorldSeed.Apply` and quiesced
 final `EndWorld`, because its seed-only cache key does not carry the profile.
 `CaveLavaLakes.PlanCacheMisses` is a read-only, monotone factory-call diagnostic used to

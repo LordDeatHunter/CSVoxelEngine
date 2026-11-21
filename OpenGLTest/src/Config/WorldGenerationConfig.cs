@@ -407,17 +407,18 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const int VolcanoLiningThickness = 2;
     public const int VolcanoGuard = 4;
     public const float VolcanoWallWidth = 12f;
-    // The volcano dungeon (VolcanoShaft): an open shaft on the deep axis from the crater floor into the chamber.
-    // A void of VolcanoShaftVoidRadius stays open the whole way; the band out to VolcanoShaftRampRadius is a
-    // helical groove that drops VolcanoShaftPitch blocks per turn (one block per 1/Pitch of a turn) with
-    // VolcanoShaftHeadroom air cells over its floor; VolcanoShaftLining seals the tube against caves.
+    // The crater floor is a funnel: it falls VolcanoFunnelDepth blocks from the crater's edge to the shaft's throat.
+    public const int VolcanoFunnelDepth = 10;
+    // The volcano dungeon (VolcanoShaft): an open shaft on the deep axis from the funnel's bottom into the chamber.
+    // A void of VolcanoShaftVoidRadius stays open the whole way; the band out to VolcanoShaftRampRadius (the
+    // throat's radius) is a helical groove that drops VolcanoShaftPitch blocks per turn in half-block steps (a
+    // slab on every other one) with VolcanoShaftHeadroom air cells over its floor; VolcanoShaftLining seals the
+    // tube against caves.
     public const int VolcanoShaftVoidRadius = 12;
-    public const int VolcanoShaftRampRadius = 20;
+    public const int VolcanoShaftRampRadius = 24;
     public const int VolcanoShaftLining = 2;
-    public const int VolcanoShaftPitch = 14;
+    public const int VolcanoShaftPitch = 24;
     public const int VolcanoShaftHeadroom = 5;
-    // The glowing magma ring on the crater floor round the shaft's lip.
-    public const int VolcanoShaftRimMagmaWidth = 2;
     // Treasure alcoves: one every VolcanoAlcoveTurnSpacing turns of the ramp, a flat room cut outward on a hashed
     // cardinal, VolcanoAlcoveDepth deep past the ramp, 2 * VolcanoAlcoveHalfWidth + 1 wide, VolcanoAlcoveHeight tall.
     public const int VolcanoAlcoveTurnSpacing = 2;

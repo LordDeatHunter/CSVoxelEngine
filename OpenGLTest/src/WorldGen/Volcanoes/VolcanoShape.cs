@@ -57,7 +57,7 @@ internal static class VolcanoShape
         var chamber = maxY >= ChamberBottom && minY <= ChamberTop
             && minX <= ax + ChamberReach && maxX >= ax - ChamberReach
             && minZ <= az + ChamberReach && maxZ >= az - ChamberReach;
-        var shaft = maxY > CenterY && minY <= site.Floor
+        var shaft = maxY > CenterY && minY <= VolcanoShaft.ThroatTop(site)
             && minX <= ax + VolcanoShaft.Reach && maxX >= ax - VolcanoShaft.Reach
             && minZ <= az + VolcanoShaft.Reach && maxZ >= az - VolcanoShaft.Reach;
         return chamber || shaft;
@@ -72,10 +72,17 @@ internal static class VolcanoShape
     internal static bool InGuard(VolcanoSite site, float x, float z) =>
         site.Exists && Distance(site, x, z) < site.CraterRadius + WorldGenerationConfig.VolcanoGuard;
 
-    /// <summary>Whether a column lies on the crater floor's outer ring of glowing magma, where it meets the wall.</summary>
-    internal static bool OnMagmaRim(VolcanoSite site, float x, float z) =>
-        InCrater(site, x, z)
-        && Distance(site, x, z) >= site.CraterRadius - WorldGenerationConfig.VolcanoLiningThickness;
+    /// <summary>The crater floor's height at a column inside the crater: a funnel falling
+    /// <see cref="WorldGenerationConfig.VolcanoFunnelDepth"/> blocks from <see cref="VolcanoSite.Floor"/> at the crater's
+    /// edge to the shaft's throat (<see cref="VolcanoShaft.ThroatTop"/>), flat over the throat itself.</summary>
+    internal static int CraterFloorAt(VolcanoSite site, float x, float z)
+    {
+        var r = Distance(site, x, z);
+        const float throat = VolcanoShaft.ThroatRadius;
+        if (r <= throat) return VolcanoShaft.ThroatTop(site);
+        var t = Math.Clamp((r - throat) / Math.Max(1f, site.CraterRadius - throat), 0f, 1f);
+        return site.Floor - (int)MathF.Round(WorldGenerationConfig.VolcanoFunnelDepth * (1f - t));
+    }
 
     /// <summary>Exact identity outside the nominal disc. The crater floor is an assignment;
     /// the wall rises into a soft-ceiled shoulder and the cone reaches zero at its edge.</summary>
@@ -84,7 +91,7 @@ internal static class VolcanoShape
         if (!site.Exists) return input;
         var r = Distance(site, x, z);
         if (r >= site.Radius) return input;
-        if (r < site.CraterRadius) return site.Floor;
+        if (r < site.CraterRadius) return CraterFloorAt(site, x, z);
 
         var t = r / site.Radius;
         var body = MathF.Pow(1f - t * t, 1.5f);
@@ -94,7 +101,7 @@ internal static class VolcanoShape
         return MathUtils.Lerp(site.Floor, shoulder, MathUtils.SmoothStep(wallT));
     }
 
-    /// <summary>Classify the crater floor, the open dungeon shaft (<see cref="VolcanoShaft"/>) and the chamber it
+    /// <summary>Classify the crater funnel, the open dungeon shaft (<see cref="VolcanoShaft"/>) and the chamber it
     /// descends into. Deep ownership is explicit site data; no profile or column lookup enters this geometry.</summary>
     internal static VolcanoCell Classify(VolcanoSite site, int x, int y, int z, int finalHeight)
     {
@@ -110,7 +117,7 @@ internal static class VolcanoShape
         var dy = (long)y - CenterY;
         if (dy > -HalfHeight && dy < HalfHeight && squared <= InteriorLimit((int)dy))
             return VolcanoShaft.ChamberCell(site, dx, y, dz, squared);
-        if (y > CenterY && y <= site.Floor)
+        if (y > CenterY && y <= VolcanoShaft.ThroatTop(site))
         {
             var shaft = VolcanoShaft.TubeCell(site, dx, y, dz, squared);
             if (shaft != VolcanoCell.None) return shaft;
@@ -123,8 +130,8 @@ internal static class VolcanoShape
 
     private static VolcanoCell ClassifyCaldera(VolcanoSite site, int x, int y, int z, int finalHeight)
     {
-        if (!InCrater(site, x, z) || finalHeight != site.Floor) return VolcanoCell.None;
-        if (y < finalHeight - WorldGenerationConfig.VolcanoLiningThickness || y > finalHeight) return VolcanoCell.None;
-        return y == finalHeight && OnMagmaRim(site, x, z) ? VolcanoCell.Magma : VolcanoCell.Lining;
+        if (!InCrater(site, x, z) || finalHeight != CraterFloorAt(site, x, z)) return VolcanoCell.None;
+        return y < finalHeight - WorldGenerationConfig.VolcanoLiningThickness || y > finalHeight
+            ? VolcanoCell.None : VolcanoCell.Lining;
     }
 }

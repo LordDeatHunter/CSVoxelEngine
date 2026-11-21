@@ -5,8 +5,8 @@ using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Volcanoes;
 
-/// <summary>Integer-only rules of the volcano dungeon's shaft, ramp, alcoves and chamber arena; no seed, registry
-/// or column is initialized.</summary>
+/// <summary>Integer-only rules of the volcano dungeon's shaft, ramp, railing, alcoves and chamber arena; no seed,
+/// registry or column is initialized.</summary>
 public sealed class VolcanoDeepShapeTests
 {
     private static readonly VolcanoSite Deep = new(true, 0f, 0f, 100f, 40f, 120, 100f,
@@ -16,18 +16,36 @@ public sealed class VolcanoDeepShapeTests
         Deep = new VolcanoDeep(true, -1, -1) };
 
     private static VolcanoCell At(VolcanoSite site, int x, int y, int z) =>
-        VolcanoShape.Classify(site, x, y, z, site.Floor);
+        VolcanoShape.Classify(site, x, y, z, VolcanoShape.CraterFloorAt(site, x, z));
 
     /// <summary>Whether a body can stand in or pass through a cell: owned air, or the open sky over the crater
     /// floor (unowned cells there are the cone's air).</summary>
     private static bool Open(VolcanoSite site, int x, int y, int z)
     {
         var cell = At(site, x, y, z);
-        return cell == VolcanoCell.Air || (cell == VolcanoCell.None && y > site.Floor);
+        return cell == VolcanoCell.Air || (cell == VolcanoCell.None && y > VolcanoShape.CraterFloorAt(site, x, z));
     }
 
+    // A cell a body stands on: rock, a magma stud or a slab (the railing is not a floor)
     private static bool Solid(VolcanoSite site, int x, int y, int z) =>
-        At(site, x, y, z) is VolcanoCell.Lining or VolcanoCell.Magma;
+        At(site, x, y, z) is VolcanoCell.Lining or VolcanoCell.Magma or VolcanoCell.Slab;
+
+    private static bool Rock(VolcanoCell cell) => cell is VolcanoCell.Lining or VolcanoCell.Magma;
+
+    /// <summary>The standing surface of a column near <paramref name="near2"/>, both in half blocks: the top of the
+    /// highest floor within a few blocks that has two open cells over it.</summary>
+    private static bool TryStand(VolcanoSite site, int x, int z, int near2, out int surface2)
+    {
+        var center = near2 >> 1;
+        for (var y = center + 2; y >= center - 3; y--)
+        {
+            if (!Solid(site, x, y, z) || !Open(site, x, y + 1, z) || !Open(site, x, y + 2, z)) continue;
+            surface2 = 2 * y + (At(site, x, y, z) == VolcanoCell.Slab ? 1 : 2);
+            return true;
+        }
+        surface2 = 0;
+        return false;
+    }
 
     [Fact]
     public void NoLavaLiesAboveTheChamberAndTheShaftIsOpenFromTheCraterFloorToTheChamber()
@@ -37,7 +55,8 @@ public sealed class VolcanoDeepShapeTests
             for (var x = -45; x <= 45; x++)
             for (var z = -45; z <= 45; z++)
             for (var y = VolcanoShape.ChamberTop + 1; y <= site.Floor; y++)
-                Assert.NotEqual(VolcanoCell.Lava, At(site, x, y, z));
+                Assert.True(At(site, x, y, z) is not (VolcanoCell.Lava or VolcanoCell.Magma)
+                    || y <= VolcanoShaft.ThroatTop(site), $"lava or magma on the crater at {x},{y},{z}");
             // Open all the way down to the arena's heart, which stands on the axis over the disc
             for (var y = WorldGenerationConfig.VolcanoChamberLavaSurfaceY + 2; y <= site.Floor; y++)
                 Assert.True(Open(site, site.Deep.AxisX, y, site.Deep.AxisZ), $"axis closed at {y}");
@@ -51,34 +70,61 @@ public sealed class VolcanoDeepShapeTests
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
-    public void TheRampWalksFromTheCraterFloorDownToTheArenaOneStepAtATime(int which)
+    public void TheRampWalksFromTheThroatDownToTheArenaHalfABlockAtATime(int which)
     {
         var site = which == 0 ? Deep : Offset;
         const int radius = (WorldGenerationConfig.VolcanoShaftVoidRadius
             + WorldGenerationConfig.VolcanoShaftRampRadius) / 2;
-        var floor = site.Floor;
+        // The ramp starts flush with the funnel's bottom, on +X
+        var surface2 = 2 * (VolcanoShaft.ThroatTop(site) + 1);
+        var arena2 = 2 * (WorldGenerationConfig.VolcanoChamberLavaSurfaceY + 1);
         var turns = 0.0;
         var lastX = int.MinValue;
         var lastZ = int.MinValue;
-        while (floor > WorldGenerationConfig.VolcanoChamberLavaSurfaceY)
+        var x = 0;
+        var z = 0;
+        while (surface2 > arena2)
         {
             turns += 1.0 / 2048;
-            Assert.True(turns < 64, $"the ramp never reached the arena (floor {floor})");
+            Assert.True(turns < 64, $"the ramp never reached the arena (surface {surface2 / 2f})");
             var angle = turns * 2 * Math.PI;
-            var x = site.Deep.AxisX + (int)Math.Round(radius * Math.Cos(angle));
-            var z = site.Deep.AxisZ + (int)Math.Round(radius * Math.Sin(angle));
+            x = site.Deep.AxisX + (int)Math.Round(radius * Math.Cos(angle));
+            z = site.Deep.AxisZ + (int)Math.Round(radius * Math.Sin(angle));
             if (x == lastX && z == lastZ) continue;
             lastX = x;
             lastZ = z;
-            var next = floor;
-            if (!Open(site, x, next + 1, z)) next++;
-            else if (!Solid(site, x, next, z)) next--;
-            Assert.True(Solid(site, x, next, z), $"no floor under {x},{next + 1},{z} (was {floor})");
-            Assert.True(Open(site, x, next + 1, z) && Open(site, x, next + 2, z),
-                $"no headroom over {x},{next},{z} (was {floor})");
-            floor = next;
+            Assert.True(TryStand(site, x, z, surface2, out var next), $"no floor at {x},{z} near {surface2 / 2f}");
+            Assert.True(Math.Abs(next - surface2) <= 1, $"a step of {(next - surface2) / 2f} at {x},{z}");
+            surface2 = next;
         }
-        Assert.True(VolcanoShaft.InArena(site, site.Deep.AxisX + radius, floor + 1, site.Deep.AxisZ));
+        Assert.True(VolcanoShaft.InArena(site, x, surface2 / 2, z));
+    }
+
+    [Fact]
+    public void TheRampsEdgeOverTheVoidIsRailedAndEveryRailingStandsOnRock()
+    {
+        var walls = 0;
+        foreach (var site in new[] { Deep, Offset })
+        for (var dx = -14; dx <= 14; dx++)
+        for (var dz = -14; dz <= 14; dz++)
+        {
+            if (!VolcanoShaft.OnLip((long)dx * dx + (long)dz * dz)) continue;
+            var x = site.Deep.AxisX + dx;
+            var z = site.Deep.AxisZ + dz;
+            for (var y = WorldGenerationConfig.VolcanoChamberLavaSurfaceY + 2; y < VolcanoShaft.ThroatTop(site); y++)
+            {
+                var cell = At(site, x, y, z);
+                var below = At(site, x, y - 1, z);
+                if (cell == VolcanoCell.Wall)
+                {
+                    walls++;
+                    Assert.True(Rock(below), $"a railing floats at {x},{y},{z}");
+                }
+                else if (Rock(below) && !Rock(cell))
+                    Assert.Fail($"an unrailed ramp edge at {x},{y},{z}: {cell}");
+            }
+        }
+        Assert.True(walls > 0);
     }
 
     [Fact]
@@ -128,7 +174,8 @@ public sealed class VolcanoDeepShapeTests
     public void EveryOwnedAirCellIsSealedFromTheTerrainButTowardTheSky()
     {
         var reach = VolcanoShaft.Reach + 1;
-        foreach (var y in new[] { Deep.Floor, Deep.Floor - 1, Deep.Floor - 9, 90, 61, 33, 0, -57, -120, -170,
+        var top = VolcanoShaft.ThroatTop(Deep);
+        foreach (var y in new[] { top, top - 1, top - 9, 90, 61, 33, 0, -57, -120, -170,
                      VolcanoShape.ChamberTop, VolcanoShape.ChamberTop - 4, -200, -213 })
         for (var x = -reach; x <= reach; x++)
         for (var z = -reach; z <= reach; z++)
@@ -136,7 +183,7 @@ public sealed class VolcanoDeepShapeTests
             if (At(Deep, x, y, z) != VolcanoCell.Air) continue;
             foreach (var (dx, dy, dz) in new[] { (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1) })
             {
-                if (y + dy > Deep.Floor) continue;
+                if (y + dy > top) continue;
                 Assert.NotEqual(VolcanoCell.None, At(Deep, x + dx, y + dy, z + dz));
             }
         }
@@ -200,7 +247,7 @@ public sealed class VolcanoDeepShapeTests
         Assert.True(VolcanoShape.InDeepBox(Deep, 48, -208, 0, 50, -208, 0));
         Assert.True(VolcanoShape.InDeepBox(Deep, reach, 0, 0, reach, 0, 0));
         Assert.False(VolcanoShape.InDeepBox(Deep, reach + 1, 0, 0, reach + 3, 0, 0));
-        Assert.False(VolcanoShape.InDeepBox(Deep, 0, Deep.Floor + 1, 0, 0, Deep.Floor + 9, 0));
+        Assert.False(VolcanoShape.InDeepBox(Deep, 0, VolcanoShaft.ThroatTop(Deep) + 1, 0, 0, Deep.Floor + 9, 0));
         Assert.False(VolcanoShape.InDeepBox(Deep, 55, -208, 0, 56, -208, 0));
         Assert.False(VolcanoShape.InDeepBox(SurfaceOnly, -50, -208, -50, 50, -208, 50));
         Assert.Equal(VolcanoCell.None, VolcanoShape.Classify(SurfaceOnly, 0, -208, 0, 120));
@@ -220,11 +267,10 @@ public sealed class VolcanoDeepShapeTests
         Assert.True(VolcanoShape.ChamberBottom > WorldGenerationConfig.CaveDeepTopY
             + WorldGenerationConfig.CaveDeepDriftBlocks);
         Assert.True(VolcanoShape.ChamberBottom > WorldGenerationConfig.BarrierTopY + 1);
-        // The stamp's per-column filter is the crater disc: the whole shaft and its lip must fit inside it.
-        Assert.True(VolcanoShaft.Reach + 2 < WorldGenerationConfig.VolcanoMinCraterRadius
-            - WorldGenerationConfig.VolcanoLiningThickness);
-        Assert.True(VolcanoShaft.RimRadius + 2 < WorldGenerationConfig.VolcanoMinCraterRadius
-            - WorldGenerationConfig.VolcanoLiningThickness);
+        // The stamp's per-column filter is the crater disc or the chamber's reach: the whole shaft must fit inside the
+        // latter, and the throat inside the smallest crater, so the funnel has room to slope
+        Assert.True(VolcanoShaft.Reach < VolcanoShape.ChamberReach);
+        Assert.True(VolcanoShaft.ThroatRadius + 4 < WorldGenerationConfig.VolcanoMinCraterRadius);
         Assert.True(VolcanoShape.ChamberReach + 2 + 11 < WorldGenerationConfig.VolcanoMinRadius);
         Assert.True(WorldGenerationConfig.VolcanoArenaRadius > WorldGenerationConfig.VolcanoShaftRampRadius);
         Assert.True(WorldGenerationConfig.VolcanoArenaRadius < WorldGenerationConfig.VolcanoChamberRadius - 4);

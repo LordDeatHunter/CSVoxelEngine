@@ -496,7 +496,7 @@ public static class TerrainGenerator
                 // nominal pre-blend summit. The guard is wider than the owned lake.
                 if (VolcanoShape.InCrater(volcano, worldX, worldZ))
                 {
-                    heightF = volcano.Floor;
+                    heightF = VolcanoShape.CraterFloorAt(volcano, worldX, worldZ);
                     waterLevel[i] = NoWater;
                     lavaPool[i] = false;
                     oasis[i] = false;

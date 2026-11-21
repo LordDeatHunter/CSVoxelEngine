@@ -794,6 +794,11 @@ arena disc. The frozen S5a caldera-fill diagnostic (which pinned the lake) was d
 deep pipeline, normal-plan and LOD diagnostics now anchor the void, the arena and a lava-free
 floor. Owning doc: `docs/agents/biomes.md`.
 
+**Volcano funnel and slab ramp (2026-11-21).** The crater floor is a funnel (`VolcanoShape.CraterFloorAt`) falling
+`VolcanoFunnelDepth` to a throat as wide as the old lip ring, with no magma rings; the ramp drops `VolcanoShaftPitch`
+(24) per turn in half-block steps (`charred_stone_slab`) behind a `charred_stone_wall` railing on its void edge.
+Owning doc: `docs/agents/biomes.md`.
+
 Grep `Biome\.` to confirm; at time of writing:
 
 * **Classifier:** `WorldGen/BiomeClassifier.cs` (`Classify`, `DitherBiome`, Dynamic

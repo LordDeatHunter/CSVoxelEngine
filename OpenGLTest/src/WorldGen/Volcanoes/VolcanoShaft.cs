@@ -4,20 +4,26 @@ using VoxelEngine.Content.Blocks;
 namespace VoxelEngine.WorldGen.Volcanoes;
 
 /// <summary>
-/// Pure integer geometry of the volcano dungeon: the open shaft on a site's deep axis, from the crater floor down
-/// into the chamber. A central void stays open the whole way; the band around it is a helical ramp groove cut into
-/// solid lining, whose floor drops one block every 1/<see cref="Pitch"/> of a turn (counter-clockwise seen from
-/// above, from +X toward +Z), so a turn descends <see cref="Pitch"/> blocks; treasure alcoves open off the groove;
-/// inside the chamber the ramp goes on as a floating ledge down to the arena disc in the lava. Magma studs along the
-/// ramp's inner lip light it, since no daylight reaches below the crater floor. Every function is a
-/// pure function of the site and the cell, so the point query (<see cref="VolcanoShape.Classify"/>) equals the stamp.
+/// Pure integer geometry of the volcano dungeon: the open shaft on a site's deep axis, from the crater funnel's bottom
+/// (the throat, <see cref="ThroatTop"/>) down into the chamber. A central void stays open the whole way; the band around
+/// it is a helical ramp groove cut into solid lining, whose surface drops half a block every 1/<see cref="Steps"/> of a
+/// turn (counter-clockwise seen from above, from +X toward +Z), so a turn descends <see cref="Pitch"/> blocks and every
+/// other step is a slab. A charred stone railing runs along the ramp's edge over the void, with glowing magma studs in
+/// the floor under it (no daylight reaches below the throat). The top turn has no ceiling, so the hole is as wide as the
+/// throat. Treasure alcoves open off the groove; inside the chamber the ramp goes on as a floating ledge down to the
+/// arena disc in the lava. Every function is a pure function of the site and the cell, so the point query
+/// (<see cref="VolcanoShape.Classify"/>) equals the stamp.
 /// </summary>
 internal static class VolcanoShaft
 {
     private const int VoidRadius = WorldGenerationConfig.VolcanoShaftVoidRadius;
-    private const int RampRadius = WorldGenerationConfig.VolcanoShaftRampRadius;
+    internal const int ThroatRadius = WorldGenerationConfig.VolcanoShaftRampRadius;
     private const int TubeLining = WorldGenerationConfig.VolcanoShaftLining;
     internal const int Pitch = WorldGenerationConfig.VolcanoShaftPitch;
+
+    /// <summary>Half-block steps per turn of the ramp.</summary>
+    internal const int Steps = 2 * Pitch;
+
     private const int Headroom = WorldGenerationConfig.VolcanoShaftHeadroom;
     private const int AlcoveDepth = WorldGenerationConfig.VolcanoAlcoveDepth;
     private const int AlcoveHalfWidth = WorldGenerationConfig.VolcanoAlcoveHalfWidth;
@@ -26,33 +32,41 @@ internal static class VolcanoShaft
     private const int ArenaRadius = WorldGenerationConfig.VolcanoArenaRadius;
 
     /// <summary>The farthest any shaft cell (an alcove's back lining) lies from the axis, per horizontal axis.</summary>
-    internal const int Reach = RampRadius + AlcoveDepth + TubeLining;
+    internal const int Reach = ThroatRadius + AlcoveDepth + TubeLining;
 
-    /// <summary>The outer radius of the magma ring round the shaft's lip on the crater floor.</summary>
-    internal const int RimRadius = RampRadius + TubeLining + WorldGenerationConfig.VolcanoShaftRimMagmaWidth;
-
-    /// <summary>Outward cardinal directions of the alcoves, indexed by the hashed choice.</summary>
+    /// <summary>Outward cardinal directions of the alcoves, indexed by the hashed choice, counter-clockwise from +X.</summary>
     private static readonly (int X, int Z)[] Cardinals = [(1, 0), (0, 1), (-1, 0), (0, -1)];
 
-    /// <summary>The ramp's descent offset over one turn at a column: 0 on +X, rising counter-clockwise to
-    /// <see cref="Pitch"/> - 1 just before +X again.</summary>
+    /// <summary>The top of the shaft: the floor cell under the funnel's bottom, where the ramp's first step starts.</summary>
+    internal static int ThroatTop(VolcanoSite site) => site.Floor - WorldGenerationConfig.VolcanoFunnelDepth;
+
+    /// <summary>The ramp's descent over one turn at a column, in half blocks: 0 on +X, rising counter-clockwise to
+    /// <see cref="Steps"/> - 1 just before +X again.</summary>
     internal static int Phase(long dx, long dz)
     {
         var angle = Math.Atan2(dz, dx);
         if (angle < 0) angle += 2 * Math.PI;
-        return Math.Min((int)(angle * Pitch / (2 * Math.PI)), Pitch - 1);
+        return Math.Min((int)(angle * Steps / (2 * Math.PI)), Steps - 1);
     }
 
-    /// <summary>A cell's height above the ramp floor sheet under it: 0 on a floor cell, 1 to the headroom in the
-    /// groove's air, more inside the solid between two turns.</summary>
-    internal static int Groove(VolcanoSite site, int y, int phase) => Mod(y - site.Floor + phase, Pitch);
+    /// <summary>How far, in half blocks, a cell's bottom lies over the ramp surface under it (modulo a turn): 0 or 1 for
+    /// the cell a body stands in, <see cref="Steps"/> - 1 for a slab floor (its surface half a block up the cell),
+    /// <see cref="Steps"/> - 2 for a full floor block, more for the rock down to the turn below.</summary>
+    internal static int Groove(VolcanoSite site, int y, int phase) => Mod(Above(site, y, phase), Steps);
 
-    /// <summary>Whether a squared axis distance lies in the ramp band (outside the void, inside the ramp radius).</summary>
+    // The same height over the top turn's surface, unwrapped: not negative over the top turn, which has no ceiling
+    private static int Above(VolcanoSite site, int y, int phase) => 2 * (y - ThroatTop(site) - 1) + phase;
+
+    /// <summary>Whether a squared axis distance lies in the ramp band (outside the void, inside the throat).</summary>
     internal static bool InRampBand(long squared) =>
-        squared > (long)VoidRadius * VoidRadius && squared <= (long)RampRadius * RampRadius;
+        squared > (long)VoidRadius * VoidRadius && squared <= (long)ThroatRadius * ThroatRadius;
 
-    /// <summary>A cell of the shaft tube above the chamber (<paramref name="y"/> at most the crater floor), or
-    /// <see cref="VolcanoCell.None"/> outside the tube, its alcoves and its lip.</summary>
+    /// <summary>Whether a squared axis distance lies on the ramp's lip over the void, where its railing stands.</summary>
+    internal static bool OnLip(long squared) =>
+        squared > (long)VoidRadius * VoidRadius && squared <= (long)(VoidRadius + 1) * (VoidRadius + 1);
+
+    /// <summary>A cell of the shaft tube above the chamber (<paramref name="y"/> at most <see cref="ThroatTop"/>), or
+    /// <see cref="VolcanoCell.None"/> outside the tube and its alcoves.</summary>
     internal static VolcanoCell TubeCell(VolcanoSite site, long dx, int y, long dz, long squared)
     {
         if (squared <= (long)VoidRadius * VoidRadius) return VolcanoCell.Air;
@@ -61,20 +75,33 @@ internal static class VolcanoShaft
         if (InRampBand(squared))
         {
             var phase = Phase(dx, dz);
-            var height = Groove(site, y, phase);
-            if (height >= 1 && height <= Headroom) return VolcanoCell.Air;
-            return height == 0 && IsLipStud(squared, phase) ? VolcanoCell.Magma : VolcanoCell.Lining;
+            var above = Above(site, y, phase);
+            var groove = Mod(above, Steps);
+            var floor = RampFloor(groove, squared, phase);
+            if (floor != VolcanoCell.None) return floor;
+            return above >= 0 || groove < 2 * Headroom ? VolcanoCell.Air : VolcanoCell.Lining;
         }
         if (alcove != VolcanoCell.None) return alcove;
-        var lined = RampRadius + TubeLining;
-        if (squared <= (long)lined * lined) return VolcanoCell.Lining;
-        if (squared > (long)RimRadius * RimRadius) return VolcanoCell.None;
-        if (y == site.Floor) return VolcanoCell.Magma;
-        return y >= site.Floor - WorldGenerationConfig.VolcanoLiningThickness ? VolcanoCell.Lining : VolcanoCell.None;
+        var lined = ThroatRadius + TubeLining;
+        return squared <= (long)lined * lined ? VolcanoCell.Lining : VolcanoCell.None;
+    }
+
+    /// <summary>The ramp's own cells at a groove height: its slab or full floor (on the lip a full block, a magma stud
+    /// on every other pair of steps), the railing over the lip, or <see cref="VolcanoCell.None"/> for the rest.</summary>
+    private static VolcanoCell RampFloor(int groove, long squared, int phase)
+    {
+        var lip = OnLip(squared);
+        if (groove >= Steps - 2)
+        {
+            if (lip) return phase % 4 < 2 ? VolcanoCell.Magma : VolcanoCell.Lining;
+            return groove == Steps - 1 ? VolcanoCell.Slab : VolcanoCell.Lining;
+        }
+        return lip && groove <= 1 ? VolcanoCell.Wall : VolcanoCell.None;
     }
 
     /// <summary>A cell inside the chamber's ellipsoid: lava round the arena disc up to the lava surface, the disc
-    /// itself solid, and above it air but for the ramp's floating ledge (its floor cell and the one under it).</summary>
+    /// itself solid, and above it air but for the ramp's floating ledge (its floor and the block under it, railed on
+    /// its lip).</summary>
     internal static VolcanoCell ChamberCell(VolcanoSite site, long dx, int y, long dz, long squared)
     {
         if (y == WorldGenerationConfig.VolcanoChamberLavaSurfaceY + 1)
@@ -86,16 +113,11 @@ internal static class VolcanoShaft
             return squared <= (long)ArenaRadius * ArenaRadius ? VolcanoCell.Lining : VolcanoCell.Lava;
         if (!InRampBand(squared)) return VolcanoCell.Air;
         var phase = Phase(dx, dz);
-        var height = Groove(site, y, phase);
-        if (height == 0 && IsLipStud(squared, phase)) return VolcanoCell.Magma;
-        return height == 0 || height == Pitch - 1 ? VolcanoCell.Lining : VolcanoCell.Air;
+        var groove = Groove(site, y, phase);
+        var floor = RampFloor(groove, squared, phase);
+        if (floor != VolcanoCell.None) return floor;
+        return groove >= Steps - 4 ? VolcanoCell.Lining : VolcanoCell.Air;
     }
-
-    /// <summary>Whether a ramp floor cell is one of the glowing magma studs along its inner lip. Sun seeds start at a
-    /// column's terrain height (the crater floor), so no daylight reaches down the shaft: the studs light the ramp's
-    /// edge every other step, a dim trail of ember light down the spiral.</summary>
-    private static bool IsLipStud(long squared, int phase) =>
-        phase % 2 == 0 && squared <= (long)(VoidRadius + 1) * (VoidRadius + 1);
 
     // The arena's own chest stands on the disc's +X edge, facing the center
     private const int ArenaChestAlong = ArenaRadius - 2;
@@ -119,15 +141,15 @@ internal static class VolcanoShaft
         return dx * dx + dz * dz <= (long)ArenaRadius * ArenaRadius;
     }
 
-    /// <summary>Whether a cell lies in the open shaft's volume (the void and the ramp band, from the crater floor
-    /// down to the chamber's center height): the dungeon a spawner and a difficulty read.</summary>
+    /// <summary>Whether a cell lies in the open shaft's volume (the void and the ramp band, from the throat down to the
+    /// chamber's center height): the dungeon a spawner and a difficulty read.</summary>
     internal static bool InShaft(VolcanoSite site, int x, int y, int z)
     {
-        if (!site.Deep.Exists || y > site.Floor + Headroom || y <= WorldGenerationConfig.VolcanoChamberCenterY)
+        if (!site.Deep.Exists || y > ThroatTop(site) + Headroom || y <= WorldGenerationConfig.VolcanoChamberCenterY)
             return false;
         var dx = (long)x - site.Deep.AxisX;
         var dz = (long)z - site.Deep.AxisZ;
-        return dx * dx + dz * dz <= (long)(RampRadius + AlcoveDepth) * (RampRadius + AlcoveDepth);
+        return dx * dx + dz * dz <= (long)(ThroatRadius + AlcoveDepth) * (ThroatRadius + AlcoveDepth);
     }
 
     /// <summary>How many alcoves the site's ramp holds: every one whose room and lining stay above the chamber.</summary>
@@ -143,8 +165,8 @@ internal static class VolcanoShaft
     /// its chest stands on, and the chest's facing (the engine face index of its front, toward the shaft).</summary>
     internal static (int X, int FloorY, int Z, int Facing) Alcove(VolcanoSite site, int index)
     {
-        var (ox, oz) = Direction(site, index);
-        var along = RampRadius + AlcoveDepth;
+        var (ox, oz) = Cardinals[Direction(site, index)];
+        var along = ThroatRadius + AlcoveDepth;
         return (site.Deep.AxisX + ox * along, AlcoveFloor(site, index), site.Deep.AxisZ + oz * along,
             FacingToward(-ox, -oz));
     }
@@ -177,16 +199,14 @@ internal static class VolcanoShaft
     private static bool AlcoveFits(VolcanoSite site, int index) =>
         AlcoveFloor(site, index) - TubeLining > VolcanoShape.ChamberTop;
 
-    private static (int X, int Z) Direction(VolcanoSite site, int index) =>
-        Cardinals[(int)(SplitMix64.Hash(site.Deep.AxisX, site.Deep.AxisZ, index) & 3)];
+    // The hashed cardinal of an alcove: an index into Cardinals, a quarter turn of the ramp each
+    private static int Direction(VolcanoSite site, int index) =>
+        (int)(SplitMix64.Hash(site.Deep.AxisX, site.Deep.AxisZ, index) & 3);
 
-    /// <summary>The floor sheet height under alcove <paramref name="index"/>'s room: the ramp's floor where the
-    /// alcove's centerline meets the band.</summary>
-    private static int AlcoveFloor(VolcanoSite site, int index)
-    {
-        var (ox, oz) = Direction(site, index);
-        return site.Floor - index * AlcoveSpacing * Pitch - Phase(ox, oz);
-    }
+    /// <summary>The floor cell under alcove <paramref name="index"/>'s room: the ramp's full floor block where the
+    /// alcove's centerline meets the band (a cardinal's phase is a whole number of blocks).</summary>
+    private static int AlcoveFloor(VolcanoSite site, int index) =>
+        ThroatTop(site) - index * AlcoveSpacing * Pitch - Direction(site, index) * Steps / 8;
 
     /// <summary>An alcove's room (air), the chest on the floor of its back center, the lining box round it, or
     /// <see cref="VolcanoCell.None"/>.</summary>
@@ -195,7 +215,7 @@ internal static class VolcanoShaft
         // Alcoves are AlcoveSpacing * Pitch apart vertically, far more than one room and its lining, so only the
         // nearest index can hold the cell.
         var span = AlcoveSpacing * Pitch;
-        var nearest = (int)Math.Round((site.Floor - y) / (double)span);
+        var nearest = (int)Math.Round((ThroatTop(site) - y) / (double)span);
         for (var index = Math.Max(1, nearest - 1); index <= nearest + 1; index++)
         {
             if (!AlcoveFits(site, index)) break;
@@ -207,15 +227,15 @@ internal static class VolcanoShaft
 
     private static VolcanoCell InAlcove(VolcanoSite site, int index, long dx, int y, long dz)
     {
-        var (ox, oz) = Direction(site, index);
+        var (ox, oz) = Cardinals[Direction(site, index)];
         var along = dx * ox + dz * oz;
         var side = Math.Abs(dx * oz - dz * ox);
         var floor = AlcoveFloor(site, index);
         var rise = y - floor;
-        if (along >= RampRadius - 2 && along <= RampRadius + AlcoveDepth && side <= AlcoveHalfWidth
+        if (along >= ThroatRadius - 2 && along <= ThroatRadius + AlcoveDepth && side <= AlcoveHalfWidth
             && rise >= 1 && rise <= AlcoveHeight)
-            return along == RampRadius + AlcoveDepth && side == 0 && rise == 1 ? VolcanoCell.Chest : VolcanoCell.Air;
-        if (along >= RampRadius - 2 && along <= RampRadius + AlcoveDepth + TubeLining
+            return along == ThroatRadius + AlcoveDepth && side == 0 && rise == 1 ? VolcanoCell.Chest : VolcanoCell.Air;
+        if (along >= ThroatRadius - 2 && along <= ThroatRadius + AlcoveDepth + TubeLining
             && side <= AlcoveHalfWidth + TubeLining && rise >= 1 - TubeLining && rise <= AlcoveHeight + TubeLining)
             return VolcanoCell.Lining;
         return VolcanoCell.None;

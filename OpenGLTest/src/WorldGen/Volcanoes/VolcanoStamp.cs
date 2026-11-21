@@ -5,7 +5,7 @@ using VoxelEngine.WorldGen.Features;
 
 namespace VoxelEngine.WorldGen.Volcanoes;
 
-/// <summary>Owns the crater floor, the open dungeon shaft and the deep chamber it descends into on both fills.
+/// <summary>Owns the crater funnel, the open dungeon shaft and the deep chamber it descends into on both fills.
 /// The ordinary fill/edit hooks do not apply to fresh chunk generation.</summary>
 internal static class VolcanoStamp
 {
@@ -14,6 +14,8 @@ internal static class VolcanoStamp
     private static readonly ushort Magma = ContentRegistry.RequireBlock("magma_block").Id;
     private static readonly ushort Chest = ContentRegistry.RequireBlock("volcanic_chest").Id;
     private static readonly ushort Heart = ContentRegistry.RequireBlock("magma_heart").Id;
+    private static readonly ushort Slab = ContentRegistry.RequireBlock("charred_stone_slab").Id;
+    private static readonly ushort Wall = ContentRegistry.RequireBlock("charred_stone_wall").Id;
 
     internal static StampBand WriteBand() => new(
         Math.Min(VolcanoShape.ChamberBottom,
@@ -34,7 +36,8 @@ internal static class VolcanoStamp
         var dx = MathF.Max(x0 - site.X, MathF.Max(0f, site.X - maxX));
         var dz = MathF.Max(z0 - site.Z, MathF.Max(0f, site.Z - maxZ));
         var calderaBand = y0 <= site.Floor
-            && y0 + Chunk.Size - 1 >= site.Floor - WorldGenerationConfig.VolcanoLiningThickness;
+            && y0 + Chunk.Size - 1 >= site.Floor - WorldGenerationConfig.VolcanoFunnelDepth
+                - WorldGenerationConfig.VolcanoLiningThickness;
         var calderaBox = calderaBand && dx * dx + dz * dz < site.CraterRadius * site.CraterRadius;
         if (!calderaBox && !VolcanoShape.InDeepBox(site, x0, y0, z0, maxX, y0 + Chunk.Size - 1, maxZ))
             return;
@@ -64,6 +67,8 @@ internal static class VolcanoStamp
                     VolcanoCell.Magma => Magma,
                     VolcanoCell.Chest => Chest,
                     VolcanoCell.Heart => Heart,
+                    VolcanoCell.Slab => Slab,
+                    VolcanoCell.Wall => Wall,
                     _ => Lining
                 };
                 if (kind == VolcanoCell.Chest)
