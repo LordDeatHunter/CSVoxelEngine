@@ -35,6 +35,12 @@ for x in range(-5, -2):
 # waystone
 sb(3, Y + 1, -14, "waystone_surface")
 sb(3, Y + 2, -14, "waystone_surface_upper")
+# a lit kiln and a lit bloomery on a floor behind the stage (z -24..-17): their ember beds glow
+for x in range(-7, 8):
+    for z in range(-24, -16):
+        sb(x, Y, z, "obsidian")
+op(op="kiln", block="mud_brick_kiln", pos=[-3, Y + 1, -20], state=1, fuel=4, crucible=True, lit=True)
+op(op="bloomery", pos=[3, Y + 1, -20], state=1, ore=3, fuel=3, lit=True, heat=0.8)
 op(op="wait", seconds=3)
 
 def shot(name, ab=True):
@@ -63,6 +69,9 @@ shot("held")
 op(op="give", block="item/crystal_staff", count=1)
 op(op="wait", seconds=0.5)
 shot("held-staff", ab=False)
+op(op="teleport", pos=[0.5, Y + 3.5, -13.5], yaw=-90, pitch=-20)
+op(op="wait", seconds=1.0)
+shot("stations")
 op(op="give", block="obsidian", count=1)
 op(op="spawn", entity="magma_elemental", pos=[-3.5, Y + 1, -9.5])
 op(op="spawn", entity="cinderwitch", pos=[0.5, Y + 1, -9.5])

@@ -1362,7 +1362,13 @@ void main() {
             strength = uEmissiveStrength;
             mask = texture(uEmissiveMask, vec3(fTexCoord, 0.0)).r;
         }
-        vec3 glow = texColor.rgb * (mask * strength);
+#ifdef CHUNK_DRAW
+        vec3 glowColor = texColor.rgb;
+#else
+        // A plain draw's vertex color is its tint (a molten metal's), never baked shade
+        vec3 glowColor = texColor.rgb * fColor.rgb;
+#endif
+        vec3 glow = glowColor * (mask * strength);
         col += glow;
         emit += glow;
     }

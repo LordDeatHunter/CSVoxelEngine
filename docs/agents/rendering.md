@@ -387,8 +387,9 @@ HDR color through the color-only FBO at `Bloom.CompositeWeight` (the strength ov
 mip 0 ends up holding one copy of the glow per level), so the tonemap and eye adaptation see it like any
 other light. The strength is the **Bloom** setting (`GameSettings.Bloom`, default
 `PostProcessConfig.BloomStrength`, graphics page); at 0 the pass and every glow write are skipped. Twin
-`Bloom` (`BloomTests`). `visual-examples/bloom.json` (written by `tools/generate-bloom-scenario.py`,
-run at `VOXEL_TIME` 1494 and 147) builds an obsidian stage in the sky with `setblock` and films it with
+`Bloom` (`BloomTests`). Cost on the dev GPU at 1080p: the `bloomPass` row reads about 0.15 ms GPU.
+`visual-examples/bloom.json` (written by `tools/generate-bloom-scenario.py`,
+run at `VOXEL_TIME` 1494 and 147) builds an obsidian stage in the sky with `setblock` (plus a lit kiln and bloomery behind it) and films it with
 the scenario `bloom` op toggling the setting for before/after pairs.
 
 **Emissive textures.** A glowing texel adds its own linear color times its mask times a strength to the
@@ -406,7 +407,11 @@ or an unknown binding 0, so no draw site has to say whether what it draws glows.
 next to its upload: `ItemMeshCache` (the world's sRGB cache only, never the UI's) for an item whose JSON sets
 `emissive`, with its `items_emissive/` mask or a white texel, and `RigMeshes.Build` for an entity whose JSON
 does, with its `entities_emissive/` mask; both forget it before deleting. Because the pick reads unit 0, a
-draw site must bind its texture **before** `SetDrawUniforms`. The masks are placeholders from
+draw site must bind its texture **before** `SetDrawUniforms`. A **self-lit** draw (`EntityLightSample.SelfLit`,
+whose `Glows` flag is set: the kiln and casting molten pools, the hearth ember beds, hot metal on the
+bloomery and anvil) glows whole instead, through a 1x1 white mask at `PostProcessConfig.SelfLitEmissive`; in the
+plain program the glow color is the texel times the vertex color, so a molten pool glows in its metal's tint.
+The tower's forcefield stays unlit on purpose (see "Forcefield shimmer"). The masks are placeholders from
 `tools/generate-emissive-masks.py` (USER_TODO.md). Glowing now: torch flames, lamp panes, the glow
 mushroom, fern and moss, the fungal glow and cap, the ember bloom and crystal, crystal leaves, blocks and
 log streaks, magma, the tower altar's gems and every waystone's runes; the ember heart, shard and charms,

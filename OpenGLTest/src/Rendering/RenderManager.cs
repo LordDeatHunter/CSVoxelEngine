@@ -146,6 +146,8 @@ public class RenderManager : IDisposable
     // The emissive source the plain world program was last told (uEmissiveMode), and the mask bound
     // for it, so SetDrawUniforms only writes them when a draw changes them
     private int _drawEmissiveMode = -1;
+    // A 1x1 white mask: what a self-lit draw (EntityLightSample.Glows) glows through
+    private uint _whiteMask;
     private uint _drawEmissiveMask;
     private int _locEmissiveMode;
     private int _locEmissiveStrength;
@@ -500,6 +502,7 @@ public class RenderManager : IDisposable
         emissiveAtlas = TextureAtlas.BuildEmissive(gl, "assets/textures/blocks_emissive");
         // Bound once for good (see EmissiveAtlasUnit); DSA, so the active unit is untouched
         gl.BindTextureUnit(EmissiveAtlasUnit, emissiveAtlas);
+        _whiteMask = TextureLoader.Upload(gl, [255, 255, 255, 255], 1, 1);
         CreateMaterialBuffer();
 
         worldShader = new Shader(gl, vs, fs);
@@ -1116,25 +1119,29 @@ public class RenderManager : IDisposable
         worldShader.SetUniform(_locEntitySun, light.Sun);
         worldShader.SetUniform(_locEntityBlock, light.Block);
         worldShader.SetUniform(_locEntityTint, (int)light.Tint);
-        SetDrawEmissive();
+        SetDrawEmissive(light.Glows);
     }
 
     /// <summary>
-    /// What glows in the coming plain-program draw (the shader's <c>uEmissiveMode</c>), read off the
+    /// What glows in the coming plain-program draw (the shader's <c>uEmissiveMode</c>). A self-lit draw
+    /// (<paramref name="selfLit"/>, <see cref="EntityLightSample.Glows"/>) glows whole at
+    /// <see cref="PostProcessConfig.SelfLitEmissive"/>; otherwise it is read off the
     /// texture bound on unit 0, so no draw site has to say: the block atlas means the tile table (a
     /// falling block, a drop, a held block), a texture registered in <see cref="EmissiveTextures"/> (an
     /// item sprite, an entity skin) means its own mask on <see cref="EmissiveMaskUnit"/>, and anything
     /// else, or a unit 0 the cache no longer knows, means nothing.
     /// </summary>
-    private void SetDrawEmissive()
+    private void SetDrawEmissive(bool selfLit)
     {
         var bound = Units.BoundTexture(0);
         var mode = 0;
-        if (bound != 0 && bound == textureAtlas)
+        var mask = _whiteMask;
+        var strength = PostProcessConfig.SelfLitEmissive;
+        if (!selfLit && bound != 0 && bound == textureAtlas)
         {
             mode = 1;
         }
-        else if (bound != 0 && EmissiveTextures.TryGet(bound, out var mask, out var strength))
+        else if (selfLit || (bound != 0 && EmissiveTextures.TryGet(bound, out mask, out strength)))
         {
             mode = 2;
             if (mask != _drawEmissiveMask)
@@ -1176,6 +1183,7 @@ public class RenderManager : IDisposable
         moonShader.Dispose();
         Occlusion.Dispose();
         gl.DeleteTexture(_moonTexture);
+        gl.DeleteTexture(_whiteMask);
         _clouds?.Dispose();
         _cloudShadow?.Dispose();
         _skyDome?.Dispose();

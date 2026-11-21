@@ -71,6 +71,9 @@ public static class PostProcessConfig
     /// <summary>Share of lava's own glow (the molten texels only) written to the glow buffer
     /// (test-fragment.glsl's uLavaBloom). A pool fills much of the screen, so a full share hazes it.</summary>
     public const float LavaBloomShare = 0.35f;
+    /// <summary>Emissive strength of a self-lit draw (EntityLightSample.Glows: molten metal, ember beds, hot
+    /// metal), which glows whole: its color times this is added and bloomed.</summary>
+    public const float SelfLitEmissive = 0.8f;
 
     // --- Contact AO (ContactAo, contact-ao-fragment.glsl, SH-28) ---
 
