@@ -66,6 +66,7 @@ public sealed class StampGateTests
                 var field = OceanHabitatField.ReadGeneratedCorners(x >> Chunk.SizeShift, z >> Chunk.SizeShift);
                 OceanHabitats.Stamp(b, s, c, x, y, z, field);
                 OceanFormationCaps.Stamp(b, s, c, x, y, z, field);
+                OceanFlora.Stamp(b, s, c, x, y, z);
             }, false),
         new("FallenLogs", Stage.FallenLogs, (_, nb) => FallenLogGenerator.WriteBand(nb),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => FallenLogGenerator.Stamp(b, ref s, x, y, z), true),

@@ -345,6 +345,8 @@ internal static class ChunkTerrainFill
             var oceanField = OceanHabitatField.ReadGeneratedCorners(worldX0 >> SizeShift, worldZ0 >> SizeShift);
             OceanHabitats.Stamp(blocks, chunk.StateArray, column, worldX0, lowerBoundY, worldZ0, oceanField);
             OceanFormationCaps.Stamp(blocks, chunk.StateArray, column, worldX0, lowerBoundY, worldZ0, oceanField);
+            // Plants last: they stand only in the source water every ocean stamp before them left open
+            OceanFlora.Stamp(blocks, chunk.StateArray, column, worldX0, lowerBoundY, worldZ0);
         }
         timer?.Mark(Stage.OceanHabitats);
 

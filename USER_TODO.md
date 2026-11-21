@@ -114,6 +114,12 @@ Paths are under `OpenGLTest/assets/textures/blocks/`. All tiles are 32x32; no `t
 writes them, so replace the PNG directly. Opaque `cube_all` tiles are greedy-merged and must stay
 fully opaque and tileable on both axes.
 
+### Sea plants
+
+- [ ] **Kelp and seagrass** — `blocks/kelp.png` (a stalk with fronds, must tile top to bottom: cells
+  stack), `blocks/seagrass.png` (short blades from the tile's foot) and `items/kelp.png`, generated
+  by `tools/generate-sea-plant-textures.py`.
+
 ### Hell and sky realms
 
 - [ ] **Scorched hell rock** — `scorched_hellrock.png`.

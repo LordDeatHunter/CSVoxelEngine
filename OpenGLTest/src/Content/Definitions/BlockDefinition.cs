@@ -303,6 +303,11 @@ public sealed class BlockDefinition
     /// <c>"water"</c>). Only on a non-fluid block; omitted means it never melts.</summary>
     public string? MeltsTo { get; set; }
 
+    /// <summary>The fluid a plant stands inside (kelp's <c>"water"</c>): its cell counts as a source of
+    /// that fluid for the water around it, for swimmers and for the mesher, and breaking it leaves that
+    /// source behind. Only on a non-fluid block; omitted means the block holds no fluid.</summary>
+    public string? SubmergedIn { get; set; }
+
     public LightDefinition? Light { get; set; }
 
     /// <summary>

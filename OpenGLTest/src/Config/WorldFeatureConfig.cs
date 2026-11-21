@@ -325,6 +325,24 @@ public static class WorldFeatureConfig
     public const float OceanFormationModeFrequency = 1f / 300f;
     public const float OceanArchModeStart = -0.2f;
     public const float OceanArchModeEnd = 0.3f;
+    // Kelp forests (OceanFlora): the patch noise and its ramp, the share of a full-strength patch's
+    // columns that grow a stalk, the floor depth band, the stalk height range and the open water left over it
+    public const float OceanKelpForestFrequency = 1f / 70f;
+    public const float OceanKelpForestStart = 0.1f;
+    public const float OceanKelpForestEnd = 0.45f;
+    public const float OceanKelpDensity = 0.3f;
+    public const int OceanKelpMinDepth = 6;
+    public const int OceanKelpMaxDepth = 44;
+    public const int OceanKelpMinHeight = 2;
+    public const int OceanKelpMaxHeight = 16;
+    public const int OceanKelpSurfaceClearance = 3;
+    // Seagrass meadows: the same for the one-cell blades on the shallower floor
+    public const float OceanSeagrassMeadowFrequency = 1f / 45f;
+    public const float OceanSeagrassMeadowStart = -0.05f;
+    public const float OceanSeagrassMeadowEnd = 0.35f;
+    public const float OceanSeagrassDensity = 0.55f;
+    public const int OceanSeagrassMinDepth = 3;
+    public const int OceanSeagrassMaxDepth = 22;
     /// <summary>Independent OCOR-site chance on a supported reef substrate.</summary>
     public const float OceanCoralMoundChance = 0.12f;
     // A visible deep-water floor glows only in warm ocean habitat.

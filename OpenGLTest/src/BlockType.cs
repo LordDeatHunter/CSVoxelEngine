@@ -158,6 +158,8 @@ public sealed record BlockType
     internal static bool[] FlammableById = new bool[256];
     internal static ushort[] FreezesToById = new ushort[256];
     internal static ushort[] MeltsToById = new ushort[256];
+    // The fluid a submerged plant's cell holds (kelp in water); zero for every other block
+    internal static ushort[] SubmergedInById = new ushort[256];
 
     // Blocks no gameplay path may remove (IsUnbreakable); only Chunk.CollapseWriteAt replaces one
     internal static bool[] UnbreakableById = new bool[256];
@@ -635,6 +637,10 @@ public sealed record BlockType
     /// 0 when it never melts.</summary>
     public ushort MeltsToId { get; internal set; }
 
+    /// <summary>Fluid this block stands inside, whose source its cell counts as and its removal leaves
+    /// behind (<see cref="HoldsFluid"/>); 0 for a block that holds none.</summary>
+    public ushort SubmergedInId { get; internal set; }
+
     /// <summary>What happens when the block is destroyed.</summary>
     public BlockBreakAction OnBreak { get; init; } = BlockBreakAction.Drop;
 
@@ -802,6 +808,15 @@ public sealed record BlockType
     /// <summary>Whether a block id is a flowing fluid; see <see cref="IsFluid"/>.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsFluid(ushort blockId) => FluidById[blockId];
+
+    /// <summary>
+    /// Whether the cell of this block is full of fluid: a fluid itself, or a submerged plant
+    /// (<see cref="SubmergedInId"/>, kelp), which stands in a source of its fluid. The questions
+    /// "is this cell water to swim, see and mesh through" ask this; the fluid simulation and every
+    /// rule about flowing levels still ask <see cref="IsFluid(ushort)"/>, since a plant has no level.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool HoldsFluid(ushort blockId) => FluidById[blockId] || SubmergedInById[blockId] != 0;
 
     /// <summary>Whether no gameplay path may remove or overwrite the block (its <c>unbreakable</c>
     /// JSON flag): mining, creative, blasts, buckets, placement and status or spell block actions

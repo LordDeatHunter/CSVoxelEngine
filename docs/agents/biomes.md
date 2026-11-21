@@ -233,7 +233,16 @@ field read returns to Compute). After the floors, `OceanFormationCaps` dresses f
 same field: a formation cell with open source water over it (across a chunk's top face that is the
 `IsRockAt` query, not a neighbor read), inside an `OceanDetailNoise` patch (`OceanFormationCapPatch`),
 takes its column's habitat floor material, or gravel where the habitat has none; sides and undersides
-stay rock (`OceanFormationCapTests`). The formations run first; eligible reef, meadow
+stay rock (`OceanFormationCapTests`). Last of the ocean stamps, `OceanFlora` plants **kelp** and
+**seagrass**, both submerged plants (`submergedIn`, see the block schema) written only into source
+water: kelp in noise-patched forests (`OceanKelpForest*`) on floors `OceanKelpMinDepth..MaxDepth`
+deep, a stalk of `kelp` cells stacked from the floor whose height is the column's hash scaled by the
+patch strength and always leaves `OceanKelpSurfaceClearance` cells of open water over it; seagrass,
+one cell, in its own meadow patches on the shallower floor. A column's plant is a pure function of
+position, floor depth and seed (`PlantHeightAt`), so a stalk crossing a chunk's top face is
+continued by the chunk above; a column carrying formations grows none, and a cell that is not source
+water, or does not stand on the solid floor or its own stalk, ends the stalk (`OceanFloraTests`;
+`visual-examples/ocean-flora.json`). The far LOD shows no plants. The formations run first; eligible reef, meadow
 and warmer deep floors replace the visible solid top at h only when its expected host and
 overlying source-water:0 cell remain intact. An independent OCOR hash admits a small coral
 mound only when the center floor is the lowest of five actual coral:0 supports: each

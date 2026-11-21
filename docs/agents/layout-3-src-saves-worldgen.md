@@ -448,6 +448,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         OceanFloorMaterial.cs # generated dominant-floor material kind
         OceanFloorMaterials.cs # pure habitat-to-floor choice and generated-only LOD material code
         OceanHabitats.cs      # late exact-source-water floor and whole-support coral mound stamp
+        OceanFlora.cs          # kelp forests and seagrass meadows: submerged plants stacked into source water from the floor
         OceanRelief.cs         # the deep-floor heightmap raise: hills, warped ridge ranges and seamounts, faded by its admission
         OceanSeamount.cs       # one hashed seamount: ellipse, roughened outline, peak/guyot/terraced profile
         OceanSeamountKind.cs   # the seamount profile family
