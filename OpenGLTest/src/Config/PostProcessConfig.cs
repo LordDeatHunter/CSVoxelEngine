@@ -56,6 +56,22 @@ public static class PostProcessConfig
     /// caves and at night is not smeared.</summary>
     public const float FxaaEdgeThresholdMin = 0.0312f;
 
+    // --- Bloom (Bloom, BloomRenderer, bloom-down/up-fragment.glsl) ---
+    /// <summary>Default of the Bloom setting (GameSettings.Bloom): how much of the blurred glow buffer
+    /// is added back onto the scene. 0 skips the pass and the glow writes altogether.</summary>
+    public const float BloomStrength = 0.8f;
+    /// <summary>Most mip levels the bloom chain goes down, from half resolution: each halves the size and
+    /// doubles the reach, so six reach roughly a sixth of a 1080p screen.</summary>
+    public const int BloomMaxMips = 6;
+    /// <summary>Smallest side, in pixels, a bloom mip may have; the chain stops before going below it.</summary>
+    public const int BloomMinMipPixels = 4;
+    /// <summary>Spread of the upsample tent in source texels: 1 is the classic kernel, more is softer and
+    /// wider, at the risk of a blocky halo.</summary>
+    public const float BloomUpsampleRadius = 1f;
+    /// <summary>Share of lava's own glow (the molten texels only) written to the glow buffer
+    /// (test-fragment.glsl's uLavaBloom). A pool fills much of the screen, so a full share hazes it.</summary>
+    public const float LavaBloomShare = 0.35f;
+
     // --- Contact AO (ContactAo, contact-ao-fragment.glsl, SH-28) ---
 
     /// <summary>Master switch for the screen-space contact AO pass run mid entity pass

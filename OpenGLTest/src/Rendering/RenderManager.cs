@@ -774,6 +774,7 @@ public class RenderManager : IDisposable
         program.SetUniform("uLavaCatchLight", SurfaceShadingConfig.LavaCatchLightStrength);
         program.SetUniform("uLavaCatchPower", SurfaceShadingConfig.LavaCatchLightPower);
         program.SetUniform("uLavaPulse", SurfaceShadingConfig.LavaPulseStrength);
+        program.SetUniform("uLavaBloom", PostProcessConfig.LavaBloomShare);
         program.SetUniform("uLodLeafColor", _lodLeafColor);
         // The plain path's per-draw biome tint (mining pop, debris) must read as white for every
         // other draw, GLSL's zero default would draw a flagged vertex black; the chunk program
@@ -882,6 +883,9 @@ public class RenderManager : IDisposable
         Targets.BindSceneTarget();
         gl.ClearColor(Lighting.SkyColor.X, Lighting.SkyColor.Y, Lighting.SkyColor.Z, 1f);
         gl.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
+        // The glow buffer is off the draw buffers here (the world passes switch it on), so the clear
+        // above left it alone
+        Targets.ClearGlow();
 
         // Straight onto the cleared target, before any terrain: see SkyPasses.RenderSky. The
         // rotation is the camera's own view with the translation dropped, so it keeps the sprint

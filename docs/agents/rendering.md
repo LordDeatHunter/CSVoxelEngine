@@ -363,6 +363,34 @@ takes over, full from `LensFlareFullDegrees` to `LensFlareFadeDegrees`, zero `Le
 it, and like the dazzle gone with the disc and under water. `LensFlareTests`;
 `visual-examples/sun-dazzle.json` (`off_sun` over the sky, `flare_across` over the forest).
 
+**Bloom and the glow buffer.** Emissive light blooms; nothing else does. The HDR target carries a
+second color attachment, the **glow buffer** (`RenderTargets.GlowTex`, `R11F_G11F_B10F`, cleared by
+`RenderTargets.ClearGlow` in `BeginFrame`), and only what a shader declares as emitted goes there: a
+brightness threshold would bloom sunlit snow and sand, which sit past the tonemap clip most of the day.
+It is off the HDR FBO's draw buffers except between `RenderTargets.SetGlowWrites(true)` and `(false)`,
+which `WorldRenderer.SetGlow` switches around exactly the passes whose shaders all declare
+`layout(location = 1) out vec4 FragGlow`: the LOD, world and entity passes (the world program), the
+water pass, the fire particles and the slice trails; never the selection overlay, the clouds or the
+screen-space passes, whose shaders have no glow output (an enabled draw buffer a shader does not write
+is undefined). A glow writer outputs `(emitted, the color's alpha)`, so whatever the blend mode the glow
+behaves like the color: an opaque fragment replaces the glow behind it, alpha blending fades it and the
+additive particles add to it; the world fragment takes the fog's share (`fogged`, its `f * f`) off its
+glow. Lava's molten texels write `uLavaBloom` (`PostProcessConfig.LavaBloomShare`) of their glow, the
+fire particles their flames and embers (smoke writes black, fading what is behind it), the slice trail
+all of itself. The mirror, shadow and DevStudio targets have no attachment 1 and drop the output.
+`ScreenPasses.RenderBloom` (`BloomRenderer`, its own `bloomPass` profiler row, just before the post
+pass) runs a dual-filter chain over it: a 13-tap downsample (`bloom-down-fragment.glsl`, Karis-weighted
+on the first step so a one-pixel flame does not flicker its halo) into mips from half resolution down
+(`Bloom.MipCount`: at most `BloomMaxMips`, none under `BloomMinMipPixels`), then a 9-tap tent
+(`bloom-up-fragment.glsl`, `BloomUpsampleRadius`) added (One, One) back up the chain and, last, onto the
+HDR color through the color-only FBO at `Bloom.CompositeWeight` (the strength over the mip count, since
+mip 0 ends up holding one copy of the glow per level), so the tonemap and eye adaptation see it like any
+other light. The strength is the **Bloom** setting (`GameSettings.Bloom`, default
+`PostProcessConfig.BloomStrength`, graphics page); at 0 the pass and every glow write are skipped. Twin
+`Bloom` (`BloomTests`). `visual-examples/bloom.json` (written by `tools/generate-bloom-scenario.py`,
+run at `VOXEL_TIME` 1494 and 147) builds an obsidian stage in the sky with `setblock` and films it with
+the scenario `bloom` op toggling the setting for before/after pairs.
+
 **Wind (SH-27).** `Wind.cs` is the one wind: a GL-free pure function of the lighting clock whose
 heading turns slowly (`SkyConfig.Wind*`), with `Wind.Offset` its bounded closed-form
 integral. Leaf sway reads it in both vertex shaders (`uWind`, the direction scaled by `WindLean`,

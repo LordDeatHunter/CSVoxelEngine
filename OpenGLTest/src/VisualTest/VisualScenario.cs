@@ -64,7 +64,7 @@ public sealed class VisualStep
     public string? Effect { get; init; }
 
     /// <summary>The duration scale an <c>effect</c> step applies its effect with (1 when the step
-    /// names none).</summary>
+    /// names none), and the Bloom setting a <c>bloom</c> step sets (its <c>strength</c>).</summary>
     public float Scale { get; init; } = 1f;
 
     /// <summary>The camera mode a <c>view</c> step selects (<c>first</c>, <c>shoulder</c> or <c>orbit</c>).</summary>
@@ -228,6 +228,12 @@ public sealed class VisualScenario
             "mine" => new VisualStep { Op = "mine", Seconds = ReadSeconds(element, index) },
             "place" => new VisualStep { Op = "place" },
             "lantern" => new VisualStep { Op = "lantern" },
+            "bloom" => new VisualStep
+            {
+                Op = "bloom",
+                Scale = ReadOptionalFloat(element, "strength")
+                    ?? throw new InvalidOperationException($"Step {index} (bloom) needs 'strength'."),
+            },
             "prime" => new VisualStep { Op = "prime", Pos = ReadPos(element, index, "prime") },
             "fly" => new VisualStep
             {

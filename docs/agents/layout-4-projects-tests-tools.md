@@ -88,7 +88,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Effects/                     # mirrors src/Effects: one folder per sub-domain of shader twins
     Climate/                   # the biome tint field and its chunk, LOD, pop and texture consumers
     Lighting/                  # the campfire flicker and the block-light tint code
-    Post/                      # biome grade, contact AO, eye adaptation, godrays, sun dazzle, lens flare, underwater wobble
+    Post/                      # bloom, biome grade, contact AO, eye adaptation, godrays, sun dazzle, lens flare, underwater wobble
     Sky/                       # aurora, silver lining, moon, moonlight, sky palette, stars, glare, wind, the cave
                                #   biome atmosphere (CaveClimateTests)
     Surfaces/                  # forcefield, glass, grass, ice, lava, leaf and ore twins, the snow sparkle shader term
@@ -284,6 +284,8 @@ tools/                                # asset generators: models, animation clip
   generate-sea-item-sprites.py        # deterministic placeholder sprites of the sea animals' drops (raw and cooked cod, salmon
                                       #   and tuna, shark tooth, jellyfish gel); --check
   generate-volcanic-key-sprite.py     # deterministic placeholder sprite of the volcanic key (hell script's PNG code); USER_TODO.md; --check
+  generate-bloom-scenario.py          # writes visual-examples/bloom.json: a setblock-built obsidian stage in the sky holding
+                                      #   the lights, glowing plants, emissive blocks, lava and a waystone, with bloom on/off shots
   generate-ember-heart-sprite.py      # deterministic placeholder sprite of the ember heart, the volcano boss's summoning item;
                                       #   USER_TODO.md; --check
   generate-volcano-waystone-textures.py # the volcanic waystone's tiles, recolored from the committed deep waystone's (read

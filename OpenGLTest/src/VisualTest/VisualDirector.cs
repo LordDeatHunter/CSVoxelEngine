@@ -12,6 +12,7 @@ using VoxelEngine.Items;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Status;
+using VoxelEngine.UI;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen.Trees;
 
@@ -328,6 +329,13 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 var defeated = world.DefeatTower(world.Camera.Position);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} towerdefeat: "
                               + (defeated ? "defeated" : "no tower here"));
+                Advance();
+                break;
+
+            case "bloom":
+                // The Bloom setting for this run only (never saved), for before/after shots
+                GameSettings.Bloom = Math.Max(0f, step.Scale);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} bloom {GameSettings.Bloom}");
                 Advance();
                 break;
 

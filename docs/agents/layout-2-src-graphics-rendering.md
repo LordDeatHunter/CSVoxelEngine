@@ -634,13 +634,15 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   primitives (rects, text, icons, input field); builds the page renderers as internal properties
         UITextCache.cs         # memoized per-frame HUD strings (FPS, compass, coordinates, counts)
       ScreenSpace/             # full-screen and screen-space passes: post (tonemap, FXAA), contact AO, godrays, sun dazzle and lens flare, underwater rays
+        BloomRenderer.cs       # the bloom: the glow buffer down a Karis-weighted 13-tap mip chain and back up a tent,
+                               #   added onto the HDR scene before the tonemap (twin Bloom)
         ContactAoRenderer.cs   # the screen-space contact AO pass (SH-28, contact-ao-fragment.glsl, twin ContactAo)
         GodraysRenderer.cs     # the godrays: a half-res shadow-map march over dry air, then a radial composite toward the sun
         HalfResTarget.cs       # the GL-free sizing arithmetic behind the half-resolution underwater-rays render target
         PostEffects.cs         # the post pass's per-frame camera effects (exposure, grade, ...) handed to PostProcessRenderer
         PostProcessRenderer.cs # the frame's final full-screen pass: one oversized triangle
                                #   (the shape SkyRenderer draws) shaded by post-fragment.glsl
-        ScreenPasses.cs        # the full-screen passes: RenderPostProcess (tonemap, FXAA, the post
+        ScreenPasses.cs        # the full-screen passes: RenderBloom, RenderPostProcess (tonemap, FXAA, the post
                                #   effects), RenderUnderwaterRays, RenderGodrays, RenderSunDazzle and
                                #   RenderContactAo: the multiplicative screen-space contact AO
                                #   (ContactAoRenderer) drawn through the color-only HDR FBO while

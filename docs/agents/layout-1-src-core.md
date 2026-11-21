@@ -453,9 +453,10 @@ OpenGLTest/
         FireLight.cs           # one dynamic point light: cell, linear color, strength (a held block uses its own light.color and emission)
         StationPointLights.cs  # the world's IManMadePointLights: fueled lanterns and lit campfires, kilns, bloomeries
         LightTint.cs           # GL-free 10-bit two-slot tint code: FromSamples/FromWeights/Decode, the C# twin of the shader decode
-      Post/                    # the post pass and screen-space effects: tonemap, eye
+      Post/                    # the post pass and screen-space effects: tonemap, bloom, eye
                                #   adaptation, biome grade, contact AO, godrays, sun dazzle, lens flare, underwater wobble
         BiomeGrade.cs          # GL-free post color grade from the eye's climate: warm over desert, cool over snow, eased
+        Bloom.cs               # GL-free twin of the bloom chain: mip count and sizes, Karis weight, tent, composite weight
         ContactAo.cs           # GL-free twin of contact-ao-fragment.glsl (SH-28)
         ContactAoTaps.cs       # the nine raw window depths the contact AO pass reads around one pixel (ContactAo.Occlusion)
         EyeAdaptation.cs       # GL-free exposure target from the voxel light at the eye, eased slower into the dark

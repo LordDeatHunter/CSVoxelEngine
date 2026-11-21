@@ -17,6 +17,7 @@ using VoxelEngine.Particles;
 using VoxelEngine.Saves;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
+using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
@@ -149,6 +150,9 @@ internal sealed class WorldRenderer
         renderManager.GpuTimer.EndGpuPass(ProfileSection.Reflection);
         FrameProfiler.End(ProfileSection.Reflection);
 
+        // From here the world program also writes the glow buffer the bloom blurs; it is switched off
+        // around every pass whose shader has no glow output (see RenderTargets.SetGlowWrites)
+        SetGlow(renderManager, true);
         FrameProfiler.Begin(ProfileSection.LodPass);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.LodPass);
         renderManager.Terrain.RenderLod(Camera, _lodManager.RegionList);
@@ -247,6 +251,7 @@ internal sealed class WorldRenderer
         // eye is above it - the crack simply would not appear. Drawing it here lets the water blend
         // and refract over it exactly as it does over the block itself. Guarded rather than an early
         // return, which would skip the passes below.
+        SetGlow(renderManager, false);
         var placePopGrow = Placer.PlacePopGrowNow;
         if (LeftClick.HasSelectedBlock || placePopGrow > 0f)
         {
@@ -297,7 +302,9 @@ internal sealed class WorldRenderer
         // in the depth buffer already
         FrameProfiler.Begin(ProfileSection.WaterPass);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.WaterPass);
+        SetGlow(renderManager, true);
         renderManager.Terrain.RenderWorldTranslucent(Camera);
+        SetGlow(renderManager, false);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.WaterPass);
         FrameProfiler.End(ProfileSection.WaterPass);
 
@@ -322,16 +329,20 @@ internal sealed class WorldRenderer
             renderManager.Billboards.RenderNoticePips(Camera, _goblins.Goblins);
         renderManager.Billboards.RenderFootprints(Camera, _world.Footprints.Prints);
         renderManager.Billboards.RenderLeafParticles(Camera, _leaves.Particles);
+        SetGlow(renderManager, true);
         renderManager.Billboards.RenderFireParticles(Camera, _fire.Particles);
         // Lava embers are a second batch; the renderer re-uploads with BufferSubData, so two
         // calls a frame are safe. The batches are not depth-sorted against each other, which
         // only matters where campfire and lava smoke overlap (cosmetic).
         renderManager.Billboards.RenderFireParticles(Camera, _lavaFire.Particles);
         renderManager.Billboards.RenderFireParticles(Camera, _torchFire.Particles);
+        SetGlow(renderManager, false);
         renderManager.Billboards.RenderBubbleParticles(Camera, _bubbles.Particles);
         // Slice trails: additive and depthless like the embers, so they go here after the clouds;
         // never drawn in the mirror or the shadow pass
+        SetGlow(renderManager, true);
         renderManager.Billboards.RenderSliceTrails(Camera, _sliceTrails.Active, Now);
+        SetGlow(renderManager, false);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.EntityPass);
         FrameProfiler.End(ProfileSection.EntityPass);
 
@@ -353,6 +364,13 @@ internal sealed class WorldRenderer
         renderManager.Screen.RenderSunDazzle(Camera);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.GodraysPass);
         FrameProfiler.End(ProfileSection.GodraysPass);
+
+        // Bloom: the glow buffer blurred and added onto the scene before the tonemap
+        FrameProfiler.Begin(ProfileSection.BloomPass);
+        renderManager.GpuTimer.BeginGpuPass(ProfileSection.BloomPass);
+        renderManager.Screen.RenderBloom();
+        renderManager.GpuTimer.EndGpuPass(ProfileSection.BloomPass);
+        FrameProfiler.End(ProfileSection.BloomPass);
 
         // Last world pass: tonemap the linear HDR scene target into the default framebuffer.
         // The UI draws after this, straight onto that gamma framebuffer.
@@ -419,6 +437,11 @@ internal sealed class WorldRenderer
     /// <summary>The model a facing block (a hollow log) is drawn with at this cell, turned to its
     /// state's facing, or null for any other block (it pops as its hitboxes).</summary>
     // The cloud pass, timed; SkyPasses.RenderClouds draws on only one of the frame's two calls
+    // The glow buffer as a draw buffer, only while the bloom is on (a zero Bloom setting skips the
+    // pass, so nothing need write it)
+    private static void SetGlow(RenderManager renderManager, bool on) =>
+        renderManager.Targets.SetGlowWrites(on && GameSettings.Bloom > 0f);
+
     private void RenderClouds(RenderManager renderManager, bool beforeWater)
     {
         FrameProfiler.Begin(ProfileSection.CloudPass);

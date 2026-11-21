@@ -26,6 +26,7 @@ public static class GameSettings
     public static float LeafSway { get; set; }
     public static float SunSize { get; set; }
     public static float SunGlow { get; set; }
+    public static float Bloom { get; set; }
     public static float CloudOpacity { get; set; }
 
     // Water
@@ -95,6 +96,7 @@ public static class GameSettings
         LeafSway = SurfaceShadingConfig.LeafSwayStrength;
         SunSize = SkyConfig.SunAngularRadiusDeg;
         SunGlow = SkyConfig.SunGlowIntensity;
+        Bloom = PostProcessConfig.BloomStrength;
         CloudOpacity = SkyConfig.CloudOpacity;
         WaterReflections = true;
         ReflectionIndex = 1;
@@ -142,6 +144,7 @@ public static class GameSettings
         if (dto.LeafSway is { } leafSway) LeafSway = Math.Clamp(leafSway, 0f, SettingsRows.LeafSwayMax);
         if (dto.SunSize is { } sunSize) SunSize = Math.Clamp(sunSize, SettingsRows.SunSizeMin, SettingsRows.SunSizeMax);
         if (dto.SunGlow is { } sunGlow) SunGlow = Math.Clamp(sunGlow, 0f, SettingsRows.SunGlowMax);
+        if (dto.Bloom is { } bloom) Bloom = Math.Clamp(bloom, 0f, SettingsRows.BloomMax);
         if (dto.CloudOpacity is { } clouds) CloudOpacity = Math.Clamp(clouds, 0f, 1f);
         if (dto.WaterReflections is { } reflections) WaterReflections = reflections;
         if (dto.ReflectionIndex is { } reflection) ReflectionIndex = Math.Clamp(reflection, 0, ReflectionScales.Length - 1);
@@ -174,6 +177,7 @@ public static class GameSettings
             LeafSway = LeafSway,
             SunSize = SunSize,
             SunGlow = SunGlow,
+            Bloom = Bloom,
             CloudOpacity = CloudOpacity,
             WaterReflections = WaterReflections,
             ReflectionIndex = ReflectionIndex,
@@ -215,6 +219,7 @@ public static class GameSettings
         public float? LeafSway { get; set; }
         public float? SunSize { get; set; }
         public float? SunGlow { get; set; }
+        public float? Bloom { get; set; }
         public float? CloudOpacity { get; set; }
         public bool? WaterReflections { get; set; }
         public int? ReflectionIndex { get; set; }

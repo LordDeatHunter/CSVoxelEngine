@@ -39,6 +39,7 @@ public static class SettingsRows
     public const float SunSizeMin = 0.5f;
     public const float SunSizeMax = 8f;
     public const float SunGlowMax = 1.5f;
+    public const float BloomMax = 2f;
     public const float WaterWavesMax = 4f;
     public const float WaterRefractionMax = 0.15f;
     public const float WaterCausticsMax = 1.5f;
@@ -79,6 +80,8 @@ public static class SettingsRows
             () => GameSettings.SunSize, v => GameSettings.SunSize = v),
         new SliderRow("Graphics", "Sun Glow", 0f, SunGlowMax, 2, "",
             () => GameSettings.SunGlow, v => GameSettings.SunGlow = v),
+        new SliderRow("Graphics", "Bloom", 0f, BloomMax, 2, "",
+            () => GameSettings.Bloom, v => GameSettings.Bloom = v),
         new SliderRow("Graphics", "Clouds", 0f, 1f, 2, "",
             () => GameSettings.CloudOpacity, v => GameSettings.CloudOpacity = v),
 

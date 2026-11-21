@@ -269,8 +269,17 @@ uniform float uLavaCatchPower;   // Blinn exponent of that catch-light
 // How far the lava glow breathes above and below its own brightness on the slow noise field
 // (LavaPulse is the twin); 0, the default and the DevStudio's, switches it off.
 uniform float uLavaPulse;
+// Share of the lava's own glow that goes into the glow buffer the bloom blurs
+// (PostProcessConfig.LavaBloomShare): a pool fills much of the screen, so only part of it blooms.
+uniform float uLavaBloom;
 
 out vec4 FragColor;
+// The glow buffer (RenderTargets.GlowTex): the light this fragment emits, which BloomRenderer blurs
+// and adds back. Written with the color's alpha, so every blend mode treats it like the color: an
+// opaque fragment replaces the glow behind it, a blended one fades it. Fogged with the color.
+// Only a draw buffer while the world passes have it on (RenderTargets.SetGlowWrites); the mirror,
+// shadow and DevStudio targets have no attachment 1 and drop it.
+layout (location = 1) out vec4 FragGlow;
 
 // Exact piecewise sRGB transfer functions (post-fragment.glsl's LinearToSrgb and the
 // ColorSpace twins), used only by the fog mix below.
@@ -777,6 +786,8 @@ void main() {
     int alphaByte = int(fColor.a * 255.0 + 0.5);
     bool isWater = (alphaByte == 254);
     bool lodLeaves = (alphaByte == 253);
+    // What the fragment emits on its own (lava, emissive tiles), added to the glow buffer below
+    vec3 emit = vec3(0.0);
     float wob1 = 0.0;
     float wob2 = 0.0;
     if (isWater) {
@@ -1092,6 +1103,8 @@ void main() {
         // texels too while the brightening one pushes them toward white through the tonemap.
         if (uLavaPulse > 0.0)
             col *= 1.0 + uLavaPulse * (2.0 * LavaPulseField(fWorldPos.xz, uTime) - 1.0);
+        // Only the molten texels bloom, never the dark crust
+        emit += col * (molten * uLavaBloom);
         // A glossy crust catches the nearby fires, kilns and TNT as small highlights riding the
         // swell, plus a faint fresnel sheen of the sky. The torch/block channel is excluded:
         // lava's own emission saturates fBlock on every lava fragment, so it carries no direction.
@@ -1330,6 +1343,8 @@ void main() {
                                    LinearToSrgb(min(SkySample(fogDir), vec3(1.0))), fd * fd));
     }
     float f = clamp((wetDist - uFogNear) / (uFogFar - uFogNear), 0.0, 1.0);
+    // How much of the fragment the fog took (f*f once fogged), which takes the same share of its glow
+    float fogged = f * f;
     // Fog toward the dome's own color in the view direction, so a fully fogged fragment is
     // exactly the sky behind it (seamless LOD edge against the graded sky). The outer branch
     // keeps the cost at zero inside FogNear; underwater (uFogWet ~1) the sample would be
@@ -1378,4 +1393,5 @@ void main() {
     vec3 outCol = mix(col, vec3(4.0), uFlash);
     // No dither here: the frame is dithered once, after the tonemap, in post-fragment.glsl.
     FragColor = vec4(outCol, alpha);
+    FragGlow = vec4(emit * (1.0 - fogged), alpha);
 }
