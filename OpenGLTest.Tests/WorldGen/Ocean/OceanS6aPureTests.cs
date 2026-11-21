@@ -102,55 +102,62 @@ public sealed class OceanS6aPureTests
     }
 
     [Fact]
-    public void RockColumnPreflightsEveryCellAndResetsWrittenState()
+    public void FormationRockNeedsStrengthAndStaysInsideItsColumnsReach()
     {
-        const ushort floor = 11, water = 22, rock = 33, lava = 44, ore = 55;
-        const int x = 4, z = 6, floorY = -20, chunkY0 = -32;
-        var blocks = new ushort[Chunk.Size * Chunk.Size * Chunk.Size];
-        var state = new byte[blocks.Length];
-        var host = Chunk.Idx(x, floorY - chunkY0, z);
-        var first = Chunk.Idx(x, floorY - chunkY0 + 1, z);
-        var second = Chunk.Idx(x, floorY - chunkY0 + 2, z);
-        void Prepare()
-        {
-            blocks[host] = floor;
-            blocks[first] = water;
-            blocks[second] = water;
-            state[first] = 0;
-            state[second] = 0;
-        }
-        bool Write() => OceanRockFields.TryWriteColumn(blocks, state, x, z,
-            floorY, chunkY0, 2, floor, water, rock);
+        const float solid = 1f;   // a shelf sample no threshold refuses
+        var reach = (int)WorldFeatureConfig.OceanFormationReach;
 
-        Prepare();
-        blocks[second] = lava;
-        Assert.False(Write());
-        Assert.Equal(water, blocks[first]);
-        Prepare();
-        blocks[second] = 0;
-        Assert.False(Write());
-        Assert.Equal(water, blocks[first]);
-        Prepare();
-        blocks[second] = ore;
-        Assert.False(Write());
-        Assert.Equal(water, blocks[first]);
-        Prepare();
-        blocks[host] = ore;
-        Assert.False(Write());
-        Assert.Equal(water, blocks[first]);
-        Prepare();
-        state[second] = 1;
-        Assert.False(Write());
-        Assert.Equal(water, blocks[first]);
-        Prepare();
-        Assert.False(OceanRockFields.TryWriteColumn(blocks, state, x, z,
-            chunkY0 - 1, chunkY0, 2, floor, water, rock));
-        Assert.Equal(water, blocks[first]);
-        Prepare();
-        Assert.True(Write());
-        Assert.Equal(rock, blocks[first]);
-        Assert.Equal(rock, blocks[second]);
-        Assert.Equal(0, state[first]);
-        Assert.Equal(0, state[second]);
+        Assert.False(OceanFormations.IsRock(solid, 0f, 0f, 1, 0f, 1f));
+        Assert.False(OceanFormations.IsRock(solid, 0f, 0f, 0, 1f, 1f));
+        Assert.True(OceanFormations.IsRock(solid, 0f, 0f, 1, 1f, 0f));
+        Assert.False(OceanFormations.IsRock(solid, 0f, 0f, reach, 1f, 1f));
+        // A weaker column reaches less high
+        Assert.True(OceanFormations.IsRock(solid, 0f, 0f, reach / 2 + 1, 1f, 0f));
+        Assert.False(OceanFormations.IsRock(solid, 0f, 0f, reach / 2 + 1, 0.5f, 0f));
+    }
+
+    [Fact]
+    public void AShelfNeedsMoreNoiseTheHigherItStands()
+    {
+        // The lowest shelf sample that is rock never falls with the height over the floor: rock high
+        // up has rock under it at the same sample, so shelves hang off the floor instead of floating
+        var previous = float.NegativeInfinity;
+        for (var above = 1; above < (int)WorldFeatureConfig.OceanFormationReach; above++)
+        {
+            var lowest = float.PositiveInfinity;
+            for (var sample = -1f; sample <= 1f; sample += 0.01f)
+            {
+                if (!OceanFormations.IsRock(sample, 1f, 1f, above, 1f, 0f)) continue;
+                lowest = sample;
+                break;
+            }
+            Assert.True(lowest >= previous, $"the shelf threshold fell at {above} blocks over the floor");
+            previous = lowest;
+        }
+    }
+
+    [Fact]
+    public void AnArchIsATubeAroundTheCommonZeroOnlyWhereItsRegionCarriesArches()
+    {
+        const float open = -1f;   // a shelf sample no threshold admits
+        Assert.True(OceanFormations.IsRock(open, 0f, 0f, 4, 1f, 1f));
+        Assert.False(OceanFormations.IsRock(open, 0f, 0f, 4, 1f, 0f));
+        Assert.False(OceanFormations.IsRock(open, 0.5f, 0f, 4, 1f, 1f));
+        Assert.False(OceanFormations.IsRock(open, 0f, 0.5f, 4, 1f, 1f));
+    }
+
+    [Fact]
+    public void FormationStrengthIsZeroOffTheDeepSea()
+    {
+        var sea = WorldGenerationConfig.SeaLevel;
+        for (var x = -2000; x <= 2000; x += 250)
+        {
+            Assert.Equal(0f, OceanFormations.ColumnStrength(x, 77, false, sea, -60, out _));
+            Assert.Equal(0f, OceanFormations.ColumnStrength(x, 77, true, sea + 1, -60, out _));
+            Assert.Equal(0f, OceanFormations.ColumnStrength(x, 77, true, sea,
+                sea - WorldFeatureConfig.OceanFormationMinDepth, out _));
+            Assert.InRange(OceanFormations.ColumnStrength(x, 77, true, sea, -60, out var arch), 0f, 1f);
+            Assert.InRange(arch, 0f, 1f);
+        }
     }
 }

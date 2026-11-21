@@ -294,13 +294,35 @@ public static class WorldFeatureConfig
     public const float OceanSeamountGuyotOvershoot = 1.6f;
     public const float OceanSeamountTerraceStep = 4f;
     public const float OceanSeamountTerraceRiserStart = 0.6f;
-    // Separate jittered patches hold sparse stone/charred-stone columns.
-    public const int OceanRockFieldCellShift = 6;
-    public const int OceanRockFieldRadius = 18;
-    public const float OceanRockFieldChance = 0.55f;
-    public const float OceanRockColumnChance = 0.22f;
-    public const int OceanRockColumnMinHeight = 2;
-    public const int OceanRockColumnMaxHeight = 8;
+    // The 3D formations (OceanFormations): rock added into the water over the deep floor, in regional patches.
+    // Lattice spacing of its 3D fields (a power of two dividing the chunk size)
+    public const int OceanFormationStride = 4;
+    // The regional mask: formations stand only where this low-frequency noise passes the ramp
+    public const float OceanFormationRegionFrequency = 1f / 520f;
+    public const float OceanFormationRegionStart = 0.12f;
+    public const float OceanFormationRegionEnd = 0.45f;
+    // The floor depth band the strength fades in over, how high a full-strength column reaches over its
+    // floor, the sea cells left open above, and the floor depth from which the rock is charred stone
+    public const int OceanFormationMinDepth = 18;
+    public const int OceanFormationFullDepth = 30;
+    public const float OceanFormationReach = 26f;
+    public const int OceanFormationTopClearance = 3;
+    public const int OceanFormationCharredDepth = 85;
+    // Shelves: a y-squashed noise against a threshold that climbs by the falloff from the floor to the reach
+    public const float OceanShelfFrequency = 1f / 30f;
+    public const float OceanShelfYScale = 1.7f;
+    public const float OceanShelfThreshold = 0.08f;
+    public const float OceanShelfFalloff = 0.72f;
+    // The per-column 2D anchor mixed into the shelf noise by this share, which keeps shelves standing on a mound
+    public const float OceanShelfAnchorFrequency = 1f / 26f;
+    public const float OceanShelfAnchorShare = 0.45f;
+    // Arches: a tube of this radius (in noise units) around two fields' common zero, where the mode noise allows
+    public const float OceanArchFrequency = 1f / 58f;
+    public const float OceanArchYScale = 1.3f;
+    public const float OceanArchRadius = 0.13f;
+    public const float OceanFormationModeFrequency = 1f / 300f;
+    public const float OceanArchModeStart = -0.2f;
+    public const float OceanArchModeEnd = 0.3f;
     /// <summary>Independent OCOR-site chance on a supported reef substrate.</summary>
     public const float OceanCoralMoundChance = 0.12f;
     // A visible deep-water floor glows only in warm ocean habitat.

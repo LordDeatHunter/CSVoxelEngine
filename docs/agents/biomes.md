@@ -208,19 +208,28 @@ fades from zero at both admission edges, never lowers a column and stays below s
 steepness (`SeaStackGenerator.IrregularDrop`); Legacy stacks keep their cone.
 Ravine fade and canyon support are zero in that admitted range. Its final height is shared by
 near generation and generated LOD; Legacy, land, Charred and supplied columns keep their old
-paths. A late `OceanRockFields` pass, after VolcanoStamp and before underground rooms, uses
-four generated ColumnCache corner-warmth values to classify ocean depth/warmth eligibility.
-The four reads are cache calls, not guaranteed hits under eviction or concurrency; no field
-read returns to Compute. Jittered deep-ocean patches hold sparse stone or charred-stone columns.
-Each entire column must fit the floor's vertical chunk, have its actual ocean floor host and
-exact source-water targets, then it writes bottom-up with zero state. Any failed host/target
-skips the whole site, so near a vertical boundary some candidate columns do not grow. The
-pass runs in normal and cave-lake probe fill; later structures may still overwrite it. It
+paths. A late `OceanFormations` pass, after VolcanoStamp and before the habitat floors, adds the
+ocean's 3D rock in **regional patches**: overhanging shelves, mushroom tops, pillars and arches that
+stand on the dressed floor (not part of the heightmap, so the far LOD does not show them). A
+low-frequency mask (`OceanFormationRegion*`) leaves most of the sea without any, and the column
+strength (`ColumnStrength`) fades in with the floor depth, so the shelf and the shore keep an open
+floor. Two fields decide a cell (`IsRock`), both sampled on a world-aligned `OceanFormationStride`
+lattice and blended trilinearly, so chunks agree at their seams and the stamp equals the point query
+`IsRockAt` bit for bit: a y-squashed shelf noise mixed with a per-column 2D anchor (the anchor keeps
+rock standing on its own column's mound; the 3D share undercuts it), tested against a threshold that
+climbs with the height over the floor, and a pair of noises whose common zero is a tube of rock, an
+arch, only where a second low-frequency mode noise carries arches. A column reaches at most
+`OceanFormationReach` over its floor, scaled by its strength, and stays `OceanFormationTopClearance`
+under the sea. Stone, or charred stone over an abyssal floor. It replaces only source water (state
+0) of its own chunk, needs no climate read, and runs in normal and cave-lake probe fill; later
+structures may still overwrite it. It
 never writes below the floor or into the deep volcanic chamber (whose top is -182), and it
 does not assume every volcano flank is non-Ocean. Generated fallback beside imported terrain
-retains the existing seam limitation; supplied chunks and their LOD remain authoritative.
-The S6b source candidate shares those four fill-owned warmth corners after profile,
-sea-column and Y-band admission. Existing rock columns run first; eligible reef, meadow
+retains the existing seam limitation; supplied chunks and their LOD remain authoritative
+(`OceanFormationStampTests`, `OceanS6aPureTests`; `visual-examples/ocean-rework.json`).
+The S6b habitat stage reads four fill-owned generated ColumnCache corner-warmth values after profile,
+sea-column and Y-band admission (cache calls, not guaranteed hits under eviction or concurrency; no
+field read returns to Compute). The formations run first; eligible reef, meadow
 and warmer deep floors replace the visible solid top at h only when its expected host and
 overlying source-water:0 cell remain intact. An independent OCOR hash admits a small coral
 mound only when the center floor is the lowest of five actual coral:0 supports: each

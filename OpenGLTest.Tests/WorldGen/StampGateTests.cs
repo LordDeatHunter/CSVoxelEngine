@@ -55,14 +55,9 @@ public sealed class StampGateTests
         new("Volcano", Stage.Volcano, (_, _) => VolcanoStamp.WriteBand(),
             (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) =>
                 VolcanoStamp.Stamp(b, s, c, x, y, z), false),
-        new("OceanRockFields", Stage.OceanRockFields, (_, _) => OceanRockFields.WriteBand(),
+        new("OceanFormations", Stage.OceanFormations, (_, _) => OceanFormations.WriteBand(),
             (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) =>
-            {
-                if (WorldSeed.Profile != WorldGenProfile.Dynamic || !WorldGenerationConfig.WaterEnabled
-                    || !OceanHabitatField.HasRelevantOcean(c)) return;
-                OceanRockFields.Stamp(b, s, c, x, y, z,
-                    OceanHabitatField.ReadGeneratedCorners(x >> Chunk.SizeShift, z >> Chunk.SizeShift));
-            }, false),
+                OceanFormations.Stamp(b, s, c, x, y, z), false),
         new("OceanHabitats", Stage.OceanHabitats, (_, _) => OceanHabitats.WriteBand(),
             (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) =>
             {
