@@ -30,15 +30,18 @@ internal sealed class ChestSessions(ServerState state)
             return;
         }
 
+        var locked = ChestAccess.IsLocked(state.World.Chests, state.World.GetChunkManager(), x, y, z, out _);
         var chest = state.World.Towers.IsChestSealed((x, y, z))
             ? null
             : ChestAccess.TryOpen(state.World.Chests, state.World.GetChunkManager(), player.Position, x, y, z,
-                World.InteractionReach);
+                World.InteractionReach, player.Inventory);
         if (chest == null)
         {
             SendClosed(client);
             return;
         }
+        // A locked chest's first opening took a key
+        if (locked) player.InventoryChanged = true;
         player.OpenChest = (x, y, z);
         state.World.Towers.AlarmPilesNear((x, y, z));
         state.World.Towers.BeginRitualFromChest((x, y, z));

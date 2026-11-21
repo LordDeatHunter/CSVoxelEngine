@@ -329,7 +329,11 @@ internal static class ChunkTerrainFill
             TerrainStrata.Stamp(blocks, column, caves, worldX0, lowerBoundY, worldZ0);
 
         if (Admits(stampGates, VolcanoStamp.WriteBand(), lowerBoundY))
-            VolcanoStamp.Stamp(blocks, chunk.StateArray, column, worldX0, lowerBoundY, worldZ0);
+        {
+            var state = chunk.StateArray;
+            VolcanoStamp.Stamp(blocks, ref state, column, worldX0, lowerBoundY, worldZ0);
+            chunk.StateArray = state;
+        }
         timer?.Mark(Stage.Volcano);
 
         // The 3D rock first, so the floor dressing after it sees which floor cells still face water

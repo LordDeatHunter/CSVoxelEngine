@@ -31,6 +31,21 @@
     { "op": "teleport", "pos": [-15040.5, 125.8, -7804.5], "yaw": 90, "pitch": -8 },
     { "op": "wait", "seconds": 5 },
     { "op": "screenshot", "name": "on_the_ramp", "hideHud": true },
+    // The first alcove (its chest at -15033,124,-7805 faces west, toward the shaft): refused without a key (the toast
+    // and the lid's rattle), then opened with one, which the opening uses up.
+    { "op": "teleport", "pos": [-15035.5, 125.7, -7804.5], "yaw": 0, "pitch": -20 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "alcove_chest", "hideHud": true },
+    { "op": "chest", "pos": [-15033, 124, -7805] },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "locked_refused" },
+    { "op": "give", "block": "item/volcanic_key", "count": 2 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "chest", "pos": [-15033, 124, -7805] },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "unlocked_open" },
+    { "op": "chest", "open": false },
+    { "op": "panel", "open": false },
     // The chamber: the ramp's floating ledge coming down to the arena disc in the lava.
     { "op": "teleport", "pos": [-15056.5, -190, -7804.5], "yaw": 30, "pitch": -35 },
     { "op": "wait", "seconds": 15 },

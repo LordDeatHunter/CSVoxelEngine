@@ -279,6 +279,7 @@ tools/                                # asset generators: models, animation clip
                                       #   hide, feather, tusks, dragonfly wing); --check
   generate-sea-item-sprites.py        # deterministic placeholder sprites of the sea animals' drops (raw and cooked cod, salmon
                                       #   and tuna, shark tooth, jellyfish gel); --check
+  generate-volcanic-key-sprite.py     # deterministic placeholder sprite of the volcanic key (hell script's PNG code); USER_TODO.md; --check
   generate-goggles-sprite.py          # deterministic placeholder sprite of the goggles
   generate-sea-plant-textures.py      # deterministic placeholder tiles of kelp and seagrass and the kelp item sprite; --check
   generate-sediment-textures.py       # deterministic placeholder tiles of silt, shell sand and sea clay; --check

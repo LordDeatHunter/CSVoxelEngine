@@ -12,6 +12,7 @@ internal static class VolcanoStamp
     internal static readonly ushort LavaBlock = ContentRegistry.RequireBlock("lava").Id;
     private static readonly ushort Lining = ContentRegistry.RequireBlock("charred_stone").Id;
     private static readonly ushort Magma = ContentRegistry.RequireBlock("magma_block").Id;
+    private static readonly ushort Chest = ContentRegistry.RequireBlock("volcanic_chest").Id;
 
     internal static StampBand WriteBand() => new(
         Math.Min(VolcanoShape.ChamberBottom,
@@ -19,7 +20,7 @@ internal static class VolcanoStamp
                 - WorldGenerationConfig.VolcanoLiningThickness),
         (int)WorldGenerationConfig.VolcanoMaxSummit - WorldGenerationConfig.VolcanoCraterDrop);
 
-    internal static void Stamp(ushort[] blocks, byte[]? state, ColumnData column, int x0, int y0, int z0)
+    internal static void Stamp(ushort[] blocks, ref byte[]? state, ColumnData column, int x0, int y0, int z0)
     {
         if (WorldSeed.Profile != WorldGenProfile.Dynamic) return;
         // Every owned XZ point is within 54 blocks of its site center. The chunk-center
@@ -60,9 +61,16 @@ internal static class VolcanoStamp
                     VolcanoCell.Lava => LavaBlock,
                     VolcanoCell.Air => BlockType.Air,
                     VolcanoCell.Magma => Magma,
+                    VolcanoCell.Chest => Chest,
                     _ => Lining
                 };
-                if (state is not null) state[i] = 0;
+                if (kind == VolcanoCell.Chest)
+                {
+                    // The chest's facing and depth tier ride its state byte, so a chunk without one gets one
+                    state ??= new byte[Chunk.BlockCount];
+                    state[i] = VolcanoShaft.ChestStateAt(site, wx, wy, wz);
+                }
+                else if (state is not null) state[i] = 0;
             }
         }
     }

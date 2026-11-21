@@ -44,6 +44,12 @@ public sealed class VolcanoSiteLocatorDiagnostic
                 Console.Error.WriteLine($"S5A_SITE source=VolcanoSites.SiteAt seed=1337 profile=Dynamic " +
                     $"gx={gx} gz={gz} x={site.X:R} z={site.Z:R} radius={site.Radius:R} " +
                     $"crater={site.CraterRadius:R} floor={site.Floor} rise={site.Rise:R}");
+                // The dungeon's alcove chests, for scenario coordinates: the cell the chest stands in.
+                for (var index = 1; index <= VolcanoShaft.AlcoveCount(site); index++)
+                {
+                    var (ax, floorY, az, facing) = VolcanoShaft.Alcove(site, index);
+                    Console.Error.WriteLine($"S5A_ALCOVE index={index} chest=({ax},{floorY + 1},{az}) facing={facing}");
+                }
                 break;
             }
 

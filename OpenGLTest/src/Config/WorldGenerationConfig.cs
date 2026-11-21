@@ -424,6 +424,8 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const int VolcanoAlcoveDepth = 4;
     public const int VolcanoAlcoveHalfWidth = 1;
     public const int VolcanoAlcoveHeight = 3;
+    // How many depth tiers the alcoves' chests split the descent into (volcanic_chest's chest.tiers: upper, mid, deep).
+    public const int VolcanoChestTiers = 3;
     // The boss arena: a solid disc of this radius in the chamber's lava, its top level with the lava surface.
     public const int VolcanoArenaRadius = 34;
     public const int VolcanoChamberCenterY = -208;

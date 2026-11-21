@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.Content.Blocks;
 
 namespace VoxelEngine.WorldGen.Volcanoes;
 
@@ -56,7 +57,7 @@ internal static class VolcanoShaft
     {
         if (squared <= (long)VoidRadius * VoidRadius) return VolcanoCell.Air;
         var alcove = AlcoveCell(site, dx, y, dz);
-        if (alcove == VolcanoCell.Air) return alcove;
+        if (alcove is VolcanoCell.Air or VolcanoCell.Chest) return alcove;
         if (InRampBand(squared))
         {
             var phase = Phase(dx, dz);
@@ -131,6 +132,26 @@ internal static class VolcanoShaft
             FacingToward(-ox, -oz));
     }
 
+    /// <summary>The cell state of alcove <paramref name="index"/>'s chest: its facing in bits 0-1 and its depth tier
+    /// (<see cref="WorldGenerationConfig.VolcanoChestTiers"/> even shares of the alcoves, top down) above them.</summary>
+    internal static byte ChestState(VolcanoSite site, int index)
+    {
+        var tier = (index - 1) * WorldGenerationConfig.VolcanoChestTiers / Math.Max(1, AlcoveCount(site));
+        return (byte)(Alcove(site, index).Facing | ChestProfile.TierState(tier));
+    }
+
+    /// <summary>The state of the chest at a cell <see cref="VolcanoShape.Classify"/> calls <see cref="VolcanoCell.Chest"/>,
+    /// or 0 when no alcove's chest stands there.</summary>
+    internal static byte ChestStateAt(VolcanoSite site, int x, int y, int z)
+    {
+        for (var index = 1; index <= AlcoveCount(site); index++)
+        {
+            var (cx, floorY, cz, _) = Alcove(site, index);
+            if (cx == x && cz == z && floorY + 1 == y) return ChestState(site, index);
+        }
+        return 0;
+    }
+
     /// <summary>The engine face index (north -Z 0, south +Z 1, west -X 2, east +X 3) of a cardinal direction.</summary>
     private static int FacingToward(int x, int z) => x > 0 ? 3 : x < 0 ? 2 : z > 0 ? 1 : 0;
 
@@ -148,8 +169,8 @@ internal static class VolcanoShaft
         return site.Floor - index * AlcoveSpacing * Pitch - Phase(ox, oz);
     }
 
-    /// <summary>An alcove's room (air), its back-center cell over the floor (<see cref="VolcanoCell.Chest"/>'s
-    /// cell, air until a chest is stamped), the lining box round it, or <see cref="VolcanoCell.None"/>.</summary>
+    /// <summary>An alcove's room (air), the chest on the floor of its back center, the lining box round it, or
+    /// <see cref="VolcanoCell.None"/>.</summary>
     private static VolcanoCell AlcoveCell(VolcanoSite site, long dx, int y, long dz)
     {
         // Alcoves are AlcoveSpacing * Pitch apart vertically, far more than one room and its lining, so only the
@@ -174,7 +195,7 @@ internal static class VolcanoShaft
         var rise = y - floor;
         if (along >= RampRadius - 2 && along <= RampRadius + AlcoveDepth && side <= AlcoveHalfWidth
             && rise >= 1 && rise <= AlcoveHeight)
-            return VolcanoCell.Air;
+            return along == RampRadius + AlcoveDepth && side == 0 && rise == 1 ? VolcanoCell.Chest : VolcanoCell.Air;
         if (along >= RampRadius - 2 && along <= RampRadius + AlcoveDepth + TubeLining
             && side <= AlcoveHalfWidth + TubeLining && rise >= 1 - TubeLining && rise <= AlcoveHeight + TubeLining)
             return VolcanoCell.Lining;

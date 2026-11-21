@@ -102,7 +102,10 @@ its lip on the crater floor. Every other step of the ramp's inner lip is a magma
 start at a column's terrain height (the crater floor), so no daylight reaches down the shaft and
 the studs are its only light. Every `VolcanoAlcoveTurnSpacing` turns a flat treasure alcove opens
 outward on a hashed cardinal (`VolcanoShaft.Alcove`, `AlcoveCount`: every one whose lining stays
-above the chamber). In the chamber the ramp goes on as a floating two-thick ledge down to the
+above the chamber), a locked `volcanic_chest` (`VolcanoCell.Chest`, see "Chests (I-4)") on the floor of its back center
+facing the ramp; `VolcanoShaft.ChestState` stamps its facing and its depth tier (`VolcanoChestTiers` even shares of the
+alcoves, top down: the `volcano_upper`, `_mid` and `_deep` tables over `volcano_supplies`, magmasteel ingots and gear
+likelier and richer going down), the stamp allocating the chunk's state array for it. In the chamber the ramp goes on as a floating two-thick ledge down to the
 **arena**: a solid disc of `VolcanoArenaRadius` whose top is level with the lava surface
 (Y=-214), source lava filling the ring round it (`VolcanoShaft.InArena`). Every owned cell,
 including air, is written and its state reset by `VolcanoStamp` after terrain strata on both

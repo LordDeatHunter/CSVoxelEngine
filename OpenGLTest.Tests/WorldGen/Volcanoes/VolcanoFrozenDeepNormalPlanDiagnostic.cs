@@ -76,13 +76,15 @@ public sealed class VolcanoFrozenDeepNormalPlanDiagnostic(ITestOutputHelper outp
                     VolcanoCell.Lava => lava,
                     VolcanoCell.Air => BlockType.Air,
                     VolcanoCell.Magma => ContentRegistry.RequireBlock("magma_block").Id,
+                    VolcanoCell.Chest => ContentRegistry.RequireBlock("volcanic_chest").Id,
                     _ => lining
                 };
                 Assert.Equal(expected, normal.GetLocalBlock(lx, ly, lz));
                 Assert.Equal(expected, probe.GetLocalBlock(lx, ly, lz));
                 var i = Chunk.Idx(lx, ly, lz);
-                Assert.Equal((byte)0, normal.StateArray is null ? (byte)0 : normal.StateArray[i]);
-                Assert.Equal((byte)0, probe.StateArray is null ? (byte)0 : probe.StateArray[i]);
+                var expectedState = kind == VolcanoCell.Chest ? VolcanoShaft.ChestStateAt(site, wx, wy, wz) : (byte)0;
+                Assert.Equal(expectedState, normal.StateArray is null ? (byte)0 : normal.StateArray[i]);
+                Assert.Equal(expectedState, probe.StateArray is null ? (byte)0 : probe.StateArray[i]);
             }
 
             foreach (var i in normal.FluidFrontier ?? [])

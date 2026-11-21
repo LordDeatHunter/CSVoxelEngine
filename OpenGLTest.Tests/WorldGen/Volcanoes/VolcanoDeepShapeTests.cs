@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.WorldGen.Volcanoes;
 using Xunit;
 
@@ -78,17 +79,26 @@ public sealed class VolcanoDeepShapeTests
     }
 
     [Fact]
-    public void EveryAlcoveOpensOntoTheRampWithAFlooredCellForItsChest()
+    public void EveryAlcoveHoldsAFlooredChestFacingTheRampItOpensOnto()
     {
         foreach (var site in new[] { Deep, Offset })
         {
             var count = VolcanoShaft.AlcoveCount(site);
             Assert.True(count > 1);
+            var lastTier = 0;
             for (var index = 1; index <= count; index++)
             {
                 var (x, floorY, z, facing) = VolcanoShaft.Alcove(site, index);
-                Assert.True(Open(site, x, floorY + 1, z), $"alcove {index}'s chest cell is not open");
+                Assert.Equal(VolcanoCell.Chest, At(site, x, floorY + 1, z));
                 Assert.True(Solid(site, x, floorY, z), $"alcove {index}'s chest has no floor");
+                var state = VolcanoShaft.ChestStateAt(site, x, floorY + 1, z);
+                Assert.Equal(facing, state & 3);
+                // The chests' depth tiers start at the top, never fall going down and reach the deepest tier
+                var tier = ChestProfile.TierOf(state);
+                Assert.True(tier >= lastTier && tier < WorldGenerationConfig.VolcanoChestTiers);
+                if (index == 1) Assert.Equal(0, tier);
+                if (index == count) Assert.Equal(WorldGenerationConfig.VolcanoChestTiers - 1, tier);
+                lastTier = tier;
                 Assert.True(floorY - 2 > VolcanoShape.ChamberTop);
                 // Walk from the chest toward the axis along its facing onto the ramp's groove.
                 var (fx, fz) = facing switch { 0 => (0, -1), 1 => (0, 1), 2 => (-1, 0), _ => (1, 0) };

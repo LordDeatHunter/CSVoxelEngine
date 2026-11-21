@@ -125,9 +125,11 @@ public sealed class VolcanoFrozenDeepPipelineDiagnostic(ITestOutputHelper output
                         VolcanoCell.Lava => lava,
                         VolcanoCell.Air => BlockType.Air,
                         VolcanoCell.Magma => magma,
+                        VolcanoCell.Chest => ContentRegistry.RequireBlock("volcanic_chest").Id,
                         _ => lining
                     }, snapshot.Blocks[i]);
-                    Assert.Equal((byte)0, snapshot.State[i]);
+                    Assert.Equal(kind == VolcanoCell.Chest ? VolcanoShaft.ChestStateAt(site, wx, wy, wz) : (byte)0,
+                        snapshot.State[i]);
                     if (!normal || !snapshots.TryGetValue((cx, cy, false), out var other)) continue;
                     Assert.Equal(snapshot.Blocks[i], other.Blocks[i]);
                     Assert.Equal(snapshot.State[i], other.State[i]);

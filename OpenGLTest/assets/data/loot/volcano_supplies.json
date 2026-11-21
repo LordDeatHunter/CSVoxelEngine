@@ -1,0 +1,17 @@
+{
+  // The everyday part of every volcanic chest, nested by the depth tables (volcano_upper, _mid, _deep): what the
+  // dungeon's fallen delvers left in its alcoves.
+  "pools": [
+    {
+      "rolls": { "min": 2, "max": 4 },
+      "entries": [
+        { "item": "item/ember_shard", "weight": 5, "count": { "min": 2, "max": 6 } },
+        { "item": "item/coal", "weight": 4, "count": { "min": 2, "max": 5 } },
+        { "item": "block/torch", "weight": 4, "count": { "min": 3, "max": 8 } },
+        { "item": "item/bandage", "weight": 3, "count": { "min": 1, "max": 2 } },
+        { "item": "block/obsidian", "weight": 2, "count": { "min": 1, "max": 4 } },
+        { "empty": true, "weight": 2 }
+      ]
+    }
+  ]
+}

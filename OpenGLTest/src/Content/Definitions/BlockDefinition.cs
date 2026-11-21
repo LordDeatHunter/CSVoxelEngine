@@ -462,6 +462,10 @@ public sealed class BlockDefinition
         /// <summary>The loot tables of a tiered chest, by tier: worldgen carries the tier in the cell's state bits
         /// 2-7, and the last entry is used for any higher tier. Exclusive with <see cref="Loot"/>.</summary>
         public string[]? Tiers { get; set; }
+
+        /// <summary>The item (<c>item/name</c>) that unlocks a locked chest: its first opening takes one from the
+        /// opener's inventory and is refused without one. Omitted for a chest anyone opens.</summary>
+        public string? Lock { get; set; }
     }
 
     /// <summary>Marks the block as a spell builder station: a right-click opens the spell

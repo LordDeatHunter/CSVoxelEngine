@@ -18,9 +18,15 @@ namespace VoxelEngine.Content.Blocks;
 /// null.</param>
 /// <param name="Skin">The name of the skin under <c>assets/textures/chests</c> the chest model wears; a loaded chest
 /// block always names one that exists.</param>
+/// <param name="LockKey">The item id that unlocks a locked chest (its <c>chest.lock</c>), or 0 for a chest anyone
+/// opens. A locked chest is unlocked exactly when its state exists: the first opening, which creates the state, takes
+/// one key from the opener (<c>ChestAccess.TryOpen</c>).</param>
 public sealed record ChestProfile(int Slots, string? LootTable, IReadOnlyList<string>? TierTables = null,
-    string Skin = "")
+    string Skin = "", ushort LockKey = 0)
 {
+    /// <summary>Whether its first opening needs a key.</summary>
+    public bool IsLocked => LockKey != 0;
+
     /// <summary>The first state bit of a chest's tier: bits 0-1 are a facing chest's facing.</summary>
     public const int TierShift = 2;
 

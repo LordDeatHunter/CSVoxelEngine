@@ -341,7 +341,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
 
             case "chestwobble":
             {
-                // The locked rattle, which no chest plays on its own yet
+                // The locked rattle (a locked chest plays it when refused), on demand
                 var cell = step.Pos!.Value;
                 var played = world.ChestLids.Wobble((int)cell.X, (int)cell.Y, (int)cell.Z);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} chest wobble at {cell}"

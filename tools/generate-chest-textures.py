@@ -92,6 +92,9 @@ VARIANTS = {
     # Basalt slabs under charred bands, an ember latch
     "ruin_hell": palette((0x1E1A1C, 0x322C30, 0x463E44, 0x5C535A), (0x120E10, 0x26191A, 0x4A2420),
                          (0x5A1A08, 0xF0661A, 0xFFC860), (0x0C0A0B, 0x181415), "metal", 9, fleck=0xB03A12),
+    # The volcano dungeon's locked chest: obsidian plates under glowing magma bands, a heavy gold lock
+    "volcanic": palette((0x1A1424, 0x2A2038, 0x3C2E4E, 0x52406A), (0x5A1606, 0xA83A10, 0xE8701E),
+                        (0x6A4A10, 0xE8B830, 0xFFE890), (0x0E0A12, 0x1A1420), "metal", 9, fleck=0xFF8A2A),
 }
 
 

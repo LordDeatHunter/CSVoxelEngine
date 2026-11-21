@@ -4,6 +4,7 @@ using VoxelEngine.Content.Quests;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Interaction;
 using VoxelEngine.Magic;
+using VoxelEngine.Simulation.Chests;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.VisualTest;
 
@@ -124,7 +125,8 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, SpellBuilderInp
     {
         var world = RequirePlaying("chest");
         panelInput.Chest.Open(world, new Vector3(x, y, z));
-        if (!panelInput.Chest.IsOpen)
+        // A locked chest refusing a keyless player is an answer too (its toast and rattle show it), not a bad step
+        if (!panelInput.Chest.IsOpen && !ChestAccess.IsLocked(world.Chests, world.GetChunkManager(), x, y, z, out _))
             throw new InvalidOperationException($"({x}, {y}, {z}) is not a chest in reach.");
     }
 

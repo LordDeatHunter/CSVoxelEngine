@@ -403,8 +403,9 @@ internal static class BlockSchemaParser
     /// table a never-opened one rolls, which must be a loaded loot table (loot tables load before blocks), or instead a
     /// non-empty <c>tiers</c> list of loaded loot tables (at most <see cref="ChestProfile.MaxTiers"/>), one per tier of
     /// a tiered chest; <c>loot</c> and <c>tiers</c> are exclusive. Its <c>skin</c> must name a PNG under
-    /// <c>textures/chests</c> (<see cref="ChestModel.SkinPath"/>). A chest is a plain model block; any other renderer
-    /// is refused. Null for a block that is not a chest.
+    /// <c>textures/chests</c> (<see cref="ChestModel.SkinPath"/>). An optional <c>lock</c> names the loaded item that
+    /// unlocks it (items load before blocks). A chest is a plain model block; any other renderer is refused. Null for a
+    /// block that is not a chest.
     /// </summary>
     internal static ChestProfile? ParseChest(BlockDefinition.ChestDefinition? definition, BlockRenderer renderer,
         string path)
@@ -425,7 +426,8 @@ internal static class BlockSchemaParser
         var loot = string.IsNullOrWhiteSpace(definition.Loot) ? null : definition.Loot.Trim();
         if (loot != null && !ContentRegistry.LootTables.ContainsKey(loot))
             throw new InvalidOperationException($"Block '{path}' has chest.loot '{loot}', which is not a loot table.");
-        if (definition.Tiers == null) return new ChestProfile(slots, loot, Skin: skin);
+        var key = ParseChestLock(definition.Lock, path);
+        if (definition.Tiers == null) return new ChestProfile(slots, loot, Skin: skin, LockKey: key);
 
         if (loot != null)
             throw new InvalidOperationException($"Block '{path}' has both chest.loot and chest.tiers; give one.");
@@ -445,7 +447,19 @@ internal static class BlockSchemaParser
                     $"Block '{path}' has chest.tiers entry '{name}', which is not a loot table.");
             tiers.Add(name);
         }
-        return new ChestProfile(slots, null, tiers, skin);
+        return new ChestProfile(slots, null, tiers, skin, key);
+    }
+
+    /// <summary>A chest's <c>lock</c>: 0 when omitted, else the id of the loaded item (<c>item/name</c>) it names.</summary>
+    private static ushort ParseChestLock(string? name, string path)
+    {
+        if (name == null) return 0;
+        var trimmed = name.Trim();
+        if (!trimmed.StartsWith("item/", StringComparison.Ordinal)
+            || !ContentRegistry.ItemIds.TryGetValue(trimmed["item/".Length..], out var id))
+            throw new InvalidOperationException(
+                $"Block '{path}' has chest.lock '{name}'; expected item/<name> of a loaded item.");
+        return id;
     }
 
     /// <summary>

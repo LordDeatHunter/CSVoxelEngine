@@ -54,7 +54,7 @@ public sealed class StampGateTests
     [
         new("Volcano", Stage.Volcano, (_, _) => VolcanoStamp.WriteBand(),
             (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) =>
-                VolcanoStamp.Stamp(b, s, c, x, y, z), false),
+                VolcanoStamp.Stamp(b, ref s, c, x, y, z), false),
         new("OceanFormations", Stage.OceanFormations, (_, _) => OceanFormations.WriteBand(),
             (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) =>
                 OceanFormations.Stamp(b, s, c, x, y, z), false),

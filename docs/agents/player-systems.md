@@ -263,7 +263,15 @@ first use (`ChestManager.Open`, a break): a ruin chest (`ruin_chest_*`, worldgen
 `ChestLoot.Materialize` from the hash of its cell and the world seed, so a chest nobody touched holds no state and is never
 saved. An optional `chest.tiers` list of loot tables instead of `loot` (validated at load; the two are exclusive) makes a
 **tiered chest** (the battle tower's `tower_chest`): its tier is state bits 2-7 (`ChestProfile.TierShift`/`TierState`/`TierOf`,
-bits 0-1 being the facing) and `ChestProfile.TableFor(state)` picks the table, clamped to the last entry.
+bits 0-1 being the facing) and `ChestProfile.TableFor(state)` picks the table, clamped to the last entry. An optional `chest.lock` (an `item/` name of a
+loaded item, `ChestProfile.LockKey`) makes a **locked chest** (the volcano dungeon's `volcanic_chest`): it is unlocked
+exactly when its `ChestState` exists, so the lock needs no state bit and no save change. `ChestAccess.TryOpen(..., opener)`
+takes one key from the opener's inventory on the first opening and refuses (null, taking nothing) without one, in
+singleplayer (`ChestInput.Open`) and on the server (`ChestSessions.OnOpen`, which resends the inventory) alike; once open it
+opens for anyone. A refusal toasts `ChestAccess.LockedMessage` and plays the lid's rattle (`ChestLids.Wobble`); a client,
+which keeps no chest state, does so on the server's closed answer when it holds no key (`ClientSession.ApplyChestContents`),
+so no wire change. Every locked chest is `unbreakable`, since breaking spills a chest (`LockedChestTests`,
+`ChestServerTests.ALockedChestRefusesAKeylessPlayerAndTakesOneKeyFromItsFirstOpener`).
 `ChestLoot.Materialize(profile, state, cell, seed)` and `ChestManager.NotifyBlockRemoved(..., removedState, ...)` take the
 cell's state (`BlockEditor` passes `brokenState`, `Open` reads it), so opening and breaking unopened agree. A slot is a
 stackable or one component-preserving instance (`ChestSlot`, `ItemStack.CloneAs`); accepted restored misc instances use
@@ -324,8 +332,8 @@ answer at once) and, in multiplayer, every chest some player has open: `ChestSes
 server world's `ChestLids.SetViewed`, they ride the end of every `StationState` frame (protocol 38, which also keeps the
 frames coming while a chest is open) and a client reads them back in `ClientMirror.ApplyNetworkStations`. Nothing is
 saved: every lid is shut after a load. `ChestLids.Wobble(x, y, z)` plays the `wobble` clip, a locked chest's rattle (the
-body rocks, the lid jumps against its latch), on a shut and resting chest only. No chest is locked yet, so nothing in
-play calls it: the `chestwobble` scenario op and DevStudio's Chest entry show it. A lid is posed by `ClipPose`
+body rocks, the lid jumps against its latch), on a shut and resting chest only: a locked chest refusing a keyless opener
+plays it (see the lock above), and the `chestwobble` scenario op and DevStudio's Chest entry show it on demand. A lid is posed by `ClipPose`
 (one clip at one time, no blending) through `RigPose` (see "Entity animation"). `ChestLidTests`,
 `ChestServerTests.AChestStandsOpenForEveryoneWhileAnyPlayerLooksIntoItAndShutsWhenTheLastLeaves`; the `lid-` shots of
 `visual-examples/chests.json`.
