@@ -787,6 +787,13 @@ its off-core bed, lake, shore, state and normal/probe assertions. Pure closure a
 controls are separate from future real flood/column tests. S5a visuals and receipt sources
 remain historical and are not rerun by this preparation.
 
+**Volcano dungeon (2026-11-21).** The S5a lava lake and the S5b radius-4 conduit are gone: the
+crater floor is solid with a magma rim, and `VolcanoShaft` cuts an open shaft with a helical
+ramp, magma lip studs and treasure alcoves down into the chamber, whose pool now rings a solid
+arena disc. The frozen S5a caldera-fill diagnostic (which pinned the lake) was deleted; the
+deep pipeline, normal-plan and LOD diagnostics now anchor the void, the arena and a lava-free
+floor. Owning doc: `docs/agents/biomes.md`.
+
 Grep `Biome\.` to confirm; at time of writing:
 
 * **Classifier:** `WorldGen/BiomeClassifier.cs` (`Classify`, `DitherBiome`, Dynamic

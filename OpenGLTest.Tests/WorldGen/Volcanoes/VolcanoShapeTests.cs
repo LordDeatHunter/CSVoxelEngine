@@ -8,7 +8,7 @@ namespace VoxelEngine.Tests.WorldGen.Volcanoes;
 /// <summary>Pure caldera geometry and classification rules; these controls need no world scan.</summary>
 public sealed class VolcanoShapeTests
 {
-    private static readonly VolcanoSite Site = new(true, 0f, 0f, 100f, 20f, 120, 6, 100f);
+    private static readonly VolcanoSite Site = new(true, 0f, 0f, 100f, 20f, 120, 100f);
 
     [Fact]
     public void OceanAndOldDesertWinTheSyntheticProvince()
@@ -62,24 +62,26 @@ public sealed class VolcanoShapeTests
     }
 
     [Fact]
-    public void EveryLavaCellHasLinedBedAndFourHorizontalNeighbors()
+    public void TheCraterFloorIsSolidWithAMagmaRimAndNoLava()
     {
-        var lavaCount = 0;
+        var magma = 0;
         for (var x = -(int)Site.CraterRadius; x <= Site.CraterRadius; x++)
         for (var z = -(int)Site.CraterRadius; z <= Site.CraterRadius; z++)
-        for (var y = Site.Floor - Site.LakeDepth + 1; y <= Site.Floor; y++)
         {
-            if (VolcanoShape.Classify(Site, x, y, z, Site.Floor) != VolcanoCell.Lava) continue;
-            lavaCount++;
-            Assert.Equal(VolcanoCell.Lining,
-                VolcanoShape.Classify(Site, x, Site.Floor - Site.LakeDepth, z, Site.Floor));
-            foreach (var (dx, dz) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+            if (!VolcanoShape.InCrater(Site, x, z)) continue;
+            for (var y = Site.Floor - WorldGenerationConfig.VolcanoLiningThickness; y <= Site.Floor; y++)
             {
-                var neighbor = VolcanoShape.Classify(Site, x + dx, y, z + dz, Site.Floor);
-                Assert.True(neighbor is VolcanoCell.Lava or VolcanoCell.Lining);
+                var cell = VolcanoShape.Classify(Site, x, y, z, Site.Floor);
+                Assert.True(cell is VolcanoCell.Lining or VolcanoCell.Magma, $"{cell} at {x},{y},{z}");
+                if (cell == VolcanoCell.Magma)
+                {
+                    magma++;
+                    Assert.Equal(Site.Floor, y);
+                    Assert.True(VolcanoShape.OnMagmaRim(Site, x, z));
+                }
             }
         }
-        Assert.True(lavaCount > 0);
+        Assert.True(magma > 0);
         Assert.Equal(VolcanoCell.None,
             VolcanoShape.Classify(Site, 0, Site.Floor, 0, Site.Floor - 1));
     }

@@ -22,7 +22,7 @@ public sealed class VolcanoDeepLavaConsumerTests
             Assert.True(site.Exists && site.Deep.Exists);
             Assert.Equal(-15057, site.Deep.AxisX);
             Assert.Equal(-7805, site.Deep.AxisZ);
-            var x = site.Deep.AxisX + 13;
+            var x = site.Deep.AxisX + WorldGenerationConfig.VolcanoArenaRadius + 6;
             var z = site.Deep.AxisZ;
             const int y = -213;
             Assert.Equal(VolcanoCell.Air, VolcanoShape.Classify(site, x, y, z, site.Floor));

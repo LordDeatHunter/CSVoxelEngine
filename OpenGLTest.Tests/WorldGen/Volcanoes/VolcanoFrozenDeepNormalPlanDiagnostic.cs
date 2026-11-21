@@ -71,8 +71,13 @@ public sealed class VolcanoFrozenDeepNormalPlanDiagnostic(ITestOutputHelper outp
                 var kind = VolcanoShape.Classify(site, wx, wy, wz, height);
                 if (kind == VolcanoCell.None) continue;
                 owned++;
-                var expected = kind == VolcanoCell.Lava ? lava
-                    : kind == VolcanoCell.Air ? BlockType.Air : lining;
+                var expected = kind switch
+                {
+                    VolcanoCell.Lava => lava,
+                    VolcanoCell.Air => BlockType.Air,
+                    VolcanoCell.Magma => ContentRegistry.RequireBlock("magma_block").Id,
+                    _ => lining
+                };
                 Assert.Equal(expected, normal.GetLocalBlock(lx, ly, lz));
                 Assert.Equal(expected, probe.GetLocalBlock(lx, ly, lz));
                 var i = Chunk.Idx(lx, ly, lz);
@@ -93,12 +98,12 @@ public sealed class VolcanoFrozenDeepNormalPlanDiagnostic(ITestOutputHelper outp
 
             var ax = site.Deep.AxisX;
             var az = site.Deep.AxisZ;
-            AssertAnchor(normal, probe, ax, -214, az, lava);
-            AssertAnchor(normal, probe, ax - 1, -214, az, lava);
-            AssertAnchor(normal, probe, ax - 2, -214, az - 2, lava);
-            AssertAnchor(normal, probe, ax - 5, -209, az, lining);
-            AssertAnchor(normal, probe, ax - 13, -213, az, BlockType.Air);
-            AssertAnchor(normal, probe, ax - 13, -214, az, lava);
+            // The arena disc in the chamber's lava, open air over its center.
+            AssertAnchor(normal, probe, ax, -214, az, lining);
+            AssertAnchor(normal, probe, ax - 1, -214, az, lining);
+            AssertAnchor(normal, probe, ax - 2, -214, az - 2, lining);
+            AssertAnchor(normal, probe, ax - 5, -209, az, BlockType.Air);
+            AssertAnchor(normal, probe, ax - 13, -214, az, lining);
             Assert.Equal(Chunk.BlockCount, checkedCells);
             Assert.True(owned > 0);
             // A cache miss records a real Plan invocation, not its hashed admission or flood result.

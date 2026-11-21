@@ -404,13 +404,28 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float VolcanoMinCraterRadius = 32f;
     public const float VolcanoMaxCraterRadius = 54f;
     public const int VolcanoCraterDrop = 28;
-    public const int VolcanoLakeDepth = 6;
     public const int VolcanoLiningThickness = 2;
     public const int VolcanoGuard = 4;
     public const float VolcanoWallWidth = 12f;
-    // A straight source-lava shaft pierces the caldera bed into a sealed deep chamber.
-    public const int VolcanoConduitRadius = 4;
-    public const int VolcanoConduitLining = 2;
+    // The volcano dungeon (VolcanoShaft): an open shaft on the deep axis from the crater floor into the chamber.
+    // A void of VolcanoShaftVoidRadius stays open the whole way; the band out to VolcanoShaftRampRadius is a
+    // helical groove that drops VolcanoShaftPitch blocks per turn (one block per 1/Pitch of a turn) with
+    // VolcanoShaftHeadroom air cells over its floor; VolcanoShaftLining seals the tube against caves.
+    public const int VolcanoShaftVoidRadius = 12;
+    public const int VolcanoShaftRampRadius = 20;
+    public const int VolcanoShaftLining = 2;
+    public const int VolcanoShaftPitch = 14;
+    public const int VolcanoShaftHeadroom = 5;
+    // The glowing magma ring on the crater floor round the shaft's lip.
+    public const int VolcanoShaftRimMagmaWidth = 2;
+    // Treasure alcoves: one every VolcanoAlcoveTurnSpacing turns of the ramp, a flat room cut outward on a hashed
+    // cardinal, VolcanoAlcoveDepth deep past the ramp, 2 * VolcanoAlcoveHalfWidth + 1 wide, VolcanoAlcoveHeight tall.
+    public const int VolcanoAlcoveTurnSpacing = 2;
+    public const int VolcanoAlcoveDepth = 4;
+    public const int VolcanoAlcoveHalfWidth = 1;
+    public const int VolcanoAlcoveHeight = 3;
+    // The boss arena: a solid disc of this radius in the chamber's lava, its top level with the lava surface.
+    public const int VolcanoArenaRadius = 34;
     public const int VolcanoChamberCenterY = -208;
     public const int VolcanoChamberRadius = 48;
     public const int VolcanoChamberHalfHeight = 24;

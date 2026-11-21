@@ -538,11 +538,9 @@ internal sealed class LodMeshBuilder
                 centerX * WorldGenerationConfig.CharredMaterialSampleMultiplier,
                 centerZ * WorldGenerationConfig.CharredMaterialSampleMultiplier) > 0f)
             material = 7;
-        // Only the generated path knows about a real owned lava volume. Supplied columns
-        // carry biome and height but no generated-lava ownership field.
-        var volcano = VolcanoSites.At(centerX, centerZ);
-        if (lavaBowl || (VolcanoShape.InLavaDisc(volcano, centerX, centerZ) && maxOwn == volcano.Floor))
+        if (lavaBowl)
             material = 6;
+        var volcano = VolcanoSites.At(centerX, centerZ);
         _seaFloor[(i + 1) * _heightGrid + (j + 1)] = material;
 
         // Sand rings ocean shores and lake/river rims, not every column in the height

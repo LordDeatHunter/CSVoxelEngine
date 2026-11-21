@@ -8,7 +8,7 @@ using Xunit.Abstractions;
 
 namespace VoxelEngine.Tests.WorldGen.Volcanoes;
 
-/// <summary>Opt-in normal/probe fill control at the frozen natural S5a caldera.</summary>
+/// <summary>Opt-in normal/probe fill control at the frozen natural S5a caldera and its dungeon shaft.</summary>
 [Collection("Worldgen seed")]
 public sealed class VolcanoFrozenDeepPipelineDiagnostic(ITestOutputHelper output)
 {
@@ -102,6 +102,7 @@ public sealed class VolcanoFrozenDeepPipelineDiagnostic(ITestOutputHelper output
 
             var lava = ContentRegistry.RequireBlock("lava").Id;
             var lining = ContentRegistry.RequireBlock("charred_stone").Id;
+            var magma = ContentRegistry.RequireBlock("magma_block").Id;
             foreach (var (key, snapshot) in snapshots)
             {
                 var (cx, cy, normal) = key;
@@ -119,8 +120,13 @@ public sealed class VolcanoFrozenDeepPipelineDiagnostic(ITestOutputHelper output
                     var kind = VolcanoShape.Classify(site, wx, wy, wz, height);
                     if (kind == VolcanoCell.None) continue;
                     ownedCells++;
-                    Assert.Equal(kind == VolcanoCell.Lava ? lava : kind == VolcanoCell.Air
-                        ? BlockType.Air : lining, snapshot.Blocks[i]);
+                    Assert.Equal(kind switch
+                    {
+                        VolcanoCell.Lava => lava,
+                        VolcanoCell.Air => BlockType.Air,
+                        VolcanoCell.Magma => magma,
+                        _ => lining
+                    }, snapshot.Blocks[i]);
                     Assert.Equal((byte)0, snapshot.State[i]);
                     if (!normal || !snapshots.TryGetValue((cx, cy, false), out var other)) continue;
                     Assert.Equal(snapshot.Blocks[i], other.Blocks[i]);
@@ -146,18 +152,16 @@ public sealed class VolcanoFrozenDeepPipelineDiagnostic(ITestOutputHelper output
             // These semantic anchors do not derive their expected ids from Classify.
             foreach (var normal in new[] { true, false })
             {
-                AssertCell(snapshots, ax, 143, az, normal, lava); anchors++;
-                AssertCell(snapshots, ax + 1, 143, az, normal, lava); anchors++;
-                AssertCell(snapshots, ax + 5, 143, az, normal, lining); anchors++;
-                AssertCell(snapshots, ax, 64, az, normal, lava); anchors++;
-                AssertCell(snapshots, ax + 1, 64, az, normal, lava); anchors++;
-                AssertCell(snapshots, ax + 5, 64, az, normal, lining); anchors++;
+                // The shaft's open void runs down the axis.
+                AssertCell(snapshots, ax, 143, az, normal, BlockType.Air); anchors++;
+                AssertCell(snapshots, ax + 5, 143, az, normal, BlockType.Air); anchors++;
+                AssertCell(snapshots, ax, 64, az, normal, BlockType.Air); anchors++;
+                AssertCell(snapshots, ax + 5, 64, az, normal, BlockType.Air); anchors++;
             }
-            AssertCell(snapshots, ax, -214, az, false, lava); anchors++;
-            AssertCell(snapshots, ax + 1, -214, az, false, lava); anchors++;
-            AssertCell(snapshots, ax + 2, -214, az + 2, false, lava); anchors++;
-            AssertCell(snapshots, ax + 13, -185, az, false, BlockType.Air); anchors++;
-            AssertCell(snapshots, ax + 13, -184, az, false, lining); anchors++;
+            // The arena disc stands in the chamber's lava with open air over it.
+            AssertCell(snapshots, ax, -214, az, false, lining); anchors++;
+            AssertCell(snapshots, ax + 14, -214, az, false, lining); anchors++;
+            AssertCell(snapshots, ax, -213, az, false, BlockType.Air); anchors++;
             Assert.Equal(4, normalCompleted);
             Assert.Equal(8, probeCompleted);
             Assert.Equal(12, snapshots.Count);
@@ -173,7 +177,7 @@ public sealed class VolcanoFrozenDeepPipelineDiagnostic(ITestOutputHelper output
                     $"normal={normalCompleted}/{normalEntered} probe={probeCompleted}/{probeEntered} " +
                     $"snapshots={snapshots.Count}/12 heights={checkedHeights}/512 " +
                     $"checked={checkedCells}/49152 " +
-                    $"owned={ownedCells} compared={comparedCells} anchors={anchors}/17 " +
+                    $"owned={ownedCells} compared={comparedCells} anchors={anchors}/11 " +
                     $"frontierVisited={frontierCells}");
             }
             finally

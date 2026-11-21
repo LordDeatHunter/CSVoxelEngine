@@ -2,7 +2,7 @@ using System;
 
 namespace VoxelEngine.WorldGen.Volcanoes;
 
-/// <summary>Pure cone, caldera and integer deep-volume geometry.</summary>
+/// <summary>Pure cone, caldera and integer deep-volume geometry (the shaft itself is <see cref="VolcanoShaft"/>).</summary>
 internal static class VolcanoShape
 {
     private const int CenterY = WorldGenerationConfig.VolcanoChamberCenterY;
@@ -14,8 +14,6 @@ internal static class VolcanoShape
     internal static int ChamberBottom => CenterY - (HalfHeight - 1) - Shell;
     internal static int ChamberTop => CenterY + (HalfHeight - 1) + Shell;
     internal static int ChamberReach => ShellRadii[HalfHeight + Shell];
-    internal static int ConduitReach => WorldGenerationConfig.VolcanoConduitRadius
-        + WorldGenerationConfig.VolcanoConduitLining;
 
     // The strict ellipsoid inequality is represented exactly by an integer squared-radius
     // limit. A precomputed per-height shell radius keeps integer square roots out of fill loops.
@@ -59,12 +57,12 @@ internal static class VolcanoShape
         var chamber = maxY >= ChamberBottom && minY <= ChamberTop
             && minX <= ax + ChamberReach && maxX >= ax - ChamberReach
             && minZ <= az + ChamberReach && maxZ >= az - ChamberReach;
-        var conduit = maxY >= WorldGenerationConfig.VolcanoChamberLavaSurfaceY
-            && minY <= site.Floor - site.LakeDepth
-            && minX <= ax + ConduitReach && maxX >= ax - ConduitReach
-            && minZ <= az + ConduitReach && maxZ >= az - ConduitReach;
-        return chamber || conduit;
+        var shaft = maxY > CenterY && minY <= site.Floor
+            && minX <= ax + VolcanoShaft.Reach && maxX >= ax - VolcanoShaft.Reach
+            && minZ <= az + VolcanoShaft.Reach && maxZ >= az - VolcanoShaft.Reach;
+        return chamber || shaft;
     }
+
     internal static float Distance(VolcanoSite site, float x, float z) =>
         MathF.Sqrt((x - site.X) * (x - site.X) + (z - site.Z) * (z - site.Z));
 
@@ -74,8 +72,10 @@ internal static class VolcanoShape
     internal static bool InGuard(VolcanoSite site, float x, float z) =>
         site.Exists && Distance(site, x, z) < site.CraterRadius + WorldGenerationConfig.VolcanoGuard;
 
-    internal static bool InLavaDisc(VolcanoSite site, float x, float z) =>
-        site.Exists && Distance(site, x, z) < site.CraterRadius - WorldGenerationConfig.VolcanoLiningThickness;
+    /// <summary>Whether a column lies on the crater floor's outer ring of glowing magma, where it meets the wall.</summary>
+    internal static bool OnMagmaRim(VolcanoSite site, float x, float z) =>
+        InCrater(site, x, z)
+        && Distance(site, x, z) >= site.CraterRadius - WorldGenerationConfig.VolcanoLiningThickness;
 
     /// <summary>Exact identity outside the nominal disc. The crater floor is an assignment;
     /// the wall rises into a soft-ceiled shoulder and the cone reaches zero at its edge.</summary>
@@ -94,53 +94,37 @@ internal static class VolcanoShape
         return MathUtils.Lerp(site.Floor, shoulder, MathUtils.SmoothStep(wallT));
     }
 
-    /// <summary>Classify the connected source path, sealed chamber and old caldera. Deep
-    /// ownership is explicit site data; no profile or column lookup enters this geometry.</summary>
+    /// <summary>Classify the crater floor, the open dungeon shaft (<see cref="VolcanoShaft"/>) and the chamber it
+    /// descends into. Deep ownership is explicit site data; no profile or column lookup enters this geometry.</summary>
     internal static VolcanoCell Classify(VolcanoSite site, int x, int y, int z, int finalHeight)
     {
         if (!site.Exists) return VolcanoCell.None;
-        if (site.Deep.Exists)
+        if (!site.Deep.Exists) return ClassifyCaldera(site, x, y, z, finalHeight);
+        var dx = (long)x - site.Deep.AxisX;
+        var dz = (long)z - site.Deep.AxisZ;
+        // Reject distant coordinates before squaring: even int endpoints can exceed long
+        // when their difference is squared, while no deep cell reaches past this bound.
+        if (dx < -ChamberReach || dx > ChamberReach || dz < -ChamberReach || dz > ChamberReach)
+            return ClassifyCaldera(site, x, y, z, finalHeight);
+        var squared = dx * dx + dz * dz;
+        var dy = (long)y - CenterY;
+        if (dy > -HalfHeight && dy < HalfHeight && squared <= InteriorLimit((int)dy))
+            return VolcanoShaft.ChamberCell(site, dx, y, dz, squared);
+        if (y > CenterY && y <= site.Floor)
         {
-            var dx = (long)x - site.Deep.AxisX;
-            var dz = (long)z - site.Deep.AxisZ;
-            // Reject distant coordinates before squaring: even int endpoints can exceed long
-            // when their difference is squared, while no deep cell reaches past this bound.
-            if (dx < -ChamberReach || dx > ChamberReach || dz < -ChamberReach || dz > ChamberReach)
-                return ClassifyCaldera(site, x, y, z, finalHeight);
-            var squared = dx * dx + dz * dz;
-            var core = (long)WorldGenerationConfig.VolcanoConduitRadius
-                * WorldGenerationConfig.VolcanoConduitRadius;
-            var ring = (long)ConduitReach * ConduitReach;
-            var surface = WorldGenerationConfig.VolcanoChamberLavaSurfaceY;
-            var conduitTop = site.Floor - site.LakeDepth;
-            if (squared <= core && y >= surface && y <= conduitTop)
-                return VolcanoCell.Lava;
-
-            var caldera = y >= site.Floor - site.LakeDepth - WorldGenerationConfig.VolcanoLiningThickness
-                ? ClassifyCaldera(site, x, y, z, finalHeight) : VolcanoCell.None;
-            if (caldera != VolcanoCell.None) return caldera;
-
-            var dy = (long)y - CenterY;
-            var inside = dy > -HalfHeight && dy < HalfHeight
-                && squared <= InteriorLimit((int)dy);
-            if (inside && y <= surface) return VolcanoCell.Lava;
-            if (squared > core && squared <= ring && y > surface && y <= conduitTop)
-                return VolcanoCell.Lining;
-            if (inside) return VolcanoCell.Air;
-            var shellRadius = ShellRadiusAt(y);
-            if (shellRadius > 0 && squared <= (long)shellRadius * shellRadius)
-                return VolcanoCell.Lining;
-            return VolcanoCell.None;
+            var shaft = VolcanoShaft.TubeCell(site, dx, y, dz, squared);
+            if (shaft != VolcanoCell.None) return shaft;
         }
-        return ClassifyCaldera(site, x, y, z, finalHeight);
+        var caldera = ClassifyCaldera(site, x, y, z, finalHeight);
+        if (caldera != VolcanoCell.None) return caldera;
+        var shellRadius = ShellRadiusAt(y);
+        return shellRadius > 0 && squared <= (long)shellRadius * shellRadius ? VolcanoCell.Lining : VolcanoCell.None;
     }
 
     private static VolcanoCell ClassifyCaldera(VolcanoSite site, int x, int y, int z, int finalHeight)
     {
         if (!InCrater(site, x, z) || finalHeight != site.Floor) return VolcanoCell.None;
-        var bottom = finalHeight - site.LakeDepth - WorldGenerationConfig.VolcanoLiningThickness;
-        if (y < bottom || y > finalHeight) return VolcanoCell.None;
-        return InLavaDisc(site, x, z) && y > finalHeight - site.LakeDepth
-            ? VolcanoCell.Lava : VolcanoCell.Lining;
+        if (y < finalHeight - WorldGenerationConfig.VolcanoLiningThickness || y > finalHeight) return VolcanoCell.None;
+        return y == finalHeight && OnMagmaRim(site, x, z) ? VolcanoCell.Magma : VolcanoCell.Lining;
     }
 }

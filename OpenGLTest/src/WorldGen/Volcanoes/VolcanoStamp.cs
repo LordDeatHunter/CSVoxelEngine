@@ -5,7 +5,7 @@ using VoxelEngine.WorldGen.Features;
 
 namespace VoxelEngine.WorldGen.Volcanoes;
 
-/// <summary>Owns the caldera, connected source shaft and sealed deep chamber on both fills.
+/// <summary>Owns the crater floor, the open dungeon shaft and the deep chamber it descends into on both fills.
 /// The ordinary fill/edit hooks do not apply to fresh chunk generation.</summary>
 internal static class VolcanoStamp
 {
@@ -16,7 +16,7 @@ internal static class VolcanoStamp
     internal static StampBand WriteBand() => new(
         Math.Min(VolcanoShape.ChamberBottom,
             (int)WorldGenerationConfig.VolcanoMinSummit - WorldGenerationConfig.VolcanoCraterDrop
-                - WorldGenerationConfig.VolcanoLakeDepth - WorldGenerationConfig.VolcanoLiningThickness),
+                - WorldGenerationConfig.VolcanoLiningThickness),
         (int)WorldGenerationConfig.VolcanoMaxSummit - WorldGenerationConfig.VolcanoCraterDrop);
 
     internal static void Stamp(ushort[] blocks, byte[]? state, ColumnData column, int x0, int y0, int z0)
@@ -31,8 +31,8 @@ internal static class VolcanoStamp
         var maxZ = z0 + Chunk.Size - 1;
         var dx = MathF.Max(x0 - site.X, MathF.Max(0f, site.X - maxX));
         var dz = MathF.Max(z0 - site.Z, MathF.Max(0f, site.Z - maxZ));
-        var calderaBand = y0 <= site.Floor && y0 + Chunk.Size - 1 >= site.Floor - site.LakeDepth
-            - WorldGenerationConfig.VolcanoLiningThickness;
+        var calderaBand = y0 <= site.Floor
+            && y0 + Chunk.Size - 1 >= site.Floor - WorldGenerationConfig.VolcanoLiningThickness;
         var calderaBox = calderaBand && dx * dx + dz * dz < site.CraterRadius * site.CraterRadius;
         if (!calderaBox && !VolcanoShape.InDeepBox(site, x0, y0, z0, maxX, y0 + Chunk.Size - 1, maxZ))
             return;
@@ -55,9 +55,13 @@ internal static class VolcanoStamp
                 var kind = VolcanoShape.Classify(site, wx, wy, wz, surface);
                 if (kind == VolcanoCell.None) continue;
                 var i = Chunk.Idx(x, wy - y0, z);
-                blocks[i] = kind == VolcanoCell.Lava ? LavaBlock : kind == VolcanoCell.Air
-                    ? BlockType.Air : wy == surface && !VolcanoShape.InLavaDisc(site, wx, wz)
-                    ? Magma : Lining;
+                blocks[i] = kind switch
+                {
+                    VolcanoCell.Lava => LavaBlock,
+                    VolcanoCell.Air => BlockType.Air,
+                    VolcanoCell.Magma => Magma,
+                    _ => Lining
+                };
                 if (state is not null) state[i] = 0;
             }
         }

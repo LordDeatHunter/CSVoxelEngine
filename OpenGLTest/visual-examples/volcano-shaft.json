@@ -1,0 +1,42 @@
+{
+  // The volcano dungeon's shaft at the natural seed-1337 Dynamic volcano SiteAt(-8,-4): deep axis (-15057, -7805),
+  // crater floor 151, crater radius 34.5. The ramp's phase 0 is +X of the axis, so its floor sheets there lie at
+  // 151, 137, 123, ... (stand one above). Run with VOXEL_TIME=294 (noon: the sun reaches down the open void).
+  "output": "visual/volcano-shaft",
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    // The crater from its east rim: solid floor, magma rim, the open shaft in the middle and the ramp's trench.
+    { "op": "teleport", "pos": [-15020.5, 185, -7804.5], "yaw": 180, "pitch": -40 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "crater_and_shaft_lip", "hideHud": true },
+    // Straight down the axis.
+    { "op": "teleport", "pos": [-15056.5, 200, -7804.5], "yaw": 0, "pitch": -89 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "screenshot", "name": "down_the_shaft", "hideHud": true },
+    // Hovering in the void two turns down, looking at the walls on all four sides (the first alcove opens here).
+    { "op": "teleport", "pos": [-15056.5, 122, -7804.5], "yaw": 0, "pitch": -12 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "screenshot", "name": "void_east", "hideHud": true },
+    { "op": "look", "yaw": 90, "pitch": -12 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "void_south", "hideHud": true },
+    { "op": "look", "yaw": 180, "pitch": -12 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "void_west", "hideHud": true },
+    { "op": "look", "yaw": 270, "pitch": -12 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "void_north", "hideHud": true },
+    // In the ramp's groove, looking along the descent (counter-clockwise from +X toward +Z).
+    { "op": "teleport", "pos": [-15040.5, 125.8, -7804.5], "yaw": 90, "pitch": -8 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "on_the_ramp", "hideHud": true },
+    // The chamber: the ramp's floating ledge coming down to the arena disc in the lava.
+    { "op": "teleport", "pos": [-15056.5, -190, -7804.5], "yaw": 30, "pitch": -35 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "screenshot", "name": "chamber_arena", "hideHud": true },
+    { "op": "teleport", "pos": [-15015.5, -200, -7804.5], "yaw": 180, "pitch": -20 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "arena_from_the_lava", "hideHud": true }
+  ]
+}

@@ -43,8 +43,7 @@ public sealed class VolcanoSiteLocatorDiagnostic
                 found = true;
                 Console.Error.WriteLine($"S5A_SITE source=VolcanoSites.SiteAt seed=1337 profile=Dynamic " +
                     $"gx={gx} gz={gz} x={site.X:R} z={site.Z:R} radius={site.Radius:R} " +
-                    $"crater={site.CraterRadius:R} floor={site.Floor} " +
-                    $"lakeDepth={site.LakeDepth} rise={site.Rise:R}");
+                    $"crater={site.CraterRadius:R} floor={site.Floor} rise={site.Rise:R}");
                 break;
             }
 

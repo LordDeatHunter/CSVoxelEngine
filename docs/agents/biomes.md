@@ -87,15 +87,32 @@ heights inside an accepted disc may change, while classification and sand-only e
 not. Outside its disc the cone is the exact identity. Peaks, knolls, lakes, ponds, oasis and hot
 springs yield to accepted cone discs.
 The crater floor is pinned after final water/bank composition, its guard blocks cuts and
-overlapping writers. An accepted Dynamic site also has an integer shaft at the floor of its
-fractional center. Radius 4 source lava pierces only that shaft's old caldera bed; a radius 2
-lining ring continues into a sealed ellipsoidal chamber centered at Y=-208. Its radius 48,
-half-height 24 interior has source lava through Y=-214 and air above, enclosed by a 3-block
-integer shell. Every owned cell, including chamber air, is written and its state reset by
-`VolcanoStamp` after terrain strata on both normal and lake-probe fills. The original caldera
-outside the shaft is unchanged. `VolcanoSites.IntersectsOwnedBox` independently rejects
-underground ruin and waystone boxes reaching the shaft or chamber, even outside a small
-surface crater guard. `CaveLavaLakes` plans are cleared at `WorldSeed.Apply` and quiesced
+overlapping writers. It holds no lava: a `VolcanoLiningThickness` charred-stone floor with a
+magma ring where it meets the wall (`VolcanoShape.OnMagmaRim`). An accepted Dynamic site also
+has an integer deep axis at the floor of its fractional center, and on it the **volcano
+dungeon** (`VolcanoShaft`, pure integer geometry): an open shaft from the crater floor into a
+sealed ellipsoidal chamber centered at Y=-208 (radius 48, half-height 24, a 3-block shell).
+A void of `VolcanoShaftVoidRadius` stays open the whole way down; the band out to
+`VolcanoShaftRampRadius` is a helical ramp groove cut into lining: a column's `Phase` (its angle,
+counter-clockwise from +X, in `VolcanoShaftPitch` steps) and a cell's `Groove` height over the
+floor sheet under it make each turn drop `VolcanoShaftPitch` blocks, one per step, with
+`VolcanoShaftHeadroom` air over the floor; the ramp starts flush with the crater floor on +X as an
+open trench. A `VolcanoShaftLining` ring seals the tube against caves, and a magma ring marks
+its lip on the crater floor. Every other step of the ramp's inner lip is a magma stud: sun seeds
+start at a column's terrain height (the crater floor), so no daylight reaches down the shaft and
+the studs are its only light. Every `VolcanoAlcoveTurnSpacing` turns a flat treasure alcove opens
+outward on a hashed cardinal (`VolcanoShaft.Alcove`, `AlcoveCount`: every one whose lining stays
+above the chamber). In the chamber the ramp goes on as a floating two-thick ledge down to the
+**arena**: a solid disc of `VolcanoArenaRadius` whose top is level with the lava surface
+(Y=-214), source lava filling the ring round it (`VolcanoShaft.InArena`). Every owned cell,
+including air, is written and its state reset by `VolcanoStamp` after terrain strata on both
+normal and lake-probe fills; `VolcanoShape.Classify` is the one point query.
+`VolcanoSites.IntersectsOwnedBox` independently rejects underground ruin and waystone boxes
+reaching the shaft (`VolcanoShaft.Reach` round the axis) or the chamber, even outside a small
+surface crater guard. The far LOD draws the crater floor as rock; a heightfield cannot show the
+hole. `VolcanoDeepShapeTests` (the ramp walks from the floor to the arena one step at a time,
+alcoves open onto it, owned air is sealed, the pool is sealed) and
+`visual-examples/volcano-shaft.json` (`VOXEL_TIME=294`). `CaveLavaLakes` plans are cleared at `WorldSeed.Apply` and quiesced
 final `EndWorld`, because its seed-only cache key does not carry the profile.
 `CaveLavaLakes.PlanCacheMisses` is a read-only, monotone factory-call diagnostic used to
 verify those resets; a miss alone does not say that the hashed plan admitted a pool.

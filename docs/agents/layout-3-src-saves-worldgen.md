@@ -435,12 +435,13 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   miss and in TerrainGenerator.Climate (off in production)
       WorldgenStageTimer.cs    # test/probe seam: per-stage wall time of ChunkTerrainFill.GenerateBlockData,
                                #   passed explicitly (null in production)
-      Volcanoes/               # Dynamic cone, owned caldera and connected deep chamber; namespace VoxelEngine.WorldGen.Volcanoes
+      Volcanoes/               # Dynamic cone, owned crater floor, the dungeon shaft and the deep chamber; namespace VoxelEngine.WorldGen.Volcanoes
         VolcanoSite.cs         # immutable accepted site with optional deep integer axis
         VolcanoDeep.cs         # explicit deep-volume data, default none on synthetic surface-only sites
         VolcanoSites.cs        # static cached Q0 verdict, exact crater scan and owned-box exclusion
-        VolcanoShape.cs        # pure cone height and integer caldera/shaft/chamber classifier
-        VolcanoCell.cs         # none, lining, lava and owned air classifications
+        VolcanoShape.cs        # pure cone height and the integer crater/shaft/chamber classifier (the point query)
+        VolcanoShaft.cs        # pure dungeon geometry: open void, helical ramp groove, magma studs, alcoves, arena disc
+        VolcanoCell.cs         # none, lining, lava, magma and owned air classifications
         VolcanoStamp.cs        # normal/probe post-strata owned volume writes and state reset
       Ocean/                   # generated Dynamic ocean rock and water-closed habitat floors; namespace VoxelEngine.WorldGen.Ocean
         OceanHabitatField.cs   # four-corner generated warmth interpolation, fill admission and explicit-input labels
