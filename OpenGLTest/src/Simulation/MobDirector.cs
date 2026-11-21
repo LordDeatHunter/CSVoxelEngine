@@ -195,10 +195,11 @@ internal sealed class MobDirector
             BillLocalPlayer(_hellMobs.DamageDealtThisFrame);
         }
 
-        // The animals of the wild graze, flee and, provoked, charge
+        // The animals of the wild graze, flee and, provoked, charge; after dark they sleep
         if (_wildlife != null)
         {
-            _wildlife.Update((float)deltaTime, _chunkManager, _dropManager, _mobTargets, _serverMode ? null : _debris);
+            _wildlife.Update((float)deltaTime, _chunkManager, _dropManager, _mobTargets, _serverMode ? null : _debris,
+                DayCycle.NightFactor(LightingTime));
             BillLocalPlayer(_wildlife.DamageDealtThisFrame);
         }
 

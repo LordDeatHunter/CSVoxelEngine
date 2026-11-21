@@ -396,6 +396,22 @@ take a new species from it instead of naming it; adding one means a class, a row
   (`Animal.ChooseGait` over `EntityAnimator.SetGait`, which fades between pairs), on the server and on a mirror
   alike since only the velocity is read; breaking into the run cuts an idle clip short (`EntityAnimator.CutAction`).
   Its other clips are counted actions (`RealmMob.StartAttack(variant)`), so the attack count replays them on clients.
+- **Sleep.** A species whose model authors a looping `sleep` clip (`Animal.SleepClip`: the deer, both boars, the
+  crow, the dragonfly, the scorchback; the sea's animals, the corpse bloom and the centipede have none) sleeps at
+  night; the clip is the opt-in, no code names the species. `MobDirector` hands the manager
+  `DayCycle.NightFactor`, and `WildlifeManager.PickTarget` ticks each animal's `AnimalSleep` (`Animal.TickSleep`)
+  before asking whom it heeds. Each animal rolls its own bedtime in `SleepNightFactorMin..Max`, so a herd lies down
+  one by one through the dusk, and gets up once the night has thinned `SleepWakeHysteresis` below it. Drowsy
+  (`IsDrowsy`) with nobody to mind, a walker stops its stroll and its habits; standing still, grounded and calm
+  (`RestsEasy`: no clip running, a deer not fleeing, a boar, crow or scorchback not angry, a scorchback not a
+  ball) it lies down: the `sleep` clip becomes its whole locomotion pair, eased in over `SleepSettleSeconds`
+  (`EntityAnimator.SetGait`'s blend time), and it is back on its feet in `SleepRiseSeconds`. A drowsy flyer's
+  air time is up at once: it flies to its perch, lands, sleeps sitting and does not take off until morning.
+  Asleep it is handed no target (a sleeping dire boar or dragonfly lets a passer-by be), plays no habit and makes
+  no call (`WildlifeCalls`). It wakes with the day, to any blow (and then reacts as its species does), when its
+  ease ends (a flock call angers a crow), or when a target a hit could hurt comes within `SleepWakeRangeBlocks`
+  of it (a sneaking one only within `SleepSneakWakeFactor` of that); startled awake it stays up
+  `SleepRestlessSeconds`. `AnimalSleepTests`; `visual-examples/wildlife-sleep.json` (`VOXEL_TIME=840`, dusk).
 - **Strikes.** Every attack lands through one shape: `Animal.TryTakeStrike` (the clip's `impact` event) and
   `StrikeReaches`, which the manager bills to each non-immune target with the species' `StrikeDamage` and
   knockback.
@@ -462,8 +478,10 @@ take a new species from it instead of naming it; adding one means a class, a row
   boar always do.
 - **Network and saves.** One `NetEntityKind` per species from `Deer` on (`NetEntity.KindOf` / `TryGetWildlife`,
   protocol 36, the flyers and the posture byte 37, the scorchback and its stance byte 70); a mirror is spawned by its species name and removed like any
-  realm mob. Saves capture them like the
-  sky mobs and restore them settled. `WildlifeTests` drives the rules headless and
+  realm mob. The byte on the wire is `Animal.NetPosture`: the species' `Posture`, and for a species that sleeps its
+  top bit (`Animal.AsleepBit`, protocol 75) says it is asleep, which `MirrorNetPosture` takes back apart. Saves
+  capture them like the
+  sky mobs and restore them settled (awake: at night they lie down again by themselves). `WildlifeTests` drives the rules headless and
   `visual-examples/wildlife.json` (`VOXEL_TIME=147`) films a herd calm, then reacting to a player on foot, and
   `visual-examples/wildlife-flyers.json` the crows aloft and resting and a dragonfly coming in.
 

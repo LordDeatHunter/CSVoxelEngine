@@ -86,6 +86,9 @@ public sealed class Deer : Animal
     protected override bool FacesTarget => !IsFleeing;
 
     /// <inheritdoc />
+    protected override bool RestsEasy => base.RestsEasy && !IsFleeing;
+
+    /// <inheritdoc />
     public override bool Heeds(IReadOnlyList<IMobTarget> targets) =>
         IsFleeing || NearestThreatSquared(targets)
         <= WildlifeConfig.DeerAlertRangeBlocks * WildlifeConfig.DeerAlertRangeBlocks;

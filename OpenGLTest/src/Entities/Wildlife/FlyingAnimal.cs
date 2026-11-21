@@ -1,3 +1,4 @@
+using System;
 using System.Numerics;
 using VoxelEngine.Chunks;
 
@@ -11,7 +12,8 @@ namespace VoxelEngine.Entities.Wildlife;
 /// its rest is over, when it is hurt, or when it heeds somebody, unless its species would rather stay down
 /// for that target (<see cref="StaysPerchedNear"/>). The locomotion clips follow the state
 /// (<see cref="EntityAnimator.SetGait"/>), and since a client cannot tell a hovering body from a sitting one,
-/// the state rides the animal's <see cref="Posture"/> to its mirror. Main thread only.
+/// the state rides the animal's <see cref="Posture"/> to its mirror. Drowsy at night
+/// (<see cref="Animal.IsDrowsy"/>) it comes down at once and stays down, asleep on its perch. Main thread only.
 /// </summary>
 public abstract class FlyingAnimal : Animal
 {
@@ -57,6 +59,13 @@ public abstract class FlyingAnimal : Animal
     /// off (a crow pecking at the ankles beside it). False by default.</summary>
     protected virtual bool StaysPerchedNear(IMobTarget target) => false;
 
+    // It sleeps only sitting down
+    /// <inheritdoc />
+    protected override bool RestsEasy => base.RestsEasy && _perched;
+
+    /// <inheritdoc />
+    protected override void ApplyAwakeGait(float blendSeconds) => ApplyGait(blendSeconds);
+
     // A flyer's walk slots only fill the walker's contract: it never walks anywhere
     /// <inheritdoc />
     protected override float WalkSpeed => Flight!.Value.CruiseSpeed;
@@ -91,7 +100,7 @@ public abstract class FlyingAnimal : Animal
     {
         if (!IsDying)
         {
-            if (target == null) IdleTick(deltaTime);
+            if (target == null && !IsAsleep) IdleTick(deltaTime);
             TickPosture(target, deltaTime, chunks);
             if (target != null != _chasing)
             {
@@ -119,15 +128,18 @@ public abstract class FlyingAnimal : Animal
     protected abstract void FlyToward(IMobTarget? target, Vector3? goal, float deltaTime, ChunkManager chunks);
 
     // Lands when its time in the air is up and there is ground to land on; takes off when its rest is over or
-    // somebody it will not sit still for comes near. Never in the middle of a clip.
+    // somebody it will not sit still for comes near. Never in the middle of a clip. Drowsy, its air time is up
+    // at once and its rest lasts the night.
     private void TickPosture(IMobTarget? target, float deltaTime, ChunkManager chunks)
     {
         _postureTimer -= deltaTime;
-        if (Animation.IsActionPlaying) return;
+        if (IsDrowsy && !_perched) _postureTimer = MathF.Min(_postureTimer, 0f);
+        if (Animation.IsActionPlaying || IsAsleep) return;
 
         if (_perched)
         {
-            if (target != null ? !StaysPerchedNear(target) : _postureTimer <= 0f || Errand != null) TakeOff();
+            if (target != null ? !StaysPerchedNear(target) : (_postureTimer <= 0f && !IsDrowsy) || Errand != null)
+                TakeOff();
             return;
         }
 
@@ -181,9 +193,11 @@ public abstract class FlyingAnimal : Animal
         ApplyGait();
     }
 
-    private void ApplyGait()
+    // Asleep the sleep clip is its pair; the state's own comes back when it wakes (ApplyAwakeGait)
+    private void ApplyGait(float blendSeconds = EntityAnimator.GaitBlendSeconds)
     {
+        if (IsAsleep) return;
         var (idle, move) = _perched ? GroundClips : AirClips(_chasing);
-        Animation.SetGait(idle, move, Flight!.Value.CruiseSpeed);
+        Animation.SetGait(idle, move, Flight!.Value.CruiseSpeed, blendSeconds);
     }
 }

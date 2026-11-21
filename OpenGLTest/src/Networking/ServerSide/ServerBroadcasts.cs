@@ -116,7 +116,7 @@ internal sealed class ServerBroadcasts
                 SkeletonKing king => (byte)king.Phase,
                 CrawlerMob crawler => crawler.PackStance(),
                 CaveMob cave => (byte)cave.Tier,
-                Animal animal => animal.Posture,
+                Animal animal => animal.NetPosture,
                 _ => 0,
             };
             NetEntityCodec.Write(writer, new NetEntity(kind, IdFor(mob), mob.Position, mob.Facing, mob.Health, ammo,

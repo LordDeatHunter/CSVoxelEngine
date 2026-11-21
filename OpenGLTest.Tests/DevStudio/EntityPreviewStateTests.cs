@@ -238,6 +238,23 @@ public sealed class EntityPreviewStateTests
     }
 
     [Fact]
+    public void AnAnimalsSleepModePutsTheRealAnimalToSleepAndAnotherModeWakesIt()
+    {
+        var state = new EntityPreviewState();
+        Assert.True(state.SelectByName(Deer.EntityName));
+        var deer = Assert.IsType<Deer>(state.PreviewMob);
+
+        Assert.True(state.SetMode(Animal.SleepClip));
+        Assert.True(state.IsContinuous);
+        state.Update(Dt);
+        Assert.True(deer.IsAsleep);
+
+        Assert.True(state.SetMode(EntityAnimator.IdleClip));
+        state.Update(Dt);
+        Assert.False(deer.IsAsleep);
+    }
+
+    [Fact]
     public void SetModeRefusesUnknownModes()
     {
         var state = Goblin();

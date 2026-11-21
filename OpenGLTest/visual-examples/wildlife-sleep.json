@@ -1,0 +1,31 @@
+{
+  // Wildlife asleep: run with VOXEL_SCRIPT=visual-examples/wildlife-sleep.json VOXEL_TIME=840 from OpenGLTest/.
+  // Shots land in visual/wildlife-sleep/.
+  // The lighting clock starts a minute before sunset (about 894), and each animal lies down at its own bedtime
+  // between about 869 and 909 as the night deepens (WildlifeConfig.SleepNightFactorMin..Max). The camera hovers
+  // over goblins.json's open forest clearing facing -Z; flying it is immune, and an immune player wakes nobody.
+  // "awake" films the herd and the crows still up, "dusk" the first ones down and the crows come down to roost,
+  // "asleep" nearly all of them lying still in the last light (the night after it is too dark to film; what
+  // wakes a sleeper is covered by AnimalSleepTests).
+  "steps": [
+    { "op": "teleport", "pos": [-43.5, 13.5, 60.5], "yaw": -90, "pitch": -14 },
+    { "op": "fly" },
+    // Chunks must be loaded before anything can stand on them
+    { "op": "wait", "seconds": 5 },
+    { "op": "spawn", "entity": "deer", "pos": [-43.5, 53.5] },
+    { "op": "spawn", "entity": "deer", "pos": [-40.5, 51.5] },
+    { "op": "spawn", "entity": "deer", "pos": [-46.5, 50.5] },
+    { "op": "spawn", "entity": "boar", "pos": [-38.5, 55.5] },
+    { "op": "spawn", "entity": "boar", "pos": [-48.5, 55.5] },
+    { "op": "spawn", "entity": "dire_boar", "pos": [-43.5, 46.5] },
+    { "op": "spawn", "entity": "scorchback", "pos": [-36.5, 49.5] },
+    { "op": "spawn", "entity": "crow", "pos": [-45.5, 56.5] },
+    { "op": "spawn", "entity": "crow", "pos": [-41.5, 57.5] },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "awake" },
+    { "op": "wait", "seconds": 32 },
+    { "op": "screenshot", "name": "dusk" },
+    { "op": "wait", "seconds": 17 },
+    { "op": "screenshot", "name": "asleep" }
+  ]
+}

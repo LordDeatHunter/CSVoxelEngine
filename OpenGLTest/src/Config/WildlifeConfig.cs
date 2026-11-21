@@ -50,6 +50,22 @@ public static class WildlifeConfig
     public const float FlyerPerchSearchRadiusBlocks = 14f;
     public const float FlyerPerchSeekSeconds = 10f;
 
+    // --- Sleep (AnimalSleep, Animal.TickSleep) ---
+    // A species whose model has a sleep clip sleeps at night. Each animal rolls its own bedtime in
+    // SleepNightFactorMin..Max of DayCycle.NightFactor, so a herd lies down one by one through the dusk, and
+    // gets up once the night has thinned SleepWakeHysteresis below it. A player a hit could hurt within
+    // SleepWakeRangeBlocks wakes it (a sneaking one only within SleepSneakWakeFactor of that), as does any
+    // blow; startled awake it stays up SleepRestlessSeconds. It lies down over SleepSettleSeconds and is
+    // back on its feet in SleepRiseSeconds.
+    public const float SleepNightFactorMin = 0.6f;
+    public const float SleepNightFactorMax = 0.95f;
+    public const float SleepWakeHysteresis = 0.15f;
+    public const float SleepWakeRangeBlocks = 4.5f;
+    public const float SleepSneakWakeFactor = 0.4f;
+    public const float SleepRestlessSeconds = 12f;
+    public const float SleepSettleSeconds = 1.4f;
+    public const float SleepRiseSeconds = 0.45f;
+
     // --- Gaits (Animal.ChooseGait) ---
     // A walker breaks into its run clip above RunGaitFraction of the way from its walk speed to its run
     // speed, and drops back to the walk below RunGaitFallFraction of it, so it never flickers at the edge.

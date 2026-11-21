@@ -570,7 +570,8 @@ OpenGLTest/
         ClipPose.cs            # one clip sampled at one time as a pose, no layers (a chest's lid); default = rest
         ChainFollow.cs         # GL-free: the follow-the-leader step of a body chain with its bend limit (sandworm)
       SkyMobs/                 # the sky islands' mobs (see "Sky mobs"): the shared base, the two kinds, the zone difficulty
-      Wildlife/                # the animals of the wild (see "Wildlife"): Animal (heeding, idle habits, gaits), the
+      Wildlife/                # the animals of the wild (see "Wildlife"): Animal (heeding, idle habits, gaits, sleep),
+                               #   AnimalSleep (one animal's bedtime, drowsiness and startled wake-ups, GL-free), the
                                #   WildlifeSpecies table, Deer (watches, bolts, grazes), Boar (neutral until crowded or
                                #   hurt, then charges and gores; the dire boar is the same class oversized), FlyingAnimal
                                #   (lands, rests, takes off; posture for mirrors), Crow (flock pest: swoops, pecks, caws),

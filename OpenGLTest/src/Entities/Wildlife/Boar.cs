@@ -112,6 +112,9 @@ public sealed class Boar : Animal
     /// <inheritdoc />
     protected override bool ActsThroughAction => Animation.IsPlaying(RootClip);
 
+    /// <inheritdoc />
+    protected override bool RestsEasy => base.RestsEasy && !IsProvoked;
+
     /// <summary>How far the tusks reach from the body center.</summary>
     public float GoreReach => IsDire ? WildlifeConfig.DireBoarGoreReach : WildlifeConfig.BoarGoreReach;
 

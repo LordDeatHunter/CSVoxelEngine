@@ -345,8 +345,10 @@ public static class NetFraming
     /// emerges and melts counted with its attacks in the ammo field, so a mirror knows from the count whether it is down.
     /// An older client would not draw it.
     /// 74: every airborne projectile (mobs' missiles, players' throws, shrapnel) is a <see cref="NetEntityKind.Projectile"/>
-    /// in <see cref="NetMessage.EntityList"/>, its thrower's id in the ammo field. An older client would not draw them.</summary>
-    public const int ProtocolVersion = 74;
+    /// in <see cref="NetMessage.EntityList"/>, its thrower's id in the ammo field. An older client would not draw them.
+    /// 75: the top bit of the posture byte of a wild animal that sleeps (<c>Animal.NetPosture</c>) says it is asleep;
+    /// an older client would leave it standing.</summary>
+    public const int ProtocolVersion = 75;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

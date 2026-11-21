@@ -21,7 +21,8 @@ namespace VoxelEngine.Simulation;
 /// air over its column)
 /// (<see cref="MobSpawner.TryFindSurfaceSpawn(ChunkManager, SpawnOrigin, float, float, int, out int, out int, out int)"/>),
 /// the species picked for the column's biome (<see cref="WildlifeSpawnRules"/>), under the wildlife budget
-/// (<see cref="MobCaps.WildlifeCap"/>) that stands beside the hostile mobs' cap. Main thread only.
+/// (<see cref="MobCaps.WildlifeCap"/>) that stands beside the hostile mobs' cap. At night the species that sleep
+/// lie down (<see cref="Animal.TickSleep"/>), and a sleeping animal is handed no target. Main thread only.
 /// </summary>
 public sealed class WildlifeManager : RealmMobManager<Animal>
 {
@@ -31,6 +32,9 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     // Every live mob of the world, for the corpse bloom's cloud and a ramming body; null (tests) leaves only the
     // animals
     private readonly IReadOnlyList<Mob>? _bystanders;
+
+    // How deep the night of the frame being ticked is (DayCycle.NightFactor)
+    private float _night;
 
     /// <summary>
     /// Takes every wild animal among <paramref name="types"/>, validating its content first so a model missing a
@@ -64,8 +68,11 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     protected override bool DespawnsWhenIdle => false;
 
     /// <inheritdoc />
-    protected override int PickTarget(Animal mob, IReadOnlyList<IMobTarget> targets, float deltaTime, ChunkManager chunks) =>
-        mob.Heeds(targets) ? mob.PickTarget(targets, deltaTime, chunks) : -1;
+    protected override int PickTarget(Animal mob, IReadOnlyList<IMobTarget> targets, float deltaTime, ChunkManager chunks)
+    {
+        mob.TickSleep(_night, targets, deltaTime);
+        return !mob.IsAsleep && mob.Heeds(targets) ? mob.PickTarget(targets, deltaTime, chunks) : -1;
+    }
 
     /// <inheritdoc />
     protected override Animal? Create(string kind, Vector3 position, bool spawnIn) =>
@@ -73,11 +80,15 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             ? WildlifeSpecies.Create(type, position, spawnIn)
             : null;
 
-    /// <summary>Ticks every animal against <paramref name="targets"/>, then the herd spawner.</summary>
+    /// <summary>Ticks every animal against <paramref name="targets"/>, then the herd spawner.
+    /// <paramref name="night"/> is the lighting clock's <c>DayCycle.NightFactor</c> (0 full day .. 1 full night),
+    /// which sends the animals to sleep.</summary>
     public void Update(float deltaTime, ChunkManager chunks, DropManager drops, IReadOnlyList<IMobTarget> targets,
-        BlockDebrisSystem? debris = null)
+        BlockDebrisSystem? debris = null, float night = 0f)
     {
         if (chunks == null || targets == null) return;
+
+        _night = night;
 
         SendThieves(drops);
         UpdateMobs(deltaTime, chunks, drops, targets, debris, WildlifeConfig.DespawnRadiusBlocks);

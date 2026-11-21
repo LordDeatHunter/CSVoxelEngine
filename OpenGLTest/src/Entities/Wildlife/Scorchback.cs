@@ -134,6 +134,10 @@ public sealed class Scorchback : Animal
     /// <inheritdoc />
     protected override bool ActsThroughAction => IsBall || Animation.IsPlaying(BaskClip);
 
+    // It sleeps stretched out, never as a ball: an angry one curls up instead
+    /// <inheritdoc />
+    protected override bool RestsEasy => base.RestsEasy && !IsBall && !IsProvoked;
+
     // Rolling away it faces the way it rolls, and a launched ball the way it flies
     /// <inheritdoc />
     protected override bool FacesTarget => State != Stance.Launched && !(IsBall && IsFleeing);
