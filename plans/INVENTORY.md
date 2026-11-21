@@ -18,7 +18,7 @@ Nothing.
   flagged `visible` (a trinket is never drawn today), armor in the shadow pass, and a DevStudio equipment mode.
   **Hook:** `PlayerPasses.DrawPart`, `PlayerRig.BuildArmorMesh`, `ShadowPass`, `EntityPreviewState`/`PlayerPreviewState`.
 
-Accessory abilities, the ring ladder and the set rule change are done (AGENTS.md "Gear and equipment"); `I-3` and `I-6` stay here.
+Accessory abilities, the ring ladder and the set rule change are done (docs/agents/player-systems.md "Gear and equipment"); `I-3` and `I-6` stay here.
 
 ### Future
 - [ ] **`I-6` Equipment slots that grow with milestones** - P3, M. Needs its own brainstorm; not in scope for I-1..I-5.

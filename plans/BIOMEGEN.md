@@ -6,7 +6,7 @@
 
 Audience: another model that will modify biome generation. The Reference section documents what
 exists **today**: where each rule lives, every tuning constant, what depends on it, and the traps.
-Paths are relative to the repo root; code is under `OpenGLTest/src/`. Read `AGENTS.md` ("Biomes",
+Paths are relative to the repo root; code is under `OpenGLTest/src/`. Read `docs/agents/biomes.md` ("Biomes",
 "Code organization") for the standing rules, and the `biome-worldgen` skill
 (`.claude/skills/biome-worldgen/SKILL.md`) for the principles, the new-biome checklist and the
 seed-offset and tuning traps before any change here.
@@ -1112,7 +1112,7 @@ Grep `Biome\.` to confirm; at time of writing:
   `VOXEL_SPAWN=x,y,z` to jump to a biome. Nothing in-game prints the current biome; a quick headless
   probe is a test calling `TerrainGenerator.BiomeAt/BiomeWeights/Climate` over a grid (do not commit it
   as a throwaway; add a rule test).
-* Docs: update the "Biomes" section of `AGENTS.md` and its Layout entries when you change behavior.
+* Docs: update the "Biomes" section of `docs/agents/biomes.md` and its Layout entries when you change behavior.
 
 ---------------------------------------------------------------------------------------------------
 
@@ -1279,8 +1279,8 @@ Grep `Biome\.` to confirm; at time of writing:
 The overworld's carved caves are dressed by a 3D cave biome field that sits under the surface
 biomes rather than beside them: the upper caves echo the frozen or desert land above them, and the
 deep caves drift into three sub-biomes of their own. The as-built detail, the knobs and the measured
-costs of each phase are in `CAVE_BIOMES.md` (Reference); the mobs and chests are in `AGENTS.md`
-("Cave biomes", "Cave mobs").
+costs of each phase are in `CAVE_BIOMES.md` (Reference); the mobs are in `docs/agents/realm-mobs.md` ("Cave mobs")
+and the chests in `docs/agents/player-systems.md`.
 
 * **Model.** `CaveBiome` is its own enum, never `Biome` (whose ordinals ride the column codecs). One
   rule, `CaveBiomes.Classify`, reads three 3D noises blended on a stride-8 lattice (seed offsets
@@ -1309,7 +1309,7 @@ costs of each phase are in `CAVE_BIOMES.md` (Reference); the mobs and chests are
   server sends in `PlayerStatus` (protocol 28), since a client has no seed.
 * **Mobs and loot.** One mob per sub-biome (shardling, sporeling, magmaborn; protocol 29), a cave spawn
   search filtered by cave biome, and underground ruin chests that roll a table of their own cave biome;
-  see `AGENTS.md`.
+  see `docs/agents/realm-mobs.md`.
 * **Cost.** Cumulative against the pre-cave-biome build, on the deep band (the chunks between the echo
   line and the barrier, the most affected class): +27% warm with optimized code after CB-5's row fast
   path in `CaveBiomes.Fill` (+41% before it), +54% on the default probe, whose few calls run mostly

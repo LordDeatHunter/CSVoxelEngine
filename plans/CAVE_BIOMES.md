@@ -7,7 +7,7 @@ three efforts, in order: accessories (done), the battle tower (`BATTLE_TOWER.md`
 barrier shift (CB-0: barrier -300..-400, hell top -401), the cave biome field and palettes (CB-1), the cave shape and ores
 (CB-2), the atmosphere and its transport (CB-3, protocol 28), the cave mobs and biome loot (CB-4, protocol 29), and the docs
 and the cumulative cost against CB-0 (CB-5, below). The subject summary is `BIOMEGEN.md` §12; the mobs and chests are in
-AGENTS.md ("Cave biomes", "Cave mobs"). The as-built notes and costs of each phase stay below as reference. Last updated
+docs/agents/biomes.md ("Cave biomes", "Cave mobs"). The as-built notes and costs of each phase stay below as reference. Last updated
 2026-11-09 (CB-5).
 
 ## In progress

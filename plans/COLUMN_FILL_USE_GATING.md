@@ -1,6 +1,6 @@
 # Column fill use-gating: measured candidate
 
-Status: **candidate evidence; change is not landed.** This record describes the scoped feature on
+Status: **landed (merged to master as PR #8; the rule lives in `docs/agents/architecture-and-worldgen.md`); kept for its measurements.** This record describes the scoped feature on
 branch `nexus/avoid-unused-material-and-water-dec-c9bb57ca-65ba-4252-b013-7f1ea3c69b69`, based on
 frozen commit `ed97f2911fc75446a7b843c3fbe936ede8e395ff` (tree
 `f2fee3d88919ab7f077eac116b4eba495397ae05`). The reviewed code/test head is

@@ -6,7 +6,7 @@
 
 All phases shipped: the model, content and chain/brain (`SandwormChain`, `SandwormBrain`), the mob, manager and
 segment-aware hit testing, the dragonfly-wing summon item, rendering and the sand/boom/earthquake effects, the client mirror,
-protocol 23 and saves, and the scenario. How it works lives in AGENTS.md "Sandworm"; this file keeps only the
+protocol 23 and saves, and the scenario. How it works lives in docs/agents/tower-and-bosses.md "Sandworm"; this file keeps only the
 decisions and what is left for later.
 Last updated 2026-11-07.
 
