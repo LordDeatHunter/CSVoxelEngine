@@ -116,6 +116,21 @@ internal static class VolcanoArena
         return dx * dx + dz * dz <= (long)OpeningRadius * OpeningRadius;
     }
 
+    // How far out the boss may surface: past the arms' tips, well inside the chamber's wall at the lava's surface
+    private const int PoolRadius = Radius + 6;
+
+    /// <summary>Whether a column (axis-relative) is open lava a body <paramref name="clearance"/> blocks wide can surface
+    /// in: in the pool past the ring, at least that far from the ring and both arms.</summary>
+    internal static bool IsOpenLava(VolcanoSite site, double dx, double dz, double clearance)
+    {
+        var squared = dx * dx + dz * dz;
+        if (squared <= (RingRadius + clearance) * (RingRadius + clearance) || squared > PoolRadius * PoolRadius)
+            return false;
+        var (sin, cos) = Math.SinCos(Angle(site));
+        return Math.Abs(dz * cos - dx * sin) > ArmHalfWidth + clearance
+            && Math.Abs(dx * cos + dz * sin) > ArmHalfWidth + clearance;
+    }
+
     /// <summary>The cell of the opening's center at the lava's surface: where the boss rises.</summary>
     internal static (int X, int Y, int Z) OpeningCell(VolcanoSite site) => (site.Deep.AxisX, Surface, site.Deep.AxisZ);
 }

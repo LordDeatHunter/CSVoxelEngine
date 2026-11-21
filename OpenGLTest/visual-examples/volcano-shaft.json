@@ -44,14 +44,22 @@
     { "op": "teleport", "pos": [-15056.5, -196, -7842.5], "yaw": 90, "pitch": -35 },
     { "op": "wait", "seconds": 15 },
     { "op": "screenshot", "name": "platform", "hideHud": true },
-    // An ember heart thrown into the opening from straight above: the Magma Tyrant rises, its bar on the HUD.
+    // An ember heart thrown into the opening from straight above: the Magma Elemental rises, its bar on the HUD.
     { "op": "teleport", "pos": [-15056.5, -206, -7804.5], "yaw": 0, "pitch": -89 },
     { "op": "give", "block": "item/ember_heart", "count": 1 },
     { "op": "wait", "seconds": 1 },
     { "op": "throw" },
-    { "op": "wait", "seconds": 3 },
-    { "op": "teleport", "pos": [-15056.5, -207, -7826.5], "yaw": 90, "pitch": -10 },
-    { "op": "wait", "seconds": 2 },
-    { "op": "screenshot", "name": "magma_tyrant_rises" }
+    { "op": "wait", "seconds": 1 },
+    { "op": "teleport", "pos": [-15056.5, -205, -7826.5], "yaw": 90, "pitch": -8 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "elemental_emerging" },
+    { "op": "wait", "seconds": 2.5 },
+    { "op": "screenshot", "name": "elemental_up_at_the_center" },
+    // It melts back down and surfaces somewhere in the open pool (or at the center again)
+    { "op": "teleport", "pos": [-15056.5, -196, -7838.5], "yaw": 90, "pitch": -25 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "screenshot", "name": "elemental_elsewhere" },
+    { "op": "wait", "seconds": 10 },
+    { "op": "screenshot", "name": "elemental_later" }
   ]
 }

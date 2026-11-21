@@ -168,8 +168,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   spider on the surface and the desert's scorpions; the volcano dungeon's kinds and bolts
         VolcanoShaftSpawns.cs  # who spawns in a volcano's dungeon: InComplex, InDungeon (the mini-dungeons' passages), the
                                #   passage floor search, the kind roll
-        VolcanoBoss.cs         # the arena's fight: an ember heart in the lava opening raises the Magma Tyrant; calls
-                               #   the knights in
+        VolcanoBoss.cs         # the boss's summoning: an ember heart in the lava opening raises the Magma Elemental
       TntManager.cs            # owns the live primed TNT: spawns cubes where firestarter
                                #   strikes and blasts light TNT, ticks their fuses
       Tower/                   # the battle tower's simulation, namespace VoxelEngine.Simulation.Tower

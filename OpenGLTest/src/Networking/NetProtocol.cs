@@ -339,9 +339,12 @@ public static class NetFraming
     /// 71: the volcano dungeon's <see cref="NetEntityKind.CinderKnight"/> and <see cref="NetEntityKind.Ashcaller"/> in
     /// <see cref="NetMessage.EntityList"/>, their depth tier in the item byte like the cave mobs'. An older client would
     /// not draw them.
-    /// 72: the volcano dungeon's boss, <see cref="NetEntityKind.MagmaTyrant"/>, in <see cref="NetMessage.EntityList"/>. An
-    /// older client would not draw it.</summary>
-    public const int ProtocolVersion = 72;
+    /// 72: the volcano dungeon's first boss, the Magma Tyrant (kind 74, since retired), in
+    /// <see cref="NetMessage.EntityList"/>.
+    /// 73: the volcano dungeon's boss is the <see cref="NetEntityKind.MagmaElemental"/> (kind 75; 74 is no longer sent), its
+    /// emerges and melts counted with its attacks in the ammo field, so a mirror knows from the count whether it is down.
+    /// An older client would not draw it.</summary>
+    public const int ProtocolVersion = 73;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

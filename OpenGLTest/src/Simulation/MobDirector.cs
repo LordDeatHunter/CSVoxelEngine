@@ -216,7 +216,7 @@ internal sealed class MobDirector
             _caveMobs.Update((float)deltaTime, _chunkManager, _dropManager, _mobTargets, _serverMode ? null : _debris,
                 DayCycle.NightFactor(LightingTime));
             BillLocalPlayer(_caveMobs.DamageDealtThisFrame);
-            // An ember heart thrown into a volcano arena's opening summons its Magma Tyrant
+            // An ember heart thrown into a volcano arena's opening summons its Magma Elemental
             _volcanoBoss?.Update();
         }
 

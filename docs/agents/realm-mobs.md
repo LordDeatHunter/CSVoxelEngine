@@ -235,29 +235,42 @@ painters and clips: the knight wears the magmaborn's, the ashcaller the shardlin
   in the item byte and `ClientMirror`'s reconcile, saves by kind name with the tier, DevStudio's ENTITIES tab (tier 0).
   Tests: `VolcanoDungeonMobTests`, `CaveMobTests` (the shared bases). `visual-examples/volcano-shaft.json` films both on the
   arena.
-- **The Magma Tyrant** (`magma_tyrant.json`, hp 900, immune to `burning` and `lavaProof`, a boss: `IsBoss`, its bar within
-  `MagmaTyrantBossBarRangeBlocks`, never scaled: `CaveMobManager` builds it at tier 0 whatever it is handed) is a `CaveMob` with
-  two attacks on one rig (`AttackVariants` 2, so a mirror plays the right clip): up close a **slam** (the `melee` clip; at its
-  `impact` every target in `MagmaTyrant.InSlam`, the shared `MobTargets.InShockwave`, takes `MagmaTyrantSlamDamage`, a heavy shove
-  and `burning`) and at range with a clear line a **volley** (the `throw` clip; at its `release` `MagmaTyrantVolleyBolts`
-  ashcaller bolts fanned round the aimed one, `CaveMobManager.LaunchVolley`). Its model is the volcano script's third rig
-  (the magmaborn's clips plus the shardling's `throw`); its boss table `loot/magma_tyrant.json` drops two epic-or-better
-  magmasteel pieces, ingots and volcanic keys.
+- **The Magma Elemental** (`magma_elemental.json`, hp 900, immune to `burning` and `lavaProof`, a boss: `IsBoss`, its bar
+  within `MagmaElementalBossBarRangeBlocks`, never scaled: `CaveMobManager` builds it at tier 0 whatever it is handed) is a
+  `CaveMob` that lives in the chamber's lava pool and never walks: `Locomote` holds its feet on the lava's surface (the
+  model's y = 0; the chamber's lava top inside a volcano, else its spawn feet) and advances its animator itself. Its life
+  cycle runs in `TickCooldowns`, with or without a target: **down** (`IsSubmerged`) it is a puddle
+  `MagmaElementalSubmergedHeight` tall that takes no damage (`TakeDamage` ignores it) and glides at
+  `MagmaElementalTravelSpeed` to its next spot; there, down at least `MagmaElementalMinSubmergedSeconds`, it **emerges**
+  (`emerge`) and stays up `MagmaElementalSurfacedMin..MaxSeconds` (times `MagmaElementalCenterStayFactor` at the center),
+  then **submerges** (`submerge`, whose end pose is the `pool` loop it rests on down) and picks the next spot:
+  `MagmaElementalCenterChance` of the time (never twice running) the platform's center opening, where players on the ring
+  reach it with melee, otherwise a random spot of open lava (`VolcanoArena.IsOpenLava`, clear of the ring and both arms by
+  `MagmaElementalArmClearance` plus its half width). Up, a target within `MagmaElementalMeleeReach` and its height band
+  over the lava is struck off `MagmaElementalMeleeCooldownSeconds`: a one-armed **slam** (`slam_r`/`slam_l`, the arm on the
+  target's side) or **sweep** (`sweep_r`/`sweep_l`, `MagmaElementalSweepShare` of those), or `MagmaElementalSmashShare` of
+  the time a two-fisted **smash**; at the clip's `impact` the manager lands the blow (`TryTakeStrike`) on every target
+  `StrikeCatches` (the slam and smash round a point ahead, the sweep across its whole side) with its damage, a shove and
+  `burning`. A farther target with a clear line is **spat** at (`spit`; at its `release` `MagmaElementalSpitBolts`
+  ashcaller bolts fanned round the aimed one, `CaveMobManager.LaunchSpit`). The emerge and the melt are counted with the
+  attacks (`AttackVariants` 8, the melt variant 0, so a fresh count is down): a client's mirror plays every one from the
+  broadcast count and knows from it alone whether the body is down (its height, its gait). Nothing shoves it. Its model
+  and clips are described under "Modeled" in `entities.md`; its boss table `loot/magma_elemental.json` drops two
+  epic-or-better magmasteel pieces, ingots and volcanic keys.
 - **The fight** (`Simulation/Caves/VolcanoBoss`, built by `MobDirector` only where the world is authoritative, ticked right
   after the cave mobs) keeps no state of its own: it is summoned by its item, the `ember_heart` (a rare find in the dungeon's
   volcanic chests, guaranteed in one per volcano; see "Charred" under "Biomes"). A heart drop lying in an arena's lava
-  opening (`VolcanoArena.InOpening`: thrown in with Q, or dropped there) is taken and one tyrant rises from the opening's
-  center (`VolcanoArena.OpeningCell`), unless one already lives on that arena (a summoned one or a save's restored one: it
-  is saved like any cave mob), when the heart is left lying; every target leaving lets the cave manager's distance despawn
-  take it, and after a kill another heart summons it again. Under `MagmaTyrantSummonHealthShare` of its health the tyrant
-  calls in `MagmaTyrantSummonCount` cinder knights, once (`MagmaTyrant.HasSummoned`); they, like the tyrant, spawn
-  directly, so the platform's no-spawn rule is the spawner's alone. The platform's own locked chest
+  opening (`VolcanoArena.InOpening`: thrown in with Q, or dropped there) is taken and one elemental is spawned down in the
+  opening (`VolcanoArena.OpeningCell`), from which it emerges by itself, unless one already lives in that chamber (a
+  summoned one or a save's restored one: it is saved like any cave mob, and restores down), when the heart is left lying;
+  every target leaving lets the cave manager's distance despawn take it, and after a kill another heart summons it again.
+  The boss spawns directly, so the platform's no-spawn rule is the spawner's alone. The platform's own locked chest
   (`VolcanoArena.ChestCellOf`, the deepest tier) stands at an arm's tip facing the center. Plumbing as for the dungeon
-  kinds (the `EntityList` kind `MagmaTyrant`, protocol 72, the `spawn` op name `magma_tyrant`, DevStudio). Tests:
-  `VolcanoBossTests`; `visual-examples/volcano-shaft.json` throws a heart in (the `throw` op) and films it rising with its
-  bar.
-- Known gaps: the bolts, like the shards, are not on the wire; the tyrant's spawn and fall play no ritual or effects yet; the
-  numbers are first guesses; the tyrant is a placeholder for the planned lava boss.
+  kinds (the `EntityList` kind `MagmaElemental`, protocol 73, the `spawn` op name `magma_elemental`, DevStudio). Tests:
+  `VolcanoBossTests`, `MagmaElementalTests`; `visual-examples/volcano-shaft.json` throws a heart in (the `throw` op) and
+  films it rising with its bar.
+- Known gaps: the bolts, like the shards, are not on the wire; the molten parts do not glow (the entity pass has no
+  emissive path); the numbers are first guesses.
 
 ### Spiders
 

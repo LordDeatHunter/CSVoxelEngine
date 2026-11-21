@@ -4,6 +4,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Caves;
+using VoxelEngine.Tests.Entities.CaveMobs;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Volcanoes;
 using Xunit;
@@ -11,9 +12,9 @@ using Xunit;
 namespace VoxelEngine.Tests.Simulation.Caves;
 
 /// <summary>
-/// The volcano arena's boss fight, summoned by its item: an ember heart lying in the arena's lava opening is taken and
-/// raises exactly one tyrant; one anywhere else (on an arm, outside any volcano), or another while the tyrant lives, is
-/// left alone; after a kill another heart summons again; and the tyrant calls its knights in once at half health.
+/// The volcano boss's summoning by its item: an ember heart lying in the arena's lava opening is taken and raises exactly
+/// one Magma Elemental, down in the lava; one anywhere else (on an arm, outside any volcano), or another while the boss
+/// lives, is left alone; after a kill another heart summons again.
 /// </summary>
 [Collection("Worldgen seed")]
 public sealed class VolcanoBossTests
@@ -22,19 +23,19 @@ public sealed class VolcanoBossTests
 
     private static ushort Heart => ContentRegistry.RequireItem("ember_heart").Id;
 
-    private sealed record Arena(CaveMobManager Mobs, DropManager Drops, VolcanoBoss Boss, Vector3 Opening, VolcanoSite Site);
+    private sealed record Arena(CaveMobManager Mobs, DropManager Drops, VolcanoBoss Boss, Vector3 Opening);
 
     // The seed-1337 volcano's arena, its opening's center at the lava's surface
     private static Arena Build(VolcanoSite site)
     {
         var (x, y, z) = VolcanoArena.OpeningCell(site);
-        var mobs = new CaveMobManager(null, null, null, cinderKnightType: EntityRegistry.Require(CinderKnight.EntityName),
-            tyrantType: EntityRegistry.Require(MagmaTyrant.EntityName));
+        var mobs = new CaveMobManager(null, null, null,
+            elementalType: EntityRegistry.Require(MagmaElemental.EntityName));
         var drops = new DropManager();
-        return new Arena(mobs, drops, new VolcanoBoss(mobs, drops), new Vector3(x + 0.5f, y + 0.4f, z + 0.5f), site);
+        return new Arena(mobs, drops, new VolcanoBoss(mobs, drops), new Vector3(x + 0.5f, y + 0.4f, z + 0.5f));
     }
 
-    private static void WithSite(System.Action<VolcanoSite> test)
+    internal static void WithSite(System.Action<VolcanoSite> test)
     {
         var previousSeed = WorldSeed.Value;
         var previousProfile = WorldSeed.Profile;
@@ -51,20 +52,24 @@ public sealed class VolcanoBossTests
         }
     }
 
-    private static int Tyrants(Arena arena) => arena.Mobs.Mobs.Count(m => m is MagmaTyrant { Health: > 0 });
+    private static int Bosses(Arena arena) => arena.Mobs.Mobs.Count(m => m is MagmaElemental { Health: > 0 });
 
     private static int Hearts(Arena arena) => arena.Drops.Drops.Count(d => d.BlockId == Heart);
 
     [Fact]
-    public void AHeartInTheOpeningIsTakenAndRaisesExactlyOneTyrant() => WithSite(site =>
+    public void AHeartInTheOpeningIsTakenAndRaisesExactlyOneBossDownInTheLava() => WithSite(site =>
     {
         var arena = Build(site);
         arena.Drops.SpawnAt(Heart, arena.Opening);
         for (var frame = 0; frame < 5; frame++)
             arena.Boss.Update();
-        Assert.Equal(1, Tyrants(arena));
+        Assert.Equal(1, Bosses(arena));
         Assert.Equal(0, Hearts(arena));
-        Assert.True(arena.Mobs.Mobs.OfType<MagmaTyrant>().Single().IsBoss);
+        var boss = arena.Mobs.Mobs.OfType<MagmaElemental>().Single();
+        Assert.True(boss.IsBoss);
+        Assert.True(boss.IsSubmerged);
+        Assert.True(VolcanoArena.InOpening(site, MathUtils.FloorToInt(boss.Feet.X), MathUtils.FloorToInt(boss.Feet.Y),
+            MathUtils.FloorToInt(boss.Feet.Z)));
     });
 
     [Fact]
@@ -77,47 +82,27 @@ public sealed class VolcanoBossTests
         // Another item in the opening summons nothing either
         arena.Drops.SpawnAt(ContentRegistry.RequireItem("volcanic_key").Id, arena.Opening);
         arena.Boss.Update();
-        Assert.Equal(0, Tyrants(arena));
+        Assert.Equal(0, Bosses(arena));
         Assert.Equal(2, Hearts(arena));
     });
 
     [Fact]
-    public void WhileTheTyrantLivesAnotherHeartIsLeftAndAfterTheKillItSummonsAgain() => WithSite(site =>
+    public void WhileTheBossLivesAnotherHeartIsLeftAndAfterTheKillItSummonsAgain() => WithSite(site =>
     {
         var arena = Build(site);
         arena.Drops.SpawnAt(Heart, arena.Opening);
         arena.Boss.Update();
-        var tyrant = arena.Mobs.Mobs.OfType<MagmaTyrant>().Single();
+        var boss = arena.Mobs.Mobs.OfType<MagmaElemental>().Single();
 
         arena.Drops.SpawnAt(Heart, arena.Opening);
         arena.Boss.Update();
-        Assert.Equal(1, Tyrants(arena));
+        Assert.Equal(1, Bosses(arena));
         Assert.Equal(1, Hearts(arena));
 
-        tyrant.TakeDamage(tyrant.MaxHealth * 10);
+        MagmaElementalTests.Surface(boss);
+        boss.TakeDamage(boss.MaxHealth * 10);
         arena.Boss.Update();
-        Assert.Equal(1, Tyrants(arena));
+        Assert.Equal(1, Bosses(arena));
         Assert.Equal(0, Hearts(arena));
-    });
-
-    [Fact]
-    public void TheTyrantCallsItsKnightsInOnceAtHalfHealth() => WithSite(site =>
-    {
-        var arena = Build(site);
-        arena.Drops.SpawnAt(Heart, arena.Opening);
-        arena.Boss.Update();
-        var tyrant = arena.Mobs.Mobs.OfType<MagmaTyrant>().Single();
-        int Knights() => arena.Mobs.Mobs.Count(m => m is CinderKnight);
-
-        tyrant.TakeDamage(tyrant.MaxHealth / 4);
-        arena.Boss.Update();
-        Assert.Equal(0, Knights());
-
-        tyrant.TakeDamage(tyrant.MaxHealth / 2);
-        arena.Boss.Update();
-        var called = Knights();
-        Assert.True(called > 0);
-        arena.Boss.Update();
-        Assert.Equal(called, Knights());
     });
 }

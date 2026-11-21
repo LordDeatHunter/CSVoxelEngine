@@ -420,7 +420,7 @@ internal sealed class ClientMirror
         NetEntityKind.Scorpion => mob is Scorpion scorpion && scorpion.Tier == CaveDifficulty.Clamp((byte)entry.ItemId),
         NetEntityKind.CinderKnight => mob is CinderKnight knight && knight.Tier == CaveDifficulty.Clamp((byte)entry.ItemId),
         NetEntityKind.Ashcaller => mob is Ashcaller caller && caller.Tier == CaveDifficulty.Clamp((byte)entry.ItemId),
-        NetEntityKind.MagmaTyrant => mob is MagmaTyrant,
+        NetEntityKind.MagmaElemental => mob is MagmaElemental,
         _ => NetEntity.TryGetWildlife(entry.Kind, out var species) && mob is Animal animal && animal.Kind == species,
     };
 
@@ -463,7 +463,7 @@ internal sealed class ClientMirror
             NetEntityKind.Scorpion => _caveMobs?.Spawn(Scorpion.EntityName, entry.Position, (byte)entry.ItemId),
             NetEntityKind.CinderKnight => _caveMobs?.Spawn(CinderKnight.EntityName, entry.Position, (byte)entry.ItemId),
             NetEntityKind.Ashcaller => _caveMobs?.Spawn(Ashcaller.EntityName, entry.Position, (byte)entry.ItemId),
-            NetEntityKind.MagmaTyrant => _caveMobs?.Spawn(MagmaTyrant.EntityName, entry.Position, 0),
+            NetEntityKind.MagmaElemental => _caveMobs?.Spawn(MagmaElemental.EntityName, entry.Position, 0),
             // A wild animal's kind names its species
             _ => NetEntity.TryGetWildlife(entry.Kind, out var species)
                 ? _wildlife?.Spawn(WildlifeSpecies.NameOf(species), entry.Position)

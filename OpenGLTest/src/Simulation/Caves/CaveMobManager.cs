@@ -46,7 +46,7 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     private readonly EntityType? _scorpionType;
     private readonly EntityType? _cinderKnightType;
     private readonly EntityType? _ashcallerType;
-    private readonly EntityType? _tyrantType;
+    private readonly EntityType? _elementalType;
     private float _surfaceTimer;
     private float _desertTimer;
     private int _surfaceCursor;
@@ -81,10 +81,10 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     public CaveMobManager(EntityType? shardlingType, EntityType? sporelingType, EntityType? magmabornType,
         MobCaps? caps = null, EntityType? spiderType = null, EntityType? broodmotherType = null,
         EntityType? scorpionType = null, EntityType? cinderKnightType = null, EntityType? ashcallerType = null,
-        EntityType? tyrantType = null) : base(caps)
+        EntityType? elementalType = null) : base(caps)
     {
-        if (tyrantType != null) MagmaTyrant.ValidateContent(tyrantType);
-        _tyrantType = tyrantType;
+        if (elementalType != null) MagmaElemental.ValidateContent(elementalType);
+        _elementalType = elementalType;
         if (cinderKnightType != null) CinderKnight.ValidateContent(cinderKnightType);
         if (ashcallerType != null) Ashcaller.ValidateContent(ashcallerType);
         _cinderKnightType = cinderKnightType;
@@ -132,7 +132,9 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         : string.Equals(kind, Scorpion.EntityName, StringComparison.OrdinalIgnoreCase) ? ScorpionConfig.BodySize
         : string.Equals(kind, CinderKnight.EntityName, StringComparison.OrdinalIgnoreCase) ? MobConfig.CinderKnightHeight
         : string.Equals(kind, Ashcaller.EntityName, StringComparison.OrdinalIgnoreCase) ? MobConfig.AshcallerHeight
-        : string.Equals(kind, MagmaTyrant.EntityName, StringComparison.OrdinalIgnoreCase) ? MobConfig.MagmaTyrantHeight
+        // The elemental starts down in the lava, a puddle
+        : string.Equals(kind, MagmaElemental.EntityName, StringComparison.OrdinalIgnoreCase)
+            ? MobConfig.MagmaElementalSubmergedHeight
         : Spider.BodySizeOf(kind);
 
     /// <summary>
@@ -172,8 +174,8 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         if (_ashcallerType != null && string.Equals(kind, Ashcaller.EntityName, StringComparison.OrdinalIgnoreCase))
             return new Ashcaller(_ashcallerType, position, tier, spawnIn);
         // A boss: never scaled, whatever tier a save or a scenario hands it
-        if (_tyrantType != null && string.Equals(kind, MagmaTyrant.EntityName, StringComparison.OrdinalIgnoreCase))
-            return new MagmaTyrant(_tyrantType, position, 0, spawnIn);
+        if (_elementalType != null && string.Equals(kind, MagmaElemental.EntityName, StringComparison.OrdinalIgnoreCase))
+            return new MagmaElemental(_elementalType, position, 0);
         return null;
     }
 
@@ -203,17 +205,23 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     {
         switch (mob)
         {
-            case MagmaTyrant tyrant:
-                if (tyrant.TryTakeVolleyRelease(out var from, out var aimed))
-                    LaunchVolley(from, aimed);
-                if (!tyrant.TryTakeSlamImpact()) return;
+            case MagmaElemental elemental:
+                if (elemental.TryTakeSpitRelease(out var from, out var aimed))
+                    LaunchSpit(from, aimed);
+                if (!elemental.TryTakeStrike(out var blow, out var side)) return;
+                var damage = blow switch
+                {
+                    MagmaElemental.Strike.Smash => MobConfig.MagmaElementalSmashDamage,
+                    MagmaElemental.Strike.Sweep => MobConfig.MagmaElementalSweepDamage,
+                    _ => MobConfig.MagmaElementalSlamDamage,
+                };
                 for (var t = 0; t < targets.Count; t++)
                 {
                     var target = targets[t];
-                    if (target.IsImmune || !MagmaTyrant.InSlam(tyrant.Feet, target.Eye)) continue;
-                    Hit(target, MobConfig.MagmaTyrantSlamDamage, tyrant.Position, MobConfig.MagmaTyrantSlamKnockbackSpeed,
-                        MobConfig.MagmaTyrantSlamKnockbackLift, tyrant.Type.DisplayName);
-                    StatusEffects.Apply(target, BurningEffect, MobConfig.MagmaTyrantSlamBurnScale);
+                    if (target.IsImmune || !elemental.StrikeCatches(blow, side, target.Eye)) continue;
+                    Hit(target, damage, elemental.Position, MobConfig.MagmaElementalStrikeKnockbackSpeed,
+                        MobConfig.MagmaElementalStrikeKnockbackLift, elemental.Type.DisplayName);
+                    StatusEffects.Apply(target, BurningEffect, MobConfig.MagmaElementalStrikeBurnScale);
                 }
                 return;
 
@@ -295,22 +303,23 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         }
     }
 
-    // A tyrant's volley: the aimed bolt and its fan, turned about the vertical round it
-    private void LaunchVolley(Vector3 from, Vector3 aimed)
+    // An elemental's spit: the aimed bolt and its fan, turned about the vertical round it
+    private void LaunchSpit(Vector3 from, Vector3 aimed)
     {
-        const int bolts = MobConfig.MagmaTyrantVolleyBolts;
+        const int bolts = MobConfig.MagmaElementalSpitBolts;
         for (var i = 0; i < bolts; i++)
         {
-            var angle = (i - (bolts - 1) * 0.5f) * MobConfig.MagmaTyrantVolleySpreadDegrees * (MathF.PI / 180f);
+            var angle = (i - (bolts - 1) * 0.5f) * MobConfig.MagmaElementalSpitSpreadDegrees * (MathF.PI / 180f);
             var velocity = Vector3.Transform(aimed, Quaternion.CreateFromAxisAngle(Vector3.UnitY, angle));
-            _bolts.Launch(_boltItemId, from, velocity, MobConfig.MagmaTyrantBoltDamage);
+            _bolts.Launch(_boltItemId, from, velocity, MobConfig.MagmaElementalBoltDamage);
         }
     }
 
     /// <inheritdoc />
     protected override float ShoveSpeedOf(CaveMob mob) => mob switch
     {
-        MagmaTyrant => MobConfig.MagmaTyrantShoveSpeed,
+        // Rooted in the lava: nothing shoves it
+        MagmaElemental => 0f,
         MeleeBrute brute => brute.Tuning.ShoveSpeed,
         CaveCaster caster => caster.Tuning.ShoveSpeed,
         CrawlerMob crawler => crawler.ShoveSpeed,

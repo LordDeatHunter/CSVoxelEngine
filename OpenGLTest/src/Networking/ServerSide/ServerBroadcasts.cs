@@ -92,7 +92,7 @@ internal sealed class ServerBroadcasts
                 Scorpion => NetEntityKind.Scorpion,
                 CinderKnight => NetEntityKind.CinderKnight,
                 Ashcaller => NetEntityKind.Ashcaller,
-                MagmaTyrant => NetEntityKind.MagmaTyrant,
+                MagmaElemental => NetEntityKind.MagmaElemental,
                 Animal animal => NetEntity.KindOf(animal.Kind),
                 _ => NetEntityKind.Goblin,
             };

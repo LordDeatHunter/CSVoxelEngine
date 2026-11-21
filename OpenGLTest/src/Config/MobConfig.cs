@@ -582,39 +582,53 @@ public static class MobConfig
     public const float AshcallerBoltKnockbackSpeed = 2f;
     public const float AshcallerBoltBurnScale = 0.5f;
 
-    // The Magma Tyrant: the volcano dungeon's boss, rising from the arena's lava opening when an ember heart is thrown in
-    // (VolcanoBoss). Within MagmaTyrantSlamTriggerReach, off its cooldown, it slams: at the
-    // melee clip's "impact" every target within MagmaTyrantSlamRadius horizontally whose feet stand within
-    // MagmaTyrantSlamHeight of its own takes MagmaTyrantSlamDamage, a heavy shove and burning. Within
-    // MagmaTyrantVolleyRange with a clear line, off its own cooldown, it throws a volley: at the throw clip's "release"
-    // MagmaTyrantVolleyBolts magma bolts fanned MagmaTyrantVolleySpreadDegrees apart round the aimed one (the ashcaller's
-    // bolts: burning on a touch). Under MagmaTyrantSummonHealthShare of its health it calls in MagmaTyrantSummonCount
-    // cinder knights once, MagmaTyrantSummonSpreadBlocks to its sides. Its bar shows within MagmaTyrantBossBarRangeBlocks.
-    public const float MagmaTyrantHeight = 3.3f;
-    public const float MagmaTyrantHalfExtent = 0.9f;
-    public const float MagmaTyrantWalkSpeed = 2.4f;
-    public const float MagmaTyrantJumpSpeed = 9f;
-    public const float MagmaTyrantShoveSpeed = 0.4f;
-
-    public const float MagmaTyrantSlamTriggerReach = 4f;
-    public const float MagmaTyrantSlamRadius = 5f;
-    public const float MagmaTyrantSlamHeight = 2f;
-    public const int MagmaTyrantSlamDamage = 26;
-    public const float MagmaTyrantSlamCooldownSeconds = 2.6f;
-    public const float MagmaTyrantSlamKnockbackSpeed = 10f;
-    public const float MagmaTyrantSlamKnockbackLift = 6f;
-    public const float MagmaTyrantSlamBurnScale = 0.8f;
-    public const float MagmaTyrantVolleyRange = 18f;
-    public const float MagmaTyrantFirstVolleyDelaySeconds = 2f;
-    public const float MagmaTyrantVolleyCooldownSeconds = 4f;
-    public const int MagmaTyrantVolleyBolts = 5;
-    public const float MagmaTyrantVolleySpreadDegrees = 9f;
-    public const float MagmaTyrantBoltSpeed = 24f;
-    public const int MagmaTyrantBoltDamage = 12;
-    public const float MagmaTyrantSummonHealthShare = 0.5f;
-    public const int MagmaTyrantSummonCount = 2;
-    public const float MagmaTyrantSummonSpreadBlocks = 3f;
-    public const float MagmaTyrantBossBarRangeBlocks = 64f;
+    // The Magma Elemental: the volcano dungeon's boss, a living-magma column that lives in the chamber's lava pool
+    // (MagmaElemental, summoned by VolcanoBoss). Submerged it is a puddle MagmaElementalSubmergedHeight tall that takes no
+    // damage and glides MagmaElementalTravelSpeed through the lava to its next spot, at least
+    // MagmaElementalMinSubmergedSeconds under; MagmaElementalCenterChance of its spots are the platform's opening (where
+    // players on the ring reach it with melee), the rest random open lava at least MagmaElementalArmClearance off the
+    // arms. Surfaced it stands MagmaElementalHeight tall for MagmaElementalSurfacedMinSeconds..MaxSeconds (times
+    // MagmaElementalCenterStayFactor at the center), then melts back down. Up, a target within MagmaElementalMeleeReach
+    // horizontally is struck off MagmaElementalMeleeCooldownSeconds: a one-armed slam on the target's side, a sweep
+    // (MagmaElementalSweepShare of the one-armed strikes) or, MagmaElementalSmashShare of the time, a two-fisted smash;
+    // each lands at its clip's "impact" on every target within its reach (the slam and smash in front, within
+    // MagmaElementalSlamRadius / SmashRadius of a point MagmaElementalStrikeAhead out; the sweep across the whole side,
+    // within the melee reach), between MagmaElementalStrikeBelow under and MagmaElementalStrikeAbove over the lava, with its
+    // damage, a shove and burning. Farther, within MagmaElementalSpitRange with a clear line off
+    // MagmaElementalSpitCooldownSeconds, it spits MagmaElementalSpitBolts magma bolts fanned MagmaElementalSpitSpreadDegrees
+    // apart (the ashcaller's bolts: burning on a touch). Its bar shows within MagmaElementalBossBarRangeBlocks.
+    public const float MagmaElementalHeight = 6f;
+    public const float MagmaElementalSubmergedHeight = 0.8f;
+    public const float MagmaElementalHalfExtent = 1.6f;
+    public const float MagmaElementalTravelSpeed = 7f;
+    public const float MagmaElementalMinSubmergedSeconds = 1.5f;
+    public const float MagmaElementalCenterChance = 0.3f;
+    public const float MagmaElementalArmClearance = 2.5f;
+    public const float MagmaElementalSurfacedMinSeconds = 7f;
+    public const float MagmaElementalSurfacedMaxSeconds = 11f;
+    public const float MagmaElementalCenterStayFactor = 1.5f;
+    public const float MagmaElementalMeleeReach = 7f;
+    public const float MagmaElementalMeleeCooldownSeconds = 0.8f;
+    public const float MagmaElementalSweepShare = 0.4f;
+    public const float MagmaElementalSmashShare = 0.25f;
+    public const float MagmaElementalStrikeAhead = 3.5f;
+    public const float MagmaElementalSlamRadius = 3f;
+    public const float MagmaElementalSmashRadius = 4f;
+    public const float MagmaElementalStrikeBelow = 1f;
+    public const float MagmaElementalStrikeAbove = 7f;
+    public const int MagmaElementalSlamDamage = 18;
+    public const int MagmaElementalSweepDamage = 12;
+    public const int MagmaElementalSmashDamage = 28;
+    public const float MagmaElementalStrikeKnockbackSpeed = 9f;
+    public const float MagmaElementalStrikeKnockbackLift = 5f;
+    public const float MagmaElementalStrikeBurnScale = 0.8f;
+    public const float MagmaElementalSpitRange = 30f;
+    public const float MagmaElementalSpitCooldownSeconds = 3.5f;
+    public const int MagmaElementalSpitBolts = 3;
+    public const float MagmaElementalSpitSpreadDegrees = 10f;
+    public const float MagmaElementalBoltSpeed = 22f;
+    public const int MagmaElementalBoltDamage = 12;
+    public const float MagmaElementalBossBarRangeBlocks = 64f;
 
     // --- Skeletons (SkeletonManager, Skeleton; the battle tower) ---
     // Raised only by the tower's bone piles (a forced spawn with the floor's tier), never by a ring, half of them

@@ -304,8 +304,8 @@ target stands lower (`LedgeCautionTests`).
 ### Modeled, not wired
 
 Some entities have an entity file, a Blockbench model and clips but **no class, spawn rule, loot or wire kind**: they
-load and show in DevStudio's ENTITIES tab, and nothing in the game raises them (the crab; the
-corpse bloom, the centipede and the sea life have since been wired). The first three were built in
+load and show in DevStudio's ENTITIES tab, and nothing in the game raises them (the crab; the Magma Elemental, the
+corpse bloom, the centipede and the sea life have since been wired; their models are still described here). The first three were built in
 Blockbench through its MCP plugin (no generator, the skin embedded; `USER_TODO.md`), face -Z, stand on y = 0 and have
 no rest rotations, so parts the clips fold lie flat along an axis.
 - **Crab** (`crab.json`, hp 14; `plans/TODO.md` `P-61`): the beach's neutral mob, about one block across. `Body`
@@ -314,6 +314,16 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   along X with a `...Lower` child, so they can be clip-driven or solved. Clips: `idle`, `walk` (forward), `scuttle`
   (sideways toward +X; play it backwards to go the other way), `pinch` with `impact`, `threaten` (a loop: claws up,
   the body reared), `hurt` and `death`. Only `idle`, `walk`, `scuttle` and `death` key the legs.
+- **Magma Elemental** (`MagmaElemental`, `magma_elemental.json`, hp 900, immune to `burning`, `lavaProof`): the volcano
+  dungeon's living-magma boss (see "Volcano dungeon mobs" in `realm-mobs.md`), about 6 blocks tall, legless: a column that
+  flares into a molten puddle, a hunched chest, a head that is mostly mouth and two long arms. y = 0 is the lava
+  surface. Top-level `Pool` (the puddle, with `Bubble1..4`) stays on the surface while top-level `Body` rises, sinks and
+  squashes; under it `Base` > `Waist` > `Chest` > (`Crest`, `Head` > `Jaw`, `DripL/R`, `ArmL/R` > `ArmLowerL/R` >
+  `HandL/R`), the arms lying flat along X. Clips: `idle`, `emerge` (events `surface`, `roar`; ends in the idle pose),
+  `submerge` (the melt, event `gone`, holds the submerged pose), `pool` (the submerged loop, only the puddle shows: the
+  pose `submerge` ends in and `emerge` starts from, so melt, travel and resurface chain without a pop), `slam_r`/`slam_l`
+  and `sweep_r`/`sweep_l` (one arm, `impact`), `smash` (both fists, `impact`), `spit` (`release`), `hurt` (starts and
+  ends at the identity) and `death` (melts into the puddle, which shrinks away; event `gone`). There is no `walk`.
 - **Corpse Bloom** (`CorpseBloom`, `corpse_bloom.json`, hp 45): the jungle's rooted poison plant, a wildlife species that never
   moves. Shut on its `closed` loop until a player is within `BloomWakeRangeBlocks` (it opens to `idle`, and shuts again
   `BloomCloseDelaySeconds` after the last one left; the open bit rides `Animal.Posture` so a mirror matches); with a clear

@@ -133,7 +133,7 @@ pickaxe and axe sprites and the ore tile are committed art; the three heads and 
 `tools/generate-vulcanite-sprites.py` (USER_TODO.md).
 
 **Magmasteel** is the volcano dungeon's tier (after the battle tower), worked on the same anvil with no new mechanic.
-`magmasteel_ingot` is never smelted or crafted: it only comes out of the dungeon (its locked chests and the Magma Tyrant).
+`magmasteel_ingot` is never smelted or crafted: it only comes out of the dungeon (its locked chests and the Magma Elemental).
 It forges into the five pieces of the `magmasteel` set (`sets/magmasteel.json`: cap, tunic, pants, boots, gloves, rare,
 every piece more armor than iron's, the tunic immune to burning) and into `magmasteel_sword_head`, `_axe_head` and
 `_pickaxe_head`, hafted like iron's into `magmasteel_sword` and the axe and pickaxe (power 4, in the `pickaxe`/`axe` tags,

@@ -3,20 +3,19 @@
 Writes, under OpenGLTest/assets:
   models/entity/cinder_knight.bbmodel + cinder_knight.png    the shaft's armored brute (a burning haymaker)
   models/entity/ashcaller.bbmodel + ashcaller.png            the shaft's caster (lobs magma bolts)
-  models/entity/magma_tyrant.bbmodel + magma_tyrant.png      the arena's boss (a slam and a bolt volley)
 
-Only these six files: the cave mobs' generator (tools/generate-cave-mob-models.py) is loaded for its painters and
+Only these four files: the cave mobs' generator (tools/generate-cave-mob-models.py) is loaded for its painters and
 clips and is never run here, since some of its committed skins were edited by hand. The rig, UV, PNG, JSON and clip
 machinery is the hell mobs' generator's underneath. No randomness and no image library: every shade comes from a
 small hand-picked palette by an integer hash of the texel, so re-running reproduces every file byte for byte.
 Run from the repo root:
-    python -I tools/generate-volcano-mob-models.py           (writes the six files)
+    python -I tools/generate-volcano-mob-models.py           (writes the four files)
     python -I tools/generate-volcano-mob-models.py --check   (exit 1 if any file differs)
 
 Rig contract (EntityContract.RequireHumanoid): both carry Torso, Head, ArmL, ArmR, LegL and LegR, Head and the arms
 nested under Torso and the legs at the top level, facing -Z, 16 px = 1 block, feet on y = 0. The cinder knight
-wears the magmaborn's clips (its "melee" carries "impact"), the ashcaller the shardling's (its "throw" carries
-"release"), and the tyrant both: the magmaborn's set (its slam is the "melee") plus the shardling's "throw" (its volley).
+wears the magmaborn's clips (its "melee" carries "impact") and the ashcaller the shardling's (its "throw" carries
+"release").
 The clips turn the limbs about their pivots, so they fit any rig of the same groups.
 """
 import importlib.util
@@ -81,39 +80,9 @@ ASHCALLER = {
 }
 
 
-MAGMA_TYRANT = {
-    "name": "magma_tyrant",
-    "uuid": 0xb8,
-    "skin": 128,
-    "origins": {"Torso": (0, 18, 0), "Head": (0, 40, -1), "ArmR": (15, 38, 0), "ArmL": (-15, 38, 0),
-                "LegR": (6, 18, 0), "LegL": (-6, 18, 0)},
-    "cubes": [
-        ("torso", "Torso", (-12, 18, -6), (12, 41, 6),
-         cracked(paletted((PLATE_DEEP, PLATE_DARK, PLATE_DEEP), 61), EMBER, EMBER_HOT, 62)),
-        ("mantle", "Torso", (-14, 35, -7), (14, 42, 7), cracked(paletted((ASH_DEEP, ASH_DARK), 63), EMBER, EMBER_HOT, 64)),
-        ("head", "Head", (-5, 39, -10), (5, 48, 0),
-         faced(paletted((PLATE_DARK, PLATE_DEEP), 65), EMBER_HOT, 3, (1, 2, 3, 6, 7, 8), mouth=EMBER)),
-        ("horn_right", "Head", (4, 46, -6), (6, 53, -3), paletted((ASH, ASH_DARK), 66)),
-        ("horn_left", "Head", (-6, 46, -6), (-4, 53, -3), paletted((ASH, ASH_DARK), 66)),
-        ("arm_right", "ArmR", (12, 17, -4), (19, 38, 4), cracked(paletted((PLATE_DARK, PLATE_DEEP), 67), EMBER, EMBER_HOT, 68)),
-        ("fist_right", "ArmR", (11, 8, -5), (20, 17, 5), cracked(paletted((PLATE_DEEP, ASH_DEEP), 69), EMBER, EMBER_HOT, 70)),
-        ("arm_left", "ArmL", (-19, 17, -4), (-12, 38, 4), cracked(paletted((PLATE_DARK, PLATE_DEEP), 67), EMBER, EMBER_HOT, 68)),
-        ("fist_left", "ArmL", (-20, 8, -5), (-11, 17, 5), cracked(paletted((PLATE_DEEP, ASH_DEEP), 69), EMBER, EMBER_HOT, 70)),
-        ("leg_right", "LegR", (1, 0, -5), (11, 18, 5), cracked(paletted((PLATE_DEEP, ASH_DEEP), 71), EMBER, EMBER_HOT, 72)),
-        ("leg_left", "LegL", (-11, 0, -5), (-1, 18, 5), cracked(paletted((PLATE_DEEP, ASH_DEEP), 71), EMBER, EMBER_HOT, 72)),
-    ],
-}
-
-
-def tyrant_clips():
-    # The magmaborn's set, its haymaker the slam, plus the shardling's throw as the bolt volley
-    return cave.magmaborn_clips() + [clip for clip in cave.shardling_clips() if clip.name == "throw"]
-
-
 def outputs():
     files = []
-    for rig, clips in ((CINDER_KNIGHT, cave.magmaborn_clips()), (ASHCALLER, cave.shardling_clips()),
-                       (MAGMA_TYRANT, tyrant_clips())):
+    for rig, clips in ((CINDER_KNIGHT, cave.magmaborn_clips()), (ASHCALLER, cave.shardling_clips())):
         text = hell.inline_number_arrays(json.dumps(hell.project(rig, clips), indent=4)) + "\n"
         files.append((os.path.join(hell.ENTITY_DIR, rig["name"] + ".bbmodel"), text.encode("utf-8"), True))
         files.append((os.path.join(hell.ENTITY_DIR, rig["name"] + ".png"), hell.skin(rig), False))

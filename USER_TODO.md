@@ -383,10 +383,14 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   hood with glowing eyes, ember hands). Made by `tools/generate-volcano-mob-models.py`. Keep the humanoid groups, the clip
   names (`idle`, `walk`, `throw`, `hurt`, `death`, `spawn`) and the `release` event on `throw`
   (`Ashcaller.ValidateContent`), and the `.bbmodel`'s UV layout.
-- [ ] **Magma Tyrant** — `magma_tyrant.bbmodel` and `magma_tyrant.png` (128x128 skin, small palette: black plate cracked
-  with embers, an ash mantle and horns, an ember face). Made by `tools/generate-volcano-mob-models.py`. Keep the humanoid
-  groups, the clip names (`idle`, `walk`, `melee`, `throw`, `hurt`, `death`, `spawn`), the `impact` event on `melee` (the
-  slam) and the `release` event on `throw` (the volley) (`MagmaTyrant.ValidateContent`), and the `.bbmodel`'s UV layout.
+- [ ] **Magma Elemental** — `magma_elemental.bbmodel` (the volcano dungeon's boss: a legless, 6-block
+  living-magma torso with a toothed maw and two long clawed arms rising out of a molten puddle; 512x256 skin in 9 flat
+  colors: a 4-step crust ramp, a 4-step molten ramp and a white-yellow for the throat, eyes and hottest core). Built and
+  saved in Blockbench 5 through its MCP plugin (no generator in the repo, the skin embedded): edit it in Blockbench.
+  The group, clip and event names to keep are in `docs/agents/entities.md` "Modeled, not wired" and
+  `MagmaElemental.ValidateContent`. No rest
+  rotations (the arms lie flat along X and every clip poses them), per-face UVs. The molten parts do not glow: the
+  entity pass has no emissive path yet.
 
 ## UI
 

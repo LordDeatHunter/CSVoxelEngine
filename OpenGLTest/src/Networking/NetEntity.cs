@@ -48,7 +48,7 @@ public enum NetEntityKind : byte
     // The volcano dungeon's kinds, clear of the crawlers
     CinderKnight = 72,
     Ashcaller = 73,
-    MagmaTyrant = 74,
+    MagmaElemental = 75,
 }
 
 /// <summary>
@@ -90,7 +90,7 @@ public readonly record struct NetEntity(NetEntityKind Kind, int Id, Vector3 Posi
             or NetEntityKind.Galeraptor or NetEntityKind.Cloudgolem or NetEntityKind.Sandworm or NetEntityKind.Skeleton
             or NetEntityKind.SkeletonKing or NetEntityKind.Shardling or NetEntityKind.Sporeling or NetEntityKind.Magmaborn
             or NetEntityKind.Spider or NetEntityKind.SpiderBroodmother or NetEntityKind.Scorpion
-            or NetEntityKind.CinderKnight or NetEntityKind.Ashcaller or NetEntityKind.MagmaTyrant
+            or NetEntityKind.CinderKnight or NetEntityKind.Ashcaller or NetEntityKind.MagmaElemental
         || TryGetWildlife(kind, out _);
 
     /// <summary>The entry kind of a wild animal of <paramref name="species"/>.</summary>
