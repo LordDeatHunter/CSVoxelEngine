@@ -36,6 +36,14 @@ water, so `sky-fragment.glsl` fades the dome under the horizon to the level-ray 
 seabed. `visual-examples/underwater-view.json` (`VOXEL_TIME=147`) frames the sea level in four
 directions, up and down, and a pond; `UnderwaterViewTests` holds the rules.
 
+**Underwater ambience.** `Particles/UnderwaterAmbience` (run from `AmbientEffects.UpdateBubbles`, so never on a
+server) fills the water around a submerged eye through the bubble billboards (`BubbleProfile`: `Exhale`,
+`Vent`, `Mote`): marine snow, faint sinking motes spawned in a box around the eye at a rate scaled by
+`Camera.EyeOpenWater` (none in a pond), and vents, one hashed column per `ParticleConfig.VentCellBlocks` cell
+at `VentChance` (a pure hash of cell and seed, `TryGetVent`), each in reach letting a stream of faster,
+longer-lived bubbles off the first solid cell under the water there. Cosmetic: no block, no wire
+(`UnderwaterAmbienceTests`).
+
 **Deep-water darkness.** The underwater fog darkens and loses red the deeper the eye is below its
 own water surface: `RenderManager.BeginFrame` reads the depth as `Camera.EyeWaterSurfaceY` minus the
 eye (`RenderEye`) while the eye is in water and not lava, and `ApplyFrameUniformsTo` uploads

@@ -142,7 +142,7 @@ public static class ParticleConfig
     // --- Exhaled bubbles (BubbleParticleSystem + BubbleParticleRenderer) ---
     // Small billboards rising off the player's mouth while the eye is submerged, popping
     // at the water surface. One batched billboard draw covers all of them.
-    public const int BubbleParticleMax = 128;
+    public const int BubbleParticleMax = 640;
     public const float BubblePerSecond = 1f;
     public const float BubbleLifetime = 4f;
     public const float BubbleRise = 0.1f;
@@ -157,6 +157,28 @@ public static class ParticleConfig
     public const int SwimStrokeBubbleCount = 4;
     public const float SwimStrokeBubbleForward = 0.4f;
     public const float SwimStrokeBubbleSpread = 0.15f;
+
+    // --- Underwater ambience (UnderwaterAmbience, drawn as bubbles) ---
+    // Marine snow: faint specks around a submerged eye in open water. This many live at full open
+    // water, spawned inside a box of this half-extent around the eye, sinking and drifting slowly.
+    public const int MoteCount = 260;
+    public const float MoteRadius = 14f;
+    public const float MoteSize = 0.07f;
+    public const float MoteLifetime = 9f;
+    public const float MoteSink = 0.12f;
+    public const float MoteWobble = 0.35f;
+    public const float MoteOpacity = 0.7f;
+    // Sea-floor vents: a hashed share of these cells holds one, and each within reach of the eye
+    // lets a stream of bubbles off the floor under it. The floor is searched this far below the eye.
+    public const int VentCellBlocks = 24;
+    public const float VentChance = 0.3f;
+    public const float VentReach = 44f;
+    public const int VentFloorSearch = 56;
+    public const float VentBubblesPerSecond = 5f;
+    public const float VentBubbleSize = 0.14f;
+    public const float VentBubbleLifetime = 7f;
+    public const float VentBubbleRise = 2.6f;
+    public const float VentBubbleOpacity = 0.85f;
 
     // --- Water ripples (RippleSystem, rule WaterRipple, wave RippleWave, upload RippleField) ---
     // A wave packet spreads over the water top wherever a body crosses the surface (the splash

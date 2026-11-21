@@ -314,13 +314,15 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       BlockDebris.cs           # one chunk of mining debris: a small cube textured as the block it broke off from
       BlockDebrisSystem.cs     # owns the live mining debris: small textured cubes chipped off
                                #   on every mining hit plus a bigger burst when the block breaks
-      BubbleParticle.cs        # one exhaled bubble: a small billboard that rises off the player's mouth while the eye is submerged
+      BubbleParticle.cs        # one underwater billboard of a BubbleProfile (exhaled bubble, vent bubble, mote): rises or sinks, wobbles, pops at the surface
+      BubbleProfile.cs         # the look and motion of one bubble family: Exhale, Vent, Mote
       BubbleParticleRenderer.cs # draws every live BubbleParticle as a camera-facing billboard in one dynamic draw
       Footprints/              # the footprints walkers leave on soft ground
         FootprintRules.cs      # GL-free: a print's alpha over its life (hold, then fade) and its quad's corners
         FootprintSystem.cs     # the live prints (one per Footsteps footfall, capped, aged, dropped with their block)
         FootprintRenderer.cs   # draws them as flat dark quads on the ground (footprint-*.glsl, footprint.png)
-      BubbleParticleSystem.cs  # live exhaled bubbles: spawns them at the player's mouth while the eye is submerged
+      BubbleParticleSystem.cs  # live underwater billboards: the exhale at the player's mouth, swim-stroke bursts, and what UnderwaterAmbience adds
+      UnderwaterAmbience.cs    # marine snow around a submerged eye (by open water) and bubble streams off hashed sea-floor vents
       DebrisLook.cs            # what a BlockDebris chip looks like, i.e. which cached cube BlockCubeCache draws it with
       FireParticle.cs          # one fire particle: an ember, a smoke puff, a steam puff or a floor-conquered pulse mote
       FloorConqueredEffects.cs # World component: the clear jingle and the shockwave shells pulsing out of a conquered battle-tower floor

@@ -5,9 +5,10 @@ using VoxelEngine.Chunks;
 namespace VoxelEngine.Particles;
 
 /// <summary>
-/// One exhaled bubble: a small billboard that rises off the player's mouth while the eye
-/// is submerged, wobbles sideways as it climbs, and pops the moment it reaches the water
-/// surface (or when its time runs out). Pure CPU state; drawn batched by
+/// One underwater billboard of a <see cref="BubbleProfile"/>: by default an exhaled bubble that
+/// rises off the player's mouth while the eye is submerged, wobbles sideways as it climbs, and
+/// pops the moment it reaches the water surface (or when its time runs out); a vent bubble and a
+/// mote of marine snow move by the same rules. Pure CPU state; drawn batched by
 /// <see cref="BubbleParticleRenderer"/>. Main thread only, like every other entity.
 /// </summary>
 public sealed class BubbleParticle
@@ -25,7 +26,7 @@ public sealed class BubbleParticle
             var fadeOut = 1f - MathUtils.Clamp01(
                 (_age - (_lifetime - ParticleConfig.BubbleFadeSeconds))
                 / ParticleConfig.BubbleFadeSeconds);
-            return MathF.Min(fadeIn, fadeOut);
+            return MathF.Min(fadeIn, fadeOut) * _opacity;
         }
     }
 
@@ -35,24 +36,32 @@ public sealed class BubbleParticle
     private float _age;
     private readonly float _lifetime;
     private readonly float _grow;
+    private readonly float _rise;
+    private readonly float _opacity;
     private readonly float _wobblePhase;
     private readonly float _wobbleFreq;
     private readonly float _wobbleAmp;
 
-    public BubbleParticle(Vector3 position, Random? random = null)
+    public BubbleParticle(Vector3 position, Random? random = null) : this(position, BubbleProfile.Exhale, random)
+    {
+    }
+
+    public BubbleParticle(Vector3 position, in BubbleProfile profile, Random? random = null)
     {
         var rng = random ?? Random.Shared;
         Position = position;
-        Size = ParticleConfig.BubbleSize * (0.7f + 0.6f * rng.NextSingle());
-        _lifetime = ParticleConfig.BubbleLifetime * (0.7f + 0.6f * rng.NextSingle());
-        _grow = ParticleConfig.BubbleGrow;
+        Size = profile.Size * (0.7f + 0.6f * rng.NextSingle());
+        _lifetime = profile.Lifetime * (0.7f + 0.6f * rng.NextSingle());
+        _grow = profile.Grow;
+        _rise = profile.Rise;
+        _opacity = profile.Opacity;
         _velocity = new Vector3(
-            (rng.NextSingle() * 2f - 1f) * 0.2f,
-            ParticleConfig.BubbleRise * (0.8f + 0.4f * rng.NextSingle()),
-            (rng.NextSingle() * 2f - 1f) * 0.2f);
+            (rng.NextSingle() * 2f - 1f) * 0.2f * profile.Wobble,
+            profile.Rise * (0.8f + 0.4f * rng.NextSingle()),
+            (rng.NextSingle() * 2f - 1f) * 0.2f * profile.Wobble);
         _wobblePhase = rng.NextSingle() * MathF.Tau;
         _wobbleFreq = 2f + rng.NextSingle() * 2f;
-        _wobbleAmp = 0.25f + rng.NextSingle() * 0.25f;
+        _wobbleAmp = (0.25f + rng.NextSingle() * 0.25f) * profile.Wobble;
     }
 
     /// <summary>
@@ -72,9 +81,7 @@ public sealed class BubbleParticle
             return false;
         }
 
-        _velocity.Y = MathUtils.Damp(_velocity.Y,
-            ParticleConfig.BubbleRise,
-            ParticleConfig.BubbleDrag, deltaTime);
+        _velocity.Y = MathUtils.Damp(_velocity.Y, _rise, ParticleConfig.BubbleDrag, deltaTime);
 
         Position += _velocity * deltaTime;
         Position += new Vector3(

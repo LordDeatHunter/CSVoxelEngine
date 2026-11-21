@@ -7,9 +7,10 @@ using VoxelEngine.Player;
 namespace VoxelEngine.Particles;
 
 /// <summary>
-/// Live exhaled bubbles: spawns them at the player's mouth while the eye is submerged, lets out a
-/// burst from the head on each swim stroke, and advances every bubble until it pops at the surface
-/// or times out. Main thread only.
+/// Live underwater billboards: spawns exhaled bubbles at the player's mouth while the eye is
+/// submerged, lets out a burst from the head on each swim stroke, takes the vent bubbles and motes
+/// <see cref="UnderwaterAmbience"/> emits, and advances every one until it pops at the surface or
+/// times out. Main thread only.
 /// </summary>
 public sealed class BubbleParticleSystem
 {
@@ -98,8 +99,8 @@ public sealed class BubbleParticleSystem
         Add(new BubbleParticle(mouth + jitter, rng));
     }
 
-    // At the cap the oldest bubble makes room, so the newest are always the ones shown
-    private void Add(BubbleParticle bubble)
+    /// <summary>Adds one particle; at the cap the oldest makes room, so the newest are always the ones shown.</summary>
+    internal void Add(BubbleParticle bubble)
     {
         if (_particles.Count >= ParticleConfig.BubbleParticleMax)
             _particles.RemoveAt(0);

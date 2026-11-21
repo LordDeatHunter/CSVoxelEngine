@@ -33,6 +33,7 @@ internal sealed class AmbientEffects
     private readonly FireParticleSystem _fire;
     private readonly FireParticleSystem _torchFire;
     private readonly BubbleParticleSystem _bubbles;
+    private readonly UnderwaterAmbience _underwater = new();
     private readonly BlockDebrisSystem _debris;
     private readonly DropManager _dropManager;
     private readonly FallingBlockManager _falling;
@@ -445,7 +446,8 @@ internal sealed class AmbientEffects
 
     /// <summary>
     /// The local player's bubbles: the steady exhale while the eye is under, plus a burst from the
-    /// head on each swim stroke (not in lava). Cosmetic, so singleplayer and a client run it and a
+    /// head on each swim stroke (not in lava), and the water column's own life around the eye
+    /// (<see cref="UnderwaterAmbience"/>: marine snow and vent streams). Cosmetic, so singleplayer and a client run it and a
     /// server, whose hovering camera is nobody, does not.
     /// </summary>
     internal void UpdateBubbles(float deltaTime)
@@ -454,6 +456,8 @@ internal sealed class AmbientEffects
             return;
         _bubbles.TrackSwimStrokes(Camera.SwimStrokeCount, Camera.Position,
             Vector3Utils.FromYawPitch(Camera.PlayerYaw, 0f), Camera.IsEyeInWater && !Camera.IsEyeInLava);
+        _underwater.Update(deltaTime, Camera.RenderEye, Camera.IsEyeInWater && !Camera.IsEyeInLava,
+            Camera.EyeOpenWater, _chunkManager, _bubbles);
         _bubbles.Update(deltaTime, Camera.RenderEye, Camera.ViewDirection, Camera.IsEyeInWater, _chunkManager);
     }
 
