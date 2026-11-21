@@ -61,8 +61,8 @@ torso) checked at startup (`Hellbrute.ValidateContent`, `Cinderwitch.ValidateCon
   falls back to its locomotion when the clip ends. Its events are never consumed there: the blows, bolts and
   shockwaves stay the server's. `RealmMobMirrorTests`, `NetEntityCodecTests` (the entry codec,
   `NetEntityCodec`, the server's writer and the client's reader).
-- Known gaps: the bolts, like the goblin stones, are not on the wire (a client sees only their damage and
-  the burning); a goblin's mirror still shows no throw or melee clip; the casters walk.
+- Known gaps: a goblin's mirror still shows no throw or melee clip; the casters walk. (The bolts, like every projectile,
+  reach clients as `EntityList` entries: see "Projectiles" in `multiplayer.md`.)
 
 ### Flying mobs
 
@@ -203,8 +203,8 @@ under the torso) checked at startup (each kind's `ValidateContent` over `EntityC
   `GameServerTests.CaveMobsReachTheClientsEntityListByKindAndAMirrorKeepsItsTierPool`. `visual-examples/cave-mobs.json`
   (`VOXEL_TIME=147`) films each kind at its biome's spot.
 - A client's mirror plays the cast and the blows with the server (see "A mirror's attack clip" under "Hell mobs").
-- Known gaps: the shards, like goblin stones and hell bolts, are not on the wire (a client sees only the damage and the
-  chill); cave mobs are not drawn in the water mirror; the burst and blows hit players only; the numbers are first guesses.
+- Known gaps: cave mobs are not drawn in the water mirror; the burst and blows hit players only; the numbers are first
+  guesses. (The shards, webs, spits and bolts reach clients like every projectile, see `multiplayer.md`.)
 
 ### Volcano dungeon mobs
 
@@ -269,8 +269,7 @@ painters and clips: the knight wears the magmaborn's, the ashcaller the shardlin
   kinds (the `EntityList` kind `MagmaElemental`, protocol 73, the `spawn` op name `magma_elemental`, DevStudio). Tests:
   `VolcanoBossTests`, `MagmaElementalTests`; `visual-examples/volcano-shaft.json` throws a heart in (the `throw` op) and
   films it rising with its bar.
-- Known gaps: the bolts, like the shards, are not on the wire; the molten parts do not glow (the entity pass has no
-  emissive path); the numbers are first guesses.
+- Known gaps: the molten parts do not glow (the entity pass has no emissive path); the numbers are first guesses.
 
 ### Spiders
 

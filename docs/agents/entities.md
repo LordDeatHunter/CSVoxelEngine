@@ -20,7 +20,7 @@ holds: `{ "item", "part", "display" }`, a pure item drawn from its own extruded 
 variant has the group; `EntityType.HeldItemId`/`HeldPart`/`HeldTransform` carry it and `EntityType.HeldMatrix` is the one
 world matrix the entity pass (`MobPasses.DrawRigParts`), the shadow casters (`ShadowPass.DrawRigCaster`) and DevStudio's
 entity preview draw it with (the skeleton warrior's copper dagger). `ContentRegistry.Load` parses them into
-`EntityType`s published on `EntityRegistry` (`RequireEntity`/`TryGet`), and parses each entity's
+`EntityType`s published on `EntityRegistry` (`Require`/`TryGet`), and parses each entity's
 `.bbmodel` once, GL-free, into `EntityType.Model` (a `BbmodelData`: parts, skin pixels and animation
 clips). The entity, the renderer and DevStudio all share that one parse. A broken entity model
 therefore fails content load, and with it every test through `TestContent`. Entity models reuse
@@ -266,7 +266,7 @@ a goblin inside `GoblinDodgeConeDegrees` and within `GoblinDodgeRangeBlocks` mak
 the line while the aim holds, its side fixed at spawn (`GoblinManager.IsAimedAt`, `Goblin.Decide`;
 `GoblinDodgeTests`). **Pack alert**: a goblin that notices a player alerts every other goblin within
 `GoblinPackAlertRadiusBlocks`, which skip their first-throw delay so the pack throws together
-(`Goblin.TakeJustNoticed`/`AlertPack`, `GoblinPackAlertAround`; `GoblinPackAlertTests`). **Pack
+(`Goblin.TakeJustNoticed`/`AlertPack`, `GoblinManager.AlertPackAround`; `GoblinPackAlertTests`). **Pack
 spawning**: a ring spawn rolls one to `GoblinPackMaxSize` goblins, the rest landing within
 `GoblinPackSpawnRadiusBlocks` of the found cell, each re-checked against the shared natural cap
 (`GoblinManager.TryFindPackMate`; `GoblinPackSpawnTests`). **Torches**: a spawn may carry up to

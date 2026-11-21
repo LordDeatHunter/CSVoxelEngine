@@ -269,7 +269,7 @@ respawn), `PlayerList` (id, name, eye, yaw, pitch, flags), `WorldIntent` (a clie
 accepted), `BlockCorrection` (sequence id, then the authoritative cells around the intent's target),
 `ChunkRequest`/`ChunkData` and `ColumnRequest`/`ColumnTerrain` (the streamed world,
 `ChunkNetCodec`; a column answer is the whole `ColumnTerrain`, `EncodeColumn`), `LodRegionRequest`/`LodRegionBegin`/`LodRegionPage`/`LodRegionComplete`/`LodRegionAck` (one bounded streamed far region, `LodNetCodec` and `LodTransfer`),
-`EntityList` (the live mobs, drops, primed TNT and falling blocks, `NetEntity`), `StationState` (the campfires, querns, kilns and
+`EntityList` (the live mobs, drops, primed TNT, falling blocks and, since version 74, every airborne projectile, `NetEntity`), `StationState` (the campfires, querns, kilns and
 cast molds, `StationNetCodec`, then the smithing stations, the towers and, since version 38, the cells of the chests at
 least one player has open, `ChestLids.WriteNet`, which is what swings a chest's lid for everyone), `BlockChanges` (a batch of server cell changes, `NetCellChange`)
 and `SoundEvents` (the world sounds made near a player, `SoundEventCodec`; see "World sounds" below)
@@ -733,6 +733,13 @@ draws both through the usual `_tntManager.Primed`/`_falling.Falling` lists. A cl
 (the cells it leaves arrive as `BlockChanges`); `UpdateClient` only burns the TNT fuse down
 locally (`TntManager.AnimateMirrors`) so the flash keeps its pace between snapshots, and a
 mirrored falling cube still blocks the client's placement prediction (`OverlapsAny`).
+**Projectiles** (`NetEntityKind.Projectile`: every entry of `World.Projectiles`, the server's draw list of mobs' missiles,
+players' throws and the Skeleton King's shrapnel, with its item, velocity and thrower's player id, `ThrownProjectile.ThrowerId`,
+0 for a mob's) become client mirrors too (`ClientMirror.ApplyNetworkProjectiles`, reconciled by id, `MirrorSetState`; a
+client skips its own throws, which it already draws as a cosmetic copy), flown on along their velocity between snapshots
+(`AdvanceProjectiles`, never hitting anything: the server bills the hits) and drawn with the client's own throws
+(`ThrowAction.RefreshProjectiles`); `NetworkEntitySyncTests` and
+`GameServerTests.AThrowReachesTheOtherClientsEntityListTaggedWithItsThrower` hold it.
 `NetworkEntitySyncTests.PrimedTntAndFallingBlocksMirrorFromASnapshot` locks the mirrors down and
 `GameServerTests.APrimedTntReachesTheClientsEntityList` the broadcast.
 `ApplyNetworkBlockChanges` writes raw, then rebuilds
@@ -860,10 +867,10 @@ locally and the completed `Use` intent is taken on trust, so a modified client c
 instantly; a third-person placement may land on a
 face other than the one the client predicted (any face of the hit cell turned toward the eye is
 accepted) and is then corrected; a correction covers the 3x3x3 cells around the named cell, so a
-prediction outside it waits for the journal; projectiles and toppling trees are not in
+prediction outside it waits for the journal; toppling trees are not in
 `EntityList` (their cells still sync via `BlockChanges`, and a client never fakes them locally, so
-a felled tree shows as cells changing rather than as a toppling entity; a client's own throw is
-drawn as a cosmetic copy only); the primed TNT and falling-block mirrors update at the entity
+a felled tree shows as cells changing rather than as a toppling entity); a client's own throw is drawn from its
+cosmetic copy, not the server's, so a throw the server refuses still flies on that client; the primed TNT and falling-block mirrors update at the entity
 cadence without interpolation (a falling cube steps at 10 Hz; only the TNT flash animates
 locally) and never physically shove the client's player (`Camera.PushOutOf` runs only in the full
 `Update`); station mirrors update at the entity cadence (10 Hz); every player is named "Player",

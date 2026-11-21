@@ -84,8 +84,8 @@ share `MobConfig.SkeletonHeight` as their body box.
   role) and `SkeletonManagerTests.OrdinarySpawnsAreHalfArchersAndHalfWarriorsEachOfItsOwnKind`.
   `visual-examples/skeletons.json` (`VOXEL_TIME=147`) films them idle, shooting and raking in an open forest clearing;
   `visual-examples/skeleton-vantage.json` (same time) films an archer stepping out from behind a stone pillar to shoot.
-- Known gaps: the arrows, like the goblin stones and hell bolts, are not on the wire (a client sees only the damage);
-  skeletons are not drawn in the water mirror.
+- Known gaps: skeletons are not drawn in the water mirror. (The arrows reach clients like every projectile, see
+  `multiplayer.md`.)
 
 ### Battle tower
 
@@ -304,8 +304,7 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
   `WorldLifecycleTests`, `NetworkEntitySyncTests` and `UndeadStrikeTests`, `VisualScenarioTests.AnAltarStepParsesItsCell`
   and the loopback `GameServerTests.AClientRaisesTheSkeletonKingFromAClearedTowersAltar` and
   `ASealedAltarRaisesNothingForAClient`.
-- **Known gaps (BT-6)**: the king's bones and slam shards, like every mob missile, are not on the wire (a client sees only
-  the damage); the
+- **Known gaps (BT-6)**: the
   king is not drawn in the water mirror; a ritual's remaining time is not saved (it restarts); tower chunks saved before
   BT-6 keep an air altar cell, so that tower's altar cannot be clicked; the king's numbers are first guesses.
 - **Collapse (BT-8)**: once the king is killed the tower falls into a ruin. `TowerManager.Update` polls
