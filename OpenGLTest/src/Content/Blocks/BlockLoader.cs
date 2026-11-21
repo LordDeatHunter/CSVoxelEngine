@@ -133,6 +133,7 @@ internal static class BlockLoader
 
         var ground = BlockFieldRules.ParseGroundTraits(definition, fluid, path);
         var material = BlockSchemaParser.ParseMaterial(definition.Material, path);
+        var emissive = BlockSchemaParser.ParseEmissive(definition.Emissive, path);
         var hardness = BlockFieldRules.ParseHardness(definition, path);
         var (requiresTool, tools) = BlockFieldRules.ParseTools(definition, path);
 
@@ -178,6 +179,7 @@ internal static class BlockLoader
             Translucent = definition.Translucent ?? false,
             Sway = definition.Sway ?? false,
             Material = material,
+            Emissive = emissive,
             LightEmission = emission,
             LightColorSlot = lightColorSlot,
             NaturalLight = definition.Light?.Natural ?? false,

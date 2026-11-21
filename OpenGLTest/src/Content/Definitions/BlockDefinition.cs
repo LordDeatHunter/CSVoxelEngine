@@ -324,6 +324,12 @@ public sealed class BlockDefinition
     /// every block but the ores.</summary>
     public MaterialDefinition? Material { get; set; }
 
+    /// <summary>How strongly the block's textures glow on their own (bloom and a self-lit add, not
+    /// voxel light - that is <see cref="Light"/>): a bare strength for every face tile, or
+    /// <c>{"strength": s, "tiles": [names]}</c> for only those tiles. The per-texel mask is
+    /// <c>assets/textures/blocks_emissive/&lt;tile&gt;.png</c>; a tile with none glows whole.</summary>
+    public JsonElement Emissive { get; set; }
+
     /// <summary>Fluid tuning; only legal on a block with <see cref="Fluid"/>. Omitted means
     /// water behavior: every tick, full 7-block range, infinite sources, never hardens.</summary>
     public FlowDefinition? Flow { get; set; }

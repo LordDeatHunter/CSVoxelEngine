@@ -23,6 +23,53 @@ internal static class BlockSchemaParser
     /// range-checked here rather than clamped in the shader, so a typo names its file at startup
     /// instead of quietly rendering wrong.
     /// </summary>
+    /// <summary>
+    /// Reads a block's <c>emissive</c>: a bare strength (<c>1.5</c>) that lights every face tile, or
+    /// <c>{"strength": 1.5, "tiles": ["..."]}</c> naming the tiles that glow (checked against the block's
+    /// faces once the atlas is known, in <see cref="TileMaterials.Build"/>). Null when omitted.
+    /// </summary>
+    internal static BlockEmissive? ParseEmissive(JsonElement element, string path)
+    {
+        switch (element.ValueKind)
+        {
+            case JsonValueKind.Undefined or JsonValueKind.Null:
+                return null;
+            case JsonValueKind.Number:
+                return new BlockEmissive(ParseEmissiveStrength(element.GetDouble(), path), null);
+            case JsonValueKind.Object:
+                if (!element.TryGetProperty("strength", out var strength) || strength.ValueKind != JsonValueKind.Number)
+                    throw new InvalidOperationException($"Block '{path}' has an emissive object without a numeric 'strength'.");
+                string[]? tiles = null;
+                if (element.TryGetProperty("tiles", out var list))
+                {
+                    if (list.ValueKind != JsonValueKind.Array || list.GetArrayLength() == 0)
+                        throw new InvalidOperationException($"Block '{path}' has emissive.tiles that is not a non-empty array of tile names.");
+                    tiles = [.. list.EnumerateArray().Select(t => t.ValueKind == JsonValueKind.String && t.GetString() is { Length: > 0 } s
+                        ? s
+                        : throw new InvalidOperationException($"Block '{path}' has an emissive tile that is not a tile name."))];
+                }
+                foreach (var property in element.EnumerateObject())
+                {
+                    if (property.Name is not ("strength" or "tiles"))
+                        throw new InvalidOperationException($"Block '{path}' has an unknown emissive field '{property.Name}'.");
+                }
+                return new BlockEmissive(ParseEmissiveStrength(strength.GetDouble(), path), tiles);
+            default:
+                throw new InvalidOperationException(
+                    $"Block '{path}' has emissive {element}; expected a strength or {{\"strength\", \"tiles\"}}.");
+        }
+    }
+
+    /// <summary>One emissive strength (a block's, an item's or an entity's): above 0 and at most
+    /// <see cref="BlockEmissive.MaxStrength"/>, or the load fails naming <paramref name="path"/>.</summary>
+    internal static float ParseEmissiveStrength(double value, string path)
+    {
+        if (!double.IsFinite(value) || value <= 0 || value > BlockEmissive.MaxStrength)
+            throw new InvalidOperationException(
+                $"'{path}' has emissive strength {value}; expected above 0 and at most {BlockEmissive.MaxStrength}.");
+        return (float)value;
+    }
+
     internal static TileMaterial? ParseMaterial(BlockDefinition.MaterialDefinition? definition, string path)
     {
         if (definition == null) return null;

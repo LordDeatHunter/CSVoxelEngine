@@ -4,6 +4,7 @@
   // (crystal does not bend), dropping nothing. Tile is committed art.
   "name": "Crystal Leaves",
   "model": { "parent": "block/cube_all", "textures": { "all": "crystal_leaves" } },
+  "emissive": 0.5,
   "hardness": 1,
   "movementSpeed": 0.5,
   "cutout": true,

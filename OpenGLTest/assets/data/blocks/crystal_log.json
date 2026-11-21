@@ -6,6 +6,7 @@
     "parent": "block/cube_column",
     "textures": { "end": "crystal_log_top", "side": "crystal_log_side" }
   },
+  "emissive": 1.0,
   "hardness": 18,
   "renderer": "tree_wood",
   // Placed upright on a floor or ceiling, or lying out of the wall it is placed against

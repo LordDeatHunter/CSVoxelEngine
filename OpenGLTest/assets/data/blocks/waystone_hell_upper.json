@@ -5,6 +5,7 @@
   // registry keys the waystone by the lower half's cell. Its runes glow like the lower half's.
   "name": "Ember Waystone",
   "model": { "parent": "block/waystone_upper", "textures": { "stone": "waystone_hell_stone", "runes": "waystone_hell_runes_upper" } },
+  "emissive": { "strength": 1.5, "tiles": ["waystone_hell_runes_upper"] },
   "hardness": 30,
   "sfx": "hit_rock",
   "requiresTool": true,

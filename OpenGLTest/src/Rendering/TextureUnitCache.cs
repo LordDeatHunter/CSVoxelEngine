@@ -82,6 +82,11 @@ internal sealed class TextureUnitCache
         return true;
     }
 
+    /// <summary>The texture the cache believes is bound to <paramref name="unit"/>, or 0 when that is
+    /// unknown (an untracked unit, or one not bound since the last <see cref="Invalidate"/>).</summary>
+    internal uint BoundTexture(int unit) =>
+        (uint)unit < TrackedUnits && _targets[unit] != -1 ? _textures[unit] : 0;
+
     /// <summary>Forgets everything: every unit's binding and the active unit itself.</summary>
     internal void Invalidate()
     {

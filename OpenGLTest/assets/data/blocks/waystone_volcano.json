@@ -6,6 +6,7 @@
   // tools/generate-volcano-waystone-textures.py (USER_TODO.md).
   "name": "Volcanic Waystone",
   "model": { "parent": "block/waystone", "textures": { "stone": "waystone_volcano_stone", "runes": "waystone_volcano_runes" } },
+  "emissive": { "strength": 1.5, "tiles": ["waystone_volcano_runes"] },
   "upperHalf": "block/waystone_volcano_upper",
   "hardness": 30,
   "sfx": "hit_rock",

@@ -4,6 +4,7 @@
   // committed art.
   "name": "Glow Fern",
   "model": { "parent": "block/cross", "textures": { "cross": "glow_fern" } },
+  "emissive": 0.8,
   "hardness": 0,
   "solid": false,
   "occludes": false,

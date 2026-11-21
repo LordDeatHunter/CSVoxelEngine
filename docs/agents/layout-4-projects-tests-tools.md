@@ -91,7 +91,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Post/                      # bloom, biome grade, contact AO, eye adaptation, godrays, sun dazzle, lens flare, underwater wobble
     Sky/                       # aurora, silver lining, moon, moonlight, sky palette, stars, glare, wind, the cave
                                #   biome atmosphere (CaveClimateTests)
-    Surfaces/                  # forcefield, glass, grass, ice, lava, leaf and ore twins, the snow sparkle shader term
+    Surfaces/                  # emissive, forcefield, glass, grass, ice, lava, leaf and ore twins, the snow sparkle shader term
     Water/                     # deep-water fog, the waterline fresnel, sun glitter, the shore foam shader term
   Entities/                    # the Mob base and the shared mob rules (caps, targets, notice, interest, fall,
                                #   lava, ledge, loot, body separation), clips and the animator, drops, projectiles,
@@ -286,6 +286,8 @@ tools/                                # asset generators: models, animation clip
   generate-volcanic-key-sprite.py     # deterministic placeholder sprite of the volcanic key (hell script's PNG code); USER_TODO.md; --check
   generate-bloom-scenario.py          # writes visual-examples/bloom.json: a setblock-built obsidian stage in the sky holding
                                       #   the lights, glowing plants, emissive blocks, lava and a waystone, with bloom on/off shots
+  generate-emissive-masks.py          # the placeholder emissive masks (blocks_emissive/, items_emissive/), each picked from
+                                      #   its texture's own texels by a rule (warm, bright, vivid, bluish); USER_TODO.md; --check
   generate-ember-heart-sprite.py      # deterministic placeholder sprite of the ember heart, the volcano boss's summoning item;
                                       #   USER_TODO.md; --check
   generate-volcano-waystone-textures.py # the volcanic waystone's tiles, recolored from the committed deep waystone's (read

@@ -1,5 +1,6 @@
 {
   "name": "Blue Lamp",
   "model": { "parent": "block/cube_all", "textures": { "all": "lantern_lit" } },
+  "emissive": 0.9,
   "light": { "emission": 15, "color": [110, 170, 255] }
 }

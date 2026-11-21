@@ -283,6 +283,27 @@ would share it.
 - [ ] **Jade ore** — `jade_ore.png`, the fungal caves' exclusive ore (pale green).
 - [ ] **Cinnabar ore** — `cinnabar_ore.png`, the magma-touched deep's exclusive ore (red).
 
+### Emissive masks
+
+Under `OpenGLTest/assets/textures/blocks_emissive/`, one per glowing tile, same name and size as the
+tile (32x32): white where the texel glows, black where it does not (the engine reads the red channel,
+so grays dim a texel's glow). All picked from the tile's own texels by a rule in
+`tools/generate-emissive-masks.py` (bright and warm for flames and cracks, a hue for gems and glyphs):
+re-running puts them back (`--check` compares), so remove a hand-painted mask's entry from that
+generator's `MASKS`. A tile that glows whole needs no mask (glow fern, fungal glow, ember crystal,
+crystal leaves); how strongly each glows is the block's `emissive` JSON.
+
+- [ ] **Torch flame** — `torch.png` (the flame texels of the torch sheet).
+- [ ] **Lamp panes** — `lantern_lit.png` (the lamp and the blue lamp share it).
+- [ ] **Glow mushroom cap** — `glow_mushroom.png`.
+- [ ] **Glow moss and fungal cap specks** — `glow_moss.png`, `fungal_cap.png`.
+- [ ] **Ember bloom head** — `ember_bloom.png`.
+- [ ] **Crystal shards and streaks** — `crystal_block.png`, `crystal_log_side.png`, `crystal_log_top.png`.
+- [ ] **Magma cracks** — `magma_block.png`.
+- [ ] **Tower altar gems** — `tower_altar_top.png`.
+- [ ] **Waystone glyphs** — `waystone_<realm>_runes.png` and `waystone_<realm>_runes_upper.png` for the
+  surface, hell, sky, underground and volcano waystones.
+
 ## Entity models
 
 Paths are under `OpenGLTest/assets/models/entity/`. Every model is a Blockbench `.bbmodel` with its

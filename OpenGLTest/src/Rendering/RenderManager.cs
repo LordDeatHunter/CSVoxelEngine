@@ -80,6 +80,14 @@ public class RenderManager : IDisposable
     /// the scene depth while its pyramid is built (unbound again straight after) and the pyramid itself.
     /// Nothing else binds them.</summary>
     internal const int HizDepthUnit = 10, HizPyramidUnit = 11;
+
+    /// <summary>Texture unit of the block atlas's emissive masks (<see cref="emissiveAtlas"/>), bound ONCE in
+    /// <see cref="LoadResources"/> like the cloud-shadow map; nothing else binds it.</summary>
+    private const int EmissiveAtlasUnit = 12;
+
+    /// <summary>Texture unit of the per-draw emissive mask (an item sprite's or an entity skin's), bound by
+    /// <see cref="SetDrawUniforms"/> when the draw's unit-0 texture has one (<see cref="EmissiveTextures"/>).</summary>
+    private const int EmissiveMaskUnit = 13;
     private Shader chunkShader;
     private Shader chunkShadowShader;
     private Shader treeShader;
@@ -133,6 +141,14 @@ public class RenderManager : IDisposable
     private uint textureAtlas;
     /// <summary>Index-parallel to <see cref="textureAtlas"/>: per-tile normal + metallic mask.</summary>
     private uint materialAtlas;
+    /// <summary>Index-parallel to <see cref="textureAtlas"/>: per-tile emissive mask (red channel).</summary>
+    private uint emissiveAtlas;
+    // The emissive source the plain world program was last told (uEmissiveMode), and the mask bound
+    // for it, so SetDrawUniforms only writes them when a draw changes them
+    private int _drawEmissiveMode = -1;
+    private uint _drawEmissiveMask;
+    private int _locEmissiveMode;
+    private int _locEmissiveStrength;
     /// <summary>Per-tile (metallic, roughness, normalStrength) for the world shader, at
     /// <see cref="MaterialSsboBinding"/>. Zero while no tile is reflective.</summary>
     private uint materialSsbo;
@@ -481,6 +497,9 @@ public class RenderManager : IDisposable
         TextureAtlas.ApplyCutoutMips(gl, textureAtlas, BlockType.CutoutTiles(), LightingConfig.AlphaCutoff);
         // After the bake, because the material table is keyed by the tiles the bake resolves.
         materialAtlas = TextureAtlas.BuildMaterial(gl, "assets/textures/blocks_material");
+        emissiveAtlas = TextureAtlas.BuildEmissive(gl, "assets/textures/blocks_emissive");
+        // Bound once for good (see EmissiveAtlasUnit); DSA, so the active unit is untouched
+        gl.BindTextureUnit(EmissiveAtlasUnit, emissiveAtlas);
         CreateMaterialBuffer();
 
         worldShader = new Shader(gl, vs, fs);
@@ -519,6 +538,8 @@ public class RenderManager : IDisposable
         _locEntitySun = worldShader.GetUniformLocation("uEntitySun");
         _locEntityBlock = worldShader.GetUniformLocation("uEntityBlock");
         _locEntityTint = worldShader.GetUniformLocation("uEntityTint");
+        _locEmissiveMode = worldShader.GetUniformLocation("uEmissiveMode");
+        _locEmissiveStrength = worldShader.GetUniformLocation("uEmissiveStrength");
         _locFlash = worldShader.GetUniformLocation("uFlash");
         _locHitFlash = worldShader.GetUniformLocation("uHitFlash");
         _locStatusTint = worldShader.GetUniformLocation("uStatusTint");
@@ -647,7 +668,7 @@ public class RenderManager : IDisposable
     /// </summary>
     private unsafe void CreateMaterialBuffer()
     {
-        if (!TileMaterials.AnyReflective) return;
+        if (!TileMaterials.AnyMaterial) return;
 
         var data = TileMaterials.ToBufferData();
         materialSsbo = gl.GenBuffer();
@@ -683,6 +704,9 @@ public class RenderManager : IDisposable
         program.SetUniform("uSceneColor", 3);
         program.SetUniform("uSceneDepth", 4);
         program.SetUniform("uMaterialAtlas", MaterialUnit);
+        program.SetUniform("uEmissiveAtlas", EmissiveAtlasUnit);
+        program.SetUniform("uEmissiveMask", EmissiveMaskUnit);
+        program.SetUniform("uEmissiveMode", 1);
         program.SetUniform("uCloudShadowMap", CloudShadowUnit);
         program.SetUniform("uCloudHeight", SkyConfig.CloudHeight);
         program.SetUniform("uCloudField", SkyConfig.CloudFieldSize);
@@ -1092,6 +1116,37 @@ public class RenderManager : IDisposable
         worldShader.SetUniform(_locEntitySun, light.Sun);
         worldShader.SetUniform(_locEntityBlock, light.Block);
         worldShader.SetUniform(_locEntityTint, (int)light.Tint);
+        SetDrawEmissive();
+    }
+
+    /// <summary>
+    /// What glows in the coming plain-program draw (the shader's <c>uEmissiveMode</c>), read off the
+    /// texture bound on unit 0, so no draw site has to say: the block atlas means the tile table (a
+    /// falling block, a drop, a held block), a texture registered in <see cref="EmissiveTextures"/> (an
+    /// item sprite, an entity skin) means its own mask on <see cref="EmissiveMaskUnit"/>, and anything
+    /// else, or a unit 0 the cache no longer knows, means nothing.
+    /// </summary>
+    private void SetDrawEmissive()
+    {
+        var bound = Units.BoundTexture(0);
+        var mode = 0;
+        if (bound != 0 && bound == textureAtlas)
+        {
+            mode = 1;
+        }
+        else if (bound != 0 && EmissiveTextures.TryGet(bound, out var mask, out var strength))
+        {
+            mode = 2;
+            if (mask != _drawEmissiveMask)
+            {
+                gl.BindTextureUnit(EmissiveMaskUnit, mask);
+                _drawEmissiveMask = mask;
+            }
+            worldShader.SetUniform(_locEmissiveStrength, strength);
+        }
+        if (mode == _drawEmissiveMode) return;
+        worldShader.SetUniform(_locEmissiveMode, mode);
+        _drawEmissiveMode = mode;
     }
 
     /// <summary>The world light at <paramref name="world"/>, read from <see cref="LightSource"/>.</summary>

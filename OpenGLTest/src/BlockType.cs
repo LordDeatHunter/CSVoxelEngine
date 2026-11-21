@@ -340,6 +340,13 @@ public sealed record BlockType
     /// </summary>
     public TileMaterial? Material { get; init; }
 
+    /// <summary>
+    /// How strongly the block's textures glow on their own, and on which tiles, or null for a block
+    /// that does not glow. Like <see cref="Material"/> the renderer never reads it per block:
+    /// <see cref="TileMaterials"/> folds it into the per-tile table at bake time.
+    /// </summary>
+    public BlockEmissive? Emissive { get; init; }
+
     /// <summary>Light this block emits, 0-15.</summary>
     public byte LightEmission { get; init; }
 
@@ -681,9 +688,7 @@ public sealed record BlockType
         foreach (var type in ById)
         {
             if (type is not { Cutout: true }) continue;
-            if (type.BakedModel is { } model)
-                foreach (var quad in model.Quads) tiles.Add(quad.Tile);
-            foreach (var tile in type.FaceTiles) tiles.Add(tile);
+            tiles.UnionWith(type.WornTiles());
         }
 
         // An overlay is alpha-tested wherever it is drawn, and a cutout block's replacement tile
@@ -696,6 +701,15 @@ public sealed record BlockType
                     tiles.Add(bt.Tinted[f]);
         }
         return [.. tiles];
+    }
+
+    /// <summary>Every atlas tile the block is drawn with: its baked model's quads and its face tiles
+    /// (a model block's are not all among its <see cref="FaceTiles"/>). May repeat a tile.</summary>
+    public IEnumerable<ushort> WornTiles()
+    {
+        if (BakedModel is { } model)
+            foreach (var quad in model.Quads) yield return quad.Tile;
+        foreach (var tile in FaceTiles) yield return tile;
     }
 
     /// <summary>Tile of the +Y face; shorthand the procedural emitters read.</summary>

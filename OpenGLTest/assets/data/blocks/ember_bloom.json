@@ -4,6 +4,7 @@
   // Tile is committed art.
   "name": "Ember Bloom",
   "model": { "parent": "block/cross", "textures": { "cross": "ember_bloom" } },
+  "emissive": 2.0,
   "hardness": 0,
   "solid": false,
   "occludes": false,

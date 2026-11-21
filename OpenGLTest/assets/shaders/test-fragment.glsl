@@ -45,6 +45,17 @@ uniform sampler2DArray uMaterialAtlas;
 // Entries in the tile-material buffer below, and the switch for the whole reflective path:
 // it stays 0 wherever that buffer is not bound (DevStudio), so the buffer is never read.
 uniform int uMaterialCount;
+// Emissive textures (EmissiveTerm is the twin): what glows, picked per draw by uEmissiveMode -
+// 0 nothing, 1 the tile table (the tile's strength in uTileMaterials[layer].w, its mask in
+// uEmissiveAtlas, index-parallel to uTextureAtlas, red channel), 2 this draw's own mask
+// (uEmissiveMask, layer 0, red channel) at uEmissiveStrength: an item sprite or an entity skin.
+// RenderManager.SetDrawUniforms picks it from what is bound on unit 0; the chunk program is
+// always 1. A glowing texel adds its color times mask times strength, unlit, and writes it to
+// the glow buffer.
+uniform sampler2DArray uEmissiveAtlas;
+uniform sampler2DArray uEmissiveMask;
+uniform int uEmissiveMode;
+uniform float uEmissiveStrength;
 uniform float uOreSpecScale;  // SurfaceShadingConfig.OreSpecLinearScale
 // Ore twinkle (OreTwinkle is the twin): the flash strength (0, the default, switches it off), the
 // share of texels that twinkle at all, the min/max flashes per second, the flash's half-width in
@@ -1331,6 +1342,30 @@ void main() {
     // dome. Water fragments always take the full distance: a wave crest stands above the plane.
     // The hand-over rises over the first block above the surface, so what sits in the waterline
     // with no water face over it (an ice lid, a bank's lip) still fogs.
+    // Emissive texels glow on their own: their color times the mask times the strength is added
+    // whatever the light, and is the fragment's glow (EmissiveTerm.Emit). Never on water or lava,
+    // whose surfaces compose their own light above.
+#ifdef CHUNK_DRAW
+    const int emissiveMode = 1;
+#else
+    int emissiveMode = uEmissiveMode;
+#endif
+    if (!isWater && emissiveMode != 0) {
+        float strength = 0.0;
+        float mask = 0.0;
+        if (emissiveMode == 1) {
+            if (uMaterialCount > 0 && int(fLayer) < uMaterialCount) {
+                strength = uTileMaterials[fLayer].w;
+                if (strength > 0.0) mask = texture(uEmissiveAtlas, vec3(fTexCoord, float(fLayer))).r;
+            }
+        } else {
+            strength = uEmissiveStrength;
+            mask = texture(uEmissiveMask, vec3(fTexCoord, 0.0)).r;
+        }
+        vec3 glow = texColor.rgb * (mask * strength);
+        col += glow;
+        emit += glow;
+    }
     vec3 fogDir = (fWorldPos - uCameraPos) / max(dist, 1e-4);
     float wetDist = dist;
     if (uUnderwater > 0.0 && !isWater && fWorldPos.y > uEyeSurfaceY) {

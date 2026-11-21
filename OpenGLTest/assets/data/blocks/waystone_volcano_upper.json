@@ -3,6 +3,7 @@
   // half's twin: never held, dropping nothing of its own, and a right-click opens the waystone below it.
   "name": "Volcanic Waystone",
   "model": { "parent": "block/waystone_upper", "textures": { "stone": "waystone_volcano_stone", "runes": "waystone_volcano_runes_upper" } },
+  "emissive": { "strength": 1.5, "tiles": ["waystone_volcano_runes_upper"] },
   "hardness": 30,
   "sfx": "hit_rock",
   "requiresTool": true,

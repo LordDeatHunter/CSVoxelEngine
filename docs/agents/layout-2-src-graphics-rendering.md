@@ -6,6 +6,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
     Graphics/                  # GL resource wrappers: Mesh, Shader, textures and the atlases,
                                #   the block/item mesh caches, cutout mips, tile materials
       BlockCubeCache.cs        # lazily built cube meshes, one per block type, always the whole object (`WholeModel`, GL-free: a two-cell block's halves stacked, a multiblock's volume, fitted to one cell; `GetLookAt` spins it about its visual center)
+      BlockEmissive.cs         # a block's emissive JSON: strength and the optional tile filter (TileMaterials spreads it)
       CutoutMipmap.cs          # GL-free coverage-preserving mip chain for cutout tiles (alpha rescaled per level)
       ItemMeshCache.cs         # lazily built extruded-sprite meshes plus their GL textures, one per Item, and the held-model mesh of a 3D item (TryGetShape)
       Mesh.cs                  # an indexed triangle mesh in the shared Vertex layout
@@ -13,9 +14,11 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   an optional defines prefix (the CHUNK_DRAW variants); CreateCompute builds a
                                #   compute program (the Hi-Z build and cull)
       TextureAtlas.cs          # loads the individual block textures in
-                               #   assets/textures/blocks/*.png into one TEXTURE_2D_ARRAY at startup
+                               #   assets/textures/blocks/*.png into one TEXTURE_2D_ARRAY at startup, and the
+                               #   index-parallel material and emissive-mask arrays (BuildMaterial, BuildEmissive)
       TextureLoader.cs         # uploads textures for the shared Vertex layout
-      TileMaterials.cs         # the per-atlas-layer material table the world fragment shader indexes by fLayer
+      TileMaterials.cs         # the per-atlas-layer material table the world fragment shader indexes by fLayer:
+                               #   metallic, roughness, normal strength and emissive strength
     Interaction/               # GL-free block interaction rules: raycast, mining, combat, placement, support,
                                #   doors and tall blocks, multiblocks, the selection outline, chat commands;
                                #   and the World components that run them for a player: block edits,
@@ -443,6 +446,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   WorldRenderer, GPU timing, the texture-unit cache, shadow cascades, reflection reuse
       ChunkOcclusionCuller.cs  # the opaque pass's Hi-Z occlusion cull: the pyramid texture, the build and cull compute
                                #   programs (hiz-build-compute.glsl, hiz-cull-compute.glsl), Cull between segments
+      EmissiveTextures.cs      # which item sprites and entity skins glow: texture -> (mask, strength), read by
+                               #   RenderManager.SetDrawUniforms off the draw's unit-0 binding
       FarShadowReuse.cs        # the GL-free gate behind the far cascade's reuse: re-render on no map, the moonlight
                                #   handover, a key-light turn, a re-center, eye depth along the light, age or a caster
                                #   geometry change (LightingConfig.FarShadowReuse*); visual-examples/far-shadow.json

@@ -639,6 +639,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                       #   one slice per file, at startup), item sprites, crosshair
   assets/textures/blocks/             # block tiles, one TEXTURE_2D_ARRAY slice per file in sorted name order
   assets/textures/blocks_material/    # index-parallel normal/metallic tiles (the material atlas); only the ores
+  assets/textures/blocks_emissive/    # index-parallel emissive masks (red = glows) of the glowing tiles; no file glows whole
   assets/textures/items/              # item sprites
   assets/textures/environment/        # sun, moon and the break-progress frames
   assets/textures/particles/          # particle sprites (bubble)

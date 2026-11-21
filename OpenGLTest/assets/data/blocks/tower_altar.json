@@ -9,6 +9,7 @@
     "parent": "block/cube_bottom_top",
     "textures": { "top": "tower_altar_top", "bottom": "stone_bricks", "side": "stone_bricks" }
   },
+  "emissive": { "strength": 1.5, "tiles": ["tower_altar_top"] },
   "light": { "emission": 7 },
   "sfx": "hit_rock",
   "hasItem": false,

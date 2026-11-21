@@ -391,6 +391,22 @@ other light. The strength is the **Bloom** setting (`GameSettings.Bloom`, defaul
 run at `VOXEL_TIME` 1494 and 147) builds an obsidian stage in the sky with `setblock` and films it with
 the scenario `bloom` op toggling the setting for before/after pairs.
 
+**Emissive textures.** A glowing texel adds its own linear color times its mask times a strength to the
+lit color, whatever light falls on it, and the same amount is its glow (`test-fragment.glsl`, just before
+the fog; twin `EmissiveTerm`, `EmissiveTermTests`); never on water or lava, whose own glow is above. The
+source is `uEmissiveMode`: **1** the tile table, the chunk program's only mode - the tile's strength is the
+fourth float of its `uTileMaterials` entry (`TileMaterial.Emissive`, from the block's `emissive` JSON, see
+"The material atlas") and its mask the same slice of `uEmissiveAtlas` (`TextureAtlas.BuildEmissive` over
+`assets/textures/blocks_emissive/`, red channel, a tile with no file all white; bound once on unit 12);
+**2** a draw's own mask (`uEmissiveMask` on unit 13, layer 0) at `uEmissiveStrength`; **0** nothing. The
+plain program's mode is picked by `RenderManager.SetDrawUniforms` (`SetDrawEmissive`) from what the
+texture-unit cache knows is bound on unit 0: the block atlas means 1 (a falling block, a drop, a held
+block), a texture registered in `EmissiveTextures` (an item sprite, an entity skin) means 2, anything else
+or an unknown binding 0, so no draw site has to say whether what it draws glows. The masks are placeholders
+from `tools/generate-emissive-masks.py` (USER_TODO.md). Glowing now: torch flames, lamp panes, the glow
+mushroom, fern and moss, the fungal glow and cap, the ember bloom and crystal, crystal leaves, blocks and
+log streaks, magma, the tower altar's gems and every waystone's runes; `bloom.json` frames them.
+
 **Wind (SH-27).** `Wind.cs` is the one wind: a GL-free pure function of the lighting clock whose
 heading turns slowly (`SkyConfig.Wind*`), with `Wind.Offset` its bounded closed-form
 integral. Leaf sway reads it in both vertex shaders (`uWind`, the direction scaled by `WindLean`,
