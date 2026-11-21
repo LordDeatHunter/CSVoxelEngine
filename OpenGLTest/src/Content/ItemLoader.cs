@@ -362,7 +362,7 @@ internal static class ItemLoader
                 throw new InvalidOperationException($"Item '{path}' has a blank equip.abilities entry.");
         if (!GearAbilities.TryParse(name, out var ability))
             throw new InvalidOperationException(
-                $"Item '{path}' has equip.abilities '{name}'; expected air_jump, no_fall_damage, extra_air, magnet or bone_shrapnel.");
+                $"Item '{path}' has equip.abilities '{name}'; expected air_jump, no_fall_damage, extra_air, magnet, bone_shrapnel or clear_water_sight.");
             abilities |= ability;
         }
         return new GearInfo(slot, modifiers, equip.Set?.Trim(), equip.Visible ?? false, immune, passives, abilities);

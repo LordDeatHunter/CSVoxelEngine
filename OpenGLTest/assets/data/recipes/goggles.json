@@ -1,0 +1,8 @@
+{
+  "result": "item/goggles",
+  "count": 1,
+  "ingredients": [
+    { "item": "block/glass", "count": 2 },
+    { "item": "item/leather", "count": 1 }
+  ]
+}

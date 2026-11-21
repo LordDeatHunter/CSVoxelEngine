@@ -496,6 +496,7 @@ OpenGLTest/
       Water/                   # deep-water and ocean fog, the underwater view ray, the wet waterline fresnel, sun glitter
         DeepWaterFog.cs        # the deep-water darkness curve: per-channel fog dim from the eye's depth, red first
         OpenWater.cs           # how open the water around a submerged eye is (probe share, weight), the ocean fog shade
+        WaterGoggles.cs        # what clear water sight (the goggles) changes: a farther wet fog, most of the deep-water dim lifted
         SurfaceFresnel.cs      # GL-free twin of the surface fresnel terms in test-fragment.glsl:
                                #   the shared Schlick helper the ore path reads
         UnderwaterPath.cs      # the wet share of a submerged eye's view ray: the fog charges only the water part

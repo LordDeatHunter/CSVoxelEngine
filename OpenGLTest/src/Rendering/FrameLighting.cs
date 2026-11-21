@@ -94,6 +94,8 @@ internal sealed class FrameLighting
     private float _fogWet;
     private float _fogNear = LightingConfig.FogNearBlocks;
     private float _fogFar = LightingConfig.FogFarBlocks;
+    // Whether the eye wears clear water sight (the goggles) this frame; never in lava
+    private bool _waterSight;
     // The fog range before the water closes it in: what the air above the surface still fogs by
     // when it is seen from below (uDryFog, and the cloud pass under water)
     private float _dryFogNear = LightingConfig.FogNearBlocks;
@@ -206,6 +208,9 @@ internal sealed class FrameLighting
     internal float DryFogNear => _dryFogNear;
     internal float DryFogFar => _dryFogFar;
     internal float OpenWaterAmount => _eyeInLava ? 0f : _openWater;
+
+    /// <summary>The deep-water dim of the wet fog at an eye depth, as the wearer sees it (<see cref="WaterGoggles"/>).</summary>
+    internal Vector3 DeepWaterDim(float depthBlocks) => WaterGoggles.Dim(DeepWaterFog.Dim(depthBlocks), _waterSight);
     // Settable: the water mirror swaps in its mirrored eye around its own frame uniforms.
     internal Vector3 CameraPos { get => _cameraPos; set => _cameraPos = value; }
     internal float Time => _time;
@@ -499,8 +504,9 @@ internal sealed class FrameLighting
         // The sea's fog reaches further than a pond's; lava keeps the close one
         var sea = OpenWaterAmount;
         _fogNear = MathUtils.Lerp(_dryFogNear, WaterRenderConfig.UnderwaterFogNearBlocks, wet);
-        _fogFar = MathUtils.Lerp(_dryFogFar, MathUtils.Lerp(WaterRenderConfig.UnderwaterFogFarBlocks,
-            WaterRenderConfig.OceanFogFarBlocks, sea), wet);
+        _waterSight = camera is { GearWaterSight: true } && !_eyeInLava;
+        _fogFar = MathUtils.Lerp(_dryFogFar, WaterGoggles.FogFar(MathUtils.Lerp(
+            WaterRenderConfig.UnderwaterFogFarBlocks, WaterRenderConfig.OceanFogFarBlocks, sea), _waterSight), wet);
 
         // Reset before the dry early-out, or a tint would stick after leaving water or lava
         _fogWet = wet;
@@ -523,7 +529,7 @@ internal sealed class FrameLighting
             // What the world fragment fogs a level ray to (WetFogColor): the deep-water dim and the
             // open-water shade at the horizon
             var depth = camera.EyeWaterSurfaceY - camera.RenderEye.Y;
-            _skyWaterBelow = new Vector4(_fogColor * DeepWaterFog.Tint(depth) * OpenWater.FogShade(0f, sea), wet);
+            _skyWaterBelow = new Vector4(_fogColor * (Vector3.One - DeepWaterDim(depth)) * OpenWater.FogShade(0f, sea), wet);
         }
         // _fogColor was copied from the dry _skyColor earlier, so this leaves the fog tint alone;
         // afterwards _skyColor only feeds the clear color, which the window shows from below.

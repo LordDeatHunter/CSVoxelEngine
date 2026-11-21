@@ -265,6 +265,7 @@ internal sealed class LocalPlayer
         _health.ApplyGear(Inventory.Equipment, simulatesMana);
         Camera.GearMoveFactor = Inventory.Equipment.Stats.MoveFactor;
         Camera.GearAirJump = Inventory.Equipment.Has(GearAbility.AirJump);
+        Camera.GearWaterSight = Inventory.Equipment.Has(GearAbility.ClearWaterSight);
     }
 
     /// <summary>

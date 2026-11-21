@@ -1061,7 +1061,7 @@ public class RenderManager : IDisposable
         // The wet fog darkens and loses red with the eye's depth (DeepWaterFog), eased in with the
         // underwater tint; nothing in lava, whose fog is its own red glow
         program.SetUniform("uDeepWaterDim",
-            Lighting.EyeInLava ? Vector3.Zero : DeepWaterFog.Dim(_eyeWaterDepth) * MathUtils.SmoothStep(Lighting.UnderwaterT));
+            Lighting.EyeInLava ? Vector3.Zero : Lighting.DeepWaterDim(_eyeWaterDepth) * MathUtils.SmoothStep(Lighting.UnderwaterT));
         // What the path-aware underwater fog needs (UnderwaterPath): the eye's own water surface, the
         // fog range of the air above it, and the open-water weight that shades the ocean fog
         program.SetUniform("uEyeSurfaceY", _eyeSurfaceY);

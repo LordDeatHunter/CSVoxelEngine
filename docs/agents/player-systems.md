@@ -226,7 +226,11 @@ legs count toward a set (`GearSlots.CountsForSets`; boots and gloves are free-st
 `undeadDamage` stat is a fraction applied in `MobStrikes.StrikeMob` through `Combat.VersusUndead` to a mob whose
 `IsUndead` is true (the battle tower's skeleton, see "Skeleton"), never rolled by `GearRoller`. The `equip.abilities` consumers read the cached
 `Equipment.Has`: `no_fall_damage` skips fall billing in `PlayerHealth.TakeDamage` and the server's `ObserveAcceptedState`,
-`extra_air` widens `Breath.MaxAir` through `ApplyGear`, `magnet` widens `DropCollector.Range` in `DropPickup`. The ability
+`extra_air` widens `Breath.MaxAir` through `ApplyGear`, `magnet` widens `DropCollector.Range` in `DropPickup`,
+`clear_water_sight` (the crafted **Goggles**, `goggles`, an accessory from two glass and a leather) sets `Camera.GearWaterSight`
+in `LocalPlayer.ApplyGear`, and `FrameLighting` stretches the wet fog's far distance and lifts most of the deep-water dim
+through `WaterGoggles` (`GearConfig.WaterSightFogFarFactor`/`WaterSightDepthDimFactor`; never in lava, render-only, so no
+wire change; `WaterGogglesTests`; a scenario `give goggles` wears them, the way to film underwater terrain). The ability
 charms wear them: Feather (`feather_charm`, `no_fall_damage`), Gill (`gill_charm`, `extra_air`, `GearConfig.ExtraAirFactor`),
 Frostward and Fireward (`frost_charm`, `fire_charm`: immune to frostburn / burning) and Lodestone (`magnet_charm`, `magnet`,
 `GearConfig.MagnetRangeFactor`), all rare and loot-only (ruin chests, rare mob drops; a mob-table charm is an unrolled instance,

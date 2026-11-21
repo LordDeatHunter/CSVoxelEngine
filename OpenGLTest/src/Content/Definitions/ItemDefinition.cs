@@ -202,7 +202,7 @@ public sealed class ItemDefinition
         /// <summary>Passive triggers this piece carries.</summary>
         public PassiveDefinition[]? Passives { get; set; }
 
-        /// <summary>Ability names this piece grants its wearer: air_jump, no_fall_damage, extra_air or magnet.</summary>
+        /// <summary>Ability names this piece grants its wearer: air_jump, no_fall_damage, extra_air, magnet, bone_shrapnel or clear_water_sight.</summary>
         public string[]? Abilities { get; set; }
     }
 

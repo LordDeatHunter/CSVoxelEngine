@@ -1,0 +1,9 @@
+{
+  // Goggles: a crafted accessory (leather strap, two glass lenses) that clears the view under water: the wet fog
+  // reaches much further and the deep darkens far less (the clear_water_sight ability, see WaterGoggles).
+  // Placeholder sprite (tools/generate-goggles-sprite.py, USER_TODO.md).
+  "name": "Goggles",
+  "texture": "assets/textures/items/goggles.png",
+  "rarity": "uncommon",
+  "equip": { "slot": "accessory", "abilities": ["clear_water_sight"] }
+}

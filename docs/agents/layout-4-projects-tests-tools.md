@@ -277,6 +277,7 @@ tools/                                # asset generators: models, animation clip
                                       #   hide, feather, tusks, dragonfly wing); --check
   generate-sea-item-sprites.py        # deterministic placeholder sprites of the sea animals' drops (raw and cooked cod, salmon
                                       #   and tuna, shark tooth, jellyfish gel); --check
+  generate-goggles-sprite.py          # deterministic placeholder sprite of the goggles
   generate-lumber-sprite.py           # deterministic placeholder sprite of the lumber item (a stack of boards); --check
   generate-plant-textureless.py      # the bush and fern gray _textureless tiles: each colored twin's luminance cut at its quartiles
                                       #   onto a fixed four-gray ramp (the tinted plants' shading)
