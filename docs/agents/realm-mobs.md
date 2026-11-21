@@ -1,4 +1,4 @@
-# Hell, flying, sky and cave mobs, crawlers
+# Hell, flying, sky and cave mobs, the volcano dungeon, crawlers
 
 The hell mobs, the flight rules, the sky mobs and the cave mobs.
 
@@ -233,7 +233,28 @@ painters and clips: the knight wears the magmaborn's, the ashcaller the shardlin
   in the item byte and `ClientMirror`'s reconcile, saves by kind name with the tier, DevStudio's ENTITIES tab (tier 0).
   Tests: `VolcanoDungeonMobTests`, `CaveMobTests` (the shared bases). `visual-examples/volcano-shaft.json` films both on the
   arena.
-- Known gaps: the bolts, like the shards, are not on the wire; the numbers are first guesses.
+- **The Magma Tyrant** (`magma_tyrant.json`, hp 900, immune to `burning`, a boss: `IsBoss`, its bar within
+  `MagmaTyrantBossBarRangeBlocks`, never scaled: `CaveMobManager` builds it at tier 0 whatever it is handed) is a `CaveMob` with
+  two attacks on one rig (`AttackVariants` 2, so a mirror plays the right clip): up close a **slam** (the `melee` clip; at its
+  `impact` every target in `MagmaTyrant.InSlam`, the shared `MobTargets.InShockwave`, takes `MagmaTyrantSlamDamage`, a heavy shove
+  and `burning`) and at range with a clear line a **volley** (the `throw` clip; at its `release` `MagmaTyrantVolleyBolts`
+  ashcaller bolts fanned round the aimed one, `CaveMobManager.LaunchVolley`). Its model is the volcano script's third rig
+  (the magmaborn's clips plus the shardling's `throw`); its boss table `loot/magma_tyrant.json` drops two epic-or-better
+  magmasteel pieces, ingots and volcanic keys.
+- **The fight** (`Simulation/Caves/VolcanoBoss`, built by `MobDirector` with the towers' guarded `TowerBlockWriter`, so only where
+  the world is authoritative; ticked right after the cave mobs) keeps no state of its own: worldgen stands a burning
+  `magma_heart` on the arena's center (`VolcanoShaft.HeartCell`), and a non-immune target standing on an arena whose heart
+  burns wakes one tyrant `MagmaTyrantSpawnOffsetBlocks` off it, unless one already lives on that arena (a woken one or a save's
+  restored one: it is saved like any cave mob). Every target leaving lets the cave manager's distance despawn take it, so the
+  heart still burns for the next try; a kill writes `cooled_heart` over the heart (every edit hook, retried while unloaded or
+  over the frame's write budget), saved and sent like any block, and a cooled arena never wakes again. Under
+  `MagmaTyrantSummonHealthShare` of its health the tyrant calls in `MagmaTyrantSummonCount` cinder knights, once
+  (`MagmaTyrant.HasSummoned`). The arena's own locked chest (`VolcanoShaft.ArenaChestCell`, the deepest tier) stands on the
+  disc's edge facing the heart. Plumbing as for the dungeon kinds (the `EntityList` kind `MagmaTyrant`, protocol 72, the
+  `spawn` op name `magma_tyrant`, DevStudio). Tests: `VolcanoBossTests`; `visual-examples/volcano-shaft.json` films it with
+  its bar.
+- Known gaps: the bolts, like the shards, are not on the wire; the tyrant's spawn and fall play no ritual or effects yet; the
+  numbers are first guesses.
 
 ### Spiders
 

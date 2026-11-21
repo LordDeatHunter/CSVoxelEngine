@@ -107,7 +107,9 @@ facing the ramp; `VolcanoShaft.ChestState` stamps its facing and its depth tier 
 alcoves, top down: the `volcano_upper`, `_mid` and `_deep` tables over `volcano_supplies`, magmasteel ingots and gear
 likelier and richer going down), the stamp allocating the chunk's state array for it. In the chamber the ramp goes on as a floating two-thick ledge down to the
 **arena**: a solid disc of `VolcanoArenaRadius` whose top is level with the lava surface
-(Y=-214), source lava filling the ring round it (`VolcanoShaft.InArena`). Every owned cell,
+(Y=-214), source lava filling the ring round it (`VolcanoShaft.InArena`), the burning `magma_heart`
+(`VolcanoCell.Heart`, `VolcanoShaft.HeartCell`) on its center and a deepest-tier locked chest on its +X edge
+facing it (`ArenaChestCell`); the heart is the Magma Tyrant fight's state (see "Volcano dungeon mobs"). Every owned cell,
 including air, is written and its state reset by `VolcanoStamp` after terrain strata on both
 normal and lake-probe fills; `VolcanoShape.Classify` is the one point query.
 `VolcanoSites.IntersectsOwnedBox` independently rejects underground ruin and waystone boxes

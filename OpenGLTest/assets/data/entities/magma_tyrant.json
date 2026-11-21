@@ -1,0 +1,9 @@
+{
+  "name": "Magma Tyrant",
+  // The volcano dungeon's boss (MagmaTyrant), woken on the arena over the chamber's lava while its heart burns
+  // (VolcanoBoss). Its pool is never scaled. Placeholder model from tools/generate-volcano-mob-models.py (USER_TODO.md)
+  "hp": 900,
+  "immune": ["burning"],
+  "loot": "magma_tyrant",
+  "model": "assets/models/entity/magma_tyrant.bbmodel"
+}

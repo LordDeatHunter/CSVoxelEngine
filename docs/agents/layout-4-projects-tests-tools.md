@@ -268,8 +268,10 @@ tools/                                # asset generators: models, animation clip
                                       #   iron sprites onto a fixed ember ramp, on the vulcanite script's PNG code; USER_TODO.md; --check
   generate-cave-mob-models.py         # deterministic shardling, sporeling and magmaborn .bbmodels (humanoid rigs, clips) and
                                       #   palette skins, on the hell script's machinery; listed in USER_TODO.md; --check
-  generate-volcano-mob-models.py      # deterministic cinder_knight and ashcaller .bbmodels and skins on the cave script's painters
-                                      #   and clips (never runs it: some of its skins are hand-edited); USER_TODO.md; --check
+  generate-volcano-mob-models.py      # deterministic cinder_knight, ashcaller and magma_tyrant .bbmodels and skins on the cave
+                                      #   script's painters and clips (never runs it: some of its skins are hand-edited);
+                                      #   USER_TODO.md; --check
+  generate-magma-heart-textures.py    # deterministic magma_heart and cooled_heart tiles (rings by distance); USER_TODO.md; --check
   generate-skeleton-king-model.py     # deterministic skeleton_king .bbmodel (crowned rig with its club, clips) and palette
                                       #   skin, on the hell and skeleton scripts' machinery; listed in USER_TODO.md; --check
   generate-mold-models.ps1            # the fourteen cast molds' block models under assets/models/block/, from their sprites' alpha silhouettes

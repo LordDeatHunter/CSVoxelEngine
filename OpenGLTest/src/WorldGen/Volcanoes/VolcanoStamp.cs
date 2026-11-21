@@ -13,6 +13,7 @@ internal static class VolcanoStamp
     private static readonly ushort Lining = ContentRegistry.RequireBlock("charred_stone").Id;
     private static readonly ushort Magma = ContentRegistry.RequireBlock("magma_block").Id;
     private static readonly ushort Chest = ContentRegistry.RequireBlock("volcanic_chest").Id;
+    private static readonly ushort Heart = ContentRegistry.RequireBlock("magma_heart").Id;
 
     internal static StampBand WriteBand() => new(
         Math.Min(VolcanoShape.ChamberBottom,
@@ -62,6 +63,7 @@ internal static class VolcanoStamp
                     VolcanoCell.Air => BlockType.Air,
                     VolcanoCell.Magma => Magma,
                     VolcanoCell.Chest => Chest,
+                    VolcanoCell.Heart => Heart,
                     _ => Lining
                 };
                 if (kind == VolcanoCell.Chest)

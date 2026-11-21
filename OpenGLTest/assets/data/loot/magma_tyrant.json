@@ -1,0 +1,37 @@
+// The Magma Tyrant's boss table: two guaranteed pieces of the magmasteel gear (epic or better), a stack of magmasteel
+// ingots, keys for the arena's and the alcoves' chests, then a scroll or mana draughts.
+{
+  "pools": [
+    {
+      "rolls": 2,
+      "entries": [
+        { "item": "item/magmasteel_cap", "rarity": { "min": "epic", "max": "legendary" } },
+        { "item": "item/magmasteel_tunic", "rarity": { "min": "epic", "max": "legendary" } },
+        { "item": "item/magmasteel_pants", "rarity": { "min": "epic", "max": "legendary" } },
+        { "item": "item/magmasteel_boots", "rarity": { "min": "epic", "max": "legendary" } },
+        { "item": "item/magmasteel_gloves", "rarity": { "min": "epic", "max": "legendary" } },
+        { "item": "item/magmasteel_sword" }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/magmasteel_ingot", "count": { "min": 4, "max": 8 } }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/volcanic_key", "count": { "min": 1, "max": 3 } }
+      ]
+    },
+    {
+      "rolls": 1,
+      "chance": 0.6,
+      "entries": [
+        { "item": "item/scroll_modifiers", "weight": 1 },
+        { "item": "item/mana_draught", "weight": 2, "count": { "min": 2, "max": 3 } }
+      ]
+    }
+  ]
+}

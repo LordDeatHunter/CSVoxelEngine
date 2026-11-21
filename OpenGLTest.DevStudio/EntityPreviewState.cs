@@ -37,7 +37,7 @@ namespace VoxelEngine.DevStudio;
 /// <see cref="Skeleton"/>, the <see cref="SkeletonKing"/> unbound, its modes reading IDLE WALK SLAM VOLLEY
 /// SUMMON HURT DEATH SPAWN, the cave mobs <see cref="Shardling"/>, <see cref="Sporeling"/>, <see cref="Magmaborn"/>
 /// and the volcano dungeon's <see cref="CinderKnight"/> and <see cref="Ashcaller"/> at tier 0, reading IDLE WALK THROW
-/// (or MELEE) HURT DEATH SPAWN) or
+/// (or MELEE) HURT DEATH SPAWN, and its boss <see cref="MagmaTyrant"/>, reading both) or
 /// <see cref="Slime"/> object, driven
 /// the way a client drives a mob it does not simulate (<see cref="Mob.AnimateMirror"/>), so everything the
 /// game layers on top of the clips shows up here too: the spawn pop, the hit recoil and flash (and the
@@ -550,6 +550,8 @@ public sealed class EntityPreviewState : IPreviewDriver
             return new CinderKnight(type, Vector3.Zero, tier: 0, spawnIn);
         if (string.Equals(type.Name, Ashcaller.EntityName, StringComparison.OrdinalIgnoreCase))
             return new Ashcaller(type, Vector3.Zero, tier: 0, spawnIn);
+        if (string.Equals(type.Name, MagmaTyrant.EntityName, StringComparison.OrdinalIgnoreCase))
+            return new MagmaTyrant(type, Vector3.Zero, tier: 0, spawnIn);
         if (Spider.BodySizeOf(type.Name) > 0f)
             return new Spider(type, Vector3.Zero, tier: 0,
                 string.Equals(type.Name, Spider.BroodmotherEntityName, StringComparison.OrdinalIgnoreCase), spawnIn);

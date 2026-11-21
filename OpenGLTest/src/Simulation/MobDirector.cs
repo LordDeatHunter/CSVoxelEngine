@@ -43,6 +43,7 @@ internal sealed class MobDirector
     private readonly SkyMobManager? _skyMobs;
     private readonly WildlifeManager? _wildlife;
     private readonly CaveMobManager? _caveMobs;
+    private readonly VolcanoBoss? _volcanoBoss;
     private readonly SkeletonManager? _skeletons;
     private readonly SkeletonKingManager? _kings;
     private readonly SandwormManager? _sandworms;
@@ -81,6 +82,8 @@ internal sealed class MobDirector
         _hellMobs = hellMobs;
         _skyMobs = skyMobs;
         _caveMobs = caveMobs;
+        // The arena's boss writes its heart through the towers' guarded writer, so only where the world is authoritative
+        if (caveMobs != null && world.Towers.Writer is { } writer) _volcanoBoss = new VolcanoBoss(caveMobs, writer);
         _skeletons = skeletons;
         _kings = kings;
         _sandworms = sandworms;
@@ -213,6 +216,8 @@ internal sealed class MobDirector
             _caveMobs.Update((float)deltaTime, _chunkManager, _dropManager, _mobTargets, _serverMode ? null : _debris,
                 DayCycle.NightFactor(LightingTime));
             BillLocalPlayer(_caveMobs.DamageDealtThisFrame);
+            // A volcano arena wakes its Magma Tyrant, and the tyrant's fall cools the arena's heart
+            _volcanoBoss?.Update(_chunkManager, _mobTargets);
         }
 
         // The tower's skeletons rake up close and shoot arrows at range; they never spawn on their own

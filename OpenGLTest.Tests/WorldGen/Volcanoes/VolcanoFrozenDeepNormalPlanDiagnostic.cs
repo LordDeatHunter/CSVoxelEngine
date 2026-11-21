@@ -77,6 +77,7 @@ public sealed class VolcanoFrozenDeepNormalPlanDiagnostic(ITestOutputHelper outp
                     VolcanoCell.Air => BlockType.Air,
                     VolcanoCell.Magma => ContentRegistry.RequireBlock("magma_block").Id,
                     VolcanoCell.Chest => ContentRegistry.RequireBlock("volcanic_chest").Id,
+                        VolcanoCell.Heart => ContentRegistry.RequireBlock("magma_heart").Id,
                     _ => lining
                 };
                 Assert.Equal(expected, normal.GetLocalBlock(lx, ly, lz));

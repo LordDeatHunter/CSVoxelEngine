@@ -126,6 +126,7 @@ public sealed class VolcanoFrozenDeepPipelineDiagnostic(ITestOutputHelper output
                         VolcanoCell.Air => BlockType.Air,
                         VolcanoCell.Magma => magma,
                         VolcanoCell.Chest => ContentRegistry.RequireBlock("volcanic_chest").Id,
+                        VolcanoCell.Heart => ContentRegistry.RequireBlock("magma_heart").Id,
                         _ => lining
                     }, snapshot.Blocks[i]);
                     Assert.Equal(kind == VolcanoCell.Chest ? VolcanoShaft.ChestStateAt(site, wx, wy, wz) : (byte)0,
@@ -163,7 +164,7 @@ public sealed class VolcanoFrozenDeepPipelineDiagnostic(ITestOutputHelper output
             // The arena disc stands in the chamber's lava with open air over it.
             AssertCell(snapshots, ax, -214, az, false, lining); anchors++;
             AssertCell(snapshots, ax + 14, -214, az, false, lining); anchors++;
-            AssertCell(snapshots, ax, -213, az, false, BlockType.Air); anchors++;
+            AssertCell(snapshots, ax, -213, az, false, ContentRegistry.RequireBlock("magma_heart").Id); anchors++;
             Assert.Equal(4, normalCompleted);
             Assert.Equal(8, probeCompleted);
             Assert.Equal(12, snapshots.Count);

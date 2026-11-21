@@ -167,6 +167,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   and sting, loot, despawn, the ring spawn by cave biome, roll and tier, the rare night
                                #   spider on the surface and the desert's scorpions; the volcano dungeon's kinds and bolts
         VolcanoShaftSpawns.cs  # who spawns in a volcano's dungeon: InDungeon, the dungeon floor search, the kind roll
+        VolcanoBoss.cs         # the arena's fight: wakes the Magma Tyrant while the heart burns, cools it on the kill,
+                               #   calls the knights in
       TntManager.cs            # owns the live primed TNT: spawns cubes where firestarter
                                #   strikes and blasts light TNT, ticks their fuses
       Tower/                   # the battle tower's simulation, namespace VoxelEngine.Simulation.Tower

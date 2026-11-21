@@ -594,6 +594,7 @@ OpenGLTest/
         Magmaborn.cs           # the magma deep's brute (a MeleeBrute): a burning blow
         CinderKnight.cs        # the volcano dungeon's armored brute (a MeleeBrute)
         Ashcaller.cs           # the volcano dungeon's caster (a CaveCaster): burning magma bolts
+        MagmaTyrant.cs         # the volcano dungeon's boss: a slam shockwave and a bolt volley, its knights' call
       TowerMobs/               # the battle tower's mobs (see "Skeleton" and "Battle tower"): the skeleton, the Skeleton
                                #   King and the floor-tier pile waves and limits
         Skeleton.cs            # the undead archer or warrior (a RealmMob, Role by kind): melee stab or punch at its impact

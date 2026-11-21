@@ -69,7 +69,7 @@ internal sealed class MobPasses : IDisposable
         [Hellbrute.EntityName, Cinderwitch.EntityName, Galeraptor.EntityName, Cloudgolem.EntityName, Skeleton.EntityName,
             Skeleton.WarriorEntityName, SkeletonKing.EntityName, Shardling.EntityName, Sporeling.EntityName,
             Magmaborn.EntityName, Spider.EntityName, Spider.BroodmotherEntityName, Scorpion.EntityName,
-            CinderKnight.EntityName, Ashcaller.EntityName,
+            CinderKnight.EntityName, Ashcaller.EntityName, MagmaTyrant.EntityName,
             .. WildlifeSpecies.Names];
 
     internal MobPasses(GL gl, RenderManager owner)

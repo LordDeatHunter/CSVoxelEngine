@@ -1,0 +1,13 @@
+{
+  // The volcano arena's burning heart: worldgen stands it on the arena's center (VolcanoShaft.HeartCell). While it burns,
+  // a player on the arena wakes the Magma Tyrant (VolcanoBoss); the tyrant's fall cools it into a cooled_heart for good.
+  // Unbreakable and item-less, so the fight's state lives in the world and is saved and sent like any block.
+  // Placeholder tile from tools/generate-magma-heart-textures.py (USER_TODO.md).
+  "name": "Magma Heart",
+  "model": { "parent": "block/cube_all", "textures": { "all": "magma_heart" } },
+  "light": { "emission": 15, "color": [255, 120, 40], "natural": true },
+  "sfx": "hit_rock",
+  "hasItem": false,
+  "loot": "none",
+  "unbreakable": true
+}

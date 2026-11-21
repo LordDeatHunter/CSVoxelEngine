@@ -582,6 +582,40 @@ public static class MobConfig
     public const float AshcallerBoltKnockbackSpeed = 2f;
     public const float AshcallerBoltBurnScale = 0.5f;
 
+    // The Magma Tyrant: the volcano dungeon's boss, woken on the arena while its heart burns (VolcanoBoss), spawned
+    // MagmaTyrantSpawnOffsetBlocks off the heart. Within MagmaTyrantSlamTriggerReach, off its cooldown, it slams: at the
+    // melee clip's "impact" every target within MagmaTyrantSlamRadius horizontally whose feet stand within
+    // MagmaTyrantSlamHeight of its own takes MagmaTyrantSlamDamage, a heavy shove and burning. Within
+    // MagmaTyrantVolleyRange with a clear line, off its own cooldown, it throws a volley: at the throw clip's "release"
+    // MagmaTyrantVolleyBolts magma bolts fanned MagmaTyrantVolleySpreadDegrees apart round the aimed one (the ashcaller's
+    // bolts: burning on a touch). Under MagmaTyrantSummonHealthShare of its health it calls in MagmaTyrantSummonCount
+    // cinder knights once, MagmaTyrantSummonSpreadBlocks to its sides. Its bar shows within MagmaTyrantBossBarRangeBlocks.
+    public const float MagmaTyrantHeight = 3.3f;
+    public const float MagmaTyrantHalfExtent = 0.9f;
+    public const float MagmaTyrantWalkSpeed = 2.4f;
+    public const float MagmaTyrantJumpSpeed = 9f;
+    public const float MagmaTyrantShoveSpeed = 0.4f;
+    public const float MagmaTyrantSpawnOffsetBlocks = 8f;
+    public const float MagmaTyrantSlamTriggerReach = 4f;
+    public const float MagmaTyrantSlamRadius = 5f;
+    public const float MagmaTyrantSlamHeight = 2f;
+    public const int MagmaTyrantSlamDamage = 26;
+    public const float MagmaTyrantSlamCooldownSeconds = 2.6f;
+    public const float MagmaTyrantSlamKnockbackSpeed = 10f;
+    public const float MagmaTyrantSlamKnockbackLift = 6f;
+    public const float MagmaTyrantSlamBurnScale = 0.8f;
+    public const float MagmaTyrantVolleyRange = 18f;
+    public const float MagmaTyrantFirstVolleyDelaySeconds = 2f;
+    public const float MagmaTyrantVolleyCooldownSeconds = 4f;
+    public const int MagmaTyrantVolleyBolts = 5;
+    public const float MagmaTyrantVolleySpreadDegrees = 9f;
+    public const float MagmaTyrantBoltSpeed = 24f;
+    public const int MagmaTyrantBoltDamage = 12;
+    public const float MagmaTyrantSummonHealthShare = 0.5f;
+    public const int MagmaTyrantSummonCount = 2;
+    public const float MagmaTyrantSummonSpreadBlocks = 3f;
+    public const float MagmaTyrantBossBarRangeBlocks = 64f;
+
     // --- Skeletons (SkeletonManager, Skeleton; the battle tower) ---
     // Raised only by the tower's bone piles (a forced spawn with the floor's tier), never by a ring, half of them
     // warriors and half archers. A warrior stabs with its copper dagger in melee reach and otherwise closes in; an

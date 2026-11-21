@@ -38,8 +38,11 @@ public sealed class VolcanoDeepShapeTests
             for (var z = -45; z <= 45; z++)
             for (var y = VolcanoShape.ChamberTop + 1; y <= site.Floor; y++)
                 Assert.NotEqual(VolcanoCell.Lava, At(site, x, y, z));
-            for (var y = WorldGenerationConfig.VolcanoChamberLavaSurfaceY + 1; y <= site.Floor; y++)
+            // Open all the way down to the arena's heart, which stands on the axis over the disc
+            for (var y = WorldGenerationConfig.VolcanoChamberLavaSurfaceY + 2; y <= site.Floor; y++)
                 Assert.True(Open(site, site.Deep.AxisX, y, site.Deep.AxisZ), $"axis closed at {y}");
+            Assert.Equal(VolcanoCell.Heart, At(site, site.Deep.AxisX, WorldGenerationConfig.VolcanoChamberLavaSurfaceY + 1,
+                site.Deep.AxisZ));
         }
         for (var y = VolcanoShape.ChamberBottom; y <= SurfaceOnly.Floor; y++)
             Assert.NotEqual(VolcanoCell.Lava, At(SurfaceOnly, 0, y, 0));
@@ -171,6 +174,23 @@ public sealed class VolcanoDeepShapeTests
             }
         }
         Assert.True(lava > 0);
+    }
+
+    [Fact]
+    public void TheArenaHoldsItsHeartAndADeepestTierChestFacingIt()
+    {
+        var heart = VolcanoShaft.HeartCell(Deep);
+        Assert.Equal(VolcanoCell.Heart, At(Deep, heart.X, heart.Y, heart.Z));
+        Assert.True(VolcanoShaft.InArena(Deep, heart.X + 3, heart.Y, heart.Z));
+        var (cx, cy, cz) = VolcanoShaft.ArenaChestCell(Deep);
+        Assert.Equal(VolcanoCell.Chest, At(Deep, cx, cy, cz));
+        Assert.True(Solid(Deep, cx, cy - 1, cz));
+        Assert.True(VolcanoShaft.InArena(Deep, cx, cy, cz));
+        var state = VolcanoShaft.ChestStateAt(Deep, cx, cy, cz);
+        Assert.Equal(WorldGenerationConfig.VolcanoChestTiers - 1, ChestProfile.TierOf(state));
+        // Its front faces the heart: the face toward smaller X (west) for a chest on the +X edge
+        Assert.True(cx > heart.X);
+        Assert.Equal(2, state & 3);
     }
 
     [Fact]

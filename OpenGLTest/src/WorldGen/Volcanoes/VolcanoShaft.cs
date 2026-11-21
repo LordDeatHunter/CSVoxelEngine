@@ -77,6 +77,11 @@ internal static class VolcanoShaft
     /// itself solid, and above it air but for the ramp's floating ledge (its floor cell and the one under it).</summary>
     internal static VolcanoCell ChamberCell(VolcanoSite site, long dx, int y, long dz, long squared)
     {
+        if (y == WorldGenerationConfig.VolcanoChamberLavaSurfaceY + 1)
+        {
+            if (dx == 0 && dz == 0) return VolcanoCell.Heart;
+            if (dx == ArenaChestAlong && dz == 0) return VolcanoCell.Chest;
+        }
         if (y <= WorldGenerationConfig.VolcanoChamberLavaSurfaceY)
             return squared <= (long)ArenaRadius * ArenaRadius ? VolcanoCell.Lining : VolcanoCell.Lava;
         if (!InRampBand(squared)) return VolcanoCell.Air;
@@ -91,6 +96,18 @@ internal static class VolcanoShaft
     /// edge every other step, a dim trail of ember light down the spiral.</summary>
     private static bool IsLipStud(long squared, int phase) =>
         phase % 2 == 0 && squared <= (long)(VoidRadius + 1) * (VoidRadius + 1);
+
+    // The arena's own chest stands on the disc's +X edge, facing the center
+    private const int ArenaChestAlong = ArenaRadius - 2;
+
+    /// <summary>The cell of the arena's heart, on the disc's center over the lava surface: worldgen's burning
+    /// <c>magma_heart</c> (<see cref="VolcanoCell.Heart"/>) until the boss falls (<c>VolcanoBoss</c>).</summary>
+    internal static (int X, int Y, int Z) HeartCell(VolcanoSite site) =>
+        (site.Deep.AxisX, WorldGenerationConfig.VolcanoChamberLavaSurfaceY + 1, site.Deep.AxisZ);
+
+    /// <summary>The cell of the arena's chest, the deepest tier's, on the disc's +X edge facing the heart.</summary>
+    internal static (int X, int Y, int Z) ArenaChestCell(VolcanoSite site) =>
+        (site.Deep.AxisX + ArenaChestAlong, WorldGenerationConfig.VolcanoChamberLavaSurfaceY + 1, site.Deep.AxisZ);
 
     /// <summary>Whether a cell lies on the arena: over the disc, in the chamber's air layer right above the lava.</summary>
     internal static bool InArena(VolcanoSite site, int x, int y, int z)
@@ -144,6 +161,8 @@ internal static class VolcanoShaft
     /// or 0 when no alcove's chest stands there.</summary>
     internal static byte ChestStateAt(VolcanoSite site, int x, int y, int z)
     {
+        if ((x, y, z) == ArenaChestCell(site))
+            return (byte)(FacingToward(-1, 0) | ChestProfile.TierState(WorldGenerationConfig.VolcanoChestTiers - 1));
         for (var index = 1; index <= AlcoveCount(site); index++)
         {
             var (cx, floorY, cz, _) = Alcove(site, index);

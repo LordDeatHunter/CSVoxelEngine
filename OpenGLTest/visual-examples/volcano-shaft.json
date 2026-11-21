@@ -58,6 +58,12 @@
     { "op": "spawn", "entity": "ashcaller", "pos": [-15050.5, -213, -7808.5] },
     { "op": "teleport", "pos": [-15040.5, -210, -7804.5], "yaw": 180, "pitch": -15 },
     { "op": "wait", "seconds": 3 },
-    { "op": "screenshot", "name": "dungeon_mobs" }
+    { "op": "screenshot", "name": "dungeon_mobs" },
+    // The boss: a Magma Tyrant beside the arena's burning heart (at -15057,-213,-7805), its bar on the HUD. A player
+    // who can be hurt wakes it by stepping onto the arena; the scenario's creative camera cannot, so it is spawned.
+    { "op": "spawn", "entity": "magma_tyrant", "pos": [-15056.5, -213, -7796.5] },
+    { "op": "teleport", "pos": [-15034.5, -207, -7804.5], "yaw": 180, "pitch": -12 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "magma_tyrant" }
   ]
 }

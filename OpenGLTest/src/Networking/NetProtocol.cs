@@ -338,8 +338,10 @@ public static class NetFraming
     /// stance (<c>Scorchback.Stance</c>: standing, curled, winding up or launched). An older client would not draw it.
     /// 71: the volcano dungeon's <see cref="NetEntityKind.CinderKnight"/> and <see cref="NetEntityKind.Ashcaller"/> in
     /// <see cref="NetMessage.EntityList"/>, their depth tier in the item byte like the cave mobs'. An older client would
-    /// not draw them.</summary>
-    public const int ProtocolVersion = 71;
+    /// not draw them.
+    /// 72: the volcano dungeon's boss, <see cref="NetEntityKind.MagmaTyrant"/>, in <see cref="NetMessage.EntityList"/>. An
+    /// older client would not draw it.</summary>
+    public const int ProtocolVersion = 72;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;
