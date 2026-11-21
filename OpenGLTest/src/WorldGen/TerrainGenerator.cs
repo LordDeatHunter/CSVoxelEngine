@@ -513,14 +513,14 @@ public static class TerrainGenerator
                     if (stackTop > height) height = stackTop;
                 }
 
-                // Deep-ocean sites only lift the floor. Their weight/depth fades reach zero before
+                // The deep-ocean relief only lifts the floor. Its weight/depth fades reach zero before
                 // the no-cut admission boundaries, and the final bed/height and generated LOD share
                 // this result. Legacy and every non-sea column return the incoming height exactly.
                 if (WorldSeed.Profile == WorldGenProfile.Dynamic)
                 {
-                    var pinnacleTop = OceanPinnacles.TopAt((int)worldX, (int)worldZ, height, biome,
+                    var reliefTop = OceanRelief.TopAt((int)worldX, (int)worldZ, height, biome,
                         waterLevel[i], oceanWeight);
-                    if (pinnacleTop > height) height = (int)MathF.Floor(pinnacleTop);
+                    if (reliefTop > height) height = (int)MathF.Floor(reliefTop);
                 }
 
                 // A ramp bank or a shallow-sea stack cannot lift a Dynamic column past the

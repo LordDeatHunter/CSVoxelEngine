@@ -194,10 +194,18 @@ adds a seed-owned abyss term only inside a broad-ocean mask. The existing shallo
 water-level rule, sea-stack shallow-depth admission and depth-based sand/gravel/stone materials
 still apply; the S1a deeper water by itself added no underwater habitat content. A generated fallback beside
 an imported source still follows the world's profile without changing supplied chunks.
-Dynamic ocean rock now adds jittered submerged pinnacles after shallow sea stacks and before
-the final cut and bed assignment (`WorldGen/Ocean/OceanPinnacles`). Only real sea-water Ocean
-columns with ocean weight above 0.5 and sufficiently deep incoming floor qualify; the lift
-fades from zero at both admission edges, never lowers a column and stays below sea level.
+The Dynamic deep floor takes a noise-shaped relief after shallow sea stacks and before
+the final cut and bed assignment (`WorldGen/Ocean/OceanRelief`): rolling hills, warped ridge
+ranges under a rare mask (crest height varied along the range by the hill field), and hashed
+seamounts (`OceanSeamount`: one jittered site per cell at most, each an ellipse of its own
+radius, heading and stretch, measured in a warped column position and roughened by a detail
+noise, with a rounded-peak, flat-topped guyot or terraced profile), so no two mounts match and
+none is a cone. Only real sea-water Ocean
+columns with ocean weight above 0.5 and sufficiently deep incoming floor qualify
+(`OceanRelief.Admission`); the whole lift
+fades from zero at both admission edges, never lowers a column and stays below sea level
+(`OceanRelief.Blend`). Dynamic sea stacks get a per-site stretched, turned footprint and
+steepness (`SeaStackGenerator.IrregularDrop`); Legacy stacks keep their cone.
 Ravine fade and canyon support are zero in that admitted range. Its final height is shared by
 near generation and generated LOD; Legacy, land, Charred and supplied columns keep their old
 paths. A late `OceanRockFields` pass, after VolcanoStamp and before underground rooms, uses

@@ -39,10 +39,35 @@ public static class SeaStackGenerator
             var dz = z - centerZ;
             var distanceSquared = dx * dx + dz * dz;
             if (distanceSquared > radius * radius) continue;
-            var tapered = top - (int)MathF.Sqrt(distanceSquared);
+            var tapered = WorldSeed.Profile == WorldGenProfile.Dynamic
+                ? top - IrregularDrop(cellX, cellZ, dx, dz)
+                : top - (int)MathF.Sqrt(distanceSquared);
             if (tapered > best) best = tapered;
         }
         return best;
+    }
+
+    /// <summary>
+    /// How far below its site's top a Dynamic stack column sits, (dx, dz) off the center: the
+    /// distance is measured across a per-site stretched, turned ellipse and scaled by a per-site
+    /// steepness, so a stack is a leaning slab or a stubby pillar instead of the same cone
+    /// everywhere. The center keeps the top and every other column sits at least a block lower.
+    /// </summary>
+    internal static int IrregularDrop(int cellX, int cellZ, int dx, int dz)
+    {
+        if (dx == 0 && dz == 0) return 0;
+
+        var h = SplitMix64.Hash(cellX, cellZ, WorldGenerationConfig.Seed ^ 0x57AC);
+        var heading = SplitMix64.Unit(h, 4) * MathF.PI;
+        var stretch = MathUtils.Lerp(1f, WorldFeatureConfig.SeaStackMaxStretch, SplitMix64.Unit(h, 5));
+        var steepness = MathUtils.Lerp(WorldFeatureConfig.SeaStackMinSteepness,
+            WorldFeatureConfig.SeaStackMaxSteepness, SplitMix64.Unit(h, 6));
+        var cos = MathF.Cos(heading);
+        var sin = MathF.Sin(heading);
+        var along = dx * cos + dz * sin;
+        var across = (dz * cos - dx * sin) * stretch;
+        var drop = (int)MathF.Round(MathF.Sqrt(along * along + across * across) * steepness);
+        return Math.Max(1, drop);
     }
 
     /// <summary>

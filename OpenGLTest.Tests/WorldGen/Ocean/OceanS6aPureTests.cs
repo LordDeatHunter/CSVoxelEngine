@@ -22,28 +22,83 @@ public sealed class OceanS6aPureTests
     }
 
     [Fact]
-    public void PinnacleRaisesContinuouslyOnlyInsideItsSubmergedAdmission()
+    public void ReliefAdmissionIsZeroAtEveryEdgeAndGrowsInward()
     {
         const float floor = -60f;
-        static float Raise(float weight, float incoming, int x = 0) =>
-            OceanPinnacles.RaiseForSite(true, true, 0, weight, incoming,
-                x, 0, 0, 0, 28, -6);
+        var sea = WorldGenerationConfig.SeaLevel;
+        float minDepthFloor = sea - WorldFeatureConfig.OceanReliefMinDepth;
 
-        Assert.Equal(floor, OceanPinnacles.RaiseForSite(false, true, 0, 0.8f,
-            floor, 0, 0, 0, 0, 28, -6));
-        Assert.Equal(floor, OceanPinnacles.RaiseForSite(true, false, 0, 0.8f,
-            floor, 0, 0, 0, 0, 28, -6));
-        Assert.Equal(floor, OceanPinnacles.RaiseForSite(true, true, -1, 0.8f,
-            floor, 0, 0, 0, 0, 28, -6));
-        Assert.Equal(floor, Raise(0.5f, floor));
-        Assert.Equal(floor, Raise(0.8f, floor, 28));
-        Assert.Equal(-20f, Raise(0.8f, -20f));
-        var nearWeightEdge = Raise(0.5001f, floor);
-        var full = Raise(0.8f, floor);
-        Assert.True(nearWeightEdge >= floor && nearWeightEdge < full);
-        Assert.True(full > floor && full <= -4f);
-        Assert.True(Raise(0.8f, -20.01f) > -20.01f);
-        Assert.True(Raise(0.8f, -20.01f) < Raise(0.8f, -28f));
+        Assert.Equal(0f, OceanRelief.Admission(false, true, sea, 0.8f, floor));
+        Assert.Equal(0f, OceanRelief.Admission(true, false, sea, 0.8f, floor));
+        Assert.Equal(0f, OceanRelief.Admission(true, true, sea - 1, 0.8f, floor));
+        Assert.Equal(0f, OceanRelief.Admission(true, true, sea, 0.5f, floor));
+        Assert.Equal(0f, OceanRelief.Admission(true, true, sea, 0.8f, minDepthFloor));
+
+        var nearWeightEdge = OceanRelief.Admission(true, true, sea, 0.5001f, floor);
+        var nearDepthEdge = OceanRelief.Admission(true, true, sea, 0.8f, minDepthFloor - 0.01f);
+        var full = OceanRelief.Admission(true, true, sea, 0.8f, floor);
+        Assert.InRange(nearWeightEdge, 0f, 0.01f);
+        Assert.InRange(nearDepthEdge, 0f, 0.01f);
+        Assert.True(full > nearWeightEdge && full > nearDepthEdge && full <= 1f);
+    }
+
+    [Fact]
+    public void ReliefBlendNeverLowersAndStaysSubmerged()
+    {
+        const float floor = -60f;
+        var cap = WorldGenerationConfig.SeaLevel - WorldFeatureConfig.OceanReliefTopClearance;
+
+        Assert.Equal(floor, OceanRelief.Blend(floor, -10f, 0f));
+        Assert.Equal(floor, OceanRelief.Blend(floor, floor - 20f, 1f));
+        Assert.Equal(cap, OceanRelief.Blend(floor, cap + 50f, 1f));
+        var half = OceanRelief.Blend(floor, -20f, 0.5f);
+        Assert.True(half > floor && half < OceanRelief.Blend(floor, -20f, 1f));
+    }
+
+    [Theory]
+    [InlineData((byte)OceanSeamountKind.Peak)]
+    [InlineData((byte)OceanSeamountKind.Guyot)]
+    [InlineData((byte)OceanSeamountKind.Terraced)]
+    public void SeamountLiftsOnlyInsideItsOutlineAndNeverLowers(byte kind)
+    {
+        const float floor = -60f;
+        const int peak = -40;
+        const float radius = 30f;
+        var site = new OceanSeamount(0, 0, peak, radius, 0.6f, 1.5f, 1.2f, (OceanSeamountKind)kind);
+
+        // Outside the roughened outline, in every direction and at either detail extreme
+        var outside = radius * (1f + WorldFeatureConfig.OceanSeamountRoughness) + 0.5f;
+        foreach (var detail in new[] { -1f, 0f, 1f })
+        foreach (var (dx, dz) in new[] { (outside, 0f), (0f, outside), (-outside, 0f), (0f, -outside) })
+            Assert.Equal(floor, site.Raise(floor, site.ShapeAt(dx, dz, detail)));
+
+        // The summit reaches the peak (a stepped mount to within its last bench); the flank sits
+        // between the floor and the summit
+        var summit = site.Raise(floor, site.ShapeAt(0f, 0f, 0f));
+        Assert.InRange(summit, peak - WorldFeatureConfig.OceanSeamountTerraceStep, peak + 0.001f);
+        for (var step = 1; step < 30; step++)
+        {
+            var raised = site.Raise(floor, site.ShapeAt(step, 0f, 0f));
+            Assert.InRange(raised, floor, summit + WorldFeatureConfig.OceanSeamountTerraceStep);
+        }
+
+        // A narrow site never becomes a spire: its summit rises no more than its radius allows
+        var narrow = new OceanSeamount(0, 0, -6, 10f, 0f, 1f, 1f, OceanSeamountKind.Peak);
+        Assert.True(narrow.Raise(floor, 1f) - floor <= 10f * WorldFeatureConfig.OceanSeamountMaxAspect);
+
+        // A floor already above the peak is left alone
+        Assert.Equal(peak + 5f, site.Raise(peak + 5f, 1f));
+    }
+
+    [Fact]
+    public void SeamountOutlineIsNotACircle()
+    {
+        var site = new OceanSeamount(0, 0, -10, 30f, 0f, 1.8f, 1f, OceanSeamountKind.Peak);
+
+        // The same distance along and across the heading gives different lifts, and the detail
+        // noise moves the outline: neither a radial cone nor a fixed footprint
+        Assert.True(site.ShapeAt(15f, 0f, 0f) > site.ShapeAt(0f, 15f, 0f));
+        Assert.True(site.ShapeAt(15f, 0f, -1f) > site.ShapeAt(15f, 0f, 1f));
     }
 
     [Fact]

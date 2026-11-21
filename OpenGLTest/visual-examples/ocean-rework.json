@@ -1,0 +1,27 @@
+{
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-1199.5, -5.5, -3069.5], "yaw": 0, "pitch": -45 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "seamount_bare_eyes", "hideHud": true },
+    { "op": "give", "block": "item/goggles", "count": 1 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "seamount_from_above", "hideHud": true },
+    { "op": "teleport", "pos": [-1240.5, -22.5, -3069.5], "yaw": 0, "pitch": -5 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "seamount_flank", "hideHud": true },
+    { "op": "teleport", "pos": [-1199.5, -22.5, -3120.5], "yaw": 90, "pitch": -10 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "seamount_side", "hideHud": true },
+    { "op": "teleport", "pos": [-1199.5, 40.5, -3069.5], "yaw": 45, "pitch": -50 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "sea_from_above", "hideHud": true },
+    { "op": "teleport", "pos": [-3516.5, -45.5, 3659.5], "yaw": 180, "pitch": -25 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "deep_floor", "hideHud": true },
+    { "op": "teleport", "pos": [-3516.5, -45.5, 3659.5], "yaw": 0, "pitch": -25 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "deep_floor_back", "hideHud": true }
+  ]
+}

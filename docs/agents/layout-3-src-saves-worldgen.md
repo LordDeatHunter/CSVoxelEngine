@@ -448,7 +448,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         OceanFloorMaterial.cs # generated dominant-floor material kind
         OceanFloorMaterials.cs # pure habitat-to-floor choice and generated-only LOD material code
         OceanHabitats.cs      # late exact-source-water floor and whole-support coral mound stamp
-        OceanPinnacles.cs      # jittered, faded submerged heightmap pinnacle raise in uncut deep ocean
+        OceanRelief.cs         # the deep-floor heightmap raise: hills, warped ridge ranges and seamounts, faded by its admission
+        OceanSeamount.cs       # one hashed seamount: ellipse, roughened outline, peak/guyot/terraced profile
+        OceanSeamountKind.cs   # the seamount profile family
         OceanRockFields.cs     # late whole-site exact-source-water rock columns in one vertical chunk
       Caves/                   # the overworld cave biomes (plans/CAVE_BIOMES.md), namespace VoxelEngine.WorldGen.Caves
         CaveBiome.cs           # Plain / FrozenEcho / DesertEcho / Crystal / Fungal / MagmaDeep, apart from the surface Biome

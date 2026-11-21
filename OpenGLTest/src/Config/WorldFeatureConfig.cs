@@ -246,17 +246,54 @@ public static class WorldFeatureConfig
     public const int SeaStackShallowDepth = 6;
     public const int SeaStackMinHeight = 3;
     public const int SeaStackMaxHeight = 6;
+    // Dynamic stacks: the footprint ellipse's stretch and the blocks dropped per block from the center
+    public const float SeaStackMaxStretch = 1.7f;
+    public const float SeaStackMinSteepness = 0.8f;
+    public const float SeaStackMaxSteepness = 2.2f;
 
     // --- Dynamic submerged ocean rock ---
-    // Jittered sites lift the deep floor into tapered, still-submerged pinnacles.
-    public const int OceanPinnacleCellShift = 7;
-    public const int OceanPinnacleRadius = 28;
-    public const float OceanPinnacleChance = 0.4f;
-    public const int OceanPinnacleMinDepth = 20;
-    public const int OceanPinnacleFullDepth = 28;
-    public const float OceanPinnacleFullOceanWeight = 0.58f;
-    public const int OceanPinnacleMinTop = -14;
-    public const int OceanPinnacleMaxTop = -6;
+    // The deep-floor relief (OceanRelief): hills, ridge ranges and seamounts raise the heightmap.
+    // The whole raise fades in over these depth and ocean-weight bands and stays this far under the sea.
+    public const int OceanReliefMinDepth = 20;
+    public const int OceanReliefFullDepth = 28;
+    public const float OceanReliefFullOceanWeight = 0.58f;
+    public const int OceanReliefTopClearance = 4;
+    // Rolling hills everywhere in the admitted deep
+    public const float OceanHillFrequency = 1f / 90f;
+    public const float OceanHillHeight = 10f;
+    // Ridge ranges: a warped ridged noise under a rare mask; the crest dips to this share in hill lows
+    public const float OceanRidgeFrequency = 1f / 260f;
+    public const float OceanRidgeWarpFrequency = 1f / 180f;
+    public const float OceanRidgeWarpAmplitude = 45f;
+    public const float OceanRidgeMaskFrequency = 1f / 700f;
+    public const float OceanRidgeMaskStart = 0.05f;
+    public const float OceanRidgeMaskEnd = 0.4f;
+    public const float OceanRidgeHeight = 30f;
+    public const float OceanRidgeSharpness = 3f;
+    public const float OceanRidgeCrestDip = 0.55f;
+    // Seamounts: one jittered site per cell at most, each with its own size, heading, stretch and profile
+    public const int OceanSeamountCellShift = 7;
+    public const float OceanSeamountChance = 0.45f;
+    public const float OceanSeamountMinRadius = 16f;
+    public const float OceanSeamountMaxRadius = 52f;
+    // The tallest a mount may stand, as a share of its radius
+    public const float OceanSeamountMaxAspect = 0.8f;
+    public const int OceanSeamountMinTop = -36;
+    public const int OceanSeamountMaxTop = -6;
+    public const float OceanSeamountMaxStretch = 1.8f;
+    public const float OceanSeamountMinExponent = 0.7f;
+    public const float OceanSeamountMaxExponent = 1.8f;
+    // The column warp bending every outline, and the detail noise that makes it ragged
+    public const float OceanSeamountWarpFrequency = 1f / 60f;
+    public const float OceanSeamountWarpAmplitude = 8f;
+    public const float OceanDetailFrequency = 1f / 22f;
+    public const float OceanSeamountRoughness = 0.18f;
+    // Shares of the flat-topped and the stepped profiles; the rest are rounded peaks
+    public const float OceanSeamountGuyotShare = 0.3f;
+    public const float OceanSeamountTerraceShare = 0.3f;
+    public const float OceanSeamountGuyotOvershoot = 1.6f;
+    public const float OceanSeamountTerraceStep = 4f;
+    public const float OceanSeamountTerraceRiserStart = 0.6f;
     // Separate jittered patches hold sparse stone/charred-stone columns.
     public const int OceanRockFieldCellShift = 6;
     public const int OceanRockFieldRadius = 18;

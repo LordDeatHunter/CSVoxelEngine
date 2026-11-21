@@ -21,6 +21,12 @@ internal static class TerrainNoise
     private const int StrataSeedOffset = 197;
     private const int ErgSeedOffset = 198;
     private const int ErgRidgeSeedOffset = 201;
+    private const int OceanHillSeedOffset = 205;
+    private const int OceanRidgeSeedOffset = 206;
+    private const int OceanRidgeWarpSeedOffset = 207;
+    private const int OceanRidgeMaskSeedOffset = 208;
+    private const int OceanSeamountWarpSeedOffset = 209;
+    private const int OceanDetailSeedOffset = 210;
     internal static FastNoiseLite ForestSwellNoise;
     internal static FastNoiseLite HillNoise;
     internal static FastNoiseLite HillMaskNoise;
@@ -51,6 +57,12 @@ internal static class TerrainNoise
     internal static FastNoiseLite BiomeDitherNoise;
     internal static FastNoiseLite EcotoneNoise;
     internal static FastNoiseLite AbyssNoise;
+    internal static FastNoiseLite OceanHillNoise;
+    internal static FastNoiseLite OceanRidgeNoise;
+    internal static FastNoiseLite OceanRidgeWarp;
+    internal static FastNoiseLite OceanRidgeMask;
+    internal static FastNoiseLite OceanSeamountWarp;
+    internal static FastNoiseLite OceanDetailNoise;
     internal static FastNoiseLite CordilleraNoise;
     internal static FastNoiseLite CordilleraWarp;
     internal static FastNoiseLite ValleyFlatNoise;
@@ -167,6 +179,15 @@ internal static class TerrainNoise
         // Abyss uses 200; ecotones follow the reserved 190-203 future channels.
         AbyssNoise = MakeNoise(DynamicAbyssSeedOffset, WorldGenerationConfig.DynamicAbyssFrequency);
         EcotoneNoise = MakeNoise(DynamicEcotoneSeedOffset, WorldGenerationConfig.DynamicEcotoneFrequency);
+        // The deep-ocean relief (OceanRelief) takes 205-210
+        OceanHillNoise = MakeNoise(OceanHillSeedOffset, WorldFeatureConfig.OceanHillFrequency, octaves: 2);
+        OceanRidgeNoise = MakeNoise(OceanRidgeSeedOffset, WorldFeatureConfig.OceanRidgeFrequency);
+        OceanRidgeWarp = MakeWarp(OceanRidgeWarpSeedOffset, WorldFeatureConfig.OceanRidgeWarpFrequency,
+            WorldFeatureConfig.OceanRidgeWarpAmplitude);
+        OceanRidgeMask = MakeNoise(OceanRidgeMaskSeedOffset, WorldFeatureConfig.OceanRidgeMaskFrequency);
+        OceanSeamountWarp = MakeWarp(OceanSeamountWarpSeedOffset, WorldFeatureConfig.OceanSeamountWarpFrequency,
+            WorldFeatureConfig.OceanSeamountWarpAmplitude);
+        OceanDetailNoise = MakeNoise(OceanDetailSeedOffset, WorldFeatureConfig.OceanDetailFrequency, octaves: 2);
         CordilleraNoise = MakeNoise(CordilleraSeedOffset, WorldGenerationConfig.CordilleraFrequency);
         CordilleraWarp = MakeWarp(CordilleraWarpSeedOffset, WorldGenerationConfig.CordilleraWarpFrequency,
             WorldGenerationConfig.CordilleraWarpAmplitude);
