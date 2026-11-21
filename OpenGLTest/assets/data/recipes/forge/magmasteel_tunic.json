@@ -1,0 +1,8 @@
+{
+  // A magmasteel tunic, hammered out of magmasteel ingots on the anvil.
+  "input": "item/magmasteel_ingot",
+  "inputCount": 8,
+  "result": "item/magmasteel_tunic",
+  "count": 1,
+  "hits": 11
+}

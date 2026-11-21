@@ -1,0 +1,10 @@
+{
+  // Magmasteel Pickaxe: mines what the vulcanite pickaxe mines, faster. Placeholder sprite from
+  // tools/generate-magmasteel-sprites.py (USER_TODO.md).
+  "name": "Magmasteel Pickaxe",
+  "texture": "assets/textures/items/magmasteel_pickaxe.png",
+  "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
+  "blockDamage": 4.5,
+  "entityDamage": 8.0,
+  "tool": { "power": 4.0, "hitDelayMs": 190 }
+}

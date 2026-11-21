@@ -1,0 +1,9 @@
+{
+  // Magmasteel Cap: the volcano dungeon's gear tier, above iron. Looted from the locked volcanic chests and the
+  // Magma Tyrant, or forged on the anvil from magmasteel ingots (recipes/forge/magmasteel_cap.json).
+  // Placeholder sprite from tools/generate-magmasteel-sprites.py (USER_TODO.md).
+  "name": "Magmasteel Cap",
+  "texture": "assets/textures/items/magmasteel_cap.png",
+  "rarity": "rare",
+  "equip": { "slot": "head", "armor": 4, "set": "magmasteel", "visible": true }
+}

@@ -108,6 +108,20 @@ committed art and not listed. The Bleeding Edge head (`bleeding_edge_head.png`) 
 
 - [ ] **Vulcanite tool heads** — `vulcanite_pickaxe_head.png`, `vulcanite_axe_head.png`.
 
+### Magmasteel (the volcano dungeon's tier)
+
+Made by `tools/generate-magmasteel-sprites.py` as palette swaps of the iron sprites (the gray metal repainted with a
+fixed six-shade ramp from black steel to an ember glow, the wooden haft kept): re-running puts the placeholders back
+(`--check` compares), so remove or repoint that generator with the replacement. All 32x32 but the sword, which keeps
+the iron sword's canvas. Worn armor is drawn in the mean color of its sprite (`ArmorLook.ColorOf`), so keep the
+pieces dark red-black.
+
+- [ ] **Magmasteel ingot** — `magmasteel_ingot.png`.
+- [ ] **Magmasteel armor** — `magmasteel_cap.png`, `magmasteel_tunic.png`, `magmasteel_pants.png`,
+  `magmasteel_boots.png`, `magmasteel_gloves.png`.
+- [ ] **Magmasteel tools and heads** — `magmasteel_sword.png`, `magmasteel_axe.png`, `magmasteel_pickaxe.png`,
+  `magmasteel_sword_head.png`, `magmasteel_axe_head.png`, `magmasteel_pickaxe_head.png`.
+
 ## Blocks
 
 Paths are under `OpenGLTest/assets/textures/blocks/`. All tiles are 32x32; no `tools/` generator

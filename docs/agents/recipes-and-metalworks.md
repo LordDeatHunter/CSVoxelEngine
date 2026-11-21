@@ -132,6 +132,15 @@ is forged of it, and every forge recipe is reachable), `MiningTests` (the ore's 
 pickaxe and axe sprites and the ore tile are committed art; the three heads and the sword are placeholders from
 `tools/generate-vulcanite-sprites.py` (USER_TODO.md).
 
+**Magmasteel** is the volcano dungeon's tier (after the battle tower), worked on the same anvil with no new mechanic.
+`magmasteel_ingot` is never smelted or crafted: it only comes out of the dungeon (its locked chests and the Magma Tyrant).
+It forges into the five pieces of the `magmasteel` set (`sets/magmasteel.json`: cap, tunic, pants, boots, gloves, rare,
+every piece more armor than iron's, the tunic immune to burning) and into `magmasteel_sword_head`, `_axe_head` and
+`_pickaxe_head`, hafted like iron's into `magmasteel_sword` and the axe and pickaxe (power 4, in the `pickaxe`/`axe` tags,
+faster than vulcanite's). `MagmasteelTierTests` (one loot-only metal forges every piece; each piece, the sword and the
+tools outclass iron's and vulcanite's). Every sprite is a placeholder from `tools/generate-magmasteel-sprites.py`
+(USER_TODO.md).
+
 **The cave ores** (`CaveOres`, plans/CAVE_BIOMES.md CB-2) are three ores found only in one cave sub-biome each, which drop
 themselves: `amethyst_ore` in crystal caves and `jade_ore` in fungal caves (copper pickaxe and up) and `cinnabar_ore` in the
 magma-touched deep (iron pickaxe; `MiningTests.TheCaveOresGateByTheirDepth`). They have no use yet.

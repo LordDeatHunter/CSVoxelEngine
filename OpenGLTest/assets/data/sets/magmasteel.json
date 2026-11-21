@@ -1,0 +1,9 @@
+{
+  // The magmasteel set: the volcano dungeon's tier, above iron. Counts head, chest and legs pieces only. Members are
+  // the items whose equip.set is "magmasteel".
+  "name": "Magmasteel",
+  "bonuses": [
+    { "pieces": 2, "modifiers": { "armor": 4 } },
+    { "pieces": 3, "modifiers": { "maxHealth": 40, "attackDamage": 0.2 } }
+  ]
+}

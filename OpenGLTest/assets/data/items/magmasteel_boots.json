@@ -1,0 +1,9 @@
+{
+  // Magmasteel Boots: the volcano dungeon's gear tier, above iron. Looted from the locked volcanic chests and the
+  // Magma Tyrant, or forged on the anvil from magmasteel ingots (recipes/forge/magmasteel_boots.json).
+  // Placeholder sprite from tools/generate-magmasteel-sprites.py (USER_TODO.md).
+  "name": "Magmasteel Boots",
+  "texture": "assets/textures/items/magmasteel_boots.png",
+  "rarity": "rare",
+  "equip": { "slot": "feet", "armor": 4, "set": "magmasteel", "visible": true }
+}

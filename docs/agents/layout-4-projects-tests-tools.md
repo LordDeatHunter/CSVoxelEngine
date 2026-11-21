@@ -264,6 +264,8 @@ tools/                                # asset generators: models, animation clip
   generate-vulcanite-sprites.py       # deterministic placeholder vulcanite tool heads and sword: palette swaps of the iron
                                       #   sprites' metal onto vulcanite_shard's shades, stdlib PNG reader and writer; never writes
                                       #   the committed vulcanite art; listed in USER_TODO.md; --check
+  generate-magmasteel-sprites.py      # deterministic placeholder magmasteel ingot, armor, tools and heads: palette swaps of the
+                                      #   iron sprites onto a fixed ember ramp, on the vulcanite script's PNG code; USER_TODO.md; --check
   generate-cave-mob-models.py         # deterministic shardling, sporeling and magmaborn .bbmodels (humanoid rigs, clips) and
                                       #   palette skins, on the hell script's machinery; listed in USER_TODO.md; --check
   generate-skeleton-king-model.py     # deterministic skeleton_king .bbmodel (crowned rig with its club, clips) and palette

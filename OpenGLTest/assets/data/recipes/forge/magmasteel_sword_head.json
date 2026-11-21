@@ -1,0 +1,8 @@
+{
+  // A sword head, drawn out of magmasteel ingots on the anvil; hafted in recipes/magmasteel_sword.json.
+  "input": "item/magmasteel_ingot",
+  "inputCount": 4,
+  "result": "item/magmasteel_sword_head",
+  "count": 1,
+  "hits": 6
+}
