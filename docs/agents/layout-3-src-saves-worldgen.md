@@ -450,6 +450,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         OceanHabitats.cs      # late exact-source-water floor and whole-support coral mound stamp
         OceanFlora.cs          # kelp forests and seagrass meadows: submerged plants stacked into source water from the floor
         OceanRelief.cs         # the deep-floor heightmap raise: hills, warped ridge ranges and seamounts, faded by its admission
+        OceanSediment.cs       # the stamp laying the sea floor's soft cover over the base bands; in-chunk slope
+        OceanSedimentKind.cs   # sand, shell sand, gravel, clay, mud, silt, rock
+        OceanSediments.cs      # the pure cover rule (depth zones, patches, slope, outcrop regions), its blocks and LOD codes
         OceanSeamount.cs       # one hashed seamount: ellipse, roughened outline, peak/guyot/terraced profile
         OceanSeamountKind.cs   # the seamount profile family
         OceanFormationCaps.cs  # habitat floor material (or gravel) on formation tops that face open water

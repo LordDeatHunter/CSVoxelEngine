@@ -6,7 +6,8 @@ namespace VoxelEngine.WorldGen.Ocean;
 /// <summary>
 /// Dresses the tops of the ocean's 3D rock (<see cref="OceanFormations"/>): a formation cell with
 /// open source water over it, inside a noise patch, takes its column's habitat floor (coral on a
-/// reef, sea moss on a meadow, glow moss in the warm deep) or a gravel cap elsewhere, so a ledge
+/// reef, sea moss on a meadow, glow moss in the warm deep) or the sediment flat ground would wear
+/// there (none inside a rock region), so a ledge
 /// reads as part of the sea floor under it instead of bare rock. Sides and undersides stay rock.
 /// It only replaces formation rock of its own chunk, above the column's floor.
 /// </summary>
@@ -33,7 +34,9 @@ internal static class OceanFormationCaps
                 continue;
 
             var cap = CapFor(OceanFloorMaterials.Select(habitat, field.Sample(x + 0.5f, z + 0.5f),
-                WorldGenerationConfig.SeaLevel - floorY));
+                    WorldGenerationConfig.SeaLevel - floorY),
+                OceanSediments.Select(worldX0 + x, worldZ0 + z, WorldGenerationConfig.SeaLevel - floorY, 0));
+            if (cap == stone) continue;
             for (var y = from; y < Chunk.Size; y++)
             {
                 var index = Chunk.Idx(x, y, z);
@@ -51,13 +54,13 @@ internal static class OceanFormationCaps
         }
     }
 
-    /// <summary>The block a formation top wears for its column's floor material; gravel where the floor has none.</summary>
-    internal static ushort CapFor(OceanFloorMaterial material) => material switch
+    /// <summary>The block a formation top wears: its column's habitat floor, or the flat-ground sediment where the habitat has none.</summary>
+    internal static ushort CapFor(OceanFloorMaterial material, OceanSedimentKind sediment) => material switch
     {
         OceanFloorMaterial.Coral => OceanHabitatBlocks.Coral,
         OceanFloorMaterial.SeaMoss => OceanHabitatBlocks.SeaMoss,
         OceanFloorMaterial.GlowMoss => OceanHabitatBlocks.GlowMoss,
-        _ => TerrainGenerator.GravelBlock,
+        _ => OceanSediments.BlockFor(sediment),
     };
 
     private static bool IsSourceWater(ushort[] blocks, byte[]? state, int index, ushort water) =>

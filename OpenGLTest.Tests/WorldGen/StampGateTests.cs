@@ -63,6 +63,7 @@ public sealed class StampGateTests
             {
                 if (WorldSeed.Profile != WorldGenProfile.Dynamic || !WorldGenerationConfig.WaterEnabled
                     || !OceanHabitatField.HasRelevantOcean(c)) return;
+                OceanSediment.Stamp(b, s, c, x, y, z);
                 var field = OceanHabitatField.ReadGeneratedCorners(x >> Chunk.SizeShift, z >> Chunk.SizeShift);
                 OceanHabitats.Stamp(b, s, c, x, y, z, field);
                 OceanFormationCaps.Stamp(b, s, c, x, y, z, field);

@@ -1,0 +1,14 @@
+{
+  // Silt: the fine pale ooze that covers the deep sea basins and the abyss (OceanSediments). Loose like sand.
+  // Placeholder tile (tools/generate-sediment-textures.py, USER_TODO.md).
+  "sfx": "hit_sand",
+  "stepSfx": "step_sand",
+  "footprintVisibility": 0.6,
+  "footprintPersistence": 60,
+  "name": "Silt",
+  "model": { "parent": "block/cube_all", "textures": { "all": "silt" } },
+  "pebbleWeight": 0,
+  "hardness": 3,
+  "falls": true,
+  "footstepDust": true
+}

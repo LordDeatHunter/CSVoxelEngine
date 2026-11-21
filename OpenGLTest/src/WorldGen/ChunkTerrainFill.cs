@@ -336,6 +336,9 @@ internal static class ChunkTerrainFill
         if (Admits(stampGates, OceanFormations.WriteBand(), lowerBoundY))
             OceanFormations.Stamp(blocks, chunk.StateArray, column, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.OceanFormations);
+        // The soft cover over the base floor, under whatever the formations added
+        if (Admits(stampGates, OceanSediment.WriteBand(), lowerBoundY))
+            OceanSediment.Stamp(blocks, chunk.StateArray, column, worldX0, lowerBoundY, worldZ0);
         // The habitat stage's four generated warmth corners are read only after profile, own-column
         // and Y-band admission. A Get may miss under eviction/concurrency.
         if (Admits(stampGates, OceanHabitats.WriteBand(), lowerBoundY)

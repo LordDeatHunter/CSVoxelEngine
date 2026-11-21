@@ -106,6 +106,7 @@ public static class WorldSeed
         NoiseCaves.Reseed();
         OceanFormations.Reseed();
         OceanFlora.Reseed();
+        OceanSediments.Reseed();
         CoalGenerator.Reseed();
         MalachiteGenerator.Reseed();
         HematiteGenerator.Reseed();

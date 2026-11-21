@@ -325,6 +325,35 @@ public static class WorldFeatureConfig
     public const float OceanFormationModeFrequency = 1f / 300f;
     public const float OceanArchModeStart = -0.2f;
     public const float OceanArchModeEnd = 0.3f;
+    // The sea floor's cover (OceanSediments, OceanSediment): how many cells deep it lies and the
+    // shallowest floor that takes any (shallower is the beach's own sand)
+    public const int OceanSedimentDepth = 3;
+    public const int OceanSedimentMinDepth = 2;
+    // A floor stepping this many blocks to a neighbor is bare rock; one block may hold scree
+    // (gravel) where the patch noise is above the scree value
+    public const int OceanRockSlope = 2;
+    public const float OceanScreePatch = 0.35f;
+    // Outcrop regions: flat ground is bare stone where this low-frequency noise is above the threshold
+    public const float OceanRockRegionFrequency = 1f / 150f;
+    public const float OceanRockRegionThreshold = 0.5f;
+    // The depth zones (shelf, slope, basin, then the abyss), their borders shifted by up to the dither
+    public const float OceanSedimentPatchFrequency = 1f / 26f;
+    public const float OceanSedimentZoneDither = 7f;
+    public const float OceanShelfDepth = 20f;
+    public const float OceanSlopeDepth = 45f;
+    public const float OceanBasinDepth = 85f;
+    // Patch-noise values past which a zone's main cover gives way to its minor ones (the second of
+    // each pair is compared negated): shelf sand to shell sand / gravel, slope mud to clay / sand,
+    // basin mud to silt / gravel
+    public const float OceanShellSandPatch = 0.4f;
+    public const float OceanShelfGravelPatch = 0.5f;
+    public const float OceanClayPatch = 0.1f;
+    public const float OceanSlopeSandPatch = 0.45f;
+    public const float OceanBasinSiltPatch = 0.3f;
+    public const float OceanBasinGravelPatch = 0.55f;
+    // Habitat floors (coral, sea moss, glow moss) cover their habitat only where the ocean detail
+    // noise is at or above this, so the sediment shows between their patches
+    public const float OceanHabitatFloorPatch = 0f;
     // Kelp forests (OceanFlora): the patch noise and its ramp, the share of a full-strength patch's
     // columns that grow a stalk, the floor depth band, the stalk height range and the open water left over it
     public const float OceanKelpForestFrequency = 1f / 70f;

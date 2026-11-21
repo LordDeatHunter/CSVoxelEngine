@@ -279,6 +279,7 @@ tools/                                # asset generators: models, animation clip
                                       #   and tuna, shark tooth, jellyfish gel); --check
   generate-goggles-sprite.py          # deterministic placeholder sprite of the goggles
   generate-sea-plant-textures.py      # deterministic placeholder tiles of kelp and seagrass and the kelp item sprite; --check
+  generate-sediment-textures.py       # deterministic placeholder tiles of silt, shell sand and sea clay; --check
   generate-lumber-sprite.py           # deterministic placeholder sprite of the lumber item (a stack of boards); --check
   generate-plant-textureless.py      # the bush and fern gray _textureless tiles: each colored twin's luminance cut at its quartiles
                                       #   onto a fixed four-gray ramp (the tinted plants' shading)

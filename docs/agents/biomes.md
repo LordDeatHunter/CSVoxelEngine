@@ -227,6 +227,25 @@ never writes below the floor or into the deep volcanic chamber (whose top is -18
 does not assume every volcano flank is non-Ocean. Generated fallback beside imported terrain
 retains the existing seam limitation; supplied chunks and their LOD remain authoritative
 (`OceanFormationStampTests`, `OceanS6aPureTests`; `visual-examples/ocean-rework.json`).
+**The sea floor's cover.** The base fill still lays the depth bands (sand, gravel, then stone), and
+on a Dynamic world `OceanSediment` then covers them: after the formations and before the habitat
+floors it replaces the top `OceanSedimentDepth` cells of every sea column at least
+`OceanSedimentMinDepth` deep with what `OceanSediments.Select(x, z, depth, slope)` picks, so flat
+ground is soft and stone is the exception. The rule (`Classify`, pure): a floor stepping
+`OceanRockSlope` or more to a neighbor is bare rock and a single step may hold gravel scree; flat
+ground inside a low-frequency outcrop region (`OceanRockRegion*`) is rock; everything else is the
+cover of its depth zone, the zone picked at a depth shifted by a noise dither so the borders are not
+contour lines: sand on the shelf with `shell_sand` and gravel patches, mud down the slopes with
+`sea_clay` and sand patches, mud in the basins with `silt` and gravel patches, and silt in the abyss.
+Slope is the largest step to the four neighbors inside the chunk's own heights (`SlopeAt`, one-sided
+at a chunk edge), so no neighbor chunk is read. Only the base floor is replaced (stone, gravel, sand,
+and rock salt under soft ground, which a rock column keeps showing), so ore, formations and structures
+keep their cells. Formation tops cap with the same rule at slope 0 (none inside a rock region). The
+far LOD draws the same cover from `OceanSediments.LodCode` at slope 0 (its coarse cells carry no
+slope, so a distant steep flank wears sediment where the near chunks show rock). Habitat floors
+(coral, sea moss, glow moss) now lie in patches (`OceanFloorMaterials.Covers`, the ocean detail noise
+against `OceanHabitatFloorPatch`), dressing whatever cover is at the floor, with the sediment showing
+between them, near and far alike (`OceanSedimentTests`, `OceanHabitatStampFacts`).
 The S6b habitat stage reads four fill-owned generated ColumnCache corner-warmth values after profile,
 sea-column and Y-band admission (cache calls, not guaranteed hits under eviction or concurrency; no
 field read returns to Compute). After the floors, `OceanFormationCaps` dresses formation tops with the
