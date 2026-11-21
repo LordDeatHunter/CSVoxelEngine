@@ -111,6 +111,16 @@ internal sealed class ClientMirror
     private readonly HashSet<int> _netTntSeen = [];
     private readonly List<int> _netTntRemovals = [];
     private readonly List<(Vector3 Center, ushort BlockId)> _netFalling = [];
+
+    // Multiplayer client: the server's projectiles by network id, flown on locally between snapshots, and their draw list
+    private readonly Dictionary<int, ThrownProjectile> _netProjectiles = [];
+    private readonly HashSet<int> _netProjectilesSeen = [];
+    private readonly List<int> _netProjectileRemovals = [];
+    private readonly List<ThrownProjectile> _netProjectileList = [];
+
+    /// <summary>The server's projectiles in flight (every mob's missiles and the other players' throws), mirrored from its
+    /// snapshots; drawn with the client's own throws.</summary>
+    internal IReadOnlyList<ThrownProjectile> Projectiles => _netProjectileList;
     private readonly List<(Vector3 Center, ushort BlockId)> _netFallingPrevious = [];
 
     /// <summary>
@@ -177,7 +187,8 @@ internal sealed class ClientMirror
     /// falling cubes wholesale); any other world ignores them, since its own Update would tick and
     /// detonate them.
     /// </summary>
-    internal void ApplyNetworkEntities(IReadOnlyList<NetEntity> entities)
+    /// <param name="selfId">This client's own player id, whose throws it draws itself and so skips here.</param>
+    internal void ApplyNetworkEntities(IReadOnlyList<NetEntity> entities, int selfId = 0)
     {
         _netMobsSeen.Clear();
         foreach (var entry in entities)
@@ -241,7 +252,10 @@ internal sealed class ClientMirror
         }
 
         if (_clientMode)
+        {
             ApplyNetworkMirrors(entities);
+            ApplyNetworkProjectiles(entities, selfId);
+        }
 
         _world.RefreshMobs();
     }
@@ -298,6 +312,45 @@ internal sealed class ClientMirror
 
         _tntManager.ReplaceMirrors(_netTnt.Values);
         _falling.ReplaceMirrors(_netFalling);
+    }
+
+    /// <summary>
+    /// A client's projectiles from a server snapshot: one already mirrored under the same id takes the new position and
+    /// velocity, a new one is mirrored there, an unlisted one (it hit, landed or ran out) goes. Its own throws, which it
+    /// draws itself, are skipped.
+    /// </summary>
+    private void ApplyNetworkProjectiles(IReadOnlyList<NetEntity> entities, int selfId)
+    {
+        _netProjectilesSeen.Clear();
+        foreach (var netEntity in entities)
+        {
+            if (netEntity.Kind != NetEntityKind.Projectile || (selfId != 0 && netEntity.Ammo == selfId)) continue;
+            _netProjectilesSeen.Add(netEntity.Id);
+            if (_netProjectiles.TryGetValue(netEntity.Id, out var existing))
+                existing.MirrorSetState(netEntity.Position, netEntity.Velocity);
+            else
+                _netProjectiles[netEntity.Id] = new ThrownProjectile(BlockTables.RequireAssigned(netEntity.ItemId),
+                    netEntity.Position, netEntity.Velocity, 0f, 1f);
+        }
+
+        _netProjectileRemovals.Clear();
+        foreach (var id in _netProjectiles.Keys)
+            if (!_netProjectilesSeen.Contains(id)) _netProjectileRemovals.Add(id);
+        foreach (var id in _netProjectileRemovals)
+            _netProjectiles.Remove(id);
+        _netProjectileList.Clear();
+        _netProjectileList.AddRange(_netProjectiles.Values);
+    }
+
+    /// <summary>Flies the mirrored projectiles on along their velocity (and gravity) between snapshots; one that strikes a
+    /// block rests there until the server's next snapshot drops it. It never hits anything: the server bills the hits.</summary>
+    internal void AdvanceProjectiles(float deltaTime)
+    {
+        for (var i = 0; i < _netProjectileList.Count; i++)
+        {
+            var projectile = _netProjectileList[i];
+            if (!projectile.Landed) projectile.Update(deltaTime, _chunkManager, null, out _);
+        }
     }
 
     /// <summary>Whether a falling-cube mirror of <paramref name="blockId"/> from the newest or the

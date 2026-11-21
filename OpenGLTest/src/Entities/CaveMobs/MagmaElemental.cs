@@ -57,8 +57,9 @@ public sealed class MagmaElemental : CaveMob
     /// <summary>The kinds of blow, which the manager lands at the impact.</summary>
     public enum Strike { Slam, Sweep, Smash }
 
-    private readonly float _surface;
-    private readonly VolcanoSite _site;
+    private float _surface;
+    private VolcanoSite _site;
+    private bool _siteKnown;
     private Vector2 _destination;
     private bool _atCenter = true;
     private float _phaseTimer;
@@ -68,15 +69,13 @@ public sealed class MagmaElemental : CaveMob
     private int _strikeSide;
     private readonly AimTracker _aim = new();
 
-    /// <param name="position">The body center; its feet (or, inside a volcano's chamber, the chamber's lava surface)
-    /// are the surface it stands in for life. It always starts down, with no spawn clip: it rises by emerging.</param>
+    /// <param name="position">The body center; its feet (or, inside a volcano's chamber, the chamber's lava surface, found on
+    /// its first own frame) are the surface it stands in for life. It always starts down, with no spawn clip: it rises
+    /// by emerging. A client's mirror never looks its volcano up (a client runs no worldgen): the server places it.</param>
     public MagmaElemental(EntityType type, Vector3 position, int tier)
         : base(type, position, tier, 1f, spawnIn: false)
     {
-        _site = VolcanoSites.At(position.X, position.Z);
-        _surface = _site.Exists && _site.Deep.Exists && position.Y < VolcanoShape.ChamberTop
-            ? WorldGenerationConfig.VolcanoChamberLavaSurfaceY + 1
-            : position.Y - BodyHeight * 0.5f;
+        _surface = position.Y - BodyHeight * 0.5f;
         _destination = new Vector2(position.X, position.Z);
         _phaseTimer = MobConfig.MagmaElementalMinSubmergedSeconds;
         Position = new Vector3(position.X, _surface + BodyHeight * 0.5f, position.Z);
@@ -166,6 +165,7 @@ public sealed class MagmaElemental : CaveMob
     /// </summary>
     protected override void TickCooldowns(float scaledDelta)
     {
+        KnowSite();
         _meleeCooldown = MathF.Max(0f, _meleeCooldown - scaledDelta);
         _spitCooldown = MathF.Max(0f, _spitCooldown - scaledDelta);
         _phaseTimer -= scaledDelta;
@@ -188,6 +188,16 @@ public sealed class MagmaElemental : CaveMob
         StartAttack(SubmergeVariant);
         _phaseTimer = MobConfig.MagmaElementalMinSubmergedSeconds;
         PickDestination();
+    }
+
+    // The volcano it lives in and its lava's surface, looked up on its first own frame (only the authoritative side runs one)
+    private void KnowSite()
+    {
+        if (_siteKnown) return;
+        _siteKnown = true;
+        _site = VolcanoSites.At(Position.X, Position.Z);
+        if (_site.Exists && _site.Deep.Exists && Position.Y < VolcanoShape.ChamberTop)
+            _surface = WorldGenerationConfig.VolcanoChamberLavaSurfaceY + 1;
     }
 
     private bool Arrived => Vector2.DistanceSquared(new Vector2(Position.X, Position.Z), _destination) < 0.01f;
@@ -226,6 +236,7 @@ public sealed class MagmaElemental : CaveMob
     protected override void Locomote(Vector3 move, IMobTarget? target, Vector3? wander, float deltaTime,
         ChunkManager chunks)
     {
+        KnowSite();
         var at = new Vector2(Position.X, Position.Z);
         if (IsSubmerged && !Animation.IsActionPlaying && !IsDying)
         {

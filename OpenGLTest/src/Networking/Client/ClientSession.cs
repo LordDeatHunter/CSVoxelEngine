@@ -423,7 +423,7 @@ internal sealed class ClientSession
                 netEntitiesScratch.Clear();
                 for (var i = 0; i < count; i++)
                     netEntitiesScratch.Add(NetEntityCodec.Read(reader));
-                w.ClientMirror.ApplyNetworkEntities(netEntitiesScratch);
+                w.ClientMirror.ApplyNetworkEntities(netEntitiesScratch, netPlayerId);
                 break;
             }
             case NetMessage.BlockChanges:

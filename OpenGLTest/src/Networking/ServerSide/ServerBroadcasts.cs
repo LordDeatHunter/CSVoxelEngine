@@ -53,7 +53,7 @@ internal sealed class ServerBroadcasts
     }
 
     /// <summary>
-    /// Broadcasts every live mob, drop, primed TNT and falling block (<see cref="NetMessage.EntityList"/>),
+    /// Broadcasts every live mob, drop, primed TNT, falling block and projectile (<see cref="NetMessage.EntityList"/>),
     /// each under a stable id by object identity. The TNT and falling cubes are drawn by clients as
     /// display-only mirrors; only this world ticks, detonates and lands them.
     /// </summary>
@@ -63,6 +63,7 @@ internal sealed class ServerBroadcasts
         var drops = _state.World.Drops;
         var primed = _state.World.PrimedTnt;
         var falling = _state.World.Falling;
+        var projectiles = _state.World.Projectiles;
         _entitySeen.Clear();
 
         using var writer = new PacketWriter(NetMessage.EntityList);
@@ -70,7 +71,7 @@ internal sealed class ServerBroadcasts
         var wormTargets = 0;
         for (var i = 0; i < mobs.Count; i++)
             if (mobs[i] is Sandworm { Phase: SandwormPhase.Dig, Telegraph: > 0f }) wormTargets++;
-        writer.Write(mobs.Count + wormTargets + drops.Count + primed.Count + falling.Count);
+        writer.Write(mobs.Count + wormTargets + drops.Count + primed.Count + falling.Count + projectiles.Count);
         for (var i = 0; i < mobs.Count; i++)
         {
             var mob = mobs[i];
@@ -149,6 +150,14 @@ internal sealed class ServerBroadcasts
             var block = falling[i];
             NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.FallingBlock, IdFor(block), block.Position, 0f, 0,
                 0, block.BlockId, Vector3.Zero));
+        }
+
+        // Every projectile in flight, which a client flies on along its velocity between snapshots
+        for (var i = 0; i < projectiles.Count; i++)
+        {
+            var projectile = projectiles[i];
+            NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.Projectile, IdFor(projectile), projectile.Position, 0f,
+                0, projectile.ThrowerId, projectile.ItemId, projectile.Velocity));
         }
 
         _state.Broadcast(writer.ToArray());

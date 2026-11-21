@@ -575,4 +575,71 @@ public sealed class NetworkEntitySyncTests : IDisposable
         Assert.Empty(local.PrimedTnt);
         Assert.Empty(local.Falling);
     }
+
+    [Fact]
+    public void TheMagmaElementalMirrorsDownOrUpFromItsAttackCount()
+    {
+        WorldSeed.Apply(WorldSeed.Default);
+        _world = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        _world.GetChunkManager().Headless = true;
+        var at = new Vector3(4f, 60f, 4f);
+
+        // A fresh count is down: the boss is a short puddle
+        _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.MagmaElemental, 7, at, 0f, 900, 0, 0, Vector3.Zero)]);
+        var boss = Assert.IsType<MagmaElemental>(Assert.Single(_world.CaveMobs));
+        Assert.True(boss.IsSubmerged);
+        Assert.True(boss.IsBoss);
+
+        // The count moving to the emerge rises it and plays the clip; to a strike, it stays up; to the melt, it is down
+        _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.MagmaElemental, 7, at, 0f, 900, 1, 0, Vector3.Zero)]);
+        Assert.False(boss.IsSubmerged);
+        Assert.True(boss.Animation.IsPlaying(MagmaElemental.EmergeClip));
+        Assert.True(boss.BodyHeight > MobConfig.MagmaElementalSubmergedHeight);
+        _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.MagmaElemental, 7, at, 0f, 880, 2, 0, Vector3.Zero)]);
+        Assert.False(boss.IsSubmerged);
+        Assert.Equal(880, boss.Health);
+        _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.MagmaElemental, 7, at, 0f, 880, 8, 0, Vector3.Zero)]);
+        Assert.True(boss.IsSubmerged);
+        Assert.Same(boss, Assert.Single(_world.CaveMobs));
+    }
+
+    [Fact]
+    public void ProjectilesMirrorFromASnapshotFlyOnBetweenThemAndSkipTheClientsOwnThrows()
+    {
+        WorldSeed.Apply(WorldSeed.Default);
+        _world = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        _world.GetChunkManager().Headless = true;
+        var bolt = ContentRegistry.RequireItem("ember_shard").Id;
+        var javelin = ContentRegistry.RequireItem("javelin").Id;
+        const int self = 3;
+
+        // A mob's bolt (no thrower), another player's javelin and this client's own javelin
+        var mobBolt = new NetEntity(NetEntityKind.Projectile, 21, new Vector3(0f, 200f, 0f), 0f, 0, 0, bolt,
+            new Vector3(10f, 0f, 0f));
+        var theirs = new NetEntity(NetEntityKind.Projectile, 22, new Vector3(5f, 200f, 5f), 0f, 0, 5, javelin,
+            new Vector3(0f, 0f, -10f));
+        var mine = new NetEntity(NetEntityKind.Projectile, 23, new Vector3(-5f, 200f, 5f), 0f, 0, self, javelin,
+            new Vector3(0f, 0f, -10f));
+        _world.ClientMirror.ApplyNetworkEntities([mobBolt, theirs, mine], self);
+
+        Assert.Equal(2, _world.ClientMirror.Projectiles.Count);
+        Assert.Contains(_world.ClientMirror.Projectiles, p => p.ItemId == bolt);
+        Assert.Contains(_world.ClientMirror.Projectiles, p => p.ItemId == javelin);
+        Assert.Empty(_world.Mobs);
+        Assert.Empty(_world.Drops);
+
+        // Between snapshots they fly on along their velocity and are drawn
+        var flying = Assert.Single(_world.ClientMirror.Projectiles, p => p.ItemId == bolt);
+        _world.Update(Dt, null);
+        Assert.True(flying.Position.X > mobBolt.Position.X);
+        Assert.Contains(_world.Projectiles, p => ReferenceEquals(p, flying));
+
+        // The next snapshot corrects the same mirror in place; one it no longer lists is gone
+        var later = mobBolt with { Position = new Vector3(3f, 199f, 0f) };
+        _world.ClientMirror.ApplyNetworkEntities([later], self);
+        Assert.Same(flying, Assert.Single(_world.ClientMirror.Projectiles));
+        Assert.Equal(later.Position, flying.Position);
+        _world.ClientMirror.ApplyNetworkEntities([], self);
+        Assert.Empty(_world.ClientMirror.Projectiles);
+    }
 }

@@ -343,8 +343,10 @@ public static class NetFraming
     /// <see cref="NetMessage.EntityList"/>.
     /// 73: the volcano dungeon's boss is the <see cref="NetEntityKind.MagmaElemental"/> (kind 75; 74 is no longer sent), its
     /// emerges and melts counted with its attacks in the ammo field, so a mirror knows from the count whether it is down.
-    /// An older client would not draw it.</summary>
-    public const int ProtocolVersion = 73;
+    /// An older client would not draw it.
+    /// 74: every airborne projectile (mobs' missiles, players' throws, shrapnel) is a <see cref="NetEntityKind.Projectile"/>
+    /// in <see cref="NetMessage.EntityList"/>, its thrower's id in the ammo field. An older client would not draw them.</summary>
+    public const int ProtocolVersion = 74;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

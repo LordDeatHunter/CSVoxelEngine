@@ -167,6 +167,9 @@ public class World
     // the goblins' stones, rebuilt after both updated. Drawing only - hit tests stay per owner.
     private readonly List<ThrownProjectile> _projectiles = [];
 
+    /// <summary>Every airborne projectile this frame (the draw list above): what a server sends its clients.</summary>
+    internal IReadOnlyList<ThrownProjectile> Projectiles => _projectiles;
+
     public Camera Camera { get; }
 
     /// <summary>The blocky player body: walk-swung limbs, jabbing right arm.</summary>
@@ -1197,6 +1200,8 @@ public class World
         Ambient.UpdateBubbles((float)deltaTime);
         Footprints.Update((float)deltaTime, _chunkManager);
         Throws.UpdateThrown((float)deltaTime);
+        // The server's projectiles fly on between its snapshots
+        ClientMirror.AdvanceProjectiles((float)deltaTime);
         Throws.RefreshProjectiles();
         Ambient.UpdateSplashes((float)deltaTime);
         Feedback?.Update((float)deltaTime, _remotePlayers);
