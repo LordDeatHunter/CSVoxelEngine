@@ -319,6 +319,16 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   face): edit them in Blockbench. All five are wired (`plans/TODO.md` `F-19`); the group and clip names to keep are in
   `docs/agents/entities.md` "Sea life" (the three fish share one contract). No rest rotations anywhere:
   the pectoral fins lie flat along X and the clips pose them, swept fins are stepped cubes, and per-face UVs.
+- [ ] **Scorchback** — `scorchback.bbmodel` (a rhino-like beast of basalt plates over molten cracks, 128x128 skin in
+  11 flat colors: a 4-step basalt ramp, a 4-step molten ramp, 3 yellows for the eye and claws). Built and saved in
+  Blockbench 5 through its MCP plugin (no generator in the repo, the skin embedded): edit it in Blockbench. Wired as
+  `Scorchback` (`Scorchback.ValidateContent`). Keep the groups `Torso` > `Chest` > (`Head` > `Jaw`, `Horns`; `ArmL`/`ArmR`
+  with `ArmLower...`) and `Torso` > `Rump` > (`Tail`; `LegL`/`LegR` with `LegLower...`): the `ball` pose folds `Chest`,
+  `Head`, `Rump` and `Tail` about their top edges and slides the legs and `Horns` inside, so those pivots and the
+  legs fitting inside the chest and rump matter. Clips: `idle`, `walk`, `bask`, `curl` (ends in the ball pose), `ball`
+  (the held pose, looping), `uncurl`, `launch` (with `release`), `hurt` (starts and ends at the identity), `death`
+  and `spawn`; per-face UVs, no rest rotations. The molten cracks do not glow: the entity pass has no emissive
+  path yet.
 - [ ] **Boar and Dire Boar** — `boar.bbmodel` (a wild boar, 64x64 skin) and `dire_boar.bbmodel` (the oversized
   miniboss: charcoal hide, scars, bone spikes, red eyes, 128x128 skin). Built and saved in Blockbench 5 through its
   MCP plugin, so there is **no generator and no PNG beside them** (the skin is embedded): edit them in Blockbench.

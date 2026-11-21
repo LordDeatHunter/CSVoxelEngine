@@ -1,0 +1,36 @@
+{
+  // Scorchback: run with VOXEL_SCRIPT=visual-examples/scorchback.json VOXEL_TIME=147 from OpenGLTest/.
+  // Shots land in visual/scorchback/.
+  // The camera hovers over goblins.json's open forest clearing (ground at y 9..10 over x -56..-32,
+  // z 32..68) facing -Z, with two scorchbacks ahead of it ("calm"). A blow curls them up ("curling")
+  // and they lunge at the camera, already in the air by "launched"; the flight then ends and the player
+  // lands as the balls arrive and bounce on past ("lunge_a".."lunge_d"). A heavy blow leaves them low on
+  // health, and they roll away ("flee").
+  "steps": [
+    { "op": "teleport", "pos": [-43.5, 13.5, 62.5], "yaw": -90, "pitch": -12 },
+    { "op": "fly" },
+    // Chunks must be loaded before anything can stand on them
+    { "op": "wait", "seconds": 6 },
+    { "op": "spawn", "entity": "scorchback", "pos": [-45.5, 53.5] },
+    { "op": "spawn", "entity": "scorchback", "pos": [-40.5, 51.5] },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "calm" },
+    { "op": "damage", "target": "mobs", "amount": 5 },
+    { "op": "wait", "seconds": 0.25 },
+    { "op": "screenshot", "name": "curling" },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "launched" },
+    { "op": "fly", "on": false },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "lunge_a" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "lunge_b" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "lunge_c" },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "lunge_d" },
+    { "op": "damage", "target": "mobs", "amount": 100 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "flee" }
+  ]
+}

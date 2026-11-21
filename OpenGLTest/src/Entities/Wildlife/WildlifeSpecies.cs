@@ -19,6 +19,7 @@ public enum WildlifeKind : byte
     Tuna = 9,
     Shark = 10,
     Jellyfish = 11,
+    Scorchback = 12,
 }
 
 /// <summary>
@@ -32,7 +33,7 @@ public static class WildlifeSpecies
     public static readonly string[] Names =
         [Deer.EntityName, Boar.EntityName, Boar.DireEntityName, Crow.EntityName, Dragonfly.EntityName,
          CorpseBloom.EntityName, Centipede.EntityName, Fish.CodName, Fish.SalmonName, Fish.TunaName, Shark.EntityName,
-         Jellyfish.EntityName];
+         Jellyfish.EntityName, Scorchback.EntityName];
 
     /// <summary>The species an entity name belongs to, or null for any other entity.</summary>
     public static WildlifeKind? KindOf(string name)
@@ -60,6 +61,7 @@ public static class WildlifeSpecies
         WildlifeKind.Cod or WildlifeKind.Salmon or WildlifeKind.Tuna => new Fish(type, position, KindOf(type.Name)!.Value, spawnIn),
         WildlifeKind.Shark => new Shark(type, position, spawnIn),
         WildlifeKind.Jellyfish => new Jellyfish(type, position, spawnIn),
+        WildlifeKind.Scorchback => new Scorchback(type, position, spawnIn),
         _ => null,
     };
 
@@ -78,6 +80,7 @@ public static class WildlifeSpecies
             case WildlifeKind.Cod or WildlifeKind.Salmon or WildlifeKind.Tuna: Fish.ValidateContent(type); break;
             case WildlifeKind.Shark: Shark.ValidateContent(type); break;
             case WildlifeKind.Jellyfish: Jellyfish.ValidateContent(type); break;
+            case WildlifeKind.Scorchback: Scorchback.ValidateContent(type); break;
         }
     }
 
@@ -95,6 +98,7 @@ public static class WildlifeSpecies
         WildlifeKind.Cod or WildlifeKind.Salmon or WildlifeKind.Tuna => Fish.HeightOf(KindOf(name)!.Value),
         WildlifeKind.Shark => WildlifeConfig.SharkHeight,
         WildlifeKind.Jellyfish => WildlifeConfig.JellyfishHeight,
+        WildlifeKind.Scorchback => WildlifeConfig.ScorchbackHeight,
         _ => 0f,
     };
 
@@ -103,7 +107,7 @@ public static class WildlifeSpecies
 
     /// <summary>Whether <paramref name="kind"/> is an animal of the sea (<see cref="AquaticAnimal"/>), which spawns
     /// in the water of a column rather than on its ground.</summary>
-    public static bool Swims(WildlifeKind kind) => kind >= WildlifeKind.Cod;
+    public static bool Swims(WildlifeKind kind) => kind is >= WildlifeKind.Cod and <= WildlifeKind.Jellyfish;
 
     /// <summary>Half the horizontal edge of the named species' body, or 0 for an entity that is not a wild animal.</summary>
     public static float HalfExtentOf(string name) => KindOf(name) switch
@@ -118,6 +122,7 @@ public static class WildlifeSpecies
         WildlifeKind.Cod or WildlifeKind.Salmon or WildlifeKind.Tuna => Fish.HalfExtentOf(KindOf(name)!.Value),
         WildlifeKind.Shark => WildlifeConfig.SharkHalfExtent,
         WildlifeKind.Jellyfish => WildlifeConfig.JellyfishHalfExtent,
+        WildlifeKind.Scorchback => WildlifeConfig.ScorchbackHalfExtent,
         _ => 0f,
     };
 }

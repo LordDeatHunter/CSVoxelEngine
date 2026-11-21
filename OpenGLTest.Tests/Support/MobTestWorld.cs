@@ -19,6 +19,23 @@ internal static class MobTestWorld
         return chunks;
     }
 
+    /// <summary>Three chunks on a side around the origin chunk whose bottom layer (y = 0) is
+    /// <paramref name="topId"/>, so a body that roams, rolls or flies keeps ground under it.</summary>
+    public static ChunkManager WideFloor(ushort topId)
+    {
+        var chunks = new ChunkManager(null!);
+        for (var cx = -1; cx <= 1; cx++)
+        for (var cz = -1; cz <= 1; cz++)
+        {
+            var chunk = new Chunk(null!, new Vector3(cx, 0, cz), generateBlockData: false) { IsBlockDataReady = true };
+            chunks.Chunks[new Vector3(cx, 0, cz)] = chunk;
+            for (var x = 0; x < Chunk.Size; x++)
+            for (var z = 0; z < Chunk.Size; z++)
+                chunk.SetBlockRaw(x, 0, z, topId, 0);
+        }
+        return chunks;
+    }
+
     /// <summary>A stone floor with source water stacked on top from y = 1 to
     /// <paramref name="waterCells"/>; a body spawned at the floor is submerged.</summary>
     public static ChunkManager Pool(int waterCells)

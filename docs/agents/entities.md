@@ -6,7 +6,8 @@ The mob base, shared mob rules, the slime and the goblin.
 
 Entities (mobs) are data-driven like blocks: `assets/data/entities/<name>.json` gives a display
 `name`, an `hp` pool (optional: an entity with none has no health pool, `EntityType.MaxHealth` 0,
-and the `Mob` constructor refuses it), an optional `loot` table rolled on death, an optional `attitude`
+and the `Mob` constructor refuses it), an optional `loot` table rolled on death, an optional `lavaProof`
+(`EntityType.LavaProof`: lava never burns it, read by `Mob.UpdateHazards`; the scorchback), an optional `attitude`
 (`"hostile"`, the default, or `"neutral"` for a kind that leaves a player alone until provoked or flees: the deer, boar
 and crab; `EntityType.Attitude`, `EntityLoader.ParseAttitude` refuses anything else; it colors the kind's map pin, see
 "Map and minimap"), and an optional
@@ -369,7 +370,7 @@ take a new species from it instead of naming it; adding one means a class, a row
   on the surface (`MobSpawner.TryFindSurfaceSpawn`, leaning toward its heading like every ring), picks the species
   for the column's biome and whether surface water is near (`WildlifeSpawnRules.Pick` over
   `MobSpawner.SurfaceBiomeAt` and `IsNearSurfaceWater`: deer in forest, taiga and steppe; boars in forest, taiga and
-  savanna; the rare dire boar in forest and taiga; crows on any land; dragonflies only at the waterside), and places
+  savanna; the rare dire boar in forest and taiga; the scorchback on Charred land only; crows on any land; dragonflies only at the waterside), and places
   that one animal (never a group), its body only where it fits (`BoxSweep.IsColliding` at
   `MobSpawner.StandingCenterY`, a flyer `AirSpawnLiftMin..MaxBlocks` up in the open air). An animal fades out only when no
   target keeps it in play (`MobTargets.OutOfPlay`); it never despawns for idling
@@ -423,6 +424,21 @@ take a new species from it instead of naming it; adding one means a class, a row
   by anyone it notices within `DireBoarNoticeRangeBlocks`.
   Hits and kills play `boar_hit`/`boar_death` (`dire_boar_*` for the dire one), and `WildlifeCalls` grunts
   `boar_ambient`/`dire_boar_ambient` every `BoarGruntMinSeconds`..`Max` from the nearest one within `BoarGruntRangeBlocks`.
+- **Scorchback** (`Scorchback`): the Charred province's plated beast, neutral until hurt, immune to `burning` and
+  `lavaProof`. Calm it wanders and basks (its `bask` clip). Any blow makes it angry for `ScorchbackAngerSeconds`
+  (renewed while it sees its target) and it curls up, seen or not: the `curl` clip, then the `ball` clip as its
+  locomotion pair (`EntityAnimator.SetGait`), spun about its center by the ground it covers (`BodyEffect`). Its
+  `Stance` (standing, curled, winding, launched) rides `Animal.Posture`, so a mirror curls, spins and stands up
+  with it. A ball takes `ScorchbackCurledDamageFactor` of a blow (`ScaleDamage`), never falls hurt, and moves
+  through `RiggedMob.Tumble`, the third locomotion beside `Walk` and `Fly`: driven on the ground, hopping a step
+  it rolled into, and bouncing off whatever stops it (`BodyMotion.Rebound`) instead of standing still. Curled it
+  sits, rolls into `ScorchbackLaunchRangeBlocks`, or at `ScorchbackFleeHealthFraction` of its health rolls away;
+  none of that hurts anyone. In range with a clear line it plays `launch` and at its `release` event throws
+  itself at the target on one arc, bouncing on until its bounces, time or speed run out. **Only that lunge
+  deals damage**: while `Animal.IsRamming`, `WildlifeManager.Ram` bills `StrikeDamage` and the knockback to every
+  non-immune player its body touches and every other mob of the world it overlaps (the `bystanders` list the
+  corpse bloom uses), each once per lunge (`TryClaimRamHit`) and never another scorchback. `ScorchbackTests`;
+  `visual-examples/scorchback.json` (`VOXEL_TIME=147`). No sounds yet (`plans/TODO.md`).
 - **Drops.** Each species has a loot table of its own name (`WildlifeDropTests`): raw venison and hide from the
   deer; raw boar meat, hide and sometimes a tusk from the boar; a pile of all three plus its trophy `dire_tusk`
   from the dire boar; feathers from the crow; a wing from the dragonfly. The meats cook on a campfire into food
@@ -432,7 +448,7 @@ take a new species from it instead of naming it; adding one means a class, a row
 - **Health bars.** An animal shows its bar only once hurt (`Animal.ShowsHealthbar`); a provoked boar and the dire
   boar always do.
 - **Network and saves.** One `NetEntityKind` per species from `Deer` on (`NetEntity.KindOf` / `TryGetWildlife`,
-  protocol 36, the flyers and the posture byte 37); a mirror is spawned by its species name and removed like any
+  protocol 36, the flyers and the posture byte 37, the scorchback and its stance byte 70); a mirror is spawned by its species name and removed like any
   realm mob. Saves capture them like the
   sky mobs and restore them settled. `WildlifeTests` drives the rules headless and
   `visual-examples/wildlife.json` (`VOXEL_TIME=147`) films a herd calm, then reacting to a player on foot, and

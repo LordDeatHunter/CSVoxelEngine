@@ -14,7 +14,8 @@ namespace VoxelEngine.Simulation;
 /// Owns the animals of the wild (<see cref="Animal"/>: <see cref="Deer"/>, <see cref="Boar"/>,
 /// <see cref="Crow"/>, <see cref="Dragonfly"/>): on the shared realm frame (<see cref="RealmMobManager{TMob}"/>)
 /// each animal reacts only to the players it heeds (<see cref="Animal.Heeds"/>) and wanders otherwise, an attack
-/// is billed at its impact to every target it still reaches (<see cref="Animal.TryTakeStrike"/>), a
+/// is billed at its impact to every target it still reaches (<see cref="Animal.TryTakeStrike"/>), a launched
+/// <see cref="Scorchback"/> rams every player and mob in its way (<see cref="Animal.IsRamming"/>), a
 /// <see cref="CorpseBloom"/>'s cloud poisons every player and mob standing in it, and nothing
 /// despawns for standing idle. It spawns herds and flocks on dry surface around the players (a flyer in the open
 /// air over its column)
@@ -27,7 +28,8 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     // The registered species' content by WildlifeKind; null where a species' entity is not registered
     private readonly EntityType?[] _types = new EntityType?[WildlifeSpecies.Names.Length];
 
-    // Every live mob of the world, for the corpse bloom's cloud; null (tests) leaves only the animals
+    // Every live mob of the world, for the corpse bloom's cloud and a ramming body; null (tests) leaves only the
+    // animals
     private readonly IReadOnlyList<Mob>? _bystanders;
 
     /// <summary>
@@ -152,6 +154,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     protected override void Attack(Animal mob, IReadOnlyList<IMobTarget> targets)
     {
         if (mob is CorpseBloom bloom) PoisonInCloud(bloom, targets);
+        if (mob.IsRamming) Ram(mob, targets);
         if (!mob.TryTakeStrike()) return;
         for (var t = 0; t < targets.Count; t++)
         {
@@ -180,6 +183,30 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             var mob = bystanders[i];
             if (bloom.CloudHolds(mob.Position - new Vector3(0f, mob.BodyHalfHeight, 0f)))
                 StatusEffects.Apply(mob, CorpseBloom.PoisonEffect);
+        }
+    }
+
+    // A body thrown as a blow (a launched scorchback) hurts every player and every mob it touches, each once per
+    // lunge and never one of its own kind, and knocks them away; a mob it kills is rolled by its own manager
+    private void Ram(Animal ball, IReadOnlyList<IMobTarget> targets)
+    {
+        for (var t = 0; t < targets.Count; t++)
+        {
+            var target = targets[t];
+            if (target.IsImmune || !MobTargets.BodyTouches(target.Eye, ball.Position, ball.BodyHalfExtent)) continue;
+            if (!ball.TryClaimRamHit(target)) continue;
+            Hit(target, ball.StrikeDamage, ball.Position, ball.StrikeKnockbackSpeed, ball.StrikeKnockbackLift,
+                ball.Type.DisplayName);
+        }
+
+        var bystanders = _bystanders ?? Mobs;
+        for (var i = 0; i < bystanders.Count; i++)
+        {
+            var other = bystanders[i];
+            if (ReferenceEquals(other, ball) || other.IsDying || other.IsDead || other.Type == ball.Type) continue;
+            if (!other.OverlapsBox(ball.Position, ball.BodyHalfExtent) || !ball.TryClaimRamHit(other)) continue;
+            other.TakeDamage(other.ScaleDamage(ball.StrikeDamage, ball.Position));
+            other.Shove(other.Position - ball.Position, ball.StrikeKnockbackSpeed);
         }
     }
 

@@ -333,8 +333,10 @@ public static class NetFraming
     /// client would draw it lying on a floor.
     /// 69: complete compact tree instances/material/tint/source masks and bounded multipart LOD
     /// regions with per-client completion credit (it also carries 67's crawler posture). It skips 68 and
-    /// rejects it: the separate PR15 68 has a different payload meaning and is not part of this branch.</summary>
-    public const int ProtocolVersion = 69;
+    /// rejects it: the separate PR15 68 has a different payload meaning and is not part of this branch.
+    /// 70: the <see cref="NetEntityKind.Scorchback"/> in <see cref="NetMessage.EntityList"/>; its posture byte is its
+    /// stance (<c>Scorchback.Stance</c>: standing, curled, winding up or launched). An older client would not draw it.</summary>
+    public const int ProtocolVersion = 70;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

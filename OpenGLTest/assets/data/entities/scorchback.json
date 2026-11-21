@@ -1,0 +1,12 @@
+{
+  "name": "Scorchback",
+  // The Charred province's plated beast: neutral until hurt, then it curls into a ball that takes less and
+  // launches itself at its attacker (Scorchback, WildlifeConfig). Molten inside, so neither fire nor lava burns it
+  "attitude": "neutral",
+  "hp": 120,
+  "immune": ["burning"],
+  "lavaProof": true,
+  "blood": { "color": [240, 138, 28] },
+  "loot": "scorchback",
+  "model": "assets/models/entity/scorchback.bbmodel"
+}

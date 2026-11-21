@@ -63,6 +63,14 @@ public abstract class Animal : RealmMob
     /// <summary>The upward pop a landed attack gives its target.</summary>
     public virtual float StrikeKnockbackLift => 0f;
 
+    /// <summary>Whether the animal's whole body is a blow right now (a launched scorchback): the manager then hurts
+    /// every player and mob it touches, each once (<see cref="TryClaimRamHit"/>), with <see cref="StrikeDamage"/>.</summary>
+    public virtual bool IsRamming => false;
+
+    /// <summary>True the first time <paramref name="victim"/> is touched during the current ram, so one lunge
+    /// hits a body once however long they overlap. Never for a species that does not ram.</summary>
+    public virtual bool TryClaimRamHit(object victim) => false;
+
     /// <summary>What a client's mirror cannot read from the velocity alone (a flyer sitting on the ground),
     /// packed into the byte a server broadcasts beside the animal; 0 for a species with nothing to tell.</summary>
     public virtual byte Posture => 0;

@@ -72,6 +72,19 @@ internal static class BodyMotion
     internal static float Bounce(float impact, bool absorbed, float minImpact, float damping) =>
         !absorbed && impact >= minImpact ? impact * damping : 0f;
 
+    /// <summary>
+    /// A ball's velocity after its sweep stopped it on the hit axes: each of those turns back with
+    /// <paramref name="restitution"/> of its speed (<see cref="Bounce"/>: an impact under
+    /// <paramref name="minImpact"/> comes to rest on that axis), the others keep theirs.
+    /// </summary>
+    internal static Vector3 Rebound(Vector3 velocity, bool hitX, bool hitY, bool hitZ, float restitution, float minImpact)
+    {
+        if (hitX) velocity.X = -MathF.Sign(velocity.X) * Bounce(MathF.Abs(velocity.X), false, minImpact, restitution);
+        if (hitY) velocity.Y = -MathF.Sign(velocity.Y) * Bounce(MathF.Abs(velocity.Y), false, minImpact, restitution);
+        if (hitZ) velocity.Z = -MathF.Sign(velocity.Z) * Bounce(MathF.Abs(velocity.Z), false, minImpact, restitution);
+        return velocity;
+    }
+
     /// <summary>A flying body's velocity eased toward <paramref name="desired"/> on all three axes at
     /// <paramref name="rate"/> (<see cref="MathUtils.Damp"/>): no gravity and no friction, so a knock
     /// carries it off course for a moment before it steers back.</summary>

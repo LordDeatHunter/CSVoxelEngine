@@ -39,6 +39,9 @@ public sealed class EntityDefinition
     /// </summary>
     public string[]? Immune { get; set; }
 
+    /// <summary>Whether lava never burns this entity (a body of molten rock). Omitted is false: it burns like any mob.</summary>
+    public bool LavaProof { get; set; }
+
     /// <summary>
     /// Blockbench project to render the entity from, relative to the working directory.
     /// Omitted means <c>assets/models/entity/&lt;name&gt;.bbmodel</c>. The project's own

@@ -46,6 +46,9 @@ public sealed class EntityType
     /// <summary>Status effect names this kind is immune to (the entity file's <c>immune</c>); empty by default.</summary>
     public IReadOnlySet<string> Immune { get; init; } = new HashSet<string>();
 
+    /// <summary>Whether lava never burns this kind (the entity file's <c>lavaProof</c>); false by default.</summary>
+    public bool LavaProof { get; init; }
+
     /// <summary>Blockbench project that supplies the entity's mesh and skin.</summary>
     public required string ModelPath { get; init; }
 

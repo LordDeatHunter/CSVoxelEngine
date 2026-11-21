@@ -23,6 +23,7 @@ public static class WildlifeConfig
 
     // How likely each species is among the ones a column may spawn (relative weights)
     public const float DeerSpawnWeight = 5f;
+    public const float ScorchbackSpawnWeight = 1f;
     public const float BoarSpawnWeight = 3f;
     // The dire boar is the rare one: a lone miniboss among many herds
     public const float DireBoarSpawnWeight = 0.25f;
@@ -73,6 +74,42 @@ public static class WildlifeConfig
     public const float DeerFleeVeerDegrees = 35f;
     public const float DeerGrazeMinSeconds = 7f;
     public const float DeerGrazeMaxSeconds = 18f;
+
+    // --- Scorchback (Scorchback) ---
+    // The Charred province's plated beast minds its own business (basking every ScorchbackBaskMin..MaxSeconds)
+    // until it is hurt. Then it curls into a ball for ScorchbackAngerSeconds past its last sight of its attacker:
+    // a ball takes ScorchbackCurledDamageFactor of a blow and rolls at ScorchbackRollSpeed (faster than a player
+    // runs, slower than a sprint), bouncing off what it rolls into with ScorchbackRollRestitution of its speed.
+    // Within ScorchbackLaunchRangeBlocks it winds up and throws itself at the target, at most every
+    // ScorchbackLaunchCooldownSeconds: up at ScorchbackLaunchLift and forward at the speed that lands on the
+    // target, within ScorchbackLaunchMinSpeed..ScorchbackLaunchSpeed. The lunge keeps ScorchbackLaunchRestitution
+    // of its speed at each bounce and ends after ScorchbackLaunchMaxBounces bounces, ScorchbackLaunchSeconds, or
+    // once it rolls slower than ScorchbackLaunchEndSpeed; only the lunge hurts, ScorchbackRamDamage to each body
+    // it touches. At ScorchbackFleeHealthFraction of its health or less it rolls away instead of lunging.
+    public const float ScorchbackHeight = 1.7f;
+    public const float ScorchbackHalfExtent = 0.8f;
+    public const float ScorchbackWalkSpeed = 1.6f;
+    public const float ScorchbackJumpSpeed = 8.5f;
+    public const float ScorchbackShoveSpeed = 0.5f;
+    public const float ScorchbackAngerSeconds = 12f;
+    public const float ScorchbackCurledDamageFactor = 0.35f;
+    public const float ScorchbackFleeHealthFraction = 0.3f;
+    public const float ScorchbackRollSpeed = 9f;
+    public const float ScorchbackRollRestitution = 0.25f;
+    public const float ScorchbackLaunchRangeBlocks = 11f;
+    public const float ScorchbackLaunchCooldownSeconds = 2.5f;
+    public const float ScorchbackLaunchLift = 8f;
+    public const float ScorchbackLaunchMinSpeed = 7f;
+    public const float ScorchbackLaunchSpeed = 18f;
+    public const float ScorchbackLaunchRestitution = 0.62f;
+    public const int ScorchbackLaunchMaxBounces = 4;
+    public const float ScorchbackLaunchSeconds = 3f;
+    public const float ScorchbackLaunchEndSpeed = 2.5f;
+    public const int ScorchbackRamDamage = 22;
+    public const float ScorchbackKnockbackSpeed = 12f;
+    public const float ScorchbackKnockbackLift = 6f;
+    public const float ScorchbackBaskMinSeconds = 10f;
+    public const float ScorchbackBaskMaxSeconds = 24f;
 
     // --- Boar and dire boar (Boar) ---
     // A boar minds its own rooting (every BoarRootMin..MaxSeconds) until it is hurt, or a player stands

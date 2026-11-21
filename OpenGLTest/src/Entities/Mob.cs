@@ -346,7 +346,7 @@ public abstract class Mob
 
     private void UpdateLava(float deltaTime, ChunkManager chunks)
     {
-        if (IsDying || !MobLava.BodyInLava(Position, BodyHalfExtent, BodyHalfHeight, chunks))
+        if (IsDying || Type.LavaProof || !MobLava.BodyInLava(Position, BodyHalfExtent, BodyHalfHeight, chunks))
         {
             _lavaTimer = 0f;
             return;
