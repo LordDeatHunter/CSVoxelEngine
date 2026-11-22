@@ -17,7 +17,8 @@ in quotes. `plans/LAYERS.md` keeps the design decisions and the ideas left for l
   (`ReliefCeilingHeight` 148), the Dynamic terrain ceiling (186) and the drawn cloud layer (160),
   the solid cloud slab `CloudSlabBottomY..CloudSlabTopY` (198..203); the cloud sea
   (`SkyConfig.SkyCloudSeaHeight`, `SkyCloudSeaThickness`: 290..301); the sky islands
-  `SkyIslandBottomY..SkyIslandTopY` (320..420), tuned in `SkyIslandConfig`.
+  `SkyIslandBottomY..SkyIslandTopY` (320..520), tuned in `SkyIslandConfig`: islands of several shapes that
+  stack over one another, and continents shattered into plates at different heights.
 - **Getting there**: dig down or build up. The barrier and hell's slabs (`basalt`, `hellrock`) need the
   `iron_pickaxe` (power 3, forged from blooms smelted in the bloomery, see "The bloomery and the anvil"), see "The barrier". The sky has no gate: the
   solid clouds and the cloud sea catch a fall (`softLanding`, and `sink` holds the player half a block deep,
@@ -52,11 +53,12 @@ in quotes. `plans/LAYERS.md` keeps the design decisions and the ideas left for l
 - **Budgets**: content ids are `ushort` (up to 65,535 shared by blocks and items), so they are no longer a
   budget; entities take no id. Status effects: 3 of the 8 slots (`burning`, `frostburn`, `spore`). Seed offsets
   162 (barrier ramps), 163 (hell caverns), 164 and 165 (hell biomes and pools), 166 and 167 (cloud patches),
-  168 to 171 (sky zones and islands), 172 and 173 (cloud sea), 174 (sky biomes), 175 to 178 (sky landmasses), 179 to 181
+  168 to 171 (sky zones and islands), 172 and 173 (cloud sea), 174 (sky biomes), 175 to 178 (sky landmasses),
+  221 to 223 (landmass plates and island lobes), 179 to 181
   (cave biomes), 182 (cave shape scale) and 183 to 185 (cave ores); the whole table is in
   `plans/BIOMEGEN.md`.
 - **Visual checks** (each with `VOXEL_TIME=147`): `barrier.json`, `cave-biomes.json`, `cave-mobs.json`, `hell.json`, `hell-flora.json`,
-  `hell-mobs.json`, `layers-fog.json`, `clouds-solid.json`, `sky-islands.json`, `sky-density.json`,
+  `hell-mobs.json`, `layers-fog.json`, `clouds-solid.json`, `sky-islands.json`, `sky-density.json`, `sky-chaos.json`,
   `sky-biomes.json`, `sky-mobs.json`, and `waystones.json` (a waystone structure in each realm).
 
 ### Structure templates and ruins

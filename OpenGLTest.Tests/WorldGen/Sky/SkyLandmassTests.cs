@@ -9,8 +9,9 @@ namespace VoxelEngine.Tests.WorldGen.Sky;
 
 /// <summary>
 /// The great sky landmasses: they exist at every seed, vary in size up to the config's reach, stay inside the
-/// island band with room for their flora, are irregular rather than round, keep ordinary islands off their land
-/// while letting them fill the bays, and read like any island through the shared point query and the stamp.
+/// island band with room for their flora, are irregular rather than round, are shattered into plates at
+/// different heights with open rifts between, let ordinary islands fill their bays and hang clear over and under
+/// their land, and read like any island through the shared point query and the stamp, stacked columns included.
 /// </summary>
 [Collection("Worldgen seed")]
 public sealed class SkyLandmassTests
@@ -23,6 +24,20 @@ public sealed class SkyLandmassTests
         for (var gx = -cells; gx <= cells; gx++)
         for (var gz = -cells; gz <= cells; gz++)
             if (SkyLandmasses.TryGetLandmass(gx, gz, out var landmass)) found.Add(landmass);
+        return found;
+    }
+
+    /// <summary>Every ordinary island whose cell lies within reach of <paramref name="landmass"/>'s disc.</summary>
+    private static List<SkyIsland> IslandsAround(SkyIsland landmass)
+    {
+        var cell = SkyIslandConfig.IslandCellBlocks;
+        var cx = (int)MathF.Floor(landmass.CenterX / cell);
+        var cz = (int)MathF.Floor(landmass.CenterZ / cell);
+        var span = (int)(landmass.Radius / cell) + 2;
+        var found = new List<SkyIsland>();
+        for (var gx = cx - span; gx <= cx + span; gx++)
+        for (var gz = cz - span; gz <= cz + span; gz++)
+            if (SkyIslands.TryGetIsland(gx, gz, out var island)) found.Add(island);
         return found;
     }
 
@@ -91,35 +106,107 @@ public sealed class SkyLandmassTests
     }
 
     [Fact]
-    public void NoOrdinaryIslandTouchesALandmassYetIslandsFillItsBays()
+    public void OrdinaryIslandsFillALandmassBaysAndHangClearOverAndUnderItsLand()
     {
         var landmass = Biggest();
-        var cell = SkyIslandConfig.IslandCellBlocks;
-        var cx = (int)MathF.Floor(landmass.CenterX / cell);
-        var cz = (int)MathF.Floor(landmass.CenterZ / cell);
-        var span = (int)(landmass.Radius / cell) + 2;
-        var insideDisc = 0;
-        for (var gx = cx - span; gx <= cx + span; gx++)
-        for (var gz = cz - span; gz <= cz + span; gz++)
+        int insideDisc = 0, over = 0, under = 0;
+        foreach (var island in IslandsAround(landmass))
         {
-            if (!SkyIslands.TryGetIsland(gx, gz, out var island)) continue;
             var dx = island.CenterX - landmass.CenterX;
             var dz = island.CenterZ - landmass.CenterZ;
             if (dx * dx + dz * dz < landmass.Radius * landmass.Radius) insideDisc++;
 
-            // Not one of the island's columns is the landmass's land
+            // Where one of the island's columns is the landmass's land too, the two hang clear of one another,
+            // with the lower one's flora headroom between them
+            bool isOver = false, isUnder = false;
             var r = (int)MathF.Ceiling(island.Radius);
             for (var x = (int)island.CenterX - r; x <= (int)island.CenterX + r; x++)
             for (var z = (int)island.CenterZ - r; z <= (int)island.CenterZ + r; z++)
             {
-                if (!SkyIslandGenerator.TryGetColumn(island, x, z, out _, out _)) continue;
-                Assert.False(SkyIslandGenerator.TryGetColumn(landmass, x, z, out _, out _),
-                    $"island {island} stands on the landmass {landmass} at ({x}, {z})");
+                if (!SkyIslandGenerator.TryGetColumn(island, x, z, out var bottom, out var top)) continue;
+                if (!SkyIslandGenerator.TryGetColumn(landmass, x, z, out var landBottom, out var landTop)) continue;
+
+                isOver |= bottom > landTop + SkyIslandConfig.IslandFloraHeadroom;
+                isUnder |= top + SkyIslandConfig.IslandFloraHeadroom < landBottom;
+                Assert.True(bottom > landTop + SkyIslandConfig.IslandFloraHeadroom || top + SkyIslandConfig.IslandFloraHeadroom < landBottom,
+                    $"island {island} ({bottom}..{top}) meets the landmass ({landBottom}..{landTop}) at ({x}, {z})");
             }
+
+            if (isOver) over++;
+            if (isUnder) under++;
         }
 
-        // The open sky and the bays of its bounding disc are not wasted
+        // The open sky and the bays of its bounding disc are not wasted, and islands stack on its land
         Assert.True(insideDisc > 0, "no island drifts inside the landmass's bounding disc");
+        Assert.True(over > 0 || under > 0, "no island hangs over or under the landmass's land");
+    }
+
+    [Fact]
+    public void ALandmassIsShatteredIntoPlatesAtDifferentHeightsWithOpenRifts()
+    {
+        var landmass = Biggest();
+
+        // Along a line through the center: land, open sky, land again, more than once
+        var rifts = 0;
+        bool wasLand = false, seenLand = false;
+        int lowestTop = int.MaxValue, highestTop = int.MinValue;
+        for (var d = -landmass.Radius; d <= landmass.Radius; d += 2f)
+        foreach (var (x, z) in new[] { ((int)(landmass.CenterX + d), (int)landmass.CenterZ), ((int)landmass.CenterX, (int)(landmass.CenterZ + d)) })
+        {
+            if (!SkyIslandGenerator.TryGetColumn(landmass, x, z, out _, out var top)) continue;
+            lowestTop = Math.Min(lowestTop, top);
+            highestTop = Math.Max(highestTop, top);
+        }
+
+        for (var d = -landmass.Radius; d <= landmass.Radius; d += 2f)
+        {
+            var land = SkyIslandGenerator.TryGetColumn(landmass, (int)(landmass.CenterX + d), (int)landmass.CenterZ, out _, out _);
+            if (land && !wasLand && seenLand) rifts++;
+            seenLand |= land;
+            wasLand = land;
+        }
+
+        Assert.True(rifts >= 2, $"only {rifts} rifts cross the landmass");
+        // More than the hills of any one plate could make: the plates themselves stand at different heights
+        Assert.True(highestTop - lowestTop > SkyPlates.MaxRise(landmass.Dome),
+            $"the tops only span {lowestTop}..{highestTop}");
+    }
+
+    [Fact]
+    public void AStackedColumnStampsWhatThePointQuerySays()
+    {
+        var landmass = Biggest();
+        Span<(int Bottom, int Top)> spans = stackalloc (int Bottom, int Top)[SkyIslands.MaxIslandsPerBox];
+        foreach (var island in IslandsAround(landmass))
+        {
+            var x = (int)island.CenterX;
+            var z = (int)island.CenterZ;
+            if (SkyIslandGenerator.CollectSpans(x, z, spans) < 2) continue;
+
+            var x0 = (x >> Chunk.SizeShift) * Chunk.Size;
+            var z0 = (z >> Chunk.SizeShift) * Chunk.Size;
+            var bodies = 0;
+            for (var y0 = (WorldGenerationConfig.SkyIslandBottomY >> Chunk.SizeShift) * Chunk.Size;
+                 y0 <= WorldGenerationConfig.SkyIslandTopY; y0 += Chunk.Size)
+            {
+                var blocks = new ushort[Chunk.Size * Chunk.Size * Chunk.Size];
+                SkyIslandGenerator.Stamp(blocks, x0, y0, z0);
+                var solidBelow = false;
+                for (var y = 0; y < Chunk.Size; y++)
+                {
+                    var block = blocks[Chunk.Idx(x - x0, y, z - z0)];
+                    Assert.Equal(SkyIslandGenerator.BlockAt(x, y0 + y, z), block);
+                    var solid = BlockType.IsSolid(block);
+                    if (solid && !solidBelow && (y > 0 || !BlockType.IsSolid(SkyIslandGenerator.BlockAt(x, y0 - 1, z)))) bodies++;
+                    solidBelow = solid;
+                }
+            }
+
+            Assert.True(bodies >= 2, $"column ({x}, {z}) holds {bodies} bodies");
+            return;
+        }
+
+        Assert.Fail("no island center stands over or under the landmass's land");
     }
 
     [Fact]

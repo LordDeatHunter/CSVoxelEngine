@@ -1,0 +1,30 @@
+{
+  // The shattered sky continents, the island shapes and the stacked islands: run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sky-chaos.json
+  // Shots land in visual/sky-chaos/. With the default seed a landmass of bounding radius 557 (base 425,
+  // plates about 139 blocks apart) is centered at (-951, -1123): the camera looks down on its plates and
+  // rifts, along it from the side and up at its keels from below, then at a spire (-1312, 795), a shard
+  // (-1347, 635) and a lobed island (-1349, 512) in open sky.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-951.5, 540.5, -1223.5], "yaw": 90, "pitch": -40 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "screenshot", "name": "plates_above", "hideHud": true },
+
+    { "op": "teleport", "pos": [-1330.5, 450.5, -1060.5], "yaw": 0, "pitch": -8 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "plates_side", "hideHud": true },
+
+    { "op": "teleport", "pos": [-951.5, 335.5, -1223.5], "yaw": 90, "pitch": 30 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "plates_below", "hideHud": true },
+
+    { "op": "teleport", "pos": [-1250.5, 445.5, 650.5], "yaw": 150, "pitch": -8 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "shapes_open_sky", "hideHud": true },
+
+    { "op": "teleport", "pos": [-1380.5, 470.5, 880.5], "yaw": -60, "pitch": -20 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "spire", "hideHud": true }
+  ]
+}

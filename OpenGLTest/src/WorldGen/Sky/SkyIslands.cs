@@ -9,9 +9,10 @@ namespace VoxelEngine.WorldGen.Sky;
 /// every lower-hash neighbor; its outline wobbles inward by a noise and its weight eases from 1 in the core to
 /// 0 at the rim. An island is one hashed candidate per <see cref="SkyIslandConfig.IslandCellBlocks"/> cell
 /// anywhere in the band, accepted where max(<see cref="SkyIslandConfig.IslandOpenSkyWeight"/>, its center's
-/// zone weight) beats a roll, so islands stand everywhere and a zone is a denser cluster on top; it is kept
-/// <see cref="SkyIslandConfig.IslandGapBlocks"/> clear of its lower-hash neighbors, so two islands never
-/// touch, and off every landmass's land (<see cref="SkyLandmasses.TouchesLand"/>). Everything is a pure
+/// zone weight) beats a roll, so islands stand everywhere and a zone is a denser cluster on top; it takes one
+/// of several shapes (<see cref="SkyIslandShapes"/>), and it is kept <see cref="SkyIslandConfig.IslandGapBlocks"/>
+/// clear of its lower-hash neighbors unless one hangs clear over the other, and clear over or under every
+/// landmass plate beneath it (<see cref="SkyLandmasses.TryFindPlates"/>), so islands stack. Everything is a pure
 /// function of position and <see cref="WorldGenerationConfig.Seed"/>, safe on any worker thread; nothing is
 /// cached, since a chunk asks for its few sites once (<see cref="CollectIslands"/>).
 /// </summary>
@@ -19,14 +20,15 @@ public static class SkyIslands
 {
     /// <summary>
     /// The most islands <see cref="CollectIslands"/> writes for a box no wider than the sky ruin box: at most
-    /// 2 x 2 island cells reach it (see <see cref="SkyIslandConfig.IslandCellBlocks"/>), plus the few landmass
+    /// 2 x 2 island cells reach it (see <see cref="SkyIslandConfig.IslandCellBlocks"/>), each of
+    /// <see cref="SkyIslandConfig.IslandLayers"/> layers, plus the few landmass
     /// discs whose bounds reach it (landmass discs keep <see cref="SkyIslandConfig.LandmassGapBlocks"/> apart);
     /// every caller's stack buffer is this long.
     /// </summary>
     public const int MaxIslandsPerBox = 16;
 
     private const int ZoneSalt = 0x534B595A; // "SKYZ"
-    private const int IslandSalt = 0x534B5949; // "SKYI"
+    private const int IslandSalt = 0x534B5949; // "SKYI"; each island layer adds its index
 
     private static FastNoiseLite ZoneNoise;
 
@@ -49,6 +51,7 @@ public static class SkyIslands
         TopNoise = TerrainGenerator.MakeNoise(170, SkyIslandConfig.IslandTopDetailFrequency);
         StalactiteNoise = TerrainGenerator.MakeNoise(171, SkyIslandConfig.IslandStalactiteFrequency);
         SkyLandmasses.Reseed();
+        SkyIslandShapes.Reseed();
     }
 
     /// <summary>
@@ -114,16 +117,27 @@ public static class SkyIslands
     }
 
     /// <summary>
-    /// The island of cell (<paramref name="gx"/>, <paramref name="gz"/>): false when the cell rolls none, the
-    /// greater of the open-sky floor and its center's zone weight loses the roll, it gives way to a crowding
-    /// neighbor or it would touch a landmass's land. Its base height is rolled
-    /// so its whole body (dome, top detail, underside and stalactites) stays inside the island band.
+    /// The island of cell (<paramref name="gx"/>, <paramref name="gz"/>) in one of its
+    /// <see cref="SkyIslandConfig.IslandLayers"/> layers, each an independent roll: false when it has no candidate
+    /// (<see cref="TryGetCandidate"/>) or its candidate gives way to a crowding neighbor's
+    /// (<see cref="YieldsToNeighbor"/>).
     /// </summary>
-    public static bool TryGetIsland(int gx, int gz, out SkyIsland island)
+    public static bool TryGetIsland(int gx, int gz, out SkyIsland island, int layer = 0) =>
+        TryGetCandidate(gx, gz, layer, out var hash, out island) && !YieldsToNeighbor(gx, gz, layer, hash, island);
+
+    /// <summary>
+    /// The island cell (<paramref name="gx"/>, <paramref name="gz"/>) would hold with no neighbor to crowd it:
+    /// false when the cell rolls none, the greater of the open-sky floor and its center's zone weight loses the
+    /// roll, or it stands over a landmass's plates with no room left above or below them. Its base height is
+    /// rolled so its whole body (top, top detail, underside, stalactites, vines and flora headroom) stays inside
+    /// the island band, and over a landmass's plates only from the heights that hang clear over their ceiling or
+    /// under their floor (<see cref="SkyLandmasses.TryFindPlates"/>).
+    /// </summary>
+    private static bool TryGetCandidate(int gx, int gz, int layer, out ulong hash, out SkyIsland island)
     {
         island = default;
-        if (!TerrainSites.TryRoll(gx, gz, SkyIslandConfig.IslandCellBlocks, IslandSalt, SkyIslandConfig.IslandChance,
-                SkyIslandConfig.IslandSizeSkew, out var hash, out var centerX, out var centerZ, out var size))
+        if (!TerrainSites.TryRoll(gx, gz, SkyIslandConfig.IslandCellBlocks, IslandSalt + layer, SkyIslandConfig.IslandChance,
+                SkyIslandConfig.IslandSizeSkew, out hash, out var centerX, out var centerZ, out var size))
             return false;
 
         // Accepted when max(open-sky floor, zone weight) beats the roll; the zone is only asked above the floor
@@ -131,28 +145,65 @@ public static class SkyIslands
         if (roll >= SkyIslandConfig.IslandOpenSkyWeight && ZoneAt(centerX, centerZ).Weight <= roll) return false;
 
         var radius = MathUtils.Lerp(SkyIslandConfig.IslandMinRadius, SkyIslandConfig.IslandMaxRadius, size);
-        if (TerrainSites.YieldsToSizedNeighbor(gx, gz, hash, centerX, centerZ, radius,
-                SkyIslandConfig.IslandMinRadius, SkyIslandConfig.IslandMaxRadius, SkyIslandConfig.IslandGapBlocks,
-                SkyIslandConfig.IslandCellBlocks, IslandSalt, SkyIslandConfig.IslandChance, SkyIslandConfig.IslandSizeSkew))
-            return false;
+        var shape = SkyIslandShapes.Pick(radius, SplitMix64.Unit(hash, 7));
+        SkyIslandShapes.Size(shape, radius, SplitMix64.Unit(hash, 9), SplitMix64.Unit(hash, 5), out var dome, out var depth);
+        island = new SkyIsland(centerX, centerZ, radius, 0, dome, depth, Shape: shape, Variant: SplitMix64.Unit(hash, 8));
 
-        // A landmass wins its land: no island stands within the gap of it, though one may fill its bays and the
-        // open sky of its bounding disc. Last, since it is the dearest check
-        if (SkyLandmasses.TouchesLand(centerX, centerZ, radius + SkyIslandConfig.IslandGapBlocks)) return false;
+        // The base heights that keep the body in the band: with the base at 0, Floor and Ceiling are its reach
+        var baseMin = WorldGenerationConfig.SkyIslandBottomY - island.Floor;
+        var baseMax = WorldGenerationConfig.SkyIslandTopY - island.Ceiling;
+        var heightRoll = SplitMix64.Unit(hash, 6);
+        if (!SkyLandmasses.TryFindPlates(centerX, centerZ, radius + SkyIslandConfig.IslandPlateGapBlocks, out var floor, out var ceiling))
+        {
+            island = island with { BaseY = baseMin + (int)(heightRoll * (baseMax - baseMin + 1)) };
+            return true;
+        }
 
-        var dome = radius * SkyIslandConfig.IslandDomePerRadius;
-        var depth = radius * MathUtils.Lerp(SkyIslandConfig.IslandMinDepthPerRadius,
-            SkyIslandConfig.IslandMaxDepthPerRadius, SplitMix64.Unit(hash, 5));
+        // Over a landmass: a height from the room under its plates' floor, then from the room over their ceiling
+        var underMax = Math.Min(baseMax, floor - 1 - island.Ceiling);
+        var overMin = Math.Max(baseMin, ceiling + 1 - island.Floor);
+        var under = Math.Max(0, underMax - baseMin + 1);
+        var over = Math.Max(0, baseMax - overMin + 1);
+        if (under + over == 0) return false;
 
-        // The column shape tops out at dome + detail (rounded) above the base, with the flora's
-        // headroom over it, and hangs at most 1 + depth + a stalactite + a vine below it
-        var baseMin = WorldGenerationConfig.SkyIslandBottomY + 1
-                      + (int)MathF.Ceiling(depth + SkyIslandConfig.IslandStalactiteMax) + SkyIslandConfig.SkyVineMaxLength;
-        var baseMax = WorldGenerationConfig.SkyIslandTopY - SkyIslandConfig.IslandFloraHeadroom
-                      - (int)MathF.Ceiling(dome + SkyIslandConfig.IslandTopDetail + 0.5f);
-        var baseY = baseMin + (int)(SplitMix64.Unit(hash, 6) * (baseMax - baseMin + 1));
-        island = new SkyIsland(centerX, centerZ, radius, baseY, dome, depth);
+        var pick = (int)(heightRoll * (under + over));
+        island = island with { BaseY = pick < under ? baseMin + pick : overMin + pick - under };
         return true;
+    }
+
+    /// <summary>
+    /// Whether the candidate <paramref name="island"/> of cell (<paramref name="gx"/>, <paramref name="gz"/>)
+    /// gives way: true when another cell's candidate has a lower hash, a nominal disc closer than
+    /// <see cref="SkyIslandConfig.IslandGapBlocks"/> and a reach in height (<see cref="SkyIsland.Floor"/>..
+    /// <see cref="SkyIsland.Ceiling"/>) that meets this one's. Symmetric, so of two crowding candidates exactly
+    /// one survives, and two survivors either keep the gap or hang clear of one another, flora headroom and
+    /// vines included. The raw roll is asked first; the neighbor's own candidate only when its disc crowds.
+    /// </summary>
+    private static bool YieldsToNeighbor(int gx, int gz, int layer, ulong hash, in SkyIsland island)
+    {
+        var reach = island.Radius + SkyIslandConfig.IslandMaxRadius + SkyIslandConfig.IslandGapBlocks;
+        TerrainSites.CellRange(island.CenterX, SkyIslandConfig.IslandCellBlocks, reach, out var minX, out var maxX);
+        TerrainSites.CellRange(island.CenterZ, SkyIslandConfig.IslandCellBlocks, reach, out var minZ, out var maxZ);
+        for (var ox = minX; ox <= maxX; ox++)
+        for (var oz = minZ; oz <= maxZ; oz++)
+        for (var otherLayer = 0; otherLayer < SkyIslandConfig.IslandLayers; otherLayer++)
+        {
+            if (ox == gx && oz == gz && otherLayer == layer) continue;
+            if (!TerrainSites.TryRoll(ox, oz, SkyIslandConfig.IslandCellBlocks, IslandSalt + otherLayer, SkyIslandConfig.IslandChance,
+                    SkyIslandConfig.IslandSizeSkew, out var otherHash, out var otherX, out var otherZ, out var otherSize))
+                continue;
+            if (otherHash >= hash) continue;
+
+            var spacing = island.Radius + SkyIslandConfig.IslandGapBlocks
+                          + MathUtils.Lerp(SkyIslandConfig.IslandMinRadius, SkyIslandConfig.IslandMaxRadius, otherSize);
+            var dx = otherX - island.CenterX;
+            var dz = otherZ - island.CenterZ;
+            if (dx * dx + dz * dz >= spacing * spacing) continue;
+            if (!TryGetCandidate(ox, oz, otherLayer, out _, out var other)) continue;
+            if (other.Floor <= island.Ceiling && island.Floor <= other.Ceiling) return true;
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -173,8 +224,9 @@ public static class SkyIslands
 
         for (var gx = cellMinX; gx <= cellMaxX; gx++)
         for (var gz = cellMinZ; gz <= cellMaxZ; gz++)
+        for (var layer = 0; layer < SkyIslandConfig.IslandLayers; layer++)
         {
-            if (!TryGetIsland(gx, gz, out var island)) continue;
+            if (!TryGetIsland(gx, gz, out var island, layer)) continue;
             if (island.CenterX + island.Radius < minX || island.CenterX - island.Radius > maxX + 1
                 || island.CenterZ + island.Radius < minZ || island.CenterZ - island.Radius > maxZ + 1)
                 continue;

@@ -401,7 +401,7 @@ eye). `CloudPatchTests`, `StampGateTests`; `visual-examples/clouds-solid.json` (
 The shape is `WorldGen/Sky/CloudLayer.cs`, which the cloud sea below shares.
 
 **Sky islands** (`WorldGen/Sky/`, plans/LAYERS.md `L-12`, tuning in `SkyIslandConfig`) float everywhere in
-the band `SkyIslandBottomY..SkyIslandTopY` (320..420) and crowd closer together inside **zones**: one hashed
+the band `SkyIslandBottomY..SkyIslandTopY` (320..520) and crowd closer together inside **zones**: one hashed
 candidate per `ZoneCellBlocks` cell (`TerrainSites.TryRoll`, salt "SKYZ"), its radius
 (`ZoneMinRadius..ZoneMaxRadius`) rolled with a size skewed small, kept `ZoneGapBlocks` clear of every
 lower-hash raw neighbor roll (`TerrainSites.YieldsToSizedNeighbor`, radius plus radius plus gap). The
@@ -409,47 +409,65 @@ outline wobbles inward (noise offset 168) and the weight is 1 in the core (`Zone
 the outline. `SkyIslands.ZoneAt(x, z)` is the pure query the sky spawner of `L-15` reads (sky mobs spawn
 only inside zones): a `SkyZone` with that weight and a `Tier` (0 small, 1 medium, 2 big, from the rolled
 size by `ZoneMediumSize` / `ZoneLargeSize`; bigger is rarer, and the big zones hold the hardest mobs).
-**Islands** are one hashed candidate per `IslandCellBlocks` cell (salt "SKYI") anywhere in the band,
-accepted when max(`IslandOpenSkyWeight`, the zone weight at its center) beats a roll (the zone is only
-asked when the roll is above the floor), so a flying player always has several within the 256-block load
-radius (about ten on average, more in a zone core; `SkyIslandTests.AFlyingPlayerAlwaysHasSeveralIslandsInView`)
-and a zone is a denser cluster on top. An island is kept `IslandGapBlocks` clear of lower-hash neighbors, so
-two islands never touch and at most one holds a column (`SkyIslands.TryGetIsland`). Each rolls a
-radius, an underside depth per radius and a base height chosen so its whole body stays in the band.
-`SkyIslandGenerator.TryGetColumn(island, x, z)` is the column rule: inside the wobbled outline
-(offset 169) the top domes up from the base (`IslandDomePerRadius`, roughened by offset 170, so the
-top reads as gentle grass terraces) and the underside hangs from just below the base, deepest under
-the center and tapering as `(1 - t)^IslandTaperExponent` to a point at the rim, with stalactites
+**Islands** are one hashed candidate per `IslandCellBlocks` cell and per layer (`IslandLayers`, salt "SKYI"
+plus the layer) anywhere in the band, accepted when max(`IslandOpenSkyWeight`, the zone weight at its center)
+beats a roll (the zone is only asked when the roll is above the floor), so a flying player always has several
+within the 256-block load radius (`SkyIslandTests.AFlyingPlayerAlwaysHasSeveralIslandsInView`) and a zone is a
+denser cluster on top. **Islands stack**: a candidate (`SkyIslands.TryGetCandidate`) gives way to a lower-hash
+neighbor's candidate only when their nominal discs come within `IslandGapBlocks` **and** their reaches in
+height meet (`SkyIsland.Floor..Ceiling`: the body, a stalactite and the longest vine below, the flora headroom
+above), so two islands either keep the gap or hang clear over one another (`YieldsToNeighbor`). Each rolls a
+radius (`IslandMinRadius..IslandMaxRadius`), a **shape** and a base height chosen so its whole reach stays in
+the band. From `IslandShapeMinRadius` up the shape is rolled (`SkyIslandShapes.Pick`; smaller ones are plain
+domes): `Dome` (a gentle dome over a tapering cone), `Mesa` (a flat top ending in a cliff over a thick slab),
+`Spire` (a tall central peak), `Crater` (by its `Variant` a ring round a hole through the island or a rim round
+a basin), `Terraced` (a dome cut into `IslandTerraceStep` steps), `Lobed` (three overlapping lobes) and `Shard`
+(a low top over a very deep narrow root); `SkyIslandShapes.Size` gives the shape its rise (`SkyIsland.Dome`)
+and depth. `SkyIslandShapes.TryGetColumn(island, x, z)` is the column rule: the outline is the nominal radius
+pulled inward by the fine outline noise (offset 169) and by a few broad lobes round the center (offset 223,
+`IslandLobeDepth`, less on a small island), the top rises from the base by the shape's profile (roughened by
+offset 170) and the underside hangs from just below the base by the shape's own profile, with stalactites
 where offset 171 is high. The blocks come from the island's sky biome's `SkyIslandPalette` (see "Sky
-biomes" below), read once per island in the stamp. The meadow's grass is biome-tinted by the climate of
-the ground column below it. An island's base is rolled to leave `IslandFloraHeadroom` over its top for
-its plants and trees and `SkyVineMaxLength` under its stalactites for its vines, all inside the band. The stamp collects the
-few islands reaching the chunk once (`SkyIslands.CollectIslands`: the landmasses, then the 2 x 2 island
-cells at most that reach any box up to the sky ruin box, so every caller's stack buffer is
-`SkyIslands.MaxIslandsPerBox` long; `IslandCellBlocks` must stay above 2 * (`IslandMaxRadius` + 1) plus that
-box's 34 blocks), then asks each column the same rule `BlockAt` asks: the point query equals the stamp
-across seams, a chunk reads no neighbor and nothing is cached. Islands write into air only.
+biomes" below). The meadow's grass is biome-tinted by the climate of the ground column below it. The stamp
+collects the few islands reaching the chunk once (`SkyIslands.CollectIslands`: the landmasses, then the
+2 x 2 island cells at most that reach any box up to the sky ruin box, each of two layers, so every caller's
+stack buffer is `SkyIslands.MaxIslandsPerBox` long; `IslandCellBlocks` must stay above
+2 * (`IslandMaxRadius` + 1) plus that box's 34 blocks), then writes every island's span of each column into
+air, in the collected order; `BlockAt` returns the first non-air block over the same order, so the point query
+equals the stamp across seams whether or not islands stack, a chunk reads no neighbor and nothing is cached.
+`SkyIslandGenerator.TryGetColumn(x, z)` is the highest span of a column and `CollectSpans` every span; a sky
+tree roots on one of a column's islands by a roll and grows clear of all of them (`SkyTreeSpace`).
 
-**Sky landmasses** (`WorldGen/Sky/SkyLandmasses.cs`, `SkyIslandConfig.Landmass*`, seed offsets 175-178) are whole
-floating continents beside the ordinary islands: one hashed candidate per `LandmassCellBlocks` (2100) cell
-(`TerrainSites`, salt "SKYL"), a bounding radius spread evenly from `LandmassMinRadius` (300) to
-`LandmassMaxRadius` (625), kept `LandmassGapBlocks` clear of lower-hash neighbors. A landmass is a `SkyIsland` with
-an `Aspect` (`IsLandmass`; `Radius` is its bounding disc, `Dome` its hill height, `Depth` its keel), so `CollectIslands`
-hands it out first and the stamp, flora, sky trees, ruins and mob spawner read it unchanged. Its outline is a long
-ellipse of a hashed turn and aspect (`LandmassMinAspect`..1) whose point is first domain-warped (`LandmassWarp`, noise 175/176
-sampled so one wave spans its length), so the coast bends and cuts bays, then roughened `LandmassRimWobble` blocks inward;
-the top rolls over low hills (noise 177) easing down to the coast over `LandmassTopRamp`, the underside is a shallow keel
-(noise 178) that thickens over `LandmassKeelRamp` blocks with the islands' stalactites, always inside the band (the base roll
-leaves the flora headroom and vine room). Its biome changes along its length (`SkyBiomes.OfColumn`), an ordinary island stays
-whole. No ordinary island touches a landmass's land (`SkyLandmasses.TouchesLand`: a conservative closed-form reject
-against the ellipse grown by the warp and the island's reach first, then the landmass column rule sampled at the island's
-center and round its perimeter every `LandmassClearanceSampleBlocks`), so islands fill its bays and the open sky of its
-bounding disc; `ZoneAt` reports a landmass as its own zone (tier by radius). Around it lies a **fringe**
-(`LandmassFringeShare` of its radius, at most `LandmassFringeMaxBlocks`) whose zone weight eases from 1 to 0, so the
-ordinary island roll scatters broken-off islands there more densely (`SkyLandmasses.TryFindInfluence`). Archipelago zones
-are three times the old size (cell 1200, radius 510-1320). A ruin sits only where an island's center column is land, so
-most landmasses hold none.
-`SkyLandmassTests`; `visual-examples/sky-landmass.json` (`VOXEL_TIME=147`).
+**Sky landmasses** (`WorldGen/Sky/SkyLandmasses.cs`, `SkyPlates.cs`, `SkyIslandConfig.Landmass*` and `Plate*`,
+seed offsets 175-178 and 221-222) are floating continents beside the ordinary islands: one hashed candidate per
+`LandmassCellBlocks` (1400) cell (`TerrainSites`, salt "SKYL"), a bounding radius spread evenly from
+`LandmassMinRadius` (220) to `LandmassMaxRadius` (560), kept `LandmassGapBlocks` clear of lower-hash neighbors. A
+landmass is a `SkyIsland` with an `Aspect` (`IsLandmass`; `Radius` is its bounding disc, `Dome` its hill height,
+`Depth` its keel, `PlateBlocks` its plate spacing), so `CollectIslands` hands it out first and the stamp, flora,
+sky trees, ruins and mob spawner read it unchanged. Its coast is a long ellipse of a hashed turn and aspect
+(`LandmassMinAspect`..1) whose point is first domain-warped (`LandmassWarp`, noise 175/176 sampled so one wave
+spans its length), so it bends and cuts bays, then roughened `LandmassRimWobble` blocks inward
+(`TryGetCoastEdge`). Inside the coast it is **shattered into plates** (`SkyPlates.At`): a Voronoi diagram of one
+hashed site per `PlateBlocks` cell (salt "SKYP"; the site keeps `PlateSiteMargin` off its cell's sides, so the
+nearest site is always in the 3 x 3 cells), read at a point bent by a second warp (221/222) so the borders
+wander. Each plate rolls its own shape from its site hash alone: missing (`PlateMissingChance`, a hole or a
+bitten coast), a base height up to `PlateHeightSpread` over or under the landmass's (clamped so the plate's
+whole reach stays in the band), rolling hills, a terraced plateau that ends in a cliff or a peak round its site,
+a scale for the hills (noise 177) and for the keel (noise 178), and the half-width of the open **rift** it
+keeps along its border. A column's edge distance is the nearer of the coast and the rift, and the top ramp
+(`LandmassTopRamp`) and keel ramp run off it, so every plate is a floating island of its own with the islands'
+stalactites. Its biome changes along its length (`SkyBiomes.OfColumn`), an ordinary island stays whole.
+An ordinary island whose disc (grown by `IslandPlateGapBlocks`) lies over any plate inside the coast
+(`SkyLandmasses.TryFindPlates`: a conservative closed-form reject against the ellipse grown by the warp, then
+the disc sampled every `LandmassClearanceSampleBlocks`) takes its base height only from the room under those
+plates' `Floor` or over their `Ceiling` (closed-form per plate, vines and flora headroom included), or is
+dropped when there is none; elsewhere, in the bays, the holes and the open sky of the bounding disc, it rolls
+any height. `ZoneAt` reports a landmass as its own zone (tier by radius). Around it lies a **fringe**
+(`LandmassFringeShare` of its radius, at most `LandmassFringeMaxBlocks`) whose zone weight eases from 1 to 0, so
+the ordinary island roll scatters broken-off islands there more densely (`SkyLandmasses.TryFindInfluence`). A ruin
+sits only where an island's center column is level land, so most landmasses, craters and spires hold none.
+`SkyLandmassTests`; `visual-examples/sky-chaos.json` (`VOXEL_TIME=147`: the plates from above, the side and
+below, then the island shapes in open sky).
 
 **The cloud sea** (`CloudSeaGenerator`, offsets 172-173) is a second, thick `CloudLayer` of the same
 `cloud_block` in `CloudSeaBottomY..CloudSeaTopY` (290..301, from `SkyConfig.SkyCloudSeaHeight` and

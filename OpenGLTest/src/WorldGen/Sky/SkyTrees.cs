@@ -96,7 +96,7 @@ internal static class SkyTrees
         var x = x0 + Margin + (int)(SplitMix64.Unit(hash, 0) * RootSpan);
         var z = z0 + Margin + (int)(SplitMix64.Unit(hash, 1) * RootSpan);
 
-        if (!SkyIslandGenerator.TryGetColumn(x, z, out var island, out _, out var top)) return null;
+        if (!TryPickRootIsland(x, z, SplitMix64.Unit(hash, 3), out var island, out var top)) return null;
         var palette = SkyBiomes.Palette(SkyBiomes.OfColumn(island, x, z));
         if (palette.Tree is not { } species || SplitMix64.Unit(hash, 2) >= palette.TreeChance) return null;
         if (SkyFlora.IsSparkle(palette, x, z)) return null;
@@ -107,5 +107,24 @@ internal static class SkyTrees
         var cells = TreeRasterizer.Rasterize(graph, species, space, out var woodCount).ToArray();
         WorldgenStats.AddGrow(System.Diagnostics.Stopwatch.GetTimestamp() - start);
         return TreeBatches.TreeShape.Build(species, x, top + 1, z, cells, woodCount);
+    }
+
+    /// <summary>The island a tree in column (x, z) roots on and its top there: where islands stack, the 0..1
+    /// <paramref name="roll"/> picks one of them, so land under an overhang grows trees too. False in open sky.</summary>
+    private static bool TryPickRootIsland(int x, int z, float roll, out SkyIsland island, out int top)
+    {
+        Span<SkyIsland> islands = stackalloc SkyIsland[SkyIslands.MaxIslandsPerBox];
+        var count = SkyIslands.CollectIslands(x, z, x, z, islands);
+        var holding = 0;
+        for (var k = 0; k < count; k++)
+            if (SkyIslandGenerator.TryGetColumn(islands[k], x, z, out _, out _))
+                islands[holding++] = islands[k];
+
+        island = default;
+        top = -1;
+        if (holding == 0) return false;
+
+        island = islands[(int)(roll * holding)];
+        return SkyIslandGenerator.TryGetColumn(island, x, z, out _, out top);
     }
 }

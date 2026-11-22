@@ -56,14 +56,22 @@ public static class SkyIslandConfig
     /// 256-block view always holds several. It must stay above 2 * (<see cref="IslandMaxRadius"/> + 1) plus the
     /// widest box <c>SkyIslands.CollectIslands</c> is asked for (the sky ruin box, 34 blocks), so at most 2 x 2
     /// island cells reach any box and <c>SkyIslands.MaxIslandsPerBox</c> holds.</summary>
-    public const int IslandCellBlocks = 112;
+    public const int IslandCellBlocks = 128;
+
+    /// <summary>How many independent island candidates a cell rolls, one per layer: with the islands free to
+    /// hang over one another, more layers fill the band's height as well as its breadth.</summary>
+    public const int IslandLayers = 2;
+
+    /// <summary>The least open sky between an island's nominal outline and a landmass plate it does not hang
+    /// clear over or under.</summary>
+    public const float IslandPlateGapBlocks = 6f;
 
     /// <summary>Chance an island cell rolls a candidate (the acceptance weight thins it further).</summary>
     public const float IslandChance = 0.9f;
 
     /// <summary>The island acceptance weight anywhere in the band outside every zone, so islands are never
     /// rarer than this; a zone, or a landmass's disc and fringe, raises it toward 1.</summary>
-    public const float IslandOpenSkyWeight = 0.7f;
+    public const float IslandOpenSkyWeight = 0.85f;
 
     /// <summary>Skew of the island size roll toward small.</summary>
     public const float IslandSizeSkew = 1.8f;
@@ -72,9 +80,9 @@ public static class SkyIslandConfig
     public const float IslandMinRadius = 7f;
 
     /// <summary>Radius of the biggest island.</summary>
-    public const float IslandMaxRadius = 30f;
+    public const float IslandMaxRadius = 44f;
 
-    /// <summary>The least open sky between two islands' nominal outlines.</summary>
+    /// <summary>The least open sky between two islands' nominal outlines, unless one hangs clear over the other.</summary>
     public const float IslandGapBlocks = 20f;
 
     /// <summary>Share of its radius an island's outline is pulled inward by the outline noise.</summary>
@@ -117,10 +125,41 @@ public static class SkyIslandConfig
     /// rolled so its top stays this far under the band's top, and a sky tree grows only inside the band.</summary>
     public const int IslandFloraHeadroom = 18;
 
+    // --- Island shapes (SkyIslandShapes): an island of some size rolls one; the smaller stay plain domes ---
+
+    /// <summary>Radius from which an island rolls a shape other than the dome, and has its full outline lobes.</summary>
+    public const float IslandShapeMinRadius = 14f;
+
+    /// <summary>Share of its radius an island's outline is pulled inward by the lobes round its center, at
+    /// <see cref="IslandShapeMinRadius"/> and above (less on a smaller island).</summary>
+    public const float IslandLobeDepth = 0.35f;
+
+    /// <summary>How far round the lobe noise an island's full turn runs: about this many lobes and bays.</summary>
+    public const float IslandLobeTurns = 1.3f;
+
+    /// <summary>Least and most height of a mesa's flat top over its base, per block of radius.</summary>
+    public const float MesaMinRisePerRadius = 0.12f;
+    public const float MesaMaxRisePerRadius = 0.4f;
+
+    /// <summary>Least and most height of a spire's summit, per block of radius.</summary>
+    public const float SpireMinRisePerRadius = 0.6f;
+    public const float SpireMaxRisePerRadius = 0.95f;
+
+    /// <summary>Height of a crater's rim and of a terraced island's top, per block of radius.</summary>
+    public const float CraterRisePerRadius = 0.3f;
+    public const float TerraceRisePerRadius = 0.45f;
+
+    /// <summary>Height of one terrace of a terraced island.</summary>
+    public const float IslandTerraceStep = 4f;
+
+    /// <summary>Least and most depth of a shard's root, per block of radius.</summary>
+    public const float ShardMinDepthPerRadius = 1.5f;
+    public const float ShardMaxDepthPerRadius = 2.2f;
+
     // --- Landmasses: great floating continents, one hashed candidate per big cell (SkyLandmasses) ---
 
     /// <summary>Side of the square cell that rolls at most one landmass.</summary>
-    public const int LandmassCellBlocks = 2100;
+    public const int LandmassCellBlocks = 1400;
 
     /// <summary>Chance a landmass cell rolls a candidate.</summary>
     public const float LandmassChance = 0.9f;
@@ -129,13 +168,13 @@ public static class SkyIslandConfig
     public const float LandmassSizeSkew = 1.0f;
 
     /// <summary>Bounding radius of the smallest landmass.</summary>
-    public const float LandmassMinRadius = 300f;
+    public const float LandmassMinRadius = 220f;
 
     /// <summary>Bounding radius of the biggest landmass.</summary>
-    public const float LandmassMaxRadius = 625f;
+    public const float LandmassMaxRadius = 560f;
 
     /// <summary>The least open sky between two landmasses' bounding discs.</summary>
-    public const float LandmassGapBlocks = 100f;
+    public const float LandmassGapBlocks = 60f;
 
     /// <summary>The ring around a landmass' bounding disc, as a share of its radius, in which broken-off islands drift.</summary>
     public const float LandmassFringeShare = 0.35f;
@@ -155,22 +194,23 @@ public static class SkyIslandConfig
     /// <summary>Wavelength of the warp noise as a share of the long semi-axis, so a landmass bends about once across its length.</summary>
     public const float LandmassWarpWavelengthShare = 0.9f;
 
-    /// <summary>The arc spacing at which an ordinary island's perimeter is sampled against a landmass's land
-    /// (<c>SkyLandmasses.TouchesLand</c>).</summary>
-    public const float LandmassClearanceSampleBlocks = 4f;
+    /// <summary>The grid spacing at which an ordinary island's disc is sampled for the plates of a landmass under
+    /// it (<c>SkyLandmasses.TryFindPlates</c>): well under the narrowest plate.</summary>
+    public const int LandmassClearanceSampleBlocks = 10;
 
     /// <summary>Blocks the rim is roughened inward by the island outline noise.</summary>
     public const float LandmassRimWobble = 9f;
 
     /// <summary>Blocks in from the coast over which the top rises from the base to its hills.</summary>
-    public const float LandmassTopRamp = 40f;
+    public const float LandmassTopRamp = 12f;
 
-    /// <summary>Blocks in from the coast over which the underside thickens to its full keel.</summary>
-    public const float LandmassKeelRamp = 170f;
+    /// <summary>Most blocks in from a plate's edge over which its underside thickens to its full keel (a small
+    /// plate uses <see cref="PlateKeelRampShare"/> of its size instead).</summary>
+    public const float LandmassKeelRamp = 60f;
 
     /// <summary>Least and most height of a landmass's rolling hills over its base.</summary>
-    public const float LandmassMinHills = 8f;
-    public const float LandmassMaxHills = 18f;
+    public const float LandmassMinHills = 7f;
+    public const float LandmassMaxHills = 14f;
 
     /// <summary>Least and most depth of a landmass's keel under its base.</summary>
     public const float LandmassMinDepth = 22f;
@@ -183,10 +223,62 @@ public static class SkyIslandConfig
     public const float LandmassKeelFrequency = 1f / 60f;
 
     /// <summary>Bounding radius from which a landmass counts as medium (sky mob tier 1).</summary>
-    public const float LandmassMediumTierRadius = 425f;
+    public const float LandmassMediumTierRadius = 330f;
 
     /// <summary>Bounding radius from which a landmass counts as big (sky mob tier 2).</summary>
-    public const float LandmassBigTierRadius = 525f;
+    public const float LandmassBigTierRadius = 450f;
+
+    // --- Plates: a landmass is shattered into Voronoi plates, each at its own height (SkyPlates) ---
+
+    /// <summary>Least and most spacing of a landmass's plate sites; one size per landmass.</summary>
+    public const float PlateMinBlocks = 90f;
+    public const float PlateMaxBlocks = 180f;
+
+    /// <summary>How far in its grid cell a plate's site may stand from the cell's sides, as a share of the cell:
+    /// at least 0.2, so the nearest site of any point is always among the 3 x 3 cells round it.</summary>
+    public const float PlateSiteMargin = 0.2f;
+
+    /// <summary>Frequency and reach in blocks of the warp that bends the plate borders.</summary>
+    public const float PlateWarpFrequency = 1f / 70f;
+    public const float PlateWarpBlocks = 20f;
+
+    /// <summary>Chance a plate is missing, leaving a hole or a bitten coast.</summary>
+    public const float PlateMissingChance = 0.12f;
+
+    /// <summary>Most blocks a plate stands above or below its landmass's base.</summary>
+    public const float PlateHeightSpread = 45f;
+
+    /// <summary>Least and most half-width of the open rift a plate keeps along its border.</summary>
+    public const float PlateMinRift = 1.5f;
+    public const float PlateMaxRift = 14f;
+
+    /// <summary>Least and most a plate scales its landmass's hills.</summary>
+    public const float PlateMinHillScale = 0.4f;
+    public const float PlateMaxHillScale = 2f;
+
+    /// <summary>Least and most a plate scales its landmass's keel depth.</summary>
+    public const float PlateMinKeelScale = 0.6f;
+    public const float PlateMaxKeelScale = 1.6f;
+
+    /// <summary>Share of the plates that are terraced plateaus, and that carry a peak; the rest roll.</summary>
+    public const float PlatePlateauShare = 0.3f;
+    public const float PlatePeakShare = 0.25f;
+
+    /// <summary>Height of one terrace of a plateau plate.</summary>
+    public const float PlateTerraceStep = 5f;
+
+    /// <summary>Share of its top height a plateau keeps right at its edge, so it ends in a cliff.</summary>
+    public const float PlatePlateauEdgeShare = 0.6f;
+
+    /// <summary>Least and most height of a peak plate's summit over its hills.</summary>
+    public const float PlateMinPeak = 16f;
+    public const float PlateMaxPeak = 34f;
+
+    /// <summary>Radius of a peak's cone round the plate's site, as a share of the plate spacing.</summary>
+    public const float PlatePeakRadiusShare = 0.45f;
+
+    /// <summary>Share of the plate spacing over which a plate's underside thickens to its full keel.</summary>
+    public const float PlateKeelRampShare = 0.4f;
 
     // --- Sky biomes (L-13): meadow and frost highland, by a coherent 2D noise at the island's center ---
 

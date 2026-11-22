@@ -12,10 +12,10 @@ namespace VoxelEngine.Tests.WorldGen.Sky;
 /// <summary>
 /// The sky islands and the cloud sea (plans/LAYERS.md L-12): blocks only inside their bands, islands
 /// everywhere and denser inside zones, so a flying player always has several in view, big zones rarer
-/// than small ones, islands that never touch, an island list that never overflows its shared buffer,
-/// a domed top over a tapering underside, generated chunks that equal the point query
-/// across chunk seams, two neighboring stamps that equal one union stamp, and a layout that follows
-/// the world seed.
+/// than small ones, islands that keep their gap or hang clear over one another, an island list that never
+/// overflows its shared buffer, a domed top over a tapering underside, several shapes among the larger
+/// islands, each inside the band, generated chunks that equal the point query across chunk seams, two
+/// neighboring stamps that equal one union stamp, and a layout that follows the world seed.
 /// </summary>
 [Collection("Worldgen seed")]
 public sealed class SkyIslandTests
@@ -45,6 +45,16 @@ public sealed class SkyIslandTests
         var best = default(SkyIsland);
         foreach (var island in IslandsNearOrigin(12))
             if (island.Radius > best.Radius) best = island;
+        return best;
+    }
+
+    /// <summary>The biggest island of <paramref name="shape"/> among the first few hundred around the origin.</summary>
+    private static SkyIsland BiggestOfShape(SkyIslandShape shape)
+    {
+        var best = default(SkyIsland);
+        foreach (var island in IslandsNearOrigin(400))
+            if (island.Shape == shape && island.Radius > best.Radius) best = island;
+        Assert.True(best.Radius > 0f, $"no {shape} island near the origin");
         return best;
     }
 
@@ -305,23 +315,64 @@ public sealed class SkyIslandTests
     }
 
     [Fact]
-    public void IslandsNeverTouch()
+    public void IslandsKeepTheirGapOrHangClearOfOneAnother()
     {
-        var islands = IslandsNearOrigin(40);
+        var islands = IslandsNearOrigin(300);
+        var stacked = 0;
         for (var i = 0; i < islands.Count; i++)
         for (var j = i + 1; j < islands.Count; j++)
         {
             var d = Vector2.Distance(new Vector2(islands[i].CenterX, islands[i].CenterZ),
                 new Vector2(islands[j].CenterX, islands[j].CenterZ));
-            Assert.True(d >= islands[i].Radius + islands[j].Radius + SkyIslandConfig.IslandGapBlocks,
+            if (d >= islands[i].Radius + islands[j].Radius + SkyIslandConfig.IslandGapBlocks) continue;
+
+            // Crowding in plan: one hangs clear of the other, its vines and the other's flora headroom included
+            stacked++;
+            Assert.True(islands[i].Floor > islands[j].Ceiling || islands[j].Floor > islands[i].Ceiling,
                 $"islands {islands[i]} and {islands[j]} crowd");
+        }
+
+        Assert.True(stacked > 0, "no two islands stack");
+    }
+
+    [Fact]
+    public void LargerIslandsTakeSeveralShapesAndEveryShapeStaysInTheBand()
+    {
+        var shapes = new HashSet<SkyIslandShape>();
+        foreach (var island in IslandsNearOrigin(400))
+        {
+            if (island.Radius < SkyIslandConfig.IslandShapeMinRadius) Assert.Equal(SkyIslandShape.Dome, island.Shape);
+            shapes.Add(island.Shape);
+        }
+
+        Assert.Equal(Enum.GetValues<SkyIslandShape>().Length, shapes.Count);
+
+        foreach (var shape in shapes)
+        {
+            var island = BiggestOfShape(shape);
+            var r = (int)MathF.Ceiling(island.Radius);
+            var held = 0;
+            for (var x = (int)island.CenterX - r; x <= (int)island.CenterX + r; x++)
+            for (var z = (int)island.CenterZ - r; z <= (int)island.CenterZ + r; z++)
+            {
+                if (!SkyIslandGenerator.TryGetColumn(island, x, z, out var bottom, out var top)) continue;
+
+                held++;
+                Assert.True(top >= island.BaseY && bottom < island.BaseY, $"{shape} ({x}, {z}) {bottom}..{top} about {island.BaseY}");
+                Assert.True(bottom - SkyIslandConfig.SkyVineMaxLength >= island.Floor && island.Floor >= WorldGenerationConfig.SkyIslandBottomY,
+                    $"{shape}: the vines under {bottom} leave its reach or the band");
+                Assert.True(top + SkyIslandConfig.IslandFloraHeadroom <= island.Ceiling && island.Ceiling <= WorldGenerationConfig.SkyIslandTopY,
+                    $"{shape}: the flora over {top} leaves its reach or the band");
+            }
+
+            Assert.True(held > 0, $"the {shape} island holds no column");
         }
     }
 
     [Fact]
-    public void AnIslandDomesOverAnUndersideThatTapersFromItsCoreToItsRim()
+    public void ADomeIslandDomesOverAnUndersideThatTapersFromItsCoreToItsRim()
     {
-        var island = BiggestNearOrigin();
+        var island = BiggestOfShape(SkyIslandShape.Dome);
         float coreThickness = 0, rimThickness = 0, coreTop = 0, rimTop = 0;
         int core = 0, rim = 0;
         for (var a = 0; a < 32; a++)
@@ -419,21 +470,18 @@ public sealed class SkyIslandTests
             for (var x = 0; x < Chunk.Size; x++)
             for (var z = 0; z < Chunk.Size; z++)
             {
-                int bottom = 0, top = -1;
-                SkyIslandPalette? palette = null;
-                foreach (var candidate in union[..count])
-                {
-                    if (!SkyIslandGenerator.TryGetColumn(candidate, chunkX0 + x, z0 + z, out bottom, out top)) continue;
-                    palette = SkyBiomes.Palette(SkyBiomes.OfIsland(candidate));
-                    break;
-                }
-
                 for (var y = 0; y < Chunk.Size; y++)
                 {
-                    var wy = y0 + y;
-                    var expected = palette != null
-                        ? SkyFlora.BlockAt(palette, chunkX0 + x, wy, z0 + z, bottom, top)
-                        : BlockType.Air;
+                    // The first island of the union to put a block in the cell keeps it
+                    var expected = BlockType.Air;
+                    foreach (var candidate in union[..count])
+                    {
+                        if (!SkyIslandGenerator.TryGetColumn(candidate, chunkX0 + x, z0 + z, out var bottom, out var top)) continue;
+                        var palette = SkyBiomes.Palette(SkyBiomes.OfColumn(candidate, chunkX0 + x, z0 + z));
+                        expected = SkyFlora.BlockAt(palette, chunkX0 + x, y0 + y, z0 + z, bottom, top);
+                        if (expected != BlockType.Air) break;
+                    }
+
                     Assert.Equal(expected, blocks[Chunk.Idx(x, y, z)]);
                     if (expected != BlockType.Air) written++;
                 }

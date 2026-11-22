@@ -1524,5 +1524,5 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const int SkyIslandBottomY = 320;
 
     /// <summary>Highest cell a sky island may occupy.</summary>
-    public const int SkyIslandTopY = 420;
+    public const int SkyIslandTopY = 520;
 }

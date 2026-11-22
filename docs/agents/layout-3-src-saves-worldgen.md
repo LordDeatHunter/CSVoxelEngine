@@ -515,17 +515,29 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   each biome's palette; the column hash the flora scatters by
         SkyFlora.cs            # an island column's sparkle top, the plant over it and the vine under it: part of the
                                #   one column rule BlockAt and the stamp share
-        SkyLandmasses.cs       # the great sky landmasses: sites, the warped elliptical column rule, the zone and island overlap tests
-        SkyIsland.cs           # one accepted island: center, nominal radius, base height, dome, underside depth
-        SkyIslandGenerator.cs  # the island column shape (domed top, tapering underside, stalactites), the point query
-                               #   (BlockAt, with the flora) and the stamp, which collects a chunk's few islands once
+        SkyLandmasses.cs       # the great sky landmasses: sites, the warped elliptical coast, the per-plate column rule,
+                               #   the zone influence and the plates under an island's disc (TryFindPlates)
+        SkyPlate.cs            # a landmass's plate at one column: missing or not, border and site distance, its own base
+                               #   height, hills, keel, rift, peak, terraces; its closed-form Floor and Ceiling
+        SkyPlates.cs           # the Voronoi plates a landmass is shattered into (warped borders, seeds 221-222), each
+                               #   plate's shape rolled from its site hash and kept inside the band
+        SkyIsland.cs           # one accepted island: center, nominal radius, base height, rise, underside depth, shape and
+                               #   variant (a landmass: aspect, turn, plate spacing); an ordinary island's Floor and Ceiling
+        SkyIslandShape.cs      # the ordinary island forms: Dome, Mesa, Spire, Crater, Terraced, Lobed, Shard
+        SkyIslandShapes.cs     # which shape an island rolls, how high and deep it makes it, and each shape's column rule
+                               #   (lobed outline, seed 223; top profile, underside, stalactites)
+        SkyIslandGenerator.cs  # the point queries (TryGetColumn the highest span, CollectSpans every stacked span, BlockAt
+                               #   with the flora) and the stamp, which collects a chunk's few islands once; first island
+                               #   to fill a cell keeps it
         SkyIslandPalette.cs    # what a sky biome builds its islands of: top, soil, core, the sparkle, plants, vine
                                #   rate and tree species
         SkyTrees.cs            # sky trees: one per 16x16 cell rooted on an island's plain top, a pure function grown
                                #   in a SkyTreeSpace and cached (the twelfth GenerationalCache), stamped after the islands
-        SkyTreeSpace.cs        # the ITreeSpace a sky tree grows in: its own cell's columns, the band's open sky only
+        SkyTreeSpace.cs        # the ITreeSpace a sky tree grows in: its own cell's columns, the band's open sky only,
+                               #   clear of every stacked island's span
         SkyIslands.cs          # where the islands are: hashed zones (ZoneAt, TryGetZone, tiers), hashed islands everywhere
-                               #   in the band, denser inside zones (TryGetIsland, CollectIslands, MaxIslandsPerBox); the
+                               #   in the band in two layers per cell, denser inside zones, stacked clear over one another and
+                               #   over or under landmass plates (TryGetIsland, CollectIslands, MaxIslandsPerBox); the
                                #   outline/top/stalactite noises
         SkyZone.cs             # the zone at a point: weight, tier (bigger is rarer; L-15 spawns by it), radius, center
       WorldgenStats.cs         # lock-free worldgen timing from the generation workers and
