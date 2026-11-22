@@ -121,6 +121,26 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
         arcanaInput.SetOpen(open);
     }
 
+    public void SocketRune(string key)
+    {
+        RequirePlaying("rune");
+        if (!arcanaInput.SocketRune(key))
+            throw new InvalidOperationException($"'{key}' is no spell part, or the spell builder is not open.");
+    }
+
+    public void SelectSpellStage(int stage)
+    {
+        RequirePlaying("spellstage");
+        arcanaInput.SelectStage(stage);
+    }
+
+    public void BindSpell()
+    {
+        var world = RequirePlaying("bind");
+        if (!arcanaInput.Bind(world))
+            throw new InvalidOperationException("the spell builder refused the bind (an invalid spell, an unknown rune or a missing reagent).");
+    }
+
     public void SetCodexOpen(bool open)
     {
         var world = RequirePlaying("codex");

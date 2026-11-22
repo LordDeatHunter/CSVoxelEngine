@@ -539,15 +539,10 @@ higher tier with more slots and the `advanced` part tag beside `basic`. Their sp
 
 **Spell table** (`spell_table`, four oak planks and a crystal block) is a plain `cube_bottom_top` block
 wearing the crystal block's tile on top and planks elsewhere, made a station by the `spellBuilder`
-flag alone (no block entity). A right-click with a staff in hand opens the spell builder
-(`App/SpellBuilderInput`, `UI/SpellBuilder/`, `SpellBuilderRenderer`), client-side only; without a
-staff a toast asks for one. The builder lists the parts the player knows by kind (`KnownSpellParts`:
-the parts its codex studies taught, creative always all), keeps one element, one shape and one trigger with any
-modifiers, shows the live cost, verdict, fizzle chance and damage and range factors (`SpellRecipe.Compile`
-against the staff's tags), and binds or clears the chosen slot through the `BindStaffSlot` /
-`ClearStaffSlot` inventory actions, which the client predicts and the server's `InventoryState` keeps or
-reverts. E or Escape closes it, and so do the pause menu, the death screen and a change of the held
-staff (`SpellTableTests`, `SpellBuilderViewTests`, `SpellBuilderLayoutTests`).
+flag alone (no block entity). A right-click with a staff in hand opens the spell workbench
+(`App/ArcanaInput`, `UI/SpellBuilder/`, `SpellBuilderRenderer`), client-side only; without a
+staff a toast asks for one. See "The spell workbench" in `spells-and-effects.md` for the screen
+(`SpellTableTests`, `SpellBuilderViewTests`, `SpellBuilderLayoutTests`).
 
 **Flint from gravel**: the gravel loot table yields the flint inside it sometimes, so a gravel patch
 is worth digging (`GravelPocketTests` covers the pocket side).

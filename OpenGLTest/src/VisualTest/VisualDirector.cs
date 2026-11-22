@@ -407,6 +407,24 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "rune":
+                RunUi("rune", u => u.SocketRune(step.Text!));
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} rune {step.Text}");
+                Advance();
+                break;
+
+            case "spellstage":
+                RunUi("spellstage", u => u.SelectSpellStage(step.Slot - 1));
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} spellstage {step.Slot}");
+                Advance();
+                break;
+
+            case "bind":
+                RunUi("bind", u => u.BindSpell());
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} bind");
+                Advance();
+                break;
+
             case "codex":
                 RunUi("codex", u => u.SetCodexOpen(step.On));
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} codex {(step.On ? "open" : "closed")}");

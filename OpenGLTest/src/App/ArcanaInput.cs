@@ -1,6 +1,7 @@
 using System.Numerics;
 using Silk.NET.Input;
 using VoxelEngine.Content.Aspects;
+using VoxelEngine.Content.Spells;
 using VoxelEngine.Magic;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
@@ -26,6 +27,10 @@ internal sealed class ArcanaInput
     private readonly SpellBuilderView view;
     private readonly CodexView codex;
     private readonly ClientSession session;
+
+    // Whether the rune being dragged was picked up out of a socket (dropping it off the circle removes it)
+    // rather than off a shelf (dropping it on the circle sockets it)
+    private bool _dragFromSocket;
 
     // The staff the builder was opened for: a different tool in hand (dropped, swapped, or replaced by
     // a server snapshot) closes it, so a bind never lands on a staff the panel was not showing.
@@ -122,21 +127,59 @@ internal sealed class ArcanaInput
             return;
         }
         view.Refresh(w.Inventory, w.Camera.IsCreative);
+        if (renderManager.Ui.Pointer is { } over) view.Drag.Move(over);
     }
 
-    /// <summary>A left press on the open screen: on the codex, a held item in the study strip is picked up.</summary>
+    /// <summary>
+    /// A left press on the open screen: on the codex, a held item in the study strip is picked up; on the
+    /// builder, a rune off a shelf, a held reagent, or whatever sits in the pressed socket.
+    /// </summary>
     internal void HandlePress(Vector2 windowPos)
     {
-        if (!codex.IsOpen) return;
         var p = renderManager.Ui.ToCanvas(windowPos);
-        var hit = CodexLayout.HitAt(p, renderManager.Ui.ScreenSize, AspectRegistry.All.Count, codex.Rows.Count);
-        if (hit.Kind == CodexHitKind.Item) codex.Drag.Press(codex.Rows[hit.Index].Id, p);
+        if (codex.IsOpen)
+        {
+            var hit = CodexLayout.HitAt(p, renderManager.Ui.ScreenSize, AspectRegistry.All.Count, codex.Rows.Count);
+            if (hit.Kind == CodexHitKind.Item) codex.Drag.Press(codex.Rows[hit.Index].Id, p);
+            return;
+        }
+        if (Program.ActiveWorld is not { IsPlaying: true } w || !HeldStaff.TryGet(w.Inventory, out var staff, out _)) return;
+        var on = view.HitAt(p, renderManager.Ui.ScreenSize, staff);
+        if (view.PartAt(on) is not { } part) return;
+        _dragFromSocket = on.Kind == SpellBuilderHitKind.Socket;
+        view.Drag.Press(part, p);
     }
+
+    /// <summary>A right press on the open builder: takes the rune or reagent under the pointer out of the active stage.</summary>
+    internal void HandleRightPress(Vector2 windowPos)
+    {
+        if (!view.IsOpen) return;
+        if (Program.ActiveWorld is not { IsPlaying: true } w || !HeldStaff.TryGet(w.Inventory, out var staff, out _)) return;
+        var on = view.HitAt(renderManager.Ui.ToCanvas(windowPos), renderManager.Ui.ScreenSize, staff);
+        if (view.PartAt(on) is { } part) view.Remove(part);
+    }
+
+    /// <summary>Scenario seam: sockets the part of <paramref name="key"/> into the open builder's active stage, as a drop on the circle does.</summary>
+    internal bool SocketRune(string key)
+    {
+        if (!view.IsOpen || SpellPartRegistry.TryGetByKey(key) is not { } part) return false;
+        view.Place(part);
+        return true;
+    }
+
+    /// <summary>Scenario seam: shows stage <paramref name="stage"/> on the open builder's circle, as a click on its chip does.</summary>
+    internal void SelectStage(int stage) => view.SelectStage(stage);
+
+    /// <summary>Scenario seam: presses BIND; false when the bind is refused.</summary>
+    internal bool Bind(World w) => RequestBind(w);
+
 
     /// <summary>
     /// A left release on the open screen. On the codex: an item picked up from the strip is studied when it was
     /// dropped anywhere on the book or clicked in place, and a click on an aspect shows it. On the builder: a
-    /// part toggles, a slot selects, BIND and CLEAR request their change.
+    /// rune or reagent clicked in place toggles in the active stage, one dragged off a shelf onto the circle is
+    /// socketed, one dragged out of a socket off the circle is removed; a slot or a stage chip selects, BIND
+    /// and CLEAR request their change.
     /// </summary>
     internal void HandleRelease(Vector2 windowPos)
     {
@@ -147,14 +190,28 @@ internal sealed class ArcanaInput
             return;
         }
         if (!HeldStaff.TryGet(w.Inventory, out var staff, out var stack)) return;
-        var canvas = renderManager.Ui.ScreenSize;
-        var p = renderManager.Ui.ToCanvas(windowPos);
-        var hit = SpellBuilderLayout.HitAt(p, canvas,
-            col => view.Column(SpellBuilderCatalog.Columns[col]).Count, staff.Slots);
+        var hit = view.HitAt(renderManager.Ui.ToCanvas(windowPos), renderManager.Ui.ScreenSize, staff);
+        if (view.Drag.Release(out var part, out var lifted))
+        {
+            var onCircle = hit.Kind is SpellBuilderHitKind.Circle or SpellBuilderHitKind.Socket;
+            if (!lifted)
+            {
+                if (!_dragFromSocket) view.Toggle(part);
+            }
+            else if (_dragFromSocket)
+            {
+                if (!onCircle) view.Remove(part);
+            }
+            else if (onCircle)
+            {
+                view.Place(part);
+            }
+            return;
+        }
         switch (hit.Kind)
         {
-            case SpellBuilderHitKind.Part:
-                view.Toggle(view.Column(SpellBuilderCatalog.Columns[hit.Column])[hit.Index]);
+            case SpellBuilderHitKind.Stage:
+                view.SelectStage(hit.Index);
                 break;
             case SpellBuilderHitKind.Slot:
                 view.SelectSlot(hit.Index, staff, stack.Get<StaffComponent>());
@@ -224,11 +281,12 @@ internal sealed class ArcanaInput
     // Predicted locally; while connected the intent goes out and the server's InventoryState keeps or
     // reverts it. In singleplayer the send returns false and the local change stands (the
     // GameplayInput.RequestCycleStaff pattern).
-    private void RequestBind(World w)
+    private bool RequestBind(World w)
     {
         var keys = view.PartKeys();
-        if (HeldStaff.TryBind(w.Inventory, view.Slot, keys, w.Camera.IsCreative))
-            session.SendInventoryIntent(InventoryIntent.BindStaffSlot(view.Slot, keys));
+        if (!HeldStaff.TryBind(w.Inventory, view.Slot, keys, w.Camera.IsCreative)) return false;
+        session.SendInventoryIntent(InventoryIntent.BindStaffSlot(view.Slot, keys));
+        return true;
     }
 
     private void RequestClear(World w)

@@ -175,7 +175,7 @@ internal sealed class UiPasses
             if (builder.IsOpen || builder.Transition.Visible)
             {
                 _owner.Ui.SetOverlay(new Vector2(0f, builder.Transition.SlideY), builder.Transition.Alpha);
-                _owner.Ui.SpellBuilder.DrawSpellBuilder(inventory, builder);
+                _owner.Ui.SpellBuilder.DrawSpellBuilder(inventory, builder, time);
                 _owner.Ui.ClearOverlay();
             }
         }

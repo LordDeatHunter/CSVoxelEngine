@@ -631,8 +631,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         NoticePipRenderer.cs   # draws the "!" a goblin pops over its head the moment it first notices a player
         SelectionPasses.cs     # the mining and placement pop (RenderBlockPop), the selection outline and face
                                #   highlight (RenderBlockSelection) and the crack overlay (RenderBlockBreaking)
-        SpellBuilderRenderer.cs # the spell table's builder page: staff slots, the known parts by kind, the live
-                                #   cost/verdict/fizzle/factors, BIND and CLEAR (or the hold-a-staff hint)
+        SpellBuilderRenderer.cs # the spell workbench: the rune shelves, the spell circle and its sockets, stage chips,
+                                #   held reagents, staff slots, the spell's sentence, numbers and bind cost, the rune hint,
+                                #   BIND and CLEAR (or the hold-a-staff hint) and the dragged rune
         CodexRenderer.cs       # the codex screen: the aspect list, the chosen aspect's stage track and studied items,
                                 #   the study strip and the item dragged onto the book; strings cached on the studied version
         EntityIconRenderer.cs  # an entity drawn as a UI icon (a quest's entity icon, DevStudio's icon grid): its rig meshes in

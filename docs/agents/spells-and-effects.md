@@ -110,6 +110,39 @@ clients (the caster's own client previews the first stage only: a `SpellBoltPrev
 an aura's ring, see "Cast feedback" below) and bolts are not saved; a frostburned body over lava crusts
 it. `SpellImpactRulesTests`, `SpellProjectileTests`, `SpellEffectsTests`, `SpellStagesTests`.
 
+### The spell workbench
+
+The screen a spell table opens (state `UI/SpellBuilder/SpellBuilderView`, geometry `SpellBuilderLayout`,
+drawing `SpellBuilderRenderer`, input `App/ArcanaInput`). Nothing on it is consumed except reagents, and
+those only by BIND.
+
+- **Rune shelves** on the left, one per kind (`SpellBuilderCatalog.Shelves`: element, form, on hit,
+  modifier): a tile per rune the player knows (`KnownSpellParts`: what the codex taught, creative always
+  all), tinted by kind (an element by its effect's tint), red when the held staff's tags forbid it, plus a
+  `?` tile for every rune of that kind still undiscovered.
+- **The spell circle** in the middle shows one stage (`SpellBuilderStage`): the element in the center, the
+  form on top of the inner ring, the on-hit rune at its bottom, up to `ModifierSockets` modifiers at its
+  sides, and the staff's reagent sockets on the outer ring. A rune is socketed by dragging it from its
+  shelf onto the circle (`PointerDrag`; any drop within `DropMargin` of the outer ring lands in the socket
+  of its kind, replacing the one there) or by a click on its tile, which toggles it; it leaves by a
+  right-click, a second click on its tile, or by dragging it out of its socket off the circle.
+- **Stages.** Socketing a `payload` rune opens a stage behind it (while the staff's `stages` allows) and
+  stage chips `I II III` appear over the circle; removing the rune drops every stage behind it
+  (`SpellBuilderView.Changed`). Each stage has its own sockets and reagents.
+- **Reagents** under the circle: the reagents the player holds enough of (`SpellBuilderCatalog.HeldReagents`;
+  every one in creative), dragged or clicked into the outer sockets like runes.
+- **The side** has the staff's slot buttons (a bound one gold; picking a bound slot loads its spell back
+  onto the circle), the spell read out as a sentence (`SpellBuilderText.Describe`), the whole spell's mana
+  and fizzle chance with the shown stage's factors, the verdict (`SpellDesign.Compile` against the staff's
+  tags, stage limit and sockets), what a bind will spend (`ReagentCost.Owed`, red when the inventory cannot
+  pay) and CLEAR and BIND. Hovering any rune or reagent explains it out of its data
+  (`SpellBuilderText.Explain`).
+
+BIND and CLEAR go through the `BindStaffSlot` / `ClearStaffSlot` inventory actions, which the client
+predicts (`HeldStaff.TryBind`, the same rule the server runs) and the server's `InventoryState` keeps or
+reverts. E or Escape closes the screen, and so do the pause menu, the death screen and a change of the
+held staff. `SpellBuilderViewTests`, `SpellBuilderLayoutTests`.
+
 ### Aspects and the Codex Arcana (`assets/data/aspects/<name>.json`)
 
 Spell parts are **discovered by study**, never found: the Codex Arcana (`codex_arcana`, crafted;

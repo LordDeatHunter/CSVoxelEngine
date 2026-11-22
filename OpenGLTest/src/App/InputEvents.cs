@@ -175,6 +175,10 @@ internal sealed class InputEvents
                                                            && button == MouseButton.Left && inputManager.Mouse != null:
                 arcanaInput.HandlePress(inputManager.Mouse.Position);
                 return;
+            case AppScreen.Playing when arcanaInput.IsOpen && !pauseMenuView.IsOpen
+                                                           && button == MouseButton.Right && inputManager.Mouse != null:
+                arcanaInput.HandleRightPress(inputManager.Mouse.Position);
+                return;
             case AppScreen.Playing when gameplay.Map.IsOpen && !pauseMenuView.IsOpen
                                                             && button == MouseButton.Left && inputManager.Mouse != null:
                 gameplay.Map.HandlePress(inputManager.Mouse.Position);

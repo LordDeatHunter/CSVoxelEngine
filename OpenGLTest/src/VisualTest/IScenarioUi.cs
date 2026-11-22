@@ -28,6 +28,15 @@ public interface IScenarioUi
     /// <summary>Opens or closes the spell builder; opening needs a staff in hand.</summary>
     void SetSpellBuilderOpen(bool open);
 
+    /// <summary>Sockets a spell part (by key) into the open spell builder's active stage; throws when it cannot.</summary>
+    void SocketRune(string key);
+
+    /// <summary>Shows a stage (0-based) on the open spell builder's circle.</summary>
+    void SelectSpellStage(int stage);
+
+    /// <summary>Presses the open spell builder's BIND button; throws when the bind is refused.</summary>
+    void BindSpell();
+
     /// <summary>Opens or closes the codex screen; opening needs a Codex Arcana in the inventory.</summary>
     void SetCodexOpen(bool open);
 

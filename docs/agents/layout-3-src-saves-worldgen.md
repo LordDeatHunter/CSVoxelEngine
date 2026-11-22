@@ -356,14 +356,19 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   item tiles, the study strip
         CodexHit.cs, CodexHitKind.cs # one hit-test result: None / Book / Aspect / Item
         CodexText.cs           # the title, the unknown-aspect words, the study toasts
-      SpellBuilder/            # the spell table's builder: GL-free state, catalog, layout and text (SpellBuilderRenderer draws it)
-        SpellBuilderCatalog.cs # the four part columns (element, shape, modifier, trigger) and the known parts of a kind
-        SpellBuilderHit.cs     # one hit-test result: kind, column, row or slot
-        SpellBuilderHitKind.cs # None / Panel / Part / Slot / Bind / Clear
-        SpellBuilderLayout.cs  # virtual-canvas geometry shared by the draw and HitAt: panel, slots, part rows, stats, buttons
-        SpellBuilderText.cs    # the title, the hold-a-staff hint and a phrase per SpellVerdict
-        SpellBuilderView.cs    # open flag, transition, chosen slot, the selection (one element/shape/trigger, any
-                               #   modifiers), live stats cached per Version; Refresh rebuilds only on a knowledge change
+      SpellBuilder/            # the spell workbench: GL-free state, catalog, layout and text (SpellBuilderRenderer draws it)
+        SpellBuilderCatalog.cs # the rune shelves (element, form, on hit, modifier), the known parts of a kind, how many
+                               #   there are in all, the reagents held
+        SpellBuilderHit.cs     # one hit-test result: kind, shelf or socket kind, index
+        SpellBuilderHitKind.cs # None / Panel / Circle / Part / Reagent / Socket / Stage / Slot / Bind / Clear
+        SpellBuilderLayout.cs  # virtual-canvas geometry shared by the draw and HitAt: shelves, the spell circle and its
+                               #   sockets, stage chips, held reagents, slots, the sentence, stats and buttons
+        SpellBuilderStage.cs   # one stage on the circle: element, form, on-hit rune, distinct modifiers and reagents
+        SpellSocketKind.cs     # Element / Shape / Trigger / Modifier / Reagent
+        SpellBuilderText.cs    # the captions, a phrase per verdict, a design as a sentence (Describe), a rune
+                               #   explained out of its data (Explain), what a bind spends
+        SpellBuilderView.cs    # open flag, transition, chosen slot, the stages (a payload rune opens the next, losing
+                               #   it drops them), the active stage, the dragged rune, the cached design, keys and stats
       Map/                     # the [M] map screen and the minimap's layout, GL-free (MapRenderer draws them, MapInput drives the screen)
         MapFrame.cs            # what the UI pass draws the maps from in one frame: the tracker, the pins, the focus, the screen
         MapLayout.cs           # world <-> canvas (north up), the minimap's box and rim clamp, the screen's buttons and lines

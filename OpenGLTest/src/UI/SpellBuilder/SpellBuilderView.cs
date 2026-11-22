@@ -1,37 +1,41 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using VoxelEngine.Content.Spells;
 using VoxelEngine.Items;
 using VoxelEngine.Magic;
 using VoxelEngine.UI.InventoryPanel;
+using VoxelEngine.UI.Widgets;
 
 namespace VoxelEngine.UI.SpellBuilder;
 
 /// <summary>
-/// State of the spell builder panel the spell table opens: whether it is open, the known parts it offers
-/// per kind, the recipe being assembled (one element, one shape, any distinct modifiers, at most one
-/// trigger) and the staff slot it binds into. GL-free and main thread only; owned by <see cref="Program"/>,
-/// changed by the builder input and only read by its renderer. <see cref="Version"/> moves on every
-/// selection or slot change, which keys the cached part list, keys and stats, so a steady frame allocates
-/// nothing.
+/// State of the spell workbench the spell table opens: whether it is open, the known runes each shelf offers,
+/// the reagents held, the spell on the circle (one <see cref="SpellBuilderStage"/> per stage, the active one
+/// shown), the rune or reagent being dragged and the staff slot it binds into. A stage that carries a payload
+/// rune always has a stage behind it to fill (up to the staff's limit) and one that loses its payload rune
+/// loses the stages behind it. GL-free and main thread only; owned by <see cref="Program"/>, changed by the
+/// arcana input and only read by its renderer. <see cref="Version"/> moves on every change to the spell, the
+/// stage or the slot, which keys the cached design, keys and stats, so a steady frame allocates nothing.
 /// </summary>
 public sealed class SpellBuilderView
 {
     private static readonly IReadOnlyList<SpellPart> NoParts = Array.Empty<SpellPart>();
 
-    private readonly IReadOnlyList<SpellPart>[] _columns = [NoParts, NoParts, NoParts, NoParts];
-    private readonly List<SpellPart> _modifiers = new();
+    private readonly IReadOnlyList<SpellPart>[] _shelves = [NoParts, NoParts, NoParts, NoParts];
+    private readonly List<SpellPart> _reagents = new();
+    private readonly List<SpellBuilderStage> _stages = [new SpellBuilderStage()];
+    private int _maxStages = SpellConfig.MaxStages;
 
-    // What the columns were last built from; Refresh rebuilds when any of it changed.
+    // What the shelves were last built from; Refresh rebuilds when any of it changed.
     private bool _invalid = true;
     private bool _builtCreative;
     private int _builtKnownVersion;
     private Inventory? _builtInventory;
 
-    private SpellPart[] _parts = [];
+    private SpellDesign _design = new([]);
     private string[] _keys = [];
-    private int _partsVersion = -1;
-    private int _keysVersion = -1;
+    private int _designVersion = -1;
     private SpellStats _stats;
     private int _statsVersion = -1;
     private StaffItem? _statsStaff;
@@ -44,122 +48,139 @@ public sealed class SpellBuilderView
     /// <summary>The staff slot BIND and CLEAR act on.</summary>
     public int Slot { get; private set; }
 
-    /// <summary>The selected element, or null.</summary>
-    public SpellPart? Element { get; private set; }
+    /// <summary>The stage the circle shows and runes are socketed into.</summary>
+    public int Stage { get; private set; }
 
-    /// <summary>The selected shape, or null.</summary>
-    public SpellPart? Shape { get; private set; }
+    /// <summary>The spell's stages, first to last; never empty.</summary>
+    public IReadOnlyList<SpellBuilderStage> Stages => _stages;
 
-    /// <summary>The selected trigger, or null.</summary>
-    public SpellPart? Trigger { get; private set; }
+    /// <summary>The stage the circle shows.</summary>
+    public SpellBuilderStage Active => _stages[Stage];
 
-    /// <summary>The selected modifiers, distinct, in the order they were picked.</summary>
-    public IReadOnlyList<SpellPart> Modifiers => _modifiers;
+    /// <summary>The rune or reagent being dragged, from a shelf or out of a socket.</summary>
+    public PointerDrag<SpellPart> Drag { get; } = new();
 
-    /// <summary>Moves on every selection or slot change.</summary>
+    /// <summary>Whether the last <see cref="Refresh"/> was for a creative player, who knows every rune and binds reagents for free.</summary>
+    public bool Creative => _builtCreative;
+
+    /// <summary>Moves on every change to the spell, the active stage or the slot.</summary>
     public int Version { get; private set; }
 
-    /// <summary>The known parts the column of <paramref name="kind"/> offers, as of the last <see cref="Refresh"/>.</summary>
-    public IReadOnlyList<SpellPart> Column(SpellPartKind kind) => _columns[(int)kind];
+    /// <summary>The known parts the shelf of <paramref name="kind"/> offers, as of the last <see cref="Refresh"/>.</summary>
+    public IReadOnlyList<SpellPart> Shelf(SpellPartKind kind) =>
+        (int)kind < _shelves.Length ? _shelves[(int)kind] : NoParts;
+
+    /// <summary>The reagents the player holds enough of to bind (<see cref="SpellBuilderCatalog.HeldReagents"/>), as of the last <see cref="Refresh"/>.</summary>
+    public IReadOnlyList<SpellPart> Reagents => _reagents;
 
     /// <summary>
-    /// Rebuilds the columns when the view was invalidated (a new view, <see cref="Reset"/>,
-    /// <see cref="Invalidate"/>), when <paramref name="creative"/> or <paramref name="inventory"/> differs from
-    /// the last rebuild, or when the inventory's <see cref="Inventory.KnownPartsVersion"/> moved; a rebuild also
-    /// drops every selected part the player no longer knows. Otherwise it does nothing.
+    /// What <paramref name="point"/> lands on (<see cref="SpellBuilderLayout.HitAt"/>) with the shelves, stages
+    /// and reagents this view shows for <paramref name="staff"/>.
+    /// </summary>
+    public SpellBuilderHit HitAt(Vector2 point, Vector2 canvas, StaffItem staff) =>
+        SpellBuilderLayout.HitAt(point, canvas, shelf => Shelf(SpellBuilderCatalog.Shelves[shelf]).Count, staff.Slots,
+            _stages.Count, _reagents.Count, staff.ReagentSockets);
+
+    /// <summary>The rune or reagent <paramref name="hit"/> names: a shelf tile's, a held reagent's, or what sits in a socket; null for anything else.</summary>
+    public SpellPart? PartAt(SpellBuilderHit hit) => hit.Kind switch
+    {
+        SpellBuilderHitKind.Part => Shelf(SpellBuilderCatalog.Shelves[hit.Column])[hit.Index],
+        SpellBuilderHitKind.Reagent => _reagents[hit.Index],
+        SpellBuilderHitKind.Socket => Active.At((SpellSocketKind)hit.Column, hit.Index),
+        _ => null,
+    };
+
+    /// <summary>
+    /// Rebuilds the held reagents in place, and the shelves when the view was invalidated (a new view,
+    /// <see cref="Reset"/>, <see cref="Invalidate"/>), when <paramref name="creative"/> or
+    /// <paramref name="inventory"/> differs from the last rebuild, or when the inventory's
+    /// <see cref="Inventory.KnownPartsVersion"/> moved; a shelf rebuild also drops every socketed rune the
+    /// player no longer knows.
     /// </summary>
     public void Refresh(Inventory inventory, bool creative)
     {
+        SpellBuilderCatalog.HeldReagents(inventory, creative, _reagents);
         if (!_invalid && creative == _builtCreative && ReferenceEquals(inventory, _builtInventory)
             && inventory.KnownPartsVersion == _builtKnownVersion)
             return;
 
-        foreach (var kind in SpellBuilderCatalog.Columns)
-            _columns[(int)kind] = SpellBuilderCatalog.Known(kind, inventory, creative);
+        foreach (var kind in SpellBuilderCatalog.Shelves)
+            _shelves[(int)kind] = SpellBuilderCatalog.Known(kind, inventory, creative);
         _invalid = false;
         _builtCreative = creative;
         _builtInventory = inventory;
         _builtKnownVersion = inventory.KnownPartsVersion;
 
         var dropped = false;
-        if (Element != null && !KnownSpellParts.Knows(inventory, Element, creative)) { Element = null; dropped = true; }
-        if (Shape != null && !KnownSpellParts.Knows(inventory, Shape, creative)) { Shape = null; dropped = true; }
-        if (Trigger != null && !KnownSpellParts.Knows(inventory, Trigger, creative)) { Trigger = null; dropped = true; }
-        if (_modifiers.RemoveAll(m => !KnownSpellParts.Knows(inventory, m, creative)) > 0) dropped = true;
-        if (dropped) Version++;
+        foreach (var stage in _stages)
+            dropped |= stage.RemoveAll(part => !KnownSpellParts.Knows(inventory, part, creative));
+        if (dropped) Changed();
     }
 
     /// <summary>
-    /// Picks or drops <paramref name="part"/>: an element, shape or trigger replaces the one of its kind, or is
-    /// deselected when it is already the pick; a modifier toggles in or out of the list.
+    /// A click on a shelf tile or a held reagent: sockets <paramref name="part"/> into the active stage, or
+    /// takes it out when it is already there.
     /// </summary>
     public void Toggle(SpellPart part)
     {
-        switch (part.Kind)
-        {
-            case SpellPartKind.Element:
-                Element = ReferenceEquals(Element, part) ? null : part;
-                break;
-            case SpellPartKind.Shape:
-                Shape = ReferenceEquals(Shape, part) ? null : part;
-                break;
-            case SpellPartKind.Trigger:
-                Trigger = ReferenceEquals(Trigger, part) ? null : part;
-                break;
-            default:
-                if (!_modifiers.Remove(part)) _modifiers.Add(part);
-                break;
-        }
+        if (!Active.Remove(part)) Active.Add(part);
+        Changed();
+    }
+
+    /// <summary>A drop on the circle: sockets <paramref name="part"/> into the active stage (replacing the one of its kind).</summary>
+    public void Place(SpellPart part)
+    {
+        Active.Add(part);
+        Changed();
+    }
+
+    /// <summary>Takes <paramref name="part"/> out of the active stage; nothing changes when it is not there.</summary>
+    public void Remove(SpellPart part)
+    {
+        if (Active.Remove(part)) Changed();
+    }
+
+    /// <summary>Shows stage <paramref name="stage"/> on the circle (clamped to the stages there are).</summary>
+    public void SelectStage(int stage)
+    {
+        Stage = Math.Clamp(stage, 0, _stages.Count - 1);
         Version++;
     }
 
-    /// <summary>Whether <paramref name="part"/> is in the current selection.</summary>
-    public bool IsSelected(SpellPart part) => part.Kind switch
+    /// <summary>The spell on the workbench, every stage of it. Cached per <see cref="Version"/>.</summary>
+    public SpellDesign Design()
     {
-        SpellPartKind.Element => ReferenceEquals(Element, part),
-        SpellPartKind.Shape => ReferenceEquals(Shape, part),
-        SpellPartKind.Trigger => ReferenceEquals(Trigger, part),
-        _ => _modifiers.Contains(part),
-    };
+        if (_designVersion == Version) return _design;
 
-    /// <summary>The selected parts in recipe order: element, shape, modifiers, trigger. Cached per <see cref="Version"/>.</summary>
-    public IReadOnlyList<SpellPart> Parts()
-    {
-        if (_partsVersion == Version) return _parts;
-
-        var parts = new List<SpellPart>(_modifiers.Count + 3);
-        if (Element != null) parts.Add(Element);
-        if (Shape != null) parts.Add(Shape);
-        parts.AddRange(_modifiers);
-        if (Trigger != null) parts.Add(Trigger);
-        _parts = parts.ToArray();
-        _partsVersion = Version;
-        return _parts;
+        var stages = new List<List<SpellPart>>(_stages.Count);
+        foreach (var stage in _stages)
+        {
+            var parts = new List<SpellPart>();
+            stage.AppendParts(parts);
+            stages.Add(parts);
+        }
+        _design = new SpellDesign(stages);
+        _keys = _design.Keys();
+        _designVersion = Version;
+        return _design;
     }
 
-    /// <summary>The keys of <see cref="Parts"/>, what a bind sends. Cached per <see cref="Version"/>.</summary>
+    /// <summary>The keys of <see cref="Design"/>, what a bind sends. Cached per <see cref="Version"/>.</summary>
     public string[] PartKeys()
     {
-        if (_keysVersion == Version) return _keys;
-
-        var parts = Parts();
-        var keys = new string[parts.Count];
-        for (var i = 0; i < keys.Length; i++)
-            keys[i] = parts[i].Key;
-        _keys = keys;
-        _keysVersion = Version;
+        Design();
         return _keys;
     }
 
     /// <summary>
-    /// What the selection compiles to against <paramref name="staff"/>'s tags. Cached on the
-    /// <see cref="Version"/> and the staff.
+    /// What the spell compiles to against <paramref name="staff"/>'s tags, stage limit and reagent sockets.
+    /// Cached on the <see cref="Version"/> and the staff.
     /// </summary>
     public SpellStats StatsFor(StaffItem staff)
     {
         if (_statsVersion == Version && ReferenceEquals(_statsStaff, staff)) return _stats;
 
-        _stats = new SpellRecipe(Parts()).Compile(staff.AllowedTags);
+        _stats = Design().Compile(staff.AllowedTags, staff.MaxStages, staff.ReagentSockets);
         _statsVersion = Version;
         _statsStaff = staff;
         return _stats;
@@ -167,48 +188,49 @@ public sealed class SpellBuilderView
 
     /// <summary>
     /// Points BIND and CLEAR at <paramref name="slot"/> (clamped to the staff's slots). A bound slot loads its
-    /// recipe into the selection (keys that no longer resolve are skipped); an unbound one keeps the selection,
-    /// so one recipe can be bound into several slots.
+    /// spell onto the circle (keys that no longer resolve are skipped) and shows its first stage; an unbound
+    /// one keeps what is there, so one spell can be bound into several slots.
     /// </summary>
     public void SelectSlot(int slot, StaffItem staff, in StaffComponent component)
     {
         Slot = Math.Clamp(slot, 0, Math.Max(0, staff.Slots - 1));
+        _maxStages = staff.MaxStages;
         if (component.IsBound(Slot))
         {
-            ResetPicks();
+            _stages.Clear();
+            _stages.Add(new SpellBuilderStage());
             foreach (var key in component.PartsAt(Slot))
             {
-                if (SpellPartRegistry.TryGetByKey(key) is not { } part) continue;
-                switch (part.Kind)
-                {
-                    case SpellPartKind.Element: Element = part; break;
-                    case SpellPartKind.Shape: Shape = part; break;
-                    case SpellPartKind.Trigger: Trigger = part; break;
-                    default:
-                        if (!_modifiers.Contains(part)) _modifiers.Add(part);
-                        break;
-                }
+                if (string.Equals(key, SpellDesign.StageSeparator, StringComparison.Ordinal))
+                    _stages.Add(new SpellBuilderStage());
+                else if (SpellPartRegistry.TryGetByKey(key) is { } part)
+                    _stages[^1].Add(part);
             }
+            Stage = 0;
         }
-        Version++;
+        Changed();
     }
 
-    /// <summary>Empties the selection; the slot is kept.</summary>
+    /// <summary>Empties the circle to one bare stage; the slot is kept.</summary>
     public void ClearSelection()
     {
-        ResetPicks();
+        _stages.Clear();
+        _stages.Add(new SpellBuilderStage());
+        Stage = 0;
+        Drag.Cancel();
         Version++;
     }
 
-    /// <summary>Makes the next <see cref="Refresh"/> rebuild the columns (the panel opening).</summary>
+    /// <summary>Makes the next <see cref="Refresh"/> rebuild the shelves (the panel opening).</summary>
     public void Invalidate() => _invalid = true;
 
-    /// <summary>Closed, nothing selected, slot 0, and the columns rebuilt on the next refresh.</summary>
+    /// <summary>Closed, a bare circle, slot 0, and the shelves rebuilt on the next refresh.</summary>
     public void Reset()
     {
         IsOpen = false;
         ClearSelection();
         Slot = 0;
+        _maxStages = SpellConfig.MaxStages;
         _builtInventory = null;
         Invalidate();
     }
@@ -220,11 +242,20 @@ public sealed class SpellBuilderView
         Transition.Reset();
     }
 
-    private void ResetPicks()
+    // After any change to the spell: every stage that casts a payload has a stage behind it (while the staff
+    // allows one more) and no stage follows one that does not, then the caches are stale
+    private void Changed()
     {
-        Element = null;
-        Shape = null;
-        Trigger = null;
-        _modifiers.Clear();
+        for (var i = 0; i < _stages.Count; i++)
+        {
+            if (_stages[i].CastsPayload)
+            {
+                if (i == _stages.Count - 1 && _stages.Count < _maxStages) _stages.Add(new SpellBuilderStage());
+                continue;
+            }
+            if (i < _stages.Count - 1) _stages.RemoveRange(i + 1, _stages.Count - i - 1);
+        }
+        Stage = Math.Clamp(Stage, 0, _stages.Count - 1);
+        Version++;
     }
 }

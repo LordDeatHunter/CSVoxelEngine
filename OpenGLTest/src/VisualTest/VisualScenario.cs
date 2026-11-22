@@ -306,6 +306,21 @@ public sealed class VisualScenario
             "hover" => ReadHover(element, index),
             "spellbuilder" => new VisualStep { Op = "spellbuilder", On = ReadOpen(element) },
             "codex" => new VisualStep { Op = "codex", On = ReadOpen(element) },
+            "rune" => new VisualStep
+            {
+                Op = "rune",
+                Text = element.TryGetProperty("part", out var runePart) && !string.IsNullOrWhiteSpace(runePart.GetString())
+                    ? runePart.GetString()!.Trim()
+                    : throw new InvalidOperationException($"Step {index} (rune) needs 'part', a spell part key such as element/fire."),
+            },
+            "spellstage" => new VisualStep
+            {
+                Op = "spellstage",
+                Slot = element.TryGetProperty("stage", out var stageElement) && stageElement.TryGetInt32(out var stageNumber) && stageNumber >= 1
+                    ? stageNumber
+                    : throw new InvalidOperationException($"Step {index} (spellstage) needs 'stage', a 1-based stage of the spell."),
+            },
+            "bind" => new VisualStep { Op = "bind" },
             "study" => new VisualStep { Op = "study", Block = ReadGiveBlock(element, index) },
             "setblock" => new VisualStep
             {
@@ -386,7 +401,7 @@ public sealed class VisualScenario
                 HideHud = element.TryGetProperty("hideHud", out var hide) && hide.GetBoolean(),
             },
             _ => throw new InvalidOperationException(
-                $"Step {index} has unknown op '{op}'; expected teleport, look, wait, walk, mine, place, prime, fly, creative, give, spawn, grow, damage, effect, cast, codex, study, view, player, select, panel, tab, search, row, hover, spellbuilder, setblock, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp or screenshot."),
+                $"Step {index} has unknown op '{op}'; expected teleport, look, wait, walk, mine, place, prime, fly, creative, give, spawn, grow, damage, effect, cast, codex, study, rune, spellstage, bind, view, player, select, panel, tab, search, row, hover, spellbuilder, setblock, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp or screenshot."),
         };
     }
 

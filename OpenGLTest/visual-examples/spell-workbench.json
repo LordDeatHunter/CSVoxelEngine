@@ -1,0 +1,41 @@
+{
+  // The spell workbench: run with VOXEL_SCRIPT=visual-examples/spell-workbench.json VOXEL_TIME=147 from
+  // OpenGLTest/. Shots land in visual/spell-workbench/.
+  // `spellbuilder` opens the workbench (a staff must be in hand), `rune` sockets a part into the stage on the
+  // circle the way a drop does, `spellstage` shows another stage and `bind` presses BIND. Flight makes the
+  // player creative, so every rune is known and reagents are free. The spell built here is a powered fire
+  // orb fed a crystal that, on hit, casts a wide frost aura fed a slimeball.
+  "steps": [
+    { "op": "wait", "seconds": 12 },
+    { "op": "teleport", "pos": [0.5, 5.0, 0.5] },
+    { "op": "fly" },
+    { "op": "wait", "seconds": 2 },
+    { "op": "give", "block": "item/crystal_staff", "count": 1 },
+    { "op": "spellbuilder" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "empty" },
+    { "op": "rune", "part": "element/fire" },
+    { "op": "rune", "part": "shape/orb" },
+    { "op": "rune", "part": "modifier/power" },
+    { "op": "rune", "part": "reagent/crystal" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "one_stage" },
+    { "op": "rune", "part": "trigger/conduit" },
+    { "op": "spellstage", "stage": 2 },
+    { "op": "rune", "part": "element/frost" },
+    { "op": "rune", "part": "shape/aura" },
+    { "op": "rune", "part": "modifier/expanse" },
+    { "op": "rune", "part": "reagent/slimeball" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "stage_two" },
+    // The pointer over the Beam tile on the FORM shelf: what the rune does is read out over the buttons.
+    { "op": "hover", "pos": [556, 455] },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "hint" },
+    { "op": "hover", "clear": true },
+    { "op": "bind" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "bound" },
+    { "op": "spellbuilder", "open": false }
+  ]
+}

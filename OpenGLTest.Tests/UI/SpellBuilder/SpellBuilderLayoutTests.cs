@@ -1,106 +1,120 @@
+using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.UI;
 using VoxelEngine.UI.SpellBuilder;
 using Xunit;
 
 namespace VoxelEngine.Tests.UI.SpellBuilder;
 
-/// <summary>The spell builder's geometry: every element is hit where it is drawn, and none overlaps another.</summary>
-public sealed class SpellBuilderLayoutTests
+/// <summary>
+/// The spell workbench's geometry (<see cref="SpellBuilderLayout"/>): everything drawn is hit at its center,
+/// the sockets never overlap and stay on the panel whatever the staff's reagent sockets, the circle takes a
+/// drop between them, and nothing is hit that is not shown.
+/// </summary>
+public class SpellBuilderLayoutTests
 {
-    public static IEnumerable<object[]> Canvases =>
-    [
-        [UiCanvas.ReferenceSize.X, UiCanvas.ReferenceSize.Y],
-        [2560f, 1080f],
-    ];
+    private static readonly Vector2 Canvas = new(1920f, 1080f);
 
-    private static bool Overlap((Vector2 Center, Vector2 Size) a, (Vector2 Center, Vector2 Size) b) =>
-        float.Abs(a.Center.X - b.Center.X) * 2f < a.Size.X + b.Size.X
-        && float.Abs(a.Center.Y - b.Center.Y) * 2f < a.Size.Y + b.Size.Y;
-
-    private static bool Inside((Vector2 Center, Vector2 Size) inner, (Vector2 Center, Vector2 Size) outer) =>
-        SpellBuilderLayout.Contains(outer, inner.Center - inner.Size * 0.5f)
-        && SpellBuilderLayout.Contains(outer, inner.Center + inner.Size * 0.5f);
+    private static SpellBuilderHit Hit(Vector2 point, int tiles = SpellBuilderLayout.TilesPerShelf, int slots = 4,
+        int stages = 3, int reagentTiles = SpellBuilderLayout.MaxReagentTiles, int sockets = 3) =>
+        SpellBuilderLayout.HitAt(point, Canvas, _ => tiles, slots, stages, reagentTiles, sockets);
 
     [Theory]
-    [MemberData(nameof(Canvases))]
-    public void EveryElementIsHitAtItsCenterAndNothingOverlaps(float width, float height)
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(3)]
+    [InlineData(SpellConfig.MaxReagentSockets)]
+    public void EverySocketIsHitAtItsCenterAndNoTwoOverlap(int sockets)
     {
-        var canvas = new Vector2(width, height);
-        const int rows = SpellBuilderLayout.MaxRowsPerColumn;
-        var panel = SpellBuilderLayout.PanelRect(canvas);
-        var columns = SpellBuilderCatalog.Columns.Length;
-
-        foreach (var slotCount in new[] { 1, 2, SpellConfig.StaffMaxSlots })
+        var all = new List<(Vector2 Center, float Radius)>();
+        foreach (var kind in Enum.GetValues<SpellSocketKind>())
         {
-            var rects = new List<(Vector2 Center, Vector2 Size)>();
-            for (var slot = 0; slot < slotCount; slot++)
+            for (var index = 0; index < SpellBuilderLayout.SocketCount(kind, sockets); index++)
             {
-                var rect = SpellBuilderLayout.SlotRect(slot, slotCount, canvas);
-                Assert.Equal(new SpellBuilderHit(SpellBuilderHitKind.Slot, Index: slot),
-                    SpellBuilderLayout.HitAt(rect.Center, canvas, _ => rows, slotCount));
-                rects.Add(rect);
-            }
-
-            for (var column = 0; column < columns; column++)
-            {
-                for (var row = 0; row < rows; row++)
-                {
-                    var rect = SpellBuilderLayout.PartRect(column, row, canvas);
-                    Assert.Equal(new SpellBuilderHit(SpellBuilderHitKind.Part, column, row),
-                        SpellBuilderLayout.HitAt(rect.Center, canvas, _ => rows, slotCount));
-                    rects.Add(rect);
-                }
-            }
-
-            var bind = SpellBuilderLayout.BindRect(canvas);
-            var clear = SpellBuilderLayout.ClearRect(canvas);
-            Assert.Equal(SpellBuilderHitKind.Bind, SpellBuilderLayout.HitAt(bind.Center, canvas, _ => rows, slotCount).Kind);
-            Assert.Equal(SpellBuilderHitKind.Clear, SpellBuilderLayout.HitAt(clear.Center, canvas, _ => rows, slotCount).Kind);
-            rects.Add(bind);
-            rects.Add(clear);
-
-            for (var i = 0; i < rects.Count; i++)
-            {
-                Assert.True(Inside(rects[i], panel));
-                for (var j = i + 1; j < rects.Count; j++)
-                    Assert.False(Overlap(rects[i], rects[j]), $"rects {i} and {j} overlap");
+                var center = SpellBuilderLayout.SocketCenter(kind, index, sockets, Canvas);
+                Assert.Equal(new SpellBuilderHit(SpellBuilderHitKind.Socket, (int)kind, index), Hit(center, sockets: sockets));
+                all.Add((center, SpellBuilderLayout.SocketSize(kind) * 0.5f));
             }
         }
-    }
 
-    [Theory]
-    [MemberData(nameof(Canvases))]
-    public void OutsideThePanelIsNoHit(float width, float height)
-    {
-        var canvas = new Vector2(width, height);
-        var panel = SpellBuilderLayout.PanelRect(canvas);
-        var outside = panel.Center + new Vector2(panel.Size.X * 0.5f + 5f, 0f);
+        for (var i = 0; i < all.Count; i++)
+        for (var j = 0; j < i; j++)
+            Assert.True(Vector2.Distance(all[i].Center, all[j].Center) >= all[i].Radius + all[j].Radius,
+                $"sockets {j} and {i} overlap with {sockets} reagent sockets");
 
-        Assert.Equal(SpellBuilderHitKind.None, SpellBuilderLayout.HitAt(outside, canvas, _ => 3, 2).Kind);
-        Assert.Equal(SpellBuilderHitKind.None, SpellBuilderLayout.HitAt(Vector2.Zero, canvas, _ => 3, 2).Kind);
+        var panel = SpellBuilderLayout.PanelRect(Canvas);
+        Assert.All(all, s => Assert.True(
+            s.Center.X - s.Radius >= panel.Left && s.Center.X + s.Radius <= panel.Right
+            && s.Center.Y - s.Radius >= panel.Top && s.Center.Y + s.Radius <= panel.Bottom));
     }
 
     [Fact]
-    public void ARowPastTheColumnsPartsIsNoPartHit()
+    public void EveryTileChipSlotAndButtonIsHitAtItsCenter()
     {
-        var canvas = UiCanvas.ReferenceSize;
-        var shownRows = new[] { 2, 0, 1, SpellBuilderLayout.MaxRowsPerColumn + 4 };
+        for (var shelf = 0; shelf < SpellBuilderCatalog.Shelves.Length; shelf++)
+        for (var index = 0; index < SpellBuilderLayout.TilesPerShelf; index++)
+            Assert.Equal(new SpellBuilderHit(SpellBuilderHitKind.Part, shelf, index),
+                Hit(SpellBuilderLayout.ShelfTileRect(shelf, index, Canvas).Center));
 
-        for (var column = 0; column < shownRows.Length; column++)
-        {
-            for (var row = 0; row < SpellBuilderLayout.MaxRowsPerColumn; row++)
-            {
-                var hit = SpellBuilderLayout.HitAt(SpellBuilderLayout.PartRect(column, row, canvas).Center, canvas,
-                    c => shownRows[c], 2);
-                var expected = row < shownRows[column] ? SpellBuilderHitKind.Part : SpellBuilderHitKind.Panel;
-                Assert.Equal(expected, hit.Kind);
-            }
-        }
+        for (var stage = 0; stage < 3; stage++)
+            Assert.Equal(new SpellBuilderHit(SpellBuilderHitKind.Stage, Index: stage),
+                Hit(SpellBuilderLayout.StageChipRect(stage, 3, Canvas).Center));
+        for (var tile = 0; tile < SpellBuilderLayout.MaxReagentTiles; tile++)
+            Assert.Equal(new SpellBuilderHit(SpellBuilderHitKind.Reagent, Index: tile),
+                Hit(SpellBuilderLayout.ReagentTileRect(tile, Canvas).Center));
+        for (var slots = 1; slots <= SpellConfig.StaffMaxSlots; slots++)
+        for (var slot = 0; slot < slots; slot++)
+            Assert.Equal(new SpellBuilderHit(SpellBuilderHitKind.Slot, Index: slot),
+                Hit(SpellBuilderLayout.SlotRect(slot, slots, Canvas).Center, slots: slots));
 
-        // Rows past the cap are never hit, however many parts the column holds.
-        var below = SpellBuilderLayout.PartRect(3, SpellBuilderLayout.MaxRowsPerColumn, canvas).Center;
-        Assert.NotEqual(SpellBuilderHitKind.Part, SpellBuilderLayout.HitAt(below, canvas, c => shownRows[c], 2).Kind);
+        Assert.Equal(SpellBuilderHitKind.Bind, Hit(SpellBuilderLayout.BindRect(Canvas).Center).Kind);
+        Assert.Equal(SpellBuilderHitKind.Clear, Hit(SpellBuilderLayout.ClearRect(Canvas).Center).Kind);
+    }
+
+    [Fact]
+    public void OnlyWhatIsShownIsHit()
+    {
+        var tile = SpellBuilderLayout.ShelfTileRect(1, 3, Canvas).Center;
+        Assert.Equal(SpellBuilderHitKind.Panel, Hit(tile, tiles: 3).Kind);
+
+        var chip = SpellBuilderLayout.StageChipRect(0, 1, Canvas).Center;
+        Assert.NotEqual(SpellBuilderHitKind.Stage, Hit(chip, stages: 1).Kind);
+
+        var reagent = SpellBuilderLayout.ReagentTileRect(2, Canvas).Center;
+        Assert.NotEqual(SpellBuilderHitKind.Reagent, Hit(reagent, reagentTiles: 2).Kind);
+
+        Assert.Equal(SpellBuilderHitKind.None, Hit(Vector2.Zero).Kind);
+        Assert.Equal(SpellBuilderHitKind.None, Hit(Canvas).Kind);
+    }
+
+    [Fact]
+    public void TheCircleTakesADropBetweenItsSocketsAndNothingOutsideIt()
+    {
+        var center = SpellBuilderLayout.CircleCenter(Canvas);
+        // Between the middle socket and the inner ring, off every spoke socket
+        var between = center + new Vector2(0.71f, 0.71f) * (SpellBuilderLayout.ElementSocket * 0.5f + 12f);
+        Assert.Equal(SpellBuilderHitKind.Circle, Hit(between).Kind);
+        Assert.True(SpellBuilderLayout.OnCircle(center, Canvas));
+
+        var beyond = center + new Vector2(SpellBuilderLayout.OuterRadius + SpellBuilderLayout.DropMargin + 5f, 0f);
+        Assert.False(SpellBuilderLayout.OnCircle(beyond, Canvas));
+        Assert.NotEqual(SpellBuilderHitKind.Circle, Hit(beyond).Kind);
+        Assert.False(SpellBuilderLayout.OnCircle(SpellBuilderLayout.ShelfTileRect(0, 0, Canvas).Center, Canvas));
+        Assert.False(SpellBuilderLayout.OnCircle(SpellBuilderLayout.BindRect(Canvas).Center, Canvas));
+    }
+
+    [Fact]
+    public void TheShelvesAndTheReagentsStayOnThePanel()
+    {
+        var panel = SpellBuilderLayout.PanelRect(Canvas);
+        var last = SpellBuilderLayout.ShelfTileRect(SpellBuilderCatalog.Shelves.Length - 1,
+            SpellBuilderLayout.TilesPerShelf - 1, Canvas);
+        Assert.True(last.Bottom <= panel.Bottom && last.Left >= panel.Left);
+
+        var reagent = SpellBuilderLayout.ReagentTileRect(SpellBuilderLayout.MaxReagentTiles - 1, Canvas);
+        Assert.True(reagent.Bottom <= panel.Bottom);
+        Assert.True(reagent.Right <= SpellBuilderLayout.ClearRect(Canvas).Left);
+        Assert.True(SpellBuilderLayout.ReagentTileRect(0, Canvas).Top
+                    >= SpellBuilderLayout.CircleCenter(Canvas).Y + SpellBuilderLayout.OuterRadius);
     }
 }
