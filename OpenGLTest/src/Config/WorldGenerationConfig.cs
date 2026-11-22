@@ -374,6 +374,22 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float ErgDuneAmplitude = 22f;
     public const int ErgCoreCacheCapacity = 4096;
     public const int ErgCoreCacheGenerations = 4;
+
+    // Sparse desert mesas. The outer apron stops at the nominal radius.
+    public const int MesaCellBlocks = 416;
+    public const float MesaChance = 0.32f;
+    public const float MesaMinRadius = 45f;
+    public const float MesaMaxRadius = 104f;
+    public const float MesaMinRise = 35f;
+    public const float MesaMaxRise = 68f;
+    public const float MesaMinAspect = 0.60f;
+    public const float MesaOutlineWobble = 0.19f;
+    public const float MesaDesertStart = 0.88f;
+    public const float MesaCapEdge = 0.35f;
+    public const float MesaWallOuter = 0.56f;
+    public const float MesaApronShare = 0.21f;
+    public const int MesaCacheCapacity = 512;
+    public const int MesaCacheGenerations = 4;
     // Width of the grass/desert blend band where the surface material dithers, 0 disables it.
     public const float BiomeBorderDither = 0.16f;
     // Wavelength of the coherent border dither, in blocks. The material flip follows this noise,

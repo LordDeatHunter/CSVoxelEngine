@@ -62,6 +62,7 @@ public static class WorldSeed
             ColumnCache.Reset();
             LodFarRootCache.Natural.Reset();
             TerrainErg.ResetCache();
+            TerrainMesas.ResetCache();
             VolcanoSites.ResetCache();
             CaveLavaLakes.ResetCache();
         }
@@ -128,6 +129,7 @@ public static class WorldSeed
         // Every cached value is a function of (key, seed, profile), so all of them are wrong now.
         ColumnCache.Reset();
         TerrainErg.ResetCache();
+        TerrainMesas.ResetCache();
         WormCarver.ResetCellCache();
         TreeGenerator.ResetCaches();
         LodFarRootCache.Natural.Reset();

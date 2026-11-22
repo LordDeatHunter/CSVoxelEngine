@@ -405,6 +405,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   ReliefLandHeight (no hashed peaks) and PreFeatureLandHeight (massifs, no lone peaks) for the site tests
       TerrainNoise.cs          # every 2D terrain noise channel, built only by Reseed (static ctor, WorldSeed.Apply); MakeNoise
       TerrainErg.cs            # Dynamic wind dunes and pure cached all-Desert chunk-column core verdict/footprint checks
+      TerrainMesas.cs          # cached Dynamic desert mesa sites, flat cap, cliff and sandy apron
       FeatureExclusion.cs     # shared erg and owned-caldera guard footprint rejection for surface writers
       TerrainStrata.cs         # seeded Dynamic bare-arid rock bands; near fill and generated far LOD share the selector
       TerrainIslands.cs        # the ocean-gated island term folded into BiomeWeights (LandWeight: large and small

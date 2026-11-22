@@ -1,0 +1,12 @@
+{
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-9060.5, 73.5, -3070.5], "yaw": 25.5, "pitch": -16 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "screenshot", "name": "mesa_from_the_dunes", "hideHud": true },
+    { "op": "teleport", "pos": [-9003.5, 48.5, -3053.5], "yaw": 34, "pitch": -6 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "mesa_banded_face", "hideHud": true }
+  ]
+}

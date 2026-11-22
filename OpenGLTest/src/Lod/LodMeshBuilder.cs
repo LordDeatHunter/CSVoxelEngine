@@ -551,7 +551,9 @@ internal sealed class LodMeshBuilder
             _beachTop[(i + 1) * _heightGrid + (j + 1)] && TerrainGenerator.IsGravelPatch(centerX, centerZ);
         // The same bare-rock rule TerrainGenerator.Compute strips a column's soil by
         _rockTop[(i + 1) * _heightGrid + (j + 1)] =
-            BiomeTraits.ShowsBareRock(cellBiome) && maxOwn >= TerrainGenerator.MountainRockHeight;
+            (BiomeTraits.ShowsBareRock(cellBiome) && maxOwn >= TerrainGenerator.MountainRockHeight)
+            || (cellBiome == Biome.Desert && _soilStripped[(i + 1) * _heightGrid + (j + 1)]
+                && TerrainMesas.InRockFootprint(centerX, centerZ));
         if (_rockTop[(i + 1) * _heightGrid + (j + 1)] && TerrainGenerator.IsScree(centerX, centerZ, maxOwn))
             _gravelTop[(i + 1) * _heightGrid + (j + 1)] = true;
 

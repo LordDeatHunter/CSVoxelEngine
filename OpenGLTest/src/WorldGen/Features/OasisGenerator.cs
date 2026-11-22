@@ -18,9 +18,25 @@ public static class OasisGenerator
     /// </summary>
     public static bool TryGetCenter(int cellX, int cellZ, out int centerX, out int centerZ, out int surface)
     {
+        surface = 0;
+        if (!TryRollCenter(cellX, cellZ, out centerX, out centerZ)) return false;
+        var radius = WorldFeatureConfig.OasisRadius;
+        if (FeatureExclusion.IntersectsDisc(centerX, centerZ, radius)
+            || VoxelEngine.WorldGen.Volcanoes.VolcanoSites.IntersectsConeDisc(centerX, centerZ, radius))
+            return false;
+
+        // The deep desert only: where SurfaceWaterGate keeps ordinary lakes out.
+        var biome = TerrainGenerator.BiomeWeights(centerX, centerZ, out _, out var desertWeight);
+        if (biome != Biome.Desert || TerrainGenerator.SurfaceWaterGate(desertWeight) > 0f) return false;
+
+        surface = (int)TerrainGenerator.LandHeight(centerX, centerZ, out _, out _, out _, out _) - 1;
+        return true;
+    }
+
+    private static bool TryRollCenter(int cellX, int cellZ, out int centerX, out int centerZ)
+    {
         centerX = 0;
         centerZ = 0;
-        surface = 0;
         var h = SplitMix64.Hash(cellX, cellZ, WorldGenerationConfig.Seed ^ 0x0A51);
         var roll = (SplitMix64.Mix(h) >> 40) * (1f / (1 << 24));
         if (roll >= WorldFeatureConfig.OasisChance) return false;
@@ -28,19 +44,23 @@ public static class OasisGenerator
         var span = (ulong)(1 << WorldFeatureConfig.OasisCellShift);
         centerX = (cellX << WorldFeatureConfig.OasisCellShift) + (int)(SplitMix64.Mix(h + 1) % span);
         centerZ = (cellZ << WorldFeatureConfig.OasisCellShift) + (int)(SplitMix64.Mix(h + 2) % span);
-        var radius = WorldFeatureConfig.OasisRadius;
-        if (FeatureExclusion.IntersectsDisc(centerX, centerZ, radius)
-            || VoxelEngine.WorldGen.Volcanoes.VolcanoSites.IntersectsConeDisc(centerX, centerZ, radius))
-            return false;
-
-        // The deep desert only: where SurfaceWaterGate keeps ordinary lakes out, so an oasis is
-        // the one body of water there
-        var biome = TerrainGenerator.BiomeWeights(centerX, centerZ, out _, out var desertWeight);
-        if (biome != Biome.Desert) return false;
-        if (TerrainGenerator.SurfaceWaterGate(desertWeight) > 0f) return false;
-
-        surface = (int)TerrainGenerator.LandHeight(centerX, centerZ, out _, out _, out _, out _) - 1;
         return true;
+    }
+
+    /// <summary>Reserves space around any successful raw roll without querying land height.</summary>
+    internal static bool IntersectsCandidateDisc(int x, int z, int radius)
+    {
+        var reach = radius + WorldFeatureConfig.OasisRadius;
+        var shift = WorldFeatureConfig.OasisCellShift;
+        for (var gx = (x - reach) >> shift; gx <= (x + reach) >> shift; gx++)
+        for (var gz = (z - reach) >> shift; gz <= (z + reach) >> shift; gz++)
+        {
+            if (!TryRollCenter(gx, gz, out var cx, out var cz)) continue;
+            var dx = (long)cx - x;
+            var dz = (long)cz - z;
+            if (dx * dx + dz * dz <= (long)reach * reach) return true;
+        }
+        return false;
     }
 
     /// <summary>
