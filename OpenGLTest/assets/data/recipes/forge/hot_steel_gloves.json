@@ -1,9 +1,9 @@
 {
-  // A steel gloves, hammered out of 4 steel blooms; it comes off the anvil hot (recipes/quench).
+  // A steel gloves, hammered out of 8 steel blooms; it comes off the anvil hot (recipes/quench).
   "input": "item/steel_bloom",
-  "inputCount": 4,
+  "inputCount": 8,
   "result": "item/hot_steel_gloves",
   "count": 1,
   "hits": 9,
-  "byproduct": { "item": "item/slag", "count": 4 }
+  "byproduct": { "item": "item/slag", "count": 8 }
 }

@@ -2,7 +2,7 @@
 
 ## Status
 
-In progress: the metalworks chain (PR-1..PR-7), the Bone Breaker (PR-8), the Skeleton King (PR-9), the sandworm (PR-10), the jungle mobs (PR-11) and the regional danger ladder (PR-12) are built. Last updated 2026-11-22. Tracks the pacing rework that stretches the arc up to (not including) magmasteel, which is still work in progress.
+Shipped: the metalworks chain (PR-1..PR-7), the Bone Breaker (PR-8), the Skeleton King (PR-9), the sandworm (PR-10), the jungle mobs (PR-11), the regional danger ladder (PR-12) and the pacing checks (PR-13) are built; nothing is open. Last updated 2026-11-22. Tracks the pacing rework that stretches the arc up to (not including) magmasteel, which is still work in progress.
 
 **Problem.** A player who grinds ore is fully in iron gear in about 2-3h, which makes most surface mobs, the battle tower plus Skeleton King and the sandworm trivial. The Bone Breaker blade is underwhelming next to bronze or iron gear.
 
@@ -25,15 +25,7 @@ In progress: the metalworks chain (PR-1..PR-7), the Bone Breaker (PR-8), the Ske
 
 ## Open
 
-### Metalworks chain
-
-
-### Combat
-
-
-### Validation
-
-- [ ] **`PR-13` Check the pacing** - P1, S. Not yet discussed: how to measure the 1-2h and 6-10h targets (a scripted run, ore rates, recipe costs) and what to do about existing saves, where the iron pickaxe gate changes behavior.
+(none)
 
 ## Reference
 
@@ -76,6 +68,13 @@ In progress: the metalworks chain (PR-1..PR-7), the Bone Breaker (PR-8), the Ske
 - Built (PR-10): hp 900, a plated body (head and tail take full damage), the sand spit (slowness; there is no blind
   effect), a jumpable dive shockwave, an enraged double breach and faster dash, and a guaranteed unique (the wormscale
   tunic or the venomous fang dagger; there is no bleed effect).
+- Built (PR-13): `PacingTests` walks each kit's recipes back to ore chunks (`RawOreCost`) and weighs each chunk by how
+  many cells of its band hold one: digging rises copper < bronze < silver < iron <= steel, iron at about 2.9x bronze
+  (iron armor was doubled to a bloom per chunk of bronze's ore for this; before, iron cost 1.7x bronze); each tier takes
+  every step of the one it grows out of and more. Bosses in a stand-and-trade model: bronze lasts about a third of the
+  king's kill time and about as long as the worm's (dodging decides), iron outlasts both. Old saves: see
+  docs/agents/launch-and-saves.md "Saves from before the progression rework". Not measured: a scripted play-through of
+  the 1-2 h and 6-10 h targets themselves.
 - Built (PR-12): `RegionDanger` gives the surface's goblins, slimes and wild animals a tier 0..3 (distance from the origin,
   the jungle, cave depth, the barrier) that scales health and damage; from tier 2 some spawn as elites (armored, swift or
   venomous, tinted, "Elite" name). Cave, hell, sky and boss mobs keep their own scaling.

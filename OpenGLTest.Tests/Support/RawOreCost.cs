@@ -1,0 +1,90 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace VoxelEngine.Tests.Support;
+
+/// <summary>
+/// How many mined ore chunks an item costs, by ore, walked back through the shipped recipes: crafting, the anvil, the
+/// quench, the smeltery's carburizer, the bloomery, casting (molten metal by the ml, an alloy by its parts) and the
+/// quern, with the steps the chain takes. A raw ore is any quern input; anything that comes from no ore (wood, leather,
+/// coke) costs nothing. A test fixture for the pacing relations (plans/PROGRESSION.md PR-13).
+/// </summary>
+public sealed class RawOreCost
+{
+    /// <summary>An item's cost: ore chunks by ore id, their sum, and the processing steps on the way.</summary>
+    public sealed record Cost(IReadOnlyDictionary<ushort, double> ByOre, IReadOnlySet<string> Steps)
+    {
+        public double Total => ByOre.Values.Sum();
+
+        public static readonly Cost None = new(new Dictionary<ushort, double>(), new HashSet<string>());
+
+        public Cost Times(double factor) => new(ByOre.ToDictionary(kv => kv.Key, kv => kv.Value * factor), Steps);
+
+        public Cost Plus(Cost other)
+        {
+            var sum = new Dictionary<ushort, double>(ByOre);
+            foreach (var (ore, amount) in other.ByOre) sum[ore] = sum.GetValueOrDefault(ore) + amount;
+            return new Cost(sum, Steps.Union(other.Steps).ToHashSet());
+        }
+
+        public Cost Via(string step) => new(ByOre, Steps.Append(step).ToHashSet());
+    }
+
+    private readonly Dictionary<ushort, Cost> _items = [];
+    private readonly HashSet<ushort> _walking = [];
+
+    /// <summary>The cost of one <paramref name="id"/>.</summary>
+    public Cost Of(ushort id)
+    {
+        if (_items.TryGetValue(id, out var known)) return known;
+        if (!_walking.Add(id)) return Cost.None;
+        var cost = Walk(id);
+        _walking.Remove(id);
+        _items[id] = cost;
+        return cost;
+    }
+
+    /// <summary>The summed cost of the named items, skipping a name no item has.</summary>
+    public Cost OfAll(IEnumerable<string> names) =>
+        names.Aggregate(Cost.None, (sum, name) => ContentRegistry.TryResolveItem(name, out var id) ? sum.Plus(Of(id)) : sum);
+
+    private Cost Walk(ushort id)
+    {
+        if (ContentRegistry.CrushRecipes.Any(r => r.InputId == id))
+            return new Cost(new Dictionary<ushort, double> { [id] = 1 }, new HashSet<string>());
+        if (ContentRegistry.CrushRecipes.FirstOrDefault(r => r.ResultId == id) is { } crush)
+            return Of(crush.InputId).Times(1.0 / crush.ResultCount).Via("quern");
+        if (ContentRegistry.QuenchRecipes.FirstOrDefault(r => r.ResultId == id) is { } quench)
+            return Of(quench.InputId).Times(1.0 / quench.ResultCount).Via("quench");
+        if (ContentRegistry.WorkRecipeForResult(id) is { } work)
+            return Of(work.InputId).Times((double)work.InputCount / work.ResultCount).Via(work.Station);
+        foreach (var type in BlockType.Types.Values)
+        {
+            if (type.Kiln?.Carburize is { } carburize && carburize.ResultId == id)
+                return Of(carburize.InputId).Via("carburize");
+            if (type.Bloomery is { } bloomery && bloomery.BloomId == id) return Of(bloomery.OreId).Via("bloomery");
+        }
+        if (ContentRegistry.CastRecipesList.FirstOrDefault(r => r.ResultId == id) is { } cast)
+            return PerMl(cast.MaterialId).Times((double)cast.AmountMl / cast.ResultCount).Via("cast");
+        if (ContentRegistry.RecipeForResult(id) is not { } recipe) return Cost.None;
+        var total = Cost.None;
+        foreach (var ingredient in recipe.Ingredients)
+        {
+            var cheapest = ingredient.AcceptedIds.Select(Of).MinBy(c => c.Total) ?? Cost.None;
+            total = total.Plus(cheapest.Times(ingredient.Count));
+        }
+        return total.Times(1.0 / recipe.ResultCount).Via("craft");
+    }
+
+    /// <summary>The cost of one ml of a molten metal: an alloy by its parts, a pure metal by the crushed ore it melts
+    /// from.</summary>
+    private Cost PerMl(byte material)
+    {
+        if (ContentRegistry.AlloyRecipes.FirstOrDefault(r => r.ResultId == material) is { } alloy)
+            return alloy.Parts.Aggregate(Cost.None, (sum, part) => sum.Plus(PerMl(part.MaterialId).Times(part.Ml)))
+                .Times(1.0 / alloy.SetMl).Via("alloy");
+        var melt = ContentRegistry.MeltRecipes.FirstOrDefault(r =>
+            r.MaterialId == material && ContentRegistry.CrushRecipes.Any(c => c.ResultId == r.InputId));
+        return melt == null ? Cost.None : Of(melt.InputId).Times(1.0 / melt.AmountMl);
+    }
+}

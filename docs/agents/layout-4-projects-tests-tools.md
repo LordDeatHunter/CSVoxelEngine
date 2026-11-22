@@ -62,7 +62,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   (synthetic tower sites of any radius, floor count and turn), CaveTestWorld
                                #   (a carved, evenly lit cave for the cave spawn searches), StorageCells (cells with
                                #   N distinct ids and the smallest-storage rule, for the save and net codec tests),
-                               #   RecordingCommandHost and RecordingCommandPlayer (a headless command world)
+                               #   RecordingCommandHost and RecordingCommandPlayer (a headless command world),
+                               #   RawOreCost (an item's ore chunks and processing steps, walked back through the recipes)
                                #   and the four [CollectionDefinition]s (ContentRegistrySwapCollection
                                #   runs the tests that swap the registry)
   Audio/                       # the sfx library and the ambience bed
@@ -79,7 +80,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Streaming/                 # the generation workers, the scan frontier, the streaming foci
   Content/                     # the registry and its baked tables: blocks, models, shapes (panes,
                                #   tree wood, multiblocks), loot, recipes, kiln and molds, spell parts and
-                               #   recipes, status effects and the status block flags, the tower lock blocks (flat);
+                               #   recipes, status effects and the status block flags, the tower lock blocks, the
+                               #   pacing relations (PacingTests: digging per kit, chain steps, boss margins) (flat);
                                #   Blocks/ holds the per-id tables and WideIdRegistryTests (a registry past
                                #   the byte range, meshed, saved and streamed)
                                #   ColumnCacheGenerationTests compares material-query gating with the legacy column fill

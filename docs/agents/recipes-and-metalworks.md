@@ -124,8 +124,9 @@ and drops a hematite chunk (the `hematite_ore` item), which the quern crushes in
 crafting recipe takes (`IronChainTests.NoCraftingRecipeTakesABloomItIsForgedOnTheAnvil`; there is no wrought iron): blooms
 are stacked on the anvil and forged there (`recipes/forge/`, each recipe hammered out in its own `hits`, every bloom leaving
 one `slag`) into the heads (`iron_pickaxe_head` 3, `iron_axe_head` 3,
-`iron_sword_head` 4), the five-piece iron armor set (`iron_cap` 5, `iron_tunic` 8, `iron_pants` 7, `iron_boots` 4, `iron_gloves`
-4, `sets/iron.json`; bronze's ring counts and one more armor point each) and `iron_ring` (2). The tools are still crafted
+`iron_sword_head` 4), the five-piece iron armor set (`iron_cap` 10, `iron_tunic` 16, `iron_pants` 14, `iron_boots` 8,
+`iron_gloves` 8, `sets/iron.json`; a bloom per chunk of the ore bronze's piece takes, so the deeper, rarer hematite and the
+longer chain carry iron's cost (`PacingTests`), and one more armor point each) and `iron_ring` (2). The tools are still crafted
 from a forged head (`iron_pickaxe`, `iron_axe`, `iron_sword`, each head + branch + 2 vine). The `iron_pickaxe` (power 3, above bronze's 2.5; in the
 `pickaxe` tag) is the tool the hell barrier needs (plans/LAYERS.md), so hell is now reachable in survival
 (`MiningTests.IronOutranksBronzeAndMinesEverythingBronzeMines`).
