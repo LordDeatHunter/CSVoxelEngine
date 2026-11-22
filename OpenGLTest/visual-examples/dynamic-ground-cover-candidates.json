@@ -1,8 +1,6 @@
 {
-  // Source-only S4a review poses. Program's VOXEL_SCRIPT path applies seed 1337 Dynamic
-  // before constructing a storeless world. Named plants and adjacent air cells came
-  // from fixed normal/probe fills; camera rays and rendered visibility remain unverified.
-  // Run later from OpenGLTest/ with VOXEL_TIME=147 and this VOXEL_SCRIPT path.
+  // Seed 1337 Dynamic ground cover. Run from OpenGLTest/ with VOXEL_TIME=147.
+  // Named plants and camera cells come from real generated chunks.
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
@@ -16,14 +14,12 @@
     { "op": "teleport", "pos": [19.5, 10.4, 158.5], "yaw": -55, "pitch": -10 },
     { "op": "wait", "seconds": 5 },
     { "op": "screenshot", "name": "natural_steppe_bushes", "hideHud": true },
-    // All three cells of the Jungle shrub rooted at (-8800,10401) were actual
-    // bush at y70 and air at y71; a southward view may include the understory.
-    { "op": "teleport", "pos": [-8799.5, 71.4, 10401.5], "yaw": 90, "pitch": -14 },
+    // Look down into the generated three-cell Jungle shrub at (3994,805).
+    { "op": "teleport", "pos": [3995.5, 33.8, 805.5], "yaw": 133, "pitch": -55 },
     { "op": "wait", "seconds": 20 },
     { "op": "screenshot", "name": "natural_jungle_cluster", "hideHud": true },
-    // The second shrub rooted at (-8799,10410) has air at y70; the recorded
-    // tall-fern pair at (-8799,10408) stands two cells north on actual mud.
-    { "op": "teleport", "pos": [-8798.5, 70.4, 10410.5], "yaw": -90, "pitch": -12 },
+    // The tall fern at (4008,812) grows on jungle mud, with base y33 and top y34.
+    { "op": "teleport", "pos": [4006.5, 34.55, 812.6], "yaw": 14, "pitch": 4 },
     { "op": "wait", "seconds": 5 },
     { "op": "screenshot", "name": "natural_jungle_tall_fern_joint", "hideHud": true }
   ]

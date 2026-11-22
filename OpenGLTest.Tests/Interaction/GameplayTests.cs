@@ -62,8 +62,9 @@ public sealed class GameplayTests
     [Fact]
     public void InventoryAddAndConsumeRoundtrip()
     {
-        var inventory = TestInventory.Stocked();
+        var inventory = Inventory.Empty();
         var stone = ContentRegistry.RequireBlock("stone").Id;
+        Assert.True(inventory.Add(stone, autoEquip: false));
         inventory.Select(0);
         inventory.EquipStackable(0, stone);
 

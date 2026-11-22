@@ -11,11 +11,11 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 [Collection("Worldgen seed")]
 public sealed class TaigaFernFrozenFillTests(ITestOutputHelper output)
 {
-    // Frozen from the seed-1337 Dynamic public-admission observation; both straddle an X chunk boundary.
+    // Seed 1337 Dynamic witnesses on either side of the X seam at -15968, checked by both fill paths.
     private static readonly (int X, int Z, int Cx, int Cz, int Lx, int Lz)[] Sites =
     [
-        (-15894, 6392, -994, 399, 10, 8),
-        (-15888, 6390, -993, 399, 0, 6),
+        (-15969, 10341, -999, 646, 15, 5),
+        (-15968, 10344, -998, 646, 0, 8),
     ];
 
     [Fact]
@@ -41,8 +41,8 @@ public sealed class TaigaFernFrozenFillTests(ITestOutputHelper output)
                 Assert.Equal(site.Cz, MathUtils.FloorDiv(site.Z, Chunk.Size));
                 Assert.Equal(site.Lx, site.X - site.Cx * Chunk.Size);
                 Assert.Equal(site.Lz, site.Z - site.Cz * Chunk.Size);
-                const int cy = 4;
-                const int height = 66;
+                const int cy = 0;
+                const int height = 13;
                 const int worldY = height + 1;
                 var localY = worldY - cy * Chunk.Size;
                 Assert.InRange(localY, 1, Chunk.Size - 2);

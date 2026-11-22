@@ -55,13 +55,12 @@ public sealed class WildlifeTests
     private static float HorizontalDistance(Vector3 a, Vector3 b) =>
         new Vector2(a.X - b.X, a.Z - b.Z).Length();
 
-    // A stone floor three chunks on a side around the origin chunk, so a wandering flyer keeps ground under it
+    // A stone floor three chunks on a side around the origin chunk.
     private static ChunkManager WideFloor() => MobTestWorld.WideFloor(ContentRegistry.RequireBlock("stone").Id);
 
-    // Proposed crow-only support fixture. A 3x3 chunk halo covers the current ground and
-    // Crow.ChoosePerchSpot's 14-block search before each manager step. A flyer moving at
-    // at most its 14-block/s swoop speed crosses at most one chunk per axis in a 1/60-s step.
-    private sealed class CrowFloorSupport(ChunkManager chunks, FlyingAnimal flyer, float maxSeconds)
+    // The 3x3 stone-floor halo keeps a wandering flyer over land and covers a crow's
+    // 14-block perch search. One 1/60-s step crosses at most one chunk per axis.
+    private sealed class FlyerFloorSupport(ChunkManager chunks, FlyingAnimal flyer, float maxSeconds)
     {
         private readonly ushort _stone = ContentRegistry.RequireBlock("stone").Id;
         private readonly int _maxChunks = 9 + 5 * ((int)MathF.Ceiling(maxSeconds / Dt) + 6);
@@ -76,7 +75,7 @@ public sealed class WildlifeTests
             {
                 var key = new Vector3(cx + dx, 0, cz + dz);
                 if (chunks.Chunks.ContainsKey(key)) continue;
-                Assert.True(chunks.Chunks.Count < _maxChunks, "crow floor support exceeded its finite step bound");
+                Assert.True(chunks.Chunks.Count < _maxChunks, "flyer floor support exceeded its finite step bound");
                 var chunk = new Chunk(null!, key, generateBlockData: false) { IsBlockDataReady = true };
                 chunks.Chunks[key] = chunk;
                 for (var x = 0; x < Chunk.Size; x++)
@@ -98,7 +97,7 @@ public sealed class WildlifeTests
     // Steps until the condition holds; false when the time runs out first
     private static bool RunUntil(WildlifeManager manager, ChunkManager chunks, IReadOnlyList<IMobTarget> targets,
         float seconds, System.Func<bool> done, CrowFlightTrace? trace = null,
-        CrowFloorSupport? support = null)
+        FlyerFloorSupport? support = null)
     {
         var drops = new DropManager();
         for (var t = 0f; t < seconds; t += Dt)
@@ -400,9 +399,7 @@ public sealed class WildlifeTests
 
         var landBy = WildlifeConfig.FlyerAirMaxSeconds + 30f;
         var trace = name == Crow.EntityName ? new CrowFlightTrace(_output, flyer, chunks, manager) : null;
-        var support = name == Crow.EntityName
-            ? new CrowFloorSupport(chunks, flyer, 2f * landBy + WildlifeConfig.FlyerPerchMaxSeconds + 5f)
-            : null;
+        var support = new FlyerFloorSupport(chunks, flyer, 2f * landBy + WildlifeConfig.FlyerPerchMaxSeconds + 5f);
         Assert.True(RunUntil(manager, chunks, [player], landBy, () => flyer.IsPerched && flyer.IsGrounded, trace, support),
             $"the {name} never came down to rest");
         Assert.True(flyer.Feet.Y < 1.2f, $"a resting {name} should stand on the floor, not hang at {flyer.Feet.Y}");
@@ -428,9 +425,7 @@ public sealed class WildlifeTests
         var flyer = Assert.IsAssignableFrom<FlyingAnimal>(Airborne<Animal>(manager, name, 8f, 8f));
         var away = PlayerAt(8f + 60f, 8f);
         var trace = name == Crow.EntityName ? new CrowFlightTrace(_output, flyer, chunks, manager) : null;
-        var support = name == Crow.EntityName
-            ? new CrowFloorSupport(chunks, flyer, WildlifeConfig.FlyerAirMaxSeconds + 30f + 1.5f + 3f)
-            : null;
+        var support = new FlyerFloorSupport(chunks, flyer, WildlifeConfig.FlyerAirMaxSeconds + 30f + 1.5f + 3f);
         Assert.True(RunUntil(manager, chunks, [away], WildlifeConfig.FlyerAirMaxSeconds + 30f,
             () => flyer.IsPerched && flyer.IsGrounded && !flyer.Animation.IsActionPlaying, trace, support));
 

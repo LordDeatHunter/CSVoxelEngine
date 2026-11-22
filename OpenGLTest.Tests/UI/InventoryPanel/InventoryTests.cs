@@ -73,11 +73,11 @@ public sealed class InventoryTests
     [Fact]
     public void BlocksShareOnePoolAcrossIds()
     {
-        var inventory = TestInventory.Stocked();
+        var inventory = Inventory.Empty();
         var stone = ContentRegistry.RequireBlock("stone").Id;
         var dirt = ContentRegistry.RequireBlock("dirt").Id;
 
-        Assert.True(inventory.Add(stone, Inventory.BlockCapacity - inventory.UsedOf(InventoryCategory.Blocks)));
+        Assert.True(inventory.Add(stone, Inventory.BlockCapacity));
         Assert.Equal(Inventory.BlockCapacity, inventory.UsedOf(InventoryCategory.Blocks));
         Assert.False(inventory.CanAccept(dirt));
         Assert.False(inventory.Add(dirt));

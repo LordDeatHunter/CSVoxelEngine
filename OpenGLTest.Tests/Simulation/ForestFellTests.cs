@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Numerics;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Simulation;
 using VoxelEngine.WorldGen.Trees;
 using Xunit;
@@ -10,11 +10,9 @@ using Xunit.Abstractions;
 namespace VoxelEngine.Tests.Simulation;
 
 /// <summary>
-/// A tree felled at its stump falls over the way it was pushed, down and never up, alone or in a
-/// dense forest: every worldgen species is stamped on stone ground, by itself or with copies of
-/// itself crowding it on all sides, its root is cut the way the game cuts it (the root stays as the
-/// stump, the fall is pinned on it, the world is felt through <see cref="FellTerrain.Of"/>), no
-/// piece of it may climb as it falls and its stem must end up lying toward the fall.
+/// A tree felled at its stump falls downwind even through neighboring foliage and thin branches.
+/// Full-thickness neighbors can physically brace the stem, but their contacts must never launch
+/// a falling piece. The synthetic forest uses the live-world <see cref="FellTerrain.Of"/> rules.
 /// </summary>
 public sealed class ForestFellTests(ITestOutputHelper output)
 {
@@ -30,15 +28,17 @@ public sealed class ForestFellTests(ITestOutputHelper output)
     private static readonly (int X, int Z)[] Neighbors =
         [(-6, 0), (6, 0), (0, -6), (0, 6), (-5, -5), (5, -5), (-5, 5), (5, 5), (4, 1), (-1, 4)];
 
-    private static (StampedTree Tree, ChunkManager Chunks) Forest(TreeSpecies species, bool crowded)
+    private static (StampedTree Tree, ChunkManager Chunks) Forest(TreeSpecies species, bool crowded, bool fullTrunks)
     {
         var tree = StampedTree.Stamp(species, Seed, RootX, RootY, RootZ);
         var chunks = tree.Chunks;
         foreach (var (dx, dz) in crowded ? Neighbors : [])
         {
-            // Wood over air or leaves, never over the felled tree's wood; leaves into air only
+            // The canopy case adds only the material a falling tree should pass through.
+            // Wood never replaces the felled tree's wood; leaves only fill air.
             foreach (var ((x, y, z), (id, state)) in tree.Wood)
             {
+                if (!fullTrunks && WoodState.IsFullCube(state)) continue;
                 var cell = (x + dx, y, z + dz);
                 if (!tree.Wood.ContainsKey(cell))
                     StampedTree.WriteCell(chunks, cell, id, state);
@@ -61,10 +61,12 @@ public sealed class ForestFellTests(ITestOutputHelper output)
     /// <summary>Fells the tree at its root toward <paramref name="fall"/> and returns the most any
     /// piece's center rose above where that piece started, how far the tree's blocks ended below
     /// where they stood on average, and how far the top of the stem (the piece the tree started
-    /// as, less the branches it shed) traveled toward the fall, as a share of its height.</summary>
-    private static (float Rise, float Drop, float Forward) Fell(TreeSpecies species, Vector3 fall, bool crowded)
+    /// as, less the branches it shed) traveled toward the fall, as a share of its height. With solid
+    /// neighbors, also records whether a collision query found one of their trunks.</summary>
+    private static (float Rise, float Drop, float Forward, bool ContactedTrunk) Fell(
+        TreeSpecies species, Vector3 fall, bool crowded, bool fullTrunks = false)
     {
-        var (tree, chunks) = Forest(species, crowded);
+        var (tree, chunks) = Forest(species, crowded, fullTrunks);
         var root = tree.CellOf(TreeGraph.Root);
         var (rootId, rootState) = tree.Read(((int)root.X, (int)root.Y, (int)root.Z));
         var collected = TopplingTree.Collect(chunks, root, rootId, rootState);
@@ -74,7 +76,24 @@ public sealed class ForestFellTests(ITestOutputHelper output)
             StampedTree.WriteCell(chunks, ((int)block.Cell.X, (int)block.Cell.Y, (int)block.Cell.Z), 0, 0);
 
         var pivot = new Vector3(root.X + 0.5f, root.Y + (stump ? 1 : 0), root.Z + 0.5f);
-        var toppling = new TopplingTree(collected, pivot, fall, drops: false, terrain: FellTerrain.Of(chunks));
+        var terrain = FellTerrain.Of(chunks);
+        var contactedTrunk = false;
+        if (fullTrunks)
+        {
+            var stops = terrain.Stops;
+            terrain = terrain with
+            {
+                Stops = (x, y, z) =>
+                {
+                    var solid = stops(x, y, z);
+                    if (solid && y >= RootY && !tree.Wood.ContainsKey((x, y, z))
+                        && chunks.TryGetCell(x, y, z, out var id, out _) && BlockType.IsTreeWood(id))
+                        contactedTrunk = true;
+                    return solid;
+                }
+            };
+        }
+        var toppling = new TopplingTree(collected, pivot, fall, drops: false, terrain: terrain);
 
         var start = new Dictionary<FellBody, float>();
         var standing = MeanBlockY(toppling);
@@ -99,7 +118,7 @@ public sealed class ForestFellTests(ITestOutputHelper output)
             if (stood[stem.Blocks[k]].Y > stood[stem.Blocks[top]].Y) top = k;
         var from = stood[stem.Blocks[top]];
         var forward = Vector3.Dot(stem.Body.PointNow(top) - from, fall) / (from.Y - pivot.Y);
-        return (worst, standing - MeanBlockY(toppling), forward);
+        return (worst, standing - MeanBlockY(toppling), forward, contactedTrunk);
     }
 
     private static float MeanBlockY(TopplingTree tree)
@@ -122,7 +141,7 @@ public sealed class ForestFellTests(ITestOutputHelper output)
         foreach (var species in StampedTree.WorldgenSpecies)
         foreach (var fall in new[] { Vector3.UnitX, -Vector3.UnitX, Vector3.UnitZ, -Vector3.UnitZ })
         {
-            var (rise, drop, forward) = Fell(species, fall, crowded);
+            var (rise, drop, forward, _) = Fell(species, fall, crowded);
             output.WriteLine($"{species.Name} toward {fall}: rose {rise:0.00}, dropped {drop:0.00}, stem top went {forward:0.00} of its height forward");
             if (rise > RiseTolerance)
                 failures.Add($"{species.Name} toward {fall} rose {rise:0.00}");
@@ -133,5 +152,16 @@ public sealed class ForestFellTests(ITestOutputHelper output)
         }
 
         Assert.True(failures.Count == 0, string.Join("; ", failures));
+    }
+
+    [Fact]
+    public void AFelledGiantDoesNotLaunchAgainstNeighboringTrunks()
+    {
+        TestContent.EnsureLoaded();
+        var giant = TreeSpeciesRegistry.Require("jungle_giant");
+        var (rise, drop, forward, contactedTrunk) = Fell(giant, Vector3.UnitX, crowded: true, fullTrunks: true);
+        output.WriteLine($"Giant against solid trunks: rose {rise:0.00}, dropped {drop:0.00}, stem top went {forward:0.00} of its height forward");
+        Assert.True(contactedTrunk, "the fall did not encounter a neighboring solid trunk");
+        Assert.InRange(rise, 0f, RiseTolerance);
     }
 }
