@@ -74,7 +74,7 @@ public sealed class CraftingTests
     [Fact]
     public void LumberCraftsIntoPlanksOnlyWithAFullBundle()
     {
-        var inventory = TestInventory.Stocked();
+        var inventory = Inventory.Empty();
         var lumber = ContentRegistry.RequireItem("lumber").Id;
         var planks = ContentRegistry.RequireBlock("oak_planks").Id;
         var recipe = ContentRegistry.RecipeByName("oak_planks_from_lumber")!;

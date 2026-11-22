@@ -37,14 +37,12 @@ public sealed class QuernTests
     {
         var recipe = ContentRegistry.RecipeByName("quern");
         Assert.NotNull(recipe);
-        var inventory = TestInventory.Stocked();
-        var quernBefore = inventory.CountFor(Quern);
-        var cobbleBefore = inventory.CountFor(Cobblestone);
+        var inventory = Inventory.Empty();
         Assert.True(inventory.Add(Cobblestone, 20));
         Assert.True(inventory.Add(Branch, 1));
         Assert.True(inventory.TryCraft(recipe));
-        Assert.Equal(quernBefore + 1, inventory.CountFor(Quern));
-        Assert.Equal(cobbleBefore, inventory.CountFor(Cobblestone));
+        Assert.Equal(recipe.ResultCount, inventory.CountFor(Quern));
+        Assert.Equal(0, inventory.CountFor(Cobblestone));
         Assert.Equal(0, inventory.CountFor(Branch));
     }
 

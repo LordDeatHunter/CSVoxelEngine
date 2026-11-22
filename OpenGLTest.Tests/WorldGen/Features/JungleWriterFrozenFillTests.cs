@@ -16,11 +16,11 @@ public sealed class JungleWriterFrozenFillTests(ITestOutputHelper output) : IDis
         (4013, 813, 35, false),
     ];
 
+    // Adjacent natural Jungle column; the former second column now belongs to Charred.
     private static readonly (int X, int Z, int Height, bool Third)[] SecondRoots =
     [
-        (-8800, 10401, 69, true),
-        (-8799, 10410, 68, false),
-        (-8792, 10403, 70, false),
+        (3988, 810, 28, true),
+        (3994, 805, 29, true),
     ];
 
     public void Dispose() => WorldSeed.Apply(WorldSeed.Default);
@@ -51,14 +51,14 @@ public sealed class JungleWriterFrozenFillTests(ITestOutputHelper output) : IDis
         {
             WorldSeed.Apply(1337, WorldGenProfile.Dynamic);
             InspectColumn(250, 2, 50, FirstRoots);
-            InspectColumn(-550, 4, 650, SecondRoots);
+            InspectColumn(249, 1, 50, SecondRoots);
             Assert.True(cover > 0, "the two frozen Jungle surfaces produced no real new ground cover");
             Assert.True(tallPairs > 0, "the two frozen Jungle surfaces produced no real named tall-fern pair");
-            Assert.True(completeClusters > 0, "none of the four frozen shrub roots became a complete grounded cluster");
+            Assert.Equal(FirstRoots.Length + SecondRoots.Length, completeClusters);
         }
         finally
         {
-            output.WriteLine($"S4a Jungle writer partial ledger columnAttempts={columnAttempts}/2 normalAttempts={normalAttempts}/2 plannerProbeAttempts={probeAttempts}/2 surfaceSites={surfaceSites}/512 bandSkipped={bandSkipped} rootMembers={rootMembers}/9 blockReads={blockReads}/3126 stateReads={stateReads}/2084 waterLevelReads={waterLevelReads}/512 cover={cover} tallPairs={tallPairs} completeClusters={completeClusters}/4");
+            output.WriteLine($"S4a Jungle writer partial ledger columnAttempts={columnAttempts}/2 normalAttempts={normalAttempts}/2 plannerProbeAttempts={probeAttempts}/2 surfaceSites={surfaceSites}/512 bandSkipped={bandSkipped} rootMembers={rootMembers}/8 blockReads={blockReads}/3120 stateReads={stateReads}/2080 waterLevelReads={waterLevelReads}/512 cover={cover} tallPairs={tallPairs} completeClusters={completeClusters}/3");
             WorldSeed.Apply(WorldSeed.Default);
         }
 
@@ -153,8 +153,8 @@ public sealed class JungleWriterFrozenFillTests(ITestOutputHelper output) : IDis
                     if (grounded && actual.Base == bush) Assert.Equal(actual, planned);
                 }
                 output.WriteLine($"S4a Jungle root=({root.X},{root.Z}) completeNormal={completeNormal} completeProbe={completeProbe}");
-                if (!completeNormal) continue;
-                Assert.True(completeProbe, "a complete normal shrub footprint is incomplete in the planner probe");
+                Assert.True(completeNormal, $"normal fill lacks the shrub footprint at ({root.X},{root.Z})");
+                Assert.True(completeProbe, $"planner probe lacks the shrub footprint at ({root.X},{root.Z})");
                 completeClusters++;
             }
         }

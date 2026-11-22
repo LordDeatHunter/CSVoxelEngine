@@ -118,6 +118,7 @@ public sealed class DynamicClimateOceanTests(ITestOutputHelper output)
         try
         {
             var nonDesertFlips = 0;
+            var volcanicFlips = 0;
             (int Seed, int X, int Z)? firstFlip = null;
             foreach (var seed in Seeds)
             {
@@ -127,7 +128,7 @@ public sealed class DynamicClimateOceanTests(ITestOutputHelper output)
                 {
                     var x = -1920 + ix * 96;
                     var z = -1920 + iz * 96;
-                    var pure = TerrainGenerator.BiomeWeights(x, z, out _, out var desertWeight);
+                    var pure = TerrainGenerator.BiomeWeights(x, z, out var oceanWeight, out var desertWeight);
                     if (pure == Biome.Ocean) continue;
                     var stored = BiomeClassifier.DitherBiome(x, z, pure, desertWeight);
                     if (stored == pure) continue;
@@ -138,12 +139,20 @@ public sealed class DynamicClimateOceanTests(ITestOutputHelper output)
                         MathF.Min(MathF.Abs(BiomeClassifier.DryOf(humidity) - 0.5f),
                             MathF.Min(MathF.Abs(BiomeClassifier.SemiDryOf(humidity) - 0.5f),
                                 MathF.Abs(BiomeClassifier.JungleOf(temperature, humidity) - 0.5f))));
+                    var volcanicEdge = pure == Biome.Charred || stored == Biome.Charred;
+                    if (volcanicEdge)
+                    {
+                        volcanicFlips++;
+                        var province = BiomeClassifier.VolcanicProvince(x, z, oceanWeight);
+                        var nearProvince = MathF.Abs(province - WorldGenerationConfig.VolcanicClassifyThreshold);
+                        near = MathF.Min(near, nearProvince);
+                    }
                     Assert.True(near <= WorldGenerationConfig.DynamicEcotoneBand,
-                        $"surface biome changed away from a climate boundary at ({x},{z})");
+                        $"surface biome changed away from a climate or volcanic province boundary at ({x},{z})");
                     var column = ColumnCache.Get(x >> Chunk.SizeShift, z >> Chunk.SizeShift);
                     Assert.Equal(stored, column.Biomes[0]);
                     Assert.Equal(stored, TerrainGenerator.FloraBiomeAt(x, z));
-                    if (pure is Biome.Desert or Biome.Savanna or Biome.Steppe) continue;
+                    if (volcanicEdge || pure is Biome.Desert or Biome.Savanna or Biome.Steppe) continue;
                     var left = ColumnCache.Get((x - 1) >> Chunk.SizeShift, z >> Chunk.SizeShift);
                     var leftPure = TerrainGenerator.BiomeWeights(x - 1, z, out _, out var leftDesert);
                     Assert.Equal(BiomeClassifier.DitherBiome(x - 1, z, leftPure, leftDesert),
@@ -153,7 +162,8 @@ public sealed class DynamicClimateOceanTests(ITestOutputHelper output)
                 }
             }
             output.WriteLine($"40x40 x 3 seeds, 96-block grid: {nonDesertFlips} non-desert ecotone flips");
-            Assert.True(nonDesertFlips > 0, "no non-desert ecotone appeared");
+            Assert.True(nonDesertFlips > 0, "no non-desert climate ecotone appeared");
+            Assert.True(volcanicFlips > 0, "no volcanic ecotone appeared");
             var (chosenSeed, seamX, seamZ) = firstFlip!.Value;
             output.WriteLine($"first non-desert border: seed {chosenSeed}, ({seamX},{seamZ})");
             WorldSeed.Apply(chosenSeed, WorldGenProfile.Dynamic);
