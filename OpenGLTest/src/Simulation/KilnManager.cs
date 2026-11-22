@@ -138,14 +138,18 @@ public sealed class KilnManager
     public void Ensure(Vector3 anchor, int facing, ushort anchorId)
     {
         var key = KeyOf(anchor);
-        if (!_kilns.TryGetValue(key, out var state))
+        var created = !_kilns.TryGetValue(key, out var state);
+        if (created)
         {
             state = new KilnState();
             _kilns[key] = state;
         }
-        state.Facing = facing;
+        state!.Facing = facing;
         state.AnchorId = anchorId;
         state.Profile = ProfileOf(anchorId);
+        // A fresh melt owes a whole chunk's fire: a smeltery never stands a crucible (which restarts it), so without
+        // this a cold one would show its first chunk already melted
+        if (created) state.MeltLeft = state.Profile.MeltSeconds;
     }
 
     /// <summary>The kiln profile of the block <paramref name="anchorId"/>, or
@@ -266,12 +270,58 @@ public sealed class KilnManager
         - MeltProgress01(state) * Math.Min(MeltChunkMl, MeltingPendingMl(state));
 
     /// <summary>
-    /// Milliliters one unit of the last charged input is worth — the size at which the drawn lump
-    /// reads as one whole piece. Falls back to a single melt chunk when no input was recorded, so
-    /// the lump's scale stays finite whatever the vessel remembers.
+    /// The pile of solid charge waiting over the pool, bottom to top, at most <see cref="KilnRenderer.MaxPendingLumps"/>
+    /// pieces (the topmost kept): one stack per metal with pending ml, each piece drawn as an input that melts into that
+    /// metal (<see cref="PendingPieceOf"/>), so a charge of copper, tin and lead shows all three. The metal melting
+    /// now lies on top and its top piece shrinks with <see cref="DisplayPendingMl"/>; every other stack's last piece is
+    /// scaled to its leftover share of a unit, so the pile's volume is the pending charge.
     /// </summary>
-    public static int PendingUnitMl(KilnState state) =>
-        ContentRegistry.MeltRecipeForInput(state.Contents.PendingInputId)?.AmountMl ?? MeltChunkMl;
+    public static List<(ushort ItemId, float Scale)> PendingPile(KilnState state)
+    {
+        var pile = new List<(ushort ItemId, float Scale)>();
+        var melting = MeltingMaterial(state);
+        var others = 0;
+        foreach (var metal in state.Contents.Metals)
+        {
+            if (metal.PendingMl <= 0 || metal.MaterialId == melting) continue;
+            AddStack(pile, state, metal.MaterialId, metal.PendingMl);
+            others += metal.PendingMl;
+        }
+        // The melting metal's share of the drawn charge: all of it but what the other stacks hold
+        if (melting != 0) AddStack(pile, state, melting, DisplayPendingMl(state) - others);
+        if (pile.Count > KilnRenderer.MaxPendingLumps) pile.RemoveRange(0, pile.Count - KilnRenderer.MaxPendingLumps);
+        return pile;
+    }
+
+    private static void AddStack(List<(ushort ItemId, float Scale)> pile, KilnState state, byte material, float pendingMl)
+    {
+        var item = PendingPieceOf(state, material);
+        if (item == 0) return;
+        var (count, lastScale) = KilnRenderer.PendingStack(pendingMl,
+            ContentRegistry.MeltRecipeForInput(item)?.AmountMl ?? MeltChunkMl);
+        for (var i = 0; i < count; i++)
+            pile.Add((item, i == count - 1 ? lastScale : 1f));
+    }
+
+    /// <summary>The item a waiting piece of <paramref name="material"/> is drawn as: the last thing charged in when it
+    /// melts into that metal, else an input that does (a crushed ore first, the lowest id on a tie); 0 when none
+    /// melts into it.</summary>
+    public static ushort PendingPieceOf(KilnState state, byte material)
+    {
+        var last = state.Contents.PendingInputId;
+        if (last != 0 && ContentRegistry.MeltRecipeForInput(last)?.MaterialId == material) return last;
+        ushort best = 0;
+        var bestCrushed = false;
+        foreach (var melt in ContentRegistry.MeltRecipes)
+        {
+            if (melt.MaterialId != material) continue;
+            var crushed = ContentRegistry.CrushRecipes.Exists(c => c.ResultId == melt.InputId);
+            if (best != 0 && (bestCrushed && !crushed || bestCrushed == crushed && melt.InputId > best)) continue;
+            best = melt.InputId;
+            bestCrushed = crushed;
+        }
+        return best;
+    }
 
     /// <summary>
     /// Stands a crucible in the hearth, with whatever the vessel was carrying. Refuses an

@@ -323,10 +323,13 @@ stops ticking, so relighting resumes the partial chunk. `MeltProgress01` and `Di
 what the render pass reads and neither depends on `Lit`, which is what keeps the drawn pool rising
 smoothly between chunks and stops it dropping the instant the last unit burns out.
 `DisplayPendingMl` is their conservation complement (drawn pending + drawn molten = `TotalMl`),
-and `KilnRenderer.PendingScale01` turns it into the lump of the last input
-(`CrucibleComponent.PendingInputId`) hovering over the rim, full-size while a whole unit is solid
-and shrinking to nothing as the last unit melts — so the charge is never invisible and never cuts
-out. The pool is every molten metal together, tinted as `KilnManager.PoolMaterial` (the metal with the
+and `KilnManager.PendingPile` turns the charge into the pile of pieces over the rim (at most
+`KilnRenderer.MaxPendingLumps`, the top ones kept): a stack per metal with pending ml, each piece drawn as an input
+that melts into that metal (`PendingPieceOf`: the last input charged, `CrucibleComponent.PendingInputId`, when it
+melts into it, else a crushed ore of it), the metal melting on top, whose top piece shrinks to nothing as its last unit
+melts — so a smeltery charged with copper, lead and tin shows all three, and the charge never cuts out. A new kiln's
+`MeltLeft` starts at a whole `MeltSeconds` (`KilnManager.Ensure`), since a smeltery never stands the crucible that
+restarts it. The pool is every molten metal together, tinted as `KilnManager.PoolMaterial` (the metal with the
 most molten ml), and the tooltip of a carried crucible lists each metal's molten and unmelted ml.
 Breaking the structure drops the stored fuel and the crucible at the mined cell — the metal
 inside is lost.
@@ -510,7 +513,9 @@ kiln and the **smeltery** (plans/PROGRESSION.md PR-5): a 3x3x3 hollow shell of `
   through on a smeltery) and the local player opens the anvil's list screen in its metal mode (`ForgeInput.OpenMetals`,
   `ForgeView.Kind` `ForgeListKind.Metals`, `ForgeRenderer.DrawMetals`): one card per molten metal (its ingot's icon,
   `ContentRegistry.IconOfMaterial`, its name and ml). A pick is the metal its faucets pour (`KilnState.SelectedMaterial`,
-  `KilnManager.Select`, `SmelteryInteractions.Select`; connected, predicted and sent as `NetIntentKind.SelectMetal`).
+  `KilnManager.Select`, `SmelteryInteractions.Select`; connected, predicted and sent as `NetIntentKind.SelectMetal`);
+  the list stays up after a pick. It finds its smeltery by the clicked cell itself, never its center cast back to ints,
+  which at a negative coordinate lands outside an edge cell and closed the list the frame it opened, snapping the look.
   With nothing picked the faucets pour the metal with the most molten ml, and a picked metal that ran out pours nothing
   (`KilnManager.PourMaterial`). The pick is saved (`KilnData.Selected`) and sent (protocol 77). The look-at bars of the
   furnace and of its faucets say what pours (`StationBars.Kiln`, `StationBars.Faucet`), the furnace's also each metal.

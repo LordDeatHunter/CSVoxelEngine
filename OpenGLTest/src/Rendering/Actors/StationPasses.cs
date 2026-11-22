@@ -431,37 +431,31 @@ internal sealed class StationPasses : IDisposable
                     MoltenQuad(material).Render();
                 }
 
-                var pendingMl = KilnManager.DisplayPendingMl(state);
-                var inputId = state.Contents.PendingInputId;
-                if (pendingMl > 0f && inputId != 0
-                    && BindStationMesh(inputId, ref atlasBound) is { } lump)
+                // The waiting charge stacked over the rim and facing the opening, each piece as the metal it
+                // melts into (KilnManager.PendingPile); only the top one, the unit melting, shrinks into the pool
+                var foot = layout.ToWorld(anchor, facing, layout.PendingLocal);
+                var lumpYaw = KilnRenderer.OpeningYaw(facing);
+                var rise = 0f;
+                var pile = KilnManager.PendingPile(state);
+                for (var i = 0; i < pile.Count; i++)
                 {
-                    // One piece per unit of the last thing charged in, stacked over the rim and
-                    // facing the opening; only the top one, the unit melting, shrinks into the
-                    // pool below
-                    var (count, lastScale) = KilnRenderer.PendingStack(pendingMl, KilnManager.PendingUnitMl(state));
-                    var drawn = Math.Min(count, KilnRenderer.MaxPendingLumps);
-                    var foot = layout.ToWorld(anchor, facing, layout.PendingLocal);
-                    var lumpYaw = KilnRenderer.OpeningYaw(facing);
-                    var rise = 0f;
+                    var (inputId, scale) = pile[i];
+                    if (BindStationMesh(inputId, ref atlasBound) is not { } lump) continue;
+                    var size = KilnRenderer.PendingSize * scale;
                     var flat = ItemRegistry.IsItem(inputId);
-                    for (var i = 0; i < drawn; i++)
-                    {
-                        var size = KilnRenderer.PendingSize * (i == drawn - 1 ? lastScale : 1f);
-                        // Item sprites lie flat, face-up, in a tight pile; blocks stay cubes stacked on each other
-                        var placed = flat
-                            ? Matrix4x4.CreateScale(size)
-                                * SpritePose.LyingFaceUp(lumpYaw + i * 0.35f)
-                                * Matrix4x4.CreateTranslation(foot + new Vector3(0f, rise + SpritePose.RestingLift(size), 0f))
-                            : Matrix4x4.CreateScale(size)
-                                * Matrix4x4.CreateRotationY(lumpYaw + i * 0.6f)
-                                * Matrix4x4.CreateTranslation(foot + new Vector3(0f, rise + size * 0.5f, 0f));
-                        _owner.SetDrawUniforms(placed, placed * viewProj, 1f, light);
-                        lump.Render();
-                        rise += flat
-                            ? SpritePose.HalfThickness(size, SpritePose.ItemSpriteFrame) * 2f + SpritePose.RestingClearance
-                            : size * KilnRenderer.PendingStackStep;
-                    }
+                    // Item sprites lie flat, face-up, in a tight pile; blocks stay cubes stacked on each other
+                    var placed = flat
+                        ? Matrix4x4.CreateScale(size)
+                            * SpritePose.LyingFaceUp(lumpYaw + i * 0.35f)
+                            * Matrix4x4.CreateTranslation(foot + new Vector3(0f, rise + SpritePose.RestingLift(size), 0f))
+                        : Matrix4x4.CreateScale(size)
+                            * Matrix4x4.CreateRotationY(lumpYaw + i * 0.6f)
+                            * Matrix4x4.CreateTranslation(foot + new Vector3(0f, rise + size * 0.5f, 0f));
+                    _owner.SetDrawUniforms(placed, placed * viewProj, 1f, light);
+                    lump.Render();
+                    rise += flat
+                        ? SpritePose.HalfThickness(size, SpritePose.ItemSpriteFrame) * 2f + SpritePose.RestingClearance
+                        : size * KilnRenderer.PendingStackStep;
                 }
             }
 

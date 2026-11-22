@@ -85,6 +85,23 @@ public sealed class AlloyKilnTests
     }
 
     [Fact]
+    public void EveryMetalChargedInShowsInThePileAsItsOwnPieces()
+    {
+        var anchor = new Vector3(2, 2, 2);
+        var (_, kilns, _, state) = Built(Smeltery, anchor);
+        var inputs = new[] { MeltOf("crushed_copper"), MeltOf("crushed_lead"), MeltOf("crushed_tin") };
+        foreach (var input in inputs)
+            Assert.True(kilns.TryInsertMelt(anchor, input.InputId));
+
+        // Not just the last one in: each metal's piece is an input that melts into that metal
+        var pile = KilnManager.PendingPile(state);
+        Assert.Equal(inputs.Length, pile.Count);
+        Assert.Equal(inputs.Select(i => i.MaterialId).OrderBy(m => m),
+            pile.Select(p => ContentRegistry.MeltRecipeForInput(p.ItemId)!.MaterialId).OrderBy(m => m));
+        Assert.All(pile, p => Assert.Equal(1f, p.Scale));
+    }
+
+    [Fact]
     public void ASmelteryHoldsAFullSetOfEveryAlloyAndTakesNoCrucible()
     {
         var anchor = new Vector3(2, 2, 2);
