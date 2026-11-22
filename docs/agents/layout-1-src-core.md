@@ -357,7 +357,7 @@ OpenGLTest/
                                #   body overlap and the beveled pixel-rim boxes (RimBoxes)
       Spells/                  # spell parts, recipes and designs (MG-2): kinds, the compiled part, its registry and
                                #   loader, the recipe and design compile
-        SpellPartKind.cs, SpellPart.cs  # element/shape/modifier/trigger; one compiled part keyed <kind>/<name>
+        SpellPartKind.cs, SpellPart.cs  # element/shape/modifier/trigger/reagent; one compiled part keyed <kind>/<name>
         SpellDelivery.cs       # how a shape delivers its element: Projectile (default), Self, Beam or Aura
         SpellOnHit.cs          # what a trigger does where the stage lands: Burst, Chain or Payload
         SpellDesign.cs         # a slot's whole spell: stages linked by payload triggers, its key list (">" between

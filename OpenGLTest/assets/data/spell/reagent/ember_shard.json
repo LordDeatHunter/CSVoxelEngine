@@ -1,0 +1,4 @@
+{
+  // It smolders on: the element's status effect lasts longer.
+  "name": "Ember Shard", "item": "ember_shard", "count": 1, "effectFactor": 1.6
+}

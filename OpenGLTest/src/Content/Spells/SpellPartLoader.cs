@@ -53,10 +53,11 @@ internal static class SpellPartLoader
     /// <summary>
     /// Every part under <paramref name="folder"/> by key; empty when the folder is missing.
     /// <paramref name="effectExists"/> and <paramref name="speciesExists"/> are the status effect and tree
-    /// species lookups an element's <c>effect</c> and <c>plant</c> are checked against (see <see cref="Compile"/>).
+    /// species lookups an element's <c>effect</c> and <c>plant</c> are checked against, and
+    /// <paramref name="itemId"/> resolves a reagent's <c>item</c> (see <see cref="Compile"/>).
     /// </summary>
     internal static Dictionary<string, SpellPart> ReadParts(string folder, Func<string, bool>? effectExists = null,
-        Func<string, bool>? speciesExists = null)
+        Func<string, bool>? speciesExists = null, Func<string, ushort?>? itemId = null)
     {
         var parts = new Dictionary<string, SpellPart>(StringComparer.Ordinal);
         if (!Directory.Exists(folder)) return parts;
@@ -81,7 +82,7 @@ internal static class SpellPartLoader
             foreach (var (name, path) in ContentFiles.JsonFilesIn(kindFolder))
             {
                 var part = Compile(kind, name, ContentFiles.ReadJson<SpellPartDefinition>(path), path, effectExists,
-                    speciesExists);
+                    speciesExists, itemId);
                 parts[part.Key] = part;
             }
         }
@@ -93,31 +94,28 @@ internal static class SpellPartLoader
     /// <c>effect</c> must be found by <paramref name="effectExists"/>, which defaults to
     /// <see cref="StatusEffectRegistry.Contains"/> (effects load before spell parts); an element's <c>plant</c>
     /// must be found by <paramref name="speciesExists"/>, which defaults to <see cref="TreeSpeciesRegistry.TryGet"/>
-    /// (tree species load before them too).
+    /// (tree species load before them too); a reagent's <c>item</c> by <paramref name="itemId"/>, which defaults
+    /// to <see cref="ContentFiles.TryResolve"/> (blocks and items load first). A reagent may leave out
+    /// <c>costShare</c> and <c>complexity</c> (0) and carries no tags.
     /// </summary>
     internal static SpellPart Compile(SpellPartKind kind, string name, SpellPartDefinition definition, string path,
-        Func<string, bool>? effectExists = null, Func<string, bool>? speciesExists = null)
+        Func<string, bool>? effectExists = null, Func<string, bool>? speciesExists = null,
+        Func<string, ushort?>? itemId = null)
     {
-        if (definition.CostShare is not { } costShare || !float.IsFinite(costShare) || costShare <= 0f || costShare > 1f)
+        var reagent = kind == SpellPartKind.Reagent;
+        var costShare = definition.CostShare ?? (reagent ? 0f : float.NaN);
+        if (!float.IsFinite(costShare) || costShare < 0f || costShare > 1f || (costShare == 0f && !reagent))
             throw new InvalidOperationException(
                 $"Spell part '{path}' has costShare {definition.CostShare}; expected a share of the starting mana pool in 0..1, exclusive of 0.");
 
-        if (definition.Complexity is not { } complexity || !float.IsFinite(complexity) || complexity < 0f)
+        var complexity = definition.Complexity ?? (reagent ? 0f : float.NaN);
+        if (!float.IsFinite(complexity) || complexity < 0f)
             throw new InvalidOperationException(
                 $"Spell part '{path}' has complexity {definition.Complexity}; expected 0 or more.");
 
-        if (definition.Tags is not { Length: > 0 } tagList)
-            throw new InvalidOperationException(
-                $"Spell part '{path}' has no tags; a part needs at least one tag a staff can allow.");
-
-        var tags = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var tag in tagList)
-        {
-            if (string.IsNullOrWhiteSpace(tag))
-                throw new InvalidOperationException($"Spell part '{path}' has a blank tag.");
-            if (!tags.Add(tag))
-                throw new InvalidOperationException($"Spell part '{path}' lists tag '{tag}' twice.");
-        }
+        var tags = CheckTags(reagent, definition.Tags, path);
+        var (item, itemCount) = CheckItem(reagent, definition.Item, definition.Count, path,
+            itemId ?? (itemName => ContentFiles.TryResolve(itemName, out var id) ? id : null));
 
         var damageFactor = CheckFactor(kind, definition.DamageFactor, "damageFactor", path);
         var rangeFactor = CheckFactor(kind, definition.RangeFactor, "rangeFactor", path);
@@ -135,10 +133,66 @@ internal static class SpellPartLoader
         {
             RadiusFactor = CheckFactor(kind, definition.RadiusFactor, "radiusFactor", path),
             SpeedFactor = CheckFactor(kind, definition.SpeedFactor, "speedFactor", path),
+            EffectFactor = CheckFactor(kind, definition.EffectFactor, "effectFactor", path),
+            CostFactor = CheckFactor(kind, definition.CostFactor, "costFactor", path, shape: false),
+            ExtraTargets = CheckExtraTargets(kind, definition.ExtraTargets, path),
+            ItemId = item,
+            ItemCount = itemCount,
             Radius = CheckRadius(definition.Radius, needsRadius, path),
             OnHit = onHit,
             Targets = CheckTargets(definition.Targets, onHit == SpellOnHit.Chain, path),
         };
+    }
+
+    /// <summary>A part's tags: at least one non-blank, distinct tag, except on a reagent, which must carry none.</summary>
+    private static HashSet<string> CheckTags(bool reagent, string[]? tagList, string path)
+    {
+        var tags = new HashSet<string>(StringComparer.Ordinal);
+        if (reagent)
+        {
+            if (tagList == null) return tags;
+            throw new InvalidOperationException($"Spell part '{path}' is a reagent but lists tags; a staff's sockets gate it.");
+        }
+        if (tagList is not { Length: > 0 })
+            throw new InvalidOperationException(
+                $"Spell part '{path}' has no tags; a part needs at least one tag a staff can allow.");
+        foreach (var tag in tagList)
+        {
+            if (string.IsNullOrWhiteSpace(tag))
+                throw new InvalidOperationException($"Spell part '{path}' has a blank tag.");
+            if (!tags.Add(tag))
+                throw new InvalidOperationException($"Spell part '{path}' lists tag '{tag}' twice.");
+        }
+        return tags;
+    }
+
+    /// <summary>A reagent's item and count: a known item and 1 or more (default 1); refused on every other kind.</summary>
+    private static (ushort Id, int Count) CheckItem(bool reagent, string? item, int? count, string path,
+        Func<string, ushort?> itemId)
+    {
+        if (!reagent)
+        {
+            if (item == null && count == null) return (0, 0);
+            throw new InvalidOperationException($"Spell part '{path}' sets item or count, which only a reagent may carry.");
+        }
+        if (string.IsNullOrWhiteSpace(item) || itemId(item) is not { } id || id == BlockType.Air)
+            throw new InvalidOperationException($"Spell part '{path}' names item '{item}', which is not a known item or block.");
+        var spent = count ?? 1;
+        if (spent < 1)
+            throw new InvalidOperationException($"Spell part '{path}' has count {count}; expected 1 or more.");
+        return (id, spent);
+    }
+
+    /// <summary>Extra chain targets: 0 when unset; set only on a modifier or a reagent, 0 or more.</summary>
+    private static int CheckExtraTargets(SpellPartKind kind, int? extra, string path)
+    {
+        if (extra is not { } value) return 0;
+        if (kind != SpellPartKind.Modifier && kind != SpellPartKind.Reagent)
+            throw new InvalidOperationException(
+                $"Spell part '{path}' sets extraTargets, which only a modifier or a reagent may carry.");
+        if (value < 0)
+            throw new InvalidOperationException($"Spell part '{path}' has extraTargets {value}; expected 0 or more.");
+        return value;
     }
 
     /// <summary>A trigger's on-hit behavior: required on a trigger, a known name; refused on every other kind.</summary>
@@ -264,12 +318,16 @@ internal static class SpellPartLoader
         return false;
     }
 
-    /// <summary>A factor: 1 when unset; set only on a modifier or a shape, finite and above 0.</summary>
-    private static float CheckFactor(SpellPartKind kind, float? factor, string field, string path)
+    /// <summary>
+    /// A factor: 1 when unset; set only on a modifier, a reagent or (unless <paramref name="shape"/> is false)
+    /// a shape, finite and above 0.
+    /// </summary>
+    private static float CheckFactor(SpellPartKind kind, float? factor, string field, string path, bool shape = true)
     {
         if (factor is not { } value) return 1f;
-        if (kind != SpellPartKind.Modifier && kind != SpellPartKind.Shape)
-            throw new InvalidOperationException($"Spell part '{path}' sets {field}, which only a modifier or a shape may carry.");
+        if (kind != SpellPartKind.Modifier && kind != SpellPartKind.Reagent && !(shape && kind == SpellPartKind.Shape))
+            throw new InvalidOperationException(
+                $"Spell part '{path}' sets {field}, which only a modifier, a reagent{(shape ? " or a shape" : "")} may carry.");
         if (!float.IsFinite(value) || value <= 0f)
             throw new InvalidOperationException($"Spell part '{path}' has {field} {value}; expected more than 0.");
         return value;

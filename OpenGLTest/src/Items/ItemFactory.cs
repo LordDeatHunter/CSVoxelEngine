@@ -59,6 +59,7 @@ public static class ItemFactory
         int StaffSlots = 0,
         int StaffTier = 0,
         int StaffStages = 1,
+        int StaffReagents = 0,
         IReadOnlySet<string>? StaffTags = null,
         IReadOnlyList<string>? Teaches = null,
         float RestoresMana = 0f,

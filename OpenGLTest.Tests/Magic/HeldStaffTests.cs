@@ -170,14 +170,15 @@ public sealed class HeldStaffTests
     public void AReplacedSetIsKnownExactly()
     {
         var inventory = Inventory.Empty();
-        var kept = SpellPartRegistry.All.First();
+        var kept = SpellPartRegistry.All.First(p => p.Kind != SpellPartKind.Reagent);
         var version = inventory.KnownPartsVersion;
         inventory.ReplaceKnownParts([kept.Key]);
         Assert.NotEqual(version, inventory.KnownPartsVersion);
 
         foreach (var part in SpellPartRegistry.All)
         {
-            Assert.Equal(part == kept, KnownSpellParts.Knows(inventory, part, creative: false));
+            Assert.Equal(part == kept || part.Kind == SpellPartKind.Reagent,
+                KnownSpellParts.Knows(inventory, part, creative: false));
             Assert.True(KnownSpellParts.Knows(inventory, part, creative: true));
         }
     }

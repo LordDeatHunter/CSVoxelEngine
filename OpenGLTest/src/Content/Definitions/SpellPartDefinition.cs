@@ -11,27 +11,42 @@ public sealed class SpellPartDefinition
 
     /// <summary>
     /// The share of the starting mana pool (<see cref="VoxelEngine.Config.ManaConfig.StartMax"/>) the part
-    /// adds to a spell's cost, in 0..1, exclusive of 0. Required.
+    /// adds to a spell's cost, in 0..1, exclusive of 0. Required, except on a reagent (default 0, which it may be).
     /// </summary>
     public float? CostShare { get; set; }
 
-    /// <summary>How complex the part is, 0 or more; the recipe's summed complexity feeds its fizzle chance. Required.</summary>
+    /// <summary>How complex the part is, 0 or more; the recipe's summed complexity feeds its fizzle chance. Required, except on a reagent (default 0).</summary>
     public float? Complexity { get; set; }
 
-    /// <summary>The part's tags, at least one, lowercase: what a staff tier allows (a part passes when any tag is allowed).</summary>
+    /// <summary>The part's tags, at least one, lowercase: what a staff tier allows (a part passes when any tag is allowed). A reagent carries none: its staff's sockets gate it.</summary>
     public string[]? Tags { get; set; }
 
-    /// <summary>Modifier or shape: the factor the part multiplies a spell's damage by; default 1.</summary>
+    /// <summary>Modifier, shape or reagent: the factor the part multiplies a spell's damage by; default 1.</summary>
     public float? DamageFactor { get; set; }
 
-    /// <summary>Modifier or shape: the factor the part multiplies a spell's range (bolt flight, beam reach) by; default 1.</summary>
+    /// <summary>Modifier, shape or reagent: the factor the part multiplies a spell's range (bolt flight, beam reach) by; default 1.</summary>
     public float? RangeFactor { get; set; }
 
-    /// <summary>Modifier or shape: the factor the part multiplies a spell's radius (aura, burst, chain reach) by; default 1.</summary>
+    /// <summary>Modifier, shape or reagent: the factor the part multiplies a spell's radius (aura, burst, chain reach) by; default 1.</summary>
     public float? RadiusFactor { get; set; }
 
-    /// <summary>Modifier or shape: the factor the part multiplies a bolt's flight speed by; default 1.</summary>
+    /// <summary>Modifier, shape or reagent: the factor the part multiplies a bolt's flight speed by; default 1.</summary>
     public float? SpeedFactor { get; set; }
+
+    /// <summary>Modifier, shape or reagent: the factor the part multiplies the element's status effect duration by; default 1.</summary>
+    public float? EffectFactor { get; set; }
+
+    /// <summary>Modifier or reagent: the factor the part multiplies the stage's mana cost by; default 1.</summary>
+    public float? CostFactor { get; set; }
+
+    /// <summary>Modifier or reagent: how many more mobs a chain trigger jumps to, 0 or more; default 0.</summary>
+    public int? ExtraTargets { get; set; }
+
+    /// <summary>Reagent only, required: the item (or block) the reagent is, spent when the spell is bound.</summary>
+    public string? Item { get; set; }
+
+    /// <summary>Reagent only: how many of <see cref="Item"/> one bind spends, 1 or more; default 1.</summary>
+    public int? Count { get; set; }
 
     /// <summary>
     /// The reach in blocks of an <c>aura</c> shape and of a <c>burst</c> or <c>chain</c> trigger, required on

@@ -23,6 +23,12 @@ public class SpellRecipeTests
     private static SpellPart Modifier(string name) => Part(SpellPartKind.Modifier, name);
     private static SpellPart Trigger(string name) => Part(SpellPartKind.Trigger, name);
 
+    private static SpellPart Reagent(string name, float? damage = null, float? cost = null, int? extraTargets = null) =>
+        SpellPartLoader.Compile(SpellPartKind.Reagent, name, new SpellPartDefinition
+        {
+            Item = name, DamageFactor = damage, CostFactor = cost, ExtraTargets = extraTargets
+        }, "test/" + name + ".json", itemId: _ => 1);
+
     private static SpellVerdict VerdictOf(params SpellPart[] parts) => new SpellRecipe(parts).Compile().Verdict;
 
     [Fact]
@@ -142,6 +148,36 @@ public class SpellRecipeTests
         Assert.Equal(forward.FizzleChance, backward.FizzleChance, 1e-5f);
         Assert.Equal(forward.DamageFactor, backward.DamageFactor, 1e-5f);
         Assert.Equal(forward.RangeFactor, backward.RangeFactor, 1e-5f);
+    }
+
+    [Fact]
+    public void ReagentsChangeTheNumbersWithoutNeedingATag()
+    {
+        var plain = new SpellRecipe([Element(), Shape(), Trigger("t")]).Compile(new HashSet<string> { "basic" });
+        var fed = new SpellRecipe([Element(), Shape(), Trigger("t"), Reagent("a", damage: 1.5f),
+            Reagent("b", cost: 0.5f, extraTargets: 2)]).Compile(new HashSet<string> { "basic" });
+
+        Assert.True(fed.IsValid);
+        Assert.Equal(plain.DamageFactor * 1.5f, fed.DamageFactor, 1e-5f);
+        Assert.Equal(plain.Cost * 0.5f, fed.Cost, 1e-4f);
+        Assert.Equal(plain.ExtraTargets + 2, fed.ExtraTargets);
+        Assert.Equal(plain.Complexity, fed.Complexity, 1e-5f);
+    }
+
+    [Fact]
+    public void ReagentsAreDistinctAndFitTheSockets()
+    {
+        SpellPart[] spell = [Element(), Shape()];
+        var reagents = new[] { Reagent("a"), Reagent("b"), Reagent("c") };
+
+        for (var sockets = 0; sockets <= reagents.Length; sockets++)
+        for (var used = 0; used <= reagents.Length; used++)
+        {
+            var verdict = new SpellRecipe(spell.Concat(reagents.Take(used))).Compile(reagentSockets: sockets).Verdict;
+            Assert.Equal(used <= sockets ? SpellVerdict.Valid : SpellVerdict.TooManyReagents, verdict);
+        }
+        Assert.Equal(SpellVerdict.DuplicateReagent,
+            new SpellRecipe([.. spell, Reagent("a"), Reagent("a")]).Compile().Verdict);
     }
 
     /// <summary>

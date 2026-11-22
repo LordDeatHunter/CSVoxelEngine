@@ -12,6 +12,9 @@ public static class SpellConfig
     /// <summary>The most stages a spell design may hold, whatever the staff: the cast stage plus its nested payloads.</summary>
     public const int MaxStages = 3;
 
+    /// <summary>The most reagent sockets a staff may offer per stage.</summary>
+    public const int MaxReagentSockets = 4;
+
     /// <summary>What each payload stage's cost is multiplied by once more per depth, so nesting is never free.</summary>
     public const float StageCostFactor = 1.25f;
 

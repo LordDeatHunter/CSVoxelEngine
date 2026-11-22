@@ -1,0 +1,4 @@
+{
+  // It spreads: auras, bursts and chains reach wider.
+  "name": "Slimeball", "item": "slimeball", "count": 2, "radiusFactor": 1.4
+}

@@ -91,7 +91,7 @@ internal sealed class SpellStages
         var normal = Vector3.Zero;
         if (flight == SpellFlight.HitMob)
         {
-            Hit(run, bolt.Element, bolt.HitMob!, SpellImpactRules.DamageFor(stats), bolt.Origin);
+            Hit(run, bolt.Element, stats, bolt.HitMob!, SpellImpactRules.DamageFor(stats), bolt.Origin);
         }
         else
         {
@@ -121,7 +121,7 @@ internal sealed class SpellStages
     // The element on the caster and around its feet; the trigger then fires from the caster's body
     private void DeliverSelf(SpellRun run, int stage, SpellPart element, Vector3 direction)
     {
-        ApplyToCaster(run.Caster, element);
+        ApplyToCaster(run.Caster, element, run.StatsOf(stage).EffectFactor);
         _blocks.ApplyAtFeet(element, Feet(run.Caster));
         OnHit(run, stage, BodyCenter(run.Caster), null, direction, Vector3.Zero);
     }
@@ -132,10 +132,11 @@ internal sealed class SpellStages
         _blocks.ApplyAround(element, center, radius);
         if (!_serverMode) SpellSparks.Ring(_debris, center, radius, SpellSparks.ColorOf(element));
 
-        var damage = SpellImpactRules.DamageFor(run.StatsOf(stage));
+        var stats = run.StatsOf(stage);
+        var damage = SpellImpactRules.DamageFor(stats);
         foreach (var mob in SpellTargeting.Within(_world.Mobs, center, radius))
         {
-            if (!Hit(run, element, mob, damage, center)) return;
+            if (!Hit(run, element, stats, mob, damage, center)) return;
             OnHit(run, stage, mob.Position, mob, DirectionTo(center, mob.Position, Vector3.UnitY), Vector3.Zero);
         }
     }
@@ -158,16 +159,16 @@ internal sealed class SpellStages
                 _blocks.ApplyAround(element, point, radius);
                 if (!_serverMode) SpellSparks.Ring(_debris, point, radius, color);
                 foreach (var mob in SpellTargeting.Within(_world.Mobs, point, radius, hitMob))
-                    if (!Hit(run, element, mob, SpellImpactRules.SecondaryDamageFor(stats), point)) return;
+                    if (!Hit(run, element, stats, mob, SpellImpactRules.SecondaryDamageFor(stats), point)) return;
                 break;
             }
             case SpellOnHit.Chain:
             {
                 var reached = SpellTargeting.Within(_world.Mobs, point, SpellImpactRules.RadiusFor(trigger, stats),
-                    hitMob, trigger.Targets);
+                    hitMob, trigger.Targets + stats.ExtraTargets);
                 foreach (var mob in reached)
                 {
-                    if (!Hit(run, element, mob, SpellImpactRules.SecondaryDamageFor(stats), point)) return;
+                    if (!Hit(run, element, stats, mob, SpellImpactRules.SecondaryDamageFor(stats), point)) return;
                     if (!_serverMode) SpellSparks.Line(_debris, point, mob.Position, color);
                 }
                 break;
@@ -185,36 +186,37 @@ internal sealed class SpellStages
         }
     }
 
-    // One mob hit of the cast: the strike and the element's status effect; false, doing nothing, once the budget is spent
-    private bool Hit(SpellRun run, SpellPart element, Mob mob, int damage, Vector3 from)
+    // One mob hit of the cast: the strike and the element's status effect, lasting by the stage's effect factor;
+    // false, doing nothing, once the budget is spent
+    private bool Hit(SpellRun run, SpellPart element, SpellStats stats, Mob mob, int damage, Vector3 from)
     {
         if (!run.TakeHit()) return false;
         _world.Strikes.StrikeMob(mob, damage, from, run.Caster.Health);
         if (element.Effect != null)
-            StatusEffects.Apply(mob, element.Effect);
+            StatusEffects.Apply(mob, element.Effect, stats.EffectFactor);
         return true;
     }
 
     // The caster as the immune-aware target it is: the local camera, a server's connected player, or
     // failing both its own pool with creative as the immunity
-    private void ApplyToCaster(PlayerContext caster, SpellPart element)
+    private void ApplyToCaster(PlayerContext caster, SpellPart element, float durationScale)
     {
         var effect = element.Effect;
         if (effect == null) return;
         if (caster.Camera != null)
         {
-            StatusEffects.Apply((IMobTarget)caster.Camera, effect);
+            StatusEffects.Apply((IMobTarget)caster.Camera, effect, durationScale);
             return;
         }
         var players = _world.ServerPlayers;
         for (var i = 0; i < players.Count; i++)
         {
             if (!ReferenceEquals(players[i].Context, caster)) continue;
-            StatusEffects.Apply(players[i], effect);
+            StatusEffects.Apply(players[i], effect, durationScale);
             return;
         }
         if (caster.Health != null)
-            StatusEffects.Apply(caster.Health, caster.IsCreative, effect);
+            StatusEffects.Apply(caster.Health, caster.IsCreative, effect, durationScale);
     }
 
     private static Vector3 Feet(PlayerContext caster) => caster.Eye - new Vector3(0f, Camera.EyeHeight, 0f);

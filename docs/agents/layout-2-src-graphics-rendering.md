@@ -176,6 +176,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       KnownSpellParts.cs       # the one known-part rule (creative, or Inventory.KnowsPart) the spell builder, the client
                                #   prediction and the server share; Learn (a scroll) and SizeMana (the pool max follows
                                #   the owned known count)
+      ReagentCost.cs           # GL-free: the reagent items a bind owes (only those new to the slot), CanPay and Pay
       SpellBoltPreview.cs      # GL-free: a casting client's own cosmetic bolts (SpellProjectile's flight and stop
                                #   test, sparks only; never strikes, applies or writes anything)
       SpellCast.cs             # what the effect hook receives: caster, staff, slot, design, stats, eye and aim

@@ -37,13 +37,13 @@ public sealed class SpellPart
     /// <summary>The name shown to the player.</summary>
     public string DisplayName { get; }
 
-    /// <summary>The share of the starting mana pool the part adds to a spell's cost, in 0..1, exclusive of 0.</summary>
+    /// <summary>The share of the starting mana pool the part adds to a spell's cost, in 0..1, exclusive of 0 (a reagent may add 0).</summary>
     public float CostShare { get; }
 
     /// <summary>The part's complexity, 0 or more; summed over a recipe it feeds the fizzle chance.</summary>
     public float Complexity { get; }
 
-    /// <summary>The part's tags; a staff allows the part when it allows any of them.</summary>
+    /// <summary>The part's tags; a staff allows the part when it allows any of them. Empty on a reagent, which no tag gates.</summary>
     public IReadOnlySet<string> Tags { get; }
 
     /// <summary>The factor the part multiplies a spell's damage by (1 for every part but a modifier that sets it).</summary>
@@ -79,6 +79,21 @@ public sealed class SpellPart
 
     /// <summary>The factor the part multiplies a bolt's flight speed by (1 unless a modifier or shape sets it).</summary>
     public float SpeedFactor { get; internal init; } = 1f;
+
+    /// <summary>The factor the part multiplies the element's status effect duration by (1 unless it sets one).</summary>
+    public float EffectFactor { get; internal init; } = 1f;
+
+    /// <summary>The factor the part multiplies its stage's mana cost by (1 unless a modifier or reagent sets it).</summary>
+    public float CostFactor { get; internal init; } = 1f;
+
+    /// <summary>How many more mobs the part lets a chain trigger jump to (0 unless a modifier or reagent sets it).</summary>
+    public int ExtraTargets { get; internal init; }
+
+    /// <summary>The item a reagent is, spent when its spell is bound; 0 for every other kind.</summary>
+    public ushort ItemId { get; internal init; }
+
+    /// <summary>How many of <see cref="ItemId"/> one bind spends; 0 for every other kind.</summary>
+    public int ItemCount { get; internal init; }
 
     /// <summary>The reach in blocks of an aura shape or of a burst or chain trigger; 0 for every other part.</summary>
     public float Radius { get; internal init; }

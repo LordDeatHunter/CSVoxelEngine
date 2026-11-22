@@ -19,6 +19,7 @@ public sealed class StaffItem : Item
         Slots = spec.StaffSlots;
         Tier = spec.StaffTier;
         MaxStages = spec.StaffStages;
+        ReagentSockets = spec.StaffReagents;
         AllowedTags = spec.StaffTags ?? new HashSet<string>(StringComparer.Ordinal);
     }
 
@@ -30,6 +31,9 @@ public sealed class StaffItem : Item
 
     /// <summary>The most stages a spell bound to the staff may hold (<see cref="SpellDesign.Compile"/>): 1 is a spell with no payload.</summary>
     public int MaxStages { get; }
+
+    /// <summary>How many reagents each stage of a spell bound to the staff may hold.</summary>
+    public int ReagentSockets { get; }
 
     /// <summary>The spell part tags the staff allows; a part passes when any of its tags is here.</summary>
     public IReadOnlySet<string> AllowedTags { get; }

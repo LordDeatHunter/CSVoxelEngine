@@ -14,8 +14,10 @@ namespace VoxelEngine.Content.Spells;
 /// <param name="RangeFactor">The product of the parts' range factors.</param>
 /// <param name="RadiusFactor">The product of the parts' radius factors (an aura's, a burst's and a chain's reach).</param>
 /// <param name="SpeedFactor">The product of the parts' speed factors (a bolt's flight speed).</param>
+/// <param name="EffectFactor">The product of the parts' effect factors (how long the element's status effect lasts).</param>
+/// <param name="ExtraTargets">The parts' summed extra chain targets.</param>
 public readonly record struct SpellStats(SpellVerdict Verdict, float Cost, float Complexity, float FizzleChance,
-    float DamageFactor, float RangeFactor, float RadiusFactor = 1f, float SpeedFactor = 1f)
+    float DamageFactor, float RangeFactor, float RadiusFactor = 1f, float SpeedFactor = 1f, float EffectFactor = 1f, int ExtraTargets = 0)
 {
     /// <summary>Whether the recipe may be cast.</summary>
     public bool IsValid => Verdict == SpellVerdict.Valid;

@@ -4,7 +4,7 @@ The spell part schema, what a cast does, and the status effect schema and rules.
 
 ### Spell part schema (`assets/data/spell/<kind>/<name>.json`)
 
-The folder is the part's kind (`element`, `shape`, `modifier`, `trigger`; `SpellPartKind`, folder name
+The folder is the part's kind (`element`, `shape`, `modifier`, `trigger`, `reagent`; `SpellPartKind`, folder name
 `SpellPart.FolderOf`), never a field. Parts are keyed `<kind>/<name>` (`SpellPart.Key`), so an element
 and a modifier may share a file name, and they take no content ids. A missing `spell/` folder or kind folder
 is no parts (no trigger ships); an unknown kind folder or a `.json` lying directly in `spell/` is an error
@@ -16,13 +16,18 @@ naming it, and every part error names its file. `SpellPartLoader` (`Content/Spel
 | field | default | meaning |
 |---|---|---|
 | `name` | file name | display name |
-| `costShare` | required | the share of `ManaConfig.StartMax` the part adds to a spell's cost, in 0..1, exclusive of 0 |
-| `complexity` | required | 0 or more; summed over a recipe it feeds the fizzle chance |
-| `tags` | required | at least one non-blank, distinct, lowercase tag (compared ordinally): what a staff tier allows (MG-3). Their own namespace, unrelated to the item tool tags in `data/tags` |
-| `damageFactor` | 1 | modifier or shape, finite and > 0: multiplies the stage's damage |
-| `rangeFactor` | 1 | modifier or shape, finite and > 0: multiplies the stage's range (bolt flight, beam reach) |
-| `radiusFactor` | 1 | modifier or shape, finite and > 0: multiplies the stage's radius (an aura's, a burst's and a chain's reach, `SpellImpactRules.RadiusFor`) |
-| `speedFactor` | 1 | modifier or shape, finite and > 0: multiplies a bolt's flight speed (`orb` is a slow, heavy bolt by data alone) |
+| `costShare` | required | the share of `ManaConfig.StartMax` the part adds to a spell's cost, in 0..1, exclusive of 0 (a reagent may leave it out: 0) |
+| `complexity` | required | 0 or more; summed over a recipe it feeds the fizzle chance (a reagent may leave it out: 0) |
+| `tags` | required | at least one non-blank, distinct, lowercase tag (compared ordinally): what a staff tier allows (MG-3). Their own namespace, unrelated to the item tool tags in `data/tags`. A reagent must list none: the staff's sockets gate it |
+| `damageFactor` | 1 | modifier, shape or reagent, finite and > 0: multiplies the stage's damage |
+| `rangeFactor` | 1 | modifier, shape or reagent, finite and > 0: multiplies the stage's range (bolt flight, beam reach) |
+| `radiusFactor` | 1 | modifier, shape or reagent, finite and > 0: multiplies the stage's radius (an aura's, a burst's and a chain's reach, `SpellImpactRules.RadiusFor`) |
+| `speedFactor` | 1 | modifier, shape or reagent, finite and > 0: multiplies a bolt's flight speed (`orb` is a slow, heavy bolt by data alone) |
+| `effectFactor` | 1 | modifier, shape or reagent, finite and > 0: multiplies how long the element's status effect lasts (the `durationScale` of `StatusEffects.Apply`) |
+| `costFactor` | 1 | modifier or reagent, finite and > 0: multiplies the stage's mana cost |
+| `extraTargets` | 0 | modifier or reagent, 0 or more: how many more mobs a chain trigger jumps to |
+| `item` | required on a reagent | reagent only: the item or block the reagent is (`SpellPart.ItemId`), spent when its spell is bound; an unknown name, or an `item` on another kind, is refused naming the file |
+| `count` | 1 | reagent only, 1 or more: how many of `item` one bind spends (`SpellPart.ItemCount`) |
 | `radius` | none | the reach in blocks of an `aura` shape and of a `burst` or `chain` trigger: required and > 0 on those, refused on every other part |
 | `onHit` | required on a trigger | trigger only (`SpellPart.OnHit`, a `SpellOnHit`): what happens where the stage lands. `burst` hits every other mob within `radius` and converts the cells around; `chain` jumps to the nearest `targets` other mobs within `radius`; `payload` casts the design's next stage from the landing. Anything else, a missing one on a trigger or one on another kind is refused naming the file |
 | `targets` | none | a `chain` trigger only, required, 1 or more: how many other mobs the hit jumps to |
@@ -33,10 +38,11 @@ naming it, and every part error names its file. `SpellPartLoader` (`Content/Spel
 
 `SpellRecipe` (a flat list of parts) compiles through `Compile(allowedTags)` to a `SpellStats`, GL-free
 and pure (no roll, no registry read). The verdict (`SpellVerdict`) checks, in order: exactly one
-element, exactly one shape, at most one trigger, no modifier twice, and, when a tag set is given (the
-staff's), every part allowed by it — a part passes when **any** of its tags is in the set. `Cost` is
-`ManaConfig.StartMax` times the summed `costShare` (the unit `PlayerMana.TrySpend` takes), so every
-added part raises it; `FizzleChance` is `SpellRecipe.FizzleChanceFor` of the summed complexity: 0 up to
+element, exactly one shape, at most one trigger, no modifier twice, no reagent twice, at most
+`reagentSockets` reagents (the staff's), and, when a tag set is given (the staff's), every part but a
+reagent allowed by it — a part passes when **any** of its tags is in the set. `Cost` is
+`ManaConfig.StartMax` times the summed `costShare` times the parts' `costFactor`s (the unit
+`PlayerMana.TrySpend` takes), so every added part with a share raises it; `FizzleChance` is `SpellRecipe.FizzleChanceFor` of the summed complexity: 0 up to
 `SpellConfig.FizzleFreeComplexity`, then `FizzleChancePerComplexity` a unit, capped at
 `FizzleMaxChance` — a chance only, the roll belongs to the cast (`SpellCaster`, rules in `Magic/CastRisk`: a fizzle fires no effect and backfires on the caster). `DamageFactor` and
 `RangeFactor` are the products of the parts' factors. Every number is computed even for an invalid
@@ -59,6 +65,18 @@ first broken link, else `TooManyStages` past the staff's `stages` (`StaffItem.Ma
 `SpellConfig.MaxStages`); the cost sums the stages, each deeper one multiplied once more by
 `StageCostFactor`, and the complexity sums them plus `StageComplexity` per payload stage, so nesting never
 makes a spell cheaper or safer. The factors it returns are the first stage's. `SpellDesignTests`.
+
+**Reagents.** A reagent (`assets/data/spell/reagent/<name>.json`) is a part that is an item: it sits in a
+stage's recipe like a modifier and multiplies that stage's numbers, but it is never learned
+(`KnownSpellParts.Knows` passes every reagent) and no tag gates it; a staff's `reagents` field
+(`StaffItem.ReagentSockets`, 0..`SpellConfig.MaxReagentSockets`: wooden 1, crystal 3) says how many each
+stage takes. It is paid for **once, when it enters a slot**: `HeldStaff.TryBind` (the table's prediction
+and the server's rule alike) works out `ReagentCost.Owed`, every reagent of the new design not matched one
+for one by a reagent of the slot's bound spell, refuses the bind when the inventory does not hold the
+items, and spends them on success. A rebind that keeps a reagent pays nothing more, clearing a slot
+refunds nothing, and creative pays nothing. Shipped: `crow_feather` (speed, range), `slimeball` (radius),
+`crystal` (damage), `spider_silk` (+1 chain target), `ember_shard` (effect duration), `jellyfish_gel`
+(cost), `cloud_shard` (range). `ReagentCostTests`, `SpellRecipeTests`.
 
 **What a cast does (MG-5).** `Magic/SpellEffects` (owned by `World`, built only where the world is
 authoritative, so never on a client) is the `World.SpellEffect` hook: it starts a `SpellRun` (the caster,

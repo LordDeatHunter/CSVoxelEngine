@@ -24,6 +24,12 @@ public enum SpellVerdict
     /// <summary>The recipe holds the same modifier twice.</summary>
     DuplicateModifier,
 
+    /// <summary>The recipe holds the same reagent twice.</summary>
+    DuplicateReagent,
+
+    /// <summary>The recipe holds more reagents than the staff has sockets.</summary>
+    TooManyReagents,
+
     /// <summary>A part's tags are all outside the allowed set (the staff tier forbids it).</summary>
     DisallowedPart,
 

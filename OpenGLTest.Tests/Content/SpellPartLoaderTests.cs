@@ -101,6 +101,16 @@ public class SpellPartLoaderTests
     [InlineData("trigger", """{ "costShare": 0.1, "complexity": 1, "tags": ["basic"], "onHit": "burst", "radius": 4, "targets": 2 }""")]
     [InlineData("modifier", """{ "costShare": 0.1, "complexity": 1, "tags": ["basic"], "onHit": "burst" }""")]
     [InlineData("shape", """{ "costShare": 0.1, "complexity": 1, "tags": ["basic"], "delivery": "aura" }""")]
+    [InlineData("reagent", """{ }""")]
+    [InlineData("reagent", """{ "item": "no_such_item" }""")]
+    [InlineData("reagent", """{ "item": "known", "count": 0 }""")]
+    [InlineData("reagent", """{ "item": "known", "tags": ["basic"] }""")]
+    [InlineData("reagent", """{ "item": "known", "costShare": -0.1 }""")]
+    [InlineData("reagent", """{ "item": "known", "delivery": "self" }""")]
+    [InlineData("modifier", """{ "costShare": 0.1, "complexity": 1, "tags": ["basic"], "item": "known" }""")]
+    [InlineData("shape", """{ "costShare": 0.1, "complexity": 1, "tags": ["basic"], "costFactor": 0.5 }""")]
+    [InlineData("element", """{ "costShare": 0.1, "complexity": 1, "tags": ["basic"], "extraTargets": 1 }""")]
+    [InlineData("modifier", """{ "costShare": 0.1, "complexity": 1, "tags": ["basic"], "extraTargets": -1 }""")]
     [InlineData("shape", """{ "costShare": 0.1, "complexity": 1, "tags": ["basic"], "delivery": "beam", "radius": 3 }""")]
     [InlineData("shape", """{ "costShare": 0.1, "complexity": 1, "tags": ["basic"], "delivery": "aura", "radius": 0 }""")]
     [InlineData("modifier", """{ "costShare": 0.1, "complexity": 1, "tags": ["basic"], "damageFactor": 0 }""")]
@@ -112,7 +122,8 @@ public class SpellPartLoaderTests
     public void InvalidPartNamesItsFile(string kindFolder, string json) => InTempDir(dir =>
     {
         var path = WritePart(dir, kindFolder, "bad", json);
-        Assert.Contains(path, Assert.Throws<InvalidOperationException>(() => SpellPartLoader.ReadParts(dir, KnownEffect)).Message);
+        Assert.Contains(path, Assert.Throws<InvalidOperationException>(
+            () => SpellPartLoader.ReadParts(dir, KnownEffect, itemId: name => name == "known" ? (ushort)1 : null)).Message);
     });
 
     /// <summary>The effect lookup the temp-folder cases are checked against: only <c>known</c> exists.</summary>

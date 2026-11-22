@@ -1,0 +1,4 @@
+{
+  // A focus: the stage hits harder.
+  "name": "Crystal", "item": "crystal_block", "count": 1, "damageFactor": 1.3
+}

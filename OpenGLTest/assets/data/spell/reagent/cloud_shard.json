@@ -1,0 +1,4 @@
+{
+  // Weightless: the stage reaches much farther.
+  "name": "Cloud Shard", "item": "cloud_shard", "count": 1, "rangeFactor": 1.5
+}

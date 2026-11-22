@@ -1,0 +1,4 @@
+{
+  // A conductor: the stage costs less mana.
+  "name": "Jellyfish Gel", "item": "jellyfish_gel", "count": 1, "costFactor": 0.8
+}

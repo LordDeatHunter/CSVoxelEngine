@@ -7,8 +7,9 @@ namespace VoxelEngine.Magic;
 
 /// <summary>
 /// The one known-part rule the spell builder UI, the client's bind prediction and the server's
-/// <see cref="Networking.ServerSide.InventoryIntentRules"/> share: creative knows every part, otherwise
-/// the inventory's learned, saved set decides (<see cref="Inventory.KnowsPart"/>). Every change to that
+/// <see cref="Networking.ServerSide.InventoryIntentRules"/> share: creative knows every part, a reagent is
+/// never learned (holding its item is what it takes, <see cref="ReagentCost"/>), otherwise the inventory's
+/// learned, saved set decides (<see cref="Inventory.KnowsPart"/>). Every change to that
 /// set goes through <see cref="Learn"/> (or a restore followed by <see cref="SizeMana"/>), so the mana
 /// pool always follows the owned count.
 /// </summary>
@@ -16,7 +17,7 @@ internal static class KnownSpellParts
 {
     /// <summary>Whether a player with <paramref name="inventory"/> may use <paramref name="part"/>.</summary>
     public static bool Knows(Inventory inventory, SpellPart part, bool creative) =>
-        creative || inventory.KnowsPart(part.Key);
+        creative || part.Kind == SpellPartKind.Reagent || inventory.KnowsPart(part.Key);
 
     /// <summary>
     /// Teaches <paramref name="keys"/> to <paramref name="inventory"/> and, when something was new and a

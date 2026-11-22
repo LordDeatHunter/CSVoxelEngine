@@ -47,8 +47,9 @@ internal static class HeldStaff
     /// Binds the design <paramref name="keys"/> spell (<see cref="SpellDesign.Keys"/>) into
     /// <paramref name="slot"/> of the held staff. False, changing nothing, without a staff in hand, for no
     /// keys, a key this run does not know, a part the player does not know (<see cref="KnownSpellParts"/>;
-    /// creative knows every part), or a design <see cref="StaffBinding.TryBind"/> refuses (slot range, the
-    /// staff's tags and stage limit, validity).
+    /// creative knows every part), reagent items the inventory does not hold (<see cref="ReagentCost"/>; free
+    /// in creative), or a design <see cref="StaffBinding.TryBind"/> refuses (slot range, the staff's tags,
+    /// stage limit and sockets, validity). A bind spends the reagents that are new to the slot.
     /// </summary>
     public static bool TryBind(Inventory inventory, int slot, IReadOnlyList<string> keys, bool creative)
     {
@@ -56,7 +57,16 @@ internal static class HeldStaff
         if (!SpellDesign.TryParse(keys, out var design, out _)) return false;
         foreach (var part in design.AllParts)
             if (!KnownSpellParts.Knows(inventory, part, creative)) return false;
-        if (!StaffBinding.TryBind(staff, stack.Get<StaffComponent>(), slot, design, out var result, out _)) return false;
+
+        var component = stack.Get<StaffComponent>();
+        var bound = SpellDesign.TryParse(component.PartsAt(slot), out var current, out _) && component.IsBound(slot)
+            ? current
+            : null;
+        var owed = ReagentCost.Owed(design, bound);
+        if (!creative && !ReagentCost.CanPay(inventory, owed)) return false;
+        if (!StaffBinding.TryBind(staff, component, slot, design, out var result, out _)) return false;
+
+        if (!creative) ReagentCost.Pay(inventory, owed);
         stack.Set(result);
         return true;
     }

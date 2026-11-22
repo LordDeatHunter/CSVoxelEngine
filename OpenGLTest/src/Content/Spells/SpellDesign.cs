@@ -86,10 +86,11 @@ public sealed class SpellDesign
     /// <paramref name="maxStages"/>. The cost sums the stages, each deeper one multiplied once more by
     /// <see cref="SpellConfig.StageCostFactor"/>; the complexity sums them plus
     /// <see cref="SpellConfig.StageComplexity"/> per payload stage, so a deeper design never costs or
-    /// fizzles less. The factors are the first stage's (each stage's own come from
-    /// <see cref="SpellRecipe.Compile"/>).
+    /// fizzles less. Each stage may hold up to <paramref name="reagentSockets"/> reagents. The factors are
+    /// the first stage's (each stage's own come from <see cref="SpellRecipe.Compile"/>).
     /// </summary>
-    public SpellStats Compile(IReadOnlySet<string>? allowedTags = null, int maxStages = SpellConfig.MaxStages)
+    public SpellStats Compile(IReadOnlySet<string>? allowedTags = null, int maxStages = SpellConfig.MaxStages,
+        int reagentSockets = int.MaxValue)
     {
         var verdict = SpellVerdict.Valid;
         float cost = 0f, complexity = 0f, depthFactor = 1f;
@@ -97,7 +98,7 @@ public sealed class SpellDesign
 
         for (var i = 0; i < _stages.Length; i++)
         {
-            var stats = _stages[i].Compile(allowedTags);
+            var stats = _stages[i].Compile(allowedTags, reagentSockets);
             if (i == 0) first = stats;
             cost += stats.Cost * depthFactor;
             complexity += stats.Complexity + (i > 0 ? SpellConfig.StageComplexity : 0f);
@@ -115,7 +116,9 @@ public sealed class SpellDesign
         if (verdict == SpellVerdict.Valid && _stages.Length > Math.Min(maxStages, SpellConfig.MaxStages))
             verdict = SpellVerdict.TooManyStages;
 
-        return new SpellStats(verdict, cost, complexity, SpellRecipe.FizzleChanceFor(complexity), first.DamageFactor,
-            first.RangeFactor, first.RadiusFactor, first.SpeedFactor);
+        return first with
+        {
+            Verdict = verdict, Cost = cost, Complexity = complexity, FizzleChance = SpellRecipe.FizzleChanceFor(complexity),
+        };
     }
 }

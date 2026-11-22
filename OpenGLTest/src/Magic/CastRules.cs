@@ -31,7 +31,7 @@ internal static class CastRules
         if (!SpellDesign.TryParse(component.PartsAt(slot), out var parsed, out _)) return CastVerdict.UnknownPart;
 
         design = parsed;
-        stats = parsed.Compile(staff.AllowedTags, staff.MaxStages);
+        stats = parsed.Compile(staff.AllowedTags, staff.MaxStages, staff.ReagentSockets);
         return !stats.IsValid || !float.IsFinite(stats.Cost) ? CastVerdict.InvalidRecipe : CastVerdict.Cast;
     }
 

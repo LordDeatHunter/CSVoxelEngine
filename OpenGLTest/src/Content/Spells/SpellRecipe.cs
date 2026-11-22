@@ -5,8 +5,8 @@ using System.Linq;
 namespace VoxelEngine.Content.Spells;
 
 /// <summary>
-/// A spell as the builder assembles it: one element, one shape, any distinct modifiers and at most one
-/// trigger. <see cref="Compile"/> turns it into a cost, a validity verdict, a fizzle chance and the effect
+/// One stage of a spell as the builder assembles it: one element, one shape, any distinct modifiers, at most
+/// one trigger and distinct reagents up to the staff's sockets. <see cref="Compile"/> turns it into a cost, a validity verdict, a fizzle chance and the effect
 /// factors. Everything comes from the parts' data: no rule here ever switches on a part's name, so a new
 /// part is a JSON file. The numbers are computed even for an invalid recipe, so the builder can show them
 /// while the player is still assembling it.
@@ -43,14 +43,16 @@ public sealed class SpellRecipe
 
     /// <summary>
     /// Compiles the recipe. Pure: no roll, no registry read. The verdict checks, in order: exactly one
-    /// element, exactly one shape, at most one trigger, no modifier twice, and (when
-    /// <paramref name="allowedTags"/> is given, the staff's set) every part allowed by it.
+    /// element, exactly one shape, at most one trigger, no modifier twice, no reagent twice, at most
+    /// <paramref name="reagentSockets"/> reagents, and (when <paramref name="allowedTags"/> is given, the
+    /// staff's set) every part but a reagent allowed by it. The cost is the summed shares times the parts'
+    /// cost factors.
     /// </summary>
-    public SpellStats Compile(IReadOnlySet<string>? allowedTags = null)
+    public SpellStats Compile(IReadOnlySet<string>? allowedTags = null, int reagentSockets = int.MaxValue)
     {
-        float shareSum = 0f, complexity = 0f, damage = 1f, range = 1f, radius = 1f, speed = 1f;
-        int elements = 0, shapes = 0, triggers = 0;
-        bool duplicate = false, disallowed = false;
+        float shareSum = 0f, complexity = 0f, damage = 1f, range = 1f, radius = 1f, speed = 1f, effect = 1f, cost = 1f;
+        int elements = 0, shapes = 0, triggers = 0, reagents = 0, extraTargets = 0;
+        bool duplicate = false, duplicateReagent = false, disallowed = false;
 
         for (int i = 0; i < _parts.Length; i++)
         {
@@ -61,11 +63,23 @@ public sealed class SpellRecipe
             range *= part.RangeFactor;
             radius *= part.RadiusFactor;
             speed *= part.SpeedFactor;
+            effect *= part.EffectFactor;
+            cost *= part.CostFactor;
+            extraTargets += part.ExtraTargets;
 
-            if (part.Kind == SpellPartKind.Element) elements++;
-            else if (part.Kind == SpellPartKind.Shape) shapes++;
-            else if (part.Kind == SpellPartKind.Trigger) triggers++;
-            else if (RepeatsEarlierModifier(i)) duplicate = true;
+            switch (part.Kind)
+            {
+                case SpellPartKind.Element: elements++; break;
+                case SpellPartKind.Shape: shapes++; break;
+                case SpellPartKind.Trigger: triggers++; break;
+                case SpellPartKind.Reagent:
+                    reagents++;
+                    if (RepeatsEarlier(i)) duplicateReagent = true;
+                    continue;
+                default:
+                    if (RepeatsEarlier(i)) duplicate = true;
+                    break;
+            }
 
             if (allowedTags != null && !part.IsAllowedBy(allowedTags)) disallowed = true;
         }
@@ -76,20 +90,22 @@ public sealed class SpellRecipe
             : shapes > 1 ? SpellVerdict.TooManyShapes
             : triggers > 1 ? SpellVerdict.TooManyTriggers
             : duplicate ? SpellVerdict.DuplicateModifier
+            : duplicateReagent ? SpellVerdict.DuplicateReagent
+            : reagents > reagentSockets ? SpellVerdict.TooManyReagents
             : disallowed ? SpellVerdict.DisallowedPart
             : SpellVerdict.Valid;
 
-        return new SpellStats(verdict, ManaConfig.StartMax * shareSum, complexity, FizzleChanceFor(complexity),
-            damage, range, radius, speed);
+        return new SpellStats(verdict, ManaConfig.StartMax * shareSum * cost, complexity, FizzleChanceFor(complexity),
+            damage, range, radius, speed, effect, extraTargets);
     }
 
-    /// <summary>Whether the modifier at <paramref name="index"/> has the key of a modifier before it.</summary>
-    private bool RepeatsEarlierModifier(int index)
+    /// <summary>Whether the part at <paramref name="index"/> has the key (so the kind and name) of a part before it.</summary>
+    private bool RepeatsEarlier(int index)
     {
         var key = _parts[index].Key;
         for (int j = 0; j < index; j++)
         {
-            if (_parts[j].Kind == SpellPartKind.Modifier && _parts[j].Key == key) return true;
+            if (_parts[j].Key == key) return true;
         }
         return false;
     }

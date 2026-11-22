@@ -178,6 +178,9 @@ public sealed class ItemDefinition
 
         /// <summary>The most stages a spell bound to it may hold, 1..<see cref="SpellConfig.MaxStages"/>; default 1 (no payload).</summary>
         public int? Stages { get; set; }
+
+        /// <summary>How many reagents each stage of a spell bound to it may hold, 0..<see cref="SpellConfig.MaxReagentSockets"/>; default 0.</summary>
+        public int? Reagents { get; set; }
     }
 
     /// <summary>Rarity name (<c>common</c> to <c>legendary</c>); omitted means common.</summary>

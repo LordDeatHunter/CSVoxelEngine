@@ -1,0 +1,4 @@
+{
+  // A thread to one more target: a chain jumps once more.
+  "name": "Spider Silk", "item": "spider_silk", "count": 2, "extraTargets": 1
+}
