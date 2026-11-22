@@ -21,7 +21,8 @@ namespace VoxelEngine.App;
 /// station's reach or the stack running out. Connected to a server, a pick is predicted here and sent as a
 /// <see cref="NetIntentKind.Forge"/> intent; the server's station broadcast is the truth. The same list lists a
 /// smeltery's molten metals (<see cref="OpenMetals"/>, an empty hand's <see cref="RightClickOutcome.MetalList"/>), where a
-/// card picks the metal its faucets pour (<see cref="NetIntentKind.SelectMetal"/> when connected). Owned by
+/// card picks the metal its faucets pour (<see cref="NetIntentKind.SelectMetal"/> when connected) and leaves the list
+/// up. Owned by
 /// <see cref="GameplayInput"/>; main thread only.
 /// </summary>
 internal sealed class ForgeInput
@@ -80,7 +81,7 @@ internal sealed class ForgeInput
         var center = new Vector3(x + 0.5f, y + 0.5f, z + 0.5f);
         if (View.Kind == ForgeListKind.Metals)
         {
-            UpdateMetals(w, center);
+            UpdateMetals(w, new Vector3(x, y, z), center);
             return;
         }
         // The reach is measured to the face the ray hits; the center may lie up to a block's half-diagonal further
@@ -96,11 +97,13 @@ internal sealed class ForgeInput
         View.Hover = inputManager.Mouse is { } mouse ? renderManager.Ui.ToCanvas(mouse.Position) : null;
     }
 
-    // The metal list closes once the smeltery is gone, a thing is taken in hand or the player left its reach
-    private void UpdateMetals(World w, Vector3 center)
+    // The metal list closes once the smeltery is gone, a thing is taken in hand or the player left its reach. The
+    // smeltery is looked up by the clicked cell itself: its center truncated back to ints lands one cell off at a
+    // negative coordinate, outside an edge cell, which closed the list the frame it opened and snapped the look
+    private void UpdateMetals(World w, Vector3 cell, Vector3 center)
     {
         if (!w.IsPlaying || w.Inventory.HeldItem != null
-            || !w.Interactions.Smeltery.SmelteryAt(center, out var anchor)
+            || !w.Interactions.Smeltery.SmelteryAt(cell, out var anchor)
             || w.Kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z) is not { } furnace
             || Vector3.Distance(w.Camera.Position, center) > World.InteractionReach + 1f)
         {
@@ -156,7 +159,8 @@ internal sealed class ForgeInput
         Close();
     }
 
-    // Picks the metal the smeltery's faucets pour: locally, and connected, predicted here and sent for the server
+    // Picks the metal the smeltery's faucets pour: locally, and connected, predicted here and sent for the server. The
+    // list stays up, its picked card marked, so another metal can be picked or CLOSE pressed
     private void PickMetal(World w, byte materialId)
     {
         var (x, y, z) = View.Cell;
@@ -166,7 +170,6 @@ internal sealed class ForgeInput
             w.RaiseIntent(WorldIntent.SelectMetal(w.Camera.Position, w.Camera.LastAimDirection, cell, materialId));
         var name = ContentRegistry.MoltenMaterialById(materialId)?.MetalName ?? "metal";
         w.Toast.Show($"The faucet pours {name}");
-        Close();
     }
 
     private void Capture(World w, bool open)
