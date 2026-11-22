@@ -589,7 +589,8 @@ OpenGLTest/
                                #   FireWisp (flame spirit leashed to the lava it rose from: casts firebolts at trespassers, friendly to the wisp charm's wearer),
                                #   CorpseBloom (rooted jungle ambusher: poison burst and a lingering cloud), Centipede (jungle hunter: its head crawls every surface on a CrawlDrive, bites with venom),
                                #   CentipedeRig (the model's joints front to back and their link lengths), CentipedeSpine (its body chain: the joints trail the head's path round turns and up walls),
-                               #   AquaticAnimal (a swimmer: kept under the surface, beached it flops and suffocates; posture bits), Fish (cod, salmon, tuna: a school, darts from a threat), Shark (charges and bites), Jellyfish (drifts, stings what touches it)
+                               #   AquaticAnimal (a swimmer: kept under the surface, beached it flops and suffocates; posture bits), Fish (cod, salmon, tuna: a school, darts from a threat), Shark (charges and bites), Jellyfish (drifts, stings what touches it),
+                               #   SkyJellyfish (the sky islands' giant: glides down, pulses itself back up, carries whoever stands on its bell)
         SkyMob.cs              # abstract sky mob (a RealmMob): the zone tier it spawned in and its tier-scaled pool
         Galeraptor.cs          # the diving flyer: FlightTuning, the hover over its target, the dive clip's impact event
         Cloudgolem.cs          # the ground bruiser: walk with ledge caution, the slam clip's impact event, the shockwave

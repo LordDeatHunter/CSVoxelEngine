@@ -505,4 +505,49 @@ public static class WildlifeConfig
     public const float JellyfishStingCooldownSeconds = 2.5f;
     public const float JellyfishKnockbackSpeed = 1.5f;
     public const float JellyfishKnockbackLift = 0.5f;
+
+    // --- Sky jellyfish (SkyJellyfish, WildlifeManager) ---
+    // A cloud-white giant of the sky islands, twice a player's height, that harms nobody and carries whoever
+    // stands on its bell (its entity file's "platform" flag). It never holds a height. It glides: it sinks at
+    // SkyJellySinkSpeed (eased in by SkyJellySettleGravity) while it drifts at SkyJellyDriftSpeed toward its
+    // wander point, kept within SkyJellyRoamRadiusBlocks of where it spawned. Once it has sunk below where it is
+    // headed, or SkyJellyGlideMin..MaxSeconds have passed, it pulses: at the pulse clip's thrust event its
+    // tentacles throw it upward at SkyJellyThrustSpeed, which SkyJellyThrustDrag wears down to a slow float up at
+    // SkyJellyRiseSpeed that lasts SkyJellyFloatMin..MaxSeconds before the next glide. It stays between
+    // SkyJellyRoamDropBlocks under and SkyJellyRoamRiseBlocks over its spawn height (under the band it pulses at
+    // once, over it it only glides), and SkyJellyHoverMin..MaxBlocks over any ground under it. A blow makes it
+    // pulse away at once. A sky turn of the wildlife spawner (a player in the sky band) raises one
+    // SkyJellySpawnLiftMin..MaxBlocks over an island top found like a sky mob's, unless SkyJellyMaxNearby of them
+    // already drift within SkyJellyCrowdRadiusBlocks of that player (the spawn ring plus the roam radius, so every
+    // one raised around a standing player keeps counting).
+    public const float SkyJellyHeight = 3.75f;
+    public const float SkyJellyHalfExtent = 0.75f;
+    public const float SkyJellyShoveSpeed = 0.3f;
+    public const float SkyJellyDriftSpeed = 0.9f;
+    public const float SkyJellyVerticalSpeed = 1.2f;
+    public const float SkyJellyAcceleration = 0.9f;
+    public const float SkyJellyHoverMinBlocks = 3f;
+    public const float SkyJellyHoverMaxBlocks = 14f;
+    public const float SkyJellyMinClearanceBlocks = 1f;
+    public const float SkyJellySinkSpeed = 0.45f;
+    public const float SkyJellySettleGravity = 0.6f;
+    public const float SkyJellyRiseSpeed = 0.5f;
+    public const float SkyJellyThrustSpeed = 5f;
+    public const float SkyJellyThrustDrag = 5f;
+    public const float SkyJellyFloatMinSeconds = 3f;
+    public const float SkyJellyFloatMaxSeconds = 7f;
+    public const float SkyJellyGlideMinSeconds = 8f;
+    public const float SkyJellyGlideMaxSeconds = 16f;
+    public const float SkyJellyRoamDropBlocks = 6f;
+    public const float SkyJellyRoamRiseBlocks = 10f;
+    public const float SkyJellyRoamRadiusBlocks = 28f;
+    public const float SkyJellySpawnMinRadiusBlocks = 20f;
+    public const float SkyJellySpawnMaxRadiusBlocks = 64f;
+    public const int SkyJellySpawnTries = 16;
+    public const int SkyJellySpawnSearchHalfHeight = 24;
+    public const int SkyJellySpawnScanDepth = 24;
+    public const float SkyJellySpawnLiftMinBlocks = 4f;
+    public const float SkyJellySpawnLiftMaxBlocks = 12f;
+    public const int SkyJellyMaxNearby = 3;
+    public const float SkyJellyCrowdRadiusBlocks = SkyJellySpawnMaxRadiusBlocks + SkyJellyRoamRadiusBlocks + 4f;
 }

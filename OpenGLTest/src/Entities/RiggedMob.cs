@@ -376,15 +376,21 @@ public abstract class RiggedMob : Mob
         LeanIntoFlight(deltaTime);
     }
 
+    /// <summary>Whether a flyer of this kind pitches into its climb and banks into its turn
+    /// (<see cref="BodyEffect"/>). True by default; a body that stays level (a sky jellyfish, whose bell is stood
+    /// on) answers false.</summary>
+    protected virtual bool LeansIntoFlight => true;
+
     // A flyer's pitch (nose up in a climb, forward into its speed) and bank (into the turn)
     private void LeanIntoFlight(float deltaTime)
     {
         var along = Vector3.Dot(_velocity, Forward);
         var side = Vector3.Dot(_velocity, Right);
+        var level = IsDying || !LeansIntoFlight;
         var pitch = Math.Clamp(along * LeanPerSpeed - _velocity.Y * ClimbPitchPerSpeed, -MaxFlightPitch, MaxFlightPitch);
         var bank = Math.Clamp(-side * BankPerSpeed, -MaxBank, MaxBank);
-        _lean = MathUtils.Damp(_lean, IsDying ? 0f : pitch, FlightLeanRate, deltaTime);
-        _bank = MathUtils.Damp(_bank, IsDying ? 0f : bank, FlightLeanRate, deltaTime);
+        _lean = MathUtils.Damp(_lean, level ? 0f : pitch, FlightLeanRate, deltaTime);
+        _bank = MathUtils.Damp(_bank, level ? 0f : bank, FlightLeanRate, deltaTime);
     }
 
     /// <summary>

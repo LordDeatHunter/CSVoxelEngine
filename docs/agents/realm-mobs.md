@@ -150,8 +150,9 @@ Both models, their skins and the `cloud_shard` sprite come from `tools/generate-
   frost highland island in a zone core.
 - A client's mirror plays the dive and the slam with the server (see "A mirror's attack clip" under "Hell
   mobs").
-- Known gaps: the slam's shockwave hits players only (no mobs, no blocks); `cloud_shard` has no use yet; the overworld ring spawners still spawn on the ground far below a
-  player standing on an island.
+- Known gaps: the slam's shockwave hits players only (no mobs, no blocks); `cloud_shard` has no use yet; the overworld's hostile ring spawners still spawn on the ground far below a
+  player standing on an island (the wildlife spawner does not: its turn there raises a sky jellyfish, see
+  "Sky jellyfish" in `entities.md`).
 
 ### Cave mobs
 

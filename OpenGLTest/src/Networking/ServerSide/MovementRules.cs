@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Entities;
 using VoxelEngine.Player;
 
 namespace VoxelEngine.Networking.ServerSide;
@@ -61,9 +63,12 @@ public static class MovementRules
     /// <paramref name="state"/> carries the hover time across calls.
     /// <paramref name="airJumps"/> is how many air jumps the player's worn gear
     /// grants per airtime (the cloud boots: 1), each widening the budget by one jump's climb.
+    /// <paramref name="platforms"/> are the live mobs: a body one of them may be holding
+    /// (<see cref="MobPlatforms.Supports"/>, a sky jellyfish's bell) stands, so it neither hovers nor spends
+    /// its rise budget while the mob lifts it.
     /// </summary>
     public static MoveVerdict Judge(Vector3 from, Vector3 to, double delta, bool flying, ChunkManager chunks,
-        MovementState state, out Vector3 accepted, int airJumps = 0)
+        MovementState state, out Vector3 accepted, int airJumps = 0, IReadOnlyList<Mob>? platforms = null)
     {
         state.TickLiftCredit(delta);
         var verdict = NetValidation.AcceptMove(from, to, delta, NetworkConfig.NetMaxMoveBlocksPerSecond,
@@ -102,7 +107,8 @@ public static class MovementRules
             return MoveVerdict.Rejected;
         }
 
-        var grounded = PlayerBodyProbe.Grounded(bounded, chunks);
+        var grounded = PlayerBodyProbe.Grounded(bounded, chunks)
+                       || (platforms != null && MobPlatforms.Supports(platforms, bounded));
         var inWater = PlayerBodyProbe.InWater(bounded, chunks);
         var hovering = !grounded && !inWater && bounded.Y >= from.Y - HoverSinkToleranceBlocks;
         state.AirborneStillSeconds = hovering ? state.AirborneStillSeconds + delta : 0;

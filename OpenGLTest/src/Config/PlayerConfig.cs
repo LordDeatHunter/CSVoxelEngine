@@ -120,6 +120,12 @@ public static class PlayerConfig
     // in a sink block's soft top layer descends until it rests on the solid part ---
     public const float SinkBlockSpeed = 0.6f;
 
+    // --- Mob platforms (the entity "platform" flag, MobPlatforms): a body coming down onto a platform mob's top
+    // is caught when its feet began the frame no deeper than PlatformCatchBlocks under it, and one already riding
+    // stays caught while its feet are within PlatformStickBlocks above it (a platform sinking away under it) ---
+    public const float PlatformCatchBlocks = 0.4f;
+    public const float PlatformStickBlocks = 0.3f;
+
     // --- Bandage (ItemUseAction.Heal): HP one restores, spent from the stack ---
     public const int BandageHealAmount = 20;
 

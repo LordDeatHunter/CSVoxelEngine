@@ -8,6 +8,7 @@ using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Interaction;
 using VoxelEngine.Particles;
+using VoxelEngine.Player;
 using VoxelEngine.Status;
 
 namespace VoxelEngine.Simulation;
@@ -313,6 +314,13 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     private void UpdateSpawning(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets)
     {
         if (!TryTakeSpawnTurn(deltaTime, targets, WildlifeConfig.SpawnIntervalSeconds, out var target)) return;
+        // Among the sky islands the turn is the sky's: the land far below is nobody's to see
+        if (MobSpawner.InSkyBand(MathUtils.FloorToInt(target.Eye.Y - Camera.EyeHeight)))
+        {
+            TrySpawnSkyJellyfish(chunks, target);
+            return;
+        }
+
         // A wisp rises wherever lava lies open near the target, in a cave as on the surface
         if (Random.Shared.NextSingle() < WildlifeConfig.WispSpawnChance && TrySpawnWisp(chunks, target)) return;
         if (MobSpawner.TargetUnderground(chunks, target.Eye)) return;
@@ -382,6 +390,42 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         var wisp = Spawn(FireWisp.EntityName, center);
         wisp?.ApplyRegionDanger(Random.Shared);
         return wisp != null;
+    }
+
+    // A turn of the sky: one island top of the jellyfish's ring (found like a sky mob's: inside an island zone,
+    // unlit), and a sky jellyfish in the open air over it, unless enough of them already drift about there
+    private void TrySpawnSkyJellyfish(ChunkManager chunks, IMobTarget target)
+    {
+        if (_types[(int)WildlifeKind.SkyJellyfish] == null) return;
+        if (!MobSpawner.TryFindSkySpawn(chunks, SpawnOrigin.Of(target), WildlifeConfig.SkyJellySpawnMinRadiusBlocks,
+                WildlifeConfig.SkyJellySpawnMaxRadiusBlocks, WildlifeConfig.SkyJellySpawnTries,
+                WildlifeConfig.SkyJellySpawnSearchHalfHeight, WildlifeConfig.SkyJellySpawnScanDepth,
+                out var x, out var groundY, out var z))
+            return;
+
+        var lift = MathUtils.Lerp(WildlifeConfig.SkyJellySpawnLiftMinBlocks, WildlifeConfig.SkyJellySpawnLiftMaxBlocks,
+            Random.Shared.NextSingle());
+        var half = new Vector3(WildlifeConfig.SkyJellyHalfExtent, WildlifeConfig.SkyJellyHeight * 0.5f,
+            WildlifeConfig.SkyJellyHalfExtent);
+        var center = new Vector3(x + 0.5f, groundY + 1f + lift + half.Y, z + 0.5f);
+        if (SkyJellyfishAround(target.Eye) >= WildlifeConfig.SkyJellyMaxNearby) return;
+        if (BoxSweep.IsColliding(center, half, chunks)) return;
+        Spawn(SkyJellyfish.EntityName, center);
+    }
+
+    // How many living sky jellyfish drift within their crowd radius of a player, horizontally
+    private int SkyJellyfishAround(Vector3 eye)
+    {
+        var count = 0;
+        var rangeSquared = WildlifeConfig.SkyJellyCrowdRadiusBlocks * WildlifeConfig.SkyJellyCrowdRadiusBlocks;
+        foreach (var mob in Mobs)
+        {
+            if (mob is not SkyJellyfish { IsDying: false }) continue;
+            var dx = mob.Position.X - eye.X;
+            var dz = mob.Position.Z - eye.Z;
+            if (dx * dx + dz * dz <= rangeSquared) count++;
+        }
+        return count;
     }
 
     // How many living fire wisps keep the lava around a spot

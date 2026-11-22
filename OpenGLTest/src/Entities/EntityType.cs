@@ -49,6 +49,10 @@ public sealed class EntityType
     /// <summary>Whether lava never burns this kind (the entity file's <c>lavaProof</c>); false by default.</summary>
     public bool LavaProof { get; init; }
 
+    /// <summary>Whether a player can stand on top of this kind's body (the entity file's <c>platform</c>,
+    /// <see cref="MobPlatforms"/>); false by default.</summary>
+    public bool IsPlatform { get; init; }
+
     /// <summary>Blockbench project that supplies the entity's mesh and skin.</summary>
     public required string ModelPath { get; init; }
 

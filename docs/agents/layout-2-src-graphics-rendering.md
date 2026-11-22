@@ -387,6 +387,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       DeathMessages.cs         # the death line from the blow PlayerHealth recorded
       FallTracker.cs           # GL-free fall-damage rule: peak/grounded chain fed one feet height at a time
                                #   (singleplayer's LocalPlayer.UpdateHealth and each ServerPlayer's accepted states)
+      MobPlatforms.cs          # GL-free rule for standing on a platform mob (a sky jellyfish's bell): Catch for the
+                               #   local physics' ride, Supports for the server's judgment of a reported body
       HeldItemPose.cs          # GL-free held-item sizing and the drawn sprite matrix (SpriteMatrix, BackOffset), shared
                                #   by PlayerPasses, the slice trail and DevStudio
       HeadMotion.cs            # the per-frame view juice (bob, roll, landing dip, hit kick, FOV punch, sprint FOV, throw

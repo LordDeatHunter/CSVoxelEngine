@@ -599,7 +599,9 @@ whose landing fell between two states) starts a fresh airtime; an airtime begun 
 `MovementState.GrantLift`) widens the budget by its own climb for `NetLiftCreditSeconds`. A correction keeps the sum (being
 corrected never refills it), a teleport resets it (`MovementState.Reset`). The numbers are generous on purpose — a jump, a sprint
 jump, a sprint auto-step of a whole block inside one state, swimming up and out of water, a mob's
-knockback lift, a fall and standing idle never trip them (`MovementRulesTests` asserts the
+knockback lift, a fall and standing idle never trip them; a body a platform mob may be holding
+(`MobPlatforms.Supports`, a sky jellyfish's bell, see "Sky jellyfish" in `entities.md`) counts as standing, so riding
+one up is no hover and spends no rise budget, and landing on one is cushioned (`MovementRulesTests` asserts the
 relations against `PlayerPhysics`' own constants, and that a wearer's one air hop is taken and a second rejected, a bunny hop,
 a queued lift and a slime-block bounce are legal; `ServerPlayerLandingTests` that only a landing reports its drop (which works a bellows), never a take-off, a teleport or flight;
 `GameServerTests.AWearersDoubleJumpIsNeverCorrectedButASecondAirHopIs` over loopback, with immediate and delayed delivery).

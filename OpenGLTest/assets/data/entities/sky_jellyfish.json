@@ -1,0 +1,11 @@
+{
+  "name": "Sky Jellyfish",
+  // A cloud-white giant that drifts among the sky islands on the pulses of its tentacles and harms nobody; a player
+  // can stand on its bell and lands on it softly ("platform", SkyJellyfish, WildlifeConfig).
+  "blood": { "color": [222, 236, 250] },
+  "attitude": "neutral",
+  "hp": 200,
+  "platform": true,
+  "loot": "sky_jellyfish",
+  "model": "assets/models/entity/sky_jellyfish.bbmodel"
+}

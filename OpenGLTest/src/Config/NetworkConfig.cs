@@ -40,6 +40,11 @@ public static class NetworkConfig
     // server rubberbands it: longer than a full jump's climb and apex (about a third of a second
     // rising), so only a hover trips it.
     public const double NetHoverGraceSeconds = 1.0;
+    // A platform mob (MobPlatforms.Supports) holds a reported body whose feet are within NetPlatformReachBlocks of
+    // its top and whose footprint is over it with NetPlatformSlackBlocks to spare: the client stood on the mob
+    // where its own mirror showed it, a snapshot or two behind the server's.
+    public const float NetPlatformReachBlocks = 1.5f;
+    public const float NetPlatformSlackBlocks = 1f;
     // Jitter allowed on top of the jump apexes one airtime may rise (MovementRules.AirRiseBudget):
     // the states around a landing and the client's frame-sized physics steps overshoot a little.
     public const float NetAirRiseSlackBlocks = 0.5f;

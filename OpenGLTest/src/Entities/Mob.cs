@@ -102,6 +102,10 @@ public abstract class Mob
     /// a threat or part of the live count, but is still drawn until <see cref="IsRemovable"/>.</summary>
     public bool IsDying { get; private set; }
 
+    /// <summary>Whether a player can stand on top of this mob's body right now (<see cref="Player.MobPlatforms"/>): its
+    /// kind is a platform (<see cref="EntityType.IsPlatform"/>) and it is alive.</summary>
+    public bool IsPlatform => Type.IsPlatform && !IsDying && !IsDead;
+
     /// <summary>Seconds the death plays before the owner removes the mob.</summary>
     public virtual float DeathSeconds => DefaultDeathSeconds;
 

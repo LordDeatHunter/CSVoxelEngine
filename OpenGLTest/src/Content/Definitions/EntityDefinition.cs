@@ -42,6 +42,10 @@ public sealed class EntityDefinition
     /// <summary>Whether lava never burns this entity (a body of molten rock). Omitted is false: it burns like any mob.</summary>
     public bool LavaProof { get; set; }
 
+    /// <summary>Whether a player can stand on top of this entity's body and lands on it softly (a sky jellyfish's
+    /// bell). Omitted is false: a body walks through it like any mob.</summary>
+    public bool Platform { get; set; }
+
     /// <summary>How strongly the entity's skin glows on its own where its mask says (eyes, cracks, crystals): a
     /// strength above 0, at most <c>BlockEmissive.MaxStrength</c>. The mask is required (a mob never glows
     /// whole): <c>assets/textures/entities_emissive/&lt;model file name&gt;.png</c>, the skin's size, red channel.</summary>

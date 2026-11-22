@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.Input;
 using VoxelEngine.Chunks;
+using VoxelEngine.Entities;
 
 namespace VoxelEngine.Player;
 
@@ -150,7 +152,9 @@ internal sealed class PlayerPhysics
     /// and modes (<see cref="Camera.Position"/>, Yaw, IsFlying, IsCreative) are read and written
     /// here.
     /// </summary>
-    public void Update(Camera camera, float deltaTime, IKeyboard? keyboard, ChunkManager chunkManager)
+    /// <param name="platforms">The live mobs; the body stands on the platforms among them (<see cref="MobPlatforms"/>).</param>
+    public void Update(Camera camera, float deltaTime, IKeyboard? keyboard, ChunkManager chunkManager,
+        IReadOnlyList<Mob>? platforms = null)
     {
         if (keyboard == null)
         {
@@ -398,6 +402,7 @@ internal sealed class PlayerPhysics
         {
             camera.MoveBy(frameMovement);
             camera.SetGrounded(false);
+            _platform = null;
             camera.UpdateShoulderOffset(chunkManager, deltaTime);
             camera.RefreshEyeWaterState(chunkManager);
             return;
@@ -464,8 +469,40 @@ internal sealed class PlayerPhysics
         if (frameMovement.Y <= 0f)
             HoldInSinkLayer(camera, chunkManager, feetBefore, deltaTime);
 
+        RidePlatform(camera, platforms, chunkManager, feetBefore, deltaTime);
+
         camera.UpdateShoulderOffset(chunkManager, deltaTime);
         camera.RefreshEyeWaterState(chunkManager);
+    }
+
+    // The platform mob the body stood on at the end of the last update, or null
+    private Mob? _platform;
+
+    /// <summary>Whether the body stands on a platform mob (<see cref="MobPlatforms"/>).</summary>
+    public bool IsOnPlatform => _platform != null;
+
+    /// <summary>
+    /// A platform mob (<see cref="MobPlatforms.Catch"/>, a sky jellyfish's bell) holds a body that came down onto
+    /// its top: the feet rest on it and the body is carried along by the mob's velocity, a frame ahead since the
+    /// mobs move after the player, through the collision sweep so the ride never pushes it into a block. The
+    /// body counts as grounded, so it walks, jumps and lands there as on any ground.
+    /// </summary>
+    private void RidePlatform(Camera camera, IReadOnlyList<Mob>? platforms, ChunkManager chunkManager,
+        float feetBefore, float deltaTime)
+    {
+        _platform = platforms == null
+            ? null
+            : MobPlatforms.Catch(platforms, camera.Position, feetBefore, _verticalVelocity, _platform, deltaTime);
+        if (_platform == null) return;
+
+        var carry = _platform.Velocity * deltaTime;
+        var lift = MobPlatforms.TopOf(_platform) + carry.Y - (camera.Position.Y - EyeHeight);
+        var position = BodyCollision.MoveOnAxis(camera.Position, lift, 1, chunkManager, out _);
+        position = BodyCollision.MoveOnAxis(position, carry.X, 0, chunkManager, out _);
+        position = BodyCollision.MoveOnAxis(position, carry.Z, 2, chunkManager, out _);
+        camera.SetPosition(position);
+        camera.SetGrounded(true);
+        _verticalVelocity = 0f;
     }
 
     /// <summary>

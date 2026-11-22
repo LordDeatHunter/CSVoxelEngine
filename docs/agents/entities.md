@@ -7,7 +7,8 @@ The mob base, shared mob rules, the slime and the goblin.
 Entities (mobs) are data-driven like blocks: `assets/data/entities/<name>.json` gives a display
 `name`, an `hp` pool (optional: an entity with none has no health pool, `EntityType.MaxHealth` 0,
 and the `Mob` constructor refuses it), an optional `loot` table rolled on death, an optional `lavaProof`
-(`EntityType.LavaProof`: lava never burns it, read by `Mob.UpdateHazards`; the scorchback, the fire salamander, the fire wisp), an optional `emissive`
+(`EntityType.LavaProof`: lava never burns it, read by `Mob.UpdateHazards`; the scorchback, the fire salamander, the fire wisp), an optional `platform`
+(`EntityType.IsPlatform`, `Mob.IsPlatform` while it lives: a player stands on top of its body box and lands there softly, see "Sky jellyfish"), an optional `emissive`
 strength (`EntityType.Emissive`: the skin glows where its required mask `assets/textures/entities_emissive/<model file
 name>.png`, the skin's size, says - molten veins, eyes, crystals; `EntityLoader.ParseEmissive`, refused on `variants`;
 `RigMeshes.Build` registers the skin with `EmissiveTextures`, see "Emissive textures"), an optional `attitude`
@@ -605,3 +606,43 @@ The model contracts:
   down. Clips: `idle` (a drift), `swim` (the bell pulse, a scale track on `Bell` and `BellRim`, the tentacles trailing
   in and flaring out), `sting` with `impact` (the tentacles whip outward), `hurt` and `death` (the bell deflates and
   tips over). Its skin is opaque: translucency is a wiring decision.
+
+### Sky jellyfish
+
+A wildlife species of the sky islands (`SkyJellyfish`, `WildlifeKind.SkyJellyfish`, wire kind 35, `sky_jellyfish.json`:
+neutral, hp 200, loot `jellyfish_gel` and sometimes `cloud_shard`): the sea jellyfish's rig three times the size
+(3.75 blocks tall, about twice a player), cloud-white with blue tentacles. It is a flyer, not a swimmer, heeds
+nobody (`Heeds` is false) and hurts nobody. Numbers: `SkyJelly*` in `WildlifeConfig`.
+
+- **Movement.** It never holds a height (`SkyJellyfish.Locomote` over `RiggedMob.Fly`'s `glide`): it sinks at
+  `SkyJellySinkSpeed` while it drifts at `SkyJellyDriftSpeed` toward its wander point (leashed to
+  `SkyJellyRoamRadiusBlocks` of `Home`, where it spawned). Below its pulse line (`SkyJellyfish.PulseLine`: the
+  height it is headed for, clamped to `SkyJellyRoamDropBlocks` under and `SkyJellyRoamRiseBlocks` over home) or
+  after `SkyJellyGlideMin..MaxSeconds` of gliding it plays `pulse` (a counted action, so a mirror plays it too);
+  the clip's `thrust` event sets its upward speed to `SkyJellyThrustSpeed`, the only push it ever gives itself,
+  which `SkyJellyThrustDrag` wears down into a float up at `SkyJellyRiseSpeed` for `SkyJellyFloatMin..MaxSeconds`
+  (`IsRising`). Over its band it only glides. A blow makes a gliding one pulse at once. Over ground it keeps the
+  flight tuning's hover band. It stays level (`RiggedMob.LeansIntoFlight` false) and its `swim` clip follows its
+  horizontal drift only.
+- **Standing on it** (`Player/MobPlatforms.cs`, the entity file's `platform`): the top of a platform mob's body box
+  is a one-way platform. `PlayerPhysics.RidePlatform` asks `MobPlatforms.Catch` after the body's own move: a body
+  whose footprint is over the top, that is not moving up faster than the mob, whose feet began the frame at most
+  `PlayerConfig.PlatformCatchBlocks` under the top and have reached it (or are within `PlatformStickBlocks` above
+  it for the mob already ridden) is put on the top, carried by the mob's velocity through the collision sweep, and
+  is grounded (it walks and jumps there); from the side and from below it passes through as with any mob.
+  `Camera.IsOnPlatform` cushions the landing (`LocalPlayer.UpdateHealth`, no fall damage). `World` hands
+  `Camera.Update` its live mob list, on a client too (its mirrors). The server never simulates a body, so
+  `MobPlatforms.Supports` (wide: `NetPlatformReachBlocks`, `NetPlatformSlackBlocks`) counts as ground in
+  `MovementRules.Judge` (no hover or rise-budget rejection while the mob lifts the body) and as ground and a
+  cushion in `ServerPlayer.ObserveAcceptedState`.
+- **Spawning.** A wildlife spawn turn for a player standing in the sky band (`MobSpawner.InSkyBand`) is the sky's
+  alone (`WildlifeManager.TrySpawnSkyJellyfish`; no land, sea or wisp search for the ground far below):
+  `MobSpawner.TryFindSkySpawn` finds an island top in a zone like a sky mob's, and one jellyfish appears
+  `SkyJellySpawnLiftMin..MaxBlocks` over it, unless `SkyJellyMaxNearby` already drift within
+  `SkyJellyCrowdRadiusBlocks` of that player. No regional danger is rolled for it.
+- **Model** (`sky_jellyfish.bbmodel`, 192x96 embedded skin): the jellyfish contract (`Bell` > `BellRim`, `Arm1..4`,
+  `Tentacle1..8`, each with a `...Lower`), plus cloud puffs (`puff_*`, `crown_*` cubes) on the bell. Clips: `idle`,
+  `swim`, `pulse` with `thrust`, `hurt`, `death`.
+- `SkyJellyfishTests`; `visual-examples/sky-jellyfish.json` (`VOXEL_TIME=147`) films the glide, a pulse and a
+  survival drop onto the bell. Known gaps: no sounds; landing on it does not dip it; its hurt health bar is drawn
+  at the top of the bell, where a rider stands.

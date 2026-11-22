@@ -1,0 +1,56 @@
+{
+  // Sky jellyfish check: run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sky-jellyfish.json
+  // Shots land in visual/sky-jellyfish/. The camera hovers in the sky band (creative flight), kills whatever the
+  // ring spawners raised and spawns one sky jellyfish in the open air in front of it with the exact-feet form of
+  // `spawn`. `side_*` film it from the side as it glides; a 1 hp blow startles it into a pulse, which the
+  // `pulse_*` shots follow (the tentacles thrown out, then the lift). Then the camera goes survival and drops 12
+  // blocks onto its bell in the shoulder view: `ride_a` shows the body standing on it with a full health bar (the
+  // landing is cushioned), `ride_pulse` and `ride_b` the ride through a pulse, and `ride_far` the same from the
+  // orbit view.
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [225.5, 430.5, -594.5], "yaw": 180, "pitch": -5 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "damage", "amount": 1000 },
+    { "op": "wait", "seconds": 1 },
+
+    { "op": "spawn", "entity": "sky_jellyfish", "pos": [216.5, 426, -594.5] },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "side_a", "hideHud": true },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "side_b", "hideHud": true },
+    { "op": "damage", "amount": 1 },
+    { "op": "wait", "seconds": 0.25 },
+    { "op": "screenshot", "name": "pulse_a", "hideHud": true },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "pulse_b", "hideHud": true },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "pulse_c", "hideHud": true },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "pulse_d", "hideHud": true },
+
+    // Respawn it where the drop is aimed (the first one has drifted), then fall onto its bell in survival
+    { "op": "damage", "amount": 1000 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "spawn", "entity": "sky_jellyfish", "pos": [216.5, 426, -594.5] },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "view", "mode": "shoulder" },
+    { "op": "teleport", "pos": [216.5, 443.4, -594.5], "yaw": 180, "pitch": -25 },
+    { "op": "fly", "on": false },
+    { "op": "creative", "on": false },
+    { "op": "wait", "seconds": 2.5 },
+    { "op": "screenshot", "name": "ride_a" },
+    { "op": "wait", "seconds": 3 },
+    { "op": "damage", "amount": 1 },
+    { "op": "wait", "seconds": 0.7 },
+    { "op": "screenshot", "name": "ride_pulse" },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "ride_b" },
+    { "op": "view", "mode": "orbit" },
+    { "op": "look", "yaw": 135, "pitch": -15 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "ride_far", "hideHud": true }
+  ]
+}

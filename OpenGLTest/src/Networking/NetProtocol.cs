@@ -361,8 +361,10 @@ public static class NetFraming
     /// 82: every <see cref="NetMessage.EntityList"/> entry ends with a mob's regional danger byte
     /// (<see cref="Entities.RegionDanger.Pack"/>: tier and elite trait).
     /// 83: the fire salamander and the fire wisp (<see cref="NetEntityKind.FireSalamander"/>,
-    /// <see cref="NetEntityKind.FireWisp"/>) in <see cref="NetMessage.EntityList"/>; an older client would not draw them.</summary>
-    public const int ProtocolVersion = 83;
+    /// <see cref="NetEntityKind.FireWisp"/>) in <see cref="NetMessage.EntityList"/>; an older client would not draw them.
+    /// 84: the sky jellyfish (<see cref="NetEntityKind.SkyJellyfish"/>) in <see cref="NetMessage.EntityList"/>; an older
+    /// client would not draw it, nor stand on it.</summary>
+    public const int ProtocolVersion = 84;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

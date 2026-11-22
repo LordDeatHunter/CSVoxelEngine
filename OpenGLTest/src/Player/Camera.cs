@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Silk.NET.Input;
@@ -502,8 +503,14 @@ public class Camera : IMobTarget
     }
 
     /// <summary>Runs the per-frame movement simulation (see <see cref="PlayerPhysics"/>).</summary>
-    public void Update(float deltaTime, IKeyboard? keyboard, ChunkManager chunkManager) =>
-        _physics.Update(this, deltaTime, keyboard, chunkManager);
+    /// <param name="platforms">The live mobs; the body stands on the platforms among them
+    /// (<see cref="MobPlatforms"/>). Null for none.</param>
+    public void Update(float deltaTime, IKeyboard? keyboard, ChunkManager chunkManager,
+        IReadOnlyList<Mob>? platforms = null) =>
+        _physics.Update(this, deltaTime, keyboard, chunkManager, platforms);
+
+    /// <summary>Whether the body stands on a platform mob (<see cref="MobPlatforms"/>), which cushions its landing.</summary>
+    public bool IsOnPlatform => _physics.IsOnPlatform;
 
     /// <summary>Test seam for the physics state; the game reaches these through PlayerPhysics and BodyCollision.</summary>
     internal void SetPosition(Vector3 position) => Position = position;

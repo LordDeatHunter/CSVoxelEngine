@@ -98,8 +98,10 @@ internal sealed class PlayerSessions
                 // teleport fits.
                 var chunks = _state.World.GetChunkManager();
                 var gap = _state.Elapsed - current.LastStateAt;
+                // A body standing on a platform mob (a sky jellyfish's bell) is held by it
+                var platforms = _state.World.Mobs;
                 var verdict = MovementRules.Judge(current.Position, position, gap, current.Flying, chunks,
-                    current.Movement, out var accepted, airJumps: current.AirJumps);
+                    current.Movement, out var accepted, airJumps: current.AirJumps, platforms);
                 current.Position = accepted;
                 switch (verdict)
                 {
@@ -112,10 +114,10 @@ internal sealed class PlayerSessions
                         break;
                     case MoveVerdict.Clamped:
                         Log.Warn($"net: clamped a move from {client.Name} (#{client.Id})");
-                        PressOnLanding(current, current.ObserveAcceptedState(chunks, gap));
+                        PressOnLanding(current, current.ObserveAcceptedState(chunks, gap, platforms));
                         break;
                     default:
-                        PressOnLanding(current, current.ObserveAcceptedState(chunks, gap));
+                        PressOnLanding(current, current.ObserveAcceptedState(chunks, gap, platforms));
                         break;
                 }
             }

@@ -1151,7 +1151,7 @@ public class World
         var feet = Camera.Position - new Vector3(0f, Camera.EyeHeight, 0f);
         if (_chunkManager.ChunkAt(MathUtils.FloorToInt(feet.X), MathUtils.FloorToInt(feet.Y),
                 MathUtils.FloorToInt(feet.Z)) != null)
-            Camera.Update((float)deltaTime, keyboard, _chunkManager);
+            Camera.Update((float)deltaTime, keyboard, _chunkManager, _mobs);
 
         Placer.AdvancePlacePop(deltaTime);
         LocalPlayer.UpdatePlayerModel(deltaTime, _chunkManager);
@@ -1267,7 +1267,7 @@ public class World
         FrameProfiler.End(ProfileSection.Player);
 
         FrameProfiler.Begin(ProfileSection.Camera);
-        Camera.Update((float)deltaTime, keyboard, _chunkManager);
+        Camera.Update((float)deltaTime, keyboard, _chunkManager, _mobs);
         FrameProfiler.End(ProfileSection.Camera);
 
         FrameProfiler.Begin(ProfileSection.Player);

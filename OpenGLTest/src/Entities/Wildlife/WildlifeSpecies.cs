@@ -24,6 +24,7 @@ public enum WildlifeKind : byte
     VenomSpitter = 14,
     FireSalamander = 15,
     FireWisp = 16,
+    SkyJellyfish = 17,
 }
 
 /// <summary>
@@ -38,7 +39,7 @@ public static class WildlifeSpecies
         [Deer.EntityName, Boar.EntityName, Boar.DireEntityName, Crow.EntityName, Dragonfly.EntityName,
          CorpseBloom.EntityName, Centipede.EntityName, Fish.CodName, Fish.SalmonName, Fish.TunaName, Shark.EntityName,
          Jellyfish.EntityName, Scorchback.EntityName, JungleStalker.EntityName, VenomSpitter.EntityName,
-         FireSalamander.EntityName, FireWisp.EntityName];
+         FireSalamander.EntityName, FireWisp.EntityName, SkyJellyfish.EntityName];
 
     /// <summary>The species an entity name belongs to, or null for any other entity.</summary>
     public static WildlifeKind? KindOf(string name)
@@ -71,6 +72,7 @@ public static class WildlifeSpecies
         WildlifeKind.VenomSpitter => new VenomSpitter(type, position, spawnIn),
         WildlifeKind.FireSalamander => new FireSalamander(type, position, spawnIn),
         WildlifeKind.FireWisp => new FireWisp(type, position, spawnIn),
+        WildlifeKind.SkyJellyfish => new SkyJellyfish(type, position, spawnIn),
         _ => null,
     };
 
@@ -94,6 +96,7 @@ public static class WildlifeSpecies
             case WildlifeKind.VenomSpitter: VenomSpitter.ValidateContent(type); break;
             case WildlifeKind.FireSalamander: FireSalamander.ValidateContent(type); break;
             case WildlifeKind.FireWisp: FireWisp.ValidateContent(type); break;
+            case WildlifeKind.SkyJellyfish: SkyJellyfish.ValidateContent(type); break;
         }
     }
 
@@ -116,12 +119,13 @@ public static class WildlifeSpecies
         WildlifeKind.VenomSpitter => WildlifeConfig.SpitterHeight,
         WildlifeKind.FireSalamander => WildlifeConfig.SalamanderHeight,
         WildlifeKind.FireWisp => WildlifeConfig.WispHeight,
+        WildlifeKind.SkyJellyfish => WildlifeConfig.SkyJellyHeight,
         _ => 0f,
     };
 
     /// <summary>Whether <paramref name="kind"/> is a flyer, which spawns in the air over its column.</summary>
     public static bool Flies(WildlifeKind kind) =>
-        kind is WildlifeKind.Crow or WildlifeKind.Dragonfly or WildlifeKind.FireWisp;
+        kind is WildlifeKind.Crow or WildlifeKind.Dragonfly or WildlifeKind.FireWisp or WildlifeKind.SkyJellyfish;
 
     /// <summary>Whether <paramref name="kind"/> is an animal of the sea (<see cref="AquaticAnimal"/>), which spawns
     /// in the water of a column rather than on its ground.</summary>
@@ -145,6 +149,7 @@ public static class WildlifeSpecies
         WildlifeKind.VenomSpitter => WildlifeConfig.SpitterHalfExtent,
         WildlifeKind.FireSalamander => WildlifeConfig.SalamanderHalfExtent,
         WildlifeKind.FireWisp => WildlifeConfig.WispHalfExtent,
+        WildlifeKind.SkyJellyfish => WildlifeConfig.SkyJellyHalfExtent,
         _ => 0f,
     };
 }

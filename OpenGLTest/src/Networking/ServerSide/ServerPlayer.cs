@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Quests;
@@ -331,19 +332,21 @@ public sealed class ServerPlayer : IMobTarget
     /// mistaken for a teleport; only the server's own teleports reset the fall. A dead player, or
     /// one whose surroundings are not loaded (<see cref="PlayerBodyProbe.IsKnown"/>), is not judged.
     /// Returns the drop in blocks the state landed (0 when it landed nothing, or in water), which works a
-    /// bellows the body came down on.
+    /// bellows the body came down on. A body one of <paramref name="platforms"/> (the live mobs) may be holding
+    /// (<see cref="MobPlatforms.Supports"/>) stands on it, and a landing there is cushioned.
     /// </summary>
-    public float ObserveAcceptedState(ChunkManager chunks, double stateGapSeconds)
+    public float ObserveAcceptedState(ChunkManager chunks, double stateGapSeconds, IReadOnlyList<Mob>? platforms = null)
     {
         if (IsDead || !PlayerBodyProbe.IsKnown(Position, chunks))
             return 0f;
         var feet = Position.Y - Camera.EyeHeight;
-        var grounded = PlayerBodyProbe.Grounded(Position, chunks);
+        var onPlatform = platforms != null && MobPlatforms.Supports(platforms, Position);
+        var grounded = onPlatform || PlayerBodyProbe.Grounded(Position, chunks);
         IsGrounded = grounded;
         var inWater = PlayerBodyProbe.InWater(Position, chunks);
         var fall = _fall.Observe(feet, grounded, Flying, inWater, Creative,
             NetValidation.AllowedDistance(stateGapSeconds, NetworkConfig.NetMaxMoveBlocksPerSecond),
-            cushioned: PlayerBodyProbe.LandingCushioned(Position, chunks));
+            cushioned: onPlatform || PlayerBodyProbe.LandingCushioned(Position, chunks));
         // Worn no_fall_damage gear (the feather charm) negates the blow; read from the inventory itself, so it holds
         // even before the first status tick applied the gear, and a negated fall never dirties the status
         if (fall > 0 && !Inventory.Equipment.Has(GearAbility.NoFallDamage))

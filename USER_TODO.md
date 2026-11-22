@@ -430,6 +430,12 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   `walk`, `run`, `bite` (with `impact`), `threat`, `bask`, `sleep` (looping, belly on the ground), `hurt` (starts and
   ends at the identity), `death` and `spawn`, per-face UVs and no rest rotations. Repainted, rerun
   `tools/generate-emissive-masks.py`.
+- [ ] **Sky Jellyfish** — `sky_jellyfish.bbmodel` (the jellyfish model at three times the size, 3.75 blocks tall,
+  with eight cloud puff cubes added to the bell, `puff_*` and `crown_*`; a 192x96 embedded skin in 7 flat colors,
+  three whites and four blues: a cloud bell with pale arcs, a blue-shaded rim and underside, banded blue arms and
+  tentacles; the `sting` clip became `pulse` with a `thrust` event, `idle`, `swim` and `pulse` slowed for its
+  size). Derived from `jellyfish.bbmodel` by a one-off script (no generator in `tools/`): edit it in Blockbench.
+  The group and clip names to keep are in `docs/agents/entities.md` "Sky jellyfish". No sounds yet.
 - [ ] **Fire Wisp** — `fire_wisp.bbmodel` (a small flame spirit: a glowing core with two dark eyes, a three-step
   flame crown, ember motes circling it, three flame tails; 128x64 skin at two texels to the model unit, in 7 flat
   colors: a 6-step fire ramp and the eye). Built and saved in Blockbench 5 through its MCP plugin (no generator for
