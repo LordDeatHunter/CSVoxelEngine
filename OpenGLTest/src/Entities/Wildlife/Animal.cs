@@ -122,6 +122,10 @@ public abstract class Animal : RealmMob
     /// </summary>
     public abstract bool Heeds(IReadOnlyList<IMobTarget> targets);
 
+    /// <summary>Whether the animal leaves <paramref name="target"/>, the one the notice rule picked for it, alone
+    /// after all (a fire wisp and a friend of the wisps): it then wanders as if nobody were there. False by default.</summary>
+    public virtual bool Ignores(IMobTarget target) => false;
+
     /// <summary>True once per attack, at the moment it lands (its clip's impact event); the manager then
     /// hurts every target <see cref="StrikeReaches"/> holds. Never for a species that does not attack.</summary>
     public virtual bool TryTakeStrike() => false;

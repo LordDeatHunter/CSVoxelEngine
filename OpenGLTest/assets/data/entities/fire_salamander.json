@@ -1,0 +1,13 @@
+{
+  "name": "Fire Salamander",
+  // The Charred province's sprawling lizard, black with molten blotches: neutral until hurt, then it hisses, runs its
+  // attacker down and bites, setting them burning (FireSalamander, WildlifeConfig). Neither fire nor lava burns it
+  "attitude": "neutral",
+  "hp": 40,
+  "immune": ["burning"],
+  "lavaProof": true,
+  "blood": { "color": [240, 118, 26] },
+  "loot": "fire_salamander",
+  "emissive": 1.5,
+  "model": "assets/models/entity/fire_salamander.bbmodel"
+}

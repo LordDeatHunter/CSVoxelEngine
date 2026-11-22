@@ -1,0 +1,9 @@
+{
+  // The bolt a fire wisp casts (FireWisp.BoltItemName): never held or dropped, only flown as a mob missile, where
+  // it glows and sheds flames and embers along its path (flightTrail, ProjectileTrails).
+  // Placeholder sprite (tools/generate-fire-wisp-sprites.py, USER_TODO.md).
+  "name": "Firebolt",
+  "emissive": 2,
+  "texture": "assets/textures/items/firebolt.png",
+  "flightTrail": ["flame", "ember"]
+}

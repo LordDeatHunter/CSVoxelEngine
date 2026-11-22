@@ -61,8 +61,8 @@ temperature/humidity sample. `TerrainNoise.VolcanicProvinceNoise` uses seed offs
 the old Desert decision ahead of Charred, including after ecotone dither. It has charred stone,
 ash patches and shallow cinder rather than a grass/beach fallback. The existing leafless
 `charred_tree` is eligible on Dynamic Charred ground; its hell ownership is unchanged. This
-province alone does not promise a volcano. Its one animal is the scorchback (`WildlifeSpawnRules`, see
-"Wildlife"); it has no cave-biome rule.
+province alone does not promise a volcano. Its animals are the scorchback and the fire salamander (`WildlifeSpawnRules`, see
+"Wildlife"), and fire wisps rise over its lava lakes; it has no cave-biome rule.
 
 Charred land holds no surface water. A pond or great lake whose center classifies as Charred
 (`WaterBodies.IsCharredPool`, one verdict per lake so it never splits into water and lava) floods

@@ -17,8 +17,6 @@ namespace VoxelEngine.Content.StatusEffects;
 /// </summary>
 internal static class StatusEffectLoader
 {
-    private static readonly string[] ParticleNames = Enum.GetNames<FireParticleKind>();
-
     internal static void LoadEffects(string folder) => StatusEffectRegistry.Publish(ReadEffects(folder));
 
     /// <summary>Every effect under <paramref name="folder"/> in id order; empty when the folder is missing.</summary>
@@ -99,13 +97,10 @@ internal static class StatusEffectLoader
         FireParticleKind? particle = null;
         if (definition.Particle != null)
         {
-            // Matched by name, never Enum.TryParse, which accepts numbers
-            var match = Array.FindIndex(ParticleNames,
-                n => string.Equals(n, definition.Particle, StringComparison.OrdinalIgnoreCase));
-            if (match < 0)
+            if (!FireParticleKinds.TryParse(definition.Particle, out var kind))
                 throw new InvalidOperationException(
-                    $"Status effect '{path}' has particle '{definition.Particle}'; expected one of {string.Join(", ", ParticleNames)}.");
-            particle = Enum.Parse<FireParticleKind>(ParticleNames[match]);
+                    $"Status effect '{path}' has particle '{definition.Particle}'; expected one of {string.Join(", ", FireParticleKinds.Names)}.");
+            particle = kind;
         }
 
         if (definition.Icon != null

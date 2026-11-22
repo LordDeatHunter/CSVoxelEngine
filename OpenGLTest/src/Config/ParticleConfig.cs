@@ -68,6 +68,11 @@ public static class ParticleConfig
     public const float FireEmberPerSecond = 36f;
     public const float FireSmokePerSecond = 8f;
     public const float FireParticleRadius = 48f;
+    /// <summary>Particles per second of each kind a trailing projectile sheds along its path (an item's <c>flightTrail</c>, <c>ProjectileTrails</c>).</summary>
+    public const float ProjectileTrailPerSecond = 70f;
+    /// <summary>Particles of each kind a trailing projectile bursts into where its flight ends, scattered across <see cref="ProjectileBurstSpread"/> blocks.</summary>
+    public const int ProjectileBurstCount = 7;
+    public const float ProjectileBurstSpread = 0.6f;
     /// <summary>Flame tongues per second off each lit cell: soft additive teardrops that rise, shrink and cool from white-yellow to deep red.</summary>
     public const float FireFlamePerSecond = 34f;
     public const float FireFlameLifetime = 0.75f;

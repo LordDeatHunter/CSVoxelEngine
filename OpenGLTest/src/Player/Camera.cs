@@ -143,6 +143,9 @@ public class Camera : IMobTarget
     /// <summary>Whether worn gear clears the view under water (<see cref="GearAbility.ClearWaterSight"/>, the
     /// goggles); set once a frame by the local player, read by the frame's fog.</summary>
     public bool GearWaterSight { get; internal set; }
+    /// <summary>Whether worn gear makes the fire wisps friendly (<see cref="GearAbility.WispFriend"/>, the wisp
+    /// charm); set once a frame by the local player, read by the wisps through <see cref="IMobTarget"/>.</summary>
+    public bool IsWispFriend { get; internal set; }
     public float GroundFriction { get; private set; } = BlockType.DefaultFriction;
     public Vector2 HorizontalVelocity => _physics.HorizontalVelocity;
 

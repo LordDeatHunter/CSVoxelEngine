@@ -10,7 +10,8 @@ namespace VoxelEngine.Items;
 /// <see cref="ExtraAir"/> in <c>Breath.SetMaxAir</c> from <c>PlayerHealth.ApplyGear</c> (<c>GearConfig.ExtraAirFactor</c>);
 /// <see cref="Magnet"/> in <c>DropCollector.Range</c> from <c>DropPickup</c> (<c>GearConfig.MagnetRangeFactor</c>);
 /// <see cref="BoneShrapnel"/> in <c>ShrapnelProfile.Resolve</c>, read by <c>LeftClickAction</c>'s strike sites;
-/// <see cref="ClearWaterSight"/> in <c>Camera.GearWaterSight</c>, read by <c>FrameLighting</c> through <c>WaterGoggles</c>.
+/// <see cref="ClearWaterSight"/> in <c>Camera.GearWaterSight</c>, read by <c>FrameLighting</c> through <c>WaterGoggles</c>;
+/// <see cref="WispFriend"/> in <c>IMobTarget.IsWispFriend</c> (<c>Camera</c>, <c>ServerPlayer</c>), read by <c>FireWisp</c>.
 /// </summary>
 [Flags]
 public enum GearAbility : byte
@@ -35,4 +36,7 @@ public enum GearAbility : byte
 
     /// <summary>A far clearer view under water: the wet fog reaches further and the deep darkens less.</summary>
     ClearWaterSight = 32,
+
+    /// <summary>Fire wisps take the wearer for one of their own and leave it be, unless it hurts one.</summary>
+    WispFriend = 64,
 }

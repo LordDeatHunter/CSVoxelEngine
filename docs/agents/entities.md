@@ -7,7 +7,7 @@ The mob base, shared mob rules, the slime and the goblin.
 Entities (mobs) are data-driven like blocks: `assets/data/entities/<name>.json` gives a display
 `name`, an `hp` pool (optional: an entity with none has no health pool, `EntityType.MaxHealth` 0,
 and the `Mob` constructor refuses it), an optional `loot` table rolled on death, an optional `lavaProof`
-(`EntityType.LavaProof`: lava never burns it, read by `Mob.UpdateHazards`; the scorchback), an optional `emissive`
+(`EntityType.LavaProof`: lava never burns it, read by `Mob.UpdateHazards`; the scorchback, the fire salamander, the fire wisp), an optional `emissive`
 strength (`EntityType.Emissive`: the skin glows where its required mask `assets/textures/entities_emissive/<model file
 name>.png`, the skin's size, says - molten veins, eyes, crystals; `EntityLoader.ParseEmissive`, refused on `variants`;
 `RigMeshes.Build` registers the skin with `EmissiveTextures`, see "Emissive textures"), an optional `attitude`
@@ -414,11 +414,12 @@ take a new species from it instead of naming it; adding one means a class, a row
   on the surface (`MobSpawner.TryFindSurfaceSpawn`, leaning toward its heading like every ring), picks the species
   for the column's biome and whether surface water is near (`WildlifeSpawnRules.Pick` over
   `MobSpawner.SurfaceBiomeAt` and `IsNearSurfaceWater`: deer in forest, taiga and steppe; boars in forest, taiga and
-  savanna; the rare dire boar in forest and taiga; the scorchback on Charred land only; crows on any land; dragonflies only at the waterside), and places
+  savanna; the rare dire boar in forest and taiga; the scorchback and the fire salamander on Charred land only; crows on any land; dragonflies only at the waterside), and places
   that one animal (never a group), its body only where it fits (`BoxSweep.IsColliding` at
   `MobSpawner.StandingCenterY`, a flyer `AirSpawnLiftMin..MaxBlocks` up in the open air). An animal fades out only when no
   target keeps it in play (`MobTargets.OutOfPlay`); it never despawns for idling
-  (`RealmMobManager.DespawnsWhenIdle`).
+  (`RealmMobManager.DespawnsWhenIdle`). The fire wisp has no biome rule: `WispSpawnChance` of the turns search for
+  open lava instead, before the underground check, so a cave pool raises one too (see **Fire wisp**).
 - **Reacting.** The manager hands an animal a target only when it heeds the players near it (`Animal.Heeds`, judged
   against the nearest non-immune one, so a creative or flying player concerns nobody); otherwise it wanders and its
   idle habit plays (`Animal.IdleTick`). `RealmMob.FacesTarget` (false while fleeing: it faces the way it runs) and
@@ -428,13 +429,13 @@ take a new species from it instead of naming it; adding one means a class, a row
   alike since only the velocity is read; breaking into the run cuts an idle clip short (`EntityAnimator.CutAction`).
   Its other clips are counted actions (`RealmMob.StartAttack(variant)`), so the attack count replays them on clients.
 - **Sleep.** A species whose model authors a looping `sleep` clip (`Animal.SleepClip`: the deer, both boars, the
-  crow, the dragonfly, the scorchback; the sea's animals, the corpse bloom and the centipede have none) sleeps at
+  crow, the dragonfly, the scorchback, the fire salamander; the sea's animals, the corpse bloom, the centipede and the fire wisp have none) sleeps at
   night; the clip is the opt-in, no code names the species. `MobDirector` hands the manager
   `DayCycle.NightFactor`, and `WildlifeManager.PickTarget` ticks each animal's `AnimalSleep` (`Animal.TickSleep`)
   before asking whom it heeds. Each animal rolls its own bedtime in `SleepNightFactorMin..Max`, so a herd lies down
   one by one through the dusk, and gets up once the night has thinned `SleepWakeHysteresis` below it. Drowsy
   (`IsDrowsy`) with nobody to mind, a walker stops its stroll and its habits; standing still, grounded and calm
-  (`RestsEasy`: no clip running, a deer not fleeing, a boar, crow or scorchback not angry, a scorchback not a
+  (`RestsEasy`: no clip running, a deer not fleeing, a boar, crow, scorchback or salamander not angry, a scorchback not a
   ball) it lies down: the `sleep` clip becomes its whole locomotion pair, eased in over `SleepSettleSeconds`
   (`EntityAnimator.SetGait`'s blend time), and it is back on its feet in `SleepRiseSeconds`. A drowsy flyer's
   air time is up at once: it flies to its perch, lands, sleeps sitting and does not take off until morning.
@@ -499,16 +500,55 @@ take a new species from it instead of naming it; adding one means a class, a row
   non-immune player its body touches and every other mob of the world it overlaps (the `bystanders` list the
   corpse bloom uses), each once per lunge (`TryClaimRamHit`) and never another scorchback. `ScorchbackTests`;
   `visual-examples/scorchback.json` (`VOXEL_TIME=147`). No sounds yet (`plans/TODO.md`).
+- **Fire salamander** (`FireSalamander`, `fire_salamander.json`, `WildlifeConfig.Salamander*`): the Charred
+  province's low, sprawling lizard, black with molten blotches (`emissive`), neutral, immune to `burning` and
+  `lavaProof`. Calm it strolls and basks (its `bask` clip) and heeds nobody, however close (`Heeds` is its anger
+  alone). A blow makes it angry for `SalamanderAngerSeconds` past its last sight of its target: it rears and hisses
+  once (`threat`), then runs its attacker down in its `run` gait (`SalamanderRunSpeed`) and bites at the `bite`
+  clip's `impact` whoever is in `InBiteReach`, setting them `burning` (`Animal.StrikeEffect`). Built in Blockbench
+  through its MCP plugin (`USER_TODO.md`). `FireSalamanderTests`; `visual-examples/fire-mobs.json`
+  (`VOXEL_TIME=147`). No sounds yet (`plans/TODO.md`).
+- **Fire wisp** (`FireWisp`, `fire_wisp.json`, `WildlifeConfig.Wisp*`): a flame spirit that keeps to the lava it
+  rose from, hostile on its own ground only, immune to `burning` and `lavaProof`, glowing whole (`emissive`). A
+  flyer that never perches (an `Animal` with a `FlightTuning`, not a `FlyingAnimal`).
+  - **Home.** Where it spawned is its `Home`. It drifts between points within `WispRoamRadiusBlocks` of it (its
+    own roam goals, never `Mob.WanderGoal`), `WispHoverMin..MaxBlocks` over whatever lies under it (`Fly` with
+    `chasing: false`, so the hover band holds over lava and ground alike), and never flies farther from it than
+    `WispLeashRadiusBlocks` (`FireWisp.Leash`), whoever it is after. A save restore and a mirror take the spot
+    they are built at as home.
+  - **Guarding.** A player a hit could hurt within `WispGuardRangeBlocks` of its home trespasses (`Minds`): it
+    floats toward them, stopping `WispKeepAwayBlocks` short and at its leash, and within `WispBoltRangeBlocks`
+    with a clear line plays `cast`; at the clip's `release` the manager launches a **firebolt**
+    (`WildlifeManager.Firebolts`, a `MobMissiles` list like the globs: the `firebolt` item, aimed at the chest as
+    it leaves, nearly straight, spent after `WispBoltLifeSeconds`). A hit deals `WispBoltDamage` and
+    `WispBoltBurnScale` of `burning`. The guard range reaches only a little past the leash, so a few steps back
+    end it.
+  - **The bolt's looks** are data: the item's `flightTrail` (`Item.FlightTrail`, see the item schema) names the
+    fire particle kinds `ProjectileTrails` (`Particles/`, ticked by `AmbientEffects.UpdateProjectileTrails`) sheds
+    along its path and bursts into where it ends, from the world's projectile list, so a client's mirrored bolt
+    trails too; the sprite glows (`emissive`).
+  - **Friends.** `IMobTarget.IsWispFriend` (`Camera.IsWispFriend` from `LocalPlayer.ApplyGear`, a
+    `ServerPlayer`'s worn gear: `GearAbility.WispFriend`, the crafted **wisp charm**) makes `Minds` false, and
+    `Animal.Ignores` (asked by `WildlifeManager.PickTarget` of the target the notice rule picked) hands the wisp
+    nobody. A wisp that was hurt forgets the truce for `WispAngerSeconds` and minds anybody within
+    `WispAngerRangeBlocks` of itself.
+  - **Spawning.** `WildlifeManager.TrySpawnWisp`: `MobSpawner.TryFindLavaSpawn` scans ring columns
+    (`WispSpawnMin..MaxRadiusBlocks`) within `WispSpawnSearchHalfHeight` of the target's feet for a burning fluid
+    cell with air over it (live cells only: a lake, a cave pool, poured lava; never in hell) and raises one
+    `WispSpawnLiftBlocks` over it, unless `WispMaxPerPool` already keep homes within `WispCrowdRadiusBlocks`.
+  - `FireWispTests` (leash, guard range, the bolt's burn, the truce and its end, the trail schema),
+    `FireWispSpawnTests`; `visual-examples/fire-mobs.json`. Known gaps: no sounds (`plans/TODO.md`); with a
+    friend standing nearer than a trespasser the wisp minds neither (it is handed the nearest target only).
 - **Drops.** Each species has a loot table of its own name (`WildlifeDropTests`): raw venison and hide from the
   deer; raw boar meat, hide and sometimes a tusk from the boar; a pile of all three plus its trophy `dire_tusk`
-  from the dire boar; feathers from the crow; a wing from the dragonfly. The meats cook on a campfire into food
+  from the dire boar; feathers from the crow; a wing from the dragonfly; ember shards and sometimes a hide from the fire salamander; a `wisp_ember` more often than not from the fire wisp (three make the wisp charm). The meats cook on a campfire into food
   that heals (`heals`), a hide is scraped, salted and tanned into the leather that cuts the leather set (see
   "Leatherworking"),
   a feather fletches six arrows where a bone makes four, and a tusk splits into bone.
 - **Health bars.** An animal shows its bar only once hurt (`Animal.ShowsHealthbar`); a provoked boar and the dire
   boar always do.
 - **Network and saves.** One `NetEntityKind` per species from `Deer` on (`NetEntity.KindOf` / `TryGetWildlife`,
-  protocol 36, the flyers and the posture byte 37, the scorchback and its stance byte 70); a mirror is spawned by its species name and removed like any
+  protocol 36, the flyers and the posture byte 37, the scorchback and its stance byte 70, the fire salamander and the fire wisp 83); a mirror is spawned by its species name and removed like any
   realm mob. The byte on the wire is `Animal.NetPosture`: the species' `Posture`, and for a species that sleeps its
   top bit (`Animal.AsleepBit`, protocol 75) says it is asleep, which `MirrorNetPosture` takes back apart. Saves
   capture them like the
@@ -533,7 +573,7 @@ chain with a phase lag per joint.
   `Flop*` in `WildlifeConfig`) and loses `BeachedDamage` every `BeachedDamageIntervalSeconds`; a dying swimmer is a
   walker too, so it floats belly-up. `Animal.Posture` carries a darting bit and a beached bit (`SeaLifeTests`).
 - **Spawning.** `WildlifeManager.UpdateSpawning` rolls `SeaSpawnChance` of its turns for the sea first when surface water
-  lies within `SeaSpawnNearBlocks` of the target: `MobSpawner.TryFindWaterSpawn` takes a ring column whose terrain lies under
+  lies within `SeaSpawnNearBlocks` of the target: `MobSpawner.TryFindWaterSpawn` takes a ring column (never one whose top fluid burns: a Charred lake's lava is no sea) whose terrain lies under
   its water level, `WildlifeSpawnRules.PickSea` picks by the column's water depth and biome (`SeaSpawnRule.LivesIn`:
   cod and tuna, the shark and the jellyfish only in the ocean, each from its `...MinWaterDepthBlocks`, the salmon in any
   water), and `PlaceInWater` puts the body at a random height between the bed and the surface. A fish arrives with a school of

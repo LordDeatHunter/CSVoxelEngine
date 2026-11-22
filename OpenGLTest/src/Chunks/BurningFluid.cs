@@ -10,6 +10,9 @@ namespace VoxelEngine.Chunks;
 /// </summary>
 internal static class BurningFluid
 {
+    /// <summary>Whether block <paramref name="id"/> is a fluid that burns what touches it (lava: a fluid that glows).</summary>
+    internal static bool Is(ushort id) => BlockType.IsFluid(id) && BlockType.Emission[id] > 0;
+
     /// <summary>Whether any cell the box from <paramref name="min"/> to <paramref name="max"/> overlaps holds a burning fluid.</summary>
     internal static bool AnyInBox(Vector3 min, Vector3 max, ChunkManager chunks)
     {
@@ -18,7 +21,7 @@ internal static class BurningFluid
         for (var y = minY; y <= maxY; y++)
         for (var z = minZ; z <= maxZ; z++)
         {
-            if (chunks.TryGetCell(x, y, z, out var id, out _) && BlockType.IsFluid(id) && BlockType.Emission[id] > 0)
+            if (chunks.TryGetCell(x, y, z, out var id, out _) && Is(id))
                 return true;
         }
         return false;

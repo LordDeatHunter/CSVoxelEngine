@@ -1,0 +1,12 @@
+{
+  "name": "Fire Wisp",
+  // A flame spirit that keeps to the lava it rose from and casts firebolts at whoever steps onto its ground
+  // (FireWisp, WildlifeConfig); the wisp charm makes it friendly. Fire itself: neither fire nor lava burns it
+  "hp": 14,
+  "immune": ["burning"],
+  "lavaProof": true,
+  "blood": { "color": [253, 194, 60] },
+  "loot": "fire_wisp",
+  "emissive": 1.5,
+  "model": "assets/models/entity/fire_wisp.bbmodel"
+}

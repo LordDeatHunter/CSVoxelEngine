@@ -55,6 +55,10 @@ public sealed class ItemDefinition
     /// <summary>Multiplier on the launch speed of a thrown copy (omitted: 1, the shared throw speed). Needs <see cref="ThrowDamage"/>.</summary>
     public float? ThrowSpeedScale { get; set; }
 
+    /// <summary>The fire particles a flying copy of this item sheds along its path and bursts into where it ends
+    /// (a fire wisp's firebolt): <c>FireParticleKind</c> names, each once. Omitted for none.</summary>
+    public string[]? FlightTrail { get; set; }
+
     /// <summary>How strongly the sprite glows on its own wherever the item is drawn in the world (held, dropped,
     /// thrown, on a station): a strength above 0, at most <c>BlockEmissive.MaxStrength</c>. The mask is
     /// <c>assets/textures/items_emissive/&lt;sprite file&gt;</c> (red channel); without one the whole sprite glows.</summary>
@@ -207,7 +211,7 @@ public sealed class ItemDefinition
         /// <summary>Passive triggers this piece carries.</summary>
         public PassiveDefinition[]? Passives { get; set; }
 
-        /// <summary>Ability names this piece grants its wearer: air_jump, no_fall_damage, extra_air, magnet, bone_shrapnel or clear_water_sight.</summary>
+        /// <summary>Ability names this piece grants its wearer: air_jump, no_fall_damage, extra_air, magnet, bone_shrapnel, clear_water_sight or wisp_friend.</summary>
         public string[]? Abilities { get; set; }
     }
 

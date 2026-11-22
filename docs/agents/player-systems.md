@@ -166,7 +166,7 @@ ending just left of the hearts, hidden while dead. `StatusEffectSetTests`, `Stat
 slot takes a `GearItem` of its own `GearSlot`, `GearSlots.Fits`). Gear is an item with an `equip` object in its JSON
 (`slot`, `armor`, `modifiers` by `GearStat` name, `set`, `visible`, `immune`, `passives`, `abilities`; `rarity` beside it),
 compiled by `ItemLoader.ParseEquip` into a `GearInfo`. `equip.abilities` (`air_jump`, `no_fall_damage`, `extra_air`,
-`magnet`, `bone_shrapnel`; an unknown name refuses the item) compiles into `GearInfo.Abilities` (`GearAbility` flags), and
+`magnet`, `bone_shrapnel`, `clear_water_sight`, `wisp_friend`; an unknown name refuses the item) compiles into `GearInfo.Abilities` (`GearAbility` flags), and
 `Equipment.Abilities`/`Has` caches their union with the stats on `Version` (the `no_fall_damage`, `extra_air` and `magnet`
 consumers are under "Armor, modifiers and sets", `bone_shrapnel` under "Bone shrapnel"). Every gear
 sprite is 32x32 committed pixel art (the same width every item sprite is authored at; the iron, tin
@@ -227,6 +227,8 @@ legs count toward a set (`GearSlots.CountsForSets`; boots and gloves are free-st
 `IsUndead` is true (the battle tower's skeleton, see "Skeleton"), never rolled by `GearRoller`. The `equip.abilities` consumers read the cached
 `Equipment.Has`: `no_fall_damage` skips fall billing in `PlayerHealth.TakeDamage` and the server's `ObserveAcceptedState`,
 `extra_air` widens `Breath.MaxAir` through `ApplyGear`, `magnet` widens `DropCollector.Range` in `DropPickup`,
+`wisp_friend` (the crafted **Wisp Charm**, `wisp_charm`: three wisp embers, a leather and a copper ring) sets `Camera.IsWispFriend`
+in `LocalPlayer.ApplyGear` and `ServerPlayer.IsWispFriend`, which the fire wisps read through `IMobTarget` (see "Fire wisp"),
 `clear_water_sight` (the crafted **Goggles**, `goggles`, an accessory from two glass and a leather) sets `Camera.GearWaterSight`
 in `LocalPlayer.ApplyGear`, and `FrameLighting` stretches the wet fog's far distance and lifts most of the deep-water dim
 through `WaterGoggles` (`GearConfig.WaterSightFogFarFactor`/`WaterSightDepthDimFactor`; never in lava, render-only, so no

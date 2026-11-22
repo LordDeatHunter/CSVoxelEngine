@@ -88,7 +88,8 @@ public static class MobSpawner
     /// <summary>
     /// The sea's counterpart of <see cref="TryFindSurfaceSpawn(ChunkManager, SpawnOrigin, float, float, int, out int, out int, out int)"/>:
     /// up to <paramref name="tries"/> random columns in the ring whose terrain lies under its water level (the sea, a
-    /// lake, a river) and whose top water cell is loaded and wet. On success <paramref name="bedY"/> is the
+    /// lake, a river) and whose top water cell is loaded and wet, never a burning fluid (a Charred lake's lava is no
+    /// sea). On success <paramref name="bedY"/> is the
     /// bed Y, <paramref name="waterTopY"/> the Y of the column top water cell and <paramref name="biome"/> its
     /// biome; the caller sizes its body to the depth between them.
     /// </summary>
@@ -104,7 +105,8 @@ public static class MobSpawner
             var level = column.WaterLevel[i];
             if (height >= level) continue;
             // The top water cell must be loaded and wet, or the column is not (yet) flooded in the live map
-            if (!chunks.TryGetCell(x, level, z, out var top, out _) || !BlockType.IsFluid(top)) continue;
+            if (!chunks.TryGetCell(x, level, z, out var top, out _) || !BlockType.IsFluid(top) || BurningFluid.Is(top))
+                continue;
 
             bedY = height;
             waterTopY = level;
@@ -114,6 +116,44 @@ public static class MobSpawner
 
         x = bedY = waterTopY = z = 0;
         biome = Biome.Ocean;
+        return false;
+    }
+
+    /// <summary>
+    /// The fire wisps' search: up to <paramref name="tries"/> random columns in the ring around
+    /// <paramref name="origin"/> (a target's eye), each scanned downward from <paramref name="searchHalfHeight"/>
+    /// above the target's feet to as far below them for a burning fluid cell with air right over it: the surface of
+    /// a lava lake, a cave pool, or lava somebody poured. Only the live cells are read (an unloaded one ends the
+    /// open air), so it holds on the surface and under it alike. Never in hell
+    /// (<see cref="HellGenerator.InHell"/>), whose lava seas are the hell mobs' ground. On success
+    /// <paramref name="lavaTopY"/> is the Y of that lava cell.
+    /// </summary>
+    public static bool TryFindLavaSpawn(ChunkManager chunks, SpawnOrigin origin, float minRadius, float maxRadius,
+        int tries, int searchHalfHeight, out int x, out int lavaTopY, out int z)
+    {
+        var feetY = MathUtils.FloorToInt(origin.Eye.Y - Camera.EyeHeight);
+        for (var attempt = 0; attempt < tries; attempt++)
+        {
+            RingColumn(origin, minRadius, maxRadius, out x, out z);
+            var openAbove = false;
+            for (var y = feetY + searchHalfHeight; y >= feetY - searchHalfHeight; y--)
+            {
+                if (!chunks.TryGetCell(x, y, z, out var id, out _))
+                {
+                    openAbove = false;
+                    continue;
+                }
+
+                if (openAbove && BurningFluid.Is(id) && !HellGenerator.InHell(y))
+                {
+                    lavaTopY = y;
+                    return true;
+                }
+                openAbove = id == 0;
+            }
+        }
+
+        x = lavaTopY = z = 0;
         return false;
     }
 

@@ -1,0 +1,9 @@
+{
+  "result": "item/wisp_charm",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/wisp_ember", "count": 3 },
+    { "item": "item/leather", "count": 1 },
+    { "item": "item/copper_ring", "count": 1 }
+  ]
+}

@@ -585,6 +585,8 @@ OpenGLTest/
                                #   Dragonfly (waterside hunter: darts and bites), JungleStalker (hides, crouches, pounces,
                                #   retreats), VenomSpitter (keeps its distance, spits venom globs),
                                #   Scorchback (Charred plated beast: hurt it curls into a ball that takes less, rolls, and lunges; only the lunge hurts),
+                               #   FireSalamander (Charred lizard: neutral until hurt, then hisses, runs its attacker down, a burning bite),
+                               #   FireWisp (flame spirit leashed to the lava it rose from: casts firebolts at trespassers, friendly to the wisp charm's wearer),
                                #   CorpseBloom (rooted jungle ambusher: poison burst and a lingering cloud), Centipede (jungle hunter: its head crawls every surface on a CrawlDrive, bites with venom),
                                #   CentipedeRig (the model's joints front to back and their link lengths), CentipedeSpine (its body chain: the joints trail the head's path round turns and up walls),
                                #   AquaticAnimal (a swimmer: kept under the surface, beached it flops and suffocates; posture bits), Fish (cod, salmon, tuna: a school, darts from a threat), Shark (charges and bites), Jellyfish (drifts, stings what touches it)

@@ -22,6 +22,8 @@ public enum WildlifeKind : byte
     Scorchback = 12,
     JungleStalker = 13,
     VenomSpitter = 14,
+    FireSalamander = 15,
+    FireWisp = 16,
 }
 
 /// <summary>
@@ -35,7 +37,8 @@ public static class WildlifeSpecies
     public static readonly string[] Names =
         [Deer.EntityName, Boar.EntityName, Boar.DireEntityName, Crow.EntityName, Dragonfly.EntityName,
          CorpseBloom.EntityName, Centipede.EntityName, Fish.CodName, Fish.SalmonName, Fish.TunaName, Shark.EntityName,
-         Jellyfish.EntityName, Scorchback.EntityName, JungleStalker.EntityName, VenomSpitter.EntityName];
+         Jellyfish.EntityName, Scorchback.EntityName, JungleStalker.EntityName, VenomSpitter.EntityName,
+         FireSalamander.EntityName, FireWisp.EntityName];
 
     /// <summary>The species an entity name belongs to, or null for any other entity.</summary>
     public static WildlifeKind? KindOf(string name)
@@ -66,6 +69,8 @@ public static class WildlifeSpecies
         WildlifeKind.Scorchback => new Scorchback(type, position, spawnIn),
         WildlifeKind.JungleStalker => new JungleStalker(type, position, spawnIn),
         WildlifeKind.VenomSpitter => new VenomSpitter(type, position, spawnIn),
+        WildlifeKind.FireSalamander => new FireSalamander(type, position, spawnIn),
+        WildlifeKind.FireWisp => new FireWisp(type, position, spawnIn),
         _ => null,
     };
 
@@ -87,6 +92,8 @@ public static class WildlifeSpecies
             case WildlifeKind.Scorchback: Scorchback.ValidateContent(type); break;
             case WildlifeKind.JungleStalker: JungleStalker.ValidateContent(type); break;
             case WildlifeKind.VenomSpitter: VenomSpitter.ValidateContent(type); break;
+            case WildlifeKind.FireSalamander: FireSalamander.ValidateContent(type); break;
+            case WildlifeKind.FireWisp: FireWisp.ValidateContent(type); break;
         }
     }
 
@@ -107,11 +114,14 @@ public static class WildlifeSpecies
         WildlifeKind.Scorchback => WildlifeConfig.ScorchbackHeight,
         WildlifeKind.JungleStalker => WildlifeConfig.StalkerHeight,
         WildlifeKind.VenomSpitter => WildlifeConfig.SpitterHeight,
+        WildlifeKind.FireSalamander => WildlifeConfig.SalamanderHeight,
+        WildlifeKind.FireWisp => WildlifeConfig.WispHeight,
         _ => 0f,
     };
 
     /// <summary>Whether <paramref name="kind"/> is a flyer, which spawns in the air over its column.</summary>
-    public static bool Flies(WildlifeKind kind) => kind is WildlifeKind.Crow or WildlifeKind.Dragonfly;
+    public static bool Flies(WildlifeKind kind) =>
+        kind is WildlifeKind.Crow or WildlifeKind.Dragonfly or WildlifeKind.FireWisp;
 
     /// <summary>Whether <paramref name="kind"/> is an animal of the sea (<see cref="AquaticAnimal"/>), which spawns
     /// in the water of a column rather than on its ground.</summary>
@@ -133,6 +143,8 @@ public static class WildlifeSpecies
         WildlifeKind.Scorchback => WildlifeConfig.ScorchbackHalfExtent,
         WildlifeKind.JungleStalker => WildlifeConfig.StalkerHalfExtent,
         WildlifeKind.VenomSpitter => WildlifeConfig.SpitterHalfExtent,
+        WildlifeKind.FireSalamander => WildlifeConfig.SalamanderHalfExtent,
+        WildlifeKind.FireWisp => WildlifeConfig.WispHalfExtent,
         _ => 0f,
     };
 }

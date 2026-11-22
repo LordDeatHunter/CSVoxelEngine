@@ -18,12 +18,14 @@ namespace VoxelEngine.Simulation;
 /// each animal reacts only to the players it heeds (<see cref="Animal.Heeds"/>) and wanders otherwise, an attack
 /// is billed at its impact to every target it still reaches (<see cref="Animal.TryTakeStrike"/>), a launched
 /// <see cref="Scorchback"/> rams every player and mob in its way (<see cref="Animal.IsRamming"/>), a
-/// <see cref="CorpseBloom"/>'s cloud poisons every player and mob standing in it, and nothing
+/// <see cref="CorpseBloom"/>'s cloud poisons every player and mob standing in it, a <see cref="FireWisp"/>'s
+/// firebolt burns the player it touches (<see cref="Firebolts"/>), and nothing
 /// despawns for standing idle. It spawns herds and flocks on dry surface around the players (a flyer in the open
 /// air over its column)
 /// (<see cref="MobSpawner.TryFindSurfaceSpawn(ChunkManager, SpawnOrigin, float, float, int, out int, out int, out int)"/>),
 /// the species picked for the column's biome (<see cref="WildlifeSpawnRules"/>), under the wildlife budget
-/// (<see cref="MobCaps.WildlifeCap"/>) that stands beside the hostile mobs' cap. At night the species that sleep
+/// (<see cref="MobCaps.WildlifeCap"/>) that stands beside the hostile mobs' cap; a fire wisp rises over lava
+/// instead (<see cref="TrySpawnWisp"/>). At night the species that sleep
 /// lie down (<see cref="Animal.TickSleep"/>), and a sleeping animal is handed no target. Main thread only.
 /// </summary>
 public sealed class WildlifeManager : RealmMobManager<Animal>
@@ -73,7 +75,9 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     protected override int PickTarget(Animal mob, IReadOnlyList<IMobTarget> targets, float deltaTime, ChunkManager chunks)
     {
         mob.TickSleep(_night, targets, deltaTime);
-        return !mob.IsAsleep && mob.Heeds(targets) ? mob.PickTarget(targets, deltaTime, chunks) : -1;
+        if (mob.IsAsleep || !mob.Heeds(targets)) return -1;
+        var picked = mob.PickTarget(targets, deltaTime, chunks);
+        return picked >= 0 && mob.Ignores(targets[picked]) ? -1 : picked;
     }
 
     /// <inheritdoc />
@@ -95,6 +99,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         SendThieves(drops);
         UpdateMobs(deltaTime, chunks, drops, targets, debris, WildlifeConfig.DespawnRadiusBlocks);
         UpdateGlobs(deltaTime, chunks, targets);
+        UpdateFirebolts(deltaTime, chunks, targets);
         RallyFlocks(targets);
         TakeLoot(drops);
         UpdateSpawning(deltaTime, chunks, targets);
@@ -205,6 +210,27 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         }
     }
 
+    // The fire wisps' firebolts in flight
+    private readonly MobMissiles _firebolts = new();
+    private ushort _fireboltItem;
+
+    /// <summary>The fire wisps' firebolts in flight; drawn and mirrored like every mob missile, their trail shed by
+    /// the item's <c>flightTrail</c> (<c>ProjectileTrails</c>).</summary>
+    public IReadOnlyList<ThrownProjectile> Firebolts => _firebolts.Flying;
+
+    // A firebolt burns the first non-immune target it touches; one that meets a block or outlives its short flight
+    // burns out
+    private void UpdateFirebolts(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets)
+    {
+        _firebolts.Update(deltaTime, chunks, targets);
+        foreach (var hit in _firebolts.Hits)
+        {
+            Hit(hit.Target, hit.Damage, hit.Position, WildlifeConfig.WispBoltKnockbackSpeed, 0f,
+                _types[(int)WildlifeKind.FireWisp]?.DisplayName);
+            StatusEffects.Apply(hit.Target, FireSalamander.BurningEffect, WildlifeConfig.WispBoltBurnScale);
+        }
+    }
+
     // An attack (a gore, a swoop, a bite) lands on every non-immune target it still reaches at its clip's impact
     /// <inheritdoc />
     protected override void Attack(Animal mob, IReadOnlyList<IMobTarget> targets)
@@ -215,6 +241,12 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             if (_globItem == 0) _globItem = ContentRegistry.RequireItem("slimeball").Id;
             GoblinAim.TryLaunchVelocity(mouth, aim, WildlifeConfig.SpitterGlobSpeed, ThrownProjectile.Gravity, out var velocity);
             _globs.Launch(_globItem, mouth, velocity, WildlifeConfig.SpitterGlobDamage);
+        }
+        if (mob is FireWisp wisp && wisp.TryTakeBolt(out var from, out var boltVelocity))
+        {
+            if (_fireboltItem == 0) _fireboltItem = ContentRegistry.RequireItem(FireWisp.BoltItemName).Id;
+            _firebolts.Launch(_fireboltItem, from, boltVelocity, wisp.DangerDamage(WildlifeConfig.WispBoltDamage),
+                WildlifeConfig.WispBoltGravityScale, WildlifeConfig.WispBoltLifeSeconds);
         }
         if (mob.IsRamming) Ram(mob, targets);
         if (!mob.TryTakeStrike()) return;
@@ -276,11 +308,13 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     /// <inheritdoc />
     protected override float ShoveSpeedOf(Animal mob) => mob.ShoveSpeed;
 
-    // Each turn of the shared timer searches the surface ring round the next target in turn (never one
-    // underground, who would not see the herd), rolls the species its column holds and places that one animal.
+    // Each turn of the shared timer first may raise a fire wisp over lava near the next target in turn, then
+    // searches the surface ring round it (never round one underground, who would not see the herd), rolls the species its column holds and places that one animal.
     private void UpdateSpawning(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets)
     {
         if (!TryTakeSpawnTurn(deltaTime, targets, WildlifeConfig.SpawnIntervalSeconds, out var target)) return;
+        // A wisp rises wherever lava lies open near the target, in a cave as on the surface
+        if (Random.Shared.NextSingle() < WildlifeConfig.WispSpawnChance && TrySpawnWisp(chunks, target)) return;
         if (MobSpawner.TargetUnderground(chunks, target.Eye)) return;
         if (Random.Shared.NextSingle() < WildlifeConfig.SeaSpawnChance && TrySpawnSea(chunks, target)) return;
 
@@ -326,6 +360,39 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             (mate as Fish)?.Follow(leader);
         }
         return true;
+    }
+
+    // A turn of the lava: one lava column of the wisps' ring, and a fire wisp in the air over it, unless
+    // enough of them already keep that pool; false when there was none to place, so the turn falls through to the land
+    private bool TrySpawnWisp(ChunkManager chunks, IMobTarget target)
+    {
+        if (_types[(int)WildlifeKind.FireWisp] == null) return false;
+        if (!MobSpawner.TryFindLavaSpawn(chunks, SpawnOrigin.Of(target), WildlifeConfig.WispSpawnMinRadiusBlocks,
+                WildlifeConfig.WispSpawnMaxRadiusBlocks, WildlifeConfig.WispSpawnTries, WildlifeConfig.WispSpawnSearchHalfHeight,
+                out var x, out var lavaTopY, out var z))
+            return false;
+
+        var center = new Vector3(x + 0.5f,
+            lavaTopY + 1f + WildlifeConfig.WispSpawnLiftBlocks + WildlifeConfig.WispHeight * 0.5f, z + 0.5f);
+        if (WispsNear(center) >= WildlifeConfig.WispMaxPerPool) return false;
+        if (BoxSweep.IsColliding(center,
+                new Vector3(WildlifeConfig.WispHalfExtent, WildlifeConfig.WispHeight * 0.5f, WildlifeConfig.WispHalfExtent), chunks))
+            return false;
+
+        var wisp = Spawn(FireWisp.EntityName, center);
+        wisp?.ApplyRegionDanger(Random.Shared);
+        return wisp != null;
+    }
+
+    // How many living fire wisps keep the lava around a spot
+    private int WispsNear(Vector3 center)
+    {
+        var count = 0;
+        var rangeSquared = WildlifeConfig.WispCrowdRadiusBlocks * WildlifeConfig.WispCrowdRadiusBlocks;
+        foreach (var mob in Mobs)
+            if (mob is FireWisp { IsDying: false } wisp && Vector3.DistanceSquared(wisp.Home, center) <= rangeSquared)
+                count++;
+        return count;
     }
 
     // One sea animal at a random height in the water of column (x, z) between its bed and its top water cell, kept

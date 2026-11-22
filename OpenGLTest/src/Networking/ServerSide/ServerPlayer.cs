@@ -254,6 +254,9 @@ public sealed class ServerPlayer : IMobTarget
     /// </summary>
     public int AirJumps => Inventory.Equipment.Has(GearAbility.AirJump) ? 1 : 0;
 
+    /// <summary>Whether this player's worn gear makes the fire wisps friendly (<see cref="GearAbility.WispFriend"/>).</summary>
+    public bool IsWispFriend => Inventory.Equipment.Has(GearAbility.WispFriend);
+
     /// <summary>The accepted camera eye position.</summary>
     public Vector3 Position { get; set; }
 

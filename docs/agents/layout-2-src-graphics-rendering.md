@@ -333,6 +333,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       DebrisLook.cs            # what a BlockDebris chip looks like, i.e. which cached cube BlockCubeCache draws it with
       FireParticle.cs          # one fire particle: an ember, a smoke puff, a steam puff or a floor-conquered pulse mote
       FloorConqueredEffects.cs # World component: the clear jingle and the shockwave shells pulsing out of a conquered battle-tower floor
+      FireParticleKinds.cs     # the JSON names of the FireParticleKinds (a status effect's particle, an item's flightTrail)
       FireParticleRenderer.cs  # draws every live FireParticle as a camera-facing billboard
       FireParticleSystem.cs    # live fire particles: embers and smoke rising off every lit cell the caller feeds in
       FootstepDust.cs          # the sprint footstep dust rule, GL-free: when a footfall happens
@@ -351,6 +352,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       SliceTrailGlow.cs        # GL-free twin of slice-trail-fragment.glsl: the soft body, the white core, the streak lanes
       SliceTrailRenderer.cs    # the additive ribbon draw of one SliceTrail (slice-trail-*.glsl)
       SliceTrailRibbon.cs      # GL-free builder of the tapered, age-faded Catmull-Rom ribbon quads of a SliceTrail
+      ProjectileTrails.cs      # the fire particles a flying projectile sheds and bursts into (an item's flightTrail: the fire wisp's firebolt)
       SliceTrailSystem.cs      # World component: feeds the local and remote players' slice trails; AssumedBlade
       TreeShudder.cs           # GL-free: the leaf cells above and around a chopped trunk cell, thinned to a few, that an axe hit shakes loose
       WaterSplash.cs           # GL-free splash rule (droplets by crossing speed) + Track: a body's droplets off the water top

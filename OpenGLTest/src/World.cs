@@ -1207,6 +1207,7 @@ public class World
         ClientMirror.AdvanceProjectiles((float)deltaTime);
         Throws.RefreshProjectiles();
         Ambient.UpdateSplashes((float)deltaTime);
+        Ambient.UpdateProjectileTrails((float)deltaTime);
         Feedback?.Update((float)deltaTime, _remotePlayers);
         _skeletonRattle?.Tick((float)deltaTime, Skeletons, Camera.Position);
         if (_wildlifeCalls != null)
@@ -1395,6 +1396,7 @@ public class World
         Shrapnel.AppendTo(_projectiles);
         Spells?.Update((float)deltaTime);
         Ambient.UpdateSplashes((float)deltaTime);
+        Ambient.UpdateProjectileTrails((float)deltaTime);
         // Remote player poses ease toward the last broadcast and drive their own walk cycles.
         for (var i = 0; i < _remotePlayers.Count; i++)
             _remotePlayers[i].Update(deltaTime);

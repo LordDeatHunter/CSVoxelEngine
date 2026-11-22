@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Data;
+using VoxelEngine.Particles;
 
 namespace VoxelEngine.Items;
 
@@ -70,7 +71,8 @@ public static class ItemFactory
         bool ThrowSticks = false,
         float ThrowSpeedScale = 1f,
         float Emissive = 0f,
-        string? EmissiveMaskPath = null);
+        string? EmissiveMaskPath = null,
+        IReadOnlyList<FireParticleKind>? FlightTrail = null);
 
     /// <summary>
     /// Per-item code classes by file name. The factory consults these before the action mapping,

@@ -12,6 +12,7 @@ using VoxelEngine.Data;
 using VoxelEngine.Entities;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
+using VoxelEngine.Particles;
 
 namespace VoxelEngine.Content;
 
@@ -219,10 +220,32 @@ internal static class ItemLoader
                 ThrowSticks: definition.ThrowSticks,
                 ThrowSpeedScale: throwSpeedScale,
                 Emissive: emissive,
-                EmissiveMaskPath: emissiveMask));
+                EmissiveMaskPath: emissiveMask,
+                FlightTrail: ParseFlightTrail(definition.FlightTrail, path)));
         }
 
         ItemRegistry.Publish(types, new Dictionary<string, ushort>(ContentRegistry.ItemIds, StringComparer.Ordinal));
+    }
+
+    /// <summary>
+    /// An item's <c>flightTrail</c>: the fire particle kinds a flying copy sheds, each named once; null when omitted.
+    /// </summary>
+    internal static IReadOnlyList<FireParticleKind>? ParseFlightTrail(string[]? names, string path)
+    {
+        if (names == null) return null;
+        var kinds = new List<FireParticleKind>();
+        foreach (var name in names)
+        {
+            if (!FireParticleKinds.TryParse(name, out var kind))
+                throw new InvalidOperationException(
+                    $"Item '{path}' has flightTrail '{name}'; expected one of {string.Join(", ", FireParticleKinds.Names)}.");
+            if (kinds.Contains(kind))
+                throw new InvalidOperationException($"Item '{path}' names flightTrail '{name}' twice.");
+            kinds.Add(kind);
+        }
+        if (kinds.Count == 0)
+            throw new InvalidOperationException($"Item '{path}' has an empty flightTrail.");
+        return kinds;
     }
 
     /// <summary>
@@ -379,7 +402,7 @@ internal static class ItemLoader
                 throw new InvalidOperationException($"Item '{path}' has a blank equip.abilities entry.");
         if (!GearAbilities.TryParse(name, out var ability))
             throw new InvalidOperationException(
-                $"Item '{path}' has equip.abilities '{name}'; expected air_jump, no_fall_damage, extra_air, magnet, bone_shrapnel or clear_water_sight.");
+                $"Item '{path}' has equip.abilities '{name}'; expected one of {string.Join(", ", GearAbilities.All.Select(GearAbilities.Name))}.");
             abilities |= ability;
         }
         return new GearInfo(slot, modifiers, equip.Set?.Trim(), equip.Visible ?? false, immune, passives, abilities);

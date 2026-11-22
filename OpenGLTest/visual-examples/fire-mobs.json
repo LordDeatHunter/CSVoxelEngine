@@ -1,0 +1,59 @@
+{
+  // Fire salamander and fire wisp: run with VOXEL_SCRIPT=visual-examples/fire-mobs.json VOXEL_TIME=147 from
+  // OpenGLTest/. Shots land in visual/fire-mobs/.
+  // The camera hovers over goblins.json's open forest clearing (ground at y 9..10 over x -56..-32,
+  // z 32..68) facing -Z, with two salamanders and two wisps ahead of it ("calm": the hovering camera is
+  // nobody to them). A blow makes the salamanders rear and hiss ("hiss"); the flight then ends, the player
+  // lands on the wisps' ground and they cast ("bolt_00".."bolt_13", an eighth of a second apart: the firebolts and their
+  // trails), while the salamanders run in and bite ("fight"). The wisps here are
+  // spawned by hand over grass: the spawner's own search for open lava is covered by FireWispSpawnTests.
+  "steps": [
+    { "op": "teleport", "pos": [-43.5, 13.5, 62.5], "yaw": -90, "pitch": -14 },
+    { "op": "fly" },
+    // Chunks must be loaded before anything can stand on them
+    { "op": "wait", "seconds": 6 },
+    { "op": "spawn", "entity": "fire_salamander", "pos": [-46.5, 55.5] },
+    { "op": "spawn", "entity": "fire_salamander", "pos": [-40.5, 56.5] },
+    { "op": "spawn", "entity": "fire_wisp", "pos": [-45.5, 58.5] },
+    { "op": "spawn", "entity": "fire_wisp", "pos": [-41.5, 57.5] },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "calm", "hideHud": true },
+    { "op": "damage", "target": "mobs", "amount": 1 },
+    { "op": "wait", "seconds": 0.45 },
+    { "op": "screenshot", "name": "hiss", "hideHud": true },
+    // Out of creative, so the player is somebody the wisps mind and a hit could hurt
+    { "op": "creative", "on": false },
+    { "op": "fly", "on": false },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "bolt_00", "hideHud": true },
+    { "op": "wait", "seconds": 0.12 },
+    { "op": "screenshot", "name": "bolt_01", "hideHud": true },
+    { "op": "wait", "seconds": 0.12 },
+    { "op": "screenshot", "name": "bolt_02", "hideHud": true },
+    { "op": "wait", "seconds": 0.12 },
+    { "op": "screenshot", "name": "bolt_03", "hideHud": true },
+    { "op": "wait", "seconds": 0.12 },
+    { "op": "screenshot", "name": "bolt_04", "hideHud": true },
+    { "op": "wait", "seconds": 0.12 },
+    { "op": "screenshot", "name": "bolt_05", "hideHud": true },
+    { "op": "wait", "seconds": 0.12 },
+    { "op": "screenshot", "name": "bolt_06", "hideHud": true },
+    { "op": "wait", "seconds": 0.12 },
+    { "op": "screenshot", "name": "bolt_07", "hideHud": true },
+    { "op": "wait", "seconds": 0.12 },
+    { "op": "screenshot", "name": "bolt_08", "hideHud": true },
+    { "op": "wait", "seconds": 0.12 },
+    { "op": "screenshot", "name": "bolt_09", "hideHud": true },
+    { "op": "wait", "seconds": 0.12 },
+    { "op": "screenshot", "name": "bolt_10", "hideHud": true },
+    { "op": "wait", "seconds": 0.12 },
+    { "op": "screenshot", "name": "bolt_11", "hideHud": true },
+    { "op": "wait", "seconds": 0.12 },
+    { "op": "screenshot", "name": "bolt_12", "hideHud": true },
+    { "op": "wait", "seconds": 0.12 },
+    { "op": "screenshot", "name": "bolt_13", "hideHud": true },
+    { "op": "wait", "seconds": 0.12 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "fight" }
+  ]
+}

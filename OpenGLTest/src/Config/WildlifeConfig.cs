@@ -284,6 +284,78 @@ public static class WildlifeConfig
     public const float StalkerRetreatSeconds = 3f;
     public const float StalkerPounceCooldownSeconds = 5f;
 
+    // --- Fire salamander (FireSalamander) ---
+    // The Charred province's sprawling lizard strolls and basks (every SalamanderBaskMin..MaxSeconds) and minds
+    // nobody until it is hurt. Then, for SalamanderAngerSeconds past its last sight of its attacker, it hisses once
+    // and runs them down at SalamanderRunSpeed (a little slower than a player runs), biting whoever is within
+    // SalamanderBiteReach for SalamanderBiteDamage and setting them burning, every SalamanderBiteCooldownSeconds.
+    public const float SalamanderSpawnWeight = 2f;
+    public const float SalamanderHeight = 0.6f;
+    public const float SalamanderHalfExtent = 0.45f;
+    public const float SalamanderWalkSpeed = 1.8f;
+    public const float SalamanderRunSpeed = 6.5f;
+    public const float SalamanderJumpSpeed = 7.5f;
+    public const float SalamanderShoveSpeed = 2f;
+    public const float SalamanderAngerSeconds = 10f;
+    public const float SalamanderBiteReach = 1.6f;
+    public const int SalamanderBiteDamage = 9;
+    public const float SalamanderBiteCooldownSeconds = 1.4f;
+    public const float SalamanderKnockbackSpeed = 5f;
+    public const float SalamanderKnockbackLift = 2f;
+    public const float SalamanderBaskMinSeconds = 12f;
+    public const float SalamanderBaskMaxSeconds = 28f;
+
+    // --- Fire wisp (FireWisp, WildlifeManager) ---
+    // A flame spirit that keeps to the lava it rose from. WispSpawnChance of the land spawn turns search the
+    // WispSpawnMin..MaxRadiusBlocks ring for a lava surface open to the air within WispSpawnSearchHalfHeight of
+    // the player's feet, on the surface or in a cave, never in hell (MobSpawner.TryFindLavaSpawn), and raise one
+    // WispSpawnLiftBlocks over it, unless WispMaxPerPool of them already float within WispCrowdRadiusBlocks.
+    // It roams within WispRoamRadiusBlocks of that spot (a new point every WispRoamRepickMin..MaxSeconds), holds
+    // WispHoverMin..MaxBlocks over whatever lies under it, and never flies farther from it than
+    // WispLeashRadiusBlocks. A player within WispGuardRangeBlocks of its home is an intruder: it floats toward
+    // them, stopping WispKeepAwayBlocks short, and within WispBoltRangeBlocks casts a firebolt every
+    // WispCastCooldownSeconds (the first not before WispFirstCastDelaySeconds). The guard range is the leash plus
+    // a little, so stepping back a few blocks ends it. The bolt flies almost straight (WispBoltGravityScale of the
+    // throw gravity) at WispBoltSpeed and burns out after WispBoltLifeSeconds, a little past its range; a hit deals
+    // WispBoltDamage and WispBoltBurnScale of the burning effect. A wisp that was hurt forgets the wisp charm's
+    // truce for WispAngerSeconds and minds anybody within WispAngerRangeBlocks of itself.
+    public const float WispSpawnChance = 0.35f;
+    public const float WispSpawnMinRadiusBlocks = 10f;
+    public const float WispSpawnMaxRadiusBlocks = 56f;
+    public const int WispSpawnTries = 12;
+    public const int WispSpawnSearchHalfHeight = 20;
+    public const float WispSpawnLiftBlocks = 1.6f;
+    public const int WispMaxPerPool = 3;
+    public const float WispCrowdRadiusBlocks = 14f;
+    public const float WispHeight = 0.9f;
+    public const float WispHalfExtent = 0.3f;
+    public const float WispShoveSpeed = 3f;
+    public const float WispCruiseSpeed = 3.2f;
+    public const float WispVerticalSpeed = 2.5f;
+    public const float WispAcceleration = 5f;
+    public const float WispHoverMinBlocks = 1.2f;
+    public const float WispHoverMaxBlocks = 2.6f;
+    public const float WispMinClearanceBlocks = 0.8f;
+    public const float WispBobBlocks = 0.25f;
+    public const float WispBobHz = 0.6f;
+    public const float WispRoamRadiusBlocks = 4.5f;
+    public const float WispRoamRepickMinSeconds = 2.5f;
+    public const float WispRoamRepickMaxSeconds = 6f;
+    public const float WispLeashRadiusBlocks = 6f;
+    public const float WispGuardRangeBlocks = 9f;
+    public const float WispKeepAwayBlocks = 4f;
+    public const float WispBoltRangeBlocks = 7f;
+    public const float WispFirstCastDelaySeconds = 0.8f;
+    public const float WispCastCooldownSeconds = 2.4f;
+    public const float WispBoltSpeed = 12f;
+    public const float WispBoltGravityScale = 0.08f;
+    public const float WispBoltLifeSeconds = 0.9f;
+    public const int WispBoltDamage = 6;
+    public const float WispBoltKnockbackSpeed = 3f;
+    public const float WispBoltBurnScale = 0.5f;
+    public const float WispAngerSeconds = 12f;
+    public const float WispAngerRangeBlocks = 14f;
+
     // --- Venom spitter (VenomSpitter, plans/PROGRESSION.md PR-11) ---
     // A poison toad that keeps its distance: closer than SpitterKeepAwayBlocks it hops away, farther than
     // SpitterSpitRangeBlocks it hops in, and between them it spits a venom glob (SpitterGlobSpeed, SpitterGlobDamage and

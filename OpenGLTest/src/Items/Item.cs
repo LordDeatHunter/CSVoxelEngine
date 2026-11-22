@@ -1,10 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Data;
 using VoxelEngine.Interaction;
+using VoxelEngine.Particles;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 
@@ -156,6 +158,10 @@ public abstract class Item
     /// <summary>The sprite's emissive mask (red channel, laid out like the sprite and its frames), or null
     /// for a glowing item whose whole sprite glows.</summary>
     public string? EmissiveMaskPath { get; internal init; }
+
+    /// <summary>The fire particles a flying copy sheds along its path and bursts into where it ends
+    /// (<see cref="ProjectileTrails"/>); empty for an item that leaves none.</summary>
+    public IReadOnlyList<FireParticleKind> FlightTrail { get; internal init; } = [];
 
     /// <summary>Whether a thrown copy stays stuck where it lands (terrain or a mob) rather than becoming a loose drop.</summary>
     public bool ThrowSticks { get; internal init; }
@@ -329,6 +335,7 @@ public abstract class Item
         ThrowSpeedScale = spec.ThrowSpeedScale;
         Emissive = spec.Emissive;
         EmissiveMaskPath = spec.EmissiveMaskPath;
+        FlightTrail = spec.FlightTrail ?? [];
         ThrowSticks = spec.ThrowSticks;
         Rarity = spec.Rarity;
     }

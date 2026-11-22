@@ -39,7 +39,8 @@ public readonly record struct SeaSpawnRule(WildlifeKind Kind, float Weight, int 
 /// </summary>
 public static class WildlifeSpawnRules
 {
-    /// <summary>Every land species rule, in <see cref="WildlifeKind"/> order.</summary>
+    /// <summary>Every land species rule. The fire wisp has none: it rises over lava, wherever that lies
+    /// (<c>WildlifeManager</c>'s own search, <see cref="MobSpawner.TryFindLavaSpawn"/>).</summary>
     public static readonly WildlifeSpawnRule[] All =
     [
         new(WildlifeKind.Deer, WildlifeConfig.DeerSpawnWeight,
@@ -57,6 +58,7 @@ public static class WildlifeSpawnRules
         new(WildlifeKind.JungleStalker, WildlifeConfig.StalkerSpawnWeight, [Biome.Jungle]),
         new(WildlifeKind.VenomSpitter, WildlifeConfig.SpitterSpawnWeight, [Biome.Jungle]),
         new(WildlifeKind.Scorchback, WildlifeConfig.ScorchbackSpawnWeight, [Biome.Charred]),
+        new(WildlifeKind.FireSalamander, WildlifeConfig.SalamanderSpawnWeight, [Biome.Charred]),
     ];
 
     /// <summary>Every sea species rule.</summary>

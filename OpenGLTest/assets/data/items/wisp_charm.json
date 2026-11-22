@@ -1,0 +1,10 @@
+{
+  // Wisp Charm: a crafted accessory (three wisp embers set in a copper ring on a leather cord). Fire wisps take its
+  // wearer for one of their own and leave them be, until a wisp is hurt (the wisp_friend ability, see FireWisp).
+  // Placeholder sprite (tools/generate-fire-wisp-sprites.py, USER_TODO.md).
+  "name": "Wisp Charm",
+  "emissive": 1.5,
+  "texture": "assets/textures/items/wisp_charm.png",
+  "rarity": "uncommon",
+  "equip": { "slot": "accessory", "abilities": ["wisp_friend"] }
+}

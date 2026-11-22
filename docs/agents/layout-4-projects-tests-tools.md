@@ -299,6 +299,8 @@ tools/                                # asset generators: models, animation clip
   generate-volcano-waystone-textures.py # the volcanic waystone's tiles, recolored from the committed deep waystone's (read
                                       #   only) onto two four-color ramps; USER_TODO.md; --check
   generate-goggles-sprite.py          # deterministic placeholder sprite of the goggles
+  generate-fire-wisp-sprites.py       # deterministic placeholder sprites of the firebolt, the wisp ember and the wisp charm; --check
+  paint-fire-mob-skins.py             # repaints the skins embedded in fire_salamander.bbmodel and fire_wisp.bbmodel in place (placeholder art, colored from each texel's place on the model); --check
   generate-sea-plant-textures.py      # deterministic placeholder tiles of kelp and seagrass and the kelp item sprite; --check
   generate-sediment-textures.py       # deterministic placeholder tiles of silt, shell sand and sea clay; --check
   generate-lumber-sprite.py           # deterministic placeholder sprite of the lumber item (a stack of boards); --check

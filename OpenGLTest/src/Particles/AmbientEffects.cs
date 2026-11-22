@@ -44,6 +44,7 @@ internal sealed class AmbientEffects
     private readonly CampfireManager _campfires;
     private readonly KilnManager _kilns;
     private readonly FurnaceEffects _furnaces;
+    private readonly ProjectileTrails _trails;
     private readonly GoblinManager? _goblins;
 
     private Camera Camera => _world.Camera;
@@ -69,6 +70,7 @@ internal sealed class AmbientEffects
         _kilns = kilns;
         _goblins = goblins;
         _furnaces = new FurnaceEffects(fire, kilns, world.Smithing.Bloomeries);
+        _trails = new ProjectileTrails(fire);
     }
 
     /// <summary>Every burning cell this frame (campfires, lit kilns, lit bloomeries and
@@ -484,6 +486,13 @@ internal sealed class AmbientEffects
         foreach (var primedTnt in primed)
             WaterSplash.Track(primedTnt.Splash, primedTnt.Position - new Vector3(0f, VoxelEngine.Entities.PrimedTnt.HalfExtent, 0f),
                 deltaTime, JuiceConfig.WaterSplashCubeScale, _chunkManager, _debris, ripples: Ripples);
+    }
+
+    /// <summary>The trails and end bursts of the projectiles that leave any (<see cref="ProjectileTrails"/>: a fire
+    /// wisp's firebolt), the local ones and a client's mirrored ones alike. Cosmetic: never on a server.</summary>
+    internal void UpdateProjectileTrails(float deltaTime)
+    {
+        if (!_serverMode) _trails.Update(deltaTime, _projectiles, Camera.RenderEye);
     }
 
     /// <summary>

@@ -1,0 +1,7 @@
+{
+  // The ember at a fire wisp's heart, dropped by one that was put out: three of them make a wisp charm.
+  // Placeholder sprite (tools/generate-fire-wisp-sprites.py, USER_TODO.md).
+  "name": "Wisp Ember",
+  "emissive": 1.5,
+  "texture": "assets/textures/items/wisp_ember.png"
+}
