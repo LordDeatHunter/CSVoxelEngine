@@ -626,6 +626,12 @@ public sealed class BlockDefinition
 
         /// <summary>Whether the kiln may hold two metals and alloy them. Default false.</summary>
         public bool? CanAlloy { get; set; }
+
+        /// <summary>The item tag the hearth burns (<c>tags/&lt;name&gt;.json</c>). Default: any fuel.</summary>
+        public string? Fuels { get; set; }
+
+        /// <summary>Units of one bake input the bake chamber holds, 0..64. Default 0 (no bake chamber).</summary>
+        public int? BakeCap { get; set; }
     }
 
     /// <summary>The <c>"bloomery"</c> object of a bloomery anchor: <c>{"oreCap": 4, "fuelCap": 4}</c>, both
@@ -647,6 +653,9 @@ public sealed class BlockDefinition
         /// <summary>The cells, in the volume's authored (north-facing) local space, just outside the structure where a
         /// bellows works it: each sits against a tuyere, a hole in the bloomery's wall. Required, at least one.</summary>
         public int[][]? Tuyeres { get; set; }
+
+        /// <summary>The item tag the shaft burns (<c>tags/&lt;name&gt;.json</c>). Default: any fuel.</summary>
+        public string? Fuels { get; set; }
     }
 
     /// <summary>

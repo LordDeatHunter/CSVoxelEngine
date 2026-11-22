@@ -42,7 +42,8 @@ public static class StationBars
         return bars;
     }
 
-    /// <summary>The bars of a kiln or alloy furnace: fuel, the melt under way and how full its crucible is.</summary>
+    /// <summary>The bars of a kiln or alloy furnace: fuel, the bake chamber (the unit baking, what waits to be
+    /// collected), the melt under way and how full its crucible is.</summary>
     public static List<StationBar>? Kiln(KilnManager.KilnState? kiln)
     {
         if (kiln == null) return null;
@@ -53,6 +54,7 @@ public static class StationBars
             new(kiln.Lit ? $"Fuel {Clock(kiln.Fuel * kiln.FuelSeconds + kiln.BurnLeft)}" : $"Fuel {kiln.Fuel}/{cap}",
                 (kiln.Fuel + burning) / cap, StationBarKind.Fuel),
         };
+        AddBake(bars, kiln.Bake);
         if (!kiln.HasCrucible) return bars;
         if (KilnManager.MeltingMaterial(kiln) != 0)
             bars.Add(new StationBar("Melting", KilnManager.MeltProgress01(kiln), StationBarKind.Progress));
@@ -61,6 +63,15 @@ public static class StationBars
             bars.Add(new StationBar($"Crucible {(int)MathF.Round(KilnManager.DisplayMoltenMl(kiln))}/{capacity} ml molten",
                 KilnManager.DisplayMoltenMl(kiln) / capacity, StationBarKind.Progress));
         return bars;
+    }
+
+    private static void AddBake(List<StationBar> bars, KilnBakeChamber bake)
+    {
+        if (bake.InputCount > 0)
+            bars.Add(new StationBar($"Baking {Inventory.DisplayName(bake.InputId)} x{bake.InputCount}", bake.Progress01,
+                StationBarKind.Progress));
+        if (bake.ResultCount > 0)
+            bars.Add(new StationBar($"{Inventory.DisplayName(bake.ResultId)} x{bake.ResultCount} ready", 1f, StationBarKind.Done));
     }
 
     /// <summary>The bars of a bloomery: fuel, ore and, while it burns, the ore being smelted.</summary>

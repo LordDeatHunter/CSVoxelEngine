@@ -39,6 +39,12 @@ public sealed record KilnProfile(int FuelCap, float MeltSpeed, bool CanAlloy)
     /// by default.</summary>
     public KilnLayout Layout { get; init; } = KilnLayout.Kiln;
 
+    /// <summary>The item tag its hearth burns (<c>fuels</c>, <see cref="StationFuel.Accepts"/>); null burns any fuel.</summary>
+    public string? FuelTag { get; init; }
+
+    /// <summary>Units of one bake input its bake chamber holds (<c>bakeCap</c>, recipes/bake); 0 bakes nothing.</summary>
+    public int BakeCap { get; init; }
+
     /// <summary>Seconds this kiln takes to melt one <see cref="KilnManager.MeltChunkMl"/> chunk
     /// while lit.</summary>
     public float MeltSeconds => BaseMeltSeconds / MeltSpeed;

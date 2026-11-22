@@ -63,6 +63,9 @@ public static class ContentRegistry
     internal static readonly Dictionary<ushort, BlockDefinition> BlockDefinitions = new();
     internal static readonly List<CraftingRecipe> Recipes = [];
     internal static readonly List<CookRecipe> CookRecipes = [];
+
+    /// <summary>Kiln bake recipes (<c>recipes/bake</c>): the campfire's schema, baked in a lit kiln's bake chamber.</summary>
+    internal static readonly List<CookRecipe> BakeRecipes = [];
     internal static readonly List<CrushRecipe> CrushRecipes = [];
     internal static readonly List<MoltenMaterial> MoltenMaterialsList = [];
     internal static readonly List<MeltRecipe> MeltRecipes = [];
@@ -128,7 +131,8 @@ public static class ContentRegistry
         PublishBlockItems();
         TagLoader.LoadTags(Path.Combine(assetsRoot, "data", "tags"));
         RecipeLoader.LoadRecipes(Path.Combine(assetsRoot, "data", "recipes"));
-        RecipeLoader.LoadCookRecipes(Path.Combine(assetsRoot, "data", "recipes", "cook"));
+        RecipeLoader.LoadCookRecipes(Path.Combine(assetsRoot, "data", "recipes", "cook"), CookRecipes, "Cook");
+        RecipeLoader.LoadCookRecipes(Path.Combine(assetsRoot, "data", "recipes", "bake"), BakeRecipes, "Bake");
         RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "crush"));
         RecipeLoader.LoadMoltenMaterials(Path.Combine(assetsRoot, "data", "molten"));
         RecipeLoader.LoadMeltRecipes(Path.Combine(assetsRoot, "data", "recipes", "melt"));
@@ -425,6 +429,14 @@ public static class ContentRegistry
         return null;
     }
 
+    /// <summary>The kiln bake recipe taking this id, or null when a kiln's bake chamber refuses it.</summary>
+    public static CookRecipe? BakeRecipeForInput(ushort id)
+    {
+        foreach (var recipe in BakeRecipes)
+            if (recipe.InputId == id) return recipe;
+        return null;
+    }
+
     /// <summary>First crush recipe taking this id, or null when it is not crushable.</summary>
     public static CrushRecipe? CrushRecipeForInput(ushort id)
     {
@@ -510,6 +522,7 @@ public static class ContentRegistry
         Tags.Clear();
         Recipes.Clear();
         CookRecipes.Clear();
+        BakeRecipes.Clear();
         CrushRecipes.Clear();
         MoltenMaterialsList.Clear();
         MeltRecipes.Clear();

@@ -550,6 +550,16 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const int TinMinY = -96;
     public const int TinMaxY = 64;
 
+    // --- Fireclay (LayeredOres.Fireclay) ---
+    // The kiln's refractory clay: common blobs from a few blocks under sea level down to the iron depths, so it turns
+    // up in the first caves and mines. Richer in fungal caves (damp ground). First guesses, measured relationally in
+    // LayeredOreTests.
+    public const float FireclayFrequency = 1f / 16f;
+    public const float FireclayThreshold = 0.8f;
+    public const float FireclayFungalShift = -0.03f;
+    public const int FireclayMinY = -64;
+    public const int FireclayMaxY = -4;
+
     // --- Rock salt (RockSaltGenerator) ---
     // Salt patches in the top cells of bare surface stone (the deep sea floor and soil-stripped columns: bare-rock
     // crests, ravine walls), on a 2D noise of its own (seed offset 189). First guesses: patches a few blocks across,

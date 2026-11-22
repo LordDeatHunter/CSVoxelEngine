@@ -57,14 +57,14 @@ public sealed class IronWorksWorldTests : IDisposable
         var profile = Bloomery.Bloomery!;
         Assert.True(bloomeries.TryAddOre(anchor, profile.OreId));
         Assert.True(bloomeries.TryAddOre(anchor, profile.OreId));
-        Assert.True(bloomeries.TryAddFuel(anchor, ContentRegistry.RequireItem("coal")));
+        Assert.True(bloomeries.TryAddFuel(anchor, ContentRegistry.RequireItem("coke")));
 
         var mined = anchor + new Vector3(Bloomery.MultiblockSize - 1, 0, Bloomery.MultiblockSize - 1);
         Assert.True(_world.Break((int)mined.X, (int)mined.Y, (int)mined.Z));
 
         Assert.Null(bloomeries.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z));
         Assert.Equal(2, _world.World.Drops.Count(d => d.BlockId == profile.OreId));
-        Assert.Equal(1, _world.World.Drops.Count(d => d.BlockId == ContentRegistry.RequireItem("coal").Id));
+        Assert.Equal(1, _world.World.Drops.Count(d => d.BlockId == ContentRegistry.RequireItem("coke").Id));
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public sealed class IronWorksWorldTests : IDisposable
         var bloomeries = _world!.World.Smithing.Bloomeries;
         var state = bloomeries.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z)!;
         Assert.True(bloomeries.TryAddOre(anchor, Bloomery.Bloomery!.OreId));
-        Assert.True(bloomeries.TryAddFuel(anchor, ContentRegistry.RequireItem("coal")));
+        Assert.True(bloomeries.TryAddFuel(anchor, ContentRegistry.RequireItem("coke")));
         Assert.True(bloomeries.Ignite(anchor));
 
         // A bellows on the first tuyere cell of the structure as it was built

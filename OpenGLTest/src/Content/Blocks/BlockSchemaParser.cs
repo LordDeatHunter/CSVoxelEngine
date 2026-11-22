@@ -324,6 +324,10 @@ internal static class BlockSchemaParser
         {
             throw new InvalidOperationException($"Block '{path}' has a kiln object with {e.Message}", e);
         }
+        var bakeCap = definition.BakeCap ?? 0;
+        if (bakeCap is < 0 or > KilnProfile.MaxFuelCap)
+            throw new InvalidOperationException($"Block '{path}' has kiln.bakeCap {bakeCap}; expected 0..{KilnProfile.MaxFuelCap}.");
+        profile = profile with { FuelTag = definition.Fuels, BakeCap = bakeCap };
 
         if (multiblockSize == 0) return profile;
         var layout = KilnLayout.ForSize(multiblockSize)
@@ -348,7 +352,7 @@ internal static class BlockSchemaParser
                 definition.FuelCap ?? BloomeryProfile.DefaultFuelCap,
                 ResolveItemName(definition.Ore, "bloomery.ore", path),
                 ResolveItemName(definition.Bloom, "bloomery.bloom", path),
-                tuyeres, multiblockSize);
+                tuyeres, multiblockSize) with { FuelTag = definition.Fuels };
         }
         catch (ArgumentException e)
         {

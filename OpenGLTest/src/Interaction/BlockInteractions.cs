@@ -198,8 +198,9 @@ internal sealed class BlockInteractions
     }
 
     /// <summary>
-    /// Right-click on a kiln: an empty hand lifts the crucible out of the hearth (contents and
-    /// all), a crucible in hand stands one in, anything with a melt recipe is charged into the
+    /// Right-click on a kiln: an empty hand collects the bake chamber's finished units or else lifts the crucible out
+    /// of the hearth (contents and all), a crucible in hand stands one in, a bake input (recipes/bake) loads the bake
+    /// chamber (a burnable one such as coal only while sneaking), anything with a melt recipe is charged into the
     /// crucible already standing there, fuel goes into the hearth (up to
     /// <see cref="KilnProfile.FuelCap"/> units of one kind), a firestarter is passed through to
     /// its own <see cref="Item.OnUse"/> so it can strike, and a block in hand falls through to
@@ -224,9 +225,18 @@ internal sealed class BlockInteractions
             // The firestarter lights the kiln from its own OnUse, which also spends its durability
             case { UseAction: ItemUseAction.IgniteCampfire }:
                 return false;
-            // An empty hand lifts the crucible out; a full tools pool puts it straight back
+            // An empty hand collects what the bake chamber finished, else lifts the crucible out; a full tools pool
+            // puts it straight back
             case null:
             {
+                var baked = new List<ushort>();
+                if (_kilns.TryCollectBake(anchor, baked))
+                {
+                    foreach (var id in baked)
+                        if (!inventory.Add(id))
+                            _dropManager.Spawn(id, anchor);
+                    return true;
+                }
                 if (_kilns.TryTakeCrucible(anchor, out var takenId, out var takenContents)
                     && CrucibleInventory.Add(inventory, takenId, takenContents) == null)
                     _kilns.TryPlaceCrucible(anchor, takenId, takenContents);
@@ -241,6 +251,16 @@ internal sealed class BlockInteractions
                     inventory.RemoveTool(instance);
                 return true;
             }
+        }
+
+        // A bake input goes into the bake chamber; one that also burns (coal) only while sneaking, so a plain click
+        // still feeds the hearth
+        if (ContentRegistry.BakeRecipeForInput(held.Id) != null && (player.IsSneaking || held.FuelSeconds <= 0f)
+            && _kilns.TryLoadBake(anchor, held.Id))
+        {
+            if (!player.IsCreative)
+                SpendStationInput(inventory);
+            return true;
         }
 
         // Ore (or anything else that melts) charges the crucible standing inside

@@ -47,7 +47,7 @@ Metal reaches an item by being cast (iron, never molten, by being forged on the 
 200 ml each, one `mold_ring` for all three metals) `copper_dagger` (`mold_dagger`, 200 ml) and `bronze_hammer_head` (`mold_hammer`, bronze only, 400 ml; the `bronze_hammer` is that head + branch + 2 vines). The ring doubles as the
 generic metal part for everything else made of copper, tin or bronze: the bronze armor (cap 5, tunic 8, pants 7, boots 4,
 gloves 4 rings), `bronze_chest` (8 rings and 4 planks), `clock` (4 copper rings and a mud brick), `lantern`,
-`crystal_staff`, `alloy_bricks` (a copper and a tin ring) and the `focus_ring` / `reserve_charm` (2 rings and a vine).
+`crystal_staff` and the `focus_ring` / `reserve_charm` (2 rings and a vine).
 
 **Tin** (`cassiterite_ore`, `TinGenerator`) is the second, weaker metal: commoner than malachite, in the
 `TinMinY..TinMaxY` band, mined with any pickaxe; it crushes in the quern into `crushed_tin`, melts as `tin`
@@ -244,6 +244,26 @@ anywhere drops what hangs below, through mining's recursive pop and, with this c
 `HellFloraTests`; `visual-examples/hell-flora.json` (`VOXEL_TIME=147`) frames the Fungal Grove and the
 Ashlands.
 
+**Fireclay, fire bricks and coke** (plans/PROGRESSION.md PR-3, PR-4) are the refractory and the hot fuel of the later
+works. `fireclay` (`LayeredOres.Fireclay`, a `BandedOre` in the `FireclayMinY..FireclayMaxY` band of stone, Dynamic
+worlds only, see "Worldgen") drops four `fireclay_ball`s; two press into two `fireclay_brick_raw`, which a kiln's **bake
+chamber** fires into a `fire_brick`. The alloy furnace's `alloy_bricks` are two fire bricks and the bloomery's
+`bloomery_bricks` two fire bricks and two cobblestone (`KilnBakeTests.TheFurnaceAndBloomeryShellsAreMadeOfABakedMaterial`).
+Coal bakes into `coke` the same way. **Fuel per structure**: a `kiln` or `bloomery` object may name a `fuels` item tag
+(`KilnProfile.FuelTag`, `BloomeryProfile.FuelTag`, checked once tags load by `RecipeLoader.LoadWorkRecipes`), and its
+hearth then refuses any other fuel (`StationFuel.Accepts`): the alloy furnace burns `tags/furnace_fuel` (coal), the
+bloomery `tags/bloomery_fuel` (coke), the mud brick kiln anything.
+
+**The bake chamber** (`Simulation/KilnBakeChamber.cs`, `KilnState.Bake`) is a kiln's second slot, there when its
+profile's `bakeCap` is above 0 (the mud brick kiln's 8). `recipes/bake/<input>.json` share the campfire's schema
+(`{input, result, count, cookSeconds}`, `CookRecipe`, `ContentRegistry.BakeRecipes`/`BakeRecipeForInput`, one per input).
+It holds up to `bakeCap` units of one input, bakes them one at a time while the kiln is lit (a dead fire pauses the unit,
+never resets it) and keeps the results until collected; a load whose result would mix with a different waiting result is
+refused. Right-click: an empty hand collects the waiting results before it lifts the crucible out, and a bake input loads
+the chamber, but one that also burns (coal) only while sneaking, so a plain click still feeds the hearth. A broken kiln
+drops what the chamber held, unbaked and baked. It saves with the kiln (`KilnData.Bake*`), rides the end of each kiln
+record on the wire (protocol 76) and shows in the kiln's bars (`StationBars.Kiln`). `KilnBakeTests`.
+
 **The kiln** (`Simulation/KilnManager.cs`, keyed by the structure's anchor cell) is the furnace half.
 How a kiln behaves is its anchor block's `KilnProfile` (the `kiln` object, `BlockType.Kiln`), which
 `KilnState.Profile` caches from `KilnState.AnchorId` whenever a kiln is registered, restored or
@@ -286,7 +306,8 @@ save and the station broadcast each plumb one object. The flow is crushed iron +
 landing on a **bellows** at one of its tuyeres) -> `bloom` -> blooms stacked on the **anvil**, a recipe picked with the
 smithing hammer's right-click and hammered out with its left (**the forge**, below) -> the part or armor + `slag`. There
 is no wrought iron: the bloom is the forge metal.
-- **The bloomery** (`bloomery` / `bloomery_part`, a 2x2x2 `multiblock` pressed from `bloomery_bricks` by the same
+- **The bloomery** (`bloomery` / `bloomery_part`, a 2x2x2 `multiblock` pressed from `bloomery_bricks` (fire bricks and
+  cobblestone) by the same
   bare-hand conversion; a stepped shaft with a tapping arch in front and an open throat on top, whose arch, throat and
   prop spots are `BloomeryLayout`, mirroring `models/block/bloomery.json`) is declared by a
   `bloomery` object on the anchor block: `{"oreCap", "fuelCap", "ore", "bloom", "tuyeres"}` (`BloomeryProfile`, parsed by
@@ -441,9 +462,8 @@ with no long timers: **skin -> scrape and salt -> tan -> cut**.
   `IronChainTests.EveryWorkRecipeIsReachableFromTheRawWorld` covers every station folder.
 
 **The alloy furnace** (`alloy_furnace` / `alloy_furnace_part`, `multiblock.size` 3) is the second
-kiln: a 3x3x3 hollow shell of `alloy_bricks` (one mud brick block, a copper and a tin ring each,
-`recipes/alloy_bricks.json`) pressed by the
-same bare-hand conversion, with `{"fuelCap": 8, "meltSpeed": 1.5, "canAlloy": true}`. It is the same
+kiln: a 3x3x3 hollow shell of `alloy_bricks` (two fire bricks each, `recipes/alloy_bricks.json`) pressed by the
+same bare-hand conversion, with `{"fuelCap": 8, "meltSpeed": 1.5, "canAlloy": true, "fuels": "furnace_fuel"}`. It is the same
 `KilnManager` state, save and wire shape; only its profile and its model differ. Where the render
 pass (`StationPasses.RenderKilns`) draws the crucible, the pending lump and the fuel row, where the
 fire burns (`KilnManager.LitCells`, the flame and point light `AmbientEffects` gathers) and where

@@ -126,6 +126,18 @@ pieces dark red-black.
 - [ ] **Magmasteel tools and heads** — `magmasteel_sword.png`, `magmasteel_axe.png`, `magmasteel_pickaxe.png`,
   `magmasteel_sword_head.png`, `magmasteel_axe_head.png`, `magmasteel_pickaxe_head.png`.
 
+### Progression rework (plans/PROGRESSION.md)
+
+Made by `tools/generate-progression-sprites.py` as palette swaps of existing sprites and tiles (each repainted with a
+fixed five-shade ramp by luminance rank): re-running puts the placeholders back (`--check` compares), so remove the
+replaced entry from its `SPRITES` list with the replacement.
+
+- [ ] **Fireclay ball** — `items/fireclay_ball.png` (a recolored mudball).
+- [ ] **Raw fire brick** — `items/fireclay_brick_raw.png` (a pale, unfired clay brick; a recolored mud brick).
+- [ ] **Fire brick** — `items/fire_brick.png` (a buff-yellow fired brick; a recolored mud brick).
+- [ ] **Coke** — `items/coke.png` (porous gray-silver lumps; a recolored coal).
+- [ ] **Fireclay** — `blocks/fireclay.png` (a pale cream clay tile; a recolored sea clay).
+
 ## Blocks
 
 Paths are under `OpenGLTest/assets/textures/blocks/`. All tiles are 32x32; no `tools/` generator

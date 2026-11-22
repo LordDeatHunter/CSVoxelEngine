@@ -31,6 +31,9 @@ public sealed record BloomeryProfile(int OreCap, int FuelCap, ushort OreId, usho
     /// <summary>A profile that smelts nothing, for a block id that is not (or no longer) a bloomery.</summary>
     public static readonly BloomeryProfile Default = new(DefaultOreCap, DefaultFuelCap, 0, 0, []);
 
+    /// <summary>The item tag its shaft burns (<c>fuels</c>, <see cref="StationFuel.Accepts"/>); null burns any fuel.</summary>
+    public string? FuelTag { get; init; }
+
     /// <summary>A validated profile: both caps in 1..<see cref="MaxCap"/> and at least one tuyere, each of which
     /// must lie outside a <paramref name="size"/>-cell volume but touch one of its side faces; anything else throws an
     /// <see cref="ArgumentException"/> saying which.</summary>

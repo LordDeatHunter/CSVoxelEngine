@@ -142,8 +142,8 @@ public sealed class BloomeryManager
     /// shaft, and a second kind of fuel while another is stored.</summary>
     public bool TryAddFuel(Vector3 anchor, Item fuel)
     {
-        if (fuel.FuelSeconds <= 0f) return false;
         if (!_bloomeries.TryGetValue(KeyOf(anchor), out var state)) return false;
+        if (!StationFuel.Accepts(state.Profile.FuelTag, fuel)) return false;
         if (state.Fuel >= state.Profile.FuelCap) return false;
         if (state.FuelItemId != 0 && state.FuelItemId != fuel.Id) return false;
 

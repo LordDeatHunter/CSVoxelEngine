@@ -42,6 +42,8 @@ internal sealed class WorldgenStageTimer
         Hematite,
         /// <summary>TinGenerator.Stamp.</summary>
         Tin,
+        /// <summary>LayeredOres.Stamp.</summary>
+        LayeredOres,
         /// <summary>CaveOres.Stamp.</summary>
         CaveOres,
         /// <summary>RockSaltGenerator.Stamp.</summary>

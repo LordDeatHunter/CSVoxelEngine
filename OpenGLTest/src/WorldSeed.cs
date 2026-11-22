@@ -111,6 +111,7 @@ public static class WorldSeed
         MalachiteGenerator.Reseed();
         HematiteGenerator.Reseed();
         TinGenerator.Reseed();
+        LayeredOres.Reseed();
         RockSaltGenerator.Reseed();
         VulcaniteGenerator.Reseed();
         BarrierGenerator.Reseed();

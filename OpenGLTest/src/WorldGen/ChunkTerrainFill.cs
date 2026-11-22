@@ -174,6 +174,12 @@ internal static class ChunkTerrainFill
             TinGenerator.Stamp(blocks, worldX0, lowerBoundY, worldZ0, caves);
         timer?.Mark(Stage.Tin);
 
+        // The progression deposits (fireclay), each in its own Y band over the stone the ores above left. Dynamic worlds
+        // only: a Legacy world keeps generating exactly what it did when it was saved
+        if (WorldSeed.Profile == WorldGenProfile.Dynamic)
+            LayeredOres.Stamp(blocks, worldX0, lowerBoundY, worldZ0, caves);
+        timer?.Mark(Stage.LayeredOres);
+
         // The cave biome exclusive ores host plain stone of their own biome, so they sit before the palette pass
         // (Stage.CaveBiomes), which rewrites only exact stone: an ore stamped here survives even in the
         // magma-touched deep's scorched hellrock.

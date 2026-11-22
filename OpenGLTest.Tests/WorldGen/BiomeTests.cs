@@ -5,6 +5,7 @@ using System.Numerics;
 using VoxelEngine.Lod;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Trees;
 using Xunit;
 
@@ -262,7 +263,8 @@ public sealed class BiomeTests
                         ? gravel
                         : rock;
                 Assert.True(id == expected || (expected == rock && (id == ore || id == coalOre || id == hematiteOre || id == tinOre
-                                                                    || id == RockSaltGenerator.SaltBlock)),
+                                                                    || id == RockSaltGenerator.SaltBlock
+                                                                    || LayeredOres.All.Any(o => o.OreBlock == id))),
                     $"ocean floor at ({worldX},{height},{worldZ}) is block {id}, expected {expected}");
                 sawSand |= expected == sand;
                 sawGravel |= expected == gravel;

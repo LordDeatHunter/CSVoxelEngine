@@ -107,6 +107,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   their own collision, and squeezes a pinned player out of the arrived panel
       HellMobManager.cs        # the hell mobs: AI tick, the brute's blow at its impact, the casters' fire bolts
                                #   (MobMissiles; damage + burning), loot, despawn, the hell-only ring spawn (packs by layer)
+      KilnBakeChamber.cs       # a kiln's bake chamber: loads one bake input up to the cap, bakes it while lit, keeps the results
       KilnManager.cs           # kiln block entities keyed by anchor: fuel, ignition, the crucible
                                #   slot and its melt loop, plus the multiblock integrity sweep
       Leatherwork/             # the tanning vat, namespace VoxelEngine.Simulation.Leatherwork (see "Leatherworking")
@@ -595,7 +596,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
           GlowMushroomGenerator.cs # lit mushrooms on dry, dark cave floors
           GravelPocketGenerator.cs # gravel and sand pockets buried in stone (falls blocks, see "Gravel pockets"),
                                    #   thresholding the OreNoiseLattice field inside the burial band
-          TinGenerator.cs      # cassiterite ore veins: commoner than malachite, in the TinMinY..TinMaxY world-Y band, on the OreNoiseLattice field of its own noise (seed offset 144)
+          BandedOre.cs         # one ore in an absolute world-Y band of stone on the OreNoiseLattice field of its own noise,
+                               #   cave-biome richness; HasOre equals Stamp (tin and the LayeredOres use it)
+          LayeredOres.cs       # the progression deposits (fireclay, seed offset 190), each a BandedOre, Dynamic worlds only
+          TinGenerator.cs      # cassiterite ore veins: commoner than malachite, in the TinMinY..TinMaxY world-Y band, a BandedOre (seed offset 144)
           VulcaniteGenerator.cs # vulcanite ore veins over basalt only (the barrier band, the Magma Caverns), denser by the lava
                                 #   (LavaProximity lowers the OreNoiseLattice threshold; seed offset 186)
         HematiteGenerator.cs # hematite (iron) ore veins: deep stone only, at or below HematiteMaxY (the lava

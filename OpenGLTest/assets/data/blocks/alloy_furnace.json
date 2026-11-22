@@ -32,7 +32,8 @@
   },
   // A bigger hearth that burns twice the plain kiln's fuel, melts half again as fast and is the
   // only kiln that takes two metals at once and alloys them.
-  "kiln": { "fuelCap": 8, "meltSpeed": 1.5, "canAlloy": true },
+  // It burns coal only (tags/furnace_fuel.json).
+  "kiln": { "fuelCap": 8, "meltSpeed": 1.5, "canAlloy": true, "fuels": "furnace_fuel" },
   // A structure is built from its source block, never held in the inventory.
   "hasItem": false,
   "hardness": 5,

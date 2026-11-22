@@ -99,6 +99,10 @@ public sealed class KilnManager
         /// while the kiln is lit, so taking the fire away pauses the chunk rather than
         /// restarting it.</summary>
         public float MeltLeft;
+
+        /// <summary>The bake chamber (<see cref="KilnBakeChamber"/>), used when the profile's
+        /// <see cref="KilnProfile.BakeCap"/> is above 0.</summary>
+        public KilnBakeChamber Bake = new();
     }
 
     private readonly Dictionary<(int X, int Y, int Z), KilnState> _kilns = new();
@@ -151,8 +155,8 @@ public sealed class KilnManager
     /// </summary>
     public bool TryAddFuel(Vector3 anchor, Item fuel)
     {
-        if (fuel.FuelSeconds <= 0f) return false;
         if (!_kilns.TryGetValue(KeyOf(anchor), out var state)) return false;
+        if (!StationFuel.Accepts(state.Profile.FuelTag, fuel)) return false;
         if (state.Fuel >= state.Profile.FuelCap) return false;
         if (state.FuelItemId != 0 && state.FuelItemId != fuel.Id) return false;
 
@@ -284,6 +288,15 @@ public sealed class KilnManager
         return true;
     }
 
+    /// <summary>Loads one unit of <paramref name="inputId"/> into the kiln's bake chamber (<see cref="KilnBakeChamber.TryLoad"/>
+    /// under the profile's <see cref="KilnProfile.BakeCap"/>). Needs no fire.</summary>
+    public bool TryLoadBake(Vector3 anchor, ushort inputId) =>
+        _kilns.TryGetValue(KeyOf(anchor), out var state) && state.Bake.TryLoad(inputId, state.Profile.BakeCap);
+
+    /// <summary>Hands what the bake chamber finished to <paramref name="output"/>; false when nothing waits.</summary>
+    public bool TryCollectBake(Vector3 anchor, List<ushort> output) =>
+        _kilns.TryGetValue(KeyOf(anchor), out var state) && state.Bake.TryCollect(output);
+
     /// <summary>Whether a strike would light this kiln: tracked, unlit and holding fuel.</summary>
     public bool CanIgnite(Vector3 anchor) =>
         _kilns.TryGetValue(KeyOf(anchor), out var state) && !state.Lit && state.Fuel > 0;
@@ -312,6 +325,7 @@ public sealed class KilnManager
         _kilns.Remove(key);
         SpawnFuel(state, dropCell, drops);
         SpawnCrucible(state, dropCell, drops);
+        SpawnBake(state, dropCell, drops);
         RefreshCells();
     }
 
@@ -368,6 +382,8 @@ public sealed class KilnManager
 
             if (state.Lit && state.HasCrucible)
                 Melt(state, deltaTime);
+            if (state.Lit)
+                state.Bake.Tick(deltaTime);
 
             if (!state.Lit) continue;
             state.BurnLeft -= deltaTime;
@@ -398,6 +414,7 @@ public sealed class KilnManager
             RevertStructure(chunks, lod, key, state.AnchorId, anchor);
             SpawnFuel(state, anchor, drops);
             SpawnCrucible(state, anchor, drops);
+            SpawnBake(state, anchor, drops);
         }
 
         if (changed)
@@ -483,6 +500,16 @@ public sealed class KilnManager
         state.Contents = default;
     }
 
+    /// <summary>Drops a broken kiln's bake chamber, unbaked and baked units alike, at <paramref name="cell"/>.</summary>
+    private static void SpawnBake(KilnState state, Vector3 cell, DropManager? drops)
+    {
+        if (drops == null || state.Bake.IsEmpty) return;
+        var spilled = new List<ushort>();
+        state.Bake.Spill(spilled);
+        foreach (var id in spilled)
+            drops.Spawn(id, cell);
+    }
+
     private void RefreshCells()
     {
         _litCells.Clear();
@@ -522,6 +549,11 @@ public sealed class KilnManager
                 Crucible = state.HasCrucible ? SaveNames.NameOf(state.CrucibleItemId) : null,
                 Contents = state.HasCrucible && !state.Contents.IsEmpty ? CrucibleSaveCodec.Export(state.Contents) : null,
                 MeltLeft = state.MeltLeft,
+                BakeInput = state.Bake.InputCount > 0 ? SaveNames.NameOf(state.Bake.InputId) : null,
+                BakeCount = state.Bake.InputCount,
+                BakeLeft = state.Bake.BakeLeft,
+                BakeResult = state.Bake.ResultCount > 0 ? SaveNames.NameOf(state.Bake.ResultId) : null,
+                BakeResultCount = state.Bake.ResultCount,
             });
         }
         return result;
@@ -582,13 +614,37 @@ public sealed class KilnManager
                     skipped++;
                 }
             }
+            skipped += RestoreBake(state, data);
             _kilns[key] = state;
         }
         RefreshCells();
         return skipped;
     }
 
-    /// <summary>Writes every tracked kiln (fuel, fire, crucible and melt), for the station
+    /// <summary>Restores a saved bake chamber; an input or result that no longer resolves is dropped alone. Returns how
+    /// many were dropped.</summary>
+    private static int RestoreBake(KilnState state, StationSaveData.KilnData data)
+    {
+        var skipped = 0;
+        var bake = state.Bake;
+        if (data.BakeCount > 0 && SaveNames.TryResolve(data.BakeInput, out var input))
+        {
+            bake.InputId = input;
+            bake.InputCount = data.BakeCount;
+            bake.BakeLeft = data.BakeLeft;
+        }
+        else if (data.BakeCount > 0) skipped++;
+        if (data.BakeResultCount > 0 && SaveNames.TryResolve(data.BakeResult, out var result))
+        {
+            bake.ResultId = result;
+            bake.ResultCount = data.BakeResultCount;
+        }
+        else if (data.BakeResultCount > 0) skipped++;
+        bake.Clamp(state.Profile.BakeCap);
+        return skipped;
+    }
+
+    /// <summary>Writes every tracked kiln (fuel, fire, crucible, melt and bake chamber), for the station
     /// broadcast (<see cref="StationNetCodec"/>).</summary>
     internal void WriteNet(PacketWriter writer)
     {
@@ -610,6 +666,11 @@ public sealed class KilnManager
             writer.WriteId(state.CrucibleItemId);
             StationNetCodec.WriteCrucible(writer, state.Contents);
             writer.Write(state.MeltLeft);
+            writer.WriteId(state.Bake.InputId);
+            writer.Write((byte)state.Bake.InputCount);
+            writer.Write(state.Bake.BakeLeft);
+            writer.WriteId(state.Bake.ResultId);
+            writer.Write((ushort)Math.Min(state.Bake.ResultCount, ushort.MaxValue));
         }
     }
 
@@ -640,7 +701,13 @@ public sealed class KilnManager
             state.Contents = StationNetCodec.ReadCrucible(reader);
             BlockTables.RequireAssigned(state.Contents.PendingInputId);
             state.MeltLeft = StationNetCodec.ReadFinite(reader);
+            state.Bake.InputId = BlockTables.RequireAssigned(reader.ReadId());
+            state.Bake.InputCount = reader.ReadByte();
+            state.Bake.BakeLeft = StationNetCodec.ReadFinite(reader);
+            state.Bake.ResultId = BlockTables.RequireAssigned(reader.ReadId());
+            state.Bake.ResultCount = reader.ReadUInt16();
             state.Profile = ProfileOf(state.AnchorId);
+            state.Bake.Clamp(state.Profile.BakeCap);
             if (state.Facing > 3 || state.Fuel > state.Profile.FuelCap)
                 throw new System.IO.InvalidDataException("kiln snapshot out of range");
             _kilns[key] = state;

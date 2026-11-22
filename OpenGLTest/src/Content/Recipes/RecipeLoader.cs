@@ -8,7 +8,7 @@ using VoxelEngine.Data;
 
 namespace VoxelEngine.Content.Recipes;
 
-/// <summary>Loads <c>data/recipes</c> (crafting), <c>recipes/cook</c>, <c>recipes/crush</c>, <c>data/molten</c>, <c>recipes/melt</c>, <c>recipes/cast</c>, <c>recipes/alloy</c> and <c>recipes/forge</c> into the compiled lists <see cref="ContentRegistry"/> serves; a missing folder is no recipes.</summary>
+/// <summary>Loads <c>data/recipes</c> (crafting), <c>recipes/cook</c>, <c>recipes/bake</c>, <c>recipes/crush</c>, <c>data/molten</c>, <c>recipes/melt</c>, <c>recipes/cast</c>, <c>recipes/alloy</c> and <c>recipes/forge</c> into the compiled lists <see cref="ContentRegistry"/> serves; a missing folder is no recipes.</summary>
 internal static class RecipeLoader
 {
     internal static void LoadRecipes(string folder)
@@ -18,11 +18,13 @@ internal static class RecipeLoader
             ContentRegistry.Recipes.Add(CompileRecipe(name, ContentFiles.ReadJson<RecipeDefinition>(path), path));
     }
 
-    internal static void LoadCookRecipes(string folder)
+    /// <summary>Loads campfire (<c>recipes/cook</c>) or kiln bake (<c>recipes/bake</c>) recipes, which share one schema,
+    /// into <paramref name="target"/>; <paramref name="kind"/> names them in errors.</summary>
+    internal static void LoadCookRecipes(string folder, List<CookRecipe> target, string kind)
     {
         if (!Directory.Exists(folder)) return;
         foreach (var (name, path) in ContentFiles.JsonFilesIn(folder))
-            ContentRegistry.CookRecipes.Add(CompileCookRecipe(name, ContentFiles.ReadJson<CookRecipeDefinition>(path), path));
+            target.Add(CompileCookRecipe(name, ContentFiles.ReadJson<CookRecipeDefinition>(path), path, target, kind));
     }
 
     internal static void LoadCrushRecipes(string folder)
@@ -63,7 +65,8 @@ internal static class RecipeLoader
     /// <summary>
     /// Loads the work recipes of every work station kind the blocks declare: each distinct
     /// <see cref="Stations.WorkStationProfile.Recipes"/> folder under <paramref name="recipesRoot"/> (a missing folder is
-    /// no recipes). Also refuses a station whose tool names no loaded tag, so a typo never leaves a station no tool works.
+    /// no recipes). Also refuses a station whose tool, or a kiln or bloomery whose fuels, names no loaded tag, so a typo
+    /// never leaves a station no tool works or a hearth nothing burns in.
     /// Runs after the blocks and the tags.
     /// </summary>
     internal static void LoadWorkRecipes(string recipesRoot)
@@ -76,6 +79,12 @@ internal static class RecipeLoader
                 throw new InvalidOperationException(
                     $"Block '{type.Name}' has workstation tool '{station.ToolTag}', which is not a loaded tag.");
             folders.Add(station.Recipes);
+        }
+        foreach (var type in BlockType.Types.Values)
+        {
+            var fuelTag = type.Kiln?.FuelTag ?? type.Bloomery?.FuelTag;
+            if (fuelTag != null && !ContentRegistry.Tags.ContainsKey(fuelTag))
+                throw new InvalidOperationException($"Block '{type.Name}' burns fuels '{fuelTag}', which is not a loaded tag.");
         }
 
         foreach (var station in folders)
@@ -253,24 +262,25 @@ internal static class RecipeLoader
     private static string KnownMoltenMaterials() =>
         ContentRegistry.MoltenMaterialsList.Count == 0 ? "(none)" : string.Join(", ", ContentRegistry.MoltenMaterialsList.Select(m => m.Name));
 
-    private static CookRecipe CompileCookRecipe(string name, CookRecipeDefinition definition, string path)
+    private static CookRecipe CompileCookRecipe(string name, CookRecipeDefinition definition, string path,
+        List<CookRecipe> existing, string kind)
     {
         if (definition.Input == null || !ContentFiles.TryResolve(definition.Input, out var inputId))
             throw new InvalidOperationException(
-                $"Cook recipe '{path}' names input '{definition.Input}', which is not a registered block or item.");
+                $"{kind} recipe '{path}' names input '{definition.Input}', which is not a registered block or item.");
         if (definition.Result == null || !ContentFiles.TryResolve(definition.Result, out var resultId))
             throw new InvalidOperationException(
-                $"Cook recipe '{path}' names result '{definition.Result}', which is not a registered block or item.");
+                $"{kind} recipe '{path}' names result '{definition.Result}', which is not a registered block or item.");
         var resultCount = definition.Count ?? 1;
         if (resultCount <= 0)
-            throw new InvalidOperationException($"Cook recipe '{path}' has count {resultCount}; expected 1 or more.");
+            throw new InvalidOperationException($"{kind} recipe '{path}' has count {resultCount}; expected 1 or more.");
         var cookSeconds = definition.CookSeconds ?? 0f;
         if (!float.IsFinite(cookSeconds) || cookSeconds <= 0f || cookSeconds > 600f)
             throw new InvalidOperationException(
-                $"Cook recipe '{path}' has cookSeconds {definition.CookSeconds}; expected 0..600 exclusive of 0.");
-        if (ContentRegistry.CookRecipes.Any(r => r.InputId == inputId))
+                $"{kind} recipe '{path}' has cookSeconds {definition.CookSeconds}; expected 0..600 exclusive of 0.");
+        if (existing.Any(r => r.InputId == inputId))
             throw new InvalidOperationException(
-                $"Cook recipe '{path}' duplicates the input of '{ContentRegistry.CookRecipes.First(r => r.InputId == inputId).Name}': one cook recipe per input.");
+                $"{kind} recipe '{path}' duplicates the input of '{existing.First(r => r.InputId == inputId).Name}': one recipe per input.");
         return new CookRecipe(name, inputId, resultId, resultCount, cookSeconds);
     }
 

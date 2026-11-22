@@ -347,8 +347,10 @@ public static class NetFraming
     /// 74: every airborne projectile (mobs' missiles, players' throws, shrapnel) is a <see cref="NetEntityKind.Projectile"/>
     /// in <see cref="NetMessage.EntityList"/>, its thrower's id in the ammo field. An older client would not draw them.
     /// 75: the top bit of the posture byte of a wild animal that sleeps (<c>Animal.NetPosture</c>) says it is asleep;
-    /// an older client would leave it standing.</summary>
-    public const int ProtocolVersion = 75;
+    /// an older client would leave it standing.
+    /// 76: a kiln's bake chamber (input, count, timer, waiting result and count) at the end of each kiln record of
+    /// <see cref="NetMessage.StationState"/>.</summary>
+    public const int ProtocolVersion = 76;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

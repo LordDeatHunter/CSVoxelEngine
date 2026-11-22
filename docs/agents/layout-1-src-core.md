@@ -401,8 +401,9 @@ OpenGLTest/
                                #   flue and mouth spots, per structure size (Kiln 2, Furnace 3, ForSize), and
                                #   ToWorld onto a facing
         KilnProfile.cs         # a kiln anchor's compiled `kiln` object: fuel cap, melt speed (MeltSeconds), can-alloy,
-                               #   and the Layout of its multiblock size
+                               #   fuels tag, bake cap and the Layout of its multiblock size
         MoltenMaterial.cs      # a molten metal: id, tile, tint
+        StationFuel.cs         # the shared fuel rule: burns, and belongs to the structure's fuels tag if it names one
         TanningProfile.cs      # a tanning vat's compiled `tanning` object: input, result per input, tannin, water item,
                                #   capacity, seconds, liquid height
         WorkStationProfile.cs  # a work station's compiled `workstation` object: tool tag, recipe folder, surface height

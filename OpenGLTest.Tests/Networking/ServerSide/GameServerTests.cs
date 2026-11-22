@@ -1255,7 +1255,7 @@ public sealed class GameServerTests : IDisposable
         var bloomeries = _world.Smithing.Bloomeries;
         bloomeries.Ensure(anchor, 0, bloomery.Id);
         Assert.True(bloomeries.TryAddOre(anchor, bloomery.Bloomery!.OreId));
-        Assert.True(bloomeries.TryAddFuel(anchor, ContentRegistry.RequireItem("coal")));
+        Assert.True(bloomeries.TryAddFuel(anchor, ContentRegistry.RequireItem("coke")));
         Assert.True(bloomeries.Ignite(anchor));
         var fire = bloomeries.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z)!;
         fire.Heat = 0.3f;
