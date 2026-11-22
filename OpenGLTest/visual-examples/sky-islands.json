@@ -1,8 +1,8 @@
 {
   // Sky islands and the cloud sea (plans/LAYERS.md L-12): run from OpenGLTest/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sky-islands.json
-  // Shots land in visual/sky-islands/. With the default seed a meadow dome island of radius 22 at (642, -8) with its top at 375
-  // floats over the cloud sea, and one of radius 22 at (-9, -140) with its top at 457 (found with
+  // Shots land in visual/sky-islands/. With the default seed a meadow dome island of radius 29 at (-68, -166) with its top at 419
+  // floats over the cloud sea, and one of radius 21 at (-405, -614) with its top at 436 (found with
   // SkyIslands.TryGetIsland over the island cells and layers and CloudSeaGenerator.TryGetColumn west of the first). The camera looks at the first from the side (its domed grass top over a stone
   // underside tapering to stalactites), down on the second, across the islands near the origin from above, down on the cloud
   // sea (290..301) and up at it from below; then the player stands on the first island, creative off,
@@ -10,16 +10,16 @@
   // back up at the island. The landmasses, the other island shapes and the stacked islands are filmed by sky-chaos.json.
   "steps": [
     { "op": "fly", "on": true },
-    { "op": "teleport", "pos": [581.5, 374.5, -8.5], "yaw": 0, "pitch": 0 },
+    { "op": "teleport", "pos": [-148.5, 418.5, -166.5], "yaw": 0, "pitch": 0 },
     { "op": "wait", "seconds": 20 },
     { "op": "screenshot", "name": "island_side", "hideHud": true },
 
-    { "op": "teleport", "pos": [-9.5, 482.5, -105.5], "yaw": -90, "pitch": -50 },
+    { "op": "teleport", "pos": [-405.5, 466.5, -574.5], "yaw": -90, "pitch": -50 },
     { "op": "wait", "seconds": 6 },
     { "op": "screenshot", "name": "island_above", "hideHud": true },
 
-    { "op": "teleport", "pos": [-30.5, 540.5, 40.5], "yaw": 150, "pitch": -25 },
-    { "op": "wait", "seconds": 10 },
+    { "op": "teleport", "pos": [-30.5, 500.5, 40.5], "yaw": 150, "pitch": -15 },
+    { "op": "wait", "seconds": 25 },
     { "op": "screenshot", "name": "zone_aerial", "hideHud": true },
 
     { "op": "teleport", "pos": [31.5, 330.5, -60.5], "yaw": 60, "pitch": -35 },
@@ -30,7 +30,7 @@
     { "op": "wait", "seconds": 8 },
     { "op": "screenshot", "name": "sea_below", "hideHud": true },
 
-    { "op": "teleport", "pos": [641.5, 383.5, -8.5], "yaw": 180, "pitch": -25 },
+    { "op": "teleport", "pos": [-80.5, 428.5, -166.5], "yaw": 180, "pitch": -25 },
     { "op": "fly", "on": false },
     { "op": "creative", "on": true },
     { "op": "wait", "seconds": 4 },

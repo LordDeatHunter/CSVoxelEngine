@@ -417,8 +417,13 @@ denser cluster on top. **Islands stack**: a candidate (`SkyIslands.TryGetCandida
 neighbor's candidate only when their nominal discs come within `IslandGapBlocks` **and** their reaches in
 height meet (`SkyIsland.Floor..Ceiling`: the body, a stalactite and the longest vine below, the flora headroom
 above), so two islands either keep the gap or hang clear over one another (`YieldsToNeighbor`). Each rolls a
-radius (`IslandMinRadius..IslandMaxRadius`), a **shape** and a base height chosen so its whole reach stays in
-the band. From `IslandShapeMinRadius` up the shape is rolled (`SkyIslandShapes.Pick`; smaller ones are plain
+radius, a **shape** and a base height chosen so its whole reach stays in the band. The radius depends on where
+the island stands (`SkyIslands.RadiusOf`): in the open sky it is a **large island**
+(`IslandShapeMinRadius..IslandMaxRadius`), the standard one, and where a landmass's weight at its center
+(`SkyLandmasses.TryFindInfluence`: 1 over the bounding disc, easing to 0 across the fringe) beats a roll it is
+a small **crumb** (`IslandMinRadius..IslandShapeMinRadius`), so the crumbs drift only over and around the
+landmasses (`SkyIslandTests.TheOpenSkyHoldsLargeIslandsAndTheCrumbsDriftOnlyRoundALandmass`). From
+`IslandShapeMinRadius` up the shape is rolled (`SkyIslandShapes.Pick`; the crumbs are plain
 domes): `Dome` (a gentle dome over a tapering cone), `Mesa` (a flat top ending in a cliff over a thick slab),
 `Spire` (a tall central peak), `Crater` (by its `Variant` a ring round a hole through the island or a rim round
 a basin), `Terraced` (a dome cut into `IslandTerraceStep` steps), `Lobed` (three overlapping lobes) and `Shard`
@@ -430,7 +435,7 @@ offset 170) and the underside hangs from just below the base by the shape's own 
 where offset 171 is high. The blocks come from the island's sky biome's `SkyIslandPalette` (see "Sky
 biomes" below). The meadow's grass is biome-tinted by the climate of the ground column below it. The stamp
 collects the few islands reaching the chunk once (`SkyIslands.CollectIslands`: the landmasses, then the
-2 x 2 island cells at most that reach any box up to the sky ruin box, each of two layers, so every caller's
+2 x 2 island cells at most that reach any box up to the sky ruin box, each of `IslandLayers` layers, so every caller's
 stack buffer is `SkyIslands.MaxIslandsPerBox` long; `IslandCellBlocks` must stay above
 2 * (`IslandMaxRadius` + 1) plus that box's 34 blocks), then writes every island's span of each column into
 air, in the collected order; `BlockAt` returns the first non-air block over the same order, so the point query

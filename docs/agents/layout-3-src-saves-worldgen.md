@@ -536,7 +536,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         SkyTreeSpace.cs        # the ITreeSpace a sky tree grows in: its own cell's columns, the band's open sky only,
                                #   clear of every stacked island's span
         SkyIslands.cs          # where the islands are: hashed zones (ZoneAt, TryGetZone, tiers), hashed islands everywhere
-                               #   in the band in two layers per cell, denser inside zones, stacked clear over one another and
+                               #   in the band in IslandLayers layers per cell (large in the open sky, crumbs round a landmass), denser inside zones, stacked clear over one another and
                                #   over or under landmass plates (TryGetIsland, CollectIslands, MaxIslandsPerBox); the
                                #   outline/top/stalactite noises
         SkyZone.cs             # the zone at a point: weight, tier (bigger is rarer; L-15 spawns by it), radius, center

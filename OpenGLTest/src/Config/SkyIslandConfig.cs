@@ -60,30 +60,30 @@ public static class SkyIslandConfig
 
     /// <summary>How many independent island candidates a cell rolls, one per layer: with the islands free to
     /// hang over one another, more layers fill the band's height as well as its breadth.</summary>
-    public const int IslandLayers = 2;
+    public const int IslandLayers = 3;
 
     /// <summary>The least open sky between an island's nominal outline and a landmass plate it does not hang
     /// clear over or under.</summary>
     public const float IslandPlateGapBlocks = 6f;
 
     /// <summary>Chance an island cell rolls a candidate (the acceptance weight thins it further).</summary>
-    public const float IslandChance = 0.9f;
+    public const float IslandChance = 1f;
 
     /// <summary>The island acceptance weight anywhere in the band outside every zone, so islands are never
     /// rarer than this; a zone, or a landmass's disc and fringe, raises it toward 1.</summary>
-    public const float IslandOpenSkyWeight = 0.85f;
+    public const float IslandOpenSkyWeight = 0.95f;
 
-    /// <summary>Skew of the island size roll toward small.</summary>
-    public const float IslandSizeSkew = 1.8f;
+    /// <summary>Skew of the island size roll toward the small end of its range.</summary>
+    public const float IslandSizeSkew = 1.2f;
 
-    /// <summary>Radius of the smallest island.</summary>
+    /// <summary>Radius of the smallest island: a crumb broken off a landmass (see <see cref="IslandShapeMinRadius"/>).</summary>
     public const float IslandMinRadius = 7f;
 
     /// <summary>Radius of the biggest island.</summary>
     public const float IslandMaxRadius = 44f;
 
     /// <summary>The least open sky between two islands' nominal outlines, unless one hangs clear over the other.</summary>
-    public const float IslandGapBlocks = 20f;
+    public const float IslandGapBlocks = 10f;
 
     /// <summary>Share of its radius an island's outline is pulled inward by the outline noise.</summary>
     public const float IslandWobble = 0.35f;
@@ -125,9 +125,12 @@ public static class SkyIslandConfig
     /// rolled so its top stays this far under the band's top, and a sky tree grows only inside the band.</summary>
     public const int IslandFloraHeadroom = 18;
 
-    // --- Island shapes (SkyIslandShapes): an island of some size rolls one; the smaller stay plain domes ---
+    // --- Island shapes (SkyIslandShapes): an island of some size rolls one; the crumbs stay plain domes ---
 
-    /// <summary>Radius from which an island rolls a shape other than the dome, and has its full outline lobes.</summary>
+    /// <summary>Radius from which an island rolls a shape other than the dome, and has its full outline lobes.
+    /// The islands of the open sky roll their radius from here up to <see cref="IslandMaxRadius"/>; the smaller
+    /// crumbs (<see cref="IslandMinRadius"/> up to here) drift only over and around a landmass, the likelier the
+    /// deeper in its influence (<c>SkyLandmasses.TryFindInfluence</c>).</summary>
     public const float IslandShapeMinRadius = 14f;
 
     /// <summary>Share of its radius an island's outline is pulled inward by the lobes round its center, at

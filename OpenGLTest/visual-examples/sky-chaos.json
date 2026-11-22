@@ -3,8 +3,9 @@
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sky-chaos.json
   // Shots land in visual/sky-chaos/. With the default seed a landmass of bounding radius 557 (base 425,
   // plates about 139 blocks apart) is centered at (-951, -1123): the camera looks down on its plates and
-  // rifts, along it from the side and up at its keels from below, then at a spire (-1312, 795), a shard
-  // (-1347, 635) and a lobed island (-1349, 512) in open sky.
+  // rifts, along it from the side and up at its keels from below, then across the open sky west of the origin,
+  // where a spire (-765, -58), a terraced island (-659, -68), a crater (-650, -188), a shard (-805, 103) and
+  // more drift at different heights, and at that spire from the side.
   "steps": [
     { "op": "fly", "on": true },
     { "op": "teleport", "pos": [-951.5, 540.5, -1223.5], "yaw": 90, "pitch": -40 },
@@ -19,11 +20,11 @@
     { "op": "wait", "seconds": 20 },
     { "op": "screenshot", "name": "plates_below", "hideHud": true },
 
-    { "op": "teleport", "pos": [-1250.5, 445.5, 650.5], "yaw": 150, "pitch": -8 },
+    { "op": "teleport", "pos": [-720.5, 510.5, -340.5], "yaw": 90, "pitch": -28 },
     { "op": "wait", "seconds": 25 },
     { "op": "screenshot", "name": "shapes_open_sky", "hideHud": true },
 
-    { "op": "teleport", "pos": [-1380.5, 470.5, 880.5], "yaw": -60, "pitch": -20 },
+    { "op": "teleport", "pos": [-840.5, 450.5, -58.5], "yaw": 0, "pitch": -8 },
     { "op": "wait", "seconds": 20 },
     { "op": "screenshot", "name": "spire", "hideHud": true }
   ]

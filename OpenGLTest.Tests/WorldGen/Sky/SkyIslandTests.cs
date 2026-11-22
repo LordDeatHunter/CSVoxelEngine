@@ -370,6 +370,32 @@ public sealed class SkyIslandTests
     }
 
     [Fact]
+    public void TheOpenSkyHoldsLargeIslandsAndTheCrumbsDriftOnlyRoundALandmass()
+    {
+        int openSky = 0, crumbs = 0;
+        for (var gx = -40; gx <= 40; gx++)
+        for (var gz = -40; gz <= 40; gz++)
+        for (var layer = 0; layer < SkyIslandConfig.IslandLayers; layer++)
+        {
+            if (!SkyIslands.TryGetIsland(gx, gz, out var island, layer)) continue;
+
+            var small = island.Radius < SkyIslandConfig.IslandShapeMinRadius;
+            if (!SkyLandmasses.TryFindInfluence(island.CenterX, island.CenterZ, out _, out var weight))
+            {
+                openSky++;
+                Assert.False(small, $"a crumb {island} drifts in the open sky");
+                continue;
+            }
+
+            if (small) crumbs++;
+            else Assert.True(weight < 1f, $"a large island {island} stands inside a landmass's disc");
+        }
+
+        Assert.True(openSky > 0, "no island in the open sky");
+        Assert.True(crumbs > 0, "no crumb round any landmass");
+    }
+
+    [Fact]
     public void ADomeIslandDomesOverAnUndersideThatTapersFromItsCoreToItsRim()
     {
         var island = BiggestOfShape(SkyIslandShape.Dome);
