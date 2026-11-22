@@ -526,10 +526,10 @@ public sealed class VisualScenario
     // a hammer's right-click there), pick (with "card", 1-based) or close.
     private static VisualStep ReadForge(JsonElement element, int index)
     {
-        var action = ReadChoice(element, index, "forge", "action", ["open", "pick", "close"]);
+        var action = ReadChoice(element, index, "forge", "action", ["open", "metals", "pick", "close"]);
         return action switch
         {
-            "open" => new VisualStep { Op = "forge", Action = action, Pos = ReadPos(element, index, "forge") },
+            "open" or "metals" => new VisualStep { Op = "forge", Action = action, Pos = ReadPos(element, index, "forge") },
             "pick" => new VisualStep
             {
                 Op = "forge",

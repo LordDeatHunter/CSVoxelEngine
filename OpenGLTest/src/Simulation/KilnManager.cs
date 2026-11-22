@@ -100,6 +100,10 @@ public sealed class KilnManager
         /// restarting it.</summary>
         public float MeltLeft;
 
+        /// <summary>The molten metal a faucet on this smeltery pours (<see cref="Select"/>), 0 for none picked: then
+        /// it pours the metal with the most molten ml (<see cref="PourMaterial"/>).</summary>
+        public byte SelectedMaterial;
+
         /// <summary>The bake chamber (<see cref="KilnBakeChamber"/>), used when the profile's
         /// <see cref="KilnProfile.BakeCap"/> is above 0.</summary>
         public KilnBakeChamber Bake = new();
@@ -167,23 +171,51 @@ public sealed class KilnManager
     }
 
     /// <summary>
-    /// Whether a crucible holding <paramref name="contents"/> can take one more charge of
-    /// <paramref name="recipe"/> in a kiln that may (<paramref name="canAlloy"/>) or may not alloy:
-    /// the metal has to mix with what the vessel holds (<see cref="AlloyRules.CanMix"/> over
-    /// <see cref="ContentRegistry.AlloyRecipes"/>: one metal in a plain kiln, the metals of one
-    /// alloy in an alloy kiln) and the charge has to fit inside <paramref name="capacityMl"/>,
-    /// every metal, pending and molten, counted together.
+    /// Whether a vessel holding <paramref name="contents"/> can take one more charge of <paramref name="recipe"/> in a
+    /// kiln that may (<paramref name="canAlloy"/>, a smeltery) or may not alloy: the metal has to mix with what the
+    /// vessel holds (<see cref="AlloyRules.CanMix"/>: one metal in a crucible, any in a smeltery) and the charge has to
+    /// fit inside <paramref name="capacityMl"/>, every metal, pending and molten, counted together.
     /// </summary>
     public static bool CanAccept(CrucibleComponent contents, MeltRecipe recipe, int capacityMl, bool canAlloy) =>
-        AlloyRules.CanMix(contents, recipe.MaterialId, canAlloy, ContentRegistry.AlloyRecipes)
-        && contents.TotalMl + recipe.AmountMl <= capacityMl;
+        AlloyRules.CanMix(contents, recipe.MaterialId, canAlloy) && contents.TotalMl + recipe.AmountMl <= capacityMl
+        && (contents.Holds(recipe.MaterialId) || contents.Metals.Count < CrucibleComponent.MaxMetals);
+
+    /// <summary>Whether this kiln holds metal right now: a crucible stands in it, or it is its own vessel.</summary>
+    public static bool HoldsMetal(KilnState state) => state.HasCrucible || state.Profile.IsVessel;
 
     /// <summary>The metal this kiln's next melt chunk melts, or 0 when nothing may melt
     /// (<see cref="AlloyRules.NextToMelt"/>).</summary>
     public static byte MeltingMaterial(KilnState state) =>
-        state.HasCrucible
-            ? AlloyRules.NextToMelt(state.Contents, state.Profile.CanAlloy, ContentRegistry.AlloyRecipes)
-            : (byte)0;
+        HoldsMetal(state) ? AlloyRules.NextToMelt(state.Contents) : (byte)0;
+
+    /// <summary>The molten metal a faucet on this smeltery pours: the picked one while any of it is molten; with
+    /// nothing picked, the metal with the most molten ml; 0 when a picked metal ran out or nothing is molten.</summary>
+    public static byte PourMaterial(KilnState state)
+    {
+        if (state.SelectedMaterial == 0) return state.Contents.MostMoltenMaterial;
+        return state.Contents.MoltenOf(state.SelectedMaterial) > 0 ? state.SelectedMaterial : (byte)0;
+    }
+
+    /// <summary>Picks the metal a faucet on the smeltery at <paramref name="anchor"/> pours: a metal molten in it, or 0
+    /// to clear the pick. Refused for a kiln that is not its own vessel.</summary>
+    public bool Select(Vector3 anchor, byte materialId)
+    {
+        if (!_kilns.TryGetValue(KeyOf(anchor), out var state) || !state.Profile.IsVessel) return false;
+        if (materialId != 0 && state.Contents.MoltenOf(materialId) <= 0) return false;
+        state.SelectedMaterial = materialId;
+        return true;
+    }
+
+    /// <summary>Takes up to <paramref name="maxMl"/> of molten <paramref name="materialId"/> out of the smeltery at
+    /// <paramref name="anchor"/> (a faucet's pour); returns how much it took, 0 when it holds none or is gone.</summary>
+    public int Drain(Vector3 anchor, byte materialId, int maxMl)
+    {
+        if (maxMl <= 0 || !_kilns.TryGetValue(KeyOf(anchor), out var state) || !state.Profile.IsVessel) return 0;
+        var ml = Math.Min(maxMl, state.Contents.MoltenOf(materialId));
+        if (ml > 0)
+            state.Contents = state.Contents.With(materialId, -ml, 0);
+        return ml;
+    }
 
     /// <summary>Pending ml of the metal currently melting; what one melt chunk is taken from.</summary>
     private static int MeltingPendingMl(KilnState state) => state.Contents.PendingOf(MeltingMaterial(state));
@@ -193,9 +225,10 @@ public sealed class KilnManager
     public static byte PoolMaterial(KilnState state) =>
         state.Contents.MostMoltenMaterial is var molten and not 0 ? molten : MeltingMaterial(state);
 
-    /// <summary>How much the crucible in this kiln holds; 0 when the slot is empty.</summary>
+    /// <summary>How much this kiln's vessel holds: its own <see cref="KilnProfile.VesselMl"/> for a smeltery, else its
+    /// crucible's capacity; 0 when the crucible slot is empty.</summary>
     public static int CrucibleCapacityOf(KilnState state) =>
-        ItemRegistry.TryGet(state.CrucibleItemId)?.CrucibleCapacityMl ?? 0;
+        state.Profile.IsVessel ? state.Profile.VesselMl : ItemRegistry.TryGet(state.CrucibleItemId)?.CrucibleCapacityMl ?? 0;
 
     /// <summary>
     /// How far through the chunk currently melting this kiln is, 0..1 — what makes the rendered
@@ -247,7 +280,7 @@ public sealed class KilnManager
     public bool TryPlaceCrucible(Vector3 anchor, ushort itemId, CrucibleComponent contents)
     {
         if (!_kilns.TryGetValue(KeyOf(anchor), out var state)) return false;
-        if (state.HasCrucible) return false;
+        if (state.HasCrucible || state.Profile.IsVessel) return false;
 
         state.HasCrucible = true;
         state.CrucibleItemId = itemId;
@@ -272,16 +305,16 @@ public sealed class KilnManager
     }
 
     /// <summary>
-    /// Charges the crucible with one unit of <paramref name="inputId"/>, as pending metal a fire
-    /// still has to melt. Refuses anything with no melt recipe, a kiln with no crucible, and a
-    /// vessel whose metals the charge may not join (<see cref="CanAccept"/>) or with no room.
+    /// Charges the vessel (the crucible, or a smeltery itself) with one unit of <paramref name="inputId"/>, as pending
+    /// metal a fire still has to melt. Refuses anything with no melt recipe, a kiln holding no vessel, and a vessel
+    /// whose metals the charge may not join (<see cref="CanAccept"/>) or with no room.
     /// Needs no fire — loading is cold work, and so is nothing else: alloying waits for the fire.
     /// </summary>
     public bool TryInsertMelt(Vector3 anchor, ushort inputId)
     {
         var recipe = ContentRegistry.MeltRecipeForInput(inputId);
         if (recipe == null) return false;
-        if (!_kilns.TryGetValue(KeyOf(anchor), out var state) || !state.HasCrucible) return false;
+        if (!_kilns.TryGetValue(KeyOf(anchor), out var state) || !HoldsMetal(state)) return false;
         if (!CanAccept(state.Contents, recipe, CrucibleCapacityOf(state), state.Profile.CanAlloy)) return false;
 
         state.Contents = state.Contents.With(recipe.MaterialId, 0, recipe.AmountMl) with { PendingInputId = inputId };
@@ -380,7 +413,7 @@ public sealed class KilnManager
                 continue;
             }
 
-            if (state.Lit && state.HasCrucible)
+            if (state.Lit && HoldsMetal(state))
                 Melt(state, deltaTime);
             if (state.Lit)
                 state.Bake.Tick(deltaTime);
@@ -423,16 +456,12 @@ public sealed class KilnManager
 
     /// <summary>
     /// One lit kiln's melt step. Runs off the pre-burn <see cref="KilnState.Lit"/> flag, so the
-    /// frame the fuel runs out still melts. An alloy kiln first turns every full set of an alloy's
-    /// parts into the alloy (<see cref="AlloyRules.Resolve"/>), whose charge then melts like any
-    /// other. The timer carries its overshoot, which is what keeps <see cref="MeltProgress01"/>
-    /// continuous across a tick and lets one big dt melt several chunks.
+    /// frame the fuel runs out still melts. A smeltery then turns the full sets of molten parts into
+    /// their alloys (<see cref="AlloyRules.Resolve"/>). The timer carries its overshoot, which is what keeps
+    /// <see cref="MeltProgress01"/> continuous across a tick and lets one big dt melt several chunks.
     /// </summary>
     private static void Melt(KilnState state, float deltaTime)
     {
-        if (state.Profile.CanAlloy)
-            state.Contents = AlloyRules.Resolve(state.Contents, ContentRegistry.AlloyRecipes);
-
         var melting = MeltingMaterial(state);
         if (melting != 0)
         {
@@ -448,6 +477,8 @@ public sealed class KilnManager
         // Nothing left to melt: park a full chunk so the next charge starts from scratch
         if (melting == 0)
             state.MeltLeft = state.Profile.MeltSeconds;
+        if (state.Profile.CanAlloy)
+            state.Contents = AlloyRules.Resolve(state.Contents, ContentRegistry.AlloyRecipes);
     }
 
     /// <summary>
@@ -547,7 +578,8 @@ public sealed class KilnManager
                 Lit = state.Lit,
                 BurnLeft = state.BurnLeft,
                 Crucible = state.HasCrucible ? SaveNames.NameOf(state.CrucibleItemId) : null,
-                Contents = state.HasCrucible && !state.Contents.IsEmpty ? CrucibleSaveCodec.Export(state.Contents) : null,
+                Contents = HoldsMetal(state) && !state.Contents.IsEmpty ? CrucibleSaveCodec.Export(state.Contents) : null,
+                Selected = state.SelectedMaterial != 0 ? SaveNames.MaterialNameOf(state.SelectedMaterial) : null,
                 MeltLeft = state.MeltLeft,
                 BakeInput = state.Bake.InputCount > 0 ? SaveNames.NameOf(state.Bake.InputId) : null,
                 BakeCount = state.Bake.InputCount,
@@ -599,7 +631,17 @@ public sealed class KilnManager
                     skipped++;
                 }
             }
-            if (data.Crucible != null)
+            if (state.Profile.IsVessel)
+            {
+                // A smeltery is its own vessel: a crucible saved in one (an older alloy furnace) is not kept
+                if (data.Crucible != null) skipped++;
+                var dropped = new List<string>();
+                state.Contents = CrucibleSaveCodec.Import(data.Contents, state.Profile.VesselMl, dropped);
+                skipped += dropped.Count;
+                if (data.Selected != null && SaveNames.TryResolveMaterial(data.Selected, out var selected))
+                    state.SelectedMaterial = selected;
+            }
+            else if (data.Crucible != null)
             {
                 if (SaveNames.TryResolve(data.Crucible, out var crucible))
                 {
@@ -666,6 +708,7 @@ public sealed class KilnManager
             writer.WriteId(state.CrucibleItemId);
             StationNetCodec.WriteCrucible(writer, state.Contents);
             writer.Write(state.MeltLeft);
+            writer.WriteMaterial(state.SelectedMaterial);
             writer.WriteId(state.Bake.InputId);
             writer.Write((byte)state.Bake.InputCount);
             writer.Write(state.Bake.BakeLeft);
@@ -701,6 +744,7 @@ public sealed class KilnManager
             state.Contents = StationNetCodec.ReadCrucible(reader);
             BlockTables.RequireAssigned(state.Contents.PendingInputId);
             state.MeltLeft = StationNetCodec.ReadFinite(reader);
+            state.SelectedMaterial = reader.ReadMaterial();
             state.Bake.InputId = BlockTables.RequireAssigned(reader.ReadId());
             state.Bake.InputCount = reader.ReadByte();
             state.Bake.BakeLeft = StationNetCodec.ReadFinite(reader);

@@ -60,6 +60,10 @@ public static class WorldIntentCodec
                 WriteCell(writer, intent);
                 writer.WriteId(intent.Recipe);
                 break;
+            case NetIntentKind.SelectMetal:
+                WriteCell(writer, intent);
+                writer.WriteMaterial(intent.Material);
+                break;
             default:
                 throw new ArgumentException($"Unknown world intent {intent.Kind}.", nameof(intent));
         }
@@ -70,7 +74,7 @@ public static class WorldIntentCodec
     {
         seq = reader.ReadInt();
         var kind = (NetIntentKind)reader.ReadByte();
-        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.StumpHit)
+        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.SelectMetal)
             throw new InvalidDataException($"unknown world intent {(byte)kind}");
 
         var eye = reader.ReadVector3();
@@ -138,6 +142,11 @@ public static class WorldIntentCodec
             {
                 var (x, y, z) = ReadCell(reader);
                 return new WorldIntent(kind, eye, direction, x, y, z, HasCell: true, Recipe: reader.ReadId());
+            }
+            case NetIntentKind.SelectMetal:
+            {
+                var (x, y, z) = ReadCell(reader);
+                return new WorldIntent(kind, eye, direction, x, y, z, HasCell: true, Material: reader.ReadMaterial());
             }
             default:
                 throw new InvalidDataException($"unknown world intent {(byte)kind}");

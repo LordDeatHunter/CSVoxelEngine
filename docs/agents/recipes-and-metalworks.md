@@ -47,7 +47,7 @@ Metal reaches an item by being cast (iron, never molten, by being forged on the 
 200 ml each, one `mold_ring` for all three metals) `copper_dagger` (`mold_dagger`, 200 ml) and `bronze_hammer_head` (`mold_hammer`, bronze only, 400 ml; the `bronze_hammer` is that head + branch + 2 vines). The ring doubles as the
 generic metal part for everything else made of copper, tin or bronze: the bronze armor (cap 5, tunic 8, pants 7, boots 4,
 gloves 4 rings), `bronze_chest` (8 rings and 4 planks), `clock` (4 copper rings and a mud brick), `lantern`,
-`crystal_staff` and the `focus_ring` / `reserve_charm` (2 rings and a vine).
+the `focus_ring` and `reserve_charm` (2 sterling rings and a vine; see "Lead, silver and gold").
 
 **Tin** (`cassiterite_ore`, `TinGenerator`) is the second, weaker metal: commoner than malachite, in the
 `TinMinY..TinMaxY` band, mined with any pickaxe; it crushes in the quern into `crushed_tin`, melts as `tin`
@@ -95,12 +95,29 @@ A third kind, `recipes/alloy/<name>.json`, is `{ "result", "parts": [ { "fluid",
 (`AlloyRecipe`, `ContentRegistry.AlloyRecipes`, compiled by `RecipeLoader.CompileAlloyRecipe`): one
 full set of the parts becomes exactly their summed ml of the result, so alloying conserves metal by
 construction. A recipe needs at least two distinct parts, none of them the result, and a metal may
-be a part of one alloy only. `bronze.json` ships: 600 ml copper + 200 ml tin = 800 ml bronze
-(`data/molten/bronze.json`), which is why the
-crucible holds 800 ml: one vessel takes exactly one set (`AlloyKilnTests.OneCrucibleHoldsAFullSetOfEveryAlloy`).
+be a part of several alloys, but no alloy is a part of another and no two alloys take the same parts
+(`AlloyRecipeTests`). Four ship: `bronze.json` 600 ml copper + 200 ml tin = 800 ml bronze, `pewter.json` 600 tin +
+200 lead, `sterling.json` 700 silver + 100 copper and `electrum.json` 400 gold + 400 silver; only the smeltery alloys,
+and it holds a full set of every alloy (`AlloyKilnTests.ASmelteryHoldsAFullSetOfEveryAlloyAndTakesNoCrucible`).
+
+**Lead, silver and gold** (plans/PROGRESSION.md PR-1, PR-2) are kiln-cast like copper and tin. Their ores lie in
+world-Y bands of stone (`LayeredOres`, `BandedOre`, Dynamic worlds only): `galena_ore` (lead, under `LeadMaxY`, copper
+pickaxe and up), `argentite_ore` (silver, under `SilverMaxY`, bronze pickaxe and up) and `gold_ore` (gold, under
+`GoldMaxY`, copper and up), each deeper and rarer than the metal below it on the ladder, iron's `HematiteMaxY` between
+lead and silver (`LayeredOreTests.EachOreOfTheLadderLiesDeeperAndRarerThanTheOneBelowIt`). Each ore drops a chunk the
+quern crushes into `crushed_<metal>` (100 ml). Each metal casts an ingot (100 ml, with its ingot pile face
+`<metal>_ingot_block`), a ring and the pickaxe, axe and sword heads (200 ml each) in the shared molds, crafted into
+tools like tin's; the alloys pewter, sterling and electrum cast an ingot and a ring. The tool ladder is tin < copper <
+**lead** < bronze < **silver** < iron (`ProgressionLadderTests`): lead and silver also have a ring-made five-piece
+armor set (`sets/lead.json`, `sets/silver.json`, bronze's ring counts) between none (copper) and bronze and between
+bronze and iron; **gold** is the weak, fast tool metal (power under copper's, the shortest hit delay, a weak sword) with
+no armor, and a `gold_block` cast in the basin (400 ml). Their utility: the goggles take a silver ring, the
+`focus_ring` and `reserve_charm` sterling rings, the `crystal_staff` an electrum ring, the `lantern` and `clock` pewter
+rings. Every sprite and the ore tiles are placeholders from `tools/generate-progression-sprites.py` (USER_TODO.md).
 
 **Iron** is smelted solid-state, never molten (see "The bloomery and the anvil" below). `hematite_ore` needs a
-tier-2 (copper) pickaxe (`tools: {"pickaxe": 2}`, so the primitive and tin pickaxes whiff and copper and bronze mine it)
+lead pickaxe or better (`tools: {"pickaxe": 2.25}`, so the primitive, tin and copper pickaxes whiff and lead, bronze
+and up mine it)
 and drops a hematite chunk (the `hematite_ore` item), which the quern crushes into `crushed_iron`
 (`recipes/crush/hematite_ore.json`). There is no melt recipe and no molten iron, so a kiln refuses every iron form
 (`MetalworksRecipeTests.IronCrushesInTheQuernButNeverMelts`); the bloomery turns crushed iron into a `bloom`, which no
@@ -274,19 +291,12 @@ mirrored (`KilnManager.ProfileOf`; never saved or sent, so the state, `stations.
 then go out (lumber, 8 of which craft one oak plank via `oak_planks_from_lumber`, burns 15 s a unit). A crucible (crafted from mud bricks) right-clicked in stands in the hearth, and
 anything with a melt recipe right-clicked after that
 charges the vessel with **pending** metal — gated by `KilnManager.CanAccept`, which needs room
-(every metal, molten and pending, counted together) and a metal that may join the vessel
-(`AlloyRules.CanMix`): a **plain kiln** (`canAlloy` false) keeps a vessel to **one metal** and refuses
-another while any of the first is in it, molten or pending; an **alloy kiln** (`canAlloy` true) also
-lets the parts and the result of one alloy share it, charged in any order. Charging needs no fire. A
-lit kiln then turns `KilnManager.MeltChunkMl` (the same for every kiln) of one metal's pending
-charge molten every `KilnProfile.MeltSeconds` of its profile (the base 2 s over its `meltSpeed`): the
-lowest-id metal that may melt (`AlloyRules.NextToMelt`, `KilnManager.MeltingMaterial`). In an alloy
-kiln a part **waits**, solid, while another part of its alloy is in the vessel, and each lit tick
-first turns every full set of parts, molten or pending, into the same ml of the result as pending
-charge (`AlloyRules.Resolve`), which then melts at the kiln's pace: so 600 copper + 200 tin become
-800 molten bronze in eight chunks, the surplus of an unfinished set waits for the rest, and the ml in
-always equals the ml out. A lone metal melts in an alloy kiln as in a plain one; a vessel mixed in an
-alloy kiln and carried to a plain one melts each metal on its own there. Melting **pauses**
+(every metal, molten and pending, counted together, and at most `CrucibleComponent.MaxMetals` metals) and a metal
+that may join the vessel (`AlloyRules.CanMix`): a **plain kiln** (`canAlloy` false) keeps its crucible to **one
+metal** and refuses another while any of the first is in it, molten or pending; the **smeltery** (the alloy furnace,
+below) takes any. Charging needs no fire. A lit kiln then turns `KilnManager.MeltChunkMl` (the same for every kiln) of
+one metal's pending charge molten every `KilnProfile.MeltSeconds` of its profile (the base 2 s over its `meltSpeed`):
+the lowest-id metal with pending charge (`AlloyRules.NextToMelt`, `KilnManager.MeltingMaterial`). Melting **pauses**
 rather than resets when the fire dies or the vessel is lifted out: `KilnState.MeltLeft` simply
 stops ticking, so relighting resumes the partial chunk. `MeltProgress01` and `DisplayMoltenMl` are
 what the render pass reads and neither depends on `Lit`, which is what keeps the drawn pool rising
@@ -462,10 +472,44 @@ with no long timers: **skin -> scrape and salt -> tan -> cut**.
   `IronChainTests.EveryWorkRecipeIsReachableFromTheRawWorld` covers every station folder.
 
 **The alloy furnace** (`alloy_furnace` / `alloy_furnace_part`, `multiblock.size` 3) is the second
-kiln: a 3x3x3 hollow shell of `alloy_bricks` (two fire bricks each, `recipes/alloy_bricks.json`) pressed by the
-same bare-hand conversion, with `{"fuelCap": 8, "meltSpeed": 1.5, "canAlloy": true, "fuels": "furnace_fuel"}`. It is the same
-`KilnManager` state, save and wire shape; only its profile and its model differ. Where the render
-pass (`StationPasses.RenderKilns`) draws the crucible, the pending lump and the fuel row, where the
+kiln and the **smeltery** (plans/PROGRESSION.md PR-5): a 3x3x3 hollow shell of `alloy_bricks` (two fire bricks each,
+`recipes/alloy_bricks.json`) pressed by the same bare-hand conversion, with
+`{"fuelCap": 8, "meltSpeed": 1.5, "canAlloy": true, "vesselMl": 3200, "fuels": "furnace_fuel"}`. It is the same
+`KilnManager` state, save and wire shape; only its profile and its model differ.
+- **Its own vessel.** `vesselMl` (`KilnProfile.VesselMl`/`IsVessel`; `canAlloy` and `vesselMl` come together or not
+  at all, `BlockSchemaParser.ParseKiln` refuses either alone) makes the structure the vessel: it refuses a crucible
+  (`TryPlaceCrucible`), and a melt input in hand charges `KilnState.Contents` straight in (`KilnManager.HoldsMetal`).
+  Any metal goes in; every pending charge melts, and each lit tick then turns the **molten** full sets of an alloy's
+  parts into the same ml of the alloy, molten (`AlloyRules.Resolve`). When alloys compete for a metal they share (tin
+  is in bronze and pewter, copper in bronze and sterling, silver in sterling and electrum) the alloy the vessel holds
+  the most full sets of goes first, the recipe order breaking a tie, so what the player put in decides; whatever makes
+  no full set stays as it is (`AlloyRulesTests`, `AlloyKilnTests`). Breaking it loses the metal, like a crucible's.
+- **The metal list.** An empty hand on any of its cells claims the click as `RightClickOutcome.MetalList`
+  (`SmelteryInteractions.TryOpenMetalList`, after the work list in the chain; `TryKilnInteract` lets an empty hand fall
+  through on a smeltery) and the local player opens the anvil's list screen in its metal mode (`ForgeInput.OpenMetals`,
+  `ForgeView.Kind` `ForgeListKind.Metals`, `ForgeRenderer.DrawMetals`): one card per molten metal (its ingot's icon,
+  `ContentRegistry.IconOfMaterial`, its name and ml). A pick is the metal its faucets pour (`KilnState.SelectedMaterial`,
+  `KilnManager.Select`, `SmelteryInteractions.Select`; connected, predicted and sent as `NetIntentKind.SelectMetal`).
+  With nothing picked the faucets pour the metal with the most molten ml, and a picked metal that ran out pours nothing
+  (`KilnManager.PourMaterial`). The pick is saved (`KilnData.Selected`) and sent (protocol 77). The look-at bars of the
+  furnace and of its faucets say what pours (`StationBars.Kiln`, `StationBars.Faucet`), the furnace's also each metal.
+- **The faucet** (`faucet`, `"faucet": true`, `BlockType.IsFaucet`; fire bricks and a copper ring, placed facing the
+  player so its spout points away from the wall; `models/block/faucet.json`, a placeholder) works set against any side
+  of a smeltery (`SmelteryInteractions.FurnaceOfFaucet`). A right-click on it (`SmelteryInteractions.TryFaucet`, in the
+  station chain after the molds) starts pouring the smeltery's pour metal into the cast mold or basin **directly under
+  it** (`CastingManager.TryStartFaucetPour`, the cast recipe of that mold and metal) and a second click stops it. The
+  pour drains the furnace (`KilnManager.Drain`) at the crucible's `PourMlPerSecond` until the mold is full (then it
+  cools as any cast) or the metal runs out, keeping what it poured either way (`CastState.Faucet`; a faucet pour is
+  saved paused like a crucible's). The render pass draws the molten stream from the spout's underside
+  (`CastingRenderer.FaucetSpoutY`) to the pool (`StationPasses.DrawFaucetStream`); a client's mirror knows a pour is a
+  faucet's from the cast record (`CastState.FromFaucet`, protocol 77). `SmelteryWorldTests` (the clicks in a live
+  world), `AlloyKilnTests.AFaucetPoursThePickedMetalUntilTheMoldIsFullOrTheMetalRunsOut`;
+  `visual-examples/smeltery.json` (`VOXEL_TIME=147`) films a charge, bronze alloyed beside glass, the metal list and a
+  faucet pouring into an ingot mold.
+
+Where the render
+pass (`StationPasses.RenderKilns`) draws the crucible (a smeltery's own basin is drawn as the crucible bowl on its
+pedestal), the pending lump and the fuel row, where the
 fire burns (`KilnManager.LitCells`, the flame and point light `AmbientEffects` gathers) and where
 the hearth's light is sampled are its `KilnLayout` (`KilnProfile.Layout`), which mirrors its model
 `assets/models/block/alloy_furnace.json` (a plinth, a body between four corner buttresses, a copper

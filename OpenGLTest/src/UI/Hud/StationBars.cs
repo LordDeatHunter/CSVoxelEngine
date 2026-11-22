@@ -55,6 +55,11 @@ public static class StationBars
                 (kiln.Fuel + burning) / cap, StationBarKind.Fuel),
         };
         AddBake(bars, kiln.Bake);
+        if (kiln.Profile.IsVessel)
+        {
+            AddSmeltery(bars, kiln);
+            return bars;
+        }
         if (!kiln.HasCrucible) return bars;
         if (KilnManager.MeltingMaterial(kiln) != 0)
             bars.Add(new StationBar("Melting", KilnManager.MeltProgress01(kiln), StationBarKind.Progress));
@@ -64,6 +69,35 @@ public static class StationBars
                 KilnManager.DisplayMoltenMl(kiln) / capacity, StationBarKind.Progress));
         return bars;
     }
+
+    // A smeltery: the metal its faucets pour, the melt under way and one bar per metal it holds
+    private static void AddSmeltery(List<StationBar> bars, KilnManager.KilnState kiln)
+    {
+        bars.Add(PoursBar(kiln));
+        if (KilnManager.MeltingMaterial(kiln) != 0)
+            bars.Add(new StationBar("Melting", KilnManager.MeltProgress01(kiln), StationBarKind.Progress));
+        var capacity = Math.Max(1, kiln.Profile.VesselMl);
+        foreach (var metal in kiln.Contents.Metals)
+        {
+            var name = MetalName(metal.MaterialId);
+            bars.Add(new StationBar(metal.PendingMl > 0 ? $"{name} {metal.MoltenMl} ml + {metal.PendingMl} ml unmelted" : $"{name} {metal.MoltenMl} ml",
+                metal.TotalMl / (float)capacity, StationBarKind.Fuel));
+        }
+    }
+
+    // What a smeltery's faucets pour: the picked metal, or with nothing picked the metal with the most molten ml
+    private static StationBar PoursBar(KilnManager.KilnState kiln)
+    {
+        var pours = KilnManager.PourMaterial(kiln);
+        var caption = pours != 0
+            ? $"Pours {MetalName(pours)}{(kiln.SelectedMaterial == 0 ? " (most)" : "")}"
+            : kiln.SelectedMaterial != 0 ? $"{MetalName(kiln.SelectedMaterial)} picked, none molten" : "Nothing molten to pour";
+        return new StationBar(caption, pours != 0 ? 1f : 0f, StationBarKind.Done);
+    }
+
+    /// <summary>The bar of a faucet: what the smeltery it is set against pours, or that it is set against none.</summary>
+    public static List<StationBar> Faucet(KilnManager.KilnState? smeltery) =>
+        smeltery == null ? [new StationBar("Not against a smeltery", 0f, StationBarKind.Done)] : [PoursBar(smeltery)];
 
     private static void AddBake(List<StationBar> bars, KilnBakeChamber bake)
     {
@@ -152,7 +186,7 @@ public static class StationBars
 
     // A molten material's display name, for a bar's caption
     private static string MetalName(byte materialId) =>
-        ContentRegistry.MoltenMaterialById(materialId)?.DisplayName ?? $"material {materialId}";
+        ContentRegistry.MoltenMaterialById(materialId)?.MetalName ?? $"material {materialId}";
 
     // Seconds as m:ss
     private static string Clock(float seconds)

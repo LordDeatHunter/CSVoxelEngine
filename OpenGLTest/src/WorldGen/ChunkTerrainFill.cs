@@ -174,7 +174,7 @@ internal static class ChunkTerrainFill
             TinGenerator.Stamp(blocks, worldX0, lowerBoundY, worldZ0, caves);
         timer?.Mark(Stage.Tin);
 
-        // The progression deposits (fireclay), each in its own Y band over the stone the ores above left. Dynamic worlds
+        // The progression deposits (fireclay, lead, silver, gold), each in its own Y band over the stone the ores above left. Dynamic worlds
         // only: a Legacy world keeps generating exactly what it did when it was saved
         if (WorldSeed.Profile == WorldGenProfile.Dynamic)
             LayeredOres.Stamp(blocks, worldX0, lowerBoundY, worldZ0, caves);

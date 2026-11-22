@@ -45,6 +45,14 @@ public sealed record KilnProfile(int FuelCap, float MeltSpeed, bool CanAlloy)
     /// <summary>Units of one bake input its bake chamber holds (<c>bakeCap</c>, recipes/bake); 0 bakes nothing.</summary>
     public int BakeCap { get; init; }
 
+    /// <summary>Milliliters the structure itself holds when it is its own vessel (<c>vesselMl</c>, the smeltery: no
+    /// crucible, metal charged straight in and poured out through a faucet); 0 for a kiln that melts into a
+    /// crucible.</summary>
+    public int VesselMl { get; init; }
+
+    /// <summary>Whether the structure is its own vessel (<see cref="VesselMl"/> above 0).</summary>
+    public bool IsVessel => VesselMl > 0;
+
     /// <summary>Seconds this kiln takes to melt one <see cref="KilnManager.MeltChunkMl"/> chunk
     /// while lit.</summary>
     public float MeltSeconds => BaseMeltSeconds / MeltSpeed;

@@ -6,5 +6,5 @@
   "name": "Magmasteel Tunic",
   "texture": "assets/textures/items/magmasteel_tunic.png",
   "rarity": "rare",
-  "equip": { "slot": "chest", "armor": 7, "modifiers": { "maxHealth": 20 }, "set": "magmasteel", "immune": ["burning"], "visible": true }
+  "equip": { "slot": "chest", "armor": 9, "modifiers": { "maxHealth": 30 }, "set": "magmasteel", "immune": ["burning"], "visible": true }
 }

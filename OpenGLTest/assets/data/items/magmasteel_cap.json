@@ -5,5 +5,5 @@
   "name": "Magmasteel Cap",
   "texture": "assets/textures/items/magmasteel_cap.png",
   "rarity": "rare",
-  "equip": { "slot": "head", "armor": 4, "set": "magmasteel", "visible": true }
+  "equip": { "slot": "head", "armor": 6, "set": "magmasteel", "visible": true }
 }

@@ -1,0 +1,123 @@
+using System;
+using System.Linq;
+using System.Numerics;
+using VoxelEngine.Interaction;
+using VoxelEngine.UI.InventoryPanel;
+using Xunit;
+
+namespace VoxelEngine.Tests.Interaction;
+
+/// <summary>
+/// The smeltery (the alloy furnace, its own vessel) in a live world, through the player's right-click chain: a metal in
+/// hand charges it straight in, an empty hand claims the click for its metal list, a pick through the smeltery's clicks
+/// says what its faucets pour, and a right-click on a faucet set against it pours that metal into the mold under the
+/// faucet and stops it again.
+/// </summary>
+[Collection("Worldgen seed")]
+public sealed class SmelteryWorldTests : IDisposable
+{
+    private SupportTestWorld? _world;
+
+    public SmelteryWorldTests()
+    {
+        TestContent.EnsureLoaded();
+        WorldSeed.Apply(WorldSeed.Default);
+    }
+
+    public void Dispose() => _world?.Dispose();
+
+    private static BlockType Smeltery => BlockType.Types.Values.First(t => t.Kiln is { IsVessel: true });
+
+    private Vector3 BuildSmeltery()
+    {
+        _world = new SupportTestWorld();
+        var anchor = new Vector3(2, _world.Top + 1, 2);
+        _world.Load(6, _world.Top + 3, 6);
+        var size = Smeltery.MultiblockSize;
+        foreach (var (dx, dy, dz) in Multiblock.Offsets(size))
+            _world.Set((int)anchor.X + dx, (int)anchor.Y + dy, (int)anchor.Z + dz, Smeltery.MultiblockSourceId);
+        Assert.True(_world.World.Edits.TryConvertMultiblock(anchor + new Vector3(1, 1, size - 1), Vector3.UnitZ,
+            Smeltery.MultiblockSourceId, Smeltery.Id, -Vector3.UnitZ));
+        return anchor;
+    }
+
+    // Selects the first hotbar slot that holds nothing
+    private static void EmptyHand(Inventory inventory)
+    {
+        for (var i = 0; i < Inventory.SlotCount && inventory.HeldItem != null; i++)
+            inventory.Select(i);
+        Assert.Null(inventory.HeldItem);
+    }
+
+    private bool Use(out RightClickOutcome outcome) =>
+        _world!.World.TryUseSelected(World.InteractionReach, _world.Player.Context, out outcome);
+
+    [Fact]
+    public void AMetalInHandChargesItAndAnEmptyHandOpensItsMetalList()
+    {
+        var anchor = BuildSmeltery();
+        var player = _world!.Player;
+        var inventory = player.Inventory;
+        var copper = ContentRegistry.RequireItem("copper_ingot").Id;
+        var melt = ContentRegistry.MeltRecipeForInput(copper)!;
+        Assert.True(inventory.Add(copper, 2));
+
+        // From in front of the firemouth, looking north at the middle of the front face
+        var front = anchor + new Vector3(1.5f, 1.5f, Smeltery.MultiblockSize);
+        var eye = front + new Vector3(0f, 0f, 2.5f);
+        player.Aim(eye, Vector3.Normalize(front - eye));
+        Assert.True(inventory.PickBlock(copper));
+        Assert.True(Use(out _));
+        var state = _world.World.Kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z)!;
+        Assert.Equal(melt.AmountMl, state.Contents.PendingOf(melt.MaterialId));
+        Assert.False(state.HasCrucible);
+
+        // An empty hand claims the click for the list, and the list's pick is what the faucets pour
+        EmptyHand(inventory);
+        Assert.True(Use(out var outcome));
+        Assert.Equal(RightClickOutcome.MetalList, outcome);
+        state.Contents = state.Contents.With(melt.MaterialId, melt.AmountMl, -melt.AmountMl);
+        Assert.True(_world.World.Interactions.Smeltery.Select(_world.World.RightClick.LastMetalListCell, melt.MaterialId));
+        Assert.Equal(melt.MaterialId, state.SelectedMaterial);
+    }
+
+    [Fact]
+    public void AFaucetAgainstItPoursIntoTheMoldBelowAndStopsOnASecondClick()
+    {
+        var anchor = BuildSmeltery();
+        var state = _world!.World.Kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z)!;
+        var copper = ContentRegistry.MoltenMaterialByName("copper")!.Id;
+        var recipe = ContentRegistry.CastRecipesList.First(r => r.MaterialId == copper && r.AmountMl > 100);
+        state.Contents = new CrucibleComponent(copper, recipe.AmountMl * 2, 0);
+
+        // A faucet against the east wall, a mold under it
+        var faucet = anchor + new Vector3(Smeltery.MultiblockSize, 1, 1);
+        var mold = faucet - Vector3.UnitY;
+        _world.Set((int)mold.X, (int)mold.Y, (int)mold.Z, recipe.MoldId);
+        _world.Set((int)faucet.X, (int)faucet.Y, (int)faucet.Z, ContentRegistry.RequireBlock("faucet").Id);
+
+        var player = _world.Player;
+        var inventory = player.Inventory;
+        EmptyHand(inventory);
+        var target = faucet + new Vector3(0.5f, 0.6f, 0.5f);
+        var eye = target + new Vector3(2.5f, 0f, 0f);
+        player.Aim(eye, Vector3.Normalize(target - eye));
+        Assert.True(Use(out _));
+        var cast = _world.World.Casting.StateAt((int)mold.X, (int)mold.Y, (int)mold.Z);
+        Assert.NotNull(cast);
+        Assert.True(cast!.Pouring);
+
+        _world.World.Casting.Update(0.5f, _world.Manager, _world.World.DropSpawner, inventory, 0, eye, World.InteractionReach,
+            _world.World.Kilns);
+        Assert.True(cast.FilledMl > 0);
+        Assert.Equal(recipe.AmountMl * 2 - cast.FilledMl, state.Contents.MoltenOf(copper));
+
+        // A second click stops it, keeping what was poured
+        Assert.True(Use(out _));
+        Assert.False(cast.Pouring);
+        var kept = cast.FilledMl;
+        _world.World.Casting.Update(0.5f, _world.Manager, _world.World.DropSpawner, inventory, 0, eye, World.InteractionReach,
+            _world.World.Kilns);
+        Assert.Equal(kept, cast.FilledMl);
+    }
+}

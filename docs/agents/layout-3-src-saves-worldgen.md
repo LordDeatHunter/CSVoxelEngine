@@ -50,8 +50,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   and spawner; the fluids are in Fluids/ and leaf decay in LeafDecay/ below
       BoneShrapnel.cs          # the bone fragments a landed hit sprays: spawn spread, flight against the mobs,
                                #   bills each hit through MobStrikes, and appends them to the frame's projectile draw
-      AlloyRules.cs            # GL-free crucible rules: which metals may share a vessel (CanMix), which melts next
-                               #   (NextToMelt; alloy parts wait for their set), full sets -> the alloy (Resolve)
+      AlloyRules.cs            # GL-free vessel rules: which metals may share a vessel (CanMix: one in a crucible, any in a
+                               #   smeltery), which melts next (NextToMelt), molten full sets -> the alloy, most sets first (Resolve)
       CampfireManager.cs       # block-entity registry for campfires: lit branch piles with a per-branch burn timer
       CastingManager.cs        # one cast per mold cell: pour from a held crucible (the metal PourRecipe picks), cool, collect
       DropCollector.cs         # one player a drop may fly to on a multiplayer server
@@ -261,8 +261,11 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   TabStripLayout, ListRowLayout, TextBoxLayout, ScrollViewLayout, TooltipLayout, DropdownState (a drop-down list's
                                #   open flag, row geometry and click rule, drawn by DropdownRenderer); the kit the [E] panel,
                                #   craft card, spell builder and the gear and chest panels build on (plans/INVENTORY_UI.md)
-      Forge/                   # a work station's recipe list, GL-free (ForgeRenderer draws it, ForgeInput drives it)
-        ForgeView.cs           # open flag, the station, its name, its stack and the recipes offered for it, hover, transition
+      Forge/                   # a work station's recipe list or a smeltery's metal list, GL-free (ForgeRenderer draws it,
+                               #   ForgeInput drives it)
+        ForgeListKind.cs       # what the list lists: a station's recipes or a smeltery's molten metals
+        ForgeView.cs           # open flag, the kind, the station, its name, its stack and the recipes offered for it (or the
+                               #   molten metals and the pick), hover, transition
         ForgeLayout.cs         # canvas geometry of the panel, the card grid and CLOSE, and HitAt; ForgeHitKind.cs
       Hud/                     # HUD widgets: chat, clock, compass, crosshair state,
                                #   toasts, hotbar feedback, look label, tooltips, screenshots

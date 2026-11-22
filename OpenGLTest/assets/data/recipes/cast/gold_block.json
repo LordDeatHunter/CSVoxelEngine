@@ -1,0 +1,9 @@
+{
+  // A gold block cast in the basin; it melts back into the same 400 ml (recipes/melt/gold_block.json).
+  "mold": "block/casting_basin",
+  "fluid": "gold",
+  "amountMl": 400,
+  "coolSeconds": 3,
+  "result": "block/gold_block",
+  "count": 1
+}

@@ -7,10 +7,10 @@ using VoxelEngine.UI.InventoryPanel;
 namespace VoxelEngine.UI.Forge;
 
 /// <summary>
-/// A work station's recipe list (the anvil's forge list, the leather table's patterns), GL-free: whether it is up, the
-/// station it was opened on, the stack that station holds and the recipes offered for it
-/// (<see cref="WorkStationManager.Offered"/>: only that input's, and only those the stack covers),
-/// and the pointer for the hover look. What a click does to the world is <c>ForgeInput</c>, what is drawn
+/// A work station's recipe list (the anvil's forge list, the leather table's patterns) or a smeltery's metal list
+/// (<see cref="Kind"/>), GL-free: whether it is up, the station it was opened on, the stack that station holds and the
+/// recipes offered for it (<see cref="WorkStationManager.Offered"/>: only that input's, and only those the stack
+/// covers), or the smeltery's molten metals and its pick, and the pointer for the hover look. What a click does to the world is <c>ForgeInput</c>, what is drawn
 /// <c>ForgeRenderer</c>. Owned by <c>ForgeInput</c>; main thread only.
 /// </summary>
 public sealed class ForgeView
@@ -20,6 +20,18 @@ public sealed class ForgeView
 
     /// <summary>Whether the list is up (it owns the mouse while it is).</summary>
     public bool IsOpen { get; private set; }
+
+    /// <summary>Whether it lists a work station's recipes or a smeltery's metals.</summary>
+    public ForgeListKind Kind { get; private set; }
+
+    /// <summary>A smeltery's molten metals, in the order the cards show them (<see cref="ForgeListKind.Metals"/>).</summary>
+    public IReadOnlyList<CrucibleMetal> Metals { get; private set; } = [];
+
+    /// <summary>The smeltery's picked metal, 0 for none; its card is marked.</summary>
+    public byte SelectedMaterial { get; private set; }
+
+    /// <summary>How many cards the list holds, of either kind.</summary>
+    public int CardCount => Kind == ForgeListKind.Metals ? Metals.Count : Recipes.Count;
 
     /// <summary>The station it was opened on.</summary>
     public (int X, int Y, int Z) Cell { get; private set; }
@@ -49,9 +61,12 @@ public sealed class ForgeView
     public PanelTransition Transition { get; } = new();
 
     /// <summary>Opens the list on the station at <paramref name="cell"/>; its stack arrives with <see cref="Show"/>.</summary>
-    public void Open((int X, int Y, int Z) cell)
+    public void Open((int X, int Y, int Z) cell, ForgeListKind kind = ForgeListKind.Recipes)
     {
         IsOpen = true;
+        Kind = kind;
+        Metals = [];
+        SelectedMaterial = 0;
         Cell = cell;
         InputId = 0;
         InputCount = 0;
@@ -73,6 +88,18 @@ public sealed class ForgeView
         InputId = inputId;
         InputCount = count;
         Recipes = WorkStationManager.Offered(station, inputId, count);
+    }
+
+    /// <summary>Shows a smeltery's molten metals (pending charge is not listed: only molten metal pours) and its pick.</summary>
+    public void ShowMetals(string title, CrucibleComponent contents, byte selectedMaterial)
+    {
+        Title = title;
+        SelectedMaterial = selectedMaterial;
+        var molten = new List<CrucibleMetal>();
+        foreach (var metal in contents.Metals)
+            if (metal.MoltenMl > 0) molten.Add(metal);
+        Metals = molten;
+        _shown = true;
     }
 
     /// <summary>Puts the list down.</summary>

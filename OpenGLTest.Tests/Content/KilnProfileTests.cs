@@ -24,9 +24,10 @@ public sealed class KilnProfileTests
         Assert.Null(BlockSchemaParser.ParseKiln(null, Path));
         Assert.Equal(KilnProfile.Default, BlockSchemaParser.ParseKiln(new BlockDefinition.KilnDefinition(), Path));
 
-        var alloying = BlockSchemaParser.ParseKiln(new BlockDefinition.KilnDefinition { CanAlloy = true }, Path)!;
+        var alloying = BlockSchemaParser.ParseKiln(new BlockDefinition.KilnDefinition { CanAlloy = true, VesselMl = 1000 }, Path)!;
         Assert.True(alloying.CanAlloy);
-        Assert.Equal(KilnProfile.Default with { CanAlloy = true }, alloying);
+        Assert.True(alloying.IsVessel);
+        Assert.Equal(KilnProfile.Default with { CanAlloy = true, VesselMl = 1000 }, alloying);
 
         var bigHearth = BlockSchemaParser.ParseKiln(
             new BlockDefinition.KilnDefinition { FuelCap = KilnProfile.Default.FuelCap * 2 }, Path)!;
@@ -45,6 +46,9 @@ public sealed class KilnProfileTests
                      new BlockDefinition.KilnDefinition { MeltSpeed = -1f },
                      new BlockDefinition.KilnDefinition { MeltSpeed = KilnProfile.MaxMeltSpeed * 1.01f },
                      new BlockDefinition.KilnDefinition { MeltSpeed = float.NaN },
+                     // An alloying kiln is a smeltery, its own vessel, and only it is
+                     new BlockDefinition.KilnDefinition { CanAlloy = true },
+                     new BlockDefinition.KilnDefinition { VesselMl = 1000 },
                      new BlockDefinition.KilnDefinition { MeltSpeed = float.PositiveInfinity },
                  })
             Assert.Contains(Path, Assert.Throws<InvalidOperationException>(() =>

@@ -4,6 +4,7 @@
   "sfx": "hit_rock",
   "hardness": 10,
   "requiresTool": true,
-  "tools": { "pickaxe": 2 },
+  // A lead pickaxe or better (plans/PROGRESSION.md PR-2): copper whiffs, bronze outranks lead and mines it too
+  "tools": { "pickaxe": 2.25 },
   "loot": "hematite_ore"
 }

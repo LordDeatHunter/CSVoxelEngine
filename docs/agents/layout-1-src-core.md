@@ -29,7 +29,7 @@ OpenGLTest/
       LocalCommandPlayer.cs    # singleplayer's ICommandPlayer: the camera, the world's inventory and LocalPlayer.Kill
       DevDiagnostics.cs        # the startup build line, the VOXEL_TIME read, the live debug flag (X, VOXEL_DEBUG), the X debug line
                                #   and the HUD's frame counter (CountFrame, ShownFps)
-      ForgeInput.cs            # a work station's recipe list input (built by GameplayInput): open on its tool's right-click on a
+      ForgeInput.cs            # a work station's recipe list input, and a smeltery's metal list (OpenMetals, PickMetal), (built by GameplayInput): open on its tool's right-click on a
                                #   stacked station (anvil, leather table), cursor and look capture, card clicks pick, the close
                                #   rules; connected, predicts and sends the Forge intent
       GameplayInput.cs         # a playing world's per-frame polled input: key edges, hotbar, right-click chain, pause-gated world update, mining, middle pick;

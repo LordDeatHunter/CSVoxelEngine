@@ -25,6 +25,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   placement, left and right click, throws, station clicks, mob strikes
       BlockEditor.cs           # World component: the removal edit paths (RemoveBlock, FellWood, tall blocks),
                                #   multiblock convert/revert, toppling-tree landing, the prediction report, LOD notify
+      SmelteryInteractions.cs  # the smeltery's clicks (built by BlockInteractions): the empty hand's metal list claim, the
+                               #   metal pick, a faucet's pour on and off into the mold under it
       BlockInteractions.cs     # World component: the campfire, quern, kiln and cast mold right-clicks, openables
       BlockPlacer.cs           # World component: placement (PlaceBlockAtFace and its callers), the place pop,
                                #   pick block, the last placement hit

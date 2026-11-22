@@ -327,7 +327,13 @@ internal static class BlockSchemaParser
         var bakeCap = definition.BakeCap ?? 0;
         if (bakeCap is < 0 or > KilnProfile.MaxFuelCap)
             throw new InvalidOperationException($"Block '{path}' has kiln.bakeCap {bakeCap}; expected 0..{KilnProfile.MaxFuelCap}.");
-        profile = profile with { FuelTag = definition.Fuels, BakeCap = bakeCap };
+        var vesselMl = definition.VesselMl ?? 0;
+        if (vesselMl is < 0 or > 100000)
+            throw new InvalidOperationException($"Block '{path}' has kiln.vesselMl {vesselMl}; expected 0..100000.");
+        if (profile.CanAlloy != vesselMl > 0)
+            throw new InvalidOperationException(
+                $"Block '{path}' has a kiln whose canAlloy and vesselMl disagree: an alloying kiln is a smeltery, its own vessel, and only it is.");
+        profile = profile with { FuelTag = definition.Fuels, BakeCap = bakeCap, VesselMl = vesselMl };
 
         if (multiblockSize == 0) return profile;
         var layout = KilnLayout.ForSize(multiblockSize)

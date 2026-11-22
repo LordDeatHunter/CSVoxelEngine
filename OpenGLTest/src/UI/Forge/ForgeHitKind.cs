@@ -9,7 +9,7 @@ public enum ForgeHitKind
     /// <summary>On the panel, but on no recipe or button.</summary>
     Panel,
 
-    /// <summary>A recipe card: forge it.</summary>
+    /// <summary>A card: forge its recipe, or pick its metal.</summary>
     Recipe,
 
     /// <summary>The CLOSE button.</summary>

@@ -349,8 +349,10 @@ public static class NetFraming
     /// 75: the top bit of the posture byte of a wild animal that sleeps (<c>Animal.NetPosture</c>) says it is asleep;
     /// an older client would leave it standing.
     /// 76: a kiln's bake chamber (input, count, timer, waiting result and count) at the end of each kiln record of
-    /// <see cref="NetMessage.StationState"/>.</summary>
-    public const int ProtocolVersion = 76;
+    /// <see cref="NetMessage.StationState"/>.
+    /// 77: the alloy furnace is a smeltery: each kiln record carries its picked pour metal before the bake chamber, each
+    /// cast record whether a faucet pours it, and <see cref="NetIntentKind.SelectMetal"/> picks a smeltery's metal.</summary>
+    public const int ProtocolVersion = 77;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

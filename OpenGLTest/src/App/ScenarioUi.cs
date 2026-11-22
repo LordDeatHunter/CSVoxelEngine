@@ -198,9 +198,12 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, SpellBuilderInp
                     throw new InvalidOperationException("opening a work station's recipes needs its tool in hand (give and select one first).");
                 forgeInput.Open(world, cell!.Value);
                 break;
+            case "metals":
+                forgeInput.OpenMetals(world, cell!.Value);
+                break;
             case "pick":
                 if (!forgeInput.Pick(card))
-                    throw new InvalidOperationException($"Forge card {card + 1} is not listed ({forgeInput.View.Recipes.Count} cards).");
+                    throw new InvalidOperationException($"Forge card {card + 1} is not listed ({forgeInput.View.CardCount} cards).");
                 break;
             case "close":
                 forgeInput.Close();
@@ -210,6 +213,8 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, SpellBuilderInp
         forgeInput.Update(world);
         if (action == "open" && !forgeInput.IsOpen)
             throw new InvalidOperationException($"{cell} is not a work station with a stack in reach.");
+        if (action == "metals" && !forgeInput.IsOpen)
+            throw new InvalidOperationException($"{cell} is not a smeltery in reach (the metal list needs an empty hand).");
     }
 
     // The work station profile of the block at the cell, null when it is none

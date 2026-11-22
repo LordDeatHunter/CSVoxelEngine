@@ -2,7 +2,7 @@
 
 ## Status
 
-In progress: PR-3 and PR-4 built. Last updated 2026-11-22. Tracks the pacing rework that stretches the arc up to (not including) magmasteel, which is still work in progress.
+In progress: PR-1, PR-2, PR-3, PR-4, PR-5 (the smeltery and faucet) and PR-7 built. Last updated 2026-11-22. Tracks the pacing rework that stretches the arc up to (not including) magmasteel, which is still work in progress.
 
 **Problem.** A player who grinds ore is fully in iron gear in about 2-3h, which makes most surface mobs, the battle tower plus Skeleton King and the sandworm trivial. The Bone Breaker blade is underwhelming next to bronze or iron gear.
 
@@ -27,11 +27,7 @@ In progress: PR-3 and PR-4 built. Last updated 2026-11-22. Tracks the pacing rew
 
 ### Metalworks chain
 
-- [ ] **`PR-1` Lead and silver** - P0, L. New kiln-cast metals, ladder `primitive < tin < copper < lead < bronze < silver < iron < steel < magmasteel`. Lead is slightly better than copper, silver the best kiln-cast metal. Each gets tools (axe, pickaxe, sword), a full ring-based armor set, a place as alloy inputs and utility uses (silver for lenses and jewelry-type items, lead for weights and pipes later). **Hook:** `data/molten/`, `recipes/melt/`, molds, `sets/`, the tool tags, `MiningTests` ladder relations.
-- [ ] **`PR-2` Ore depths and the iron pick gate** - P0, M. Lead spawns a bit deeper than copper, iron deeper than that (verify it already is), silver a bit deeper still. `hematite_ore` needs a lead pickaxe or higher (`tools: {"pickaxe": ...}`; bronze outranks lead so it also mines iron). **Hook:** worldgen ore placement, `biome-worldgen` skill, existing tests that assume the copper pick mines hematite.
-- [ ] **`PR-5` Alloy furnace and bloomery structures** - P1, M. Each multiblock needs more than a cube of one material: fire bricks plus leather (the bellows) so they cost real effort. Both use no dungeon or boss material. **Hook:** multiblock definitions in `content-blocks-items.md`, `recipes-and-metalworks.md`.
 - [ ] **`PR-6` Steel** - P1, L. Wrought iron carburized with coke in the fire-brick alloy furnace (needs a bellows) gives steel ingots, then forged on the anvil and quenched in water for tools and armor. A tier above iron and below magmasteel. No new station.
-- [ ] **`PR-7` Iron buff** - P1, S. Iron ends up clearly the top pre-steel tier, so the longer chain is worth it. Numbers after reading the current stats.
 
 ### Combat
 
@@ -69,6 +65,14 @@ In progress: PR-3 and PR-4 built. Last updated 2026-11-22. Tracks the pacing rew
   to fire brick, coal to coke, coal loaded while sneaking), fire-brick shells for the alloy furnace and the bloomery,
   the `fuels` tag per structure (alloy furnace coal, bloomery coke). Fireclay under coal seams and in riverbeds was left
   out to keep the stamp cheap; the kiln draws no lumps for the bake chamber yet (its bars show it).
+- Built (PR-5): the alloy furnace is the smeltery (its own vessel, any metal, molten full sets alloy, the most sets
+  first), its metal list and the faucet pouring into the mold under it. The alloy furnace needs a bellows only for steel
+  (PR-6); the bloomery's bellows was already its leather cost.
+- Built (PR-1, PR-2): lead, silver and gold (ores in bands deeper and rarer up the ladder, `LayeredOres`), their tools,
+  the lead and silver ring armor sets, pewter, sterling and electrum, the utility rings; hematite needs a lead pickaxe
+  (`HematiteMaxY` -40). Gold is a weak, fast tool metal with no armor.
+- Built (PR-7): iron sword 18, iron armor +1 on cap, tunic and pants, a stronger iron set; magmasteel's armor, set and
+  sword and the Bleeding Edge raised so the ladder stays strict once steel goes between iron and them.
 - Lead sits between copper and bronze, silver between bronze and iron.
 - Alloy furnace burns coal, bloomery burns coke.
 - Steel is made in the existing furnace by carburizing, not in a new station.

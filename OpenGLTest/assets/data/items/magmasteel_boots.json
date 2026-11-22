@@ -5,5 +5,5 @@
   "name": "Magmasteel Boots",
   "texture": "assets/textures/items/magmasteel_boots.png",
   "rarity": "rare",
-  "equip": { "slot": "feet", "armor": 4, "set": "magmasteel", "visible": true }
+  "equip": { "slot": "feet", "armor": 5, "set": "magmasteel", "visible": true }
 }

@@ -24,6 +24,21 @@ RAMPS = {
     "fireclay": ((120, 108, 92), (156, 142, 120), (190, 176, 150), (216, 204, 178), (236, 228, 206)),
     "fire_brick": ((110, 82, 52), (160, 120, 74), (200, 160, 104), (226, 192, 132), (244, 220, 170)),
     "coke": ((34, 34, 38), (58, 58, 64), (86, 86, 94), (120, 122, 130), (160, 162, 170)),
+    "lead": ((44, 48, 60), (70, 76, 92), (100, 108, 126), (132, 140, 158), (168, 176, 192)),
+    "silver": ((90, 96, 108), (140, 148, 160), (186, 192, 202), (220, 224, 232), (248, 250, 255)),
+    "gold": ((110, 70, 10), (170, 120, 20), (220, 170, 40), (246, 210, 80), (255, 240, 150)),
+    "pewter": ((70, 74, 72), (104, 110, 106), (140, 146, 140), (172, 178, 170), (204, 208, 200)),
+    "sterling": ((100, 98, 100), (150, 148, 150), (196, 194, 194), (228, 226, 224), (252, 250, 246)),
+    "electrum": ((120, 96, 40), (170, 146, 70), (212, 190, 110), (236, 220, 150), (252, 242, 196)),
+}
+
+# The ore blocks and their chunk items, by metal, with the ore tile each is recolored from and which pixels: galena is
+# the coal tile's dark cobbles in lead gray, argentite the hematite tile's specks in silver, gold ore the cassiterite
+# tile's specks in gold
+ORES = {
+    "lead": ("galena_ore", "coal_ore", "all"),
+    "silver": ("argentite_ore", "hematite_ore", "warm"),
+    "gold": ("gold_ore", "cassiterite_ore", "warm"),
 }
 
 # (output dir, output name, source dir, source name, predicate, ramp)
@@ -33,7 +48,32 @@ SPRITES = (
     (ITEMS, "fireclay_brick_raw", ITEMS, "mud_brick", "all", "fireclay"),
     (ITEMS, "fire_brick", ITEMS, "mud_brick", "all", "fire_brick"),
     (ITEMS, "coke", ITEMS, "coal", "all", "coke"),
+    (BLOCKS, "faucet", BLOCKS, "mud_bricks", "all", "fire_brick"),
 )
+
+# Every cast metal: ingot, ring and the ingot pile's face; the tool metals also their heads, tools, crushed ore, ore
+# chunk and ore tile; lead and silver their ring-made armor
+for _metal in ("lead", "silver", "gold", "pewter", "sterling", "electrum"):
+    SPRITES += (
+        (ITEMS, _metal + "_ingot", ITEMS, "tin_ingot", "all", _metal),
+        (ITEMS, _metal + "_ring", ITEMS, "tin_ring", "all", _metal),
+        (BLOCKS, _metal + "_ingot_block", BLOCKS, "tin_ingot_block", "all", _metal),
+    )
+for _metal, (_ore, _ore_tile, _ore_pixels) in ORES.items():
+    SPRITES += (
+        (ITEMS, _metal + "_pickaxe_head", ITEMS, "tin_pickaxe_head", "all", _metal),
+        (ITEMS, _metal + "_axe_head", ITEMS, "tin_axe_head", "all", _metal),
+        (ITEMS, _metal + "_sword_head", ITEMS, "tin_sword_head", "all", _metal),
+        (ITEMS, _metal + "_pickaxe", ITEMS, "tin_pickaxe", "cool", _metal),
+        (ITEMS, _metal + "_axe", ITEMS, "tin_axe", "cool", _metal),
+        (ITEMS, _metal + "_sword", ITEMS, "tin_sword", "cool", _metal),
+        (ITEMS, "crushed_" + _metal, ITEMS, "crushed_tin", "all", _metal),
+        (ITEMS, _ore, ITEMS, "cassiterite_ore", "all", _metal),
+        (BLOCKS, _ore, BLOCKS, _ore_tile, _ore_pixels, _metal),
+    )
+for _metal in ("lead", "silver"):
+    for _piece in ("cap", "tunic", "pants", "boots", "gloves"):
+        SPRITES += ((ITEMS, _metal + "_" + _piece, ITEMS, "bronze_" + _piece, "all", _metal),)
 
 
 def _paeth(a, b, c):
@@ -128,6 +168,8 @@ PREDICATES = {
     "all": lambda px: px[3] > 0,
     # a tin or iron tool's cool gray metal (blue at or over red); the warm brown haft is kept
     "cool": lambda px: px[3] > 0 and px[2] >= px[0],
+    # an ore tile's warm specks (red well over blue); the cool rock around them is kept
+    "warm": lambda px: px[3] > 0 and px[0] > px[2] + 20,
 }
 
 

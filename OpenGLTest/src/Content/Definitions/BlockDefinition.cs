@@ -414,6 +414,10 @@ public sealed class BlockDefinition
     /// tuyeres heats that bloomery, more the farther it fell. Default false.</summary>
     public bool? Bellows { get; set; }
 
+    /// <summary>Marks the block as a smeltery's faucet: set against an alloy furnace, a right-click pours the furnace's
+    /// picked metal into the cast mold under it. Default false.</summary>
+    public bool? Faucet { get; set; }
+
     /// <summary>
     /// Marks <c>texture</c> as a spritesheet of animation frames (the lava). The atlas slices each frame into its
     /// own layer and the fluid shader cycles through them at <c>fps</c>; see <see cref="VoxelEngine.Content.TextureSheet"/>.
@@ -632,6 +636,10 @@ public sealed class BlockDefinition
 
         /// <summary>Units of one bake input the bake chamber holds, 0..64. Default 0 (no bake chamber).</summary>
         public int? BakeCap { get; set; }
+
+        /// <summary>Milliliters the structure holds as its own vessel (a smeltery), 0..100000. Default 0 (melts into a
+        /// crucible).</summary>
+        public int? VesselMl { get; set; }
     }
 
     /// <summary>The <c>"bloomery"</c> object of a bloomery anchor: <c>{"oreCap": 4, "fuelCap": 4}</c>, both

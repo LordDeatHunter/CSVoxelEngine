@@ -1337,7 +1337,7 @@ public class World
         // A pour bound to a connected player (its PlayerContext) drains that player's crucible; the
         // world's own inventory and camera stand for the local player
         _casting.Update((float)deltaTime, _chunkManager, _dropManager, Inventory,
-            Inventory.SelectedToolInstance, Camera.Position, InteractionReach);
+            Inventory.SelectedToolInstance, Camera.Position, InteractionReach, _kilns);
         Ambient.GatherStationFires((float)deltaTime);
         Ambient.AddGoblinTorches();
         // The lighting clock (window time plus VOXEL_TIME), so the smoke blows the way the leaves lean

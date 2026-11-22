@@ -1,0 +1,8 @@
+{
+  // Sterling: 700 ml silver + 100 ml copper = 800 ml in the alloy furnace (the smeltery).
+  "result": "sterling",
+  "parts": [
+    { "fluid": "silver", "ml": 700 },
+    { "fluid": "copper", "ml": 100 }
+  ]
+}

@@ -18,7 +18,9 @@ namespace VoxelEngine.Simulation;
 /// Block-entity registry for cast molds: one pour per mold cell. Right-clicking a fired mold with
 /// a crucible of molten metal binds that vessel to the cell and starts a pour, which drains it at
 /// <see cref="PourMlPerSecond"/> for as long as the same crucible stays selected, alive and within
-/// reach — stepping away or switching slots only pauses it, and another right-click resumes.
+/// reach — stepping away or switching slots only pauses it, and another right-click resumes. A
+/// smeltery's faucet over the mold pours the same way from the furnace instead
+/// (<see cref="TryStartFaucetPour"/>), until the mold is full, the metal runs out or it is turned off.
 /// Once the mold is brim-full it cools for the recipe's <see cref="CastRecipe.CoolSeconds"/> and
 /// then holds its result until a right-click collects it. Mining the mold drops a finished cast
 /// and loses an unfinished one. Main thread only, like the other managers.
@@ -55,6 +57,13 @@ public sealed class CastingManager
         /// </summary>
         public PlayerContext? PourSource;
 
+        /// <summary>The anchor of the smeltery a faucet is pouring from, or null while no faucet pours.</summary>
+        public (int X, int Y, int Z)? Faucet;
+
+        /// <summary>Whether a faucet (not a crucible) is pouring: set on a client's mirror from the wire, where
+        /// <see cref="Faucet"/> stays null, so the stream from the faucet is drawn.</summary>
+        public bool FromFaucet;
+
         /// <summary>Whether the full mold is cooling down.</summary>
         public bool Cooling;
 
@@ -72,8 +81,8 @@ public sealed class CastingManager
             ? 1f
             : Cooling ? 1f - MathUtils.Clamp01(CoolLeft / Recipe.CoolSeconds) : 0f;
 
-        /// <summary>Whether a crucible is bound and actively draining into this mold.</summary>
-        public bool Pouring => PourInstance > 0;
+        /// <summary>Whether a crucible or a faucet is actively pouring into this mold.</summary>
+        public bool Pouring => PourInstance > 0 || Faucet != null;
     }
 
     private readonly Dictionary<(int X, int Y, int Z), CastState> _casts = new();
@@ -118,6 +127,43 @@ public sealed class CastingManager
         return true;
     }
 
+    /// <summary>
+    /// Starts (or resumes) pouring <paramref name="materialId"/> from the smeltery anchored at <paramref name="furnace"/>
+    /// through a faucet into the mold at <paramref name="cell"/>. A half-filled mold only takes more of the metal it was
+    /// started with; an empty one needs a cast recipe for that metal. Refuses a mold that is cooling or waiting to be
+    /// collected; a refusal never disturbs the state standing there.
+    /// </summary>
+    public bool TryStartFaucetPour(Vector3 cell, ushort moldId, Vector3 furnace, byte materialId)
+    {
+        if (materialId == 0) return false;
+        var key = VoxelCoords.BlockCellOf(cell);
+        if (_casts.TryGetValue(key, out var state))
+        {
+            if (state.Cooling || state.Done || state.Recipe.MaterialId != materialId) return false;
+        }
+        else
+        {
+            if (ContentRegistry.CastRecipeFor(moldId, materialId) is not { } recipe) return false;
+            state = new CastState(recipe);
+            _casts[key] = state;
+        }
+        state.PourInstance = 0;
+        state.PourSource = null;
+        state.Faucet = VoxelCoords.BlockCellOf(furnace);
+        state.FromFaucet = true;
+        return true;
+    }
+
+    /// <summary>Turns off the faucet pouring into the mold at <paramref name="cell"/>, keeping what it poured; false
+    /// when no faucet pours there.</summary>
+    public bool StopFaucetPour(Vector3 cell)
+    {
+        if (!_casts.TryGetValue(VoxelCoords.BlockCellOf(cell), out var state) || state.Faucet == null) return false;
+        state.Faucet = null;
+        state.FromFaucet = false;
+        return true;
+    }
+
     /// <summary>The cast recipe an empty mold <paramref name="moldId"/> takes from a crucible holding
     /// <paramref name="contents"/>: the molten metal with the most ml among those it casts (the lowest
     /// material id on a tie), or null when it casts none of them.</summary>
@@ -152,7 +198,8 @@ public sealed class CastingManager
         Inventory inventory,
         int selectedInstance,
         Vector3 playerPos,
-        float reach)
+        float reach,
+        KilnManager? kilns = null)
     {
         if (dt <= 0f || _casts.Count == 0) return;
         _stale.Clear();
@@ -166,7 +213,11 @@ public sealed class CastingManager
                 continue;
             }
 
-            if (state.Pouring)
+            if (state.Faucet is { } furnace)
+            {
+                FaucetPour(state, dt, kilns, furnace);
+            }
+            else if (state.Pouring)
             {
                 // A pour bound to another player runs against that player, and pauses once it left
                 if (state.PourSource is { } source)
@@ -240,6 +291,30 @@ public sealed class CastingManager
         }
     }
 
+    // A faucet's pour: drains the furnace's molten metal at the crucible's pace; a furnace that is gone or out of the
+    // metal turns the faucet off, keeping what was poured
+    private static void FaucetPour(CastState state, float dt, KilnManager? kilns, (int X, int Y, int Z) furnace)
+    {
+        state.PourCarry += PourMlPerSecond * dt;
+        var want = Math.Min((int)state.PourCarry, state.Recipe.AmountMl - state.FilledMl);
+        var ml = kilns?.Drain(new Vector3(furnace.X, furnace.Y, furnace.Z), state.Recipe.MaterialId, want) ?? 0;
+        state.PourCarry -= ml;
+        state.FilledMl += ml;
+        if (state.FilledMl >= state.Recipe.AmountMl)
+        {
+            state.Cooling = true;
+            state.CoolLeft = state.Recipe.CoolSeconds;
+            state.PourCarry = 0f;
+            state.Faucet = null;
+            state.FromFaucet = false;
+        }
+        else if (ml == 0 && want > 0)
+        {
+            state.Faucet = null;
+            state.FromFaucet = false;
+        }
+    }
+
     private static void Cool(CastState state, float dt)
     {
         state.CoolLeft -= dt;
@@ -279,18 +354,19 @@ public sealed class CastingManager
             SpawnResult(state, new Vector3(key.X, key.Y, key.Z), drops);
     }
 
-    /// <summary>Every mold cell holding a pour, for the molten/cooling render pass.</summary>
-    public IEnumerable<(Vector3 Cell, byte MaterialId, float Fill01, float Cool01, bool Done, ushort ResultId)>
+    /// <summary>Every mold cell holding a pour, for the molten/cooling render pass; <c>FaucetStream</c> says a faucet
+    /// over it is pouring, so its stream is drawn.</summary>
+    public IEnumerable<(Vector3 Cell, byte MaterialId, float Fill01, float Cool01, bool Done, ushort ResultId, bool FaucetStream)>
         CastingView()
     {
         foreach (var (key, state) in _casts)
             yield return (new Vector3(key.X, key.Y, key.Z), state.Recipe.MaterialId,
-                state.Fill01, state.Cool01, state.Done, state.Recipe.ResultId);
+                state.Fill01, state.Cool01, state.Done, state.Recipe.ResultId, state.FromFaucet);
     }
 
     /// <summary>Every mold cell holding a pour by content name, for <c>stations.json</c> (at most
     /// <see cref="StationNetCodec.MaxEntries"/>). A pour in progress is saved paused: the crucible
-    /// binding is transient and a right-click resumes it.</summary>
+    /// or faucet binding is transient and a right-click resumes it.</summary>
     internal List<StationSaveData.CastData> Capture()
     {
         var result = new List<StationSaveData.CastData>();
@@ -358,6 +434,7 @@ public sealed class CastingManager
             writer.WriteMaterial(state.Recipe.MaterialId);
             writer.Write(state.FilledMl);
             writer.Write(state.Pouring);
+            writer.Write(state.FromFaucet);
             writer.Write(state.Cooling);
             writer.Write(state.CoolLeft);
             writer.Write(state.Done);
@@ -380,6 +457,7 @@ public sealed class CastingManager
             var materialId = reader.ReadMaterial();
             var filled = reader.ReadInt();
             var pouring = reader.ReadBool();
+            var fromFaucet = reader.ReadBool();
             var cooling = reader.ReadBool();
             var coolLeft = StationNetCodec.ReadFinite(reader);
             var done = reader.ReadBool();
@@ -393,6 +471,7 @@ public sealed class CastingManager
                 FilledMl = Math.Min(filled, recipe.AmountMl),
                 // Display only: the mirror never drains anything, it just knows a pour is running
                 PourInstance = pouring ? 1 : 0,
+                FromFaucet = pouring && fromFaucet,
                 Cooling = cooling,
                 CoolLeft = coolLeft,
                 Done = done,

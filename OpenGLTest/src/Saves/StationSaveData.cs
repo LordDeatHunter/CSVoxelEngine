@@ -205,6 +205,9 @@ public sealed class StationSaveData
         public PlayerSaveData.CrucibleData? Contents { get; set; }
         public float MeltLeft { get; set; }
 
+        /// <summary>The molten material a smeltery's faucet pours, null when none is picked.</summary>
+        public string? Selected { get; set; }
+
         /// <summary>The bake chamber's input (<see cref="Simulation.KilnBakeChamber"/>), null when empty.</summary>
         public string? BakeInput { get; set; }
         public int BakeCount { get; set; }

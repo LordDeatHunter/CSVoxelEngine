@@ -156,9 +156,10 @@ internal static class RecipeLoader
 
     /// <summary>
     /// Compiles one alloy recipe: a molten result and at least two parts, each a distinct molten
-    /// material other than the result with 1..10000 ml, and no material may be a part of two
-    /// alloys (a vessel holding it could not tell which set it is in). Pure apart from the molten
-    /// material lookup and the alloys already compiled; every error names <paramref name="path"/>.
+    /// material other than the result with 1..10000 ml. A metal may be a part of several alloys (the smeltery settles
+    /// which takes it, <see cref="Simulation.AlloyRules.Resolve"/>), but no alloy is a part of another, and no two
+    /// alloys take the same set of parts (a vessel could not tell which to make). Pure apart from the molten material
+    /// lookup and the alloys already compiled; every error names <paramref name="path"/>.
     /// </summary>
     internal static AlloyRecipe CompileAlloyRecipe(AlloyRecipeDefinition definition, string path, string name)
     {
@@ -181,11 +182,19 @@ internal static class RecipeLoader
             var ml = part.Ml ?? 0;
             if (ml is < 1 or > 10000)
                 throw new InvalidOperationException($"Alloy recipe '{path}' has part ml {part.Ml}; expected 1..10000.");
-            if (ContentRegistry.AlloyRecipesList.FirstOrDefault(a => a.HasPart(material.Id)) is { } other)
+            if (ContentRegistry.AlloyRecipesList.FirstOrDefault(a => a.ResultId == material.Id) is { } made)
                 throw new InvalidOperationException(
-                    $"Alloy recipe '{path}' shares the part '{part.Fluid}' with '{other.Name}': a metal is a part of one alloy at most.");
+                    $"Alloy recipe '{path}' takes '{part.Fluid}', the alloy '{made.Name}' makes: an alloy is never a part.");
             parts.Add((material.Id, ml));
         }
+        if (ContentRegistry.AlloyRecipesList.FirstOrDefault(a => a.HasPart(result.Id)) is { } user)
+            throw new InvalidOperationException(
+                $"Alloy recipe '{path}' makes '{definition.Result}', a part of '{user.Name}': an alloy is never a part.");
+        var set = parts.Select(p => p.MaterialId).Order().ToArray();
+        if (ContentRegistry.AlloyRecipesList.FirstOrDefault(a => a.Parts.Select(p => p.MaterialId).Order().SequenceEqual(set))
+            is { } twin)
+            throw new InvalidOperationException(
+                $"Alloy recipe '{path}' takes the same parts as '{twin.Name}': a vessel could not tell which to make.");
         return new AlloyRecipe(name, result.Id, parts);
     }
 

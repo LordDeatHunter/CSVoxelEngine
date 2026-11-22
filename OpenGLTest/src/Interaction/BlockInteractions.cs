@@ -53,7 +53,11 @@ internal sealed class BlockInteractions
         _casting = casting;
         _fluidManager = fluidManager;
         _leafDecay = leafDecay;
+        Smeltery = new SmelteryInteractions(world, chunkManager, kilns, casting);
     }
+
+    /// <summary>The smeltery's metal list and faucet clicks.</summary>
+    internal SmelteryInteractions Smeltery { get; }
 
     internal bool TryCookOrCollect(float maxDistance, PlayerContext player)
     {
@@ -237,6 +241,8 @@ internal sealed class BlockInteractions
                             _dropManager.Spawn(id, anchor);
                     return true;
                 }
+                // A smeltery holds no crucible: its empty-hand click opens the metal list instead
+                if (_kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z)?.Profile.IsVessel == true) return false;
                 if (_kilns.TryTakeCrucible(anchor, out var takenId, out var takenContents)
                     && CrucibleInventory.Add(inventory, takenId, takenContents) == null)
                     _kilns.TryPlaceCrucible(anchor, takenId, takenContents);

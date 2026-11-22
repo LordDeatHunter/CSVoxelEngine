@@ -307,7 +307,8 @@ made from, then that kind's fields (`WorldIntent`): `BreakStart`/`BreakComplete(
 cell), `Cast(slot)` (a held staff's spell slot as one byte; never edits a cell, rate-limited) , `Hammer(cell)` (one tool hit on a work station: a hammer on an anvil, a knife on a fleshing beam or leather table; never edits a cell, rate-limited), `Waystone(cell)` (a trip to the
 discovered waystone at that cell from the one the player last activated; never edits a cell, rate-limited) and
 `Forge(cell, recipe)` (a pick from a work station's recipe list, the recipe named by its result id; never edits a cell,
-rate-limited, answered with the inventory). `StumpHit(cell)` (a left-click blow on a tree stump holding a log: the server judges its own ray and wobbles the log; never edits a cell, rate-limited; the stump logs ride the station snapshot, after the lanterns). Its
+rate-limited, answered with the inventory). `StumpHit(cell)` (a left-click blow on a tree stump holding a log: the server judges its own ray and wobbles the log; never edits a cell, rate-limited; the stump logs ride the station snapshot, after the lanterns). `SelectMetal(cell, material)` (a pick from a smeltery's
+metal list, protocol 77: the metal its faucets pour, 0 to clear; never edits a cell, rate-limited). Its
 reader refuses an unknown kind or attack, a cast slot at or past `SpellConfig.StaffMaxSlots`, a
 non-finite or far-out eye, an aim that is not close to a unit vector and a normal component
 outside -1..1 as an `InvalidDataException`, renormalizes the aim and clamps the charge. An
@@ -483,6 +484,9 @@ empty. Then, by kind:
   station's cell, and the station's own hit gap run down (the tool's pace less `BloomeryConfig.HammerSlackSeconds`); the
   station manager counts the hit and, on the last, drops the result and byproduct (or keeps a result that waits for its
   collect item).
+- **SelectMetal** — `IntentReplay` -> `SmelteryInteractions.Select` -> `KilnManager.Select`: an empty hand, the
+  player's own ray landing on the smeltery cell, and a metal molten in it; the pick rides the station broadcast. A
+  faucet's pour on and off rides `Use` (`SmelteryInteractions.TryFaucet` in the right-click chain).
 - **Forge** — `IntentReplay.ForgeFor` -> `SmithingStations.Select`: the station's tool in hand, the player's own ray
   landing on the station's cell, and the recipe offered for the input stacked there (`WorkStationManager.Offered`: that
   input, no more than the stack holds); the pick rides the station broadcast. The client predicted the same call on its

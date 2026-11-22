@@ -535,7 +535,8 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // Cave biome richness (plans/CAVE_BIOMES.md CB-2): added to the threshold in that cave biome's cells, so
     // negative means richer and positive poorer; every biome not listed keeps the plain field. First guesses.
     public const float HematiteMagmaDeepShift = -0.03f;
-    public const int HematiteMaxY = LavaMaxY;
+    // Below the lead band's top (plans/PROGRESSION.md PR-2): iron is a deeper dig than lead, and a lead pickaxe mines it
+    public const int HematiteMaxY = -40;
 
     // --- Tin ore (TinGenerator) ---
     // The weaker, commoner metal: a lower threshold than malachite's (more ore, measured relationally
@@ -559,6 +560,25 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float FireclayFungalShift = -0.03f;
     public const int FireclayMinY = -64;
     public const int FireclayMaxY = -4;
+
+    // --- Lead, silver and gold (LayeredOres, plans/PROGRESSION.md PR-2) ---
+    // Each a little deeper than the metal before it on the ladder (copper anywhere, tin from the surface, lead just under
+    // sea level, iron at HematiteMaxY, silver deeper still, gold deepest) and each rarer (a higher threshold), down to
+    // just above the barrier. First guesses, measured relationally in LayeredOreTests and PacingTests.
+    public const float LeadFrequency = 1f / 18f;
+    public const float LeadThreshold = 0.84f;
+    public const int LeadMaxY = -8;
+    public const int LeadMinY = -200;
+    public const float SilverFrequency = 1f / 18f;
+    public const float SilverThreshold = 0.87f;
+    public const float SilverCrystalShift = -0.02f;
+    public const int SilverMaxY = -56;
+    public const int SilverMinY = -490;
+    public const float GoldFrequency = 1f / 16f;
+    public const float GoldThreshold = 0.885f;
+    public const float GoldMagmaDeepShift = -0.02f;
+    public const int GoldMaxY = -72;
+    public const int GoldMinY = -490;
 
     // --- Rock salt (RockSaltGenerator) ---
     // Salt patches in the top cells of bare surface stone (the deep sea floor and soil-stripped columns: bare-rock

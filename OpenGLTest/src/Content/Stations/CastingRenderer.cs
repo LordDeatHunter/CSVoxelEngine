@@ -51,6 +51,14 @@ public static class CastingRenderer
     /// <summary>Height of that cube's center: resting on the pocket floor.</summary>
     public const float ResultCubeY = PocketFloorY + ResultCubeSize * 0.5f;
 
+    /// <summary>Height, in the faucet's own cell, of the underside of its spout's mouth, where a faucet's stream leaves
+    /// it: the lowest point of <c>models/block/faucet.json</c> (<c>CastingTests</c> holds the tie). The mouth is centered
+    /// in the cell for every facing, so the stream falls straight onto the middle of the mold under it.</summary>
+    public const float FaucetSpoutY = 4f / 16f;
+
+    /// <summary>Width of a faucet's molten stream.</summary>
+    public const float FaucetStreamWidth = 2f / 16f;
+
     /// <summary>
     /// Height at which the pour's molten surface is drawn inside the mold's cell, rising smoothly
     /// from just over the pocket floor to just under the rim as <paramref name="fill01"/> goes

@@ -1,0 +1,4 @@
+{ "name": "Lead Ingot", "texture": "assets/textures/items/lead_ingot.png",
+  // Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  "use": { "action": "place_ingot", "block": "block/ingot_pile", "ingot": "block/lead_ingot_block" }
+}

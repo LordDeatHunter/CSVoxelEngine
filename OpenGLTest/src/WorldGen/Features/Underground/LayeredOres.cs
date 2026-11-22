@@ -4,7 +4,9 @@ namespace VoxelEngine.WorldGen.Features.Underground;
 
 /// <summary>
 /// The progression rework's deposits (plans/PROGRESSION.md), each a <see cref="BandedOre"/> in a world-Y band of its
-/// own: fireclay, the refractory clay a kiln fires into fire bricks, under the surface. Stamped together after tin
+/// own: fireclay, the refractory clay a kiln fires into fire bricks, under the surface, and the lead, silver and gold
+/// ores, each a little deeper and rarer than the one before (iron, <see cref="HematiteGenerator"/>, sits between lead
+/// and silver). Stamped together after tin
 /// (<see cref="Stage.LayeredOres"/>), over plain stone only, so a later deposit never overwrites an earlier one. Only
 /// in <see cref="WorldGenProfile.Dynamic"/> worlds: a Legacy world generates as it did before the rework.
 /// </summary>
@@ -15,8 +17,23 @@ public static class LayeredOres
         WorldGenerationConfig.FireclayThreshold, WorldGenerationConfig.FireclayMinY, WorldGenerationConfig.FireclayMaxY,
         new CaveRichness((CaveBiome.Fungal, WorldGenerationConfig.FireclayFungalShift)));
 
+    /// <summary>Lead (<c>galena_ore</c>): just under sea level, a little rarer than tin.</summary>
+    internal static readonly BandedOre Lead = new("galena_ore", 191, WorldGenerationConfig.LeadFrequency,
+        WorldGenerationConfig.LeadThreshold, WorldGenerationConfig.LeadMinY, WorldGenerationConfig.LeadMaxY,
+        new CaveRichness());
+
+    /// <summary>Silver (<c>argentite_ore</c>): under iron's ceiling, richer in the crystal caves.</summary>
+    internal static readonly BandedOre Silver = new("argentite_ore", 192, WorldGenerationConfig.SilverFrequency,
+        WorldGenerationConfig.SilverThreshold, WorldGenerationConfig.SilverMinY, WorldGenerationConfig.SilverMaxY,
+        new CaveRichness((CaveBiome.Crystal, WorldGenerationConfig.SilverCrystalShift)));
+
+    /// <summary>Gold (<c>gold_ore</c>): the deepest and rarest, richer in the magma-touched deep.</summary>
+    internal static readonly BandedOre Gold = new("gold_ore", 193, WorldGenerationConfig.GoldFrequency,
+        WorldGenerationConfig.GoldThreshold, WorldGenerationConfig.GoldMinY, WorldGenerationConfig.GoldMaxY,
+        new CaveRichness((CaveBiome.MagmaDeep, WorldGenerationConfig.GoldMagmaDeepShift)));
+
     /// <summary>Every deposit, in stamp order.</summary>
-    internal static readonly BandedOre[] All = [Fireclay];
+    internal static readonly BandedOre[] All = [Fireclay, Lead, Silver, Gold];
 
     /// <summary>Builds every deposit's noise from the current seed (<see cref="WorldSeed.Apply"/>).</summary>
     internal static void Reseed()

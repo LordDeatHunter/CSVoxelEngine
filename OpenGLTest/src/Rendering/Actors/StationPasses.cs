@@ -410,7 +410,8 @@ internal sealed class StationPasses : IDisposable
                 DrawEmberBed(layout.ToWorld(anchor, facing, layout.EmberLocal), layout.EmberSize,
                     KilnRenderer.OpeningYaw(facing), 1f, viewProj);
 
-            if (state.HasCrucible)
+            // A smeltery's own basin is drawn as the crucible bowl on its pedestal
+            if (KilnManager.HoldsMetal(state))
             {
                 // CreateBlockModel centers a cell's model on the origin, so lift by half a block
                 // to put the bowl's floor back on the hearth. The bowl is symmetric: no yaw.
@@ -509,7 +510,7 @@ internal sealed class StationPasses : IDisposable
         var viewProj = camera.GetViewProjection();
         var atlasBound = true;
 
-        foreach (var (cell, materialId, fill01, cool01, done, resultId) in castings.CastingView())
+        foreach (var (cell, materialId, fill01, cool01, done, resultId, faucetStream) in castings.CastingView())
         {
             var resultIsItem = ItemRegistry.IsItem(resultId);
             var pocket = CastingRenderer.PocketFor(!resultIsItem);
@@ -542,10 +543,38 @@ internal sealed class StationPasses : IDisposable
             // Self-lit, like the kiln's pool: molten metal is its own light source
             _owner.SetDrawUniforms(liquid, liquid * viewProj, CastingRenderer.LiquidAlpha(cool01), EntityLightSample.SelfLit);
             MoltenQuad(material).Render();
+
+            if (faucetStream)
+                DrawFaucetStream(cell, pocket.LiquidHeightAt(fill01), material, viewProj);
         }
 
         // Leave the shared alpha uniform where every other entity pass expects it
         _owner.WorldShader.SetUniform(_owner.LocAlpha, 1f);
+    }
+
+    /// <summary>
+    /// The molten stream a faucet over a mold pours: a thin column from the faucet's spout
+    /// (<see cref="CastingRenderer.FaucetSpoutY"/> up in the cell over the mold) down to the pool's surface, drawn as the
+    /// metal's molten quad stood upright four ways round, so it reads from any side, self-lit like the pool.
+    /// </summary>
+    private void DrawFaucetStream(Vector3 cell, float liquidY, MoltenMaterial material, Matrix4x4 viewProj)
+    {
+        var top = 1f + CastingRenderer.FaucetSpoutY;
+        var length = top - liquidY;
+        if (length <= 0f) return;
+        var quad = MoltenQuad(material);
+        var center = cell + new Vector3(0.5f, liquidY + length * 0.5f, 0.5f);
+        for (var turn = 0; turn < 4; turn++)
+        {
+            // The flat quad stood up (Z onto Y), pushed out to the column's skin and turned to each side
+            var stream = Matrix4x4.CreateScale(CastingRenderer.FaucetStreamWidth, 1f, length)
+                         * Matrix4x4.CreateRotationX(-MathF.PI / 2f)
+                         * Matrix4x4.CreateTranslation(0f, 0f, CastingRenderer.FaucetStreamWidth * 0.5f)
+                         * Matrix4x4.CreateRotationY(turn * MathF.PI / 2f)
+                         * Matrix4x4.CreateTranslation(center);
+            _owner.SetDrawUniforms(stream, stream * viewProj, 1f, EntityLightSample.SelfLit);
+            quad.Render();
+        }
     }
 
     /// <summary>The flat liquid quad of a tanning vat: plain water, or the brown tanning liquor once its batch tans.

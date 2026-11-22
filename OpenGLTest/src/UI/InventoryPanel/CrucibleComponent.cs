@@ -6,8 +6,8 @@ namespace VoxelEngine.UI.InventoryPanel;
 
 /// <summary>
 /// Crucible component: what one vessel holds, one <see cref="CrucibleMetal"/> per molten material
-/// (molten and pending ml each). A plain kiln keeps a vessel to one metal and an alloy kiln lets
-/// the parts of an alloy share it (<see cref="KilnManager.CanAccept"/>, <see cref="AlloyRules"/>);
+/// (molten and pending ml each). A plain kiln keeps a crucible to one metal and a smeltery (the alloy
+/// furnace, its own vessel) takes any (<see cref="KilnManager.CanAccept"/>, <see cref="AlloyRules"/>);
 /// the component itself only keeps the books. The capacity is the crucible item's, counted over
 /// every metal together (<see cref="TotalMl"/>).
 ///
@@ -26,8 +26,9 @@ namespace VoxelEngine.UI.InventoryPanel;
 /// </summary>
 public readonly struct CrucibleComponent : IEquatable<CrucibleComponent>
 {
-    /// <summary>Most distinct metals one vessel may hold; the save and wire readers refuse more.</summary>
-    public const int MaxMetals = 8;
+    /// <summary>Most distinct metals one vessel may hold (a smeltery holds every metal it is fed); the save and wire
+    /// readers refuse more, and a kiln refuses a charge that would make one more.</summary>
+    public const int MaxMetals = 16;
 
     // Sorted by material id, every entry non-empty, never mutated after construction
     private readonly CrucibleMetal[]? _metals;

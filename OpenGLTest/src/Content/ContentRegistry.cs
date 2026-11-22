@@ -437,6 +437,20 @@ public static class ContentRegistry
         return null;
     }
 
+    /// <summary>The item that stands for a molten material in a list (a smeltery's metal cards): the one that melts into
+    /// it named <c>*_ingot</c>, else the first that melts into it, else 0.</summary>
+    public static ushort IconOfMaterial(byte materialId)
+    {
+        ushort first = 0;
+        foreach (var recipe in MeltRecipes)
+        {
+            if (recipe.MaterialId != materialId) continue;
+            if (recipe.Name.EndsWith("_ingot", StringComparison.Ordinal)) return recipe.InputId;
+            if (first == 0) first = recipe.InputId;
+        }
+        return first;
+    }
+
     /// <summary>First crush recipe taking this id, or null when it is not crushable.</summary>
     public static CrushRecipe? CrushRecipeForInput(ushort id)
     {

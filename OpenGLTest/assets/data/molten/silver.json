@@ -1,0 +1,6 @@
+{
+  // Molten silver (plans/PROGRESSION.md PR-1): the lava tile, tinted.
+  "name": "Molten Silver",
+  "texture": "lava_still",
+  "color": [225, 230, 240]
+}

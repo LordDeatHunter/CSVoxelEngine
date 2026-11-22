@@ -137,6 +137,20 @@ replaced entry from its `SPRITES` list with the replacement.
 - [ ] **Fire brick** — `items/fire_brick.png` (a buff-yellow fired brick; a recolored mud brick).
 - [ ] **Coke** — `items/coke.png` (porous gray-silver lumps; a recolored coal).
 - [ ] **Fireclay** — `blocks/fireclay.png` (a pale cream clay tile; a recolored sea clay).
+- [ ] **Faucet** — `blocks/faucet.png` (the smeltery faucet's fire-brick tile; a recolored mud brick) and its model
+  `models/block/faucet.json` (a channel from the back of the cell to a spout turned down at its middle; keep the spout's
+  underside at `CastingRenderer.FaucetSpoutY` and centered).
+- [ ] **Lead, silver and gold ores** — `blocks/galena_ore.png` (the coal tile's cobbles in lead gray),
+  `blocks/argentite_ore.png` (the hematite tile's specks in silver), `blocks/gold_ore.png` (the cassiterite tile's
+  specks in gold), and their chunk items `items/galena_ore.png`, `items/argentite_ore.png`, `items/gold_ore.png` and
+  `items/crushed_lead.png`, `crushed_silver.png`, `crushed_gold.png` (tin's, recolored).
+- [ ] **Lead, silver and gold tools** — `items/<metal>_pickaxe.png`, `_axe.png`, `_sword.png` and their `_head` sprites
+  for lead, silver and gold (tin's, the metal recolored, the haft kept).
+- [ ] **Ingots, rings and ingot pile faces** — `items/<metal>_ingot.png`, `items/<metal>_ring.png` and
+  `blocks/<metal>_ingot_block.png` for lead, silver, gold, pewter, sterling and electrum (tin's, recolored); the gold
+  block reuses `gold_ingot_block`.
+- [ ] **Lead and silver armor** — `items/<metal>_cap.png`, `_tunic.png`, `_pants.png`, `_boots.png`, `_gloves.png`
+  (bronze's, recolored). Worn armor is drawn in the mean color of its sprite.
 
 ## Blocks
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using VoxelEngine.WorldGen.Features.Underground;
 using Xunit;
 
@@ -7,7 +8,8 @@ namespace VoxelEngine.Tests.WorldGen.Features.Underground;
 
 /// <summary>
 /// The progression deposits (<see cref="LayeredOres"/>): each lies only inside its Y band, replaces only stone, its
-/// stamp equals its point query, and it follows the world seed.
+/// stamp equals its point query, and it follows the world seed; and the metal ores of the ladder lie deeper and rarer
+/// the higher their metal (lead, then iron, then silver, then gold).
 /// </summary>
 [Collection("Worldgen seed")]
 public sealed class LayeredOreTests
@@ -82,6 +84,36 @@ public sealed class LayeredOreTests
             Assert.NotEmpty(first);
         }
         finally { WorldSeed.Apply(WorldSeed.Default); }
+    }
+
+    [Fact]
+    public void EachOreOfTheLadderLiesDeeperAndRarerThanTheOneBelowIt()
+    {
+        var ladder = new (string Name, int Top, Func<int, int, int, bool> HasOre)[]
+        {
+            ("lead", LayeredOres.Lead.MaxY, (x, y, z) => LayeredOres.Lead.HasOre(x, y, z)),
+            ("iron", WorldGenerationConfig.HematiteMaxY, HematiteGenerator.HasOre),
+            ("silver", LayeredOres.Silver.MaxY, (x, y, z) => LayeredOres.Silver.HasOre(x, y, z)),
+            ("gold", LayeredOres.Gold.MaxY, (x, y, z) => LayeredOres.Gold.HasOre(x, y, z)),
+        };
+        for (var i = 1; i < ladder.Length; i++)
+            Assert.True(ladder[i].Top < ladder[i - 1].Top, $"{ladder[i].Name} starts deeper than {ladder[i - 1].Name}");
+
+        // Density over the same volume, deep enough to lie inside every band
+        var density = ladder.Select(ore => Density(ore.HasOre, ladder[^1].Top - 64, ladder[^1].Top)).ToArray();
+        for (var i = 1; i < ladder.Length; i++)
+            Assert.True(density[i] < density[i - 1], $"{ladder[i].Name} {density[i]} rarer than {ladder[i - 1].Name} {density[i - 1]}");
+        Assert.True(density[^1] > 0, "gold appears at all");
+    }
+
+    private static int Density(Func<int, int, int, bool> hasOre, int minY, int maxY)
+    {
+        var count = 0;
+        for (var x = 0; x < 160; x += 2)
+        for (var z = 0; z < 160; z += 2)
+        for (var y = minY; y <= maxY; y += 2)
+            if (hasOre(x, y, z)) count++;
+        return count;
     }
 
     private static HashSet<(int, int, int)> Cells(BandedOre ore)

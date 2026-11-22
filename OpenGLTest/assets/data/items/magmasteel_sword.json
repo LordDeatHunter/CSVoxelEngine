@@ -7,5 +7,5 @@
   "attack": "sword",
   "trail": { "color": [255, 140, 60] },
   "rarity": "rare",
-  "entityDamage": 19
+  "entityDamage": 25
 }

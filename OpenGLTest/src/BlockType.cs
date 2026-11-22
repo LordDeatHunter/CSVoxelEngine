@@ -421,6 +421,11 @@ public sealed record BlockType
     /// lit bloomery's tuyere heats that bloomery (<see cref="Simulation.Smithing.BloomeryManager.PressBellows"/>).</summary>
     public bool IsBellows { get; init; }
 
+    /// <summary>Whether this block is a smeltery's faucet (its <c>faucet</c> flag): set against an alloy furnace, a
+    /// right-click pours the furnace's picked metal into the cast mold under it
+    /// (<see cref="Interaction.SmelteryInteractions"/>).</summary>
+    public bool IsFaucet { get; init; }
+
     /// <summary>The chest profile of this block (its <c>chest</c> object), or null when it is not a chest. A chest is a
     /// block entity: it holds stacks, spills them when it breaks and, for a ruin chest, rolls its loot on first use.</summary>
     public ChestProfile? Chest { get; init; }
