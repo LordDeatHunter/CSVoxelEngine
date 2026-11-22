@@ -38,6 +38,16 @@ internal static class SpellPartLoader
     [
         ("projectile", SpellDelivery.Projectile),
         ("self", SpellDelivery.Self),
+        ("beam", SpellDelivery.Beam),
+        ("aura", SpellDelivery.Aura),
+    ];
+
+    /// <summary>The <c>onHit</c> names a trigger may set, each with its behavior.</summary>
+    private static readonly (string Name, SpellOnHit OnHit)[] OnHitNames =
+    [
+        ("burst", SpellOnHit.Burst),
+        ("chain", SpellOnHit.Chain),
+        ("payload", SpellOnHit.Payload),
     ];
 
     /// <summary>
@@ -117,8 +127,61 @@ internal static class SpellPartLoader
             speciesExists ?? (species => TreeSpeciesRegistry.TryGet(species) != null));
         var delivery = CheckDelivery(kind, definition.Delivery, path);
 
+        var onHit = CheckOnHit(kind, definition.OnHit, path);
+        var needsRadius = delivery == SpellDelivery.Aura || onHit is SpellOnHit.Burst or SpellOnHit.Chain;
+
         return new SpellPart(kind, name, definition.Name ?? name, costShare, complexity, tags, damageFactor, rangeFactor,
-            effect, impact, plant, delivery);
+            effect, impact, plant, delivery)
+        {
+            RadiusFactor = CheckFactor(kind, definition.RadiusFactor, "radiusFactor", path),
+            SpeedFactor = CheckFactor(kind, definition.SpeedFactor, "speedFactor", path),
+            Radius = CheckRadius(definition.Radius, needsRadius, path),
+            OnHit = onHit,
+            Targets = CheckTargets(definition.Targets, onHit == SpellOnHit.Chain, path),
+        };
+    }
+
+    /// <summary>A trigger's on-hit behavior: required on a trigger, a known name; refused on every other kind.</summary>
+    private static SpellOnHit CheckOnHit(SpellPartKind kind, string? onHit, string path)
+    {
+        if (kind != SpellPartKind.Trigger)
+        {
+            if (onHit == null) return SpellOnHit.None;
+            throw new InvalidOperationException($"Spell part '{path}' sets onHit, which only a trigger may carry.");
+        }
+        foreach (var (known, value) in OnHitNames)
+        {
+            if (string.Equals(onHit, known, StringComparison.Ordinal)) return value;
+        }
+        throw new InvalidOperationException(
+            $"Spell part '{path}' has onHit '{onHit}'; expected one of {string.Join(", ", OnHitNames.Select(entry => entry.Name))}.");
+    }
+
+    /// <summary>The reach of an aura, burst or chain: required, finite and above 0 on those; refused on every other part.</summary>
+    private static float CheckRadius(float? radius, bool needed, string path)
+    {
+        if (!needed)
+        {
+            if (radius == null) return 0f;
+            throw new InvalidOperationException(
+                $"Spell part '{path}' sets radius, which only an aura shape or a burst or chain trigger may carry.");
+        }
+        if (radius is not { } value || !float.IsFinite(value) || value <= 0f)
+            throw new InvalidOperationException($"Spell part '{path}' has radius {radius}; expected more than 0.");
+        return value;
+    }
+
+    /// <summary>A chain's jump count: required and 1 or more on a chain trigger; refused on every other part.</summary>
+    private static int CheckTargets(int? targets, bool needed, string path)
+    {
+        if (!needed)
+        {
+            if (targets == null) return 0;
+            throw new InvalidOperationException($"Spell part '{path}' sets targets, which only a chain trigger may carry.");
+        }
+        if (targets is not { } value || value < 1)
+            throw new InvalidOperationException($"Spell part '{path}' has targets {targets}; expected 1 or more.");
+        return value;
     }
 
     /// <summary>An element's impact flags: none when unset; set only on an element, each a known name at most once.</summary>
@@ -201,12 +264,12 @@ internal static class SpellPartLoader
         return false;
     }
 
-    /// <summary>A modifier factor: 1 when unset; set only on a modifier, finite and above 0.</summary>
+    /// <summary>A factor: 1 when unset; set only on a modifier or a shape, finite and above 0.</summary>
     private static float CheckFactor(SpellPartKind kind, float? factor, string field, string path)
     {
         if (factor is not { } value) return 1f;
-        if (kind != SpellPartKind.Modifier)
-            throw new InvalidOperationException($"Spell part '{path}' sets {field}, which only a modifier may carry.");
+        if (kind != SpellPartKind.Modifier && kind != SpellPartKind.Shape)
+            throw new InvalidOperationException($"Spell part '{path}' sets {field}, which only a modifier or a shape may carry.");
         if (!float.IsFinite(value) || value <= 0f)
             throw new InvalidOperationException($"Spell part '{path}' has {field} {value}; expected more than 0.");
         return value;

@@ -5,6 +5,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content.Spells;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Particles;
+using VoxelEngine.Player;
 
 namespace VoxelEngine.Magic;
 
@@ -12,8 +13,9 @@ namespace VoxelEngine.Magic;
 /// The cosmetic side of a cast, a <see cref="World"/> component built only where frames are drawn
 /// (singleplayer and a client, never a headless server); main thread only. <see cref="OnCast"/> is the
 /// <see cref="SpellCaster.Feedback"/> hook: for the local player's own cast it plays the cast (or fizzle)
-/// sound and bursts sparks in the element's color at the staff, and on a client it launches a cosmetic
-/// preview of a projectile (<see cref="SpellBoltPreview"/>), since the server sends no bolt.
+/// sound and bursts sparks in the element's color at the staff, and on a client it shows a cosmetic
+/// preview of the first stage (a <see cref="SpellBoltPreview"/> bolt, a beam's line, an aura's ring), since
+/// the server sends none of it; what the stage's trigger and payloads do is not previewed.
 /// <see cref="Update"/> (a client's frame) flies those previews and bursts default-colored sparks where a
 /// remote player cast (its element is not on the wire). Nothing here touches gameplay.
 /// </summary>
@@ -46,16 +48,39 @@ internal sealed class SpellFeedback
         if (cast.Caster.Camera == null) return;
         _world.Sounds.Play(fizzled ? SfxLibrary.SpellFizzleGroup : SfxLibrary.SpellCastGroup);
 
-        var element = SpellImpactRules.ElementOf(cast.Parts);
+        var first = cast.Design.Stages[0];
+        var element = first.First(SpellPartKind.Element);
         var color = fizzled ? SpellConfig.FizzleSparkColor
             : element != null ? SpellSparks.ColorOf(element)
             : SpellConfig.BoltDefaultColor;
         SpellSparks.Burst(_debris, SpellSparks.BurstOrigin(cast.Eye, cast.Direction), color);
 
-        // Singleplayer flies the real bolt (SpellEffects); a client predicts one the server never sends
-        if (!_clientMode || fizzled || element == null) return;
-        if (SpellImpactRules.ShapeOf(cast.Parts) is not { Delivery: SpellDelivery.Projectile }) return;
-        _preview.Launch(cast.Caster, element, cast.Stats, cast.Eye, cast.Direction, color);
+        // Singleplayer delivers the real stage (SpellEffects); a client predicts one the server never sends
+        if (!_clientMode || fizzled || element == null || first.First(SpellPartKind.Shape) is not { } shape) return;
+        switch (shape.Delivery)
+        {
+            case SpellDelivery.Projectile:
+                _preview.Launch(cast.Caster, element, cast.Stats, cast.Eye, cast.Direction, color);
+                break;
+            case SpellDelivery.Beam:
+                PreviewBeam(cast, element, color);
+                break;
+            case SpellDelivery.Aura:
+                SpellSparks.Ring(_debris, cast.Eye - new Vector3(0f, Camera.EyeHeight * 0.5f, 0f),
+                    SpellImpactRules.RadiusFor(shape, cast.Stats), color);
+                break;
+        }
+    }
+
+    // The same bolt the server resolves, flown to its end here for its line and landing only
+    private void PreviewBeam(SpellCast cast, SpellPart element, Vector3 color)
+    {
+        var beam = new SpellProjectile(cast.Caster, element, cast.Stats, cast.Eye, cast.Direction);
+        var flight = beam.Resolve(_chunks, _world.Mobs);
+        SpellSparks.Line(_debris, beam.Origin, beam.Position, color);
+        if (flight == SpellFlight.Spent) return;
+        SpellSparks.Impact(_debris, beam.Position, color);
+        _world.Sounds.PlayAt(SfxLibrary.SpellImpactGroup, beam.Position);
     }
 
     /// <summary>

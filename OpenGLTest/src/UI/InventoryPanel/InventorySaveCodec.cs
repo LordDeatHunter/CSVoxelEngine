@@ -378,12 +378,12 @@ public static class InventorySaveCodec
                     dropped.Add($"{name} spell slot {i + 1}");
                     continue;
                 }
-                if (!StaffBinding.TryResolve(keys, out var parts, out var missing))
+                if (!SpellDesign.TryParse(keys, out var design, out var missing))
                 {
                     dropped.Add($"spell part {missing}");
                     continue;
                 }
-                if (StaffBinding.TryBind(staff, spells, i, parts, out var bound, out var verdict)) spells = bound;
+                if (StaffBinding.TryBind(staff, spells, i, design, out var bound, out var verdict)) spells = bound;
                 else dropped.Add($"{name} spell slot {i + 1} ({verdict})");
             }
 

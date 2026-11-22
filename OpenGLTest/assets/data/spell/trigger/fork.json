@@ -1,0 +1,4 @@
+{
+  // On hit: the element jumps to the three nearest other mobs within the radius.
+  "name": "Fork", "costShare": 0.14, "complexity": 2.0, "tags": ["advanced"], "onHit": "chain", "targets": 3, "radius": 7.0
+}

@@ -60,7 +60,7 @@ internal static class StaffFixture
     /// </summary>
     public static SpellStats Bind(StaffItem staff, ItemStack stack, int slot, SpellPart[] parts)
     {
-        Assert.True(StaffBinding.TryBind(staff, stack.Get<StaffComponent>(), slot, parts, out var bound, out _));
+        Assert.True(StaffBinding.TryBind(staff, stack.Get<StaffComponent>(), slot, SpellDesign.Single(parts), out var bound, out _));
         stack.Set(bound);
         return new SpellRecipe(parts).Compile(staff.AllowedTags);
     }

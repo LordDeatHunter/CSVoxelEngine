@@ -355,14 +355,17 @@ OpenGLTest/
         TreeWoodShape.cs       # the one tree_wood shape rule: which cells connect (parent
                                #   edges, never detached wood), node and tube hitboxes,
                                #   body overlap and the beveled pixel-rim boxes (RimBoxes)
-      Spells/                  # spell parts and recipes (MG-2): kinds, the compiled part, its registry and
-                               #   loader, the recipe compile
+      Spells/                  # spell parts, recipes and designs (MG-2): kinds, the compiled part, its registry and
+                               #   loader, the recipe and design compile
         SpellPartKind.cs, SpellPart.cs  # element/shape/modifier/trigger; one compiled part keyed <kind>/<name>
-        SpellDelivery.cs       # how a shape delivers its element: Projectile (default) or Self
+        SpellDelivery.cs       # how a shape delivers its element: Projectile (default), Self, Beam or Aura
+        SpellOnHit.cs          # what a trigger does where the stage lands: Burst, Chain or Payload
+        SpellDesign.cs         # a slot's whole spell: stages linked by payload triggers, its key list (">" between
+                               #   stages), the design compile (links, stage limit, cost and complexity by depth)
         SpellImpact.cs         # [Flags] what an element does where it lands: ignite, freeze, thaw, prime, light, grow
         SpellPartRegistry.cs   # every part by key, published once by ContentRegistry.Load
         SpellPartLoader.cs     # data/spell/<kind>/*.json -> parts; ReadParts and Compile are pure (tests)
-        SpellRecipe.cs         # element + shape + modifiers + trigger -> cost, verdict, fizzle, factors
+        SpellRecipe.cs         # one stage: element + shape + modifiers + trigger -> cost, verdict, fizzle, factors
         SpellStats.cs, SpellVerdict.cs  # what a recipe compiles to; the first rule it breaks
       Quests/                  # quests (see "Quests (U-15)"): the compiled quest book, loader and registry
         QuestBook.cs           # every compiled quest, by index and id

@@ -1,0 +1,5 @@
+{
+  // Around the caster (or, as a payload, around where the stage before it landed): every mob
+  // within the radius takes the element.
+  "name": "Aura", "costShare": 0.14, "complexity": 1.0, "tags": ["basic"], "delivery": "aura", "radius": 4.0
+}

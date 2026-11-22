@@ -25,5 +25,14 @@ public enum SpellVerdict
     DuplicateModifier,
 
     /// <summary>A part's tags are all outside the allowed set (the staff tier forbids it).</summary>
-    DisallowedPart
+    DisallowedPart,
+
+    /// <summary>A stage that another stage follows has no payload trigger to cast it.</summary>
+    StageWithoutPayload,
+
+    /// <summary>The last stage carries a payload trigger with no stage behind it.</summary>
+    MissingPayloadStage,
+
+    /// <summary>The design holds more stages than the staff (or <see cref="VoxelEngine.Config.SpellConfig.MaxStages"/>) allows.</summary>
+    TooManyStages
 }

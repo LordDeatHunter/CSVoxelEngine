@@ -58,6 +58,7 @@ public static class ItemFactory
         UsePose UsePose = UsePose.Raise,
         int StaffSlots = 0,
         int StaffTier = 0,
+        int StaffStages = 1,
         IReadOnlySet<string>? StaffTags = null,
         IReadOnlyList<string>? Teaches = null,
         float RestoresMana = 0f,

@@ -8,29 +8,30 @@ namespace VoxelEngine.Magic;
 /// <summary>
 /// The pure judgement of one cast, GL-free and shared by singleplayer, a client's prediction and a
 /// server's replay. The rules run in a fixed order: a staff in hand, the slot it has selected, that slot
-/// bound, its parts known, the recipe valid with a finite cost, the caster's pacing, then the mana. The
+/// bound, its parts known, the design valid with a finite cost, the caster's pacing, then the mana. The
 /// mana is spent last, so every refusal leaves the pool and the pacing as they were.
 /// </summary>
 internal static class CastRules
 {
     /// <summary>
     /// Everything but the pacing and the mana: the held staff, the slot (in range and the selected one),
-    /// its binding, its parts and the compiled recipe. <paramref name="parts"/> is empty on an early
+    /// its binding, its parts and the compiled design. <paramref name="design"/> is null on an early
     /// refusal.
     /// </summary>
-    public static CastVerdict Prepare(Inventory inventory, int slot, out StaffItem? staff, out SpellPart[] parts,
+    public static CastVerdict Prepare(Inventory inventory, int slot, out StaffItem? staff, out SpellDesign? design,
         out SpellStats stats)
     {
-        parts = [];
+        design = null;
         stats = default;
         if (!HeldStaff.TryGet(inventory, out staff, out var stack)) return CastVerdict.NoStaff;
 
         var component = stack.Get<StaffComponent>();
         if (slot < 0 || slot >= staff.Slots || slot != component.Selected) return CastVerdict.WrongSlot;
         if (!component.IsBound(slot)) return CastVerdict.Unbound;
-        if (!StaffBinding.TryResolve(component.PartsAt(slot), out parts, out _)) return CastVerdict.UnknownPart;
+        if (!SpellDesign.TryParse(component.PartsAt(slot), out var parsed, out _)) return CastVerdict.UnknownPart;
 
-        stats = new SpellRecipe(parts).Compile(staff.AllowedTags);
+        design = parsed;
+        stats = parsed.Compile(staff.AllowedTags, staff.MaxStages);
         return !stats.IsValid || !float.IsFinite(stats.Cost) ? CastVerdict.InvalidRecipe : CastVerdict.Cast;
     }
 
@@ -44,7 +45,7 @@ internal static class CastRules
         double slackSeconds, bool spend, out SpellCast cast)
     {
         cast = default;
-        var verdict = Prepare(player.Inventory, slot, out var staff, out var parts, out var stats);
+        var verdict = Prepare(player.Inventory, slot, out var staff, out var design, out var stats);
         if (verdict != CastVerdict.Cast) return verdict;
         if (!pacing.IsReady(now, slackSeconds)) return CastVerdict.Cooldown;
         if (player.Health is not { } health) return CastVerdict.NoMana;
@@ -55,7 +56,7 @@ internal static class CastRules
         if (!paid) return CastVerdict.NoMana;
 
         pacing.Mark(now);
-        cast = new SpellCast(player, staff!, slot, parts, stats, player.Eye, player.Forward);
+        cast = new SpellCast(player, staff!, slot, design!, stats, player.Eye, player.Forward);
         return CastVerdict.Cast;
     }
 }

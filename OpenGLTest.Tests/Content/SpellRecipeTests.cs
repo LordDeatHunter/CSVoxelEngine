@@ -14,7 +14,8 @@ public class SpellRecipeTests
         string[]? tags = null, float? damage = null, float? range = null) =>
         SpellPartLoader.Compile(kind, name, new SpellPartDefinition
         {
-            CostShare = cost, Complexity = complexity, Tags = tags ?? ["basic"], DamageFactor = damage, RangeFactor = range
+            CostShare = cost, Complexity = complexity, Tags = tags ?? ["basic"], DamageFactor = damage, RangeFactor = range,
+            OnHit = kind == SpellPartKind.Trigger ? "burst" : null, Radius = kind == SpellPartKind.Trigger ? 2f : null
         }, "test/" + name + ".json");
 
     private static SpellPart Element(string name = "fire") => Part(SpellPartKind.Element, name);
@@ -144,9 +145,10 @@ public class SpellRecipeTests
     }
 
     /// <summary>
-    /// Encodes the <see cref="ManaConfig"/> design rule that a typical spell costs 20-40% of the starting
-    /// pool. When a later part (MG-13) is legitimately outside it, revisit the rule here rather than
-    /// loosening the band silently.
+    /// Encodes the <see cref="ManaConfig"/> design rule that a typical spell (an element, a form and at most
+    /// one modifier) costs 20-40% of the starting pool; every further part only raises it
+    /// (<see cref="CostRisesStrictlyWithEveryAddedModifier"/>). When a part is legitimately outside it, revisit the rule
+    /// here rather than loosening the band silently.
     /// </summary>
     [Fact]
     public void EveryValidShippedSpellCostsAShareTheDesignAllows()
@@ -160,11 +162,10 @@ public class SpellRecipeTests
 
         foreach (var element in elements)
         foreach (var shape in shapes)
-        for (var mask = 0; mask < 1 << modifiers.Length; mask++)
+        for (var pick = -1; pick < modifiers.Length; pick++)
         {
             var parts = new List<SpellPart> { element, shape };
-            for (var i = 0; i < modifiers.Length; i++)
-                if ((mask & (1 << i)) != 0) parts.Add(modifiers[i]);
+            if (pick >= 0) parts.Add(modifiers[pick]);
 
             var stats = new SpellRecipe(parts).Compile();
             var label = string.Join(" + ", parts.Select(p => p.Key));

@@ -207,6 +207,7 @@ internal static class ItemLoader
                 UsePose: usePose,
                 StaffSlots: staff?.Slots ?? 0,
                 StaffTier: staff?.Tier ?? 0,
+                StaffStages: staff?.Stages ?? 1,
                 StaffTags: staff?.Tags,
                 Teaches: teaches,
                 RestoresMana: restoresMana,
@@ -302,7 +303,7 @@ internal static class ItemLoader
     /// Checks the shape only: spell parts load after items, so the tags are not matched against
     /// any part here. A staff is neither a crucible nor a <c>use</c> item (its right-click is its cast).
     /// </summary>
-    internal static (int Slots, int Tier, IReadOnlySet<string> Tags)? ParseStaff(ItemDefinition definition,
+    internal static (int Slots, int Tier, IReadOnlySet<string> Tags, int Stages)? ParseStaff(ItemDefinition definition,
         string path)
     {
         if (definition.Staff is not { } staff) return null;
@@ -316,6 +317,10 @@ internal static class ItemLoader
                 $"Item '{path}' has staff.slots {staff.Slots}; expected 1..{SpellConfig.StaffMaxSlots}.");
         if (staff.Tier is not { } tier || tier < 1)
             throw new InvalidOperationException($"Item '{path}' has staff.tier {staff.Tier}; expected 1 or more.");
+        var stages = staff.Stages ?? 1;
+        if (stages < 1 || stages > SpellConfig.MaxStages)
+            throw new InvalidOperationException(
+                $"Item '{path}' has staff.stages {staff.Stages}; expected 1..{SpellConfig.MaxStages}.");
         if (staff.Tags is not { Length: > 0 } tags)
             throw new InvalidOperationException($"Item '{path}' has a staff with no tags; it would allow no spell part.");
 
@@ -327,7 +332,7 @@ internal static class ItemLoader
             if (!set.Add(tag))
                 throw new InvalidOperationException($"Item '{path}' lists staff tag '{tag}' twice.");
         }
-        return (slots, tier, set);
+        return (slots, tier, set, stages);
     }
 
     /// <summary>The item's rarity, common when it names none; an unknown name is refused naming the file.</summary>

@@ -1,0 +1,5 @@
+{
+  // On hit: casts the spell's next stage from where this one landed (a staff must hold that
+  // many stages, see staff.stages).
+  "name": "Conduit", "costShare": 0.06, "complexity": 1.5, "tags": ["advanced"], "onHit": "payload"
+}

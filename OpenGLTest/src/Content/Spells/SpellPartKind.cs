@@ -9,12 +9,12 @@ public enum SpellPartKind
     /// <summary>What the spell is made of (fire, frost, nature); a recipe needs exactly one.</summary>
     Element,
 
-    /// <summary>How the spell is delivered (projectile, self); a recipe needs exactly one.</summary>
+    /// <summary>The spell's form, how it is delivered (bolt, beam, aura, self); a recipe needs exactly one.</summary>
     Shape,
 
     /// <summary>What changes the spell's numbers (power, range); any number of distinct ones.</summary>
     Modifier,
 
-    /// <summary>What fires a follow-up spell; at most one per recipe.</summary>
+    /// <summary>What happens where the spell lands (<see cref="SpellOnHit"/>: a burst, a chain, a payload stage); at most one per recipe.</summary>
     Trigger
 }

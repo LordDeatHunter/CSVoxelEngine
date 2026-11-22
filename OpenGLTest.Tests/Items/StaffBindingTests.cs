@@ -35,7 +35,7 @@ public class StaffBindingTests
         var current = default(StaffComponent);
         SpellPart[] parts = [Element(), Shape()];
 
-        Assert.True(StaffBinding.TryBind(staff, current, 1, parts, out var result, out var verdict));
+        Assert.True(StaffBinding.TryBind(staff, current, 1, SpellDesign.Single(parts), out var result, out var verdict));
         Assert.Equal(SpellVerdict.Valid, verdict);
         Assert.Equal(parts.Select(p => p.Key), result.PartsAt(1));
         for (var i = 0; i < staff.Slots; i++)
@@ -48,9 +48,9 @@ public class StaffBindingTests
     public void AnInvalidRecipeIsRefusedAndChangesNothing()
     {
         var staff = Staff(2, "basic");
-        StaffBinding.TryBind(staff, default, 0, [Element(), Shape()], out var current, out _);
+        StaffBinding.TryBind(staff, default, 0, SpellDesign.Single([Element(), Shape()]), out var current, out _);
 
-        Assert.False(StaffBinding.TryBind(staff, current, 1, [Element()], out var result, out var verdict));
+        Assert.False(StaffBinding.TryBind(staff, current, 1, SpellDesign.Single([Element()]), out var result, out var verdict));
         Assert.Equal(SpellVerdict.MissingShape, verdict);
         Assert.Equal(current, result);
     }
@@ -59,11 +59,11 @@ public class StaffBindingTests
     public void ASlotPastTheStaffsCountIsRefused()
     {
         var staff = Staff(2, "basic");
-        StaffBinding.TryBind(staff, default, 0, [Element(), Shape()], out var current, out _);
+        StaffBinding.TryBind(staff, default, 0, SpellDesign.Single([Element(), Shape()]), out var current, out _);
 
         foreach (var slot in new[] { staff.Slots, -1 })
         {
-            Assert.False(StaffBinding.TryBind(staff, current, slot, [Element(), Shape()], out var result, out _));
+            Assert.False(StaffBinding.TryBind(staff, current, slot, SpellDesign.Single([Element(), Shape()]), out var result, out _));
             Assert.Equal(current, result);
         }
     }
@@ -73,10 +73,10 @@ public class StaffBindingTests
     {
         SpellPart[] parts = [Element(), Shape(), Part(SpellPartKind.Modifier, "odd", "advanced")];
 
-        Assert.False(StaffBinding.TryBind(Staff(2, "basic"), default, 0, parts, out _, out var verdict));
+        Assert.False(StaffBinding.TryBind(Staff(2, "basic"), default, 0, SpellDesign.Single(parts), out _, out var verdict));
         Assert.Equal(SpellVerdict.DisallowedPart, verdict);
 
-        Assert.True(StaffBinding.TryBind(Staff(4, "basic", "advanced"), default, 0, parts, out var bound, out _));
+        Assert.True(StaffBinding.TryBind(Staff(4, "basic", "advanced"), default, 0, SpellDesign.Single(parts), out var bound, out _));
         Assert.True(bound.IsBound(0));
     }
 
@@ -84,8 +84,8 @@ public class StaffBindingTests
     public void ClearEmptiesOnlyThatSlot()
     {
         var staff = Staff(3, "basic");
-        StaffBinding.TryBind(staff, default, 0, [Element("fire"), Shape()], out var current, out _);
-        StaffBinding.TryBind(staff, current, 2, [Element("frost"), Shape()], out current, out _);
+        StaffBinding.TryBind(staff, default, 0, SpellDesign.Single([Element("fire"), Shape()]), out var current, out _);
+        StaffBinding.TryBind(staff, current, 2, SpellDesign.Single([Element("frost"), Shape()]), out current, out _);
 
         var cleared = StaffBinding.Clear(staff, current, 0);
         Assert.False(cleared.IsBound(0));
@@ -98,7 +98,7 @@ public class StaffBindingTests
     public void CyclingWrapsBothWays()
     {
         var staff = Staff(3, "basic");
-        StaffBinding.TryBind(staff, default, 1, [Element(), Shape()], out var start, out _);
+        StaffBinding.TryBind(staff, default, 1, SpellDesign.Single([Element(), Shape()]), out var start, out _);
 
         var current = start;
         var seen = new HashSet<int>();

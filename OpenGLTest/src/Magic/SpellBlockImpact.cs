@@ -1,3 +1,4 @@
+using System;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
@@ -76,6 +77,20 @@ internal sealed class SpellBlockImpact
         var actions = SpellImpactRules.BlockActionsOf(element.Impact);
         if (actions != StatusEffectBlockAction.None)
             _writer.Apply(feet, actions);
+    }
+
+    /// <summary>
+    /// Applies <paramref name="element"/>'s block conversions around the <paramref name="center"/> of an
+    /// aura or a burst of <paramref name="radius"/> blocks, out to at most
+    /// <see cref="SpellConfig.AreaImpactReachBlocks"/> cells. Prime, light and grow are aimed impacts and do
+    /// nothing here.
+    /// </summary>
+    internal void ApplyAround(SpellPart element, Vector3 center, float radius)
+    {
+        var actions = SpellImpactRules.BlockActionsOf(element.Impact);
+        if (actions == StatusEffectBlockAction.None) return;
+        var reach = Math.Clamp((int)MathF.Round(radius), SpellConfig.ImpactReachBlocks, SpellConfig.AreaImpactReachBlocks);
+        _writer.ApplyAt(center, reach, actions);
     }
 
     // The firestarter's targets minus its roll and durability: a fueled kiln from any of its cells,

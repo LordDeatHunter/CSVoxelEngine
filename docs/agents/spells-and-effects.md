@@ -19,12 +19,17 @@ naming it, and every part error names its file. `SpellPartLoader` (`Content/Spel
 | `costShare` | required | the share of `ManaConfig.StartMax` the part adds to a spell's cost, in 0..1, exclusive of 0 |
 | `complexity` | required | 0 or more; summed over a recipe it feeds the fizzle chance |
 | `tags` | required | at least one non-blank, distinct, lowercase tag (compared ordinally): what a staff tier allows (MG-3). Their own namespace, unrelated to the item tool tags in `data/tags` |
-| `damageFactor` | 1 | modifier only, finite and > 0: multiplies the spell's damage |
-| `rangeFactor` | 1 | modifier only, finite and > 0: multiplies the spell's range (projectile flight) |
+| `damageFactor` | 1 | modifier or shape, finite and > 0: multiplies the stage's damage |
+| `rangeFactor` | 1 | modifier or shape, finite and > 0: multiplies the stage's range (bolt flight, beam reach) |
+| `radiusFactor` | 1 | modifier or shape, finite and > 0: multiplies the stage's radius (an aura's, a burst's and a chain's reach, `SpellImpactRules.RadiusFor`) |
+| `speedFactor` | 1 | modifier or shape, finite and > 0: multiplies a bolt's flight speed (`orb` is a slow, heavy bolt by data alone) |
+| `radius` | none | the reach in blocks of an `aura` shape and of a `burst` or `chain` trigger: required and > 0 on those, refused on every other part |
+| `onHit` | required on a trigger | trigger only (`SpellPart.OnHit`, a `SpellOnHit`): what happens where the stage lands. `burst` hits every other mob within `radius` and converts the cells around; `chain` jumps to the nearest `targets` other mobs within `radius`; `payload` casts the design's next stage from the landing. Anything else, a missing one on a trigger or one on another kind is refused naming the file |
+| `targets` | none | a `chain` trigger only, required, 1 or more: how many other mobs the hit jumps to |
 | `effect` | none | element only: the status effect the element applies on hit (`SpellPart.Effect`, read by `SpellEffects`), the name of a loaded `assets/data/effects` file; an unknown or blank name, or an `effect` on any other kind, is refused naming the file. `fire` -> `burning`, `frost` -> `frostburn`, `nature` none |
 | `impact` | none | element only: the list of things the element does to the cell it lands on (`SpellPart.Impact`, a `SpellImpact` flag set): `ignite` burns `flammable` blocks to air, `freeze` sets fluid sources at or below the impact to their `freezesTo`, `thaw` melts `meltsTo` blocks to a source (these three within `SpellConfig.ImpactReachBlocks` and, for a self cast, around the caster's feet), `prime` primes a dry primable block (TNT), `light` lights a fueled kiln or a full, unlit branch-pile campfire, `grow` grows the aimed tree or plants `plant`. An unknown or repeated name, or an `impact` on any other kind, is refused naming the file. `fire` ignite, thaw, prime, light; `frost` freeze; `nature` grow |
 | `plant` | none | element only, and only with `grow`: the tree species (a `data/trees` file name) a `grow` impact plants where it lands on ground holding no tree; an unknown or blank species is refused. `nature` -> `oak` |
-| `delivery` | `projectile` | shape only: how the shape delivers its element (`SpellPart.Delivery`), `projectile` (a straight bolt, `SpellProjectile`) or `self` (the caster); anything else, or a `delivery` on another kind, is refused naming the file. `self` -> `self` |
+| `delivery` | `projectile` | shape only: how the shape delivers its element (`SpellPart.Delivery`), `projectile` (a straight bolt, `SpellProjectile`), `beam` (the same bolt flown to its end at once), `aura` (every mob within the shape's `radius`) or `self` (the caster); anything else, or a `delivery` on another kind, is refused naming the file |
 
 `SpellRecipe` (a flat list of parts) compiles through `Compile(allowedTags)` to a `SpellStats`, GL-free
 and pure (no roll, no registry read). The verdict (`SpellVerdict`) checks, in order: exactly one
@@ -36,13 +41,29 @@ added part raises it; `FizzleChance` is `SpellRecipe.FizzleChanceFor` of the sum
 `FizzleMaxChance` — a chance only, the roll belongs to the cast (`SpellCaster`, rules in `Magic/CastRisk`: a fizzle fires no effect and backfires on the caster). `DamageFactor` and
 `RangeFactor` are the products of the parts' factors. Every number is computed even for an invalid
 recipe, so the spell builder shows it live; a cast must check `IsValid` before spending. A new part
-is a JSON file, never a `switch` on its name. Slice 1 ships the elements `fire`, `frost` and `nature`,
-the shapes `projectile` and `self` and the modifiers `power` (raises damage and cost) and `range`
-(lengthens flight and raises cost), all tagged `basic`; every valid combination costs 20-40% of the
-starting pool (the `ManaConfig` design rule). `SpellRecipeTests`, `SpellPartLoaderTests`.
+is a JSON file, never a `switch` on its name. Shipped: the elements `fire`, `frost` and `nature`, the
+shapes `projectile`, `orb`, `beam`, `aura` and `self`, the modifiers `power` (raises damage and cost),
+`range` (lengthens flight and raises cost) and `expanse` (widens radii), and the triggers `burst`, `arc`
+(a chain of 1), `fork` (a chain of 3, `advanced`) and `conduit` (the payload, `advanced`); everything else
+is tagged `basic`. An element, a shape and at most one modifier cost 20-40% of the starting pool (the
+`ManaConfig` design rule). `SpellRecipeTests`, `SpellPartLoaderTests`.
+
+**Designs and stages.** What a staff slot holds is a `SpellDesign`: one or more stages, each a
+`SpellRecipe`. The first stage is what the cast delivers; every later one is the payload the stage before
+it casts where it lands, so a stage that another follows must carry a `payload` trigger
+(`StageWithoutPayload`) and the last must not (`MissingPayloadStage`). A slot stores the design as flat
+part keys with the reserved key `>` (`SpellDesign.StageSeparator`) between stages (`Keys`, `TryParse`),
+so a one-stage design is exactly a recipe's key list and the save and wire shape of a staff did not
+change. `SpellDesign.Compile(allowedTags, maxStages)` gives the first broken stage verdict, else the
+first broken link, else `TooManyStages` past the staff's `stages` (`StaffItem.MaxStages`, capped by
+`SpellConfig.MaxStages`); the cost sums the stages, each deeper one multiplied once more by
+`StageCostFactor`, and the complexity sums them plus `StageComplexity` per payload stage, so nesting never
+makes a spell cheaper or safer. The factors it returns are the first stage's. `SpellDesignTests`.
 
 **What a cast does (MG-5).** `Magic/SpellEffects` (owned by `World`, built only where the world is
-authoritative, so never on a client) is the `World.SpellEffect` hook. A `projectile` shape launches a
+authoritative, so never on a client) is the `World.SpellEffect` hook: it starts a `SpellRun` (the caster,
+the design, each stage's own stats and the cast's hit budget) and hands stage 0 to `SpellStages.Deliver`,
+which reads the stage's shape. A `projectile` shape launches a
 `SpellProjectile` from just in front of the eye: straight at `SpellConfig.ProjectileSpeed` with no gravity,
 sub-stepped (`ProjectileMaxStepBlocks`), stopped by a solid cell through `BoxSweep`, by the first non-air
 cell its center enters (water, lava, leaves, a plant) or by a mob (`ThrownProjectile.FindMobHit`), and
@@ -50,12 +71,26 @@ spent after `SpellImpactRules.RangeFor` (`ProjectileRangeBlocks` times the `Rang
 `World.Update` right after the thrown items and never hit players. A mob hit deals
 `SpellImpactRules.DamageFor` (`BaseDamage` times the `DamageFactor`, at least 1) through
 `MobStrikes.StrikeMob` and applies the element's `effect`; a cell hit runs `SpellBlockImpact` (the
-`impact` table above). A `self` shape applies the effect to the caster (the camera or the server's
-player, so a creative or flying caster is immune) and the element's ignite/freeze/thaw around its feet;
-prime, light and grow are aimed only. A non-server world shows a bolt as sparks of its effect's tint
-(`SpellSparks`). Known gaps: bolts are not sent to clients (the caster's own client flies a cosmetic copy,
-`SpellBoltPreview`, see "Cast feedback" below) and not saved; a frostburned body over lava
-crusts it. `SpellImpactRulesTests`, `SpellProjectileTests`, `SpellEffectsTests`.
+`impact` table above). A `beam` is that same bolt flown to its end in the cast's own call
+(`SpellProjectile.Resolve`), so it shares the bolt's stop rules and range. An `aura` deals the direct hit
+to every living mob within its radius (`SpellTargeting.Within`, nearest first) around the caster's body,
+or, as a payload, around the landing, and converts the cells around its center
+(`SpellBlockImpact.ApplyAround`, at most `AreaImpactReachBlocks` out). A `self` shape applies the effect to
+the caster (the camera or the server's player, so a creative or flying caster is immune) and the element's
+ignite/freeze/thaw around its feet; prime, light and grow are aimed only.
+
+Every landing (a bolt's or beam's mob or cell, each mob an aura hits, the caster of a self cast) then runs
+the stage's trigger (`SpellStages.OnHit`): `burst` and `chain` hit the other mobs around it for
+`SpellImpactRules.SecondaryDamageFor` (`SecondaryDamageShare` of the direct damage, at least 1) plus the
+element's effect; `payload` delivers the next stage from the landing, lifted `PayloadLiftBlocks` off the
+face it hit, aimed at the nearest other mob within `PayloadSeekBlocks` (else onward, reflected off a
+cell), and its bolt passes through the mob it was cast from (`SpellProjectile.Ignore`). Each mob hit
+draws on the run's budget (`SpellConfig.MaxHitsPerCast`) and stages only go deeper, so no design runs
+away. A non-server world shows a bolt as sparks of its effect's tint, a beam and a chain jump as a spark
+line and an aura and a burst as a spark ring (`SpellSparks`). Known gaps: nothing of a spell is sent to
+clients (the caster's own client previews the first stage only: a `SpellBoltPreview` bolt, a beam's line,
+an aura's ring, see "Cast feedback" below) and bolts are not saved; a frostburned body over lava crusts
+it. `SpellImpactRulesTests`, `SpellProjectileTests`, `SpellEffectsTests`, `SpellStagesTests`.
 
 ### Status effect schema (`assets/data/effects/<name>.json`)
 

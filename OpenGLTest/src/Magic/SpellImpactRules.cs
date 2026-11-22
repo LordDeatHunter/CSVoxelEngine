@@ -1,14 +1,13 @@
 using System;
-using System.Collections.Generic;
 using VoxelEngine.Content.Spells;
 using VoxelEngine.Content.StatusEffects;
 
 namespace VoxelEngine.Magic;
 
 /// <summary>
-/// The pure rules of what a cast spell does, GL-free: a bolt's direct damage and flight length from the
-/// recipe's factors, which parts are its element and shape, and which of an element's impacts are block
-/// conversions the <see cref="VoxelEngine.Status.StatusEffectBlockWriter"/> makes.
+/// The pure rules of what a cast spell does, GL-free: a stage's direct and secondary damage and its reach
+/// from the recipe's factors, and which of an element's impacts are block conversions the
+/// <see cref="VoxelEngine.Status.StatusEffectBlockWriter"/> makes.
 /// </summary>
 public static class SpellImpactRules
 {
@@ -19,14 +18,18 @@ public static class SpellImpactRules
     public static int DamageFor(SpellStats stats) =>
         Math.Max(1, (int)MathF.Round(SpellConfig.BaseDamage * stats.DamageFactor, MidpointRounding.AwayFromZero));
 
-    /// <summary>How far a bolt flies before it is spent: <see cref="SpellConfig.ProjectileRangeBlocks"/> times the range factor.</summary>
+    /// <summary>
+    /// The damage a burst or a chain jump deals: <see cref="SpellConfig.SecondaryDamageShare"/> of
+    /// <see cref="DamageFor"/>, never below 1 and never above the direct damage.
+    /// </summary>
+    public static int SecondaryDamageFor(SpellStats stats) =>
+        Math.Max(1, (int)MathF.Round(DamageFor(stats) * SpellConfig.SecondaryDamageShare, MidpointRounding.AwayFromZero));
+
+    /// <summary>How far a bolt flies (or a beam reaches) before it is spent: <see cref="SpellConfig.ProjectileRangeBlocks"/> times the range factor.</summary>
     public static float RangeFor(SpellStats stats) => SpellConfig.ProjectileRangeBlocks * stats.RangeFactor;
 
-    /// <summary>The recipe's element, the first element part; null when it has none.</summary>
-    public static SpellPart? ElementOf(IReadOnlyList<SpellPart> parts) => FirstOf(parts, SpellPartKind.Element);
-
-    /// <summary>The recipe's shape, the first shape part; null when it has none.</summary>
-    public static SpellPart? ShapeOf(IReadOnlyList<SpellPart> parts) => FirstOf(parts, SpellPartKind.Shape);
+    /// <summary>The reach of an aura shape or a burst or chain trigger: the part's own radius times the stage's radius factor.</summary>
+    public static float RadiusFor(SpellPart part, SpellStats stats) => part.Radius * stats.RadiusFactor;
 
     /// <summary>
     /// The block conversions among an element's impacts: ignite, freeze and thaw become the matching
@@ -39,14 +42,5 @@ public static class SpellImpactRules
         if ((impact & SpellImpact.Freeze) != 0) actions |= StatusEffectBlockAction.Freeze;
         if ((impact & SpellImpact.Thaw) != 0) actions |= StatusEffectBlockAction.Thaw;
         return actions;
-    }
-
-    private static SpellPart? FirstOf(IReadOnlyList<SpellPart> parts, SpellPartKind kind)
-    {
-        for (int i = 0; i < parts.Count; i++)
-        {
-            if (parts[i].Kind == kind) return parts[i];
-        }
-        return null;
     }
 }

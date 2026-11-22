@@ -1,0 +1,4 @@
+{
+  // On hit: the element bursts over every other mob within the radius, and the cells around.
+  "name": "Burst", "costShare": 0.10, "complexity": 1.0, "tags": ["basic"], "onHit": "burst", "radius": 3.0
+}

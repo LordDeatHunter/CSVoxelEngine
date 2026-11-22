@@ -1,0 +1,37 @@
+{
+  // Spell forms and on-hit runes: run with VOXEL_SCRIPT=visual-examples/spell-forms.json VOXEL_TIME=147
+  // from OpenGLTest/. Shots land in visual/spell-forms/.
+  // Same clearing and camera as spells.json. Each cast is filmed right after it lands: a beam's spark
+  // line, an aura's ring around the camera, a bolt whose burst rings the goblins beside its target, a
+  // fork's lines to the others, and a two-stage payload (a fire bolt that casts a frost aura where it lands).
+  "steps": [
+    { "op": "teleport", "pos": [-43.5, 13.5, 60.5], "yaw": -90, "pitch": -12 },
+    { "op": "fly" },
+    { "op": "wait", "seconds": 5 },
+    { "op": "spawn", "entity": "goblin", "pos": [-45.5, 53.5] },
+    { "op": "spawn", "entity": "goblin", "pos": [-43.5, 52.5] },
+    { "op": "spawn", "entity": "goblin", "pos": [-41.5, 53.5] },
+    { "op": "wait", "seconds": 1 },
+    { "op": "look", "yaw": -90, "pitch": -24 },
+    { "op": "cast", "parts": ["element/frost", "shape/beam"] },
+    { "op": "wait", "seconds": 0.1 },
+    { "op": "screenshot", "name": "beam" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "cast", "parts": ["element/fire", "shape/projectile", "trigger/burst"] },
+    { "op": "wait", "seconds": 0.45 },
+    { "op": "screenshot", "name": "burst" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "cast", "parts": ["element/frost", "shape/projectile", "trigger/fork"] },
+    { "op": "wait", "seconds": 0.45 },
+    { "op": "screenshot", "name": "fork" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "cast", "parts": ["element/fire", "shape/orb", "trigger/conduit", ">", "element/frost", "shape/aura", "modifier/expanse"] },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "payload_aura" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "look", "yaw": -90, "pitch": -60 },
+    { "op": "cast", "parts": ["element/fire", "shape/aura"] },
+    { "op": "wait", "seconds": 0.1 },
+    { "op": "screenshot", "name": "aura" }
+  ]
+}

@@ -51,11 +51,11 @@ public class SpellImpactRulesTests
 
         foreach (var parts in new[] { new[] { element, shape, modifier }, new[] { modifier, shape, element } })
         {
-            Assert.Same(element, SpellImpactRules.ElementOf(parts));
-            Assert.Same(shape, SpellImpactRules.ShapeOf(parts));
+            Assert.Same(element, new SpellRecipe(parts).First(SpellPartKind.Element));
+            Assert.Same(shape, new SpellRecipe(parts).First(SpellPartKind.Shape));
         }
-        Assert.Null(SpellImpactRules.ElementOf([shape, modifier]));
-        Assert.Null(SpellImpactRules.ShapeOf([element]));
+        Assert.Null(new SpellRecipe([shape, modifier]).First(SpellPartKind.Element));
+        Assert.Null(new SpellRecipe([element]).First(SpellPartKind.Shape));
     }
 
     [Fact]

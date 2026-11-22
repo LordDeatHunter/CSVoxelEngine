@@ -1,0 +1,229 @@
+using System;
+using System.Numerics;
+using VoxelEngine.Audio;
+using VoxelEngine.Chunks;
+using VoxelEngine.Content.Spells;
+using VoxelEngine.Entities;
+using VoxelEngine.Particles;
+using VoxelEngine.Player;
+using VoxelEngine.Status;
+
+namespace VoxelEngine.Magic;
+
+/// <summary>
+/// How one stage of a cast is delivered and what its landing sets off, authoritative and main thread only
+/// (built by <see cref="SpellEffects"/>). <see cref="Deliver"/> reads the stage's shape
+/// (<see cref="SpellPart.Delivery"/>): a projectile is handed to the launch callback to be flown, a beam is
+/// the same bolt flown to its end at once, an aura hits every mob in its radius, and self applies to the
+/// caster. Every landing runs the stage's trigger (<see cref="SpellPart.OnHit"/>): a burst and a chain hit
+/// the mobs around it for <see cref="SpellImpactRules.SecondaryDamageFor"/>, a payload delivers the next
+/// stage from the landing. Every mob hit draws on the cast's <see cref="SpellRun.TakeHit"/> budget and the
+/// stages only ever go deeper, so no design runs away. A non-server world also draws the sparks.
+/// </summary>
+internal sealed class SpellStages
+{
+    private readonly World _world;
+    private readonly ChunkManager _chunks;
+    private readonly SpellBlockImpact _blocks;
+    private readonly BlockDebrisSystem _debris;
+    private readonly bool _serverMode;
+    private readonly Action<SpellProjectile> _launch;
+    private bool _heard;
+
+    internal SpellStages(World world, ChunkManager chunks, SpellBlockImpact blocks, BlockDebrisSystem debris,
+        bool serverMode, Action<SpellProjectile> launch)
+    {
+        _world = world;
+        _chunks = chunks;
+        _blocks = blocks;
+        _debris = debris;
+        _serverMode = serverMode;
+        _launch = launch;
+    }
+
+    /// <summary>Starts an update's worth of landings: the impact sound plays once for all of them.</summary>
+    internal void BeginUpdate() => _heard = false;
+
+    /// <summary>
+    /// Delivers stage <paramref name="stage"/> of <paramref name="run"/> from <paramref name="origin"/> along
+    /// <paramref name="direction"/>. The first stage's origin is the caster's eye; a payload stage's is where
+    /// the stage before it landed, and <paramref name="ignore"/> is the mob it landed on, which a payload
+    /// bolt passes through. A stage missing its element or shape does nothing.
+    /// </summary>
+    internal void Deliver(SpellRun run, int stage, Vector3 origin, Vector3 direction, Mob? ignore)
+    {
+        if (stage >= run.Design.Stages.Count) return;
+        var recipe = run.Design.Stages[stage];
+        var element = recipe.First(SpellPartKind.Element);
+        var shape = recipe.First(SpellPartKind.Shape);
+        if (element == null || shape == null) return;
+        var stats = run.StatsOf(stage);
+
+        switch (shape.Delivery)
+        {
+            case SpellDelivery.Self:
+                DeliverSelf(run, stage, element, direction);
+                break;
+            case SpellDelivery.Aura:
+                DeliverAura(run, stage, element, SpellImpactRules.RadiusFor(shape, stats),
+                    stage == 0 ? BodyCenter(run.Caster) : origin);
+                break;
+            case SpellDelivery.Beam:
+                var beam = NewBolt(run, stage, element, stats, origin, direction, ignore);
+                var flight = beam.Resolve(_chunks, _world.Mobs);
+                if (!_serverMode) SpellSparks.Line(_debris, beam.Origin, beam.Position, beam.SparkColor);
+                Land(beam, flight);
+                break;
+            default:
+                _launch(NewBolt(run, stage, element, stats, origin, direction, ignore));
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Lands a bolt (or a resolved beam) of a run: a direct hit on a mob or the element's impacts on a
+    /// cell, the impact sound and sparks, then the stage's trigger. A spent bolt does nothing.
+    /// </summary>
+    internal void Land(SpellProjectile bolt, SpellFlight flight)
+    {
+        if (flight is SpellFlight.Spent or SpellFlight.Flying || bolt.Run is not { } run) return;
+        var stats = run.StatsOf(bolt.Stage);
+        var normal = Vector3.Zero;
+        if (flight == SpellFlight.HitMob)
+        {
+            Hit(run, bolt.Element, bolt.HitMob!, SpellImpactRules.DamageFor(stats), bolt.Origin);
+        }
+        else
+        {
+            normal = bolt.ImpactNormal;
+            _blocks.ApplyAt(bolt.Element, bolt.ImpactCell, normal);
+        }
+
+        // One impact sound per update, so a volley landing together does not stack clips; a server sends it to
+        // the players near it except the caster, whose client heard its own preview bolt land
+        if (!_heard)
+        {
+            _heard = true;
+            _world.Sounds.PlayAt(SfxLibrary.SpellImpactGroup, bolt.Position, run.Caster.PlayerId);
+        }
+        if (!_serverMode) SpellSparks.Impact(_debris, bolt.Position, bolt.SparkColor);
+
+        OnHit(run, bolt.Stage, bolt.Position, bolt.HitMob, bolt.Direction, normal);
+    }
+
+    private SpellProjectile NewBolt(SpellRun run, int stage, SpellPart element, SpellStats stats, Vector3 origin,
+        Vector3 direction, Mob? ignore) =>
+        new(run.Caster, element, stats, origin, direction, stage == 0 ? SpellConfig.ProjectileLaunchOffsetBlocks : 0f)
+        {
+            Run = run, Stage = stage, Ignore = ignore, SparkColor = SpellSparks.ColorOf(element),
+        };
+
+    // The element on the caster and around its feet; the trigger then fires from the caster's body
+    private void DeliverSelf(SpellRun run, int stage, SpellPart element, Vector3 direction)
+    {
+        ApplyToCaster(run.Caster, element);
+        _blocks.ApplyAtFeet(element, Feet(run.Caster));
+        OnHit(run, stage, BodyCenter(run.Caster), null, direction, Vector3.Zero);
+    }
+
+    // Every mob in the radius takes the stage's direct hit, nearest first, and each of those landings runs the trigger
+    private void DeliverAura(SpellRun run, int stage, SpellPart element, float radius, Vector3 center)
+    {
+        _blocks.ApplyAround(element, center, radius);
+        if (!_serverMode) SpellSparks.Ring(_debris, center, radius, SpellSparks.ColorOf(element));
+
+        var damage = SpellImpactRules.DamageFor(run.StatsOf(stage));
+        foreach (var mob in SpellTargeting.Within(_world.Mobs, center, radius))
+        {
+            if (!Hit(run, element, mob, damage, center)) return;
+            OnHit(run, stage, mob.Position, mob, DirectionTo(center, mob.Position, Vector3.UnitY), Vector3.Zero);
+        }
+    }
+
+    // What the stage's trigger does at a landing on hitMob (null for a cell or the caster) that came in along direction
+    private void OnHit(SpellRun run, int stage, Vector3 point, Mob? hitMob, Vector3 direction, Vector3 normal)
+    {
+        var recipe = run.Design.Stages[stage];
+        var trigger = recipe.First(SpellPartKind.Trigger);
+        var element = recipe.First(SpellPartKind.Element);
+        if (trigger == null || element == null) return;
+        var stats = run.StatsOf(stage);
+        var color = SpellSparks.ColorOf(element);
+
+        switch (trigger.OnHit)
+        {
+            case SpellOnHit.Burst:
+            {
+                var radius = SpellImpactRules.RadiusFor(trigger, stats);
+                _blocks.ApplyAround(element, point, radius);
+                if (!_serverMode) SpellSparks.Ring(_debris, point, radius, color);
+                foreach (var mob in SpellTargeting.Within(_world.Mobs, point, radius, hitMob))
+                    if (!Hit(run, element, mob, SpellImpactRules.SecondaryDamageFor(stats), point)) return;
+                break;
+            }
+            case SpellOnHit.Chain:
+            {
+                var reached = SpellTargeting.Within(_world.Mobs, point, SpellImpactRules.RadiusFor(trigger, stats),
+                    hitMob, trigger.Targets);
+                foreach (var mob in reached)
+                {
+                    if (!Hit(run, element, mob, SpellImpactRules.SecondaryDamageFor(stats), point)) return;
+                    if (!_serverMode) SpellSparks.Line(_debris, point, mob.Position, color);
+                }
+                break;
+            }
+            case SpellOnHit.Payload:
+            {
+                // Off the face it landed on, aimed at the nearest other mob, else onward (bounced off a cell)
+                var start = point + normal * SpellConfig.PayloadLiftBlocks;
+                var seen = SpellTargeting.Within(_world.Mobs, start, SpellConfig.PayloadSeekBlocks, hitMob, 1);
+                var onward = normal == Vector3.Zero ? direction : Vector3.Reflect(direction, normal);
+                var aim = seen.Count > 0 ? DirectionTo(start, seen[0].Position, onward) : onward;
+                Deliver(run, stage + 1, start, aim, hitMob);
+                break;
+            }
+        }
+    }
+
+    // One mob hit of the cast: the strike and the element's status effect; false, doing nothing, once the budget is spent
+    private bool Hit(SpellRun run, SpellPart element, Mob mob, int damage, Vector3 from)
+    {
+        if (!run.TakeHit()) return false;
+        _world.Strikes.StrikeMob(mob, damage, from, run.Caster.Health);
+        if (element.Effect != null)
+            StatusEffects.Apply(mob, element.Effect);
+        return true;
+    }
+
+    // The caster as the immune-aware target it is: the local camera, a server's connected player, or
+    // failing both its own pool with creative as the immunity
+    private void ApplyToCaster(PlayerContext caster, SpellPart element)
+    {
+        var effect = element.Effect;
+        if (effect == null) return;
+        if (caster.Camera != null)
+        {
+            StatusEffects.Apply((IMobTarget)caster.Camera, effect);
+            return;
+        }
+        var players = _world.ServerPlayers;
+        for (var i = 0; i < players.Count; i++)
+        {
+            if (!ReferenceEquals(players[i].Context, caster)) continue;
+            StatusEffects.Apply(players[i], effect);
+            return;
+        }
+        if (caster.Health != null)
+            StatusEffects.Apply(caster.Health, caster.IsCreative, effect);
+    }
+
+    private static Vector3 Feet(PlayerContext caster) => caster.Eye - new Vector3(0f, Camera.EyeHeight, 0f);
+
+    private static Vector3 BodyCenter(PlayerContext caster) => caster.Eye - new Vector3(0f, Camera.EyeHeight * 0.5f, 0f);
+
+    private static Vector3 DirectionTo(Vector3 from, Vector3 to, Vector3 fallback)
+    {
+        var delta = to - from;
+        return delta.LengthSquared() < 1e-8f ? fallback : Vector3.Normalize(delta);
+    }
+}

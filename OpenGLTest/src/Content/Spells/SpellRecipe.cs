@@ -21,6 +21,16 @@ public sealed class SpellRecipe
     /// <summary>The recipe's parts.</summary>
     public IReadOnlyList<SpellPart> Parts => _parts;
 
+    /// <summary>The first part of <paramref name="kind"/>, or null when the recipe holds none.</summary>
+    public SpellPart? First(SpellPartKind kind)
+    {
+        foreach (var part in _parts)
+        {
+            if (part.Kind == kind) return part;
+        }
+        return null;
+    }
+
     /// <summary>
     /// The fizzle chance of a recipe of this summed complexity: 0 up to
     /// <see cref="SpellConfig.FizzleFreeComplexity"/>, then rising by
@@ -38,7 +48,7 @@ public sealed class SpellRecipe
     /// </summary>
     public SpellStats Compile(IReadOnlySet<string>? allowedTags = null)
     {
-        float shareSum = 0f, complexity = 0f, damage = 1f, range = 1f;
+        float shareSum = 0f, complexity = 0f, damage = 1f, range = 1f, radius = 1f, speed = 1f;
         int elements = 0, shapes = 0, triggers = 0;
         bool duplicate = false, disallowed = false;
 
@@ -49,6 +59,8 @@ public sealed class SpellRecipe
             complexity += part.Complexity;
             damage *= part.DamageFactor;
             range *= part.RangeFactor;
+            radius *= part.RadiusFactor;
+            speed *= part.SpeedFactor;
 
             if (part.Kind == SpellPartKind.Element) elements++;
             else if (part.Kind == SpellPartKind.Shape) shapes++;
@@ -68,7 +80,7 @@ public sealed class SpellRecipe
             : SpellVerdict.Valid;
 
         return new SpellStats(verdict, ManaConfig.StartMax * shareSum, complexity, FizzleChanceFor(complexity),
-            damage, range);
+            damage, range, radius, speed);
     }
 
     /// <summary>Whether the modifier at <paramref name="index"/> has the key of a modifier before it.</summary>

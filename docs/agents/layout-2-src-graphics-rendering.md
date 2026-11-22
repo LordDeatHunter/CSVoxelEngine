@@ -178,22 +178,27 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   the owned known count)
       SpellBoltPreview.cs      # GL-free: a casting client's own cosmetic bolts (SpellProjectile's flight and stop
                                #   test, sparks only; never strikes, applies or writes anything)
-      SpellCast.cs             # what the effect hook receives: caster, staff, slot, parts, stats, eye and aim
+      SpellCast.cs             # what the effect hook receives: caster, staff, slot, design, stats, eye and aim
       SpellBlockImpact.cs      # what an element's impact flags do to a landed-on cell (prime, light, grow, and
                                #   ignite/freeze/thaw through StatusEffectBlockWriter.ApplyAt), every write hooked
       SpellCaster.cs           # World component: the one cast seam (playing gate, CastRules, the Effect hook and the
                                #   cosmetic Feedback hook; never spends or fires on a client), behind World.CastFor/SpellEffect
-      SpellEffects.cs          # World component (authoritative only): the Effect hook; launches and flies the
-                               #   bolts, lands them on mobs and cells (the impact sound near the camera), applies a
-                               #   self cast; the `cast` op's TestCast
+      SpellEffects.cs          # World component (authoritative only): the Effect hook; starts a SpellRun, flies the
+                               #   bolts its stages launch and hands their landings to SpellStages; the `cast` op's TestCast
+      SpellRun.cs              # one cast being carried out: caster, design, each stage's stats, the mob-hit budget
+      SpellStages.cs           # delivers one stage by its shape (bolt, beam, aura, self), lands it on mobs and cells
+                               #   (the impact sound) and runs its trigger: burst, chain, or the next stage as a payload
+      SpellTargeting.cs        # GL-free: the living mobs within a radius, nearest first (aura, burst, chain, payload aim)
       SpellFeedback.cs         # World component (never on a headless server): the Feedback hook's cast/fizzle sound and
-                               #   spark burst for the local player's cast, a client's preview bolts, remote cast bursts
+                               #   spark burst for the local player's cast, a client's first-stage preview (bolt, beam
+                               #   line, aura ring), remote cast bursts
       SpellFlight.cs           # what one bolt update ended in: Flying, HitMob, HitCell, Spent
-      SpellImpactRules.cs      # GL-free: a bolt's damage and range from the recipe's factors, its element and
-                               #   shape, the impacts that are block actions
+      SpellImpactRules.cs      # GL-free: a stage's direct and secondary damage, range and radius from its factors,
+                               #   the impacts that are block actions
       SpellProjectile.cs       # GL-free: one bolt in flight (straight, sub-stepped, BoxSweep and first non-air
-                               #   cell, mob overlap, spent after its range)
-      SpellSparks.cs           # GL-free: the shared spell sparks (the element's color, the trail, the impact, the cast burst)
+                               #   cell, mob overlap, spent after its range); Resolve flies it to its end at once (a beam)
+      SpellSparks.cs           # GL-free: the shared spell sparks (the element's color, the trail, the impact, the cast
+                               #   burst, a beam or chain line, an aura or burst ring)
     Map/                       # the map's GL-free data (see "Map and minimap"): tiles, layers, the scan, colors, pins
       ChunkMapCells.cs         # IMapCells over the live chunks (keeps the last chunk looked up within one scan)
       IMapCells.cs             # what the scanner reads: a chunk's state (unloaded, empty, blocks), a cell, a column's tint fields

@@ -1,0 +1,4 @@
+{
+  // A slow, heavy bolt: half the speed, half again the damage.
+  "name": "Orb", "costShare": 0.12, "complexity": 1.0, "tags": ["basic"], "speedFactor": 0.5, "damageFactor": 1.5
+}

@@ -1,0 +1,4 @@
+{
+  // On hit: the element jumps to the nearest other mob within the radius.
+  "name": "Arc", "costShare": 0.08, "complexity": 1.0, "tags": ["basic"], "onHit": "chain", "targets": 1, "radius": 6.0
+}

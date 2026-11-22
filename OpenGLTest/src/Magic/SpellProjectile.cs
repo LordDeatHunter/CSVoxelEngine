@@ -10,7 +10,7 @@ namespace VoxelEngine.Magic;
 
 /// <summary>
 /// One spell bolt in flight, GL-free, main thread only. It flies straight from just in front of the
-/// caster's eye at <see cref="SpellConfig.ProjectileSpeed"/>, with no gravity, in sub-steps of at most
+/// caster's eye at <see cref="SpellConfig.ProjectileSpeed"/> times the stage's speed factor, with no gravity, in sub-steps of at most
 /// <see cref="SpellConfig.ProjectileMaxStepBlocks"/> so a slow frame never carries it past a thin layer.
 /// It is stopped by a solid cell (the same <see cref="BoxSweep"/> axis moves a thrown item uses), by the
 /// first non-air cell its center enters (so it lands on water, lava, leaves and plants instead of passing
@@ -20,19 +20,38 @@ namespace VoxelEngine.Magic;
 internal sealed class SpellProjectile
 {
     private readonly Vector3 _direction;
+    private readonly float _speed;
 
-    /// <summary>A bolt cast by <paramref name="caster"/> from <paramref name="eye"/> along <paramref name="direction"/>.</summary>
-    public SpellProjectile(PlayerContext caster, SpellPart element, SpellStats stats, Vector3 eye, Vector3 direction)
+    /// <summary>
+    /// A bolt cast by <paramref name="caster"/> along <paramref name="direction"/>, starting
+    /// <paramref name="launchOffset"/> blocks in front of <paramref name="eye"/> (a payload stage starts where
+    /// its stage landed, so it passes 0).
+    /// </summary>
+    public SpellProjectile(PlayerContext caster, SpellPart element, SpellStats stats, Vector3 eye, Vector3 direction,
+        float launchOffset = SpellConfig.ProjectileLaunchOffsetBlocks)
     {
         _direction = direction.LengthSquared() < 1e-8f ? -Vector3.UnitZ : Vector3.Normalize(direction);
+        _speed = SpellConfig.ProjectileSpeed * stats.SpeedFactor;
         Caster = caster;
         Element = element;
         Stats = stats;
-        Origin = eye + _direction * SpellConfig.ProjectileLaunchOffsetBlocks;
+        Origin = eye + _direction * launchOffset;
         Position = Origin;
-        Velocity = _direction * SpellConfig.ProjectileSpeed;
+        Velocity = _direction * _speed;
         Range = SpellImpactRules.RangeFor(stats);
     }
+
+    /// <summary>The cast this bolt delivers a stage of; null for a cosmetic preview bolt.</summary>
+    internal SpellRun? Run { get; init; }
+
+    /// <summary>Which stage of <see cref="Run"/>'s design the bolt delivers.</summary>
+    internal int Stage { get; init; }
+
+    /// <summary>A mob the bolt passes through: the one its payload stage was cast from.</summary>
+    public Mob? Ignore { get; init; }
+
+    /// <summary>The unit direction it flies along.</summary>
+    public Vector3 Direction => _direction;
 
     /// <summary>Who cast it.</summary>
     public PlayerContext Caster { get; }
@@ -76,7 +95,7 @@ internal sealed class SpellProjectile
     /// <summary>Flies the bolt for <paramref name="deltaTime"/> seconds and reports what stopped it, if anything.</summary>
     public SpellFlight Update(float deltaTime, ChunkManager chunks, IReadOnlyList<Mob>? mobs)
     {
-        var remaining = Math.Max(0f, deltaTime) * SpellConfig.ProjectileSpeed;
+        var remaining = Math.Max(0f, deltaTime) * _speed;
         var half = new Vector3(SpellConfig.ProjectileHalfExtent);
         while (remaining > 0f)
         {
@@ -103,7 +122,7 @@ internal sealed class SpellProjectile
                 return SpellFlight.HitCell;
             }
 
-            HitMob = ThrownProjectile.FindMobHit(Position, SpellConfig.ProjectileHalfExtent, mobs);
+            HitMob = ThrownProjectile.FindMobHit(Position, SpellConfig.ProjectileHalfExtent, mobs, Ignore);
             if (HitMob != null) return SpellFlight.HitMob;
 
             Traveled += step;
@@ -111,6 +130,13 @@ internal sealed class SpellProjectile
         }
         return SpellFlight.Flying;
     }
+
+    /// <summary>
+    /// Flies the whole remaining flight at once, which is what a beam is: the bolt ends on the first mob or
+    /// cell in range (<see cref="SpellFlight.HitMob"/>, <see cref="SpellFlight.HitCell"/>) or spent at its range.
+    /// </summary>
+    public SpellFlight Resolve(ChunkManager chunks, IReadOnlyList<Mob>? mobs) =>
+        Update((Range - Traveled + SpellConfig.ProjectileMaxStepBlocks) / _speed, chunks, mobs);
 
     /// <summary>
     /// The solid cell that blocked a move along <paramref name="axis"/> is just past the box's leading face on

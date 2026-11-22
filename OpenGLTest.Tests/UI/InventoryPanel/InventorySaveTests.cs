@@ -385,7 +385,7 @@ public sealed class InventorySaveTests
 
     private static StaffComponent BoundStaff(StaffItem staff, int slot)
     {
-        Assert.True(StaffBinding.TryBind(staff, default, slot, ValidRecipe(staff), out var spells, out _));
+        Assert.True(StaffBinding.TryBind(staff, default, slot, SpellDesign.Single(ValidRecipe(staff)), out var spells, out _));
         return spells;
     }
 

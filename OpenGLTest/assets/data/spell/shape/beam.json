@@ -1,0 +1,5 @@
+{
+  // An instant ray along the aim: it lands on the first mob or cell in reach, a little
+  // shorter than a bolt flies.
+  "name": "Beam", "costShare": 0.12, "complexity": 1.0, "tags": ["basic"], "delivery": "beam", "rangeFactor": 0.75
+}

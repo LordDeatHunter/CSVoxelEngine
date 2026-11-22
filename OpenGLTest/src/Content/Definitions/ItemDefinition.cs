@@ -175,6 +175,9 @@ public sealed class ItemDefinition
 
         /// <summary>The spell part tags it allows; a part passes when any of its tags is listed.</summary>
         public string[]? Tags { get; set; }
+
+        /// <summary>The most stages a spell bound to it may hold, 1..<see cref="SpellConfig.MaxStages"/>; default 1 (no payload).</summary>
+        public int? Stages { get; set; }
     }
 
     /// <summary>Rarity name (<c>common</c> to <c>legendary</c>); omitted means common.</summary>

@@ -28,7 +28,7 @@ public sealed class StaffCraftingTests
             SpellPartRegistry.All.First(p => p.Kind == SpellPartKind.Element && p.IsAllowedBy(staff.AllowedTags)),
             SpellPartRegistry.All.First(p => p.Kind == SpellPartKind.Shape && p.IsAllowedBy(staff.AllowedTags)),
         ];
-        Assert.True(StaffBinding.TryBind(staff, default, 0, spellRecipe, out var spells, out _));
+        Assert.True(StaffBinding.TryBind(staff, default, 0, SpellDesign.Single(spellRecipe), out var spells, out _));
         inventory.GetToolStack(boundInstance)!.Set(spells);
         foreach (var ingredient in recipe.Ingredients.Where(i => i.Id != staff.Id || i.IsTag))
             Assert.True(inventory.Add(ingredient.AcceptedIds[0], ingredient.Count));

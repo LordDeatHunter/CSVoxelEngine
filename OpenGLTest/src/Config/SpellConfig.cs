@@ -9,6 +9,36 @@ namespace VoxelEngine.Config;
 /// </summary>
 public static class SpellConfig
 {
+    /// <summary>The most stages a spell design may hold, whatever the staff: the cast stage plus its nested payloads.</summary>
+    public const int MaxStages = 3;
+
+    /// <summary>What each payload stage's cost is multiplied by once more per depth, so nesting is never free.</summary>
+    public const float StageCostFactor = 1.25f;
+
+    /// <summary>The complexity every payload stage adds on top of its parts'.</summary>
+    public const float StageComplexity = 1f;
+
+    /// <summary>The most mob hits one cast may land across all of its stages, bursts and chains: the per-cast simulation budget.</summary>
+    public const int MaxHitsPerCast = 24;
+
+    /// <summary>The share of a stage's direct damage a burst or a chain jump deals.</summary>
+    public const float SecondaryDamageShare = 0.6f;
+
+    /// <summary>How far, in blocks, a payload bolt or beam looks for a mob to aim at from where its stage landed.</summary>
+    public const float PayloadSeekBlocks = 10f;
+
+    /// <summary>How far, in blocks, a payload stage starts off the face its stage landed on.</summary>
+    public const float PayloadLiftBlocks = 0.4f;
+
+    /// <summary>The most cells out from its center an aura or a burst converts blocks (ignite, freeze, thaw).</summary>
+    public const int AreaImpactReachBlocks = 2;
+
+    /// <summary>Sparks per block along a beam or a chain jump (cosmetic).</summary>
+    public const float LineSparksPerBlock = 3f;
+
+    /// <summary>Sparks on the rim of an aura or a burst, per block of radius (cosmetic).</summary>
+    public const float RingSparksPerBlock = 10f;
+
     /// <summary>The summed part complexity a recipe may reach before it can fizzle at all.</summary>
     public const float FizzleFreeComplexity = 3f;
 

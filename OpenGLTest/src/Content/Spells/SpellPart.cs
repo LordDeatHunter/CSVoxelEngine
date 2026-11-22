@@ -74,6 +74,21 @@ public sealed class SpellPart
     /// </summary>
     public SpellDelivery Delivery { get; }
 
+    /// <summary>The factor the part multiplies a spell's radius by (1 unless a modifier or shape sets it).</summary>
+    public float RadiusFactor { get; internal init; } = 1f;
+
+    /// <summary>The factor the part multiplies a bolt's flight speed by (1 unless a modifier or shape sets it).</summary>
+    public float SpeedFactor { get; internal init; } = 1f;
+
+    /// <summary>The reach in blocks of an aura shape or of a burst or chain trigger; 0 for every other part.</summary>
+    public float Radius { get; internal init; }
+
+    /// <summary>What a trigger does where the spell lands; <see cref="SpellOnHit.None"/> for every other kind.</summary>
+    public SpellOnHit OnHit { get; internal init; }
+
+    /// <summary>How many other mobs a chain trigger jumps to; 0 for every other part.</summary>
+    public int Targets { get; internal init; }
+
     /// <summary>The registry key, <c>&lt;kind&gt;/&lt;name&gt;</c> (<see cref="KeyOf"/>).</summary>
     public string Key { get; }
 

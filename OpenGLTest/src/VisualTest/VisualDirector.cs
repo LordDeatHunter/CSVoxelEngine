@@ -621,17 +621,15 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
         Log.WriteLine($"{label}: {count} mob(s)");
     }
 
-    /// <summary>A <c>cast</c> step: the part keys are resolved here rather than at parse time, so parsing
-    /// stays registry-free; an unknown key or an invalid recipe stops the run.</summary>
+    /// <summary>A <c>cast</c> step: the part keys (a <c>&gt;</c> entry starts a payload stage) are resolved here
+    /// rather than at parse time, so parsing stays registry-free; an unknown key or an invalid design stops the run.</summary>
     private void Cast(VisualStep step)
     {
-        var parts = new SpellPart[step.Parts.Length];
-        for (var i = 0; i < parts.Length; i++)
-            parts[i] = SpellPartRegistry.TryGetByKey(step.Parts[i])
-                       ?? throw new InvalidOperationException($"Step {_step + 1} (cast): no spell part '{step.Parts[i]}'.");
+        if (!SpellDesign.TryParse(step.Parts, out var design, out var missing))
+            throw new InvalidOperationException($"Step {_step + 1} (cast): no spell part '{missing}'.");
         var spells = world.Spells
                      ?? throw new InvalidOperationException($"Step {_step + 1} (cast): this world casts no spells.");
-        if (!spells.TestCast(parts))
+        if (!spells.TestCast(design))
             throw new InvalidOperationException(
                 $"Step {_step + 1} (cast): '{string.Join(", ", step.Parts)}' is not a valid spell.");
     }

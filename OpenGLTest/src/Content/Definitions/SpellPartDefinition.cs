@@ -21,11 +21,32 @@ public sealed class SpellPartDefinition
     /// <summary>The part's tags, at least one, lowercase: what a staff tier allows (a part passes when any tag is allowed).</summary>
     public string[]? Tags { get; set; }
 
-    /// <summary>Modifier only: the factor the part multiplies a spell's damage by; default 1.</summary>
+    /// <summary>Modifier or shape: the factor the part multiplies a spell's damage by; default 1.</summary>
     public float? DamageFactor { get; set; }
 
-    /// <summary>Modifier only: the factor the part multiplies a spell's range (projectile flight) by; default 1.</summary>
+    /// <summary>Modifier or shape: the factor the part multiplies a spell's range (bolt flight, beam reach) by; default 1.</summary>
     public float? RangeFactor { get; set; }
+
+    /// <summary>Modifier or shape: the factor the part multiplies a spell's radius (aura, burst, chain reach) by; default 1.</summary>
+    public float? RadiusFactor { get; set; }
+
+    /// <summary>Modifier or shape: the factor the part multiplies a bolt's flight speed by; default 1.</summary>
+    public float? SpeedFactor { get; set; }
+
+    /// <summary>
+    /// The reach in blocks of an <c>aura</c> shape and of a <c>burst</c> or <c>chain</c> trigger, required on
+    /// those and refused everywhere else.
+    /// </summary>
+    public float? Radius { get; set; }
+
+    /// <summary>
+    /// Trigger only, required: what happens where the spell lands, <c>burst</c> (the element around the hit),
+    /// <c>chain</c> (it jumps to the nearest other mobs) or <c>payload</c> (the next stage is cast from the hit).
+    /// </summary>
+    public string? OnHit { get; set; }
+
+    /// <summary>A <c>chain</c> trigger only, required: how many other mobs the hit jumps to, 1 or more.</summary>
+    public int? Targets { get; set; }
 
     /// <summary>
     /// Element only: the name of the status effect (<c>assets/data/effects/&lt;name&gt;.json</c>) the element
@@ -45,6 +66,6 @@ public sealed class SpellPartDefinition
     /// </summary>
     public string? Plant { get; set; }
 
-    /// <summary>Shape only: how the shape delivers its element, <c>projectile</c> (the default) or <c>self</c>.</summary>
+    /// <summary>Shape only: how the shape delivers its element, <c>projectile</c> (the default), <c>self</c>, <c>beam</c> or <c>aura</c>.</summary>
     public string? Delivery { get; set; }
 }

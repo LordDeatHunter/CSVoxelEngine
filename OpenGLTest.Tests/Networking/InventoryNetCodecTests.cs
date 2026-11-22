@@ -48,7 +48,7 @@ public sealed class InventoryNetCodecTests
         var source = Inventory.Empty();
         Assert.True(source.Add(staff.Id));
         var instance = source.ToolEntries().Single(t => t.ItemId == staff.Id).InstanceId;
-        Assert.True(StaffBinding.TryBind(staff, default, staff.Slots - 1, recipe, out var spells, out _));
+        Assert.True(StaffBinding.TryBind(staff, default, staff.Slots - 1, SpellDesign.Single(recipe), out var spells, out _));
         spells = StaffBinding.Cycle(staff, spells, -1);
         source.GetToolStack(instance)!.Set(spells);
 

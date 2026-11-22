@@ -12,8 +12,10 @@ namespace VoxelEngine.Content.Spells;
 /// <param name="FizzleChance">The chance, 0..1, that a cast fizzles (<see cref="SpellRecipe.FizzleChanceFor"/>).</param>
 /// <param name="DamageFactor">The product of the parts' damage factors.</param>
 /// <param name="RangeFactor">The product of the parts' range factors.</param>
+/// <param name="RadiusFactor">The product of the parts' radius factors (an aura's, a burst's and a chain's reach).</param>
+/// <param name="SpeedFactor">The product of the parts' speed factors (a bolt's flight speed).</param>
 public readonly record struct SpellStats(SpellVerdict Verdict, float Cost, float Complexity, float FizzleChance,
-    float DamageFactor, float RangeFactor)
+    float DamageFactor, float RangeFactor, float RadiusFactor = 1f, float SpeedFactor = 1f)
 {
     /// <summary>Whether the recipe may be cast.</summary>
     public bool IsValid => Verdict == SpellVerdict.Valid;

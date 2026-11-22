@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using VoxelEngine.Content.Spells;
 using VoxelEngine.Items;
 using VoxelEngine.UI.InventoryPanel;
 
@@ -43,18 +44,19 @@ internal static class HeldStaff
     }
 
     /// <summary>
-    /// Binds the recipe <paramref name="keys"/> into <paramref name="slot"/> of the held staff. False,
-    /// changing nothing, without a staff in hand, for no keys, a key this run does not know, a part the
-    /// player does not know (<see cref="KnownSpellParts"/>; creative knows every part), or a recipe
-    /// <see cref="StaffBinding.TryBind"/> refuses (slot range, the staff's tags, validity).
+    /// Binds the design <paramref name="keys"/> spell (<see cref="SpellDesign.Keys"/>) into
+    /// <paramref name="slot"/> of the held staff. False, changing nothing, without a staff in hand, for no
+    /// keys, a key this run does not know, a part the player does not know (<see cref="KnownSpellParts"/>;
+    /// creative knows every part), or a design <see cref="StaffBinding.TryBind"/> refuses (slot range, the
+    /// staff's tags and stage limit, validity).
     /// </summary>
     public static bool TryBind(Inventory inventory, int slot, IReadOnlyList<string> keys, bool creative)
     {
         if (!TryGet(inventory, out var staff, out var stack) || keys.Count == 0) return false;
-        if (!StaffBinding.TryResolve(keys, out var parts, out _)) return false;
-        foreach (var part in parts)
+        if (!SpellDesign.TryParse(keys, out var design, out _)) return false;
+        foreach (var part in design.AllParts)
             if (!KnownSpellParts.Knows(inventory, part, creative)) return false;
-        if (!StaffBinding.TryBind(staff, stack.Get<StaffComponent>(), slot, parts, out var result, out _)) return false;
+        if (!StaffBinding.TryBind(staff, stack.Get<StaffComponent>(), slot, design, out var result, out _)) return false;
         stack.Set(result);
         return true;
     }
