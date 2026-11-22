@@ -29,10 +29,10 @@ Last updated 2026-11-19.
 
 ## Open
 
-Phase E polish, none started, in rough priority order. Each keeps the skill's principles and goes
-through plan-and-implement as its own phase; knob names are proposals.
+Terrain polish follows the same biome invariants. The remaining features are in rough priority order.
 
-- [ ] **Desert mesa or butte.** A flat-topped lone peak on the dune profile (clamp the profile at a hashed cap height). The site helper exists, but a peak must not be summed into sand: massifs and lone peaks reject any ocean or desert weight today (§11).
+- [x] **Desert mesas.** Independent flat-topped sites rise out of saturated Dynamic deserts.
+  The same column geometry feeds chunks and far LOD. Their footprints avoid sand-sea cores and oasis rolls.
 - [ ] **Plateaus and terraces.** Quantize a low-frequency height term into steps with `smoothstep` risers under a rarity mask, so an area reads as tablelands (badlands in the desert). Lowest priority.
 - [ ] **Scree or gravel band** between the rock line and the snow line on a massif.
 - [ ] **Archipelago shelf.** A shallower ocean ramp under a chain of islands so the water between them is light and wadeable (§11 notes it is absent).
@@ -505,6 +505,12 @@ rim-fed lakes kept ramped for theirs, (4, 3) is river-fed with one), so no lake 
 back to `SeaLevel`; four of the seven are cold (Taiga or Frozen) and freeze into the pack ice like any
 water, ramp rivers included. Over ±23000 there are 14 accepted sites, 13 of them ramped.
 
+Dynamic desert mesas blend the local dune height toward a fixed site summit, with an elliptical
+flat cap, a narrow cliff band and a broad sandy apron. The apron and local desert fade go to zero
+at the edges. Each hashed site passes a spawn, spacing, deep-desert, sand-sea and oasis-footprint
+check before it can contribute. The site cache depends only on position, seed and profile.
+Ravines and canyons still cut the final column height.
+
 #### Surface/soil blocks (`ColumnCache.GenerateColumn`)
 | Biome | Top | Soil | Notes |
 |---|---|---|---|
@@ -971,6 +977,10 @@ Grep `Biome\.` to confirm; at time of writing:
 
 ### 10. Tests and verification
 
+`DesertMesaTests` follows a natural seed 1337 mesa across a chunk seam, checks the generated
+rock and LOD cap, and checks that Legacy, the outer apron boundary and a same-seed reset
+follow their contracts. The natural views are in `visual-examples/dynamic-desert-mesas.json`.
+
 * `OpenGLTest.Tests/WorldGen/BiomeTests.cs` holds the rules, all relational:
   `TemperatureRampsAreExclusiveWithATemperateBandBetween` (between the ramps a column classifies
   Forest when `SemiDryOf < 0.5`, Steppe otherwise), `HumidityRampsAreExclusive`, `TheDryAxisNeverClassifiesForest`,
@@ -1123,6 +1133,8 @@ Grep `Biome\.` to confirm; at time of writing:
   No latitude-style gradient, no hills or mountains biome, swamp, jungle or badlands. The steppe,
   the savanna and the tundra are plains through the arid weight, lifted plateaus inside a highland;
   there is no separate grassland height profile.
+* **Mesa save boundaries.** Legacy seeds keep the old terrain. Existing Dynamic worlds may
+  show edges where previously saved or modified chunks border newly generated mesa columns.
 * **Steep highland coasts.** The highland lift goes into the forest and dune profiles but not the
   ocean profile, so where a highland meets the sea the shore band lerps from lifted land down to the
   unlifted ocean ramp and the coast is steeper than a lowland one.

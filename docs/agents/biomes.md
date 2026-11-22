@@ -458,6 +458,14 @@ cell-for-cell near geometry; supplied columns remain authoritative. Legacy terra
 saved-world profile selection are unchanged. Small desert flowers and cactus variants,
 richer vegetation, volcanoes and ocean habitats are later stages.
 
+Dynamic desert mesas rise above the dunes as rare, flat rock caps with steep banded sides
+and sandy aprons. `TerrainMesas` derives its sites from the world seed and desert climate,
+reserves entire sand-sea cores and possible oasis footprints, and shares the final height
+with chunk generation and far LOD. The inner face strips soil so the existing arid rock
+strata appear below the top. Ravines and canyons can still cut through the rock. Legacy
+saves keep their terrain recipe. In existing Dynamic worlds, saved chunks can meet new
+mesa terrain where their neighbors regenerate.
+
 **openness** mask (`Openness*`) flattens the hills a little and thins the trees toward none, so the
 forest alternates between rolling woodland and open grass instead of one uniform canopy
 (`TreeGenerator.TryGetTree` reads `TerrainGenerator.ForestOpenness`, scaled per species by its

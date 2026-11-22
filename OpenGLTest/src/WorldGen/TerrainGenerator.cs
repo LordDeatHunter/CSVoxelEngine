@@ -216,7 +216,7 @@ public static class TerrainGenerator
     internal static float LandHeight(float worldX, float worldZ, out Biome biome,
         out float oceanWeight, out float desertWeight, out float forestHeight) =>
         LandHeightCore(worldX, worldZ, massifs: true, lonePeaks: true, knolls: true,
-            out biome, out oceanWeight, out desertWeight, out forestHeight);
+            out biome, out oceanWeight, out desertWeight, out forestHeight, out _);
 
     /// <summary>
     /// The land height without any hashed peak: the relief land a massif's acceptance and rise are
@@ -224,14 +224,14 @@ public static class TerrainGenerator
     /// never recurses into itself.
     /// </summary>
     internal static float ReliefLandHeight(float x, float z) =>
-        LandHeightCore(x, z, massifs: false, lonePeaks: false, knolls: false, out _, out _, out _, out _);
+        LandHeightCore(x, z, massifs: false, lonePeaks: false, knolls: false, out _, out _, out _, out _, out _);
 
     /// <summary><see cref="ReliefLandHeight(float, float)"/> with the outs of <see cref="LandHeight"/>,
     /// so a caller can compare the two profiles out for out.</summary>
     internal static float ReliefLandHeight(float x, float z, out Biome biome, out float oceanWeight,
         out float desertWeight, out float forestHeight) =>
         LandHeightCore(x, z, massifs: false, lonePeaks: false, knolls: false,
-            out biome, out oceanWeight, out desertWeight, out forestHeight);
+            out biome, out oceanWeight, out desertWeight, out forestHeight, out _);
 
     /// <summary>
     /// <see cref="ReliefLandHeight(float, float)"/> as a (x, z) height function, for the massif rim samples
@@ -246,14 +246,14 @@ public static class TerrainGenerator
     /// cannot recurse into itself.
     /// </summary>
     internal static float PreFeatureLandHeight(float x, float z) =>
-        LandHeightCore(x, z, massifs: true, lonePeaks: false, knolls: false, out _, out _, out _, out _);
+        LandHeightCore(x, z, massifs: true, lonePeaks: false, knolls: false, out _, out _, out _, out _, out _);
 
     /// <summary><see cref="PreFeatureLandHeight(float, float)"/> with the outs of <see cref="LandHeight"/>,
     /// so a caller can compare the two profiles out for out.</summary>
     internal static float PreFeatureLandHeight(float x, float z, out Biome biome, out float oceanWeight,
         out float desertWeight, out float forestHeight) =>
         LandHeightCore(x, z, massifs: true, lonePeaks: false, knolls: false,
-            out biome, out oceanWeight, out desertWeight, out forestHeight);
+            out biome, out oceanWeight, out desertWeight, out forestHeight, out _);
 
     /// <summary>
     /// <see cref="PreFeatureLandHeight(float, float)"/> as a (x, z) height function, for the lone-peak
@@ -266,8 +266,9 @@ public static class TerrainGenerator
     /// <summary>The body of <see cref="LandHeight"/>, with the massif and lone-peak terms switchable for
     /// <see cref="ReliefLandHeight(float, float)"/> and <see cref="PreFeatureLandHeight(float, float)"/>.</summary>
     private static float LandHeightCore(float worldX, float worldZ, bool massifs, bool lonePeaks, bool knolls, out Biome biome,
-        out float oceanWeight, out float desertWeight, out float forestHeight)
+        out float oceanWeight, out float desertWeight, out float forestHeight, out bool mesaRock)
     {
+        mesaRock = false;
         // Forest floor: a broad swell plus a hill mass (a positive-only field gated by the
         // hill mask) so hills rise in patches and open flat valleys run between them. Open
         // regions (see ForestOpenness) flatten the hills and drop their trees, so the
@@ -340,6 +341,8 @@ public static class TerrainGenerator
                 + TerrainNoise.DuneNoise.GetNoise(worldX, worldZ) * WorldGenerationConfig.DuneAmplitude;
             var erg = TerrainErg.Weight(worldX, worldZ, desertWeight);
             if (erg > 0f) dune += TerrainErg.DuneDelta(worldX, worldZ, erg);
+            if (biome == Biome.Desert)
+                dune = TerrainMesas.WithMesa(worldX, worldZ, dune, desertWeight, out mesaRock);
             heightF = MathUtils.Lerp(heightF, dune, desertWeight);
         }
 
@@ -409,8 +412,8 @@ public static class TerrainGenerator
                 var worldZ = z + baseZ;
                 var i = (x << Chunk.SizeShift) | z;
 
-                var heightF = LandHeight(worldX, worldZ, out var biome, out var oceanWeight,
-                    out var desertWeight, out var forestHeight);
+                var heightF = LandHeightCore(worldX, worldZ, massifs: true, lonePeaks: true, knolls: true,
+                    out var biome, out var oceanWeight, out var desertWeight, out var forestHeight, out var mesaRock);
                 var volcano = WorldSeed.Profile == WorldGenProfile.Dynamic
                     ? VolcanoSites.At(worldX, worldZ) : default;
                 var calderaGuard = VolcanoShape.InGuard(volcano, worldX, worldZ);
@@ -568,6 +571,7 @@ public static class TerrainGenerator
                 // (heights[i], ravines included) so the far LOD's rock cap agrees.
                 if (BiomeTraits.ShowsBareRock(biome) && heights[i] >= MountainRockHeight)
                     soil = 0;
+                if (mesaRock && !oasis[i] && heights[i] >= waterLevel[i]) soil = 0;
                 // The entire accepted erg column owns its sand cover, including canyon cuts.
                 if (TerrainErg.IsCore(chunkX, chunkZ)) soil = Math.Max(soil, 1);
                 if (biome == Biome.Charred && VolcanoShape.InCrater(volcano, worldX, worldZ)) soil = 0;

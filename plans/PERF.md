@@ -244,6 +244,24 @@ spike of 1306 ms on a far teleport (once in three runs); `fluidTick` up to 18 ms
 `cloudPass` 16 ms CPU / 33 ms GPU. GC 20-45 gen0/s streaming, 4-11 settled; ~2x slower than the
 2026-09-11 snapshot (settled 9-10 ms), partly thermal.
 
+#### 2026-11-22 Dynamic desert mesas (headless)
+
+Release, seed 1337, four interleaved processes (master `c981b47c`, mesas, mesas, master).
+A probe warmed 25 origin columns, then directly computed 25 origin columns, 121 columns
+around the natural mesa and 49 columns around the existing dunes. Timed work was
+`TerrainGenerator.Compute` only, with no mesh, GL or voxel fill:
+
+| Dynamic area | Columns per process | Milliseconds (master / mesas / mesas / master) |
+|---|---:|---|
+| Origin | 25 | 28.4 / 12.4 / 9.9 / 28.1 |
+| Mesa | 121 | 219.0 / 105.6 / 94.2 / 274.2 |
+| Existing dunes | 49 | 27.4 / 36.5 / 33.0 / 120.2 |
+
+Legacy controls shifted too, and the timings varied enough to leave overhead inconclusive.
+The output comparison found 8,045 changed fine columns within the sampled mesa footprints.
+Sampled origin and existing dunes, all sampled Legacy cells, and sampled water levels and
+oasis flags matched. This checks locality on the measured windows.
+
 #### Worldgen and LOD (headless)
 
 Method: a temporary `Compute` probe, 64-column warm-up, median of 5 interleaved pairs in fresh
