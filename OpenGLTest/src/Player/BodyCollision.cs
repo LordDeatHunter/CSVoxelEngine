@@ -77,7 +77,7 @@ internal static class BodyCollision
 
     /// <summary>
     /// Whether the body box at <paramref name="eyePosition"/> overlaps a solid or collidesByHitbox
-    /// cell, or the solid part of a sink block below its soft layer (<see cref="SinkLayer"/>). Player body only: drops, slimes and falling blocks still see the full cell. The rule
+    /// cell, or the solid part of a sink block below its soft layer (<see cref="SinkLayer"/>). The loose bodies' sweep (<see cref="BoxSweep"/>) shares the tree-wood and hitbox shapes but still sees leaves, clouds and snow layers as full cells. The rule
     /// has no simulation state, so the server can judge a connected player's body
     /// (<see cref="PlayerBodyProbe"/>) by the very rule the client's own physics moves it under.
     /// An unloaded cell reads as air.

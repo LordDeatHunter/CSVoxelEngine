@@ -1,6 +1,7 @@
 {
   "name": "Crow",
-  // A pest that flies in flocks, swoops at players and lands to strut and caw (Crow, WildlifeConfig)
+  // A pest that flies in flocks, lands to strut and caw and only swoops at players once one is hurt (Crow, WildlifeConfig)
+  "attitude": "neutral",
   "hp": 8,
   "loot": "crow",
   "model": "assets/models/entity/crow.bbmodel"
