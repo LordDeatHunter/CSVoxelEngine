@@ -1,7 +1,7 @@
 {
   "name": "Sandworm",
   // The desert boss: a chain of segments sharing this one pool, summoned with a dragonfly wing (plans/SANDWORM.md)
-  "hp": 300,
+  "hp": 900,
   // The wiki lists a boss under its own Bosses heading on the mobs page (wiki/scripts/build-data.mjs); the game ignores this
   "boss": true,
   "loot": "sandworm",

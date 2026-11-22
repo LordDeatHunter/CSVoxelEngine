@@ -17,8 +17,9 @@ Nothing.
 ## Open
 
 - [ ] **`SW-1` · Play-tested balance** — P2, S.
-  Every number in `SandwormConfig` is a first guess from the scenario (300 hp, 30 chomp damage, the dash turn rate and
-  speed, the telegraph range, how long it stays exposed). Play a few fights with iron gear and retune.
+  Every number in `SandwormConfig` is a first guess (900 hp and the plated body, 40 chomp damage, the spit, the dive
+  shockwave and the enrage of plans/PROGRESSION.md PR-10, the dash turn rate and speed, the telegraph range, how long it
+  stays exposed). Play a few fights with iron gear and retune.
 - [ ] **`SW-2` · A real death** — P3, S.
   The worm only shrinks and sinks. A collapse (segments falling in turn, a long sand burst) would sell the kill.
 - [ ] **`SW-3` · Body on the wire** — P3, M.

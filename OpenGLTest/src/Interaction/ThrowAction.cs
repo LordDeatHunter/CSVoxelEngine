@@ -41,9 +41,10 @@ internal sealed class ThrowAction
 
     internal ThrowAction(World world, ChunkManager chunkManager, DropManager dropManager, GoblinManager? goblins,
         HellMobManager? hellMobs, CaveMobManager? caveMobs, SkeletonManager? skeletons, SkeletonKingManager? kings,
-        List<Mob> mobs, List<ThrownProjectile> projectiles, bool clientMode)
+        SandwormManager? sandworms, List<Mob> mobs, List<ThrownProjectile> projectiles, bool clientMode)
     {
         _kings = kings;
+        _sandworms = sandworms;
         _hellMobs = hellMobs;
         _caveMobs = caveMobs;
         _skeletons = skeletons;
@@ -69,8 +70,8 @@ internal sealed class ThrowAction
 
     /// <summary>Rebuilds the projectile list (<c>_projectiles</c>) from the player's throws, the
     /// goblins' stones, the hell casters' fire bolts, the shardlings' crystal shards, the spiders' webs, the scorpions'
-    /// spat venom, the ashcallers' and the Magma Elemental's magma bolts, the skeletons' arrows and the Skeleton Kings'
-    /// bones, with indexed loops so a frame allocates no enumerator. A client's managers fly none of those: it draws its
+    /// spat venom, the ashcallers' and the Magma Elemental's magma bolts, the skeletons' arrows, the Skeleton Kings'
+    /// bones and the sandworm's spat sand, with indexed loops so a frame allocates no enumerator. A client's managers fly none of those: it draws its
     /// own throws and the server's projectiles instead (<see cref="Networking.Client.ClientMirror.Projectiles"/>).</summary>
     internal void RefreshProjectiles()
     {
@@ -88,7 +89,10 @@ internal sealed class ThrowAction
         }
         if (_skeletons != null) AddProjectiles(_skeletons.Arrows);
         if (_kings != null) AddProjectiles(_kings.Bones);
+        if (_sandworms != null) AddProjectiles(_sandworms.Spits);
     }
+
+    private readonly SandwormManager? _sandworms;
 
     private void AddProjectiles(IReadOnlyList<ThrownProjectile> flying)
     {

@@ -354,8 +354,9 @@ public static class NetFraming
     /// cast record whether a faucet pours it, and <see cref="NetIntentKind.SelectMetal"/> picks a smeltery's metal.
     /// 78: each kiln record ends with its carburizer (blooms, coke, finished steel blooms, progress, heat).
     /// 79: the Skeleton King has five attack variants (slam, volley, summon, eruption, rain), so its attack count's
-    /// remainder names one of five; an older client would play the wrong clip.</summary>
-    public const int ProtocolVersion = 79;
+    /// remainder names one of five; an older client would play the wrong clip.
+    /// 80: the sandworm's spit phase (<see cref="Entities.Sandworms.SandwormPhase.Spit"/>) in its phase field.</summary>
+    public const int ProtocolVersion = 80;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

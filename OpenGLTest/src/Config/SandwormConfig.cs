@@ -105,7 +105,7 @@ public static class SandwormConfig
     // --- Contact ---
 
     /// <summary>Damage of the head's chomp as it breaches and flies.</summary>
-    public const int ChompDamage = 30;
+    public const int ChompDamage = 40;
 
     /// <summary>Upward launch the chomp gives its victim.</summary>
     public const float ChompLift = 11f;
@@ -187,7 +187,36 @@ public static class SandwormConfig
     public const float HeadRadiusBlocks = 1.5f;
 
     /// <summary>The share of a blow's damage that lands when it hits the body or tail instead of the head.</summary>
-    public const float BodyDamageShare = 0.6f;
+    public const float BodyDamageShare = 0.15f;
+
+    // --- plans/PROGRESSION.md PR-10: the worm past the tower. First guesses. ---
+    /// <summary>The sand spit: from a dig at a target at least SpitMinRange off, with its cooldown over, the head
+    /// surfaces to SpitHeadHeight over the sand, waits SpitWindupSeconds, lobs SpitBlasts sand blasts SpitIntervalSeconds
+    /// apart at SpitSpeed, and digs again. A blast deals SpitDamage and slows the target.</summary>
+    public const float SpitMinRange = 14f;
+    public const float SpitHeadHeight = 1.5f;
+    public const float SpitWindupSeconds = 0.6f;
+    public const float SpitIntervalSeconds = 0.35f;
+    public const int SpitBlasts = 3;
+    public const float SpitSpeed = 20f;
+    public const int SpitDamage = 14;
+    public const float SpitSlowScale = 0.6f;
+    public const float SpitCooldownSeconds = 9f;
+
+    /// <summary>The dive shockwave: where the diving head goes back under, every target on the ground within
+    /// DiveShockRadius (and DiveShockHeight over the sand) takes DiveShockDamage and is thrown out; a jump dodges it.</summary>
+    public const float DiveShockRadius = 6f;
+    public const float DiveShockHeight = 2.2f;
+    public const int DiveShockDamage = 25;
+    public const float DiveShockKnockback = 8f;
+
+    /// <summary>Under this health share the worm is enraged: a dive breaches again at once at the target, and its dash
+    /// turns EnrageTurnFactor times faster.</summary>
+    public const float EnrageShare = 0.5f;
+    public const float EnrageTurnFactor = 1.7f;
+
+    /// <summary>sRGB of the sparks a deflected blow throws off a body plate.</summary>
+    public static readonly System.Numerics.Vector3 DeflectSparkColor = new(1f, 0.85f, 0.45f);
 
     /// <summary>The worm hunts a target only within this horizontal distance.</summary>
     public const float HuntRadiusBlocks = 96f;

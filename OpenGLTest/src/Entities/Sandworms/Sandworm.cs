@@ -47,6 +47,9 @@ public sealed class Sandworm : Mob
     /// <summary>The brain driving the head.</summary>
     public SandwormBrain Brain { get; }
 
+    /// <summary>Where the last blow a plated body segment deflected landed, until the looks take it (cosmetic).</summary>
+    public Vector3? LastDeflect { get; set; }
+
     /// <summary>The current phase (the server's, on a client mirror).</summary>
     public SandwormPhase Phase => _mirror ? _mirrorPhase : Brain.Phase;
 
@@ -237,8 +240,11 @@ public sealed class Sandworm : Mob
     /// <inheritdoc />
     public override int ScaleDamage(int amount, Vector3 from)
     {
+        // The head and the tail take the blow whole; every plated body segment between them deflects most of it
         var index = NearestExposed(from);
-        return index <= 0 ? amount : Math.Max(1, (int)MathF.Round(amount * SandwormConfig.BodyDamageShare));
+        if (index <= 0 || index == Chain.Count - 1) return amount;
+        LastDeflect = Chain[index];
+        return Math.Max(1, (int)MathF.Round(amount * SandwormConfig.BodyDamageShare));
     }
 
     private int NearestExposed(Vector3 from)

@@ -154,6 +154,8 @@ replaced entry from its `SPRITES` list with the replacement.
 - [ ] **Steel** — `items/steel_bloom.png`, the finished parts `items/steel_pickaxe_head.png`, `_axe_head`, `_sword_head`,
   `_cap`, `_tunic`, `_pants`, `_boots`, `_gloves`, the tools `steel_pickaxe.png`, `_axe`, `_sword`, and the glowing hot
   parts `items/hot_steel_<part>.png` (iron's, recolored blue-gray and ember-red).
+- [ ] **Sandworm uniques** — `items/wormscale_tunic.png` (the bronze tunic in sandy brown scale) and
+  `items/fang_dagger.png` (the copper dagger in bone ivory).
 
 ## Blocks
 
