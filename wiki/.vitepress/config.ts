@@ -23,6 +23,7 @@ export default defineConfig({
           { text: 'Trees', link: '/game/reference/trees' }
         ] },
         { text: 'Systems', items: [
+          { text: 'Metals and progression', link: '/game/progression' },
           { text: 'Recipes', link: '/game/reference/crafting' },
           { text: 'Structures', link: '/game/structures/' },
           { text: 'Magic', link: '/game/reference/magic' },

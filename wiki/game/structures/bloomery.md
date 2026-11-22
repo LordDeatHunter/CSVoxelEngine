@@ -13,6 +13,7 @@ title: "Bloomery"
 | Size | 2×2×2 |
 | Ore capacity | 4 units |
 | Fuel capacity | 4 units |
+| Burns | [Coke](/game/items/coke) only |
 
 ## How to build
 
@@ -20,7 +21,7 @@ Craft the bricks, stack them into a 2×2×2 cube and right-click a front face wi
 
 ## Smelting
 
-Right-click crushed iron and fuel into it: the ore piles up in the open throat on top of the stack and the fuel beds
+Right-click crushed iron and coke (it burns nothing else) into it: the ore piles up in the open throat on top of the stack and the fuel beds
 down on the hearth inside the tapping arch in front. Light it with a firestarter. The fire cools on its own; to keep it
 hot, set a [Bellows](/game/blocks/bellows) against one of the two clay nozzles low on the side walls (the tuyeres) and
 land on it (it gives under you, sinking to half a block, and swells back when you step off): every landing blows the fire, the more the farther you fell, and throws a burst of sparks out of the

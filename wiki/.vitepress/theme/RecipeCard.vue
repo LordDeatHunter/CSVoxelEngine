@@ -15,10 +15,13 @@ const STATIONS: Record<string, { label: string; block?: string }> = {
   craft: { label: 'Crafting' },
   cook: { label: 'Campfire', block: 'branch_pile' },
   crush: { label: 'Quern', block: 'quern' },
+  bake: { label: 'Kiln bake chamber', block: 'mud_brick_kiln' },
   melt: { label: 'Kiln', block: 'mud_brick_kiln' },
   cast: { label: 'Casting', block: 'casting_basin' },
   alloy: { label: 'Alloy furnace', block: 'alloy_furnace' },
-  forge: { label: 'Anvil', block: 'anvil' }
+  forge: { label: 'Anvil', block: 'anvil' },
+  carburize: { label: 'Alloy furnace', block: 'alloy_furnace' },
+  quench: { label: 'Water', block: 'water' }
 }
 const station = computed(() => STATIONS[props.kind] ?? { label: props.kind })
 
@@ -30,6 +33,7 @@ const inputs = computed<Slot[]>(() => {
     case 'cast': return [{ target: r.inputs[0] }, { target: r.inputs[1], ml: r.ml }]
     case 'alloy': return r.parts.map((p: any) => ({ target: `fluid/${p.fluid}`, ml: p.ml }))
     case 'forge': return [{ target: r.inputs[0], count: r.metalCount }]
+    case 'carburize': return r.inputs.map((t: string) => ({ target: t, count: 1 }))
     default: return [{ target: r.inputs[0] }]
   }
 })
@@ -45,7 +49,8 @@ const output = computed<Slot | null>(() => {
 const detail = computed(() => {
   const r = recipe.value
   if (!r) return ''
-  if (props.kind === 'cook') return `${r.seconds} s`
+  if (props.kind === 'cook' || props.kind === 'bake') return `${r.seconds} s`
+  if (props.kind === 'carburize') return `${r.seconds} s in the heat band`
   if (props.kind === 'cast') return `${r.seconds} s cooling`
   if (props.kind === 'alloy') return 'full set'
   if (props.kind === 'forge') return `${r.hits} hits`
@@ -106,6 +111,9 @@ onMounted(async () => {
 .rc[data-kind='cast'] { --accent: #4f8fe0; }
 .rc[data-kind='alloy'] { --accent: #a65fd6; }
 .rc[data-kind='forge'] { --accent: #7a8ea3; }
+.rc[data-kind='bake'] { --accent: #c9633a; }
+.rc[data-kind='carburize'] { --accent: #5d6b7a; }
+.rc[data-kind='quench'] { --accent: #3fa7c9; }
 .rc-head {
   display: flex; justify-content: space-between; align-items: center; padding: 5px 12px;
   font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;

@@ -40,10 +40,21 @@ with the best treasure on the roof.
 
 The altar stands in the middle of the roof. Right-click it once every floor door is open and
 the ritual begins: a few seconds later the Skeleton King rises on top of it. The king is a boss with a health bar, three
-phases and a temper that gets worse as it weakens; it slams the roof, fires volleys and calls skeletons to its side. It will
-not stray far from its altar, and if everyone leaves it alone for a while it heals.
+phases and a temper that gets worse as it weakens. It will not stray far from its altar, and if everyone leaves it alone
+for a while it heals. It is meant to be beaten in bronze by a player who reads its attacks (see
+[Metals and progression](/game/progression)):
 
-The king always drops one unique: the [Bone-breaker Blade](/game/items/bone_breaker_blade), the
+- **Slam**: a ring on the roof shows how far the shockwave will reach while the king winds up. Be in the air when it lands
+  and it misses you; the bone shards it throws still fly.
+- **Volleys** of bones from a distance, more often as it weakens.
+- **Summons** (from the second phase): it calls skeletons to its side, and while any of them lives a bone-white **ward**
+  halves the damage it takes. Kill the skeletons first.
+- **Bone eruption** (from the second phase): a crack runs along the roof toward you, and a line of bone spikes bursts up
+  behind it a moment later, throwing you into the air. Step out of its path.
+- **Bone rain** (third phase): circles marked on the roof, and a second later bones fall on each of them.
+
+The king always drops the [Bone-breaker Blade](/game/items/bone_breaker_blade), a quick slicing blade whose shards stick
+in the ground as bone spikes that hurt any mob walking through them. Half the time it adds the
 [Bone Charm](/game/items/bone_charm) or the [Crystal Staff](/game/items/crystal_staff), together with bones, iron blooms,
 bronze ingots and sometimes a scroll or a mana draught.
 
