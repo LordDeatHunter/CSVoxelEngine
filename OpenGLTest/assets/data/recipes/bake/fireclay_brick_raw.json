@@ -1,0 +1,7 @@
+{
+  // A raw fire brick fired hard in a lit kiln's bake chamber.
+  "input": "item/fireclay_brick_raw",
+  "result": "item/fire_brick",
+  "count": 1,
+  "cookSeconds": 8
+}

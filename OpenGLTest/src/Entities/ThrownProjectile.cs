@@ -16,6 +16,11 @@ public sealed class ThrownProjectile
     public const float Gravity = BodyMotion.Gravity;
 
     public ushort ItemId { get; }
+
+    /// <summary>The <c>PlayerContext.PlayerId</c> of the multiplayer player who threw it, or 0 (a mob's missile, a
+    /// singleplayer throw): the server sends it with the projectile so the thrower's client, which draws its own copy,
+    /// skips the server's.</summary>
+    public int ThrowerId { get; init; }
     public Vector3 Position { get; private set; }
     /// <summary>Where the projectile was launched from: a mob it hits is shoved away from here.</summary>
     public Vector3 Origin { get; }
@@ -123,6 +128,16 @@ public sealed class ThrownProjectile
         Charge01 = MathUtils.Clamp01(charge01);
         _gravityScale = MathF.Max(0f, gravityScale);
         _lifeSeconds = lifeSeconds;
+    }
+
+    /// <summary>A client's mirror of a server projectile takes the newest snapshot's position and velocity and flies on
+    /// from there until the next one; its flight clock restarts, since only the server's ends it.</summary>
+    internal void MirrorSetState(Vector3 position, Vector3 velocity)
+    {
+        Position = position;
+        _velocity = velocity;
+        _age = 0f;
+        Landed = false;
     }
 
     public static float ChargeFactor(float charge01) =>

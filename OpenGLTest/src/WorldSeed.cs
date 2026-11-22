@@ -7,6 +7,7 @@ using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Hell;
+using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
@@ -104,10 +105,14 @@ public static class WorldSeed
 
         TerrainNoise.Reseed();
         NoiseCaves.Reseed();
+        OceanFormations.Reseed();
+        OceanFlora.Reseed();
+        OceanSediments.Reseed();
         CoalGenerator.Reseed();
         MalachiteGenerator.Reseed();
         HematiteGenerator.Reseed();
         TinGenerator.Reseed();
+        LayeredOres.Reseed();
         RockSaltGenerator.Reseed();
         VulcaniteGenerator.Reseed();
         BarrierGenerator.Reseed();

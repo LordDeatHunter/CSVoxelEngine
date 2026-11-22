@@ -27,6 +27,13 @@ public static class StatusEffectConfig
     /// alpha of the world shader's <c>uStatusTint</c>; under the hit flash, so a hit still reads.</summary>
     public const float MobTintStrength = 0.45f;
 
+    /// <summary>The mix weight of an elite mob's trait tint (RegionDanger), lighter than an effect's, and the linear
+    /// colors of the armored, swift and venomous traits.</summary>
+    public const float EliteTintStrength = 0.3f;
+    public static readonly System.Numerics.Vector3 EliteArmoredTint = new(0.35f, 0.38f, 0.45f);
+    public static readonly System.Numerics.Vector3 EliteSwiftTint = new(0.9f, 0.85f, 0.4f);
+    public static readonly System.Numerics.Vector3 EliteVenomousTint = new(0.25f, 0.8f, 0.2f);
+
     /// <summary>The most affected mobs, nearest to the eye first, that emit effect particles in one
     /// frame, so a crowd never floods the particle pool.</summary>
     public const int MaxParticleEmitters = 16;

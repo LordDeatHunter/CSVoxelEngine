@@ -35,8 +35,9 @@ namespace VoxelEngine.DevStudio;
 /// A goblin, a hell, sky or tower mob or a slime is previewed as the real <see cref="RiggedMob"/> (<see cref="Goblin"/>,
 /// <see cref="Hellbrute"/>, <see cref="Cinderwitch"/>, <see cref="Galeraptor"/>, <see cref="Cloudgolem"/>,
 /// <see cref="Skeleton"/>, the <see cref="SkeletonKing"/> unbound, its modes reading IDLE WALK SLAM VOLLEY
-/// SUMMON HURT DEATH SPAWN, the cave mobs <see cref="Shardling"/>, <see cref="Sporeling"/> and
-/// <see cref="Magmaborn"/> at tier 0, reading IDLE WALK THROW (or MELEE) HURT DEATH SPAWN) or
+/// SUMMON HURT DEATH SPAWN, the cave mobs <see cref="Shardling"/>, <see cref="Sporeling"/>, <see cref="Magmaborn"/>
+/// and the volcano dungeon's <see cref="CinderKnight"/> and <see cref="Ashcaller"/> at tier 0, reading IDLE WALK THROW
+/// (or MELEE) HURT DEATH SPAWN, and its boss <see cref="MagmaElemental"/>, reading its own clips) or
 /// <see cref="Slime"/> object, driven
 /// the way a client drives a mob it does not simulate (<see cref="Mob.AnimateMirror"/>), so everything the
 /// game layers on top of the clips shows up here too: the spawn pop, the hit recoil and flash (and the
@@ -137,11 +138,18 @@ public sealed class EntityPreviewState : IPreviewDriver
 
     private float RestFor(float seconds) => Replay ? seconds : float.MaxValue / 4f;
 
-    /// <summary>True for idle, walk, fly and a variant mode: no start or end of their own, so a clock wraps them.</summary>
+    /// <summary>True for idle, walk, fly, an animal's sleep and a variant mode: no start or end of their own, so a
+    /// clock wraps them.</summary>
     public bool IsContinuous =>
         _variantModes
         || string.Equals(Mode, EntityAnimator.IdleClip, StringComparison.OrdinalIgnoreCase)
-        || IsLocomotion(Mode);
+        || IsLocomotion(Mode)
+        || IsSleep;
+
+    // An animal's sleep mode: the preview puts the real animal to sleep as a client's mirror is told to, so it
+    // lies down and breathes exactly as in the game, rather than playing the clip as a one-shot
+    private bool IsSleep =>
+        _rigged is Animal && string.Equals(Mode, Animal.SleepClip, StringComparison.OrdinalIgnoreCase);
 
     // The moving clips (a walker's walk, a flyer's fly), which the preview plays by moving the mob at the
     // clip's reference speed
@@ -347,6 +355,8 @@ public sealed class EntityPreviewState : IPreviewDriver
         var center = crawler != null ? new Vector3(0f, crawler.BodyHalfHeight, 0f) : Vector3.Zero;
         var along = crawler != null ? -Animator.WalkReferenceSpeed : Animator.WalkReferenceSpeed;
         mob.NetworkSetState(center, 0f, mob.Health, walking ? new Vector3(0f, 0f, along) : Vector3.Zero);
+        if (mob is Animal animal)
+            animal.MirrorNetPosture((byte)(IsSleep ? animal.NetPosture | Animal.AsleepBit : animal.NetPosture & ~Animal.AsleepBit));
 
         if (string.Equals(Mode, DeathMode, StringComparison.OrdinalIgnoreCase))
         {
@@ -373,7 +383,7 @@ public sealed class EntityPreviewState : IPreviewDriver
         {
             HurtPulse(mob, dt);
         }
-        else if (!walking && !string.Equals(Mode, EntityAnimator.IdleClip, StringComparison.OrdinalIgnoreCase))
+        else if (!walking && !IsSleep && !string.Equals(Mode, EntityAnimator.IdleClip, StringComparison.OrdinalIgnoreCase))
         {
             // A one-shot (throw, melee): the rest only counts down between plays, so each play ends,
             // rests RestBetweenPlays, then starts again (the first starts at once).
@@ -545,6 +555,12 @@ public sealed class EntityPreviewState : IPreviewDriver
             return new Sporeling(type, Vector3.Zero, tier: 0, spawnIn);
         if (string.Equals(type.Name, Magmaborn.EntityName, StringComparison.OrdinalIgnoreCase))
             return new Magmaborn(type, Vector3.Zero, tier: 0, spawnIn);
+        if (string.Equals(type.Name, CinderKnight.EntityName, StringComparison.OrdinalIgnoreCase))
+            return new CinderKnight(type, Vector3.Zero, tier: 0, spawnIn);
+        if (string.Equals(type.Name, Ashcaller.EntityName, StringComparison.OrdinalIgnoreCase))
+            return new Ashcaller(type, Vector3.Zero, tier: 0, spawnIn);
+        if (string.Equals(type.Name, MagmaElemental.EntityName, StringComparison.OrdinalIgnoreCase))
+            return new MagmaElemental(type, Vector3.Zero, tier: 0);
         if (Spider.BodySizeOf(type.Name) > 0f)
             return new Spider(type, Vector3.Zero, tier: 0,
                 string.Equals(type.Name, Spider.BroodmotherEntityName, StringComparison.OrdinalIgnoreCase), spawnIn);

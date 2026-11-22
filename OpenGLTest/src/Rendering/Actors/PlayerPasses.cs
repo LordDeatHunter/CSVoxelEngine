@@ -292,8 +292,9 @@ internal sealed class PlayerPasses : IDisposable
         _owner.BindWorldTextures();
         if (!_owner.ItemMeshes.TryGetShape(type.Id, out var mesh, out var texture, frame)) return false;
 
-        _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
+        // Bound first: SetDrawUniforms reads the unit-0 texture to decide whether the draw glows
         Units.BindUnit(0, TextureTarget.Texture2DArray, texture);
+        _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
         mesh.Render();
         return true;
     }

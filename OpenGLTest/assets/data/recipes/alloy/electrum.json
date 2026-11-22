@@ -1,0 +1,8 @@
+{
+  // Electrum: 400 ml gold + 400 ml silver = 800 ml in the alloy furnace (the smeltery).
+  "result": "electrum",
+  "parts": [
+    { "fluid": "gold", "ml": 400 },
+    { "fluid": "silver", "ml": 400 }
+  ]
+}

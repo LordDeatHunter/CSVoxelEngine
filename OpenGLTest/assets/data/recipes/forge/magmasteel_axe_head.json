@@ -1,0 +1,8 @@
+{
+  // A axe head, drawn out of magmasteel ingots on the anvil; hafted in recipes/magmasteel_axe.json.
+  "input": "item/magmasteel_ingot",
+  "inputCount": 3,
+  "result": "item/magmasteel_axe_head",
+  "count": 1,
+  "hits": 5
+}

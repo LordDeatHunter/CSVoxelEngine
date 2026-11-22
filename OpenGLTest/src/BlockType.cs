@@ -158,6 +158,8 @@ public sealed record BlockType
     internal static bool[] FlammableById = new bool[256];
     internal static ushort[] FreezesToById = new ushort[256];
     internal static ushort[] MeltsToById = new ushort[256];
+    // The fluid a submerged plant's cell holds (kelp in water); zero for every other block
+    internal static ushort[] SubmergedInById = new ushort[256];
 
     // Blocks no gameplay path may remove (IsUnbreakable); only Chunk.CollapseWriteAt replaces one
     internal static bool[] UnbreakableById = new bool[256];
@@ -338,6 +340,13 @@ public sealed record BlockType
     /// </summary>
     public TileMaterial? Material { get; init; }
 
+    /// <summary>
+    /// How strongly the block's textures glow on their own, and on which tiles, or null for a block
+    /// that does not glow. Like <see cref="Material"/> the renderer never reads it per block:
+    /// <see cref="TileMaterials"/> folds it into the per-tile table at bake time.
+    /// </summary>
+    public BlockEmissive? Emissive { get; init; }
+
     /// <summary>Light this block emits, 0-15.</summary>
     public byte LightEmission { get; init; }
 
@@ -411,6 +420,11 @@ public sealed record BlockType
     /// <summary>Whether this block is a bloomery's bellows (its <c>bellows</c> flag): a body landing on it beside a
     /// lit bloomery's tuyere heats that bloomery (<see cref="Simulation.Smithing.BloomeryManager.PressBellows"/>).</summary>
     public bool IsBellows { get; init; }
+
+    /// <summary>Whether this block is a smeltery's faucet (its <c>faucet</c> flag): set against an alloy furnace, a
+    /// right-click pours the furnace's picked metal into the cast mold under it
+    /// (<see cref="Interaction.SmelteryInteractions"/>).</summary>
+    public bool IsFaucet { get; init; }
 
     /// <summary>The chest profile of this block (its <c>chest</c> object), or null when it is not a chest. A chest is a
     /// block entity: it holds stacks, spills them when it breaks and, for a ruin chest, rolls its loot on first use.</summary>
@@ -635,6 +649,10 @@ public sealed record BlockType
     /// 0 when it never melts.</summary>
     public ushort MeltsToId { get; internal set; }
 
+    /// <summary>Fluid this block stands inside, whose source its cell counts as and its removal leaves
+    /// behind (<see cref="HoldsFluid"/>); 0 for a block that holds none.</summary>
+    public ushort SubmergedInId { get; internal set; }
+
     /// <summary>What happens when the block is destroyed.</summary>
     public BlockBreakAction OnBreak { get; init; } = BlockBreakAction.Drop;
 
@@ -675,9 +693,7 @@ public sealed record BlockType
         foreach (var type in ById)
         {
             if (type is not { Cutout: true }) continue;
-            if (type.BakedModel is { } model)
-                foreach (var quad in model.Quads) tiles.Add(quad.Tile);
-            foreach (var tile in type.FaceTiles) tiles.Add(tile);
+            tiles.UnionWith(type.WornTiles());
         }
 
         // An overlay is alpha-tested wherever it is drawn, and a cutout block's replacement tile
@@ -690,6 +706,15 @@ public sealed record BlockType
                     tiles.Add(bt.Tinted[f]);
         }
         return [.. tiles];
+    }
+
+    /// <summary>Every atlas tile the block is drawn with: its baked model's quads and its face tiles
+    /// (a model block's are not all among its <see cref="FaceTiles"/>). May repeat a tile.</summary>
+    public IEnumerable<ushort> WornTiles()
+    {
+        if (BakedModel is { } model)
+            foreach (var quad in model.Quads) yield return quad.Tile;
+        foreach (var tile in FaceTiles) yield return tile;
     }
 
     /// <summary>Tile of the +Y face; shorthand the procedural emitters read.</summary>
@@ -802,6 +827,15 @@ public sealed record BlockType
     /// <summary>Whether a block id is a flowing fluid; see <see cref="IsFluid"/>.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsFluid(ushort blockId) => FluidById[blockId];
+
+    /// <summary>
+    /// Whether the cell of this block is full of fluid: a fluid itself, or a submerged plant
+    /// (<see cref="SubmergedInId"/>, kelp), which stands in a source of its fluid. The questions
+    /// "is this cell water to swim, see and mesh through" ask this; the fluid simulation and every
+    /// rule about flowing levels still ask <see cref="IsFluid(ushort)"/>, since a plant has no level.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool HoldsFluid(ushort blockId) => FluidById[blockId] || SubmergedInById[blockId] != 0;
 
     /// <summary>Whether no gameplay path may remove or overwrite the block (its <c>unbreakable</c>
     /// JSON flag): mining, creative, blasts, buckets, placement and status or spell block actions

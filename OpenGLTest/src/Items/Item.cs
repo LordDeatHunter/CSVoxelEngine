@@ -148,6 +148,15 @@ public abstract class Item
     /// <summary>Multiplier on the launch speed of a thrown copy (1 = the shared throw speed).</summary>
     public float ThrowSpeedScale { get; internal init; } = 1f;
 
+    /// <summary>How strongly the item's sprite (or held model) glows in the world; 0 for one that does not.
+    /// <see cref="VoxelEngine.Graphics.ItemMeshCache"/> registers its textures with
+    /// <see cref="VoxelEngine.Rendering.EmissiveTextures"/>.</summary>
+    public float Emissive { get; internal init; }
+
+    /// <summary>The sprite's emissive mask (red channel, laid out like the sprite and its frames), or null
+    /// for a glowing item whose whole sprite glows.</summary>
+    public string? EmissiveMaskPath { get; internal init; }
+
     /// <summary>Whether a thrown copy stays stuck where it lands (terrain or a mob) rather than becoming a loose drop.</summary>
     public bool ThrowSticks { get; internal init; }
 
@@ -318,6 +327,8 @@ public abstract class Item
         HeldModel = spec.HeldModel;
         ThrowChargeNeeded = spec.ThrowChargeNeeded;
         ThrowSpeedScale = spec.ThrowSpeedScale;
+        Emissive = spec.Emissive;
+        EmissiveMaskPath = spec.EmissiveMaskPath;
         ThrowSticks = spec.ThrowSticks;
         Rarity = spec.Rarity;
     }

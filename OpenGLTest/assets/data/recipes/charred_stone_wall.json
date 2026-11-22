@@ -1,0 +1,7 @@
+{
+  "result": "block/charred_stone_wall",
+  "count": 6,
+  "ingredients": [
+    { "item": "block/charred_stone", "count": 6 }
+  ]
+}

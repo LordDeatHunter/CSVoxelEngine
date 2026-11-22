@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
 
@@ -14,8 +15,11 @@ namespace VoxelEngine.Entities.TowerMobs;
 /// leashed to its <see cref="Home"/> on the tower roof: past the leash it walks home (<see cref="HomeMove"/>), and
 /// knocked well past it or off the roof it is put back (<see cref="EnforceLeash"/>). With no target engaged for
 /// <see cref="MobConfig.SkeletonKingResetSeconds"/> a hurt king heals to full and starts the fight over. Not
-/// difficulty-scaled: its pool is its kind's, so a client mirror's boss bar reads the same share. Three attack clips
-/// share the replicated attack count by remainder (slam, volley, summon). Main thread only.
+/// difficulty-scaled: its pool is its kind's, so a client mirror's boss bar reads the same share. Five attack variants
+/// share the replicated attack count by remainder (slam, volley, summon, eruption on the volley clip, rain on the
+/// summon clip). From phase 2 it is <see cref="Warded"/> while its skeletons live, and it sends out bone eruptions
+/// (<see cref="Eruptions"/>); in phase 3 bone rains (<see cref="Rains"/>); a client's mirror runs both from its own
+/// clip events for their looks. Main thread only.
 /// </summary>
 public sealed class SkeletonKing : RealmMob
 {
@@ -49,6 +53,15 @@ public sealed class SkeletonKing : RealmMob
     /// <summary>The attack variant of the summon.</summary>
     public const int SummonVariant = 2;
 
+    /// <summary>The attack variant of the bone eruption (the volley clip; its release sends the line out).</summary>
+    public const int EruptionVariant = 3;
+
+    /// <summary>The attack variant of the bone rain (the summon clip; its summon event marks the spots).</summary>
+    public const int RainVariant = 4;
+
+    private readonly List<BoneEruption> _eruptions = [];
+    private readonly List<BoneRain> _rains = [];
+
     private Vector3 _aim;
     private float _unengaged;
     private readonly BoneBurst _burst = new();
@@ -76,6 +89,20 @@ public sealed class SkeletonKing : RealmMob
 
     /// <summary>The fight's phase, 1..3 (a mirror holds the server's).</summary>
     public int Phase => Brain.Phase;
+
+    /// <summary>Whether its summoned skeletons ward it (phase 2 on, while one lives; set by the manager): it takes
+    /// <see cref="MobConfig.SkeletonKingWardDamageShare"/> of a blow.</summary>
+    public bool Warded { get; internal set; }
+
+    /// <summary>The bone eruptions running.</summary>
+    public IReadOnlyList<BoneEruption> Eruptions => _eruptions;
+
+    /// <summary>The bone rains marked or falling.</summary>
+    public IReadOnlyList<BoneRain> Rains => _rains;
+
+    /// <inheritdoc />
+    public override int ScaleDamage(int amount, Vector3 from) =>
+        Warded ? (int)MathF.Ceiling(amount * MobConfig.SkeletonKingWardDamageShare) : amount;
 
     /// <inheritdoc />
     public override bool IsBoss => true;
@@ -108,13 +135,13 @@ public sealed class SkeletonKing : RealmMob
     public override string AttackClip => SlamClip;
 
     /// <inheritdoc />
-    protected override int AttackVariants => 3;
+    protected override int AttackVariants => 5;
 
     /// <inheritdoc />
     protected override string AttackClipOf(int variant) => variant switch
     {
-        VolleyVariant => VolleyClip,
-        SummonVariant => SummonClip,
+        VolleyVariant or EruptionVariant => VolleyClip,
+        SummonVariant or RainVariant => SummonClip,
         _ => SlamClip,
     };
 
@@ -180,6 +207,7 @@ public sealed class SkeletonKing : RealmMob
     {
         Brain.Tick(scaledDelta);
         _burst.Tick(scaledDelta);
+        TickHazards(scaledDelta);
         _unengaged += scaledDelta;
         if (_unengaged < MobConfig.SkeletonKingResetSeconds || Health >= MaxHealth) return;
 
@@ -209,6 +237,14 @@ public sealed class SkeletonKing : RealmMob
                 return Vector3.Zero;
             case SkeletonKingAttack.Summon:
                 StartAttack(SummonVariant);
+                return Vector3.Zero;
+            case SkeletonKingAttack.Eruption:
+                // Squared up to the target the moment it starts, so the line runs at it
+                Facing = YawOf(target.Eye - Position);
+                StartAttack(EruptionVariant);
+                return Vector3.Zero;
+            case SkeletonKingAttack.Rain:
+                StartAttack(RainVariant);
                 return Vector3.Zero;
             default:
                 // Already in reach with the slam cooling down: hold ground instead of walking into the target
@@ -245,7 +281,7 @@ public sealed class SkeletonKing : RealmMob
     /// </summary>
     public bool TryTakeBurstBone(out Vector3 origin, out Vector3 aim)
     {
-        if (Animation.ConsumeEvent(ReleaseEvent))
+        if (Animation.ConsumeEvent(ReleaseEvent) && !StartHazard())
             _burst.Start(MobConfig.SkeletonKingBurstBones + (Brain.IsEnraged ? MobConfig.SkeletonKingBurstEnrageExtraBones : 0),
                 MobConfig.SkeletonKingBurstSeconds);
         origin = VolleyOrigin;
@@ -264,10 +300,59 @@ public sealed class SkeletonKing : RealmMob
         base.AnimateMirror(deltaTime);
         // A mirror never lands the slam (the server bills it), but its club still strikes the ground: the heave plays
         if (Animation.ConsumeEvent(ImpactEvent)) _slamLanded = SlamPoint;
+        // Its eruptions and rains run from its own clip events, for their looks only
+        if (Animation.ConsumeEvent(ReleaseEvent) | Animation.ConsumeEvent(SummonEvent)) StartHazard();
+        TickHazards(deltaTime);
     }
 
-    /// <summary>True once per summon, at the summon clip's summon event; the manager raises the skeletons.</summary>
-    public bool TryTakeSummon() => Animation.ConsumeEvent(SummonEvent);
+    /// <summary>True once per summon, at the summon clip's summon event; the manager raises the skeletons. The rain's
+    /// summon event marks its spots instead (<see cref="Rains"/>).</summary>
+    public bool TryTakeSummon() => Animation.ConsumeEvent(SummonEvent) && !StartHazard();
+
+    // At a release or summon event: an eruption or rain variant starts its hazard (and the event is spent on it);
+    // false for the volley and the summon, whose events the manager lands as before
+    private bool StartHazard()
+    {
+        switch (CurrentVariant)
+        {
+            case EruptionVariant:
+                var flat = new Vector3(Forward.X, 0f, Forward.Z);
+                _eruptions.Add(new BoneEruption(Feet, flat.LengthSquared() > 1e-6f ? Vector3.Normalize(flat) : Vector3.UnitX));
+                return true;
+            case RainVariant:
+                _rains.Add(new BoneRain(Home.Feet, AttackCount));
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private readonly List<Vector3> _scratchCracks = [];
+    private readonly List<Vector3> _scratchBursts = [];
+
+    /// <summary>The points of every eruption that cracked and burst this step, and whether a rain fell, for the
+    /// manager (the damage) and the looks; filled by the king's own tick.</summary>
+    public IReadOnlyList<Vector3> NewCracks => _scratchCracks;
+
+    /// <inheritdoc cref="NewCracks"/>
+    public IReadOnlyList<Vector3> NewBursts => _scratchBursts;
+
+    /// <summary>The rain whose bones fell this step, or null.</summary>
+    public BoneRain? FallenRain { get; private set; }
+
+    private void TickHazards(float dt)
+    {
+        _scratchCracks.Clear();
+        _scratchBursts.Clear();
+        FallenRain = null;
+        foreach (var eruption in _eruptions)
+            eruption.Tick(dt, _scratchCracks, _scratchBursts);
+        _eruptions.RemoveAll(static e => e.Done);
+        foreach (var rain in _rains)
+            if (rain.Tick(dt))
+                FallenRain = rain;
+        _rains.RemoveAll(static r => r.Done);
+    }
 
     /// <summary>
     /// Puts a king that fell more than <see cref="MobConfig.SkeletonKingLeashDropBlocks"/> below its home's feet, or

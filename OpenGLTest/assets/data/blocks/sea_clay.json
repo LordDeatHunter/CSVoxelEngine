@@ -1,0 +1,12 @@
+{
+  // Sea clay: a smooth blue-gray clay in patches on the mid-depth sea slopes (OceanSediments). Firm like mud.
+  // Placeholder tile (tools/generate-sediment-textures.py, USER_TODO.md).
+  "sfx": "hit_grass",
+  "stepSfx": "step_grass",
+  "footprintVisibility": 0.3,
+  "footprintPersistence": 15,
+  "name": "Sea Clay",
+  "model": { "parent": "block/cube_all", "textures": { "all": "sea_clay" } },
+  "pebbleWeight": 0,
+  "hardness": 3
+}

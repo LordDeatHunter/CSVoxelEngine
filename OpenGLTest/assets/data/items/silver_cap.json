@@ -1,0 +1,7 @@
+{
+  // Silver Cap: ring-made gear (recipes/silver_cap.json). Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  "name": "Silver Cap",
+  "texture": "assets/textures/items/silver_cap.png",
+  "rarity": "uncommon",
+  "equip": { "slot": "head", "armor": 3, "set": "silver", "visible": true }
+}

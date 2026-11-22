@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
@@ -17,7 +18,10 @@ namespace VoxelEngine.Simulation.Tower;
 /// aimed throw (both <see cref="MobMissiles"/>,
 /// which hurt only targets, never the king or a skeleton), and at the summon it raises a ring of
 /// skeletons through the <see cref="SkeletonManager"/>, never more living than
-/// <see cref="MobConfig.SkeletonKingMaxMinions"/>. A king never spawns on its own: only through
+/// <see cref="MobConfig.SkeletonKingMaxMinions"/>. From phase 2 a king is warded while one of them lives
+/// (<see cref="SkeletonKing.Warded"/>); its bone eruptions bill every target near a point as it bursts, once per
+/// eruption, and its bone rains drop a bone straight down on each marked spot (plans/PROGRESSION.md PR-9). The slam's
+/// shockwave spares a target in the air at the impact. A king never spawns on its own: only through
 /// <see cref="Spawn(Vector3, SkeletonKingHome, bool)"/> (the altar's ritual, a scenario, a save restore, a client's
 /// mirror), judged by the global <see cref="MobCaps"/>, and at most one per tower. A king fades out past every
 /// target's <see cref="MobConfig.SkeletonKingLeaveRadiusBlocks"/>, and with nobody in play at all (which the shared
@@ -134,6 +138,16 @@ public sealed class SkeletonKingManager : RealmMobManager<SkeletonKing>
 
         _minions.RemoveAll(static m => m.IsDying || m.IsDead);
 
+        var living = LivingMinions;
+        for (var i = 0; i < mobs.Count; i++)
+        {
+            var king = mobs[i];
+            king.Warded = king.Phase >= 2 && living > 0 && !king.IsDying && !king.IsDead;
+            if (king.IsDying || king.IsDead) continue;
+            BillEruption(king, targets);
+            if (king.FallenRain is { } rain) DropRain(rain);
+        }
+
         // A bone or shard flies under gravity; any target it touches stops it, and the first non-immune one takes its
         // damage (mobs never stop it, so the king and the skeletons are never hit)
         _bones.Update(deltaTime, chunks, targets);
@@ -175,7 +189,7 @@ public sealed class SkeletonKingManager : RealmMobManager<SkeletonKing>
         for (var t = 0; t < targets.Count; t++)
         {
             var target = targets[t];
-            if (target.IsImmune || !SkeletonKing.InShockwave(feet, target.Eye)) continue;
+            if (target.IsImmune || !target.IsGrounded || !SkeletonKing.InShockwave(feet, target.Eye)) continue;
             Hit(target, MobConfig.SkeletonKingSlamDamage, mob.Position, MobConfig.SkeletonKingSlamKnockbackSpeed,
                 MobConfig.SkeletonKingSlamKnockbackLift, mob.Type.DisplayName);
         }
@@ -200,6 +214,42 @@ public sealed class SkeletonKingManager : RealmMobManager<SkeletonKing>
 
     /// <inheritdoc />
     protected override float ShoveSpeedOf(SkeletonKing mob) => MobConfig.SkeletonKingShoveSpeed;
+
+    // The targets each eruption already struck, so a target is hit once per eruption however many points it stands by
+    private readonly Dictionary<BoneEruption, HashSet<IMobTarget>> _struck = new();
+
+    // Every point that burst this step bills the targets near it that this eruption has not hit yet
+    private void BillEruption(SkeletonKing king, IReadOnlyList<IMobTarget> targets)
+    {
+        foreach (var eruption in _struck.Keys.Where(e => !king.Eruptions.Contains(e) && e.Done).ToList())
+            _struck.Remove(eruption);
+        var bursts = king.NewBursts;
+        if (bursts.Count == 0) return;
+        foreach (var eruption in king.Eruptions)
+        {
+            if (!_struck.TryGetValue(eruption, out var struck)) _struck[eruption] = struck = [];
+            for (var b = 0; b < bursts.Count; b++)
+            for (var t = 0; t < targets.Count; t++)
+            {
+                var target = targets[t];
+                if (target.IsImmune || struck.Contains(target)
+                    || !MobTargets.InShockwave(bursts[b], target.Eye, MobConfig.SkeletonKingEruptionRadius,
+                        MobConfig.SkeletonKingEruptionHeight))
+                    continue;
+                struck.Add(target);
+                Hit(target, MobConfig.SkeletonKingEruptionDamage, bursts[b], 0f, MobConfig.SkeletonKingEruptionLift,
+                    king.Type.DisplayName);
+            }
+        }
+    }
+
+    // A rain falls: one bone straight down onto each marked spot from well over it
+    private void DropRain(BoneRain rain)
+    {
+        foreach (var spot in rain.Points)
+            _bones.Launch(_boneItemId, spot + new Vector3(0f, MobConfig.SkeletonKingRainDropBlocks, 0f),
+                new Vector3(0f, -MobConfig.SkeletonKingRainFallSpeed, 0f), MobConfig.SkeletonKingRainDamage);
+    }
 
     // One bone of a burst: the aimed throw strayed at random within the burst's spread, pitch and speed jitter
     private void BurstBone(Vector3 origin, Vector3 aim)

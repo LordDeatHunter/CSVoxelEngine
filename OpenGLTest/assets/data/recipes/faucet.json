@@ -1,0 +1,9 @@
+{
+  // A faucet: two fire bricks shaped into a channel, with a copper ring for the spout.
+  "result": "block/faucet",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/fire_brick", "count": 2 },
+    { "item": "item/copper_ring", "count": 1 }
+  ]
+}

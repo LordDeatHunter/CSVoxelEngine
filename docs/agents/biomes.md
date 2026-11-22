@@ -61,7 +61,8 @@ temperature/humidity sample. `TerrainNoise.VolcanicProvinceNoise` uses seed offs
 the old Desert decision ahead of Charred, including after ecotone dither. It has charred stone,
 ash patches and shallow cinder rather than a grass/beach fallback. The existing leafless
 `charred_tree` is eligible on Dynamic Charred ground; its hell ownership is unchanged. This
-province alone does not promise a volcano. It has no new mob or cave-biome rule.
+province alone does not promise a volcano. Its one animal is the scorchback (`WildlifeSpawnRules`, see
+"Wildlife"); it has no cave-biome rule.
 
 Charred land holds no surface water. A pond or great lake whose center classifies as Charred
 (`WaterBodies.IsCharredPool`, one verdict per lake so it never splits into water and lava) floods
@@ -85,16 +86,63 @@ Existing smooth desert and ocean lerps dilute its flanks where they cross those 
 heights inside an accepted disc may change, while classification and sand-only erg ownership do
 not. Outside its disc the cone is the exact identity. Peaks, knolls, lakes, ponds, oasis and hot
 springs yield to accepted cone discs.
-The crater floor is pinned after final water/bank composition, its guard blocks cuts and
-overlapping writers. An accepted Dynamic site also has an integer shaft at the floor of its
-fractional center. Radius 4 source lava pierces only that shaft's old caldera bed; a radius 2
-lining ring continues into a sealed ellipsoidal chamber centered at Y=-208. Its radius 48,
-half-height 24 interior has source lava through Y=-214 and air above, enclosed by a 3-block
-integer shell. Every owned cell, including chamber air, is written and its state reset by
-`VolcanoStamp` after terrain strata on both normal and lake-probe fills. The original caldera
-outside the shaft is unchanged. `VolcanoSites.IntersectsOwnedBox` independently rejects
-underground ruin and waystone boxes reaching the shaft or chamber, even outside a small
-surface crater guard. `CaveLavaLakes` plans are cleared at `WorldSeed.Apply` and quiesced
+The crater floor is pinned after final water/bank composition (`VolcanoShape.CraterFloorAt`), its guard blocks cuts and
+overlapping writers. It holds no lava and no magma: a `VolcanoLiningThickness` charred-stone funnel falling
+`VolcanoFunnelDepth` blocks from `VolcanoSite.Floor` at the crater's edge to the throat (`VolcanoShaft.ThroatRadius`,
+flat at `VolcanoShaft.ThroatTop` over it). An accepted Dynamic site also
+has an integer deep axis at the floor of its fractional center, and on it the **volcano
+dungeon** (`VolcanoShaft`, pure integer geometry): an open shaft from the throat into a
+sealed ellipsoidal chamber centered at Y=-208 (radius 48, half-height 24, a 3-block shell).
+A void of `VolcanoShaftVoidRadius` stays open the whole way down; the band out to
+`VolcanoShaftRampRadius` (the throat) is a helical ramp groove cut into lining: a column's `Phase` (its angle,
+counter-clockwise from +X, in half-block `VolcanoShaft.Steps`, two per block of `VolcanoShaftPitch`) and a cell's
+`Groove` height over the ramp surface under it (in half blocks) make each turn drop `VolcanoShaftPitch` blocks, half a
+block per step, so every other step is a `charred_stone_slab` (`VolcanoCell.Slab`), with `VolcanoShaftHeadroom` air
+over the floor; the ramp starts flush with the funnel's bottom on +X and its top turn has no ceiling, so the hole is
+the throat's whole width. A `VolcanoShaftLining` ring seals the tube against caves. On the ramp's lip over the void
+(`VolcanoShaft.OnLip`) the floor is a full block under a `charred_stone_wall` railing (`VolcanoCell.Wall`), and every
+other pair of lip steps is a magma stud: sun seeds start at a column's terrain height (the throat), so no daylight
+reaches down the shaft and the studs are its only light. Off the first turn, on a hashed cardinal a quarter to three
+quarters of a turn down, a flat **waystone room** holds a `waystone_volcano` (`VolcanoCell.Waystone` and `WaystoneUpper`,
+`VolcanoShaft.WaystoneCell`; the waystone registry creates its record on first use, so stamping the two halves is all).
+Every `VolcanoDungeonTurnSpacing` turns (a hashed whole-block phase past the turn) a **cave mini-dungeon**
+(`VolcanoDungeons`, pure integer-and-hash geometry) takes over: the ramp's groove is filled solid for
+`VolcanoDungeonSpanSteps` half-steps (`Blocks`, read by `VolcanoShaft.RampCell` from the ramp distance `u`, the half-steps
+descended from the top surface), so the spiral stops at an entrance corridor cut straight out through the throat's wall on
+the edge between its last open step and the first blocked one; a cave passage centered about `VolcanoDungeonRadius` from
+the axis follows the blocked span round the shaft, its floor the blocked ramp's own helix surface carried outward (half a
+block per step, slabs included, so it always walks), its centerline, width and domed ceiling wandering with hashed smooth
+noise, and it bulges into two rooms; an exit corridor brings it back in where the ramp goes on. The lining wraps each
+passage up to its highest possible ceiling and round the neighboring steps' widths, so no jump in the noise opens it to
+the terrain. Clumps of glowing magma in its floor (`VolcanoDungeonMagmaShare`) light it. Each room holds a locked
+`volcanic_chest` (`VolcanoCell.Chest`, see "Chests (I-4)") against its outer wall facing the axis, on a full block even
+over a slab step (`VolcanoDungeons.Chests`); `VolcanoShaft.ChestStateAt` stamps its facing and its depth tier
+(`VolcanoChestTiers` even shares of the chests, top down: the `volcano_upper`, `_mid` and `_deep` tables over
+`volcano_supplies`, magmasteel ingots and gear likelier and richer going down, each with a small chance at the boss's
+`ember_heart`), and the one chest per site `VolcanoDungeons.HeartChest` hashes takes its tier plus `VolcanoChestTiers`,
+the `*_heart` twin tables that guarantee the ember heart. The stamp allocates the chunk's state array for a chest. In the
+chamber the ramp goes on as a floating two-thick, railed ledge down onto the boss **platform** (`VolcanoArena`), which
+no longer reaches down through the pool: source lava fills the chamber up to its surface (Y=-214), and over it stands an X
+of two arms one block thick (`VolcanoArenaArmHalfWidth` either side of their lines, out to `VolcanoArenaRadius`), each
+rising from the center by `VolcanoArenaArmRise` blocks in half-block steps (`ArmSurface2`, slabs on the half steps), round
+a ring of `VolcanoArenaRingRadius` sunk into the lava's surface layer on a floor one block under it, whose middle is a
+lava opening of `VolcanoArenaOpeningRadius` one block deep (`InOpening`): where the boss rises and its summoning item is
+thrown (see "Volcano dungeon mobs"). The X is turned per site so one arm lies under the ledge's last step: the ledge
+stops at `VolcanoArena.LandingU`, the step level with that arm at the band's middle. The deepest-tier locked chest
+stands at the tip of the opposite arm on a full block, facing the center (`ChestCellOf`). `VolcanoShaft.InArena` (the
+platform's standing cells, `OnPlatform`) keeps other spawners out with the rest of the complex. Every owned cell,
+including air, is written and its state reset by `VolcanoStamp` after terrain strata on both
+normal and lake-probe fills; `VolcanoShape.Classify` is the one point query.
+`VolcanoSites.IntersectsOwnedBox` independently rejects underground ruin and waystone boxes
+reaching the shaft and its dungeons (`VolcanoShaft.Reach`, the passages' outer lining, round the axis) or the chamber,
+even outside a small
+surface crater guard. The far LOD draws the crater funnel as rock; a heightfield cannot show the
+hole. `VolcanoShapeTests` (the funnel only falls toward the throat), `VolcanoDeepShapeTests` (a walk from the ramp's top
+step, half a block up or down at a time, reaches the arena only through every dungeon and passes every chest and the
+waystone; the void edge is railed; every chest stands floored facing the axis with one guaranteed heart; owned air,
+dungeons included, is sealed; the pool is sealed; the platform is one block thick over the lava, rising outward round
+its ring and opening, its chest at an arm's tip) and
+`visual-examples/volcano-shaft.json` (`VOXEL_TIME=294`). `CaveLavaLakes` plans are cleared at `WorldSeed.Apply` and quiesced
 final `EndWorld`, because its seed-only cache key does not carry the profile.
 `CaveLavaLakes.PlanCacheMisses` is a read-only, monotone factory-call diagnostic used to
 verify those resets; a miss alone does not say that the hashed plan admitted a pool.
@@ -194,25 +242,74 @@ adds a seed-owned abyss term only inside a broad-ocean mask. The existing shallo
 water-level rule, sea-stack shallow-depth admission and depth-based sand/gravel/stone materials
 still apply; the S1a deeper water by itself added no underwater habitat content. A generated fallback beside
 an imported source still follows the world's profile without changing supplied chunks.
-Dynamic ocean rock now adds jittered submerged pinnacles after shallow sea stacks and before
-the final cut and bed assignment (`WorldGen/Ocean/OceanPinnacles`). Only real sea-water Ocean
-columns with ocean weight above 0.5 and sufficiently deep incoming floor qualify; the lift
-fades from zero at both admission edges, never lowers a column and stays below sea level.
+The Dynamic deep floor takes a noise-shaped relief after shallow sea stacks and before
+the final cut and bed assignment (`WorldGen/Ocean/OceanRelief`): rolling hills, warped ridge
+ranges under a rare mask (crest height varied along the range by the hill field), and hashed
+seamounts (`OceanSeamount`: one jittered site per cell at most, each an ellipse of its own
+radius, heading and stretch, measured in a warped column position and roughened by a detail
+noise, with a rounded-peak, flat-topped guyot or terraced profile), so no two mounts match and
+none is a cone. Only real sea-water Ocean
+columns with ocean weight above 0.5 and sufficiently deep incoming floor qualify
+(`OceanRelief.Admission`); the whole lift
+fades from zero at both admission edges, never lowers a column and stays below sea level
+(`OceanRelief.Blend`). Dynamic sea stacks get a per-site stretched, turned footprint and
+steepness (`SeaStackGenerator.IrregularDrop`); Legacy stacks keep their cone.
 Ravine fade and canyon support are zero in that admitted range. Its final height is shared by
 near generation and generated LOD; Legacy, land, Charred and supplied columns keep their old
-paths. A late `OceanRockFields` pass, after VolcanoStamp and before underground rooms, uses
-four generated ColumnCache corner-warmth values to classify ocean depth/warmth eligibility.
-The four reads are cache calls, not guaranteed hits under eviction or concurrency; no field
-read returns to Compute. Jittered deep-ocean patches hold sparse stone or charred-stone columns.
-Each entire column must fit the floor's vertical chunk, have its actual ocean floor host and
-exact source-water targets, then it writes bottom-up with zero state. Any failed host/target
-skips the whole site, so near a vertical boundary some candidate columns do not grow. The
-pass runs in normal and cave-lake probe fill; later structures may still overwrite it. It
+paths. A late `OceanFormations` pass, after VolcanoStamp and before the habitat floors, adds the
+ocean's 3D rock in **regional patches**: overhanging shelves, mushroom tops, pillars and arches that
+stand on the dressed floor (not part of the heightmap, so the far LOD does not show them). A
+low-frequency mask (`OceanFormationRegion*`) leaves most of the sea without any, and the column
+strength (`ColumnStrength`) fades in with the floor depth, so the shelf and the shore keep an open
+floor. Two fields decide a cell (`IsRock`), both sampled on a world-aligned `OceanFormationStride`
+lattice and blended trilinearly, so chunks agree at their seams and the stamp equals the point query
+`IsRockAt` bit for bit: a y-squashed shelf noise mixed with a per-column 2D anchor (the anchor keeps
+rock standing on its own column's mound; the 3D share undercuts it), tested against a threshold that
+climbs with the height over the floor, and a pair of noises whose common zero is a tube of rock, an
+arch, only where a second low-frequency mode noise carries arches. A column reaches at most
+`OceanFormationReach` over its floor, scaled by its strength, and stays `OceanFormationTopClearance`
+under the sea. Stone, or charred stone over an abyssal floor. It replaces only source water (state
+0) of its own chunk, needs no climate read, and runs in normal and cave-lake probe fill; later
+structures may still overwrite it. It
 never writes below the floor or into the deep volcanic chamber (whose top is -182), and it
 does not assume every volcano flank is non-Ocean. Generated fallback beside imported terrain
-retains the existing seam limitation; supplied chunks and their LOD remain authoritative.
-The S6b source candidate shares those four fill-owned warmth corners after profile,
-sea-column and Y-band admission. Existing rock columns run first; eligible reef, meadow
+retains the existing seam limitation; supplied chunks and their LOD remain authoritative
+(`OceanFormationStampTests`, `OceanS6aPureTests`; `visual-examples/ocean-rework.json`).
+**The sea floor's cover.** The base fill still lays the depth bands (sand, gravel, then stone), and
+on a Dynamic world `OceanSediment` then covers them: after the formations and before the habitat
+floors it replaces the top `OceanSedimentDepth` cells of every sea column at least
+`OceanSedimentMinDepth` deep with what `OceanSediments.Select(x, z, depth, slope)` picks, so flat
+ground is soft and stone is the exception. The rule (`Classify`, pure): a floor stepping
+`OceanRockSlope` or more to a neighbor is bare rock and a single step may hold gravel scree; flat
+ground inside a low-frequency outcrop region (`OceanRockRegion*`) is rock; everything else is the
+cover of its depth zone, the zone picked at a depth shifted by a noise dither so the borders are not
+contour lines: sand on the shelf with `shell_sand` and gravel patches, mud down the slopes with
+`sea_clay` and sand patches, mud in the basins with `silt` and gravel patches, and silt in the abyss.
+Slope is the largest step to the four neighbors inside the chunk's own heights (`SlopeAt`, one-sided
+at a chunk edge), so no neighbor chunk is read. Only the base floor is replaced (stone, gravel, sand,
+and rock salt under soft ground, which a rock column keeps showing), so ore, formations and structures
+keep their cells. Formation tops cap with the same rule at slope 0 (none inside a rock region). The
+far LOD draws the same cover from `OceanSediments.LodCode` at slope 0 (its coarse cells carry no
+slope, so a distant steep flank wears sediment where the near chunks show rock). Habitat floors
+(coral, sea moss, glow moss) now lie in patches (`OceanFloorMaterials.Covers`, the ocean detail noise
+against `OceanHabitatFloorPatch`), dressing whatever cover is at the floor, with the sediment showing
+between them, near and far alike (`OceanSedimentTests`, `OceanHabitatStampFacts`).
+The S6b habitat stage reads four fill-owned generated ColumnCache corner-warmth values after profile,
+sea-column and Y-band admission (cache calls, not guaranteed hits under eviction or concurrency; no
+field read returns to Compute). After the floors, `OceanFormationCaps` dresses formation tops with the
+same field: a formation cell with open source water over it (across a chunk's top face that is the
+`IsRockAt` query, not a neighbor read), inside an `OceanDetailNoise` patch (`OceanFormationCapPatch`),
+takes its column's habitat floor material, or gravel where the habitat has none; sides and undersides
+stay rock (`OceanFormationCapTests`). Last of the ocean stamps, `OceanFlora` plants **kelp** and
+**seagrass**, both submerged plants (`submergedIn`, see the block schema) written only into source
+water: kelp in noise-patched forests (`OceanKelpForest*`) on floors `OceanKelpMinDepth..MaxDepth`
+deep, a stalk of `kelp` cells stacked from the floor whose height is the column's hash scaled by the
+patch strength and always leaves `OceanKelpSurfaceClearance` cells of open water over it; seagrass,
+one cell, in its own meadow patches on the shallower floor. A column's plant is a pure function of
+position, floor depth and seed (`PlantHeightAt`), so a stalk crossing a chunk's top face is
+continued by the chunk above; a column carrying formations grows none, and a cell that is not source
+water, or does not stand on the solid floor or its own stalk, ends the stalk (`OceanFloraTests`;
+`visual-examples/ocean-flora.json`). The far LOD shows no plants. The formations run first; eligible reef, meadow
 and warmer deep floors replace the visible solid top at h only when its expected host and
 overlying source-water:0 cell remain intact. An independent OCOR hash admits a small coral
 mound only when the center floor is the lowest of five actual coral:0 supports: each

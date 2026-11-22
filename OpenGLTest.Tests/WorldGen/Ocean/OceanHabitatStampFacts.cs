@@ -34,41 +34,33 @@ public sealed class OceanHabitatStampFacts
             var meadow = StampFloor(-20, -32, 0.5f, stone, water);
             var deep = StampFloor(-60, -64, 0.75f, stone, water);
 
-            AssertFloor(reef, amber);
-            AssertFloor(meadow, seaMoss);
-            AssertFloor(deep, glowMoss);
+            AssertFloor(reef, amber, gravel);
+            AssertFloor(meadow, seaMoss, stone);
+            AssertFloor(deep, glowMoss, stone);
             AssertNoCoralColors(meadow, rose, blue);
             AssertNoCoralColors(deep, rose, blue);
 
-            // Independent OCOR arithmetic at seed 1337, world origin: (1,1) roll
-            // .765833199 is rejected; (1,2) roll .103742421 is first admitted.
-            // Its color roll .014733374 selects rose. Five supports and seven
-            // distinct target cells are explicit here rather than built by the stamp.
-            const int x = 1, z = 2;
+            // Every mound the reef grew: a three-cell core of one color standing on coral, each
+            // flat side neighbor's cell beside the core's foot the same color, on coral too
             var ly = reef.LocalFloorY;
-            int[] supports =
-            [
-                Chunk.Idx(x, ly, z), Chunk.Idx(x - 1, ly, z),
-                Chunk.Idx(x + 1, ly, z), Chunk.Idx(x, ly, z - 1),
-                Chunk.Idx(x, ly, z + 1),
-            ];
-            int[] targets =
-            [
-                Chunk.Idx(x, ly + 1, z), Chunk.Idx(x - 1, ly + 1, z),
-                Chunk.Idx(x + 1, ly + 1, z), Chunk.Idx(x, ly + 1, z - 1),
-                Chunk.Idx(x, ly + 1, z + 1), Chunk.Idx(x, ly + 2, z),
-                Chunk.Idx(x, ly + 3, z),
-            ];
-            foreach (var index in supports)
+            var mounds = 0;
+            for (var x = 1; x < Chunk.Size - 1; x++)
+            for (var z = 1; z < Chunk.Size - 1; z++)
             {
-                Assert.Equal(amber, reef.Blocks[index]);
-                Assert.Equal((byte)0, reef.States[index]);
+                var color = reef.Blocks[Chunk.Idx(x, ly + 3, z)];
+                if (color != rose && color != blue) continue;
+                mounds++;
+                Assert.Equal(amber, reef.Blocks[Chunk.Idx(x, ly, z)]);
+                Assert.Equal(color, reef.Blocks[Chunk.Idx(x, ly + 1, z)]);
+                Assert.Equal(color, reef.Blocks[Chunk.Idx(x, ly + 2, z)]);
+                foreach (var (dx, dz) in new[] { (-1, 0), (1, 0), (0, -1), (0, 1) })
+                {
+                    Assert.Equal(amber, reef.Blocks[Chunk.Idx(x + dx, ly, z + dz)]);
+                    Assert.Equal(color, reef.Blocks[Chunk.Idx(x + dx, ly + 1, z + dz)]);
+                    Assert.Equal((byte)0, reef.States[Chunk.Idx(x + dx, ly + 1, z + dz)]);
+                }
             }
-            foreach (var index in targets)
-            {
-                Assert.Equal(rose, reef.Blocks[index]);
-                Assert.Equal((byte)0, reef.States[index]);
-            }
+            Assert.True(mounds > 0, "the origin reef chunk grew no coral mound");
             Assert.True(ly >= 0 && ly + 3 < Chunk.Size);
             Assert.True(-12 + 3 <= WorldGenerationConfig.SeaLevel - 2);
         }
@@ -102,15 +94,20 @@ public sealed class OceanHabitatStampFacts
         return new Fixture(blocks, states, localFloorY);
     }
 
-    private static void AssertFloor(Fixture fixture, ushort expected)
+    // A habitat floor lies in patches: its material where the patch covers the column, the host left elsewhere
+    private static void AssertFloor(Fixture fixture, ushort expected, ushort host)
     {
+        var dressed = 0;
         for (var x = 0; x < Chunk.Size; x++)
         for (var z = 0; z < Chunk.Size; z++)
         {
             var index = Chunk.Idx(x, fixture.LocalFloorY, z);
-            Assert.Equal(expected, fixture.Blocks[index]);
+            var covered = OceanFloorMaterials.Covers(x, z);
+            Assert.Equal(covered ? expected : host, fixture.Blocks[index]);
             Assert.Equal((byte)0, fixture.States[index]);
+            if (covered) dressed++;
         }
+        Assert.True(dressed > 0, "the habitat patch covers no column of the origin chunk");
     }
 
     private static void AssertNoCoralColors(Fixture fixture, ushort rose, ushort blue)

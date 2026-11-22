@@ -63,7 +63,14 @@ public static class ContentRegistry
     internal static readonly Dictionary<ushort, BlockDefinition> BlockDefinitions = new();
     internal static readonly List<CraftingRecipe> Recipes = [];
     internal static readonly List<CookRecipe> CookRecipes = [];
+
+    /// <summary>Kiln bake recipes (<c>recipes/bake</c>): the campfire's schema, baked in a lit kiln's bake chamber.</summary>
+    internal static readonly List<CookRecipe> BakeRecipes = [];
     internal static readonly List<CrushRecipe> CrushRecipes = [];
+
+    /// <summary>Water quench recipes (<c>recipes/quench</c>): the quern's schema, a hot forged part turned into the
+    /// finished one by right-clicking water with it.</summary>
+    internal static readonly List<CrushRecipe> QuenchRecipes = [];
     internal static readonly List<MoltenMaterial> MoltenMaterialsList = [];
     internal static readonly List<MeltRecipe> MeltRecipes = [];
     internal static readonly List<CastRecipe> CastRecipes = [];
@@ -128,8 +135,10 @@ public static class ContentRegistry
         PublishBlockItems();
         TagLoader.LoadTags(Path.Combine(assetsRoot, "data", "tags"));
         RecipeLoader.LoadRecipes(Path.Combine(assetsRoot, "data", "recipes"));
-        RecipeLoader.LoadCookRecipes(Path.Combine(assetsRoot, "data", "recipes", "cook"));
-        RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "crush"));
+        RecipeLoader.LoadCookRecipes(Path.Combine(assetsRoot, "data", "recipes", "cook"), CookRecipes, "Cook");
+        RecipeLoader.LoadCookRecipes(Path.Combine(assetsRoot, "data", "recipes", "bake"), BakeRecipes, "Bake");
+        RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "crush"), CrushRecipes, "Crush");
+        RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "quench"), QuenchRecipes, "Quench");
         RecipeLoader.LoadMoltenMaterials(Path.Combine(assetsRoot, "data", "molten"));
         RecipeLoader.LoadMeltRecipes(Path.Combine(assetsRoot, "data", "recipes", "melt"));
         RecipeLoader.LoadCastRecipes(Path.Combine(assetsRoot, "data", "recipes", "cast"));
@@ -425,6 +434,36 @@ public static class ContentRegistry
         return null;
     }
 
+    /// <summary>The kiln bake recipe taking this id, or null when a kiln's bake chamber refuses it.</summary>
+    public static CookRecipe? BakeRecipeForInput(ushort id)
+    {
+        foreach (var recipe in BakeRecipes)
+            if (recipe.InputId == id) return recipe;
+        return null;
+    }
+
+    /// <summary>The item that stands for a molten material in a list (a smeltery's metal cards): the one that melts into
+    /// it named <c>*_ingot</c>, else the first that melts into it, else 0.</summary>
+    public static ushort IconOfMaterial(byte materialId)
+    {
+        ushort first = 0;
+        foreach (var recipe in MeltRecipes)
+        {
+            if (recipe.MaterialId != materialId) continue;
+            if (recipe.Name.EndsWith("_ingot", StringComparison.Ordinal)) return recipe.InputId;
+            if (first == 0) first = recipe.InputId;
+        }
+        return first;
+    }
+
+    /// <summary>The quench recipe taking this id, or null when water does nothing to it.</summary>
+    public static CrushRecipe? QuenchRecipeForInput(ushort id)
+    {
+        foreach (var recipe in QuenchRecipes)
+            if (recipe.InputId == id) return recipe;
+        return null;
+    }
+
     /// <summary>First crush recipe taking this id, or null when it is not crushable.</summary>
     public static CrushRecipe? CrushRecipeForInput(ushort id)
     {
@@ -510,7 +549,9 @@ public static class ContentRegistry
         Tags.Clear();
         Recipes.Clear();
         CookRecipes.Clear();
+        BakeRecipes.Clear();
         CrushRecipes.Clear();
+        QuenchRecipes.Clear();
         MoltenMaterialsList.Clear();
         MeltRecipes.Clear();
         CastRecipes.Clear();

@@ -56,9 +56,10 @@ public sealed class SkeletonKingBrainTests
         Rest(brain);
         Assert.Equal(SkeletonKingAttack.None, brain.Choose(Nowhere, inSlamReach: false, seesTarget: true, grounded: true));
 
-        // Entering the enrage owes one more
+        // Entering the enrage owes one more, and then the bone rain comes, once
         brain.Observe(Phase3);
         Assert.Equal(SkeletonKingAttack.Summon, brain.Choose(Nowhere, inSlamReach: false, seesTarget: true, grounded: true));
+        Assert.Equal(SkeletonKingAttack.Rain, brain.Choose(Nowhere, inSlamReach: false, seesTarget: true, grounded: true));
         Assert.Equal(SkeletonKingAttack.None, brain.Choose(Nowhere, inSlamReach: false, seesTarget: true, grounded: true));
     }
 

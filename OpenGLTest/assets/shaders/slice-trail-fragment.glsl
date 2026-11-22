@@ -19,6 +19,8 @@ uniform int uStreakLanes;
 uniform int uLinearOutput;
 
 out vec4 FragColor;
+// The glow buffer the bloom blurs (RenderTargets.GlowTex)
+layout (location = 1) out vec4 FragGlow;
 
 // Twin of ColorSpace.SrgbToLinear
 vec3 SrgbToLinear(vec3 c) {
@@ -62,4 +64,6 @@ void main() {
 
     if (alpha < 0.004) discard;
     FragColor = vec4(col, alpha);
+    // The trail is light: all of it goes into the glow buffer the bloom blurs
+    FragGlow = vec4(col, alpha);
 }

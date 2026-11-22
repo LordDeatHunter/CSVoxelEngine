@@ -47,6 +47,8 @@ const sheetOf = (sh) => sh ? {
 
 const blocks = {}
 const structures = {}
+// A smeltery's carburizer (blocks/<id>.json kiln.carburize), drawn as a recipe of its station
+const carburizers = []
 for (const { id, file } of listJson(path.join(assets, 'data/blocks'))) {
   const d = readJson(file)
   let model = null
@@ -63,6 +65,7 @@ for (const { id, file } of listJson(path.join(assets, 'data/blocks'))) {
   }
   const st = structureFrom(id, d)
   if (st) structures[id] = st
+  if (d.kiln?.carburize) carburizers.push({ station: id, ...d.kiln.carburize })
 }
 
 // A branch pile is a campfire when it is lit; its baked model is a plain log, so the viewer gets the sticks instead
@@ -146,6 +149,19 @@ for (const { id, file } of listJson(rdir)) {
 for (const { id, file } of listJson(path.join(rdir, 'cook'))) {
   const d = readJson(file)
   recipes.push({ kind: 'cook', id, count: d.count ?? 1, seconds: d.cookSeconds, outputs: [R(d.result)], inputs: [R(d.input)] })
+}
+// The kiln's bake chamber: fired beside the hearth while the kiln burns
+for (const { id, file } of listJson(path.join(rdir, 'bake'))) {
+  const d = readJson(file)
+  recipes.push({ kind: 'bake', id, count: d.count ?? 1, seconds: d.cookSeconds, outputs: [R(d.result)], inputs: [R(d.input)] })
+}
+// A hot part from the anvil, finished by right-clicking water with it
+for (const { id, file } of listJson(path.join(rdir, 'quench'))) {
+  const d = readJson(file)
+  recipes.push({ kind: 'quench', id, count: d.count ?? 1, outputs: [R(d.result)], inputs: [R(d.input)] })
+}
+for (const c of carburizers) {
+  recipes.push({ kind: 'carburize', id: c.station, count: 1, seconds: c.seconds, station: c.station, outputs: [R(c.result)], inputs: [R(c.input), R(c.carburizer)] })
 }
 for (const { id, file } of listJson(path.join(rdir, 'crush'))) {
   const d = readJson(file)
@@ -329,15 +345,31 @@ const title = (s) => s.charAt(0).toUpperCase() + s.slice(1)
 
 // How a structure is worked once built, for those whose use the recipe cards do not tell, as [heading, text]
 const structureUse = {
-  mud_brick_kiln: ['Melting', `Right-click fuel into the mouth (it lies in a row at the back of the hearth), stand a crucible in front of it, charge
+  mud_brick_kiln: ['Melting and baking', `Right-click fuel into the mouth (it lies in a row at the back of the hearth), stand a crucible in front of it, charge
 the crucible with anything that melts, and light the kiln with a firestarter. A lit kiln glows with a bed of embers on
 its hearth and smokes from the flue on top of its dome. It keeps a crucible to one metal at a time (see the
-[melting recipes](/game/reference/crafting#melting)).`],
-  alloy_furnace: ['Melting and alloying', `Right-click fuel into the firemouth (two rows of four on the firebox floor), stand a crucible on the pedestal in
-the middle, charge it, and light the furnace with a firestarter. A lit furnace glows with a bed of embers across its
-firebox and smokes from its chimney. It is the only kiln that takes the parts of an alloy together and turns them into
-the alloy (see the [alloys](/game/reference/crafting#alloys)).`],
-  bloomery: ['Smelting', `Right-click crushed iron and fuel into it: the ore piles up in the open throat on top of the stack and the fuel beds
+[melting recipes](/game/reference/crafting#melting)).
+
+Beside the hearth is a bake chamber: right-click a raw fire brick into it, or coal while sneaking (a plain click feeds
+coal to the fire), and it bakes while the kiln burns, into fire bricks or coke. Collect them with an empty hand (see
+[baking](/game/reference/crafting#baking)).`],
+  alloy_furnace: ['The smeltery', `The alloy furnace is a smeltery: it needs no crucible, because it is its own vessel. Right-click coal into the
+firemouth (it burns coal only), light it with a firestarter, then right-click anything that melts straight into it, any
+metal, as much as it holds. Whenever the molten metals inside make a full set of an alloy's parts it turns them into the
+alloy on its own, the alloy with the most sets first; whatever does not make a set stays as it is (see the
+[alloys](/game/reference/crafting#alloys)).
+
+Right-click it with an empty hand to open the list of the metals it holds and pick the one to pour. Place a
+[Faucet](/game/blocks/faucet) on one of its side walls, stand a cast mold or a casting basin right under the faucet and
+right-click the faucet: it pours the picked metal into it until the mold is full or the metal runs out. The furnace's and
+the faucet's look-at lines both show the picked metal.
+
+It also makes steel: right-click iron blooms and coke into it, and each bloom packed with a coke turns into a steel bloom
+while the fire is in the bloomery's heat band. Keep it there with a [Bellows](/game/blocks/bellows) against one of the
+two tuyeres (the cell beside the middle of either side wall, at the floor); a cold fire runs the work back, but never
+loses a bloom. Collect the steel blooms with an empty hand, forge them on an [anvil](/game/blocks/anvil) into hot parts
+and finish each by right-clicking water with it (see [quenching](/game/reference/crafting#quenching)).`],
+  bloomery: ['Smelting', `Right-click crushed iron and coke (it burns nothing else) into it: the ore piles up in the open throat on top of the stack and the fuel beds
 down on the hearth inside the tapping arch in front. Light it with a firestarter. The fire cools on its own; to keep it
 hot, set a [Bellows](/game/blocks/bellows) against one of the two clay nozzles low on the side walls (the tuyeres) and
 land on it (it gives under you, sinking to half a block, and swells back when you step off): every landing blows the fire, the more the farther you fell, and throws a burst of sparks out of the
@@ -350,7 +382,9 @@ stack them, pick a recipe with a smithing hammer, then hammer it out (see the
 }
 
 for (const st of Object.values(structures)) {
-  const rows = [['Size', `${st.size}×${st.size}×${st.size}`], ...st.notes]
+  // A fuel tag note names the items it holds
+  const noteValue = (v) => String(v).startsWith('tag:') ? (tags[v.slice(4)] ?? []).map((i) => ref(R(i))).join(', ') + ' only' : v
+  const rows = [['Size', `${st.size}×${st.size}×${st.size}`], ...st.notes.map(([k, v]) => [k, noteValue(v)])]
   const use = structureUse[st.id]
   writePage(`game/structures/${st.id}.md`,
     `---
@@ -419,10 +453,13 @@ const kindText = {
   craft: ['Crafting', 'Shapeless recipes made in the inventory.'],
   cook: ['Campfire cooking', 'Right-click a lit [campfire](/game/blocks/branch_pile) with the item.'],
   crush: ['Quern', 'Crushing in a quern.'],
-  melt: ['Melting', 'Put the item in a crucible inside a lit kiln.'],
-  cast: ['Casting', 'Pour molten metal from a crucible into a fired mold.'],
-  alloy: ['Alloys', 'Only made in the alloy furnace: a full set of the parts becomes the same total amount of the result.'],
-  forge: ['Anvil', 'Stack the metal on an [anvil](/game/blocks/anvil), pick the recipe with a smithing hammer (right-click), then hammer it out (left-click) in the given number of hits. Iron is forged straight from blooms, each leaving a slag.']
+  bake: ['Baking', 'Load the item into the bake chamber of a lit [kiln](/game/structures/mud_brick_kiln) (coal while sneaking); it bakes while the kiln burns.'],
+  melt: ['Melting', 'Put the item in a crucible inside a lit kiln, or straight into a lit [alloy furnace](/game/structures/alloy_furnace).'],
+  cast: ['Casting', 'Pour molten metal from a crucible, or from the alloy furnace through a [faucet](/game/blocks/faucet), into a fired mold.'],
+  alloy: ['Alloys', 'Only made in the [alloy furnace](/game/structures/alloy_furnace), on its own: whenever its molten metals make a full set of the parts, they become the same total amount of the result. A metal can be part of several alloys; the one with the most full sets goes first.'],
+  carburize: ['Carburizing', 'Iron blooms packed with coke in a lit [alloy furnace](/game/structures/alloy_furnace), kept in the heat band with a bellows at a tuyere, become steel blooms.'],
+  forge: ['Anvil', 'Stack the metal on an [anvil](/game/blocks/anvil), pick the recipe with a smithing hammer (right-click), then hammer it out (left-click) in the given number of hits. Iron is forged straight from blooms, each leaving a slag; steel parts come off the anvil hot.'],
+  quench: ['Quenching', 'Right-click water with a hot part from the anvil to harden it into the finished one.']
 }
 writePage('game/reference/crafting.md',
   `# Recipes\n\n` + Object.keys(kindText).map((k) => {

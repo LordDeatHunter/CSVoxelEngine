@@ -13,7 +13,8 @@ namespace VoxelEngine.Chunks;
 /// cube falls through pebbles, like the player and the item drops do. Unloaded cells read as air.
 /// A solid cell is the whole cell, except an openable block's (a door, a trapdoor;
 /// <see cref="BlockType.Openable"/>), which is only its current panel boxes, so a body walks through an open
-/// door and is stopped by a shut one; a caller that must rest on whole cells (a falling cube, which turns
+/// door and is stopped by a shut one, and tree wood's and a collidesByHitbox block's, which are their drawn
+/// shape (a thin branch's node and tubes, a mold's slab), so a perched crow stands on the limb itself; a caller that must rest on whole cells (a falling cube, which turns
 /// back into a block where it lands) passes <c>wholeCells</c> and keeps every solid cell full. A door that is
 /// mid-swing (<see cref="ChunkManager.SwingingCells"/>) has no boxes at all: its moving panel shoves the bodies
 /// instead (<c>DoorPush</c>).
@@ -100,9 +101,17 @@ internal static class BoxSweep
             // Solid, not merely non-air: see the class summary
             var id = chunks.GetBlockGlobal(x, y, z);
             if (!BlockType.IsSolid(id)) continue;
-            if (wholeCells || !BlockType.OpenableById[id]) return true;
-            if (!chunks.SwingingCells.Contains(x, y, z) && TreeWoodShape.OverlapsShape(id, chunks, x, y, z, min, max))
-                return true;
+            if (wholeCells) return true;
+            if (BlockType.OpenableById[id])
+            {
+                if (!chunks.SwingingCells.Contains(x, y, z) && TreeWoodShape.OverlapsShape(id, chunks, x, y, z, min, max))
+                    return true;
+                continue;
+            }
+            // Tree wood and a collidesByHitbox block collide with their drawn shape, as the player's body does
+            // (BodyCollision.BodyCollides), so a crow stands on a thin branch's top, not on its cell's
+            if (!BlockType.IsTreeWood(id) && !BlockType.CollidesByHitboxOf(id)) return true;
+            if (TreeWoodShape.OverlapsShape(id, chunks, x, y, z, min, max)) return true;
         }
 
         return false;

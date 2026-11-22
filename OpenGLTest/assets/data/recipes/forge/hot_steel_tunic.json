@@ -1,0 +1,9 @@
+{
+  // A steel tunic, hammered out of 16 steel blooms; it comes off the anvil hot (recipes/quench).
+  "input": "item/steel_bloom",
+  "inputCount": 16,
+  "result": "item/hot_steel_tunic",
+  "count": 1,
+  "hits": 13,
+  "byproduct": { "item": "item/slag", "count": 16 }
+}

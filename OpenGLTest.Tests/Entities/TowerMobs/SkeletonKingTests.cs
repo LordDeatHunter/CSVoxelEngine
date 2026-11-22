@@ -47,14 +47,18 @@ public sealed class SkeletonKingTests
     }
 
     [Fact]
-    public void TheAttackCountNamesTheThreeClipsByRemainder()
+    public void TheAttackCountNamesTheFiveVariantsClipsByRemainder()
     {
         var king = new SkeletonKing(Type, CenterAt(HomeFeet), Home, spawnIn: false);
+        const int variants = 5;
         for (var round = 0; round < 3; round++)
         {
-            Assert.Equal(SkeletonKing.SlamClip, king.AttackClipFor(round * 3 + SkeletonKing.SlamVariant));
-            Assert.Equal(SkeletonKing.VolleyClip, king.AttackClipFor(round * 3 + SkeletonKing.VolleyVariant));
-            Assert.Equal(SkeletonKing.SummonClip, king.AttackClipFor(round * 3 + SkeletonKing.SummonVariant));
+            Assert.Equal(SkeletonKing.SlamClip, king.AttackClipFor(round * variants + SkeletonKing.SlamVariant));
+            Assert.Equal(SkeletonKing.VolleyClip, king.AttackClipFor(round * variants + SkeletonKing.VolleyVariant));
+            Assert.Equal(SkeletonKing.SummonClip, king.AttackClipFor(round * variants + SkeletonKing.SummonVariant));
+            // The eruption throws on the volley clip, the rain calls on the summon clip
+            Assert.Equal(SkeletonKing.VolleyClip, king.AttackClipFor(round * variants + SkeletonKing.EruptionVariant));
+            Assert.Equal(SkeletonKing.SummonClip, king.AttackClipFor(round * variants + SkeletonKing.RainVariant));
         }
         Assert.Equal(SkeletonKing.SlamClip, king.AttackClip);
     }

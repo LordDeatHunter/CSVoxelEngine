@@ -141,7 +141,7 @@ public sealed class Crow : FlyingAnimal
     public ItemDrop? Prize => _prize;
 
     /// <summary>Whether it is free to go after a new prize: calm, not mid-grab and past its last theft's cooldown.</summary>
-    public bool WantsPrize => _prize == null && _thiefCooldown <= 0f && !IsProvoked && !IsDying;
+    public bool WantsPrize => _prize == null && _thiefCooldown <= 0f && !IsProvoked && !IsDying && !IsDrowsy;
 
     /// <summary>Sets it on <paramref name="drop"/>, or off its errand with null.</summary>
     public void SetPrize(ItemDrop? drop) => _prize = drop;
@@ -160,6 +160,9 @@ public sealed class Crow : FlyingAnimal
 
     /// <inheritdoc />
     protected override Vector3? Errand => _prize?.Position;
+
+    /// <inheritdoc />
+    protected override bool RestsEasy => base.RestsEasy && !IsProvoked && _prize == null;
 
     /// <inheritdoc />
     public override void TakeDamage(int amount)

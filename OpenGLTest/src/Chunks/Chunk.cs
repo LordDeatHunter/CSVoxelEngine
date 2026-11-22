@@ -444,14 +444,14 @@ public class Chunk : IDisposable
         var i = Idx(localX, localY, localZ);
         var existing = _blocks.Get(i);
         if (existing == 0 || BlockType.IsUnbreakable(existing)) return false;
-        ClearCell(i);
+        var left = ClearCell(i);
 
         chunkManager.UnmarkPlayerPlaced((int)worldPos.X, (int)worldPos.Y, (int)worldPos.Z);
         // Chop damage belongs to the wood that was here (a no-op unless the cell was chopped)
         chunkManager.ChopDamage.Clear((int)worldPos.X, (int)worldPos.Y, (int)worldPos.Z);
         chunkManager.ImmediateRemeshWithBorders(Position, worldPos);
         MarkNeighborsDirty(worldPos, chunkManager);
-        WriteHook?.Written?.Invoke((int)worldPos.X, (int)worldPos.Y, (int)worldPos.Z, 0, 0);
+        WriteHook?.Written?.Invoke((int)worldPos.X, (int)worldPos.Y, (int)worldPos.Z, left, 0);
         return true;
     }
 
@@ -510,8 +510,8 @@ public class Chunk : IDisposable
         var i = Idx(localX, localY, localZ);
         var removed = _blocks.Get(i);
         if (removed == 0 || BlockType.IsUnbreakable(removed)) return 0;
-        ClearCell(i);
-        WriteHook?.Written?.Invoke((int)worldPos.X, (int)worldPos.Y, (int)worldPos.Z, 0, 0);
+        var left = ClearCell(i);
+        WriteHook?.Written?.Invoke((int)worldPos.X, (int)worldPos.Y, (int)worldPos.Z, left, 0);
         return removed;
     }
 
@@ -542,12 +542,16 @@ public class Chunk : IDisposable
         TryLocal(worldPos, out var x, out var y, out var z) ? SetBlockRaw(x, y, z, id, state) : (ushort)0;
 
     // RemoveBlockAt's and ClearBlockAt's write once their guards passed (a breakable non-air cell).
-    private void ClearCell(int i)
+    // A submerged plant leaves a source of its fluid behind instead of air (BlockType.SubmergedInId);
+    // the id left in the cell is returned for the write hook.
+    private ushort ClearCell(int i)
     {
-        WriteId(i, 0);
-        _solidCount--;
+        var left = BlockType.SubmergedInById[_blocks.Get(i)];
+        WriteId(i, left);
+        if (left == 0) _solidCount--;
         ClearState(i);
         MarkModified();
+        return left;
     }
 
     /// <summary>Zeroes one cell's state byte. Every write that is not a fluid write goes

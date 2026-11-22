@@ -1,0 +1,7 @@
+{
+  // Lead Pants: ring-made gear (recipes/lead_pants.json). Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  "name": "Lead Pants",
+  "texture": "assets/textures/items/lead_pants.png",
+  "rarity": "common",
+  "equip": { "slot": "legs", "armor": 2, "set": "lead", "visible": true }
+}

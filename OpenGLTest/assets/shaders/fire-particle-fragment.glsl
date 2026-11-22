@@ -9,6 +9,10 @@ uniform float uFogNear;
 uniform float uFogFar;
 
 out vec4 FragColor;
+// The glow buffer the bloom blurs (RenderTargets.GlowTex): flames and embers put their own light
+// there, smoke only fades what is behind it. Written with the color's alpha so the blend treats it
+// like the color.
+layout (location = 1) out vec4 FragGlow;
 
 // Twin of ColorSpace.SrgbToLinear
 vec3 SrgbToLinear(vec3 c) {
@@ -29,6 +33,7 @@ void main() {
         vec3 col = SrgbToLinear(fTint.rgb) * (0.8 + 0.5 * core);
         float f = clamp((fDist - uFogNear) / (uFogFar - uFogNear), 0.0, 1.0);
         FragColor = vec4(col, alpha * (1.0 - f * f));
+        FragGlow = vec4(col, FragColor.a);
         return;
     }
     float d = length(fUv - vec2(0.5)) * 2.0;
@@ -50,4 +55,5 @@ void main() {
     }
 
     FragColor = vec4(col, alpha);
+    FragGlow = vec4(fEmissive > 0.5 ? col * fEmissive : vec3(0.0), alpha);
 }

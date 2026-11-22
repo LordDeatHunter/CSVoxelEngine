@@ -2,7 +2,7 @@ namespace VoxelEngine.Networking;
 
 /// <summary>
 /// The wire form of one <see cref="NetMessage.EntityList"/> entry: <c>(byte kind, int id, Vector3 position,
-/// float yaw, int health, int ammo, id itemId, Vector3 velocity, byte effects)</c> (the id at the width
+/// float yaw, int health, int ammo, id itemId, Vector3 velocity, byte effects, byte danger)</c> (the id at the width
 /// <see cref="PacketWriter.WriteId"/> fixes), every kind in the same
 /// shape (<see cref="NetEntity"/> documents what each kind puts in the fields). The server writes the list
 /// through <see cref="Write"/> and the client reads it back through <see cref="Read"/>, so the two can never
@@ -25,6 +25,7 @@ public static class NetEntityCodec
         else writer.Write(entity.ItemId);
         writer.Write(entity.Velocity);
         writer.Write(entity.Effects);
+        writer.Write(entity.Danger);
         if (entity.Kind == NetEntityKind.Drop)
             writer.WriteBytes(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(entity.Instance));
     }
@@ -41,9 +42,10 @@ public static class NetEntityCodec
         var itemId = CarriesContentId(kind) ? reader.ReadId() : reader.ReadUInt16();
         var velocity = reader.ReadVector3();
         var effects = reader.ReadEffectMask();
+        var danger = reader.ReadByte();
         var instance = kind == NetEntityKind.Drop
             ? System.Text.Json.JsonSerializer.Deserialize<Saves.PlayerSaveData.ToolData>(reader.ReadBytes()) : null;
-        return new NetEntity(kind, id, position, yaw, health, ammo, itemId, velocity, effects, instance);
+        return new NetEntity(kind, id, position, yaw, health, ammo, itemId, velocity, effects, instance, danger);
     }
 
     /// <summary>Whether a kind's <see cref="NetEntity.ItemId"/> is a block or item id rather than mob data.</summary>

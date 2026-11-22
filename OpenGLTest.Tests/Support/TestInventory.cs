@@ -10,8 +10,9 @@ namespace VoxelEngine.Tests.Support;
 /// </summary>
 internal static class TestInventory
 {
-    /// <summary>How many of every placeable block <see cref="Stocked"/> holds.</summary>
-    internal const int StartingStock = 20;
+    /// <summary>How many of every placeable block <see cref="Stocked"/> holds: small enough that every block fits in
+    /// the shared block pool (<see cref="Inventory.BlockCapacity"/>) with room left for crafted results.</summary>
+    internal const int StartingStock = 12;
 
     private const int MaterialStock = 50;
 

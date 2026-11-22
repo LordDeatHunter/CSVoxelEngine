@@ -1,0 +1,12 @@
+{
+  // Fang Dagger: the sandworm's other unique (plans/PROGRESSION.md PR-10), a fang set on a grip. A quick slice whose
+  // every hit leaves venom in the wound. Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  "name": "Fang Dagger",
+  "texture": "assets/textures/items/fang_dagger.png",
+  "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
+  "attack": "slice",
+  "trail": { "color": [235, 225, 190] },
+  "entityDamage": 20,
+  "rarity": "rare",
+  "onHit": { "trigger": "on_hit", "effect": "venom" }
+}

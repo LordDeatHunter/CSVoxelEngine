@@ -1,0 +1,9 @@
+{
+  // Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  "name": "Silver Axe",
+  "texture": "assets/textures/items/silver_axe.png",
+  "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
+  "blockDamage": 2.75,
+  "entityDamage": 6.2,
+  "tool": { "power": 2.75, "hitDelayMs": 225 }
+}

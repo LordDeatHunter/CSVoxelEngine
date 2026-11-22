@@ -295,11 +295,12 @@ public sealed class GoblinManager : IMobPopulation
                     var eye = target.Eye;
                     if (target.IsImmune || !Goblin.InMeleeReach(goblin.Position, eye)) continue;
 
-                    var damage = MobConfig.GoblinMeleeDamage;
+                    var damage = goblin.DangerDamage(MobConfig.GoblinMeleeDamage);
                     DamageDealtThisFrame += damage;
                     var away = new Vector3(eye.X - goblin.Position.X, 0f, eye.Z - goblin.Position.Z);
                     target.TakeHit(damage, away, MobConfig.GoblinKnockbackSpeed,
-                        MobConfig.GoblinKnockbackLift, _type.DisplayName);
+                        MobConfig.GoblinKnockbackLift, goblin.LabelName);
+                    RegionDanger.OnHit(goblin, target);
                 }
             }
 
@@ -469,11 +470,11 @@ public sealed class GoblinManager : IMobPopulation
         {
             var leader = BodyCenter(caveX, caveY, caveZ);
             var cavePack = 1 + Random.Shared.Next(MobConfig.GoblinPackMaxSize);
-            Spawn(leader, torches: RollTorches(chunks, leader, night));
+            Spawn(leader, torches: RollTorches(chunks, leader, night))?.ApplyRegionDanger(Random.Shared);
             for (var member = 1; member < cavePack && _caps.AllowsNaturalSpawn; member++)
             {
                 if (TryFindCavePackMate(chunks, caveX, caveY, caveZ, biome, null, out var mate))
-                    Spawn(mate, torches: RollTorches(chunks, mate, night));
+                    Spawn(mate, torches: RollTorches(chunks, mate, night))?.ApplyRegionDanger(Random.Shared);
             }
             return;
         }
@@ -487,11 +488,11 @@ public sealed class GoblinManager : IMobPopulation
             // GoblinPackSpawnRadiusBlocks while the shared natural cap still has room. Each member
             // rolls its own torches from the lighting clock's night and its own depth.
             var pack = 1 + Random.Shared.Next(MobConfig.GoblinPackMaxSize);
-            Spawn(position, torches: RollTorches(chunks, position, night));
+            Spawn(position, torches: RollTorches(chunks, position, night))?.ApplyRegionDanger(Random.Shared);
             for (var member = 1; member < pack && _caps.AllowsNaturalSpawn; member++)
             {
                 if (TryFindPackMate(chunks, position, out var mate))
-                    Spawn(mate, torches: RollTorches(chunks, mate, night));
+                    Spawn(mate, torches: RollTorches(chunks, mate, night))?.ApplyRegionDanger(Random.Shared);
             }
         }
     }

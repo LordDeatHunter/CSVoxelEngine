@@ -103,7 +103,7 @@ public abstract class AquaticAnimal : Animal
         }
 
         var (x, y, z) = Position.BlockCell();
-        SetBeached(!BlockType.IsFluid(chunks.GetBlockGlobal(x, y, z)));
+        SetBeached(!BlockType.HoldsFluid(chunks.GetBlockGlobal(x, y, z)));
         if (_beached)
         {
             TickBeached(deltaTime);

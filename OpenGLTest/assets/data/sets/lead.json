@@ -1,0 +1,8 @@
+{
+  // The lead set: wear more of it for more. Counts head, chest and legs pieces only. Members are the items whose equip.set is "lead".
+  "name": "Lead",
+  "bonuses": [
+    { "pieces": 2, "modifiers": { "armor": 1 } },
+    { "pieces": 3, "modifiers": { "maxHealth": 10 } }
+  ]
+}

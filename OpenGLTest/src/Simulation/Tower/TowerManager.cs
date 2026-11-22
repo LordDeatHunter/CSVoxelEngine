@@ -32,6 +32,7 @@ namespace VoxelEngine.Simulation.Tower;
 /// </summary>
 public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerSite?>? findSite = null)
 {
+
     private readonly Func<int, int, TowerSite?> _findSite =
         findSite ?? ((x, z) => TowerPlacement.TryFindAt(x, z, out var site) ? site : null);
     private readonly Dictionary<(int, int), TowerRecord> _records = [];

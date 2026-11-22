@@ -1,0 +1,25 @@
+{
+  // Kelp and seagrass in the Dynamic sea (seed 1337), goggles on (VOXEL_TIME=147): a shallow kelp
+  // forest around (-1912, 100), a view from inside its stalks (the eye must stay under water there),
+  // a seagrass meadow around (-1912, -40) and the tall deep-water kelp around (-1896, -1496).
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "give", "block": "item/goggles", "count": 1 },
+    { "op": "teleport", "pos": [-1912.5, -4.5, 78.5], "yaw": 90, "pitch": -18 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "kelp_forest", "hideHud": true },
+    { "op": "teleport", "pos": [-1912.5, -6.5, 104.5], "yaw": 0, "pitch": 0 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "inside_kelp", "hideHud": true },
+    { "op": "teleport", "pos": [-1912.5, -3.5, 100.5], "yaw": 90, "pitch": -30 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "shelf_floor", "hideHud": true },
+    { "op": "teleport", "pos": [-1912.5, -2.5, -62.5], "yaw": 90, "pitch": -25 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "screenshot", "name": "seagrass_meadow", "hideHud": true },
+    { "op": "teleport", "pos": [-1896.5, -24.5, -1522.5], "yaw": 90, "pitch": -8 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "tall_kelp", "hideHud": true }
+  ]
+}

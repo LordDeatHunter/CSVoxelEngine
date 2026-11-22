@@ -1,0 +1,7 @@
+{
+  // Lead Gloves: ring-made gear (recipes/lead_gloves.json). Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  "name": "Lead Gloves",
+  "texture": "assets/textures/items/lead_gloves.png",
+  "rarity": "common",
+  "equip": { "slot": "gloves", "armor": 1, "modifiers": { "attackDamage": 0.03 }, "set": "lead", "visible": true }
+}

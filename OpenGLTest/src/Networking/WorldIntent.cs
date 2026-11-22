@@ -52,6 +52,11 @@ public enum NetIntentKind : byte
     /// <summary>A left-click blow on the tree stump cell the intent names: the server judges reach and the stump's log and
     /// wobbles it (an axe in hand splits it). Edits no cell.</summary>
     StumpHit = 12,
+
+    /// <summary>A pick from a smeltery's metal list: <see cref="WorldIntent.Material"/> is the metal its faucets pour
+    /// (0 clears the pick), the smeltery the one holding the cell the intent names. The server judges an empty hand and
+    /// its own ray on the cell. Edits no cell.</summary>
+    SelectMetal = 13,
 }
 
 /// <summary>Which left-click attack an <see cref="NetIntentKind.Attack"/> intent carries (see
@@ -89,6 +94,7 @@ public enum NetAttackKind : byte
 /// <item><see cref="NetIntentKind.Hammer"/>: the anvil's cell.</item>
 /// <item><see cref="NetIntentKind.Waystone"/>: the destination waystone's cell.</item>
 /// <item><see cref="NetIntentKind.Forge"/>: the anvil's cell and the forge recipe's result id (<see cref="Recipe"/>).</item>
+/// <item><see cref="NetIntentKind.SelectMetal"/>: a smeltery cell and the picked molten material (<see cref="Material"/>).</item>
 /// </list>
 /// GL-free and content-free.
 /// </summary>
@@ -106,7 +112,8 @@ public readonly record struct WorldIntent(
     float Charge = 0f,
     NetAttackKind Attack = NetAttackKind.Punch,
     int Slot = 0,
-    ushort Recipe = 0)
+    ushort Recipe = 0,
+    byte Material = 0)
 {
     /// <summary>The cell the intent names, as a floored world position.</summary>
     public Vector3 Cell => new(X, Y, Z);
@@ -129,7 +136,7 @@ public readonly record struct WorldIntent(
     public bool IsRateLimited =>
         Kind is NetIntentKind.BreakComplete or NetIntentKind.Place or NetIntentKind.Use or NetIntentKind.Throw
             or NetIntentKind.Cast or NetIntentKind.Hammer or NetIntentKind.Waystone or NetIntentKind.Forge
-            or NetIntentKind.StumpHit;
+            or NetIntentKind.StumpHit or NetIntentKind.SelectMetal;
 
     public static WorldIntent BreakStart(Vector3 eye, Vector3 direction, Vector3 cell) =>
         new(NetIntentKind.BreakStart, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true);
@@ -169,4 +176,8 @@ public readonly record struct WorldIntent(
 
     public static WorldIntent Forge(Vector3 eye, Vector3 direction, Vector3 cell, ushort resultId) =>
         new(NetIntentKind.Forge, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true, Recipe: resultId);
+
+    public static WorldIntent SelectMetal(Vector3 eye, Vector3 direction, Vector3 cell, byte materialId) =>
+        new(NetIntentKind.SelectMetal, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true,
+            Material: materialId);
 }

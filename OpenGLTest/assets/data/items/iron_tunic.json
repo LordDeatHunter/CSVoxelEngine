@@ -3,5 +3,5 @@
   "name": "Iron Tunic",
   "texture": "assets/textures/items/iron_tunic.png",
   "rarity": "uncommon",
-  "equip": { "slot": "chest", "armor": 5, "modifiers": { "maxHealth": 15 }, "set": "iron", "visible": true }
+  "equip": { "slot": "chest", "armor": 6, "modifiers": { "maxHealth": 20 }, "set": "iron", "visible": true }
 }

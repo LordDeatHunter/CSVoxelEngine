@@ -8,11 +8,10 @@ using Xunit;
 namespace VoxelEngine.Tests.Simulation;
 
 /// <summary>
-/// The pure crucible rules (<see cref="AlloyRules"/>) over a synthetic alloy, so they hold
-/// whatever the shipped recipes say: a plain kiln keeps a vessel to one metal, an alloy kiln lets
-/// one alloy's metals share it, a full set becomes the alloy without gaining or losing a
-/// milliliter, what does not make a set waits, and the result never depends on the order the
-/// metals went in.
+/// The pure vessel rules (<see cref="AlloyRules"/>) over synthetic alloys, so they hold whatever the shipped recipes
+/// say: a crucible keeps to one metal and a smeltery takes any, every pending metal melts, the molten metals that make a
+/// full set become the alloy without gaining or losing a milliliter, leftovers stay as they are, and when two alloys
+/// share a metal the one the vessel holds more sets of goes first.
 /// </summary>
 public sealed class AlloyRulesTests
 {
@@ -20,79 +19,97 @@ public sealed class AlloyRulesTests
     private const byte B = 2;
     private const byte Alloy = 3;
     private const byte Other = 4;
+    private const byte C = 5;
+    private const byte SecondAlloy = 6;
     private const int PartA = 600;
     private const int PartB = 200;
 
     private static readonly IReadOnlyList<AlloyRecipe> Alloys =
         [new AlloyRecipe("alloy", Alloy, [(A, PartA), (B, PartB)])];
 
+    // A second alloy sharing part B with the first
+    private static readonly IReadOnlyList<AlloyRecipe> SharingAlloys =
+    [
+        new AlloyRecipe("alloy", Alloy, [(A, PartA), (B, PartB)]),
+        new AlloyRecipe("second", SecondAlloy, [(B, 100), (C, 100)]),
+    ];
+
     private static CrucibleComponent Pending(params (byte Material, int Ml)[] metals) =>
         new(metals.Select(m => new CrucibleMetal(m.Material, 0, m.Ml)));
 
+    private static CrucibleComponent Molten(params (byte Material, int Ml)[] metals) =>
+        new(metals.Select(m => new CrucibleMetal(m.Material, m.Ml, 0)));
+
     [Fact]
-    public void APlainKilnKeepsAVesselToOneMetal()
+    public void ACrucibleKeepsToOneMetal()
     {
-        Assert.True(AlloyRules.CanMix(default, A, canAlloy: false, Alloys));
-        Assert.True(AlloyRules.CanMix(Pending((A, 100)), A, canAlloy: false, Alloys));
-        Assert.False(AlloyRules.CanMix(Pending((A, 100)), B, canAlloy: false, Alloys));
+        Assert.True(AlloyRules.CanMix(default, A, canAlloy: false));
+        Assert.True(AlloyRules.CanMix(Pending((A, 100)), A, canAlloy: false));
+        Assert.False(AlloyRules.CanMix(Pending((A, 100)), B, canAlloy: false));
         // Molten counts as much as pending does
-        Assert.False(AlloyRules.CanMix(new CrucibleComponent(A, 100, 0), B, canAlloy: false, Alloys));
+        Assert.False(AlloyRules.CanMix(new CrucibleComponent(A, 100, 0), B, canAlloy: false));
         // A vessel already mixed elsewhere takes nothing more in a plain kiln, not even its own metals
-        Assert.False(AlloyRules.CanMix(Pending((A, 100), (B, 100)), A, canAlloy: false, Alloys));
+        Assert.False(AlloyRules.CanMix(Pending((A, 100), (B, 100)), A, canAlloy: false));
     }
 
     [Fact]
-    public void AnAlloyKilnMixesOnlyTheMetalsOfOneAlloy()
+    public void ASmelteryTakesAnyMetal()
     {
-        Assert.True(AlloyRules.CanMix(Pending((A, 100)), B, canAlloy: true, Alloys));
-        Assert.True(AlloyRules.CanMix(Pending((B, 100)), A, canAlloy: true, Alloys));
-        Assert.True(AlloyRules.CanMix(Pending((Alloy, 800), (A, 100)), B, canAlloy: true, Alloys));
-        Assert.False(AlloyRules.CanMix(Pending((A, 100)), Other, canAlloy: true, Alloys));
-        Assert.False(AlloyRules.CanMix(Pending((Other, 100)), A, canAlloy: true, Alloys));
-        // An unrelated metal still melts alone in an alloy kiln
-        Assert.True(AlloyRules.CanMix(Pending((Other, 100)), Other, canAlloy: true, Alloys));
+        Assert.True(AlloyRules.CanMix(Pending((A, 100)), B, canAlloy: true));
+        Assert.True(AlloyRules.CanMix(Pending((A, 100)), Other, canAlloy: true));
+        Assert.True(AlloyRules.CanMix(Pending((Other, 100), (Alloy, 800)), A, canAlloy: true));
+    }
+
+    [Fact]
+    public void EveryPendingMetalMeltsLowestIdFirst()
+    {
+        Assert.Equal(0, AlloyRules.NextToMelt(Molten((A, 100))));
+        Assert.Equal(A, AlloyRules.NextToMelt(Pending((B, PartB - 1), (A, PartA))));
+        Assert.Equal(B, AlloyRules.NextToMelt(new CrucibleComponent([new CrucibleMetal(A, 100, 0), new CrucibleMetal(B, 0, 50)])));
     }
 
     [Theory]
-    [InlineData(600, 200, 0, 0)]
-    [InlineData(1300, 450, 0, 0)]
-    [InlineData(300, 300, 400, 0)]
-    [InlineData(100, 900, 500, 50)]
-    [InlineData(599, 200, 0, 0)]
-    public void ResolveConservesEveryMilliliterAndLeavesNoFullSet(int pendingA, int pendingB, int moltenA,
-        int moltenB)
+    [InlineData(600, 200)]
+    [InlineData(1300, 450)]
+    [InlineData(300, 300)]
+    [InlineData(599, 200)]
+    public void ResolveConservesEveryMilliliterAndLeavesNoFullSet(int moltenA, int moltenB)
     {
-        var before = new CrucibleComponent([new CrucibleMetal(A, moltenA, pendingA), new CrucibleMetal(B, moltenB, pendingB)]);
+        var before = Molten((A, moltenA), (B, moltenB));
         var after = AlloyRules.Resolve(before, Alloys);
 
         Assert.Equal(before.TotalMl, after.TotalMl);
         // The parts that went into the alloy are exactly the alloy that came out, in the recipe's ratio
-        var usedA = before.Metals.Where(m => m.MaterialId == A).Sum(m => m.TotalMl) - TotalOf(after, A);
-        var usedB = before.Metals.Where(m => m.MaterialId == B).Sum(m => m.TotalMl) - TotalOf(after, B);
-        Assert.Equal(usedA + usedB, TotalOf(after, Alloy));
+        var usedA = moltenA - after.MoltenOf(A);
+        var usedB = moltenB - after.MoltenOf(B);
+        Assert.Equal(usedA + usedB, after.MoltenOf(Alloy));
         Assert.Equal(usedA * PartB, usedB * PartA);
-        // What is left cannot make another set
-        Assert.True(TotalOf(after, A) < PartA || TotalOf(after, B) < PartB);
-        // A second pass changes nothing
+        // What is left cannot make another set, and a second pass changes nothing
+        Assert.True(after.MoltenOf(A) < PartA || after.MoltenOf(B) < PartB);
         Assert.Equal(after, AlloyRules.Resolve(after, Alloys));
-        // The alloy waits as charge, to melt at the kiln's pace
-        Assert.Equal(0, after.MoltenOf(Alloy));
     }
 
     [Fact]
-    public void PartsWaitForTheirSetWhileAnyOtherMetalMelts()
+    public void OnlyMoltenMetalAlloys()
     {
-        // Both parts present but short of a set: neither melts in an alloy kiln...
-        var incomplete = Pending((A, PartA), (B, PartB - 1));
-        Assert.Equal(0, AlloyRules.NextToMelt(incomplete, canAlloy: true, Alloys));
-        // ...while a plain kiln melts what it holds
-        Assert.NotEqual(0, AlloyRules.NextToMelt(incomplete, canAlloy: false, Alloys));
+        var unmelted = Pending((A, PartA), (B, PartB));
+        Assert.Equal(unmelted, AlloyRules.Resolve(unmelted, Alloys));
+    }
 
-        // A lone part melts like in a plain kiln, and the alloy melts while the surplus waits
-        Assert.Equal(A, AlloyRules.NextToMelt(Pending((A, 100)), canAlloy: true, Alloys));
-        var resolved = AlloyRules.Resolve(Pending((A, PartA + 100), (B, PartB + 50)), Alloys);
-        Assert.Equal(Alloy, AlloyRules.NextToMelt(resolved, canAlloy: true, Alloys));
-        Assert.True(resolved.PendingOf(A) > 0 && resolved.PendingOf(B) > 0);
+    [Fact]
+    public void TheAlloyTheVesselHoldsMoreSetsOfTakesASharedMetalFirst()
+    {
+        // B makes one set of the first alloy, or two of the second: the second has more sets, so it takes B first
+        var favorsSecond = AlloyRules.Resolve(Molten((A, PartA), (B, PartB), (C, 200)), SharingAlloys);
+        Assert.Equal(PartB + 200, favorsSecond.MoltenOf(SecondAlloy));
+        Assert.Equal(0, favorsSecond.MoltenOf(Alloy));
+        Assert.Equal(PartA, favorsSecond.MoltenOf(A));
+
+        // Plenty of A and little C: the first alloy has more sets and takes B
+        var favorsFirst = AlloyRules.Resolve(Molten((A, PartA * 2), (B, PartB * 2), (C, 100)), SharingAlloys);
+        Assert.Equal(2 * (PartA + PartB), favorsFirst.MoltenOf(Alloy));
+        Assert.Equal(0, favorsFirst.MoltenOf(SecondAlloy));
+        Assert.Equal(100, favorsFirst.MoltenOf(C));
     }
 
     [Fact]
@@ -101,11 +118,8 @@ public sealed class AlloyRulesTests
         var charges = new (byte Material, int Ml)[] { (A, 200), (A, 200), (B, 100), (A, 200), (B, 100), (B, 100) };
         var results = new[] { charges, charges.Reverse().ToArray(), charges.OrderBy(c => c.Material).ToArray() }
             .Select(order => AlloyRules.Resolve(
-                order.Aggregate(default(CrucibleComponent), (c, charge) => c.With(charge.Material, 0, charge.Ml)), Alloys))
+                order.Aggregate(default(CrucibleComponent), (c, charge) => c.With(charge.Material, charge.Ml, 0)), Alloys))
             .ToArray();
         Assert.All(results, r => Assert.Equal(results[0], r));
     }
-
-    private static int TotalOf(CrucibleComponent contents, byte material) =>
-        contents.MoltenOf(material) + contents.PendingOf(material);
 }

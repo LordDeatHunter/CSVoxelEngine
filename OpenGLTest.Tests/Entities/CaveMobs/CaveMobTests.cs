@@ -138,7 +138,7 @@ public sealed class CaveMobTests
     {
         var shallow = Vector3.Zero;
         var top = MobConfig.CaveMaxTier;
-        Assert.True(new Shardling(ShardlingType, shallow, top).ShardDamage > new Shardling(ShardlingType, shallow, 0).ShardDamage);
+        Assert.True(new Shardling(ShardlingType, shallow, top).ShotDamage > new Shardling(ShardlingType, shallow, 0).ShotDamage);
         Assert.True(new Sporeling(SporelingType, shallow, top).BurstDamage > new Sporeling(SporelingType, shallow, 0).BurstDamage);
         Assert.True(new Magmaborn(MagmabornType, shallow, top).MeleeDamage > new Magmaborn(MagmabornType, shallow, 0).MeleeDamage);
     }
@@ -236,7 +236,7 @@ public sealed class CaveMobTests
             if (!brute.TryTakeMeleeImpact()) continue;
             impacts++;
             Assert.True(swinging, "the blow landed after the melee clip had ended");
-            Assert.True(Magmaborn.InMeleeReach(brute.Position, target.Eye), "swung from out of reach");
+            Assert.True(brute.InMeleeReach(brute.Position, target.Eye), "swung from out of reach");
         }
         Assert.Equal(2, impacts);
     }

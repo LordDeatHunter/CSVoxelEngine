@@ -12,6 +12,7 @@ using VoxelEngine.Items;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Status;
+using VoxelEngine.UI;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen.Trees;
 
@@ -207,6 +208,13 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "throw":
+                // What the Q key does: one of the selected slot's items is thrown from the eye along the view
+                world.Throws.ThrowSelected();
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} throw");
+                Advance();
+                break;
+
             case "swaphands":
                 // What the F key does: the selected slot's item goes to the offhand and the offhand's comes back
                 world.Inventory.SwapHands();
@@ -324,6 +332,13 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "bloom":
+                // The Bloom setting for this run only (never saved), for before/after shots
+                GameSettings.Bloom = Math.Max(0f, step.Scale);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} bloom {GameSettings.Bloom}");
+                Advance();
+                break;
+
             case "lantern":
                 RunUi("lantern", u => u.OpenLantern());
                 Advance();
@@ -341,7 +356,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
 
             case "chestwobble":
             {
-                // The locked rattle, which no chest plays on its own yet
+                // The locked rattle (a locked chest plays it when refused), on demand
                 var cell = step.Pos!.Value;
                 var played = world.ChestLids.Wobble((int)cell.X, (int)cell.Y, (int)cell.Z);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} chest wobble at {cell}"

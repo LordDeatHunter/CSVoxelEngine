@@ -35,8 +35,4 @@ public sealed class AlloyRecipe
 
     /// <summary>Whether <paramref name="materialId"/> is one of the parts.</summary>
     public bool HasPart(byte materialId) => Parts.Any(p => p.MaterialId == materialId);
-
-    /// <summary>Whether <paramref name="materialId"/> is a part or the result: what may share a
-    /// crucible while this alloy is made.</summary>
-    public bool Involves(byte materialId) => materialId == ResultId || HasPart(materialId);
 }

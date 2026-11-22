@@ -6,7 +6,11 @@ The mob base, shared mob rules, the slime and the goblin.
 
 Entities (mobs) are data-driven like blocks: `assets/data/entities/<name>.json` gives a display
 `name`, an `hp` pool (optional: an entity with none has no health pool, `EntityType.MaxHealth` 0,
-and the `Mob` constructor refuses it), an optional `loot` table rolled on death, an optional `attitude`
+and the `Mob` constructor refuses it), an optional `loot` table rolled on death, an optional `lavaProof`
+(`EntityType.LavaProof`: lava never burns it, read by `Mob.UpdateHazards`; the scorchback), an optional `emissive`
+strength (`EntityType.Emissive`: the skin glows where its required mask `assets/textures/entities_emissive/<model file
+name>.png`, the skin's size, says - molten veins, eyes, crystals; `EntityLoader.ParseEmissive`, refused on `variants`;
+`RigMeshes.Build` registers the skin with `EmissiveTextures`, see "Emissive textures"), an optional `attitude`
 (`"hostile"`, the default, or `"neutral"` for a kind that leaves a player alone until provoked or flees: the deer, boar
 and crab; `EntityType.Attitude`, `EntityLoader.ParseAttitude` refuses anything else; it colors the kind's map pin, see
 "Map and minimap"), and an optional
@@ -19,7 +23,7 @@ holds: `{ "item", "part", "display" }`, a pure item drawn from its own extruded 
 variant has the group; `EntityType.HeldItemId`/`HeldPart`/`HeldTransform` carry it and `EntityType.HeldMatrix` is the one
 world matrix the entity pass (`MobPasses.DrawRigParts`), the shadow casters (`ShadowPass.DrawRigCaster`) and DevStudio's
 entity preview draw it with (the skeleton warrior's copper dagger). `ContentRegistry.Load` parses them into
-`EntityType`s published on `EntityRegistry` (`RequireEntity`/`TryGet`), and parses each entity's
+`EntityType`s published on `EntityRegistry` (`Require`/`TryGet`), and parses each entity's
 `.bbmodel` once, GL-free, into `EntityType.Model` (a `BbmodelData`: parts, skin pixels and animation
 clips). The entity, the renderer and DevStudio all share that one parse. A broken entity model
 therefore fails content load, and with it every test through `TestContent`. Entity models reuse
@@ -64,6 +68,21 @@ singleplayer, every connected player on a server), chase the nearest non-immune 
 round-robin over them under the global caps and despawn by the distance to the nearest (see "Mobs
 follow real players" under "Multiple players and chat"); the `Update(..., Camera)` overloads wrap
 the camera as a one-target list.
+
+**The regional danger ladder** (`Entities/RegionDanger.cs`, `EliteTrait`, `MobConfig.Region*`/`Elite*`,
+plans/PROGRESSION.md PR-12) makes the surface's goblins, slimes and wild animals tougher where a player goes later. A
+natural spawn (`WildlifeManager.Place`, the goblins' surface and cave packs, the slimes' ring spawn) calls
+`Mob.ApplyRegionDanger`, which takes `RegionDanger.TierAt` of its body: a pure tier 0..3, the highest of the distance
+from the origin (0 inside `RegionStarterRadiusBlocks`, 1, 2 past `RegionMidRadiusBlocks`, 3 past
+`RegionFarRadiusBlocks`), the biome (the jungle is 2) and the depth (any cave 1, from cave difficulty tier
+`RegionDeepCaveTier` 2, within `RegionBarrierMarginBlocks` of the barrier 3; read through `CaveDifficulty.TierAt`, so the
+caves keep one scale). The tier scales `Mob.MaxHealth` and every blow the managers bill (`Mob.DangerDamage`) by
+`RegionDanger.Multiplier`; from tier 2 a share of spawns (`EliteChance`) roll an elite trait with `EliteHealthFactor`
+more health, "Elite" before its name (`Mob.LabelName`, the death messages) and a tint when no effect tints it
+(`StatusEffectConfig.Elite*Tint`): **armored** takes `EliteArmoredShare` of a blow (`Mob.ScaleDamage`), **swift** moves
+`EliteSwiftFactor` faster (`Mob.MoveFactor`), **venomous** envenoms on a hit (`RegionDanger.OnHit`). Cave, hell, sky,
+tower and boss mobs keep their own scaling. The tier and trait are saved (`MobData.Danger`) and sent as one packed byte
+(`NetEntity.Danger`, `RegionDanger.Pack`), set before the health on a restore or a mirror (`RegionDangerTests`).
 
 **Shared mob rules** live once in `Mob` (or a GL-free helper beside it), so each manager applies them
 with one call, and they run only in the authoritative simulation (singleplayer and the server; a
@@ -231,7 +250,7 @@ stones never pile up as pickups. The rules:
   `visual-examples/goblins.json` film them from a hovering camera.
 - **Movement.** Goblins auto-jump a one-block step they walked into, float and paddle in water like
   the slime, and are shoved away when they overlap the player on the ground.
-  `BoxSweep` collides a solid cell whole, except an openable block's (`BlockType.OpenableById`: a door, a trapdoor), which is only its current panel boxes (`TreeWoodShape.OverlapsShape`), so mobs, drops, projectiles and debris pass an open door and stop at a shut one; a falling cube sweeps with `wholeCells` (it turns back into a block where it rests). The cell probes (`LedgeProbe`, the crawler pathfinder, the spawner) still read a door cell as solid, so nothing plans a path through a door; a body only walks through one that is in its way and open.
+  `BoxSweep` collides a solid cell whole, except an openable block's (`BlockType.OpenableById`: a door, a trapdoor), which is only its current panel boxes (`TreeWoodShape.OverlapsShape`), so mobs, drops, projectiles and debris pass an open door and stop at a shut one, and tree wood's and a `collidesByHitbox` block's, which are their drawn shape as for the player's body (a thin branch's node and tubes, a mold's slab), so a perched crow stands on the limb itself; a falling cube sweeps with `wholeCells` (it turns back into a block where it rests). The cell probes (`LedgeProbe`, the crawler pathfinder, the spawner) still read a door cell as solid, so nothing plans a path through a door; a body only walks through one that is in its way and open.
   Every ground mob (`RiggedMob.SweepBody`, `Slime`) moves through `BoxSweep.MoveBody`: while rising it sweeps Y
   first and keeps its sideways speed through a wall hit (`RiggedMob.Walk` also keeps driving the move while
   rising), so a mob flush against a one-block step climbs it instead of bouncing in place (`StepUpTests`).
@@ -265,7 +284,7 @@ a goblin inside `GoblinDodgeConeDegrees` and within `GoblinDodgeRangeBlocks` mak
 the line while the aim holds, its side fixed at spawn (`GoblinManager.IsAimedAt`, `Goblin.Decide`;
 `GoblinDodgeTests`). **Pack alert**: a goblin that notices a player alerts every other goblin within
 `GoblinPackAlertRadiusBlocks`, which skip their first-throw delay so the pack throws together
-(`Goblin.TakeJustNoticed`/`AlertPack`, `GoblinPackAlertAround`; `GoblinPackAlertTests`). **Pack
+(`Goblin.TakeJustNoticed`/`AlertPack`, `GoblinManager.AlertPackAround`; `GoblinPackAlertTests`). **Pack
 spawning**: a ring spawn rolls one to `GoblinPackMaxSize` goblins, the rest landing within
 `GoblinPackSpawnRadiusBlocks` of the found cell, each re-checked against the shared natural cap
 (`GoblinManager.TryFindPackMate`; `GoblinPackSpawnTests`). **Torches**: a spawn may carry up to
@@ -303,8 +322,8 @@ target stands lower (`LedgeCautionTests`).
 ### Modeled, not wired
 
 Some entities have an entity file, a Blockbench model and clips but **no class, spawn rule, loot or wire kind**: they
-load and show in DevStudio's ENTITIES tab, and nothing in the game raises them (the crab; the
-corpse bloom, the centipede and the sea life have since been wired). The first three were built in
+load and show in DevStudio's ENTITIES tab, and nothing in the game raises them (the crab; the Magma Elemental, the
+corpse bloom, the centipede and the sea life have since been wired; their models are still described here). The first three were built in
 Blockbench through its MCP plugin (no generator, the skin embedded; `USER_TODO.md`), face -Z, stand on y = 0 and have
 no rest rotations, so parts the clips fold lie flat along an axis.
 - **Crab** (`crab.json`, hp 14; `plans/TODO.md` `P-61`): the beach's neutral mob, about one block across. `Body`
@@ -313,7 +332,17 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   along X with a `...Lower` child, so they can be clip-driven or solved. Clips: `idle`, `walk` (forward), `scuttle`
   (sideways toward +X; play it backwards to go the other way), `pinch` with `impact`, `threaten` (a loop: claws up,
   the body reared), `hurt` and `death`. Only `idle`, `walk`, `scuttle` and `death` key the legs.
-- **Corpse Bloom** (`CorpseBloom`, `corpse_bloom.json`, hp 45): the jungle's rooted poison plant, a wildlife species that never
+- **Magma Elemental** (`MagmaElemental`, `magma_elemental.json`, hp 900, immune to `burning`, `lavaProof`): the volcano
+  dungeon's living-magma boss (see "Volcano dungeon mobs" in `realm-mobs.md`), about 6 blocks tall, legless: a column that
+  flares into a molten puddle, a hunched chest, a head that is mostly mouth and two long arms. y = 0 is the lava
+  surface. Top-level `Pool` (the puddle, with `Bubble1..4`) stays on the surface while top-level `Body` rises, sinks and
+  squashes; under it `Base` > `Waist` > `Chest` > (`Crest`, `Head` > `Jaw`, `DripL/R`, `ArmL/R` > `ArmLowerL/R` >
+  `HandL/R`), the arms lying flat along X. Clips: `idle`, `emerge` (events `surface`, `roar`; ends in the idle pose),
+  `submerge` (the melt, event `gone`, holds the submerged pose), `pool` (the submerged loop, only the puddle shows: the
+  pose `submerge` ends in and `emerge` starts from, so melt, travel and resurface chain without a pop), `slam_r`/`slam_l`
+  and `sweep_r`/`sweep_l` (one arm, `impact`), `smash` (both fists, `impact`), `spit` (`release`), `hurt` (starts and
+  ends at the identity) and `death` (melts into the puddle, which shrinks away; event `gone`). There is no `walk`.
+- **Corpse Bloom** (`CorpseBloom`, `corpse_bloom.json`, hp 90): the jungle's rooted poison plant, a wildlife species that never
   moves. Shut on its `closed` loop until a player is within `BloomWakeRangeBlocks` (it opens to `idle`, and shuts again
   `BloomCloseDelaySeconds` after the last one left; the open bit rides `Animal.Posture` so a mirror matches); with a clear
   line within `BloomTriggerRadiusBlocks` and off its cooldown it plays `spew`, and at `impact` a burst hits every target in
@@ -353,6 +382,22 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   owns one leg pair as children, `LegR<n>` and `LegL<n>` with a `...Lower`, shaped like a crawler leg (along X,
   the knee straight out from the hip) for `LegIk`; a clip-driven centipede plays `walk`, a traveling wave whose
   pairs step 0.14 of a cycle apart. Clips: `idle`, `walk`, `bite` with `impact`, `hurt` and `death`.
+- **The jungle at the tower's level (plans/PROGRESSION.md PR-11).** The centipede (hp 160, bite 16) and the corpse bloom
+  (hp 90, burst 6, a 12 s cloud) are retuned, and two predators join the jungle's spawn table (`WildlifeSpawnRules`):
+  - **Jungle Stalker** (`JungleStalker`, `jungle_stalker.json`, hp 120, `WildlifeConfig.Stalker*`): a big cat that hunts
+    whoever comes within its notice range. It creeps up with no health bar (`ShowsHealthbar` waits for `IsRevealed`:
+    hurt, or after its first pounce); within `StalkerPounceMinBlocks..StalkerPounceRangeBlocks` with a clear line it plays
+    `crouch` for `StalkerCrouchSeconds` (the tell), then leaps (`StalkerPounceSpeed`, `StalkerPounceLift`) on `pounce`
+    and the manager bills `StalkerPounceDamage` at its `impact` to whoever is in reach; then it runs off for
+    `StalkerRetreatSeconds` before it stalks again. Drops hides.
+  - **Venom Spitter** (`VenomSpitter`, `venom_spitter.json`, hp 80, immune to venom and poison, `WildlifeConfig.Spitter*`):
+    a poison toad that hops away inside `SpitterKeepAwayBlocks`, in past `SpitterSpitRangeBlocks`, and between them
+    spits (`spit`, at `release`) a venom glob (`WildlifeManager.Globs`, mob missiles drawn and mirrored like the rest)
+    that deals `SpitterGlobDamage` and venom on a hit; one that splats on the ground (`MobMissiles.Landings`) leaves a
+    puddle (`WildlifeManager.Puddles`, authoritative only) that envenoms whoever stands in it every pulse while it lasts,
+    and breathes the bloom's miasma (`AmbientEffects.UpdateBloomClouds`).
+  Both rigs and skins are placeholders from `tools/generate-jungle-mob-models.py` (on the critter generator), network
+  kinds 31 and 32 (protocol 81). `JunglePredatorTests`; `visual-examples/jungle-predators.json` (`VOXEL_TIME=147`).
 
 ### Wildlife
 
@@ -369,7 +414,7 @@ take a new species from it instead of naming it; adding one means a class, a row
   on the surface (`MobSpawner.TryFindSurfaceSpawn`, leaning toward its heading like every ring), picks the species
   for the column's biome and whether surface water is near (`WildlifeSpawnRules.Pick` over
   `MobSpawner.SurfaceBiomeAt` and `IsNearSurfaceWater`: deer in forest, taiga and steppe; boars in forest, taiga and
-  savanna; the rare dire boar in forest and taiga; crows on any land; dragonflies only at the waterside), and places
+  savanna; the rare dire boar in forest and taiga; the scorchback on Charred land only; crows on any land; dragonflies only at the waterside), and places
   that one animal (never a group), its body only where it fits (`BoxSweep.IsColliding` at
   `MobSpawner.StandingCenterY`, a flyer `AirSpawnLiftMin..MaxBlocks` up in the open air). An animal fades out only when no
   target keeps it in play (`MobTargets.OutOfPlay`); it never despawns for idling
@@ -382,6 +427,22 @@ take a new species from it instead of naming it; adding one means a class, a row
   (`Animal.ChooseGait` over `EntityAnimator.SetGait`, which fades between pairs), on the server and on a mirror
   alike since only the velocity is read; breaking into the run cuts an idle clip short (`EntityAnimator.CutAction`).
   Its other clips are counted actions (`RealmMob.StartAttack(variant)`), so the attack count replays them on clients.
+- **Sleep.** A species whose model authors a looping `sleep` clip (`Animal.SleepClip`: the deer, both boars, the
+  crow, the dragonfly, the scorchback; the sea's animals, the corpse bloom and the centipede have none) sleeps at
+  night; the clip is the opt-in, no code names the species. `MobDirector` hands the manager
+  `DayCycle.NightFactor`, and `WildlifeManager.PickTarget` ticks each animal's `AnimalSleep` (`Animal.TickSleep`)
+  before asking whom it heeds. Each animal rolls its own bedtime in `SleepNightFactorMin..Max`, so a herd lies down
+  one by one through the dusk, and gets up once the night has thinned `SleepWakeHysteresis` below it. Drowsy
+  (`IsDrowsy`) with nobody to mind, a walker stops its stroll and its habits; standing still, grounded and calm
+  (`RestsEasy`: no clip running, a deer not fleeing, a boar, crow or scorchback not angry, a scorchback not a
+  ball) it lies down: the `sleep` clip becomes its whole locomotion pair, eased in over `SleepSettleSeconds`
+  (`EntityAnimator.SetGait`'s blend time), and it is back on its feet in `SleepRiseSeconds`. A drowsy flyer's
+  air time is up at once: it flies to its perch, lands, sleeps sitting and does not take off until morning.
+  Asleep it is handed no target (a sleeping dire boar or dragonfly lets a passer-by be), plays no habit and makes
+  no call (`WildlifeCalls`). It wakes with the day, to any blow (and then reacts as its species does), when its
+  ease ends (a flock call angers a crow), or when a target a hit could hurt comes within `SleepWakeRangeBlocks`
+  of it (a sneaking one only within `SleepSneakWakeFactor` of that); startled awake it stays up
+  `SleepRestlessSeconds`. `AnimalSleepTests`; `visual-examples/wildlife-sleep.json` (`VOXEL_TIME=840`, dusk).
 - **Strikes.** Every attack lands through one shape: `Animal.TryTakeStrike` (the clip's `impact` event) and
   `StrikeReaches`, which the manager bills to each non-immune target with the species' `StrikeDamage` and
   knockback.
@@ -423,6 +484,21 @@ take a new species from it instead of naming it; adding one means a class, a row
   by anyone it notices within `DireBoarNoticeRangeBlocks`.
   Hits and kills play `boar_hit`/`boar_death` (`dire_boar_*` for the dire one), and `WildlifeCalls` grunts
   `boar_ambient`/`dire_boar_ambient` every `BoarGruntMinSeconds`..`Max` from the nearest one within `BoarGruntRangeBlocks`.
+- **Scorchback** (`Scorchback`): the Charred province's plated beast, neutral until hurt, immune to `burning` and
+  `lavaProof`. Calm it wanders and basks (its `bask` clip). Any blow makes it angry for `ScorchbackAngerSeconds`
+  (renewed while it sees its target) and it curls up, seen or not: the `curl` clip, then the `ball` clip as its
+  locomotion pair (`EntityAnimator.SetGait`), spun about its center by the ground it covers (`BodyEffect`). Its
+  `Stance` (standing, curled, winding, launched) rides `Animal.Posture`, so a mirror curls, spins and stands up
+  with it. A ball takes `ScorchbackCurledDamageFactor` of a blow (`ScaleDamage`), never falls hurt, and moves
+  through `RiggedMob.Tumble`, the third locomotion beside `Walk` and `Fly`: driven on the ground, hopping a step
+  it rolled into, and bouncing off whatever stops it (`BodyMotion.Rebound`) instead of standing still. Curled it
+  sits, rolls into `ScorchbackLaunchRangeBlocks`, or at `ScorchbackFleeHealthFraction` of its health rolls away;
+  none of that hurts anyone. In range with a clear line it plays `launch` and at its `release` event throws
+  itself at the target on one arc, bouncing on until its bounces, time or speed run out. **Only that lunge
+  deals damage**: while `Animal.IsRamming`, `WildlifeManager.Ram` bills `StrikeDamage` and the knockback to every
+  non-immune player its body touches and every other mob of the world it overlaps (the `bystanders` list the
+  corpse bloom uses), each once per lunge (`TryClaimRamHit`) and never another scorchback. `ScorchbackTests`;
+  `visual-examples/scorchback.json` (`VOXEL_TIME=147`). No sounds yet (`plans/TODO.md`).
 - **Drops.** Each species has a loot table of its own name (`WildlifeDropTests`): raw venison and hide from the
   deer; raw boar meat, hide and sometimes a tusk from the boar; a pile of all three plus its trophy `dire_tusk`
   from the dire boar; feathers from the crow; a wing from the dragonfly. The meats cook on a campfire into food
@@ -432,9 +508,11 @@ take a new species from it instead of naming it; adding one means a class, a row
 - **Health bars.** An animal shows its bar only once hurt (`Animal.ShowsHealthbar`); a provoked boar and the dire
   boar always do.
 - **Network and saves.** One `NetEntityKind` per species from `Deer` on (`NetEntity.KindOf` / `TryGetWildlife`,
-  protocol 36, the flyers and the posture byte 37); a mirror is spawned by its species name and removed like any
-  realm mob. Saves capture them like the
-  sky mobs and restore them settled. `WildlifeTests` drives the rules headless and
+  protocol 36, the flyers and the posture byte 37, the scorchback and its stance byte 70); a mirror is spawned by its species name and removed like any
+  realm mob. The byte on the wire is `Animal.NetPosture`: the species' `Posture`, and for a species that sleeps its
+  top bit (`Animal.AsleepBit`, protocol 75) says it is asleep, which `MirrorNetPosture` takes back apart. Saves
+  capture them like the
+  sky mobs and restore them settled (awake: at night they lie down again by themselves). `WildlifeTests` drives the rules headless and
   `visual-examples/wildlife.json` (`VOXEL_TIME=147`) films a herd calm, then reacting to a player on foot, and
   `visual-examples/wildlife-flyers.json` the crows aloft and resting and a dragonfly coming in.
 

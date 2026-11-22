@@ -1,0 +1,8 @@
+{
+  // Silver Ring: a full-metal ring, cast in the ring mold (recipes/cast/silver_ring.json). Worn in an accessory slot,
+  // and the metal part of what is made of silver. Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  "name": "Silver Ring",
+  "texture": "assets/textures/items/silver_ring.png",
+  "rarity": "common",
+  "equip": { "slot": "accessory", "armor": 1, "visible": false }
+}

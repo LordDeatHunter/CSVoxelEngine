@@ -22,8 +22,9 @@
       { "min": [0.6875, 1.875, 0.6875], "max": [1.3125, 2, 1.3125] }
     ]
   },
-  // The plain kiln: four fuel units, the base melt pace, one metal at a time.
-  "kiln": { "fuelCap": 4, "meltSpeed": 1, "canAlloy": false },
+  // The plain kiln: four fuel units of anything that burns, the base melt pace, one metal at a time, and a bake
+  // chamber that fires up to eight raw fire bricks or cokes eight coal (recipes/bake) while it burns.
+  "kiln": { "fuelCap": 4, "meltSpeed": 1, "canAlloy": false, "bakeCap": 8 },
   // A structure is built from its source block, never held in the inventory.
   "hasItem": false,
   "hardness": 5,

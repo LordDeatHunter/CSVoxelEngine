@@ -1,0 +1,8 @@
+{
+  // The steel set: wear more of it for more. Counts head, chest and legs pieces only. Members are the items whose equip.set is "steel".
+  "name": "Steel",
+  "bonuses": [
+    { "pieces": 2, "modifiers": { "armor": 5 } },
+    { "pieces": 3, "modifiers": { "maxHealth": 50, "attackDamage": 0.25 } }
+  ]
+}

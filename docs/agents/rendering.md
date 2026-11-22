@@ -36,6 +36,14 @@ water, so `sky-fragment.glsl` fades the dome under the horizon to the level-ray 
 seabed. `visual-examples/underwater-view.json` (`VOXEL_TIME=147`) frames the sea level in four
 directions, up and down, and a pond; `UnderwaterViewTests` holds the rules.
 
+**Underwater ambience.** `Particles/UnderwaterAmbience` (run from `AmbientEffects.UpdateBubbles`, so never on a
+server) fills the water around a submerged eye through the bubble billboards (`BubbleProfile`: `Exhale`,
+`Vent`, `Mote`): marine snow, faint sinking motes spawned in a box around the eye at a rate scaled by
+`Camera.EyeOpenWater` (none in a pond), and vents, one hashed column per `ParticleConfig.VentCellBlocks` cell
+at `VentChance` (a pure hash of cell and seed, `TryGetVent`), each in reach letting a stream of faster,
+longer-lived bubbles off the first solid cell under the water there. Cosmetic: no block, no wire
+(`UnderwaterAmbienceTests`).
+
 **Deep-water darkness.** The underwater fog darkens and loses red the deeper the eye is below its
 own water surface: `RenderManager.BeginFrame` reads the depth as `Camera.EyeWaterSurfaceY` minus the
 eye (`RenderEye`) while the eye is in water and not lava, and `ApplyFrameUniformsTo` uploads
@@ -354,6 +362,63 @@ zero within `LensFlareStartDegrees` of the sun, where the circles would all sit 
 takes over, full from `LensFlareFullDegrees` to `LensFlareFadeDegrees`, zero `LensFlareGoneDegrees` from
 it, and like the dazzle gone with the disc and under water. `LensFlareTests`;
 `visual-examples/sun-dazzle.json` (`off_sun` over the sky, `flare_across` over the forest).
+
+**Bloom and the glow buffer.** Emissive light blooms; nothing else does. The HDR target carries a
+second color attachment, the **glow buffer** (`RenderTargets.GlowTex`, `R11F_G11F_B10F`, cleared by
+`RenderTargets.ClearGlow` in `BeginFrame`), and only what a shader declares as emitted goes there: a
+brightness threshold would bloom sunlit snow and sand, which sit past the tonemap clip most of the day.
+It is off the HDR FBO's draw buffers except between `RenderTargets.SetGlowWrites(true)` and `(false)`,
+which `WorldRenderer.SetGlow` switches around exactly the passes whose shaders all declare
+`layout(location = 1) out vec4 FragGlow`: the LOD, world and entity passes (the world program), the
+water pass, the fire particles and the slice trails; never the selection overlay, the clouds or the
+screen-space passes, whose shaders have no glow output (an enabled draw buffer a shader does not write
+is undefined). A glow writer outputs `(emitted, the color's alpha)`, so whatever the blend mode the glow
+behaves like the color: an opaque fragment replaces the glow behind it, alpha blending fades it and the
+additive particles add to it; the world fragment takes the fog's share (`fogged`, its `f * f`) off its
+glow. Lava's molten texels write `uLavaBloom` (`PostProcessConfig.LavaBloomShare`) of their glow, the
+fire particles their flames and embers (smoke writes black, fading what is behind it), the slice trail
+all of itself. The mirror, shadow and DevStudio targets have no attachment 1 and drop the output.
+`ScreenPasses.RenderBloom` (`BloomRenderer`, its own `bloomPass` profiler row, just before the post
+pass) runs a dual-filter chain over it: a 13-tap downsample (`bloom-down-fragment.glsl`, Karis-weighted
+on the first step so a one-pixel flame does not flicker its halo) into mips from half resolution down
+(`Bloom.MipCount`: at most `BloomMaxMips`, none under `BloomMinMipPixels`), then a 9-tap tent
+(`bloom-up-fragment.glsl`, `BloomUpsampleRadius`) added (One, One) back up the chain and, last, onto the
+HDR color through the color-only FBO at `Bloom.CompositeWeight` (the strength over the mip count, since
+mip 0 ends up holding one copy of the glow per level), so the tonemap and eye adaptation see it like any
+other light. The strength is the **Bloom** setting (`GameSettings.Bloom`, default
+`PostProcessConfig.BloomStrength`, graphics page); at 0 the pass and every glow write are skipped. Twin
+`Bloom` (`BloomTests`). Cost on the dev GPU at 1080p: the `bloomPass` row reads about 0.15 ms GPU.
+`visual-examples/bloom.json` (written by `tools/generate-bloom-scenario.py`,
+run at `VOXEL_TIME` 1494 and 147) builds an obsidian stage in the sky with `setblock` (plus a lit kiln and bloomery behind it) and films it with
+the scenario `bloom` op toggling the setting for before/after pairs.
+
+**Emissive textures.** A glowing texel adds its own linear color times its mask times a strength to the
+lit color, whatever light falls on it, and the same amount is its glow (`test-fragment.glsl`, just before
+the fog; twin `EmissiveTerm`, `EmissiveTermTests`); never on water or lava, whose own glow is above. The
+source is `uEmissiveMode`: **1** the tile table, the chunk program's only mode - the tile's strength is the
+fourth float of its `uTileMaterials` entry (`TileMaterial.Emissive`, from the block's `emissive` JSON, see
+"The material atlas") and its mask the same slice of `uEmissiveAtlas` (`TextureAtlas.BuildEmissive` over
+`assets/textures/blocks_emissive/`, red channel, a tile with no file all white; bound once on unit 12);
+**2** a draw's own mask (`uEmissiveMask` on unit 13, layer 0) at `uEmissiveStrength`; **0** nothing. The
+plain program's mode is picked by `RenderManager.SetDrawUniforms` (`SetDrawEmissive`) from what the
+texture-unit cache knows is bound on unit 0: the block atlas means 1 (a falling block, a drop, a held
+block), a texture registered in `EmissiveTextures` (an item sprite, an entity skin) means 2, anything else
+or an unknown binding 0, so no draw site has to say whether what it draws glows. A mode-2 texture is registered
+next to its upload: `ItemMeshCache` (the world's sRGB cache only, never the UI's) for an item whose JSON sets
+`emissive`, with its `items_emissive/` mask or a white texel, and `RigMeshes.Build` for an entity whose JSON
+does, with its `entities_emissive/` mask; both forget it before deleting. Because the pick reads unit 0, a
+draw site must bind its texture **before** `SetDrawUniforms`. A **self-lit** draw (`EntityLightSample.SelfLit`,
+whose `Glows` flag is set: the kiln and casting molten pools, the hearth ember beds, hot metal on the
+bloomery and anvil) glows whole instead, through a 1x1 white mask at `PostProcessConfig.SelfLitEmissive`; in the
+plain program the glow color is the texel times the vertex color, so a molten pool glows in its metal's tint.
+The tower's forcefield stays unlit on purpose (see "Forcefield shimmer"). The masks are placeholders from
+`tools/generate-emissive-masks.py` (USER_TODO.md). Glowing now: torch flames, lamp panes, the glow
+mushroom, fern and moss, the fungal glow and cap, the ember bloom and crystal, crystal leaves, blocks and
+log streaks, magma, the tower altar's gems and every waystone's runes; the ember heart, shard and charms,
+the fire charm, both staffs' heads, the lava bucket and the fire scroll; the magma elemental, magmaborn,
+ashcaller, cinder knight, cinderwitch, scorchback and hellbrute's molten veins, the skeletons' and spiders'
+eyes (the broodmother's marks), the shardling's crystals, the sporeling's spots and the jellyfish's bands;
+`bloom.json` frames them.
 
 **Wind (SH-27).** `Wind.cs` is the one wind: a GL-free pure function of the lighting clock whose
 heading turns slowly (`SkyConfig.Wind*`), with `Wind.Offset` its bounded closed-form

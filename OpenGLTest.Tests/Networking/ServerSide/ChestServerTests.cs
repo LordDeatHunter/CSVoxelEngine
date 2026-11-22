@@ -400,6 +400,33 @@ public sealed class ChestServerTests : IDisposable
     private static ushort Flint => ContentRegistry.RequireItem("flint").Id;
 
     [Fact]
+    public void ALockedChestRefusesAKeylessPlayerAndTakesOneKeyFromItsFirstOpener()
+    {
+        var a = Connect("Alice");
+        var b = Connect("Bob");
+        var cell = PlaceChest(a);
+        var locked = BlockType.Types.Values.First(t => t.Chest is { IsLocked: true });
+        var key = locked.Chest!.LockKey;
+        var (lx, ly, lz) = VoxelCoords.LocalOf(cell.X, cell.Y, cell.Z);
+        _world.GetChunkManager().ChunkAt(cell.X, cell.Y, cell.Z)!.SetBlockRaw(lx, ly, lz, locked.Id, 0);
+
+        Open(b, cell);
+        Assert.Null(_inboxes[b].Contents);
+        Assert.Null(_world.Chests.Peek(cell.X, cell.Y, cell.Z));
+
+        PlayerOf(a).Inventory.Add(key, 2);
+        Open(a, cell);
+        Assert.NotNull(_inboxes[a].Contents);
+        Assert.Equal(1, PlayerOf(a).Inventory.CountFor(key));
+
+        // Unlocked now: the keyless player opens it too, and nobody pays again
+        Open(b, cell);
+        Assert.NotNull(_inboxes[b].Contents);
+        Open(a, cell);
+        Assert.Equal(1, PlayerOf(a).Inventory.CountFor(key));
+    }
+
+    [Fact]
     public void TwoPlayersShareOneChestAndEachSeesEveryMove()
     {
         var a = Connect("Alice");

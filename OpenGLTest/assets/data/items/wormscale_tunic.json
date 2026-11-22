@@ -1,0 +1,9 @@
+{
+  // Wormscale Tunic: the sandworm's unique (plans/PROGRESSION.md PR-10), cut from its body plates. Chest armor a step
+  // over iron's, and the sand's slowness never takes hold of its wearer.
+  // Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  "name": "Wormscale Tunic",
+  "texture": "assets/textures/items/wormscale_tunic.png",
+  "rarity": "rare",
+  "equip": { "slot": "chest", "armor": 7, "modifiers": { "maxHealth": 20, "moveSpeed": 0.05 }, "immune": ["slowness"], "visible": true }
+}

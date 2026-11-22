@@ -62,7 +62,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   (synthetic tower sites of any radius, floor count and turn), CaveTestWorld
                                #   (a carved, evenly lit cave for the cave spawn searches), StorageCells (cells with
                                #   N distinct ids and the smallest-storage rule, for the save and net codec tests),
-                               #   RecordingCommandHost and RecordingCommandPlayer (a headless command world)
+                               #   RecordingCommandHost and RecordingCommandPlayer (a headless command world),
+                               #   RawOreCost (an item's ore chunks and processing steps, walked back through the recipes)
                                #   and the four [CollectionDefinition]s (ContentRegistrySwapCollection
                                #   runs the tests that swap the registry)
   Audio/                       # the sfx library and the ambience bed
@@ -79,7 +80,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Streaming/                 # the generation workers, the scan frontier, the streaming foci
   Content/                     # the registry and its baked tables: blocks, models, shapes (panes,
                                #   tree wood, multiblocks), loot, recipes, kiln and molds, spell parts and
-                               #   recipes, status effects and the status block flags, the tower lock blocks (flat);
+                               #   recipes, status effects and the status block flags, the tower lock blocks, the
+                               #   pacing relations (PacingTests: digging per kit, chain steps, boss margins) (flat);
                                #   Blocks/ holds the per-id tables and WideIdRegistryTests (a registry past
                                #   the byte range, meshed, saved and streamed)
                                #   ColumnCacheGenerationTests compares material-query gating with the legacy column fill
@@ -88,10 +90,10 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Effects/                     # mirrors src/Effects: one folder per sub-domain of shader twins
     Climate/                   # the biome tint field and its chunk, LOD, pop and texture consumers
     Lighting/                  # the campfire flicker and the block-light tint code
-    Post/                      # biome grade, contact AO, eye adaptation, godrays, sun dazzle, lens flare, underwater wobble
+    Post/                      # bloom, biome grade, contact AO, eye adaptation, godrays, sun dazzle, lens flare, underwater wobble
     Sky/                       # aurora, silver lining, moon, moonlight, sky palette, stars, glare, wind, the cave
                                #   biome atmosphere (CaveClimateTests)
-    Surfaces/                  # forcefield, glass, grass, ice, lava, leaf and ore twins, the snow sparkle shader term
+    Surfaces/                  # emissive, forcefield, glass, grass, ice, lava, leaf and ore twins, the snow sparkle shader term
     Water/                     # deep-water fog, the waterline fresnel, sun glitter, the shore foam shader term
   Entities/                    # the Mob base and the shared mob rules (caps, targets, notice, interest, fall,
                                #   lava, ledge, loot, body separation), clips and the animator, drops, projectiles,
@@ -254,6 +256,8 @@ tools/                                # asset generators: models, animation clip
   generate-critter-models.py          # deterministic dragonfly, crow and deer .bbmodels (their own bone sets around the
                                       #   humanoid six, clips) and skins with cutout texels, on the hell script's machinery;
                                       #   models only, no mob class yet; --check
+  generate-jungle-mob-models.py       # deterministic jungle stalker and venom spitter .bbmodels, clips and skins, on the
+                                      #   critter script's machinery; USER_TODO.md; --check
   generate-map-icons.py               # deterministic placeholder map icons (the pin arrow, the waystone, the battle tower) and the tower map item
   generate-quest-node-textures.py     # deterministic placeholder quest book node frames (circle, hex) and the check badge
   generate-forcefield-texture.py      # deterministic placeholder tower_forcefield tile (a faint honeycomb, only the fallback
@@ -264,8 +268,16 @@ tools/                                # asset generators: models, animation clip
   generate-vulcanite-sprites.py       # deterministic placeholder vulcanite tool heads and sword: palette swaps of the iron
                                       #   sprites' metal onto vulcanite_shard's shades, stdlib PNG reader and writer; never writes
                                       #   the committed vulcanite art; listed in USER_TODO.md; --check
+  generate-magmasteel-sprites.py      # deterministic placeholder magmasteel ingot, armor, tools and heads: palette swaps of the
+                                      #   iron sprites onto a fixed ember ramp, on the vulcanite script's PNG code; USER_TODO.md; --check
+  generate-progression-sprites.py     # deterministic placeholder sprites and tiles of the progression rework (fireclay, fire
+                                      #   bricks, coke, ...): palette swaps onto fixed five-shade ramps; USER_TODO.md; --check
   generate-cave-mob-models.py         # deterministic shardling, sporeling and magmaborn .bbmodels (humanoid rigs, clips) and
                                       #   palette skins, on the hell script's machinery; listed in USER_TODO.md; --check
+  generate-volcano-mob-models.py      # deterministic cinder_knight and ashcaller .bbmodels and skins on the cave
+                                      #   script's painters and clips (never runs it: some of its skins are hand-edited);
+                                      #   USER_TODO.md; --check
+
   generate-skeleton-king-model.py     # deterministic skeleton_king .bbmodel (crowned rig with its club, clips) and palette
                                       #   skin, on the hell and skeleton scripts' machinery; listed in USER_TODO.md; --check
   generate-mold-models.ps1            # the fourteen cast molds' block models under assets/models/block/, from their sprites' alpha silhouettes
@@ -277,6 +289,18 @@ tools/                                # asset generators: models, animation clip
                                       #   hide, feather, tusks, dragonfly wing); --check
   generate-sea-item-sprites.py        # deterministic placeholder sprites of the sea animals' drops (raw and cooked cod, salmon
                                       #   and tuna, shark tooth, jellyfish gel); --check
+  generate-volcanic-key-sprite.py     # deterministic placeholder sprite of the volcanic key (hell script's PNG code); USER_TODO.md; --check
+  generate-bloom-scenario.py          # writes visual-examples/bloom.json: a setblock-built obsidian stage in the sky holding
+                                      #   the lights, glowing plants, emissive blocks, lava and a waystone, with bloom on/off shots
+  generate-emissive-masks.py          # the placeholder emissive masks (blocks_emissive/, items_emissive/), each picked from
+                                      #   its texture's own texels by a rule (warm, bright, vivid, bluish); USER_TODO.md; --check
+  generate-ember-heart-sprite.py      # deterministic placeholder sprite of the ember heart, the volcano boss's summoning item;
+                                      #   USER_TODO.md; --check
+  generate-volcano-waystone-textures.py # the volcanic waystone's tiles, recolored from the committed deep waystone's (read
+                                      #   only) onto two four-color ramps; USER_TODO.md; --check
+  generate-goggles-sprite.py          # deterministic placeholder sprite of the goggles
+  generate-sea-plant-textures.py      # deterministic placeholder tiles of kelp and seagrass and the kelp item sprite; --check
+  generate-sediment-textures.py       # deterministic placeholder tiles of silt, shell sand and sea clay; --check
   generate-lumber-sprite.py           # deterministic placeholder sprite of the lumber item (a stack of boards); --check
   generate-plant-textureless.py      # the bush and fern gray _textureless tiles: each colored twin's luminance cut at its quartiles
                                       #   onto a fixed four-gray ramp (the tinted plants' shading)

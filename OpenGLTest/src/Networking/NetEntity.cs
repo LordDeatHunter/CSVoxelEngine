@@ -38,11 +38,22 @@ public enum NetEntityKind : byte
     Tuna = 27,
     Shark = 28,
     Jellyfish = 29,
+    Scorchback = 30,
+    JungleStalker = 31,
+    VenomSpitter = 32,
 
     // The crawlers sit clear of the animals' run, which grows with every new species
     Spider = 64,
     SpiderBroodmother = 65,
     Scorpion = 66,
+
+    // The volcano dungeon's kinds, clear of the crawlers
+    CinderKnight = 72,
+    Ashcaller = 73,
+    MagmaElemental = 75,
+
+    // An airborne projectile: a mob's missile or a player's throw
+    Projectile = 76,
 }
 
 /// <summary>
@@ -67,7 +78,10 @@ public enum NetEntityKind : byte
 /// point and <see cref="Health"/> how near it is in thousandths (the sand telegraph).
 /// A primed TNT uses <see cref="ItemId"/> (the block that primed), <see cref="Health"/> (the fuse
 /// remaining, in milliseconds) and <see cref="Ammo"/> (the whole fuse, in milliseconds); a falling
-/// block uses <see cref="ItemId"/> (the block that toppled).
+/// block uses <see cref="ItemId"/> (the block that toppled). A projectile (a mob's missile, a player's throw, the Skeleton
+/// King's shrapnel) uses <see cref="ItemId"/> (the item it is drawn as), <see cref="Velocity"/> (which a client flies it on
+/// along between snapshots) and <see cref="Ammo"/> (its thrower's player id, 0 for a mob's, so the thrower's own client,
+/// which draws its own copy, skips it).
 /// Every entry ends with
 /// <see cref="Effects"/>, a mob's active status effects as a bitmask of each effect's
 /// <c>StatusEffect.Bit</c> (0 for every other kind); the client drops the bits no loaded effect owns.
@@ -75,7 +89,8 @@ public enum NetEntityKind : byte
 /// fits in a byte, but for a crawler's surface in the byte above. GL-free and content-free.
 /// </summary>
 public readonly record struct NetEntity(NetEntityKind Kind, int Id, Vector3 Position, float Yaw,
-    int Health, int Ammo, ushort ItemId, Vector3 Velocity, byte Effects = 0, Saves.PlayerSaveData.ToolData? Instance = null)
+    int Health, int Ammo, ushort ItemId, Vector3 Velocity, byte Effects = 0, Saves.PlayerSaveData.ToolData? Instance = null,
+    byte Danger = 0)
 {
     /// <summary>Whether <paramref name="kind"/> is a mob (a slime, a goblin, a hell, sky, cave or tower mob or a wild
     /// animal), the only kinds the client's mob reconcile spawns; drops, primed TNT and falling blocks are mirrored apart.</summary>
@@ -84,6 +99,7 @@ public readonly record struct NetEntity(NetEntityKind Kind, int Id, Vector3 Posi
             or NetEntityKind.Galeraptor or NetEntityKind.Cloudgolem or NetEntityKind.Sandworm or NetEntityKind.Skeleton
             or NetEntityKind.SkeletonKing or NetEntityKind.Shardling or NetEntityKind.Sporeling or NetEntityKind.Magmaborn
             or NetEntityKind.Spider or NetEntityKind.SpiderBroodmother or NetEntityKind.Scorpion
+            or NetEntityKind.CinderKnight or NetEntityKind.Ashcaller or NetEntityKind.MagmaElemental
         || TryGetWildlife(kind, out _);
 
     /// <summary>The entry kind of a wild animal of <paramref name="species"/>.</summary>

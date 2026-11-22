@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Blocks;
@@ -172,6 +173,7 @@ internal static class ItemLoader
                 throw new InvalidOperationException(
                     $"Item '{path}' has throwChargeNeeded {definition.ThrowChargeNeeded}; expected 0..1.");
 
+            var (emissive, emissiveMask) = ParseEmissive(definition, path);
             var throwSpeedScale = definition.ThrowSpeedScale ?? 1f;
             if (definition.ThrowSpeedScale.HasValue && throwDamage == null)
                 throw new InvalidOperationException($"Item '{path}' sets throwSpeedScale but has no throwDamage.");
@@ -215,10 +217,25 @@ internal static class ItemLoader
                 HeldModel: heldModel,
                 ThrowChargeNeeded: throwChargeNeeded,
                 ThrowSticks: definition.ThrowSticks,
-                ThrowSpeedScale: throwSpeedScale));
+                ThrowSpeedScale: throwSpeedScale,
+                Emissive: emissive,
+                EmissiveMaskPath: emissiveMask));
         }
 
         ItemRegistry.Publish(types, new Dictionary<string, ushort>(ContentRegistry.ItemIds, StringComparer.Ordinal));
+    }
+
+    /// <summary>
+    /// An item's <c>emissive</c> strength (0 when omitted) and its mask, the sprite's namesake under
+    /// <c>textures/items_emissive/</c>, or null when there is none (the whole sprite glows).
+    /// </summary>
+    internal static (float Strength, string? MaskPath) ParseEmissive(ItemDefinition definition, string path)
+    {
+        if (definition.Emissive is not { } value) return (0f, null);
+        var strength = BlockSchemaParser.ParseEmissiveStrength(value, path);
+        var sprite = definition.Texture!;
+        var mask = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(sprite)) ?? "", "items_emissive", Path.GetFileName(sprite));
+        return (strength, File.Exists(mask) ? mask : null);
     }
 
     /// <summary>
@@ -362,7 +379,7 @@ internal static class ItemLoader
                 throw new InvalidOperationException($"Item '{path}' has a blank equip.abilities entry.");
         if (!GearAbilities.TryParse(name, out var ability))
             throw new InvalidOperationException(
-                $"Item '{path}' has equip.abilities '{name}'; expected air_jump, no_fall_damage, extra_air, magnet or bone_shrapnel.");
+                $"Item '{path}' has equip.abilities '{name}'; expected air_jump, no_fall_damage, extra_air, magnet, bone_shrapnel or clear_water_sight.");
             abilities |= ability;
         }
         return new GearInfo(slot, modifiers, equip.Set?.Trim(), equip.Visible ?? false, immune, passives, abilities);

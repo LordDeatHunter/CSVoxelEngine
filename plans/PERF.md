@@ -55,7 +55,6 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
     fixture measured dry 44,344→8,456 B/build (−35,888 B, 80.9%) with identical geometry/light/fluid
     metadata hashes; mixed-wet stayed 4,296 B/build. The wet→dry→wet regression fails on base and passes
     on the refresh. This fixture result does not establish a whole-game allocation or FPS gain.
-    The catch-up's only conflict was deleted `PERF_TODO.md`; this is the scoped note in its current home.
 
 - [ ] **`F12` Shared per-frame chunk walks** (CPU, low priority while GPU-bound).
   - **Files**: `TerrainPasses.RenderWorld`/`CullWater`, `ShadowPass` (two cascades), `ReflectionPass`:
@@ -315,7 +314,7 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   on a +-20000 grid at stride 37, plus `Compute` on 1000 random chunk columns; zero changes allowed
   outside the intended footprint.
 
-### Landed results (kept for the numbers and the traps; the designs live in `AGENTS.md`)
+### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
 
 - **Final-world `ColumnCache` release (PR #7, merged 2026-11-11)**.
   - **Files**: `WorldSeed.EndWorld`, `ColumnCache.Reset`; no cache-size, hot-read or GC change. The

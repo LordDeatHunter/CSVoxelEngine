@@ -1,0 +1,49 @@
+{
+  // A volcanic chest in the last turns over the chamber and the arena (volcanic_chest's tier list): magmasteel ingots and, more often and better
+  // the deeper it lies, a piece of the magmasteel gear.
+  "pools": [
+    { "rolls": 1, "entries": [ { "table": "volcano_supplies" } ] },
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/magmasteel_ingot", "count": { "min": 3, "max": 5 } }
+      ]
+    },
+    {
+      "chance": 0.9,
+      "rolls": { "min": 1, "max": 2 },
+      "entries": [
+        { "item": "item/magmasteel_cap", "rarity": { "min": "rare", "max": "legendary" } },
+        { "item": "item/magmasteel_tunic", "rarity": { "min": "rare", "max": "legendary" } },
+        { "item": "item/magmasteel_pants", "rarity": { "min": "rare", "max": "legendary" } },
+        { "item": "item/magmasteel_boots", "rarity": { "min": "rare", "max": "legendary" } },
+        { "item": "item/magmasteel_gloves", "rarity": { "min": "rare", "max": "legendary" } },
+        { "item": "item/magmasteel_sword" },
+        { "item": "item/magmasteel_pickaxe" },
+        { "item": "item/magmasteel_axe" }
+      ]
+    },
+    {
+      "chance": 0.25,
+      "rolls": 1,
+      "entries": [
+        { "item": "item/fire_charm", "rarity": { "min": "epic", "max": "legendary" } },
+        { "item": "item/amulet_of_vigor", "rarity": { "min": "epic", "max": "legendary" } }
+      ]
+    },
+    {
+      "chance": 0.5,
+      "rolls": 1,
+      "entries": [
+        { "item": "item/scroll_modifiers" },
+        { "item": "item/mana_draught", "weight": 2, "count": { "min": 1, "max": 2 } }
+      ]
+    },
+    {
+      // Now and then the boss's summoning item (one chest per volcano always holds one: volcano_deep_heart)
+      "chance": 0.05,
+      "rolls": 1,
+      "entries": [ { "item": "item/ember_heart" } ]
+    }
+  ]
+}

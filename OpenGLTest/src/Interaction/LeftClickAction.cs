@@ -202,6 +202,10 @@ internal sealed class LeftClickAction
         if (type.Renderer == BlockRenderer.Quern) return StationBars.Quern(_world.Querns.StateAt(x, y, z));
         if (type.CrucibleStand) return StationBars.StandingCrucible(_world.StandingCrucibles.Peek((x, y, z)));
         if (type.Kiln != null) return StationBars.Kiln(_world.Kilns.StateAt(ax, ay, az));
+        if (type.IsFaucet)
+            return StationBars.Faucet(_world.Interactions.Smeltery.FurnaceOfFaucet(new Vector3(x, y, z), out var furnace)
+                ? _world.Kilns.StateAt((int)furnace.X, (int)furnace.Y, (int)furnace.Z)
+                : null);
         if (type.Bloomery != null) return StationBars.Bloomery(_world.Smithing.Bloomeries.StateAt(ax, ay, az));
         if (type.WorkStation != null) return StationBars.WorkStation(_world.Smithing.WorkStations.StateAt(x, y, z));
         if (type.Tanning != null) return StationBars.Vat(_world.Smithing.Vats.StateAt(x, y, z));

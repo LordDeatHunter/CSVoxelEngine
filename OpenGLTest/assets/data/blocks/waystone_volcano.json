@@ -1,0 +1,26 @@
+{
+  // Volcanic Waystone: the waystone in the room off the volcano dungeon's first ramp turn (VolcanoShaft.WaystoneCell),
+  // otherwise the Deep Waystone's twin (waystone_underground.json): a right-click discovers it, a discovered one
+  // teleports to the others, the registry keys it by this lower half's cell, and its upper half
+  // (waystone_volcano_upper) stands above it. Placeholder tiles recolored from the deep waystone's by
+  // tools/generate-volcano-waystone-textures.py (USER_TODO.md).
+  "name": "Volcanic Waystone",
+  "model": { "parent": "block/waystone", "textures": { "stone": "waystone_volcano_stone", "runes": "waystone_volcano_runes" } },
+  "emissive": { "strength": 1.5, "tiles": ["waystone_volcano_runes"] },
+  "upperHalf": "block/waystone_volcano_upper",
+  "hardness": 30,
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "light": { "emission": 6 },
+  "castsAO": false,
+  "loot": "waystone",
+  "waystone": true,
+  "collidesByHitbox": true,
+  // The model's own boxes (block/waystone): the plinth and its step, which the body steps up onto, and the shaft
+  "hitbox": [
+    { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.1875, 0.9375] },
+    { "min": [0.1875, 0.1875, 0.1875], "max": [0.8125, 0.3125, 0.8125] },
+    { "min": [0.3125, 0.3125, 0.3125], "max": [0.6875, 1, 0.6875] }
+  ]
+}

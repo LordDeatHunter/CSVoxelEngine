@@ -1,0 +1,65 @@
+{
+  // The volcano dungeon at the natural seed-1337 Dynamic volcano SiteAt(-8,-4): deep axis (-15057, -7805), crater floor
+  // 151 at the rim, the funnel falling to the throat at 141 (the ramp's first step, on +X). Coordinates come from the
+  // opt-in VolcanoSiteLocatorDiagnostic (VOXEL_S5A_SITE_LOCATOR=1). Run with VOXEL_TIME=294 (noon over the crater).
+  "output": "visual/volcano-shaft",
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    // The crater from its east rim: the funnel sloping down to the throat, no lava or magma on it.
+    { "op": "teleport", "pos": [-15012.5, 172, -7804.5], "yaw": 180, "pitch": -30 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "crater_funnel", "hideHud": true },
+    // Straight down the axis.
+    { "op": "teleport", "pos": [-15056.5, 190, -7804.5], "yaw": 0, "pitch": -89 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "down_the_shaft", "hideHud": true },
+    // The first turn from over the void: the railed slab ramp and its magma studs, still in daylight.
+    { "op": "teleport", "pos": [-15056.5, 147, -7812.5], "yaw": 90, "pitch": -25 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "first_turn_railing", "hideHud": true },
+    // The waystone room off the first turn (its waystone at -15057,124,-7833).
+    { "op": "teleport", "pos": [-15056.5, 125.7, -7827.5], "yaw": -90, "pitch": -8 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "waystone_room", "hideHud": true },
+    // The first mini-dungeon's first room: its chest (-15084,103,-7836, facing south) refused without a key (the toast and
+    // the lid's rattle), then opened with one, which the opening uses up; then the cave passage on.
+    { "op": "teleport", "pos": [-15080.5, 104.8, -7831.5], "yaw": 225, "pitch": -10 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "dungeon_chest_room", "hideHud": true },
+    { "op": "chest", "pos": [-15084, 103, -7836] },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "locked_refused" },
+    { "op": "give", "block": "item/volcanic_key", "count": 2 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "chest", "pos": [-15084, 103, -7836] },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "unlocked_open" },
+    { "op": "chest", "open": false },
+    { "op": "panel", "open": false },
+    { "op": "look", "yaw": 45, "pitch": -5 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "dungeon_passage", "hideHud": true },
+    // The chamber: the X platform over the lava, the ledge landing on its -Z arm, the ring and its lava opening.
+    { "op": "teleport", "pos": [-15056.5, -196, -7842.5], "yaw": 90, "pitch": -35 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "screenshot", "name": "platform", "hideHud": true },
+    // An ember heart thrown into the opening from straight above: the Magma Elemental rises, its bar on the HUD.
+    { "op": "teleport", "pos": [-15056.5, -206, -7804.5], "yaw": 0, "pitch": -89 },
+    { "op": "give", "block": "item/ember_heart", "count": 1 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "throw" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "teleport", "pos": [-15056.5, -205, -7826.5], "yaw": 90, "pitch": -8 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "elemental_emerging" },
+    { "op": "wait", "seconds": 2.5 },
+    { "op": "screenshot", "name": "elemental_up_at_the_center" },
+    // It melts back down and surfaces somewhere in the open pool (or at the center again)
+    { "op": "teleport", "pos": [-15056.5, -196, -7838.5], "yaw": 90, "pitch": -25 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "screenshot", "name": "elemental_elsewhere" },
+    { "op": "wait", "seconds": 10 },
+    { "op": "screenshot", "name": "elemental_later" }
+  ]
+}

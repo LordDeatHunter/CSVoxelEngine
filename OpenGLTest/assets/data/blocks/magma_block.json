@@ -3,6 +3,7 @@
   // color. Tile is committed art.
   "name": "Magma Block",
   "model": { "parent": "block/cube_all", "textures": { "all": "magma_block" } },
+  "emissive": 1.5,
   "sfx": "hit_rock",
   "hardness": 8,
   "requiresTool": true,

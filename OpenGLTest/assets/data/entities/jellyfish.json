@@ -5,5 +5,6 @@
   "attitude": "neutral",
   "hp": 6,
   "loot": "jellyfish",
+  "emissive": 1.2,
   "model": "assets/models/entity/jellyfish.bbmodel"
 }

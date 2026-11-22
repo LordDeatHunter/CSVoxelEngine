@@ -1,0 +1,12 @@
+{
+  "name": "Venom Spitter",
+  // The jungle's poison toad (plans/PROGRESSION.md PR-11): keeps its distance and spits venom globs that leave a
+  // poison puddle (VenomSpitter, WildlifeConfig). Placeholder model and skin from tools/generate-jungle-mob-models.py
+  // (USER_TODO.md).
+  "blood": { "color": [120, 190, 60] },
+  "hp": 80,
+  // Its own venom never takes
+  "immune": ["venom", "poison"],
+  "loot": "venom_spitter",
+  "model": "assets/models/entity/venom_spitter.bbmodel"
+}

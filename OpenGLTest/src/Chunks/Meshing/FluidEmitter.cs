@@ -73,8 +73,9 @@ internal static class FluidEmitter
         {
             var neighbor = padded[pIdx + ChunkFaceTables.FaceNeighborDelta[face]];
 
-            // Two fluid cells share no face: their sloped tops already meet at the corners
-            if (BlockType.IsFluid(neighbor)) continue;
+            // Two fluid cells share no face: their sloped tops already meet at the corners. A
+            // submerged plant's cell is full of the fluid too, so no face is drawn against it
+            if (BlockType.HoldsFluid(neighbor)) continue;
             if (face != 4 && BlockType.Occludes(neighbor)) continue;
             // A full column pressed against a ceiling has a coplanar top face - drop it
             // instead of z-fighting the block above
@@ -234,9 +235,9 @@ internal static class FluidEmitter
     /// <summary>Surface height inside one fluid cell of the padded snapshot, 0..1. Fluid
     /// directly above fills the cell completely, so stacked water shows no seam.</summary>
     internal static float FluidHeight(ushort[] padded, byte[] paddedState, int p) =>
-        BlockType.IsFluid(padded[p + ChunkFaceTables.FaceNeighborDelta[4]])
+        BlockType.HoldsFluid(padded[p + ChunkFaceTables.FaceNeighborDelta[4]])
             ? 1f
-            : FluidState.SurfaceHeight(paddedState[p]);
+            : BlockType.IsFluid(padded[p]) ? FluidState.SurfaceHeight(paddedState[p]) : FluidState.SourceHeight;
 
     /// <summary>
     /// Height of the fluid surface at one corner of a cell, averaged over the cells that meet
@@ -265,12 +266,12 @@ internal static class FluidEmitter
             var q = p + ((i & 1) != 0 ? dx : 0) + ((i & 2) != 0 ? dz : 0);
             var id = padded[q];
 
-            if (BlockType.IsFluid(id))
+            if (BlockType.HoldsFluid(id))
             {
                 if (i is 1 or 2) orthogonalFluid = true;
 
                 // A full column touching this corner pins it to the cell top
-                if (BlockType.IsFluid(padded[q + ChunkFaceTables.FaceNeighborDelta[4]])) return 1f;
+                if (BlockType.HoldsFluid(padded[q + ChunkFaceTables.FaceNeighborDelta[4]])) return 1f;
 
                 var h = FluidHeight(padded, paddedState, q);
                 if (h >= 0.8f)

@@ -6,7 +6,7 @@
 
 All phases shipped (`L-1` to `L-17`): the barrier band, hell's cavern layers with their biomes, flora and
 mobs, the solid clouds, the cloud sea, the sky islands with their biomes, flora and mobs, flight in the shared
-mob layer, the netcode and the scenarios. How it all works lives in AGENTS.md "Layers: hell below, sky above"
+mob layer, the netcode and the scenarios. How it all works lives in docs/agents/layers-and-structures.md "Layers: hell below, sky above"
 and the sections it points to; this file keeps only the decisions and the ideas left for later.
 Last updated 2026-11-07.
 

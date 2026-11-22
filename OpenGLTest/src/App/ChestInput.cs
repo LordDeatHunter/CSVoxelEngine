@@ -57,8 +57,16 @@ internal sealed class ChestInput
         if (!Connected)
         {
             if (world.Towers.IsChestSealed((x, y, z))) return;
-            contents = ChestAccess.TryOpen(world.Chests, chunks, world.Camera.Position, x, y, z, World.InteractionReach);
-            if (contents == null) return;
+            var locked = ChestAccess.IsLocked(world.Chests, chunks, x, y, z, out var key);
+            contents = ChestAccess.TryOpen(world.Chests, chunks, world.Camera.Position, x, y, z, World.InteractionReach,
+                world.Inventory);
+            if (contents == null)
+            {
+                if (!locked) return;
+                world.Toast.Show(ChestAccess.LockedMessage(key));
+                world.ChestLids.Wobble(x, y, z);
+                return;
+            }
             world.Towers.AlarmPilesNear((x, y, z));
             world.Towers.BeginRitualFromChest((x, y, z));
         }

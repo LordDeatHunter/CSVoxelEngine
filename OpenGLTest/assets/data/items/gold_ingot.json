@@ -1,0 +1,4 @@
+{ "name": "Gold Ingot", "texture": "assets/textures/items/gold_ingot.png",
+  // Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  "use": { "action": "place_ingot", "block": "block/ingot_pile", "ingot": "block/gold_ingot_block" }
+}

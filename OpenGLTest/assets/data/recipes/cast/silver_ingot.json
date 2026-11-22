@@ -1,0 +1,10 @@
+{
+  // Pouring molten silver into a fired ingot mold; the cast melts back into the same 100 ml
+  // (recipes/melt/silver_ingot.json).
+  "mold": "block/fired_mold_ingot",
+  "fluid": "silver",
+  "amountMl": 100,
+  "coolSeconds": 2,
+  "result": "item/silver_ingot",
+  "count": 1
+}

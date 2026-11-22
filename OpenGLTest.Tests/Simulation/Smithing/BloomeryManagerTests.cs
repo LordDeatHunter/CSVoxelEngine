@@ -23,7 +23,7 @@ public sealed class BloomeryManagerTests
     private static readonly Vector3 Anchor = new(2, 2, 2);
 
     private static BlockType Bloomery => ContentRegistry.RequireBlock("bloomery");
-    private static Item Coal => ContentRegistry.RequireItem("coal");
+    private static Item Coal => ContentRegistry.RequireItem("coke");
 
     private static ushort OreId => Bloomery.Bloomery!.OreId;
 

@@ -6,12 +6,12 @@
 
 Done: BT-1 to BT-10. BT-1 added the `unbreakable` block flag and the three worldgen-only tower bricks, BT-2
 the tower generator (see "Tower generator (BT-2)" under Reference), BT-3 the undead skeleton with its melee rake, bow
-and arrows, floor-tier difficulty and forced-spawn-only manager (see "Skeleton (BT-3)" and AGENTS.md "Skeleton"), BT-4
-the skeleton piles, the floor doors and `TowerManager` (see "Locks (BT-4)" and AGENTS.md "Battle tower"), BT-5 the
+and arrows, floor-tier difficulty and forced-spawn-only manager (see "Skeleton (BT-3)" and docs/agents/tower-and-bosses.md "Skeleton"), BT-4
+the skeleton piles, the floor doors and `TowerManager` (see "Locks (BT-4)" and docs/agents/tower-and-bosses.md "Battle tower"), BT-5 the
 tower chest and per-floor loot (see "Chests (BT-5)"), BT-6 the roof altar and the Skeleton King boss (see "Skeleton King
 (BT-6)"), BT-8 the staged collapse of a defeated tower into a ruin (see "Collapse (BT-8)").
 BT-9 verified and documented it: the `towerdefeat` op, the dark, torch-lit and ruined shots in
-`visual-examples/battle-tower.json`, the cost probes (see "Costs (BT-9)"), AGENTS.md's "Battle tower" section and the
+`visual-examples/battle-tower.json`, the cost probes (see "Costs (BT-9)"), docs/agents/tower-and-bosses.md's "Battle tower" section and the
 wiki's battle tower page. BT-10 made the floors dark: the tower bricks cover the sky in the light flood, and surface
 ring spawns keep out of a tower's footprint (see "Dark interiors (BT-10)").
 Tracks the battle tower: a rare, huge (radius ~20+) cylindrical landmark of 4-8 floors with skeleton piles, chests, floor locks, a roof
@@ -83,7 +83,7 @@ Nothing.
     decay; the stair's `cobblestone_slab` half-steps are breakable (a mined one leaves a pit over brick, never a bypass, as
     the flood-fill test proves).
 
-- **Skeleton (BT-3)**, 2 content ids (`arrow`, `bone`). See AGENTS.md "Skeleton" for the whole design.
+- **Skeleton (BT-3)**, 2 content ids (`arrow`, `bone`). See docs/agents/tower-and-bosses.md "Skeleton" for the whole design.
   - **Hooks for BT-4**: `SkeletonManager.Spawn(position, tier)` (a body center; null at the hard cap, the only way a
     skeleton appears, since it has no ring spawn), `TowerDifficulty.PackSize(tier)` (the wave size, no caller yet),
     `TowerSite.Tier(k)` as the tier, `World.Skeletons` for the floor's living count.
@@ -94,7 +94,7 @@ Nothing.
     `TowerDifficulty.Clamp`; the attack count's parity names the clip (melee even, shot odd).
   - **Known gaps**: arrows are not on the wire, skeletons are not drawn in the water mirror.
 
-- **Locks (BT-4)**, 2 content ids (`skeleton_pile`, `tower_door`). See AGENTS.md "Battle tower" for the whole design.
+- **Locks (BT-4)**, 2 content ids (`skeleton_pile`, `tower_door`). See docs/agents/tower-and-bosses.md "Battle tower" for the whole design.
   - **Files**: `src/Simulation/Tower/` `TowerManager`, `TowerRecord`, `TowerFloorState`, `PileState`,
     `SkeletonPileManager`, `TowerRules`, `TowerBlockWriter` (+ `TowerWriteResult`), `TowerReadout`;
     `src/Entities/TowerMobs/TowerFloorRef.cs`; `TowerShell.IsDoorStep`, `TowerGenerator.PileCells`/`TowerSite.PileCells`,
@@ -121,7 +121,7 @@ Nothing.
     air in their door cells and no piles, so they open at once; the far LOD shows none of it; a pile with all nine spawn
     columns walled in retries forever.
 
-- **Chests (BT-5)**, 1 content id (`tower_chest`). See AGENTS.md "Battle tower" and "Chests (I-4)".
+- **Chests (BT-5)**, 1 content id (`tower_chest`). See docs/agents/tower-and-bosses.md "Battle tower" and docs/agents/player-systems.md "Chests (I-4)".
   - **Files**: `ChestProfile` (the tier helpers `TierShift`/`TierState`/`TierOf`, `TierTables`, `TableFor`, `Tables`),
     `BlockDefinition.ChestDefinition.Tiers`, `BlockSchemaParser.ParseChest`, `ChestLoot.Materialize` (takes the cell's
     state), `ChestManager` (`Open` and `NotifyBlockRemoved` read or take the state), `BlockEditor.RemoveBlock` (passes
@@ -142,7 +142,7 @@ Nothing.
   - **Known gaps**: towers in chunks saved before BT-5 have no chests; an unopened chest destroyed by a blast rolls nothing, like a ruin
     chest (BT-8's collapse instead spills it through `ChestManager.NotifyBlockRemoved`, rolling an unopened one first); the chest reuses the underground ruin chest's tiles (USER_TODO.md).
 
-- **Skeleton King (BT-6)**, 1 content id (`tower_altar`). See AGENTS.md "Battle tower" for the whole design.
+- **Skeleton King (BT-6)**, 1 content id (`tower_altar`). See docs/agents/tower-and-bosses.md "Battle tower" for the whole design.
   - **Files**: `src/Entities/TowerMobs/` `SkeletonKing`, `SkeletonKingBrain`, `SkeletonKingAttack`, `SkeletonKingHome`;
     `src/Simulation/Tower/` `SkeletonKingManager`, `KingStatus`, `TowerAltarState`, `AltarVerdict`, plus the altar parts
     of `TowerManager` (`JudgeAltar`, `BeginRitual`, `UpdateAltars`, `SettleAltars`, `MarkDefeated`, `RitualAltars`),
@@ -171,7 +171,7 @@ Nothing.
     not saved; tower chunks saved before BT-6 keep an air altar cell, so their altar cannot be clicked; the numbers are not
     play-tested.
 
-- **Collapse (BT-8)**, 0 content ids. See AGENTS.md "Battle tower".
+- **Collapse (BT-8)**, 0 content ids. See docs/agents/tower-and-bosses.md "Battle tower".
   - **Files**: `src/WorldGen/Structures/TowerRuin.cs` (`RuinAt`, `StumpTop`; salt `0x5E80`), `TowerGenerator.CellIn`;
     `src/Simulation/Tower/TowerCollapse.cs`; `TowerBlockWriter.TryReplace` and its `spillChest` hook (wired by `World` to
     `ChestManager.NotifyBlockRemoved`); `TowerRules.CollapseDue`; `TowerRecord.Site`/`Collapse`; `TowerManager`'s
@@ -198,7 +198,7 @@ Nothing.
     "Collapse (BT-8)"); a whole tower takes some tens of seconds at 32 writes a frame (measured under "Costs
     (BT-9)"); mobs and drops in a rubble cell are not protected like players.
 
-- **Dark interiors (BT-10)**, 0 content ids. See AGENTS.md "Sky cover (BT-10)" and "Battle tower".
+- **Dark interiors (BT-10)**, 0 content ids. See docs/agents/tower-and-bosses.md "Sky cover (BT-10)" in docs/agents/meshing-and-chunks.md and "Battle tower".
   - **Files**: the `coversSky` block flag (`BlockDefinition.CoversSky`, `BlockType.CoversSky`/`CoversSkyById`/
     `SkyCoverIds`/`ContainsSkyCover`, `BlockFieldRules.ValidateCoversSky`, `BlockLoader`, `ContentRegistry.Reset`), set on
     the three tower bricks; `Chunk.MayHaveSkyCover` (set by `SetBlockRaw`, by `ChunkTerrainFill.GenerateBlockData` right
@@ -237,7 +237,7 @@ Nothing.
     0.70-1.09; 7-27 frames pass 1 ms, the worst after the first frame 5.8-8.2 ms (the first 10-15 ms, JIT). Ceiling:
     at most 1.0 ms on the worst frame; **not met**, tracked as `PERF.md` `F14`.
 
-- **Bone shrapnel (BT-7's first two uniques)**, 2 content ids (`bone_breaker_blade`, `bone_charm`); see AGENTS.md
+- **Bone shrapnel (BT-7's first two uniques)**, 2 content ids (`bone_breaker_blade`, `bone_charm`); see docs/agents/tower-and-bosses.md
   "Bone shrapnel". The blade carries `shrapnel: { count: 6, damage: 3 }`; the charm grants `bone_shrapnel`
   (`ShrapnelConfig.Charm*`, weaker) and sharpens the blade's by `ShrapnelConfig.TogetherFactor` (~20 %). Fragments reuse
   the `bone` item and fly as ordinary `ThrownProjectile`s, so the draw and the water mirror needed nothing new. The

@@ -5,7 +5,7 @@ using VoxelEngine.Status;
 
 namespace VoxelEngine.Tests.Support;
 
-/// <summary>A test <see cref="IMobTarget"/>: a body at a settable eye that may fly or be dead, counting the
+/// <summary>A test <see cref="IMobTarget"/>: a body at a settable eye that may fly, sneak or be dead, counting the
 /// damage it takes.</summary>
 internal sealed class StubTarget(Vector3 eye) : IMobTarget
 {
@@ -15,6 +15,10 @@ internal sealed class StubTarget(Vector3 eye) : IMobTarget
     public Vector3 Velocity { get; set; }
     public bool IsImmune => IsFlying || IsDead;
     public bool IsFlying { get; set; }
+    public bool IsSneaking { get; set; }
+
+    /// <summary>Whether it stands on the ground; true unless a test lifts it into the air.</summary>
+    public bool IsGrounded { get; set; } = true;
     public bool IsDead { get; set; }
 
     /// <summary>The target's status effects; none (null) unless a test gives it a set.</summary>

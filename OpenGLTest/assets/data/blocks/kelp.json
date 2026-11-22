@@ -1,0 +1,23 @@
+{
+  // Kelp: a swaying stalk that stands inside sea water (submergedIn), stacked cell on cell from the
+  // sea floor (OceanFlora). Its cell counts as a water source, so swimmers, fish and the water mesh
+  // pass straight through it, and breaking it leaves the water behind; the stalk above a broken cell
+  // pops with it. Never washed away by a flow. Drops the kelp item; the tile is placeholder art
+  // (tools/generate-sea-plant-textures.py, USER_TODO.md).
+  "name": "Kelp",
+  "model": { "parent": "block/cross", "textures": { "cross": "kelp" } },
+  "hardness": 0,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "sway": true,
+  "light": { "passes": true },
+  "hasItem": false,
+  "needsSupport": true,
+  "flowResistant": true,
+  "submergedIn": "water",
+  "blocksSight": false,
+  "loot": "kelp",
+  "hitbox": { "min": [0.2, 0, 0.2], "max": [0.8, 1, 0.8] }
+}

@@ -226,7 +226,11 @@ legs count toward a set (`GearSlots.CountsForSets`; boots and gloves are free-st
 `undeadDamage` stat is a fraction applied in `MobStrikes.StrikeMob` through `Combat.VersusUndead` to a mob whose
 `IsUndead` is true (the battle tower's skeleton, see "Skeleton"), never rolled by `GearRoller`. The `equip.abilities` consumers read the cached
 `Equipment.Has`: `no_fall_damage` skips fall billing in `PlayerHealth.TakeDamage` and the server's `ObserveAcceptedState`,
-`extra_air` widens `Breath.MaxAir` through `ApplyGear`, `magnet` widens `DropCollector.Range` in `DropPickup`. The ability
+`extra_air` widens `Breath.MaxAir` through `ApplyGear`, `magnet` widens `DropCollector.Range` in `DropPickup`,
+`clear_water_sight` (the crafted **Goggles**, `goggles`, an accessory from two glass and a leather) sets `Camera.GearWaterSight`
+in `LocalPlayer.ApplyGear`, and `FrameLighting` stretches the wet fog's far distance and lifts most of the deep-water dim
+through `WaterGoggles` (`GearConfig.WaterSightFogFarFactor`/`WaterSightDepthDimFactor`; never in lava, render-only, so no
+wire change; `WaterGogglesTests`; a scenario `give goggles` wears them, the way to film underwater terrain). The ability
 charms wear them: Feather (`feather_charm`, `no_fall_damage`), Gill (`gill_charm`, `extra_air`, `GearConfig.ExtraAirFactor`),
 Frostward and Fireward (`frost_charm`, `fire_charm`: immune to frostburn / burning) and Lodestone (`magnet_charm`, `magnet`,
 `GearConfig.MagnetRangeFactor`), all rare and loot-only (ruin chests, rare mob drops; a mob-table charm is an unrolled instance,
@@ -249,9 +253,16 @@ mob is passed as the fragment's `ignore`, so a
 burst never doubles a blow on its source. Fragments are ordinary `ThrownProjectile`s of the `bone` item with
 `ShrapnelConfig.GravityScale` of gravity and a short `LifeSeconds`, so the existing thrown-object draw and the water mirror
 render them; `World.Shrapnel.AppendTo` adds them to the frame's projectile list after `Throws.RefreshProjectiles`. The
-`bone_breaker_blade` (a `sword` with `shrapnel: { count: 6, damage: 3 }`) and the `bone_charm` (accessory: `bone_shrapnel`,
-slight `manaRegen`, +10 % `undeadDamage`) are crafted; `BoneShrapnelTests`, and `visual-examples/bone-shrapnel.json`
-(`VOXEL_TIME=147`) films the sharpened burst.
+`bone_breaker_blade` (a dagger-like `slice` with `shrapnel: { count: 6, damage: 3 }`, the Skeleton King's guaranteed drop)
+and the `bone_charm` (accessory: `bone_shrapnel`, slight `manaRegen`, +10 % `undeadDamage`) are crafted; `BoneShrapnelTests`,
+and `visual-examples/bone-shrapnel.json` (`VOXEL_TIME=147`) films the sharpened burst. The blade's `entityDamage` is set so
+its damage per second matches the iron sword's while each swing hits less (`WeaponPace`, the slice combo's and the sword
+chain's real swing lengths and powers; `BoneBreakerTests`). **Bone spikes** (plans/PROGRESSION.md PR-8): a fragment that
+hits no one comes down where it struck the terrain, or on the ground under it when it ran out of life in the air, as a
+stuck `bone` drop (`BoneSpikes`, owned by `BoneShrapnel`, authoritative only; the drop renderer, saves and the wire show
+it), not collectable while it stands. A mob whose body touches it takes `ShrapnelConfig.SpikeDamage` at most once per
+`SpikeHitCooldownSeconds`, credited to the striker; it never hurts a player, breaks after `SpikeDurability` damage or
+crumbles after `SpikeLifeSeconds` (its drop removed either way), at most `MaxSpikes` standing.
 
 **Chests (I-4).** A block with a `chest` object (`slots`, `skin`, optional `loot`; `BlockType.Chest`) is a chest block entity kept by
 `ChestManager` (`Simulation/Chests/`, owned by `World`, saved in `stations.json` as `Chests`). Its `ChestState` is created on
@@ -259,7 +270,17 @@ first use (`ChestManager.Open`, a break): a ruin chest (`ruin_chest_*`, worldgen
 `ChestLoot.Materialize` from the hash of its cell and the world seed, so a chest nobody touched holds no state and is never
 saved. An optional `chest.tiers` list of loot tables instead of `loot` (validated at load; the two are exclusive) makes a
 **tiered chest** (the battle tower's `tower_chest`): its tier is state bits 2-7 (`ChestProfile.TierShift`/`TierState`/`TierOf`,
-bits 0-1 being the facing) and `ChestProfile.TableFor(state)` picks the table, clamped to the last entry.
+bits 0-1 being the facing) and `ChestProfile.TableFor(state)` picks the table, clamped to the last entry. An optional `chest.lock` (an `item/` name of a
+loaded item, `ChestProfile.LockKey`) makes a **locked chest** (the volcano dungeon's `volcanic_chest`): it is unlocked
+exactly when its `ChestState` exists, so the lock needs no state bit and no save change. `ChestAccess.TryOpen(..., opener)`
+takes one key from the opener's inventory on the first opening and refuses (null, taking nothing) without one, in
+singleplayer (`ChestInput.Open`) and on the server (`ChestSessions.OnOpen`, which resends the inventory) alike; once open it
+opens for anyone. A refusal toasts `ChestAccess.LockedMessage` and plays the lid's rattle (`ChestLids.Wobble`); a client,
+which keeps no chest state, does so on the server's closed answer when it holds no key (`ClientSession.ApplyChestContents`),
+so no wire change. The volcanic chest's last three tiers are its depth tiers' `*_heart` twins, which add a guaranteed
+`ember_heart` (one chest per volcano, see "Charred" under "Biomes"; `LockedChestTests` holds that a heart tier always
+holds one and a plain tier only sometimes). Every locked chest is `unbreakable`, since breaking spills a chest (`LockedChestTests`,
+`ChestServerTests.ALockedChestRefusesAKeylessPlayerAndTakesOneKeyFromItsFirstOpener`).
 `ChestLoot.Materialize(profile, state, cell, seed)` and `ChestManager.NotifyBlockRemoved(..., removedState, ...)` take the
 cell's state (`BlockEditor` passes `brokenState`, `Open` reads it), so opening and breaking unopened agree. A slot is a
 stackable or one component-preserving instance (`ChestSlot`, `ItemStack.CloneAs`); accepted restored misc instances use
@@ -320,8 +341,8 @@ answer at once) and, in multiplayer, every chest some player has open: `ChestSes
 server world's `ChestLids.SetViewed`, they ride the end of every `StationState` frame (protocol 38, which also keeps the
 frames coming while a chest is open) and a client reads them back in `ClientMirror.ApplyNetworkStations`. Nothing is
 saved: every lid is shut after a load. `ChestLids.Wobble(x, y, z)` plays the `wobble` clip, a locked chest's rattle (the
-body rocks, the lid jumps against its latch), on a shut and resting chest only. No chest is locked yet, so nothing in
-play calls it: the `chestwobble` scenario op and DevStudio's Chest entry show it. A lid is posed by `ClipPose`
+body rocks, the lid jumps against its latch), on a shut and resting chest only: a locked chest refusing a keyless opener
+plays it (see the lock above), and the `chestwobble` scenario op and DevStudio's Chest entry show it on demand. A lid is posed by `ClipPose`
 (one clip at one time, no blending) through `RigPose` (see "Entity animation"). `ChestLidTests`,
 `ChestServerTests.AChestStandsOpenForEveryoneWhileAnyPlayerLooksIntoItAndShutsWhenTheLastLeaves`; the `lid-` shots of
 `visual-examples/chests.json`.

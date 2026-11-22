@@ -10,4 +10,6 @@ internal static class OceanHabitatBlocks
     internal static readonly ushort Blue = ContentRegistry.RequireBlock("coral_blue").Id;
     internal static readonly ushort SeaMoss = ContentRegistry.RequireBlock("sea_moss").Id;
     internal static readonly ushort GlowMoss = ContentRegistry.RequireBlock("glow_moss").Id;
+    internal static readonly ushort Kelp = ContentRegistry.RequireBlock("kelp").Id;
+    internal static readonly ushort Seagrass = ContentRegistry.RequireBlock("seagrass").Id;
 }

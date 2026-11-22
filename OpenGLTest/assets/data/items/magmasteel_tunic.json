@@ -1,0 +1,10 @@
+{
+  // Magmasteel Tunic: the volcano dungeon's gear tier, above iron. Looted from the locked volcanic chests and the
+  // Magma Tyrant, or forged on the anvil from magmasteel ingots (recipes/forge/magmasteel_tunic.json).
+  // Its black steel shrugs off fire: the wearer is immune to burning.
+  // Placeholder sprite from tools/generate-magmasteel-sprites.py (USER_TODO.md).
+  "name": "Magmasteel Tunic",
+  "texture": "assets/textures/items/magmasteel_tunic.png",
+  "rarity": "rare",
+  "equip": { "slot": "chest", "armor": 9, "modifiers": { "maxHealth": 30 }, "set": "magmasteel", "immune": ["burning"], "visible": true }
+}

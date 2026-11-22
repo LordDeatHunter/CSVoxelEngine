@@ -6,7 +6,7 @@
 
 Port of the Fabric Waystones mod (`C:\Users\DH\projects\fabric\FabricWaystones`): rare natural waystone structures beside
 ruins in all four realms, discovered by right-click, teleporting between discovered ones for mana, in singleplayer and on
-a server (protocol 24). W-1..W-7 are shipped; the design lives in `AGENTS.md` ("Waystones", "The waystone screen and the
+a server (protocol 24). W-1..W-7 are shipped; the design lives in `docs/agents/player-systems.md` ("Waystones", "The waystone screen and the
 trip", "Waystones on a server", "Waystone satellites") and the player guide in `wiki/game/waystones.md`. What is left
 here is future work. Last updated 2026-11-08 (the two-cell waystone, its model hitboxes and the 5x5 pavilion).
 

@@ -2,6 +2,7 @@
   // Ember Charm: a loot-only accessory that makes its wearer immune to burning and sets what they hit alight
   // now and then (equip.passives, on_hit). Committed placeholder sprite.
   "name": "Ember Charm",
+  "emissive": 1.5,
   "texture": "assets/textures/items/ember_charm.png",
   "rarity": "rare",
   "equip": {

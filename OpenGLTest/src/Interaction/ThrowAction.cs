@@ -41,9 +41,12 @@ internal sealed class ThrowAction
 
     internal ThrowAction(World world, ChunkManager chunkManager, DropManager dropManager, GoblinManager? goblins,
         HellMobManager? hellMobs, CaveMobManager? caveMobs, SkeletonManager? skeletons, SkeletonKingManager? kings,
-        List<Mob> mobs, List<ThrownProjectile> projectiles, bool clientMode)
+        SandwormManager? sandworms, WildlifeManager? wildlife, List<Mob> mobs, List<ThrownProjectile> projectiles,
+        bool clientMode)
     {
         _kings = kings;
+        _sandworms = sandworms;
+        _wildlife = wildlife;
         _hellMobs = hellMobs;
         _caveMobs = caveMobs;
         _skeletons = skeletons;
@@ -69,12 +72,14 @@ internal sealed class ThrowAction
 
     /// <summary>Rebuilds the projectile list (<c>_projectiles</c>) from the player's throws, the
     /// goblins' stones, the hell casters' fire bolts, the shardlings' crystal shards, the spiders' webs, the scorpions'
-    /// spat venom, the skeletons' arrows and the Skeleton Kings' bones, with indexed loops so a frame allocates no
-    /// enumerator.</summary>
+    /// spat venom, the ashcallers' and the Magma Elemental's magma bolts, the skeletons' arrows, the Skeleton Kings'
+    /// bones, the sandworm's spat sand and the venom spitters' globs, with indexed loops so a frame allocates no enumerator. A client's managers fly none of those: it draws its
+    /// own throws and the server's projectiles instead (<see cref="Networking.Client.ClientMirror.Projectiles"/>).</summary>
     internal void RefreshProjectiles()
     {
         _projectiles.Clear();
         AddProjectiles(_thrown);
+        if (_clientMode) AddProjectiles(_world.ClientMirror.Projectiles);
         if (_goblins != null) AddProjectiles(_goblins.Stones);
         if (_hellMobs != null) AddProjectiles(_hellMobs.Bolts);
         if (_caveMobs != null)
@@ -82,10 +87,16 @@ internal sealed class ThrowAction
             AddProjectiles(_caveMobs.Shards);
             AddProjectiles(_caveMobs.Webs);
             AddProjectiles(_caveMobs.Spits);
+            AddProjectiles(_caveMobs.Bolts);
         }
         if (_skeletons != null) AddProjectiles(_skeletons.Arrows);
         if (_kings != null) AddProjectiles(_kings.Bones);
+        if (_sandworms != null) AddProjectiles(_sandworms.Spits);
+        if (_wildlife != null) AddProjectiles(_wildlife.Globs);
     }
+
+    private readonly SandwormManager? _sandworms;
+    private readonly WildlifeManager? _wildlife;
 
     private void AddProjectiles(IReadOnlyList<ThrownProjectile> flying)
     {
@@ -108,7 +119,7 @@ internal sealed class ThrowAction
         if (id == 0 || inventory.SelectedCount <= 0) return false;
         if (ItemRegistry.TryGet(id) is not { } item || !item.ThrowsAt(charge01)) return false;
         return TryLaunchThrow(inventory, id, item.ThrowDamage ?? 0f, MathUtils.Clamp01(charge01), player.Eye,
-            player.ViewDirection, player.IsCreative);
+            player.ViewDirection, player.IsCreative, player.PlayerId);
     }
 
     /// <summary>
@@ -221,7 +232,7 @@ internal sealed class ThrowAction
         var launched = ItemRegistry.TryGet(_throwItemId)?.ThrowsAt(charge01) == true;
         using (Inventory.UseHand(_throwOffhand))
             launched = launched && TryLaunchThrow(Inventory, _throwItemId, _throwBaseDamage, charge01, Camera.Position,
-                Camera.ViewDirection, Camera.IsCreative);
+                Camera.ViewDirection, Camera.IsCreative, thrower: 0);
         if (!launched)
         {
             Player.CancelThrowCharge();
@@ -247,7 +258,7 @@ internal sealed class ThrowAction
     /// charge and arm pose.
     /// </summary>
     private bool TryLaunchThrow(Inventory inventory, ushort id, float baseDamage, float charge01,
-        Vector3 eye, Vector3 forward, bool creative)
+        Vector3 eye, Vector3 forward, bool creative, int thrower)
     {
         if (id == 0 || inventory.SelectedBlockId != id || inventory.SelectedCount <= 0)
             return false;
@@ -255,7 +266,7 @@ internal sealed class ThrowAction
             return false;
         var origin = eye + forward * 0.6f;
         var velocity = ThrownProjectile.LaunchVelocity(forward, charge01, ItemRegistry.TryGet(id)?.ThrowSpeedScale ?? 1f);
-        _thrown.Add(new ThrownProjectile(id, origin, velocity, baseDamage, charge01));
+        _thrown.Add(new ThrownProjectile(id, origin, velocity, baseDamage, charge01) { ThrowerId = thrower });
         return true;
     }
 

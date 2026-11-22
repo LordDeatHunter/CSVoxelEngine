@@ -2,11 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Loot;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Particles;
+using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Player;
+using VoxelEngine.Status;
 
 namespace VoxelEngine.Simulation;
 
@@ -16,7 +19,10 @@ namespace VoxelEngine.Simulation;
 /// non-immune one first) and keeps digging toward where it last saw one for a moment after losing it, lets the
 /// worm hunt it over the sand under the chain, bills the head's chomp and the dash's contact to every target they
 /// touch, rolls the loot on a kill and retires a worm whose head has strayed from the desert or whose targets are
-/// all far. Joins the world's <see cref="MobCaps"/>. Main thread only.
+/// all far. It also lobs the worm's sand spit (<see cref="Spits"/>: damage and slowness on a hit), sends its dive
+/// shockwave out over the sand (a target in the air is spared) and enrages it under
+/// <see cref="SandwormConfig.EnrageShare"/> of its health (plans/PROGRESSION.md PR-10). Joins the world's
+/// <see cref="MobCaps"/>. Main thread only.
 /// </summary>
 public sealed class SandwormManager : IMobPopulation
 {
@@ -25,6 +31,12 @@ public sealed class SandwormManager : IMobPopulation
     private readonly List<Sandworm> _worms = [];
     private readonly List<ushort> _loot = [];
     private readonly Dictionary<Sandworm, (Vector3 Point, float Age)> _lastTargets = [];
+    // The sand blasts the worms spat, in flight
+    private readonly MobMissiles _spits = new();
+    private readonly ushort _sandId = ContentRegistry.RequireBlock("sand").Id;
+
+    /// <summary>The sand blasts in flight; drawn and mirrored like every mob missile.</summary>
+    public IReadOnlyList<ThrownProjectile> Spits => _spits.Flying;
 
     /// <summary>Joins <paramref name="caps"/> (the world's), or caps itself alone when none is given (tests).
     /// <paramref name="type"/> may be null (unregistered content), which leaves the boss out.</summary>
@@ -162,6 +174,51 @@ public sealed class SandwormManager : IMobPopulation
             }
 
             Bite(worm, targets);
+            Spit(worm, targets);
+            DiveShock(worm, targets);
+        }
+
+        _spits.Update(deltaTime, chunks, targets);
+        var hits = _spits.Hits;
+        for (var i = 0; i < hits.Count; i++)
+        {
+            var hit = hits[i];
+            DamageDealtThisFrame += hit.Damage;
+            hit.Target.TakeHit(hit.Damage, Vector3.Zero, 0f, 0f, _type?.DisplayName);
+            StatusEffects.Apply(hit.Target, SlowEffect, SandwormConfig.SpitSlowScale);
+        }
+    }
+
+    private const string SlowEffect = "slowness";
+
+    // The spit phase's blasts due this frame, lobbed at the target the worm hunts
+    private void Spit(Sandworm worm, IReadOnlyList<IMobTarget> targets)
+    {
+        var due = worm.Brain.TakeSpit();
+        if (due <= 0 || PickTarget(worm, targets) is not { } aim) return;
+        var mouth = worm.Position + new Vector3(0f, SandwormConfig.HeadRadiusBlocks * 0.5f, 0f);
+        for (var i = 0; i < due; i++)
+        {
+            GoblinAim.TryLaunchVelocity(mouth, aim, SandwormConfig.SpitSpeed, ThrownProjectile.Gravity, out var velocity);
+            _spits.Launch(_sandId, mouth, velocity, SandwormConfig.SpitDamage);
+        }
+    }
+
+    // A dive went back under: every target on the ground near that point is thrown out; one in the air is spared
+    private void DiveShock(Sandworm worm, IReadOnlyList<IMobTarget> targets)
+    {
+        if (!worm.Brain.TakeDiveImpact(out var point)) return;
+        for (var i = 0; i < targets.Count; i++)
+        {
+            var target = targets[i];
+            if (target.IsImmune || target.IsDead || !target.IsGrounded
+                || !MobTargets.InShockwave(point, target.Eye, SandwormConfig.DiveShockRadius, SandwormConfig.DiveShockHeight))
+                continue;
+            var away = new Vector3(target.Eye.X - point.X, 0f, target.Eye.Z - point.Z);
+            if (away.LengthSquared() < 0.01f) away = Vector3.UnitX;
+            DamageDealtThisFrame += SandwormConfig.DiveShockDamage;
+            target.TakeHit(SandwormConfig.DiveShockDamage, Vector3.Normalize(away), SandwormConfig.DiveShockKnockback, 0f,
+                worm.Type.DisplayName);
         }
     }
 
@@ -175,6 +232,7 @@ public sealed class SandwormManager : IMobPopulation
             && ((seen == null && TargetsAllFar(worm, targets))
                 || !SandwormGround.IsNearDesert(chunks, worm.Position.X, worm.Position.Z, SandwormConfig.DesertLeaveBlocks)))
             worm.Brain.BeginRetreat();
+        worm.Brain.Enraged = worm.Health <= worm.MaxHealth * SandwormConfig.EnrageShare;
         worm.Update(deltaTime, target, (x, z) => SandwormGround.At(chunks, x, z));
     }
 

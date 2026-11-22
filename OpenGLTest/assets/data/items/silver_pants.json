@@ -1,0 +1,7 @@
+{
+  // Silver Pants: ring-made gear (recipes/silver_pants.json). Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  "name": "Silver Pants",
+  "texture": "assets/textures/items/silver_pants.png",
+  "rarity": "uncommon",
+  "equip": { "slot": "legs", "armor": 3, "set": "silver", "visible": true }
+}

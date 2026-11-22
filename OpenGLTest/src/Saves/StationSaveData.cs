@@ -204,6 +204,23 @@ public sealed class StationSaveData
         /// <summary>What that crucible holds (<see cref="CrucibleSaveCodec"/>), null for an empty vessel.</summary>
         public PlayerSaveData.CrucibleData? Contents { get; set; }
         public float MeltLeft { get; set; }
+
+        /// <summary>The molten material a smeltery's faucet pours, null when none is picked.</summary>
+        public string? Selected { get; set; }
+
+        /// <summary>The bake chamber's input (<see cref="Simulation.KilnBakeChamber"/>), null when empty.</summary>
+        public string? BakeInput { get; set; }
+        public int BakeCount { get; set; }
+        public float BakeLeft { get; set; }
+
+        /// <summary>What the bake chamber finished and still holds, null when nothing waits.</summary>
+        public string? BakeResult { get; set; }
+        public int BakeResultCount { get; set; }
+
+        /// <summary>A smeltery's carburizer as [blooms, coke, finished steel blooms], null when empty.</summary>
+        public int[]? Carburize { get; set; }
+        public float CarburizeProgress { get; set; }
+        public float CarburizeHeat { get; set; }
     }
 
     /// <summary>One bloomery structure, keyed by its anchor cell.</summary>

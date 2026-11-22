@@ -75,7 +75,7 @@ public sealed class TileMaterialTests
     public void EveryTileHasAnEntryAndTheOresLandOnTheirOwnSlices()
     {
         Assert.Equal(TextureAtlas.LayerCount, TileMaterials.ByLayer.Length);
-        Assert.True(TileMaterials.AnyReflective);
+        Assert.True(TileMaterials.AnyMaterial);
 
         // The table is addressed by the atlas slice the shader gets in fLayer, so a block's
         // entry has to be reachable through its own tile index and no other.
@@ -100,7 +100,7 @@ public sealed class TileMaterialTests
             Assert.Equal(material.Metallic, data[i * 4 + 0]);
             Assert.Equal(material.Roughness, data[i * 4 + 1]);
             Assert.Equal(material.NormalStrength, data[i * 4 + 2]);
-            Assert.Equal(0f, data[i * 4 + 3]);
+            Assert.Equal(material.Emissive, data[i * 4 + 3]);
         }
     }
 

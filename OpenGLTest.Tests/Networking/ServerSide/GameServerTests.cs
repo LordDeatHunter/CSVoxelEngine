@@ -1255,7 +1255,7 @@ public sealed class GameServerTests : IDisposable
         var bloomeries = _world.Smithing.Bloomeries;
         bloomeries.Ensure(anchor, 0, bloomery.Id);
         Assert.True(bloomeries.TryAddOre(anchor, bloomery.Bloomery!.OreId));
-        Assert.True(bloomeries.TryAddFuel(anchor, ContentRegistry.RequireItem("coal")));
+        Assert.True(bloomeries.TryAddFuel(anchor, ContentRegistry.RequireItem("coke")));
         Assert.True(bloomeries.Ignite(anchor));
         var fire = bloomeries.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z)!;
         fire.Heat = 0.3f;
@@ -2322,5 +2322,37 @@ public sealed class GameServerTests : IDisposable
         Assert.Equal([SfxLibrary.SlimeJumpGroup], InboxOf(maker).Sounds.Select(s => s.Group));
         Assert.Equal([SfxLibrary.SlimeJumpGroup, SfxLibrary.StoneGroup], InboxOf(listener).Sounds.Select(s => s.Group));
         Assert.Empty(_world.Sounds.Pending);
+    }
+
+    [Fact]
+    public void AThrowReachesTheOtherClientsEntityListTaggedWithItsThrower()
+    {
+        using var thrower = Connect("Thrower");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(thrower.Server!.Value.Spawn);
+        var javelin = ContentRegistry.RequireItem("javelin").Id;
+        GrantAsSurvival(thrower, javelin, 1);
+
+        // Straight up, so it stays airborne for several snapshots
+        var seq = SendWorld(thrower, WorldIntent.Throw(arena.Eye, Vector3.UnitY, 1f));
+        Assert.True(AwaitResult(thrower, seq), "the throw was refused");
+        Tick(0.05);
+        Assert.NotEmpty(_world.Projectiles);
+        var inbox = InboxOf(watcher);
+        NetEntity? carried = null;
+        var sw = Stopwatch.StartNew();
+        while (carried == null && sw.Elapsed.TotalSeconds < 5)
+        {
+            _server.Pump(0.01);
+            Thread.Sleep(5);
+            DrainAll();
+            if (inbox.Entities?.Find(e => e.Kind == NetEntityKind.Projectile) is { Kind: NetEntityKind.Projectile } found)
+                carried = found;
+        }
+
+        Assert.NotNull(carried);
+        Assert.Equal(javelin, carried!.Value.ItemId);
+        Assert.Equal(PlayerOf(thrower).Id, carried.Value.Ammo);
+        Assert.True(carried.Value.Velocity.Y > 0f || carried.Value.Position.Y > arena.Eye.Y);
     }
 }

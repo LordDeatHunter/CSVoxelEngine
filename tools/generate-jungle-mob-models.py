@@ -1,0 +1,277 @@
+"""Deterministic generator of the two new jungle mobs' models: rig, clips and skin (placeholder art, USER_TODO.md).
+
+Writes, under OpenGLTest/assets/models/entity:
+  jungle_stalker.bbmodel + jungle_stalker.png    a big dark jungle cat that stalks, crouches and pounces
+  venom_spitter.bbmodel + venom_spitter.png      a squat poison toad that hops and spits venom
+
+The UV, PNG, JSON and clip machinery is the critter generator's (tools/generate-critter-models.py, itself on the hell
+mobs' generator), loaded from that file: no randomness and no image library, so re-running reproduces every file byte
+for byte. Run from the repo root:
+    python -I tools/generate-jungle-mob-models.py           (writes the four files)
+    python -I tools/generate-jungle-mob-models.py --check   (exit 1 if any file differs)
+
+Rigs. Both face -Z, stand with their feet on y = 0 (16 px = 1 block), carry no rest rotation and keep the six groups
+EntityContract.HumanoidParts asks for (ArmR/ArmL the forelegs, LegR/LegL the hind legs), everything under Torso.
+  jungle_stalker  Neck > Head with EarR/EarL; Tail > TailTip; ArmLowerR/L and LegLowerR/L under the legs.
+  venom_spitter   Head with Jaw under it; LegLowerR/L (the long hind feet) under the hind legs.
+
+Clips. Both have idle, walk, hurt, death and spawn.
+  jungle_stalker  run, crouch (the telegraph before a pounce, held low), pounce ("impact" where the paws land)
+  venom_spitter   spit ("release" as the glob leaves the mouth)
+"""
+import importlib.util
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+_spec = importlib.util.spec_from_file_location("critters", os.path.join(HERE, "generate-critter-models.py"))
+critters = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(critters)
+hell = critters.hell
+
+Clip, v, hash2 = hell.Clip, hell.v, hell.hash2
+pair, sides, both_parents, mottle, over, both, hold = (critters.pair, critters.sides, critters.both_parents,
+                                                        critters.mottle, critters.over, critters.both, critters.hold)
+front_dist = critters.front_dist
+
+
+# ---- the jungle stalker --------------------------------------------------------------------------
+
+CAT_COAT = [(30, 34, 32), (22, 26, 26), (40, 46, 42)]
+CAT_ROSETTE = (12, 14, 14)
+CAT_BELLY = (58, 62, 56)
+CAT_EYE = (226, 196, 60)
+CAT_NOSE = (70, 52, 52)
+CAT_CLAW = (190, 186, 170)
+
+
+def cat_body_rule(face, x, y, w, h):
+    if face == "down":
+        return CAT_BELLY
+    if face in ("east", "west", "up"):
+        return CAT_ROSETTE if hash2(x // 2, y // 2, 51) % 5 == 0 else None
+    return None
+
+
+def cat_head_rule(face, x, y, w, h):
+    if face in ("east", "west") and (front_dist(face, x, y, w, h), y) in ((2, 1), (2, 2)):
+        return CAT_EYE
+    if face == "north" and y in (1, 2) and x in (1, w - 2):
+        return CAT_EYE
+    return None
+
+
+def cat_muzzle_rule(face, x, y, w, h):
+    if face == "north" and y == 0 and 1 <= x < w - 1:
+        return CAT_NOSE
+    return CAT_BELLY if face == "down" else None
+
+
+def cat_paw_rule(face, x, y, w, h):
+    return CAT_CLAW if face == "north" and y == h - 1 and x % 2 == 0 else None
+
+
+STALKER = {
+    "name": "jungle_stalker",
+    "uuid": 0x8C,
+    "skin": 128,
+    "bones": ("Torso", "Neck", "Head", "EarR", "EarL", "Tail", "TailTip", "ArmR", "ArmL", "ArmLowerR", "ArmLowerL",
+              "LegR", "LegL", "LegLowerR", "LegLowerL"),
+    "parents": {"Neck": "Torso", "Head": "Neck", "Tail": "Torso", "TailTip": "Tail", **both_parents("Ear", "Head"),
+                **both_parents("Arm", "Torso"), **both_parents("ArmLower", "Arm", paired_parent=True),
+                **both_parents("Leg", "Torso"), **both_parents("LegLower", "Leg", paired_parent=True)},
+    "origins": {"Torso": (0, 12, 0), "Neck": (0, 14, -11), "Head": (0, 16, -14), "Tail": (0, 14, 12),
+                "TailTip": (0, 14, 22),
+                **sides({"Ear": (2.5, 19, -16.5), "Arm": (3, 10, -9), "ArmLower": (3, 5, -9),
+                         "Leg": (3, 10, 9), "LegLower": (3, 5, 9.25)})},
+    "cubes": [
+        ("body", "Torso", (-4, 9, -12), (4, 16, 12), over(mottle(CAT_COAT, 52), cat_body_rule)),
+        ("neck", "Neck", (-2.5, 12, -14), (2.5, 17, -10), mottle(CAT_COAT, 53)),
+        ("head", "Head", (-3.5, 13, -21), (3.5, 19, -14), over(mottle(CAT_COAT, 54), cat_head_rule)),
+        ("muzzle", "Head", (-2, 13, -23), (2, 16, -21), over(mottle(CAT_COAT, 55), cat_muzzle_rule)),
+        *pair("ear", "Ear", (1.5, 19, -17), (3.5, 21, -16), mottle(CAT_COAT, 56)),
+        ("tail", "Tail", (-1, 13, 12), (1, 15, 22), mottle(CAT_COAT, 57)),
+        ("tail_tip", "TailTip", (-1, 13, 22), (1, 15, 30), mottle([CAT_ROSETTE, CAT_COAT[0]], 58)),
+        *pair("foreleg", "Arm", (1.5, 5, -10.5), (4.5, 11, -7.5), mottle(CAT_COAT, 59)),
+        *pair("foreleg_lower", "ArmLower", (1.75, 0, -10.25), (4.25, 5, -7.75),
+              over(mottle(CAT_COAT, 60), cat_paw_rule)),
+        *pair("hind_leg", "Leg", (1.5, 5, 7.5), (4.5, 12, 10.5), mottle(CAT_COAT, 61)),
+        *pair("hind_leg_lower", "LegLower", (1.75, 0, 7.75), (4.25, 5, 10.25),
+              over(mottle(CAT_COAT, 62), cat_paw_rule)),
+    ],
+}
+
+
+def stalker_clips():
+    idle = Clip("idle", 3.0, "loop", 1)
+    # Watching from cover: slow breaths, the head turning to listen, the tail tip curling and flicking.
+    idle.pos("Torso", [(0, v()), (1.5, v(0, 0.2)), (3.0, v())])
+    idle.rot("Head", [(0, v()), (0.8, v()), (1.1, v(0, 24, 0)), (1.8, v(0, 24, 0)), (2.1, v()), (3.0, v())])
+    idle.rot("Tail", [(0, v(-10)), (1.5, v(-14, 10, 0)), (3.0, v(-10))])
+    idle.rot("TailTip", [(0, v(-20)), (0.75, v(-30, 0, 12)), (1.5, v(-20)), (2.25, v(-30, 0, -12)), (3.0, v(-20))])
+    both(idle, "Ear", [(0, v()), (2.2, v()), (2.28, v(0, 30, 0)), (2.38, v()), (3.0, v())])
+    walk = Clip("walk", 1.0, "loop", 2)
+    # A low prowl on diagonal pairs, the shoulders rolling, the head held level and still.
+    t = [0, 0.25, 0.5, 0.75, 1.0]
+    lead, trail = [-22, 0, 22, 4, -22], [22, 4, -22, 0, 22]
+    lead_fold, trail_fold = [0, 0, 6, 40, 0], [6, 40, 0, 0, 6]
+    for upper, lower, swing, fold in (("ArmR", "ArmLowerR", lead, lead_fold), ("LegL", "LegLowerL", lead, lead_fold),
+                                      ("ArmL", "ArmLowerL", trail, trail_fold), ("LegR", "LegLowerR", trail, trail_fold)):
+        walk.rot(upper, [(s, v(x)) for s, x in zip(t, swing)])
+        walk.rot(lower, [(s, v(x)) for s, x in zip(t, fold)])
+    walk.pos("Torso", [(0, v(0, -0.6)), (0.25, v(0, -0.2)), (0.5, v(0, -0.6)), (0.75, v(0, -0.2)), (1.0, v(0, -0.6))])
+    walk.rot("Torso", [(0, v(0, 0, 3)), (0.5, v(0, 0, -3)), (1.0, v(0, 0, 3))])
+    walk.rot("Neck", hold(walk, v(8)))
+    walk.rot("Head", hold(walk, v(-8)))
+    walk.rot("Tail", [(0, v(-6, 8, 0)), (0.5, v(-6, -8, 0)), (1.0, v(-6, 8, 0))])
+    run = Clip("run", 0.45, "loop", 3)
+    # A full gallop: stretched out, then gathered with the hind legs reaching past the forelegs.
+    run.pos("Torso", [(0, v(0, 1.6)), (0.225, v(0, -0.8)), (0.45, v(0, 1.6))])
+    run.rot("Torso", [(0, v(-6)), (0.225, v(8)), (0.45, v(-6))])
+    both(run, "Arm", [(0, v(-60)), (0.225, v(38)), (0.45, v(-60))])
+    both(run, "ArmLower", [(0, v(6)), (0.11, v(46)), (0.225, v(30)), (0.34, v(64)), (0.45, v(6))])
+    both(run, "Leg", [(0, v(52)), (0.225, v(-50)), (0.45, v(52))])
+    both(run, "LegLower", [(0, v(10)), (0.11, v(54)), (0.225, v(24)), (0.34, v(8)), (0.45, v(10))])
+    run.rot("Neck", hold(run, v(14)))
+    run.rot("Head", hold(run, v(-14)))
+    both(run, "Ear", hold(run, v(0, 40, 0)))
+    run.rot("Tail", [(0, v(-24)), (0.225, v(-10)), (0.45, v(-24))])
+    crouch = Clip("crouch", 0.6, "once", 4)
+    # The tell before a pounce: it sinks flat to the ground, the haunches gathered under it, the head low and
+    # dead still, the ears flat and the tail lashing.
+    crouch.pos("Torso", [(0, v()), (0.25, v(0, -4)), (0.6, v(0, -4))])
+    crouch.rot("Torso", [(0, v()), (0.25, v(-6)), (0.6, v(-6))])
+    both(crouch, "Arm", [(0, v()), (0.25, v(-34)), (0.6, v(-34))])
+    both(crouch, "ArmLower", [(0, v()), (0.25, v(64)), (0.6, v(64))])
+    both(crouch, "Leg", [(0, v()), (0.25, v(48)), (0.6, v(48))])
+    both(crouch, "LegLower", [(0, v()), (0.25, v(-80)), (0.6, v(-80))])
+    crouch.rot("Neck", [(0, v()), (0.25, v(16)), (0.6, v(16))])
+    crouch.rot("Head", [(0, v()), (0.25, v(-16)), (0.6, v(-16))])
+    both(crouch, "Ear", [(0, v()), (0.2, v(0, 50, -20)), (0.6, v(0, 50, -20))])
+    crouch.rot("Tail", [(0, v(-6)), (0.15, v(-10, 24, 0)), (0.3, v(-10, -24, 0)), (0.45, v(-10, 24, 0)), (0.6, v(-10, -24, 0))])
+    pounce = Clip("pounce", 0.7, "once", 5)
+    # The spring: uncoils from the crouch, flies with the forelegs thrown forward and the claws out, and lands on
+    # its prey at the impact (0.35 s), then gathers itself.
+    pounce.pos("Torso", [(0, v(0, -4)), (0.12, v(0, 1, -2)), (0.35, v(0, 0, -4)), (0.5, v(0, -1, -2)), (0.7, v())])
+    pounce.rot("Torso", [(0, v(-6)), (0.12, v(-16)), (0.35, v(10)), (0.5, v(4)), (0.7, v())])
+    both(pounce, "Arm", [(0, v(-34)), (0.12, v(-80)), (0.35, v(-30)), (0.5, v(-10)), (0.7, v())])
+    both(pounce, "ArmLower", [(0, v(64)), (0.12, v(-10)), (0.35, v(20)), (0.7, v())])
+    both(pounce, "Leg", [(0, v(48)), (0.12, v(70)), (0.35, v(20)), (0.7, v())])
+    both(pounce, "LegLower", [(0, v(-80)), (0.12, v(10)), (0.35, v(-20)), (0.7, v())])
+    pounce.rot("Head", [(0, v(-16)), (0.12, v(-22)), (0.35, v(12)), (0.7, v())])
+    pounce.rot("Tail", [(0, v(-10)), (0.12, v(10)), (0.35, v(-20)), (0.7, v(-6))])
+    pounce.event(0.35, "impact")
+    hurt = Clip("hurt", 0.4, "once", 6)
+    hurt.rot("Torso", [(0, v()), (0.06, v(-6, 0, 6)), (0.2, v(-2, 0, 2)), (0.4, v())])
+    hurt.rot("Head", [(0, v()), (0.06, v(-16, 14, 0)), (0.2, v(-4, 4, 0)), (0.4, v())])
+    both(hurt, "Ear", [(0, v()), (0.06, v(0, 44, 0)), (0.25, v(0, 20, 0)), (0.4, v())])
+    hurt.rot("Tail", [(0, v()), (0.06, v(-40)), (0.25, v(-14)), (0.4, v())])
+    death = Clip("death", 0.9, "once", 7)
+    # It rolls onto its side as the legs fold, the head sinking and the tail going limp.
+    death.pos("Torso", [(0, v()), (0.4, v(0, -4)), (0.9, v(0, -7))])
+    death.rot("Torso", [(0, v()), (0.4, v(0, 0, 30)), (0.9, v(0, 0, 76))])
+    both(death, "Arm", [(0, v()), (0.4, v(20)), (0.9, v(34))])
+    both(death, "ArmLower", [(0, v()), (0.9, v(50))])
+    both(death, "Leg", [(0, v()), (0.4, v(-14)), (0.9, v(-30))])
+    both(death, "LegLower", [(0, v()), (0.9, v(40))])
+    death.rot("Neck", [(0, v()), (0.9, v(30))])
+    death.rot("Tail", [(0, v()), (0.9, v(16))])
+    spawn = Clip("spawn", 0.45, "once", 8)
+    spawn.pos("Torso", [(0, v(0, -3)), (0.2, v(0, 0.8)), (0.45, v())])
+    spawn.rot("Head", [(0, v(20)), (0.2, v(-6)), (0.45, v())])
+    return [idle, walk, run, crouch, pounce, hurt, death, spawn]
+
+
+# ---- the venom spitter ---------------------------------------------------------------------------
+
+TOAD_SKIN = [(28, 90, 96), (22, 72, 80), (36, 110, 112)]
+TOAD_SPOT = (232, 196, 40)
+TOAD_BELLY = (214, 206, 160)
+TOAD_EYE = (20, 20, 22)
+TOAD_MOUTH = (150, 50, 60)
+
+
+def toad_body_rule(face, x, y, w, h):
+    if face == "down":
+        return TOAD_BELLY
+    if face in ("up", "east", "west") and hash2(x // 2, y // 2, 71) % 6 == 0:
+        return TOAD_SPOT
+    return None
+
+
+def toad_eye_rule(face, x, y, w, h):
+    return TOAD_EYE if face in ("north", "east", "west") and y < h - 1 else None
+
+
+def toad_jaw_rule(face, x, y, w, h):
+    return TOAD_MOUTH if face == "up" else (TOAD_BELLY if face in ("down", "north") else None)
+
+
+SPITTER = {
+    "name": "venom_spitter",
+    "uuid": 0x90,
+    "skin": 64,
+    "bones": ("Torso", "Head", "Jaw", "ArmR", "ArmL", "LegR", "LegL", "LegLowerR", "LegLowerL"),
+    "parents": {"Head": "Torso", "Jaw": "Head", **both_parents("Arm", "Torso"), **both_parents("Leg", "Torso"),
+                **both_parents("LegLower", "Leg", paired_parent=True)},
+    "origins": {"Torso": (0, 5, 0), "Head": (0, 8, -5), "Jaw": (0, 6, -6),
+                **sides({"Arm": (4, 4, -4), "Leg": (5, 4, 4), "LegLower": (6, 1.5, 7)})},
+    "cubes": [
+        ("body", "Torso", (-6, 2, -5), (6, 10, 7), over(mottle(TOAD_SKIN, 72), toad_body_rule)),
+        ("head", "Head", (-5, 7, -12), (5, 11, -5), over(mottle(TOAD_SKIN, 73), toad_body_rule)),
+        *pair("eye", "Head", (2.5, 11, -10), (4.5, 13, -8), over(mottle(TOAD_SKIN, 74), toad_eye_rule), shared=True),
+        ("jaw", "Jaw", (-4.5, 4.5, -12), (4.5, 7, -6), over(mottle(TOAD_SKIN, 75), toad_jaw_rule)),
+        *pair("foreleg", "Arm", (3, 0, -6), (5, 5, -3), mottle(TOAD_SKIN, 76)),
+        *pair("thigh", "Leg", (4, 1, 2), (8, 6, 8), over(mottle(TOAD_SKIN, 77), toad_body_rule)),
+        *pair("foot", "LegLower", (4.5, 0, 6), (8.5, 1.5, 11), mottle([TOAD_SKIN[1], TOAD_BELLY], 78)),
+    ],
+}
+
+
+def spitter_clips():
+    idle = Clip("idle", 2.4, "loop", 1)
+    # Squatting: the throat pumps (the jaw dropping a hair), the body breathes and the head turns.
+    idle.pos("Torso", [(0, v()), (1.2, v(0, 0.3)), (2.4, v())])
+    idle.rot("Jaw", [(0, v()), (0.3, v(6)), (0.6, v()), (0.9, v(6)), (1.2, v()), (2.4, v())])
+    idle.rot("Head", [(0, v()), (1.4, v()), (1.6, v(0, 18, 0)), (2.2, v(0, 18, 0)), (2.4, v()),])
+    walk = Clip("walk", 0.6, "loop", 2)
+    # A hop: the hind legs kick out straight and the body flies a block, landing on the forelegs.
+    walk.pos("Torso", [(0, v()), (0.15, v(0, 3)), (0.3, v(0, 2)), (0.45, v(0, 0.3)), (0.6, v())])
+    walk.rot("Torso", [(0, v()), (0.15, v(-12)), (0.45, v(8)), (0.6, v())])
+    both(walk, "Leg", [(0, v()), (0.12, v(50)), (0.35, v(20)), (0.6, v())])
+    both(walk, "LegLower", [(0, v()), (0.12, v(-30)), (0.35, v(-10)), (0.6, v())])
+    both(walk, "Arm", [(0, v()), (0.3, v(-40)), (0.5, v(10)), (0.6, v())])
+    spit = Clip("spit", 0.8, "once", 3)
+    # Rears up with the throat swelling, then snaps the head forward with the jaw thrown open as the glob leaves
+    # the mouth (release, 0.45 s).
+    spit.pos("Torso", [(0, v()), (0.3, v(0, 1.2, 1)), (0.45, v(0, 0.4, -1.5)), (0.8, v())])
+    spit.rot("Torso", [(0, v()), (0.3, v(-18)), (0.45, v(10)), (0.8, v())])
+    spit.rot("Head", [(0, v()), (0.3, v(-14)), (0.45, v(12)), (0.8, v())])
+    spit.rot("Jaw", [(0, v()), (0.3, v(10)), (0.4, v(4)), (0.45, v(44)), (0.6, v(30)), (0.8, v())])
+    spit.event(0.45, "release")
+    hurt = Clip("hurt", 0.35, "once", 4)
+    hurt.pos("Torso", [(0, v()), (0.06, v(0, 1)), (0.35, v())])
+    hurt.rot("Torso", [(0, v()), (0.06, v(-8, 0, 6)), (0.35, v())])
+    hurt.rot("Jaw", [(0, v()), (0.06, v(24)), (0.35, v())])
+    death = Clip("death", 0.8, "once", 5)
+    # It flips onto its back, the legs curled up.
+    death.pos("Torso", [(0, v()), (0.3, v(0, 3)), (0.8, v(0, 5))])
+    death.rot("Torso", [(0, v()), (0.3, v(0, 0, 90)), (0.8, v(0, 0, 178))])
+    both(death, "Leg", [(0, v()), (0.8, v(-40))])
+    both(death, "Arm", [(0, v()), (0.8, v(-50))])
+    death.rot("Jaw", [(0, v()), (0.8, v(20))])
+    spawn = Clip("spawn", 0.4, "once", 6)
+    spawn.pos("Torso", [(0, v(0, -2)), (0.2, v(0, 1)), (0.4, v())])
+    return [idle, walk, spit, hurt, death, spawn]
+
+
+def outputs():
+    files = []
+    for rig, clips in ((STALKER, stalker_clips()), (SPITTER, spitter_clips())):
+        files.append((os.path.join(hell.ENTITY_DIR, rig["name"] + ".bbmodel"),
+                      critters.project_text(rig, clips).encode("utf-8"), True))
+        files.append((os.path.join(hell.ENTITY_DIR, rig["name"] + ".png"), hell.skin(rig), False))
+    return files
+
+
+if __name__ == "__main__":
+    hell.main(outputs)

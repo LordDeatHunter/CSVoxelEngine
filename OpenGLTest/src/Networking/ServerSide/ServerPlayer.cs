@@ -317,6 +317,9 @@ public sealed class ServerPlayer : IMobTarget
         return impulse.LengthSquared() > 0f || lift > 0f;
     }
 
+    /// <summary>Whether the last accepted state stood on the ground (<see cref="IMobTarget.IsGrounded"/>).</summary>
+    public bool IsGrounded { get; private set; } = true;
+
     /// <summary>
     /// Feeds the fall rule one accepted <see cref="NetMessage.PlayerState"/> (called only when the
     /// state's position was taken), billing a landing to <see cref="Status"/>. The teleport bound is
@@ -333,6 +336,7 @@ public sealed class ServerPlayer : IMobTarget
             return 0f;
         var feet = Position.Y - Camera.EyeHeight;
         var grounded = PlayerBodyProbe.Grounded(Position, chunks);
+        IsGrounded = grounded;
         var inWater = PlayerBodyProbe.InWater(Position, chunks);
         var fall = _fall.Observe(feet, grounded, Flying, inWater, Creative,
             NetValidation.AllowedDistance(stateGapSeconds, NetworkConfig.NetMaxMoveBlocksPerSecond),

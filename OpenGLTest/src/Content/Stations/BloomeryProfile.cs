@@ -1,6 +1,4 @@
 using System;
-using System.Numerics;
-using VoxelEngine.Content.Shapes;
 
 namespace VoxelEngine.Content.Stations;
 
@@ -31,6 +29,9 @@ public sealed record BloomeryProfile(int OreCap, int FuelCap, ushort OreId, usho
     /// <summary>A profile that smelts nothing, for a block id that is not (or no longer) a bloomery.</summary>
     public static readonly BloomeryProfile Default = new(DefaultOreCap, DefaultFuelCap, 0, 0, []);
 
+    /// <summary>The item tag its shaft burns (<c>fuels</c>, <see cref="StationFuel.Accepts"/>); null burns any fuel.</summary>
+    public string? FuelTag { get; init; }
+
     /// <summary>A validated profile: both caps in 1..<see cref="MaxCap"/> and at least one tuyere, each of which
     /// must lie outside a <paramref name="size"/>-cell volume but touch one of its side faces; anything else throws an
     /// <see cref="ArgumentException"/> saying which.</summary>
@@ -41,38 +42,12 @@ public sealed record BloomeryProfile(int OreCap, int FuelCap, ushort OreId, usho
             throw new ArgumentException($"oreCap {oreCap}; a bloomery holds 1..{MaxCap} ore units.");
         if (fuelCap is < 1 or > MaxCap)
             throw new ArgumentException($"fuelCap {fuelCap}; a bloomery holds 1..{MaxCap} fuel units.");
-        if (tuyeres.Length == 0)
-            throw new ArgumentException("no tuyeres; a bloomery needs at least one cell where a bellows works it.");
-        foreach (var t in tuyeres)
-            if (!TouchesSide(t, size))
-                throw new ArgumentException(
-                    $"tuyere [{t.X}, {t.Y}, {t.Z}], which is not a cell against a side face of the {size}-cell volume.");
+        TuyereCells.Validate(tuyeres, size, "bloomery");
         return new BloomeryProfile(oreCap, fuelCap, oreId, bloomId, tuyeres);
     }
 
-    /// <summary>
-    /// Whether a bellows at <paramref name="offset"/> from the anchor works a bloomery of this profile turned to
-    /// <paramref name="facing"/>: the offset is one of the tuyeres turned the way the structure is
-    /// (<see cref="MultiblockShape.RotatePoint"/>, through the cell's center so it lands on a whole cell again).
-    /// </summary>
-    public bool IsTuyere((int X, int Y, int Z) offset, int facing, int size)
-    {
-        foreach (var t in Tuyeres)
-        {
-            var turned = MultiblockShape.RotatePoint(new Vector3(t.X + 0.5f, t.Y + 0.5f, t.Z + 0.5f), facing, size);
-            if (MathUtils.FloorToInt(turned.X) == offset.X && MathUtils.FloorToInt(turned.Y) == offset.Y
-                && MathUtils.FloorToInt(turned.Z) == offset.Z)
-                return true;
-        }
-        return false;
-    }
-
-    // A cell just outside one side face of the volume: one step past it on exactly one horizontal axis, within it on
-    // the other two
-    private static bool TouchesSide((int X, int Y, int Z) t, int size)
-    {
-        bool Inside(int v) => v >= 0 && v < size;
-        bool Beside(int v) => v == -1 || v == size;
-        return Inside(t.Y) && ((Beside(t.X) && Inside(t.Z)) || (Inside(t.X) && Beside(t.Z)));
-    }
+    /// <summary>Whether a bellows at <paramref name="offset"/> from the anchor works a bloomery of this profile turned
+    /// to <paramref name="facing"/> (<see cref="TuyereCells.Contains"/>).</summary>
+    public bool IsTuyere((int X, int Y, int Z) offset, int facing, int size) =>
+        TuyereCells.Contains(Tuyeres, offset, facing, size);
 }

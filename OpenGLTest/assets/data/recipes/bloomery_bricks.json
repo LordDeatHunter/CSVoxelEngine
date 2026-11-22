@@ -2,7 +2,7 @@
   "result": "block/bloomery_bricks",
   "count": 2,
   "ingredients": [
-    { "item": "block/mud_bricks", "count": 1 },
+    { "item": "item/fire_brick", "count": 2 },
     { "item": "block/cobblestone", "count": 2 }
   ]
 }

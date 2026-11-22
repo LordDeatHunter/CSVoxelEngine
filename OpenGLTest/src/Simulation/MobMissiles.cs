@@ -20,6 +20,10 @@ internal sealed class MobMissiles
     // Parallel to _flying: the damage each missile carries (its launcher's, already scaled)
     private readonly List<int> _damage = [];
     private readonly List<MissileHit> _hits = [];
+    private readonly List<Vector3> _landings = [];
+
+    /// <summary>Where missiles struck a block during the most recent <see cref="Update"/> (a glob that splats).</summary>
+    public IReadOnlyList<Vector3> Landings => _landings;
 
     /// <summary>The missiles in flight; drawn and mirrored like the player's own throws.</summary>
     public IReadOnlyList<ThrownProjectile> Flying => _flying;
@@ -47,6 +51,7 @@ internal sealed class MobMissiles
     public void Update(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets)
     {
         _hits.Clear();
+        _landings.Clear();
         for (var i = _flying.Count - 1; i >= 0; i--)
         {
             var missile = _flying[i];
@@ -64,6 +69,7 @@ internal sealed class MobMissiles
             }
 
             if (!touched && alive) continue;
+            if (!touched && missile.Landed) _landings.Add(missile.Position);
             _flying.RemoveAt(i);
             _damage.RemoveAt(i);
         }

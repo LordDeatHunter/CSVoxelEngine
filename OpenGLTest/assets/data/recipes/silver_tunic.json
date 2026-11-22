@@ -1,0 +1,7 @@
+{
+  "result": "item/silver_tunic",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/silver_ring", "count": 8 }
+  ]
+}

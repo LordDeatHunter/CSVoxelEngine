@@ -39,6 +39,14 @@ public sealed class EntityDefinition
     /// </summary>
     public string[]? Immune { get; set; }
 
+    /// <summary>Whether lava never burns this entity (a body of molten rock). Omitted is false: it burns like any mob.</summary>
+    public bool LavaProof { get; set; }
+
+    /// <summary>How strongly the entity's skin glows on its own where its mask says (eyes, cracks, crystals): a
+    /// strength above 0, at most <c>BlockEmissive.MaxStrength</c>. The mask is required (a mob never glows
+    /// whole): <c>assets/textures/entities_emissive/&lt;model file name&gt;.png</c>, the skin's size, red channel.</summary>
+    public float? Emissive { get; set; }
+
     /// <summary>
     /// Blockbench project to render the entity from, relative to the working directory.
     /// Omitted means <c>assets/models/entity/&lt;name&gt;.bbmodel</c>. The project's own

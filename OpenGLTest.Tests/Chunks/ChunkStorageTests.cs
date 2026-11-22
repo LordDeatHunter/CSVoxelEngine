@@ -72,7 +72,8 @@ public sealed class ChunkStorageTests
                     case 1:
                         var removable = oracle[i] != BlockType.Air && !BlockType.IsUnbreakable(oracle[i]);
                         Assert.Equal(removable ? oracle[i] : BlockType.Air, chunk.ClearBlockAt(new Vector3(x, y, z)));
-                        if (removable) oracle[i] = BlockType.Air;
+                        // A cleared cell is air, or the fluid a submerged plant stood in
+                        if (removable) oracle[i] = BlockType.ById[oracle[i]]!.SubmergedInId;
                         break;
                     default:
                         Assert.Equal(oracle[i], chunk.CollapseWriteAt(new Vector3(x, y, z), id, 0));

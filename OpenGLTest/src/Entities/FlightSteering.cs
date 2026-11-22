@@ -86,7 +86,7 @@ public static class FlightSteering
         if (MathF.Abs(component) <= 1e-4f) return false;
         var (x, y, z) = BoxSweep.OffsetAxis(position, axis, MathF.Sign(component) * MobConfig.MobFlightProbeBlocks)
             .BlockCell();
-        return !BlockType.IsFluid(chunks.GetBlockGlobal(x, y, z));
+        return !BlockType.HoldsFluid(chunks.GetBlockGlobal(x, y, z));
     }
 
     /// <summary>The gentle hover bob added to the goal height at <paramref name="time"/> seconds, offset by

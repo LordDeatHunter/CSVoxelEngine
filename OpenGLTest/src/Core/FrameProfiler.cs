@@ -45,6 +45,7 @@ public enum ProfileSection
     RaysPass,
     GodraysPass,
     SelectPass,
+    BloomPass,
     PostPass,
     UiPass,
 
@@ -86,7 +87,7 @@ public static class FrameProfiler
         "fluidWake", "fluidTick", "leafDecay", "raycast", "breaking",
         "progUpdate", "usePlace", "debugLog", "player", "save",
         "lighting", "shadowNear", "shadowFar", "reflect", "lodPass", "worldPass", "entityPass", "aoPass", "waterPass",
-        "cloudPass", "raysPass", "godPass", "selectPass", "postPass", "uiPass",
+        "cloudPass", "raysPass", "godPass", "selectPass", "bloomPass", "postPass", "uiPass",
         "rendShell", "screenshot", "publish",
     ];
 

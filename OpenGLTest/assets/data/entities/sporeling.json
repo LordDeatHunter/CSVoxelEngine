@@ -4,5 +4,6 @@
   // CaveDifficulty scales it with the tier the mob spawned at
   "hp": 32,
   "loot": "sporeling",
+  "emissive": 0.6,
   "model": "assets/models/entity/sporeling.bbmodel"
 }

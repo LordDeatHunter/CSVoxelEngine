@@ -2,7 +2,7 @@
   "result": "block/lantern",
   "count": 1,
   "ingredients": [
-    { "item": "item/copper_ring", "count": 6 },
+    { "item": "item/pewter_ring", "count": 6 },
     { "item": "block/glass_pane", "count": 4 }
   ]
 }

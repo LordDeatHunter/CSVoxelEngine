@@ -5,7 +5,7 @@ using VoxelEngine.UI.Widgets;
 namespace VoxelEngine.UI.Forge;
 
 /// <summary>
-/// GL-free geometry of the anvil's recipe list in canvas units (see <see cref="UiCanvas"/>), centered on the canvas: a
+/// GL-free geometry of the anvil's recipe list (and a smeltery's metal list, the same cards) in canvas units (see <see cref="UiCanvas"/>), centered on the canvas: a
 /// title row, a line naming the metal stack on the anvil, a two-column grid of recipe cards (result icon, name, metal
 /// cost) and a CLOSE button at the bottom. The draw (<c>ForgeRenderer</c>) and the clicks (<c>ForgeInput</c>) read this
 /// one definition through <see cref="HitAt"/>.

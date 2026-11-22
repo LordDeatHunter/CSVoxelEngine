@@ -1,0 +1,10 @@
+{
+  // Pouring molten lead into a fired sword mold; the cast melts back into the same 200 ml
+  // (recipes/melt/lead_sword_head.json).
+  "mold": "block/fired_mold_sword",
+  "fluid": "lead",
+  "amountMl": 200,
+  "coolSeconds": 2,
+  "result": "item/lead_sword_head",
+  "count": 1
+}

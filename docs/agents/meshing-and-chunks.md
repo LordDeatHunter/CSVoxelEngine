@@ -51,8 +51,11 @@ reflective ores need art. **Put normal maps in that sibling folder, never in
 there becomes an extra atlas slice and renumbers every tile after it.
 
 How reflective each slice is comes from the owning block's `material` JSON, gathered by
-`TileMaterials.Build` during `ContentRegistry.BakeModels` into one `vec4` per slice and uploaded as
-an SSBO at binding 1 (binding 0 is `ChunkDrawBatch`'s `ChunkInfo`). Material is keyed by tile rather
+`TileMaterials.Build` during `ContentRegistry.BakeModels` into one `vec4` per slice (metallic,
+roughness, normal strength, and in `w` the emissive strength the block's `emissive` JSON spreads over the
+tiles it is drawn with, `BlockType.WornTiles`; see "Emissive textures") and uploaded as
+an SSBO at binding 1 (binding 0 is `ChunkDrawBatch`'s `ChunkInfo`) whenever any tile is reflective or
+emissive (`TileMaterials.AnyMaterial`). Material is keyed by tile rather
 than by block precisely so the feature stays off the vertex - no new attribute, no wider `Vertex`,
 no change to the greedy merge key - at the cost that two blocks sharing a texture share its
 material, which `TileMaterials.Build` warns about instead of silently resolving. `uMaterialCount`

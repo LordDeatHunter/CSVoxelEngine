@@ -365,8 +365,10 @@ public sealed class CrucibleTests
         while (state.Contents.PendingMl < 2 * KilnManager.MeltChunkMl)
             Assert.True(kilns.TryInsertMelt(anchor, ore.InputId));
 
-        // One unit of the charged input is what the lump is drawn as while it is whole
-        Assert.Equal(ore.AmountMl, KilnManager.PendingUnitMl(state));
+        // Whole, the pile is one piece of the charged input per unit of it
+        Assert.All(KilnManager.PendingPile(state), piece => Assert.Equal(ore.InputId, piece.ItemId));
+        Assert.Equal(Math.Min(KilnRenderer.MaxPendingLumps, state.Contents.PendingMl / ore.AmountMl),
+            KilnManager.PendingPile(state).Count);
 
         Assert.True(kilns.TryAddFuel(anchor, Coal));
         // Cold: every milliliter charged is still solid
@@ -385,12 +387,6 @@ public sealed class CrucibleTests
             Assert.True(pending <= previous, $"step {i}: {pending} > {previous}");
             previous = pending;
         }
-
-        // A vessel that remembers no input still reports a finite unit, so the lump's scale is
-        // never a division by zero
-        var (_, bare, _) = ConvertedKiln(anchor);
-        Assert.True(bare.TryPlaceCrucible(anchor, Crucible.Id, default));
-        Assert.True(KilnManager.PendingUnitMl(bare.StateAt(2, 2, 2)!) > 0);
     }
 
     [Fact]

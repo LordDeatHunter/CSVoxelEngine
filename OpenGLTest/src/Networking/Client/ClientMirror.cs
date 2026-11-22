@@ -111,6 +111,16 @@ internal sealed class ClientMirror
     private readonly HashSet<int> _netTntSeen = [];
     private readonly List<int> _netTntRemovals = [];
     private readonly List<(Vector3 Center, ushort BlockId)> _netFalling = [];
+
+    // Multiplayer client: the server's projectiles by network id, flown on locally between snapshots, and their draw list
+    private readonly Dictionary<int, ThrownProjectile> _netProjectiles = [];
+    private readonly HashSet<int> _netProjectilesSeen = [];
+    private readonly List<int> _netProjectileRemovals = [];
+    private readonly List<ThrownProjectile> _netProjectileList = [];
+
+    /// <summary>The server's projectiles in flight (every mob's missiles and the other players' throws), mirrored from its
+    /// snapshots; drawn with the client's own throws.</summary>
+    internal IReadOnlyList<ThrownProjectile> Projectiles => _netProjectileList;
     private readonly List<(Vector3 Center, ushort BlockId)> _netFallingPrevious = [];
 
     /// <summary>
@@ -177,7 +187,8 @@ internal sealed class ClientMirror
     /// falling cubes wholesale); any other world ignores them, since its own Update would tick and
     /// detonate them.
     /// </summary>
-    internal void ApplyNetworkEntities(IReadOnlyList<NetEntity> entities)
+    /// <param name="selfId">This client's own player id, whose throws it draws itself and so skips here.</param>
+    internal void ApplyNetworkEntities(IReadOnlyList<NetEntity> entities, int selfId = 0)
     {
         _netMobsSeen.Clear();
         foreach (var entry in entities)
@@ -190,11 +201,12 @@ internal sealed class ClientMirror
                 // A client never damages a mob itself: a hit shows up as the health drop between
                 // two snapshots, and that drop is what its damage number floats
                 var before = existing.Health;
+                MirrorDanger(existing, entry.Danger);
                 existing.NetworkSetState(entry.Position, entry.Yaw, entry.Health, entry.Velocity);
                 existing.Effects.SetMirrorMask(entry.Effects);
                 // A realm mob's attack count moving means the server started an attack: play its clip
                 if (existing is RealmMob realm) realm.MirrorAttackCount(entry.Ammo);
-                if (existing is Animal animal) animal.MirrorPosture((byte)entry.ItemId);
+                if (existing is Animal animal) animal.MirrorNetPosture((byte)entry.ItemId);
                 if (existing is CrawlerMob crawling) crawling.MirrorSurface(CrawlerMob.SurfaceOf(entry.ItemId));
                 if (existing is Sandworm worm) worm.MirrorPhase(PhaseOf(entry.Ammo));
                 if (existing is SkeletonKing king) king.MirrorPhase(KingPhaseOf((byte)entry.ItemId));
@@ -241,7 +253,10 @@ internal sealed class ClientMirror
         }
 
         if (_clientMode)
+        {
             ApplyNetworkMirrors(entities);
+            ApplyNetworkProjectiles(entities, selfId);
+        }
 
         _world.RefreshMobs();
     }
@@ -298,6 +313,45 @@ internal sealed class ClientMirror
 
         _tntManager.ReplaceMirrors(_netTnt.Values);
         _falling.ReplaceMirrors(_netFalling);
+    }
+
+    /// <summary>
+    /// A client's projectiles from a server snapshot: one already mirrored under the same id takes the new position and
+    /// velocity, a new one is mirrored there, an unlisted one (it hit, landed or ran out) goes. Its own throws, which it
+    /// draws itself, are skipped.
+    /// </summary>
+    private void ApplyNetworkProjectiles(IReadOnlyList<NetEntity> entities, int selfId)
+    {
+        _netProjectilesSeen.Clear();
+        foreach (var netEntity in entities)
+        {
+            if (netEntity.Kind != NetEntityKind.Projectile || (selfId != 0 && netEntity.Ammo == selfId)) continue;
+            _netProjectilesSeen.Add(netEntity.Id);
+            if (_netProjectiles.TryGetValue(netEntity.Id, out var existing))
+                existing.MirrorSetState(netEntity.Position, netEntity.Velocity);
+            else
+                _netProjectiles[netEntity.Id] = new ThrownProjectile(BlockTables.RequireAssigned(netEntity.ItemId),
+                    netEntity.Position, netEntity.Velocity, 0f, 1f);
+        }
+
+        _netProjectileRemovals.Clear();
+        foreach (var id in _netProjectiles.Keys)
+            if (!_netProjectilesSeen.Contains(id)) _netProjectileRemovals.Add(id);
+        foreach (var id in _netProjectileRemovals)
+            _netProjectiles.Remove(id);
+        _netProjectileList.Clear();
+        _netProjectileList.AddRange(_netProjectiles.Values);
+    }
+
+    /// <summary>Flies the mirrored projectiles on along their velocity (and gravity) between snapshots; one that strikes a
+    /// block rests there until the server's next snapshot drops it. It never hits anything: the server bills the hits.</summary>
+    internal void AdvanceProjectiles(float deltaTime)
+    {
+        for (var i = 0; i < _netProjectileList.Count; i++)
+        {
+            var projectile = _netProjectileList[i];
+            if (!projectile.Landed) projectile.Update(deltaTime, _chunkManager, null, out _);
+        }
     }
 
     /// <summary>Whether a falling-cube mirror of <paramref name="blockId"/> from the newest or the
@@ -418,6 +472,9 @@ internal sealed class ClientMirror
         NetEntityKind.SpiderBroodmother => mob is Spider { IsBroodmother: true } brood
                                            && brood.Tier == CaveDifficulty.Clamp((byte)entry.ItemId),
         NetEntityKind.Scorpion => mob is Scorpion scorpion && scorpion.Tier == CaveDifficulty.Clamp((byte)entry.ItemId),
+        NetEntityKind.CinderKnight => mob is CinderKnight knight && knight.Tier == CaveDifficulty.Clamp((byte)entry.ItemId),
+        NetEntityKind.Ashcaller => mob is Ashcaller caller && caller.Tier == CaveDifficulty.Clamp((byte)entry.ItemId),
+        NetEntityKind.MagmaElemental => mob is MagmaElemental,
         _ => NetEntity.TryGetWildlife(entry.Kind, out var species) && mob is Animal animal && animal.Kind == species,
     };
 
@@ -458,16 +515,20 @@ internal sealed class ClientMirror
             NetEntityKind.SpiderBroodmother =>
                 _caveMobs?.Spawn(Spider.BroodmotherEntityName, entry.Position, (byte)entry.ItemId),
             NetEntityKind.Scorpion => _caveMobs?.Spawn(Scorpion.EntityName, entry.Position, (byte)entry.ItemId),
+            NetEntityKind.CinderKnight => _caveMobs?.Spawn(CinderKnight.EntityName, entry.Position, (byte)entry.ItemId),
+            NetEntityKind.Ashcaller => _caveMobs?.Spawn(Ashcaller.EntityName, entry.Position, (byte)entry.ItemId),
+            NetEntityKind.MagmaElemental => _caveMobs?.Spawn(MagmaElemental.EntityName, entry.Position, 0),
             // A wild animal's kind names its species
             _ => NetEntity.TryGetWildlife(entry.Kind, out var species)
                 ? _wildlife?.Spawn(WildlifeSpecies.NameOf(species), entry.Position)
                 : null,
         };
+        if (mob != null) MirrorDanger(mob, entry.Danger);
         mob?.NetworkSetState(entry.Position, entry.Yaw, entry.Health, entry.Velocity);
         mob?.Effects.SetMirrorMask(entry.Effects);
         // The first count only sets it: an attack already under way when first seen is not replayed
         if (mob is RealmMob realm) realm.MirrorAttackCount(entry.Ammo);
-        if (mob is Animal spawned) spawned.MirrorPosture((byte)entry.ItemId);
+        if (mob is Animal spawned) spawned.MirrorNetPosture((byte)entry.ItemId);
         if (mob is CrawlerMob crawler) crawler.MirrorSurface(CrawlerMob.SurfaceOf(entry.ItemId));
         if (mob is Sandworm worm) worm.MirrorPhase(PhaseOf(entry.Ammo));
         if (mob is SkeletonKing king) king.MirrorPhase(KingPhaseOf((byte)entry.ItemId));
@@ -537,4 +598,11 @@ internal sealed class ClientMirror
     internal void ClearRemotePlayers() => _remotePlayers.Clear();
 
     private int IndexOfRemote(int id) => _remotePlayers.FindIndex(p => p.Id == id);
+
+    // A mob's danger tier and elite trait from the server, before its health so the pool it is clamped to is its own
+    private static void MirrorDanger(Mob mob, byte packed)
+    {
+        var (tier, elite) = RegionDanger.Unpack(packed);
+        mob.SetDanger(tier, elite);
+    }
 }

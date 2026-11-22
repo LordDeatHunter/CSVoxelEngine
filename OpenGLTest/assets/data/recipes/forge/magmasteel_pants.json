@@ -1,0 +1,8 @@
+{
+  // A magmasteel pants, hammered out of magmasteel ingots on the anvil.
+  "input": "item/magmasteel_ingot",
+  "inputCount": 7,
+  "result": "item/magmasteel_pants",
+  "count": 1,
+  "hits": 9
+}

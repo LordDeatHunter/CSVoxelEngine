@@ -15,6 +15,7 @@ internal sealed class BlockLinkResolver
 {
     private readonly List<(ushort Id, string? To, string? Touching, string Path)> _harden = [];
     private readonly List<(ushort Id, string? FreezesTo, string? MeltsTo, string Path)> _status = [];
+    private readonly List<(ushort Id, string Fluid, string Path)> _submerged = [];
     private readonly List<(ushort Id, string? Part, string? Source, string Path)> _multiblock = [];
     private readonly List<(ushort Id, string Wall, string Path)> _wall = [];
     private readonly List<(ushort Id, string Upper, string Path)> _upper = [];
@@ -32,6 +33,8 @@ internal sealed class BlockLinkResolver
         _harden.Add((id, flow?.HardensTo, flow?.HardensTouching, path));
         if (definition.FreezesTo != null || definition.MeltsTo != null)
             _status.Add((id, definition.FreezesTo, definition.MeltsTo, path));
+        if (definition.SubmergedIn != null)
+            _submerged.Add((id, definition.SubmergedIn, path));
         if (definition.Multiblock != null)
             _multiblock.Add((id, definition.Multiblock.Part, definition.Multiblock.Source, path));
         if (definition.WallBlock != null)
@@ -77,6 +80,17 @@ internal sealed class BlockLinkResolver
             type.MeltsToId = ResolveFluidLink(meltsTo, "meltsTo", pendingPath, requireFluid: true, ownerId: pendingId);
             BlockType.FreezesToById[pendingId] = type.FreezesToId;
             BlockType.MeltsToById[pendingId] = type.MeltsToId;
+        }
+
+        // A submerged plant names the fluid it stands in, which may load after it.
+        foreach (var (pendingId, fluid, pendingPath) in _submerged)
+        {
+            var type = types[pendingId];
+            if (type.Fluid || type.Solid)
+                throw new InvalidOperationException(
+                    $"Block '{pendingPath}' sets submergedIn but is a fluid or solid; only a non-solid plant stands inside a fluid.");
+            type.SubmergedInId = ResolveFluidLink(fluid, "submergedIn", pendingPath, requireFluid: true, ownerId: pendingId);
+            BlockType.SubmergedInById[pendingId] = type.SubmergedInId;
         }
 
         // An anchor's part and source blocks may not exist yet while the anchor's own file is read.

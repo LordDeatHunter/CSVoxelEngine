@@ -12,17 +12,20 @@ internal static class ChunkFluidQueries
     /// World Y of the fluid surface in the cell (x, y, z): <c>y + 1</c> when another fluid cell
     /// sits directly above (stacked water has no seam), otherwise <c>y</c> plus the cell's own
     /// <see cref="FluidState.SurfaceHeight"/>. Returns <see cref="float.NegativeInfinity"/>
-    /// when the cell holds no fluid, so callers can compare against it unconditionally.
+    /// when the cell holds no fluid, so callers can compare against it unconditionally. A submerged
+    /// plant's cell (<see cref="BlockType.HoldsFluid"/>) is a source of its fluid here, which is what
+    /// keeps a swimmer swimming and the eye under water inside a kelp forest.
     /// </summary>
     public static float GetFluidSurfaceGlobal(ChunkManager manager, int x, int y, int z)
     {
-        if (!manager.TryGetCell(x, y, z, out var id, out var state) || !BlockType.IsFluid(id))
+        if (!manager.TryGetCell(x, y, z, out var id, out var state) || !BlockType.HoldsFluid(id))
             return float.NegativeInfinity;
 
-        if (manager.TryGetCell(x, y + 1, z, out var above, out _) && BlockType.IsFluid(above))
+        if (manager.TryGetCell(x, y + 1, z, out var above, out _) && BlockType.HoldsFluid(above))
             return y + 1f;
 
-        return y + FluidState.SurfaceHeight(state);
+        // A submerged plant stands in a source; its state byte is its own, not a level
+        return y + (BlockType.IsFluid(id) ? FluidState.SurfaceHeight(state) : FluidState.SourceHeight);
     }
 
     /// <summary>
@@ -38,7 +41,7 @@ internal static class ChunkFluidQueries
     /// </summary>
     public static float GetFluidColumnTopGlobal(ChunkManager manager, int x, int y, int z)
     {
-        if (!manager.TryGetCell(x, y, z, out var id, out _) || !BlockType.IsFluid(id))
+        if (!manager.TryGetCell(x, y, z, out var id, out _) || !BlockType.HoldsFluid(id))
             return float.NegativeInfinity;
 
         var top = y;
@@ -48,7 +51,7 @@ internal static class ChunkFluidQueries
         {
             if (manager.TryGetCell(x, top + 1, z, out var above, out _))
             {
-                if (BlockType.IsFluid(above))
+                if (BlockType.HoldsFluid(above))
                 {
                     top++;
                     continue;

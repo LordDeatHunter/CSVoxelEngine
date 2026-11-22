@@ -523,21 +523,24 @@ internal sealed class LodMeshBuilder
                 GeneratedOceanWarmth(cx, cz + 1), GeneratedOceanWarmth(cx + 1, cz + 1));
             var localX = (centerX & Chunk.SizeMask) + 0.5f;
             var localZ = (centerZ & Chunk.SizeMask) + 0.5f;
+            // The flat-ground cover first (the coarse cell carries no slope, so a far flank wears
+            // its sediment), then the habitat floor over it where its patch covers the cell
+            material = OceanSediments.LodCode(OceanSediments.Select(centerX, centerZ,
+                WorldGenerationConfig.SeaLevel - maxOwn, 0));
             var habitat = field.Classify(true, true, cellLevel, maxOwn, localX, localZ);
             var floor = OceanFloorMaterials.Select(habitat, field.Sample(localX, localZ),
                 WorldGenerationConfig.SeaLevel - maxOwn);
-            if (floor != OceanFloorMaterial.None) material = OceanFloorMaterials.LodCode(floor);
+            if (floor != OceanFloorMaterial.None && OceanFloorMaterials.Covers(centerX, centerZ))
+                material = OceanFloorMaterials.LodCode(floor);
         }
         if (cellBiome == Biome.Charred && material == 5
             && TerrainNoise.VolcanicProvinceNoise.GetNoise(
                 centerX * WorldGenerationConfig.CharredMaterialSampleMultiplier,
                 centerZ * WorldGenerationConfig.CharredMaterialSampleMultiplier) > 0f)
             material = 7;
-        // Only the generated path knows about a real owned lava volume. Supplied columns
-        // carry biome and height but no generated-lava ownership field.
-        var volcano = VolcanoSites.At(centerX, centerZ);
-        if (lavaBowl || (VolcanoShape.InLavaDisc(volcano, centerX, centerZ) && maxOwn == volcano.Floor))
+        if (lavaBowl)
             material = 6;
+        var volcano = VolcanoSites.At(centerX, centerZ);
         _seaFloor[(i + 1) * _heightGrid + (j + 1)] = material;
 
         // Sand rings ocean shores and lake/river rims, not every column in the height
@@ -659,7 +662,9 @@ internal sealed class LodMeshBuilder
 
     // The bed material code LodFaceEmitter.FloorBlock draws: 0 sand, 1 gravel, 2 stone by the
     // ocean depth band, 3 dirt, 4 permafrost, 5 ash, 6 owned generated lava,
-    // 7 exposed Charred rock. Supplied columns never receive code 6.
+    // 7 exposed Charred rock. Supplied columns never receive code 6. A generated Dynamic sea cell
+    // then takes its habitat floor (8-10, OceanFloorMaterials.LodCode) or sediment (11-14,
+    // OceanSediments.LodCode) code instead.
     private static byte FloorMaterial(int height, int level, Biome biome, bool stripped) =>
         biome == Biome.Frozen ? (stripped ? (byte)2 : (byte)4)
         : biome == Biome.Charred ? (stripped ? (byte)7 : (byte)5)

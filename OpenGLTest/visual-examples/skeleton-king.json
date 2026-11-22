@@ -58,7 +58,7 @@
 
     { "op": "view", "mode": "first" },
     { "op": "teleport", "pos": [2905.5, 51.5, -1410.5], "yaw": 0, "pitch": -12 },
-    { "op": "damage", "amount": 150 },
+    { "op": "damage", "amount": 400 },
     { "op": "wait", "seconds": 0.8 },
     { "op": "screenshot", "name": "summon" },
     { "op": "wait", "seconds": 1.2 },

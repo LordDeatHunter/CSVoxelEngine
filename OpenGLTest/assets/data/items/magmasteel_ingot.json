@@ -1,0 +1,7 @@
+{
+  // A forge metal of the volcano dungeon: never smelted, only found in its locked chests and on the Magma Tyrant, and
+  // forged on the anvil into the magmasteel gear and tool heads (recipes/forge/magmasteel_*.json).
+  // Placeholder sprite from tools/generate-magmasteel-sprites.py (USER_TODO.md).
+  "name": "Magmasteel Ingot",
+  "texture": "assets/textures/items/magmasteel_ingot.png"
+}

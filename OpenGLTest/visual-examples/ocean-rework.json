@@ -1,0 +1,33 @@
+{
+  // The Dynamic deep ocean (seed 1337), filmed with the goggles on (VOXEL_TIME=147): the noise relief
+  // (hills, ridges, seamounts) and two formation patches, shelves around (-3872, -800) and arches
+  // around (-3824, -704). The first shot is bare-eyed, for the water look itself.
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-3872.5, -30.5, -830.5], "yaw": 90, "pitch": -35 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "bare_eyes", "hideHud": true },
+    { "op": "give", "block": "item/goggles", "count": 1 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "shelves_from_above", "hideHud": true },
+    { "op": "teleport", "pos": [-3850.5, -52.5, -800.5], "yaw": 180, "pitch": 0 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "shelves_level", "hideHud": true },
+    { "op": "teleport", "pos": [-3824.5, -28.5, -735.5], "yaw": 90, "pitch": -35 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "arches_from_above", "hideHud": true },
+    { "op": "teleport", "pos": [-3790.5, -36.5, -690.5], "yaw": 200, "pitch": -15 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "arches_level", "hideHud": true },
+    { "op": "teleport", "pos": [-3840.5, 40.5, -760.5], "yaw": 45, "pitch": -55 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "sea_from_above", "hideHud": true },
+    { "op": "teleport", "pos": [-1199.5, -22.5, -3120.5], "yaw": 90, "pitch": -10 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "relief_side", "hideHud": true },
+    { "op": "teleport", "pos": [-3516.5, -45.5, 3659.5], "yaw": 0, "pitch": -25 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "deep_floor", "hideHud": true }
+  ]
+}

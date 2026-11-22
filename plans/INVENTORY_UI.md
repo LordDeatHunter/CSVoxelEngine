@@ -52,4 +52,4 @@ Nothing.
 - **What U-1 shipped.** `UiTheme` (spacing, borders, text sizes `Body`/`Head`, palette; no caption or title sizes until something needs them), `TextFit` and the removal of the 64-glyph cap (the text batch holds 2048 glyphs), `UIRenderer.DrawTextCenteredY`/`DrawTextMiddle` (cap-box centering replaced every hand-tuned `-8/-9`, so one-line labels moved about 2 px down), the `DrawBorder` right-edge fix, `UI/Widgets/` (all seven layouts with tests; `TextBoxLayout` is wired into `DrawInputField`, the rest are first consumed by U-2 to U-4), and the scenario ops (`panel`, `tab`, `search`, `row`, `hover`, `spellbuilder`) with `visual-examples/inventory-ui.json` as the baseline.
 - **Verification.** `dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release` for layout and fit rules (no
   text overflow at the minimum panel width, wrapped heights, hit-tests equal draw rects); scenarios with
-  `VOXEL_TIME=147` at several window sizes; update AGENTS.md per phase.
+  `VOXEL_TIME=147` at several window sizes; update the owning `docs/agents/` file per phase.

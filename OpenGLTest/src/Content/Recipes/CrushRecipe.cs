@@ -1,6 +1,7 @@
 namespace VoxelEngine.Content.Recipes;
 
-/// <summary>One compiled quern recipe: crushable input and the crushed result.</summary>
+/// <summary>One compiled one-step conversion: a quern recipe (crushable input and the crushed result), or a water
+/// quench recipe (a hot forged part and the finished one, <c>recipes/quench</c>).</summary>
 public sealed class CrushRecipe
 {
     public CrushRecipe(string name, ushort inputId, ushort resultId, int resultCount)

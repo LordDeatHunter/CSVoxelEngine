@@ -99,7 +99,7 @@ public sealed class MetalworksRecipeTests
             Assert.Equal(cast.MaterialId, melt.MaterialId);
             // Mass conservation: re-melting the whole yield returns the poured volume, so a
             // miscast is never a loss of metal.
-            Assert.Equal(cast.AmountMl * cast.ResultCount, melt.AmountMl);
+            Assert.Equal(cast.AmountMl, melt.AmountMl * cast.ResultCount);
         }
     }
 

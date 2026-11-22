@@ -220,10 +220,27 @@ public static class TextureAtlas
     /// Must run after <see cref="Build"/>, whose slice order and tile size it mirrors.
     /// </summary>
     /// <returns>The uploaded GL texture handle.</returns>
-    public static uint BuildMaterial(GL gl, string folder)
+    public static uint BuildMaterial(GL gl, string folder) =>
+        // (128, 128, 255): the tangent-space normal straight out of the face; 255: full metallic multiplier
+        BuildParallel(gl, folder, "Material", [128, 128, 255, 255]);
+
+    /// <summary>
+    /// Builds the emissive mask array, index-parallel to the block atlas exactly like
+    /// <see cref="BuildMaterial"/>: <c>&lt;folder&gt;/&lt;tile name&gt;.png</c>'s red channel is how much of
+    /// each texel glows (0 none, 255 all), and a tile with no file there is all white, so a whole-tile
+    /// emitter (lava, magma) needs no art. Only tiles a block's <c>emissive</c> lights are ever sampled.
+    /// Must run after <see cref="Build"/>.
+    /// </summary>
+    /// <returns>The uploaded GL texture handle.</returns>
+    public static uint BuildEmissive(GL gl, string folder) => BuildParallel(gl, folder, "Emissive", [255, 255, 255, 255]);
+
+    // One data texture per atlas slice, from the folder's file of the same tile name or a solid
+    // default texel. Plain RGBA, never sRGB: normals, multipliers and masks are data, not color, and
+    // an sRGB decode would bend them.
+    private static uint BuildParallel(GL gl, string folder, string kind, byte[] defaultTexel)
     {
         if (LayerCount == 0)
-            throw new InvalidOperationException("Build the block atlas before its material array.");
+            throw new InvalidOperationException($"Build the block atlas before its {kind.ToLowerInvariant()} array.");
 
         var sliceBytes = TileWidth * TileHeight * 4;
         var layers = new List<byte[]>(LayerCount);
@@ -234,13 +251,7 @@ public static class TextureAtlas
             if (!File.Exists(path))
             {
                 var flat = new byte[sliceBytes];
-                for (var i = 0; i < sliceBytes; i += 4)
-                {
-                    flat[i] = 128;       // +X of the tangent-space normal, i.e. none
-                    flat[i + 1] = 128;   // +Y, none
-                    flat[i + 2] = 255;   // +Z, straight out of the face
-                    flat[i + 3] = 255;   // full metallic multiplier
-                }
+                for (var i = 0; i < sliceBytes; i += 4) defaultTexel.CopyTo(flat, i);
                 layers.Add(flat);
                 continue;
             }
@@ -249,13 +260,11 @@ public static class TextureAtlas
             var image = ImageResult.FromStream(stream, ColorComponents.RedGreenBlueAlpha);
             if (image.Width != TileWidth || image.Height != TileHeight)
                 throw new InvalidOperationException(
-                    $"Material texture '{name}.png' is {image.Width}x{image.Height}, expected " +
+                    $"{kind} texture '{name}.png' is {image.Width}x{image.Height}, expected " +
                     $"{TileWidth}x{TileHeight}: it must match the block tile it describes.");
             layers.Add(image.Data);
         }
 
-        // Plain RGBA, never sRGB: a tangent-space normal plus a metallic multiplier is data,
-        // not color, and an sRGB decode would bend every normal and the metallic scale.
         return TextureLoader.UploadArray(gl, layers, TileWidth, TileHeight, sampleMips: true);
     }
 

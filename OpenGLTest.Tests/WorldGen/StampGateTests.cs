@@ -54,22 +54,20 @@ public sealed class StampGateTests
     [
         new("Volcano", Stage.Volcano, (_, _) => VolcanoStamp.WriteBand(),
             (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) =>
-                VolcanoStamp.Stamp(b, s, c, x, y, z), false),
-        new("OceanRockFields", Stage.OceanRockFields, (_, _) => OceanRockFields.WriteBand(),
+                VolcanoStamp.Stamp(b, ref s, c, x, y, z), false),
+        new("OceanFormations", Stage.OceanFormations, (_, _) => OceanFormations.WriteBand(),
             (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) =>
-            {
-                if (WorldSeed.Profile != WorldGenProfile.Dynamic || !WorldGenerationConfig.WaterEnabled
-                    || !OceanHabitatField.HasRelevantOcean(c)) return;
-                OceanRockFields.Stamp(b, s, c, x, y, z,
-                    OceanHabitatField.ReadGeneratedCorners(x >> Chunk.SizeShift, z >> Chunk.SizeShift));
-            }, false),
+                OceanFormations.Stamp(b, s, c, x, y, z), false),
         new("OceanHabitats", Stage.OceanHabitats, (_, _) => OceanHabitats.WriteBand(),
             (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) =>
             {
                 if (WorldSeed.Profile != WorldGenProfile.Dynamic || !WorldGenerationConfig.WaterEnabled
                     || !OceanHabitatField.HasRelevantOcean(c)) return;
-                OceanHabitats.Stamp(b, s, c, x, y, z,
-                    OceanHabitatField.ReadGeneratedCorners(x >> Chunk.SizeShift, z >> Chunk.SizeShift));
+                OceanSediment.Stamp(b, s, c, x, y, z);
+                var field = OceanHabitatField.ReadGeneratedCorners(x >> Chunk.SizeShift, z >> Chunk.SizeShift);
+                OceanHabitats.Stamp(b, s, c, x, y, z, field);
+                OceanFormationCaps.Stamp(b, s, c, x, y, z, field);
+                OceanFlora.Stamp(b, s, c, x, y, z);
             }, false),
         new("FallenLogs", Stage.FallenLogs, (_, nb) => FallenLogGenerator.WriteBand(nb),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => FallenLogGenerator.Stamp(b, ref s, x, y, z), true),

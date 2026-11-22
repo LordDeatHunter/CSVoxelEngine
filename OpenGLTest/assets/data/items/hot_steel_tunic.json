@@ -1,0 +1,6 @@
+{
+  // A steel tunic straight off the anvil, still glowing: right-click water with it to quench it into the
+  // finished part (recipes/quench/hot_steel_tunic.json). No crafting recipe takes it. Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  "name": "Hot Steel Tunic",
+  "texture": "assets/textures/items/hot_steel_tunic.png"
+}

@@ -117,4 +117,8 @@ internal sealed class TextureUnits
     /// </para>
     /// </summary>
     internal void InvalidateTextureUnits() => _texUnits.Invalidate();
+
+    /// <summary>The texture the cache knows is bound to <paramref name="unit"/> (units 0-4), or 0 when it
+    /// does not know (see <see cref="TextureUnitCache.BoundTexture"/>).</summary>
+    internal uint BoundTexture(int unit) => _texUnits.BoundTexture(unit);
 }

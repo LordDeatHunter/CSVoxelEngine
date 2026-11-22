@@ -246,24 +246,132 @@ public static class WorldFeatureConfig
     public const int SeaStackShallowDepth = 6;
     public const int SeaStackMinHeight = 3;
     public const int SeaStackMaxHeight = 6;
+    // Dynamic stacks: the footprint ellipse's stretch and the blocks dropped per block from the center
+    public const float SeaStackMaxStretch = 1.7f;
+    public const float SeaStackMinSteepness = 0.8f;
+    public const float SeaStackMaxSteepness = 2.2f;
 
     // --- Dynamic submerged ocean rock ---
-    // Jittered sites lift the deep floor into tapered, still-submerged pinnacles.
-    public const int OceanPinnacleCellShift = 7;
-    public const int OceanPinnacleRadius = 28;
-    public const float OceanPinnacleChance = 0.4f;
-    public const int OceanPinnacleMinDepth = 20;
-    public const int OceanPinnacleFullDepth = 28;
-    public const float OceanPinnacleFullOceanWeight = 0.58f;
-    public const int OceanPinnacleMinTop = -14;
-    public const int OceanPinnacleMaxTop = -6;
-    // Separate jittered patches hold sparse stone/charred-stone columns.
-    public const int OceanRockFieldCellShift = 6;
-    public const int OceanRockFieldRadius = 18;
-    public const float OceanRockFieldChance = 0.55f;
-    public const float OceanRockColumnChance = 0.22f;
-    public const int OceanRockColumnMinHeight = 2;
-    public const int OceanRockColumnMaxHeight = 8;
+    // The deep-floor relief (OceanRelief): hills, ridge ranges and seamounts raise the heightmap.
+    // The whole raise fades in over these depth and ocean-weight bands and stays this far under the sea.
+    public const int OceanReliefMinDepth = 20;
+    public const int OceanReliefFullDepth = 28;
+    public const float OceanReliefFullOceanWeight = 0.58f;
+    public const int OceanReliefTopClearance = 4;
+    // Rolling hills everywhere in the admitted deep
+    public const float OceanHillFrequency = 1f / 90f;
+    public const float OceanHillHeight = 10f;
+    // Ridge ranges: a warped ridged noise under a rare mask; the crest dips to this share in hill lows
+    public const float OceanRidgeFrequency = 1f / 260f;
+    public const float OceanRidgeWarpFrequency = 1f / 180f;
+    public const float OceanRidgeWarpAmplitude = 45f;
+    public const float OceanRidgeMaskFrequency = 1f / 700f;
+    public const float OceanRidgeMaskStart = 0.05f;
+    public const float OceanRidgeMaskEnd = 0.4f;
+    public const float OceanRidgeHeight = 30f;
+    public const float OceanRidgeSharpness = 3f;
+    public const float OceanRidgeCrestDip = 0.55f;
+    // Seamounts: one jittered site per cell at most, each with its own size, heading, stretch and profile
+    public const int OceanSeamountCellShift = 7;
+    public const float OceanSeamountChance = 0.45f;
+    public const float OceanSeamountMinRadius = 16f;
+    public const float OceanSeamountMaxRadius = 52f;
+    // The tallest a mount may stand, as a share of its radius
+    public const float OceanSeamountMaxAspect = 0.8f;
+    public const int OceanSeamountMinTop = -36;
+    public const int OceanSeamountMaxTop = -6;
+    public const float OceanSeamountMaxStretch = 1.8f;
+    public const float OceanSeamountMinExponent = 0.7f;
+    public const float OceanSeamountMaxExponent = 1.8f;
+    // The column warp bending every outline, and the detail noise that makes it ragged
+    public const float OceanSeamountWarpFrequency = 1f / 60f;
+    public const float OceanSeamountWarpAmplitude = 8f;
+    public const float OceanDetailFrequency = 1f / 22f;
+    public const float OceanSeamountRoughness = 0.18f;
+    // Shares of the flat-topped and the stepped profiles; the rest are rounded peaks
+    public const float OceanSeamountGuyotShare = 0.3f;
+    public const float OceanSeamountTerraceShare = 0.3f;
+    public const float OceanSeamountGuyotOvershoot = 1.6f;
+    public const float OceanSeamountTerraceStep = 4f;
+    public const float OceanSeamountTerraceRiserStart = 0.6f;
+    // The 3D formations (OceanFormations): rock added into the water over the deep floor, in regional patches.
+    // Lattice spacing of its 3D fields (a power of two dividing the chunk size)
+    public const int OceanFormationStride = 4;
+    // The regional mask: formations stand only where this low-frequency noise passes the ramp
+    public const float OceanFormationRegionFrequency = 1f / 520f;
+    public const float OceanFormationRegionStart = 0.12f;
+    public const float OceanFormationRegionEnd = 0.45f;
+    // The floor depth band the strength fades in over, how high a full-strength column reaches over its
+    // floor, the sea cells left open above, and the floor depth from which the rock is charred stone
+    public const int OceanFormationMinDepth = 18;
+    public const int OceanFormationFullDepth = 30;
+    public const float OceanFormationReach = 26f;
+    public const int OceanFormationTopClearance = 3;
+    public const int OceanFormationCharredDepth = 85;
+    // Formation tops wear their habitat's floor (or gravel) where the ocean detail noise is at or above this
+    public const float OceanFormationCapPatch = -0.15f;
+    // Shelves: a y-squashed noise against a threshold that climbs by the falloff from the floor to the reach
+    public const float OceanShelfFrequency = 1f / 30f;
+    public const float OceanShelfYScale = 0.9f;
+    public const float OceanShelfThreshold = 0.08f;
+    public const float OceanShelfFalloff = 0.72f;
+    // The per-column 2D anchor mixed into the shelf noise by this share, which keeps shelves standing on a mound
+    public const float OceanShelfAnchorFrequency = 1f / 26f;
+    public const float OceanShelfAnchorShare = 0.45f;
+    // Arches: a tube of this radius (in noise units) around two fields' common zero, where the mode noise allows
+    public const float OceanArchFrequency = 1f / 58f;
+    public const float OceanArchYScale = 1.3f;
+    public const float OceanArchRadius = 0.13f;
+    public const float OceanFormationModeFrequency = 1f / 300f;
+    public const float OceanArchModeStart = -0.2f;
+    public const float OceanArchModeEnd = 0.3f;
+    // The sea floor's cover (OceanSediments, OceanSediment): how many cells deep it lies and the
+    // shallowest floor that takes any (shallower is the beach's own sand)
+    public const int OceanSedimentDepth = 3;
+    public const int OceanSedimentMinDepth = 2;
+    // A floor stepping this many blocks to a neighbor is bare rock; one block may hold scree
+    // (gravel) where the patch noise is above the scree value
+    public const int OceanRockSlope = 2;
+    public const float OceanScreePatch = 0.35f;
+    // Outcrop regions: flat ground is bare stone where this low-frequency noise is above the threshold
+    public const float OceanRockRegionFrequency = 1f / 150f;
+    public const float OceanRockRegionThreshold = 0.5f;
+    // The depth zones (shelf, slope, basin, then the abyss), their borders shifted by up to the dither
+    public const float OceanSedimentPatchFrequency = 1f / 26f;
+    public const float OceanSedimentZoneDither = 7f;
+    public const float OceanShelfDepth = 20f;
+    public const float OceanSlopeDepth = 45f;
+    public const float OceanBasinDepth = 85f;
+    // Patch-noise values past which a zone's main cover gives way to its minor ones (the second of
+    // each pair is compared negated): shelf sand to shell sand / gravel, slope mud to clay / sand,
+    // basin mud to silt / gravel
+    public const float OceanShellSandPatch = 0.4f;
+    public const float OceanShelfGravelPatch = 0.5f;
+    public const float OceanClayPatch = 0.1f;
+    public const float OceanSlopeSandPatch = 0.45f;
+    public const float OceanBasinSiltPatch = 0.3f;
+    public const float OceanBasinGravelPatch = 0.55f;
+    // Habitat floors (coral, sea moss, glow moss) cover their habitat only where the ocean detail
+    // noise is at or above this, so the sediment shows between their patches
+    public const float OceanHabitatFloorPatch = 0f;
+    // Kelp forests (OceanFlora): the patch noise and its ramp, the share of a full-strength patch's
+    // columns that grow a stalk, the floor depth band, the stalk height range and the open water left over it
+    public const float OceanKelpForestFrequency = 1f / 70f;
+    public const float OceanKelpForestStart = 0.1f;
+    public const float OceanKelpForestEnd = 0.45f;
+    public const float OceanKelpDensity = 0.3f;
+    public const int OceanKelpMinDepth = 6;
+    public const int OceanKelpMaxDepth = 44;
+    public const int OceanKelpMinHeight = 2;
+    public const int OceanKelpMaxHeight = 16;
+    public const int OceanKelpSurfaceClearance = 3;
+    // Seagrass meadows: the same for the one-cell blades on the shallower floor
+    public const float OceanSeagrassMeadowFrequency = 1f / 45f;
+    public const float OceanSeagrassMeadowStart = -0.05f;
+    public const float OceanSeagrassMeadowEnd = 0.35f;
+    public const float OceanSeagrassDensity = 0.55f;
+    public const int OceanSeagrassMinDepth = 3;
+    public const int OceanSeagrassMaxDepth = 22;
     /// <summary>Independent OCOR-site chance on a supported reef substrate.</summary>
     public const float OceanCoralMoundChance = 0.12f;
     // A visible deep-water floor glows only in warm ocean habitat.

@@ -81,8 +81,7 @@ internal static class VolcanoSites
 
         var rise = summit - TerrainGenerator.ReliefLandHeight(x, z);
         if (rise <= 0f) return default;
-        return new VolcanoSite(true, x, z, radius, crater, floor,
-            WorldGenerationConfig.VolcanoLakeDepth, rise,
+        return new VolcanoSite(true, x, z, radius, crater, floor, rise,
             new VolcanoDeep(true, (int)MathF.Floor(x), (int)MathF.Floor(z)));
     }
 
@@ -253,7 +252,7 @@ internal static class VolcanoSites
         // Preserve the S5a surface guard, but a chamber may reach beyond a small crater's
         // guard. Its independent test must never be hidden by a guard miss.
         var lowest = (int)WorldGenerationConfig.VolcanoMinSummit - WorldGenerationConfig.VolcanoCraterDrop
-            - WorldGenerationConfig.VolcanoLakeDepth - WorldGenerationConfig.VolcanoLiningThickness;
+            - WorldGenerationConfig.VolcanoLiningThickness;
         var highest = (int)WorldGenerationConfig.VolcanoMaxSummit - WorldGenerationConfig.VolcanoCraterDrop;
         if (maxY >= lowest && minY <= highest
             && IntersectsGuard(minX, minZ, maxX, maxZ)) return true;

@@ -1,0 +1,6 @@
+{
+  // A fired fireclay brick, the refractory lining of the alloy furnace and the bloomery (their brick recipes).
+  // Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  "name": "Fire Brick",
+  "texture": "assets/textures/items/fire_brick.png"
+}

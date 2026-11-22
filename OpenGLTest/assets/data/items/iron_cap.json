@@ -3,5 +3,5 @@
   "name": "Iron Cap",
   "texture": "assets/textures/items/iron_cap.png",
   "rarity": "uncommon",
-  "equip": { "slot": "head", "armor": 3, "set": "iron", "visible": true }
+  "equip": { "slot": "head", "armor": 4, "set": "iron", "visible": true }
 }

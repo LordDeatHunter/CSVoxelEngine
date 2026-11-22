@@ -4,6 +4,7 @@
   // model and hitbox below are authored facing north and turned to the other three.
   "name": "Torch",
   "model": "block/wall_torch",
+  "emissive": 2.5,
   "hardness": 0,
   "solid": false,
   "castsAO": false,
