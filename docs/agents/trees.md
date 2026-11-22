@@ -271,8 +271,9 @@ them (wedged in that tangle it used to climb out at 0.45 block per substep and l
 solid but leaves, so a cut on a thin trunk still tips over the stub below it. A point that runs into the side of
 a solid column (a neighboring trunk's top block: clear one substep, deeper than a fall can sink the next) is
 not lifted onto it either.
-`ForestFellTests` fells every species alone and among copies of itself and holds that no piece climbs, the tree
-comes down and the top of its stem travels toward the fall.
+`ForestFellTests` fells every species alone and through nearby crowns and thin wood. It checks that no
+piece climbs, the tree comes down and the stem travels toward the fall. A separate emergent giant case
+keeps solid neighboring trunks in the fall path and checks that their contact cannot launch a piece.
 A tree standing on its stump (ground under the cut, its wood centered within `TreePinMaxLeanRadians` of straight
 up, so a leaning palm counts) starts pinned to the cut by a hinge and tips over it from a small kick. "Fall
 forward" is a rule of the pinned phase, not luck (`FellBody.DriveTip`): the body turns only around the tip
