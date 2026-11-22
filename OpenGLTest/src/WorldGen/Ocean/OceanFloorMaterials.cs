@@ -15,6 +15,14 @@ internal static class OceanFloorMaterials
             _ => OceanFloorMaterial.None,
         };
 
+    /// <summary>
+    /// Whether the habitat floor covers the column (x, z): habitat floors lie in patches of the
+    /// ocean detail noise, so the sediment under them shows in between. Asked by the near stamp and
+    /// the far LOD alike.
+    /// </summary>
+    internal static bool Covers(int x, int z) =>
+        TerrainNoise.OceanDetailNoise.GetNoise(x, z) >= WorldFeatureConfig.OceanHabitatFloorPatch;
+
     /// <summary>Generated-only LOD codes; existing floor codes remain 0..7.</summary>
     internal static byte LodCode(OceanFloorMaterial material) => material switch
     {

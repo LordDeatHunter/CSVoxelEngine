@@ -303,6 +303,11 @@ public sealed class BlockDefinition
     /// <c>"water"</c>). Only on a non-fluid block; omitted means it never melts.</summary>
     public string? MeltsTo { get; set; }
 
+    /// <summary>The fluid a plant stands inside (kelp's <c>"water"</c>): its cell counts as a source of
+    /// that fluid for the water around it, for swimmers and for the mesher, and breaking it leaves that
+    /// source behind. Only on a non-fluid block; omitted means the block holds no fluid.</summary>
+    public string? SubmergedIn { get; set; }
+
     public LightDefinition? Light { get; set; }
 
     /// <summary>
@@ -318,6 +323,12 @@ public sealed class BlockDefinition
     /// <summary>Reflective surface tuning; omitted means a plain non-metallic block, which is
     /// every block but the ores.</summary>
     public MaterialDefinition? Material { get; set; }
+
+    /// <summary>How strongly the block's textures glow on their own (bloom and a self-lit add, not
+    /// voxel light - that is <see cref="Light"/>): a bare strength for every face tile, or
+    /// <c>{"strength": s, "tiles": [names]}</c> for only those tiles. The per-texel mask is
+    /// <c>assets/textures/blocks_emissive/&lt;tile&gt;.png</c>; a tile with none glows whole.</summary>
+    public JsonElement Emissive { get; set; }
 
     /// <summary>Fluid tuning; only legal on a block with <see cref="Fluid"/>. Omitted means
     /// water behavior: every tick, full 7-block range, infinite sources, never hardens.</summary>
@@ -403,6 +414,10 @@ public sealed class BlockDefinition
     /// tuyeres heats that bloomery, more the farther it fell. Default false.</summary>
     public bool? Bellows { get; set; }
 
+    /// <summary>Marks the block as a smeltery's faucet: set against an alloy furnace, a right-click pours the furnace's
+    /// picked metal into the cast mold under it. Default false.</summary>
+    public bool? Faucet { get; set; }
+
     /// <summary>
     /// Marks <c>texture</c> as a spritesheet of animation frames (the lava). The atlas slices each frame into its
     /// own layer and the fluid shader cycles through them at <c>fps</c>; see <see cref="VoxelEngine.Content.TextureSheet"/>.
@@ -457,6 +472,10 @@ public sealed class BlockDefinition
         /// <summary>The loot tables of a tiered chest, by tier: worldgen carries the tier in the cell's state bits
         /// 2-7, and the last entry is used for any higher tier. Exclusive with <see cref="Loot"/>.</summary>
         public string[]? Tiers { get; set; }
+
+        /// <summary>The item (<c>item/name</c>) that unlocks a locked chest: its first opening takes one from the
+        /// opener's inventory and is refused without one. Omitted for a chest anyone opens.</summary>
+        public string? Lock { get; set; }
     }
 
     /// <summary>Marks the block as a spell builder station: a right-click opens the spell
@@ -611,6 +630,31 @@ public sealed class BlockDefinition
 
         /// <summary>Whether the kiln may hold two metals and alloy them. Default false.</summary>
         public bool? CanAlloy { get; set; }
+
+        /// <summary>The item tag the hearth burns (<c>tags/&lt;name&gt;.json</c>). Default: any fuel.</summary>
+        public string? Fuels { get; set; }
+
+        /// <summary>Units of one bake input the bake chamber holds, 0..64. Default 0 (no bake chamber).</summary>
+        public int? BakeCap { get; set; }
+
+        /// <summary>Milliliters the structure holds as its own vessel (a smeltery), 0..100000. Default 0 (melts into a
+        /// crucible).</summary>
+        public int? VesselMl { get; set; }
+
+        /// <summary>How a smeltery carburizes iron blooms into steel; null when it does not.</summary>
+        public CarburizeDefinition? Carburize { get; set; }
+    }
+
+    /// <summary>The <c>"carburize"</c> object of a smeltery's kiln: <c>{"input", "carburizer", "result", "seconds",
+    /// "cap", "tuyeres"}</c>, the three item names and the tuyeres required.</summary>
+    public sealed class CarburizeDefinition
+    {
+        public string? Input { get; set; }
+        public string? Carburizer { get; set; }
+        public string? Result { get; set; }
+        public float? Seconds { get; set; }
+        public int? Cap { get; set; }
+        public int[][]? Tuyeres { get; set; }
     }
 
     /// <summary>The <c>"bloomery"</c> object of a bloomery anchor: <c>{"oreCap": 4, "fuelCap": 4}</c>, both
@@ -632,6 +676,9 @@ public sealed class BlockDefinition
         /// <summary>The cells, in the volume's authored (north-facing) local space, just outside the structure where a
         /// bellows works it: each sits against a tuyere, a hole in the bloomery's wall. Required, at least one.</summary>
         public int[][]? Tuyeres { get; set; }
+
+        /// <summary>The item tag the shaft burns (<c>tags/&lt;name&gt;.json</c>). Default: any fuel.</summary>
+        public string? Fuels { get; set; }
     }
 
     /// <summary>

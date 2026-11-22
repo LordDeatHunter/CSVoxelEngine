@@ -169,8 +169,8 @@ public static class WaterRenderConfig
     // darkens and loses red the deeper the eye is below the surface. The dim approaches
     // DeepWaterFogMaxDim (never pitch black) over a depth scale; each channel loses at its own rate,
     // red first. MaxDim 0 switches it off.
-    public const float DeepWaterFogMaxDim = 0.85f;
-    public const float DeepWaterFogScaleBlocks = 16f;
+    public const float DeepWaterFogMaxDim = 0.8f;
+    public const float DeepWaterFogScaleBlocks = 34f;
     public static readonly Vector3 DeepWaterFogLoss = new(1.6f, 1.0f, 0.8f);
 
     // Open water (OpenWater): a submerged eye probes 8 directions at each of these radii (blocks)
@@ -185,8 +185,8 @@ public static class WaterRenderConfig
     // color) and is shaded by the view direction, darker looking down into the deep and brighter
     // looking up at the lit surface (OpenWater.FogShade; the span is the |dir.y| where the shade
     // reaches its end values).
-    public const float OceanFogFarBlocks = 96f;
-    public static readonly Vector3 OceanFogColor = new(0.05f, 0.30f, 0.62f);
+    public const float OceanFogFarBlocks = 140f;
+    public static readonly Vector3 OceanFogColor = new(0.06f, 0.36f, 0.66f);
     public const float OceanFogShadeDown = 0.65f;
     public const float OceanFogShadeUp = 1.5f;
     public const float OceanFogShadeSpan = 0.6f;

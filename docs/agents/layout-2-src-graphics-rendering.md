@@ -6,6 +6,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
     Graphics/                  # GL resource wrappers: Mesh, Shader, textures and the atlases,
                                #   the block/item mesh caches, cutout mips, tile materials
       BlockCubeCache.cs        # lazily built cube meshes, one per block type, always the whole object (`WholeModel`, GL-free: a two-cell block's halves stacked, a multiblock's volume, fitted to one cell; `GetLookAt` spins it about its visual center)
+      BlockEmissive.cs         # a block's emissive JSON: strength and the optional tile filter (TileMaterials spreads it)
       CutoutMipmap.cs          # GL-free coverage-preserving mip chain for cutout tiles (alpha rescaled per level)
       ItemMeshCache.cs         # lazily built extruded-sprite meshes plus their GL textures, one per Item, and the held-model mesh of a 3D item (TryGetShape)
       Mesh.cs                  # an indexed triangle mesh in the shared Vertex layout
@@ -13,21 +14,27 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   an optional defines prefix (the CHUNK_DRAW variants); CreateCompute builds a
                                #   compute program (the Hi-Z build and cull)
       TextureAtlas.cs          # loads the individual block textures in
-                               #   assets/textures/blocks/*.png into one TEXTURE_2D_ARRAY at startup
+                               #   assets/textures/blocks/*.png into one TEXTURE_2D_ARRAY at startup, and the
+                               #   index-parallel material and emissive-mask arrays (BuildMaterial, BuildEmissive)
       TextureLoader.cs         # uploads textures for the shared Vertex layout
-      TileMaterials.cs         # the per-atlas-layer material table the world fragment shader indexes by fLayer
+      TileMaterials.cs         # the per-atlas-layer material table the world fragment shader indexes by fLayer:
+                               #   metallic, roughness, normal strength and emissive strength
     Interaction/               # GL-free block interaction rules: raycast, mining, combat, placement, support,
                                #   doors and tall blocks, multiblocks, the selection outline, chat commands;
                                #   and the World components that run them for a player: block edits,
                                #   placement, left and right click, throws, station clicks, mob strikes
       BlockEditor.cs           # World component: the removal edit paths (RemoveBlock, FellWood, tall blocks),
                                #   multiblock convert/revert, toppling-tree landing, the prediction report, LOD notify
+      QuenchInteraction.cs     # a right-click on water with a hot forged part quenches it (recipes/quench)
+      SmelteryInteractions.cs  # the smeltery's clicks (built by BlockInteractions): the empty hand's metal list claim, the
+                               #   metal pick, a faucet's pour on and off into the mold under it
       BlockInteractions.cs     # World component: the campfire, quern, kiln and cast mold right-clicks, openables
       BlockPlacer.cs           # World component: placement (PlaceBlockAtFace and its callers), the place pop,
                                #   pick block, the last placement hit
       BlockRaycaster.cs        # the DDA block raycast + line-of-sight segment test, split out of Camera.cs
       BlockSupport.cs          # GL-free needsSupport rule: the cell holding a block up (below, or
                                #   behind the front of a support "attached" block)
+      WeaponPace.cs            # GL-free: a melee weapon's damage per second and average hit from its swing pattern
       Combat.cs                # GL-free punch rules: the forward cone (3 blocks, 30° half-angle)
                                #   and entity damage, shared by the punch loop and the tests
       DoorState.cs             # GL-free state byte of an openable block: facing in bits 0-1, the
@@ -314,13 +321,15 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       BlockDebris.cs           # one chunk of mining debris: a small cube textured as the block it broke off from
       BlockDebrisSystem.cs     # owns the live mining debris: small textured cubes chipped off
                                #   on every mining hit plus a bigger burst when the block breaks
-      BubbleParticle.cs        # one exhaled bubble: a small billboard that rises off the player's mouth while the eye is submerged
+      BubbleParticle.cs        # one underwater billboard of a BubbleProfile (exhaled bubble, vent bubble, mote): rises or sinks, wobbles, pops at the surface
+      BubbleProfile.cs         # the look and motion of one bubble family: Exhale, Vent, Mote
       BubbleParticleRenderer.cs # draws every live BubbleParticle as a camera-facing billboard in one dynamic draw
       Footprints/              # the footprints walkers leave on soft ground
         FootprintRules.cs      # GL-free: a print's alpha over its life (hold, then fade) and its quad's corners
         FootprintSystem.cs     # the live prints (one per Footsteps footfall, capped, aged, dropped with their block)
         FootprintRenderer.cs   # draws them as flat dark quads on the ground (footprint-*.glsl, footprint.png)
-      BubbleParticleSystem.cs  # live exhaled bubbles: spawns them at the player's mouth while the eye is submerged
+      BubbleParticleSystem.cs  # live underwater billboards: the exhale at the player's mouth, swim-stroke bursts, and what UnderwaterAmbience adds
+      UnderwaterAmbience.cs    # marine snow around a submerged eye (by open water) and bubble streams off hashed sea-floor vents
       DebrisLook.cs            # what a BlockDebris chip looks like, i.e. which cached cube BlockCubeCache draws it with
       FireParticle.cs          # one fire particle: an ember, a smoke puff, a steam puff or a floor-conquered pulse mote
       FloorConqueredEffects.cs # World component: the clear jingle and the shockwave shells pulsing out of a conquered battle-tower floor
@@ -441,6 +450,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   WorldRenderer, GPU timing, the texture-unit cache, shadow cascades, reflection reuse
       ChunkOcclusionCuller.cs  # the opaque pass's Hi-Z occlusion cull: the pyramid texture, the build and cull compute
                                #   programs (hiz-build-compute.glsl, hiz-cull-compute.glsl), Cull between segments
+      EmissiveTextures.cs      # which item sprites and entity skins glow: texture -> (mask, strength), read by
+                               #   RenderManager.SetDrawUniforms off the draw's unit-0 binding
       FarShadowReuse.cs        # the GL-free gate behind the far cascade's reuse: re-render on no map, the moonlight
                                #   handover, a key-light turn, a re-center, eye depth along the light, age or a caster
                                #   geometry change (LightingConfig.FarShadowReuse*); visual-examples/far-shadow.json
@@ -632,13 +643,15 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   primitives (rects, text, icons, input field); builds the page renderers as internal properties
         UITextCache.cs         # memoized per-frame HUD strings (FPS, compass, coordinates, counts)
       ScreenSpace/             # full-screen and screen-space passes: post (tonemap, FXAA), contact AO, godrays, sun dazzle and lens flare, underwater rays
+        BloomRenderer.cs       # the bloom: the glow buffer down a Karis-weighted 13-tap mip chain and back up a tent,
+                               #   added onto the HDR scene before the tonemap (twin Bloom)
         ContactAoRenderer.cs   # the screen-space contact AO pass (SH-28, contact-ao-fragment.glsl, twin ContactAo)
         GodraysRenderer.cs     # the godrays: a half-res shadow-map march over dry air, then a radial composite toward the sun
         HalfResTarget.cs       # the GL-free sizing arithmetic behind the half-resolution underwater-rays render target
         PostEffects.cs         # the post pass's per-frame camera effects (exposure, grade, ...) handed to PostProcessRenderer
         PostProcessRenderer.cs # the frame's final full-screen pass: one oversized triangle
                                #   (the shape SkyRenderer draws) shaded by post-fragment.glsl
-        ScreenPasses.cs        # the full-screen passes: RenderPostProcess (tonemap, FXAA, the post
+        ScreenPasses.cs        # the full-screen passes: RenderBloom, RenderPostProcess (tonemap, FXAA, the post
                                #   effects), RenderUnderwaterRays, RenderGodrays, RenderSunDazzle and
                                #   RenderContactAo: the multiplicative screen-space contact AO
                                #   (ContactAoRenderer) drawn through the color-only HDR FBO while

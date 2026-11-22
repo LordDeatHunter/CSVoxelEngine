@@ -46,6 +46,12 @@ internal sealed class SandwormEffects
         foreach (var worm in worms)
         {
             if (worm.IsDying) continue;
+            // A blow a plated body segment turned aside throws metal sparks off the plate
+            if (worm.LastDeflect is { } deflect)
+            {
+                _debris.Spark(deflect, SandwormConfig.DeflectSparkColor, SandwormConfig.HeadRadiusBlocks * 0.6f, 10, 4f, 0.08f);
+                worm.LastDeflect = null;
+            }
             if (!_states.TryGetValue(worm, out var state))
                 _states[worm] = state = new State { Phase = worm.Phase };
             state.Seen = true;

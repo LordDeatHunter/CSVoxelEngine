@@ -29,7 +29,7 @@ OpenGLTest/
       LocalCommandPlayer.cs    # singleplayer's ICommandPlayer: the camera, the world's inventory and LocalPlayer.Kill
       DevDiagnostics.cs        # the startup build line, the VOXEL_TIME read, the live debug flag (X, VOXEL_DEBUG), the X debug line
                                #   and the HUD's frame counter (CountFrame, ShownFps)
-      ForgeInput.cs            # a work station's recipe list input (built by GameplayInput): open on its tool's right-click on a
+      ForgeInput.cs            # a work station's recipe list input, and a smeltery's metal list (OpenMetals, PickMetal), (built by GameplayInput): open on its tool's right-click on a
                                #   stacked station (anvil, leather table), cursor and look capture, card clicks pick, the close
                                #   rules; connected, predicts and sends the Forge intent
       GameplayInput.cs         # a playing world's per-frame polled input: key edges, hotbar, right-click chain, pause-gated world update, mining, middle pick;
@@ -401,8 +401,11 @@ OpenGLTest/
                                #   flue and mouth spots, per structure size (Kiln 2, Furnace 3, ForSize), and
                                #   ToWorld onto a facing
         KilnProfile.cs         # a kiln anchor's compiled `kiln` object: fuel cap, melt speed (MeltSeconds), can-alloy,
-                               #   and the Layout of its multiblock size
+                               #   fuels tag, bake cap and the Layout of its multiblock size
         MoltenMaterial.cs      # a molten metal: id, tile, tint
+        StationFuel.cs         # the shared fuel rule: burns, and belongs to the structure's fuels tag if it names one
+        CarburizeProfile.cs    # a smeltery's compiled kiln.carburize object: input, carburizer, result, seconds, cap, tuyeres
+        TuyereCells.cs         # the shared tuyere rule: validate the cells against a volume, and match a turned bellows cell
         TanningProfile.cs      # a tanning vat's compiled `tanning` object: input, result per input, tannin, water item,
                                #   capacity, seconds, liquid height
         WorkStationProfile.cs  # a work station's compiled `workstation` object: tool tag, recipe folder, surface height
@@ -453,9 +456,10 @@ OpenGLTest/
         FireLight.cs           # one dynamic point light: cell, linear color, strength (a held block uses its own light.color and emission)
         StationPointLights.cs  # the world's IManMadePointLights: fueled lanterns and lit campfires, kilns, bloomeries
         LightTint.cs           # GL-free 10-bit two-slot tint code: FromSamples/FromWeights/Decode, the C# twin of the shader decode
-      Post/                    # the post pass and screen-space effects: tonemap, eye
+      Post/                    # the post pass and screen-space effects: tonemap, bloom, eye
                                #   adaptation, biome grade, contact AO, godrays, sun dazzle, lens flare, underwater wobble
         BiomeGrade.cs          # GL-free post color grade from the eye's climate: warm over desert, cool over snow, eased
+        Bloom.cs               # GL-free twin of the bloom chain: mip count and sizes, Karis weight, tent, composite weight
         ContactAo.cs           # GL-free twin of contact-ao-fragment.glsl (SH-28)
         ContactAoTaps.cs       # the nine raw window depths the contact AO pass reads around one pixel (ContactAo.Occlusion)
         EyeAdaptation.cs       # GL-free exposure target from the voxel light at the eye, eased slower into the dark
@@ -485,7 +489,8 @@ OpenGLTest/
         SunGlare.cs            # GL-free sun lens glare: per-frame intensity and its sky falloff
         Wind.cs                # the one wind of the world: a horizontal direction that turns slowly
                                #   and steadily with the lighting clock (window time plus VOXEL_TIME)
-      Surfaces/                # per-tile terms of test-fragment.glsl: forcefield, glass, grass, ice, lava, leaves, ore
+      Surfaces/                # per-tile terms of test-fragment.glsl: emissive, forcefield, glass, grass, ice, lava, leaves, ore
+        EmissiveTerm.cs        # GL-free twin of the emissive term: texel times mask times strength, fogged into the glow
         ForcefieldShimmer.cs   # GL-free twin of the tower dome's forcefield film: rim, honeycomb patches and rising band
         GlassSheen.cs          # GL-free twin of the glass sheen: fresnel weight and the sky folded into the blend
         GrassShimmer.cs        # GL-free twin of the grass wind shimmer: gust-carried bands, distance fade, the face gate
@@ -496,6 +501,7 @@ OpenGLTest/
       Water/                   # deep-water and ocean fog, the underwater view ray, the wet waterline fresnel, sun glitter
         DeepWaterFog.cs        # the deep-water darkness curve: per-channel fog dim from the eye's depth, red first
         OpenWater.cs           # how open the water around a submerged eye is (probe share, weight), the ocean fog shade
+        WaterGoggles.cs        # what clear water sight (the goggles) changes: a farther wet fog, most of the deep-water dim lifted
         SurfaceFresnel.cs      # GL-free twin of the surface fresnel terms in test-fragment.glsl:
                                #   the shared Schlick helper the ore path reads
         UnderwaterPath.cs      # the wet share of a submerged eye's view ray: the fog charges only the water part
@@ -536,6 +542,9 @@ OpenGLTest/
       MobLoot.cs               # GL-free loot toss: the up-and-out launch a killed mob's drops get
       MotionEstimate.cs        # GL-free velocity estimate from a body's positions (a server player's heading)
       MobTargets.cs            # GL-free target rules: body contact, nearest non-immune target, min distance, out of play
+      RegionDanger.cs          # GL-free regional danger ladder: tier from distance, biome and depth, the health and
+                               #   damage multiplier, the elite roll, OnHit (venom), Pack/Unpack for saves and the wire
+      EliteTrait.cs            # None / Armored / Swift / Venomous: what sets an elite mob apart
       RealmMob.cs              # abstract realm mob (the hell and sky mobs): the chase frame (face, Decide, Locomote: a
                                #   walk by default, a flyer steers), the throttled line of sight (SeesTarget), ChestOf,
                                #   the attack clip and its replicated count (StartAttack, AttackCount, MirrorAttackCount)
@@ -567,12 +576,15 @@ OpenGLTest/
         ClipPose.cs            # one clip sampled at one time as a pose, no layers (a chest's lid); default = rest
         ChainFollow.cs         # GL-free: the follow-the-leader step of a body chain with its bend limit (sandworm)
       SkyMobs/                 # the sky islands' mobs (see "Sky mobs"): the shared base, the two kinds, the zone difficulty
-      Wildlife/                # the animals of the wild (see "Wildlife"): Animal (heeding, idle habits, gaits), the
+      Wildlife/                # the animals of the wild (see "Wildlife"): Animal (heeding, idle habits, gaits, sleep),
+                               #   AnimalSleep (one animal's bedtime, drowsiness and startled wake-ups, GL-free), the
                                #   WildlifeSpecies table, Deer (watches, bolts, grazes), Boar (neutral until crowded or
                                #   hurt, then charges and gores; the dire boar is the same class oversized), FlyingAnimal
                                #   (lands, rests, takes off; posture for mirrors), Crow (flock pest: swoops, pecks, caws),
                                #   WildlifeCalls (one species' ambient call on a randomized timer, played when one is in earshot), WildlifeCallSet (the crow's caw and the boar and dire boar grunts),
-                               #   Dragonfly (waterside hunter: darts and bites),
+                               #   Dragonfly (waterside hunter: darts and bites), JungleStalker (hides, crouches, pounces,
+                               #   retreats), VenomSpitter (keeps its distance, spits venom globs),
+                               #   Scorchback (Charred plated beast: hurt it curls into a ball that takes less, rolls, and lunges; only the lunge hurts),
                                #   CorpseBloom (rooted jungle ambusher: poison burst and a lingering cloud), Centipede (jungle hunter: its head crawls every surface on a CrawlDrive, bites with venom),
                                #   CentipedeRig (the model's joints front to back and their link lengths), CentipedeSpine (its body chain: the joints trail the head's path round turns and up walls),
                                #   AquaticAnimal (a swimmer: kept under the surface, beached it flops and suffocates; posture bits), Fish (cod, salmon, tuna: a school, darts from a threat), Shark (charges and bites), Jellyfish (drifts, stings what touches it)
@@ -583,9 +595,16 @@ OpenGLTest/
       CaveMobs/                # the cave sub-biomes' mobs (see "Cave mobs"): the shared base, the three kinds, the depth tier
         CaveMob.cs             # abstract cave mob (a RealmMob): its depth tier, fixed at spawn, and its tier-scaled pool
         CaveDifficulty.cs      # GL-free: the depth tier of a y (TierAt), Clamp, the tier's multiplier (health, damage)
-        Shardling.cs           # the crystal caves' caster: the range band, a cast with a clear line, the release event's shard
+        CaveCaster.cs          # abstract caster: the range band, a cast with a clear line, the release event's missile
+        CasterTuning.cs        # one caster kind's numbers (body, gait, band, cast pace, missile speed and damage)
+        MeleeBrute.cs          # abstract brute: walk in, the melee clip's impact event, a blow with knockback and burning
+        BruteTuning.cs         # one brute kind's numbers (body, gait, reach, blow, knockback, burn share)
+        Shardling.cs           # the crystal caves' caster (a CaveCaster): its shard chills
         Sporeling.cs           # the fungal caves' walker: the melee clip's impact event as a spore burst (InBurst)
-        Magmaborn.cs           # the magma deep's brute: the melee clip's impact event, a burning blow
+        Magmaborn.cs           # the magma deep's brute (a MeleeBrute): a burning blow
+        CinderKnight.cs        # the volcano dungeon's armored brute (a MeleeBrute)
+        Ashcaller.cs           # the volcano dungeon's caster (a CaveCaster): burning magma bolts
+        MagmaElemental.cs      # the volcano dungeon's boss in the lava: down and up round the pool, strikes and spit
       TowerMobs/               # the battle tower's mobs (see "Skeleton" and "Battle tower"): the skeleton, the Skeleton
                                #   King and the floor-tier pile waves and limits
         Skeleton.cs            # the undead archer or warrior (a RealmMob, Role by kind): melee stab or punch at its impact
@@ -597,12 +616,15 @@ OpenGLTest/
                                #   damage share and the item colors its shells are tinted by
         SkeletonRattle.cs      # the skeletons' ambient bone rattle: a randomized timer plays a skeleton_rattle clip when a
                                #   skeleton is in earshot of the camera (World ticks it; injected play and random, GL-free)
-        SkeletonKing.cs        # the tower boss (a RealmMob, IsBoss, IsUndead): slam, volley and summon clips over one count,
+        SkeletonKing.cs        # the tower boss (a RealmMob, IsBoss, IsUndead): slam, volley, summon, eruption and rain over one count,
+                               #   the ward (ScaleDamage), its running eruptions and rains and their cues,
                                #   the leash to its home (HomeMove, EnforceLeash), the unengaged reset, the volley burst and its
                                #   scatter, the slam's landing cue for the ground heave
         SkeletonKingBrain.cs   # GL-free: phases by health share (the first observation silent, a phase change owes a summon),
                                #   the attack choice by range, sight and cooldown with an injected roll, the phase-3 enrage
-        SkeletonKingAttack.cs  # None / Slam / Volley / Summon
+        SkeletonKingAttack.cs  # None / Slam / Volley / Summon / Eruption / Rain
+        BoneEruption.cs        # GL-free: the king's eruption line, its points cracking then bursting in order
+        BoneRain.cs            # GL-free: the king's rain, its seeded marked spots and the one fall after the delay
         BoneBurst.cs           # GL-free: the king's volley as a burst, its bones due one after another over a window
         SkeletonKingHome.cs    # where a king is leashed: its tower (or none), the altar-top feet, the leash radius
         TowerDifficulty.cs     # GL-free: the floor tier's pack size (PackSize) and piles per pile spot (PilesPerSpot), the living-skeleton limit near a pile (PileNearLimit), clamp

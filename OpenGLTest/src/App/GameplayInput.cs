@@ -437,6 +437,9 @@ internal sealed class GameplayInput
                 // A hammer on an anvil holding a metal stack opens its recipe list (the click itself changes nothing)
                 if (outcome == RightClickOutcome.Forge)
                     Forge.Open(w, w.RightClick.LastForgeCell);
+                // An empty hand on a smeltery opens its metal list the same way
+                if (outcome == RightClickOutcome.MetalList && rightPressed)
+                    Forge.OpenMetals(w, w.RightClick.LastMetalListCell);
                 // A tower altar says what the click came to, once per press: a held button repeats the use on the
                 // place timer (harmless, the ritual's start is idempotent) but must not repeat the toast
                 if (outcome == RightClickOutcome.Altar && rightPressed)

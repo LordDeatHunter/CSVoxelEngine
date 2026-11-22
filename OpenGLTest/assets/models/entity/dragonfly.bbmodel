@@ -11127,6 +11127,643 @@
                     ]
                 }
             }
+        },
+        {
+            "uuid": "0dec8f49-71d3-ccf5-0ec8-71a4252da74d",
+            "name": "sleep",
+            "loop": "loop",
+            "override": false,
+            "length": 4,
+            "snapping": 24,
+            "selected": false,
+            "anim_time_update": "",
+            "blend_weight": "",
+            "start_delay": "",
+            "loop_delay": "",
+            "animators": {
+                "4e110000-0000-4000-8000-008000000100": {
+                    "name": "Torso",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "position",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-2.2",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "2cd47ff0-d6f8-e421-9668-6d1411a16bf2",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "position",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-2",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "5fcad223-4a64-8140-f62f-4363ceb58c0a",
+                            "time": 2,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "position",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-2.2",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "066a53c3-fe91-6436-11ca-488eb7951d43",
+                            "time": 4,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                },
+                "4e110000-0000-4000-8000-008000000101": {
+                    "name": "Head",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "14",
+                                    "y": "0",
+                                    "z": "6"
+                                }
+                            ],
+                            "uuid": "5bd49fbc-84eb-af55-5905-a2aac336e671",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "14",
+                                    "y": "0",
+                                    "z": "6"
+                                }
+                            ],
+                            "uuid": "f97b10cb-964c-f40a-b461-7788465f3d4a",
+                            "time": 4,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                },
+                "4e110000-0000-4000-8000-008000000104": {
+                    "name": "ArmR",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-8",
+                                    "z": "-20"
+                                }
+                            ],
+                            "uuid": "fadb568e-df98-caa2-5b7b-947276742822",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-8",
+                                    "z": "-18"
+                                }
+                            ],
+                            "uuid": "182b3d3c-cb00-572d-2072-2af08bfc85fa",
+                            "time": 2,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-8",
+                                    "z": "-20"
+                                }
+                            ],
+                            "uuid": "343b004f-8168-ede6-6dea-5cd4a6c1f330",
+                            "time": 4,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                },
+                "4e110000-0000-4000-8000-008000000105": {
+                    "name": "ArmL",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "8",
+                                    "z": "20"
+                                }
+                            ],
+                            "uuid": "d34c2d34-05a2-c2da-d2e6-44255d40fff6",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "8",
+                                    "z": "18"
+                                }
+                            ],
+                            "uuid": "b0e3be06-48ba-a5c7-4535-fda1342e44d7",
+                            "time": 2,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "8",
+                                    "z": "20"
+                                }
+                            ],
+                            "uuid": "35f4ee04-1c35-841d-b28c-6a57a90ae245",
+                            "time": 4,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                },
+                "4e110000-0000-4000-8000-008000000106": {
+                    "name": "WingBackR",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "10",
+                                    "z": "-24"
+                                }
+                            ],
+                            "uuid": "27390489-21ce-1297-acbc-160e08979616",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "10",
+                                    "z": "-22"
+                                }
+                            ],
+                            "uuid": "0dd4274d-93e9-63cb-d2a3-6e86ee42efcf",
+                            "time": 2,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "10",
+                                    "z": "-24"
+                                }
+                            ],
+                            "uuid": "4d112dc3-52cc-5ba9-6442-d5147371cdfc",
+                            "time": 4,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                },
+                "4e110000-0000-4000-8000-008000000107": {
+                    "name": "WingBackL",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-10",
+                                    "z": "24"
+                                }
+                            ],
+                            "uuid": "2e63df0d-9e92-6b98-c29f-f03faefc0962",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-10",
+                                    "z": "22"
+                                }
+                            ],
+                            "uuid": "35203bf4-c501-f4c6-5f97-83b968e8303c",
+                            "time": 2,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-10",
+                                    "z": "24"
+                                }
+                            ],
+                            "uuid": "e3354fdf-6921-7d0b-6888-9c987a49f819",
+                            "time": 4,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                },
+                "4e110000-0000-4000-8000-00800000010e": {
+                    "name": "Abdomen1",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "6",
+                                    "y": "0",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "34ebb027-757f-11c6-06ca-472ce3415a66",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "5",
+                                    "y": "0",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "b76dcba1-b87f-6aa4-038e-57472b537624",
+                            "time": 2,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "6",
+                                    "y": "0",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "90f82bc5-9dce-d70a-ccae-391c88e26bcf",
+                            "time": 4,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                },
+                "4e110000-0000-4000-8000-00800000010f": {
+                    "name": "Abdomen2",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "5",
+                                    "y": "0",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "21729f04-8354-2e59-530c-867f3d973bb5",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "4",
+                                    "y": "0",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "aea18b30-bfd8-c045-ef5a-571050c04270",
+                            "time": 2,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "5",
+                                    "y": "0",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "87af7fd7-5f99-cc92-4f27-7d23a39d9bc8",
+                            "time": 4,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                },
+                "4e110000-0000-4000-8000-008000000110": {
+                    "name": "Abdomen3",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "4",
+                                    "y": "0",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "0d959e95-d5ef-81de-f8f2-51558d0ed254",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "3",
+                                    "y": "0",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "58d1560e-0615-3750-28d5-5c1bb93c4118",
+                            "time": 2,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "4",
+                                    "y": "0",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "8e1a6c7e-e9d2-2a92-e220-6b8a311c2308",
+                            "time": 4,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                },
+                "4e110000-0000-4000-8000-008000000108": {
+                    "name": "LegFrontR",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "24"
+                                }
+                            ],
+                            "uuid": "5606fcba-69ee-4afc-7fa9-bcb08a4a53a1",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "24"
+                                }
+                            ],
+                            "uuid": "920f4f63-609b-0a1a-ad9c-b6aa77cc329e",
+                            "time": 4,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                },
+                "4e110000-0000-4000-8000-008000000109": {
+                    "name": "LegFrontL",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "-24"
+                                }
+                            ],
+                            "uuid": "546cbbec-4b5e-9683-b8a5-b2e96f99a122",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "-24"
+                                }
+                            ],
+                            "uuid": "5784b69b-cc0c-cf7e-b2bc-1971cf517f63",
+                            "time": 4,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                },
+                "4e110000-0000-4000-8000-00800000010a": {
+                    "name": "LegR",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "24"
+                                }
+                            ],
+                            "uuid": "1d24dd0e-1d64-f5fc-dde0-3cb504c866cc",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "24"
+                                }
+                            ],
+                            "uuid": "7351cda4-12e3-e65d-7e1f-479f541aeae1",
+                            "time": 4,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                },
+                "4e110000-0000-4000-8000-00800000010b": {
+                    "name": "LegL",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "-24"
+                                }
+                            ],
+                            "uuid": "8373ba6c-eccd-991f-ec11-2960bb152f87",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "-24"
+                                }
+                            ],
+                            "uuid": "4be968ed-f77d-19b4-2564-fafc2835bbb9",
+                            "time": 4,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                },
+                "4e110000-0000-4000-8000-00800000010c": {
+                    "name": "LegBackR",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "24"
+                                }
+                            ],
+                            "uuid": "c064da04-68f2-09f4-b6a6-fc9375f37e85",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "24"
+                                }
+                            ],
+                            "uuid": "bcc292fc-646d-91d5-7a4d-cb521dda1770",
+                            "time": 4,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                },
+                "4e110000-0000-4000-8000-00800000010d": {
+                    "name": "LegBackL",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "-24"
+                                }
+                            ],
+                            "uuid": "2c231e7e-f8e9-e823-ff13-53443a100223",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "-24"
+                                }
+                            ],
+                            "uuid": "e8fcc279-b627-a431-4c8e-880c05f7b2a8",
+                            "time": 4,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                }
+            }
         }
     ]
 }

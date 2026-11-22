@@ -140,6 +140,9 @@ public class Camera : IMobTarget
     /// <summary>Whether worn gear grants the one free air jump per airtime (<see cref="GearAbility.AirJump"/>,
     /// the cloud boots); set once a frame by the local player, like <see cref="GearMoveFactor"/>.</summary>
     public bool GearAirJump { get; internal set; }
+    /// <summary>Whether worn gear clears the view under water (<see cref="GearAbility.ClearWaterSight"/>, the
+    /// goggles); set once a frame by the local player, read by the frame's fog.</summary>
+    public bool GearWaterSight { get; internal set; }
     public float GroundFriction { get; private set; } = BlockType.DefaultFriction;
     public Vector2 HorizontalVelocity => _physics.HorizontalVelocity;
 

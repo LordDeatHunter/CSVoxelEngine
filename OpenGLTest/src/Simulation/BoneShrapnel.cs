@@ -18,8 +18,8 @@ namespace VoxelEngine.Simulation;
 /// wounds the first other enemy it touches through <see cref="MobStrikes.StrikeMob"/>, so its damage,
 /// shove, sparks and number are the weapon path's own. The fragments are ordinary
 /// <see cref="ThrownProjectile"/>s of the <c>bone</c> item, so the renderer and the water mirror draw
-/// them without new plumbing; the struck mob is spared, so a burst never doubles a blow on its source.
-/// Main thread only.
+/// them without new plumbing; the struck mob is spared, so a burst never doubles a blow on its source. A fragment
+/// that hits no one comes down as a spike (<see cref="BoneSpikes"/>). Main thread only.
 /// </summary>
 internal sealed class BoneShrapnel
 {
@@ -29,6 +29,7 @@ internal sealed class BoneShrapnel
     private readonly bool _serverMode;
     private readonly ushort _boneId;
     private readonly List<Fragment> _live = [];
+    private readonly BoneSpikes _spikes;
 
     internal BoneShrapnel(World world, ChunkManager chunks, BlockDebrisSystem debris, bool serverMode)
     {
@@ -38,7 +39,11 @@ internal sealed class BoneShrapnel
         _serverMode = serverMode;
         // Resolved once: a fragment's sprite is the bone item's
         _boneId = ContentRegistry.RequireItem("bone").Id;
+        _spikes = new BoneSpikes(world, chunks, _boneId);
     }
+
+    /// <summary>The spikes standing in the ground (<see cref="BoneSpikes"/>).</summary>
+    internal BoneSpikes Spikes => _spikes;
 
     /// <summary>The fragments in flight, for tests and diagnostics.</summary>
     internal int LiveCount => _live.Count;
@@ -95,11 +100,13 @@ internal sealed class BoneShrapnel
         _live.Add(new Fragment(projectile, source, striker));
     }
 
-    /// <summary>Flies every fragment one frame and bills what it hits; nothing while the world is not playing.</summary>
+    /// <summary>Flies every fragment one frame and bills what it hits, plants the ones that came down as spikes and runs
+    /// the spikes; nothing while the world is not playing.</summary>
     internal void Update(float deltaTime)
     {
-        if (_live.Count == 0 || !_world.IsPlaying) return;
+        if (!_world.IsPlaying) return;
         var mobs = _world.Mobs;
+        _spikes.Update(deltaTime, mobs);
         for (var i = _live.Count - 1; i >= 0; i--)
         {
             // A spent fragment (past ShrapnelConfig.LifeSeconds) flies no more and hits nothing
@@ -112,7 +119,10 @@ internal sealed class BoneShrapnel
                 continue;
             }
 
-            if (!flying) _live.RemoveAt(i);
+            if (flying) continue;
+            _spikes.Plant(fragment.Projectile.Position, fragment.Projectile.Heading, fragment.Projectile.Landed,
+                fragment.Striker);
+            _live.RemoveAt(i);
         }
     }
 

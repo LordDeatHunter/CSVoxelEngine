@@ -1,0 +1,11 @@
+{
+  "name": "Cinder Knight",
+  // The volcano dungeon's armored brute (CinderKnight, a MeleeBrute): spawns only in a volcano's shaft and arena
+  // (VolcanoShaftSpawns). The base pool at depth tier 0, above the battle tower's; CaveDifficulty scales it with the
+  // tier it spawned at. Placeholder model from tools/generate-volcano-mob-models.py (USER_TODO.md)
+  "hp": 110,
+  "immune": ["burning"],
+  "loot": "cinder_knight",
+  "emissive": 2.0,
+  "model": "assets/models/entity/cinder_knight.bbmodel"
+}

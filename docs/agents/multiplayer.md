@@ -269,7 +269,7 @@ respawn), `PlayerList` (id, name, eye, yaw, pitch, flags), `WorldIntent` (a clie
 accepted), `BlockCorrection` (sequence id, then the authoritative cells around the intent's target),
 `ChunkRequest`/`ChunkData` and `ColumnRequest`/`ColumnTerrain` (the streamed world,
 `ChunkNetCodec`; a column answer is the whole `ColumnTerrain`, `EncodeColumn`), `LodRegionRequest`/`LodRegionBegin`/`LodRegionPage`/`LodRegionComplete`/`LodRegionAck` (one bounded streamed far region, `LodNetCodec` and `LodTransfer`),
-`EntityList` (the live mobs, drops, primed TNT and falling blocks, `NetEntity`), `StationState` (the campfires, querns, kilns and
+`EntityList` (the live mobs, drops, primed TNT, falling blocks and, since version 74, every airborne projectile, `NetEntity`), `StationState` (the campfires, querns, kilns and
 cast molds, `StationNetCodec`, then the smithing stations, the towers and, since version 38, the cells of the chests at
 least one player has open, `ChestLids.WriteNet`, which is what swings a chest's lid for everyone), `BlockChanges` (a batch of server cell changes, `NetCellChange`)
 and `SoundEvents` (the world sounds made near a player, `SoundEventCodec`; see "World sounds" below)
@@ -299,7 +299,7 @@ mob fields only: a flyer's whole position and velocity ride the entry and its fl
 mirror's zone tier, and so its pool, follows from the column it is first seen over); an older client would not draw
 them. Version 17 lets `EntityList` carry the hell mobs (`NetEntityKind.Hellbrute` 7 and `Cinderwitch` 8, the
 mob fields only: a mirror's layer, and so its pool, follows from where it is first seen); an older client would not
-draw them. Version 16 makes a crucible carry one entry per metal (the alloy kiln): a `StationState` kiln entry writes a metal count (at most `CrucibleComponent.MaxMetals`; `StationNetCodec.ReadCrucible` refuses more, a material 0, a repeat or a negative amount) and each metal's id, molten and pending ml, and the `InventoryState` crucible a `Metals` list; an older peer would misread the station frames. Version 13 ends every `EntityList` entry, of every kind, with a status-effect byte mask (`NetEntity.Effects`: a mob's `StatusEffect.Bit`s, 0 for a drop, primed TNT, or falling block) and ends `PlayerStatus` with the player's own effect mask (`PlayerStatusData.EffectMask`); both codecs carry the mask raw and the client drops unknown bits when it mirrors them, and an older peer would misread every frame after the first entry. Version 8 is reserved (an entity kind since removed). Version 64 ends `StationState` with the tanning vats (cell, block id, water, bark, hides, progress, leather; see "Leatherworking"). Version 63 turns the anvil into the work station (anvils, fleshing beams, leather tables): each entry also carries the finished result waiting on it for its collect item (id and count; see "Work stations"). Version 60 adds the `CreativeQuest` inventory intent (the quest id, then an earn byte): the server applies it to a creative player's own quest log (`InventoryIntentRules.ApplyQuest`, `QuestLog.ForceEarn`/`ForceUnearn`) and the changed log goes back as its `QuestState`; an older peer would refuse it as malformed. Version 58 adds the offhand slot: the inventory snapshot carries `InventoryData.Offhand`, `NetInventoryAction.SwapHands` is new, the equip, move and clear intents name the offhand by slot index `Inventory.OffhandIndex`, and each `PlayerList` entry ends with the offhand's held item id and lit flag. Version 57 retires `NetEntityKind` 6. A
+draw them. Version 82 ends every `EntityList` entry with a mob's regional danger byte (`NetEntity.Danger`, `RegionDanger.Pack`: tier and elite trait, 0 for the rest), which the client applies through `ClientMirror.MirrorDanger` before the health so the mirrored pool is the mob's own. Version 16 makes a crucible carry one entry per metal (the alloy kiln): a `StationState` kiln entry writes a metal count (at most `CrucibleComponent.MaxMetals`; `StationNetCodec.ReadCrucible` refuses more, a material 0, a repeat or a negative amount) and each metal's id, molten and pending ml, and the `InventoryState` crucible a `Metals` list; an older peer would misread the station frames. Version 13 ends every `EntityList` entry, of every kind, with a status-effect byte mask (`NetEntity.Effects`: a mob's `StatusEffect.Bit`s, 0 for a drop, primed TNT, or falling block) and ends `PlayerStatus` with the player's own effect mask (`PlayerStatusData.EffectMask`); both codecs carry the mask raw and the client drops unknown bits when it mirrors them, and an older peer would misread every frame after the first entry. Version 8 is reserved (an entity kind since removed). Version 64 ends `StationState` with the tanning vats (cell, block id, water, bark, hides, progress, leather; see "Leatherworking"). Version 63 turns the anvil into the work station (anvils, fleshing beams, leather tables): each entry also carries the finished result waiting on it for its collect item (id and count; see "Work stations"). Version 60 adds the `CreativeQuest` inventory intent (the quest id, then an earn byte): the server applies it to a creative player's own quest log (`InventoryIntentRules.ApplyQuest`, `QuestLog.ForceEarn`/`ForceUnearn`) and the changed log goes back as its `QuestState`; an older peer would refuse it as malformed. Version 58 adds the offhand slot: the inventory snapshot carries `InventoryData.Offhand`, `NetInventoryAction.SwapHands` is new, the equip, move and clear intents name the offhand by slot index `Inventory.OffhandIndex`, and each `PlayerList` entry ends with the offhand's held item id and lit flag. Version 57 retires `NetEntityKind` 6. A
 `WorldIntent` is the sequence id, a `NetIntentKind` byte, the eye and the unit aim the action was
 made from, then that kind's fields (`WorldIntent`): `BreakStart`/`BreakComplete(cell)`,
 `Place(hit cell, face normal)`, `Use(cell under the crosshair, optional)`, `Throw(charge 0..1)`,
@@ -307,7 +307,8 @@ made from, then that kind's fields (`WorldIntent`): `BreakStart`/`BreakComplete(
 cell), `Cast(slot)` (a held staff's spell slot as one byte; never edits a cell, rate-limited) , `Hammer(cell)` (one tool hit on a work station: a hammer on an anvil, a knife on a fleshing beam or leather table; never edits a cell, rate-limited), `Waystone(cell)` (a trip to the
 discovered waystone at that cell from the one the player last activated; never edits a cell, rate-limited) and
 `Forge(cell, recipe)` (a pick from a work station's recipe list, the recipe named by its result id; never edits a cell,
-rate-limited, answered with the inventory). `StumpHit(cell)` (a left-click blow on a tree stump holding a log: the server judges its own ray and wobbles the log; never edits a cell, rate-limited; the stump logs ride the station snapshot, after the lanterns). Its
+rate-limited, answered with the inventory). `StumpHit(cell)` (a left-click blow on a tree stump holding a log: the server judges its own ray and wobbles the log; never edits a cell, rate-limited; the stump logs ride the station snapshot, after the lanterns). `SelectMetal(cell, material)` (a pick from a smeltery's
+metal list, protocol 77: the metal its faucets pour, 0 to clear; never edits a cell, rate-limited). Its
 reader refuses an unknown kind or attack, a cast slot at or past `SpellConfig.StaffMaxSlots`, a
 non-finite or far-out eye, an aim that is not close to a unit vector and a normal component
 outside -1..1 as an `InvalidDataException`, renormalizes the aim and clamps the charge. An
@@ -483,6 +484,9 @@ empty. Then, by kind:
   station's cell, and the station's own hit gap run down (the tool's pace less `BloomeryConfig.HammerSlackSeconds`); the
   station manager counts the hit and, on the last, drops the result and byproduct (or keeps a result that waits for its
   collect item).
+- **SelectMetal** — `IntentReplay` -> `SmelteryInteractions.Select` -> `KilnManager.Select`: an empty hand, the
+  player's own ray landing on the smeltery cell, and a metal molten in it; the pick rides the station broadcast. A
+  faucet's pour on and off rides `Use` (`SmelteryInteractions.TryFaucet` in the right-click chain).
 - **Forge** — `IntentReplay.ForgeFor` -> `SmithingStations.Select`: the station's tool in hand, the player's own ray
   landing on the station's cell, and the recipe offered for the input stacked there (`WorkStationManager.Offered`: that
   input, no more than the stack holds); the pick rides the station broadcast. The client predicted the same call on its
@@ -733,6 +737,13 @@ draws both through the usual `_tntManager.Primed`/`_falling.Falling` lists. A cl
 (the cells it leaves arrive as `BlockChanges`); `UpdateClient` only burns the TNT fuse down
 locally (`TntManager.AnimateMirrors`) so the flash keeps its pace between snapshots, and a
 mirrored falling cube still blocks the client's placement prediction (`OverlapsAny`).
+**Projectiles** (`NetEntityKind.Projectile`: every entry of `World.Projectiles`, the server's draw list of mobs' missiles,
+players' throws and the Skeleton King's shrapnel, with its item, velocity and thrower's player id, `ThrownProjectile.ThrowerId`,
+0 for a mob's) become client mirrors too (`ClientMirror.ApplyNetworkProjectiles`, reconciled by id, `MirrorSetState`; a
+client skips its own throws, which it already draws as a cosmetic copy), flown on along their velocity between snapshots
+(`AdvanceProjectiles`, never hitting anything: the server bills the hits) and drawn with the client's own throws
+(`ThrowAction.RefreshProjectiles`); `NetworkEntitySyncTests` and
+`GameServerTests.AThrowReachesTheOtherClientsEntityListTaggedWithItsThrower` hold it.
 `NetworkEntitySyncTests.PrimedTntAndFallingBlocksMirrorFromASnapshot` locks the mirrors down and
 `GameServerTests.APrimedTntReachesTheClientsEntityList` the broadcast.
 `ApplyNetworkBlockChanges` writes raw, then rebuilds
@@ -860,10 +871,10 @@ locally and the completed `Use` intent is taken on trust, so a modified client c
 instantly; a third-person placement may land on a
 face other than the one the client predicted (any face of the hit cell turned toward the eye is
 accepted) and is then corrected; a correction covers the 3x3x3 cells around the named cell, so a
-prediction outside it waits for the journal; projectiles and toppling trees are not in
+prediction outside it waits for the journal; toppling trees are not in
 `EntityList` (their cells still sync via `BlockChanges`, and a client never fakes them locally, so
-a felled tree shows as cells changing rather than as a toppling entity; a client's own throw is
-drawn as a cosmetic copy only); the primed TNT and falling-block mirrors update at the entity
+a felled tree shows as cells changing rather than as a toppling entity); a client's own throw is drawn from its
+cosmetic copy, not the server's, so a throw the server refuses still flies on that client; the primed TNT and falling-block mirrors update at the entity
 cadence without interpolation (a falling cube steps at 10 Hz; only the TNT flash animates
 locally) and never physically shove the client's player (`Camera.PushOutOf` runs only in the full
 `Update`); station mirrors update at the entity cadence (10 Hz); every player is named "Player",

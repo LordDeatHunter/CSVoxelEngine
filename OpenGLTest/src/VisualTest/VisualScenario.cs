@@ -64,7 +64,7 @@ public sealed class VisualStep
     public string? Effect { get; init; }
 
     /// <summary>The duration scale an <c>effect</c> step applies its effect with (1 when the step
-    /// names none).</summary>
+    /// names none), and the Bloom setting a <c>bloom</c> step sets (its <c>strength</c>).</summary>
     public float Scale { get; init; } = 1f;
 
     /// <summary>The camera mode a <c>view</c> step selects (<c>first</c>, <c>shoulder</c> or <c>orbit</c>).</summary>
@@ -228,6 +228,12 @@ public sealed class VisualScenario
             "mine" => new VisualStep { Op = "mine", Seconds = ReadSeconds(element, index) },
             "place" => new VisualStep { Op = "place" },
             "lantern" => new VisualStep { Op = "lantern" },
+            "bloom" => new VisualStep
+            {
+                Op = "bloom",
+                Scale = ReadOptionalFloat(element, "strength")
+                    ?? throw new InvalidOperationException($"Step {index} (bloom) needs 'strength'."),
+            },
             "prime" => new VisualStep { Op = "prime", Pos = ReadPos(element, index, "prime") },
             "fly" => new VisualStep
             {
@@ -276,6 +282,7 @@ public sealed class VisualScenario
                         $"Step {index} (select) needs 'slot' from 1 to {Inventory.SlotCount}."),
             },
             "swaphands" => new VisualStep { Op = "swaphands" },
+            "throw" => new VisualStep { Op = "throw" },
             "panel" => new VisualStep { Op = "panel", On = ReadOpen(element) },
             "tab" => new VisualStep
             {
@@ -519,10 +526,10 @@ public sealed class VisualScenario
     // a hammer's right-click there), pick (with "card", 1-based) or close.
     private static VisualStep ReadForge(JsonElement element, int index)
     {
-        var action = ReadChoice(element, index, "forge", "action", ["open", "pick", "close"]);
+        var action = ReadChoice(element, index, "forge", "action", ["open", "metals", "pick", "close"]);
         return action switch
         {
-            "open" => new VisualStep { Op = "forge", Action = action, Pos = ReadPos(element, index, "forge") },
+            "open" or "metals" => new VisualStep { Op = "forge", Action = action, Pos = ReadPos(element, index, "forge") },
             "pick" => new VisualStep
             {
                 Op = "forge",

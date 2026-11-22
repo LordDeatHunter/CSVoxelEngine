@@ -42,7 +42,7 @@ internal static class WaterSurfaceCodes
         var pz = fluidPIdx % Padded;
 
         var top = fluidPIdx;
-        while (py < Padded - 1 && BlockType.IsFluid(padded[top + Padded]))
+        while (py < Padded - 1 && BlockType.HoldsFluid(padded[top + Padded]))
         {
             top += Padded;
             py++;

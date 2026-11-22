@@ -28,7 +28,7 @@ Mostly content JSON plus small systems; high feel, low engine risk. In order:
 
 1. **`P-3` generic furnace / smelter** — `sand -> glass` and `mud -> brick`; generalizes the kiln
    pattern and becomes the automation seed. Lands before `P-2` gating. (The iron bloom shipped as the
-   bloomery, see `AGENTS.md` "The bloomery and the anvil".)
+   bloomery, see `docs/agents/recipes-and-metalworks.md` "The bloomery and the anvil".)
 2. **`P-43` anvil / forge** — the iron half shipped: `crushed_iron` -> bloomery bloom -> anvil ->
    `wrought_iron` stacked on the anvil and forged into iron parts and armor (`recipes/forge/`, never through the kiln's
    molten path). What remains is
@@ -38,7 +38,7 @@ Mostly content JSON plus small systems; high feel, low engine risk. In order:
 4. **Armor (in `P-7`)** — flat damage reduction from summed armor points (capped), equipped from
    the inventory panel, shown in HUD/tooltip, with worn armor drawn on `PlayerModel` and remote
    players (this pulls `V-14` in). *Hook:* the damage pipeline (`PlayerHealth`, `IMobTarget.TakeHit`).
-   Accessory abilities, the ring ladder and the set rule change are done (`AGENTS.md` "Gear and equipment").
+   Accessory abilities, the ring ladder and the set rule change are done (`docs/agents/player-systems.md` "Gear and equipment").
 
 #### Milestone 2 — Arc A vertical slice: the first dungeon
 
@@ -148,7 +148,7 @@ the other while still being faster together.
   forges stacked wrought iron into the iron heads, armor and ring (`recipes/forge/`, a recipe list per metal). Left: steel
   (carburizing wrought iron), the gate to the upper tiers (`P-7`).
 - [ ] **`P-44` · Alloys** — P2, M.
-  Bronze from copper + tin (tin ore, the 3x3x3 alloy furnace, bronze tools) shipped (see `AGENTS.md`
+  Bronze from copper + tin (tin ore, the 3x3x3 alloy furnace, bronze tools) shipped (see `docs/agents/recipes-and-metalworks.md`
   "Recipes, cast molds and metalworks"); steel remains. Combines with `P-25`.
 
 #### Arc B — expert automation
@@ -438,7 +438,8 @@ single-arc player.
 
 - [ ] **`M-2` · Gameplay SFX** — P1, M.
   `SfxManager`/`SfxMixer` play per-block hit groups and pickup, with an SFX volume slider. Still
-  open: **place/step/splash/fire/UI** sounds. Note: audio decodes with NAudio.Core + NLayer and plays through Silk.NET.OpenAL (`AudioOutput`).
+  open: **place/step/splash/fire/UI** sounds, and the **scorchback** (hit, death, the roll's rumble, a lunge's
+  impact, a bask bellow through `WildlifeCallSet`): it ships silent. Note: audio decodes with NAudio.Core + NLayer and plays through Silk.NET.OpenAL (`AudioOutput`).
 - [ ] **`M-25` · Mining sound pitch by hardness** — P3, S. *(reconsider before doing)*
   Pitch the block-hit sound a little lower on harder blocks so stone sounds heavier than dirt;
   one multiplier in `SfxManager`. Open question: whether per-hardness pitch beats authoring
@@ -466,7 +467,7 @@ single-arc player.
   New blocks/items/recipes/structures stay data, not code, per AGENTS.md. Add schema fields as
   the systems above need them (tool, station, harvest tier, food, spell, machine...).
 - [ ] **`M-4` · Multiplayer hardening** — P3, L.
-  The headless server, streaming, intents and prediction exist (`AGENTS.md` "Multiple players and
+  The headless server, streaming, intents and prediction exist (`docs/agents/multiplayer.md` "Multiple players and
   chat"). Still open: authentication and encryption (players are keyed by name), a persisted
   operator list command, and the known gaps listed there.
 - [ ] **`M-5` · World options on new game** — P2, S.
@@ -515,7 +516,7 @@ single-arc player.
   A loadable, placeable blueprint format (jigsaw or simple offsets) that `P-16`, `P-26`, `F-14`
   and `P-37` all build on. Prerequisite for all generated POIs.
   Done: the simple-offsets format (`data/structures`, `StructureRegistry`, `StructureStamper`, four quarter turns with a
-  facing remap) and four ruin placements on it (`RuinPlacement`, see AGENTS.md "Structure templates and ruins"). Left:
+  facing remap) and four ruin placements on it (`RuinPlacement`, see docs/agents/layers-and-structures.md "Structure templates and ruins"). Left:
   jigsaw connectors, templates larger than 17 blocks, non-square footprints, a spawner marker (`M-17`), and placing
   templates by a command or from a scenario op.
 - [ ] **`M-16` · Loot table depth** — P2, M.

@@ -4,7 +4,7 @@
 
 ## Status
 
-The nine-phase tree rework is finished and its design lives in `AGENTS.md` (`### Trees`, the tree
+The nine-phase tree rework is finished and its design lives in `docs/agents/trees.md` (`### Trees`, the tree
 species schema); the history is in `git log` on `tree-rework`. Only the residue below is left, and
 `TODO.md` mirrors it. Last updated 2026-11-05.
 

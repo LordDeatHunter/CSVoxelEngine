@@ -1,0 +1,6 @@
+{
+  // Molten lead (plans/PROGRESSION.md PR-1): the lava tile, tinted.
+  "name": "Molten Lead",
+  "texture": "lava_still",
+  "color": [120, 128, 150]
+}

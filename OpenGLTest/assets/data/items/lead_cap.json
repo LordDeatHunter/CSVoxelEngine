@@ -1,0 +1,7 @@
+{
+  // Lead Cap: ring-made gear (recipes/lead_cap.json). Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  "name": "Lead Cap",
+  "texture": "assets/textures/items/lead_cap.png",
+  "rarity": "common",
+  "equip": { "slot": "head", "armor": 2, "set": "lead", "visible": true }
+}

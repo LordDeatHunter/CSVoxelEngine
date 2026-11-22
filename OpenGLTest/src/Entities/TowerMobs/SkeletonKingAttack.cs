@@ -14,4 +14,10 @@ public enum SkeletonKingAttack
 
     /// <summary>The summon: a wave of skeletons rising around the king.</summary>
     Summon,
+
+    /// <summary>The bone eruption (phase 2 on): a line of bones bursting out of the ground toward the target.</summary>
+    Eruption,
+
+    /// <summary>The bone rain (phase 3): marked spots on the roof that bones fall on.</summary>
+    Rain,
 }

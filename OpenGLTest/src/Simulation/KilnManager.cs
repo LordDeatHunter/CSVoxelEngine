@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
-using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Recipes;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Interaction;
@@ -99,6 +97,18 @@ public sealed class KilnManager
         /// while the kiln is lit, so taking the fire away pauses the chunk rather than
         /// restarting it.</summary>
         public float MeltLeft;
+
+        /// <summary>The molten metal a faucet on this smeltery pours (<see cref="Select"/>), 0 for none picked: then
+        /// it pours the metal with the most molten ml (<see cref="PourMaterial"/>).</summary>
+        public byte SelectedMaterial;
+
+        /// <summary>The bake chamber (<see cref="KilnBakeChamber"/>), used when the profile's
+        /// <see cref="KilnProfile.BakeCap"/> is above 0.</summary>
+        public KilnBakeChamber Bake = new();
+
+        /// <summary>The carburizer (<see cref="KilnCarburizer"/>), used when the profile has a
+        /// <see cref="KilnProfile.Carburize"/>.</summary>
+        public KilnCarburizer Carburizer = new();
     }
 
     private readonly Dictionary<(int X, int Y, int Z), KilnState> _kilns = new();
@@ -128,14 +138,18 @@ public sealed class KilnManager
     public void Ensure(Vector3 anchor, int facing, ushort anchorId)
     {
         var key = KeyOf(anchor);
-        if (!_kilns.TryGetValue(key, out var state))
+        var created = !_kilns.TryGetValue(key, out var state);
+        if (created)
         {
             state = new KilnState();
             _kilns[key] = state;
         }
-        state.Facing = facing;
+        state!.Facing = facing;
         state.AnchorId = anchorId;
         state.Profile = ProfileOf(anchorId);
+        // A fresh melt owes a whole chunk's fire: a smeltery never stands a crucible (which restarts it), so without
+        // this a cold one would show its first chunk already melted
+        if (created) state.MeltLeft = state.Profile.MeltSeconds;
     }
 
     /// <summary>The kiln profile of the block <paramref name="anchorId"/>, or
@@ -151,8 +165,8 @@ public sealed class KilnManager
     /// </summary>
     public bool TryAddFuel(Vector3 anchor, Item fuel)
     {
-        if (fuel.FuelSeconds <= 0f) return false;
         if (!_kilns.TryGetValue(KeyOf(anchor), out var state)) return false;
+        if (!StationFuel.Accepts(state.Profile.FuelTag, fuel)) return false;
         if (state.Fuel >= state.Profile.FuelCap) return false;
         if (state.FuelItemId != 0 && state.FuelItemId != fuel.Id) return false;
 
@@ -163,23 +177,51 @@ public sealed class KilnManager
     }
 
     /// <summary>
-    /// Whether a crucible holding <paramref name="contents"/> can take one more charge of
-    /// <paramref name="recipe"/> in a kiln that may (<paramref name="canAlloy"/>) or may not alloy:
-    /// the metal has to mix with what the vessel holds (<see cref="AlloyRules.CanMix"/> over
-    /// <see cref="ContentRegistry.AlloyRecipes"/>: one metal in a plain kiln, the metals of one
-    /// alloy in an alloy kiln) and the charge has to fit inside <paramref name="capacityMl"/>,
-    /// every metal, pending and molten, counted together.
+    /// Whether a vessel holding <paramref name="contents"/> can take one more charge of <paramref name="recipe"/> in a
+    /// kiln that may (<paramref name="canAlloy"/>, a smeltery) or may not alloy: the metal has to mix with what the
+    /// vessel holds (<see cref="AlloyRules.CanMix"/>: one metal in a crucible, any in a smeltery) and the charge has to
+    /// fit inside <paramref name="capacityMl"/>, every metal, pending and molten, counted together.
     /// </summary>
     public static bool CanAccept(CrucibleComponent contents, MeltRecipe recipe, int capacityMl, bool canAlloy) =>
-        AlloyRules.CanMix(contents, recipe.MaterialId, canAlloy, ContentRegistry.AlloyRecipes)
-        && contents.TotalMl + recipe.AmountMl <= capacityMl;
+        AlloyRules.CanMix(contents, recipe.MaterialId, canAlloy) && contents.TotalMl + recipe.AmountMl <= capacityMl
+        && (contents.Holds(recipe.MaterialId) || contents.Metals.Count < CrucibleComponent.MaxMetals);
+
+    /// <summary>Whether this kiln holds metal right now: a crucible stands in it, or it is its own vessel.</summary>
+    public static bool HoldsMetal(KilnState state) => state.HasCrucible || state.Profile.IsVessel;
 
     /// <summary>The metal this kiln's next melt chunk melts, or 0 when nothing may melt
     /// (<see cref="AlloyRules.NextToMelt"/>).</summary>
     public static byte MeltingMaterial(KilnState state) =>
-        state.HasCrucible
-            ? AlloyRules.NextToMelt(state.Contents, state.Profile.CanAlloy, ContentRegistry.AlloyRecipes)
-            : (byte)0;
+        HoldsMetal(state) ? AlloyRules.NextToMelt(state.Contents) : (byte)0;
+
+    /// <summary>The molten metal a faucet on this smeltery pours: the picked one while any of it is molten; with
+    /// nothing picked, the metal with the most molten ml; 0 when a picked metal ran out or nothing is molten.</summary>
+    public static byte PourMaterial(KilnState state)
+    {
+        if (state.SelectedMaterial == 0) return state.Contents.MostMoltenMaterial;
+        return state.Contents.MoltenOf(state.SelectedMaterial) > 0 ? state.SelectedMaterial : (byte)0;
+    }
+
+    /// <summary>Picks the metal a faucet on the smeltery at <paramref name="anchor"/> pours: a metal molten in it, or 0
+    /// to clear the pick. Refused for a kiln that is not its own vessel.</summary>
+    public bool Select(Vector3 anchor, byte materialId)
+    {
+        if (!_kilns.TryGetValue(KeyOf(anchor), out var state) || !state.Profile.IsVessel) return false;
+        if (materialId != 0 && state.Contents.MoltenOf(materialId) <= 0) return false;
+        state.SelectedMaterial = materialId;
+        return true;
+    }
+
+    /// <summary>Takes up to <paramref name="maxMl"/> of molten <paramref name="materialId"/> out of the smeltery at
+    /// <paramref name="anchor"/> (a faucet's pour); returns how much it took, 0 when it holds none or is gone.</summary>
+    public int Drain(Vector3 anchor, byte materialId, int maxMl)
+    {
+        if (maxMl <= 0 || !_kilns.TryGetValue(KeyOf(anchor), out var state) || !state.Profile.IsVessel) return 0;
+        var ml = Math.Min(maxMl, state.Contents.MoltenOf(materialId));
+        if (ml > 0)
+            state.Contents = state.Contents.With(materialId, -ml, 0);
+        return ml;
+    }
 
     /// <summary>Pending ml of the metal currently melting; what one melt chunk is taken from.</summary>
     private static int MeltingPendingMl(KilnState state) => state.Contents.PendingOf(MeltingMaterial(state));
@@ -189,9 +231,10 @@ public sealed class KilnManager
     public static byte PoolMaterial(KilnState state) =>
         state.Contents.MostMoltenMaterial is var molten and not 0 ? molten : MeltingMaterial(state);
 
-    /// <summary>How much the crucible in this kiln holds; 0 when the slot is empty.</summary>
+    /// <summary>How much this kiln's vessel holds: its own <see cref="KilnProfile.VesselMl"/> for a smeltery, else its
+    /// crucible's capacity; 0 when the crucible slot is empty.</summary>
     public static int CrucibleCapacityOf(KilnState state) =>
-        ItemRegistry.TryGet(state.CrucibleItemId)?.CrucibleCapacityMl ?? 0;
+        state.Profile.IsVessel ? state.Profile.VesselMl : ItemRegistry.TryGet(state.CrucibleItemId)?.CrucibleCapacityMl ?? 0;
 
     /// <summary>
     /// How far through the chunk currently melting this kiln is, 0..1 — what makes the rendered
@@ -227,12 +270,58 @@ public sealed class KilnManager
         - MeltProgress01(state) * Math.Min(MeltChunkMl, MeltingPendingMl(state));
 
     /// <summary>
-    /// Milliliters one unit of the last charged input is worth — the size at which the drawn lump
-    /// reads as one whole piece. Falls back to a single melt chunk when no input was recorded, so
-    /// the lump's scale stays finite whatever the vessel remembers.
+    /// The pile of solid charge waiting over the pool, bottom to top, at most <see cref="KilnRenderer.MaxPendingLumps"/>
+    /// pieces (the topmost kept): one stack per metal with pending ml, each piece drawn as an input that melts into that
+    /// metal (<see cref="PendingPieceOf"/>), so a charge of copper, tin and lead shows all three. The metal melting
+    /// now lies on top and its top piece shrinks with <see cref="DisplayPendingMl"/>; every other stack's last piece is
+    /// scaled to its leftover share of a unit, so the pile's volume is the pending charge.
     /// </summary>
-    public static int PendingUnitMl(KilnState state) =>
-        ContentRegistry.MeltRecipeForInput(state.Contents.PendingInputId)?.AmountMl ?? MeltChunkMl;
+    public static List<(ushort ItemId, float Scale)> PendingPile(KilnState state)
+    {
+        var pile = new List<(ushort ItemId, float Scale)>();
+        var melting = MeltingMaterial(state);
+        var others = 0;
+        foreach (var metal in state.Contents.Metals)
+        {
+            if (metal.PendingMl <= 0 || metal.MaterialId == melting) continue;
+            AddStack(pile, state, metal.MaterialId, metal.PendingMl);
+            others += metal.PendingMl;
+        }
+        // The melting metal's share of the drawn charge: all of it but what the other stacks hold
+        if (melting != 0) AddStack(pile, state, melting, DisplayPendingMl(state) - others);
+        if (pile.Count > KilnRenderer.MaxPendingLumps) pile.RemoveRange(0, pile.Count - KilnRenderer.MaxPendingLumps);
+        return pile;
+    }
+
+    private static void AddStack(List<(ushort ItemId, float Scale)> pile, KilnState state, byte material, float pendingMl)
+    {
+        var item = PendingPieceOf(state, material);
+        if (item == 0) return;
+        var (count, lastScale) = KilnRenderer.PendingStack(pendingMl,
+            ContentRegistry.MeltRecipeForInput(item)?.AmountMl ?? MeltChunkMl);
+        for (var i = 0; i < count; i++)
+            pile.Add((item, i == count - 1 ? lastScale : 1f));
+    }
+
+    /// <summary>The item a waiting piece of <paramref name="material"/> is drawn as: the last thing charged in when it
+    /// melts into that metal, else an input that does (a crushed ore first, the lowest id on a tie); 0 when none
+    /// melts into it.</summary>
+    public static ushort PendingPieceOf(KilnState state, byte material)
+    {
+        var last = state.Contents.PendingInputId;
+        if (last != 0 && ContentRegistry.MeltRecipeForInput(last)?.MaterialId == material) return last;
+        ushort best = 0;
+        var bestCrushed = false;
+        foreach (var melt in ContentRegistry.MeltRecipes)
+        {
+            if (melt.MaterialId != material) continue;
+            var crushed = ContentRegistry.CrushRecipes.Exists(c => c.ResultId == melt.InputId);
+            if (best != 0 && (bestCrushed && !crushed || bestCrushed == crushed && melt.InputId > best)) continue;
+            best = melt.InputId;
+            bestCrushed = crushed;
+        }
+        return best;
+    }
 
     /// <summary>
     /// Stands a crucible in the hearth, with whatever the vessel was carrying. Refuses an
@@ -243,7 +332,7 @@ public sealed class KilnManager
     public bool TryPlaceCrucible(Vector3 anchor, ushort itemId, CrucibleComponent contents)
     {
         if (!_kilns.TryGetValue(KeyOf(anchor), out var state)) return false;
-        if (state.HasCrucible) return false;
+        if (state.HasCrucible || state.Profile.IsVessel) return false;
 
         state.HasCrucible = true;
         state.CrucibleItemId = itemId;
@@ -268,20 +357,57 @@ public sealed class KilnManager
     }
 
     /// <summary>
-    /// Charges the crucible with one unit of <paramref name="inputId"/>, as pending metal a fire
-    /// still has to melt. Refuses anything with no melt recipe, a kiln with no crucible, and a
-    /// vessel whose metals the charge may not join (<see cref="CanAccept"/>) or with no room.
+    /// Charges the vessel (the crucible, or a smeltery itself) with one unit of <paramref name="inputId"/>, as pending
+    /// metal a fire still has to melt. Refuses anything with no melt recipe, a kiln holding no vessel, and a vessel
+    /// whose metals the charge may not join (<see cref="CanAccept"/>) or with no room.
     /// Needs no fire — loading is cold work, and so is nothing else: alloying waits for the fire.
     /// </summary>
     public bool TryInsertMelt(Vector3 anchor, ushort inputId)
     {
         var recipe = ContentRegistry.MeltRecipeForInput(inputId);
         if (recipe == null) return false;
-        if (!_kilns.TryGetValue(KeyOf(anchor), out var state) || !state.HasCrucible) return false;
+        if (!_kilns.TryGetValue(KeyOf(anchor), out var state) || !HoldsMetal(state)) return false;
         if (!CanAccept(state.Contents, recipe, CrucibleCapacityOf(state), state.Profile.CanAlloy)) return false;
 
         state.Contents = state.Contents.With(recipe.MaterialId, 0, recipe.AmountMl) with { PendingInputId = inputId };
         return true;
+    }
+
+    /// <summary>Loads one unit of <paramref name="inputId"/> into the kiln's bake chamber (<see cref="KilnBakeChamber.TryLoad"/>
+    /// under the profile's <see cref="KilnProfile.BakeCap"/>). Needs no fire.</summary>
+    public bool TryLoadBake(Vector3 anchor, ushort inputId) =>
+        _kilns.TryGetValue(KeyOf(anchor), out var state) && state.Bake.TryLoad(inputId, state.Profile.BakeCap);
+
+    /// <summary>Hands what the bake chamber finished to <paramref name="output"/>; false when nothing waits.</summary>
+    public bool TryCollectBake(Vector3 anchor, List<ushort> output) =>
+        _kilns.TryGetValue(KeyOf(anchor), out var state) && state.Bake.TryCollect(output);
+
+    /// <summary>Packs one iron bloom or coke into the smeltery's carburizer (<see cref="KilnCarburizer.TryLoad"/>).</summary>
+    public bool TryLoadCarburize(Vector3 anchor, ushort itemId) =>
+        _kilns.TryGetValue(KeyOf(anchor), out var state) && state.Profile.Carburize is { } profile
+        && state.Carburizer.TryLoad(itemId, profile);
+
+    /// <summary>Hands the finished steel blooms to <paramref name="output"/>; false when none wait.</summary>
+    public bool TryCollectCarburized(Vector3 anchor, List<ushort> output) =>
+        _kilns.TryGetValue(KeyOf(anchor), out var state) && state.Profile.Carburize is { } profile
+        && state.Carburizer.TryCollect(output, profile);
+
+    /// <summary>
+    /// A landing on the bellows at <paramref name="bellows"/> after a fall of <paramref name="fallBlocks"/>: every lit
+    /// carburizing smeltery with a tuyere there heats up (<see cref="KilnCarburizer.Press"/>), as a bloomery does. True
+    /// when one did.
+    /// </summary>
+    public bool PressBellows((int X, int Y, int Z) bellows, float fallBlocks)
+    {
+        var pumped = false;
+        foreach (var (key, state) in _kilns)
+        {
+            if (!state.Lit || state.Profile.Carburize is not { } profile) continue;
+            var size = BlockType.ById[state.AnchorId]?.MultiblockSize ?? 2;
+            if (!profile.IsTuyere((bellows.X - key.X, bellows.Y - key.Y, bellows.Z - key.Z), state.Facing, size)) continue;
+            pumped |= state.Carburizer.Press(fallBlocks);
+        }
+        return pumped;
     }
 
     /// <summary>Whether a strike would light this kiln: tracked, unlit and holding fuel.</summary>
@@ -297,6 +423,7 @@ public sealed class KilnManager
         state.Fuel--;
         state.Lit = true;
         state.BurnLeft = state.FuelSeconds;
+        if (state.Profile.Carburize != null) state.Carburizer.Ignite();
         RefreshCells();
         return true;
     }
@@ -312,6 +439,7 @@ public sealed class KilnManager
         _kilns.Remove(key);
         SpawnFuel(state, dropCell, drops);
         SpawnCrucible(state, dropCell, drops);
+        SpawnBake(state, dropCell, drops);
         RefreshCells();
     }
 
@@ -366,8 +494,12 @@ public sealed class KilnManager
                 continue;
             }
 
-            if (state.Lit && state.HasCrucible)
+            if (state.Lit && HoldsMetal(state))
                 Melt(state, deltaTime);
+            if (state.Lit)
+                state.Bake.Tick(deltaTime);
+            if (state.Profile.Carburize is { } carburize)
+                state.Carburizer.Tick(deltaTime, state.Lit, carburize);
 
             if (!state.Lit) continue;
             state.BurnLeft -= deltaTime;
@@ -398,6 +530,7 @@ public sealed class KilnManager
             RevertStructure(chunks, lod, key, state.AnchorId, anchor);
             SpawnFuel(state, anchor, drops);
             SpawnCrucible(state, anchor, drops);
+            SpawnBake(state, anchor, drops);
         }
 
         if (changed)
@@ -406,16 +539,12 @@ public sealed class KilnManager
 
     /// <summary>
     /// One lit kiln's melt step. Runs off the pre-burn <see cref="KilnState.Lit"/> flag, so the
-    /// frame the fuel runs out still melts. An alloy kiln first turns every full set of an alloy's
-    /// parts into the alloy (<see cref="AlloyRules.Resolve"/>), whose charge then melts like any
-    /// other. The timer carries its overshoot, which is what keeps <see cref="MeltProgress01"/>
-    /// continuous across a tick and lets one big dt melt several chunks.
+    /// frame the fuel runs out still melts. A smeltery then turns the full sets of molten parts into
+    /// their alloys (<see cref="AlloyRules.Resolve"/>). The timer carries its overshoot, which is what keeps
+    /// <see cref="MeltProgress01"/> continuous across a tick and lets one big dt melt several chunks.
     /// </summary>
     private static void Melt(KilnState state, float deltaTime)
     {
-        if (state.Profile.CanAlloy)
-            state.Contents = AlloyRules.Resolve(state.Contents, ContentRegistry.AlloyRecipes);
-
         var melting = MeltingMaterial(state);
         if (melting != 0)
         {
@@ -431,6 +560,8 @@ public sealed class KilnManager
         // Nothing left to melt: park a full chunk so the next charge starts from scratch
         if (melting == 0)
             state.MeltLeft = state.Profile.MeltSeconds;
+        if (state.Profile.CanAlloy)
+            state.Contents = AlloyRules.Resolve(state.Contents, ContentRegistry.AlloyRecipes);
     }
 
     /// <summary>
@@ -483,6 +614,19 @@ public sealed class KilnManager
         state.Contents = default;
     }
 
+    /// <summary>Drops a broken kiln's bake chamber and carburizer, unfinished and finished units alike, at
+    /// <paramref name="cell"/>.</summary>
+    private static void SpawnBake(KilnState state, Vector3 cell, DropManager? drops)
+    {
+        if (drops == null) return;
+        var spilled = new List<ushort>();
+        state.Bake.Spill(spilled);
+        if (state.Profile.Carburize is { } carburize)
+            state.Carburizer.Spill(spilled, carburize);
+        foreach (var id in spilled)
+            drops.Spawn(id, cell);
+    }
+
     private void RefreshCells()
     {
         _litCells.Clear();
@@ -499,119 +643,20 @@ public sealed class KilnManager
         }
     }
 
-    /// <summary>Every tracked kiln by content name, for <c>stations.json</c> (at most
-    /// <see cref="StationNetCodec.MaxEntries"/>). A kiln whose anchor block has no save name is
-    /// skipped.</summary>
-    internal List<StationSaveData.KilnData> Capture()
-    {
-        var result = new List<StationSaveData.KilnData>();
-        foreach (var ((x, y, z), state) in _kilns)
-        {
-            if (result.Count >= StationNetCodec.MaxEntries) break;
-            if (SaveNames.NameOf(state.AnchorId) is not { } anchor) continue;
-            result.Add(new StationSaveData.KilnData
-            {
-                Cell = [x, y, z],
-                Anchor = anchor,
-                Facing = state.Facing,
-                Fuel = state.Fuel,
-                FuelItem = SaveNames.NameOf(state.FuelItemId),
-                FuelSeconds = state.FuelSeconds,
-                Lit = state.Lit,
-                BurnLeft = state.BurnLeft,
-                Crucible = state.HasCrucible ? SaveNames.NameOf(state.CrucibleItemId) : null,
-                Contents = state.HasCrucible && !state.Contents.IsEmpty ? CrucibleSaveCodec.Export(state.Contents) : null,
-                MeltLeft = state.MeltLeft,
-            });
-        }
-        return result;
-    }
+    /// <summary>Every tracked kiln by content name, for <c>stations.json</c> (<see cref="KilnSnapshots.Capture"/>).</summary>
+    internal List<StationSaveData.KilnData> Capture() => KilnSnapshots.Capture(_kilns);
 
-    /// <summary>Adds the kilns saved by <see cref="Capture"/> to an empty registry. A kiln whose
-    /// anchor no longer resolves, or whose numbers are out of range, is dropped; a fuel, crucible or
-    /// metal that no longer resolves is dropped alone, and a crucible's amounts are clamped to its
-    /// capacity (<see cref="CrucibleSaveCodec.Import"/>). Returns how many things were dropped.</summary>
+    /// <summary>Adds the kilns saved by <see cref="Capture"/> to an empty registry
+    /// (<see cref="KilnSnapshots.Restore"/>); returns how many things were dropped.</summary>
     internal int Restore(IReadOnlyList<StationSaveData.KilnData>? saved)
     {
-        var skipped = 0;
-        if (saved == null) return 0;
-        foreach (var data in saved.Take(StationNetCodec.MaxEntries))
-        {
-            if (data == null || !StationSaveCodec.TryCell(data.Cell, out var key)
-                || !SaveNames.TryResolve(data.Anchor, out var anchor)
-                || data.Facing is < 0 or > 3 || data.Fuel < 0 || data.Fuel > ProfileOf(anchor).FuelCap
-                || !float.IsFinite(data.FuelSeconds) || !float.IsFinite(data.BurnLeft)
-                || !float.IsFinite(data.MeltLeft))
-            {
-                skipped++;
-                continue;
-            }
-            var state = new KilnState
-            {
-                AnchorId = anchor,
-                Profile = ProfileOf(anchor),
-                Facing = data.Facing,
-                Fuel = data.Fuel,
-                FuelSeconds = data.FuelSeconds,
-                Lit = data.Lit,
-                BurnLeft = data.BurnLeft,
-                MeltLeft = data.MeltLeft,
-            };
-            if (data.Fuel > 0 || data.FuelItem != null)
-            {
-                if (SaveNames.TryResolve(data.FuelItem, out var fuel))
-                    state.FuelItemId = fuel;
-                else
-                {
-                    state.Fuel = 0;
-                    skipped++;
-                }
-            }
-            if (data.Crucible != null)
-            {
-                if (SaveNames.TryResolve(data.Crucible, out var crucible))
-                {
-                    state.HasCrucible = true;
-                    state.CrucibleItemId = crucible;
-                    var dropped = new List<string>();
-                    state.Contents = CrucibleSaveCodec.Import(data.Contents, CrucibleCapacityOf(state), dropped);
-                    skipped += dropped.Count;
-                }
-                else
-                {
-                    skipped++;
-                }
-            }
-            _kilns[key] = state;
-        }
+        var skipped = KilnSnapshots.Restore(saved, _kilns);
         RefreshCells();
         return skipped;
     }
 
-    /// <summary>Writes every tracked kiln (fuel, fire, crucible and melt), for the station
-    /// broadcast (<see cref="StationNetCodec"/>).</summary>
-    internal void WriteNet(PacketWriter writer)
-    {
-        // At most what a client accepts (StationNetCodec.MaxEntries)
-        var leftKilns = Math.Min(_kilns.Count, StationNetCodec.MaxEntries);
-        writer.Write(leftKilns);
-        foreach (var ((x, y, z), state) in _kilns)
-        {
-            if (leftKilns-- == 0) break;
-            StationNetCodec.WriteCell(writer, x, y, z);
-            writer.WriteId(state.AnchorId);
-            writer.Write((byte)state.Facing);
-            writer.Write((byte)state.Fuel);
-            writer.WriteId(state.FuelItemId);
-            writer.Write(state.FuelSeconds);
-            writer.Write(state.Lit);
-            writer.Write(state.BurnLeft);
-            writer.Write(state.HasCrucible);
-            writer.WriteId(state.CrucibleItemId);
-            StationNetCodec.WriteCrucible(writer, state.Contents);
-            writer.Write(state.MeltLeft);
-        }
-    }
+    /// <summary>Writes every tracked kiln for the station broadcast (<see cref="KilnSnapshots.Write"/>).</summary>
+    internal void WriteNet(PacketWriter writer) => KilnSnapshots.Write(writer, _kilns);
 
     /// <summary>
     /// Replaces the tracked kilns with a snapshot written by <see cref="WriteNet"/>: a multiplayer
@@ -620,31 +665,7 @@ public sealed class KilnManager
     /// </summary>
     internal void ReadNet(PacketReader reader)
     {
-        _kilns.Clear();
-        var count = StationNetCodec.ReadCount(reader);
-        for (var i = 0; i < count; i++)
-        {
-            var key = StationNetCodec.ReadCell(reader);
-            var state = new KilnState
-            {
-                AnchorId = BlockTables.RequireAssigned(reader.ReadId()),
-                Facing = reader.ReadByte(),
-                Fuel = reader.ReadByte(),
-                FuelItemId = BlockTables.RequireAssigned(reader.ReadId()),
-                FuelSeconds = StationNetCodec.ReadFinite(reader),
-                Lit = reader.ReadBool(),
-                BurnLeft = StationNetCodec.ReadFinite(reader),
-                HasCrucible = reader.ReadBool(),
-                CrucibleItemId = BlockTables.RequireAssigned(reader.ReadId()),
-            };
-            state.Contents = StationNetCodec.ReadCrucible(reader);
-            BlockTables.RequireAssigned(state.Contents.PendingInputId);
-            state.MeltLeft = StationNetCodec.ReadFinite(reader);
-            state.Profile = ProfileOf(state.AnchorId);
-            if (state.Facing > 3 || state.Fuel > state.Profile.FuelCap)
-                throw new System.IO.InvalidDataException("kiln snapshot out of range");
-            _kilns[key] = state;
-        }
+        KilnSnapshots.Read(reader, _kilns);
         RefreshCells();
     }
 }

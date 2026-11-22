@@ -56,25 +56,10 @@ public sealed class WildlifeTests
         new Vector2(a.X - b.X, a.Z - b.Z).Length();
 
     // A stone floor three chunks on a side around the origin chunk.
-    private static ChunkManager WideFloor()
-    {
-        var chunks = new ChunkManager(null!);
-        var stone = ContentRegistry.RequireBlock("stone").Id;
-        for (var cx = -1; cx <= 1; cx++)
-        for (var cz = -1; cz <= 1; cz++)
-        {
-            var chunk = new Chunk(null!, new Vector3(cx, 0, cz), generateBlockData: false) { IsBlockDataReady = true };
-            chunks.Chunks[new Vector3(cx, 0, cz)] = chunk;
-            for (var x = 0; x < Chunk.Size; x++)
-            for (var z = 0; z < Chunk.Size; z++)
-                chunk.SetBlockRaw(x, 0, z, stone, 0);
-        }
-        return chunks;
-    }
+    private static ChunkManager WideFloor() => MobTestWorld.WideFloor(ContentRegistry.RequireBlock("stone").Id);
 
-    // Proposed crow-only support fixture. A 3x3 chunk halo covers the current ground and
-    // Crow.ChoosePerchSpot's 14-block search before each manager step. A flyer moving at
-    // at most its 14-block/s swoop speed crosses at most one chunk per axis in a 1/60-s step.
+    // The 3x3 stone-floor halo keeps a wandering flyer over land and covers a crow's
+    // 14-block perch search. One 1/60-s step crosses at most one chunk per axis.
     private sealed class FlyerFloorSupport(ChunkManager chunks, FlyingAnimal flyer, float maxSeconds)
     {
         private readonly ushort _stone = ContentRegistry.RequireBlock("stone").Id;

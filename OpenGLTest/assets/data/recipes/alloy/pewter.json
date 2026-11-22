@@ -1,0 +1,8 @@
+{
+  // Pewter: 600 ml tin + 200 ml lead = 800 ml in the alloy furnace (the smeltery).
+  "result": "pewter",
+  "parts": [
+    { "fluid": "tin", "ml": 600 },
+    { "fluid": "lead", "ml": 200 }
+  ]
+}

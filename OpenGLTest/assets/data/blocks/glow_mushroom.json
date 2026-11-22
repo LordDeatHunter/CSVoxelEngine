@@ -5,6 +5,7 @@
   // committed art.
   "name": "Glow Mushroom",
   "model": { "parent": "block/cross", "textures": { "cross": "glow_mushroom" } },
+  "emissive": 1.5,
   "hardness": 0,
   "solid": false,
   "occludes": false,

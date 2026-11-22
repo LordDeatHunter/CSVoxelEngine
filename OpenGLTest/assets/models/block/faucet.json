@@ -1,0 +1,32 @@
+{
+  // A smeltery's faucet: a fire-brick channel running from the back of the cell (against the alloy furnace) to its
+  // middle, where a square spout turns down. Authored with the back on south (+Z) and the spout's mouth centered, so
+  // the stream (CastingRenderer.FaucetSpoutY, the spout's underside) falls onto the middle of the mold below for every
+  // facing. Placeholder tile (fire brick tile reused).
+  "textures": { "t": "faucet", "particle": "#t" },
+  "elements": [
+    {
+      "from": [5, 8, 6],
+      "to": [11, 11, 16],
+      "faces": {
+        "down": { "texture": "#t" },
+        "up": { "texture": "#t" },
+        "north": { "texture": "#t" },
+        "south": { "texture": "#t", "cullface": "south" },
+        "west": { "texture": "#t" },
+        "east": { "texture": "#t" }
+      }
+    },
+    {
+      "from": [6, 4, 6],
+      "to": [10, 8, 10],
+      "faces": {
+        "down": { "texture": "#t" },
+        "north": { "texture": "#t" },
+        "south": { "texture": "#t" },
+        "west": { "texture": "#t" },
+        "east": { "texture": "#t" }
+      }
+    }
+  ]
+}

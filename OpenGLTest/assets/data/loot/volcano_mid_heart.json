@@ -1,0 +1,8 @@
+{
+  // The one volcanic chest per volcano that guarantees the boss's summoning item (VolcanoDungeons.HeartChest): the
+  // volcano_mid table plus an ember heart.
+  "pools": [
+    { "rolls": 1, "entries": [ { "table": "volcano_mid" } ] },
+    { "rolls": 1, "entries": [ { "item": "item/ember_heart" } ] }
+  ]
+}

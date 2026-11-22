@@ -23,6 +23,7 @@ public static class WildlifeConfig
 
     // How likely each species is among the ones a column may spawn (relative weights)
     public const float DeerSpawnWeight = 5f;
+    public const float ScorchbackSpawnWeight = 1f;
     public const float BoarSpawnWeight = 3f;
     // The dire boar is the rare one: a lone miniboss among many herds
     public const float DireBoarSpawnWeight = 0.25f;
@@ -49,6 +50,22 @@ public static class WildlifeConfig
     public const float FlyerPerchSearchRadiusBlocks = 14f;
     public const float FlyerPerchSeekSeconds = 10f;
 
+    // --- Sleep (AnimalSleep, Animal.TickSleep) ---
+    // A species whose model has a sleep clip sleeps at night. Each animal rolls its own bedtime in
+    // SleepNightFactorMin..Max of DayCycle.NightFactor, so a herd lies down one by one through the dusk, and
+    // gets up once the night has thinned SleepWakeHysteresis below it. A player a hit could hurt within
+    // SleepWakeRangeBlocks wakes it (a sneaking one only within SleepSneakWakeFactor of that), as does any
+    // blow; startled awake it stays up SleepRestlessSeconds. It lies down over SleepSettleSeconds and is
+    // back on its feet in SleepRiseSeconds.
+    public const float SleepNightFactorMin = 0.6f;
+    public const float SleepNightFactorMax = 0.95f;
+    public const float SleepWakeHysteresis = 0.15f;
+    public const float SleepWakeRangeBlocks = 4.5f;
+    public const float SleepSneakWakeFactor = 0.4f;
+    public const float SleepRestlessSeconds = 12f;
+    public const float SleepSettleSeconds = 1.4f;
+    public const float SleepRiseSeconds = 0.45f;
+
     // --- Gaits (Animal.ChooseGait) ---
     // A walker breaks into its run clip above RunGaitFraction of the way from its walk speed to its run
     // speed, and drops back to the walk below RunGaitFallFraction of it, so it never flickers at the edge.
@@ -73,6 +90,42 @@ public static class WildlifeConfig
     public const float DeerFleeVeerDegrees = 35f;
     public const float DeerGrazeMinSeconds = 7f;
     public const float DeerGrazeMaxSeconds = 18f;
+
+    // --- Scorchback (Scorchback) ---
+    // The Charred province's plated beast minds its own business (basking every ScorchbackBaskMin..MaxSeconds)
+    // until it is hurt. Then it curls into a ball for ScorchbackAngerSeconds past its last sight of its attacker:
+    // a ball takes ScorchbackCurledDamageFactor of a blow and rolls at ScorchbackRollSpeed (faster than a player
+    // runs, slower than a sprint), bouncing off what it rolls into with ScorchbackRollRestitution of its speed.
+    // Within ScorchbackLaunchRangeBlocks it winds up and throws itself at the target, at most every
+    // ScorchbackLaunchCooldownSeconds: up at ScorchbackLaunchLift and forward at the speed that lands on the
+    // target, within ScorchbackLaunchMinSpeed..ScorchbackLaunchSpeed. The lunge keeps ScorchbackLaunchRestitution
+    // of its speed at each bounce and ends after ScorchbackLaunchMaxBounces bounces, ScorchbackLaunchSeconds, or
+    // once it rolls slower than ScorchbackLaunchEndSpeed; only the lunge hurts, ScorchbackRamDamage to each body
+    // it touches. At ScorchbackFleeHealthFraction of its health or less it rolls away instead of lunging.
+    public const float ScorchbackHeight = 1.7f;
+    public const float ScorchbackHalfExtent = 0.8f;
+    public const float ScorchbackWalkSpeed = 1.6f;
+    public const float ScorchbackJumpSpeed = 8.5f;
+    public const float ScorchbackShoveSpeed = 0.5f;
+    public const float ScorchbackAngerSeconds = 12f;
+    public const float ScorchbackCurledDamageFactor = 0.35f;
+    public const float ScorchbackFleeHealthFraction = 0.3f;
+    public const float ScorchbackRollSpeed = 9f;
+    public const float ScorchbackRollRestitution = 0.25f;
+    public const float ScorchbackLaunchRangeBlocks = 11f;
+    public const float ScorchbackLaunchCooldownSeconds = 2.5f;
+    public const float ScorchbackLaunchLift = 8f;
+    public const float ScorchbackLaunchMinSpeed = 7f;
+    public const float ScorchbackLaunchSpeed = 18f;
+    public const float ScorchbackLaunchRestitution = 0.62f;
+    public const int ScorchbackLaunchMaxBounces = 4;
+    public const float ScorchbackLaunchSeconds = 3f;
+    public const float ScorchbackLaunchEndSpeed = 2.5f;
+    public const int ScorchbackRamDamage = 22;
+    public const float ScorchbackKnockbackSpeed = 12f;
+    public const float ScorchbackKnockbackLift = 6f;
+    public const float ScorchbackBaskMinSeconds = 10f;
+    public const float ScorchbackBaskMaxSeconds = 24f;
 
     // --- Boar and dire boar (Boar) ---
     // A boar minds its own rooting (every BoarRootMin..MaxSeconds) until it is hurt, or a player stands
@@ -200,11 +253,58 @@ public static class WildlifeConfig
     public const float BloomTriggerRadiusBlocks = 4f;
     public const float BloomBurstRadiusBlocks = 3.5f;
     public const float BloomBurstHeightBlocks = 2f;
-    public const int BloomBurstDamage = 3;
+    public const int BloomBurstDamage = 6;
     public const float BloomSpewCooldownSeconds = 6f;
-    public const float BloomCloudSeconds = 8f;
+    public const float BloomCloudSeconds = 12f;
     public const float BloomCloudPulseSeconds = 1f;
     public const float BloomCloseDelaySeconds = 4f;
+
+    // --- Jungle stalker (JungleStalker, plans/PROGRESSION.md PR-11) ---
+    // A big cat that hunts whoever comes within StalkerNoticeRangeBlocks: it creeps up hidden (no health bar until it
+    // is revealed: hurt, or after its first pounce), and from StalkerPounceMinBlocks..StalkerPounceRangeBlocks with a
+    // clear line crouches for StalkerCrouchSeconds (the tell), then leaps at StalkerPounceSpeed and strikes on landing
+    // for StalkerPounceDamage within StalkerStrikeReach, then backs off for StalkerRetreatSeconds before it stalks again.
+    public const float StalkerSpawnWeight = 1.6f;
+    public const float StalkerHeight = 1.3f;
+    public const float StalkerHalfExtent = 0.6f;
+    public const float StalkerShoveSpeed = 2f;
+    public const float StalkerWalkSpeed = 2.4f;
+    public const float StalkerRunSpeed = 6f;
+    public const float StalkerJumpSpeed = 8f;
+    public const float StalkerNoticeRangeBlocks = 16f;
+    public const float StalkerPounceRangeBlocks = 8f;
+    public const float StalkerPounceMinBlocks = 2.5f;
+    public const float StalkerCrouchSeconds = 0.6f;
+    public const float StalkerPounceSpeed = 11f;
+    public const float StalkerPounceLift = 5f;
+    public const float StalkerStrikeReach = 2.4f;
+    public const int StalkerPounceDamage = 24;
+    public const float StalkerKnockbackSpeed = 6f;
+    public const float StalkerKnockbackLift = 2f;
+    public const float StalkerRetreatSeconds = 3f;
+    public const float StalkerPounceCooldownSeconds = 5f;
+
+    // --- Venom spitter (VenomSpitter, plans/PROGRESSION.md PR-11) ---
+    // A poison toad that keeps its distance: closer than SpitterKeepAwayBlocks it hops away, farther than
+    // SpitterSpitRangeBlocks it hops in, and between them it spits a venom glob (SpitterGlobSpeed, SpitterGlobDamage and
+    // venom on a hit) every SpitterSpitCooldownSeconds. A glob that splats on the ground leaves a puddle that poisons
+    // whoever stands within SpitterPuddleRadius every SpitterPuddlePulseSeconds for SpitterPuddleSeconds.
+    public const float SpitterSpawnWeight = 2f;
+    public const float SpitterHeight = 0.8f;
+    public const float SpitterHalfExtent = 0.5f;
+    public const float SpitterShoveSpeed = 2.5f;
+    public const float SpitterWalkSpeed = 2.6f;
+    public const float SpitterJumpSpeed = 7f;
+    public const float SpitterNoticeRangeBlocks = 14f;
+    public const float SpitterKeepAwayBlocks = 5f;
+    public const float SpitterSpitRangeBlocks = 12f;
+    public const float SpitterSpitCooldownSeconds = 2.6f;
+    public const float SpitterGlobSpeed = 13f;
+    public const int SpitterGlobDamage = 10;
+    public const float SpitterPuddleRadius = 1.6f;
+    public const float SpitterPuddleHeight = 1.5f;
+    public const float SpitterPuddleSeconds = 6f;
+    public const float SpitterPuddlePulseSeconds = 1f;
 
     // --- Giant centipede (Centipede) ---
     // A long hunter: a player within CentipedeNoticeRangeBlocks is prey, run down at CentipedeWalkSpeed and bitten
@@ -217,7 +317,7 @@ public static class WildlifeConfig
     public const float CentipedeWalkSpeed = 3.6f;
     public const float CentipedeNoticeRangeBlocks = 14f;
     public const float CentipedeBiteReach = 1.8f;
-    public const int CentipedeBiteDamage = 9;
+    public const int CentipedeBiteDamage = 16;
     public const float CentipedeBiteCooldownSeconds = 1.8f;
     public const float CentipedeKnockbackSpeed = 4f;
     public const float CentipedeKnockbackLift = 1.5f;

@@ -11,8 +11,8 @@ using VoxelEngine.UI;
 namespace VoxelEngine.Rendering.ScreenSpace;
 
 /// <summary>
-/// The full-screen passes over the HDR scene: the tonemap resolve into the default framebuffer,
-/// the screen-space contact AO, the underwater sun shafts, the godrays and the sun dazzle. Owns their five
+/// The full-screen passes over the HDR scene: the bloom, the tonemap resolve into the default framebuffer,
+/// the screen-space contact AO, the underwater sun shafts, the godrays and the sun dazzle. Owns their six
 /// renderers (built in its constructor, which <see cref="RenderManager"/> runs from LoadResources,
 /// and freed by <see cref="Dispose"/> at the same point of RenderManager's teardown); the targets,
 /// the texture units and the frame's light are read live through the owner. Render thread only.
@@ -36,6 +36,8 @@ internal sealed class ScreenPasses : IDisposable
     // The frame's resolve pass: tonemaps the HDR scene target into the default framebuffer at
     // the end of WorldRenderer.Render, before the UI (RenderPostProcess). Built by the constructor.
     private PostProcessRenderer? _post;
+    // The bloom chain over the glow buffer (RenderBloom). Built by the constructor.
+    private BloomRenderer? _bloom;
     private ContactAoRenderer? _contactAo;
 
     private FrameLighting Lighting => _owner.Lighting;
@@ -47,10 +49,25 @@ internal sealed class ScreenPasses : IDisposable
         _gl = gl;
         _owner = owner;
         _post = new PostProcessRenderer(gl);
+        _bloom = new BloomRenderer(gl);
         _contactAo = new ContactAoRenderer(gl);
         _rays = new UnderwaterRaysRenderer(gl);
         _godrays = new GodraysRenderer(gl, RenderManager.CloudShadowUnit);
         _dazzle = new SunDazzleRenderer(gl);
+    }
+
+    /// <summary>
+    /// Bloom (<see cref="BloomRenderer"/>): blurs the glow buffer the emissive texels wrote and adds it
+    /// onto the HDR scene color through the color-only framebuffer, just before the tonemap. Skipped
+    /// with the Bloom setting at 0, when the world passes left the glow buffer unwritten too.
+    /// </summary>
+    internal void RenderBloom()
+    {
+        if (_bloom == null || Targets.HdrColorOnlyFbo == 0 || GameSettings.Bloom <= 0f) return;
+        _bloom.Render(Targets.GlowTex, Targets.HdrColorOnlyFbo, Targets.ViewportSize, GameSettings.Bloom);
+        // The chain bound its sources on unit 0 behind the cache's back
+        Units.InvalidateTextureUnits();
+        Targets.BindSceneTarget();
     }
 
     /// <summary>
@@ -235,7 +252,7 @@ internal sealed class ScreenPasses : IDisposable
         return true;
     }
 
-    /// <summary>Frees the five renderers, in the order RenderManager.Dispose always freed them.</summary>
+    /// <summary>Frees the six renderers, in the order RenderManager.Dispose always freed them.</summary>
     public void Dispose()
     {
         _post?.Dispose();
@@ -243,5 +260,6 @@ internal sealed class ScreenPasses : IDisposable
         _rays?.Dispose();
         _godrays?.Dispose();
         _dazzle?.Dispose();
+        _bloom?.Dispose();
     }
 }

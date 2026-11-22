@@ -333,8 +333,34 @@ public static class NetFraming
     /// client would draw it lying on a floor.
     /// 69: complete compact tree instances/material/tint/source masks and bounded multipart LOD
     /// regions with per-client completion credit (it also carries 67's crawler posture). It skips 68 and
-    /// rejects it: the separate PR15 68 has a different payload meaning and is not part of this branch.</summary>
-    public const int ProtocolVersion = 69;
+    /// rejects it: the separate PR15 68 has a different payload meaning and is not part of this branch.
+    /// 70: the <see cref="NetEntityKind.Scorchback"/> in <see cref="NetMessage.EntityList"/>; its posture byte is its
+    /// stance (<c>Scorchback.Stance</c>: standing, curled, winding up or launched). An older client would not draw it.
+    /// 71: the volcano dungeon's <see cref="NetEntityKind.CinderKnight"/> and <see cref="NetEntityKind.Ashcaller"/> in
+    /// <see cref="NetMessage.EntityList"/>, their depth tier in the item byte like the cave mobs'. An older client would
+    /// not draw them.
+    /// 72: the volcano dungeon's first boss, the Magma Tyrant (kind 74, since retired), in
+    /// <see cref="NetMessage.EntityList"/>.
+    /// 73: the volcano dungeon's boss is the <see cref="NetEntityKind.MagmaElemental"/> (kind 75; 74 is no longer sent), its
+    /// emerges and melts counted with its attacks in the ammo field, so a mirror knows from the count whether it is down.
+    /// An older client would not draw it.
+    /// 74: every airborne projectile (mobs' missiles, players' throws, shrapnel) is a <see cref="NetEntityKind.Projectile"/>
+    /// in <see cref="NetMessage.EntityList"/>, its thrower's id in the ammo field. An older client would not draw them.
+    /// 75: the top bit of the posture byte of a wild animal that sleeps (<c>Animal.NetPosture</c>) says it is asleep;
+    /// an older client would leave it standing.
+    /// 76: a kiln's bake chamber (input, count, timer, waiting result and count) at the end of each kiln record of
+    /// <see cref="NetMessage.StationState"/>.
+    /// 77: the alloy furnace is a smeltery: each kiln record carries its picked pour metal before the bake chamber, each
+    /// cast record whether a faucet pours it, and <see cref="NetIntentKind.SelectMetal"/> picks a smeltery's metal.
+    /// 78: each kiln record ends with its carburizer (blooms, coke, finished steel blooms, progress, heat).
+    /// 79: the Skeleton King has five attack variants (slam, volley, summon, eruption, rain), so its attack count's
+    /// remainder names one of five; an older client would play the wrong clip.
+    /// 80: the sandworm's spit phase (<see cref="Entities.Sandworms.SandwormPhase.Spit"/>) in its phase field.
+    /// 81: the jungle stalker and the venom spitter (<see cref="NetEntityKind.JungleStalker"/>,
+    /// <see cref="NetEntityKind.VenomSpitter"/>) in <see cref="NetMessage.EntityList"/>; an older client would not draw them.
+    /// 82: every <see cref="NetMessage.EntityList"/> entry ends with a mob's regional danger byte
+    /// (<see cref="Entities.RegionDanger.Pack"/>: tier and elite trait).</summary>
+    public const int ProtocolVersion = 82;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

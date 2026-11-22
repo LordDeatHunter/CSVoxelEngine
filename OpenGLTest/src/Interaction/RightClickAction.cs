@@ -172,6 +172,8 @@ internal sealed class RightClickAction
                                                   || Interactions.TryKilnInteract(maxDistance, player) || Interactions.TryBloomeryInteract(maxDistance, player)
                                                   || Interactions.TryWorkStationInteract(maxDistance, player) || Interactions.TryVatInteract(maxDistance, player)
                                                   || Interactions.TryCastInteract(maxDistance, player)
+                                                  || Interactions.Smeltery.TryFaucet(maxDistance, player)
+                                                  || Interactions.Quench.TryQuench(maxDistance, player)
                                                   || Interactions.TryStandCrucible(maxDistance, player)
                                                   || Interactions.TryConvertMultiblockByHand(maxDistance, player)
                                                   || Interactions.TryToggleOpenable(maxDistance, player))
@@ -205,6 +207,13 @@ internal sealed class RightClickAction
         {
             LastForgeCell = forgeCell;
             outcome = RightClickOutcome.Forge;
+            return true;
+        }
+        // An empty hand on a smeltery claims it the same way: the local player opens its metal list
+        if (Interactions.Smeltery.TryOpenMetalList(maxDistance, player, out var metalCell))
+        {
+            LastMetalListCell = metalCell;
+            outcome = RightClickOutcome.MetalList;
             return true;
         }
         // A tower altar claims it too: the authoritative world begins the ritual (singleplayer, or a server replaying a
@@ -253,6 +262,9 @@ internal sealed class RightClickAction
 
     /// <summary>The cell of the work station the newest <see cref="RightClickOutcome.Forge"/> claim named.</summary>
     internal System.Numerics.Vector3 LastForgeCell { get; private set; }
+
+    /// <summary>The smeltery cell the newest <see cref="RightClickOutcome.MetalList"/> claim named.</summary>
+    internal System.Numerics.Vector3 LastMetalListCell { get; private set; }
 
     /// <summary>The cell of the altar the newest <see cref="RightClickOutcome.Altar"/> claim named.</summary>
     internal System.Numerics.Vector3 LastAltarCell { get; private set; }

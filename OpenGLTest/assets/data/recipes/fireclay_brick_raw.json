@@ -1,0 +1,8 @@
+{
+  // Two fireclay balls pressed into two raw fire bricks, which a kiln's bake chamber fires.
+  "result": "item/fireclay_brick_raw",
+  "count": 2,
+  "ingredients": [
+    { "item": "item/fireclay_ball", "count": 2 }
+  ]
+}

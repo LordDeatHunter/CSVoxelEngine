@@ -1,0 +1,8 @@
+{
+  // Electrum Ring: a full-metal ring, cast in the ring mold (recipes/cast/electrum_ring.json). Worn in an accessory slot,
+  // and the metal part of what is made of electrum. Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  "name": "Electrum Ring",
+  "texture": "assets/textures/items/electrum_ring.png",
+  "rarity": "common",
+  "equip": { "slot": "accessory", "armor": 1, "visible": false }
+}

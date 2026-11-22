@@ -54,6 +54,9 @@ public static class WildlifeSpawnRules
             AnywhereBiomes: [Biome.Jungle]),
         new(WildlifeKind.CorpseBloom, WildlifeConfig.BloomSpawnWeight, [Biome.Jungle]),
         new(WildlifeKind.Centipede, WildlifeConfig.CentipedeSpawnWeight, [Biome.Jungle]),
+        new(WildlifeKind.JungleStalker, WildlifeConfig.StalkerSpawnWeight, [Biome.Jungle]),
+        new(WildlifeKind.VenomSpitter, WildlifeConfig.SpitterSpawnWeight, [Biome.Jungle]),
+        new(WildlifeKind.Scorchback, WildlifeConfig.ScorchbackSpawnWeight, [Biome.Charred]),
     ];
 
     /// <summary>Every sea species rule.</summary>

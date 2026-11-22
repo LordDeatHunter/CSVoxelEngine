@@ -1,0 +1,8 @@
+{
+  // A magmasteel gloves, hammered out of magmasteel ingots on the anvil.
+  "input": "item/magmasteel_ingot",
+  "inputCount": 4,
+  "result": "item/magmasteel_gloves",
+  "count": 1,
+  "hits": 6
+}

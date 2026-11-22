@@ -71,13 +71,13 @@ public sealed class VolcanoFrozenDeepNormalPlanDiagnostic(ITestOutputHelper outp
                 var kind = VolcanoShape.Classify(site, wx, wy, wz, height);
                 if (kind == VolcanoCell.None) continue;
                 owned++;
-                var expected = kind == VolcanoCell.Lava ? lava
-                    : kind == VolcanoCell.Air ? BlockType.Air : lining;
+                var expected = VolcanoStamp.BlockOf(kind);
                 Assert.Equal(expected, normal.GetLocalBlock(lx, ly, lz));
                 Assert.Equal(expected, probe.GetLocalBlock(lx, ly, lz));
                 var i = Chunk.Idx(lx, ly, lz);
-                Assert.Equal((byte)0, normal.StateArray is null ? (byte)0 : normal.StateArray[i]);
-                Assert.Equal((byte)0, probe.StateArray is null ? (byte)0 : probe.StateArray[i]);
+                var expectedState = kind == VolcanoCell.Chest ? VolcanoShaft.ChestStateAt(site, wx, wy, wz) : (byte)0;
+                Assert.Equal(expectedState, normal.StateArray is null ? (byte)0 : normal.StateArray[i]);
+                Assert.Equal(expectedState, probe.StateArray is null ? (byte)0 : probe.StateArray[i]);
             }
 
             foreach (var i in normal.FluidFrontier ?? [])
@@ -93,12 +93,13 @@ public sealed class VolcanoFrozenDeepNormalPlanDiagnostic(ITestOutputHelper outp
 
             var ax = site.Deep.AxisX;
             var az = site.Deep.AxisZ;
+            // The platform's lava opening on the axis, the ring round it on a floor under both, open air over them.
             AssertAnchor(normal, probe, ax, -214, az, lava);
             AssertAnchor(normal, probe, ax - 1, -214, az, lava);
             AssertAnchor(normal, probe, ax - 2, -214, az - 2, lava);
-            AssertAnchor(normal, probe, ax - 5, -209, az, lining);
-            AssertAnchor(normal, probe, ax - 13, -213, az, BlockType.Air);
-            AssertAnchor(normal, probe, ax - 13, -214, az, lava);
+            AssertAnchor(normal, probe, ax - 5, -214, az, lining);
+            AssertAnchor(normal, probe, ax, -215, az, lining);
+            AssertAnchor(normal, probe, ax - 5, -209, az, BlockType.Air);
             Assert.Equal(Chunk.BlockCount, checkedCells);
             Assert.True(owned > 0);
             // A cache miss records a real Plan invocation, not its hashed admission or flood result.

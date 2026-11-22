@@ -69,6 +69,7 @@ internal sealed class MobPasses : IDisposable
         [Hellbrute.EntityName, Cinderwitch.EntityName, Galeraptor.EntityName, Cloudgolem.EntityName, Skeleton.EntityName,
             Skeleton.WarriorEntityName, SkeletonKing.EntityName, Shardling.EntityName, Sporeling.EntityName,
             Magmaborn.EntityName, Spider.EntityName, Spider.BroodmotherEntityName, Scorpion.EntityName,
+            CinderKnight.EntityName, Ashcaller.EntityName, MagmaElemental.EntityName,
             .. WildlifeSpecies.Names];
 
     internal MobPasses(GL gl, RenderManager owner)
@@ -348,10 +349,18 @@ internal sealed class MobPasses : IDisposable
 
     // The uStatusTint value of one mob: its first tinted active effect's linear color at the
     // configured mix weight, or zero (no tint) when none of its effects carries a tint.
-    private static Vector4 StatusTintOf(Mob mob) =>
-        mob.Effects.TryGetTint(out var tint)
-            ? new Vector4(tint, StatusEffectConfig.MobTintStrength)
-            : Vector4.Zero;
+    // An elite with no tinted effect wears its trait's tint (iron for armored, pale for swift, green for venomous)
+    private static Vector4 StatusTintOf(Mob mob)
+    {
+        if (mob.Effects.TryGetTint(out var tint)) return new Vector4(tint, StatusEffectConfig.MobTintStrength);
+        return mob.Elite switch
+        {
+            EliteTrait.Armored => new Vector4(StatusEffectConfig.EliteArmoredTint, StatusEffectConfig.EliteTintStrength),
+            EliteTrait.Swift => new Vector4(StatusEffectConfig.EliteSwiftTint, StatusEffectConfig.EliteTintStrength),
+            EliteTrait.Venomous => new Vector4(StatusEffectConfig.EliteVenomousTint, StatusEffectConfig.EliteTintStrength),
+            _ => Vector4.Zero,
+        };
+    }
 
     /// <summary>Frees the slime mesh and skin, then every rig's part meshes and skin.</summary>
     public void Dispose()

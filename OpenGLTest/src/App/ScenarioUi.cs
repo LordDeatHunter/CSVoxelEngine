@@ -4,6 +4,7 @@ using VoxelEngine.Content.Quests;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Interaction;
 using VoxelEngine.Magic;
+using VoxelEngine.Simulation.Chests;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.VisualTest;
 
@@ -124,7 +125,8 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, SpellBuilderInp
     {
         var world = RequirePlaying("chest");
         panelInput.Chest.Open(world, new Vector3(x, y, z));
-        if (!panelInput.Chest.IsOpen)
+        // A locked chest refusing a keyless player is an answer too (its toast and rattle show it), not a bad step
+        if (!panelInput.Chest.IsOpen && !ChestAccess.IsLocked(world.Chests, world.GetChunkManager(), x, y, z, out _))
             throw new InvalidOperationException($"({x}, {y}, {z}) is not a chest in reach.");
     }
 
@@ -196,9 +198,12 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, SpellBuilderInp
                     throw new InvalidOperationException("opening a work station's recipes needs its tool in hand (give and select one first).");
                 forgeInput.Open(world, cell!.Value);
                 break;
+            case "metals":
+                forgeInput.OpenMetals(world, cell!.Value);
+                break;
             case "pick":
                 if (!forgeInput.Pick(card))
-                    throw new InvalidOperationException($"Forge card {card + 1} is not listed ({forgeInput.View.Recipes.Count} cards).");
+                    throw new InvalidOperationException($"Forge card {card + 1} is not listed ({forgeInput.View.CardCount} cards).");
                 break;
             case "close":
                 forgeInput.Close();
@@ -208,6 +213,8 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, SpellBuilderInp
         forgeInput.Update(world);
         if (action == "open" && !forgeInput.IsOpen)
             throw new InvalidOperationException($"{cell} is not a work station with a stack in reach.");
+        if (action == "metals" && !forgeInput.IsOpen)
+            throw new InvalidOperationException($"{cell} is not a smeltery in reach (the metal list needs an empty hand).");
     }
 
     // The work station profile of the block at the cell, null when it is none

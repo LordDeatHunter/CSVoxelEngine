@@ -8,7 +8,7 @@ using VoxelEngine.Data;
 
 namespace VoxelEngine.Content.Recipes;
 
-/// <summary>Loads <c>data/recipes</c> (crafting), <c>recipes/cook</c>, <c>recipes/crush</c>, <c>data/molten</c>, <c>recipes/melt</c>, <c>recipes/cast</c>, <c>recipes/alloy</c> and <c>recipes/forge</c> into the compiled lists <see cref="ContentRegistry"/> serves; a missing folder is no recipes.</summary>
+/// <summary>Loads <c>data/recipes</c> (crafting), <c>recipes/cook</c>, <c>recipes/bake</c>, <c>recipes/crush</c>, <c>recipes/quench</c>, <c>data/molten</c>, <c>recipes/melt</c>, <c>recipes/cast</c>, <c>recipes/alloy</c> and <c>recipes/forge</c> into the compiled lists <see cref="ContentRegistry"/> serves; a missing folder is no recipes.</summary>
 internal static class RecipeLoader
 {
     internal static void LoadRecipes(string folder)
@@ -18,18 +18,22 @@ internal static class RecipeLoader
             ContentRegistry.Recipes.Add(CompileRecipe(name, ContentFiles.ReadJson<RecipeDefinition>(path), path));
     }
 
-    internal static void LoadCookRecipes(string folder)
+    /// <summary>Loads campfire (<c>recipes/cook</c>) or kiln bake (<c>recipes/bake</c>) recipes, which share one schema,
+    /// into <paramref name="target"/>; <paramref name="kind"/> names them in errors.</summary>
+    internal static void LoadCookRecipes(string folder, List<CookRecipe> target, string kind)
     {
         if (!Directory.Exists(folder)) return;
         foreach (var (name, path) in ContentFiles.JsonFilesIn(folder))
-            ContentRegistry.CookRecipes.Add(CompileCookRecipe(name, ContentFiles.ReadJson<CookRecipeDefinition>(path), path));
+            target.Add(CompileCookRecipe(name, ContentFiles.ReadJson<CookRecipeDefinition>(path), path, target, kind));
     }
 
-    internal static void LoadCrushRecipes(string folder)
+    /// <summary>Loads quern (<c>recipes/crush</c>) or water quench (<c>recipes/quench</c>) recipes, which share one
+    /// schema, into <paramref name="target"/>; <paramref name="kind"/> names them in errors.</summary>
+    internal static void LoadCrushRecipes(string folder, List<CrushRecipe> target, string kind)
     {
         if (!Directory.Exists(folder)) return;
         foreach (var (name, path) in ContentFiles.JsonFilesIn(folder))
-            ContentRegistry.CrushRecipes.Add(CompileCrushRecipe(name, ContentFiles.ReadJson<CrushRecipeDefinition>(path), path));
+            target.Add(CompileCrushRecipe(name, ContentFiles.ReadJson<CrushRecipeDefinition>(path), path, target, kind));
     }
 
     internal static void LoadMoltenMaterials(string folder)
@@ -63,7 +67,8 @@ internal static class RecipeLoader
     /// <summary>
     /// Loads the work recipes of every work station kind the blocks declare: each distinct
     /// <see cref="Stations.WorkStationProfile.Recipes"/> folder under <paramref name="recipesRoot"/> (a missing folder is
-    /// no recipes). Also refuses a station whose tool names no loaded tag, so a typo never leaves a station no tool works.
+    /// no recipes). Also refuses a station whose tool, or a kiln or bloomery whose fuels, names no loaded tag, so a typo
+    /// never leaves a station no tool works or a hearth nothing burns in.
     /// Runs after the blocks and the tags.
     /// </summary>
     internal static void LoadWorkRecipes(string recipesRoot)
@@ -76,6 +81,12 @@ internal static class RecipeLoader
                 throw new InvalidOperationException(
                     $"Block '{type.Name}' has workstation tool '{station.ToolTag}', which is not a loaded tag.");
             folders.Add(station.Recipes);
+        }
+        foreach (var type in BlockType.Types.Values)
+        {
+            var fuelTag = type.Kiln?.FuelTag ?? type.Bloomery?.FuelTag;
+            if (fuelTag != null && !ContentRegistry.Tags.ContainsKey(fuelTag))
+                throw new InvalidOperationException($"Block '{type.Name}' burns fuels '{fuelTag}', which is not a loaded tag.");
         }
 
         foreach (var station in folders)
@@ -147,9 +158,10 @@ internal static class RecipeLoader
 
     /// <summary>
     /// Compiles one alloy recipe: a molten result and at least two parts, each a distinct molten
-    /// material other than the result with 1..10000 ml, and no material may be a part of two
-    /// alloys (a vessel holding it could not tell which set it is in). Pure apart from the molten
-    /// material lookup and the alloys already compiled; every error names <paramref name="path"/>.
+    /// material other than the result with 1..10000 ml. A metal may be a part of several alloys (the smeltery settles
+    /// which takes it, <see cref="Simulation.AlloyRules.Resolve"/>), but no alloy is a part of another, and no two
+    /// alloys take the same set of parts (a vessel could not tell which to make). Pure apart from the molten material
+    /// lookup and the alloys already compiled; every error names <paramref name="path"/>.
     /// </summary>
     internal static AlloyRecipe CompileAlloyRecipe(AlloyRecipeDefinition definition, string path, string name)
     {
@@ -172,11 +184,19 @@ internal static class RecipeLoader
             var ml = part.Ml ?? 0;
             if (ml is < 1 or > 10000)
                 throw new InvalidOperationException($"Alloy recipe '{path}' has part ml {part.Ml}; expected 1..10000.");
-            if (ContentRegistry.AlloyRecipesList.FirstOrDefault(a => a.HasPart(material.Id)) is { } other)
+            if (ContentRegistry.AlloyRecipesList.FirstOrDefault(a => a.ResultId == material.Id) is { } made)
                 throw new InvalidOperationException(
-                    $"Alloy recipe '{path}' shares the part '{part.Fluid}' with '{other.Name}': a metal is a part of one alloy at most.");
+                    $"Alloy recipe '{path}' takes '{part.Fluid}', the alloy '{made.Name}' makes: an alloy is never a part.");
             parts.Add((material.Id, ml));
         }
+        if (ContentRegistry.AlloyRecipesList.FirstOrDefault(a => a.HasPart(result.Id)) is { } user)
+            throw new InvalidOperationException(
+                $"Alloy recipe '{path}' makes '{definition.Result}', a part of '{user.Name}': an alloy is never a part.");
+        var set = parts.Select(p => p.MaterialId).Order().ToArray();
+        if (ContentRegistry.AlloyRecipesList.FirstOrDefault(a => a.Parts.Select(p => p.MaterialId).Order().SequenceEqual(set))
+            is { } twin)
+            throw new InvalidOperationException(
+                $"Alloy recipe '{path}' takes the same parts as '{twin.Name}': a vessel could not tell which to make.");
         return new AlloyRecipe(name, result.Id, parts);
     }
 
@@ -253,41 +273,43 @@ internal static class RecipeLoader
     private static string KnownMoltenMaterials() =>
         ContentRegistry.MoltenMaterialsList.Count == 0 ? "(none)" : string.Join(", ", ContentRegistry.MoltenMaterialsList.Select(m => m.Name));
 
-    private static CookRecipe CompileCookRecipe(string name, CookRecipeDefinition definition, string path)
+    private static CookRecipe CompileCookRecipe(string name, CookRecipeDefinition definition, string path,
+        List<CookRecipe> existing, string kind)
     {
         if (definition.Input == null || !ContentFiles.TryResolve(definition.Input, out var inputId))
             throw new InvalidOperationException(
-                $"Cook recipe '{path}' names input '{definition.Input}', which is not a registered block or item.");
+                $"{kind} recipe '{path}' names input '{definition.Input}', which is not a registered block or item.");
         if (definition.Result == null || !ContentFiles.TryResolve(definition.Result, out var resultId))
             throw new InvalidOperationException(
-                $"Cook recipe '{path}' names result '{definition.Result}', which is not a registered block or item.");
+                $"{kind} recipe '{path}' names result '{definition.Result}', which is not a registered block or item.");
         var resultCount = definition.Count ?? 1;
         if (resultCount <= 0)
-            throw new InvalidOperationException($"Cook recipe '{path}' has count {resultCount}; expected 1 or more.");
+            throw new InvalidOperationException($"{kind} recipe '{path}' has count {resultCount}; expected 1 or more.");
         var cookSeconds = definition.CookSeconds ?? 0f;
         if (!float.IsFinite(cookSeconds) || cookSeconds <= 0f || cookSeconds > 600f)
             throw new InvalidOperationException(
-                $"Cook recipe '{path}' has cookSeconds {definition.CookSeconds}; expected 0..600 exclusive of 0.");
-        if (ContentRegistry.CookRecipes.Any(r => r.InputId == inputId))
+                $"{kind} recipe '{path}' has cookSeconds {definition.CookSeconds}; expected 0..600 exclusive of 0.");
+        if (existing.Any(r => r.InputId == inputId))
             throw new InvalidOperationException(
-                $"Cook recipe '{path}' duplicates the input of '{ContentRegistry.CookRecipes.First(r => r.InputId == inputId).Name}': one cook recipe per input.");
+                $"{kind} recipe '{path}' duplicates the input of '{existing.First(r => r.InputId == inputId).Name}': one recipe per input.");
         return new CookRecipe(name, inputId, resultId, resultCount, cookSeconds);
     }
 
-    private static CrushRecipe CompileCrushRecipe(string name, CrushRecipeDefinition definition, string path)
+    private static CrushRecipe CompileCrushRecipe(string name, CrushRecipeDefinition definition, string path,
+        List<CrushRecipe> existing, string kind)
     {
         if (definition.Input == null || !ContentFiles.TryResolve(definition.Input, out var inputId))
             throw new InvalidOperationException(
-                $"Crush recipe '{path}' names input '{definition.Input}', which is not a registered block or item.");
+                $"{kind} recipe '{path}' names input '{definition.Input}', which is not a registered block or item.");
         if (definition.Result == null || !ContentFiles.TryResolve(definition.Result, out var resultId))
             throw new InvalidOperationException(
-                $"Crush recipe '{path}' names result '{definition.Result}', which is not a registered block or item.");
+                $"{kind} recipe '{path}' names result '{definition.Result}', which is not a registered block or item.");
         var resultCount = definition.Count ?? 1;
         if (resultCount <= 0)
-            throw new InvalidOperationException($"Crush recipe '{path}' has count {resultCount}; expected 1 or more.");
-        if (ContentRegistry.CrushRecipes.Any(r => r.InputId == inputId))
+            throw new InvalidOperationException($"{kind} recipe '{path}' has count {resultCount}; expected 1 or more.");
+        if (existing.Any(r => r.InputId == inputId))
             throw new InvalidOperationException(
-                $"Crush recipe '{path}' duplicates the input of '{ContentRegistry.CrushRecipes.First(r => r.InputId == inputId).Name}': one crush recipe per input.");
+                $"{kind} recipe '{path}' duplicates the input of '{existing.First(r => r.InputId == inputId).Name}': one recipe per input.");
         return new CrushRecipe(name, inputId, resultId, resultCount);
     }
 

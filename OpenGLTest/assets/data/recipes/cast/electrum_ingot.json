@@ -1,0 +1,10 @@
+{
+  // Pouring molten electrum into a fired ingot mold; the cast melts back into the same 100 ml
+  // (recipes/melt/electrum_ingot.json).
+  "mold": "block/fired_mold_ingot",
+  "fluid": "electrum",
+  "amountMl": 100,
+  "coolSeconds": 2,
+  "result": "item/electrum_ingot",
+  "count": 1
+}

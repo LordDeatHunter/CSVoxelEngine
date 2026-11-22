@@ -1,0 +1,8 @@
+{
+  // Coke: coal baked in a kiln's bake chamber (recipes/bake/coal.json). It burns long and hot, and is the only fuel
+  // a bloomery takes (tags/bloomery_fuel.json) and the carburizer that turns a bloom into steel.
+  // Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  "name": "Coke",
+  "texture": "assets/textures/items/coke.png",
+  "fuel": { "burnSeconds": 90 }
+}

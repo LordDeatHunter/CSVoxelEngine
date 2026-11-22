@@ -1,0 +1,9 @@
+{
+  // A steel sword head, hammered out of 4 steel blooms; it comes off the anvil hot (recipes/quench).
+  "input": "item/steel_bloom",
+  "inputCount": 4,
+  "result": "item/hot_steel_sword_head",
+  "count": 1,
+  "hits": 9,
+  "byproduct": { "item": "item/slag", "count": 4 }
+}

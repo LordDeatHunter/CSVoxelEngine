@@ -9,7 +9,8 @@ namespace VoxelEngine.Items;
 /// <c>PlayerHealth.NegatesFallDamage</c> (inside its <c>TakeDamage</c>) and <c>ServerPlayer.ObserveAcceptedState</c>;
 /// <see cref="ExtraAir"/> in <c>Breath.SetMaxAir</c> from <c>PlayerHealth.ApplyGear</c> (<c>GearConfig.ExtraAirFactor</c>);
 /// <see cref="Magnet"/> in <c>DropCollector.Range</c> from <c>DropPickup</c> (<c>GearConfig.MagnetRangeFactor</c>);
-/// <see cref="BoneShrapnel"/> in <c>ShrapnelProfile.Resolve</c>, read by <c>LeftClickAction</c>'s strike sites.
+/// <see cref="BoneShrapnel"/> in <c>ShrapnelProfile.Resolve</c>, read by <c>LeftClickAction</c>'s strike sites;
+/// <see cref="ClearWaterSight"/> in <c>Camera.GearWaterSight</c>, read by <c>FrameLighting</c> through <c>WaterGoggles</c>.
 /// </summary>
 [Flags]
 public enum GearAbility : byte
@@ -31,4 +32,7 @@ public enum GearAbility : byte
 
     /// <summary>A landed hit also sprays bone fragments (<see cref="ShrapnelProfile"/>).</summary>
     BoneShrapnel = 16,
+
+    /// <summary>A far clearer view under water: the wet fog reaches further and the deep darkens less.</summary>
+    ClearWaterSight = 32,
 }

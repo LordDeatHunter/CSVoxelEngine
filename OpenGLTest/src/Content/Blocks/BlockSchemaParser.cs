@@ -23,6 +23,53 @@ internal static class BlockSchemaParser
     /// range-checked here rather than clamped in the shader, so a typo names its file at startup
     /// instead of quietly rendering wrong.
     /// </summary>
+    /// <summary>
+    /// Reads a block's <c>emissive</c>: a bare strength (<c>1.5</c>) that lights every face tile, or
+    /// <c>{"strength": 1.5, "tiles": ["..."]}</c> naming the tiles that glow (checked against the block's
+    /// faces once the atlas is known, in <see cref="TileMaterials.Build"/>). Null when omitted.
+    /// </summary>
+    internal static BlockEmissive? ParseEmissive(JsonElement element, string path)
+    {
+        switch (element.ValueKind)
+        {
+            case JsonValueKind.Undefined or JsonValueKind.Null:
+                return null;
+            case JsonValueKind.Number:
+                return new BlockEmissive(ParseEmissiveStrength(element.GetDouble(), path), null);
+            case JsonValueKind.Object:
+                if (!element.TryGetProperty("strength", out var strength) || strength.ValueKind != JsonValueKind.Number)
+                    throw new InvalidOperationException($"Block '{path}' has an emissive object without a numeric 'strength'.");
+                string[]? tiles = null;
+                if (element.TryGetProperty("tiles", out var list))
+                {
+                    if (list.ValueKind != JsonValueKind.Array || list.GetArrayLength() == 0)
+                        throw new InvalidOperationException($"Block '{path}' has emissive.tiles that is not a non-empty array of tile names.");
+                    tiles = [.. list.EnumerateArray().Select(t => t.ValueKind == JsonValueKind.String && t.GetString() is { Length: > 0 } s
+                        ? s
+                        : throw new InvalidOperationException($"Block '{path}' has an emissive tile that is not a tile name."))];
+                }
+                foreach (var property in element.EnumerateObject())
+                {
+                    if (property.Name is not ("strength" or "tiles"))
+                        throw new InvalidOperationException($"Block '{path}' has an unknown emissive field '{property.Name}'.");
+                }
+                return new BlockEmissive(ParseEmissiveStrength(strength.GetDouble(), path), tiles);
+            default:
+                throw new InvalidOperationException(
+                    $"Block '{path}' has emissive {element}; expected a strength or {{\"strength\", \"tiles\"}}.");
+        }
+    }
+
+    /// <summary>One emissive strength (a block's, an item's or an entity's): above 0 and at most
+    /// <see cref="BlockEmissive.MaxStrength"/>, or the load fails naming <paramref name="path"/>.</summary>
+    internal static float ParseEmissiveStrength(double value, string path)
+    {
+        if (!double.IsFinite(value) || value <= 0 || value > BlockEmissive.MaxStrength)
+            throw new InvalidOperationException(
+                $"'{path}' has emissive strength {value}; expected above 0 and at most {BlockEmissive.MaxStrength}.");
+        return (float)value;
+    }
+
     internal static TileMaterial? ParseMaterial(BlockDefinition.MaterialDefinition? definition, string path)
     {
         if (definition == null) return null;
@@ -277,6 +324,20 @@ internal static class BlockSchemaParser
         {
             throw new InvalidOperationException($"Block '{path}' has a kiln object with {e.Message}", e);
         }
+        var bakeCap = definition.BakeCap ?? 0;
+        if (bakeCap is < 0 or > KilnProfile.MaxFuelCap)
+            throw new InvalidOperationException($"Block '{path}' has kiln.bakeCap {bakeCap}; expected 0..{KilnProfile.MaxFuelCap}.");
+        var vesselMl = definition.VesselMl ?? 0;
+        if (vesselMl is < 0 or > 100000)
+            throw new InvalidOperationException($"Block '{path}' has kiln.vesselMl {vesselMl}; expected 0..100000.");
+        if (profile.CanAlloy != vesselMl > 0)
+            throw new InvalidOperationException(
+                $"Block '{path}' has a kiln whose canAlloy and vesselMl disagree: an alloying kiln is a smeltery, its own vessel, and only it is.");
+        profile = profile with
+        {
+            FuelTag = definition.Fuels, BakeCap = bakeCap, VesselMl = vesselMl,
+            Carburize = ParseCarburize(definition.Carburize, profile.CanAlloy, multiblockSize, path),
+        };
 
         if (multiblockSize == 0) return profile;
         var layout = KilnLayout.ForSize(multiblockSize)
@@ -285,6 +346,33 @@ internal static class BlockSchemaParser
         return profile with { Layout = layout };
     }
 
+    /// <summary>Reads a smeltery's <c>kiln.carburize</c> object into its <see cref="CarburizeProfile"/>; only a smeltery
+    /// (<paramref name="smeltery"/>) may carburize. Null for none; anything it refuses throws naming the file.</summary>
+    private static CarburizeProfile? ParseCarburize(BlockDefinition.CarburizeDefinition? definition, bool smeltery,
+        int multiblockSize, string path)
+    {
+        if (definition == null) return null;
+        if (!smeltery)
+            throw new InvalidOperationException($"Block '{path}' carburizes but is no smeltery (canAlloy with a vesselMl).");
+        try
+        {
+            return CarburizeProfile.Create(ResolveItemName(definition.Input, "kiln.carburize.input", path),
+                ResolveItemName(definition.Carburizer, "kiln.carburize.carburizer", path),
+                ResolveItemName(definition.Result, "kiln.carburize.result", path),
+                definition.Seconds ?? 0f, definition.Cap ?? 0, ParseTuyeres(definition.Tuyeres, path), multiblockSize);
+        }
+        catch (ArgumentException e)
+        {
+            throw new InvalidOperationException($"Block '{path}' has a kiln.carburize object with {e.Message}", e);
+        }
+    }
+
+    // A tuyeres list: every entry an [x, y, z] cell
+    private static (int X, int Y, int Z)[] ParseTuyeres(int[][]? tuyeres, string path) =>
+        (tuyeres ?? []).Select(t => t is { Length: 3 }
+            ? (t[0], t[1], t[2])
+            : throw new InvalidOperationException($"Block '{path}' has a tuyeres entry that is not [x, y, z].")).ToArray();
+
     /// <summary>Reads a bloomery anchor's <c>bloomery</c> object into its <see cref="BloomeryProfile"/>: omitted fields
     /// take the defaults and a cap <see cref="BloomeryProfile.Create"/> refuses throws naming the file. Null for a
     /// block that is not a bloomery.</summary>
@@ -292,16 +380,14 @@ internal static class BlockSchemaParser
         string path)
     {
         if (definition == null) return null;
-        var tuyeres = (definition.Tuyeres ?? []).Select(t => t is { Length: 3 }
-            ? (t[0], t[1], t[2])
-            : throw new InvalidOperationException($"Block '{path}' has a bloomery.tuyeres entry that is not [x, y, z].")).ToArray();
+        var tuyeres = ParseTuyeres(definition.Tuyeres, path);
         try
         {
             return BloomeryProfile.Create(definition.OreCap ?? BloomeryProfile.DefaultOreCap,
                 definition.FuelCap ?? BloomeryProfile.DefaultFuelCap,
                 ResolveItemName(definition.Ore, "bloomery.ore", path),
                 ResolveItemName(definition.Bloom, "bloomery.bloom", path),
-                tuyeres, multiblockSize);
+                tuyeres, multiblockSize) with { FuelTag = definition.Fuels };
         }
         catch (ArgumentException e)
         {
@@ -403,8 +489,9 @@ internal static class BlockSchemaParser
     /// table a never-opened one rolls, which must be a loaded loot table (loot tables load before blocks), or instead a
     /// non-empty <c>tiers</c> list of loaded loot tables (at most <see cref="ChestProfile.MaxTiers"/>), one per tier of
     /// a tiered chest; <c>loot</c> and <c>tiers</c> are exclusive. Its <c>skin</c> must name a PNG under
-    /// <c>textures/chests</c> (<see cref="ChestModel.SkinPath"/>). A chest is a plain model block; any other renderer
-    /// is refused. Null for a block that is not a chest.
+    /// <c>textures/chests</c> (<see cref="ChestModel.SkinPath"/>). An optional <c>lock</c> names the loaded item that
+    /// unlocks it (items load before blocks). A chest is a plain model block; any other renderer is refused. Null for a
+    /// block that is not a chest.
     /// </summary>
     internal static ChestProfile? ParseChest(BlockDefinition.ChestDefinition? definition, BlockRenderer renderer,
         string path)
@@ -425,7 +512,8 @@ internal static class BlockSchemaParser
         var loot = string.IsNullOrWhiteSpace(definition.Loot) ? null : definition.Loot.Trim();
         if (loot != null && !ContentRegistry.LootTables.ContainsKey(loot))
             throw new InvalidOperationException($"Block '{path}' has chest.loot '{loot}', which is not a loot table.");
-        if (definition.Tiers == null) return new ChestProfile(slots, loot, Skin: skin);
+        var key = ParseChestLock(definition.Lock, path);
+        if (definition.Tiers == null) return new ChestProfile(slots, loot, Skin: skin, LockKey: key);
 
         if (loot != null)
             throw new InvalidOperationException($"Block '{path}' has both chest.loot and chest.tiers; give one.");
@@ -445,7 +533,19 @@ internal static class BlockSchemaParser
                     $"Block '{path}' has chest.tiers entry '{name}', which is not a loot table.");
             tiers.Add(name);
         }
-        return new ChestProfile(slots, null, tiers, skin);
+        return new ChestProfile(slots, null, tiers, skin, key);
+    }
+
+    /// <summary>A chest's <c>lock</c>: 0 when omitted, else the id of the loaded item (<c>item/name</c>) it names.</summary>
+    private static ushort ParseChestLock(string? name, string path)
+    {
+        if (name == null) return 0;
+        var trimmed = name.Trim();
+        if (!trimmed.StartsWith("item/", StringComparison.Ordinal)
+            || !ContentRegistry.ItemIds.TryGetValue(trimmed["item/".Length..], out var id))
+            throw new InvalidOperationException(
+                $"Block '{path}' has chest.lock '{name}'; expected item/<name> of a loaded item.");
+        return id;
     }
 
     /// <summary>

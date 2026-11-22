@@ -1,0 +1,10 @@
+{
+  // Magmasteel Axe: mines what the vulcanite axe mines, faster. Placeholder sprite from
+  // tools/generate-magmasteel-sprites.py (USER_TODO.md).
+  "name": "Magmasteel Axe",
+  "texture": "assets/textures/items/magmasteel_axe.png",
+  "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
+  "blockDamage": 4.5,
+  "entityDamage": 9.0,
+  "tool": { "power": 4.0, "hitDelayMs": 190 }
+}

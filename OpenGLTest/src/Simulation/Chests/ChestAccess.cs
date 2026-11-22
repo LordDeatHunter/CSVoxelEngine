@@ -2,14 +2,16 @@ using System;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Items;
 using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Simulation.Chests;
 
 /// <summary>
 /// The rules of reaching and using a chest as a player, GL-free and shared by singleplayer and a server: the chest
-/// must be a loaded chest block within reach of the player's eye (a little slack for movement), and a move is one of
-/// the three <see cref="ChestMove"/>s judged by <see cref="ChestTransfer"/>.
+/// must be a loaded chest block within reach of the player's eye (a little slack for movement), a locked chest
+/// (<see cref="ChestProfile.IsLocked"/>) takes one key from its opener the first time and is refused without one, and a
+/// move is one of the three <see cref="ChestMove"/>s judged by <see cref="ChestTransfer"/>.
 /// </summary>
 public static class ChestAccess
 {
@@ -22,11 +24,30 @@ public static class ChestAccess
 
     /// <summary>
     /// Opens the chest at a cell for a player at <paramref name="eye"/>: its state, created (and a ruin chest rolled)
-    /// on first use. Null when the cell is out of reach, unloaded or not a chest.
+    /// on first use. A locked chest's first opening takes one of its key from <paramref name="opener"/>. Null, taking
+    /// nothing, when the cell is out of reach, unloaded or not a chest, or still locked and the opener (none for a
+    /// chest that is already open) holds no key.
     /// </summary>
     public static ChestState? TryOpen(ChestManager chests, ChunkManager chunks, Vector3 eye, int x, int y, int z,
-        float reach) =>
-        InReach(eye, x, y, z, reach) ? chests.Open(chunks, x, y, z) : null;
+        float reach, Inventory? opener = null)
+    {
+        if (!InReach(eye, x, y, z, reach)) return null;
+        if (IsLocked(chests, chunks, x, y, z, out var key) && (opener == null || opener.Remove(key, 1) == 0))
+            return null;
+        return chests.Open(chunks, x, y, z);
+    }
+
+    /// <summary>Whether the chest at a loaded cell is a locked chest never opened yet (no state exists), and its key.
+    /// On a client, which holds no chest state, every locked chest reads locked.</summary>
+    public static bool IsLocked(ChestManager chests, ChunkManager chunks, int x, int y, int z, out ushort key)
+    {
+        key = ChestManager.TryProfileAt(chunks, x, y, z, out var profile) ? profile.LockKey : (ushort)0;
+        return key != 0 && chests.Peek(x, y, z) == null;
+    }
+
+    /// <summary>The toast a refused opening of a locked chest shows.</summary>
+    public static string LockedMessage(ushort key) =>
+        $"Locked: needs a {(ItemRegistry.TryGet(key)?.Name ?? "key")}";
 
     /// <summary>
     /// Applies one move to an inventory and an open chest. Returns how many units moved (0 when refused: nothing held,

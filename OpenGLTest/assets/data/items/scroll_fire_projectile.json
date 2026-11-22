@@ -5,6 +5,7 @@
   //
   // TODO: placeholder art.
   "name": "Scroll of Fire Bolts",
+  "emissive": 1.0,
   "texture": "assets/textures/items/scroll_fire_projectile.png",
   "use": { "action": "learn_parts" },
   "teaches": ["element/fire", "shape/projectile"]

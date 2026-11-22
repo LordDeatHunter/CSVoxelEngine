@@ -1,6 +1,7 @@
 {
   "name": "Torch",
   "model": "block/torch",
+  "emissive": 2.5,
   "hardness": 0,
   "solid": false,
   "castsAO": false,

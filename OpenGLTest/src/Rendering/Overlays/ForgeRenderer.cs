@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Recipes;
 using VoxelEngine.Data;
 using VoxelEngine.Items;
@@ -35,6 +36,12 @@ internal sealed class ForgeRenderer
 
         var title = ForgeLayout.Title(canvas);
         _ui.DrawTextCenteredY(view.Title, title.Left, title.Center.Y, _ui.HeadScale, AccentGold);
+        if (view.Kind == ForgeListKind.Metals)
+        {
+            DrawMetals(view, canvas, time, headingDegrees);
+            DrawCloseButton(ForgeLayout.CloseButton(canvas), view.Hover);
+            return;
+        }
 
         var metal = Inventory.DisplayName(view.InputId);
         var line = ForgeLayout.StackLine(canvas);
@@ -59,6 +66,45 @@ internal sealed class ForgeRenderer
         }
 
         DrawCloseButton(ForgeLayout.CloseButton(canvas), view.Hover);
+    }
+
+    // A smeltery's metal list: a line saying what a pick does, then one card per molten metal (its ingot's icon, its
+    // name and molten ml), the picked one framed
+    private void DrawMetals(ForgeView view, Vector2 canvas, float time, float headingDegrees)
+    {
+        var line = ForgeLayout.StackLine(canvas);
+        _ui.DrawTextCenteredY(_ui.FittedText("Pick the metal its faucets pour", _ui.CountScale, line.Size.X),
+            line.Left, line.Center.Y, _ui.CountScale, TextDim);
+        var grid = ForgeLayout.Grid(canvas);
+        if (view.Metals.Count == 0)
+        {
+            _ui.DrawTextCenteredFitted("Nothing molten yet: charge it with metal and light it", grid.Center.X,
+                grid.Top + 12f, _ui.CountScale, TextDim, grid.Size.X);
+            return;
+        }
+        _ui.EnsureDepthCleared();
+        var shown = Math.Min(view.Metals.Count, ForgeLayout.Capacity(canvas));
+        for (var i = 0; i < shown; i++)
+        {
+            var metal = view.Metals[i];
+            var card = ForgeLayout.Card(i, canvas);
+            var hovered = view.Hover is { } p && card.Contains(p);
+            _ui.DrawRect(card.Center, card.Size, hovered ? HoverBackground : SlotBackground);
+            if (metal.MaterialId == view.SelectedMaterial)
+                _ui.DrawBorder(card.Center, card.Size, Border.Standard, AccentGold);
+            else if (hovered)
+                _ui.DrawBorder(card.Center, card.Size, Border.Thin, AccentGold);
+            var iconCenter = new Vector2(card.Left + Margin + CardIcon * 0.5f, card.Center.Y);
+            if (ContentRegistry.IconOfMaterial(metal.MaterialId) is var icon and not 0)
+                _ui.DrawIdIcon(iconCenter, CardIcon, icon, headingDegrees, time);
+            var textLeft = iconCenter.X + CardIcon * 0.5f + Margin;
+            var textWidth = card.Right - Margin - textLeft;
+            var name = ContentRegistry.MoltenMaterialById(metal.MaterialId)?.MetalName ?? "?";
+            _ui.DrawTextCenteredY(_ui.FittedText(name, _ui.CountScale, textWidth), textLeft, card.Center.Y - 11f,
+                _ui.CountScale, Rgba.White);
+            _ui.DrawTextCenteredY(_ui.FittedText($"{metal.MoltenMl} ml molten", _ui.CountScale, textWidth), textLeft,
+                card.Center.Y + 11f, _ui.CountScale, TextDim);
+        }
     }
 
     private void DrawCard(UiRect card, int index, WorkRecipe recipe, string metal, bool picked, Vector2? hover,

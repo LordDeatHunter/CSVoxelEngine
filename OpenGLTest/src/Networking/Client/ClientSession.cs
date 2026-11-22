@@ -10,6 +10,7 @@ using VoxelEngine.Platform;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering;
 using VoxelEngine.Saves;
+using VoxelEngine.Simulation.Chests;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.Menus;
 using VoxelEngine.UI.Waystone;
@@ -422,7 +423,7 @@ internal sealed class ClientSession
                 netEntitiesScratch.Clear();
                 for (var i = 0; i < count; i++)
                     netEntitiesScratch.Add(NetEntityCodec.Read(reader));
-                w.ClientMirror.ApplyNetworkEntities(netEntitiesScratch);
+                w.ClientMirror.ApplyNetworkEntities(netEntitiesScratch, netPlayerId);
                 break;
             }
             case NetMessage.BlockChanges:
@@ -632,12 +633,21 @@ internal sealed class ClientSession
     }
 
     // The server's answer for the open chest: the contents the panel shows, or the closed answer, which takes the
-    // chest part of the panel down (a snapshot of a chest the panel is no longer on is stale and ignored)
+    // chest part of the panel down (a snapshot of a chest the panel is no longer on is stale and ignored). A closed
+    // answer for a locked chest the player holds no key for says why (the client keeps no chest state, so it cannot
+    // tell an unlocked chest from a locked one before asking).
     private static void ApplyChestContents(World w, PacketReader reader)
     {
         var answer = ChestNetCodec.ReadContents(reader);
         if (answer is not { } open)
         {
+            if (w.ChestPanel.OpenCell is { } cell
+                && ChestAccess.IsLocked(w.Chests, w.GetChunkManager(), cell.X, cell.Y, cell.Z, out var key)
+                && w.Inventory.CountFor(key) == 0)
+            {
+                w.Toast.Show(ChestAccess.LockedMessage(key));
+                w.ChestLids.Wobble(cell.X, cell.Y, cell.Z);
+            }
             w.ChestPanel.Close();
             return;
         }

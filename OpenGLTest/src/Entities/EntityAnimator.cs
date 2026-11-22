@@ -53,6 +53,7 @@ public sealed class EntityAnimator : IBonePose
     private AnimationClip? _fromWalk;
     private float _fromWalkTime;
     private float _gaitBlend = 1f;
+    private float _gaitBlendSeconds = GaitBlendSeconds;
     private readonly List<string> _pendingEvents = new(4);
 
     private float _idleTime;
@@ -83,17 +84,18 @@ public sealed class EntityAnimator : IBonePose
     /// <summary>Speed at which the moving clip (walk or fly) plays at its authored rate.</summary>
     public float WalkReferenceSpeed { get; private set; }
 
-    /// <summary>Seconds a gait change (<see cref="SetGait"/>) takes to fade from the old pair to the new.</summary>
+    /// <summary>Seconds a gait change (<see cref="SetGait"/>) takes to fade from the old pair to the new, unless
+    /// the caller names its own (an animal lying down to sleep takes longer).</summary>
     public const float GaitBlendSeconds = 0.2f;
 
     /// <summary>
     /// Switches the locomotion pair to the clips named <paramref name="idleClip"/> and <paramref name="moveClip"/>
     /// (a deer breaking from its walk into its run, a crow leaving the ground for its flight), the moving one
     /// authored at <paramref name="referenceSpeed"/>. The pose fades from the old pair to the new over
-    /// <see cref="GaitBlendSeconds"/>; naming the pair already in use only updates the reference speed. A name
+    /// <paramref name="blendSeconds"/>; naming the pair already in use only updates the reference speed. A name
     /// the model lacks leaves that half of the pair empty (the rest pose).
     /// </summary>
-    public void SetGait(string idleClip, string moveClip, float referenceSpeed)
+    public void SetGait(string idleClip, string moveClip, float referenceSpeed, float blendSeconds = GaitBlendSeconds)
     {
         var idle = Find(idleClip);
         var walk = Find(moveClip);
@@ -107,6 +109,7 @@ public sealed class EntityAnimator : IBonePose
         _walk = walk;
         _walkTime = 0f;
         _gaitBlend = 0f;
+        _gaitBlendSeconds = MathF.Max(blendSeconds, 1e-3f);
     }
 
     /// <summary>
@@ -202,7 +205,7 @@ public sealed class EntityAnimator : IBonePose
             _walkTime += step;
             _fromWalkTime += step;
         }
-        if (_gaitBlend < 1f) _gaitBlend = MathF.Min(1f, _gaitBlend + deltaTime / GaitBlendSeconds);
+        if (_gaitBlend < 1f) _gaitBlend = MathF.Min(1f, _gaitBlend + deltaTime / _gaitBlendSeconds);
 
         if (_action == null) return;
         var from = _lastActionTime;

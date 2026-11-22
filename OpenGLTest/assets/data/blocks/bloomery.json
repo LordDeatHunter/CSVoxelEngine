@@ -28,7 +28,9 @@
   // bellows there works it.
   "bloomery": {
     "oreCap": 4, "fuelCap": 4, "ore": "item/crushed_iron", "bloom": "item/bloom",
-    "tuyeres": [[-1, 0, 1], [2, 0, 1]]
+    "tuyeres": [[-1, 0, 1], [2, 0, 1]],
+    // Coke only (tags/bloomery_fuel.json): coal baked in a kiln
+    "fuels": "bloomery_fuel"
   },
   "hasItem": false,
   "hardness": 5,

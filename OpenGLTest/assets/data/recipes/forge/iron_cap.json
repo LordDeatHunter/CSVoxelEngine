@@ -1,10 +1,10 @@
 {
-  // The iron cap: bronze's ring count in blooms.
+  // The iron cap: as much ore as bronze's (a bloom per chunk, two per ring).
   // Picked on an anvil holding blooms, then hammered out with a smithing hammer (see AnvilManager).
   "input": "item/bloom",
-  "inputCount": 5,
+  "inputCount": 10,
   "result": "item/iron_cap",
   "count": 1,
   "hits": 7,
-  "byproduct": { "item": "item/slag", "count": 5 }
+  "byproduct": { "item": "item/slag", "count": 10 }
 }

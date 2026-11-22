@@ -24,6 +24,9 @@ public enum SandwormPhase
 
     /// <summary>Sinking away for good; <see cref="SandwormBrain.IsFinished"/> once it is under.</summary>
     Retreat,
+
+    /// <summary>Head up over the sand at range, lobbing sand blasts at the target (<see cref="SandwormBrain.TakeSpit"/>).</summary>
+    Spit,
 }
 
 /// <summary>What the head's contact does to a target it overlaps.</summary>
@@ -49,7 +52,9 @@ public readonly record struct SandwormSenses(Vector3 Head, Vector3? Target, floa
 /// <summary>
 /// The sandworm's behavior as a pure state machine (plans/SANDWORM.md): thump, dig toward the target under
 /// the sand, breach under it, fly, then either dive and dig again or slide and dash, and retreat when nobody
-/// is left. It owns only the head's motion (<see cref="Velocity"/> and <see cref="Heading"/>) and the signals
+/// is left. From a dig at range it may surface its head and spit sand (<see cref="SandwormPhase.Spit"/>); a dive sends
+/// a shockwave out where it goes under (<see cref="TakeDiveImpact"/>); <see cref="Enraged"/> (set by the manager from
+/// its health) a dive breaches again at once at the target and the dash turns faster (plans/PROGRESSION.md PR-10). It owns only the head's motion (<see cref="Velocity"/> and <see cref="Heading"/>) and the signals
 /// the world reads (telegraph, shake, contact); the manager moves the head by the velocity and the chain
 /// follows it. GL-free and deterministic given its roll source.
 /// </summary>
@@ -60,6 +65,33 @@ public sealed class SandwormBrain
     private bool _slidePlanned;
     private bool _lastWasSlide;
     private float _idleSeconds;
+    // The first spit waits a whole cooldown into the hunt, so a fight opens with the dig and the breach
+    private float _spitCooldown = SandwormConfig.SpitCooldownSeconds;
+    private float _spitClock;
+    private int _spitsLeft;
+    private int _spitsDue;
+    private bool _doubleBreachDone;
+    private Vector3? _diveImpact;
+
+    /// <summary>Whether the worm is enraged (set by the manager under <see cref="SandwormConfig.EnrageShare"/>).</summary>
+    public bool Enraged { get; set; }
+
+    /// <summary>The sand blasts due this frame (spit phase); the manager lobs them. Resets the count.</summary>
+    public int TakeSpit()
+    {
+        var due = _spitsDue;
+        _spitsDue = 0;
+        return due;
+    }
+
+    /// <summary>Where a dive went back under the sand this frame, once; the manager sends the shockwave out.</summary>
+    public bool TakeDiveImpact(out Vector3 point)
+    {
+        point = _diveImpact ?? default;
+        if (_diveImpact == null) return false;
+        _diveImpact = null;
+        return true;
+    }
 
     /// <param name="heading">Initial yaw in radians (see <see cref="Heading"/>).</param>
     /// <param name="roll">A uniform 0..1 source for the dive-or-slide pick.</param>
@@ -124,6 +156,7 @@ public sealed class SandwormBrain
     public void Update(float dt, in SandwormSenses senses)
     {
         PhaseSeconds += dt;
+        _spitCooldown = MathF.Max(0f, _spitCooldown - dt);
         Telegraph = 0f;
         Shake = 0f;
         switch (Phase)
@@ -134,6 +167,7 @@ public sealed class SandwormBrain
             case SandwormPhase.Air: UpdateAir(dt, senses); break;
             case SandwormPhase.Dash: UpdateDash(dt, senses); break;
             case SandwormPhase.Retreat: UpdateRetreat(senses); break;
+            case SandwormPhase.Spit: UpdateSpit(dt, senses); break;
         }
     }
 
@@ -183,6 +217,13 @@ public sealed class SandwormBrain
 
         _idleSeconds = 0f;
         var targetDistance = Horizontal(target - senses.Head).Length();
+        if (!HasLockedPoint && targetDistance >= SandwormConfig.SpitMinRange && _spitCooldown <= 0f)
+        {
+            _spitsLeft = SandwormConfig.SpitBlasts;
+            _spitClock = SandwormConfig.SpitWindupSeconds;
+            Enter(SandwormPhase.Spit);
+            return;
+        }
         if (!HasLockedPoint && targetDistance <= SandwormConfig.LockDistanceBlocks)
         {
             HasLockedPoint = true;
@@ -248,7 +289,39 @@ public sealed class SandwormBrain
             return;
         }
 
-        if (senses.Head.Y <= senses.GroundY - SandwormConfig.BurrowDepthBlocks * 0.5f) EnterDig();
+        if (senses.Head.Y > senses.GroundY - SandwormConfig.BurrowDepthBlocks * 0.5f) return;
+        _diveImpact = new Vector3(senses.Head.X, senses.GroundY, senses.Head.Z);
+        EnterDig();
+        // Enraged, a dive locks onto the target at once and breaches again; the next dive digs as usual
+        if (Enraged && !_doubleBreachDone && senses.Target is { } prey)
+        {
+            HasLockedPoint = true;
+            LockedPoint = new Vector3(prey.X, senses.GroundY, prey.Z);
+            _doubleBreachDone = true;
+        }
+        else
+            _doubleBreachDone = false;
+    }
+
+    private void UpdateSpit(float dt, in SandwormSenses senses)
+    {
+        var vertical = EaseVertical(senses.Head.Y, senses.GroundY + SandwormConfig.SpitHeadHeight, dt);
+        Velocity = new Vector3(0f, vertical, 0f);
+        if (senses.Target is { } target)
+        {
+            var toTarget = Horizontal(target - senses.Head);
+            if (toTarget.LengthSquared() > 1e-6f) Heading = MathF.Atan2(toTarget.X, toTarget.Z);
+        }
+        _spitClock -= dt;
+        while (_spitClock <= 0f && _spitsLeft > 0)
+        {
+            _spitsDue++;
+            _spitsLeft--;
+            _spitClock += SandwormConfig.SpitIntervalSeconds;
+        }
+        if (_spitsLeft > 0 || _spitClock > 0f) return;
+        _spitCooldown = SandwormConfig.SpitCooldownSeconds;
+        EnterDig();
     }
 
     private void Plan()
@@ -266,7 +339,8 @@ public sealed class SandwormBrain
             if (toTarget.LengthSquared() > 1e-6f)
             {
                 var want = MathF.Atan2(toTarget.X, toTarget.Z);
-                Heading = TurnToward(Heading, want, SandwormConfig.DashTurnDegreesPerSecond * MathF.PI / 180f * dt);
+                var turn = SandwormConfig.DashTurnDegreesPerSecond * (Enraged ? SandwormConfig.EnrageTurnFactor : 1f);
+                Heading = TurnToward(Heading, want, turn * MathF.PI / 180f * dt);
             }
         }
 

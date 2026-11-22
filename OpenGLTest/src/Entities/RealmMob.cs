@@ -104,6 +104,9 @@ public abstract class RealmMob : RiggedMob
         _attackCountMirrored = true;
     }
 
+    /// <summary>The attack variant the current <see cref="AttackCount"/> names: the attack started last.</summary>
+    protected int CurrentVariant => VariantOf(AttackCount);
+
     private int VariantOf(int count)
     {
         var n = AttackVariants;

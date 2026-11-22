@@ -5,6 +5,7 @@
   // palette slot). Tile is committed art.
   "name": "Fungal Cap",
   "model": { "parent": "block/cube_all", "textures": { "all": "fungal_cap" } },
+  "emissive": 1.5,
   "hardness": 1,
   "occludes": false,
   "castsAO": false,

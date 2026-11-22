@@ -4,7 +4,7 @@ namespace VoxelEngine.Entities.TowerMobs;
 
 /// <summary>
 /// The Skeleton King's decisions, GL-free: its phase by health share (phase 1 slams and volleys, phase 2 adds
-/// summon waves, phase 3 enrages with shorter cooldowns and a faster walk), its attack cooldowns and which attack
+/// summon waves and the bone eruption, phase 3 enrages with shorter cooldowns, a faster walk and the bone rain), its attack cooldowns and which attack
 /// it picks by range, sight and cooldown. Entering a new phase owes exactly one summon, taken before anything else;
 /// the first health observation is silent, so a king restored from a save at low health sets its phase without
 /// summoning. The phase only rises until <see cref="Reset"/> (a king that heals back to full). The roll source is
@@ -16,6 +16,8 @@ public sealed class SkeletonKingBrain(Func<float> roll)
     private float _slamCooldown;
     private float _volleyCooldown = MobConfig.SkeletonKingFirstVolleyDelaySeconds;
     private float _summonCooldown = MobConfig.SkeletonKingSummonCooldownSeconds;
+    private float _eruptionCooldown;
+    private float _rainCooldown;
     private bool _observed;
     private bool _summonOwed;
 
@@ -59,12 +61,15 @@ public sealed class SkeletonKingBrain(Func<float> roll)
         _slamCooldown = MathF.Max(0f, _slamCooldown - dt);
         _volleyCooldown = MathF.Max(0f, _volleyCooldown - dt);
         _summonCooldown = MathF.Max(0f, _summonCooldown - dt);
+        _eruptionCooldown = MathF.Max(0f, _eruptionCooldown - dt);
+        _rainCooldown = MathF.Max(0f, _rainCooldown - dt);
     }
 
     /// <summary>
     /// Picks one attack, first match wins: an owed summon (phase 2 on); a slam with a target in reach and the slam
-    /// ready; a rolled summon from phase 2 with its cooldown over; a volley at a seen target inside the volley band
-    /// while standing on the ground; else none. The chosen attack's cooldown restarts, scaled by
+    /// ready; a rolled summon from phase 2 with its cooldown over; the bone rain in phase 3 with its cooldown over; the
+    /// bone eruption from phase 2 at a target inside its band, on the ground; a volley at a seen target inside the
+    /// volley band while standing on the ground; else none. The chosen attack's cooldown restarts, scaled by
     /// <see cref="CooldownScale"/>.
     /// </summary>
     /// <param name="distance">The horizontal distance to the target.</param>
@@ -92,6 +97,20 @@ public sealed class SkeletonKingBrain(Func<float> roll)
             return SkeletonKingAttack.Summon;
         }
 
+        if (Phase >= 3 && _rainCooldown <= 0f)
+        {
+            _rainCooldown = MobConfig.SkeletonKingRainCooldownSeconds * CooldownScale;
+            return SkeletonKingAttack.Rain;
+        }
+
+        var inEruptionBand = distance >= MobConfig.SkeletonKingEruptionMinRange
+                             && distance <= MobConfig.SkeletonKingEruptionMaxRange;
+        if (Phase >= 2 && inEruptionBand && grounded && _eruptionCooldown <= 0f)
+        {
+            _eruptionCooldown = MobConfig.SkeletonKingEruptionCooldownSeconds * CooldownScale;
+            return SkeletonKingAttack.Eruption;
+        }
+
         var inBand = distance >= MobConfig.SkeletonKingVolleyMinRange && distance <= MobConfig.SkeletonKingVolleyMaxRange;
         if (inBand && seesTarget && grounded && _volleyCooldown <= 0f)
         {
@@ -109,6 +128,8 @@ public sealed class SkeletonKingBrain(Func<float> roll)
         _slamCooldown = 0f;
         _volleyCooldown = MobConfig.SkeletonKingFirstVolleyDelaySeconds;
         _summonCooldown = MobConfig.SkeletonKingSummonCooldownSeconds;
+        _eruptionCooldown = 0f;
+        _rainCooldown = 0f;
         _observed = false;
         _summonOwed = false;
     }

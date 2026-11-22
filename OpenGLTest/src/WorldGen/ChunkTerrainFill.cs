@@ -174,6 +174,12 @@ internal static class ChunkTerrainFill
             TinGenerator.Stamp(blocks, worldX0, lowerBoundY, worldZ0, caves);
         timer?.Mark(Stage.Tin);
 
+        // The progression deposits (fireclay, lead, silver, gold), each in its own Y band over the stone the ores above left. Dynamic worlds
+        // only: a Legacy world keeps generating exactly what it did when it was saved
+        if (WorldSeed.Profile == WorldGenProfile.Dynamic)
+            LayeredOres.Stamp(blocks, worldX0, lowerBoundY, worldZ0, caves);
+        timer?.Mark(Stage.LayeredOres);
+
         // The cave biome exclusive ores host plain stone of their own biome, so they sit before the palette pass
         // (Stage.CaveBiomes), which rewrites only exact stone: an ore stamped here survives even in the
         // magma-touched deep's scorched hellrock.
@@ -329,27 +335,32 @@ internal static class ChunkTerrainFill
             TerrainStrata.Stamp(blocks, column, caves, worldX0, lowerBoundY, worldZ0);
 
         if (Admits(stampGates, VolcanoStamp.WriteBand(), lowerBoundY))
-            VolcanoStamp.Stamp(blocks, chunk.StateArray, column, worldX0, lowerBoundY, worldZ0);
+        {
+            var state = chunk.StateArray;
+            VolcanoStamp.Stamp(blocks, ref state, column, worldX0, lowerBoundY, worldZ0);
+            chunk.StateArray = state;
+        }
         timer?.Mark(Stage.Volcano);
 
-        // Four generated warmth corners are shared by both ocean stages, and read only after
-        // profile, own-column and Y-band admission. A Get may miss under eviction/concurrency.
-        var rockBand = Admits(stampGates, OceanRockFields.WriteBand(), lowerBoundY);
-        var habitatBand = Admits(stampGates, OceanHabitats.WriteBand(), lowerBoundY);
-        var oceanFieldNeeded = (rockBand || habitatBand)
+        // The 3D rock first, so the floor dressing after it sees which floor cells still face water
+        if (Admits(stampGates, OceanFormations.WriteBand(), lowerBoundY))
+            OceanFormations.Stamp(blocks, chunk.StateArray, column, worldX0, lowerBoundY, worldZ0);
+        timer?.Mark(Stage.OceanFormations);
+        // The soft cover over the base floor, under whatever the formations added
+        if (Admits(stampGates, OceanSediment.WriteBand(), lowerBoundY))
+            OceanSediment.Stamp(blocks, chunk.StateArray, column, worldX0, lowerBoundY, worldZ0);
+        // The habitat stage's four generated warmth corners are read only after profile, own-column
+        // and Y-band admission. A Get may miss under eviction/concurrency.
+        if (Admits(stampGates, OceanHabitats.WriteBand(), lowerBoundY)
             && WorldSeed.Profile == WorldGenProfile.Dynamic && WorldGenerationConfig.WaterEnabled
-            && OceanHabitatField.HasRelevantOcean(column);
-        OceanHabitatField oceanField = default;
-        if (oceanFieldNeeded)
+            && OceanHabitatField.HasRelevantOcean(column))
         {
-            oceanField = OceanHabitatField.ReadGeneratedCorners(worldX0 >> SizeShift, worldZ0 >> SizeShift);
-            // Rocks keep their original first-write choice; later coral never removes their support.
-            if (rockBand)
-                OceanRockFields.Stamp(blocks, chunk.StateArray, column, worldX0, lowerBoundY, worldZ0, oceanField);
-        }
-        timer?.Mark(Stage.OceanRockFields);
-        if (oceanFieldNeeded && habitatBand)
+            var oceanField = OceanHabitatField.ReadGeneratedCorners(worldX0 >> SizeShift, worldZ0 >> SizeShift);
             OceanHabitats.Stamp(blocks, chunk.StateArray, column, worldX0, lowerBoundY, worldZ0, oceanField);
+            OceanFormationCaps.Stamp(blocks, chunk.StateArray, column, worldX0, lowerBoundY, worldZ0, oceanField);
+            // Plants last: they stand only in the source water every ocean stamp before them left open
+            OceanFlora.Stamp(blocks, chunk.StateArray, column, worldX0, lowerBoundY, worldZ0);
+        }
         timer?.Mark(Stage.OceanHabitats);
 
         // Sealed underground rooms and their waystone chambers, after the deep features and the cave life, so no

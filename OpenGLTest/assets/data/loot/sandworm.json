@@ -1,9 +1,18 @@
 {
+  // The sandworm's boss table (plans/PROGRESSION.md PR-10): one of its two uniques always, more fangs, sandstone and a
+  // chance of the magnet charm.
   "pools": [
     {
       "rolls": 1,
       "entries": [
-        { "item": "item/sandworm_fang", "weight": 1, "count": { "min": 3, "max": 5 } }
+        { "item": "item/wormscale_tunic", "weight": 1 },
+        { "item": "item/fang_dagger", "weight": 1 }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/sandworm_fang", "weight": 1, "count": { "min": 6, "max": 10 } }
       ]
     },
     {

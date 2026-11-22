@@ -174,7 +174,7 @@ internal static class ChunkMesher
                     // parallel 40-bit key: the four 10-bit LightTint codes, corner j at 10j (all
                     // zero wherever the lamp light is default-colored).
                     var key = GreedyKey.Pack(id, ao);
-                    if (BlockType.IsFluid(neighbor))
+                    if (BlockType.HoldsFluid(neighbor))
                         key = GreedyKey.WithSurface(key, WaterSurfaceCodes.SubmergedSurfaceCode(padded, paddedState,
                             pIdx + faceDelta, chunkBaseY, columns));
 

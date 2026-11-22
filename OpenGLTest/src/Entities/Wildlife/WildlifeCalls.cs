@@ -7,7 +7,7 @@ namespace VoxelEngine.Entities.Wildlife;
 
 /// <summary>
 /// One species' ambient call (the crows' caw, the boars' grunt): on a randomized timer, plays one clip of
-/// <paramref name="group"/> from the nearest live animal of <paramref name="kind"/> within earshot of the camera,
+/// <paramref name="group"/> from the nearest live, waking animal of <paramref name="kind"/> within earshot of the camera,
 /// so a flock or herd announces itself from time to time without every animal calling at once. Cosmetic and
 /// main-thread only: each side calls for its own (a client its mirrors), and a headless server never builds one.
 /// </summary>
@@ -24,7 +24,7 @@ internal sealed class WildlifeCalls(Action<string, Vector3> play, Random random,
             play(group, at);
     }
 
-    /// <summary>Where the nearest live animal of <paramref name="kind"/> within <paramref name="rangeBlocks"/> of
+    /// <summary>Where the nearest live, waking animal of <paramref name="kind"/> within <paramref name="rangeBlocks"/> of
     /// <paramref name="listener"/> is, or null when there is none.</summary>
     public static Vector3? NearestWithin(IReadOnlyList<Animal> wildlife, WildlifeKind kind, Vector3 listener,
         float rangeBlocks)
@@ -33,7 +33,7 @@ internal sealed class WildlifeCalls(Action<string, Vector3> play, Random random,
         var best = rangeBlocks * rangeBlocks;
         foreach (var animal in wildlife)
         {
-            if (animal.Kind != kind || animal.IsDead) continue;
+            if (animal.Kind != kind || animal.IsDead || animal.IsAsleep) continue;
             var distance = Vector3.DistanceSquared(animal.Position, listener);
             if (distance > best) continue;
             best = distance;

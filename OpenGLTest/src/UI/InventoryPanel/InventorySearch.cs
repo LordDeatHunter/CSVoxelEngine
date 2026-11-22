@@ -58,7 +58,7 @@ public static class InventorySearch
         if (scope != SearchScope.Recipes)
         {
             var owned = new HashSet<ushort>();
-            AddInventoryHits(q, inventory, hits, owned);
+            AddInventoryHits(q, inventory, hits, owned, creative);
             if (creative)
                 AddCatalogHits(q, inventory, hits, owned);
         }
@@ -81,10 +81,12 @@ public static class InventorySearch
     }
 
     private static void AddInventoryHits(string query, Inventory inventory, List<SearchHit> hits,
-        HashSet<ushort> owned)
+        HashSet<ushort> owned, bool creative)
     {
         AddStacks(query, inventory, InventoryCategory.Blocks, hits, owned);
         AddStacks(query, inventory, InventoryCategory.Misc, hits, owned);
+        // Creative lists a tool or piece of gear once, as its catalog row, not once per owned instance
+        if (creative) return;
         AddGearHits(query, inventory, hits, owned);
 
         // One row per live instance, like the Tools tab: tools do not stack, so two buckets

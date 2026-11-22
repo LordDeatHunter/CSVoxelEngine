@@ -50,6 +50,10 @@ public sealed class EntitySaveData
         /// goblin. Absent, as in a file saved before goblins carried torches, restores none.</summary>
         public int? Torches { get; set; }
 
+        /// <summary>The regional danger tier and elite trait (<see cref="Entities.RegionDanger.Pack"/>), absent for a mob
+        /// the ladder never touched.</summary>
+        public int? Danger { get; set; }
+
         /// <summary>The depth tier of a cave mob, fixed where it spawned. Absent restores tier 0. Saved explicitly
         /// because, unlike a hell mob's layer, it cannot be read back from the position.</summary>
         public int? Tier { get; set; }

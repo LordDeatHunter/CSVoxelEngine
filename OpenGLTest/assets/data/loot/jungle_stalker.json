@@ -1,0 +1,6 @@
+{
+  // Hunting the stalker yields hides for the leather works.
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/hide", "count": { "min": 1, "max": 2 } } ] }
+  ]
+}

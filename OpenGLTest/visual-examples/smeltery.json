@@ -1,0 +1,62 @@
+{
+  // Smeltery check: run with VOXEL_TIME=147 (noon) and VOXEL_SCRIPT=visual-examples/smeltery.json.
+  // Shots land in visual/smeltery/.
+  //
+  // The flat desert patch of alloy-furnace.json (sand at y 11), lifted 28 blocks clear of the ground and its plants: an alloy furnace at x 156..158, y 40..42,
+  // z 277..279, firemouth south, lit with eight coal, charged straight in (no crucible) with six copper ingots, two
+  // tin ingots (one full set of bronze) and a sand block; a faucet against its east wall at (159, 41, 278) over a fired ingot mold.
+  //   charged   the furnace from the front: the charge waiting over the basin
+  //   melted    later: copper and tin alloyed into bronze, the glass beside it (the look-at bars)
+  //   metals    the metal list (an empty hand on the furnace): bronze and glass, molten
+  //   faucet    the faucet on the east wall over the mold, from the side
+  //   pouring   the faucet pouring the picked metal: the stream and the pool rising in the mold
+  //   cast      the full mold cooling into a bronze ingot
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [157.5, 60, 283.5], "yaw": -90, "pitch": -39 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "kiln", "block": "alloy_furnace", "pos": [156, 40, 277], "state": 1, "fuel": 8, "lit": true },
+    { "op": "setblock", "block": "fired_mold_ingot", "pos": [159, 40, 278] },
+    { "op": "setblock", "block": "faucet", "pos": [159, 41, 278], "state": 3 },
+
+    { "op": "teleport", "pos": [157.5, 41.62, 283.5], "yaw": -90, "pitch": -2 },
+    { "op": "give", "block": "copper_ingot", "count": 6 },
+    { "op": "place" },
+    { "op": "place" },
+    { "op": "place" },
+    { "op": "place" },
+    { "op": "place" },
+    { "op": "place" },
+    { "op": "give", "block": "tin_ingot", "count": 2 },
+    { "op": "place" },
+    { "op": "place" },
+    { "op": "give", "block": "sand", "count": 1 },
+    { "op": "place" },
+    { "op": "select", "slot": 9 },
+    { "op": "teleport", "pos": [157.5, 41.9, 282.2], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "charged", "hideHud": true },
+    { "op": "wait", "seconds": 16 },
+    { "op": "teleport", "pos": [157.5, 41.62, 283.5], "yaw": -90, "pitch": -2 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "melted" },
+
+    { "op": "forge", "action": "metals", "pos": [157, 41, 279] },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "metals" },
+    { "op": "forge", "action": "pick", "card": 1 },
+
+    { "op": "teleport", "pos": [162.5, 42.2, 280.5], "yaw": -150, "pitch": -14 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "faucet", "hideHud": true },
+    { "op": "teleport", "pos": [162.0, 41.62, 278.5], "yaw": 180, "pitch": -2 },
+    { "op": "place" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "pouring" },
+    { "op": "teleport", "pos": [161.5, 42.2, 280.0], "yaw": -145, "pitch": -25 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "pouring_side", "hideHud": true },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "cast", "hideHud": true }
+  ]
+}

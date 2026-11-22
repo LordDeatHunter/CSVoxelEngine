@@ -98,6 +98,32 @@ public sealed class HitboxCollisionTests
         Assert.InRange(camera.Position.Y - Camera.EyeHeight, 1.25f, 1.31f);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void LooseBodyRestsOnTheDrawnShapeNotTheCellTop(bool thinBranch)
+    {
+        var manager = FlatFloor(out var chunk);
+        var tree = TreeSpeciesRegistry.All.First();
+        var (id, state) = thinBranch
+            ? (tree.WoodId, WoodState.Encode(4, WoodState.ParentRoot, shell: false))
+            : (ContentRegistry.RequireBlock("mold_pickaxe").Id, (byte)0);
+        chunk.SetBlockRaw(8, 1, 8, id, state);
+
+        // A small body (a perched crow, an item drop) dropped over the cell's middle comes to rest on the slab or the
+        // branch's node, below the cell top a full-cube test would hold it at, but above the floor
+        var half = new Vector3(0.2f);
+        var start = new Vector3(8.5f, 3f, 8.5f);
+        var rest = BoxSweep.MoveOnAxis(start, -3f, 1, half, manager, out var landed);
+        var feet = rest.Y - half.Y;
+
+        Assert.True(landed, "fell through the block");
+        Assert.InRange(feet, 1.05f, 1.95f);
+        // A falling cube asks for whole cells and keeps resting on the cell top
+        var whole = BoxSweep.MoveOnAxis(start, -3f, 1, half, manager, out _, wholeCells: true);
+        Assert.True(whole.Y - half.Y >= 2f, "a whole-cell sweep sank into the cell");
+    }
+
     [Fact]
     public void WalkingOnFootStepsOntoAMold()
     {

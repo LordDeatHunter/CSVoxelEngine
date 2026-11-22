@@ -14,10 +14,21 @@ namespace VoxelEngine.Entities.Wildlife;
 /// starts to run. An attack lands through one shape for every species (<see cref="TryTakeStrike"/>,
 /// <see cref="StrikeReaches"/>), which the manager bills. Its counted action clips
 /// (<see cref="RealmMob.StartAttack(int)"/>) reach the clients through the attack count like any realm mob's,
-/// and what a mirror cannot tell from the velocity rides its <see cref="Posture"/>. Main thread only.
+/// and what a mirror cannot tell from the velocity rides its <see cref="Posture"/>. A species whose model authors
+/// a <see cref="SleepClip"/> sleeps through the night (<see cref="TickSleep"/>, <see cref="AnimalSleep"/>): asleep
+/// it lies still in that clip, heeds nobody and wakes with the morning, to a blow or to somebody too close.
+/// Main thread only.
 /// </summary>
 public abstract class Animal : RealmMob
 {
+    /// <summary>The looping clip a sleeping animal lies in. A species whose model authors it sleeps at night;
+    /// one without it (the sea's, a plant) never does.</summary>
+    public const string SleepClip = "sleep";
+
+    /// <summary>The bit of the wire posture (<see cref="NetPosture"/>) that says a species that sleeps is asleep.</summary>
+    public const byte AsleepBit = 0x80;
+
+    private readonly AnimalSleep? _sleep;
     private bool _running;
 
     /// <param name="moveSpeed">The speed its walk (or fly) clip is authored at.</param>
@@ -25,7 +36,74 @@ public abstract class Animal : RealmMob
     protected Animal(EntityType type, Vector3 position, float moveSpeed, bool spawnIn, FlightTuning? flight = null)
         : base(type, position, moveSpeed, spawnIn, flight)
     {
+        if (Animation.HasClip(SleepClip))
+            _sleep = new AnimalSleep(Roll(WildlifeConfig.SleepNightFactorMin, WildlifeConfig.SleepNightFactorMax));
     }
+
+    /// <summary>Whether the animal sleeps right now: it lies in its <see cref="SleepClip"/> and heeds nobody.</summary>
+    public bool IsAsleep => _sleep is { IsAsleep: true };
+
+    /// <summary>Whether the night is deep enough that the animal wants to sleep (a flyer then comes down).</summary>
+    public bool IsDrowsy => _sleep is { IsDrowsy: true };
+
+    /// <summary>Whether the animal could sleep as it is: standing still on the ground with no clip to finish, and
+    /// whatever calm its species adds (not fleeing, not angry, sitting on its perch).</summary>
+    protected virtual bool RestsEasy =>
+        IsGrounded && !Animation.IsActionPlaying
+        && new Vector2(Velocity.X, Velocity.Z).LengthSquared()
+        <= EntityAnimator.MovingSpeedThreshold * EntityAnimator.MovingSpeedThreshold;
+
+    /// <summary>
+    /// One frame of its sleep at <paramref name="night"/> (<c>DayCycle.NightFactor</c>, 0..1), before the
+    /// manager asks whom it heeds: drowsy, at ease (<see cref="RestsEasy"/>) and with nobody close it lies down;
+    /// it gets up with the morning, when its ease ends, or when a target a hit could hurt comes within
+    /// <see cref="WildlifeConfig.SleepWakeRangeBlocks"/> (a sneaking one only at
+    /// <see cref="WildlifeConfig.SleepSneakWakeFactor"/> of it). Nothing for a species that does not sleep.
+    /// </summary>
+    public void TickSleep(float night, IReadOnlyList<IMobTarget> targets, float deltaTime)
+    {
+        if (_sleep == null) return;
+        if (_sleep.Tick(night, RestsEasy && !IsDying, IsDisturbedBy(targets), deltaTime)) ApplySleep();
+    }
+
+    /// <inheritdoc />
+    public override void TakeDamage(int amount)
+    {
+        base.TakeDamage(amount);
+        if (amount > 0 && _sleep != null && _sleep.Rouse()) ApplySleep();
+    }
+
+    private bool IsDisturbedBy(IReadOnlyList<IMobTarget> targets)
+    {
+        for (var i = 0; i < targets.Count; i++)
+        {
+            var target = targets[i];
+            if (target.IsImmune || target.IsDead) continue;
+            var range = WildlifeConfig.SleepWakeRangeBlocks * (target.IsSneaking ? WildlifeConfig.SleepSneakWakeFactor : 1f);
+            if (Vector3.DistanceSquared(target.Eye, Position) <= range * range) return true;
+        }
+        return false;
+    }
+
+    // Lying down takes the sleep clip as the whole locomotion pair, eased in slowly; getting up hands the
+    // pair back to the species
+    private void ApplySleep()
+    {
+        if (!IsAsleep)
+        {
+            ApplyAwakeGait(WildlifeConfig.SleepRiseSeconds);
+            return;
+        }
+
+        _running = false;
+        Animation.CutAction();
+        Animation.SetGait(SleepClip, SleepClip, WalkSpeed, WildlifeConfig.SleepSettleSeconds);
+    }
+
+    /// <summary>Puts the locomotion pair an awake animal moves with back, faded in over
+    /// <paramref name="blendSeconds"/>: idle and walk by default (a walker then finds its run by itself).</summary>
+    protected virtual void ApplyAwakeGait(float blendSeconds) =>
+        Animation.SetGait(EntityAnimator.IdleClip, EntityAnimator.WalkClip, WalkSpeed, blendSeconds);
 
     /// <summary>Which species this is.</summary>
     public abstract WildlifeKind Kind { get; }
@@ -63,6 +141,14 @@ public abstract class Animal : RealmMob
     /// <summary>The upward pop a landed attack gives its target.</summary>
     public virtual float StrikeKnockbackLift => 0f;
 
+    /// <summary>Whether the animal's whole body is a blow right now (a launched scorchback): the manager then hurts
+    /// every player and mob it touches, each once (<see cref="TryClaimRamHit"/>), with <see cref="StrikeDamage"/>.</summary>
+    public virtual bool IsRamming => false;
+
+    /// <summary>True the first time <paramref name="victim"/> is touched during the current ram, so one lunge
+    /// hits a body once however long they overlap. Never for a species that does not ram.</summary>
+    public virtual bool TryClaimRamHit(object victim) => false;
+
     /// <summary>What a client's mirror cannot read from the velocity alone (a flyer sitting on the ground),
     /// packed into the byte a server broadcasts beside the animal; 0 for a species with nothing to tell.</summary>
     public virtual byte Posture => 0;
@@ -70,6 +156,27 @@ public abstract class Animal : RealmMob
     /// <summary>A client's mirror takes the server's <see cref="Posture"/>.</summary>
     public virtual void MirrorPosture(byte posture)
     {
+    }
+
+    /// <summary>The byte a server broadcasts beside the animal: its <see cref="Posture"/>, and for a species that
+    /// sleeps its top bit says whether it is asleep.</summary>
+    public byte NetPosture =>
+        _sleep == null ? Posture : (byte)((Posture & ~AsleepBit) | (IsAsleep ? AsleepBit : 0));
+
+    /// <summary>A client's mirror takes the server's <see cref="NetPosture"/>.</summary>
+    public void MirrorNetPosture(byte posture)
+    {
+        if (_sleep == null)
+        {
+            MirrorPosture(posture);
+            return;
+        }
+
+        // Waking comes before the posture it frees, lying down after the one it settled in
+        var asleep = (posture & AsleepBit) != 0;
+        if (!asleep && _sleep.Mirror(false)) ApplySleep();
+        MirrorPosture((byte)(posture & ~AsleepBit));
+        if (asleep && _sleep.Mirror(true)) ApplySleep();
     }
 
     /// <summary>The clip a walker moves with above its walk (a deer's or a boar's <c>run</c>), or null for
@@ -109,6 +216,14 @@ public abstract class Animal : RealmMob
     protected override void Locomote(Vector3 move, IMobTarget? target, Vector3? wander, float deltaTime,
         ChunkManager chunks)
     {
+        // Asleep it lies where it is; drowsy with nobody to mind it stops its stroll and its habits, so it comes
+        // to rest and can lie down
+        if (IsAsleep || (IsDrowsy && target == null && !IsDying))
+        {
+            base.Locomote(Vector3.Zero, null, null, deltaTime, chunks);
+            return;
+        }
+
         if (target == null && !IsDying) IdleTick(deltaTime);
         ChooseGait();
         // Running away, the ledge caution must not make an exception for the player it flees from
@@ -130,7 +245,7 @@ public abstract class Animal : RealmMob
     /// </summary>
     private void ChooseGait()
     {
-        if (RunClip is not { } run) return;
+        if (IsAsleep || RunClip is not { } run) return;
 
         var velocity = Velocity;
         var speed = MathF.Sqrt(velocity.X * velocity.X + velocity.Z * velocity.Z);

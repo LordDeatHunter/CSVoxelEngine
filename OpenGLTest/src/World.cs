@@ -167,6 +167,9 @@ public class World
     // the goblins' stones, rebuilt after both updated. Drawing only - hit tests stay per owner.
     private readonly List<ThrownProjectile> _projectiles = [];
 
+    /// <summary>Every airborne projectile this frame (the draw list above): what a server sends its clients.</summary>
+    internal IReadOnlyList<ThrownProjectile> Projectiles => _projectiles;
+
     public Camera Camera { get; }
 
     /// <summary>The blocky player body: walk-swung limbs, jabbing right arm.</summary>
@@ -380,6 +383,9 @@ public class World
     /// <summary>Live animals of the wild (deer and boars), feeding the entity and shadow passes.</summary>
     public IReadOnlyList<Animal> Wildlife => _wildlife?.Mobs ?? [];
 
+    /// <summary>The venom spitters' puddles on the ground (authoritative worlds), for their looks.</summary>
+    internal IReadOnlyList<(Vector3 Center, float Left, float Pulse)> VenomPuddles => _wildlife?.Puddles ?? [];
+
     /// <summary>Live cave mobs (shardlings, sporelings and magmaborn), feeding the entity and shadow passes.</summary>
     public IReadOnlyList<CaveMob> CaveMobs => _caveMobs?.Mobs ?? [];
 
@@ -548,10 +554,14 @@ public class World
             var spiderType = EntityRegistry.TryGet(Spider.EntityName);
             var broodmotherType = EntityRegistry.TryGet(Spider.BroodmotherEntityName);
             var scorpionType = EntityRegistry.TryGet(Scorpion.EntityName);
+            var cinderKnightType = EntityRegistry.TryGet(CinderKnight.EntityName);
+            var ashcallerType = EntityRegistry.TryGet(Ashcaller.EntityName);
+            var elementalType = EntityRegistry.TryGet(MagmaElemental.EntityName);
             if (shardlingType != null || sporelingType != null || magmabornType != null || spiderType != null
-                || broodmotherType != null || scorpionType != null)
+                || broodmotherType != null || scorpionType != null || cinderKnightType != null || ashcallerType != null
+                || elementalType != null)
                 _caveMobs = new CaveMobManager(shardlingType, sporelingType, magmabornType, _mobCaps, spiderType,
-                    broodmotherType, scorpionType);
+                    broodmotherType, scorpionType, cinderKnightType, ashcallerType, elementalType);
             if (EntityRegistry.TryGet(Skeleton.EntityName) is { } skeletonType)
                 _skeletons = new SkeletonManager(skeletonType, _mobCaps, EntityRegistry.TryGet(Skeleton.WarriorEntityName));
             if (EntityRegistry.TryGet(SkeletonKing.EntityName) is { } kingType)
@@ -585,8 +595,8 @@ public class World
             LeftClick = new LeftClickAction(this, _chunkManager, _debris, _leaves, _hitMarker, _mobs, clientMode);
             Placer = new BlockPlacer(this, _chunkManager, _falling, _querns, _fluidManager, _leafDecay,
                 _lodManager, _debris, clientMode, serverMode);
-            Throws = new ThrowAction(this, _chunkManager, _dropManager, _goblins, _hellMobs, _caveMobs, _skeletons, _kings, _mobs,
-                _projectiles, clientMode);
+            Throws = new ThrowAction(this, _chunkManager, _dropManager, _goblins, _hellMobs, _caveMobs, _skeletons, _kings,
+                _sandworms, _wildlife, _mobs, _projectiles, clientMode);
             DoorSwings = new DoorSwings(_chunkManager);
             Interactions = new BlockInteractions(this, _chunkManager, _dropManager, _campfires, _querns, _kilns,
                 _casting, _fluidManager, _leafDecay);
@@ -1068,12 +1078,12 @@ public class World
 
     /// <summary>A body whose feet are at <paramref name="feet"/> (footprint <paramref name="halfWidth"/> to each side)
     /// landed after a fall of <paramref name="fallBlocks"/>: when it came down on a bellows
-    /// (<see cref="BellowsProbe"/>), the lit bloomeries with a tuyere against it heat up. The local player's landings
+    /// (<see cref="BellowsProbe"/>), the lit bloomeries and carburizing smelteries with a tuyere against it heat up. The local player's landings
     /// come from <see cref="LocalPlayer"/>, the mobs' from <see cref="Update"/> and a server's players' from their
     /// accepted states. A client never presses.</summary>
     public bool PressBellows(Vector3 feet, float halfWidth, float fallBlocks) =>
         !_clientMode && BellowsProbe.TryFind(_chunkManager, feet, halfWidth, out var cell)
-        && _smithing.Bloomeries.PressBellows(cell, fallBlocks);
+        && (_smithing.Bloomeries.PressBellows(cell, fallBlocks) | _kilns.PressBellows(cell, fallBlocks));
 
     /// <summary>One tool hit on the work station at <paramref name="cell"/> (singleplayer's stroke, or the server
     /// replaying a <see cref="NetIntentKind.Hammer"/> intent): the hit counts when there is a recipe to work on it and
@@ -1193,6 +1203,8 @@ public class World
         Ambient.UpdateBubbles((float)deltaTime);
         Footprints.Update((float)deltaTime, _chunkManager);
         Throws.UpdateThrown((float)deltaTime);
+        // The server's projectiles fly on between its snapshots
+        ClientMirror.AdvanceProjectiles((float)deltaTime);
         Throws.RefreshProjectiles();
         Ambient.UpdateSplashes((float)deltaTime);
         Feedback?.Update((float)deltaTime, _remotePlayers);
@@ -1328,7 +1340,7 @@ public class World
         // A pour bound to a connected player (its PlayerContext) drains that player's crucible; the
         // world's own inventory and camera stand for the local player
         _casting.Update((float)deltaTime, _chunkManager, _dropManager, Inventory,
-            Inventory.SelectedToolInstance, Camera.Position, InteractionReach);
+            Inventory.SelectedToolInstance, Camera.Position, InteractionReach, _kilns);
         Ambient.GatherStationFires((float)deltaTime);
         Ambient.AddGoblinTorches();
         // The lighting clock (window time plus VOXEL_TIME), so the smoke blows the way the leaves lean

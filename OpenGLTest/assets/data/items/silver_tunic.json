@@ -1,0 +1,7 @@
+{
+  // Silver Tunic: ring-made gear (recipes/silver_tunic.json). Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  "name": "Silver Tunic",
+  "texture": "assets/textures/items/silver_tunic.png",
+  "rarity": "uncommon",
+  "equip": { "slot": "chest", "armor": 4, "modifiers": { "maxHealth": 12 }, "set": "silver", "visible": true }
+}

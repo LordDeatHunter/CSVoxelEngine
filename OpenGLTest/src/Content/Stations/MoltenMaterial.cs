@@ -29,6 +29,10 @@ public sealed class MoltenMaterial
     /// <summary>Display name for tooltips and previews.</summary>
     public string DisplayName { get; }
 
+    /// <summary>The metal's own name, without the "Molten " its display name opens with ("Copper"), for a bar or a
+    /// card that is already about molten metal.</summary>
+    public string MetalName => DisplayName.StartsWith("Molten ", System.StringComparison.Ordinal) ? DisplayName[7..] : DisplayName;
+
     /// <summary>Atlas tile name the molten pool is drawn with.</summary>
     public string TextureName { get; }
 

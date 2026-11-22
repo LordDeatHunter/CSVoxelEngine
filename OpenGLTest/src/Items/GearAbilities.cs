@@ -8,7 +8,7 @@ public static class GearAbilities
     /// <summary>Every single ability flag, in display order.</summary>
     public static readonly GearAbility[] All =
         [GearAbility.AirJump, GearAbility.NoFallDamage, GearAbility.ExtraAir, GearAbility.Magnet,
-            GearAbility.BoneShrapnel];
+            GearAbility.BoneShrapnel, GearAbility.ClearWaterSight];
 
     /// <summary>Parses a JSON ability name (snake_case, case-insensitive, trimmed); false with None when unknown.</summary>
     public static bool TryParse(string? text, out GearAbility ability)
@@ -20,6 +20,7 @@ public static class GearAbilities
             "extra_air" => GearAbility.ExtraAir,
             "magnet" => GearAbility.Magnet,
             "bone_shrapnel" => GearAbility.BoneShrapnel,
+            "clear_water_sight" => GearAbility.ClearWaterSight,
             _ => GearAbility.None,
         };
         return ability != GearAbility.None;
@@ -33,6 +34,7 @@ public static class GearAbilities
         GearAbility.ExtraAir => "extra_air",
         GearAbility.Magnet => "magnet",
         GearAbility.BoneShrapnel => "bone_shrapnel",
+        GearAbility.ClearWaterSight => "clear_water_sight",
         _ => throw new ArgumentOutOfRangeException(nameof(ability), ability, "Not a single ability flag."),
     };
 
@@ -44,6 +46,7 @@ public static class GearAbilities
         GearAbility.ExtraAir => "Longer breath",
         GearAbility.Magnet => "Item magnet",
         GearAbility.BoneShrapnel => "Bone shrapnel",
+        GearAbility.ClearWaterSight => "Clear sight under water",
         _ => throw new ArgumentOutOfRangeException(nameof(ability), ability, "Not a single ability flag."),
     };
 }

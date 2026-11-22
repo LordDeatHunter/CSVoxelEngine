@@ -100,26 +100,31 @@ public sealed class MiningTests
     }
 
     [Fact]
-    public void HematiteNeedsACopperPickaxeWhereMalachiteTakesAnyPickaxe()
+    public void HematiteNeedsALeadPickaxeWhereMalachiteTakesAnyPickaxe()
     {
         var hematite = BlockOf("hematite_ore");
         var malachite = BlockOf("malachite_ore");
         var primitive = ItemOf("primitive_pickaxe");
         var copper = ItemOf("copper_pickaxe");
+        var lead = ItemOf("lead_pickaxe");
 
-        // The primitive pickaxe opens malachite but whiffs on hematite: iron sits a tier above copper.
+        // The primitive and copper pickaxes open malachite but whiff on hematite: iron needs lead or better
+        // (plans/PROGRESSION.md PR-2)
         Assert.True(Mining.CanMine(malachite, primitive));
+        Assert.True(Mining.CanMine(malachite, copper));
         Assert.False(Mining.CanMine(hematite, primitive));
-        Assert.Equal(0f, Mining.HitDamage(hematite, primitive), precision: 5);
+        Assert.False(Mining.CanMine(hematite, copper));
+        Assert.Equal(0f, Mining.HitDamage(hematite, copper), precision: 5);
 
-        Assert.True(Mining.CanMine(hematite, copper));
-        Assert.True(Mining.HitDamage(hematite, copper) > 0f);
+        Assert.True(Mining.CanMine(hematite, lead));
+        Assert.True(Mining.HitDamage(hematite, lead) > 0f);
+        Assert.True(Mining.CanMine(hematite, ItemOf("bronze_pickaxe")));
         Assert.False(Mining.CanMine(hematite, null));
 
         // The gate only tightens: whatever mines hematite also mines malachite.
         Item?[] held =
         [
-            primitive, copper, ItemOf("bronze_pickaxe"), ItemOf("primitive_axe"), ItemOf("copper_axe"),
+            primitive, copper, lead, ItemOf("bronze_pickaxe"), ItemOf("primitive_axe"), ItemOf("copper_axe"),
             ItemOf("bronze_axe"), null,
         ];
         foreach (var item in held.Where(item => Mining.CanMine(hematite, item)))

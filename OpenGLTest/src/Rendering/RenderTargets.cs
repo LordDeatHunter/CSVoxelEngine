@@ -23,6 +23,12 @@ internal sealed class RenderTargets
     private uint _hdrFbo;
     private uint _hdrColorTex;
     private uint _hdrDepthTex;
+    // The glow buffer on ColorAttachment1 of _hdrFbo: the emitted light of emissive texels only
+    // (R11F_G11F_B10F, linear filtered), which BloomRenderer blurs and adds back. Off the draw
+    // buffers except between SetGlowWrites(true) and SetGlowWrites(false), so a shader with no
+    // location-1 output never leaves it undefined.
+    private uint _glowTex;
+    private bool _glowWrites;
     // The same _hdrColorTex on ColorAttachment0 with no depth attachment: a full-screen pass can
     // blend into the scene color here while sampling _hdrDepthTex, with no feedback loop,
     // because the depth texture it reads is not attached to the framebuffer it writes.
@@ -55,6 +61,7 @@ internal sealed class RenderTargets
     internal uint HdrFbo => _hdrFbo;
     internal uint HdrColorTex => _hdrColorTex;
     internal uint HdrDepthTex => _hdrDepthTex;
+    internal uint GlowTex => _glowTex;
     internal uint HdrColorOnlyFbo => _hdrColorOnlyFbo;
     internal uint SceneColorTex => _sceneColorTex;
     internal uint SceneDepthTex => _sceneDepthTex;
@@ -245,12 +252,23 @@ internal sealed class RenderTargets
         _gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapT, (int)GLEnum.ClampToEdge);
         _gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureCompareMode, (int)GLEnum.None);
 
+        _gl.CreateTextures(TextureTarget.Texture2D, 1, out _glowTex);
+        _gl.TextureStorage2D(_glowTex, 1, SizedInternalFormat.R11fG11fB10f, (uint)w, (uint)h);
+        _gl.TextureParameter(_glowTex, TextureParameterName.TextureMinFilter, (int)GLEnum.Linear);
+        _gl.TextureParameter(_glowTex, TextureParameterName.TextureMagFilter, (int)GLEnum.Linear);
+        _gl.TextureParameter(_glowTex, TextureParameterName.TextureWrapS, (int)GLEnum.ClampToEdge);
+        _gl.TextureParameter(_glowTex, TextureParameterName.TextureWrapT, (int)GLEnum.ClampToEdge);
+
         _hdrFbo = _gl.GenFramebuffer();
         _gl.BindFramebuffer(FramebufferTarget.Framebuffer, _hdrFbo);
         _gl.FramebufferTexture2D(FramebufferTarget.Framebuffer, FramebufferAttachment.ColorAttachment0,
             TextureTarget.Texture2D, _hdrColorTex, 0);
+        _gl.FramebufferTexture2D(FramebufferTarget.Framebuffer, FramebufferAttachment.ColorAttachment1,
+            TextureTarget.Texture2D, _glowTex, 0);
         _gl.FramebufferTexture2D(FramebufferTarget.Framebuffer, FramebufferAttachment.DepthAttachment,
             TextureTarget.Texture2D, _hdrDepthTex, 0);
+        _glowWrites = true;
+        SetGlowWrites(false);
 
         var status = _gl.CheckFramebufferStatus(FramebufferTarget.Framebuffer);
         if (status != GLEnum.FramebufferComplete)
@@ -281,6 +299,8 @@ internal sealed class RenderTargets
         _gl.DeleteFramebuffer(_hdrColorOnlyFbo);
         _gl.DeleteTexture(_hdrColorTex);
         _gl.DeleteTexture(_hdrDepthTex);
+        _gl.DeleteTexture(_glowTex);
+        _glowTex = 0;
         _hdrFbo = 0;
         _hdrColorOnlyFbo = 0;
         _hdrColorTex = 0;
@@ -295,6 +315,28 @@ internal sealed class RenderTargets
     {
         _gl.BindFramebuffer(FramebufferTarget.Framebuffer, _hdrFbo);
         _gl.Viewport(_viewportSize);
+    }
+
+    /// <summary>
+    /// Turns the glow buffer on or off as the HDR target's second draw buffer. On only around the
+    /// world passes whose shaders all declare <c>layout(location = 1) out vec4 Glow</c> (the world
+    /// program, the billboard particles, the break overlay): an enabled draw buffer a shader does not
+    /// write is undefined. Framebuffer state of the HDR target, so every bind of it keeps it.
+    /// </summary>
+    internal void SetGlowWrites(bool on)
+    {
+        if (_hdrFbo == 0 || _glowWrites == on) return;
+        _glowWrites = on;
+        Span<GLEnum> buffers = [GLEnum.ColorAttachment0, on ? GLEnum.ColorAttachment1 : GLEnum.None];
+        _gl.NamedFramebufferDrawBuffers(_hdrFbo, 2, buffers);
+    }
+
+    /// <summary>Clears the glow buffer to black, once a frame before the world draws.</summary>
+    internal void ClearGlow()
+    {
+        if (_glowTex == 0) return;
+        Span<float> black = [0f, 0f, 0f, 0f];
+        _gl.ClearTexImage(_glowTex, 0, PixelFormat.Rgb, PixelType.Float, black);
     }
 
     /// <summary>Snapshots the HDR scene target's color and depth into the scene textures so the

@@ -4,5 +4,6 @@
   // CaveDifficulty scales it with the tier the mob spawned at
   "hp": 24,
   "loot": "shardling",
+  "emissive": 1.0,
   "model": "assets/models/entity/shardling.bbmodel"
 }

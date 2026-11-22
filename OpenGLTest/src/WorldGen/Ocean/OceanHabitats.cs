@@ -36,11 +36,14 @@ internal static class OceanHabitats
                 column.WaterLevel[ci], floorY, x + 0.5f, z + 0.5f);
             var material = OceanFloorMaterials.Select(habitat, field.Sample(x + 0.5f, z + 0.5f),
                 WorldGenerationConfig.SeaLevel - floorY);
-            if (material == OceanFloorMaterial.None) continue;
-            var host = floorY >= WorldGenerationConfig.SeaLevel - WorldGenerationConfig.OceanSandDepth
-                ? TerrainGenerator.SandBlock
-                : floorY >= WorldGenerationConfig.SeaLevel - WorldGenerationConfig.OceanGravelDepth
-                    ? TerrainGenerator.GravelBlock : TerrainGenerator.RockBlock;
+            if (material == OceanFloorMaterial.None || !OceanFloorMaterials.Covers(worldX0 + x, worldZ0 + z))
+                continue;
+            // Whatever cover the sediment stamp (or the base fill) left is the host; anything else
+            // at the floor (ore, salt, a structure) is not dressed
+            var floorLocal = floorY - worldY0;
+            if ((uint)floorLocal >= Chunk.Size) continue;
+            var host = blocks[Chunk.Idx(x, floorLocal, z)];
+            if (!OceanSediments.IsFloorBlock(host)) continue;
             var replacement = material switch
             {
                 OceanFloorMaterial.Coral => coral,

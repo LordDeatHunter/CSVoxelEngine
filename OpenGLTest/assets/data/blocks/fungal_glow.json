@@ -3,6 +3,7 @@
   // committed art.
   "name": "Fungal Glow",
   "model": { "parent": "block/cube_all", "textures": { "all": "fungal_glow" } },
+  "emissive": 0.6,
   "hardness": 2,
   "light": { "emission": 14, "color": [70, 240, 190], "natural": true }
 }

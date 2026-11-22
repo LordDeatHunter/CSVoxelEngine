@@ -26,7 +26,7 @@ public sealed class VolcanoFrozenLodSourceDiagnostic(ITestOutputHelper output)
     private const int SuppliedHeight = 73;
 
     [OptInLodFact]
-    public void GeneratedCalderaLavaAndFullySuppliedCharredMetadataStaySeparate()
+    public void GeneratedCraterFloorShowsNoLavaAndFullySuppliedCharredMetadataStaySeparate()
     {
         TestContent.EnsureLoaded();
         var previousSeed = WorldSeed.Value;
@@ -60,12 +60,14 @@ public sealed class VolcanoFrozenLodSourceDiagnostic(ITestOutputHelper output)
             var generated = LodRegion.BuildMeshData(Level, RegionX, RegionZ,
                 source: GeneratedWorldSource.Instance);
             generatedCompleted++;
-            var lavaTop = TopQuadAt(generated, spec, LocalPatchX, LocalPatchZ);
+            // The crater floor is solid rock now: no lava sheet over the throat, at the funnel's bottom.
+            var floorTop = TopQuadAt(generated, spec, LocalPatchX, LocalPatchZ);
             generatedQuads++;
-            Assert.All(lavaTop, v =>
+            const int throatTop = 151 - WorldGenerationConfig.VolcanoFunnelDepth;
+            Assert.All(floorTop, v =>
             {
-                Assert.Equal(lavaTile, v.Layer);
-                Assert.InRange(v.Position.Y, 151 - spec.CellSize, 151);
+                Assert.NotEqual(lavaTile, v.Layer);
+                Assert.InRange(v.Position.Y, throatTop - spec.CellSize, throatTop + 1);
                 Assert.NotEqual((uint)253, v.PackedColor >> 24);
             });
 

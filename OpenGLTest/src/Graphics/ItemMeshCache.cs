@@ -6,6 +6,7 @@ using StbImageSharp;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
+using VoxelEngine.Rendering;
 using VoxelEngine.UI;
 
 namespace VoxelEngine.Graphics;
@@ -21,6 +22,9 @@ public class ItemMeshCache : IDisposable
     private readonly GL _gl;
     private readonly Dictionary<ushort, (Mesh Mesh, Dictionary<int, uint> Textures)> _entries = new();
     private readonly Dictionary<ushort, (Mesh Mesh, uint Texture)> _models = new();
+    // The emissive masks this cache uploaded beside its glowing items' textures (RegisterGlow)
+    private readonly List<uint> _masks = [];
+    private static readonly byte[] WhiteTexel = [255, 255, 255, 255];
 
     /// <param name="gl">The GL context the meshes and textures are created on.</param>
     /// <param name="srgb">Upload every texture this cache builds as <c>SRGB8_ALPHA8</c>, for
@@ -65,6 +69,8 @@ public class ItemMeshCache : IDisposable
             entry = (PlayerRig.BuildTransformedMesh(_gl, model.Part, HeldModel.ToSpriteSpace),
                 TextureLoader.Upload(_gl, model.TexturePixels, model.TextureWidth, model.TextureHeight, IsSrgb));
             GlStateChanged?.Invoke();
+            // A held model's skin has no mask of its own: a glowing one glows whole
+            RegisterGlow(ItemRegistry.TryGet(itemId)!, entry.Texture, WhiteTexel, 1, 1);
             _models[itemId] = entry;
         }
 
@@ -113,14 +119,37 @@ public class ItemMeshCache : IDisposable
         // Upload bound and unbound a Texture2DArray on the live active unit; tell whoever is
         // tracking unit state. Only the texture path needs this - BuildMesh touches no unit.
         GlStateChanged?.Invoke();
+        if (type.Emissive > 0f)
+        {
+            var (mask, maskWidth, maskHeight) = type.EmissiveMaskPath is { } maskPath
+                ? FramePixels(type, frame, maskPath)
+                : (WhiteTexel, 1, 1);
+            RegisterGlow(type, texture, mask, maskWidth, maskHeight);
+        }
         return texture;
+    }
+
+    // Uploads a glowing item's mask and registers its texture with EmissiveTextures, so a world draw
+    // that binds the texture glows (RenderManager.SetDrawUniforms). Only the world's cache (the lit,
+    // sRGB one) is drawn by the world program; the UI's icons never glow.
+    private void RegisterGlow(Item type, uint texture, byte[] mask, int width, int height)
+    {
+        if (!IsSrgb || type.Emissive <= 0f) return;
+        var maskTexture = TextureLoader.Upload(_gl, mask, width, height, srgb: false);
+        GlStateChanged?.Invoke();
+        _masks.Add(maskTexture);
+        EmissiveTextures.Register(texture, maskTexture, type.Emissive);
     }
 
     // One cell of a spritesheet, or the whole texture for a plain sprite. The mesh it
     // extrudes is identical for every frame, so callers share it and vary only the texture.
-    private static (byte[] Pixels, int Width, int Height) FramePixels(Item type, int frame)
+    private static (byte[] Pixels, int Width, int Height) FramePixels(Item type, int frame) =>
+        FramePixels(type, frame, type.TexturePath);
+
+    // The same cell of another file laid out like the sprite (its emissive mask)
+    private static (byte[] Pixels, int Width, int Height) FramePixels(Item type, int frame, string path)
     {
-        using var stream = File.OpenRead(type.TexturePath);
+        using var stream = File.OpenRead(path);
         var image = ImageResult.FromStream(stream, ColorComponents.RedGreenBlueAlpha);
 
         if (type.Animation == ItemAnimationMode.None)
@@ -141,15 +170,22 @@ public class ItemMeshCache : IDisposable
         {
             mesh.Dispose();
             foreach (var texture in textures.Values)
+            {
+                EmissiveTextures.Forget(texture);
                 _gl.DeleteTexture(texture);
+            }
         }
         _entries.Clear();
         foreach (var (mesh, texture) in _models.Values)
         {
             mesh.Dispose();
+            EmissiveTextures.Forget(texture);
             _gl.DeleteTexture(texture);
         }
         _models.Clear();
+        foreach (var mask in _masks)
+            _gl.DeleteTexture(mask);
+        _masks.Clear();
 
         GC.SuppressFinalize(this);
     }

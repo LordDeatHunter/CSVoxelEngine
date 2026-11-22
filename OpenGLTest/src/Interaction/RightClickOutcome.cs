@@ -24,6 +24,9 @@ public enum RightClickOutcome
     /// <summary>A smithing hammer on an anvil holding a metal stack took it: a local player opens the anvil's recipe list
     /// (<see cref="RightClickAction.LastForgeCell"/>).</summary>
     Forge,
+    /// <summary>An empty hand on a smeltery took it: a local player opens its metal list
+    /// (<see cref="RightClickAction.LastMetalListCell"/>).</summary>
+    MetalList,
     /// <summary>A battle tower's roof altar took it: the authoritative side begins the ritual, a client only judges it;
     /// the verdict is in <see cref="RightClickAction.LastAltarVerdict"/>.</summary>
     Altar,

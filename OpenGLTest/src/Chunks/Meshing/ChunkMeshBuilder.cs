@@ -545,7 +545,7 @@ internal static class ChunkMeshBuilder
                     // A neighbor that would read as black light is exactly one that occludes,
                     // and that face is already gone, so no fallback is needed here.
                     lightCell = lightBase + LightFaceDelta[cullFace];
-                    submerged = BlockType.IsFluid(neighbor);
+                    submerged = BlockType.HoldsFluid(neighbor);
                     // The water surface the caustics measure depth from: this face's own body
                     // of water, resolved exactly as the greedy pass keys it
                     if (submerged)

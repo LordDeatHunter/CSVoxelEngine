@@ -28,6 +28,10 @@ public interface IMobTarget
     /// cosmetic flag, which is untrusted but can only ever help the one who claims it.</summary>
     bool IsSneaking => false;
 
+    /// <summary>Whether the player stands on the ground: a target in the air at a shockwave's impact (it jumped it) is
+    /// spared. The camera's own, or a connected player's last accepted state's.</summary>
+    bool IsGrounded => true;
+
     /// <summary>Whether the player flies (noclip): a flying body is noclip. The camera's own flight flag, or a connected player's server-owned one.</summary>
     bool IsFlying => false;
 

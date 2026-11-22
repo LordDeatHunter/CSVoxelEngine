@@ -1,4 +1,4 @@
-# Hell, flying, sky and cave mobs, crawlers
+# Hell, flying, sky and cave mobs, the volcano dungeon, crawlers
 
 The hell mobs, the flight rules, the sky mobs and the cave mobs.
 
@@ -61,8 +61,8 @@ torso) checked at startup (`Hellbrute.ValidateContent`, `Cinderwitch.ValidateCon
   falls back to its locomotion when the clip ends. Its events are never consumed there: the blows, bolts and
   shockwaves stay the server's. `RealmMobMirrorTests`, `NetEntityCodecTests` (the entry codec,
   `NetEntityCodec`, the server's writer and the client's reader).
-- Known gaps: the bolts, like the goblin stones, are not on the wire (a client sees only their damage and
-  the burning); a goblin's mirror still shows no throw or melee clip; the casters walk.
+- Known gaps: a goblin's mirror still shows no throw or melee clip; the casters walk. (The bolts, like every projectile,
+  reach clients as `EntityList` entries: see "Projectiles" in `multiplayer.md`.)
 
 ### Flying mobs
 
@@ -203,8 +203,73 @@ under the torso) checked at startup (each kind's `ValidateContent` over `EntityC
   `GameServerTests.CaveMobsReachTheClientsEntityListByKindAndAMirrorKeepsItsTierPool`. `visual-examples/cave-mobs.json`
   (`VOXEL_TIME=147`) films each kind at its biome's spot.
 - A client's mirror plays the cast and the blows with the server (see "A mirror's attack clip" under "Hell mobs").
-- Known gaps: the shards, like goblin stones and hell bolts, are not on the wire (a client sees only the damage and the
-  chill); cave mobs are not drawn in the water mirror; the burst and blows hit players only; the numbers are first guesses.
+- Known gaps: cave mobs are not drawn in the water mirror; the burst and blows hit players only; the numbers are first
+  guesses. (The shards, webs, spits and bolts reach clients like every projectile, see `multiplayer.md`.)
+
+### Volcano dungeon mobs
+
+A volcano's dungeon (its shaft and arena, see "Charred" under "Biomes" and `VolcanoShaft`) holds two kinds of its own,
+`CaveMob`s managed by `CaveMobManager` like the cave mobs, scaled by the same depth tier (`CaveDifficulty`), with base pools
+and blows above the battle tower's top floors (it comes after the tower). The two cave bases they share with the cave mobs
+hold the behavior once: **`MeleeBrute`** (the magmaborn and the cinder knight: walk in, swing in reach off the cooldown, the
+blow at the melee clip's `impact` on a target still in reach, billed with the kind's knockback and `burning` share) and
+**`CaveCaster`** (the shardling and the ashcaller: keep the band, cast inside it too with a clear line, the missile at the
+`throw` clip's `release` on `GoblinAim`'s low arc), each kind a sealed subclass naming its `BruteTuning` or `CasterTuning`
+from its `MobConfig` block. Both models and skins come from `tools/generate-volcano-mob-models.py` (on the cave script's
+painters and clips: the knight wears the magmaborn's, the ashcaller the shardling's; placeholder art in `USER_TODO.md`).
+- **The cinder knight** (`cinder_knight.json`, hp 110, immune to `burning`): an obsidian-armored brute, tougher and harder
+  hitting than the magmaborn, whose blow sets its target burning.
+- **The ashcaller** (`ashcaller.json`, hp 50, immune to `burning`): a robed caster that lobs magma bolts (`ember_shard`
+  missiles, `CaveMobManager.Bolts`, drawn by `ThrowAction`) that deal `AshcallerBoltDamage` and set the target burning.
+- **Keys**: both loot tables carry a small chance at the `volcanic_key` the dungeon's locked chests take (see "Chests
+  (I-4)"), so the dungeon pays its own way.
+- **Spawning** (`Simulation/Caves/VolcanoShaftSpawns`): a cave spawn turn whose target stands anywhere in the dungeon
+  (`TargetInDungeon` over `InComplex`: `VolcanoShaft.InShaft`, the shaft, waystone room and mini-dungeons, or `InArena`)
+  rings `VolcanoSpawn*` columns for a floor in a cave mini-dungeon's passage (`InDungeon`: `VolcanoDungeons.InPassage`;
+  never the spiral, the waystone room or the arena) that is not torch-lit (the lava, the magma studs and patches are
+  natural light), picks the kind by `VolcanoAshcallerShare` (`KindFor`) and packs up to `VolcanoPackMaxSize` at the floor's
+  tier. The whole complex is theirs alone: `MobSpawner.TryFindCaveSpawn` refuses a floor anywhere in it (`InComplex`), so
+  cave slimes, goblins and the cave kinds keep out. A boss's own calls spawn directly and are not this rule's.
+- **Plumbing** as for the cave mobs: `World` hands both types to `CaveMobManager`, the `spawn` op takes `cinder_knight` and
+  `ashcaller`, `MobPasses` builds their rigs, the `EntityList` kinds `CinderKnight` and `Ashcaller` (protocol 71) with the tier
+  in the item byte and `ClientMirror`'s reconcile, saves by kind name with the tier, DevStudio's ENTITIES tab (tier 0).
+  Tests: `VolcanoDungeonMobTests`, `CaveMobTests` (the shared bases). `visual-examples/volcano-shaft.json` films both on the
+  arena.
+- **The Magma Elemental** (`magma_elemental.json`, hp 900, immune to `burning` and `lavaProof`, a boss: `IsBoss`, its bar
+  within `MagmaElementalBossBarRangeBlocks`, never scaled: `CaveMobManager` builds it at tier 0 whatever it is handed) is a
+  `CaveMob` that lives in the chamber's lava pool and never walks: `Locomote` holds its feet on the lava's surface (the
+  model's y = 0; the chamber's lava top inside a volcano, else its spawn feet) and advances its animator itself. Its life
+  cycle runs in `TickCooldowns`, with or without a target: **down** (`IsSubmerged`) it is a puddle
+  `MagmaElementalSubmergedHeight` tall that takes no damage (`TakeDamage` ignores it) and glides at
+  `MagmaElementalTravelSpeed` to its next spot; there, down at least `MagmaElementalMinSubmergedSeconds`, it **emerges**
+  (`emerge`) and stays up `MagmaElementalSurfacedMin..MaxSeconds` (times `MagmaElementalCenterStayFactor` at the center),
+  then **submerges** (`submerge`, whose end pose is the `pool` loop it rests on down) and picks the next spot:
+  `MagmaElementalCenterChance` of the time (never twice running) the platform's center opening, where players on the ring
+  reach it with melee, otherwise a random spot of open lava (`VolcanoArena.IsOpenLava`, clear of the ring and both arms by
+  `MagmaElementalArmClearance` plus its half width). Up, a target within `MagmaElementalMeleeReach` and its height band
+  over the lava is struck off `MagmaElementalMeleeCooldownSeconds`: a one-armed **slam** (`slam_r`/`slam_l`, the arm on the
+  target's side) or **sweep** (`sweep_r`/`sweep_l`, `MagmaElementalSweepShare` of those), or `MagmaElementalSmashShare` of
+  the time a two-fisted **smash**; at the clip's `impact` the manager lands the blow (`TryTakeStrike`) on every target
+  `StrikeCatches` (the slam and smash round a point ahead, the sweep across its whole side) with its damage, a shove and
+  `burning`. A farther target with a clear line is **spat** at (`spit`; at its `release` `MagmaElementalSpitBolts`
+  ashcaller bolts fanned round the aimed one, `CaveMobManager.LaunchSpit`). The emerge and the melt are counted with the
+  attacks (`AttackVariants` 8, the melt variant 0, so a fresh count is down): a client's mirror plays every one from the
+  broadcast count and knows from it alone whether the body is down (its height, its gait). Nothing shoves it. Its model
+  and clips are described under "Modeled" in `entities.md`; its boss table `loot/magma_elemental.json` drops two
+  epic-or-better magmasteel pieces, ingots and volcanic keys.
+- **The fight** (`Simulation/Caves/VolcanoBoss`, built by `MobDirector` only where the world is authoritative, ticked right
+  after the cave mobs) keeps no state of its own: it is summoned by its item, the `ember_heart` (a rare find in the dungeon's
+  volcanic chests, guaranteed in one per volcano; see "Charred" under "Biomes"). A heart drop lying in an arena's lava
+  opening (`VolcanoArena.InOpening`: thrown in with Q, or dropped there) is taken and one elemental is spawned down in the
+  opening (`VolcanoArena.OpeningCell`), from which it emerges by itself, unless one already lives in that chamber (a
+  summoned one or a save's restored one: it is saved like any cave mob, and restores down), when the heart is left lying;
+  every target leaving lets the cave manager's distance despawn take it, and after a kill another heart summons it again.
+  The boss spawns directly, so the platform's no-spawn rule is the spawner's alone. The platform's own locked chest
+  (`VolcanoArena.ChestCellOf`, the deepest tier) stands at an arm's tip facing the center. Plumbing as for the dungeon
+  kinds (the `EntityList` kind `MagmaElemental`, protocol 73, the `spawn` op name `magma_elemental`, DevStudio). Tests:
+  `VolcanoBossTests`, `MagmaElementalTests`; `visual-examples/volcano-shaft.json` throws a heart in (the `throw` op) and
+  films it rising with its bar.
+- Known gaps: the molten parts do not glow (the entity pass has no emissive path); the numbers are first guesses.
 
 ### Spiders
 

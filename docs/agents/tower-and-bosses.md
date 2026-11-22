@@ -84,8 +84,8 @@ share `MobConfig.SkeletonHeight` as their body box.
   role) and `SkeletonManagerTests.OrdinarySpawnsAreHalfArchersAndHalfWarriorsEachOfItsOwnKind`.
   `visual-examples/skeletons.json` (`VOXEL_TIME=147`) films them idle, shooting and raking in an open forest clearing;
   `visual-examples/skeleton-vantage.json` (same time) films an archer stepping out from behind a stone pillar to shoot.
-- Known gaps: the arrows, like the goblin stones and hell bolts, are not on the wire (a client sees only the damage);
-  skeletons are not drawn in the water mirror.
+- Known gaps: skeletons are not drawn in the water mirror. (The arrows reach clients like every projectile, see
+  `multiplayer.md`.)
 
 ### Battle tower
 
@@ -245,9 +245,10 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
   in play, which the base distance despawn skips) and a player dying and respawning far away all reset the tower, while
   only a kill defeats it. `TowerManager.MarkDefeated` raises the `TowerManager.BossDefeated` event once and
   `TowerRecord.BossDefeated` reads true from then on, which BT-8's collapse reads (polled, not through the event).
-- **The Skeleton King** (`skeleton_king.json`, hp 600, not difficulty-scaled, `"boss": true`; its boss table
-  `loot/skeleton_king.json` (BT-7) rolls exactly one unique first, the bone-breaker blade, the bone charm or the crystal
-  staff, then bones, iron blooms, bronze ingots and, half the time, a modifier scroll or mana draughts;
+- **The Skeleton King** (`skeleton_king.json`, hp 1100, not difficulty-scaled, `"boss": true`; its boss table
+  `loot/skeleton_king.json` (BT-7, PR-9) always drops the bone-breaker blade (one king per tower, so each tower's first
+  kill gives one), half the time the bone charm or the crystal staff too, then bones, iron blooms, bronze ingots and,
+  half the time, a modifier scroll or mana draughts;
   `SkeletonKingLootTests`) is a `SkeletonKing`
   (`Entities/TowerMobs/`), a `RealmMob` with `IsBoss` and `IsUndead` true (the `undeadDamage` stat applies) and no floating
   healthbar. Its model and skin come from `tools/generate-skeleton-king-model.py` (deterministic, `--check`, on the hell and
@@ -285,6 +286,22 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
   home: past its leash it walks back (`SkeletonKing.HomeMove`), and knocked far past it or below the roof it is put back on
   the altar (`EnforceLeash`); with no target for `SkeletonKingResetSeconds` it heals to full and its brain resets. Tuning:
   the "Skeleton King" block of `MobConfig` (first guesses).
+- **Mechanics over stats (plans/PROGRESSION.md PR-9)**, tuned so a bronze set is a tight fight: the slam's shockwave
+  spares a target in the air at the impact (`IMobTarget.IsGrounded`: the camera's own, a server player's last accepted
+  state's), so a jump dodges it. From phase 2 the king is **warded** while any skeleton it summoned lives
+  (`SkeletonKing.Warded`, set by the manager each frame; `ScaleDamage` takes `SkeletonKingWardDamageShare` of a blow, at
+  least 1), shedding bone-white chips; kill the adds first. Two more attacks ride the same attack count, now five
+  variants by remainder (protocol 79): the **bone eruption** (`EruptionVariant`, on the volley clip's release; phase 2
+  on, at a target in `SkeletonKingEruptionMinRange..MaxRange`, its own cooldown): the king squares up to the target and
+  a line of points (`BoneEruption`, GL-free) runs from its feet along its facing, each cracking (dust)
+  `SkeletonKingEruptionTelegraphSeconds` before it bursts; a burst bills `SkeletonKingEruptionDamage` and a throw up to
+  every target within its radius, once per eruption (`SkeletonKingManager.BillEruption`). The **bone rain**
+  (`RainVariant`, on the summon clip's summon event; phase 3): `SkeletonKingRainPoints` spots marked round the home
+  (`BoneRain`, seeded by the attack count, so a mirror marks the same) shed red chips for `SkeletonKingRainDelaySeconds`,
+  then a bone falls straight onto each (`MobMissiles`). A client's mirror starts both from its own clip events
+  (`AnimateMirror`), for their looks only (`AmbientEffects.KingHazardLooks`). Not on the wire: the ward (a client sees no
+  chips). Numbers: slam 110, volley bones 24, slam shards 16, eruption 40, rain 30. `SkeletonKingMechanicsTests`;
+  `visual-examples/skeleton-king-phases.json` (`VOXEL_TIME=147`) films the ward, an eruption and a rain.
 - **The boss bar** comes from `BossSelection.Nearest` over `World.Mobs` (`MobDirector.RefreshMobs` adds the kings), in
   singleplayer and from a client's mirrors alike, limited by the king's `Mob.BossBarRange`
   (`SkeletonKingBossBarRangeBlocks`; the sandworm's is unlimited).
@@ -304,8 +321,7 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
   `WorldLifecycleTests`, `NetworkEntitySyncTests` and `UndeadStrikeTests`, `VisualScenarioTests.AnAltarStepParsesItsCell`
   and the loopback `GameServerTests.AClientRaisesTheSkeletonKingFromAClearedTowersAltar` and
   `ASealedAltarRaisesNothingForAClient`.
-- **Known gaps (BT-6)**: the king's bones and slam shards, like every mob missile, are not on the wire (a client sees only
-  the damage); the
+- **Known gaps (BT-6)**: the
   king is not drawn in the water mirror; a ritual's remaining time is not saved (it restarts); tower chunks saved before
   BT-6 keep an air altar cell, so that tower's altar cannot be clicked; the king's numbers are first guesses.
 - **Collapse (BT-8)**: once the king is killed the tower falls into a ruin. `TowerManager.Update` polls
@@ -374,7 +390,9 @@ desert column, none alive, room under the hard cap; a client judges the same rul
 It burrows **virtually**: it never edits a block, so the edit-path hooks, saves, LOD and the journal never see it; a segment under
 the sand surface is simply not exposed.
 
-- **Content.** `assets/data/entities/sandworm.json` (hp 300, loot `sandworm`: fangs and sandstone) and its Blockbench project
+- **Content.** `assets/data/entities/sandworm.json` (hp 900, loot `sandworm`: one unique always, the `wormscale_tunic`
+  (chest armor a step over iron's, immune to slowness) or the `fang_dagger` (a slice that leaves venom), plus fangs,
+  sandstone and a chance of the magnet charm) and its Blockbench project
   `sandworm.bbmodel`, generated by `tools/generate-sandworm-model.py` (also the skin and the `sandworm_fang` sprite;
   `--check`). It is not a humanoid rig: the groups are `Head` (with `Jaw` nested under it, hinged at the back of the mouth), `Body`
   (one ring) and `Tail`, each authored around its own origin facing -Z, drawn once per chain segment.
@@ -413,5 +431,16 @@ the sand surface is simply not exposed.
 - **Tests.** `SandwormChainTests`, `SandwormBrainTests`, `SandwormPoseTests`, `SandwormMeleeTests`, `SandwormManagerTests`,
   `SummonItemTests`, the mirror in `NetworkEntitySyncTests`, the save round trip in `WorldLifecycleTests` and the loopback in
   `GameServerTests`.
+- **Past the tower (plans/PROGRESSION.md PR-10).** The body is plated: every segment but the head and the tail takes
+  `BodyDamageShare` (0.15) of a blow and throws metal sparks (`Sandworm.LastDeflect`, `SandwormEffects`); the head and
+  the tail take it whole. The **sand spit** (`SandwormPhase.Spit`, appended, protocol 80): from a dig at a target at
+  least `SpitMinRange` off with its cooldown over (a whole cooldown into the hunt first), the head surfaces to
+  `SpitHeadHeight`, so it can be hit, and lobs `SpitBlasts` sand blasts (`SandwormBrain.TakeSpit`,
+  `SandwormManager.Spits`, mob missiles drawn and mirrored like the others) that deal `SpitDamage` and slow the target,
+  then digs on. The **dive shockwave**: where a dive goes back under (`TakeDiveImpact`) every target on the ground within
+  `DiveShockRadius` takes `DiveShockDamage` and is thrown out; a jump dodges it (`IMobTarget.IsGrounded`). **Enraged**
+  under `EnrageShare` of its health (`SandwormBrain.Enraged`, set by the manager): a dive locks straight back onto the
+  target and breaches again, every other dive digs as usual, and the dash turns `EnrageTurnFactor` faster. Chomp 40.
+  `SandwormMechanicsTests`.
 - Known gaps: the death is only a shrink and a sink; the worm hurts players only (no mobs, no blocks); the numbers are first
   guesses from the scenario, not a play-tested balance; DevStudio shows the three parts stacked at the origin.

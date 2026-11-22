@@ -1,0 +1,8 @@
+{
+  // Steel Tunic: forged hot from steel blooms and quenched (plans/PROGRESSION.md PR-6), between iron and
+  // magmasteel. Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  "name": "Steel Tunic",
+  "texture": "assets/textures/items/steel_tunic.png",
+  "rarity": "uncommon",
+  "equip": { "slot": "chest", "armor": 8, "modifiers": { "maxHealth": 25 }, "set": "steel", "visible": true }
+}

@@ -13,7 +13,8 @@ namespace VoxelEngine.Entities;
 /// steered flight with no gravity, <see cref="Fly"/>), the facing that turns toward a goal, the death,
 /// spawn and hurt clips, a client mirror's animation, and the procedural body language the clips
 /// cannot give (<see cref="BodyEffect"/>). A subclass decides the move and its attacks each frame
-/// and hands them to <see cref="Walk"/> or <see cref="Fly"/>. Main thread only.
+/// and hands them to <see cref="Walk"/> or <see cref="Fly"/>, or to <see cref="Tumble"/> for a body rolled up
+/// into a bouncing ball. Main thread only.
 /// </summary>
 public abstract class RiggedMob : Mob
 {
@@ -132,7 +133,7 @@ public abstract class RiggedMob : Mob
     protected Vector3 Forward => new(-MathF.Sin(Facing), 0f, -MathF.Cos(Facing));
 
     // Unit horizontal direction to the mob's right
-    private Vector3 Right => new(MathF.Cos(Facing), 0f, -MathF.Sin(Facing));
+    protected Vector3 Right => new(MathF.Cos(Facing), 0f, -MathF.Sin(Facing));
 
     private Vector3 HalfExtents => new(BodyHalfWidth, BodyHeight * 0.5f, BodyHalfWidth);
 
@@ -386,7 +387,69 @@ public abstract class RiggedMob : Mob
         _bank = MathUtils.Damp(_bank, IsDying ? 0f : bank, FlightLeanRate, deltaTime);
     }
 
+    /// <summary>
+    /// Moves the body for one frame as a ball (a curled scorchback): on the ground its horizontal velocity eases
+    /// toward <paramref name="drive"/> times <paramref name="driveSpeed"/> (friction toward a stop with no drive),
+    /// it falls or floats like any body, and where the sweep stops it, it bounces back with
+    /// <paramref name="restitution"/> of its speed on that axis instead of standing still
+    /// (<see cref="BodyMotion.Rebound"/>; an impact under <see cref="BodyMotion.HeavyBounceThreshold"/> rests). A
+    /// driven ball that rolled into a wall last frame hops at <paramref name="hopSpeed"/> and keeps pushing while
+    /// it rises, so it clears a step the way a walker's auto-jump does. No ledge caution: a ball rolls off.
+    /// Returns whether it bounced off anything this frame.
+    /// </summary>
+    protected bool Tumble(Vector3 drive, float driveSpeed, float restitution, float hopSpeed, float deltaTime,
+        ChunkManager chunks)
+    {
+        var driven = drive != Vector3.Zero;
+        var steering = driven && (IsGrounded || _inWater || _velocity.Y > 0f);
+        if (steering)
+        {
+            _velocity.X = MathUtils.Damp(_velocity.X, drive.X * driveSpeed, MoveAccel, deltaTime);
+            _velocity.Z = MathUtils.Damp(_velocity.Z, drive.Z * driveSpeed, MoveAccel, deltaTime);
+        }
+        else if (IsGrounded)
+        {
+            BodyMotion.ScrubOnGround(ref _velocity, deltaTime);
+        }
+
+        if (driven && IsGrounded && _hitWall)
+        {
+            _velocity.Y = hopSpeed;
+            IsGrounded = false;
+        }
+
+        FallOrFloat(deltaTime, chunks);
+
+        var movement = _velocity * deltaTime;
+        Position = BoxSweep.MoveBody(Position, movement, HalfExtents, chunks, out var hitX, out var hitZ, out var hitY);
+        _hitWall = hitX || hitZ;
+
+        var landed = hitY && movement.Y < 0f;
+        if (landed && !IsGrounded) NoteLanding(-_velocity.Y, BodyMotion.Gravity, _inWater);
+
+        // A driven ball rising over a step keeps pushing at the step's face instead of bouncing off it
+        var climbing = driven && movement.Y > 0f;
+        var before = _velocity;
+        _velocity = BodyMotion.Rebound(_velocity, hitX && !climbing, hitY, hitZ && !climbing,
+            _inWater ? 0f : restitution, BodyMotion.HeavyBounceThreshold);
+        IsGrounded = landed && _velocity.Y == 0f;
+
+        Animation.Update(deltaTime, LocomotionSpeed);
+        _lean = MathUtils.Damp(_lean, 0f, 8f, deltaTime);
+
+        // An axis that turned back (rather than coming to rest) is a bounce
+        return (_velocity.X != before.X && _velocity.X != 0f) || (_velocity.Y != before.Y && _velocity.Y != 0f)
+               || (_velocity.Z != before.Z && _velocity.Z != 0f);
+    }
+
     private void ApplyPhysics(float deltaTime, ChunkManager chunks)
+    {
+        FallOrFloat(deltaTime, chunks);
+        SweepBody(deltaTime, chunks);
+    }
+
+    // Gravity, or the buoyancy of a body whose feet are under a fluid surface
+    private void FallOrFloat(float deltaTime, ChunkManager chunks)
     {
         var feetY = Position.Y - BodyHeight * 0.5f;
         var feetCell = new Vector3(Position.X, feetY, Position.Z).BlockCell();
@@ -405,8 +468,6 @@ public abstract class RiggedMob : Mob
         {
             _velocity.Y = BodyMotion.Fall(_velocity.Y, deltaTime);
         }
-
-        SweepBody(deltaTime, chunks);
     }
 
     // Moves the body by its velocity one axis at a time (X, Z, then Y), stopping each at a solid

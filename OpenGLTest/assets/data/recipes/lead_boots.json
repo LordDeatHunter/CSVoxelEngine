@@ -1,0 +1,7 @@
+{
+  "result": "item/lead_boots",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/lead_ring", "count": 4 }
+  ]
+}

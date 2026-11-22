@@ -33,6 +33,7 @@ internal sealed class AmbientEffects
     private readonly FireParticleSystem _fire;
     private readonly FireParticleSystem _torchFire;
     private readonly BubbleParticleSystem _bubbles;
+    private readonly UnderwaterAmbience _underwater = new();
     private readonly BlockDebrisSystem _debris;
     private readonly DropManager _dropManager;
     private readonly FallingBlockManager _falling;
@@ -237,6 +238,20 @@ internal sealed class AmbientEffects
             return;
         var eye = Camera.RenderEye;
         const float reach = ParticleConfig.FireParticleRadius * ParticleConfig.FireParticleRadius;
+        // A venom spitter's puddle breathes the same miasma, low over its disc
+        foreach (var (center, left, _) in _world.VenomPuddles)
+        {
+            if (Vector3.DistanceSquared(center, eye) > reach) continue;
+            var owed = ParticleConfig.MiasmaPerSecond * 0.5f * MathUtils.Clamp01(left / WildlifeConfig.SpitterPuddleSeconds) * deltaTime;
+            var puffs = (int)owed + (Random.Shared.NextSingle() < owed - (int)owed ? 1 : 0);
+            for (var n = 0; n < puffs; n++)
+            {
+                var angle = Random.Shared.NextSingle() * MathF.Tau;
+                var distance = WildlifeConfig.SpitterPuddleRadius * MathF.Sqrt(Random.Shared.NextSingle());
+                _fire.Puff(center + new Vector3(MathF.Cos(angle) * distance, 0.1f, MathF.Sin(angle) * distance), 1, 0f,
+                    FireParticleKind.Miasma);
+            }
+        }
         const float radius = WildlifeConfig.BloomBurstRadiusBlocks;
         for (var i = 0; i < _mobs.Count; i++)
         {
@@ -334,6 +349,7 @@ internal sealed class AmbientEffects
         var kings = _world.SkeletonKings;
         for (var i = 0; i < kings.Count; i++)
         {
+            KingHazardLooks(kings[i], eye, deltaTime);
             if (!kings[i].TryTakeSlamLanded(out var strike)) continue;
             var distance = Vector3.Distance(strike, eye);
             if (distance > JuiceConfig.SlamHeaveEffectRangeBlocks) continue;
@@ -343,6 +359,33 @@ internal sealed class AmbientEffects
         }
         Heave.Update(deltaTime);
     }
+
+    // The king's other shows (plans/PROGRESSION.md PR-9): an eruption's crack throws dark dust where a point will burst
+    // and its burst bone-white chips and a small jolt; a rain's marked spots shed chips while they wait; a warded king
+    // glows with bone-white chips. Cosmetic, the king's own hazard lists on the authoritative world and on a mirror.
+    private void KingHazardLooks(SkeletonKing king, Vector3 eye, float deltaTime)
+    {
+        if (Vector3.Distance(king.Position, eye) > JuiceConfig.SlamHeaveEffectRangeBlocks) return;
+        foreach (var crack in king.NewCracks)
+            _debris.Spark(crack + new Vector3(0f, 0.05f, 0f), JuiceConfig.EruptionCrackColor, 0.5f, 8, 1.6f, 0.09f);
+        foreach (var burst in king.NewBursts)
+        {
+            _debris.Spark(burst + new Vector3(0f, 0.3f, 0f), ShrapnelConfig.BurstSparkColor, 0.6f, 14, 6f, 0.14f);
+            Camera.AddShake(ShakeFalloff.Trauma(JuiceConfig.EruptionShakeStrength, JuiceConfig.SlamShakeNearBlocks,
+                JuiceConfig.SlamShakeRangeBlocks, Vector3.Distance(burst, eye)));
+        }
+        _kingChipDebt += deltaTime * JuiceConfig.KingChipsPerSecond;
+        var chips = (int)_kingChipDebt;
+        _kingChipDebt -= chips;
+        if (chips <= 0) return;
+        foreach (var rain in king.Rains)
+            foreach (var spot in rain.Points)
+                _debris.Spark(spot + new Vector3(0f, 0.1f, 0f), JuiceConfig.RainMarkColor, 0.7f, chips, 1.2f, 0.12f);
+        if (king.Warded)
+            _debris.Spark(king.Position, ShrapnelConfig.BurstSparkColor, king.BodyHalfExtent, chips, 1f, 0.06f);
+    }
+
+    private float _kingChipDebt;
 
     /// <summary>
     /// The altar ritual's show: every tower altar whose ritual runs (<see cref="Simulation.Tower.TowerManager.RitualAltars"/>,
@@ -445,7 +488,8 @@ internal sealed class AmbientEffects
 
     /// <summary>
     /// The local player's bubbles: the steady exhale while the eye is under, plus a burst from the
-    /// head on each swim stroke (not in lava). Cosmetic, so singleplayer and a client run it and a
+    /// head on each swim stroke (not in lava), and the water column's own life around the eye
+    /// (<see cref="UnderwaterAmbience"/>: marine snow and vent streams). Cosmetic, so singleplayer and a client run it and a
     /// server, whose hovering camera is nobody, does not.
     /// </summary>
     internal void UpdateBubbles(float deltaTime)
@@ -454,6 +498,8 @@ internal sealed class AmbientEffects
             return;
         _bubbles.TrackSwimStrokes(Camera.SwimStrokeCount, Camera.Position,
             Vector3Utils.FromYawPitch(Camera.PlayerYaw, 0f), Camera.IsEyeInWater && !Camera.IsEyeInLava);
+        _underwater.Update(deltaTime, Camera.RenderEye, Camera.IsEyeInWater && !Camera.IsEyeInLava,
+            Camera.EyeOpenWater, _chunkManager, _bubbles);
         _bubbles.Update(deltaTime, Camera.RenderEye, Camera.ViewDirection, Camera.IsEyeInWater, _chunkManager);
     }
 

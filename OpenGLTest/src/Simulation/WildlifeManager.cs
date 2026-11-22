@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Content;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Interaction;
 using VoxelEngine.Particles;
@@ -14,21 +16,27 @@ namespace VoxelEngine.Simulation;
 /// Owns the animals of the wild (<see cref="Animal"/>: <see cref="Deer"/>, <see cref="Boar"/>,
 /// <see cref="Crow"/>, <see cref="Dragonfly"/>): on the shared realm frame (<see cref="RealmMobManager{TMob}"/>)
 /// each animal reacts only to the players it heeds (<see cref="Animal.Heeds"/>) and wanders otherwise, an attack
-/// is billed at its impact to every target it still reaches (<see cref="Animal.TryTakeStrike"/>), a
+/// is billed at its impact to every target it still reaches (<see cref="Animal.TryTakeStrike"/>), a launched
+/// <see cref="Scorchback"/> rams every player and mob in its way (<see cref="Animal.IsRamming"/>), a
 /// <see cref="CorpseBloom"/>'s cloud poisons every player and mob standing in it, and nothing
 /// despawns for standing idle. It spawns herds and flocks on dry surface around the players (a flyer in the open
 /// air over its column)
 /// (<see cref="MobSpawner.TryFindSurfaceSpawn(ChunkManager, SpawnOrigin, float, float, int, out int, out int, out int)"/>),
 /// the species picked for the column's biome (<see cref="WildlifeSpawnRules"/>), under the wildlife budget
-/// (<see cref="MobCaps.WildlifeCap"/>) that stands beside the hostile mobs' cap. Main thread only.
+/// (<see cref="MobCaps.WildlifeCap"/>) that stands beside the hostile mobs' cap. At night the species that sleep
+/// lie down (<see cref="Animal.TickSleep"/>), and a sleeping animal is handed no target. Main thread only.
 /// </summary>
 public sealed class WildlifeManager : RealmMobManager<Animal>
 {
     // The registered species' content by WildlifeKind; null where a species' entity is not registered
     private readonly EntityType?[] _types = new EntityType?[WildlifeSpecies.Names.Length];
 
-    // Every live mob of the world, for the corpse bloom's cloud; null (tests) leaves only the animals
+    // Every live mob of the world, for the corpse bloom's cloud and a ramming body; null (tests) leaves only the
+    // animals
     private readonly IReadOnlyList<Mob>? _bystanders;
+
+    // How deep the night of the frame being ticked is (DayCycle.NightFactor)
+    private float _night;
 
     /// <summary>
     /// Takes every wild animal among <paramref name="types"/>, validating its content first so a model missing a
@@ -62,8 +70,11 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     protected override bool DespawnsWhenIdle => false;
 
     /// <inheritdoc />
-    protected override int PickTarget(Animal mob, IReadOnlyList<IMobTarget> targets, float deltaTime, ChunkManager chunks) =>
-        mob.Heeds(targets) ? mob.PickTarget(targets, deltaTime, chunks) : -1;
+    protected override int PickTarget(Animal mob, IReadOnlyList<IMobTarget> targets, float deltaTime, ChunkManager chunks)
+    {
+        mob.TickSleep(_night, targets, deltaTime);
+        return !mob.IsAsleep && mob.Heeds(targets) ? mob.PickTarget(targets, deltaTime, chunks) : -1;
+    }
 
     /// <inheritdoc />
     protected override Animal? Create(string kind, Vector3 position, bool spawnIn) =>
@@ -71,14 +82,19 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             ? WildlifeSpecies.Create(type, position, spawnIn)
             : null;
 
-    /// <summary>Ticks every animal against <paramref name="targets"/>, then the herd spawner.</summary>
+    /// <summary>Ticks every animal against <paramref name="targets"/>, then the herd spawner.
+    /// <paramref name="night"/> is the lighting clock's <c>DayCycle.NightFactor</c> (0 full day .. 1 full night),
+    /// which sends the animals to sleep.</summary>
     public void Update(float deltaTime, ChunkManager chunks, DropManager drops, IReadOnlyList<IMobTarget> targets,
-        BlockDebrisSystem? debris = null)
+        BlockDebrisSystem? debris = null, float night = 0f)
     {
         if (chunks == null || targets == null) return;
 
+        _night = night;
+
         SendThieves(drops);
         UpdateMobs(deltaTime, chunks, drops, targets, debris, WildlifeConfig.DespawnRadiusBlocks);
+        UpdateGlobs(deltaTime, chunks, targets);
         RallyFlocks(targets);
         TakeLoot(drops);
         UpdateSpawning(deltaTime, chunks, targets);
@@ -147,19 +163,69 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         }
     }
 
+    // The venom spitters' globs in flight, and the puddles the ones that splatted on the ground left (where, the
+    // seconds left, the seconds to the next pulse)
+    private readonly MobMissiles _globs = new();
+    private readonly List<(Vector3 Center, float Left, float Pulse)> _puddles = [];
+    private ushort _globItem;
+
+    /// <summary>The venom globs in flight; drawn and mirrored like every mob missile.</summary>
+    public IReadOnlyList<ThrownProjectile> Globs => _globs.Flying;
+
+    /// <summary>The venom puddles on the ground, for their looks.</summary>
+    public IReadOnlyList<(Vector3 Center, float Left, float Pulse)> Puddles => _puddles;
+
+    // The globs fly: a hit deals its damage and venom, a splat on the ground leaves a puddle; each puddle pulses venom
+    // onto whoever stands in it until it dries
+    private void UpdateGlobs(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets)
+    {
+        _globs.Update(deltaTime, chunks, targets);
+        foreach (var hit in _globs.Hits)
+        {
+            Hit(hit.Target, hit.Damage, hit.Position, 0f, 0f, null);
+            StatusEffects.Apply(hit.Target, Centipede.VenomEffect, 1f);
+        }
+        foreach (var landing in _globs.Landings)
+            _puddles.Add((landing, WildlifeConfig.SpitterPuddleSeconds, 0f));
+        for (var i = _puddles.Count - 1; i >= 0; i--)
+        {
+            var (center, left, pulse) = _puddles[i];
+            left -= deltaTime;
+            pulse -= deltaTime;
+            if (pulse <= 0f)
+            {
+                pulse += WildlifeConfig.SpitterPuddlePulseSeconds;
+                for (var t = 0; t < targets.Count; t++)
+                    if (!targets[t].IsImmune && MobTargets.InShockwave(center, targets[t].Eye,
+                            WildlifeConfig.SpitterPuddleRadius, WildlifeConfig.SpitterPuddleHeight))
+                        StatusEffects.Apply(targets[t], Centipede.VenomEffect, 0.5f);
+            }
+            if (left <= 0f) _puddles.RemoveAt(i);
+            else _puddles[i] = (center, left, pulse);
+        }
+    }
+
     // An attack (a gore, a swoop, a bite) lands on every non-immune target it still reaches at its clip's impact
     /// <inheritdoc />
     protected override void Attack(Animal mob, IReadOnlyList<IMobTarget> targets)
     {
         if (mob is CorpseBloom bloom) PoisonInCloud(bloom, targets);
+        if (mob is VenomSpitter spitter && spitter.TryTakeSpit(out var mouth, out var aim))
+        {
+            if (_globItem == 0) _globItem = ContentRegistry.RequireItem("slimeball").Id;
+            GoblinAim.TryLaunchVelocity(mouth, aim, WildlifeConfig.SpitterGlobSpeed, ThrownProjectile.Gravity, out var velocity);
+            _globs.Launch(_globItem, mouth, velocity, WildlifeConfig.SpitterGlobDamage);
+        }
+        if (mob.IsRamming) Ram(mob, targets);
         if (!mob.TryTakeStrike()) return;
         for (var t = 0; t < targets.Count; t++)
         {
             var target = targets[t];
             if (target.IsImmune || !mob.StrikeReaches(target.Eye)) continue;
-            Hit(target, mob.StrikeDamage, mob.Position, mob.StrikeKnockbackSpeed, mob.StrikeKnockbackLift,
-                mob.Type.DisplayName);
+            Hit(target, mob.DangerDamage(mob.StrikeDamage), mob.Position, mob.StrikeKnockbackSpeed, mob.StrikeKnockbackLift,
+                mob.LabelName);
             if (mob.StrikeEffect is { } effect) StatusEffects.Apply(target, effect, 1f);
+            RegionDanger.OnHit(mob, target);
         }
     }
 
@@ -180,6 +246,30 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             var mob = bystanders[i];
             if (bloom.CloudHolds(mob.Position - new Vector3(0f, mob.BodyHalfHeight, 0f)))
                 StatusEffects.Apply(mob, CorpseBloom.PoisonEffect);
+        }
+    }
+
+    // A body thrown as a blow (a launched scorchback) hurts every player and every mob it touches, each once per
+    // lunge and never one of its own kind, and knocks them away; a mob it kills is rolled by its own manager
+    private void Ram(Animal ball, IReadOnlyList<IMobTarget> targets)
+    {
+        for (var t = 0; t < targets.Count; t++)
+        {
+            var target = targets[t];
+            if (target.IsImmune || !MobTargets.BodyTouches(target.Eye, ball.Position, ball.BodyHalfExtent)) continue;
+            if (!ball.TryClaimRamHit(target)) continue;
+            Hit(target, ball.StrikeDamage, ball.Position, ball.StrikeKnockbackSpeed, ball.StrikeKnockbackLift,
+                ball.Type.DisplayName);
+        }
+
+        var bystanders = _bystanders ?? Mobs;
+        for (var i = 0; i < bystanders.Count; i++)
+        {
+            var other = bystanders[i];
+            if (ReferenceEquals(other, ball) || other.IsDying || other.IsDead || other.Type == ball.Type) continue;
+            if (!other.OverlapsBox(ball.Position, ball.BodyHalfExtent) || !ball.TryClaimRamHit(other)) continue;
+            other.TakeDamage(other.ScaleDamage(ball.StrikeDamage, ball.Position));
+            other.Shove(other.Position - ball.Position, ball.StrikeKnockbackSpeed);
         }
     }
 
@@ -270,6 +360,9 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             center.Y += MathUtils.Lerp(WildlifeConfig.AirSpawnLiftMinBlocks, WildlifeConfig.AirSpawnLiftMaxBlocks,
                 Random.Shared.NextSingle());
         if (BoxSweep.IsColliding(center, new Vector3(halfWidth, height * 0.5f, halfWidth), chunks)) return false;
-        return Spawn(name, center) != null;
+        var animal = Spawn(name, center);
+        // A natural spawn takes the danger of where it stands (the regional ladder)
+        animal?.ApplyRegionDanger(Random.Shared);
+        return animal != null;
     }
 }

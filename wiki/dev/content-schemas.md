@@ -40,6 +40,13 @@ Minecraft Java block-model format: `parent` (chained), `textures` with `#var` re
 | Melt | `recipes/melt/<input>.json` | `{ input, fluid, amountMl }` |
 | Cast | `recipes/cast/<result>.json` | `{ mold, fluid, amountMl, coolSeconds, result, count }` |
 | Alloy | `recipes/alloy/<name>.json` | `{ result, parts: [{ fluid, ml }] }` |
+| Bake | `recipes/bake/<input>.json` | `{ input, result, count, cookSeconds }` (the kiln's bake chamber) |
+| Forge | `recipes/forge/<result>.json` | `{ input, inputCount, result, count, hits, byproduct: { item, count } }` (the anvil) |
+| Quench | `recipes/quench/<input>.json` | `{ input, result, count }` (a hot part right-clicked on water) |
+
+A kiln block's `kiln` object holds its station data: `fuelCap`, `meltSpeed`, `canAlloy`, an optional `fuels` tag, and
+for a smeltery `vesselMl` (it holds the metal itself, no crucible) and `carburize` (`{ input, carburizer, result,
+seconds, cap, tuyeres }`, bloom and coke into steel bloom).
 
 Names resolve like loot entries, with `block/` and `item/` prefixes pinning the namespace. Craft files are named by result, cook files by input.
 

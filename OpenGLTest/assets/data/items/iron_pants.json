@@ -3,5 +3,5 @@
   "name": "Iron Pants",
   "texture": "assets/textures/items/iron_pants.png",
   "rarity": "uncommon",
-  "equip": { "slot": "legs", "armor": 4, "set": "iron", "visible": true }
+  "equip": { "slot": "legs", "armor": 5, "set": "iron", "visible": true }
 }

@@ -30,7 +30,13 @@ export function structureFrom(id, d) {
   if (d.kiln) {
     const k = d.kiln
     notes.push(['Fuel capacity', `${k.fuelCap ?? 4} units`], ['Melt speed', `×${k.meltSpeed ?? 1}`], ['Alloys metals', k.canAlloy ? 'yes' : 'no'])
+    if (k.fuels) notes.push(['Burns', `tag:${k.fuels}`])
+    notes.push(['Holds', k.vesselMl ? `${k.vesselMl} ml of metal (no crucible)` : 'one crucible'])
+    if (k.carburize) notes.push(['Carburizes', `${k.carburize.cap ?? 8} blooms at a time`])
   }
-  if (d.bloomery) notes.push(['Ore capacity', `${d.bloomery.oreCap ?? 4} units`], ['Fuel capacity', `${d.bloomery.fuelCap ?? 4} units`])
+  if (d.bloomery) {
+    notes.push(['Ore capacity', `${d.bloomery.oreCap ?? 4} units`], ['Fuel capacity', `${d.bloomery.fuelCap ?? 4} units`])
+    if (d.bloomery.fuels) notes.push(['Burns', `tag:${d.bloomery.fuels}`])
+  }
   return { id, name: d.name ?? id, size, source: strip(d.multiblock.source), part: strip(d.multiblock.part), notes, layers: layersFor(size), ...materialsFor(size) }
 }

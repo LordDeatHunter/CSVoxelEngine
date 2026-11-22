@@ -37,6 +37,10 @@ internal ref struct LodFaceEmitter
     private readonly BlockType _lava;
     private readonly BlockType _coral;
     private readonly BlockType _seaMoss;
+    private readonly BlockType _shellSand;
+    private readonly BlockType _seaClay;
+    private readonly BlockType _mud;
+    private readonly BlockType _silt;
     private readonly BlockType _glowMoss;
     private readonly LodLevelSpec _spec;
     private readonly int _cellSize;
@@ -123,12 +127,20 @@ internal ref struct LodFaceEmitter
             _coral = BlockType.ById[OceanHabitatBlocks.Coral]!;
             _seaMoss = BlockType.ById[OceanHabitatBlocks.SeaMoss]!;
             _glowMoss = BlockType.ById[OceanHabitatBlocks.GlowMoss]!;
+            _shellSand = BlockType.ById[OceanSediments.BlockFor(OceanSedimentKind.ShellSand)]!;
+            _seaClay = BlockType.ById[OceanSediments.BlockFor(OceanSedimentKind.Clay)]!;
+            _mud = BlockType.ById[OceanSediments.BlockFor(OceanSedimentKind.Mud)]!;
+            _silt = BlockType.ById[OceanSediments.BlockFor(OceanSedimentKind.Silt)]!;
         }
         else
         {
             _coral = _stone;
             _seaMoss = _stone;
             _glowMoss = _stone;
+            _shellSand = _stone;
+            _seaClay = _stone;
+            _mud = _stone;
+            _silt = _stone;
         }
 
         // Fill the tint lattice: one climate evaluation per point gives both palettes. Lattice
@@ -175,6 +187,10 @@ internal ref struct LodFaceEmitter
         8 => _coral,
         9 => _seaMoss,
         10 => _glowMoss,
+        11 => _shellSand,
+        12 => _seaClay,
+        13 => _mud,
+        14 => _silt,
         _ => _stone,
     };
 

@@ -1,0 +1,6 @@
+{
+  // The face of a silver ingot laid in an ingot pile. Placeholder tile (tools/generate-progression-sprites.py, USER_TODO.md).
+  "name": "Silver Ingot Block",
+  "model": { "parent": "block/cube_all", "textures": { "all": "silver_ingot_block" } },
+  "hasItem": false
+}

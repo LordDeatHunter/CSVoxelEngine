@@ -133,6 +133,7 @@ internal static class BlockLoader
 
         var ground = BlockFieldRules.ParseGroundTraits(definition, fluid, path);
         var material = BlockSchemaParser.ParseMaterial(definition.Material, path);
+        var emissive = BlockSchemaParser.ParseEmissive(definition.Emissive, path);
         var hardness = BlockFieldRules.ParseHardness(definition, path);
         var (requiresTool, tools) = BlockFieldRules.ParseTools(definition, path);
 
@@ -178,6 +179,7 @@ internal static class BlockLoader
             Translucent = definition.Translucent ?? false,
             Sway = definition.Sway ?? false,
             Material = material,
+            Emissive = emissive,
             LightEmission = emission,
             LightColorSlot = lightColorSlot,
             NaturalLight = definition.Light?.Natural ?? false,
@@ -191,6 +193,7 @@ internal static class BlockLoader
             WorkStation = BlockSchemaParser.ParseWorkStation(definition.Workstation, renderer, path),
             Tanning = BlockSchemaParser.ParseTanning(definition.Tanning, renderer, path),
             IsBellows = definition.Bellows ?? false,
+            IsFaucet = definition.Faucet ?? false,
             SpellBuilder = definition.SpellBuilder ?? false,
             Waystone = definition.Waystone ?? false,
             IsStump = definition.Stump ?? false,

@@ -1,0 +1,5 @@
+{
+  // A lump of fireclay (blocks/fireclay.json). Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  "name": "Fireclay Ball",
+  "texture": "assets/textures/items/fireclay_ball.png"
+}

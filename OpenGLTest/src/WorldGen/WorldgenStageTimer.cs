@@ -42,6 +42,8 @@ internal sealed class WorldgenStageTimer
         Hematite,
         /// <summary>TinGenerator.Stamp.</summary>
         Tin,
+        /// <summary>LayeredOres.Stamp.</summary>
+        LayeredOres,
         /// <summary>CaveOres.Stamp.</summary>
         CaveOres,
         /// <summary>RockSaltGenerator.Stamp.</summary>
@@ -88,8 +90,8 @@ internal sealed class WorldgenStageTimer
         CaveBiomes,
         /// <summary>VolcanoStamp restores the owned caldera after strata and before underground structures.</summary>
         Volcano,
-        /// <summary>Dynamic submerged ocean rock columns after volcano ownership.</summary>
-        OceanRockFields,
+        /// <summary>Dynamic 3D ocean rock (shelves and arches) after volcano ownership.</summary>
+        OceanFormations,
         /// <summary>Dynamic source-water-closed coral mounds and dominant ocean floor materials.</summary>
         OceanHabitats,
         /// <summary>RuinPlacement.StampUnderground.</summary>

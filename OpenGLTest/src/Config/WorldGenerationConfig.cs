@@ -404,13 +404,45 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float VolcanoMinCraterRadius = 32f;
     public const float VolcanoMaxCraterRadius = 54f;
     public const int VolcanoCraterDrop = 28;
-    public const int VolcanoLakeDepth = 6;
     public const int VolcanoLiningThickness = 2;
     public const int VolcanoGuard = 4;
     public const float VolcanoWallWidth = 12f;
-    // A straight source-lava shaft pierces the caldera bed into a sealed deep chamber.
-    public const int VolcanoConduitRadius = 4;
-    public const int VolcanoConduitLining = 2;
+    // The crater floor is a funnel: it falls VolcanoFunnelDepth blocks from the crater's edge to the shaft's throat.
+    public const int VolcanoFunnelDepth = 10;
+    // The volcano dungeon (VolcanoShaft): an open shaft on the deep axis from the funnel's bottom into the chamber.
+    // A void of VolcanoShaftVoidRadius stays open the whole way; the band out to VolcanoShaftRampRadius (the
+    // throat's radius) is a helical groove that drops VolcanoShaftPitch blocks per turn in half-block steps (a
+    // slab on every other one) with VolcanoShaftHeadroom air cells over its floor; VolcanoShaftLining seals the
+    // tube against caves.
+    public const int VolcanoShaftVoidRadius = 12;
+    public const int VolcanoShaftRampRadius = 24;
+    public const int VolcanoShaftLining = 2;
+    public const int VolcanoShaftPitch = 24;
+    public const int VolcanoShaftHeadroom = 5;
+    // The cave mini-dungeons (VolcanoDungeons): one every VolcanoDungeonTurnSpacing turns of the ramp, whose groove is
+    // filled solid for VolcanoDungeonSpanSteps half-steps; the way on is a cave passage centered about
+    // VolcanoDungeonRadius from the axis, reached and left by corridors VolcanoDungeonCorridorHeight tall.
+    public const int VolcanoDungeonTurnSpacing = 2;
+    public const int VolcanoDungeonSpanSteps = 24;
+    public const int VolcanoDungeonRadius = 36;
+    public const int VolcanoDungeonCorridorHeight = 4;
+    // The share of the passages' 2x2 floor clumps that are glowing magma.
+    public const float VolcanoDungeonMagmaShare = 0.12f;
+    // The waystone room on the ramp's first turn: VolcanoWaystoneRoomDepth deep past the throat, 2 * HalfWidth + 1 wide.
+    public const int VolcanoWaystoneRoomDepth = 5;
+    public const int VolcanoWaystoneRoomHalfWidth = 2;
+    public const int VolcanoWaystoneRoomHeight = 4;
+    // How many depth tiers the dungeon chests split the descent into (volcanic_chest's chest.tiers: upper, mid, deep,
+    // then the same three again for the one chest per volcano that guarantees the boss's summoning item).
+    public const int VolcanoChestTiers = 3;
+    // The boss platform (VolcanoArena): an X of arms VolcanoArenaArmHalfWidth either side of their lines reaching
+    // VolcanoArenaRadius out, rising VolcanoArenaArmRise blocks from the center ring (VolcanoArenaRingRadius, sunk into the
+    // lava's surface layer) to their tips; the ring's middle is a lava opening of VolcanoArenaOpeningRadius.
+    public const int VolcanoArenaRadius = 34;
+    public const int VolcanoArenaRingRadius = 7;
+    public const int VolcanoArenaOpeningRadius = 3;
+    public const double VolcanoArenaArmHalfWidth = 2.5;
+    public const int VolcanoArenaArmRise = 4;
     public const int VolcanoChamberCenterY = -208;
     public const int VolcanoChamberRadius = 48;
     public const int VolcanoChamberHalfHeight = 24;
@@ -503,7 +535,8 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // Cave biome richness (plans/CAVE_BIOMES.md CB-2): added to the threshold in that cave biome's cells, so
     // negative means richer and positive poorer; every biome not listed keeps the plain field. First guesses.
     public const float HematiteMagmaDeepShift = -0.03f;
-    public const int HematiteMaxY = LavaMaxY;
+    // Below the lead band's top (plans/PROGRESSION.md PR-2): iron is a deeper dig than lead, and a lead pickaxe mines it
+    public const int HematiteMaxY = -40;
 
     // --- Tin ore (TinGenerator) ---
     // The weaker, commoner metal: a lower threshold than malachite's (more ore, measured relationally
@@ -517,6 +550,35 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float TinDesertEchoShift = -0.02f;
     public const int TinMinY = -96;
     public const int TinMaxY = 64;
+
+    // --- Fireclay (LayeredOres.Fireclay) ---
+    // The kiln's refractory clay: common blobs from a few blocks under sea level down to the iron depths, so it turns
+    // up in the first caves and mines. Richer in fungal caves (damp ground). First guesses, measured relationally in
+    // LayeredOreTests.
+    public const float FireclayFrequency = 1f / 16f;
+    public const float FireclayThreshold = 0.8f;
+    public const float FireclayFungalShift = -0.03f;
+    public const int FireclayMinY = -64;
+    public const int FireclayMaxY = -4;
+
+    // --- Lead, silver and gold (LayeredOres, plans/PROGRESSION.md PR-2) ---
+    // Each a little deeper than the metal before it on the ladder (copper anywhere, tin from the surface, lead just under
+    // sea level, iron at HematiteMaxY, silver deeper still, gold deepest) and each rarer (a higher threshold), down to
+    // just above the barrier. First guesses, measured relationally in LayeredOreTests and PacingTests.
+    public const float LeadFrequency = 1f / 18f;
+    public const float LeadThreshold = 0.84f;
+    public const int LeadMaxY = -8;
+    public const int LeadMinY = -200;
+    public const float SilverFrequency = 1f / 18f;
+    public const float SilverThreshold = 0.87f;
+    public const float SilverCrystalShift = -0.02f;
+    public const int SilverMaxY = -56;
+    public const int SilverMinY = -490;
+    public const float GoldFrequency = 1f / 16f;
+    public const float GoldThreshold = 0.885f;
+    public const float GoldMagmaDeepShift = -0.02f;
+    public const int GoldMaxY = -72;
+    public const int GoldMinY = -490;
 
     // --- Rock salt (RockSaltGenerator) ---
     // Salt patches in the top cells of bare surface stone (the deep sea floor and soil-stripped columns: bare-rock

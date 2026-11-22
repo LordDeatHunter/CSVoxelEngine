@@ -43,6 +43,7 @@ internal sealed class MobDirector
     private readonly SkyMobManager? _skyMobs;
     private readonly WildlifeManager? _wildlife;
     private readonly CaveMobManager? _caveMobs;
+    private readonly VolcanoBoss? _volcanoBoss;
     private readonly SkeletonManager? _skeletons;
     private readonly SkeletonKingManager? _kings;
     private readonly SandwormManager? _sandworms;
@@ -81,6 +82,8 @@ internal sealed class MobDirector
         _hellMobs = hellMobs;
         _skyMobs = skyMobs;
         _caveMobs = caveMobs;
+        // The arena's boss is summoned from the authoritative drops, so only where the world is authoritative
+        if (caveMobs != null && !clientMode) _volcanoBoss = new VolcanoBoss(caveMobs, dropManager);
         _skeletons = skeletons;
         _kings = kings;
         _sandworms = sandworms;
@@ -192,10 +195,11 @@ internal sealed class MobDirector
             BillLocalPlayer(_hellMobs.DamageDealtThisFrame);
         }
 
-        // The animals of the wild graze, flee and, provoked, charge
+        // The animals of the wild graze, flee and, provoked, charge; after dark they sleep
         if (_wildlife != null)
         {
-            _wildlife.Update((float)deltaTime, _chunkManager, _dropManager, _mobTargets, _serverMode ? null : _debris);
+            _wildlife.Update((float)deltaTime, _chunkManager, _dropManager, _mobTargets, _serverMode ? null : _debris,
+                DayCycle.NightFactor(LightingTime));
             BillLocalPlayer(_wildlife.DamageDealtThisFrame);
         }
 
@@ -213,6 +217,8 @@ internal sealed class MobDirector
             _caveMobs.Update((float)deltaTime, _chunkManager, _dropManager, _mobTargets, _serverMode ? null : _debris,
                 DayCycle.NightFactor(LightingTime));
             BillLocalPlayer(_caveMobs.DamageDealtThisFrame);
+            // An ember heart thrown into a volcano arena's opening summons its Magma Elemental
+            _volcanoBoss?.Update();
         }
 
         // The tower's skeletons rake up close and shoot arrows at range; they never spawn on their own

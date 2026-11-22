@@ -48,10 +48,12 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
     Simulation/                # the main-thread simulations World owns: gravity, TNT, tree growth,
                                #   saplings, the stations (campfire, quern, kiln, casting), drops, the mob managers
                                #   and spawner; the fluids are in Fluids/ and leaf decay in LeafDecay/ below
+      BoneSpikes.cs            # the shrapnel that came down, stuck in the ground as bone drops: hurts mobs walking through,
+                               #   wears out, crumbles
       BoneShrapnel.cs          # the bone fragments a landed hit sprays: spawn spread, flight against the mobs,
                                #   bills each hit through MobStrikes, and appends them to the frame's projectile draw
-      AlloyRules.cs            # GL-free crucible rules: which metals may share a vessel (CanMix), which melts next
-                               #   (NextToMelt; alloy parts wait for their set), full sets -> the alloy (Resolve)
+      AlloyRules.cs            # GL-free vessel rules: which metals may share a vessel (CanMix: one in a crucible, any in a
+                               #   smeltery), which melts next (NextToMelt), molten full sets -> the alloy, most sets first (Resolve)
       CampfireManager.cs       # block-entity registry for campfires: lit branch piles with a per-branch burn timer
       CastingManager.cs        # one cast per mold cell: pour from a held crucible (the metal PourRecipe picks), cool, collect
       DropCollector.cs         # one player a drop may fly to on a multiplayer server
@@ -107,6 +109,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   their own collision, and squeezes a pinned player out of the arrived panel
       HellMobManager.cs        # the hell mobs: AI tick, the brute's blow at its impact, the casters' fire bolts
                                #   (MobMissiles; damage + burning), loot, despawn, the hell-only ring spawn (packs by layer)
+      KilnBakeChamber.cs       # a kiln's bake chamber: loads one bake input up to the cap, bakes it while lit, keeps the results
+      KilnCarburizer.cs        # a smeltery's carburizer: packed blooms and coke, the bloomery heat model, steel blooms waiting
+      KilnSnapshots.cs         # the kiln registry's stations.json and StationState shape (Capture, Restore, Write, Read)
       KilnManager.cs           # kiln block entities keyed by anchor: fuel, ignition, the crucible
                                #   slot and its melt loop, plus the multiblock integrity sweep
       Leatherwork/             # the tanning vat, namespace VoxelEngine.Simulation.Leatherwork (see "Leatherworking")
@@ -165,7 +170,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         CaveMobManager.cs      # the cave mobs: the shardlings' shards (MobMissiles; damage + frostburn), the spore burst
                                #   (spore), the magmaborn's burning blow, the spiders' venom bite, the scorpion's pinch
                                #   and sting, loot, despawn, the ring spawn by cave biome, roll and tier, the rare night
-                               #   spider on the surface and the desert's scorpions
+                               #   spider on the surface and the desert's scorpions; the volcano dungeon's kinds and bolts
+        VolcanoShaftSpawns.cs  # who spawns in a volcano's dungeon: InComplex, InDungeon (the mini-dungeons' passages), the
+                               #   passage floor search, the kind roll
+        VolcanoBoss.cs         # the boss's summoning: an ember heart in the lava opening raises the Magma Elemental
       TntManager.cs            # owns the live primed TNT: spawns cubes where firestarter
                                #   strikes and blasts light TNT, ticks their fuses
       Tower/                   # the battle tower's simulation, namespace VoxelEngine.Simulation.Tower
@@ -257,8 +265,11 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   TabStripLayout, ListRowLayout, TextBoxLayout, ScrollViewLayout, TooltipLayout, DropdownState (a drop-down list's
                                #   open flag, row geometry and click rule, drawn by DropdownRenderer); the kit the [E] panel,
                                #   craft card, spell builder and the gear and chest panels build on (plans/INVENTORY_UI.md)
-      Forge/                   # a work station's recipe list, GL-free (ForgeRenderer draws it, ForgeInput drives it)
-        ForgeView.cs           # open flag, the station, its name, its stack and the recipes offered for it, hover, transition
+      Forge/                   # a work station's recipe list or a smeltery's metal list, GL-free (ForgeRenderer draws it,
+                               #   ForgeInput drives it)
+        ForgeListKind.cs       # what the list lists: a station's recipes or a smeltery's molten metals
+        ForgeView.cs           # open flag, the kind, the station, its name, its stack and the recipes offered for it (or the
+                               #   molten metals and the pick), hover, transition
         ForgeLayout.cs         # canvas geometry of the panel, the card grid and CLOSE, and HitAt; ForgeHitKind.cs
       Hud/                     # HUD widgets: chat, clock, compass, crosshair state,
                                #   toasts, hotbar feedback, look label, tooltips, screenshots
@@ -435,12 +446,16 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   miss and in TerrainGenerator.Climate (off in production)
       WorldgenStageTimer.cs    # test/probe seam: per-stage wall time of ChunkTerrainFill.GenerateBlockData,
                                #   passed explicitly (null in production)
-      Volcanoes/               # Dynamic cone, owned caldera and connected deep chamber; namespace VoxelEngine.WorldGen.Volcanoes
+      Volcanoes/               # Dynamic cone, owned crater floor, the dungeon shaft and the deep chamber; namespace VoxelEngine.WorldGen.Volcanoes
         VolcanoSite.cs         # immutable accepted site with optional deep integer axis
         VolcanoDeep.cs         # explicit deep-volume data, default none on synthetic surface-only sites
         VolcanoSites.cs        # static cached Q0 verdict, exact crater scan and owned-box exclusion
-        VolcanoShape.cs        # pure cone height and integer caldera/shaft/chamber classifier
-        VolcanoCell.cs         # none, lining, lava and owned air classifications
+        VolcanoShape.cs        # pure cone height and the integer crater/shaft/chamber classifier (the point query)
+        VolcanoShaft.cs        # pure dungeon geometry: open void, half-step ramp groove, railing, magma studs, waystone
+                               #   room, the groove blocked across each mini-dungeon, the chamber's ledge to its landing
+        VolcanoDungeons.cs     # the cave mini-dungeons: blocked ramp spans, corridors, noisy passages and rooms, chests
+        VolcanoArena.cs        # the boss platform: the X of rising arms over the lava, the sunken ring and its opening
+        VolcanoCell.cs         # none, lining, lava, magma, chest, slab, wall, waystone halves and owned air
         VolcanoStamp.cs        # normal/probe post-strata owned volume writes and state reset
       Ocean/                   # generated Dynamic ocean rock and water-closed habitat floors; namespace VoxelEngine.WorldGen.Ocean
         OceanHabitatField.cs   # four-corner generated warmth interpolation, fill admission and explicit-input labels
@@ -448,8 +463,15 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         OceanFloorMaterial.cs # generated dominant-floor material kind
         OceanFloorMaterials.cs # pure habitat-to-floor choice and generated-only LOD material code
         OceanHabitats.cs      # late exact-source-water floor and whole-support coral mound stamp
-        OceanPinnacles.cs      # jittered, faded submerged heightmap pinnacle raise in uncut deep ocean
-        OceanRockFields.cs     # late whole-site exact-source-water rock columns in one vertical chunk
+        OceanFlora.cs          # kelp forests and seagrass meadows: submerged plants stacked into source water from the floor
+        OceanRelief.cs         # the deep-floor heightmap raise: hills, warped ridge ranges and seamounts, faded by its admission
+        OceanSediment.cs       # the stamp laying the sea floor's soft cover over the base bands; in-chunk slope
+        OceanSedimentKind.cs   # sand, shell sand, gravel, clay, mud, silt, rock
+        OceanSediments.cs      # the pure cover rule (depth zones, patches, slope, outcrop regions), its blocks and LOD codes
+        OceanSeamount.cs       # one hashed seamount: ellipse, roughened outline, peak/guyot/terraced profile
+        OceanSeamountKind.cs   # the seamount profile family
+        OceanFormationCaps.cs  # habitat floor material (or gravel) on formation tops that face open water
+        OceanFormations.cs     # the 3D ocean rock in regional patches: lattice-sampled shelves and arches added into source water
       Caves/                   # the overworld cave biomes (plans/CAVE_BIOMES.md), namespace VoxelEngine.WorldGen.Caves
         CaveBiome.cs           # Plain / FrozenEcho / DesertEcho / Crystal / Fungal / MagmaDeep, apart from the surface Biome
         CaveCellRole.cs        # Interior / Wall / Floor / Ceiling: where a rock cell sits against the open cave
@@ -581,7 +603,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
           GlowMushroomGenerator.cs # lit mushrooms on dry, dark cave floors
           GravelPocketGenerator.cs # gravel and sand pockets buried in stone (falls blocks, see "Gravel pockets"),
                                    #   thresholding the OreNoiseLattice field inside the burial band
-          TinGenerator.cs      # cassiterite ore veins: commoner than malachite, in the TinMinY..TinMaxY world-Y band, on the OreNoiseLattice field of its own noise (seed offset 144)
+          BandedOre.cs         # one ore in an absolute world-Y band of stone on the OreNoiseLattice field of its own noise,
+                               #   cave-biome richness; HasOre equals Stamp (tin and the LayeredOres use it)
+          LayeredOres.cs       # the progression deposits (fireclay, seed offset 190), each a BandedOre, Dynamic worlds only
+          TinGenerator.cs      # cassiterite ore veins: commoner than malachite, in the TinMinY..TinMaxY world-Y band, a BandedOre (seed offset 144)
           VulcaniteGenerator.cs # vulcanite ore veins over basalt only (the barrier band, the Magma Caverns), denser by the lava
                                 #   (LavaProximity lowers the OreNoiseLattice threshold; seed offset 186)
         HematiteGenerator.cs # hematite (iron) ore veins: deep stone only, at or below HematiteMaxY (the lava
@@ -625,6 +650,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                       #   one slice per file, at startup), item sprites, crosshair
   assets/textures/blocks/             # block tiles, one TEXTURE_2D_ARRAY slice per file in sorted name order
   assets/textures/blocks_material/    # index-parallel normal/metallic tiles (the material atlas); only the ores
+  assets/textures/blocks_emissive/    # index-parallel emissive masks (red = glows) of the glowing tiles; no file glows whole
+  assets/textures/items_emissive/     # emissive masks of glowing item sprites, by sprite file name; no file glows whole
+  assets/textures/entities_emissive/  # emissive masks of glowing entity skins, by model file name; required
   assets/textures/items/              # item sprites
   assets/textures/environment/        # sun, moon and the break-progress frames
   assets/textures/particles/          # particle sprites (bubble)

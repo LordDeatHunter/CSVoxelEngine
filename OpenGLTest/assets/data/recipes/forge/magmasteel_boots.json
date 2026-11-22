@@ -1,0 +1,8 @@
+{
+  // A magmasteel boots, hammered out of magmasteel ingots on the anvil.
+  "input": "item/magmasteel_ingot",
+  "inputCount": 5,
+  "result": "item/magmasteel_boots",
+  "count": 1,
+  "hits": 7
+}

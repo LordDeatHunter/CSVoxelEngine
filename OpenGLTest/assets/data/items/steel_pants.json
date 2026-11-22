@@ -1,0 +1,8 @@
+{
+  // Steel Pants: forged hot from steel blooms and quenched (plans/PROGRESSION.md PR-6), between iron and
+  // magmasteel. Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  "name": "Steel Pants",
+  "texture": "assets/textures/items/steel_pants.png",
+  "rarity": "uncommon",
+  "equip": { "slot": "legs", "armor": 6, "set": "steel", "visible": true }
+}

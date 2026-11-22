@@ -535,6 +535,101 @@ public static class MobConfig
     public const float CaveMagmabornKnockbackLift = 4f;
     public const float CaveMagmabornBurnScale = 0.5f;
 
+    // --- The volcano dungeon's mobs (CinderKnight, Ashcaller; CaveMobManager through VolcanoShaftSpawns) ---
+    // They spawn only in a volcano's shaft and arena, around a target standing there, on the ramp's floor or the arena
+    // (never in sky light, so the open void's lip counts by block light alone), on the cave mobs' shared spawn turn:
+    // VolcanoSpawnTries random columns VolcanoSpawnMinRadius..VolcanoSpawnMaxRadius from the target, each scanned from
+    // VolcanoSpawnSearchHalfHeight above its feet down twice that. VolcanoAshcallerShare of the spawns are casters, and a
+    // pack holds up to VolcanoPackMaxSize. Their tier is the cave mobs' depth tier (CaveDifficulty), and their base pools
+    // and blows sit above the battle tower's top floors, which come before the dungeon.
+    public const int VolcanoSpawnTries = 20;
+    public const float VolcanoSpawnMinRadius = 8f;
+    public const float VolcanoSpawnMaxRadius = 30f;
+    public const int VolcanoSpawnSearchHalfHeight = 10;
+    public const float VolcanoAshcallerShare = 0.35f;
+    public const int VolcanoPackMaxSize = 2;
+
+    // The cinder knight: an obsidian-armored brute. Like the magmaborn's, its blow lands at the melee clip's "impact"
+    // only on a target still in reach, shoves hard and sets it burning for CinderKnightBurnScale of the effect.
+    public const float CinderKnightHeight = 2.1f;
+    public const float CinderKnightHalfExtent = 0.45f;
+    public const float CinderKnightWalkSpeed = 2.9f;
+    public const float CinderKnightJumpSpeed = 8.5f;
+    public const float CinderKnightShoveSpeed = 1.2f;
+    public const float CinderKnightMeleeReach = 2.4f;
+    public const float CinderKnightStandoffBlocks = 1.5f;
+    public const int CinderKnightMeleeDamage = 18;
+    public const float CinderKnightMeleeCooldownSeconds = 1.6f;
+    public const float CinderKnightKnockbackSpeed = 7f;
+    public const float CinderKnightKnockbackLift = 3.5f;
+    public const float CinderKnightBurnScale = 0.6f;
+
+    // The ashcaller: a robed caster that lobs magma bolts (the shardling's band and aim, under ThrownProjectile.Gravity,
+    // so the band must stay inside the bolt's level range v^2/g). A bolt that touches a target deals AshcallerBoltDamage
+    // and sets it burning for AshcallerBoltBurnScale of the effect's duration.
+    public const float AshcallerHeight = 1.95f;
+    public const float AshcallerHalfExtent = 0.3f;
+    public const float AshcallerWalkSpeed = 2.6f;
+    public const float AshcallerJumpSpeed = 8.5f;
+    public const float AshcallerShoveSpeed = 3f;
+    public const float AshcallerMinRange = 6f;
+    public const float AshcallerMaxRange = 13f;
+    public const float AshcallerFirstCastDelaySeconds = 1f;
+    public const float AshcallerCooldownSeconds = 2.4f;
+    public const float AshcallerCooldownJitter = 0.5f;
+    public const float AshcallerBoltSpeed = 22f;
+    public const int AshcallerBoltDamage = 9;
+    public const float AshcallerBoltKnockbackSpeed = 2f;
+    public const float AshcallerBoltBurnScale = 0.5f;
+
+    // The Magma Elemental: the volcano dungeon's boss, a living-magma column that lives in the chamber's lava pool
+    // (MagmaElemental, summoned by VolcanoBoss). Submerged it is a puddle MagmaElementalSubmergedHeight tall that takes no
+    // damage and glides MagmaElementalTravelSpeed through the lava to its next spot, at least
+    // MagmaElementalMinSubmergedSeconds under; MagmaElementalCenterChance of its spots are the platform's opening (where
+    // players on the ring reach it with melee), the rest random open lava at least MagmaElementalArmClearance off the
+    // arms. Surfaced it stands MagmaElementalHeight tall for MagmaElementalSurfacedMinSeconds..MaxSeconds (times
+    // MagmaElementalCenterStayFactor at the center), then melts back down. Up, a target within MagmaElementalMeleeReach
+    // horizontally is struck off MagmaElementalMeleeCooldownSeconds: a one-armed slam on the target's side, a sweep
+    // (MagmaElementalSweepShare of the one-armed strikes) or, MagmaElementalSmashShare of the time, a two-fisted smash;
+    // each lands at its clip's "impact" on every target within its reach (the slam and smash in front, within
+    // MagmaElementalSlamRadius / SmashRadius of a point MagmaElementalStrikeAhead out; the sweep across the whole side,
+    // within the melee reach), between MagmaElementalStrikeBelow under and MagmaElementalStrikeAbove over the lava, with its
+    // damage, a shove and burning. Farther, within MagmaElementalSpitRange with a clear line off
+    // MagmaElementalSpitCooldownSeconds, it spits MagmaElementalSpitBolts magma bolts fanned MagmaElementalSpitSpreadDegrees
+    // apart (the ashcaller's bolts: burning on a touch). Its bar shows within MagmaElementalBossBarRangeBlocks.
+    public const float MagmaElementalHeight = 6f;
+    public const float MagmaElementalSubmergedHeight = 0.8f;
+    public const float MagmaElementalHalfExtent = 1.6f;
+    public const float MagmaElementalTravelSpeed = 7f;
+    public const float MagmaElementalMinSubmergedSeconds = 1.5f;
+    public const float MagmaElementalCenterChance = 0.3f;
+    public const float MagmaElementalArmClearance = 2.5f;
+    public const float MagmaElementalSurfacedMinSeconds = 7f;
+    public const float MagmaElementalSurfacedMaxSeconds = 11f;
+    public const float MagmaElementalCenterStayFactor = 1.5f;
+    public const float MagmaElementalMeleeReach = 7f;
+    public const float MagmaElementalMeleeCooldownSeconds = 0.8f;
+    public const float MagmaElementalSweepShare = 0.4f;
+    public const float MagmaElementalSmashShare = 0.25f;
+    public const float MagmaElementalStrikeAhead = 3.5f;
+    public const float MagmaElementalSlamRadius = 3f;
+    public const float MagmaElementalSmashRadius = 4f;
+    public const float MagmaElementalStrikeBelow = 1f;
+    public const float MagmaElementalStrikeAbove = 7f;
+    public const int MagmaElementalSlamDamage = 18;
+    public const int MagmaElementalSweepDamage = 12;
+    public const int MagmaElementalSmashDamage = 28;
+    public const float MagmaElementalStrikeKnockbackSpeed = 9f;
+    public const float MagmaElementalStrikeKnockbackLift = 5f;
+    public const float MagmaElementalStrikeBurnScale = 0.8f;
+    public const float MagmaElementalSpitRange = 30f;
+    public const float MagmaElementalSpitCooldownSeconds = 3.5f;
+    public const int MagmaElementalSpitBolts = 3;
+    public const float MagmaElementalSpitSpreadDegrees = 10f;
+    public const float MagmaElementalBoltSpeed = 22f;
+    public const int MagmaElementalBoltDamage = 12;
+    public const float MagmaElementalBossBarRangeBlocks = 64f;
+
     // --- Skeletons (SkeletonManager, Skeleton; the battle tower) ---
     // Raised only by the tower's bone piles (a forced spawn with the floor's tier), never by a ring, half of them
     // warriors and half archers. A warrior stabs with its copper dagger in melee reach and otherwise closes in; an
@@ -662,7 +757,7 @@ public static class MobConfig
     /// <summary>...whose feet stand within this many blocks of the king's (MobTargets.InShockwave).</summary>
     public const float SkeletonKingSlamHeight = 2.5f;
     /// <summary>The damage the slam's shockwave deals.</summary>
-    public const int SkeletonKingSlamDamage = 100;
+    public const int SkeletonKingSlamDamage = 110;
     /// <summary>How far in front of the king's feet its club strikes the ground (where the ground heaves).</summary>
     public const float SkeletonKingSlamReachBlocks = 1.6f;
     /// <summary>The knockback speed of the slam's shockwave.</summary>
@@ -675,7 +770,7 @@ public static class MobConfig
     /// shrapnel, ShrapnelConfig).</summary>
     public const int SkeletonKingSlamShrapnelCount = 10;
     /// <summary>The damage one slam shard deals to the target it touches (never to the king or a skeleton).</summary>
-    public const int SkeletonKingSlamShrapnelDamage = 12;
+    public const int SkeletonKingSlamShrapnelDamage = 16;
     /// <summary>How far above the king's feet the slam's shards burst out, so they fly at a standing player's body.</summary>
     public const float SkeletonKingSlamShrapnelLiftBlocks = 0.8f;
     /// <summary>Inside this horizontal distance the king does not volley.</summary>
@@ -697,7 +792,7 @@ public static class MobConfig
     /// <summary>The most a burst bone's speed differs from the aimed throw's, as a share.</summary>
     public const float SkeletonKingBurstSpeedJitter = 0.12f;
     /// <summary>The damage one burst bone deals.</summary>
-    public const int SkeletonKingVolleyDamage = 18;
+    public const int SkeletonKingVolleyDamage = 24;
     /// <summary>The knockback speed of a king's bone hit (a volley bone or a slam shard).</summary>
     public const float SkeletonKingBoneKnockbackSpeed = 4f;
     /// <summary>Seconds between two volleys (shortened by the enrage).</summary>
@@ -716,6 +811,55 @@ public static class MobConfig
     public const float SkeletonKingSummonRadius = 3.5f;
     /// <summary>The enraged (phase 3) king's cooldowns are multiplied by this.</summary>
     public const float SkeletonKingEnrageCooldownFactor = 0.6f;
+
+    // --- The regional danger ladder (RegionDanger, plans/PROGRESSION.md PR-12): the surface's goblins, slimes and wild
+    // animals are tougher the farther from the world's origin, in the jungle and the deeper they spawn. Tier 0 is the
+    // starter ring (within RegionStarterRadiusBlocks of the origin on the surface); tier 1 the rest of the near world and
+    // the shallow caves; tier 2 past RegionMidRadiusBlocks, the jungle and the deep caves; tier 3 past
+    // RegionFarRadiusBlocks and near the barrier. A tier scales health and damage by 1 + tier * RegionDangerPerTier; from
+    // tier 2 a share of spawns are elites (EliteChancePerTier per tier past 1) with EliteHealthFactor more health and one
+    // trait: armored (takes EliteArmoredShare of a blow), swift (EliteSwiftFactor faster) or venomous (its hits envenom).
+    // First guesses. ---
+    public const float RegionStarterRadiusBlocks = 600f;
+    public const float RegionMidRadiusBlocks = 1500f;
+    public const float RegionFarRadiusBlocks = 2500f;
+    public const int RegionDeepCaveTier = 3;
+    public const float RegionBarrierMarginBlocks = 64f;
+    public const float RegionDangerPerTier = 0.35f;
+    public const float EliteChancePerTier = 0.12f;
+    public const float EliteHealthFactor = 1.5f;
+    public const float EliteArmoredShare = 0.6f;
+    public const float EliteSwiftFactor = 1.3f;
+
+    // --- The Skeleton King's mechanics (plans/PROGRESSION.md PR-9): first guesses, tuned so a bronze set is a tight
+    // fight. The slam's shockwave spares a target in the air at the impact (jump it). ---
+    /// <summary>Share of a blow the king takes while warded: from phase 2, while any skeleton it summoned lives.</summary>
+    public const float SkeletonKingWardDamageShare = 0.5f;
+
+    /// <summary>The bone eruption (phase 2 on): a line of bones bursting out of the ground from the king's feet along
+    /// its facing, at EruptionSpeed for EruptionLength blocks, a crack running EruptionTelegraphSeconds ahead of it. A
+    /// target within EruptionRadius of a burst point takes EruptionDamage and is thrown up, once per eruption.</summary>
+    public const float SkeletonKingEruptionSpeed = 9f;
+    public const float SkeletonKingEruptionLengthBlocks = 14f;
+    public const float SkeletonKingEruptionStepBlocks = 1f;
+    public const float SkeletonKingEruptionTelegraphSeconds = 0.7f;
+    public const float SkeletonKingEruptionRadius = 1.1f;
+    public const float SkeletonKingEruptionHeight = 2f;
+    public const int SkeletonKingEruptionDamage = 40;
+    public const float SkeletonKingEruptionLift = 9f;
+    public const float SkeletonKingEruptionCooldownSeconds = 9f;
+    public const float SkeletonKingEruptionMinRange = 3f;
+    public const float SkeletonKingEruptionMaxRange = 13f;
+
+    /// <summary>The bone rain (phase 3): RainPoints marked spots on the roof around the king's home, bones falling on
+    /// each RainDelaySeconds later from RainDropBlocks up, each dealing RainDamage to a target it touches.</summary>
+    public const int SkeletonKingRainPoints = 8;
+    public const float SkeletonKingRainRadius = 7f;
+    public const float SkeletonKingRainDelaySeconds = 1f;
+    public const float SkeletonKingRainDropBlocks = 9f;
+    public const float SkeletonKingRainFallSpeed = 14f;
+    public const int SkeletonKingRainDamage = 30;
+    public const float SkeletonKingRainCooldownSeconds = 11f;
     /// <summary>The enraged (phase 3) king walks this much faster.</summary>
     public const float SkeletonKingEnrageSpeedFactor = 1.35f;
     /// <summary>Seconds with no target engaged after which a hurt king heals to full and starts over at phase 1.</summary>

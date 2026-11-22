@@ -1,0 +1,11 @@
+{
+  // Magmasteel Sword: the volcano dungeon's blade, above the iron sword and the bone-breaker blade.
+  // Placeholder sprite from tools/generate-magmasteel-sprites.py (USER_TODO.md).
+  "name": "Magmasteel Sword",
+  "texture": "assets/textures/items/magmasteel_sword.png",
+  "display": { "rotation": [0, -90, 45], "translation": [0, 0.25, 0.1], "scale": 1.8 },
+  "attack": "sword",
+  "trail": { "color": [255, 140, 60] },
+  "rarity": "rare",
+  "entityDamage": 25
+}

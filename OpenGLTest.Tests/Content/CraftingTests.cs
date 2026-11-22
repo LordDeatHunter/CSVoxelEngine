@@ -12,6 +12,11 @@ public sealed class CraftingTests
     public void TryCraftConsumesIngredientsAndAddsPickaxe()
     {
         var inventory = TestInventory.Stocked();
+        // The quern's cobblestone on hand, so only the branch below decides whether it is craftable
+        var quern = ContentRegistry.RecipeByName("quern")!;
+        foreach (var ingredient in quern.Ingredients)
+            if (BlockType.ById[ingredient.Id] != null)
+                inventory.Add(ingredient.Id, ingredient.Count, autoEquip: false);
         var baseline = inventory.Craftable();
         var flint = ContentRegistry.RequireItem("flint").Id;
         var branch = ContentRegistry.RequireItem("branch").Id;
@@ -27,7 +32,6 @@ public sealed class CraftingTests
         Assert.True(inventory.Add(vine, 2));
         var firestarter = ContentRegistry.RecipeForResult(ContentRegistry.RequireItem("firestarter").Id)!;
         var axe = ContentRegistry.RecipeForResult(ContentRegistry.RequireItem("primitive_axe").Id)!;
-        var quern = ContentRegistry.RecipeByName("quern")!;
         var craftable = inventory.Craftable();
         Assert.DoesNotContain(recipe, baseline);
         Assert.Contains(firestarter, craftable);
