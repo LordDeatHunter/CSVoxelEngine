@@ -26,7 +26,7 @@ public sealed class QuestEditorState
     public const float SnapStep = 0.5f;
 
     /// <summary>The requirement types, in the order the type dropdown lists them.</summary>
-    public static readonly string[] RequirementTypes = ["obtain", "craft", "break", "place", "kill"];
+    public static readonly string[] RequirementTypes = ["obtain", "craft", "break", "place", "kill", "study"];
 
     /// <summary>The prefix that makes an obtain or craft target a tag instead of an item.</summary>
     public const string TagPrefix = "#";
@@ -605,7 +605,7 @@ public sealed class QuestEditorState
     /// <summary>The text a requirement's target field shows: its item, <c>#tag</c>, block or entity.</summary>
     public static string TargetOf(QuestRequirementDefinition requirement) =>
         requirement.Tag is { } tag ? TagPrefix + tag
-            : requirement.Item ?? requirement.Block ?? requirement.Entity ?? "";
+            : requirement.Item ?? requirement.Block ?? requirement.Entity ?? requirement.Aspect ?? "";
 
     /// <summary>Whether the requirement's type names a tag-capable item (obtain or craft).</summary>
     public static bool TakesItem(QuestRequirementDefinition requirement) =>
@@ -789,11 +789,15 @@ public sealed class QuestEditorState
     private static void ApplyTarget(QuestRequirementDefinition requirement, string target)
     {
         target = target.Trim();
-        requirement.Item = requirement.Tag = requirement.Block = requirement.Entity = null;
+        requirement.Item = requirement.Tag = requirement.Block = requirement.Entity = requirement.Aspect = null;
         switch (requirement.Type?.ToLowerInvariant())
         {
             case "kill":
                 requirement.Entity = target;
+                requirement.Label = null;
+                break;
+            case "study":
+                requirement.Aspect = target;
                 requirement.Label = null;
                 break;
             case "break" or "place":

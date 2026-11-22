@@ -16,5 +16,11 @@ public enum QuestRequirementKind
     Place,
 
     /// <summary>Land the killing blow on an entity.</summary>
-    Kill
+    Kill,
+
+    /// <summary>
+    /// Study different items of an aspect in the codex: read from what the player has studied whenever an
+    /// item is studied (and once when the quest unlocks), like an obtain.
+    /// </summary>
+    Study
 }

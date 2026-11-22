@@ -445,8 +445,9 @@ or not; `anyParentDone`, once one parent is done; `anyParentDoneAllShown`, once 
 makes progress, so it can be earned: `allParentsDone`, the default, `anyParentDone` or `always`; `QuestUnlock`, read by
 `QuestLog.IsUnlocked`, so the progress gate, the unlock cascade's held-item check, the preview state and EQUIP all follow
 it, `QuestUnlockTests`; `torches` unlocks on either parent), `readable` (default true; false hides the requirement list until it is complete), `anyOf` (default false; true completes the
-quest once any one requirement is met instead of all) and `requirements`, each `{ "type": obtain|craft|break|place|kill,
-"item"|"block"|"entity": name, "count": n }` (count default 1). An obtain or craft requirement may name a `tag` (a
+quest once any one requirement is met instead of all) and `requirements`, each `{ "type": obtain|craft|break|place|kill|study,
+"item"|"block"|"entity"|"aspect": name, "count": n }` (count default 1; a `study` names an aspect of
+`assets/data/aspects` and its count is how many different items of it to study in the codex, no more than the aspect has). An obtain or craft requirement may name a `tag` (a
 `data/tags` file, optional `label` for its display name) instead of an `item`: any member counts and an obtain sums the held
 counts across them (`copper_tin_casts` for the first-pour quest). The loader refuses, naming the file, a duplicate or blank id, an unknown or repeated parent, a parent cycle, an unknown
 icon, item, block or entity, a count below 1, a bad shape, type or position, and a quest with no requirements
@@ -465,6 +466,12 @@ The rules are `QuestLog`'s (GL-free, one per player; `QuestLogTests`):
 - `obtain` reads the held count **only when an item is gained**: `Inventory.Gained` (raised by `Add` and `AddInstance`,
   never by `Import`) feeds `QuestLog.OnGained` once the log is `Bind`-ed; when a quest unlocks, its obtain requirements check
   what is already held once (this can cascade). Nothing polls the inventory;
+- `study` reads how many of its aspect's items are in `Inventory.StudiedItems` the same way: when an item is studied
+  (`Inventory.Studied`, raised by `MarkStudied`, never by a restore, feeds `QuestLog.OnStudied`) and once when the quest
+  unlocks. The compiled requirement holds the aspect's items as its `Members`, like a tag. The **Arcana** branch
+  (`arcana_*`, label `labels/arcana.json`) is built on it: craft the codex, a first study of any aspect (`anyOf`), one
+  quest per aspect at the study count of its last stage, the staff, the spell table, the crystal staff and the nexus
+  (`QuestStudyTests`, which also proves the whole branch is earned by study and craft alone);
 - `craft` counts results through `Inventory.Crafted` (the crafting list's `TryCraft`, and the anvil's forge via
   `NoteCrafted`); `break` counts the mined cell only (`LeftClickAction.BreakMined`, `World.BreakBlockFor` on a server; never the
   torches and pebbles it held up); `place` counts the selected block (before a wall mount renames it) in

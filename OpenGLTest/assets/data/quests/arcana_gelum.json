@@ -1,0 +1,10 @@
+{
+  "title": "Gelum",
+  "description": "Study two things that chill or preserve to learn the rune of frost.",
+  "icon": "block/ice",
+  "pos": [5, 3.5],
+  "parents": ["arcana_first_study"],
+  "requirements": [
+    { "type": "study", "aspect": "gelum", "count": 2 }
+  ]
+}

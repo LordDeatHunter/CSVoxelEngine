@@ -89,6 +89,7 @@ public static class QuestWriter
         if (requirement.Tag != null) fields.Add($"\"tag\": {Text(requirement.Tag)}");
         if (requirement.Block != null) fields.Add($"\"block\": {Text(requirement.Block)}");
         if (requirement.Entity != null) fields.Add($"\"entity\": {Text(requirement.Entity)}");
+        if (requirement.Aspect != null) fields.Add($"\"aspect\": {Text(requirement.Aspect)}");
         if (!string.IsNullOrEmpty(requirement.Label)) fields.Add($"\"label\": {Text(requirement.Label)}");
         if (requirement.Count is { } count && count != 1)
             fields.Add($"\"count\": {count.ToString(CultureInfo.InvariantCulture)}");

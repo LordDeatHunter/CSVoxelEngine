@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Content.Aspects;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
@@ -189,8 +190,9 @@ internal static class QuestLoader
             "break" => QuestRequirementKind.Break,
             "place" => QuestRequirementKind.Place,
             "kill" => QuestRequirementKind.Kill,
+            "study" => QuestRequirementKind.Study,
             _ => throw new InvalidOperationException(
-                $"Quest '{quest}' in '{path}' has requirement type '{definition.Type}'; expected obtain, craft, break, place or kill.")
+                $"Quest '{quest}' in '{path}' has requirement type '{definition.Type}'; expected obtain, craft, break, place, kill or study.")
         };
 
         switch (kind)
@@ -199,6 +201,14 @@ internal static class QuestLoader
                 if (definition.Entity == null || EntityRegistry.TryGet(definition.Entity) is not { } entity)
                     throw new InvalidOperationException($"Quest '{quest}' in '{path}' names entity '{definition.Entity}', which is not a registered entity.");
                 return new QuestRequirement(kind, 0, entity.Name, count, entity.DisplayName);
+            case QuestRequirementKind.Study:
+                if (definition.Aspect == null || AspectRegistry.TryGet(definition.Aspect) is not { } aspect)
+                    throw new InvalidOperationException($"Quest '{quest}' in '{path}' names aspect '{definition.Aspect}', which is not a registered aspect.");
+                if (count > aspect.Items.Count)
+                    throw new InvalidOperationException(
+                        $"Quest '{quest}' in '{path}' asks for {count} studies of '{aspect.Name}', which has only {aspect.Items.Count} items.");
+                return new QuestRequirement(kind, aspect.Items[0].Id, null, count, aspect.DisplayName,
+                    aspect.Items.Select(item => item.Id).ToHashSet());
             case QuestRequirementKind.Break or QuestRequirementKind.Place:
                 if (definition.Block == null || !ContentRegistry.BlockIds.TryGetValue(StripPrefix(definition.Block, "block/"), out var block))
                     throw new InvalidOperationException($"Quest '{quest}' in '{path}' names block '{definition.Block}', which is not a registered block.");

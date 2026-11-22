@@ -1,0 +1,10 @@
+{
+  "title": "Ignis",
+  "description": "Study two things that burn or glow to learn the rune of fire.",
+  "icon": "item/ember_shard",
+  "pos": [3.5, 3.5],
+  "parents": ["arcana_first_study"],
+  "requirements": [
+    { "type": "study", "aspect": "ignis", "count": 2 }
+  ]
+}

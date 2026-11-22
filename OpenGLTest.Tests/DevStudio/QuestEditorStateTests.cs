@@ -221,9 +221,11 @@ public sealed class QuestEditorStateTests : IDisposable
         {
             editor.SetRequirementType("root", 0, type);
             Assert.Equal(type, requirement.Type);
-            var set = new object?[] { requirement.Item, requirement.Tag, requirement.Block, requirement.Entity }.Count(f => f != null);
+            var set = new object?[] { requirement.Item, requirement.Tag, requirement.Block, requirement.Entity, requirement.Aspect }
+                .Count(f => f != null);
             Assert.Equal(1, set);
             Assert.Equal(requirement.Type == "kill", requirement.Entity != null);
+            Assert.Equal(requirement.Type == "study", requirement.Aspect != null);
             Assert.Equal(requirement.Type is "break" or "place", requirement.Block != null);
         }
 

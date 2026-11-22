@@ -1,0 +1,10 @@
+{
+  "title": "Herba",
+  "description": "Study two things that grow to learn the rune of nature.",
+  "icon": "item/acorn",
+  "pos": [6.5, 3.5],
+  "parents": ["arcana_first_study"],
+  "requirements": [
+    { "type": "study", "aspect": "herba", "count": 2 }
+  ]
+}

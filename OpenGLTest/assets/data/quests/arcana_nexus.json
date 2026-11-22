@@ -1,0 +1,10 @@
+{
+  "title": "Nexus",
+  "description": "Study three rare things that join one force to another to learn the conduit: a spell that casts a spell.",
+  "icon": "block/ember_crystal",
+  "pos": [13, 3.5],
+  "parents": ["arcana_crystal_staff"],
+  "requirements": [
+    { "type": "study", "aspect": "nexus", "count": 3 }
+  ]
+}

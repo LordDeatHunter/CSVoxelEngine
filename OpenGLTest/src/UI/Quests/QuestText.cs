@@ -22,9 +22,11 @@ internal static class QuestText
     /// <summary>"12 / 30 complete" for the header.</summary>
     public static string Tally(int complete, int total) => $"{complete} / {total} complete";
 
-    /// <summary>The requirement's line, "Obtain 4 Oak Log", "Kill a Slime".</summary>
+    /// <summary>The requirement's line, "Obtain 4 Oak Log", "Kill a Slime", "Study Ignis" (how many different
+    /// things of the aspect is the progress beside it).</summary>
     public static string Line(QuestRequirement requirement)
     {
+        if (requirement.Kind == QuestRequirementKind.Study) return $"Study {requirement.TargetName}";
         var verb = requirement.Kind switch
         {
             QuestRequirementKind.Obtain => "Obtain",

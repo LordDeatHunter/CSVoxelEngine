@@ -1,0 +1,10 @@
+{
+  "title": "Vinculum",
+  "description": "Study four things that bind or conduct: a spell that arcs to another foe, then forks to three.",
+  "icon": "item/spider_silk",
+  "pos": [8, 5],
+  "parents": ["arcana_motus"],
+  "requirements": [
+    { "type": "study", "aspect": "vinculum", "count": 4 }
+  ]
+}

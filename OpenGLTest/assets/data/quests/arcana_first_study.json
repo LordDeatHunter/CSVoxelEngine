@@ -1,0 +1,18 @@
+{
+  "title": "First Reading",
+  "description": "Open the codex and feed it something it can study. Anything that carries an aspect will do.",
+  "icon": "item/crow_feather",
+  "pos": [8, 2],
+  "parents": ["arcana_codex"],
+  "anyOf": true,
+  "requirements": [
+    { "type": "study", "aspect": "ignis" },
+    { "type": "study", "aspect": "gelum" },
+    { "type": "study", "aspect": "herba" },
+    { "type": "study", "aspect": "motus" },
+    { "type": "study", "aspect": "tutela" },
+    { "type": "study", "aspect": "potentia" },
+    { "type": "study", "aspect": "vinculum" },
+    { "type": "study", "aspect": "nexus" }
+  ]
+}

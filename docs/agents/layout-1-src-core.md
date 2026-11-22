@@ -379,7 +379,7 @@ OpenGLTest/
         QuestLoader.cs         # data/quests/*.json -> a QuestBook; Compile is pure (tests); refuses cycles and unknown names
         QuestRegistry.cs       # the published QuestBook, set once by ContentRegistry.Load
         QuestType.cs           # one compiled quest: id, text, icon, grid position, shape, parents, children, requirements
-        QuestRequirement.cs, QuestRequirementKind.cs  # obtain/craft/break/place/kill with its target and count
+        QuestRequirement.cs, QuestRequirementKind.cs  # obtain/craft/break/place/kill/study with its target and count
         QuestShape.cs          # Hex / Circle node frame
         QuestLabel.cs          # one compiled quest book label: text, position, size, color
         QuestLabelSize.cs, QuestLabelColor.cs # a label's size (small/medium/large) and color names

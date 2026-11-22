@@ -1,0 +1,10 @@
+{
+  "title": "Tutela",
+  "description": "Study three things that cover or keep: a spell cast on yourself, then all around you.",
+  "icon": "item/leather",
+  "pos": [9.5, 3.5],
+  "parents": ["arcana_first_study"],
+  "requirements": [
+    { "type": "study", "aspect": "tutela", "count": 3 }
+  ]
+}

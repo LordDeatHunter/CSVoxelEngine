@@ -31,6 +31,7 @@ public sealed class QuestLog
     // Whether each quest shows (1), does not (-1) or is not worked out yet (0); dropped whenever a completion changes
     private sbyte[]? _shown;
     private Func<ushort, int>? _held;
+    private IReadOnlySet<ushort>? _studied;
 
     public QuestLog(QuestBook book)
     {
@@ -93,14 +94,23 @@ public sealed class QuestLog
         _complete[quest.Index] ? quest.Requirements[requirement].Count : _progress[quest.Index][requirement];
 
     /// <summary>
-    /// Makes <paramref name="inventory"/> this log's source of held counts and listens to its gains and
-    /// crafts. Bound after a newcomer's starter kit is handed out, so the kit itself completes nothing.
+    /// Makes <paramref name="inventory"/> this log's source of held counts and studied items and listens to
+    /// its gains, crafts and studies.
     /// </summary>
     public void Bind(Inventory inventory)
     {
         _held = inventory.CountFor;
+        _studied = inventory.StudiedItems;
         inventory.Gained += OnGained;
         inventory.Crafted += OnCrafted;
+        inventory.Studied += OnStudied;
+    }
+
+    /// <summary>An item was studied in the codex: every open <c>study</c> requirement on an aspect it carries rereads its progress.</summary>
+    public void OnStudied(ushort item)
+    {
+        if (_studied == null) return;
+        Advance(r => r.Counts(QuestRequirementKind.Study, item), (r, _) => StudiedOf(r));
     }
 
     /// <summary>An item entered the bound inventory: every open <c>obtain</c> requirement on it rereads the held count.</summary>
@@ -168,7 +178,8 @@ public sealed class QuestLog
         }
     }
 
-    // A quest that just unlocked counts what the player already holds toward its obtain requirements
+    // A quest that just unlocked counts what the player already holds toward its obtain requirements and what
+    // they have already studied toward its study requirements
     private void CheckHeld(QuestType quest)
     {
         if (_held == null) return;
@@ -176,10 +187,24 @@ public sealed class QuestLog
         for (var r = 0; r < quest.Requirements.Count; r++)
         {
             var requirement = quest.Requirements[r];
-            if (requirement.Kind != QuestRequirementKind.Obtain) continue;
-            progress[r] = Math.Max(progress[r], Math.Min(requirement.Count, HeldOf(requirement)));
+            var have = requirement.Kind switch
+            {
+                QuestRequirementKind.Obtain => HeldOf(requirement),
+                QuestRequirementKind.Study => StudiedOf(requirement),
+                _ => 0,
+            };
+            progress[r] = Math.Max(progress[r], Math.Min(requirement.Count, have));
         }
         TryComplete(quest);
+    }
+
+    // How many of a study requirement's aspect items the player has studied
+    private int StudiedOf(QuestRequirement requirement)
+    {
+        var studied = 0;
+        foreach (var member in requirement.Members!)
+            if (_studied!.Contains(member)) studied++;
+        return studied;
     }
 
     // What the player holds toward an obtain requirement: the one item, or the sum across a tag's members

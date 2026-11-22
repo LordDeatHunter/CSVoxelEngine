@@ -8,6 +8,8 @@ namespace VoxelEngine.Content.Quests;
 /// kill), and how many (<see cref="Count"/>, at least 1). <see cref="TargetName"/> is the display name the
 /// details panel lists. A tag requirement names a whole tag: <see cref="Members"/> is its set, any member counts
 /// (an obtain requirement sums what is held across them), and <see cref="Id"/> is just one member, for the icon.
+/// A <see cref="QuestRequirementKind.Study"/> requirement names an aspect the same way: <see cref="Members"/> is
+/// the aspect's items and its progress is how many of them the player has studied.
 /// </summary>
 public sealed record QuestRequirement(QuestRequirementKind Kind, ushort Id, string? Entity, int Count, string TargetName,
     IReadOnlySet<ushort>? Members = null)
