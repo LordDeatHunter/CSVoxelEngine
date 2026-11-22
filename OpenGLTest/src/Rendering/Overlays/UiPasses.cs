@@ -14,6 +14,7 @@ using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.Chest;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
+using VoxelEngine.UI.Codex;
 using VoxelEngine.UI.SpellBuilder;
 using VoxelEngine.UI.Forge;
 using VoxelEngine.UI.Map;
@@ -56,7 +57,7 @@ internal sealed class UiPasses
         CrosshairState crosshair = default, LookLabelState? lookAt = null, string? staffSlot = null,
         byte effectMask = 0, SpellBuilderView? builder = null, int maxHealth = PlayerHealth.MaxHealth,
         ChestView? chest = null, WaystoneView? waystone = null, BossBarState? boss = null, ForgeView? forge = null,
-        MapFrame? map = null)
+        MapFrame? map = null, CodexView? codex = null)
     {
         // Any panel (the [E] inventory, the spell builder, the waystone screen, the anvil's recipe list or the map
         // screen) hides the crosshair and the status row.
@@ -175,6 +176,16 @@ internal sealed class UiPasses
             {
                 _owner.Ui.SetOverlay(new Vector2(0f, builder.Transition.SlideY), builder.Transition.Alpha);
                 _owner.Ui.SpellBuilder.DrawSpellBuilder(inventory, builder);
+                _owner.Ui.ClearOverlay();
+            }
+        }
+        if (codex != null)
+        {
+            codex.Transition.Step(codex.IsOpen, time);
+            if (codex.IsOpen || codex.Transition.Visible)
+            {
+                _owner.Ui.SetOverlay(new Vector2(0f, codex.Transition.SlideY), codex.Transition.Alpha);
+                _owner.Ui.Codex.DrawCodex(inventory, codex, time);
                 _owner.Ui.ClearOverlay();
             }
         }

@@ -150,6 +150,7 @@ public class UIRenderer : IDisposable
     internal ChestCardRenderer ChestCard { get; }
     internal InventoryPanelRenderer Panel { get; }
     internal SpellBuilderRenderer SpellBuilder { get; }
+    internal CodexRenderer Codex { get; }
     internal WaystoneRenderer Waystone { get; }
     internal ForgeRenderer Forge { get; }
     internal QuestBookRenderer Quests { get; }
@@ -247,6 +248,7 @@ public class UIRenderer : IDisposable
         Menu = new MenuRenderer(gl, this);
         Panel = new InventoryPanelRenderer(gl, this);
         SpellBuilder = new SpellBuilderRenderer(this);
+        Codex = new CodexRenderer(this);
         Waystone = new WaystoneRenderer(gl, this);
         Forge = new ForgeRenderer(this);
         Quests = new QuestBookRenderer(gl, this);

@@ -28,6 +28,12 @@ public interface IScenarioUi
     /// <summary>Opens or closes the spell builder; opening needs a staff in hand.</summary>
     void SetSpellBuilderOpen(bool open);
 
+    /// <summary>Opens or closes the codex screen; opening needs a Codex Arcana in the inventory.</summary>
+    void SetCodexOpen(bool open);
+
+    /// <summary>Studies an item in the codex, as a click on its study tile does; throws when the study is refused.</summary>
+    void StudyItem(ushort item);
+
     /// <summary>Opens the chest at a cell (the [E] list opens beside it); throws when the cell is not a chest in reach.</summary>
     void OpenChest(int x, int y, int z);
 

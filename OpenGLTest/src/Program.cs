@@ -12,6 +12,7 @@ using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
+using VoxelEngine.UI.Codex;
 using VoxelEngine.UI.SpellBuilder;
 using VoxelEngine.UI.Waystone;
 using VoxelEngine.VisualTest;
@@ -57,6 +58,7 @@ public static class Program
     private static HostSession hosting = null!;
     private static readonly InventoryView inventoryView = new();
     private static readonly SpellBuilderView spellBuilderView = new();
+    private static readonly CodexView codexView = new();
     private static readonly WaystoneView waystoneView = new();
     private static readonly ChatView chatView = new();
     private static readonly PauseMenuView pauseMenuView = new();
@@ -64,7 +66,7 @@ public static class Program
     private static DevDiagnostics diagnostics = null!;
     private static ClientSession session = null!;
     private static InventoryPanelInput panelInput = null!;
-    private static SpellBuilderInput builderInput = null!;
+    private static ArcanaInput arcanaInput = null!;
     private static WaystoneInput waystoneInput = null!;
     private static ChatInput chatInput = null!;
     private static MenuInput menuInput = null!;
@@ -135,13 +137,13 @@ public static class Program
         diagnostics = new DevDiagnostics();
         session = new ClientSession(windowManager, inputManager, renderManager, sfx, loadingView, chatView, diagnostics);
         panelInput = new InventoryPanelInput(inputManager, renderManager, inventoryView, pauseMenuView, session);
-        builderInput = new SpellBuilderInput(inputManager, renderManager, spellBuilderView, session);
+        arcanaInput = new ArcanaInput(inputManager, renderManager, spellBuilderView, codexView, session);
         waystoneInput = new WaystoneInput(inputManager, renderManager, waystoneView, session);
         chatInput = new ChatInput(chatView, session, inputManager);
-        menuInput = new MenuInput(windowManager, inputManager, renderManager, menu, pauseMenuView, settingsMenuView, panelInput, inventoryView, builderInput, waystoneInput);
-        gameplay = new GameplayInput(inputManager, renderManager, inventoryView, chatView, pauseMenuView, panelInput, builderInput, waystoneInput, menuInput, session, diagnostics);
+        menuInput = new MenuInput(windowManager, inputManager, renderManager, menu, pauseMenuView, settingsMenuView, panelInput, inventoryView, arcanaInput, waystoneInput);
+        gameplay = new GameplayInput(inputManager, renderManager, inventoryView, chatView, pauseMenuView, panelInput, arcanaInput, waystoneInput, menuInput, session, diagnostics);
         fieldPointer = new FieldPointer(inputManager, renderManager, menu, chatView, inventoryView, pauseMenuView, waystoneView, new TextFieldKeys(inputManager));
-        inputEvents = new InputEvents(inputManager, renderManager, menu, inventoryView, chatView, pauseMenuView, settingsMenuView, panelInput, builderInput, waystoneInput, menuInput, chatInput, gameplay, fieldPointer);
+        inputEvents = new InputEvents(inputManager, renderManager, menu, inventoryView, chatView, pauseMenuView, settingsMenuView, panelInput, arcanaInput, waystoneInput, menuInput, chatInput, gameplay, fieldPointer);
 
         // A dev override (VOXEL_SCRIPT/SPAWN/LOOK) starts a storeless Dynamic world directly;
         // S0 uses the same terrain recipe, and no override can reach a saved world.
@@ -192,7 +194,7 @@ public static class Program
 
         try
         {
-            visualDirector = new VisualDirector(VisualScenario.Load(script.Trim()), world!, new ScenarioUi(panelInput, builderInput, waystoneInput, gameplay.Forge, chatInput, gameplay.QuestBook, gameplay.Map));
+            visualDirector = new VisualDirector(VisualScenario.Load(script.Trim()), world!, new ScenarioUi(panelInput, arcanaInput, waystoneInput, gameplay.Forge, chatInput, gameplay.QuestBook, gameplay.Map));
         }
         catch (Exception e)
         {
@@ -437,6 +439,7 @@ public static class Program
         settingsMenuView.DragRow = null;
         inventoryView.ResetForNewWorld();
         spellBuilderView.ResetForNewWorld();
+        codexView.ResetForNewWorld();
         waystoneView.ResetForNewWorld();
         chatView.Reset();
         gameplay.ResetEdges();
@@ -594,7 +597,7 @@ public static class Program
             world.Renderer.RenderUI(renderManager, inventoryView,
                 (float)windowManager.Window.Time, diagnostics.ShownFps, diagnostics.DebugEnabled,
                 showCoordinates: true, menu: pauseMenuView, settings: settingsMenuView, builder: spellBuilderView, waystone: waystoneView, forge: gameplay.Forge.View,
-                mapScreen: gameplay.Map.View);
+                mapScreen: gameplay.Map.View, codex: codexView);
         // The quest book covers the world and the HUD; its toast card rides the HUD's corner
         if (!hideHud)
             renderManager.UiPasses.RenderQuests(windowManager.Window, gameplay.QuestBook.View, world.LocalPlayer.Quests,

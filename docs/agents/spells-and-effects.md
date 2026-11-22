@@ -142,6 +142,20 @@ most any of its aspects asks; nothing in creative), records it (`Inventory.MarkS
 `StudyItem` inventory action; the server applies `InventoryIntentRules.ApplyStudy` against the player's
 own inventory and pool. Parts known from an older save (the removed teaching scrolls) stay known.
 
+**The codex screen.** A right-click with the codex in hand is `RightClickOutcome.Codex` (local player only;
+a server's Use replay claims nothing) and `GameplayInput` opens the screen through `ArcanaInput.SetCodexOpen`
+(the same component drives the spell builder; only one of the two is open, and both close on E, Escape,
+the pause menu and the death screen; the codex also closes when the book leaves the inventory). State is
+`UI/Codex/CodexView`, geometry `CodexLayout`, drawing `CodexRenderer`. The left page lists the aspects: one
+is named and tinted once one of its items was studied (`CodexText.IsMet`), otherwise `???`, with its
+`studied/items` count. The right page shows the chosen aspect's stage track (a reached stage names what it
+taught) and one tile per item, a studied one showing its icon. Under both runs the study strip
+(`CodexView.Rows`): the held, unstudied items that carry any aspect, the ones with enough for a study first
+(a creative player sees every unstudied one, since it studies for free). An item is studied by a click on
+its tile or by dragging it anywhere onto the book (`PointerDrag`); `ArcanaInput.RequestStudy` predicts it
+through `WorldItemUse.StudyItem`, sends the intent, toasts what was revealed and turns the page to the
+item's aspect. `CodexLayoutTests`, `CodexViewTests`, `PointerDragTests`.
+
 ### Status effect schema (`assets/data/effects/<name>.json`)
 
 One file per effect; the file name is its name (`StatusEffectRegistry.Require(name)`), and an effect's

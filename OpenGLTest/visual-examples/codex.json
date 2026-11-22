@@ -1,0 +1,33 @@
+{
+  // The Codex Arcana: run with VOXEL_SCRIPT=visual-examples/codex.json VOXEL_TIME=147 from OpenGLTest/.
+  // Shots land in visual/codex/.
+  // `codex` opens the codex screen (it needs a Codex Arcana in the inventory) and `study` studies an item
+  // the way a click on its tile in the study strip does. The first shot is the fresh book with a strip of
+  // things to study; then coal and ash reveal Ignis and its fire rune, and a crow feather reveals Motus.
+  "steps": [
+    { "op": "wait", "seconds": 12 },
+    { "op": "teleport", "pos": [0.5, 5.0, 0.5] },
+    { "op": "fly" },
+    { "op": "wait", "seconds": 2 },
+    { "op": "give", "block": "item/coal", "count": 20 },
+    { "op": "give", "block": "item/ash", "count": 3 },
+    { "op": "give", "block": "item/crow_feather", "count": 4 },
+    { "op": "give", "block": "item/snow", "count": 30 },
+    { "op": "give", "block": "item/spider_silk", "count": 1 },
+    { "op": "give", "block": "item/codex_arcana", "count": 1 },
+    { "op": "codex" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "fresh" },
+    { "op": "study", "block": "item/coal" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "ignis_met" },
+    { "op": "give", "block": "item/ash", "count": 8 },
+    { "op": "study", "block": "item/ash" },
+    { "op": "study", "block": "item/crow_feather" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "fire_learned" },
+    { "op": "codex", "open": false },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "closed" }
+  ]
+}

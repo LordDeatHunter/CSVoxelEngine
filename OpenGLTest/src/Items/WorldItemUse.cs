@@ -95,6 +95,17 @@ internal sealed class WorldItemUse : IItemUseWorld
     private PlayerContext ActiveContext => _activeContext ?? LocalPlayer.LocalContext();
     private Inventory ActiveInventory => ActiveContext.Inventory;
 
+    /// <summary>
+    /// The local player studies <paramref name="item"/> in the codex (<see cref="CodexStudy.TryStudy"/>):
+    /// singleplayer learns and resizes its own pool, a client only predicts the inventory (the server's
+    /// InventoryState confirms it and its PlayerStatus carries the new max). False when the study is refused.
+    /// </summary>
+    internal bool StudyItem(ushort item)
+    {
+        var local = LocalPlayer.LocalContext();
+        return CodexStudy.TryStudy(local.Inventory, item, local.IsCreative, _clientMode ? null : _health.Mana);
+    }
+
     /// <summary>Primes the primable block (TNT) in <paramref name="cell"/> the way a firestarter strike
     /// does, minus its chance roll; used by the scenario <c>prime</c> op and a spell's prime impact.
     /// False when the cell holds nothing primable.</summary>

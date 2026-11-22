@@ -58,7 +58,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       RightClickAction.cs      # World component: the right-click chain (TryUseSelected: stations, the spell table,
                                #   a staff's cast, the item's use, placement; one overload hands back the outcome)
                                #   and the timed use charge
-      RightClickOutcome.cs     # what claimed a right-click: a station, a chest, the spell table, a waystone, a tower altar, the item's use, a placement or a cast
+      RightClickOutcome.cs     # what claimed a right-click: a station, a chest, the spell table, the codex, a waystone, a tower altar, the item's use, a placement or a cast
       SelectionOutlineMesh.cs  # GL-free selection outline: thin beams (no glLineWidth), one per segment
       HitboxUnionEdges.cs      # GL-free: the edge segments of the union of a block's hitboxes (no lines on seams)
       SelectionPulse.cs        # GL-free twin of the outline's breathing opacity (steady while mining)
@@ -633,6 +633,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   highlight (RenderBlockSelection) and the crack overlay (RenderBlockBreaking)
         SpellBuilderRenderer.cs # the spell table's builder page: staff slots, the known parts by kind, the live
                                 #   cost/verdict/fizzle/factors, BIND and CLEAR (or the hold-a-staff hint)
+        CodexRenderer.cs       # the codex screen: the aspect list, the chosen aspect's stage track and studied items,
+                                #   the study strip and the item dragged onto the book; strings cached on the studied version
         EntityIconRenderer.cs  # an entity drawn as a UI icon (a quest's entity icon, DevStudio's icon grid): its rig meshes in
                                #   the rest pose through the UI shader, built per kind on first use (UIRenderer.EntityIcons)
         MapRenderer.cs         # the top-right minimap (square scissored or round via uClipCircle, pins held to the rim) and

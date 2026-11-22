@@ -16,7 +16,7 @@ namespace VoxelEngine.App;
 /// the same input components a player's keys and clicks reach, so what it films is what the game does.
 /// Built by Program from its own components; main thread only.
 /// </summary>
-internal sealed class ScenarioUi(InventoryPanelInput panelInput, SpellBuilderInput builderInput, WaystoneInput waystoneInput,
+internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arcanaInput, WaystoneInput waystoneInput,
     ForgeInput forgeInput, ChatInput chatInput, QuestBookInput questBook, MapInput map) : IScenarioUi
 {
     public void Map(string action, float factor, Vector2? point)
@@ -118,7 +118,23 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, SpellBuilderInp
         var world = RequirePlaying("spellbuilder");
         if (open && !HeldStaff.TryGet(world.Inventory, out _, out _))
             throw new InvalidOperationException("opening the spell builder needs a staff in hand (give one first).");
-        builderInput.SetOpen(open);
+        arcanaInput.SetOpen(open);
+    }
+
+    public void SetCodexOpen(bool open)
+    {
+        var world = RequirePlaying("codex");
+        if (open && !CodexStudy.HasCodex(world.Inventory))
+            throw new InvalidOperationException("opening the codex needs a Codex Arcana in the inventory (give one first).");
+        arcanaInput.SetCodexOpen(open);
+    }
+
+    public void StudyItem(ushort item)
+    {
+        var world = RequirePlaying("study");
+        if (!arcanaInput.RequestStudy(world, item))
+            throw new InvalidOperationException(
+                $"the codex refused the study ({CodexStudy.Judge(world.Inventory, item, world.Camera.IsCreative)}).");
     }
 
     public void OpenChest(int x, int y, int z)

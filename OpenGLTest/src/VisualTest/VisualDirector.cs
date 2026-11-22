@@ -407,6 +407,18 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "codex":
+                RunUi("codex", u => u.SetCodexOpen(step.On));
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} codex {(step.On ? "open" : "closed")}");
+                Advance();
+                break;
+
+            case "study":
+                RunUi("study", u => u.StudyItem(ContentRegistry.Require(step.Block!)));
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} study {step.Block}");
+                Advance();
+                break;
+
             case "screenshot":
                 ScreenshotPath = Path.Combine(scenario.OutputDir, $"{_step + 1:D2}-{step.ShotName}.png");
                 ScreenshotHideHud = step.HideHud;

@@ -53,6 +53,9 @@ internal sealed class QuestBookRenderer : IDisposable
     private readonly uint _checkTexture;
     private readonly List<string> _wrapScratch = [];
 
+    /// <summary>The round node frame, a white disc other pages tint (the codex's aspect dots, the workbench's sockets).</summary>
+    internal uint CircleTexture => _circleTexture;
+
     internal QuestBookRenderer(GL gl, UIRenderer ui)
     {
         _gl = gl;

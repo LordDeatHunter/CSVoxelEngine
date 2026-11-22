@@ -188,6 +188,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   and its scope, the tab counts, the right-click equip
     Menus/                     # main and pause menus, the loading screen, text fields (digits-only), the HOST page's
                                #   port check, refusals and new-world-then-host
+    Codex/                     # the codex's study strip rows and layout hit-tests
     SpellBuilder/              # the builder's selection rules, live stats and layout hit-tests
     Waystone/                  # the waystone screen's page rules, rows and layout hit-tests
     QuestBookLayoutTests.cs    # the quest book's zoom about the pointer, drag-to-pan and visible-only hit test

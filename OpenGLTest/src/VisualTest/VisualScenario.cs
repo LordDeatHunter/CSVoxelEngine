@@ -305,6 +305,8 @@ public sealed class VisualScenario
             },
             "hover" => ReadHover(element, index),
             "spellbuilder" => new VisualStep { Op = "spellbuilder", On = ReadOpen(element) },
+            "codex" => new VisualStep { Op = "codex", On = ReadOpen(element) },
+            "study" => new VisualStep { Op = "study", Block = ReadGiveBlock(element, index) },
             "setblock" => new VisualStep
             {
                 Op = "setblock",
@@ -384,7 +386,7 @@ public sealed class VisualScenario
                 HideHud = element.TryGetProperty("hideHud", out var hide) && hide.GetBoolean(),
             },
             _ => throw new InvalidOperationException(
-                $"Step {index} has unknown op '{op}'; expected teleport, look, wait, walk, mine, place, prime, fly, creative, give, spawn, grow, damage, effect, cast, view, player, select, panel, tab, search, row, hover, spellbuilder, setblock, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp or screenshot."),
+                $"Step {index} has unknown op '{op}'; expected teleport, look, wait, walk, mine, place, prime, fly, creative, give, spawn, grow, damage, effect, cast, codex, study, view, player, select, panel, tab, search, row, hover, spellbuilder, setblock, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp or screenshot."),
         };
     }
 

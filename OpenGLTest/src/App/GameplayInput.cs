@@ -26,7 +26,7 @@ internal sealed class GameplayInput
     private readonly ChatView chatView;
     private readonly PauseMenuView pauseMenuView;
     private readonly InventoryPanelInput panelInput;
-    private readonly SpellBuilderInput builderInput;
+    private readonly ArcanaInput arcanaInput;
     private readonly WaystoneInput waystoneInput;
     private readonly MenuInput menuInput;
     private readonly ClientSession session;
@@ -55,7 +55,7 @@ internal sealed class GameplayInput
     private const double MAX_PLACE_TIMER = 0.2;
     private static double placeTimer = MAX_PLACE_TIMER;
 
-    internal GameplayInput(InputManager inputManager, RenderManager renderManager, InventoryView inventoryView, ChatView chatView, PauseMenuView pauseMenuView, InventoryPanelInput panelInput, SpellBuilderInput builderInput, WaystoneInput waystoneInput, MenuInput menuInput, ClientSession session, DevDiagnostics diagnostics)
+    internal GameplayInput(InputManager inputManager, RenderManager renderManager, InventoryView inventoryView, ChatView chatView, PauseMenuView pauseMenuView, InventoryPanelInput panelInput, ArcanaInput arcanaInput, WaystoneInput waystoneInput, MenuInput menuInput, ClientSession session, DevDiagnostics diagnostics)
     {
         this.inputManager = inputManager;
         this.renderManager = renderManager;
@@ -63,7 +63,7 @@ internal sealed class GameplayInput
         this.chatView = chatView;
         this.pauseMenuView = pauseMenuView;
         this.panelInput = panelInput;
-        this.builderInput = builderInput;
+        this.arcanaInput = arcanaInput;
         this.waystoneInput = waystoneInput;
         this.menuInput = menuInput;
         this.session = session;
@@ -86,7 +86,7 @@ internal sealed class GameplayInput
 
     /// <summary>A panel owns the mouse: the [E] panel, the spell builder, the waystone screen, the anvil's recipe list,
     /// the quest book or the map screen is open.</summary>
-    private bool PanelOpen => inventoryView.IsOpen || builderInput.IsOpen || waystoneInput.IsOpen || Forge.IsOpen
+    private bool PanelOpen => inventoryView.IsOpen || arcanaInput.IsOpen || waystoneInput.IsOpen || Forge.IsOpen
                               || QuestBook.IsOpen || Map.IsOpen;
 
     /// <summary>Whether the world holds still this frame: the pause menu is up, or (singleplayer only, a server keeps
@@ -151,7 +151,7 @@ internal sealed class GameplayInput
         {
             chatView.Close();
             panelInput.SetInventoryOpen(false);
-            builderInput.SetOpen(false);
+            arcanaInput.SetOpen(false);
             waystoneInput.Close();
             Forge.Close();
             QuestBook.Close();
@@ -294,8 +294,8 @@ internal sealed class GameplayInput
                 chatView.Close();
             else if (inventoryView.IsOpen)
                 panelInput.SetInventoryOpen(false);
-            else if (builderInput.IsOpen)
-                builderInput.SetOpen(false);
+            else if (arcanaInput.IsOpen)
+                arcanaInput.SetOpen(false);
             else if (waystoneInput.IsOpen)
                 waystoneInput.Back();
             else if (Forge.IsOpen)
@@ -345,8 +345,8 @@ internal sealed class GameplayInput
             && inventoryView.Focus == InventoryFocus.None && !waystoneInput.HasFocusedField)
         {
             // E closes an open spell builder, waystone screen or anvil recipe list rather than opening the [E] panel over it
-            if (builderInput.IsOpen)
-                builderInput.SetOpen(false);
+            if (arcanaInput.IsOpen)
+                arcanaInput.SetOpen(false);
             else if (waystoneInput.IsOpen)
                 waystoneInput.Close();
             else if (Forge.IsOpen)
@@ -425,7 +425,10 @@ internal sealed class GameplayInput
                 FrameProfiler.End(ProfileSection.UsePlace);
                 // A spell table opens the builder on this side only (the click itself changes nothing)
                 if (outcome == RightClickOutcome.SpellTable)
-                    builderInput.OpenFromStation(w);
+                    arcanaInput.OpenFromStation(w);
+                // The Codex Arcana opens its screen the same way, once per press
+                if (outcome == RightClickOutcome.Codex && rightPressed)
+                    arcanaInput.SetCodexOpen(true);
                 // A chest opens its panel beside the [E] list (the click itself changes nothing here)
                 if (outcome == RightClickOutcome.Lantern)
                     panelInput.Chest.OpenLantern(w, w.RightClick.Lantern.Instance, w.RightClick.Lantern.Cell);
@@ -461,7 +464,7 @@ internal sealed class GameplayInput
             }
         }
         rightWasDown = rightDown;
-        builderInput.Update(w);
+        arcanaInput.Update(w);
         waystoneInput.Update(w);
         // The pause menu takes the cursor over from the recipe list, which only steps aside
         if (pauseMenuView.IsOpen)

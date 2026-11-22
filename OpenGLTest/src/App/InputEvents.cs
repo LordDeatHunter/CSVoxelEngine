@@ -23,13 +23,13 @@ internal sealed class InputEvents
     private readonly PauseMenuView pauseMenuView;
     private readonly SettingsMenuView settingsMenuView;
     private readonly InventoryPanelInput panelInput;
-    private readonly SpellBuilderInput builderInput;
+    private readonly ArcanaInput arcanaInput;
     private readonly WaystoneInput waystoneInput;
     private readonly MenuInput menuInput;
     private readonly ChatInput chatInput;
     private readonly GameplayInput gameplay;
 
-    internal InputEvents(InputManager inputManager, RenderManager renderManager, MainMenuController menu, InventoryView inventoryView, ChatView chatView, PauseMenuView pauseMenuView, SettingsMenuView settingsMenuView, InventoryPanelInput panelInput, SpellBuilderInput builderInput, WaystoneInput waystoneInput, MenuInput menuInput, ChatInput chatInput, GameplayInput gameplay, FieldPointer fieldPointer)
+    internal InputEvents(InputManager inputManager, RenderManager renderManager, MainMenuController menu, InventoryView inventoryView, ChatView chatView, PauseMenuView pauseMenuView, SettingsMenuView settingsMenuView, InventoryPanelInput panelInput, ArcanaInput arcanaInput, WaystoneInput waystoneInput, MenuInput menuInput, ChatInput chatInput, GameplayInput gameplay, FieldPointer fieldPointer)
     {
         this.fieldPointer = fieldPointer;
         this.inputManager = inputManager;
@@ -40,7 +40,7 @@ internal sealed class InputEvents
         this.pauseMenuView = pauseMenuView;
         this.settingsMenuView = settingsMenuView;
         this.panelInput = panelInput;
-        this.builderInput = builderInput;
+        this.arcanaInput = arcanaInput;
         this.waystoneInput = waystoneInput;
         this.menuInput = menuInput;
         this.chatInput = chatInput;
@@ -107,7 +107,7 @@ internal sealed class InputEvents
                 gameplay.ResetPlaceTimer();
                 // A right-click on an [E] panel row equips it; the world's use and place stand aside while it is open.
                 // A press that began in the world (a chest it just opened) never equips on its release.
-                if (inventoryView.IsOpen && _rightPressedOnPanel && !chatView.IsOpen && !waystoneInput.IsOpen && !builderInput.IsOpen
+                if (inventoryView.IsOpen && _rightPressedOnPanel && !chatView.IsOpen && !waystoneInput.IsOpen && !arcanaInput.IsOpen
                     && inputManager.Mouse != null)
                     panelInput.HandleInventoryRightClick(inputManager.Mouse.Position);
                 break;
@@ -129,8 +129,8 @@ internal sealed class InputEvents
             case MouseButton.Left when gameplay.Map.IsOpen && inputManager.Mouse != null:
                 gameplay.Map.HandleRelease(inputManager.Mouse.Position);
                 break;
-            case MouseButton.Left when builderInput.IsOpen && inputManager.Mouse != null:
-                builderInput.HandleClick(inputManager.Mouse.Position);
+            case MouseButton.Left when arcanaInput.IsOpen && inputManager.Mouse != null:
+                arcanaInput.HandleRelease(inputManager.Mouse.Position);
                 break;
             case MouseButton.Left when inventoryView.IsOpen && inputManager.Mouse != null:
             {
@@ -171,6 +171,10 @@ internal sealed class InputEvents
                                                                   && button == MouseButton.Left && inputManager.Mouse != null:
                 gameplay.QuestBook.HandlePress(inputManager.Mouse.Position);
                 return;
+            case AppScreen.Playing when arcanaInput.IsOpen && !pauseMenuView.IsOpen
+                                                           && button == MouseButton.Left && inputManager.Mouse != null:
+                arcanaInput.HandlePress(inputManager.Mouse.Position);
+                return;
             case AppScreen.Playing when gameplay.Map.IsOpen && !pauseMenuView.IsOpen
                                                             && button == MouseButton.Left && inputManager.Mouse != null:
                 gameplay.Map.HandlePress(inputManager.Mouse.Position);
@@ -204,7 +208,7 @@ internal sealed class InputEvents
 
         if (chatView.IsOpen || gameplay.DeathScreenUp(w)) return;
         // The open spell builder owns the mouse: the wheel never steps the hotbar or the staff slot behind it
-        if (builderInput.IsOpen) return;
+        if (arcanaInput.IsOpen) return;
         // ...and so does the waystone screen, whose list takes the wheel over its panel
         if (inputManager.Mouse != null && waystoneInput.HandleScroll(inputManager.Mouse.Position, wheel.Y)) return;
         // ...and the anvil's recipe list, so the wheel never steps the hammer out of the hand behind it

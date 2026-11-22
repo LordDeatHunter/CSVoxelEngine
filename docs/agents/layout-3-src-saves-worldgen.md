@@ -262,7 +262,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   and evaluates the border, glow, wash, sheen and sparkles (Shade)
       UiCanvas.cs              # the virtual UI canvas: reference size, uniform scale, scissor rects
       Widgets/                 # GL-free widget layouts the renderers only draw: UiRect, PanelFrameLayout, ButtonLayout (+ WidgetState),
-                               #   TabStripLayout, ListRowLayout, TextBoxLayout, ScrollViewLayout, TooltipLayout, DropdownState (a drop-down list's
+                               #   TabStripLayout, ListRowLayout, TextBoxLayout, ScrollViewLayout, TooltipLayout, PointerDrag (one press-drag-release
+                               #   carrying a payload: a release in place is a click, elsewhere a drop), DropdownState (a drop-down list's
                                #   open flag, row geometry and click rule, drawn by DropdownRenderer); the kit the [E] panel,
                                #   craft card, spell builder and the gear and chest panels build on (plans/INVENTORY_UI.md)
       Forge/                   # a work station's recipe list or a smeltery's metal list, GL-free (ForgeRenderer draws it,
@@ -347,6 +348,14 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   and selection
         TextFieldEditing.cs    # the editing keys every field shares (arrows, Home/End, Ctrl words, Shift select, Delete, Ctrl+A/C/X/V; Up/Down jump only where the owner asks), over an IClipboard
         WordBoundary.cs        # the word rule of Ctrl+arrows and Ctrl+Backspace/Delete
+      Codex/                   # the codex screen, GL-free (CodexRenderer draws it, ArcanaInput drives it)
+        CodexView.cs           # open flag, transition, the chosen aspect, the study strip's rows (held, unstudied aspect
+                               #   items, ready ones first, rebuilt in place) and the dragged item
+        CodexRow.cs            # one study strip row: item, held count, count a study spends
+        CodexLayout.cs         # canvas geometry shared by the draw and HitAt: aspect rows, the page's stage track and
+                               #   item tiles, the study strip
+        CodexHit.cs, CodexHitKind.cs # one hit-test result: None / Book / Aspect / Item
+        CodexText.cs           # the title, the unknown-aspect words, the study toasts
       SpellBuilder/            # the spell table's builder: GL-free state, catalog, layout and text (SpellBuilderRenderer draws it)
         SpellBuilderCatalog.cs # the four part columns (element, shape, modifier, trigger) and the known parts of a kind
         SpellBuilderHit.cs     # one hit-test result: kind, column, row or slot
@@ -376,7 +385,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
     VisualTest/                # the VOXEL_SCRIPT scenario runner: parsed scenario, director, scripted keyboard, PNG capture
       ScriptedKeyboard.cs      # an IKeyboard whose pressed keys are set by code instead of the OS
       VisualCapture.cs         # reads the finished frame back from the GPU and writes it as a PNG
-      IScenarioUi.cs           # what a scenario may do to the live UI (panel, tab, search, row, hover, spell builder, waystone, forge, chat)
+      IScenarioUi.cs           # what a scenario may do to the live UI (panel, tab, search, row, hover, spell builder, codex, waystone, forge, chat)
       VisualDirector.cs        # runs a VisualScenario inside the live game
       VisualScenario.cs        # a scripted in-game run:
                                #   teleport/look/wait/walk/mine/place/fly/give/spawn/grow/damage/effect/screenshot

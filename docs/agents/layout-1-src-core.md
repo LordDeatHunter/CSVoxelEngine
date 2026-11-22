@@ -53,8 +53,10 @@ OpenGLTest/
       ScenarioUi.cs            # the app's IScenarioUi: lets a VOXEL_SCRIPT run open the [E] panel and the spell builder, pick a tab or row,
                                #   type a search, hold the pointer and drive the waystone screen, the anvil's recipe list, the chat, the quest book and the map screen
                                #   through the real input components
-      SpellBuilderInput.cs     # the spell builder's input: open from the table (or the hold-a-staff toast), close on
-                               #   E/Escape or a changed held staff, cursor and look capture, clicks, bind/clear requests
+      ArcanaInput.cs           # the input of the two arcana screens, only one ever open: the spell builder (open from the
+                               #   table, or the hold-a-staff toast) and the codex (open from the Codex Arcana); close on E/Escape,
+                               #   a changed held staff or a lost codex; cursor and look capture; press, drag and release;
+                               #   the bind, clear and study requests
       WaystoneInput.cs         # the waystone screen's input: discover on a right-click, the popup, rename dialog and teleport list,
                                #   cursor and look capture, clicks, keys, wheel, the close rules, the trip request; connected,
                                #   opens on the server's answer and sends the rename and the trip intent
