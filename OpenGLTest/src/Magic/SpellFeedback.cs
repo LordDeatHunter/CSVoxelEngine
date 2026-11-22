@@ -46,7 +46,9 @@ internal sealed class SpellFeedback
     internal void OnCast(SpellCast cast, bool fizzled)
     {
         if (cast.Caster.Camera == null) return;
-        _world.Sounds.Play(fizzled ? SfxLibrary.SpellFizzleGroup : SfxLibrary.SpellCastGroup);
+        // A held channel sounds once, when it starts; its further deliveries only draw
+        if (!cast.Continuing)
+            _world.Sounds.Play(fizzled ? SfxLibrary.SpellFizzleGroup : SfxLibrary.SpellCastGroup);
 
         var first = cast.Design.Stages[0];
         var element = first.First(SpellPartKind.Element);

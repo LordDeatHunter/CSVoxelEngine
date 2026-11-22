@@ -233,7 +233,8 @@ internal sealed class RightClickAction
             var slot = HeldStaff.SelectedSlot(player.Inventory);
             if (Caster.CastFor(player, slot, Caster.LocalPacing, _world.Now, 0) != CastVerdict.Cast) return false;
             _castSlot = slot;
-            LocalPlayer.CastSwing();
+            // A held channel gestures once, when it starts
+            if (!Caster.LocalPacing.Continued) LocalPlayer.CastSwing();
             outcome = RightClickOutcome.Cast;
             return true;
         }

@@ -321,7 +321,7 @@ internal sealed class SpellBuilderRenderer
 
         _verdictText = SpellBuilderText.Verdict(stats.Verdict);
         _costText = string.Create(CultureInfo.InvariantCulture,
-            $"Mana {(int)MathF.Round(stats.Cost)}   Fizzle {(int)MathF.Round(stats.FizzleChance * 100f)}%");
+            $"Mana {(int)MathF.Round(stats.Cost)}{(stats.Channeled ? "/s" : "")}   Fizzle {(int)MathF.Round(stats.FizzleChance * 100f)}%");
         // The numbers of the stage on the circle; the cost and the fizzle chance are the whole spell's
         var stage = design.Stages[Math.Min(view.Stage, design.Stages.Count - 1)].Compile();
         _factorText = string.Create(CultureInfo.InvariantCulture,

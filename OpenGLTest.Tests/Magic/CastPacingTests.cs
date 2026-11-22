@@ -10,7 +10,7 @@ public sealed class CastPacingTests
     private static double Cooldown => SpellConfig.CastCooldownSeconds;
 
     [Fact]
-    public void AFreshCasterIsReady() => Assert.True(new CastPacing().IsReady(0.0, 0.0));
+    public void AFreshCasterIsReady() => Assert.True(new CastPacing().IsReady(0.0, 0.0, Cooldown));
 
     [Fact]
     public void ASecondCastWaitsOutTheCooldown()
@@ -18,10 +18,10 @@ public sealed class CastPacingTests
         var pacing = new CastPacing();
         pacing.Mark(Start);
 
-        Assert.False(pacing.IsReady(Start, 0.0));
-        Assert.False(pacing.IsReady(Start + Cooldown * 0.5, 0.0));
-        Assert.True(pacing.IsReady(Start + Cooldown, 0.0));
-        Assert.True(pacing.IsReady(Start + Cooldown * 2, 0.0));
+        Assert.False(pacing.IsReady(Start, 0.0, Cooldown));
+        Assert.False(pacing.IsReady(Start + Cooldown * 0.5, 0.0, Cooldown));
+        Assert.True(pacing.IsReady(Start + Cooldown, 0.0, Cooldown));
+        Assert.True(pacing.IsReady(Start + Cooldown * 2, 0.0, Cooldown));
     }
 
     [Fact]
@@ -31,8 +31,8 @@ public sealed class CastPacingTests
         pacing.Mark(Start);
         var early = Start + Cooldown * 0.75;
 
-        Assert.False(pacing.IsReady(early, 0.0));
-        Assert.True(pacing.IsReady(early, Cooldown * 0.25));
+        Assert.False(pacing.IsReady(early, 0.0, Cooldown));
+        Assert.True(pacing.IsReady(early, Cooldown * 0.25, Cooldown));
     }
 
     [Fact]
@@ -40,10 +40,10 @@ public sealed class CastPacingTests
     {
         var pacing = new CastPacing();
         for (var i = 0; i < 5; i++)
-            Assert.True(pacing.IsReady(Start, 0.0));
+            Assert.True(pacing.IsReady(Start, 0.0, Cooldown));
 
         pacing.Mark(Start);
-        Assert.False(pacing.IsReady(Start + Cooldown * 0.5, 0.0));
-        Assert.True(pacing.IsReady(Start + Cooldown, 0.0));
+        Assert.False(pacing.IsReady(Start + Cooldown * 0.5, 0.0, Cooldown));
+        Assert.True(pacing.IsReady(Start + Cooldown, 0.0, Cooldown));
     }
 }

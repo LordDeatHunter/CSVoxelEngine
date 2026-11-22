@@ -52,7 +52,7 @@ public sealed class SpellRecipe
     {
         float shareSum = 0f, complexity = 0f, damage = 1f, range = 1f, radius = 1f, speed = 1f, effect = 1f, cost = 1f;
         int elements = 0, shapes = 0, triggers = 0, reagents = 0, extraTargets = 0;
-        bool duplicate = false, duplicateReagent = false, disallowed = false;
+        bool duplicate = false, duplicateReagent = false, disallowed = false, channeled = false;
 
         for (int i = 0; i < _parts.Length; i++)
         {
@@ -70,7 +70,10 @@ public sealed class SpellRecipe
             switch (part.Kind)
             {
                 case SpellPartKind.Element: elements++; break;
-                case SpellPartKind.Shape: shapes++; break;
+                case SpellPartKind.Shape:
+                    shapes++;
+                    channeled |= part.Channeled;
+                    break;
                 case SpellPartKind.Trigger: triggers++; break;
                 case SpellPartKind.Reagent:
                     reagents++;
@@ -96,7 +99,7 @@ public sealed class SpellRecipe
             : SpellVerdict.Valid;
 
         return new SpellStats(verdict, ManaConfig.StartMax * shareSum * cost, complexity, FizzleChanceFor(complexity),
-            damage, range, radius, speed, effect, extraTargets);
+            damage, range, radius, speed, effect, extraTargets, channeled);
     }
 
     /// <summary>Whether the part at <paramref name="index"/> has the key (so the kind and name) of a part before it.</summary>

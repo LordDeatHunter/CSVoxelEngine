@@ -17,8 +17,9 @@ internal sealed class SpellRun
         Caster = caster;
         Design = design;
         _stats = new SpellStats[design.Stages.Count];
+        // Only the stage the caster holds is channeled: a payload stage is delivered once per landing
         for (var i = 0; i < _stats.Length; i++)
-            _stats[i] = design.Stages[i].Compile();
+            _stats[i] = design.Stages[i].Compile() with { Channeled = i == 0 && design.Stages[0].First(SpellPartKind.Shape)?.Channeled == true };
     }
 
     /// <summary>Who cast it.</summary>

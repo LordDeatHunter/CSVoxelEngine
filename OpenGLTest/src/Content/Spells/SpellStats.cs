@@ -16,9 +16,27 @@ namespace VoxelEngine.Content.Spells;
 /// <param name="SpeedFactor">The product of the parts' speed factors (a bolt's flight speed).</param>
 /// <param name="EffectFactor">The product of the parts' effect factors (how long the element's status effect lasts).</param>
 /// <param name="ExtraTargets">The parts' summed extra chain targets.</param>
+/// <param name="Channeled">Whether the recipe's shape is channeled: <paramref name="Cost"/> is then mana per second of holding
+/// the cast (<see cref="TickCost"/> is what one delivery spends) and each delivery deals a share of a cast's damage.</param>
 public readonly record struct SpellStats(SpellVerdict Verdict, float Cost, float Complexity, float FizzleChance,
-    float DamageFactor, float RangeFactor, float RadiusFactor = 1f, float SpeedFactor = 1f, float EffectFactor = 1f, int ExtraTargets = 0)
+    float DamageFactor, float RangeFactor, float RadiusFactor = 1f, float SpeedFactor = 1f, float EffectFactor = 1f, int ExtraTargets = 0, bool Channeled = false)
 {
     /// <summary>Whether the recipe may be cast.</summary>
     public bool IsValid => Verdict == SpellVerdict.Valid;
+
+    /// <summary>
+    /// The mana one delivery spends: <see cref="Cost"/> for a cast, and for a channeled spell
+    /// <see cref="Cost"/> times <see cref="VoxelEngine.Config.SpellConfig.ChannelTickSeconds"/>, so holding it
+    /// drains <see cref="Cost"/> a second.
+    /// </summary>
+    public float TickCost => Channeled ? Cost * SpellConfig.ChannelTickSeconds : Cost;
+
+    /// <summary>
+    /// The least time between two deliveries: the cast cooldown, or for a channeled spell
+    /// <see cref="VoxelEngine.Config.SpellConfig.ChannelPaceShare"/> of the channel tick, so a held button
+    /// that repeats exactly on the tick is never refused over frame timing.
+    /// </summary>
+    public float IntervalSeconds => Channeled
+        ? SpellConfig.ChannelTickSeconds * SpellConfig.ChannelPaceShare
+        : SpellConfig.CastCooldownSeconds;
 }

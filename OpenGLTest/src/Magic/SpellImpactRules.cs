@@ -13,10 +13,13 @@ public static class SpellImpactRules
 {
     /// <summary>
     /// The direct damage a bolt deals a mob: <see cref="SpellConfig.BaseDamage"/> times the recipe's damage
-    /// factor, rounded half away from zero, never below 1. Never falls as the factor grows.
+    /// factor (and, for one delivery of a channeled recipe, <see cref="SpellConfig.ChannelDamageShare"/>),
+    /// rounded half away from zero, never below 1. Never falls as the factor grows.
     /// </summary>
     public static int DamageFor(SpellStats stats) =>
-        Math.Max(1, (int)MathF.Round(SpellConfig.BaseDamage * stats.DamageFactor, MidpointRounding.AwayFromZero));
+        Math.Max(1, (int)MathF.Round(
+            SpellConfig.BaseDamage * stats.DamageFactor * (stats.Channeled ? SpellConfig.ChannelDamageShare : 1f),
+            MidpointRounding.AwayFromZero));
 
     /// <summary>
     /// The damage a burst or a chain jump deals: <see cref="SpellConfig.SecondaryDamageShare"/> of

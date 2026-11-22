@@ -91,6 +91,36 @@ public sealed class SpellStagesTests : IDisposable
     }
 
     [Fact]
+    public void AHeldBeamHitsOnEveryTickAndRollsItsFizzleOnce()
+    {
+        var goblin = Spawn(9.5f, 4.5f);
+        StaffFixture.Hold(_world.Player.Inventory, "wooden_staff", out var staff, out var stack);
+        var stats = StaffFixture.Bind(staff, stack, 0, [Part("element/fire"), Part("shape/beam")]);
+        Assert.True(stats.Channeled);
+        var context = _world.Player.Context;
+        context.Forward = Vector3.Normalize(goblin.Position - context.Eye);
+        context.ViewDirection = context.Forward;
+        var rolls = 0;
+        _world.World.Caster.FizzleRoll = () =>
+        {
+            rolls++;
+            return 1f;
+        };
+        var pacing = new CastPacing();
+        var health = goblin.Health;
+        var mana = context.Health!.Mana.Current;
+
+        const int Ticks = 3;
+        for (var i = 0; i < Ticks; i++)
+            Assert.Equal(CastVerdict.Cast,
+                _world.World.CastFor(context, 0, pacing, 100.0 + i * SpellConfig.ChannelTickSeconds, 0));
+
+        Assert.Equal(1, rolls);
+        Assert.Equal(Ticks * SpellImpactRules.DamageFor(stats), health - goblin.Health);
+        Assert.Equal(Ticks * stats.TickCost, mana - context.Health.Mana.Current, 3);
+    }
+
+    [Fact]
     public void ABeamStopsAtItsRange()
     {
         var design = Design(["element/fire", "shape/beam"]);

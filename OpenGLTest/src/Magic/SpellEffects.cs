@@ -57,7 +57,6 @@ internal sealed class SpellEffects
     {
         if (_projectiles.Count == 0 || !_world.IsPlaying) return;
         var mobs = _world.Mobs;
-        _stages.BeginUpdate();
         for (var i = _projectiles.Count - 1; i >= 0; i--)
         {
             var bolt = _projectiles[i];

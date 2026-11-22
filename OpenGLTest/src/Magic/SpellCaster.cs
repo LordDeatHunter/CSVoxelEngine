@@ -55,8 +55,9 @@ internal sealed class SpellCaster
             Feedback?.Invoke(cast, false);
             return verdict;
         }
-        // A fizzle still counts as a cast (the mana is gone, the gesture plays) but fires no effect
-        var fizzled = CastRisk.Fizzles(cast.Stats, FizzleRoll());
+        // A fizzle still counts as a cast (the mana is gone, the gesture plays) but fires no effect; a held
+        // channel rolls once, when it starts
+        var fizzled = !cast.Continuing && CastRisk.Fizzles(cast.Stats, FizzleRoll());
         if (fizzled) Backfire(cast);
         else Effect?.Invoke(cast);
         Feedback?.Invoke(cast, fizzled);

@@ -18,5 +18,7 @@ namespace VoxelEngine.Magic;
 /// <param name="Stats">What the design compiled to against the staff's tags and stage limit.</param>
 /// <param name="Eye">The eye the cast left from.</param>
 /// <param name="Direction">The unit aim the cast left along.</param>
+/// <param name="Continuing">Whether this is a further delivery of a held channel rather than a new cast: it rolls no
+/// fizzle and plays no cast sound or gesture.</param>
 public readonly record struct SpellCast(PlayerContext Caster, StaffItem Staff, int Slot,
-    SpellDesign Design, SpellStats Stats, Vector3 Eye, Vector3 Direction);
+    SpellDesign Design, SpellStats Stats, Vector3 Eye, Vector3 Direction, bool Continuing = false);

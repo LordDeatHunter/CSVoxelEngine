@@ -87,6 +87,7 @@ public static class SpellBuilderText
             case SpellPartKind.Shape:
                 text.Append(part.Delivery switch
                 {
+                    SpellDelivery.Beam when part.Channeled => "a ray held as long as you cast, draining mana by the second",
                     SpellDelivery.Beam => "an instant ray",
                     SpellDelivery.Aura => $"everything within {part.Radius:0.#} blocks",
                     SpellDelivery.Self => "falls on the caster",

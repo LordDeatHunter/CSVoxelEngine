@@ -329,7 +329,8 @@ internal sealed class IntentReplay
             player.StatusDirty = true;
         if (verdict != CastVerdict.Cast)
             return false;
-        player.NoteAction(NetPlayerAction.Cast);
+        // Other clients see the gesture once per cast, not on every delivery of a held channel
+        if (!player.Casting.Continued) player.NoteAction(NetPlayerAction.Cast);
         return true;
     }
 

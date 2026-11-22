@@ -95,6 +95,9 @@ public sealed class SpellPart
     /// <summary>How many of <see cref="ItemId"/> one bind spends; 0 for every other kind.</summary>
     public int ItemCount { get; internal init; }
 
+    /// <summary>Whether a shape is channeled: held, delivered every tick and paid for by the second; false for every other kind.</summary>
+    public bool Channeled { get; internal init; }
+
     /// <summary>The reach in blocks of an aura shape or of a burst or chain trigger; 0 for every other part.</summary>
     public float Radius { get; internal init; }
 

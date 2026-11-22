@@ -182,7 +182,8 @@ public class SpellRecipeTests
 
     /// <summary>
     /// Encodes the <see cref="ManaConfig"/> design rule that a typical spell (an element, a form and at most
-    /// one modifier) costs 20-40% of the starting pool; every further part only raises it
+    /// one modifier) costs 20-40% of the starting pool (a channeled form is priced by the second and is outside
+    /// the rule); every further part only raises it
     /// (<see cref="CostRisesStrictlyWithEveryAddedModifier"/>). When a part is legitimately outside it, revisit the rule
     /// here rather than loosening the band silently.
     /// </summary>
@@ -191,7 +192,7 @@ public class SpellRecipeTests
     {
         TestContent.EnsureLoaded();
         var elements = SpellPartRegistry.All.Where(p => p.Kind == SpellPartKind.Element).ToArray();
-        var shapes = SpellPartRegistry.All.Where(p => p.Kind == SpellPartKind.Shape).ToArray();
+        var shapes = SpellPartRegistry.All.Where(p => p.Kind == SpellPartKind.Shape && !p.Channeled).ToArray();
         var modifiers = SpellPartRegistry.All.Where(p => p.Kind == SpellPartKind.Modifier).ToArray();
         Assert.NotEmpty(elements);
         Assert.NotEmpty(shapes);

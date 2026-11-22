@@ -29,6 +29,7 @@ naming it, and every part error names its file. `SpellPartLoader` (`Content/Spel
 | `item` | required on a reagent | reagent only: the item or block the reagent is (`SpellPart.ItemId`), spent when its spell is bound; an unknown name, or an `item` on another kind, is refused naming the file |
 | `count` | 1 | reagent only, 1 or more: how many of `item` one bind spends (`SpellPart.ItemCount`) |
 | `radius` | none | the reach in blocks of an `aura` shape and of a `burst` or `chain` trigger: required and > 0 on those, refused on every other part |
+| `channel` | false | shape only: true makes the shape **channeled**, held rather than cast (`SpellPart.Channeled`, `SpellStats.Channeled`). While the cast button is held it is delivered every `SpellConfig.ChannelTickSeconds`, the spell's `Cost` is mana **per second** (`SpellStats.TickCost` is what one delivery spends), and one delivery deals `ChannelDamageShare` of a cast's damage. `beam` is channeled, so its `costShare` is small |
 | `onHit` | required on a trigger | trigger only (`SpellPart.OnHit`, a `SpellOnHit`): what happens where the stage lands. `burst` hits every other mob within `radius` and converts the cells around; `chain` jumps to the nearest `targets` other mobs within `radius`; `payload` casts the design's next stage from the landing. Anything else, a missing one on a trigger or one on another kind is refused naming the file |
 | `targets` | none | a `chain` trigger only, required, 1 or more: how many other mobs the hit jumps to |
 | `effect` | none | element only: the status effect the element applies on hit (`SpellPart.Effect`, read by `SpellEffects`), the name of a loaded `assets/data/effects` file; an unknown or blank name, or an `effect` on any other kind, is refused naming the file. `fire` -> `burning`, `frost` -> `frostburn`, `nature` none |
@@ -90,7 +91,7 @@ spent after `SpellImpactRules.RangeFor` (`ProjectileRangeBlocks` times the `Rang
 `SpellImpactRules.DamageFor` (`BaseDamage` times the `DamageFactor`, at least 1) through
 `MobStrikes.StrikeMob` and applies the element's `effect`; a cell hit runs `SpellBlockImpact` (the
 `impact` table above). A `beam` is that same bolt flown to its end in the cast's own call
-(`SpellProjectile.Resolve`), so it shares the bolt's stop rules and range. An `aura` deals the direct hit
+(`SpellProjectile.Resolve`), so it shares the bolt's stop rules and range; it is channeled (see below). An `aura` deals the direct hit
 to every living mob within its radius (`SpellTargeting.Within`, nearest first) around the caster's body,
 or, as a payload, around the landing, and converts the cells around its center
 (`SpellBlockImpact.ApplyAround`, at most `AreaImpactReachBlocks` out). A `self` shape applies the effect to
@@ -109,6 +110,18 @@ line and an aura and a burst as a spark ring (`SpellSparks`). Known gaps: nothin
 clients (the caster's own client previews the first stage only: a `SpellBoltPreview` bolt, a beam's line,
 an aura's ring, see "Cast feedback" below) and bolts are not saved; a frostburned body over lava crusts
 it. `SpellImpactRulesTests`, `SpellProjectileTests`, `SpellEffectsTests`, `SpellStagesTests`.
+
+**Channeled spells.** A design whose first stage has a `channel` shape is held, not cast. `CastRules.TryCast`
+paces it by `SpellStats.IntervalSeconds` (`ChannelPaceShare` of the tick rather than the cast cooldown; a
+held right button already repeats its use on that tick) and bills `TickCost`, so holding it drains `Cost`
+a second and it stops, with `NoMana`, when the pool cannot pay a tick. `CastPacing.Continued` tells a
+further delivery of a held channel (the last one was channeled too, within `ChannelLapseSeconds`) from a new
+cast: only a new cast rolls the fizzle, plays the cast sound and gesture and tells other clients
+(`SpellCast.Continuing`). Each delivery is a full run of the design, so a channeled first stage still runs
+its trigger and payload every tick, and its damage is `SpellImpactRules.DamageFor` with the channel share;
+only stage 0 is ever channeled (`SpellRun`), a payload beam is delivered once per landing at full damage.
+Impact sounds are at least `ImpactSoundGapSeconds` apart. The workbench shows a channeled spell's mana as
+`n/s`. `ChannelTests`.
 
 ### The spell workbench
 

@@ -12,6 +12,30 @@ public static class SpellConfig
     /// <summary>The most stages a spell design may hold, whatever the staff: the cast stage plus its nested payloads.</summary>
     public const int MaxStages = 3;
 
+    /// <summary>
+    /// How often a channeled spell is delivered while the cast is held, in seconds. Matches the pace a held
+    /// right button repeats its use at, so a held channel never skips a tick.
+    /// </summary>
+    public const float ChannelTickSeconds = 0.2f;
+
+    /// <summary>
+    /// The share of <see cref="ChannelTickSeconds"/> two deliveries of a channel must be apart: a little under
+    /// the tick, which the held button repeats on, so frame timing never costs a tick.
+    /// </summary>
+    public const float ChannelPaceShare = 0.9f;
+
+    /// <summary>The share of a cast's direct damage one delivery of a channeled spell deals.</summary>
+    public const float ChannelDamageShare = 0.35f;
+
+    /// <summary>
+    /// How long after its last delivery a channel still counts as held, in seconds: a delivery within it
+    /// continues the channel (no new fizzle roll, cast sound or gesture) rather than starting one.
+    /// </summary>
+    public const float ChannelLapseSeconds = 0.5f;
+
+    /// <summary>The least time between two spell impact sounds, in seconds: a volley or a held beam sounds once per gap.</summary>
+    public const float ImpactSoundGapSeconds = 0.3f;
+
     /// <summary>The most reagent sockets a staff may offer per stage.</summary>
     public const int MaxReagentSockets = 4;
 

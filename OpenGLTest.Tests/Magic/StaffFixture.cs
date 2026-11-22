@@ -13,11 +13,11 @@ internal static class StaffFixture
     /// <summary>A shipped staff by its file name.</summary>
     public static StaffItem Staff(string name) => (StaffItem)ContentRegistry.RequireItem(name);
 
-    /// <summary>The cheapest valid recipe the staff allows: one element and one shape from the registry.</summary>
+    /// <summary>A valid recipe the staff allows: one element and one shape that is cast, not channeled, from the registry.</summary>
     public static SpellPart[] ValidRecipe(StaffItem staff) =>
     [
         SpellPartRegistry.All.First(p => p.Kind == SpellPartKind.Element && p.IsAllowedBy(staff.AllowedTags)),
-        SpellPartRegistry.All.First(p => p.Kind == SpellPartKind.Shape && p.IsAllowedBy(staff.AllowedTags)),
+        SpellPartRegistry.All.First(p => p.Kind == SpellPartKind.Shape && !p.Channeled && p.IsAllowedBy(staff.AllowedTags)),
     ];
 
     /// <summary>An empty inventory with a new <paramref name="staffName"/> in hand, nothing bound.</summary>

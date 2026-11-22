@@ -165,7 +165,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       LodWorkerPool.cs         # the LodGen threads: Start (refused while a straggler lives), the worker loop, the joining Stop
     Magic/                     # the cast pipeline: the one SpellCaster seam and its GL-free rules (see the Cast intent)
       CastRisk.cs              # the pure fizzle roll and backfire damage, with the gear resistance hook
-      CastPacing.cs            # one caster's cooldown (SpellConfig.CastCooldownSeconds, network slack passed in)
+      CastPacing.cs            # one caster's pace (the spell's interval: cast cooldown or channel tick; network slack
+                               #   passed in) and whether the last delivery continued a held channel
       CastRules.cs             # the pure cast judgement: held staff, selected bound slot, valid recipe, pacing,
                                #   then mana spent (or, for a client's prediction, only checked)
       CastVerdict.cs           # why a cast was refused, or Cast

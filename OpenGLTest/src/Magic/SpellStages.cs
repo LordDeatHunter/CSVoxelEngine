@@ -28,7 +28,7 @@ internal sealed class SpellStages
     private readonly BlockDebrisSystem _debris;
     private readonly bool _serverMode;
     private readonly Action<SpellProjectile> _launch;
-    private bool _heard;
+    private double _impactHeardAt = double.NegativeInfinity;
 
     internal SpellStages(World world, ChunkManager chunks, SpellBlockImpact blocks, BlockDebrisSystem debris,
         bool serverMode, Action<SpellProjectile> launch)
@@ -40,9 +40,6 @@ internal sealed class SpellStages
         _serverMode = serverMode;
         _launch = launch;
     }
-
-    /// <summary>Starts an update's worth of landings: the impact sound plays once for all of them.</summary>
-    internal void BeginUpdate() => _heard = false;
 
     /// <summary>
     /// Delivers stage <paramref name="stage"/> of <paramref name="run"/> from <paramref name="origin"/> along
@@ -99,11 +96,11 @@ internal sealed class SpellStages
             _blocks.ApplyAt(bolt.Element, bolt.ImpactCell, normal);
         }
 
-        // One impact sound per update, so a volley landing together does not stack clips; a server sends it to
-        // the players near it except the caster, whose client heard its own preview bolt land
-        if (!_heard)
+        // One impact sound per gap, so a volley landing together or a held beam does not stack clips; a server
+        // sends it to the players near it except the caster, whose client heard its own preview land
+        if (_world.Now - _impactHeardAt >= SpellConfig.ImpactSoundGapSeconds)
         {
-            _heard = true;
+            _impactHeardAt = _world.Now;
             _world.Sounds.PlayAt(SfxLibrary.SpellImpactGroup, bolt.Position, run.Caster.PlayerId);
         }
         if (!_serverMode) SpellSparks.Impact(_debris, bolt.Position, bolt.SparkColor);

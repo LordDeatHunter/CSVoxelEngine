@@ -38,7 +38,9 @@ internal static class CastRules
     /// <summary>
     /// Judges a cast of <paramref name="slot"/> for <paramref name="player"/> at <paramref name="now"/>.
     /// With <paramref name="spend"/> the mana is billed through <see cref="PlayerMana.TrySpend"/> (free in
-    /// creative); without it (a client's prediction) the pool is only checked. On <see cref="CastVerdict.Cast"/>
+    /// creative); without it (a client's prediction) the pool is only checked. What is billed is one delivery
+    /// (<see cref="SpellStats.TickCost"/>) and the pace is the spell's own (<see cref="SpellStats.IntervalSeconds"/>),
+    /// so a held channeled spell is delivered every tick and drains its cost a second. On <see cref="CastVerdict.Cast"/>
     /// the pacing is marked and <paramref name="cast"/> describes the cast; any other verdict changes nothing.
     /// </summary>
     public static CastVerdict TryCast(PlayerContext player, int slot, CastPacing pacing, double now,
@@ -47,16 +49,17 @@ internal static class CastRules
         cast = default;
         var verdict = Prepare(player.Inventory, slot, out var staff, out var design, out var stats);
         if (verdict != CastVerdict.Cast) return verdict;
-        if (!pacing.IsReady(now, slackSeconds)) return CastVerdict.Cooldown;
+        if (!pacing.IsReady(now, slackSeconds, stats.IntervalSeconds)) return CastVerdict.Cooldown;
         if (player.Health is not { } health) return CastVerdict.NoMana;
 
+        var cost = stats.TickCost;
         var paid = spend
-            ? health.Mana.TrySpend(stats.Cost, player.IsCreative)
-            : player.IsCreative || health.Mana.Current >= stats.Cost;
+            ? health.Mana.TrySpend(cost, player.IsCreative)
+            : player.IsCreative || health.Mana.Current >= cost;
         if (!paid) return CastVerdict.NoMana;
 
-        pacing.Mark(now);
-        cast = new SpellCast(player, staff!, slot, design!, stats, player.Eye, player.Forward);
+        pacing.Mark(now, stats.Channeled);
+        cast = new SpellCast(player, staff!, slot, design!, stats, player.Eye, player.Forward, pacing.Continued);
         return CastVerdict.Cast;
     }
 }

@@ -140,6 +140,7 @@ internal static class SpellPartLoader
             ItemCount = itemCount,
             Radius = CheckRadius(definition.Radius, needsRadius, path),
             OnHit = onHit,
+            Channeled = CheckChannel(kind, definition.Channel, path),
             Targets = CheckTargets(definition.Targets, onHit == SpellOnHit.Chain, path),
         };
     }
@@ -193,6 +194,15 @@ internal static class SpellPartLoader
         if (value < 0)
             throw new InvalidOperationException($"Spell part '{path}' has extraTargets {value}; expected 0 or more.");
         return value;
+    }
+
+    /// <summary>Whether a shape is channeled: false when unset; set only on a shape.</summary>
+    private static bool CheckChannel(SpellPartKind kind, bool? channel, string path)
+    {
+        if (channel == null) return false;
+        if (kind != SpellPartKind.Shape)
+            throw new InvalidOperationException($"Spell part '{path}' sets channel, which only a shape may carry.");
+        return channel.Value;
     }
 
     /// <summary>A trigger's on-hit behavior: required on a trigger, a known name; refused on every other kind.</summary>

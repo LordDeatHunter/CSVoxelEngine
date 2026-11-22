@@ -49,6 +49,14 @@ public sealed class SpellPartDefinition
     public int? Count { get; set; }
 
     /// <summary>
+    /// Shape only: true makes the shape channeled, held rather than cast. While the cast button is held it is
+    /// delivered again every <see cref="VoxelEngine.Config.SpellConfig.ChannelTickSeconds"/>, the spell's cost
+    /// is mana per second, and each delivery deals <see cref="VoxelEngine.Config.SpellConfig.ChannelDamageShare"/>
+    /// of a cast's damage. Default false.
+    /// </summary>
+    public bool? Channel { get; set; }
+
+    /// <summary>
     /// The reach in blocks of an <c>aura</c> shape and of a <c>burst</c> or <c>chain</c> trigger, required on
     /// those and refused everywhere else.
     /// </summary>
