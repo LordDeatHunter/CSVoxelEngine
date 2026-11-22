@@ -3,7 +3,6 @@ using System.IO;
 using System.Numerics;
 using System.Text;
 using VoxelEngine.Interaction;
-using VoxelEngine.Items;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Player;

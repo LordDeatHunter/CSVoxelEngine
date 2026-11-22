@@ -5,10 +5,21 @@
 ## Status
 
 Tracks the magic system of Arc A (`TODO.md` `P-14`, which points here): mana, staffs, the station-built
-spell builder, the unlock chain and the spell rules. Design interview done (two rounds). Last updated
-2026-11-07. Everything below is a design decision, not a measurement. The first slice, the builder with
-a few parts rather than a lone fireball (`MG-1`..`MG-10`, plus the `MG-4b` status effects), has shipped.
-Work the later items in ID order.
+spell builder, the unlock chain and the spell rules. Design interview done (two rounds, plus the workbench
+rework's of 2026-11-22). Last updated 2026-11-22. Everything below is a design decision, not a
+measurement. The first slice, the builder with a few parts rather than a lone fireball (`MG-1`..`MG-10`,
+plus the `MG-4b` status effects), has shipped, and so has the workbench rework (below). Work the later
+items in ID order.
+
+The workbench rework shipped (2026-11-22; the reference is `docs/agents/spells-and-effects.md`): a staff
+slot holds a `SpellDesign` of stages linked by payload runes (`MG-12`), the forms `beam`, `aura` and `orb`
+and the on-hit runes `burst`, `arc`, `fork` and `conduit` joined the bolt and self (part of `MG-13`),
+reagents are items fed into a stage and spent once at BIND, the teaching scrolls and the starter kit gave
+way to the Codex Arcana and data-driven aspects (`assets/data/aspects`), the spell table became a spell
+circle with draggable runes, and the quest book grew an Arcana branch on a `study` requirement. The
+`MG-7` and `MG-8` notes below describe the first slice where the rework did not replace it. The stage
+cost growth (x1.25 a depth), the 24-hit budget, the 0.6 secondary damage share and every aspect's item
+list and study counts are first guesses.
 
 `MG-1` shipped: the mana pool (`Player/PlayerMana.cs`, owned by `PlayerHealth`; tuning in
 `Config/ManaConfig.cs`) regenerates slowly, refills on respawn, is spent through `TrySpend` (free in
@@ -99,17 +110,10 @@ does nothing); bolts never hit players; a frostburned body standing over lava cr
 planks and a crystal block). Its right-click is claimed in the right-click chain after the other stations
 and before the staff cast (`BlockInteractions.TryOpenSpellTable`, outcome `RightClickOutcome.SpellTable`,
 no side effect, so the server's replay of the `Use` intent changes nothing); a block in hand places
-against it. The builder opens client-side only with a staff held, else a toast hint
-(`App/SpellBuilderInput`, GL-free state in `UI/SpellBuilder/`, drawn by `SpellBuilderRenderer`; E or
-Escape closes it, and so do the pause menu, the death screen and a change of the held staff). It lists the
-known parts by kind, keeps one element, one shape and one trigger with any modifiers, and shows the live
-cost, verdict, fizzle and damage and range factors from `SpellRecipe.Compile` against the staff's tags.
-BIND and CLEAR go through the `BindStaffSlot` / `ClearStaffSlot` inventory actions (protocol 14), which
-the server owns (`InventoryIntentRules` over `HeldStaff.TryBind` / `TryClear`): the client predicts and the
-`InventoryState` keeps or reverts it. The known-part seam is `Magic/KnownSpellParts.Knows` over
-`Inventory.KnowsPart` (creative knows all). Known gaps: no scrolling
-past `SpellBuilderLayout.MaxRowsPerColumn` rows a kind, no visual scenario (no op opens a UI), an item
-with `use.seconds` in hand starts its charge instead of opening the table, and station gating is `P-2`.
+against it. BIND and CLEAR go through the `BindStaffSlot` / `ClearStaffSlot` inventory actions (protocol
+14), which the server owns (`InventoryIntentRules` over `HeldStaff.TryBind` / `TryClear`): the client
+predicts and the `InventoryState` keeps or reverts it. Known gaps: an item with `use.seconds` in hand
+starts its charge instead of opening the table, and station gating is `P-2`.
 
 `MG-8` shipped: an `Inventory` holds the set of known spell part keys (`<kind>/<name>`; a fresh one knows
 none), changed only through `LearnParts` and the codec's `ReplaceKnownParts` (an equal set is a no-op), and
@@ -119,17 +123,7 @@ no pool, since its max is mirrored from `PlayerStatus`). The set is saved by key
 `player.json`'s inventory and rides the `InventoryState` snapshot in the same shape (protocol 15); a key
 that no longer resolves is dropped into the codec's one warning. `Player/SavedPlayerPools.Apply` (singleplayer
 and a server's players) imports the inventory and sizes the pool before the saved mana is restored, so a
-grown pool is not clamped down. Scrolls are items with `use.action: "learn_parts"` and a `teaches` list
-(`ItemLoader.ParseTeaches` checks the shape, `ValidateLearnParts` the keys once the parts load;
-`Items/LearnPartsItem`): right-click teaches and spends one, creative learns without spending, and a scroll
-that teaches nothing new is refused and kept. On a server the `Use` intent teaches the sending player, sets
-its status dirty and is answered with the inventory snapshot. Five ship, creative-catalog only
-(committed placeholder sprites): `scroll_fire_projectile` (the hint),
-`scroll_frost`, `scroll_nature`, `scroll_self` and `scroll_modifiers` (power and range).
-`Items/StarterKit` gives the hint scroll to a new store-backed survival player, a server newcomer and a
-player saved before `MG-8` (an inventory with no known-part list), never twice. The hint is shown by the
-tooltip line listing the parts a scroll teaches ("Teaches: Fire + Projectile"). Known gaps: scrolls have no
-loot or research source yet, and the builder shows no hint line of its own.
+grown pool is not clamped down. What teaches is now a study in the codex (`Magic/CodexStudy`), not a scroll.
 
 `MG-9` shipped: an item with `use.action: "restore_mana"` and a `restoresMana` share in (0, 1] (`ItemLoader.ParseRestoresMana`) is a `RestoreManaItem`, the `heal` pattern: a use refills that share of the pool through `PlayerMana.TryRestore` (never past the max), spends one unit (creative none) and is refused, and kept, at a full pool; a server restores the sending player and marks the status dirty. The `mana_draught` (40 percent, a 1 s timed use; one crystal block and one cotton) is the one item; its tooltip says what it restores. There is no `P-47` shared-reagent hook yet, since nothing needs it. The 40 percent is a first guess.
 
@@ -164,12 +158,14 @@ Nothing.
 - [ ] **`MG-11` Utility spells that edit blocks** — P2, L.
   Mining, bridging and building spells; combat spells never edit blocks. Needs a reach and hardness
   rule, protected blocks and the full edit-path hook set. **Hook:** `BlockEditor`, `BlockPlacer`.
-- [ ] **`MG-12` Trigger and chaining** — P2, L.
-  A spell fires another on impact, on a timer or on death. Needs a depth cap, a cost that scales with
-  the chain and a per-cast simulation budget.
 - [ ] **`MG-13` Remaining shapes and elements** — P2, L.
-  Beam, cone, area, touch, rune; arcane and nature elements; more modifiers (homing, piercing,
-  lingering).
+  Cone, touch and rune shapes; the arcane element; more modifiers (homing, piercing, lingering); triggers
+  on a timer or on death. Each new learnable part needs an aspect stage that teaches it.
+- [ ] **`MG-16` Spell visuals on the wire** — P2, M. Nothing of a spell is sent to clients: the caster's
+  client previews only the first stage and other players see a default-colored burst. Send beams, auras,
+  bursts, chains and payload stages (or enough to replay them). **Hook:** `SpellStages`, `SpellFeedback`.
+- [ ] **`MG-17` Rune and beam art** — P3, M. Runes are tinted discs with their names and a beam is a line
+  of sparks; give runes glyph sprites and beams, auras and chains a proper renderer.
 - [ ] **`MG-14` Gear that bypasses side effects** — P3, M. Armor or trinkets that cut self-damage or
   fizzle risk. Pairs with `P-7` armor and `P-18`.
 - [ ] **`MG-15` Spell selection UX** — P3, M. Choose between key/scroll, a radial wheel (`U-13`), a
@@ -182,18 +178,19 @@ Nothing.
 - **Decided.** Mana pool, passive regen, max grows with progression, items restore it. Spells are built
   at a station from element + delivery shape + modifiers + trigger, then bound to a staff slot;
   casting is one click, not a live combo queue. The staff holds the slots and its tier limits which
-  parts may combine. Scrolls and research unlock **parts**. Fire, frost, arcane and nature are the
-  four elements (arcane is later). Self-damage and fizzle both exist.
+  parts may combine. Study in the Codex Arcana unlocks **parts** (the scrolls are gone). Fire, frost,
+  arcane and nature are the four elements (arcane is later). Self-damage and fizzle both exist.
 - **Decided in the interview (2026-11-06).** Slice 1 ships fire, frost and nature. Damage is
   `DamageSource.Magic` plus element status effects from a full data-driven effect system (`MG-4b`).
   The station is a plain block. Casting is plain right-click; Left Ctrl + scroll cycles slots (Shift is
   sprint and stays free). The mana pool is small with slow regen. The staff is crafted, in two tiers.
-  Survival starts with one hint scroll; creative knows everything. The user runs a task-by-task
+  Creative knows everything. The user runs a task-by-task
   workflow that picks its own tier, so each `MG-*` is a self-contained sitting.
-- **Decided in `MG-8`.** The hint scroll teaches fire + projectile (`scroll_fire_projectile`), a combo
-  every staff tier can bind and cast.
+- **Decided in the workbench interview (2026-11-22).** Reagents are spent once, when a spell is bound,
+  never per cast. Every rune belongs to an aspect and is learned by study; an aspect's stages and study
+  counts are data, with no fixed number of items. The on-hit rune may carry a whole nested spell (a
+  payload stage), capped by the staff. Nothing is consumed for using a discovered rune.
 - **Not wanted for now.** Element-vs-element rules, per-mob weaknesses, a live Magicka-style combo
   queue.
-- **Open questions.** Chain depth and mana scaling
-  (`MG-12`); which blocks a utility spell may touch (`MG-11`); what the `P-47` shared reagent is; whether research is its own
+- **Open questions.** Which blocks a utility spell may touch (`MG-11`); what the `P-47` shared reagent is; whether research is its own
   station.

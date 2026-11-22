@@ -9,7 +9,6 @@ using VoxelEngine.Magic;
 using VoxelEngine.UI;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.SpellBuilder;
-using VoxelEngine.UI.Widgets;
 using static VoxelEngine.UI.UiTheme;
 
 namespace VoxelEngine.Rendering.Overlays;

@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
-using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Tests.Items;
 
@@ -30,9 +29,6 @@ internal sealed class StubItemUseWorld : IItemUseWorld
 
     public double NowSeconds => 0.0;
     public bool IsCreative { get; set; }
-
-    /// <summary>The inventory whose known spell parts <see cref="LearnParts"/> teaches.</summary>
-    public Inventory Inventory { get; set; } = Inventory.Empty();
 
     /// <summary>The mana pool <see cref="RestoreMana"/> fills.</summary>
     public PlayerMana Mana { get; } = new();
