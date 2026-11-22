@@ -1,0 +1,6 @@
+{
+  // A steel bloom: an iron bloom carburized with coke in a bellows-blown alloy furnace (kiln.carburize). It is the
+  // forge metal of the steel parts, which come off the anvil hot and are quenched in water. Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  "name": "Steel Bloom",
+  "texture": "assets/textures/items/steel_bloom.png"
+}

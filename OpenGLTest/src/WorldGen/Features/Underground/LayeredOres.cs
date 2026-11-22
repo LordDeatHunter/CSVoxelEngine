@@ -7,7 +7,7 @@ namespace VoxelEngine.WorldGen.Features.Underground;
 /// own: fireclay, the refractory clay a kiln fires into fire bricks, under the surface, and the lead, silver and gold
 /// ores, each a little deeper and rarer than the one before (iron, <see cref="HematiteGenerator"/>, sits between lead
 /// and silver). Stamped together after tin
-/// (<see cref="Stage.LayeredOres"/>), over plain stone only, so a later deposit never overwrites an earlier one. Only
+/// (<see cref="WorldgenStageTimer.Stage.LayeredOres"/>), over plain stone only, so a later deposit never overwrites an earlier one. Only
 /// in <see cref="WorldGenProfile.Dynamic"/> worlds: a Legacy world generates as it did before the rework.
 /// </summary>
 public static class LayeredOres

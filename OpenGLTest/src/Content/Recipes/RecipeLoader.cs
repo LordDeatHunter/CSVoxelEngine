@@ -8,7 +8,7 @@ using VoxelEngine.Data;
 
 namespace VoxelEngine.Content.Recipes;
 
-/// <summary>Loads <c>data/recipes</c> (crafting), <c>recipes/cook</c>, <c>recipes/bake</c>, <c>recipes/crush</c>, <c>data/molten</c>, <c>recipes/melt</c>, <c>recipes/cast</c>, <c>recipes/alloy</c> and <c>recipes/forge</c> into the compiled lists <see cref="ContentRegistry"/> serves; a missing folder is no recipes.</summary>
+/// <summary>Loads <c>data/recipes</c> (crafting), <c>recipes/cook</c>, <c>recipes/bake</c>, <c>recipes/crush</c>, <c>recipes/quench</c>, <c>data/molten</c>, <c>recipes/melt</c>, <c>recipes/cast</c>, <c>recipes/alloy</c> and <c>recipes/forge</c> into the compiled lists <see cref="ContentRegistry"/> serves; a missing folder is no recipes.</summary>
 internal static class RecipeLoader
 {
     internal static void LoadRecipes(string folder)
@@ -27,11 +27,13 @@ internal static class RecipeLoader
             target.Add(CompileCookRecipe(name, ContentFiles.ReadJson<CookRecipeDefinition>(path), path, target, kind));
     }
 
-    internal static void LoadCrushRecipes(string folder)
+    /// <summary>Loads quern (<c>recipes/crush</c>) or water quench (<c>recipes/quench</c>) recipes, which share one
+    /// schema, into <paramref name="target"/>; <paramref name="kind"/> names them in errors.</summary>
+    internal static void LoadCrushRecipes(string folder, List<CrushRecipe> target, string kind)
     {
         if (!Directory.Exists(folder)) return;
         foreach (var (name, path) in ContentFiles.JsonFilesIn(folder))
-            ContentRegistry.CrushRecipes.Add(CompileCrushRecipe(name, ContentFiles.ReadJson<CrushRecipeDefinition>(path), path));
+            target.Add(CompileCrushRecipe(name, ContentFiles.ReadJson<CrushRecipeDefinition>(path), path, target, kind));
     }
 
     internal static void LoadMoltenMaterials(string folder)
@@ -293,20 +295,21 @@ internal static class RecipeLoader
         return new CookRecipe(name, inputId, resultId, resultCount, cookSeconds);
     }
 
-    private static CrushRecipe CompileCrushRecipe(string name, CrushRecipeDefinition definition, string path)
+    private static CrushRecipe CompileCrushRecipe(string name, CrushRecipeDefinition definition, string path,
+        List<CrushRecipe> existing, string kind)
     {
         if (definition.Input == null || !ContentFiles.TryResolve(definition.Input, out var inputId))
             throw new InvalidOperationException(
-                $"Crush recipe '{path}' names input '{definition.Input}', which is not a registered block or item.");
+                $"{kind} recipe '{path}' names input '{definition.Input}', which is not a registered block or item.");
         if (definition.Result == null || !ContentFiles.TryResolve(definition.Result, out var resultId))
             throw new InvalidOperationException(
-                $"Crush recipe '{path}' names result '{definition.Result}', which is not a registered block or item.");
+                $"{kind} recipe '{path}' names result '{definition.Result}', which is not a registered block or item.");
         var resultCount = definition.Count ?? 1;
         if (resultCount <= 0)
-            throw new InvalidOperationException($"Crush recipe '{path}' has count {resultCount}; expected 1 or more.");
-        if (ContentRegistry.CrushRecipes.Any(r => r.InputId == inputId))
+            throw new InvalidOperationException($"{kind} recipe '{path}' has count {resultCount}; expected 1 or more.");
+        if (existing.Any(r => r.InputId == inputId))
             throw new InvalidOperationException(
-                $"Crush recipe '{path}' duplicates the input of '{ContentRegistry.CrushRecipes.First(r => r.InputId == inputId).Name}': one crush recipe per input.");
+                $"{kind} recipe '{path}' duplicates the input of '{existing.First(r => r.InputId == inputId).Name}': one recipe per input.");
         return new CrushRecipe(name, inputId, resultId, resultCount);
     }
 

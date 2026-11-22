@@ -1,0 +1,9 @@
+{
+  // A steel cap, hammered out of 5 steel blooms; it comes off the anvil hot (recipes/quench).
+  "input": "item/steel_bloom",
+  "inputCount": 5,
+  "result": "item/hot_steel_cap",
+  "count": 1,
+  "hits": 10,
+  "byproduct": { "item": "item/slag", "count": 5 }
+}

@@ -151,6 +151,9 @@ replaced entry from its `SPRITES` list with the replacement.
   block reuses `gold_ingot_block`.
 - [ ] **Lead and silver armor** — `items/<metal>_cap.png`, `_tunic.png`, `_pants.png`, `_boots.png`, `_gloves.png`
   (bronze's, recolored). Worn armor is drawn in the mean color of its sprite.
+- [ ] **Steel** — `items/steel_bloom.png`, the finished parts `items/steel_pickaxe_head.png`, `_axe_head`, `_sword_head`,
+  `_cap`, `_tunic`, `_pants`, `_boots`, `_gloves`, the tools `steel_pickaxe.png`, `_axe`, `_sword`, and the glowing hot
+  parts `items/hot_steel_<part>.png` (iron's, recolored blue-gray and ember-red).
 
 ## Blocks
 

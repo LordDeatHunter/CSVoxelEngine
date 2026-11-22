@@ -333,7 +333,11 @@ internal static class BlockSchemaParser
         if (profile.CanAlloy != vesselMl > 0)
             throw new InvalidOperationException(
                 $"Block '{path}' has a kiln whose canAlloy and vesselMl disagree: an alloying kiln is a smeltery, its own vessel, and only it is.");
-        profile = profile with { FuelTag = definition.Fuels, BakeCap = bakeCap, VesselMl = vesselMl };
+        profile = profile with
+        {
+            FuelTag = definition.Fuels, BakeCap = bakeCap, VesselMl = vesselMl,
+            Carburize = ParseCarburize(definition.Carburize, profile.CanAlloy, multiblockSize, path),
+        };
 
         if (multiblockSize == 0) return profile;
         var layout = KilnLayout.ForSize(multiblockSize)
@@ -342,6 +346,33 @@ internal static class BlockSchemaParser
         return profile with { Layout = layout };
     }
 
+    /// <summary>Reads a smeltery's <c>kiln.carburize</c> object into its <see cref="CarburizeProfile"/>; only a smeltery
+    /// (<paramref name="smeltery"/>) may carburize. Null for none; anything it refuses throws naming the file.</summary>
+    private static CarburizeProfile? ParseCarburize(BlockDefinition.CarburizeDefinition? definition, bool smeltery,
+        int multiblockSize, string path)
+    {
+        if (definition == null) return null;
+        if (!smeltery)
+            throw new InvalidOperationException($"Block '{path}' carburizes but is no smeltery (canAlloy with a vesselMl).");
+        try
+        {
+            return CarburizeProfile.Create(ResolveItemName(definition.Input, "kiln.carburize.input", path),
+                ResolveItemName(definition.Carburizer, "kiln.carburize.carburizer", path),
+                ResolveItemName(definition.Result, "kiln.carburize.result", path),
+                definition.Seconds ?? 0f, definition.Cap ?? 0, ParseTuyeres(definition.Tuyeres, path), multiblockSize);
+        }
+        catch (ArgumentException e)
+        {
+            throw new InvalidOperationException($"Block '{path}' has a kiln.carburize object with {e.Message}", e);
+        }
+    }
+
+    // A tuyeres list: every entry an [x, y, z] cell
+    private static (int X, int Y, int Z)[] ParseTuyeres(int[][]? tuyeres, string path) =>
+        (tuyeres ?? []).Select(t => t is { Length: 3 }
+            ? (t[0], t[1], t[2])
+            : throw new InvalidOperationException($"Block '{path}' has a tuyeres entry that is not [x, y, z].")).ToArray();
+
     /// <summary>Reads a bloomery anchor's <c>bloomery</c> object into its <see cref="BloomeryProfile"/>: omitted fields
     /// take the defaults and a cap <see cref="BloomeryProfile.Create"/> refuses throws naming the file. Null for a
     /// block that is not a bloomery.</summary>
@@ -349,9 +380,7 @@ internal static class BlockSchemaParser
         string path)
     {
         if (definition == null) return null;
-        var tuyeres = (definition.Tuyeres ?? []).Select(t => t is { Length: 3 }
-            ? (t[0], t[1], t[2])
-            : throw new InvalidOperationException($"Block '{path}' has a bloomery.tuyeres entry that is not [x, y, z].")).ToArray();
+        var tuyeres = ParseTuyeres(definition.Tuyeres, path);
         try
         {
             return BloomeryProfile.Create(definition.OreCap ?? BloomeryProfile.DefaultOreCap,

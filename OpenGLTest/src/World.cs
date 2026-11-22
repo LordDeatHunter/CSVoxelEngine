@@ -1075,12 +1075,12 @@ public class World
 
     /// <summary>A body whose feet are at <paramref name="feet"/> (footprint <paramref name="halfWidth"/> to each side)
     /// landed after a fall of <paramref name="fallBlocks"/>: when it came down on a bellows
-    /// (<see cref="BellowsProbe"/>), the lit bloomeries with a tuyere against it heat up. The local player's landings
+    /// (<see cref="BellowsProbe"/>), the lit bloomeries and carburizing smelteries with a tuyere against it heat up. The local player's landings
     /// come from <see cref="LocalPlayer"/>, the mobs' from <see cref="Update"/> and a server's players' from their
     /// accepted states. A client never presses.</summary>
     public bool PressBellows(Vector3 feet, float halfWidth, float fallBlocks) =>
         !_clientMode && BellowsProbe.TryFind(_chunkManager, feet, halfWidth, out var cell)
-        && _smithing.Bloomeries.PressBellows(cell, fallBlocks);
+        && (_smithing.Bloomeries.PressBellows(cell, fallBlocks) | _kilns.PressBellows(cell, fallBlocks));
 
     /// <summary>One tool hit on the work station at <paramref name="cell"/> (singleplayer's stroke, or the server
     /// replaying a <see cref="NetIntentKind.Hammer"/> intent): the hit counts when there is a recipe to work on it and

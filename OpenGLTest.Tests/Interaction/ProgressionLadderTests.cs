@@ -15,10 +15,10 @@ public sealed class ProgressionLadderTests
     public ProgressionLadderTests() => TestContent.EnsureLoaded();
 
     /// <summary>The tool metals, weakest first.</summary>
-    private static readonly string[] Ladder = ["tin", "copper", "lead", "bronze", "silver", "iron"];
+    private static readonly string[] Ladder = ["tin", "copper", "lead", "bronze", "silver", "iron", "steel"];
 
     /// <summary>The metals with a ring-made or forged five-piece armor set, weakest first.</summary>
-    private static readonly string[] ArmorLadder = ["lead", "bronze", "silver", "iron"];
+    private static readonly string[] ArmorLadder = ["lead", "bronze", "silver", "iron", "steel"];
 
     private static readonly string[] Pieces = ["cap", "tunic", "pants", "boots", "gloves"];
 
@@ -55,6 +55,20 @@ public sealed class ProgressionLadderTests
             Assert.True(SetArmor(ArmorLadder[i]) > SetArmor(ArmorLadder[i - 1]),
                 $"{ArmorLadder[i]} armor over {ArmorLadder[i - 1]}");
     }
+
+    [Fact]
+    public void SteelSitsUnderVulcanitesToolsAndMagmasteelsArmor()
+    {
+        foreach (var tool in new[] { "pickaxe", "axe" })
+            Assert.True(ItemOf($"vulcanite_{tool}").ToolPower > ItemOf($"steel_{tool}").ToolPower, tool);
+        Assert.True(ItemOf("bleeding_edge").EntityDamage > ItemOf("steel_sword").EntityDamage);
+        Assert.True(ItemOf("magmasteel_sword").EntityDamage > ItemOf("steel_sword").EntityDamage);
+        foreach (var piece in Pieces)
+            Assert.True(PieceArmor($"magmasteel_{piece}") > PieceArmor($"steel_{piece}"), piece);
+    }
+
+    private static float PieceArmor(string name) =>
+        ((GearItem)ItemOf(name)).Info.Modifiers.Where(m => m.Stat == GearStat.Armor).Sum(m => m.Value);
 
     [Fact]
     public void GoldIsAWeakButFastToolMetal()

@@ -1,0 +1,6 @@
+{
+  // Quenched in water, the hot part hardens into the finished one.
+  "input": "item/hot_steel_axe_head",
+  "result": "item/steel_axe_head",
+  "count": 1
+}

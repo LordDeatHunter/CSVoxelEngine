@@ -30,6 +30,8 @@ RAMPS = {
     "pewter": ((70, 74, 72), (104, 110, 106), (140, 146, 140), (172, 178, 170), (204, 208, 200)),
     "sterling": ((100, 98, 100), (150, 148, 150), (196, 194, 194), (228, 226, 224), (252, 250, 246)),
     "electrum": ((120, 96, 40), (170, 146, 70), (212, 190, 110), (236, 220, 150), (252, 242, 196)),
+    "steel": ((40, 46, 56), (68, 78, 92), (104, 116, 132), (146, 158, 174), (196, 206, 220)),
+    "hot_steel": ((120, 20, 10), (190, 50, 15), (235, 110, 30), (250, 175, 60), (255, 235, 150)),
 }
 
 # The ore blocks and their chunk items, by metal, with the ore tile each is recolored from and which pixels: galena is
@@ -74,6 +76,16 @@ for _metal, (_ore, _ore_tile, _ore_pixels) in ORES.items():
 for _metal in ("lead", "silver"):
     for _piece in ("cap", "tunic", "pants", "boots", "gloves"):
         SPRITES += ((ITEMS, _metal + "_" + _piece, ITEMS, "bronze_" + _piece, "all", _metal),)
+
+# Steel: the bloom, every forged part hot (glowing) and finished, and the tools, all recolored from iron's
+SPRITES += ((ITEMS, "steel_bloom", ITEMS, "bloom", "all", "steel"),)
+for _part in ("pickaxe_head", "axe_head", "sword_head", "cap", "tunic", "pants", "boots", "gloves"):
+    SPRITES += (
+        (ITEMS, "steel_" + _part, ITEMS, "iron_" + _part, "all", "steel"),
+        (ITEMS, "hot_steel_" + _part, ITEMS, "iron_" + _part, "all", "hot_steel"),
+    )
+for _tool in ("pickaxe", "axe", "sword"):
+    SPRITES += ((ITEMS, "steel_" + _tool, ITEMS, "iron_" + _tool, "cool", "steel"),)
 
 
 def _paeth(a, b, c):

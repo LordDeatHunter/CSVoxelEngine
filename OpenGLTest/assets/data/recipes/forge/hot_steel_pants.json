@@ -1,0 +1,9 @@
+{
+  // A steel pants, hammered out of 7 steel blooms; it comes off the anvil hot (recipes/quench).
+  "input": "item/steel_bloom",
+  "inputCount": 7,
+  "result": "item/hot_steel_pants",
+  "count": 1,
+  "hits": 12,
+  "byproduct": { "item": "item/slag", "count": 7 }
+}

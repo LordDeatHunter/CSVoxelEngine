@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Config;
 using VoxelEngine.Content;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Leatherwork;
@@ -57,6 +56,7 @@ public static class StationBars
         AddBake(bars, kiln.Bake);
         if (kiln.Profile.IsVessel)
         {
+            AddCarburizer(bars, kiln);
             AddSmeltery(bars, kiln);
             return bars;
         }
@@ -68,6 +68,25 @@ public static class StationBars
             bars.Add(new StationBar($"Crucible {(int)MathF.Round(KilnManager.DisplayMoltenMl(kiln))}/{capacity} ml molten",
                 KilnManager.DisplayMoltenMl(kiln) / capacity, StationBarKind.Progress));
         return bars;
+    }
+
+    // A carburizing smeltery with something packed in: the heat (good or too cold for steel), the pair under way and the
+    // steel blooms waiting
+    private static void AddCarburizer(List<StationBar> bars, KilnManager.KilnState kiln)
+    {
+        if (kiln.Profile.Carburize is not { } profile || kiln.Carburizer.IsEmpty) return;
+        var carb = kiln.Carburizer;
+        if (kiln.Lit && carb.HasPair)
+        {
+            bars.Add(new StationBar(BloomeryRules.Smelts(carb.Heat) ? "Heat good" : "Heat too cold: pump the bellows",
+                carb.Heat, StationBarKind.Fuel));
+            bars.Add(new StationBar($"Carburizing, {carb.Blooms} bloom / {carb.Coke} coke", carb.Progress / profile.Seconds,
+                StationBarKind.Progress));
+        }
+        else if (carb.Blooms > 0 || carb.Coke > 0)
+            bars.Add(new StationBar($"{carb.Blooms} bloom / {carb.Coke} coke packed", 0f, StationBarKind.Progress));
+        if (carb.Done > 0)
+            bars.Add(new StationBar($"{Inventory.DisplayName(profile.ResultId)} x{carb.Done} ready", 1f, StationBarKind.Done));
     }
 
     // A smeltery: the metal its faucets pour, the melt under way and one bar per metal it holds

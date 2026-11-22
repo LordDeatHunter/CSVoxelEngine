@@ -11,7 +11,8 @@ namespace VoxelEngine.Tests.Interaction;
 /// The smeltery (the alloy furnace, its own vessel) in a live world, through the player's right-click chain: a metal in
 /// hand charges it straight in, an empty hand claims the click for its metal list, a pick through the smeltery's clicks
 /// says what its faucets pour, and a right-click on a faucet set against it pours that metal into the mold under the
-/// faucet and stops it again.
+/// faucet and stops it again; iron blooms and coke pack into its carburizer by hand and a bellows at a tuyere heats it;
+/// and water quenches a hot forged part in hand.
 /// </summary>
 [Collection("Worldgen seed")]
 public sealed class SmelteryWorldTests : IDisposable
@@ -79,6 +80,63 @@ public sealed class SmelteryWorldTests : IDisposable
         state.Contents = state.Contents.With(melt.MaterialId, melt.AmountMl, -melt.AmountMl);
         Assert.True(_world.World.Interactions.Smeltery.Select(_world.World.RightClick.LastMetalListCell, melt.MaterialId));
         Assert.Equal(melt.MaterialId, state.SelectedMaterial);
+    }
+
+    [Fact]
+    public void BloomsAndCokePackInByHandAndABellowsAtATuyereHeatsTheCarburizer()
+    {
+        var anchor = BuildSmeltery();
+        var state = _world!.World.Kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z)!;
+        var profile = state.Profile.Carburize!;
+        var player = _world.Player;
+        var inventory = player.Inventory;
+        Assert.True(inventory.Add(profile.InputId));
+        Assert.True(inventory.Add(profile.CarburizerId));
+        var front = anchor + new Vector3(1.5f, 1.5f, Smeltery.MultiblockSize);
+        var eye = front + new Vector3(0f, 0f, 2.5f);
+        player.Aim(eye, Vector3.Normalize(front - eye));
+        Assert.True(inventory.PickBlock(profile.InputId));
+        Assert.True(Use(out _));
+        Assert.True(inventory.PickBlock(profile.CarburizerId));
+        Assert.True(Use(out _));
+        Assert.True(state.Carburizer.HasPair);
+
+        var coal = ContentRegistry.RequireItem("coal");
+        Assert.True(_world.World.Kilns.TryAddFuel(anchor, coal));
+        Assert.True(_world.World.Kilns.Ignite(anchor));
+
+        // A bellows on the first tuyere cell of the structure as it was built
+        var size = Smeltery.MultiblockSize;
+        var tuyere = Enumerable.Range(-1, size + 2)
+            .SelectMany(dx => Enumerable.Range(-1, size + 2).Select(dz => (dx, 0, dz)))
+            .First(d => profile.IsTuyere(d, state.Facing, size));
+        var bellows = new Vector3(anchor.X + tuyere.dx, anchor.Y, anchor.Z + tuyere.dz);
+        _world.Set((int)bellows.X, (int)bellows.Y, (int)bellows.Z, BlockType.Types.Values.First(b => b.IsBellows).Id);
+        var feetOnTop = bellows + new Vector3(0.5f, 1f, 0.5f);
+        state.Carburizer.Heat = 0.2f;
+        Assert.True(_world.World.PressBellows(feetOnTop, 0.3f, 1.2f));
+        Assert.True(state.Carburizer.Heat > 0.2f);
+    }
+
+    [Fact]
+    public void WaterQuenchesAHotPartInHand()
+    {
+        _world = new SupportTestWorld();
+        var (x, y, z) = (6, _world.Top + 1, 6);
+        _world.Load(x, y, z);
+        _world.Set(x, y, z, ContentRegistry.RequireBlock("water").Id);
+        var recipe = ContentRegistry.QuenchRecipes.First();
+        var player = _world.Player;
+        var inventory = player.Inventory;
+        Assert.True(inventory.Add(recipe.InputId));
+        Assert.True(inventory.PickBlock(recipe.InputId));
+        var target = new Vector3(x + 0.5f, y + 0.5f, z + 0.5f);
+        var eye = target + new Vector3(0f, 1.6f, 2f);
+        player.Aim(eye, Vector3.Normalize(target - eye));
+
+        Assert.True(Use(out _));
+        Assert.Equal(0, inventory.CountFor(recipe.InputId));
+        Assert.Equal(recipe.ResultCount, inventory.CountFor(recipe.ResultId));
     }
 
     [Fact]

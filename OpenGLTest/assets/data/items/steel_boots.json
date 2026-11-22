@@ -1,0 +1,8 @@
+{
+  // Steel Boots: forged hot from steel blooms and quenched (plans/PROGRESSION.md PR-6), between iron and
+  // magmasteel. Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  "name": "Steel Boots",
+  "texture": "assets/textures/items/steel_boots.png",
+  "rarity": "uncommon",
+  "equip": { "slot": "feet", "armor": 4, "set": "steel", "visible": true }
+}

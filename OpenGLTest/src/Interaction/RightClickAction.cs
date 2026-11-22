@@ -173,6 +173,7 @@ internal sealed class RightClickAction
                                                   || Interactions.TryWorkStationInteract(maxDistance, player) || Interactions.TryVatInteract(maxDistance, player)
                                                   || Interactions.TryCastInteract(maxDistance, player)
                                                   || Interactions.Smeltery.TryFaucet(maxDistance, player)
+                                                  || Interactions.Quench.TryQuench(maxDistance, player)
                                                   || Interactions.TryStandCrucible(maxDistance, player)
                                                   || Interactions.TryConvertMultiblockByHand(maxDistance, player)
                                                   || Interactions.TryToggleOpenable(maxDistance, player))

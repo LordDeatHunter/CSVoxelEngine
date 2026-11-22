@@ -640,6 +640,21 @@ public sealed class BlockDefinition
         /// <summary>Milliliters the structure holds as its own vessel (a smeltery), 0..100000. Default 0 (melts into a
         /// crucible).</summary>
         public int? VesselMl { get; set; }
+
+        /// <summary>How a smeltery carburizes iron blooms into steel; null when it does not.</summary>
+        public CarburizeDefinition? Carburize { get; set; }
+    }
+
+    /// <summary>The <c>"carburize"</c> object of a smeltery's kiln: <c>{"input", "carburizer", "result", "seconds",
+    /// "cap", "tuyeres"}</c>, the three item names and the tuyeres required.</summary>
+    public sealed class CarburizeDefinition
+    {
+        public string? Input { get; set; }
+        public string? Carburizer { get; set; }
+        public string? Result { get; set; }
+        public float? Seconds { get; set; }
+        public int? Cap { get; set; }
+        public int[][]? Tuyeres { get; set; }
     }
 
     /// <summary>The <c>"bloomery"</c> object of a bloomery anchor: <c>{"oreCap": 4, "fuelCap": 4}</c>, both

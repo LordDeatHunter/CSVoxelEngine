@@ -53,6 +53,9 @@ public sealed record KilnProfile(int FuelCap, float MeltSpeed, bool CanAlloy)
     /// <summary>Whether the structure is its own vessel (<see cref="VesselMl"/> above 0).</summary>
     public bool IsVessel => VesselMl > 0;
 
+    /// <summary>How it carburizes iron blooms into steel (<c>carburize</c>), or null when it does not.</summary>
+    public CarburizeProfile? Carburize { get; init; }
+
     /// <summary>Seconds this kiln takes to melt one <see cref="KilnManager.MeltChunkMl"/> chunk
     /// while lit.</summary>
     public float MeltSeconds => BaseMeltSeconds / MeltSpeed;

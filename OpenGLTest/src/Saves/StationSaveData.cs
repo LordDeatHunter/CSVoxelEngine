@@ -216,6 +216,11 @@ public sealed class StationSaveData
         /// <summary>What the bake chamber finished and still holds, null when nothing waits.</summary>
         public string? BakeResult { get; set; }
         public int BakeResultCount { get; set; }
+
+        /// <summary>A smeltery's carburizer as [blooms, coke, finished steel blooms], null when empty.</summary>
+        public int[]? Carburize { get; set; }
+        public float CarburizeProgress { get; set; }
+        public float CarburizeHeat { get; set; }
     }
 
     /// <summary>One bloomery structure, keyed by its anchor cell.</summary>

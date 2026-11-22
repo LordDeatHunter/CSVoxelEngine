@@ -2,7 +2,7 @@
 
 ## Status
 
-In progress: PR-1, PR-2, PR-3, PR-4, PR-5 (the smeltery and faucet) and PR-7 built. Last updated 2026-11-22. Tracks the pacing rework that stretches the arc up to (not including) magmasteel, which is still work in progress.
+In progress: the metalworks chain (PR-1..PR-7) is built; combat and validation are open. Last updated 2026-11-22. Tracks the pacing rework that stretches the arc up to (not including) magmasteel, which is still work in progress.
 
 **Problem.** A player who grinds ore is fully in iron gear in about 2-3h, which makes most surface mobs, the battle tower plus Skeleton King and the sandworm trivial. The Bone Breaker blade is underwhelming next to bronze or iron gear.
 
@@ -27,7 +27,6 @@ In progress: PR-1, PR-2, PR-3, PR-4, PR-5 (the smeltery and faucet) and PR-7 bui
 
 ### Metalworks chain
 
-- [ ] **`PR-6` Steel** - P1, L. Wrought iron carburized with coke in the fire-brick alloy furnace (needs a bellows) gives steel ingots, then forged on the anvil and quenched in water for tools and armor. A tier above iron and below magmasteel. No new station.
 
 ### Combat
 
@@ -71,6 +70,10 @@ In progress: PR-1, PR-2, PR-3, PR-4, PR-5 (the smeltery and faucet) and PR-7 bui
 - Built (PR-1, PR-2): lead, silver and gold (ores in bands deeper and rarer up the ladder, `LayeredOres`), their tools,
   the lead and silver ring armor sets, pewter, sterling and electrum, the utility rings; hematite needs a lead pickaxe
   (`HematiteMaxY` -40). Gold is a weak, fast tool metal with no armor.
+- Built (PR-6): the smeltery carburizes blooms with coke into steel blooms under bellows heat (the bloomery's model,
+  tuyeres at its side walls), the anvil forges hot steel parts and water quenches them; steel tools (power 3.5) and the
+  steel set sit between iron and vulcanite/magmasteel. Not drawn yet: tuyere nozzles on the furnace model, packed
+  blooms. A drop landing in water does not quench (only a right-click does).
 - Built (PR-7): iron sword 18, iron armor +1 on cap, tunic and pants, a stronger iron set; magmasteel's armor, set and
   sword and the Bleeding Edge raised so the ladder stays strict once steel goes between iron and them.
 - Lead sits between copper and bronze, silver between bronze and iron.

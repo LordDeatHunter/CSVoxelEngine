@@ -404,6 +404,8 @@ OpenGLTest/
                                #   fuels tag, bake cap and the Layout of its multiblock size
         MoltenMaterial.cs      # a molten metal: id, tile, tint
         StationFuel.cs         # the shared fuel rule: burns, and belongs to the structure's fuels tag if it names one
+        CarburizeProfile.cs    # a smeltery's compiled kiln.carburize object: input, carburizer, result, seconds, cap, tuyeres
+        TuyereCells.cs         # the shared tuyere rule: validate the cells against a volume, and match a turned bellows cell
         TanningProfile.cs      # a tanning vat's compiled `tanning` object: input, result per input, tannin, water item,
                                #   capacity, seconds, liquid height
         WorkStationProfile.cs  # a work station's compiled `workstation` object: tool tag, recipe folder, surface height

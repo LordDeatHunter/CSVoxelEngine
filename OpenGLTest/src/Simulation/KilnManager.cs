@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
-using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Recipes;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Interaction;
@@ -107,6 +105,10 @@ public sealed class KilnManager
         /// <summary>The bake chamber (<see cref="KilnBakeChamber"/>), used when the profile's
         /// <see cref="KilnProfile.BakeCap"/> is above 0.</summary>
         public KilnBakeChamber Bake = new();
+
+        /// <summary>The carburizer (<see cref="KilnCarburizer"/>), used when the profile has a
+        /// <see cref="KilnProfile.Carburize"/>.</summary>
+        public KilnCarburizer Carburizer = new();
     }
 
     private readonly Dictionary<(int X, int Y, int Z), KilnState> _kilns = new();
@@ -330,6 +332,34 @@ public sealed class KilnManager
     public bool TryCollectBake(Vector3 anchor, List<ushort> output) =>
         _kilns.TryGetValue(KeyOf(anchor), out var state) && state.Bake.TryCollect(output);
 
+    /// <summary>Packs one iron bloom or coke into the smeltery's carburizer (<see cref="KilnCarburizer.TryLoad"/>).</summary>
+    public bool TryLoadCarburize(Vector3 anchor, ushort itemId) =>
+        _kilns.TryGetValue(KeyOf(anchor), out var state) && state.Profile.Carburize is { } profile
+        && state.Carburizer.TryLoad(itemId, profile);
+
+    /// <summary>Hands the finished steel blooms to <paramref name="output"/>; false when none wait.</summary>
+    public bool TryCollectCarburized(Vector3 anchor, List<ushort> output) =>
+        _kilns.TryGetValue(KeyOf(anchor), out var state) && state.Profile.Carburize is { } profile
+        && state.Carburizer.TryCollect(output, profile);
+
+    /// <summary>
+    /// A landing on the bellows at <paramref name="bellows"/> after a fall of <paramref name="fallBlocks"/>: every lit
+    /// carburizing smeltery with a tuyere there heats up (<see cref="KilnCarburizer.Press"/>), as a bloomery does. True
+    /// when one did.
+    /// </summary>
+    public bool PressBellows((int X, int Y, int Z) bellows, float fallBlocks)
+    {
+        var pumped = false;
+        foreach (var (key, state) in _kilns)
+        {
+            if (!state.Lit || state.Profile.Carburize is not { } profile) continue;
+            var size = BlockType.ById[state.AnchorId]?.MultiblockSize ?? 2;
+            if (!profile.IsTuyere((bellows.X - key.X, bellows.Y - key.Y, bellows.Z - key.Z), state.Facing, size)) continue;
+            pumped |= state.Carburizer.Press(fallBlocks);
+        }
+        return pumped;
+    }
+
     /// <summary>Whether a strike would light this kiln: tracked, unlit and holding fuel.</summary>
     public bool CanIgnite(Vector3 anchor) =>
         _kilns.TryGetValue(KeyOf(anchor), out var state) && !state.Lit && state.Fuel > 0;
@@ -343,6 +373,7 @@ public sealed class KilnManager
         state.Fuel--;
         state.Lit = true;
         state.BurnLeft = state.FuelSeconds;
+        if (state.Profile.Carburize != null) state.Carburizer.Ignite();
         RefreshCells();
         return true;
     }
@@ -417,6 +448,8 @@ public sealed class KilnManager
                 Melt(state, deltaTime);
             if (state.Lit)
                 state.Bake.Tick(deltaTime);
+            if (state.Profile.Carburize is { } carburize)
+                state.Carburizer.Tick(deltaTime, state.Lit, carburize);
 
             if (!state.Lit) continue;
             state.BurnLeft -= deltaTime;
@@ -531,12 +564,15 @@ public sealed class KilnManager
         state.Contents = default;
     }
 
-    /// <summary>Drops a broken kiln's bake chamber, unbaked and baked units alike, at <paramref name="cell"/>.</summary>
+    /// <summary>Drops a broken kiln's bake chamber and carburizer, unfinished and finished units alike, at
+    /// <paramref name="cell"/>.</summary>
     private static void SpawnBake(KilnState state, Vector3 cell, DropManager? drops)
     {
-        if (drops == null || state.Bake.IsEmpty) return;
+        if (drops == null) return;
         var spilled = new List<ushort>();
         state.Bake.Spill(spilled);
+        if (state.Profile.Carburize is { } carburize)
+            state.Carburizer.Spill(spilled, carburize);
         foreach (var id in spilled)
             drops.Spawn(id, cell);
     }
@@ -557,165 +593,20 @@ public sealed class KilnManager
         }
     }
 
-    /// <summary>Every tracked kiln by content name, for <c>stations.json</c> (at most
-    /// <see cref="StationNetCodec.MaxEntries"/>). A kiln whose anchor block has no save name is
-    /// skipped.</summary>
-    internal List<StationSaveData.KilnData> Capture()
-    {
-        var result = new List<StationSaveData.KilnData>();
-        foreach (var ((x, y, z), state) in _kilns)
-        {
-            if (result.Count >= StationNetCodec.MaxEntries) break;
-            if (SaveNames.NameOf(state.AnchorId) is not { } anchor) continue;
-            result.Add(new StationSaveData.KilnData
-            {
-                Cell = [x, y, z],
-                Anchor = anchor,
-                Facing = state.Facing,
-                Fuel = state.Fuel,
-                FuelItem = SaveNames.NameOf(state.FuelItemId),
-                FuelSeconds = state.FuelSeconds,
-                Lit = state.Lit,
-                BurnLeft = state.BurnLeft,
-                Crucible = state.HasCrucible ? SaveNames.NameOf(state.CrucibleItemId) : null,
-                Contents = HoldsMetal(state) && !state.Contents.IsEmpty ? CrucibleSaveCodec.Export(state.Contents) : null,
-                Selected = state.SelectedMaterial != 0 ? SaveNames.MaterialNameOf(state.SelectedMaterial) : null,
-                MeltLeft = state.MeltLeft,
-                BakeInput = state.Bake.InputCount > 0 ? SaveNames.NameOf(state.Bake.InputId) : null,
-                BakeCount = state.Bake.InputCount,
-                BakeLeft = state.Bake.BakeLeft,
-                BakeResult = state.Bake.ResultCount > 0 ? SaveNames.NameOf(state.Bake.ResultId) : null,
-                BakeResultCount = state.Bake.ResultCount,
-            });
-        }
-        return result;
-    }
+    /// <summary>Every tracked kiln by content name, for <c>stations.json</c> (<see cref="KilnSnapshots.Capture"/>).</summary>
+    internal List<StationSaveData.KilnData> Capture() => KilnSnapshots.Capture(_kilns);
 
-    /// <summary>Adds the kilns saved by <see cref="Capture"/> to an empty registry. A kiln whose
-    /// anchor no longer resolves, or whose numbers are out of range, is dropped; a fuel, crucible or
-    /// metal that no longer resolves is dropped alone, and a crucible's amounts are clamped to its
-    /// capacity (<see cref="CrucibleSaveCodec.Import"/>). Returns how many things were dropped.</summary>
+    /// <summary>Adds the kilns saved by <see cref="Capture"/> to an empty registry
+    /// (<see cref="KilnSnapshots.Restore"/>); returns how many things were dropped.</summary>
     internal int Restore(IReadOnlyList<StationSaveData.KilnData>? saved)
     {
-        var skipped = 0;
-        if (saved == null) return 0;
-        foreach (var data in saved.Take(StationNetCodec.MaxEntries))
-        {
-            if (data == null || !StationSaveCodec.TryCell(data.Cell, out var key)
-                || !SaveNames.TryResolve(data.Anchor, out var anchor)
-                || data.Facing is < 0 or > 3 || data.Fuel < 0 || data.Fuel > ProfileOf(anchor).FuelCap
-                || !float.IsFinite(data.FuelSeconds) || !float.IsFinite(data.BurnLeft)
-                || !float.IsFinite(data.MeltLeft))
-            {
-                skipped++;
-                continue;
-            }
-            var state = new KilnState
-            {
-                AnchorId = anchor,
-                Profile = ProfileOf(anchor),
-                Facing = data.Facing,
-                Fuel = data.Fuel,
-                FuelSeconds = data.FuelSeconds,
-                Lit = data.Lit,
-                BurnLeft = data.BurnLeft,
-                MeltLeft = data.MeltLeft,
-            };
-            if (data.Fuel > 0 || data.FuelItem != null)
-            {
-                if (SaveNames.TryResolve(data.FuelItem, out var fuel))
-                    state.FuelItemId = fuel;
-                else
-                {
-                    state.Fuel = 0;
-                    skipped++;
-                }
-            }
-            if (state.Profile.IsVessel)
-            {
-                // A smeltery is its own vessel: a crucible saved in one (an older alloy furnace) is not kept
-                if (data.Crucible != null) skipped++;
-                var dropped = new List<string>();
-                state.Contents = CrucibleSaveCodec.Import(data.Contents, state.Profile.VesselMl, dropped);
-                skipped += dropped.Count;
-                if (data.Selected != null && SaveNames.TryResolveMaterial(data.Selected, out var selected))
-                    state.SelectedMaterial = selected;
-            }
-            else if (data.Crucible != null)
-            {
-                if (SaveNames.TryResolve(data.Crucible, out var crucible))
-                {
-                    state.HasCrucible = true;
-                    state.CrucibleItemId = crucible;
-                    var dropped = new List<string>();
-                    state.Contents = CrucibleSaveCodec.Import(data.Contents, CrucibleCapacityOf(state), dropped);
-                    skipped += dropped.Count;
-                }
-                else
-                {
-                    skipped++;
-                }
-            }
-            skipped += RestoreBake(state, data);
-            _kilns[key] = state;
-        }
+        var skipped = KilnSnapshots.Restore(saved, _kilns);
         RefreshCells();
         return skipped;
     }
 
-    /// <summary>Restores a saved bake chamber; an input or result that no longer resolves is dropped alone. Returns how
-    /// many were dropped.</summary>
-    private static int RestoreBake(KilnState state, StationSaveData.KilnData data)
-    {
-        var skipped = 0;
-        var bake = state.Bake;
-        if (data.BakeCount > 0 && SaveNames.TryResolve(data.BakeInput, out var input))
-        {
-            bake.InputId = input;
-            bake.InputCount = data.BakeCount;
-            bake.BakeLeft = data.BakeLeft;
-        }
-        else if (data.BakeCount > 0) skipped++;
-        if (data.BakeResultCount > 0 && SaveNames.TryResolve(data.BakeResult, out var result))
-        {
-            bake.ResultId = result;
-            bake.ResultCount = data.BakeResultCount;
-        }
-        else if (data.BakeResultCount > 0) skipped++;
-        bake.Clamp(state.Profile.BakeCap);
-        return skipped;
-    }
-
-    /// <summary>Writes every tracked kiln (fuel, fire, crucible, melt and bake chamber), for the station
-    /// broadcast (<see cref="StationNetCodec"/>).</summary>
-    internal void WriteNet(PacketWriter writer)
-    {
-        // At most what a client accepts (StationNetCodec.MaxEntries)
-        var leftKilns = Math.Min(_kilns.Count, StationNetCodec.MaxEntries);
-        writer.Write(leftKilns);
-        foreach (var ((x, y, z), state) in _kilns)
-        {
-            if (leftKilns-- == 0) break;
-            StationNetCodec.WriteCell(writer, x, y, z);
-            writer.WriteId(state.AnchorId);
-            writer.Write((byte)state.Facing);
-            writer.Write((byte)state.Fuel);
-            writer.WriteId(state.FuelItemId);
-            writer.Write(state.FuelSeconds);
-            writer.Write(state.Lit);
-            writer.Write(state.BurnLeft);
-            writer.Write(state.HasCrucible);
-            writer.WriteId(state.CrucibleItemId);
-            StationNetCodec.WriteCrucible(writer, state.Contents);
-            writer.Write(state.MeltLeft);
-            writer.WriteMaterial(state.SelectedMaterial);
-            writer.WriteId(state.Bake.InputId);
-            writer.Write((byte)state.Bake.InputCount);
-            writer.Write(state.Bake.BakeLeft);
-            writer.WriteId(state.Bake.ResultId);
-            writer.Write((ushort)Math.Min(state.Bake.ResultCount, ushort.MaxValue));
-        }
-    }
+    /// <summary>Writes every tracked kiln for the station broadcast (<see cref="KilnSnapshots.Write"/>).</summary>
+    internal void WriteNet(PacketWriter writer) => KilnSnapshots.Write(writer, _kilns);
 
     /// <summary>
     /// Replaces the tracked kilns with a snapshot written by <see cref="WriteNet"/>: a multiplayer
@@ -724,38 +615,7 @@ public sealed class KilnManager
     /// </summary>
     internal void ReadNet(PacketReader reader)
     {
-        _kilns.Clear();
-        var count = StationNetCodec.ReadCount(reader);
-        for (var i = 0; i < count; i++)
-        {
-            var key = StationNetCodec.ReadCell(reader);
-            var state = new KilnState
-            {
-                AnchorId = BlockTables.RequireAssigned(reader.ReadId()),
-                Facing = reader.ReadByte(),
-                Fuel = reader.ReadByte(),
-                FuelItemId = BlockTables.RequireAssigned(reader.ReadId()),
-                FuelSeconds = StationNetCodec.ReadFinite(reader),
-                Lit = reader.ReadBool(),
-                BurnLeft = StationNetCodec.ReadFinite(reader),
-                HasCrucible = reader.ReadBool(),
-                CrucibleItemId = BlockTables.RequireAssigned(reader.ReadId()),
-            };
-            state.Contents = StationNetCodec.ReadCrucible(reader);
-            BlockTables.RequireAssigned(state.Contents.PendingInputId);
-            state.MeltLeft = StationNetCodec.ReadFinite(reader);
-            state.SelectedMaterial = reader.ReadMaterial();
-            state.Bake.InputId = BlockTables.RequireAssigned(reader.ReadId());
-            state.Bake.InputCount = reader.ReadByte();
-            state.Bake.BakeLeft = StationNetCodec.ReadFinite(reader);
-            state.Bake.ResultId = BlockTables.RequireAssigned(reader.ReadId());
-            state.Bake.ResultCount = reader.ReadUInt16();
-            state.Profile = ProfileOf(state.AnchorId);
-            state.Bake.Clamp(state.Profile.BakeCap);
-            if (state.Facing > 3 || state.Fuel > state.Profile.FuelCap)
-                throw new System.IO.InvalidDataException("kiln snapshot out of range");
-            _kilns[key] = state;
-        }
+        KilnSnapshots.Read(reader, _kilns);
         RefreshCells();
     }
 }

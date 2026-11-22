@@ -67,6 +67,10 @@ public static class ContentRegistry
     /// <summary>Kiln bake recipes (<c>recipes/bake</c>): the campfire's schema, baked in a lit kiln's bake chamber.</summary>
     internal static readonly List<CookRecipe> BakeRecipes = [];
     internal static readonly List<CrushRecipe> CrushRecipes = [];
+
+    /// <summary>Water quench recipes (<c>recipes/quench</c>): the quern's schema, a hot forged part turned into the
+    /// finished one by right-clicking water with it.</summary>
+    internal static readonly List<CrushRecipe> QuenchRecipes = [];
     internal static readonly List<MoltenMaterial> MoltenMaterialsList = [];
     internal static readonly List<MeltRecipe> MeltRecipes = [];
     internal static readonly List<CastRecipe> CastRecipes = [];
@@ -133,7 +137,8 @@ public static class ContentRegistry
         RecipeLoader.LoadRecipes(Path.Combine(assetsRoot, "data", "recipes"));
         RecipeLoader.LoadCookRecipes(Path.Combine(assetsRoot, "data", "recipes", "cook"), CookRecipes, "Cook");
         RecipeLoader.LoadCookRecipes(Path.Combine(assetsRoot, "data", "recipes", "bake"), BakeRecipes, "Bake");
-        RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "crush"));
+        RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "crush"), CrushRecipes, "Crush");
+        RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "quench"), QuenchRecipes, "Quench");
         RecipeLoader.LoadMoltenMaterials(Path.Combine(assetsRoot, "data", "molten"));
         RecipeLoader.LoadMeltRecipes(Path.Combine(assetsRoot, "data", "recipes", "melt"));
         RecipeLoader.LoadCastRecipes(Path.Combine(assetsRoot, "data", "recipes", "cast"));
@@ -451,6 +456,14 @@ public static class ContentRegistry
         return first;
     }
 
+    /// <summary>The quench recipe taking this id, or null when water does nothing to it.</summary>
+    public static CrushRecipe? QuenchRecipeForInput(ushort id)
+    {
+        foreach (var recipe in QuenchRecipes)
+            if (recipe.InputId == id) return recipe;
+        return null;
+    }
+
     /// <summary>First crush recipe taking this id, or null when it is not crushable.</summary>
     public static CrushRecipe? CrushRecipeForInput(ushort id)
     {
@@ -538,6 +551,7 @@ public static class ContentRegistry
         CookRecipes.Clear();
         BakeRecipes.Clear();
         CrushRecipes.Clear();
+        QuenchRecipes.Clear();
         MoltenMaterialsList.Clear();
         MeltRecipes.Clear();
         CastRecipes.Clear();

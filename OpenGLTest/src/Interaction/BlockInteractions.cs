@@ -54,7 +54,11 @@ internal sealed class BlockInteractions
         _fluidManager = fluidManager;
         _leafDecay = leafDecay;
         Smeltery = new SmelteryInteractions(world, chunkManager, kilns, casting);
+        Quench = new QuenchInteraction(world, chunkManager);
     }
+
+    /// <summary>Quenching a hot forged part in water.</summary>
+    internal QuenchInteraction Quench { get; }
 
     /// <summary>The smeltery's metal list and faucet clicks.</summary>
     internal SmelteryInteractions Smeltery { get; }
@@ -234,7 +238,7 @@ internal sealed class BlockInteractions
             case null:
             {
                 var baked = new List<ushort>();
-                if (_kilns.TryCollectBake(anchor, baked))
+                if (_kilns.TryCollectBake(anchor, baked) || _kilns.TryCollectCarburized(anchor, baked))
                 {
                     foreach (var id in baked)
                         if (!inventory.Add(id))
@@ -257,6 +261,14 @@ internal sealed class BlockInteractions
                     inventory.RemoveTool(instance);
                 return true;
             }
+        }
+
+        // A smeltery's carburizer takes iron blooms and coke
+        if (_kilns.TryLoadCarburize(anchor, held.Id))
+        {
+            if (!player.IsCreative)
+                SpendStationInput(inventory);
+            return true;
         }
 
         // A bake input goes into the bake chamber; one that also burns (coal) only while sneaking, so a plain click

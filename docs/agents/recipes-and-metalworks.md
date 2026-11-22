@@ -130,7 +130,27 @@ from a forged head (`iron_pickaxe`, `iron_axe`, `iron_sword`, each head + branch
 `pickaxe` tag) is the tool the hell barrier needs (plans/LAYERS.md), so hell is now reachable in survival
 (`MiningTests.IronOutranksBronzeAndMinesEverythingBronzeMines`).
 
-**Vulcanite** is the tier above iron, worked on the same anvil with no new mechanic. `vulcanite_ore` (hardness 60, above the
+**Steel** (plans/PROGRESSION.md PR-6) sits between iron and vulcanite and is made from world materials only. The
+smeltery **carburizes** (its `kiln.carburize` object, `CarburizeProfile`: `{"input": "item/bloom", "carburizer":
+"item/coke", "result": "item/steel_bloom", "seconds", "cap", "tuyeres"}`, only on a smeltery): a bloom or coke in hand
+packs into it (`KilnManager.TryLoadCarburize`, up to `cap` of each), and while the furnace burns each bloom-and-coke
+pair becomes a `steel_bloom` after `seconds` of good heat (`KilnCarburizer`, GL-free). It runs the bloomery's heat model
+(`BloomeryRules`, `BloomeryConfig`): lighting starts it at the ignition heat, the heat decays, a landing on a bellows at
+one of its tuyeres (the cell beside the middle of either side wall, at the floor; `TuyereCells`, shared with the
+bloomery) adds to it at most once per pump cooldown (`World.PressBellows` -> `KilnManager.PressBellows`), the unit
+progresses in the band and runs back under it, never losing a bloom. An empty hand collects the finished steel blooms
+(before the bake chamber's results and the metal list). Breaking the furnace drops what it held. Saved as
+`KilnData.Carburize` and sent at the end of each kiln record (protocol 78); the furnace's bars show the heat, the pair
+under way and the steel blooms waiting (`StationBars.Kiln`). The anvil forges a steel bloom (`recipes/forge/hot_steel_*`,
+iron's bloom counts, more hits) into a **hot** part: the three heads and the five armor pieces. No crafting recipe takes
+a hot part; a right-click on water with one in hand quenches it into the finished part (`recipes/quench/<input>.json`,
+the quern's schema, `ContentRegistry.QuenchRecipes`, `QuenchInteraction`). The steel tools are hafted like iron's
+(power 3.5, under vulcanite's 4), the `steel` set is between iron and magmasteel per piece, and nothing in the chain is
+looted (`SteelChainTests`, `ProgressionLadderTests`, `SmelteryWorldTests`). Placeholder sprites from
+`tools/generate-progression-sprites.py`. Not yet drawn: the furnace has no tuyere nozzles in its model and no lumps for
+the packed blooms (its bars show them).
+
+**Vulcanite** is the tier above iron and steel, worked on the same anvil with no new mechanic. `vulcanite_ore` (hardness 60, above the
 basalt it veins; `tools: {"pickaxe": 3}`, so the iron pickaxe and up) drops a `vulcanite_shard` (its loot table). The shard is
 a forge metal only because a forge recipe takes it: 3 shards forge into `refined_vulcanite` (`recipes/forge/refined_vulcanite.json`),
 and the refined metal forges into `vulcanite_pickaxe_head` 3, `vulcanite_axe_head` 3 and `bleeding_edge_head` 4; no crafting
