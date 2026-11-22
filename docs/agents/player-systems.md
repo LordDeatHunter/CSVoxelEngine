@@ -253,9 +253,16 @@ mob is passed as the fragment's `ignore`, so a
 burst never doubles a blow on its source. Fragments are ordinary `ThrownProjectile`s of the `bone` item with
 `ShrapnelConfig.GravityScale` of gravity and a short `LifeSeconds`, so the existing thrown-object draw and the water mirror
 render them; `World.Shrapnel.AppendTo` adds them to the frame's projectile list after `Throws.RefreshProjectiles`. The
-`bone_breaker_blade` (a `sword` with `shrapnel: { count: 6, damage: 3 }`) and the `bone_charm` (accessory: `bone_shrapnel`,
-slight `manaRegen`, +10 % `undeadDamage`) are crafted; `BoneShrapnelTests`, and `visual-examples/bone-shrapnel.json`
-(`VOXEL_TIME=147`) films the sharpened burst.
+`bone_breaker_blade` (a dagger-like `slice` with `shrapnel: { count: 6, damage: 3 }`, the Skeleton King's guaranteed drop)
+and the `bone_charm` (accessory: `bone_shrapnel`, slight `manaRegen`, +10 % `undeadDamage`) are crafted; `BoneShrapnelTests`,
+and `visual-examples/bone-shrapnel.json` (`VOXEL_TIME=147`) films the sharpened burst. The blade's `entityDamage` is set so
+its damage per second matches the iron sword's while each swing hits less (`WeaponPace`, the slice combo's and the sword
+chain's real swing lengths and powers; `BoneBreakerTests`). **Bone spikes** (plans/PROGRESSION.md PR-8): a fragment that
+hits no one comes down where it struck the terrain, or on the ground under it when it ran out of life in the air, as a
+stuck `bone` drop (`BoneSpikes`, owned by `BoneShrapnel`, authoritative only; the drop renderer, saves and the wire show
+it), not collectable while it stands. A mob whose body touches it takes `ShrapnelConfig.SpikeDamage` at most once per
+`SpikeHitCooldownSeconds`, credited to the striker; it never hurts a player, breaks after `SpikeDurability` damage or
+crumbles after `SpikeLifeSeconds` (its drop removed either way), at most `MaxSpikes` standing.
 
 **Chests (I-4).** A block with a `chest` object (`slots`, `skin`, optional `loot`; `BlockType.Chest`) is a chest block entity kept by
 `ChestManager` (`Simulation/Chests/`, owned by `World`, saved in `stations.json` as `Chests`). Its `ChestState` is created on

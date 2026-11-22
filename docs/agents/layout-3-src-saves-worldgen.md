@@ -48,6 +48,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
     Simulation/                # the main-thread simulations World owns: gravity, TNT, tree growth,
                                #   saplings, the stations (campfire, quern, kiln, casting), drops, the mob managers
                                #   and spawner; the fluids are in Fluids/ and leaf decay in LeafDecay/ below
+      BoneSpikes.cs            # the shrapnel that came down, stuck in the ground as bone drops: hurts mobs walking through,
+                               #   wears out, crumbles
       BoneShrapnel.cs          # the bone fragments a landed hit sprays: spawn spread, flight against the mobs,
                                #   bills each hit through MobStrikes, and appends them to the frame's projectile draw
       AlloyRules.cs            # GL-free vessel rules: which metals may share a vessel (CanMix: one in a crucible, any in a

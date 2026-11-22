@@ -16,6 +16,9 @@ internal sealed class StubTarget(Vector3 eye) : IMobTarget
     public bool IsImmune => IsFlying || IsDead;
     public bool IsFlying { get; set; }
     public bool IsSneaking { get; set; }
+
+    /// <summary>Whether it stands on the ground; true unless a test lifts it into the air.</summary>
+    public bool IsGrounded { get; set; } = true;
     public bool IsDead { get; set; }
 
     /// <summary>The target's status effects; none (null) unless a test gives it a set.</summary>

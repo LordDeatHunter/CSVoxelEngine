@@ -1,0 +1,44 @@
+{
+  // The Skeleton King's phase-2 and phase-3 mechanics (plans/PROGRESSION.md PR-9): run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/skeleton-king-phases.json
+  // Shots land in visual/skeleton-king-phases/. The tower, altar and ritual are skeleton-king.json's. A damage step
+  // past the phase-2 share raises the owed summon (the king is warded while its skeletons live: bone-white chips),
+  // then the bone eruption runs at the camera (a dust crack, then bones bursting along it); a second damage step
+  // past the phase-3 share owes one more summon and then the bone rain (red chips on the marked spots, then bones
+  // falling on them). The camera flies, so nothing hurts it; the shots ride the brain's cooldowns.
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [2909.5, 48.5, -1410.5], "yaw": 0, "pitch": -12 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "towerclear", "floor": 0 },
+    { "op": "towerclear", "floor": 1 },
+    { "op": "towerclear", "floor": 2 },
+    { "op": "towerclear", "floor": 3 },
+    { "op": "towerclear", "floor": 4 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "altar", "pos": [2920, 46, -1411] },
+    { "op": "teleport", "pos": [2902.5, 52.5, -1410.5], "yaw": 0, "pitch": -12 },
+    { "op": "wait", "seconds": 6.0 },
+
+    { "op": "damage", "amount": 400 },
+    { "op": "wait", "seconds": 2.0 },
+    { "op": "screenshot", "name": "warded" },
+    { "op": "teleport", "pos": [2910.5, 49.0, -1410.5], "yaw": 0, "pitch": -15 },
+    { "op": "wait", "seconds": 1.0 },
+    { "op": "screenshot", "name": "eruption_a", "hideHud": true },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "eruption_b", "hideHud": true },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "eruption_c", "hideHud": true },
+
+    { "op": "teleport", "pos": [2906.5, 56.5, -1410.5], "yaw": 0, "pitch": -38 },
+    { "op": "damage", "amount": 400 },
+    { "op": "wait", "seconds": 2.6 },
+    { "op": "screenshot", "name": "rain_marked", "hideHud": true },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "rain_marked_b", "hideHud": true },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "rain_falling", "hideHud": true }
+  ]
+}

@@ -335,6 +335,7 @@ internal sealed class AmbientEffects
         var kings = _world.SkeletonKings;
         for (var i = 0; i < kings.Count; i++)
         {
+            KingHazardLooks(kings[i], eye, deltaTime);
             if (!kings[i].TryTakeSlamLanded(out var strike)) continue;
             var distance = Vector3.Distance(strike, eye);
             if (distance > JuiceConfig.SlamHeaveEffectRangeBlocks) continue;
@@ -344,6 +345,33 @@ internal sealed class AmbientEffects
         }
         Heave.Update(deltaTime);
     }
+
+    // The king's other shows (plans/PROGRESSION.md PR-9): an eruption's crack throws dark dust where a point will burst
+    // and its burst bone-white chips and a small jolt; a rain's marked spots shed chips while they wait; a warded king
+    // glows with bone-white chips. Cosmetic, the king's own hazard lists on the authoritative world and on a mirror.
+    private void KingHazardLooks(SkeletonKing king, Vector3 eye, float deltaTime)
+    {
+        if (Vector3.Distance(king.Position, eye) > JuiceConfig.SlamHeaveEffectRangeBlocks) return;
+        foreach (var crack in king.NewCracks)
+            _debris.Spark(crack + new Vector3(0f, 0.05f, 0f), JuiceConfig.EruptionCrackColor, 0.5f, 8, 1.6f, 0.09f);
+        foreach (var burst in king.NewBursts)
+        {
+            _debris.Spark(burst + new Vector3(0f, 0.3f, 0f), ShrapnelConfig.BurstSparkColor, 0.6f, 14, 6f, 0.14f);
+            Camera.AddShake(ShakeFalloff.Trauma(JuiceConfig.EruptionShakeStrength, JuiceConfig.SlamShakeNearBlocks,
+                JuiceConfig.SlamShakeRangeBlocks, Vector3.Distance(burst, eye)));
+        }
+        _kingChipDebt += deltaTime * JuiceConfig.KingChipsPerSecond;
+        var chips = (int)_kingChipDebt;
+        _kingChipDebt -= chips;
+        if (chips <= 0) return;
+        foreach (var rain in king.Rains)
+            foreach (var spot in rain.Points)
+                _debris.Spark(spot + new Vector3(0f, 0.1f, 0f), JuiceConfig.RainMarkColor, 0.7f, chips, 1.2f, 0.12f);
+        if (king.Warded)
+            _debris.Spark(king.Position, ShrapnelConfig.BurstSparkColor, king.BodyHalfExtent, chips, 1f, 0.06f);
+    }
+
+    private float _kingChipDebt;
 
     /// <summary>
     /// The altar ritual's show: every tower altar whose ritual runs (<see cref="Simulation.Tower.TowerManager.RitualAltars"/>,

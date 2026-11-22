@@ -245,9 +245,10 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
   in play, which the base distance despawn skips) and a player dying and respawning far away all reset the tower, while
   only a kill defeats it. `TowerManager.MarkDefeated` raises the `TowerManager.BossDefeated` event once and
   `TowerRecord.BossDefeated` reads true from then on, which BT-8's collapse reads (polled, not through the event).
-- **The Skeleton King** (`skeleton_king.json`, hp 600, not difficulty-scaled, `"boss": true`; its boss table
-  `loot/skeleton_king.json` (BT-7) rolls exactly one unique first, the bone-breaker blade, the bone charm or the crystal
-  staff, then bones, iron blooms, bronze ingots and, half the time, a modifier scroll or mana draughts;
+- **The Skeleton King** (`skeleton_king.json`, hp 1100, not difficulty-scaled, `"boss": true`; its boss table
+  `loot/skeleton_king.json` (BT-7, PR-9) always drops the bone-breaker blade (one king per tower, so each tower's first
+  kill gives one), half the time the bone charm or the crystal staff too, then bones, iron blooms, bronze ingots and,
+  half the time, a modifier scroll or mana draughts;
   `SkeletonKingLootTests`) is a `SkeletonKing`
   (`Entities/TowerMobs/`), a `RealmMob` with `IsBoss` and `IsUndead` true (the `undeadDamage` stat applies) and no floating
   healthbar. Its model and skin come from `tools/generate-skeleton-king-model.py` (deterministic, `--check`, on the hell and
@@ -285,6 +286,22 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
   home: past its leash it walks back (`SkeletonKing.HomeMove`), and knocked far past it or below the roof it is put back on
   the altar (`EnforceLeash`); with no target for `SkeletonKingResetSeconds` it heals to full and its brain resets. Tuning:
   the "Skeleton King" block of `MobConfig` (first guesses).
+- **Mechanics over stats (plans/PROGRESSION.md PR-9)**, tuned so a bronze set is a tight fight: the slam's shockwave
+  spares a target in the air at the impact (`IMobTarget.IsGrounded`: the camera's own, a server player's last accepted
+  state's), so a jump dodges it. From phase 2 the king is **warded** while any skeleton it summoned lives
+  (`SkeletonKing.Warded`, set by the manager each frame; `ScaleDamage` takes `SkeletonKingWardDamageShare` of a blow, at
+  least 1), shedding bone-white chips; kill the adds first. Two more attacks ride the same attack count, now five
+  variants by remainder (protocol 79): the **bone eruption** (`EruptionVariant`, on the volley clip's release; phase 2
+  on, at a target in `SkeletonKingEruptionMinRange..MaxRange`, its own cooldown): the king squares up to the target and
+  a line of points (`BoneEruption`, GL-free) runs from its feet along its facing, each cracking (dust)
+  `SkeletonKingEruptionTelegraphSeconds` before it bursts; a burst bills `SkeletonKingEruptionDamage` and a throw up to
+  every target within its radius, once per eruption (`SkeletonKingManager.BillEruption`). The **bone rain**
+  (`RainVariant`, on the summon clip's summon event; phase 3): `SkeletonKingRainPoints` spots marked round the home
+  (`BoneRain`, seeded by the attack count, so a mirror marks the same) shed red chips for `SkeletonKingRainDelaySeconds`,
+  then a bone falls straight onto each (`MobMissiles`). A client's mirror starts both from its own clip events
+  (`AnimateMirror`), for their looks only (`AmbientEffects.KingHazardLooks`). Not on the wire: the ward (a client sees no
+  chips). Numbers: slam 110, volley bones 24, slam shards 16, eruption 40, rain 30. `SkeletonKingMechanicsTests`;
+  `visual-examples/skeleton-king-phases.json` (`VOXEL_TIME=147`) films the ward, an eruption and a rain.
 - **The boss bar** comes from `BossSelection.Nearest` over `World.Mobs` (`MobDirector.RefreshMobs` adds the kings), in
   singleplayer and from a client's mirrors alike, limited by the king's `Mob.BossBarRange`
   (`SkeletonKingBossBarRangeBlocks`; the sandworm's is unlimited).

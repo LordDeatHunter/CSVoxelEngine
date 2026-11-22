@@ -41,6 +41,28 @@ public static class ShrapnelConfig
     public const float MinElevationRadians = -0.1f;
     public const float MaxElevationRadians = 0.55f;
 
+    // --- Bone spikes: a fragment that comes down stays stuck in the ground (BoneSpikes, plans/PROGRESSION.md PR-8) ---
+    /// <summary>Damage a spike deals a mob passing through it, once per <see cref="SpikeHitCooldownSeconds"/> a mob.</summary>
+    public const int SpikeDamage = 2;
+
+    /// <summary>Damage a spike deals in all before it breaks.</summary>
+    public const int SpikeDurability = 10;
+
+    /// <summary>Seconds a spike stands before it crumbles.</summary>
+    public const float SpikeLifeSeconds = 10f;
+
+    /// <summary>Seconds before the same spike hurts the same mob again.</summary>
+    public const float SpikeHitCooldownSeconds = 0.5f;
+
+    /// <summary>Half the side of the box a mob's body must touch to step on a spike, in blocks.</summary>
+    public const float SpikeHalfExtent = 0.3f;
+
+    /// <summary>How far under a fragment that ran out of life in the air a spike still finds ground, in blocks.</summary>
+    public const int SpikeGroundSearchBlocks = 4;
+
+    /// <summary>Most spikes standing at once; the oldest crumbles past the cap.</summary>
+    public const int MaxSpikes = 32;
+
     // --- Cosmetic chips at the burst (never on a headless server) ---
     public const int BurstSparkCount = 8;
     public const float BurstSparkSpeed = 3.2f;

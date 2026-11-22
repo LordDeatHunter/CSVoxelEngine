@@ -162,6 +162,19 @@ public static class JuiceConfig
     public const float SlamShakeNearBlocks = 6f;
     public const float SlamShakeRangeBlocks = 40f;
 
+    // --- The Skeleton King's eruption, rain and ward looks (AmbientEffects.KingHazardLooks) ---
+    /// <summary>sRGB of the dust a cracking eruption point throws.</summary>
+    public static readonly System.Numerics.Vector3 EruptionCrackColor = new(0.32f, 0.27f, 0.22f);
+
+    /// <summary>sRGB of the chips a marked rain spot sheds.</summary>
+    public static readonly System.Numerics.Vector3 RainMarkColor = new(0.85f, 0.2f, 0.15f);
+
+    /// <summary>Trauma of one eruption burst at the near distance.</summary>
+    public const float EruptionShakeStrength = 0.15f;
+
+    /// <summary>Chips a second each marked rain spot and a warded king shed.</summary>
+    public const float KingChipsPerSecond = 24f;
+
     // --- Tower collapse (TowerCollapseEffects, CollapseDebris): while a defeated battle tower falls into
     // its ruin, every unbreakable cell the collapse rewrites within the effect range crumbles into a few
     // chips of itself (at most ChipsPerSecond of them in all), the cells near the wall (from

@@ -352,8 +352,10 @@ public static class NetFraming
     /// <see cref="NetMessage.StationState"/>.
     /// 77: the alloy furnace is a smeltery: each kiln record carries its picked pour metal before the bake chamber, each
     /// cast record whether a faucet pours it, and <see cref="NetIntentKind.SelectMetal"/> picks a smeltery's metal.
-    /// 78: each kiln record ends with its carburizer (blooms, coke, finished steel blooms, progress, heat).</summary>
-    public const int ProtocolVersion = 78;
+    /// 78: each kiln record ends with its carburizer (blooms, coke, finished steel blooms, progress, heat).
+    /// 79: the Skeleton King has five attack variants (slam, volley, summon, eruption, rain), so its attack count's
+    /// remainder names one of five; an older client would play the wrong clip.</summary>
+    public const int ProtocolVersion = 79;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

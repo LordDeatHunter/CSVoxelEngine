@@ -1,11 +1,18 @@
-// The Skeleton King's boss table: exactly one guaranteed unique from the pool (its first pool rolls once, no empty entry),
-// then bones, metal and a scroll. Uniques: the bone-breaker blade, the bone charm, the crystal staff.
+// The Skeleton King's boss table: its unique reward, the bone-breaker blade, always (plans/PROGRESSION.md PR-9; one king
+// per tower, so every tower's first kill drops one), half the time one of the other uniques (the bone charm, the
+// crystal staff), then bones, metal and a scroll.
 {
   "pools": [
     {
       "rolls": 1,
       "entries": [
-        { "item": "item/bone_breaker_blade", "weight": 3 },
+        { "item": "item/bone_breaker_blade", "weight": 1 }
+      ]
+    },
+    {
+      "rolls": 1,
+      "chance": 0.5,
+      "entries": [
         { "item": "item/bone_charm", "weight": 3 },
         { "item": "item/crystal_staff", "weight": 2 }
       ]

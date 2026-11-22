@@ -757,7 +757,7 @@ public static class MobConfig
     /// <summary>...whose feet stand within this many blocks of the king's (MobTargets.InShockwave).</summary>
     public const float SkeletonKingSlamHeight = 2.5f;
     /// <summary>The damage the slam's shockwave deals.</summary>
-    public const int SkeletonKingSlamDamage = 100;
+    public const int SkeletonKingSlamDamage = 110;
     /// <summary>How far in front of the king's feet its club strikes the ground (where the ground heaves).</summary>
     public const float SkeletonKingSlamReachBlocks = 1.6f;
     /// <summary>The knockback speed of the slam's shockwave.</summary>
@@ -770,7 +770,7 @@ public static class MobConfig
     /// shrapnel, ShrapnelConfig).</summary>
     public const int SkeletonKingSlamShrapnelCount = 10;
     /// <summary>The damage one slam shard deals to the target it touches (never to the king or a skeleton).</summary>
-    public const int SkeletonKingSlamShrapnelDamage = 12;
+    public const int SkeletonKingSlamShrapnelDamage = 16;
     /// <summary>How far above the king's feet the slam's shards burst out, so they fly at a standing player's body.</summary>
     public const float SkeletonKingSlamShrapnelLiftBlocks = 0.8f;
     /// <summary>Inside this horizontal distance the king does not volley.</summary>
@@ -792,7 +792,7 @@ public static class MobConfig
     /// <summary>The most a burst bone's speed differs from the aimed throw's, as a share.</summary>
     public const float SkeletonKingBurstSpeedJitter = 0.12f;
     /// <summary>The damage one burst bone deals.</summary>
-    public const int SkeletonKingVolleyDamage = 18;
+    public const int SkeletonKingVolleyDamage = 24;
     /// <summary>The knockback speed of a king's bone hit (a volley bone or a slam shard).</summary>
     public const float SkeletonKingBoneKnockbackSpeed = 4f;
     /// <summary>Seconds between two volleys (shortened by the enrage).</summary>
@@ -811,6 +811,36 @@ public static class MobConfig
     public const float SkeletonKingSummonRadius = 3.5f;
     /// <summary>The enraged (phase 3) king's cooldowns are multiplied by this.</summary>
     public const float SkeletonKingEnrageCooldownFactor = 0.6f;
+
+    // --- The Skeleton King's mechanics (plans/PROGRESSION.md PR-9): first guesses, tuned so a bronze set is a tight
+    // fight. The slam's shockwave spares a target in the air at the impact (jump it). ---
+    /// <summary>Share of a blow the king takes while warded: from phase 2, while any skeleton it summoned lives.</summary>
+    public const float SkeletonKingWardDamageShare = 0.5f;
+
+    /// <summary>The bone eruption (phase 2 on): a line of bones bursting out of the ground from the king's feet along
+    /// its facing, at EruptionSpeed for EruptionLength blocks, a crack running EruptionTelegraphSeconds ahead of it. A
+    /// target within EruptionRadius of a burst point takes EruptionDamage and is thrown up, once per eruption.</summary>
+    public const float SkeletonKingEruptionSpeed = 9f;
+    public const float SkeletonKingEruptionLengthBlocks = 14f;
+    public const float SkeletonKingEruptionStepBlocks = 1f;
+    public const float SkeletonKingEruptionTelegraphSeconds = 0.7f;
+    public const float SkeletonKingEruptionRadius = 1.1f;
+    public const float SkeletonKingEruptionHeight = 2f;
+    public const int SkeletonKingEruptionDamage = 40;
+    public const float SkeletonKingEruptionLift = 9f;
+    public const float SkeletonKingEruptionCooldownSeconds = 9f;
+    public const float SkeletonKingEruptionMinRange = 3f;
+    public const float SkeletonKingEruptionMaxRange = 13f;
+
+    /// <summary>The bone rain (phase 3): RainPoints marked spots on the roof around the king's home, bones falling on
+    /// each RainDelaySeconds later from RainDropBlocks up, each dealing RainDamage to a target it touches.</summary>
+    public const int SkeletonKingRainPoints = 8;
+    public const float SkeletonKingRainRadius = 7f;
+    public const float SkeletonKingRainDelaySeconds = 1f;
+    public const float SkeletonKingRainDropBlocks = 9f;
+    public const float SkeletonKingRainFallSpeed = 14f;
+    public const int SkeletonKingRainDamage = 30;
+    public const float SkeletonKingRainCooldownSeconds = 11f;
     /// <summary>The enraged (phase 3) king walks this much faster.</summary>
     public const float SkeletonKingEnrageSpeedFactor = 1.35f;
     /// <summary>Seconds with no target engaged after which a hurt king heals to full and starts over at phase 1.</summary>
