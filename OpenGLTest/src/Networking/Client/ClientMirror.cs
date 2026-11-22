@@ -201,6 +201,7 @@ internal sealed class ClientMirror
                 // A client never damages a mob itself: a hit shows up as the health drop between
                 // two snapshots, and that drop is what its damage number floats
                 var before = existing.Health;
+                MirrorDanger(existing, entry.Danger);
                 existing.NetworkSetState(entry.Position, entry.Yaw, entry.Health, entry.Velocity);
                 existing.Effects.SetMirrorMask(entry.Effects);
                 // A realm mob's attack count moving means the server started an attack: play its clip
@@ -522,6 +523,7 @@ internal sealed class ClientMirror
                 ? _wildlife?.Spawn(WildlifeSpecies.NameOf(species), entry.Position)
                 : null,
         };
+        if (mob != null) MirrorDanger(mob, entry.Danger);
         mob?.NetworkSetState(entry.Position, entry.Yaw, entry.Health, entry.Velocity);
         mob?.Effects.SetMirrorMask(entry.Effects);
         // The first count only sets it: an attack already under way when first seen is not replayed
@@ -596,4 +598,11 @@ internal sealed class ClientMirror
     internal void ClearRemotePlayers() => _remotePlayers.Clear();
 
     private int IndexOfRemote(int id) => _remotePlayers.FindIndex(p => p.Id == id);
+
+    // A mob's danger tier and elite trait from the server, before its health so the pool it is clamped to is its own
+    private static void MirrorDanger(Mob mob, byte packed)
+    {
+        var (tier, elite) = RegionDanger.Unpack(packed);
+        mob.SetDanger(tier, elite);
+    }
 }

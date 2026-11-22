@@ -216,7 +216,13 @@ internal sealed class WorldPersistence
                 continue;
 
             var velocity = ToVector(mob.Velocity);
-            spawned.RestoreState(mob.Health ?? type.MaxHealth, mob.Facing ?? 0f, velocity);
+            // Its danger first, so the health it comes back with is clamped to its own pool
+            if (mob.Danger is { } danger)
+            {
+                var (tier, elite) = RegionDanger.Unpack((byte)danger);
+                spawned.SetDanger(tier, elite);
+            }
+            spawned.RestoreState(mob.Health ?? spawned.MaxHealth, mob.Facing ?? 0f, velocity);
             _pendingMobs.RemoveAt(i);
         }
 

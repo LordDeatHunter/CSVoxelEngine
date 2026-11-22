@@ -542,6 +542,9 @@ OpenGLTest/
       MobLoot.cs               # GL-free loot toss: the up-and-out launch a killed mob's drops get
       MotionEstimate.cs        # GL-free velocity estimate from a body's positions (a server player's heading)
       MobTargets.cs            # GL-free target rules: body contact, nearest non-immune target, min distance, out of play
+      RegionDanger.cs          # GL-free regional danger ladder: tier from distance, biome and depth, the health and
+                               #   damage multiplier, the elite roll, OnHit (venom), Pack/Unpack for saves and the wire
+      EliteTrait.cs            # None / Armored / Swift / Venomous: what sets an elite mob apart
       RealmMob.cs              # abstract realm mob (the hell and sky mobs): the chase frame (face, Decide, Locomote: a
                                #   walk by default, a flyer steers), the throttled line of sight (SeesTarget), ChestOf,
                                #   the attack clip and its replicated count (StartAttack, AttackCount, MirrorAttackCount)

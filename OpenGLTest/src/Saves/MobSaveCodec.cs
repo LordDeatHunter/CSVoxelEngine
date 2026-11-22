@@ -26,6 +26,7 @@ internal static class MobSaveCodec
         Tier = tier,
         TowerCell = floor is { } f ? [f.CellX, f.CellZ] : tower is { } t ? [t.CellX, t.CellZ] : null,
         TowerFloor = floor?.Floor,
-        Outfit = outfit is > 0 ? outfit : null
+        Outfit = outfit is > 0 ? outfit : null,
+        Danger = mob.DangerTier > 0 || mob.Elite != EliteTrait.None ? RegionDanger.Pack(mob.DangerTier, mob.Elite) : null,
     };
 }

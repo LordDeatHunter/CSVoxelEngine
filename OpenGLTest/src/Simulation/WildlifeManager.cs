@@ -222,9 +222,10 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         {
             var target = targets[t];
             if (target.IsImmune || !mob.StrikeReaches(target.Eye)) continue;
-            Hit(target, mob.StrikeDamage, mob.Position, mob.StrikeKnockbackSpeed, mob.StrikeKnockbackLift,
-                mob.Type.DisplayName);
+            Hit(target, mob.DangerDamage(mob.StrikeDamage), mob.Position, mob.StrikeKnockbackSpeed, mob.StrikeKnockbackLift,
+                mob.LabelName);
             if (mob.StrikeEffect is { } effect) StatusEffects.Apply(target, effect, 1f);
+            RegionDanger.OnHit(mob, target);
         }
     }
 
@@ -359,6 +360,9 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             center.Y += MathUtils.Lerp(WildlifeConfig.AirSpawnLiftMinBlocks, WildlifeConfig.AirSpawnLiftMaxBlocks,
                 Random.Shared.NextSingle());
         if (BoxSweep.IsColliding(center, new Vector3(halfWidth, height * 0.5f, halfWidth), chunks)) return false;
-        return Spawn(name, center) != null;
+        var animal = Spawn(name, center);
+        // A natural spawn takes the danger of where it stands (the regional ladder)
+        animal?.ApplyRegionDanger(Random.Shared);
+        return animal != null;
     }
 }

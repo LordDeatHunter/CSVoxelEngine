@@ -185,11 +185,12 @@ public sealed class SlimeManager : IMobPopulation
                 if (!target.IsImmune && slime.CanDealContactDamage)
                 {
                     slime.NotifyContactDamage();
-                    var damage = slime.ContactDamage;
+                    var damage = slime.DangerDamage(slime.ContactDamage);
                     DamageDealtThisFrame += damage;
                     var away = new Vector3(eye.X - slime.Position.X, 0f, eye.Z - slime.Position.Z);
                     target.TakeHit(damage, away, MobConfig.SlimeKnockbackSpeed,
-                        MobConfig.SlimeKnockbackLift, _type.DisplayName);
+                        MobConfig.SlimeKnockbackLift, slime.LabelName);
+                    RegionDanger.OnHit(slime, target);
                 }
                 else if (slime.IsGrounded)
                 {
@@ -306,7 +307,7 @@ public sealed class SlimeManager : IMobPopulation
 
         if (TryFindSpawn(chunks, SpawnOrigin.Of(targets[index]), night, Random.Shared.NextSingle(), out var position,
                 out var size))
-            Spawn(position, size);
+            Spawn(position, size)?.ApplyRegionDanger(Random.Shared);
     }
 
     /// <summary>The smallest slime's spawn ring (a size roll that never grows); see

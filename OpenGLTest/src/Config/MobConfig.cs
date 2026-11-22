@@ -812,6 +812,25 @@ public static class MobConfig
     /// <summary>The enraged (phase 3) king's cooldowns are multiplied by this.</summary>
     public const float SkeletonKingEnrageCooldownFactor = 0.6f;
 
+    // --- The regional danger ladder (RegionDanger, plans/PROGRESSION.md PR-12): the surface's goblins, slimes and wild
+    // animals are tougher the farther from the world's origin, in the jungle and the deeper they spawn. Tier 0 is the
+    // starter ring (within RegionStarterRadiusBlocks of the origin on the surface); tier 1 the rest of the near world and
+    // the shallow caves; tier 2 past RegionMidRadiusBlocks, the jungle and the deep caves; tier 3 past
+    // RegionFarRadiusBlocks and near the barrier. A tier scales health and damage by 1 + tier * RegionDangerPerTier; from
+    // tier 2 a share of spawns are elites (EliteChancePerTier per tier past 1) with EliteHealthFactor more health and one
+    // trait: armored (takes EliteArmoredShare of a blow), swift (EliteSwiftFactor faster) or venomous (its hits envenom).
+    // First guesses. ---
+    public const float RegionStarterRadiusBlocks = 600f;
+    public const float RegionMidRadiusBlocks = 1500f;
+    public const float RegionFarRadiusBlocks = 2500f;
+    public const int RegionDeepCaveTier = 3;
+    public const float RegionBarrierMarginBlocks = 64f;
+    public const float RegionDangerPerTier = 0.35f;
+    public const float EliteChancePerTier = 0.12f;
+    public const float EliteHealthFactor = 1.5f;
+    public const float EliteArmoredShare = 0.6f;
+    public const float EliteSwiftFactor = 1.3f;
+
     // --- The Skeleton King's mechanics (plans/PROGRESSION.md PR-9): first guesses, tuned so a bronze set is a tight
     // fight. The slam's shockwave spares a target in the air at the impact (jump it). ---
     /// <summary>Share of a blow the king takes while warded: from phase 2, while any skeleton it summoned lives.</summary>

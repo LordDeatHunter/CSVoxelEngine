@@ -357,8 +357,10 @@ public static class NetFraming
     /// remainder names one of five; an older client would play the wrong clip.
     /// 80: the sandworm's spit phase (<see cref="Entities.Sandworms.SandwormPhase.Spit"/>) in its phase field.
     /// 81: the jungle stalker and the venom spitter (<see cref="NetEntityKind.JungleStalker"/>,
-    /// <see cref="NetEntityKind.VenomSpitter"/>) in <see cref="NetMessage.EntityList"/>; an older client would not draw them.</summary>
-    public const int ProtocolVersion = 81;
+    /// <see cref="NetEntityKind.VenomSpitter"/>) in <see cref="NetMessage.EntityList"/>; an older client would not draw them.
+    /// 82: every <see cref="NetMessage.EntityList"/> entry ends with a mob's regional danger byte
+    /// (<see cref="Entities.RegionDanger.Pack"/>: tier and elite trait).</summary>
+    public const int ProtocolVersion = 82;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

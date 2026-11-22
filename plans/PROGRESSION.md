@@ -2,7 +2,7 @@
 
 ## Status
 
-In progress: the metalworks chain (PR-1..PR-7), the Bone Breaker (PR-8), the Skeleton King (PR-9), the sandworm (PR-10) and the jungle mobs (PR-11) are built. Last updated 2026-11-22. Tracks the pacing rework that stretches the arc up to (not including) magmasteel, which is still work in progress.
+In progress: the metalworks chain (PR-1..PR-7), the Bone Breaker (PR-8), the Skeleton King (PR-9), the sandworm (PR-10), the jungle mobs (PR-11) and the regional danger ladder (PR-12) are built. Last updated 2026-11-22. Tracks the pacing rework that stretches the arc up to (not including) magmasteel, which is still work in progress.
 
 **Problem.** A player who grinds ore is fully in iron gear in about 2-3h, which makes most surface mobs, the battle tower plus Skeleton King and the sandworm trivial. The Bone Breaker blade is underwhelming next to bronze or iron gear.
 
@@ -30,7 +30,6 @@ In progress: the metalworks chain (PR-1..PR-7), the Bone Breaker (PR-8), the Ske
 
 ### Combat
 
-- [ ] **`PR-12` Regional danger ladder** - P2, L. The starter surface stays easy (iron may trivialize it). Jungle matches the tower, and farther regions and depths get tougher variants and new mobs, so gear keeps mattering by where you go.
 
 ### Validation
 
@@ -77,6 +76,9 @@ In progress: the metalworks chain (PR-1..PR-7), the Bone Breaker (PR-8), the Ske
 - Built (PR-10): hp 900, a plated body (head and tail take full damage), the sand spit (slowness; there is no blind
   effect), a jumpable dive shockwave, an enraged double breach and faster dash, and a guaranteed unique (the wormscale
   tunic or the venomous fang dagger; there is no bleed effect).
+- Built (PR-12): `RegionDanger` gives the surface's goblins, slimes and wild animals a tier 0..3 (distance from the origin,
+  the jungle, cave depth, the barrier) that scales health and damage; from tier 2 some spawn as elites (armored, swift or
+  venomous, tinted, "Elite" name). Cave, hell, sky and boss mobs keep their own scaling.
 - Built (PR-11): centipede and corpse bloom retuned to the tower's level; the jungle stalker (hidden stalking, crouch tell,
   pounce, retreat) and the venom spitter (keeps its distance, venom globs, poison puddles) spawn in the jungle. Their
   drops stay minor (hides, slimeballs): no gear route was needed.

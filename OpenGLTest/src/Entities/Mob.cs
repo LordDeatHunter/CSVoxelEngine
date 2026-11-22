@@ -53,7 +53,37 @@ public abstract class Mob
     /// <summary>This mob's full health: its kind's pool (<see cref="EntityType.MaxHealth"/>), or a
     /// subclass's own (a slime scales it by its size). A subclass that overrides it sets
     /// <see cref="Health"/> to it in its constructor, since the base constructor cannot.</summary>
-    public virtual int MaxHealth => Type.MaxHealth;
+    public virtual int MaxHealth => RegionDanger.Scale(Type.MaxHealth, DangerTier, Elite != EliteTrait.None);
+
+    /// <summary>The regional danger tier this mob spawned at (<see cref="RegionDanger"/>; 0 for any mob the ladder never
+    /// touched).</summary>
+    public int DangerTier { get; private set; }
+
+    /// <summary>What makes it an elite, or <see cref="EliteTrait.None"/>.</summary>
+    public EliteTrait Elite { get; private set; }
+
+    /// <summary>The name a label shows: its kind's, with "Elite" in front for an elite.</summary>
+    public string LabelName => Elite == EliteTrait.None ? Type.DisplayName : "Elite " + Type.DisplayName;
+
+    /// <summary>Takes the danger of where it spawned (<see cref="RegionDanger.TierAt"/>) and rolls whether it is an
+    /// elite, then fills its health to the scaled pool. A natural spawn's only; a mob restored or mirrored takes it
+    /// through <see cref="SetDanger"/>.</summary>
+    internal void ApplyRegionDanger(Random random)
+    {
+        var tier = RegionDanger.TierAt(Position);
+        SetDanger(tier, RegionDanger.RollElite(tier, random.NextSingle(), random.NextSingle()));
+        Health = MaxHealth;
+    }
+
+    /// <summary>Sets the tier and trait (a restore, a client's mirror) without touching the health.</summary>
+    internal void SetDanger(int tier, EliteTrait elite)
+    {
+        DangerTier = Math.Clamp(tier, 0, RegionDanger.MaxTier);
+        Elite = elite;
+    }
+
+    /// <summary>A blow of <paramref name="baseDamage"/> this mob deals, scaled to its danger tier.</summary>
+    public int DangerDamage(int baseDamage) => RegionDanger.Scale(baseDamage, DangerTier);
 
     public bool IsDead => Health <= 0;
 
@@ -312,7 +342,7 @@ public abstract class Mob
     public StatusEffectSet Effects { get; } = new();
 
     /// <summary>The movement speed factor of the active status effects (1 when none slows).</summary>
-    public float MoveFactor => Effects.MoveFactor;
+    public float MoveFactor => Effects.MoveFactor * (Elite == EliteTrait.Swift ? MobConfig.EliteSwiftFactor : 1f);
 
     /// <summary>The attack pace factor of the active status effects (1 when none slows).</summary>
     public float AttackFactor => Effects.AttackFactor;
@@ -425,7 +455,8 @@ public abstract class Mob
 
     /// <summary>The damage a blow of <paramref name="amount"/> from <paramref name="from"/> deals: unchanged by
     /// default; a multi-part body scales it by the part the blow lands on.</summary>
-    public virtual int ScaleDamage(int amount, Vector3 from) => amount;
+    public virtual int ScaleDamage(int amount, Vector3 from) =>
+        Elite == EliteTrait.Armored ? Math.Max(1, (int)MathF.Round(amount * MobConfig.EliteArmoredShare)) : amount;
 
     /// <summary>Whether the floating healthbar is drawn over this mob: always, except a boss hidden under the
     /// ground (the sandworm), whose bar would hang in the sand.</summary>

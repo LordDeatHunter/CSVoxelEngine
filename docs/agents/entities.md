@@ -69,6 +69,21 @@ round-robin over them under the global caps and despawn by the distance to the n
 follow real players" under "Multiple players and chat"); the `Update(..., Camera)` overloads wrap
 the camera as a one-target list.
 
+**The regional danger ladder** (`Entities/RegionDanger.cs`, `EliteTrait`, `MobConfig.Region*`/`Elite*`,
+plans/PROGRESSION.md PR-12) makes the surface's goblins, slimes and wild animals tougher where a player goes later. A
+natural spawn (`WildlifeManager.Place`, the goblins' surface and cave packs, the slimes' ring spawn) calls
+`Mob.ApplyRegionDanger`, which takes `RegionDanger.TierAt` of its body: a pure tier 0..3, the highest of the distance
+from the origin (0 inside `RegionStarterRadiusBlocks`, 1, 2 past `RegionMidRadiusBlocks`, 3 past
+`RegionFarRadiusBlocks`), the biome (the jungle is 2) and the depth (any cave 1, from cave difficulty tier
+`RegionDeepCaveTier` 2, within `RegionBarrierMarginBlocks` of the barrier 3; read through `CaveDifficulty.TierAt`, so the
+caves keep one scale). The tier scales `Mob.MaxHealth` and every blow the managers bill (`Mob.DangerDamage`) by
+`RegionDanger.Multiplier`; from tier 2 a share of spawns (`EliteChance`) roll an elite trait with `EliteHealthFactor`
+more health, "Elite" before its name (`Mob.LabelName`, the death messages) and a tint when no effect tints it
+(`StatusEffectConfig.Elite*Tint`): **armored** takes `EliteArmoredShare` of a blow (`Mob.ScaleDamage`), **swift** moves
+`EliteSwiftFactor` faster (`Mob.MoveFactor`), **venomous** envenoms on a hit (`RegionDanger.OnHit`). Cave, hell, sky,
+tower and boss mobs keep their own scaling. The tier and trait are saved (`MobData.Danger`) and sent as one packed byte
+(`NetEntity.Danger`, `RegionDanger.Pack`), set before the health on a restore or a mirror (`RegionDangerTests`).
+
 **Shared mob rules** live once in `Mob` (or a GL-free helper beside it), so each manager applies them
 with one call, and they run only in the authoritative simulation (singleplayer and the server; a
 client's mirrors are advanced by `Mob.AnimateMirror` alone). **Fall damage**: every landing a mob's
