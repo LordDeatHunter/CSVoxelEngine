@@ -383,6 +383,9 @@ public class World
     /// <summary>Live animals of the wild (deer and boars), feeding the entity and shadow passes.</summary>
     public IReadOnlyList<Animal> Wildlife => _wildlife?.Mobs ?? [];
 
+    /// <summary>The venom spitters' puddles on the ground (authoritative worlds), for their looks.</summary>
+    internal IReadOnlyList<(Vector3 Center, float Left, float Pulse)> VenomPuddles => _wildlife?.Puddles ?? [];
+
     /// <summary>Live cave mobs (shardlings, sporelings and magmaborn), feeding the entity and shadow passes.</summary>
     public IReadOnlyList<CaveMob> CaveMobs => _caveMobs?.Mobs ?? [];
 
@@ -593,7 +596,7 @@ public class World
             Placer = new BlockPlacer(this, _chunkManager, _falling, _querns, _fluidManager, _leafDecay,
                 _lodManager, _debris, clientMode, serverMode);
             Throws = new ThrowAction(this, _chunkManager, _dropManager, _goblins, _hellMobs, _caveMobs, _skeletons, _kings,
-                _sandworms, _mobs, _projectiles, clientMode);
+                _sandworms, _wildlife, _mobs, _projectiles, clientMode);
             DoorSwings = new DoorSwings(_chunkManager);
             Interactions = new BlockInteractions(this, _chunkManager, _dropManager, _campfires, _querns, _kilns,
                 _casting, _fluidManager, _leafDecay);

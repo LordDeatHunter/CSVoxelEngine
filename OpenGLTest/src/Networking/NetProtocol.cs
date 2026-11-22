@@ -355,8 +355,10 @@ public static class NetFraming
     /// 78: each kiln record ends with its carburizer (blooms, coke, finished steel blooms, progress, heat).
     /// 79: the Skeleton King has five attack variants (slam, volley, summon, eruption, rain), so its attack count's
     /// remainder names one of five; an older client would play the wrong clip.
-    /// 80: the sandworm's spit phase (<see cref="Entities.Sandworms.SandwormPhase.Spit"/>) in its phase field.</summary>
-    public const int ProtocolVersion = 80;
+    /// 80: the sandworm's spit phase (<see cref="Entities.Sandworms.SandwormPhase.Spit"/>) in its phase field.
+    /// 81: the jungle stalker and the venom spitter (<see cref="NetEntityKind.JungleStalker"/>,
+    /// <see cref="NetEntityKind.VenomSpitter"/>) in <see cref="NetMessage.EntityList"/>; an older client would not draw them.</summary>
+    public const int ProtocolVersion = 81;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

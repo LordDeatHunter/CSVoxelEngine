@@ -362,6 +362,10 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   `volley`, `summon`, `hurt`, `death`, `spawn`) and their events (`impact` on `slam`, `release` on
   `volley`, `summon` on `summon`), which `SkeletonKing.ValidateContent` checks at startup, and a
   height near 3 blocks (`MobConfig.SkeletonKingHeight`).
+- [ ] **Jungle Stalker and Venom Spitter** — `jungle_stalker.bbmodel`/`.png` (a black jungle cat with yellow eyes,
+  128x128) and `venom_spitter.bbmodel`/`.png` (a teal, yellow-spotted toad, 64x64), made by
+  `tools/generate-jungle-mob-models.py`. Keep the humanoid six (forelegs `ArmL`/`ArmR`), the clips `idle`, `walk`, the
+  stalker's `run`, `crouch` and `pounce` (event `impact`), the spitter's `spit` (event `release`), `hurt`, `death`, `spawn`.
 - [ ] **Dragonfly, Crow and Deer** — `dragonfly.bbmodel`/`.png` (man-sized, 128x128 skin: green thorax, banded blue
   abdomen, red eyes, cutout wing cells), `crow.bbmodel`/`.png` (64x64, blue-black, cutout feather tips) and
   `deer.bbmodel`/`.png` (a spotted stag, 128x128). Made by `tools/generate-critter-models.py`. All three are wired in, and

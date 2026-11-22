@@ -238,6 +238,20 @@ internal sealed class AmbientEffects
             return;
         var eye = Camera.RenderEye;
         const float reach = ParticleConfig.FireParticleRadius * ParticleConfig.FireParticleRadius;
+        // A venom spitter's puddle breathes the same miasma, low over its disc
+        foreach (var (center, left, _) in _world.VenomPuddles)
+        {
+            if (Vector3.DistanceSquared(center, eye) > reach) continue;
+            var owed = ParticleConfig.MiasmaPerSecond * 0.5f * MathUtils.Clamp01(left / WildlifeConfig.SpitterPuddleSeconds) * deltaTime;
+            var puffs = (int)owed + (Random.Shared.NextSingle() < owed - (int)owed ? 1 : 0);
+            for (var n = 0; n < puffs; n++)
+            {
+                var angle = Random.Shared.NextSingle() * MathF.Tau;
+                var distance = WildlifeConfig.SpitterPuddleRadius * MathF.Sqrt(Random.Shared.NextSingle());
+                _fire.Puff(center + new Vector3(MathF.Cos(angle) * distance, 0.1f, MathF.Sin(angle) * distance), 1, 0f,
+                    FireParticleKind.Miasma);
+            }
+        }
         const float radius = WildlifeConfig.BloomBurstRadiusBlocks;
         for (var i = 0; i < _mobs.Count; i++)
         {

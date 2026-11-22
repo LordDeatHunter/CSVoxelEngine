@@ -254,6 +254,8 @@ tools/                                # asset generators: models, animation clip
   generate-critter-models.py          # deterministic dragonfly, crow and deer .bbmodels (their own bone sets around the
                                       #   humanoid six, clips) and skins with cutout texels, on the hell script's machinery;
                                       #   models only, no mob class yet; --check
+  generate-jungle-mob-models.py       # deterministic jungle stalker and venom spitter .bbmodels, clips and skins, on the
+                                      #   critter script's machinery; USER_TODO.md; --check
   generate-map-icons.py               # deterministic placeholder map icons (the pin arrow, the waystone, the battle tower) and the tower map item
   generate-quest-node-textures.py     # deterministic placeholder quest book node frames (circle, hex) and the check badge
   generate-forcefield-texture.py      # deterministic placeholder tower_forcefield tile (a faint honeycomb, only the fallback

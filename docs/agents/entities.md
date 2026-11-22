@@ -327,7 +327,7 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   pose `submerge` ends in and `emerge` starts from, so melt, travel and resurface chain without a pop), `slam_r`/`slam_l`
   and `sweep_r`/`sweep_l` (one arm, `impact`), `smash` (both fists, `impact`), `spit` (`release`), `hurt` (starts and
   ends at the identity) and `death` (melts into the puddle, which shrinks away; event `gone`). There is no `walk`.
-- **Corpse Bloom** (`CorpseBloom`, `corpse_bloom.json`, hp 45): the jungle's rooted poison plant, a wildlife species that never
+- **Corpse Bloom** (`CorpseBloom`, `corpse_bloom.json`, hp 90): the jungle's rooted poison plant, a wildlife species that never
   moves. Shut on its `closed` loop until a player is within `BloomWakeRangeBlocks` (it opens to `idle`, and shuts again
   `BloomCloseDelaySeconds` after the last one left; the open bit rides `Animal.Posture` so a mirror matches); with a clear
   line within `BloomTriggerRadiusBlocks` and off its cooldown it plays `spew`, and at `impact` a burst hits every target in
@@ -367,6 +367,22 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   owns one leg pair as children, `LegR<n>` and `LegL<n>` with a `...Lower`, shaped like a crawler leg (along X,
   the knee straight out from the hip) for `LegIk`; a clip-driven centipede plays `walk`, a traveling wave whose
   pairs step 0.14 of a cycle apart. Clips: `idle`, `walk`, `bite` with `impact`, `hurt` and `death`.
+- **The jungle at the tower's level (plans/PROGRESSION.md PR-11).** The centipede (hp 160, bite 16) and the corpse bloom
+  (hp 90, burst 6, a 12 s cloud) are retuned, and two predators join the jungle's spawn table (`WildlifeSpawnRules`):
+  - **Jungle Stalker** (`JungleStalker`, `jungle_stalker.json`, hp 120, `WildlifeConfig.Stalker*`): a big cat that hunts
+    whoever comes within its notice range. It creeps up with no health bar (`ShowsHealthbar` waits for `IsRevealed`:
+    hurt, or after its first pounce); within `StalkerPounceMinBlocks..StalkerPounceRangeBlocks` with a clear line it plays
+    `crouch` for `StalkerCrouchSeconds` (the tell), then leaps (`StalkerPounceSpeed`, `StalkerPounceLift`) on `pounce`
+    and the manager bills `StalkerPounceDamage` at its `impact` to whoever is in reach; then it runs off for
+    `StalkerRetreatSeconds` before it stalks again. Drops hides.
+  - **Venom Spitter** (`VenomSpitter`, `venom_spitter.json`, hp 80, immune to venom and poison, `WildlifeConfig.Spitter*`):
+    a poison toad that hops away inside `SpitterKeepAwayBlocks`, in past `SpitterSpitRangeBlocks`, and between them
+    spits (`spit`, at `release`) a venom glob (`WildlifeManager.Globs`, mob missiles drawn and mirrored like the rest)
+    that deals `SpitterGlobDamage` and venom on a hit; one that splats on the ground (`MobMissiles.Landings`) leaves a
+    puddle (`WildlifeManager.Puddles`, authoritative only) that envenoms whoever stands in it every pulse while it lasts,
+    and breathes the bloom's miasma (`AmbientEffects.UpdateBloomClouds`).
+  Both rigs and skins are placeholders from `tools/generate-jungle-mob-models.py` (on the critter generator), network
+  kinds 31 and 32 (protocol 81). `JunglePredatorTests`; `visual-examples/jungle-predators.json` (`VOXEL_TIME=147`).
 
 ### Wildlife
 

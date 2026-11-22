@@ -579,7 +579,8 @@ OpenGLTest/
                                #   hurt, then charges and gores; the dire boar is the same class oversized), FlyingAnimal
                                #   (lands, rests, takes off; posture for mirrors), Crow (flock pest: swoops, pecks, caws),
                                #   WildlifeCalls (one species' ambient call on a randomized timer, played when one is in earshot), WildlifeCallSet (the crow's caw and the boar and dire boar grunts),
-                               #   Dragonfly (waterside hunter: darts and bites),
+                               #   Dragonfly (waterside hunter: darts and bites), JungleStalker (hides, crouches, pounces,
+                               #   retreats), VenomSpitter (keeps its distance, spits venom globs),
                                #   Scorchback (Charred plated beast: hurt it curls into a ball that takes less, rolls, and lunges; only the lunge hurts),
                                #   CorpseBloom (rooted jungle ambusher: poison burst and a lingering cloud), Centipede (jungle hunter: its head crawls every surface on a CrawlDrive, bites with venom),
                                #   CentipedeRig (the model's joints front to back and their link lengths), CentipedeSpine (its body chain: the joints trail the head's path round turns and up walls),

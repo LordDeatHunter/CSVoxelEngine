@@ -39,6 +39,8 @@ public enum NetEntityKind : byte
     Shark = 28,
     Jellyfish = 29,
     Scorchback = 30,
+    JungleStalker = 31,
+    VenomSpitter = 32,
 
     // The crawlers sit clear of the animals' run, which grows with every new species
     Spider = 64,

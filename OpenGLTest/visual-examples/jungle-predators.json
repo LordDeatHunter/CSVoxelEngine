@@ -1,0 +1,27 @@
+{
+  // The jungle's new predators (plans/PROGRESSION.md PR-11): run with VOXEL_SCRIPT=visual-examples/jungle-predators.json
+  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/jungle-predators/.
+  // On wildlife.json's ground (the spawn op stands each on the terrain under it): a jungle stalker and a venom spitter
+  // ahead of a hovering camera ("pair", flying is immune, so they ignore it), then the flight ends and the player lands:
+  // the stalker creeps in, crouches ("crouch") and pounces ("pounce"), the spitter spits from its distance ("spit").
+  "steps": [
+    { "op": "teleport", "pos": [-43.5, 24, 62.5], "yaw": -90, "pitch": -28 },
+    { "op": "fly" },
+    { "op": "wait", "seconds": 5 },
+    { "op": "spawn", "entity": "jungle_stalker", "pos": [-45.5, 53.5] },
+    { "op": "spawn", "entity": "venom_spitter", "pos": [-39.5, 54.5] },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "pair", "hideHud": true },
+    { "op": "fly", "on": false },
+    { "op": "wait", "seconds": 2.0 },
+    { "op": "screenshot", "name": "stalk" },
+    { "op": "wait", "seconds": 0.7 },
+    { "op": "screenshot", "name": "crouch" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "pounce" },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "spit" },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "spit_b" }
+  ]
+}

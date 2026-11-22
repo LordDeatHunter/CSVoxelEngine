@@ -20,6 +20,8 @@ public enum WildlifeKind : byte
     Shark = 10,
     Jellyfish = 11,
     Scorchback = 12,
+    JungleStalker = 13,
+    VenomSpitter = 14,
 }
 
 /// <summary>
@@ -33,7 +35,7 @@ public static class WildlifeSpecies
     public static readonly string[] Names =
         [Deer.EntityName, Boar.EntityName, Boar.DireEntityName, Crow.EntityName, Dragonfly.EntityName,
          CorpseBloom.EntityName, Centipede.EntityName, Fish.CodName, Fish.SalmonName, Fish.TunaName, Shark.EntityName,
-         Jellyfish.EntityName, Scorchback.EntityName];
+         Jellyfish.EntityName, Scorchback.EntityName, JungleStalker.EntityName, VenomSpitter.EntityName];
 
     /// <summary>The species an entity name belongs to, or null for any other entity.</summary>
     public static WildlifeKind? KindOf(string name)
@@ -62,6 +64,8 @@ public static class WildlifeSpecies
         WildlifeKind.Shark => new Shark(type, position, spawnIn),
         WildlifeKind.Jellyfish => new Jellyfish(type, position, spawnIn),
         WildlifeKind.Scorchback => new Scorchback(type, position, spawnIn),
+        WildlifeKind.JungleStalker => new JungleStalker(type, position, spawnIn),
+        WildlifeKind.VenomSpitter => new VenomSpitter(type, position, spawnIn),
         _ => null,
     };
 
@@ -81,6 +85,8 @@ public static class WildlifeSpecies
             case WildlifeKind.Shark: Shark.ValidateContent(type); break;
             case WildlifeKind.Jellyfish: Jellyfish.ValidateContent(type); break;
             case WildlifeKind.Scorchback: Scorchback.ValidateContent(type); break;
+            case WildlifeKind.JungleStalker: JungleStalker.ValidateContent(type); break;
+            case WildlifeKind.VenomSpitter: VenomSpitter.ValidateContent(type); break;
         }
     }
 
@@ -99,6 +105,8 @@ public static class WildlifeSpecies
         WildlifeKind.Shark => WildlifeConfig.SharkHeight,
         WildlifeKind.Jellyfish => WildlifeConfig.JellyfishHeight,
         WildlifeKind.Scorchback => WildlifeConfig.ScorchbackHeight,
+        WildlifeKind.JungleStalker => WildlifeConfig.StalkerHeight,
+        WildlifeKind.VenomSpitter => WildlifeConfig.SpitterHeight,
         _ => 0f,
     };
 
@@ -123,6 +131,8 @@ public static class WildlifeSpecies
         WildlifeKind.Shark => WildlifeConfig.SharkHalfExtent,
         WildlifeKind.Jellyfish => WildlifeConfig.JellyfishHalfExtent,
         WildlifeKind.Scorchback => WildlifeConfig.ScorchbackHalfExtent,
+        WildlifeKind.JungleStalker => WildlifeConfig.StalkerHalfExtent,
+        WildlifeKind.VenomSpitter => WildlifeConfig.SpitterHalfExtent,
         _ => 0f,
     };
 }

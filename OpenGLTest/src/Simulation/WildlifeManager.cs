@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Content;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Interaction;
 using VoxelEngine.Particles;
@@ -92,6 +94,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
 
         SendThieves(drops);
         UpdateMobs(deltaTime, chunks, drops, targets, debris, WildlifeConfig.DespawnRadiusBlocks);
+        UpdateGlobs(deltaTime, chunks, targets);
         RallyFlocks(targets);
         TakeLoot(drops);
         UpdateSpawning(deltaTime, chunks, targets);
@@ -160,11 +163,59 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         }
     }
 
+    // The venom spitters' globs in flight, and the puddles the ones that splatted on the ground left (where, the
+    // seconds left, the seconds to the next pulse)
+    private readonly MobMissiles _globs = new();
+    private readonly List<(Vector3 Center, float Left, float Pulse)> _puddles = [];
+    private ushort _globItem;
+
+    /// <summary>The venom globs in flight; drawn and mirrored like every mob missile.</summary>
+    public IReadOnlyList<ThrownProjectile> Globs => _globs.Flying;
+
+    /// <summary>The venom puddles on the ground, for their looks.</summary>
+    public IReadOnlyList<(Vector3 Center, float Left, float Pulse)> Puddles => _puddles;
+
+    // The globs fly: a hit deals its damage and venom, a splat on the ground leaves a puddle; each puddle pulses venom
+    // onto whoever stands in it until it dries
+    private void UpdateGlobs(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets)
+    {
+        _globs.Update(deltaTime, chunks, targets);
+        foreach (var hit in _globs.Hits)
+        {
+            Hit(hit.Target, hit.Damage, hit.Position, 0f, 0f, null);
+            StatusEffects.Apply(hit.Target, Centipede.VenomEffect, 1f);
+        }
+        foreach (var landing in _globs.Landings)
+            _puddles.Add((landing, WildlifeConfig.SpitterPuddleSeconds, 0f));
+        for (var i = _puddles.Count - 1; i >= 0; i--)
+        {
+            var (center, left, pulse) = _puddles[i];
+            left -= deltaTime;
+            pulse -= deltaTime;
+            if (pulse <= 0f)
+            {
+                pulse += WildlifeConfig.SpitterPuddlePulseSeconds;
+                for (var t = 0; t < targets.Count; t++)
+                    if (!targets[t].IsImmune && MobTargets.InShockwave(center, targets[t].Eye,
+                            WildlifeConfig.SpitterPuddleRadius, WildlifeConfig.SpitterPuddleHeight))
+                        StatusEffects.Apply(targets[t], Centipede.VenomEffect, 0.5f);
+            }
+            if (left <= 0f) _puddles.RemoveAt(i);
+            else _puddles[i] = (center, left, pulse);
+        }
+    }
+
     // An attack (a gore, a swoop, a bite) lands on every non-immune target it still reaches at its clip's impact
     /// <inheritdoc />
     protected override void Attack(Animal mob, IReadOnlyList<IMobTarget> targets)
     {
         if (mob is CorpseBloom bloom) PoisonInCloud(bloom, targets);
+        if (mob is VenomSpitter spitter && spitter.TryTakeSpit(out var mouth, out var aim))
+        {
+            if (_globItem == 0) _globItem = ContentRegistry.RequireItem("slimeball").Id;
+            GoblinAim.TryLaunchVelocity(mouth, aim, WildlifeConfig.SpitterGlobSpeed, ThrownProjectile.Gravity, out var velocity);
+            _globs.Launch(_globItem, mouth, velocity, WildlifeConfig.SpitterGlobDamage);
+        }
         if (mob.IsRamming) Ram(mob, targets);
         if (!mob.TryTakeStrike()) return;
         for (var t = 0; t < targets.Count; t++)

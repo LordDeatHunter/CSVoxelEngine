@@ -253,11 +253,58 @@ public static class WildlifeConfig
     public const float BloomTriggerRadiusBlocks = 4f;
     public const float BloomBurstRadiusBlocks = 3.5f;
     public const float BloomBurstHeightBlocks = 2f;
-    public const int BloomBurstDamage = 3;
+    public const int BloomBurstDamage = 6;
     public const float BloomSpewCooldownSeconds = 6f;
-    public const float BloomCloudSeconds = 8f;
+    public const float BloomCloudSeconds = 12f;
     public const float BloomCloudPulseSeconds = 1f;
     public const float BloomCloseDelaySeconds = 4f;
+
+    // --- Jungle stalker (JungleStalker, plans/PROGRESSION.md PR-11) ---
+    // A big cat that hunts whoever comes within StalkerNoticeRangeBlocks: it creeps up hidden (no health bar until it
+    // is revealed: hurt, or after its first pounce), and from StalkerPounceMinBlocks..StalkerPounceRangeBlocks with a
+    // clear line crouches for StalkerCrouchSeconds (the tell), then leaps at StalkerPounceSpeed and strikes on landing
+    // for StalkerPounceDamage within StalkerStrikeReach, then backs off for StalkerRetreatSeconds before it stalks again.
+    public const float StalkerSpawnWeight = 1.6f;
+    public const float StalkerHeight = 1.3f;
+    public const float StalkerHalfExtent = 0.6f;
+    public const float StalkerShoveSpeed = 2f;
+    public const float StalkerWalkSpeed = 2.4f;
+    public const float StalkerRunSpeed = 6f;
+    public const float StalkerJumpSpeed = 8f;
+    public const float StalkerNoticeRangeBlocks = 16f;
+    public const float StalkerPounceRangeBlocks = 8f;
+    public const float StalkerPounceMinBlocks = 2.5f;
+    public const float StalkerCrouchSeconds = 0.6f;
+    public const float StalkerPounceSpeed = 11f;
+    public const float StalkerPounceLift = 5f;
+    public const float StalkerStrikeReach = 2.4f;
+    public const int StalkerPounceDamage = 24;
+    public const float StalkerKnockbackSpeed = 6f;
+    public const float StalkerKnockbackLift = 2f;
+    public const float StalkerRetreatSeconds = 3f;
+    public const float StalkerPounceCooldownSeconds = 5f;
+
+    // --- Venom spitter (VenomSpitter, plans/PROGRESSION.md PR-11) ---
+    // A poison toad that keeps its distance: closer than SpitterKeepAwayBlocks it hops away, farther than
+    // SpitterSpitRangeBlocks it hops in, and between them it spits a venom glob (SpitterGlobSpeed, SpitterGlobDamage and
+    // venom on a hit) every SpitterSpitCooldownSeconds. A glob that splats on the ground leaves a puddle that poisons
+    // whoever stands within SpitterPuddleRadius every SpitterPuddlePulseSeconds for SpitterPuddleSeconds.
+    public const float SpitterSpawnWeight = 2f;
+    public const float SpitterHeight = 0.8f;
+    public const float SpitterHalfExtent = 0.5f;
+    public const float SpitterShoveSpeed = 2.5f;
+    public const float SpitterWalkSpeed = 2.6f;
+    public const float SpitterJumpSpeed = 7f;
+    public const float SpitterNoticeRangeBlocks = 14f;
+    public const float SpitterKeepAwayBlocks = 5f;
+    public const float SpitterSpitRangeBlocks = 12f;
+    public const float SpitterSpitCooldownSeconds = 2.6f;
+    public const float SpitterGlobSpeed = 13f;
+    public const int SpitterGlobDamage = 10;
+    public const float SpitterPuddleRadius = 1.6f;
+    public const float SpitterPuddleHeight = 1.5f;
+    public const float SpitterPuddleSeconds = 6f;
+    public const float SpitterPuddlePulseSeconds = 1f;
 
     // --- Giant centipede (Centipede) ---
     // A long hunter: a player within CentipedeNoticeRangeBlocks is prey, run down at CentipedeWalkSpeed and bitten
@@ -270,7 +317,7 @@ public static class WildlifeConfig
     public const float CentipedeWalkSpeed = 3.6f;
     public const float CentipedeNoticeRangeBlocks = 14f;
     public const float CentipedeBiteReach = 1.8f;
-    public const int CentipedeBiteDamage = 9;
+    public const int CentipedeBiteDamage = 16;
     public const float CentipedeBiteCooldownSeconds = 1.8f;
     public const float CentipedeKnockbackSpeed = 4f;
     public const float CentipedeKnockbackLift = 1.5f;
