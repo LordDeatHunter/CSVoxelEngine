@@ -148,8 +148,7 @@ replaced entry from its `SPRITES` list with the replacement.
   `models/block/faucet.json` (a channel from the back of the cell to a spout turned down at its middle; keep the spout's
   underside at `CastingRenderer.FaucetSpoutY` and centered).
 - [ ] **Lead, silver and gold ores** — `blocks/galena_ore.png` (the coal tile's cobbles in lead gray),
-  `blocks/argentite_ore.png` (the hematite tile's specks in silver), `blocks/gold_ore.png` (the cassiterite tile's
-  specks in gold), and their chunk items `items/galena_ore.png`, `items/argentite_ore.png`, `items/gold_ore.png` and
+  `blocks/argentite_ore.png` (the hematite tile's specks in silver), and their chunk items `items/galena_ore.png`, `items/argentite_ore.png`, `items/gold_ore.png` and
   `items/crushed_lead.png`, `crushed_silver.png`, `crushed_gold.png` (tin's, recolored).
 - [ ] **Lead, silver and gold tools** — `items/<metal>_pickaxe.png`, `_axe.png`, `_sword.png` and their `_head` sprites
   for lead, silver and gold (tin's, the metal recolored, the haft kept).
@@ -216,8 +215,7 @@ fully opaque and tileable on both axes.
   furnace models: `kiln_soot.png` (the floor and inner walls of a flue, throat or chimney well), `kiln_daub.png` (the
   mud brick kiln's dome plaster), `bloomery_band.png` (the iron hoops round the bloomery's stack) and
   `alloy_band.png` (the copper course and the firemouth header of the alloy furnace): both straps repeat every 4
-  rows, because a 2-unit band samples whichever rows its height lands on. `ember_bed.png` is the glowing coals drawn
-  self-lit on a lit hearth, about half a block per tile.
+  rows, because a 2-unit band samples whichever rows its height lands on.
 - [ ] **Cloud block** — `cloud_block.png`. A soft white mottle whose alpha is about 0.7; keep the
   alpha, since it is drawn in the translucent pass.
 - [ ] **Slime block** — `slime_block.png`. Opaque, green gel in 4x4-texel cells with rims and
@@ -274,9 +272,8 @@ plinth and cap; both models are symmetric.
   with the same name). Opaque and tileable.
 - [ ] **Lily pad** — `lily_pad.png`. Cutout; the model crops the whole tile on top and a one-texel
   edge on the sides.
-- [ ] **Hollow log insides** — `hollow_oak_log_inner.png`, `hollow_oak_log_end.png`,
-  `hollow_spruce_log_inner.png`, `hollow_spruce_log_end.png`,
-  `hollow_stone_pine_log_inner.png`, `hollow_stone_pine_log_end.png`. The end tile's default UVs
+- [ ] **Hollow log ends** — `hollow_oak_log_end.png`, `hollow_spruce_log_end.png`,
+  `hollow_stone_pine_log_end.png`. The end tile's default UVs
   crop its outer 3/16 band, so keep a readable cross-section ring. The outside bark is the species'
   own log tile and is not listed here.
 
