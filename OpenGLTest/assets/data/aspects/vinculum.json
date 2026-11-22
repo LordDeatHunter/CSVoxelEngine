@@ -1,0 +1,19 @@
+{
+  // An aspect the Codex Arcana studies. "items" carry it (how many one study spends); "stages" teach
+  // spell parts once that many different items were studied.
+  "name": "Vinculum",
+  "description": "Bonds: what links one thing to the next.",
+  "color": [1.0, 0.85, 0.3],
+  "items": {
+    "item/spider_silk": 2,
+    "item/copper_ingot": 2,
+    "item/silver_ingot": 1,
+    "item/gold_ingot": 1,
+    "item/jellyfish_gel": 1,
+    "item/electrum_ingot": 1
+  },
+  "stages": [
+    { "studies": 2, "teaches": ["trigger/arc"] },
+    { "studies": 4, "teaches": ["trigger/fork"] }
+  ]
+}

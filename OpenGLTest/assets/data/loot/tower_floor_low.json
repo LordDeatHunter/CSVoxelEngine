@@ -32,9 +32,9 @@
       "chance": 0.1,
       "rolls": 1,
       "entries": [
-        { "item": "item/scroll_frost" },
-        { "item": "item/scroll_nature" },
-        { "item": "item/scroll_self" },
+        { "item": "item/cloud_shard" },
+        { "item": "item/acorn" },
+        { "item": "item/slimeball" },
         { "item": "item/mana_draught", "weight": 2 }
       ]
     }

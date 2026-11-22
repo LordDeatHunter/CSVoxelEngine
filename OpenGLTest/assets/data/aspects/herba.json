@@ -1,0 +1,18 @@
+{
+  // An aspect the Codex Arcana studies. "items" carry it (how many one study spends); "stages" teach
+  // spell parts once that many different items were studied.
+  "name": "Herba",
+  "description": "Growth: what sprouts, climbs and spreads.",
+  "color": [0.45, 0.85, 0.35],
+  "items": {
+    "item/acorn": 4,
+    "item/vine": 6,
+    "item/bark": 6,
+    "item/cotton": 4,
+    "item/kelp": 6,
+    "block/glow_mushroom": 2
+  },
+  "stages": [
+    { "studies": 2, "teaches": ["element/nature"] }
+  ]
+}

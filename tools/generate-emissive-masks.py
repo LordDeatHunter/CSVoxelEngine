@@ -184,7 +184,6 @@ MASKS = [
     ("items", "wisp_charm", warm(140)),
     ("items", "crystal_staff", bluish(40, 120)),
     ("items", "lava_bucket", warm(110, 90)),
-    ("items", "scroll_fire_projectile", fiery(170, 120)),
     ("items", "wooden_staff", bright(185)),
     ("entities", "magma_elemental", warm(150)),
     ("entities", "magmaborn", warm(130)),

@@ -1,0 +1,20 @@
+{
+  // An aspect the Codex Arcana studies. "items" carry it (how many one study spends); "stages" teach
+  // spell parts once that many different items were studied.
+  "name": "Motus",
+  "description": "Motion: what flies, strikes and reaches.",
+  "color": [0.9, 0.9, 0.7],
+  "items": {
+    "item/crow_feather": 2,
+    "item/flint": 6,
+    "item/dragonfly_wing": 2,
+    "item/cloud_shard": 1,
+    "item/boar_tusk": 1
+  },
+  "stages": [
+    { "studies": 1, "teaches": ["shape/projectile"] },
+    { "studies": 2, "teaches": ["modifier/range"] },
+    { "studies": 3, "teaches": ["shape/orb"] },
+    { "studies": 4, "teaches": ["shape/beam"] }
+  ]
+}

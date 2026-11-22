@@ -302,6 +302,7 @@ OpenGLTest/
         MoltenMaterialDefinition.cs # a molten metal: id, tile, tint
         RecipeDefinition.cs    # JSON shape of assets/data/recipes/<name>.json
         SpellPartDefinition.cs # JSON shape of assets/data/spell/<kind>/<name>.json
+        AspectDefinition.cs, AspectStageDefinition.cs # JSON shape of assets/data/aspects/<name>.json and one of its stages
         StatusEffectDefinition.cs # JSON shape of assets/data/effects/<name>.json
         IFileNamedDefinition.cs # a definition whose id is its file name (a quest, a quest book label)
         QuestDefinition.cs     # JSON shape of assets/data/quests/<id>.json, one quest (its id is the file name)
@@ -355,6 +356,10 @@ OpenGLTest/
         TreeWoodShape.cs       # the one tree_wood shape rule: which cells connect (parent
                                #   edges, never detached wood), node and tube hitboxes,
                                #   body overlap and the beveled pixel-rim boxes (RimBoxes)
+      Aspects/                 # the aspects the codex studies: the compiled aspect, loader and registry
+        Aspect.cs, AspectItem.cs, AspectStage.cs # one aspect: its items (count per study), stages, Studies/IsMastered
+        AspectLoader.cs        # data/aspects/*.json -> aspects; ReadAspects and Compile are pure (tests)
+        AspectRegistry.cs      # every aspect by name and the aspects an item carries, published once
       Spells/                  # spell parts, recipes and designs (MG-2): kinds, the compiled part, its registry and
                                #   loader, the recipe and design compile
         SpellPartKind.cs, SpellPart.cs  # element/shape/modifier/trigger/reagent; one compiled part keyed <kind>/<name>

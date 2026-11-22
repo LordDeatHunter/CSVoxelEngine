@@ -16,6 +16,6 @@
       ]
     },
     { "rolls": 1, "entries": [ { "item": "item/mana_draught", "count": { "min": 1, "max": 2 } } ] },
-    { "chance": 0.5, "rolls": 1, "entries": [ { "item": "item/scroll_modifiers" } ] }
+    { "chance": 0.5, "rolls": 1, "entries": [ { "item": "block/crystal_block" } ] }
   ]
 }

@@ -39,24 +39,6 @@ public sealed class ServerPlayerTests : IDisposable
     private static ushort Stone => ContentRegistry.RequireBlock("stone").Id;
 
     [Fact]
-    public void ANewcomerGetsTheHintScrollAndAReturningPlayerDoesNot()
-    {
-        var newcomer = new ServerPlayer(1, "Alice", Vector3.Zero);
-        Assert.False(newcomer.Restore(null, allowCreative: false));
-        var scroll = Assert.IsType<LearnPartsItem>(newcomer.Inventory.HeldItem);
-        Assert.Equal(1, newcomer.Inventory.CountFor(scroll.Id));
-
-        // The scroll read: its parts are known and the scroll is gone, so the save holds neither scroll
-        newcomer.Inventory.LearnParts(scroll.Teaches);
-        newcomer.Inventory.ConsumeSelected();
-        var back = new ServerPlayer(2, "Alice", Vector3.Zero);
-        back.Restore(newcomer.Capture(), allowCreative: false);
-
-        Assert.Equal(0, back.Inventory.CountFor(scroll.Id));
-        Assert.All(scroll.Teaches, k => Assert.True(back.Inventory.KnowsPart(k)));
-    }
-
-    [Fact]
     public void APlayerComesBackWithItsInventoryPoseAndDiscoveredWaystones()
     {
         var store = new ChunkSaveStore(_dir);

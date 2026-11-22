@@ -1,0 +1,10 @@
+{
+  // The Codex Arcana: leather covers, cotton pages, a crow's quill.
+  "result": "item/codex_arcana",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/leather", "count": 2 },
+    { "item": "item/cotton", "count": 4 },
+    { "item": "item/crow_feather", "count": 1 }
+  ]
+}

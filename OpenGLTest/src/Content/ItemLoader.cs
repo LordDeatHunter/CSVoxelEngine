@@ -40,14 +40,13 @@ internal static class ItemLoader
                 "heal" => ItemUseAction.Heal,
                 "grow_tree" => ItemUseAction.GrowTree,
                 "plant_tree" => ItemUseAction.PlantTree,
-                "learn_parts" => ItemUseAction.LearnParts,
+                "open_codex" => ItemUseAction.OpenCodex,
                 "restore_mana" => ItemUseAction.RestoreMana,
                 "summon" => ItemUseAction.Summon,
                 "mark_tower" => ItemUseAction.MarkTower,
                 _ => throw new InvalidOperationException(
-                    $"Item '{path}' has unknown use.action '{use.Action}'; expected pickup_fluid, place_fluid, place_stack, place_ingot, ignite_campfire, heal, grow_tree, plant_tree, learn_parts, restore_mana, summon or mark_tower."),
+                    $"Item '{path}' has unknown use.action '{use.Action}'; expected pickup_fluid, place_fluid, place_stack, place_ingot, ignite_campfire, heal, grow_tree, plant_tree, open_codex, restore_mana, summon or mark_tower."),
             };
-            var teaches = ParseTeaches(definition, action, path);
             var restoresMana = ParseRestoresMana(definition, action, path);
             var heals = ParseHeals(definition, action, path);
 
@@ -210,7 +209,6 @@ internal static class ItemLoader
                 StaffStages: staff?.Stages ?? 1,
                 StaffReagents: staff?.Reagents ?? 0,
                 StaffTags: staff?.Tags,
-                Teaches: teaches,
                 RestoresMana: restoresMana,
                 Heals: heals,
                 Rarity: rarity,
@@ -486,37 +484,6 @@ internal static class ItemLoader
     }
 
     /// <summary>
-    /// The <c>teaches</c> list, trimmed, or null when the item has none. Checks the shape only: spell
-    /// parts load after items, so each key is matched against them in <see cref="ValidateLearnParts"/>.
-    /// The list belongs to, and is required by, <c>use.action: "learn_parts"</c>.
-    /// </summary>
-    internal static string[]? ParseTeaches(ItemDefinition definition, ItemUseAction action, string path)
-    {
-        var teaches = definition.Teaches;
-        if (action != ItemUseAction.LearnParts)
-        {
-            if (teaches != null)
-                throw new InvalidOperationException($"Item '{path}' has teaches but its use.action is not learn_parts.");
-            return null;
-        }
-        if (teaches is not { Length: > 0 })
-            throw new InvalidOperationException(
-                $"Item '{path}' has use.action 'learn_parts' without teaches: list the spell part keys (<kind>/<name>) it teaches.");
-
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        var keys = new string[teaches.Length];
-        for (var i = 0; i < teaches.Length; i++)
-        {
-            if (string.IsNullOrWhiteSpace(teaches[i]))
-                throw new InvalidOperationException($"Item '{path}' has a blank entry in teaches.");
-            keys[i] = teaches[i].Trim();
-            if (!seen.Add(keys[i]))
-                throw new InvalidOperationException($"Item '{path}' teaches '{keys[i]}' twice.");
-        }
-        return keys;
-    }
-
-    /// <summary>
     /// The <c>restoresMana</c> share, 0 when the item has none. It belongs to, and is required by,
     /// <c>use.action: "restore_mana"</c>, and must lie in (0, 1].
     /// </summary>
@@ -680,8 +647,8 @@ internal static class ItemLoader
                 case ItemUseAction.PlantTree:
                     ValidatePlantTree(item, path);
                     break;
-                case ItemUseAction.LearnParts:
-                    ValidateLearnParts(item, path);
+                case ItemUseAction.OpenCodex:
+                    ValidateHeal(item, path, "open_codex");
                     break;
                 case ItemUseAction.Summon:
                     ValidateSummon(item, path);
@@ -749,7 +716,7 @@ internal static class ItemLoader
                 $"Item '{path}' has use.action 'ignite_campfire' without durability: ignite items must declare uses before breaking.");
     }
 
-    // A self-restoring use (heal, restore_mana) spends from its stack and targets nobody
+    // A use that needs no target (heal, restore_mana, open_codex) never morphs and names no fluid or block
     private static void ValidateHeal(Item item, string path, string action)
     {
         if (item.UseResultId != 0)
@@ -758,27 +725,6 @@ internal static class ItemLoader
         if (item.UseFluidId != 0 || item.UseBlockId != 0)
             throw new InvalidOperationException(
                 $"Item '{path}' has use.action '{action}' with a use.fluid or use.block: it targets nobody.");
-    }
-
-    /// <summary>
-    /// A scroll spends from its stack and targets nobody, and every key it teaches must name a loaded
-    /// spell part (they load after items and blocks, before this check).
-    /// </summary>
-    internal static void ValidateLearnParts(Item item, string path)
-    {
-        if (item.UseResultId != 0)
-            throw new InvalidOperationException(
-                $"Item '{path}' has use.action 'learn_parts' with a use.result: a scroll spends from its stack, it never morphs.");
-        if (item.UseFluidId != 0 || item.UseBlockId != 0)
-            throw new InvalidOperationException(
-                $"Item '{path}' has use.action 'learn_parts' with a use.fluid or use.block: a scroll targets nobody.");
-        if (item is not LearnPartsItem scroll)
-            throw new InvalidOperationException(
-                $"Item '{path}' has use.action 'learn_parts' but is not built as a scroll (a staff or a crucible cannot teach).");
-        foreach (var key in scroll.Teaches)
-            if (SpellPartRegistry.TryGetByKey(key) == null)
-                throw new InvalidOperationException(
-                    $"Item '{path}' teaches '{key}', which is not a spell part key (<kind>/<name>).");
     }
 
     private static void ValidateGrowTree(Item item, string path)

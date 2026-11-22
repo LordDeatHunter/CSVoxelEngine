@@ -86,9 +86,6 @@ public static class ItemTooltip
             AddCrucibleLines(lines, item.CrucibleCapacityMl, stack?.Get<CrucibleComponent>() ?? default);
         if (item is StaffItem staff)
             lines.Add($"Staff tier {staff.Tier}   {stack?.Get<StaffComponent>().BoundCount ?? 0}/{staff.Slots} spells");
-        if (item is LearnPartsItem scroll && scroll.Teaches.Count > 0)
-            lines.Add("Teaches: " + string.Join(" + ",
-                scroll.Teaches.Select(k => SpellPartRegistry.TryGetByKey(k)?.DisplayName ?? k)));
         if (item is RestoreManaItem draught)
             lines.Add($"Restores {draught.Restores:P0} mana");
         if (item is GearItem gear)

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Content;
 
@@ -26,6 +27,16 @@ internal static class ContentFiles
         // Bare names try blocks first, so a name both a block and an item own resolves to the
         // block; an item/ prefix reaches the item
         return ContentRegistry.BlockIds.TryGetValue(name, out id) || ContentRegistry.ItemIds.TryGetValue(name, out id);
+    }
+
+    /// <summary>
+    /// <see cref="TryResolve"/> for an item a rule spends by count (a reagent, a codex study): null for an unknown
+    /// name, air, or a tool or gear instance, which no stackable pool holds.
+    /// </summary>
+    internal static ushort? ResolveStackable(string name)
+    {
+        if (!TryResolve(name, out var id) || id == BlockType.Air) return null;
+        return Inventory.CategoryOf(id) is InventoryCategory.Tools or InventoryCategory.Gear ? null : id;
     }
 
     internal static List<(string Name, string Path)> JsonFilesIn(string folder)

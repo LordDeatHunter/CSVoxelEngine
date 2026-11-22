@@ -130,7 +130,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   compact tree descriptor/material/template/coverage foundation and live integration facts; the build-cost probe
   Magic/                       # the cast rules, pacing and held-staff lookup, the spell effects (bolt flight,
                                #   impact rules, the element impacts on a server world), the stages (beam, aura,
-                               #   burst, chain, payload, the hit budget), the sparks, the cast
+                               #   burst, chain, payload, the hit budget), reagent costs, the codex study rule, the sparks, the cast
                                #   feedback and a client's preview bolt; its own helper StaffFixture
   Map/                         # the map's layer rule and switch hold, the column scan (plants seen through, fluid depth, unexplored,
                                #   cave rock, relief), the tracker (rescans on a remesh, keeps an explored tile, drops a left cave
@@ -299,6 +299,7 @@ tools/                                # asset generators: models, animation clip
                                       #   USER_TODO.md; --check
   generate-volcano-waystone-textures.py # the volcanic waystone's tiles, recolored from the committed deep waystone's (read
                                       #   only) onto two four-color ramps; USER_TODO.md; --check
+  generate-codex-sprite.py            # deterministic placeholder sprite of the Codex Arcana
   generate-goggles-sprite.py          # deterministic placeholder sprite of the goggles
   generate-fire-wisp-sprites.py       # deterministic placeholder sprites of the firebolt, the wisp ember and the wisp charm; --check
   paint-fire-mob-skins.py             # repaints the skins embedded in fire_salamander.bbmodel and fire_wisp.bbmodel in place (placeholder art, colored from each texel's place on the model); --check

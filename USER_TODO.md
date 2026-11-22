@@ -80,9 +80,9 @@ body wears.
   `tools/generate-leather-sprites.py`: replace them by editing that generator (or remove it in the same change), or a
   re-run puts the placeholders back. The fleshing beam, leather table and tanning vat models
   (`models/block/fleshing_beam.json`, `leather_table.json`, `tanning_vat.json`) are plain boxes wearing the oak tiles.
-- [ ] **Teaching scrolls** — `scroll_fire_projectile.png`, `scroll_frost.png`,
-  `scroll_modifiers.png`, `scroll_nature.png`, `scroll_self.png`. Keep them readable at hotbar
-  size and distinct from one another.
+- [ ] **Codex Arcana** — `codex_arcana.png`, a closed leather book with a rune circle on its cover
+  (`tools/generate-codex-sprite.py`: replace it by editing that generator, or remove the generator in the
+  same change, or a re-run puts the placeholder back).
 
 ### Tools and weapons
 
@@ -340,7 +340,7 @@ crystal leaves); how strongly each glows is the block's `emissive` JSON.
   surface, hell, sky, underground and volcano waystones.
 - [ ] **Item masks** — under `OpenGLTest/assets/textures/items_emissive/`, laid out like the sprite:
   `ember_heart.png`, `ember_shard.png`, `ember_charm.png`, `fire_charm.png` (the flames, not the gold),
-  `crystal_staff.png`, `wooden_staff.png` (the heads), `lava_bucket.png`, `scroll_fire_projectile.png` (the seal).
+  `crystal_staff.png`, `wooden_staff.png` (the heads), `lava_bucket.png`.
 - [ ] **Entity masks** — under `OpenGLTest/assets/textures/entities_emissive/`, the size of the model's skin
   (an entity's mask is required, so a removed mask means removing its `emissive` too; repaint it whenever the
   skin is repainted): `magma_elemental`, `magmaborn`, `ashcaller`, `cinder_knight`, `cinderwitch`, `scorchback`,

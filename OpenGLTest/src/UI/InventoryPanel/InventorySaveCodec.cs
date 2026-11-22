@@ -72,6 +72,7 @@ public static class InventorySaveCodec
             Known = ExportKnown(inventory),
             // Always a list, empty or not: null is reserved for a save from before known parts
             KnownParts = inventory.KnownParts.OrderBy(k => k, StringComparer.Ordinal).ToList(),
+            Studied = ExportStudied(inventory),
             Equipped = inventory.Equipment.Slots.Any(s => s != 0) ? inventory.Equipment.Slots.ToList() : null,
             Waystones = inventory.Waystones.Entries
                 .Select(e => new PlayerSaveData.DiscoveredWaystoneData { Cell = [e.X, e.Y, e.Z], Name = e.Name })
@@ -168,6 +169,17 @@ public static class InventorySaveCodec
     }
 
     // The obtained set as save names, for Export
+    // Null rather than an empty list, so a player who never opened the codex saves no field
+    private static List<string>? ExportStudied(Inventory inventory)
+    {
+        if (inventory.StudiedItems.Count == 0) return null;
+        var names = new List<string>(inventory.StudiedItems.Count);
+        foreach (var id in inventory.StudiedItems)
+            if (SaveNames.NameOf(id) is { } name) names.Add(name);
+        names.Sort(StringComparer.Ordinal);
+        return names;
+    }
+
     private static List<string> ExportKnown(Inventory inventory)
     {
         var names = new List<string>(inventory.Known.Count);
@@ -206,6 +218,13 @@ public static class InventorySaveCodec
                 else dropped.Add($"spell part {key}");
             }
         inventory.ReplaceKnownParts(knownParts);
+
+        // The studied items: the saved names this run still has
+        var studied = new List<ushort>();
+        if (data.Studied != null)
+            foreach (var name in data.Studied)
+                if (name != null && SaveNames.TryResolve(name, out var item)) studied.Add(item);
+        inventory.ReplaceStudied(studied);
         inventory.Waystones.Replace(ImportWaystones(data.Waystones, dropped));
         inventory.TowerMarks.Replace((data.TowerMarks ?? []).Where(t => t is { Length: 2 }).Select(t => (t[0], t[1])));
 

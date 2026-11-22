@@ -1,0 +1,20 @@
+{
+  // An aspect the Codex Arcana studies. "items" carry it (how many one study spends); "stages" teach
+  // spell parts once that many different items were studied.
+  "name": "Potentia",
+  "description": "Power: what breaks, bursts and widens.",
+  "color": [0.85, 0.45, 0.95],
+  "items": {
+    "block/crystal_block": 2,
+    "item/boar_tusk": 1,
+    "item/shark_tooth": 1,
+    "item/scorpion_stinger": 1,
+    "item/sandworm_fang": 1,
+    "item/vulcanite_shard": 2
+  },
+  "stages": [
+    { "studies": 1, "teaches": ["modifier/power"] },
+    { "studies": 2, "teaches": ["trigger/burst"] },
+    { "studies": 3, "teaches": ["modifier/expanse"] }
+  ]
+}

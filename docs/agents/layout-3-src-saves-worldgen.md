@@ -692,7 +692,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
   assets/data/recipes/forge/<out>.json # an anvil recipe: input + inputCount stacked on the anvil -> result + count
   assets/data/recipes/scrape/<out>.json # a fleshing beam recipe (the same schema): a raw hide -> a salted hide, collectWith salt
   assets/data/recipes/cut/<out>.json   # a leather table recipe (the same schema): leather -> a piece of the leather set
-  assets/data/spell/<kind>/<name>.json # spell parts by kind (element, shape, modifier, trigger): cost share,
+  assets/data/aspects/<name>.json      # the aspects the codex studies: the items that carry one and the spell
+                                      #   parts each stage of study teaches
+  assets/data/spell/<kind>/<name>.json # spell parts by kind (element, shape, modifier, trigger, reagent): cost share,
                                       #   complexity, tags, modifier factors, an element's status `effect`
   assets/data/effects/<name>.json     # status effects (burning, frostburn): duration, damage over time, speed
                                       #   factors, block actions, tint, particle, HUD icon, death phrase

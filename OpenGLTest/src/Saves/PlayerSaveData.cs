@@ -79,6 +79,10 @@ public sealed class PlayerSaveData
         /// from one who simply knows none.</summary>
         public List<string>? KnownParts { get; set; }
 
+        /// <summary>The items this player has studied in the codex, by save name (<see cref="SaveNames"/>).
+        /// Absent, as in a save written before the codex existed, reads as none.</summary>
+        public List<string>? Studied { get; set; }
+
         /// <summary>The worn gear: one instance id per equipment slot (armor slots first, then accessories),
         /// 0 for an empty slot. The gear instances themselves are in <see cref="Tools"/>. Null in a save from
         /// before equipment existed.</summary>

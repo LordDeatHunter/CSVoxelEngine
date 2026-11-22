@@ -518,9 +518,7 @@ public sealed class ServerPlayer : IMobTarget
     /// <summary>
     /// Applies a saved player file: the pose when it has one, the inventory, health and mana (through
     /// <see cref="SavedPlayerPools.Apply"/>, known parts before mana), the respawn eye, and the modes only as far as <paramref name="allowCreative"/> lets this server grant them.
-    /// A newcomer (no file, or one saved before spell parts could be learned) gets the
-    /// <see cref="StarterKit"/>. Returns whether a position was restored, so the caller can spawn the
-    /// player where they left.
+    /// Returns whether a position was restored, so the caller can spawn the player where they left.
     /// </summary>
     public bool Restore(PlayerSaveData? saved, bool allowCreative)
     {
@@ -528,8 +526,6 @@ public sealed class ServerPlayer : IMobTarget
             SavedPlayerPools.Apply(saved, Inventory, Status);
         if (saved?.Quests != null)
             Quests.Import(saved.Quests);
-        if (StarterKit.NeededBy(saved))
-            StarterKit.GiveTo(Inventory);
         Quests.Bind(Inventory);
         if (saved == null)
             return false;

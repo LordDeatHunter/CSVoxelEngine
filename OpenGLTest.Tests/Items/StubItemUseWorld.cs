@@ -39,7 +39,6 @@ internal sealed class StubItemUseWorld : IItemUseWorld
 
     public bool RestoreMana(float share) => Mana.TryRestore(share);
 
-    public bool LearnParts(IReadOnlyList<string> keys) => Inventory.LearnParts(keys);
 
     /// <summary>A fixed chance roll, or null for a real random one.</summary>
     public float? FixedRoll { get; set; }

@@ -1,0 +1,18 @@
+{
+  // An aspect the Codex Arcana studies. "items" carry it (how many one study spends); "stages" teach
+  // spell parts once that many different items were studied.
+  "name": "Ignis",
+  "description": "Fire: what burns, glows and consumes.",
+  "color": [1.0, 0.45, 0.15],
+  "items": {
+    "item/coal": 8,
+    "item/ash": 8,
+    "item/ember_shard": 2,
+    "item/wisp_ember": 1,
+    "block/magma_block": 4,
+    "item/ember_heart": 1
+  },
+  "stages": [
+    { "studies": 2, "teaches": ["element/fire"] }
+  ]
+}

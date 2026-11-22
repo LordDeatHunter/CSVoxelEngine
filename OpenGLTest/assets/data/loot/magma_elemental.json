@@ -29,7 +29,7 @@
       "rolls": 1,
       "chance": 0.6,
       "entries": [
-        { "item": "item/scroll_modifiers", "weight": 1 },
+        { "item": "block/crystal_block", "weight": 1 },
         { "item": "item/mana_draught", "weight": 2, "count": { "min": 2, "max": 3 } }
       ]
     }

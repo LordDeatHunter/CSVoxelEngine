@@ -48,6 +48,27 @@ public sealed class InventorySaveTests
     }
 
     [Fact]
+    public void StudiedItemsRoundTripByNameAndAnUnknownOneIsDropped()
+    {
+        var a = Inventory.Empty();
+        foreach (var item in VoxelEngine.Content.Aspects.AspectRegistry.All.SelectMany(x => x.Items).Take(3))
+            a.MarkStudied(item.Id);
+        Assert.NotEmpty(a.StudiedItems);
+        var data = a.Export();
+        data.Studied!.Add("item/no_such_item");
+
+        var b = Inventory.Empty();
+        var raised = 0;
+        b.Studied += _ => raised++;
+        b.Import(data);
+
+        Assert.True(a.StudiedItems.SetEquals(b.StudiedItems));
+        // A restore is not a study: nothing is announced
+        Assert.Equal(0, raised);
+        Assert.Null(Inventory.Empty().Export().Studied);
+    }
+
+    [Fact]
     public void AnUnknownSpellPartKeyIsDroppedAndTheRestKept()
     {
         var a = Inventory.Empty();

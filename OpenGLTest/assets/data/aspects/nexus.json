@@ -1,0 +1,17 @@
+{
+  // An aspect the Codex Arcana studies. "items" carry it (how many one study spends); "stages" teach
+  // spell parts once that many different items were studied.
+  "name": "Nexus",
+  "description": "Joining: one spell carried inside another.",
+  "color": [0.6, 0.95, 0.9],
+  "items": {
+    "block/crystal_block": 2,
+    "block/ember_crystal": 1,
+    "item/ember_heart": 1,
+    "item/refined_vulcanite": 1,
+    "item/magmasteel_ingot": 1
+  },
+  "stages": [
+    { "studies": 3, "teaches": ["trigger/conduit"] }
+  ]
+}

@@ -90,7 +90,6 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   one BlockItem per placeable block
       ShrapnelProfile.cs       # GL-free one hit's bone-shrapnel payload and the rule that resolves it from the
                                #   held weapon and the worn bone_shrapnel ability
-      LearnPartsItem.cs        # a teaching scroll (learn_parts): teaches its parts, spent once, refused when nothing is new
       RestoreManaItem.cs       # a mana draught (restore_mana): refills a share of the pool, spent once, refused at a full pool
       ItemUseResult.cs         # outcome of Item.OnUse: did the use take effect, what
                                #   the tool morphs into, and whether the player punches
@@ -99,7 +98,6 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       PlainItem.cs             # a plain pickup: no right-click behavior (vine, branch, compass)
       PlantTreeItem.cs         # plants a sapling of the item's Item.UseTreeName species
                                #   on the aimed ground (an acorn on dirt or grass)
-      StarterKit.cs            # the hint scroll a new survival player (and a server newcomer) starts with
       TowerMapItem.cs          # the tower map: marks the nearest battle tower the player has neither marked nor conquered, spending one
       SummonItem.cs            # the summon item (a dragonfly wing for the sandworm): wakes the boss use.entity names at the aimed cell, desert sand only
       StaffBinding.cs          # GL-free staff slot rules: bind a recipe valid against the staff's tags, clear,
@@ -171,10 +169,13 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       CastRules.cs             # the pure cast judgement: held staff, selected bound slot, valid recipe, pacing,
                                #   then mana spent (or, for a client's prediction, only checked)
       CastVerdict.cs           # why a cast was refused, or Cast
+      CodexStudy.cs            # GL-free: the one study rule (a codex, an unstudied aspect item, enough of it):
+                               #   spends it, records it, teaches every stage its aspects reach
+      CodexVerdict.cs          # why a study was refused, or Study
       HeldStaff.cs             # the held staff's stack, its selected slot, and the select/cycle/bind/clear that write it
                                #   (the spell table's prediction and the server's inventory rules share TryBind/TryClear)
       KnownSpellParts.cs       # the one known-part rule (creative, or Inventory.KnowsPart) the spell builder, the client
-                               #   prediction and the server share; Learn (a scroll) and SizeMana (the pool max follows
+                               #   prediction and the server share; Learn (a codex study) and SizeMana (the pool max follows
                                #   the owned known count)
       ReagentCost.cs           # GL-free: the reagent items a bind owes (only those new to the slot), CanPay and Pay
       SpellBoltPreview.cs      # GL-free: a casting client's own cosmetic bolts (SpellProjectile's flight and stop

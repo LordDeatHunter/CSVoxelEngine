@@ -61,11 +61,10 @@ public enum ItemUseAction
     PlantTree,
 
     /// <summary>
-    /// Teaches the spell parts in the item's <c>teaches</c> list to the player the use runs for (a
-    /// scroll, <see cref="LearnPartsItem"/>), spending one unit. Refused, and not spent, when every
-    /// part is already known.
+    /// Opens the codex on the local player's screen (the Codex Arcana), where items are studied for their
+    /// aspects (<see cref="VoxelEngine.Magic.CodexStudy"/>). The click itself changes nothing and spends nothing.
     /// </summary>
-    LearnParts,
+    OpenCodex,
 
     /// <summary>
     /// Restores the item's <c>restoresMana</c> share of the mana pool to the player the use runs for (a

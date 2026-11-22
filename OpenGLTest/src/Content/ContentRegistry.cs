@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using VoxelEngine.Audio;
+using VoxelEngine.Content.Aspects;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Loot;
@@ -149,6 +150,7 @@ public static class ContentRegistry
         TreeSpeciesLoader.LoadTreeSpecies(Path.Combine(assetsRoot, "data", "trees"));
         StatusEffectLoader.LoadEffects(Path.Combine(assetsRoot, "data", "effects"));
         SpellPartLoader.LoadSpellParts(Path.Combine(assetsRoot, "data", "spell"));
+        AspectLoader.LoadAspects(Path.Combine(assetsRoot, "data", "aspects"));
         ItemLoader.ValidateItemUses(itemFiles);
         ItemLoader.ValidateGear();
         EntityLoader.ValidateImmunities();
@@ -570,6 +572,7 @@ public static class ContentRegistry
         ChestModel.Reset();
         TreeSpeciesRegistry.Reset();
         SpellPartRegistry.Reset();
+        AspectRegistry.Reset();
         StatusEffectRegistry.Reset();
         QuestRegistry.Reset();
 

@@ -1,0 +1,17 @@
+{
+  // An aspect the Codex Arcana studies. "items" carry it (how many one study spends); "stages" teach
+  // spell parts once that many different items were studied.
+  "name": "Gelum",
+  "description": "Frost: what chills, stills and preserves.",
+  "color": [0.55, 0.8, 1.0],
+  "items": {
+    "item/snow": 8,
+    "block/ice": 4,
+    "item/salt": 6,
+    "item/jellyfish_gel": 1,
+    "item/cloud_shard": 1
+  },
+  "stages": [
+    { "studies": 2, "teaches": ["element/frost"] }
+  ]
+}

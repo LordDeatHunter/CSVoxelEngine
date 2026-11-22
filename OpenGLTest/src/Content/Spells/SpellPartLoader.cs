@@ -95,7 +95,7 @@ internal static class SpellPartLoader
     /// <see cref="StatusEffectRegistry.Contains"/> (effects load before spell parts); an element's <c>plant</c>
     /// must be found by <paramref name="speciesExists"/>, which defaults to <see cref="TreeSpeciesRegistry.TryGet"/>
     /// (tree species load before them too); a reagent's <c>item</c> by <paramref name="itemId"/>, which defaults
-    /// to <see cref="ContentFiles.TryResolve"/> (blocks and items load first). A reagent may leave out
+    /// to <see cref="ContentFiles.ResolveStackable"/> (blocks and items load first; a tool or gear is refused). A reagent may leave out
     /// <c>costShare</c> and <c>complexity</c> (0) and carries no tags.
     /// </summary>
     internal static SpellPart Compile(SpellPartKind kind, string name, SpellPartDefinition definition, string path,
@@ -115,7 +115,7 @@ internal static class SpellPartLoader
 
         var tags = CheckTags(reagent, definition.Tags, path);
         var (item, itemCount) = CheckItem(reagent, definition.Item, definition.Count, path,
-            itemId ?? (itemName => ContentFiles.TryResolve(itemName, out var id) ? id : null));
+            itemId ?? ContentFiles.ResolveStackable);
 
         var damageFactor = CheckFactor(kind, definition.DamageFactor, "damageFactor", path);
         var rangeFactor = CheckFactor(kind, definition.RangeFactor, "rangeFactor", path);
@@ -175,8 +175,8 @@ internal static class SpellPartLoader
             if (item == null && count == null) return (0, 0);
             throw new InvalidOperationException($"Spell part '{path}' sets item or count, which only a reagent may carry.");
         }
-        if (string.IsNullOrWhiteSpace(item) || itemId(item) is not { } id || id == BlockType.Air)
-            throw new InvalidOperationException($"Spell part '{path}' names item '{item}', which is not a known item or block.");
+        if (string.IsNullOrWhiteSpace(item) || itemId(item) is not { } id)
+            throw new InvalidOperationException($"Spell part '{path}' names item '{item}', which is not a known stackable item or block.");
         var spent = count ?? 1;
         if (spent < 1)
             throw new InvalidOperationException($"Spell part '{path}' has count {count}; expected 1 or more.");

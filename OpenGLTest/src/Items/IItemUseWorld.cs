@@ -125,10 +125,6 @@ public interface IItemUseWorld
     /// mana draught); false at a full pool, so the use is never spent for nothing.</summary>
     bool RestoreMana(float share);
 
-    /// <summary>Teaches the spell part <paramref name="keys"/> to the player the use runs for (a scroll);
-    /// false when every one is already known, so the scroll is never spent for nothing.</summary>
-    bool LearnParts(IReadOnlyList<string> keys);
-
     /// <summary>
     /// Grows the tree the targeted cell belongs to (ash on a trunk or a canopy) by a few pulses
     /// (<see cref="SimulationConfig.AshGrowthPulses"/>), through the same reactive growth

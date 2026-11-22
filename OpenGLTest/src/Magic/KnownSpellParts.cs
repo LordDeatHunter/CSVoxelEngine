@@ -10,8 +10,8 @@ namespace VoxelEngine.Magic;
 /// <see cref="Networking.ServerSide.InventoryIntentRules"/> share: creative knows every part, a reagent is
 /// never learned (holding its item is what it takes, <see cref="ReagentCost"/>), otherwise the inventory's
 /// learned, saved set decides (<see cref="Inventory.KnowsPart"/>). Every change to that
-/// set goes through <see cref="Learn"/> (or a restore followed by <see cref="SizeMana"/>), so the mana
-/// pool always follows the owned count.
+/// set goes through <see cref="Learn"/> (a study in the codex, <see cref="CodexStudy"/>, or a restore
+/// followed by <see cref="SizeMana"/>), so the mana pool always follows the owned count.
 /// </summary>
 internal static class KnownSpellParts
 {

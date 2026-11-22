@@ -1,0 +1,10 @@
+{
+  // The Codex Arcana: right-click to open it and feed it items. Studying enough different items
+  // of one aspect (assets/data/aspects) teaches that aspect's spell runes. Nothing is spent by
+  // opening it and the book itself is never used up.
+  //
+  // TODO: placeholder art.
+  "name": "Codex Arcana",
+  "texture": "assets/textures/items/codex_arcana.png",
+  "use": { "action": "open_codex" }
+}

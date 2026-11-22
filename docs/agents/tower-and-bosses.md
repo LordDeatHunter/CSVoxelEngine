@@ -200,7 +200,7 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
   `TowerSite.TreasureTier`, one above any floor) into its state as `ChestProfile.TierState`, so the point query equals the
   stamp. Its `chest.tiers` maps the tiers onto `tower_floor_low`/`_mid`/`_high`/`_top` (two floors each) and
   `tower_treasure`, all nesting `tower_supplies`, richer going up (a gear rarity band one step rarer a table, more gear,
-  the ingot ladder tin..bronze, then iron blooms, scrolls and mana draughts). Like any ruin chest it holds no state until first opened
+  the ingot ladder tin..bronze, then iron blooms, aspect items for the codex and mana draughts). Like any ruin chest it holds no state until first opened
   or broken. Hooks: `TowerGenerator.ChestCells(s, k)`/`AltarChestCells(s)`. Tests: `TowerChestTests` and the chest cases
   of `TowerPlacementTests`. Known gap: towers in chunks saved before BT-5 have no chests. The collapse (BT-8) keeps floor 0's
   chests and spills every higher one's contents (an unopened chest rolls its loot first), so nothing is lost.
@@ -248,7 +248,7 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
 - **The Skeleton King** (`skeleton_king.json`, hp 1100, not difficulty-scaled, `"boss": true`; its boss table
   `loot/skeleton_king.json` (BT-7, PR-9) always drops the bone-breaker blade (one king per tower, so each tower's first
   kill gives one), half the time the bone charm or the crystal staff too, then bones, iron blooms, bronze ingots and,
-  half the time, a modifier scroll or mana draughts;
+  half the time, a crystal block or mana draughts;
   `SkeletonKingLootTests`) is a `SkeletonKing`
   (`Entities/TowerMobs/`), a `RealmMob` with `IsBoss` and `IsUndead` true (the `undeadDamage` stat applies) and no floating
   healthbar. Its model and skin come from `tools/generate-skeleton-king-model.py` (deterministic, `--check`, on the hell and

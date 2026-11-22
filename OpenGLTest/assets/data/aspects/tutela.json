@@ -1,0 +1,18 @@
+{
+  // An aspect the Codex Arcana studies. "items" carry it (how many one study spends); "stages" teach
+  // spell parts once that many different items were studied.
+  "name": "Tutela",
+  "description": "Warding: what covers, surrounds and keeps.",
+  "color": [0.75, 0.6, 0.45],
+  "items": {
+    "item/hide": 2,
+    "item/leather": 2,
+    "item/bone": 4,
+    "item/slimeball": 2,
+    "item/obsidian": 2
+  },
+  "stages": [
+    { "studies": 1, "teaches": ["shape/self"] },
+    { "studies": 3, "teaches": ["shape/aura"] }
+  ]
+}

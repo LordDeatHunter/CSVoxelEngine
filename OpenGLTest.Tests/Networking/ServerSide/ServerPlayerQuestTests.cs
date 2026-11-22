@@ -14,7 +14,7 @@ public sealed class ServerPlayerQuestTests
     public ServerPlayerQuestTests() => TestContent.EnsureLoaded();
 
     [Fact]
-    public void TheStarterKitCountsForNothingButLaterGainsDo()
+    public void ANewcomerStartsWithNoProgressAndLaterGainsCount()
     {
         var player = new ServerPlayer(1, "quester", Vector3.Zero);
         player.Restore(null, allowCreative: false);

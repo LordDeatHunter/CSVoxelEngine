@@ -24,8 +24,8 @@
       "chance": 0.4,
       "rolls": 1,
       "entries": [
-        { "item": "item/scroll_modifiers" },
-        { "item": "item/scroll_self" },
+        { "item": "block/crystal_block" },
+        { "item": "item/slimeball" },
         { "item": "item/mana_draught", "weight": 2 }
       ]
     }

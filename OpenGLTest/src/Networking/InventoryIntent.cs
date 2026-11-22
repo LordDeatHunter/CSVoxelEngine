@@ -29,6 +29,7 @@ namespace VoxelEngine.Networking;
 /// <item><see cref="NetInventoryAction.MoveSlot"/>: <see cref="Slot"/> (the source hotbar slot) and <see cref="Id"/>
 /// (the destination hotbar slot).</item>
 /// <item><see cref="NetInventoryAction.ClearSlot"/>: <see cref="Slot"/>, the hotbar slot to empty.</item>
+/// <item><see cref="NetInventoryAction.StudyItem"/>: <see cref="Id"/>, the item to study in the codex.</item>
 /// </list>
 /// Record equality compares <see cref="Members"/> and <see cref="Parts"/> by reference, so compare
 /// those fields' contents instead.
@@ -67,6 +68,8 @@ public readonly record struct InventoryIntent(
     public static InventoryIntent CreativeClear(ushort id) => new(NetInventoryAction.CreativeClear, Id: id);
 
     public static InventoryIntent PickBlock(ushort id) => new(NetInventoryAction.PickBlock, Id: id);
+
+    public static InventoryIntent StudyItem(ushort id) => new(NetInventoryAction.StudyItem, Id: id);
 
     public static InventoryIntent SelectStaffSlot(int slot) => new(NetInventoryAction.SelectStaffSlot, Slot: slot);
 

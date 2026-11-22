@@ -110,6 +110,38 @@ clients (the caster's own client previews the first stage only: a `SpellBoltPrev
 an aura's ring, see "Cast feedback" below) and bolts are not saved; a frostburned body over lava crusts
 it. `SpellImpactRulesTests`, `SpellProjectileTests`, `SpellEffectsTests`, `SpellStagesTests`.
 
+### Aspects and the Codex Arcana (`assets/data/aspects/<name>.json`)
+
+Spell parts are **discovered by study**, never found: the Codex Arcana (`codex_arcana`, crafted;
+`use.action: "open_codex"`) is fed items, and enough different items of one aspect teach that aspect's
+runes. An aspect file (`AspectDefinition`, compiled by `Content/Aspects/AspectLoader` right after the spell
+parts into `AspectRegistry`: `All`, `TryGet`, `ForItem`) holds:
+
+| field | default | meaning |
+|---|---|---|
+| `name` | file name | display name |
+| `description` | none | one line the codex shows |
+| `color` | a pale violet | sRGB, three components in 0..1 |
+| `items` | required | `{ "<item>": count }`: the stackable items or blocks that carry the aspect and how many one study spends (1 or more); `item/` and `block/` prefixes as everywhere, a tool or gear instance is refused (`ContentFiles.ResolveStackable`) |
+| `stages` | required | `[{ "studies": n, "teaches": ["<kind>/<name>", ..] }]`: the parts taught once `n` different items of the aspect were studied. `studies` rises strictly and never exceeds the item count; a stage teaches at least one known, non-reagent part. Any number of stages: nothing is fixed at three |
+
+The loader refuses, naming the file, anything outside that (`AspectLoaderTests`, which also proves every
+shipped non-reagent part is taught by some aspect). Shipped: `ignis` (fire), `gelum` (frost), `herba`
+(nature), `motus` (projectile, range, orb, beam), `tutela` (self, aura), `potentia` (power, burst,
+expanse), `vinculum` (arc, fork) and `nexus` (conduit).
+
+A player's whole codex state is `Inventory.StudiedItems`, the set of items studied (saved as `Studied` in
+`player.json` by save name, carried by the inventory snapshot, restored through `ReplaceStudied`, which
+raises no event); an aspect's progress is derived, `Aspect.Studies` = how many of its items are in the
+set, and `IsMastered` once that reaches its last stage. The one rule is `Magic/CodexStudy` (GL-free;
+`CodexStudyTests`): `Judge` gives `NoCodex` (no item whose use is `open_codex` in the inventory),
+`NoAspect`, `AlreadyStudied`, `NotEnough` or `Study`; `TryStudy` spends `CountNeeded` of the item (the
+most any of its aspects asks; nothing in creative), records it (`Inventory.MarkStudied`, which raises
+`Inventory.Studied`) and, for **every** aspect the item carries, teaches each stage reached through
+`KnownSpellParts.Learn`, so the mana pool follows. A client predicts it with no mana and sends the
+`StudyItem` inventory action; the server applies `InventoryIntentRules.ApplyStudy` against the player's
+own inventory and pool. Parts known from an older save (the removed teaching scrolls) stay known.
+
 ### Status effect schema (`assets/data/effects/<name>.json`)
 
 One file per effect; the file name is its name (`StatusEffectRegistry.Require(name)`), and an effect's

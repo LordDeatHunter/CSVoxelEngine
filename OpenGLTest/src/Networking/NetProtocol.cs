@@ -149,6 +149,8 @@ public enum NetInventoryAction : byte
     /// <summary>A creative player's quest edit: <c>Recipe</c> is the quest id, <c>Count</c> 1 earns it (and every
     /// quest it depends on), 0 unearns it (and every quest that depends on it).</summary>
     CreativeQuest = 16,
+    /// <summary>Studies an item in the codex: <c>Id</c> is the item (<c>CodexStudy</c>).</summary>
+    StudyItem = 17,
 }
 
 /// <summary>
@@ -363,8 +365,11 @@ public static class NetFraming
     /// 83: the fire salamander and the fire wisp (<see cref="NetEntityKind.FireSalamander"/>,
     /// <see cref="NetEntityKind.FireWisp"/>) in <see cref="NetMessage.EntityList"/>; an older client would not draw them.
     /// 84: the sky jellyfish (<see cref="NetEntityKind.SkyJellyfish"/>) in <see cref="NetMessage.EntityList"/>; an older
-    /// client would not draw it, nor stand on it.</summary>
-    public const int ProtocolVersion = 84;
+    /// client would not draw it, nor stand on it.
+    /// 85: the <see cref="NetInventoryAction.StudyItem"/> inventory action (the codex), the studied items in the
+    /// inventory snapshot, and a staff slot's keys now holding stage separators and reagents; an older server
+    /// would refuse the action and an older client could not read such a slot.</summary>
+    public const int ProtocolVersion = 85;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

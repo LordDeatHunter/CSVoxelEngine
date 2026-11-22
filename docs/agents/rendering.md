@@ -415,7 +415,7 @@ The tower's forcefield stays unlit on purpose (see "Forcefield shimmer"). The ma
 `tools/generate-emissive-masks.py` (USER_TODO.md). Glowing now: torch flames, lamp panes, the glow
 mushroom, fern and moss, the fungal glow and cap, the ember bloom and crystal, crystal leaves, blocks and
 log streaks, magma, the tower altar's gems and every waystone's runes; the ember heart, shard and charms,
-the fire charm, both staffs' heads, the lava bucket and the fire scroll; the magma elemental, magmaborn,
+the fire charm, both staffs' heads and the lava bucket; the magma elemental, magmaborn,
 ashcaller, cinder knight, cinderwitch, scorchback and hellbrute's molten veins, the skeletons' and spiders'
 eyes (the broodmother's marks), the shardling's crystals, the sporeling's spots and the jellyfish's bands;
 `bloom.json` frames them.

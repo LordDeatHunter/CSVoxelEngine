@@ -25,9 +25,9 @@
       "chance": 0.3,
       "rolls": 1,
       "entries": [
-        { "item": "item/scroll_modifiers" },
-        { "item": "item/scroll_self" },
-        { "item": "item/scroll_frost" },
+        { "item": "block/crystal_block" },
+        { "item": "item/slimeball" },
+        { "item": "item/cloud_shard" },
         { "item": "item/mana_draught", "weight": 2 }
       ]
     }

@@ -479,10 +479,6 @@ public class World
             var savedPlayer = PlayerSaveReader.Read(saveStore, PlayerSaveCodec.FileName);
             if (savedPlayer != null)
                 LocalPlayer.ApplySavedPlayer(savedPlayer);
-            // A new store-backed survival player starts with the hint scroll; storeless scenario and
-            // test worlds, the server camera and clients never do
-            if (saveStore != null && !serverMode && !clientMode && StarterKit.NeededBy(savedPlayer))
-                StarterKit.GiveTo(Inventory);
             LocalPlayer.BindQuests();
             EntitySaveData? savedEntities = null;
             StationSaveData? savedStations = null;

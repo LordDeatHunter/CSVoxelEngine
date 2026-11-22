@@ -92,18 +92,6 @@ public sealed class ItemTooltipTests
     }
 
     [Fact]
-    public void AScrollNamesEveryPartItTeaches()
-    {
-        var scrolls = ItemRegistry.All.OfType<LearnPartsItem>().ToList();
-        Assert.NotEmpty(scrolls);
-        foreach (var scroll in scrolls)
-        {
-            var lines = ItemTooltip.Lines(scroll.Id, null);
-            Assert.Contains(lines, l => scroll.Teaches.All(k => l.Contains(SpellPartRegistry.TryGetByKey(k)!.DisplayName)));
-        }
-    }
-
-    [Fact]
     public void ATitleWearsItsItemsRarityAndANonGearItemNamesIt()
     {
         foreach (var item in ItemRegistry.All)

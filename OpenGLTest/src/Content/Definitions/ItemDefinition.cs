@@ -241,13 +241,6 @@ public sealed class ItemDefinition
     }
 
     /// <summary>
-    /// The spell part keys (<c>&lt;kind&gt;/&lt;name&gt;</c>) a scroll teaches; required with, and only legal
-    /// with, <c>use.action: "learn_parts"</c>. Its shape is checked at parse time and every key against the
-    /// loaded spell parts once they exist.
-    /// </summary>
-    public string[]? Teaches { get; set; }
-
-    /// <summary>
     /// The share of the mana pool one use restores, in (0, 1]; required by, and only legal with,
     /// <c>use.action: "restore_mana"</c>.
     /// </summary>

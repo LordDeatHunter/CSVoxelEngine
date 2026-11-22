@@ -51,6 +51,7 @@ public class Inventory
     // The spell part keys (<kind>/<name>) this player knows; saved by key in player.json and synced in
     // the inventory snapshot
     private readonly HashSet<string> _knownParts = new(StringComparer.Ordinal);
+    private readonly HashSet<ushort> _studied = [];
     private readonly Dictionary<ushort, int> _misc = new();
 
     // One entry per tool; InstanceId is handed out increasing and never reused, so a
@@ -777,6 +778,40 @@ public class Inventory
             learned |= _knownParts.Add(key);
         if (learned) KnownPartsVersion++;
         return learned;
+    }
+
+    /// <summary>Moves whenever the studied items really change, so an open codex rebuilds its pages only then.</summary>
+    public int StudiedVersion { get; private set; }
+
+    /// <summary>
+    /// The items this player has studied in the codex; an aspect's progress is how many of its items are
+    /// here (<see cref="Content.Aspects.Aspect.Studies"/>).
+    /// </summary>
+    public IReadOnlySet<ushort> StudiedItems => _studied;
+
+    /// <summary>Raised when an item is newly studied (<see cref="MarkStudied"/>), never by a restore.</summary>
+    public event Action<ushort>? Studied;
+
+    /// <summary>
+    /// Records <paramref name="id"/> as studied; false when it already was. Go through
+    /// <see cref="Magic.CodexStudy.TryStudy"/>, which checks the codex, spends the item and teaches the stages.
+    /// </summary>
+    public bool MarkStudied(ushort id)
+    {
+        if (!_studied.Add(id)) return false;
+        StudiedVersion++;
+        Studied?.Invoke(id);
+        return true;
+    }
+
+    /// <summary>Replaces the studied items with <paramref name="ids"/> (a save or a server snapshot); an equal set changes nothing.</summary>
+    internal void ReplaceStudied(IEnumerable<ushort> ids)
+    {
+        var next = new HashSet<ushort>(ids);
+        if (next.SetEquals(_studied)) return;
+        _studied.Clear();
+        _studied.UnionWith(next);
+        StudiedVersion++;
     }
 
     /// <summary>
