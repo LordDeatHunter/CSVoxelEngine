@@ -117,6 +117,7 @@ public sealed class GameServerTests : IDisposable
 
         /// <summary>Every world sound received, decoded by the client's own reader.</summary>
         public readonly List<SoundEvent> Sounds = [];
+        public readonly List<SpellFx> SpellFx = [];
 
         public void Drain(NetworkClient client)
         {
@@ -204,6 +205,13 @@ public sealed class GameServerTests : IDisposable
                         var sounds = new List<SoundEvent>();
                         SoundEventCodec.Read(reader, sounds);
                         Sounds.AddRange(sounds);
+                        break;
+                    }
+                    case NetMessage.SpellFx:
+                    {
+                        var effects = new List<SpellFx>();
+                        SpellFxCodec.Read(reader, effects);
+                        SpellFx.AddRange(effects);
                         break;
                     }
                 }
@@ -2160,6 +2168,37 @@ public sealed class GameServerTests : IDisposable
         Assert.False(AwaitResult(client, seq));
         Assert.Empty(log.Fired);
         Assert.Equal(player.Status.Mana.Max, player.Status.Mana.Current);
+    }
+
+    [Fact]
+    public void ACastIsShownToThePlayersNearItAndItsFirstStageNotSentBackToTheCaster()
+    {
+        using var mage = Connect("Mage");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(mage.Server!.Value.Spawn);
+        var player = PlayerOf(mage);
+        StaffFixture.Hold(player.Inventory, "wooden_staff", out var staff, out var stack);
+        // A beam with a burst: the line and landing are the caster's own prediction, the burst is everyone's
+        StaffFixture.Bind(staff, stack, 0,
+        [
+            SpellPartRegistry.Require(SpellPartKind.Element, "fire"),
+            SpellPartRegistry.Require(SpellPartKind.Shape, "beam"),
+            SpellPartRegistry.Require(SpellPartKind.Trigger, "burst"),
+        ]);
+        _world.Caster.FizzleRoll = static () => 1f;
+
+        var seq = SendWorld(mage, WorldIntent.Cast(arena.Eye, arena.AimAtFloorAhead, 0));
+        Assert.True(AwaitResult(mage, seq));
+        PumpFor(0.2);
+        DrainAll();
+
+        var seen = InboxOf(watcher).SpellFx;
+        Assert.Contains(seen, fx => fx.Kind == SpellFxKind.Line);
+        Assert.Contains(seen, fx => fx.Kind == SpellFxKind.Impact);
+        Assert.Contains(seen, fx => fx.Kind == SpellFxKind.Ring);
+        var own = InboxOf(mage).SpellFx;
+        Assert.DoesNotContain(own, fx => fx.Kind is SpellFxKind.Line or SpellFxKind.Impact);
+        Assert.Contains(own, fx => fx.Kind == SpellFxKind.Ring);
     }
 
     [Fact]

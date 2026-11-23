@@ -6,6 +6,7 @@ using System.Threading;
 using VoxelEngine.App;
 using VoxelEngine.Audio;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Magic;
 using VoxelEngine.Platform;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering;
@@ -49,6 +50,7 @@ internal sealed class ClientSession
     private readonly List<NetCellChange> netApplyScratch = new();
     private readonly List<WaystoneNetRow> waystoneRowsScratch = new();
     private readonly List<SoundEvent> soundsScratch = new();
+    private readonly List<SpellFx> spellFxScratch = new();
     // What this client predicted and the server has not answered yet; one per connection
     private ClientPrediction prediction = new();
     private double netStateTimer;
@@ -452,6 +454,12 @@ internal sealed class ClientSession
                 SoundEventCodec.Read(reader, soundsScratch);
                 foreach (var sound in soundsScratch)
                     w.Sounds.PlayAt(sound.Group, sound.Position);
+                break;
+            case NetMessage.SpellFx:
+                // What the spells cast near this player showed on the server, drawn with this client's own sparks
+                SpellFxCodec.Read(reader, spellFxScratch);
+                foreach (var fx in spellFxScratch)
+                    w.Feedback?.Play(fx);
                 break;
             case NetMessage.ChestContents:
                 ApplyChestContents(w, reader);

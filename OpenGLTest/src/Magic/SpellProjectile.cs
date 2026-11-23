@@ -41,6 +41,21 @@ internal sealed class SpellProjectile
         Range = SpellImpactRules.RangeFor(stats);
     }
 
+    /// <summary>
+    /// A cosmetic bolt a server announced (<see cref="SpellFxKind.Bolt"/>): it starts at <paramref name="origin"/>
+    /// and flies along <paramref name="direction"/> at <paramref name="speed"/> blocks a second for
+    /// <paramref name="range"/> blocks, with the same stop rules, and belongs to no cast.
+    /// </summary>
+    internal SpellProjectile(Vector3 origin, Vector3 direction, float speed, float range)
+    {
+        _direction = direction.LengthSquared() < 1e-8f ? -Vector3.UnitZ : Vector3.Normalize(direction);
+        _speed = MathF.Max(speed, SpellConfig.ProjectileMaxStepBlocks);
+        Origin = origin;
+        Position = origin;
+        Velocity = _direction * _speed;
+        Range = range;
+    }
+
     /// <summary>The cast this bolt delivers a stage of; null for a cosmetic preview bolt.</summary>
     internal SpellRun? Run { get; init; }
 
@@ -53,11 +68,11 @@ internal sealed class SpellProjectile
     /// <summary>The unit direction it flies along.</summary>
     public Vector3 Direction => _direction;
 
-    /// <summary>Who cast it.</summary>
-    public PlayerContext Caster { get; }
+    /// <summary>Who cast it; null for a bolt a server announced.</summary>
+    public PlayerContext? Caster { get; }
 
-    /// <summary>The element it applies where it lands.</summary>
-    public SpellPart Element { get; }
+    /// <summary>The element it applies where it lands; null for a bolt a server announced, which applies nothing.</summary>
+    public SpellPart? Element { get; }
 
     /// <summary>The recipe's compiled stats (damage and range factors).</summary>
     public SpellStats Stats { get; }

@@ -55,6 +55,27 @@ public sealed class SpellBoltPreviewTests
     }
 
     [Fact]
+    public void AnAnnouncedBoltFliesItsLineAndStopsWithoutALandingOfItsOwn()
+    {
+        var (chunks, center) = MeshTestWorld.WalledArea();
+        center.SetBlockRaw(5, 0, 0, ContentRegistry.RequireBlock("stone").Id, 0);
+        var preview = new SpellBoltPreview();
+        preview.Launch(new Vector3(0.5f, 0.5f, 0.5f), Vector3.UnitX, SpellConfig.ProjectileSpeed, 40f, SpellSparks.ColorOf(Fire));
+        var debris = new BlockDebrisSystem();
+        var farthest = 0f;
+
+        // The server says where it really landed, so the copy only stops
+        for (var i = 0; i < 1200 && preview.Bolts.Count > 0; i++)
+        {
+            farthest = System.MathF.Max(farthest, preview.Bolts[0].Position.X);
+            preview.Update(1f / 60f, chunks, null, debris, null);
+        }
+
+        Assert.Empty(preview.Bolts);
+        Assert.InRange(farthest, 3f, 5f);
+    }
+
+    [Fact]
     public void APreviewBoltIntoOpenAirIsSpentWithNoLanding()
     {
         var chunks = MobTestWorld.Floor(ContentRegistry.RequireBlock("stone").Id);

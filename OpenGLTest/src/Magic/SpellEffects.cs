@@ -15,9 +15,9 @@ namespace VoxelEngine.Magic;
 /// the <see cref="SpellCaster.Effect"/> hook World installs: it starts a <see cref="SpellRun"/> and hands
 /// its first stage to <see cref="SpellStages"/>, which delivers instant forms at once and gives bolts back
 /// to be flown here each update and landed through <see cref="SpellStages.Land"/>. Bolts never hit players,
-/// are not saved and are not sent to clients (a casting client flies its own cosmetic copy,
-/// <see cref="SpellBoltPreview"/>); a non-server world shows them as a trail of sparks
-/// (<see cref="SpellSparks"/>).
+/// and are not saved; a non-server world shows them as a trail of sparks (<see cref="SpellSparks"/>), and a
+/// server announces each to the players near it (<see cref="SpellFx"/>), whose clients fly a cosmetic copy
+/// (the caster's own client predicted its first stage itself, <see cref="SpellBoltPreview"/>).
 /// </summary>
 internal sealed class SpellEffects
 {
@@ -35,7 +35,7 @@ internal sealed class SpellEffects
         _chunks = chunks;
         _debris = debris;
         _serverMode = serverMode;
-        _stages = new SpellStages(world, chunks, new SpellBlockImpact(chunks, writer, itemUse), debris, serverMode, Launch);
+        _stages = new SpellStages(world, chunks, new SpellBlockImpact(chunks, writer, itemUse), world.SpellFx.Emit, serverMode, Launch);
     }
 
     /// <summary>The bolts in flight, oldest first.</summary>

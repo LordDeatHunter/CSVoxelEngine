@@ -4,7 +4,6 @@ using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Spells;
 using VoxelEngine.Entities;
-using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Status;
 
@@ -18,25 +17,27 @@ namespace VoxelEngine.Magic;
 /// caster. Every landing runs the stage's trigger (<see cref="SpellPart.OnHit"/>): a burst and a chain hit
 /// the mobs around it for <see cref="SpellImpactRules.SecondaryDamageFor"/>, a payload delivers the next
 /// stage from the landing. Every mob hit draws on the cast's <see cref="SpellRun.TakeHit"/> budget and the
-/// stages only ever go deeper, so no design runs away. A non-server world also draws the sparks.
+/// stages only ever go deeper, so no design runs away. Everything a stage shows is emitted as
+/// <see cref="SpellFx"/> (drawn here, or sent by a server to the players near it); what the first stage
+/// delivers is left out for the caster, whose own client predicted it.
 /// </summary>
 internal sealed class SpellStages
 {
     private readonly World _world;
     private readonly ChunkManager _chunks;
     private readonly SpellBlockImpact _blocks;
-    private readonly BlockDebrisSystem _debris;
+    private readonly Action<SpellFx> _show;
     private readonly bool _serverMode;
     private readonly Action<SpellProjectile> _launch;
     private double _impactHeardAt = double.NegativeInfinity;
 
-    internal SpellStages(World world, ChunkManager chunks, SpellBlockImpact blocks, BlockDebrisSystem debris,
+    internal SpellStages(World world, ChunkManager chunks, SpellBlockImpact blocks, Action<SpellFx> show,
         bool serverMode, Action<SpellProjectile> launch)
     {
         _world = world;
         _chunks = chunks;
         _blocks = blocks;
-        _debris = debris;
+        _show = show;
         _serverMode = serverMode;
         _launch = launch;
     }
@@ -68,11 +69,16 @@ internal sealed class SpellStages
             case SpellDelivery.Beam:
                 var beam = NewBolt(run, stage, element, stats, origin, direction, ignore);
                 var flight = beam.Resolve(_chunks, _world.Mobs);
-                if (!_serverMode) SpellSparks.Line(_debris, beam.Origin, beam.Position, beam.SparkColor);
+                _show(SpellFx.Line(beam.Origin, beam.Position, beam.SparkColor, Predicted(run, stage)));
                 Land(beam, flight);
                 break;
             default:
-                _launch(NewBolt(run, stage, element, stats, origin, direction, ignore));
+                var bolt = NewBolt(run, stage, element, stats, origin, direction, ignore);
+                _launch(bolt);
+                // A world that draws frames trails the real bolt; a server's players fly a copy of it
+                if (_serverMode)
+                    _show(SpellFx.Bolt(bolt.Origin, bolt.Direction, bolt.Velocity.Length(), bolt.Range, bolt.SparkColor,
+                        Predicted(run, stage)));
                 break;
         }
     }
@@ -83,17 +89,18 @@ internal sealed class SpellStages
     /// </summary>
     internal void Land(SpellProjectile bolt, SpellFlight flight)
     {
-        if (flight is SpellFlight.Spent or SpellFlight.Flying || bolt.Run is not { } run) return;
+        if (flight is SpellFlight.Spent or SpellFlight.Flying || bolt.Run is not { } run || bolt.Element is not { } element)
+            return;
         var stats = run.StatsOf(bolt.Stage);
         var normal = Vector3.Zero;
         if (flight == SpellFlight.HitMob)
         {
-            Hit(run, bolt.Element, stats, bolt.HitMob!, SpellImpactRules.DamageFor(stats), bolt.Origin);
+            Hit(run, element, stats, bolt.HitMob!, SpellImpactRules.DamageFor(stats), bolt.Origin);
         }
         else
         {
             normal = bolt.ImpactNormal;
-            _blocks.ApplyAt(bolt.Element, bolt.ImpactCell, normal);
+            _blocks.ApplyAt(element, bolt.ImpactCell, normal);
         }
 
         // One impact sound per gap, so a volley landing together or a held beam does not stack clips; a server
@@ -103,7 +110,7 @@ internal sealed class SpellStages
             _impactHeardAt = _world.Now;
             _world.Sounds.PlayAt(SfxLibrary.SpellImpactGroup, bolt.Position, run.Caster.PlayerId);
         }
-        if (!_serverMode) SpellSparks.Impact(_debris, bolt.Position, bolt.SparkColor);
+        _show(SpellFx.Impact(bolt.Position, bolt.SparkColor, Predicted(run, bolt.Stage)));
 
         OnHit(run, bolt.Stage, bolt.Position, bolt.HitMob, bolt.Direction, normal);
     }
@@ -127,7 +134,7 @@ internal sealed class SpellStages
     private void DeliverAura(SpellRun run, int stage, SpellPart element, float radius, Vector3 center)
     {
         _blocks.ApplyAround(element, center, radius);
-        if (!_serverMode) SpellSparks.Ring(_debris, center, radius, SpellSparks.ColorOf(element));
+        _show(SpellFx.Ring(center, radius, SpellSparks.ColorOf(element), Predicted(run, stage)));
 
         var stats = run.StatsOf(stage);
         var damage = SpellImpactRules.DamageFor(stats);
@@ -154,7 +161,7 @@ internal sealed class SpellStages
             {
                 var radius = SpellImpactRules.RadiusFor(trigger, stats);
                 _blocks.ApplyAround(element, point, radius);
-                if (!_serverMode) SpellSparks.Ring(_debris, point, radius, color);
+                _show(SpellFx.Ring(point, radius, color));
                 foreach (var mob in SpellTargeting.Within(_world.Mobs, point, radius, hitMob))
                     if (!Hit(run, element, stats, mob, SpellImpactRules.SecondaryDamageFor(stats), point)) return;
                 break;
@@ -166,7 +173,7 @@ internal sealed class SpellStages
                 foreach (var mob in reached)
                 {
                     if (!Hit(run, element, stats, mob, SpellImpactRules.SecondaryDamageFor(stats), point)) return;
-                    if (!_serverMode) SpellSparks.Line(_debris, point, mob.Position, color);
+                    _show(SpellFx.Line(point, mob.Position, color));
                 }
                 break;
             }
@@ -215,6 +222,9 @@ internal sealed class SpellStages
         if (caster.Health != null)
             StatusEffects.Apply(caster.Health, caster.IsCreative, effect, durationScale);
     }
+
+    // Who already saw what stage delivers: the caster's own client predicts the first stage of its cast
+    private static int Predicted(SpellRun run, int stage) => stage == 0 ? run.Caster.PlayerId : 0;
 
     private static Vector3 Feet(PlayerContext caster) => caster.Eye - new Vector3(0f, Camera.EyeHeight, 0f);
 

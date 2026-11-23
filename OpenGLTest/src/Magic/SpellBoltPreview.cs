@@ -13,7 +13,8 @@ namespace VoxelEngine.Magic;
 /// real bolt and sends none of it, so without these the shooter would see nothing leave the staff. Each
 /// flies the same straight line as the server's bolt (it reuses <see cref="SpellProjectile"/>'s flight and
 /// stop test, so it stops at the first solid or non-air cell and at a mob mirror) and dies where that one
-/// would land. It never strikes a mob, applies an effect or writes a cell. Remote players' bolts are not shown.
+/// would land. It never strikes a mob, applies an effect or writes a cell. The bolts a server announces
+/// (other players' and payload bolts, <see cref="SpellFxKind.Bolt"/>) fly the same way, without the landing.
 /// </summary>
 internal sealed class SpellBoltPreview
 {
@@ -36,11 +37,23 @@ internal sealed class SpellBoltPreview
     }
 
     /// <summary>
+    /// Launches a bolt a server announced, sparking in <paramref name="colorSrgb"/>; past
+    /// <see cref="SpellConfig.MaxLiveProjectiles"/> the oldest is dropped.
+    /// </summary>
+    internal void Launch(Vector3 origin, Vector3 direction, float speed, float range, Vector3 colorSrgb)
+    {
+        if (_bolts.Count >= SpellConfig.MaxLiveProjectiles)
+            _bolts.RemoveAt(0);
+        _bolts.Add(new SpellProjectile(origin, direction, speed, range) { SparkColor = colorSrgb });
+    }
+
+    /// <summary>
     /// Flies every preview bolt: a flying one leaves its trail, a landed one bursts into impact sparks and
     /// its position is added to <paramref name="landings"/> (the caller clears it), a spent one just goes.
+    /// With null <paramref name="landings"/> a landed bolt only goes: the server says where it really landed.
     /// </summary>
     internal void Update(float deltaTime, ChunkManager chunks, IReadOnlyList<Mob>? mobs, BlockDebrisSystem debris,
-        List<Vector3> landings)
+        List<Vector3>? landings)
     {
         for (var i = _bolts.Count - 1; i >= 0; i--)
         {
@@ -53,7 +66,7 @@ internal sealed class SpellBoltPreview
             }
 
             _bolts.RemoveAt(i);
-            if (flight == SpellFlight.Spent) continue;
+            if (flight == SpellFlight.Spent || landings == null) continue;
             SpellSparks.Impact(debris, bolt.Position, bolt.SparkColor);
             landings.Add(bolt.Position);
         }

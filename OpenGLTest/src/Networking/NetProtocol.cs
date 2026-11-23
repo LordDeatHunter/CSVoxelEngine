@@ -113,6 +113,11 @@ public enum NetMessage : byte
     /// mob's hit or death, another player's mining or spell impact), each a group and a position the client plays
     /// positionally (<see cref="SoundEventCodec"/>). Sent only when there is one.</summary>
     SoundEvents = 90,
+    /// <summary>Server to one client: what the spells cast near that player showed since the last pump (bolts
+    /// launched, beam and chain lines, aura and burst rings, landings), each drawn by the client's own sparks
+    /// (<see cref="SpellFxCodec"/>). Sent only when there is one; what the receiving player's own client already
+    /// predicted of its own cast is left out.</summary>
+    SpellFx = 91,
 }
 
 /// <summary>
@@ -368,8 +373,10 @@ public static class NetFraming
     /// client would not draw it, nor stand on it.
     /// 85: the <see cref="NetInventoryAction.StudyItem"/> inventory action (the codex), the studied items in the
     /// inventory snapshot, and a staff slot's keys now holding stage separators and reagents; an older server
-    /// would refuse the action and an older client could not read such a slot.</summary>
-    public const int ProtocolVersion = 85;
+    /// would refuse the action and an older client could not read such a slot.
+    /// 86: the <see cref="NetMessage.SpellFx"/> message, the spell visuals the server's simulation made near a
+    /// player; an older client would not know the message and an older server would show other players no spell.</summary>
+    public const int ProtocolVersion = 86;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

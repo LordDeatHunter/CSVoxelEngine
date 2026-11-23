@@ -179,8 +179,12 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   prediction and the server share; Learn (a codex study) and SizeMana (the pool max follows
                                #   the owned known count)
       ReagentCost.cs           # GL-free: the reagent items a bind owes (only those new to the slot), CanPay and Pay
-      SpellBoltPreview.cs      # GL-free: a casting client's own cosmetic bolts (SpellProjectile's flight and stop
-                               #   test, sparks only; never strikes, applies or writes anything)
+      SpellBoltPreview.cs      # GL-free: cosmetic bolts, a casting client's own prediction or the ones a server
+                               #   announced (SpellProjectile's flight and stop test, sparks only; never strikes, applies
+                               #   or writes anything)
+      SpellFx.cs, SpellFxKind.cs # one thing a spell shows as plain data: Bolt / Line / Ring / Impact, its color, and
+                               #   the player whose own client already predicted it
+      WorldSpellFx.cs          # where a world's spell visuals go: played at once, or queued for a server's broadcast
       SpellCast.cs             # what the effect hook receives: caster, staff, slot, design, stats, eye and aim
       SpellBlockImpact.cs      # what an element's impact flags do to a landed-on cell (prime, light, grow, and
                                #   ignite/freeze/thaw through StatusEffectBlockWriter.ApplyAt), every write hooked
@@ -242,6 +246,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       ServerAddress.cs         # host[:port] parsing and formatting (the default port)
       SoundEventCodec.cs       # the SoundEvents frame (group, position per sound), bounds-checked, and which
                                #   queued sounds one player is sent (in earshot, not its own)
+      SpellFxCodec.cs          # the SpellFx frame (kind, two points, size, speed, color per effect), bounds-checked,
+                               #   and which queued effects one player is sent (near, not its own prediction)
       StationNetCodec.cs       # the StationState snapshot: campfires, querns, kilns, cast molds
       WaystoneNetCodec.cs      # the waystone messages: the rename request, a player's rows (WaystoneNetRow) and the
                                #   activation answer (WaystoneOpened), bounds-checked

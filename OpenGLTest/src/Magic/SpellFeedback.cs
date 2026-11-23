@@ -15,7 +15,8 @@ namespace VoxelEngine.Magic;
 /// <see cref="SpellCaster.Feedback"/> hook: for the local player's own cast it plays the cast (or fizzle)
 /// sound and bursts sparks in the element's color at the staff, and on a client it shows a cosmetic
 /// preview of the first stage (a <see cref="SpellBoltPreview"/> bolt, a beam's line, an aura's ring), since
-/// the server sends none of it; what the stage's trigger and payloads do is not previewed.
+/// the server leaves that out for the caster; everything else a spell shows, the caster's later stages and
+/// other players' whole spells, arrives as <see cref="SpellFx"/> and is drawn by <see cref="Play"/>.
 /// <see cref="Update"/> (a client's frame) flies those previews and bursts default-colored sparks where a
 /// remote player cast (its element is not on the wire). Nothing here touches gameplay.
 /// </summary>
@@ -26,6 +27,7 @@ internal sealed class SpellFeedback
     private readonly BlockDebrisSystem _debris;
     private readonly bool _clientMode;
     private readonly SpellBoltPreview _preview = new();
+    private readonly SpellBoltPreview _announced = new();
     private readonly List<Vector3> _landings = [];
 
     internal SpellFeedback(World world, ChunkManager chunks, BlockDebrisSystem debris, bool clientMode)
@@ -38,6 +40,30 @@ internal sealed class SpellFeedback
 
     /// <summary>A client's cosmetic preview bolts in flight, oldest first (empty in singleplayer).</summary>
     internal IReadOnlyList<SpellProjectile> PreviewBolts => _preview.Bolts;
+
+    /// <summary>
+    /// Draws one spell effect: this world's own (singleplayer, where the stages emit straight here) or one a
+    /// server sent. A line, a ring and a landing are sparks at once; an announced bolt is flown as a cosmetic
+    /// copy until it stops.
+    /// </summary>
+    internal void Play(SpellFx fx)
+    {
+        switch (fx.Kind)
+        {
+            case SpellFxKind.Bolt:
+                _announced.Launch(fx.From, fx.To, fx.Speed, fx.Size, fx.ColorSrgb);
+                break;
+            case SpellFxKind.Line:
+                SpellSparks.Line(_debris, fx.From, fx.To, fx.ColorSrgb);
+                break;
+            case SpellFxKind.Ring:
+                SpellSparks.Ring(_debris, fx.From, fx.Size, fx.ColorSrgb);
+                break;
+            default:
+                SpellSparks.Impact(_debris, fx.From, fx.ColorSrgb);
+                break;
+        }
+    }
 
     /// <summary>
     /// The feedback of one accepted cast, <paramref name="fizzled"/> or not; only the local player's own
@@ -95,6 +121,7 @@ internal sealed class SpellFeedback
 
         _landings.Clear();
         _preview.Update(deltaTime, _chunks, _world.Mobs, _debris, _landings);
+        _announced.Update(deltaTime, _chunks, _world.Mobs, _debris, null);
         if (_landings.Count > 0)
             _world.Sounds.PlayAt(SfxLibrary.SpellImpactGroup, _landings[0]);
 

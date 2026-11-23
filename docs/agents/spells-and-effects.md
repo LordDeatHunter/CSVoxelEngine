@@ -106,10 +106,25 @@ face it hit, aimed at the nearest other mob within `PayloadSeekBlocks` (else onw
 cell), and its bolt passes through the mob it was cast from (`SpellProjectile.Ignore`). Each mob hit
 draws on the run's budget (`SpellConfig.MaxHitsPerCast`) and stages only go deeper, so no design runs
 away. A non-server world shows a bolt as sparks of its effect's tint, a beam and a chain jump as a spark
-line and an aura and a burst as a spark ring (`SpellSparks`). Known gaps: nothing of a spell is sent to
-clients (the caster's own client previews the first stage only: a `SpellBoltPreview` bolt, a beam's line,
-an aura's ring, see "Cast feedback" below) and bolts are not saved; a frostburned body over lava crusts
-it. `SpellImpactRulesTests`, `SpellProjectileTests`, `SpellEffectsTests`, `SpellStagesTests`.
+line and an aura and a burst as a spark ring (`SpellSparks`). Known gaps: bolts are not saved, and a
+frostburned body over lava crusts it. `SpellImpactRulesTests`, `SpellProjectileTests`, `SpellEffectsTests`,
+`SpellStagesTests`.
+
+**Spell visuals in multiplayer.** Everything a stage shows is plain data, a `SpellFx` (`Magic/`: `Bolt`
+origin, direction, speed and range; `Line` a beam or a chain jump; `Ring` an aura or a burst; `Impact` a
+landing; each with its sRGB color), which `SpellStages` hands to `World.SpellFx` (`WorldSpellFx`, the spell
+twin of `WorldSounds`). A world that draws frames plays it at once through `SpellFeedback.Play`
+(singleplayer; a real bolt there is trailed by `SpellEffects` itself, so `Bolt` is emitted only on a
+server). A server queues it (at most `NetSpellFxPerBroadcast` between pumps) and
+`ServerBroadcasts.BroadcastSpellFx` sends each player, as one `SpellFx` frame (message 91,
+`SpellFxCodec`), the effects that start (or, for a line, end) within `NetSpellFxRangeBlocks` of it. The
+client draws them with its own sparks; an announced bolt is flown as a cosmetic copy by the same flight
+rules (`SpellBoltPreview`) and only stops, since the landing arrives as its own `Impact`. What the
+**first stage delivers** (its bolt launch and landing, its beam line, its aura ring) carries the caster as
+`ExceptPlayerId` and is not sent back to them: their client predicted it at the click
+(`SpellFeedback.OnCast`), so a cast still answers at once. Everything the cast sets off (bursts, chain
+lines, every payload stage) goes to everyone, the caster included. The reader refuses a non-finite or
+oversized field. `SpellFxCodecTests`, `SpellStagesTests`, `GameServerTests`.
 
 **Channeled spells.** A design whose first stage has a `channel` shape is held, not cast. `CastRules.TryCast`
 paces it by `SpellStats.IntervalSeconds` (`ChannelPaceShare` of the tick rather than the cast cooldown; a

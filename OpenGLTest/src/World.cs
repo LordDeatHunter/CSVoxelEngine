@@ -200,6 +200,9 @@ public class World
     /// <summary>Where every component sends its sounds (played here, or queued for nearby players on a server).</summary>
     public WorldSounds Sounds { get; }
 
+    /// <summary>Where this world's spell visuals go: drawn here, or queued for a server's broadcast.</summary>
+    public WorldSpellFx SpellFx { get; }
+
     /// <summary>The block edit paths: breaking, felling, multiblocks, tall blocks, toppling trees, edit reports.</summary>
     internal BlockEditor Edits { get; }
 
@@ -465,6 +468,7 @@ public class World
             _window = window;
             _saveStore = saveStore;
             Sounds = new WorldSounds(sfx, serverMode);
+            SpellFx = new WorldSpellFx(serverMode, fx => Feedback?.Play(fx));
             _serverMode = serverMode;
             _clientMode = clientMode;
             // A client never searches the worldgen spawn: it has no terrain of its own, so it

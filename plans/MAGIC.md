@@ -19,7 +19,8 @@ way to the Codex Arcana and data-driven aspects (`assets/data/aspects`), the spe
 circle with draggable runes, and the quest book grew an Arcana branch on a `study` requirement. The
 `MG-7` and `MG-8` notes below describe the first slice where the rework did not replace it. The stage
 cost growth (x1.25 a depth), the 24-hit budget, the 0.6 secondary damage share and every aspect's item
-list and study counts are first guesses.
+list and study counts are first guesses. The beam is channeled (held, delivered every
+0.2 s, mana by the second), and spell visuals are sent to the players near a cast (`SpellFx`, protocol 86).
 
 `MG-1` shipped: the mana pool (`Player/PlayerMana.cs`, owned by `PlayerHealth`; tuning in
 `Config/ManaConfig.cs`) regenerates slowly, refills on respawn, is spent through `TrySpend` (free in
@@ -161,9 +162,6 @@ Nothing.
 - [ ] **`MG-13` Remaining shapes and elements** — P2, L.
   Cone, touch and rune shapes; the arcane element; more modifiers (homing, piercing, lingering); triggers
   on a timer or on death. Each new learnable part needs an aspect stage that teaches it.
-- [ ] **`MG-16` Spell visuals on the wire** — P2, M. Nothing of a spell is sent to clients: the caster's
-  client previews only the first stage and other players see a default-colored burst. Send beams, auras,
-  bursts, chains and payload stages (or enough to replay them). **Hook:** `SpellStages`, `SpellFeedback`.
 - [ ] **`MG-17` Rune and beam art** — P3, M. Runes are tinted discs with their names and a beam is a line
   of sparks; give runes glyph sprites and beams, auras and chains a proper renderer.
 - [ ] **`MG-14` Gear that bypasses side effects** — P3, M. Armor or trinkets that cut self-damage or

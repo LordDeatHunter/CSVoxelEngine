@@ -1,0 +1,17 @@
+namespace VoxelEngine.Magic;
+
+/// <summary>What one <see cref="SpellFx"/> shows.</summary>
+public enum SpellFxKind : byte
+{
+    /// <summary>A bolt launched: it flies from a point along a direction, at a speed, for a range.</summary>
+    Bolt,
+
+    /// <summary>A beam or a chain jump: a line of sparks between two points.</summary>
+    Line,
+
+    /// <summary>An aura or a burst: a ring of sparks of a radius around a point.</summary>
+    Ring,
+
+    /// <summary>A landing: a burst of sparks at a point.</summary>
+    Impact
+}

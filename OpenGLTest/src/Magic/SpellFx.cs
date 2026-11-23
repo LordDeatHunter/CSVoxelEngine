@@ -1,0 +1,33 @@
+using System.Numerics;
+
+namespace VoxelEngine.Magic;
+
+/// <summary>
+/// One thing a spell shows, as plain data: what the authoritative side's <see cref="SpellStages"/> emits for
+/// every beam, ring, landing and (on a server) launched bolt, what a server sends the players near it
+/// (<see cref="Networking.SpellFxCodec"/>) and what <see cref="SpellFeedback.Play"/> draws. Purely cosmetic.
+/// </summary>
+/// <param name="Kind">What it shows.</param>
+/// <param name="From">Where it starts: a bolt's launch point, a line's first end, a ring's center, an impact's point.</param>
+/// <param name="To">A bolt's unit direction or a line's other end; unused otherwise.</param>
+/// <param name="Size">A bolt's range or a ring's radius, in blocks; unused otherwise.</param>
+/// <param name="Speed">A bolt's speed in blocks per second; unused otherwise.</param>
+/// <param name="ColorSrgb">The sRGB color of its sparks.</param>
+/// <param name="ExceptPlayerId">The player a server leaves out because their own client already predicted it
+/// (the caster, for what the first stage delivers); 0 for nobody. Never travels.</param>
+public readonly record struct SpellFx(SpellFxKind Kind, Vector3 From, Vector3 To, float Size, float Speed,
+    Vector3 ColorSrgb, int ExceptPlayerId = 0)
+{
+    public static SpellFx Bolt(Vector3 origin, Vector3 direction, float speed, float range, Vector3 colorSrgb,
+        int exceptPlayerId = 0) =>
+        new(SpellFxKind.Bolt, origin, direction, range, speed, colorSrgb, exceptPlayerId);
+
+    public static SpellFx Line(Vector3 from, Vector3 to, Vector3 colorSrgb, int exceptPlayerId = 0) =>
+        new(SpellFxKind.Line, from, to, 0f, 0f, colorSrgb, exceptPlayerId);
+
+    public static SpellFx Ring(Vector3 center, float radius, Vector3 colorSrgb, int exceptPlayerId = 0) =>
+        new(SpellFxKind.Ring, center, Vector3.Zero, radius, 0f, colorSrgb, exceptPlayerId);
+
+    public static SpellFx Impact(Vector3 at, Vector3 colorSrgb, int exceptPlayerId = 0) =>
+        new(SpellFxKind.Impact, at, Vector3.Zero, 0f, 0f, colorSrgb, exceptPlayerId);
+}

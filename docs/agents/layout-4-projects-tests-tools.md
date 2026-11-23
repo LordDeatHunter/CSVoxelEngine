@@ -130,7 +130,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   compact tree descriptor/material/template/coverage foundation and live integration facts; the build-cost probe
   Magic/                       # the cast rules, pacing and held-staff lookup, the spell effects (bolt flight,
                                #   impact rules, the element impacts on a server world), the stages (beam, aura,
-                               #   burst, chain, payload, the hit budget), reagent costs, the codex study rule, the sparks, the cast
+                               #   burst, chain, payload, the hit budget, what a server announces), channeled spells, reagent costs,
+                               #   the codex study rule, the sparks, the cast
                                #   feedback and a client's preview bolt; its own helper StaffFixture
   Map/                         # the map's layer rule and switch hold, the column scan (plants seen through, fluid depth, unexplored,
                                #   cave rock, relief), the tracker (rescans on a remesh, keeps an explored tile, drops a left cave

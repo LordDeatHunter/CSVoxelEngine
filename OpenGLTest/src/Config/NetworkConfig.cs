@@ -17,6 +17,11 @@ public static class NetworkConfig
     // The most world sounds the server queues between two sound broadcasts (one per pump), and the
     // most one SoundEvents frame may carry; a louder burst drops the rest.
     public const int NetSoundEventsPerBroadcast = 128;
+    // The most spell effects the server queues between two broadcasts (one per pump), and the most one
+    // SpellFx frame may carry; a busier pump drops the rest.
+    public const int NetSpellFxPerBroadcast = 256;
+    // How near a player must be to where a spell effect starts (or a line ends) to be sent it, in blocks.
+    public const float NetSpellFxRangeBlocks = 96f;
     // The largest speed the server accepts from a client (blocks/s) before clamping a state toward
     // it. Sprint flight moves PlayerPhysics.BaseSpeed * FlyBoostMultiplier = 8 * 10 = 80 b/s
     // horizontally and the same 80 b/s vertically (Space/Ctrl reuse the move speed), so the

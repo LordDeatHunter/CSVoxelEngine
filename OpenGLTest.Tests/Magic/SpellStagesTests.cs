@@ -224,6 +224,67 @@ public sealed class SpellStagesTests : IDisposable
         Assert.True(next.Effects.IsActive(frostburn));
     }
 
+    private SpellFx[] Shown(SpellFxKind kind) => _world.World.SpellFx.Pending.Where(fx => fx.Kind == kind).ToArray();
+
+    [Fact]
+    public void AServerAnnouncesABoltAndItsLandingToEveryoneButTheCasterAndItsBurstToAll()
+    {
+        var design = Design(["element/fire", "shape/projectile", "trigger/burst"]);
+        var struck = Spawn(10.5f, 4.5f);
+        var caster = _world.Player.Context.PlayerId;
+        Assert.NotEqual(0, caster);
+
+        CastAt(struck.Position, design);
+
+        var bolt = Assert.Single(Shown(SpellFxKind.Bolt));
+        Assert.Equal(caster, bolt.ExceptPlayerId);
+        Assert.True(bolt.Speed > 0f && bolt.Size > 0f);
+        Assert.True(Vector3.Dot(bolt.To, Vector3.Normalize(struck.Position - bolt.From)) > 0.99f);
+        var landing = Assert.Single(Shown(SpellFxKind.Impact));
+        Assert.Equal(caster, landing.ExceptPlayerId);
+        Assert.True(Vector3.Distance(landing.From, struck.Position) < 2f);
+        // The caster's client predicted the bolt, never what it set off
+        var burst = Assert.Single(Shown(SpellFxKind.Ring));
+        Assert.Equal(0, burst.ExceptPlayerId);
+        Assert.Equal(SpellImpactRules.RadiusFor(Part("trigger/burst"), design.Stages[0].Compile()), burst.Size);
+    }
+
+    [Fact]
+    public void APayloadStageIsAnnouncedToTheCasterToo()
+    {
+        var design = Design(["element/fire", "shape/projectile", "trigger/conduit"],
+            ["element/frost", "shape/projectile"]);
+        var struck = Spawn(9.5f, 4.5f);
+        Spawn(12.5f, 4.5f);
+        var caster = _world.Player.Context.PlayerId;
+
+        CastAt(struck.Position, design);
+
+        var bolts = Shown(SpellFxKind.Bolt);
+        Assert.Equal(2, bolts.Length);
+        Assert.Equal(new[] { caster, 0 }, bolts.Select(b => b.ExceptPlayerId));
+        Assert.Equal(new[] { caster, 0 }, Shown(SpellFxKind.Impact).Select(i => i.ExceptPlayerId));
+        Assert.NotEqual(bolts[0].ColorSrgb, bolts[1].ColorSrgb);
+    }
+
+    [Fact]
+    public void ABeamAndAChainAreAnnouncedAsLines()
+    {
+        var design = Design(["element/fire", "shape/beam", "trigger/arc"]);
+        var struck = Spawn(9.5f, 4.5f);
+        var other = Spawn(9.5f, 6.5f);
+        var caster = _world.Player.Context.PlayerId;
+
+        CastAt(struck.Position, design);
+
+        var lines = Shown(SpellFxKind.Line);
+        Assert.Equal(2, lines.Length);
+        Assert.Equal(caster, lines[0].ExceptPlayerId);
+        Assert.Equal(0, lines[1].ExceptPlayerId);
+        Assert.Equal(other.Position, lines[1].To);
+        Assert.Empty(Shown(SpellFxKind.Bolt));
+    }
+
     [Fact]
     public void TheHitBudgetOnlyFallsAndEndsTheCast()
     {

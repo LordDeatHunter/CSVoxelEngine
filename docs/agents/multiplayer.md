@@ -272,7 +272,7 @@ accepted), `BlockCorrection` (sequence id, then the authoritative cells around t
 `EntityList` (the live mobs, drops, primed TNT, falling blocks and, since version 74, every airborne projectile, `NetEntity`), `StationState` (the campfires, querns, kilns and
 cast molds, `StationNetCodec`, then the smithing stations, the towers and, since version 38, the cells of the chests at
 least one player has open, `ChestLids.WriteNet`, which is what swings a chest's lid for everyone), `BlockChanges` (a batch of server cell changes, `NetCellChange`)
-and `SoundEvents` (the world sounds made near a player, `SoundEventCodec`; see "World sounds" below)
+and `SoundEvents` (the world sounds made near a player, `SoundEventCodec`; see "World sounds" below), `SpellFx` (message 91, protocol 86: what the spells cast near a player showed, `SpellFxCodec`; see "Spell visuals in multiplayer" in `spells-and-effects.md`)
 and `InventoryState`/`InventoryRequest` (a player's server-owned inventory, `InventoryNetCodec`,
 and its intents, `InventoryIntentCodec`), `QuestState` (a player's quest progress, `QuestStateCodec`, sent on join and after
 every change; version 51, see "Quests (U-15)"; version 52 ends the station snapshot with the crucibles standing on the ground; version 85 adds the `StudyItem` inventory action (a codex study, `InventoryIntentRules.ApplyStudy`, which also resizes the player's mana pool), the studied items in the inventory snapshot, and stage separators and reagent keys in a staff slot's key list; version 53 with the ingot piles), and the waystone messages `WaystoneRename` (a client's rename request),

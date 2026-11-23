@@ -13,6 +13,7 @@ using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Entities.Crawlers;
 using VoxelEngine.Entities.TowerMobs;
+using VoxelEngine.Magic;
 
 namespace VoxelEngine.Networking.ServerSide;
 
@@ -39,6 +40,7 @@ internal sealed class ServerBroadcasts
 
     // One player's share of the queued world sounds, rebuilt per player
     private readonly List<SoundEvent> _soundsFor = [];
+    private readonly List<SpellFx> _spellFxFor = [];
 
     internal ServerBroadcasts(ServerState state)
     {
@@ -202,6 +204,26 @@ internal sealed class ServerBroadcasts
             client.Send(writer.ToArray());
         }
         sounds.ClearPending();
+    }
+
+    /// <summary>
+    /// Sends each player the spell effects queued since the last pump (<see cref="World.SpellFx"/>) that happened
+    /// near it and that its own client did not already predict, then forgets them.
+    /// </summary>
+    internal void BroadcastSpellFx()
+    {
+        var effects = _state.World.SpellFx;
+        if (effects.Pending.Count == 0) return;
+        foreach (var (id, client) in _state.Clients)
+        {
+            if (!_state.Players.TryGetValue(id, out var player)) continue;
+            SpellFxCodec.SelectFor(effects.Pending, player.Id, player.Position, _spellFxFor);
+            if (_spellFxFor.Count == 0) continue;
+            using var writer = new PacketWriter(NetMessage.SpellFx);
+            SpellFxCodec.Write(writer, _spellFxFor);
+            client.Send(writer.ToArray());
+        }
+        effects.ClearPending();
     }
 
     internal void OnCellWritten(int x, int y, int z, ushort id, byte state) =>

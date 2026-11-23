@@ -190,6 +190,7 @@ public sealed class GameServer : IDisposable
         _streaming.ServeLodRequests();
         _broadcasts.DrainCellJournal();
         _broadcasts.BroadcastSounds();
+        _broadcasts.BroadcastSpellFx();
         _sessions.SendChangedInventories();
         _sessions.SendChangedQuests();
         _chests.Tick();
