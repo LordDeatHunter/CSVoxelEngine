@@ -5,7 +5,8 @@
   // ring spawners raised and spawns one sky jellyfish in the open air in front of it with the exact-feet form of
   // `spawn`. `side_*` film it from the side as it glides; a 1 hp blow startles it into a pulse, which the
   // `pulse_*` shots follow (the tentacles thrown out, then the lift). Then the camera goes survival and drops 12
-  // blocks onto its bell in the shoulder view: `ride_a` shows the body standing on it with a full health bar (the
+  // blocks onto its bell in the shoulder view: `land_a..d` follow the landing and the bell's soft wobble under it
+  // (squashed and bulged a few percent, the tentacles at their own size), `ride_a` shows the body standing on it with a full health bar (the
   // landing is cushioned), `ride_pulse` and `ride_b` the ride through a pulse, and `ride_far` the same from the
   // orbit view.
   "steps": [
@@ -40,7 +41,15 @@
     { "op": "teleport", "pos": [216.5, 443.4, -594.5], "yaw": 180, "pitch": -25 },
     { "op": "fly", "on": false },
     { "op": "creative", "on": false },
-    { "op": "wait", "seconds": 2.5 },
+    { "op": "wait", "seconds": 0.95 },
+    { "op": "screenshot", "name": "land_a" },
+    { "op": "wait", "seconds": 0.12 },
+    { "op": "screenshot", "name": "land_b" },
+    { "op": "wait", "seconds": 0.15 },
+    { "op": "screenshot", "name": "land_c" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "land_d" },
+    { "op": "wait", "seconds": 1 },
     { "op": "screenshot", "name": "ride_a" },
     { "op": "wait", "seconds": 3 },
     { "op": "damage", "amount": 1 },

@@ -635,6 +635,16 @@ nobody (`Heeds` is false) and hurts nobody. Numbers: `SkyJelly*` in `WildlifeCon
   `MobPlatforms.Supports` (wide: `NetPlatformReachBlocks`, `NetPlatformSlackBlocks`) counts as ground in
   `MovementRules.Judge` (no hover or rise-budget rejection while the mob lifts the body) and as ground and a
   cushion in `ServerPlayer.ObserveAcceptedState`.
+- **Bell wobble** (for show only): the frame `RidePlatform` catches a body it calls `Mob.LandedOn(impactSpeed)`
+  (nothing by default; a client's mirror gets it too, from its own player). `SkyJellyfish.LandedOn` kicks a
+  `Spring` (`SkyJellyBounce*`: the kick grows with the speed up to `SkyJellyBounceFullSpeed`, never under
+  `SkyJellyBounceMinShare`), stepped in `AnimateCosmetics`. Its value (`BellSquash`) is laid over the animator's
+  pose in `SkyJellyfish.PartMatrixAt` through `Posing/SquashPose`: `Bell` is pressed flat, bulged and dipped on
+  top of whatever its clips give it, `BellRim` with it, and every other child of `Bell` is scaled back by the
+  inverse, so the arms and tentacles ride the bell at their own size and go on playing their clips. The body box
+  a rider stands on does not move. `RiggedMob.PartMatrixAt(part, rig, root)` is the pose on any root (what
+  `PartMatrix` and DevStudio call). DevStudio offers a platform kind the `landing` mode
+  (`EntityPreviewState.LandingMode`: one landing every `LandingPeriod`).
 - **Spawning.** A wildlife spawn turn for a player standing in the sky band (`MobSpawner.InSkyBand`) is the sky's
   alone (`WildlifeManager.TrySpawnSkyJellyfish`; no land, sea or wisp search for the ground far below):
   `MobSpawner.TryFindSkySpawn` finds an island top in a zone like a sky mob's, and one jellyfish appears
@@ -644,5 +654,7 @@ nobody (`Heeds` is false) and hurts nobody. Numbers: `SkyJelly*` in `WildlifeCon
   `Tentacle1..8`, each with a `...Lower`), plus cloud puffs (`puff_*`, `crown_*` cubes) on the bell. Clips: `idle`,
   `swim`, `pulse` with `thrust`, `hurt`, `death`.
 - `SkyJellyfishTests`; `visual-examples/sky-jellyfish.json` (`VOXEL_TIME=147`) films the glide, a pulse and a
-  survival drop onto the bell. Known gaps: no sounds; landing on it does not dip it; its hurt health bar is drawn
-  at the top of the bell, where a rider stands.
+  survival drop onto the bell (`land_a..d` follow the landing and the bell's wobble). Known gaps: no sounds; landing
+  on it does not dip its body (the wobble is drawn only), and only the viewer's own landing wobbles it (another
+  player's is never told to a client; mobs do not stand on platforms); its hurt health bar is drawn at the top of
+  the bell, where a rider stands.

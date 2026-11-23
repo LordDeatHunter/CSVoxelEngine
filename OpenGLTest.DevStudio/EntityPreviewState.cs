@@ -63,6 +63,16 @@ public sealed class EntityPreviewState : IPreviewDriver
     /// <summary>Seconds between two hits in <see cref="HurtMode"/>.</summary>
     public const float HurtPeriod = 1f;
 
+    /// <summary>The mode of a platform mob (<see cref="EntityType.IsPlatform"/>, a sky jellyfish): a body lands on
+    /// it over and over (<see cref="Mob.LandedOn"/>) while it idles.</summary>
+    public const string LandingMode = "landing";
+
+    /// <summary>Seconds between two landings in <see cref="LandingMode"/>: long enough for the wobble to ring out.</summary>
+    public const float LandingPeriod = 2.5f;
+
+    /// <summary>How fast the body of <see cref="LandingMode"/> comes down, blocks per second (a drop of a few blocks).</summary>
+    public const float LandingSpeed = 12f;
+
     /// <summary>Seconds one hit flash takes to fade from 1 to 0 (the in-game fade).</summary>
     public const float HitFlashSeconds = 0.25f;
 
@@ -180,7 +190,10 @@ public sealed class EntityPreviewState : IPreviewDriver
                 Matrix4x4.CreateRotationY(FacingYaw) * Matrix4x4.CreateTranslation(feet))
             : _rigged is CrawlerMob crawler
                 ? crawler.PartMatrix(part, rig)
-                : Animator.GetPartMatrix(part, rig, feet, FacingYaw);
+                : _rigged != null
+                    ? _rigged.PartMatrixAt(part, rig,
+                        Matrix4x4.CreateRotationY(FacingYaw) * Matrix4x4.CreateTranslation(feet))
+                    : Animator.GetPartMatrix(part, rig, feet, FacingYaw);
 
     /// <summary>Seconds one play of the active mode lasts: its clip's length, or the life-cycle mode's own length.</summary>
     public float Duration
@@ -188,6 +201,7 @@ public sealed class EntityPreviewState : IPreviewDriver
         get
         {
             if (string.Equals(Mode, HurtMode, StringComparison.OrdinalIgnoreCase)) return HurtPeriod;
+            if (string.Equals(Mode, LandingMode, StringComparison.OrdinalIgnoreCase)) return LandingPeriod;
             if (string.Equals(Mode, SpawnMode, StringComparison.OrdinalIgnoreCase)) return 0.6f;
             if (string.Equals(Mode, DeathMode, StringComparison.OrdinalIgnoreCase))
                 return (PreviewMob?.DeathSeconds ?? Mob.DefaultDeathSeconds) + 0.2f;
@@ -296,6 +310,7 @@ public sealed class EntityPreviewState : IPreviewDriver
             if (hurts || !string.Equals(clip.Name, HurtMode, StringComparison.OrdinalIgnoreCase)) modes.Add(clip.Name);
         // A model with its own hurt clip lists it once: the mode hurts the mob and plays the clip.
         if (hurts && !Animator.HasClip(HurtMode)) modes.Add(HurtMode);
+        if (type.IsPlatform) modes.Add(LandingMode);
         if (modes.Count == 0) modes.Add(EntityAnimator.IdleClip);
         return modes;
     }
@@ -383,6 +398,10 @@ public sealed class EntityPreviewState : IPreviewDriver
         {
             HurtPulse(mob, dt);
         }
+        else if (Mode == LandingMode)
+        {
+            LandingPulse(mob, dt);
+        }
         else if (!walking && !IsSleep && !string.Equals(Mode, EntityAnimator.IdleClip, StringComparison.OrdinalIgnoreCase))
         {
             // A one-shot (throw, melee): the rest only counts down between plays, so each play ends,
@@ -465,6 +484,15 @@ public sealed class EntityPreviewState : IPreviewDriver
         _hurtTimer += RestFor(HurtPeriod);
         if (mob.Health <= 2) mob.NetworkSetState(mob.Position, mob.Facing, mob.MaxHealth, mob.Velocity);
         mob.TakeDamage(1);
+    }
+
+    // One landing per LandingPeriod, on the hurt pulse's timer (the two modes never run together)
+    private void LandingPulse(Mob mob, float dt)
+    {
+        _hurtTimer -= dt;
+        if (_hurtTimer > 0f) return;
+        _hurtTimer += RestFor(LandingPeriod);
+        mob.LandedOn(LandingSpeed);
     }
 
     // A model that is neither a goblin nor a slime: clips only, with the plain hit-flash pulse.

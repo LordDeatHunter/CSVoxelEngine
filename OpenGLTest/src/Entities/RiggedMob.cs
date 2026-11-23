@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Entities.Posing;
 using VoxelEngine.Player;
 
 namespace VoxelEngine.Entities;
@@ -168,7 +169,16 @@ public abstract class RiggedMob : Mob
     /// its legs solved against the blocks) overrides it.
     /// </summary>
     public virtual Matrix4x4 PartMatrix(string part, PlayerRig rig) =>
-        Animation.GetPartMatrix(part, rig, Feet, Facing);
+        PartMatrixAt(part, rig, Matrix4x4.CreateRotationY(Facing) * Matrix4x4.CreateTranslation(Feet));
+
+    /// <summary>
+    /// The matrix of rig part <paramref name="part"/> in the mob's pose, composed onto <paramref name="root"/>
+    /// (where the model's origin stands and which way it faces): the animator's layers, which a kind that poses
+    /// some bones itself on top of its clips (a sky jellyfish's bell wobbling under a landing) overrides. A model
+    /// viewer that stands the mob somewhere else calls it with its own root.
+    /// </summary>
+    public virtual Matrix4x4 PartMatrixAt(string part, PlayerRig rig, in Matrix4x4 root) =>
+        RigPose.PartMatrix(Animation, part, rig, root);
 
     /// <summary>
     /// The pose the clips cannot give: a forward lean into the walk (backward when backpedaling) or a

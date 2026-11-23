@@ -485,15 +485,19 @@ internal sealed class PlayerPhysics
     /// A platform mob (<see cref="MobPlatforms.Catch"/>, a sky jellyfish's bell) holds a body that came down onto
     /// its top: the feet rest on it and the body is carried along by the mob's velocity, a frame ahead since the
     /// mobs move after the player, through the collision sweep so the ride never pushes it into a block. The
-    /// body counts as grounded, so it walks, jumps and lands there as on any ground.
+    /// body counts as grounded, so it walks, jumps and lands there as on any ground. The frame it is caught the
+    /// mob is told how hard (<see cref="Mob.LandedOn"/>).
     /// </summary>
     private void RidePlatform(Camera camera, IReadOnlyList<Mob>? platforms, ChunkManager chunkManager,
         float feetBefore, float deltaTime)
     {
+        var ridden = _platform;
         _platform = platforms == null
             ? null
             : MobPlatforms.Catch(platforms, camera.Position, feetBefore, _verticalVelocity, _platform, deltaTime);
         if (_platform == null) return;
+        if (!ReferenceEquals(_platform, ridden))
+            _platform.LandedOn(MathF.Max(0f, _platform.Velocity.Y - _verticalVelocity));
 
         var carry = _platform.Velocity * deltaTime;
         var lift = MobPlatforms.TopOf(_platform) + carry.Y - (camera.Position.Y - EyeHeight);

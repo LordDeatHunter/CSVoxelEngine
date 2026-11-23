@@ -106,6 +106,16 @@ public abstract class Mob
     /// kind is a platform (<see cref="EntityType.IsPlatform"/>) and it is alive.</summary>
     public bool IsPlatform => Type.IsPlatform && !IsDying && !IsDead;
 
+    /// <summary>
+    /// A body just came down onto this platform mob's top, closing on it at <paramref name="impactSpeed"/> blocks
+    /// per second (<see cref="Player.PlayerPhysics"/> calls it the frame the body is caught). Only for show (a sky
+    /// jellyfish's bell wobbles), so it runs wherever the landing is seen, a client's mirror included. Nothing by
+    /// default.
+    /// </summary>
+    public virtual void LandedOn(float impactSpeed)
+    {
+    }
+
     /// <summary>Seconds the death plays before the owner removes the mob.</summary>
     public virtual float DeathSeconds => DefaultDeathSeconds;
 

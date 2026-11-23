@@ -584,6 +584,7 @@ OpenGLTest/
         IBonePose.cs           # a pose of a Blockbench rig: each bone's animated local transform
         RigPose.cs             # GL-free: composes a pose down the rig's parent chain into a part's world matrix
         ClipPose.cs            # one clip sampled at one time as a pose, no layers (a chest's lid); default = rest
+        SquashPose.cs          # a pose with one bone squashed over it, its children kept their size (a sky jellyfish's bell)
         ChainFollow.cs         # GL-free: the follow-the-leader step of a body chain with its bend limit (sandworm)
       SkyMobs/                 # the sky islands' mobs (see "Sky mobs"): the shared base, the two kinds, the zone difficulty
       Wildlife/                # the animals of the wild (see "Wildlife"): Animal (heeding, idle habits, gaits, sleep),

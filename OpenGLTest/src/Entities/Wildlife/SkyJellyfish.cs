@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Entities.Posing;
+using VoxelEngine.Player;
 
 namespace VoxelEngine.Entities.Wildlife;
 
@@ -13,7 +15,8 @@ namespace VoxelEngine.Entities.Wildlife;
 /// enough) it plays <see cref="PulseClip"/>, whose <see cref="ThrustEvent"/> throws it hard upward; the thrust wears
 /// off into a slow float up, and then it glides again. It keeps to a band of heights around the one it spawned at
 /// (<see cref="Home"/>) and to <see cref="WildlifeConfig.SkyJellyRoamRadiusBlocks"/> of that spot. A blow makes it
-/// pulse away at once. Main thread only.
+/// pulse away at once. A body landing on its bell makes the bell wobble (<see cref="LandedOn"/>, for show only).
+/// Main thread only.
 /// </summary>
 public sealed class SkyJellyfish : Animal
 {
@@ -26,7 +29,13 @@ public sealed class SkyJellyfish : Animal
     /// <summary>Timeline event on the pulse clip at which the tentacles' throw lifts it.</summary>
     public const string ThrustEvent = "thrust";
 
-    private static readonly string[] Parts = ["Bell", "BellRim", "Arm1", "Tentacle1"];
+    /// <summary>The rig's root bone: the dome, which everything else hangs from.</summary>
+    public const string BellPart = "Bell";
+
+    /// <summary>The bell's skirt, the one bone under <see cref="BellPart"/> that is part of its shape.</summary>
+    public const string RimPart = "BellRim";
+
+    private static readonly string[] Parts = [BellPart, RimPart, "Arm1", "Tentacle1"];
 
     /// <summary>How the sky jellyfish drifts. It has no bob: its pulses are its rise and fall.</summary>
     public static readonly FlightTuning Tuning = new(
@@ -37,6 +46,8 @@ public sealed class SkyJellyfish : Animal
     private float _floatLeft;
     private float _glideLeft;
     private bool _startled;
+    // How far the bell is pressed flat by a landing (negative while it springs back past its shape)
+    private Spring _bounce = new(WildlifeConfig.SkyJellyBounceFrequency, WildlifeConfig.SkyJellyBounceDamping);
 
     public SkyJellyfish(EntityType type, Vector3 position, bool spawnIn = true)
         : base(type, position, Tuning.CruiseSpeed, spawnIn, Tuning)
@@ -100,6 +111,49 @@ public sealed class SkyJellyfish : Animal
     // Nobody concerns it: it drifts on whoever is near
     /// <inheritdoc />
     public override bool Heeds(IReadOnlyList<IMobTarget> targets) => false;
+
+    /// <summary>How far a landing has pressed the bell flat, as a share of its height: 0 at rest, positive while
+    /// it is squashed, negative while it springs back taller. Seen only (<see cref="PartMatrixAt"/>): the body box
+    /// a rider stands on never moves with it.</summary>
+    public float BellSquash => _bounce.Value;
+
+    /// <summary>
+    /// The kick a landing at <paramref name="impactSpeed"/> blocks per second gives the bell's wobble: it grows
+    /// with the speed up to <see cref="WildlifeConfig.SkyJellyBounceFullSpeed"/> and no further, and the softest
+    /// step onto the bell still gives <see cref="WildlifeConfig.SkyJellyBounceMinShare"/> of the full
+    /// <see cref="WildlifeConfig.SkyJellyBounceKick"/>.
+    /// </summary>
+    public static float BounceKick(float impactSpeed) =>
+        WildlifeConfig.SkyJellyBounceKick * Math.Clamp(impactSpeed / WildlifeConfig.SkyJellyBounceFullSpeed,
+            WildlifeConfig.SkyJellyBounceMinShare, 1f);
+
+    /// <summary>Sets the bell wobbling: a soft squash that rings out by itself, on top of whatever the clips
+    /// play.</summary>
+    public override void LandedOn(float impactSpeed)
+    {
+        if (!IsDying && !IsDead) _bounce.Impulse(BounceKick(impactSpeed));
+    }
+
+    /// <inheritdoc />
+    public override void AnimateCosmetics(float deltaTime, ChunkManager? chunks)
+    {
+        _bounce.Step(0f, deltaTime);
+        if (_bounce.IsSettled(0f, WildlifeConfig.SkyJellyBounceRestEpsilon)) _bounce.Reset();
+    }
+
+    /// <summary>The animator's pose with the bell's wobble laid over it: the bell (and its rim) pressed flat and
+    /// bulged out by <see cref="BellSquash"/> and dipped a little, while the arms and tentacles hanging from it
+    /// keep their size and their clips (<see cref="SquashPose{TPose}"/>). At rest it is the animator's pose
+    /// exactly.</summary>
+    public override Matrix4x4 PartMatrixAt(string part, PlayerRig rig, in Matrix4x4 root)
+    {
+        var squash = BellSquash;
+        if (squash == 0f) return base.PartMatrixAt(part, rig, root);
+        var bulge = 1f + squash * WildlifeConfig.SkyJellyBounceBulge;
+        var pose = new SquashPose<EntityAnimator>(Animation, rig, BellPart, RimPart,
+            new Vector3(bulge, 1f - squash, bulge), new Vector3(0f, -squash * WildlifeConfig.SkyJellyBounceDipBlocks, 0f));
+        return RigPose.PartMatrix(pose, part, rig, root);
+    }
 
     /// <inheritdoc />
     public override void TakeDamage(int amount)

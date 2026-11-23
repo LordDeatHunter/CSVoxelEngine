@@ -185,6 +185,99 @@ public sealed class SkyJellyfishTests
         Assert.Null(MobPlatforms.Catch(mobs, EyeAtFeet(8f + beside, top - 0.2f, 8f), top + 0.3f, -12f, null, Dt));
     }
 
+    // The lengths of a part matrix's three axes: how big the part is drawn along each
+    private static Vector3 SizeOf(Matrix4x4 m) => new(
+        new Vector3(m.M11, m.M12, m.M13).Length(),
+        new Vector3(m.M21, m.M22, m.M23).Length(),
+        new Vector3(m.M31, m.M32, m.M33).Length());
+
+    [Fact]
+    public void ABodyLandingOnItsBellSetsTheBellWobblingAndTheWobbleRingsOutToRest()
+    {
+        var chunks = StoneFloor();
+        var manager = NewManager();
+        var jelly = Spawned(manager, new Vector3(8f, 9f, 8f));
+        IReadOnlyList<Mob> mobs = manager.Mobs;
+        var camera = new Camera(null, null);
+        camera.TestTeleport(EyeAtFeet(8f, MobPlatforms.TopOf(jelly) + 4f, 8f), yaw: 0f, pitch: 0f);
+        var keys = new ScriptedKeyboard();
+
+        for (var i = 0; i < 240 && !camera.IsOnPlatform; i++)
+        {
+            Assert.Equal(0f, jelly.BellSquash);
+            camera.Update(Dt, keys, chunks, mobs);
+            jelly.AnimateCosmetics(Dt, chunks);
+        }
+        Assert.True(camera.IsOnPlatform);
+
+        // Standing there afterwards kicks it no further: only the landing does
+        var deepest = 0f;
+        var highest = 0f;
+        for (var t = 0f; t < 10f; t += Dt)
+        {
+            camera.Update(Dt, keys, chunks, mobs);
+            jelly.AnimateCosmetics(Dt, chunks);
+            deepest = MathF.Max(deepest, jelly.BellSquash);
+            highest = MathF.Min(highest, jelly.BellSquash);
+        }
+
+        Assert.True(deepest > 0f, "the landing did not press the bell");
+        Assert.True(highest < 0f, "the bell never sprang back past its shape");
+        Assert.True(-highest < deepest, "the wobble grew instead of dying down");
+        Assert.Equal(0f, jelly.BellSquash);
+        var rig = PlayerRig.FromBbmodel(jelly.Type.Model);
+        Assert.Equal(jelly.Animation.GetPartMatrix(SkyJellyfish.BellPart, rig, jelly.Feet, jelly.Facing),
+            jelly.PartMatrix(SkyJellyfish.BellPart, rig));
+    }
+
+    [Fact]
+    public void TheWobbleSquashesTheBellAndItsRimWhileTheTentaclesKeepTheirSizeAndFollowIt()
+    {
+        var manager = NewManager();
+        var jelly = Spawned(manager, new Vector3(8f, 100f, 8f));
+        var rig = PlayerRig.FromBbmodel(jelly.Type.Model);
+        Matrix4x4 Clips(string part) => jelly.Animation.GetPartMatrix(part, rig, jelly.Feet, jelly.Facing);
+
+        jelly.LandedOn(WildlifeConfig.SkyJellyBounceFullSpeed);
+        // A few frames in the bell is on its way down
+        for (var i = 0; i < 6; i++) jelly.AnimateCosmetics(Dt, null);
+        Assert.True(jelly.BellSquash > 0f);
+
+        foreach (var part in new[] { SkyJellyfish.BellPart, SkyJellyfish.RimPart })
+        {
+            var rest = SizeOf(Clips(part));
+            var pressed = SizeOf(jelly.PartMatrix(part, rig));
+            Assert.True(pressed.Y < rest.Y, $"{part} is no flatter");
+            Assert.True(pressed.X > rest.X && pressed.Z > rest.Z, $"{part} did not bulge");
+        }
+
+        // What hangs from the bell rides it down at its own size, in the pose its clips give it
+        foreach (var part in new[] { "Arm1", "Tentacle1", "Tentacle1Lower" })
+        {
+            var rest = Clips(part);
+            var pressed = jelly.PartMatrix(part, rig);
+            // A part its clip has tilted keeps a trace of the squash, a small share of what the bell shows
+            Assert.True((SizeOf(pressed) - SizeOf(rest)).Length() < jelly.BellSquash * 0.05f, $"{part} changed size");
+            Assert.True(pressed.Translation.Y < rest.Translation.Y, $"{part} did not follow the bell down");
+        }
+    }
+
+    [Fact]
+    public void AHarderLandingWobblesTheBellMoreUpToACapAndADyingOneNotAtAll()
+    {
+        var soft = SkyJellyfish.BounceKick(0f);
+        var full = SkyJellyfish.BounceKick(WildlifeConfig.SkyJellyBounceFullSpeed);
+        Assert.True(soft > 0f, "a soft step onto the bell shows nothing");
+        Assert.True(SkyJellyfish.BounceKick(WildlifeConfig.SkyJellyBounceFullSpeed * 0.75f) is var mid && mid > soft && mid < full);
+        Assert.Equal(full, SkyJellyfish.BounceKick(WildlifeConfig.SkyJellyBounceFullSpeed * 10f));
+
+        var jelly = Spawned(NewManager(), new Vector3(8f, 100f, 8f));
+        jelly.TakeDamage(jelly.MaxHealth);
+        jelly.LandedOn(WildlifeConfig.SkyJellyBounceFullSpeed);
+        jelly.AnimateCosmetics(Dt, null);
+        Assert.Equal(0f, jelly.BellSquash);
+    }
+
     [Fact]
     public void AJumpLeavesTheBellAndADyingOneHoldsNobody()
     {

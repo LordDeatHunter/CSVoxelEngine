@@ -520,6 +520,20 @@ public static class WildlifeConfig
     // SkyJellySpawnLiftMin..MaxBlocks over an island top found like a sky mob's, unless SkyJellyMaxNearby of them
     // already drift within SkyJellyCrowdRadiusBlocks of that player (the spawn ring plus the roam radius, so every
     // one raised around a standing player keeps counting).
+    // A body landing on its bell sets the bell wobbling, for show only (SkyJellyfish.LandedOn): a spring of
+    // SkyJellyBounceFrequency Hz and SkyJellyBounceDamping kicked by SkyJellyBounceKick (shares of the bell's
+    // height per second) for a landing at SkyJellyBounceFullSpeed or faster, never less than
+    // SkyJellyBounceMinShare of that. The spring's value squashes the bell's height by that share, bulges its
+    // width by SkyJellyBounceBulge of it and dips it SkyJellyBounceDipBlocks per unit; under
+    // SkyJellyBounceRestEpsilon it is at rest. The full kick peaks near 4% of squash.
+    public const float SkyJellyBounceFrequency = 1.7f;
+    public const float SkyJellyBounceDamping = 0.3f;
+    public const float SkyJellyBounceKick = 0.65f;
+    public const float SkyJellyBounceFullSpeed = 12f;
+    public const float SkyJellyBounceMinShare = 0.35f;
+    public const float SkyJellyBounceBulge = 0.5f;
+    public const float SkyJellyBounceDipBlocks = 0.8f;
+    public const float SkyJellyBounceRestEpsilon = 5e-4f;
     public const float SkyJellyHeight = 3.75f;
     public const float SkyJellyHalfExtent = 0.75f;
     public const float SkyJellyShoveSpeed = 0.3f;

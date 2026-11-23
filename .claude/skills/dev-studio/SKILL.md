@@ -37,7 +37,7 @@ dotnet run --project ../OpenGLTest.DevStudio -c Release --no-build
   neither re-reads the file (display values are fixed at load).
 - **ENTITIES**: one button per clip of the selected `.bbmodel` in file order plus the life-cycle modes.
   Goblin: `idle walk throw melee hurt death spawn`; slime (clipless, code-driven squash): `idle hop hurt
-  spawn death`. Mobs are the real `Goblin`/`Slime` objects driven like a client's mirror
+  spawn death`; a platform kind (the sky jellyfish) adds `landing` (a body lands on it every 2.5 s). Mobs are the real `Goblin`/`Slime` objects driven like a client's mirror
   (`Mob.AnimateMirror`), so the spawn pop, hit recoil, death and the goblin's `BodyEffect` show.
   The shared chest model is listed last as `Chest` (`DEV_STUDIO_SELECT=chest`): `open close wobble`, each clip
   alone on its own clock, as a chest's lid plays it in the game.
@@ -57,7 +57,7 @@ dotnet run --project ../OpenGLTest.DevStudio -c Release --no-build
 |---|---|
 | `DEV_STUDIO_SELECT=<item\|entity\|species>` | item grid first, then entity by name/display name (switches to ENTITIES), then tree species (`tree/<name>` forces a species); `quest/<id>` opens QUESTS on that quest |
 | `DEV_STUDIO_PLAYER_ANIM=<mode>` | a player animation (selects ITEMS); unknown logs the list |
-| `DEV_STUDIO_ANIM=<clip\|hurt\|hop\|spawn\|death>` | the entity mode |
+| `DEV_STUDIO_ANIM=<clip\|hurt\|hop\|spawn\|death\|landing>` | the entity mode |
 | `DEV_STUDIO_TREE_STEP=<n\|mature>` | the TREES step |
 | `DEV_STUDIO_SHOT=<png>` | capture and quit (an early frame unless SHOT_AT) |
 | `DEV_STUDIO_SHOT_AT=<seconds>` | fixed-step the simulation and capture at that instant (deterministic) |
