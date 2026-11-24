@@ -198,7 +198,10 @@ shade the cells below, including battle-tower interiors; glass, leaves, fluids a
 The scan uses the blocks already in the mesh snapshot, with no saved light or wire change. Placement and removal use
 the existing 15-block dirty radius to relight loaded chunks. The light volume extends only 15 cells beyond a chunk,
 so a roof above that ceiling can leave a tall room's lower chunk sunlit. An all-air chunk publishes no light snapshot,
-and missing corner neighbors temporarily read as air. `LightFloodTests`, `TowerInteriorLightTests`.
+and a missing edge or corner neighbor reads as air: a build that lit with one absent sets `Chunk.LitWithMissingNeighbor`, and
+`ChunkManager.MarkNeighborsDirtyOnArrival` (both arrival paths, `QueueChunk` and `ApplyStreamedChunk`) re-dirties such a
+neighbor when a chunk that is not all air arrives, or a tower ceiling in a late diagonal chunk would leave a
+sunlit patch on the floor under it for good. `LightFloodTests`, `TowerInteriorLightTests`, `LateNeighborRelightTests`.
 
 **Biome-tinted grass and leaves.** Grass and every species' leaves (`oak_leaves`, `spruce_leaves`,
 `baobab_leaves`, `stone_pine_leaves`, all on the `foliage` palette) take their color from the

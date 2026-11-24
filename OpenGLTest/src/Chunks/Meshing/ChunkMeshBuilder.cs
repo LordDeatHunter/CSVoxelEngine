@@ -31,11 +31,15 @@ internal static class ChunkMeshBuilder
         var neighbors = scratch.Neighbors;
         var neighborBlocks = scratch.NeighborBlocks;
         var neighborStates = scratch.NeighborStates;
+        // Pessimistic until the resolve has looked: an edge or corner neighbor that arrives
+        // between its probe and the settle below must still find this chunk flagged
+        chunk.LitWithMissingNeighbor = true;
         if (!TryResolveNeighbors(chunk, chunkManager, neighbors, neighborBlocks, neighborStates))
         {
             scratch.ClearNeighbors();
             return null;
         }
+        chunk.LitWithMissingNeighbor = Array.IndexOf(neighbors, null) >= 0;
 
         // Nothing to draw: either all air, or a solid block of occluders whose six neighbors
         // seal every boundary face. The second case is most of the deep terrain in the load

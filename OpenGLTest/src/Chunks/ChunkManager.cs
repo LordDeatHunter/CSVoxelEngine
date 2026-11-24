@@ -417,19 +417,35 @@ public class ChunkManager
 
         // Mark this chunk and neighbors dirty for meshing
         _meshScheduler.MarkDirtyKey(key);
-        
-        // CardinalOffsets is the integer companion to CardinalDirections, in the same order, so
-        // the six neighbor keys come from ints in hand instead of six Vector3 additions
-        var px = MathUtils.FloorToInt(pos.X);
-        var py = MathUtils.FloorToInt(pos.Y);
-        var pz = MathUtils.FloorToInt(pos.Z);
-        foreach (var d in Vector3Directions.CardinalOffsets)
+        MarkNeighborsDirtyOnArrival(chunk);
+    }
+
+    /// <summary>
+    /// Re-dirties the neighbors a newly published chunk changes: all six face neighbors (it may
+    /// complete their neighborhood and it borders their faces), and every edge or corner neighbor
+    /// whose last build lit it while a chunk of its neighborhood was missing
+    /// (<see cref="Chunk.LitWithMissingNeighbor"/>), since that build read this chunk as air and
+    /// a roof here let the sky into it. An all-air arrival reads exactly as the air it replaced,
+    /// so it wakes no edge or corner neighbor.
+    /// </summary>
+    private void MarkNeighborsDirtyOnArrival(Chunk chunk)
+    {
+        var px = MathUtils.FloorToInt(chunk.Position.X);
+        var py = MathUtils.FloorToInt(chunk.Position.Y);
+        var pz = MathUtils.FloorToInt(chunk.Position.Z);
+        var wakeDiagonals = chunk.SolidCount > 0;
+        // Pairs with the build's flag write before its neighbor probe: either that probe sees
+        // this chunk, or the flag read below sees the build's pessimistic true
+        if (wakeDiagonals) Interlocked.MemoryBarrier();
+        for (var dx = -1; dx <= 1; dx++)
+        for (var dy = -1; dy <= 1; dy++)
+        for (var dz = -1; dz <= 1; dz++)
         {
-            var nx = px + d.X;
-            var ny = py + d.Y;
-            var nz = pz + d.Z;
-            if (Chunks.ContainsKey(nx, ny, nz))
-                _meshScheduler.MarkDirtyKey(ChunkKey.Pack(nx, ny, nz));
+            var offAxes = (dx != 0 ? 1 : 0) + (dy != 0 ? 1 : 0) + (dz != 0 ? 1 : 0);
+            if (offAxes == 0 || (offAxes > 1 && !wakeDiagonals)) continue;
+            if (!Chunks.TryGetValue(px + dx, py + dy, pz + dz, out var neighbor)) continue;
+            if (offAxes > 1 && !neighbor.LitWithMissingNeighbor) continue;
+            _meshScheduler.MarkDirtyKey(ChunkKey.Pack(px + dx, py + dy, pz + dz));
         }
     }
 
@@ -506,15 +522,7 @@ public class ChunkManager
         // (FluidManager.WakeLoadedChunks), which a client never runs, so every streamed chunk
         // would sit in it for the rest of the session.
         _meshScheduler.MarkDirtyKey(key);
-
-        var px = MathUtils.FloorToInt(pos.X);
-        var py = MathUtils.FloorToInt(pos.Y);
-        var pz = MathUtils.FloorToInt(pos.Z);
-        foreach (var d in Vector3Directions.CardinalOffsets)
-        {
-            if (Chunks.ContainsKey(px + d.X, py + d.Y, pz + d.Z))
-                _meshScheduler.MarkDirtyKey(ChunkKey.Pack(px + d.X, py + d.Y, pz + d.Z));
-        }
+        MarkNeighborsDirtyOnArrival(chunk);
     }
 
     /// <inheritdoc cref="ChunkMeshScheduler.DrainMeshWork"/>

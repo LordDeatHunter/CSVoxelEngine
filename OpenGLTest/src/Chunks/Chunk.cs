@@ -95,6 +95,21 @@ public class Chunk : IDisposable
     /// </summary>
     internal bool MayHaveSkyCover { get => _mayHaveSkyCover; set => _mayHaveSkyCover = value; }
 
+    private int _litWithMissingNeighbor;
+
+    /// <summary>
+    /// True when this chunk's last mesh build lit it while an edge or corner chunk of its
+    /// 3x3x3 neighborhood was absent and read as air (a roof slab there let the sky in), so
+    /// <see cref="ChunkManager"/> re-dirties it when such a neighbor arrives. The build sets it
+    /// before resolving the neighborhood and settles it afterwards (<see cref="Interlocked"/>,
+    /// full fence), so an arrival racing the resolve either is seen by it or sees the flag.
+    /// </summary>
+    internal bool LitWithMissingNeighbor
+    {
+        get => Volatile.Read(ref _litWithMissingNeighbor) != 0;
+        set => Interlocked.Exchange(ref _litWithMissingNeighbor, value ? 1 : 0);
+    }
+
     public double lifetime = 0.0f;
     public const float MAX_LIFETIME = 0.5f;
 
