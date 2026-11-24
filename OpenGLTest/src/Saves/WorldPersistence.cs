@@ -219,8 +219,8 @@ internal sealed class WorldPersistence
             // Its danger first, so the health it comes back with is clamped to its own pool
             if (mob.Danger is { } danger)
             {
-                var (tier, elite) = RegionDanger.Unpack((byte)danger);
-                spawned.SetDanger(tier, elite);
+                var (tier, champion, trait) = RegionDanger.Unpack((byte)danger);
+                spawned.SetDanger(tier, champion, trait);
             }
             spawned.RestoreState(mob.Health ?? spawned.MaxHealth, mob.Facing ?? 0f, velocity);
             _pendingMobs.RemoveAt(i);

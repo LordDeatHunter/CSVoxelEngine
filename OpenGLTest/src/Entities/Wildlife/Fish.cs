@@ -53,10 +53,10 @@ public sealed class Fish : AquaticAnimal
     public override WildlifeKind Kind => _kind;
 
     /// <inheritdoc />
-    public override float BodyHeight => HeightOf(_kind);
+    protected override float BaseBodyHeight => HeightOf(_kind);
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => HalfExtentOf(_kind);
+    protected override float BaseBodyHalfWidth => HalfExtentOf(_kind);
 
     /// <inheritdoc />
     public override float ShoveSpeed => WildlifeConfig.FishShoveSpeed;

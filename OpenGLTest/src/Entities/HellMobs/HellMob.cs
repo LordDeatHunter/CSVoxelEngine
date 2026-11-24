@@ -21,5 +21,5 @@ public abstract class HellMob : RealmMob
     public int Layer { get; }
 
     /// <inheritdoc />
-    public override int MaxHealth => LayerDifficulty.Scale(Type.MaxHealth, Layer);
+    protected override int BaseMaxHealth => LayerDifficulty.Scale(Type.MaxHealth, Layer);
 }

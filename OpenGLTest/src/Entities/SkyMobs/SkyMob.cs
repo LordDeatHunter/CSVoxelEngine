@@ -22,5 +22,5 @@ public abstract class SkyMob : RealmMob
     public int Tier { get; }
 
     /// <inheritdoc />
-    public override int MaxHealth => SkyDifficulty.Scale(Type.MaxHealth, Tier);
+    protected override int BaseMaxHealth => SkyDifficulty.Scale(Type.MaxHealth, Tier);
 }

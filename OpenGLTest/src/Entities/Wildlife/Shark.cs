@@ -42,10 +42,10 @@ public sealed class Shark : AquaticAnimal
     public override WildlifeKind Kind => WildlifeKind.Shark;
 
     /// <inheritdoc />
-    public override float BodyHeight => WildlifeConfig.SharkHeight;
+    protected override float BaseBodyHeight => WildlifeConfig.SharkHeight;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => WildlifeConfig.SharkHalfExtent;
+    protected override float BaseBodyHalfWidth => WildlifeConfig.SharkHalfExtent;
 
     /// <inheritdoc />
     public override float ShoveSpeed => WildlifeConfig.SharkShoveSpeed;

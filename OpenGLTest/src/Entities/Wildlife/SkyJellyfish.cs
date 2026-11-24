@@ -68,10 +68,10 @@ public sealed class SkyJellyfish : Animal
     public override WildlifeKind Kind => WildlifeKind.SkyJellyfish;
 
     /// <inheritdoc />
-    public override float BodyHeight => WildlifeConfig.SkyJellyHeight;
+    protected override float BaseBodyHeight => WildlifeConfig.SkyJellyHeight;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => WildlifeConfig.SkyJellyHalfExtent;
+    protected override float BaseBodyHalfWidth => WildlifeConfig.SkyJellyHalfExtent;
 
     /// <inheritdoc />
     public override float ShoveSpeed => WildlifeConfig.SkyJellyShoveSpeed;

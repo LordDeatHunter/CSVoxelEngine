@@ -68,10 +68,10 @@ public sealed class Boar : Animal
     public override string? DeathSoundGroup => IsDire ? SfxLibrary.DireBoarDeathGroup : SfxLibrary.BoarDeathGroup;
 
     /// <inheritdoc />
-    public override float BodyHeight => IsDire ? WildlifeConfig.DireBoarHeight : WildlifeConfig.BoarHeight;
+    protected override float BaseBodyHeight => IsDire ? WildlifeConfig.DireBoarHeight : WildlifeConfig.BoarHeight;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => IsDire ? WildlifeConfig.DireBoarHalfExtent : WildlifeConfig.BoarHalfExtent;
+    protected override float BaseBodyHalfWidth => IsDire ? WildlifeConfig.DireBoarHalfExtent : WildlifeConfig.BoarHalfExtent;
 
     /// <inheritdoc />
     public override float ShoveSpeed => IsDire ? WildlifeConfig.DireBoarShoveSpeed : WildlifeConfig.BoarShoveSpeed;

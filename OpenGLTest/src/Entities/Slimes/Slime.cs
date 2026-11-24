@@ -100,7 +100,7 @@ public sealed class Slime : Mob
     public static float HalfExtentFor(int size) => HalfExtent * SlimeSize.Scale(size);
 
     /// <inheritdoc />
-    public override int MaxHealth => SlimeSize.Health(Type.MaxHealth, Size);
+    protected override int BaseMaxHealth => SlimeSize.Health(Type.MaxHealth, Size);
 
     /// <summary>Damage one airborne touch deals, scaled by the size.</summary>
     public int ContactDamage => SlimeSize.ContactDamage(Size);
@@ -109,10 +109,13 @@ public sealed class Slime : Mob
     public int LootRolls => SlimeSize.LootRolls(Size);
 
     /// <inheritdoc />
-    public override float BodyHalfExtent => HalfExtent * SizeScale;
+    public override float BodyHalfExtent => HalfExtent * DrawScale;
 
     /// <inheritdoc />
-    public override float BodyHalfHeight => HalfExtent * SizeScale;
+    public override float BodyHalfHeight => HalfExtent * DrawScale;
+
+    /// <summary>The scale the body is drawn and collides at: its size's, times a champion's <see cref="Mob.BodyScale"/>.</summary>
+    public float DrawScale => SizeScale * BodyScale;
 
     /// <inheritdoc />
     public override float HeadAboveCenter => BodyHalfHeight * VerticalScale;

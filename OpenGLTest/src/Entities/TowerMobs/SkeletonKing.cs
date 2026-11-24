@@ -117,10 +117,10 @@ public sealed class SkeletonKing : RealmMob
     public override float BossBarRange => MobConfig.SkeletonKingBossBarRangeBlocks;
 
     /// <inheritdoc />
-    public override float BodyHeight => MobConfig.SkeletonKingHeight;
+    protected override float BaseBodyHeight => MobConfig.SkeletonKingHeight;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => MobConfig.SkeletonKingHalfExtent;
+    protected override float BaseBodyHalfWidth => MobConfig.SkeletonKingHalfExtent;
 
     /// <inheritdoc />
     protected override float WalkSpeed => MobConfig.SkeletonKingWalkSpeed;

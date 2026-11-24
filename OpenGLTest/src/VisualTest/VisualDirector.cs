@@ -7,6 +7,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Spells;
 using VoxelEngine.Content.StatusEffects;
+using VoxelEngine.Entities;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
@@ -219,6 +220,15 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 // What the F key does: the selected slot's item goes to the offhand and the offhand's comes back
                 world.Inventory.SwapHands();
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} swaphands");
+                Advance();
+                break;
+
+            case "champion":
+                // The live mob nearest the column becomes a champion with the named trait (none when omitted)
+                var trait = step.Text is { } traitName ? Enum.Parse<ChampionTrait>(traitName, ignoreCase: true) : ChampionTrait.None;
+                if (!world.MakeChampionNear(step.Pos!.Value, trait))
+                    throw new InvalidOperationException($"Step {_step + 1} (champion) found no live mob.");
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} champion {trait} near {step.Pos}");
                 Advance();
                 break;
 

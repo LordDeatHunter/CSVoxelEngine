@@ -54,10 +54,10 @@ public sealed class Dragonfly : FlyingAnimal
     public override WildlifeKind Kind => WildlifeKind.Dragonfly;
 
     /// <inheritdoc />
-    public override float BodyHeight => WildlifeConfig.DragonflyHeight;
+    protected override float BaseBodyHeight => WildlifeConfig.DragonflyHeight;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => WildlifeConfig.DragonflyHalfExtent;
+    protected override float BaseBodyHalfWidth => WildlifeConfig.DragonflyHalfExtent;
 
     /// <inheritdoc />
     public override float ShoveSpeed => WildlifeConfig.DragonflyShoveSpeed;

@@ -816,9 +816,7 @@ public static class MobConfig
     // animals are tougher the farther from the world's origin, in the jungle and the deeper they spawn. Tier 0 is the
     // starter ring (within RegionStarterRadiusBlocks of the origin on the surface); tier 1 the rest of the near world and
     // the shallow caves; tier 2 past RegionMidRadiusBlocks, the jungle and the deep caves; tier 3 past
-    // RegionFarRadiusBlocks and near the barrier. A tier scales health and damage by 1 + tier * RegionDangerPerTier; from
-    // tier 2 a share of spawns are elites (EliteChancePerTier per tier past 1) with EliteHealthFactor more health and one
-    // trait: armored (takes EliteArmoredShare of a blow), swift (EliteSwiftFactor faster) or venomous (its hits envenom).
+    // RegionFarRadiusBlocks and near the barrier. A tier scales health and damage by 1 + tier * RegionDangerPerTier.
     // First guesses. ---
     public const float RegionStarterRadiusBlocks = 600f;
     public const float RegionMidRadiusBlocks = 1500f;
@@ -826,10 +824,22 @@ public static class MobConfig
     public const int RegionDeepCaveTier = 3;
     public const float RegionBarrierMarginBlocks = 64f;
     public const float RegionDangerPerTier = 0.35f;
-    public const float EliteChancePerTier = 0.12f;
-    public const float EliteHealthFactor = 1.5f;
-    public const float EliteArmoredShare = 0.6f;
-    public const float EliteSwiftFactor = 1.3f;
+
+    // --- Champions (RegionDanger, plans/COMBAT.md CB-6): any hostile but a boss may spawn a champion, bigger
+    // (ChampionScale), tougher (ChampionHealthFactor) and harder-hitting (ChampionDamageFactor). On the surface the
+    // chance is ChampionChanceBase plus ChampionChancePerTier per danger tier; the cave, hell, sky and tower mobs, which
+    // keep their own layer scaling, roll ChampionRealmChance. ChampionTraitChance of champions also roll one
+    // ChampionTrait: armored (takes ChampionArmoredShare of a blow), swift (ChampionSwiftFactor faster), venomous,
+    // fireproof, searing (its hits burn) or chilling (its hits slow). First guesses. ---
+    public const float ChampionChanceBase = 0.03f;
+    public const float ChampionChancePerTier = 0.04f;
+    public const float ChampionRealmChance = 0.08f;
+    public const float ChampionTraitChance = 0.5f;
+    public const float ChampionScale = 1.2f;
+    public const float ChampionHealthFactor = 1.6f;
+    public const float ChampionDamageFactor = 1.25f;
+    public const float ChampionArmoredShare = 0.6f;
+    public const float ChampionSwiftFactor = 1.3f;
 
     // --- The Skeleton King's mechanics (plans/PROGRESSION.md PR-9): first guesses, tuned so a bronze set is a tight
     // fight. The slam's shockwave spares a target in the air at the impact (jump it). ---

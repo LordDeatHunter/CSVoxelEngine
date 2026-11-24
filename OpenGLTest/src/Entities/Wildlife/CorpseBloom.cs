@@ -55,10 +55,10 @@ public sealed class CorpseBloom : Animal
     public override WildlifeKind Kind => WildlifeKind.CorpseBloom;
 
     /// <inheritdoc />
-    public override float BodyHeight => WildlifeConfig.BloomHeight;
+    protected override float BaseBodyHeight => WildlifeConfig.BloomHeight;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => WildlifeConfig.BloomHalfExtent;
+    protected override float BaseBodyHalfWidth => WildlifeConfig.BloomHalfExtent;
 
     /// <inheritdoc />
     public override float ShoveSpeed => 0f;

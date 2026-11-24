@@ -55,10 +55,10 @@ public sealed class Centipede : Animal
     public override WildlifeKind Kind => WildlifeKind.Centipede;
 
     /// <inheritdoc />
-    public override float BodyHeight => WildlifeConfig.CentipedeBodySize;
+    protected override float BaseBodyHeight => WildlifeConfig.CentipedeBodySize;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => WildlifeConfig.CentipedeBodySize * 0.5f;
+    protected override float BaseBodyHalfWidth => WildlifeConfig.CentipedeBodySize * 0.5f;
 
     /// <inheritdoc />
     public override float ShoveSpeed => WildlifeConfig.CentipedeShoveSpeed;
@@ -163,7 +163,7 @@ public sealed class Centipede : Animal
 
     /// <inheritdoc />
     /// <remarks>It stands on any surface, so it has no lean: the spawn pop and the death's shrink, about the head.</remarks>
-    public override Matrix4x4 BodyEffect(Vector3 feet) =>
+    protected override Matrix4x4 ShapeEffect(Vector3 feet) =>
         CrawlerMob.PopAndRoll(Position, _drive.Surface.Heading, SpawnProgress, DeathProgress, deathRoll: 0f);
 
     /// <inheritdoc />

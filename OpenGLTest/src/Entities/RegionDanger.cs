@@ -12,8 +12,10 @@ namespace VoxelEngine.Entities;
 /// past <see cref="MobConfig.RegionFarRadiusBlocks"/>); the biome (the jungle is 2); and depth, read from the cave
 /// difficulty tier (<see cref="CaveDifficulty.TierAt"/>, so the caves' own scale is the one rule): any cave is at least
 /// 1, a deep one (<see cref="MobConfig.RegionDeepCaveTier"/>) 2 and the band above the barrier 3. A tier scales health
-/// and damage (<see cref="Multiplier"/>), and from tier 2 a share of spawns are elites with one <see cref="EliteTrait"/>
-/// (<see cref="RollElite"/>). Cave, hell and sky mobs keep their own layer scaling and never take this.
+/// and damage (<see cref="Multiplier"/>); cave, hell and sky mobs keep their own layer scaling and never take it. Any
+/// hostile but a boss may spawn a champion (plans/COMBAT.md CB-6, <see cref="RollChampion"/>): on the surface more often
+/// the higher the tier (<see cref="ChampionChance"/>), elsewhere at <see cref="MobConfig.ChampionRealmChance"/>. A
+/// champion is bigger, tougher and harder-hitting, and may roll one <see cref="ChampionTrait"/>.
 /// </summary>
 public static class RegionDanger
 {
@@ -49,35 +51,76 @@ public static class RegionDanger
     /// <summary>The health and damage multiplier of <paramref name="tier"/>: 1 at tier 0, rising with the tier.</summary>
     public static float Multiplier(int tier) => 1f + Math.Clamp(tier, 0, MaxTier) * MobConfig.RegionDangerPerTier;
 
-    /// <summary>The chance a spawn at <paramref name="tier"/> is an elite: none under tier 2.</summary>
-    public static float EliteChance(int tier) => tier < 2 ? 0f : (tier - 1) * MobConfig.EliteChancePerTier;
+    /// <summary>The chance a surface spawn at <paramref name="tier"/> is a champion: a little from the start, more with
+    /// every tier.</summary>
+    public static float ChampionChance(int tier) =>
+        MobConfig.ChampionChanceBase + Math.Clamp(tier, 0, MaxTier) * MobConfig.ChampionChancePerTier;
 
-    /// <summary>The elite trait a spawn at <paramref name="tier"/> rolls from two uniform rolls in 0..1 (whether, then
-    /// which); <see cref="EliteTrait.None"/> for an ordinary mob.</summary>
-    public static EliteTrait RollElite(int tier, float chanceRoll, float traitRoll)
+    /// <summary>
+    /// Whether a spawn with <paramref name="chance"/> of being a champion is one, and its trait, from three uniform rolls
+    /// in 0..1: whether it is a champion, whether it has a trait (<see cref="MobConfig.ChampionTraitChance"/>), and which.
+    /// An ordinary mob never has a trait.
+    /// </summary>
+    public static (bool Champion, ChampionTrait Trait) RollChampion(float chance, float championRoll, float traitChanceRoll,
+        float traitRoll)
     {
-        if (chanceRoll >= EliteChance(tier)) return EliteTrait.None;
-        return (EliteTrait)(1 + Math.Min(2, (int)(traitRoll * 3f)));
+        if (championRoll >= chance) return (false, ChampionTrait.None);
+        if (traitChanceRoll >= MobConfig.ChampionTraitChance) return (true, ChampionTrait.None);
+        return (true, (ChampionTrait)(1 + Math.Min(TraitCount - 1, (int)(traitRoll * TraitCount))));
     }
 
-    /// <summary>A health pool or a hit of <paramref name="baseAmount"/> scaled to <paramref name="tier"/>, more for an
-    /// elite's health (<paramref name="eliteHealth"/>), never below the base.</summary>
-    public static int Scale(int baseAmount, int tier, bool eliteHealth = false) =>
-        Math.Max(baseAmount, (int)MathF.Round(baseAmount * Multiplier(tier) * (eliteHealth ? MobConfig.EliteHealthFactor : 1f)));
+    // How many traits a champion can roll (every ChampionTrait but None)
+    private const int TraitCount = (int)ChampionTrait.Chilling;
 
-    /// <summary>The effect a venomous elite's hits apply.</summary>
+    /// <summary>A health pool or a hit of <paramref name="baseAmount"/> scaled to <paramref name="tier"/>, never below
+    /// the base.</summary>
+    public static int Scale(int baseAmount, int tier) =>
+        Math.Max(baseAmount, (int)MathF.Round(baseAmount * Multiplier(tier)));
+
+    /// <summary><paramref name="amount"/> raised by <paramref name="factor"/> for a <paramref name="champion"/> (rounded,
+    /// never below the amount); unchanged for an ordinary mob.</summary>
+    public static int ChampionScaled(int amount, bool champion, float factor) =>
+        !champion ? amount : Math.Max(amount, (int)MathF.Round(amount * factor));
+
+    /// <summary>The effect a venomous champion's hits apply.</summary>
     public const string VenomEffect = "venom";
 
-    /// <summary>A hit of <paramref name="mob"/> landing on <paramref name="target"/>: a venomous elite envenoms it.</summary>
+    /// <summary>The effect a searing champion's hits apply, and the one a fireproof champion shrugs off.</summary>
+    public const string BurningEffect = "burning";
+
+    /// <summary>The effect a chilling champion's hits apply.</summary>
+    public const string ChillEffect = "slowness";
+
+    /// <summary>A hit of <paramref name="mob"/> landing on <paramref name="target"/>: a venomous champion envenoms it, a
+    /// searing one sets it burning and a chilling one slows it.</summary>
     public static void OnHit(Mob mob, IMobTarget target)
     {
-        if (mob.Elite == EliteTrait.Venomous) Status.StatusEffects.Apply(target, VenomEffect, 1f);
+        var effect = mob.Trait switch
+        {
+            ChampionTrait.Venomous => VenomEffect,
+            ChampionTrait.Searing => BurningEffect,
+            ChampionTrait.Chilling => ChillEffect,
+            _ => null,
+        };
+        if (effect != null) Status.StatusEffects.Apply(target, effect, 1f);
     }
 
-    /// <summary>The tier and trait packed in one byte for the wire (tier in the low two bits).</summary>
-    public static byte Pack(int tier, EliteTrait elite) => (byte)(Math.Clamp(tier, 0, MaxTier) | ((byte)elite << 2));
+    /// <summary>The tier, whether it is a champion and its trait packed in one byte for the wire and the save: the tier in
+    /// the low two bits, the trait in the next three, the champion flag above.</summary>
+    public static byte Pack(int tier, bool champion, ChampionTrait trait) =>
+        (byte)(Math.Clamp(tier, 0, MaxTier) | (((byte)trait & TraitMask) << 2) | (champion ? ChampionBit : 0));
 
-    /// <summary>The tier and trait a <see cref="Pack"/> byte holds.</summary>
-    public static (int Tier, EliteTrait Elite) Unpack(byte packed) =>
-        (packed & 3, (EliteTrait)Math.Min(3, packed >> 2));
+    /// <summary>The tier, champion flag and trait a <see cref="Pack"/> byte holds. A byte with a trait but no champion
+    /// flag (an elite saved before champions) reads as a champion, since only a champion carries a trait; an undefined
+    /// trait reads as none.</summary>
+    public static (int Tier, bool Champion, ChampionTrait Trait) Unpack(byte packed)
+    {
+        var trait = (ChampionTrait)((packed >> 2) & TraitMask);
+        if (!Enum.IsDefined(trait)) trait = ChampionTrait.None;
+        var champion = (packed & ChampionBit) != 0 || trait != ChampionTrait.None;
+        return (packed & 3, champion, trait);
+    }
+
+    private const int TraitMask = 7;
+    private const int ChampionBit = 1 << 5;
 }

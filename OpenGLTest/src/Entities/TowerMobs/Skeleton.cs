@@ -118,10 +118,10 @@ public sealed class Skeleton : RealmMob
     public override string DeathSoundGroup => SfxLibrary.SkeletonDeathGroup;
 
     /// <inheritdoc />
-    public override float BodyHeight => MobConfig.SkeletonHeight;
+    protected override float BaseBodyHeight => MobConfig.SkeletonHeight;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => MobConfig.SkeletonHalfExtent;
+    protected override float BaseBodyHalfWidth => MobConfig.SkeletonHalfExtent;
 
     /// <inheritdoc />
     protected override float WalkSpeed => MobConfig.SkeletonWalkSpeed;

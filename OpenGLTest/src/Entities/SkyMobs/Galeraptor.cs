@@ -40,10 +40,10 @@ public sealed class Galeraptor : SkyMob
     }
 
     /// <inheritdoc />
-    public override float BodyHeight => MobConfig.GaleraptorHeight;
+    protected override float BaseBodyHeight => MobConfig.GaleraptorHeight;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => MobConfig.GaleraptorHalfExtent;
+    protected override float BaseBodyHalfWidth => MobConfig.GaleraptorHalfExtent;
 
     // A flyer never walks: Locomote steers its flight instead, so these only fill the walker's slots
     /// <inheritdoc />

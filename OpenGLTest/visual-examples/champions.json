@@ -1,0 +1,24 @@
+{
+  // Champions (plans/COMBAT.md CB-6): run with VOXEL_SCRIPT=visual-examples/champions.json, VOXEL_TIME=147.
+  // From the hovering camera at the world spawn: an ordinary goblin beside a champion one (bigger, "Champion" on its
+  // label), then a searing champion skeleton warrior (orange tint) beside an ordinary one.
+  "steps": [
+    { "op": "wait", "seconds": 12 },
+    { "op": "fly" },
+    { "op": "look", "yaw": -90, "pitch": -12 },
+    { "op": "spawn", "entity": "goblin", "pos": [-1.5, -9.5] },
+    { "op": "spawn", "entity": "goblin", "pos": [1.5, -9.5] },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "champion", "pos": [1.5, 0, -9.5] },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "goblins" },
+    { "op": "damage", "amount": 1000 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "spawn", "entity": "skeleton_warrior", "pos": [-1.5, -10.5] },
+    { "op": "spawn", "entity": "skeleton_warrior", "pos": [1.5, -10.5] },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "champion", "pos": [1.5, 0, -10.5], "trait": "searing" },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "skeletons" }
+  ]
+}

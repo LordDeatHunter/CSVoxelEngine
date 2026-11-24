@@ -241,7 +241,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         {
             if (_globItem == 0) _globItem = ContentRegistry.RequireItem("slimeball").Id;
             GoblinAim.TryLaunchVelocity(mouth, aim, WildlifeConfig.SpitterGlobSpeed, ThrownProjectile.Gravity, out var velocity);
-            _globs.Launch(_globItem, mouth, velocity, WildlifeConfig.SpitterGlobDamage);
+            _globs.Launch(_globItem, mouth, velocity, spitter.DangerDamage(WildlifeConfig.SpitterGlobDamage));
         }
         if (mob is FireWisp wisp && wisp.TryTakeBolt(out var from, out var boltVelocity))
         {

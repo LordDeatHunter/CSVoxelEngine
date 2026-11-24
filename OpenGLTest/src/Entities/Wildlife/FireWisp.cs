@@ -62,10 +62,10 @@ public sealed class FireWisp : Animal
     public override WildlifeKind Kind => WildlifeKind.FireWisp;
 
     /// <inheritdoc />
-    public override float BodyHeight => WildlifeConfig.WispHeight;
+    protected override float BaseBodyHeight => WildlifeConfig.WispHeight;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => WildlifeConfig.WispHalfExtent;
+    protected override float BaseBodyHalfWidth => WildlifeConfig.WispHalfExtent;
 
     /// <inheritdoc />
     public override float ShoveSpeed => WildlifeConfig.WispShoveSpeed;

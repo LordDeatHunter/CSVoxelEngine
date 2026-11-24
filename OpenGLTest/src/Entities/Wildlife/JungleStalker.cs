@@ -51,10 +51,10 @@ public sealed class JungleStalker : Animal
     public override bool ShowsHealthbar => _revealed && base.ShowsHealthbar;
 
     /// <inheritdoc />
-    public override float BodyHeight => WildlifeConfig.StalkerHeight;
+    protected override float BaseBodyHeight => WildlifeConfig.StalkerHeight;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => WildlifeConfig.StalkerHalfExtent;
+    protected override float BaseBodyHalfWidth => WildlifeConfig.StalkerHalfExtent;
 
     /// <inheritdoc />
     public override float ShoveSpeed => WildlifeConfig.StalkerShoveSpeed;

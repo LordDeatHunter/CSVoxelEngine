@@ -55,10 +55,10 @@ public sealed class FireSalamander : Animal
     public override WildlifeKind Kind => WildlifeKind.FireSalamander;
 
     /// <inheritdoc />
-    public override float BodyHeight => WildlifeConfig.SalamanderHeight;
+    protected override float BaseBodyHeight => WildlifeConfig.SalamanderHeight;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => WildlifeConfig.SalamanderHalfExtent;
+    protected override float BaseBodyHalfWidth => WildlifeConfig.SalamanderHalfExtent;
 
     /// <inheritdoc />
     public override float ShoveSpeed => WildlifeConfig.SalamanderShoveSpeed;

@@ -93,10 +93,10 @@ public sealed class Scorchback : Animal
     public override WildlifeKind Kind => WildlifeKind.Scorchback;
 
     /// <inheritdoc />
-    public override float BodyHeight => WildlifeConfig.ScorchbackHeight;
+    protected override float BaseBodyHeight => WildlifeConfig.ScorchbackHeight;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => WildlifeConfig.ScorchbackHalfExtent;
+    protected override float BaseBodyHalfWidth => WildlifeConfig.ScorchbackHalfExtent;
 
     /// <inheritdoc />
     public override float ShoveSpeed => WildlifeConfig.ScorchbackShoveSpeed;
@@ -276,9 +276,9 @@ public sealed class Scorchback : Animal
 
     // The ball's roll, which no clip gives: a turn about its own center on top of the usual body language
     /// <inheritdoc />
-    public override Matrix4x4 BodyEffect(Vector3 feet)
+    protected override Matrix4x4 ShapeEffect(Vector3 feet)
     {
-        var effect = base.BodyEffect(feet);
+        var effect = base.ShapeEffect(feet);
         if (_spin == 0f) return effect;
 
         // Positive about the right axis tips the head backward, so rolling forward turns the other way

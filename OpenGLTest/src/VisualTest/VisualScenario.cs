@@ -282,6 +282,12 @@ public sealed class VisualScenario
                         $"Step {index} (select) needs 'slot' from 1 to {Inventory.SlotCount}."),
             },
             "swaphands" => new VisualStep { Op = "swaphands" },
+            "champion" => new VisualStep
+            {
+                Op = "champion",
+                Pos = ReadPos(element, index, "champion"),
+                Text = element.TryGetProperty("trait", out var championTrait) ? championTrait.GetString() : null,
+            },
             "guard" => new VisualStep { Op = "guard", On = !element.TryGetProperty("on", out var guardOn) || guardOn.GetBoolean() },
             "throw" => new VisualStep { Op = "throw" },
             "panel" => new VisualStep { Op = "panel", On = ReadOpen(element) },

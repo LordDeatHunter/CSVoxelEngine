@@ -45,10 +45,10 @@ public abstract class CrawlerMob : CaveMob
     public CrawlerLegs Legs { get; }
 
     /// <inheritdoc />
-    public override float BodyHeight => _bodySize;
+    protected override float BaseBodyHeight => _bodySize;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => _bodySize * 0.5f;
+    protected override float BaseBodyHalfWidth => _bodySize * 0.5f;
 
     /// <inheritdoc />
     protected override float WalkSpeed => _crawlSpeed;
@@ -242,7 +242,7 @@ public abstract class CrawlerMob : CaveMob
     /// <inheritdoc />
     /// <remarks>A crawler has no lean: its pop-in, and its death (the kind's roll about its own length,
     /// <see cref="DeathRollRadians"/>, before it shrinks away), both about the body center.</remarks>
-    public override Matrix4x4 BodyEffect(Vector3 feet) =>
+    protected override Matrix4x4 ShapeEffect(Vector3 feet) =>
         PopAndRoll(Position, Vector3.Transform(-Vector3.UnitZ, _orientation), SpawnProgress, DeathProgress,
             DeathRollRadians);
 

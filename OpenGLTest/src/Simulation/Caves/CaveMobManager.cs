@@ -219,16 +219,16 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
                 {
                     var target = targets[t];
                     if (target.IsImmune || !elemental.StrikeCatches(blow, side, target.Eye)) continue;
-                    if (!Hit(target, damage, HitKind.Heavy, elemental.Position, MobConfig.MagmaElementalStrikeKnockbackSpeed,
-                        MobConfig.MagmaElementalStrikeKnockbackLift, elemental.Type.DisplayName)) continue;
+                    if (!Strike(elemental, target, damage, HitKind.Heavy, MobConfig.MagmaElementalStrikeKnockbackSpeed,
+                        MobConfig.MagmaElementalStrikeKnockbackLift)) continue;
                     StatusEffects.Apply(target, BurningEffect, MobConfig.MagmaElementalStrikeBurnScale);
                 }
                 return;
 
             case CaveCaster caster:
                 if (!caster.TryTakeShotRelease(out var origin, out var velocity)) return;
-                if (caster is Ashcaller) _bolts.Launch(_boltItemId, origin, velocity, caster.ShotDamage);
-                else _shards.Launch(_shardItemId, origin, velocity, caster.ShotDamage);
+                if (caster is Ashcaller) _bolts.Launch(_boltItemId, origin, velocity, caster.DangerDamage(caster.ShotDamage));
+                else _shards.Launch(_shardItemId, origin, velocity, caster.DangerDamage(caster.ShotDamage));
                 return;
 
             case Sporeling sporeling:
@@ -237,8 +237,8 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
                 {
                     var target = targets[t];
                     if (target.IsImmune || !Sporeling.InBurst(sporeling.Feet, target.Eye)) continue;
-                    Hit(target, sporeling.BurstDamage, HitKind.Area, sporeling.Position, MobConfig.CaveSporeKnockbackSpeed,
-                        MobConfig.CaveSporeKnockbackLift, sporeling.Type.DisplayName);
+                    Strike(sporeling, target, sporeling.BurstDamage, HitKind.Area, MobConfig.CaveSporeKnockbackSpeed,
+                        MobConfig.CaveSporeKnockbackLift);
                     StatusEffects.Apply(target, SporeEffect, MobConfig.CaveSporeScale);
                 }
                 return;
@@ -250,8 +250,7 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
                 {
                     var target = targets[t];
                     if (target.IsImmune || !brute.InMeleeReach(brute.Position, target.Eye)) continue;
-                    if (!Hit(target, brute.MeleeDamage, HitKind.Melee, brute.Position, tuning.KnockbackSpeed, tuning.KnockbackLift,
-                        brute.Type.DisplayName)) continue;
+                    if (!Strike(brute, target, brute.MeleeDamage, HitKind.Melee, tuning.KnockbackSpeed, tuning.KnockbackLift)) continue;
                     StatusEffects.Apply(target, BurningEffect, tuning.BurnScale);
                 }
                 return;
@@ -261,7 +260,7 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
                 if (web)
                 {
                     spider.ReleaseShot(SpiderConfig.WebSpeed, out var webFrom, out var webVelocity);
-                    _webs.Launch(_silkItemId, webFrom, webVelocity, Spider.RollWebDamage());
+                    _webs.Launch(_silkItemId, webFrom, webVelocity, spider.DangerDamage(Spider.RollWebDamage()));
                     return;
                 }
 
@@ -269,8 +268,7 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
                 {
                     var target = targets[t];
                     if (target.IsImmune || !spider.InBiteReach(spider.Position, target.Eye)) continue;
-                    if (!Hit(target, spider.BiteDamage, HitKind.Melee, spider.Position, spider.KnockbackSpeed, spider.KnockbackLift,
-                        spider.Type.DisplayName)) continue;
+                    if (!Strike(spider, target, spider.BiteDamage, HitKind.Melee, spider.KnockbackSpeed, spider.KnockbackLift)) continue;
                     StatusEffects.Apply(target, VenomEffect, spider.VenomScale);
                 }
                 return;
@@ -280,7 +278,7 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
                 if (strike == ScorpionStrike.Spit)
                 {
                     scorpion.ReleaseShot(ScorpionConfig.SpitSpeed, out var spitFrom, out var spitVelocity);
-                    _spits.Launch(_stingerItemId, spitFrom, spitVelocity, scorpion.SpitDamage);
+                    _spits.Launch(_stingerItemId, spitFrom, spitVelocity, scorpion.DangerDamage(scorpion.SpitDamage));
                     return;
                 }
 
@@ -290,13 +288,13 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
                     if (target.IsImmune || !Scorpion.InAttackReach(scorpion.Position, target.Eye)) continue;
                     if (strike == ScorpionStrike.Pinch)
                     {
-                        Hit(target, scorpion.PinchDamage, HitKind.Melee, scorpion.Position, ScorpionConfig.PinchKnockbackSpeed,
-                            ScorpionConfig.PinchKnockbackLift, scorpion.Type.DisplayName);
+                        Strike(scorpion, target, scorpion.PinchDamage, HitKind.Melee, ScorpionConfig.PinchKnockbackSpeed,
+                            ScorpionConfig.PinchKnockbackLift);
                         continue;
                     }
 
-                    if (!Hit(target, scorpion.StingDamage, HitKind.Melee, scorpion.Position, ScorpionConfig.StingKnockbackSpeed,
-                        ScorpionConfig.StingKnockbackLift, scorpion.Type.DisplayName)) continue;
+                    if (!Strike(scorpion, target, scorpion.StingDamage, HitKind.Melee, ScorpionConfig.StingKnockbackSpeed,
+                        ScorpionConfig.StingKnockbackLift)) continue;
                     StatusEffects.Apply(target, VenomEffect, ScorpionConfig.StingVenomScale);
                 }
                 return;
@@ -466,8 +464,12 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
             out groundY, out z);
     }
 
-    // One mob of the kind standing on floor cell (x, y, z) at the given tier; null when the kind is not registered or
-    // the hard cap is full
-    private CaveMob? SpawnOnFloor(string kind, int x, int y, int z, int tier) =>
-        Spawn(kind, new Vector3(x + 0.5f, y + 1 + HeightOf(kind) * 0.5f, z + 0.5f), tier);
+    // One natural mob of the kind standing on floor cell (x, y, z) at the given tier, which may be a champion; null when
+    // the kind is not registered or the hard cap is full
+    private CaveMob? SpawnOnFloor(string kind, int x, int y, int z, int tier)
+    {
+        var mob = Spawn(kind, new Vector3(x + 0.5f, y + 1 + HeightOf(kind) * 0.5f, z + 0.5f), tier);
+        mob?.RollChampion(Random.Shared);
+        return mob;
+    }
 }

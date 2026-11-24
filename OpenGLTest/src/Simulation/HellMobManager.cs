@@ -91,7 +91,7 @@ public sealed class HellMobManager : RealmMobManager<HellMob>
     {
         if (mob is Cinderwitch caster && caster.TryTakeCastRelease(out var origin, out var velocity))
         {
-            _bolts.Launch(_boltItemId, origin, velocity, caster.BoltDamage);
+            _bolts.Launch(_boltItemId, origin, velocity, caster.DangerDamage(caster.BoltDamage));
             return;
         }
 
@@ -101,8 +101,7 @@ public sealed class HellMobManager : RealmMobManager<HellMob>
         {
             var target = targets[t];
             if (target.IsImmune || !Hellbrute.InMeleeReach(brute.Position, target.Eye)) continue;
-            Hit(target, damage, HitKind.Melee, brute.Position, MobConfig.HellbruteKnockbackSpeed, MobConfig.HellbruteKnockbackLift,
-                brute.Type.DisplayName);
+            Strike(brute, target, damage, HitKind.Melee, MobConfig.HellbruteKnockbackSpeed, MobConfig.HellbruteKnockbackLift);
         }
     }
 
@@ -166,6 +165,6 @@ public sealed class HellMobManager : RealmMobManager<HellMob>
     {
         var caster = _casterType != null && (_bruteType == null || Random.Shared.NextSingle() < MobConfig.HellCasterShare);
         var kind = caster ? Cinderwitch.EntityName : Hellbrute.EntityName;
-        Spawn(kind, new Vector3(x + 0.5f, y + 1 + HeightOf(kind) * 0.5f, z + 0.5f));
+        Spawn(kind, new Vector3(x + 0.5f, y + 1 + HeightOf(kind) * 0.5f, z + 0.5f))?.RollChampion(Random.Shared);
     }
 }

@@ -37,10 +37,10 @@ public abstract class CaveCaster : CaveMob
     public override string AttackClip => ThrowClip;
 
     /// <inheritdoc />
-    public override float BodyHeight => Tuning.Height;
+    protected override float BaseBodyHeight => Tuning.Height;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => Tuning.HalfExtent;
+    protected override float BaseBodyHalfWidth => Tuning.HalfExtent;
 
     /// <inheritdoc />
     protected override float WalkSpeed => Tuning.WalkSpeed;

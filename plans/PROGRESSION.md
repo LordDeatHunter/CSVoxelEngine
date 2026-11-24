@@ -76,8 +76,8 @@ Shipped: the metalworks chain (PR-1..PR-7), the Bone Breaker (PR-8), the Skeleto
   docs/agents/launch-and-saves.md "Saves from before the progression rework". Not measured: a scripted play-through of
   the 1-2 h and 6-10 h targets themselves.
 - Built (PR-12): `RegionDanger` gives the surface's goblins, slimes and wild animals a tier 0..3 (distance from the origin,
-  the jungle, cave depth, the barrier) that scales health and damage; from tier 2 some spawn as elites (armored, swift or
-  venomous, tinted, "Elite" name). Cave, hell, sky and boss mobs keep their own scaling.
+  the jungle, cave depth, the barrier) that scales health and damage. Cave, hell, sky and boss mobs keep their own scaling.
+  The elites it rolled became champions (plans/COMBAT.md CB-6).
 - Built (PR-11): centipede and corpse bloom retuned to the tower's level; the jungle stalker (hidden stalking, crouch tell,
   pounce, retreat) and the venom spitter (keeps its distance, venom globs, poison puddles) spawn in the jungle. Their
   drops stay minor (hides, slimeballs): no gear route was needed.

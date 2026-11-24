@@ -12,14 +12,11 @@ Last updated 2026-11-24.
 
 ## In progress
 
-- [~] **`CB-6` Champions** - P1, M.
-  Elites are renamed to champions. Every champion is bigger, with more health and damage, and may roll a trait.
-  Every hostile can be one except bosses.
+- [~] **`CB-7` Skeleton warrior shield and guard AI** - P1, M.
+  A shared, GL-free `MobGuard` core gives readable, punishable guards.
 
 ## Open
 
-- [ ] **`CB-7` Skeleton warrior shield and guard AI** - P1, M.
-  A shared, GL-free `MobGuard` core gives readable, punishable guards.
 - [ ] **`CB-8` Skeleton King rework** - P1, L.
   A weighted attack pick, a telegraphed cone bludgeon that a shield blocks, a leading volley, a charge, a bone cage,
   a whirlwind, and a visible second form.

@@ -39,10 +39,10 @@ public sealed class Deer : Animal
     public override WildlifeKind Kind => WildlifeKind.Deer;
 
     /// <inheritdoc />
-    public override float BodyHeight => WildlifeConfig.DeerHeight;
+    protected override float BaseBodyHeight => WildlifeConfig.DeerHeight;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => WildlifeConfig.DeerHalfExtent;
+    protected override float BaseBodyHalfWidth => WildlifeConfig.DeerHalfExtent;
 
     /// <inheritdoc />
     public override float ShoveSpeed => WildlifeConfig.DeerShoveSpeed;

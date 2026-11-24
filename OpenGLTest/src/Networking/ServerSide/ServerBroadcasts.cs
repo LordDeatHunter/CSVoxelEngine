@@ -122,7 +122,7 @@ internal sealed class ServerBroadcasts
                 _ => 0,
             };
             NetEntityCodec.Write(writer, new NetEntity(kind, IdFor(mob), mob.Position, mob.Facing, mob.Health, ammo,
-                itemField, mob.Velocity, mob.Effects.Mask, Danger: RegionDanger.Pack(mob.DangerTier, mob.Elite)));
+                itemField, mob.Velocity, mob.Effects.Mask, Danger: RegionDanger.Pack(mob.DangerTier, mob.IsChampion, mob.Trait)));
             if (mob is Sandworm { Phase: SandwormPhase.Dig, Telegraph: > 0f } digging)
                 NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.SandwormTarget, IdFor(mob), digging.SurfacePoint, 0f,
                     (int)MathF.Round(digging.Telegraph * 1000f), 0, 0, Vector3.Zero));

@@ -193,6 +193,17 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
         return true;
     }
 
+    /// <summary>One blow of <paramref name="mob"/>'s own (a swing, a bite, a slam): <see cref="Hit"/> with its
+    /// <paramref name="damage"/> raised for a champion (<see cref="Mob.DangerDamage"/>), shoved away from the mob and named
+    /// by its label, and a landed blow carries a champion's trait (<see cref="RegionDanger.OnHit"/>). Returns whether it
+    /// landed.</summary>
+    protected bool Strike(Mob mob, IMobTarget target, int damage, HitKind kind, float knockbackSpeed, float lift)
+    {
+        if (!Hit(target, mob.DangerDamage(damage), kind, mob.Position, knockbackSpeed, lift, mob.LabelName)) return false;
+        RegionDanger.OnHit(mob, target);
+        return true;
+    }
+
     /// <summary>
     /// The one shared spawn timer under the natural cap every mob kind shares: true once per
     /// <paramref name="intervalSeconds"/> (sooner the emptier the world is, <see cref="MobCaps.SpawnHaste"/>)

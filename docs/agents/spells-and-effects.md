@@ -277,7 +277,7 @@ tree block `TreeGenerator.PoisonCanopy` plus `LodManager.MarkEditedColumn`. No l
 **Visuals.** An affected mob is tinted by `uStatusTint` (a `vec4` in `test-fragment.glsl` mixed into
 the albedo before the hit flash at `StatusEffectConfig.MobTintStrength`, zero by default and reset every
 frame on the plain program, so everything else is byte-identical; `MobPasses` sets it from
-`StatusEffectSet.TryGetTint`, the lowest-id tinted effect, or an elite's trait tint when none tints it) and sheds its effects' particles through the
+`StatusEffectSet.TryGetTint`, the lowest-id tinted effect, or a champion's trait tint when none tints it) and sheds its effects' particles through the
 campfire `FireParticleSystem.Puff` (`AmbientEffects.UpdateStatusParticles`, nearest first, at most
 `MaxParticleEmitters` mobs, `ParticlesPerSecond` each, never on a server). The HUD icons are committed 16x16 art. Tests: `StatusEffectLoaderTests`, `StatusBlockFlagTests`,
 `StatusEffectSetTests`, `StatusEffectApplyTests`, `StatusEffectFactorTests`, `StatusEffectBlockTests`.

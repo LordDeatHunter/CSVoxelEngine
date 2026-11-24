@@ -44,10 +44,10 @@ public sealed class Jellyfish : AquaticAnimal
     public override WildlifeKind Kind => WildlifeKind.Jellyfish;
 
     /// <inheritdoc />
-    public override float BodyHeight => WildlifeConfig.JellyfishHeight;
+    protected override float BaseBodyHeight => WildlifeConfig.JellyfishHeight;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => WildlifeConfig.JellyfishHalfExtent;
+    protected override float BaseBodyHalfWidth => WildlifeConfig.JellyfishHalfExtent;
 
     /// <inheritdoc />
     public override float ShoveSpeed => WildlifeConfig.JellyfishShoveSpeed;

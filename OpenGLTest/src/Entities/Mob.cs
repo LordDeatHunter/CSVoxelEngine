@@ -36,7 +36,9 @@ public abstract class Mob
         Type = type;
         Position = position;
         Health = type.MaxHealth;
-        if (type.Immune.Count > 0) Effects.ImmunityCheck = type.Immune.Contains;
+        // The kind's own immunities, and a fireproof champion's to burning
+        Effects.ImmunityCheck = effect => type.Immune.Contains(effect)
+                                          || (Trait == ChampionTrait.Fireproof && effect == RegionDanger.BurningEffect);
     }
 
     public EntityType Type { get; }
@@ -53,37 +55,80 @@ public abstract class Mob
     /// <summary>This mob's full health: its kind's pool (<see cref="EntityType.MaxHealth"/>), or a
     /// subclass's own (a slime scales it by its size). A subclass that overrides it sets
     /// <see cref="Health"/> to it in its constructor, since the base constructor cannot.</summary>
-    public virtual int MaxHealth => RegionDanger.Scale(Type.MaxHealth, DangerTier, Elite != EliteTrait.None);
+    public int MaxHealth => RegionDanger.ChampionScaled(BaseMaxHealth, IsChampion, MobConfig.ChampionHealthFactor);
+
+    /// <summary>The pool before a champion's boost: its kind's scaled to its danger tier, or a subclass's own (a slime's
+    /// by its size, a layer mob's by its layer).</summary>
+    protected virtual int BaseMaxHealth => RegionDanger.Scale(Type.MaxHealth, DangerTier);
 
     /// <summary>The regional danger tier this mob spawned at (<see cref="RegionDanger"/>; 0 for any mob the ladder never
     /// touched).</summary>
     public int DangerTier { get; private set; }
 
-    /// <summary>What makes it an elite, or <see cref="EliteTrait.None"/>.</summary>
-    public EliteTrait Elite { get; private set; }
+    /// <summary>Whether it spawned a champion (<see cref="RegionDanger.RollChampion"/>): bigger (<see cref="BodyScale"/>),
+    /// tougher and harder-hitting.</summary>
+    public bool IsChampion { get; private set; }
 
-    /// <summary>The name a label shows: its kind's, with "Elite" in front for an elite.</summary>
-    public string LabelName => Elite == EliteTrait.None ? Type.DisplayName : "Elite " + Type.DisplayName;
+    /// <summary>A champion's extra trait, or <see cref="ChampionTrait.None"/>.</summary>
+    public ChampionTrait Trait { get; private set; }
 
-    /// <summary>Takes the danger of where it spawned (<see cref="RegionDanger.TierAt"/>) and rolls whether it is an
-    /// elite, then fills its health to the scaled pool. A natural spawn's only; a mob restored or mirrored takes it
-    /// through <see cref="SetDanger"/>.</summary>
+    /// <summary>How much larger than its kind the body is drawn and collides: a champion's
+    /// <see cref="MobConfig.ChampionScale"/>, else 1.</summary>
+    public float BodyScale => IsChampion ? MobConfig.ChampionScale : 1f;
+
+    /// <summary>The name a label shows: its kind's, with "Champion" in front for a champion.</summary>
+    public string LabelName => IsChampion ? "Champion " + Type.DisplayName : Type.DisplayName;
+
+    /// <summary>Takes the danger of where it spawned (<see cref="RegionDanger.TierAt"/>) and rolls whether it is a
+    /// champion at that tier's chance (<see cref="RegionDanger.ChampionChance"/>), then fills its health to the scaled
+    /// pool. A surface mob's natural spawn only; a mob restored or mirrored takes it through <see cref="SetDanger"/>.</summary>
     internal void ApplyRegionDanger(Random random)
     {
         var tier = RegionDanger.TierAt(Position);
-        SetDanger(tier, RegionDanger.RollElite(tier, random.NextSingle(), random.NextSingle()));
-        Health = MaxHealth;
+        Become(tier, random, RegionDanger.ChampionChance(tier));
     }
 
-    /// <summary>Sets the tier and trait (a restore, a client's mirror) without touching the health.</summary>
-    internal void SetDanger(int tier, EliteTrait elite)
+    /// <summary>A natural spawn of a cave, hell, sky or tower mob (which keep their own layer scaling): rolls whether it
+    /// is a champion at <see cref="MobConfig.ChampionRealmChance"/> and fills its health.</summary>
+    internal void RollChampion(Random random) => Become(0, random, MobConfig.ChampionRealmChance);
+
+    private void Become(int tier, Random random, float chance)
+    {
+        var (champion, trait) =
+            RegionDanger.RollChampion(chance, random.NextSingle(), random.NextSingle(), random.NextSingle());
+        var scaleBefore = BodyScale;
+        SetDanger(tier, champion, trait);
+        Health = MaxHealth;
+        OnBodyScaleChanged(scaleBefore);
+    }
+
+    /// <summary>Scenario seam: turns this mob into a champion with <paramref name="trait"/> at once, refilled to its
+    /// champion pool and grown on its feet, as a natural champion spawns.</summary>
+    internal void MakeChampion(ChampionTrait trait)
+    {
+        var scaleBefore = BodyScale;
+        SetDanger(DangerTier, champion: true, trait);
+        Health = MaxHealth;
+        OnBodyScaleChanged(scaleBefore);
+    }
+
+    /// <summary>The body grew from <paramref name="previousScale"/> to <see cref="BodyScale"/> (a fresh champion): a
+    /// subclass keeps its feet where they were. Nothing by default.</summary>
+    protected virtual void OnBodyScaleChanged(float previousScale) { }
+
+    /// <summary>Sets the tier and the champion state (a restore, a client's mirror) without touching the health; an
+    /// ordinary mob never keeps a trait.</summary>
+    internal void SetDanger(int tier, bool champion, ChampionTrait trait)
     {
         DangerTier = Math.Clamp(tier, 0, RegionDanger.MaxTier);
-        Elite = elite;
+        IsChampion = champion;
+        Trait = champion ? trait : ChampionTrait.None;
     }
 
-    /// <summary>A blow of <paramref name="baseDamage"/> this mob deals, scaled to its danger tier.</summary>
-    public int DangerDamage(int baseDamage) => RegionDanger.Scale(baseDamage, DangerTier);
+    /// <summary>A blow of <paramref name="baseDamage"/> this mob deals, scaled to its danger tier and, for a champion,
+    /// by <see cref="MobConfig.ChampionDamageFactor"/>.</summary>
+    public int DangerDamage(int baseDamage) =>
+        RegionDanger.ChampionScaled(RegionDanger.Scale(baseDamage, DangerTier), IsChampion, MobConfig.ChampionDamageFactor);
 
     public bool IsDead => Health <= 0;
 
@@ -356,7 +401,7 @@ public abstract class Mob
     public StatusEffectSet Effects { get; } = new();
 
     /// <summary>The movement speed factor of the active status effects (1 when none slows).</summary>
-    public float MoveFactor => Effects.MoveFactor * (Elite == EliteTrait.Swift ? MobConfig.EliteSwiftFactor : 1f);
+    public float MoveFactor => Effects.MoveFactor * (Trait == ChampionTrait.Swift ? MobConfig.ChampionSwiftFactor : 1f);
 
     /// <summary>The attack pace factor of the active status effects (1 when none slows).</summary>
     public float AttackFactor => Effects.AttackFactor;
@@ -390,7 +435,7 @@ public abstract class Mob
 
     private void UpdateLava(float deltaTime, ChunkManager chunks)
     {
-        if (IsDying || Type.LavaProof || !MobLava.BodyInLava(Position, BodyHalfExtent, BodyHalfHeight, chunks))
+        if (IsDying || Type.LavaProof || Trait == ChampionTrait.Fireproof || !MobLava.BodyInLava(Position, BodyHalfExtent, BodyHalfHeight, chunks))
         {
             _lavaTimer = 0f;
             return;
@@ -470,7 +515,7 @@ public abstract class Mob
     /// <summary>The damage a blow of <paramref name="amount"/> from <paramref name="from"/> deals: unchanged by
     /// default; a multi-part body scales it by the part the blow lands on.</summary>
     public virtual int ScaleDamage(int amount, Vector3 from) =>
-        Elite == EliteTrait.Armored ? Math.Max(1, (int)MathF.Round(amount * MobConfig.EliteArmoredShare)) : amount;
+        Trait == ChampionTrait.Armored ? Math.Max(1, (int)MathF.Round(amount * MobConfig.ChampionArmoredShare)) : amount;
 
     /// <summary>Whether the floating healthbar is drawn over this mob: always, except a boss hidden under the
     /// ground (the sandworm), whose bar would hang in the sand.</summary>

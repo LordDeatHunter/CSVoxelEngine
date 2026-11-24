@@ -99,11 +99,27 @@ public abstract class RiggedMob : Mob
     /// bob included), which a gliding flyer reads to decide when to beat back up.</summary>
     protected float FlightAimHeight { get; private set; }
 
-    /// <summary>Height of the collision body; <see cref="Mob.Position"/> is its center.</summary>
-    public abstract float BodyHeight { get; }
+    /// <summary>Height of the collision body, a champion's grown by its <see cref="Mob.BodyScale"/>;
+    /// <see cref="Mob.Position"/> is its center.</summary>
+    public float BodyHeight => BaseBodyHeight * BodyScale;
 
-    /// <summary>Half the collision body's horizontal edge.</summary>
-    public abstract float BodyHalfWidth { get; }
+    /// <summary>Half the collision body's horizontal edge, a champion's grown by its <see cref="Mob.BodyScale"/>.</summary>
+    public float BodyHalfWidth => BaseBodyHalfWidth * BodyScale;
+
+    /// <summary>The kind's own body height, before a champion's scale.</summary>
+    protected abstract float BaseBodyHeight { get; }
+
+    /// <summary>The kind's own half width, before a champion's scale.</summary>
+    protected abstract float BaseBodyHalfWidth { get; }
+
+    /// <inheritdoc />
+    /// <remarks>The body grew about its center, so it is lifted by half the growth to keep its feet on the ground (a
+    /// flyer, which keeps no feet on anything, is left where it is).</remarks>
+    protected override void OnBodyScaleChanged(float previousScale)
+    {
+        if (Flies) return;
+        Position += new Vector3(0f, (BodyScale - previousScale) * BaseBodyHeight * 0.5f, 0f);
+    }
 
     /// <summary>Whether the mob currently stands on the ground.</summary>
     public bool IsGrounded { get; protected set; }
@@ -186,7 +202,20 @@ public abstract class RiggedMob : Mob
     /// shrink of the death, and the spawn pop; about the feet for a walker, the body center for a flyer.
     /// Multiply it after the part matrix (row-vector order).
     /// </summary>
-    public virtual Matrix4x4 BodyEffect(Vector3 feet)
+    public Matrix4x4 BodyEffect(Vector3 feet)
+    {
+        var shape = ShapeEffect(feet);
+        if (BodyScale == 1f) return shape;
+        // A champion's whole rig grows about its feet (a flyer's about its center), so the bigger body still stands
+        var pivot = Flies ? feet + new Vector3(0f, BodyHeight * 0.5f, 0f) : feet;
+        return Matrix4x4.CreateTranslation(-pivot) * Matrix4x4.CreateScale(BodyScale) * Matrix4x4.CreateTranslation(pivot)
+               * shape;
+    }
+
+    /// <summary>The kind's own body language over its clips (<see cref="BodyEffect"/> before a champion's scale): the
+    /// lean, the flyer's pitch and bank, the flinch, the death and the spawn pop. A body that moves differently (a
+    /// crawler, a rolled-up ball) replaces it.</summary>
+    protected virtual Matrix4x4 ShapeEffect(Vector3 feet)
     {
         var scale = MathUtils.EaseOutBack(SpawnProgress)
                     * (1f - MathUtils.EaseInCubic(MathUtils.InverseLerp(0.7f, 1f, DeathProgress)));

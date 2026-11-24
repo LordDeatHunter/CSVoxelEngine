@@ -21,5 +21,5 @@ public abstract class CaveMob : RealmMob
     public int Tier { get; }
 
     /// <inheritdoc />
-    public override int MaxHealth => CaveDifficulty.Scale(Type.MaxHealth, Tier);
+    protected override int BaseMaxHealth => CaveDifficulty.Scale(Type.MaxHealth, Tier);
 }

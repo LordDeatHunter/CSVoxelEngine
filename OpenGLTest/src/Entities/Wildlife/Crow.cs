@@ -73,10 +73,10 @@ public sealed class Crow : FlyingAnimal
     public override string? DeathSoundGroup => SfxLibrary.CrowDeathGroup;
 
     /// <inheritdoc />
-    public override float BodyHeight => WildlifeConfig.CrowHeight;
+    protected override float BaseBodyHeight => WildlifeConfig.CrowHeight;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => WildlifeConfig.CrowHalfExtent;
+    protected override float BaseBodyHalfWidth => WildlifeConfig.CrowHalfExtent;
 
     /// <inheritdoc />
     public override float ShoveSpeed => WildlifeConfig.CrowShoveSpeed;

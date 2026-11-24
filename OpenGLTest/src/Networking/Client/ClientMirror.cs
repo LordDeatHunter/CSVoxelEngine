@@ -599,10 +599,10 @@ internal sealed class ClientMirror
 
     private int IndexOfRemote(int id) => _remotePlayers.FindIndex(p => p.Id == id);
 
-    // A mob's danger tier and elite trait from the server, before its health so the pool it is clamped to is its own
+    // A mob's danger tier and champion state from the server, before its health so the pool it is clamped to is its own
     private static void MirrorDanger(Mob mob, byte packed)
     {
-        var (tier, elite) = RegionDanger.Unpack(packed);
-        mob.SetDanger(tier, elite);
+        var (tier, champion, trait) = RegionDanger.Unpack(packed);
+        mob.SetDanger(tier, champion, trait);
     }
 }

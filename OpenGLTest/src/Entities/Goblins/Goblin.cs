@@ -179,10 +179,10 @@ public sealed class Goblin : RiggedMob
     public override float DeathSeconds => 0.8f;
 
     /// <inheritdoc />
-    public override float BodyHeight => Height;
+    protected override float BaseBodyHeight => Height;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => HalfExtent;
+    protected override float BaseBodyHalfWidth => HalfExtent;
 
     /// <summary>Where a thrown stone leaves the hand: a little in front of the body at
     /// shoulder height.</summary>

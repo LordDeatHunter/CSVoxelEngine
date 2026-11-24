@@ -36,8 +36,8 @@ public sealed class FlightTests
     private sealed class TestMob(EntityType type, Vector3 position, FlightTuning? flight)
         : RiggedMob(type, position, 3f, spawnIn: false, flight)
     {
-        public override float BodyHeight => 1f;
-        public override float BodyHalfWidth => 0.3f;
+        protected override float BaseBodyHeight => 1f;
+        protected override float BaseBodyHalfWidth => 0.3f;
 
         /// <summary>One frame of the mob's own update toward <paramref name="goal"/>.</summary>
         public void Step(float deltaTime, ChunkManager chunks, Vector3? goal, bool chasing)

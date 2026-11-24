@@ -166,7 +166,7 @@ public sealed class SkeletonManager : RealmMobManager<Skeleton>
     {
         if (mob.TryTakeShotRelease(out var origin, out var velocity))
         {
-            _arrows.Launch(_arrowItemId, origin, velocity, mob.ArrowDamage);
+            _arrows.Launch(_arrowItemId, origin, velocity, mob.DangerDamage(mob.ArrowDamage));
             return;
         }
 
@@ -176,8 +176,7 @@ public sealed class SkeletonManager : RealmMobManager<Skeleton>
         {
             var target = targets[t];
             if (target.IsImmune || !Skeleton.InMeleeReach(mob.Position, target.Eye)) continue;
-            Hit(target, damage, HitKind.Melee, mob.Position, mob.MeleeKnockbackSpeed, MobConfig.SkeletonMeleeKnockbackLift,
-                mob.Type.DisplayName);
+            Strike(mob, target, damage, HitKind.Melee, mob.MeleeKnockbackSpeed, MobConfig.SkeletonMeleeKnockbackLift);
         }
     }
 

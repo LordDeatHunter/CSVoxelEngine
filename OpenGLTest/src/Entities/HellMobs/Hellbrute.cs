@@ -35,10 +35,10 @@ public sealed class Hellbrute : HellMob
     }
 
     /// <inheritdoc />
-    public override float BodyHeight => MobConfig.HellbruteHeight;
+    protected override float BaseBodyHeight => MobConfig.HellbruteHeight;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => MobConfig.HellbruteHalfExtent;
+    protected override float BaseBodyHalfWidth => MobConfig.HellbruteHalfExtent;
 
     /// <inheritdoc />
     protected override float WalkSpeed => MobConfig.HellbruteWalkSpeed;

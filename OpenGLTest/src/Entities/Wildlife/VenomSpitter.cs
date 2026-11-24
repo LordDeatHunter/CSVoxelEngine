@@ -34,10 +34,10 @@ public sealed class VenomSpitter : Animal
     public override WildlifeKind Kind => WildlifeKind.VenomSpitter;
 
     /// <inheritdoc />
-    public override float BodyHeight => WildlifeConfig.SpitterHeight;
+    protected override float BaseBodyHeight => WildlifeConfig.SpitterHeight;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => WildlifeConfig.SpitterHalfExtent;
+    protected override float BaseBodyHalfWidth => WildlifeConfig.SpitterHalfExtent;
 
     /// <inheritdoc />
     public override float ShoveSpeed => WildlifeConfig.SpitterShoveSpeed;

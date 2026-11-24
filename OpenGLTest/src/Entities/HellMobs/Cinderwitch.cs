@@ -38,10 +38,10 @@ public sealed class Cinderwitch : HellMob
     }
 
     /// <inheritdoc />
-    public override float BodyHeight => MobConfig.HellCasterHeight;
+    protected override float BaseBodyHeight => MobConfig.HellCasterHeight;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => MobConfig.HellCasterHalfExtent;
+    protected override float BaseBodyHalfWidth => MobConfig.HellCasterHalfExtent;
 
     /// <inheritdoc />
     protected override float WalkSpeed => MobConfig.HellCasterWalkSpeed;

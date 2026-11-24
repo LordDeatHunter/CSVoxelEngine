@@ -70,7 +70,7 @@ round-robin over them under the global caps and despawn by the distance to the n
 follow real players" under "Multiple players and chat"); the `Update(..., Camera)` overloads wrap
 the camera as a one-target list.
 
-**The regional danger ladder** (`Entities/RegionDanger.cs`, `EliteTrait`, `MobConfig.Region*`/`Elite*`,
+**The regional danger ladder** (`Entities/RegionDanger.cs`, `ChampionTrait`, `MobConfig.Region*`/`Champion*`,
 plans/PROGRESSION.md PR-12) makes the surface's goblins, slimes and wild animals tougher where a player goes later. A
 natural spawn (`WildlifeManager.Place`, the goblins' surface and cave packs, the slimes' ring spawn) calls
 `Mob.ApplyRegionDanger`, which takes `RegionDanger.TierAt` of its body: a pure tier 0..3, the highest of the distance
@@ -78,12 +78,26 @@ from the origin (0 inside `RegionStarterRadiusBlocks`, 1, 2 past `RegionMidRadiu
 `RegionFarRadiusBlocks`), the biome (the jungle is 2) and the depth (any cave 1, from cave difficulty tier
 `RegionDeepCaveTier` 2, within `RegionBarrierMarginBlocks` of the barrier 3; read through `CaveDifficulty.TierAt`, so the
 caves keep one scale). The tier scales `Mob.MaxHealth` and every blow the managers bill (`Mob.DangerDamage`) by
-`RegionDanger.Multiplier`; from tier 2 a share of spawns (`EliteChance`) roll an elite trait with `EliteHealthFactor`
-more health, "Elite" before its name (`Mob.LabelName`, the death messages) and a tint when no effect tints it
-(`StatusEffectConfig.Elite*Tint`): **armored** takes `EliteArmoredShare` of a blow (`Mob.ScaleDamage`), **swift** moves
-`EliteSwiftFactor` faster (`Mob.MoveFactor`), **venomous** envenoms on a hit (`RegionDanger.OnHit`). Cave, hell, sky,
-tower and boss mobs keep their own scaling. The tier and trait are saved (`MobData.Danger`) and sent as one packed byte
-(`NetEntity.Danger`, `RegionDanger.Pack`), set before the health on a restore or a mirror (`RegionDangerTests`).
+`RegionDanger.Multiplier`. Cave, hell, sky, tower and boss mobs keep their own scaling.
+
+**Champions** (plans/COMBAT.md CB-6; they replace the elites). Any hostile but a boss may spawn a champion: a surface
+spawn in `ApplyRegionDanger` at `RegionDanger.ChampionChance(tier)` (`ChampionChanceBase` plus `ChampionChancePerTier`
+a tier), a natural cave, hell, sky or tower spawn (the cave and hell `SpawnOnFloor`, the sky `SpawnOnIsland`, a skeleton
+pile's `TrySpawn`) through `Mob.RollChampion` at `ChampionRealmChance`; a forced or scenario spawn never rolls
+(`RegionDanger.RollChampion` is the pure roll). A champion (`Mob.IsChampion`) is `ChampionScale` bigger
+(`Mob.BodyScale`: `RiggedMob.BodyHeight`/`BodyHalfWidth` are its kind's `BaseBodyHeight`/`BaseBodyHalfWidth` times it, so
+the hitbox, the physics and the reach grow; `RiggedMob.BodyEffect` scales the rig about the feet over the kind's own
+`ShapeEffect`; a slime's `DrawScale`; a fresh champion is lifted so its feet stay on the ground, `OnBodyScaleChanged`),
+has `ChampionHealthFactor` more health (`Mob.MaxHealth` wraps the kind's `BaseMaxHealth`) and deals
+`ChampionDamageFactor` more (`Mob.DangerDamage`, which the surface managers bill and the realm managers' `Strike` and
+missile launches apply), with "Champion" before its name (`Mob.LabelName`, the death messages). `ChampionTraitChance` of
+champions also roll one `ChampionTrait`, shown as a tint when no effect tints it (`StatusEffectConfig.Champion*Tint`):
+**armored** takes `ChampionArmoredShare` of a blow (`Mob.ScaleDamage`), **swift** moves `ChampionSwiftFactor` faster
+(`Mob.MoveFactor`), **fireproof** ignores burning and lava, and **venomous**, **searing** and **chilling** hits envenom,
+burn and slow (`RegionDanger.OnHit`). The tier, the champion flag and the trait are saved (`MobData.Danger`) and sent
+as one packed byte (`NetEntity.Danger`, `RegionDanger.Pack`: tier bits 0-1, trait 2-4, champion 5; an old elite's byte,
+a trait with no flag, reads as a champion), set before the health on a restore or a mirror (`RegionDangerTests`;
+`visual-examples/champions.json`, the scenario `champion` op).
 
 **Shared mob rules** live once in `Mob` (or a GL-free helper beside it), so each manager applies them
 with one call, and they run only in the authoritative simulation (singleplayer and the server; a

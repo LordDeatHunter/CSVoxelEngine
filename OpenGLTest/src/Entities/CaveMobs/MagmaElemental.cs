@@ -105,11 +105,11 @@ public sealed class MagmaElemental : CaveMob
     public bool AtCenter => _atCenter;
 
     /// <inheritdoc />
-    public override float BodyHeight =>
+    protected override float BaseBodyHeight =>
         IsSubmerged ? MobConfig.MagmaElementalSubmergedHeight : MobConfig.MagmaElementalHeight;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => MobConfig.MagmaElementalHalfExtent;
+    protected override float BaseBodyHalfWidth => MobConfig.MagmaElementalHalfExtent;
 
     /// <inheritdoc />
     public override float DeathSeconds => 2.6f;

@@ -1,7 +1,10 @@
+using System;
 using System.Numerics;
+using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Networking;
+using VoxelEngine.Status;
 using Xunit;
 
 namespace VoxelEngine.Tests.Entities;
@@ -53,49 +56,103 @@ public sealed class RegionDangerTests
     }
 
     [Fact]
-    public void OnlyTheUpperTiersRollElitesAndTheTopOneMost()
+    public void ChampionsGrowMoreLikelyWithTheTierAndOnlyAChampionHasATrait()
     {
-        for (var tier = 0; tier < 2; tier++)
-            Assert.Equal(EliteTrait.None, RegionDanger.RollElite(tier, 0f, 0.5f));
-        Assert.True(RegionDanger.EliteChance(3) > RegionDanger.EliteChance(2));
-        Assert.True(RegionDanger.EliteChance(2) > 0f);
-        Assert.NotEqual(EliteTrait.None, RegionDanger.RollElite(2, 0f, 0.99f));
-        Assert.Equal(EliteTrait.None, RegionDanger.RollElite(3, 0.999f, 0.5f));
+        for (var tier = 0; tier < RegionDanger.MaxTier; tier++)
+            Assert.True(RegionDanger.ChampionChance(tier + 1) > RegionDanger.ChampionChance(tier));
+        Assert.True(RegionDanger.ChampionChance(0) > 0f);
+
+        // A roll past the chance is an ordinary mob whatever the trait rolls say
+        Assert.Equal((false, ChampionTrait.None), RegionDanger.RollChampion(0.1f, 0.5f, 0f, 0.5f));
+        // Inside it: a trait when its own roll allows, a bare champion otherwise, and every trait is reachable
+        Assert.Equal((true, ChampionTrait.None), RegionDanger.RollChampion(0.1f, 0f, 0.99f, 0.5f));
+        var traits = new System.Collections.Generic.HashSet<ChampionTrait>();
+        for (var roll = 0f; roll < 1f; roll += 0.01f)
+        {
+            var (champion, trait) = RegionDanger.RollChampion(0.1f, 0f, 0f, roll);
+            Assert.True(champion);
+            traits.Add(trait);
+        }
+        Assert.DoesNotContain(ChampionTrait.None, traits);
+        Assert.Equal(Enum.GetValues<ChampionTrait>().Length - 1, traits.Count);
     }
 
     [Fact]
-    public void ATierScalesThePoolAndTheBlowsAndTheTraitsDoWhatTheySay()
+    public void AChampionIsBiggerTougherAndHitsHarderAndItsTraitsDoWhatTheySay()
     {
         var goblin = new Goblin(EntityRegistry.Require("goblin"), new Vector3(8.5f, 2f, 8.5f), ammo: 0, spawnIn: false);
         var basePool = goblin.MaxHealth;
         var baseBlow = goblin.DangerDamage(10);
         var baseMove = goblin.MoveFactor;
+        var baseHeight = goblin.BodyHeight;
+        var baseWidth = goblin.BodyHalfWidth;
 
-        goblin.SetDanger(3, EliteTrait.Armored);
+        goblin.SetDanger(0, champion: true, ChampionTrait.None);
         Assert.True(goblin.MaxHealth > basePool);
         Assert.True(goblin.DangerDamage(10) > baseBlow);
-        Assert.True(goblin.ScaleDamage(10, Vector3.Zero) < 10);
-        Assert.StartsWith("Elite", goblin.LabelName);
-
-        goblin.SetDanger(3, EliteTrait.Swift);
-        Assert.True(goblin.MoveFactor > baseMove);
+        Assert.True(goblin.BodyHeight > baseHeight);
+        Assert.True(goblin.BodyHalfWidth > baseWidth);
+        Assert.StartsWith("Champion", goblin.LabelName);
         Assert.Equal(10, goblin.ScaleDamage(10, Vector3.Zero));
+
+        goblin.SetDanger(0, champion: true, ChampionTrait.Armored);
+        Assert.True(goblin.ScaleDamage(10, Vector3.Zero) < 10);
+
+        goblin.SetDanger(0, champion: true, ChampionTrait.Swift);
+        Assert.True(goblin.MoveFactor > baseMove);
+
+        // Fireproof shrugs off burning; anyone else catches fire
+        goblin.SetDanger(0, champion: true, ChampionTrait.Fireproof);
+        Assert.False(goblin.Effects.Apply(EffectNamed("burning"), 1f));
+        goblin.SetDanger(0, champion: false, ChampionTrait.None);
+        Assert.True(goblin.Effects.Apply(EffectNamed("burning"), 1f));
+
+        // An ordinary mob never keeps a trait
+        goblin.SetDanger(0, champion: false, ChampionTrait.Armored);
+        Assert.Equal(ChampionTrait.None, goblin.Trait);
     }
 
     [Fact]
-    public void TheTierAndTraitSurviveThePackAndTheWire()
+    public void ASearingOrChillingChampionsHitCarriesItsEffect()
     {
-        foreach (var elite in new[] { EliteTrait.None, EliteTrait.Armored, EliteTrait.Swift, EliteTrait.Venomous })
+        var goblin = new Goblin(EntityRegistry.Require("goblin"), new Vector3(8.5f, 2f, 8.5f), ammo: 0, spawnIn: false);
+        foreach (var (trait, effect) in new[]
+                 {
+                     (ChampionTrait.Searing, RegionDanger.BurningEffect), (ChampionTrait.Chilling, RegionDanger.ChillEffect),
+                     (ChampionTrait.Venomous, RegionDanger.VenomEffect),
+                 })
+        {
+            goblin.SetDanger(0, champion: true, trait);
+            var target = new StubTarget(Vector3.Zero) { Effects = new StatusEffectSet() };
+            RegionDanger.OnHit(goblin, target);
+            Assert.True(target.Effects!.IsActive(StatusEffectRegistry.Require(effect)));
+        }
+    }
+
+    [Fact]
+    public void TheTierChampionAndTraitSurviveThePackAndTheWireAndAnOldEliteReadsAsAChampion()
+    {
+        foreach (var trait in Enum.GetValues<ChampionTrait>())
+        foreach (var champion in new[] { false, true })
         for (var tier = 0; tier <= RegionDanger.MaxTier; tier++)
-            Assert.Equal((tier, elite), RegionDanger.Unpack(RegionDanger.Pack(tier, elite)));
+        {
+            if (!champion && trait != ChampionTrait.None) continue;
+            Assert.Equal((tier, champion, trait), RegionDanger.Unpack(RegionDanger.Pack(tier, champion, trait)));
+        }
+
+        // The byte an elite was saved as before champions: its trait in bits 2-3, no champion flag
+        var oldVenomousElite = (byte)(2 | (3 << 2));
+        Assert.Equal((2, true, ChampionTrait.Venomous), RegionDanger.Unpack(oldVenomousElite));
 
         using var writer = new PacketWriter(NetMessage.EntityList);
         var sent = new NetEntity(NetEntityKind.Goblin, 7, Vector3.One, 0f, 20, 0, 0, Vector3.Zero, 0,
-            Danger: RegionDanger.Pack(2, EliteTrait.Venomous));
+            Danger: RegionDanger.Pack(2, true, ChampionTrait.Chilling));
         NetEntityCodec.Write(writer, sent);
         using var reader = new PacketReader(writer.ToArray());
         Assert.Equal(NetMessage.EntityList, reader.Message);
         var read = NetEntityCodec.Read(reader);
         Assert.Equal(sent.Danger, read.Danger);
     }
+
+    private static StatusEffect EffectNamed(string name) => StatusEffectRegistry.Require(name);
 }

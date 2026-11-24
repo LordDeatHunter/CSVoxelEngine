@@ -554,6 +554,25 @@ internal sealed class MobDirector
     }
 
     /// <summary>Scenario seam: damages every live mob, so a script can film the hit reaction and the death.</summary>
+    /// <summary>Scenario seam: turns the live mob nearest <paramref name="near"/> on the ground plane into a champion
+    /// with <paramref name="trait"/>; false when there is none.</summary>
+    internal bool MakeChampionNear(Vector3 near, ChampionTrait trait)
+    {
+        RefreshMobs();
+        Mob? nearest = null;
+        var best = float.PositiveInfinity;
+        foreach (var mob in _mobs)
+        {
+            if (mob.IsDead) continue;
+            var d = new Vector2(mob.Position.X - near.X, mob.Position.Z - near.Z).LengthSquared();
+            if (d >= best) continue;
+            best = d;
+            nearest = mob;
+        }
+        nearest?.MakeChampion(trait);
+        return nearest != null;
+    }
+
     internal void DamageAllMobs(int amount)
     {
         RefreshMobs();

@@ -84,8 +84,8 @@ public sealed class SkyMobManager : RealmMobManager<SkyMob>
             {
                 var target = targets[t];
                 if (target.IsImmune || !Galeraptor.InDiveReach(raptor.Position, target.Eye)) continue;
-                Hit(target, raptor.DiveDamage, HitKind.Melee, raptor.Position, MobConfig.GaleraptorKnockbackSpeed,
-                    MobConfig.GaleraptorKnockbackLift, raptor.Type.DisplayName);
+                Strike(raptor, target, raptor.DiveDamage, HitKind.Melee, MobConfig.GaleraptorKnockbackSpeed,
+                    MobConfig.GaleraptorKnockbackLift);
                 raptor.Grab(target);
                 break;
             }
@@ -97,8 +97,8 @@ public sealed class SkyMobManager : RealmMobManager<SkyMob>
         {
             var target = targets[t];
             if (target.IsImmune || !Cloudgolem.InShockwave(golem.Feet, target.Eye)) continue;
-            Hit(target, golem.SlamDamage, HitKind.Area, golem.Position, MobConfig.CloudgolemKnockbackSpeed,
-                MobConfig.CloudgolemKnockbackLift, golem.Type.DisplayName);
+            Strike(golem, target, golem.SlamDamage, HitKind.Area, MobConfig.CloudgolemKnockbackSpeed,
+                MobConfig.CloudgolemKnockbackLift);
         }
     }
 
@@ -142,7 +142,7 @@ public sealed class SkyMobManager : RealmMobManager<SkyMob>
         if (kind == Cloudgolem.EntityName)
         {
             if (_bruteType != null)
-                Spawn(kind, new Vector3(x + 0.5f, y + 1 + MobConfig.CloudgolemHeight * 0.5f, z + 0.5f));
+                Spawn(kind, new Vector3(x + 0.5f, y + 1 + MobConfig.CloudgolemHeight * 0.5f, z + 0.5f))?.RollChampion(Random.Shared);
             return;
         }
 
@@ -150,7 +150,7 @@ public sealed class SkyMobManager : RealmMobManager<SkyMob>
         var lift = MathUtils.Lerp(MobConfig.SkyFlyerSpawnLiftMin, MobConfig.SkyFlyerSpawnLiftMax, Random.Shared.NextSingle());
         var center = new Vector3(x + 0.5f, y + 1 + lift, z + 0.5f);
         if (OpenAirAbove(chunks, x, y, z, center.Y + MobConfig.GaleraptorHeight * 0.5f))
-            Spawn(kind, center);
+            Spawn(kind, center)?.RollChampion(Random.Shared);
     }
 
     // Whether every cell from the island top up to the height top is loaded and not solid, so a flyer

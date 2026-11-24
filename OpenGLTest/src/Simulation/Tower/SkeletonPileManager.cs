@@ -84,6 +84,7 @@ public sealed class SkeletonPileManager
         }
         var skeleton = skeletons.Spawn(at);
         if (skeleton == null) return false;
+        skeleton.RollChampion(Random.Shared);
         skeleton.Floor = floor.Ref;
         return true;
     }

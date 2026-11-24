@@ -150,8 +150,8 @@ internal sealed class MobPasses : IDisposable
     // it onto the ground; scaling about the origin then squashes it from its base, not its middle.
     // The size scale rides the same scale, so a large slime grows from its feet like its body box.
     internal static Matrix4x4 SlimeTransform(Slime slime) =>
-        Matrix4x4.CreateScale(slime.HorizontalScale * slime.SizeScale, slime.VerticalScale * slime.SizeScale,
-            slime.HorizontalScale * slime.SizeScale)
+        Matrix4x4.CreateScale(slime.HorizontalScale * slime.DrawScale, slime.VerticalScale * slime.DrawScale,
+            slime.HorizontalScale * slime.DrawScale)
         * Matrix4x4.CreateRotationY(slime.Facing)
         * Matrix4x4.CreateTranslation(
             slime.Position.X, slime.Position.Y - slime.BodyHalfHeight, slime.Position.Z);
@@ -349,17 +349,22 @@ internal sealed class MobPasses : IDisposable
 
     // The uStatusTint value of one mob: its first tinted active effect's linear color at the
     // configured mix weight, or zero (no tint) when none of its effects carries a tint.
-    // An elite with no tinted effect wears its trait's tint (iron for armored, pale for swift, green for venomous)
+    // A champion with no tinted effect wears its trait's tint (iron for armored, pale for swift, green for venomous, a
+    // charred red for fireproof, orange for searing, ice blue for chilling)
     private static Vector4 StatusTintOf(Mob mob)
     {
         if (mob.Effects.TryGetTint(out var tint)) return new Vector4(tint, StatusEffectConfig.MobTintStrength);
-        return mob.Elite switch
+        var color = mob.Trait switch
         {
-            EliteTrait.Armored => new Vector4(StatusEffectConfig.EliteArmoredTint, StatusEffectConfig.EliteTintStrength),
-            EliteTrait.Swift => new Vector4(StatusEffectConfig.EliteSwiftTint, StatusEffectConfig.EliteTintStrength),
-            EliteTrait.Venomous => new Vector4(StatusEffectConfig.EliteVenomousTint, StatusEffectConfig.EliteTintStrength),
-            _ => Vector4.Zero,
+            ChampionTrait.Armored => StatusEffectConfig.ChampionArmoredTint,
+            ChampionTrait.Swift => StatusEffectConfig.ChampionSwiftTint,
+            ChampionTrait.Venomous => StatusEffectConfig.ChampionVenomousTint,
+            ChampionTrait.Fireproof => StatusEffectConfig.ChampionFireproofTint,
+            ChampionTrait.Searing => StatusEffectConfig.ChampionSearingTint,
+            ChampionTrait.Chilling => StatusEffectConfig.ChampionChillingTint,
+            _ => (Vector3?)null,
         };
+        return color is { } c ? new Vector4(c, StatusEffectConfig.ChampionTintStrength) : Vector4.Zero;
     }
 
     /// <summary>Frees the slime mesh and skin, then every rig's part meshes and skin.</summary>

@@ -1235,6 +1235,10 @@ public class World
     /// <summary>Scenario seam: damages every live mob (see <see cref="MobDirector.DamageAllMobs"/>).</summary>
     internal void DamageAllMobs(int amount) => Director.DamageAllMobs(amount);
 
+    /// <summary>Scenario seam: makes the live mob nearest <paramref name="near"/> a champion (see
+    /// <see cref="MobDirector.MakeChampionNear"/>).</summary>
+    internal bool MakeChampionNear(Vector3 near, ChampionTrait trait) => Director.MakeChampionNear(near, trait);
+
     /// <summary>Scenario seam: applies a status effect to the local player's own pool, refused while
     /// the camera is immune (creative, flying) or the player is dead (see
     /// <see cref="StatusEffects.Apply(PlayerHealth, bool, string, float)"/>).</summary>

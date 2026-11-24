@@ -32,10 +32,10 @@ public sealed class Cloudgolem : SkyMob
     }
 
     /// <inheritdoc />
-    public override float BodyHeight => MobConfig.CloudgolemHeight;
+    protected override float BaseBodyHeight => MobConfig.CloudgolemHeight;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => MobConfig.CloudgolemHalfExtent;
+    protected override float BaseBodyHalfWidth => MobConfig.CloudgolemHalfExtent;
 
     /// <inheritdoc />
     protected override float WalkSpeed => MobConfig.CloudgolemWalkSpeed;

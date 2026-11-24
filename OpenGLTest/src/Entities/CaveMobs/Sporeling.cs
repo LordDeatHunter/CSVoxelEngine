@@ -31,10 +31,10 @@ public sealed class Sporeling : CaveMob
     }
 
     /// <inheritdoc />
-    public override float BodyHeight => MobConfig.CaveSporelingHeight;
+    protected override float BaseBodyHeight => MobConfig.CaveSporelingHeight;
 
     /// <inheritdoc />
-    public override float BodyHalfWidth => MobConfig.CaveSporelingHalfExtent;
+    protected override float BaseBodyHalfWidth => MobConfig.CaveSporelingHalfExtent;
 
     /// <inheritdoc />
     protected override float WalkSpeed => MobConfig.CaveSporelingWalkSpeed;
