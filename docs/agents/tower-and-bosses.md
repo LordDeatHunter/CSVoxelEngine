@@ -168,7 +168,10 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
   mob, and past `TowerSkeletonLeashBlocks` from the tower's center the manager releases it (`SkeletonManager.Release`);
   either way `SkeletonManager.TakeReleased` reports it once, with where it stood (`OwedSkeleton`), and the floor gets an **owed
   pile** (`TowerFloorState.OwedPiles`, saved) lying there, so a despawned skeleton shows as a bone pile where it vanished. An
-  owed pile rises like any other (a trigger in range) and is then gone. So a half-cleared tower far
+  owed pile rises like any other (a trigger in range) and is then gone. Its spot is the body's feet, which collision
+  leaves a rounding error under the floor top, so `SkeletonPileManager.CellOf` reads a spot's cell a hair above it;
+  floored as is, it named the slab, whose columns are all solid, and the pile never rose, sealing the next door for good
+  (`AnOwedPileWhoseFeetRestedAHairIntoTheFloorStillRises`). So a half-cleared tower far
   away holds no cap room, and a skeleton that wandered off can never soft-lock a door. A killed one is never owed.
 - **Idle skeletons crumble back into their piles.** A bound skeleton that has chased nobody (no target noticed, or its
   sight of one lost: `MobInterest.IdleSeconds`) for `MobConfig.SkeletonPileReturnIdleSeconds` reads

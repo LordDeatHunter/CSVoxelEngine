@@ -218,4 +218,22 @@ public sealed class SkeletonPileManagerTests
         Assert.Equal(floor.Ref, risen.Floor);
         Assert.InRange(risen.Position.X, spot.X - 0.5f, spot.X + 0.5f);
     }
+
+    [Fact]
+    public void AnOwedPileWhoseFeetRestedAHairIntoTheFloorStillRises()
+    {
+        // A standing body's feet land a rounding error under the floor's top (a save held 38.998943 over a slab
+        // at 38): the pile still lies on the floor, not inside its slab, so it must rise like any other
+        var chunks = World();
+        var skeletons = new SkeletonManager(Type);
+        var floor = FloorWithPile(LoadedPile);
+        foreach (var pile in floor.Piles) pile.Raised = true;
+        floor.OwedPiles.Add(new Vector3(8.3f, 1f - 0.0011f, 8.7f));
+
+        new SkeletonPileManager().Update(floor, chunks, skeletons, [PlayerAt(8.5f, 11.5f)]);
+
+        Assert.Equal(0, floor.Owed);
+        var risen = Assert.Single(skeletons.Mobs);
+        Assert.True(risen.Position.Y > 1f, "the skeleton rose inside the floor slab");
+    }
 }

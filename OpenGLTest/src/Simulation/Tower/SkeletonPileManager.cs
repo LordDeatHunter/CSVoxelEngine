@@ -54,7 +54,8 @@ public sealed class SkeletonPileManager
     private static bool Wakes(TowerFloorState floor, Vector3 spot, bool alarmed, ChunkManager chunks,
         SkeletonManager skeletons, IReadOnlyList<IMobTarget> targets)
     {
-        if (chunks.ChunkAt((int)MathF.Floor(spot.X), (int)MathF.Floor(spot.Y), (int)MathF.Floor(spot.Z)) == null) return false;
+        var (x, y, z) = CellOf(spot);
+        if (chunks.ChunkAt(x, y, z) == null) return false;
         if (alarmed) return true;
         for (var t = 0; t < targets.Count; t++)
         {
@@ -71,9 +72,7 @@ public sealed class SkeletonPileManager
     // in; false when the hard cap refuses it or no column is open
     private static bool Raise(TowerFloorState floor, Vector3 spot, ChunkManager chunks, SkeletonManager skeletons)
     {
-        var x = (int)MathF.Floor(spot.X);
-        var y = (int)MathF.Floor(spot.Y);
-        var z = (int)MathF.Floor(spot.Z);
+        var (x, y, z) = CellOf(spot);
         bool IsOpen(int cx, int cy, int cz) => chunks.TryGetCell(cx, cy, cz, out var id, out _) && !BlockType.IsSolid(id);
         var at = new Vector3(spot.X, y + MobConfig.SkeletonHeight * 0.5f, spot.Z);
         if (!IsOpen(x, y, z) || !IsOpen(x, y + 1, z))
@@ -88,4 +87,13 @@ public sealed class SkeletonPileManager
         skeleton.Floor = floor.Ref;
         return true;
     }
+
+    // How far over a pile spot its cell is read. An owed pile lies at a body's feet, which collision leaves a rounding
+    // error under the floor's top (38.998943 over a slab at 38); floored as is, that names the slab, whose columns are
+    // all solid, so the pile could never rise and its floor's door stayed sealed for good.
+    private const float FeetTolerance = 0.01f;
+
+    // The cell a pile spot lies in: the air cell over the floor it rests on
+    private static (int X, int Y, int Z) CellOf(Vector3 spot) =>
+        ((int)MathF.Floor(spot.X), (int)MathF.Floor(spot.Y + FeetTolerance), (int)MathF.Floor(spot.Z));
 }
