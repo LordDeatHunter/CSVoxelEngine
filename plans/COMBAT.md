@@ -21,8 +21,6 @@ Nothing.
   breach or a dash, and an encircle in phase 2 (it circles the player under the sand, then a ring of eruptions with one
   gap closes in). *Hook:* `SandwormBrain` phases (append after `Ridge`), `SandRidge`-style GL-free hazards, the chain's
   tail segment for the slam point.
-- [ ] **`CB-11` Golem-like guards** - P2, M.
-  The cloudgolem, hellbrute, magmaborn and cinder knight block with crossed arms, through `MobGuard`.
 - [ ] **`CB-12` Goblin chieftain** - P2, M.
   A miniboss at every goblin camp, also roaming rarely with an escort. It has a shield and a flint or obsidian
   dagger, and guards.

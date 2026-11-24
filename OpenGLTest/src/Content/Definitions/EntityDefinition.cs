@@ -42,6 +42,11 @@ public sealed class EntityDefinition
     /// <summary>Whether lava never burns this entity (a body of molten rock). Omitted is false: it burns like any mob.</summary>
     public bool LavaProof { get; set; }
 
+    /// <summary>The guard this kind raises against a player's frontal melee blows (plans/COMBAT.md CB-7, CB-11): the name
+    /// of a <see cref="MobConfig.GuardTunings"/> entry (<c>shield</c>, <c>arms</c>, <c>chieftain</c>), or omitted for a kind
+    /// that never blocks. Its model must have the <c>guard</c> and <c>guard_break</c> clips.</summary>
+    public string? Guard { get; set; }
+
     /// <summary>Whether a player can stand on top of this entity's body and lands on it softly (a sky jellyfish's
     /// bell). Omitted is false: a body walks through it like any mob.</summary>
     public bool Platform { get; set; }

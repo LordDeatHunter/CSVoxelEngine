@@ -180,7 +180,7 @@ def golem_clips():
     slam.rot("LegR", [(0, v()), (0.35, v(-8)), (0.65, v(18)), (0.85, v(14)), (1.2, v())])
     slam.rot("LegL", [(0, v()), (0.35, v(-8)), (0.65, v(18)), (0.85, v(14)), (1.2, v())])
     slam.event(0.65, "impact")
-    return [idle, walk, slam] + hell.common_clips(heavy=True)
+    return [idle, walk, slam] + hell.guard_clips() + hell.common_clips(heavy=True)
 
 
 # ---- the cloud shard sprite ----------------------------------------------------------------------

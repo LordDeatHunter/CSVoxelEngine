@@ -49,6 +49,9 @@ public sealed class EntityType
     /// <summary>Whether lava never burns this kind (the entity file's <c>lavaProof</c>); false by default.</summary>
     public bool LavaProof { get; init; }
 
+    /// <summary>The guard tuning this kind raises (the entity file's <c>guard</c>), or null for a kind that never blocks.</summary>
+    public Guarding.GuardTuning? Guard { get; init; }
+
     /// <summary>Whether a player can stand on top of this kind's body (the entity file's <c>platform</c>,
     /// <see cref="MobPlatforms"/>); false by default.</summary>
     public bool IsPlatform { get; init; }

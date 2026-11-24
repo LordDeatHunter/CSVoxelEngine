@@ -7,5 +7,6 @@
   "immune": ["burning"],
   "loot": "cinder_knight",
   "emissive": 2.0,
-  "model": "assets/models/entity/cinder_knight.bbmodel"
+  "model": "assets/models/entity/cinder_knight.bbmodel",
+  "guard": "arms"
 }

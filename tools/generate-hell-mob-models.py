@@ -326,6 +326,27 @@ def common_clips(heavy):
     return [hurt, death, spawn]
 
 
+def guard_clips():
+    """A brute's guard (plans/COMBAT.md CB-11): both arms swung up and in before the chest and face,
+    the body set back behind them, up within 0.15 s and held for the rest of the clip (the mob cuts it when it
+    lowers the guard); and the break a heavy blow smashes it open with, the arms flung wide and the body rocked back."""
+    guard = Clip("guard", 2.0, "once", 11)
+    guard.rot("Torso", [(0, v()), (0.15, v(-8, 0, 0)), (2.0, v(-8, 0, 0))])
+    guard.rot("Head", [(0, v()), (0.15, v(12, 0, 0)), (2.0, v(12, 0, 0))])
+    guard.rot("ArmR", [(0, v()), (0.15, v(-80, 0, 40)), (2.0, v(-80, 0, 40))])
+    guard.rot("ArmL", [(0, v()), (0.15, v(-80, 0, -40)), (2.0, v(-80, 0, -40))])
+    guard.rot("LegR", [(0, v()), (0.15, v(10)), (2.0, v(10))])
+    guard.rot("LegL", [(0, v()), (0.15, v(-12)), (2.0, v(-12))])
+    guard_break = Clip("guard_break", 1.0, "once", 12)
+    guard_break.rot("Torso", [(0, v(-8, 0, 0)), (0.12, v(-22, 0, 0)), (0.5, v(-12, 0, 3)), (1.0, v())])
+    guard_break.rot("Head", [(0, v(12, 0, 0)), (0.12, v(-22, 0, 0)), (0.5, v(-8, 0, 0)), (1.0, v())])
+    guard_break.rot("ArmR", [(0, v(-80, 0, 40)), (0.12, v(-50, 0, -55)), (0.5, v(-20, 0, -30)), (1.0, v())])
+    guard_break.rot("ArmL", [(0, v(-80, 0, -40)), (0.12, v(-50, 0, 55)), (0.5, v(-20, 0, 30)), (1.0, v())])
+    guard_break.rot("LegR", [(0, v(10)), (0.12, v(-16)), (0.5, v(-6)), (1.0, v())])
+    guard_break.rot("LegL", [(0, v(-12)), (0.12, v(18)), (0.5, v(8)), (1.0, v())])
+    return [guard, guard_break]
+
+
 def brute_clips():
     idle = Clip("idle", 2.8, "loop", 1)
     # Heavy breathing: the hunched chest heaves, the fists hang and sway, the head swings slowly.
@@ -357,7 +378,7 @@ def brute_clips():
     melee.rot("LegR", [(0, v()), (0.22, v(-6)), (0.45, v(16)), (0.6, v(12)), (0.85, v())])
     melee.rot("LegL", [(0, v()), (0.22, v(-6)), (0.45, v(16)), (0.6, v(12)), (0.85, v())])
     melee.event(0.45, "impact")
-    return [idle, walk, melee] + common_clips(heavy=True)
+    return [idle, walk, melee] + guard_clips() + common_clips(heavy=True)
 
 
 def witch_clips():

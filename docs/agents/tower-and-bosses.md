@@ -23,12 +23,14 @@ the sides; see "Entities"), so it swings with the arm through every clip and cas
 clips: idle, walk, `melee` (an `impact` event), `shoot` (a `release` event), `guard` and `guard_break` (both required by
 `ValidateContent`) and the common hurt, death and spawn. Both share `MobConfig.SkeletonHeight` as their body box.
 - **The warrior's shield** (plans/COMBAT.md CB-7): a wooden, iron-rimmed board strapped to the front of its left forearm
-  (cubes under `ArmL`, `shield` in the generator). Its guard is a `MobGuard` (`Entities/Guarding/`, GL-free, shared with
-  every guarding kind) on `MobConfig.SkeletonGuard`, run every frame in `Skeleton.React` (the `RealmMob` hook that runs
-  even while an action clip plays): a target within `Reach` and facing it (`IMobTarget.Facing`, inside the guard cone)
+  (cubes under `ArmL`, `shield` in the generator). Its guard is its entity file's `"guard": "shield"`: a `MobGuard`
+  (`Entities/Guarding/`, GL-free) on `MobConfig.SkeletonGuard`, which `RealmMob` builds for any kind whose file names one
+  and runs every frame in `RealmMob.React` (the hook that runs even while an action clip plays; see "Mob guards" in
+  realm-mobs.md): a target within `Reach` and facing it (`IMobTarget.Facing`, inside the guard cone)
   threatens it; when it reconsiders it raises the guard on a `RaiseChance` roll (more for a champion) after a
   `ReactionMin..MaxSeconds` delay, never mid-swing, holds it up to `HoldSeconds`, then stays open for `CooldownSeconds`.
-  While reacting, up or staggered it neither walks nor swings (`Decide`). `MobStrikes.StrikeMob` asks `Mob.Guard` first
+  While reacting, up or staggered it neither walks nor swings (`RealmMob.Update` skips `Decide`), and a block's counter
+  is the warrior's `Counter` override. `MobStrikes.StrikeMob` asks `Mob.Guard` first
   with the blow's `MobBlow` (a punch, a slice or a sword swing is melee, the charged heavy blow heavy, a thrown item, a
   spell, shrapnel or a falling tree ranged): an up guard blocks a melee blow from its front (`HalfAngleDegrees`; no
   damage, the block sound and sparks, the guard lowered and `CounterChance` of an immediate counter-swing), lets a

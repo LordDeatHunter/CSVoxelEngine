@@ -268,7 +268,7 @@ def magmaborn_clips():
     punch.rot("LegR", [(0, v()), (0.3, v(10)), (0.48, v(-12)), (0.9, v())])
     punch.rot("LegL", [(0, v()), (0.3, v(-8)), (0.48, v(14)), (0.9, v())])
     punch.event(0.48, "impact")
-    return [idle, walk, punch] + hell.common_clips(heavy=True)
+    return [idle, walk, punch] + hell.guard_clips() + hell.common_clips(heavy=True)
 
 
 # ---- outputs -------------------------------------------------------------------------------------

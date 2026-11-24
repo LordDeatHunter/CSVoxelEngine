@@ -170,4 +170,18 @@ public sealed class MobGuardTests
         Assert.Equal(NetMessage.EntityList, reader.Message);
         Assert.Equal(sent.Guard, NetEntityCodec.Read(reader).Guard);
     }
+    [Fact]
+    public void TheGolemLikeBrutesAndTheWarriorGuardAndAnUnknownOrClipLessGuardIsRefused()
+    {
+        foreach (var kind in new[] { Skeleton.WarriorEntityName, "hellbrute", "cloudgolem", "magmaborn", "cinder_knight" })
+            Assert.NotNull(EntityRegistry.Require(kind).Guard);
+        Assert.Null(EntityRegistry.Require(Skeleton.EntityName).Guard);
+
+        var goblin = EntityRegistry.Require("goblin").Model;
+        Assert.Throws<InvalidOperationException>(() => VoxelEngine.Content.EntityLoader.ParseGuard("no_such_guard", "test",
+            EntityRegistry.Require("hellbrute").Model));
+        // A model without the guard clips cannot guard
+        Assert.Throws<InvalidOperationException>(() => VoxelEngine.Content.EntityLoader.ParseGuard("arms", "test", goblin));
+        Assert.Null(VoxelEngine.Content.EntityLoader.ParseGuard(null, "test", goblin));
+    }
 }

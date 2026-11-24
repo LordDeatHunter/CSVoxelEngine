@@ -49,6 +49,10 @@ public sealed class Hellbrute : HellMob
     /// <inheritdoc />
     protected override float GroundSpeedFactor => _charging ? MobConfig.HellbruteChargeSpeedFactor : 1f;
 
+    /// <inheritdoc />
+    /// <remarks>A charging brute never stops to guard (plans/COMBAT.md CB-11).</remarks>
+    protected override bool GuardBusy => _charging || base.GuardBusy;
+
     /// <summary>Whether the brute is charging its target this frame.</summary>
     public bool IsCharging => _charging;
 

@@ -662,6 +662,28 @@ public static class MobConfig
         HoldSeconds: 1.4f, CooldownSeconds: 1.2f, RecheckSeconds: 0.6f, HalfAngleDegrees: 55f, StaggerSeconds: 1.0f,
         CounterChance: 0.5f);
 
+    // The golem-like brutes' crossed-arm guard (plans/COMBAT.md CB-11): slower to react and holding longer than the
+    // warrior's shield, staggered longer when a heavy blow breaks it, and never answering with a counter. ---
+    public static readonly Entities.Guarding.GuardTuning BruteGuard = new(
+        Reach: 4f, RaiseChance: 0.45f, ChampionRaiseBonus: 0.2f, ReactionMinSeconds: 0.35f, ReactionMaxSeconds: 0.6f,
+        HoldSeconds: 1.8f, CooldownSeconds: 1.4f, RecheckSeconds: 0.8f, HalfAngleDegrees: 60f, StaggerSeconds: 1.4f,
+        CounterChance: 0f);
+
+    /// <summary>The goblin chieftain's guard (plans/COMBAT.md CB-12): quick, short and spiteful.</summary>
+    public static readonly Entities.Guarding.GuardTuning ChieftainGuard = new(
+        Reach: 3.5f, RaiseChance: 0.6f, ChampionRaiseBonus: 0.15f, ReactionMinSeconds: 0.2f, ReactionMaxSeconds: 0.35f,
+        HoldSeconds: 1.0f, CooldownSeconds: 1.0f, RecheckSeconds: 0.5f, HalfAngleDegrees: 55f, StaggerSeconds: 0.9f,
+        CounterChance: 0.6f);
+
+    /// <summary>The guard tunings an entity file's <c>guard</c> names.</summary>
+    public static readonly System.Collections.Generic.IReadOnlyDictionary<string, Entities.Guarding.GuardTuning> GuardTunings =
+        new System.Collections.Generic.Dictionary<string, Entities.Guarding.GuardTuning>(System.StringComparer.OrdinalIgnoreCase)
+        {
+            ["shield"] = SkeletonGuard,
+            ["arms"] = BruteGuard,
+            ["chieftain"] = ChieftainGuard,
+        };
+
     /// <summary>A mob staggered by a broken guard takes this many times every blow (MobStrikes.StrikeMob).</summary>
     public const float GuardStaggerDamageFactor = 1.35f;
 

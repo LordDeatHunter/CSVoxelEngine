@@ -64,6 +64,7 @@ internal static class EntityLoader
             var parsed = BbmodelLoader.Load(model, Array.Empty<string>());
             var held = ParseHeld(definition.Held, path, [parsed]);
             var (emissive, emissiveMask) = ParseEmissive(definition.Emissive, assetsRoot, model, parsed, path);
+            var guard = ParseGuard(definition.Guard, path, parsed);
 
             types[name] = new EntityType
             {
@@ -84,10 +85,25 @@ internal static class EntityLoader
                 HeldItemId = held.ItemId,
                 HeldPart = held.Part,
                 HeldTransform = held.Transform,
+                Guard = guard,
             };
         }
 
         EntityRegistry.Publish(types);
+    }
+
+    /// <summary>An entity's <c>guard</c> as its tuning, or null when it names none. An unknown name, or a model without
+    /// the <c>guard</c> and <c>guard_break</c> clips the guard plays, refuses the entity.</summary>
+    internal static Entities.Guarding.GuardTuning? ParseGuard(string? guard, string path, BbmodelData model)
+    {
+        if (string.IsNullOrWhiteSpace(guard)) return null;
+        if (!MobConfig.GuardTunings.TryGetValue(guard.Trim(), out var tuning))
+            throw new InvalidOperationException(
+                $"Entity '{path}' has guard '{guard}'; expected one of {string.Join(", ", MobConfig.GuardTunings.Keys)}.");
+        foreach (var clip in new[] { RealmMob.GuardClip, RealmMob.GuardBreakClip })
+            if (!model.Animations.Exists(a => string.Equals(a.Name, clip, StringComparison.OrdinalIgnoreCase)))
+                throw new InvalidOperationException($"Entity '{path}' guards but its model has no '{clip}' clip.");
+        return tuning;
     }
 
     /// <summary>
