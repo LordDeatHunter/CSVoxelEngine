@@ -279,6 +279,10 @@ public sealed class PlayerHealth
         Mana.Regen(deltaTime);
     }
 
+    /// <summary>The stamina pool. The side that moves the body ticks and spends it (the physics, through
+    /// <see cref="Camera.Stamina"/>): singleplayer and a client for its own player.</summary>
+    public PlayerStamina Stamina { get; } = new();
+
     /// <summary>The status effects on the player; <see cref="UpdateEffects"/> ticks them in the
     /// authoritative simulation, and a client's copy is the server's mirror.</summary>
     public StatusEffectSet Effects { get; } = new();
@@ -312,6 +316,7 @@ public sealed class PlayerHealth
         _lavaTimer = 0f;
         Breath.Refill();
         Mana.Refill();
+        Stamina.Refill();
         Effects.Clear();
     }
 }

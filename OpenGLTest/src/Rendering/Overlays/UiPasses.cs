@@ -136,6 +136,8 @@ internal sealed class UiPasses
             _owner.Ui.Hud.DrawHearts(health, maxHealth);
         _owner.Ui.Hud.DrawAir(airShare, health);
         _owner.Ui.Hud.DrawMana(manaShare, health, camera?.IsCreative == true);
+        if (camera?.Stamina is { } stamina)
+            _owner.Ui.Hud.DrawStamina(stamina.Fraction, stamina.IsExhausted, health, camera.IsCreative);
         _owner.Ui.Hud.DrawEffects(effectMask, health);
         if (!panelUp && (menu == null || !menu.IsOpen))
         {

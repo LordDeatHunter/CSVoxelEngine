@@ -35,16 +35,20 @@ internal sealed class HudRenderer : IDisposable
     private const float HeartDrawWidth = 30f;
     private const float HeartDrawHeight = 32f;
     private const float HeartStride = 30f;
-    // The hearts clear the mana bar between them and the hotbar
-    private const float HeartGap = ManaBarGap + ManaBarHeight + 6f;
+    // The hearts clear the stamina and mana bars between them and the hotbar
+    private const float HeartGap = StaminaBarGap + StaminaBarHeight + ManaBarGap + ManaBarHeight + 6f;
     // The air bubbles ride a row above the hearts, right-aligned with it like Minecraft's
     private const float BubbleDrawSize = 34f;
     private const float BubbleStride = 28f;
     private const float BubbleGap = 6f;
-    // The mana bar sits just above the hotbar, under the hearts, which with the bubbles, the item name
-    // and the toast stack above it
+    // The thin stamina bar sits just above the hotbar, the mana bar above it, under the hearts, which with the
+    // bubbles, the item name and the toast stack above it
+    private const float StaminaBarHeight = 6f;
+    private const float StaminaBarGap = 4f;
+    private static readonly Rgba StaminaFill = new(236, 196, 64, 230);
+    private static readonly Rgba StaminaExhaustedFill = new(196, 84, 56, 230);
     private const float ManaBarHeight = 12f;
-    private const float ManaBarGap = 4f;
+    private const float ManaBarGap = 3f;
     private static readonly Rgba ManaTrack = Rgba.Gray(0.04f, 0.6f);
     private static readonly Rgba ManaFill = new(70, 130, 255, 230);
     // The selected item's name (DrawHotbarName) sits this far above the hearts row, leaving room
@@ -108,6 +112,7 @@ internal sealed class HudRenderer : IDisposable
     private float _shownHealth = -1f;
     private float _shownBoss = -1f;
     private float _shownMana = -1f;
+    private float _shownStamina = -1f;
     private float _barDt;
     private bool _bossDrawn;
     private float _barTime = -1f;
@@ -336,12 +341,32 @@ internal sealed class HudRenderer : IDisposable
         if (health <= 0 || creative)
             return;
         var width = HotbarLayout.RowWidth();
-        var centerY = _ui.ScreenSize.Y - BottomMargin - SlotSize - ManaBarGap - ManaBarHeight * 0.5f;
+        var centerY = _ui.ScreenSize.Y - BottomMargin - SlotSize - StaminaBarGap - StaminaBarHeight - ManaBarGap
+                      - ManaBarHeight * 0.5f;
         var left = (_ui.ScreenSize.X - width) * 0.5f;
         _ui.DrawRect(new Vector2(_ui.ScreenSize.X * 0.5f, centerY), new Vector2(width, ManaBarHeight), ManaTrack);
         var fill = MathUtils.Clamp01(Ease(ref _shownMana, manaShare)) * width;
         if (fill > 0.5f)
             _ui.DrawRect(new Vector2(left + fill * 0.5f, centerY), new Vector2(fill, ManaBarHeight), ManaFill);
+    }
+
+    /// <summary>
+    /// The stamina bar: a thin bar as wide as the hotbar row, right on top of it, its gold fill growing from the left
+    /// with <paramref name="staminaShare"/>, turning red while <paramref name="exhausted"/> (no sprint until it has
+    /// refilled a share). Hidden while dead and in <paramref name="creative"/>, which never tires.
+    /// </summary>
+    internal void DrawStamina(float staminaShare, bool exhausted, int health, bool creative)
+    {
+        if (health <= 0 || creative)
+            return;
+        var width = HotbarLayout.RowWidth();
+        var centerY = _ui.ScreenSize.Y - BottomMargin - SlotSize - StaminaBarGap - StaminaBarHeight * 0.5f;
+        var left = (_ui.ScreenSize.X - width) * 0.5f;
+        _ui.DrawRect(new Vector2(_ui.ScreenSize.X * 0.5f, centerY), new Vector2(width, StaminaBarHeight), ManaTrack);
+        var fill = MathUtils.Clamp01(Ease(ref _shownStamina, staminaShare)) * width;
+        if (fill > 0.5f)
+            _ui.DrawRect(new Vector2(left + fill * 0.5f, centerY), new Vector2(fill, StaminaBarHeight),
+                exhausted ? StaminaExhaustedFill : StaminaFill);
     }
 
     /// <summary>

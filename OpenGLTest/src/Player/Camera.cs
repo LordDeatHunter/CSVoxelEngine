@@ -589,6 +589,11 @@ public class Camera : IMobTarget
     /// server's camera, which is nobody, and on a camera no world has given a pool.</summary>
     public StatusEffectSet? Effects { get; internal set; }
 
+    /// <summary>The local player's stamina (its health pool's), which the physics ticks and spends on sprints and
+    /// jumps. Null on a server's camera, which is nobody, and on a camera no world has given a pool: such a body
+    /// moves without stamina.</summary>
+    public PlayerStamina? Stamina { get; internal set; }
+
     /// <summary>
     /// A mob hit on the local player: only the knockback is applied here, and the damage direction
     /// arc turns toward the blow. The <paramref name="damage"/> is otherwise ignored, because

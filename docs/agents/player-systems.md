@@ -151,6 +151,19 @@ max is not saved, since it follows progression). `HudRenderer.DrawMana` draws it
 as wide as the hotbar row in the margin under it, hidden while dead or in creative. The cost a cast
 spends comes from its spell parts (`SpellRecipe`, see "Spell part schema"). `ManaTests`.
 
+**Stamina (plans/COMBAT.md CB-2).** `PlayerHealth.Stamina` (`PlayerStamina`, GL-free, tuning in `StaminaConfig`) is a
+pool of `StaminaConfig.Max` that refills faster the less the player does: `PlayerStamina.Classify` names the frame's
+`StaminaActivity` (sprinting, else airborne out of water, else moving, else idle) and `RegenRate` gives idle > walking >
+airborne > sprinting (zero). A sprint drains `SprintDrainPerSecond`; any spend pauses the refill for
+`RegenPauseSeconds`; `TrySpend(cost, free)` pays whole or refuses. Emptying the pool exhausts the player
+(`IsExhausted`): no sprint (`CanSprint`) until `ExhaustedRecoverShare` is back. `PlayerPhysics.Update` ticks it through
+`Camera.Stamina` (wired by `World` to the health pool's, null on a server's camera) right after it settles the sprint
+flag, gates the sprint on `CanSprint` and pays `JumpCost` for every jump (ground, swim hop, the cloud boots' air jump;
+`PayJump`), all free in creative or flight. Since only the side that moves the body knows its motion, stamina is
+simulated by singleplayer and by a client for its own player, never sent. It refills on a respawn and is not saved.
+`HudRenderer.DrawStamina` draws it as a thin gold bar right on top of the hotbar, under the mana bar, red while
+exhausted and hidden while dead or in creative. `StaminaTests`; `visual-examples/stamina.json` (`VOXEL_TIME=147`).
+
 **Status effects (MG-4b).** The player's effects are `PlayerHealth.Effects` (a `StatusEffectSet`, see
 "Status effect schema"), ticked by `PlayerHealth.UpdateEffects` in `LocalPlayer.UpdateHealth`
 (singleplayer) and `ServerPlayer.TickStatus` (server); a creative, flying or dead player has them

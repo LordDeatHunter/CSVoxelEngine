@@ -182,7 +182,10 @@ internal sealed class PlayerPhysics
 
         // On foot sprinting needs forward: holding only A or D (a side-sprint) runs at walking speed.
         // Flying sprints in any direction, backward, sideways and up or down included.
-        var sprinting = camera.SprintHeld && (camera.IsFlying || keyboard.IsKeyPressed(Key.W));
+        // Free of stamina while creative or flying; an exhausted body cannot sprint until it has rested
+        var staminaFree = camera.IsCreative || camera.IsFlying;
+        var sprinting = camera.SprintHeld && (camera.IsFlying || keyboard.IsKeyPressed(Key.W))
+                        && (staminaFree || camera.Stamina?.CanSprint != false);
         var moveSpeed = BaseSpeed * (sprinting ? (camera.IsFlying ? FlyBoostMultiplier : SprintMultiplier) : 1f);
         var direction = camera.IsOrbit ? camera.ViewDirection : camera.GetForwardVector();
         var right = Vector3.Normalize(Vector3.Cross(direction, Vector3.UnitY));
@@ -247,6 +250,8 @@ internal sealed class PlayerPhysics
         var sneaking = keyboard.IsKeyPressed(Key.ControlLeft) && !camera.IsFlying && !swimming;
         camera.SetSneaking(sneaking);
         camera.SetSprinting(sprinting && moving && !camera.IsFlying && !swimming && camera.IsGrounded && !sneaking);
+        camera.Stamina?.Tick(deltaTime,
+            PlayerStamina.Classify(camera.IsSprinting, !camera.IsGrounded && !camera.IsInWater, moving), staminaFree);
         if (swimming) moveSpeed *= SwimSpeedFactor;
         if (wading) moveSpeed *= PlayerConfig.WadeSpeedFactor;
         if (sneaking) moveSpeed = BaseSpeed * SneakSpeedFactor;
@@ -345,7 +350,7 @@ internal sealed class PlayerPhysics
         else if (swimming)
         {
             // Standing on the bottom of a shallow puddle still jumps, so wading out of one works
-            if (camera.IsGrounded && keyboard.IsKeyPressed(Key.Space))
+            if (camera.IsGrounded && keyboard.IsKeyPressed(Key.Space) && PayJump(camera, staminaFree))
             {
                 _verticalVelocity = JumpSpeed;
                 JumpCount++;
@@ -377,14 +382,14 @@ internal sealed class PlayerPhysics
         }
         else
         {
-            if (camera.IsGrounded && spaceDown)
+            if (camera.IsGrounded && spaceDown && PayJump(camera, staminaFree))
             {
                 _verticalVelocity = JumpSpeed;
                 JumpCount++;
                 camera.SetGrounded(false);
             }
             else if (spaceEdge && _airJumpReady && camera.GearAirJump && !flyingAtStart && !camera.IsFlying
-                     && !camera.IsInWater)
+                     && !camera.IsInWater && PayJump(camera, staminaFree))
             {
                 // The cloud boots' air jump, a fresh Space press while airborne: as high as a ground jump,
                 // the horizontal speed (sprint momentum) kept, and JumpCount never moved
@@ -661,4 +666,9 @@ internal sealed class PlayerPhysics
 
         return found ? friction : BlockType.DefaultFriction;
     }
+
+    // A jump is paid from stamina first: a body too tired to cover StaminaConfig.JumpCost stays on its feet.
+    // A body with no pool (a camera no world has wired) jumps for free.
+    private static bool PayJump(Camera camera, bool free) =>
+        camera.Stamina?.TrySpend(StaminaConfig.JumpCost, free) ?? true;
 }

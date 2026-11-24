@@ -12,15 +12,12 @@ Last updated 2026-11-24.
 
 ## In progress
 
-- [~] **`CB-2` Stamina** - P0, M.
-  A `PlayerStamina` pool next to mana. It regenerates faster the less the player does, and sprinting and jumping
-  spend it. It is server-authoritative in multiplayer and has a HUD bar.
+- [~] **`CB-3` One- and two-handed items** - P0, S.
+  `"hands": 2` in item JSON (the cinder sword first) disables the offhand. The hotbar marks two-handed items, and the
+  offhand slot shows the held item's shadow.
 
 ## Open
 
-- [ ] **`CB-3` One- and two-handed items** - P0, S.
-  `"hands": 2` in item JSON (the cinder sword first) disables the offhand. The hotbar marks two-handed items, and the
-  offhand slot shows the held item's shadow.
 - [ ] **`CB-4` Blocking** - P0, M.
   Holding right-click raises a guard: an offhand shield (wood, copper, bronze, iron, steel) or a sword. A guard turns
   frontal `Melee` hits, and only a shield turns `Heavy` ones. A blocked hit costs stamina (more for a sword) and
@@ -49,6 +46,8 @@ Last updated 2026-11-24.
 
 ## Reference
 
+- Stamina is simulated by the side that moves the body (singleplayer, and a client for its own player) and never
+  sent. The server will need its own view of it for blocks and heavy attacks (`CB-4`, `CB-5`).
 - Mob hits carry a `HitKind` (`Entities/HitKind.cs`), and `IMobTarget.TakeHit` returns whether the hit landed.
   Managers bill damage and apply on-hit effects only for a landed hit.
 - The worm's chomp from below is `Area`, because no guard faces down. The worm's dash and the magma elemental's

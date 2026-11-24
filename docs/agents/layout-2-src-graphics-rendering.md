@@ -422,6 +422,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       PlayerHealth.cs          # the player's survival pool, 0-100 HP drawn as 10 hearts (1 heart = 10 HP)
       PlayerMana.cs            # GL-free mana pool: slow regen, spend (creative free, short refused), max from known
                                #   parts (SetKnownParts), wire values (see "Mana")
+      PlayerStamina.cs         # GL-free stamina pool: activity-rated refill, sprint drain, whole-or-refused spends, exhaustion
+      StaminaActivity.cs       # what the body does this frame (idle, walking, airborne, sprinting), which sets the refill
       SavedPlayerPools.cs      # restores a saved player's inventory, then sizes the mana for its known parts, then
                                #   health and mana (singleplayer and a server's players share the order)
       PlayerModel.cs           # blocky Minecraft-like player model with two-segment limbs: the state owner and facade
