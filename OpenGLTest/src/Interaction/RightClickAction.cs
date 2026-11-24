@@ -4,6 +4,7 @@ using VoxelEngine.Items;
 using VoxelEngine.Magic;
 using VoxelEngine.Networking;
 using VoxelEngine.Player;
+using VoxelEngine.Player.Guard;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI.InventoryPanel;
 
@@ -137,6 +138,14 @@ internal sealed class RightClickAction
         LastUseOffhand = false;
         if (TryUseHand(maxDistance, player, out outcome, allowPlace, beginTimedUse))
             return true;
+        // What the main hand left unclaimed raises a guard when anything in hand guards: a shield beats the rest of the
+        // offhand, and a sword gives way only to a throwable in the offhand (which throws on the same button)
+        if (GuardRules.SourceOf(player.Inventory, out var shieldInOffhand) != null
+            && (shieldInOffhand || !ThrowAction.OffhandThrows(player.Inventory)))
+        {
+            outcome = RightClickOutcome.Guard;
+            return false;
+        }
         if (player.Inventory.Offhand.IsEmpty || !player.Inventory.OffhandUsable) return false;
         LastUseOffhand = true;
         using (player.Inventory.UseHand(offhand: true))

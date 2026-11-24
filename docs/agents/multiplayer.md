@@ -638,7 +638,13 @@ written to `ops.json`, and refused by `/deop`.
 **Mobs follow real players.** A mob chases and hurts an `IMobTarget` (`IMobTarget.cs`: `Eye`,
 `IsImmune`, `TakeHit(damage, kind, away, speed, lift)`), never the camera directly. The `HitKind` (melee, heavy,
 projectile, area) says what a raised guard can turn, and `TakeHit` returns whether the hit landed: a manager bills
-`DamageDealtThisFrame` and applies the blow's on-hit effects (venom, burning, an elite's trait) only for a landed one. `MobDirector.Update`
+`DamageDealtThisFrame` and applies the blow's on-hit effects (venom, burning, an elite's trait) only for a landed one.
+The guard is the one hit rule a client reports: it sets `NetPlayerFlags.Guarding` while its guard is raised and its
+own stamina could pay a block (`PlayerGuard.RaisedAndAffordable`), `ServerPlayer.UpdateGuard` raises the server's
+copy from that flag (after the item's raise time) and lowers it when the flag drops, and `ServerPlayer.TakeHit` blocks
+through it, wears the guarding item and counts the block into the next `PlayerStatus` (`GuardBlocks`, protocol 87),
+which the client mirrors (`PlayerGuard.MirrorBlock`: its guard spent, its stamina paid, the block played). Remote
+players pose the guard from the same flag. `MobDirector.Update`
 (World's mob component) rebuilds the target list each frame right before it runs the slime and goblin managers: singleplayer's is the
 `Camera` (immune while creative or flying; its `TakeHit` applies only the knockback, since World
 still bills the managers' `DamageDealtThisFrame` to its own pool, so singleplayer is unchanged),

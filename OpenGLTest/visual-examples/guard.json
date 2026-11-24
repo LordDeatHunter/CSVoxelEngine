@@ -1,0 +1,25 @@
+{
+  // Blocking (plans/COMBAT.md CB-4): run with VOXEL_SCRIPT=visual-examples/guard.json, VOXEL_TIME=147.
+  // Survival at the world spawn (the origin, facing -Z) with a wooden shield in the offhand and an iron sword in hand: the shield
+  // comes up, a goblin closes in and its first swing is blocked (no hearts lost, sparks), which spends the guard; a
+  // fresh raise after that blocks again.
+  "steps": [
+    { "op": "wait", "seconds": 12 },
+    { "op": "look", "yaw": -90, "pitch": -10 },
+    { "op": "give", "block": "item/wooden_shield", "count": 1 },
+    { "op": "swaphands" },
+    { "op": "give", "block": "item/iron_sword", "count": 1 },
+    { "op": "guard" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "shield-up" },
+    { "op": "spawn", "entity": "goblin", "pos": [0.5, -3.5] },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "first-swing" },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "spent" },
+    { "op": "guard", "on": false },
+    { "op": "guard" },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "raised-again" }
+  ]
+}

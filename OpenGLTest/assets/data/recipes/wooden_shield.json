@@ -1,0 +1,9 @@
+{
+  // The first shield: planks on a branch grip.
+  "result": "item/wooden_shield",
+  "count": 1,
+  "ingredients": [
+    { "item": "block/oak_planks", "count": 6 },
+    { "item": "item/branch", "count": 1 }
+  ]
+}

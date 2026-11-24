@@ -184,6 +184,7 @@ internal static class ItemLoader
                 throw new InvalidOperationException($"Item '{path}' sets throwBlock but has no throwDamage.");
 
             var twoHanded = ParseHands(definition.Hands, path);
+            var guard = ParseGuard(definition.Guard, path);
 
             types[id] = ItemFactory.Create(name, new ItemFactory.ItemSpec(
                 id, definition.Name ?? name, definition.Texture,
@@ -223,7 +224,8 @@ internal static class ItemLoader
                 Emissive: emissive,
                 EmissiveMaskPath: emissiveMask,
                 FlightTrail: ParseFlightTrail(definition.FlightTrail, path),
-                TwoHanded: twoHanded));
+                TwoHanded: twoHanded,
+                Guard: guard));
         }
 
         ItemRegistry.Publish(types, new Dictionary<string, ushort>(ContentRegistry.ItemIds, StringComparer.Ordinal));
@@ -240,6 +242,23 @@ internal static class ItemLoader
         2 => true,
         _ => throw new InvalidOperationException($"Item '{path}' has hands {hands}; expected 1 or 2."),
     };
+
+    /// <summary>An item's <c>guard</c> object as a <see cref="GuardProfile"/>, or null when it names none. A block cost
+    /// that is missing, not above zero or past the stamina pool, or a raise time outside 0.01..1 seconds, refuses the
+    /// item.</summary>
+    internal static GuardProfile? ParseGuard(ItemDefinition.GuardDefinition? guard, string path)
+    {
+        if (guard == null) return null;
+        if (guard.StaminaPerBlock is not { } cost || !float.IsFinite(cost) || cost <= 0f || cost > CombatConfig.StaminaMax)
+            throw new InvalidOperationException(
+                $"Item '{path}' has guard.staminaPerBlock {guard.StaminaPerBlock}; expected above 0, at most {CombatConfig.StaminaMax}.");
+        var raise = guard.RaiseSeconds ?? CombatConfig.DefaultGuardRaiseSeconds;
+        if (!float.IsFinite(raise) || raise < 0.01f || raise > 1f)
+            throw new InvalidOperationException(
+                $"Item '{path}' has guard.raiseSeconds {guard.RaiseSeconds}; expected 0.01..1.");
+        var sound = string.IsNullOrWhiteSpace(guard.Sound) ? CombatConfig.DefaultGuardSound : guard.Sound.Trim();
+        return new GuardProfile(cost, raise, guard.BlocksHeavy, sound);
+    }
 
     internal static IReadOnlyList<FireParticleKind>? ParseFlightTrail(string[]? names, string path)
     {

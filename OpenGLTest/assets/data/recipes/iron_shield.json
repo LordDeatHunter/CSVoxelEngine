@@ -1,0 +1,9 @@
+{
+  // The wooden shield rimmed and bossed with four iron rings.
+  "result": "item/iron_shield",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/wooden_shield", "count": 1 },
+    { "item": "item/iron_ring", "count": 4 }
+  ]
+}

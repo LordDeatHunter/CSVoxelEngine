@@ -257,6 +257,10 @@ public sealed class NetworkProtocolTests
         var op = new PlayerStatusData(NetPlayerFlags.None, PlayerHealth.MaxHealth, false, Vector3.Zero, 0f, Operator: true);
         Assert.Equal(op, RoundTrip(op));
 
+        // The guard's blocked blows since the last status ride along for the client to mirror
+        var blocked = new PlayerStatusData(NetPlayerFlags.None, PlayerHealth.MaxHealth, false, Vector3.Zero, 0f, GuardBlocks: 2);
+        Assert.Equal(blocked, RoundTrip(blocked));
+
         // A health past the biggest pool gear can make is clamped into it, and mode bits the protocol does not define
         // are dropped rather than handed to the camera
         var overfull = RoundTrip(new PlayerStatusData((NetPlayerFlags)0xFF, PlayerHealth.MaxHealth + GearConfig.MaxHealthBonusCap + 50, false,

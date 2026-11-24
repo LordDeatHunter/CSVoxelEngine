@@ -10,6 +10,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Particles;
+using VoxelEngine.Player.Guard;
 using VoxelEngine.Quests;
 using VoxelEngine.Saves;
 using VoxelEngine.UI.Hud;
@@ -55,9 +56,13 @@ internal sealed class LocalPlayer
         // A client's log is the server's mirror and a server's camera is nobody: neither progresses itself
         var authoritative = !serverMode && !clientMode;
         _localContext = new PlayerContext(Inventory) { Camera = Camera, Health = _health, Quests = authoritative ? Quests : null };
+        Guard = new LocalGuard(world, health, debris, authoritative);
         if (authoritative)
             Quests.Completed += QuestToasts.Push;
     }
+
+    /// <summary>The local player's guard: raised and lowered by the right-click input, played and worn here.</summary>
+    internal LocalGuard Guard { get; }
 
     /// <summary>The local player's quest progress: advanced in singleplayer, a mirror of the server's on a client.</summary>
     internal QuestLog Quests { get; } = new(QuestRegistry.Book);
@@ -350,6 +355,8 @@ internal sealed class LocalPlayer
         var strokes = Camera.SwimStrokeCount;
         if (strokes != _lastSwimStrokes) Player.TriggerSwimStroke();
         _lastSwimStrokes = strokes;
+        if (!_serverMode) Guard.Update((float)deltaTime);
+        Player.SetGuard(_health.Guard.RaiseProgress, _health.Guard.Offhand);
         Player.Update((float)deltaTime, animSpeed, Camera.IsSprinting, supported,
             Camera.VerticalVelocity, Camera.IsSneaking, waterPhase >= WaterPhase.Float,
             headingForward, headingSide, floating: waterPhase == WaterPhase.Float,

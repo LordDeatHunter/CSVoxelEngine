@@ -12,15 +12,11 @@ Last updated 2026-11-24.
 
 ## In progress
 
-- [~] **`CB-4` Blocking** - P0, M.
-  Holding right-click raises a guard: an offhand shield (wood, copper, bronze, iron, steel) or a sword. A guard turns
-  frontal `Melee` hits, and only a shield turns `Heavy` ones. A blocked hit costs stamina (more for a sword) and
-  spends the guard. Raising it costs a little.
+- [~] **`CB-5` Charged heavy attack, faster daggers** - P1, M.
+  Holding a sword charges an overhead heavy strike. The dagger swing length comes from the item.
 
 ## Open
 
-- [ ] **`CB-5` Charged heavy attack, faster daggers** - P1, M.
-  Holding a sword charges an overhead heavy strike. The dagger swing length comes from the item.
 - [ ] **`CB-6` Champions** - P1, M.
   Elites are renamed to champions. Every champion is bigger, with more health and damage, and may roll a trait.
   Every hostile can be one except bosses.
@@ -44,7 +40,9 @@ Last updated 2026-11-24.
 ## Reference
 
 - Stamina is simulated by the side that moves the body (singleplayer, and a client for its own player) and never
-  sent. The server will need its own view of it for blocks and heavy attacks (`CB-4`, `CB-5`).
+  sent. The server never sees it: a client reports a guard only while it could pay a block, and pays for each block the
+  server counts back to it (`PlayerStatus.GuardBlocks`). A heavy attack (`CB-5`) can follow the same pattern.
+- A blocked blow does not yet make the attacker recoil (the hit has no mob reference); `CB-7`'s mob guard can add it.
 - Mob hits carry a `HitKind` (`Entities/HitKind.cs`), and `IMobTarget.TakeHit` returns whether the hit landed.
   Managers bill damage and apply on-hit effects only for a landed hit.
 - The worm's chomp from below is `Area`, because no guard faces down. The worm's dash and the magma elemental's

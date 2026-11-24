@@ -63,6 +63,22 @@ public sealed class ItemDefinition
     /// leaves the offhand disabled: its item is neither used, thrown nor lit while the two-handed one is held.</summary>
     public int? Hands { get; set; }
 
+    /// <summary>How the item guards when its holder raises it with a held right-click (a shield, a sword), or null for
+    /// an item that does not guard. See <see cref="Items.GuardProfile"/>.</summary>
+    public GuardDefinition? Guard { get; set; }
+
+    /// <summary>The <c>guard</c> object: <c>staminaPerBlock</c> (required, above 0, at most the stamina pool),
+    /// <c>raiseSeconds</c> (0.01..1, default <see cref="CombatConfig.DefaultGuardRaiseSeconds"/>) and
+    /// <c>blocksHeavy</c> (default false; a shield turns heavy blows too) and <c>sound</c> (the sound group a block
+    /// plays, default <see cref="CombatConfig.DefaultGuardSound"/>).</summary>
+    public sealed class GuardDefinition
+    {
+        public float? StaminaPerBlock { get; set; }
+        public float? RaiseSeconds { get; set; }
+        public bool BlocksHeavy { get; set; }
+        public string? Sound { get; set; }
+    }
+
     /// <summary>How strongly the sprite glows on its own wherever the item is drawn in the world (held, dropped,
     /// thrown, on a station): a strength above 0, at most <c>BlockEmissive.MaxStrength</c>. The mask is
     /// <c>assets/textures/items_emissive/&lt;sprite file&gt;</c> (red channel); without one the whole sprite glows.</summary>

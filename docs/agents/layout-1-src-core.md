@@ -209,7 +209,8 @@ OpenGLTest/
       LightingConfig.cs        # alpha cutoff, atlas anisotropy, light spread, shadow cascades, point and fire
                                #   lights, fog, tonemap exposure, eye adaptation
       ManaConfig.cs            # the mana pool: start max, growth per known part and its cap, the refill time
-      StaminaConfig.cs         # the stamina pool: max, refill per activity, sprint drain, spend pause, jump cost, exhaustion
+      CombatConfig.cs          # combat tuning: the stamina pool (max, refill per activity, sprint drain, spend pause, jump cost,
+                               #   exhaustion), the guard (raise cost, front cone, blocked shove, guarded walk)
       MapConfig.cs             # the map: the cave slice's roof probe, step and depth, the layer switch hold, the scan radius and
                                #   budget, the tile cap, the relief and depth shading, the minimap's size and scale, the map
                                #   screen's zoom range, the pin sizes

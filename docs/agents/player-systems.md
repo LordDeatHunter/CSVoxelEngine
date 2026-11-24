@@ -151,8 +151,8 @@ max is not saved, since it follows progression). `HudRenderer.DrawMana` draws it
 as wide as the hotbar row in the margin under it, hidden while dead or in creative. The cost a cast
 spends comes from its spell parts (`SpellRecipe`, see "Spell part schema"). `ManaTests`.
 
-**Stamina (plans/COMBAT.md CB-2).** `PlayerHealth.Stamina` (`PlayerStamina`, GL-free, tuning in `StaminaConfig`) is a
-pool of `StaminaConfig.Max` that refills faster the less the player does: `PlayerStamina.Classify` names the frame's
+**Stamina (plans/COMBAT.md CB-2).** `PlayerHealth.Stamina` (`PlayerStamina`, GL-free, tuning in `CombatConfig`) is a
+pool of `CombatConfig.StaminaMax` that refills faster the less the player does: `PlayerStamina.Classify` names the frame's
 `StaminaActivity` (sprinting, else airborne out of water, else moving, else idle) and `RegenRate` gives idle > walking >
 airborne > sprinting (zero). A sprint drains `SprintDrainPerSecond`; any spend pauses the refill for
 `RegenPauseSeconds`; `TrySpend(cost, free)` pays whole or refuses. Emptying the pool exhausts the player
@@ -163,6 +163,30 @@ flag, gates the sprint on `CanSprint` and pays `JumpCost` for every jump (ground
 simulated by singleplayer and by a client for its own player, never sent. It refills on a respawn and is not saved.
 `HudRenderer.DrawStamina` draws it as a thin gold bar right on top of the hotbar, under the mana bar, red while
 exhausted and hidden while dead or in creative. `StaminaTests`; `visual-examples/stamina.json` (`VOXEL_TIME=147`).
+
+**Guard (plans/COMBAT.md CB-4).** Holding right-click raises a guard when something in hand guards: an item with a
+`guard` block (`Item.Guard`, a `GuardProfile`: the stamina a block costs, the raise time, whether it turns heavy blows,
+the block sound). `GuardRules.SourceOf` picks it: a guarding item in a usable offhand (a shield) first, else the main
+hand's (every sword). `RightClickAction.TryUseSelected` reports `RightClickOutcome.Guard` (unclaimed, so no intent) when
+the main hand claimed nothing and something guards; a sword gives way only to a throwable in the offhand, while a shield
+beats the rest of the offhand. `GameplayInput` then raises it (`LocalGuard.Begin`), holds it while the button is down
+(no repeat use under it) and lowers it on release or when a panel, menu or chat takes the input. The state is
+`PlayerGuard` (GL-free, `PlayerHealth.Guard`, `Camera.Guard` for the local camera): a raise pays
+`CombatConfig.GuardRaiseCost` (refused when short: the guard stays `Spent` until the button is released), comes `Up`
+after its item's raise time, and `TryBlock` turns a blow when it is up, the `HitKind` is one it can turn
+(`GuardRules.Turns`: melee always, heavy only with `blocksHeavy`, projectile and area never), the blow comes from the
+front cone (`GuardRules.FromFront`, `GuardHalfAngleDegrees` either side of the body's yaw) and the stamina pays the item's
+`staminaPerBlock`. Any block, or a blow the pool cannot pay for (which lands), spends the guard until the button is
+released and pressed again; swapping the guarding item away spends it too. A blocked blow deals nothing and shoves at
+`GuardBlockedKnockbackShare`; `Camera.TakeHit` returns false so the manager bills nothing. While raised the walk is
+`GuardMoveFactor`, there is no sprint, and no swing or mining starts (`LeftClickAction`). `LocalGuard.Update` plays each
+block once (the item's sound, sparks, a jolt of the view) and, where authoritative, wears the guarding item
+(`GuardWearPerBlock`). The pose is `ArmOverlays`' guard frame over `PlayerModel.GuardBlend` (`SetGuard`): a shield arm
+swung up before the chest, or a sword arm raised with the blade up; DevStudio's `guard` and `shield guard` modes. Shields
+(`wooden_shield` from planks, `copper`/`bronze`/`iron_shield` from it plus four rings, `steel_shield` forged and
+quenched like the other steel parts) guard for less stamina the better the metal, and every shield for less than every
+sword (`GuardTests`); the cinder sword guards with itself, so its two hands still block. `visual-examples/guard.json`
+(`VOXEL_TIME=147`).
 
 **Status effects (MG-4b).** The player's effects are `PlayerHealth.Effects` (a `StatusEffectSet`, see
 "Status effect schema"), ticked by `PlayerHealth.UpdateEffects` in `LocalPlayer.UpdateHealth`

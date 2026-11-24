@@ -7,6 +7,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Items;
 using VoxelEngine.Magic;
 using VoxelEngine.Player;
+using VoxelEngine.Player.Guard;
 using VoxelEngine.Quests;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
@@ -281,22 +282,78 @@ public sealed class ServerPlayer : IMobTarget
     public bool IsSneaking => ((NetPlayerFlags)Flags & NetPlayerFlags.Sneaking) != 0;
 
     /// <summary>
-    /// A mob hit landed on this player: the damage comes off <see cref="Status"/> at once, and the
-    /// shove is queued (<see cref="TakePendingKnockback"/>) for the client to apply, since only the
-    /// client simulates its body. A zero direction leaves the queued impulse as it was.
+    /// A mob hit reached this player: a guard the client reported raised blocks what it can turn (no damage, a
+    /// weakened shove, the guarding item worn, the block counted for the next status); otherwise the damage comes off
+    /// <see cref="Status"/> at once. The shove is queued (<see cref="TakePendingKnockback"/>) for the client to apply,
+    /// since only the client simulates its body. A zero direction leaves the queued impulse as it was.
     /// </summary>
     public bool TakeHit(int damage, HitKind kind, Vector3 awayHorizontal, float knockbackSpeed, float lift,
         string? attacker = null)
     {
+        // The guard the client reported raised turns the blow (its stamina is the client's to pay, told by the status)
+        if (Status.Guard.TryBlock(kind, awayHorizontal, Yaw, stamina: null, free: true))
+        {
+            WearGuard();
+            _pendingGuardBlocks = (byte)Math.Min(byte.MaxValue, _pendingGuardBlocks + 1);
+            QueueKnockback(awayHorizontal, knockbackSpeed * CombatConfig.GuardBlockedKnockbackShare,
+                lift * CombatConfig.GuardBlockedKnockbackShare);
+            StatusDirty = true;
+            return false;
+        }
         Status.TakeDamage(damage, DamageSource.Mob, attacker);
+        QueueKnockback(awayHorizontal, knockbackSpeed, lift);
+        StatusDirty = true;
+        return true;
+    }
+
+    // Queues a hit's shove for the client's own physics; a zero direction leaves the queued impulse as it was
+    private void QueueKnockback(Vector3 awayHorizontal, float knockbackSpeed, float lift)
+    {
         awayHorizontal.Y = 0f;
         if (awayHorizontal.LengthSquared() > 1e-6f)
             _pendingKnockback = Vector3.Normalize(awayHorizontal) * knockbackSpeed;
         _pendingLift = MathF.Max(_pendingLift, lift);
         // The client plays the lift once the status arrives, so its rise must not be judged an air hop
         if (lift > 0f) Movement.GrantLift(lift);
-        StatusDirty = true;
-        return true;
+    }
+
+    private byte _pendingGuardBlocks;
+
+    /// <summary>Hands over the number of blows the guard blocked since the last status (for it to tell the client) and
+    /// clears it.</summary>
+    public byte TakePendingGuardBlocks()
+    {
+        var blocks = _pendingGuardBlocks;
+        _pendingGuardBlocks = 0;
+        return blocks;
+    }
+
+    // A block wears the guarding item (a shield), which the next inventory snapshot shows the client
+    private void WearGuard()
+    {
+        var instance = Status.Guard.Offhand ? Inventory.OffhandToolInstance : Inventory.ToolInstanceAt(Inventory.SelectedIndex);
+        if (instance <= 0 || Inventory.ToolDurabilityLeft(instance) == null) return;
+        Inventory.DamageTool(instance, CombatConfig.GuardWearPerBlock);
+        InventoryChanged = true;
+    }
+
+    /// <summary>
+    /// Follows the guard the client reports (<see cref="NetPlayerFlags.Guarding"/>): a fresh report raises whatever
+    /// guards in this player's hands (<see cref="GuardRules.SourceOf"/>), which comes up after its item's raise time; a
+    /// dropped report lowers it. The server never pays the stamina: the client only reports a guard it can afford.
+    /// </summary>
+    public void UpdateGuard(float dt)
+    {
+        var guard = Status.Guard;
+        if (((NetPlayerFlags)Flags & NetPlayerFlags.Guarding) == 0 || IsDead)
+        {
+            guard.Lower();
+            return;
+        }
+        var source = GuardRules.SourceOf(Inventory, out var offhand);
+        if (guard.State == GuardState.Lowered && source != null)
+            guard.Raise(source, offhand, stamina: null, free: true);
+        guard.Update(dt, source);
     }
 
     /// <summary>Restores up to <paramref name="amount"/> HP at once and marks the status for the next send.</summary>
@@ -395,6 +452,7 @@ public sealed class ServerPlayer : IMobTarget
         Status.UpdateEffects(dt, Creative || Flying);
         NoteEffectMask();
         UpdateCactusContact(dt, chunks);
+        UpdateGuard(dt);
         Status.Update(dt);
         // Regeneration: the sprint bit is the client's own claim, but it only ever slows its sender's healing
         Status.UpdateRegen(dt, ((NetPlayerFlags)Flags & NetPlayerFlags.Sprinting) != 0, Creative || Flying);

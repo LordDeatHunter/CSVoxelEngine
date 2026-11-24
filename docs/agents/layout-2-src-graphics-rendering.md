@@ -81,6 +81,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       CrucibleItem.cs          # a vessel whose molten contents ride on its own ItemStack
       FirestarterItem.cs       # the firestarter's own code class: the worked example of a per-item override
       GrowTreeItem.cs          # grows the tree the targeted cell belongs to by a few pulses (ash on a trunk or a canopy)
+      GuardProfile.cs          # how an item guards (JSON guard): stamina per block, raise time, heavy blows, sound
       HealItem.cs              # restores health (a bandage): heals the player the use
                                #   runs for by PlayerConfig.BandageHealAmount
       IgniteItem.cs            # strikes a spark at the aimed block: a dry TNT block primes, a fully built firepit lights
@@ -424,12 +425,17 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   parts (SetKnownParts), wire values (see "Mana")
       PlayerStamina.cs         # GL-free stamina pool: activity-rated refill, sprint drain, whole-or-refused spends, exhaustion
       StaminaActivity.cs       # what the body does this frame (idle, walking, airborne, sprinting), which sets the refill
+      Guard/                   # the guard (held right-click with a shield or a sword), namespace VoxelEngine.Player.Guard
+        PlayerGuard.cs         # GL-free guard state: raise (paid), up after the raise time, block, spent until re-pressed
+        GuardState.cs          # lowered, raising, up, spent
+        GuardRules.cs          # what guards (shield first, else the main hand), which hit kinds it turns, the front cone
+        LocalGuard.cs          # the local player's guard: begin/end from the input, each block's sound, sparks and wear
       SavedPlayerPools.cs      # restores a saved player's inventory, then sizes the mana for its known parts, then
                                #   health and mana (singleplayer and a server's players share the order)
       PlayerModel.cs           # blocky Minecraft-like player model with two-segment limbs: the state owner and facade
                                #   (Update, triggers, GetPose/GetPartMatrix/GetHandAnchorMatrix) over Posing/
       Posing/                  # the posing components PlayerModel owns (see PlayerModel.cs), namespace VoxelEngine.Player.Posing
-        ArmOverlays.cs         # lays the pose-specific arm frames (jump, swim stroke and float, punch chamber, cocked throw) over the base frames
+        ArmOverlays.cs         # lays the pose-specific arm frames (jump, swim stroke and float, the guard, punch chamber, cocked throw) over the base frames
         ArmSolver.cs           # the two-bone arm math: hand offset for a shoulder pitch and elbow, and the joints that reach an offset
         BowPose.cs             # a bow's two-handed draw: item arm out, string arm to the cheek, side-on torso, the release snap (UsePose.Bow)
         CastMotion.cs          # the staff cast's gesture as pure functions of the cast clock: raise, thrust, recoil, return

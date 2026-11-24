@@ -1,0 +1,9 @@
+{
+  // The wooden shield rimmed and bossed with four copper rings.
+  "result": "item/copper_shield",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/wooden_shield", "count": 1 },
+    { "item": "item/copper_ring", "count": 4 }
+  ]
+}

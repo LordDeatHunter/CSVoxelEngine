@@ -233,7 +233,9 @@ internal sealed class ClientSession
                 | (waterPhase >= WaterPhase.Float ? NetPlayerFlags.Swimming : NetPlayerFlags.None)
                 | (waterPhase == WaterPhase.Float ? NetPlayerFlags.Floating : NetPlayerFlags.None)
                 | (camera.IsSprinting ? NetPlayerFlags.Sprinting : NetPlayerFlags.None)
-                | (!supported ? NetPlayerFlags.Airborne : NetPlayerFlags.None)));
+                | (!supported ? NetPlayerFlags.Airborne : NetPlayerFlags.None)
+                | (camera.Guard?.RaisedAndAffordable(camera.Stamina, camera.IsCreative || camera.IsFlying) == true
+                    ? NetPlayerFlags.Guarding : NetPlayerFlags.None)));
             writer.Write(netCorrectionAck);
             client.Send(writer.ToArray());
         }
@@ -366,6 +368,9 @@ internal sealed class ClientSession
                 w.ClientMirror.ApplyNetworkMana(status.Mana, status.MaxMana);
                 w.ClientMirror.ApplyNetworkEffects(status.EffectMask);
                 w.ClientMirror.ApplyNetworkCaveBiome(status.CaveBiome);
+                // Each block the server judged spends this client's guard and stamina and plays here
+                for (var b = 0; b < status.GuardBlocks; b++)
+                    w.Camera.Guard?.MirrorBlock(w.Camera.Stamina);
                 var knockback = status.Knockback;
                 // AddKnockback normalizes the direction itself and keeps a lift-only hit's pop
                 if (knockback.LengthSquared() > 0f || status.Lift > 0f)

@@ -283,6 +283,10 @@ public sealed class PlayerHealth
     /// <see cref="Camera.Stamina"/>): singleplayer and a client for its own player.</summary>
     public PlayerStamina Stamina { get; } = new();
 
+    /// <summary>The player's guard: raised by a held right-click on a shield or a sword, it blocks the next blow it can
+    /// turn (<see cref="Guard.PlayerGuard"/>). Singleplayer's camera and each server player block through it.</summary>
+    public Guard.PlayerGuard Guard { get; } = new();
+
     /// <summary>The status effects on the player; <see cref="UpdateEffects"/> ticks them in the
     /// authoritative simulation, and a client's copy is the server's mirror.</summary>
     public StatusEffectSet Effects { get; } = new();
@@ -317,6 +321,7 @@ public sealed class PlayerHealth
         Breath.Refill();
         Mana.Refill();
         Stamina.Refill();
+        Guard.Lower();
         Effects.Clear();
     }
 }

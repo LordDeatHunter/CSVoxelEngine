@@ -1,0 +1,59 @@
+namespace VoxelEngine.Config;
+
+/// <summary>
+/// Combat tuning. Stamina (<see cref="VoxelEngine.Player.PlayerStamina"/>): a generous pool that refills faster the
+/// less the player does; sprinting drains it, and jumps, guard raises, blocks and heavy attacks spend from it. The guard
+/// (<see cref="VoxelEngine.Player.Guard.PlayerGuard"/>): what raising it costs and what it turns; each guarding item's
+/// own block cost and raise time are data (item JSON <c>guard</c>).
+/// </summary>
+public static class CombatConfig
+{
+    /// <summary>The size of the stamina pool.</summary>
+    public const float StaminaMax = 100f;
+
+    /// <summary>Refill per second standing still on the ground (or floating idle in water).</summary>
+    public const float IdleRegenPerSecond = 35f;
+
+    /// <summary>Refill per second walking, sneaking or swimming.</summary>
+    public const float WalkRegenPerSecond = 20f;
+
+    /// <summary>Refill per second in the air (a jump, a fall).</summary>
+    public const float AirborneRegenPerSecond = 8f;
+
+    /// <summary>Drain per second while sprinting: a full pool lasts about eleven seconds of sprint.</summary>
+    public const float SprintDrainPerSecond = 9f;
+
+    /// <summary>Seconds after a spend (or the end of a sprint) before the pool starts refilling.</summary>
+    public const float RegenPauseSeconds = 0.5f;
+
+    /// <summary>What a jump costs (a ground jump, a swim hop or an air jump). Refused when the pool is short.</summary>
+    public const float JumpCost = 5f;
+
+    /// <summary>The share of the pool an emptied (exhausted) player must refill before sprinting again.</summary>
+    public const float ExhaustedRecoverShare = 0.25f;
+
+    /// <summary>What raising a guard costs: a raise the pool cannot pay never comes up.</summary>
+    public const float GuardRaiseCost = 3f;
+
+    /// <summary>Half the angle of the cone in front of the player a raised guard covers, in degrees: a blow from
+    /// outside it (a flank, behind) lands.</summary>
+    public const float GuardHalfAngleDegrees = 60f;
+
+    /// <summary>The share of a blocked blow's knockback (and lift) the player still takes.</summary>
+    public const float GuardBlockedKnockbackShare = 0.3f;
+
+    /// <summary>The walk speed factor while a guard is raised (no sprint at all).</summary>
+    public const float GuardMoveFactor = 0.6f;
+
+    /// <summary>The durability a block wears off the guarding item (a shield), when it has any.</summary>
+    public const int GuardWearPerBlock = 1;
+
+    /// <summary>The raise time of a guard whose item JSON names none, in seconds.</summary>
+    public const float DefaultGuardRaiseSeconds = 0.12f;
+
+    /// <summary>The sound group a block plays when its item JSON names none (a metal ring).</summary>
+    public const string DefaultGuardSound = "hit_rock";
+
+    /// <summary>How hard a block jolts the view (<see cref="VoxelEngine.Player.Camera.AddShake"/>).</summary>
+    public const float GuardBlockShake = 0.3f;
+}

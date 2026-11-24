@@ -151,7 +151,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   (TowerCollapseEffectsTests)
     Heave/                     # the king's slam heave: only exposed ground in the radius, the ripple, the settle, no write
   Player/                      # camera, physics, water phases and swimming, health and fall tracking,
-                               #   the player model, creative, sprint, the saved-player restore
+                               #   the player model, creative, sprint, stamina, the guard, the saved-player restore
   Quests/                      # the quest log's unlock, progress, obtain-on-gain and save rules; the toast queue
   Rendering/                   # render-pass gates: GPU timing, reflection reuse, shadow cascades, the texture-unit cache,
                                #   the Hi-Z occlusion twins (HizOcclusionTests)
@@ -293,6 +293,7 @@ tools/                                # asset generators: models, animation clip
   generate-sea-item-sprites.py        # deterministic placeholder sprites of the sea animals' drops (raw and cooked cod, salmon
                                       #   and tuna, shark tooth, jellyfish gel); --check
   generate-volcanic-key-sprite.py     # deterministic placeholder sprite of the volcanic key (hell script's PNG code); USER_TODO.md; --check
+  generate-shield-sprites.py          # deterministic placeholder sprites of the five shields and the hot steel shield; USER_TODO.md
   generate-bloom-scenario.py          # writes visual-examples/bloom.json: a setblock-built obsidian stage in the sky holding
                                       #   the lights, glowing plants, emissive blocks, lava and a waystone, with bloom on/off shots
   generate-emissive-masks.py          # the placeholder emissive masks (blocks_emissive/, items_emissive/), each picked from

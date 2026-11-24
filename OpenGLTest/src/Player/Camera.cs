@@ -594,6 +594,11 @@ public class Camera : IMobTarget
     /// moves without stamina.</summary>
     public PlayerStamina? Stamina { get; internal set; }
 
+    /// <summary>The local player's guard (its health pool's), which turns the hits that reach this camera
+    /// (<see cref="TakeHit"/>) and slows the walk while raised. Null on a server's camera and a camera no world has
+    /// wired: such a body never blocks.</summary>
+    public Guard.PlayerGuard? Guard { get; internal set; }
+
     /// <summary>
     /// A mob hit on the local player: only the knockback is applied here, and the damage direction
     /// arc turns toward the blow. The <paramref name="damage"/> is otherwise ignored, because
@@ -603,6 +608,13 @@ public class Camera : IMobTarget
     public bool TakeHit(int damage, HitKind kind, Vector3 awayHorizontal, float knockbackSpeed, float lift,
         string? attacker = null)
     {
+        // A raised guard turns the blow: no damage, a weakened shove, and the guard is spent
+        if (Guard?.TryBlock(kind, awayHorizontal, PlayerYaw, Stamina, IsCreative || IsFlying) == true)
+        {
+            AddKnockback(awayHorizontal, knockbackSpeed * CombatConfig.GuardBlockedKnockbackShare,
+                lift * CombatConfig.GuardBlockedKnockbackShare);
+            return false;
+        }
         if (damage > 0)
         {
             AddDamageDirection(awayHorizontal);

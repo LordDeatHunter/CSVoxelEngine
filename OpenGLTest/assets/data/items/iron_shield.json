@@ -1,0 +1,9 @@
+{
+  // The wooden shield bound in iron rings. Placeholder sprite (tools/generate-shield-sprites.py, USER_TODO.md). Held in the offhand it guards with a
+  // held right-click (plans/COMBAT.md CB-4); a block wears one point of durability.
+  "name": "Iron Shield",
+  "texture": "assets/textures/items/iron_shield.png",
+  "display": { "rotation": [0, 0, 0], "translation": [0, 0.1, 0], "scale": 1.0 },
+  "durability": 260,
+  "guard": { "staminaPerBlock": 6, "raiseSeconds": 0.12, "blocksHeavy": true, "sound": "hit_rock" }
+}

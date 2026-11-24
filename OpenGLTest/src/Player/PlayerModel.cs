@@ -112,6 +112,8 @@ public class PlayerModel
     private float _time;
     private float _holdBlend;
     private float _offhandBlend;
+    private float _guardBlend;
+    private float _guardTarget;
     // Whether the swing, cast, throw or use that started last is the left hand's (a right-click the offhand took)
     private bool _actionOffhand;
 
@@ -252,6 +254,20 @@ public class PlayerModel
 
     /// <summary>Smoothed 0..1 amount the left arm carries its item.</summary>
     public float OffhandBlend => _offhandBlend;
+
+    /// <summary>Smoothed 0..1 amount of the guard pose: the shield arm (or the sword arm) raised across the body.</summary>
+    public float GuardBlend => _guardBlend;
+
+    /// <summary>Whether the guard is raised in the left hand (a shield) rather than the right (a sword).</summary>
+    public bool GuardOffhand { get; private set; }
+
+    /// <summary>Sets the guard the pose follows: how far it is raised (0..1, <see cref="Guard.PlayerGuard.RaiseProgress"/>)
+    /// and in which hand. A lowered guard keeps the last hand while the pose eases out.</summary>
+    public void SetGuard(float raise, bool offhand)
+    {
+        _guardTarget = MathUtils.Clamp01(raise);
+        if (_guardTarget > 0f) GuardOffhand = offhand;
+    }
 
     /// <summary>Smoothed 0..1 carrying amount.</summary>
     public float HoldBlend => _holdBlend;
@@ -524,6 +540,7 @@ public class PlayerModel
         _airVelocity = verticalVelocity;
         _holdBlend = MathUtils.Damp(_holdBlend, HoldingItem ? 1f : 0f, PoseBuilder.MoveBlendRate, deltaTime);
         _offhandBlend = MathUtils.Damp(_offhandBlend, HoldingOffhand ? 1f : 0f, PoseBuilder.MoveBlendRate, deltaTime);
+        _guardBlend = MathUtils.Damp(_guardBlend, _guardTarget, ArmOverlays.GuardBlendRate, deltaTime);
 
         // Stride rate grows with speed so feet roughly keep up with the ground, plus an
         // extra kick while running so the cadence lifts beyond a sped-up walk.

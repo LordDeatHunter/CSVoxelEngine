@@ -479,6 +479,7 @@ public class World
             {
                 Camera.Effects = _health.Effects;
                 Camera.Stamina = _health.Stamina;
+                Camera.Guard = _health.Guard;
             }
             Camera.Healer = amount => _health.Heal(amount);
             LocalPlayer = new LocalPlayer(this, _health, _dust, _debris, _mobs, serverMode, clientMode);

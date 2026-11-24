@@ -444,6 +444,10 @@ single-arc player.
   Pitch the block-hit sound a little lower on harder blocks so stone sounds heavier than dirt;
   one multiplier in `SfxManager`. Open question: whether per-hardness pitch beats authoring
   distinct hit groups (`sfx` on the block JSON), and how it interacts with random variants.
+- [ ] **`M-31` · Guard block sounds** — P2, S.
+  A blocked blow plays `hit_wood` (the wooden shield) or `hit_rock` (metal shields and swords), stand-ins for a shield's
+  knock and a blade's ring. *Hook:* the item JSON `guard.sound` already names the group, and `LocalGuard.PlayBlock`
+  plays it. **Needed from you:** `shield_block` (wood), `shield_block_metal` and `blade_parry` clips in `assets/sfx/`.
 - [ ] **`M-30` · Door and trapdoor sounds** — P3, S.
   A door or trapdoor opening and shutting is silent. *Hook:* `DoorSwings.Start` already knows the cell and the
   direction (raise an event like `ChestLids.LidStarted`, played by each side that sees the swing, never sent); a

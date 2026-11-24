@@ -300,6 +300,8 @@ internal sealed class LeftClickAction
             _attackWasPressed = false;
             return;
         }
+        // A raised guard holds the weapon across the body: it neither swings nor mines until it comes down
+        if (Camera.Guard?.IsRaised == true) isHolding = false;
         var justPressed = isHolding && !_attackWasPressed;
         _attackWasPressed = isHolding;
         _workCooldown = MathF.Max(0f, _workCooldown - (float)deltaTime);

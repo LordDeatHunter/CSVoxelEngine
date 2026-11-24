@@ -50,12 +50,15 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public const string Hurt = "hurt";
     public const string Equip = "equip";
     public const string Death = "death";
+    public const string Guard = "guard";
+    public const string ShieldGuard = "shield guard";
 
     /// <summary>Every mode, in the order the debugger lists them.</summary>
     public static readonly IReadOnlyList<string> AllModes =
     [
         Idle, Walk, Run, Sneak, Jump, SprintJump, Land, Swim, SwimIdle, Surface, Fly,
         Punch, HeavyPunch, Slice, SliceBack, Cut, BackCut, Chop, Axe, AxeSplit, Hammer, Throw, Use, Bow, Cast, Hurt, Equip, Death,
+        Guard, ShieldGuard,
     ];
 
     /// <summary>Seconds a one-shot rests between the end of one play and the next.</summary>
@@ -69,6 +72,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         HeavyPunch => "HEAVY",
         SliceBack => "BACK",
         BackCut => "B-CUT",
+        ShieldGuard => "SHIELD",
         _ => mode.ToUpperInvariant(),
     };
 
@@ -92,6 +96,10 @@ public sealed class PlayerPreviewState : IPreviewDriver
     private const float BowHoldSeconds = 0.8f;
     private const float DeathHoldSeconds = 0.7f;
     private const float DeathFallSeconds = 0.9f;
+    // A guard comes up over a sword's raise time, holds, then drops for the rest of the cycle
+    private const float GuardRaiseSeconds = 0.15f;
+    private const float GuardHoldSeconds = 1.1f;
+    private const float GuardCycleSeconds = 1.6f;
 
     private PlayerModel _model;
     private float _rest;
@@ -132,7 +140,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public SliceTrailSampler? TrailSampler { get; set; }
 
     /// <summary>True for the poses with no start or end (idle, walk, run, sneak, swim): a clock wraps them.</summary>
-    public bool IsContinuous => Mode is Idle or Walk or Run or Sneak or Swim or SwimIdle or Surface or Fly;
+    public bool IsContinuous => Mode is Idle or Walk or Run or Sneak or Swim or SwimIdle or Surface or Fly or Guard or ShieldGuard;
 
     /// <summary>Seconds one play of the active mode lasts (a cycle for a continuous pose).</summary>
     public float Duration => Mode switch
@@ -161,6 +169,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         Hurt => 1f,
         Equip => 1.2f,
         Death => DeathFallSeconds + DeathHoldSeconds,
+        Guard or ShieldGuard => GuardCycleSeconds,
         _ => 2f,
     };
 
@@ -212,6 +221,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         _model.CancelThrowCharge();
         _model.CancelUseCharge();
         _model.DeathFall = 0f;
+        _model.SetGuard(0f, offhand: false);
         Trail.Clear();
     }
 
@@ -282,12 +292,28 @@ public sealed class PlayerPreviewState : IPreviewDriver
             case Death:
                 Dying(deltaTime);
                 break;
+            case Guard:
+                Guarding(deltaTime, offhand: false);
+                break;
+            case ShieldGuard:
+                Guarding(deltaTime, offhand: true);
+                break;
             default:
                 _model.Update(deltaTime, 0f);
                 break;
         }
 
         SampleTrail();
+    }
+
+    // The guard as the world feeds it (PlayerGuard.RaiseProgress): up over the raise time, held, then lowered. The shield
+    // guard raises the left arm, which carries nothing here (the preview draws the selected item in the right hand).
+    private void Guarding(float dt, bool offhand)
+    {
+        var t = _clock % GuardCycleSeconds;
+        var raise = t < GuardRaiseSeconds ? t / GuardRaiseSeconds : t < GuardRaiseSeconds + GuardHoldSeconds ? 1f : 0f;
+        _model.SetGuard(raise, offhand);
+        _model.Update(dt, 0f);
     }
 
     // Feeds the trail the blade as this step posed it; a mode that swings no blade only lets it fade.

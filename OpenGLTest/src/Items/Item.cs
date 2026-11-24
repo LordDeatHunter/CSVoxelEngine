@@ -167,6 +167,9 @@ public abstract class Item
     /// offhand is disabled (<see cref="UI.InventoryPanel.Inventory.OffhandUsable"/>).</summary>
     public bool TwoHanded { get; internal init; }
 
+    /// <summary>How the item guards when raised (JSON <c>guard</c>: a shield, a sword), or null when it does not.</summary>
+    public GuardProfile? Guard { get; internal init; }
+
     /// <summary>Whether a thrown copy stays stuck where it lands (terrain or a mob) rather than becoming a loose drop.</summary>
     public bool ThrowSticks { get; internal init; }
 
@@ -341,6 +344,7 @@ public abstract class Item
         EmissiveMaskPath = spec.EmissiveMaskPath;
         FlightTrail = spec.FlightTrail ?? [];
         TwoHanded = spec.TwoHanded;
+        Guard = spec.Guard;
         ThrowSticks = spec.ThrowSticks;
         Rarity = spec.Rarity;
     }

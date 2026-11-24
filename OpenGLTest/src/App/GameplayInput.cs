@@ -408,6 +408,9 @@ internal sealed class GameplayInput
         var rightPressed = rightHeld && !rightWasDown;
         switch (rightHeld)
         {
+            // A raised guard holds for as long as the button does: no repeated use or placement under it
+            case true when w.LocalPlayer.Guard.Held:
+                break;
             case true when w.RightClick.IsUseCharging:
                 w.RightClick.UpdateUseCharge((float)deltaTime);
                 break;
@@ -447,10 +450,19 @@ internal sealed class GameplayInput
                 // place timer (harmless, the ritual's start is idempotent) but must not repeat the toast
                 if (outcome == RightClickOutcome.Altar && rightPressed)
                     w.Toast.Show(TowerReadout.AltarToast(w.RightClick.LastAltarVerdict));
+                // Nothing in the main hand claimed the press and something in hand guards: raise it
+                if (outcome == RightClickOutcome.Guard)
+                {
+                    if (rightPressed) w.LocalPlayer.Guard.Begin();
+                    break;
+                }
                 if (!claimed)
                     w.Throws.TryBeginThrowCharge();
                 break;
             }
+            case false when w.LocalPlayer.Guard.Held:
+                w.LocalPlayer.Guard.End();
+                break;
             case false when w.Throws.IsThrowCharging || w.RightClick.IsUseCharging:
             {
                 FrameProfiler.Begin(ProfileSection.UsePlace);
@@ -475,6 +487,7 @@ internal sealed class GameplayInput
         {
             if (w.Throws.IsThrowCharging) w.Throws.CancelThrowCharge();
             if (w.RightClick.IsUseCharging) w.RightClick.CancelUseCharge();
+            if (w.LocalPlayer.Guard.Held) w.LocalPlayer.Guard.End();
         }
 
         // The menu freezes the simulation: the world keeps rendering behind the overlay

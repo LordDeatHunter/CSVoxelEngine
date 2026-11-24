@@ -50,7 +50,7 @@ public sealed class StaminaTests
         stamina.Tick(Dt, StaminaActivity.Idle, free: false);
         Assert.Equal(spent, stamina.Current);
 
-        for (var t = 0f; t < StaminaConfig.RegenPauseSeconds + 0.5f; t += Dt)
+        for (var t = 0f; t < CombatConfig.RegenPauseSeconds + 0.5f; t += Dt)
             stamina.Tick(Dt, StaminaActivity.Idle, free: false);
         Assert.True(stamina.Current > spent);
         Assert.True(stamina.Current <= stamina.Max);
@@ -91,7 +91,7 @@ public sealed class StaminaTests
         Assert.True(sawAboveZeroButStillTired);
         Assert.False(stamina.IsExhausted);
         Assert.True(stamina.CanSprint);
-        Assert.True(stamina.Current >= stamina.Max * StaminaConfig.ExhaustedRecoverShare);
+        Assert.True(stamina.Current >= stamina.Max * CombatConfig.ExhaustedRecoverShare);
     }
 
     [Fact]

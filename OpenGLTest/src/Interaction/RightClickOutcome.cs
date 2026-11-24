@@ -39,4 +39,7 @@ public enum RightClickOutcome
     Lantern,
     /// <summary>Crouch-right-click picks up a placed lantern, if the inventory has room.</summary>
     LanternPickup,
+    /// <summary>Nothing in the main hand claimed the click and something in hand guards (a shield in the offhand, a
+    /// sword): a local player raises its guard for as long as the button is held. Unclaimed, so no intent is sent.</summary>
+    Guard,
 }

@@ -43,6 +43,20 @@ internal sealed class ArmOverlays
     private const float ThrowForearmTilt = 0.3f;
     private const float ThrowForearmUp = 1.45f;
 
+    // The guard: a shield arm swung up in front of the chest, the forearm folded across it so the shield covers the
+    // body; a sword arm raised forward and turned in, the forearm up, so the blade lies across the front
+    internal const float GuardBlendRate = 22f;
+    private const float ShieldGuardRoll = 0.25f;
+    private const float ShieldGuardFlex = 0.95f;
+    private const float ShieldGuardYaw = 0.3f;
+    private const float ShieldGuardForearm = 1.2f;
+    private const float ShieldGuardForearmBend = 0.35f;
+    private const float SwordGuardRoll = 0.35f;
+    private const float SwordGuardFlex = 1.15f;
+    private const float SwordGuardYaw = 0.6f;
+    private const float SwordGuardForearm = 1.45f;
+    private const float SwordGuardForearmBend = 0.5f;
+
     /// <summary>Lays the pose-specific arm frames over the base ones; <paramref name="side"/> is +1 right, -1 left.</summary>
     internal void ApplyArmFrames(float side, ref Quaternion upper, ref Quaternion fore)
     {
@@ -97,6 +111,18 @@ internal sealed class ArmOverlays
         {
             LimbFrames.Blend(ref upper, LimbFrames.UpperFrame(side, BowPose.StringArmRoll, BowPose.StringArmFlex, BowPose.StringArmYaw), bowDraw);
             LimbFrames.Blend(ref fore, LimbFrames.ForeFrame(side, BowPose.StringForearmFlex, BowPose.StringForearmBend), bowDraw);
+        }
+
+        // The guard: the guarding arm (the left for a shield, the right for a sword; the slots trade sides while the
+        // arms are swapped) comes up across the front
+        var guard = _model.GuardBlend;
+        if (guard > 0.001f && right == (_model.GuardOffhand ? _model.ArmsSwapped : !_model.ArmsSwapped))
+        {
+            var shield = _model.GuardOffhand;
+            LimbFrames.Blend(ref upper, LimbFrames.UpperFrame(side, shield ? ShieldGuardRoll : SwordGuardRoll,
+                shield ? ShieldGuardFlex : SwordGuardFlex, shield ? ShieldGuardYaw : SwordGuardYaw), guard);
+            LimbFrames.Blend(ref fore, LimbFrames.ForeFrame(side, shield ? ShieldGuardForearm : SwordGuardForearm,
+                shield ? ShieldGuardForearmBend : SwordGuardForearmBend), guard);
         }
 
         if (!right) return;

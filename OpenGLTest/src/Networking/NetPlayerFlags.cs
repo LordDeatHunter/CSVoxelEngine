@@ -25,4 +25,8 @@ public enum NetPlayerFlags : byte
     // pose. Like the rest it is rebroadcast as the raw byte, which no reader rejects, so an older
     // client simply ignores it and poses the swim.
     Floating = 64,
+    // A guard is raised and its client could pay a block (PlayerGuard.RaisedAndAffordable). Unlike the cosmetic bits
+    // the server acts on it: it raises the player's server-side guard, which blocks the mob hits it can turn. It also
+    // poses the player's model on the other clients.
+    Guarding = 128,
 }

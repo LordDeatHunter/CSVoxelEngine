@@ -184,8 +184,10 @@ internal sealed class PlayerPhysics
         // Flying sprints in any direction, backward, sideways and up or down included.
         // Free of stamina while creative or flying; an exhausted body cannot sprint until it has rested
         var staminaFree = camera.IsCreative || camera.IsFlying;
+        // A raised guard walks slowly and never sprints
+        var guarding = camera.Guard?.IsRaised == true && !camera.IsFlying;
         var sprinting = camera.SprintHeld && (camera.IsFlying || keyboard.IsKeyPressed(Key.W))
-                        && (staminaFree || camera.Stamina?.CanSprint != false);
+                        && (staminaFree || camera.Stamina?.CanSprint != false) && !guarding;
         var moveSpeed = BaseSpeed * (sprinting ? (camera.IsFlying ? FlyBoostMultiplier : SprintMultiplier) : 1f);
         var direction = camera.IsOrbit ? camera.ViewDirection : camera.GetForwardVector();
         var right = Vector3.Normalize(Vector3.Cross(direction, Vector3.UnitY));
@@ -255,6 +257,7 @@ internal sealed class PlayerPhysics
         if (swimming) moveSpeed *= SwimSpeedFactor;
         if (wading) moveSpeed *= PlayerConfig.WadeSpeedFactor;
         if (sneaking) moveSpeed = BaseSpeed * SneakSpeedFactor;
+        if (guarding) moveSpeed *= CombatConfig.GuardMoveFactor;
         // Pass-through blocks scale the walk instead of blocking it; flight is noclip.
         // A slowing status effect (frostburn) scales the same way; flight ignores both.
         camera.SetMovementFactor(BlockMoveFactor(camera, chunkManager));
@@ -667,8 +670,8 @@ internal sealed class PlayerPhysics
         return found ? friction : BlockType.DefaultFriction;
     }
 
-    // A jump is paid from stamina first: a body too tired to cover StaminaConfig.JumpCost stays on its feet.
+    // A jump is paid from stamina first: a body too tired to cover CombatConfig.JumpCost stays on its feet.
     // A body with no pool (a camera no world has wired) jumps for free.
     private static bool PayJump(Camera camera, bool free) =>
-        camera.Stamina?.TrySpend(StaminaConfig.JumpCost, free) ?? true;
+        camera.Stamina?.TrySpend(CombatConfig.JumpCost, free) ?? true;
 }

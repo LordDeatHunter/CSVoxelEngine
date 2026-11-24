@@ -154,7 +154,7 @@ internal sealed class PlayerSessions
         PlayerStatusCodec.Write(writer,
             new PlayerStatusData(player.GrantedModes, player.Status.Health, player.IsDead, knockback, lift, player.Status.Breath.NetStep,
                 player.Status.Mana.NetMana, player.Status.Mana.Max, player.Status.Effects.Mask, player.EyeCaveBiome,
-                player.IsOperator));
+                player.IsOperator, player.TakePendingGuardBlocks()));
         client.Send(writer.ToArray());
         player.StatusDirty = false;
     }

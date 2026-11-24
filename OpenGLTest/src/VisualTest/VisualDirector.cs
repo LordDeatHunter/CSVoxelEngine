@@ -222,6 +222,14 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "guard":
+                // What a held right-click does with a shield or a sword in hand: the guard comes up (or, off, drops)
+                if (step.On) world.LocalPlayer.Guard.Begin();
+                else world.LocalPlayer.Guard.End();
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} guard {(step.On ? "up" : "down")}");
+                Advance();
+                break;
+
             case "panel":
                 RunUi("panel", u => u.SetPanelOpen(step.On));
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} panel {(step.On ? "open" : "closed")}");
