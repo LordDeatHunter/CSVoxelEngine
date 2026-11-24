@@ -21,9 +21,6 @@ Nothing.
   breach or a dash, and an encircle in phase 2 (it circles the player under the sand, then a ring of eruptions with one
   gap closes in). *Hook:* `SandwormBrain` phases (append after `Ridge`), `SandRidge`-style GL-free hazards, the chain's
   tail segment for the slam point.
-- [ ] **`CB-10` Champion loot** - P2, S.
-  Champions roll their loot twice and have a chance at a champion table. The table's tier follows the killer's age
-  quests (`copper`, `bronze`, `iron`, `hell`), and completed boss quests add bonus tables.
 - [ ] **`CB-11` Golem-like guards** - P2, M.
   The cloudgolem, hellbrute, magmaborn and cinder knight block with crossed arms, through `MobGuard`.
 - [ ] **`CB-12` Goblin chieftain** - P2, M.

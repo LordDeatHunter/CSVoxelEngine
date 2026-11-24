@@ -316,6 +316,7 @@ OpenGLTest/
         TreeSpeciesDefinition.cs # JSON DTO of assets/data/trees/<species>.json
       Loot/                    # compiled loot tables, loot context, wood loot bands
         LootTable.cs, LootContext.cs  # compiled loot tables and the world cell they roll at
+        ChampionLootTiers.cs     # champion loot: the age tiers by the killer's quests and the boss bonuses (data/loot/champion/tiers.json)
         LootTableCompiler.cs   # data/loot -> compiled LootTables (pools, rolls, ranges)
         WoodLootBand.cs        # one thickness band of a tree_wood block's loot (self or a table)
       Models/                  # Minecraft model format and Blockbench projects: parents, baking, quads

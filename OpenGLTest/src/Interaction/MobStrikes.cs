@@ -66,7 +66,11 @@ internal sealed class MobStrikes
         if (landed)
         {
             // The killing blow credits the striker's quests
-            if (wasAlive && mob.IsDead) _world.QuestsOf(striker)?.OnKilled(mob.Type.Name);
+            if (wasAlive && mob.IsDead)
+            {
+                mob.KillerQuests = _world.QuestsOf(striker);
+                mob.KillerQuests?.OnKilled(mob.Type.Name);
+            }
             striker?.NoteCombat();
             // Worn gear's on-hit passives (a client never strikes a mob: its mobs are mirrors)
             GearPassives.OnHit(striker, mob, Random.Shared.NextSingle);

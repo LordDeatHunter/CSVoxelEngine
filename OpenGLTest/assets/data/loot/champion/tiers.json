@@ -1,0 +1,20 @@
+{
+  // Champion loot (plans/COMBAT.md CB-10, ChampionLootTiers): a champion rolls its own loot again, then has "chance" of
+  // one roll from the table of the highest age tier its killer reached (the last listed quest it completed; the first
+  // tier needs none), and for every boss quest the killer completed, that bonus's "chance" of one roll of its table.
+  // Read apart from the loot tables (it lives in a folder the table loader skips); every quest and table is checked at load.
+  "chance": 0.15,
+  "tiers": [
+    { "quest": null, "table": "champion_t0" },
+    { "quest": "copper", "table": "champion_t1" },
+    { "quest": "bronze", "table": "champion_t2" },
+    { "quest": "iron", "table": "champion_t3" },
+    { "quest": "hell", "table": "champion_t4" }
+  ],
+  "bonuses": [
+    { "quest": "slime", "table": "champion_bonus_slime", "chance": 0.06 },
+    { "quest": "spider", "table": "champion_bonus_spider", "chance": 0.04 },
+    { "quest": "skeleton_king", "table": "champion_bonus_skeleton_king", "chance": 0.03 },
+    { "quest": "sandworm", "table": "champion_bonus_sandworm", "chance": 0.03 }
+  ]
+}

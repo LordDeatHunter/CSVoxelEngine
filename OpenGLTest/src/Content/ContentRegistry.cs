@@ -157,6 +157,7 @@ public static class ContentRegistry
         GearSetLoader.LoadSets(Path.Combine(assetsRoot, "data", "sets"));
         StructureLoader.LoadStructures(Path.Combine(assetsRoot, "data", "structures"));
         QuestLoader.LoadQuests(Path.Combine(assetsRoot, "data", "quests"));
+        ChampionLootTiers.Load(Path.Combine(assetsRoot, "data", "loot", "champion", "tiers.json"));
     }
 
     /// <summary>
@@ -575,6 +576,7 @@ public static class ContentRegistry
         AspectRegistry.Reset();
         StatusEffectRegistry.Reset();
         QuestRegistry.Reset();
+        ChampionLootTiers.Reset();
 
         BlockLightPalette.Reset();
         TileMaterials.Reset();

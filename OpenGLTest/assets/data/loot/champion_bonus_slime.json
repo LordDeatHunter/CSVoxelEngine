@@ -1,0 +1,11 @@
+{
+  // A champion's extra drop for a killer who has beaten the giant slime.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/slimeball", "weight": 1, "count": { "min": 3, "max": 6 } }
+      ]
+    }
+  ]
+}

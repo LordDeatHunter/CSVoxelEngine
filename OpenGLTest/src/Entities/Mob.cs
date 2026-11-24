@@ -5,6 +5,7 @@ using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities.Guarding;
 using VoxelEngine.Particles;
+using VoxelEngine.Quests;
 using VoxelEngine.Status;
 
 namespace VoxelEngine.Entities;
@@ -102,6 +103,10 @@ public abstract class Mob
         Health = MaxHealth;
         OnBodyScaleChanged(scaleBefore);
     }
+
+    /// <summary>The quest log of the player whose blow killed it (set by the strike that killed it), or null for a death
+    /// no player dealt: a champion's bonus loot follows its killer's progress (<see cref="MobLoot.ChampionExtra"/>).</summary>
+    internal QuestLog? KillerQuests { get; set; }
 
     /// <summary>Scenario seam: turns this mob into a champion with <paramref name="trait"/> at once, refilled to its
     /// champion pool and grown on its feet, as a natural champion spawns.</summary>

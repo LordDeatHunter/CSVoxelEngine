@@ -1,0 +1,14 @@
+{
+  // A champion's rare drop once the hell quest is done.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/magmasteel_ingot", "weight": 3, "count": { "min": 1, "max": 2 } },
+        { "item": "item/iron_shield", "weight": 2, "count": { "min": 1, "max": 1 } },
+        { "item": "item/ember_shard", "weight": 3, "count": { "min": 3, "max": 6 } },
+        { "item": "item/electrum_ring", "weight": 1, "count": { "min": 1, "max": 1 } }
+      ]
+    }
+  ]
+}

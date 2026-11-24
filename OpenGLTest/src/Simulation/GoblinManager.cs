@@ -434,7 +434,9 @@ public sealed class GoblinManager : IMobPopulation
         {
             _loot.Clear();
             var (lootX, lootY, lootZ) = goblin.Position.BlockCell();
-            _type.LootTable.Roll(new LootContext(lootX, lootY, lootZ, 0), _loot);
+            var context = new LootContext(lootX, lootY, lootZ, 0);
+            _type.LootTable.Roll(context, _loot);
+            MobLoot.ChampionExtra(goblin, _type.LootTable, context, _loot);
 
             foreach (var id in _loot)
                 drops.SpawnAt(id, goblin.Position, MobLoot.RandomToss());

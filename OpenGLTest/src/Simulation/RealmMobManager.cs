@@ -245,7 +245,9 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
         if (mob.Type.LootTable == null) return;
         _loot.Clear();
         var (x, y, z) = mob.Position.BlockCell();
-        mob.Type.LootTable.Roll(new LootContext(x, y, z, 0), _loot);
+        var context = new LootContext(x, y, z, 0);
+        mob.Type.LootTable.Roll(context, _loot);
+        MobLoot.ChampionExtra(mob, mob.Type.LootTable, context, _loot);
         foreach (var id in _loot)
             drops.SpawnAt(id, mob.Position, MobLoot.RandomToss());
     }

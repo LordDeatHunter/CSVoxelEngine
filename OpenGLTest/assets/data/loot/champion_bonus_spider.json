@@ -1,0 +1,11 @@
+{
+  // A champion's extra drop for a killer who has beaten the spider broodmother.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/fang_dagger", "weight": 1, "count": { "min": 1, "max": 1 } }
+      ]
+    }
+  ]
+}

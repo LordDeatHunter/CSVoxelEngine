@@ -1,0 +1,14 @@
+{
+  // A champion's rare drop before the copper age (plans/COMBAT.md CB-10, loot/champion/tiers.json).
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/flint_knife", "weight": 2, "count": { "min": 1, "max": 1 } },
+        { "item": "item/bandage", "weight": 3, "count": { "min": 1, "max": 2 } },
+        { "item": "item/copper_ring", "weight": 1, "count": { "min": 1, "max": 1 } },
+        { "item": "item/leather", "weight": 2, "count": { "min": 1, "max": 2 } }
+      ]
+    }
+  ]
+}

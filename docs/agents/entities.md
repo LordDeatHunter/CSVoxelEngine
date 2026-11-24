@@ -97,7 +97,13 @@ champions also roll one `ChampionTrait`, shown as a tint when no effect tints it
 burn and slow (`RegionDanger.OnHit`). The tier, the champion flag and the trait are saved (`MobData.Danger`) and sent
 as one packed byte (`NetEntity.Danger`, `RegionDanger.Pack`: tier bits 0-1, trait 2-4, champion 5; an old elite's byte,
 a trait with no flag, reads as a champion), set before the health on a restore or a mirror (`RegionDangerTests`;
-`visual-examples/champions.json`, the scenario `champion` op).
+`visual-examples/champions.json`, the scenario `champion` op). A champion's **loot** (plans/COMBAT.md CB-10,
+`MobLoot.ChampionExtra`, called by the realm, goblin and slime managers' drop after the kind's own roll): its table rolled
+once more, then `ChampionLootTiers` (`data/loot/champion/tiers.json`, a folder the table loader skips, checked at load
+after the quests): `chance` of one roll from the table of the highest age tier its killer reached (the strike that killed
+it records the killer's quest log, `Mob.KillerQuests`; no killer, or none of the tier quests, is the first tier), and for
+each boss quest the killer completed its bonus table at its own chance. The tables are `loot/champion_t*.json` and
+`loot/champion_bonus_*.json` (`ChampionLootTests`).
 
 **Shared mob rules** live once in `Mob` (or a GL-free helper beside it), so each manager applies them
 with one call, and they run only in the authoritative simulation (singleplayer and the server; a

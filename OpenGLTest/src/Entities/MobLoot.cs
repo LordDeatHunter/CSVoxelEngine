@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Content.Loot;
 using VoxelEngine.Simulation;
 
 namespace VoxelEngine.Entities;
@@ -25,4 +27,16 @@ public static class MobLoot
 
     /// <summary>A toss from two fresh uniform rolls.</summary>
     public static Vector3 RandomToss() => Toss(Random.Shared.NextSingle(), Random.Shared.NextSingle());
+
+    /// <summary>
+    /// A dead champion's extra loot (plans/COMBAT.md CB-10), added to <paramref name="into"/> after its kind's own roll:
+    /// its own table (<paramref name="own"/>) rolled once more, then the champion tiers' roll for its killer
+    /// (<see cref="ChampionLootTiers"/>). Nothing for an ordinary mob.
+    /// </summary>
+    public static void ChampionExtra(Mob mob, LootTable? own, LootContext context, List<ushort> into)
+    {
+        if (!mob.IsChampion) return;
+        own?.Roll(context, into);
+        ChampionLootTiers.Current?.Roll(mob.KillerQuests, context, into, Random.Shared.NextSingle);
+    }
 }

@@ -286,6 +286,7 @@ public sealed class SlimeManager : IMobPopulation
         var context = new LootContext(lootX, lootY, lootZ, 0);
         for (var roll = 0; roll < slime.LootRolls; roll++)
             _type.LootTable.Roll(context, _loot);
+        MobLoot.ChampionExtra(slime, _type.LootTable, context, _loot);
 
         // Each item arcs out of the body (MobLoot) rather than appearing at its feet
         foreach (var id in _loot)

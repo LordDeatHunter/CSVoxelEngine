@@ -1,0 +1,14 @@
+{
+  // A champion's rare drop once the bronze quest is done.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/bronze_ingot", "weight": 4, "count": { "min": 2, "max": 3 } },
+        { "item": "item/bronze_ring", "weight": 2, "count": { "min": 1, "max": 1 } },
+        { "item": "item/copper_shield", "weight": 2, "count": { "min": 1, "max": 1 } },
+        { "item": "item/mana_draught", "weight": 2, "count": { "min": 1, "max": 1 } }
+      ]
+    }
+  ]
+}
