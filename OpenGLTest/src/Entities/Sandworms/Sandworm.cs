@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 
 namespace VoxelEngine.Entities.Sandworms;
@@ -29,6 +30,9 @@ public sealed class Sandworm : Mob
     private Vector3 _mirrorVelocity;
     private Vector3 _mirrorSurface;
     private float _mirrorTelegraph;
+    private SandRidge? _mirrorRidge;
+    private readonly List<Vector3> _mirrorRidgeMarks = [];
+    private readonly List<Vector3> _mirrorRidgeBursts = [];
 
     /// <param name="type">The sandworm entity type.</param>
     /// <param name="head">The head's starting center (under the sand for a fresh worm).</param>
@@ -61,6 +65,12 @@ public sealed class Sandworm : Mob
 
     /// <summary>Where the worm is heading to surface, while digging.</summary>
     public Vector3 SurfacePoint => _mirror ? _mirrorSurface : Brain.SurfacePoint;
+
+    /// <summary>The ridge points marked this step (the brain's, or a mirror's own ridge's), for the looks.</summary>
+    public IReadOnlyList<Vector3> RidgeMarks => _mirror ? _mirrorRidgeMarks : Brain.RidgeMarks;
+
+    /// <summary>The ridge points that erupted this step (the brain's, or a mirror's own ridge's), for the looks.</summary>
+    public IReadOnlyList<Vector3> RidgeBursts => _mirror ? _mirrorRidgeBursts : Brain.RidgeBursts;
 
     /// <summary>Whether this worm is a client's display-only copy of the server's.</summary>
     public bool IsMirror => _mirror;
@@ -154,14 +164,15 @@ public sealed class Sandworm : Mob
     /// height and whether it is sand under a world x and z), moves the head, drags the chain after it and
     /// refreshes which segments are exposed. A dying worm only plays its death.
     /// </summary>
-    public void Update(float deltaTime, Vector3? target, Func<float, float, (float SurfaceY, bool OnSand)> groundAt)
+    public void Update(float deltaTime, Vector3? target, Func<float, float, (float SurfaceY, bool OnSand)> groundAt,
+        Vector3 targetVelocity = default)
     {
         AnimateMirror(deltaTime);
         _contactCooldown = MathF.Max(0f, _contactCooldown - deltaTime);
         if (!IsDying)
         {
             var (surface, onSand) = groundAt(Position.X, Position.Z);
-            Brain.Update(deltaTime, new SandwormSenses(Position, target, surface, onSand));
+            Brain.Update(deltaTime, new SandwormSenses(Position, target, surface, onSand, targetVelocity));
             Position += Brain.Velocity * deltaTime;
             Facing = Brain.Heading;
             Chain.Follow(Position);
@@ -179,10 +190,21 @@ public sealed class Sandworm : Mob
     {
         AnimateMirror(deltaTime);
         _mirrorPhaseSeconds += deltaTime;
+        _mirrorRidgeMarks.Clear();
+        _mirrorRidgeBursts.Clear();
         if (!IsDying)
         {
             Position += _mirrorVelocity * deltaTime;
             Chain.Follow(Position);
+            // A ridge runs from where the head is, along its heading, the moment the server says one started
+            if (_mirrorPhase == SandwormPhase.Ridge)
+            {
+                _mirrorRidge ??= new SandRidge(new Vector3(Position.X, groundAt(Position.X, Position.Z).SurfaceY, Position.Z),
+                    new Vector3(MathF.Sin(Facing), 0f, MathF.Cos(Facing)));
+                _mirrorRidge.Tick(deltaTime, _mirrorRidgeMarks, _mirrorRidgeBursts);
+            }
+            else
+                _mirrorRidge = null;
         }
 
         RefreshExposure(groundAt);

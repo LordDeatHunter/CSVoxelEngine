@@ -56,6 +56,15 @@ internal sealed class SandwormEffects
                 _states[worm] = state = new State { Phase = worm.Phase };
             state.Seen = true;
             Step(worm, state, deltaTime);
+            // A ridge's front kicks sand up as it passes, and each eruption throws a burst and a jolt
+            foreach (var mark in worm.RidgeMarks)
+                Burst(mark.X, mark.Z, 6, SandwormConfig.TelegraphSpeedMin * 2f, SandwormConfig.TelegraphRadiusMin * 0.6f);
+            foreach (var burst in worm.RidgeBursts)
+            {
+                Burst(burst.X, burst.Z, 22, SandwormConfig.TelegraphSpeedMax, SandwormConfig.RidgeRadius);
+                _camera.AddShake(ShakeFalloff.Trauma(SandwormConfig.ThumpShake, SandwormConfig.QuakeNearBlocks,
+                    SandwormConfig.QuakeRangeBlocks, Vector3.Distance(_camera.Position, burst)));
+            }
         }
 
         _gone.Clear();

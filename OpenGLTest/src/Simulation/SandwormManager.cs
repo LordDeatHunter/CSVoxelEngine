@@ -191,15 +191,53 @@ public sealed class SandwormManager : IMobPopulation
 
     private const string SlowEffect = "slowness";
 
+    // Which blast of an enraged spit's fan comes next
+    private int _spitFan;
+
+    // The ridge each target was last thrown by, so one ridge throws a target once
+    private readonly Dictionary<IMobTarget, SandRidge> _ridgeStruck = new();
+
+    // Every ridge point that erupted this step throws up each grounded or standing target near it, once per ridge
+    private void BillRidge(Sandworm worm, IReadOnlyList<IMobTarget> targets)
+    {
+        var bursts = worm.Brain.RidgeBursts;
+        if (bursts.Count == 0 || worm.Brain.Ridge is not { } ridge) return;
+        for (var t = 0; t < targets.Count; t++)
+        {
+            var target = targets[t];
+            if (target.IsImmune || target.IsDead) continue;
+            if (_ridgeStruck.TryGetValue(target, out var last) && ReferenceEquals(last, ridge)) continue;
+            foreach (var point in bursts)
+            {
+                if (!MobTargets.InShockwave(point, target.Eye, SandwormConfig.RidgeRadius, SandwormConfig.RidgeHeight)) continue;
+                _ridgeStruck[target] = ridge;
+                var away = new Vector3(target.Eye.X - point.X, 0f, target.Eye.Z - point.Z);
+                if (away.LengthSquared() < 0.01f) away = Vector3.UnitX;
+                if (target.TakeHit(SandwormConfig.RidgeDamage, HitKind.Area, Vector3.Normalize(away), 3f,
+                        SandwormConfig.RidgeLift, worm.Type.DisplayName))
+                    DamageDealtThisFrame += SandwormConfig.RidgeDamage;
+                break;
+            }
+        }
+    }
+
     // The spit phase's blasts due this frame, lobbed at the target the worm hunts
     private void Spit(Sandworm worm, IReadOnlyList<IMobTarget> targets)
     {
         var due = worm.Brain.TakeSpit();
-        if (due <= 0 || PickTarget(worm, targets) is not { } aim) return;
+        if (due <= 0 || PickBody(worm, targets) is not { } body || PickTarget(worm, targets) is not { } chest) return;
         var mouth = worm.Position + new Vector3(0f, SandwormConfig.HeadRadiusBlocks * 0.5f, 0f);
+        // Led at where the target will be when the blast lands; an enraged worm fans its blasts out round that point
+        var aim = SandwormBrain.Lead(chest, body.Velocity, Vector3.Distance(mouth, chest) / SandwormConfig.SpitSpeed);
         for (var i = 0; i < due; i++)
         {
             GoblinAim.TryLaunchVelocity(mouth, aim, SandwormConfig.SpitSpeed, ThrownProjectile.Gravity, out var velocity);
+            if (worm.Brain.Enraged)
+            {
+                _spitFan = (_spitFan + 1) % SandwormConfig.SpitBlastsEnraged;
+                var offset = (_spitFan - (SandwormConfig.SpitBlastsEnraged - 1) * 0.5f) * SandwormConfig.SpitSpreadDegrees;
+                velocity = GoblinAim.ScatterVelocity(velocity, MathUtils.ToRadians(offset), 0f, 1f);
+            }
             _spits.Launch(_sandId, mouth, velocity, SandwormConfig.SpitDamage);
         }
     }
@@ -233,7 +271,11 @@ public sealed class SandwormManager : IMobPopulation
                 || !SandwormGround.IsNearDesert(chunks, worm.Position.X, worm.Position.Z, SandwormConfig.DesertLeaveBlocks)))
             worm.Brain.BeginRetreat();
         worm.Brain.Enraged = worm.Health <= worm.MaxHealth * SandwormConfig.EnrageShare;
-        worm.Update(deltaTime, target, (x, z) => SandwormGround.At(chunks, x, z));
+        // The fury climbs as its health falls, smoothly, so the fight grows harder all the way down
+        worm.Brain.Aggression = MathUtils.SmoothStep(0f, 1f, 1f - worm.Health / (float)Math.Max(1, worm.MaxHealth));
+        var velocity = seen != null && PickBody(worm, targets) is { } body ? body.Velocity : Vector3.Zero;
+        worm.Update(deltaTime, target, (x, z) => SandwormGround.At(chunks, x, z), velocity);
+        BillRidge(worm, targets);
     }
 
     // Keeps the worm digging toward where it last saw a target for TargetMemorySeconds after it loses it, so a
@@ -255,7 +297,11 @@ public sealed class SandwormManager : IMobPopulation
     // The nearest target within hunt range, preferring one a hit can hurt over an immune one (which a hovering
     // camera still gets chased by when it is alone). Any biome counts: the worm burrows through any ground and
     // UpdateWorm's desert leash is what keeps the fight home
-    private static Vector3? PickTarget(Sandworm worm, IReadOnlyList<IMobTarget> targets)
+    private static Vector3? PickTarget(Sandworm worm, IReadOnlyList<IMobTarget> targets) =>
+        PickBody(worm, targets) is { } body ? body.Eye - new Vector3(0f, Camera.EyeHeight * 0.5f, 0f) : null;
+
+    // The target PickTarget aims at, whose velocity the worm leads
+    private static IMobTarget? PickBody(Sandworm worm, IReadOnlyList<IMobTarget> targets)
     {
         IMobTarget? best = null;
         var bestImmune = true;
@@ -276,7 +322,7 @@ public sealed class SandwormManager : IMobPopulation
             bestDistance = distance;
         }
 
-        return best == null ? null : best.Eye - new Vector3(0f, Camera.EyeHeight * 0.5f, 0f);
+        return best;
     }
 
     // With nobody left near enough, a worm gives up at once (a target merely out of the desert only starts the

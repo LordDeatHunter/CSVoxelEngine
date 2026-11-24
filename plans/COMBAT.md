@@ -12,12 +12,15 @@ Last updated 2026-11-24.
 
 ## In progress
 
-- [~] **`CB-9` Sandworm rework** - P1, L.
-  Continuous aggression as health falls, re-targeted breaches that lead the player, phase 2, a sand ridge, a tail
-  slam and encircle.
+Nothing.
 
 ## Open
 
+- [ ] **`CB-13` Sandworm tail slam and encircle** - P2, M.
+  The rest of `CB-9`: a telegraphed tail slam (a heavy blow a shield blocks) when the player stands by the body after a
+  breach or a dash, and an encircle in phase 2 (it circles the player under the sand, then a ring of eruptions with one
+  gap closes in). *Hook:* `SandwormBrain` phases (append after `Ridge`), `SandRidge`-style GL-free hazards, the chain's
+  tail segment for the slam point.
 - [ ] **`CB-10` Champion loot** - P2, S.
   Champions roll their loot twice and have a chance at a champion table. The table's tier follows the killer's age
   quests (`copper`, `bronze`, `iron`, `hell`), and completed boss quests add bonus tables.

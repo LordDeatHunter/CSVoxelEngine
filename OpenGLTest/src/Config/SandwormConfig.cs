@@ -41,14 +41,25 @@ public static class SandwormConfig
     /// <summary>How far under the sand surface the head travels while burrowed.</summary>
     public const float BurrowDepthBlocks = 5f;
 
-    /// <summary>Horizontal speed of the burrowed head.</summary>
-    public const float DigSpeed = 9f;
+    /// <summary>Horizontal speed of the burrowed head at full health: faster than a sprint, so running only buys time
+    /// while stamina lasts (plans/COMBAT.md CB-9).</summary>
+    public const float DigSpeed = 12.5f;
+
+    /// <summary>The burrowed head's speed at its most furious (no health left): the worm's speeds, turn, pauses and
+    /// cooldowns all move from their calm value toward their furious one as its health falls (SandwormBrain.Aggression).</summary>
+    public const float DigSpeedMax = 17f;
+
+    /// <summary>The longest the dig leads a running target by: it digs toward where the target will be.</summary>
+    public const float LeadMaxSeconds = 1.2f;
+
+    /// <summary>How far ahead of a running target the locked breach point is set, in seconds of its run.</summary>
+    public const float BreachLeadSeconds = 0.35f;
 
     /// <summary>How fast the head's height eases to its burrow (or slide) height.</summary>
     public const float VerticalEaseRate = 4f;
 
     /// <summary>Horizontal distance to its target at which the worm locks the point it will surface at.</summary>
-    public const float LockDistanceBlocks = 11f;
+    public const float LockDistanceBlocks = 4f;
 
     /// <summary>Horizontal distance from the locked point at which the worm breaches.</summary>
     public const float BreachTriggerBlocks = 1.5f;
@@ -73,8 +84,9 @@ public static class SandwormConfig
     /// <summary>Height above the sand at which a breach ends and the head is airborne.</summary>
     public const float BreachClearBlocks = 2f;
 
-    /// <summary>Horizontal speed of the airborne head toward its target.</summary>
-    public const float AirSpeed = 11f;
+    /// <summary>Horizontal speed of the airborne head toward its target, calm and at its most furious.</summary>
+    public const float AirSpeed = 13f;
+    public const float AirSpeedMax = 18f;
 
     /// <summary>How fast the airborne head's horizontal velocity eases toward its steering.</summary>
     public const float AirSteerRate = 2.5f;
@@ -93,11 +105,14 @@ public static class SandwormConfig
     /// <summary>Height of the head's center over the sand while it slides (half its body is under).</summary>
     public const float SlideHeightBlocks = 1f;
 
-    /// <summary>Speed of the surface dash.</summary>
-    public const float DashSpeed = 14f;
+    /// <summary>Speed of the surface dash, calm and at its most furious.</summary>
+    public const float DashSpeed = 15f;
+    public const float DashSpeedMax = 20f;
 
-    /// <summary>How fast the dash may turn toward its target, deliberately slow so it can be dodged.</summary>
+    /// <summary>How fast the dash may turn toward its target, deliberately slow so it can be dodged, calm and at its
+    /// most furious.</summary>
     public const float DashTurnDegreesPerSecond = 32f;
+    public const float DashTurnMaxDegreesPerSecond = 60f;
 
     /// <summary>The longest a dash lasts.</summary>
     public const float DashMaxSeconds = 6f;
@@ -203,6 +218,31 @@ public static class SandwormConfig
     public const float SpitSlowScale = 0.6f;
     public const float SpitCooldownSeconds = 9f;
 
+    /// <summary>The spit's cooldown at its most furious, and an enraged spit's blasts, fanned SpitSpreadDegrees apart and
+    /// led at the running target.</summary>
+    public const float SpitCooldownMinSeconds = 4f;
+    public const int SpitBlastsEnraged = 5;
+    public const float SpitSpreadDegrees = 10f;
+
+    /// <summary>The sand ridge (plans/COMBAT.md CB-9): from a dig at a target RidgeMinRange..RidgeMaxRange off, once per
+    /// dig at RidgeChance, the burrowed worm stops and drives a ridge of sand along the line to where the target is going
+    /// (SandRidge): RidgeLengthBlocks long at RidgeSpeed, a point every RidgeStepBlocks erupting RidgeDelaySeconds after
+    /// the front marks it; an eruption throws every target within RidgeRadius up for RidgeDamage. Its cooldown falls from
+    /// RidgeCooldownSeconds to RidgeCooldownMinSeconds with the worm's fury.</summary>
+    public const float RidgeMinRange = 6f;
+    public const float RidgeMaxRange = 18f;
+    public const float RidgeChance = 0.45f;
+    public const float RidgeLengthBlocks = 18f;
+    public const float RidgeSpeed = 13f;
+    public const float RidgeStepBlocks = 1f;
+    public const float RidgeDelaySeconds = 0.55f;
+    public const float RidgeRadius = 1.4f;
+    public const float RidgeHeight = 2.2f;
+    public const int RidgeDamage = 22;
+    public const float RidgeLift = 10f;
+    public const float RidgeCooldownSeconds = 10f;
+    public const float RidgeCooldownMinSeconds = 6f;
+
     /// <summary>The dive shockwave: where the diving head goes back under, every target on the ground within
     /// DiveShockRadius (and DiveShockHeight over the sand) takes DiveShockDamage and is thrown out; a jump dodges it.</summary>
     public const float DiveShockRadius = 6f;
@@ -210,10 +250,11 @@ public static class SandwormConfig
     public const int DiveShockDamage = 25;
     public const float DiveShockKnockback = 8f;
 
-    /// <summary>Under this health share the worm is enraged: a dive breaches again at once at the target, and its dash
-    /// turns EnrageTurnFactor times faster.</summary>
+    /// <summary>Under this health share the worm is enraged (its phase 2): a dive breaches again at once at the target, up
+    /// to EnragedChainBreaches times in a row, its dash turns EnrageTurnFactor times faster and its spit fans out.</summary>
     public const float EnrageShare = 0.5f;
     public const float EnrageTurnFactor = 1.7f;
+    public const int EnragedChainBreaches = 2;
 
     /// <summary>sRGB of the sparks a deflected blow throws off a body plate.</summary>
     public static readonly System.Numerics.Vector3 DeflectSparkColor = new(1f, 0.85f, 0.45f);

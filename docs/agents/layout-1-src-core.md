@@ -658,6 +658,7 @@ OpenGLTest/
         Sandworm.cs            # the mob: the head is its position, the exposed segments by the sand surface, the segment hit tests and
                                #   damage split, the jaw, the contact test; also the client mirror mode (phase, target and velocity from the server)
         SandwormBrain.cs       # GL-free state machine: thump, dig, breach, air (dive or slide), dash, retreat; the head velocity and the signals
+        SandRidge.cs           # GL-free sand ridge: a line from the head, each point marked by the front then erupting after a delay
         SandwormChain.cs       # GL-free follow-the-leader chain of segments: fixed link lengths, a bend limit, the taper
         SandwormPose.cs        # GL-free world matrices of the model parts: a segment's, the lower jaw's
       Crawlers/                # the mobs that walk every surface on solved legs (see "Spiders", "Scorpion")

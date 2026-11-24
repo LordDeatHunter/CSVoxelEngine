@@ -353,7 +353,7 @@ public sealed class SkeletonKingManager : RealmMobManager<SkeletonKing>
             return;
         }
         const float toRadians = MathF.PI / 180f;
-        var velocityOut = SkeletonKing.ScatterVelocity(velocity,
+        var velocityOut = GoblinAim.ScatterVelocity(velocity,
             Signed() * MobConfig.SkeletonKingBurstSpreadDegrees * toRadians,
             Signed() * MobConfig.SkeletonKingBurstPitchDegrees * toRadians,
             1f + Signed() * MobConfig.SkeletonKingBurstSpeedJitter);

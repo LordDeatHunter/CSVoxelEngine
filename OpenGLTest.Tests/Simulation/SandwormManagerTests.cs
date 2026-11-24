@@ -121,10 +121,11 @@ public sealed class SandwormManagerTests
         var target = new StubTarget(StubTarget.EyeAt(FeetOn(30, 0)));
         List<IMobTarget> targets = [target];
 
-        Run(manager, chunks, targets, 30f, () => target.DamageTaken > 0);
+        // A sand ridge may throw it first; the hunt ends in the breach's bite
+        Run(manager, chunks, targets, 30f,
+            () => target.DamageTaken >= SandwormConfig.ChompDamage && worm.Phase is SandwormPhase.Breach or SandwormPhase.Air);
 
-        Assert.True(target.DamageTaken > 0);
-        Assert.Equal(SandwormConfig.ChompDamage, target.DamageTaken);
+        Assert.True(target.DamageTaken >= SandwormConfig.ChompDamage);
         Assert.True(worm.Phase is SandwormPhase.Breach or SandwormPhase.Air);
     }
 

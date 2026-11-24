@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.TowerMobs;
 using Xunit;
 
@@ -158,15 +159,15 @@ public sealed class SkeletonKingTests
     public void ABurstBoneStraysOnlyAsFarAsItsOffsetsAndKeepsItsScaledSpeed()
     {
         var baseVelocity = new Vector3(18f, 6f, 5f);
-        Assert.Equal(baseVelocity.X, SkeletonKing.ScatterVelocity(baseVelocity, 0f, 0f, 1f).X, 3);
-        Assert.Equal(baseVelocity.Y, SkeletonKing.ScatterVelocity(baseVelocity, 0f, 0f, 1f).Y, 3);
-        Assert.Equal(baseVelocity.Z, SkeletonKing.ScatterVelocity(baseVelocity, 0f, 0f, 1f).Z, 3);
+        Assert.Equal(baseVelocity.X, GoblinAim.ScatterVelocity(baseVelocity, 0f, 0f, 1f).X, 3);
+        Assert.Equal(baseVelocity.Y, GoblinAim.ScatterVelocity(baseVelocity, 0f, 0f, 1f).Y, 3);
+        Assert.Equal(baseVelocity.Z, GoblinAim.ScatterVelocity(baseVelocity, 0f, 0f, 1f).Z, 3);
 
         var baseYaw = MathF.Atan2(baseVelocity.Z, baseVelocity.X);
         var baseElevation = MathF.Atan2(baseVelocity.Y, new Vector2(baseVelocity.X, baseVelocity.Z).Length());
         foreach (var (yaw, pitch, scale) in new[] { (0.2f, 0f, 1f), (-0.15f, 0.08f, 0.9f), (0.05f, -0.07f, 1.1f) })
         {
-            var bone = SkeletonKing.ScatterVelocity(baseVelocity, yaw, pitch, scale);
+            var bone = GoblinAim.ScatterVelocity(baseVelocity, yaw, pitch, scale);
             Assert.Equal(baseVelocity.Length() * scale, bone.Length(), 3);
             Assert.Equal(baseYaw + yaw, MathF.Atan2(bone.Z, bone.X), 3);
             Assert.Equal(baseElevation + pitch, MathF.Atan2(bone.Y, new Vector2(bone.X, bone.Z).Length()), 3);

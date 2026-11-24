@@ -263,27 +263,6 @@ public sealed class SkeletonKing : RealmMob
         return dist > home.LeashRadius && dist > 1e-3f ? to / dist : Vector3.Zero;
     }
 
-    /// <summary>
-    /// One burst bone's launch velocity: <paramref name="baseVelocity"/> (the aimed throw) turned
-    /// <paramref name="yawRadians"/> about the vertical axis, tipped <paramref name="pitchRadians"/> up (negative: down)
-    /// in its own vertical plane, and its speed scaled by <paramref name="speedScale"/>. Zero offsets and a scale of 1
-    /// give the aimed throw back.
-    /// </summary>
-    public static Vector3 ScatterVelocity(Vector3 baseVelocity, float yawRadians, float pitchRadians, float speedScale)
-    {
-        var (sin, cos) = MathF.SinCos(yawRadians);
-        var turned = new Vector3(baseVelocity.X * cos - baseVelocity.Z * sin, baseVelocity.Y,
-            baseVelocity.X * sin + baseVelocity.Z * cos);
-        var flat = new Vector3(turned.X, 0f, turned.Z);
-        var across = flat.Length();
-        var speed = turned.Length() * speedScale;
-        if (speed <= 0f) return Vector3.Zero;
-        var elevation = MathF.Atan2(turned.Y, across) + pitchRadians;
-        var heading = across > 1e-6f ? flat / across : Vector3.UnitX;
-        var (up, out_) = MathF.SinCos(elevation);
-        return (heading * out_ + Vector3.UnitY * up) * speed;
-    }
-
     /// <inheritdoc />
     protected override void TickCooldowns(float scaledDelta)
     {

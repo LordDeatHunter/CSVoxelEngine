@@ -473,7 +473,22 @@ the sand surface is simply not exposed.
   then digs on. The **dive shockwave**: where a dive goes back under (`TakeDiveImpact`) every target on the ground within
   `DiveShockRadius` takes `DiveShockDamage` and is thrown out; a jump dodges it (`IMobTarget.IsGrounded`). **Enraged**
   under `EnrageShare` of its health (`SandwormBrain.Enraged`, set by the manager): a dive locks straight back onto the
-  target and breaches again, every other dive digs as usual, and the dash turns `EnrageTurnFactor` faster. Chomp 40.
+  target and breaches again, up to `EnragedChainBreaches` times in a row, the dash turns `EnrageTurnFactor` faster and the
+  spit throws `SpitBlastsEnraged` blasts fanned `SpitSpreadDegrees` apart (`GoblinAim.ScatterVelocity`). Chomp 40.
   `SandwormMechanicsTests`.
+- **The rework (plans/COMBAT.md CB-9)**, so it can no longer be kited: its **fury** (`SandwormBrain.Aggression`, set by
+  the manager each frame from the smoothstepped share of health lost) moves every speed, its dash turn and its spit and
+  ridge cooldowns from calm toward furious (`Furious`: `DigSpeed..DigSpeedMax`, `AirSpeed..AirSpeedMax`,
+  `DashSpeed..DashSpeedMax`, `DashTurn..DashTurnMaxDegreesPerSecond`), and even calm it is faster than a sprint, so a
+  runner only gains ground while its stamina lasts. It **leads**: the dig heads for where the target will be
+  (`SandwormBrain.Lead` from `SandwormSenses.TargetVelocity`, at most `LeadMaxSeconds` ahead), re-aimed every frame, and
+  only locks its breach point within `LockDistanceBlocks`, `BreachLeadSeconds` ahead of a running target; the spit is led
+  the same way. The **sand ridge** (`SandwormPhase.Ridge`, last so the older phases keep their wire numbers): once per dig,
+  at a target `RidgeMinRange..RidgeMaxRange` off, on a `RidgeChance` roll with its cooldown over, the burrowed worm stops
+  and drives a `SandRidge` (GL-free) along the line to where the target is going: its front marks a point every
+  `RidgeStepBlocks` at `RidgeSpeed` (sand kicked up) and each erupts `RidgeDelaySeconds` later, throwing every target
+  within `RidgeRadius` up for `RidgeDamage`, once per ridge (`SandwormManager.BillRidge`). A client's mirror runs its own
+  ridge from its head and heading when the phase arrives (`Sandworm.RidgeMarks`/`RidgeBursts` feed
+  `SandwormEffects`). `SandwormFuryTests`.
 - Known gaps: the death is only a shrink and a sink; the worm hurts players only (no mobs, no blocks); the numbers are first
   guesses from the scenario, not a play-tested balance; DevStudio shows the three parts stacked at the origin.
