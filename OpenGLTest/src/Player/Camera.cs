@@ -595,7 +595,7 @@ public class Camera : IMobTarget
     /// <see cref="World"/> applies the mob manager's <c>DamageDealtThisFrame</c> to its own health
     /// pool (and shakes the view) exactly as before mobs had targets.
     /// </summary>
-    public void TakeHit(int damage, Vector3 awayHorizontal, float knockbackSpeed, float lift,
+    public bool TakeHit(int damage, HitKind kind, Vector3 awayHorizontal, float knockbackSpeed, float lift,
         string? attacker = null)
     {
         if (damage > 0)
@@ -605,6 +605,7 @@ public class Camera : IMobTarget
             LastMobAttacker = attacker;
         }
         AddKnockback(awayHorizontal, knockbackSpeed, lift);
+        return true;
     }
 
     /// <summary>Restores the local player's health: the pool lives in <see cref="World"/>, which wires

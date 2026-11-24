@@ -180,13 +180,17 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
     /// <summary>How fast a player walking into a grounded <paramref name="mob"/> shoves it aside.</summary>
     protected abstract float ShoveSpeedOf(TMob mob);
 
-    /// <summary>One hit of <paramref name="damage"/> on <paramref name="target"/>, shoved horizontally away from
-    /// <paramref name="from"/>, counted into <see cref="DamageDealtThisFrame"/>.</summary>
-    protected void Hit(IMobTarget target, int damage, Vector3 from, float knockbackSpeed, float lift, string? attacker)
+    /// <summary>One <paramref name="kind"/> hit of <paramref name="damage"/> on <paramref name="target"/>, shoved
+    /// horizontally away from <paramref name="from"/>, counted into <see cref="DamageDealtThisFrame"/> when it lands.
+    /// Returns whether it landed (a raised guard can turn it), so on-hit effects follow only a landed blow.</summary>
+    protected bool Hit(IMobTarget target, int damage, HitKind kind, Vector3 from, float knockbackSpeed, float lift,
+        string? attacker)
     {
-        DamageDealtThisFrame += damage;
         var eye = target.Eye;
-        target.TakeHit(damage, new Vector3(eye.X - from.X, 0f, eye.Z - from.Z), knockbackSpeed, lift, attacker);
+        if (!target.TakeHit(damage, kind, new Vector3(eye.X - from.X, 0f, eye.Z - from.Z), knockbackSpeed, lift, attacker))
+            return false;
+        DamageDealtThisFrame += damage;
+        return true;
     }
 
     /// <summary>

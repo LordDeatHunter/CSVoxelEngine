@@ -1,4 +1,5 @@
 using System.Numerics;
+using VoxelEngine.Entities;
 using VoxelEngine.Juice;
 using VoxelEngine.Player;
 using Xunit;
@@ -99,13 +100,13 @@ public sealed class DamageDirectionTests
         camera.AddHitKick(Vector3.Zero, 0.5f);
         Assert.Equal(0f, camera.DamageArcStrength);
         // A shove that dealt nothing is no blow
-        camera.TakeHit(0, new Vector3(-1f, 0f, 0f), 4f, 0f);
+        camera.TakeHit(0, HitKind.Melee, new Vector3(-1f, 0f, 0f), 4f, 0f);
         Assert.Equal(0f, camera.DamageArcStrength);
 
         // Facing -Z, a mob on the +X side is on the camera's right
         var mob = camera.Position + new Vector3(2f, 0f, 0f);
         var away = camera.Position - mob;
-        camera.TakeHit(2, new Vector3(away.X, 0f, away.Z), 4f, 0f);
+        camera.TakeHit(2, HitKind.Melee, new Vector3(away.X, 0f, away.Z), 4f, 0f);
         Assert.Equal(1f, camera.DamageArcStrength);
         Assert.True(camera.DamageArcScreenDirection.X > 0.99f);
 

@@ -296,10 +296,11 @@ public sealed class GoblinManager : IMobPopulation
                     if (target.IsImmune || !Goblin.InMeleeReach(goblin.Position, eye)) continue;
 
                     var damage = goblin.DangerDamage(MobConfig.GoblinMeleeDamage);
-                    DamageDealtThisFrame += damage;
                     var away = new Vector3(eye.X - goblin.Position.X, 0f, eye.Z - goblin.Position.Z);
-                    target.TakeHit(damage, away, MobConfig.GoblinKnockbackSpeed,
-                        MobConfig.GoblinKnockbackLift, goblin.LabelName);
+                    if (!target.TakeHit(damage, HitKind.Melee, away, MobConfig.GoblinKnockbackSpeed,
+                            MobConfig.GoblinKnockbackLift, goblin.LabelName))
+                        continue;
+                    DamageDealtThisFrame += damage;
                     RegionDanger.OnHit(goblin, target);
                 }
             }
@@ -390,10 +391,11 @@ public sealed class GoblinManager : IMobPopulation
                 if (hurt != null)
                 {
                     var damage = MobConfig.GoblinStoneDamage;
-                    DamageDealtThisFrame += damage;
                     var eye = hurt.Eye;
                     var away = new Vector3(eye.X - stone.Position.X, 0f, eye.Z - stone.Position.Z);
-                    hurt.TakeHit(damage, away, MobConfig.GoblinStoneKnockbackSpeed, 0f, _type.DisplayName);
+                    if (hurt.TakeHit(damage, HitKind.Projectile, away, MobConfig.GoblinStoneKnockbackSpeed, 0f,
+                            _type.DisplayName))
+                        DamageDealtThisFrame += damage;
                 }
                 RemoveStone(i);
                 continue;

@@ -636,7 +636,9 @@ game has a hosting player (`GameServer.HostPlayer`, matched by slug like the lis
 written to `ops.json`, and refused by `/deop`.
 
 **Mobs follow real players.** A mob chases and hurts an `IMobTarget` (`IMobTarget.cs`: `Eye`,
-`IsImmune`, `TakeHit(damage, away, speed, lift)`), never the camera directly. `MobDirector.Update`
+`IsImmune`, `TakeHit(damage, kind, away, speed, lift)`), never the camera directly. The `HitKind` (melee, heavy,
+projectile, area) says what a raised guard can turn, and `TakeHit` returns whether the hit landed: a manager bills
+`DamageDealtThisFrame` and applies the blow's on-hit effects (venom, burning, an elite's trait) only for a landed one. `MobDirector.Update`
 (World's mob component) rebuilds the target list each frame right before it runs the slime and goblin managers: singleplayer's is the
 `Camera` (immune while creative or flying; its `TakeHit` applies only the knockback, since World
 still bills the managers' `DamageDealtThisFrame` to its own pool, so singleplayer is unchanged),

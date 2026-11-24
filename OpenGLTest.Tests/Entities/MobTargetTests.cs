@@ -34,9 +34,12 @@ public sealed class MobTargetTests
         public bool IsDead { get; } = dead;
         public List<int> Hits { get; } = [];
 
-        public void TakeHit(int damage, Vector3 awayHorizontal, float knockbackSpeed, float lift,
-            string? attacker = null) =>
+        public bool TakeHit(int damage, HitKind kind, Vector3 awayHorizontal, float knockbackSpeed, float lift,
+            string? attacker = null)
+        {
             Hits.Add(damage);
+            return true;
+        }
 
         public int DamageTaken
         {

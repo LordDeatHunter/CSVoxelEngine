@@ -285,7 +285,7 @@ public sealed class ServerPlayer : IMobTarget
     /// shove is queued (<see cref="TakePendingKnockback"/>) for the client to apply, since only the
     /// client simulates its body. A zero direction leaves the queued impulse as it was.
     /// </summary>
-    public void TakeHit(int damage, Vector3 awayHorizontal, float knockbackSpeed, float lift,
+    public bool TakeHit(int damage, HitKind kind, Vector3 awayHorizontal, float knockbackSpeed, float lift,
         string? attacker = null)
     {
         Status.TakeDamage(damage, DamageSource.Mob, attacker);
@@ -296,6 +296,7 @@ public sealed class ServerPlayer : IMobTarget
         // The client plays the lift once the status arrives, so its rise must not be judged an air hop
         if (lift > 0f) Movement.GrantLift(lift);
         StatusDirty = true;
+        return true;
     }
 
     /// <summary>Restores up to <paramref name="amount"/> HP at once and marks the status for the next send.</summary>

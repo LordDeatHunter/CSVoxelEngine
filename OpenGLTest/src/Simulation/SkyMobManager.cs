@@ -75,7 +75,7 @@ public sealed class SkyMobManager : RealmMobManager<SkyMob>
             {
                 // Hoist the held target skyward each frame; once high enough (or too long) the talons open
                 if (raptor.CarryDone(FrameDelta)) raptor.Release();
-                else held.TakeHit(0, Vector3.Zero, 0f, MobConfig.GaleraptorCarryLiftSpeed, raptor.Type.DisplayName);
+                else held.TakeHit(0, HitKind.Area, Vector3.Zero, 0f, MobConfig.GaleraptorCarryLiftSpeed, raptor.Type.DisplayName);
                 return;
             }
 
@@ -84,7 +84,7 @@ public sealed class SkyMobManager : RealmMobManager<SkyMob>
             {
                 var target = targets[t];
                 if (target.IsImmune || !Galeraptor.InDiveReach(raptor.Position, target.Eye)) continue;
-                Hit(target, raptor.DiveDamage, raptor.Position, MobConfig.GaleraptorKnockbackSpeed,
+                Hit(target, raptor.DiveDamage, HitKind.Melee, raptor.Position, MobConfig.GaleraptorKnockbackSpeed,
                     MobConfig.GaleraptorKnockbackLift, raptor.Type.DisplayName);
                 raptor.Grab(target);
                 break;
@@ -97,7 +97,7 @@ public sealed class SkyMobManager : RealmMobManager<SkyMob>
         {
             var target = targets[t];
             if (target.IsImmune || !Cloudgolem.InShockwave(golem.Feet, target.Eye)) continue;
-            Hit(target, golem.SlamDamage, golem.Position, MobConfig.CloudgolemKnockbackSpeed,
+            Hit(target, golem.SlamDamage, HitKind.Area, golem.Position, MobConfig.CloudgolemKnockbackSpeed,
                 MobConfig.CloudgolemKnockbackLift, golem.Type.DisplayName);
         }
     }

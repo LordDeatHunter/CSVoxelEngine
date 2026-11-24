@@ -188,7 +188,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         _globs.Update(deltaTime, chunks, targets);
         foreach (var hit in _globs.Hits)
         {
-            Hit(hit.Target, hit.Damage, hit.Position, 0f, 0f, null);
+            Hit(hit.Target, hit.Damage, HitKind.Projectile, hit.Position, 0f, 0f, null);
             StatusEffects.Apply(hit.Target, Centipede.VenomEffect, 1f);
         }
         foreach (var landing in _globs.Landings)
@@ -226,7 +226,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         _firebolts.Update(deltaTime, chunks, targets);
         foreach (var hit in _firebolts.Hits)
         {
-            Hit(hit.Target, hit.Damage, hit.Position, WildlifeConfig.WispBoltKnockbackSpeed, 0f,
+            Hit(hit.Target, hit.Damage, HitKind.Projectile, hit.Position, WildlifeConfig.WispBoltKnockbackSpeed, 0f,
                 _types[(int)WildlifeKind.FireWisp]?.DisplayName);
             StatusEffects.Apply(hit.Target, FireSalamander.BurningEffect, WildlifeConfig.WispBoltBurnScale);
         }
@@ -255,8 +255,8 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         {
             var target = targets[t];
             if (target.IsImmune || !mob.StrikeReaches(target.Eye)) continue;
-            Hit(target, mob.DangerDamage(mob.StrikeDamage), mob.Position, mob.StrikeKnockbackSpeed, mob.StrikeKnockbackLift,
-                mob.LabelName);
+            if (!Hit(target, mob.DangerDamage(mob.StrikeDamage), HitKind.Melee, mob.Position, mob.StrikeKnockbackSpeed, mob.StrikeKnockbackLift,
+                mob.LabelName)) continue;
             if (mob.StrikeEffect is { } effect) StatusEffects.Apply(target, effect, 1f);
             RegionDanger.OnHit(mob, target);
         }
@@ -291,7 +291,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             var target = targets[t];
             if (target.IsImmune || !MobTargets.BodyTouches(target.Eye, ball.Position, ball.BodyHalfExtent)) continue;
             if (!ball.TryClaimRamHit(target)) continue;
-            Hit(target, ball.StrikeDamage, ball.Position, ball.StrikeKnockbackSpeed, ball.StrikeKnockbackLift,
+            Hit(target, ball.StrikeDamage, HitKind.Melee, ball.Position, ball.StrikeKnockbackSpeed, ball.StrikeKnockbackLift,
                 ball.Type.DisplayName);
         }
 

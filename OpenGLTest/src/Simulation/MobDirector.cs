@@ -409,7 +409,7 @@ internal sealed class MobDirector
         var impulse = BlastImpulse.At(center, body, TntManager.BlastRadius);
         if (impulse == Vector3.Zero) return;
         var sideways = impulse with { Y = 0f };
-        target.TakeHit(0, sideways, sideways.Length(), MathF.Max(0f, impulse.Y));
+        target.TakeHit(0, HitKind.Area, sideways, sideways.Length(), MathF.Max(0f, impulse.Y));
     }
 
     /// <summary>

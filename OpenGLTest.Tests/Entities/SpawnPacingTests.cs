@@ -24,7 +24,7 @@ public sealed class SpawnPacingTests
         public Vector3 Eye => eye;
         public Vector3 Velocity => velocity;
         public bool IsImmune => false;
-        public void TakeHit(int damage, Vector3 awayHorizontal, float knockbackSpeed, float lift, string? attacker = null) { }
+        public bool TakeHit(int damage, HitKind kind, Vector3 awayHorizontal, float knockbackSpeed, float lift, string? attacker = null) => true;
     }
 
     private static readonly Vector3 Running = new(MobConfig.MobSpawnAheadMinSpeed * 2f, 0f, 0f);

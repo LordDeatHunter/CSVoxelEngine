@@ -219,8 +219,8 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
                 {
                     var target = targets[t];
                     if (target.IsImmune || !elemental.StrikeCatches(blow, side, target.Eye)) continue;
-                    Hit(target, damage, elemental.Position, MobConfig.MagmaElementalStrikeKnockbackSpeed,
-                        MobConfig.MagmaElementalStrikeKnockbackLift, elemental.Type.DisplayName);
+                    if (!Hit(target, damage, HitKind.Heavy, elemental.Position, MobConfig.MagmaElementalStrikeKnockbackSpeed,
+                        MobConfig.MagmaElementalStrikeKnockbackLift, elemental.Type.DisplayName)) continue;
                     StatusEffects.Apply(target, BurningEffect, MobConfig.MagmaElementalStrikeBurnScale);
                 }
                 return;
@@ -237,7 +237,7 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
                 {
                     var target = targets[t];
                     if (target.IsImmune || !Sporeling.InBurst(sporeling.Feet, target.Eye)) continue;
-                    Hit(target, sporeling.BurstDamage, sporeling.Position, MobConfig.CaveSporeKnockbackSpeed,
+                    Hit(target, sporeling.BurstDamage, HitKind.Area, sporeling.Position, MobConfig.CaveSporeKnockbackSpeed,
                         MobConfig.CaveSporeKnockbackLift, sporeling.Type.DisplayName);
                     StatusEffects.Apply(target, SporeEffect, MobConfig.CaveSporeScale);
                 }
@@ -250,8 +250,8 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
                 {
                     var target = targets[t];
                     if (target.IsImmune || !brute.InMeleeReach(brute.Position, target.Eye)) continue;
-                    Hit(target, brute.MeleeDamage, brute.Position, tuning.KnockbackSpeed, tuning.KnockbackLift,
-                        brute.Type.DisplayName);
+                    if (!Hit(target, brute.MeleeDamage, HitKind.Melee, brute.Position, tuning.KnockbackSpeed, tuning.KnockbackLift,
+                        brute.Type.DisplayName)) continue;
                     StatusEffects.Apply(target, BurningEffect, tuning.BurnScale);
                 }
                 return;
@@ -269,8 +269,8 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
                 {
                     var target = targets[t];
                     if (target.IsImmune || !spider.InBiteReach(spider.Position, target.Eye)) continue;
-                    Hit(target, spider.BiteDamage, spider.Position, spider.KnockbackSpeed, spider.KnockbackLift,
-                        spider.Type.DisplayName);
+                    if (!Hit(target, spider.BiteDamage, HitKind.Melee, spider.Position, spider.KnockbackSpeed, spider.KnockbackLift,
+                        spider.Type.DisplayName)) continue;
                     StatusEffects.Apply(target, VenomEffect, spider.VenomScale);
                 }
                 return;
@@ -290,13 +290,13 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
                     if (target.IsImmune || !Scorpion.InAttackReach(scorpion.Position, target.Eye)) continue;
                     if (strike == ScorpionStrike.Pinch)
                     {
-                        Hit(target, scorpion.PinchDamage, scorpion.Position, ScorpionConfig.PinchKnockbackSpeed,
+                        Hit(target, scorpion.PinchDamage, HitKind.Melee, scorpion.Position, ScorpionConfig.PinchKnockbackSpeed,
                             ScorpionConfig.PinchKnockbackLift, scorpion.Type.DisplayName);
                         continue;
                     }
 
-                    Hit(target, scorpion.StingDamage, scorpion.Position, ScorpionConfig.StingKnockbackSpeed,
-                        ScorpionConfig.StingKnockbackLift, scorpion.Type.DisplayName);
+                    if (!Hit(target, scorpion.StingDamage, HitKind.Melee, scorpion.Position, ScorpionConfig.StingKnockbackSpeed,
+                        ScorpionConfig.StingKnockbackLift, scorpion.Type.DisplayName)) continue;
                     StatusEffects.Apply(target, VenomEffect, ScorpionConfig.StingVenomScale);
                 }
                 return;
@@ -350,7 +350,7 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         for (var i = 0; i < hits.Count; i++)
         {
             var hit = hits[i];
-            Hit(hit.Target, hit.Damage, hit.Position, knockbackSpeed, 0f, source);
+            Hit(hit.Target, hit.Damage, HitKind.Projectile, hit.Position, knockbackSpeed, 0f, source);
             StatusEffects.Apply(hit.Target, effect, effectScale);
         }
     }

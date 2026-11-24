@@ -1879,7 +1879,7 @@ public sealed class GameServerTests : IDisposable
         var inbox = InboxOf(client);
 
         // A killing blow through the mob-hit sink; the client hears it is dead
-        player.TakeHit(PlayerHealth.MaxHealth, Vector3.Zero, 0f, 0f);
+        player.TakeHit(PlayerHealth.MaxHealth, HitKind.Melee, Vector3.Zero, 0f, 0f);
         var sw = Stopwatch.StartNew();
         while (!inbox.Dead && sw.Elapsed.TotalSeconds < 15)
             Tick(0.05);

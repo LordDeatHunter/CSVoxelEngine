@@ -183,8 +183,8 @@ public sealed class SandwormManager : IMobPopulation
         for (var i = 0; i < hits.Count; i++)
         {
             var hit = hits[i];
+            if (!hit.Target.TakeHit(hit.Damage, HitKind.Projectile, Vector3.Zero, 0f, 0f, _type?.DisplayName)) continue;
             DamageDealtThisFrame += hit.Damage;
-            hit.Target.TakeHit(hit.Damage, Vector3.Zero, 0f, 0f, _type?.DisplayName);
             StatusEffects.Apply(hit.Target, SlowEffect, SandwormConfig.SpitSlowScale);
         }
     }
@@ -216,9 +216,9 @@ public sealed class SandwormManager : IMobPopulation
                 continue;
             var away = new Vector3(target.Eye.X - point.X, 0f, target.Eye.Z - point.Z);
             if (away.LengthSquared() < 0.01f) away = Vector3.UnitX;
-            DamageDealtThisFrame += SandwormConfig.DiveShockDamage;
-            target.TakeHit(SandwormConfig.DiveShockDamage, Vector3.Normalize(away), SandwormConfig.DiveShockKnockback, 0f,
-                worm.Type.DisplayName);
+            if (target.TakeHit(SandwormConfig.DiveShockDamage, HitKind.Area, Vector3.Normalize(away),
+                    SandwormConfig.DiveShockKnockback, 0f, worm.Type.DisplayName))
+                DamageDealtThisFrame += SandwormConfig.DiveShockDamage;
         }
     }
 
@@ -302,9 +302,12 @@ public sealed class SandwormManager : IMobPopulation
             if (away.LengthSquared() < 0.01f)
                 away = new Vector3(MathF.Sin(worm.Facing), 0f, MathF.Cos(worm.Facing));
             var damage = chomp ? SandwormConfig.ChompDamage : SandwormConfig.DashDamage;
+            // The chomp bursts up from under the player (no guard faces down); the dash is a charging body
+            if (!target.TakeHit(damage, chomp ? HitKind.Area : HitKind.Heavy, away,
+                    chomp ? SandwormConfig.ChompKnockback : SandwormConfig.DashKnockback,
+                    chomp ? SandwormConfig.ChompLift : 0f, worm.Type.DisplayName))
+                continue;
             DamageDealtThisFrame += damage;
-            target.TakeHit(damage, away, chomp ? SandwormConfig.ChompKnockback : SandwormConfig.DashKnockback,
-                chomp ? SandwormConfig.ChompLift : 0f, worm.Type.DisplayName);
             landed = true;
         }
 

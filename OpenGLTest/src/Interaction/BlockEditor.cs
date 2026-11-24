@@ -670,7 +670,7 @@ internal sealed class BlockEditor
         var min = player.Eye - new Vector3(PlayerPhysics.PlayerRadius, Camera.EyeHeight, PlayerPhysics.PlayerRadius);
         var max = min + new Vector3(2f * PlayerPhysics.PlayerRadius, PlayerPhysics.PlayerHeight, 2f * PlayerPhysics.PlayerRadius);
         if (!tree.TryStrike(player, min, max, out var strike)) return;
-        player.TakeHit(TopplingTree.StrikeDamage(strike.Speed), strike.Direction, SimulationConfig.TreeHitShoveSpeed,
+        player.TakeHit(TopplingTree.StrikeDamage(strike.Speed), HitKind.Area, strike.Direction, SimulationConfig.TreeHitShoveSpeed,
             SimulationConfig.TreeHitShoveLift, "a falling tree");
     }
 

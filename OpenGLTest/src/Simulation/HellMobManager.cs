@@ -101,7 +101,7 @@ public sealed class HellMobManager : RealmMobManager<HellMob>
         {
             var target = targets[t];
             if (target.IsImmune || !Hellbrute.InMeleeReach(brute.Position, target.Eye)) continue;
-            Hit(target, damage, brute.Position, MobConfig.HellbruteKnockbackSpeed, MobConfig.HellbruteKnockbackLift,
+            Hit(target, damage, HitKind.Melee, brute.Position, MobConfig.HellbruteKnockbackSpeed, MobConfig.HellbruteKnockbackLift,
                 brute.Type.DisplayName);
         }
     }
@@ -129,7 +129,7 @@ public sealed class HellMobManager : RealmMobManager<HellMob>
         for (var i = 0; i < hits.Count; i++)
         {
             var hit = hits[i];
-            Hit(hit.Target, hit.Damage, hit.Position, MobConfig.HellBoltKnockbackSpeed, 0f, _casterType?.DisplayName);
+            Hit(hit.Target, hit.Damage, HitKind.Projectile, hit.Position, MobConfig.HellBoltKnockbackSpeed, 0f, _casterType?.DisplayName);
             StatusEffects.Apply(hit.Target, BurningEffect, MobConfig.HellBoltBurnScale);
         }
     }

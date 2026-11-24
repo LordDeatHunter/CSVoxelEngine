@@ -155,7 +155,7 @@ public sealed class SkeletonKingManager : RealmMobManager<SkeletonKing>
         for (var i = 0; i < hits.Count; i++)
         {
             var hit = hits[i];
-            Hit(hit.Target, hit.Damage, hit.Position, MobConfig.SkeletonKingBoneKnockbackSpeed, 0f, _type?.DisplayName);
+            Hit(hit.Target, hit.Damage, HitKind.Projectile, hit.Position, MobConfig.SkeletonKingBoneKnockbackSpeed, 0f, _type?.DisplayName);
         }
 
         _minionManager = null;
@@ -190,7 +190,7 @@ public sealed class SkeletonKingManager : RealmMobManager<SkeletonKing>
         {
             var target = targets[t];
             if (target.IsImmune || !target.IsGrounded || !SkeletonKing.InShockwave(feet, target.Eye)) continue;
-            Hit(target, MobConfig.SkeletonKingSlamDamage, mob.Position, MobConfig.SkeletonKingSlamKnockbackSpeed,
+            Hit(target, MobConfig.SkeletonKingSlamDamage, HitKind.Area, mob.Position, MobConfig.SkeletonKingSlamKnockbackSpeed,
                 MobConfig.SkeletonKingSlamKnockbackLift, mob.Type.DisplayName);
         }
         SlamShrapnel(feet);
@@ -237,7 +237,7 @@ public sealed class SkeletonKingManager : RealmMobManager<SkeletonKing>
                         MobConfig.SkeletonKingEruptionHeight))
                     continue;
                 struck.Add(target);
-                Hit(target, MobConfig.SkeletonKingEruptionDamage, bursts[b], 0f, MobConfig.SkeletonKingEruptionLift,
+                Hit(target, MobConfig.SkeletonKingEruptionDamage, HitKind.Area, bursts[b], 0f, MobConfig.SkeletonKingEruptionLift,
                     king.Type.DisplayName);
             }
         }

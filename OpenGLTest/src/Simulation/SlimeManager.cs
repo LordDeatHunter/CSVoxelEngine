@@ -186,11 +186,13 @@ public sealed class SlimeManager : IMobPopulation
                 {
                     slime.NotifyContactDamage();
                     var damage = slime.DangerDamage(slime.ContactDamage);
-                    DamageDealtThisFrame += damage;
                     var away = new Vector3(eye.X - slime.Position.X, 0f, eye.Z - slime.Position.Z);
-                    target.TakeHit(damage, away, MobConfig.SlimeKnockbackSpeed,
-                        MobConfig.SlimeKnockbackLift, slime.LabelName);
-                    RegionDanger.OnHit(slime, target);
+                    if (target.TakeHit(damage, HitKind.Melee, away, MobConfig.SlimeKnockbackSpeed,
+                            MobConfig.SlimeKnockbackLift, slime.LabelName))
+                    {
+                        DamageDealtThisFrame += damage;
+                        RegionDanger.OnHit(slime, target);
+                    }
                 }
                 else if (slime.IsGrounded)
                 {

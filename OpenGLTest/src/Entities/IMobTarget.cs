@@ -47,11 +47,14 @@ public interface IMobTarget
     /// server's camera). <see cref="StatusEffects.Apply(IMobTarget, string, float)"/> applies through it.</summary>
     StatusEffectSet? Effects => null;
 
-    /// <summary>A mob hit landed: take <paramref name="damage"/> and a knockback shove along the
-    /// horizontal <paramref name="awayHorizontal"/> at <paramref name="knockbackSpeed"/> plus an
-    /// upward <paramref name="lift"/>. <paramref name="attacker"/> is the mob's display name, which
-    /// a death names in its message.</summary>
-    void TakeHit(int damage, Vector3 awayHorizontal, float knockbackSpeed, float lift, string? attacker = null);
+    /// <summary>A mob hit reached the player: take <paramref name="damage"/> and a knockback shove along the
+    /// horizontal <paramref name="awayHorizontal"/> (from the attacker toward the player) at
+    /// <paramref name="knockbackSpeed"/> plus an upward <paramref name="lift"/>. <paramref name="kind"/> decides
+    /// whether a raised guard can turn it. <paramref name="attacker"/> is the mob's display name, which a death
+    /// names in its message. Returns whether the hit landed; a blocked one deals no damage, and the caller bills
+    /// and applies on-hit effects only for a landed one.</summary>
+    bool TakeHit(int damage, HitKind kind, Vector3 awayHorizontal, float knockbackSpeed, float lift,
+        string? attacker = null);
 
     /// <summary>Restores up to <paramref name="amount"/> HP (a conquered tower floor's reward); a target with no
     /// health pool of its own ignores it.</summary>

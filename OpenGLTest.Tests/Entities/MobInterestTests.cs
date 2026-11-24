@@ -24,7 +24,7 @@ public sealed class MobInterestTests
     {
         public Vector3 Eye { get; } = eye;
         public bool IsImmune => false;
-        public void TakeHit(int damage, Vector3 awayHorizontal, float knockbackSpeed, float lift, string? attacker = null) { }
+        public bool TakeHit(int damage, HitKind kind, Vector3 awayHorizontal, float knockbackSpeed, float lift, string? attacker = null) => true;
     }
 
     private static ushort Stone => ContentRegistry.RequireBlock("stone").Id;
