@@ -295,6 +295,9 @@ internal sealed class IntentReplay
         var held = player.Inventory.HeldItem;
         if (NetAttacks.PatternOf(intent.Attack) != (held?.Attack ?? AttackPattern.Punch))
             return false;
+        // A heavy blow needs a blade that has one
+        if (intent.Attack == NetAttackKind.SwordHeavy && held?.Heavy == null)
+            return false;
         if (!player.TryAttack(intent.Attack, held, _state.Elapsed, NetworkConfig.NetAttackSlackSeconds))
             return false;
         switch (intent.Attack)

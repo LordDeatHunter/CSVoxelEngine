@@ -51,6 +51,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public const string Equip = "equip";
     public const string Death = "death";
     public const string Guard = "guard";
+    public const string Heavy = "heavy";
     public const string ShieldGuard = "shield guard";
 
     /// <summary>Every mode, in the order the debugger lists them.</summary>
@@ -58,7 +59,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     [
         Idle, Walk, Run, Sneak, Jump, SprintJump, Land, Swim, SwimIdle, Surface, Fly,
         Punch, HeavyPunch, Slice, SliceBack, Cut, BackCut, Chop, Axe, AxeSplit, Hammer, Throw, Use, Bow, Cast, Hurt, Equip, Death,
-        Guard, ShieldGuard,
+        Guard, ShieldGuard, Heavy,
     ];
 
     /// <summary>Seconds a one-shot rests between the end of one play and the next.</summary>
@@ -100,6 +101,8 @@ public sealed class PlayerPreviewState : IPreviewDriver
     private const float GuardRaiseSeconds = 0.15f;
     private const float GuardHoldSeconds = 1.1f;
     private const float GuardCycleSeconds = 1.6f;
+    // A heavy blow is held up charging this long (a sword's charge plus the tap window), then released
+    private const float HeavyHoldSeconds = 0.8f;
 
     private PlayerModel _model;
     private float _rest;
@@ -170,6 +173,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         Equip => 1.2f,
         Death => DeathFallSeconds + DeathHoldSeconds,
         Guard or ShieldGuard => GuardCycleSeconds,
+        Heavy => HeavyHoldSeconds + PlayerModel.SwordDuration(SwordSwing.Heavy) + 0.1f,
         _ => 2f,
     };
 
@@ -222,6 +226,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         _model.CancelUseCharge();
         _model.DeathFall = 0f;
         _model.SetGuard(0f, offhand: false);
+        _model.CancelSwordCharge();
         Trail.Clear();
     }
 
@@ -297,6 +302,9 @@ public sealed class PlayerPreviewState : IPreviewDriver
                 break;
             case ShieldGuard:
                 Guarding(deltaTime, offhand: true);
+                break;
+            case Heavy:
+                Heaving(deltaTime);
                 break;
             default:
                 _model.Update(deltaTime, 0f);
@@ -448,6 +456,24 @@ public sealed class PlayerPreviewState : IPreviewDriver
             case Hurt: _model.Hurt(1f); break;
             case Equip: _model.NotifyEquip(); break;
         }
+    }
+
+    // A heavy blow as the attack loop drives it: the blade raised and held while it charges, then released to come down.
+    private void Heaving(float dt)
+    {
+        _model.Update(dt, 0f);
+        if (_model.IsChargingSword)
+        {
+            _throwTimer += dt;
+            if (_throwTimer >= HeavyHoldSeconds) _model.ReleaseSwordCharge();
+            return;
+        }
+        if (_model.IsSwordSwinging) return;
+        _rest -= dt;
+        if (_rest > 0f) return;
+        _model.StartSwordCharge();
+        _throwTimer = 0f;
+        _rest = RestFor(RestBetweenPlays);
     }
 
     // A throw: charge up, hold the cocked arm, release.

@@ -32,4 +32,9 @@ public enum SwordSwing : byte
     /// onto the work, lasting <see cref="Config.BloomeryConfig.HammerSwingSeconds"/>; the hit lands as it comes down
     /// (<see cref="LeftClickAction"/>). Not part of the sword's chain either.</summary>
     HammerStrike = 5,
+
+    /// <summary>A sword's charged heavy blow (<see cref="Items.HeavyProfile"/>): the blade held up overhead while it
+    /// charges, then brought straight down onto what is under the aim at the item's damage factor, with a big shove.
+    /// Outside the chain: the chain starts over at the cut after it.</summary>
+    Heavy = 6,
 }

@@ -184,8 +184,8 @@ internal sealed class PlayerPhysics
         // Flying sprints in any direction, backward, sideways and up or down included.
         // Free of stamina while creative or flying; an exhausted body cannot sprint until it has rested
         var staminaFree = camera.IsCreative || camera.IsFlying;
-        // A raised guard walks slowly and never sprints
-        var guarding = camera.Guard?.IsRaised == true && !camera.IsFlying;
+        // A raised guard or a charging heavy blow walks slowly and never sprints
+        var guarding = (camera.Guard?.IsRaised == true || camera.ChargingHeavy) && !camera.IsFlying;
         var sprinting = camera.SprintHeld && (camera.IsFlying || keyboard.IsKeyPressed(Key.W))
                         && (staminaFree || camera.Stamina?.CanSprint != false) && !guarding;
         var moveSpeed = BaseSpeed * (sprinting ? (camera.IsFlying ? FlyBoostMultiplier : SprintMultiplier) : 1f);
@@ -257,7 +257,8 @@ internal sealed class PlayerPhysics
         if (swimming) moveSpeed *= SwimSpeedFactor;
         if (wading) moveSpeed *= PlayerConfig.WadeSpeedFactor;
         if (sneaking) moveSpeed = BaseSpeed * SneakSpeedFactor;
-        if (guarding) moveSpeed *= CombatConfig.GuardMoveFactor;
+        if (guarding)
+            moveSpeed *= camera.ChargingHeavy ? CombatConfig.HeavyChargeMoveFactor : CombatConfig.GuardMoveFactor;
         // Pass-through blocks scale the walk instead of blocking it; flight is noclip.
         // A slowing status effect (frostburn) scales the same way; flight ignores both.
         camera.SetMovementFactor(BlockMoveFactor(camera, chunkManager));

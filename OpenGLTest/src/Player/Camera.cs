@@ -138,6 +138,10 @@ public class Camera : IMobTarget
     /// <summary>The walk and swim speed multiplier from worn gear (1 = none); set once a frame by the local
     /// player. Flight ignores it like every other speed modifier.</summary>
     public float GearMoveFactor { get; internal set; } = 1f;
+
+    /// <summary>Whether a heavy blow is charging (the blade held up overhead): the walk slows and no sprint starts. Set
+    /// once a frame by the attack loop.</summary>
+    public bool ChargingHeavy { get; internal set; }
     /// <summary>Whether worn gear grants the one free air jump per airtime (<see cref="GearAbility.AirJump"/>,
     /// the cloud boots); set once a frame by the local player, like <see cref="GearMoveFactor"/>.</summary>
     public bool GearAirJump { get; internal set; }

@@ -192,7 +192,18 @@ chop takes only the one mob in the punch cone at the highest power (`Combat.Swor
 double shove and the heaviest hit-stop, and each has its own length and impact frame
 (`PlayerModel.SwordDuration`/`SwordImpactProgress`), so the chain paces itself. All three blade
 paths land through one `LeftClickAction.StrikeNearest` (nearest first, line of sight required) and
-`MobStrikes.StrikeMob`, whose shove speed a chop doubles. A mob mid-attack (`Mob.IsMidAttack`: a rigged mob's attack or throw clip is playing) takes the damage but no shove, so a hit never knocks it out of reach of its own swing.
+`MobStrikes.StrikeMob`, whose shove speed a chop doubles. A sword with a `heavy` block (`Item.Heavy`, a `HeavyProfile`:
+charge seconds, damage factor, stamina cost; every sword has one, the two-handed cinder sword the slowest and biggest)
+tells a tap from a hold while its chain is idle (`HeavyCharge`, GL-free): a release inside
+`CombatConfig.HeavyTapSeconds` is an ordinary press, a longer hold raises the blade overhead
+(`PlayerModel.StartSwordCharge`, which holds the `SwordSwing.Heavy` swing at the top of its wind-up,
+`SwordMotion.ChargeHoldProgress`) while the stamina could pay the blow, slowing the walk to
+`HeavyChargeMoveFactor` (`Camera.ChargingHeavy`), and a release once `chargeSeconds` have charged brings it down
+(`SwordCombo.BeginHeavy`, `ReleaseSwordCharge`, stamina paid) on up to `SwordSwings.HeavyTargets` mobs in the punch
+cone at the blade's damage factor (`Combat.SwordDamage`) with the biggest shove and hit-stop; an early release lowers it
+and swings the chain. The chain starts over at the cut after it. A slice blade's `swingSeconds` sets its own swing
+length (`Combat.SliceSeconds`; the daggers swing quicker than the shared `PlayerModel.SliceDuration`), which the
+animation, the server's pacing and `WeaponPace` all read (`HeavyAttackTests`; DevStudio's `heavy` mode). A mob mid-attack (`Mob.IsMidAttack`: a rigged mob's attack or throw clip is playing) takes the damage but no shove, so a hit never knocks it out of reach of its own swing.
 
 A larger slime is pushed less: every shove (a punch, a slice, a grounded player walking into it) is
 divided by its body scale (`SlimeSize.ShoveSpeed`, applied in `Slime.Shove`), while a split child's

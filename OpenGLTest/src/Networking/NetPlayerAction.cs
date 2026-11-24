@@ -22,4 +22,6 @@ public enum NetPlayerAction : byte
     ThrowOffhand = 9,
     /// <summary>A right-click placement or use the left hand took: the jab on the other arm.</summary>
     PunchOffhand = 10,
+    /// <summary>A sword's charged heavy blow coming down (protocol 88).</summary>
+    SwordHeavy = 11,
 }

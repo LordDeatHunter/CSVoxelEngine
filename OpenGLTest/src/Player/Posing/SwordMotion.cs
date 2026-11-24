@@ -130,8 +130,22 @@ internal static class SwordMotion
         SwordSwing.Chop => Chop,
         SwordSwing.AxeChop => AxeChop,
         SwordSwing.AxeSplit => AxeSplit,
+        SwordSwing.Heavy => Heavy,
         _ => Cut,
     };
+
+    // The heavy blow: the chop's straight overhead line, with a deeper drop and lean. Its wind-up is the charge: the
+    // blade rises over it and holds at the top (ChargeHoldProgress) for as long as the charge lasts, then the release
+    // brings it down in one short, hard strike and the body stays folded over the blow for a long beat.
+    private static readonly Shape Heavy = Chop with
+    {
+        Duration = 1.0f, WindupEnd = 0.35f, WindupReach = 0.9f, Impact = 0.45f, StrikeEnd = 0.51f, HoldEnd = 0.75f,
+        ShoulderWindup = 3.05f, LeanWindup = 0.3f, LeanFar = -0.38f, DipDepth = 2.1f,
+    };
+
+    /// <summary>Progress through <paramref name="swing"/> where its wind-up has reached the top: where a charging heavy
+    /// blow holds until it is released.</summary>
+    internal static float ChargeHoldProgress(SwordSwing swing) => Of(swing).WindupEnd;
 
     /// <summary>Seconds one swing of <paramref name="swing"/> lasts.</summary>
     internal static float Duration(SwordSwing swing) => Of(swing).Duration;

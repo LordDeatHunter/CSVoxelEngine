@@ -84,6 +84,16 @@ public sealed class SwordCombo
         Swing = SwordSwing.Cut;
     }
 
+    /// <summary>Starts a charged heavy blow (<see cref="SwordSwing.Heavy"/>) when idle, dropping any buffered press;
+    /// the chain starts over at the cut after it. Returns false while a swing is playing.</summary>
+    public bool BeginHeavy()
+    {
+        if (Active) return false;
+        _queued = false;
+        Begin(SwordSwing.Heavy);
+        return true;
+    }
+
     private void Begin(SwordSwing swing)
     {
         Active = true;

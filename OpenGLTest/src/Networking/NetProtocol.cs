@@ -377,8 +377,10 @@ public static class NetFraming
     /// 86: the <see cref="NetMessage.SpellFx"/> message, the spell visuals the server's simulation made near a
     /// player; an older client would not know the message and an older server would show other players no spell.
     /// 87: the guard (plans/COMBAT.md CB-4): <see cref="NetPlayerFlags.Guarding"/>, which the server now acts on, and the
-    /// blocked-blow count at the end of <see cref="NetMessage.PlayerStatus"/>; an older client's status would be short.</summary>
-    public const int ProtocolVersion = 87;
+    /// blocked-blow count at the end of <see cref="NetMessage.PlayerStatus"/>; an older client's status would be short.
+    /// 88: the heavy blow (plans/COMBAT.md CB-5): <see cref="NetAttackKind.SwordHeavy"/> and
+    /// <see cref="NetPlayerAction.SwordHeavy"/>; an older server would refuse the attack.</summary>
+    public const int ProtocolVersion = 88;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

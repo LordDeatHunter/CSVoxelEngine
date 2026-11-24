@@ -73,6 +73,9 @@ public enum NetAttackKind : byte
     SwordBackCut = 4,
     /// <summary>The sword chain's overhead chop (<see cref="Interaction.SwordSwing.Chop"/>).</summary>
     SwordChop = 5,
+    /// <summary>A sword's charged heavy blow (<see cref="Interaction.SwordSwing.Heavy"/>); only a sword with a heavy
+    /// attack makes it.</summary>
+    SwordHeavy = 6,
 }
 
 /// <summary>

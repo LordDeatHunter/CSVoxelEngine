@@ -75,7 +75,9 @@ public static class ItemFactory
         string? EmissiveMaskPath = null,
         IReadOnlyList<FireParticleKind>? FlightTrail = null,
         bool TwoHanded = false,
-        GuardProfile? Guard = null);
+        GuardProfile? Guard = null,
+        HeavyProfile? Heavy = null,
+        float? SwingSeconds = null);
 
     /// <summary>
     /// Per-item code classes by file name. The factory consults these before the action mapping,

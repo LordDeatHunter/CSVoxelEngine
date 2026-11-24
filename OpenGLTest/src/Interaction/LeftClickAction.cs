@@ -143,6 +143,7 @@ internal sealed class LeftClickAction
     private bool _sliceImpactDone;
     // Sword attack (AttackPattern.Sword): the cut, back cut and chop chain and the same latch.
     private readonly SwordCombo _swordCombo = new();
+    private readonly HeavyCharge _heavyCharge = new();
     private bool _swordImpactDone;
     // Previous frame's left-click state, so the combos can see a fresh press.
     private bool _attackWasPressed;
@@ -301,7 +302,11 @@ internal sealed class LeftClickAction
             return;
         }
         // A raised guard holds the weapon across the body: it neither swings nor mines until it comes down
-        if (Camera.Guard?.IsRaised == true) isHolding = false;
+        if (Camera.Guard?.IsRaised == true)
+        {
+            isHolding = false;
+            DropHeavyCharge();
+        }
         var justPressed = isHolding && !_attackWasPressed;
         _attackWasPressed = isHolding;
         _workCooldown = MathF.Max(0f, _workCooldown - (float)deltaTime);
@@ -334,7 +339,7 @@ internal sealed class LeftClickAction
         if (held is { Attack: AttackPattern.Sword })
         {
             Camera.NotifyPlayerAction();
-            UpdateSword(justPressed, (float)deltaTime, player);
+            UpdateSword(justPressed, isHolding, (float)deltaTime, player);
             StopBreaking();
             return;
         }
@@ -894,7 +899,7 @@ internal sealed class LeftClickAction
     {
         if (justPressed && _sliceCombo.Press())
         {
-            Player.StartSlice(_sliceCombo.Direction);
+            Player.StartSlice(_sliceCombo.Direction, Combat.SliceSeconds(HeldItem()));
             _world.Sounds.Play(SfxLibrary.SwooshGroup);
             _sliceImpactDone = false;
         }
@@ -915,7 +920,7 @@ internal sealed class LeftClickAction
             return;
 
         if (!_sliceCombo.Advance()) return;
-        Player.StartSlice(_sliceCombo.Direction);
+        Player.StartSlice(_sliceCombo.Direction, Combat.SliceSeconds(HeldItem()));
         _world.Sounds.Play(SfxLibrary.SwooshGroup);
         _sliceImpactDone = false;
     }
@@ -928,15 +933,16 @@ internal sealed class LeftClickAction
     /// (<see cref="SwordSwings"/>); a connected client sends the swing to the server instead of
     /// striking anything itself. The swing animation lives in <see cref="PlayerModel"/>.
     /// </summary>
-    private void UpdateSword(bool justPressed, float deltaTime, PlayerContext player)
+    private void UpdateSword(bool justPressed, bool isHolding, float deltaTime, PlayerContext player)
     {
         _swordCombo.Update(deltaTime);
-        if (justPressed && _swordCombo.Press())
+        if (justPressed && (_swordCombo.Active || HeldItem()?.Heavy == null) && _swordCombo.Press())
         {
             Player.StartSword(_swordCombo.Swing);
             _world.Sounds.Play(SfxLibrary.SwooshGroup);
             _swordImpactDone = false;
         }
+        UpdateHeavyCharge(justPressed && !_swordCombo.Active, isHolding, deltaTime, player);
 
         if (!_swordCombo.Active)
             return;
@@ -959,8 +965,58 @@ internal sealed class LeftClickAction
         _swordImpactDone = false;
     }
 
+    /// <summary>
+    /// A blade with a heavy attack tells a tap from a hold while the chain is idle (<see cref="HeavyCharge"/>): a tap
+    /// swings the chain as an ordinary press would; a hold raises the blade (slowing the walk) while the player can pay
+    /// the blow, and a release once it has charged brings the heavy blow down, paid from stamina, while an early release
+    /// lowers it and swings the chain instead.
+    /// </summary>
+    private void UpdateHeavyCharge(bool idlePress, bool isHolding, float deltaTime, PlayerContext player)
+    {
+        var heavy = HeldItem()?.Heavy;
+        if (heavy == null)
+        {
+            DropHeavyCharge();
+            return;
+        }
+        var stamina = Camera.Stamina;
+        var free = Camera.IsCreative || Camera.IsFlying;
+        var canAfford = free || stamina == null || stamina.Current >= heavy.StaminaCost;
+        var step = _heavyCharge.Update(deltaTime, idlePress, isHolding, heavy, canAfford);
+        Camera.ChargingHeavy = _heavyCharge.Charging;
+        switch (step)
+        {
+            case HeavyChargeStep.BeginCharge:
+                Player.StartSwordCharge();
+                break;
+            case HeavyChargeStep.Heavy when stamina?.TrySpend(heavy.StaminaCost, free) != false && _swordCombo.BeginHeavy():
+                Player.ReleaseSwordCharge();
+                _world.Sounds.Play(SfxLibrary.SwooshGroup);
+                _swordImpactDone = false;
+                break;
+            case HeavyChargeStep.Heavy:
+            case HeavyChargeStep.Early:
+            case HeavyChargeStep.Tap:
+                Player.CancelSwordCharge();
+                if (!_swordCombo.Press()) break;
+                Player.StartSword(_swordCombo.Swing);
+                _world.Sounds.Play(SfxLibrary.SwooshGroup);
+                _swordImpactDone = false;
+                break;
+        }
+    }
+
+    private void DropHeavyCharge()
+    {
+        if (!_heavyCharge.Pending) return;
+        _heavyCharge.Reset();
+        Camera.ChargingHeavy = false;
+        Player.CancelSwordCharge();
+    }
+
     private void ResetCombos()
     {
+        DropHeavyCharge();
         _sliceCombo.Reset();
         _sliceImpactDone = false;
         _swordCombo.Reset();

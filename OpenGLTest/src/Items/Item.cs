@@ -170,6 +170,13 @@ public abstract class Item
     /// <summary>How the item guards when raised (JSON <c>guard</c>: a shield, a sword), or null when it does not.</summary>
     public GuardProfile? Guard { get; internal init; }
 
+    /// <summary>A sword's charged heavy attack (JSON <c>heavy</c>), or null when it has none.</summary>
+    public HeavyProfile? Heavy { get; internal init; }
+
+    /// <summary>A slice blade's own swing length (JSON <c>swingSeconds</c>), or null for the shared one
+    /// (<see cref="Interaction.Combat.SliceSeconds"/> resolves it).</summary>
+    public float? SwingSeconds { get; internal init; }
+
     /// <summary>Whether a thrown copy stays stuck where it lands (terrain or a mob) rather than becoming a loose drop.</summary>
     public bool ThrowSticks { get; internal init; }
 
@@ -345,6 +352,8 @@ public abstract class Item
         FlightTrail = spec.FlightTrail ?? [];
         TwoHanded = spec.TwoHanded;
         Guard = spec.Guard;
+        Heavy = spec.Heavy;
+        SwingSeconds = spec.SwingSeconds;
         ThrowSticks = spec.ThrowSticks;
         Rarity = spec.Rarity;
     }

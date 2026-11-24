@@ -18,7 +18,7 @@ public static class WeaponPace
     {
         AttackPattern.Sword => ChainDamage(weapon) / ChainSeconds,
         AttackPattern.Slice => (Combat.SliceDamage(weapon, false) + Combat.SliceDamage(weapon, true))
-                               / (2f * PlayerModel.SliceDuration),
+                               / (2f * Combat.SliceSeconds(weapon)),
         _ => 0f,
     };
 

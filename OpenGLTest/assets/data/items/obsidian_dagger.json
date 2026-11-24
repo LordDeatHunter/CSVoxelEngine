@@ -3,6 +3,7 @@
   "texture": "assets/textures/items/obsidian_dagger.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
   "attack": "slice",
+  "swingSeconds": 0.52,
   "trail": { "color": [190, 120, 255] },
   "entityDamage": 6
 }

@@ -65,7 +65,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       SliceCombo.cs            # the blade's two-phase slice combo: press/queue/advance state
       SwordCombo.cs            # the sword's cut / back cut / chop chain: press/queue/advance state and the
                                #   window after a swing in which the next press continues the chain
-      SwordSwing.cs            # the three sword swings, in chain order
+      SwordSwing.cs            # the three sword swings, in chain order, and the tool swings and the heavy blow outside it
+      HeavyCharge.cs           # GL-free tap-versus-hold rule of a blade's charged heavy blow (tap, charge, heavy, early)
       SwordSwings.cs           # GL-free per-swing rules: the chain's successor, power, targets, cone vs
                                #   hemisphere, shove and hit-stop weight
       WholeBlock.cs            # GL-free: the object a world cell belongs to (multiblock anchor, a two-cell block's lower half), for whatever names the block under the crosshair
@@ -82,6 +83,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       FirestarterItem.cs       # the firestarter's own code class: the worked example of a per-item override
       GrowTreeItem.cs          # grows the tree the targeted cell belongs to by a few pulses (ash on a trunk or a canopy)
       GuardProfile.cs          # how an item guards (JSON guard): stamina per block, raise time, heavy blows, sound
+      HeavyProfile.cs          # a sword's charged heavy blow (JSON heavy): charge time, damage factor, stamina cost
       HealItem.cs              # restores health (a bandage): heals the player the use
                                #   runs for by PlayerConfig.BandageHealAmount
       IgniteItem.cs            # strikes a spark at the aimed block: a dry TNT block primes, a fully built firepit lights

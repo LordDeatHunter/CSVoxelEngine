@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using VoxelEngine.Items;
+using VoxelEngine.Player;
 
 namespace VoxelEngine.Interaction;
 
@@ -67,7 +68,15 @@ public static class Combat
     /// <summary>Damage one sword swing deals to each enemy it hits: the item's <c>entityDamage</c>
     /// scaled by the swing's <see cref="SwordSwings.Power"/>. Rounded to whole hit points.</summary>
     public static int SwordDamage(Item? held, SwordSwing swing, float damageFactor = 1f) =>
-        (int)MathF.Round(Mining.EntityDamage(held) * damageFactor * SwordSwings.Power(swing), MidpointRounding.AwayFromZero);
+        (int)MathF.Round(Mining.EntityDamage(held) * damageFactor * PowerOf(held, swing), MidpointRounding.AwayFromZero);
+
+    // A chain swing's power is the swing's own; the heavy blow's is its blade's damage factor
+    private static float PowerOf(Item? held, SwordSwing swing) =>
+        swing == SwordSwing.Heavy ? held?.Heavy?.DamageFactor ?? 1f : SwordSwings.Power(swing);
+
+    /// <summary>Seconds one slice swing of <paramref name="held"/> lasts: its own <c>swingSeconds</c> (a dagger's quicker
+    /// one), else the shared <see cref="PlayerModel.SliceDuration"/>.</summary>
+    public static float SliceSeconds(Item? held) => held?.SwingSeconds ?? PlayerModel.SliceDuration;
 
     /// <summary>A blow of <paramref name="damage"/> raised by the striker's undead bonus when the target is undead
     /// (rounded, never below the blow); unchanged otherwise.</summary>

@@ -67,6 +67,23 @@ public sealed class ItemDefinition
     /// an item that does not guard. See <see cref="Items.GuardProfile"/>.</summary>
     public GuardDefinition? Guard { get; set; }
 
+    /// <summary>A sword's charged heavy attack (see <see cref="Items.HeavyProfile"/>), or null for none. Only legal on a
+    /// <c>sword</c> item.</summary>
+    public HeavyDefinition? Heavy { get; set; }
+
+    /// <summary>The <c>heavy</c> object: <c>chargeSeconds</c> (0.1..3), <c>damageFactor</c> (1..10) and
+    /// <c>staminaCost</c> (0..the stamina pool), all required.</summary>
+    public sealed class HeavyDefinition
+    {
+        public float? ChargeSeconds { get; set; }
+        public float? DamageFactor { get; set; }
+        public float? StaminaCost { get; set; }
+    }
+
+    /// <summary>Seconds one slice swing of this blade lasts (0.2..2), or null for the shared
+    /// <see cref="Player.PlayerModel.SliceDuration"/>: a dagger swings quicker. Only legal on a <c>slice</c> item.</summary>
+    public float? SwingSeconds { get; set; }
+
     /// <summary>The <c>guard</c> object: <c>staminaPerBlock</c> (required, above 0, at most the stamina pool),
     /// <c>raiseSeconds</c> (0.01..1, default <see cref="CombatConfig.DefaultGuardRaiseSeconds"/>) and
     /// <c>blocksHeavy</c> (default false; a shield turns heavy blows too) and <c>sound</c> (the sound group a block

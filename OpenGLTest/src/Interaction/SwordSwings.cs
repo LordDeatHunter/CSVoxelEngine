@@ -17,7 +17,7 @@ public static class SwordSwings
 
     /// <summary>The swing that follows <paramref name="swing"/> in the chain; the chop wraps back to the cut.</summary>
     public static SwordSwing Next(SwordSwing swing) =>
-        swing == SwordSwing.Chop ? SwordSwing.Cut : (SwordSwing)((byte)swing + 1);
+        swing is SwordSwing.Chop or SwordSwing.Heavy ? SwordSwing.Cut : (SwordSwing)((byte)swing + 1);
 
     /// <summary>The share of the held item's <c>entityDamage</c> the swing deals: the cut in full,
     /// the quicker back cut less, the chop the most.</summary>
@@ -29,20 +29,38 @@ public static class SwordSwings
     };
 
     /// <summary>How many enemies the swing hits at most, nearest first.</summary>
-    public static int MaxTargets(SwordSwing swing) => swing == SwordSwing.Chop ? 1 : SweepTargets;
+    public static int MaxTargets(SwordSwing swing) => swing switch
+    {
+        SwordSwing.Chop => 1,
+        SwordSwing.Heavy => HeavyTargets,
+        _ => SweepTargets,
+    };
+
+    /// <summary>How many enemies the heavy blow's downward cone can crush at once.</summary>
+    public const int HeavyTargets = 2;
 
     /// <summary>Whether the swing reaches only the narrow punch cone under the aim (the chop) rather
     /// than the whole forward hemisphere (the sweeps). See <see cref="Combat.InPunchCone"/> and
     /// <see cref="Combat.InFrontHemisphere"/>.</summary>
-    public static bool IsCone(SwordSwing swing) => swing == SwordSwing.Chop;
+    public static bool IsCone(SwordSwing swing) => swing is SwordSwing.Chop or SwordSwing.Heavy;
 
     /// <summary>What the swing's knockback is, as a multiple of a punch's shove: the chop throws its
     /// target back hardest.</summary>
-    public static float ShoveFactor(SwordSwing swing) => swing == SwordSwing.Chop ? 2f : 1f;
+    public static float ShoveFactor(SwordSwing swing) => swing switch
+    {
+        SwordSwing.Chop => 2f,
+        SwordSwing.Heavy => 2.6f,
+        _ => 1f,
+    };
 
     /// <summary>The weight of the hit-stop a connecting swing asks for (0 a light swing, 1 the
     /// heaviest; see <see cref="Juice.SwingHitStop.SecondsFor"/>): the chop lands like the slowest tool.</summary>
-    public static float HitStopWeight(SwordSwing swing) => swing == SwordSwing.Chop ? 1f : 0.4f;
+    public static float HitStopWeight(SwordSwing swing) => swing switch
+    {
+        SwordSwing.Chop => 1f,
+        SwordSwing.Heavy => 1.4f,
+        _ => 0.4f,
+    };
 
     /// <summary>Every swing, in chain order.</summary>
     public static ReadOnlySpan<SwordSwing> All => [SwordSwing.Cut, SwordSwing.BackCut, SwordSwing.Chop];

@@ -54,6 +54,13 @@ public static class CombatConfig
     /// <summary>The sound group a block plays when its item JSON names none (a metal ring).</summary>
     public const string DefaultGuardSound = "hit_rock";
 
+    /// <summary>Seconds a press on a blade with a heavy attack may be held and still count as a tap (the ordinary
+    /// chain); held longer, the blade rises and the heavy blow starts charging.</summary>
+    public const float HeavyTapSeconds = 0.18f;
+
+    /// <summary>The walk speed factor while a heavy blow is charging (no sprint).</summary>
+    public const float HeavyChargeMoveFactor = 0.5f;
+
     /// <summary>How hard a block jolts the view (<see cref="VoxelEngine.Player.Camera.AddShake"/>).</summary>
     public const float GuardBlockShake = 0.3f;
 }

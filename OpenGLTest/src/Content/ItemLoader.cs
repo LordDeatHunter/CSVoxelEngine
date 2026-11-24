@@ -185,6 +185,8 @@ internal static class ItemLoader
 
             var twoHanded = ParseHands(definition.Hands, path);
             var guard = ParseGuard(definition.Guard, path);
+            var heavy = ParseHeavy(definition.Heavy, attack, path);
+            var swingSeconds = ParseSwingSeconds(definition.SwingSeconds, attack, path);
 
             types[id] = ItemFactory.Create(name, new ItemFactory.ItemSpec(
                 id, definition.Name ?? name, definition.Texture,
@@ -225,7 +227,9 @@ internal static class ItemLoader
                 EmissiveMaskPath: emissiveMask,
                 FlightTrail: ParseFlightTrail(definition.FlightTrail, path),
                 TwoHanded: twoHanded,
-                Guard: guard));
+                Guard: guard,
+                Heavy: heavy,
+                SwingSeconds: swingSeconds));
         }
 
         ItemRegistry.Publish(types, new Dictionary<string, ushort>(ContentRegistry.ItemIds, StringComparer.Ordinal));
@@ -258,6 +262,35 @@ internal static class ItemLoader
                 $"Item '{path}' has guard.raiseSeconds {guard.RaiseSeconds}; expected 0.01..1.");
         var sound = string.IsNullOrWhiteSpace(guard.Sound) ? CombatConfig.DefaultGuardSound : guard.Sound.Trim();
         return new GuardProfile(cost, raise, guard.BlocksHeavy, sound);
+    }
+
+    /// <summary>A sword's <c>heavy</c> object as a <see cref="HeavyProfile"/>, or null when it names none. A heavy
+    /// attack on anything but a sword, or a value missing or out of range, refuses the item.</summary>
+    internal static HeavyProfile? ParseHeavy(ItemDefinition.HeavyDefinition? heavy, AttackPattern attack, string path)
+    {
+        if (heavy == null) return null;
+        if (attack != AttackPattern.Sword)
+            throw new InvalidOperationException($"Item '{path}' has a heavy attack but is not a sword.");
+        if (heavy.ChargeSeconds is not { } charge || !(charge >= 0.1f && charge <= 3f))
+            throw new InvalidOperationException($"Item '{path}' has heavy.chargeSeconds {heavy.ChargeSeconds}; expected 0.1..3.");
+        if (heavy.DamageFactor is not { } factor || !(factor >= 1f && factor <= 10f))
+            throw new InvalidOperationException($"Item '{path}' has heavy.damageFactor {heavy.DamageFactor}; expected 1..10.");
+        if (heavy.StaminaCost is not { } cost || !(cost >= 0f && cost <= CombatConfig.StaminaMax))
+            throw new InvalidOperationException(
+                $"Item '{path}' has heavy.staminaCost {heavy.StaminaCost}; expected 0..{CombatConfig.StaminaMax}.");
+        return new HeavyProfile(charge, factor, cost);
+    }
+
+    /// <summary>A slice blade's <c>swingSeconds</c>, or null when it names none. On anything but a slice item, or outside
+    /// 0.2..2 seconds, it refuses the item.</summary>
+    internal static float? ParseSwingSeconds(float? seconds, AttackPattern attack, string path)
+    {
+        if (seconds == null) return null;
+        if (attack != AttackPattern.Slice)
+            throw new InvalidOperationException($"Item '{path}' has swingSeconds but does not slice.");
+        if (!(seconds >= 0.2f && seconds <= 2f))
+            throw new InvalidOperationException($"Item '{path}' has swingSeconds {seconds}; expected 0.2..2.");
+        return seconds;
     }
 
     internal static IReadOnlyList<FireParticleKind>? ParseFlightTrail(string[]? names, string path)

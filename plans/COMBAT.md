@@ -12,14 +12,12 @@ Last updated 2026-11-24.
 
 ## In progress
 
-- [~] **`CB-5` Charged heavy attack, faster daggers** - P1, M.
-  Holding a sword charges an overhead heavy strike. The dagger swing length comes from the item.
+- [~] **`CB-6` Champions** - P1, M.
+  Elites are renamed to champions. Every champion is bigger, with more health and damage, and may roll a trait.
+  Every hostile can be one except bosses.
 
 ## Open
 
-- [ ] **`CB-6` Champions** - P1, M.
-  Elites are renamed to champions. Every champion is bigger, with more health and damage, and may roll a trait.
-  Every hostile can be one except bosses.
 - [ ] **`CB-7` Skeleton warrior shield and guard AI** - P1, M.
   A shared, GL-free `MobGuard` core gives readable, punishable guards.
 - [ ] **`CB-8` Skeleton King rework** - P1, L.
@@ -42,6 +40,7 @@ Last updated 2026-11-24.
 - Stamina is simulated by the side that moves the body (singleplayer, and a client for its own player) and never
   sent. The server never sees it: a client reports a guard only while it could pay a block, and pays for each block the
   server counts back to it (`PlayerStatus.GuardBlocks`). A heavy attack (`CB-5`) can follow the same pattern.
+- Remote players see a heavy blow only once it comes down (the charge pose is not sent).
 - A blocked blow does not yet make the attacker recoil (the hit has no mob reference); `CB-7`'s mob guard can add it.
 - Mob hits carry a `HitKind` (`Entities/HitKind.cs`), and `IMobTarget.TakeHit` returns whether the hit landed.
   Managers bill damage and apply on-hit effects only for a landed hit.

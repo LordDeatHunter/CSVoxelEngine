@@ -463,7 +463,8 @@ empty. Then, by kind:
 - **Throw** — `World.ThrowFor` launches the selected throwable at the intent's charge from the eye.
 - **Attack** — a swing needs the weapon that makes it in hand (`NetAttacks.PatternOf`: a slice a
   slicing blade, a sword swing a sword, a punch anything else), each at most once per its pace
-  (`ServerPlayer.TryAttack`, `AttackPacing`: the held item's hit gap, `PlayerModel.SliceDuration`,
+  (`ServerPlayer.TryAttack`, `AttackPacing`: the held item's hit gap, its slice length (`Combat.SliceSeconds`),
+  for a heavy blow (`NetAttackKind.SwordHeavy`, refused from a blade without one, protocol 88) its charge time,
   or for a sword swing the length of the swing before it, `PlayerModel.SwordDuration` of the
   player's last attack, less `NetAttackSlackSeconds`); `World.PunchFor`/`SliceFor`/`SwordFor` find
   the targets among the server's mobs from the intent's eye and aim with the `Combat` rules.

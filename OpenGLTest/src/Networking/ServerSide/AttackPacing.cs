@@ -20,7 +20,10 @@ public static class AttackPacing
     public static float MinGapSeconds(NetAttackKind previous, NetAttackKind next, Item? held, float speedFactor = 1f)
     {
         if (next == NetAttackKind.Punch) return Mining.PunchGapSeconds(held, 1f, speedFactor);
-        if (!NetAttacks.IsSword(next)) return PlayerModel.SliceDuration;
+        if (!NetAttacks.IsSword(next)) return Combat.SliceSeconds(held);
+        // A heavy blow is charged first, at least its charge time after whatever came before
+        if (next == NetAttackKind.SwordHeavy)
+            return held?.Heavy?.ChargeSeconds ?? float.PositiveInfinity;
         // A sword swing starts when the swing before it in the chain has finished: the previous attack's own
         // length when that was a sword swing, and the shortest swing's when the last attack was something else
         // (a punch or a slice with another item in hand), which no chain can beat.

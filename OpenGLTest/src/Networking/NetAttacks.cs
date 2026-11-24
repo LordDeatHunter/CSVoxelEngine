@@ -13,13 +13,14 @@ namespace VoxelEngine.Networking;
 public static class NetAttacks
 {
     /// <summary>The last kind a reader accepts; anything past it is unknown.</summary>
-    public const NetAttackKind Last = NetAttackKind.SwordChop;
+    public const NetAttackKind Last = NetAttackKind.SwordHeavy;
 
     /// <summary>The attack pattern a held item must declare for a swing of <paramref name="kind"/> to be legal.</summary>
     public static AttackPattern PatternOf(NetAttackKind kind) => kind switch
     {
         NetAttackKind.Slice or NetAttackKind.SliceReturn => AttackPattern.Slice,
-        NetAttackKind.SwordCut or NetAttackKind.SwordBackCut or NetAttackKind.SwordChop => AttackPattern.Sword,
+        NetAttackKind.SwordCut or NetAttackKind.SwordBackCut or NetAttackKind.SwordChop
+            or NetAttackKind.SwordHeavy => AttackPattern.Sword,
         _ => AttackPattern.Punch,
     };
 
@@ -31,6 +32,7 @@ public static class NetAttacks
     {
         SwordSwing.BackCut => NetAttackKind.SwordBackCut,
         SwordSwing.Chop => NetAttackKind.SwordChop,
+        SwordSwing.Heavy => NetAttackKind.SwordHeavy,
         _ => NetAttackKind.SwordCut,
     };
 
@@ -40,6 +42,7 @@ public static class NetAttacks
         NetAttackKind.SwordCut => SwordSwing.Cut,
         NetAttackKind.SwordBackCut => SwordSwing.BackCut,
         NetAttackKind.SwordChop => SwordSwing.Chop,
+        NetAttackKind.SwordHeavy => SwordSwing.Heavy,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "not a sword swing"),
     };
 
@@ -51,6 +54,7 @@ public static class NetAttacks
         NetAttackKind.SwordCut => NetPlayerAction.SwordCut,
         NetAttackKind.SwordBackCut => NetPlayerAction.SwordBackCut,
         NetAttackKind.SwordChop => NetPlayerAction.SwordChop,
+        NetAttackKind.SwordHeavy => NetPlayerAction.SwordHeavy,
         _ => NetPlayerAction.Punch,
     };
 }

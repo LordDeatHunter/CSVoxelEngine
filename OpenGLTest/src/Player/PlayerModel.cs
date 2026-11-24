@@ -95,6 +95,8 @@ public class PlayerModel
     private SwordSwing _swordSwing;
     // Seconds the swing in progress lasts: its own length, or an axe chop's, set to the axe's hit pace
     private float _swordSeconds = 1f;
+    private bool _swordCharging;
+    private float _sliceSeconds = SliceDuration;
     // The pose the timed use in progress (or the last one) holds, and a bow's release: the charge it was
     // let go at and its progress (1 = no release playing)
     private UsePose _usePose;
@@ -551,9 +553,12 @@ public class PlayerModel
             _mineT = _mineStop.Advance(_mineT, deltaTime, _mineSpeed / MineDuration, PunchPose.PunchStrikeEnd);
 
         if (_sliceT < 1f)
-            _sliceT = _sliceStop.Advance(_sliceT, deltaTime, 1f / SliceDuration, SliceImpactProgress);
+            _sliceT = _sliceStop.Advance(_sliceT, deltaTime, 1f / _sliceSeconds, SliceImpactProgress);
 
-        if (_swordT < 1f)
+        // A charging heavy blow rises through its wind-up and holds at the top until it is released
+        if (_swordCharging)
+            _swordT = MathF.Min(_swordT + deltaTime / _swordSeconds, SwordMotion.ChargeHoldProgress(_swordSwing));
+        else if (_swordT < 1f)
             _swordT = _swordStop.Advance(_swordT, deltaTime, 1f / _swordSeconds, SwordImpactProgress(_swordSwing));
 
         if (_throwT < 1f)
@@ -585,9 +590,10 @@ public class PlayerModel
     /// left-to-right return. The arm's sweep and lift and the blade roll ride
     /// <see cref="SliceProgress"/>.
     /// </summary>
-    public void StartSlice(int direction)
+    public void StartSlice(int direction, float seconds = SliceDuration)
     {
         _actionOffhand = false;
+        _sliceSeconds = MathF.Max(seconds, 0.05f);
         _sliceDir = direction;
         _sliceT = 0f;
         _sliceStop.Reset();
@@ -605,8 +611,32 @@ public class PlayerModel
         _swordSwing = swing;
         _swordSeconds = SwordDuration(swing);
         _swordT = 0f;
+        _swordCharging = false;
         _swordStop.Reset();
         _sliceT = 1f;
+    }
+
+    /// <summary>Raises the blade for a heavy blow (<see cref="SwordSwing.Heavy"/>): it rises through the blow's wind-up
+    /// and holds overhead until <see cref="ReleaseSwordCharge"/> brings it down or <see cref="CancelSwordCharge"/>
+    /// lowers it.</summary>
+    public void StartSwordCharge()
+    {
+        StartSword(SwordSwing.Heavy);
+        _swordCharging = true;
+    }
+
+    /// <summary>Whether a heavy blow is held up, charging.</summary>
+    public bool IsChargingSword => _swordCharging;
+
+    /// <summary>Brings a charging heavy blow down: the swing plays on from the top of its wind-up.</summary>
+    public void ReleaseSwordCharge() => _swordCharging = false;
+
+    /// <summary>Drops a charging heavy blow without striking (an early release, the item switched away).</summary>
+    public void CancelSwordCharge()
+    {
+        if (!_swordCharging) return;
+        _swordCharging = false;
+        _swordT = 1f;
     }
 
     /// <summary>

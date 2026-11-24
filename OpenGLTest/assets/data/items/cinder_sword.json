@@ -5,6 +5,7 @@
   "attack": "sword",
   "hands": 2,
   "guard": { "staminaPerBlock": 22, "raiseSeconds": 0.15 },
+  "heavy": { "chargeSeconds": 0.85, "damageFactor": 2.8, "staminaCost": 20 },
   "trail": { "color": [255, 110, 30] },
   "entityDamage": 30,
   "onHit": { "trigger": "on_hit", "effect": "burning" }
