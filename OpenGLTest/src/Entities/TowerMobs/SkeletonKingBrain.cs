@@ -3,28 +3,41 @@ using System;
 namespace VoxelEngine.Entities.TowerMobs;
 
 /// <summary>
-/// The Skeleton King's decisions, GL-free: its phase by health share (phase 1 slams and volleys, phase 2 adds
-/// summon waves and the bone eruption, phase 3 enrages with shorter cooldowns, a faster walk and the bone rain), its attack cooldowns and which attack
-/// it picks by range, sight and cooldown. Entering a new phase owes exactly one summon, taken before anything else;
-/// the first health observation is silent, so a king restored from a save at low health sets its phase without
-/// summoning. The phase only rises until <see cref="Reset"/> (a king that heals back to full). The roll source is
-/// injected, so a test can drive the summon chance.
+/// The Skeleton King's decisions, GL-free (plans/COMBAT.md CB-8): its phase by health share (phase 1 bludgeons and
+/// volleys; phase 2 adds summon waves, the bone eruption, the grave charge and the bone cage; phase 3, the second form,
+/// opens with a roar and adds the bone rain and the whirlwind, with shorter cooldowns and a faster walk), its attack
+/// cooldowns, and a weighted pick among the attacks its range, sight and cooldowns allow, so the fight never settles
+/// into one move: the last attack weighs less (<see cref="MobConfig.SkeletonKingRepeatWeightFactor"/>) and none runs
+/// three times in a row. Entering a phase owes one summon (and entering phase 3 a roar first), taken before anything
+/// else; the first health observation is silent, so a king restored from a save at low health sets its phase without
+/// either. The phase only rises until <see cref="Reset"/> (a king that heals back to full). The roll source is
+/// injected, so a test can drive every pick.
 /// </summary>
-/// <param name="roll">A uniform roll in 0..1, read for the summon chance.</param>
-public sealed class SkeletonKingBrain(Func<float> roll)
+public sealed class SkeletonKingBrain
 {
-    private float _slamCooldown;
-    private float _volleyCooldown = MobConfig.SkeletonKingFirstVolleyDelaySeconds;
-    private float _summonCooldown = MobConfig.SkeletonKingSummonCooldownSeconds;
-    private float _eruptionCooldown;
-    private float _rainCooldown;
+    private readonly Func<float> _roll;
+    private readonly float[] _cooldowns = new float[AttackCount];
     private bool _observed;
     private bool _summonOwed;
+    private bool _roarOwed;
+    private SkeletonKingAttack _last = SkeletonKingAttack.None;
+    private int _repeats;
+
+    // One cooldown and one weight slot per attack, None included
+    private const int AttackCount = (int)SkeletonKingAttack.Roar + 1;
+
+    /// <summary>A fresh brain (see <see cref="Reset"/>).</summary>
+    /// <param name="roll">A uniform roll in 0..1, read for the weighted pick.</param>
+    public SkeletonKingBrain(Func<float> roll)
+    {
+        _roll = roll;
+        Reset();
+    }
 
     /// <summary>The fight's phase, 1..3.</summary>
     public int Phase { get; private set; } = 1;
 
-    /// <summary>Whether the king is enraged (phase 3).</summary>
+    /// <summary>Whether the king is in its second form (phase 3).</summary>
     public bool IsEnraged => Phase >= 3;
 
     /// <summary>The factor every chosen attack's cooldown is multiplied by: shorter while enraged.</summary>
@@ -32,6 +45,9 @@ public sealed class SkeletonKingBrain(Func<float> roll)
 
     /// <summary>The factor on the king's walk: faster while enraged.</summary>
     public float SpeedFactor => IsEnraged ? MobConfig.SkeletonKingEnrageSpeedFactor : 1f;
+
+    /// <summary>The attack picked last (<see cref="SkeletonKingAttack.None"/> before the first).</summary>
+    public SkeletonKingAttack Last => _last;
 
     /// <summary>The phase a health share (0..1) puts the king in.</summary>
     public static int PhaseOf(float healthShare) =>
@@ -41,15 +57,20 @@ public sealed class SkeletonKingBrain(Func<float> roll)
 
     /// <summary>
     /// Takes the king's current health share: the phase rises to the one it names (never falls); a rise after the
-    /// first observation owes one summon, while the first observation only sets the phase.
+    /// first observation owes one summon, and the rise into phase 3 a roar as well, while the first observation only
+    /// sets the phase.
     /// </summary>
     public void Observe(float healthShare)
     {
         var phase = PhaseOf(healthShare);
         if (phase > Phase)
         {
+            if (_observed)
+            {
+                _summonOwed = true;
+                if (phase >= 3) _roarOwed = true;
+            }
             Phase = phase;
-            if (_observed) _summonOwed = true;
         }
 
         _observed = true;
@@ -58,82 +79,138 @@ public sealed class SkeletonKingBrain(Func<float> roll)
     /// <summary>Counts the attack cooldowns down by <paramref name="dt"/> seconds.</summary>
     public void Tick(float dt)
     {
-        _slamCooldown = MathF.Max(0f, _slamCooldown - dt);
-        _volleyCooldown = MathF.Max(0f, _volleyCooldown - dt);
-        _summonCooldown = MathF.Max(0f, _summonCooldown - dt);
-        _eruptionCooldown = MathF.Max(0f, _eruptionCooldown - dt);
-        _rainCooldown = MathF.Max(0f, _rainCooldown - dt);
+        for (var i = 0; i < _cooldowns.Length; i++)
+            _cooldowns[i] = MathF.Max(0f, _cooldowns[i] - dt);
     }
 
     /// <summary>
-    /// Picks one attack, first match wins: an owed summon (phase 2 on); a slam with a target in reach and the slam
-    /// ready; a rolled summon from phase 2 with its cooldown over; the bone rain in phase 3 with its cooldown over; the
-    /// bone eruption from phase 2 at a target inside its band, on the ground; a volley at a seen target inside the
-    /// volley band while standing on the ground; else none. The chosen attack's cooldown restarts, scaled by
-    /// <see cref="CooldownScale"/>.
+    /// Picks one attack: an owed roar, then an owed summon; otherwise a weighted pick among every attack the moment
+    /// allows (<see cref="Eligible"/>), the last one down-weighted and a third in a row ruled out. The chosen attack's
+    /// cooldown restarts, scaled by <see cref="CooldownScale"/>. None when nothing is allowed.
     /// </summary>
     /// <param name="distance">The horizontal distance to the target.</param>
-    /// <param name="inSlamReach">Whether the target is in slam reach.</param>
+    /// <param name="inSlamReach">Whether the target is in bludgeon reach.</param>
     /// <param name="seesTarget">Whether the line to the target's chest is clear.</param>
     /// <param name="grounded">Whether the king stands on the ground.</param>
     public SkeletonKingAttack Choose(float distance, bool inSlamReach, bool seesTarget, bool grounded)
     {
+        if (_roarOwed)
+        {
+            _roarOwed = false;
+            return Pick(SkeletonKingAttack.Roar);
+        }
         if (_summonOwed && Phase >= 2)
         {
             _summonOwed = false;
-            _summonCooldown = MobConfig.SkeletonKingSummonCooldownSeconds * CooldownScale;
-            return SkeletonKingAttack.Summon;
+            return Pick(SkeletonKingAttack.Summon);
         }
 
-        if (inSlamReach && _slamCooldown <= 0f)
+        Span<float> weights = stackalloc float[AttackCount];
+        var total = 0f;
+        for (var i = 1; i < AttackCount; i++)
         {
-            _slamCooldown = MobConfig.SkeletonKingSlamCooldownSeconds * CooldownScale;
-            return SkeletonKingAttack.Slam;
+            var attack = (SkeletonKingAttack)i;
+            if (attack == SkeletonKingAttack.Roar || _cooldowns[i] > 0f) continue;
+            if (!Eligible(attack, Phase, distance, inSlamReach, seesTarget, grounded)) continue;
+            var weight = WeightOf(attack);
+            if (attack == _last) weight = _repeats >= 1 ? 0f : weight * MobConfig.SkeletonKingRepeatWeightFactor;
+            weights[i] = weight;
+            total += weight;
         }
+        if (total <= 0f) return SkeletonKingAttack.None;
 
-        if (Phase >= 2 && _summonCooldown <= 0f && roll() < MobConfig.SkeletonKingSummonChance)
+        var pick = _roll() * total;
+        for (var i = 1; i < AttackCount; i++)
         {
-            _summonCooldown = MobConfig.SkeletonKingSummonCooldownSeconds * CooldownScale;
-            return SkeletonKingAttack.Summon;
+            if (weights[i] <= 0f) continue;
+            pick -= weights[i];
+            if (pick < 0f) return Pick((SkeletonKingAttack)i);
         }
-
-        if (Phase >= 3 && _rainCooldown <= 0f)
-        {
-            _rainCooldown = MobConfig.SkeletonKingRainCooldownSeconds * CooldownScale;
-            return SkeletonKingAttack.Rain;
-        }
-
-        var inEruptionBand = distance >= MobConfig.SkeletonKingEruptionMinRange
-                             && distance <= MobConfig.SkeletonKingEruptionMaxRange;
-        if (Phase >= 2 && inEruptionBand && grounded && _eruptionCooldown <= 0f)
-        {
-            _eruptionCooldown = MobConfig.SkeletonKingEruptionCooldownSeconds * CooldownScale;
-            return SkeletonKingAttack.Eruption;
-        }
-
-        var inBand = distance >= MobConfig.SkeletonKingVolleyMinRange && distance <= MobConfig.SkeletonKingVolleyMaxRange;
-        if (inBand && seesTarget && grounded && _volleyCooldown <= 0f)
-        {
-            _volleyCooldown = MobConfig.SkeletonKingVolleyCooldownSeconds * CooldownScale;
-            return SkeletonKingAttack.Volley;
-        }
-
+        // A roll of exactly 1: the last weighted attack
+        for (var i = AttackCount - 1; i > 0; i--)
+            if (weights[i] > 0f) return Pick((SkeletonKingAttack)i);
         return SkeletonKingAttack.None;
     }
 
-    /// <summary>Starts over: phase 1, fresh cooldowns, nothing owed, and the next observation is silent again.</summary>
+    /// <summary>
+    /// Whether <paramref name="attack"/> may be picked in <paramref name="phase"/> at this range: the bludgeon with the
+    /// target in reach; the volley at a seen target in its band from the ground; from phase 2 the summon, the eruption and
+    /// the cage in their bands and the charge in its band from the ground; from phase 3 the rain anywhere and the whirlwind
+    /// with the target close. The roar is never picked, only owed.
+    /// </summary>
+    public static bool Eligible(SkeletonKingAttack attack, int phase, float distance, bool inSlamReach, bool seesTarget,
+        bool grounded) => attack switch
+    {
+        SkeletonKingAttack.Slam => inSlamReach,
+        SkeletonKingAttack.Volley => seesTarget && grounded && InBand(distance, MobConfig.SkeletonKingVolleyMinRange,
+            MobConfig.SkeletonKingVolleyMaxRange),
+        SkeletonKingAttack.Summon => phase >= 2,
+        SkeletonKingAttack.Eruption => phase >= 2 && grounded
+                                       && InBand(distance, MobConfig.SkeletonKingEruptionMinRange,
+                                           MobConfig.SkeletonKingEruptionMaxRange),
+        SkeletonKingAttack.Charge => phase >= 2 && grounded && seesTarget
+                                     && InBand(distance, MobConfig.SkeletonKingChargeMinRange,
+                                         MobConfig.SkeletonKingChargeMaxRange),
+        SkeletonKingAttack.Cage => phase >= 2 && InBand(distance, MobConfig.SkeletonKingCageMinRange,
+            MobConfig.SkeletonKingCageMaxRange),
+        SkeletonKingAttack.Rain => phase >= 3,
+        SkeletonKingAttack.Whirl => phase >= 3 && distance <= MobConfig.SkeletonKingWhirlTriggerReach,
+        _ => false,
+    };
+
+    /// <summary>How likely <paramref name="attack"/> is against the others the moment allows.</summary>
+    public static float WeightOf(SkeletonKingAttack attack) => attack switch
+    {
+        SkeletonKingAttack.Slam => MobConfig.SkeletonKingSlamWeight,
+        SkeletonKingAttack.Volley => MobConfig.SkeletonKingVolleyWeight,
+        SkeletonKingAttack.Summon => MobConfig.SkeletonKingSummonWeight,
+        SkeletonKingAttack.Eruption => MobConfig.SkeletonKingEruptionWeight,
+        SkeletonKingAttack.Charge => MobConfig.SkeletonKingChargeWeight,
+        SkeletonKingAttack.Cage => MobConfig.SkeletonKingCageWeight,
+        SkeletonKingAttack.Rain => MobConfig.SkeletonKingRainWeight,
+        SkeletonKingAttack.Whirl => MobConfig.SkeletonKingWhirlWeight,
+        _ => 0f,
+    };
+
+    /// <summary>The cooldown <paramref name="attack"/> restarts when picked, before <see cref="CooldownScale"/>.</summary>
+    public static float CooldownOf(SkeletonKingAttack attack) => attack switch
+    {
+        SkeletonKingAttack.Slam => MobConfig.SkeletonKingSlamCooldownSeconds,
+        SkeletonKingAttack.Volley => MobConfig.SkeletonKingVolleyCooldownSeconds,
+        SkeletonKingAttack.Summon => MobConfig.SkeletonKingSummonCooldownSeconds,
+        SkeletonKingAttack.Eruption => MobConfig.SkeletonKingEruptionCooldownSeconds,
+        SkeletonKingAttack.Charge => MobConfig.SkeletonKingChargeCooldownSeconds,
+        SkeletonKingAttack.Cage => MobConfig.SkeletonKingCageCooldownSeconds,
+        SkeletonKingAttack.Rain => MobConfig.SkeletonKingRainCooldownSeconds,
+        SkeletonKingAttack.Whirl => MobConfig.SkeletonKingWhirlCooldownSeconds,
+        _ => 0f,
+    };
+
+    private static bool InBand(float distance, float min, float max) => distance >= min && distance <= max;
+
+    // Restarts the attack's cooldown and remembers it for the repeat rule
+    private SkeletonKingAttack Pick(SkeletonKingAttack attack)
+    {
+        _cooldowns[(int)attack] = CooldownOf(attack) * CooldownScale;
+        _repeats = attack == _last ? _repeats + 1 : 0;
+        _last = attack;
+        return attack;
+    }
+
+    /// <summary>A fresh fight: phase 1, the first volley a beat away, nothing owed or remembered.</summary>
     public void Reset()
     {
         Phase = 1;
-        _slamCooldown = 0f;
-        _volleyCooldown = MobConfig.SkeletonKingFirstVolleyDelaySeconds;
-        _summonCooldown = MobConfig.SkeletonKingSummonCooldownSeconds;
-        _eruptionCooldown = 0f;
-        _rainCooldown = 0f;
+        Array.Clear(_cooldowns);
+        _cooldowns[(int)SkeletonKingAttack.Volley] = MobConfig.SkeletonKingFirstVolleyDelaySeconds;
+        _cooldowns[(int)SkeletonKingAttack.Summon] = MobConfig.SkeletonKingSummonCooldownSeconds;
         _observed = false;
         _summonOwed = false;
+        _roarOwed = false;
+        _last = SkeletonKingAttack.None;
+        _repeats = 0;
     }
 
-    /// <summary>Sets the phase a server reported (a client's mirror, which never observes), clamped to 1..3.</summary>
+    /// <summary>A client's mirror takes the server's phase.</summary>
     public void SetPhase(int phase) => Phase = Math.Clamp(phase, 1, 3);
 }

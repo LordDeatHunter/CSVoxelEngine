@@ -30,8 +30,20 @@ internal sealed class StubTarget(Vector3 eye) : IMobTarget
     /// <summary>The damage every hit that landed on this target dealt, summed.</summary>
     public int DamageTaken { get; private set; }
 
+    /// <summary>The kind of blow it blocks, as a raised shield would (none unless a test sets it): such a hit deals
+    /// nothing and reports that it did not land.</summary>
+    public HitKind? Blocks { get; set; }
+
+    /// <summary>How many hits it blocked.</summary>
+    public int Blocked { get; private set; }
+
     public bool TakeHit(int damage, HitKind kind, Vector3 awayHorizontal, float knockbackSpeed, float lift, string? attacker = null)
     {
+        if (Blocks == kind)
+        {
+            Blocked++;
+            return false;
+        }
         DamageTaken += damage;
         return true;
     }

@@ -32,23 +32,18 @@ public sealed class SkeletonKingMechanicsTests
     [Fact]
     public void TheEruptionComesFromPhaseTwoAndTheRainInPhaseThree()
     {
-        var brain = new SkeletonKingBrain(() => 1f);
-        brain.Observe(Phase1);
-        Rest(brain);
-        Assert.NotEqual(SkeletonKingAttack.Eruption,
-            brain.Choose(InEruptionBand, inSlamReach: false, seesTarget: false, grounded: true));
+        Assert.False(SkeletonKingBrain.Eligible(SkeletonKingAttack.Eruption, 1, InEruptionBand, false, false, true));
+        Assert.True(SkeletonKingBrain.Eligible(SkeletonKingAttack.Eruption, 2, InEruptionBand, false, false, true));
+        Assert.False(SkeletonKingBrain.Eligible(SkeletonKingAttack.Rain, 2, InEruptionBand, false, false, true));
+        Assert.True(SkeletonKingBrain.Eligible(SkeletonKingAttack.Rain, 3, InEruptionBand, false, false, true));
 
+        // A picked eruption waits for its cooldown
+        var brain = new SkeletonKingBrain(() => 0f);
         brain.Observe(Phase2);
-        Assert.Equal(SkeletonKingAttack.Summon, brain.Choose(InEruptionBand, false, false, true));
-        Assert.Equal(SkeletonKingAttack.Eruption, brain.Choose(InEruptionBand, false, false, true));
-        // Not again until its cooldown has run
-        Assert.NotEqual(SkeletonKingAttack.Eruption, brain.Choose(InEruptionBand, false, false, true));
-        Assert.NotEqual(SkeletonKingAttack.Rain, brain.Choose(InEruptionBand, false, false, true));
-
-        brain.Observe(Phase3);
         Rest(brain);
-        Assert.Equal(SkeletonKingAttack.Summon, brain.Choose(InEruptionBand, false, false, true));
-        Assert.Equal(SkeletonKingAttack.Rain, brain.Choose(InEruptionBand, false, false, true));
+        var picked = new System.Collections.Generic.List<SkeletonKingAttack>();
+        for (var i = 0; i < 6; i++) picked.Add(brain.Choose(InEruptionBand, false, false, true));
+        Assert.True(picked.FindAll(a => a == SkeletonKingAttack.Eruption).Count <= 1);
     }
 
     [Fact]

@@ -155,19 +155,19 @@ def king_clips():
     walk.rot("ArmL", cycle(t, [24, 2, -24, -2, 24], lambda x: v(x, 0, -5)))
     walk.rot("LegR", cycle(t, [22, 2, -22, -2, 22], lambda x: v(x)))
     walk.rot("LegL", cycle(t, [-22, -2, 22, 2, -22], lambda x: v(x)))
-    slam = Clip("slam", 1.0, "once", 3)
+    slam = Clip("slam", 1.3, "once", 3)
     # The club heaved up overhead (it stands behind the crown), a held beat, then smashed down in front at
-    # the impact (0.55 s) with the whole body folding after it, a rest at the bottom and a slow heave back.
-    slam.pos("Torso", [(0, v()), (0.3, v(0, 1.0)), (0.45, v(0, 1.2)), (0.55, v(0, -2.6)), (0.72, v(0, -2.2)), (1.0, v())])
-    slam.rot("Torso", [(0, v(3, 0, 0)), (0.3, v(-14, 8, 0)), (0.45, v(-18, 10, 0)), (0.55, v(26, -4, 0)),
-                       (0.72, v(24, -4, 0)), (1.0, v(3, 0, 0))])
-    slam.rot("Head", [(0, v()), (0.3, v(-8, -6, 0)), (0.55, v(-16, 0, 0)), (0.72, v(-14, 0, 0)), (1.0, v())])
-    slam.rot("ArmR", [(0, v(-6, 0, 4)), (0.3, v(-168, 0, -6)), (0.45, v(-176, 0, -8)), (0.55, v(-52, 0, -4)),
-                      (0.72, v(-46, 0, -4)), (1.0, v(-6, 0, 4))])
-    slam.rot("ArmL", [(0, v(-4, 0, -4)), (0.3, v(-30, 0, -24)), (0.55, v(-10, 0, -10)), (1.0, v(-4, 0, -4))])
-    slam.rot("LegR", [(0, v()), (0.3, v(-6)), (0.55, v(18)), (0.72, v(14)), (1.0, v())])
-    slam.rot("LegL", [(0, v()), (0.3, v(8)), (0.55, v(-10)), (0.72, v(-8)), (1.0, v())])
-    slam.event(0.55, "impact")
+    # the impact (0.85 s, a long tell) with the whole body folding after it, a rest at the bottom and a slow heave back.
+    slam.pos("Torso", [(0, v()), (0.46, v(0, 1.0)), (0.7, v(0, 1.2)), (0.85, v(0, -2.6)), (1.02, v(0, -2.2)), (1.3, v())])
+    slam.rot("Torso", [(0, v(3, 0, 0)), (0.46, v(-14, 8, 0)), (0.7, v(-18, 10, 0)), (0.85, v(26, -4, 0)),
+                       (1.02, v(24, -4, 0)), (1.3, v(3, 0, 0))])
+    slam.rot("Head", [(0, v()), (0.46, v(-8, -6, 0)), (0.85, v(-16, 0, 0)), (1.02, v(-14, 0, 0)), (1.3, v())])
+    slam.rot("ArmR", [(0, v(-6, 0, 4)), (0.46, v(-168, 0, -6)), (0.7, v(-176, 0, -8)), (0.85, v(-52, 0, -4)),
+                      (1.02, v(-46, 0, -4)), (1.3, v(-6, 0, 4))])
+    slam.rot("ArmL", [(0, v(-4, 0, -4)), (0.46, v(-30, 0, -24)), (0.85, v(-10, 0, -10)), (1.3, v(-4, 0, -4))])
+    slam.rot("LegR", [(0, v()), (0.46, v(-6)), (0.85, v(18)), (1.02, v(14)), (1.3, v())])
+    slam.rot("LegL", [(0, v()), (0.46, v(8)), (0.85, v(-10)), (1.02, v(-8)), (1.3, v())])
+    slam.event(0.85, "impact")
     volley = Clip("volley", 0.8, "once", 4)
     # The left arm drawn back across the chest, then swept wide out to the side and forward, flinging the
     # bones at the release (0.45 s), the body twisting into the throw, then a settle.
@@ -192,6 +192,30 @@ def king_clips():
     summon.rot("LegR", [(0, v()), (0.4, v(0, 0, 6)), (1.2, v())])
     summon.rot("LegL", [(0, v()), (0.4, v(0, 0, -6)), (1.2, v())])
     summon.event(0.7, "summon")
+    charge = Clip("charge", 0.8, "once", 9)
+    # The grave charge's wind-up (plans/COMBAT.md CB-8): the body drops low and leans in, the club drawn back
+    # behind the hip and the free arm thrust forward, a shudder, then the rush begins at the release (0.7 s).
+    charge.pos("Torso", [(0, v()), (0.35, v(0, -1.6)), (0.7, v(0, -2.0)), (0.8, v(0, -1.2))])
+    charge.rot("Torso", [(0, v(3, 0, 0)), (0.35, v(22, 0, 0)), (0.6, v(26, 0, 2)), (0.66, v(26, 0, -2)), (0.8, v(18, 0, 0))])
+    charge.rot("Head", [(0, v()), (0.35, v(-20, 0, 0)), (0.8, v(-14, 0, 0))])
+    charge.rot("ArmR", [(0, v(-6, 0, 4)), (0.35, v(40, 0, 16)), (0.8, v(30, 0, 12))])
+    charge.rot("ArmL", [(0, v(-4, 0, -4)), (0.35, v(-70, 0, -8)), (0.8, v(-60, 0, -8))])
+    charge.rot("LegR", [(0, v()), (0.35, v(-24)), (0.8, v(-18))])
+    charge.rot("LegL", [(0, v()), (0.35, v(18)), (0.8, v(12))])
+    charge.event(0.7, "release")
+    whirl = Clip("whirl", 1.1, "once", 10)
+    # The whirlwind: a deep crouch with the club swung far back round the side (the tell), then the whole body
+    # spins the club round low at the impact (0.6 s), and a slow rise.
+    whirl.pos("Torso", [(0, v()), (0.45, v(0, -2.6)), (0.6, v(0, -2.2)), (0.8, v(0, -1.6)), (1.1, v())])
+    whirl.rot("Torso", [(0, v(3, 0, 0)), (0.45, v(18, 70, 0)), (0.55, v(16, -40, 0)), (0.6, v(14, -150, 0)),
+                        (0.8, v(10, -180, 0)), (1.1, v(3, -360, 0))])
+    whirl.rot("Head", [(0, v()), (0.45, v(-10, -30, 0)), (0.6, v(-8, 20, 0)), (1.1, v())])
+    whirl.rot("ArmR", [(0, v(-6, 0, 4)), (0.45, v(-20, 40, 80)), (0.6, v(-30, -20, 90)), (0.8, v(-24, 0, 70)),
+                       (1.1, v(-6, 0, 4))])
+    whirl.rot("ArmL", [(0, v(-4, 0, -4)), (0.45, v(-10, 0, -50)), (0.6, v(-10, 0, -60)), (1.1, v(-4, 0, -4))])
+    whirl.rot("LegR", [(0, v()), (0.45, v(-30)), (0.8, v(-20)), (1.1, v())])
+    whirl.rot("LegL", [(0, v()), (0.45, v(24)), (0.8, v(16)), (1.1, v())])
+    whirl.event(0.6, "impact")
     spawn = Clip("spawn", 1.4, "once", 7)
     # Rises out of the altar floor: every top-level group starts 24 px down and climbs, arms reaching up
     # out of the ground, a stagger once it stands, then the regal stance.
@@ -204,7 +228,7 @@ def king_clips():
     spawn.rot("ArmR", [(0, v(-160, 0, 20)), (0.8, v(-120, 0, 24)), (1.2, v(-20, 0, 8)), (1.4, v(-6, 0, 4))])
     spawn.rot("ArmL", [(0, v(-160, 0, -20)), (0.8, v(-120, 0, -24)), (1.2, v(-20, 0, -8)), (1.4, v(-4, 0, -4))])
     hurt, death = hell.common_clips(heavy=True)[:2]
-    return [idle, walk, slam, volley, summon, hurt, death, spawn]
+    return [idle, walk, slam, volley, summon, charge, whirl, hurt, death, spawn]
 
 
 # ---- outputs -------------------------------------------------------------------------------------

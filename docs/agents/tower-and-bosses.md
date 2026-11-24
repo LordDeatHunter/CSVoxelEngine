@@ -271,12 +271,11 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
   rises out of the altar. Three attack variants ride one `AttackCount` (slam 0, volley 1, summon 2; a mirror plays the clip
   by remainder, see "A mirror's attack clip"). Its GL-free `SkeletonKingBrain` (an injected roll) observes the health share:
   phase 2 below `SkeletonKingPhase2Share`, phase 3 below `SkeletonKingPhase3Share`, rising only; the first observation is
-  silent (so a restore never re-summons) and each later phase change owes one summon. It chooses, first match wins: an owed
-  summon, a slam in reach off cooldown, from phase 2 a rolled summon off cooldown, a volley inside its band with a clear
-  line, grounded, off cooldown; phase 3 enrages (shorter cooldowns, faster walk). `SkeletonKingManager`
+  silent (so a restore never re-summons) and each later phase change owes one summon (and the rise into phase 3 a roar
+  first). It chooses an owed roar or summon first, else a weighted pick among the attacks the moment allows (see "The
+  rework" below); phase 3 is its second form (shorter cooldowns, faster walk). `SkeletonKingManager`
   (`Simulation/Tower/`, on the shared `RealmMobManager` frame and `MobCaps`, forced spawn only, one king per tower: a tower
-  that reads Alive or Killed refuses another) lands the slam as a shockwave (`MobTargets.InShockwave`, the cloud golem's
-  rule, `SkeletonKingSlamRadius` round its feet for `SkeletonKingSlamDamage`) plus a burst of
+  that reads Alive or Killed refuses another) lands the slam (the bludgeon, below) plus a burst of
   `SkeletonKingSlamShrapnelCount` bone shards all round from `SkeletonKingSlamShrapnelLiftBlocks`
   over its feet, flying like the bone blade's shrapnel (`BoneShrapnel.RollFragment`; `ShrapnelConfig`'s speeds, gravity
   share and life, which `ThrownProjectile` and `MobMissiles.Launch` take per missile) and dealing
@@ -314,8 +313,28 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
   (`BoneRain`, seeded by the attack count, so a mirror marks the same) shed red chips for `SkeletonKingRainDelaySeconds`,
   then a bone falls straight onto each (`MobMissiles`). A client's mirror starts both from its own clip events
   (`AnimateMirror`), for their looks only (`AmbientEffects.KingHazardLooks`). Not on the wire: the ward (a client sees no
-  chips). Numbers: slam 110, volley bones 24, slam shards 16, eruption 40, rain 30. `SkeletonKingMechanicsTests`;
-  `visual-examples/skeleton-king-phases.json` (`VOXEL_TIME=147`) films the ward, an eruption and a rain.
+  chips). `SkeletonKingMechanicsTests`; `visual-examples/skeleton-king-phases.json` (`VOXEL_TIME=147`) films the ward, an
+  eruption and a rain.
+- **The rework (plans/COMBAT.md CB-8)**: the fight is meant to be read and dodged, not tanked.
+  `SkeletonKingBrain.Choose` picks by weight (`SkeletonKing*Weight`) among the attacks `Eligible` allows (each off its
+  own cooldown, `CooldownOf`), the attack picked last at `SkeletonKingRepeatWeightFactor` and never a third time in a
+  row, so no move dominates. The **bludgeon** (the slam, a slower 1.3 s `slam` clip with its impact at 0.85 s) cracks
+  its cone the moment it starts (`OnAttackStarted`, the `RealmMob` hook that runs on a client's mirror too, through
+  `NewCracks`) and smashes only the cone in front (`SkeletonKing.InBludgeon`: `SkeletonKingBludgeonReach`,
+  `SkeletonKingBludgeonHalfAngleDegrees`) as a heavy blow (`HitKind.Heavy`: a shield blocks it, a sword guard does
+  not); a blocked bludgeon staggers the king for `SkeletonKingBlockedStaggerSeconds` (`SkeletonKing.Stagger`), and past
+  the cone a weak ring (`SkeletonKingBludgeonRingRadius`, grounded targets only) can be jumped. The **volley** aims each
+  bone as it leaves the hand at where the target will be (`SkeletonKing.LeadPoint`, from `IMobTarget.Velocity`): the
+  first `SkeletonKingVolleyAimedBones` fly true, the rest stray a little. From phase 2 the **grave charge** (`charge`
+  clip, the rush starting at its `release` event: `ChargeVariant`) cracks its line, then rushes straight along it at
+  `SkeletonKingChargeSpeedFactor` until the leash, hitting a target it touches once (`ChargeNumber`) as a heavy blow
+  (a shield block stops and staggers it); the **bone cage** (on the summon clip: `CageVariant`) marks a ring
+  (`BoneCage`, seeded by the attack count) `SkeletonKingCageDistance` in front of the king, with one gap, which bursts
+  after `SkeletonKingCageDelaySeconds` (`BillCage`). The second form opens with a **roar** (on the summon clip:
+  `RoarVariant`) that pushes every target near it away unhurt, and adds the **whirlwind** (`whirl` clip, `WhirlVariant`):
+  a crouch, then a low sweep all round at its impact that every grounded target in `SkeletonKingWhirlRadius` takes (a
+  jump clears it). Nine variants ride the attack count. `SkeletonKingBrainTests`, `SkeletonKingTests`,
+  `SkeletonKingManagerTests` (`AShieldThatBlocksTheBludgeonStaggersTheKing`).
 - **The boss bar** comes from `BossSelection.Nearest` over `World.Mobs` (`MobDirector.RefreshMobs` adds the kings), in
   singleplayer and from a client's mirrors alike, limited by the king's `Mob.BossBarRange`
   (`SkeletonKingBossBarRangeBlocks`; the sandworm's is unlimited).

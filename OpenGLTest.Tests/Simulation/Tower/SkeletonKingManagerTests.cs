@@ -244,10 +244,11 @@ public sealed class SkeletonKingManagerTests
         var drops = new DropManager();
         SpawnBound(manager, FeetAt(8.5f, 8.5f), TowerA);
 
-        // The chased target stands in slam reach; one stands past the shockwave's radius, one inside it but far above
+        // The chased target stands in the bludgeon's reach in front; one stands behind the king past the ring's
+        // radius, one beside it but far above
         var close = PlayerAt(8.5f + MobConfig.SkeletonKingSlamTriggerReach * 0.5f, 8.5f);
-        var outside = PlayerAt(8.5f - (MobConfig.SkeletonKingSlamRadius + 1f), 8.5f);
-        var above = PlayerAt(8.5f, 8.5f + MobConfig.SkeletonKingSlamRadius * 0.75f,
+        var outside = PlayerAt(8.5f - (MobConfig.SkeletonKingBludgeonRingRadius + 1f), 8.5f);
+        var above = PlayerAt(8.5f, 8.5f + MobConfig.SkeletonKingBludgeonRingRadius * 0.75f,
             feetY: 1f + MobConfig.SkeletonKingSlamHeight + 3f);
         IMobTarget[] targets = [close, outside, above];
 
@@ -257,6 +258,27 @@ public sealed class SkeletonKingManagerTests
         Assert.True(close.DamageTaken > 0, "the slam never landed on the target in reach");
         Assert.Equal(0, outside.DamageTaken);
         Assert.Equal(0, above.DamageTaken);
+    }
+
+    [Fact]
+    public void AShieldThatBlocksTheBludgeonStaggersTheKing()
+    {
+        var chunks = StoneFloor();
+        var manager = new SkeletonKingManager(KingType);
+        var drops = new DropManager();
+        var king = SpawnBound(manager, FeetAt(8.5f, 8.5f), TowerA);
+        // A shield up in the bludgeon's cone: the heavy blow is turned
+        var shielded = PlayerAt(8.5f + MobConfig.SkeletonKingSlamTriggerReach * 0.5f, 8.5f);
+        shielded.Blocks = HitKind.Heavy;
+
+        var staggered = false;
+        for (var i = 0; i < (int)(6f / Dt) && !staggered; i++)
+        {
+            manager.Update(Dt, chunks, drops, [shielded]);
+            staggered = king.IsStaggered;
+        }
+        Assert.True(shielded.Blocked > 0, "the bludgeon never came down on the shield");
+        Assert.True(staggered, "a blocked bludgeon did not stagger the king");
     }
 
     [Fact]

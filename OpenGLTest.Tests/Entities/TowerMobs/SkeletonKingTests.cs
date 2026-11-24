@@ -47,20 +47,46 @@ public sealed class SkeletonKingTests
     }
 
     [Fact]
-    public void TheAttackCountNamesTheFiveVariantsClipsByRemainder()
+    public void TheAttackCountNamesEveryVariantsClipByRemainder()
     {
         var king = new SkeletonKing(Type, CenterAt(HomeFeet), Home, spawnIn: false);
-        const int variants = 5;
+        const int variants = 9;
         for (var round = 0; round < 3; round++)
         {
             Assert.Equal(SkeletonKing.SlamClip, king.AttackClipFor(round * variants + SkeletonKing.SlamVariant));
             Assert.Equal(SkeletonKing.VolleyClip, king.AttackClipFor(round * variants + SkeletonKing.VolleyVariant));
             Assert.Equal(SkeletonKing.SummonClip, king.AttackClipFor(round * variants + SkeletonKing.SummonVariant));
-            // The eruption throws on the volley clip, the rain calls on the summon clip
+            // The eruption throws on the volley clip; the rain, the cage and the roar call on the summon clip
             Assert.Equal(SkeletonKing.VolleyClip, king.AttackClipFor(round * variants + SkeletonKing.EruptionVariant));
             Assert.Equal(SkeletonKing.SummonClip, king.AttackClipFor(round * variants + SkeletonKing.RainVariant));
+            Assert.Equal(SkeletonKing.SummonClip, king.AttackClipFor(round * variants + SkeletonKing.CageVariant));
+            Assert.Equal(SkeletonKing.SummonClip, king.AttackClipFor(round * variants + SkeletonKing.RoarVariant));
+            Assert.Equal(SkeletonKing.ChargeClip, king.AttackClipFor(round * variants + SkeletonKing.ChargeVariant));
+            Assert.Equal(SkeletonKing.WhirlClip, king.AttackClipFor(round * variants + SkeletonKing.WhirlVariant));
         }
         Assert.Equal(SkeletonKing.SlamClip, king.AttackClip);
+    }
+
+    [Fact]
+    public void ACageLeavesOneGapAndBurstsOnceAfterItsDelay()
+    {
+        var cage = new BoneCage(Vector3.Zero, seed: 7);
+        Assert.Equal(MobConfig.SkeletonKingCagePoints - MobConfig.SkeletonKingCageGapPoints, cage.Points.Length);
+        foreach (var point in cage.Points)
+            Assert.Equal(MobConfig.SkeletonKingCageRadius, new Vector2(point.X, point.Z).Length(), 3);
+        // The same seed marks the same ring (a client's mirror), another may not
+        Assert.Equal(cage.Points, new BoneCage(Vector3.Zero, seed: 7).Points);
+
+        var bursts = 0;
+        var elapsed = 0f;
+        for (var t = 0f; t < MobConfig.SkeletonKingCageDelaySeconds * 2f; t += 1f / 60f)
+        {
+            if (cage.Tick(1f / 60f)) bursts++;
+            if (bursts == 0) elapsed = t;
+        }
+        Assert.Equal(1, bursts);
+        Assert.True(elapsed >= MobConfig.SkeletonKingCageDelaySeconds - 0.05f);
+        Assert.True(cage.Done);
     }
 
     [Fact]
@@ -97,15 +123,35 @@ public sealed class SkeletonKingTests
     }
 
     [Fact]
-    public void TheShockwaveReachesOnlyNearbyFeet()
+    public void TheBludgeonStrikesOnlyTheConeInFrontAndItsRingSparesTheFar()
     {
         var feet = new Vector3(0f, 10f, 0f);
-        Assert.True(SkeletonKing.InShockwave(feet, StubTarget.EyeAt(feet + new Vector3(MobConfig.SkeletonKingSlamRadius * 0.5f, 0f, 0f))));
-        Assert.False(SkeletonKing.InShockwave(feet, StubTarget.EyeAt(feet + new Vector3(MobConfig.SkeletonKingSlamRadius + 1f, 0f, 0f))));
-        Assert.False(SkeletonKing.InShockwave(feet, StubTarget.EyeAt(feet + new Vector3(1f, MobConfig.SkeletonKingSlamHeight + 2f, 0f))));
+        var center = feet + new Vector3(0f, MobConfig.SkeletonKingHeight * 0.5f, 0f);
+        var forward = -Vector3.UnitZ;
+        var reach = MobConfig.SkeletonKingBludgeonReach;
+        Assert.True(SkeletonKing.InBludgeon(center, feet, forward, StubTarget.EyeAt(feet + new Vector3(0f, 0f, -reach * 0.5f))));
+        // Behind, beside, past its reach or high above, the club misses
+        Assert.False(SkeletonKing.InBludgeon(center, feet, forward, StubTarget.EyeAt(feet + new Vector3(0f, 0f, reach * 0.5f))));
+        Assert.False(SkeletonKing.InBludgeon(center, feet, forward, StubTarget.EyeAt(feet + new Vector3(reach * 0.5f, 0f, 0.2f))));
+        Assert.False(SkeletonKing.InBludgeon(center, feet, forward, StubTarget.EyeAt(feet + new Vector3(0f, 0f, -reach - 1f))));
+        Assert.False(SkeletonKing.InBludgeon(center, feet, forward,
+            StubTarget.EyeAt(feet + new Vector3(0f, MobConfig.SkeletonKingSlamHeight + 2f, -1f))));
 
-        // The shockwave reaches beyond the reach that starts a slam
-        Assert.True(MobConfig.SkeletonKingSlamRadius > MobConfig.SkeletonKingSlamTriggerReach);
+        // The ring past the cone reaches out to its radius and no farther
+        var ring = MobConfig.SkeletonKingBludgeonRingRadius;
+        Assert.True(SkeletonKing.InRing(feet, StubTarget.EyeAt(feet + new Vector3(ring * 0.9f, 0f, 0f)), ring));
+        Assert.False(SkeletonKing.InRing(feet, StubTarget.EyeAt(feet + new Vector3(ring + 1f, 0f, 0f)), ring));
+    }
+
+    [Fact]
+    public void AVolleyIsLedAtWhereAMovingTargetWillBe()
+    {
+        var origin = new Vector3(0f, 2f, 0f);
+        var chest = new Vector3(10f, 2f, 0f);
+        Assert.Equal(chest, SkeletonKing.LeadPoint(origin, chest, Vector3.Zero));
+        var led = SkeletonKing.LeadPoint(origin, chest, new Vector3(0f, 0f, 6f));
+        Assert.True(led.Z > chest.Z, "a target running +Z is aimed ahead of, not at, its chest");
+        Assert.Equal(chest.X, led.X, 3);
     }
 
     [Fact]
@@ -178,7 +224,7 @@ public sealed class SkeletonKingTests
             var swinging = king.Animation.IsPlaying(SkeletonKing.SlamClip);
             if (swinging && !wasSwinging) swings++;
             wasSwinging = swinging;
-            Assert.False(king.TryTakeBurstBone(out _, out _), "volleyed at a target in reach");
+            Assert.False(king.TryTakeBurstBone(out _, out _, out _), "volleyed at a target in reach");
             if (!king.TryTakeSlamImpact()) continue;
             impacts++;
             Assert.True(swinging, "the slam landed after its clip had ended");

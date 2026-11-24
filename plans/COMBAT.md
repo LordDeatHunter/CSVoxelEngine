@@ -12,15 +12,12 @@ Last updated 2026-11-24.
 
 ## In progress
 
-- [~] **`CB-8` Skeleton King rework** - P1, L.
-  A weighted attack pick, a telegraphed cone bludgeon that a shield blocks, a leading volley, a charge, a bone cage,
-  a whirlwind, and a visible second form.
+- [~] **`CB-9` Sandworm rework** - P1, L.
+  Continuous aggression as health falls, re-targeted breaches that lead the player, phase 2, a sand ridge, a tail
+  slam and encircle.
 
 ## Open
 
-- [ ] **`CB-9` Sandworm rework** - P1, L.
-  Continuous aggression as health falls, re-targeted breaches that lead the player, phase 2, a sand ridge, a tail
-  slam and encircle.
 - [ ] **`CB-10` Champion loot** - P2, S.
   Champions roll their loot twice and have a chance at a champion table. The table's tier follows the killer's age
   quests (`copper`, `bronze`, `iron`, `hell`), and completed boss quests add bonus tables.
@@ -36,6 +33,8 @@ Last updated 2026-11-24.
   sent. The server never sees it: a client reports a guard only while it could pay a block, and pays for each block the
   server counts back to it (`PlayerStatus.GuardBlocks`). A heavy attack (`CB-5`) can follow the same pattern.
 - Remote players see a heavy blow only once it comes down (the charge pose is not sent).
+- The king's second form has no glow of its own yet (a crown and eye emissive change was planned); its roar and new
+  attacks mark it. A feel pass on every number of the rework is still owed.
 - A blocked blow does not yet make the attacker recoil (the hit has no mob reference); `CB-7`'s mob guard can add it.
 - Mob hits carry a `HitKind` (`Entities/HitKind.cs`), and `IMobTarget.TakeHit` returns whether the hit landed.
   Managers bill damage and apply on-hit effects only for a landed hit.

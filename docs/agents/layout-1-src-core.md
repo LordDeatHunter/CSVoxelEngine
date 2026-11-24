@@ -643,11 +643,13 @@ OpenGLTest/
                                #   the ward (ScaleDamage), its running eruptions and rains and their cues,
                                #   the leash to its home (HomeMove, EnforceLeash), the unengaged reset, the volley burst and its
                                #   scatter, the slam's landing cue for the ground heave
-        SkeletonKingBrain.cs   # GL-free: phases by health share (the first observation silent, a phase change owes a summon),
-                               #   the attack choice by range, sight and cooldown with an injected roll, the phase-3 enrage
-        SkeletonKingAttack.cs  # None / Slam / Volley / Summon / Eruption / Rain
+        SkeletonKingBrain.cs   # GL-free: phases by health share (the first observation silent, a phase change owes a summon,
+                               #   the second form a roar), a weighted attack pick over what range, sight and cooldowns allow
+                               #   (never three in a row) with an injected roll, the phase-3 second form
+        SkeletonKingAttack.cs  # None / Slam / Volley / Summon / Eruption / Rain / Charge / Cage / Whirl / Roar
         BoneEruption.cs        # GL-free: the king's eruption line, its points cracking then bursting in order
         BoneRain.cs            # GL-free: the king's rain, its seeded marked spots and the one fall after the delay
+        BoneCage.cs            # GL-free: the king's cage, a seeded ring of spots with one gap and the one burst after the delay
         BoneBurst.cs           # GL-free: the king's volley as a burst, its bones due one after another over a window
         SkeletonKingHome.cs    # where a king is leashed: its tower (or none), the altar-top feet, the leash radius
         TowerDifficulty.cs     # GL-free: the floor tier's pack size (PackSize) and piles per pile spot (PilesPerSpot), the living-skeleton limit near a pile (PileNearLimit), clamp

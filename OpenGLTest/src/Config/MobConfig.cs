@@ -764,14 +764,22 @@ public static class MobConfig
     public const float SkeletonKingPhase2Share = 0.66f;
     /// <summary>At or below this share of its health the king enters phase 3 (the enrage).</summary>
     public const float SkeletonKingPhase3Share = 0.33f;
-    /// <summary>A target within this melee reach of the king makes it slam (MobTargets.InMeleeReach).</summary>
+    /// <summary>A target within this melee reach of the king lets it bludgeon (MobTargets.InMeleeReach).</summary>
     public const float SkeletonKingSlamTriggerReach = 4.5f;
-    /// <summary>The slam's shockwave reaches every target within this horizontal radius...</summary>
-    public const float SkeletonKingSlamRadius = 9f;
-    /// <summary>...whose feet stand within this many blocks of the king's (MobTargets.InShockwave).</summary>
+    /// <summary>The bludgeon (plans/COMBAT.md CB-8) smashes a cone in front of the king: this far from its center...</summary>
+    public const float SkeletonKingBludgeonReach = 5.5f;
+    /// <summary>...within this many degrees either side of its facing...</summary>
+    public const float SkeletonKingBludgeonHalfAngleDegrees = 50f;
+    /// <summary>...for targets whose feet stand within this many blocks of the king's.</summary>
     public const float SkeletonKingSlamHeight = 2.5f;
-    /// <summary>The damage the slam's shockwave deals.</summary>
-    public const int SkeletonKingSlamDamage = 110;
+    /// <summary>The damage the bludgeon deals in its cone (a heavy blow: a shield blocks it, a sword does not).</summary>
+    public const int SkeletonKingSlamDamage = 45;
+    /// <summary>Past the cone, the impact's shockwave reaches every grounded target within this radius (a jump clears it)...</summary>
+    public const float SkeletonKingBludgeonRingRadius = 7.5f;
+    /// <summary>...for this much damage.</summary>
+    public const int SkeletonKingBludgeonRingDamage = 10;
+    /// <summary>A bludgeon a shield blocks staggers the king this long: it stands open, swinging nothing.</summary>
+    public const float SkeletonKingBlockedStaggerSeconds = 1.1f;
     /// <summary>How far in front of the king's feet its club strikes the ground (where the ground heaves).</summary>
     public const float SkeletonKingSlamReachBlocks = 1.6f;
     /// <summary>The knockback speed of the slam's shockwave.</summary>
@@ -779,10 +787,10 @@ public static class MobConfig
     /// <summary>The upward lift of the slam's shockwave.</summary>
     public const float SkeletonKingSlamKnockbackLift = 7f;
     /// <summary>Seconds between two slams (shortened by the enrage).</summary>
-    public const float SkeletonKingSlamCooldownSeconds = 3.5f;
+    public const float SkeletonKingSlamCooldownSeconds = 7f;
     /// <summary>How many bone shards the slam throws out all round at its impact (flying like the bone blade's
     /// shrapnel, ShrapnelConfig).</summary>
-    public const int SkeletonKingSlamShrapnelCount = 10;
+    public const int SkeletonKingSlamShrapnelCount = 6;
     /// <summary>The damage one slam shard deals to the target it touches (never to the king or a skeleton).</summary>
     public const int SkeletonKingSlamShrapnelDamage = 16;
     /// <summary>How far above the king's feet the slam's shards burst out, so they fly at a standing player's body.</summary>
@@ -794,17 +802,19 @@ public static class MobConfig
     /// <summary>A volley bone's launch speed, before the burst's jitter.</summary>
     public const float SkeletonKingVolleySpeed = 24f;
     /// <summary>How many bones one volley's burst throws, one after another.</summary>
-    public const int SkeletonKingBurstBones = 9;
+    public const int SkeletonKingBurstBones = 7;
+    /// <summary>How many of a burst's first bones fly straight at the led aim point, with no spread (the aimed core).</summary>
+    public const int SkeletonKingVolleyAimedBones = 3;
     /// <summary>How many more bones an enraged (phase 3) burst throws.</summary>
     public const int SkeletonKingBurstEnrageExtraBones = 4;
     /// <summary>Seconds from a burst's first bone to its last.</summary>
     public const float SkeletonKingBurstSeconds = 0.5f;
     /// <summary>The most a burst bone strays left or right of the aimed throw, in degrees.</summary>
-    public const float SkeletonKingBurstSpreadDegrees = 13f;
+    public const float SkeletonKingBurstSpreadDegrees = 6f;
     /// <summary>The most a burst bone strays up or down from the aimed throw, in degrees.</summary>
-    public const float SkeletonKingBurstPitchDegrees = 5f;
+    public const float SkeletonKingBurstPitchDegrees = 3f;
     /// <summary>The most a burst bone's speed differs from the aimed throw's, as a share.</summary>
-    public const float SkeletonKingBurstSpeedJitter = 0.12f;
+    public const float SkeletonKingBurstSpeedJitter = 0.06f;
     /// <summary>The damage one burst bone deals.</summary>
     public const int SkeletonKingVolleyDamage = 24;
     /// <summary>The knockback speed of a king's bone hit (a volley bone or a slam shard).</summary>
@@ -815,8 +825,6 @@ public static class MobConfig
     public const float SkeletonKingFirstVolleyDelaySeconds = 2f;
     /// <summary>Seconds between two summon waves (shortened by the enrage).</summary>
     public const float SkeletonKingSummonCooldownSeconds = 14f;
-    /// <summary>The chance, from phase 2 on, that a summon wave is chosen when its cooldown is over.</summary>
-    public const float SkeletonKingSummonChance = 0.35f;
     /// <summary>How many skeletons one summon wave raises at most.</summary>
     public const int SkeletonKingSummonCount = 3;
     /// <summary>The most living skeletons the king's summons keep at once.</summary>
@@ -825,6 +833,58 @@ public static class MobConfig
     public const float SkeletonKingSummonRadius = 3.5f;
     /// <summary>The enraged (phase 3) king's cooldowns are multiplied by this.</summary>
     public const float SkeletonKingEnrageCooldownFactor = 0.6f;
+
+    // The king's weighted attack pick (SkeletonKingBrain.Choose): each eligible attack's weight, and the factor on the
+    // attack picked last (a third in a row is never picked). First guesses.
+    public const float SkeletonKingSlamWeight = 3f;
+    public const float SkeletonKingVolleyWeight = 3f;
+    public const float SkeletonKingSummonWeight = 1f;
+    public const float SkeletonKingEruptionWeight = 2f;
+    public const float SkeletonKingChargeWeight = 2f;
+    public const float SkeletonKingCageWeight = 2f;
+    public const float SkeletonKingRainWeight = 2f;
+    public const float SkeletonKingWhirlWeight = 3f;
+    public const float SkeletonKingRepeatWeightFactor = 0.35f;
+
+    // The grave charge (phase 2 on): at a seen target ChargeMinRange..ChargeMaxRange away the king winds up (the clip's
+    // release event), then rushes straight along the line it faced for ChargeSeconds at ChargeSpeedFactor times its walk,
+    // stopping at the leash; touching a target hits it once (a heavy blow) with a big shove.
+    public const float SkeletonKingChargeMinRange = 5f;
+    public const float SkeletonKingChargeMaxRange = 14f;
+    public const float SkeletonKingChargeSpeedFactor = 5.5f;
+    public const float SkeletonKingChargeSeconds = 1.1f;
+    public const float SkeletonKingChargeReach = 1.8f;
+    public const int SkeletonKingChargeDamage = 35;
+    public const float SkeletonKingChargeKnockbackSpeed = 16f;
+    public const float SkeletonKingChargeKnockbackLift = 6f;
+    public const float SkeletonKingChargeCooldownSeconds = 10f;
+
+    // The bone cage (phase 2 on): CagePoints marked spots on a ring of CageRadius, CageDistance in front of the king, a run
+    // of CageGapPoints left out as the way out; after CageDelaySeconds each spot bursts like an eruption point.
+    public const float SkeletonKingCageMinRange = 3.5f;
+    public const float SkeletonKingCageMaxRange = 9f;
+    public const float SkeletonKingCageDistance = 6f;
+    public const float SkeletonKingCageRadius = 2.8f;
+    public const int SkeletonKingCagePoints = 12;
+    public const int SkeletonKingCageGapPoints = 3;
+    public const float SkeletonKingCageDelaySeconds = 1.2f;
+    public const int SkeletonKingCageDamage = 30;
+    public const float SkeletonKingCageLift = 8f;
+    public const float SkeletonKingCageCooldownSeconds = 12f;
+
+    // The whirlwind (phase 3): with a target within WhirlTriggerReach the king crouches and sweeps its club all round
+    // at the clip's impact: every grounded target within WhirlRadius takes the blow (a jump clears it).
+    public const float SkeletonKingWhirlTriggerReach = 4f;
+    public const float SkeletonKingWhirlRadius = 4.8f;
+    public const int SkeletonKingWhirlDamage = 30;
+    public const float SkeletonKingWhirlKnockbackSpeed = 13f;
+    public const float SkeletonKingWhirlKnockbackLift = 5f;
+    public const float SkeletonKingWhirlCooldownSeconds = 6f;
+
+    // The roar that opens the second form (phase 3): every target within RoarRadius is pushed away, unhurt.
+    public const float SkeletonKingRoarRadius = 10f;
+    public const float SkeletonKingRoarKnockbackSpeed = 14f;
+    public const float SkeletonKingRoarKnockbackLift = 5f;
 
     // --- The regional danger ladder (RegionDanger, plans/PROGRESSION.md PR-12): the surface's goblins, slimes and wild
     // animals are tougher the farther from the world's origin, in the jungle and the deeper they spawn. Tier 0 is the

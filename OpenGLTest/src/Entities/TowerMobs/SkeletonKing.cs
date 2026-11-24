@@ -59,10 +59,37 @@ public sealed class SkeletonKing : RealmMob
     /// <summary>The attack variant of the bone rain (the summon clip; its summon event marks the spots).</summary>
     public const int RainVariant = 4;
 
+    /// <summary>The grave charge's attack variant (the <see cref="ChargeClip"/>, its rush begun at the release event).</summary>
+    public const int ChargeVariant = 5;
+
+    /// <summary>The bone cage's attack variant (the summon clip, the cage marked at its event).</summary>
+    public const int CageVariant = 6;
+
+    /// <summary>The whirlwind's attack variant (the <see cref="WhirlClip"/>, the sweep landing at its impact).</summary>
+    public const int WhirlVariant = 7;
+
+    /// <summary>The second form's roar (the summon clip, the push at its event).</summary>
+    public const int RoarVariant = 8;
+
+    /// <summary>The grave charge's wind-up clip: the body dropped low, the club drawn back, a <see cref="ReleaseEvent"/>
+    /// where the rush begins.</summary>
+    public const string ChargeClip = "charge";
+
+    /// <summary>The whirlwind's clip: a crouch, then the club swept all round, an <see cref="ImpactEvent"/> at the sweep.</summary>
+    public const string WhirlClip = "whirl";
+
     private readonly List<BoneEruption> _eruptions = [];
     private readonly List<BoneRain> _rains = [];
+    private readonly List<BoneCage> _cages = [];
+    // Telegraph cracks an attack's start marked, flushed into NewCracks by the next hazard tick
+    private readonly List<Vector3> _pendingCracks = [];
 
-    private Vector3 _aim;
+    private IMobTarget? _volleyTarget;
+    private int _boneIndex;
+    private float _stagger;
+    private float _chargeLeft;
+    private Vector3 _chargeDir;
+    private bool _roarPending;
     private float _unengaged;
     private readonly BoneBurst _burst = new();
     // Where the last slam's club landed, until the ground heave takes it (cosmetic; null when none is pending)
@@ -129,19 +156,48 @@ public sealed class SkeletonKing : RealmMob
     protected override float JumpSpeed => MobConfig.SkeletonKingJumpSpeed;
 
     /// <inheritdoc />
-    protected override float GroundSpeedFactor => Brain.SpeedFactor;
+    protected override float GroundSpeedFactor =>
+        IsCharging ? MobConfig.SkeletonKingChargeSpeedFactor : Brain.SpeedFactor;
+
+    /// <inheritdoc />
+    /// <remarks>A charge runs straight along the line it started on; it never turns to follow.</remarks>
+    protected override bool FacesTarget => !IsCharging;
+
+    /// <inheritdoc />
+    /// <remarks>The rush is decided while the charge clip still plays.</remarks>
+    protected override bool ActsThroughAction => IsCharging;
+
+    /// <summary>Whether a grave charge is rushing.</summary>
+    public bool IsCharging => _chargeLeft > 0f;
+
+    /// <summary>Which charge this is (it counts up at each rush), so the manager hits a target once per charge.</summary>
+    public int ChargeNumber { get; private set; }
+
+    /// <summary>Whether a blocked bludgeon or charge left the king staggering: it stands open, attacking nothing.</summary>
+    public bool IsStaggered => _stagger > 0f;
+
+    /// <summary>The bone cages marked and not yet burst.</summary>
+    public IReadOnlyList<BoneCage> Cages => _cages;
+
+    /// <summary>A cage that burst this step (its spots bill like eruption bursts), or null.</summary>
+    public BoneCage? BurstCage { get; private set; }
+
+    /// <summary>Whether the last impact event was the whirlwind's sweep (else it was the bludgeon's smash).</summary>
+    public bool ImpactIsWhirl => CurrentVariant == WhirlVariant;
 
     /// <inheritdoc />
     public override string AttackClip => SlamClip;
 
     /// <inheritdoc />
-    protected override int AttackVariants => 5;
+    protected override int AttackVariants => 9;
 
     /// <inheritdoc />
     protected override string AttackClipOf(int variant) => variant switch
     {
         VolleyVariant or EruptionVariant => VolleyClip,
-        SummonVariant or RainVariant => SummonClip,
+        SummonVariant or RainVariant or CageVariant or RoarVariant => SummonClip,
+        ChargeVariant => ChargeClip,
+        WhirlVariant => WhirlClip,
         _ => SlamClip,
     };
 
@@ -160,6 +216,8 @@ public sealed class SkeletonKing : RealmMob
         EntityContract.RequireHumanoid(type, kind, SlamClip, ImpactEvent);
         EntityContract.RequireEvent(type, kind, EntityContract.RequireClip(type, kind, VolleyClip), ReleaseEvent);
         EntityContract.RequireEvent(type, kind, EntityContract.RequireClip(type, kind, SummonClip), SummonEvent);
+        EntityContract.RequireEvent(type, kind, EntityContract.RequireClip(type, kind, ChargeClip), ReleaseEvent);
+        EntityContract.RequireEvent(type, kind, EntityContract.RequireClip(type, kind, WhirlClip), ImpactEvent);
     }
 
     /// <summary>Whether a king centered at <paramref name="center"/> starts a slam at a player whose eye is at
@@ -167,10 +225,34 @@ public sealed class SkeletonKing : RealmMob
     public static bool InSlamReach(Vector3 center, Vector3 eye) =>
         MobTargets.InMeleeReach(center, eye, MobConfig.SkeletonKingSlamTriggerReach);
 
-    /// <summary>Whether the slam's shockwave from a king standing at <paramref name="feet"/> reaches a player whose
-    /// eye is at <paramref name="eye"/>.</summary>
-    public static bool InShockwave(Vector3 feet, Vector3 eye) =>
-        MobTargets.InShockwave(feet, eye, MobConfig.SkeletonKingSlamRadius, MobConfig.SkeletonKingSlamHeight);
+    /// <summary>Whether a target's <paramref name="eye"/> stands in the bludgeon's cone: within
+    /// <see cref="MobConfig.SkeletonKingBludgeonReach"/> of the king's <paramref name="center"/>, inside
+    /// <see cref="MobConfig.SkeletonKingBludgeonHalfAngleDegrees"/> of its <paramref name="forward"/>, its feet within
+    /// <see cref="MobConfig.SkeletonKingSlamHeight"/> of the king's <paramref name="feet"/>. Behind or beside the king is
+    /// safe.</summary>
+    public static bool InBludgeon(Vector3 center, Vector3 feet, Vector3 forward, Vector3 eye)
+    {
+        var targetFeet = eye.Y - Player.Camera.EyeHeight;
+        if (MathF.Abs(targetFeet - feet.Y) > MobConfig.SkeletonKingSlamHeight) return false;
+        var to = new Vector3(eye.X - center.X, 0f, eye.Z - center.Z);
+        if (to.Length() > MobConfig.SkeletonKingBludgeonReach) return false;
+        return Guarding.MobGuard.FromFront(center, forward, eye, MobConfig.SkeletonKingBludgeonHalfAngleDegrees);
+    }
+
+    /// <summary>Whether a target's <paramref name="eye"/> is caught by the shockwave ring round the king's
+    /// <paramref name="feet"/> at an impact (the bludgeon's past its cone, or the whirlwind's) of
+    /// <paramref name="radius"/>.</summary>
+    public static bool InRing(Vector3 feet, Vector3 eye, float radius) =>
+        MobTargets.InShockwave(feet, eye, radius, MobConfig.SkeletonKingSlamHeight);
+
+    /// <summary>Where a volley bone flies at a target whose chest is at <paramref name="chest"/> moving at
+    /// <paramref name="velocity"/>: ahead of it along its ground velocity by the time a bone at
+    /// <see cref="MobConfig.SkeletonKingVolleySpeed"/> takes to cover the distance from <paramref name="origin"/>.</summary>
+    public static Vector3 LeadPoint(Vector3 origin, Vector3 chest, Vector3 velocity)
+    {
+        var flight = Vector3.Distance(origin, chest) / MobConfig.SkeletonKingVolleySpeed;
+        return chest + new Vector3(velocity.X, 0f, velocity.Z) * flight;
+    }
 
     /// <summary>The unit horizontal direction home for a king at <paramref name="position"/> that has walked past
     /// its leash radius; zero inside it.</summary>
@@ -207,6 +289,8 @@ public sealed class SkeletonKing : RealmMob
     {
         Brain.Tick(scaledDelta);
         _burst.Tick(scaledDelta);
+        _stagger = MathF.Max(0f, _stagger - scaledDelta);
+        _chargeLeft = MathF.Max(0f, _chargeLeft - scaledDelta);
         TickHazards(scaledDelta);
         _unengaged += scaledDelta;
         if (_unengaged < MobConfig.SkeletonKingResetSeconds || Health >= MaxHealth) return;
@@ -223,7 +307,14 @@ public sealed class SkeletonKing : RealmMob
         Brain.Observe(Health / (float)MaxHealth);
 
         var home = HomeMove(Position, Home);
+        if (IsCharging)
+        {
+            // The rush runs on along its line until it times out or reaches the leash
+            if (home == Vector3.Zero) return _chargeDir;
+            _chargeLeft = 0f;
+        }
         if (home != Vector3.Zero) return home;
+        if (IsStaggered) return Vector3.Zero;
 
         var inReach = InSlamReach(Position, target.Eye);
         switch (Brain.Choose(dist, inReach, SeesTarget(EyePoint, target, chunks), IsGrounded))
@@ -232,7 +323,8 @@ public sealed class SkeletonKing : RealmMob
                 StartAttack(SlamVariant);
                 return Vector3.Zero;
             case SkeletonKingAttack.Volley:
-                _aim = ChestOf(target.Eye);
+                // The bones are aimed as each leaves the hand, led at where the target is going (TryTakeBurstBone)
+                _volleyTarget = target;
                 StartAttack(VolleyVariant);
                 return Vector3.Zero;
             case SkeletonKingAttack.Summon:
@@ -246,25 +338,49 @@ public sealed class SkeletonKing : RealmMob
             case SkeletonKingAttack.Rain:
                 StartAttack(RainVariant);
                 return Vector3.Zero;
+            case SkeletonKingAttack.Charge:
+                Facing = YawOf(target.Eye - Position);
+                StartAttack(ChargeVariant);
+                return Vector3.Zero;
+            case SkeletonKingAttack.Cage:
+                Facing = YawOf(target.Eye - Position);
+                StartAttack(CageVariant);
+                return Vector3.Zero;
+            case SkeletonKingAttack.Whirl:
+                StartAttack(WhirlVariant);
+                return Vector3.Zero;
+            case SkeletonKingAttack.Roar:
+                StartAttack(RoarVariant);
+                return Vector3.Zero;
             default:
-                // Already in reach with the slam cooling down: hold ground instead of walking into the target
+                // Already in reach with nothing ready: hold ground instead of walking into the target
                 return inReach ? Vector3.Zero : toward;
         }
     }
 
-    /// <summary>True once per slam, at the slam clip's impact event; the manager finds the targets the shockwave
-    /// reaches (<see cref="InShockwave"/>). The landing is also kept for the ground heave
-    /// (<see cref="TryTakeSlamLanded"/>).</summary>
+    /// <summary>A shield blocked the bludgeon or the charge: the rush stops and the king staggers, open and attacking
+    /// nothing, for <see cref="MobConfig.SkeletonKingBlockedStaggerSeconds"/> (the reward for the block).</summary>
+    public void Stagger()
+    {
+        _chargeLeft = 0f;
+        _stagger = MobConfig.SkeletonKingBlockedStaggerSeconds;
+        Animation.CutAction();
+        Animation.PlayOverlay(HurtClip);
+    }
+
+    /// <summary>True once per bludgeon or whirlwind, at its clip's impact event; the manager finds the targets it
+    /// reaches (<see cref="InBludgeon"/>, <see cref="InRing"/>, <see cref="ImpactIsWhirl"/>). A bludgeon's landing is
+    /// also kept for the ground heave (<see cref="TryTakeSlamLanded"/>).</summary>
     public bool TryTakeSlamImpact()
     {
         if (!Animation.ConsumeEvent(ImpactEvent)) return false;
-        _slamLanded = SlamPoint;
+        if (!ImpactIsWhirl) _slamLanded = SlamPoint;
         return true;
     }
 
-    /// <summary>True once per slam whose club has landed, with where it struck (<see cref="SlamPoint"/>): the cosmetic
-    /// ground heave's cue, on the authoritative world (the manager took the impact) and on a client's mirror (its own
-    /// clip reached the impact, <see cref="AnimateMirror"/>).</summary>
+    /// <summary>True once per bludgeon whose club has landed, with where it struck (<see cref="SlamPoint"/>): the
+    /// cosmetic ground heave's cue, on the authoritative world (the manager took the impact) and on a client's mirror
+    /// (its own clip reached the impact, <see cref="AnimateMirror"/>).</summary>
     public bool TryTakeSlamLanded(out Vector3 at)
     {
         at = _slamLanded ?? default;
@@ -276,62 +392,135 @@ public sealed class SkeletonKing : RealmMob
     /// <summary>
     /// True once for each bone of a volley's burst whose moment has come: the volley clip's release event starts a
     /// <see cref="BoneBurst"/> of <see cref="MobConfig.SkeletonKingBurstBones"/> (more when enraged) over
-    /// <see cref="MobConfig.SkeletonKingBurstSeconds"/>, and every bone leaves the hand as it stands then, toward the
-    /// chest the volley was aimed at when it started. A dying king's burst stops.
+    /// <see cref="MobConfig.SkeletonKingBurstSeconds"/>, and every bone leaves the hand as it stands then, toward where
+    /// the target will be (<see cref="LeadPoint"/>). The first <see cref="MobConfig.SkeletonKingVolleyAimedBones"/> fly
+    /// true (<paramref name="aimed"/>); the rest spread. A dying king's burst stops.
     /// </summary>
-    public bool TryTakeBurstBone(out Vector3 origin, out Vector3 aim)
+    public bool TryTakeBurstBone(out Vector3 origin, out Vector3 aim, out bool aimed)
     {
         if (Animation.ConsumeEvent(ReleaseEvent) && !StartHazard())
+        {
             _burst.Start(MobConfig.SkeletonKingBurstBones + (Brain.IsEnraged ? MobConfig.SkeletonKingBurstEnrageExtraBones : 0),
                 MobConfig.SkeletonKingBurstSeconds);
+            _boneIndex = 0;
+        }
         origin = VolleyOrigin;
-        aim = _aim;
+        aim = _volleyTarget is { } target ? LeadPoint(origin, ChestOf(target.Eye), target.Velocity) : origin + Forward * 8f;
+        aimed = _boneIndex < MobConfig.SkeletonKingVolleyAimedBones;
         if (IsDying || IsDead)
         {
             _burst.Stop();
             return false;
         }
-        return _burst.TryTake();
+        if (!_burst.TryTake()) return false;
+        _boneIndex++;
+        return true;
     }
 
     /// <inheritdoc />
     public override void AnimateMirror(float deltaTime)
     {
         base.AnimateMirror(deltaTime);
-        // A mirror never lands the slam (the server bills it), but its club still strikes the ground: the heave plays
-        if (Animation.ConsumeEvent(ImpactEvent)) _slamLanded = SlamPoint;
-        // Its eruptions and rains run from its own clip events, for their looks only
+        // A mirror never lands the bludgeon (the server bills it), but its club still strikes the ground: the heave plays
+        if (Animation.ConsumeEvent(ImpactEvent) && !ImpactIsWhirl) _slamLanded = SlamPoint;
+        // Its eruptions, rains and cages run from its own clip events, for their looks only
         if (Animation.ConsumeEvent(ReleaseEvent) | Animation.ConsumeEvent(SummonEvent)) StartHazard();
+        _roarPending = false;
         TickHazards(deltaTime);
     }
 
-    /// <summary>True once per summon, at the summon clip's summon event; the manager raises the skeletons. The rain's
-    /// summon event marks its spots instead (<see cref="Rains"/>).</summary>
+    /// <summary>True once per summon, at the summon clip's summon event; the manager raises the skeletons. The rain's,
+    /// the cage's and the roar's summon event starts their own hazard instead.</summary>
     public bool TryTakeSummon() => Animation.ConsumeEvent(SummonEvent) && !StartHazard();
 
-    // At a release or summon event: an eruption or rain variant starts its hazard (and the event is spent on it);
-    // false for the volley and the summon, whose events the manager lands as before
+    /// <summary>True once per roar, at its event: the manager pushes every target near the king away.</summary>
+    public bool TryTakeRoar()
+    {
+        if (!_roarPending) return false;
+        _roarPending = false;
+        return true;
+    }
+
+    // At a release or summon event: an eruption, rain, cage, charge or roar starts its hazard (and the event is spent
+    // on it); false for the volley and the summon, whose events the manager lands as before
     private bool StartHazard()
     {
+        var line = GroundForward;
         switch (CurrentVariant)
         {
             case EruptionVariant:
-                var flat = new Vector3(Forward.X, 0f, Forward.Z);
-                _eruptions.Add(new BoneEruption(Feet, flat.LengthSquared() > 1e-6f ? Vector3.Normalize(flat) : Vector3.UnitX));
+                _eruptions.Add(new BoneEruption(Feet, line));
                 return true;
             case RainVariant:
                 _rains.Add(new BoneRain(Home.Feet, AttackCount));
+                return true;
+            case CageVariant:
+                var cage = new BoneCage(Feet + line * MobConfig.SkeletonKingCageDistance, AttackCount);
+                _cages.Add(cage);
+                _pendingCracks.AddRange(cage.Points);
+                return true;
+            case ChargeVariant:
+                _chargeDir = line;
+                _chargeLeft = MobConfig.SkeletonKingChargeSeconds;
+                ChargeNumber++;
+                return true;
+            case RoarVariant:
+                _roarPending = true;
                 return true;
             default:
                 return false;
         }
     }
 
+    // The way the body faces on the ground plane, a unit vector
+    private Vector3 GroundForward
+    {
+        get
+        {
+            var flat = new Vector3(Forward.X, 0f, Forward.Z);
+            return flat.LengthSquared() > 1e-6f ? Vector3.Normalize(flat) : Vector3.UnitX;
+        }
+    }
+
+    /// <inheritdoc />
+    /// <remarks>The bludgeon cracks its cone, the charge its line and the whirlwind its ring the moment each starts, so
+    /// the wind-up shows where the blow will land (here and on a client's mirror alike).</remarks>
+    protected override void OnAttackStarted(int variant)
+    {
+        var line = GroundForward;
+        var feet = Feet;
+        switch (variant)
+        {
+            case SlamVariant:
+                for (var r = 1.5f; r <= MobConfig.SkeletonKingBludgeonReach; r += 1.2f)
+                for (var a = -MobConfig.SkeletonKingBludgeonHalfAngleDegrees;
+                     a <= MobConfig.SkeletonKingBludgeonHalfAngleDegrees + 0.1f; a += 25f)
+                    _pendingCracks.Add(feet + Turn(line, MathUtils.ToRadians(a)) * r);
+                break;
+            case ChargeVariant:
+                for (var d = 1.5f; d <= 9f; d += 1.2f)
+                    _pendingCracks.Add(feet + line * d);
+                break;
+            case WhirlVariant:
+                for (var i = 0; i < 12; i++)
+                    _pendingCracks.Add(feet + Turn(line, MathF.Tau * i / 12f) * (MobConfig.SkeletonKingWhirlRadius * 0.8f));
+                break;
+        }
+    }
+
+    // A ground-plane direction turned by an angle about the vertical
+    private static Vector3 Turn(Vector3 direction, float radians)
+    {
+        var (sin, cos) = MathF.SinCos(radians);
+        return new Vector3(direction.X * cos - direction.Z * sin, 0f, direction.X * sin + direction.Z * cos);
+    }
+
     private readonly List<Vector3> _scratchCracks = [];
     private readonly List<Vector3> _scratchBursts = [];
 
-    /// <summary>The points of every eruption that cracked and burst this step, and whether a rain fell, for the
-    /// manager (the damage) and the looks; filled by the king's own tick.</summary>
+    /// <summary>The points of every eruption that cracked and burst this step (and the telegraph cracks of the attacks
+    /// begun since the last step, and the bursts of a cage that went off), and whether a rain fell, for the manager (the
+    /// damage) and the looks; filled by the king's own tick.</summary>
     public IReadOnlyList<Vector3> NewCracks => _scratchCracks;
 
     /// <inheritdoc cref="NewCracks"/>
@@ -340,18 +529,33 @@ public sealed class SkeletonKing : RealmMob
     /// <summary>The rain whose bones fell this step, or null.</summary>
     public BoneRain? FallenRain { get; private set; }
 
+    /// <summary>How many of <see cref="NewBursts"/> are the eruptions' (they come first; a cage's bursts follow and bill
+    /// on their own, <see cref="BurstCage"/>).</summary>
+    public int EruptionBurstCount { get; private set; }
+
     private void TickHazards(float dt)
     {
         _scratchCracks.Clear();
         _scratchBursts.Clear();
+        _scratchCracks.AddRange(_pendingCracks);
+        _pendingCracks.Clear();
         FallenRain = null;
+        BurstCage = null;
         foreach (var eruption in _eruptions)
             eruption.Tick(dt, _scratchCracks, _scratchBursts);
+        EruptionBurstCount = _scratchBursts.Count;
         _eruptions.RemoveAll(static e => e.Done);
         foreach (var rain in _rains)
             if (rain.Tick(dt))
                 FallenRain = rain;
         _rains.RemoveAll(static r => r.Done);
+        foreach (var cage in _cages)
+        {
+            if (!cage.Tick(dt)) continue;
+            BurstCage = cage;
+            _scratchBursts.AddRange(cage.Points);
+        }
+        _cages.RemoveAll(static c => c.Done);
     }
 
     /// <summary>
