@@ -114,6 +114,8 @@ public sealed class LanternManager
     /// <summary>Whether the item in one hand emits (see <see cref="Emits"/>).</summary>
     public static bool EmitsFrom(Inventory inventory, bool offhand)
     {
+        // A two-handed item in the main hand leaves the offhand's lantern or torch dark
+        if (offhand && !inventory.OffhandUsable) return false;
         using var hand = inventory.UseHand(offhand);
         return inventory.SelectedCount > 0
             && (LanternState.Held(inventory) is { } lantern ? lantern.HasFuel

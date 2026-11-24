@@ -59,6 +59,10 @@ public sealed class ItemDefinition
     /// (a fire wisp's firebolt): <c>FireParticleKind</c> names, each once. Omitted for none.</summary>
     public string[]? FlightTrail { get; set; }
 
+    /// <summary>How many hands holding the item takes: 1 (omitted) or 2. A two-handed item in the selected slot
+    /// leaves the offhand disabled: its item is neither used, thrown nor lit while the two-handed one is held.</summary>
+    public int? Hands { get; set; }
+
     /// <summary>How strongly the sprite glows on its own wherever the item is drawn in the world (held, dropped,
     /// thrown, on a station): a strength above 0, at most <c>BlockEmissive.MaxStrength</c>. The mask is
     /// <c>assets/textures/items_emissive/&lt;sprite file&gt;</c> (red channel); without one the whole sprite glows.</summary>

@@ -12,16 +12,13 @@ Last updated 2026-11-24.
 
 ## In progress
 
-- [~] **`CB-3` One- and two-handed items** - P0, S.
-  `"hands": 2` in item JSON (the cinder sword first) disables the offhand. The hotbar marks two-handed items, and the
-  offhand slot shows the held item's shadow.
-
-## Open
-
-- [ ] **`CB-4` Blocking** - P0, M.
+- [~] **`CB-4` Blocking** - P0, M.
   Holding right-click raises a guard: an offhand shield (wood, copper, bronze, iron, steel) or a sword. A guard turns
   frontal `Melee` hits, and only a shield turns `Heavy` ones. A blocked hit costs stamina (more for a sword) and
   spends the guard. Raising it costs a little.
+
+## Open
+
 - [ ] **`CB-5` Charged heavy attack, faster daggers** - P1, M.
   Holding a sword charges an overhead heavy strike. The dagger swing length comes from the item.
 - [ ] **`CB-6` Champions** - P1, M.

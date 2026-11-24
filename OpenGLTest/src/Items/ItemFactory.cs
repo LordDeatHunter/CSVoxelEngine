@@ -73,7 +73,8 @@ public static class ItemFactory
         float ThrowSpeedScale = 1f,
         float Emissive = 0f,
         string? EmissiveMaskPath = null,
-        IReadOnlyList<FireParticleKind>? FlightTrail = null);
+        IReadOnlyList<FireParticleKind>? FlightTrail = null,
+        bool TwoHanded = false);
 
     /// <summary>
     /// Per-item code classes by file name. The factory consults these before the action mapping,

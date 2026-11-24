@@ -657,6 +657,17 @@ internal sealed class HudRenderer : IDisposable
             _ui.DrawIdIcon(center, iconSize, id, headingDegrees, timeSeconds);
         }
 
+        // A two-handed item in the main hand disables the offhand: its slot is dimmed and the held item's shadow lies
+        // over it, so the offhand reads as taken by the same weapon
+        var mainHand = inventory.MainHandItem;
+        if (!inventory.OffhandUsable && mainHand != null)
+        {
+            var offhandCenter = HotbarLayout.SlotCenter(Inventory.OffhandIndex, screen);
+            _ui.DrawRect(offhandCenter, slotSize, DisabledOffhandShade);
+            _ui.DrawIdIcon(offhandCenter, SlotSize * IconFill, mainHand.Id, headingDegrees, timeSeconds,
+                TwoHandedShadowTint);
+        }
+
         // Durability bars sit along the slot bottom, under the icons so they stay visible.
         for (var i = 0; i <= Inventory.OffhandIndex; i++)
         {
@@ -674,6 +685,18 @@ internal sealed class HudRenderer : IDisposable
         // Slots share pool totals, so two slots showing one block show the same number.
         if (_ui.Font != null)
         {
+            // A two-handed item wears a small gold mark in its slot's top-left corner
+            for (var i = 0; i < Inventory.SlotCount; i++)
+            {
+                if (inventory.IdAt(i) is var twoHandedId and not 0
+                    && ItemRegistry.TryGet(twoHandedId) is { TwoHanded: true })
+                {
+                    var slotCenter = HotbarLayout.SlotCenter(i, screen);
+                    _ui.DrawText(TwoHandedMark, new Vector2(slotCenter.X - SlotSize * 0.5f + CountPadRight,
+                        slotCenter.Y - SlotSize * 0.5f + CountPadRight), _ui.CountScale * 0.8f, TwoHandedMarkColor);
+                }
+            }
+
             for (var i = 0; i <= Inventory.OffhandIndex; i++)
             {
                 if (inventory.IdAt(i) == 0) continue;
@@ -690,6 +713,12 @@ internal sealed class HudRenderer : IDisposable
             }
         }
     }
+
+    // The two-handed mark, the dimming over a disabled offhand slot and the faded held item drawn over it
+    private const string TwoHandedMark = "2H";
+    private static readonly Rgba TwoHandedMarkColor = new(240, 200, 90, 255);
+    private static readonly Rgba DisabledOffhandShade = new(0, 0, 0, 150);
+    private static readonly Rgba TwoHandedShadowTint = new(255, 255, 255, 90);
 
     // The pickup pop scale of a hotbar slot; the offhand slot never pops
     private static float PopScale(HotbarPickupPop? pops, int slot) =>

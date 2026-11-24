@@ -119,6 +119,16 @@ public class Inventory
 
     public int OffhandToolInstance => ToolInstanceOf(Offhand);
 
+    /// <summary>The item in the selected hotbar slot (the main hand) while it holds any, else null, whichever hand
+    /// <see cref="UseHand"/> currently points the <c>Selected*</c> readers at.</summary>
+    public Item? MainHandItem => IdAt(SelectedIndex) is var id and not 0 && CountAt(SelectedIndex) > 0
+        ? ItemRegistry.TryGet(id) : null;
+
+    /// <summary>Whether the offhand may act at all: false while the selected hotbar item takes both hands
+    /// (<see cref="Item.TwoHanded"/>), which disables the offhand's use, throw, light and drawn item. The one rule every
+    /// offhand consumer reads, singleplayer, a client's prediction and the server alike.</summary>
+    public bool OffhandUsable => MainHandItem is not { TwoHanded: true };
+
     /// <summary>The item in the offhand while it holds any, else null.</summary>
     public Item? OffhandItem => OffhandId != 0 && OffhandCount > 0 ? ItemRegistry.TryGet(OffhandId) : null;
 

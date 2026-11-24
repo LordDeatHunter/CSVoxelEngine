@@ -125,6 +125,11 @@ internal sealed class RightClickAction
         // client's prediction and the server's replay all run this same chain, so they agree on the hand.
         if (_forcedHand is { } forced)
         {
+            if (forced && !player.Inventory.OffhandUsable)
+            {
+                outcome = default;
+                return false;
+            }
             LastUseOffhand = forced;
             using (player.Inventory.UseHand(forced))
                 return TryUseHand(maxDistance, player, out outcome, allowPlace, beginTimedUse);
@@ -132,7 +137,7 @@ internal sealed class RightClickAction
         LastUseOffhand = false;
         if (TryUseHand(maxDistance, player, out outcome, allowPlace, beginTimedUse))
             return true;
-        if (player.Inventory.Offhand.IsEmpty) return false;
+        if (player.Inventory.Offhand.IsEmpty || !player.Inventory.OffhandUsable) return false;
         LastUseOffhand = true;
         using (player.Inventory.UseHand(offhand: true))
             return TryUseHand(maxDistance, player, out outcome, allowPlace, beginTimedUse);

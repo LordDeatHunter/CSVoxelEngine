@@ -332,7 +332,8 @@ internal sealed class LocalPlayer
         _hasHeld = _heldId != 0 && (Inventory.SelectedCount > 0 || Inventory.SelectedToolInstance > 0);
         Player.HoldingItem = _hasHeld;
         Player.HoldingLantern = _hasHeld && Simulation.Lanterns.LanternState.IsLantern(_heldId);
-        _offhandId = Inventory.OffhandId;
+        // A disabled offhand (a two-handed item in the main hand) is drawn empty
+        _offhandId = Inventory.OffhandUsable ? Inventory.OffhandId : (ushort)0;
         HasOffhand = _offhandId != 0 && Inventory.OffhandCount > 0;
         Player.HoldingOffhand = HasOffhand;
         Player.HoldingOffhandLantern = HasOffhand && Simulation.Lanterns.LanternState.IsLantern(_offhandId);

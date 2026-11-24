@@ -183,6 +183,8 @@ internal static class ItemLoader
             if (definition.ThrowBlock != null && throwDamage == null)
                 throw new InvalidOperationException($"Item '{path}' sets throwBlock but has no throwDamage.");
 
+            var twoHanded = ParseHands(definition.Hands, path);
+
             types[id] = ItemFactory.Create(name, new ItemFactory.ItemSpec(
                 id, definition.Name ?? name, definition.Texture,
                 action,
@@ -220,7 +222,8 @@ internal static class ItemLoader
                 ThrowSpeedScale: throwSpeedScale,
                 Emissive: emissive,
                 EmissiveMaskPath: emissiveMask,
-                FlightTrail: ParseFlightTrail(definition.FlightTrail, path)));
+                FlightTrail: ParseFlightTrail(definition.FlightTrail, path),
+                TwoHanded: twoHanded));
         }
 
         ItemRegistry.Publish(types, new Dictionary<string, ushort>(ContentRegistry.ItemIds, StringComparer.Ordinal));
@@ -229,6 +232,15 @@ internal static class ItemLoader
     /// <summary>
     /// An item's <c>flightTrail</c>: the fire particle kinds a flying copy sheds, each named once; null when omitted.
     /// </summary>
+    /// <summary>Whether an item's <c>hands</c> makes it two-handed: omitted or 1 is one-handed, 2 two-handed, and
+    /// anything else is refused.</summary>
+    internal static bool ParseHands(int? hands, string path) => hands switch
+    {
+        null or 1 => false,
+        2 => true,
+        _ => throw new InvalidOperationException($"Item '{path}' has hands {hands}; expected 1 or 2."),
+    };
+
     internal static IReadOnlyList<FireParticleKind>? ParseFlightTrail(string[]? names, string path)
     {
         if (names == null) return null;

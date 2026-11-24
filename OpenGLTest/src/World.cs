@@ -901,7 +901,7 @@ public class World
     {
         offhand = false;
         if (Placer.TryPlaceSelectedBlockAt(player, hitCell, hitNormal)) return true;
-        if (player.Inventory.Offhand.IsEmpty) return false;
+        if (player.Inventory.Offhand.IsEmpty || !player.Inventory.OffhandUsable) return false;
         offhand = true;
         using (player.Inventory.UseHand(offhand: true))
             return Placer.TryPlaceSelectedBlockAt(player, hitCell, hitNormal);

@@ -251,7 +251,7 @@ internal sealed class ThrowAction
     /// <summary>Whether a right-click throw leaves the offhand: it does when the offhand holds a throwable and the main
     /// hand holds none, since the main hand takes every right-click it can use first.</summary>
     internal static bool OffhandThrows(Inventory inventory) =>
-        inventory.OffhandCount > 0 && inventory.OffhandItem is { IsThrowable: true }
+        inventory.OffhandUsable && inventory.OffhandCount > 0 && inventory.OffhandItem is { IsThrowable: true }
         && !(inventory.SelectedCount > 0 && inventory.HeldItem is { IsThrowable: true });
 
     /// <summary>

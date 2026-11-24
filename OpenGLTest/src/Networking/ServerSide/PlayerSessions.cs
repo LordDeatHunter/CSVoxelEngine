@@ -324,7 +324,7 @@ internal sealed class PlayerSessions
             foreach (var piece in worn) writer.WriteId(piece);
             writer.WriteId(player.Inventory.HeldItem?.Id ?? 0);
             writer.Write(!player.IsDead && VoxelEngine.Simulation.Lanterns.LanternManager.EmitsFrom(player.Inventory, offhand: false));
-            writer.WriteId(player.Inventory.OffhandItem?.Id ?? 0);
+            writer.WriteId(player.Inventory.OffhandUsable ? player.Inventory.OffhandItem?.Id ?? 0 : (ushort)0);
             writer.Write(!player.IsDead && VoxelEngine.Simulation.Lanterns.LanternManager.EmitsFrom(player.Inventory, offhand: true));
         }
         _state.Broadcast(writer.ToArray());

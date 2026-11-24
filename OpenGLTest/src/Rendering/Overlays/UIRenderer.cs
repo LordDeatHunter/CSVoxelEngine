@@ -782,10 +782,13 @@ public class UIRenderer : IDisposable
             DrawIdIcon(center, size, quest.IconId, 0f, timeSeconds);
     }
 
-    internal void DrawIdIcon(Vector2 center, float size, ushort id, float headingDegrees, float timeSeconds)
+    /// <summary>An id's hotbar or row icon: an item's flat sprite (multiplied by <paramref name="tint"/>, so a faded
+    /// copy can stand in as a shadow), a block's 3D cube (never tinted).</summary>
+    internal void DrawIdIcon(Vector2 center, float size, ushort id, float headingDegrees, float timeSeconds,
+        Rgba? tint = null)
     {
         if (ItemRegistry.IsItem(id) && _itemIcons.TryGetValue(id, out var icon))
-            DrawItemSprite(center, new Vector2(size), id, icon, headingDegrees, timeSeconds);
+            DrawItemSprite(center, new Vector2(size), id, icon, headingDegrees, timeSeconds, tint);
         else
             DrawBlockIcon(center, size, id);
     }
@@ -796,16 +799,16 @@ public class UIRenderer : IDisposable
     /// missing, so an icon never vanishes over a cache mismatch.
     /// </summary>
     internal void DrawItemSprite(Vector2 center, Vector2 size, ushort id, uint texture,
-        float headingDegrees, float timeSeconds)
+        float headingDegrees, float timeSeconds, Rgba? tint = null)
     {
         if (_itemFrames.TryGetValue(id, out var frames)
             && ItemRegistry.TryGet(id) is { } type)
         {
             var frame = Math.Clamp(type.FrameAt(timeSeconds, headingDegrees), 0, frames.Length - 1);
-            DrawMesh(frames[frame], RectTransform(center, size), Rgba.White, texture);
+            DrawMesh(frames[frame], RectTransform(center, size), tint ?? Rgba.White, texture);
             return;
         }
-        DrawTexture(center, size, texture);
+        DrawTexture(center, size, texture, tint);
     }
 
     /// <summary>

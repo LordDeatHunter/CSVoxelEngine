@@ -163,6 +163,10 @@ public abstract class Item
     /// (<see cref="ProjectileTrails"/>); empty for an item that leaves none.</summary>
     public IReadOnlyList<FireParticleKind> FlightTrail { get; internal init; } = [];
 
+    /// <summary>Whether holding the item takes both hands (JSON <c>hands: 2</c>): while it is the selected item the
+    /// offhand is disabled (<see cref="UI.InventoryPanel.Inventory.OffhandUsable"/>).</summary>
+    public bool TwoHanded { get; internal init; }
+
     /// <summary>Whether a thrown copy stays stuck where it lands (terrain or a mob) rather than becoming a loose drop.</summary>
     public bool ThrowSticks { get; internal init; }
 
@@ -336,6 +340,7 @@ public abstract class Item
         Emissive = spec.Emissive;
         EmissiveMaskPath = spec.EmissiveMaskPath;
         FlightTrail = spec.FlightTrail ?? [];
+        TwoHanded = spec.TwoHanded;
         ThrowSticks = spec.ThrowSticks;
         Rarity = spec.Rarity;
     }
