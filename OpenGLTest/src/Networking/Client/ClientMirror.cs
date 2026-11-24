@@ -456,7 +456,8 @@ internal sealed class ClientMirror
     private static bool KindMatches(Mob mob, NetEntity entry) => entry.Kind switch
     {
         NetEntityKind.Slime => mob is Slime slime && slime.Size == SlimeSize.Clamp(entry.Ammo),
-        NetEntityKind.Goblin => mob is Goblin,
+        NetEntityKind.Goblin => mob is Goblin { IsChieftain: false },
+        NetEntityKind.GoblinChieftain => mob is Goblin { IsChieftain: true },
         NetEntityKind.Hellbrute => mob is Hellbrute,
         NetEntityKind.Cinderwitch => mob is Cinderwitch,
         NetEntityKind.Galeraptor => mob is Galeraptor,
@@ -496,6 +497,7 @@ internal sealed class ClientMirror
             // A slime's size rides the goblin-only ammo field (NetEntity)
             NetEntityKind.Slime => _slimes?.Spawn(entry.Position, entry.Ammo),
             NetEntityKind.Goblin => _goblins?.Spawn(entry.Position, entry.Ammo, (byte)entry.ItemId),
+            NetEntityKind.GoblinChieftain => _goblins?.SpawnChieftain(entry.Position),
             // A hell mob's layer, and so its pool, follows from where it is first seen, as on the server
             NetEntityKind.Hellbrute => _hellMobs?.Spawn(Hellbrute.EntityName, entry.Position),
             NetEntityKind.Cinderwitch => _hellMobs?.Spawn(Cinderwitch.EntityName, entry.Position),

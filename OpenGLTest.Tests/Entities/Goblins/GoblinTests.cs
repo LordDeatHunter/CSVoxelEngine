@@ -134,7 +134,7 @@ public sealed class GoblinTests
             goblin.Update(Dt, chunks, player);
             if (!goblin.TryTakeMeleeImpact()) continue;
 
-            Assert.True(Goblin.InMeleeReach(goblin.Position, player.Position), "swung from out of reach");
+            Assert.True(goblin.Reaches(player.Position), "swung from out of reach");
             if (firstImpact < 0) firstImpact = i;
             else secondImpact = i;
         }

@@ -62,7 +62,7 @@ internal static class EntityLoader
             // Parsed once here, GL-free, so the entity, the renderer and the debugger share one
             // parse; the loader's own errors already name the model file.
             var parsed = BbmodelLoader.Load(model, Array.Empty<string>());
-            var held = ParseHeld(definition.Held, path, [parsed]);
+            var held = ParseHeldItems(definition, path, [parsed]);
             var (emissive, emissiveMask) = ParseEmissive(definition.Emissive, assetsRoot, model, parsed, path);
             var guard = ParseGuard(definition.Guard, path, parsed);
 
@@ -82,9 +82,9 @@ internal static class EntityLoader
                 Model = parsed,
                 Emissive = emissive,
                 EmissiveMaskPath = emissiveMask,
-                HeldItemId = held.ItemId,
-                HeldPart = held.Part,
-                HeldTransform = held.Transform,
+                Held = held,
+                Scale = PositiveOrOne(definition.Scale, "scale", path),
+                DamageFactor = PositiveOrOne(definition.Damage, "damage", path),
                 Guard = guard,
             };
         }
@@ -100,7 +100,7 @@ internal static class EntityLoader
         if (!MobConfig.GuardTunings.TryGetValue(guard.Trim(), out var tuning))
             throw new InvalidOperationException(
                 $"Entity '{path}' has guard '{guard}'; expected one of {string.Join(", ", MobConfig.GuardTunings.Keys)}.");
-        foreach (var clip in new[] { RealmMob.GuardClip, RealmMob.GuardBreakClip })
+        foreach (var clip in new[] { RiggedMob.GuardClip, RiggedMob.GuardBreakClip })
             if (!model.Animations.Exists(a => string.Equals(a.Name, clip, StringComparison.OrdinalIgnoreCase)))
                 throw new InvalidOperationException($"Entity '{path}' guards but its model has no '{clip}' clip.");
         return tuning;
@@ -210,7 +210,7 @@ internal static class EntityLoader
             parsed[i] = BbmodelLoader.Load(variant, Array.Empty<string>());
             EntityModel.RequireTexture(parsed[i], variant);
         }
-        var held = ParseHeld(definition.Held, path, parsed);
+        var held = ParseHeldItems(definition, path, parsed);
 
         return new EntityType
         {
@@ -228,32 +228,50 @@ internal static class EntityLoader
             Model = parsed[0],
             VariantPaths = variants,
             Variants = parsed,
-            HeldItemId = held.ItemId,
-            HeldPart = held.Part,
-            HeldTransform = held.Transform,
+            Held = held,
+            Scale = PositiveOrOne(definition.Scale, "scale", path),
+            DamageFactor = PositiveOrOne(definition.Damage, "damage", path),
         };
     }
 
+    /// <summary>An entity's <c>held</c> and <c>offhand</c> items, in that order (either may be omitted).</summary>
+    private static IReadOnlyList<EntityHeldItem> ParseHeldItems(EntityDefinition definition, string path,
+        IReadOnlyList<BbmodelData> models)
+    {
+        var items = new List<EntityHeldItem>(2);
+        if (ParseHeld(definition.Held, path, models) is { } main) items.Add(main);
+        if (ParseHeld(definition.Offhand, path, models) is { } off) items.Add(off);
+        return items;
+    }
+
+    // A size or damage factor: omitted is 1, anything else must be above 0
+    private static float PositiveOrOne(float? value, string field, string path) =>
+        value switch
+        {
+            null => 1f,
+            > 0f => value.Value,
+            _ => throw new InvalidOperationException($"Entity '{path}' has {field} {value}; expected above 0."),
+        };
+
     /// <summary>
-    /// An entity's <c>held</c> item: a registered pure item (items load before entities) in a hand that
-    /// every one of its models has, posed by the same <c>display</c> shape and parser as an item file.
-    /// Nothing held is item 0 with an identity transform.
+    /// One held item: a registered pure item (items load before entities) in a hand that every one of the entity's
+    /// models has, posed by the same <c>display</c> shape and parser as an item file. Null when omitted.
     /// </summary>
-    private static (ushort ItemId, string? Part, Matrix4x4 Transform) ParseHeld(EntityDefinition.HeldDefinition? held,
+    private static EntityHeldItem? ParseHeld(EntityDefinition.HeldDefinition? held,
         string path, IReadOnlyList<BbmodelData> models)
     {
-        if (held == null) return (0, null, Matrix4x4.Identity);
+        if (held == null) return null;
 
         if (string.IsNullOrEmpty(held.Item) || !ContentRegistry.ItemIds.TryGetValue(held.Item, out var id)
             || !ItemRegistry.IsItem(id))
             throw new InvalidOperationException($"Entity '{path}' holds '{held.Item}', which is not a registered item.");
         if (string.IsNullOrEmpty(held.Part))
-            throw new InvalidOperationException($"Entity '{path}' has a held item without a held.part.");
+            throw new InvalidOperationException($"Entity '{path}' has a held item without a part.");
         foreach (var model in models)
             if (!model.Parts.ContainsKey(held.Part))
                 throw new InvalidOperationException(
-                    $"Entity '{path}' holds its item in part '{held.Part}', which its model does not have.");
+                    $"Entity '{path}' holds an item in part '{held.Part}', which its model does not have.");
 
-        return (id, held.Part, ItemLoader.ParseDisplay(held.Display, path).Matrix);
+        return new EntityHeldItem(id, held.Part, ItemLoader.ParseDisplay(held.Display, path).Matrix);
     }
 }

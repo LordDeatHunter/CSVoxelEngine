@@ -57,6 +57,9 @@ public enum NetEntityKind : byte
 
     // An airborne projectile: a mob's missile or a player's throw
     Projectile = 76,
+
+    // A goblin camp's leader (plans/COMBAT.md CB-12)
+    GoblinChieftain = 77,
 }
 
 /// <summary>
@@ -98,7 +101,7 @@ public readonly record struct NetEntity(NetEntityKind Kind, int Id, Vector3 Posi
     /// <summary>Whether <paramref name="kind"/> is a mob (a slime, a goblin, a hell, sky, cave or tower mob or a wild
     /// animal), the only kinds the client's mob reconcile spawns; drops, primed TNT and falling blocks are mirrored apart.</summary>
     public static bool IsMob(NetEntityKind kind) =>
-        kind is NetEntityKind.Slime or NetEntityKind.Goblin or NetEntityKind.Hellbrute or NetEntityKind.Cinderwitch
+        kind is NetEntityKind.Slime or NetEntityKind.Goblin or NetEntityKind.GoblinChieftain or NetEntityKind.Hellbrute or NetEntityKind.Cinderwitch
             or NetEntityKind.Galeraptor or NetEntityKind.Cloudgolem or NetEntityKind.Sandworm or NetEntityKind.Skeleton
             or NetEntityKind.SkeletonKing or NetEntityKind.Shardling or NetEntityKind.Sporeling or NetEntityKind.Magmaborn
             or NetEntityKind.Spider or NetEntityKind.SpiderBroodmother or NetEntityKind.Scorpion

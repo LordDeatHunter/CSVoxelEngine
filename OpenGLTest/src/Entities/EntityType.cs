@@ -96,22 +96,15 @@ public sealed class EntityType
         init => _variants = value;
     }
 
-    /// <summary>The item every spawn holds (the entity file's <c>held</c>), 0 for none.</summary>
-    public ushort HeldItemId { get; init; }
+    /// <summary>The items every spawn carries (the entity file's <c>held</c>, then its <c>offhand</c>); empty for none.</summary>
+    public IReadOnlyList<EntityHeldItem> Held { get; init; } = [];
 
-    /// <summary>The rig group whose hand holds <see cref="HeldItemId"/>; null when it is 0.</summary>
-    public string? HeldPart { get; init; }
+    /// <summary>How much larger than its model the kind's body is drawn and collides (the entity file's <c>scale</c>, a
+    /// chieftain's bulk); 1 by default. A champion grows on top of it.</summary>
+    public float Scale { get; init; } = 1f;
 
-    /// <summary>The held item's transform in the hand anchor's space (its <c>held.display</c>).</summary>
-    public Matrix4x4 HeldTransform { get; init; } = Matrix4x4.Identity;
-
-    /// <summary>
-    /// The world matrix of the held item's sprite: <see cref="HeldTransform"/> under the hand anchor of
-    /// <see cref="HeldPart"/>, posed by <paramref name="animator"/>, so the item swings with that limb. The
-    /// caller multiplies its body effect on, like the parts. Only meaningful when <see cref="HeldItemId"/> is set.
-    /// </summary>
-    public Matrix4x4 HeldMatrix(EntityAnimator animator, PlayerRig rig, Vector3 feet, float facingYaw) =>
-        HeldTransform * animator.HandAnchor(HeldPart!, rig, feet, facingYaw);
+    /// <summary>The factor on every blow the kind deals (the entity file's <c>damage</c>); 1 by default.</summary>
+    public float DamageFactor { get; init; } = 1f;
 }
 
 /// <summary>

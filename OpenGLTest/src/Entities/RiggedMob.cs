@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using VoxelEngine.Entities.Guarding;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities.Posing;
 using VoxelEngine.Player;
@@ -76,6 +77,69 @@ public abstract class RiggedMob : Mob
         Animation = new EntityAnimator(type.Model.Animations, walkReferenceSpeed, MoveClip);
         if (spawnIn) Animation.Play(SpawnClip);
         else FinishSpawn();
+        // A kind whose entity file names a guard raises it (plans/COMBAT.md CB-7, CB-11, CB-12)
+        if (type.Guard is { } guard) _guard = new MobGuard(guard);
+    }
+
+    /// <summary>The guard clip: the guard raised and held (cut when it lowers).</summary>
+    public const string GuardClip = "guard";
+
+    /// <summary>The clip a heavy blow through the guard plays: the guard smashed open, the body staggering.</summary>
+    public const string GuardBreakClip = "guard_break";
+
+    private readonly MobGuard? _guard;
+    private MobGuardState _shownGuard;
+
+    /// <inheritdoc />
+    public override MobGuard? Guard => _guard;
+
+    /// <summary>Whether the mob is too busy to raise its guard: an attack clip playing (not the guard's own clips). A kind
+    /// adds its own busy moments (a charge).</summary>
+    protected virtual bool GuardBusy =>
+        Animation.IsActionPlaying && !Animation.IsPlaying(GuardClip) && !Animation.IsPlaying(GuardBreakClip);
+
+    /// <summary>A block set up a counter-swing at <paramref name="target"/>: a kind that answers one swings now. Nothing
+    /// by default.</summary>
+    protected virtual void Counter(IMobTarget target) { }
+
+    // Whether the target looks this way (inside the guard's cone toward the mob); one that reports no facing always does
+    private bool Faces(IMobTarget target) =>
+        target.Facing == Vector3.Zero
+        || MobGuard.FromFront(target.Eye, target.Facing, Position, _guard!.Tuning.HalfAngleDegrees);
+
+    // The clip the guard state shows: the guard up while up, cut back to the stance when it lowers, the break when a heavy
+    // blow smashed it. A server and a client's mirror (MirrorGuard) run the same.
+    private void ShowGuard(MobGuardState state)
+    {
+        if (state == _shownGuard) return;
+        var was = _shownGuard;
+        _shownGuard = state;
+        if (state == MobGuardState.Up) Animation.Play(GuardClip);
+        else if (state == MobGuardState.Staggered) Animation.Play(GuardBreakClip);
+        else if (was == MobGuardState.Up && Animation.IsPlaying(GuardClip)) Animation.CutAction();
+    }
+
+    /// <inheritdoc />
+    public override void MirrorGuard(byte flags) =>
+        ShowGuard((flags & 2) != 0 ? MobGuardState.Staggered : (flags & 1) != 0 ? MobGuardState.Up : MobGuardState.Down);
+
+    /// <summary>Whether the guard keeps the mob still this frame: about to raise it, behind it raised, or staggering
+    /// from a broken one, it neither moves nor attacks.</summary>
+    protected bool GuardHolds => _guard is { State: MobGuardState.Reacting or MobGuardState.Up or MobGuardState.Staggered };
+
+    /// <summary>
+    /// Runs the kind's guard one frame (nothing for a kind without one, or a dying mob): a <paramref name="target"/>
+    /// within the guard's reach (<paramref name="dist"/> blocks off) and facing the mob threatens it, the mob's own swing
+    /// never raises it (<see cref="GuardBusy"/>), the guard's clip follows its state, and a block's counter-swing is
+    /// taken (<see cref="Counter"/>).
+    /// </summary>
+    protected void TickGuard(IMobTarget? target, float dist, float deltaTime)
+    {
+        if (_guard == null || IsDying) return;
+        var threatened = target != null && dist <= _guard.Tuning.Reach && Faces(target);
+        _guard.Update(deltaTime, threatened, GuardBusy, IsChampion, Random.Shared.NextSingle);
+        ShowGuard(_guard.State);
+        if (target != null && _guard.TakeCounter()) Counter(target);
     }
 
     /// <summary>The locomotion clip the animator starts on: walk for a walker, fly for a flyer, and a swimmer's own

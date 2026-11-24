@@ -1043,6 +1043,14 @@ public static class MobConfig
     public const float GoblinPackSpawnRadiusBlocks = 3f;
     public const int GoblinPackSpawnTries = 8;
 
+    // --- Goblin chieftain (plans/COMBAT.md CB-12): every camp's leader; now and then a night surface pack is led by one
+    // instead, with an escort of goblins, at most once per cooldown and never while one lives. Its bulk, pool and blows
+    // are its entity file's (scale, hp, damage) ---
+    public const float GoblinChieftainRoamChance = 0.08f;
+    public const float GoblinChieftainRoamCooldownSeconds = 600f;
+    public const int GoblinChieftainEscortMin = 2;
+    public const int GoblinChieftainEscortMax = 3;
+
     // --- Cave goblins (GoblinManager.TryFindCaveSpawn, CB-4): a target standing underground is searched
     // for a dark cave floor first, GoblinCaveSpawnTries times in the goblin ring (no night gate: caves
     // are always dark), the floor kept by its cave biome's GoblinCaveFavoredWeight/OtherWeight. A cave

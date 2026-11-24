@@ -99,7 +99,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   lava, ledge, loot, body separation), clips and the animator, drops, projectiles,
                                #   damage numbers
     Goblins/                   # goblin AI, aim and stones, flee, dodge, pack alert,
-                               #   torches, cave spawns, the content contract (mirrors src/Entities/Goblins)
+                               #   torches, cave spawns, the chieftain, the content contract (mirrors src/Entities/Goblins)
     HellMobs/                  # hell mob contracts, layer difficulty, brute blow, caster cast and bolt burn
     SkyMobs/                   # sky mob contracts, zone difficulty, the flyer's hover and dive, the golem's
                                #   shockwave and ledge caution

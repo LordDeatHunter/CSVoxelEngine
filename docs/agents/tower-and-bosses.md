@@ -24,8 +24,8 @@ clips: idle, walk, `melee` (an `impact` event), `shoot` (a `release` event), `gu
 `ValidateContent`) and the common hurt, death and spawn. Both share `MobConfig.SkeletonHeight` as their body box.
 - **The warrior's shield** (plans/COMBAT.md CB-7): a wooden, iron-rimmed board strapped to the front of its left forearm
   (cubes under `ArmL`, `shield` in the generator). Its guard is its entity file's `"guard": "shield"`: a `MobGuard`
-  (`Entities/Guarding/`, GL-free) on `MobConfig.SkeletonGuard`, which `RealmMob` builds for any kind whose file names one
-  and runs every frame in `RealmMob.React` (the hook that runs even while an action clip plays; see "Mob guards" in
+  (`Entities/Guarding/`, GL-free) on `MobConfig.SkeletonGuard`, which `RiggedMob` builds for any kind whose file names one
+  and a realm mob runs every frame in `RealmMob.React` (the hook that runs even while an action clip plays; see "Mob guards" in
   realm-mobs.md): a target within `Reach` and facing it (`IMobTarget.Facing`, inside the guard cone)
   threatens it; when it reconsiders it raises the guard on a `RaiseChance` roll (more for a champion) after a
   `ReactionMin..MaxSeconds` delay, never mid-swing, holds it up to `HoldSeconds`, then stays open for `CooldownSeconds`.

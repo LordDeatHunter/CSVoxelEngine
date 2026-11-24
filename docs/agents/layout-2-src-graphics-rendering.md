@@ -564,7 +564,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   near-shadow passes
         MobPasses.cs           # the slime, goblin and hell mob draws (RenderSlimes, RenderGoblins, RenderHellMobs),
                                #   the slime mesh and skin, one RigMeshes per clip-animated kind, SlimeTransform,
-                               #   a rigged kind's held item (EntityType.HeldMatrix) at its hand
+                               #   a rigged kind's held items (EntityType.Held) at their hands
         RigMeshes.cs           # one clip-animated kind's rig, part meshes (ordinal-sorted) and skin, PartMatrix
         ObjectPasses.cs        # drops, thrown items, primed TNT, falling blocks, mining debris, a collapsing tower's
                                #   thrown blocks (RenderCollapseDebris) and toppling trees

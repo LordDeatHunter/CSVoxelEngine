@@ -10,8 +10,8 @@ using Xunit;
 namespace VoxelEngine.Tests.Simulation.Camps;
 
 /// <summary>
-/// Goblin camps: a camp is its lit fire first (no fire, no goblins), then goblins on the ring round it, each carrying
-/// a torch and wandering about the fire; and only a dark night pitches one, at most one a night, the day clearing it.
+/// Goblin camps: a camp is its lit fire first (no fire, no goblins), then goblins on the ring round it, led by exactly
+/// one chieftain (plans/COMBAT.md CB-12), the rest each carrying a torch, all wandering about the fire; and only a dark night pitches one, at most one a night, the day clearing it.
 /// </summary>
 public sealed class GoblinCampTests
 {
@@ -50,16 +50,43 @@ public sealed class GoblinCampTests
         }, () => 0.99f).Pitch(chunks, x, y, z);
 
         Assert.Equal([(x, y, z)], fires);
-        Assert.InRange(risen, 1, MobConfig.GoblinCampMaxGoblins);
+        // The goblins round the fire and their chieftain
+        Assert.InRange(risen, 1, MobConfig.GoblinCampMaxGoblins + 1);
         Assert.Equal(risen, goblins.Goblins.Count);
+        Assert.Single(goblins.Goblins, goblin => goblin.IsChieftain);
         var fire = new Vector3(x + 0.5f, y + 1f, z + 0.5f);
         foreach (var goblin in goblins.Goblins)
         {
             Assert.Equal(fire, goblin.WanderAnchor);
-            Assert.True(goblin.Torches > 0, "a camp goblin carries no torch");
+            Assert.True(goblin.IsChieftain || goblin.Torches > 0, "a camp goblin carries no torch");
             var reach = new Vector2(goblin.Position.X - fire.X, goblin.Position.Z - fire.Z).Length();
             Assert.True(reach <= MobConfig.GoblinCampRingMaxBlocks + 1f, $"a camp goblin stands {reach} blocks out");
         }
+    }
+
+    // The camp fire's light, as the world's burning-station lights report it
+    private sealed class FireLight((int X, int Y, int Z) cell) : IManMadePointLights
+    {
+        public void AppendLitCells(List<(int X, int Y, int Z)> lit) => lit.Add(cell);
+    }
+
+    [Fact]
+    public void TheCampsOwnFireLightNeverKeepsItsGoblinsAway()
+    {
+        var chunks = MobTestWorld.Surface();
+        var (x, y, z) = DryColumn();
+        var goblins = Goblins();
+        var risen = new GoblinCamps(goblins, (fx, fy, fz) =>
+        {
+            chunks.ManMadePointLights = new FireLight((fx, fy + 1, fz));
+            return true;
+        }, () => 0.99f).Pitch(chunks, x, y, z);
+
+        // The fire does light the ground a camp goblin stands on, so a plain spawn would refuse every spot round it
+        var someone = goblins.Goblins[0].Position.BlockCell();
+        Assert.True(MobSpawner.IsLitByManMadeLight(chunks, someone.X, someone.Y, someone.Z));
+        Assert.True(risen > 1, "the fire's light kept the camp's goblins away");
+        Assert.Single(goblins.Goblins, goblin => goblin.IsChieftain);
     }
 
     [Fact]

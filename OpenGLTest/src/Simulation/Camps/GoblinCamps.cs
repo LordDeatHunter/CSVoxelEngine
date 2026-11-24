@@ -69,14 +69,17 @@ public sealed class GoblinCamps(GoblinManager goblins, Func<int, int, int, bool>
         if (!pitchFire(x, groundY, z)) return -1;
 
         var fire = new Vector3(x + 0.5f, groundY + 1f, z + 0.5f);
+        // Every camp has its chieftain by the fire (plans/COMBAT.md CB-12), counted among the goblins that rose
+        var risen = PitchChieftain(chunks, x, z, fire) ? 1 : 0;
         var count = MobConfig.GoblinCampMinGoblins
                     + Math.Min(MobConfig.GoblinCampMaxGoblins - MobConfig.GoblinCampMinGoblins,
                         (int)(_roll() * (MobConfig.GoblinCampMaxGoblins - MobConfig.GoblinCampMinGoblins + 1)));
-        var risen = 0;
         for (var i = 0; i < count; i++)
         {
+            // The camp's own fire lights the ring, so its light never turns a goblin away
             if (!MobSpawner.TryFindSurfaceSpawn(chunks, fire, MobConfig.GoblinCampRingMinBlocks,
-                    MobConfig.GoblinCampRingMaxBlocks, MobConfig.GoblinCampSpotTries, out var gx, out var gy, out var gz))
+                    MobConfig.GoblinCampRingMaxBlocks, MobConfig.GoblinCampSpotTries, out var gx, out var gy, out var gz,
+                    shunLight: false))
                 continue;
             // Never the fire's own cell
             if (gx == x && gz == z) continue;
@@ -85,5 +88,21 @@ public sealed class GoblinCamps(GoblinManager goblins, Func<int, int, int, bool>
             risen++;
         }
         return risen;
+    }
+
+    // The camp's chieftain on a dry spot next to the fire (never the fire's own cell); false when no spot or room was found
+    private bool PitchChieftain(ChunkManager chunks, int x, int z, Vector3 fire)
+    {
+        for (var attempt = 0; attempt < MobConfig.GoblinCampSpotTries; attempt++)
+        {
+            if (!MobSpawner.TryFindSurfaceSpawn(chunks, fire, MobConfig.GoblinCampRingMinBlocks,
+                    MobConfig.GoblinCampRingMaxBlocks, 1, out var cx, out var cy, out var cz, shunLight: false)
+                || (cx == x && cz == z))
+                continue;
+            if (goblins.SpawnChieftain(goblins.ChieftainCenter(cx, cy, cz)) is not { } chieftain) return false;
+            chieftain.WanderAnchor = fire;
+            return true;
+        }
+        return false;
     }
 }

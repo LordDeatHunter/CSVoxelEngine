@@ -27,12 +27,13 @@ public static class MobSpawner
     /// <summary>
     /// Tries up to <paramref name="tries"/> random columns in the <paramref name="minRadius"/>..
     /// <paramref name="maxRadius"/> ring around the player. On success <paramref name="groundY"/>
-    /// is the solid ground cell's Y; the caller places its body above it.
+    /// is the solid ground cell's Y; the caller places its body above it. <paramref name="shunLight"/> false lets a
+    /// spot lit by man-made light through: a goblin camp's ring, which its own fire lights.
     /// </summary>
     public static bool TryFindSurfaceSpawn(ChunkManager chunks, SpawnOrigin origin, float minRadius,
-        float maxRadius, int tries, out int x, out int groundY, out int z) =>
+        float maxRadius, int tries, out int x, out int groundY, out int z, bool shunLight = true) =>
         TryFindSurfaceSpawn(chunks, origin, minRadius, maxRadius, tries, InTowerFootprint,
-            out x, out groundY, out z);
+            out x, out groundY, out z, shunLight);
 
     // A battle tower's footprint box: its ground floor is dark ground at the terrain height (BT-10), and its skeletons
     // own it. TowerPlacement.Meets reads the cached site verdicts; the spawn search runs on the main thread of an
@@ -44,7 +45,8 @@ public static class MobSpawner
     /// with the column refusal passed in: a generated column for which <paramref name="blockedColumn"/> holds never
     /// spawns (the test seam; production refuses the tower footprints).</summary>
     internal static bool TryFindSurfaceSpawn(ChunkManager chunks, SpawnOrigin origin, float minRadius,
-        float maxRadius, int tries, Func<int, int, bool> blockedColumn, out int x, out int groundY, out int z)
+        float maxRadius, int tries, Func<int, int, bool> blockedColumn, out int x, out int groundY, out int z,
+        bool shunLight = true)
     {
         for (var attempt = 0; attempt < tries; attempt++)
         {
@@ -75,7 +77,7 @@ public static class MobSpawner
             if (!source.Supplies(chunkX, chunkZ) && blockedColumn(x, z)) continue;
             // Torch-safe ground: never where man-made light (a torch, a lamp, a lit station) lights the cell a mob
             // would stand in
-            if (IsLitByManMadeLight(chunks, x, height + 1, z)) continue;
+            if (shunLight && IsLitByManMadeLight(chunks, x, height + 1, z)) continue;
 
             groundY = height;
             return true;

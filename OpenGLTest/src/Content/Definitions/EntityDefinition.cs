@@ -76,6 +76,18 @@ public sealed class EntityDefinition
     /// </summary>
     public HeldDefinition? Held { get; set; }
 
+    /// <summary>A second item every spawn holds, in its other hand (the goblin chieftain's shield), the same shape as
+    /// <see cref="Held"/>. Omitted holds nothing there.</summary>
+    public HeldDefinition? Offhand { get; set; }
+
+    /// <summary>How much larger than its model the body is drawn and collides (a goblin chieftain's bulk), above 0.
+    /// Omitted is 1.</summary>
+    public float? Scale { get; set; }
+
+    /// <summary>The factor on every blow the entity deals (a chieftain hits harder than its goblins), above 0. Omitted
+    /// is 1.</summary>
+    public float? Damage { get; set; }
+
     /// <summary>The <c>held</c> object: the item, the rig group whose hand holds it and how it sits there.</summary>
     public sealed class HeldDefinition
     {

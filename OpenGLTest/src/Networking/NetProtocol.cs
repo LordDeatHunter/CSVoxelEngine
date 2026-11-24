@@ -384,8 +384,10 @@ public static class NetFraming
     /// flag) and a guard byte ending every <see cref="NetMessage.EntityList"/> entry (<see cref="NetEntity.Guard"/>); an
     /// older peer would misread every entry after the first.
     /// 90: the sandworm's ridge phase (<see cref="Entities.Sandworms.SandwormPhase.Ridge"/>) in its entry's phase field; an
-    /// older client would show it as the thump.</summary>
-    public const int ProtocolVersion = 90;
+    /// older client would show it as the thump.
+    /// 91: the goblin chieftain (<see cref="NetEntityKind.GoblinChieftain"/>) in <see cref="NetMessage.EntityList"/>; an
+    /// older client would not draw it.</summary>
+    public const int ProtocolVersion = 91;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

@@ -1,0 +1,23 @@
+{
+  "name": "Goblin Chieftain",
+  // A goblin camp's leader (plans/COMBAT.md CB-12, Goblin.IsChieftain): the goblin's own model grown half again, about
+  // four goblins' pool and harder blows, an obsidian dagger in the right fist and a wooden shield it raises against
+  // frontal blows on the left arm. It throws no stones and never flees
+  "hp": 56,
+  "scale": 1.45,
+  "damage": 1.8,
+  "loot": "goblin_chieftain",
+  "model": "assets/models/entity/goblin.bbmodel",
+  "guard": "chieftain",
+  "held": {
+    "item": "obsidian_dagger",
+    "part": "ArmR",
+    "display": { "rotation": [0, 90, -45], "translation": [0, -0.065, -0.11], "scale": 0.6 }
+  },
+  // The shield strapped to the front of the left forearm, its face forward, so the guard's roll across the chest keeps it facing the blow
+  "offhand": {
+    "item": "wooden_shield",
+    "part": "ArmL",
+    "display": { "rotation": [0, 0, 0], "translation": [0, 0.05, -0.09], "scale": 0.7 }
+  }
+}

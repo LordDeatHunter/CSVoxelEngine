@@ -217,11 +217,13 @@ public sealed class DebugSceneRenderer : IDisposable
             Draw(stone, model, viewProj);
         }
 
-        // The item the kind's entity file holds (the skeleton warrior's dagger), as the game's MobPasses draws it
-        if (type.HeldItemId != 0 && _itemMeshes.TryGetShape(type.HeldItemId, out var held, out var heldTex))
+        // The items the kind's entity file holds (the skeleton warrior's dagger, the chieftain's shield), as the
+        // game's MobPasses draws them
+        foreach (var item in type.Held)
         {
+            if (!_itemMeshes.TryGetShape(item.ItemId, out var held, out var heldTex)) continue;
             BindArray(0, heldTex);
-            Draw(held, type.HeldMatrix(animator, preview.Rig, feet, state.FacingYaw) * effect, viewProj);
+            Draw(held, item.Matrix(animator, preview.Rig, feet, state.FacingYaw) * effect, viewProj);
         }
         _world.SetUniform("uHitFlash", 0f);
     }

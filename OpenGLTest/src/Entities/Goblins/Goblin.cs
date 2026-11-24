@@ -16,12 +16,17 @@ namespace VoxelEngine.Entities.Goblins;
 /// <see cref="EntityAnimator"/> (the body, physics and clips are <see cref="RiggedMob"/>'s): the stone leaves the hand at the throw clip's
 /// <see cref="ReleaseEvent"/> and the swing lands at the melee clip's <see cref="ImpactEvent"/>,
 /// which <c>GoblinManager</c> collects through <see cref="TryTakeThrowRelease"/> and
-/// <see cref="TryTakeMeleeImpact"/>. Main thread only.
+/// <see cref="TryTakeMeleeImpact"/>. The camp's leader, the goblin chieftain (<see cref="IsChieftain"/>, plans/COMBAT.md
+/// CB-12), is the same goblin from its own entity file: bigger and harder-hitting by its data, a dagger and a shield in
+/// hand, no stones to throw, a guard it raises against frontal blows and no fleeing. Main thread only.
 /// </summary>
 public sealed class Goblin : RiggedMob
 {
     /// <summary>Groups the goblin's model must provide; the renderer draws each one.</summary>
     public static readonly string[] RequiredParts = EntityContract.HumanoidParts;
+
+    /// <summary>The goblin chieftain's entity kind (plans/COMBAT.md CB-12): the camp's leader.</summary>
+    public const string ChieftainEntityName = "goblin_chieftain";
 
     /// <summary>The part that holds and throws the stone.</summary>
     public const string HandPart = "ArmR";
@@ -141,7 +146,11 @@ public sealed class Goblin : RiggedMob
     /// (<see cref="MobConfig.GoblinFleeSpeedFactor"/>); it still despawns by distance
     /// like any goblin.
     /// </summary>
-    public bool IsFleeing => Health > 0 && Health <= MaxHealth * MobConfig.GoblinFleeHealthShare;
+    public bool IsFleeing => !IsChieftain && Health > 0 && Health <= MaxHealth * MobConfig.GoblinFleeHealthShare;
+
+    /// <summary>Whether this goblin is a camp's chieftain (<see cref="ChieftainEntityName"/>), which fights to the end
+    /// rather than fleeing.</summary>
+    public bool IsChieftain => Type.Name == ChieftainEntityName;
 
     /// <summary>
     /// Takes whether this goblin first noticed a target since the last call (true once): the
@@ -193,13 +202,12 @@ public sealed class Goblin : RiggedMob
     public static Vector3 ChestOf(Vector3 eye) => eye - new Vector3(0f, 0.4f, 0f);
 
     /// <summary>
-    /// Whether a goblin body centered at <paramref name="goblinPosition"/> can land a swing on a
-    /// player whose eye is at <paramref name="playerEye"/>: horizontally within
-    /// <see cref="MobConfig.GoblinMeleeReach"/> and roughly level with the player's
-    /// body center.
+    /// Whether this goblin can land a swing on a player whose eye is at <paramref name="playerEye"/>: horizontally
+    /// within <see cref="MobConfig.GoblinMeleeReach"/> (grown with a bigger body, <see cref="Mob.BodyScale"/>) and
+    /// roughly level with the player's body center.
     /// </summary>
-    public static bool InMeleeReach(Vector3 goblinPosition, Vector3 playerEye) =>
-        MobTargets.InMeleeReach(goblinPosition, playerEye, MobConfig.GoblinMeleeReach);
+    public bool Reaches(Vector3 playerEye) =>
+        MobTargets.InMeleeReach(Position, playerEye, MobConfig.GoblinMeleeReach * BodyScale);
 
     /// <summary>
     /// Throws, naming the model file, unless the goblin's model provides every
@@ -258,12 +266,15 @@ public sealed class Goblin : RiggedMob
             if (dist > 1e-3f)
                 FaceYaw(YawOf(to) + (IsFleeing ? MathF.PI : 0f), deltaTime);
 
-            move = Decide(dist, toward, chunks, player, dodgeAimedThrow);
+            // A guarding kind (the chieftain) runs its guard; behind it, or staggering from a broken one, it holds still
+            TickGuard(player, dist, deltaTime);
+            move = GuardHolds ? Vector3.Zero : Decide(dist, toward, chunks, player, dodgeAimedThrow);
         }
-        else if (wander is { } goal)
+        else
         {
+            TickGuard(null, 0f, deltaTime);
             // Nobody chased (none noticed, or interest lost): stroll toward the wander goal
-            move = WanderMove(goal, deltaTime);
+            if (wander is { } goal) move = WanderMove(goal, deltaTime);
         }
 
         // Walking at full speed on the ground and at a paddle afloat, both slowed by a status effect.
@@ -316,7 +327,7 @@ public sealed class Goblin : RiggedMob
             return _losBlocked ? toward : Vector3.Zero;
         }
 
-        if (InMeleeReach(Position, player.Eye) && _meleeCooldown <= 0f)
+        if (Reaches(player.Eye) && _meleeCooldown <= 0f)
         {
             Animation.Play(MeleeClip);
             _meleeCooldown = MobConfig.GoblinMeleeCooldownSeconds;
@@ -343,6 +354,14 @@ public sealed class Goblin : RiggedMob
         _aim.Solve(origin, MobConfig.GoblinStoneSpeed, ThrownProjectile.Gravity, out velocity);
         Ammo--;
         return true;
+    }
+
+    /// <summary>A blocked blow set up a counter: a target still in reach takes a swing at once.</summary>
+    protected override void Counter(IMobTarget target)
+    {
+        if (!Reaches(target.Eye)) return;
+        Animation.Play(MeleeClip);
+        _meleeCooldown = MobConfig.GoblinMeleeCooldownSeconds;
     }
 
     /// <summary>True once per swing, at the melee clip's impact event; the manager decides

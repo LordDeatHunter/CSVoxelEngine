@@ -532,6 +532,7 @@ OpenGLTest/
                                #   layer, events, parent-chain part matrices, HandAnchor
       EntityModel.cs           # a runtime entity model: the cubes parsed from a Blockbench project
       EntityAttitude.cs        # Hostile / Neutral: how a kind treats a player (its file's attitude), which colors its map pin
+      EntityHeldItem.cs        # an item every spawn of a kind carries in one hand (its file's held / offhand) and its world matrix
       EntityType.cs            # one entity kind loaded from assets/data/entities/<name>.json: its display name, health pool
       FallingBlock.cs          # a gravity-affected block (sand, gravel) in flight
       FallingBlockLanding.cs   # a falling cube written back as a block: cell, block, fall, submerged (its dust)

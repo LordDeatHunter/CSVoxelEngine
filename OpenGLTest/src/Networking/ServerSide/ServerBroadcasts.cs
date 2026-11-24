@@ -97,6 +97,7 @@ internal sealed class ServerBroadcasts
                 Ashcaller => NetEntityKind.Ashcaller,
                 MagmaElemental => NetEntityKind.MagmaElemental,
                 Animal animal => NetEntity.KindOf(animal.Kind),
+                Goblin { IsChieftain: true } => NetEntityKind.GoblinChieftain,
                 _ => NetEntityKind.Goblin,
             };
             // The int field is a goblin's ammo, a slime's size and a realm mob's attack count (NetEntity)

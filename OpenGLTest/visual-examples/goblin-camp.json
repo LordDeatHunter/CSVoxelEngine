@@ -2,7 +2,8 @@
   // A night goblin camp (GoblinCamps): run from OpenGLTest/ with
   //   VOXEL_TIME=1494 VOXEL_SCRIPT=visual-examples/goblin-camp.json
   // Shots land in visual/goblin-camp/. The goblincamp step pitches a camp at once on the ground of a column in
-  // goblins.json's open forest clearing: its lit fire and four to eight torch-bearing goblins round it. The camera
+  // goblins.json's open forest clearing: its lit fire, its goblin chieftain (plans/COMBAT.md CB-12: half again a goblin's size, a shield and an obsidian
+  // dagger in hand) and four to eight torch-bearing goblins round it. The camera
   // flies (and so is immune) above the clearing, looking down at the camp, then films it again once the goblins have
   // milled about the fire.
   "steps": [

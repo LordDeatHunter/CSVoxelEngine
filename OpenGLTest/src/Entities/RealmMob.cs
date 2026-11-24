@@ -1,7 +1,6 @@
 using System;
 using System.Numerics;
 using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Guarding;
 using VoxelEngine.Interaction;
 
 namespace VoxelEngine.Entities;
@@ -31,51 +30,7 @@ public abstract class RealmMob : RiggedMob
         FlightTuning? flight = null)
         : base(type, position, moveReferenceSpeed, spawnIn, flight)
     {
-        // A kind whose entity file names a guard raises it (plans/COMBAT.md CB-7, CB-11)
-        if (type.Guard is { } tuning) _guard = new MobGuard(tuning);
     }
-
-    /// <summary>The guard clip: the guard raised and held (cut when it lowers).</summary>
-    public const string GuardClip = "guard";
-
-    /// <summary>The clip a heavy blow through the guard plays: the guard smashed open, the body staggering.</summary>
-    public const string GuardBreakClip = "guard_break";
-
-    private readonly MobGuard? _guard;
-    private MobGuardState _shownGuard;
-
-    /// <inheritdoc />
-    public override MobGuard? Guard => _guard;
-
-    /// <summary>Whether the mob is too busy to raise its guard: an attack clip playing (not the guard's own clips). A kind
-    /// adds its own busy moments (a charge).</summary>
-    protected virtual bool GuardBusy =>
-        Animation.IsActionPlaying && !Animation.IsPlaying(GuardClip) && !Animation.IsPlaying(GuardBreakClip);
-
-    /// <summary>A block set up a counter-swing at <paramref name="target"/>: a kind that answers one swings now. Nothing
-    /// by default.</summary>
-    protected virtual void Counter(IMobTarget target) { }
-
-    // Whether the target looks this way (inside the guard's cone toward the mob); one that reports no facing always does
-    private bool Faces(IMobTarget target) =>
-        target.Facing == Vector3.Zero
-        || MobGuard.FromFront(target.Eye, target.Facing, Position, _guard!.Tuning.HalfAngleDegrees);
-
-    // The clip the guard state shows: the guard up while up, cut back to the stance when it lowers, the break when a heavy
-    // blow smashed it. A server and a client's mirror (MirrorGuard) run the same.
-    private void ShowGuard(MobGuardState state)
-    {
-        if (state == _shownGuard) return;
-        var was = _shownGuard;
-        _shownGuard = state;
-        if (state == MobGuardState.Up) Animation.Play(GuardClip);
-        else if (state == MobGuardState.Staggered) Animation.Play(GuardBreakClip);
-        else if (was == MobGuardState.Up && Animation.IsPlaying(GuardClip)) Animation.CutAction();
-    }
-
-    /// <inheritdoc />
-    public override void MirrorGuard(byte flags) =>
-        ShowGuard((flags & 2) != 0 ? MobGuardState.Staggered : (flags & 1) != 0 ? MobGuardState.Up : MobGuardState.Down);
 
     /// <inheritdoc />
     public override float DeathSeconds => 0.8f;
@@ -196,8 +151,7 @@ public abstract class RealmMob : RiggedMob
             if (dist > 1e-3f && FacesTarget) FaceYaw(YawOf(to), deltaTime);
             React(target, dist, deltaTime);
             // Behind a raised guard, about to raise it, or staggering from a broken one, it neither moves nor attacks
-            var guardHolds = _guard is { State: MobGuardState.Reacting or MobGuardState.Up or MobGuardState.Staggered };
-            move = (Animation.IsActionPlaying && !ActsThroughAction) || guardHolds
+            move = (Animation.IsActionPlaying && !ActsThroughAction) || GuardHolds
                 ? Vector3.Zero
                 : Decide(dist, toward, chunks, target);
             if (!FacesTarget && move != Vector3.Zero) FaceYaw(YawOf(move), deltaTime);
@@ -229,15 +183,8 @@ public abstract class RealmMob : RiggedMob
     /// is skipped): reacts to <paramref name="target"/>, <paramref name="dist"/> blocks away (null and 0 with nobody to
     /// chase). By default it runs the kind's guard (<see cref="Mob.Guard"/>, when its entity file names one): a target close
     /// and facing it threatens it, its own swing never raises the guard, the guard's clip follows its state, and a block's
-    /// counter-swing is taken (<see cref="Counter"/>).</summary>
-    protected virtual void React(IMobTarget? target, float dist, float deltaTime)
-    {
-        if (_guard == null || IsDying) return;
-        var threatened = target != null && dist <= _guard.Tuning.Reach && Faces(target);
-        _guard.Update(deltaTime, threatened, GuardBusy, IsChampion, Random.Shared.NextSingle);
-        ShowGuard(_guard.State);
-        if (target != null && _guard.TakeCounter()) Counter(target);
-    }
+    /// counter-swing is taken (<see cref="RiggedMob.Counter"/>).</summary>
+    protected virtual void React(IMobTarget? target, float dist, float deltaTime) => TickGuard(target, dist, deltaTime);
 
     /// <summary>The frame's horizontal move (a unit vector, zero or a fraction for a stroll) toward or
     /// away from a target <paramref name="dist"/> blocks off along <paramref name="toward"/>; starts an

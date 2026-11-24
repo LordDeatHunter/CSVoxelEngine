@@ -407,7 +407,8 @@ internal sealed class WorldPersistence
     // Whether a saved mob of the named kind can come back: its kind is one this world runs
     private bool KnowsKind(string name) =>
         (_slimes != null && string.Equals(name, "slime", StringComparison.OrdinalIgnoreCase))
-        || (_goblins != null && string.Equals(name, "goblin", StringComparison.OrdinalIgnoreCase))
+        || (_goblins != null && (string.Equals(name, "goblin", StringComparison.OrdinalIgnoreCase)
+                                 || string.Equals(name, Goblin.ChieftainEntityName, StringComparison.OrdinalIgnoreCase)))
         || (_hellMobs != null && HellMobManager.HeightOf(name) > 0f)
         || (_skyMobs != null && SkyMobManager.HeightOf(name) > 0f)
         || (_wildlife != null && WildlifeSpecies.HeightOf(name) > 0f)
@@ -436,6 +437,8 @@ internal sealed class WorldPersistence
             return _slimes!.Spawn(center, mob.Size ?? SlimeSize.Min);
         if (string.Equals(name, "goblin", StringComparison.OrdinalIgnoreCase))
             return _goblins!.Spawn(center, mob.Ammo ?? 0, mob.Torches ?? 0);
+        if (string.Equals(name, Goblin.ChieftainEntityName, StringComparison.OrdinalIgnoreCase))
+            return _goblins!.SpawnChieftain(center, spawnIn: false);
         if (SkyMobManager.HeightOf(name) > 0f)
             return _skyMobs!.Spawn(name, center);
         if (WildlifeSpecies.HeightOf(name) > 0f)

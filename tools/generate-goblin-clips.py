@@ -11,7 +11,8 @@ Position keys are in pixels (1/16 block), y up.
 Contract with Goblin.ValidateContent: clips idle, walk, throw and melee must exist, throw needs a
 "release" event and melee an "impact" event; their TIMES are pinned by gameplay pacing, so keep them
 (release at 0.42 s, impact at 0.30 s). hurt, death and spawn are optional extras: hurt plays as an
-additive overlay, death and spawn as ordinary one-shot actions.
+additive overlay, death and spawn as ordinary one-shot actions. guard and guard_break are the goblin chieftain's
+(plans/COMBAT.md CB-12, its entity file's "guard"), which shares this model.
 """
 import json
 import os
@@ -203,6 +204,33 @@ def spawn():
     return c
 
 
+def guard():
+    c = Clip("guard", 2.0, "once", "00000000-0000-4000-8000-000000000308")
+    # The chieftain's guard (plans/COMBAT.md CB-12): the shield arm swung in across the chest, the dagger drawn back,
+    # the body set back behind the board; up within 0.15 s and held for the rest of the clip, which outlasts the
+    # longest guard (the mob cuts it when it lowers the guard).
+    c.rot(TORSO, [(0, v()), (0.15, v(-6, 10, 0)), (2.0, v(-6, 10, 0))])
+    c.rot(HEAD, [(0, v()), (0.15, v(10, -8, 0)), (2.0, v(10, -8, 0))])
+    c.rot(ARM_L, [(0, v()), (0.15, v(-60, 0, 40)), (2.0, v(-60, 0, 40))])
+    c.rot(ARM_R, [(0, v()), (0.15, v(-20, 0, 10)), (2.0, v(-20, 0, 10))])
+    c.rot(LEG_R, [(0, v()), (0.15, v(10)), (2.0, v(10))])
+    c.rot(LEG_L, [(0, v()), (0.15, v(-12)), (2.0, v(-12))])
+    return c
+
+
+def guard_break():
+    c = Clip("guard_break", 1.0, "once", "00000000-0000-4000-8000-000000000309")
+    # A heavy blow smashed the guard: the shield arm flung out wide, the body rocked back and staggering, then a slow
+    # recovery to the stance.
+    c.rot(TORSO, [(0, v(-6, 10, 0)), (0.12, v(-22, -6, 0)), (0.5, v(-12, 0, 3)), (1.0, v())])
+    c.rot(HEAD, [(0, v(10, -8, 0)), (0.12, v(-22, 0, 0)), (0.5, v(-8, 0, 0)), (1.0, v())])
+    c.rot(ARM_L, [(0, v(-60, 0, 40)), (0.12, v(-50, 0, -55)), (0.5, v(-20, 0, -30)), (1.0, v())])
+    c.rot(ARM_R, [(0, v(-20, 0, 10)), (0.12, v(-40, 0, 45)), (0.5, v(-15, 0, 20)), (1.0, v())])
+    c.rot(LEG_R, [(0, v(10)), (0.12, v(-16)), (0.5, v(-6)), (1.0, v())])
+    c.rot(LEG_L, [(0, v(-12)), (0.12, v(18)), (0.5, v(8)), (1.0, v())])
+    return c
+
+
 def main():
     with open(PATH, "rb") as f:
         raw = f.read()
@@ -210,7 +238,7 @@ def main():
     # replace the rest, so the rig and cubes never move in the diff.
     marker = b'    "animations": ['
     head = raw[:raw.index(marker)]
-    anims = [c.build() for c in (idle(), walk(), throw(), melee(), hurt(), death(), spawn())]
+    anims = [c.build() for c in (idle(), walk(), throw(), melee(), hurt(), death(), spawn(), guard(), guard_break())]
     nl = chr(13) + chr(10)
     body = json.dumps({"animations": anims}, indent=4).split(chr(10))[1:-1]
     out = head + nl.join(body).encode("utf-8") + nl.encode() + b"}"

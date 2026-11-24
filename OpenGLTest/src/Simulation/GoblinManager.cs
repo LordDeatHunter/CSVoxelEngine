@@ -27,6 +27,8 @@ namespace VoxelEngine.Simulation;
 public sealed class GoblinManager : IMobPopulation
 {
     private readonly EntityType _type;
+    // The camp leader's kind (plans/COMBAT.md CB-12), or null when its content is not registered
+    private readonly EntityType? _chieftainType;
     private readonly MobCaps _caps;
     private readonly List<Goblin> _goblins = [];
     private readonly List<ThrownProjectile> _stones = [];
@@ -45,6 +47,7 @@ public sealed class GoblinManager : IMobPopulation
     private readonly List<IMobTarget> _singleTarget = new(1);
     private float _spawnTimer;
     private int _spawnCursor;
+    private float _chieftainRoamCooldown;
 
     /// <summary>Validates the goblin content first, so a model missing a part, clip or event
     /// fails at startup naming its file. Joins <paramref name="caps"/> (the world's, shared with
@@ -53,6 +56,8 @@ public sealed class GoblinManager : IMobPopulation
     {
         Goblin.ValidateContent(type);
         _type = type;
+        _chieftainType = EntityRegistry.TryGet(Goblin.ChieftainEntityName);
+        if (_chieftainType != null) Goblin.ValidateContent(_chieftainType);
         _flintId = ContentRegistry.RequireItem("flint").Id;
         _torchId = ContentRegistry.RequireBlock("torch").Id;
         _canScavenge = id => id == _flintId;
@@ -188,6 +193,37 @@ public sealed class GoblinManager : IMobPopulation
         return goblin;
     }
 
+    /// <summary>
+    /// Adds a goblin chieftain (plans/COMBAT.md CB-12) at an exact body-center position, a forced spawn like
+    /// <see cref="Spawn"/>: no stones and no torches, its dagger and shield in hand. Null when the hard cap is full or the
+    /// chieftain's content is not registered. <see cref="ChieftainCenter"/> stands one on a ground cell.
+    /// </summary>
+    public Goblin? SpawnChieftain(Vector3 position, bool spawnIn = true)
+    {
+        if (_chieftainType == null || _caps.ForcedRoom <= 0) return null;
+        var chieftain = new Goblin(_chieftainType, position, ammo: 0, spawnIn);
+        _goblins.Add(chieftain);
+        return chieftain;
+    }
+
+    /// <summary>The body center of a chieftain standing on ground cell (<paramref name="x"/>, <paramref name="groundY"/>,
+    /// <paramref name="z"/>): a goblin's, lifted by its bigger body (its kind's scale).</summary>
+    public Vector3 ChieftainCenter(int x, int groundY, int z) => BodyCenter(x, groundY, z) + ChieftainLift;
+
+    // How far above a goblin's body center a chieftain's sits on the same ground: half its extra height
+    private Vector3 ChieftainLift => new(0f, ((_chieftainType?.Scale ?? 1f) - 1f) * Goblin.Height * 0.5f, 0f);
+
+    /// <summary>Whether a chieftain is alive (not dying) anywhere among the goblins.</summary>
+    public bool HasLivingChieftain
+    {
+        get
+        {
+            foreach (var goblin in _goblins)
+                if (goblin.IsChieftain && !goblin.IsDying) return true;
+            return false;
+        }
+    }
+
     /// <summary>Ticks the goblins against the one local player (singleplayer and the tests); see
     /// <see cref="Update(float, ChunkManager, DropManager, IReadOnlyList{IMobTarget}, BlockDebrisSystem, IReadOnlyList{Slime}, Vector3?, Vector3?, float, float)"/>.</summary>
     public void Update(float deltaTime, ChunkManager chunks, DropManager drops, Camera camera,
@@ -293,7 +329,7 @@ public sealed class GoblinManager : IMobPopulation
                 {
                     var target = targets[t];
                     var eye = target.Eye;
-                    if (target.IsImmune || !Goblin.InMeleeReach(goblin.Position, eye)) continue;
+                    if (target.IsImmune || !goblin.Reaches(eye)) continue;
 
                     var damage = goblin.DangerDamage(MobConfig.GoblinMeleeDamage);
                     var away = new Vector3(eye.X - goblin.Position.X, 0f, eye.Z - goblin.Position.Z);
@@ -430,13 +466,14 @@ public sealed class GoblinManager : IMobPopulation
 
     private void DropLoot(Goblin goblin, DropManager drops)
     {
-        if (_type.LootTable != null)
+        // Its own kind's table: a chieftain drops its own loot
+        if (goblin.Type.LootTable is { } table)
         {
             _loot.Clear();
             var (lootX, lootY, lootZ) = goblin.Position.BlockCell();
             var context = new LootContext(lootX, lootY, lootZ, 0);
-            _type.LootTable.Roll(context, _loot);
-            MobLoot.ChampionExtra(goblin, _type.LootTable, context, _loot);
+            table.Roll(context, _loot);
+            MobLoot.ChampionExtra(goblin, table, context, _loot);
 
             foreach (var id in _loot)
                 drops.SpawnAt(id, goblin.Position, MobLoot.RandomToss());
@@ -455,6 +492,7 @@ public sealed class GoblinManager : IMobPopulation
     // round the next target in turn.
     private void UpdateSpawning(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets, float night)
     {
+        _chieftainRoamCooldown = MathF.Max(0f, _chieftainRoamCooldown - deltaTime);
         if (!_caps.AllowsNaturalSpawn) return;
 
         _spawnTimer += deltaTime * _caps.SpawnHaste;
@@ -490,9 +528,21 @@ public sealed class GoblinManager : IMobPopulation
         {
             // A ring spawn rolls a pack: the found cell leads, and one to two more join it within
             // GoblinPackSpawnRadiusBlocks while the shared natural cap still has room. Each member
-            // rolls its own torches from the lighting clock's night and its own depth.
-            var pack = 1 + Random.Shared.Next(MobConfig.GoblinPackMaxSize);
-            Spawn(position, torches: RollTorches(chunks, position, night))?.ApplyRegionDanger(Random.Shared);
+            // rolls its own torches from the lighting clock's night and its own depth. Now and then a
+            // chieftain leads instead, with a bigger escort (plans/COMBAT.md CB-12).
+            int pack;
+            if (RollsChieftainRoam(Random.Shared.NextSingle()))
+            {
+                _chieftainRoamCooldown = MobConfig.GoblinChieftainRoamCooldownSeconds;
+                pack = 1 + MobConfig.GoblinChieftainEscortMin
+                       + Random.Shared.Next(MobConfig.GoblinChieftainEscortMax - MobConfig.GoblinChieftainEscortMin + 1);
+                SpawnChieftain(position + ChieftainLift)?.ApplyRegionDanger(Random.Shared);
+            }
+            else
+            {
+                pack = 1 + Random.Shared.Next(MobConfig.GoblinPackMaxSize);
+                Spawn(position, torches: RollTorches(chunks, position, night))?.ApplyRegionDanger(Random.Shared);
+            }
             for (var member = 1; member < pack && _caps.AllowsNaturalSpawn; member++)
             {
                 if (TryFindPackMate(chunks, position, out var mate))
@@ -500,6 +550,13 @@ public sealed class GoblinManager : IMobPopulation
             }
         }
     }
+
+    /// <summary>Whether a surface pack spawn is led by a chieftain on <paramref name="roll"/> (uniform 0..1): its content
+    /// is registered, none lives, the roam cooldown has run out and the roll is under
+    /// <see cref="MobConfig.GoblinChieftainRoamChance"/>.</summary>
+    internal bool RollsChieftainRoam(float roll) =>
+        _chieftainType != null && _chieftainRoamCooldown <= 0f && !HasLivingChieftain
+        && roll < MobConfig.GoblinChieftainRoamChance;
 
     // The torches one ring spawn carries: the light and depth rule over one uniform roll
     private static int RollTorches(ChunkManager chunks, Vector3 position, float night) =>

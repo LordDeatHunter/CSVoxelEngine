@@ -389,14 +389,14 @@ they do (see "Spiders"). Its model adds claws (`ArmL/R` > `ClawL/R` > `PincerL/R
 
 ### Mob guards
 
-Any realm mob whose entity file names a `guard` (plans/COMBAT.md CB-7, CB-11) raises one: `EntityLoader.ParseGuard` maps
+Any rigged mob whose entity file names a `guard` (plans/COMBAT.md CB-7, CB-11, CB-12) raises one: `EntityLoader.ParseGuard` maps
 the name to a `MobConfig.GuardTunings` entry (`shield` the skeleton warrior's, `arms` the golem-like brutes': the
 hellbrute, the cloud golem, the magmaborn and the cinder knight; `chieftain` the goblin chieftain's) and refuses an unknown
-one or a model without the `guard` and `guard_break` clips. `RealmMob` builds the `MobGuard` and runs it in `React` every
-frame: a target within the tuning's reach and facing the mob threatens it, the mob's own attack clip (`GuardBusy`; the
+one or a model without the `guard` and `guard_break` clips. `RiggedMob` builds the `MobGuard` and runs it in `TickGuard`
+every frame (a realm mob from `RealmMob.React`, the goblin chieftain from `Goblin.Update`): a target within the tuning's reach and facing the mob threatens it, the mob's own attack clip (`GuardBusy`; the
 hellbrute adds its charge) never raises it, the guard clip follows its state (`ShowGuard`, mirrored through
-`Mob.MirrorGuard` from `NetEntity.Guard`), reacting, up or staggered holds it still (no `Decide`), and a block's
-counter-swing is the kind's `Counter` (the warrior's dagger; the brutes' tuning sets no counter). The brutes' `guard`
+`Mob.MirrorGuard` from `NetEntity.Guard`), reacting, up or staggered holds it still (`GuardHolds`: no `Decide`), and a block's
+counter-swing is the kind's `Counter` (the warrior's dagger, the chieftain's swing; the brutes' tuning sets no counter). The brutes' `guard`
 clip raises both arms before the chest and face (`guard_clips()` in `tools/generate-hell-mob-models.py`, appended to
 the hellbrute's, the cloud golem's and the magmaborn's clips, which the cinder knight wears too); their bbmodels were
 rewritten alone, since their skins were edited by hand. `MobGuardTests`.

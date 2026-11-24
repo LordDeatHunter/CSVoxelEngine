@@ -386,13 +386,17 @@ internal sealed class ShadowPass
             rig.Meshes[i].Render();
         }
 
-        var type = mob.Type;
-        if (type.HeldItemId == 0 || !_owner.ItemMeshes.TryGetShape(type.HeldItemId, out var held, out var texture)) return;
-        Units.BindUnit(0, TextureTarget.Texture2DArray, texture);
-        var heldModel = type.HeldMatrix(mob.Animation, rig.Rig, mob.Feet, mob.Facing);
-        _owner.ShadowShader.SetUniform("uModel", heldModel);
-        _owner.ShadowShader.SetUniform("uLightMVP", heldModel * _owner.NearShadow.ViewProj);
-        held.Render();
+        var heldItems = mob.Type.Held;
+        if (heldItems.Count == 0) return;
+        foreach (var item in heldItems)
+        {
+            if (!_owner.ItemMeshes.TryGetShape(item.ItemId, out var held, out var texture)) continue;
+            Units.BindUnit(0, TextureTarget.Texture2DArray, texture);
+            var heldModel = item.Matrix(mob.Animation, rig.Rig, mob.Feet, mob.Facing);
+            _owner.ShadowShader.SetUniform("uModel", heldModel);
+            _owner.ShadowShader.SetUniform("uLightMVP", heldModel * _owner.NearShadow.ViewProj);
+            held.Render();
+        }
         Units.BindUnit(0, TextureTarget.Texture2DArray, rig.Texture);
     }
 

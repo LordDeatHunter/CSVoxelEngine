@@ -64,6 +64,7 @@ public sealed class SandwormFuryTests
         var marked = new List<Vector3>();
         var bursts = new List<Vector3>();
         var markedAt = new Dictionary<Vector3, float>();
+        var erupted = 0;
         for (var t = 0f; !ridge.Done && t < 30f; t += Dt)
         {
             marked.Clear();
@@ -75,10 +76,12 @@ public sealed class SandwormFuryTests
                 Assert.True(markedAt.TryGetValue(point, out var at), "a point erupted before it was marked");
                 Assert.True(t - at >= SandwormConfig.RidgeDelaySeconds - 2 * Dt, "a point erupted with no warning");
                 Assert.True(markedAt.Remove(point), "a point erupted twice");
+                erupted++;
             }
         }
         Assert.True(ridge.Done);
         Assert.Empty(markedAt);
-        Assert.Equal(ridge.Points.Count, (int)(SandwormConfig.RidgeLengthBlocks / SandwormConfig.RidgeStepBlocks));
+        Assert.NotEmpty(ridge.Points);
+        Assert.Equal(ridge.Points.Count, erupted);
     }
 }

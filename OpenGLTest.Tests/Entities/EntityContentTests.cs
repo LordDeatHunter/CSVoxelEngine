@@ -94,15 +94,12 @@ public sealed class EntityContentTests
         var holders = 0;
         foreach (var type in EntityRegistry.ByName.Values)
         {
-            if (type.HeldItemId == 0)
+            foreach (var item in type.Held)
             {
-                Assert.Null(type.HeldPart);
-                continue;
+                holders++;
+                Assert.True(ItemRegistry.IsItem(item.ItemId), $"{type.Name} holds a non-item id {item.ItemId}");
+                Assert.All(type.Variants, model => Assert.True(model.Parts.ContainsKey(item.Part)));
             }
-            holders++;
-            Assert.True(ItemRegistry.IsItem(type.HeldItemId), $"{type.Name} holds a non-item id {type.HeldItemId}");
-            Assert.NotNull(type.HeldPart);
-            Assert.All(type.Variants, model => Assert.True(model.Parts.ContainsKey(type.HeldPart!)));
         }
         Assert.True(holders > 0, "no entity holds an item, so the held path is untested");
     }

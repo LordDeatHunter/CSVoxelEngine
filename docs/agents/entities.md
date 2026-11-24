@@ -20,10 +20,14 @@ a non-empty `variants` list of projects, one per size class or look (`EntityType
 `VariantPaths`, whose first entry is always `Model`), and an optional `held` item every spawn
 holds: `{ "item", "part", "display" }`, a pure item drawn from its own extruded sprite at the hand of that group
 (`EntityAnimator.HandAnchor`, the bottom of its lowest cube, so it swings with the limb), posed by the item file's
-`display` shape and parser (`ItemLoader.ParseDisplay`, `Item.ComposeDisplay`). The loader checks the item and that every
-variant has the group; `EntityType.HeldItemId`/`HeldPart`/`HeldTransform` carry it and `EntityType.HeldMatrix` is the one
-world matrix the entity pass (`MobPasses.DrawRigParts`), the shadow casters (`ShadowPass.DrawRigCaster`) and DevStudio's
-entity preview draw it with (the skeleton warrior's copper dagger). `ContentRegistry.Load` parses them into
+`display` shape and parser (`ItemLoader.ParseDisplay`, `Item.ComposeDisplay`), plus an optional `offhand` item of the
+same shape in another hand. The loader checks each item and that every variant has the group; `EntityType.Held` lists
+them as `EntityHeldItem`s (held first), whose `Matrix` is the one world matrix the entity pass
+(`MobPasses.DrawRigParts`), the shadow casters (`ShadowPass.DrawRigCaster`) and DevStudio's entity preview draw each
+with (the skeleton warrior's copper dagger; the goblin chieftain's obsidian dagger and wooden shield). An optional
+`scale` (above 0, default 1; `EntityType.Scale`) grows the body it draws and collides with (`Mob.BodyScale`, a champion
+growing on top of it), and an optional `damage` (above 0, default 1; `EntityType.DamageFactor`) scales every blow the
+kind deals through `Mob.DangerDamage`. `ContentRegistry.Load` parses them into
 `EntityType`s published on `EntityRegistry` (`Require`/`TryGet`), and parses each entity's
 `.bbmodel` once, GL-free, into `EntityType.Model` (a `BbmodelData`: parts, skin pixels and animation
 clips). The entity, the renderer and DevStudio all share that one parse. A broken entity model
@@ -277,7 +281,7 @@ stones never pile up as pickups. The rules:
   new plumbing. A stone deals `GoblinStoneDamage` when it touches the player's body.
 - **Melee.** Out of ammo, the goblin closes to `GoblinStandoffBlocks` and plays the `melee` clip when
   in reach and off `GoblinMeleeCooldownSeconds`. The damage and knockback land at that clip's `impact`
-  event, and only if the player is still in reach (`TryTakeMeleeImpact` + `Goblin.InMeleeReach`).
+  event, and only if the player is still in reach (`TryTakeMeleeImpact` + `Goblin.Reaches`).
 - **Immunity.** A creative or flying player takes no damage from stones or swings, which is what lets
   `visual-examples/goblins.json` film them from a hovering camera.
 - **Movement.** Goblins auto-jump a one-block step they walked into, float and paddle in water like
@@ -336,11 +340,26 @@ stumbles on it. A camp is its fire first: a full `branch_pile` placed through `B
 placement hook runs, the cell journals to clients) and lit with a first branch that burns `GoblinCampFireSeconds`
 (`CampfireManager.Ignite(x, y, z, firstBranchSeconds)`, then it burns down like any campfire); no fire, no goblins. Then
 `GoblinCampMinGoblins..MaxGoblins` goblins rise on dry spots `GoblinCampRingMinBlocks..RingMaxBlocks` round it (forced
-spawns, never past the hard cap), each carrying a torch, lit at night, and wandering about the fire (`Mob.WanderAnchor`:
+spawns, never past the hard cap; the ring search lets the fire's own light through, `shunLight: false`, since it lights
+every spot round it), each carrying a torch, lit at night, led by the camp's **goblin chieftain** (below), and wandering
+about the fire (`Mob.WanderAnchor`:
 its wander goals are picked round the fire instead of where it stands) until one notices a player and the pack joins in.
 The anchor is not saved and the camp keeps no record: after a reload, or once the goblins despawn, the fire is just a
 campfire. The `goblincamp` scenario op pitches one at once (`MobDirector.PitchGoblinCamp`); `GoblinCampTests`;
 `visual-examples/goblin-camp.json` (`VOXEL_TIME=1494`).
+
+**Goblin chieftain** (plans/COMBAT.md CB-12; `assets/data/entities/goblin_chieftain.json`, `Goblin.IsChieftain`): a
+miniboss that is the same `Goblin` from its own entity file on the goblin model (with its `guard` and `guard_break`
+clips, `tools/generate-goblin-clips.py`): grown by its `scale`, about four goblins' pool, harder blows by its `damage`, an
+obsidian dagger (`held`) and a wooden shield (`offhand`), its own loot table, no stones or torches, and it never flees.
+It raises the shared mob guard (`guard: "chieftain"`, `MobConfig.ChieftainGuard`, see "Mob guards" in
+`realm-mobs.md`): `RiggedMob.TickGuard` runs in `Goblin.Update`, which holds still while `GuardHolds`, and a block
+can answer with a counter-swing (`Goblin.Counter`). Its melee reach grows with its body (`Goblin.Reaches`). Every camp
+pitches one first, on a ring spot by the fire (`GoblinCamps.PitchChieftain`, `GoblinManager.SpawnChieftain` /
+`ChieftainCenter`); a night surface pack spawn is led by one instead, with `GoblinChieftainEscortMin..Max` goblins, at
+`GoblinChieftainRoamChance` while none lives and its `GoblinChieftainRoamCooldownSeconds` is out
+(`GoblinManager.RollsChieftainRoam`). It shows the goblin healthbar, may roll a champion, is saved by its kind name and
+travels as `NetEntityKind.GoblinChieftain` (protocol 91). `GoblinChieftainTests`.
 
 Every mob shares three more hazards. **Fall damage**: `Mob.NoteLanding` bills `MobFallDamage.Damage`
 over the drop its impact speed implies — free up to `Mob.SafeFallBlocks` (plus a slime's own hop

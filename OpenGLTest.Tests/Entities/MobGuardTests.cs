@@ -1,6 +1,8 @@
 using System;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.Guarding;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Networking;
@@ -173,15 +175,15 @@ public sealed class MobGuardTests
     [Fact]
     public void TheGolemLikeBrutesAndTheWarriorGuardAndAnUnknownOrClipLessGuardIsRefused()
     {
-        foreach (var kind in new[] { Skeleton.WarriorEntityName, "hellbrute", "cloudgolem", "magmaborn", "cinder_knight" })
+        foreach (var kind in new[] { Skeleton.WarriorEntityName, "hellbrute", "cloudgolem", "magmaborn", "cinder_knight", Goblin.ChieftainEntityName })
             Assert.NotNull(EntityRegistry.Require(kind).Guard);
         Assert.Null(EntityRegistry.Require(Skeleton.EntityName).Guard);
 
-        var goblin = EntityRegistry.Require("goblin").Model;
+        var clipless = EntityRegistry.ByName.Values.First(type => !type.Model.Animations.Exists(clip => clip.Name == RiggedMob.GuardClip)).Model;
         Assert.Throws<InvalidOperationException>(() => VoxelEngine.Content.EntityLoader.ParseGuard("no_such_guard", "test",
             EntityRegistry.Require("hellbrute").Model));
         // A model without the guard clips cannot guard
-        Assert.Throws<InvalidOperationException>(() => VoxelEngine.Content.EntityLoader.ParseGuard("arms", "test", goblin));
-        Assert.Null(VoxelEngine.Content.EntityLoader.ParseGuard(null, "test", goblin));
+        Assert.Throws<InvalidOperationException>(() => VoxelEngine.Content.EntityLoader.ParseGuard("arms", "test", clipless));
+        Assert.Null(VoxelEngine.Content.EntityLoader.ParseGuard(null, "test", clipless));
     }
 }

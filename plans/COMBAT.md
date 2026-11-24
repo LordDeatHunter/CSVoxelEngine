@@ -21,9 +21,6 @@ Nothing.
   breach or a dash, and an encircle in phase 2 (it circles the player under the sand, then a ring of eruptions with one
   gap closes in). *Hook:* `SandwormBrain` phases (append after `Ridge`), `SandRidge`-style GL-free hazards, the chain's
   tail segment for the slam point.
-- [ ] **`CB-12` Goblin chieftain** - P2, M.
-  A miniboss at every goblin camp, also roaming rarely with an escort. It has a shield and a flint or obsidian
-  dagger, and guards.
 
 ## Reference
 
@@ -33,6 +30,8 @@ Nothing.
 - Remote players see a heavy blow only once it comes down (the charge pose is not sent).
 - The king's second form has no glow of its own yet (a crown and eye emissive change was planned); its roar and new
   attacks mark it. A feel pass on every number of the rework is still owed.
+- The goblin chieftain shares the goblin's model and skin, only grown and armed; a model of its own (a headdress, bone
+  armor) is a placeholder in `USER_TODO.md`. It carries the obsidian dagger only (a flint knife roll was dropped).
 - A blocked blow does not yet make the attacker recoil (the hit has no mob reference); `CB-7`'s mob guard can add it.
 - Mob hits carry a `HitKind` (`Entities/HitKind.cs`), and `IMobTarget.TakeHit` returns whether the hit landed.
   Managers bill damage and apply on-hit effects only for a landed hit.

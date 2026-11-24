@@ -74,9 +74,9 @@ public abstract class Mob
     /// <summary>A champion's extra trait, or <see cref="ChampionTrait.None"/>.</summary>
     public ChampionTrait Trait { get; private set; }
 
-    /// <summary>How much larger than its kind the body is drawn and collides: a champion's
-    /// <see cref="MobConfig.ChampionScale"/>, else 1.</summary>
-    public float BodyScale => IsChampion ? MobConfig.ChampionScale : 1f;
+    /// <summary>How much larger than its model the body is drawn and collides: its kind's <see cref="EntityType.Scale"/>,
+    /// grown by <see cref="MobConfig.ChampionScale"/> for a champion.</summary>
+    public float BodyScale => Type.Scale * (IsChampion ? MobConfig.ChampionScale : 1f);
 
     /// <summary>The name a label shows: its kind's, with "Champion" in front for a champion.</summary>
     public string LabelName => IsChampion ? "Champion " + Type.DisplayName : Type.DisplayName;
@@ -131,10 +131,15 @@ public abstract class Mob
         Trait = champion ? trait : ChampionTrait.None;
     }
 
-    /// <summary>A blow of <paramref name="baseDamage"/> this mob deals, scaled to its danger tier and, for a champion,
-    /// by <see cref="MobConfig.ChampionDamageFactor"/>.</summary>
+    /// <summary>A blow of <paramref name="baseDamage"/> this mob deals, scaled by its kind's <see cref="EntityType.DamageFactor"/>,
+    /// to its danger tier and, for a champion, by <see cref="MobConfig.ChampionDamageFactor"/>.</summary>
     public int DangerDamage(int baseDamage) =>
-        RegionDanger.ChampionScaled(RegionDanger.Scale(baseDamage, DangerTier), IsChampion, MobConfig.ChampionDamageFactor);
+        RegionDanger.ChampionScaled(RegionDanger.Scale(KindDamage(baseDamage), DangerTier), IsChampion,
+            MobConfig.ChampionDamageFactor);
+
+    // A blow scaled by the kind's own damage factor (EntityType.DamageFactor), rounded, never below 1 for a real blow
+    private int KindDamage(int baseDamage) =>
+        Type.DamageFactor == 1f || baseDamage <= 0 ? baseDamage : Math.Max(1, (int)MathF.Round(baseDamage * Type.DamageFactor));
 
     public bool IsDead => Health <= 0;
 

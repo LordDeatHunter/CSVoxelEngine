@@ -357,6 +357,10 @@ Paths are under `OpenGLTest/assets/models/entity/`. Every model is a Blockbench 
 skin PNG beside it; the `tools/` generator writes both, so replace them by editing that generator
 (or remove it in the same change), or a re-run puts the placeholder back (`--check` compares).
 
+- [ ] **Goblin Chieftain** — `goblin_chieftain.json` draws the goblin's own `goblin.bbmodel` and skin, only grown
+  (`scale`) with an obsidian dagger and a wooden shield in hand (plans/COMBAT.md CB-12). A model of its own (a feathered
+  headdress or crown, bone armor) would set the camp leader apart; it needs the humanoid groups and the goblin clips plus
+  `guard` and `guard_break` (`tools/generate-goblin-clips.py` writes them for the goblin).
 - [ ] **Skeleton Archer and Skeleton Warrior** — `skeleton.bbmodel`/`skeleton.png` (lanky and tall, 32 px, a bow
   under `ArmL`) and `skeleton_warrior.bbmodel`/`skeleton_warrior.png` (shorter and bulkier, 28 px, a copper dagger
   under `ArmR`), 64x64 skins in the bone palette. Made by `tools/generate-skeleton-model.py`. Keep the humanoid groups
