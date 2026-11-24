@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using VoxelEngine.Audio;
+using VoxelEngine.Entities.Guarding;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
 using VoxelEngine.Particles;
@@ -43,8 +44,20 @@ internal sealed class MobStrikes
     /// The blade it was struck with (<paramref name="weapon"/>) puts its <c>onHit</c> effect on the mob.
     /// Returns whether the mob's pool accepted the blow.</summary>
     internal bool StrikeMob(Mob mob, int damage, Vector3 from, PlayerHealth? striker = null,
-        float shoveSpeed = MobConfig.SlimePunchShoveSpeed, in ShrapnelProfile shrapnel = default, Item? weapon = null)
+        float shoveSpeed = MobConfig.SlimePunchShoveSpeed, in ShrapnelProfile shrapnel = default, Item? weapon = null,
+        MobBlow blow = MobBlow.Ranged)
     {
+        // A raised guard turns a frontal melee blow, and a heavy one smashes it (the staggered mob takes more)
+        var guard = mob.Guard?.Receive(blow, mob.Position, mob.FacingDirection, from, Random.Shared.NextSingle)
+                    ?? GuardOutcome.None;
+        if (guard == GuardOutcome.Blocked)
+        {
+            ShowBlock(mob, from);
+            return false;
+        }
+        if (mob.Guard?.IsStaggered == true)
+            damage = (int)MathF.Round(damage * MobConfig.GuardStaggerDamageFactor, MidpointRounding.AwayFromZero);
+        if (guard == GuardOutcome.Broken) _sounds.PlayAt(MobConfig.GuardBlockSound, mob.Position);
         var hits = mob.HitsTaken;
         var wasAlive = !mob.IsDead;
         damage = Combat.VersusUndead(damage, mob.IsUndead, striker?.Gear?.Stats.UndeadDamage ?? 0f);
@@ -71,6 +84,19 @@ internal sealed class MobStrikes
         if (!mob.Flies) away.Y = 0f;
         mob.Shove(away, shoveSpeed);
         return landed;
+    }
+
+    // A blocked blow rings off the guard: the block sound at the mob and sparks off the front it raised (cosmetic
+    // sparks; a server draws none, its sound reaches the players near it)
+    private void ShowBlock(Mob mob, Vector3 from)
+    {
+        _sounds.PlayAt(MobConfig.GuardBlockSound, mob.Position);
+        if (_serverMode) return;
+        var toward = from - mob.Position;
+        toward.Y = 0f;
+        var direction = toward.LengthSquared() > 1e-6f ? Vector3.Normalize(toward) : mob.FacingDirection;
+        _debris.Spark(mob.Position + direction * (mob.BodyHalfExtent + 0.2f), JuiceConfig.HitSparkColor,
+            mob.BodyHalfExtent * 0.4f, JuiceConfig.HitSparkCount * 2, JuiceConfig.HitSparkSpeed, JuiceConfig.HitSparkSize);
     }
 
     // A connecting hit throws a few pale chips off the mob's body where the striker faces it

@@ -203,6 +203,7 @@ internal sealed class ClientMirror
                 var before = existing.Health;
                 MirrorDanger(existing, entry.Danger);
                 existing.NetworkSetState(entry.Position, entry.Yaw, entry.Health, entry.Velocity);
+                existing.MirrorGuard(entry.Guard);
                 existing.Effects.SetMirrorMask(entry.Effects);
                 // A realm mob's attack count moving means the server started an attack: play its clip
                 if (existing is RealmMob realm) realm.MirrorAttackCount(entry.Ammo);
@@ -525,6 +526,7 @@ internal sealed class ClientMirror
         };
         if (mob != null) MirrorDanger(mob, entry.Danger);
         mob?.NetworkSetState(entry.Position, entry.Yaw, entry.Health, entry.Velocity);
+        mob?.MirrorGuard(entry.Guard);
         mob?.Effects.SetMirrorMask(entry.Effects);
         // The first count only sets it: an attack already under way when first seen is not replayed
         if (mob is RealmMob realm) realm.MirrorAttackCount(entry.Ammo);

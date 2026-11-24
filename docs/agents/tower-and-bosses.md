@@ -20,8 +20,22 @@ deep ribcage, thick limbs) empty handed in the model: its copper dagger is the r
 sprite at `ArmR` by the entity file's `held` (grip in the fist, the blade turned onto -Z pointing forward, its flat to
 the sides; see "Entities"), so it swings with the arm through every clip and casts a shadow; both humanoid
 (head and arms under the torso, checked by `Skeleton.ValidateContent` over `EntityContract.RequireHumanoid`) with the same
-clips: idle, walk, `melee` (an `impact` event), `shoot` (a `release` event) and the common hurt, death and spawn. Both
-share `MobConfig.SkeletonHeight` as their body box.
+clips: idle, walk, `melee` (an `impact` event), `shoot` (a `release` event), `guard` and `guard_break` (both required by
+`ValidateContent`) and the common hurt, death and spawn. Both share `MobConfig.SkeletonHeight` as their body box.
+- **The warrior's shield** (plans/COMBAT.md CB-7): a wooden, iron-rimmed board strapped to the front of its left forearm
+  (cubes under `ArmL`, `shield` in the generator). Its guard is a `MobGuard` (`Entities/Guarding/`, GL-free, shared with
+  every guarding kind) on `MobConfig.SkeletonGuard`, run every frame in `Skeleton.React` (the `RealmMob` hook that runs
+  even while an action clip plays): a target within `Reach` and facing it (`IMobTarget.Facing`, inside the guard cone)
+  threatens it; when it reconsiders it raises the guard on a `RaiseChance` roll (more for a champion) after a
+  `ReactionMin..MaxSeconds` delay, never mid-swing, holds it up to `HoldSeconds`, then stays open for `CooldownSeconds`.
+  While reacting, up or staggered it neither walks nor swings (`Decide`). `MobStrikes.StrikeMob` asks `Mob.Guard` first
+  with the blow's `MobBlow` (a punch, a slice or a sword swing is melee, the charged heavy blow heavy, a thrown item, a
+  spell, shrapnel or a falling tree ranged): an up guard blocks a melee blow from its front (`HalfAngleDegrees`; no
+  damage, the block sound and sparks, the guard lowered and `CounterChance` of an immediate counter-swing), lets a
+  flank, back or ranged blow land, and breaks on a heavy one (the `guard_break` clip, `StaggerSeconds` of stagger in
+  which every blow lands `GuardStaggerDamageFactor` harder). The `guard` clip follows the state (`ShowGuard`, cut when it
+  lowers), and the state rides `NetEntity.Guard` (`MobGuard.NetFlags`, protocol 89) to a client's mirror
+  (`Mob.MirrorGuard`). `MobGuardTests`; `visual-examples/warrior-guard.json` (`VOXEL_TIME=147`).
 - **Behavior** (loot bones and sometimes arrows; the warrior's own table `loot/skeleton_warrior.json` adds a 5% chance at the `copper_dagger` item it carries, a `slice` weapon, `CopperDaggerLootTests`): in `MobConfig.SkeletonMeleeReach` and off its cooldown it strikes (the
   `melee` clip), and at its `impact` the manager bills `MeleeDamage` with `MeleeKnockbackSpeed` to every non-immune
   target still in reach (`Skeleton.InMeleeReach`): the warrior's dagger stab (`SkeletonMeleeDamage`, `SkeletonMeleeCooldownSeconds`)

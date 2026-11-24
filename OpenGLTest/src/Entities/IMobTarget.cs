@@ -19,6 +19,10 @@ public interface IMobTarget
     /// (<see cref="MobTargets.OutOfPlay"/>). Zero for a target that does not report it.</summary>
     Vector3 Velocity => Vector3.Zero;
 
+    /// <summary>The way the player looks, a unit vector (zero for a target that does not report it): a mob with a
+    /// guard raises it against a target facing it (<see cref="Guarding.MobGuard"/>).</summary>
+    Vector3 Facing => Vector3.Zero;
+
     /// <summary>Whether no mob hit can hurt this player right now (creative or flying). Mobs still
     /// chase an immune player when no other is in play, so a hovering camera can film them.</summary>
     bool IsImmune { get; }

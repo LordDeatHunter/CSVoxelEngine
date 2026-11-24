@@ -653,6 +653,20 @@ public static class MobConfig
     public const int SkeletonMeleeDamage = 14;
     /// <summary>Seconds between two dagger stabs.</summary>
     public const float SkeletonMeleeCooldownSeconds = 0.85f;
+
+    // The skeleton warrior's shield guard (plans/COMBAT.md CB-7, MobGuard): a target within 3.5 blocks and facing it may
+    // make it raise the shield, after a visible 0.25-0.45 s reaction, for up to 1.4 s, and then it stays open for
+    // 1.2 s. It covers a 110 degree front; a heavy blow through it staggers the warrior for a second. First guesses. ---
+    public static readonly Entities.Guarding.GuardTuning SkeletonGuard = new(
+        Reach: 3.5f, RaiseChance: 0.55f, ChampionRaiseBonus: 0.2f, ReactionMinSeconds: 0.25f, ReactionMaxSeconds: 0.45f,
+        HoldSeconds: 1.4f, CooldownSeconds: 1.2f, RecheckSeconds: 0.6f, HalfAngleDegrees: 55f, StaggerSeconds: 1.0f,
+        CounterChance: 0.5f);
+
+    /// <summary>A mob staggered by a broken guard takes this many times every blow (MobStrikes.StrikeMob).</summary>
+    public const float GuardStaggerDamageFactor = 1.35f;
+
+    /// <summary>The sound a guard makes when it turns or breaks under a blow.</summary>
+    public const string GuardBlockSound = "hit_rock";
     /// <summary>The knockback speed of a landed stab.</summary>
     public const float SkeletonMeleeKnockbackSpeed = 5f;
     /// <summary>The upward lift of a landed melee blow (a stab or a punch).</summary>

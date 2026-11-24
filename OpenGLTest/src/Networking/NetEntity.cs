@@ -93,7 +93,7 @@ public enum NetEntityKind : byte
 /// </summary>
 public readonly record struct NetEntity(NetEntityKind Kind, int Id, Vector3 Position, float Yaw,
     int Health, int Ammo, ushort ItemId, Vector3 Velocity, byte Effects = 0, Saves.PlayerSaveData.ToolData? Instance = null,
-    byte Danger = 0)
+    byte Danger = 0, byte Guard = 0)
 {
     /// <summary>Whether <paramref name="kind"/> is a mob (a slime, a goblin, a hell, sky, cave or tower mob or a wild
     /// animal), the only kinds the client's mob reconcile spawns; drops, primed TNT and falling blocks are mirrored apart.</summary>

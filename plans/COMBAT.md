@@ -12,14 +12,12 @@ Last updated 2026-11-24.
 
 ## In progress
 
-- [~] **`CB-7` Skeleton warrior shield and guard AI** - P1, M.
-  A shared, GL-free `MobGuard` core gives readable, punishable guards.
+- [~] **`CB-8` Skeleton King rework** - P1, L.
+  A weighted attack pick, a telegraphed cone bludgeon that a shield blocks, a leading volley, a charge, a bone cage,
+  a whirlwind, and a visible second form.
 
 ## Open
 
-- [ ] **`CB-8` Skeleton King rework** - P1, L.
-  A weighted attack pick, a telegraphed cone bludgeon that a shield blocks, a leading volley, a charge, a bone cage,
-  a whirlwind, and a visible second form.
 - [ ] **`CB-9` Sandworm rework** - P1, L.
   Continuous aggression as health falls, re-targeted breaches that lead the player, phase 2, a sand ridge, a tail
   slam and encircle.

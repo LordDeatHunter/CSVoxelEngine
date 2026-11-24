@@ -142,12 +142,14 @@ public abstract class RealmMob : RiggedMob
             var dist = to.Length();
             var toward = dist > 1e-3f ? to / dist : Vector3.Zero;
             if (dist > 1e-3f && FacesTarget) FaceYaw(YawOf(to), deltaTime);
+            React(target, dist, deltaTime);
             move = Animation.IsActionPlaying && !ActsThroughAction ? Vector3.Zero : Decide(dist, toward, chunks, target);
             if (!FacesTarget && move != Vector3.Zero) FaceYaw(YawOf(move), deltaTime);
         }
-        else if (wander is { } goal)
+        else
         {
-            move = WanderMove(goal, deltaTime);
+            React(null, 0f, deltaTime);
+            if (wander is { } goal) move = WanderMove(goal, deltaTime);
         }
 
         Locomote(move, target, wander, deltaTime, chunks);
@@ -166,6 +168,11 @@ public abstract class RealmMob : RiggedMob
     /// <summary>Counts the kind's attack cooldowns down by <paramref name="scaledDelta"/> (the frame
     /// time already slowed by a status effect).</summary>
     protected abstract void TickCooldowns(float scaledDelta);
+
+    /// <summary>Every frame, before the move is decided and even while an action clip plays (when <see cref="Decide"/>
+    /// is skipped): reacts to <paramref name="target"/>, <paramref name="dist"/> blocks away (null and 0 with nobody to
+    /// chase). A guarding kind runs its guard here. Nothing by default.</summary>
+    protected virtual void React(IMobTarget? target, float dist, float deltaTime) { }
 
     /// <summary>The frame's horizontal move (a unit vector, zero or a fraction for a stroll) toward or
     /// away from a target <paramref name="dist"/> blocks off along <paramref name="toward"/>; starts an

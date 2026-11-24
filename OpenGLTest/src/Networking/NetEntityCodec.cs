@@ -26,6 +26,7 @@ public static class NetEntityCodec
         writer.Write(entity.Velocity);
         writer.Write(entity.Effects);
         writer.Write(entity.Danger);
+        writer.Write(entity.Guard);
         if (entity.Kind == NetEntityKind.Drop)
             writer.WriteBytes(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(entity.Instance));
     }
@@ -43,9 +44,10 @@ public static class NetEntityCodec
         var velocity = reader.ReadVector3();
         var effects = reader.ReadEffectMask();
         var danger = reader.ReadByte();
+        var guard = reader.ReadByte();
         var instance = kind == NetEntityKind.Drop
             ? System.Text.Json.JsonSerializer.Deserialize<Saves.PlayerSaveData.ToolData>(reader.ReadBytes()) : null;
-        return new NetEntity(kind, id, position, yaw, health, ammo, itemId, velocity, effects, instance, danger);
+        return new NetEntity(kind, id, position, yaw, health, ammo, itemId, velocity, effects, instance, danger, guard);
     }
 
     /// <summary>Whether a kind's <see cref="NetEntity.ItemId"/> is a block or item id rather than mob data.</summary>

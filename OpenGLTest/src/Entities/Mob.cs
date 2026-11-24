@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
+using VoxelEngine.Entities.Guarding;
 using VoxelEngine.Particles;
 using VoxelEngine.Status;
 
@@ -551,6 +552,17 @@ public abstract class Mob
     /// <summary>Whether the mob is in the middle of an attack (a swing, a throw, a bite): a blow that lands now
     /// still hurts it but does not knock it back, so a hit never cancels the attack. False by default.</summary>
     public virtual bool IsMidAttack => false;
+
+    /// <summary>This mob's guard (a shield, crossed arms), or null for a kind that never blocks
+    /// (plans/COMBAT.md CB-7): <see cref="Interaction.MobStrikes.StrikeMob"/> asks it before a player's blow lands.</summary>
+    public virtual MobGuard? Guard => null;
+
+    /// <summary>The unit direction the body faces on the ground plane (<see cref="Facing"/>; the model faces -Z at 0).</summary>
+    public Vector3 FacingDirection => new(-MathF.Sin(Facing), 0f, -MathF.Cos(Facing));
+
+    /// <summary>A client's mirror takes the guard state its server sent (<see cref="MobGuard.NetFlags"/>): a kind that
+    /// guards shows it (its guard clip up, its break). Nothing by default.</summary>
+    public virtual void MirrorGuard(byte flags) { }
 
     /// <summary>Sets the shove a contact or hit imparts along <paramref name="direction"/>: a ground mob
     /// takes only its horizontal part and keeps its vertical motion, a flyer (<see cref="Flies"/>) is

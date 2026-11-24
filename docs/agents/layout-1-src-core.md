@@ -558,6 +558,12 @@ OpenGLTest/
       RegionDanger.cs          # GL-free regional danger ladder: tier from distance, biome and depth, the health and
                                #   damage multiplier, the champion roll, OnHit (venom, burning, slow), Pack/Unpack for saves and the wire
       ChampionTrait.cs         # None / Armored / Swift / Venomous / Fireproof / Searing / Chilling: a champion's extra
+      Guarding/                # a mob's guard (plans/COMBAT.md CB-7), namespace VoxelEngine.Entities.Guarding
+        MobGuard.cs            # GL-free guard: threat, reaction delay, hold, cooldown, frontal block, heavy break, counter
+        GuardTuning.cs         # one guarding kind's reach, chances and timings
+        MobGuardState.cs       # down, reacting, up, cooldown, staggered
+        GuardOutcome.cs        # what a blow did to the guard: none, blocked, broken
+        MobBlow.cs             # what kind of blow struck a mob: ranged, melee, heavy
       RealmMob.cs              # abstract realm mob (the hell and sky mobs): the chase frame (face, Decide, Locomote: a
                                #   walk by default, a flyer steers), the throttled line of sight (SeesTarget), ChestOf,
                                #   the attack clip and its replicated count (StartAttack, AttackCount, MirrorAttackCount)

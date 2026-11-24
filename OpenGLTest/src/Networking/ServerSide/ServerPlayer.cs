@@ -574,6 +574,9 @@ public sealed class ServerPlayer : IMobTarget
     /// <summary>Unit look direction from <see cref="Yaw"/> and <see cref="Pitch"/>.</summary>
     public Vector3 Forward => Vector3Utils.FromYawPitch(Yaw, Pitch);
 
+    /// <inheritdoc />
+    public Vector3 Facing => Forward;
+
     /// <summary>
     /// Applies a saved player file: the pose when it has one, the inventory, health and mana (through
     /// <see cref="SavedPlayerPools.Apply"/>, known parts before mana), the respawn eye, and the modes only as far as <paramref name="allowCreative"/> lets this server grant them.

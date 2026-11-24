@@ -23,7 +23,9 @@ toward the body. The warrior carries nothing in the model: the renderer draws th
 bottom of ArmR (assets/data/entities/skeleton_warrior.json "held"), so ArmR's lowest cube must stay the arm's own.
 Both share every clip: idle, walk, "melee" (an overhand rake of the right arm) carrying the "impact" event and "shoot"
 (the bow raised, the string drawn back to the cheek, a snap at the shot) carrying "release"
-(Skeleton.ValidateContent), plus the shared hurt, death and spawn. The event times pace the attacks.
+(Skeleton.ValidateContent), "guard" (the warrior's shield swung across the chest and held) and "guard_break" (the guard
+smashed open), plus the shared hurt, death and spawn. The warrior also carries a wooden, iron-rimmed shield strapped to
+the front of its left forearm (cubes under ArmL, plans/COMBAT.md CB-7). The event times pace the attacks.
 
 Sign convention (BbmodelLoader.ReadAnimations): a rotation (x, y, z) in degrees maps to engine Euler
 (-x, -y, z). For limbs a NEGATIVE x raises a hanging limb forward; for the torso and head a positive x leans
@@ -55,6 +57,8 @@ EYE = (222, 52, 40)
 WOOD = (122, 84, 48)
 WOOD_DARK = (88, 58, 34)
 STRING = (234, 232, 220)
+IRON = (128, 132, 140)
+IRON_DARK = (84, 88, 96)
 OUTLINE = (46, 38, 32)
 
 
@@ -161,6 +165,22 @@ def bow(arm_x, hand):
     ]
 
 
+def shield(arm_x, arm_w, hand):
+    """The warrior's shield under ArmL: a wooden board with an iron rim and boss strapped to the front of the forearm,
+    facing forward. Hanging it rides down the arm's front; the guard clip swings the arm in across the chest, a roll
+    about the body's front axis, which keeps the board facing forward over the ribcage (plans/COMBAT.md CB-7)."""
+    x0, x1 = -arm_x - 4, -arm_x + 4
+    z0, z1 = -arm_w - 1.5, -arm_w - 0.5
+    y0, y1 = hand + 1, hand + 11
+    return [
+        ("shield_board", "ArmL", (x0 + 0.5, y0 + 0.5, z0), (x1 - 0.5, y1 - 0.5, z1), paletted((WOOD, WOOD, WOOD_DARK), 81)),
+        ("shield_rim_top", "ArmL", (x0, y1 - 1, z0 - 0.25), (x1, y1, z1), paletted((IRON, IRON_DARK), 82)),
+        ("shield_rim_bottom", "ArmL", (x0, y0, z0 - 0.25), (x1, y0 + 1, z1), paletted((IRON, IRON_DARK), 82)),
+        ("shield_boss", "ArmL", (-arm_x - 1.5, (y0 + y1) / 2 - 1.5, z0 - 1), (-arm_x + 1.5, (y0 + y1) / 2 + 1.5, z0),
+         paletted((IRON, IRON_DARK), 83)),
+    ]
+
+
 def archer():
     """Lanky and tall (32 px): long thin legs and arms, a narrow ribcage and a long spine."""
     origins, cubes, hand = bones(leg=13, hip=2.5, spine_len=4, rib_w=3.5, rib_d=2, arm_x=4.75, arm_w=0.75, arm_len=14)
@@ -169,9 +189,10 @@ def archer():
 
 def warrior():
     """Shorter and bulkier (28 px): short sturdy legs, a wide deep ribcage, thick arms and a short spine."""
-    origins, cubes, _ = bones(leg=11, hip=3.5, spine_len=2, rib_w=4.5, rib_d=2.5, arm_x=5.75, arm_w=1.25,
-                              arm_len=13)
-    return {"name": "skeleton_warrior", "uuid": 0x94, "skin": 64, "origins": origins, "cubes": cubes}
+    origins, cubes, hand = bones(leg=11, hip=3.5, spine_len=2, rib_w=4.5, rib_d=2.5, arm_x=5.75, arm_w=1.25,
+                                 arm_len=13)
+    return {"name": "skeleton_warrior", "uuid": 0x94, "skin": 64, "origins": origins,
+            "cubes": cubes + shield(5.75, 1.25, hand)}
 
 
 # ---- clips ---------------------------------------------------------------------------------------
@@ -219,7 +240,26 @@ def skeleton_clips():
     shoot.rot("LegR", [(0, v()), (0.25, v(-6)), (0.65, v(-4)), (0.9, v())])
     shoot.rot("LegL", [(0, v()), (0.25, v(8)), (0.65, v(6)), (0.9, v())])
     shoot.event(0.6, "release")
-    return [idle, walk, melee, shoot] + hell.common_clips(heavy=False)
+    guard = Clip("guard", 2.0, "once", 5)
+    # The guard (plans/COMBAT.md CB-7): the shield arm swung in across the chest, the board facing forward over the
+    # ribcage, the body set back a little behind it and the skull ducked; up within 0.15 s and held for the rest of the
+    # clip, which outlasts the longest guard (the mob cuts it when it lowers the guard).
+    guard.rot("Torso", [(0, v()), (0.15, v(-6, 10, 0)), (2.0, v(-6, 10, 0))])
+    guard.rot("Head", [(0, v()), (0.15, v(10, -8, 0)), (2.0, v(10, -8, 0))])
+    guard.rot("ArmL", [(0, v(-8, 0, -3)), (0.15, v(-60, 0, 40)), (2.0, v(-60, 0, 40))])
+    guard.rot("ArmR", [(0, v()), (0.15, v(-20, 0, 10)), (2.0, v(-20, 0, 10))])
+    guard.rot("LegR", [(0, v()), (0.15, v(10)), (2.0, v(10))])
+    guard.rot("LegL", [(0, v()), (0.15, v(-12)), (2.0, v(-12))])
+    guard_break = Clip("guard_break", 1.0, "once", 6)
+    # A heavy blow smashed the guard: the shield arm flung out wide, the body rocked back and staggering, then a slow
+    # recovery (the mob is open for the whole of it).
+    guard_break.rot("Torso", [(0, v(-6, 10, 0)), (0.12, v(-22, -6, 0)), (0.5, v(-14, -4, 4)), (1.0, v())])
+    guard_break.rot("Head", [(0, v(10, -8, 0)), (0.12, v(-24, 10, 0)), (0.5, v(-10, 4, 0)), (1.0, v())])
+    guard_break.rot("ArmL", [(0, v(-60, 0, 40)), (0.12, v(-50, 0, -45)), (0.5, v(-25, 0, -22)), (1.0, v(-8, 0, -3))])
+    guard_break.rot("ArmR", [(0, v(-20, 0, 10)), (0.12, v(-40, 0, 40)), (0.5, v(-10, 0, 20)), (1.0, v())])
+    guard_break.rot("LegR", [(0, v(10)), (0.12, v(-16)), (0.5, v(-6)), (1.0, v())])
+    guard_break.rot("LegL", [(0, v(-12)), (0.12, v(18)), (0.5, v(8)), (1.0, v())])
+    return [idle, walk, melee, shoot, guard, guard_break] + hell.common_clips(heavy=False)
 
 
 # ---- the sprites -------------------------------------------------------------------------------

@@ -727,6 +727,9 @@ public class Camera : IMobTarget
     /// <summary>View direction, for aiming the shadow camera ahead of the player.</summary>
     public Vector3 Forward => GetForwardVector();
 
+    /// <inheritdoc />
+    public Vector3 Facing => GetForwardVector();
+
     internal Vector3 GetForwardVector() => Vector3Utils.FromYawPitch(Yaw, Pitch);
 
     /// <summary>

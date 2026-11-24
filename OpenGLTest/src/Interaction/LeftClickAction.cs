@@ -5,6 +5,7 @@ using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Entities.Guarding;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
 using VoxelEngine.Juice;
@@ -246,7 +247,7 @@ internal sealed class LeftClickAction
         if (!TryFindPunchTarget(player.Eye, player.ViewDirection, out var target)) return false;
         var held = HeldItem(player.Inventory);
         Strikes.StrikeMob(target, Combat.PunchDamage(held, GearDamage(player.Inventory)), player.Eye, player.Health,
-            shrapnel: ShrapnelFor(held, player.Health));
+            shrapnel: ShrapnelFor(held, player.Health), blow: MobBlow.Melee);
         return true;
     }
 
@@ -836,7 +837,7 @@ internal sealed class LeftClickAction
             }
             else
                 Strikes.StrikeMob(target, Combat.PunchDamage(held, GearDamage(player.Inventory)), player.Eye, player.Health,
-                    shrapnel: ShrapnelFor(held, player.Health));
+                    shrapnel: ShrapnelFor(held, player.Health), blow: MobBlow.Melee);
             // The punch connected, so the swing holds at full extension for a beat (cosmetic: the
             // punch timer above keeps the pace). A client only predicts the connect - a mob was in
             // the cone with a clear line when the swing landed - since the server's verdict comes
@@ -1044,7 +1045,7 @@ internal sealed class LeftClickAction
         else
         {
             connected = StrikeNearest(player.Eye, player.ViewDirection, damage, maxTargets, cone, shoveSpeed, player.Health,
-                ShrapnelFor(HeldItem(), player.Health), HeldItem()) > 0;
+                ShrapnelFor(HeldItem(), player.Health), HeldItem(), BlowOf(kind)) > 0;
         }
 
         if (!connected) return;
@@ -1061,7 +1062,7 @@ internal sealed class LeftClickAction
     private int ApplySliceDamage(Vector3 origin, Vector3 direction, Item? held, bool returnSwing, PlayerHealth? striker,
         float damageFactor = 1f) =>
         StrikeNearest(origin, direction, Combat.SliceDamage(held, returnSwing, damageFactor), Combat.SliceTargets, cone: false,
-            MobConfig.SlimePunchShoveSpeed, striker, ShrapnelFor(held, striker), held);
+            MobConfig.SlimePunchShoveSpeed, striker, ShrapnelFor(held, striker), held, MobBlow.Melee);
 
     /// <summary>
     /// Lands one sword swing from <paramref name="origin"/> along <paramref name="direction"/> with
@@ -1072,7 +1073,7 @@ internal sealed class LeftClickAction
         float damageFactor = 1f) =>
         StrikeNearest(origin, direction, Combat.SwordDamage(held, swing, damageFactor), SwordSwings.MaxTargets(swing),
             SwordSwings.IsCone(swing), MobConfig.SlimePunchShoveSpeed * SwordSwings.ShoveFactor(swing), striker,
-            ShrapnelFor(held, striker), held);
+            ShrapnelFor(held, striker), held, swing == SwordSwing.Heavy ? MobBlow.Heavy : MobBlow.Melee);
 
     /// <summary>
     /// Strikes the nearest <paramref name="maxTargets"/> mobs a swing from <paramref name="origin"/> along
@@ -1082,14 +1083,17 @@ internal sealed class LeftClickAction
     /// <paramref name="shrapnel"/> and takes <paramref name="weapon"/>'s on-hit effect. Returns how many were struck.
     /// </summary>
     private int StrikeNearest(Vector3 origin, Vector3 direction, int damage, int maxTargets, bool cone,
-        float shoveSpeed, PlayerHealth? striker, ShrapnelProfile shrapnel, Item? weapon)
+        float shoveSpeed, PlayerHealth? striker, ShrapnelProfile shrapnel, Item? weapon, MobBlow blow)
     {
         GatherReached(origin, direction, cone);
         var struck = Math.Min(maxTargets, _strikeScratch.Count);
         for (var i = 0; i < struck; i++)
-            Strikes.StrikeMob(_strikeScratch[i].Mob, damage, origin, striker, shoveSpeed, shrapnel, weapon);
+            Strikes.StrikeMob(_strikeScratch[i].Mob, damage, origin, striker, shoveSpeed, shrapnel, weapon, blow);
         return struck;
     }
+
+    // What a swing is to a mob's guard: the heavy blow breaks it, every other swing is an ordinary melee blow
+    private static MobBlow BlowOf(NetAttackKind kind) => kind == NetAttackKind.SwordHeavy ? MobBlow.Heavy : MobBlow.Melee;
 
     /// <summary>Whether a blade swing from <paramref name="origin"/> along <paramref name="direction"/> would
     /// strike anything: some mob it reaches (the punch cone when <paramref name="cone"/>, else the forward

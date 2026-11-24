@@ -3,6 +3,7 @@ using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities.Goblins;
+using VoxelEngine.Entities.Guarding;
 
 namespace VoxelEngine.Entities.TowerMobs;
 
@@ -50,6 +51,14 @@ public sealed class Skeleton : RealmMob
     /// <summary>The attack variant of the bow shot.</summary>
     public const int ShotVariant = 1;
 
+    /// <summary>The warrior's shield guard clip: the shield swung across the chest and held (cut when it lowers).</summary>
+    public const string GuardClip = "guard";
+
+    /// <summary>The clip a heavy blow through the guard plays: the guard smashed open, the body staggering.</summary>
+    public const string GuardBreakClip = "guard_break";
+
+    private readonly MobGuard? _guard;
+    private MobGuardState _shownGuard;
     private float _meleeCooldown;
     private float _shotCooldown = MobConfig.SkeletonFirstShotDelaySeconds;
     private readonly AimTracker _aim = new();
@@ -66,6 +75,8 @@ public sealed class Skeleton : RealmMob
     {
         Role = role;
         Outfit = outfit;
+        // Only the warrior carries a shield; the archer's hands are full with its bow
+        if (role == SkeletonRole.Warrior) _guard = new MobGuard(MobConfig.SkeletonGuard);
         Health = MaxHealth;
     }
 
@@ -130,6 +141,9 @@ public sealed class Skeleton : RealmMob
     protected override float JumpSpeed => MobConfig.SkeletonJumpSpeed;
 
     /// <inheritdoc />
+    /// <inheritdoc />
+    public override MobGuard? Guard => _guard;
+
     public override string AttackClip => MeleeClip;
 
     /// <inheritdoc />
@@ -163,6 +177,8 @@ public sealed class Skeleton : RealmMob
     public static void ValidateContent(EntityType type)
     {
         EntityContract.RequireHumanoid(type, "Skeleton", MeleeClip, ImpactEvent);
+        EntityContract.RequireClip(type, "Skeleton", GuardClip);
+        EntityContract.RequireClip(type, "Skeleton", GuardBreakClip);
         EntityContract.RequireEvent(type, "Skeleton", EntityContract.RequireClip(type, "Skeleton", ShootClip),
             ReleaseEvent);
     }
@@ -184,8 +200,48 @@ public sealed class Skeleton : RealmMob
     }
 
     /// <inheritdoc />
+    /// <summary>
+    /// The warrior's guard (plans/COMBAT.md CB-7), every frame: a target close and facing it threatens it, a swing of its
+    /// own never raises the shield, and the guard's clip follows its state. A block may set up a counter-swing, taken
+    /// at once when the target is still in reach.
+    /// </summary>
+    protected override void React(IMobTarget? target, float dist, float deltaTime)
+    {
+        if (_guard == null || IsDying) return;
+        var threatened = target != null && dist <= _guard.Tuning.Reach && Faces(target);
+        _guard.Update(deltaTime, threatened, Animation.IsPlaying(MeleeClip), IsChampion, Random.Shared.NextSingle);
+        ShowGuard(_guard.State);
+        if (target == null || !_guard.TakeCounter() || !InMeleeReach(Position, target.Eye)) return;
+        StartAttack(MeleeVariant);
+        _meleeCooldown = MobConfig.SkeletonMeleeCooldownSeconds;
+    }
+
+    // Whether the target looks this way (inside its own guard cone toward the mob); a target that reports no facing
+    // always does
+    private bool Faces(IMobTarget target) =>
+        target.Facing == Vector3.Zero
+        || MobGuard.FromFront(target.Eye, target.Facing, Position, _guard!.Tuning.HalfAngleDegrees);
+
+    // The clip the guard state shows: the shield up while up, cut back to the stance when it lowers, the break when a
+    // heavy blow smashed it. A server and a client's mirror (MirrorGuard) run the same.
+    private void ShowGuard(MobGuardState state)
+    {
+        if (state == _shownGuard) return;
+        var was = _shownGuard;
+        _shownGuard = state;
+        if (state == MobGuardState.Up) Animation.Play(GuardClip);
+        else if (state == MobGuardState.Staggered) Animation.Play(GuardBreakClip);
+        else if (was == MobGuardState.Up && Animation.IsPlaying(GuardClip)) Animation.CutAction();
+    }
+
+    /// <inheritdoc />
+    public override void MirrorGuard(byte flags) =>
+        ShowGuard((flags & 2) != 0 ? MobGuardState.Staggered : (flags & 1) != 0 ? MobGuardState.Up : MobGuardState.Down);
+
     protected override Vector3 Decide(float dist, Vector3 toward, ChunkManager chunks, IMobTarget target)
     {
+        // Behind its raised shield, about to raise it, or staggering from a broken one, it neither moves nor swings
+        if (_guard is { State: MobGuardState.Up or MobGuardState.Reacting or MobGuardState.Staggered }) return Vector3.Zero;
         if (InMeleeReach(Position, target.Eye))
         {
             if (_meleeCooldown > 0f) return Vector3.Zero;
