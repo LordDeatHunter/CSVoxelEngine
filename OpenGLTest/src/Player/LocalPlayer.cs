@@ -356,7 +356,8 @@ internal sealed class LocalPlayer
         if (strokes != _lastSwimStrokes) Player.TriggerSwimStroke();
         _lastSwimStrokes = strokes;
         if (!_serverMode) Guard.Update((float)deltaTime);
-        Player.SetGuard(_health.Guard.RaiseProgress, _health.Guard.Offhand);
+        Player.SetGuard(_health.Guard.RaiseProgress, _health.Guard.Offhand,
+            _health.Guard.Profile?.RaisedRotation ?? default);
         Player.Update((float)deltaTime, animSpeed, Camera.IsSprinting, supported,
             Camera.VerticalVelocity, Camera.IsSneaking, waterPhase >= WaterPhase.Float,
             headingForward, headingSide, floating: waterPhase == WaterPhase.Float,

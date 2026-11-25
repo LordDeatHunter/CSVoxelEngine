@@ -230,12 +230,17 @@ public sealed class PlayerPreviewState : IPreviewDriver
         Trail.Clear();
     }
 
+    /// <summary>How the guard modes turn the raised item: the selected item's own
+    /// <see cref="VoxelEngine.Items.GuardProfile.RaisedRotation"/>, set by the studio each frame.</summary>
+    public Vector3 GuardRotation { get; set; }
+
     /// <summary>Advances the model by <paramref name="deltaTime"/> seconds in the active mode.</summary>
     public void Update(float deltaTime)
     {
         if (deltaTime <= 0f) return;
         _clock += deltaTime;
-        _model.HoldingItem = true;
+        _model.HoldingOffhand = Mode == ShieldGuard;
+        _model.HoldingItem = !_model.HoldingOffhand;
 
         switch (Mode)
         {
@@ -315,12 +320,12 @@ public sealed class PlayerPreviewState : IPreviewDriver
     }
 
     // The guard as the world feeds it (PlayerGuard.RaiseProgress): up over the raise time, held, then lowered. The shield
-    // guard raises the left arm, which carries nothing here (the preview draws the selected item in the right hand).
+    // guard carries the selected item in the left hand (HoldingOffhand, which the scene draws it by).
     private void Guarding(float dt, bool offhand)
     {
         var t = _clock % GuardCycleSeconds;
         var raise = t < GuardRaiseSeconds ? t / GuardRaiseSeconds : t < GuardRaiseSeconds + GuardHoldSeconds ? 1f : 0f;
-        _model.SetGuard(raise, offhand);
+        _model.SetGuard(raise, offhand, GuardRotation);
         _model.Update(dt, 0f);
     }
 

@@ -178,8 +178,10 @@ public sealed class RemotePlayer
         var airborne = _flags.HasFlag(NetPlayerFlags.Airborne);
         Model.SetLook(Yaw, Pitch);
         // A shield in the offhand is what a guarding player raises; anything else guards with the main hand (a sword)
-        Model.SetGuard(_flags.HasFlag(NetPlayerFlags.Guarding) ? 1f : 0f,
-            OffhandId != 0 && ItemRegistry.TryGet(OffhandId)?.Guard != null);
+        var shield = OffhandId != 0 ? ItemRegistry.TryGet(OffhandId)?.Guard : null;
+        var guard = shield ?? ItemRegistry.TryGet(HeldId)?.Guard;
+        Model.SetGuard(_flags.HasFlag(NetPlayerFlags.Guarding) ? 1f : 0f, shield != null,
+            guard?.RaisedRotation ?? default);
         Model.Update(dt, speed,
             sprinting: _flags.HasFlag(NetPlayerFlags.Sprinting),
             grounded: !airborne,

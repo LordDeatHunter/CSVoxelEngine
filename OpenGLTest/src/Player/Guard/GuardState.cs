@@ -9,10 +9,10 @@ public enum GuardState : byte
     /// <summary>Coming up: the raise has been paid, and the guard turns nothing until it is up.</summary>
     Raising,
 
-    /// <summary>Up: the next blow it can turn is blocked.</summary>
+    /// <summary>Up: every blow it can turn and pay for is blocked.</summary>
     Up,
 
-    /// <summary>Spent: it blocked a blow (or the raise could not be paid). It stays down until the button is released
-    /// and pressed again.</summary>
+    /// <summary>Spent: a blow or the raise could not be paid, or its item was swapped away. It stays down until the
+    /// button is released and pressed again.</summary>
     Spent,
 }

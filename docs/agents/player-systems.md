@@ -166,26 +166,36 @@ exhausted and hidden while dead or in creative. `StaminaTests`; `visual-examples
 
 **Guard (plans/COMBAT.md CB-4).** Holding right-click raises a guard when something in hand guards: an item with a
 `guard` block (`Item.Guard`, a `GuardProfile`: the stamina a block costs, the raise time, whether it turns heavy blows,
-the block sound). `GuardRules.SourceOf` picks it: a guarding item in a usable offhand (a shield) first, else the main
+whether it stops projectiles, the block sound, how the raised item is turned). `GuardRules.SourceOf` picks it: a guarding item in a usable offhand (a shield) first, else the main
 hand's (every sword). `RightClickAction.TryUseSelected` reports `RightClickOutcome.Guard` (unclaimed, so no intent) when
 the main hand claimed nothing and something guards; a sword gives way only to a throwable in the offhand, while a shield
-beats the rest of the offhand. `GameplayInput` then raises it (`LocalGuard.Begin`), holds it while the button is down
-(no repeat use under it) and lowers it on release or when a panel, menu or chat takes the input. The state is
+beats the rest of the offhand. `GameplayInput` then raises it (`LocalGuard.Begin`, on the press or as soon as a button already
+held gets something to guard with), holds it while the button is down (no repeat use under it) and lowers it on release
+or when a panel, menu or chat takes the input. The state is
 `PlayerGuard` (GL-free, `PlayerHealth.Guard`, `Camera.Guard` for the local camera): a raise pays
 `CombatConfig.GuardRaiseCost` (refused when short: the guard stays `Spent` until the button is released), comes `Up`
 after its item's raise time, and `TryBlock` turns a blow when it is up, the `HitKind` is one it can turn
-(`GuardRules.Turns`: melee always, heavy only with `blocksHeavy`, projectile and area never), the blow comes from the
-front cone (`GuardRules.FromFront`, `GuardHalfAngleDegrees` either side of the body's yaw) and the stamina pays the item's
-`staminaPerBlock`. Any block, or a blow the pool cannot pay for (which lands), spends the guard until the button is
-released and pressed again; swapping the guarding item away spends it too. A blocked blow deals nothing and shoves at
+(`GuardRules.Turns`: melee always, heavy only with `blocksHeavy`, a projectile (a goblin's stone, an arrow, a bolt)
+only with `blocksProjectiles`, area never), the blow comes from the front cone (`GuardRules.FromFront`,
+`GuardHalfAngleDegrees` either side of the body's yaw) and the stamina pays the item's `staminaPerBlock`. A held guard
+goes on blocking blow after blow for as long as the pool pays; a blow the pool cannot pay for lands and breaks the guard
+(`Spent`) until the button is released and pressed again, and swapping the guarding item away spends it too. A blocked blow deals nothing and shoves at
 `GuardBlockedKnockbackShare`; `Camera.TakeHit` returns false so the manager bills nothing. While raised the walk is
-`GuardMoveFactor`, there is no sprint, and no swing or mining starts (`LeftClickAction`). `LocalGuard.Update` plays each
+`GuardMoveFactor`, there is no sprint, no swing or mining starts, and a raise cuts short the swing in flight together
+with any swing buffered behind it (`LeftClickAction` resets its combos and calls `PlayerModel.CancelBladeSwing`), so a
+guard raised right after an attack is a guard, never a second swing. `LocalGuard.Update` plays each
 block once (the item's sound, sparks, a jolt of the view) and, where authoritative, wears the guarding item
 (`GuardWearPerBlock`). The pose is `ArmOverlays`' guard frame over `PlayerModel.GuardBlend` (`SetGuard`): a shield arm
-swung up before the chest, or a sword arm raised with the blade up; DevStudio's `guard` and `shield guard` modes. Shields
+swung up before the chest, or a sword arm brought forward before the right of the chest. The item itself is turned by its
+own `guard.raisedRotation` (degrees added to `display.rotation`, eased in with the blend: `PlayerModel.GuardRotationOffset`)
+about the palm (`HeldItemPose.Turned`, so the grip stays in the fist): a sword's flat faces the front with the blade
+lying across the body, tip to the left, and a shield, which is carried on the outside of the left forearm facing
+sideways (its `display`), turns to face the blow. DevStudio's `guard` and `shield guard` modes (the latter carries the
+selected item in the left hand). Shields
 (`wooden_shield` from planks, `copper`/`bronze`/`iron_shield` from it plus four rings, `steel_shield` forged and
 quenched like the other steel parts) guard for less stamina the better the metal, and every shield for less than every
-sword (`GuardTests`); the cinder sword guards with itself, so its two hands still block. `visual-examples/guard.json`
+sword, and every shield and no sword stops projectiles (`GuardTests`); the cinder sword guards with itself, so its two
+hands still block. `visual-examples/guard.json`
 (`VOXEL_TIME=147`).
 
 **Status effects (MG-4b).** The player's effects are `PlayerHealth.Effects` (a `StatusEffectSet`, see

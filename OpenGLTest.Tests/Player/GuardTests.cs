@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Entities;
+using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.ServerSide;
@@ -15,17 +16,18 @@ using Xunit;
 namespace VoxelEngine.Tests.Player;
 
 /// <summary>
-/// The guard: it comes up only after its raise time, turns a melee blow from the front (a heavy one only with a shield,
-/// a projectile or area blow never), is spent by a block until it is lowered and raised again, costs its item's stamina
-/// (a blow the pool cannot pay lands), and is spent by swapping its item away. The camera and a server player block
-/// through it, a shield is worn by its blocks, and every shield guards for less than every sword.
+/// The guard: it comes up only after its raise time, turns a melee blow from the front (a heavy one or a projectile only
+/// with a shield, an area blow never), goes on blocking while it is held and the pool pays its item's stamina (the blow
+/// the pool cannot pay lands and breaks it until it is lowered and raised again), and is spent by swapping its item away.
+/// The camera and a server player block through it, a shield is worn by its blocks, every shield guards for less than
+/// every sword, and a raised guard turns its item about the palm and cuts short a swing in flight.
 /// </summary>
 public sealed class GuardTests
 {
     public GuardTests() => TestContent.EnsureLoaded();
 
     private static readonly GuardProfile Sword = new(25f, 0.15f, BlocksHeavy: false, "hit_rock");
-    private static readonly GuardProfile Shield = new(8f, 0.12f, BlocksHeavy: true, "hit_wood");
+    private static readonly GuardProfile Shield = new(8f, 0.12f, BlocksHeavy: true, "hit_wood", BlocksProjectiles: true);
 
     // Facing -Z (yaw -90): a blow from a mob in front (at -Z) pushes the player away from it, toward +Z
     private const float FacingNegZ = -90f;
@@ -63,25 +65,49 @@ public sealed class GuardTests
     }
 
     [Fact]
-    public void OnlyAShieldTurnsAHeavyBlowAndNothingTurnsAProjectileOrAnAreaHit()
+    public void OnlyAShieldTurnsAHeavyBlowOrAProjectileAndNothingTurnsAnAreaHit()
     {
-        Assert.False(Up(Sword).TryBlock(HitKind.Heavy, FromFront, FacingNegZ, null, true));
-        Assert.True(Up(Shield).TryBlock(HitKind.Heavy, FromFront, FacingNegZ, null, true));
-        foreach (var profile in new[] { Sword, Shield })
+        foreach (var kind in new[] { HitKind.Heavy, HitKind.Projectile })
         {
-            Assert.False(Up(profile).TryBlock(HitKind.Projectile, FromFront, FacingNegZ, null, true));
-            Assert.False(Up(profile).TryBlock(HitKind.Area, FromFront, FacingNegZ, null, true));
+            Assert.False(Up(Sword).TryBlock(kind, FromFront, FacingNegZ, null, true));
+            Assert.True(Up(Shield).TryBlock(kind, FromFront, FacingNegZ, null, true));
+            Assert.False(Up(Shield).TryBlock(kind, FromBehind, FacingNegZ, null, true));
         }
+        foreach (var profile in new[] { Sword, Shield })
+            Assert.False(Up(profile).TryBlock(HitKind.Area, FromFront, FacingNegZ, null, true));
     }
 
     [Fact]
-    public void ABlockSpendsTheGuardUntilItIsLoweredAndRaisedAgain()
+    public void EveryShieldInTheContentStopsProjectilesAndNoSwordDoes()
     {
-        var guard = Up(Shield);
-        Assert.True(guard.TryBlock(HitKind.Melee, FromFront, FacingNegZ, null, true));
+        var guards = ItemRegistry.All.Where(i => i.Guard != null).ToList();
+        Assert.All(guards.Where(i => i.Guard!.BlocksHeavy), i => Assert.True(i.Guard!.BlocksProjectiles));
+        Assert.All(guards.Where(i => i.Attack == AttackPattern.Sword), i => Assert.False(i.Guard!.BlocksProjectiles));
+    }
+
+    [Fact]
+    public void AHeldGuardBlocksBlowAfterBlowUntilThePoolCannotPayWhichBreaksIt()
+    {
+        var stamina = new PlayerStamina();
+        var guard = new PlayerGuard();
+        Assert.True(guard.Raise(Shield, offhand: true, stamina, free: false));
+        guard.Update(Shield.RaiseSeconds + 0.01f, Shield);
+
+        // Every blow the pool pays for is blocked without letting go of the button
+        var blocked = 0;
+        while (stamina.Current >= Shield.StaminaPerBlock)
+        {
+            Assert.True(guard.TryBlock(HitKind.Melee, FromFront, FacingNegZ, stamina, free: false));
+            Assert.Equal(GuardState.Up, guard.State);
+            blocked++;
+        }
+        Assert.True(blocked > 1);
+        Assert.Equal(blocked, guard.Blocks);
+
+        // The blow it cannot pay lands and breaks the guard: holding on does not bring it back, even with the pool
+        // refilled, nor does a second press without a release
+        Assert.False(guard.TryBlock(HitKind.Melee, FromFront, FacingNegZ, stamina, free: false));
         Assert.Equal(GuardState.Spent, guard.State);
-        Assert.False(guard.TryBlock(HitKind.Melee, FromFront, FacingNegZ, null, true));
-        // Holding on does not bring it back, nor does a second press without a release
         guard.Update(1f, Shield);
         Assert.False(guard.Raise(Shield, offhand: true, stamina: null, free: true));
         Assert.False(guard.TryBlock(HitKind.Melee, FromFront, FacingNegZ, null, true));
@@ -90,6 +116,56 @@ public sealed class GuardTests
         Assert.True(guard.Raise(Shield, offhand: true, stamina: null, free: true));
         guard.Update(Shield.RaiseSeconds + 0.01f, Shield);
         Assert.True(guard.TryBlock(HitKind.Melee, FromFront, FacingNegZ, null, true));
+    }
+
+    [Fact]
+    public void ARaisedGuardTurnsItsOwnHandsItemAboutThePalm()
+    {
+        var turn = new Vector3(0f, 90f, 70f);
+        var model = new PlayerModel();
+        model.SetGuard(1f, offhand: false, turn);
+        for (var i = 0; i < 120; i++) model.Update(1f / 60f, 0f);
+        Assert.Equal(Vector3.Zero, model.GuardRotationOffset(offhand: true));
+        Assert.True((model.GuardRotationOffset(offhand: false) - turn).Length() < 0.5f);
+
+        // Lowered, the turn eases back out
+        model.SetGuard(0f, offhand: false);
+        for (var i = 0; i < 120; i++) model.Update(1f / 60f, 0f);
+        Assert.True(model.GuardRotationOffset(offhand: false).Length() < 0.5f);
+
+        // The turn is about the palm: the spot of the item the fist grips at rest is still in the fist
+        var sword = ContentRegistry.RequireItem("iron_sword");
+        var hand = Matrix4x4.CreateRotationY(0.7f) * Matrix4x4.CreateTranslation(1f, 2f, 3f);
+        var grip = new Vector3(0.03f, 0.1f, -0.04f);
+        var rest = HeldItemPose.Pose(hand, sword.DisplayMatrix(), 0.5f, grip);
+        var turned = HeldItemPose.Turned(rest, HeldItemPose.Pose(hand, sword.DisplayMatrix(turn), 0.5f, grip), hand, grip);
+        var palm = Vector3.Transform(grip, hand);
+        Assert.True(Matrix4x4.Invert(rest, out var toItem));
+        Assert.True((Vector3.Transform(Vector3.Transform(palm, toItem), turned) - palm).Length() < 1e-4f);
+        Assert.NotEqual(rest, turned);
+    }
+
+    [Fact]
+    public void CancelingABladeSwingFreesTheArmAtOnce()
+    {
+        var model = new PlayerModel();
+        model.StartSword(SwordSwing.Cut);
+        model.Update(0.05f, 0f);
+        Assert.True(model.IsSwordSwinging);
+        model.CancelBladeSwing();
+        Assert.False(model.IsSwordSwinging);
+        Assert.Equal(Vector3.Zero, model.HeldItemRotationOffset);
+
+        model.StartSlice(1);
+        model.Update(0.05f, 0f);
+        Assert.True(model.IsSlicing);
+        model.CancelBladeSwing();
+        Assert.False(model.IsSlicing);
+
+        model.StartSwordCharge();
+        model.CancelBladeSwing();
+        Assert.False(model.IsChargingSword);
+        Assert.False(model.IsSwordSwinging);
     }
 
     [Fact]
@@ -145,8 +221,9 @@ public sealed class GuardTests
         camera.TestTeleport(new Vector3(0.5f, 1.62f, 0.5f), yaw: FacingNegZ, pitch: 0f);
         Assert.False(camera.TakeHit(10, HitKind.Melee, FromFront, 6f, 0f, "a goblin"));
         Assert.Null(camera.LastMobAttacker);
-        // Spent: the next blow lands
-        Assert.True(camera.TakeHit(10, HitKind.Melee, FromFront, 6f, 0f, "a goblin"));
+        // Still up for the next frontal blow, while one from behind lands
+        Assert.False(camera.TakeHit(10, HitKind.Melee, FromFront, 6f, 0f, "a goblin"));
+        Assert.True(camera.TakeHit(10, HitKind.Melee, FromBehind, 6f, 0f, "a goblin"));
     }
 
     [Fact]
@@ -172,7 +249,11 @@ public sealed class GuardTests
         Assert.Equal(1, player.TakePendingGuardBlocks());
         Assert.True(player.Inventory.ToolDurabilityLeft(instance) < durability);
 
-        // The client drops the report once it mirrors the block; a fresh report raises it again
+        // The guard holds for the next blow while the report stands
+        Assert.False(player.TakeHit(10, HitKind.Melee, FromFront, 4f, 0f));
+        Assert.Equal(1, player.TakePendingGuardBlocks());
+
+        // The client drops the report (the button came up, or its pool ran short): the guard lowers
         player.Flags = 0;
         player.UpdateGuard(0.01f);
         Assert.False(player.Status.Guard.IsRaised);

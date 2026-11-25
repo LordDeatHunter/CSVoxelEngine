@@ -28,11 +28,13 @@ public static class GuardRules
     }
 
     /// <summary>Whether a guard of <paramref name="profile"/> can turn a <paramref name="kind"/> blow at all: any guard
-    /// turns a melee blow, only a sturdy one (a shield) a heavy one, and nothing turns a projectile or an area hit.</summary>
+    /// turns a melee blow, only a sturdy one (a shield) a heavy one, only a broad one (a shield again) a projectile, and
+    /// nothing turns an area hit.</summary>
     public static bool Turns(GuardProfile profile, HitKind kind) => kind switch
     {
         HitKind.Melee => true,
         HitKind.Heavy => profile.BlocksHeavy,
+        HitKind.Projectile => profile.BlocksProjectiles,
         _ => false,
     };
 

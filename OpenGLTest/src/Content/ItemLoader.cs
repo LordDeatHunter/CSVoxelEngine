@@ -248,8 +248,8 @@ internal static class ItemLoader
     };
 
     /// <summary>An item's <c>guard</c> object as a <see cref="GuardProfile"/>, or null when it names none. A block cost
-    /// that is missing, not above zero or past the stamina pool, or a raise time outside 0.01..1 seconds, refuses the
-    /// item.</summary>
+    /// that is missing, not above zero or past the stamina pool, a raise time outside 0.01..1 seconds, or a raised
+    /// rotation that is not three finite numbers, refuses the item.</summary>
     internal static GuardProfile? ParseGuard(ItemDefinition.GuardDefinition? guard, string path)
     {
         if (guard == null) return null;
@@ -261,7 +261,12 @@ internal static class ItemLoader
             throw new InvalidOperationException(
                 $"Item '{path}' has guard.raiseSeconds {guard.RaiseSeconds}; expected 0.01..1.");
         var sound = string.IsNullOrWhiteSpace(guard.Sound) ? CombatConfig.DefaultGuardSound : guard.Sound.Trim();
-        return new GuardProfile(cost, raise, guard.BlocksHeavy, sound);
+        var turn = guard.RaisedRotation;
+        if (turn != null && (turn.Length != 3 || turn.Any(v => !float.IsFinite(v))))
+            throw new InvalidOperationException(
+                $"Item '{path}' has guard.raisedRotation with {turn.Length} entries; expected 3 finite numbers.");
+        return new GuardProfile(cost, raise, guard.BlocksHeavy, sound,
+            turn == null ? Vector3.Zero : new Vector3(turn[0], turn[1], turn[2]), guard.BlocksProjectiles);
     }
 
     /// <summary>A sword's <c>heavy</c> object as a <see cref="HeavyProfile"/>, or null when it names none. A heavy

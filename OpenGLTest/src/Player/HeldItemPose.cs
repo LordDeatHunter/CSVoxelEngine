@@ -42,12 +42,30 @@ public static class HeldItemPose
     {
         var hand = offhand ? player.GetOffhandAnchorMatrix(eye, yawDeg, backOffset, pitchDeg)
             : player.GetHandAnchorMatrix(eye, yawDeg, backOffset, pitchDeg);
-        var held = Pose(hand, type.DisplayMatrix(player.HeldItemRotationOffset), HeldItemScale, HeldItemGrip);
+        var swing = offhand ? Vector3.Zero : player.HeldItemRotationOffset;
+        var held = Pose(hand, type.DisplayMatrix(swing), HeldItemScale, HeldItemGrip);
+        var guard = player.GuardRotationOffset(offhand);
+        if (guard != Vector3.Zero)
+            held = Turned(held, Pose(hand, type.DisplayMatrix(swing + guard), HeldItemScale, HeldItemGrip), hand, HeldItemGrip);
         if (!type.ThrowAligned) return held;
 
         var aim = Vector3Utils.FromYawPitch(yawDeg, pitchDeg);
         return Aimed(held, hand, player.ThrowAimWeight(offhand), aim, HeldItemScale * type.DisplayScale, HeldItemGrip,
             FirstPersonAimShift(Vector3.Transform(HeldItemGrip, hand) - eye, aim, backOffset));
+    }
+
+    /// <summary>
+    /// A held item turned in the hand by a raised guard: <paramref name="turned"/>, its matrix with the guard's turn
+    /// added to the display rotation, moved so the spot of the item the palm of <paramref name="hand"/> grips in
+    /// <paramref name="rest"/> (its matrix without that turn) is still in the palm. A display rotation alone turns the
+    /// sprite about its own center, which would swing a sword's grip out of the fist.
+    /// </summary>
+    internal static Matrix4x4 Turned(in Matrix4x4 rest, in Matrix4x4 turned, in Matrix4x4 hand, Vector3 grip)
+    {
+        if (!Matrix4x4.Invert(rest, out var toItem)) return turned;
+        var palm = Vector3.Transform(grip, hand);
+        var gripped = Vector3.Transform(palm, toItem);
+        return turned * Matrix4x4.CreateTranslation(palm - Vector3.Transform(gripped, turned));
     }
 
     /// <summary>

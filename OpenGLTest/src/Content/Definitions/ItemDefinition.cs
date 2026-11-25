@@ -86,14 +86,18 @@ public sealed class ItemDefinition
 
     /// <summary>The <c>guard</c> object: <c>staminaPerBlock</c> (required, above 0, at most the stamina pool),
     /// <c>raiseSeconds</c> (0.01..1, default <see cref="CombatConfig.DefaultGuardRaiseSeconds"/>) and
-    /// <c>blocksHeavy</c> (default false; a shield turns heavy blows too) and <c>sound</c> (the sound group a block
-    /// plays, default <see cref="CombatConfig.DefaultGuardSound"/>).</summary>
+    /// <c>blocksHeavy</c> (default false; a shield turns heavy blows too), <c>blocksProjectiles</c> (default false; a
+    /// shield stops thrown and shot things too) and <c>sound</c> (the sound group a block
+    /// plays, default <see cref="CombatConfig.DefaultGuardSound"/>) and <c>raisedRotation</c> (<c>[pitch, yaw, roll]</c>
+    /// degrees the raised guard adds to <c>display.rotation</c>, default none).</summary>
     public sealed class GuardDefinition
     {
         public float? StaminaPerBlock { get; set; }
         public float? RaiseSeconds { get; set; }
         public bool BlocksHeavy { get; set; }
+        public bool BlocksProjectiles { get; set; }
         public string? Sound { get; set; }
+        public float[]? RaisedRotation { get; set; }
     }
 
     /// <summary>How strongly the sprite glows on its own wherever the item is drawn in the world (held, dropped,

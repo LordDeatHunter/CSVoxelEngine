@@ -450,10 +450,11 @@ internal sealed class GameplayInput
                 // place timer (harmless, the ritual's start is idempotent) but must not repeat the toast
                 if (outcome == RightClickOutcome.Altar && rightPressed)
                     w.Toast.Show(TowerReadout.AltarToast(w.RightClick.LastAltarVerdict));
-                // Nothing in the main hand claimed the press and something in hand guards: raise it
+                // Nothing in the main hand claimed the click and something in hand guards: raise it, on the press or
+                // as soon as a button already held gets something to guard with
                 if (outcome == RightClickOutcome.Guard)
                 {
-                    if (rightPressed) w.LocalPlayer.Guard.Begin();
+                    w.LocalPlayer.Guard.Begin();
                     break;
                 }
                 if (!claimed)

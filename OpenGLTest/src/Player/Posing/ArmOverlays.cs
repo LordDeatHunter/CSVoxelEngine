@@ -44,18 +44,19 @@ internal sealed class ArmOverlays
     private const float ThrowForearmUp = 1.45f;
 
     // The guard: a shield arm swung up in front of the chest, the forearm folded across it so the shield covers the
-    // body; a sword arm raised forward and turned in, the forearm up, so the blade lies across the front
+    // body; a sword arm brought forward before the right of the chest, the forearm level, so the blade (turned by the
+    // item's own guard.raisedRotation) lies across the front below the eyes
     internal const float GuardBlendRate = 22f;
-    private const float ShieldGuardRoll = 0.25f;
-    private const float ShieldGuardFlex = 0.95f;
-    private const float ShieldGuardYaw = 0.3f;
-    private const float ShieldGuardForearm = 1.2f;
-    private const float ShieldGuardForearmBend = 0.35f;
-    private const float SwordGuardRoll = 0.35f;
-    private const float SwordGuardFlex = 1.15f;
-    private const float SwordGuardYaw = 0.6f;
-    private const float SwordGuardForearm = 1.45f;
-    private const float SwordGuardForearmBend = 0.5f;
+    private const float ShieldGuardRoll = 0.15f;
+    private const float ShieldGuardFlex = 0.85f;
+    private const float ShieldGuardYaw = 0.45f;
+    private const float ShieldGuardForearm = 1.25f;
+    private const float ShieldGuardForearmBend = 0.5f;
+    private const float SwordGuardRoll = 0.2f;
+    private const float SwordGuardFlex = 0.45f;
+    private const float SwordGuardYaw = 0.15f;
+    private const float SwordGuardForearm = 1.3f;
+    private const float SwordGuardForearmBend = 0.25f;
 
     /// <summary>Lays the pose-specific arm frames over the base ones; <paramref name="side"/> is +1 right, -1 left.</summary>
     internal void ApplyArmFrames(float side, ref Quaternion upper, ref Quaternion fore)

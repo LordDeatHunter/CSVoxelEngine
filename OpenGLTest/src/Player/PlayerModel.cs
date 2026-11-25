@@ -116,6 +116,7 @@ public class PlayerModel
     private float _offhandBlend;
     private float _guardBlend;
     private float _guardTarget;
+    private Vector3 _guardRotation;
     // Whether the swing, cast, throw or use that started last is the left hand's (a right-click the offhand took)
     private bool _actionOffhand;
 
@@ -263,12 +264,15 @@ public class PlayerModel
     /// <summary>Whether the guard is raised in the left hand (a shield) rather than the right (a sword).</summary>
     public bool GuardOffhand { get; private set; }
 
-    /// <summary>Sets the guard the pose follows: how far it is raised (0..1, <see cref="Guard.PlayerGuard.RaiseProgress"/>)
-    /// and in which hand. A lowered guard keeps the last hand while the pose eases out.</summary>
-    public void SetGuard(float raise, bool offhand)
+    /// <summary>Sets the guard the pose follows: how far it is raised (0..1, <see cref="Guard.PlayerGuard.RaiseProgress"/>),
+    /// in which hand, and how the raised item is turned (<see cref="Items.GuardProfile.RaisedRotation"/>). A lowered
+    /// guard keeps the last hand and turn while the pose eases out.</summary>
+    public void SetGuard(float raise, bool offhand, Vector3 raisedRotation = default)
     {
         _guardTarget = MathUtils.Clamp01(raise);
-        if (_guardTarget > 0f) GuardOffhand = offhand;
+        if (_guardTarget <= 0f) return;
+        GuardOffhand = offhand;
+        _guardRotation = raisedRotation;
     }
 
     /// <summary>Smoothed 0..1 carrying amount.</summary>
@@ -345,9 +349,19 @@ public class PlayerModel
     /// them at a frame of an animation transfers here unchanged. Zero at rest; through the main part of a blade swing
     /// it is that swing's mid-cut turn (<see cref="SliceMotion.SliceBladeDisplayYawDegrees"/>,
     /// <see cref="SliceMotion.SliceBladeDisplayRollDegrees"/> for the slice, the yaw mirrored for the return swing;
-    /// <see cref="SwordMotion"/>'s for the sword).
+    /// <see cref="SwordMotion"/>'s for the sword). The main hand's alone: the left hand never swings a blade. A raised
+    /// guard's turn is separate (<see cref="GuardRotationOffset"/>), since it turns the item about the palm.
     /// </summary>
     public Vector3 HeldItemRotationOffset => Blade.DisplayOffset;
+
+    /// <summary>
+    /// Degrees a raised guard adds to the display rotation of the item in the main hand, or the left hand when
+    /// <paramref name="offhand"/>, in the same <c>[pitch, yaw, roll]</c> order: the guarding item's own
+    /// <see cref="Items.GuardProfile.RaisedRotation"/> eased in with the guard, zero for the other hand.
+    /// <see cref="HeldItemPose.Turned"/> applies it about the palm, so the grip stays in the fist.
+    /// </summary>
+    public Vector3 GuardRotationOffset(bool offhand) =>
+        offhand == GuardOffhand ? _guardRotation * _guardBlend : Vector3.Zero;
 
     /// <summary>Smoothed 0..1 movement amount driving the swing amplitude.</summary>
     public float MoveBlend => _moveBlend;
@@ -637,6 +651,15 @@ public class PlayerModel
         if (!_swordCharging) return;
         _swordCharging = false;
         _swordT = 1f;
+    }
+
+    /// <summary>Cuts short the slice or sword swing in flight, charged or not (a guard came up): the arm is free at
+    /// once and nothing more of the swing plays.</summary>
+    public void CancelBladeSwing()
+    {
+        _swordCharging = false;
+        _swordT = 1f;
+        _sliceT = 1f;
     }
 
     /// <summary>

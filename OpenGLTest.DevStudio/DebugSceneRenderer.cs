@@ -344,7 +344,10 @@ public sealed class DebugSceneRenderer : IDisposable
         if (!editor.HasSelection) return;
 
         player.HoldingLantern = BlockType.ById[editor.SelectedId]?.Lantern == true;
-        var hand = player.GetHandAnchorMatrix(eyePos, bodyYaw, backOffset, bodyPitch);
+        // The shield guard mode carries the selection in the left hand, as a shield is in the game
+        var offhand = player.HoldingOffhand;
+        var hand = offhand ? player.GetOffhandAnchorMatrix(eyePos, bodyYaw, backOffset, bodyPitch)
+            : player.GetHandAnchorMatrix(eyePos, bodyYaw, backOffset, bodyPitch);
 
         if (editor.IsPureItem && ItemRegistry.TryGet(editor.SelectedId) is { } type)
         {
@@ -352,8 +355,12 @@ public sealed class DebugSceneRenderer : IDisposable
             if (!_itemMeshes.TryGetShape(editor.SelectedId, out var mesh, out var texture, frame)) return;
 
             BindArray(0, texture);
-            var model = RenderManager.PoseHeldItem(hand, editor.DisplayMatrix(player.HeldItemRotationOffset),
-                editor.ItemHeldScale, editor.ItemGrip);
+            var swing = offhand ? Vector3.Zero : player.HeldItemRotationOffset;
+            var model = RenderManager.PoseHeldItem(hand, editor.DisplayMatrix(swing), editor.ItemHeldScale, editor.ItemGrip);
+            var guard = player.GuardRotationOffset(offhand);
+            if (guard != Vector3.Zero)
+                model = HeldItemPose.Turned(model, RenderManager.PoseHeldItem(hand, editor.DisplayMatrix(swing + guard),
+                    editor.ItemHeldScale, editor.ItemGrip), hand, editor.ItemGrip);
             if (type.ThrowAligned)
                 model = HeldItemPose.Aimed(model, hand, player.ThrowAimWeight(offhand: false),
                     Vector3Utils.FromYawPitch(bodyYaw, bodyPitch), editor.ItemHeldScale * editor.Scale, editor.ItemGrip);

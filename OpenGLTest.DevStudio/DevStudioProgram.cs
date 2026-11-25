@@ -314,6 +314,7 @@ public static class DevStudioProgram
         var dt = _shotAt != null ? 1.0 / 60.0 : Math.Clamp(deltaTime, 0.0, 0.05);
         _time += _shotAt != null ? dt : deltaTime;
         _simulated += dt;
+        _playerAnim.GuardRotation = ItemRegistry.TryGet(Editor.SelectedId)?.Guard?.RaisedRotation ?? default;
 
         var motion = _mouseDelta;
         _mouseDelta = Vector2.Zero;

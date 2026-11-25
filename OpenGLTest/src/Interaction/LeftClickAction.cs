@@ -302,11 +302,13 @@ internal sealed class LeftClickAction
             _attackWasPressed = false;
             return;
         }
-        // A raised guard holds the weapon across the body: it neither swings nor mines until it comes down
+        // A raised guard holds the weapon across the body: it cuts short the swing in flight (and any swing buffered
+        // behind it, which would otherwise play over the guard), and nothing swings or mines until it comes down
         if (Camera.Guard?.IsRaised == true)
         {
             isHolding = false;
-            DropHeavyCharge();
+            ResetCombos();
+            Player.CancelBladeSwing();
         }
         var justPressed = isHolding && !_attackWasPressed;
         _attackWasPressed = isHolding;
