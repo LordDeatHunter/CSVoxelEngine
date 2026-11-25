@@ -177,9 +177,11 @@ or when a panel, menu or chat takes the input. The state is
 after its item's raise time, and `TryBlock` turns a blow when it is up, the `HitKind` is one it can turn
 (`GuardRules.Turns`: melee always, heavy only with `blocksHeavy`, a projectile (a goblin's stone, an arrow, a bolt)
 only with `blocksProjectiles`, area never), the blow comes from the front cone (`GuardRules.FromFront`,
-`GuardHalfAngleDegrees` either side of the body's yaw) and the stamina pays the item's `staminaPerBlock`. A held guard
-goes on blocking blow after blow for as long as the pool pays; a blow the pool cannot pay for lands and breaks the guard
-(`Spent`) until the button is released and pressed again, and swapping the guarding item away spends it too. A blocked blow deals nothing and shoves at
+`GuardHalfAngleDegrees` either side of the body's yaw; a missile is judged by the way it flew, `MobTargets.MissileSource`,
+not by where it touched the body) and the stamina pays the item's `staminaPerBlock`. A held guard goes on blocking blow
+after blow for as long as the pool pays; the last of a pool too short for the cost still turns one blow, which empties it
+and breaks the guard (`Spent`, a harder jolt of the view, `GuardBreakShake`) until the button is released and pressed
+again; an empty pool blocks nothing, and swapping the guarding item away spends the guard too. A blocked blow deals nothing and shoves at
 `GuardBlockedKnockbackShare`; `Camera.TakeHit` returns false so the manager bills nothing. While raised the walk is
 `GuardMoveFactor`, there is no sprint, no swing or mining starts, and a raise cuts short the swing in flight together
 with any swing buffered behind it (`LeftClickAction` resets its combos and calls `PlayerModel.CancelBladeSwing`), so a
@@ -188,9 +190,10 @@ block once (the item's sound, sparks, a jolt of the view) and, where authoritati
 (`GuardWearPerBlock`). The pose is `ArmOverlays`' guard frame over `PlayerModel.GuardBlend` (`SetGuard`): a shield arm
 swung up before the chest, or a sword arm brought forward before the right of the chest. The item itself is turned by its
 own `guard.raisedRotation` (degrees added to `display.rotation`, eased in with the blend: `PlayerModel.GuardRotationOffset`)
-about the palm (`HeldItemPose.Turned`, so the grip stays in the fist): a sword's flat faces the front with the blade
-lying across the body, tip to the left, and a shield, which is carried on the outside of the left forearm facing
-sideways (its `display`), turns to face the blow. DevStudio's `guard` and `shield guard` modes (the latter carries the
+about the palm (`HeldItemPose.Turned`, so the grip stays in the hand; a sword's sinks from its resting spot just clear
+of the forearm into the fist itself, `HeldItemPose.GuardGrip`): a sword's flat faces the front with the blade lying
+across the body, tip to the left, and a shield, which is carried on the outside of the left forearm facing sideways
+(its `display`), turns to face the blow. DevStudio's `guard` and `shield guard` modes (the latter carries the
 selected item in the left hand). Shields
 (`wooden_shield` from planks, `copper`/`bronze`/`iron_shield` from it plus four rings, `steel_shield` forged and
 quenched like the other steel parts) guard for less stamina the better the metal, and every shield for less than every

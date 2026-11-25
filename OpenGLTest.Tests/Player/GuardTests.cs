@@ -17,8 +17,9 @@ namespace VoxelEngine.Tests.Player;
 
 /// <summary>
 /// The guard: it comes up only after its raise time, turns a melee blow from the front (a heavy one or a projectile only
-/// with a shield, an area blow never), goes on blocking while it is held and the pool pays its item's stamina (the blow
-/// the pool cannot pay lands and breaks it until it is lowered and raised again), and is spent by swapping its item away.
+/// with a shield, an area blow never), goes on blocking while it is held and the pool pays its item's stamina (the last
+/// of a short pool still turns one blow and breaks it until it is lowered and raised again; an empty pool blocks
+/// nothing), judges a missile by the way it flew, and is spent by swapping its item away.
 /// The camera and a server player block through it, a shield is worn by its blocks, every shield guards for less than
 /// every sword, and a raised guard turns its item about the palm and cuts short a swing in flight.
 /// </summary>
@@ -86,7 +87,7 @@ public sealed class GuardTests
     }
 
     [Fact]
-    public void AHeldGuardBlocksBlowAfterBlowUntilThePoolCannotPayWhichBreaksIt()
+    public void AHeldGuardBlocksBlowAfterBlowUntilThePoolRunsOutWhichBreaksIt()
     {
         var stamina = new PlayerStamina();
         var guard = new PlayerGuard();
@@ -104,10 +105,13 @@ public sealed class GuardTests
         Assert.True(blocked > 1);
         Assert.Equal(blocked, guard.Blocks);
 
-        // The blow it cannot pay lands and breaks the guard: holding on does not bring it back, even with the pool
-        // refilled, nor does a second press without a release
-        Assert.False(guard.TryBlock(HitKind.Melee, FromFront, FacingNegZ, stamina, free: false));
+        // What is left no longer covers a block: it still turns one more blow, which empties the pool and breaks the
+        // guard. Holding on does not bring it back, even with the pool refilled, nor does a second press without a release
+        Assert.True(stamina.Current > 0f);
+        Assert.True(guard.TryBlock(HitKind.Melee, FromFront, FacingNegZ, stamina, free: false));
+        Assert.Equal(0f, stamina.Current);
         Assert.Equal(GuardState.Spent, guard.State);
+        Assert.False(guard.TryBlock(HitKind.Melee, FromFront, FacingNegZ, stamina, free: false));
         guard.Update(1f, Shield);
         Assert.False(guard.Raise(Shield, offhand: true, stamina: null, free: true));
         Assert.False(guard.TryBlock(HitKind.Melee, FromFront, FacingNegZ, null, true));
@@ -138,11 +142,21 @@ public sealed class GuardTests
         var hand = Matrix4x4.CreateRotationY(0.7f) * Matrix4x4.CreateTranslation(1f, 2f, 3f);
         var grip = new Vector3(0.03f, 0.1f, -0.04f);
         var rest = HeldItemPose.Pose(hand, sword.DisplayMatrix(), 0.5f, grip);
-        var turned = HeldItemPose.Turned(rest, HeldItemPose.Pose(hand, sword.DisplayMatrix(turn), 0.5f, grip), hand, grip);
         var palm = Vector3.Transform(grip, hand);
         Assert.True(Matrix4x4.Invert(rest, out var toItem));
-        Assert.True((Vector3.Transform(Vector3.Transform(palm, toItem), turned) - palm).Length() < 1e-4f);
+        var gripped = Vector3.Transform(palm, toItem);
+        var turned = HeldItemPose.Turned(rest, HeldItemPose.Pose(hand, sword.DisplayMatrix(turn), 0.5f, grip), hand, grip, grip);
+        Assert.True((Vector3.Transform(gripped, turned) - palm).Length() < 1e-4f);
         Assert.NotEqual(rest, turned);
+
+        // A sword's grip sinks into the fist as its guard comes up; a shield's stays where it is strapped
+        model.SetGuard(1f, offhand: false, turn);
+        for (var i = 0; i < 120; i++) model.Update(1f / 60f, 0f);
+        var raisedGrip = HeldItemPose.GuardGrip(model, offhand: false, grip);
+        Assert.True((raisedGrip - HeldItemPose.SwordGuardGrip).Length() < 0.01f);
+        Assert.Equal(grip, HeldItemPose.GuardGrip(model, offhand: true, grip));
+        var sunk = HeldItemPose.Turned(rest, HeldItemPose.Pose(hand, sword.DisplayMatrix(turn), 0.5f, grip), hand, grip, raisedGrip);
+        Assert.True((Vector3.Transform(gripped, sunk) - Vector3.Transform(raisedGrip, hand)).Length() < 1e-4f);
     }
 
     [Fact]
@@ -169,7 +183,7 @@ public sealed class GuardTests
     }
 
     [Fact]
-    public void ABlockCostsItsItemsStaminaAndABlowThePoolCannotPayLands()
+    public void ABlockCostsItsItemsStaminaAndAnEmptyPoolBlocksNothing()
     {
         var stamina = new PlayerStamina();
         var guard = new PlayerGuard();
@@ -180,16 +194,31 @@ public sealed class GuardTests
         Assert.True(guard.TryBlock(HitKind.Melee, FromFront, FacingNegZ, stamina, free: false));
         Assert.Equal(beforeBlock - Sword.StaminaPerBlock, stamina.Current, 3);
 
-        // Too tired to pay: the guard breaks and the blow lands
-        while (stamina.Current >= Sword.StaminaPerBlock)
-            Assert.True(stamina.TrySpend(1f, free: false));
-        guard.Lower();
-        Assert.True(guard.Raise(Sword, offhand: false, stamina, free: false) || stamina.Current < CombatConfig.GuardRaiseCost);
-        guard.Update(1f, Sword);
-        var left = stamina.Current;
-        Assert.False(guard.TryBlock(HitKind.Melee, FromFront, FacingNegZ, stamina, free: false));
-        Assert.Equal(left, stamina.Current);
+        // Nothing left to pay with: the guard breaks and the blow lands
+        Assert.True(guard.RaisedAndAffordable(stamina, free: false));
+        stamina.Drain(stamina.Max);
         Assert.False(guard.RaisedAndAffordable(stamina, free: false));
+        Assert.False(guard.TryBlock(HitKind.Melee, FromFront, FacingNegZ, stamina, free: false));
+        Assert.Equal(GuardState.Spent, guard.State);
+    }
+
+    [Fact]
+    public void AMissileIsJudgedByTheWayItFlewNotByWhereItTouchedTheBody()
+    {
+        // An arrow flying +Z into a player facing -Z touches the body past its center, off to one side
+        var eye = new Vector3(0.5f, 1.62f, 0.5f);
+        var from = MobTargets.MissileSource(eye, eye + new Vector3(0.25f, -0.4f, 0.1f), new Vector3(0f, -3f, 20f));
+        var away = new Vector3(eye.X - from.X, 0f, eye.Z - from.Z);
+        Assert.True(GuardRules.FromFront(FacingNegZ, away));
+        Assert.True(Up(Shield).TryBlock(HitKind.Projectile, away, FacingNegZ, null, true));
+
+        // The same touch from an arrow flying the other way is a hit in the back
+        from = MobTargets.MissileSource(eye, eye + new Vector3(0.25f, -0.4f, 0.1f), new Vector3(0f, -3f, -20f));
+        Assert.False(GuardRules.FromFront(FacingNegZ, new Vector3(eye.X - from.X, 0f, eye.Z - from.Z)));
+
+        // Dropping straight down, it comes from where it is
+        var above = eye + new Vector3(0.2f, 1f, 0f);
+        Assert.Equal(above, MobTargets.MissileSource(eye, above, new Vector3(0f, -9f, 0f)));
     }
 
     [Fact]

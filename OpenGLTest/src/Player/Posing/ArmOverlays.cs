@@ -48,14 +48,14 @@ internal sealed class ArmOverlays
     // item's own guard.raisedRotation) lies across the front below the eyes
     internal const float GuardBlendRate = 22f;
     private const float ShieldGuardRoll = 0.15f;
-    private const float ShieldGuardFlex = 0.85f;
+    private const float ShieldGuardFlex = 0.75f;
     private const float ShieldGuardYaw = 0.45f;
     private const float ShieldGuardForearm = 1.25f;
     private const float ShieldGuardForearmBend = 0.5f;
     private const float SwordGuardRoll = 0.2f;
-    private const float SwordGuardFlex = 0.45f;
+    private const float SwordGuardFlex = 0.62f;
     private const float SwordGuardYaw = 0.15f;
-    private const float SwordGuardForearm = 1.3f;
+    private const float SwordGuardForearm = 1.35f;
     private const float SwordGuardForearmBend = 0.25f;
 
     /// <summary>Lays the pose-specific arm frames over the base ones; <paramref name="side"/> is +1 right, -1 left.</summary>

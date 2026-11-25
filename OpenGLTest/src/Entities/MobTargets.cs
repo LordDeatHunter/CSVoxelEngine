@@ -39,6 +39,18 @@ public static class MobTargets
     }
 
     /// <summary>
+    /// The point a missile's hit counts as coming from, for the shove and for a guard's front cone: back along its
+    /// flight (<paramref name="velocity"/>) from the eye of the target it touched, so a guard judges the way it flew
+    /// rather than which side of the body it happened to touch. A missile with no horizontal travel (dropping straight
+    /// down) comes from where it is, <paramref name="position"/>.
+    /// </summary>
+    public static Vector3 MissileSource(Vector3 eye, Vector3 position, Vector3 velocity)
+    {
+        var travel = new Vector3(velocity.X, 0f, velocity.Z);
+        return travel.LengthSquared() < 1e-6f ? position : eye - Vector3.Normalize(travel);
+    }
+
+    /// <summary>
     /// Whether an entity cube at <paramref name="center"/> with the given half extent touches the
     /// body box of a player whose eye is at <paramref name="eye"/>. Bodies only touch when they
     /// genuinely overlap: a face flush against the body does not count.

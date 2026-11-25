@@ -46,7 +46,8 @@ public static class HeldItemPose
         var held = Pose(hand, type.DisplayMatrix(swing), HeldItemScale, HeldItemGrip);
         var guard = player.GuardRotationOffset(offhand);
         if (guard != Vector3.Zero)
-            held = Turned(held, Pose(hand, type.DisplayMatrix(swing + guard), HeldItemScale, HeldItemGrip), hand, HeldItemGrip);
+            held = Turned(held, Pose(hand, type.DisplayMatrix(swing + guard), HeldItemScale, HeldItemGrip), hand,
+                HeldItemGrip, GuardGrip(player, offhand, HeldItemGrip));
         if (!type.ThrowAligned) return held;
 
         var aim = Vector3Utils.FromYawPitch(yawDeg, pitchDeg);
@@ -57,16 +58,30 @@ public static class HeldItemPose
     /// <summary>
     /// A held item turned in the hand by a raised guard: <paramref name="turned"/>, its matrix with the guard's turn
     /// added to the display rotation, moved so the spot of the item the palm of <paramref name="hand"/> grips in
-    /// <paramref name="rest"/> (its matrix without that turn) is still in the palm. A display rotation alone turns the
-    /// sprite about its own center, which would swing a sword's grip out of the fist.
+    /// <paramref name="rest"/> (its matrix without that turn, the palm at <paramref name="grip"/>) ends up at
+    /// <paramref name="raisedGrip"/> (<see cref="GuardGrip"/>). A display rotation alone turns the sprite about its own
+    /// center, which would swing a sword's grip out of the fist.
     /// </summary>
-    internal static Matrix4x4 Turned(in Matrix4x4 rest, in Matrix4x4 turned, in Matrix4x4 hand, Vector3 grip)
+    internal static Matrix4x4 Turned(in Matrix4x4 rest, in Matrix4x4 turned, in Matrix4x4 hand, Vector3 grip,
+        Vector3 raisedGrip)
     {
         if (!Matrix4x4.Invert(rest, out var toItem)) return turned;
-        var palm = Vector3.Transform(grip, hand);
-        var gripped = Vector3.Transform(palm, toItem);
-        return turned * Matrix4x4.CreateTranslation(palm - Vector3.Transform(gripped, turned));
+        var gripped = Vector3.Transform(Vector3.Transform(grip, hand), toItem);
+        return turned * Matrix4x4.CreateTranslation(Vector3.Transform(raisedGrip, hand) - Vector3.Transform(gripped, turned));
     }
+
+    /// <summary>
+    /// Where the gripped spot of the item in <paramref name="player"/>'s main hand (the left one when
+    /// <paramref name="offhand"/>) sits as its guard comes up, from the resting <paramref name="grip"/>: at rest the
+    /// item is lifted just clear of the forearm, which reads as held while the arm hangs or carries, but with the
+    /// forearm level in the sword guard it would leave the hilt floating above the fist, so the sword's grip sinks into
+    /// the fist itself (<see cref="SwordGuardGrip"/>). A shield stays where it is strapped.
+    /// </summary>
+    internal static Vector3 GuardGrip(PlayerModel player, bool offhand, Vector3 grip) =>
+        offhand || player.GuardOffhand ? grip : Vector3.Lerp(grip, SwordGuardGrip, player.GuardBlend);
+
+    /// <summary>The gripped spot of a sword held in the guard, in the hand anchor's frame: inside the fist.</summary>
+    internal static readonly Vector3 SwordGuardGrip = new(0f, 0f, 0f);
 
     /// <summary>
     /// Where a wound-up item is moved to in first person, for a palm at <paramref name="palmFromEye"/> and the unit

@@ -650,9 +650,9 @@ public static class MobConfig
     /// <summary>How far a skeleton's melee blow reaches (MobTargets.InMeleeReach).</summary>
     public const float SkeletonMeleeReach = 2f;
     /// <summary>The damage one warrior's dagger stab deals.</summary>
-    public const int SkeletonMeleeDamage = 14;
+    public const int SkeletonMeleeDamage = 12;
     /// <summary>Seconds between two dagger stabs.</summary>
-    public const float SkeletonMeleeCooldownSeconds = 0.85f;
+    public const float SkeletonMeleeCooldownSeconds = 1f;
 
     // The skeleton warrior's shield guard (plans/COMBAT.md CB-7, MobGuard): a target within 3.5 blocks and facing it may
     // make it raise the shield, after a visible 0.25-0.45 s reaction, for up to 1.4 s, and then it stays open for
@@ -706,13 +706,13 @@ public static class MobConfig
     /// <summary>Seconds a fresh skeleton waits before its first shot.</summary>
     public const float SkeletonFirstShotDelaySeconds = 0.8f;
     /// <summary>Seconds between two shots, before the jitter.</summary>
-    public const float SkeletonShotCooldownSeconds = 1.6f;
+    public const float SkeletonShotCooldownSeconds = 1.9f;
     /// <summary>The most a shot cooldown is lengthened or shortened at random.</summary>
     public const float SkeletonShotCooldownJitter = 0.27f;
     /// <summary>An arrow's launch speed (its level range v^2/g must clear SkeletonBowMaxRange).</summary>
     public const float SkeletonArrowSpeed = 24f;
     /// <summary>The damage one arrow deals.</summary>
-    public const int SkeletonArrowDamage = 10;
+    public const int SkeletonArrowDamage = 9;
     /// <summary>The knockback speed of an arrow hit.</summary>
     public const float SkeletonArrowKnockbackSpeed = 2f;
     /// <summary>A skeleton farther than this from every target despawns.</summary>

@@ -10,8 +10,8 @@ namespace VoxelEngine.Player.Guard;
 /// it turns nothing until its item's <see cref="GuardProfile.RaiseSeconds"/> have passed (<see cref="Update"/>), then
 /// blocks the next blow it can turn (<see cref="TryBlock"/>: the kind its item can turn, from the front, paid with the
 /// item's <see cref="GuardProfile.StaminaPerBlock"/>). A held guard goes on blocking for as long as the pool pays; the
-/// blow it cannot pay for breaks it (spent until the button is released and pressed again), and so does swapping away
-/// from the guarding item while it is raised. Owned by
+/// last of a pool that cannot cover a block still turns one blow, which empties it and breaks the guard (spent until the
+/// button is released and pressed again), and so does swapping away from the guarding item while it is raised. Owned by
 /// <see cref="PlayerHealth"/>, so singleplayer's pool and each server player's have one; the local camera reads it to
 /// block the hits that reach it.
 /// </summary>
@@ -95,7 +95,8 @@ public sealed class PlayerGuard
     /// blow (pushing along <paramref name="awayHorizontal"/>) comes from the front of a player facing
     /// <paramref name="yawDegrees"/>, and <paramref name="stamina"/> pays the item's block cost (free when
     /// <paramref name="free"/> or with no pool: a server, which leaves the cost to its client). The guard stays up after
-    /// a block; a blow the pool could not pay for lands and breaks it. Returns whether the blow was blocked.
+    /// a block the pool covered; a pool too short for the cost pays what it has, blocks this one blow and breaks the
+    /// guard, and an empty pool blocks nothing. Returns whether the blow was blocked.
     /// </summary>
     public bool TryBlock(HitKind kind, Vector3 awayHorizontal, float yawDegrees, PlayerStamina? stamina, bool free)
     {
@@ -104,7 +105,8 @@ public sealed class PlayerGuard
         if (stamina?.TrySpend(profile.StaminaPerBlock, free) == false)
         {
             State = GuardState.Spent;
-            return false;
+            if (stamina.Current <= 0f) return false;
+            stamina.Drain(profile.StaminaPerBlock);
         }
         Blocks++;
         return true;
@@ -112,16 +114,17 @@ public sealed class PlayerGuard
 
     /// <summary>
     /// A client mirrors a block its server judged: the block is counted and the client's own pool pays the item's block
-    /// cost, as much of it as is left (the server cannot see the pool).
+    /// cost, as much of it as is left (the server cannot see the pool); a pool it empties breaks the guard.
     /// </summary>
     public void MirrorBlock(PlayerStamina? stamina)
     {
         if (Profile is { } profile) stamina?.Drain(profile.StaminaPerBlock);
+        if (stamina is { Current: <= 0f }) State = GuardState.Spent;
         Blocks++;
     }
 
-    /// <summary>Whether the guard is raised and <paramref name="stamina"/> could pay its block: what a client reports
-    /// as guarding, so its server (which cannot see the pool) never blocks a blow the client could not pay for.</summary>
+    /// <summary>Whether the guard is raised and <paramref name="stamina"/> has anything left to pay a block with: what
+    /// a client reports as guarding, so its server (which cannot see the pool) never blocks a blow on an empty pool.</summary>
     public bool RaisedAndAffordable(PlayerStamina? stamina, bool free) =>
-        IsRaised && Profile is { } p && (free || stamina == null || stamina.Current >= p.StaminaPerBlock);
+        IsRaised && Profile != null && (free || stamina == null || stamina.Current > 0f);
 }

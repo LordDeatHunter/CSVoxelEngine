@@ -360,7 +360,8 @@ public sealed class DebugSceneRenderer : IDisposable
             var guard = player.GuardRotationOffset(offhand);
             if (guard != Vector3.Zero)
                 model = HeldItemPose.Turned(model, RenderManager.PoseHeldItem(hand, editor.DisplayMatrix(swing + guard),
-                    editor.ItemHeldScale, editor.ItemGrip), hand, editor.ItemGrip);
+                    editor.ItemHeldScale, editor.ItemGrip), hand, editor.ItemGrip,
+                    HeldItemPose.GuardGrip(player, offhand, editor.ItemGrip));
             if (type.ThrowAligned)
                 model = HeldItemPose.Aimed(model, hand, player.ThrowAimWeight(offhand: false),
                     Vector3Utils.FromYawPitch(bodyYaw, bodyPitch), editor.ItemHeldScale * editor.Scale, editor.ItemGrip);

@@ -64,7 +64,8 @@ internal sealed class MobMissiles
                 if (!MobTargets.BodyTouches(target.Eye, missile.Position, ThrownProjectile.HalfExtent)) continue;
                 touched = true;
                 if (target.IsImmune) continue;
-                _hits.Add(new MissileHit(target, _damage[i], missile.Position));
+                _hits.Add(new MissileHit(target, _damage[i],
+                    MobTargets.MissileSource(target.Eye, missile.Position, missile.Velocity)));
                 break;
             }
 
@@ -75,6 +76,7 @@ internal sealed class MobMissiles
         }
     }
 
-    /// <summary>One missile hit: who it touched, the damage it carried and where it was.</summary>
+    /// <summary>One missile hit: who it touched, the damage it carried and the point it came from
+    /// (<see cref="MobTargets.MissileSource"/>).</summary>
     public readonly record struct MissileHit(IMobTarget Target, int Damage, Vector3 Position);
 }

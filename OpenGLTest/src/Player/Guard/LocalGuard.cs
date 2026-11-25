@@ -15,6 +15,8 @@ namespace VoxelEngine.Player.Guard;
 internal sealed class LocalGuard(World world, PlayerHealth health, BlockDebrisSystem debris, bool authoritative)
 {
     private int _blocksPlayed;
+    private bool _wasRaised;
+    private bool _wasBroken;
 
     private PlayerGuard Guard => health.Guard;
     private Inventory Inventory => world.Inventory;
@@ -40,6 +42,11 @@ internal sealed class LocalGuard(World world, PlayerHealth health, BlockDebrisSy
     internal void Update(float deltaTime)
     {
         Guard.Update(deltaTime, GuardRules.SourceOf(Inventory, out _));
+        // A guard that just broke (the pool ran out under it) jolts the view harder, so it is felt, not guessed
+        var broken = Guard.State == GuardState.Spent;
+        if (broken && !_wasBroken && _wasRaised) Camera.AddShake(CombatConfig.GuardBreakShake);
+        _wasBroken = broken;
+        _wasRaised = Guard.IsRaised;
         if (Guard.Blocks == _blocksPlayed) return;
         _blocksPlayed = Guard.Blocks;
         PlayBlock();

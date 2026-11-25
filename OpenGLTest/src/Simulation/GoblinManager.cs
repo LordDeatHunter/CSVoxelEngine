@@ -428,7 +428,8 @@ public sealed class GoblinManager : IMobPopulation
                 {
                     var damage = MobConfig.GoblinStoneDamage;
                     var eye = hurt.Eye;
-                    var away = new Vector3(eye.X - stone.Position.X, 0f, eye.Z - stone.Position.Z);
+                    var from = MobTargets.MissileSource(eye, stone.Position, stone.Velocity);
+                    var away = new Vector3(eye.X - from.X, 0f, eye.Z - from.Z);
                     if (hurt.TakeHit(damage, HitKind.Projectile, away, MobConfig.GoblinStoneKnockbackSpeed, 0f,
                             _type.DisplayName))
                         DamageDealtThisFrame += damage;

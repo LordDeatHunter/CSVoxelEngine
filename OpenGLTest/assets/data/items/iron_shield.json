@@ -3,7 +3,7 @@
   // held right-click (plans/COMBAT.md CB-4); a block wears one point of durability.
   "name": "Iron Shield",
   "texture": "assets/textures/items/iron_shield.png",
-  "display": { "rotation": [0, 90, 0], "translation": [-0.1, -0.28, 0.05], "scale": 1.5 },
+  "display": { "rotation": [0, 90, 0], "translation": [-0.16, -0.2, 0.1], "scale": 1.5 },
   "durability": 260,
   "guard": { "staminaPerBlock": 6, "raiseSeconds": 0.12, "blocksHeavy": true, "blocksProjectiles": true, "sound": "hit_rock", "raisedRotation": [0, -90, 0] }
 }

@@ -63,4 +63,7 @@ public static class CombatConfig
 
     /// <summary>How hard a block jolts the view (<see cref="VoxelEngine.Player.Camera.AddShake"/>).</summary>
     public const float GuardBlockShake = 0.3f;
+
+    /// <summary>The jolt of the view when a guard breaks (the pool ran out under it).</summary>
+    public const float GuardBreakShake = 0.7f;
 }
