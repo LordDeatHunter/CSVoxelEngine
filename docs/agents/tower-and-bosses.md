@@ -171,7 +171,7 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
   owed pile rises like any other (a trigger in range) and is then gone. Its spot is the body's feet, which collision
   leaves a rounding error under the floor top, so `SkeletonPileManager.CellOf` reads a spot's cell a hair above it;
   floored as is, it named the slab, whose columns are all solid, and the pile never rose, sealing the next door for good
-  (`AnOwedPileWhoseFeetRestedAHairIntoTheFloorStillRises`). So a half-cleared tower far
+  (`AnOwedPileWhoseFeetRestedAHairIntoTheFloorStillRises`). A pile whose column is solid at its own height and beside it (one saved under its floor's slab, in the headroom below) rises at the first two free cells above it in the floor's band (`FirstOpenAbove`, `AnOwedPileStrandedUnderTheFloorsSlabRisesOnTheFloorAboveIt`), never stays unraisable and holds the door shut. So a half-cleared tower far
   away holds no cap room, and a skeleton that wandered off can never soft-lock a door. A killed one is never owed.
 - **Idle skeletons crumble back into their piles.** A bound skeleton that has chased nobody (no target noticed, or its
   sight of one lost: `MobInterest.IdleSeconds`) for `MobConfig.SkeletonPileReturnIdleSeconds` reads

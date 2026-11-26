@@ -236,4 +236,27 @@ public sealed class SkeletonPileManagerTests
         var risen = Assert.Single(skeletons.Mobs);
         Assert.True(risen.Position.Y > 1f, "the skeleton rose inside the floor slab");
     }
+
+    [Fact]
+    public void AnOwedPileStrandedUnderTheFloorsSlabRisesOnTheFloorAboveIt()
+    {
+        // A save kept eight owed piles 1.7 under the slab of the floor they belong to, in the headroom of the floor
+        // below: no neighboring column is open there either, and the door above counted them forever
+        var chunks = World();
+        var chunk = chunks.Chunks[Vector3.Zero];
+        var stone = ContentRegistry.RequireBlock("stone").Id;
+        for (var x = 0; x < Chunk.Size; x++)
+        for (var z = 0; z < Chunk.Size; z++)
+            chunk.SetBlockRaw(x, 3, z, stone, 0);
+        var skeletons = new SkeletonManager(Type);
+        var floor = FloorWithPile(LoadedPile);
+        foreach (var pile in floor.Piles) pile.Raised = true;
+        floor.OwedPiles.Add(new Vector3(8.3f, 2.3f, 8.7f));
+
+        new SkeletonPileManager().Update(floor, chunks, skeletons, [PlayerAt(8.5f, 11.5f)]);
+
+        Assert.Equal(0, floor.Owed);
+        var risen = Assert.Single(skeletons.Mobs);
+        Assert.True(risen.Position.Y - MobConfig.SkeletonHeight * 0.5f > 3.9f, "the skeleton did not rise over the slab");
+    }
 }

@@ -78,14 +78,36 @@ public sealed class SkeletonPileManager
         if (!IsOpen(x, y, z) || !IsOpen(x, y + 1, z))
         {
             var points = TowerRules.SpawnPoints(x, y, z, 1, IsOpen);
-            if (points.Count == 0) return false;
-            at = points[0];
+            if (points.Count > 0)
+            {
+                at = points[0];
+                return Spawn();
+            }
+
+            // Nothing open beside it either: a pile lying under the floor's own slab (a save kept eight of them in the
+            // headroom of the floor below) rises through it, at the first free two cells over the pile in the floor's band
+            var standing = FirstOpenAbove(x, y, z, floor.TopY, IsOpen);
+            if (standing < 0) return false;
+            at.Y = standing + MobConfig.SkeletonHeight * 0.5f;
         }
-        var skeleton = skeletons.Spawn(at);
-        if (skeleton == null) return false;
-        skeleton.RollChampion(Random.Shared);
-        skeleton.Floor = floor.Ref;
-        return true;
+        return Spawn();
+
+        bool Spawn()
+        {
+            var skeleton = skeletons.Spawn(at);
+            if (skeleton == null) return false;
+            skeleton.RollChampion(Random.Shared);
+            skeleton.Floor = floor.Ref;
+            return true;
+        }
+    }
+
+    // The lowest y over (x, y, z), up to topY, with two open cells to stand in, or -1
+    private static int FirstOpenAbove(int x, int y, int z, int topY, Func<int, int, int, bool> isOpen)
+    {
+        for (var cy = y + 1; cy < topY; cy++)
+            if (isOpen(x, cy, z) && isOpen(x, cy + 1, z)) return cy;
+        return -1;
     }
 
     // How far over a pile spot its cell is read. An owed pile lies at a body's feet, which collision leaves a rounding
