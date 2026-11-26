@@ -5,8 +5,9 @@ namespace VoxelEngine.Items;
 /// <summary>
 /// Strikes a spark at the aimed block: a dry TNT block primes, a fully built firepit lights.
 /// Every attempt spends one durability and starts the item's use delay; aiming anywhere else
-/// does nothing. Never morphs — ignite items wear out instead of swapping.
-/// The two targets are separate virtuals so a per-item class can narrow them (a spark that
+/// does nothing (and its timed use never starts charging there, <see cref="HasUseTarget"/>).
+/// Never morphs — ignite items wear out instead of swapping.
+/// The targets are separate virtuals so a per-item class can narrow them (a spark that
 /// lights piles but never primes TNT overrides <see cref="CanPrimeTnt"/> to false).
 /// </summary>
 public class IgniteItem : Item
@@ -24,73 +25,100 @@ public class IgniteItem : Item
     /// <summary>Whether this item may light a fueled kiln or a loaded bloomery.</summary>
     protected virtual bool CanLightKiln => true;
 
+    // What a strike at the aimed cell would act on
+    private enum Target
+    {
+        None,
+        Tnt,
+        Kiln,
+        Pile,
+    }
+
+    /// <inheritdoc />
+    public override bool HasUseTarget(ItemUseContext ctx) =>
+        ctx.World.ToolReady() && FindTarget(ctx, out _, out _, out _, out _) != Target.None;
+
     public override ItemUseResult OnUse(ItemUseContext ctx, ItemStack? stack)
     {
         var world = ctx.World;
         if (!world.ToolReady())
             return ItemUseResult.Ignored;
-        if (!world.RaycastSolid(ctx.MaxDistance, out var hit, out _))
-            return ItemUseResult.Ignored;
-
-        var hx = (int)hit.X;
-        var hy = (int)hit.Y;
-        var hz = (int)hit.Z;
-        if (!world.TryGetCell(hx, hy, hz, out var hitId, out var hitState))
-            return ItemUseResult.Ignored;
-
-        if (CanPrimeTnt && world.IsPrimedTntBlock(hitId))
-        {
-            world.MarkToolUsed(UseDelaySeconds);
-            if (world.DefersChance)
-                return DeferredStrike(world);
-            var primed = !world.IsCellSubmerged(hx, hy, hz)
-                && world.NextUseRoll() < UseChance;
-            if (primed)
-            {
-                var cell = new System.Numerics.Vector3(hx, hy, hz);
-                if (world.RemoveCellForPrime(cell))
-                {
-                    world.SpawnPrimedTnt(cell, hitId);
-                    world.ScheduleFluidAround(cell);
-                    world.MarkLodColumnEdited(hx, hy, hz);
-                }
-                else
-                {
-                    primed = false;
-                }
-            }
-            world.DamageTool();
-            return new ItemUseResult(primed, null, primed);
-        }
-
-        // A fueled kiln (or a bloomery with ore and fuel) lights from any of its cells; one that is not ready is not a target at all,
-        // so a strike against it spends neither durability nor the use delay
-        if (CanLightKiln && world.CanIgniteKiln(hx, hy, hz))
-        {
-            world.MarkToolUsed(UseDelaySeconds);
-            if (world.DefersChance)
-                return DeferredStrike(world);
-            var kindled = world.NextUseRoll() < UseChance && world.IgniteKiln(hx, hy, hz);
-            world.DamageTool();
-            return new ItemUseResult(kindled, null, kindled);
-        }
-
-        if (!CanLightPile)
-            return ItemUseResult.Ignored;
-        var pile = BlockType.ById[UseBlockId];
-        if (pile == null || hitId != UseBlockId)
-            return ItemUseResult.Ignored;
-        if (world.PileCountFor(UseBlockId, hx, hy, hz, hitState) < pile.StackMax)
-            return ItemUseResult.Ignored;
-        if (world.IsCampfireLit(hx, hy, hz))
+        var target = FindTarget(ctx, out var hx, out var hy, out var hz, out var hitId);
+        if (target == Target.None)
             return ItemUseResult.Ignored;
 
         world.MarkToolUsed(UseDelaySeconds);
         if (world.DefersChance)
             return DeferredStrike(world);
-        var lit = world.NextUseRoll() < UseChance && world.IgniteCampfire(hx, hy, hz);
-        world.DamageTool();
-        return new ItemUseResult(lit, null, lit);
+
+        switch (target)
+        {
+            case Target.Tnt:
+            {
+                var primed = !world.IsCellSubmerged(hx, hy, hz)
+                    && world.NextUseRoll() < UseChance;
+                if (primed)
+                {
+                    var cell = new System.Numerics.Vector3(hx, hy, hz);
+                    if (world.RemoveCellForPrime(cell))
+                    {
+                        world.SpawnPrimedTnt(cell, hitId);
+                        world.ScheduleFluidAround(cell);
+                        world.MarkLodColumnEdited(hx, hy, hz);
+                    }
+                    else
+                    {
+                        primed = false;
+                    }
+                }
+                world.DamageTool();
+                return new ItemUseResult(primed, null, primed);
+            }
+            case Target.Kiln:
+            {
+                var kindled = world.NextUseRoll() < UseChance && world.IgniteKiln(hx, hy, hz);
+                world.DamageTool();
+                return new ItemUseResult(kindled, null, kindled);
+            }
+            default:
+            {
+                var lit = world.NextUseRoll() < UseChance && world.IgniteCampfire(hx, hy, hz);
+                world.DamageTool();
+                return new ItemUseResult(lit, null, lit);
+            }
+        }
+    }
+
+    // The aimed cell and what a strike there would act on: a dry TNT block, a fueled kiln (or a bloomery with ore and
+    // fuel) from any of its cells, or a full, unlit branch pile. Anything else (an unfinished pile, a kiln that is not
+    // ready) is no target at all, so a strike against it spends neither durability nor the use delay
+    private Target FindTarget(ItemUseContext ctx, out int hx, out int hy, out int hz, out ushort hitId)
+    {
+        var world = ctx.World;
+        hx = hy = hz = 0;
+        hitId = 0;
+        if (!world.RaycastSolid(ctx.MaxDistance, out var hit, out _))
+            return Target.None;
+
+        hx = (int)hit.X;
+        hy = (int)hit.Y;
+        hz = (int)hit.Z;
+        if (!world.TryGetCell(hx, hy, hz, out hitId, out var hitState))
+            return Target.None;
+
+        if (CanPrimeTnt && world.IsPrimedTntBlock(hitId))
+            return Target.Tnt;
+        if (CanLightKiln && world.CanIgniteKiln(hx, hy, hz))
+            return Target.Kiln;
+
+        if (!CanLightPile)
+            return Target.None;
+        var pile = BlockType.ById[UseBlockId];
+        if (pile == null || hitId != UseBlockId)
+            return Target.None;
+        if (world.PileCountFor(UseBlockId, hx, hy, hz, hitState) < pile.StackMax)
+            return Target.None;
+        return world.IsCampfireLit(hx, hy, hz) ? Target.None : Target.Pile;
     }
 
     // A connected client's strike: the server rolls the spark, so this side lights and primes nothing itself (the

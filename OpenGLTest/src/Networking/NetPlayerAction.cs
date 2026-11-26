@@ -34,4 +34,9 @@ public enum NetPlayerAction : byte
     DodgeBackLeft = 15,
     /// <summary>A slide back and to the right.</summary>
     DodgeBackRight = 16,
+    /// <summary>A timed use's wind-up began in the right hand (protocol 98, like the one after it): the use pose held for
+    /// the held item's <c>use.seconds</c>.</summary>
+    UseCharge = 17,
+    /// <summary>The same wind-up in the left hand.</summary>
+    UseChargeOffhand = 18,
 }

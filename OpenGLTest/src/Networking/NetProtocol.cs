@@ -406,8 +406,10 @@ public static class NetFraming
     /// reported, the others' swing stops with it and a natural trunk keeps its chop damage, synced to every client; an
     /// older server would drop the client for the unknown intent.
     /// 97: every <see cref="NetMessage.PlayerList"/> entry ends with a dead flag, which lays the player's body down on
-    /// the others' screens until the respawn; an older peer would misread every entry after the first.</summary>
-    public const int ProtocolVersion = 97;
+    /// the others' screens until the respawn; an older peer would misread every entry after the first.
+    /// 98: <see cref="NetIntentKind.UseCharge"/> and <see cref="NetPlayerAction.UseCharge"/>: a timed use's wind-up shows
+    /// on the other clients; an older server would drop the client for the unknown intent.</summary>
+    public const int ProtocolVersion = 98;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

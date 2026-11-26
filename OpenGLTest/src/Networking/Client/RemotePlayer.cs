@@ -39,6 +39,9 @@ public sealed class RemotePlayer
     private bool _hasAction;
     private byte _lastActionSeq;
     private bool _castPending;
+    // A timed use's wind-up playing on this model: how long it lasts and how far it got (0 seconds when none plays)
+    private float _useSeconds;
+    private float _useElapsed;
     private float _prevY;
 
     public RemotePlayer(int id, string name, PlayerRig rig)
@@ -129,6 +132,12 @@ public sealed class RemotePlayer
 
     private void PlayAction(NetPlayerAction action)
     {
+        // Any new action ends a wind-up still playing (its use landing shows as the punch that follows)
+        if (action != NetPlayerAction.None && _useSeconds > 0f)
+        {
+            _useSeconds = 0f;
+            Model.CancelUseCharge();
+        }
         switch (action)
         {
             case NetPlayerAction.Punch: Model.Punch(); break;
@@ -150,7 +159,33 @@ public sealed class RemotePlayer
                 Model.Cast();
                 _castPending = true;
                 break;
+            case NetPlayerAction.UseCharge: StartUseCharge(offhand: false); break;
+            case NetPlayerAction.UseChargeOffhand: StartUseCharge(offhand: true); break;
         }
+    }
+
+    // The wind-up of the item in that hand, held for its use.seconds (the player may have let go sooner; the pose then
+    // plays out anyway, which the next action cuts short)
+    private void StartUseCharge(bool offhand)
+    {
+        if (ItemRegistry.TryGet(offhand ? OffhandId : HeldId) is not { UseSeconds: > 0f } item) return;
+        _useSeconds = item.UseSeconds;
+        _useElapsed = 0f;
+        Model.StartUseCharge(item.UsePose, offhand);
+    }
+
+    // Advances a playing wind-up and drops the pose once it has run its length
+    private void AdvanceUseCharge(float dt)
+    {
+        if (_useSeconds <= 0f) return;
+        _useElapsed += dt;
+        if (_useElapsed < _useSeconds)
+        {
+            Model.UpdateUseCharge(_useElapsed / _useSeconds);
+            return;
+        }
+        _useSeconds = 0f;
+        Model.CancelUseCharge();
     }
 
     /// <summary>True once after the broadcast showed a new cast (the client's cast burst reads it), false otherwise.</summary>
@@ -195,6 +230,7 @@ public sealed class RemotePlayer
         _hasPrev = true;
 
         var airborne = _flags.HasFlag(NetPlayerFlags.Airborne);
+        AdvanceUseCharge(dt);
         Model.SetLook(Yaw, Pitch);
         // A shield in the offhand is what a guarding player raises; anything else guards with the main hand (a sword)
         var shield = OffhandId != 0 ? ItemRegistry.TryGet(OffhandId)?.Guard : null;

@@ -87,4 +87,31 @@ public sealed class FirestarterKilnTests
         Assert.Equal(0, world.DamageCalls);
         Assert.Empty(world.IgnitedKilns);
     }
+
+    [Fact]
+    public void TheWindUpOnlyStartsOnSomethingTheStrikeCouldLight()
+    {
+        var item = Firestarter();
+        var pile = BlockType.ById[ContentRegistry.RequireBlock("branch_pile").Id]!;
+        var world = WorldAiming(new Vector3(4, 5, 6), pile.Id);
+        var context = new ItemUseContext(world, 5f, 1);
+
+        // An unfinished pile is no target: no wind-up, and a strike would cost nothing
+        world.PileCount = pile.StackMax - 1;
+        Assert.False(item.HasUseTarget(context));
+        Assert.False(item.OnUse(context, null).Applied);
+        Assert.Empty(world.ToolUsedDelays);
+
+        // A finished one is, until the tool is still cooling down from the last strike
+        world.PileCount = pile.StackMax;
+        Assert.True(item.HasUseTarget(context));
+        world.ToolReadyResult = false;
+        Assert.False(item.HasUseTarget(context));
+        Assert.Empty(world.ToolUsedDelays);
+
+        // Plain stone never is
+        world.ToolReadyResult = true;
+        Assert.False(item.HasUseTarget(new ItemUseContext(WorldAiming(new Vector3(1, 1, 1),
+            ContentRegistry.RequireBlock("stone").Id), 5f, 1)));
+    }
 }

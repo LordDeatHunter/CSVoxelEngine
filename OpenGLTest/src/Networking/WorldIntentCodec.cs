@@ -72,6 +72,9 @@ public static class WorldIntentCodec
                 WriteCell(writer, intent);
                 writer.Write(intent.Charge);
                 break;
+            case NetIntentKind.UseCharge:
+                writer.Write(intent.Slot != 0);
+                break;
             default:
                 throw new ArgumentException($"Unknown world intent {intent.Kind}.", nameof(intent));
         }
@@ -82,7 +85,7 @@ public static class WorldIntentCodec
     {
         seq = reader.ReadInt();
         var kind = (NetIntentKind)reader.ReadByte();
-        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.BreakAbort)
+        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.UseCharge)
             throw new InvalidDataException($"unknown world intent {(byte)kind}");
 
         var eye = reader.ReadVector3();
@@ -147,6 +150,8 @@ public static class WorldIntentCodec
             }
             case NetIntentKind.Respawn:
                 return new WorldIntent(kind, eye, direction);
+            case NetIntentKind.UseCharge:
+                return new WorldIntent(kind, eye, direction, Slot: reader.ReadBool() ? 1 : 0);
             case NetIntentKind.Cast:
             {
                 var slot = reader.ReadByte();

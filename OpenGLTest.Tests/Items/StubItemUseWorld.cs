@@ -83,7 +83,10 @@ internal sealed class StubItemUseWorld : IItemUseWorld
 
     public void AfterPlaced(Vector3 pos) { }
 
-    public int PileCountFor(ushort blockId, int x, int y, int z, byte state) => 0;
+    /// <summary>What <see cref="PileCountFor"/> answers for every pile cell.</summary>
+    public int PileCount { get; set; }
+
+    public int PileCountFor(ushort blockId, int x, int y, int z, byte state) => PileCount;
 
     public int PileSecondaryFor(ushort blockId, int x, int y, int z, byte state) => 0;
 

@@ -260,7 +260,7 @@ internal sealed class RightClickAction
             return true;
         }
         // A timed use charges only once nothing above claimed the click
-        if (beginTimedUse && TryBeginUseCharge(player.Inventory))
+        if (beginTimedUse && TryBeginUseCharge(player))
         {
             outcome = RightClickOutcome.UseCharge;
             return true;
@@ -302,22 +302,29 @@ internal sealed class RightClickAction
     /// Starts the timed use of the selected item when it declares <see cref="Item.UseSeconds"/>:
     /// holding the button plays a use pose and the use runs only at completion, so letting go
     /// early (<see cref="CancelUseCharge"/>) spends nothing. False for anything else, which uses
-    /// on the click or charges a throw. False unless the world is playing.
+    /// on the click or charges a throw, and for an item with nothing to use it on
+    /// (<see cref="Item.HasUseTarget"/>: a firestarter aimed at an unfinished pile winds up nothing). A connected
+    /// client tells its server the charge began (<see cref="NetIntentKind.UseCharge"/>), so the others see the wind-up.
+    /// False unless the world is playing.
     /// </summary>
-    internal bool TryBeginUseCharge() => TryBeginUseCharge(Inventory);
+    internal bool TryBeginUseCharge() => TryBeginUseCharge(LocalPlayer.LocalContext());
 
-    private bool TryBeginUseCharge(Inventory holder)
+    private bool TryBeginUseCharge(PlayerContext player)
     {
         if (!IsPlaying) return false;
         if (IsUseCharging) return true;
+        var holder = player.Inventory;
         var id = holder.SelectedBlockId;
         if (id == 0 || holder.SelectedCount <= 0) return false;
         if (ItemRegistry.TryGet(id) is not { } item || item.UseSeconds <= 0f) return false;
+        if (!ItemUse.HasUseTarget(item, World.InteractionReach, player)) return false;
         IsUseCharging = true;
         _useChargeSeconds = 0f;
         _useItemId = id;
         _useOffhand = holder.OffhandActive;
         Player.StartUseCharge(item.UsePose, holder.OffhandActive);
+        if (_clientMode && item.UsePose != UsePose.Bow)
+            _world.RaiseIntent(WorldIntent.UseCharge(Camera.Position, Camera.LastAimDirection, _useOffhand));
         return true;
     }
 

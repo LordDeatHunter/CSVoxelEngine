@@ -69,6 +69,11 @@ public enum NetIntentKind : byte
     /// swing it shows the others) and, on a natural tree's wood, keeps the damage its own clock allows as the cell's
     /// chop damage. Edits no cell (protocol 96).</summary>
     BreakAbort = 15,
+
+    /// <summary>The player began a timed use's wind-up (<see cref="Items.Item.UseSeconds"/>, a firestarter's strike or a
+    /// bandage) in the hand <see cref="WorldIntent.Slot"/> names (1 the offhand): purely cosmetic, the server only shows
+    /// the others the pose; the use itself comes as its own <see cref="Use"/>. Edits no cell (protocol 98).</summary>
+    UseCharge = 16,
 }
 
 /// <summary>Which left-click attack an <see cref="NetIntentKind.Attack"/> intent carries (see
@@ -112,6 +117,7 @@ public enum NetAttackKind : byte
 /// <item><see cref="NetIntentKind.SelectMetal"/>: a smeltery cell and the picked molten material (<see cref="Material"/>).</item>
 /// <item><see cref="NetIntentKind.Dodge"/>: the dodge's direction (<see cref="Dodge"/>).</item>
 /// <item><see cref="NetIntentKind.BreakAbort"/>: the mined cell and the damage dealt to it in all (<see cref="Charge"/>).</item>
+/// <item><see cref="NetIntentKind.UseCharge"/>: the hand (<see cref="Slot"/>, 1 the offhand).</item>
 /// </list>
 /// GL-free and content-free.
 /// </summary>
@@ -154,7 +160,7 @@ public readonly record struct WorldIntent(
     public bool IsRateLimited =>
         Kind is NetIntentKind.BreakComplete or NetIntentKind.Place or NetIntentKind.Use or NetIntentKind.Throw
             or NetIntentKind.Cast or NetIntentKind.Hammer or NetIntentKind.Waystone or NetIntentKind.Forge
-            or NetIntentKind.StumpHit or NetIntentKind.SelectMetal;
+            or NetIntentKind.StumpHit or NetIntentKind.SelectMetal or NetIntentKind.UseCharge;
 
     public static WorldIntent BreakStart(Vector3 eye, Vector3 direction, Vector3 cell) =>
         new(NetIntentKind.BreakStart, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true);
@@ -164,6 +170,9 @@ public readonly record struct WorldIntent(
 
     public static WorldIntent BreakAbort(Vector3 eye, Vector3 direction, Vector3 cell, float damage) =>
         new(NetIntentKind.BreakAbort, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true, Charge: damage);
+
+    public static WorldIntent UseCharge(Vector3 eye, Vector3 direction, bool offhand) =>
+        new(NetIntentKind.UseCharge, eye, direction, Slot: offhand ? 1 : 0);
 
     public static WorldIntent Place(Vector3 eye, Vector3 direction, Vector3 cell, Vector3 normal) =>
         new(NetIntentKind.Place, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true,

@@ -50,6 +50,31 @@ public sealed class RemotePlayerAnimationTests
     }
 
     [Fact]
+    public void AWindUpHoldsTheUsePoseForTheHeldItemsUseTimeThenDrops()
+    {
+        TestContent.EnsureLoaded();
+        var eye = new Vector3(0f, 1.62f, 0f);
+        var firestarter = ContentRegistry.RequireItem("firestarter");
+        var remote = NewRemote();
+        remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.None, 1, heldId: firestarter.Id);
+        remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.UseCharge, 2, heldId: firestarter.Id);
+        remote.Update(Dt);
+        Assert.NotNull(remote.Model.UseCharge);
+
+        // Half way through it is still winding up, and the pose is gone once the item's use time has run
+        for (var t = Dt; t < firestarter.UseSeconds * 0.5f; t += Dt) remote.Update(Dt);
+        Assert.InRange(remote.Model.UseCharge!.Value, 0.2f, 0.8f);
+        for (var t = 0f; t < firestarter.UseSeconds; t += Dt) remote.Update(Dt);
+        Assert.Null(remote.Model.UseCharge);
+
+        // A wind-up the next action interrupts stops at once
+        remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.UseCharge, 3, heldId: firestarter.Id);
+        remote.Update(Dt);
+        remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.Punch, 4, heldId: firestarter.Id);
+        Assert.Null(remote.Model.UseCharge);
+    }
+
+    [Fact]
     public void AnOffhandActionSwingsTheLeftArmOnTheRemoteModel()
     {
         var eye = new Vector3(0f, 1.62f, 0f);

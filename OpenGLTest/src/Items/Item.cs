@@ -266,6 +266,13 @@ public abstract class Item
     /// </summary>
     public virtual ItemUseResult OnUse(ItemUseContext ctx, ItemStack? stack) => ItemUseResult.Ignored;
 
+    /// <summary>
+    /// Whether a timed use (<see cref="UseSeconds"/>) may begin charging against what the player aims at: an item whose
+    /// use only works on some target (a firestarter on a full branch pile) answers false elsewhere, so no wind-up plays
+    /// for a strike that could never land. The base answers true (a bandage needs no target).
+    /// </summary>
+    public virtual bool HasUseTarget(ItemUseContext ctx) => true;
+
     /// <summary>Held-item transform in hand space: scaled, rotated (yaw, then pitch, then roll),
     /// then translated. The renderer composes it under the hand matrix, so the item rides
     /// the arm swing and the mine pump. <paramref name="rotationOffsetDegrees"/> is what the pose adds to

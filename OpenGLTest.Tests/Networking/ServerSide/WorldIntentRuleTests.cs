@@ -54,6 +54,8 @@ public sealed class WorldIntentRuleTests
             WorldIntent.Waystone(Eye, direction, (-300, -420, 77)),
             WorldIntent.Forge(Eye, direction, cell, 200),
             WorldIntent.BreakAbort(Eye, direction, cell, 3.5f),
+            WorldIntent.UseCharge(Eye, direction, offhand: false),
+            WorldIntent.UseCharge(Eye, direction, offhand: true),
         };
 
         var seq = 40;

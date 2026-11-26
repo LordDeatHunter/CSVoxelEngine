@@ -132,6 +132,21 @@ internal sealed class WorldItemUse : IItemUseWorld
     /// Durability, cooldowns and stack spending already happened inside the override, against the
     /// player's own inventory. Returns whether the use took effect.
     /// </summary>
+    /// <summary>Whether <paramref name="item"/>'s timed use may begin charging for <paramref name="player"/>
+    /// (<see cref="Item.HasUseTarget"/>), asked against that player's own tool, aim and world. Changes nothing.</summary>
+    internal bool HasUseTarget(Item item, float maxDistance, PlayerContext player)
+    {
+        var instance = player.Inventory.SelectedToolInstance;
+        _activeToolInstance = instance;
+        _activeContext = player;
+        try { return item.HasUseTarget(new ItemUseContext(this, maxDistance, instance)); }
+        finally
+        {
+            _activeToolInstance = 0;
+            _activeContext = null;
+        }
+    }
+
     internal bool DispatchUse(Item item, float maxDistance, PlayerContext player)
     {
         var inventory = player.Inventory;

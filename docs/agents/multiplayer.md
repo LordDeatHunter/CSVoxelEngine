@@ -904,7 +904,9 @@ at startup; operator-only multiplayer `/op` and `/deop` commands update and pers
 return-swing flag and a throw's charge are
 taken from the client (both are paced, neither verified); a timed use (`use.seconds`) is held
 locally and the completed `Use` intent is taken on trust, so a modified client can fire one
-instantly; a third-person placement may land on a
+instantly (its start sends a cosmetic `UseCharge` intent, protocol 98, which the server rebroadcasts as
+`NetPlayerAction.UseCharge`/`UseChargeOffhand` when that hand holds a timed-use item other than a bow, and
+`RemotePlayer` holds the use pose for the item's `use.seconds` or until the next action); a third-person placement may land on a
 face other than the one the client predicted (any face of the hit cell turned toward the eye is
 accepted) and is then corrected; a correction covers the 3x3x3 cells around the named cell, so a
 prediction outside it waits for the journal; a felled tree's fall is run by each client from the server's

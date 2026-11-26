@@ -154,6 +154,8 @@ internal sealed class IntentReplay
                 return CompleteBreak(player, intent);
             case NetIntentKind.BreakAbort:
                 return AbortBreak(player, intent);
+            case NetIntentKind.UseCharge:
+                return UseChargeFor(player, intent);
             case NetIntentKind.Place:
                 return PlaceFor(player, intent);
             case NetIntentKind.Use:
@@ -195,6 +197,20 @@ internal sealed class IntentReplay
             default:
                 return false;
         }
+    }
+
+    // A wind-up the others see only when the hand it names holds an item with a timed use (not a bow, whose draw
+    // ends in a throw); it changes nothing
+    private static bool UseChargeFor(ServerPlayer player, in WorldIntent intent)
+    {
+        var offhand = intent.Slot != 0;
+        if (offhand && !player.Inventory.OffhandUsable) return false;
+        Item? item;
+        using (player.Inventory.UseHand(offhand))
+            item = player.Inventory.HeldItem;
+        if (item is not { UseSeconds: > 0f } || item.UsePose == UsePose.Bow) return false;
+        player.NoteAction(offhand ? NetPlayerAction.UseChargeOffhand : NetPlayerAction.UseCharge);
+        return true;
     }
 
     // The player's own ray from the intent's eye along its aim lands on the cell the intent names:
