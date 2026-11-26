@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Chunks;
+using VoxelEngine.Interaction;
 using VoxelEngine.Player;
 
 namespace VoxelEngine.Entities;
@@ -24,6 +26,14 @@ public static class MobTargets
         if (dx * dx + dz * dz > reach * reach) return false;
         return MathF.Abs(mobCenter.Y - (eye.Y - Camera.EyeHeight * 0.5f)) <= 1.5f;
     }
+
+    /// <summary>
+    /// Whether no block stands between a mob body centered at <paramref name="mobCenter"/> and the chest of a player
+    /// whose eye is at <paramref name="eye"/> (<see cref="BlockRaycaster.SegmentHitsBlock"/>), so a melee blow in reach
+    /// never lands through a wall or the corner where two blocks meet diagonally.
+    /// </summary>
+    public static bool MeleeLineClear(Vector3 mobCenter, Vector3 eye, ChunkManager chunks) =>
+        !BlockRaycaster.SegmentHitsBlock(mobCenter, RealmMob.ChestOf(eye), chunks);
 
     /// <summary>
     /// Whether a ground shockwave from a mob standing at <paramref name="feet"/> reaches a player whose eye is at

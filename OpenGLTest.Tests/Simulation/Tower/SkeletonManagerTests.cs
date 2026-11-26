@@ -11,7 +11,8 @@ namespace VoxelEngine.Tests.Simulation.Tower;
 
 /// <summary>
 /// The skeleton manager (<see cref="SkeletonManager"/>): a forced spawn passes the natural cap but never the hard
-/// cap, skeletons never appear on their own, a rake lands on a target in reach and an
+/// cap, skeletons never appear on their own, a rake lands on a target in reach (never through a wall or a diagonal
+/// corner) and an
 /// arrow on the target it touches, an immune target is spared both, and a bound skeleton that chased nobody for its
 /// idle time crumbles back to its floor (reported once) while one in sight of a target never does.
 /// </summary>
@@ -107,6 +108,28 @@ public sealed class SkeletonManagerTests
             Assert.Equal(0, spared.DamageDealtThisFrame);
         }
         Assert.Equal(0, immune.DamageTaken);
+    }
+
+    [Theory]
+    [InlineData(10.45f, 8.5f, 9, 8, 9, 8)] // a one-block wall straight between them
+    [InlineData(9.6f, 9.45f, 9, 8, 8, 9)] // two blocks meeting at a corner, the line passing beside the shared edge
+    [InlineData(9.5f, 9.5f, 9, 8, 8, 9)] // the same corner, the line through the shared edge itself
+    public void ARakeInReachNeverLandsThroughAWallOrADiagonalCorner(float px, float pz, int ax, int az, int bx, int bz)
+    {
+        var chunks = StoneFloor();
+        var skeleton = OnFloor(8.5f, 8.5f);
+        var eye = StubTarget.EyeAt(new Vector3(px, 1f, pz));
+        Assert.True(Skeleton.InMeleeReach(skeleton, eye));
+        Assert.True(Skeleton.MeleeLands(skeleton, eye, chunks));
+
+        var stone = ContentRegistry.RequireBlock("stone").Id;
+        var chunk = chunks.Chunks[Vector3.Zero];
+        for (var y = 1; y <= 3; y++)
+        {
+            chunk.SetBlockRaw(ax, y, az, stone, 0);
+            chunk.SetBlockRaw(bx, y, bz, stone, 0);
+        }
+        Assert.False(Skeleton.MeleeLands(skeleton, eye, chunks));
     }
 
     [Fact]

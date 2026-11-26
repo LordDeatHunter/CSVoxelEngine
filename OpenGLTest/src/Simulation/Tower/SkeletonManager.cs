@@ -34,6 +34,8 @@ public sealed class SkeletonManager : RealmMobManager<Skeleton>
     // Each arrow carries its archer's damage
     private readonly MobMissiles _arrows = new();
     private readonly ushort _arrowItemId;
+    // The chunks of the update under way, which a rake's impact checks its line against
+    private ChunkManager? _chunks;
 
     /// <summary>
     /// Validates both kinds' content first, so a model missing a part, clip or event fails at startup naming its
@@ -147,7 +149,9 @@ public sealed class SkeletonManager : RealmMobManager<Skeleton>
     {
         if (chunks == null || targets == null) return;
 
+        _chunks = chunks;
         UpdateMobs(deltaTime, chunks, drops, targets, debris, MobConfig.SkeletonDespawnRadiusBlocks);
+        _chunks = null;
         ReturnIdleToPiles();
 
         // An arrow flies under gravity; any target it touches stops it, and the first non-immune one takes its damage
@@ -160,7 +164,8 @@ public sealed class SkeletonManager : RealmMobManager<Skeleton>
         }
     }
 
-    // A release launches the arrow; a rake lands on every non-immune target still in reach at the clip's impact
+    // A release launches the arrow; a rake lands on every non-immune target still in reach, with no block in between,
+    // at the clip's impact
     /// <inheritdoc />
     protected override void Attack(Skeleton mob, IReadOnlyList<IMobTarget> targets)
     {
@@ -170,12 +175,12 @@ public sealed class SkeletonManager : RealmMobManager<Skeleton>
             return;
         }
 
-        if (!mob.TryTakeMeleeImpact()) return;
+        if (!mob.TryTakeMeleeImpact() || _chunks == null) return;
         var damage = mob.MeleeDamage;
         for (var t = 0; t < targets.Count; t++)
         {
             var target = targets[t];
-            if (target.IsImmune || !Skeleton.InMeleeReach(mob.Position, target.Eye)) continue;
+            if (target.IsImmune || !Skeleton.MeleeLands(mob.Position, target.Eye, _chunks)) continue;
             Strike(mob, target, damage, HitKind.Melee, mob.MeleeKnockbackSpeed, MobConfig.SkeletonMeleeKnockbackLift);
         }
     }

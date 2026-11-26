@@ -40,7 +40,9 @@ clips: idle, walk, `melee` (an `impact` event), `shoot` (a `release` event), `gu
   (`Mob.MirrorGuard`). `MobGuardTests`; `visual-examples/warrior-guard.json` (`VOXEL_TIME=147`).
 - **Behavior** (loot bones and sometimes arrows; the warrior's own table `loot/skeleton_warrior.json` adds a 5% chance at the `copper_dagger` item it carries, a `slice` weapon, `CopperDaggerLootTests`): in `MobConfig.SkeletonMeleeReach` and off its cooldown it strikes (the
   `melee` clip), and at its `impact` the manager bills `MeleeDamage` with `MeleeKnockbackSpeed` to every non-immune
-  target still in reach (`Skeleton.InMeleeReach`): the warrior's dagger stab (`SkeletonMeleeDamage`, `SkeletonMeleeCooldownSeconds`)
+  target still in reach with no block in between (`Skeleton.MeleeLands`: `InMeleeReach` and `MobTargets.MeleeLineClear`, a
+  segment from its center to the chest, so neither a wall nor a diagonal corner lets a blow through; the strike only
+  starts under the same test): the warrior's dagger stab (`SkeletonMeleeDamage`, `SkeletonMeleeCooldownSeconds`)
   or the archer's weaker punch (`SkeletonArcherPunch*`). The **warrior** never draws a bow: out of reach it walks in. The
   **archer**, inside `SkeletonBowMinRange..SkeletonBowMaxRange`, grounded, off its jittered cooldown (a fresh one waits
   `SkeletonFirstShotDelaySeconds`) and with a clear line from `ShotOrigin` to the chest (`RealmMob.SeesTarget`), draws

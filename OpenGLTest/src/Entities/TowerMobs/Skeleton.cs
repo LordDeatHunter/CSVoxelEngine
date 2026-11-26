@@ -155,6 +155,12 @@ public sealed class Skeleton : RealmMob
     public static bool InMeleeReach(Vector3 position, Vector3 eye) =>
         MobTargets.InMeleeReach(position, eye, MobConfig.SkeletonMeleeReach);
 
+    /// <summary>Whether a skeleton centered at <paramref name="position"/> lands its rake on a player whose eye is at
+    /// <paramref name="eye"/>: in reach (<see cref="InMeleeReach"/>) with no block in between
+    /// (<see cref="MobTargets.MeleeLineClear"/>).</summary>
+    public static bool MeleeLands(Vector3 position, Vector3 eye, ChunkManager chunks) =>
+        InMeleeReach(position, eye) && MobTargets.MeleeLineClear(position, eye, chunks);
+
     /// <summary>Where an arrow leaves the bow: a little in front of the body at shoulder height.</summary>
     public Vector3 ShotOrigin => Position + Forward * 0.4f + new Vector3(0f, BodyHeight * 0.3f, 0f);
 
@@ -196,7 +202,8 @@ public sealed class Skeleton : RealmMob
 
     protected override Vector3 Decide(float dist, Vector3 toward, ChunkManager chunks, IMobTarget target)
     {
-        if (InMeleeReach(Position, target.Eye))
+        // A target in reach behind a wall is not raked: the skeleton moves as if it were out of reach
+        if (MeleeLands(Position, target.Eye, chunks))
         {
             if (_meleeCooldown > 0f) return Vector3.Zero;
             StartAttack(MeleeVariant);
