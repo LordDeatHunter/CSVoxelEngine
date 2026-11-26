@@ -212,6 +212,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         TowerReadout.cs        # the look-at status line of a pile, a sealed door or the altar, and the altar's toasts
       TopplingTree.cs          # a felled tree: the wood TreeSupport finds cut off plus its canopy, meshed once by
                                #   CellBatchMesher (one mesh per chunk it spans), dropped as a rigid body (FellBody), then popped out as drops
+      TreeFell.cs              # a fell as the server sends it (blocks, pivot, direction) for clients to replay
       FellContacts.cs          # GL-free: per block, the points that touch the ground (thin wood reaches half its diameter)
       FellBranches.cs          # GL-free: a felled tree's main stem and side branches (which blocks snap off together)
       FellPart.cs              # one rigid piece of a felled tree: its blocks, FellBody and meshes (a branch snaps off into its own)
