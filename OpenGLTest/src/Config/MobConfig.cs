@@ -846,11 +846,11 @@ public static class MobConfig
     /// <summary>Seconds a freshly risen king waits before its first volley.</summary>
     public const float SkeletonKingFirstVolleyDelaySeconds = 2f;
     /// <summary>Seconds between two summon waves (shortened by the enrage).</summary>
-    public const float SkeletonKingSummonCooldownSeconds = 14f;
+    public const float SkeletonKingSummonCooldownSeconds = 24f;
     /// <summary>How many skeletons one summon wave raises at most.</summary>
-    public const int SkeletonKingSummonCount = 3;
+    public const int SkeletonKingSummonCount = 2;
     /// <summary>The most living skeletons the king's summons keep at once.</summary>
-    public const int SkeletonKingMaxMinions = 6;
+    public const int SkeletonKingMaxMinions = 3;
     /// <summary>How far from the king's feet a summoned skeleton rises.</summary>
     public const float SkeletonKingSummonRadius = 3.5f;
     /// <summary>The enraged (phase 3) king's cooldowns are multiplied by this.</summary>
@@ -860,7 +860,7 @@ public static class MobConfig
     // attack picked last (a third in a row is never picked). First guesses.
     public const float SkeletonKingSlamWeight = 3f;
     public const float SkeletonKingVolleyWeight = 3f;
-    public const float SkeletonKingSummonWeight = 1f;
+    public const float SkeletonKingSummonWeight = 0.5f;
     public const float SkeletonKingEruptionWeight = 2f;
     public const float SkeletonKingChargeWeight = 2f;
     public const float SkeletonKingCageWeight = 2f;
