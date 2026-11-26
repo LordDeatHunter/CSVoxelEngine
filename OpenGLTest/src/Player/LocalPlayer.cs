@@ -10,6 +10,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Particles;
+using VoxelEngine.Player.Dodge;
 using VoxelEngine.Player.Guard;
 using VoxelEngine.Quests;
 using VoxelEngine.Saves;
@@ -345,6 +346,8 @@ internal sealed class LocalPlayer
         // The shoulder camera shows the body from outside, where it trails the look; first person
         // and orbit (which turns the body itself) keep it on the look.
         Player.BodyYawLags = Camera.IsShoulderSurf && !Camera.IsOrbit;
+        // A dodge's flip shows wherever the body is seen from outside; the first-person body only tucks
+        Player.DodgeFlips = Camera.ShoulderBlend > 0f;
         Player.SetLook(Camera.PlayerYaw, Camera.Pitch);
         var animSpeed = Camera.IsFlying ? 0f : horizontalSpeed;
         // How deep the body stands (WaterImmersion): wading walks with no water pose, floating at the
@@ -355,6 +358,14 @@ internal sealed class LocalPlayer
         var strokes = Camera.SwimStrokeCount;
         if (strokes != _lastSwimStrokes) Player.TriggerSwimStroke();
         _lastSwimStrokes = strokes;
+        // A dodge the physics just started tucks and flips the body on the same frame
+        var dodges = Camera.Dodge.Count;
+        if (dodges != _lastDodges)
+        {
+            Player.StartDodge(Camera.Dodge.Direction);
+            if (!_serverMode) _world.Sounds.Play(SfxLibrary.SwooshGroup);
+        }
+        _lastDodges = dodges;
         if (!_serverMode) Guard.Update((float)deltaTime);
         Player.SetGuard(_health.Guard.RaiseProgress, _health.Guard.Offhand,
             _health.Guard.Profile?.RaisedRotation ?? default);
@@ -376,6 +387,7 @@ internal sealed class LocalPlayer
     }
 
     private int _lastSwimStrokes;
+    private int _lastDodges;
 
     private bool _equipTracked;
 
@@ -397,6 +409,10 @@ internal sealed class LocalPlayer
             case "chop": Player.StartSword(SwordSwing.Chop); break;
             case "axesplit": Player.StartAxeSplit(); break;
             case "hammerstrike": Player.StartHammerStrike(PlayerModel.SwordDuration(SwordSwing.HammerStrike)); break;
+            // A dodge's tuck and flip alone (the body is not carried anywhere)
+            case "rollleft": Player.StartDodge(DodgeDirection.Left); break;
+            case "rollright": Player.StartDodge(DodgeDirection.Right); break;
+            case "backdodge": Player.StartDodge(DodgeDirection.Back); break;
             case "axechop": Player.StartAxeChop(AxeChopSeconds(Mining.BlockHitGapSeconds(ItemRegistry.TryGet(Inventory.SelectedBlockId)))); break;
             case "equip": Player.NotifyEquip(); break;
             case "charge": Player.StartThrowCharge(); Player.UpdateThrowCharge(1f); break;

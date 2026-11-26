@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Numerics;
+using VoxelEngine.Player.Dodge;
 
 namespace VoxelEngine.Networking;
 
@@ -64,6 +65,9 @@ public static class WorldIntentCodec
                 WriteCell(writer, intent);
                 writer.WriteMaterial(intent.Material);
                 break;
+            case NetIntentKind.Dodge:
+                writer.Write((byte)intent.Dodge);
+                break;
             default:
                 throw new ArgumentException($"Unknown world intent {intent.Kind}.", nameof(intent));
         }
@@ -74,7 +78,7 @@ public static class WorldIntentCodec
     {
         seq = reader.ReadInt();
         var kind = (NetIntentKind)reader.ReadByte();
-        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.SelectMetal)
+        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.Dodge)
             throw new InvalidDataException($"unknown world intent {(byte)kind}");
 
         var eye = reader.ReadVector3();
@@ -137,6 +141,13 @@ public static class WorldIntentCodec
                 if (slot >= SpellConfig.StaffMaxSlots)
                     throw new InvalidDataException($"cast slot {slot}");
                 return new WorldIntent(kind, eye, direction, Slot: slot);
+            }
+            case NetIntentKind.Dodge:
+            {
+                var dodge = (DodgeDirection)reader.ReadByte();
+                if (dodge > DodgeDirection.Back)
+                    throw new InvalidDataException($"unknown dodge direction {(byte)dodge}");
+                return new WorldIntent(kind, eye, direction, Dodge: dodge);
             }
             case NetIntentKind.Forge:
             {

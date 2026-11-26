@@ -4,6 +4,7 @@ using System.Numerics;
 using Silk.NET.Input;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
+using VoxelEngine.Player.Dodge;
 
 namespace VoxelEngine.Player;
 
@@ -106,6 +107,8 @@ internal sealed class PlayerPhysics
     // Decaying horizontal shove from a mob hit, integrated into the walk each frame
     private Vector3 _knockback;
     private Vector2 _horizontalVelocity;
+    // The unit (x, z) heading the dodge in progress carries the body along, fixed as it starts
+    private Vector2 _dodgeHeading;
 
     /// <summary>Vertical speed in blocks/s (positive up).</summary>
     public float VerticalVelocity => _verticalVelocity;
@@ -156,6 +159,7 @@ internal sealed class PlayerPhysics
     public void Update(Camera camera, float deltaTime, IKeyboard? keyboard, ChunkManager chunkManager,
         IReadOnlyList<Mob>? platforms = null)
     {
+        camera.Dodge.Update(deltaTime);
         if (keyboard == null)
         {
             camera.MarkTogglesHeld();
@@ -251,6 +255,19 @@ internal sealed class PlayerPhysics
         // Ctrl on foot crouches: slower, never sprinting. While flying Ctrl is "down" instead.
         var sneaking = keyboard.IsKeyPressed(Key.ControlLeft) && !camera.IsFlying && !swimming;
         camera.SetSneaking(sneaking);
+        // A fresh Space press with sprint held and only a side key (or only back) is a dodge, not a jump: a low hop
+        // and a burst along that side, through which no blow lands (PlayerDodge)
+        if (spaceEdge && camera.IsGrounded && !camera.IsFlying && !camera.IsInWater && !camera.IsOrbit && !sneaking
+            && !guarding && camera.SprintHeld && (staminaFree || camera.Stamina?.CanSprint != false)
+            && DodgeRules.DirectionOf(keyboard.IsKeyPressed(Key.W), keyboard.IsKeyPressed(Key.S),
+                keyboard.IsKeyPressed(Key.A), keyboard.IsKeyPressed(Key.D)) is { } dodgeDirection
+            && camera.Dodge.TryStart(dodgeDirection, camera.Stamina, staminaFree))
+        {
+            _dodgeHeading = DodgeRules.Heading(dodgeDirection, forward, right);
+            _verticalVelocity = CombatConfig.DodgeHopSpeed;
+            camera.SetGrounded(false);
+        }
+        var dodging = camera.Dodge.IsActive && !camera.IsFlying && !swimming;
         camera.SetSprinting(sprinting && moving && !camera.IsFlying && !swimming && camera.IsGrounded && !sneaking);
         camera.Stamina?.Tick(deltaTime,
             PlayerStamina.Classify(camera.IsSprinting, !camera.IsGrounded && !camera.IsInWater, moving), staminaFree);
@@ -314,8 +331,17 @@ internal sealed class PlayerPhysics
             accelRate = AirAccelRate;
         }
         if (!swimming) _swimStrokeTimer = SwimStrokeSeconds;
-        _horizontalVelocity.X = MathUtils.Damp(_horizontalVelocity.X, wish.X, accelRate, deltaTime);
-        _horizontalVelocity.Y = MathUtils.Damp(_horizontalVelocity.Y, wish.Y, accelRate, deltaTime);
+        if (dodging)
+        {
+            // The dodge commits the body: its own speed along the heading it started on, whatever is held
+            _horizontalVelocity = _dodgeHeading * (DodgeRules.SpeedAt(camera.Dodge.Progress)
+                * camera.MovementFactor * statusFactor * camera.GearMoveFactor);
+        }
+        else
+        {
+            _horizontalVelocity.X = MathUtils.Damp(_horizontalVelocity.X, wish.X, accelRate, deltaTime);
+            _horizontalVelocity.Y = MathUtils.Damp(_horizontalVelocity.Y, wish.Y, accelRate, deltaTime);
+        }
 
         var intendedSpeed = _horizontalVelocity.Length();
         camera.UpdateHeadMotion(deltaTime, intendedSpeed, moving, swimming, sprintHeld: sprinting,
@@ -386,13 +412,14 @@ internal sealed class PlayerPhysics
         }
         else
         {
-            if (camera.IsGrounded && spaceDown && PayJump(camera, staminaFree))
+            // A dodge is its own hop: no jump of either kind starts until it is over
+            if (!dodging && camera.IsGrounded && spaceDown && PayJump(camera, staminaFree))
             {
                 _verticalVelocity = JumpSpeed;
                 JumpCount++;
                 camera.SetGrounded(false);
             }
-            else if (spaceEdge && _airJumpReady && camera.GearAirJump && !flyingAtStart && !camera.IsFlying
+            else if (!dodging && spaceEdge && _airJumpReady && camera.GearAirJump && !flyingAtStart && !camera.IsFlying
                      && !camera.IsInWater && PayJump(camera, staminaFree))
             {
                 // The cloud boots' air jump, a fresh Space press while airborne: as high as a ground jump,

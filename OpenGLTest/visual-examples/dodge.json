@@ -1,0 +1,55 @@
+{
+  // The dodge (a sprinting jump with only a side key, or only back, held): run with
+  // VOXEL_SCRIPT=visual-examples/dodge.json VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/dodge/.
+  // The player stands on spells.json's flat, dry forest clearing in creative (no flight; a dodge is free
+  // there) and the `walk` op holds the real keys, so this is the physics' own dodge: the hop, the burst
+  // and the model's tuck and flip (CombatConfig.DodgeSeconds, 0.55 s). Each dodge first holds sprint and
+  // the direction without Space for a moment, since the dodge needs a fresh Space press, and presses Space
+  // once only (a second press soon after is creative's flight toggle). Shots are
+  // approximate (a frame or two after their walk): the first of a pair is early in the flip, the second
+  // near upside down or coming out of it. The last roll is filmed in first person, where the body only
+  // tucks and the view leans.
+  "steps": [
+    { "op": "teleport", "pos": [-43.5, 12.5, 60.5], "yaw": -90, "pitch": -5 },
+    { "op": "fly" },
+    // Chunks must be loaded before anything can stand on them.
+    { "op": "wait", "seconds": 5 },
+    { "op": "creative" },
+    { "op": "fly", "on": false },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "view", "mode": "shoulder" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "ready", "hideHud": true },
+
+    { "op": "walk", "keys": ["ShiftLeft", "D"], "seconds": 0.1 },
+    { "op": "walk", "keys": ["ShiftLeft", "D", "Space"], "seconds": 0.12 },
+    { "op": "screenshot", "name": "roll-right-early", "hideHud": true },
+    { "op": "wait", "seconds": 0.1 },
+    { "op": "screenshot", "name": "roll-right-over", "hideHud": true },
+    { "op": "wait", "seconds": 1.2 },
+    { "op": "screenshot", "name": "roll-right-landed", "hideHud": true },
+
+    { "op": "walk", "keys": ["ShiftLeft", "A"], "seconds": 0.1 },
+    { "op": "walk", "keys": ["ShiftLeft", "A", "Space"], "seconds": 0.12 },
+    { "op": "screenshot", "name": "roll-left-early", "hideHud": true },
+    { "op": "wait", "seconds": 0.1 },
+    { "op": "screenshot", "name": "roll-left-over", "hideHud": true },
+    { "op": "wait", "seconds": 1.2 },
+
+    { "op": "walk", "keys": ["ShiftLeft", "S"], "seconds": 0.1 },
+    { "op": "walk", "keys": ["ShiftLeft", "S", "Space"], "seconds": 0.12 },
+    { "op": "screenshot", "name": "back-early", "hideHud": true },
+    { "op": "wait", "seconds": 0.1 },
+    { "op": "screenshot", "name": "back-over", "hideHud": true },
+    { "op": "wait", "seconds": 1.2 },
+    { "op": "screenshot", "name": "back-landed", "hideHud": true },
+
+    { "op": "view", "mode": "first" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "walk", "keys": ["ShiftLeft", "D"], "seconds": 0.1 },
+    { "op": "walk", "keys": ["ShiftLeft", "D", "Space"], "seconds": 0.25 },
+    { "op": "screenshot", "name": "first-person-roll", "hideHud": true },
+    { "op": "wait", "seconds": 1.0 },
+    { "op": "screenshot", "name": "first-person-landed", "hideHud": true }
+  ]
+}

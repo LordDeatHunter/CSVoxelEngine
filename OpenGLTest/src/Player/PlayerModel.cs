@@ -4,6 +4,7 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Interaction;
 using VoxelEngine.Juice;
 using VoxelEngine.Particles;
+using VoxelEngine.Player.Dodge;
 using VoxelEngine.Player.Posing;
 
 namespace VoxelEngine.Player;
@@ -108,6 +109,7 @@ public class PlayerModel
     private readonly SwingHitStop _swordStop = new();
     private float _throwT = 1f;
     private float _castT = 1f;
+    private float _dodgeT = 1f;
     private float? _throwCharge01;
     private float? _useCharge01;
     private float _throwReleaseCharge;
@@ -313,6 +315,27 @@ public class PlayerModel
 
     /// <summary>Progress of the cast gesture: 0 as it starts, 1 when it has finished (also with none playing).</summary>
     public float CastProgress => _castT;
+
+    /// <summary>Whether a dodge's tuck and flip (<see cref="DodgeMotion"/>) are playing.</summary>
+    public bool IsDodging => _dodgeT < 1f;
+
+    /// <summary>Progress of the dodge: 0 as it starts, 1 when it has finished (also with none playing).</summary>
+    public float DodgeProgress => _dodgeT;
+
+    /// <summary>The direction of the dodge playing, or of the last one played.</summary>
+    public DodgeDirection DodgeDirection { get; private set; }
+
+    /// <summary>Whether a dodge turns the whole body over (the default). Off for the local player's first-person
+    /// body, which would wheel through the view; the tuck still shows.</summary>
+    public bool DodgeFlips { get; set; } = true;
+
+    /// <summary>Starts a dodge's tuck and flip toward <paramref name="direction"/> (<see cref="DodgeMotion"/>),
+    /// lasting <see cref="CombatConfig.DodgeSeconds"/> like the dodge itself. Cosmetic.</summary>
+    public void StartDodge(DodgeDirection direction)
+    {
+        DodgeDirection = direction;
+        _dodgeT = 0f;
+    }
 
     /// <summary>Charge the arm is cocked to, or null when no throw is being aimed.</summary>
     public float? ThrowCharge => _throwCharge01;
@@ -580,6 +603,9 @@ public class PlayerModel
 
         if (_castT < 1f)
             _castT = Math.Min(1f, _castT + deltaTime / CastDuration);
+
+        if (_dodgeT < 1f)
+            _dodgeT = Math.Min(1f, _dodgeT + deltaTime / CombatConfig.DodgeSeconds);
 
         if (_bowReleaseT < 1f)
             _bowReleaseT = Math.Min(1f, _bowReleaseT + deltaTime / BowPose.ReleaseSeconds);

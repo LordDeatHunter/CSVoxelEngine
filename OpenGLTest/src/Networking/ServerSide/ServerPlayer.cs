@@ -7,6 +7,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Items;
 using VoxelEngine.Magic;
 using VoxelEngine.Player;
+using VoxelEngine.Player.Dodge;
 using VoxelEngine.Player.Guard;
 using VoxelEngine.Quests;
 using VoxelEngine.Saves;
@@ -290,6 +291,9 @@ public sealed class ServerPlayer : IMobTarget
     public bool TakeHit(int damage, HitKind kind, Vector3 awayHorizontal, float knockbackSpeed, float lift,
         string? attacker = null)
     {
+        // A dodge in progress slips the blow whole: no damage and no shove
+        if (Dodge.IsActive)
+            return false;
         // The guard the client reported raised turns the blow (its stamina is the client's to pay, told by the status)
         if (Status.Guard.TryBlock(kind, awayHorizontal, Yaw, stamina: null, free: true))
         {
@@ -316,6 +320,10 @@ public sealed class ServerPlayer : IMobTarget
         // The client plays the lift once the status arrives, so its rise must not be judged an air hop
         if (lift > 0f) Movement.GrantLift(lift);
     }
+
+    /// <summary>This player's dodge clock, started by its client's <see cref="NetIntentKind.Dodge"/> intent: no mob
+    /// hit lands while it runs (<see cref="TakeHit"/>).</summary>
+    public PlayerDodge Dodge { get; } = new();
 
     private byte _pendingGuardBlocks;
 
@@ -453,6 +461,7 @@ public sealed class ServerPlayer : IMobTarget
         NoteEffectMask();
         UpdateCactusContact(dt, chunks);
         UpdateGuard(dt);
+        Dodge.Update(dt);
         Status.Update(dt);
         // Regeneration: the sprint bit is the client's own claim, but it only ever slows its sender's healing
         Status.UpdateRegen(dt, ((NetPlayerFlags)Flags & NetPlayerFlags.Sprinting) != 0, Creative || Flying);

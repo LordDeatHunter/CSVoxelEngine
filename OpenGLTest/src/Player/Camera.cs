@@ -603,6 +603,10 @@ public class Camera : IMobTarget
     /// wired: such a body never blocks.</summary>
     public Guard.PlayerGuard? Guard { get; internal set; }
 
+    /// <summary>The local player's dodge clock, which the physics starts (a sprinting jump to a side or back) and moves
+    /// the body by, and through which no hit lands (<see cref="TakeHit"/>).</summary>
+    public Dodge.PlayerDodge Dodge { get; } = new();
+
     /// <summary>
     /// A mob hit on the local player: only the knockback is applied here, and the damage direction
     /// arc turns toward the blow. The <paramref name="damage"/> is otherwise ignored, because
@@ -612,6 +616,9 @@ public class Camera : IMobTarget
     public bool TakeHit(int damage, HitKind kind, Vector3 awayHorizontal, float knockbackSpeed, float lift,
         string? attacker = null)
     {
+        // A dodge in progress slips the blow whole: no damage and no shove
+        if (Dodge.IsActive)
+            return false;
         // A raised guard turns the blow: no damage, a weakened shove, and the guard is spent
         if (Guard?.TryBlock(kind, awayHorizontal, PlayerYaw, Stamina, IsCreative || IsFlying) == true)
         {

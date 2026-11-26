@@ -29,6 +29,27 @@ public static class CombatConfig
     /// <summary>What a jump costs (a ground jump, a swim hop or an air jump). Refused when the pool is short.</summary>
     public const float JumpCost = 5f;
 
+    /// <summary>Seconds a dodge lasts (<see cref="VoxelEngine.Player.Dodge.PlayerDodge"/>): the roll or flip, the
+    /// burst that carries the body and the time no blow lands.</summary>
+    public const float DodgeSeconds = 0.55f;
+
+    /// <summary>Seconds after a dodge ends before the next may start, so dodges cannot be chained into one long
+    /// invulnerability.</summary>
+    public const float DodgeCooldownSeconds = 0.35f;
+
+    /// <summary>What a dodge costs. Refused (the press is an ordinary jump) when the pool is short.</summary>
+    public const float DodgeCost = 15f;
+
+    /// <summary>The horizontal speed a dodge starts at, in blocks/s: the sprint's, so the server's movement rules
+    /// allow it.</summary>
+    public const float DodgeStartSpeed = 12f;
+
+    /// <summary>The horizontal speed a dodge has eased off to by its end, in blocks/s.</summary>
+    public const float DodgeEndSpeed = 4f;
+
+    /// <summary>The upward speed a dodge leaves the ground at, in blocks/s: a low hop that lands before the dodge ends.</summary>
+    public const float DodgeHopSpeed = 6.5f;
+
     /// <summary>The share of the pool an emptied (exhausted) player must refill before sprinting again.</summary>
     public const float ExhaustedRecoverShare = 0.25f;
 

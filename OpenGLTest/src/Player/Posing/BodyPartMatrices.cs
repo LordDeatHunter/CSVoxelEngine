@@ -47,6 +47,9 @@ internal sealed class BodyPartMatrices
                     * Matrix4x4.CreateRotationZ(mods.SwimRoll) * Matrix4x4.CreateTranslation(0f, pelvisY, 0f);
         if (mods.DeathPitch != 0f)
             local *= Matrix4x4.CreateRotationX(mods.DeathPitch);
+        // A dodge turns the whole body over once about its middle
+        if (_model.IsDodging && _model.DodgeFlips)
+            local *= DodgeMotion.BodySpin(_model.DodgeProgress, _model.DodgeDirection, pelvisY);
         var root = local * Matrix4x4.CreateRotationY(yawRad + mods.RootYaw) * Matrix4x4.CreateTranslation(feet + new Vector3(0f, pose.Bob, 0f));
         var swingAxis = Vector3.UnitX;
 
@@ -178,13 +181,23 @@ internal sealed class BodyPartMatrices
         var fist = Vector3.Transform(new Vector3(0f, _model.HandDepth(), 0f), forearm);
         var yawRad = -(_model.DrawnBodyYaw(yawDeg) + 90f) * MathF.PI / 180f;
         if (!_model.ArmsSwapped)
-            return Matrix4x4.CreateRotationY(yawRad + _model.SwayYaw) * Matrix4x4.CreateTranslation(fist);
+            return Anchor(Matrix4x4.CreateRotationY(yawRad + _model.SwayYaw), yawRad, fist);
 
         // The left hand is the one acting: the right hand's aim-following rotation, mirrored across the body
         var pitchRad = MathUtils.ToRadians(pitchDeg);
         var punchYaw = _model.Jab.PunchArmYaw(pitchRad, _model.GetPose(pitchDeg).TorsoPitch) + _model.SwayYaw;
-        return Matrix4x4.CreateRotationX(pitchRad * _model.Jab.PunchActivity())
-               * Matrix4x4.CreateRotationY(yawRad - punchYaw) * Matrix4x4.CreateTranslation(fist);
+        return Anchor(Matrix4x4.CreateRotationX(pitchRad * _model.Jab.PunchActivity())
+               * Matrix4x4.CreateRotationY(yawRad - punchYaw), yawRad, fist);
+    }
+
+    // A hand anchor: the body-space orientation at the fist. A dodge's flip turns the body over, so the orientation
+    // is turned with it (the flip, carried from the body's space into the world's by its yaw).
+    private Matrix4x4 Anchor(Matrix4x4 rotation, float yawRad, Vector3 fist)
+    {
+        if (_model.IsDodging && _model.DodgeFlips)
+            rotation = rotation * Matrix4x4.CreateRotationY(-yawRad)
+                       * DodgeMotion.SpinRotation(_model.DodgeProgress, _model.DodgeDirection) * Matrix4x4.CreateRotationY(yawRad);
+        return rotation * Matrix4x4.CreateTranslation(fist);
     }
 
     /// <summary>The body of <see cref="PlayerModel.GetHandAnchorMatrix"/>.</summary>
@@ -198,7 +211,7 @@ internal sealed class BodyPartMatrices
         // and the jab's swing for the length of the swing, then drops both as the arm settles.
         // (the left hand takes the jab while the arms are swapped, and the right hand just carries)
         if (_model.ArmsSwapped)
-            return Matrix4x4.CreateRotationY(yawRad + _model.SwayYaw) * Matrix4x4.CreateTranslation(fist);
+            return Anchor(Matrix4x4.CreateRotationY(yawRad + _model.SwayYaw), yawRad, fist);
         var punch = _model.Jab.PunchActivity();
         var rotation = Matrix4x4.CreateRotationX(pitchRad * punch)
                        * Matrix4x4.CreateRotationY(yawRad + _model.Jab.PunchArmYaw(pitchRad, _model.GetPose(pitchDeg).TorsoPitch) + _model.SwayYaw);
@@ -218,6 +231,6 @@ internal sealed class BodyPartMatrices
             rotation = Matrix4x4.CreateFromQuaternion(Quaternion.Slerp(LimbFrames.FrameOf(rotation), LimbFrames.FrameOf(wrist), blade.Stroke));
         }
 
-        return rotation * Matrix4x4.CreateTranslation(fist);
+        return Anchor(rotation, yawRad, fist);
     }
 }

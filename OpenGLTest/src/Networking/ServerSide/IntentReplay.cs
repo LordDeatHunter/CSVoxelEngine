@@ -5,6 +5,7 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Magic;
+using VoxelEngine.Player.Dodge;
 using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.WorkStations;
 
@@ -173,6 +174,8 @@ internal sealed class IntentReplay
                 return AttackFor(player, intent);
             case NetIntentKind.Cast:
                 return CastFor(player, intent);
+            case NetIntentKind.Dodge:
+                return DodgeFor(player, intent);
             case NetIntentKind.Hammer:
                 return HammerFor(player, intent);
             case NetIntentKind.StumpHit:
@@ -334,6 +337,24 @@ internal sealed class IntentReplay
             return false;
         // Other clients see the gesture once per cast, not on every delivery of a held channel
         if (!player.Casting.Continued) player.NoteAction(NetPlayerAction.Cast);
+        return true;
+    }
+
+    /// <summary>
+    /// Starts the player's dodge clock for the dodge its body just began: no blow lands on it until the clock runs
+    /// out. Refused while the last dodge has not rested (the clock's own cooldown), so a client cannot chain them into
+    /// a standing invulnerability; the stamina is the client's to pay. Other clients see the roll.
+    /// </summary>
+    private static bool DodgeFor(ServerPlayer player, in WorldIntent intent)
+    {
+        if (player.Flying || !player.Dodge.TryStart(intent.Dodge, stamina: null, free: true))
+            return false;
+        player.NoteAction(intent.Dodge switch
+        {
+            DodgeDirection.Left => NetPlayerAction.DodgeLeft,
+            DodgeDirection.Right => NetPlayerAction.DodgeRight,
+            _ => NetPlayerAction.DodgeBack,
+        });
         return true;
     }
 

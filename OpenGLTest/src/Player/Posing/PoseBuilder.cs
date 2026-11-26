@@ -130,9 +130,10 @@ internal sealed class PoseBuilder
         : new Pose(pose.LeftHip, pose.RightHip, pose.LeftKnee, pose.RightKnee, pose.RightShoulder, pose.LeftShoulder,
             pose.RightElbow, pose.LeftElbow, pose.TorsoPitch, pose.Bob);
 
-    // Flight, then swim, then the body mods, the jab, the throw, the cast and the use over the base pose
+    // Flight, then swim, then the body mods, the jab, the throw, the cast and the use over the base pose, and a
+    // dodge's tuck over them all
     private Pose Finish(in Pose basePose, float pitchDeg) =>
-        _model.ThrowArm.WithUse(CastMotion.Apply(_model.ThrowArm.WithThrow(_model.Jab.WithPunch(
+        DodgeMotion.Apply(_model.ThrowArm.WithUse(CastMotion.Apply(_model.ThrowArm.WithThrow(_model.Jab.WithPunch(
             SecondaryMotion.ApplyMods(_model.Swim.ApplySwim(_model.Flight.Apply(_model.Bow.Apply(basePose))),
-                _model.Secondary.ComputeMods()), pitchDeg)), _model.CastProgress));
+                _model.Secondary.ComputeMods()), pitchDeg)), _model.CastProgress)), _model.DodgeProgress, _model.DodgeDirection);
 }

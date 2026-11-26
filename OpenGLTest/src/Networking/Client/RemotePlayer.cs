@@ -4,6 +4,7 @@ using VoxelEngine.Audio;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
+using VoxelEngine.Player.Dodge;
 
 namespace VoxelEngine.Networking.Client;
 
@@ -113,7 +114,8 @@ public sealed class RemotePlayer
     public static string? SoundOf(NetPlayerAction action) => action switch
     {
         NetPlayerAction.Slice or NetPlayerAction.SliceReturn or NetPlayerAction.SwordCut or NetPlayerAction.SwordBackCut
-            or NetPlayerAction.SwordChop or NetPlayerAction.SwordHeavy => SfxLibrary.SwooshGroup,
+            or NetPlayerAction.SwordChop or NetPlayerAction.SwordHeavy
+            or NetPlayerAction.DodgeLeft or NetPlayerAction.DodgeRight or NetPlayerAction.DodgeBack => SfxLibrary.SwooshGroup,
         NetPlayerAction.Cast => SfxLibrary.SpellCastGroup,
         _ => null,
     };
@@ -132,6 +134,9 @@ public sealed class RemotePlayer
             case NetPlayerAction.Throw: Model.ReleaseThrow(1f); break;
             case NetPlayerAction.ThrowOffhand: Model.ReleaseThrow(1f, offhand: true); break;
             case NetPlayerAction.PunchOffhand: Model.Punch(0f, offhand: true); break;
+            case NetPlayerAction.DodgeLeft: Model.StartDodge(DodgeDirection.Left); break;
+            case NetPlayerAction.DodgeRight: Model.StartDodge(DodgeDirection.Right); break;
+            case NetPlayerAction.DodgeBack: Model.StartDodge(DodgeDirection.Back); break;
             case NetPlayerAction.Cast:
                 Model.Cast();
                 _castPending = true;

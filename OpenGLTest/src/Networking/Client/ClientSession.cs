@@ -62,6 +62,8 @@ internal sealed class ClientSession
     // intent sent while it does
     private bool netDead;
     private float netRespawnTimer;
+    // The local camera's dodge count the server has been told up to (PlayerDodge.Count)
+    private int netDodgesSent;
     // The client's death screen: it asks the server to respawn only once the player chooses to
     private readonly RespawnPrompt respawnPrompt = new();
 
@@ -212,6 +214,14 @@ internal sealed class ClientSession
         var w = ActiveWorld!;
         clientStreamer?.Update(w.Camera.Position, deltaTime);
         clientLodStreamer?.Update(w.Camera.Position, deltaTime);
+        // A dodge the body just started is told at once, so the server's own clock (which is what lets blows miss)
+        // starts with as little lag as the link allows
+        var dodge = w.Camera.Dodge;
+        if (dodge.Count != netDodgesSent)
+        {
+            netDodgesSent = dodge.Count;
+            SendWorldIntent(WorldIntent.Dodging(w.Camera.Position, w.Camera.LastAimDirection, dodge.Direction));
+        }
         netStateTimer += deltaTime;
         if (netStateTimer >= NetworkConfig.NetPlayerStateSeconds)
         {

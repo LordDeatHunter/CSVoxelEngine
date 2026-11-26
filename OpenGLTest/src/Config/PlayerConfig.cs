@@ -26,6 +26,10 @@ public static class PlayerConfig
     public const float StrafeTiltDegrees = 1.5f;
     // How fast the tilt eases in and back to level (MathUtils.Damp rate, per second)
     public const float StrafeTiltEaseRate = 8f;
+    // A dodge's view (DodgeRules): the degrees the view leans into a side roll at its middle, and the
+    // blocks the eye sinks with the tuck. Both are back at nothing when the dodge ends.
+    public const float DodgeViewRollDegrees = 9f;
+    public const float DodgeViewDipBlocks = 0.3f;
     // Hit-stop: a punch or slice that connects holds the swing (and the punch pinch) at its impact
     // pose for a beat, a light swing for HitStopSeconds and the heaviest punch for
     // HitStopHeavySeconds, never past HitStopMaxSeconds. Cosmetic only: the world, the mobs, their

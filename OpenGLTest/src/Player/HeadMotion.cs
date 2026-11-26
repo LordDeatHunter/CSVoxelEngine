@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using VoxelEngine.Juice;
+using VoxelEngine.Player.Dodge;
 using VoxelEngine.UI;
 
 namespace VoxelEngine.Player;
@@ -124,13 +125,18 @@ internal sealed class HeadMotion
         var height = MathUtils.Lerp(WalkBobHeight, RunBobHeight, _runBlend);
         var bobStrafe = MathUtils.Lerp(WalkBobStrafe, RunBobStrafe, _runBlend);
         var death = MathUtils.EaseInCubic(_deathProgress);
+        // A dodge in progress leans the view into a side roll and sinks the eye with the tuck
+        var dodge = _owner.Dodge;
+        var dodging = dodge.IsActive && !_owner.IsFlying;
         _bobHeight = MathF.Sin(_bobPhase * 2f) * height * _bobBlend
                      - MathUtils.Clamp(_landDip.Value, -4f, 12f) * LandDipScale
-                     - SneakEyeDrop * _sneakBlend - DeathDropBlocks * death;
+                     - SneakEyeDrop * _sneakBlend - DeathDropBlocks * death
+                     - (dodging ? DodgeRules.ViewDip(dodge.Progress) : 0f);
         _bobStrafe = MathF.Cos(_bobPhase) * bobStrafe * _bobBlend;
         StrafeTiltRoll = StrafeTilt.Step(StrafeTiltRoll,
             StrafeTilt.TargetRadians(strafe, _owner.IsFlying, dead: _deathProgress > 0f), deltaTime);
         _roll = MathF.Sin(_bobPhase) * RunRoll * _runBlend * _bobBlend
-                + MathUtils.Clamp(_kickRoll.Value, -0.12f, 0.12f) + DeathRollRadians * death + StrafeTiltRoll;
+                + MathUtils.Clamp(_kickRoll.Value, -0.12f, 0.12f) + DeathRollRadians * death + StrafeTiltRoll
+                + (dodging ? DodgeRules.ViewRoll(dodge.Direction, dodge.Progress) : 0f);
     }
 }

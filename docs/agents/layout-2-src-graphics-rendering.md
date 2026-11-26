@@ -432,6 +432,10 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         GuardState.cs          # lowered, raising, up, spent
         GuardRules.cs          # what guards (shield first, else the main hand), which hit kinds it turns, the front cone
         LocalGuard.cs          # the local player's guard: begin/end from the input, each block's sound, sparks and wear
+      Dodge/                   # the dodge (a sprinting jump to a side or back), namespace VoxelEngine.Player.Dodge
+        PlayerDodge.cs         # GL-free dodge clock: start (paid), active (no blow lands), rest before the next
+        DodgeDirection.cs      # left, right, back
+        DodgeRules.cs          # which held keys make a jump a dodge, its heading and speed curve, the view's lean and dip
       SavedPlayerPools.cs      # restores a saved player's inventory, then sizes the mana for its known parts, then
                                #   health and mana (singleplayer and a server's players share the order)
       PlayerModel.cs           # blocky Minecraft-like player model with two-segment limbs: the state owner and facade
@@ -441,6 +445,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ArmSolver.cs           # the two-bone arm math: hand offset for a shoulder pitch and elbow, and the joints that reach an offset
         BowPose.cs             # a bow's two-handed draw: item arm out, string arm to the cheek, side-on torso, the release snap (UsePose.Bow)
         CastMotion.cs          # the staff cast's gesture as pure functions of the cast clock: raise, thrust, recoil, return
+        DodgeMotion.cs         # the dodge's tuck and whole-body flip as pure functions of the dodge clock
       BladeSwingFrame.cs     # what the right arm, the body and the held blade do on one frame of a blade swing (a slice
                                #   or a sword swing): the one struct the body code reads of either
         BodyPartMatrices.cs    # the world matrices of the body parts and the held item's hand anchor (GetPartMatrix/GetHandAnchorMatrix bodies)

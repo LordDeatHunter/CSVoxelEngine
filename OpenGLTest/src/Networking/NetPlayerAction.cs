@@ -24,4 +24,10 @@ public enum NetPlayerAction : byte
     PunchOffhand = 10,
     /// <summary>A sword's charged heavy blow coming down (protocol 88).</summary>
     SwordHeavy = 11,
+    /// <summary>A dodge: a roll to the left (protocol 92, like the two after it).</summary>
+    DodgeLeft = 12,
+    /// <summary>A roll to the right.</summary>
+    DodgeRight = 13,
+    /// <summary>A flip back.</summary>
+    DodgeBack = 14,
 }

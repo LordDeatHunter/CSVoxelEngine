@@ -65,7 +65,9 @@ internal sealed class ArmOverlays
 
         // Jumping: arms out to the sides. A carried item keeps the right arm nearer the front.
         // (the right slot is the left arm while the arms are swapped, which carries no main-hand item)
-        var air = _model.AirBlend * (1f - _model.SwimBlend) * (right != _model.ArmsSwapped ? 1f - 0.6f * _model.HoldBlend : 1f);
+        // (a dodge's tuck hugs them in instead)
+        var air = _model.AirBlend * (1f - _model.SwimBlend) * (right != _model.ArmsSwapped ? 1f - 0.6f * _model.HoldBlend : 1f)
+                  * (1f - DodgeMotion.Tuck(_model.DodgeProgress));
         if (air > 0.001f)
         {
             var rise = MathUtils.Clamp01(_model.AirVelocity / 11f);

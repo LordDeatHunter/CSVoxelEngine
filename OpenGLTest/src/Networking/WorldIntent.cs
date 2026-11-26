@@ -1,5 +1,6 @@
 using System.Numerics;
 using VoxelEngine.Player;
+using VoxelEngine.Player.Dodge;
 
 namespace VoxelEngine.Networking;
 
@@ -57,6 +58,11 @@ public enum NetIntentKind : byte
     /// (0 clears the pick), the smeltery the one holding the cell the intent names. The server judges an empty hand and
     /// its own ray on the cell. Edits no cell.</summary>
     SelectMetal = 13,
+
+    /// <summary>The player's body just started a dodge (<see cref="Player.Dodge.PlayerDodge"/>) toward
+    /// <see cref="WorldIntent.Dodge"/>: the server starts that player's own dodge clock, through which no blow lands
+    /// on them, at its own pace (its cooldown), and shows the others the roll. Edits no cell (protocol 92).</summary>
+    Dodge = 14,
 }
 
 /// <summary>Which left-click attack an <see cref="NetIntentKind.Attack"/> intent carries (see
@@ -98,6 +104,7 @@ public enum NetAttackKind : byte
 /// <item><see cref="NetIntentKind.Waystone"/>: the destination waystone's cell.</item>
 /// <item><see cref="NetIntentKind.Forge"/>: the anvil's cell and the forge recipe's result id (<see cref="Recipe"/>).</item>
 /// <item><see cref="NetIntentKind.SelectMetal"/>: a smeltery cell and the picked molten material (<see cref="Material"/>).</item>
+/// <item><see cref="NetIntentKind.Dodge"/>: the dodge's direction (<see cref="Dodge"/>).</item>
 /// </list>
 /// GL-free and content-free.
 /// </summary>
@@ -116,7 +123,8 @@ public readonly record struct WorldIntent(
     NetAttackKind Attack = NetAttackKind.Punch,
     int Slot = 0,
     ushort Recipe = 0,
-    byte Material = 0)
+    byte Material = 0,
+    DodgeDirection Dodge = DodgeDirection.Left)
 {
     /// <summary>The cell the intent names, as a floored world position.</summary>
     public Vector3 Cell => new(X, Y, Z);
@@ -179,6 +187,9 @@ public readonly record struct WorldIntent(
 
     public static WorldIntent Forge(Vector3 eye, Vector3 direction, Vector3 cell, ushort resultId) =>
         new(NetIntentKind.Forge, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true, Recipe: resultId);
+
+    public static WorldIntent Dodging(Vector3 eye, Vector3 direction, DodgeDirection dodge) =>
+        new(NetIntentKind.Dodge, eye, direction, Dodge: dodge);
 
     public static WorldIntent SelectMetal(Vector3 eye, Vector3 direction, Vector3 cell, byte materialId) =>
         new(NetIntentKind.SelectMetal, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true,

@@ -386,8 +386,10 @@ public static class NetFraming
     /// 90: the sandworm's ridge phase (<see cref="Entities.Sandworms.SandwormPhase.Ridge"/>) in its entry's phase field; an
     /// older client would show it as the thump.
     /// 91: the goblin chieftain (<see cref="NetEntityKind.GoblinChieftain"/>) in <see cref="NetMessage.EntityList"/>; an
-    /// older client would not draw it.</summary>
-    public const int ProtocolVersion = 91;
+    /// older client would not draw it.
+    /// 92: the dodge: <see cref="NetIntentKind.Dodge"/> and the three dodge <see cref="NetPlayerAction"/>s; an older
+    /// server would drop the client for the unknown intent.</summary>
+    public const int ProtocolVersion = 92;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;
