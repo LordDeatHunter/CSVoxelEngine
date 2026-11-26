@@ -5,6 +5,6 @@
   "pos": [-6, -4],
   "parents": ["primitive_tools"],
   "requirements": [
-    { "type": "break", "block": "stone", "count": 16 }
+    { "type": "break", "block": "stone", "count": 4 }
   ]
 }
