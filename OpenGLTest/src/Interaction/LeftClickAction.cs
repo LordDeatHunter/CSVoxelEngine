@@ -677,7 +677,7 @@ internal sealed class LeftClickAction
     /// Runs the split swing started by <see cref="UpdateStumpHit"/> to its blow, whether or not the button is still held:
     /// when the axe comes down the log splits (in singleplayer; a connected client sends the blow as a
     /// <see cref="NetIntentKind.StumpHit"/> and the server splits it), wood chips burst from the stump, the view kicks, and
-    /// the lumber thrown out is the server's drops. A log already gone by then (lifted off, split by someone else) is just
+    /// the planks thrown out are the server's drops. A log already gone by then (lifted off, split by someone else) is just
     /// a swing at the stump.
     /// </summary>
     private void UpdateSplit(float deltaTime)

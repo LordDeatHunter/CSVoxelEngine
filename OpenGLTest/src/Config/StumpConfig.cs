@@ -31,10 +31,10 @@ public static class StumpConfig
     /// <summary>Shortest gap between two wobble-starting blows, in seconds, so a held button wobbles in rhythm.</summary>
     public const float HitGapSeconds = 0.4f;
 
-    /// <summary>Sideways speed (blocks per second, at most half of it each way) the lumber of a split log is thrown out at.</summary>
+    /// <summary>Sideways speed (blocks per second, at most half of it each way) the planks of a split log are thrown out at.</summary>
     public const float SplitScatter = 3f;
 
-    /// <summary>Upward speed the lumber of a split log is thrown out at.</summary>
+    /// <summary>Upward speed the planks of a split log are thrown out at.</summary>
     public const float SplitLift = 2.5f;
 
     /// <summary>Axe blows a log takes to split on a stump unless its block says otherwise (a hollow log takes half).</summary>

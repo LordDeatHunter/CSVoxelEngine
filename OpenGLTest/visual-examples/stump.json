@@ -9,8 +9,8 @@
   // second right-click (log_taken: the stump bare again). Then the log goes back on and an axe splits it in four slow
   // overhead swings (axe_swing, 0.5 s in; the swing only advances while a `mine` step holds the click, as the real
   // game's per-frame input does): the log opens a little more with each (split_1..3), and the last bursts it into
-  // wood chips and sixteen lumber on the ground (split_after). Last a hollow oak log goes on and splits in two
-  // swings (hollow_placed, hollow_1) into eight lumber (hollow_after).
+  // wood chips and sixteen planks on the ground (split_after). Last a hollow oak log goes on and splits in two
+  // swings (hollow_placed, hollow_1) into eight planks (hollow_after).
   "steps": [
     { "op": "fly" },
     { "op": "teleport", "pos": [-82.5, 14.5, -1.5], "yaw": 0, "pitch": 0 },

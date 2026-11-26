@@ -1,0 +1,9 @@
+{
+  "result": "item/bronze_handsaw",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/bronze_saw_blade", "count": 1 },
+    { "item": "item/branch", "count": 1 },
+    { "item": "item/vine", "count": 2 }
+  ]
+}

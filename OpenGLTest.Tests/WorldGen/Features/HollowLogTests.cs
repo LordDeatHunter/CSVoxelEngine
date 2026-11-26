@@ -21,7 +21,7 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 /// The hollow fallen logs as content, checked against the data that names them: every biome whose
 /// tree species declares a fallen log lays a hollow block that mines in half the time of that
 /// species' placed log under the same tool gate, wears its bark outside, drops and is picked as itself,
-/// stands on a stump and splits there in half the blows into half the lumber, and is a shell whose hole runs open along the facing's
+/// stands on a stump and splits there in half the blows into half the planks, and is a shell whose hole runs open along the facing's
 /// axis while its walls hold a body up.
 /// </summary>
 public sealed class HollowLogTests
@@ -146,7 +146,7 @@ public sealed class HollowLogTests
     }
 
     [Fact]
-    public void AHollowLogStandsOnAStumpAndSplitsInHalfTheBlowsIntoHalfTheLumber()
+    public void AHollowLogStandsOnAStumpAndSplitsInHalfTheBlowsIntoHalfThePlanks()
     {
         foreach (var (hollow, species) in Pairs())
         {

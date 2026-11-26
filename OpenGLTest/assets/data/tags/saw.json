@@ -1,0 +1,4 @@
+{
+  // Saws: the tool a sawing recipe names in its "tool" (recipes/plank.json); a craft wears it by one durability.
+  "items": ["item/bronze_handsaw"]
+}

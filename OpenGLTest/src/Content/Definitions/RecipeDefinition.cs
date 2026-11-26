@@ -12,6 +12,12 @@ public sealed class RecipeDefinition
     /// <summary>What one craft consumes.</summary>
     public IngredientDefinition[]? Ingredients { get; set; }
 
+    /// <summary>
+    /// Tag of the tool the craft is worked with, e.g. <c>saw</c>: the crafter must carry a member, which loses one
+    /// durability per craft instead of being consumed. Null for a recipe that needs no tool.
+    /// </summary>
+    public string? Tool { get; set; }
+
     public sealed class IngredientDefinition
     {
         /// <summary>Ingredient id, e.g. <c>item/flint</c>. Mutually exclusive with <see cref="Tag"/>.</summary>

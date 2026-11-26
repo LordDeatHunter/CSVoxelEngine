@@ -5,6 +5,7 @@ using System.Linq;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Data;
+using VoxelEngine.Items;
 
 namespace VoxelEngine.Content.Recipes;
 
@@ -348,6 +349,23 @@ internal static class RecipeLoader
         if (ingredients.Count == 0)
             throw new InvalidOperationException($"Recipe '{path}' has no ingredients.");
 
-        return new CraftingRecipe(name, resultId, resultCount, ingredients.ToArray());
+        var toolIds = CompileTool(definition.Tool, path);
+        return new CraftingRecipe(name, resultId, resultCount, ingredients.ToArray(), definition.Tool, toolIds);
+    }
+
+    /// <summary>
+    /// The members of a recipe's <c>tool</c> tag, or null without one. Every member must be a durable tool item: the
+    /// craft spends its durability rather than the item, so a member without durability would work it forever.
+    /// </summary>
+    private static ushort[]? CompileTool(string? tag, string path)
+    {
+        if (tag == null) return null;
+        if (!ContentRegistry.Tags.TryGetValue(tag, out var members) || members.Count == 0)
+            throw new InvalidOperationException($"Recipe '{path}' names tool tag '{tag}', which has no loaded members.");
+        foreach (var id in members)
+            if (ItemRegistry.TryGet(id) is not { MaxDurability: > 0 })
+                throw new InvalidOperationException(
+                    $"Recipe '{path}' names tool tag '{tag}', whose member {id} is not an item with durability.");
+        return members.OrderBy(id => id).ToArray();
     }
 }

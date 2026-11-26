@@ -76,20 +76,20 @@ public sealed class CraftingTests
     }
 
     [Fact]
-    public void LumberCraftsIntoPlanksOnlyWithAFullBundle()
+    public void PlanksCraftIntoAPlanksBlockOnlyWithAFullBundle()
     {
         var inventory = Inventory.Empty();
-        var lumber = ContentRegistry.RequireItem("lumber").Id;
+        var plank = ContentRegistry.RequireItem("plank").Id;
         var planks = ContentRegistry.RequireBlock("oak_planks").Id;
-        var recipe = ContentRegistry.RecipeByName("oak_planks_from_lumber")!;
+        var recipe = ContentRegistry.RecipeByName("oak_planks_from_plank")!;
 
         var before = inventory.CountFor(planks);
-        Assert.True(inventory.Add(lumber, 7));
+        Assert.True(inventory.Add(plank, 7));
         Assert.False(inventory.TryCraft(recipe));
 
-        Assert.True(inventory.Add(lumber));
+        Assert.True(inventory.Add(plank));
         Assert.True(inventory.TryCraft(recipe));
-        Assert.Equal(0, inventory.CountFor(lumber));
+        Assert.Equal(0, inventory.CountFor(plank));
         Assert.Equal(before + recipe.ResultCount, inventory.CountFor(planks));
     }
 

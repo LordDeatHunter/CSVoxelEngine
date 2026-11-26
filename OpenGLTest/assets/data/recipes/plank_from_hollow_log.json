@@ -1,0 +1,9 @@
+{
+  // Sawing a hollow log: half a whole log's planks, as its stump split gives (loot/hollow_log_split.json)
+  "result": "item/plank",
+  "count": 8,
+  "tool": "saw",
+  "ingredients": [
+    { "tag": "hollow_log", "count": 1 }
+  ]
+}

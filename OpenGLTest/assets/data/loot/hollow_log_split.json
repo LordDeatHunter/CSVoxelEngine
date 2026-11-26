@@ -1,10 +1,10 @@
 {
-  // What an axe splits a hollow log into on a stump: half of a whole log's lumber and bark
+  // What an axe splits a hollow log into on a stump: half of a whole log's planks and bark
   "pools": [
     {
       "rolls": 1,
       "entries": [
-        { "item": "item/lumber", "count": 8 }
+        { "item": "item/plank", "count": 8 }
       ]
     },
     {

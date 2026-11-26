@@ -1,0 +1,11 @@
+{
+  // Bronze Handsaw: a cast bronze blade (recipes/cast/bronze_saw_blade.json) riveted to a wooden grip. A saw (tags/saw.json)
+  // works the sawing recipes (recipes/plank.json, plank_from_hollow_log.json), cutting a log into planks anywhere
+  // instead of splitting it on a stump; each craft spends one durability. The sprite is placeholder art
+  // (tools/generate-handsaw-sprites.py, USER_TODO.md).
+  "name": "Bronze Handsaw",
+  "texture": "assets/textures/items/bronze_handsaw.png",
+  "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.3 },
+  "durability": 128,
+  "entityDamage": 2
+}

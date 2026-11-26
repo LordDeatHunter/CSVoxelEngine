@@ -17,7 +17,7 @@
   "requiresTool": true,
   "tools": { "axe": 1 },
   "sfx": "hit_wood",
-  // It drops itself, can be stood on a stump like a log and splits there into half the lumber in half the blows
+  // It drops itself, can be stood on a stump like a log and splits there into half the planks in half the blows
   "stumpLog": { "split": "hollow_log_split", "hits": 2 },
   // A partial block must not darken the floor around it the way a full cube would
   "castsAO": false,

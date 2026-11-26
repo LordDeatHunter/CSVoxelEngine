@@ -24,9 +24,9 @@ public sealed class MoldTests
 
     private static readonly string[] All =
     [
-        "mold_pickaxe", "mold_axe", "mold_ingot", "mold_sword", "mold_ring", "mold_dagger", "mold_hammer",
+        "mold_pickaxe", "mold_axe", "mold_ingot", "mold_sword", "mold_ring", "mold_dagger", "mold_hammer", "mold_saw",
         "fired_mold_pickaxe", "fired_mold_axe", "fired_mold_ingot", "fired_mold_sword",
-        "fired_mold_ring", "fired_mold_dagger", "fired_mold_hammer",
+        "fired_mold_ring", "fired_mold_dagger", "fired_mold_hammer", "fired_mold_saw",
     ];
 
     private static readonly (string Raw, string Fired)[] Pairs =
@@ -38,6 +38,7 @@ public sealed class MoldTests
         ("mold_ring", "fired_mold_ring"),
         ("mold_dagger", "fired_mold_dagger"),
         ("mold_hammer", "fired_mold_hammer"),
+        ("mold_saw", "fired_mold_saw"),
     ];
 
     public static IEnumerable<object[]> AllMolds => All.Select(name => new object[] { name });

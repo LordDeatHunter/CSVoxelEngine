@@ -23,6 +23,7 @@ internal static class InventoryCrafting
         Func<int, CraftingRecipe.Ingredient, ushort>? pickMember)
     {
         if (batch < 1) return false;
+        if (recipe.NeedsTool && ToolFor(inventory, recipe, batch) == 0) return false;
         for (var i = 0; i < recipe.Ingredients.Length; i++)
         {
             var ingredient = recipe.Ingredients[i];
@@ -46,6 +47,9 @@ internal static class InventoryCrafting
         Func<int, CraftingRecipe.Ingredient, ushort>? pickMember)
     {
         if (!CanCraftBatch(inventory, recipe, batch, pickMember)) return false;
+        // The tool works every craft of the batch and loses one durability for each, breaking on the last it had
+        if (recipe.NeedsTool)
+            inventory.DamageTool(ToolFor(inventory, recipe, batch), batch);
         for (var i = 0; i < recipe.Ingredients.Length; i++)
         {
             var ingredient = recipe.Ingredients[i];
@@ -68,6 +72,36 @@ internal static class InventoryCrafting
             else RemoveUnits(inventory, ingredient.Id, need);
         }
         return inventory.Add(recipe.ResultId, recipe.ResultCount * batch);
+    }
+
+    /// <summary>
+    /// The tool instance that works <paramref name="batch"/> crafts of a recipe needing one: a carried member of its tool
+    /// tag with at least that much durability left, the most worn such one first so a fresh tool waits for the old one to
+    /// break. 0 when none can.
+    /// </summary>
+    internal static int ToolFor(Inventory inventory, CraftingRecipe recipe, int batch)
+    {
+        var best = 0;
+        var bestLeft = int.MaxValue;
+        foreach (var tool in inventory.Tools)
+        {
+            if (Array.IndexOf(recipe.ToolIds, tool.DefinitionId) < 0 || !tool.UsesDurability) continue;
+            var left = tool.Get<DurabilityComponent>().UsesLeft;
+            if (left < batch || left >= bestLeft) continue;
+            best = tool.InstanceId;
+            bestLeft = left;
+        }
+        return best;
+    }
+
+    /// <summary>The most durability any one carried tool of the recipe's tool tag has left: the largest batch it can work.</summary>
+    internal static int MostToolUsesLeft(Inventory inventory, CraftingRecipe recipe)
+    {
+        var most = 0;
+        foreach (var tool in inventory.Tools)
+            if (Array.IndexOf(recipe.ToolIds, tool.DefinitionId) >= 0 && tool.UsesDurability)
+                most = Math.Max(most, tool.Get<DurabilityComponent>().UsesLeft);
+        return most;
     }
 
     private static int AvailableFor(Inventory inventory, CraftingRecipe.Ingredient ingredient)

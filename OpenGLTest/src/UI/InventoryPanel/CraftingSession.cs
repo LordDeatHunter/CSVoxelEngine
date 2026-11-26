@@ -152,6 +152,9 @@ public sealed class CraftingSession
                 available += inventory.CountFor(id);
             max = Math.Min(max, available / Math.Max(1, ingredient.Count));
         }
+        // One tool works the whole batch, so the batch is capped by the most durability any one carries
+        if (Recipe.NeedsTool)
+            max = Math.Min(max, InventoryCrafting.MostToolUsesLeft(inventory, Recipe));
         var category = Inventory.CategoryOf(Recipe.ResultId);
         if (category.HasValue)
         {
@@ -168,6 +171,7 @@ public sealed class CraftingSession
     public bool IsReady(Inventory inventory)
     {
         if (Recipe == null || Batch < 1) return false;
+        if (Recipe.NeedsTool && InventoryCrafting.ToolFor(inventory, Recipe, Batch) == 0) return false;
         for (var i = 0; i < Recipe.Ingredients.Length; i++)
         {
             if (FedAt(i).Count < NeedAt(i)) return false;

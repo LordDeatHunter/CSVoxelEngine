@@ -1,0 +1,4 @@
+{
+  // The hollow logs, which split into half a log's planks (stumpLog.split), so a saw cuts them into half too.
+  "items": ["block/hollow_oak_log", "block/hollow_spruce_log", "block/hollow_stone_pine_log"]
+}

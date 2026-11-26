@@ -98,7 +98,7 @@ trailing commas.
 | `wood.tipHardness` | 0.25 | the share of `hardness` the thinnest (1 px) wood keeps, 0..1, rising linearly to the full `hardness` at a full cube (`BlockType.TipHardness`, read by `Mining.HardnessOf`). Player-placed tree wood is a full detached cube and therefore as hard as a trunk |
 | `wood.handMaxThickness` | none | the highest thickness code (0..15) at which the block ignores `requiresTool`/`tools` and mines bare-handed (`BlockType.HandMaxThickness`, read by `Mining.CanMine`/`HitDamage` with the cell's state byte; callers with no state assume a full cube). The logs set 6, the same cells that drop sticks, so a baby tree or thin branch is punchable and its whole limb falls and drops only sticks |
 | `wood.stump` | none | `tree_wood` only: the stump block (one with `stump: true`) a natural trunk of this wood leaves at its root when its lowest log is broken (`BlockType.StumpId`, resolved by `BlockLinkResolver`; see `### Trees`) |
-| `wood.split` | none | `tree_wood` only: the loot table (`loot/log_split.json`: sixteen lumber) a log of this wood splits into when an axe splits it on a stump (`BlockType.SplitLoot`, `StumpInteraction`); without it the log only wobbles |
+| `wood.split` | none | `tree_wood` only: the loot table (`loot/log_split.json`: sixteen planks) a log of this wood splits into when an axe splits it on a stump (`BlockType.SplitLoot`, `StumpInteraction`); without it the log only wobbles |
 | `wood.splitHits` | 4 | `tree_wood` only: axe blows that split a log of this wood on a stump (`BlockType.SplitHits`, `StumpConfig.DefaultSplitHits`) |
 | `stumpLog` | none | `{"split": loot table, "hits": n}`: lets a block that is not tree wood (a hollow log) stand on a stump like a log, split by an axe into that table in `hits` blows (`BlockType.StandsOnStump`; the model block is drawn upright, its Z axis up) |
 | `stump` | false | the block is a tree stump (`BlockType.IsStump`): what a felled trunk leaves at its root, named by a log's `wood.stump`; `hasItem: false`, loot drops its log |
@@ -241,7 +241,7 @@ generic one.
 ### Building blocks
 
 Plain construction pieces built from the schema above. `oak_planks` is the first building wood:
-made from lumber (`recipes/oak_planks_from_lumber.json`), a plain `cube_all` block with `sfx: hit_wood`
+made from planks (`recipes/oak_planks_from_plank.json`), a plain `cube_all` block with `sfx: hit_wood`
 that is mined by hand. Its tile is hand-authored and is what the wooden pieces below crop their faces from.
 `visual-examples/planks.json` (`VOXEL_TIME=147`) builds and shoots them.
 

@@ -5,12 +5,15 @@ namespace VoxelEngine.Content.Recipes;
 /// <summary>One compiled crafting recipe: what it makes and what one craft consumes.</summary>
 public sealed class CraftingRecipe
 {
-    public CraftingRecipe(string name, ushort resultId, int resultCount, Ingredient[] ingredients)
+    public CraftingRecipe(string name, ushort resultId, int resultCount, Ingredient[] ingredients,
+        string? toolTag = null, ushort[]? toolIds = null)
     {
         Name = name;
         ResultId = resultId;
         ResultCount = resultCount;
         Ingredients = ingredients;
+        ToolTag = toolTag;
+        ToolIds = toolIds ?? [];
     }
 
     /// <summary>Recipe file name, for error messages.</summary>
@@ -24,6 +27,16 @@ public sealed class CraftingRecipe
 
     /// <summary>What one craft consumes.</summary>
     public Ingredient[] Ingredients { get; }
+
+    /// <summary>Tag of the tool the craft is worked with (a saw), or null when it needs none. The tool is not
+    /// consumed: each craft spends one of its durability (the inventory's crafting rules).</summary>
+    public string? ToolTag { get; }
+
+    /// <summary>Every tool id that works the craft: <see cref="ToolTag"/>'s members, empty without one.</summary>
+    public ushort[] ToolIds { get; }
+
+    /// <summary>Whether the craft needs a tool from <see cref="ToolTag"/>.</summary>
+    public bool NeedsTool => ToolTag != null;
 
     /// <summary>
     /// One consumed ingredient: either a single id (<see cref="IsTag"/> false) or a named tag

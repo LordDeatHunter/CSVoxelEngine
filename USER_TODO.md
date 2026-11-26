@@ -10,7 +10,7 @@
 
 - [ ] **Arid strata** — `blocks/red_sandstone.png` and `blocks/ochre_clay.png` are generated 32x32 opaque stand-ins. Replace with hand-drawn rust and warm ochre stone tiles; keep seamless cube faces, opaque pixels and distinct band colors.
 
-- [ ] **Lumber** — `items/lumber.png` is a generated stack of boards (`tools/generate-lumber-sprite.py`); replace with hand-drawn art and delete the generator.
+- [ ] **Plank** — `items/plank.png` is a generated stack of boards (`tools/generate-plank-sprite.py`); replace with hand-drawn art and delete the generator.
 - [ ] **Stumps** — `blocks/<species>_stump.json` reuse each log's side and end tiles on `models/block/stump.json`; give them their own cut-wood tile if the ring should differ from a log's end.
 - [ ] **Jungle** — `blocks/jungle_mud.png` is the dirt tile darkened (generated once in PowerShell; no generator to remove), and `jungle_log`, `jungle_leaves`, `jungle_stump` and the distinct `jungle_giant_*` blocks reuse the oak log/leaf tiles; give them their own jungle art (a mossy mud, a darker bark, broad glossy leaves). Keep `jungle_mud.png` 32x32.
 - [ ] **Javelin model** — `models/item/javelin.bbmodel` (the first 3D item, built in Blockbench over MCP: nine cubes, a generated 32x32 skin embedded). Reshape the blocky stone head and repaint the skin; keep it upright (tip +Y), centered on the origin, cubes unrotated.
@@ -91,6 +91,7 @@ body wears.
   with a metal rim and boss, 7 colors each). Keep the face pointing at the viewer (the held display shows it head-on
   while guarding), then delete the generator.
 - [ ] **Flint and steel** — `flint_and_steel.png` and `iron_striker.png` (`tools/generate-flint-and-steel-sprite.py`: a C-shaped striker over a flint chip, 9 colors, and the striker alone). Replace with hand-drawn art and delete the generator.
+- [ ] **Bronze handsaw** — `bronze_handsaw.png`, `bronze_saw_blade.png` and the blade's silhouette `mold_saw.png` (`tools/generate-handsaw-sprites.py`: a toothed bronze blade on a wooden loop grip, 5-9 colors). Keep `mold_saw.png` a black silhouette of the blade and re-run `tools/generate-mold-models.ps1` after changing it, then delete the generator.
 - [ ] **Bow** — `bow.png`. No shot yet; the two-handed draw pose (`UsePose.Bow`) already uses the
   held sprite.
 

@@ -1,11 +1,11 @@
 {
-  // What an axe splits a log into on a stump: sixteen lumber (eight of which craft a plank) and its bark, the
+  // What an axe splits a log into on a stump: sixteen planks (eight of which craft an oak planks block) and its bark, the
   // tanning vat's tannin
   "pools": [
     {
       "rolls": 1,
       "entries": [
-        { "item": "item/lumber", "count": 16 }
+        { "item": "item/plank", "count": 16 }
       ]
     },
     {

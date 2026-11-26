@@ -1,0 +1,9 @@
+{
+  // Sawing: a saw cuts a log into the planks an axe splits it into on a stump (loot/log_split.json), without the bark
+  "result": "item/plank",
+  "count": 16,
+  "tool": "saw",
+  "ingredients": [
+    { "tag": "log", "count": 1 }
+  ]
+}

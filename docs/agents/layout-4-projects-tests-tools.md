@@ -283,7 +283,7 @@ tools/                                # asset generators: models, animation clip
 
   generate-skeleton-king-model.py     # deterministic skeleton_king .bbmodel (crowned rig with its club, clips) and palette
                                       #   skin, on the hell and skeleton scripts' machinery; listed in USER_TODO.md; --check
-  generate-mold-models.ps1            # the fourteen cast molds' block models under assets/models/block/, from their sprites' alpha silhouettes
+  generate-mold-models.ps1            # the sixteen cast molds' block models under assets/models/block/, from their sprites' alpha silhouettes
   generate-sandworm-model.py          # deterministic sandworm .bbmodel, skin and fang sprite (placeholder art); --check
   generate-spell-sfx.py               # deterministic placeholder spell sounds (spell_cast/impact/fizzle.wav), --check
   generate-crawler-item-sprites.py    # deterministic placeholder sprites of the crawlers' drops (spider silk, scorpion
@@ -308,7 +308,10 @@ tools/                                # asset generators: models, animation clip
   paint-fire-mob-skins.py             # repaints the skins embedded in fire_salamander.bbmodel and fire_wisp.bbmodel in place (placeholder art, colored from each texel's place on the model); --check
   generate-sea-plant-textures.py      # deterministic placeholder tiles of kelp and seagrass and the kelp item sprite; --check
   generate-sediment-textures.py       # deterministic placeholder tiles of silt, shell sand and sea clay; --check
-  generate-lumber-sprite.py           # deterministic placeholder sprite of the lumber item (a stack of boards); --check
+  generate-plank-sprite.py            # deterministic placeholder sprite of the plank item (a stack of boards); --check
+  generate-handsaw-sprites.py         # placeholder sprites of the bronze handsaw, its cast blade and the blade's mold silhouette
+                                      #   (mold_saw.png, input to generate-mold-models.ps1); USER_TODO.md
+  generate-flint-and-steel-sprite.py  # placeholder sprites of the flint and steel and its iron striker; USER_TODO.md
   generate-plant-textureless.py      # the bush and fern gray _textureless tiles: each colored twin's luminance cut at its quartiles
                                       #   onto a fixed four-gray ramp (the tinted plants' shading)
   generate-leather-sprites.py         # deterministic placeholder sprites of the leather works (flint knife, salt, salted

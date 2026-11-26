@@ -56,7 +56,10 @@ internal sealed class CraftCardLayoutCache(TextMeasure measureHead, TextMeasure 
 
         // The single definition of the card's texts.
         var title = Inventory.DisplayName(recipe.ResultId);
-        var makes = $"Makes {recipe.ResultCount} per craft";
+        // A tool-worked craft names its tool, which wears rather than being spent
+        var makes = recipe.NeedsTool
+            ? $"Makes {recipe.ResultCount} per craft with any {recipe.ToolTag} (1 durability each)"
+            : $"Makes {recipe.ResultCount} per craft";
         var labels = new string[recipe.Ingredients.Length];
         for (var i = 0; i < labels.Length; i++)
         {

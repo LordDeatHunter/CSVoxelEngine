@@ -2,6 +2,6 @@
   "result": "block/oak_planks",
   "count": 1,
   "ingredients": [
-    { "item": "item/lumber", "count": 8 }
+    { "item": "item/plank", "count": 8 }
   ]
 }

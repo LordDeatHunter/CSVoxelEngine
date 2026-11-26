@@ -77,15 +77,15 @@ public sealed class KilnManagerTests
     }
 
     [Fact]
-    public void LumberBurnsAsKilnFuelLikeCoal()
+    public void PlankBurnsAsKilnFuelLikeCoal()
     {
-        var lumber = ContentRegistry.RequireItem("lumber");
-        Assert.True(lumber.FuelSeconds > 0);
+        var plank = ContentRegistry.RequireItem("plank");
+        Assert.True(plank.FuelSeconds > 0);
 
         var anchor = new Vector3(2, 2, 2);
         var (_, kilns, _) = ConvertedKiln(anchor);
-        Assert.True(kilns.TryAddFuel(anchor, lumber));
-        Assert.Equal(lumber.Id, kilns.StateAt(2, 2, 2)!.FuelItemId);
+        Assert.True(kilns.TryAddFuel(anchor, plank));
+        Assert.Equal(plank.Id, kilns.StateAt(2, 2, 2)!.FuelItemId);
     }
 
     [Fact]
