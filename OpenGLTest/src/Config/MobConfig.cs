@@ -650,7 +650,7 @@ public static class MobConfig
     /// <summary>How far a skeleton's melee blow reaches (MobTargets.InMeleeReach).</summary>
     public const float SkeletonMeleeReach = 2f;
     /// <summary>The damage one warrior's dagger stab deals.</summary>
-    public const int SkeletonMeleeDamage = 12;
+    public const int SkeletonMeleeDamage = 11;
     /// <summary>Seconds between two dagger stabs.</summary>
     public const float SkeletonMeleeCooldownSeconds = 1f;
 
@@ -694,7 +694,7 @@ public static class MobConfig
     /// <summary>The upward lift of a landed melee blow (a stab or a punch).</summary>
     public const float SkeletonMeleeKnockbackLift = 2.5f;
     /// <summary>The damage one archer's punch deals.</summary>
-    public const int SkeletonArcherPunchDamage = 5;
+    public const int SkeletonArcherPunchDamage = 4;
     /// <summary>Seconds between two punches.</summary>
     public const float SkeletonArcherPunchCooldownSeconds = 1.2f;
     /// <summary>The knockback speed of a landed punch.</summary>
@@ -712,7 +712,7 @@ public static class MobConfig
     /// <summary>An arrow's launch speed (its level range v^2/g must clear SkeletonBowMaxRange).</summary>
     public const float SkeletonArrowSpeed = 24f;
     /// <summary>The damage one arrow deals.</summary>
-    public const int SkeletonArrowDamage = 9;
+    public const int SkeletonArrowDamage = 8;
     /// <summary>The knockback speed of an arrow hit.</summary>
     public const float SkeletonArrowKnockbackSpeed = 2f;
     /// <summary>A skeleton farther than this from every target despawns.</summary>
@@ -795,11 +795,11 @@ public static class MobConfig
     /// <summary>...for targets whose feet stand within this many blocks of the king's.</summary>
     public const float SkeletonKingSlamHeight = 2.5f;
     /// <summary>The damage the bludgeon deals in its cone (a heavy blow: a shield blocks it, a sword does not).</summary>
-    public const int SkeletonKingSlamDamage = 45;
+    public const int SkeletonKingSlamDamage = 30;
     /// <summary>Past the cone, the impact's shockwave reaches every grounded target within this radius (a jump clears it)...</summary>
     public const float SkeletonKingBludgeonRingRadius = 7.5f;
     /// <summary>...for this much damage.</summary>
-    public const int SkeletonKingBludgeonRingDamage = 10;
+    public const int SkeletonKingBludgeonRingDamage = 8;
     /// <summary>A bludgeon a shield blocks staggers the king this long: it stands open, swinging nothing.</summary>
     public const float SkeletonKingBlockedStaggerSeconds = 1.1f;
     /// <summary>How far in front of the king's feet its club strikes the ground (where the ground heaves).</summary>
@@ -814,7 +814,7 @@ public static class MobConfig
     /// shrapnel, ShrapnelConfig).</summary>
     public const int SkeletonKingSlamShrapnelCount = 6;
     /// <summary>The damage one slam shard deals to the target it touches (never to the king or a skeleton).</summary>
-    public const int SkeletonKingSlamShrapnelDamage = 16;
+    public const int SkeletonKingSlamShrapnelDamage = 10;
     /// <summary>How far above the king's feet the slam's shards burst out, so they fly at a standing player's body.</summary>
     public const float SkeletonKingSlamShrapnelLiftBlocks = 0.8f;
     /// <summary>Inside this horizontal distance the king does not volley.</summary>
@@ -838,7 +838,7 @@ public static class MobConfig
     /// <summary>The most a burst bone's speed differs from the aimed throw's, as a share.</summary>
     public const float SkeletonKingBurstSpeedJitter = 0.06f;
     /// <summary>The damage one burst bone deals.</summary>
-    public const int SkeletonKingVolleyDamage = 24;
+    public const int SkeletonKingVolleyDamage = 14;
     /// <summary>The knockback speed of a king's bone hit (a volley bone or a slam shard).</summary>
     public const float SkeletonKingBoneKnockbackSpeed = 4f;
     /// <summary>Seconds between two volleys (shortened by the enrage).</summary>
@@ -876,7 +876,7 @@ public static class MobConfig
     public const float SkeletonKingChargeSpeedFactor = 5.5f;
     public const float SkeletonKingChargeSeconds = 1.1f;
     public const float SkeletonKingChargeReach = 1.8f;
-    public const int SkeletonKingChargeDamage = 35;
+    public const int SkeletonKingChargeDamage = 26;
     public const float SkeletonKingChargeKnockbackSpeed = 16f;
     public const float SkeletonKingChargeKnockbackLift = 6f;
     public const float SkeletonKingChargeCooldownSeconds = 10f;
@@ -890,7 +890,7 @@ public static class MobConfig
     public const int SkeletonKingCagePoints = 12;
     public const int SkeletonKingCageGapPoints = 3;
     public const float SkeletonKingCageDelaySeconds = 1.2f;
-    public const int SkeletonKingCageDamage = 30;
+    public const int SkeletonKingCageDamage = 22;
     public const float SkeletonKingCageLift = 8f;
     public const float SkeletonKingCageCooldownSeconds = 12f;
 
@@ -898,7 +898,7 @@ public static class MobConfig
     // at the clip's impact: every grounded target within WhirlRadius takes the blow (a jump clears it).
     public const float SkeletonKingWhirlTriggerReach = 4f;
     public const float SkeletonKingWhirlRadius = 4.8f;
-    public const int SkeletonKingWhirlDamage = 30;
+    public const int SkeletonKingWhirlDamage = 22;
     public const float SkeletonKingWhirlKnockbackSpeed = 13f;
     public const float SkeletonKingWhirlKnockbackLift = 5f;
     public const float SkeletonKingWhirlCooldownSeconds = 6f;
@@ -951,7 +951,7 @@ public static class MobConfig
     public const float SkeletonKingEruptionTelegraphSeconds = 0.7f;
     public const float SkeletonKingEruptionRadius = 1.1f;
     public const float SkeletonKingEruptionHeight = 2f;
-    public const int SkeletonKingEruptionDamage = 40;
+    public const int SkeletonKingEruptionDamage = 28;
     public const float SkeletonKingEruptionLift = 9f;
     public const float SkeletonKingEruptionCooldownSeconds = 9f;
     public const float SkeletonKingEruptionMinRange = 3f;
@@ -964,7 +964,7 @@ public static class MobConfig
     public const float SkeletonKingRainDelaySeconds = 1f;
     public const float SkeletonKingRainDropBlocks = 9f;
     public const float SkeletonKingRainFallSpeed = 14f;
-    public const int SkeletonKingRainDamage = 30;
+    public const int SkeletonKingRainDamage = 22;
     public const float SkeletonKingRainCooldownSeconds = 11f;
     /// <summary>The enraged (phase 3) king walks this much faster.</summary>
     public const float SkeletonKingEnrageSpeedFactor = 1.35f;

@@ -11,7 +11,7 @@ Shipped: the metalworks chain (PR-1..PR-7), the Bone Breaker (PR-8), the Skeleto
 | Stage | Target |
 |---|---|
 | Bronze gear | 1-2h |
-| Tower (Skeleton King) | just before iron; beatable in bronze (copper for a skilled player) or in non-real-life gear found by adventuring |
+| Tower (Skeleton King) | just after copper; comfortable in bronze, beatable in copper-tier gear or in non-real-life gear found by adventuring |
 | Iron gear | 6-10h |
 | Steel | after iron, the last tier before magmasteel |
 
@@ -71,8 +71,9 @@ Shipped: the metalworks chain (PR-1..PR-7), the Bone Breaker (PR-8), the Skeleto
 - Built (PR-13): `PacingTests` walks each kit's recipes back to ore chunks (`RawOreCost`) and weighs each chunk by how
   many cells of its band hold one: digging rises copper < bronze < silver < iron <= steel, iron at about 2.9x bronze
   (iron armor was doubled to a bloom per chunk of bronze's ore for this; before, iron cost 1.7x bronze); each tier takes
-  every step of the one it grows out of and more. Bosses in a stand-and-trade model: bronze lasts about a third of the
-  king's kill time and about as long as the worm's (dodging decides), iron outlasts both. Old saves: see
+  every step of the one it grows out of and more. Bosses in a stand-and-trade model: bronze outlasts the king's
+  kill time (retuned 2026-11-26: his tower comes just after copper; before, bronze lasted about a third of it) and lasts
+  about as long as the worm's (dodging decides), iron outlasts both. Old saves: see
   docs/agents/launch-and-saves.md "Saves from before the progression rework". Not measured: a scripted play-through of
   the 1-2 h and 6-10 h targets themselves.
 - Built (PR-12): `RegionDanger` gives the surface's goblins, slimes and wild animals a tier 0..3 (distance from the origin,

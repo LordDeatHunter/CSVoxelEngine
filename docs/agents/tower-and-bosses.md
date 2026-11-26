@@ -264,7 +264,7 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
   in play, which the base distance despawn skips) and a player dying and respawning far away all reset the tower, while
   only a kill defeats it. `TowerManager.MarkDefeated` raises the `TowerManager.BossDefeated` event once and
   `TowerRecord.BossDefeated` reads true from then on, which BT-8's collapse reads (polled, not through the event).
-- **The Skeleton King** (`skeleton_king.json`, hp 1100, not difficulty-scaled, `"boss": true`; its boss table
+- **The Skeleton King** (`skeleton_king.json`, hp 800, not difficulty-scaled, `"boss": true`; its boss table
   `loot/skeleton_king.json` (BT-7, PR-9) always drops the bone-breaker blade (one king per tower, so each tower's first
   kill gives one), half the time the bone charm or the crystal staff too, then bones, iron blooms, bronze ingots and,
   half the time, a crystal block or mana draughts;

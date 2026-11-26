@@ -12,13 +12,14 @@ using Xunit;
 namespace VoxelEngine.Tests.Content;
 
 /// <summary>
-/// The pacing targets of plans/PROGRESSION.md (bronze in 1-2 hours, the tower just before iron, iron in 6-10, then
+/// The pacing targets of plans/PROGRESSION.md (bronze in 1-2 hours, the tower just after copper, iron in 6-10, then
 /// steel) as relations over the shipped content and the ore generators (PR-13). Digging: a tier's full kit costs more
 /// mining (its ore chunks, each over how many of its band's cells hold that ore) than the tier below it along the
 /// spine, and iron several times bronze. Chains: each tier past the first takes every step of the one it grows out of
 /// and more. Bosses: a stand-and-trade model (the player's sword DPS against the boss's pool; the boss's
-/// unjumpable blows, through the set's armor, against the player's pool) where bronze cannot outlast the Skeleton King
-/// or the sandworm and iron outlasts both, the margin widening up the ladder.
+/// unjumpable blows, through the set's armor, against the player's pool) where bronze outlasts the Skeleton King (his
+/// tower comes just after copper) but not comfortably the sandworm, iron outlasts both, and the margin widens up the
+/// ladder.
 /// </summary>
 [Collection("Worldgen seed")]
 public sealed class PacingTests
@@ -102,7 +103,7 @@ public sealed class PacingTests
     }
 
     [Fact]
-    public void BronzeCannotOutlastTheBossesAndIronCan()
+    public void BronzeOutlastsTheKingAndIronTheWormToo()
     {
         var kingHp = EntityRegistry.Require("skeleton_king").MaxHealth;
         var wormHp = EntityRegistry.Require("sandworm").MaxHealth;
@@ -129,7 +130,7 @@ public sealed class PacingTests
             Assert.True(margin.King > previous.King && margin.Worm > previous.Worm, metal);
             previous = margin;
 
-            if (metal == "bronze") Assert.True(margin.King < 1f && margin.Worm < 1.25f, "bronze is tight");
+            if (metal == "bronze") Assert.True(margin.King > 1f && margin.Worm < 1.25f, "bronze beats the king, the worm is tight");
             if (metal == "iron") Assert.True(margin.King > 1f && margin.Worm > 1f, "iron is comfortable");
         }
     }
