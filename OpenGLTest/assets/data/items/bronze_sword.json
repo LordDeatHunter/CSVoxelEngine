@@ -3,7 +3,7 @@
   "texture": "assets/textures/items/bronze_sword.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, 0.25, 0.1], "scale": 1.8 },
   "attack": "sword",
-  "guard": { "staminaPerBlock": 28, "blocksProjectiles": true, "raiseSeconds": 0.15, "raisedRotation": [0, 90, 70] },
+  "guard": { "staminaPerBlock": 12, "blocksProjectiles": true, "raiseSeconds": 0.15, "raisedRotation": [0, 90, 70] },
   "heavy": { "chargeSeconds": 0.6, "damageFactor": 2.3, "staminaCost": 15 },
   "trail": { "color": [215, 160, 70] },
   "entityDamage": 14

@@ -287,14 +287,20 @@ public sealed class GuardTests
     }
 
     [Fact]
-    public void EveryShieldGuardsForLessStaminaThanEverySword()
+    public void ASwordGuardsForMoreStaminaThanTheShieldOfItsOwnMetalButNotMuchMore()
     {
-        var guards = ItemRegistry.All.Where(i => i.Guard != null).ToList();
-        var shields = guards.Where(i => i.Guard!.BlocksHeavy).ToList();
-        var swords = guards.Where(i => i.Attack == AttackPattern.Sword).ToList();
-        Assert.NotEmpty(shields);
-        Assert.NotEmpty(swords);
-        Assert.True(shields.Max(i => i.Guard!.StaminaPerBlock) < swords.Min(i => i.Guard!.StaminaPerBlock));
+        var checkedPairs = 0;
+        foreach (var shield in ItemRegistry.All.Where(i => i.Guard?.BlocksHeavy == true))
+        {
+            var metal = shield.SourceName.Replace("_shield", "", StringComparison.Ordinal);
+            if (!ContentRegistry.TryResolveItem(metal + "_sword", out var swordId)
+                || ItemRegistry.TryGet(swordId) is not { Guard: { } sword }) continue;
+            checkedPairs++;
+            Assert.True(sword.StaminaPerBlock > shield.Guard!.StaminaPerBlock, metal);
+            // A sword is a tier or two behind the shield, not an order of magnitude: arrows must stay blockable
+            Assert.True(sword.StaminaPerBlock <= shield.Guard.StaminaPerBlock * 2.5f, metal);
+        }
+        Assert.True(checkedPairs >= 3);
     }
 
     [Fact]

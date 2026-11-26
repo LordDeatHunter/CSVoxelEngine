@@ -196,8 +196,9 @@ across the body, tip to the left, and a shield, which is carried on the outside 
 (its `display`), turns to face the blow. DevStudio's `guard` and `shield guard` modes (the latter carries the
 selected item in the left hand). Shields
 (`wooden_shield` from planks, `copper`/`bronze`/`iron_shield` from it plus four rings, `steel_shield` forged and
-quenched like the other steel parts) guard for less stamina the better the metal, and every shield for less than every
-sword, and every guarding item stops projectiles (`GuardTests`); the cinder sword guards with itself, so its two
+quenched like the other steel parts) guard for less stamina the better the metal, and a sword for more than the shield of
+its own metal but about what the shield one or two tiers below it costs (a copper sword blocks for 14, a wooden shield
+for 12; an iron sword for 10, a bronze shield for 8), and every guarding item stops projectiles (`GuardTests`); the cinder sword guards with itself, so its two
 hands still block. `visual-examples/guard.json`
 (`VOXEL_TIME=147`).
 
