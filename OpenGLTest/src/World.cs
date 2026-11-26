@@ -1167,9 +1167,9 @@ public class World
 
         // The purely cosmetic systems a client's own edits still feed (mining debris, leaf bursts
         // and the ambient leaf fall) run locally, or what WorldRenderer.Render draws would hang in
-        // mid-air. Falling blocks, TNT and toppling trees are never created on a client (see
-        // BlockEditor.RemoveBlock), so their ticks stay the server's: the falling cubes and primed
-        // TNT drawn here are the server's, mirrored from its EntityList
+        // mid-air. Falling blocks and TNT are never created on a client (see BlockEditor.RemoveBlock),
+        // so their ticks stay the server's: the falling cubes and primed TNT drawn here are the
+        // server's, mirrored from its EntityList
         // (ClientMirror.ApplyNetworkMirrors), and only the TNT fuse burns down locally so the flash
         // keeps its pace between snapshots. The station mirrors only animate (a quern top turning
         // between snapshots) and feed the fire particles; the server runs the stations and its
@@ -1194,6 +1194,8 @@ public class World
         _kings?.AnimateMirrors((float)deltaTime, _debris);
         _sandworms?.AnimateMirrors((float)deltaTime, _chunkManager);
         _tntManager.AnimateMirrors((float)deltaTime);
+        // A tree the server felled falls here as a cosmetic copy (BlockEditor.MirrorFell): no drops, no strikes
+        Edits.UpdateToppling((float)deltaTime);
         Ambient.UpdateStatusParticles((float)deltaTime);
         Ambient.UpdateBloomClouds((float)deltaTime);
         Ambient.UpdateCaveMotes((float)deltaTime, EyeCaveBiome);

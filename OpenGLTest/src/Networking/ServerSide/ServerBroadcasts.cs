@@ -228,6 +228,23 @@ internal sealed class ServerBroadcasts
         effects.ClearPending();
     }
 
+    /// <summary>
+    /// Sends every client the trees felled since the last pump, each run there as a cosmetic fall; called after
+    /// <see cref="DrainCellJournal"/>, so the cells a fell took are already gone on the client when its copy starts.
+    /// </summary>
+    internal void BroadcastFells()
+    {
+        var fells = _state.World.Edits.PendingFells;
+        if (fells.Count == 0) return;
+        foreach (var fell in fells)
+        {
+            using var writer = new PacketWriter(NetMessage.TreeFelled);
+            TreeFellCodec.Write(writer, fell);
+            _state.Broadcast(writer.ToArray());
+        }
+        fells.Clear();
+    }
+
     internal void OnCellWritten(int x, int y, int z, ushort id, byte state) =>
         _cellJournal.Enqueue(new NetCellChange(x, y, z, id, state));
 

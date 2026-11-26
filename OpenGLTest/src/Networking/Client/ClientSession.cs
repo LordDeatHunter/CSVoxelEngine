@@ -476,6 +476,10 @@ internal sealed class ClientSession
                 foreach (var fx in spellFxScratch)
                     w.Feedback?.Play(fx);
                 break;
+            case NetMessage.TreeFelled:
+                // A tree the server felled falls here too, as a cosmetic copy
+                w.Edits.MirrorFell(TreeFellCodec.Read(reader));
+                break;
             case NetMessage.ChestContents:
                 ApplyChestContents(w, reader);
                 break;

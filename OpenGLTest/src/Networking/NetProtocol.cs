@@ -118,6 +118,9 @@ public enum NetMessage : byte
     /// (<see cref="SpellFxCodec"/>). Sent only when there is one; what the receiving player's own client already
     /// predicted of its own cast is left out.</summary>
     SpellFx = 91,
+    /// <summary>Server to every client: a tree it felled (<see cref="TreeFellCodec"/>), which each client runs as a
+    /// cosmetic fall of its own; sent after the <see cref="BlockChanges"/> that took its cells.</summary>
+    TreeFelled = 92,
 }
 
 /// <summary>
@@ -393,8 +396,10 @@ public static class NetFraming
     /// intent, <see cref="NetPlayerAction.DodgeBackLeft"/> and <c>DodgeBackRight</c>); an older server would drop the
     /// client for the unknown direction.
     /// 94: <see cref="NetInventoryAction.CreativeClear"/> starts with an instance flag and may name one tool or gear
-    /// instance (the creative panel's instance rows); an older peer would misread the frame.</summary>
-    public const int ProtocolVersion = 94;
+    /// instance (the creative panel's instance rows); an older peer would misread the frame.
+    /// 95: <see cref="NetMessage.TreeFelled"/>, a felled tree each client runs as a cosmetic fall; an older client would
+    /// drop the connection on the unknown message.</summary>
+    public const int ProtocolVersion = 95;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

@@ -118,6 +118,7 @@ public sealed class GameServerTests : IDisposable
         /// <summary>Every world sound received, decoded by the client's own reader.</summary>
         public readonly List<SoundEvent> Sounds = [];
         public readonly List<SpellFx> SpellFx = [];
+        public readonly List<TreeFell> Fells = [];
 
         public void Drain(NetworkClient client)
         {
@@ -214,6 +215,9 @@ public sealed class GameServerTests : IDisposable
                         SpellFx.AddRange(effects);
                         break;
                     }
+                    case NetMessage.TreeFelled:
+                        Fells.Add(TreeFellCodec.Read(reader));
+                        break;
                 }
             }
         }
@@ -2389,5 +2393,42 @@ public sealed class GameServerTests : IDisposable
         Assert.Equal(javelin, carried!.Value.ItemId);
         Assert.Equal(PlayerOf(thrower).Id, carried.Value.Ammo);
         Assert.True(carried.Value.Velocity.Y > 0f || carried.Value.Position.Y > arena.Eye.Y);
+    }
+
+    [Fact]
+    public void AFelledTreeReachesEveryClientWithItsBlocksPivotAndDirection()
+    {
+        using var feller = Connect("Feller");
+        using var watcher = Connect("Watcher");
+        var log = ContentRegistry.RequireBlock("oak_log").Id;
+        var leaves = ContentRegistry.RequireBlock("oak_leaves").Id;
+        var pivot = new Vector3(10.5f, 64f, -3.5f);
+        var away = new Vector3(0f, 0f, 1f);
+        List<TopplingTree.FellBlock> blocks =
+        [
+            new(new Vector3(10, 64, -4), log, 5),
+            new(new Vector3(10, 65, -4), log, 7),
+            new(new Vector3(9, 66, -5), leaves, 2),
+        ];
+        _world.Edits.PendingFells.Add(new TreeFell(pivot, away, blocks));
+
+        var sw = Stopwatch.StartNew();
+        while ((InboxOf(feller).Fells.Count == 0 || InboxOf(watcher).Fells.Count == 0) && sw.Elapsed.TotalSeconds < 5)
+        {
+            _server.Pump(0.01);
+            Thread.Sleep(5);
+            DrainAll();
+        }
+
+        // Both clients run the fall, the feller included: no client fells anything itself
+        foreach (var client in new[] { feller, watcher })
+        {
+            var fell = Assert.Single(InboxOf(client).Fells);
+            Assert.Equal(pivot, fell.Pivot);
+            Assert.Equal(away, fell.Away);
+            Assert.Equal(blocks, fell.Blocks);
+        }
+        // Sent once, not on every pump
+        Assert.Empty(_world.Edits.PendingFells);
     }
 }

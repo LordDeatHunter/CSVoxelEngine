@@ -189,6 +189,7 @@ public sealed class GameServer : IDisposable
 
         _streaming.ServeLodRequests();
         _broadcasts.DrainCellJournal();
+        _broadcasts.BroadcastFells();
         _broadcasts.BroadcastSounds();
         _broadcasts.BroadcastSpellFx();
         _sessions.SendChangedInventories();

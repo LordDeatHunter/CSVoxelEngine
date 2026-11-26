@@ -756,7 +756,13 @@ client skips its own throws, which it already draws as a cosmetic copy), flown o
 (`ThrowAction.RefreshProjectiles`); `NetworkEntitySyncTests` and
 `GameServerTests.AThrowReachesTheOtherClientsEntityListTaggedWithItsThrower` hold it.
 `NetworkEntitySyncTests.PrimedTntAndFallingBlocksMirrorFromASnapshot` locks the mirrors down and
-`GameServerTests.APrimedTntReachesTheClientsEntityList` the broadcast.
+`GameServerTests.APrimedTntReachesTheClientsEntityList` the broadcast. **Felled trees** (protocol 95) are not entities: the server's `BlockEditor.FellWood` queues each fell
+(`TreeFell`: the felled blocks, the pivot and the tip direction) on `BlockEditor.PendingFells`, and
+`ServerBroadcasts.BroadcastFells` sends it to every client as one `TreeFelled` frame (`TreeFellCodec`) right after
+`DrainCellJournal`, so the cells are already gone there. Each client, the feller's included, runs the same fall as a
+cosmetic `TopplingTree` (`BlockEditor.MirrorFell`, ticked by `UpdateToppling` in `UpdateClient`): no drops, no
+strikes, the thud and leaf burst only; the loot arrives as the server's drops
+(`GameServerTests.AFelledTreeReachesEveryClientWithItsBlocksPivotAndDirection`).
 `ApplyNetworkBlockChanges` writes raw, then rebuilds
 each touched chunk once with the light-radius `Chunk.RemeshAfterBatchEdit` (so a remote lamp or
 roof edit relights the edge and corner chunks) and registers an arriving quern

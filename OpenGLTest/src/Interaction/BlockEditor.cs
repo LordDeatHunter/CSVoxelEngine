@@ -46,6 +46,10 @@ internal sealed class BlockEditor
     private readonly bool _clientMode;
     private readonly bool _serverMode;
 
+    /// <summary>The trees this server felled since the last pump, which <see cref="Networking.ServerSide.ServerBroadcasts"/>
+    /// sends to every client and clears; always empty off a server.</summary>
+    internal List<TreeFell> PendingFells { get; } = [];
+
     private bool IsPlaying => _world.IsPlaying;
     private Camera Camera => _world.Camera;
     private Action<int, int, int, ushort, byte>? BlockEdited => _world.BlockEdited;
@@ -414,10 +418,13 @@ internal sealed class BlockEditor
         var away = new Vector3(
             blockPos.X + 0.5f - feller.X, 0f,
             blockPos.Z + 0.5f - feller.Z);
-        _toppling.Add(new TopplingTree(collected,
-            new Vector3(blockPos.X + 0.5f, blockPos.Y + (leavesStump ? 1 : 0), blockPos.Z + 0.5f), away, drops: !creative,
+        var pivot = new Vector3(blockPos.X + 0.5f, blockPos.Y + (leavesStump ? 1 : 0), blockPos.Z + 0.5f);
+        _toppling.Add(new TopplingTree(collected, pivot, away, drops: !creative,
             // The felled cells are already gone
             terrain: FellTerrain.Of(_chunkManager)));
+        // Every client runs the same fall as a cosmetic copy (MirrorFell)
+        if (_serverMode)
+            PendingFells.Add(new TreeFell(pivot, away, collected));
 
         // A torch on the trunk, or a flower on a felled log, loses its support with the wood
         // (RemoveBlock's own pop only looks around the cut cell)
@@ -673,6 +680,25 @@ internal sealed class BlockEditor
         if (!tree.TryStrike(player, min, max, out var strike)) return;
         player.TakeHit(TopplingTree.StrikeDamage(strike.Speed), HitKind.Area, strike.Direction, SimulationConfig.TreeHitShoveSpeed,
             SimulationConfig.TreeHitShoveLift, "a falling tree");
+    }
+
+    /// <summary>
+    /// A client's copy of a tree the server felled (<see cref="Networking.NetMessage.TreeFelled"/>): the same blocks falling from the
+    /// same pivot the same way, against this side's mirrored terrain. Cosmetic only: it drops nothing and hurts no one
+    /// (<see cref="UpdateToppling"/> skips both in client mode); the cells it took and the loot it rolls are the server's.
+    /// </summary>
+    internal void MirrorFell(in TreeFell fell)
+    {
+        if (!_clientMode || fell.Blocks.Count == 0) return;
+        List<(Vector3 Cell, ushort Id)>? felledLeaves = null;
+        foreach (var block in fell.Blocks.Where(block => TreeGenerator.IsLeaf(block.Id)))
+        {
+            felledLeaves ??= [];
+            felledLeaves.Add((block.Cell, block.Id));
+        }
+        if (felledLeaves != null)
+            _leaves.BurstCells(felledLeaves, ParticleConfig.LeafParticleBurstFell, columns: _chunkManager.ColumnSource);
+        _toppling.Add(new TopplingTree(fell.Blocks, fell.Pivot, fell.Away, drops: false, terrain: FellTerrain.Of(_chunkManager)));
     }
 
     internal void UpdateToppling(float deltaTime)
