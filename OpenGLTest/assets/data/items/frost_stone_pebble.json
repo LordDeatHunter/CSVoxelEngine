@@ -1,5 +1,5 @@
 {
-  // Frost Stone Pebble: four drop from a mined frost stone block, piles of them lie on its surface
+  // Frost Stone Pebble: four come from crushing a frost stone block (a hammer or the quern), piles of them lie on its surface
   // (frost_stone_pebble_pile), and four craft a cobbled frost stone block. Thrown, it flies as the pile's small cube. The sprite is
   // placeholder art (tools/generate-stone-pebble-art.py, USER_TODO.md).
   "name": "Frost Stone Pebble",

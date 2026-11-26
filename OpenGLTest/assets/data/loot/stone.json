@@ -1,6 +1,7 @@
 {
-  // A mined stone block breaks into four stone pebbles, which craft back into a cobbled block
+  // A mined stone block breaks into cobblestone; a hammer (or the quern) crushes it into four
+  // stone pebbles instead (recipes/crush/stone.json)
   "pools": [
-    { "rolls": 1, "entries": [ { "item": "item/stone_pebble", "count": 4 } ] }
+    { "rolls": 1, "entries": [ { "item": "block/cobblestone" } ] }
   ]
 }

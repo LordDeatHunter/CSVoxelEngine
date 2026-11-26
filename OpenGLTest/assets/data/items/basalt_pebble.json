@@ -1,5 +1,5 @@
 {
-  // Basalt Pebble: four drop from a mined basalt block, piles of them lie on its surface
+  // Basalt Pebble: four come from crushing a basalt block (a hammer or the quern), piles of them lie on its surface
   // (basalt_pebble_pile), and four craft a cobbled basalt block. Thrown, it flies as the pile's small cube. The sprite is
   // placeholder art (tools/generate-stone-pebble-art.py, USER_TODO.md).
   "name": "Basalt Pebble",

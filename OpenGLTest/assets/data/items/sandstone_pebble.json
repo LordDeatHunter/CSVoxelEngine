@@ -1,5 +1,5 @@
 {
-  // Sandstone Pebble: four drop from a mined sandstone block, piles of them lie on its surface
+  // Sandstone Pebble: four come from crushing a sandstone block (a hammer or the quern), piles of them lie on its surface
   // (sandstone_pebble_pile), and four craft a cobbled sandstone block. Thrown, it flies as the pile's small cube. The sprite is
   // placeholder art (tools/generate-stone-pebble-art.py, USER_TODO.md).
   "name": "Sandstone Pebble",

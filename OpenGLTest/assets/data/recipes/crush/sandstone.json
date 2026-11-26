@@ -1,0 +1,7 @@
+{
+  // Sandstone crushed (in the quern, or broken with a hammer) into four sandstone pebbles, which
+  // press back into one cobbled sandstone (recipes/cobbled_sandstone.json)
+  "input": "block/sandstone",
+  "result": "item/sandstone_pebble",
+  "count": 4
+}

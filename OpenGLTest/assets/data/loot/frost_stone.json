@@ -1,6 +1,7 @@
 {
-  // A mined frost stone block breaks into four frost stone pebbles, which craft back into a cobbled block
+  // A mined frost stone block breaks into cobbled frost stone; a hammer (or the quern) crushes it into four
+  // frost stone pebbles instead (recipes/crush/frost_stone.json)
   "pools": [
-    { "rolls": 1, "entries": [ { "item": "item/frost_stone_pebble", "count": 4 } ] }
+    { "rolls": 1, "entries": [ { "item": "block/cobbled_frost_stone" } ] }
   ]
 }

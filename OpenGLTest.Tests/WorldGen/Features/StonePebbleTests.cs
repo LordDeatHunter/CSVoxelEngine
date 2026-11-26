@@ -11,8 +11,8 @@ using Xunit;
 namespace VoxelEngine.Tests.WorldGen.Features;
 
 /// <summary>
-/// The stone pebbles: a mined stone breaks into the pebbles that press back into exactly one cobbled block, a pile of
-/// them drops what it holds, and the stone scatter lays the surface's own pile, commoner than flint, in Dynamic worlds only.
+/// The stone pebbles: a mined stone breaks into its cobble, and crushed (the quern, a hammer) into the pebbles that press
+/// back into exactly one of that cobble; a pile of them drops what it holds, and the stone scatter lays the surface's own pile, commoner than flint, in Dynamic worlds only.
 /// </summary>
 [Collection("Worldgen seed")]
 public sealed class StonePebbleTests : IDisposable
@@ -37,23 +37,27 @@ public sealed class StonePebbleTests : IDisposable
     }
 
     [Fact]
-    public void AMinedStoneBreaksIntoThePebblesThatPressBackIntoOneCobbledBlock()
+    public void AStoneMinesIntoOneCobbleAndCrushesIntoThePebblesThatPressBackIntoOne()
     {
         var piles = StonePiles();
         Assert.NotEmpty(piles);
         foreach (var pile in piles)
         {
             var pebble = PebbleOf(pile);
-            var recipe = Assert.Single(ContentRegistry.CraftingRecipes,
+            var press = Assert.Single(ContentRegistry.CraftingRecipes,
                 r => r.Ingredients.Length == 1 && r.Ingredients[0].Accepts(pebble.Id));
-            Assert.NotNull(BlockType.ById[recipe.ResultId]);
+            Assert.NotNull(BlockType.ById[press.ResultId]);
 
-            // Every rock whose mining yields this pebble yields exactly one craft's worth, and nothing else
-            var rocks = BlockType.ById.Where(t => t is { LootTable: not null } && t.Renderer != BlockRenderer.Pebbles
-                                                  && Roll(t.LootTable!).Contains(pebble.Id)).ToArray();
+            // Every rock the quern grinds into this pebble gives exactly one press's worth, and mined whole it drops
+            // the very cobble those pebbles press into: crushing neither makes nor loses stone
+            var rocks = ContentRegistry.CrushRecipes.Where(r => r.ResultId == pebble.Id).ToArray();
             Assert.NotEmpty(rocks);
-            foreach (var rock in rocks)
-                Assert.Equal(Enumerable.Repeat(pebble.Id, recipe.Ingredients[0].Count), Roll(rock!.LootTable!));
+            foreach (var crush in rocks)
+            {
+                Assert.Equal(press.Ingredients[0].Count, crush.ResultCount);
+                var rock = BlockType.ById[crush.InputId]!;
+                Assert.Equal([press.ResultId], Roll(rock.LootTable!));
+            }
         }
     }
 

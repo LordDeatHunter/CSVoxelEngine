@@ -1,0 +1,7 @@
+{
+  // Scorched hellrock crushed (in the quern, or broken with a hammer) into four hellrock pebbles, which
+  // press back into one cobbled hellrock (recipes/cobbled_hellrock.json)
+  "input": "block/scorched_hellrock",
+  "result": "item/hellrock_pebble",
+  "count": 4
+}

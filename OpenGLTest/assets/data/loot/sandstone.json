@@ -1,6 +1,7 @@
 {
-  // A mined sandstone block breaks into four sandstone pebbles, which craft back into a cobbled block
+  // A mined sandstone block breaks into cobbled sandstone; a hammer (or the quern) crushes it into four
+  // sandstone pebbles instead (recipes/crush/sandstone.json)
   "pools": [
-    { "rolls": 1, "entries": [ { "item": "item/sandstone_pebble", "count": 4 } ] }
+    { "rolls": 1, "entries": [ { "item": "block/cobbled_sandstone" } ] }
   ]
 }

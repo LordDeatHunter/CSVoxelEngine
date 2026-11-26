@@ -1,6 +1,7 @@
 {
-  // A mined hellrock block breaks into four hellrock pebbles, which craft back into a cobbled block
+  // A mined hellrock block breaks into cobbled hellrock; a hammer (or the quern) crushes it into four
+  // hellrock pebbles instead (recipes/crush/hellrock.json)
   "pools": [
-    { "rolls": 1, "entries": [ { "item": "item/hellrock_pebble", "count": 4 } ] }
+    { "rolls": 1, "entries": [ { "item": "block/cobbled_hellrock" } ] }
   ]
 }

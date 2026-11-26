@@ -1,0 +1,7 @@
+{
+  // Charred stone crushed (in the quern, or broken with a hammer) into four charred stone pebbles, which
+  // press back into one cobbled charred stone (recipes/cobbled_charred_stone.json)
+  "input": "block/charred_stone",
+  "result": "item/charred_stone_pebble",
+  "count": 4
+}

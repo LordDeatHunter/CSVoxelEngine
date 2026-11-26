@@ -67,7 +67,7 @@ public sealed class PacingTests
     [Fact]
     public void EveryRawOreIsDugFromADeposit()
     {
-        var ores = ContentRegistry.CrushRecipes.Select(r => r.InputId).ToHashSet();
+        var ores = RawOreCost.OreCrushes.Select(r => r.InputId).ToHashSet();
         Assert.Subset(Deposits.Keys.Select(name => ContentRegistry.RequireItem(name).Id).ToHashSet(), ores);
     }
 

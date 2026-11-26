@@ -1,0 +1,7 @@
+{
+  // Basalt crushed (in the quern, or broken with a hammer) into four basalt pebbles, which
+  // press back into one cobbled basalt (recipes/cobbled_basalt.json)
+  "input": "block/basalt",
+  "result": "item/basalt_pebble",
+  "count": 4
+}

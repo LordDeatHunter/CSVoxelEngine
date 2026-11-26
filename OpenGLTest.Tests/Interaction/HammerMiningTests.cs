@@ -78,4 +78,29 @@ public sealed class HammerMiningTests : IDisposable
         Assert.Equal(hammer, _world.World.Drops.Any(d => d.BlockId == crushed));
         Assert.Equal(!hammer, _world.World.Drops.Any(d => d.BlockId == chunk));
     }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AHammerCrushesAStoneIntoWhatTheQuernGrindsItIntoAndAPickaxeLeavesItsCobble(bool hammer)
+    {
+        _world = new SupportTestWorld();
+        var stone = ContentRegistry.RequireBlock("stone").Id;
+        var crush = ContentRegistry.CrushRecipeForInput(stone)!;
+        var tool = ContentRegistry.RequireItem(hammer ? "bronze_hammer" : "bronze_pickaxe").Id;
+        var inventory = _world.Player.Inventory;
+        Assert.True(inventory.Add(tool));
+        Assert.True(inventory.PickBlock(tool) && inventory.HeldItem?.Id == tool);
+
+        var (x, y, z) = (6, _world.Top + 1, 6);
+        _world.Load(x, y, z);
+        _world.Set(x, y, z, stone);
+        Assert.True(_world.Break(x, y, z));
+
+        var drops = _world.World.Drops.Select(d => d.BlockId).ToArray();
+        if (hammer)
+            Assert.Equal(Enumerable.Repeat(crush.ResultId, crush.ResultCount), drops);
+        else
+            Assert.DoesNotContain(crush.ResultId, drops);
+    }
 }

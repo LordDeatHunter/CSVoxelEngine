@@ -1,5 +1,5 @@
 {
-  // Stone Pebble: four drop from a mined stone block, piles of them lie on its surface
+  // Stone Pebble: four come from crushing a stone block (a hammer or the quern), piles of them lie on its surface
   // (stone_pebble_pile), and four craft a cobblestone block. Thrown, it flies as the pile's small cube. The sprite is
   // placeholder art (tools/generate-stone-pebble-art.py, USER_TODO.md).
   "name": "Stone Pebble",

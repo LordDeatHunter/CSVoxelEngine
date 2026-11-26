@@ -175,7 +175,7 @@ internal sealed class BlockEditor
         }
         else if (chunk.RemoveBlockAt(blockPos, _chunkManager))
         {
-            // A hammer crushes what it breaks: the drops come out as the quern would grind them
+            // A hammer crushes what it breaks: the block (or its drops) come out as the quern would grind them
             if (dropsLoot)
                 _dropManager.SpawnLoot(brokenId, blockPos,
                     DropManager.PileCount(brokenId, brokenState),

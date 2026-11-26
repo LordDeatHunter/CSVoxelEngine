@@ -1,6 +1,7 @@
 {
-  // A mined basalt block breaks into four basalt pebbles, which craft back into a cobbled block
+  // A mined basalt block breaks into cobbled basalt; a hammer (or the quern) crushes it into four
+  // basalt pebbles instead (recipes/crush/basalt.json)
   "pools": [
-    { "rolls": 1, "entries": [ { "item": "item/basalt_pebble", "count": 4 } ] }
+    { "rolls": 1, "entries": [ { "item": "block/cobbled_basalt" } ] }
   ]
 }

@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
+using VoxelEngine.Content.Recipes;
+using VoxelEngine.Items;
 
 namespace VoxelEngine.Tests.Support;
 
@@ -48,11 +50,16 @@ public sealed class RawOreCost
     public Cost OfAll(IEnumerable<string> names) =>
         names.Aggregate(Cost.None, (sum, name) => ContentRegistry.TryResolveItem(name, out var id) ? sum.Plus(Of(id)) : sum);
 
+    /// <summary>The quern recipes that grind a raw ore: an item input (an ore chunk). A block input (stone into its
+    /// pebbles, cobblestone into gravel) is building stone, not ore.</summary>
+    internal static IEnumerable<CrushRecipe> OreCrushes =>
+        ContentRegistry.CrushRecipes.Where(r => ItemRegistry.IsItem(r.InputId));
+
     private Cost Walk(ushort id)
     {
-        if (ContentRegistry.CrushRecipes.Any(r => r.InputId == id))
+        if (OreCrushes.Any(r => r.InputId == id))
             return new Cost(new Dictionary<ushort, double> { [id] = 1 }, new HashSet<string>());
-        if (ContentRegistry.CrushRecipes.FirstOrDefault(r => r.ResultId == id) is { } crush)
+        if (OreCrushes.FirstOrDefault(r => r.ResultId == id) is { } crush)
             return Of(crush.InputId).Times(1.0 / crush.ResultCount).Via("quern");
         if (ContentRegistry.QuenchRecipes.FirstOrDefault(r => r.ResultId == id) is { } quench)
             return Of(quench.InputId).Times(1.0 / quench.ResultCount).Via("quench");
@@ -84,7 +91,7 @@ public sealed class RawOreCost
             return alloy.Parts.Aggregate(Cost.None, (sum, part) => sum.Plus(PerMl(part.MaterialId).Times(part.Ml)))
                 .Times(1.0 / alloy.SetMl).Via("alloy");
         var melt = ContentRegistry.MeltRecipes.FirstOrDefault(r =>
-            r.MaterialId == material && ContentRegistry.CrushRecipes.Any(c => c.ResultId == r.InputId));
+            r.MaterialId == material && OreCrushes.Any(c => c.ResultId == r.InputId));
         return melt == null ? Cost.None : Of(melt.InputId).Times(1.0 / melt.AmountMl);
     }
 }

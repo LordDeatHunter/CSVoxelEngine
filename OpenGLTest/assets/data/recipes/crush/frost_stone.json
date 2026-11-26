@@ -1,0 +1,7 @@
+{
+  // Frost stone crushed (in the quern, or broken with a hammer) into four frost stone pebbles, which
+  // press back into one cobbled frost stone (recipes/cobbled_frost_stone.json)
+  "input": "block/frost_stone",
+  "result": "item/frost_stone_pebble",
+  "count": 4
+}

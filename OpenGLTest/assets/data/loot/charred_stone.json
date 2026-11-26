@@ -1,6 +1,7 @@
 {
-  // A mined charred stone block breaks into four charred stone pebbles, which craft back into a cobbled block
+  // A mined charred stone block breaks into cobbled charred stone; a hammer (or the quern) crushes it into four
+  // charred stone pebbles instead (recipes/crush/charred_stone.json)
   "pools": [
-    { "rolls": 1, "entries": [ { "item": "item/charred_stone_pebble", "count": 4 } ] }
+    { "rolls": 1, "entries": [ { "item": "block/cobbled_charred_stone" } ] }
   ]
 }

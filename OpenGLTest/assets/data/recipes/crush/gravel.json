@@ -1,0 +1,6 @@
+{
+  // Gravel ground (in the quern, or broken with a hammer) into sand
+  "input": "block/gravel",
+  "result": "block/sand",
+  "count": 1
+}

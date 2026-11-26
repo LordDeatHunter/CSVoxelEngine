@@ -16,7 +16,7 @@ into the sixteen `plank` items its stump split gives; `plank_from_hollow_log.jso
 into planks anywhere, without the bark. Campfire recipes in
 `recipes/cook/<name>.json` as `{ "input", "result", "count", "cookSeconds" }`
 (`CookRecipeDefinition.cs` -> `CookRecipe`, one recipe per input, enforced) and quern recipes in
-`recipes/crush/<name>.json` (`CrushRecipe`, likewise one per input) and work-station recipes in
+`recipes/crush/<name>.json` (`CrushRecipe`, likewise one per input: the ore chunks into crushed ore, each stone block into four of its pebbles, cobblestone into gravel and gravel into sand; a hammer's break applies them too) and work-station recipes in
 `recipes/<station>/<result>.json` (`forge` for the anvil, `scrape` for the fleshing beam, `cut` for the leather table) as
 `{ "input", "inputCount", "result", "count", "hits", "byproduct": { "item", "count" }, "collectWith" }`
 (`WorkRecipeDefinition.cs` -> `WorkRecipe`, one per result, `inputCount` and `hits` 1..64, `byproduct` and `collectWith`

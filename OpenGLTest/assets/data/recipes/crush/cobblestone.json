@@ -1,0 +1,6 @@
+{
+  // Cobblestone ground (in the quern, or broken with a hammer) into gravel
+  "input": "block/cobblestone",
+  "result": "block/gravel",
+  "count": 1
+}

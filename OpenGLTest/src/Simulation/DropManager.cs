@@ -205,14 +205,21 @@ public class DropManager
     /// explicit pile size for a player-built stack (see <see cref="PileCount"/>); 0 derives it.
     /// <paramref name="secondary"/> carries the obsidian share of a player-built pebble pile,
     /// <paramref name="state"/> the destroyed cell's state byte (tree wood's thickness band).
-    /// With <paramref name="crush"/> (a hammer broke it) every rolled id a quern recipe takes drops as that recipe's result
-    /// instead (<see cref="Crush"/>).
+    /// With <paramref name="crush"/> (a hammer broke it) the block drops as the quern would grind it: the block's own crush
+    /// recipe's result when the quern takes the block (stone into its pebbles, cobblestone into gravel), else its rolled
+    /// loot with every id a quern recipe takes ground into that recipe's result (an ore chunk, <see cref="Crush"/>).
     /// </summary>
     public void SpawnLoot(ushort blockId, Vector3 blockPosition, int count = 0, int secondary = 0, byte state = 0,
         bool crush = false)
     {
         if (InstanceLoot?.Invoke(blockId, blockPosition) == true) return;
         _loot.Clear();
+        if (crush && ContentRegistry.CrushRecipeForInput(blockId) is { } whole)
+        {
+            for (var i = 0; i < whole.ResultCount; i++)
+                Spawn(whole.ResultId, blockPosition);
+            return;
+        }
         RollLoot(blockId,
             new LootContext((int)blockPosition.X, (int)blockPosition.Y, (int)blockPosition.Z, count, secondary, state),
             _loot);
