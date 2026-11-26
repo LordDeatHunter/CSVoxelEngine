@@ -15,7 +15,6 @@ public sealed class LanternManager
 {
     private readonly Dictionary<(int X, int Y, int Z), ItemStack> _placed = new();
     private readonly List<(int X, int Y, int Z)> _stale = [];
-    public bool HasAny => _placed.Count > 0;
     public ItemStack? Peek((int X, int Y, int Z) cell) => _placed.GetValueOrDefault(cell);
 
     public ItemStack? Open(ChunkManager chunks, (int X, int Y, int Z) cell)

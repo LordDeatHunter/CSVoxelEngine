@@ -28,10 +28,6 @@ internal sealed class ServerBroadcasts
     private readonly Dictionary<(int X, int Y, int Z), (ushort Id, byte State)> _cellCoalesce = new();
     private const int MaxCellChangesPerBroadcast = 8192;
 
-    // Whether the last station broadcast carried anything, so the one after the last station went
-    // away still goes out and clears the clients' mirrors
-    private bool _stationsSent;
-
     // Stable network ids for the live mobs and drops, keyed by object identity (reference equality).
     private readonly Dictionary<object, int> _entityIds = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<object> _entitySeen = new(ReferenceEqualityComparer.Instance);
@@ -250,14 +246,11 @@ internal sealed class ServerBroadcasts
 
     /// <summary>
     /// Broadcasts every campfire, quern, kiln and cast mold the server runs, which the clients draw
-    /// in place of their own; nothing while there are none (after one last empty snapshot).
+    /// in place of their own. It goes out even with none (a few dozen bytes), since it is also what undoes a
+    /// client's station prediction the server refused.
     /// </summary>
     internal void BroadcastStations()
     {
-        var any = _state.World.HasStations;
-        if (!any && !_stationsSent)
-            return;
-        _stationsSent = any;
         using var writer = new PacketWriter(NetMessage.StationState);
         _state.World.WriteStations(writer);
         _state.Broadcast(writer.ToArray());

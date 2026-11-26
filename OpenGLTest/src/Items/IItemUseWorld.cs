@@ -19,6 +19,13 @@ public interface IItemUseWorld
     /// <summary>A uniform roll in 0..1 for a use's success chance (a firestarter's spark).</summary>
     float NextUseRoll();
 
+    /// <summary>
+    /// Whether a use's success chance is the server's to roll: a connected client cannot know the server's roll, so
+    /// a chance use there only claims the attempt (its delay and wear) and applies nothing; the server's roll decides
+    /// and its broadcasts show the outcome. False in singleplayer and on a server, which roll for themselves.
+    /// </summary>
+    bool DefersChance => false;
+
     /// <summary>Aims at a fluid surface (sources only, so a bucket never scoops a skirt).</summary>
     bool RaycastFluidSource(float maxDistance, out Vector3 hit);
 

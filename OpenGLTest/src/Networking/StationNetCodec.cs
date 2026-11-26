@@ -45,18 +45,6 @@ public static class StationNetCodec
         casting.ReadNet(reader);
     }
 
-    /// <summary>Whether any of the four holds anything, so an empty world sends no snapshots.</summary>
-    public static bool AnyStations(CampfireManager campfires, QuernManager querns, KilnManager kilns,
-        CastingManager casting) =>
-        campfires.HasAny || querns.HasAny || kilns.HasAny || casting.HasAny;
-
-    /// <summary>Whether any manager contributes to a whole-world station broadcast.</summary>
-    public static bool AnyWorld(CampfireManager campfires, QuernManager querns, KilnManager kilns,
-        CastingManager casting, SmithingStations smithing, TowerManager towers, ChestLids lids, LanternManager lanterns,
-        StumpManager stumps, StandingCrucibleManager crucibles, IngotPileManager ingots) =>
-        AnyStations(campfires, querns, kilns, casting) || smithing.HasAny || towers.HasAny || lids.HasViewed || lanterns.HasAny
-        || stumps.HasAny || crucibles.HasAny || ingots.HasAny;
-
     /// <summary>Writes every station manager in the protocol's one fixed order.</summary>
     public static void WriteWorld(PacketWriter writer, CampfireManager campfires, QuernManager querns, KilnManager kilns,
         CastingManager casting, SmithingStations smithing, TowerManager towers, ChestLids lids, LanternManager lanterns,

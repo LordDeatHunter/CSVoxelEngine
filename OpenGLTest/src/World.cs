@@ -1131,9 +1131,6 @@ public class World
     /// <summary>The cell of the altar the newest right-click claim named (<see cref="RightClickOutcome.Altar"/>).</summary>
     public Vector3 LastAltarCell => RightClick.LastAltarCell;
 
-    public bool HasStations => StationNetCodec.AnyWorld(_campfires, _querns, _kilns, _casting,
-        _smithing, _towers, ChestLids, Lanterns, Stumps, StandingCrucibles, IngotPiles);
-
     /// <summary>Writes the server-owned stations, including placed lanterns.</summary>
     public void WriteStations(PacketWriter writer) => StationNetCodec.WriteWorld(writer,
         _campfires, _querns, _kilns, _casting, _smithing, _towers, ChestLids, Lanterns, Stumps, StandingCrucibles, IngotPiles);

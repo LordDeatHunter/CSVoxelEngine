@@ -28,7 +28,7 @@ public sealed class StandingCrucibleManager
     private readonly Dictionary<(int X, int Y, int Z), ItemStack> _placed = new();
     private readonly List<(int X, int Y, int Z)> _stale = [];
 
-    /// <summary>Whether any crucible stands, for the station broadcast's early-out.</summary>
+    /// <summary>Whether any crucible stands.</summary>
     public bool HasAny => _placed.Count > 0;
 
     /// <summary>Whether <paramref name="blockId"/> is a block a crucible stands as.</summary>

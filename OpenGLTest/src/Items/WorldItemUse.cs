@@ -165,6 +165,8 @@ internal sealed class WorldItemUse : IItemUseWorld
 
     float IItemUseWorld.NextUseRoll() => UseRoll();
 
+    bool IItemUseWorld.DefersChance => _clientMode;
+
     bool IItemUseWorld.RaycastFluidSource(float maxDistance, out Vector3 hit) =>
         ActiveContext.Raycast(maxDistance, _chunkManager, out hit, out _, includeFluids: true);
 

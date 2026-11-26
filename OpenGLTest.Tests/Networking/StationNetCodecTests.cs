@@ -97,11 +97,10 @@ public sealed class StationNetCodecTests
     public void ALaterSnapshotReplacesWhatAnEarlierOneLeft()
     {
         var client = RoundTrip(Running(), Stations.Empty());
-        Assert.True(StationNetCodec.AnyStations(client.Campfires, client.Querns, client.Kilns, client.Casting));
+        Assert.NotEmpty(client.Campfires.LitCells);
 
         // Every station on the server went away: the next snapshot clears the mirror
         RoundTrip(Stations.Empty(), client);
-        Assert.False(StationNetCodec.AnyStations(client.Campfires, client.Querns, client.Kilns, client.Casting));
         Assert.Empty(client.Campfires.LitCells);
         Assert.Empty(client.Kilns.LitCells);
     }

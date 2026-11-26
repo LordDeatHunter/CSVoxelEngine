@@ -41,6 +41,8 @@ internal sealed class StubItemUseWorld : IItemUseWorld
 
     public float NextUseRoll() => FixedRoll ?? System.Random.Shared.NextSingle();
 
+    public bool DefersChance { get; set; }
+
     public bool RaycastFluidSource(float maxDistance, out Vector3 hit)
     {
         hit = RaycastHit;

@@ -468,7 +468,11 @@ empty. Then, by kind:
   firestarter on TNT or a kiln; a bare hand presses a multiblock) aimed by the player's ray and spending from its
   inventory, short of the placement fallback. The item-use tail reads the dispatching player
   (`WorldItemUse._activeContext`), and a chance roll goes through `IItemUseWorld.NextUseRoll`
-  (`World.UseRoll`, a test seam).
+  (`World.UseRoll`, a test seam). A connected client never rolls: `IItemUseWorld.DefersChance` makes its
+  firestarter strike claim the attempt (delay, wear, the Use intent) and light or prime nothing itself, so a fire or
+  primed TNT appears only when the server's roll lands, through its station snapshot or entity list. The station
+  snapshot (`ServerBroadcasts.BroadcastStations`) goes out every entity tick even when the server runs no station,
+  so a refused station prediction never lingers on a client.
 - **Throw** — `World.ThrowFor` launches the selected throwable at the intent's charge from the eye.
 - **Attack** — a swing needs the weapon that makes it in hand (`NetAttacks.PatternOf`: a slice a
   slicing blade, a sword swing a sword, a punch anything else), each at most once per its pace

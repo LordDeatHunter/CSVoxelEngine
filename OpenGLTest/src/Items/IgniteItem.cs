@@ -41,6 +41,8 @@ public class IgniteItem : Item
         if (CanPrimeTnt && world.IsPrimedTntBlock(hitId))
         {
             world.MarkToolUsed(UseDelaySeconds);
+            if (world.DefersChance)
+                return DeferredStrike(world);
             var primed = !world.IsCellSubmerged(hx, hy, hz)
                 && world.NextUseRoll() < UseChance;
             if (primed)
@@ -66,6 +68,8 @@ public class IgniteItem : Item
         if (CanLightKiln && world.CanIgniteKiln(hx, hy, hz))
         {
             world.MarkToolUsed(UseDelaySeconds);
+            if (world.DefersChance)
+                return DeferredStrike(world);
             var kindled = world.NextUseRoll() < UseChance && world.IgniteKiln(hx, hy, hz);
             world.DamageTool();
             return new ItemUseResult(kindled, null, kindled);
@@ -82,8 +86,19 @@ public class IgniteItem : Item
             return ItemUseResult.Ignored;
 
         world.MarkToolUsed(UseDelaySeconds);
+        if (world.DefersChance)
+            return DeferredStrike(world);
         var lit = world.NextUseRoll() < UseChance && world.IgniteCampfire(hx, hy, hz);
         world.DamageTool();
         return new ItemUseResult(lit, null, lit);
+    }
+
+    // A connected client's strike: the server rolls the spark, so this side lights and primes nothing itself (the
+    // server's station snapshot or primed TNT shows what caught) and only claims the attempt, which wears the tool
+    // and sends the Use the server replays
+    private static ItemUseResult DeferredStrike(IItemUseWorld world)
+    {
+        world.DamageTool();
+        return ItemUseResult.Succeed(null);
     }
 }

@@ -50,6 +50,29 @@ public sealed class FirestarterKilnTests
     }
 
     [Fact]
+    public void AConnectedClientsStrikeClaimsTheAttemptButLeavesTheSparkToTheServer()
+    {
+        var item = Firestarter();
+        var cell = new Vector3(4, 5, 6);
+        var world = WorldAiming(cell, ContentRegistry.RequireBlock("mud_brick_kiln").Id);
+        world.CanIgniteKilnResult = true;
+        world.DefersChance = true;
+        // Even a roll that would light it locally lights nothing: only the server's roll decides
+        world.FixedRoll = 0f;
+
+        var result = item.OnUse(new ItemUseContext(world, 5f, 1), null);
+        Assert.True(result.Applied);
+        Assert.Single(world.ToolUsedDelays);
+        Assert.Equal(1, world.DamageCalls);
+        Assert.Empty(world.IgnitedKilns);
+
+        // A miss is still the attempt the server replays
+        world.FixedRoll = 1f;
+        Assert.True(item.OnUse(new ItemUseContext(world, 5f, 1), null).Applied);
+        Assert.Empty(world.IgnitedKilns);
+    }
+
+    [Fact]
     public void AStrikeThatFindsNoKilnCostsNothing()
     {
         var item = Firestarter();

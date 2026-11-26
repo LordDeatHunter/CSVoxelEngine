@@ -54,9 +54,6 @@ public sealed class CampfireManager
 
     public int LitCount => _lit.Count;
 
-    /// <summary>Whether any campfire burns or cooks (the station broadcast's early-out).</summary>
-    public bool HasAny => _lit.Count > 0 || _cooking.Count > 0;
-
     public IReadOnlyList<Vector3> LitCells => _cells;
 
     public bool IsLit(int x, int y, int z) => _lit.ContainsKey((x, y, z));
