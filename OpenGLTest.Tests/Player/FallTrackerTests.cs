@@ -114,6 +114,34 @@ public sealed class FallTrackerTests
     }
 
     [Fact]
+    public void AFallThatPassedOverAShelteredColumnLandsFreeButTheNextFallDoesNot()
+    {
+        var drop = PlayerHealth.FallMinBlocks + 3f;
+        var land = Ledge - drop;
+
+        // Sheltered only at the very start (stepping off the tower's edge), the rest of the fall in the open
+        var tracker = new FallTracker();
+        Assert.Equal(0, Stand(tracker, Ledge));
+        Assert.Equal(0, tracker.Observe(Ledge - Step, grounded: false, flying: false, inWater: false, creative: false,
+            Max, sheltered: true));
+        Assert.Equal(0, Airborne(tracker, Ledge - Step, land));
+        Assert.Equal(0, Stand(tracker, land));
+        Assert.Equal(drop, tracker.LandedDrop, 3);
+
+        // The shelter is spent on that landing: the same fall again, all in the open, hurts
+        Assert.Equal(0, Stand(tracker, Ledge, maxStep: float.MaxValue));
+        Assert.Equal(0, Airborne(tracker, Ledge, land));
+        Assert.True(Stand(tracker, land) > 0);
+
+        // Landing on a sheltered column is free too
+        var onto = new FallTracker();
+        Stand(onto, Ledge);
+        Airborne(onto, Ledge, land);
+        Assert.Equal(0, onto.Observe(land, grounded: true, flying: false, inWater: false, creative: false, Max,
+            sheltered: true));
+    }
+
+    [Fact]
     public void LandedDropReportsTheLandingsDropOnlyOnTheLandingObservation()
     {
         const float drop = 7f;

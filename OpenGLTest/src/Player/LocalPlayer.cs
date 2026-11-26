@@ -562,10 +562,12 @@ internal sealed class LocalPlayer
         var beforeHp = _health.Health;
         var feet = Camera.Position.Y - Camera.EyeHeight;
         // A bounce block (PlayerPhysics sprang the body back up), a soft-landing block under the feet or a
-        // platform mob that caught the body cushioned the landing: it still counts as a landing, but bills no damage
+        // platform mob that caught the body cushioned the landing: it still counts as a landing, but bills no damage;
+        // a fall over a battle tower is free too
         var damage = _fall.Observe(feet, Camera.IsGrounded, Camera.IsFlying, Camera.IsInWater, Camera.IsCreative,
             FallTracker.DefaultMaxStepBlocks,
-            cushioned: Camera.IsOnPlatform || PlayerBodyProbe.LandingCushioned(Camera.Position, chunkManager));
+            cushioned: Camera.IsOnPlatform || PlayerBodyProbe.LandingCushioned(Camera.Position, chunkManager),
+            sheltered: _world.Towers.SheltersFall(Camera.Position));
         // Worn no_fall_damage gear negates the blow inside PlayerHealth.TakeDamage; the landing still counts
         if (damage > 0)
             _health.TakeDamage(damage, DamageSource.Fall);

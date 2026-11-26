@@ -114,10 +114,10 @@ internal sealed class PlayerSessions
                         break;
                     case MoveVerdict.Clamped:
                         Log.Warn($"net: clamped a move from {client.Name} (#{client.Id})");
-                        PressOnLanding(current, current.ObserveAcceptedState(chunks, gap, platforms));
+                        PressOnLanding(current, current.ObserveAcceptedState(chunks, gap, platforms, _state.World.Towers));
                         break;
                     default:
-                        PressOnLanding(current, current.ObserveAcceptedState(chunks, gap, platforms));
+                        PressOnLanding(current, current.ObserveAcceptedState(chunks, gap, platforms, _state.World.Towers));
                         break;
                 }
             }

@@ -12,6 +12,7 @@ using VoxelEngine.Player.Guard;
 using VoxelEngine.Quests;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
+using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.Status;
 using VoxelEngine.UI.InventoryPanel;
@@ -399,9 +400,11 @@ public sealed class ServerPlayer : IMobTarget
     /// one whose surroundings are not loaded (<see cref="PlayerBodyProbe.IsKnown"/>), is not judged.
     /// Returns the drop in blocks the state landed (0 when it landed nothing, or in water), which works a
     /// bellows the body came down on. A body one of <paramref name="platforms"/> (the live mobs) may be holding
-    /// (<see cref="MobPlatforms.Supports"/>) stands on it, and a landing there is cushioned.
+    /// (<see cref="MobPlatforms.Supports"/>) stands on it, and a landing there is cushioned. A fall over one of
+    /// <paramref name="towers"/>' footprints (<see cref="TowerManager.SheltersFall"/>) bills no damage.
     /// </summary>
-    public float ObserveAcceptedState(ChunkManager chunks, double stateGapSeconds, IReadOnlyList<Mob>? platforms = null)
+    public float ObserveAcceptedState(ChunkManager chunks, double stateGapSeconds, IReadOnlyList<Mob>? platforms = null,
+        TowerManager? towers = null)
     {
         if (IsDead || !PlayerBodyProbe.IsKnown(Position, chunks))
             return 0f;
@@ -412,7 +415,8 @@ public sealed class ServerPlayer : IMobTarget
         var inWater = PlayerBodyProbe.InWater(Position, chunks);
         var fall = _fall.Observe(feet, grounded, Flying, inWater, Creative,
             NetValidation.AllowedDistance(stateGapSeconds, NetworkConfig.NetMaxMoveBlocksPerSecond),
-            cushioned: onPlatform || PlayerBodyProbe.LandingCushioned(Position, chunks));
+            cushioned: onPlatform || PlayerBodyProbe.LandingCushioned(Position, chunks),
+            sheltered: towers?.SheltersFall(Position) == true);
         // Worn no_fall_damage gear (the feather charm) negates the blow; read from the inventory itself, so it holds
         // even before the first status tick applied the gear, and a negated fall never dirties the status
         if (fall > 0 && !Inventory.Equipment.Has(GearAbility.NoFallDamage))
