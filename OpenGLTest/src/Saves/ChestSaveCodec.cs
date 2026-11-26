@@ -59,7 +59,7 @@ public static class ChestSaveCodec
                     chest.Set(index, new ChestSlot(stack.DefinitionId, 1, stack));
                 continue;
             }
-            if (!SaveNames.TryResolve(entry.Name, out var id) || (ChestTransfer.IsInstance(id) && !Simulation.Lanterns.LanternState.IsLantern(id))
+            if (!SaveNames.TryResolve(entry.Name, out var id) || (Inventory.IsInstanceKind(id) && !Simulation.Lanterns.LanternState.IsLantern(id))
                 || Inventory.CategoryOf(id) == null)
             {
                 dropped.Add(entry.Name ?? "(no name)");

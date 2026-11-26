@@ -58,7 +58,7 @@ public static class InventorySearch
         if (scope == SearchScope.Items)
         {
             var owned = new HashSet<ushort>();
-            AddInventoryHits(q, inventory, hits, owned, creative);
+            AddInventoryHits(q, inventory, hits, owned);
             if (creative)
                 AddCatalogHits(q, inventory, hits, owned);
         }
@@ -81,34 +81,31 @@ public static class InventorySearch
     }
 
     private static void AddInventoryHits(string query, Inventory inventory, List<SearchHit> hits,
-        HashSet<ushort> owned, bool creative)
+        HashSet<ushort> owned)
     {
         AddStacks(query, inventory, InventoryCategory.Blocks, hits, owned);
         AddStacks(query, inventory, InventoryCategory.Misc, hits, owned);
-        // Creative lists a tool or piece of gear once, as its catalog row, not once per owned instance
-        if (creative) return;
-        AddGearHits(query, inventory, hits, owned);
+        AddGearHits(query, inventory, hits);
 
         // One row per live instance, like the Tools tab: tools do not stack, so two buckets
-        // are two rows.
+        // are two rows. They never mark the kind owned: creative still lists its catalog row
+        // (which grants another) beside them.
         foreach (var tool in inventory.ToolEntries())
         {
-            owned.Add(tool.ItemId);
             if (!Matches(tool.Name, query)) continue;
             hits.Add(new SearchHit(SearchHitKind.Inventory, tool.ItemId, tool.Name,
-                InventoryTabs.TabOf(tool.ItemId) ?? InventoryCategory.Tools, tool.InstanceId, inventory.CountFor(tool.ItemId), null));
+                InventoryTabs.TabOf(tool.ItemId) ?? InventoryCategory.Tools, tool.InstanceId, 1, null));
         }
     }
 
-    private static void AddGearHits(string query, Inventory inventory, List<SearchHit> hits, HashSet<ushort> owned)
+    private static void AddGearHits(string query, Inventory inventory, List<SearchHit> hits)
     {
         // Like tools: one row per live instance
         foreach (var gear in inventory.GearEntries())
         {
-            owned.Add(gear.ItemId);
             if (!Matches(gear.Name, query)) continue;
             hits.Add(new SearchHit(SearchHitKind.Inventory, gear.ItemId, gear.Name,
-                InventoryCategory.Gear, gear.InstanceId, inventory.CountFor(gear.ItemId), null));
+                InventoryCategory.Gear, gear.InstanceId, 1, null));
         }
     }
 
@@ -131,8 +128,9 @@ public static class InventorySearch
             if (InventoryTabs.TabOf(item.Id) is not { } category) continue;
             if (!owned.Add(item.Id)) continue;
             if (!Matches(item.Name, query)) continue;
+            // A tool or gear kind never stacks: its catalog row reads 0 and its instances are rows of their own
             hits.Add(new SearchHit(SearchHitKind.Inventory, item.Id, item.Name, category, 0,
-                inventory.CountFor(item.Id), null));
+                Inventory.IsInstanceKind(item.Id) ? 0 : inventory.CountFor(item.Id), null));
         }
     }
 

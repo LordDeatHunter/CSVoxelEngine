@@ -158,6 +158,10 @@ public class Inventory
         return ItemRegistry.TryGet(id)?.StorageCategory;
     }
 
+    /// <summary>Whether an id is held as separate instances (a tool or gear piece) rather than as a counted stack.</summary>
+    public static bool IsInstanceKind(ushort id) =>
+        CategoryOf(id) is InventoryCategory.Tools or InventoryCategory.Gear;
+
     public static int CapacityOf(InventoryCategory category) => category switch
     {
         InventoryCategory.Blocks => BlockCapacity,

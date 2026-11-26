@@ -391,8 +391,10 @@ public static class NetFraming
     /// server would drop the client for the unknown intent.
     /// 93: the diagonal dodges (<see cref="Player.Dodge.DodgeDirection.BackLeft"/> and <c>BackRight</c> in the dodge
     /// intent, <see cref="NetPlayerAction.DodgeBackLeft"/> and <c>DodgeBackRight</c>); an older server would drop the
-    /// client for the unknown direction.</summary>
-    public const int ProtocolVersion = 93;
+    /// client for the unknown direction.
+    /// 94: <see cref="NetInventoryAction.CreativeClear"/> starts with an instance flag and may name one tool or gear
+    /// instance (the creative panel's instance rows); an older peer would misread the frame.</summary>
+    public const int ProtocolVersion = 94;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

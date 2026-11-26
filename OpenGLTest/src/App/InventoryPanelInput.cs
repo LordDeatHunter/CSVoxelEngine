@@ -144,7 +144,7 @@ internal sealed class InventoryPanelInput
         if (creative)
         {
             var entries = CreativeCatalog.Entries(inventoryView.Tab, inventory);
-            return row < entries.Count ? new RowEntry(entries[row].Id, 0, null) : null;
+            return row < entries.Count ? new RowEntry(entries[row].Id, entries[row].InstanceId, null) : null;
         }
         var rows = InventoryTabs.Entries(inventory, inventoryView.Tab);
         return row < rows.Count ? new RowEntry(rows[row].Id, rows[row].InstanceId, null) : null;
@@ -366,7 +366,9 @@ internal sealed class InventoryPanelInput
 
         if (BrowseCreative)
         {
-            GrantFromCreative(hit.Id, 1);
+            // An instance row picks its instance; the kind's own row grants a new one
+            if (hit.ToolInstance != 0) PickCreativeInstance(hit.ToolInstance);
+            else GrantFromCreative(hit.Id, 1);
             return;
         }
 
@@ -402,15 +404,34 @@ internal sealed class InventoryPanelInput
         inventoryView.SelectedId = instance != 0 ? (ushort)0 : id;
     }
 
+    private void PickCreativeInstance(int instance)
+    {
+        inventoryView.SelectedToolInstance = instance;
+        inventoryView.SelectedId = 0;
+    }
+
     /// <summary>
     /// Acts on one creative catalog row click: a button grants its amount or clears the id's
-    /// counts, the row body grants one.
+    /// counts, the row body grants one. An instance row's X removes that instance alone and its
+    /// body picks it.
     /// </summary>
-    private void ApplyCatalogButton(ushort id, int row, float offset, int rowCount,
+    private void ApplyCatalogButton(ushort id, int instance, int row, float offset, int rowCount,
         Vector2 position)
     {
         var button = InventoryPanelLayout.CatalogButtonAt(renderManager.Ui.ToCanvas(position),
-            row, offset, rowCount, renderManager.Ui.ScreenSize);
+            row, offset, rowCount, renderManager.Ui.ScreenSize, id, instance);
+        if (instance != 0)
+        {
+            if (button != InventoryPanelLayout.CatalogButton.Clear)
+            {
+                PickCreativeInstance(instance);
+                return;
+            }
+            if (!ActiveWorld!.Inventory.RemoveTool(instance)) return;
+            session.SendInventoryIntent(InventoryIntent.CreativeClearInstance(instance));
+            if (inventoryView.SelectedToolInstance == instance) inventoryView.ClearSelection();
+            return;
+        }
         switch (button)
         {
             case InventoryPanelLayout.CatalogButton.AddOne:
@@ -440,8 +461,9 @@ internal sealed class InventoryPanelInput
     {
         var list = CurrentList(inventory, creative: true);
         return renderManager.Ui.Panel.PanelRowAt(window, list.Offset, list.RowCount) is { } row
+               && EntryAt(window, inventory, creative: true) is { Recipe: null } entry
                && InventoryPanelLayout.CatalogButtonAt(renderManager.Ui.ToCanvas(window), row, list.Offset, list.RowCount,
-                   renderManager.Ui.ScreenSize) != null;
+                   renderManager.Ui.ScreenSize, entry.Id, entry.ToolInstance) != null;
     }
 
     internal void SetListScroll(float offset, bool searching)
@@ -509,7 +531,7 @@ internal sealed class InventoryPanelInput
             if (row >= list.Hits.Count) return;
             var hit = list.Hits[row];
             if (creative && !hit.IsRecipe)
-                ApplyCatalogButton(hit.Id, row, list.Offset, list.RowCount, position);
+                ApplyCatalogButton(hit.Id, hit.ToolInstance, row, list.Offset, list.RowCount, position);
             else
                 ApplySearchHit(hit);
         }
@@ -517,7 +539,7 @@ internal sealed class InventoryPanelInput
         {
             var entries = CreativeCatalog.Entries(inventoryView.Tab, inventory);
             if (row < entries.Count)
-                ApplyCatalogButton(entries[row].Id, row, list.Offset, list.RowCount, position);
+                ApplyCatalogButton(entries[row].Id, entries[row].InstanceId, row, list.Offset, list.RowCount, position);
         }
         else switch (inventoryView.Tab)
         {
@@ -556,7 +578,7 @@ internal sealed class InventoryPanelInput
             if (row >= list.Hits.Count || list.Hits[row].IsRecipe) return false;
             var hit = list.Hits[row];
             if (hit.ToolInstance > 0) Chest.DepositInstance(hit.ToolInstance);
-            else if (inventory.CountFor(hit.Id) > 0 && !ChestTransfer.IsInstance(hit.Id)) Chest.DepositStack(hit.Id);
+            else if (inventory.CountFor(hit.Id) > 0 && !Inventory.IsInstanceKind(hit.Id)) Chest.DepositStack(hit.Id);
             return true;
         }
         switch (inventoryView.Tab)

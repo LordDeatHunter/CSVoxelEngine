@@ -92,6 +92,11 @@ public static class InventoryIntentCodec
                 writer.Write((byte)(intent.Count != 0 ? 1 : 0));
                 break;
             case NetInventoryAction.CreativeClear:
+                writer.Write(intent.IsTool);
+                // Like Equip: an instance id is the server's own number, an item id a content id
+                if (intent.IsTool) writer.Write(intent.Id);
+                else writer.WriteId((ushort)intent.Id);
+                break;
             case NetInventoryAction.PickBlock:
             case NetInventoryAction.StudyItem:
                 writer.WriteId((ushort)intent.Id);
@@ -140,7 +145,9 @@ public static class InventoryIntentCodec
                 return InventoryIntent.CreativeGrant(id, reader.ReadInt());
             }
             case NetInventoryAction.CreativeClear:
-                return InventoryIntent.CreativeClear(reader.ReadId());
+                return reader.ReadBool()
+                    ? InventoryIntent.CreativeClearInstance(reader.ReadInt())
+                    : InventoryIntent.CreativeClear(reader.ReadId());
             case NetInventoryAction.CreativeQuest:
             {
                 var quest = reader.ReadString();

@@ -80,7 +80,10 @@ public static class InventoryIntentRules
                     && inventory.Add((ushort)intent.Id, intent.Count, autoEquip: false);
 
             case NetInventoryAction.CreativeClear:
-                return creative && IsId(intent.Id) && inventory.RemoveAll((ushort)intent.Id);
+                if (!creative) return false;
+                return intent.IsTool
+                    ? inventory.RemoveTool(intent.Id)
+                    : IsId(intent.Id) && inventory.RemoveAll((ushort)intent.Id);
 
             case NetInventoryAction.PickBlock:
                 return IsId(intent.Id) && inventory.PickBlock((ushort)intent.Id, creative);

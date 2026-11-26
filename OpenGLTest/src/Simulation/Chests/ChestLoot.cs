@@ -45,7 +45,7 @@ public static class ChestLoot
         var piece = 0UL;
         foreach (var stack in rolled)
         {
-            if (!ChestTransfer.IsInstance(stack.Item))
+            if (!Inventory.IsInstanceKind(stack.Item))
             {
                 ChestTransfer.Place(chest, stack.Item, stack.Count);
                 continue;

@@ -16,7 +16,9 @@ namespace VoxelEngine.Networking;
 /// <see cref="Count"/> (the batch) and <see cref="Members"/> (the member id fed into each ingredient,
 /// in ingredient order).</item>
 /// <item><see cref="NetInventoryAction.CreativeGrant"/>: <see cref="Id"/> and <see cref="Count"/>.</item>
-/// <item><see cref="NetInventoryAction.CreativeClear"/> / <see cref="NetInventoryAction.PickBlock"/>: <see cref="Id"/>.</item>
+/// <item><see cref="NetInventoryAction.CreativeClear"/>: <see cref="IsTool"/> and <see cref="Id"/> (an item id whose
+/// every unit and instance goes, or one tool or gear instance id).</item>
+/// <item><see cref="NetInventoryAction.PickBlock"/>: <see cref="Id"/>.</item>
 /// <item><see cref="NetInventoryAction.CreativeQuest"/>: <see cref="Recipe"/> (the quest id) and <see cref="Count"/>
 /// (1 earn, 0 unearn).</item>
 /// <item><see cref="NetInventoryAction.SelectStaffSlot"/>: <see cref="Slot"/>, the held staff's spell
@@ -66,6 +68,10 @@ public readonly record struct InventoryIntent(
         new(NetInventoryAction.CreativeQuest, Count: earn ? 1 : 0, Recipe: questId);
 
     public static InventoryIntent CreativeClear(ushort id) => new(NetInventoryAction.CreativeClear, Id: id);
+
+    /// <summary>A creative player removes the one tool or gear instance <paramref name="instanceId"/>.</summary>
+    public static InventoryIntent CreativeClearInstance(int instanceId) =>
+        new(NetInventoryAction.CreativeClear, IsTool: true, Id: instanceId);
 
     public static InventoryIntent PickBlock(ushort id) => new(NetInventoryAction.PickBlock, Id: id);
 

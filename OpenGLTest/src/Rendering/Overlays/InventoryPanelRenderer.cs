@@ -142,7 +142,7 @@ internal sealed class InventoryPanelRenderer
                     var highlighted = i == view.Search.Highlight;
                     if (creative && !hits[i].IsRecipe)
                         DrawCatalogRow(i, offset, rowCount, inventory, hits[i].Id, hits[i].Name, hits[i].Count,
-                            highlighted, headingDegrees, time);
+                            hits[i].ToolInstance, highlighted, headingDegrees, time);
                     else
                         DrawSearchRow(i, offset, inventory, hits[i], highlighted, headingDegrees, time);
                 }
@@ -151,7 +151,9 @@ internal sealed class InventoryPanelRenderer
             {
                 for (var i = first; i < end; i++)
                     DrawCatalogRow(i, offset, rowCount, inventory, catalog[i].Id, catalog[i].Name, catalog[i].Count,
-                        false, headingDegrees, time);
+                        catalog[i].InstanceId,
+                        catalog[i].InstanceId != 0 && view.SelectedToolInstance == catalog[i].InstanceId,
+                        headingDegrees, time);
             }
             else if (recipes != null)
             {
@@ -319,15 +321,22 @@ internal sealed class InventoryPanelRenderer
             hotbarSlot: mark.HotbarSlot);
     }
 
+    // A creative catalog row: a kind (granted by its + buttons, cleared by its X unless it is held as instances) or one
+    // owned instance of a tool or gear kind (its own wear and marks, removed by its X)
     private void DrawCatalogRow(int row, float offset, int rowCount, Inventory inventory, ushort id, string name, int count,
-        bool selected, float headingDegrees, float timeSeconds)
+        int instance, bool selected, float headingDegrees, float timeSeconds)
     {
-        var mark = EquippedMark.Of(inventory, id, 0);
+        // The kind's own row of a tool or gear holds nothing, so only its instance rows wear the equipped marks
+        var mark = instance == 0 && Inventory.IsInstanceKind(id)
+            ? new EquippedMark(-1, false)
+            : EquippedMark.Of(inventory, id, instance);
         DrawEntryRow(row, offset, id, name, mark.CountLabel(count.ToString()), selected, false,
-            headingDegrees, timeSeconds, RowRarity(inventory, id, 0), mark.Accent, null,
+            headingDegrees, timeSeconds, RowRarity(inventory, id, instance), mark.Accent,
+            instance != 0 ? inventory.ToolDurabilityFraction(instance) : null,
             InventoryPanelLayout.CatalogButtonGroupWidth + 12f, mark.HotbarSlot);
         for (var which = 0; which < InventoryPanelLayout.CatalogButtonCount; which++)
         {
+            if (!InventoryPanelLayout.ShowsCatalogButton((InventoryPanelLayout.CatalogButton)which, id, instance)) continue;
             var center = InventoryPanelLayout.CatalogButtonCenter(row, offset, _ui.ScreenSize, rowCount, which);
             var label = (InventoryPanelLayout.CatalogButton)which switch
             {

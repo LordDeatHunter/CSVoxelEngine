@@ -43,6 +43,7 @@ public sealed class InventoryIntentTests
         Assert.Equal(InventoryIntent.StudyItem(312), RoundTrip(InventoryIntent.StudyItem(312)));
         Assert.Equal(InventoryIntent.CreativeGrant(17, 100), RoundTrip(InventoryIntent.CreativeGrant(17, 100)));
         Assert.Equal(InventoryIntent.CreativeClear(17), RoundTrip(InventoryIntent.CreativeClear(17)));
+        Assert.Equal(InventoryIntent.CreativeClearInstance(70001), RoundTrip(InventoryIntent.CreativeClearInstance(70001)));
         Assert.Equal(InventoryIntent.CreativeQuest("some_quest", true), RoundTrip(InventoryIntent.CreativeQuest("some_quest", true)));
         Assert.Equal(InventoryIntent.CreativeQuest("some_quest", false), RoundTrip(InventoryIntent.CreativeQuest("some_quest", false)));
         Assert.Equal(InventoryIntent.PickBlock(42), RoundTrip(InventoryIntent.PickBlock(42)));

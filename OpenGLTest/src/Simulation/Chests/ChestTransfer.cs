@@ -13,10 +13,6 @@ namespace VoxelEngine.Simulation.Chests;
 /// </summary>
 public static class ChestTransfer
 {
-    /// <summary>Whether an id moves as a single instance (a tool or gear piece) rather than by count.</summary>
-    public static bool IsInstance(ushort id) =>
-        Inventory.CategoryOf(id) is InventoryCategory.Tools or InventoryCategory.Gear;
-
     /// <summary>
     /// Moves up to <paramref name="count"/> units of a stackable from the inventory into the chest, merging into
     /// existing stacks first and then the empty slots. Returns how many went (0 for an id that is not a stackable the
@@ -24,7 +20,7 @@ public static class ChestTransfer
     /// </summary>
     public static int Deposit(Inventory inventory, ChestState chest, ushort id, int count)
     {
-        if (count <= 0 || IsInstance(id) || Inventory.CategoryOf(id) == null) return 0;
+        if (count <= 0 || Inventory.IsInstanceKind(id) || Inventory.CategoryOf(id) == null) return 0;
         var want = Math.Min(count, inventory.CountFor(id));
         var placed = Place(chest, id, want);
         return placed > 0 ? inventory.Remove(id, placed) : 0;

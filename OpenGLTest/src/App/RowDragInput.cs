@@ -167,7 +167,7 @@ internal sealed class RowDragInput(
     {
         if (DepositRefused(world)) return;
         if (drag.ToolInstance != 0) panel.Chest.DepositInstance(drag.ToolInstance);
-        else if (world.Inventory.CountFor(drag.Id) > 0 && !ChestTransfer.IsInstance(drag.Id))
+        else if (world.Inventory.CountFor(drag.Id) > 0 && !Inventory.IsInstanceKind(drag.Id))
             panel.Chest.DepositStack(drag.Id, wholeStack: true);
     }
 

@@ -130,11 +130,25 @@ public static class InventoryPanelLayout
             - CatalogButtonWidth * 0.5f,
             RowCenterY(row, offset));
 
-    /// <summary>The button of the catalog row it names under a canvas point, if any.</summary>
-    public static CatalogButton? CatalogButtonAt(Vector2 point, int row, float offset, int rowCount, Vector2 screen)
+    /// <summary>
+    /// Whether the catalog row naming <paramref name="id"/> (and, for one owned instance, <paramref name="instance"/>,
+    /// else 0) shows <paramref name="button"/>. An instance row only removes itself (X); the row of a kind held as
+    /// instances only grants new ones (no X, it holds nothing to clear); a stackable row shows all four. The buttons
+    /// keep their places either way, so the columns line up.
+    /// </summary>
+    public static bool ShowsCatalogButton(CatalogButton button, ushort id, int instance) =>
+        instance != 0
+            ? button == CatalogButton.Clear
+            : button != CatalogButton.Clear || !Inventory.IsInstanceKind(id);
+
+    /// <summary>The shown button of the catalog row it names (see <see cref="ShowsCatalogButton"/>) under a canvas
+    /// point, if any.</summary>
+    public static CatalogButton? CatalogButtonAt(Vector2 point, int row, float offset, int rowCount, Vector2 screen,
+        ushort id, int instance)
     {
         for (var which = 0; which < CatalogButtonCount; which++)
         {
+            if (!ShowsCatalogButton((CatalogButton)which, id, instance)) continue;
             var center = CatalogButtonCenter(row, offset, screen, rowCount, which);
             if (MathF.Abs(point.X - center.X) <= CatalogButtonWidth * 0.5f
                 && MathF.Abs(point.Y - center.Y) <= CatalogButtonHeight * 0.5f)

@@ -106,7 +106,7 @@ public sealed class ChestMiscInstanceTransferTests
     public void AStackOfTheSameMiscDefinitionStillUsesTheStackTransferPath()
     {
         var (inventory, itemId) = ImportSavedMiscInstance();
-        Assert.False(ChestTransfer.IsInstance(itemId));
+        Assert.False(Inventory.IsInstanceKind(itemId));
         Assert.True(inventory.Add(itemId, 3));
         var chest = new ChestState(2);
 
