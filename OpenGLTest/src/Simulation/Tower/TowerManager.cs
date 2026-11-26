@@ -149,6 +149,7 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
         RecountAndLeash(skeletons);
         CreditOwed(skeletons, takeDiscarded);
         JudgeFloors(dt, chunks, skeletons, targets, pending);
+        PurgeDefeated(skeletons.Mobs);
         Sweep(writer);
         _targets = targets;
         _bodyAt ??= BodyAt;
@@ -607,6 +608,29 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
             }
         }
     }
+
+    // Once per defeated tower (and again after a reload): every living skeleton left in it dies, whether bound to one of
+    // its floors or standing over its footprint (the king's summons, which have no floor)
+    private void PurgeDefeated(IReadOnlyList<Skeleton> skeletons)
+    {
+        foreach (var record in _records.Values)
+        {
+            if (!record.BossDefeated || record.SkeletonsPurged) continue;
+            record.SkeletonsPurged = true;
+            for (var i = 0; i < skeletons.Count; i++)
+            {
+                var skeleton = skeletons[i];
+                if (skeleton.IsDead || skeleton.IsDying || !BelongsTo(record, skeleton)) continue;
+                skeleton.TakeDamage(skeleton.Health);
+            }
+        }
+    }
+
+    // Whether the skeleton is bound to one of the tower's floors or stands over its footprint disc
+    private static bool BelongsTo(TowerRecord record, Skeleton skeleton) =>
+        skeleton.Floor is { } f
+            ? (f.CellX, f.CellZ) == record.Key
+            : record.Contains((int)MathF.Floor(skeleton.Position.X), (int)MathF.Floor(skeleton.Position.Z));
 
     // Rewards every living player standing on a just-cleared floor with a roll of HP
     private static void HealPlayersOn(TowerRecord record, TowerFloorState floor, IReadOnlyList<IMobTarget> targets)

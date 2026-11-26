@@ -16,7 +16,8 @@ namespace VoxelEngine.Tests.Simulation.Tower;
 /// The battle tower's floor locks (<see cref="TowerManager"/>): a door opens only once its floor's piles are depleted
 /// and nothing of it lives, is owed or waits to be restored, and only after the floor below opened; an unloaded door
 /// cell never holds back the loaded ones; a floor's piles sleep until the floor below is open; a stray, despawned or
-/// idle bound skeleton is owed back (an idle one rising again at full health); the scenario clear and the look-at line. Every record is synthetic, built inside one
+/// idle bound skeleton is owed back (an idle one rising again at full health); the king's defeat kills the skeletons left
+/// in the tower; the scenario clear and the look-at line. Every record is synthetic, built inside one
 /// loaded chunk, so nothing depends on the world seed.
 /// </summary>
 [Collection("LOD column caps")]
@@ -286,6 +287,27 @@ public sealed class TowerManagerTests
         Assert.False(rig.Towers.ClearFloor(at, rig.Record.Floors.Length, rig.Skeletons.Mobs));
         Assert.False(rig.Towers.ClearFloor(at + new Vector3(500f, 0f, 0f), 0, rig.Skeletons.Mobs));
         Assert.False(new TowerManager(null, (_, _) => null).ClearFloor(at, 0, rig.Skeletons.Mobs));
+    }
+
+    [Fact]
+    public void TheKingsDefeatKillsEverySkeletonLeftInTheTowerButNoneOutsideIt()
+    {
+        var rig = Setup();
+        var at = new Vector3(CenterX + 0.5f, 2f, CenterZ + 0.5f);
+        var bound = Bound(rig, rig.Floor1, at + Vector3.UnitY * 6f);
+        var summoned = rig.Skeletons.Spawn(at + new Vector3(2f, 10f, 0f), spawnIn: false)!;
+        var outside = rig.Skeletons.Spawn(at + new Vector3(rig.Record.OuterRadius + 4f, 0f, 0f), spawnIn: false)!;
+
+        // While the king stands nothing dies
+        rig.Update([]);
+        Assert.False(bound.IsDead || bound.IsDying);
+        Assert.False(summoned.IsDead || summoned.IsDying);
+
+        rig.Towers.MarkDefeated(rig.Record);
+        rig.Update([]);
+        Assert.True(bound.IsDead || bound.IsDying);
+        Assert.True(summoned.IsDead || summoned.IsDying);
+        Assert.False(outside.IsDead || outside.IsDying);
     }
 
     [Fact]

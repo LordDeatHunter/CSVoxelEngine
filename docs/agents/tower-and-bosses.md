@@ -362,6 +362,9 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
 - **Known gaps (BT-6)**: the
   king is not drawn in the water mirror; a ritual's remaining time is not saved (it restarts); tower chunks saved before
   BT-6 keep an air altar cell, so that tower's altar cannot be clicked; the king's numbers are first guesses.
+- **The tower's skeletons die with the king**: the first `TowerManager.Update` after a tower turns Defeated kills every
+  living skeleton bound to one of its floors or standing over its footprint disc (the king's summons), once
+  (`PurgeDefeated`, `TowerRecord.SkeletonsPurged`, never saved, so a reload kills restored ones too).
 - **Collapse (BT-8)**: once the king is killed the tower falls into a ruin. `TowerManager.Update` polls
   `TowerRules.CollapseDue` (Defeated and not done) every frame after the door/pile sweep, so a live defeat and one restored
   from a save take the same path; a new collapse waits `MobConfig.TowerCollapseDelaySeconds` (the death and loot play

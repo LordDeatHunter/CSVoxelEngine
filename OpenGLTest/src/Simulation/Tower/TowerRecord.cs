@@ -53,6 +53,10 @@ public sealed class TowerRecord
     /// only.</summary>
     public TowerCollapse? Collapse { get; internal set; }
 
+    /// <summary>Whether the skeletons left in this defeated tower were killed (<c>TowerManager</c>, once its king fell;
+    /// authoritative side only, never saved, so a reload kills any restored ones too).</summary>
+    internal bool SkeletonsPurged { get; set; }
+
     /// <summary>Where the roof altar's one fight stands.</summary>
     public TowerAltarState AltarState { get; set; }
 
