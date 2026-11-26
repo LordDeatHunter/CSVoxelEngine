@@ -1212,6 +1212,7 @@ public class World
         Throws.UpdateThrown((float)deltaTime);
         // The server's projectiles fly on between its snapshots
         ClientMirror.AdvanceProjectiles((float)deltaTime);
+        ClientMirror.AnimateDrops((float)deltaTime);
         Throws.RefreshProjectiles();
         Ambient.UpdateSplashes((float)deltaTime);
         Ambient.UpdateProjectileTrails((float)deltaTime);

@@ -144,6 +144,10 @@ public sealed class Sandworm : Mob
     public override bool IsBoss => true;
 
     /// <inheritdoc />
+    /// <remarks>The head dead-reckons along the mirrored velocity itself and drags the chain (<see cref="AnimateMirrorFrame"/>).</remarks>
+    protected override bool SmoothsMirror => false;
+
+    /// <inheritdoc />
     public override void AnimateMirror(float deltaTime)
     {
         base.AnimateMirror(deltaTime);

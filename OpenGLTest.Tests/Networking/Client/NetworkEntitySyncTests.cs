@@ -29,6 +29,13 @@ public sealed class NetworkEntitySyncTests : IDisposable
 {
     private const double Dt = 1.0 / 30.0;
 
+    // Two seconds of client frames: a mirror has long reached the point the last snapshot set it gliding toward
+    private static void Glide(Mob mob)
+    {
+        for (var i = 0; i < 60; i++)
+            mob.AnimateMirror((float)Dt);
+    }
+
     private World? _world;
     private readonly List<World> _others = [];
 
@@ -105,8 +112,12 @@ public sealed class NetworkEntitySyncTests : IDisposable
             new NetEntity(NetEntityKind.Hellbrute, 7, brutePos + Vector3.UnitX, 1f, 20, 0, 0, Vector3.Zero),
             new NetEntity(NetEntityKind.Hellbrute, 8, casterPos, 0.5f, 12, 0, 0, Vector3.Zero),
         ]);
-        Assert.Same(brute, Assert.Single(_world.HellMobs, m => m.Position == brutePos + Vector3.UnitX));
+        Assert.Contains(brute, _world.HellMobs);
         Assert.Equal(20, brute.Health);
+        // ...gliding to the new position rather than jumping there
+        Assert.Equal(brutePos, brute.Position);
+        Glide(brute);
+        Assert.True(Vector3.Distance(brutePos + Vector3.UnitX, brute.Position) < 0.01f, $"the brute stopped at {brute.Position}");
         Assert.True(caster.IsDying);
 
         // A mob the server stops reporting plays its death and is then dropped
@@ -181,8 +192,10 @@ public sealed class NetworkEntitySyncTests : IDisposable
             new NetEntity(NetEntityKind.Shardling, 8, sporePos, 0.5f, 25, 0, 0, Vector3.Zero),
             new NetEntity(NetEntityKind.Magmaborn, 9, magmaPos, 0f, 60, 1, 0, Vector3.Zero),
         ]);
-        Assert.Same(shard, Assert.Single(_world.CaveMobs, m => m.Position == shardPos + Vector3.UnitX));
+        Assert.Contains(shard, _world.CaveMobs);
         Assert.Equal(15, shard.Health);
+        Glide(shard);
+        Assert.True(Vector3.Distance(shardPos + Vector3.UnitX, shard.Position) < 0.01f, $"the shardling stopped at {shard.Position}");
         Assert.True(spore.IsDying);
         Assert.True(magma.Animation.IsPlaying(magma.AttackClip));
 
@@ -317,7 +330,10 @@ public sealed class NetworkEntitySyncTests : IDisposable
             new NetEntity(NetEntityKind.Cloudgolem, 8, golemPos, 0.5f, 90, 0, 0, Vector3.Zero),
         ]);
         Assert.Same(raptor, Assert.Single(_world.SkyMobs, m => m is Galeraptor));
-        Assert.Equal(climbed, raptor.Position);
+        // It glides there and carries on along the climb for at most the extrapolation window, never further
+        Glide(raptor);
+        var reckoned = climbed + new Vector3(0f, 2f, 0f) * NetworkConfig.NetMirrorExtrapolateSeconds;
+        Assert.True(Vector3.Distance(reckoned, raptor.Position) < 0.01f, $"the raptor stopped at {raptor.Position}");
 
         // A kind that changed under one id is replaced, and a mob the server drops plays its death
         _world.ClientMirror.ApplyNetworkEntities([
@@ -394,13 +410,24 @@ public sealed class NetworkEntitySyncTests : IDisposable
         var moved = pos + new Vector3(2f, 0f, 0f);
         _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.Slime, 7, moved, 1f, 2, 0, 0, Vector3.Zero)]);
         Assert.Single(_world.Slimes);
-        Assert.Equal(moved, _world.Slimes[0].Position);
         Assert.Equal(2, _world.Slimes[0].Health);
+        Glide(_world.Slimes[0]);
+        Assert.True(Vector3.Distance(moved, _world.Slimes[0].Position) < 0.01f);
 
         var stone = TerrainGenerator.RockBlock;
         _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.Drop, 9, pos, 0f, 0, 0, stone, Vector3.Zero)]);
-        Assert.Single(_world.Drops);
-        Assert.Equal(stone, _world.Drops[0].BlockId);
+        var drop = Assert.Single(_world.Drops);
+        Assert.Equal(stone, drop.BlockId);
+
+        // The same drop id is the same drop: its spin clock carries on and it glides to the new position
+        _world.ClientMirror.AnimateDrops(0.5f);
+        var age = drop.Age;
+        _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.Drop, 9, moved, 0f, 0, 0, stone, Vector3.Zero)]);
+        Assert.Same(drop, Assert.Single(_world.Drops));
+        Assert.Equal(age, drop.Age);
+        for (var i = 0; i < 60; i++)
+            _world.ClientMirror.AnimateDrops((float)Dt);
+        Assert.True(Vector3.Distance(moved, drop.Position) < 0.01f);
 
         // An empty snapshot removes everything.
         _world.ClientMirror.ApplyNetworkEntities([]);

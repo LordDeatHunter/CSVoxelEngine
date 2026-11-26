@@ -199,6 +199,36 @@ public class ItemDrop
     /// <summary>Current velocity in blocks per second (what an entity save records).</summary>
     public Vector3 Velocity => _velocity;
 
+    // A client mirror's last server position, and how long ago it came (see AnimateMirror)
+    private Vector3 _mirrorTarget;
+    private float _mirrorAge;
+    private bool _mirrorSynced;
+
+    /// <summary>Takes a server snapshot of a client's mirrored drop: where it is and how fast it moves, which
+    /// <see cref="AnimateMirror"/> glides toward instead of jumping there.</summary>
+    internal void MirrorSetState(Vector3 position, Vector3 velocity)
+    {
+        _mirrorTarget = position;
+        _velocity = velocity;
+        _mirrorAge = 0f;
+        _mirrorSynced = true;
+    }
+
+    /// <summary>
+    /// Advances a client's mirrored drop between snapshots: its spin and pulse keep their clock, and a loose drop
+    /// eases toward the server's position carried on along its velocity (as <see cref="Mob"/> mirrors do).
+    /// </summary>
+    internal void AnimateMirror(float deltaTime)
+    {
+        _age += deltaTime;
+        if (!_mirrorSynced || IsStuck) return;
+        _mirrorAge += deltaTime;
+        var predicted = _mirrorTarget + _velocity * MathF.Min(_mirrorAge, NetworkConfig.NetMirrorExtrapolateSeconds);
+        Position = Vector3.DistanceSquared(predicted, Position) > NetworkConfig.NetMirrorSnapBlocks * NetworkConfig.NetMirrorSnapBlocks
+            ? predicted
+            : Vector3.Lerp(predicted, Position, MathF.Exp(-NetworkConfig.NetMirrorSmoothRate * deltaTime));
+    }
+
     /// <summary>Seconds since the drop appeared; drives the spin, pulse and elapsed pickup grace.</summary>
     internal float Age => _age;
 

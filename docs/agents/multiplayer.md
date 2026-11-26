@@ -738,7 +738,13 @@ meshes with no worldgen call and edits without moving the far-LOD tables, and
 worldgen one (a tinted surface and a submerged floor).
 `ClientMirror.ApplyNetworkEntities`/`ApplyNetworkBlockChanges`/`Inventory.Import` apply the server's
 entities, cell changes and inventory mirror. Only the mob kinds (`NetEntity.IsMob`) enter the mob
-reconcile; primed TNT and falling blocks become **display-only mirrors**, and only in client mode
+reconcile. A mob mirror never jumps to a snapshot after its first: `Mob.NetworkSetState` only moves the point
+`Mob.SmoothMirror` (run by `AnimateMirror`) glides toward, the server's position carried on along its velocity
+(horizontal only for a walker, for at most `NetMirrorExtrapolateSeconds`), eased at `NetMirrorSmoothRate`, with the
+facing eased too and a snap past `NetMirrorSnapBlocks`; the sandworm dead-reckons its own head
+(`SmoothsMirror => false`). Drops are reconciled by network id the same way (`ClientMirror.ApplyNetworkDrops`,
+`ItemDrop.MirrorSetState`/`AnimateMirror` ticked by `ClientMirror.AnimateDrops`), so a drop keeps its spin clock
+instead of being rebuilt at age 0 every snapshot; primed TNT and falling blocks become **display-only mirrors**, and only in client mode
 (`ApplyNetworkMirrors`, so a singleplayer world can never acquire a cube its `Update` would tick
 and detonate): a primed TNT is reconciled by id (`PrimedTnt.Mirror` / `MirrorSetState`, so its
 strobe clock survives snapshots, the fuse clamped so a bad pair cannot divide the flash by zero),

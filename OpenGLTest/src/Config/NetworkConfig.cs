@@ -14,6 +14,14 @@ public static class NetworkConfig
     public const double NetTimeSyncSeconds = 1.0;
     // How often the server broadcasts the live mobs and drops.
     public const double NetEntitySyncSeconds = 0.1;
+    // A client's mob mirror between snapshots (Mob.SmoothMirror): the server's position is carried on along its
+    // velocity for at most this long (a little past one snapshot gap, so a late one does not stop the mob dead)...
+    public const float NetMirrorExtrapolateSeconds = 0.25f;
+    // ...and the drawn position eases toward that point at this rate per second, the facing at the turn rate;
+    // a mirror further off than the snap distance (a teleport) jumps there.
+    public const float NetMirrorSmoothRate = 10f;
+    public const float NetMirrorTurnRate = 10f;
+    public const float NetMirrorSnapBlocks = 6f;
     // The most world sounds the server queues between two sound broadcasts (one per pump), and the
     // most one SoundEvents frame may carry; a louder burst drops the rest.
     public const int NetSoundEventsPerBroadcast = 128;

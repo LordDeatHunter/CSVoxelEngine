@@ -212,6 +212,7 @@ public abstract class Mob
     public virtual void AnimateMirror(float deltaTime)
     {
         TickLife(deltaTime);
+        SmoothMirror(deltaTime);
         _hitFlash = MathF.Max(0f, _hitFlash - deltaTime / 0.25f);
     }
 
@@ -605,9 +606,49 @@ public abstract class Mob
     /// </summary>
     internal void NetworkSetState(Vector3 position, float facing, int health, Vector3 velocity)
     {
-        Position = position;
-        Facing = facing;
+        // The first snapshot places the mirror; later ones only move the point it glides toward
+        // (SmoothMirror), so a 10 Hz broadcast never shows as a 10 Hz jump
+        if (!_netSynced || !SmoothsMirror)
+        {
+            _netSynced = true;
+            Position = position;
+            Facing = facing;
+        }
+        _netPosition = position;
+        _netFacing = facing;
+        _netAge = 0f;
         Health = Math.Clamp(health, 0, Math.Max(1, MaxHealth));
         SetVelocity(velocity);
+    }
+
+    /// <summary>Whether <see cref="AnimateMirror"/> glides a client mirror between snapshots (<see cref="SmoothMirror"/>);
+    /// a kind that dead-reckons its mirror itself (the sandworm's head and chain) turns it off and takes each
+    /// snapshot as it comes.</summary>
+    protected virtual bool SmoothsMirror => true;
+
+    private bool _netSynced;
+    private Vector3 _netPosition;
+    private float _netFacing;
+    private float _netAge;
+
+    /// <summary>
+    /// A client mirror's motion between two snapshots: the server's last position carried on along its velocity
+    /// (dead reckoning, horizontal only for a walker, whose vertical speed is gravity the ground cancels, and for
+    /// at most <see cref="NetworkConfig.NetMirrorExtrapolateSeconds"/>), which the drawn position eases toward at
+    /// <see cref="NetworkConfig.NetMirrorSmoothRate"/>. A jump past <see cref="NetworkConfig.NetMirrorSnapBlocks"/>
+    /// (a teleport, a respawned id) snaps. The facing eases toward the server's the same way.
+    /// </summary>
+    private void SmoothMirror(float deltaTime)
+    {
+        if (!_netSynced || !SmoothsMirror) return;
+        _netAge += deltaTime;
+        var velocity = Velocity;
+        if (!Flies) velocity.Y = 0f;
+        var predicted = _netPosition + velocity * MathF.Min(_netAge, NetworkConfig.NetMirrorExtrapolateSeconds);
+        if (Vector3.DistanceSquared(predicted, Position) > NetworkConfig.NetMirrorSnapBlocks * NetworkConfig.NetMirrorSnapBlocks)
+            Position = predicted;
+        else
+            Position = Vector3.Lerp(predicted, Position, MathF.Exp(-NetworkConfig.NetMirrorSmoothRate * deltaTime));
+        TurnToward(_netFacing, NetworkConfig.NetMirrorTurnRate, deltaTime);
     }
 }

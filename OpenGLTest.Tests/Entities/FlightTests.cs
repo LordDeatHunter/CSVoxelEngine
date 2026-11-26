@@ -351,7 +351,9 @@ public sealed class FlightTests
         for (var i = 0; i < (int)(3f / Dt); i++)
             flyer.AnimateMirror(Dt);
 
-        Assert.Equal(aloft, flyer.Position);
+        // No gravity: it only carries on along the server's velocity, and for no longer than the extrapolation window
+        var reckoned = aloft + new Vector3(0f, -1f, 2f) * NetworkConfig.NetMirrorExtrapolateSeconds;
+        Assert.True(Vector3.Distance(reckoned, flyer.Position) < 0.01f, $"the flyer stopped at {flyer.Position}");
         Assert.Equal(-1f, flyer.Velocity.Y);
     }
 

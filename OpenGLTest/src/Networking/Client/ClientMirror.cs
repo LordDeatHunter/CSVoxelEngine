@@ -108,6 +108,10 @@ internal sealed class ClientMirror
     // keeps its strobe clock across snapshots), its reconcile scratch, and the falling cubes of the
     // newest snapshot, rebuilt wholesale.
     private readonly Dictionary<int, PrimedTnt> _netTnt = [];
+    // The mirrored drops by network id, kept across snapshots so each keeps its spin and glides
+    private readonly Dictionary<int, ItemDrop> _netDrops = [];
+    private readonly HashSet<int> _netDropsSeen = [];
+    private readonly List<int> _netDropRemovals = [];
     private readonly HashSet<int> _netTntSeen = [];
     private readonly List<int> _netTntRemovals = [];
     private readonly List<(Vector3 Center, ushort BlockId)> _netFalling = [];
@@ -240,18 +244,7 @@ internal sealed class ClientMirror
 
         ApplySandwormTargets(entities);
 
-        _dropManager.Clear();
-        foreach (var netEntity in entities)
-        {
-            if (netEntity.Kind != NetEntityKind.Drop) continue;
-            var itemId = BlockTables.RequireAssigned(netEntity.ItemId);
-            if (netEntity.Ammo is (int)DropStick.Terrain or (int)DropStick.Body)
-                _dropManager.SpawnRestoredStuck(itemId, netEntity.Position, netEntity.Velocity,
-                    netEntity.Ammo == (int)DropStick.Body, 0f);
-            else
-                _dropManager.SpawnRestored(itemId, netEntity.Position, netEntity.Velocity, 0f, netEntity.Instance == null ? null
-                    : UI.InventoryPanel.InventorySaveCodec.ImportInstance(0, netEntity.Instance, new List<string>()));
-        }
+        ApplyNetworkDrops(entities);
 
         if (_clientMode)
         {
@@ -260,6 +253,61 @@ internal sealed class ClientMirror
         }
 
         _world.RefreshMobs();
+    }
+
+    /// <summary>
+    /// The snapshot's drops, reconciled by network id: a loose drop already mirrored under the same id and item takes
+    /// the new position and velocity (<see cref="ItemDrop.MirrorSetState"/>, so its spin carries on and it glides,
+    /// <see cref="AnimateDrops"/>); a new, changed or stuck one is mirrored afresh, an unlisted one goes.
+    /// </summary>
+    private void ApplyNetworkDrops(IReadOnlyList<NetEntity> entities)
+    {
+        _netDropsSeen.Clear();
+        foreach (var netEntity in entities)
+        {
+            if (netEntity.Kind != NetEntityKind.Drop) continue;
+            var itemId = BlockTables.RequireAssigned(netEntity.ItemId);
+            var stick = (DropStick)netEntity.Ammo;
+            _netDropsSeen.Add(netEntity.Id);
+            if (_netDrops.TryGetValue(netEntity.Id, out var existing))
+            {
+                if (existing.BlockId == itemId && existing.Stick == stick && stick == DropStick.None)
+                {
+                    existing.MirrorSetState(netEntity.Position, netEntity.Velocity);
+                    continue;
+                }
+                // A stuck drop stays put until it moves (one riding a mob's body moves with it)
+                if (existing.BlockId == itemId && existing.Stick == stick && existing.Position == netEntity.Position)
+                    continue;
+                _dropManager.Remove(existing);
+                _netDrops.Remove(netEntity.Id);
+            }
+
+            var spawned = stick is DropStick.Terrain or DropStick.Body
+                ? _dropManager.SpawnRestoredStuck(itemId, netEntity.Position, netEntity.Velocity, stick == DropStick.Body, 0f)
+                : _dropManager.SpawnRestored(itemId, netEntity.Position, netEntity.Velocity, 0f, netEntity.Instance == null ? null
+                    : UI.InventoryPanel.InventorySaveCodec.ImportInstance(0, netEntity.Instance, new List<string>()));
+            if (!spawned) continue;
+            var drop = _dropManager.Drops[^1];
+            drop.MirrorSetState(netEntity.Position, netEntity.Velocity);
+            _netDrops[netEntity.Id] = drop;
+        }
+
+        _netDropRemovals.Clear();
+        foreach (var id in _netDrops.Keys.Where(id => !_netDropsSeen.Contains(id)))
+            _netDropRemovals.Add(id);
+        foreach (var id in _netDropRemovals)
+        {
+            _dropManager.Remove(_netDrops[id]);
+            _netDrops.Remove(id);
+        }
+    }
+
+    /// <summary>Advances the mirrored drops between snapshots (spin clock and glide); a client frame's tick.</summary>
+    internal void AnimateDrops(float deltaTime)
+    {
+        foreach (var drop in _netDrops.Values)
+            drop.AnimateMirror(deltaTime);
     }
 
     /// <summary>
