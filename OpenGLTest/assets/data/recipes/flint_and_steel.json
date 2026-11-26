@@ -1,0 +1,9 @@
+{
+  // The striker is an iron bloom: the first metal hard enough to throw a hot spark off flint
+  "result": "item/flint_and_steel",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/flint", "count": 1 },
+    { "item": "item/bloom", "count": 1 }
+  ]
+}

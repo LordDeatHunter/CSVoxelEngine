@@ -28,6 +28,19 @@ public sealed class FirestarterTests
     }
 
     [Fact]
+    public void FlintAndSteelIsAStrictUpgradeOfTheFirestarter()
+    {
+        var firestarter = ContentRegistry.RequireItem("firestarter");
+        var upgrade = ContentRegistry.RequireItem("flint_and_steel");
+        Assert.Equal(firestarter.UseAction, upgrade.UseAction);
+        // A strike lights more often than not, and the striker outlasts the bow drill
+        Assert.True(upgrade.UseChance > 0.6f);
+        Assert.True(upgrade.UseChance > firestarter.UseChance);
+        Assert.True(upgrade.MaxDurability > firestarter.MaxDurability);
+        Assert.NotNull(ContentRegistry.CraftingRecipes.FirstOrDefault(r => r.ResultId == upgrade.Id));
+    }
+
+    [Fact]
     public void TenUsesBreakTheFirestarter()
     {
         var inventory = TestInventory.Stocked();
