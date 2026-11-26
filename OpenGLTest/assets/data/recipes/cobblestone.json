@@ -1,0 +1,8 @@
+{
+  // Four stone pebbles, the drop of one mined stone block, press back into a cobbled block
+  "result": "block/cobblestone",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/stone_pebble", "count": 4 }
+  ]
+}

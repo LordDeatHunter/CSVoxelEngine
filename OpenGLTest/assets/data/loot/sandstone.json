@@ -1,0 +1,6 @@
+{
+  // A mined sandstone block breaks into four sandstone pebbles, which craft back into a cobbled block
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/sandstone_pebble", "count": 4 } ] }
+  ]
+}

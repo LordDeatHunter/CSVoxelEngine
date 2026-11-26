@@ -256,7 +256,7 @@ public sealed class MultistateTests
     public void MixedPileMeshKeepsStoneCountAndTintsObsidian()
     {
         var pebbleType = BlockType.ById[Pebble]!;
-        var obsidianType = BlockType.ById[PebbleGenerator.ObsidianBlock]!;
+        var obsidianType = ContentRegistry.RequireBlock("obsidian");
 
         var (manager, center) = MeshTestWorld.WalledArea();
         center.SetBlockRaw(8, 8, 8, Pebble, PebbleGenerator.StateFor(3, 1));

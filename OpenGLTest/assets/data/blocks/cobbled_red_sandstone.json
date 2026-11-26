@@ -1,0 +1,10 @@
+{
+  // Cobbled Red Sandstone: four red_sandstone_pebble items pressed together (recipes/cobbled_red_sandstone.json); baked on a lit campfire it
+  // smooths back into red sandstone (recipes/cook/cobbled_red_sandstone.json). Tile is placeholder art
+  // (tools/generate-stone-pebble-art.py, USER_TODO.md).
+  "name": "Cobbled Red Sandstone",
+  "model": { "parent": "block/cube_all", "textures": { "all": "cobbled_red_sandstone" } },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 }
+}

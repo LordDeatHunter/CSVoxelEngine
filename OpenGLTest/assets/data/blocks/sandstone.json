@@ -4,5 +4,6 @@
   "pebbleWeight": 0,
   "sfx": "hit_rock",
   "requiresTool": true,
-  "tools": { "pickaxe": 1 }
+  "tools": { "pickaxe": 1 },
+  "pebbles": { "pile": "block/sandstone_pebble_pile" }
 }

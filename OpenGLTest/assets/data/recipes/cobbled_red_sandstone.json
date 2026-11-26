@@ -1,0 +1,8 @@
+{
+  // Four red sandstone pebbles, the drop of one mined red sandstone block, press back into a cobbled block
+  "result": "block/cobbled_red_sandstone",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/red_sandstone_pebble", "count": 4 }
+  ]
+}

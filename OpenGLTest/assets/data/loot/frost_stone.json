@@ -1,0 +1,6 @@
+{
+  // A mined frost stone block breaks into four frost stone pebbles, which craft back into a cobbled block
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/frost_stone_pebble", "count": 4 } ] }
+  ]
+}

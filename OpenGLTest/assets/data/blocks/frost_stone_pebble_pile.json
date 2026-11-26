@@ -1,0 +1,17 @@
+{
+  // A pile of 1-3 frost stone pebbles: the stone scatter lays it on the surfaces that name it in "pebbles"
+  // (PebbleGenerator), and a frost_stone_pebble item builds one up. It drops the pebbles it holds (loot/frost_stone_pebble_pile.json).
+  "name": "Frost Stone Pebbles",
+  "model": { "parent": "block/cube_all", "textures": { "all": "frost_stone" } },
+  "sfx": "hit_rock",
+  "hardness": 0,
+  "renderer": "pebbles",
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "hasItem": false,
+  "needsSupport": true,
+  "stackMax": 3,
+  "hitbox": { "min": [0, 0, 0], "max": [1, 0.25, 1] }
+}

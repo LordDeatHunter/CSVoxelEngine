@@ -1,0 +1,9 @@
+{
+  // A pile drops the pebbles it holds: a natural pile its drawn count, a player's its packed count
+  "pools": [
+    {
+      "rolls": { "provider": "pebble_count" },
+      "entries": [ { "item": "item/charred_stone_pebble" } ]
+    }
+  ]
+}

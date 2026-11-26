@@ -5,5 +5,6 @@
   "hardness": 5,
   "requiresTool": true,
   "tools": { "pickaxe": 1 },
-  "loot": "charred_stone"
+  "loot": "charred_stone",
+  "pebbles": { "pile": "block/charred_stone_pebble_pile" }
 }

@@ -22,6 +22,8 @@ internal sealed class BlockLinkResolver
     private readonly List<(ushort Id, string Target, string Path)> _pick = [];
     private readonly List<(ushort Id, string Stump, string Path)> _stump = [];
     private readonly List<(ushort Id, string Holder, string Path)> _support = [];
+    private readonly List<(ushort Id, string? Pile, float? Weight, string Path)> _pebbles = [];
+    private readonly List<(ushort Id, string? Item, string? Tile, string Path)> _pileSecondary = [];
 
     /// <summary>Queues the references one block's definition declares (contact hardening, freezesTo / meltsTo, multiblock, wall block, upper half, pickAs).</summary>
     internal void Queue(ushort id, BlockDefinition definition, string path)
@@ -45,6 +47,10 @@ internal sealed class BlockLinkResolver
             _stump.Add((id, definition.Wood.Stump, path));
         if (definition.PickAs != null)
             _pick.Add((id, definition.PickAs, path));
+        if (definition.Pebbles != null)
+            _pebbles.Add((id, definition.Pebbles.Pile, definition.Pebbles.Weight, path));
+        if (definition.PileSecondary != null)
+            _pileSecondary.Add((id, definition.PileSecondary.Item, definition.PileSecondary.Tile, path));
         if ((definition.BreaksHolder ?? false) && definition.SupportBlock == null)
             throw new InvalidOperationException(
                 $"Block '{path}' sets breaksHolder without a supportBlock; only a named holder is broken with its dependent.");
@@ -155,6 +161,41 @@ internal sealed class BlockLinkResolver
             if (holderId == pendingId)
                 throw new InvalidOperationException($"Block '{pendingPath}' names itself in supportBlock.");
             owner.SupportBlockId = holderId;
+        }
+
+        // A pile's second rock: the item is resolved by name alone (items load after blocks), the tile must be a block
+        foreach (var (pendingId, item, tile, pendingPath) in _pileSecondary)
+        {
+            var owner = types[pendingId];
+            if (owner.Renderer != BlockRenderer.Pebbles)
+                throw new InvalidOperationException($"Block '{pendingPath}' sets pileSecondary but is not a \"pebbles\" pile.");
+            if (!ContentFiles.TryResolve(item ?? "", out var itemId) || itemId == BlockType.Air || types.ContainsKey(itemId))
+                throw new InvalidOperationException(
+                    $"Block '{pendingPath}' names '{item}' in pileSecondary.item, which is not an item.");
+            if (!ContentFiles.TryResolve(tile ?? "", out var tileId) || !types.ContainsKey(tileId))
+                throw new InvalidOperationException(
+                    $"Block '{pendingPath}' names '{tile}' in pileSecondary.tile, which is not a registered block.");
+            owner.PileSecondaryItemId = itemId;
+            owner.PileSecondaryTileId = tileId;
+        }
+
+        // A surface names the stone pebble pile that scatters over it, which may load after it
+        foreach (var (pendingId, pile, weight, pendingPath) in _pebbles)
+        {
+            if (!ContentFiles.TryResolve(pile ?? "", out var pileId) || !types.TryGetValue(pileId, out var pileType)
+                || pileType.Renderer != BlockRenderer.Pebbles)
+                throw new InvalidOperationException(
+                    $"Block '{pendingPath}' names '{pile}' in pebbles.pile, which is not a block with renderer \"pebbles\".");
+            if (pileType.HasPileSecondary)
+                throw new InvalidOperationException(
+                    $"Block '{pendingPath}' names '{pile}' in pebbles.pile, which mixes in a second rock; the stone scatter lays a pile of one rock.");
+            var share = weight ?? 1f;
+            if (!float.IsFinite(share) || share <= 0f || share > 1f)
+                throw new InvalidOperationException($"Block '{pendingPath}' has pebbles.weight {weight}; expected above 0, up to 1.");
+            types[pendingId].SurfacePebblePileId = pileId;
+            types[pendingId].SurfacePebbleWeight = share;
+            BlockType.SurfacePebblePileById[pendingId] = pileId;
+            BlockType.SurfacePebbleWeightById[pendingId] = share;
         }
     }
 

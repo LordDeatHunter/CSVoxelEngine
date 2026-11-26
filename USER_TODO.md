@@ -92,6 +92,7 @@ body wears.
   while guarding), then delete the generator.
 - [ ] **Flint and steel** — `flint_and_steel.png` and `iron_striker.png` (`tools/generate-flint-and-steel-sprite.py`: a C-shaped striker over a flint chip, 9 colors, and the striker alone). Replace with hand-drawn art and delete the generator.
 - [ ] **Bronze handsaw** — `bronze_handsaw.png`, `bronze_saw_blade.png` and the blade's silhouette `mold_saw.png` (`tools/generate-handsaw-sprites.py`: a toothed bronze blade on a wooden loop grip, 5-9 colors). Keep `mold_saw.png` a black silhouette of the blade and re-run `tools/generate-mold-models.ps1` after changing it, then delete the generator.
+- [ ] **Stone pebbles** — `<stone>_pebble.png` for stone, sandstone, red_sandstone, frost_stone, charred_stone, basalt and hellrock, the `blocks/cobbled_<stone>.png` tiles (all but stone, whose cobble is cobblestone) and `blocks/flint.png` (the flint pile's stones) (`tools/generate-stone-pebble-art.py`: the flint sprite, cobblestone and stone tiles recolored onto four steps of each stone's palette). Replace with hand-drawn art; keep the tiles seamless and opaque, then delete the generator.
 - [ ] **Bow** — `bow.png`. No shot yet; the two-handed draw pose (`UsePose.Bow`) already uses the
   held sprite.
 

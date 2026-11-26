@@ -256,7 +256,9 @@ internal sealed class WorldItemUse : IItemUseWorld
     int IItemUseWorld.PileSecondaryFor(ushort blockId, int x, int y, int z, byte state)
     {
         var pile = BlockType.ById[blockId];
-        return pile?.Renderer != BlockRenderer.Pebbles ? 0 : PebbleGenerator.ObsidianCountWithState(x, z, state, pile.StackMax);
+        return pile is not { Renderer: BlockRenderer.Pebbles, HasPileSecondary: true }
+            ? 0
+            : PebbleGenerator.ObsidianCountWithState(x, z, state, pile.StackMax);
     }
 
     bool IItemUseWorld.SetPileComposition(Vector3 pos, ushort blockId, int total, int secondary)

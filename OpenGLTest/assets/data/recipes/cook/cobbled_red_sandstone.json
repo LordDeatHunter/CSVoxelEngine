@@ -1,0 +1,7 @@
+{
+  // Cobbled red sandstone baked on a lit campfire smooths back into plain red sandstone, as cobblestone does into stone.
+  "input": "block/cobbled_red_sandstone",
+  "result": "block/red_sandstone",
+  "count": 1,
+  "cookSeconds": 10
+}

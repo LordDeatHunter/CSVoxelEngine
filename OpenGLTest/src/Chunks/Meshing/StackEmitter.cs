@@ -30,9 +30,11 @@ internal static class StackEmitter
         var worldZ = worldZ0 + z;
         var maxCount = type.StackMax >= 2 ? type.StackMax : 3;
         var count = PebbleGenerator.CountWithState(worldX, worldZ, paddedState[pIdx], maxCount);
-        var obsidian = PebbleGenerator.ObsidianCountWithState(worldX, worldZ, paddedState[pIdx], maxCount);
+        // Only a pile that mixes in a second rock (the flint pile's obsidian) draws any of its stones in that rock's tile
+        var mixed = type.HasPileSecondary;
+        var obsidian = mixed ? PebbleGenerator.ObsidianCountWithState(worldX, worldZ, paddedState[pIdx], maxCount) : 0;
         var explicitPile = PebbleGenerator.TryDecode(paddedState[pIdx], maxCount, out _, out _);
-        var obsidianType = BlockType.ById[PebbleGenerator.ObsidianBlock];
+        var obsidianType = mixed ? BlockType.ById[type.PileSecondaryTileId] : null;
         var variant = PebbleGenerator.VariantAt(worldX, worldZ);
 
         Span<FaceLight> lights = stackalloc FaceLight[6];
@@ -58,7 +60,7 @@ internal static class StackEmitter
             for (var face = 0; face < 6; face++)
             {
                 if (face == 5) continue;
-                var isObsidian = explicitPile ? b < obsidian : PebbleGenerator.IsObsidianAt(worldX, worldZ, b);
+                var isObsidian = mixed && (explicitPile ? b < obsidian : PebbleGenerator.IsObsidianAt(worldX, worldZ, b));
                 var tile = face == 4
                     ? (isObsidian ? obsidianType?.Top ?? type.Top : type.Top)
                     : (isObsidian ? obsidianType?.Side ?? type.Side : type.Side);

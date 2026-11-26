@@ -1,0 +1,8 @@
+{
+  // Four charred stone pebbles, the drop of one mined charred stone block, press back into a cobbled block
+  "result": "block/cobbled_charred_stone",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/charred_stone_pebble", "count": 4 }
+  ]
+}

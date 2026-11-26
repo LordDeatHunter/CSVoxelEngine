@@ -87,6 +87,11 @@ public sealed record BlockType
     // this surface never grows pebbles. See PebbleGenerator.
     internal static float[] PebbleWeightById = new float[256];
 
+    // The stone pebble pile that scatters over each block as an exposed surface (0: none) and that scatter's density
+    // multiplier. See PebbleGenerator.
+    internal static ushort[] SurfacePebblePileById = new ushort[256];
+    internal static float[] SurfacePebbleWeightById = new float[256];
+
     // Whether a sprinting footfall on the block kicks up dust (loose ground). See GroundDust.
     internal static bool[] FootstepDustById = new bool[256];
 
@@ -243,6 +248,23 @@ public sealed record BlockType
     /// <see cref="PebbleGenerator"/>.
     /// </summary>
     public float PebbleWeight { get; init; }
+
+    /// <summary>The stone pebble pile that scatters over this block as an exposed surface, 0 for none; resolved after
+    /// every block loads. See <see cref="PebbleGenerator"/>.</summary>
+    public ushort SurfacePebblePileId { get; internal set; }
+
+    /// <summary>Density multiplier (0..1) of the stone pebble scatter over this surface.</summary>
+    public float SurfacePebbleWeight { get; internal set; }
+
+    /// <summary>A pebble pile's second rock: the item that adds one (the flint pile's obsidian), 0 for a pile of one
+    /// rock. Resolved once the items are loaded.</summary>
+    public ushort PileSecondaryItemId { get; internal set; }
+
+    /// <summary>The block whose tile draws a pile's second rock, 0 for a pile of one rock.</summary>
+    public ushort PileSecondaryTileId { get; internal set; }
+
+    /// <summary>Whether this pebble pile mixes in a second rock (<see cref="PileSecondaryItemId"/>).</summary>
+    public bool HasPileSecondary => PileSecondaryItemId != 0;
 
     /// <summary>Whether the block is loose ground (sand, snow, dirt, gravel) a sprinting player kicks
     /// a puff of dust off at every footfall; see <see cref="GroundDust"/>.</summary>
@@ -760,6 +782,15 @@ public sealed record BlockType
     /// <c>0</c> means the surface never grows pebbles. See <see cref="PebbleGenerator"/>.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static float PebbleWeightOf(ushort blockId) => PebbleWeightById[blockId];
+
+    /// <summary>The stone pebble pile that scatters over the block as an exposed surface (0: none); see
+    /// <see cref="SurfacePebblePileId"/>.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static ushort SurfacePebblePileOf(ushort blockId) => SurfacePebblePileById[blockId];
+
+    /// <summary>Density multiplier of the stone pebble scatter over the block as an exposed surface.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static float SurfacePebbleWeightOf(ushort blockId) => SurfacePebbleWeightById[blockId];
 
     /// <summary>Whether a sprinting footfall on the block kicks up dust; see <see cref="FootstepDust"/>.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

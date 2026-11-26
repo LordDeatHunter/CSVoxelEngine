@@ -1,6 +1,6 @@
 {
-  "name": "Pebble",
-  "model": { "parent": "block/cube_all", "textures": { "all": "stone" } },
+  "name": "Flint Pebbles",
+  "model": { "parent": "block/cube_all", "textures": { "all": "flint" } },
   "sfx": "hit_rock",
   "hardness": 0,
   "renderer": "pebbles",
@@ -12,5 +12,7 @@
   "needsSupport": true,
   "stackMax": 3,
   "loot": "pebble",
+  // About one natural stone in a hundred is obsidian (a third in Charred land); a player pile counts its obsidian
+  "pileSecondary": { "item": "item/obsidian", "tile": "block/obsidian" },
   "hitbox": { "min": [0, 0, 0], "max": [1, 0.25, 1] }
 }

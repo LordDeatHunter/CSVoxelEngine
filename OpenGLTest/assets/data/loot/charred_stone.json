@@ -1,5 +1,6 @@
 {
+  // A mined charred stone block breaks into four charred stone pebbles, which craft back into a cobbled block
   "pools": [
-    { "rolls": 1, "entries": [ { "item": "block/charred_stone" } ] }
+    { "rolls": 1, "entries": [ { "item": "item/charred_stone_pebble", "count": 4 } ] }
   ]
 }

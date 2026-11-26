@@ -1,0 +1,7 @@
+{
+  // Cobbled hellrock baked on a lit campfire smooths back into plain hellrock, as cobblestone does into stone.
+  "input": "block/cobbled_hellrock",
+  "result": "block/hellrock",
+  "count": 1,
+  "cookSeconds": 10
+}

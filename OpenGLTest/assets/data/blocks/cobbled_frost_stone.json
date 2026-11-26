@@ -1,0 +1,10 @@
+{
+  // Cobbled Frost Stone: four frost_stone_pebble items pressed together (recipes/cobbled_frost_stone.json); baked on a lit campfire it
+  // smooths back into frost stone (recipes/cook/cobbled_frost_stone.json). Tile is placeholder art
+  // (tools/generate-stone-pebble-art.py, USER_TODO.md).
+  "name": "Cobbled Frost Stone",
+  "model": { "parent": "block/cube_all", "textures": { "all": "cobbled_frost_stone" } },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 }
+}

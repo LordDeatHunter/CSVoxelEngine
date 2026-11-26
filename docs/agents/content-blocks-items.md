@@ -66,7 +66,9 @@ trailing commas.
 | `solid` | true | collides with bodies (`BlockType.IsSolid`) |
 | `movementSpeed` | 0 | how fast the player moves through the block, 0..1: `0` (default) is a solid collider, a positive value makes it non-blocking for the player and scales their speed while the body overlaps it (`1` = full speed), so leaves at `0.75` are waded through at 75% speed; never set on fluids |
 | `friction` | 0.99 | grip of the block's top face, 0..1: `1` is instant response, lower slides more (ground response time grows with `1 - friction`); ice sets `0.95`. Only read from the solid block under the feet |
-| `pebbleWeight` | 0 | density multiplier (0..1) for the natural pebble scatter (`PebbleGenerator`) when this block is the exposed surface under the pebble cell: `1` keeps the patch's full density (stone, gravel), a lower value thins the scatter (grass `0.3`), and `0` (the default, e.g. sand and sandstone) means the surface grows no rock piles |
+| `pebbleWeight` | 0 | density multiplier (0..1) for the natural pebble scatter (`PebbleGenerator`) when this block is the exposed surface under the pebble cell: `1` keeps the patch's full density (stone, gravel), a lower value thins the scatter (grass `0.3`), and `0` (the default, e.g. sand and sandstone) means the surface grows no flint piles |
+| `pebbles` | none | `{ "pile", "weight" }`: the stone scatter over this block as an exposed surface, Dynamic worlds only (`PebbleGenerator.PileAt`: where no flint pile lands, a pile of the named `pebbles`-renderer block of one rock, its own broader patches and denser roll scaled by `weight`, 0..1, default 1; stone, gravel and grass name `stone_pebble_pile`, sandstone and sand `sandstone_pebble_pile`). Resolved after every block loads (`BlockLinkResolver`), into `BlockType.SurfacePebblePileOf`/`SurfacePebbleWeightOf` |
+| `pileSecondary` | none | `pebbles` renderer only: `{ "item", "tile" }`, the pile's second rock: the item that adds one and the block whose tile draws it. Only the flint pile (`pebble`, its stones on the `flint` tile) has one, obsidian: about one natural stone in a hundred (a third in Charred land), a player pile's count packed in the state byte (`PebbleGenerator.StateFor`). Without it a pile never draws or drops a second rock (`BlockType.HasPileSecondary`) |
 | `softLanding` | false | a body landing on the block takes no fall damage (no spring back, unlike `bounce`); read over the footprint under a landing player's feet (`PlayerBodyProbe.LandingCushioned`), in singleplayer and on the server. Illegal on a fluid |
 | `sink` | 0 | the top share of the cell, 0..0.5, a player body sinks into slowly (`PlayerConfig.SinkBlockSpeed`) until it stands on the solid part below (`SinkLayer`); the body counts as grounded in the layer. Only on a plain solid full-cell collider: refused on a fluid, a non-solid or pass-through (`movementSpeed`) block, a stack, tree wood, a `collidesByHitbox` block and a `bounce` block. Player body only |
 | `footstepDust` | false | loose ground: a player sprinting on foot over it kicks up a tiny puff of its chips at every footfall (`FootstepDust`, `GroundDust`; sand, snow, dirt and gravel set it, grass does not). Illegal on a fluid |
@@ -546,6 +548,13 @@ staff a toast asks for one. See "The spell workbench" in `spells-and-effects.md`
 
 **Flint from gravel**: the gravel loot table yields the flint inside it sometimes, so a gravel patch
 is worth digging (`GravelPocketTests` covers the pocket side).
+
+**Stone pebbles**: every stone (`stone`, `sandstone`, `red_sandstone`, `frost_stone`, `charred_stone`, `basalt`,
+`hellrock`, and `scorched_hellrock` into hellrock's) breaks into four `<stone>_pebble` items (`loot/<stone>.json`), and four
+press back into its cobbled block (`cobblestone`, else `cobbled_<stone>`, `recipes/<cobble>.json`), which bakes on a
+campfire back into the stone (`recipes/cook/<cobble>.json`). A pebble builds up its `<stone>_pebble_pile` (`place_stack`, up
+to 3, dropping what it holds) and is thrown like flint. Piles also lie on the surface (the `pebbles` field above), commoner
+than flint. `StonePebbleTests`; art from `tools/generate-stone-pebble-art.py` (placeholder, USER_TODO.md).
 
 Two small interaction rules round the list out: **a cactus prick** hurts any body standing against
 the cactus' side (a `contact` block flag, billed like a mob's contact damage; `ContactDamageTests`),

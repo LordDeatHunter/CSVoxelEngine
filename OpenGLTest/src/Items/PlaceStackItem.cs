@@ -5,9 +5,10 @@ using VoxelEngine.WorldGen.Features;
 namespace VoxelEngine.Items;
 
 /// <summary>
-/// Builds up a multi-state block (flint or obsidian on a pebble pile): augments the targeted
-/// pile or grounds a fresh one, spending one unit from its own stack instead of morphing, so
-/// it stays a plain misc pickup. Pebble piles mix both rocks and drop exactly what they hold.
+/// Builds up a multi-state block (a pebble on its pile, flint or obsidian on the flint pile): augments the
+/// targeted pile or grounds a fresh one, spending one unit from its own stack instead of morphing, so it
+/// stays a plain misc pickup. A pile with a second rock (<see cref="BlockType.PileSecondaryItemId"/>) mixes
+/// both and drops exactly what it holds.
 /// </summary>
 public class PlaceStackItem : Item
 {
@@ -34,7 +35,7 @@ public class PlaceStackItem : Item
             if (count < pile.StackMax)
             {
                 var secondary = world.PileSecondaryFor(UseBlockId, hx, hy, hz, hitState);
-                if (PebbleGenerator.IsObsidianItem(Id))
+                if (Id == pile.PileSecondaryItemId)
                     secondary++;
                 if (!world.SetPileComposition(hit, UseBlockId, count + 1, secondary))
                     return ItemUseResult.Ignored;
@@ -44,7 +45,7 @@ public class PlaceStackItem : Item
             }
         }
 
-        var freshSecondary = PebbleGenerator.IsObsidianItem(Id) ? 1 : 0;
+        var freshSecondary = Id == pile.PileSecondaryItemId ? 1 : 0;
         var state = pile.Renderer == BlockRenderer.Pebbles
             ? PebbleGenerator.StateFor(1, freshSecondary)
             : (byte)1;

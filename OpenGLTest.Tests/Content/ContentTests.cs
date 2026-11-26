@@ -232,21 +232,6 @@ public sealed class ContentTests
     }
 
     [Fact]
-    public void StoneAlwaysDropsOneCobblestone()
-    {
-        var table = ContentRegistry.LootTableFor("stone");
-        Assert.NotNull(table);
-        var cobble = ContentRegistry.RequireBlock("cobblestone").Id;
-        var into = new List<ushort>();
-        for (var i = 0; i < 10; i++)
-        {
-            into.Clear();
-            table.Roll(new LootContext(0, 0, 0), into);
-            Assert.Equal(new[] { cobble }, into);
-        }
-    }
-
-    [Fact]
     public void StoneBricksCraftFromStone()
     {
         var bricks = ContentRegistry.RequireBlock("stone_bricks");

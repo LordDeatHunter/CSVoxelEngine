@@ -5,10 +5,13 @@ using VoxelEngine.Content;
 namespace VoxelEngine.WorldGen.Features;
 
 /// <summary>
-/// Ankle-high stones in rare patches: 1-3 small boxes sharing one air cell above the surface,
-/// each 4-8 texels in size and randomly rotated about Y. A pure function of (x, z) like
-/// TreeGenerator, so chunks agree without shared state. The visible count doubles as the
-/// flint yield, recomputed from the same hash at break time, so no per-cell storage is needed.
+/// Ankle-high stones: 1-3 small boxes sharing one air cell above the surface, each 4-8 texels in size
+/// and randomly rotated about Y. Two scatters share the cell: the flint pile in rare patches (with a
+/// rare obsidian stone, the pile's <see cref="BlockType.PileSecondaryItemId"/>), and, where no flint
+/// lies, the commoner pile of the surface's own stone (<see cref="BlockType.SurfacePebblePileId"/>:
+/// stone pebbles on rock and grass, sandstone ones on sand). A pure function of (x, z) like
+/// TreeGenerator, so chunks agree without shared state. The visible count doubles as the yield,
+/// recomputed from the same hash at break time, so no per-cell storage is needed.
 /// </summary>
 public static class PebbleGenerator
 {
@@ -18,34 +21,32 @@ public static class PebbleGenerator
     private const int SizeSalt = 0x6E8B23;
     private const int AngleSalt = 0x6E8B24;
     private const int ObsidianSalt = 0x6E8B25;
+    private const int StoneDensitySalt = 0x6E8B26;
 
     // True texels per block edge: block textures are 32x32 (see TextureAtlas).
     private const int TexelsPerBlock = 32;
 
     private static FastNoiseLite PatchNoise;
+    private static FastNoiseLite StonePatchNoise;
 
-    /// <summary>Block this generator stamps; resolved once in the static constructor.</summary>
+    /// <summary>The flint pile this generator stamps in its rare patches; resolved once in the static constructor.</summary>
     public static readonly ushort PebbleBlock;
-
-    /// <summary>Obsidian block whose tile tints obsidian stones; resolved once.</summary>
-    public static readonly ushort ObsidianBlock;
-
-    /// <summary>Obsidian shard item that grounds and grows obsidian-bearing piles.</summary>
-    public static readonly ushort ObsidianItem;
 
     static PebbleGenerator()
     {
         Reseed();
         PebbleBlock = ContentRegistry.RequireBlock("pebble").Id;
-        ObsidianBlock = ContentRegistry.RequireBlock("obsidian").Id;
-        ObsidianItem = ContentRegistry.RequireItem("obsidian").Id;
     }
 
     /// <summary>
-    /// Builds the noise from the current <see cref="WorldGenerationConfig.Seed"/>: once from the
+    /// Builds the noises from the current <see cref="WorldGenerationConfig.Seed"/>: once from the
     /// static constructor, and again by <see cref="WorldSeed.Apply"/> while no worker thread runs.
     /// </summary>
-    internal static void Reseed() => PatchNoise = TerrainGenerator.MakeNoise(61, WorldFeatureConfig.PebblePatchFrequency);
+    internal static void Reseed()
+    {
+        PatchNoise = TerrainGenerator.MakeNoise(61, WorldFeatureConfig.PebblePatchFrequency);
+        StonePatchNoise = TerrainGenerator.MakeNoise(62, WorldFeatureConfig.StonePebblePatchFrequency);
+    }
 
     /// <summary>
     /// Whether the surface column (x, z) grows pebbles, and how many stones share its cell.
@@ -67,7 +68,22 @@ public static class PebbleGenerator
         return true;
     }
 
-    /// <summary>Visible stones in the cell at (x, z): 1-3. Also the flint yield on mining.</summary>
+    /// <summary>
+    /// Whether the surface column (x, z) grows a pile of the surface's own stone: the stone scatter, broader patches and
+    /// a denser roll than the flint's, so stone pebbles are the common sight and flint the find. <paramref name="surfaceWeight"/>
+    /// is the surface's <see cref="BlockType.SurfacePebbleWeight"/>. The count is <see cref="CountAt"/>'s, like a flint pile.
+    /// </summary>
+    public static bool TryGetStonePebble(int x, int z, float surfaceWeight)
+    {
+        if (surfaceWeight <= 0f) return false;
+        if (FeatureExclusion.Intersects(x, z, x, z)) return false;
+        if (StonePatchNoise.GetNoise(x, z) <= WorldFeatureConfig.StonePebblePatchThreshold) return false;
+        var roll = UnitHash(x, z, StoneDensitySalt);
+        var chance = WorldFeatureConfig.StonePebbleDensity * surfaceWeight;
+        return roll < chance && roll < chance * TerrainErg.Retention(x, z);
+    }
+
+    /// <summary>Visible stones in the cell at (x, z): 1-3. Also the yield on mining.</summary>
     public static int CountAt(int x, int z) => 1 + (int)(UnitHash(x, z, CountSalt) * 3f);
 
     /// <summary>
@@ -104,9 +120,6 @@ public static class PebbleGenerator
                && BiomeClassifier.BiomeWeights(x, z, out _, out _) == Biome.Charred;
     }
 
-    /// <summary>Whether the held item builds obsidian-bearing piles.</summary>
-    public static bool IsObsidianItem(ushort itemId) => itemId == ObsidianItem;
-
     /// <summary>Packs a player pile: total stones with that many obsidian among them.</summary>
     public static byte StateFor(int total, int obsidian) => (byte)(total + (obsidian << 2));
 
@@ -123,9 +136,10 @@ public static class PebbleGenerator
 
     /// <summary>
     /// Stamps pebbles onto the surface: one block above the heightmap, into air only, and only
-    /// over an exposed surface whose <see cref="BlockType.PebbleWeight"/> admits them (a carve
-    /// below leaves the cell empty instead of floating). Runs on a generation worker thread,
-    /// after the trees.
+    /// over an exposed surface that admits them (a carve below leaves the cell empty instead of
+    /// floating): the flint pile where its <see cref="BlockType.PebbleWeight"/> roll lands, else the
+    /// surface's own stone pile where its <see cref="BlockType.SurfacePebbleWeight"/> roll does. Runs
+    /// on a generation worker thread, after the trees.
     /// </summary>
     public static void Stamp(ushort[] blocks, ColumnData column, int worldX0, int worldY0, int worldZ0)
     {
@@ -141,14 +155,29 @@ public static class PebbleGenerator
 
             var i = Chunk.Idx(x, ly, z);
             if (blocks[i] != BlockType.Air) continue;
-            var weight = BlockType.PebbleWeightOf(blocks[Chunk.Idx(x, ly - 1, z)]);
-            if (!TryGetPebble(worldX0 + x, worldZ0 + z, weight, out _)) continue;
+            var pile = PileAt(worldX0 + x, worldZ0 + z, blocks[Chunk.Idx(x, ly - 1, z)]);
+            if (pile == BlockType.Air) continue;
             // Wet columns stay bare: the cell above a sea, lake or river bed is water, not air.
             // Every test is pure, so the order is free: the cheap chunk-local tests run first and
             // the water level, a noise read, waits for a column they admit.
             if (TerrainGenerator.IsWaterColumn(worldX0 + x, worldZ0 + z, height)) continue;
-            blocks[i] = PebbleBlock;
+            blocks[i] = pile;
         }
+    }
+
+    /// <summary>
+    /// The pile the surface column (x, z) grows over <paramref name="surface"/>: the flint pile where its scatter lands,
+    /// else the surface's own stone pile where the stone scatter does, else air. The stone scatter is
+    /// <see cref="WorldGenProfile.Dynamic"/> only: a Legacy world keeps its frozen generation.
+    /// </summary>
+    public static ushort PileAt(int x, int z, ushort surface)
+    {
+        if (TryGetPebble(x, z, BlockType.PebbleWeightOf(surface), out _)) return PebbleBlock;
+        var stone = BlockType.SurfacePebblePileOf(surface);
+        return stone != BlockType.Air && WorldSeed.Profile == WorldGenProfile.Dynamic
+               && TryGetStonePebble(x, z, BlockType.SurfacePebbleWeightOf(surface))
+            ? stone
+            : BlockType.Air;
     }
 
     /// <summary>

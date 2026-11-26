@@ -80,6 +80,8 @@ internal static class BlockTables
         BlockType.FrictionById = new float[idCount];
         Array.Fill(BlockType.FrictionById, BlockType.DefaultFriction);
         BlockType.PebbleWeightById = new float[idCount];
+        BlockType.SurfacePebblePileById = new ushort[idCount];
+        BlockType.SurfacePebbleWeightById = new float[idCount];
         BlockType.FootstepDustById = new bool[idCount];
         BlockType.BounceById = new bool[idCount];
         BlockType.SoftLandingById = new bool[idCount];

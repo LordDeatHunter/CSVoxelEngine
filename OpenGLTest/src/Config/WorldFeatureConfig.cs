@@ -21,6 +21,11 @@ public static class WorldFeatureConfig
     // volcanic province's Charred land (PebbleGenerator.IsObsidianAt), where obsidian is common
     public const float PebbleObsidianChance = 0.01f;
     public const float PebbleObsidianCharredChance = 0.35f;
+    // The stone scatter (piles of the surface's own stone where no flint lies): broader, denser patches than the
+    // flint's, so stone pebbles are the common sight and flint the find
+    public const float StonePebblePatchFrequency = 1f / 64f;
+    public const float StonePebblePatchThreshold = -0.1f;
+    public const float StonePebbleDensity = 0.1f;
 
     // --- Flowers (FlowerGenerator over PlantClumps) ---
     // Meadow cross-blocks in clumps on dry grass, only where the forest is open enough

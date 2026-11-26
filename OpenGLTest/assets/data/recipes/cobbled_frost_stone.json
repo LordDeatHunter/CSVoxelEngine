@@ -1,0 +1,8 @@
+{
+  // Four frost stone pebbles, the drop of one mined frost stone block, press back into a cobbled block
+  "result": "block/cobbled_frost_stone",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/frost_stone_pebble", "count": 4 }
+  ]
+}

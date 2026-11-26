@@ -227,7 +227,7 @@ public class TntManager
             }
             else
             {
-                // Same loot a mined block would leave (stone drops cobblestone)
+                // Same loot a mined block would leave (stone drops its pebbles)
                 drops.SpawnLoot(removed, new Vector3(x, y, z),
                     DropManager.PileCount(removed, removedState),
                     DropManager.PileSecondary(removed, removedState),

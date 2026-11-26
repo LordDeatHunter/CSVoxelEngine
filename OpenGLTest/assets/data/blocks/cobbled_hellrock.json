@@ -1,0 +1,10 @@
+{
+  // Cobbled Hellrock: four hellrock_pebble items pressed together (recipes/cobbled_hellrock.json); baked on a lit campfire it
+  // smooths back into hellrock (recipes/cook/cobbled_hellrock.json). Tile is placeholder art
+  // (tools/generate-stone-pebble-art.py, USER_TODO.md).
+  "name": "Cobbled Hellrock",
+  "model": { "parent": "block/cube_all", "textures": { "all": "cobbled_hellrock" } },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 }
+}

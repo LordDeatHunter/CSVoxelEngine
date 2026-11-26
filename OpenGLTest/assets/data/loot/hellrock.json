@@ -1,0 +1,6 @@
+{
+  // A mined hellrock block breaks into four hellrock pebbles, which craft back into a cobbled block
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/hellrock_pebble", "count": 4 } ] }
+  ]
+}

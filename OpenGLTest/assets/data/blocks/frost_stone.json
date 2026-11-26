@@ -5,5 +5,6 @@
   "model": { "parent": "block/cube_all", "textures": { "all": "frost_stone" } },
   "sfx": "hit_rock",
   "requiresTool": true,
-  "tools": { "pickaxe": 1 }
+  "tools": { "pickaxe": 1 },
+  "pebbles": { "pile": "block/frost_stone_pebble_pile" }
 }

@@ -15,5 +15,6 @@
     }
   },
   "pebbleWeight": 0.3,
-  "loot": "grass"
+  "loot": "grass",
+  "pebbles": { "pile": "block/stone_pebble_pile", "weight": 0.4 }
 }

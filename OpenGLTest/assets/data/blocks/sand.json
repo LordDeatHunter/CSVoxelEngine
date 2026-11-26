@@ -8,5 +8,6 @@
   "pebbleWeight": 0,
   "hardness": 3,
   "falls": true,
-  "footstepDust": true
+  "footstepDust": true,
+  "pebbles": { "pile": "block/sandstone_pebble_pile", "weight": 0.3 }
 }

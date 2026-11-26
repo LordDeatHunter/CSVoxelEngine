@@ -1,0 +1,10 @@
+{
+  // Cobbled Basalt: four basalt_pebble items pressed together (recipes/cobbled_basalt.json); baked on a lit campfire it
+  // smooths back into basalt (recipes/cook/cobbled_basalt.json). Tile is placeholder art
+  // (tools/generate-stone-pebble-art.py, USER_TODO.md).
+  "name": "Cobbled Basalt",
+  "model": { "parent": "block/cube_all", "textures": { "all": "cobbled_basalt" } },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 }
+}

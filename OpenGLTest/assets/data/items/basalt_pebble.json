@@ -1,0 +1,10 @@
+{
+  // Basalt Pebble: four drop from a mined basalt block, piles of them lie on its surface
+  // (basalt_pebble_pile), and four craft a cobbled basalt block. Thrown, it flies as the pile's small cube. The sprite is
+  // placeholder art (tools/generate-stone-pebble-art.py, USER_TODO.md).
+  "name": "Basalt Pebble",
+  "texture": "assets/textures/items/basalt_pebble.png",
+  "throwBlock": "block/basalt_pebble_pile",
+  "throwDamage": 1,
+  "use": { "action": "place_stack", "block": "block/basalt_pebble_pile" }
+}

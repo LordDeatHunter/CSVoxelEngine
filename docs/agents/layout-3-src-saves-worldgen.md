@@ -604,7 +604,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         LavaPoolCrust.cs       # the obsidian bed and shore of a Charred lava lake (ColumnData.LavaPool), and IsShore for snow
         MeteorGenerator.cs     # a blast crater with scattered meteor rock
         OasisGenerator.cs      # a desert oasis: a water disc, a grass ring and palms (worldgen.oasis)
-        PebbleGenerator.cs     # ankle-high stones in rare patches: 1-3 small boxes sharing one air cell above the surface
+        PebbleGenerator.cs     # ankle-high stones: 1-3 small boxes sharing one air cell above the surface, the rare flint
+                               #   piles and, where none lies, the commoner pile of the surface's own stone (Dynamic only)
         PlantClumps.cs         # GL-free clumped-plant rule over a PlantClumpSpec (cell, jitter, radius, core, falloff)
         PlantClumpSpec.cs      # the shape of one clumped plant scatter for PlantClumps:
                                #   at most one clump per square cell of CellSize blocks

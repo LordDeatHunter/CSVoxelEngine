@@ -70,6 +70,39 @@ public sealed class BlockDefinition
     public float? PebbleWeight { get; set; }
 
     /// <summary>
+    /// The stone pebbles that scatter over this block as an exposed surface (see <see cref="PebbleGenerator"/>): a
+    /// <c>pile</c> block (a <c>"pebbles"</c> renderer, e.g. <c>block/stone_pebble_pile</c>) and a density
+    /// <c>weight</c> (0..1, default 1) of its own, independent of the flint scatter's <see cref="PebbleWeight"/>. Null
+    /// for a surface no stone pebbles lie on.
+    /// </summary>
+    public SurfacePebblesDefinition? Pebbles { get; set; }
+
+    public sealed class SurfacePebblesDefinition
+    {
+        /// <summary>The pebble pile block that scatters over this surface.</summary>
+        public string? Pile { get; set; }
+
+        /// <summary>Density multiplier (0..1) of the stone scatter on this surface; default 1.</summary>
+        public float? Weight { get; set; }
+    }
+
+    /// <summary>
+    /// A pebble pile's second rock (only on a <c>"pebbles"</c> renderer): the <c>item</c> that adds one to a pile and the
+    /// block whose <c>tile</c> draws it. The flint pile mixes in obsidian: about one natural stone in a hundred, and a
+    /// player-built pile keeps its count in the state byte. Null for a pile of one rock (the stone pebbles).
+    /// </summary>
+    public PileSecondaryDefinition? PileSecondary { get; set; }
+
+    public sealed class PileSecondaryDefinition
+    {
+        /// <summary>The item that adds the second rock to a pile, e.g. <c>item/obsidian</c>.</summary>
+        public string? Item { get; set; }
+
+        /// <summary>The block whose tile draws the second rock, e.g. <c>block/obsidian</c>.</summary>
+        public string? Tile { get; set; }
+    }
+
+    /// <summary>
     /// Whether the block is loose ground (sand, snow, dirt, gravel) that a sprinting player kicks a
     /// small puff of dust off at every footfall (see <see cref="GroundDust"/>). Default false; never
     /// on a fluid.

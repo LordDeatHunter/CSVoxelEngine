@@ -1,5 +1,6 @@
 {
+  // A mined stone block breaks into four stone pebbles, which craft back into a cobbled block
   "pools": [
-    { "rolls": 1, "entries": [ { "item": "block/cobblestone" } ] }
+    { "rolls": 1, "entries": [ { "item": "item/stone_pebble", "count": 4 } ] }
   ]
 }

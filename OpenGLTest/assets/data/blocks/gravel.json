@@ -10,5 +10,6 @@
   "falls": true,
   "footstepDust": true,
   // Mostly itself, sometimes the flint inside it (assets/data/loot/gravel.json)
-  "loot": "gravel"
+  "loot": "gravel",
+  "pebbles": { "pile": "block/stone_pebble_pile" }
 }

@@ -1,0 +1,10 @@
+{
+  // Hellrock Pebble: four drop from a mined hellrock block, piles of them lie on its surface
+  // (hellrock_pebble_pile), and four craft a cobbled hellrock block. Thrown, it flies as the pile's small cube. The sprite is
+  // placeholder art (tools/generate-stone-pebble-art.py, USER_TODO.md).
+  "name": "Hellrock Pebble",
+  "texture": "assets/textures/items/hellrock_pebble.png",
+  "throwBlock": "block/hellrock_pebble_pile",
+  "throwDamage": 1,
+  "use": { "action": "place_stack", "block": "block/hellrock_pebble_pile" }
+}

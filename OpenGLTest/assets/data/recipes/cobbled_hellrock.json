@@ -1,0 +1,8 @@
+{
+  // Four hellrock pebbles, the drop of one mined hellrock block, press back into a cobbled block
+  "result": "block/cobbled_hellrock",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/hellrock_pebble", "count": 4 }
+  ]
+}

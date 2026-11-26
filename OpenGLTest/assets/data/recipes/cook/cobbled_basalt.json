@@ -1,0 +1,7 @@
+{
+  // Cobbled basalt baked on a lit campfire smooths back into plain basalt, as cobblestone does into stone.
+  "input": "block/cobbled_basalt",
+  "result": "block/basalt",
+  "count": 1,
+  "cookSeconds": 10
+}

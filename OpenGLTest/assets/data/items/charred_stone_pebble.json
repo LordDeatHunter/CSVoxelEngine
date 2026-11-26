@@ -1,0 +1,10 @@
+{
+  // Charred Stone Pebble: four drop from a mined charred stone block, piles of them lie on its surface
+  // (charred_stone_pebble_pile), and four craft a cobbled charred stone block. Thrown, it flies as the pile's small cube. The sprite is
+  // placeholder art (tools/generate-stone-pebble-art.py, USER_TODO.md).
+  "name": "Charred Stone Pebble",
+  "texture": "assets/textures/items/charred_stone_pebble.png",
+  "throwBlock": "block/charred_stone_pebble_pile",
+  "throwDamage": 1,
+  "use": { "action": "place_stack", "block": "block/charred_stone_pebble_pile" }
+}

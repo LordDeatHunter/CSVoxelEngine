@@ -1,0 +1,38 @@
+{
+  // Stone pebbles and cobbled stones: run with VOXEL_SCRIPT=visual-examples/stone-pebbles.json, VOXEL_TIME=147
+  // (working directory OpenGLTest/). Lands on the ground near spawn, looks down at the stone scatter (gray stone
+  // pebbles; the rarer flint piles are a darker brown-gray), then places the cobbled stones in a row and films them.
+  "steps": [
+    { "op": "creative" },
+    { "op": "wait", "seconds": 12 },
+    { "op": "look", "yaw": -90, "pitch": -55 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "ground", "hideHud": true },
+    { "op": "look", "yaw": 0, "pitch": -35 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "ground_east", "hideHud": true },
+    { "op": "teleport", "pos": [0.5, 140.5, 0.5], "yaw": -90, "pitch": -70 },
+    { "op": "fly", "on": true },
+    { "op": "wait", "seconds": 1 },
+    { "op": "fly", "on": false },
+    { "op": "wait", "seconds": 8 },
+    { "op": "look", "yaw": -90, "pitch": -40 },
+    { "op": "give", "block": "cobbled_sandstone", "count": 1 },
+    { "op": "place" },
+    { "op": "look", "yaw": -80, "pitch": -40 },
+    { "op": "give", "block": "cobbled_red_sandstone", "count": 1 },
+    { "op": "place" },
+    { "op": "look", "yaw": -100, "pitch": -40 },
+    { "op": "give", "block": "cobbled_basalt", "count": 1 },
+    { "op": "place" },
+    { "op": "look", "yaw": -70, "pitch": -40 },
+    { "op": "give", "block": "cobbled_frost_stone", "count": 1 },
+    { "op": "place" },
+    { "op": "look", "yaw": -110, "pitch": -40 },
+    { "op": "give", "block": "cobbled_hellrock", "count": 1 },
+    { "op": "place" },
+    { "op": "look", "yaw": -90, "pitch": -30 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "cobbles", "hideHud": true }
+  ]
+}

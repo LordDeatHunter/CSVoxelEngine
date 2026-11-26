@@ -4,5 +4,6 @@
   "sfx": "hit_rock",
   "hardness": 24,
   "requiresTool": true,
-  "tools": { "pickaxe": 3 }
+  "tools": { "pickaxe": 3 },
+  "pebbles": { "pile": "block/hellrock_pebble_pile" }
 }

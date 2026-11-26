@@ -1,0 +1,8 @@
+{
+  // Four basalt pebbles, the drop of one mined basalt block, press back into a cobbled block
+  "result": "block/cobbled_basalt",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/basalt_pebble", "count": 4 }
+  ]
+}
