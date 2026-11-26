@@ -90,7 +90,7 @@ body wears.
   `steel_shield.png`, `hot_steel_shield.png` (`tools/generate-shield-sprites.py`: a heater shield of vertical planks
   with a metal rim and boss, 7 colors each). Keep the face pointing at the viewer (the held display shows it head-on
   while guarding), then delete the generator.
-- [ ] **Flint and steel** — `flint_and_steel.png` (`tools/generate-flint-and-steel-sprite.py`: a C-shaped steel striker over a flint chip, 9 colors). Replace with hand-drawn art and delete the generator.
+- [ ] **Flint and steel** — `flint_and_steel.png` and `iron_striker.png` (`tools/generate-flint-and-steel-sprite.py`: a C-shaped striker over a flint chip, 9 colors, and the striker alone). Replace with hand-drawn art and delete the generator.
 - [ ] **Bow** — `bow.png`. No shot yet; the two-handed draw pose (`UsePose.Bow`) already uses the
   held sprite.
 

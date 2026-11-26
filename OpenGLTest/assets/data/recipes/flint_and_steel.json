@@ -1,9 +1,9 @@
 {
-  // The striker is an iron bloom: the first metal hard enough to throw a hot spark off flint
+  // A flint struck by the iron striker forged on the anvil (recipes/forge/iron_striker.json)
   "result": "item/flint_and_steel",
   "count": 1,
   "ingredients": [
     { "item": "item/flint", "count": 1 },
-    { "item": "item/bloom", "count": 1 }
+    { "item": "item/iron_striker", "count": 1 }
   ]
 }

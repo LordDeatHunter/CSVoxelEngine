@@ -1,0 +1,6 @@
+{
+  // Iron Striker: a C-shaped iron bar forged from one bloom (recipes/forge/iron_striker.json), struck on a flint to make
+  // the flint and steel. The sprite is placeholder art (tools/generate-flint-and-steel-sprite.py, USER_TODO.md).
+  "name": "Iron Striker",
+  "texture": "assets/textures/items/iron_striker.png"
+}

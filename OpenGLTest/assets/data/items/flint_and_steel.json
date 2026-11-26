@@ -1,6 +1,6 @@
 {
-  // Flint and Steel: the firestarter's upgrade. A steel striker beaten from an iron bloom, struck on a flint, throws
-  // far hotter sparks than a bow drill, so a strike lights a branch pile most of the time and it lasts much longer.
+  // Flint and Steel: the firestarter's upgrade. An iron striker forged from a bloom (items/iron_striker.json), struck
+  // on a flint, throws far hotter sparks than a bow drill, so a strike lights a branch pile most of the time and it lasts much longer.
   // The sprite is placeholder art (tools/generate-flint-and-steel-sprite.py, USER_TODO.md).
   "name": "Flint and Steel",
   "texture": "assets/textures/items/flint_and_steel.png",
