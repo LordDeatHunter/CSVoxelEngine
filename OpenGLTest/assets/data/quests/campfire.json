@@ -1,0 +1,10 @@
+{
+  "title": "Hearth",
+  "description": "Lay branches on the ground into a pile and light it with the firestarter. Food cooks on it, and mud, molds and the casting basin bake hard in its heat.",
+  "icon": "branch_pile",
+  "pos": [-6, -8],
+  "parents": ["quest_1"],
+  "requirements": [
+    { "type": "place", "block": "branch_pile" }
+  ]
+}

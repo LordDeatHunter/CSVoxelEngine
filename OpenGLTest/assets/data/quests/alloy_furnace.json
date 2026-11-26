@@ -1,0 +1,10 @@
+{
+  "title": "The Smeltery",
+  "description": "Build a 3x3x3 shell of alloy bricks and press it into an alloy furnace with an empty hand. It melts metal without a crucible and alloys it on its own.",
+  "icon": "alloy_furnace",
+  "pos": [-10, 7.5],
+  "parents": ["fire_bricks"],
+  "requirements": [
+    { "type": "build", "block": "alloy_furnace" }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "title": "Trial by Fire",
+  "description": "Press fireclay into raw bricks and fire them in the kiln's bake chamber. Fire bricks build the smeltery and the bloomery.",
+  "icon": "item/fire_brick",
+  "pos": [-12, 7.5],
+  "parents": ["kiln", "fireclay"],
+  "requirements": [
+    { "type": "obtain", "item": "item/fire_brick", "count": 16 }
+  ]
+}

@@ -513,8 +513,9 @@ or not; `anyParentDone`, once one parent is done; `anyParentDoneAllShown`, once 
 makes progress, so it can be earned: `allParentsDone`, the default, `anyParentDone` or `always`; `QuestUnlock`, read by
 `QuestLog.IsUnlocked`, so the progress gate, the unlock cascade's held-item check, the preview state and EQUIP all follow
 it, `QuestUnlockTests`; `torches` unlocks on either parent), `readable` (default true; false hides the requirement list until it is complete), `anyOf` (default false; true completes the
-quest once any one requirement is met instead of all) and `requirements`, each `{ "type": obtain|craft|break|place|kill|study,
-"item"|"block"|"entity"|"aspect": name, "count": n }` (count default 1; a `study` names an aspect of
+quest once any one requirement is met instead of all) and `requirements`, each `{ "type": obtain|craft|break|place|build|kill|study,
+"item"|"block"|"entity"|"aspect": name, "count": n }` (count default 1; a `build` names a multiblock anchor block,
+`mud_brick_kiln`, `alloy_furnace` or `bloomery`, the loader refusing any other block; a `study` names an aspect of
 `assets/data/aspects` and its count is how many different items of it to study in the codex, no more than the aspect has). An obtain or craft requirement may name a `tag` (a
 `data/tags` file, optional `label` for its display name) instead of an `item`: any member counts and an obtain sums the held
 counts across them (`copper_tin_casts` for the first-pour quest). The loader refuses, naming the file, a duplicate or blank id, an unknown or repeated parent, a parent cycle, an unknown
@@ -526,6 +527,11 @@ gray/white/gold/green/red/blue, default gray; the loader refuses blank text or a
 `QuestBookRenderer.DrawGraph` draws them under the edges and nodes, each line centered, scaled with the zoom
 (`QuestLabelStyle`). DevStudio's QUESTS tab edits and saves these files
 visually (see "DevStudio" in `dev-tools.md`).
+The **Metalworks** branch follows the station chain (the `campfire` quest in Survival, then the kiln, fire bricks and
+coke, the smeltery and its faucet, the bloomery and bellows, the anvil and steel, one `build` quest per structure), and
+the **Leatherworking** branch (`labels/leatherworking.json`) the four leather steps, its `leather` quest a parent of the
+bellows. The wiki's hand-written guides `wiki/game/metalworking.md` and `wiki/game/leatherworking.md` walk the same steps
+and name each step's quests, so a renamed or moved quest is renamed there too.
 
 The rules are `QuestLog`'s (GL-free, one per player; `QuestLogTests`):
 - a quest is **unlocked** once every parent is complete (a root always is); the book shows complete and unlocked quests only,
@@ -540,8 +546,11 @@ The rules are `QuestLog`'s (GL-free, one per player; `QuestLogTests`):
   (`arcana_*`, label `labels/arcana.json`) is built on it: craft the codex, a first study of any aspect (`anyOf`), one
   quest per aspect at the study count of its last stage, the staff, the spell table, the crystal staff and the nexus
   (`QuestStudyTests`, which also proves the whole branch is earned by study and craft alone);
-- `craft` counts results through `Inventory.Crafted` (the crafting list's `TryCraft`, and the anvil's forge via
-  `NoteCrafted`); `break` counts the mined cell only (`LeftClickAction.BreakMined`, `World.BreakBlockFor` on a server; never the
+- `craft` counts results through `Inventory.Crafted` (the crafting list's `TryCraft`), and directly through
+  `QuestLog.OnCrafted` the last hit of any work station (`BlockInteractions.WorkStationHit`'s `quests`, passed by
+  `LeftClickAction` and the server's `IntentReplay.HammerFor`: a forged head, a scraped hide, a cut leather piece) and a
+  quench (`QuenchInteraction`); `build` counts a hand-pressed multiblock (`TryConvertMultiblockByHand` ->
+  `QuestLog.OnBuilt`, the anchor id); `break` counts the mined cell only (`LeftClickAction.BreakMined`, `World.BreakBlockFor` on a server; never the
   torches and pebbles it held up); `place` counts the selected block (before a wall mount renames it) in
   `BlockPlacer.PlaceAgainstFace` and the item-use path (`WorldItemUse`); `kill` credits the striker of the blow that takes a
   mob from alive to dead (`MobStrikes.StrikeMob`, `World.QuestsOf(PlayerHealth)`);

@@ -2,8 +2,8 @@
   "title": "First Pour",
   "description": "Melt crushed copper or tin in the kiln and cast anything from it: an ingot, a tool head, a ring.",
   "icon": "item/copper_ingot",
-  "pos": [-7, 3],
-  "parents": ["crucible", "mold", "crushed_ore", "brickwork"],
+  "pos": [-7, 3.5],
+  "parents": ["crucible", "mold", "crushed_ore", "kiln"],
   "requirements": [
     { "type": "obtain", "tag": "copper_tin_casts", "label": "Any Copper or Tin Cast" }
   ]

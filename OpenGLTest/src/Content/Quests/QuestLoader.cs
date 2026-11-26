@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Aspects;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
@@ -189,10 +190,11 @@ internal static class QuestLoader
             "craft" => QuestRequirementKind.Craft,
             "break" => QuestRequirementKind.Break,
             "place" => QuestRequirementKind.Place,
+            "build" => QuestRequirementKind.Build,
             "kill" => QuestRequirementKind.Kill,
             "study" => QuestRequirementKind.Study,
             _ => throw new InvalidOperationException(
-                $"Quest '{quest}' in '{path}' has requirement type '{definition.Type}'; expected obtain, craft, break, place, kill or study.")
+                $"Quest '{quest}' in '{path}' has requirement type '{definition.Type}'; expected obtain, craft, break, place, build, kill or study.")
         };
 
         switch (kind)
@@ -213,6 +215,11 @@ internal static class QuestLoader
                 if (definition.Block == null || !ContentRegistry.BlockIds.TryGetValue(StripPrefix(definition.Block, "block/"), out var block))
                     throw new InvalidOperationException($"Quest '{quest}' in '{path}' names block '{definition.Block}', which is not a registered block.");
                 return new QuestRequirement(kind, block, null, count, BlockType.ById[block]!.DisplayName);
+            case QuestRequirementKind.Build:
+                if (definition.Block == null || !ContentRegistry.BlockIds.TryGetValue(StripPrefix(definition.Block, "block/"), out var anchor)
+                    || BlockType.ById[anchor] is not { Renderer: BlockRenderer.Multiblock } structure)
+                    throw new InvalidOperationException($"Quest '{quest}' in '{path}' names structure '{definition.Block}', which is not a multiblock anchor block.");
+                return new QuestRequirement(kind, anchor, null, count, structure.DisplayName);
             default:
                 if (definition.Tag != null)
                     return CompileTagRequirement(definition, kind, count, quest, path);

@@ -1,0 +1,10 @@
+{
+  "title": "On Tap",
+  "description": "Set a faucet against the smeltery's side with a mold under it. Pick a metal from the furnace with an empty hand, then right-click the faucet to pour.",
+  "icon": "faucet",
+  "pos": [-8, 7.5],
+  "parents": ["alloy_furnace", "copper"],
+  "requirements": [
+    { "type": "craft", "item": "faucet" }
+  ]
+}

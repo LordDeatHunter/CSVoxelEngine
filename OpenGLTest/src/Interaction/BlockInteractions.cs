@@ -7,6 +7,7 @@ using VoxelEngine.Content.Stations;
 using VoxelEngine.Items;
 using VoxelEngine.Simulation.Crucibles;
 using VoxelEngine.Player;
+using VoxelEngine.Quests;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
@@ -333,8 +334,9 @@ internal sealed class BlockInteractions
         foreach (var type in BlockType.ById)
         {
             if (type is not { Renderer: BlockRenderer.Multiblock }) continue;
-            if (Edits.TryConvertMultiblock(cell, normal, type.MultiblockSourceId, type.Id, player.ViewDirection))
-                return true;
+            if (!Edits.TryConvertMultiblock(cell, normal, type.MultiblockSourceId, type.Id, player.ViewDirection)) continue;
+            player.Quests?.OnBuilt(type.Id);
+            return true;
         }
         return false;
     }
@@ -498,14 +500,17 @@ internal sealed class BlockInteractions
     /// <summary>
     /// One tool hit on the work station at <paramref name="cell"/>, if it has a recipe to work and the gap since the
     /// last hit has run down (<paramref name="slackSeconds"/> of jitter allowed). The last hit drops the recipe's result
-    /// (unless it waits on the station for its collect item) and byproduct on top of the station. Returns what the hit
-    /// did; the caller supplies the tool's own pace.
+    /// (unless it waits on the station for its collect item) and byproduct on top of the station, and counts the result
+    /// as a craft for the striker's <paramref name="quests"/> (a forged head, a scraped hide, a cut leather piece).
+    /// Returns what the hit did; the caller supplies the tool's own pace.
     /// </summary>
-    internal WorkHit WorkStationHit(Vector3 cell, float gapSeconds, float slackSeconds)
+    internal WorkHit WorkStationHit(Vector3 cell, float gapSeconds, float slackSeconds, QuestLog? quests)
     {
         if (!TryTrackWorkStationAt(cell, out _)) return default;
         var hit = _world.Smithing.WorkStations.TryHit(cell, gapSeconds, slackSeconds);
         if (hit.Kind != WorkHitKind.Finished || _world.IsClientMode) return hit;
+
+        quests?.OnCrafted(hit.ResultId, hit.ResultCount);
 
         var top = cell + new Vector3(0f, 1f, 0f);
         for (var i = 0; i < hit.ResultCount; i++)

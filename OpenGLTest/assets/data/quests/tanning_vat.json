@@ -1,0 +1,11 @@
+{
+  "title": "Into the Vat",
+  "description": "Build a tanning vat and fill it with a bucket of water.",
+  "icon": "tanning_vat",
+  "pos": [-10, 14],
+  "parents": ["bark"],
+  "requirements": [
+    { "type": "craft", "item": "tanning_vat" },
+    { "type": "obtain", "item": "item/water_bucket" }
+  ]
+}

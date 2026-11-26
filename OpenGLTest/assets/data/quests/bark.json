@@ -1,0 +1,10 @@
+{
+  "title": "Tannin",
+  "description": "Split a log on a stump with an axe: the bark comes off with the planks. The vat needs one piece per hide.",
+  "icon": "item/bark",
+  "pos": [-12, 14],
+  "parents": ["salted_hide"],
+  "requirements": [
+    { "type": "obtain", "item": "item/bark", "count": 2 }
+  ]
+}

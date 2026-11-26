@@ -1,0 +1,10 @@
+{
+  "title": "Heavy Metal",
+  "description": "Galena lies deeper than copper and needs a copper pickaxe. Cast its lead into a pickaxe: it is the first that cuts hematite, the iron ore.",
+  "icon": "item/lead_pickaxe",
+  "pos": [-3, 3.5],
+  "parents": ["copper_tools"],
+  "requirements": [
+    { "type": "craft", "item": "item/lead_pickaxe" }
+  ]
+}

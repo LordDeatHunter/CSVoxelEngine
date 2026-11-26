@@ -1,8 +1,8 @@
 {
   "title": "Into the Mold",
-  "description": "Shape an ingot mold to pour metal into, then fire it in the kiln.",
+  "description": "Shape an ingot mold to pour metal into, then harden it on a lit campfire.",
   "icon": "mold_ingot",
-  "pos": [-9, 5],
+  "pos": [-10, 3.5],
   "parents": ["mud_bricks"],
   "requirements": [
     { "type": "craft", "item": "mold_ingot" },

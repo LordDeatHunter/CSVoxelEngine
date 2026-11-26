@@ -1,0 +1,10 @@
+{
+  "title": "Cutting Board",
+  "description": "Stack leather on a leather table, right-click it with the knife to pick a pattern and cut it out.",
+  "icon": "leather_table",
+  "pos": [-8, 12.5],
+  "parents": ["leather"],
+  "requirements": [
+    { "type": "craft", "item": "leather_table" }
+  ]
+}

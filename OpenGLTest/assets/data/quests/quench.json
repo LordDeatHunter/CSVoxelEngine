@@ -1,0 +1,13 @@
+{
+  "title": "Tempered",
+  "description": "Forge a steel bloom on the anvil into a hot part, then right-click water with it to quench it hard.",
+  "icon": "item/steel_pickaxe_head",
+  "pos": [-6, 10.5],
+  "parents": ["steel_bloom", "anvil"],
+  "anyOf": true,
+  "requirements": [
+    { "type": "craft", "item": "item/steel_pickaxe_head" },
+    { "type": "craft", "item": "item/steel_axe_head" },
+    { "type": "craft", "item": "item/steel_sword_head" }
+  ]
+}

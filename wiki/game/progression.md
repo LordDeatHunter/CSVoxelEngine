@@ -41,6 +41,9 @@ Ore chunks are ground in a [quern](/game/blocks/quern) before they melt or smelt
 
 ## The chain of stations
 
+[From fire to steel](/game/metalworking) walks this chain step by step, from the first campfire, and
+[Leatherworking](/game/leatherworking) the leather the bellows needs.
+
 1. **Kiln** ([mud brick kiln](/game/structures/mud_brick_kiln)): melts tin and copper in a crucible for casting, and its
    bake chamber fires raw fire bricks into [fire bricks](/game/items/fire_brick) and coal into
    [coke](/game/items/coke).

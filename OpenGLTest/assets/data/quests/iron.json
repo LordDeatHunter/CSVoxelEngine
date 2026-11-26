@@ -1,9 +1,9 @@
 {
   "title": "Iron Will",
-  "description": "Smelt crushed iron in a bloomery, its bellows blowing, and pull out an iron bloom.",
+  "description": "Crush hematite in the quern, load it into the lit bloomery and keep the fire hot with the bellows until an iron bloom comes out.",
   "icon": "item/bloom",
-  "pos": [-3, 5],
-  "parents": ["bronze"],
+  "pos": [-8, 9],
+  "parents": ["bellows"],
   "requirements": [
     { "type": "obtain", "item": "item/bloom" }
   ]

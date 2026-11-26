@@ -126,6 +126,9 @@ public sealed class QuestLog
 
     public void OnPlaced(ushort blockId) => Add(QuestRequirementKind.Place, blockId, 1);
 
+    /// <summary>A multiblock pressed into its structure by hand; <paramref name="anchorId"/> is the structure's anchor block.</summary>
+    public void OnBuilt(ushort anchorId) => Add(QuestRequirementKind.Build, anchorId, 1);
+
     public void OnKilled(string entity) => Advance(r => r.CountsKill(entity), (_, have) => have + 1);
 
     private void Add(QuestRequirementKind kind, ushort id, int count)

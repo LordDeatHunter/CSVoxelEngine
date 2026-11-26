@@ -1,0 +1,10 @@
+{
+  "title": "Scraped and Salted",
+  "description": "A scraped hide waits on the beam until you right-click it with salt, one salt a hide.",
+  "icon": "item/salted_hide",
+  "pos": [-12, 12.5],
+  "parents": ["fleshing_beam", "salt"],
+  "requirements": [
+    { "type": "obtain", "item": "item/salted_hide", "count": 2 }
+  ]
+}

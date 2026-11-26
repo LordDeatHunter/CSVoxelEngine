@@ -1,0 +1,135 @@
+# From fire to steel
+
+Every metal in the game comes out of one chain of stations, each built with what the one before it made: a campfire bakes
+the mud for a kiln, the kiln bakes the fire bricks for the smeltery and the bloomery, and the smeltery turns the
+bloomery's iron into steel. This page walks the chain in order. [Metals and progression](/game/progression) has the
+numbers for each metal, and [Recipes](/game/reference/crafting) every recipe.
+
+The quest book ([P]) follows the same road in its **Metalworks** branch; each step below names its quest.
+
+## 1. The campfire
+
+*Quests: Firestarter, Hearth*
+
+Pick [branches](/game/items/branch) off the ground and lay them down: each one adds to a
+[branch pile](/game/blocks/branch_pile), up to four. Craft a [firestarter](/game/items/firestarter) from a branch and a
+vine and strike the pile with it (it catches only now and then; the iron-struck
+[flint and steel](/game/items/flint_and_steel) later lights almost every time). Each branch burns about half a minute.
+
+Right-click a lit pile with something cookable in hand and it bakes on the fire. That is where the first ceramics come
+from:
+
+- a [mudball](/game/items/mudball) (dug from [mud](/game/blocks/mud)) bakes into a [mud brick](/game/items/mud_brick);
+- a raw cast mold, pressed from mudballs, hardens into its fired form;
+- a [raw casting basin](/game/blocks/casting_basin_raw) hardens into a [casting basin](/game/blocks/casting_basin).
+
+## 2. Ore and the quern
+
+*Quests: Getting a Grip, Raw Ore, Grind Stone, Crushed Hopes*
+
+A crude flint pickaxe mines [malachite](/game/blocks/malachite_ore) (copper) and
+[cassiterite](/game/blocks/cassiterite_ore) (tin) into ore chunks. Chunks do not melt: grind them in a
+[quern](/game/blocks/quern) (cobblestone and a branch) into crushed ore, 100 ml of metal each.
+
+## 3. The mud brick kiln
+
+*Quests: Mud and Fire, Brickwork, Beehive Kiln, Hot Pot, Into the Mold, First Pour*
+
+Four mud bricks make a [mud bricks](/game/blocks/mud_bricks) block. Stack eight of them into a 2×2×2 cube and
+right-click a front face with an empty hand: the cube becomes a [mud brick kiln](/game/structures/mud_brick_kiln),
+opening toward you. It burns any fuel.
+
+To cast:
+
+1. Craft a [crucible](/game/items/crucible) (four mud bricks) and right-click it into the kiln's mouth.
+2. Right-click crushed ore into the crucible. A kiln's crucible holds one metal at a time.
+3. Feed the hearth fuel and light it with the firestarter. The metal melts a chunk at a time; a dead fire pauses it, it
+   never loses progress.
+4. Lift the crucible out with an empty hand and right-click a fired mold with it to pour. When the mold is full the
+   metal cools into the cast; right-click again to take it.
+
+The molds are the [ingot](/game/blocks/fired_mold_ingot), [pickaxe](/game/blocks/fired_mold_pickaxe),
+[axe](/game/blocks/fired_mold_axe), [sword](/game/blocks/fired_mold_sword), [ring](/game/blocks/fired_mold_ring),
+[dagger](/game/blocks/fired_mold_dagger) and [hammer](/game/blocks/fired_mold_hammer) molds. A cast head plus a branch and
+two vines is a tool. Every cast melts back into exactly the metal it took.
+
+**Glass** (*quest: Clear as Glass*): sand melts in the crucible too. Pour it into a casting basin instead of a mold and it
+cools into a block of [glass](/game/blocks/glass).
+
+**Lead** (*quest: Heavy Metal*): [galena](/game/blocks/galena_ore) lies deeper and needs a copper pickaxe. It is
+kiln-cast like copper, and the lead pickaxe is the first that can mine hematite, the iron ore.
+
+## 4. Fire bricks and coke
+
+*Quests: Pale Clay, Trial by Fire, Cooking Coal*
+
+The later furnaces need a brick that survives more heat. [Fireclay](/game/blocks/fireclay) lies in pale blobs in the
+stone between y −4 and −64 and digs out by hand into four [fireclay balls](/game/items/fireclay_ball); two press into
+two [raw fire bricks](/game/items/fireclay_brick_raw).
+
+Beside the kiln's hearth is a **bake chamber**. Right-click raw fire bricks into it and they fire into
+[fire bricks](/game/items/fire_brick) while the kiln burns. [Coal](/game/items/coal) bakes there into
+[coke](/game/items/coke), the bloomery's fuel: load coal **while sneaking**, since a plain click feeds it to the fire.
+Collect what is baked with an empty hand.
+
+## 5. The alloy furnace
+
+*Quests: The Smeltery, On Tap, Bronze Age, Fine Alloys*
+
+Two fire bricks make an [alloy bricks](/game/blocks/alloy_bricks) block. Build a 3×3×3 shell of them and press it with
+an empty hand into an [alloy furnace](/game/structures/alloy_furnace), the smeltery. It burns coal only and is its own
+vessel: right-click any metal straight in, no crucible needed.
+
+The smeltery alloys on its own. Whenever its molten metals make a full set of an alloy's parts, they become that alloy:
+
+| Alloy | Parts |
+|---|---|
+| [Bronze](/game/items/bronze_ingot) | three parts copper, one part tin |
+| [Pewter](/game/items/pewter_ingot) | three parts tin, one part lead |
+| [Sterling](/game/items/sterling_ingot) | seven parts silver, one part copper |
+| [Electrum](/game/items/electrum_ingot) | gold and silver, equal parts |
+
+To get metal out, set a [faucet](/game/blocks/faucet) (two fire bricks and a copper ring) against a side wall with a mold
+or basin right under its spout. Right-click the furnace with an empty hand to pick the metal to pour, then right-click
+the faucet; it pours until the mold is full or the metal runs out.
+
+Bronze casts the [bronze hammer](/game/items/bronze_hammer)'s head, which the anvil needs, and the bronze tools and
+armor.
+
+## 6. The bloomery and iron
+
+*Quests: Bloomery, Hot Air, Iron Will*
+
+Iron never melts; it is smelted solid into a bloom.
+
+1. Two fire bricks and two cobblestone make two [bloomery bricks](/game/blocks/bloomery_bricks). Stack eight into a 2×2×2
+   cube and press it into a [bloomery](/game/structures/bloomery).
+2. Mine [hematite](/game/blocks/hematite_ore) (at or below y −40, lead pickaxe or better) and crush it in the quern into
+   [crushed iron](/game/items/crushed_iron).
+3. Craft a [bellows](/game/blocks/bellows) from two oak planks and two [leather](/game/items/leather) (see
+   [Leatherworking](/game/leatherworking)) and set it against one of the two clay nozzles low on the bloomery's sides.
+4. Load crushed iron and [coke](/game/items/coke) and light it. The fire cools on its own: jump onto the bellows to blow
+   it (the farther you fall, the harder it blows). Too cold a fire slowly loses its progress; there is no too hot.
+5. Collect the [blooms](/game/items/bloom) from the arch with an empty hand.
+
+## 7. The anvil
+
+*Quests: Hammer Time, Forged in Fire*
+
+The [anvil](/game/blocks/anvil) is six cobblestone. Right-click blooms onto it to stack them, right-click it with the
+bronze hammer to pick what to forge, then strike it with the hammer until the piece is done. Every bloom leaves a
+[slag](/game/items/slag), which makes [slag bricks](/game/blocks/slag_bricks). The iron heads become tools like the
+others, and the iron pickaxe is the one that breaks through the [barrier](/game/layers) into hell.
+
+## 8. Steel
+
+*Quests: Carbon and Iron, Tempered, Nerves of Steel*
+
+Steel is iron carburized in the smeltery:
+
+1. Right-click blooms and coke into the lit alloy furnace.
+2. Set a bellows at one of its **tuyeres**, the cell beside the middle of either side wall at the floor, and keep the
+   fire in the heat band by jumping on it. Each bloom-and-coke pair becomes a [steel bloom](/game/items/steel_bloom); a
+   cold fire runs the work back but never loses a bloom.
+3. Forge the steel blooms on the anvil into a hot part, a head or a piece of armor.
+4. Right-click water with the hot part to quench it into the finished piece, then haft the heads into tools.

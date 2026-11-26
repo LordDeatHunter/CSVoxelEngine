@@ -1,0 +1,13 @@
+{
+  "title": "Fine Alloys",
+  "description": "The smeltery knows more than bronze: tin with a little lead is pewter, silver with a little copper sterling, gold with silver electrum. Their rings go into lanterns, clocks, charms and staffs.",
+  "icon": "item/sterling_ingot",
+  "pos": [-4, 6],
+  "parents": ["bronze"],
+  "anyOf": true,
+  "requirements": [
+    { "type": "obtain", "item": "item/pewter_ingot" },
+    { "type": "obtain", "item": "item/sterling_ingot" },
+    { "type": "obtain", "item": "item/electrum_ingot" }
+  ]
+}

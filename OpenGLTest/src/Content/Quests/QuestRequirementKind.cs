@@ -15,6 +15,9 @@ public enum QuestRequirementKind
     /// <summary>Place a block.</summary>
     Place,
 
+    /// <summary>Press a hand-built multiblock into its structure (a kiln, a smeltery, a bloomery), named by its anchor block.</summary>
+    Build,
+
     /// <summary>Land the killing blow on an entity.</summary>
     Kill,
 

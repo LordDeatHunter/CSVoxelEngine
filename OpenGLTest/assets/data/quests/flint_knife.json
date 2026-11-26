@@ -1,0 +1,10 @@
+{
+  "title": "A Keen Edge",
+  "description": "Knap a flint knife. It scrapes hides and cuts leather; a copper or obsidian dagger does too.",
+  "icon": "item/flint_knife",
+  "pos": [-16, 12.5],
+  "parents": ["hide"],
+  "requirements": [
+    { "type": "craft", "item": "item/flint_knife" }
+  ]
+}

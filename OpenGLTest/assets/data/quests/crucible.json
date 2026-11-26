@@ -2,7 +2,7 @@
   "title": "Hot Pot",
   "description": "A crucible carries molten metal from the kiln to the mold.",
   "icon": "item/crucible",
-  "pos": [-9, 3],
+  "pos": [-10, 2],
   "parents": ["mud_bricks"],
   "requirements": [
     { "type": "craft", "item": "item/crucible" }

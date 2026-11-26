@@ -622,7 +622,7 @@ internal sealed class LeftClickAction
             if (_world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z) is not { Working: not null })
                 return false;
         }
-        else if (_world.WorkStationHitFor(cell, gap, 0f).Kind == WorkHitKind.Refused)
+        else if (_world.WorkStationHitFor(cell, gap, 0f, LocalPlayer.LocalContext().Quests).Kind == WorkHitKind.Refused)
         {
             return false;
         }

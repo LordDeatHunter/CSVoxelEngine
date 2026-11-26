@@ -26,7 +26,7 @@ public sealed class QuestEditorState
     public const float SnapStep = 0.5f;
 
     /// <summary>The requirement types, in the order the type dropdown lists them.</summary>
-    public static readonly string[] RequirementTypes = ["obtain", "craft", "break", "place", "kill", "study"];
+    public static readonly string[] RequirementTypes = ["obtain", "craft", "break", "place", "build", "kill", "study"];
 
     /// <summary>The prefix that makes an obtain or craft target a tag instead of an item.</summary>
     public const string TagPrefix = "#";
@@ -459,11 +459,11 @@ public sealed class QuestEditorState
     }
 
     /// <summary>Whether a requirement of <paramref name="type"/> can name an icon grid entry of <paramref name="kind"/>:
-    /// obtain and craft take an item or a block (its block item), break and place a block, kill an entity.</summary>
+    /// obtain and craft take an item or a block (its block item), break, place and build a block, kill an entity.</summary>
     public static bool Accepts(string? type, IconKind kind) => type?.ToLowerInvariant() switch
     {
         "obtain" or "craft" => kind is IconKind.Item or IconKind.Block,
-        "break" or "place" => kind == IconKind.Block,
+        "break" or "place" or "build" => kind == IconKind.Block,
         "kill" => kind == IconKind.Entity,
         _ => false,
     };
@@ -800,7 +800,7 @@ public sealed class QuestEditorState
                 requirement.Aspect = target;
                 requirement.Label = null;
                 break;
-            case "break" or "place":
+            case "break" or "place" or "build":
                 requirement.Block = StripTag(target);
                 requirement.Label = null;
                 break;

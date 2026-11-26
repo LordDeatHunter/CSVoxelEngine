@@ -250,7 +250,7 @@ internal sealed class IntentReplay
         if (!HoldsStationTool(held, intent) || !AimsAt(player, intent, out _))
             return false;
         var gap = Mining.HitGapSeconds(held, player.Inventory.Equipment.Stats.MiningFactor);
-        if (_state.World.WorkStationHitFor(intent.Cell, gap, BloomeryConfig.HammerSlackSeconds).Kind == WorkHitKind.Refused)
+        if (_state.World.WorkStationHitFor(intent.Cell, gap, BloomeryConfig.HammerSlackSeconds, player.Quests).Kind == WorkHitKind.Refused)
             return false;
         if (TryMineable(intent, out var station, out _))
             SoundHit(player, intent, station);

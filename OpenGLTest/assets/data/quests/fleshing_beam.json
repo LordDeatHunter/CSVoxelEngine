@@ -1,0 +1,10 @@
+{
+  "title": "Fleshing Beam",
+  "description": "A log on two legs to scrape hides over. Stack raw hides on it and work them with the knife.",
+  "icon": "fleshing_beam",
+  "pos": [-14, 12.5],
+  "parents": ["flint_knife"],
+  "requirements": [
+    { "type": "craft", "item": "fleshing_beam" }
+  ]
+}
