@@ -1,3 +1,4 @@
+using System;
 using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Goblins;
@@ -43,7 +44,7 @@ public sealed class GoblinStoneTests
             goblins.Update(Dt, chunks, new DropManager(), camera, slimes: slimes.Slimes);
 
         Assert.True(slime.Health < before, "the stone never struck the slime");
-        Assert.Equal(before - MobConfig.GoblinStoneDamage, slime.Health);
+        Assert.Equal(Math.Max(0, before - MobConfig.GoblinStoneDamage), slime.Health);
         Assert.Empty(goblins.Stones);
 
         // A stone thrown straight at its own thrower's cell passes through it

@@ -289,12 +289,12 @@ public static class MobConfig
     /// only this far down.</summary>
     public const int RangedAimFloorScanBlocks = 8;
 
-    public const int GoblinStoneDamage = 8;
+    public const int GoblinStoneDamage = 9;
     public const float GoblinStoneKnockbackSpeed = 3f;
     public const float GoblinMeleeReach = 1.9f;
     // How close an empty-handed goblin walks before it stops and swings.
     public const float GoblinStandoffBlocks = 1.1f;
-    public const int GoblinMeleeDamage = 10;
+    public const int GoblinMeleeDamage = 11;
     public const float GoblinMeleeCooldownSeconds = 1.1f;
     // Knockback a club swing gives the player: a horizontal shove plus a small upward pop.
     public const float GoblinKnockbackSpeed = 5f;

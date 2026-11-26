@@ -13,7 +13,7 @@ public static class SpiderConfig
     public const float SpiderBodySize = 0.64f;
     public const float SpiderCrawlSpeed = 3.4f;
     public const float SpiderBiteReach = 1.7f;
-    public const int SpiderBiteDamage = 12;
+    public const int SpiderBiteDamage = 13;
     public const float SpiderBiteCooldownSeconds = 1.3f;
     public const float SpiderKnockbackSpeed = 3f;
     public const float SpiderKnockbackLift = 2f;
