@@ -78,6 +78,7 @@ public static class ItemFactory
         GuardProfile? Guard = null,
         HeavyProfile? Heavy = null,
         float? SwingSeconds = null,
+        float? Reach = null,
         float? MineDelayMs = null);
 
     /// <summary>

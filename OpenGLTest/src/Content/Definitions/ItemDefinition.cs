@@ -84,6 +84,10 @@ public sealed class ItemDefinition
     /// <see cref="Player.PlayerModel.SliceDuration"/>: a dagger swings quicker. Only legal on a <c>slice</c> item.</summary>
     public float? SwingSeconds { get; set; }
 
+    /// <summary>How far this blade's swing reaches, in blocks (1 up to <see cref="Interaction.Combat.PunchReach"/>), or null
+    /// for the full <see cref="Interaction.Combat.PunchReach"/>: a dagger reaches a block short. Not legal on a punch item.</summary>
+    public float? Reach { get; set; }
+
     /// <summary>The <c>guard</c> object: <c>staminaPerBlock</c> (required, above 0, at most the stamina pool),
     /// <c>raiseSeconds</c> (0.01..1, default <see cref="CombatConfig.DefaultGuardRaiseSeconds"/>) and
     /// <c>blocksHeavy</c> (default false; a shield turns heavy blows too), <c>blocksProjectiles</c> (default false; a

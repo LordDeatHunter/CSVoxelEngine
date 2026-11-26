@@ -191,6 +191,7 @@ internal static class ItemLoader
             var guard = ParseGuard(definition.Guard, path);
             var heavy = ParseHeavy(definition.Heavy, attack, path);
             var swingSeconds = ParseSwingSeconds(definition.SwingSeconds, attack, path);
+            var reach = ParseReach(definition.Reach, attack, path);
 
             types[id] = ItemFactory.Create(name, new ItemFactory.ItemSpec(
                 id, definition.Name ?? name, definition.Texture,
@@ -234,6 +235,7 @@ internal static class ItemLoader
                 Guard: guard,
                 Heavy: heavy,
                 SwingSeconds: swingSeconds,
+                Reach: reach,
                 MineDelayMs: mineDelay));
         }
 
@@ -301,6 +303,18 @@ internal static class ItemLoader
         if (!(seconds >= 0.2f && seconds <= 2f))
             throw new InvalidOperationException($"Item '{path}' has swingSeconds {seconds}; expected 0.2..2.");
         return seconds;
+    }
+
+    /// <summary>A blade's melee <c>reach</c>, or null when it names none. On a punch item (whose cone always reaches
+    /// <see cref="Combat.PunchReach"/>), or outside 1..<see cref="Combat.PunchReach"/>, it refuses the item.</summary>
+    internal static float? ParseReach(float? reach, AttackPattern attack, string path)
+    {
+        if (reach == null) return null;
+        if (attack == AttackPattern.Punch)
+            throw new InvalidOperationException($"Item '{path}' has reach but only punches.");
+        if (!(reach >= 1f && reach <= Combat.PunchReach))
+            throw new InvalidOperationException($"Item '{path}' has reach {reach}; expected 1..{Combat.PunchReach}.");
+        return reach;
     }
 
     internal static IReadOnlyList<FireParticleKind>? ParseFlightTrail(string[]? names, string path)

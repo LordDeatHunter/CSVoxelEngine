@@ -181,6 +181,10 @@ public abstract class Item
     /// (<see cref="Interaction.Combat.SliceSeconds"/> resolves it).</summary>
     public float? SwingSeconds { get; internal init; }
 
+    /// <summary>The weapon's own melee reach (JSON <c>reach</c>), or null for the full one
+    /// (<see cref="Interaction.Combat.ReachOf"/> resolves it).</summary>
+    public float? Reach { get; internal init; }
+
     /// <summary>Whether a thrown copy stays stuck where it lands (terrain or a mob) rather than becoming a loose drop.</summary>
     public bool ThrowSticks { get; internal init; }
 
@@ -359,6 +363,7 @@ public abstract class Item
         Guard = spec.Guard;
         Heavy = spec.Heavy;
         SwingSeconds = spec.SwingSeconds;
+        Reach = spec.Reach;
         ThrowSticks = spec.ThrowSticks;
         Rarity = spec.Rarity;
     }

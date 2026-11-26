@@ -87,6 +87,22 @@ public sealed class CombatTests
     }
 
     [Fact]
+    public void AShortBladeStopsShortOfThePunchReach()
+    {
+        var origin = Vector3.Zero;
+        var forward = new Vector3(1f, 0f, 0f);
+        var dagger = ContentRegistry.RequireItem("copper_dagger");
+        var reach = Combat.ReachOf(dagger);
+
+        Assert.True(reach < Combat.PunchReach);
+        Assert.Equal(Combat.PunchReach, Combat.ReachOf(null));
+        var between = forward * ((reach + Combat.PunchReach) * 0.5f);
+        Assert.True(Combat.InFrontHemisphere(origin, forward, between, out _));
+        Assert.False(Combat.InFrontHemisphere(origin, forward, between, out _, reach));
+        Assert.True(Combat.InFrontHemisphere(origin, forward, forward * reach, out _, reach));
+    }
+
+    [Fact]
     public void SliceReturnSwingHalvesForwardPowerFlooredAtOne()
     {
         var blade = ContentRegistry.RequireItem("obsidian_dagger");

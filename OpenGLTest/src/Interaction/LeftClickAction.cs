@@ -1054,7 +1054,7 @@ internal sealed class LeftClickAction
         if (_clientMode)
         {
             _world.RaiseIntent(WorldIntent.AttackWith(player.Eye, player.ViewDirection, kind));
-            connected = HasBladeTarget(player.Eye, player.ViewDirection, cone, out var predicted);
+            connected = HasBladeTarget(player.Eye, player.ViewDirection, cone, HeldItem(), out var predicted);
             if (predicted != null) Strikes.SpawnHitSparks(predicted, player.Eye);
         }
         else
@@ -1100,7 +1100,7 @@ internal sealed class LeftClickAction
     private int StrikeNearest(Vector3 origin, Vector3 direction, int damage, int maxTargets, bool cone,
         float shoveSpeed, PlayerHealth? striker, ShrapnelProfile shrapnel, Item? weapon, MobBlow blow)
     {
-        GatherReached(origin, direction, cone);
+        GatherReached(origin, direction, cone, Combat.ReachOf(weapon));
         var struck = Math.Min(maxTargets, _strikeScratch.Count);
         for (var i = 0; i < struck; i++)
             Strikes.StrikeMob(_strikeScratch[i].Mob, damage, origin, striker, shoveSpeed, shrapnel, weapon, blow);
@@ -1112,25 +1112,25 @@ internal sealed class LeftClickAction
 
     /// <summary>Whether a blade swing from <paramref name="origin"/> along <paramref name="direction"/> would
     /// strike anything: some mob it reaches (the punch cone when <paramref name="cone"/>, else the forward
-    /// hemisphere) with a clear line of sight. <paramref name="nearest"/> is the nearest such mob (null when
+    /// hemisphere, as far as <paramref name="weapon"/> reaches) with a clear line of sight. <paramref name="nearest"/> is the nearest such mob (null when
     /// nothing would be struck), which a client's predicted hit-sparks land on.</summary>
-    private bool HasBladeTarget(Vector3 origin, Vector3 direction, bool cone, out Mob? nearest)
+    private bool HasBladeTarget(Vector3 origin, Vector3 direction, bool cone, Item? weapon, out Mob? nearest)
     {
-        GatherReached(origin, direction, cone);
+        GatherReached(origin, direction, cone, Combat.ReachOf(weapon));
         nearest = _strikeScratch.Count > 0 ? _strikeScratch[0].Mob : null;
         return nearest != null;
     }
 
-    // Fills the scratch list with every mob the swing reaches with a clear line of sight, nearest first.
-    private void GatherReached(Vector3 origin, Vector3 direction, bool cone)
+    // Fills the scratch list with every mob the swing reaches (within reach) with a clear line of sight, nearest first.
+    private void GatherReached(Vector3 origin, Vector3 direction, bool cone, float reach)
     {
         _strikeScratch.Clear();
         foreach (var mob in _mobs)
         {
             if (mob.AimPointFrom(origin) is not { } aim) continue;
             var reached = cone
-                ? Combat.InPunchCone(origin, direction, aim, out var distance)
-                : Combat.InFrontHemisphere(origin, direction, aim, out distance);
+                ? Combat.InPunchCone(origin, direction, aim, out var distance, reach)
+                : Combat.InFrontHemisphere(origin, direction, aim, out distance, reach);
             if (!reached) continue;
             if (BlockRaycaster.SegmentHitsBlock(origin, aim, _chunkManager))
                 continue;

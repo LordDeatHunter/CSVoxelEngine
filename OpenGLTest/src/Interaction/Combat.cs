@@ -29,13 +29,17 @@ public static class Combat
     /// <see cref="PunchReach"/> and within <see cref="PunchHalfAngleDegrees"/> of the aim.
     /// Reports the eye-to-body distance so the caller can pick the nearest target.
     /// </summary>
-    public static bool InPunchCone(Vector3 origin, Vector3 direction, Vector3 target, out float distance)
+    public static bool InPunchCone(Vector3 origin, Vector3 direction, Vector3 target, out float distance,
+        float reach = PunchReach)
     {
         var to = target - origin;
         distance = to.Length();
-        if (distance < 1e-4f || distance > PunchReach) return false;
+        if (distance < 1e-4f || distance > reach) return false;
         return Vector3.Dot(direction, to / distance) >= PunchMinDot;
     }
+
+    /// <summary>How far a melee swing with <paramref name="held"/> reaches: its own <c>reach</c>, else <see cref="PunchReach"/>.</summary>
+    public static float ReachOf(Item? held) => held?.Reach ?? PunchReach;
 
     /// <summary>Damage one punch deals, rounded to whole hit points: the held item's
     /// <c>entityDamage</c>, or the bare-hand baseline when nothing is held.</summary>
@@ -48,11 +52,12 @@ public static class Combat
     /// (<see cref="PunchReach"/>) and anywhere in front of the aim. The blade's wide sweep uses
     /// this instead of the narrow punch cone. Reports the distance for nearest-target selection.
     /// </summary>
-    public static bool InFrontHemisphere(Vector3 origin, Vector3 direction, Vector3 target, out float distance)
+    public static bool InFrontHemisphere(Vector3 origin, Vector3 direction, Vector3 target, out float distance,
+        float reach = PunchReach)
     {
         var to = target - origin;
         distance = to.Length();
-        if (distance < 1e-4f || distance > PunchReach) return false;
+        if (distance < 1e-4f || distance > reach) return false;
         return Vector3.Dot(direction, to) > 0f;
     }
 
