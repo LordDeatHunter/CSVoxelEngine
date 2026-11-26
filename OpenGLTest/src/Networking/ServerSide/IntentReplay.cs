@@ -353,6 +353,8 @@ internal sealed class IntentReplay
         {
             DodgeDirection.Left => NetPlayerAction.DodgeLeft,
             DodgeDirection.Right => NetPlayerAction.DodgeRight,
+            DodgeDirection.BackLeft => NetPlayerAction.DodgeBackLeft,
+            DodgeDirection.BackRight => NetPlayerAction.DodgeBackRight,
             _ => NetPlayerAction.DodgeBack,
         });
         return true;

@@ -115,7 +115,8 @@ public sealed class RemotePlayer
     {
         NetPlayerAction.Slice or NetPlayerAction.SliceReturn or NetPlayerAction.SwordCut or NetPlayerAction.SwordBackCut
             or NetPlayerAction.SwordChop or NetPlayerAction.SwordHeavy
-            or NetPlayerAction.DodgeLeft or NetPlayerAction.DodgeRight or NetPlayerAction.DodgeBack => SfxLibrary.SwooshGroup,
+            or NetPlayerAction.DodgeLeft or NetPlayerAction.DodgeRight or NetPlayerAction.DodgeBack
+            or NetPlayerAction.DodgeBackLeft or NetPlayerAction.DodgeBackRight => SfxLibrary.SwooshGroup,
         NetPlayerAction.Cast => SfxLibrary.SpellCastGroup,
         _ => null,
     };
@@ -137,6 +138,8 @@ public sealed class RemotePlayer
             case NetPlayerAction.DodgeLeft: Model.StartDodge(DodgeDirection.Left); break;
             case NetPlayerAction.DodgeRight: Model.StartDodge(DodgeDirection.Right); break;
             case NetPlayerAction.DodgeBack: Model.StartDodge(DodgeDirection.Back); break;
+            case NetPlayerAction.DodgeBackLeft: Model.StartDodge(DodgeDirection.BackLeft); break;
+            case NetPlayerAction.DodgeBackRight: Model.StartDodge(DodgeDirection.BackRight); break;
             case NetPlayerAction.Cast:
                 Model.Cast();
                 _castPending = true;

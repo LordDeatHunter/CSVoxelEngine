@@ -30,4 +30,8 @@ public enum NetPlayerAction : byte
     DodgeRight = 13,
     /// <summary>A slide back.</summary>
     DodgeBack = 14,
+    /// <summary>A slide back and to the left (protocol 93, like the one after it).</summary>
+    DodgeBackLeft = 15,
+    /// <summary>A slide back and to the right.</summary>
+    DodgeBackRight = 16,
 }

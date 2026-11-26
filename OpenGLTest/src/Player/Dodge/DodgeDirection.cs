@@ -6,4 +6,6 @@ public enum DodgeDirection : byte
     Left = 0,
     Right = 1,
     Back = 2,
+    BackLeft = 3,
+    BackRight = 4,
 }

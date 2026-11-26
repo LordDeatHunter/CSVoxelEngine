@@ -388,8 +388,11 @@ public static class NetFraming
     /// 91: the goblin chieftain (<see cref="NetEntityKind.GoblinChieftain"/>) in <see cref="NetMessage.EntityList"/>; an
     /// older client would not draw it.
     /// 92: the dodge: <see cref="NetIntentKind.Dodge"/> and the three dodge <see cref="NetPlayerAction"/>s; an older
-    /// server would drop the client for the unknown intent.</summary>
-    public const int ProtocolVersion = 92;
+    /// server would drop the client for the unknown intent.
+    /// 93: the diagonal dodges (<see cref="Player.Dodge.DodgeDirection.BackLeft"/> and <c>BackRight</c> in the dodge
+    /// intent, <see cref="NetPlayerAction.DodgeBackLeft"/> and <c>DodgeBackRight</c>); an older server would drop the
+    /// client for the unknown direction.</summary>
+    public const int ProtocolVersion = 93;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

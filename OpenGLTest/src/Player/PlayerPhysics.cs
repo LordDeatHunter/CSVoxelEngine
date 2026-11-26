@@ -255,12 +255,13 @@ internal sealed class PlayerPhysics
         // Ctrl on foot crouches: slower, never sprinting. While flying Ctrl is "down" instead.
         var sneaking = keyboard.IsKeyPressed(Key.ControlLeft) && !camera.IsFlying && !swimming;
         camera.SetSneaking(sneaking);
-        // A fresh Space press with sprint held and only a side key (or only back) is a dodge, not a jump: a slide
-        // along the ground that way, through which no blow lands (PlayerDodge)
+        // A fresh Space press with back held alone, or with sprint held and a side key (with or without back), is a
+        // dodge, not a jump: a slide along the ground that way, through which no blow lands (PlayerDodge)
         if (spaceEdge && camera.IsGrounded && !camera.IsFlying && !camera.IsInWater && !camera.IsOrbit && !sneaking
-            && !guarding && camera.SprintHeld && (staminaFree || camera.Stamina?.CanSprint != false)
+            && !guarding
             && DodgeRules.DirectionOf(keyboard.IsKeyPressed(Key.W), keyboard.IsKeyPressed(Key.S),
-                keyboard.IsKeyPressed(Key.A), keyboard.IsKeyPressed(Key.D)) is { } dodgeDirection
+                keyboard.IsKeyPressed(Key.A), keyboard.IsKeyPressed(Key.D),
+                sprinting: camera.SprintHeld && (staminaFree || camera.Stamina?.CanSprint != false)) is { } dodgeDirection
             && camera.Dodge.TryStart(dodgeDirection, camera.Stamina, staminaFree))
             _dodgeHeading = DodgeRules.Heading(dodgeDirection, forward, right);
         var dodging = camera.Dodge.IsActive && !camera.IsFlying && !swimming;

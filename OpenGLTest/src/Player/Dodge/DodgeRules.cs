@@ -11,15 +11,17 @@ namespace VoxelEngine.Player.Dodge;
 public static class DodgeRules
 {
     /// <summary>
-    /// The dodge a jump press starts with these movement keys held (sprint held too, which the caller checks), or null
-    /// for an ordinary jump: a side slide takes exactly one of left and right with neither forward nor back, a back
-    /// slide takes back alone.
+    /// The dodge a jump press starts with these movement keys held, or null for an ordinary jump. Back alone (the
+    /// two side keys cancel each other) always slides back, <paramref name="sprinting"/> or not. The rest take the
+    /// sprint: exactly one side key slides to that side, and with back held too it slides back and to that side.
+    /// Forward held is always an ordinary jump.
     /// </summary>
-    public static DodgeDirection? DirectionOf(bool forward, bool back, bool left, bool right)
+    public static DodgeDirection? DirectionOf(bool forward, bool back, bool left, bool right, bool sprinting)
     {
         if (forward) return null;
-        if (back) return left || right ? null : DodgeDirection.Back;
-        if (left == right) return null;
+        if (left == right) return back ? DodgeDirection.Back : null;
+        if (!sprinting) return null;
+        if (back) return left ? DodgeDirection.BackLeft : DodgeDirection.BackRight;
         return left ? DodgeDirection.Left : DodgeDirection.Right;
     }
 
@@ -31,6 +33,8 @@ public static class DodgeRules
         {
             DodgeDirection.Left => -right,
             DodgeDirection.Right => right,
+            DodgeDirection.BackLeft => -forward - right,
+            DodgeDirection.BackRight => -forward + right,
             _ => -forward,
         };
         var flat = new Vector2(heading.X, heading.Z);
@@ -44,11 +48,12 @@ public static class DodgeRules
 
     /// <summary>The roll in radians the view takes at <paramref name="progress"/> through a dodge: in a side slide the
     /// head leans over with the body, away from where it slides (the feet lead), level again at both ends (positive
-    /// leans right, <see cref="Juice.StrafeTilt"/>'s sign); a back slide never rolls the view.</summary>
+    /// leans right, <see cref="Juice.StrafeTilt"/>'s sign), a diagonal like its side; a slide straight back never
+    /// rolls the view.</summary>
     public static float ViewRoll(DodgeDirection direction, float progress)
     {
         if (direction == DodgeDirection.Back) return 0f;
-        var side = direction == DodgeDirection.Right ? -1f : 1f;
+        var side = direction is DodgeDirection.Right or DodgeDirection.BackRight ? -1f : 1f;
         return side * MathUtils.ToRadians(PlayerConfig.DodgeViewRollDegrees) * Arc(progress);
     }
 

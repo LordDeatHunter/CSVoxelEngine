@@ -145,7 +145,7 @@ public static class WorldIntentCodec
             case NetIntentKind.Dodge:
             {
                 var dodge = (DodgeDirection)reader.ReadByte();
-                if (dodge > DodgeDirection.Back)
+                if (dodge > DodgeDirection.BackRight)
                     throw new InvalidDataException($"unknown dodge direction {(byte)dodge}");
                 return new WorldIntent(kind, eye, direction, Dodge: dodge);
             }

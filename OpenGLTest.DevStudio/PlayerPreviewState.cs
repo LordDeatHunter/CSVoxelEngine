@@ -57,13 +57,15 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public const string SlideLeft = "slide left";
     public const string SlideRight = "slide right";
     public const string SlideBack = "slide back";
+    public const string SlideBackLeft = "slide back left";
+    public const string SlideBackRight = "slide back right";
 
     /// <summary>Every mode, in the order the debugger lists them.</summary>
     public static readonly IReadOnlyList<string> AllModes =
     [
         Idle, Walk, Run, Sneak, Jump, SprintJump, Land, Swim, SwimIdle, Surface, Fly,
         Punch, HeavyPunch, Slice, SliceBack, Cut, BackCut, Chop, Axe, AxeSplit, Hammer, Throw, Use, Bow, Cast, Hurt, Equip, Death,
-        Guard, ShieldGuard, Heavy, SlideLeft, SlideRight, SlideBack,
+        Guard, ShieldGuard, Heavy, SlideLeft, SlideRight, SlideBack, SlideBackLeft, SlideBackRight,
     ];
 
     /// <summary>Seconds a one-shot rests between the end of one play and the next.</summary>
@@ -81,6 +83,8 @@ public sealed class PlayerPreviewState : IPreviewDriver
         SlideLeft => "SLIDE L",
         SlideRight => "SLIDE R",
         SlideBack => "SLIDE B",
+        SlideBackLeft => "SLIDE BL",
+        SlideBackRight => "SLIDE BR",
         _ => mode.ToUpperInvariant(),
     };
 
@@ -162,7 +166,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         Fly => FlyCycleSeconds,
         Swim => PlayerPhysics.SwimStrokeSeconds * 2f,
         Jump or SprintJump => 2f * JumpSpeed / Gravity + 0.9f,
-        SlideLeft or SlideRight or SlideBack => CombatConfig.DodgeSeconds + 0.9f,
+        SlideLeft or SlideRight or SlideBack or SlideBackLeft or SlideBackRight => CombatConfig.DodgeSeconds + 0.9f,
         Land => 0.25f + 0.9f,
         Punch => PlayerModel.MineDuration + 0.1f,
         HeavyPunch => PlayerModel.MineDuration / 0.7f + 0.1f,
@@ -275,6 +279,12 @@ public sealed class PlayerPreviewState : IPreviewDriver
                 break;
             case SlideBack:
                 Dodging(deltaTime, DodgeDirection.Back);
+                break;
+            case SlideBackLeft:
+                Dodging(deltaTime, DodgeDirection.BackLeft);
+                break;
+            case SlideBackRight:
+                Dodging(deltaTime, DodgeDirection.BackRight);
                 break;
             case Swim:
                 Swimming(deltaTime, SwimSpeedAhead);

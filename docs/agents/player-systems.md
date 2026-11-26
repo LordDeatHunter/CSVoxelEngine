@@ -164,10 +164,11 @@ simulated by singleplayer and by a client for its own player, never sent. It ref
 `HudRenderer.DrawStamina` draws it as a thin gold bar right on top of the hotbar, under the mana bar, red while
 exhausted and hidden while dead or in creative. `StaminaTests`; `visual-examples/stamina.json` (`VOXEL_TIME=147`).
 
-**Dodge.** A fresh Space press on the ground with the sprint key held and only a side key (A or D, neither W nor S)
-slides the body to that side along the ground instead of jumping; with only S it slides back (`DodgeRules.DirectionOf`; any other
-combination is the ordinary jump). `PlayerPhysics` starts it on `Camera.Dodge` (`PlayerDodge`, GL-free, in
-`Player/Dodge/`) when the body is on foot and dry, not sneaking, guarding or in orbit view, the pool could sprint and
+**Dodge.** A fresh Space press on the ground is a slide along the ground instead of a jump when (`DodgeRules.DirectionOf`)
+S is held alone, with or without the sprint key (a slide back), or the sprint key is held with one side key (A or D) and
+no W: to that side, or back and to that side with S held too (`DodgeDirection.BackLeft`/`BackRight`, a diagonal heading).
+W held, or a side key without the sprint, is the ordinary jump. `PlayerPhysics` starts it on `Camera.Dodge` (`PlayerDodge`, GL-free, in
+`Player/Dodge/`) when the body is on foot and dry, not sneaking, guarding or in orbit view (an exhausted pool counts as no sprint), and
 pays `CombatConfig.DodgeCost` (free in creative; a pool too short leaves the press an ordinary jump). For
 `CombatConfig.DodgeSeconds` the body is committed: it stays on the ground at its own horizontal speed along the
 heading it started on, easing from `DodgeStartSpeed` (the sprint's, so the server's movement rules pass it) to

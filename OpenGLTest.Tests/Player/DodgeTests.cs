@@ -51,27 +51,54 @@ public sealed class DodgeTests
         Vector3.Normalize(Vector3.Cross(camera.GetForwardVector(), Vector3.UnitY));
 
     [Fact]
-    public void OnlyASideKeyAloneOrBackAloneMakesAJumpADodge()
+    public void BackAloneAlwaysDodgesAndASideKeyNeedsTheSprint()
     {
-        Assert.Equal(DodgeDirection.Left, DodgeRules.DirectionOf(forward: false, back: false, left: true, right: false));
-        Assert.Equal(DodgeDirection.Right, DodgeRules.DirectionOf(forward: false, back: false, left: false, right: true));
-        Assert.Equal(DodgeDirection.Back, DodgeRules.DirectionOf(forward: false, back: true, left: false, right: false));
+        foreach (var sprinting in new[] { false, true })
+        {
+            // Back alone slides back, sprinting or not; the two side keys together cancel out
+            Assert.Equal(DodgeDirection.Back, DodgeRules.DirectionOf(forward: false, back: true, left: false, right: false, sprinting));
+            Assert.Equal(DodgeDirection.Back, DodgeRules.DirectionOf(forward: false, back: true, left: true, right: true, sprinting));
+            // Forward with anything, and no direction at all, are ordinary jumps
+            foreach (var left in new[] { false, true })
+            foreach (var right in new[] { false, true })
+            foreach (var back in new[] { false, true })
+                Assert.Null(DodgeRules.DirectionOf(forward: true, back, left, right, sprinting));
+            Assert.Null(DodgeRules.DirectionOf(forward: false, back: false, left: false, right: false, sprinting));
+            Assert.Null(DodgeRules.DirectionOf(forward: false, back: false, left: true, right: true, sprinting));
+        }
 
-        // Forward with anything, both sides at once, a back diagonal and no key at all are ordinary jumps
-        foreach (var left in new[] { false, true })
-        foreach (var right in new[] { false, true })
+        // One side key, with or without back, dodges only with the sprint
+        Assert.Equal(DodgeDirection.Left, DodgeRules.DirectionOf(forward: false, back: false, left: true, right: false, sprinting: true));
+        Assert.Equal(DodgeDirection.Right, DodgeRules.DirectionOf(forward: false, back: false, left: false, right: true, sprinting: true));
+        Assert.Equal(DodgeDirection.BackLeft, DodgeRules.DirectionOf(forward: false, back: true, left: true, right: false, sprinting: true));
+        Assert.Equal(DodgeDirection.BackRight, DodgeRules.DirectionOf(forward: false, back: true, left: false, right: true, sprinting: true));
         foreach (var back in new[] { false, true })
-            Assert.Null(DodgeRules.DirectionOf(forward: true, back, left, right));
-        Assert.Null(DodgeRules.DirectionOf(forward: false, back: false, left: true, right: true));
-        Assert.Null(DodgeRules.DirectionOf(forward: false, back: true, left: true, right: false));
-        Assert.Null(DodgeRules.DirectionOf(forward: false, back: true, left: false, right: true));
-        Assert.Null(DodgeRules.DirectionOf(forward: false, back: false, left: false, right: false));
+        {
+            Assert.Null(DodgeRules.DirectionOf(forward: false, back, left: true, right: false, sprinting: false));
+            Assert.Null(DodgeRules.DirectionOf(forward: false, back, left: false, right: true, sprinting: false));
+        }
+    }
+
+    [Fact]
+    public void ABackJumpWithoutTheSprintStillSlidesBack()
+    {
+        var chunks = StoneFloor();
+        var keys = new ScriptedKeyboard();
+        var camera = Settled(chunks, keys);
+        var start = camera.Position;
+        Run(camera, chunks, keys, [Key.S, Key.Space], CombatConfig.DodgeSeconds);
+        Assert.Equal(1, camera.Dodge.Count);
+        Assert.Equal(DodgeDirection.Back, camera.Dodge.Direction);
+        Assert.Equal(0, camera.JumpCount);
+        Assert.True(Vector3.Dot(camera.Position - start, -camera.GetForwardVector()) > 2f);
     }
 
     [Theory]
     [InlineData(Key.D, DodgeDirection.Right)]
     [InlineData(Key.A, DodgeDirection.Left)]
     [InlineData(Key.S, DodgeDirection.Back)]
+    [InlineData(Key.A, DodgeDirection.BackLeft)]
+    [InlineData(Key.D, DodgeDirection.BackRight)]
     public void ASprintingJumpToASideOrBackSlidesTheBodyThatWayAlongTheGround(Key key, DodgeDirection direction)
     {
         var chunks = StoneFloor();
@@ -81,7 +108,9 @@ public sealed class DodgeTests
         var heading = DodgeRules.Heading(direction, camera.GetForwardVector(), RightOf(camera));
 
         var rise = 0f;
-        Key[] held = [Key.ShiftLeft, key, Key.Space];
+        Key[] held = direction is DodgeDirection.BackLeft or DodgeDirection.BackRight
+            ? [Key.ShiftLeft, key, Key.S, Key.Space]
+            : [Key.ShiftLeft, key, Key.Space];
         for (var t = 0f; t < CombatConfig.DodgeSeconds; t += Dt)
         {
             keys.Press(held);
@@ -106,7 +135,7 @@ public sealed class DodgeTests
     }
 
     [Fact]
-    public void WithoutSprintOrWithForwardHeldTheSamePressIsAnOrdinaryJump()
+    public void ASideKeyWithoutSprintOrWithForwardHeldIsAnOrdinaryJump()
     {
         var chunks = StoneFloor();
         var keys = new ScriptedKeyboard();
@@ -201,6 +230,8 @@ public sealed class DodgeTests
     [InlineData(DodgeDirection.Left)]
     [InlineData(DodgeDirection.Right)]
     [InlineData(DodgeDirection.Back)]
+    [InlineData(DodgeDirection.BackLeft)]
+    [InlineData(DodgeDirection.BackRight)]
     public void TheDodgeIntentCarriesItsDirectionOverTheWire(DodgeDirection direction)
     {
         var eye = new Vector3(4f, 70f, -3f);
@@ -219,6 +250,8 @@ public sealed class DodgeTests
     [InlineData(DodgeDirection.Left)]
     [InlineData(DodgeDirection.Right)]
     [InlineData(DodgeDirection.Back)]
+    [InlineData(DodgeDirection.BackLeft)]
+    [InlineData(DodgeDirection.BackRight)]
     public void TheSlideLeansTheBodyAwayFromItsHeadingAndLeavesItAsItWas(DodgeDirection direction)
     {
         static float Difference(Matrix4x4 a, Matrix4x4 b)
