@@ -27,7 +27,7 @@ public sealed class GuardTests
 {
     public GuardTests() => TestContent.EnsureLoaded();
 
-    private static readonly GuardProfile Sword = new(25f, 0.15f, BlocksHeavy: false, "hit_rock");
+    private static readonly GuardProfile Sword = new(25f, 0.15f, BlocksHeavy: false, "hit_rock", BlocksProjectiles: true);
     private static readonly GuardProfile Shield = new(8f, 0.12f, BlocksHeavy: true, "hit_wood", BlocksProjectiles: true);
 
     // Facing -Z (yaw -90): a blow from a mob in front (at -Z) pushes the player away from it, toward +Z
@@ -66,24 +66,22 @@ public sealed class GuardTests
     }
 
     [Fact]
-    public void OnlyAShieldTurnsAHeavyBlowOrAProjectileAndNothingTurnsAnAreaHit()
+    public void OnlyAShieldTurnsAHeavyBlowAndNothingTurnsAnAreaHit()
     {
-        foreach (var kind in new[] { HitKind.Heavy, HitKind.Projectile })
-        {
-            Assert.False(Up(Sword).TryBlock(kind, FromFront, FacingNegZ, null, true));
-            Assert.True(Up(Shield).TryBlock(kind, FromFront, FacingNegZ, null, true));
-            Assert.False(Up(Shield).TryBlock(kind, FromBehind, FacingNegZ, null, true));
-        }
+        Assert.False(Up(Sword).TryBlock(HitKind.Heavy, FromFront, FacingNegZ, null, true));
+        Assert.True(Up(Shield).TryBlock(HitKind.Heavy, FromFront, FacingNegZ, null, true));
+        Assert.False(Up(Shield).TryBlock(HitKind.Heavy, FromBehind, FacingNegZ, null, true));
+        Assert.True(Up(Sword).TryBlock(HitKind.Projectile, FromFront, FacingNegZ, null, true));
         foreach (var profile in new[] { Sword, Shield })
             Assert.False(Up(profile).TryBlock(HitKind.Area, FromFront, FacingNegZ, null, true));
     }
 
     [Fact]
-    public void EveryShieldInTheContentStopsProjectilesAndNoSwordDoes()
+    public void EveryGuardingItemInTheContentStopsProjectiles()
     {
         var guards = ItemRegistry.All.Where(i => i.Guard != null).ToList();
-        Assert.All(guards.Where(i => i.Guard!.BlocksHeavy), i => Assert.True(i.Guard!.BlocksProjectiles));
-        Assert.All(guards.Where(i => i.Attack == AttackPattern.Sword), i => Assert.False(i.Guard!.BlocksProjectiles));
+        Assert.NotEmpty(guards);
+        Assert.All(guards, i => Assert.True(i.Guard!.BlocksProjectiles));
     }
 
     [Fact]

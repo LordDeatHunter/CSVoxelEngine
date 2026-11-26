@@ -176,7 +176,7 @@ or when a panel, menu or chat takes the input. The state is
 `CombatConfig.GuardRaiseCost` (refused when short: the guard stays `Spent` until the button is released), comes `Up`
 after its item's raise time, and `TryBlock` turns a blow when it is up, the `HitKind` is one it can turn
 (`GuardRules.Turns`: melee always, heavy only with `blocksHeavy`, a projectile (a goblin's stone, an arrow, a bolt)
-only with `blocksProjectiles`, area never), the blow comes from the front cone (`GuardRules.FromFront`,
+only with `blocksProjectiles`, which every sword and shield has, area never), the blow comes from the front cone (`GuardRules.FromFront`,
 `GuardHalfAngleDegrees` either side of the body's yaw; a missile is judged by the way it flew, `MobTargets.MissileSource`,
 not by where it touched the body) and the stamina pays the item's `staminaPerBlock`. A held guard goes on blocking blow
 after blow for as long as the pool pays; the last of a pool too short for the cost still turns one blow, which empties it
@@ -197,7 +197,7 @@ across the body, tip to the left, and a shield, which is carried on the outside 
 selected item in the left hand). Shields
 (`wooden_shield` from planks, `copper`/`bronze`/`iron_shield` from it plus four rings, `steel_shield` forged and
 quenched like the other steel parts) guard for less stamina the better the metal, and every shield for less than every
-sword, and every shield and no sword stops projectiles (`GuardTests`); the cinder sword guards with itself, so its two
+sword, and every guarding item stops projectiles (`GuardTests`); the cinder sword guards with itself, so its two
 hands still block. `visual-examples/guard.json`
 (`VOXEL_TIME=147`).
 
