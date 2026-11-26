@@ -16,7 +16,7 @@ namespace VoxelEngine.Tests.Entities.Wildlife;
 /// <summary>
 /// The animals of the wild, driven headless: every species' shipped model satisfies its contract, a deer
 /// only watches from afar and bolts away from a player who comes close or hurts it, a boar ignores everyone
-/// until it is crowded or hurt and then charges and gores only those in reach, a crow and a dragonfly strike a
+/// until it is hurt and then charges and gores only those in reach, a crow and a dragonfly strike a
 /// player they notice from the air, a flyer left alone lands, rests and takes off again (at once when hurt)
 /// and tells its mirror so, the species a spawn becomes follows its biome and the water near it, the animals
 /// fill their own budget beside the hostile mobs', and each species has its own network kind.
@@ -232,28 +232,23 @@ public sealed class WildlifeTests
     }
 
     [Fact]
-    public void ABoarIgnoresAPasserByButChargesWhoCrowdsIt()
+    public void ABoarIgnoresEvenAPlayerBesideItUntilHitThenCharges()
     {
         var chunks = StoneFloor();
         var manager = NewManager();
         var boar = Standing<Boar>(manager, Boar.EntityName, 8f, 8f);
 
-        // Well outside its personal space nobody concerns it, however long they stand there (it wanders meanwhile)
-        var passerBy = PlayerAt(8f - WildlifeConfig.BoarCrowdRangeBlocks - 10f, 8f);
-        Run(manager, chunks, [passerBy], WildlifeConfig.BoarCrowdSeconds + 1f);
+        // A player standing right beside it, however long, never angers it
+        var beside = PlayerAt(boar.Position.X - 1.5f, boar.Position.Z);
+        Run(manager, chunks, [beside], 6f);
         Assert.False(boar.IsProvoked);
-        Assert.Equal(0, passerBy.DamageTaken);
+        Assert.Equal(0, beside.DamageTaken);
 
-        // Standing inside it is tolerated for a moment, then provokes it
-        var crowding = PlayerAt(boar.Position.X - WildlifeConfig.BoarCrowdRangeBlocks + 1f, boar.Position.Z);
-        Run(manager, chunks, [crowding], WildlifeConfig.BoarCrowdSeconds * 0.5f);
-        Assert.False(boar.IsProvoked);
-        Run(manager, chunks, [crowding], WildlifeConfig.BoarCrowdSeconds);
-        Assert.True(boar.IsProvoked);
-
-        // Provoked, it closes in and its gore hurts the player who stays in reach
-        Run(manager, chunks, [crowding], 4f);
-        Assert.True(crowding.DamageTaken > 0, "a provoked boar should have gored the player beside it");
+        // Hit, it turns, closes in and its gore hurts the player who stays in reach
+        boar.TakeDamage(1);
+        beside = PlayerAt(boar.Position.X - 1.5f, boar.Position.Z);
+        Run(manager, chunks, [beside], 4f);
+        Assert.True(beside.DamageTaken > 0, "a provoked boar should have gored the player beside it");
     }
 
     [Fact]
@@ -263,7 +258,7 @@ public sealed class WildlifeTests
         var manager = NewManager();
         var boar = Standing<Boar>(manager, Boar.EntityName, 3f, 3f);
         var dire = Standing<Boar>(manager, Boar.DireEntityName, 12f, 12f);
-        var player = PlayerAt(12f, 12f - WildlifeConfig.BoarCrowdRangeBlocks - 2f);
+        var player = PlayerAt(12f, 12f - 3f);
 
         Assert.False(boar.IsProvoked);
         boar.TakeDamage(1);

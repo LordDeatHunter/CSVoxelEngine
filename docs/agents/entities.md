@@ -529,8 +529,7 @@ take a new species from it instead of naming it; adding one means a class, a row
 - **Deer** (`Deer`): watches a player inside `DeerAlertRangeBlocks` (its `alert` clip once), bolts from one inside
   `DeerFleeRangeBlocks` or one that hurts it for `DeerFleeSeconds` at `DeerRunSpeed`, veering so a herd scatters;
   grazes when left alone. It never attacks.
-- **Boar and dire boar** (`Boar`): ignores everyone until hurt or crowded (a player within `BoarCrowdRangeBlocks`
-  for `BoarCrowdSeconds`, while it stares), then plays `threat` once and charges in its run, goring at the `gore`
+- **Boar and dire boar** (`Boar`): ignores everyone, however close, until hurt, then plays `threat` once and charges in its run, goring at the `gore`
   clip's `impact` whoever is in `InGoreReach` (billed by the manager, never an immune target). Its anger lasts
   `BoarAngerSeconds` past its last sight of the target. The dire boar is the same class oversized and is provoked
   by anyone it notices within `DireBoarNoticeRangeBlocks`.

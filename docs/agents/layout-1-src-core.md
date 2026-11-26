@@ -600,7 +600,7 @@ OpenGLTest/
       SkyMobs/                 # the sky islands' mobs (see "Sky mobs"): the shared base, the two kinds, the zone difficulty
       Wildlife/                # the animals of the wild (see "Wildlife"): Animal (heeding, idle habits, gaits, sleep),
                                #   AnimalSleep (one animal's bedtime, drowsiness and startled wake-ups, GL-free), the
-                               #   WildlifeSpecies table, Deer (watches, bolts, grazes), Boar (neutral until crowded or
+                               #   WildlifeSpecies table, Deer (watches, bolts, grazes), Boar (neutral until
                                #   hurt, then charges and gores; the dire boar is the same class oversized), FlyingAnimal
                                #   (lands, rests, takes off; posture for mirrors), Crow (flock pest: swoops, pecks, caws),
                                #   WildlifeCalls (one species' ambient call on a randomized timer, played when one is in earshot), WildlifeCallSet (the crow's caw and the boar and dire boar grunts),

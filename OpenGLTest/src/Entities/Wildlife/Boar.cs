@@ -8,9 +8,7 @@ namespace VoxelEngine.Entities.Wildlife;
 
 /// <summary>
 /// The boar, and its oversized cousin the dire boar: neutral until provoked. A boar roots about and
-/// ignores everyone until it is hurt, or a player stands within
-/// <see cref="WildlifeConfig.BoarCrowdRangeBlocks"/> of it for <see cref="WildlifeConfig.BoarCrowdSeconds"/>
-/// (it stops and stares meanwhile). Provoked, it paws the ground once (its <c>threat</c> clip), then charges
+/// ignores everyone, however close, until it is hurt. Provoked, it paws the ground once (its <c>threat</c> clip), then charges
 /// in its run and gores at the <see cref="ImpactEvent"/> of its <c>gore</c> clip, which the manager bills to
 /// whoever is still in reach (<see cref="TryTakeStrike"/>, <see cref="InGoreReach"/>). Its anger outlasts
 /// its last sight of the target by <see cref="WildlifeConfig.BoarAngerSeconds"/>. The dire boar is provoked
@@ -36,8 +34,6 @@ public sealed class Boar : Animal
     private const int RootAction = 2;
 
     private float _anger;
-    private float _crowdedSeconds;
-    private bool _crowdedNow;
     private bool _threatened;
     private float _goreCooldown;
     private float _rootIn = Roll(WildlifeConfig.BoarRootMinSeconds, WildlifeConfig.BoarRootMaxSeconds);
@@ -150,7 +146,8 @@ public sealed class Boar : Animal
     public override bool Heeds(IReadOnlyList<IMobTarget> targets)
     {
         if (IsProvoked) return true;
-        var range = IsDire ? WildlifeConfig.DireBoarNoticeRangeBlocks : WildlifeConfig.BoarCrowdRangeBlocks;
+        if (!IsDire) return false;
+        var range = WildlifeConfig.DireBoarNoticeRangeBlocks;
         return NearestThreatSquared(targets) <= range * range;
     }
 
@@ -166,27 +163,13 @@ public sealed class Boar : Animal
     {
         _goreCooldown = MathF.Max(0f, _goreCooldown - scaledDelta);
         _anger = MathF.Max(0f, _anger - scaledDelta);
-
-        // A player standing close for long enough provokes it; stepping back out resets the count
-        _crowdedSeconds = _crowdedNow ? _crowdedSeconds + scaledDelta : 0f;
-        _crowdedNow = false;
-        if (_crowdedSeconds >= WildlifeConfig.BoarCrowdSeconds) Provoke();
     }
 
     /// <inheritdoc />
     protected override Vector3 Decide(float dist, Vector3 toward, ChunkManager chunks, IMobTarget target)
     {
-        if (!IsProvoked)
-        {
-            if (!IsDire)
-            {
-                // Crowded: it stops rooting and stares until the player backs off or its patience ends
-                _crowdedNow = true;
-                Animation.CutAction();
-                return Vector3.Zero;
-            }
-            Provoke();
-        }
+        // Only a dire boar heeds anyone unprovoked (Heeds), and noticing them is what angers it
+        if (!IsProvoked) Provoke();
 
         if (!_threatened)
         {

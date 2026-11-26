@@ -26,7 +26,7 @@ public static class WildlifeConfig
     public const float ScorchbackSpawnWeight = 1f;
     public const float BoarSpawnWeight = 3f;
     // The dire boar is the rare one: a lone miniboss among many herds
-    public const float DireBoarSpawnWeight = 0.25f;
+    public const float DireBoarSpawnWeight = 0.1f;
     public const float CrowSpawnWeight = 0.8f;
     // Dragonflies keep to the waterside: only a column within NearWaterRadiusBlocks of surface water spawns one
     public const float DragonflySpawnWeight = 2f;
@@ -128,8 +128,8 @@ public static class WildlifeConfig
     public const float ScorchbackBaskMaxSeconds = 24f;
 
     // --- Boar and dire boar (Boar) ---
-    // A boar minds its own rooting (every BoarRootMin..MaxSeconds) until it is hurt, or a player stands
-    // within BoarCrowdRangeBlocks of it for BoarCrowdSeconds. Then it paws the ground (its threat clip)
+    // A boar minds its own rooting (every BoarRootMin..MaxSeconds), however close a player comes, until it
+    // is hurt. Then it paws the ground (its threat clip)
     // and charges at BoarChargeSpeed, goring whoever is within BoarGoreReach at the clip's impact for
     // BoarGoreDamage, at most every BoarGoreCooldownSeconds. Its anger lasts BoarAngerSeconds past the
     // last moment it saw its target. The dire boar is the same animal oversized, and angry at anyone it
@@ -140,8 +140,6 @@ public static class WildlifeConfig
     public const float BoarChargeSpeed = 8.5f;
     public const float BoarJumpSpeed = 8.5f;
     public const float BoarShoveSpeed = 1.5f;
-    public const float BoarCrowdRangeBlocks = 3.5f;
-    public const float BoarCrowdSeconds = 2f;
     public const float BoarAngerSeconds = 10f;
     public const float BoarGoreReach = 1.7f;
     public const int BoarGoreDamage = 9;
