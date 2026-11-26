@@ -31,8 +31,6 @@ Last updated 2026-11-19.
 
 Terrain polish follows the same biome invariants. The remaining features are in rough priority order.
 
-- [x] **Desert mesas.** Independent flat-topped sites rise out of saturated Dynamic deserts.
-  The same column geometry feeds chunks and far LOD. Their footprints avoid sand-sea cores and oasis rolls.
 - [ ] **Plateaus and terraces.** Quantize a low-frequency height term into steps with `smoothstep` risers under a rarity mask, so an area reads as tablelands (badlands in the desert). Lowest priority.
 - [ ] **Scree or gravel band** between the rock line and the snow line on a massif.
 - [ ] **Archipelago shelf.** A shallower ocean ramp under a chain of islands so the water between them is light and wadeable (§11 notes it is absent).

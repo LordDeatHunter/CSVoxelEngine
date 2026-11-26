@@ -75,10 +75,6 @@ the other while still being faster together.
   block-entity pattern. First jobs: `sand -> glass`, `mud -> brick`, and a plain
   `crushed_copper -> copper_ingot` route that does not need the full kiln. Feeds `P-6` and is
   step zero of the automation chain. The iron bloomery is the shipped sibling (`P-59` automates it).
-- [ ] **`P-5` · Light progression: torch -> lamp -> fire as fuel** — P1, S–M.
-  A cheap **torch** block (emission ~14, `needsSupport`) before the existing `lamp` (emission
-  15). Wire placed lights into the shader's 8 point-light budget so a torch casts dynamic light,
-  not just voxel light.
 - [ ] **`P-6` · Fuel & fire economy** — P2, M.
   Fire as station fuel; per-wood burn times; campfire already burns ~30 s. Add `P-41` charcoal
   as the renewable, portable fuel. Feeds `P-3` and the kiln.
@@ -341,10 +337,6 @@ single-arc player.
 
 ### 3. UI
 
-- [ ] **`U-1` · Item tooltips** — P1, S.
-  Name, durability, what it is for. `ItemType.Name` already carries the "future tooltips" note.
-- [ ] **`U-2` · Health & hunger HUD** — P1, M.
-  Health hearts landed; add clearer damage feedback (no hunger system is planned).
 - [ ] **`U-3` · Crafting UI polish** — P1, M.
   Keep the shapeless list-and-hand-feed model; polish it (search, "what this makes / what uses
   this", clearer fed/needed counts). Stations reuse this UI, get their own, or craft in-world as
@@ -352,9 +344,6 @@ single-arc player.
 - [ ] **`U-4` · Inventory QoL** — P1, M.
   Shift-click, stack move/split, drag, and a bound drop key (`ThrowAction.ThrowSelected` exists but
   appears unbound).
-- [ ] **`U-7` · Creative palette + dev commands** — P1, M.
-  Searchable all-blocks inventory; `/give`, `/tp`, `/time`, `/gamemode`, `/seed` for testing and
-  content authoring. Huge for iteration speed.
 - [ ] **`U-8` · Key rebinding + controller** — P2, M.
 - [ ] **`U-9` · F3 / debug expansion** — P2, S.
   Biome, light level, chunk coords, facing, targeted block. Coordinates already exist.
@@ -375,18 +364,6 @@ single-arc player.
 - [ ] **`U-21` · Crafting grid (optional)** — P3, M.
   Decide whether a shaped grid is ever wanted; the current system is deliberately shapeless.
   Parked, not planned — revisit only if content demands it.
-- [ ] **`U-22` · Chat command autocomplete** — P2, S–M. Pairs `U-7`; for the quick-win `/time`,
-  `/tp`, `/give`, `/locate` and `/help` (`/locate` offers `tower`).
-  Tab completes in the chat input. *Hook:* the command table those commands share (each entry gains
-  an argument spec). Tab on `/` completes the command name (a unique prefix completes at once,
-  several cycle through the matches with Tab and Shift+Tab, shown as a suggestion row above the
-  input like the inventory search's dropdown); after the name, Tab completes the argument from its
-  spec: `/time` offers `day` and `night`, `/give` the item names (`ContentRegistry` blocks and
-  items by display name and file name, owned items first), `/tp` offers nothing (numbers) and later
-  commands can offer online player names. `ChatView` owns the suggestion state (GL-free, tested: the
-  completion of a prefix, the cycle order and wrap, no completion for an unknown command);
-  `ChatRenderer.DrawChat` draws the row. Multiplayer: complete against the client's own content, and
-  against the player list for names; the server still judges every command.
 - [ ] **`U-23` · `/locate` ruins and waystones** — P3, S–M.
   The first cut locates battle towers only (`StructureLocator.TryFindTower`). *Hook:* a nearest-site
   search per kind over `RuinPlacement.TryRollRuin` plus each realm's site rule and
@@ -398,19 +375,10 @@ single-arc player.
 
 - [ ] **`V-1` · Weather visuals — rain/snow particles, darkening, lightning** — P1, M.
   Pairs `F-5`; the particle ring and cloud/day-night passes are the base.
-- [ ] **`V-2` · Water particles** — P1, M.
-  Entry/exit splash, shore foam, walking wake, rain ripples. The water passes already expose the
-  surface and thickness data this needs.
-- [ ] **`V-3` · Footstep dust & landing puffs** — P1, S. Cheap, high feel; texture-tinted per
-  surface.
-- [ ] **`V-4` · Torch & fire particles** — P1, S. Flame and smoke; the fire/campfire systems
-  already produce these.
 - [ ] **`V-5` · Item pickup sparkle & interaction feedback** — P2, S.
 - [ ] **`V-7` · Sunrise/sunset color grading** — P2, M.
 - [ ] **`V-8` · Post-processing: bloom, underwater fog gradient, damage/heal flash** — P2, L.
   Bloom for lamps/campfire/sun.
-- [ ] **`V-9` · Third-person camera** — P1, M.
-  `PlayerModel` exists and is currently never seen; also helps showcase shots.
 - [ ] **`V-10` · Mob / entity rendering** — P2, L.
   The goblin is the first articulated rig (nested Blockbench groups, keyframe clips, layered
   `EntityAnimator`), and DevStudio previews every clip. Still open: the slime is one
