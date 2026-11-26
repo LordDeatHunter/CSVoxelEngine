@@ -903,20 +903,22 @@ locally and the completed `Use` intent is taken on trust, so a modified client c
 instantly; a third-person placement may land on a
 face other than the one the client predicted (any face of the hit cell turned toward the eye is
 accepted) and is then corrected; a correction covers the 3x3x3 cells around the named cell, so a
-prediction outside it waits for the journal; toppling trees are not in
-`EntityList` (their cells still sync via `BlockChanges`, and a client never fakes them locally, so
-a felled tree shows as cells changing rather than as a toppling entity); a client's own throw is drawn from its
+prediction outside it waits for the journal; a felled tree's fall is run by each client from the server's
+`TreeFelled` frame, so it can come to rest a little differently than on the server (the loot drops where the
+server's landed); a client's own throw is drawn from its
 cosmetic copy, not the server's, so a throw the server refuses still flies on that client; the primed TNT and falling-block mirrors update at the entity
 cadence without interpolation (a falling cube steps at 10 Hz; only the TNT flash animates
 locally) and never physically shove the client's player (`Camera.PushOutOf` runs only in the full
 `Update`); station mirrors update at the entity cadence (10 Hz); every player is named "Player",
-because `ChatView.LocalName` is never set from a setting; and there is no authentication or encryption. From the worldgen-free client: the
-pebble, branch-pile and snow-layer emitters still read seed-keyed worldgen per cell for an
-untouched cell (state byte 0: the `PebbleGenerator`/`BranchPileGenerator` position hashes and
-noise keyed on `WorldGenerationConfig.Seed`, and `SnowShape.CountWithState` -> `SnowGenerator.DepthAt`, which
-sets the drawn depth of a snow cell; collision reads the state byte alone), and since a client no longer applies the server's seed
-it draws those with its own process seed (`WorldSeed.Default`, or the last singleplayer world's),
-so untouched pebbles, branch piles and snow depths can differ from the server's
+because `ChatView.LocalName` is never set from a setting; and there is no authentication or encryption. From the worldgen-free client: an
+untouched pebble pile's stone count and obsidian (state byte 0, seed-keyed `PebbleGenerator` hashes) travel as
+the explicit pile the server counts (`ServerSide/WireCellState`, applied to every chunk, `BlockChanges` and
+`BlockCorrection` the server sends; the server's own cell keeps its 0), but the pile layout's rotation
+(`PebbleGenerator.VariantAt`) and the snow-layer emitter (`SnowShape.CountWithState` -> `SnowGenerator.DepthAt`,
+which sets the drawn depth of a snow cell, left as 0 on the wire because collision reads the state byte) still read
+seed-keyed worldgen per untouched cell, and since a client no longer applies the server's seed it draws those with
+its own process seed (`WorldSeed.Default`, or the last singleplayer world's), so a pile's rotation and snow depths
+can differ from the server's
 (`ClientWorldgenIsolationTests` picks chunks without them, and `WorldgenReads` does not count
 those reads); and `ServerHello` still carries the seed although no client uses it. From the
 server-owned status and movement:

@@ -284,7 +284,8 @@ internal sealed class StreamRequests
         writer.Write(cx);
         writer.Write(cy);
         writer.Write(cz);
-        writer.WriteBytes(ChunkNetCodec.Encode(snapshot));
+        // An untouched pebble pile goes out as the explicit pile it is (the client cannot compute it)
+        writer.WriteBytes(ChunkNetCodec.Encode(WireCellState.ResolveChunk(snapshot, cx, cy, cz)));
         client.Send(writer.ToArray());
     }
 }

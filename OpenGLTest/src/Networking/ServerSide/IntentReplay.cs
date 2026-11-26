@@ -432,7 +432,8 @@ internal sealed class IntentReplay
         for (var dz = -radius; dz <= radius; dz++)
         {
             if (manager.TryGetCell(x + dx, y + dy, z + dz, out var id, out var state))
-                _correctionScratch.Add(new NetCellChange(x + dx, y + dy, z + dz, id, state));
+                _correctionScratch.Add(new NetCellChange(x + dx, y + dy, z + dz, id,
+                    WireCellState.Resolve(x + dx, y + dy, z + dz, id, state)));
         }
 
         using var writer = new PacketWriter(NetMessage.BlockCorrection);

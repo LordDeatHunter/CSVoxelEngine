@@ -284,7 +284,8 @@ internal sealed class ServerBroadcasts
         using var writer = new PacketWriter(NetMessage.BlockChanges);
         writer.Write(_cellCoalesce.Count);
         foreach (var (cell, value) in _cellCoalesce)
-            NetCellChangeCodec.Write(writer, new NetCellChange(cell.X, cell.Y, cell.Z, value.Id, value.State));
+            NetCellChangeCodec.Write(writer, new NetCellChange(cell.X, cell.Y, cell.Z, value.Id,
+                WireCellState.Resolve(cell.X, cell.Y, cell.Z, value.Id, value.State)));
 
         _state.Broadcast(writer.ToArray());
         _cellCoalesce.Clear();

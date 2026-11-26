@@ -330,6 +330,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         LodTransferCredit.cs   # pure per-client queued nonce and active-transfer ownership
         WaystoneSessions.cs    # waystones for each player: discovery on a replayed Use (WaystoneOpened),
                                #   the rows kept current, the rename, the trip judged, held and landed
+        WireCellState.cs       # the state a cell travels with: an untouched pebble pile as the explicit pile the server counts
     Particles/                 # every particle system (debris, bubbles, fire, leaves,
                                #   splashes, dust) and its renderer; the ParticleRing buffer
       AmbientEffects.cs        # World component: the fire cells (campfires, lit kilns, goblin torches), cosmetic
