@@ -6,11 +6,13 @@ using VoxelEngine.Chunks;
 namespace VoxelEngine.Particles.Heave;
 
 /// <summary>
-/// The Skeleton King's slam made visible on the ground (cosmetic: singleplayer and a client, never a server): the
+/// The Skeleton King's blows made visible on the ground (cosmetic: singleplayer and a client, never a server): the
 /// surface blocks around where the club struck pop up out of the ground and settle back, in a ring that ripples outward
-/// from the strike, highest near it. A copy of each block is drawn raised over the real one, which never changes: no
-/// cell, body, save or wire ever sees the heave (<see cref="LiftOf"/>, drawn by <c>ObjectPasses.RenderGroundHeave</c>).
-/// Tuning in <see cref="JuiceConfig"/> (<c>SlamHeave*</c>). Main thread only.
+/// from the strike, highest near it (<see cref="Raise"/>); a block rise's burst throws one column up high
+/// (<see cref="Spike"/>); and the ground an attack is winding up to hit shivers, harder until the blow lands
+/// (<see cref="Tremble"/>). A copy of each block is drawn raised over the real one, which never changes: no cell, body,
+/// save or wire ever sees the heave (<see cref="LiftOf"/>, drawn by <c>ObjectPasses.RenderGroundHeave</c>). Tuning in
+/// <see cref="JuiceConfig"/> (<c>SlamHeave*</c>, <c>RiseSpike*</c>, <c>Telegraph*</c>). Main thread only.
 /// </summary>
 public sealed class GroundHeave
 {
@@ -46,16 +48,62 @@ public sealed class GroundHeave
             var center = new Vector3(x + 0.5f, y + 0.5f, z + 0.5f);
             _blocks.Add(new HeavedBlock(center, id, BlockDebrisSystem.TintAt(center, id, chunks.ColumnSource),
                 _clock + distance / JuiceConfig.SlamHeaveWaveSpeed,
-                JuiceConfig.SlamHeaveHeight * (JuiceConfig.SlamHeaveEdgeShare + (1f - JuiceConfig.SlamHeaveEdgeShare) * nearness)));
+                JuiceConfig.SlamHeaveHeight * (JuiceConfig.SlamHeaveEdgeShare + (1f - JuiceConfig.SlamHeaveEdgeShare) * nearness),
+                JuiceConfig.SlamHeaveSeconds));
         }
     }
 
-    /// <summary>How far <paramref name="block"/> stands raised now: up and back down over
-    /// <see cref="JuiceConfig.SlamHeaveSeconds"/> from its start, 0 before and after.</summary>
+    /// <summary>A block rise bursting at <paramref name="point"/>: the ground column there (found like
+    /// <see cref="Raise"/>'s) shoots up <see cref="JuiceConfig.RiseSpikeHeight"/> and sinks back over
+    /// <see cref="JuiceConfig.RiseSpikeSeconds"/>. Nothing for a column with no ground.</summary>
+    public void Spike(ChunkManager chunks, Vector3 point)
+    {
+        var x = (int)MathF.Floor(point.X);
+        var z = (int)MathF.Floor(point.Z);
+        if (!TryFindGround(chunks, x, z, (int)MathF.Floor(point.Y), out var y, out var id)) return;
+        var center = new Vector3(x + 0.5f, y + 0.5f, z + 0.5f);
+        _blocks.Add(new HeavedBlock(center, id, BlockDebrisSystem.TintAt(center, id, chunks.ColumnSource), _clock,
+            JuiceConfig.RiseSpikeHeight, JuiceConfig.RiseSpikeSeconds));
+    }
+
+    /// <summary>
+    /// An attack winding up to hit <paramref name="points"/> for <paramref name="seconds"/>: each ground column under
+    /// them (once, however many points share it) shivers in place, up to <see cref="JuiceConfig.TelegraphTrembleHeight"/>
+    /// and harder as the blow nears, then stops. Nothing for a column with no ground.
+    /// </summary>
+    public void Tremble(ChunkManager chunks, IReadOnlyList<Vector3> points, float seconds)
+    {
+        if (seconds <= 0f) return;
+        _trembled.Clear();
+        for (var i = 0; i < points.Count; i++)
+        {
+            var point = points[i];
+            var x = (int)MathF.Floor(point.X);
+            var z = (int)MathF.Floor(point.Z);
+            if (!_trembled.Add((x, z))) continue;
+            if (!TryFindGround(chunks, x, z, (int)MathF.Floor(point.Y), out var y, out var id)) continue;
+            var center = new Vector3(x + 0.5f, y + 0.5f, z + 0.5f);
+            _blocks.Add(new HeavedBlock(center, id, BlockDebrisSystem.TintAt(center, id, chunks.ColumnSource), _clock,
+                JuiceConfig.TelegraphTrembleHeight, seconds, Trembles: true));
+        }
+    }
+
+    // The columns one Tremble call already shook
+    private readonly HashSet<(int, int)> _trembled = [];
+
+    /// <summary>How far <paramref name="block"/> stands raised now, 0 before its start and after its seconds: a pop goes
+    /// up and back down once; a tremble shivers at <see cref="JuiceConfig.TelegraphTrembleHertz"/> (each column out of
+    /// step with its neighbors), growing from <see cref="JuiceConfig.TelegraphTrembleStartShare"/> of its height to all
+    /// of it.</summary>
     public float LiftOf(in HeavedBlock block)
     {
-        var phase = (_clock - block.Start) / JuiceConfig.SlamHeaveSeconds;
-        return phase is <= 0f or >= 1f ? 0f : block.Height * MathF.Sin(MathF.PI * phase);
+        var phase = (_clock - block.Start) / block.Seconds;
+        if (phase is <= 0f or >= 1f) return 0f;
+        if (!block.Trembles) return block.Height * MathF.Sin(MathF.PI * phase);
+        var offset = (MathF.Floor(block.Center.X) * 0.37f + MathF.Floor(block.Center.Z) * 0.61f) * MathF.Tau;
+        var shiver = 0.5f + 0.5f * MathF.Sin(MathF.Tau * JuiceConfig.TelegraphTrembleHertz * (_clock - block.Start) + offset);
+        var grow = MathUtils.Lerp(JuiceConfig.TelegraphTrembleStartShare, 1f, phase);
+        return block.Height * grow * shiver;
     }
 
     /// <summary>Advances every heave and drops the blocks that have settled.</summary>
@@ -67,7 +115,7 @@ public sealed class GroundHeave
             return;
         }
         _clock += deltaTime;
-        _blocks.RemoveAll(b => _clock >= b.Start + JuiceConfig.SlamHeaveSeconds);
+        _blocks.RemoveAll(b => _clock >= b.Start + b.Seconds);
     }
 
     // The ground of column (x, z) at or a few cells under level: a full cube under no full cube (a wall's face is no ground)

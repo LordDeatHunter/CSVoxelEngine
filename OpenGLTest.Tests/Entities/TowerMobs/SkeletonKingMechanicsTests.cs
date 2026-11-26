@@ -30,10 +30,11 @@ public sealed class SkeletonKingMechanicsTests
     private static void Rest(SkeletonKingBrain brain) => brain.Tick(60f);
 
     [Fact]
-    public void TheEruptionComesFromPhaseTwoAndTheRainInPhaseThree()
+    public void TheBlockRiseComesInEveryPhaseFromTheGroundAndTheRainInPhaseThree()
     {
-        Assert.False(SkeletonKingBrain.Eligible(SkeletonKingAttack.Eruption, 1, InEruptionBand, false, false, true));
-        Assert.True(SkeletonKingBrain.Eligible(SkeletonKingAttack.Eruption, 2, InEruptionBand, false, false, true));
+        for (var phase = 1; phase <= 3; phase++)
+            Assert.True(SkeletonKingBrain.Eligible(SkeletonKingAttack.Eruption, phase, InEruptionBand, false, false, true));
+        Assert.False(SkeletonKingBrain.Eligible(SkeletonKingAttack.Eruption, 1, InEruptionBand, false, false, false));
         Assert.False(SkeletonKingBrain.Eligible(SkeletonKingAttack.Rain, 2, InEruptionBand, false, false, true));
         Assert.True(SkeletonKingBrain.Eligible(SkeletonKingAttack.Rain, 3, InEruptionBand, false, false, true));
 
@@ -68,6 +69,43 @@ public sealed class SkeletonKingMechanicsTests
         // Along its line, nearest first
         for (var i = 1; i < bursts.Count; i++)
             Assert.True(bursts[i].X > bursts[i - 1].X);
+    }
+
+    [Fact]
+    public void ABlockRiseRunsOneLinePerPhaseOneStraightAheadWithOpenGroundBetween()
+    {
+        var forward = Vector3.UnitX;
+        for (var phase = 1; phase <= 3; phase++)
+        {
+            for (var seed = 0; seed < 2; seed++)
+            {
+                var lines = BoneEruption.LineDirections(forward, phase, seed);
+                Assert.Equal(phase, lines.Length);
+                Assert.Contains(lines, d => Vector3.Distance(d, forward) < 1e-4f);
+                // At the far end every two lines stand apart by more than a burst's reach on each side: a gap to stand in
+                var rise = new BoneEruption(Vector3.Zero, lines);
+                var last = BoneEruption.PointCount - 1;
+                for (var a = 0; a < lines.Length; a++)
+                for (var b = a + 1; b < lines.Length; b++)
+                    Assert.True(Vector3.Distance(rise.PointAt(a, last), rise.PointAt(b, last))
+                                > 2f * MobConfig.SkeletonKingEruptionRadius);
+            }
+        }
+        // The same seed picks the same side (a client's mirror agrees)
+        Assert.Equal(BoneEruption.LineDirections(forward, 2, 5), BoneEruption.LineDirections(forward, 2, 5));
+    }
+
+    [Fact]
+    public void AMultiLineRiseBurstsEveryLineAtEachStep()
+    {
+        var lines = BoneEruption.LineDirections(Vector3.UnitZ, 3, 0);
+        var rise = new BoneEruption(Vector3.Zero, lines);
+        var cracks = new List<Vector3>();
+        var bursts = new List<Vector3>();
+        for (var t = 0f; !rise.Done && t < 30f; t += Dt) rise.Tick(Dt, cracks, bursts);
+        Assert.Equal(lines.Length * BoneEruption.PointCount, bursts.Count);
+        for (var l = 0; l < lines.Length; l++)
+            Assert.Contains(rise.PointAt(l, BoneEruption.PointCount - 1), bursts);
     }
 
     [Fact]

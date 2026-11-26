@@ -3,6 +3,8 @@ using System.Numerics;
 namespace VoxelEngine.Particles.Heave;
 
 /// <summary>One ground block of a <see cref="GroundHeave"/>: the center of its cell, its block, the biome tint its copy
-/// wears (white for an untinted block), when it starts to rise on the heave's clock (later the farther it stands from the
-/// strike) and how high it rises.</summary>
-public readonly record struct HeavedBlock(Vector3 Center, ushort BlockId, Vector3 Tint, float Start, float Height);
+/// wears (white for an untinted block), when it starts to move on the heave's clock (a slam's later the farther it stands
+/// from the strike), how high it rises, for how many <see cref="Seconds"/>, and whether it <see cref="Trembles"/> (a
+/// wind-up's warning shiver, growing until it ends) rather than popping up and settling back once.</summary>
+public readonly record struct HeavedBlock(Vector3 Center, ushort BlockId, Vector3 Tint, float Start, float Height,
+    float Seconds, bool Trembles = false);

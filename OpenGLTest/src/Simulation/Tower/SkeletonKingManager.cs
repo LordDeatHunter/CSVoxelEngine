@@ -375,13 +375,9 @@ public sealed class SkeletonKingManager : RealmMobManager<SkeletonKing>
         var feet = king.Feet;
         // Twice as many spots as skeletons, so a blocked spot leaves others to try
         var spots = MobConfig.SkeletonKingSummonCount * 2;
-        var phase = king.Facing;
         for (var s = 0; s < spots && wanted > 0; s++)
         {
-            var angle = phase + MathF.Tau * s / spots;
-            var (sin, cos) = MathF.SinCos(angle);
-            var at = new Vector3(feet.X + cos * MobConfig.SkeletonKingSummonRadius, feet.Y,
-                feet.Z + sin * MobConfig.SkeletonKingSummonRadius);
+            var at = SkeletonKing.SummonSpot(feet, king.Facing, s, spots);
             if (!TryStandingSpot(chunks, ref at)) continue;
 
             var skeleton = minions.Spawn(at + new Vector3(0f, MobConfig.SkeletonHeight * 0.5f, 0f));

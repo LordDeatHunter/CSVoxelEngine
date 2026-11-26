@@ -57,15 +57,52 @@ public sealed class SkeletonKingTests
             Assert.Equal(SkeletonKing.SlamClip, king.AttackClipFor(round * variants + SkeletonKing.SlamVariant));
             Assert.Equal(SkeletonKing.VolleyClip, king.AttackClipFor(round * variants + SkeletonKing.VolleyVariant));
             Assert.Equal(SkeletonKing.SummonClip, king.AttackClipFor(round * variants + SkeletonKing.SummonVariant));
-            // The eruption throws on the volley clip; the rain, the cage and the roar call on the summon clip
-            Assert.Equal(SkeletonKing.VolleyClip, king.AttackClipFor(round * variants + SkeletonKing.EruptionVariant));
-            Assert.Equal(SkeletonKing.SummonClip, king.AttackClipFor(round * variants + SkeletonKing.RainVariant));
-            Assert.Equal(SkeletonKing.SummonClip, king.AttackClipFor(round * variants + SkeletonKing.CageVariant));
-            Assert.Equal(SkeletonKing.SummonClip, king.AttackClipFor(round * variants + SkeletonKing.RoarVariant));
+            // The block rise has its own clip; the rain, the cage and the roar call on the invoke clip
+            Assert.Equal(SkeletonKing.RiseClip, king.AttackClipFor(round * variants + SkeletonKing.EruptionVariant));
+            Assert.Equal(SkeletonKing.InvokeClip, king.AttackClipFor(round * variants + SkeletonKing.RainVariant));
+            Assert.Equal(SkeletonKing.InvokeClip, king.AttackClipFor(round * variants + SkeletonKing.CageVariant));
+            Assert.Equal(SkeletonKing.InvokeClip, king.AttackClipFor(round * variants + SkeletonKing.RoarVariant));
             Assert.Equal(SkeletonKing.ChargeClip, king.AttackClipFor(round * variants + SkeletonKing.ChargeVariant));
             Assert.Equal(SkeletonKing.WhirlClip, king.AttackClipFor(round * variants + SkeletonKing.WhirlVariant));
         }
         Assert.Equal(SkeletonKing.SlamClip, king.AttackClip);
+    }
+
+    [Fact]
+    public void AWindUpMarksWhereItLandsUntilTheBlowAndARiseMarksOneLinePerPhase()
+    {
+        // Driven as a client's mirror: the first count only sets it, a moved count starts that variant's attack
+        var king = new SkeletonKing(Type, CenterAt(HomeFeet), Home, spawnIn: false);
+        king.MirrorAttackCount(SkeletonKing.VolleyVariant);
+        // A volley (count moved to the next volley) marks no ground
+        king.MirrorAttackCount(SkeletonKing.VolleyVariant + 9);
+        Assert.Empty(king.Telegraph);
+        Assert.False(king.TryTakeTelegraphStarted());
+
+        king.MirrorAttackCount(SkeletonKing.SlamVariant + 18);
+        Assert.NotEmpty(king.Telegraph);
+        Assert.True(king.TryTakeTelegraphStarted());
+        Assert.False(king.TryTakeTelegraphStarted());
+        // The marks stand until the club lands, and are gone once it has
+        var landed = false;
+        for (var t = 0f; t < 5f && !landed; t += Dt)
+        {
+            Assert.NotEmpty(king.Telegraph);
+            king.AnimateMirror(Dt);
+            landed = king.TryTakeSlamLanded(out _);
+        }
+        Assert.True(landed);
+        king.AnimateMirror(Dt);
+        Assert.Empty(king.Telegraph);
+
+        for (var phase = 1; phase <= 3; phase++)
+        {
+            var riser = new SkeletonKing(Type, CenterAt(HomeFeet), Home, spawnIn: false);
+            riser.MirrorPhase(phase);
+            riser.MirrorAttackCount(0);
+            riser.MirrorAttackCount(SkeletonKing.EruptionVariant);
+            Assert.Equal(phase * BoneEruption.PointCount, riser.Telegraph.Count);
+        }
     }
 
     [Fact]

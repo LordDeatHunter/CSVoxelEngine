@@ -945,10 +945,13 @@ public static class MobConfig
     /// <summary>Share of a blow the king takes while warded: from phase 2, while any skeleton it summoned lives.</summary>
     public const float SkeletonKingWardDamageShare = 0.5f;
 
-    /// <summary>The bone eruption (phase 2 on): a line of bones bursting out of the ground from the king's feet along
-    /// its facing, at EruptionSpeed for EruptionLength blocks, a crack running EruptionTelegraphSeconds ahead of it. A
-    /// target within EruptionRadius of a burst point takes EruptionDamage and is thrown up, once per eruption.</summary>
+    /// <summary>The block rise (the bone eruption, every phase): one line per phase of blocks and bones bursting out
+    /// of the ground from the king's feet, one along its facing and the others EruptionLineSpreadDegrees to either side
+    /// with open ground between, at EruptionSpeed for EruptionLength blocks, a crack running EruptionTelegraphSeconds
+    /// ahead of them. A target within EruptionRadius of a burst point takes EruptionDamage and is thrown up, once per
+    /// rise.</summary>
     public const float SkeletonKingEruptionSpeed = 9f;
+    public const float SkeletonKingEruptionLineSpreadDegrees = 32f;
     public const float SkeletonKingEruptionLengthBlocks = 14f;
     public const float SkeletonKingEruptionStepBlocks = 1f;
     public const float SkeletonKingEruptionTelegraphSeconds = 0.7f;

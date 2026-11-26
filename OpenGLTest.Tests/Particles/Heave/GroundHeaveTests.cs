@@ -66,4 +66,40 @@ public sealed class GroundHeaveTests
         Assert.Equal(stone, chunk.GetLocalBlock(8, 0, 8));
         Assert.Equal(BlockType.Air, chunk.GetLocalBlock(8, 1, 8));
     }
+
+    [Fact]
+    public void AWindUpTrembleShakesEachColumnOnceGrowingUntilItEndsAndARiseSpikesHigherThanItShakes()
+    {
+        var stone = ContentRegistry.RequireBlock("stone").Id;
+        var chunks = MobTestWorld.Floor(stone);
+        var at = new Vector3(8.5f, 1f, 8.5f);
+        const float seconds = 1f;
+
+        var heave = new GroundHeave();
+        // Two points in one column and one beside it: two shaking blocks
+        heave.Tremble(chunks, [at, at + new Vector3(0.2f, 0f, 0.2f), at + Vector3.UnitX], seconds);
+        Assert.Equal(2, heave.Blocks.Count);
+        Assert.All(heave.Blocks, b => Assert.True(b.Trembles));
+
+        var block = heave.Blocks[0];
+        float early = 0f, late = 0f;
+        for (var t = 0f; t < seconds; t += 0.01f)
+        {
+            heave.Update(0.01f);
+            var lift = heave.LiftOf(block);
+            Assert.True(lift >= 0f && lift <= block.Height + 1e-5f);
+            if (t < seconds * 0.3f) early = MathF.Max(early, lift);
+            else if (t > seconds * 0.7f && t < seconds * 0.98f) late = MathF.Max(late, lift);
+        }
+        Assert.True(late > early, $"the shiver did not grow ({early} then {late})");
+        heave.Update(0.05f);
+        Assert.Empty(heave.Blocks);
+
+        heave.Spike(chunks, at);
+        var spike = Assert.Single(heave.Blocks);
+        Assert.False(spike.Trembles);
+        Assert.True(spike.Height > block.Height);
+        for (var t = 0f; t < 3f && heave.Blocks.Count > 0; t += 0.02f) heave.Update(0.02f);
+        Assert.Empty(heave.Blocks);
+    }
 }

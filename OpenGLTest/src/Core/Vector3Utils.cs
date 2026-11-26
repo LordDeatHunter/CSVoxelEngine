@@ -30,6 +30,14 @@ public static class Vector3Utils
     /// <summary>Drop the Y component (horizontal movement, knockback, felling axes).</summary>
     public static Vector3 FlattenY(this Vector3 v) => new(v.X, 0f, v.Z);
 
+    /// <summary>The ground-plane part of <paramref name="v"/> turned by <paramref name="radians"/> about the vertical
+    /// (Y dropped): a fan of directions round a facing.</summary>
+    public static Vector3 TurnAboutY(this Vector3 v, float radians)
+    {
+        var (sin, cos) = MathF.SinCos(radians);
+        return new Vector3(v.X * cos - v.Z * sin, 0f, v.X * sin + v.Z * cos);
+    }
+
     /// <summary>Replace the Y component, keeping X/Z.</summary>
     public static Vector3 WithY(this Vector3 v, float y) => new(v.X, y, v.Z);
 

@@ -35,7 +35,7 @@ namespace VoxelEngine.DevStudio;
 /// A goblin, a hell, sky or tower mob or a slime is previewed as the real <see cref="RiggedMob"/> (<see cref="Goblin"/>,
 /// <see cref="Hellbrute"/>, <see cref="Cinderwitch"/>, <see cref="Galeraptor"/>, <see cref="Cloudgolem"/>,
 /// <see cref="Skeleton"/>, the <see cref="SkeletonKing"/> unbound, its modes reading IDLE WALK SLAM VOLLEY
-/// SUMMON HURT DEATH SPAWN, the cave mobs <see cref="Shardling"/>, <see cref="Sporeling"/>, <see cref="Magmaborn"/>
+/// SUMMON INVOKE RISE CHARGE WHIRL HURT DEATH SPAWN, the cave mobs <see cref="Shardling"/>, <see cref="Sporeling"/>, <see cref="Magmaborn"/>
 /// and the volcano dungeon's <see cref="CinderKnight"/> and <see cref="Ashcaller"/> at tier 0, reading IDLE WALK THROW
 /// (or MELEE) HURT DEATH SPAWN, and its boss <see cref="MagmaElemental"/>, reading its own clips) or
 /// <see cref="Slime"/> object, driven

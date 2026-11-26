@@ -24,6 +24,8 @@ public sealed class SkeletonKingBrainTests
     private static float VolleyBand => (MobConfig.SkeletonKingVolleyMinRange + MobConfig.SkeletonKingVolleyMaxRange) * 0.5f;
 
     // A distance outside every band and out of reach
+    private static float VolleyOnlyBand =>
+        (MathF.Max(MobConfig.SkeletonKingEruptionMaxRange, MobConfig.SkeletonKingVolleyMinRange) + MobConfig.SkeletonKingVolleyMaxRange) * 0.5f;
     private static float Nowhere => MathF.Max(MobConfig.SkeletonKingVolleyMaxRange, MobConfig.SkeletonKingChargeMaxRange) * 2f;
 
     // Ticks the brain until every cooldown has run out
@@ -116,20 +118,20 @@ public sealed class SkeletonKingBrainTests
         brain.Observe(Phase1);
         Rest(brain);
 
-        Assert.Equal(SkeletonKingAttack.None, brain.Choose(VolleyBand, inSlamReach: false, seesTarget: false, grounded: true));
-        Assert.Equal(SkeletonKingAttack.None, brain.Choose(VolleyBand, inSlamReach: false, seesTarget: true, grounded: false));
+        Assert.Equal(SkeletonKingAttack.None, brain.Choose(VolleyOnlyBand, inSlamReach: false, seesTarget: false, grounded: true));
+        Assert.Equal(SkeletonKingAttack.None, brain.Choose(VolleyOnlyBand, inSlamReach: false, seesTarget: true, grounded: false));
         Assert.Equal(SkeletonKingAttack.None,
             brain.Choose(MobConfig.SkeletonKingVolleyMinRange * 0.5f, inSlamReach: false, seesTarget: true, grounded: true));
         Assert.Equal(SkeletonKingAttack.None, brain.Choose(Nowhere, inSlamReach: false, seesTarget: true, grounded: true));
 
-        Assert.Equal(SkeletonKingAttack.Volley, brain.Choose(VolleyBand, inSlamReach: false, seesTarget: true, grounded: true));
+        Assert.Equal(SkeletonKingAttack.Volley, brain.Choose(VolleyOnlyBand, inSlamReach: false, seesTarget: true, grounded: true));
         // Then it waits for its cooldown
-        Assert.Equal(SkeletonKingAttack.None, brain.Choose(VolleyBand, inSlamReach: false, seesTarget: true, grounded: true));
+        Assert.Equal(SkeletonKingAttack.None, brain.Choose(VolleyOnlyBand, inSlamReach: false, seesTarget: true, grounded: true));
 
         // A fresh king waits before its first volley
         var fresh = new SkeletonKingBrain(() => 1f);
         fresh.Observe(Phase1);
-        Assert.Equal(SkeletonKingAttack.None, fresh.Choose(VolleyBand, inSlamReach: false, seesTarget: true, grounded: true));
+        Assert.Equal(SkeletonKingAttack.None, fresh.Choose(VolleyOnlyBand, inSlamReach: false, seesTarget: true, grounded: true));
     }
 
     [Fact]

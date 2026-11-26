@@ -642,14 +642,14 @@ OpenGLTest/
         SkeletonRattle.cs      # the skeletons' ambient bone rattle: a randomized timer plays a skeleton_rattle clip when a
                                #   skeleton is in earshot of the camera (World ticks it; injected play and random, GL-free)
         SkeletonKing.cs        # the tower boss (a RealmMob, IsBoss, IsUndead): slam, volley, summon, eruption and rain over one count,
-                               #   the ward (ScaleDamage), its running eruptions and rains and their cues,
+                               #   the ward (ScaleDamage), its running eruptions and rains and their cues, the wind-up telegraph,
                                #   the leash to its home (HomeMove, EnforceLeash), the unengaged reset, the volley burst and its
                                #   scatter, the slam's landing cue for the ground heave
         SkeletonKingBrain.cs   # GL-free: phases by health share (the first observation silent, a phase change owes a summon,
                                #   the second form a roar), a weighted attack pick over what range, sight and cooldowns allow
                                #   (never three in a row) with an injected roll, the phase-3 second form
         SkeletonKingAttack.cs  # None / Slam / Volley / Summon / Eruption / Rain / Charge / Cage / Whirl / Roar
-        BoneEruption.cs        # GL-free: the king's eruption line, its points cracking then bursting in order
+        BoneEruption.cs        # GL-free: the king's block rise, 1-3 fanned lines whose points crack then burst in order
         BoneRain.cs            # GL-free: the king's rain, its seeded marked spots and the one fall after the delay
         BoneCage.cs            # GL-free: the king's cage, a seeded ring of spots with one gap and the one burst after the delay
         BoneBurst.cs           # GL-free: the king's volley as a burst, its bones due one after another over a window

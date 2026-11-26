@@ -16,10 +16,11 @@ namespace VoxelEngine.Entities.TowerMobs;
 /// knocked well past it or off the roof it is put back (<see cref="EnforceLeash"/>). With no target engaged for
 /// <see cref="MobConfig.SkeletonKingResetSeconds"/> a hurt king heals to full and starts the fight over. Not
 /// difficulty-scaled: its pool is its kind's, so a client mirror's boss bar reads the same share. Five attack variants
-/// share the replicated attack count by remainder (slam, volley, summon, eruption on the volley clip, rain on the
-/// summon clip). From phase 2 it is <see cref="Warded"/> while its skeletons live, and it sends out bone eruptions
-/// (<see cref="Eruptions"/>); in phase 3 bone rains (<see cref="Rains"/>); a client's mirror runs both from its own
-/// clip events for their looks. Main thread only.
+/// share the replicated attack count by remainder (slam, volley, summon, the block rise on the rise clip, rain on the
+/// invoke clip). It sends out block rises (<see cref="Eruptions"/>, one line per phase); from phase 2 it is
+/// <see cref="Warded"/> while its skeletons live; in phase 3 bone rains (<see cref="Rains"/>); a client's mirror runs
+/// both from its own clip events for their looks. Every attack with a held wind-up marks where it will land the moment
+/// it starts (<see cref="Telegraph"/>), for the looks. Main thread only.
 /// </summary>
 public sealed class SkeletonKing : RealmMob
 {
@@ -38,8 +39,16 @@ public sealed class SkeletonKing : RealmMob
     /// <summary>Timeline event on the volley clip at which the bones leave the hand.</summary>
     public const string ReleaseEvent = "release";
 
-    /// <summary>The summon clip, attack variant <see cref="SummonVariant"/>.</summary>
+    /// <summary>The summon clip, attack variant <see cref="SummonVariant"/>: the club held out in front in both hands.</summary>
     public const string SummonClip = "summon";
+
+    /// <summary>The invoke clip (both arms raised and spread), for the rain, the cage and the roar; its
+    /// <see cref="SummonEvent"/> starts their hazard.</summary>
+    public const string InvokeClip = "invoke";
+
+    /// <summary>The block rise's clip (attack variant <see cref="EruptionVariant"/>): the club raised behind, the free
+    /// arm pointing the lines out, then driven down at the <see cref="ReleaseEvent"/>, which sends them.</summary>
+    public const string RiseClip = "rise";
 
     /// <summary>Timeline event on the summon clip at which the skeletons rise.</summary>
     public const string SummonEvent = "summon";
@@ -53,22 +62,22 @@ public sealed class SkeletonKing : RealmMob
     /// <summary>The attack variant of the summon.</summary>
     public const int SummonVariant = 2;
 
-    /// <summary>The attack variant of the bone eruption (the volley clip; its release sends the line out).</summary>
+    /// <summary>The attack variant of the block rise (the bone eruption, the rise clip; its release sends the lines out).</summary>
     public const int EruptionVariant = 3;
 
-    /// <summary>The attack variant of the bone rain (the summon clip; its summon event marks the spots).</summary>
+    /// <summary>The attack variant of the bone rain (the invoke clip; its summon event marks the spots).</summary>
     public const int RainVariant = 4;
 
     /// <summary>The grave charge's attack variant (the <see cref="ChargeClip"/>, its rush begun at the release event).</summary>
     public const int ChargeVariant = 5;
 
-    /// <summary>The bone cage's attack variant (the summon clip, the cage marked at its event).</summary>
+    /// <summary>The bone cage's attack variant (the invoke clip, the cage marked at its event).</summary>
     public const int CageVariant = 6;
 
     /// <summary>The whirlwind's attack variant (the <see cref="WhirlClip"/>, the sweep landing at its impact).</summary>
     public const int WhirlVariant = 7;
 
-    /// <summary>The second form's roar (the summon clip, the push at its event).</summary>
+    /// <summary>The second form's roar (the invoke clip, the push at its event).</summary>
     public const int RoarVariant = 8;
 
     /// <summary>The grave charge's wind-up clip: the body dropped low, the club drawn back, a <see cref="ReleaseEvent"/>
@@ -83,6 +92,10 @@ public sealed class SkeletonKing : RealmMob
     private readonly List<BoneCage> _cages = [];
     // Telegraph cracks an attack's start marked, flushed into NewCracks by the next hazard tick
     private readonly List<Vector3> _pendingCracks = [];
+    // Where the attack winding up will land (the looks' trembling ground and chips), and the lines a rise will run
+    private readonly List<Vector3> _telegraph = [];
+    private Vector3[]? _riseLines;
+    private bool _telegraphStarted;
 
     private IMobTarget? _volleyTarget;
     private int _boneIndex;
@@ -194,8 +207,10 @@ public sealed class SkeletonKing : RealmMob
     /// <inheritdoc />
     protected override string AttackClipOf(int variant) => variant switch
     {
-        VolleyVariant or EruptionVariant => VolleyClip,
-        SummonVariant or RainVariant or CageVariant or RoarVariant => SummonClip,
+        VolleyVariant => VolleyClip,
+        EruptionVariant => RiseClip,
+        SummonVariant => SummonClip,
+        RainVariant or CageVariant or RoarVariant => InvokeClip,
         ChargeVariant => ChargeClip,
         WhirlVariant => WhirlClip,
         _ => SlamClip,
@@ -207,17 +222,53 @@ public sealed class SkeletonKing : RealmMob
     /// <summary>Where the club strikes the ground: in front of the feet by <see cref="MobConfig.SkeletonKingSlamReachBlocks"/>.</summary>
     public Vector3 SlamPoint => Feet + Forward * MobConfig.SkeletonKingSlamReachBlocks;
 
-    /// <summary>Throws, naming the model file, unless the model is a humanoid rig with idle, walk, a slam clip
-    /// carrying the impact event, a volley clip carrying the release event and a summon clip carrying the summon
-    /// event.</summary>
+    /// <summary>Throws, naming the model file, unless the model is a humanoid rig with idle, walk and every attack clip
+    /// carrying its event (<see cref="EventOf"/>).</summary>
     public static void ValidateContent(EntityType type)
     {
         const string kind = "SkeletonKing";
         EntityContract.RequireHumanoid(type, kind, SlamClip, ImpactEvent);
-        EntityContract.RequireEvent(type, kind, EntityContract.RequireClip(type, kind, VolleyClip), ReleaseEvent);
-        EntityContract.RequireEvent(type, kind, EntityContract.RequireClip(type, kind, SummonClip), SummonEvent);
-        EntityContract.RequireEvent(type, kind, EntityContract.RequireClip(type, kind, ChargeClip), ReleaseEvent);
-        EntityContract.RequireEvent(type, kind, EntityContract.RequireClip(type, kind, WhirlClip), ImpactEvent);
+        foreach (var clip in (ReadOnlySpan<string>)[VolleyClip, SummonClip, InvokeClip, RiseClip, ChargeClip, WhirlClip])
+            EntityContract.RequireEvent(type, kind, EntityContract.RequireClip(type, kind, clip), EventOf(clip));
+    }
+
+    /// <summary>The timeline event that lands each attack clip's blow: the slam's and the whirlwind's impact, the
+    /// summon's and the invoke's summon, and the release of the rest.</summary>
+    public static string EventOf(string clip) => clip switch
+    {
+        SlamClip or WhirlClip => ImpactEvent,
+        SummonClip or InvokeClip => SummonEvent,
+        _ => ReleaseEvent,
+    };
+
+    /// <summary>Where summon spot <paramref name="index"/> of <paramref name="spots"/> lies round a king with its feet at
+    /// <paramref name="feet"/> facing <paramref name="facing"/> (radians): on a <see cref="MobConfig.SkeletonKingSummonRadius"/>
+    /// ring, the first straight ahead. The manager raises its skeletons there and the wind-up marks them.</summary>
+    public static Vector3 SummonSpot(Vector3 feet, float facing, int index, int spots)
+    {
+        var (sin, cos) = MathF.SinCos(facing + MathF.Tau * index / spots);
+        return new Vector3(feet.X + cos * MobConfig.SkeletonKingSummonRadius, feet.Y,
+            feet.Z + sin * MobConfig.SkeletonKingSummonRadius);
+    }
+
+    /// <summary>Where the attack winding up will land: the slam's cone and ring, the whirlwind's rings, the charge's line,
+    /// the rise's lines or the summon's spots, marked the moment it starts (here and on a client's mirror) and held for
+    /// <see cref="TelegraphLeft"/>; empty when nothing winds up. Cosmetic: the looks tremble that ground.</summary>
+    public IReadOnlyList<Vector3> Telegraph => _telegraph;
+
+    /// <summary>Seconds until the winding-up attack lands (its clip's event, which also ends the marks), 0 when none
+    /// winds up.</summary>
+    public float TelegraphLeft { get; private set; }
+
+    /// <summary>Whether the telegraph marks a summon (the risen dead) rather than a blow.</summary>
+    public bool TelegraphSummons { get; private set; }
+
+    /// <summary>True once per telegraph, after its attack started: the looks start its trembling then.</summary>
+    public bool TryTakeTelegraphStarted()
+    {
+        if (!_telegraphStarted) return false;
+        _telegraphStarted = false;
+        return true;
     }
 
     /// <summary>Whether a king centered at <paramref name="center"/> starts a slam at a player whose eye is at
@@ -343,6 +394,7 @@ public sealed class SkeletonKing : RealmMob
     {
         _chargeLeft = 0f;
         _stagger = MobConfig.SkeletonKingBlockedStaggerSeconds;
+        EndTelegraph();
         Animation.CutAction();
         Animation.PlayOverlay(HurtClip);
     }
@@ -354,6 +406,7 @@ public sealed class SkeletonKing : RealmMob
     {
         if (!Animation.ConsumeEvent(ImpactEvent)) return false;
         if (!ImpactIsWhirl) _slamLanded = SlamPoint;
+        EndTelegraph();
         return true;
     }
 
@@ -377,7 +430,9 @@ public sealed class SkeletonKing : RealmMob
     /// </summary>
     public bool TryTakeBurstBone(out Vector3 origin, out Vector3 aim, out bool aimed)
     {
-        if (Animation.ConsumeEvent(ReleaseEvent) && !StartHazard())
+        var released = Animation.ConsumeEvent(ReleaseEvent);
+        if (released) EndTelegraph();
+        if (released && !StartHazard())
         {
             _burst.Start(MobConfig.SkeletonKingBurstBones + (Brain.IsEnraged ? MobConfig.SkeletonKingBurstEnrageExtraBones : 0),
                 MobConfig.SkeletonKingBurstSeconds);
@@ -401,16 +456,29 @@ public sealed class SkeletonKing : RealmMob
     {
         base.AnimateMirror(deltaTime);
         // A mirror never lands the bludgeon (the server bills it), but its club still strikes the ground: the heave plays
-        if (Animation.ConsumeEvent(ImpactEvent) && !ImpactIsWhirl) _slamLanded = SlamPoint;
+        if (Animation.ConsumeEvent(ImpactEvent))
+        {
+            if (!ImpactIsWhirl) _slamLanded = SlamPoint;
+            EndTelegraph();
+        }
         // Its eruptions, rains and cages run from its own clip events, for their looks only
-        if (Animation.ConsumeEvent(ReleaseEvent) | Animation.ConsumeEvent(SummonEvent)) StartHazard();
+        if (Animation.ConsumeEvent(ReleaseEvent) | Animation.ConsumeEvent(SummonEvent))
+        {
+            EndTelegraph();
+            StartHazard();
+        }
         _roarPending = false;
         TickHazards(deltaTime);
     }
 
     /// <summary>True once per summon, at the summon clip's summon event; the manager raises the skeletons. The rain's,
     /// the cage's and the roar's summon event starts their own hazard instead.</summary>
-    public bool TryTakeSummon() => Animation.ConsumeEvent(SummonEvent) && !StartHazard();
+    public bool TryTakeSummon()
+    {
+        if (!Animation.ConsumeEvent(SummonEvent)) return false;
+        EndTelegraph();
+        return !StartHazard();
+    }
 
     /// <summary>True once per roar, at its event: the manager pushes every target near the king away.</summary>
     public bool TryTakeRoar()
@@ -428,7 +496,9 @@ public sealed class SkeletonKing : RealmMob
         switch (CurrentVariant)
         {
             case EruptionVariant:
-                _eruptions.Add(new BoneEruption(Feet, line));
+                // The lines the wind-up marked (a mirror that missed the start runs one straight)
+                _eruptions.Add(new BoneEruption(Feet, _riseLines ?? [line]));
+                _riseLines = null;
                 return true;
             case RainVariant:
                 _rains.Add(new BoneRain(Home.Feet, AttackCount));
@@ -462,36 +532,83 @@ public sealed class SkeletonKing : RealmMob
     }
 
     /// <inheritdoc />
-    /// <remarks>The bludgeon cracks its cone, the charge its line and the whirlwind its ring the moment each starts, so
-    /// the wind-up shows where the blow will land (here and on a client's mirror alike).</remarks>
+    /// <remarks>The bludgeon cracks its cone, the charge its line and the whirlwind its ring the moment each starts, and
+    /// every held wind-up marks its <see cref="Telegraph"/> until its blow lands, so the wind-up shows where the blow will
+    /// land (here and on a client's mirror alike). A rise picks its lines now, one per phase, so the marks are the lines
+    /// it will run.</remarks>
     protected override void OnAttackStarted(int variant)
     {
         var line = GroundForward;
         var feet = Feet;
+        EndTelegraph();
         switch (variant)
         {
             case SlamVariant:
                 for (var r = 1.5f; r <= MobConfig.SkeletonKingBludgeonReach; r += 1.2f)
                 for (var a = -MobConfig.SkeletonKingBludgeonHalfAngleDegrees;
                      a <= MobConfig.SkeletonKingBludgeonHalfAngleDegrees + 0.1f; a += 25f)
-                    _pendingCracks.Add(feet + Turn(line, MathUtils.ToRadians(a)) * r);
+                    _pendingCracks.Add(feet + line.TurnAboutY(MathUtils.ToRadians(a)) * r);
+                _telegraph.AddRange(_pendingCracks);
+                MarkRing(feet, line, MobConfig.SkeletonKingBludgeonRingRadius, 20);
                 break;
             case ChargeVariant:
                 for (var d = 1.5f; d <= 9f; d += 1.2f)
                     _pendingCracks.Add(feet + line * d);
+                _telegraph.AddRange(_pendingCracks);
                 break;
             case WhirlVariant:
                 for (var i = 0; i < 12; i++)
-                    _pendingCracks.Add(feet + Turn(line, MathF.Tau * i / 12f) * (MobConfig.SkeletonKingWhirlRadius * 0.8f));
+                    _pendingCracks.Add(feet + line.TurnAboutY(MathF.Tau * i / 12f) * (MobConfig.SkeletonKingWhirlRadius * 0.8f));
+                MarkRing(feet, line, MobConfig.SkeletonKingWhirlRadius * 0.55f, 10);
+                MarkRing(feet, line, MobConfig.SkeletonKingWhirlRadius, 18);
+                break;
+            case EruptionVariant:
+                _riseLines = BoneEruption.LineDirections(line, Phase, AttackCount);
+                var rise = new BoneEruption(feet, _riseLines);
+                for (var l = 0; l < _riseLines.Length; l++)
+                for (var i = 0; i < BoneEruption.PointCount; i++)
+                    _telegraph.Add(rise.PointAt(l, i));
+                break;
+            case SummonVariant:
+                var spots = MobConfig.SkeletonKingSummonCount * 2;
+                for (var s = 0; s < spots; s++)
+                    _telegraph.Add(SummonSpot(feet, Facing, s, spots));
+                TelegraphSummons = true;
                 break;
         }
+        if (_telegraph.Count == 0) return;
+        var clip = AttackClipOf(variant);
+        TelegraphLeft = EventTime(clip, EventOf(clip));
+        _telegraphStarted = TelegraphLeft > 0f;
+        if (!_telegraphStarted) EndTelegraph();
     }
 
-    // A ground-plane direction turned by an angle about the vertical
-    private static Vector3 Turn(Vector3 direction, float radians)
+    // Marks count points evenly round a ring of the radius about the feet
+    private void MarkRing(Vector3 feet, Vector3 line, float radius, int count)
     {
-        var (sin, cos) = MathF.SinCos(radians);
-        return new Vector3(direction.X * cos - direction.Z * sin, 0f, direction.X * sin + direction.Z * cos);
+        for (var i = 0; i < count; i++)
+            _telegraph.Add(feet + line.TurnAboutY(MathF.Tau * (i + 0.5f) / count) * radius);
+    }
+
+    // Seconds from the start of the clip to its event, 0 when either is missing
+    private float EventTime(string clipName, string eventName)
+    {
+        foreach (var clip in Type.Model.Animations)
+        {
+            if (!string.Equals(clip.Name, clipName, StringComparison.OrdinalIgnoreCase)) continue;
+            foreach (var e in clip.Events)
+                if (string.Equals(e.Name, eventName, StringComparison.OrdinalIgnoreCase))
+                    return e.Time;
+        }
+        return 0f;
+    }
+
+    private void EndTelegraph()
+    {
+        _telegraph.Clear();
+        TelegraphLeft = 0f;
+        TelegraphSummons = false;
+        _telegraphStarted = false;
     }
 
     private readonly List<Vector3> _scratchCracks = [];
@@ -514,6 +631,11 @@ public sealed class SkeletonKing : RealmMob
 
     private void TickHazards(float dt)
     {
+        if (TelegraphLeft > 0f)
+        {
+            TelegraphLeft -= dt;
+            if (TelegraphLeft <= 0f || IsDying || IsDead) EndTelegraph();
+        }
         _scratchCracks.Clear();
         _scratchBursts.Clear();
         _scratchCracks.AddRange(_pendingCracks);

@@ -16,10 +16,15 @@ the arms nested under Torso and the legs at the top level; the model faces -Z, u
 with the feet on y = 0, 48 px tall (3 blocks, MobConfig.SkeletonKingHeight) with broad gold pauldrons. The head
 wears a gold crown, the torso a dark purple loin robe and cape, and a big bone club hangs from the right hand
 along the arm, so raised overhead it stands up behind the head and swung down it reaches the ground in front.
-Clips: idle, walk, "slam" (the club overhead, then smashed down) carrying the "impact" event, "volley" (a left-arm
-sweep that flings the bones) carrying "release" and "summon" (both arms raised and spread) carrying "summon"
-(SkeletonKing.ValidateContent), plus the shared heavy hurt and death and a "spawn" that rises out of the floor (every
-top-level group starts 24 px down). The event times pace the attacks.
+Clips: idle, walk, "slam" (the club raised two-handed straight over the crown, then smashed down) carrying the
+"impact" event, "volley" (the free arm wound back round the side, then swept out to fling the bones) carrying
+"release", "summon" (the club held out in front in both hands, then thrust up) carrying "summon", "invoke" (both arms
+raised and spread, for the rain, cage and roar) carrying "summon", "rise" (the club raised behind the shoulder, the free
+arm pointing the lines out, then driven down) carrying "release", "charge" carrying "release" and "whirl" (the club
+wound back round the side in a crouch) carrying "impact" (SkeletonKing.ValidateContent), plus the shared heavy hurt and
+death and a "spawn" that rises out of the floor (every top-level group starts 24 px down). Every attack holds its
+wind-up pose for a readable beat with a small shiver before its event: the event times pace the attacks and the
+ground telegraphs (SkeletonKing.Telegraph) last until them.
 
 Sign convention (BbmodelLoader.ReadAnimations): a rotation (x, y, z) in degrees maps to engine Euler (-x, -y, z).
 For limbs a NEGATIVE x raises a hanging limb forward; for the torso and head a positive x leans forward. About z a
@@ -155,43 +160,87 @@ def king_clips():
     walk.rot("ArmL", cycle(t, [24, 2, -24, -2, 24], lambda x: v(x, 0, -5)))
     walk.rot("LegR", cycle(t, [22, 2, -22, -2, 22], lambda x: v(x)))
     walk.rot("LegL", cycle(t, [-22, -2, 22, 2, -22], lambda x: v(x)))
-    slam = Clip("slam", 1.3, "once", 3)
-    # The club heaved up overhead (it stands behind the crown), a held beat, then smashed down in front at
-    # the impact (0.85 s, a long tell) with the whole body folding after it, a rest at the bottom and a slow heave back.
-    slam.pos("Torso", [(0, v()), (0.46, v(0, 1.0)), (0.7, v(0, 1.2)), (0.85, v(0, -2.6)), (1.02, v(0, -2.2)), (1.3, v())])
-    slam.rot("Torso", [(0, v(3, 0, 0)), (0.46, v(-14, 8, 0)), (0.7, v(-18, 10, 0)), (0.85, v(26, -4, 0)),
-                       (1.02, v(24, -4, 0)), (1.3, v(3, 0, 0))])
-    slam.rot("Head", [(0, v()), (0.46, v(-8, -6, 0)), (0.85, v(-16, 0, 0)), (1.02, v(-14, 0, 0)), (1.3, v())])
-    slam.rot("ArmR", [(0, v(-6, 0, 4)), (0.46, v(-168, 0, -6)), (0.7, v(-176, 0, -8)), (0.85, v(-52, 0, -4)),
-                      (1.02, v(-46, 0, -4)), (1.3, v(-6, 0, 4))])
-    slam.rot("ArmL", [(0, v(-4, 0, -4)), (0.46, v(-30, 0, -24)), (0.85, v(-10, 0, -10)), (1.3, v(-4, 0, -4))])
-    slam.rot("LegR", [(0, v()), (0.46, v(-6)), (0.85, v(18)), (1.02, v(14)), (1.3, v())])
-    slam.rot("LegL", [(0, v()), (0.46, v(8)), (0.85, v(-10)), (1.02, v(-8)), (1.3, v())])
-    slam.event(0.85, "impact")
-    volley = Clip("volley", 0.8, "once", 4)
-    # The left arm drawn back across the chest, then swept wide out to the side and forward, flinging the
-    # bones at the release (0.45 s), the body twisting into the throw, then a settle.
-    volley.rot("Torso", [(0, v(3, 0, 0)), (0.3, v(0, -20, 0)), (0.45, v(6, 22, 0)), (0.6, v(5, 18, 0)), (0.8, v(3, 0, 0))])
-    volley.rot("Head", [(0, v()), (0.3, v(-4, 14, 0)), (0.45, v(2, -10, 0)), (0.8, v())])
-    volley.rot("ArmL", [(0, v(-4, 0, -4)), (0.3, v(-70, -40, 30)), (0.45, v(-88, 30, -40)), (0.6, v(-80, 24, -36)),
-                        (0.8, v(-4, 0, -4))])
-    volley.rot("ArmR", [(0, v(-6, 0, 4)), (0.3, v(-14, 0, 10)), (0.45, v(4, 0, 6)), (0.8, v(-6, 0, 4))])
-    volley.rot("LegR", [(0, v()), (0.3, v(6)), (0.45, v(-10)), (0.8, v())])
-    volley.rot("LegL", [(0, v()), (0.3, v(-6)), (0.45, v(10)), (0.8, v())])
-    volley.event(0.45, "release")
-    summon = Clip("summon", 1.2, "once", 8)
-    # Both arms raised high and spread wide, the skull thrown back to the sky, a shudder at the summons
-    # (0.7 s) as the minions answer, then the arms come down.
-    summon.pos("Torso", [(0, v()), (0.4, v(0, 0.8)), (0.7, v(0, 1.2)), (0.76, v(0, 0.4)), (1.2, v())])
-    summon.rot("Torso", [(0, v(3, 0, 0)), (0.4, v(-10, 0, 0)), (0.7, v(-14, 0, 0)), (0.76, v(-8, 0, 2)), (1.2, v(3, 0, 0))])
-    summon.rot("Head", [(0, v()), (0.4, v(-20, 0, 0)), (0.7, v(-26, 0, 0)), (0.76, v(-18, 0, 0)), (1.2, v())])
-    summon.rot("ArmR", [(0, v(-6, 0, 4)), (0.4, v(-140, 0, 40)), (0.7, v(-150, 0, 48)), (0.76, v(-136, 0, 40)),
+    slam = Clip("slam", 1.55, "once", 3)
+    # The ground strike: the club heaved up in both hands straight over the crown (centered, the free hand on the
+    # haft), the body rising onto its toes and shivering through a long held beat, then smashed down in front at the
+    # impact (1.05 s) with the whole body folding after it, a rest at the bottom and a slow heave back.
+    slam.pos("Torso", [(0, v()), (0.4, v(0, 1.4)), (0.62, v(0, 1.8)), (0.75, v(0, 1.6)), (0.88, v(0, 1.9)),
+                       (0.97, v(0, 2.0)), (1.05, v(0, -2.8)), (1.22, v(0, -2.4)), (1.55, v())])
+    slam.rot("Torso", [(0, v(3, 0, 0)), (0.4, v(-16, 0, 0)), (0.62, v(-19, 0, 1.5)), (0.75, v(-18, 0, -1.5)),
+                       (0.88, v(-20, 0, 1.5)), (0.97, v(-21, 0, 0)), (1.05, v(30, 0, 0)), (1.22, v(27, 0, 0)),
+                       (1.55, v(3, 0, 0))])
+    slam.rot("Head", [(0, v()), (0.4, v(-14, 0, 0)), (0.97, v(-20, 0, 0)), (1.05, v(-18, 0, 0)), (1.22, v(-14, 0, 0)),
+                      (1.55, v())])
+    slam.rot("ArmR", [(0, v(-6, 0, 4)), (0.4, v(-172, 0, 8)), (0.62, v(-176, 0, 8)), (0.75, v(-172, 0, 8)),
+                      (0.88, v(-177, 0, 8)), (0.97, v(-180, 0, 8)), (1.05, v(-58, 0, 6)), (1.22, v(-50, 0, 6)),
+                      (1.55, v(-6, 0, 4))])
+    slam.rot("ArmL", [(0, v(-4, 0, -4)), (0.4, v(-172, 0, -8)), (0.62, v(-176, 0, -8)), (0.75, v(-172, 0, -8)),
+                      (0.88, v(-177, 0, -8)), (0.97, v(-180, 0, -8)), (1.05, v(-58, 0, -6)), (1.22, v(-50, 0, -6)),
+                      (1.55, v(-4, 0, -4))])
+    slam.rot("LegR", [(0, v()), (0.4, v(-4)), (1.05, v(20)), (1.22, v(16)), (1.55, v())])
+    slam.rot("LegL", [(0, v()), (0.4, v(6)), (1.05, v(-12)), (1.22, v(-10)), (1.55, v())])
+    slam.event(1.05, "impact")
+    volley = Clip("volley", 1.15, "once", 4)
+    # The bone throw, the whirlwind's wind-up mirrored onto the free arm: a half crouch twisted away, the left arm
+    # wound far back round the side with a handful of bones, held with a shiver, then swept out wide and forward,
+    # flinging them at the release (0.8 s), the body untwisting into the throw, then a settle. The club arm stays low.
+    volley.pos("Torso", [(0, v()), (0.35, v(0, -1.4)), (0.7, v(0, -1.6)), (0.8, v(0, -0.6)), (1.15, v())])
+    volley.rot("Torso", [(0, v(3, 0, 0)), (0.35, v(12, -60, 0)), (0.5, v(12, -63, 0)), (0.6, v(12, -59, 0)),
+                         (0.7, v(13, -64, 0)), (0.8, v(8, 30, 0)), (0.95, v(6, 22, 0)), (1.15, v(3, 0, 0))])
+    volley.rot("Head", [(0, v()), (0.35, v(-8, 40, 0)), (0.7, v(-8, 44, 0)), (0.8, v(2, -14, 0)), (1.15, v())])
+    volley.rot("ArmL", [(0, v(-4, 0, -4)), (0.35, v(-20, -40, -80)), (0.5, v(-22, -42, -84)), (0.6, v(-19, -40, -80)),
+                        (0.7, v(-23, -43, -86)), (0.8, v(-88, 30, -40)), (0.95, v(-80, 24, -36)), (1.15, v(-4, 0, -4))])
+    volley.rot("ArmR", [(0, v(-6, 0, 4)), (0.35, v(10, 0, 14)), (0.8, v(-10, 0, 8)), (1.15, v(-6, 0, 4))])
+    volley.rot("LegR", [(0, v()), (0.35, v(20)), (0.7, v(22)), (0.8, v(-10)), (1.15, v())])
+    volley.rot("LegL", [(0, v()), (0.35, v(-26)), (0.7, v(-28)), (0.8, v(10)), (1.15, v())])
+    volley.event(0.8, "release")
+    summon = Clip("summon", 1.6, "once", 8)
+    # The summon: the club held out in front in both hands, head bowed over it, the whole body trembling as the
+    # call builds, then thrust up high at the summons (1.0 s) as the minions answer, and lowered again.
+    summon.pos("Torso", [(0, v()), (0.4, v(0, -0.6)), (0.55, v(0, -0.4)), (0.7, v(0, -0.7)), (0.85, v(0, -0.4)),
+                         (0.95, v(0, -0.8)), (1.0, v(0, 1.4)), (1.2, v(0, 1.0)), (1.6, v())])
+    summon.rot("Torso", [(0, v(3, 0, 0)), (0.4, v(12, 0, 0)), (0.55, v(13, 0, 2)), (0.7, v(12, 0, -2)),
+                         (0.85, v(14, 0, 2)), (0.95, v(13, 0, 0)), (1.0, v(-12, 0, 0)), (1.2, v(-10, 0, 0)),
+                         (1.6, v(3, 0, 0))])
+    summon.rot("Head", [(0, v()), (0.4, v(22, 0, 0)), (0.95, v(26, 0, 0)), (1.0, v(-24, 0, 0)), (1.2, v(-20, 0, 0)),
+                        (1.6, v())])
+    summon.rot("ArmR", [(0, v(-6, 0, 4)), (0.4, v(-76, 0, 18)), (0.55, v(-78, 0, 18)), (0.7, v(-75, 0, 18)),
+                        (0.85, v(-79, 0, 18)), (0.95, v(-77, 0, 18)), (1.0, v(-150, 0, 8)), (1.2, v(-146, 0, 8)),
+                        (1.6, v(-6, 0, 4))])
+    summon.rot("ArmL", [(0, v(-4, 0, -4)), (0.4, v(-76, 0, 12)), (0.55, v(-78, 0, 12)), (0.7, v(-75, 0, 12)),
+                        (0.85, v(-79, 0, 12)), (0.95, v(-77, 0, 12)), (1.0, v(-140, 0, 6)), (1.2, v(-136, 0, 6)),
+                        (1.6, v(-4, 0, -4))])
+    summon.rot("LegR", [(0, v()), (0.4, v(0, 0, 6)), (1.6, v())])
+    summon.rot("LegL", [(0, v()), (0.4, v(0, 0, -6)), (1.6, v())])
+    summon.event(1.0, "summon")
+    invoke = Clip("invoke", 1.2, "once", 11)
+    # The invocation (the rain, the cage, the roar): both arms raised high and spread wide, the skull thrown back to
+    # the sky, a shudder at the call (0.7 s), then the arms come down.
+    invoke.pos("Torso", [(0, v()), (0.4, v(0, 0.8)), (0.7, v(0, 1.2)), (0.76, v(0, 0.4)), (1.2, v())])
+    invoke.rot("Torso", [(0, v(3, 0, 0)), (0.4, v(-10, 0, 0)), (0.7, v(-14, 0, 0)), (0.76, v(-8, 0, 2)), (1.2, v(3, 0, 0))])
+    invoke.rot("Head", [(0, v()), (0.4, v(-20, 0, 0)), (0.7, v(-26, 0, 0)), (0.76, v(-18, 0, 0)), (1.2, v())])
+    invoke.rot("ArmR", [(0, v(-6, 0, 4)), (0.4, v(-140, 0, 40)), (0.7, v(-150, 0, 48)), (0.76, v(-136, 0, 40)),
                         (1.2, v(-6, 0, 4))])
-    summon.rot("ArmL", [(0, v(-4, 0, -4)), (0.4, v(-140, 0, -40)), (0.7, v(-150, 0, -48)), (0.76, v(-136, 0, -40)),
+    invoke.rot("ArmL", [(0, v(-4, 0, -4)), (0.4, v(-140, 0, -40)), (0.7, v(-150, 0, -48)), (0.76, v(-136, 0, -40)),
                         (1.2, v(-4, 0, -4))])
-    summon.rot("LegR", [(0, v()), (0.4, v(0, 0, 6)), (1.2, v())])
-    summon.rot("LegL", [(0, v()), (0.4, v(0, 0, -6)), (1.2, v())])
-    summon.event(0.7, "summon")
+    invoke.rot("LegR", [(0, v()), (0.4, v(0, 0, 6)), (1.2, v())])
+    invoke.rot("LegL", [(0, v()), (0.4, v(0, 0, -6)), (1.2, v())])
+    invoke.event(0.7, "summon")
+    block_rise = Clip("rise", 1.5, "once", 12)
+    # The block rise: the club hauled up behind the right shoulder, the body leaning back, the free arm thrust out
+    # straight at the target to point the lines, held with a shiver, then the club driven down point first at the
+    # feet at the release (0.95 s), the body folding over it as the ground rises in front, and a slow straighten.
+    block_rise.pos("Torso", [(0, v()), (0.4, v(0, 0.8)), (0.85, v(0, 1.0)), (0.95, v(0, -2.4)), (1.15, v(0, -2.0)), (1.5, v())])
+    block_rise.rot("Torso", [(0, v(3, 0, 0)), (0.4, v(-12, 18, 0)), (0.55, v(-13, 20, 1.5)), (0.7, v(-12, 18, -1.5)),
+                       (0.85, v(-14, 21, 0)), (0.95, v(32, -6, 0)), (1.15, v(28, -4, 0)), (1.5, v(3, 0, 0))])
+    block_rise.rot("Head", [(0, v()), (0.4, v(6, -18, 0)), (0.85, v(8, -20, 0)), (0.95, v(-10, 0, 0)), (1.5, v())])
+    block_rise.rot("ArmR", [(0, v(-6, 0, 4)), (0.4, v(-200, 0, 22)), (0.55, v(-203, 0, 24)), (0.7, v(-199, 0, 21)),
+                      (0.85, v(-204, 0, 24)), (0.95, v(-34, 0, -10)), (1.15, v(-28, 0, -8)), (1.5, v(-6, 0, 4))])
+    block_rise.rot("ArmL", [(0, v(-4, 0, -4)), (0.4, v(-88, -10, 10)), (0.85, v(-92, -10, 12)), (0.95, v(-40, 0, -20)),
+                      (1.5, v(-4, 0, -4))])
+    block_rise.rot("LegR", [(0, v()), (0.4, v(10)), (0.95, v(-14)), (1.15, v(-10)), (1.5, v())])
+    block_rise.rot("LegL", [(0, v()), (0.4, v(-14)), (0.95, v(20)), (1.15, v(16)), (1.5, v())])
+    block_rise.event(0.95, "release")
     charge = Clip("charge", 0.8, "once", 9)
     # The grave charge's wind-up (plans/COMBAT.md CB-8): the body drops low and leans in, the club drawn back
     # behind the hip and the free arm thrust forward, a shudder, then the rush begins at the release (0.7 s).
@@ -203,19 +252,21 @@ def king_clips():
     charge.rot("LegR", [(0, v()), (0.35, v(-24)), (0.8, v(-18))])
     charge.rot("LegL", [(0, v()), (0.35, v(18)), (0.8, v(12))])
     charge.event(0.7, "release")
-    whirl = Clip("whirl", 1.1, "once", 10)
-    # The whirlwind: a deep crouch with the club swung far back round the side (the tell), then the whole body
-    # spins the club round low at the impact (0.6 s), and a slow rise.
-    whirl.pos("Torso", [(0, v()), (0.45, v(0, -2.6)), (0.6, v(0, -2.2)), (0.8, v(0, -1.6)), (1.1, v())])
-    whirl.rot("Torso", [(0, v(3, 0, 0)), (0.45, v(18, 70, 0)), (0.55, v(16, -40, 0)), (0.6, v(14, -150, 0)),
-                        (0.8, v(10, -180, 0)), (1.1, v(3, -360, 0))])
-    whirl.rot("Head", [(0, v()), (0.45, v(-10, -30, 0)), (0.6, v(-8, 20, 0)), (1.1, v())])
-    whirl.rot("ArmR", [(0, v(-6, 0, 4)), (0.45, v(-20, 40, 80)), (0.6, v(-30, -20, 90)), (0.8, v(-24, 0, 70)),
-                       (1.1, v(-6, 0, 4))])
-    whirl.rot("ArmL", [(0, v(-4, 0, -4)), (0.45, v(-10, 0, -50)), (0.6, v(-10, 0, -60)), (1.1, v(-4, 0, -4))])
-    whirl.rot("LegR", [(0, v()), (0.45, v(-30)), (0.8, v(-20)), (1.1, v())])
-    whirl.rot("LegL", [(0, v()), (0.45, v(24)), (0.8, v(16)), (1.1, v())])
-    whirl.event(0.6, "impact")
+    whirl = Clip("whirl", 1.45, "once", 10)
+    # The whirlwind: a deep crouch with the club wound far back round the side (the tell), held with a coiled shiver,
+    # then the whole body spins the club round low at the impact (0.95 s), and a slow rise.
+    whirl.pos("Torso", [(0, v()), (0.4, v(0, -2.6)), (0.6, v(0, -2.9)), (0.75, v(0, -2.6)), (0.85, v(0, -3.0)),
+                        (0.95, v(0, -2.2)), (1.15, v(0, -1.6)), (1.45, v())])
+    whirl.rot("Torso", [(0, v(3, 0, 0)), (0.4, v(18, 70, 0)), (0.6, v(19, 74, 0)), (0.75, v(18, 70, 0)),
+                        (0.85, v(20, 76, 0)), (0.9, v(16, -40, 0)), (0.95, v(14, -150, 0)), (1.15, v(10, -180, 0)),
+                        (1.45, v(3, -360, 0))])
+    whirl.rot("Head", [(0, v()), (0.4, v(-10, -30, 0)), (0.85, v(-12, -34, 0)), (0.95, v(-8, 20, 0)), (1.45, v())])
+    whirl.rot("ArmR", [(0, v(-6, 0, 4)), (0.4, v(-20, 40, 80)), (0.6, v(-22, 42, 84)), (0.75, v(-19, 40, 80)),
+                       (0.85, v(-23, 43, 86)), (0.95, v(-30, -20, 90)), (1.15, v(-24, 0, 70)), (1.45, v(-6, 0, 4))])
+    whirl.rot("ArmL", [(0, v(-4, 0, -4)), (0.4, v(-10, 0, -50)), (0.95, v(-10, 0, -60)), (1.45, v(-4, 0, -4))])
+    whirl.rot("LegR", [(0, v()), (0.4, v(-30)), (0.85, v(-32)), (1.15, v(-20)), (1.45, v())])
+    whirl.rot("LegL", [(0, v()), (0.4, v(24)), (0.85, v(26)), (1.15, v(16)), (1.45, v())])
+    whirl.event(0.95, "impact")
     spawn = Clip("spawn", 1.4, "once", 7)
     # Rises out of the altar floor: every top-level group starts 24 px down and climbs, arms reaching up
     # out of the ground, a stagger once it stands, then the regal stance.
@@ -228,7 +279,7 @@ def king_clips():
     spawn.rot("ArmR", [(0, v(-160, 0, 20)), (0.8, v(-120, 0, 24)), (1.2, v(-20, 0, 8)), (1.4, v(-6, 0, 4))])
     spawn.rot("ArmL", [(0, v(-160, 0, -20)), (0.8, v(-120, 0, -24)), (1.2, v(-20, 0, -8)), (1.4, v(-4, 0, -4))])
     hurt, death = hell.common_clips(heavy=True)[:2]
-    return [idle, walk, slam, volley, summon, charge, whirl, hurt, death, spawn]
+    return [idle, walk, slam, volley, summon, invoke, block_rise, charge, whirl, hurt, death, spawn]
 
 
 # ---- outputs -------------------------------------------------------------------------------------

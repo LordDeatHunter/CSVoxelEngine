@@ -3,8 +3,8 @@ using System;
 namespace VoxelEngine.Entities.TowerMobs;
 
 /// <summary>
-/// The Skeleton King's decisions, GL-free (plans/COMBAT.md CB-8): its phase by health share (phase 1 bludgeons and
-/// volleys; phase 2 adds summon waves, the bone eruption, the grave charge and the bone cage; phase 3, the second form,
+/// The Skeleton King's decisions, GL-free (plans/COMBAT.md CB-8): its phase by health share (phase 1 bludgeons,
+/// volleys and block rises, one line per phase; phase 2 adds summon waves, the grave charge and the bone cage; phase 3, the second form,
 /// opens with a roar and adds the bone rain and the whirlwind, with shorter cooldowns and a faster walk), its attack
 /// cooldowns, and a weighted pick among the attacks its range, sight and cooldowns allow, so the fight never settles
 /// into one move: the last attack weighs less (<see cref="MobConfig.SkeletonKingRepeatWeightFactor"/>) and none runs
@@ -134,9 +134,9 @@ public sealed class SkeletonKingBrain
 
     /// <summary>
     /// Whether <paramref name="attack"/> may be picked in <paramref name="phase"/> at this range: the bludgeon with the
-    /// target in reach; the volley at a seen target in its band from the ground; from phase 2 the summon, the eruption and
-    /// the cage in their bands and the charge in its band from the ground; from phase 3 the rain anywhere and the whirlwind
-    /// with the target close. The roar is never picked, only owed.
+    /// target in reach; the volley at a seen target in its band from the ground; the block rise (the eruption) in its
+    /// band from the ground; from phase 2 the summon and the cage in their bands and the charge in its band from the
+    /// ground; from phase 3 the rain anywhere and the whirlwind with the target close. The roar is never picked, only owed.
     /// </summary>
     public static bool Eligible(SkeletonKingAttack attack, int phase, float distance, bool inSlamReach, bool seesTarget,
         bool grounded) => attack switch
@@ -145,7 +145,7 @@ public sealed class SkeletonKingBrain
         SkeletonKingAttack.Volley => seesTarget && grounded && InBand(distance, MobConfig.SkeletonKingVolleyMinRange,
             MobConfig.SkeletonKingVolleyMaxRange),
         SkeletonKingAttack.Summon => phase >= 2,
-        SkeletonKingAttack.Eruption => phase >= 2 && grounded
+        SkeletonKingAttack.Eruption => grounded
                                        && InBand(distance, MobConfig.SkeletonKingEruptionMinRange,
                                            MobConfig.SkeletonKingEruptionMaxRange),
         SkeletonKingAttack.Charge => phase >= 2 && grounded && seesTarget

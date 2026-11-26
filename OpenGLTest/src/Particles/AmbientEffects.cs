@@ -362,16 +362,20 @@ internal sealed class AmbientEffects
         Heave.Update(deltaTime);
     }
 
-    // The king's other shows (plans/PROGRESSION.md PR-9): an eruption's crack throws dark dust where a point will burst
-    // and its burst bone-white chips and a small jolt; a rain's marked spots shed chips while they wait; a warded king
-    // glows with bone-white chips. Cosmetic, the king's own hazard lists on the authoritative world and on a mirror.
+    // The king's other shows (plans/PROGRESSION.md PR-9): a winding-up attack's ground (SkeletonKing.Telegraph) shivers
+    // and sheds chips until the blow lands; an eruption's crack throws dark dust where a point will burst and its burst
+    // throws the ground there up (GroundHeave.Spike), bone-white chips and a small jolt; a rain's marked spots shed chips
+    // while they wait; a warded king glows with bone-white chips. Cosmetic, the king's own hazard lists on the
+    // authoritative world and on a mirror.
     private void KingHazardLooks(SkeletonKing king, Vector3 eye, float deltaTime)
     {
         if (Vector3.Distance(king.Position, eye) > JuiceConfig.SlamHeaveEffectRangeBlocks) return;
+        TelegraphLooks(king, deltaTime);
         foreach (var crack in king.NewCracks)
             _debris.Spark(crack + new Vector3(0f, 0.05f, 0f), JuiceConfig.EruptionCrackColor, 0.5f, 8, 1.6f, 0.09f);
         foreach (var burst in king.NewBursts)
         {
+            Heave.Spike(_chunkManager, burst);
             _debris.Spark(burst + new Vector3(0f, 0.3f, 0f), ShrapnelConfig.BurstSparkColor, 0.6f, 14, 6f, 0.14f);
             Camera.AddShake(ShakeFalloff.Trauma(JuiceConfig.EruptionShakeStrength, JuiceConfig.SlamShakeNearBlocks,
                 JuiceConfig.SlamShakeRangeBlocks, Vector3.Distance(burst, eye)));
@@ -388,6 +392,23 @@ internal sealed class AmbientEffects
     }
 
     private float _kingChipDebt;
+    private float _telegraphChipDebt;
+
+    // A winding-up attack's ground: it starts shivering the step the attack starts, and sheds red chips (green for a
+    // summon's spots) until the blow lands
+    private void TelegraphLooks(SkeletonKing king, float deltaTime)
+    {
+        if (king.TryTakeTelegraphStarted())
+            Heave.Tremble(_chunkManager, king.Telegraph, king.TelegraphLeft);
+        if (king.TelegraphLeft <= 0f) return;
+        _telegraphChipDebt += deltaTime * JuiceConfig.TelegraphChipsPerSecond;
+        var chips = (int)_telegraphChipDebt;
+        _telegraphChipDebt -= chips;
+        if (chips <= 0) return;
+        var color = king.TelegraphSummons ? JuiceConfig.TelegraphSummonColor : JuiceConfig.TelegraphBlowColor;
+        foreach (var point in king.Telegraph)
+            _debris.Spark(point + new Vector3(0f, 0.08f, 0f), color, 0.35f, chips, 0.9f, 0.08f);
+    }
 
     /// <summary>
     /// The altar ritual's show: every tower altar whose ritual runs (<see cref="Simulation.Tower.TowerManager.RitualAltars"/>,

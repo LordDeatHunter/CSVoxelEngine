@@ -162,6 +162,23 @@ public static class JuiceConfig
     public const float SlamShakeNearBlocks = 6f;
     public const float SlamShakeRangeBlocks = 40f;
 
+    // --- The Skeleton King's wind-up telegraphs and block rise (GroundHeave.Tremble / Spike, AmbientEffects.KingHazardLooks):
+    // while an attack winds up, the ground columns it will hit shiver at TelegraphTrembleHertz, from TelegraphTrembleStartShare
+    // of TelegraphTrembleHeight to all of it as the blow nears, and shed TelegraphChipsPerSecond chips each (red for a blow,
+    // grave green for a summon); every block rise burst throws its column RiseSpikeHeight up over RiseSpikeSeconds. ---
+    public const float TelegraphTrembleHeight = 0.14f;
+    public const float TelegraphTrembleHertz = 9f;
+    public const float TelegraphTrembleStartShare = 0.25f;
+    public const float TelegraphChipsPerSecond = 5f;
+    public const float RiseSpikeHeight = 1.15f;
+    public const float RiseSpikeSeconds = 0.55f;
+
+    /// <summary>sRGB of the chips the ground under a winding-up blow sheds.</summary>
+    public static readonly System.Numerics.Vector3 TelegraphBlowColor = new(0.9f, 0.16f, 0.1f);
+
+    /// <summary>sRGB of the chips the spots a summon will raise its dead on shed.</summary>
+    public static readonly System.Numerics.Vector3 TelegraphSummonColor = new(0.45f, 0.95f, 0.55f);
+
     // --- The Skeleton King's eruption, rain and ward looks (AmbientEffects.KingHazardLooks) ---
     /// <summary>sRGB of the dust a cracking eruption point throws.</summary>
     public static readonly System.Numerics.Vector3 EruptionCrackColor = new(0.32f, 0.27f, 0.22f);
