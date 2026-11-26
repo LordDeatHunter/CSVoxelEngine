@@ -287,7 +287,8 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
   over its feet, flying like the bone blade's shrapnel (`BoneShrapnel.RollFragment`; `ShrapnelConfig`'s speeds, gravity
   share and life, which `ThrownProjectile` and `MobMissiles.Launch` take per missile) and dealing
   `SkeletonKingSlamShrapnelDamage` to a target they touch; like every mob missile they never touch a mob, so the king and
-  the skeletons are never hurt by them. The slam also **heaves the ground** where the club strikes
+  the skeletons are never hurt by them; they are ground-only (`MobMissiles.Launch`'s `groundOnly`), so a shard passes
+  through a target in the air and a jump dodges them like the shockwave. The slam also **heaves the ground** where the club strikes
   (`SkeletonKing.SlamPoint`, `SkeletonKingSlamReachBlocks` in front of its feet), cosmetic only: the impact (the manager's
   on the authoritative world, the mirror's own clip on a client, `SkeletonKing.AnimateMirror`) leaves a cue
   (`TryTakeSlamLanded`) that `AmbientEffects.UpdateKingEffects` turns into a `GroundHeave` (`Particles/Heave/`, never on a
@@ -356,7 +357,8 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
   (`VOXEL_TIME=147`) clears the default tower's floors with `towerclear`, then films the altar, the ritual, the rise, the
   boss bar, the slam, the volley and a summon. Tests: `TowerAltarTests`, `TowerAltarWorldTests`, `SkeletonKingBrainTests`,
   `SkeletonKingTests` (the burst's scatter and timing), `SkeletonKingManagerTests` (the slam's shrapnel: `ASlamThrowsBoneShrapnel`,
-  `ASlamShardFliesThroughTheKingAndASkeletonAndHurtsOnlyTheTarget`), the altar cases of `TowerPlacementTests`, `TowerLockBlockTests`,
+  `ASlamShardFliesThroughTheKingAndASkeletonAndHurtsOnlyTheTarget`,
+  `ASlamShardPassesThroughAJumpingTargetAndHitsAGroundedOne`), the altar cases of `TowerPlacementTests`, `TowerLockBlockTests`,
   `TowerManagerSaveTests` and `StationNetCodecTests`, `BossSelectionTests.ABossBarRespectsItsRange`, the king in
   `WorldLifecycleTests`, `NetworkEntitySyncTests` and `UndeadStrikeTests`, `VisualScenarioTests.AnAltarStepParsesItsCell`
   and the loopback `GameServerTests.AClientRaisesTheSkeletonKingFromAClearedTowersAltar` and

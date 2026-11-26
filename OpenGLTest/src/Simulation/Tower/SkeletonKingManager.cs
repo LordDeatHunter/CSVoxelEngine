@@ -268,7 +268,8 @@ public sealed class SkeletonKingManager : RealmMobManager<SkeletonKing>
     }
 
     // The slam's bone shrapnel: a burst all round, flying like the bone blade's (BoneShrapnel.RollFragment). The
-    // shards are mob missiles, which only ever touch targets, so they never hurt the king or a skeleton
+    // shards are mob missiles, which only ever touch targets, so they never hurt the king or a skeleton; they are
+    // ground-only, so like the shockwave a jump clears them
     private void SlamShrapnel(Vector3 feet)
     {
         var center = feet + new Vector3(0f, MobConfig.SkeletonKingSlamShrapnelLiftBlocks, 0f);
@@ -281,7 +282,7 @@ public sealed class SkeletonKingManager : RealmMobManager<SkeletonKing>
 
     private ThrownProjectile LaunchShard(Vector3 origin, Vector3 velocity) =>
         _bones.Launch(_boneItemId, origin, velocity, MobConfig.SkeletonKingSlamShrapnelDamage,
-            ShrapnelConfig.GravityScale, ShrapnelConfig.LifeSeconds);
+            ShrapnelConfig.GravityScale, ShrapnelConfig.LifeSeconds, groundOnly: true);
 
     /// <inheritdoc />
     protected override float ShoveSpeedOf(SkeletonKing mob) => MobConfig.SkeletonKingShoveSpeed;

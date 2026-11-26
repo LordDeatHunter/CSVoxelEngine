@@ -9,7 +9,8 @@ namespace VoxelEngine.Simulation;
 /// The missiles a mob manager's kinds launch at players (a hell caster's fire bolts, a skeleton's arrows, the
 /// Skeleton King's bones and slam shards): plain <see cref="ThrownProjectile"/>s flying under gravity, each carrying
 /// its launcher's damage. Each update flies them, stops one on any target it touches (an immune target is spared),
-/// records the first non-immune target it touched as a hit (<see cref="Hits"/>), and drops a missile that touched
+/// records the first non-immune target it touched as a hit (<see cref="Hits"/>; a ground-only missile, the slam's rubble,
+/// passes through a target in the air as if it were not there), and drops a missile that touched
 /// someone or struck a block or outlived its flight. A missile never touches a mob, so a launcher's own kind is
 /// never hurt by it. The owning manager bills the hits and adds its own extras (a burn, a trail).
 /// GL-free, main thread only, allocation-free per frame.
@@ -19,6 +20,8 @@ internal sealed class MobMissiles
     private readonly List<ThrownProjectile> _flying = [];
     // Parallel to _flying: the damage each missile carries (its launcher's, already scaled)
     private readonly List<int> _damage = [];
+    // Parallel to _flying: whether the missile only touches grounded targets (a jump clears it)
+    private readonly List<bool> _groundOnly = [];
     private readonly List<MissileHit> _hits = [];
     private readonly List<Vector3> _landings = [];
 
@@ -33,13 +36,15 @@ internal sealed class MobMissiles
 
     /// <summary>Launches a missile of item <paramref name="itemId"/> carrying <paramref name="damage"/>, falling under
     /// <paramref name="gravityScale"/> of the throw gravity and spent after <paramref name="lifeSeconds"/> (a bone
-    /// shard's are shorter than an arrow's).</summary>
+    /// shard's are shorter than an arrow's). A <paramref name="groundOnly"/> missile (the slam's rubble) never touches a
+    /// target in the air (<see cref="IMobTarget.IsGrounded"/> false), so a jump dodges it.</summary>
     public ThrownProjectile Launch(ushort itemId, Vector3 origin, Vector3 velocity, int damage, float gravityScale = 1f,
-        float lifeSeconds = PlayerConfig.ThrowLifetimeSeconds)
+        float lifeSeconds = PlayerConfig.ThrowLifetimeSeconds, bool groundOnly = false)
     {
         var missile = new ThrownProjectile(itemId, origin, velocity, 0f, 1f, gravityScale, lifeSeconds);
         _flying.Add(missile);
         _damage.Add(damage);
+        _groundOnly.Add(groundOnly);
         return missile;
     }
 
@@ -61,6 +66,7 @@ internal sealed class MobMissiles
             for (var t = 0; t < targets.Count; t++)
             {
                 var target = targets[t];
+                if (_groundOnly[i] && !target.IsGrounded) continue;
                 if (!MobTargets.BodyTouches(target.Eye, missile.Position, ThrownProjectile.HalfExtent)) continue;
                 touched = true;
                 if (target.IsImmune) continue;
@@ -73,6 +79,7 @@ internal sealed class MobMissiles
             if (!touched && missile.Landed) _landings.Add(missile.Position);
             _flying.RemoveAt(i);
             _damage.RemoveAt(i);
+            _groundOnly.RemoveAt(i);
         }
     }
 

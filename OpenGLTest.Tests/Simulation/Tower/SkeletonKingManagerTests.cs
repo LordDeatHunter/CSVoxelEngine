@@ -328,4 +328,24 @@ public sealed class SkeletonKingManagerTests
         Assert.Equal(skeleton.MaxHealth, skeleton.Health);
         Assert.Equal(MobConfig.SkeletonKingSlamShrapnelDamage, target.DamageTaken);
     }
+
+    [Fact]
+    public void ASlamShardPassesThroughAJumpingTargetAndHitsAGroundedOne()
+    {
+        var chunks = StoneFloor();
+        foreach (var grounded in new[] { false, true })
+        {
+            var manager = new SkeletonKingManager(KingType, new MobCaps());
+            var king = SpawnBound(manager, FeetAt(2.5f, 8.5f), TowerA);
+            var target = PlayerAt(10.5f, 8.5f);
+            target.IsGrounded = grounded;
+
+            var chest = RealmMob.ChestOf(target.Eye);
+            manager.TestLaunchShard(new Vector3(king.Position.X, chest.Y, 8.5f), new Vector3(20f, 0f, 0f));
+            for (var i = 0; i < 120 && manager.Bones.Count > 0; i++)
+                manager.Update(Dt, chunks, new DropManager(), [target]);
+
+            Assert.Equal(grounded ? MobConfig.SkeletonKingSlamShrapnelDamage : 0, target.DamageTaken);
+        }
+    }
 }
