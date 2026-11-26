@@ -45,6 +45,7 @@ internal sealed class ClientSession
     private int netPlayerId = -1;
     private readonly List<RemotePlayerSnapshot> remoteScratch = new();
     private readonly List<NetEntity> netEntitiesScratch = new();
+    private readonly List<ChopDamageCodec.Cell> chopScratch = new();
     private readonly List<NetCellChange> netCellsScratch = new();
     // The server values a message lets through to the world (the rest wait behind a prediction)
     private readonly List<NetCellChange> netApplyScratch = new();
@@ -475,6 +476,10 @@ internal sealed class ClientSession
                 SpellFxCodec.Read(reader, spellFxScratch);
                 foreach (var fx in spellFxScratch)
                     w.Feedback?.Play(fx);
+                break;
+            case NetMessage.ChopDamage:
+                ChopDamageCodec.Read(reader, chopScratch);
+                w.ClientMirror.ApplyChopDamage(chopScratch);
                 break;
             case NetMessage.TreeFelled:
                 // A tree the server felled falls here too, as a cosmetic copy

@@ -652,8 +652,8 @@ public class World
             }
 
             // The chop damage of natural trunks, before any chunk meshes so the first meshes already show it;
-            // only a singleplayer world keeps any (a server and a client never chop for themselves)
-            if (!serverMode && !clientMode)
+            // a client's come from its server instead (ChopDamageCodec)
+            if (!clientMode)
                 if (WoodDamageSaveReader.Read(_saveStore) is { } savedDamage)
                     _chunkManager.ChopDamage.Import(savedDamage);
 

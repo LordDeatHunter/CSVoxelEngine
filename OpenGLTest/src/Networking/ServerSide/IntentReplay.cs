@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Audio;
+using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
@@ -8,6 +9,7 @@ using VoxelEngine.Magic;
 using VoxelEngine.Player.Dodge;
 using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.WorkStations;
+using VoxelEngine.WorldGen.Trees;
 
 namespace VoxelEngine.Networking.ServerSide;
 
@@ -150,6 +152,8 @@ internal sealed class IntentReplay
                 return StartBreak(player, intent);
             case NetIntentKind.BreakComplete:
                 return CompleteBreak(player, intent);
+            case NetIntentKind.BreakAbort:
+                return AbortBreak(player, intent);
             case NetIntentKind.Place:
                 return PlaceFor(player, intent);
             case NetIntentKind.Use:
@@ -206,15 +210,45 @@ internal sealed class IntentReplay
     private bool StartBreak(ServerPlayer player, in WorldIntent intent)
     {
         player.Breaking.Reset();
-        if (!AimsAt(player, intent, out _) || !TryMineable(intent, out var id, out var state))
+        if (!AimsAt(player, intent, out var normal) || !TryMineable(intent, out var id, out var state))
             return false;
         var inventory = player.Inventory;
+        // A natural trunk's break counts on from the damage it already took, as the client's does
+        var prior = IsNaturalWood(id, state)
+                    && _state.World.GetChunkManager().ChopDamage.TryGet(intent.X, intent.Y, intent.Z, out var kept)
+            ? kept.Damage
+            : 0f;
         player.Breaking.Start(intent.X, intent.Y, intent.Z, id, state, inventory.HeldItem,
             inventory.SelectedBlockId, inventory.SelectedToolInstance, _state.Elapsed,
-            inventory.Equipment.Stats.MiningFactor);
+            inventory.Equipment.Stats.MiningFactor, prior, LeftClickAction.SideFaceOf(normal));
         SoundHit(player, intent, id);
         return true;
     }
+
+    /// <summary>
+    /// A break the client ended short of breaking: the player's progress ends (and the swing the others see), and a
+    /// natural trunk keeps the damage the server's own clock allows of what the client claims, sent to every client.
+    /// </summary>
+    private bool AbortBreak(ServerPlayer player, in WorldIntent intent)
+    {
+        var face = player.Breaking.Face;
+        if (!player.Breaking.Abort(intent.X, intent.Y, intent.Z, intent.Charge, _state.Elapsed,
+                NetworkConfig.NetBreakSlackSeconds, out var kept))
+            return false;
+        if (!TryMineable(intent, out var id, out var state) || !IsNaturalWood(id, state))
+            return true;
+        var damage = _state.World.GetChunkManager().ChopDamage;
+        if (!damage.Set(intent.X, intent.Y, intent.Z, kept, face < 0 ? WoodDamage.NoFace : face))
+            return true;
+        damage.TryGet(intent.X, intent.Y, intent.Z, out var stored);
+        using var writer = new PacketWriter(NetMessage.ChopDamage);
+        ChopDamageCodec.Write(writer, [new ChopDamageCodec.Cell(intent.X, intent.Y, intent.Z, stored.Damage, stored.Face)]);
+        _state.Broadcast(writer.ToArray());
+        return true;
+    }
+
+    // Wood a tree grew (never a placed, detached log): the only kind that keeps chop damage
+    private static bool IsNaturalWood(ushort id, byte state) => BlockType.IsTreeWood(id) && !WoodState.IsDetached(state);
 
     private bool CompleteBreak(ServerPlayer player, in WorldIntent intent)
     {

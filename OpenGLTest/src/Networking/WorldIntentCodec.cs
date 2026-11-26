@@ -68,6 +68,10 @@ public static class WorldIntentCodec
             case NetIntentKind.Dodge:
                 writer.Write((byte)intent.Dodge);
                 break;
+            case NetIntentKind.BreakAbort:
+                WriteCell(writer, intent);
+                writer.Write(intent.Charge);
+                break;
             default:
                 throw new ArgumentException($"Unknown world intent {intent.Kind}.", nameof(intent));
         }
@@ -78,7 +82,7 @@ public static class WorldIntentCodec
     {
         seq = reader.ReadInt();
         var kind = (NetIntentKind)reader.ReadByte();
-        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.Dodge)
+        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.BreakAbort)
             throw new InvalidDataException($"unknown world intent {(byte)kind}");
 
         var eye = reader.ReadVector3();
@@ -118,6 +122,14 @@ public static class WorldIntentCodec
                     return new WorldIntent(kind, eye, direction);
                 var (x, y, z) = ReadCell(reader);
                 return new WorldIntent(kind, eye, direction, x, y, z, HasCell: true);
+            }
+            case NetIntentKind.BreakAbort:
+            {
+                var (x, y, z) = ReadCell(reader);
+                var damage = reader.ReadFloat();
+                if (!float.IsFinite(damage))
+                    throw new InvalidDataException("world intent damage is not finite");
+                return new WorldIntent(kind, eye, direction, x, y, z, HasCell: true, Charge: MathF.Max(0f, damage));
             }
             case NetIntentKind.Throw:
             {

@@ -124,12 +124,13 @@ overshoot or jiggle.
   late). A hit on tree wood also shakes leaves loose from the canopy above it (`TreeShudder` into
   `LeafParticleSystem.BurstCells`, `ParticleConfig.TreeShudder*`), and a heavy hit nudges the camera (`BreakKick`).
   Chopping a **natural** tree's wood (tree wood whose state is not `WoodState.Detached`; a placed log never) keeps its
-  damage **for good**, in singleplayer: `LeftClickAction.RecordChop` stores the damage and the side face of the first
+  damage **for good**: `LeftClickAction.RecordChop` stores the damage and the side face of the first
   hit in the world's `ChunkManager.ChopDamage` (`WoodDamage`), a break of that cell seeds its damage from it, so
   releasing, retargeting or switching tools never heals it, and it is saved with the world (`wood-damage.bin`,
   `WoodDamageCodec`, written by `WorldPersistence` when its version moved, read in the `World` constructor before any
   chunk meshes). The cell is cleared when it is mined (`Chunk.RemoveBlockAt`) or felled (`BlockEditor.FellWood`); a
-  client and a server keep none (the server counts a break from zero). A full-cube trunk cell shows that damage as its
+  multiplayer server keeps and saves it too, judging a break from it and keeping what a `BreakAbort` dealt, and a
+  client mirrors the server's (see "Multiple players and chat"). A full-cube trunk cell shows that damage as its
   hit face cut by a **slit**: the whole width of the face from the first hit, a few pixels high (it never grows
   taller), and deeper with every hit (`WoodDamage.BiteDepthPx`, at least 1 px after any damage and `MaxDepthPx` only
   at the break): `RecordChop` remeshes the chunk when the slit gets deeper (`ImmediateRemesh` takes a chunk position) and

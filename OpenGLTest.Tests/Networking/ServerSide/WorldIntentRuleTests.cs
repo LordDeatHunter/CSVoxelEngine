@@ -53,6 +53,7 @@ public sealed class WorldIntentRuleTests
             WorldIntent.StumpHit(Eye, direction, cell),
             WorldIntent.Waystone(Eye, direction, (-300, -420, 77)),
             WorldIntent.Forge(Eye, direction, cell, 200),
+            WorldIntent.BreakAbort(Eye, direction, cell, 3.5f),
         };
 
         var seq = 40;
@@ -269,6 +270,80 @@ public sealed class WorldIntentRuleTests
         Assert.Equal(BreakVerdict.Break, progress.Complete(1, 2, 3, dirt, 0, 0, false, 300.0 + required, 0.0));
         progress.Start(1, 2, 3, dirt, 0, null, 0, 0, now: 400.0);
         Assert.Equal(BreakVerdict.Break, progress.Complete(1, 2, 3, dirt, 0, 0, false, 400.0 + required - 0.05, 0.1));
+    }
+
+    [Fact]
+    public void ABreakCountsOnFromTheDamageTheBlockAlreadyTook()
+    {
+        var dirt = BlockOf("dirt");
+        var hardness = Mining.HardnessOf(dirt, 0);
+        var hit = Mining.BlockDamage(null);
+        var gap = Mining.BlockHitGapSeconds(null);
+        var fresh = BreakProgress.RequiredSeconds(hardness, hit, gap);
+        var started = BreakProgress.RequiredSeconds(hardness, hit, gap, priorDamage: hit);
+        Assert.True(started < fresh, "a block that already took a hit should need fewer");
+
+        var progress = new BreakProgress();
+        progress.Start(1, 2, 3, dirt, 0, null, 0, 0, now: 0.0, priorDamage: hit);
+        Assert.Equal(BreakVerdict.Break, progress.Complete(1, 2, 3, dirt, 0, 0, false, started, 0.0));
+    }
+
+    [Fact]
+    public void AnAbortKeepsOnlyTheDamageTheServersClockAllowsAndNeverBreaksTheBlock()
+    {
+        var dirt = BlockOf("dirt");
+        var hardness = Mining.HardnessOf(dirt, 0);
+        var hit = Mining.BlockDamage(null);
+        var gap = Mining.BlockHitGapSeconds(null);
+        var progress = new BreakProgress();
+
+        // Right after the start only the first hit has landed, whatever the client claims
+        progress.Start(1, 2, 3, dirt, 0, null, 0, 0, now: 10.0);
+        Assert.True(progress.Abort(1, 2, 3, hardness * 10f, 10.0, 0.0, out var kept));
+        Assert.Equal(hit, kept, 4);
+        Assert.False(progress.IsActive);
+
+        // An honest claim within the clock is kept as claimed, from the damage the block started with
+        progress.Start(1, 2, 3, dirt, 0, null, 0, 0, now: 20.0, priorDamage: 0.25f);
+        Assert.True(progress.Abort(1, 2, 3, 0.25f + hit, 20.0 + gap, 0.0, out kept));
+        Assert.Equal(0.25f + hit, kept, 4);
+
+        // However long it was mined, an abort leaves the block standing; a lower claim never undoes old damage
+        progress.Start(1, 2, 3, dirt, 0, null, 0, 0, now: 30.0, priorDamage: 0.25f);
+        Assert.True(progress.Abort(1, 2, 3, hardness * 10f, 1e6, 0.0, out kept));
+        Assert.True(kept < hardness);
+        progress.Start(1, 2, 3, dirt, 0, null, 0, 0, now: 40.0, priorDamage: 0.25f);
+        Assert.True(progress.Abort(1, 2, 3, 0f, 50.0, 0.0, out kept));
+        Assert.Equal(0.25f, kept);
+
+        // An abort of another cell, or with no break going, ends nothing
+        progress.Start(1, 2, 3, dirt, 0, null, 0, 0, now: 60.0);
+        Assert.False(progress.Abort(1, 2, 4, hit, 61.0, 0.0, out _));
+        Assert.True(progress.IsActive);
+        progress.Reset();
+        Assert.False(progress.Abort(1, 2, 3, hit, 61.0, 0.0, out _));
+    }
+
+    [Fact]
+    public void AHeldBreakSwingsOncePerHitUntilItEndsOrOutlastsItsTime()
+    {
+        var dirt = BlockOf("dirt");
+        var gap = Mining.BlockHitGapSeconds(null);
+        var required = BreakProgress.RequiredSeconds(Mining.HardnessOf(dirt, 0), Mining.BlockDamage(null), gap);
+        var progress = new BreakProgress();
+        progress.Start(1, 2, 3, dirt, 0, null, 0, 0, now: 0.0);
+
+        // The start shows the first hit; each later hit shows once
+        Assert.False(progress.TakeSwing(gap * 0.5));
+        Assert.True(progress.TakeSwing(gap * 1.01));
+        Assert.False(progress.TakeSwing(gap * 1.5));
+        Assert.True(progress.TakeSwing(gap * 2.01));
+
+        // No swing outlives the break's own time by more than the grace, nor an abort
+        Assert.False(progress.TakeSwing(required + NetworkConfig.NetBreakSwingGraceSeconds + gap * 2));
+        progress.Start(1, 2, 3, dirt, 0, null, 0, 0, now: 0.0);
+        progress.Abort(1, 2, 3, 0f, gap * 0.5, 0.0, out _);
+        Assert.False(progress.TakeSwing(gap * 1.01));
     }
 
     [Fact]

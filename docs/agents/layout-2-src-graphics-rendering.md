@@ -251,6 +251,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   queued sounds one player is sent (in earshot, not its own)
       SpellFxCodec.cs          # the SpellFx frame (kind, two points, size, speed, color per effect), bounds-checked,
                                #   and which queued effects one player is sent (near, not its own prediction)
+      ChopDamageCodec.cs       # the ChopDamage frame (chopped trunk cells: damage and bite face), bounds-checked
       TreeFellCodec.cs         # the TreeFelled frame (pivot, direction, pivot-relative felled blocks), bounds-checked
       StationNetCodec.cs       # the StationState snapshot: campfires, querns, kilns, cast molds
       WaystoneNetCodec.cs      # the waystone messages: the rename request, a player's rows (WaystoneNetRow) and the

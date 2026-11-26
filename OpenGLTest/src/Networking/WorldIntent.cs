@@ -63,6 +63,12 @@ public enum NetIntentKind : byte
     /// <see cref="WorldIntent.Dodge"/>: the server starts that player's own dodge clock, through which no blow lands
     /// on them, at its own pace (its cooldown), and shows the others the slide. Edits no cell (protocol 92).</summary>
     Dodge = 14,
+
+    /// <summary>The player stopped mining the cell the intent names before it broke, having dealt
+    /// <see cref="WorldIntent.Charge"/> damage to it in all: the server ends that player's mining progress (and the
+    /// swing it shows the others) and, on a natural tree's wood, keeps the damage its own clock allows as the cell's
+    /// chop damage. Edits no cell (protocol 96).</summary>
+    BreakAbort = 15,
 }
 
 /// <summary>Which left-click attack an <see cref="NetIntentKind.Attack"/> intent carries (see
@@ -105,6 +111,7 @@ public enum NetAttackKind : byte
 /// <item><see cref="NetIntentKind.Forge"/>: the anvil's cell and the forge recipe's result id (<see cref="Recipe"/>).</item>
 /// <item><see cref="NetIntentKind.SelectMetal"/>: a smeltery cell and the picked molten material (<see cref="Material"/>).</item>
 /// <item><see cref="NetIntentKind.Dodge"/>: the dodge's direction (<see cref="Dodge"/>).</item>
+/// <item><see cref="NetIntentKind.BreakAbort"/>: the mined cell and the damage dealt to it in all (<see cref="Charge"/>).</item>
 /// </list>
 /// GL-free and content-free.
 /// </summary>
@@ -154,6 +161,9 @@ public readonly record struct WorldIntent(
 
     public static WorldIntent BreakComplete(Vector3 eye, Vector3 direction, Vector3 cell) =>
         new(NetIntentKind.BreakComplete, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true);
+
+    public static WorldIntent BreakAbort(Vector3 eye, Vector3 direction, Vector3 cell, float damage) =>
+        new(NetIntentKind.BreakAbort, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true, Charge: damage);
 
     public static WorldIntent Place(Vector3 eye, Vector3 direction, Vector3 cell, Vector3 normal) =>
         new(NetIntentKind.Place, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true,

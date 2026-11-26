@@ -425,6 +425,8 @@ internal sealed class LeftClickAction
         // all belong to that pairing, so carrying progress over would apply the wrong numbers
         if (!_isBreaking || _selectedBlockPosition != _breakingBlockPosition || heldId != _breakingHeldId)
         {
+            // The break left behind ends on the server too, keeping what it dealt
+            RaiseBreakAbort();
             _isBreaking = true;
             _breakFace = SideFaceOf(_selectedFaceNormal);
             _breakingBlockPosition = _selectedBlockPosition;
@@ -438,9 +440,9 @@ internal sealed class LeftClickAction
             _breakPower = Mining.BlockDamage(held);
             _breakHitSeconds = Mining.BlockHitGapSeconds(held,
                 (Camera.Effects?.AttackFactor ?? 1f) * Inventory.Equipment.Stats.MiningFactor);
-            // A natural tree's wood keeps the damage it took (only here: a connected client's server counts
-            // its own break from zero, and a placed log never keeps any)
-            _breakNatural = !_clientMode && BlockType.IsTreeWood(_breakingBlockId) && !WoodState.IsDetached(_breakState);
+            // A natural tree's wood keeps the damage it took (a placed log never keeps any); a connected client's
+            // comes from the server, which counts its own break on from the same damage (BreakProgress)
+            _breakNatural = BlockType.IsTreeWood(_breakingBlockId) && !WoodState.IsDetached(_breakState);
             _breakDamage = _breakNatural && _chunkManager.ChopDamage.TryGet((int)_selectedBlockPosition.X,
                 (int)_selectedBlockPosition.Y, (int)_selectedBlockPosition.Z, out var kept) ? kept.Damage : 0f;
             // Seed the timer with the time since the last swing, up to a whole interval: after a pause the
@@ -738,10 +740,20 @@ internal sealed class LeftClickAction
             player.Quests?.OnBroke(mined);
         }
         _world.RaiseIntent(WorldIntent.BreakComplete(Camera.Position, _selectedAimDirection, cell));
+        // Completed, so the StopBreaking that follows sends no abort
+        _isBreaking = false;
+    }
+
+    // A connected client tells the server a break it started ended short of breaking, with the damage it dealt in
+    // all: the server stops showing the swing and keeps a natural trunk's chop damage (BreakProgress.Abort)
+    private void RaiseBreakAbort()
+    {
+        if (_isBreaking)
+            _world.RaiseIntent(WorldIntent.BreakAbort(Camera.Position, _selectedAimDirection, _breakingBlockPosition, _breakDamage));
     }
 
     // The engine side face (0 -Z, 1 +Z, 2 -X, 3 +X) a horizontal normal points out of, or -1 for a vertical one
-    private static int SideFaceOf(Vector3 normal)
+    internal static int SideFaceOf(Vector3 normal)
     {
         if (normal.Z < -0.5f) return 0;
         if (normal.Z > 0.5f) return 1;
@@ -785,6 +797,7 @@ internal sealed class LeftClickAction
 
     private void StopBreaking()
     {
+        RaiseBreakAbort();
         _isBreaking = false;
         _breakNatural = false;
         _chopStarted = false;

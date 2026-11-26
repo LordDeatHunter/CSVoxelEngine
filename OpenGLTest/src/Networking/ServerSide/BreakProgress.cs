@@ -31,7 +31,9 @@ public enum BreakVerdict
 /// block only when the hits the held item lands at its pace since then add up to the block's
 /// hardness, exactly as the client counts them:
 /// the first hit lands the moment mining starts and one more every
-/// <see cref="Mining.BlockHitGapSeconds"/>, each removing <see cref="Mining.BlockDamage"/>. A changed
+/// <see cref="Mining.BlockHitGapSeconds"/>, each removing <see cref="Mining.BlockDamage"/>, counted on from the damage a
+/// natural trunk already took (its chop damage). <see cref="Abort"/> ends a break short of breaking and says how much of
+/// the damage the client claims its own clock allows, which a trunk keeps. A changed
 /// target or held item restarts the break, a refused tool never completes it, and a creative
 /// player breaks at once, except an unbreakable block, which nobody breaks. Any verdict ends the
 /// current break. GL-free; main thread only.
@@ -51,6 +53,17 @@ public sealed class BreakProgress
     private bool _allowed;
     private double _startedAt;
     private double _requiredSeconds;
+    private float _priorDamage;
+    private float _hitDamage;
+    private float _hitGapSeconds;
+    private float _hardness;
+
+    private int _face;
+    private int _swingsShown;
+
+    /// <summary>The side face (0..3, -1 for a top or bottom) the break in progress was started on, which a chopped
+    /// trunk shows its bite in.</summary>
+    public int Face => _face;
 
     /// <summary>Whether a break is in progress.</summary>
     public bool IsActive => _active;
@@ -62,8 +75,10 @@ public sealed class BreakProgress
     /// its <paramref name="heldInstance"/>), at server time <paramref name="now"/>.
     /// </summary>
     public void Start(int x, int y, int z, ushort blockId, byte state, Item? held, ushort heldId, int heldInstance,
-        double now, float speedFactor = 1f)
+        double now, float speedFactor = 1f, float priorDamage = 0f, int face = -1)
     {
+        _face = face;
+        _swingsShown = 0;
         _active = true;
         (_x, _y, _z) = (x, y, z);
         _blockId = blockId;
@@ -71,8 +86,56 @@ public sealed class BreakProgress
         _heldInstance = heldInstance;
         _allowed = Mining.CanMine(blockId, held, state);
         _startedAt = now;
-        _requiredSeconds = RequiredSeconds(Mining.HardnessOf(blockId, state), Mining.BlockDamage(held),
-            Mining.BlockHitGapSeconds(held, speedFactor));
+        _hardness = Mining.HardnessOf(blockId, state);
+        _priorDamage = Math.Max(0f, priorDamage);
+        _hitDamage = Mining.BlockDamage(held);
+        _hitGapSeconds = Mining.BlockHitGapSeconds(held, speedFactor);
+        _requiredSeconds = RequiredSeconds(_hardness, _hitDamage, _hitGapSeconds, _priorDamage);
+    }
+
+    /// <summary>
+    /// Whether the player is still swinging at the break at server time <paramref name="now"/>: a break is in
+    /// progress and has not run past the time it needs (or <see cref="NetworkConfig.NetBreakSwingCapSeconds"/> for one
+    /// that never completes) plus a grace, so a lost abort cannot leave the others watching a swing forever.
+    /// </summary>
+    public bool IsSwinging(double now) =>
+        _active && now - _startedAt <= Math.Min(_requiredSeconds, NetworkConfig.NetBreakSwingCapSeconds)
+            + NetworkConfig.NetBreakSwingGraceSeconds;
+
+    /// <summary>
+    /// True once for every hit of the break in progress that has landed by server time <paramref name="now"/> past
+    /// the first (which the start itself shows), while <see cref="IsSwinging"/>: the server shows the others one swing
+    /// per hit of a held break, at the held item's pace, though the client only reports the start and the end.
+    /// </summary>
+    public bool TakeSwing(double now)
+    {
+        if (!IsSwinging(now) || _hitGapSeconds <= 0f) return false;
+        var hits = (int)Math.Min(MaxHits, Math.Floor((now - _startedAt) / _hitGapSeconds));
+        if (hits <= _swingsShown) return false;
+        _swingsShown = hits;
+        return true;
+    }
+
+    /// <summary>
+    /// Ends the break of the cell (<paramref name="x"/>, <paramref name="y"/>, <paramref name="z"/>) short of breaking,
+    /// the client claiming <paramref name="claimedDamage"/> dealt in all, at server time <paramref name="now"/>.
+    /// Returns the damage the cell keeps: the claim held between the damage it started with and what the hits
+    /// that fit since the start (plus <paramref name="slackSeconds"/>) could deal, and always short of its hardness;
+    /// a refused tool deals none. False, ending nothing, when no break of that cell is in progress.
+    /// </summary>
+    public bool Abort(int x, int y, int z, float claimedDamage, double now, double slackSeconds, out float keptDamage)
+    {
+        keptDamage = 0f;
+        if (!_active || x != _x || y != _y || z != _z) return false;
+        _active = false;
+        keptDamage = _priorDamage;
+        if (!_allowed || _hitDamage <= 0f) return true;
+
+        var elapsed = Math.Max(0.0, now - _startedAt + slackSeconds);
+        var hits = _hitGapSeconds <= 0f ? MaxHits : (int)Math.Min(MaxHits, Math.Floor(elapsed / _hitGapSeconds) + 1);
+        var most = _priorDamage + hits * _hitDamage;
+        keptDamage = Math.Clamp(claimedDamage, _priorDamage, Math.Min(most, MathF.BitDecrement(_hardness)));
+        return true;
     }
 
     /// <summary>
@@ -109,12 +172,13 @@ public sealed class BreakProgress
     /// each hit deals <paramref name="damage"/> every <paramref name="hitGapSeconds"/>: hits are
     /// summed in float exactly like the client's loop, so both agree on the count. 0 for a block of
     /// hardness 0 (it pops on first contact); infinity when no number of hits would ever do it.
+    /// <paramref name="priorDamage"/> is what the block already took (a natural trunk's chop damage), the count's start.
     /// </summary>
-    public static double RequiredSeconds(float hardness, float damage, float hitGapSeconds)
+    public static double RequiredSeconds(float hardness, float damage, float hitGapSeconds, float priorDamage = 0f)
     {
         if (hardness <= 0f) return 0.0;
         if (damage <= 0f || hardness / damage > MaxHits) return double.PositiveInfinity;
-        var dealt = 0f;
+        var dealt = priorDamage;
         var hits = 0;
         while (dealt < hardness)
         {

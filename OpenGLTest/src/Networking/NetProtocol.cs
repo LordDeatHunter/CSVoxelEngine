@@ -121,6 +121,9 @@ public enum NetMessage : byte
     /// <summary>Server to every client: a tree it felled (<see cref="TreeFellCodec"/>), which each client runs as a
     /// cosmetic fall of its own; sent after the <see cref="BlockChanges"/> that took its cells.</summary>
     TreeFelled = 92,
+    /// <summary>Server to a client: chopped natural trunk cells (<see cref="ChopDamageCodec"/>), every one on join and
+    /// each change after, which the client's mesher draws as the bite and its own mining counts on from.</summary>
+    ChopDamage = 93,
 }
 
 /// <summary>
@@ -398,8 +401,11 @@ public static class NetFraming
     /// 94: <see cref="NetInventoryAction.CreativeClear"/> starts with an instance flag and may name one tool or gear
     /// instance (the creative panel's instance rows); an older peer would misread the frame.
     /// 95: <see cref="NetMessage.TreeFelled"/>, a felled tree each client runs as a cosmetic fall; an older client would
-    /// drop the connection on the unknown message.</summary>
-    public const int ProtocolVersion = 95;
+    /// drop the connection on the unknown message.
+    /// 96: <see cref="NetIntentKind.BreakAbort"/> and <see cref="NetMessage.ChopDamage"/>: a break that ends short is
+    /// reported, the others' swing stops with it and a natural trunk keeps its chop damage, synced to every client; an
+    /// older server would drop the client for the unknown intent.</summary>
+    public const int ProtocolVersion = 96;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

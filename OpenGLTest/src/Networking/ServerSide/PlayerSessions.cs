@@ -56,6 +56,12 @@ internal sealed class PlayerSessions
         SendServerHello(client, spawn);
         SendInventory(client, player);
         SendQuests(client, player);
+        // Every chopped trunk cell, so its bite shows and this player's mining counts on from it
+        using (var chops = new PacketWriter(NetMessage.ChopDamage))
+        {
+            ChopDamageCodec.Write(chops, ChopDamageCodec.Snapshot(_state.World.GetChunkManager().ChopDamage));
+            client.Send(chops.ToArray());
+        }
         // A returning player's health (or death) is mirrored at once
         SendPlayerStatus(client, player);
         BroadcastPlayerList();
@@ -261,6 +267,9 @@ internal sealed class PlayerSessions
         foreach (var player in _state.PlayerList)
         {
             player.TickStatus((float)deltaTime, chunks, _state.World.Campfires);
+            // A held break swings on for the others at its hit pace (its client sends only the start and the end)
+            if (player.Breaking.TakeSwing(_state.Elapsed))
+                player.NoteAction(NetPlayerAction.Punch);
             // A death is announced in the chat once, and re-armed by the respawn
             if (player.Status.IsDead && !player.DeathAnnounced)
             {

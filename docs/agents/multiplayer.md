@@ -440,7 +440,16 @@ empty. Then, by kind:
   the client counts them (first hit at the start, then one per `Mining.BlockHitGapSeconds`, each dealing
   `Mining.BlockDamage`, summed in float — `BreakProgress.RequiredSeconds`), less
   `NetBreakSlackSeconds` of jitter, never with a tool `Mining.CanMine` refuses, and never after the
-  target or the held item changed; a server-creative player breaks at once. The break itself is
+  target or the held item changed; a server-creative player breaks at once. A natural trunk's break
+  counts on from its chop damage (`priorDamage`). A break that ends short (released, retargeted, held item
+  changed) sends `BreakAbort` (protocol 96) with the damage the client dealt: `BreakProgress.Abort` ends it and
+  keeps the claim clamped between the damage it started with and what the hits that fit the server's clock could
+  deal (always short of the hardness), which a natural trunk stores in the server's `ChunkManager.ChopDamage`
+  (saved like singleplayer's) and broadcasts as a `ChopDamage` frame (`ChopDamageCodec`; every chopped cell is sent
+  on join too). The client stores them for its mesher's bite and its own count (`ClientMirror.ApplyChopDamage`;
+  a block change to anything but wood clears a cell). While a break is in progress the server shows the others one
+  `Punch` per hit at the held item's pace (`BreakProgress.TakeSwing` in `PlayerSessions.TickPlayers`), capped by
+  `NetBreakSwingCapSeconds` and `NetBreakSwingGraceSeconds` so a lost abort cannot swing forever. The break itself is
   `World.BreakBlockFor` (forwarding to `BlockEditor.BreakBlockFor`), i.e. the full
   `BlockEditor.RemoveBlock`: felling (`FellWood`, which now runs on the
   server), multiblock revert, loot through `DropManager.SpawnLoot` (picked up by the nearest player

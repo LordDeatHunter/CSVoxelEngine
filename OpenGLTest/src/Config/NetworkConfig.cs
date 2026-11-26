@@ -84,6 +84,10 @@ public static class NetworkConfig
     // Seconds by which a break completion may beat the server's own count of its hits: the start
     // can reach the server later than the completion, relative to when the client sent them.
     public const double NetBreakSlackSeconds = 0.1;
+    // How long the others keep seeing a player swing at a block it mines with no completion or abort heard: the
+    // break's own time capped at the cap (a refused tool never completes), plus the grace.
+    public const double NetBreakSwingCapSeconds = 30.0;
+    public const double NetBreakSwingGraceSeconds = 1.0;
     // The same forgiveness for the pace between two attacks.
     public const double NetAttackSlackSeconds = 0.1;
     /// <summary>

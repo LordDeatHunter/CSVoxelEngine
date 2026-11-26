@@ -119,6 +119,7 @@ public sealed class GameServerTests : IDisposable
         public readonly List<SoundEvent> Sounds = [];
         public readonly List<SpellFx> SpellFx = [];
         public readonly List<TreeFell> Fells = [];
+        public readonly List<ChopDamageCodec.Cell> Chops = [];
 
         public void Drain(NetworkClient client)
         {
@@ -218,6 +219,13 @@ public sealed class GameServerTests : IDisposable
                     case NetMessage.TreeFelled:
                         Fells.Add(TreeFellCodec.Read(reader));
                         break;
+                    case NetMessage.ChopDamage:
+                    {
+                        var cells = new List<ChopDamageCodec.Cell>();
+                        ChopDamageCodec.Read(reader, cells);
+                        Chops.AddRange(cells);
+                        break;
+                    }
                 }
             }
         }
@@ -2393,6 +2401,53 @@ public sealed class GameServerTests : IDisposable
         Assert.Equal(javelin, carried!.Value.ItemId);
         Assert.Equal(PlayerOf(thrower).Id, carried.Value.Ammo);
         Assert.True(carried.Value.Velocity.Y > 0f || carried.Value.Position.Y > arena.Eye.Y);
+    }
+
+    [Fact]
+    public void AnAbortedChopKeepsTheTrunksDamageForEveryClientAndTheNextBreakCountsOnFromIt()
+    {
+        using var chopper = Connect("Chopper");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(chopper.Server!.Value.Spawn);
+        var log = ContentRegistry.RequireBlock("oak_log").Id;
+        var natural = WoodState.Encode(WoodState.ThicknessMask, 0, false);
+        SetCell(arena.Front, log, natural);
+        var axe = ContentRegistry.RequireItem("primitive_axe");
+        GrantAsSurvival(chopper, axe.Id, 1);
+        Assert.True(Mining.CanMine(log, axe, natural));
+        var hit = Mining.BlockDamage(axe);
+        var gap = Mining.BlockHitGapSeconds(axe);
+        var hardness = Mining.HardnessOf(log, natural);
+        Assert.True(hardness > 5f * hit, "the trunk should take several axe hits");
+
+        // Two hits' worth of time, then the player lets go claiming far more than that
+        var start = SendWorld(chopper, WorldIntent.BreakStart(arena.Eye, arena.AimAtFront, arena.Front));
+        Assert.True(AwaitResult(chopper, start));
+        for (var t = 0.0; t < gap * 1.2; t += 0.02)
+            Tick(0.02);
+        var abort = SendWorld(chopper, WorldIntent.BreakAbort(arena.Eye, arena.AimAtFront, arena.Front, hardness * 0.9f));
+        Assert.True(AwaitResult(chopper, abort));
+
+        // The server keeps what its clock allows, the trunk stands, and both clients hear the same damage
+        var damage = _world.GetChunkManager().ChopDamage;
+        Assert.True(damage.TryGet((int)arena.Front.X, (int)arena.Front.Y, (int)arena.Front.Z, out var kept));
+        Assert.InRange(kept.Damage, hit * 2f - 1e-4f, hit * 4f + 1e-4f);
+        Assert.Equal(log, CellAt(arena.Front).Id);
+        var sw = Stopwatch.StartNew();
+        while (InboxOf(watcher).Chops.All(c => c.Damage != kept.Damage) && sw.Elapsed.TotalSeconds < 5)
+            Tick(0.01);
+        Assert.Contains(InboxOf(watcher).Chops, c => c.X == (int)arena.Front.X && c.Damage == kept.Damage);
+
+        // The next break is judged from that damage: it completes in the time the rest of the hits take
+        var rest = BreakProgress.RequiredSeconds(hardness, hit, gap, kept.Damage);
+        Assert.True(rest < BreakProgress.RequiredSeconds(hardness, hit, gap));
+        var again = SendWorld(chopper, WorldIntent.BreakStart(arena.Eye, arena.AimAtFront, arena.Front));
+        Assert.True(AwaitResult(chopper, again));
+        for (var t = 0.0; t < rest + 0.05; t += 0.02)
+            Tick(0.02);
+        var complete = SendWorld(chopper, WorldIntent.BreakComplete(arena.Eye, arena.AimAtFront, arena.Front));
+        Assert.True(AwaitResult(chopper, complete));
+        Assert.NotEqual(log, CellAt(arena.Front).Id);
     }
 
     [Fact]

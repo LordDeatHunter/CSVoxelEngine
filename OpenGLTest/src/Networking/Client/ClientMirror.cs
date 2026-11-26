@@ -138,6 +138,27 @@ internal sealed class ClientMirror
     /// play its collapse show (<see cref="World.CollapseEffects"/>). Never raises
     /// <see cref="World.BlockEdited"/>, so it cannot loop.
     /// </summary>
+    /// <summary>
+    /// The server's chop damage of natural trunk cells (<see cref="NetMessage.ChopDamage"/>): stored (a damage of 0
+    /// clears the cell) so the mesher draws the bite and this client's mining counts on from it, with each chunk
+    /// whose cells changed remeshed.
+    /// </summary>
+    internal void ApplyChopDamage(IReadOnlyList<ChopDamageCodec.Cell> cells)
+    {
+        _netTouchedChunks.Clear();
+        var damage = _chunkManager.ChopDamage;
+        foreach (var cell in cells)
+        {
+            var changed = cell.Damage <= 0f
+                ? damage.Clear(cell.X, cell.Y, cell.Z)
+                : damage.Set(cell.X, cell.Y, cell.Z, cell.Damage, cell.Face);
+            if (changed && _chunkManager.ChunkAt(cell.X, cell.Y, cell.Z) is { } chunk)
+                _netTouchedChunks.Add(chunk.Position);
+        }
+        foreach (var pos in _netTouchedChunks)
+            _chunkManager.ImmediateRemesh(pos);
+    }
+
     internal void ApplyNetworkBlockChanges(IReadOnlyList<NetCellChange> changes)
     {
         _netTouchedChunks.Clear();
@@ -171,6 +192,9 @@ internal sealed class ClientMirror
                 _world.CollapseEffects?.OnCellChanged(change.X, change.Y, change.Z, id, change.Id);
             if (BlockType.ById[change.Id]?.Renderer == BlockRenderer.Quern)
                 _querns.Ensure(change.X, change.Y, change.Z);
+            // Chop damage belongs to the wood that was there (the server forgets it the same way)
+            if (!BlockType.IsTreeWood(change.Id))
+                _chunkManager.ChopDamage.Clear(change.X, change.Y, change.Z);
         }
 
         foreach (var pos in _netTouchedChunks)
