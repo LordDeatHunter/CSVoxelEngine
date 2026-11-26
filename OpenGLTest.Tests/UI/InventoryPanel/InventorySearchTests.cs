@@ -50,7 +50,8 @@ public sealed class InventorySearchTests
         var inventory = TestInventory.Stocked();
         var pickaxe = ContentRegistry.RequireItem("primitive_pickaxe");
 
-        var hits = InventorySearch.Search(Inventory.DisplayName(pickaxe.Id), inventory, creative: true);
+        var hits = InventorySearch.Search(Inventory.DisplayName(pickaxe.Id), inventory, creative: true,
+            SearchScope.Recipes);
 
         Assert.Contains(hits, h => h.IsRecipe && h.Id == pickaxe.Id && h.Recipe != null);
     }
@@ -61,7 +62,8 @@ public sealed class InventorySearchTests
         var inventory = TestInventory.Stocked();
         var flint = ContentRegistry.RequireItem("flint");
 
-        var hits = InventorySearch.Search(Inventory.DisplayName(flint.Id), inventory, creative: true);
+        var hits = InventorySearch.Search(Inventory.DisplayName(flint.Id), inventory, creative: true,
+            SearchScope.Recipes);
 
         Assert.Contains(hits, h => h.IsRecipe
             && h.Recipe!.Ingredients.Any(i => i.Accepts(flint.Id)));
@@ -75,7 +77,7 @@ public sealed class InventorySearchTests
 
         foreach (var letter in "aeiou")
         {
-            var recipeHits = InventorySearch.Search(letter.ToString(), inventory).Where(h => h.IsRecipe);
+            var recipeHits = InventorySearch.Search(letter.ToString(), inventory, scope: SearchScope.Recipes);
             Assert.All(recipeHits, h => Assert.Contains(h.Recipe!, listed));
         }
     }
@@ -89,13 +91,14 @@ public sealed class InventorySearchTests
             Inventory.CategoryOf(i.AcceptedIds[0]) is InventoryCategory.Blocks or InventoryCategory.Misc));
         var query = Inventory.DisplayName(recipe.ResultId);
 
-        Assert.DoesNotContain(InventorySearch.Search(query, inventory), h => h.Recipe == recipe);
-        Assert.Contains(InventorySearch.Search(query, inventory, creative: true), h => h.Recipe == recipe);
+        Assert.DoesNotContain(InventorySearch.Search(query, inventory, scope: SearchScope.Recipes), h => h.Recipe == recipe);
+        Assert.Contains(InventorySearch.Search(query, inventory, creative: true, SearchScope.Recipes),
+            h => h.Recipe == recipe);
 
         foreach (var ingredient in recipe.Ingredients)
             Assert.True(inventory.Add(ingredient.AcceptedIds[0], ingredient.Count));
         Assert.True(inventory.CanCraft(recipe));
-        Assert.Contains(InventorySearch.Search(query, inventory), h => h.Recipe == recipe);
+        Assert.Contains(InventorySearch.Search(query, inventory, scope: SearchScope.Recipes), h => h.Recipe == recipe);
     }
 
     [Fact]
@@ -105,37 +108,24 @@ public sealed class InventorySearchTests
         var pickaxe = ContentRegistry.RequireItem("primitive_pickaxe");
         var query = Inventory.DisplayName(pickaxe.Id);
 
-        var all = InventorySearch.Search(query, inventory, creative: true);
-        Assert.Contains(all, h => h.IsRecipe);
-        Assert.Contains(all, h => !h.IsRecipe);
-
         var items = InventorySearch.Search(query, inventory, creative: true, SearchScope.Items);
+        Assert.NotEmpty(items);
         Assert.All(items, h => Assert.False(h.IsRecipe));
-        Assert.Equal(all.Count(h => !h.IsRecipe), items.Count);
 
         var recipes = InventorySearch.Search(query, inventory, creative: true, SearchScope.Recipes);
+        Assert.NotEmpty(recipes);
         Assert.All(recipes, h => Assert.True(h.IsRecipe));
-        Assert.Equal(all.Count(h => h.IsRecipe), recipes.Count);
     }
 
     [Fact]
-    public void TheScopeButtonCyclesThroughEveryScopeBackToTheDefault()
+    public void OnlyTheCraftTabSearchesRecipesAndEveryOtherTabSearchesItems()
     {
         var view = new InventoryView();
-        Assert.Equal(SearchScope.All, view.SearchScope);
-
-        var seen = new HashSet<SearchScope>();
-        foreach (var _ in Enum.GetValues<SearchScope>())
+        foreach (var tab in Enum.GetValues<InventoryCategory>())
         {
-            seen.Add(view.SearchScope);
-            view.CycleSearchScope();
+            view.Tab = tab;
+            Assert.Equal(tab == InventoryCategory.Crafting ? SearchScope.Recipes : SearchScope.Items, view.SearchScope);
         }
-        Assert.Equal(Enum.GetValues<SearchScope>().Length, seen.Count);
-        Assert.Equal(SearchScope.All, view.SearchScope);
-
-        view.CycleSearchScope();
-        view.ResetForNewWorld();
-        Assert.Equal(SearchScope.All, view.SearchScope);
     }
 
     [Fact]

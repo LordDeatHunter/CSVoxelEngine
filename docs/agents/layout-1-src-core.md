@@ -42,7 +42,7 @@ OpenGLTest/
       FieldPointer.cs          # the mouse's side of text fields: a press places the caret, Shift extends, holding drags a selection (menu fields, the chat line,
                                #   [E] and chest search, the waystone screen's rename and search fields)
       TextFieldKeys.cs         # maps key events (and the Ctrl/Shift state and clipboard) onto TextFieldEditing for the focused field
-      InventoryPanelInput.cs   # the [E] panel's input: clicks, the right-click equip, scrollbar, search keys and scope button,
+      InventoryPanelInput.cs   # the [E] panel's input: clicks, the right-click equip, scrollbar, search keys,
                                #   creative buttons, hovered row, tooltip
       RowDragInput.cs          # dragging a listed [E] row or a hotbar slot onto a hotbar slot, equipment slot, chest or the panel: press, per-frame lift, drop
       MenuInput.cs             # the pause menu's and shared settings page's input, and applying the window-level settings

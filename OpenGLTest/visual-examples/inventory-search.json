@@ -1,7 +1,7 @@
 {
   // The [E] panel's search and recipe access: run with VOXEL_SCRIPT=visual-examples/inventory-search.json
   // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/inventory-search/. Films the survival Craft tab's
-  // count (just the craftable recipes, no total) beside the search scope button, a survival search (only the
+  // count (just the craftable recipes, no total), a survival search (only the
   // recipes the player can make), a hovered search result's tooltip, and the same search in creative, whose
   // item results carry the catalog's +1/+10/+100/X buttons and whose Craft count reads craftable/total.
   // Same open forest clearing as inventory-ui.json (ground y 9..10).
@@ -15,7 +15,7 @@
     { "op": "give", "block": "item/primitive_pickaxe", "count": 1 },
     { "op": "wait", "seconds": 0.5 },
 
-    // The survival Craft tab: its count is the craftable recipes alone; the scope button reads "All"
+    // The survival Craft tab: its count is the craftable recipes alone
     { "op": "panel", "open": true },
     { "op": "wait", "seconds": 0.5 },
     { "op": "tab", "tab": "crafting" },

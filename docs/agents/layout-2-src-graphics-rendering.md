@@ -434,7 +434,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         LocalGuard.cs          # the local player's guard: begin/end from the input, each block's sound, sparks and wear
       Dodge/                   # the dodge (a sprinting jump to a side or back), namespace VoxelEngine.Player.Dodge
         PlayerDodge.cs         # GL-free dodge clock: start (paid), active (no blow lands), rest before the next
-        DodgeDirection.cs      # left, right, back
+        DodgeDirection.cs      # left, right, back, back-left, back-right
         DodgeRules.cs          # which held keys make a jump a dodge, its heading and speed curve, the view's lean and dip
       SavedPlayerPools.cs      # restores a saved player's inventory, then sizes the mana for its known parts, then
                                #   health and mana (singleplayer and a server's players share the order)
@@ -644,7 +644,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         HudRenderer.cs         # crosshair, hearts, hotbar and its feedback, toasts, FPS and profiler, tooltip,
                                #   player list, the status effect icons (DrawEffects); owns the crosshair, heart and
                                #   effect icon sprites
-        InventoryPanelRenderer.cs # the [E] panel: tabs, search field and scope button, rows, creative catalog
+        InventoryPanelRenderer.cs # the [E] panel: tabs, search field, rows, creative catalog
                                   #   buttons (on the tab's list and on creative item hits), preview, and its hit-tests
         RarityChromeRenderer.cs # the rarity chrome over a list row or the tooltip box: one uChrome quad of the ui
                                 #   program (RarityChrome.For's uniforms), reset to 0 right after; Ui.Chrome

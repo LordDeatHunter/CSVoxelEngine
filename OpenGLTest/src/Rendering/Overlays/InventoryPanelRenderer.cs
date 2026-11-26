@@ -13,7 +13,7 @@ using static VoxelEngine.UI.UiTheme;
 namespace VoxelEngine.Rendering.Overlays;
 
 /// <summary>
-/// The [E] inventory panel: its tabs, search field and scope button, list rows, creative catalog
+/// The [E] inventory panel: its tabs, search field, list rows, creative catalog
 /// buttons and preview card, and the hit-tests that read the same <see cref="InventoryPanelLayout"/>, so a
 /// click lands on exactly what was drawn. The Craft tab's card is <see cref="CraftCardRenderer"/>.
 /// Draws through the <see cref="UIRenderer"/> primitives. Render thread only.
@@ -85,7 +85,6 @@ internal sealed class InventoryPanelRenderer
         var (searchCenter, searchSize) = InventoryPanelLayout.SearchBoxRect(_ui.ScreenSize);
         _ui.DrawInputField(searchCenter, searchSize, view.Search.Text,
             view.Focus == InventoryFocus.Search, SearchPlaceholder(view.SearchScope), time);
-        DrawScopeButton(view.SearchScope);
 
         // A query replaces the tab's list with search results; the list region below doubles as
         // the field's dropdown, and InventoryPanelInput.HandleInventoryClick reads the same
@@ -248,33 +247,11 @@ internal sealed class InventoryPanelRenderer
     internal bool SearchBoxAt(Vector2 windowPoint) =>
         InventoryPanelLayout.SearchBoxAt(_ui.ToCanvas(windowPoint), _ui.ScreenSize);
 
-    /// <summary>Whether a window-pixel point is over the search scope's cycle button.</summary>
-    internal bool ScopeButtonAt(Vector2 windowPoint) =>
-        InventoryPanelLayout.ScopeButtonAt(_ui.ToCanvas(windowPoint), _ui.ScreenSize);
-
     private static string SearchPlaceholder(SearchScope scope) => scope switch
     {
-        SearchScope.Items => "Search items",
         SearchScope.Recipes => "Search recipes",
-        _ => "Search items and recipes",
+        _ => "Search items",
     };
-
-    // The search scope's cycle button beside the field: its label names what the search lists, and a narrowed
-    // scope wears the accent border so it is never mistaken for the default.
-    private void DrawScopeButton(SearchScope scope)
-    {
-        var (center, size) = InventoryPanelLayout.ScopeButtonRect(_ui.ScreenSize);
-        var hovered = _hover is { } p && new UiRect(center, size).Contains(p);
-        _ui.DrawRect(center, size, hovered ? ButtonHover : ChipBackground);
-        _ui.DrawBorder(center, size, Border.Standard, scope == SearchScope.All ? SlotBorderColor : AccentGold);
-        var label = scope switch
-        {
-            SearchScope.Items => "Items",
-            SearchScope.Recipes => "Recipes",
-            _ => "All",
-        };
-        _ui.DrawTextMiddle(_ui.FitText(label, _ui.CountScale, size.X - 8f), center, _ui.CountScale, Rgba.White);
-    }
 
     // The rarity a row shows: a tool or gear row's own rolled stack, else its item's.
     private static Rarity RowRarity(Inventory inventory, ushort id, int toolInstance) =>

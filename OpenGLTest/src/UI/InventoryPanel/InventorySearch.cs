@@ -43,26 +43,26 @@ public readonly record struct SearchHit(
 /// </summary>
 public static class InventorySearch
 {
-    /// <summary>Rows for <paramref name="query"/> over <paramref name="inventory"/>'s stock and
-    /// the recipes the player may see, best match first; an empty query matches nothing. In
+    /// <summary>Rows for <paramref name="query"/> over <paramref name="inventory"/>'s stock (or, for
+    /// <see cref="SearchScope.Recipes"/>, the recipes the player may see), best match first; an empty query matches nothing. In
     /// <paramref name="creative"/> mode the inventory side widens to every item that exists, so a
     /// query reaches something the player has not collected yet, and every recipe is listed.
-    /// <paramref name="scope"/> keeps only the items or only the recipes.</summary>
+    /// <paramref name="scope"/> picks the items or the recipes, never both.</summary>
     public static IReadOnlyList<SearchHit> Search(string? query, Inventory inventory, bool creative = false,
-        SearchScope scope = SearchScope.All)
+        SearchScope scope = SearchScope.Items)
     {
         var q = query?.Trim() ?? "";
         if (q.Length == 0) return [];
 
         var hits = new List<SearchHit>();
-        if (scope != SearchScope.Recipes)
+        if (scope == SearchScope.Items)
         {
             var owned = new HashSet<ushort>();
             AddInventoryHits(q, inventory, hits, owned, creative);
             if (creative)
                 AddCatalogHits(q, inventory, hits, owned);
         }
-        if (scope != SearchScope.Items)
+        else
             AddRecipeHits(q, inventory.ListedRecipes(creative), hits);
 
         hits.Sort((a, b) =>

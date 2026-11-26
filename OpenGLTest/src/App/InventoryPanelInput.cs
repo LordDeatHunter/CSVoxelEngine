@@ -16,7 +16,7 @@ using VoxelEngine.UI.Menus;
 
 namespace VoxelEngine.App;
 
-/// <summary>The [E] panel's input: opening and closing it, clicks and the right-click equip, the scrollbar, the search field's keys and scope button, the creative catalog buttons, the hovered row (number-key equips) and the hover tooltip. Every change the server owns is sent through the client session as well. Owned by Program; main thread only.</summary>
+/// <summary>The [E] panel's input: opening and closing it, clicks and the right-click equip, the scrollbar, the search field's keys, the creative catalog buttons, the hovered row (number-key equips) and the hover tooltip. Every change the server owns is sent through the client session as well. Owned by Program; main thread only.</summary>
 internal sealed class InventoryPanelInput
 {
     private readonly InputManager inputManager;
@@ -637,8 +637,7 @@ internal sealed class InventoryPanelInput
     }
 
     /// <summary>
-    /// Routes one left-click inside the open panel: the field boxes focus, the scope button cycles
-    /// what the search lists, tabs switch, rows pick for preview (or act on a search result),
+    /// Routes one left-click inside the open panel: the field boxes focus, tabs switch, rows pick for preview (or act on a search result),
     /// crafting controls feed the open recipe, and hotbar slots equip the pick (clicking what the
     /// slot already shows clears it).
     /// </summary>
@@ -651,12 +650,6 @@ internal sealed class InventoryPanelInput
         if (renderManager.Ui.Panel.SearchBoxAt(position))
         {
             inventoryView.Focus = InventoryFocus.Search;
-            return;
-        }
-        // The scope button beside it keeps the field's focus, so typing carries on after a cycle
-        if (renderManager.Ui.Panel.ScopeButtonAt(position))
-        {
-            inventoryView.CycleSearchScope();
             return;
         }
         inventoryView.Focus = InventoryFocus.None;
