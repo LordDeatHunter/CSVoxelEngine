@@ -9,8 +9,8 @@ namespace VoxelEngine.Player;
 /// the local player), from explicit feet heights and body flags, so it never reads a camera.
 /// A step of more than <c>maxStepBlocks</c> between two observations is a teleport (spawn
 /// settle, scripts, a respawn), never a fall; flight forgets the fall; landing in water or
-/// in creative is free, and so is a fall that passed over a sheltered column (a battle tower's
-/// footprint) at any point.
+/// in creative is free, and so is a fall during which the body was fall immune at any point (the
+/// featherfall a battle tower's collapse grants, see <see cref="Status.StatusEffectSet.FallImmune"/>).
 /// </summary>
 public sealed class FallTracker
 {
@@ -24,8 +24,8 @@ public sealed class FallTracker
     private float _prevFeet;
     private bool _wasGrounded = true;
     private bool _hasFallState;
-    // Whether the current fall passed over a sheltered column (see Observe's sheltered)
-    private bool _fallSheltered;
+    // Whether the body was fall immune at any observation of the current fall (see Observe's fallImmune)
+    private bool _fallImmune;
 
     /// <summary>
     /// The drop in blocks the latest <see cref="Observe"/> landed (grounded after airborne), whether
@@ -41,12 +41,12 @@ public sealed class FallTracker
     /// <paramref name="inWater"/> or <paramref name="cushioned"/> (a bounce block caught it,
     /// which springs the body back up, or a soft-landing block;
     /// <see cref="PlayerBodyProbe.LandingCushioned"/>) or unless any observation of the fall, the landing's
-    /// included, was <paramref name="sheltered"/> (the body over a battle tower's footprint, so a fall from the tower,
-    /// its collapse included, is free); <paramref name="flying"/> and a step larger than
+    /// included, was <paramref name="fallImmune"/> (a featherfall effect, so a fall that began under it is free even
+    /// when the effect ran out on the way down); <paramref name="flying"/> and a step larger than
     /// <paramref name="maxStepBlocks"/> reset the peak to the current feet.
     /// </summary>
     public int Observe(float feet, bool grounded, bool flying, bool inWater, bool creative, float maxStepBlocks,
-        bool cushioned = false, bool sheltered = false)
+        bool cushioned = false, bool fallImmune = false)
     {
         var damage = 0;
         LandedDrop = 0f;
@@ -62,13 +62,13 @@ public sealed class FallTracker
         {
             _fallPeakFeet = feet;
             _wasGrounded = grounded;
-            _fallSheltered = false;
+            _fallImmune = false;
         }
         else if (flying)
         {
             _fallPeakFeet = feet;
             _wasGrounded = grounded;
-            _fallSheltered = false;
+            _fallImmune = false;
         }
         else if (!grounded)
         {
@@ -76,17 +76,17 @@ public sealed class FallTracker
                 _fallPeakFeet = MathF.Max(_fallPeakFeet, _prevFeet);
             _fallPeakFeet = MathF.Max(_fallPeakFeet, feet);
             _wasGrounded = false;
-            _fallSheltered |= sheltered;
+            _fallImmune |= fallImmune;
         }
         else if (!_wasGrounded)
         {
             var drop = _fallPeakFeet - feet;
             LandedDrop = MathF.Max(0f, drop);
-            if (!creative && !inWater && !cushioned && !sheltered && !_fallSheltered)
+            if (!creative && !inWater && !cushioned && !fallImmune && !_fallImmune)
                 damage = PlayerHealth.FallDamage(drop);
             _fallPeakFeet = feet;
             _wasGrounded = true;
-            _fallSheltered = false;
+            _fallImmune = false;
         }
         else
         {
@@ -106,7 +106,7 @@ public sealed class FallTracker
         _prevFeet = feet;
         _wasGrounded = grounded;
         _hasFallState = true;
-        _fallSheltered = false;
+        _fallImmune = false;
         LandedDrop = 0f;
     }
 }

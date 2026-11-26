@@ -1,0 +1,8 @@
+{
+  // A battle tower's collapse (TowerManager): every player inside the tower when the ruin starts falling drifts down
+  // unhurt for a minute. A boon: no damage, no slowdown, only fall immunity (FallTracker).
+  "name": "Featherfall",
+  "durationSeconds": 60,
+  "fallImmune": true,
+  "icon": "assets/textures/ui/effect_featherfall.png"
+}

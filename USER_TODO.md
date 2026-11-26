@@ -512,6 +512,9 @@ placeholders back (`--check` compares).
   `tools/generate-map-icons.py`. Keep the arrow pointing straight up and near white, and every icon centered.
 - [ ] **Quest check badge** — `quest_check.png`, 64x64, a green disc with a white check, drawn untinted at the top-right
   of a complete quest's node.
+- [ ] **Featherfall effect icon** — `effect_featherfall.png`, 32x32, a white feather on a diagonal (5 colors), the HUD
+  icon of the fall immunity a collapsing battle tower grants. Drawn by a one-off script (not kept); match the other
+  `effect_*.png` icons' framing.
 
 ## Particles
 

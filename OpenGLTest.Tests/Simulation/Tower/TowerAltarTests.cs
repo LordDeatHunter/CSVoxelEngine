@@ -7,6 +7,7 @@ using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.Simulation.Tower;
+using VoxelEngine.Status;
 using VoxelEngine.WorldGen.Structures;
 using Xunit;
 
@@ -365,5 +366,38 @@ public sealed class TowerAltarTests
             // A record with no world site has nothing to collapse
             Assert.Null(siteless.Collapse);
         }
+    }
+
+    [Fact]
+    public void ACollapseGrantsFallImmunityToThePlayersInsideTheTowerOnceItStarts()
+    {
+        var skeletons = new SkeletonManager(EntityRegistry.Require(Skeleton.EntityName));
+        var towers = Authoritative(out var chunks);
+        var record = towers.Track(TowerRecord.FromSite(TowerSiteFixture.SiteOf(WorldGenerationConfig.TowerMinRadius, 3, 0)));
+        var floor = record.Floors[0].BottomY;
+        var inside = new StubTarget(StubTarget.EyeAt(new Vector3(record.CenterX + 0.5f, floor + 1f, record.CenterZ + 0.5f)))
+            { Effects = new StatusEffectSet() };
+        var onRoof = new StubTarget(StubTarget.EyeAt(new Vector3(record.CenterX + 0.5f, record.Floors[^1].TopY + 1f,
+            record.CenterZ + 0.5f))) { Effects = new StatusEffectSet() };
+        var outside = new StubTarget(StubTarget.EyeAt(new Vector3(record.CenterX + record.OuterRadius + 4f, floor + 1f,
+            record.CenterZ + 0.5f))) { Effects = new StatusEffectSet() };
+        IReadOnlyList<IMobTarget> targets = [inside, onRoof, outside];
+        towers.MarkDefeated(record);
+
+        // The death and loot play first: nobody is immune before the collapse itself starts
+        towers.Update(Dt, chunks, skeletons, targets, null, null);
+        Assert.False(inside.Effects.FallImmune);
+
+        var steps = (int)(MobConfig.TowerCollapseDelaySeconds / Dt) + 2;
+        for (var i = 0; i < steps; i++) towers.Update(Dt, chunks, skeletons, targets, null, null);
+
+        Assert.True(inside.Effects.FallImmune);
+        Assert.True(onRoof.Effects.FallImmune);
+        Assert.False(outside.Effects.FallImmune);
+
+        // Once only: one who walks in later is not granted it
+        var late = new StubTarget(inside.Eye) { Effects = new StatusEffectSet() };
+        towers.Update(Dt, chunks, skeletons, [late], null, null);
+        Assert.False(late.Effects.FallImmune);
     }
 }

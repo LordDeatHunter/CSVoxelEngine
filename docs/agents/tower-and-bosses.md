@@ -390,9 +390,13 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
   `Waiting` chunks, `Done`; the in-layer index is not saved, since a rescan is idempotent: a cell no longer holding its
   expected block reads gone); an entry on a tower that is not Defeated is ignored, and a Defeated tower with none (a save from
   before BT-8) starts a fresh collapse. No wire change: clients see the ruin through the `BlockChanges` journal (protocol
-  stays 27). **No fall damage**: a fall that passed over a tracked tower's footprint disc at any point, or lands on it, bills
-  no damage (`TowerManager.SheltersFall`, fed as `FallTracker.Observe`'s `sheltered` by `LocalPlayer` and
-  `ServerPlayer.ObserveAcceptedState`), so leaping off the tower or riding its collapse down never hurts. **Floor conquered**: when a floor's door opens (never the roof boss), every living player standing on it (`TowerRules.OnFloor`) is healed `MobConfig.TowerFloorClearHealMin`..`Max` HP (`IMobTarget.Heal`, authoritative side only), and `TowerManager.FloorConquered` (raised by the
+  stays 27). **No fall damage**: the moment a collapse starts (its delay over, or at once when resumed from a save) every
+  living player inside the tower (over its footprint disc, above floor 0's slab) gets the `featherfall` status effect
+  (`MobConfig.TowerCollapseFallEffect`, 60 s, `fallImmune`; `TowerRecord.CollapseImmunityGranted` makes it once per
+  session), and a fall during which the body was fall immune at any point bills no damage (`StatusEffectSet.FallImmune`,
+  fed as `FallTracker.Observe`'s `fallImmune` by `LocalPlayer` and `ServerPlayer.ObserveAcceptedState`), so riding the
+  ruin down or leaping off it never hurts. An intact tower shelters nothing, and a creative or flying player is refused
+  the effect like any other. **Floor conquered**: when a floor's door opens (never the roof boss), every living player standing on it (`TowerRules.OnFloor`) is healed `MobConfig.TowerFloorClearHealMin`..`Max` HP (`IMobTarget.Heal`, authoritative side only), and `TowerManager.FloorConquered` (raised by the
   tick, and on a client when a snapshot shows a mirrored tower's door newly open) makes `Particles/FloorConqueredEffects` play the
   `floor_clear` sfx (camera within `JuiceConfig.FloorConqueredSoundRangeBlocks`) and send three shockwave shells
   out of the floor's axis across its whole height to the wall (no particles; the reach is `FloorConqueredEffects.InteriorRadius`, `JuiceConfig.FloorConquered*`), each an `Effects/Post/Shockwave`

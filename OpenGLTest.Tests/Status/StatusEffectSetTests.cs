@@ -82,6 +82,26 @@ public sealed class StatusEffectSetTests
     }
 
     [Fact]
+    public void AFallImmuneEffectAloneIsValidAndGrantsImmunityOnlyWhileActive()
+    {
+        var feather = Effect(0, new StatusEffectDefinition { DurationSeconds = 1f, FallImmune = true });
+        var slow = Slow(1, 5f, 0.5f, 1f);
+        var set = new StatusEffectSet();
+        set.Apply(slow, 1f);
+        Assert.False(set.FallImmune);
+
+        Assert.True(set.Apply(feather, 1f));
+        Assert.True(set.FallImmune);
+        // A boon slows nothing and deals nothing
+        Assert.Equal(0, set.Tick(feather.DurationSeconds * 0.5f, 100));
+        Assert.Equal(slow.MoveFactor, set.MoveFactor);
+
+        set.Tick(feather.DurationSeconds, 100);
+        Assert.False(set.FallImmune);
+        Assert.True(set.IsActive(slow));
+    }
+
+    [Fact]
     public void DamagePerTickIsAtLeastOneAndGrowsWithMaxHealth()
     {
         Assert.True(StatusEffectSet.DamagePerTick(0.001f, 10) >= 1);

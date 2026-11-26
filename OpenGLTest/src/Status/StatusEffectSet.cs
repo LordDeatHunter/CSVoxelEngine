@@ -31,6 +31,9 @@ public sealed class StatusEffectSet
     /// <summary>The attack pace factor: the lowest of the active effects', 1 when none slows.</summary>
     public float AttackFactor { get; private set; } = 1f;
 
+    /// <summary>Whether any active effect is <see cref="StatusEffect.FallImmune"/>, so a landing bills no damage.</summary>
+    public bool FallImmune { get; private set; }
+
     /// <summary>
     /// Asks whether the owner is immune to an effect by its file name (worn gear that blocks it); an immune
     /// effect never applies. Null means no immunity. Only the authoritative side ever applies effects, so a
@@ -200,6 +203,7 @@ public sealed class StatusEffectSet
         byte mask = 0;
         var move = 1f;
         var attack = 1f;
+        var fallImmune = false;
         if (_active != null)
         {
             foreach (var effect in _active)
@@ -209,10 +213,12 @@ public sealed class StatusEffectSet
                 mask |= effect.Bit;
                 move = Math.Min(move, effect.MoveFactor);
                 attack = Math.Min(attack, effect.AttackFactor);
+                fallImmune |= effect.FallImmune;
             }
         }
         Mask = mask;
         MoveFactor = move;
         AttackFactor = attack;
+        FallImmune = fallImmune;
     }
 }

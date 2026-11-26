@@ -9,6 +9,7 @@ using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Networking;
 using VoxelEngine.Player;
 using VoxelEngine.Saves;
+using VoxelEngine.Status;
 using VoxelEngine.WorldGen.Structures;
 
 namespace VoxelEngine.Simulation.Tower;
@@ -81,12 +82,6 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
             if (record.Contains(x, z)) return record;
         return null;
     }
-
-    /// <summary>Whether a body at <paramref name="position"/> is over a tracked tower's footprint disc, where a fall
-    /// bills no damage (<see cref="FallTracker"/>), so neither leaping off the tower nor riding its collapse down
-    /// hurts.</summary>
-    public bool SheltersFall(Vector3 position) =>
-        RecordAt((int)MathF.Floor(position.X), (int)MathF.Floor(position.Z)) != null;
 
     /// <summary>
     /// Whether the chest at <paramref name="chest"/> stands on a floor of a tracked tower that is still sealed (the
@@ -658,8 +653,26 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
                 Log.WriteLine($"Tower at ({record.CenterX}, {record.CenterZ}) begins to collapse.");
             }
             var going = record.Collapse.Step(dt, blocks, chunks, ref scan, _bodyAt);
+            if (record.Collapse.DelayLeft <= 0f && !record.CollapseImmunityGranted)
+            {
+                record.CollapseImmunityGranted = true;
+                GrantCollapseImmunity(record, _targets);
+            }
             if (record.Collapse.Done) Log.WriteLine($"Tower at ({record.CenterX}, {record.CenterZ}) has collapsed into a ruin.");
             if (!going || scan <= 0) return;
+        }
+    }
+
+    // The moment a collapse starts, every living player inside the tower (over its footprint disc, above its ground
+    // floor) gets the fall-immunity effect, so riding the ruin down or leaping off it never hurts (FallTracker)
+    private static void GrantCollapseImmunity(TowerRecord record, IReadOnlyList<IMobTarget> targets)
+    {
+        for (var i = 0; i < targets.Count; i++)
+        {
+            var target = targets[i];
+            if (!TowerRules.OnFloor(target.Eye, record.CenterX, record.CenterZ, record.OuterRadius,
+                    record.Floors[0].BottomY, int.MaxValue)) continue;
+            StatusEffects.Apply(target, MobConfig.TowerCollapseFallEffect);
         }
     }
 

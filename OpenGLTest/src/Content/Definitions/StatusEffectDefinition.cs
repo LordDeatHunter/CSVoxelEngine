@@ -28,6 +28,9 @@ public sealed class StatusEffectDefinition
     /// <summary>The factor the target's attack pace is multiplied by, in 0..1 exclusive of 0; default 1.</summary>
     public float? AttackFactor { get; set; }
 
+    /// <summary>Whether a fall landed while the effect is active bills no damage; default false.</summary>
+    public bool? FallImmune { get; set; }
+
     /// <summary>What a tick does to the cells around the target; every flag defaults to false.</summary>
     public BlocksDefinition? Blocks { get; set; }
 

@@ -764,6 +764,9 @@ public static class MobConfig
     /// <summary>Seconds a defeated tower waits before it starts to collapse (BT-8), so the Skeleton King's death and loot
     /// play first (a first guess).</summary>
     public const float TowerCollapseDelaySeconds = 4f;
+    /// <summary>The status effect (a <c>fallImmune</c> one) every player inside a tower gets the moment its collapse
+    /// starts, so riding the ruin down is never a fall to die from.</summary>
+    public const string TowerCollapseFallEffect = "featherfall";
     /// <summary>The most tower cells the collapse checks against its ruin rule in one frame, across every collapsing tower;
     /// the writes themselves share <see cref="TowerMaxBlockWritesPerFrame"/> with the door and pile sweep.</summary>
     public const int TowerCollapseScanCellsPerFrame = 4096;

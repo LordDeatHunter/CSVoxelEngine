@@ -81,9 +81,10 @@ internal static class StatusEffectLoader
                 $"Status effect '{path}' sets tickSeconds but deals no damage and acts on no blocks.");
         }
 
-        if (!ticks && moveFactor >= 1f && attackFactor >= 1f)
+        var fallImmune = definition.FallImmune == true;
+        if (!ticks && moveFactor >= 1f && attackFactor >= 1f && !fallImmune)
             throw new InvalidOperationException(
-                $"Status effect '{path}' does nothing; it needs damage, a moveFactor or attackFactor below 1, or a block action.");
+                $"Status effect '{path}' does nothing; it needs damage, a moveFactor or attackFactor below 1, a block action or fallImmune.");
 
         Vector3? tint = null;
         if (definition.Tint != null)
@@ -113,7 +114,7 @@ internal static class StatusEffectLoader
             throw new InvalidOperationException($"Status effect '{path}' has a blank deathMessage.");
 
         return new StatusEffect(id, name, definition.Name ?? name, duration, tickSeconds, damageShare,
-            moveFactor, attackFactor, blocks, tint, particle, definition.Icon, definition.DeathMessage);
+            moveFactor, attackFactor, blocks, tint, particle, definition.Icon, definition.DeathMessage, fallImmune);
     }
 
     /// <summary>A slowing factor: 1 when unset; otherwise finite and in 0..1, exclusive of 0.</summary>

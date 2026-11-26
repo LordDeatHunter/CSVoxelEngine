@@ -15,8 +15,9 @@ public sealed class StatusEffect
 
     internal StatusEffect(byte id, string name, string displayName, float durationSeconds, float tickSeconds,
         float damageShare, float moveFactor, float attackFactor, StatusEffectBlockAction blockActions,
-        Vector3? tintLinear, FireParticleKind? particle, string? iconPath, string? deathMessage)
+        Vector3? tintLinear, FireParticleKind? particle, string? iconPath, string? deathMessage, bool fallImmune)
     {
+        FallImmune = fallImmune;
         Id = id;
         Name = name;
         DisplayName = displayName;
@@ -54,6 +55,9 @@ public sealed class StatusEffect
 
     /// <summary>The attack pace factor; 1 when the effect does not slow attacks.</summary>
     public float AttackFactor { get; }
+
+    /// <summary>Whether a fall landed while the effect is active bills no damage (a boon, not a harm).</summary>
+    public bool FallImmune { get; }
 
     /// <summary>What each tick does to the cells around the target.</summary>
     public StatusEffectBlockAction BlockActions { get; }

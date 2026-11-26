@@ -57,6 +57,10 @@ public sealed class TowerRecord
     /// authoritative side only, never saved, so a reload kills any restored ones too).</summary>
     internal bool SkeletonsPurged { get; set; }
 
+    /// <summary>Whether the players inside this tower were granted the collapse's fall immunity (<c>TowerManager</c>, once
+    /// its collapse started; authoritative side only, never saved, so a collapse resumed from a save grants it again).</summary>
+    internal bool CollapseImmunityGranted { get; set; }
+
     /// <summary>Where the roof altar's one fight stands.</summary>
     public TowerAltarState AltarState { get; set; }
 
