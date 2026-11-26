@@ -603,7 +603,7 @@ public class Camera : IMobTarget
     /// wired: such a body never blocks.</summary>
     public Guard.PlayerGuard? Guard { get; internal set; }
 
-    /// <summary>The local player's dodge clock, which the physics starts (a sprinting jump to a side or back) and moves
+    /// <summary>The local player's dodge clock, which the physics starts (a sprinting jump press to a side or back) and moves
     /// the body by, and through which no hit lands (<see cref="TakeHit"/>).</summary>
     public Dodge.PlayerDodge Dodge { get; } = new();
 

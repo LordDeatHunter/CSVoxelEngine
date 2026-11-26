@@ -12,8 +12,8 @@ public static class DodgeRules
 {
     /// <summary>
     /// The dodge a jump press starts with these movement keys held (sprint held too, which the caller checks), or null
-    /// for an ordinary jump: a side roll takes exactly one of left and right with neither forward nor back, a back
-    /// dodge takes back alone.
+    /// for an ordinary jump: a side slide takes exactly one of left and right with neither forward nor back, a back
+    /// slide takes back alone.
     /// </summary>
     public static DodgeDirection? DirectionOf(bool forward, bool back, bool left, bool right)
     {
@@ -42,17 +42,18 @@ public static class DodgeRules
     public static float SpeedAt(float progress) =>
         MathUtils.Lerp(CombatConfig.DodgeStartSpeed, CombatConfig.DodgeEndSpeed, MathUtils.SmoothStep(MathUtils.Clamp01(progress)));
 
-    /// <summary>The roll in radians the view takes at <paramref name="progress"/> through a dodge: a lean into a side
-    /// roll that is level again at both ends (positive leans right, <see cref="Juice.StrafeTilt"/>'s sign); a back
-    /// dodge never rolls the view.</summary>
+    /// <summary>The roll in radians the view takes at <paramref name="progress"/> through a dodge: in a side slide the
+    /// head leans over with the body, away from where it slides (the feet lead), level again at both ends (positive
+    /// leans right, <see cref="Juice.StrafeTilt"/>'s sign); a back slide never rolls the view.</summary>
     public static float ViewRoll(DodgeDirection direction, float progress)
     {
         if (direction == DodgeDirection.Back) return 0f;
-        var side = direction == DodgeDirection.Right ? 1f : -1f;
+        var side = direction == DodgeDirection.Right ? -1f : 1f;
         return side * MathUtils.ToRadians(PlayerConfig.DodgeViewRollDegrees) * Arc(progress);
     }
 
-    /// <summary>How far the eye sinks at <paramref name="progress"/> through a dodge, in blocks (the tuck), 0 at both ends.</summary>
+    /// <summary>How far the eye sinks at <paramref name="progress"/> through a dodge, in blocks (the body low in its
+    /// slide), 0 at both ends.</summary>
     public static float ViewDip(float progress) => PlayerConfig.DodgeViewDipBlocks * Arc(progress);
 
     private static float Arc(float progress) => MathF.Sin(MathUtils.Clamp01(progress) * MathF.PI);

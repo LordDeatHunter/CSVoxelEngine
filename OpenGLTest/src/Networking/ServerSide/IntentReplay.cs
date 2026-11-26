@@ -343,7 +343,7 @@ internal sealed class IntentReplay
     /// <summary>
     /// Starts the player's dodge clock for the dodge its body just began: no blow lands on it until the clock runs
     /// out. Refused while the last dodge has not rested (the clock's own cooldown), so a client cannot chain them into
-    /// a standing invulnerability; the stamina is the client's to pay. Other clients see the roll.
+    /// a standing invulnerability; the stamina is the client's to pay. Other clients see the slide.
     /// </summary>
     private static bool DodgeFor(ServerPlayer player, in WorldIntent intent)
     {

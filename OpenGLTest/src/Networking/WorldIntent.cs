@@ -61,7 +61,7 @@ public enum NetIntentKind : byte
 
     /// <summary>The player's body just started a dodge (<see cref="Player.Dodge.PlayerDodge"/>) toward
     /// <see cref="WorldIntent.Dodge"/>: the server starts that player's own dodge clock, through which no blow lands
-    /// on them, at its own pace (its cooldown), and shows the others the roll. Edits no cell (protocol 92).</summary>
+    /// on them, at its own pace (its cooldown), and shows the others the slide. Edits no cell (protocol 92).</summary>
     Dodge = 14,
 }
 

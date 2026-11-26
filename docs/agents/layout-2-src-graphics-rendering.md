@@ -445,7 +445,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ArmSolver.cs           # the two-bone arm math: hand offset for a shoulder pitch and elbow, and the joints that reach an offset
         BowPose.cs             # a bow's two-handed draw: item arm out, string arm to the cheek, side-on torso, the release snap (UsePose.Bow)
         CastMotion.cs          # the staff cast's gesture as pure functions of the cast clock: raise, thrust, recoil, return
-        DodgeMotion.cs         # the dodge's tuck and whole-body flip as pure functions of the dodge clock
+        DodgeMotion.cs         # the dodge's slide (whole-body lean, legs, arms) as pure functions of the dodge clock
       BladeSwingFrame.cs     # what the right arm, the body and the held blade do on one frame of a blade swing (a slice
                                #   or a sword swing): the one struct the body code reads of either
         BodyPartMatrices.cs    # the world matrices of the body parts and the held item's hand anchor (GetPartMatrix/GetHandAnchorMatrix bodies)

@@ -3,7 +3,7 @@ using System;
 namespace VoxelEngine.Player.Dodge;
 
 /// <summary>
-/// One player's dodge clock, GL-free: a roll to a side or a flip back that lasts <see cref="CombatConfig.DodgeSeconds"/>,
+/// One player's dodge clock, GL-free: a slide to a side or back along the ground that lasts <see cref="CombatConfig.DodgeSeconds"/>,
 /// through all of which no blow lands (<see cref="IsActive"/>, read by the hit paths), and then rests
 /// <see cref="CombatConfig.DodgeCooldownSeconds"/> before the next may start. The local <see cref="Camera"/> owns one,
 /// which its physics starts and moves the body by; a server keeps one per player, started by the client's

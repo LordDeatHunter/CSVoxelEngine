@@ -53,7 +53,8 @@ public sealed class GroundDust
         if (moved.LengthSquared() > 1e-8f) _runDirection = Vector2.Normalize(moved);
         _lastFeet = feet;
 
-        Step(walkPhase, camera.IsSprinting, camera.IsGrounded, camera.IsFlying, camera.IsSneaking, camera.IsInWater,
+        // A dodge's slide scuffs the ground like a sprint's footfalls
+        Step(walkPhase, camera.IsSprinting || camera.Dodge.IsActive, camera.IsGrounded, camera.IsFlying, camera.IsSneaking, camera.IsInWater,
             horizontalSpeed, _runDirection, feet, chunks, debris, random);
     }
 

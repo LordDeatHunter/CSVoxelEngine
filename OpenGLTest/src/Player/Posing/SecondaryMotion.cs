@@ -61,8 +61,10 @@ internal sealed class SecondaryMotion
                        + armSide * (throwTwist + _model.Bow.TorsoTwist()
                                     - PunchPose.PunchTwist * PunchPose.PunchWeights(_model.MineT).Extend),
             // The body also leans a little toward whichever side its shoulders are being pulled out to.
+            // (and takes part of a side slide's lean back out, so the hips lead a dodge)
             TorsoRoll = MathF.Cos(_model.WalkPhase) * 0.035f * move + blade.TorsoRoll + _model.Flinch * 0.08f
-                        - armSide * (_model.RightPullX + _model.LeftPullX) * 0.8f,
+                        - armSide * (_model.RightPullX + _model.LeftPullX) * 0.8f
+                        + (_model.DodgeLeans ? DodgeMotion.TorsoRoll(_model.DodgeProgress, _model.DodgeDirection) : 0f),
             HeadPitch = _model.Flinch * 0.45f - crouch * 0.1f,
             HeadYaw = _model.BodyYawLags && _model.LookKnown ? -MathUtils.ToRadians(PlayerModel.WrapDegrees(_model.LookYaw - _model.TrailingBodyYaw)) : 0f,
             // The whole body (legs included) tips toward the heading: forward when swimming ahead, back

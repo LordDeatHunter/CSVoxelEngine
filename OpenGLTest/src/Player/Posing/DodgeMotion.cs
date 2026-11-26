@@ -1,4 +1,3 @@
-using System;
 using System.Numerics;
 using VoxelEngine.Player.Dodge;
 using Pose = VoxelEngine.Player.PlayerModel.Pose;
@@ -6,92 +5,114 @@ using Pose = VoxelEngine.Player.PlayerModel.Pose;
 namespace VoxelEngine.Player.Posing;
 
 /// <summary>
-/// The dodge's body as pure functions of its progress t (0..1, <see cref="PlayerModel.DodgeProgress"/>): the body
-/// snaps into a tuck (knees to the chest, arms hugging them, the back curled), turns one whole flip in the air (over
-/// its side for a side roll, over backward for a back dodge) and opens out again to land on its feet. The flip is a
-/// full turn, so the pose equals the base pose at both ends. Cosmetic; <see cref="PlayerDodge"/> is the gameplay.
+/// The dodge's body as pure functions of its progress t (0..1, <see cref="PlayerModel.DodgeProgress"/>): a slide
+/// along the ground. The body drops at once into the slide, holds it while it skids and rises again at the end
+/// (<see cref="Weight"/>, 0 at both ends, so the pose equals the base pose before and after). To a side the whole
+/// body leans over about its feet, away from where it is going, so the feet lead: the leading leg stretched out, the
+/// other folded under, the low hand down at the ground and the high arm out for balance, the torso held a little more
+/// upright than the legs. Backward it is a low lunge skidding back: the body pitched forward over a deeply bent front
+/// leg, the other leg stretched out behind, one hand down in front and the other arm swept back. Cosmetic;
+/// <see cref="PlayerDodge"/> is the gameplay.
 /// </summary>
 internal static class DodgeMotion
 {
-    // Shares of the dodge: the flip runs between these, the tuck is full from TuckIn to TuckOut and gone by TuckEnd
-    internal const float SpinStart = 0.04f;
-    internal const float SpinEnd = 0.74f;
-    internal const float TuckIn = 0.2f;
-    internal const float TuckOut = 0.5f;
-    internal const float TuckEnd = 0.86f;
+    // Shares of the dodge: down into the slide by DropEnd, held until RiseStart, up again by the end
+    internal const float DropEnd = 0.16f;
+    internal const float RiseStart = 0.68f;
 
-    // The tucked joints in radians (the Pose convention: positive hip and shoulder flex forward, a knee bends negative)
-    private const float TuckHip = 1.75f;
-    private const float TuckKnee = -2.2f;
-    private const float TuckShoulder = 1.05f;
-    private const float TuckElbow = 1.75f;
-    private const float TuckTorso = -0.6f;
-    // A side roll leads with the knee of the side it rolls to, drawn in a little further
-    private const float LeadHipExtra = 0.3f;
-    // A back dodge throws the arms up over the head as it launches, before they come in to the knees
-    private const float BackArmThrow = 2.6f;
-    private const float BackArmThrowEnd = 0.3f;
+    // How far the whole body leans over about its feet, in radians: sideways for a side slide, forward for a back one
+    private const float SideLean = 0.85f;
+    private const float BackLean = 0.45f;
+    // The share of the side lean the torso takes back out, so the hips lead and the chest stays nearer upright
+    private const float SideTorsoRighting = 0.45f;
 
-    // How far above the hips the body turns about: the middle of the tucked ball
-    private const float SpinCenterAboveHips = 0.2f;
+    // A side slide's legs (the Pose convention: positive hip flexes forward, a knee bends negative) and torso pitch
+    private const float SideLeadHip = 0.2f;
+    private const float SideLeadKnee = -0.12f;
+    private const float SideFoldHip = 1.05f;
+    private const float SideFoldKnee = -1.75f;
+    private const float SideTorso = -0.2f;
 
-    /// <summary>How tucked the body is at <paramref name="t"/>, 0..1, 0 with zero slope at both ends.</summary>
-    internal static float Tuck(float t)
+    // A back slide's lunge: the left leg bent deep under the body, the right stretched out behind, the chest low,
+    // and the drop that keeps both feet on the ground
+    private const float BackFrontHip = 1.3f;
+    private const float BackFrontKnee = -1.7f;
+    private const float BackRearHip = -0.5f;
+    private const float BackRearKnee = -0.15f;
+    private const float BackTorso = -0.35f;
+    private const float BackDrop = 0.24f;
+
+    /// <summary>One arm's slide pose, in <see cref="LimbFrames.UpperFrame"/>'s and <see cref="LimbFrames.ForeFrame"/>'s terms.</summary>
+    internal readonly record struct ArmPose(float Roll, float Flex, float Yaw, float Forearm, float Bend);
+
+    // To a side: the low arm (the side leaned to) reaches out and down to the ground, the high one is flung up and out
+    private static readonly ArmPose SideLowArm = new(0.75f, 0.15f, 0f, 0.15f, 0f);
+    private static readonly ArmPose SideHighArm = new(1.75f, 0.2f, 0f, 0.5f, 0.2f);
+    // Backward: the left hand down at the ground ahead, the right arm swept back behind
+    private static readonly ArmPose BackGroundArm = new(0.2f, 0.95f, 0f, 0.1f, 0f);
+    private static readonly ArmPose BackSweptArm = new(0.5f, -1.1f, 0f, 0.35f, 0f);
+
+    /// <summary>How far into the slide pose the body is at <paramref name="t"/>, 0..1, 0 with zero slope at both ends.</summary>
+    internal static float Weight(float t)
     {
         t = MathUtils.Clamp01(t);
-        if (t < TuckIn) return MathUtils.SmoothStep(t / TuckIn);
-        if (t < TuckOut) return 1f;
-        return 1f - MathUtils.SmoothStep((t - TuckOut) / (TuckEnd - TuckOut));
+        if (t < DropEnd) return MathUtils.SmoothStep(t / DropEnd);
+        if (t < RiseStart) return 1f;
+        return 1f - MathUtils.SmoothStep((t - RiseStart) / (1f - RiseStart));
     }
-
-    /// <summary>The angle of the flip at <paramref name="t"/>, in radians: 0 at the start to one whole turn.</summary>
-    internal static float Spin(float t) =>
-        MathF.Tau * MathUtils.SmoothStep((MathUtils.Clamp01(t) - SpinStart) / (SpinEnd - SpinStart));
 
     /// <summary>
-    /// The flip as a rotation of the whole body in its own space (x right, y up, the front toward -z), about a point
-    /// <see cref="SpinCenterAboveHips"/> over the hips at <paramref name="hipHeight"/>. The identity at both ends.
+    /// The lean of the whole body about its feet at <paramref name="t"/>, in its own space (x right, y up, the front
+    /// toward -z): the head goes over away from the side slid to, or forward for a back slide. The identity at both ends.
     /// </summary>
-    internal static Matrix4x4 BodySpin(float t, DodgeDirection direction, float hipHeight)
+    internal static Matrix4x4 BodyLean(float t, DodgeDirection direction)
     {
-        var center = hipHeight + SpinCenterAboveHips;
-        return Matrix4x4.CreateTranslation(0f, -center, 0f) * SpinRotation(t, direction)
-               * Matrix4x4.CreateTranslation(0f, center, 0f);
-    }
-
-    /// <summary>The rotation of the flip at <paramref name="t"/> alone, in the body's space: the head goes over toward
-    /// the side rolled to (about the front axis), or over backward (about the right axis).</summary>
-    internal static Matrix4x4 SpinRotation(float t, DodgeDirection direction)
-    {
-        var angle = Spin(t);
+        var weight = Weight(t);
         return direction switch
         {
-            DodgeDirection.Left => Matrix4x4.CreateRotationZ(angle),
-            DodgeDirection.Right => Matrix4x4.CreateRotationZ(-angle),
-            _ => Matrix4x4.CreateRotationX(angle),
+            DodgeDirection.Left => Matrix4x4.CreateRotationZ(-SideLean * weight),
+            DodgeDirection.Right => Matrix4x4.CreateRotationZ(SideLean * weight),
+            _ => Matrix4x4.CreateRotationX(-BackLean * weight),
         };
     }
 
-    /// <summary>Lays the tuck over <paramref name="pose"/>, weighted by <see cref="Tuck"/>.</summary>
+    /// <summary>The roll the torso adds on its hips at <paramref name="t"/>: part of a side slide's lean taken back out.</summary>
+    internal static float TorsoRoll(float t, DodgeDirection direction) => direction switch
+    {
+        DodgeDirection.Left => SideLean * SideTorsoRighting * Weight(t),
+        DodgeDirection.Right => -SideLean * SideTorsoRighting * Weight(t),
+        _ => 0f,
+    };
+
+    /// <summary>The slide pose of the right arm, or the left when not <paramref name="right"/>.</summary>
+    internal static ArmPose Arm(DodgeDirection direction, bool right) => direction switch
+    {
+        // The body leans away from where it slides, so the low arm is the one on the other side
+        DodgeDirection.Left => right ? SideLowArm : SideHighArm,
+        DodgeDirection.Right => right ? SideHighArm : SideLowArm,
+        _ => right ? BackSweptArm : BackGroundArm,
+    };
+
+    /// <summary>Lays the slide's legs, torso pitch and drop over <paramref name="pose"/>, weighted by <see cref="Weight"/>;
+    /// the arms are frames (<see cref="Arm"/>, laid by <see cref="ArmOverlays"/>).</summary>
     internal static Pose Apply(in Pose pose, float t, DodgeDirection direction)
     {
-        var weight = Tuck(t);
+        var weight = Weight(t);
         if (weight <= 0.001f) return pose;
-        var leftLead = direction == DodgeDirection.Left ? LeadHipExtra : 0f;
-        var rightLead = direction == DodgeDirection.Right ? LeadHipExtra : 0f;
-        var shoulder = TuckShoulder;
-        if (direction == DodgeDirection.Back)
-            shoulder = MathUtils.Lerp(BackArmThrow, TuckShoulder, MathUtils.SmoothStep(MathUtils.Clamp01(t) / BackArmThrowEnd));
+        // To a side the leading leg is the one on the side slid to; backward the right leg trails out behind
+        var leftLeads = direction == DodgeDirection.Left;
+        var side = direction != DodgeDirection.Back;
+        var leftHip = side ? (leftLeads ? SideLeadHip : SideFoldHip) : BackFrontHip;
+        var rightHip = side ? (leftLeads ? SideFoldHip : SideLeadHip) : BackRearHip;
+        var leftKnee = side ? (leftLeads ? SideLeadKnee : SideFoldKnee) : BackFrontKnee;
+        var rightKnee = side ? (leftLeads ? SideFoldKnee : SideLeadKnee) : BackRearKnee;
         return new Pose(
-            MathUtils.Lerp(pose.LeftHip, TuckHip + leftLead, weight),
-            MathUtils.Lerp(pose.RightHip, TuckHip + rightLead, weight),
-            MathUtils.Lerp(pose.LeftKnee, TuckKnee, weight),
-            MathUtils.Lerp(pose.RightKnee, TuckKnee, weight),
-            MathUtils.Lerp(pose.LeftShoulder, shoulder, weight),
-            MathUtils.Lerp(pose.RightShoulder, shoulder, weight),
-            MathUtils.Lerp(pose.LeftElbow, TuckElbow, weight),
-            MathUtils.Lerp(pose.RightElbow, TuckElbow, weight),
-            MathUtils.Lerp(pose.TorsoPitch, TuckTorso, weight),
-            pose.Bob);
+            MathUtils.Lerp(pose.LeftHip, leftHip, weight),
+            MathUtils.Lerp(pose.RightHip, rightHip, weight),
+            MathUtils.Lerp(pose.LeftKnee, leftKnee, weight),
+            MathUtils.Lerp(pose.RightKnee, rightKnee, weight),
+            pose.LeftShoulder, pose.RightShoulder, pose.LeftElbow, pose.RightElbow,
+            MathUtils.Lerp(pose.TorsoPitch, side ? SideTorso : BackTorso, weight),
+            MathUtils.Lerp(pose.Bob, side ? 0f : -BackDrop, weight));
     }
 }

@@ -47,9 +47,9 @@ internal sealed class BodyPartMatrices
                     * Matrix4x4.CreateRotationZ(mods.SwimRoll) * Matrix4x4.CreateTranslation(0f, pelvisY, 0f);
         if (mods.DeathPitch != 0f)
             local *= Matrix4x4.CreateRotationX(mods.DeathPitch);
-        // A dodge turns the whole body over once about its middle
-        if (_model.IsDodging && _model.DodgeFlips)
-            local *= DodgeMotion.BodySpin(_model.DodgeProgress, _model.DodgeDirection, pelvisY);
+        // A dodge's slide leans the whole body over about its feet
+        if (_model.IsDodging && _model.DodgeLeans)
+            local *= DodgeMotion.BodyLean(_model.DodgeProgress, _model.DodgeDirection);
         var root = local * Matrix4x4.CreateRotationY(yawRad + mods.RootYaw) * Matrix4x4.CreateTranslation(feet + new Vector3(0f, pose.Bob, 0f));
         var swingAxis = Vector3.UnitX;
 
@@ -190,13 +190,13 @@ internal sealed class BodyPartMatrices
                * Matrix4x4.CreateRotationY(yawRad - punchYaw), yawRad, fist);
     }
 
-    // A hand anchor: the body-space orientation at the fist. A dodge's flip turns the body over, so the orientation
-    // is turned with it (the flip, carried from the body's space into the world's by its yaw).
+    // A hand anchor: the body-space orientation at the fist. A dodge's slide leans the body over, so the orientation
+    // leans with it (the lean, carried from the body's space into the world's by its yaw).
     private Matrix4x4 Anchor(Matrix4x4 rotation, float yawRad, Vector3 fist)
     {
-        if (_model.IsDodging && _model.DodgeFlips)
+        if (_model.IsDodging && _model.DodgeLeans)
             rotation = rotation * Matrix4x4.CreateRotationY(-yawRad)
-                       * DodgeMotion.SpinRotation(_model.DodgeProgress, _model.DodgeDirection) * Matrix4x4.CreateRotationY(yawRad);
+                       * DodgeMotion.BodyLean(_model.DodgeProgress, _model.DodgeDirection) * Matrix4x4.CreateRotationY(yawRad);
         return rotation * Matrix4x4.CreateTranslation(fist);
     }
 

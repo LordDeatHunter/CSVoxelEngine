@@ -255,18 +255,14 @@ internal sealed class PlayerPhysics
         // Ctrl on foot crouches: slower, never sprinting. While flying Ctrl is "down" instead.
         var sneaking = keyboard.IsKeyPressed(Key.ControlLeft) && !camera.IsFlying && !swimming;
         camera.SetSneaking(sneaking);
-        // A fresh Space press with sprint held and only a side key (or only back) is a dodge, not a jump: a low hop
-        // and a burst along that side, through which no blow lands (PlayerDodge)
+        // A fresh Space press with sprint held and only a side key (or only back) is a dodge, not a jump: a slide
+        // along the ground that way, through which no blow lands (PlayerDodge)
         if (spaceEdge && camera.IsGrounded && !camera.IsFlying && !camera.IsInWater && !camera.IsOrbit && !sneaking
             && !guarding && camera.SprintHeld && (staminaFree || camera.Stamina?.CanSprint != false)
             && DodgeRules.DirectionOf(keyboard.IsKeyPressed(Key.W), keyboard.IsKeyPressed(Key.S),
                 keyboard.IsKeyPressed(Key.A), keyboard.IsKeyPressed(Key.D)) is { } dodgeDirection
             && camera.Dodge.TryStart(dodgeDirection, camera.Stamina, staminaFree))
-        {
             _dodgeHeading = DodgeRules.Heading(dodgeDirection, forward, right);
-            _verticalVelocity = CombatConfig.DodgeHopSpeed;
-            camera.SetGrounded(false);
-        }
         var dodging = camera.Dodge.IsActive && !camera.IsFlying && !swimming;
         camera.SetSprinting(sprinting && moving && !camera.IsFlying && !swimming && camera.IsGrounded && !sneaking);
         camera.Stamina?.Tick(deltaTime,
@@ -412,7 +408,7 @@ internal sealed class PlayerPhysics
         }
         else
         {
-            // A dodge is its own hop: no jump of either kind starts until it is over
+            // A dodge stays down in its slide: no jump of either kind starts until it is over
             if (!dodging && camera.IsGrounded && spaceDown && PayJump(camera, staminaFree))
             {
                 _verticalVelocity = JumpSpeed;

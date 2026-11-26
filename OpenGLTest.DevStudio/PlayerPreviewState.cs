@@ -54,16 +54,16 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public const string Guard = "guard";
     public const string Heavy = "heavy";
     public const string ShieldGuard = "shield guard";
-    public const string RollLeft = "roll left";
-    public const string RollRight = "roll right";
-    public const string BackDodge = "back dodge";
+    public const string SlideLeft = "slide left";
+    public const string SlideRight = "slide right";
+    public const string SlideBack = "slide back";
 
     /// <summary>Every mode, in the order the debugger lists them.</summary>
     public static readonly IReadOnlyList<string> AllModes =
     [
         Idle, Walk, Run, Sneak, Jump, SprintJump, Land, Swim, SwimIdle, Surface, Fly,
         Punch, HeavyPunch, Slice, SliceBack, Cut, BackCut, Chop, Axe, AxeSplit, Hammer, Throw, Use, Bow, Cast, Hurt, Equip, Death,
-        Guard, ShieldGuard, Heavy, RollLeft, RollRight, BackDodge,
+        Guard, ShieldGuard, Heavy, SlideLeft, SlideRight, SlideBack,
     ];
 
     /// <summary>Seconds a one-shot rests between the end of one play and the next.</summary>
@@ -78,9 +78,9 @@ public sealed class PlayerPreviewState : IPreviewDriver
         SliceBack => "BACK",
         BackCut => "B-CUT",
         ShieldGuard => "SHIELD",
-        RollLeft => "ROLL L",
-        RollRight => "ROLL R",
-        BackDodge => "B-DODGE",
+        SlideLeft => "SLIDE L",
+        SlideRight => "SLIDE R",
+        SlideBack => "SLIDE B",
         _ => mode.ToUpperInvariant(),
     };
 
@@ -162,7 +162,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         Fly => FlyCycleSeconds,
         Swim => PlayerPhysics.SwimStrokeSeconds * 2f,
         Jump or SprintJump => 2f * JumpSpeed / Gravity + 0.9f,
-        RollLeft or RollRight or BackDodge => CombatConfig.DodgeSeconds + 0.9f,
+        SlideLeft or SlideRight or SlideBack => CombatConfig.DodgeSeconds + 0.9f,
         Land => 0.25f + 0.9f,
         Punch => PlayerModel.MineDuration + 0.1f,
         HeavyPunch => PlayerModel.MineDuration / 0.7f + 0.1f,
@@ -267,13 +267,13 @@ public sealed class PlayerPreviewState : IPreviewDriver
             case SprintJump:
                 Jumping(deltaTime, RunSpeed, sprinting: true);
                 break;
-            case RollLeft:
+            case SlideLeft:
                 Dodging(deltaTime, DodgeDirection.Left);
                 break;
-            case RollRight:
+            case SlideRight:
                 Dodging(deltaTime, DodgeDirection.Right);
                 break;
-            case BackDodge:
+            case SlideBack:
                 Dodging(deltaTime, DodgeDirection.Back);
                 break;
             case Swim:
@@ -384,8 +384,8 @@ public sealed class PlayerPreviewState : IPreviewDriver
         _model.Update(dt, speed, sprinting, grounded: false, verticalVelocity: vy);
     }
 
-    // A dodge as the physics drives it: stand for a beat, then the trigger with the dodge's own low hop and its
-    // easing burst of speed, and the ground again once the hop comes down.
+    // A dodge as the physics drives it: stand for a beat, then the trigger and the slide's easing burst of speed
+    // along the ground.
     private void Dodging(float dt, DodgeDirection direction)
     {
         if (!_jumping)
@@ -400,10 +400,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         }
 
         _airTime += dt;
-        var speed = DodgeRules.SpeedAt(_airTime / CombatConfig.DodgeSeconds);
-        var airborne = _airTime <= 2f * CombatConfig.DodgeHopSpeed / Gravity;
-        _model.Update(dt, speed, grounded: !airborne,
-            verticalVelocity: airborne ? CombatConfig.DodgeHopSpeed - Gravity * _airTime : 0f);
+        _model.Update(dt, DodgeRules.SpeedAt(_airTime / CombatConfig.DodgeSeconds));
         if (_airTime < CombatConfig.DodgeSeconds) return;
         _jumping = false;
         _rest = RestFor(RestBetweenPlays);

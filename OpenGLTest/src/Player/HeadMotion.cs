@@ -125,7 +125,7 @@ internal sealed class HeadMotion
         var height = MathUtils.Lerp(WalkBobHeight, RunBobHeight, _runBlend);
         var bobStrafe = MathUtils.Lerp(WalkBobStrafe, RunBobStrafe, _runBlend);
         var death = MathUtils.EaseInCubic(_deathProgress);
-        // A dodge in progress leans the view into a side roll and sinks the eye with the tuck
+        // A dodge in progress leans the view over with a side slide and sinks the eye with the body
         var dodge = _owner.Dodge;
         var dodging = dodge.IsActive && !_owner.IsFlying;
         _bobHeight = MathF.Sin(_bobPhase * 2f) * height * _bobBlend

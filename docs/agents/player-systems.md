@@ -165,11 +165,11 @@ simulated by singleplayer and by a client for its own player, never sent. It ref
 exhausted and hidden while dead or in creative. `StaminaTests`; `visual-examples/stamina.json` (`VOXEL_TIME=147`).
 
 **Dodge.** A fresh Space press on the ground with the sprint key held and only a side key (A or D, neither W nor S)
-rolls the body to that side instead of jumping; with only S it is a flip back (`DodgeRules.DirectionOf`; any other
+slides the body to that side along the ground instead of jumping; with only S it slides back (`DodgeRules.DirectionOf`; any other
 combination is the ordinary jump). `PlayerPhysics` starts it on `Camera.Dodge` (`PlayerDodge`, GL-free, in
 `Player/Dodge/`) when the body is on foot and dry, not sneaking, guarding or in orbit view, the pool could sprint and
 pays `CombatConfig.DodgeCost` (free in creative; a pool too short leaves the press an ordinary jump). For
-`CombatConfig.DodgeSeconds` the body is committed: a low hop (`DodgeHopSpeed`) and its own horizontal speed along the
+`CombatConfig.DodgeSeconds` the body is committed: it stays on the ground at its own horizontal speed along the
 heading it started on, easing from `DodgeStartSpeed` (the sprint's, so the server's movement rules pass it) to
 `DodgeEndSpeed` (`DodgeRules.SpeedAt`), scaled by the block, status and gear move factors, whatever keys are held; no
 jump or air jump starts meanwhile. **No hit lands while it runs**: `Camera.TakeHit` and `ServerPlayer.TakeHit` return
@@ -177,7 +177,7 @@ false first thing (no damage, no knockback), before the guard is asked; lava, fa
 hits and still bill. After it ends the clock rests `DodgeCooldownSeconds` before another may start, so dodges never
 chain into a standing invulnerability. Multiplayer: the client's `ClientSession` sends `NetIntentKind.Dodge` (its
 direction) the frame the count moves, the server starts that player's own `ServerPlayer.Dodge` clock
-(`IntentReplay.DodgeFor`, refused while flying or resting; the stamina stays the client's) and notes the roll for the
+(`IntentReplay.DodgeFor`, refused while flying or resting; the stamina stays the client's) and notes the slide for the
 other clients. The body and view are in `animation.md` ("Dodge").
 
 **Guard (plans/COMBAT.md CB-4).** Holding right-click raises a guard when something in hand guards: an item with a

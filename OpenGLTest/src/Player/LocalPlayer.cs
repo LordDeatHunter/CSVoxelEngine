@@ -346,8 +346,8 @@ internal sealed class LocalPlayer
         // The shoulder camera shows the body from outside, where it trails the look; first person
         // and orbit (which turns the body itself) keep it on the look.
         Player.BodyYawLags = Camera.IsShoulderSurf && !Camera.IsOrbit;
-        // A dodge's flip shows wherever the body is seen from outside; the first-person body only tucks
-        Player.DodgeFlips = Camera.ShoulderBlend > 0f;
+        // A dodge's lean shows wherever the body is seen from outside; the first-person body stays under the eye
+        Player.DodgeLeans = Camera.ShoulderBlend > 0f;
         Player.SetLook(Camera.PlayerYaw, Camera.Pitch);
         var animSpeed = Camera.IsFlying ? 0f : horizontalSpeed;
         // How deep the body stands (WaterImmersion): wading walks with no water pose, floating at the
@@ -358,7 +358,7 @@ internal sealed class LocalPlayer
         var strokes = Camera.SwimStrokeCount;
         if (strokes != _lastSwimStrokes) Player.TriggerSwimStroke();
         _lastSwimStrokes = strokes;
-        // A dodge the physics just started tucks and flips the body on the same frame
+        // A dodge the physics just started drops the body into its slide on the same frame
         var dodges = Camera.Dodge.Count;
         if (dodges != _lastDodges)
         {
@@ -409,10 +409,10 @@ internal sealed class LocalPlayer
             case "chop": Player.StartSword(SwordSwing.Chop); break;
             case "axesplit": Player.StartAxeSplit(); break;
             case "hammerstrike": Player.StartHammerStrike(PlayerModel.SwordDuration(SwordSwing.HammerStrike)); break;
-            // A dodge's tuck and flip alone (the body is not carried anywhere)
-            case "rollleft": Player.StartDodge(DodgeDirection.Left); break;
-            case "rollright": Player.StartDodge(DodgeDirection.Right); break;
-            case "backdodge": Player.StartDodge(DodgeDirection.Back); break;
+            // A dodge's slide pose alone (the body is not carried anywhere)
+            case "slideleft": Player.StartDodge(DodgeDirection.Left); break;
+            case "slideright": Player.StartDodge(DodgeDirection.Right); break;
+            case "slideback": Player.StartDodge(DodgeDirection.Back); break;
             case "axechop": Player.StartAxeChop(AxeChopSeconds(Mining.BlockHitGapSeconds(ItemRegistry.TryGet(Inventory.SelectedBlockId)))); break;
             case "equip": Player.NotifyEquip(); break;
             case "charge": Player.StartThrowCharge(); Player.UpdateThrowCharge(1f); break;

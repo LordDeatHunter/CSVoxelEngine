@@ -14,8 +14,9 @@ namespace VoxelEngine.Tests.Player;
 
 /// <summary>
 /// The dodge (<see cref="PlayerDodge"/>, <see cref="DodgeRules"/>, <see cref="DodgeMotion"/>): a sprinting jump with
-/// only a side key (or only back) held rolls the body that way instead of jumping, no blow lands until it is over,
-/// it cannot be chained into a standing invulnerability, and its flip leaves the body as it found it.
+/// only a side key (or only back) held slides the body that way along the ground instead of jumping, no blow lands
+/// until it is over, it cannot be chained into a standing invulnerability, and its slide pose leaves the body as it
+/// found it.
 /// </summary>
 public sealed class DodgeTests
 {
@@ -71,7 +72,7 @@ public sealed class DodgeTests
     [InlineData(Key.D, DodgeDirection.Right)]
     [InlineData(Key.A, DodgeDirection.Left)]
     [InlineData(Key.S, DodgeDirection.Back)]
-    public void ASprintingJumpToASideOrBackCarriesTheBodyThatWayOnALowHop(Key key, DodgeDirection direction)
+    public void ASprintingJumpToASideOrBackSlidesTheBodyThatWayAlongTheGround(Key key, DodgeDirection direction)
     {
         var chunks = StoneFloor();
         var keys = new ScriptedKeyboard();
@@ -79,13 +80,13 @@ public sealed class DodgeTests
         var start = camera.Position;
         var heading = DodgeRules.Heading(direction, camera.GetForwardVector(), RightOf(camera));
 
-        var peak = 0f;
+        var rise = 0f;
         Key[] held = [Key.ShiftLeft, key, Key.Space];
         for (var t = 0f; t < CombatConfig.DodgeSeconds; t += Dt)
         {
             keys.Press(held);
             camera.Update(Dt, keys, chunks);
-            peak = MathF.Max(peak, camera.Position.Y - start.Y);
+            rise = MathF.Max(rise, MathF.Abs(camera.Position.Y - start.Y));
         }
 
         Assert.Equal(1, camera.Dodge.Count);
@@ -98,9 +99,9 @@ public sealed class DodgeTests
         Assert.True(along > PlayerPhysics.BaseSpeed * 0.3f * CombatConfig.DodgeSeconds, $"along {along}");
         Assert.True(along > 2f, $"along {along}");
         Assert.True(across < 0.05f, $"across {across}");
-        // A hop, lower than a jump's apex, and back on the ground before the dodge is over
+        // A slide: the body stays down on the floor, nowhere near a jump, however long Space stays held
         var jumpApex = PlayerPhysics.JumpSpeed * PlayerPhysics.JumpSpeed / (2f * PlayerPhysics.Gravity);
-        Assert.InRange(peak, 0.2f, jumpApex * 0.6f);
+        Assert.True(rise < jumpApex * 0.05f, $"rise {rise}");
         Assert.True(camera.IsGrounded);
     }
 
@@ -218,7 +219,7 @@ public sealed class DodgeTests
     [InlineData(DodgeDirection.Left)]
     [InlineData(DodgeDirection.Right)]
     [InlineData(DodgeDirection.Back)]
-    public void TheFlipTurnsTheBodyOverOnceAndLeavesItAsItWas(DodgeDirection direction)
+    public void TheSlideLeansTheBodyAwayFromItsHeadingAndLeavesItAsItWas(DodgeDirection direction)
     {
         static float Difference(Matrix4x4 a, Matrix4x4 b)
         {
@@ -228,34 +229,39 @@ public sealed class DodgeTests
                    + MathF.Abs(d.M41) + MathF.Abs(d.M42) + MathF.Abs(d.M43);
         }
 
-        // Upright and untucked at both ends, upside down and tucked somewhere between
-        Assert.True(Difference(DodgeMotion.BodySpin(0f, direction, 0.75f), Matrix4x4.Identity) < 1e-4f);
-        Assert.True(Difference(DodgeMotion.BodySpin(1f, direction, 0.75f), Matrix4x4.Identity) < 1e-4f);
-        Assert.Equal(0f, DodgeMotion.Tuck(0f));
-        Assert.Equal(0f, DodgeMotion.Tuck(1f));
-        var lowestUp = 1f;
-        var tucked = 0f;
+        // Upright at both ends
+        Assert.True(Difference(DodgeMotion.BodyLean(0f, direction), Matrix4x4.Identity) < 1e-4f);
+        Assert.True(Difference(DodgeMotion.BodyLean(1f, direction), Matrix4x4.Identity) < 1e-4f);
+        Assert.Equal(0f, DodgeMotion.Weight(0f));
+        Assert.Equal(0f, DodgeMotion.Weight(1f));
+
+        // In between the feet lead: the head goes over away from where the body slides (the body's own space has
+        // its front toward -z and its right toward +x), and stays above the feet
+        var heading = DodgeRules.Heading(direction, -Vector3.UnitZ, Vector3.UnitX);
+        var deepest = 0f;
         for (var t = 0f; t <= 1f; t += 0.01f)
         {
-            lowestUp = MathF.Min(lowestUp, Vector3.TransformNormal(Vector3.UnitY, DodgeMotion.SpinRotation(t, direction)).Y);
-            tucked = MathF.Max(tucked, DodgeMotion.Tuck(t));
+            var up = Vector3.TransformNormal(Vector3.UnitY, DodgeMotion.BodyLean(t, direction));
+            var toward = up.X * heading.X + up.Z * heading.Y;
+            Assert.True(toward <= 1e-5f, $"t {t} toward {toward}");
+            Assert.True(up.Y > 0.3f, $"t {t} up {up.Y}");
+            deepest = MathF.Min(deepest, toward);
         }
-        Assert.True(lowestUp < -0.95f, $"lowest up {lowestUp}");
-        Assert.Equal(1f, tucked);
+        Assert.True(deepest < -0.3f, $"deepest {deepest}");
 
         // The model's own clock: a dodge played to its end draws the body exactly as one that never dodged
         var eye = new Vector3(0f, Camera.EyeHeight, 0f);
         var still = new PlayerModel();
         var dodger = new PlayerModel();
         dodger.StartDodge(direction);
-        var turned = false;
+        var leaned = false;
         for (var t = 0f; t < CombatConfig.DodgeSeconds + 0.1f; t += Dt)
         {
             still.Update(Dt, 0f);
             dodger.Update(Dt, 0f);
-            turned |= Difference(dodger.GetPartMatrix("Torso", eye, -90f, 0f), still.GetPartMatrix("Torso", eye, -90f, 0f)) > 0.5f;
+            leaned |= Difference(dodger.GetPartMatrix("Torso", eye, -90f, 0f), still.GetPartMatrix("Torso", eye, -90f, 0f)) > 0.5f;
         }
-        Assert.True(turned);
+        Assert.True(leaned);
         Assert.False(dodger.IsDodging);
         foreach (var part in PlayerModel.BodyParts)
             Assert.True(Difference(dodger.GetPartMatrix(part, eye, -90f, 0f), still.GetPartMatrix(part, eye, -90f, 0f)) < 1e-3f, part);

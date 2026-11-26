@@ -316,7 +316,7 @@ public class PlayerModel
     /// <summary>Progress of the cast gesture: 0 as it starts, 1 when it has finished (also with none playing).</summary>
     public float CastProgress => _castT;
 
-    /// <summary>Whether a dodge's tuck and flip (<see cref="DodgeMotion"/>) are playing.</summary>
+    /// <summary>Whether a dodge's slide (<see cref="DodgeMotion"/>) is playing.</summary>
     public bool IsDodging => _dodgeT < 1f;
 
     /// <summary>Progress of the dodge: 0 as it starts, 1 when it has finished (also with none playing).</summary>
@@ -325,11 +325,11 @@ public class PlayerModel
     /// <summary>The direction of the dodge playing, or of the last one played.</summary>
     public DodgeDirection DodgeDirection { get; private set; }
 
-    /// <summary>Whether a dodge turns the whole body over (the default). Off for the local player's first-person
-    /// body, which would wheel through the view; the tuck still shows.</summary>
-    public bool DodgeFlips { get; set; } = true;
+    /// <summary>Whether a dodge leans the whole body over about its feet (the default). Off for the local player's
+    /// first-person body, which would swing out from under the eye; its limbs still take the slide.</summary>
+    public bool DodgeLeans { get; set; } = true;
 
-    /// <summary>Starts a dodge's tuck and flip toward <paramref name="direction"/> (<see cref="DodgeMotion"/>),
+    /// <summary>Starts a dodge's slide toward <paramref name="direction"/> (<see cref="DodgeMotion"/>),
     /// lasting <see cref="CombatConfig.DodgeSeconds"/> like the dodge itself. Cosmetic.</summary>
     public void StartDodge(DodgeDirection direction)
     {

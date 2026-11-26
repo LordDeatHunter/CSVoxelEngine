@@ -3,7 +3,7 @@ using System.Numerics;
 
 namespace VoxelEngine.Player.Posing;
 
-/// <summary>Lays the pose-specific arm frames (jump, swim stroke and float, punch chamber, cocked throw) over the base arm frames.</summary>
+/// <summary>Lays the pose-specific arm frames (jump, swim stroke and float, dodge slide, punch chamber, cocked throw) over the base arm frames.</summary>
 internal sealed class ArmOverlays
 {
     private readonly PlayerModel _model;
@@ -65,9 +65,7 @@ internal sealed class ArmOverlays
 
         // Jumping: arms out to the sides. A carried item keeps the right arm nearer the front.
         // (the right slot is the left arm while the arms are swapped, which carries no main-hand item)
-        // (a dodge's tuck hugs them in instead)
-        var air = _model.AirBlend * (1f - _model.SwimBlend) * (right != _model.ArmsSwapped ? 1f - 0.6f * _model.HoldBlend : 1f)
-                  * (1f - DodgeMotion.Tuck(_model.DodgeProgress));
+        var air = _model.AirBlend * (1f - _model.SwimBlend) * (right != _model.ArmsSwapped ? 1f - 0.6f * _model.HoldBlend : 1f);
         if (air > 0.001f)
         {
             var rise = MathUtils.Clamp01(_model.AirVelocity / 11f);
@@ -100,6 +98,15 @@ internal sealed class ArmOverlays
                 LimbFrames.Blend(ref upper, LimbFrames.UpperFrame(side, SwimPose.FloatArmRoll, SwimPose.FloatArmFlex + scullFlex, SwimPose.FloatScullYaw * scull), floatW);
                 LimbFrames.Blend(ref fore, LimbFrames.ForeFrame(side, SwimPose.FloatForearmFlex, 0f), floatW);
             }
+        }
+
+        // A dodge's slide: one hand down at the ground, the other arm out for balance (or swept back)
+        var slide = DodgeMotion.Weight(_model.DodgeProgress);
+        if (slide > 0.001f)
+        {
+            var arm = DodgeMotion.Arm(_model.DodgeDirection, right != _model.ArmsSwapped);
+            LimbFrames.Blend(ref upper, LimbFrames.UpperFrame(side, arm.Roll, arm.Flex, arm.Yaw), slide);
+            LimbFrames.Blend(ref fore, LimbFrames.ForeFrame(side, arm.Forearm, arm.Bend), slide);
         }
 
         // A bow's draw: the item arm out forward, the other arm folded back to the cheek
