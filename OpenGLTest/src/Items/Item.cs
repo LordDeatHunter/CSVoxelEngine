@@ -108,6 +108,10 @@ public abstract class Item
     /// <summary>Milliseconds between hits the item's tool declares, or null when it declares none; see <see cref="Mining"/>.</summary>
     public float? HitDelayMs { get; internal init; }
 
+    /// <summary>Milliseconds between block hits when the tool's mining pace differs from <see cref="HitDelayMs"/> (a smithing
+    /// hammer), or null when it mines at that pace.</summary>
+    public float? MineDelayMs { get; internal init; }
+
     /// <summary>Attack behavior the left-click drives; see <see cref="AttackPattern"/>.</summary>
     public AttackPattern Attack { get; internal init; } = AttackPattern.Punch;
 
@@ -334,6 +338,7 @@ public abstract class Item
         IsTool = spec.IsTool;
         ToolPower = spec.ToolPower;
         HitDelayMs = spec.HitDelayMs;
+        MineDelayMs = spec.MineDelayMs;
         Attack = spec.Attack;
         TrailColor = spec.TrailColor;
         Shrapnel = spec.Shrapnel;

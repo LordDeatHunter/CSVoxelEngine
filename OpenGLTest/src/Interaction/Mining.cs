@@ -51,8 +51,9 @@ public static class Mining
     /// overhead chop at what it mines instead of a punch.</summary>
     public static bool IsAxe(Item? held) => held != null && ContentRegistry.IsInTag("axe", held.Id);
 
-    /// <summary>Whether <paramref name="held"/> is a smithing hammer: a member of the <c>hammer</c> tag, which works a
-    /// station with a wound-up overhead blow instead of a punch.</summary>
+    /// <summary>Whether <paramref name="held"/> is a hammer: a member of the <c>hammer</c> tag, which works a station with a
+    /// wound-up overhead blow instead of a punch, and crushes what it mines (its drops come out through the quern's recipes,
+    /// <see cref="Simulation.DropManager.Crush"/>; it mines rock as a member of the <c>pickaxe</c> tag).</summary>
     public static bool IsHammer(Item? held) => held != null && ContentRegistry.IsInTag("hammer", held.Id);
 
     /// <summary>Whether <paramref name="held"/> is the tool of <paramref name="station"/>: a member of the station's tool
@@ -136,9 +137,9 @@ public static class Mining
     /// <c>hitDelayMs</c> uses <see cref="DefaultHitGapMs"/>.</summary>
     public static float HitGapMs(Item? held) => held?.HitDelayMs ?? DefaultHitGapMs;
 
-    /// <summary>Milliseconds between block hits for the held item; a bare hand or an item with no declared
-    /// <c>hitDelayMs</c> uses <see cref="DefaultBlockHitGapMs"/>.</summary>
-    public static float BlockHitGapMs(Item? held) => held?.HitDelayMs ?? DefaultBlockHitGapMs;
+    /// <summary>Milliseconds between block hits for the held item: its <c>mineDelayMs</c>, else its <c>hitDelayMs</c>; a bare
+    /// hand or an item that declares neither uses <see cref="DefaultBlockHitGapMs"/>.</summary>
+    public static float BlockHitGapMs(Item? held) => held?.MineDelayMs ?? held?.HitDelayMs ?? DefaultBlockHitGapMs;
 
     private static bool Refused(BlockType block, Item? held, byte state)
     {

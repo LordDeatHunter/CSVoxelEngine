@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using VoxelEngine.Chunks;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Loot;
 using VoxelEngine.Entities;
@@ -204,17 +205,37 @@ public class DropManager
     /// explicit pile size for a player-built stack (see <see cref="PileCount"/>); 0 derives it.
     /// <paramref name="secondary"/> carries the obsidian share of a player-built pebble pile,
     /// <paramref name="state"/> the destroyed cell's state byte (tree wood's thickness band).
+    /// With <paramref name="crush"/> (a hammer broke it) every rolled id a quern recipe takes drops as that recipe's result
+    /// instead (<see cref="Crush"/>).
     /// </summary>
-    public void SpawnLoot(ushort blockId, Vector3 blockPosition, int count = 0, int secondary = 0, byte state = 0)
+    public void SpawnLoot(ushort blockId, Vector3 blockPosition, int count = 0, int secondary = 0, byte state = 0,
+        bool crush = false)
     {
         if (InstanceLoot?.Invoke(blockId, blockPosition) == true) return;
         _loot.Clear();
         RollLoot(blockId,
             new LootContext((int)blockPosition.X, (int)blockPosition.Y, (int)blockPosition.Z, count, secondary, state),
             _loot);
+        if (crush) Crush(_loot);
 
         foreach (var id in _loot)
             Spawn(id, blockPosition);
+    }
+
+    /// <summary>
+    /// Crushes rolled loot in place the way the quern would: each id with a crush recipe becomes that recipe's result, as
+    /// many as one crush makes, and everything else is left as it is. What a hammer's break drops.
+    /// </summary>
+    public static void Crush(List<ushort> loot)
+    {
+        var count = loot.Count;
+        for (var i = 0; i < count; i++)
+        {
+            if (ContentRegistry.CrushRecipeForInput(loot[i]) is not { } recipe) continue;
+            loot[i] = recipe.ResultId;
+            for (var extra = 1; extra < recipe.ResultCount; extra++)
+                loot.Add(recipe.ResultId);
+        }
     }
 
     /// <summary>

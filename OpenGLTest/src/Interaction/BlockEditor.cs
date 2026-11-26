@@ -175,11 +175,12 @@ internal sealed class BlockEditor
         }
         else if (chunk.RemoveBlockAt(blockPos, _chunkManager))
         {
+            // A hammer crushes what it breaks: the drops come out as the quern would grind them
             if (dropsLoot)
                 _dropManager.SpawnLoot(brokenId, blockPos,
                     DropManager.PileCount(brokenId, brokenState),
                     DropManager.PileSecondary(brokenId, brokenState),
-                    brokenState);
+                    brokenState, crush: Mining.IsHammer(player.Inventory.HeldItem));
             if (BlockType.ById[brokenId]?.Renderer == BlockRenderer.BranchPile)
                 _campfires.NotifyBlockRemoved((int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z, stationDrops);
             if (BlockType.ById[brokenId]?.Renderer == BlockRenderer.IngotPile)

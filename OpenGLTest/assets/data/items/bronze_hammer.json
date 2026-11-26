@@ -1,8 +1,11 @@
 {
+  // Bronze Hammer: the smithing hammer (tags/hammer.json) that works the anvil a blow every 2.5 s (hitDelayMs), and a mining
+  // tool too: in the pickaxe tag it mines rock a little behind the bronze pickaxe (mineDelayMs is its mining pace), and
+  // what it breaks comes out crushed, every drop a quern recipe takes ground into that recipe's result.
   "name": "Bronze Hammer",
   "texture": "assets/textures/items/bronze_hammer.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
-  "blockDamage": 0.5,
+  "blockDamage": 2.0,
   "entityDamage": 2,
-  "tool": { "power": 1.0, "hitDelayMs": 2500 }
+  "tool": { "power": 2.0, "hitDelayMs": 2500, "mineDelayMs": 275 }
 }

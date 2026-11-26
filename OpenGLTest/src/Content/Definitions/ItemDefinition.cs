@@ -349,6 +349,10 @@ public sealed class ItemDefinition
 
         /// <summary>Milliseconds between hits; omitted, a punch takes 600 and a block hit 300.</summary>
         public float? HitDelayMs { get; set; }
+
+        /// <summary>Milliseconds between block hits when it differs from <see cref="HitDelayMs"/>: a smithing hammer works an
+        /// anvil a blow every couple of seconds but mines at a pickaxe's pace. Omitted, mining uses <see cref="HitDelayMs"/>.</summary>
+        public float? MineDelayMs { get; set; }
     }
 
     /// <summary>

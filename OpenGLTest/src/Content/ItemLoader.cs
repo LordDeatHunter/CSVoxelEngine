@@ -129,6 +129,10 @@ internal static class ItemLoader
             if (hitDelay is { } ms && (!float.IsFinite(ms) || ms < 1f || ms > 60000f))
                 throw new InvalidOperationException(
                     $"Item '{path}' has tool.hitDelayMs {tool?.HitDelayMs}; expected 1..60000 milliseconds.");
+            var mineDelay = tool?.MineDelayMs;
+            if (mineDelay is { } mineMs && (!float.IsFinite(mineMs) || mineMs < 1f || mineMs > 60000f))
+                throw new InvalidOperationException(
+                    $"Item '{path}' has tool.mineDelayMs {tool?.MineDelayMs}; expected 1..60000 milliseconds.");
 
             var attack = definition.Attack?.Trim().ToLowerInvariant() switch
             {
@@ -229,7 +233,8 @@ internal static class ItemLoader
                 TwoHanded: twoHanded,
                 Guard: guard,
                 Heavy: heavy,
-                SwingSeconds: swingSeconds));
+                SwingSeconds: swingSeconds,
+                MineDelayMs: mineDelay));
         }
 
         ItemRegistry.Publish(types, new Dictionary<string, ushort>(ContentRegistry.ItemIds, StringComparer.Ordinal));

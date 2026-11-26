@@ -77,7 +77,8 @@ public static class ItemFactory
         bool TwoHanded = false,
         GuardProfile? Guard = null,
         HeavyProfile? Heavy = null,
-        float? SwingSeconds = null);
+        float? SwingSeconds = null,
+        float? MineDelayMs = null);
 
     /// <summary>
     /// Per-item code classes by file name. The factory consults these before the action mapping,
