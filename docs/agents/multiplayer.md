@@ -931,7 +931,8 @@ collision is judged at a state's endpoint only, so one state may pass through a 
 its speed allowance, a body already inside a solid may move anywhere, and a descent slower than
 the hover rule's sink tolerance is never caught; knockback is applied by the client's own physics
 (the server only queues it in the status), so a modified client can ignore it; a dead player
-waits on the death screen and its model stays where it died for others until the respawn; a player's lava and fall state is judged from its 20 Hz positions, so a long fall
+waits on the death screen, and the others see its body fall over and lie on the death's last frame where it died
+until the respawn (the player list's dead flag, protocol 97, drives `RemotePlayer.IsDead` and `PlayerModel.DeathFall`); a player's lava and fall state is judged from its 20 Hz positions, so a long fall
 across a lag gap can go unbilled (lag errs toward no damage, never extra); two far-apart players
 cost roughly two load spheres of generation and memory under the one set of per-frame budgets;
 and while a store-backed server world is still loading, an early joiner is already the streaming

@@ -92,6 +92,7 @@ public sealed class ChestServerTests : IDisposable
                         for (var slot = 0; slot < GearConfig.ArmorSlotCount; slot++) reader.ReadId();
                         Held[name] = (reader.ReadId(), reader.ReadBool());
                         reader.ReadId(); reader.ReadBool(); // the offhand's item and light
+                        reader.ReadBool(); // dead
                     }
                 }
                 if (message == NetMessage.SoundEvents)

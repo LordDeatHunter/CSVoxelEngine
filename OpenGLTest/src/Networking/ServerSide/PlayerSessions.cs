@@ -335,6 +335,8 @@ internal sealed class PlayerSessions
             writer.Write(!player.IsDead && VoxelEngine.Simulation.Lanterns.LanternManager.EmitsFrom(player.Inventory, offhand: false));
             writer.WriteId(player.Inventory.OffhandUsable ? player.Inventory.OffhandItem?.Id ?? 0 : (ushort)0);
             writer.Write(!player.IsDead && VoxelEngine.Simulation.Lanterns.LanternManager.EmitsFrom(player.Inventory, offhand: true));
+            // The others lay a dead player's body down until the respawn
+            writer.Write(player.IsDead);
         }
         _state.Broadcast(writer.ToArray());
     }

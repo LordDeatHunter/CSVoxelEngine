@@ -324,8 +324,9 @@ internal sealed class ClientSession
                     var heldLit = reader.ReadBool();
                     var offhandId = BlockTables.RequireAssigned(reader.ReadId());
                     var offhandLit = reader.ReadBool();
+                    var dead = reader.ReadBool();
                     remoteScratch.Add(new RemotePlayerSnapshot(id, name, eye, yaw, pitch, flags, action, actionSeq,
-                        VoxelEngine.Player.ArmorLook.FromWire(worn), heldId, heldLit, offhandId, offhandLit));
+                        VoxelEngine.Player.ArmorLook.FromWire(worn), heldId, heldLit, offhandId, offhandLit, dead));
                 }
                 w.ClientMirror.SyncRemotePlayers(remoteScratch, netPlayerId);
                 break;

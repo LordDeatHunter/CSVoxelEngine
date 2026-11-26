@@ -404,8 +404,10 @@ public static class NetFraming
     /// drop the connection on the unknown message.
     /// 96: <see cref="NetIntentKind.BreakAbort"/> and <see cref="NetMessage.ChopDamage"/>: a break that ends short is
     /// reported, the others' swing stops with it and a natural trunk keeps its chop damage, synced to every client; an
-    /// older server would drop the client for the unknown intent.</summary>
-    public const int ProtocolVersion = 96;
+    /// older server would drop the client for the unknown intent.
+    /// 97: every <see cref="NetMessage.PlayerList"/> entry ends with a dead flag, which lays the player's body down on
+    /// the others' screens until the respawn; an older peer would misread every entry after the first.</summary>
+    public const int ProtocolVersion = 97;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

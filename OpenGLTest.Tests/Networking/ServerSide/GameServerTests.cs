@@ -109,6 +109,9 @@ public sealed class GameServerTests : IDisposable
         /// <summary>Each listed player's movement flags from the newest <see cref="NetMessage.PlayerList"/>, by name.</summary>
         public readonly Dictionary<string, NetPlayerFlags> ListedFlags = new();
 
+        /// <summary>Whether the newest <see cref="NetMessage.PlayerList"/> listed each player dead, by name.</summary>
+        public readonly Dictionary<string, bool> ListedDead = new();
+
         /// <summary>The newest <see cref="NetMessage.StationState"/> payload received, raw (message byte included).</summary>
         public byte[]? Stations;
 
@@ -193,6 +196,9 @@ public sealed class GameServerTests : IDisposable
                                 reader.ReadId();
                             reader.ReadId();
                             reader.ReadBool();
+                            reader.ReadId();
+                            reader.ReadBool();
+                            ListedDead[name] = reader.ReadBool();
                         }
                         break;
                     }

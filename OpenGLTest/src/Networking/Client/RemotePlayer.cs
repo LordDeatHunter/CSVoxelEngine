@@ -5,6 +5,7 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Dodge;
+using VoxelEngine.UI.Menus;
 
 namespace VoxelEngine.Networking.Client;
 
@@ -13,7 +14,8 @@ namespace VoxelEngine.Networking.Client;
 /// (<paramref name="Action"/>, counted by <paramref name="ActionSeq"/> so a repeat is noticed) and the armor they wear.</summary>
 public readonly record struct RemotePlayerSnapshot(int Id, string Name, Vector3 Eye, float Yaw, float Pitch,
     NetPlayerFlags Flags = NetPlayerFlags.None, NetPlayerAction Action = NetPlayerAction.None, byte ActionSeq = 0,
-    ArmorLook? Armor = null, ushort HeldId = 0, bool HeldLit = false, ushort OffhandId = 0, bool OffhandLit = false);
+    ArmorLook? Armor = null, ushort HeldId = 0, bool HeldLit = false, ushort OffhandId = 0, bool OffhandLit = false,
+    bool Dead = false);
 
 /// <summary>
 /// A player connected to the same server, as the client sees them: a target pose from the last
@@ -73,8 +75,12 @@ public sealed class RemotePlayer
     /// broadcast started, <see cref="NetPlayerAction.None"/> when it started none.</summary>
     public NetPlayerAction SetTarget(Vector3 eye, float yaw, float pitch,
         NetPlayerFlags flags = NetPlayerFlags.None, NetPlayerAction action = NetPlayerAction.None, byte actionSeq = 0,
-        ArmorLook? armor = null, ushort heldId = 0, bool heldLit = false, ushort offhandId = 0, bool offhandLit = false)
+        ArmorLook? armor = null, ushort heldId = 0, bool heldLit = false, ushort offhandId = 0, bool offhandLit = false,
+        bool dead = false)
     {
+        // A player first seen already dead lies where they fell; one dying in view falls over (Update)
+        if (dead && !_hasTarget) Model.DeathFall = 1f;
+        IsDead = dead;
         Armor = armor ?? ArmorLook.None;
         HeldId = heldId;
         HeldLit = heldLit;
@@ -156,12 +162,17 @@ public sealed class RemotePlayer
     }
 
     /// <summary>Eases the pose toward the target and drives the model from the distance moved and the flags.</summary>
+    /// <summary>Whether the server reports the player dead: the body falls over as the player's own does and stays
+    /// down on its death's last frame until the respawn stands it back up.</summary>
+    public bool IsDead { get; private set; }
+
     public void Update(double deltaTime)
     {
         if (deltaTime <= 0.0)
             return;
 
         var dt = (float)deltaTime;
+        Model.DeathFall = IsDead ? MathF.Min(1f, Model.DeathFall + dt / RespawnPrompt.DelaySeconds) : 0f;
         var blend = MathF.Min(1f, dt * 15f);
         Eye = Vector3.Lerp(Eye, _target, blend);
         Yaw = MathUtils.DampAngle(Yaw, _targetYaw, LookRate, dt);

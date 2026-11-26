@@ -22,6 +22,34 @@ public sealed class RemotePlayerAnimationTests
     }
 
     [Fact]
+    public void ADeadPlayerFallsOverAsTheirOwnBodyDoesStaysDownAndStandsUpOnTheRespawn()
+    {
+        var eye = new Vector3(0f, 1.62f, 0f);
+        var remote = NewRemote();
+        remote.SetTarget(eye, -90f, 0f, dead: true);
+        remote.Update(Dt);
+        Assert.InRange(remote.Model.DeathFall, 0.001f, 0.5f);
+
+        // The fall takes the death animation's length, then holds its last frame however long the player stays dead
+        for (var t = 0f; t < VoxelEngine.UI.Menus.RespawnPrompt.DelaySeconds * 5f; t += Dt)
+        {
+            remote.SetTarget(eye, -90f, 0f, dead: true);
+            remote.Update(Dt);
+        }
+        Assert.Equal(1f, remote.Model.DeathFall);
+
+        remote.SetTarget(eye, -90f, 0f);
+        remote.Update(Dt);
+        Assert.Equal(0f, remote.Model.DeathFall);
+
+        // A player first seen dead is already lying down
+        var late = new RemotePlayer(2, "Late", PlayerRig.BuiltIn());
+        late.SetTarget(eye, -90f, 0f, dead: true);
+        late.Update(Dt);
+        Assert.Equal(1f, late.Model.DeathFall);
+    }
+
+    [Fact]
     public void AnOffhandActionSwingsTheLeftArmOnTheRemoteModel()
     {
         var eye = new Vector3(0f, 1.62f, 0f);
