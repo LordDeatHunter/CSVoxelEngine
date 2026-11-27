@@ -193,6 +193,31 @@ public static class WorldFeatureConfig
     // Rock an underground room keeps between its roof and the ground over its center
     public const int RuinUndergroundCover = 16;
 
+    // --- Basalt ruins (BasaltRuinPlacement): a basalt_ruin room-set layout in a hell hall's core, 1-3 floors, collapsed ---
+    public const bool BasaltRuinsEnabled = true;
+    // One hashed cell of 1 << shift blocks per hell layer may hold one; the site must land in a hall core
+    public const int BasaltRuinCellShift = 8;
+    public const float BasaltRuinChance = 0.75f;
+    // The farthest a ruin's rooms reach from its center column: a footprint at most 2 * extent + 1 wide
+    public const int BasaltRuinMaxExtent = 17;
+    // Rooms per floor at most, ground floor first (the last entry repeats); the ground floor rolls between the min and its max
+    public static readonly int[] BasaltRuinMaxRooms = [8, 5, 3];
+    public const int BasaltRuinMinGroundRooms = 4;
+    // The most rows of basalt foundation filled down under a ground floor room to the first solid cell
+    public const int BasaltRuinFoundationDepth = 12;
+    // The collapse: each column keeps rows up to a smooth hashed height (a lattice every this many columns, blended),
+    // at least MinKeepRows over the ground floor; the exponent skews the heights low, so the top floor is mostly gone
+    public const int BasaltRuinCollapseLattice = 4;
+    public const int BasaltRuinMinKeepRows = 2;
+    public const float BasaltRuinCollapseExponent = 2f;
+    // The share of 2x2 patches of an upper slab or ceiling fallen in, the share of floor-level air cells over a kept floor
+    // holding rubble, and the share of wall basalt weathered to cobbled basalt
+    public const float BasaltRuinSlabHoleChance = 0.3f;
+    public const float BasaltRuinRubbleChance = 0.12f;
+    public const float BasaltRuinWeatheredShare = 0.25f;
+    public const int BasaltRuinCacheCapacity = 512;
+    public const int BasaltRuinCacheGenerations = 4;
+
     // --- Waystones (WaystonePlacement): a waystone structure a short walk from a placed ruin, never on its own ---
     public const bool WaystonesEnabled = true;
     // The share of placed ruins that get a waystone satellite

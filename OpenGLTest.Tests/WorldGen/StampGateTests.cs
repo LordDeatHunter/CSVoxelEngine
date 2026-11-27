@@ -8,6 +8,7 @@ using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Hell;
+using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Structures;
@@ -151,6 +152,8 @@ public sealed class StampGateTests
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => RuinPlacement.StampHell(b, ref s, x, y, z), false),
         new("WaystonesHell", Stage.WaystonesHell, (_, _) => HellGenerator.WriteBand(),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => WaystonePlacement.StampHell(b, ref s, x, y, z), false),
+        new("RuinsBasalt", Stage.RuinsBasalt, (_, _) => HellGenerator.WriteBand(),
+            (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => BasaltRuinPlacement.Stamp(b, ref s, x, y, z), false),
         new("Hell", Stage.Hell, (_, _) => HellGenerator.WriteBand(),
             (ushort[] b, ref byte[]? _, ColumnData _, int x, int y, int z) => HellGenerator.Stamp(b, x, y, z), true),
         new("Vulcanite", Stage.Vulcanite, (_, _) => VulcaniteGenerator.WriteBand(),

@@ -15,7 +15,7 @@
     [
       "ccccc",
       "cbsbc",
-      "csbsc",
+      "csmsc",
       "cbsbc",
       "ccccc"
     ],
@@ -23,26 +23,26 @@
       "cbbbb",
       "b...b",
       "b...b",
-      "b...b",
+      "m...b",
       "bbbbc"
     ],
     [
       "cbbbb",
       "b...b",
       "b...b",
-      "b...b",
+      "b...m",
       "bbbbc"
     ],
     [
-      "cbbbb",
+      "cmbbb",
       "b...b",
       "b...b",
       "b...b",
-      "bbbbc"
+      "bbbmc"
     ],
     [
       "cbbbb",
-      "b...b",
+      "m...b",
       "b...b",
       "b...b",
       "bbbbc"

@@ -25,10 +25,10 @@
       "ccccccccc"
     ],
     [
-      "cbbbbcbbb",
+      "cbbbmcbbb",
       "b.......b",
       "b.......b",
-      "b.......c",
+      "m.......c",
       "b.......b",
       "c.......b",
       "b.cccc..b",
@@ -42,29 +42,29 @@
       "b.......c",
       "b.......b",
       "c.......b",
+      "m..ccc..b",
       "b..ccc..b",
-      "b..ccc..b",
-      "bbbcbbbbc"
+      "bmbcbbbbc"
     ],
     [
-      "cbbbbcbbb",
+      "cmbbbcbbb",
       "b.......b",
       "b.......b",
-      "b.......c",
+      "b.......m",
       "b.......b",
       "c.......b",
       "b...cc..b",
       "b...cc..b",
-      "bbbcbbbbc"
+      "bbbcbmbbc"
     ],
     [
-      "cbbbbcbbb",
-      "b.......b",
+      "cbbbbmbbb",
+      "m.......b",
       "b.......b",
       "b.......c",
       "b.......b",
       "c.......b",
-      "b....c..b",
+      "b....c..m",
       "b....c..b",
       "bbbcbbbbc"
     ],

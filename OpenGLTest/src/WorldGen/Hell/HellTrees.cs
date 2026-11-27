@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using VoxelEngine.Chunks;
+using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.WorldGen.Trees.Shape;
 
@@ -101,6 +102,8 @@ internal static class HellTrees
 
         var palette = HellBiomes.Palette(HellBiomes.AtLayer(x, layer, z));
         if (palette.Tree is not { } species || SplitMix64.Unit(hash, 2) >= palette.TreeChance) return null;
+        // A basalt ruin's ground stays clear of trees, so none grows through its rooms or hides it
+        if (BasaltRuinPlacement.SiteNear(x, z, layer, CellBlocks) != null) return null;
 
         var samples = new Dictionary<long, float>();
         var baseY = PickFloor(x, z, layer, SplitMix64.Unit(hash, 3), samples);

@@ -8,6 +8,7 @@ using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Hell;
+using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Structures;
@@ -142,6 +143,7 @@ public static class WorldSeed
         TreeGenerator.ResetCaches();
         LodFarRootCache.Natural.Reset();
         HellTrees.ResetCache();
+        BasaltRuinPlacement.ResetCache();
         SkyTrees.ResetCache();
         TowerPlacement.ResetCache();
         TerrainPeaks.ResetCaches();

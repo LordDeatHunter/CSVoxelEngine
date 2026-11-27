@@ -7,6 +7,7 @@ using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Hell;
+using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Structures;
@@ -569,9 +570,9 @@ internal static class ChunkTerrainFill
         chunk.StateArray = state;
     }
 
-    /// <summary>The hell ruins crossing the chunk (<see cref="RuinPlacement.StampHell"/>) and their waystones
-    /// (<see cref="WaystonePlacement.StampHell"/>), after the hell stamp and its trees, through a local like the trees: a ref to
-    /// the volatile state field is refused.</summary>
+    /// <summary>The hell ruins crossing the chunk (<see cref="RuinPlacement.StampHell"/>), their waystones
+    /// (<see cref="WaystonePlacement.StampHell"/>) and the basalt ruins (<see cref="BasaltRuinPlacement.Stamp"/>), after the
+    /// hell stamp and its trees, through a local like the trees: a ref to the volatile state field is refused.</summary>
     private static void StampHellRuins(Chunk chunk, ushort[] blocks, int worldX0, int worldY0, int worldZ0, bool stampGates,
         WorldgenStageTimer? timer)
     {
@@ -590,6 +591,15 @@ internal static class ChunkTerrainFill
             chunk.StateArray = state;
         }
         timer?.Mark(Stage.WaystonesHell);
+
+        // Last, so a basalt ruin in a hall's core stands whole over anything else hell put there
+        if (WorldFeatureConfig.BasaltRuinsEnabled && Admits(stampGates, HellGenerator.WriteBand(), worldY0))
+        {
+            var state = chunk.StateArray;
+            BasaltRuinPlacement.Stamp(blocks, ref state, worldX0, worldY0, worldZ0);
+            chunk.StateArray = state;
+        }
+        timer?.Mark(Stage.RuinsBasalt);
     }
 
     /// <summary>The tail every filled chunk shares: the palette build (<see cref="ChunkBlocks.FromDense"/>) that

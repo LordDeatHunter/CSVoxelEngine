@@ -17,7 +17,8 @@ namespace VoxelEngine.WorldGen;
 /// <see cref="Stage.SolidCount"/> and <see cref="Stage.FluidFrontier"/>, and a chunk wholly in hell marks
 /// only <see cref="Stage.Columns"/>, <see cref="Stage.Hell"/>, <see cref="Stage.Vulcanite"/>, <see cref="Stage.HellTrees"/>,
 /// <see cref="Stage.RuinsHell"/>,
-/// <see cref="Stage.WaystonesHell"/>, <see cref="Stage.SolidCount"/> and <see cref="Stage.FluidFrontier"/>.
+/// <see cref="Stage.WaystonesHell"/>, <see cref="Stage.RuinsBasalt"/>, <see cref="Stage.SolidCount"/> and
+/// <see cref="Stage.FluidFrontier"/>.
 /// </summary>
 internal sealed class WorldgenStageTimer
 {
@@ -144,6 +145,8 @@ internal sealed class WorldgenStageTimer
         RuinsHell,
         /// <summary>WaystonePlacement.StampHell.</summary>
         WaystonesHell,
+        /// <summary>BasaltRuinPlacement.Stamp.</summary>
+        RuinsBasalt,
         /// <summary>The palette build (ChunkBlocks.FromDense) and the solid count.</summary>
         SolidCount,
         /// <summary>ScanFluidFrontier.</summary>

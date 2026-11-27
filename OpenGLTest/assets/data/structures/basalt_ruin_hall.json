@@ -16,17 +16,17 @@
       "ccccccc",
       "cbsbsbc",
       "csbsbsc",
-      "cbsbsbc",
+      "cbsmsbc",
       "csbsbsc",
       "cbsbsbc",
       "ccccccc"
     ],
     [
-      "cbbbbcb",
+      "cbbbmcb",
       "b....Cc",
       "b.....b",
-      "b.....b",
-      "b.....b",
+      "m.....b",
+      "b.....m",
       "c.....b",
       "bcbbbbc"
     ],
@@ -40,18 +40,18 @@
       "bcbbbbc"
     ],
     [
-      "cbbbbcb",
+      "cmbbbcb",
       "b.....c",
       "b.....b",
       "b.....b",
       "b.....b",
       "c.....b",
-      "bcbbbbc"
+      "bcbbmbc"
     ],
     [
-      "cbbbbcb",
-      "b.....c",
-      "b.....b",
+      "cbbbbmb",
+      "m.....c",
+      "b.....m",
       "b.....b",
       "b.....b",
       "c.....b",
