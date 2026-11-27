@@ -3,6 +3,7 @@
   // A goblin camp's leader (plans/COMBAT.md CB-12, Goblin.IsChieftain): the goblin's own model grown half again, about
   // four goblins' pool and harder blows, an obsidian dagger in the right fist and a wooden shield it raises against
   // frontal blows on the left arm. It throws no stones and never flees
+  "miniboss": true,
   "hp": 56,
   "scale": 1.45,
   "damage": 1.8,

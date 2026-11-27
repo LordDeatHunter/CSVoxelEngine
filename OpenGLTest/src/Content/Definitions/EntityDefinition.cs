@@ -51,6 +51,11 @@ public sealed class EntityDefinition
     /// bell). Omitted is false: a body walks through it like any mob.</summary>
     public bool Platform { get; set; }
 
+    /// <summary>Whether this is a miniboss (a dire boar, a goblin chieftain, a broodmother): its natural spawn waits out
+    /// the world's first <see cref="MobConfig.MinibossGraceSeconds"/> and never lands near a living one
+    /// (<see cref="Entities.MobCaps.AllowsMiniboss"/>). Omitted is false.</summary>
+    public bool Miniboss { get; set; }
+
     /// <summary>How strongly the entity's skin glows on its own where its mask says (eyes, cracks, crystals): a
     /// strength above 0, at most <c>BlockEmissive.MaxStrength</c>. The mask is required (a mob never glows
     /// whole): <c>assets/textures/entities_emissive/&lt;model file name&gt;.png</c>, the skin's size, red channel.</summary>

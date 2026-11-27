@@ -69,6 +69,12 @@ public sealed class GoblinManager : IMobPopulation
     /// (<see cref="Mob.IsDying"/>), which are no longer targets and do not count toward the cap.</summary>
     public IReadOnlyList<Goblin> Goblins => _goblins;
 
+    /// <inheritdoc />
+    public bool HasMinibossWithin(Vector3 at, float radius) => MobCaps.AnyMinibossWithin(_goblins, at, radius);
+
+    /// <summary>Whether a miniboss (a chieftain) may spawn naturally at <paramref name="at"/> (<see cref="MobCaps.AllowsMiniboss"/>).</summary>
+    public bool AllowsMiniboss(Vector3 at) => _caps.AllowsMiniboss(at);
+
     /// <summary>Goblins that are alive (not yet dying), what the global caps count.</summary>
     public int LivingCount
     {
@@ -532,7 +538,7 @@ public sealed class GoblinManager : IMobPopulation
             // rolls its own torches from the lighting clock's night and its own depth. Now and then a
             // chieftain leads instead, with a bigger escort (plans/COMBAT.md CB-12).
             int pack;
-            if (RollsChieftainRoam(Random.Shared.NextSingle()))
+            if (RollsChieftainRoam(Random.Shared.NextSingle()) && _caps.AllowsMiniboss(position))
             {
                 _chieftainRoamCooldown = MobConfig.GoblinChieftainRoamCooldownSeconds;
                 pack = 1 + MobConfig.GoblinChieftainEscortMin

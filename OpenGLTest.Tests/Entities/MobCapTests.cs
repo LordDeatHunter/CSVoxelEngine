@@ -4,6 +4,8 @@ using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
+using System.Linq;
+using VoxelEngine.Entities.Wildlife;
 using Xunit;
 
 namespace VoxelEngine.Tests.Entities;
@@ -100,5 +102,37 @@ public sealed class MobCapTests
         Assert.NotNull(goblins.Spawn(GoblinBody, ammo: 0));
         Assert.Null(slimes.Spawn(SlimeBody));
         Assert.Equal(MobConfig.MobHardCap, caps.Living);
+    }
+
+    [Fact]
+    public void AMinibossWaitsOutTheFirstDaysAndKeepsItsDistanceFromAnother()
+    {
+        var caps = new MobCaps();
+        var goblins = new GoblinManager(EntityRegistry.Require("goblin"), caps);
+        var wildlife = new WildlifeManager(WildlifeSpecies.Names.Select(EntityRegistry.Require), caps);
+        var here = new Vector3(0.5f, 100f, 0.5f);
+
+        // A young world spawns none anywhere, however empty
+        caps.WorldTime = MobConfig.MinibossGraceSeconds - 1.0;
+        Assert.False(caps.AllowsMiniboss(here));
+        caps.WorldTime = MobConfig.MinibossGraceSeconds;
+        Assert.True(caps.AllowsMiniboss(here));
+
+        // A plain mob nearby is no obstacle, a living miniboss of any kind is, out to the spacing
+        Assert.NotNull(goblins.Spawn(here, ammo: 0));
+        Assert.True(caps.AllowsMiniboss(here));
+        var dire = wildlife.Spawn("dire_boar", here + new Vector3(MobConfig.MinibossSpacingBlocks - 1f, 0f, 0f), spawnIn: false);
+        Assert.NotNull(dire);
+        Assert.False(caps.AllowsMiniboss(here));
+        Assert.False(goblins.AllowsMiniboss(here));
+        Assert.True(caps.AllowsMiniboss(here - new Vector3(10f, 0f, 0f)));
+
+        // A dying one no longer counts
+        dire!.BeginDying();
+        Assert.True(caps.AllowsMiniboss(here));
+
+        // A chieftain counts the same way
+        Assert.NotNull(goblins.SpawnChieftain(here, spawnIn: false));
+        Assert.False(caps.AllowsMiniboss(here));
     }
 }

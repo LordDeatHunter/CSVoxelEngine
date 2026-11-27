@@ -56,6 +56,10 @@ public sealed class EntityType
     /// <see cref="MobPlatforms"/>); false by default.</summary>
     public bool IsPlatform { get; init; }
 
+    /// <summary>Whether the kind is a miniboss (the entity file's <c>miniboss</c>), whose natural spawns
+    /// <see cref="MobCaps.AllowsMiniboss"/> gates; false by default.</summary>
+    public bool IsMiniboss { get; init; }
+
     /// <summary>Blockbench project that supplies the entity's mesh and skin.</summary>
     public required string ModelPath { get; init; }
 

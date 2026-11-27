@@ -19,6 +19,13 @@ public static class MobConfig
     public const int MobHardCapFactor = 15;
     public const int MobHardCap = MobNaturalCap * MobHardCapFactor;
 
+    // --- Minibosses (MobCaps.AllowsMiniboss) ---
+    // A miniboss (an entity file's "miniboss": the dire boar, the goblin chieftain, the broodmother) never spawns
+    // naturally in the world's first MinibossGraceSeconds of lighting time (day 1, night 1 and day 2: a day is one
+    // SkyConfig.DayLengthSeconds, 24 game hours, so 36 hours), nor within MinibossSpacingBlocks of a living one.
+    public const double MinibossGraceSeconds = SkyConfig.DayLengthSeconds * 1.5;
+    public const float MinibossSpacingBlocks = 160f;
+
     // --- Spawn pacing (MobCaps.SpawnHaste, SpawnOrigin, MobTargets.OutOfPlay) ---
     // An emptier world refills faster: every ring spawner's timer runs 1 + MobSpawnRefillHaste times as
     // fast with nothing alive, easing to its plain interval at the natural cap. A target moving at

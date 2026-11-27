@@ -155,6 +155,7 @@ internal sealed class MobDirector
         // The natural cap grows with the players in play, and a server's players report only positions,
         // so their headings (which the ring spawners lead) are estimated here
         _caps.Players = _mobTargets.Count;
+        _caps.WorldTime = LightingTime;
         if (_serverMode)
         {
             var players = ServerPlayers;

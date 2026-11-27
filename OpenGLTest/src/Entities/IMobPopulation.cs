@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace VoxelEngine.Entities;
 
 /// <summary>
@@ -14,4 +16,8 @@ public interface IMobPopulation
     /// (<see cref="MobCaps.WildlifeCap"/>) instead of the hostile natural cap, so a herd never takes an
     /// enemy's place nor the other way round. False for every hostile kind.</summary>
     bool IsWildlife => false;
+
+    /// <summary>Whether a living miniboss (<see cref="EntityType.IsMiniboss"/>) of this kind stands within
+    /// <paramref name="radius"/> blocks of <paramref name="at"/>. False for a kind that has none.</summary>
+    bool HasMinibossWithin(Vector3 at, float radius) => false;
 }

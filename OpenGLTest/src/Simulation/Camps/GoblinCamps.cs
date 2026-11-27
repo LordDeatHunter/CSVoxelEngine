@@ -54,7 +54,9 @@ public sealed class GoblinCamps(GoblinManager goblins, Func<int, int, int, bool>
                     MobConfig.GoblinCampMaxDistanceBlocks, 1, out var x, out var groundY, out var z)
                 || !chunks.TryGetCell(x, groundY + 1, z, out var above, out _) || above != BlockType.Air)
                 continue;
-            _campedTonight = Pitch(chunks, x, groundY, z) >= 0;
+            // Its chieftain only once the world is old enough and no other miniboss is about (MobCaps.AllowsMiniboss)
+            var chieftain = goblins.AllowsMiniboss(new Vector3(x + 0.5f, groundY + 1f, z + 0.5f));
+            _campedTonight = Pitch(chunks, x, groundY, z, chieftain) >= 0;
             return;
         }
     }
@@ -62,15 +64,16 @@ public sealed class GoblinCamps(GoblinManager goblins, Func<int, int, int, bool>
     /// <summary>
     /// Pitches a camp on ground cell (<paramref name="x"/>, <paramref name="groundY"/>, <paramref name="z"/>): the lit
     /// fire on top of it, then its goblins on dry standing spots round it. Returns how many goblins rose, or -1 (and no
-    /// goblins) when the fire could not be pitched there. Also the scenario's <c>goblincamp</c> step.
+    /// goblins) when the fire could not be pitched there. Also the scenario's <c>goblincamp</c> step. Without
+    /// <paramref name="chieftain"/> the camp has no chieftain (a natural camp the miniboss gate refused one).
     /// </summary>
-    public int Pitch(ChunkManager chunks, int x, int groundY, int z)
+    public int Pitch(ChunkManager chunks, int x, int groundY, int z, bool chieftain = true)
     {
         if (!pitchFire(x, groundY, z)) return -1;
 
         var fire = new Vector3(x + 0.5f, groundY + 1f, z + 0.5f);
         // Every camp has its chieftain by the fire (plans/COMBAT.md CB-12), counted among the goblins that rose
-        var risen = PitchChieftain(chunks, x, z, fire) ? 1 : 0;
+        var risen = chieftain && PitchChieftain(chunks, x, z, fire) ? 1 : 0;
         var count = MobConfig.GoblinCampMinGoblins
                     + Math.Min(MobConfig.GoblinCampMaxGoblins - MobConfig.GoblinCampMinGoblins,
                         (int)(_roll() * (MobConfig.GoblinCampMaxGoblins - MobConfig.GoblinCampMinGoblins + 1)));

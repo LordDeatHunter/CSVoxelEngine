@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 
 namespace VoxelEngine.Entities;
 
@@ -76,6 +77,35 @@ public sealed class MobCaps
         for (var i = 0; i < _populations.Count; i++)
             if (_populations[i].IsWildlife == wildlife) living += _populations[i].LivingCount;
         return living;
+    }
+
+    /// <summary>The world's lighting clock (<see cref="World.LightingTime"/>), which the world sets each frame; a manager
+    /// built alone keeps 0, the world's first morning.</summary>
+    public double WorldTime { get; set; }
+
+    /// <summary>Whether a miniboss may spawn naturally at <paramref name="at"/>: the world is past its first
+    /// <see cref="MobConfig.MinibossGraceSeconds"/>, and no living miniboss of any registered kind stands within
+    /// <see cref="MobConfig.MinibossSpacingBlocks"/>. A forced spawn (a scenario, a save restore) never asks.</summary>
+    public bool AllowsMiniboss(Vector3 at)
+    {
+        if (WorldTime < MobConfig.MinibossGraceSeconds) return false;
+        for (var i = 0; i < _populations.Count; i++)
+            if (_populations[i].HasMinibossWithin(at, MobConfig.MinibossSpacingBlocks)) return false;
+        return true;
+    }
+
+    /// <summary>Whether a living miniboss among <paramref name="mobs"/> stands within <paramref name="radius"/> blocks
+    /// of <paramref name="at"/>: the one rule every population's <see cref="IMobPopulation.HasMinibossWithin"/> runs.</summary>
+    public static bool AnyMinibossWithin<TMob>(IReadOnlyList<TMob> mobs, Vector3 at, float radius) where TMob : Mob
+    {
+        var radiusSquared = radius * radius;
+        for (var i = 0; i < mobs.Count; i++)
+        {
+            var mob = mobs[i];
+            if (mob.Type.IsMiniboss && !mob.IsDying && Vector3.DistanceSquared(mob.Position, at) <= radiusSquared)
+                return true;
+        }
+        return false;
     }
 
     /// <summary>How many forced spawns still fit under the hard cap (0 once it is full).</summary>

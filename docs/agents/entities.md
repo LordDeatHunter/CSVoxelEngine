@@ -7,7 +7,7 @@ The mob base, shared mob rules, the slime and the goblin.
 Entities (mobs) are data-driven like blocks: `assets/data/entities/<name>.json` gives a display
 `name`, an `hp` pool (optional: an entity with none has no health pool, `EntityType.MaxHealth` 0,
 and the `Mob` constructor refuses it), an optional `loot` table rolled on death, an optional `lavaProof`
-(`EntityType.LavaProof`: lava never burns it, read by `Mob.UpdateHazards`; the scorchback, the fire salamander, the fire wisp), an optional `platform`
+(`EntityType.LavaProof`: lava never burns it, read by `Mob.UpdateHazards`; the scorchback, the fire salamander, the fire wisp), an optional `miniboss` (`EntityType.IsMiniboss`, see "Minibosses" below), an optional `platform`
 (`EntityType.IsPlatform`, `Mob.IsPlatform` while it lives: a player stands on top of its body box and lands there softly, see "Sky jellyfish"), an optional `emissive`
 strength (`EntityType.Emissive`: the skin glows where its required mask `assets/textures/entities_emissive/<model file
 name>.png`, the skin's size, says - molten veins, eyes, crystals; `EntityLoader.ParseEmissive`, refused on `variants`;
@@ -57,6 +57,12 @@ stop at the **natural cap** (`MobCaps.NaturalCap`: `MobNaturalCap` for each play
 returns null at the **hard cap** (`MobHardCap`, `MobHardCapFactor` times the natural one, which is
 `MobsMaxAlive`). Both count living mobs only (`LivingCount`, dying excluded), so a new kind needs no
 cap of its own: it registers with the world's `MobCaps`.
+**Minibosses** (an entity file's `miniboss`, `EntityType.IsMiniboss`: the dire boar, the goblin chieftain, the
+broodmother) spawn naturally only when `MobCaps.AllowsMiniboss` agrees: the lighting clock (`MobCaps.WorldTime`, set
+by `MobDirector.Update`) is past `MobConfig.MinibossGraceSeconds` (the first 36 game hours: day 1, night 1, day 2) and
+no living miniboss of any kind stands within `MinibossSpacingBlocks` (`IMobPopulation.HasMinibossWithin`,
+`MobCaps.AnyMinibossWithin`). The wildlife picker skips a refused dire boar, a refused chieftain roam spawns a plain
+pack, and a refused natural camp pitches without its chieftain; forced spawns (scenarios, saves) never ask.
 **Spawn pacing** keeps a moving player in company (`SpawnPacingTests`). Every ring spawner's timer runs
 faster the emptier the world is (`MobCaps.SpawnHaste`: 1 at the natural cap, up to 1 + `MobSpawnRefillHaste`
 with nothing alive). A ring search starts from a `SpawnOrigin` (a target's eye and velocity,

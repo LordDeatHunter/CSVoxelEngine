@@ -55,6 +55,9 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
     /// <summary>Every mob still drawn: the living ones plus any playing their death.</summary>
     public IReadOnlyList<TMob> Mobs => _mobs;
 
+    /// <inheritdoc />
+    public bool HasMinibossWithin(Vector3 at, float radius) => MobCaps.AnyMinibossWithin(_mobs, at, radius);
+
     /// <summary>Mobs that are alive (not yet dying), what the global caps count.</summary>
     public int LivingCount
     {
