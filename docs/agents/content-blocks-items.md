@@ -470,8 +470,10 @@ tree roots on one of a column's islands by a roll and grows clear of all of them
 **Sky landmasses** (`WorldGen/Sky/SkyLandmasses.cs`, `SkyPlates.cs`, `SkyIslandConfig.Landmass*` and `Plate*`,
 seed offsets 175-178 and 221-222) are floating continents beside the ordinary islands: one hashed candidate per
 `LandmassCellBlocks` (1000) cell (`TerrainSites`, salt "SKYL", every cell rolling one), a bounding radius spread
-evenly from `LandmassMinRadius` (220) to `LandmassMaxRadius` (560), kept `LandmassGapBlocks` (40) clear of lower-hash
-neighbors, so a flight across the sky meets one every kilometer or so. A
+evenly from `LandmassMinRadius` (320) to `LandmassMaxRadius` (640), kept `LandmassGapBlocks` (30) clear of lower-hash
+neighbors, so a flight across the sky meets one every kilometer or so. The landmasses are most of the sky's land (about
+three times the ordinary islands' columns on the default seed): the ordinary islands are accepted at only
+`IslandOpenSkyWeight` in the open sky and at most `IslandZoneWeightShare` of a zone's weight, and float between them. A
 landmass is a `SkyIsland` with an `Aspect` (`IsLandmass`; `Radius` is its bounding disc, `Dome` its hill height,
 `Depth` its keel, `PlateBlocks` its plate spacing), so `CollectIslands` hands it out first and the stamp, flora,
 sky trees, ruins and mob spawner read it unchanged. Its coast is a long ellipse of a hashed turn and aspect

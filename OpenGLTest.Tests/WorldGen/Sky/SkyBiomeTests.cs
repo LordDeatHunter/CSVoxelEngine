@@ -199,9 +199,11 @@ public sealed class SkyBiomeTests : IDisposable
             foreach (var (tree, cx, cz) in trees)
             {
                 Assert.True(SkyIslandGenerator.TryGetColumn(tree.X, tree.Z, out var island, out _, out var top));
-                Assert.Same(SkyBiomes.Palette(SkyBiomes.OfIsland(island)).Tree, tree.Species);
+                // A landmass's biome changes along it: the root column's biome picks the species
+                var rootPalette = SkyBiomes.Palette(SkyBiomes.OfColumn(island, tree.X, tree.Z));
+                Assert.Same(rootPalette.Tree, tree.Species);
                 Assert.Equal(top + 1, tree.BaseY);
-                Assert.Equal(SkyBiomes.Palette(SkyBiomes.OfIsland(island)).Top, SkyIslandGenerator.BlockAt(tree.X, top, tree.Z));
+                Assert.Equal(rootPalette.Top, SkyIslandGenerator.BlockAt(tree.X, top, tree.Z));
                 Assert.True(tree.Cells.Length > 1, "a tree is a lone cell");
                 foreach (var c in tree.Cells)
                 {

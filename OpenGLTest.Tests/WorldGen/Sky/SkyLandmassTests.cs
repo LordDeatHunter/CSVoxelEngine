@@ -56,7 +56,8 @@ public sealed class SkyLandmassTests
         var all = Landmasses(12);
         Assert.True(all.Count >= 4, $"{all.Count} landmasses");
         Assert.All(all, l => Assert.InRange(l.Radius, SkyIslandConfig.LandmassMinRadius, SkyIslandConfig.LandmassMaxRadius));
-        Assert.True(all.Max(l => l.Radius) > 2f * all.Min(l => l.Radius), "the sizes barely differ");
+        Assert.True(all.Max(l => l.Radius) - all.Min(l => l.Radius)
+                    > 0.5f * (SkyIslandConfig.LandmassMaxRadius - SkyIslandConfig.LandmassMinRadius), "the sizes barely differ");
     }
 
     [Fact]

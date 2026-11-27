@@ -75,8 +75,12 @@ public static class SkyIslandConfig
     public const float IslandChance = 1f;
 
     /// <summary>The island acceptance weight anywhere in the band outside every zone, so islands are never
-    /// rarer than this; a zone, or a landmass's disc and fringe, raises it toward 1.</summary>
-    public const float IslandOpenSkyWeight = 0.95f;
+    /// rarer than this; a zone, or a landmass's disc and fringe, raises it toward <see cref="IslandZoneWeightShare"/>.
+    /// Low, so the landmasses are most of the sky's land and the ordinary islands float between them.</summary>
+    public const float IslandOpenSkyWeight = 0.15f;
+
+    /// <summary>The share of a zone's weight an ordinary island candidate is accepted with at most.</summary>
+    public const float IslandZoneWeightShare = 0.35f;
 
     /// <summary>Skew of the island size roll toward the small end of its range.</summary>
     public const float IslandSizeSkew = 1.2f;
@@ -193,13 +197,13 @@ public static class SkyIslandConfig
     public const float LandmassSizeSkew = 1.0f;
 
     /// <summary>Bounding radius of the smallest landmass.</summary>
-    public const float LandmassMinRadius = 220f;
+    public const float LandmassMinRadius = 320f;
 
     /// <summary>Bounding radius of the biggest landmass.</summary>
-    public const float LandmassMaxRadius = 560f;
+    public const float LandmassMaxRadius = 640f;
 
     /// <summary>The least open sky between two landmasses' bounding discs.</summary>
-    public const float LandmassGapBlocks = 40f;
+    public const float LandmassGapBlocks = 30f;
 
     /// <summary>The ring around a landmass' bounding disc, as a share of its radius, in which broken-off islands drift.</summary>
     public const float LandmassFringeShare = 0.35f;
@@ -208,13 +212,13 @@ public static class SkyIslandConfig
     public const float LandmassFringeMaxBlocks = 150f;
 
     /// <summary>Share of the bounding radius that is the ellipse's long semi-axis: the rest is room for the coast's warp.</summary>
-    public const float LandmassBoundShare = 1.35f;
+    public const float LandmassBoundShare = 1.25f;
 
     /// <summary>Least short-over-long ratio of a landmass's elliptical body.</summary>
-    public const float LandmassMinAspect = 0.45f;
+    public const float LandmassMinAspect = 0.7f;
 
     /// <summary>How far the warp pushes a point, as a share of the long semi-axis (under <see cref="LandmassBoundShare"/> - 1).</summary>
-    public const float LandmassWarp = 0.33f;
+    public const float LandmassWarp = 0.24f;
 
     /// <summary>Wavelength of the warp noise as a share of the long semi-axis, so a landmass bends about once across its length.</summary>
     public const float LandmassWarpWavelengthShare = 0.9f;
@@ -268,14 +272,14 @@ public static class SkyIslandConfig
     public const float PlateWarpBlocks = 20f;
 
     /// <summary>Chance a plate is missing, leaving a hole or a bitten coast.</summary>
-    public const float PlateMissingChance = 0.12f;
+    public const float PlateMissingChance = 0.06f;
 
     /// <summary>Most blocks a plate stands above or below its landmass's base.</summary>
     public const float PlateHeightSpread = 45f;
 
     /// <summary>Least and most half-width of the open rift a plate keeps along its border.</summary>
     public const float PlateMinRift = 1.5f;
-    public const float PlateMaxRift = 14f;
+    public const float PlateMaxRift = 7f;
 
     /// <summary>Least and most a plate scales its landmass's hills.</summary>
     public const float PlateMinHillScale = 0.4f;

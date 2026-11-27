@@ -152,7 +152,8 @@ public static class SkyIslands
         {
             if (!SkyLandmasses.TryFindInfluence(centerX, centerZ, out _, out var landWeight) || landWeight <= roll) return false;
         }
-        else if (roll >= SkyIslandConfig.IslandOpenSkyWeight && ZoneAt(centerX, centerZ).Weight <= roll) return false;
+        else if (roll >= SkyIslandConfig.IslandOpenSkyWeight
+                 && ZoneAt(centerX, centerZ).Weight * SkyIslandConfig.IslandZoneWeightShare <= roll) return false;
 
         var radius = RadiusOf(hash, centerX, centerZ, size, layer);
         var shape = SkyIslandShapes.Pick(radius, SplitMix64.Unit(hash, 7));
