@@ -1187,6 +1187,25 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     /// <summary>The highest lava level of any hell layer, in cells above its pocket's floor.</summary>
     public const int HellLavaMaxDepth = 22;
 
+    /// <summary>Frequency of the hell hall noise (seed offset 224, 3D, sampled at each layer's mid row like the biome
+    /// noise): where it passes <see cref="HellHallStartValue"/> the cavern threshold drops (<c>HellHalls</c>), so a hall is
+    /// a region a few hundred blocks across whose caverns run much wider and longer than elsewhere.</summary>
+    public const float HellHallFrequency = 1f / 420f;
+
+    /// <summary>The hall noise value at which a hall starts to open the caverns; under it the caverns are untouched.</summary>
+    public const float HellHallStartValue = 0.2f;
+
+    /// <summary>The hall noise value from which a hall is fully open (its core): the bias is
+    /// <see cref="HellHallMaxBias"/> here and the basalt ruins pick their sites only past it.</summary>
+    public const float HellHallCoreValue = 0.45f;
+
+    /// <summary>How far a hall's core lowers the cavern threshold: on the order of the noise's spread, so most of a
+    /// core's pocket opens while its floor and ceiling still follow the noise through the edge bias.</summary>
+    public const float HellHallMaxBias = 0.5f;
+
+    /// <summary>Spacing of the 2D lattice per layer the hall noise is read on, blended bilinearly.</summary>
+    public const int HellHallLatticeStride = 16;
+
     /// <summary>Frequency of the hell biome noise (seed offset 164, two octaves, 3D): sampled at
     /// each layer's mid row, so a hell biome region is a few hundred blocks across and differs from
     /// layer to layer.</summary>

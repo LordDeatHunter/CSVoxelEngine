@@ -55,7 +55,7 @@ in quotes. `plans/LAYERS.md` keeps the design decisions and the ideas left for l
   162 (barrier ramps), 163 (hell caverns), 164 and 165 (hell biomes and pools), 166 and 167 (cloud patches),
   168 to 171 (sky zones and islands), 172 and 173 (cloud sea), 174 (sky biomes), 175 to 178 (sky landmasses),
   221 to 223 (landmass plates and island lobes), 179 to 181
-  (cave biomes), 182 (cave shape scale) and 183 to 185 (cave ores); the whole table is in
+  (cave biomes), 182 (cave shape scale), 183 to 185 (cave ores) and 224 (hell halls); the whole table is in
   `plans/BIOMEGEN.md`.
 - **Visual checks** (each with `VOXEL_TIME=147`): `barrier.json`, `cave-biomes.json`, `cave-mobs.json`, `hell.json`, `hell-flora.json`,
   `hell-mobs.json`, `layers-fog.json`, `clouds-solid.json`, `sky-islands.json`, `sky-density.json`, `sky-chaos.json`,

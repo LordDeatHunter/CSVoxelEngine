@@ -526,6 +526,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   and flora (ground plant, vine rate, tree species and chance)
         HellBiomes.cs          # the hell biome of a cell (3D noise, seed 164, on a per-layer 2D lattice, plus a layer
                                #   lean), the pool lava pick (seed 165), the palettes, the salted cell hash
+        HellHalls.cs           # hell's halls: a per-layer 2D hall noise (seed 224) whose bias lowers the cavern
+                               #   threshold in broad regions (0 outside them), InCore for structure sites
         HellFlora.cs           # the vines and ground plants of a pocket's air cell, part of HellGenerator's one rule
         HellTrees.cs           # hell trees: one per 8x8 cell and layer, a pure function grown in a HellTreeSpace,
                                #   cached, stamped into every chunk it crosses

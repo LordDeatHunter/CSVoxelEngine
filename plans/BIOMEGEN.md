@@ -653,7 +653,8 @@ Noise seed offsets: ReliefNoise 153, MountainSpineNoise 154, MountainRangeCellWa
   NoiseCaves intermediate pockets 187 (3D, 2 octaves), JungleMud.PatchNoise 188 (2D, the jungle mud patches), RockSaltGenerator 189,
   the ocean floor 211 to 220 (OceanFormations 211-216, OceanFlora 217-218, OceanSediments 219-220),
   SkyPlates warp 221 and 222 (2 octaves, the borders of a sky landmass's plates), SkyIslandShapes lobes 223
-  (an island's outline lobes); 190 to 210 are unused and the next free noise offset after the last is 224
+  (an island's outline lobes), HellHalls.HallNoise 224 (3D, the hell halls); 190 to 210 belong to
+  TerrainNoise's Dynamic profile noises (its SeedOffset constants), and the next free noise offset is 225
 Hash salts (no noise, SplitMix64.Hash(cell, Seed ^ salt), so a new one re-lays nothing else):
   ruins 0x5E7A-0x5E7D (RuinPlacement, one per kind), waystone satellites 0x5E7E (WaystonePlacement),
   battle towers 0x5E7F (TowerPlacement, cell 1536; plans/BATTLE_TOWER.md BT-2), tower ruin 0x5E80 (TowerRuin, BT-8),

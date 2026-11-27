@@ -161,7 +161,7 @@ public static class HellBiomes
     }
 
     /// <summary>The world row the biome noise is sampled at for <paramref name="layer"/>: its pocket's middle.</summary>
-    private static int MidRow(int layer) =>
+    internal static int MidRow(int layer) =>
         WorldGenerationConfig.HellTopY - layer * WorldGenerationConfig.HellLayerPeriodBlocks - HellGenerator.PocketHeight / 2;
 
     /// <summary>The hashed lean <paramref name="layer"/> adds to the biome noise, within

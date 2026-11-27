@@ -52,6 +52,10 @@ public static class HellGenerator
     private const int MaskRows = Chunk.Size + CeilingSkin + AboveReach;
     private const int MaskCount = MaskSide * MaskSide * MaskRows;
 
+    // The hall lattice points the mask reads per layer slot: x and z from one stride before the chunk to one after it
+    private const int HallPointsH = Chunk.Size / HellHalls.Stride + 3;
+    private const int HallPointCount = HallPointsH * HallPointsH;
+
     // The lattice points the mask reads: x and z from -1 to Cells + 1, y from GyMin to GyMax
     private const int PointsH = Cells + 3;
     private const int GyMin = -((CeilingSkin + Stride - 1) / Stride);
@@ -129,7 +133,8 @@ public static class HellGenerator
             WorldGenerationConfig.HellLavaBaseDepth + WorldGenerationConfig.HellLavaDepthPerLayer * layer);
 
     /// <summary>
-    /// The cavern noise a cell of hell row <paramref name="y"/> must exceed to be open: the layer's
+    /// The cavern noise a cell of hell row <paramref name="y"/> must exceed to be open outside a hall
+    /// (<see cref="HellHalls"/>, whose bias a column subtracts from it): the layer's
     /// <see cref="OpenThreshold"/> plus the edge bias, which rises quadratically to
     /// <see cref="WorldGenerationConfig.HellEdgeStrength"/> toward the pocket's ceiling and floor;
     /// infinite in the slab.
@@ -184,7 +189,7 @@ public static class HellGenerator
             Sample(bx + Stride, by, bz), Sample(bx + Stride, by, bz + Stride),
             Sample(bx + Stride, by + Stride, bz), Sample(bx + Stride, by + Stride, bz + Stride),
             Fraction(x), Fraction(y), Fraction(z));
-        return field > RowThreshold(y);
+        return field > RowThreshold(y) - HellHalls.BiasAt(x, LayerIndex(y), z);
     }
 
     /// <summary><see cref="IsOpen(int, int, int)"/>, the same expression, with each lattice sample
@@ -203,7 +208,7 @@ public static class HellGenerator
             Sample(samples, bx + Stride, by, bz), Sample(samples, bx + Stride, by, bz + Stride),
             Sample(samples, bx + Stride, by + Stride, bz), Sample(samples, bx + Stride, by + Stride, bz + Stride),
             Fraction(x), Fraction(y), Fraction(z));
-        return field > RowThreshold(y);
+        return field > RowThreshold(y) - HellHalls.BiasAt(x, LayerIndex(y), z, samples);
     }
 
     /// <summary>Whether hell cell (x, y, z) is open cavern above its layer's lava level: the air the
@@ -363,7 +368,7 @@ public static class HellGenerator
     /// Fills <paramref name="mask"/> with <see cref="IsOpen"/> over the chunk at world origin
     /// (worldX0, worldY0, worldZ0) grown by one cell on each horizontal side and by the skin reach
     /// above and below: the same lattice points, rows, thresholds and fraction expressions, per
-    /// lattice cell.
+    /// lattice cell, and the same hall bias per column (<see cref="HallBias"/>).
     /// </summary>
     private static void FillOpenMask(Span<bool> mask, int worldX0, int worldY0, int worldZ0)
     {
@@ -371,12 +376,20 @@ public static class HellGenerator
         Span<float> samples = stackalloc float[PointCount];
         samples.Fill(float.NaN);
 
+        // The mask spans at most two layers (its rows are far fewer than a layer's), the first its topmost row's
+        Span<float> hallPoints = stackalloc float[2 * HallPointCount];
+        Span<float> hallBias = stackalloc float[2 * MaskSide * MaskSide];
+        hallPoints.Fill(float.NaN);
+        hallBias.Fill(float.NaN);
+        var firstLayer = LayerIndex(Math.Min(worldY0 - CeilingSkin + MaskRows - 1, WorldGenerationConfig.HellTopY));
+
         for (var r = 0; r < MaskRows; r++)
         {
             var wy = worldY0 - CeilingSkin + r;
             if (!RowCanOpen(wy)) continue;
 
             var threshold = RowThreshold(wy);
+            var layer = LayerIndex(wy);
             var gy = ((wy & ~Mask) - worldY0) / Stride;
             var fy = Fraction(wy);
             for (var cx = -1; cx <= Cells; cx++)
@@ -401,11 +414,42 @@ public static class HellGenerator
                     {
                         var value = OreNoiseLattice.Trilinear(c000, c001, c010, c011, c100, c101, c110, c111,
                             fx, fy, Fraction(worldZ0 + z));
-                        mask[row + z] = value > threshold;
+                        mask[row + z] = value > threshold
+                            - HallBias(hallBias, hallPoints, layer, layer - firstLayer, worldX0, worldZ0, x, z);
                     }
                 }
             }
         }
+    }
+
+    /// <summary>The hall bias of mask column (x, z), x and z from -1 to <see cref="Chunk.Size"/>, in
+    /// <paramref name="layer"/> (mask layer slot <paramref name="slot"/>): <see cref="HellHalls.BiasAt(int, int, int)"/>'s
+    /// expression over lattice points and column biases each worked out once.</summary>
+    private static float HallBias(Span<float> bias, Span<float> points, int layer, int slot, int worldX0, int worldZ0,
+        int x, int z)
+    {
+        ref var cached = ref bias[(slot * MaskSide + x + 1) * MaskSide + z + 1];
+        if (!float.IsNaN(cached)) return cached;
+
+        const int stride = HellHalls.Stride;
+        var wx = worldX0 + x;
+        var wz = worldZ0 + z;
+        var gx = ((wx & ~(stride - 1)) - worldX0 + stride) / stride;
+        var gz = ((wz & ~(stride - 1)) - worldZ0 + stride) / stride;
+        cached = HellHalls.BiasOf(HellBiomes.Bilerp(
+            HallPoint(points, layer, slot, worldX0, worldZ0, gx, gz),
+            HallPoint(points, layer, slot, worldX0, worldZ0, gx, gz + 1),
+            HallPoint(points, layer, slot, worldX0, worldZ0, gx + 1, gz),
+            HallPoint(points, layer, slot, worldX0, worldZ0, gx + 1, gz + 1), wx, wz, stride));
+        return cached;
+    }
+
+    private static float HallPoint(Span<float> points, int layer, int slot, int worldX0, int worldZ0, int gx, int gz)
+    {
+        ref var point = ref points[slot * HallPointCount + gx * HallPointsH + gz];
+        if (float.IsNaN(point))
+            point = HellHalls.Sample(worldX0 + (gx - 1) * HellHalls.Stride, layer, worldZ0 + (gz - 1) * HellHalls.Stride);
+        return point;
     }
 
     private static void FillRow(ushort[] blocks, int y, ushort block)

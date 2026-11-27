@@ -119,6 +119,7 @@ public static class WorldSeed
         BarrierGenerator.Reseed();
         HellGenerator.Reseed();
         HellBiomes.Reseed();
+        HellHalls.Reseed();
         CaveBiomes.Reseed();
         CaveOres.Reseed();
         CloudPatchGenerator.Reseed();

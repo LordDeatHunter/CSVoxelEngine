@@ -224,6 +224,15 @@ surface (a dry, flat floor). The level is flat across a layer, the biome and poo
 column of one layer and a dry pool is solid, so every lava cell's sides and bottom are lava or solid and
 nothing ever needs waking (a generated hell chunk's fluid frontier is empty).
 
+**Halls** (`WorldGen/Hell/HellHalls.cs`) open broad regions a few hundred blocks across: a low-frequency
+3D noise (seed offset 224, `HellHallFrequency`, sampled at each layer's mid row on a stride-16 2D lattice,
+blended bilinearly) past `HellHallStartValue` subtracts a smoothstep bias, up to `HellHallMaxBias` at
+`HellHallCoreValue`, from the column's threshold, so a hall only ever opens cells and outside halls the
+caverns are exactly as before. `RowCanOpen` still reads the base row threshold, so the slab and the
+sealed rows at a pocket's very top and bottom stay sealed. `IsOpen` (both overloads) and the stamp's
+`FillOpenMask` (`HallBias`, cached per column and layer slot) use the one expression; `InCore` is what
+the basalt ruins site on. `HellHallTests`.
+
 **Hell biomes** (`WorldGen/Hell/HellBiomes.cs`, `HellBiome`, `HellBiomePalette`; L-7/L-8) are their own
 enum, never the surface `Biome` (whose ordinals ride the column codecs): `Ashlands`, `MagmaCaverns` and
 `FungalGrove`. `HellBiomes.At(x, y, z)` reads a two-octave 3D noise (seed offset 164,
