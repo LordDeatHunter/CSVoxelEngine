@@ -1,0 +1,6 @@
+{
+  // A claw off a beach crab (loot/crab.json). Inedible raw: a lit campfire cooks it (recipes/cook/crab_claw.json).
+  // The sprite is placeholder art (tools/generate-crab-item-sprites.py).
+  "name": "Crab Claw",
+  "texture": "assets/textures/items/crab_claw.png"
+}

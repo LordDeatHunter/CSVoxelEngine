@@ -1,0 +1,18 @@
+{
+  // A claw always, now and then the second one.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/crab_claw", "weight": 1, "count": 1 }
+      ]
+    },
+    {
+      "rolls": 1,
+      "chance": 0.3,
+      "entries": [
+        { "item": "item/crab_claw", "weight": 1, "count": 1 }
+      ]
+    }
+  ]
+}

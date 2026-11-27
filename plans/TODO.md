@@ -241,17 +241,13 @@ single-arc player.
   caves, crystal, fungal and magma-touched sub-biomes with their own atmosphere, exclusive ores
   (amethyst, jade, cinnabar), cave mobs and biome loot. Still open: **hazard zones** (gas pockets,
   unstable ceilings, flooding passages), and a use for the exclusive ores and `P-47`'s crystal.
-- [ ] **`P-61` · Beach crabs** — P2, M.
-  A neutral beach mob about one block across that turns on whoever hurts it. The entity, model and clips exist and
-  nothing drives them yet (`assets/data/entities/crab.json`, `crab.bbmodel`; contract in
-  `docs/agents/entities.md` "Modeled, not wired"). Still to build: a class (an `Animal` row in `WildlifeSpecies`, the
-  boar's neutral-until-hurt rule, `threaten` on aggro and `pinch` at its `impact`), a beach spawn rule (sand columns
-  beside the sea, day and night), the choice between the forward `walk` and the sideways `scuttle` (which needs the
-  body turned a quarter off its heading, and plays backwards to go left), whether the legs stay clip-driven or are
-  solved by `CrawlerLegs` (they follow its contract), a loot table (crab meat or a claw: items and sprites), the
-  `spawn` op name, saves and a `NetEntityKind`. Later: size variants (the model is the 1-block one), burrowing into
-  sand, a hermit variant.
-  *Hook:* `Entities/Wildlife/` (`WildlifeSpecies`, `WildlifeManager`), `Boar` for the aggro rule.
+- [ ] **`P-61` · Beach crabs, the rest** — P3, S.
+  The crab ships (`Entities/Wildlife/Crab.cs`): a neutral beach mob that spawns on shore sand beside water, raises its
+  claws when hurt, scuttles after its attacker on its forward `walk` and pinches; it drops a claw a campfire cooks.
+  Still open: the sideways `scuttle` (the body turned a quarter off its heading, the clip played backwards to go left),
+  hit, death and ambient sounds, a `sleep` clip, size variants (the model is the 1-block one), burrowing into sand, a
+  hermit variant.
+  *Hook:* `Crab`, `WildlifeConfig.Crab*`.
 - [ ] **`P-63` · Giant centipede, the physical body** — P3, L.
   The centipede ships (`Entities/Wildlife/Centipede.cs`): a jungle hunter that runs a player down and bites with
   venom, spawned by the jungle's wildlife rule. Its head is the one simulated body and crawls every surface like the

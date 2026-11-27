@@ -1,0 +1,7 @@
+{
+  // A crab claw off the campfire (use.action "heal" with heals; HealItem). The sprite is placeholder art.
+  "name": "Cooked Crab Claw",
+  "texture": "assets/textures/items/cooked_crab_claw.png",
+  "use": { "action": "heal", "seconds": 1.2 },
+  "heals": 20
+}

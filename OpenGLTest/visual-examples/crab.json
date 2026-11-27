@@ -1,0 +1,30 @@
+{
+  // Crab: run with VOXEL_SCRIPT=visual-examples/crab.json VOXEL_TIME=147 from OpenGLTest/.
+  // Shots land in visual/crab/.
+  // The camera hovers low over goblins.json's open forest clearing (ground at y 9..10) facing -Z, with two crabs a few
+  // blocks ahead ("calm", then "calm_close" looking down on them). A blow provokes them: they raise their claws
+  // ("threaten"), then the flight ends, the player lands and the crabs scuttle up and pinch ("pinch_a", "pinch_b").
+  "steps": [
+    { "op": "teleport", "pos": [-43.5, 12.5, 59.5], "yaw": -90, "pitch": -20 },
+    { "op": "fly" },
+    // Chunks must be loaded before anything can stand on them
+    { "op": "wait", "seconds": 8 },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "spawn", "entity": "crab", "pos": [-44.5, 55.5] },
+    { "op": "spawn", "entity": "crab", "pos": [-42.0, 56.0] },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "calm", "hideHud": true },
+    { "op": "teleport", "pos": [-43.5, 11.5, 57.5], "yaw": -90, "pitch": -40 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "calm_close", "hideHud": true },
+    { "op": "damage", "target": "mobs", "amount": 1 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "threaten", "hideHud": true },
+    { "op": "fly", "on": false },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "pinch_a" },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "pinch_b" }
+  ]
+}

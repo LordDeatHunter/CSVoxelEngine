@@ -89,6 +89,10 @@ body wears.
   `cooked_tuna.png` and `shark_tooth.png` (32x32, drawn at half resolution, 3 to 6 colors each; `jellyfish_gel.png` is
   hand-drawn art now and no longer generated). Made by `tools/generate-sea-item-sprites.py`: replace them by editing that generator (or remove
   it in the same change), or a re-run puts the placeholders back.
+- [ ] **Crab drops** — `crab_claw.png` and `cooked_crab_claw.png` (32x32, drawn at half resolution, 7 colors each: an
+  upright open pincer, dull orange raw, bright red cooked, white meat at the break). Made by
+  `tools/generate-crab-item-sprites.py`: replace them by editing that generator (or remove it in the same change), or a
+  re-run puts the placeholders back.
 - [ ] **Leather works** — `salt.png`, `salted_hide.png`, `leather.png`, `bark.png` (32x32, drawn at
   half resolution, small palettes) and the `rock_salt.png` block tile (a hashed speckle). Made by
   `tools/generate-leather-sprites.py`: replace them by editing that generator (or remove it in the same change), or a
@@ -431,8 +435,8 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   64x32 skin), `corpse_bloom.bbmodel` (a carrion flower: four two-part petals round a spadix, 128x32 skin) and
   `centipede.bbmodel` (ten dark segments with yellow legs, a red head and tail, 128x80 skin). Built and saved in
   Blockbench 5 through its MCP plugin (no generator, the skin embedded, flat speckled colors packed face by face):
-  edit them in Blockbench. The corpse bloom and the centipede are wired (`CorpseBloom`, `Centipede`, checked at startup; the crab is
-  still not, `plans/TODO.md` `P-61`); the group and clip names they ask for are in `docs/agents/entities.md`.
+  edit them in Blockbench. All three are wired (`Crab`, `CorpseBloom`, `Centipede`, checked at startup); the group and
+  clip names they ask for are in `docs/agents/entities.md`.
   No rest rotations anywhere (the loader has none): the legs, petals, antennae and tail prongs lie flat along an
   axis and the `idle` clip poses them.
 - [ ] **Shark, Cod, Salmon, Tuna and Jellyfish** — `shark.bbmodel` (a slate-backed, white-bellied shark about 3.5

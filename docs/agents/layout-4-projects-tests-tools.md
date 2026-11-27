@@ -305,6 +305,8 @@ tools/                                # asset generators: models, animation clip
   generate-cobweb-texture.py          # deterministic placeholder cobweb tile: an orb web of 1 px threads, 3 colors
   generate-crawler-item-sprites.py    # deterministic placeholder sprites of the crawlers' drops (spider silk, scorpion
                                       #   stinger); --check
+  generate-crab-item-sprites.py       # deterministic placeholder sprites of the crab's drop (crab claw raw and cooked);
+                                      #   --check
   generate-wildlife-item-sprites.py   # deterministic placeholder sprites of the wild animals' drops (meats raw and cooked,
                                       #   hide, feather, tusks, dragonfly wing); --check
   generate-sea-item-sprites.py        # deterministic placeholder sprites of the sea animals' drops (raw and cooked cod, salmon

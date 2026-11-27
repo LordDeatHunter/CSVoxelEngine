@@ -442,8 +442,10 @@ public static class NetFraming
     /// unknown kind and never see them.
     /// 110: the scythe's swing: <see cref="NetAttackKind.ScytheReap"/> and <see cref="NetPlayerAction.ScytheReap"/> (the
     /// sweep that strikes) and <see cref="NetIntentKind.Reap"/> (its harvest, asked for when the swing is over); an
-    /// older server would refuse both.</summary>
-    public const int ProtocolVersion = 110;
+    /// older server would refuse both.
+    /// 111: <see cref="NetEntityKind.Crab"/>, the beach's crab; an older client would drop the unknown kind and never
+    /// see it.</summary>
+    public const int ProtocolVersion = 111;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

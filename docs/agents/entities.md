@@ -380,16 +380,18 @@ target stands lower (`LedgeCautionTests`).
 ### Modeled, not wired
 
 Some entities have an entity file, a Blockbench model and clips but **no class, spawn rule, loot or wire kind**: they
-load and show in DevStudio's ENTITIES tab, and nothing in the game raises them (the crab; the Magma Elemental, the
-corpse bloom, the centipede and the sea life have since been wired; their models are still described here). The first three were built in
+load and show in DevStudio's ENTITIES tab, and nothing in the game raises them (none right now: the crab, the Magma
+Elemental, the corpse bloom, the centipede and the sea life have since been wired; their models are still described
+here). The first three were built in
 Blockbench through its MCP plugin (no generator, the skin embedded; `USER_TODO.md`), face -Z, stand on y = 0 and have
 no rest rotations, so parts the clips fold lie flat along an axis.
-- **Crab** (`crab.json`, hp 14; `plans/TODO.md` `P-61`): the beach's neutral mob, about one block across. `Body`
+- **Crab** (`Crab`, `crab.json`, hp 14; see "Wildlife"): the beach's neutral mob, about one block across. `Body`
   holds `EyeL/R` and the claws `ArmL/R` > `ClawL/R` > `PincerL/R` (the pincer is the upper, moving finger). The legs
   follow the crawlers' contract (see "Spiders" in `realm-mobs.md`): top-level `LegR1..4` (+X) and `LegL1..4` (-X)
   along X with a `...Lower` child, so they can be clip-driven or solved. Clips: `idle`, `walk` (forward), `scuttle`
   (sideways toward +X; play it backwards to go the other way), `pinch` with `impact`, `threaten` (a loop: claws up,
-  the body reared), `hurt` and `death`. Only `idle`, `walk`, `scuttle` and `death` key the legs.
+  the body reared), `hurt` and `death`. Only `idle`, `walk`, `scuttle` and `death` key the legs. The game plays
+  `idle`, `walk`, `threaten` (once, as an action), `pinch` and `death`; `scuttle` is unused (`plans/TODO.md` `P-61`).
 - **Magma Elemental** (`MagmaElemental`, `magma_elemental.json`, hp 900, immune to `burning`, `lavaProof`): the volcano
   dungeon's living-magma boss (see "Volcano dungeon mobs" in `realm-mobs.md`), about 6 blocks tall, legless: a column that
   flares into a molten puddle, a hunched chest, a head that is mostly mouth and two long arms. y = 0 is the lava
@@ -472,7 +474,7 @@ take a new species from it instead of naming it; adding one means a class, a row
   on the surface (`MobSpawner.TryFindSurfaceSpawn`, leaning toward its heading like every ring), picks the species
   for the column's biome and whether surface water is near (`WildlifeSpawnRules.Pick` over
   `MobSpawner.SurfaceBiomeAt` and `IsNearSurfaceWater`: deer in forest, taiga and steppe; boars in forest, taiga and
-  savanna; the rare dire boar in forest and taiga; the scorchback and the fire salamander on Charred land only; crows on any land; dragonflies only at the waterside). A **mountain column** (`WildlifeSpawnRules.IsHighland`: ground at
+  savanna; the rare dire boar in forest and taiga; the scorchback and the fire salamander on Charred land only; crows on any land; dragonflies only at the waterside; crabs only on a beach, a rule's `Beach` flag: `MobSpawner.IsBeach`, sand or gravel in the `TerrainGenerator.IsBeachHeight` band with surface water near). A **mountain column** (`WildlifeSpawnRules.IsHighland`: ground at
   or above `TerrainGenerator.MountainRockHeight`, where the biome's cover gives way to bare rock and snow) hosts only
   the rules marked `Highland` (deer, crows), so a peak whose dithered biome still reads jungle never spawns a centipede;
   the surface scorpion keeps off mountain columns the same way. It then places
@@ -545,6 +547,12 @@ take a new species from it instead of naming it; adding one means a class, a row
   by anyone it notices within `DireBoarNoticeRangeBlocks`.
   Hits and kills play `boar_hit`/`boar_death` (`dire_boar_*` for the dire one), and `WildlifeCalls` grunts
   `boar_ambient`/`dire_boar_ambient` every `BoarGruntMinSeconds`..`Max` from the nearest one within `BoarGruntRangeBlocks`.
+- **Crab** (`Crab`, `WildlifeConfig.Crab*`): the beach's scuttler, neutral like an ordinary boar: it ignores everyone
+  until hurt, then plays `threaten` once (claws up, standing still) and scuttles after its attacker on its `walk` at
+  `CrabChaseSpeedFactor`, pinching at the `pinch` clip's `impact` whoever is within `CrabPinchReach`. Its anger lasts
+  `CrabAngerSeconds` past its last sight of the target. Its legs are clip-driven. It drops a `crab_claw` (a second one
+  now and then) that a campfire cooks into a healing `cooked_crab_claw`. No sounds or sleep clip yet. `WildlifeTests`;
+  `visual-examples/crab.json` (`VOXEL_TIME=147`).
 - **Scorchback** (`Scorchback`): the Charred province's plated beast, neutral until hurt, immune to `burning` and
   `lavaProof`. Calm it wanders and basks (its `bask` clip). Any blow makes it angry for `ScorchbackAngerSeconds`
   (renewed while it sees its target) and it curls up, seen or not: the `curl` clip, then the `ball` clip as its

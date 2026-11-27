@@ -334,7 +334,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         var at = new Vector3(x + 0.5f, groundY + 1f, z + 0.5f);
         var picked = WildlifeSpawnRules.Pick(MobSpawner.SurfaceBiomeAt(chunks, x, z), nearWater, Random.Shared.NextSingle(),
             kind => _types[(int)kind] is { } type && (!type.IsMiniboss || Caps.AllowsMiniboss(at)),
-            WildlifeSpawnRules.IsHighland(groundY), _night);
+            WildlifeSpawnRules.IsHighland(groundY), _night, nearWater && MobSpawner.IsBeach(chunks, x, groundY, z));
         if (picked is not { } rule) return;
 
         if (!Place(chunks, rule.Kind, x, groundY, z)) return;

@@ -626,7 +626,8 @@ OpenGLTest/
       Wildlife/                # the animals of the wild (see "Wildlife"): Animal (heeding, idle habits, gaits, sleep),
                                #   AnimalSleep (one animal's bedtime, drowsiness and startled wake-ups, GL-free), the
                                #   WildlifeSpecies table, Deer (watches, bolts, grazes), Boar (neutral until
-                               #   hurt, then charges and gores; the dire boar is the same class oversized), FlyingAnimal
+                               #   hurt, then charges and gores; the dire boar is the same class oversized), Crab (beach
+                               #   scuttler: neutral until hurt, then raises its claws and pinches), FlyingAnimal
                                #   (lands, rests, takes off; posture for mirrors), Crow (flock pest: swoops, pecks, caws),
                                #   WildlifeCalls (one species' ambient call on a randomized timer, played when one is in earshot), WildlifeCallSet (the crow's caw and the boar and dire boar grunts),
                                #   Dragonfly (waterside hunter: darts and bites), JungleStalker (hides, crouches, pounces,

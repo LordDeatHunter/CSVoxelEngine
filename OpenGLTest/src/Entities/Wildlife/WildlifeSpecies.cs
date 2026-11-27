@@ -29,6 +29,7 @@ public enum WildlifeKind : byte
     Butterfly = 19,
     Beetle = 20,
     Frog = 21,
+    Crab = 22,
 }
 
 /// <summary>
@@ -44,7 +45,7 @@ public static class WildlifeSpecies
          CorpseBloom.EntityName, Centipede.EntityName, Fish.CodName, Fish.SalmonName, Fish.TunaName, Shark.EntityName,
          Jellyfish.EntityName, Scorchback.EntityName, JungleStalker.EntityName, VenomSpitter.EntityName,
          FireSalamander.EntityName, FireWisp.EntityName, SkyJellyfish.EntityName, Firefly.EntityName,
-         Butterfly.EntityName, Beetle.EntityName, Frog.EntityName];
+         Butterfly.EntityName, Beetle.EntityName, Frog.EntityName, Crab.EntityName];
 
     /// <summary>The species an entity name belongs to, or null for any other entity.</summary>
     public static WildlifeKind? KindOf(string name)
@@ -82,6 +83,7 @@ public static class WildlifeSpecies
         WildlifeKind.Butterfly => new Butterfly(type, position, spawnIn),
         WildlifeKind.Beetle => new Beetle(type, position, spawnIn),
         WildlifeKind.Frog => new Frog(type, position, spawnIn),
+        WildlifeKind.Crab => new Crab(type, position, spawnIn),
         _ => null,
     };
 
@@ -110,6 +112,7 @@ public static class WildlifeSpecies
             case WildlifeKind.Butterfly: Butterfly.ValidateContent(type); break;
             case WildlifeKind.Beetle: Beetle.ValidateContent(type); break;
             case WildlifeKind.Frog: Frog.ValidateContent(type); break;
+            case WildlifeKind.Crab: Crab.ValidateContent(type); break;
         }
     }
 
@@ -137,6 +140,7 @@ public static class WildlifeSpecies
         WildlifeKind.Butterfly => WildlifeConfig.ButterflyHeight,
         WildlifeKind.Beetle => WildlifeConfig.BeetleHeight,
         WildlifeKind.Frog => WildlifeConfig.FrogHeight,
+        WildlifeKind.Crab => WildlifeConfig.CrabHeight,
         _ => 0f,
     };
 
@@ -196,6 +200,7 @@ public static class WildlifeSpecies
         WildlifeKind.Butterfly => WildlifeConfig.ButterflyHalfExtent,
         WildlifeKind.Beetle => WildlifeConfig.BeetleHalfExtent,
         WildlifeKind.Frog => WildlifeConfig.FrogHalfExtent,
+        WildlifeKind.Crab => WildlifeConfig.CrabHalfExtent,
         _ => 0f,
     };
 }

@@ -30,6 +30,8 @@ public static class WildlifeConfig
     public const float CrowSpawnWeight = 0.8f;
     // Dragonflies keep to the waterside: only a column within NearWaterRadiusBlocks of surface water spawns one
     public const float DragonflySpawnWeight = 2f;
+    // Crabs keep to the beach: sand or gravel in the shoreline band beside water (WildlifeSpawnRule.Beach)
+    public const float CrabSpawnWeight = 4f;
     public const float NearWaterRadiusBlocks = 8f;
     // A flyer appears in the open air AirSpawnLiftMin..MaxBlocks over the ground cell its spawn found
     public const float AirSpawnLiftMinBlocks = 3f;
@@ -159,6 +161,24 @@ public static class WildlifeConfig
     public const int DireBoarGoreDamage = 48;
     public const float DireBoarKnockbackSpeed = 13f;
     public const float DireBoarKnockbackLift = 6f;
+
+    // --- Crab (Crab) ---
+    // A crab wanders the beach sand and ignores everyone until it is hurt. Provoked, it raises its claws once,
+    // then scuttles after its attacker at CrabChaseSpeedFactor times its walk and pinches whoever is within
+    // CrabPinchReach at the clip's impact for CrabPinchDamage, at most every CrabPinchCooldownSeconds. Its anger
+    // lasts CrabAngerSeconds past the last sight of its target.
+    public const float CrabHeight = 0.6f;
+    public const float CrabHalfExtent = 0.45f;
+    public const float CrabWalkSpeed = 1.6f;
+    public const float CrabChaseSpeedFactor = 2.2f;
+    public const float CrabJumpSpeed = 7f;
+    public const float CrabShoveSpeed = 1.8f;
+    public const float CrabAngerSeconds = 8f;
+    public const float CrabPinchReach = 1.4f;
+    public const int CrabPinchDamage = 4;
+    public const float CrabPinchCooldownSeconds = 1.1f;
+    public const float CrabKnockbackSpeed = 3f;
+    public const float CrabKnockbackLift = 1.5f;
 
     // --- Crow (Crow) ---
     // A pest in flocks. A player within CrowNoticeRangeBlocks draws it: it circles CrowHoverMin..MaxBlocks

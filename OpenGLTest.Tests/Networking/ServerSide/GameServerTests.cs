@@ -691,22 +691,24 @@ public sealed class GameServerTests : IDisposable
         Assert.Equal(inbox.Weather.Value, mirror.At(_world.LightingTime + 12345.0));
     }
 
-    [Fact]
-    public void ACritterOnTheServerReachesAClientAsItsOwnKind()
+    [Theory]
+    [InlineData(VoxelEngine.Entities.Wildlife.Firefly.EntityName, NetEntityKind.Firefly)]
+    [InlineData(VoxelEngine.Entities.Wildlife.Crab.EntityName, NetEntityKind.Crab)]
+    public void AWildAnimalOnTheServerReachesAClientAsItsOwnKind(string name, NetEntityKind kind)
     {
         using var client = Connect("Watcher");
         var eye = PlayerOf(client).Position;
-        Assert.True(_world.SpawnEntity(VoxelEngine.Entities.Wildlife.Firefly.EntityName, eye + new Vector3(2f, 1f, 0f)));
+        Assert.True(_world.SpawnEntity(name, eye + new Vector3(2f, 1f, 0f)));
 
         var inbox = InboxOf(client);
         var sw = Stopwatch.StartNew();
-        while (!(inbox.Entities?.Any(e => e.Kind == NetEntityKind.Firefly) ?? false) && sw.Elapsed.TotalSeconds < 15)
+        while (!(inbox.Entities?.Any(e => e.Kind == kind) ?? false) && sw.Elapsed.TotalSeconds < 15)
         {
             _server.Pump(0.01);
             Thread.Sleep(5);
             inbox.Drain(client);
         }
-        Assert.Contains(inbox.Entities!, e => e.Kind == NetEntityKind.Firefly);
+        Assert.Contains(inbox.Entities!, e => e.Kind == kind);
     }
 
     [Fact]
