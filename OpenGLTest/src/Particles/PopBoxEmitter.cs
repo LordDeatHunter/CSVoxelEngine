@@ -6,6 +6,7 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Data;
+using VoxelEngine.WorldGen.Trees;
 
 namespace VoxelEngine.Particles;
 
@@ -46,41 +47,22 @@ public static class PopBoxEmitter
         && !(placing && type.StackMax > 0);
 
     /// <summary>
-    /// The tile a tree-wood box wears on <paramref name="face"/> when its grain runs along
-    /// <paramref name="capAxis"/> (0 = X, 1 = Y, 2 = Z): the end-grain tiles (top on the positive
-    /// face, bottom on the negative) on the two faces across that axis, the bark side tile on
-    /// the rest, as <c>TreeWoodEmitter</c> draws a limb's tube.
+    /// The model the mining and placement pop draws for a cell of <paramref name="type"/> with state byte
+    /// <paramref name="state"/>, or null to pop its hitboxes. Every model block pops as exactly the model the chunk
+    /// mesh draws for that state (<see cref="BlockType.ModelForState"/>: turned to its facing, opened, lying), so a
+    /// block made of several tiles or parts (a fleshing beam's legs, a tanning vat's tub) never pops as a box wearing
+    /// one tile. Only a block with per-face biome tint tiles (<see cref="BlockType.BiomeTint"/>, a base and an overlay
+    /// quad the model does not carry) pops as boxes; tree wood pops as boxes too, except a stump and a log lying on its
+    /// side, which pop as their models.
     /// </summary>
-    /// <summary>
-    /// Whether the pop must draw <paramref name="type"/>'s own model rather than its hitboxes: a model block whose
-    /// hitboxes are only a loose aim box around (or inside) what it draws - a crossed plant, a torch - would pop as
-    /// that box wearing its first quad's tile, the picture spread over the whole box. A block whose hitbox union
-    /// matches its model's bounds (a cube, a slab, a stalagmite's per-segment boxes) keeps the box pop, which crops
-    /// each face at full texel density.
-    /// </summary>
-    public static bool PopsAsModel(BlockType type)
+    public static BakedModel? PopModel(BlockType? type, byte state)
     {
-        if (type is not { Renderer: BlockRenderer.Model, BakedModel.Quads.Length: > 0 }) return false;
-        var modelMin = new Vector3(float.MaxValue);
-        var modelMax = new Vector3(float.MinValue);
-        foreach (var quad in type.BakedModel.Quads)
-            for (var j = 0; j < 4; j++)
-            {
-                modelMin = Vector3.Min(modelMin, quad.Positions[j]);
-                modelMax = Vector3.Max(modelMax, quad.Positions[j]);
-            }
-
-        var boxes = type.Hitboxes is { Length: > 0 } h ? h : [BlockHitbox.FullCube];
-        var boxMin = new Vector3(float.MaxValue);
-        var boxMax = new Vector3(float.MinValue);
-        foreach (var box in boxes)
-        {
-            boxMin = Vector3.Min(boxMin, box.Min);
-            boxMax = Vector3.Max(boxMax, box.Max);
-        }
-
-        const float tolerance = 1e-3f;
-        return Vector3.Distance(modelMin, boxMin) > tolerance || Vector3.Distance(modelMax, boxMax) > tolerance;
+        if (type == null) return null;
+        // A stump's two stacked boxes would pop as one slab wearing its first quad's tile
+        if (type is { IsStump: true, BakedModel: { } stump }) return stump;
+        if (type.LyingModels != null && WoodState.LyingAxis(state) >= 0) return type.ModelForState(state);
+        if (type is not { Renderer: BlockRenderer.Model, BiomeTint: null }) return null;
+        return type.ModelForState(state) is { Quads.Length: > 0 } model ? model : null;
     }
 
     /// <summary>
@@ -106,13 +88,17 @@ public static class PopBoxEmitter
                 max = Vector3.Max(max, quad.Positions[j]);
             }
 
+        // Every axis grows by the same absolute amount, as the box pop and the outline do, so a tiny block jumps as
+        // visibly as a full cube; a flat axis (a crossed plant's quad) stays flat
         var center = (min + max) * 0.5f;
+        var extent = max - min;
+        var scale = new Vector3(GrownScale(extent.X, grow), GrownScale(extent.Y, grow), GrownScale(extent.Z, grow));
         foreach (var quad in model.Quads)
         {
             var shade = quad.Shade ? ChunkFaceTables.ShadeLut[(quad.Face << 2) | 3] : (byte)255;
             for (var j = 0; j < 4; j++)
             {
-                var p = center + (quad.Positions[j] - center) * (1f + grow);
+                var p = center + (quad.Positions[j] - center) * scale;
                 vertices.Add(new Vertex(blockPosition + p, shade, shade, shade, 255, quad.Uvs[j], quad.Tile, 1f, 0f, quad.Normal,
                     biomeTint: tinted));
             }
@@ -126,6 +112,9 @@ public static class PopBoxEmitter
             indexOffset += 4;
         }
     }
+
+    // The factor that grows an extent of the model by grow; 1 for a flat extent
+    private static float GrownScale(float extent, float grow) => extent > 1e-4f ? (extent + grow) / extent : 1f;
 
     /// <summary>
     /// The axis a tree-wood hitbox's grain runs along: a limb's tube reaches exactly one cell
@@ -147,6 +136,9 @@ public static class PopBoxEmitter
         return touched == 1 ? axis : 1;
     }
 
+    // The tile a tree-wood box wears on a face when its grain runs along capAxis (0 = X, 1 = Y, 2 = Z): the end-grain
+    // tiles (top on the positive face, bottom on the negative) on the two faces across that axis, the bark side tile on
+    // the rest, as TreeWoodEmitter draws a limb's tube
     private static ushort AxisTile(ushort[] faceTiles, int face, int capAxis)
     {
         if (ChunkMesher.FaceAxis[face] != capAxis) return faceTiles[0];

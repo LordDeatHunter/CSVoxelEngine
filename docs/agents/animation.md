@@ -286,9 +286,12 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   (`BlockDebrisSystem` + `DebrisLook.Color`, `LandingDust.SkinColor`), the same pool the slime
   splat uses.
 - **Placement pop.** A placed block pops in a little too big and settles with one small overshoot
-  (`SelectionPasses.RenderBlockPop`, `PopBoxEmitter`). A block whose hitbox is only a loose aim box (a flower, a
-  small cactus, tall grass) pops as its own model rather than as that box wearing its picture
-  (`PopBoxEmitter.PopsAsModel` via `WorldRenderer.PopModelAt`); a `modelTint` plant's pop takes its cell's tint.
+  (`SelectionPasses.RenderBlockPop`, `PopBoxEmitter`). Every model block pops as exactly the model the chunk mesh
+  draws for its state (`PopBoxEmitter.PopModel` via `WorldRenderer.PopModelAt`, both reading `BlockType.ModelForState`
+  like `ChunkMeshBuilder`), so a multi-part or multi-tile block (a fleshing beam, a tanning vat, a flower) never pops as
+  its hitboxes wearing one tile; only a block with per-face `biomeTint` tiles and upright tree wood pop as their boxes.
+  Each axis grows by the same absolute amount, so a tiny block jumps as visibly as a cube; a `modelTint` plant's pop
+  takes its cell's tint.
   Every pop, mining and placement alike, first passes `PopBoxEmitter.CanPop`: only the renderers the pop can copy
   (model, tree wood, snow layers, pane) pop; a block drawn its own way (the quern's spinning top, pebble, branch and
   ingot piles, fluids, multiblocks) never does and only shows the cracks, and a placed stack never pops.

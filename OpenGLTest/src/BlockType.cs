@@ -607,6 +607,19 @@ public sealed record BlockType
     /// </summary>
     public static int ShapeIndex(byte state, int shapeCount) => state & (shapeCount - 1);
 
+    /// <summary>
+    /// The model a cell of this block with state byte <paramref name="state"/> draws: a log lying on its side its
+    /// <see cref="LyingModels"/> entry, a facing, openable or multiblock anchor its <see cref="RotatedModels"/> shape, and
+    /// anything else its <see cref="BakedModel"/>. The one rule the chunk mesher and the mining pop both read, so a pop
+    /// always copies exactly what the chunk draws.
+    /// </summary>
+    public BakedModel? ModelForState(byte state)
+    {
+        var lyingAxis = LyingModels != null ? WoodState.LyingAxis(state) : -1;
+        if (lyingAxis >= 0) return LyingModels![lyingAxis];
+        return RotatedModels != null ? RotatedModels[ShapeIndex(state, RotatedModels.Length)] : BakedModel;
+    }
+
     /// <summary>The block a placement against a block's side becomes instead of this one (a
     /// torch's wall torch), or 0 when the block only ever places as itself; see
     /// <see cref="Placement.TryMount(ushort, byte, System.Numerics.Vector3, bool, out ushort, out byte)"/>.</summary>

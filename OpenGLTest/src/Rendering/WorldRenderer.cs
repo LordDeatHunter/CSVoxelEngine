@@ -3,7 +3,6 @@ using System.Numerics;
 using Silk.NET.Windowing;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
-using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Entities;
@@ -466,31 +465,11 @@ internal sealed class WorldRenderer
         FrameProfiler.End(ProfileSection.CloudPass);
     }
 
-    /// <summary>
-    /// The model the mining and placement pop draws for the block at <paramref name="blockPos"/>, or null to pop
-    /// its hitboxes: a stump, a log on its side and a facing block as their turned models, and a block whose hitbox
-    /// is only a loose aim box (a crossed plant, <see cref="PopBoxEmitter.PopsAsModel"/>) as its own model.
-    /// </summary>
-    private BakedModel? PopModelAt(Vector3 blockPos, ushort blockId)
-    {
-        var type = BlockType.ById[blockId];
-        // A stump's two stacked boxes would pop as one slab wearing its first quad's tile, so it pops as its model too
-        if (type is { IsStump: true, BakedModel: { } stumpModel }) return stumpModel;
-        // A log lying on its side pops with its grain along the axis, not as an upright cube
-        if (type is { LyingModels: { } lying })
-        {
-            var logState = _chunkManager.GetStateGlobal((int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z);
-            return WoodState.LyingAxis(logState) is var axis and >= 0 ? lying[axis] : null;
-        }
-
-        if (type is { HasHorizontalFacing: true, RotatedModels: { } models })
-        {
-            var state = _chunkManager.GetStateGlobal((int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z);
-            return models[BlockType.ShapeIndex(state, models.Length)];
-        }
-
-        return type != null && PopBoxEmitter.PopsAsModel(type) ? type.BakedModel : null;
-    }
+    /// <summary>The model the mining and placement pop draws for the block at <paramref name="blockPos"/> (the one the
+    /// chunk mesh draws for its state), or null to pop its hitboxes; see <see cref="PopBoxEmitter.PopModel"/>.</summary>
+    private BakedModel? PopModelAt(Vector3 blockPos, ushort blockId) =>
+        PopBoxEmitter.PopModel(BlockType.ById[blockId],
+            _chunkManager.GetStateGlobal((int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z));
 
     private BlockHitbox[] HitboxesAt(Vector3 blockPos, ushort blockId) =>
         BlockShape.BoxesAt(blockId, _chunkManager, (int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z);

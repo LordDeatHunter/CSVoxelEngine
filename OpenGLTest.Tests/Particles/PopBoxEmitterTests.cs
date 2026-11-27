@@ -216,22 +216,62 @@ public sealed class PopBoxEmitterTests
     }
 
     /// <summary>
-    /// A crossed plant's hitbox is only a loose aim box, so its pop must draw its own model (or the flower's picture
-    /// spreads over the whole box when placed); a block whose hitboxes match what it draws keeps the box pop.
+    /// The pop copies the chunk mesh: every popping model block (bar the per-face biome-tinted ones the box pop
+    /// reproduces) pops in every state as exactly the model the mesher draws for that state, so no block made of
+    /// several tiles or parts (a fleshing beam, a tanning vat, a crossed plant) can pop as boxes wearing one tile.
     /// </summary>
-    [Theory]
-    [InlineData("flower", true)]
-    [InlineData("desert_flower", true)]
-    [InlineData("small_cactus", true)]
-    [InlineData("tall_grass", true)]
-    [InlineData("stone", false)]
-    [InlineData("cobblestone_slab", false)]
-    [InlineData("stalagmite", false)]
-    public void OnlyALooseHitboxBlockPopsAsItsModel(string name, bool asModel)
+    [Fact]
+    public void EveryModelBlockPopsAsTheModelTheMeshDrawsInEveryState()
     {
         TestContent.EnsureLoaded();
-        Assert.Equal(asModel, PopBoxEmitter.PopsAsModel(ContentRegistry.RequireBlock(name)));
+        var checkedAny = false;
+        foreach (var type in BlockType.ById)
+        {
+            if (!PopBoxEmitter.CanPop(type, placing: false)
+                || type is not { Renderer: BlockRenderer.Model, BiomeTint: null, BakedModel.Quads.Length: > 0 })
+                continue;
+            for (var state = 0; state < 256; state++)
+            {
+                var drawn = type.ModelForState((byte)state);
+                if (drawn is not { Quads.Length: > 0 }) continue;
+                Assert.Same(drawn, PopBoxEmitter.PopModel(type, (byte)state));
+                checkedAny = true;
+            }
+        }
+        Assert.True(checkedAny);
     }
+
+    /// <summary>A model pop grows every axis by the same absolute amount, so a short block jumps as far as it widens,
+    /// and a flat axis stays flat.</summary>
+    [Fact]
+    public void AModelPopGrowsEveryAxisByTheSameAmount()
+    {
+        TestContent.EnsureLoaded();
+        foreach (var name in new[] { "cobblestone_slab", "tall_grass" })
+        {
+            var model = ContentRegistry.RequireBlock(name).BakedModel!;
+            var (restMin, restMax) = Bounds(EmitModel(model, 0f));
+            var (min, max) = Bounds(EmitModel(model, 0.2f));
+            var rest = restMax - restMin;
+            var growth = max - min - rest;
+            float[] restSize = [rest.X, rest.Y, rest.Z], grown = [growth.X, growth.Y, growth.Z];
+            for (var axis = 0; axis < 3; axis++)
+                Assert.Equal(restSize[axis] > 1e-4f ? 0.2f : 0f, grown[axis], 3);
+        }
+    }
+
+    private static List<Vertex> EmitModel(VoxelEngine.Content.Models.BakedModel model, float grow)
+    {
+        var verts = new List<Vertex>();
+        var indices = new List<ushort>();
+        ushort offset = 0;
+        PopBoxEmitter.EmitModel(verts, indices, ref offset, model, grow, Vector3.Zero);
+        return verts;
+    }
+
+    private static (Vector3 Min, Vector3 Max) Bounds(List<Vertex> verts) =>
+        (verts.Aggregate(new Vector3(float.MaxValue), (m, v) => Vector3.Min(m, v.Position)),
+            verts.Aggregate(new Vector3(float.MinValue), (m, v) => Vector3.Max(m, v.Position)));
 
     /// <summary>A modelTint plant's model pop flags every quad tinted, so the per-draw field colors its gray tile.</summary>
     [Fact]
