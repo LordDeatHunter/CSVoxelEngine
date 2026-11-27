@@ -91,7 +91,7 @@ the spawn and its broodmother rising.
 Round the heart the floor holds **egg sacs** (`blocks/spider_egg_sac.json`, a Blockbench-built element model, at
 `EggSacChance` within `EggSacRadiusShare` of the radii). A block's `hatch` (`HatchProfile`: an entity and a min..max count,
 checked against the entities at load) makes it hatch whenever it breaks, by any path: `BlockEditor.RemoveBlock` calls
-`SpiderDenManager.Hatch` on the authoritative side, which spreads that many spiders round the cell at its depth's tier. The
+`SpiderDenManager.Hatch` on the authoritative side, which spreads that many of the entity round the cell at its depth's tier (a sac's brood is 3-6 spiderlings, see "Spiders" in `realm-mobs.md`). The
 **living den** (`Simulation/Dens/SpiderDenManager`, built by `World` as `World.Dens`, ticked by `MobDirector` after the cave
 mobs, null on a client) bursts sacs three ways, each through the block-edit path so every hook runs: a body landing on one
 from `SacTrampleDrop` or more (`World.TrampleEggSacs`, from both the local landing and a server's accepted state), and every

@@ -589,9 +589,8 @@ public sealed class EntityPreviewState : IPreviewDriver
             return new Ashcaller(type, Vector3.Zero, tier: 0, spawnIn);
         if (string.Equals(type.Name, MagmaElemental.EntityName, StringComparison.OrdinalIgnoreCase))
             return new MagmaElemental(type, Vector3.Zero, tier: 0);
-        if (Spider.BodySizeOf(type.Name) > 0f)
-            return new Spider(type, Vector3.Zero, tier: 0,
-                string.Equals(type.Name, Spider.BroodmotherEntityName, StringComparison.OrdinalIgnoreCase), spawnIn);
+        if (Spider.KindOf(type.Name) is { } spider)
+            return new Spider(type, Vector3.Zero, tier: 0, spider, spawnIn);
         if (string.Equals(type.Name, Scorpion.EntityName, StringComparison.OrdinalIgnoreCase))
             return new Scorpion(type, Vector3.Zero, tier: 0, spawnIn);
         return WildlifeSpecies.Create(type, Vector3.Zero, spawnIn);

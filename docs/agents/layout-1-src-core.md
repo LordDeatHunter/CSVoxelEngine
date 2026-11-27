@@ -687,8 +687,9 @@ OpenGLTest/
         CrawlerNavigator.cs    # GL-free: notices a stalled chase, follows a planned path foothold by foothold
         CrawlerPathfinder.cs   # GL-free A* over block faces: along a face, climb, wrap an edge, let go and fall
         CrawlerFoothold.cs     # one path step: an air cell and the face held there, its body center, a fall marker
-        Spider.cs              # the giant spider and the broodmother: the bite's impact event, the web shot, death on
-                               #   its back
+        Spider.cs              # the giant spider, the broodmother and the spiderling: the bite's impact event, the web
+                               #   shot (not a spiderling's), death on its back
+        SpiderKind.cs          # which Spider a spider is: regular, broodmother, spiderling
         Scorpion.cs            # the giant scorpion: sting first, pinch while the sting recovers, spit out of reach,
                                #   which blow landed
         ScorpionStrike.cs      # which of its three attacks a scorpion landed

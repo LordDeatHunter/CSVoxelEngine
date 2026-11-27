@@ -572,15 +572,16 @@ public class World
             var magmabornType = EntityRegistry.TryGet(Magmaborn.EntityName);
             var spiderType = EntityRegistry.TryGet(Spider.EntityName);
             var broodmotherType = EntityRegistry.TryGet(Spider.BroodmotherEntityName);
+            var spiderlingType = EntityRegistry.TryGet(Spider.SpiderlingEntityName);
             var scorpionType = EntityRegistry.TryGet(Scorpion.EntityName);
             var cinderKnightType = EntityRegistry.TryGet(CinderKnight.EntityName);
             var ashcallerType = EntityRegistry.TryGet(Ashcaller.EntityName);
             var elementalType = EntityRegistry.TryGet(MagmaElemental.EntityName);
             if (shardlingType != null || sporelingType != null || magmabornType != null || spiderType != null
                 || broodmotherType != null || scorpionType != null || cinderKnightType != null || ashcallerType != null
-                || elementalType != null)
+                || elementalType != null || spiderlingType != null)
                 _caveMobs = new CaveMobManager(shardlingType, sporelingType, magmabornType, _mobCaps, spiderType,
-                    broodmotherType, scorpionType, cinderKnightType, ashcallerType, elementalType);
+                    broodmotherType, scorpionType, cinderKnightType, ashcallerType, elementalType, spiderlingType);
             if (EntityRegistry.TryGet(Skeleton.EntityName) is { } skeletonType)
                 _skeletons = new SkeletonManager(skeletonType, _mobCaps, EntityRegistry.TryGet(Skeleton.WarriorEntityName));
             if (EntityRegistry.TryGet(SkeletonKing.EntityName) is { } kingType)

@@ -433,8 +433,10 @@ public static class NetFraming
     /// would refuse the whole spell effect frame for the unknown kind.
     /// 107: <see cref="NetIntentKind.Shoot"/> and <see cref="NetPlayerAction.BowRelease"/>/<c>BowLowered</c>, the bow's
     /// shot; a bow's draw is sent as <see cref="NetIntentKind.UseCharge"/>; a projectile entry's yaw carries its gravity
-    /// share and its health the critical flag (<see cref="NetEntity.NetProjectileCritical"/>).</summary>
-    public const int ProtocolVersion = 107;
+    /// share and its health the critical flag (<see cref="NetEntity.NetProjectileCritical"/>).
+    /// 108: <see cref="NetEntityKind.Spiderling"/>, the spiderlings an egg sac hatches; an older client would drop the
+    /// unknown kind and never see them.</summary>
+    public const int ProtocolVersion = 108;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

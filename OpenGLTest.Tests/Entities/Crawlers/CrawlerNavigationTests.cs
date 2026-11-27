@@ -49,7 +49,7 @@ public sealed class CrawlerNavigationTests
 
     private static Spider SpiderOnTheWall() =>
         new(EntityRegistry.Require(Spider.EntityName), new Vector3(2f + SpiderHalf, 7.5f, 8.5f), tier: 0,
-            broodmother: false, spawnIn: false);
+            SpiderKind.Regular, spawnIn: false);
 
     private static StubTarget OnThePlatform(int platformX) =>
         new(StubTarget.EyeAt(new Vector3(platformX + 1.5f, PlatformTop + 1f, 8.5f))) { Effects = new StatusEffectSet() };

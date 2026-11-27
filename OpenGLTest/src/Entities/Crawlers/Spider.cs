@@ -6,16 +6,19 @@ using VoxelEngine.Entities.CaveMobs;
 namespace VoxelEngine.Entities.Crawlers;
 
 /// <summary>
-/// The giant spider, and its oversized broodmother (a miniboss): a <see cref="CrawlerMob"/> of every cave. In
-/// reach and off its cooldown it plays its bite, which lands at the clip's <see cref="ImpactEvent"/>
-/// (<see cref="TryTakeImpact"/>) with venom. Out of reach, with a clear line and off its own cooldown, it shoots a
-/// web that stings lightly and slows. It dies on its back. Main thread only.
+/// The giant spider, its oversized broodmother (a miniboss) and the spiderling an egg sac hatches (small, quick and
+/// frail, <see cref="SpiderKind"/>): a <see cref="CrawlerMob"/> of every cave. In reach and off its cooldown it plays
+/// its bite, which lands at the clip's <see cref="ImpactEvent"/> (<see cref="TryTakeImpact"/>) with venom. Out of
+/// reach, with a clear line and off its own cooldown, a grown spider shoots a web that stings lightly and slows. It
+/// dies on its back. Main thread only.
 /// </summary>
 public sealed class Spider : CrawlerMob
 {
-    /// <summary>The entity file names (<c>assets/data/entities/spider.json</c>, <c>spider_broodmother.json</c>).</summary>
+    /// <summary>The entity file names (<c>assets/data/entities/spider.json</c>, <c>spider_broodmother.json</c>,
+    /// <c>spiderling.json</c>).</summary>
     public const string EntityName = "spider";
     public const string BroodmotherEntityName = "spider_broodmother";
+    public const string SpiderlingEntityName = "spiderling";
 
     public const string BiteClip = "bite";
 
@@ -33,7 +36,8 @@ public sealed class Spider : CrawlerMob
     private bool _webbing;
 
     private readonly record struct Tuning(float BodySize, float CrawlSpeed, float BiteReach, int BiteDamage,
-        float BiteCooldown, float KnockbackSpeed, float KnockbackLift, float VenomScale, float ShoveSpeed);
+        float BiteCooldown, float KnockbackSpeed, float KnockbackLift, float VenomScale, float ShoveSpeed,
+        bool Webs = true);
 
     private static readonly Tuning Regular = new(SpiderConfig.SpiderBodySize, SpiderConfig.SpiderCrawlSpeed,
         SpiderConfig.SpiderBiteReach, SpiderConfig.SpiderBiteDamage, SpiderConfig.SpiderBiteCooldownSeconds,
@@ -45,23 +49,53 @@ public sealed class Spider : CrawlerMob
         SpiderConfig.BroodmotherBiteCooldownSeconds, SpiderConfig.BroodmotherKnockbackSpeed,
         SpiderConfig.BroodmotherKnockbackLift, SpiderConfig.BroodmotherVenomScale, SpiderConfig.BroodmotherShoveSpeed);
 
-    public Spider(EntityType type, Vector3 position, int tier, bool broodmother, bool spawnIn = true)
-        : base(type, position, tier, (broodmother ? Broodmother : Regular).BodySize,
-            (broodmother ? Broodmother : Regular).CrawlSpeed, spawnIn)
+    // A hatchling: the spider's own body, drawn and colliding at its entity file's scale (a fraction), quick on its
+    // legs, with a nip for a bite and no web yet
+    private static readonly Tuning Spiderling = new(SpiderConfig.SpiderBodySize, SpiderConfig.SpiderlingCrawlSpeed,
+        SpiderConfig.SpiderlingBiteReach, SpiderConfig.SpiderlingBiteDamage,
+        SpiderConfig.SpiderlingBiteCooldownSeconds, SpiderConfig.SpiderlingKnockbackSpeed,
+        SpiderConfig.SpiderlingKnockbackLift, SpiderConfig.SpiderlingVenomScale, SpiderConfig.SpiderlingShoveSpeed,
+        Webs: false);
+
+    private static Tuning TuningOf(SpiderKind kind) => kind switch
     {
-        IsBroodmother = broodmother;
-        _tuning = broodmother ? Broodmother : Regular;
+        SpiderKind.Broodmother => Broodmother,
+        SpiderKind.Spiderling => Spiderling,
+        _ => Regular,
+    };
+
+    public Spider(EntityType type, Vector3 position, int tier, SpiderKind kind, bool spawnIn = true)
+        : base(type, position, tier, TuningOf(kind).BodySize, TuningOf(kind).CrawlSpeed, spawnIn)
+    {
+        Kind = kind;
+        _tuning = TuningOf(kind);
     }
 
+    /// <summary>Which spider this is.</summary>
+    public SpiderKind Kind { get; }
+
     /// <summary>Whether this is the broodmother, the spider den's miniboss.</summary>
-    public bool IsBroodmother { get; }
+    public bool IsBroodmother => Kind == SpiderKind.Broodmother;
+
+    /// <summary>The spider kind the entity file named <paramref name="name"/> is, or null for a kind that is no spider.</summary>
+    public static SpiderKind? KindOf(string name) =>
+        string.Equals(name, EntityName, StringComparison.OrdinalIgnoreCase) ? SpiderKind.Regular
+        : string.Equals(name, BroodmotherEntityName, StringComparison.OrdinalIgnoreCase) ? SpiderKind.Broodmother
+        : string.Equals(name, SpiderlingEntityName, StringComparison.OrdinalIgnoreCase) ? SpiderKind.Spiderling
+        : null;
+
+    /// <summary>The entity file name of <paramref name="kind"/>.</summary>
+    public static string NameOf(SpiderKind kind) => kind switch
+    {
+        SpiderKind.Broodmother => BroodmotherEntityName,
+        SpiderKind.Spiderling => SpiderlingEntityName,
+        _ => EntityName,
+    };
 
     /// <summary>The edge of the named kind's cube body (where a scenario or a spawn puts its center above the
-    /// floor), or 0 for a kind that is no spider.</summary>
+    /// floor), at its entity file's scale, or 0 for a kind that is no spider.</summary>
     public static float BodySizeOf(string kind) =>
-        string.Equals(kind, EntityName, StringComparison.OrdinalIgnoreCase) ? Regular.BodySize
-        : string.Equals(kind, BroodmotherEntityName, StringComparison.OrdinalIgnoreCase) ? Broodmother.BodySize
-        : 0f;
+        KindOf(kind) is { } spider ? TuningOf(spider).BodySize * (EntityRegistry.TryGet(kind)?.Scale ?? 1f) : 0f;
 
     /// <inheritdoc />
     public override string AttackClip => BiteClip;
@@ -115,7 +149,7 @@ public sealed class Spider : CrawlerMob
     {
         if (!InBiteReach(Position, target.Eye))
         {
-            if (_webCooldown > 0f
+            if (!_tuning.Webs || _webCooldown > 0f
                 || !TryAimShot(target, chunks, SpiderConfig.WebMinRange, SpiderConfig.WebMaxRange))
                 return Approach(toward, target, _tuning.BiteReach);
             _webbing = true;

@@ -2557,9 +2557,9 @@ public sealed class GameServerTests : IDisposable
 
         var inbox = InboxOf(watcher);
         var sw = Stopwatch.StartNew();
-        while (inbox.Entities?.Any(e => e.Kind == NetEntityKind.Spider) != true && sw.Elapsed.TotalSeconds < 10)
+        while (inbox.Entities?.Any(e => e.Kind == NetEntityKind.Spiderling) != true && sw.Elapsed.TotalSeconds < 10)
             Tick(0.05);
-        Assert.Contains(inbox.Entities!, e => e.Kind == NetEntityKind.Spider);
+        Assert.Contains(inbox.Entities!, e => e.Kind == NetEntityKind.Spiderling);
     }
 
     [Fact]

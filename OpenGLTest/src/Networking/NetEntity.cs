@@ -49,6 +49,7 @@ public enum NetEntityKind : byte
     Spider = 64,
     SpiderBroodmother = 65,
     Scorpion = 66,
+    Spiderling = 67,
 
     // The volcano dungeon's kinds, clear of the crawlers
     CinderKnight = 72,
@@ -113,7 +114,7 @@ public readonly record struct NetEntity(NetEntityKind Kind, int Id, Vector3 Posi
         kind is NetEntityKind.Slime or NetEntityKind.Goblin or NetEntityKind.GoblinChieftain or NetEntityKind.Hellbrute or NetEntityKind.Cinderwitch
             or NetEntityKind.Galeraptor or NetEntityKind.Cloudgolem or NetEntityKind.Sandworm or NetEntityKind.Skeleton
             or NetEntityKind.SkeletonKing or NetEntityKind.Shardling or NetEntityKind.Sporeling or NetEntityKind.Magmaborn
-            or NetEntityKind.Spider or NetEntityKind.SpiderBroodmother or NetEntityKind.Scorpion
+            or NetEntityKind.Spider or NetEntityKind.SpiderBroodmother or NetEntityKind.Spiderling or NetEntityKind.Scorpion
             or NetEntityKind.CinderKnight or NetEntityKind.Ashcaller or NetEntityKind.MagmaElemental
         || TryGetWildlife(kind, out _);
 

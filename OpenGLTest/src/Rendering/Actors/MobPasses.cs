@@ -68,7 +68,8 @@ internal sealed class MobPasses : IDisposable
     private static readonly string[] RealmRigNames =
         [Hellbrute.EntityName, Cinderwitch.EntityName, Galeraptor.EntityName, Cloudgolem.EntityName, Skeleton.EntityName,
             Skeleton.WarriorEntityName, SkeletonKing.EntityName, Shardling.EntityName, Sporeling.EntityName,
-            Magmaborn.EntityName, Spider.EntityName, Spider.BroodmotherEntityName, Scorpion.EntityName,
+            Magmaborn.EntityName, Spider.EntityName, Spider.BroodmotherEntityName, Spider.SpiderlingEntityName,
+            Scorpion.EntityName,
             CinderKnight.EntityName, Ashcaller.EntityName, MagmaElemental.EntityName,
             .. WildlifeSpecies.Names];
 

@@ -294,7 +294,12 @@ the wire stance, everything in this section that is not the bite or the spawning
 attacks and death roll.
 The giant spider (`spider.json`, hp 18, loot spider silk) and the broodmother (`spider_broodmother.json`, hp 150, loot
 silk, bones, always her `broodmother_fang` (the brood dagger) and one or two `royal_silk` (the webshot bow), a
-miniboss) are one class, `Spider` (numbers in `SpiderConfig`). All crawler models were built in Blockbench through its
+miniboss) are one class, `Spider` (numbers in `SpiderConfig`), told apart by its `SpiderKind`; the third kind is the
+**spiderling** (`spiderling.json`, hp 7, loot a silk now and then), what an egg sac hatches: the giant spider's own
+model at the entity file's `scale` 0.5 (so it is drawn and collides at half the size; `CrawlerMob` sizes its
+`CrawlDrive` by that scale, or the small body would never find the floor it stands on), quicker than a grown spider
+(`SpiderlingCrawlSpeed`), biting often for little with a weak venom, and too young to shoot a web (`Tuning.Webs`).
+It never spawns in the open. All crawler models were built in Blockbench through its
 MCP plugin (no generator, the skin embedded; `USER_TODO.md`).
 - **Clinging** (`SurfaceCrawler`, GL-free): the body is a cube (`SpiderBodySize` 0.64, the broodmother 1.5), so it
   collides the same on a floor, a wall and a ceiling, and every move is a `BoxSweep`. It holds one face of the grid at a
@@ -364,14 +369,15 @@ MCP plugin (no generator, the skin embedded; `USER_TODO.md`).
   rules, and after her death only once `BroodmotherRespawnSeconds` have passed; the `spawn` op and DevStudio raise her
   anywhere.
 - **Plumbing**: the cave mobs' own (saves by kind name with the tier, the `spawn` op names `spider` and
-  `spider_broodmother`, `MobPasses`' rig list), plus `NetEntityKind.Spider` 64 and `SpiderBroodmother` 65 (protocol
-  39; since protocol 48 the attack count names bite and web shot by its remainder of 2): the item field packs the
+  `spider_broodmother`, `spiderling`, `MobPasses`' rig list), plus `NetEntityKind.Spider` 64 and `SpiderBroodmother` 65 (protocol
+  39) and `Spiderling` 67 (protocol 108; since protocol 48 the attack count names bite and web shot by its remainder of 2): the item field packs the
   held face above the tier byte (`CrawlerMob.PackStance`, 0 = airborne) and the yaw is
   the heading's angle on that face, which `ClientMirror` hands to `CrawlerMob.MirrorSurface`; a crawler that lets go
   (`SurfaceCrawler.Detach`) lays its heading flat (a climb up a wall turns to face that wall), so a falling one's yaw
   alone names its heading on a mirror too. DevStudio's ENTITIES tab
   shows both with the legs walking on the spot (no world: the ground slides back under the body). Tests: `SpiderTests`.
-  `visual-examples/spiders.json` (`VOXEL_TIME=147`) films a surface chase, a climb up a pillar and both kinds in a cave.
+  `visual-examples/spiders.json` (`VOXEL_TIME=147`) films a surface chase, a climb up a pillar and both kinds in a cave;
+  `visual-examples/spiderlings.json` an egg sac's brood hatching and a spiderling beside a grown spider.
 - Known gaps: the web shot replays the `bite` clip and is drawn as a spider silk sprite (no clip or sprite of its own
   yet); webs, like every mob missile, are not sent to clients; the pathfinder's room check for the broodmother's
   1.5-block body is only the cell in front of the face, so she may plan through a gap she cannot pass; the healthbar sits above the body
