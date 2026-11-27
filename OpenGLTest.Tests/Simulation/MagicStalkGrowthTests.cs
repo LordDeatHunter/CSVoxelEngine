@@ -22,6 +22,26 @@ public sealed class MagicStalkGrowthTests
     public MagicStalkGrowthTests() => TestContent.EnsureLoaded();
 
     [Fact]
+    public void ABeanPlantsOnTheAimedGroundEvenUnderACloudSlab()
+    {
+        var species = TreeSpeciesRegistry.Require("magic_stalk");
+        const int x = 700_408, groundY = 64, z = -600_408, cloudY = groundY + 40;
+        var chunks = new ChunkManager(null!);
+        for (var cy = (groundY - 2) >> Chunk.SizeShift; cy <= species.CeilingFor(groundY + 1) >> Chunk.SizeShift; cy++)
+        for (var cx = (x - 2) >> Chunk.SizeShift; cx <= (x + 2) >> Chunk.SizeShift; cx++)
+        for (var cz = (z - 2) >> Chunk.SizeShift; cz <= (z + 2) >> Chunk.SizeShift; cz++)
+            StampedTree.EnsureChunk(chunks, cx, cy, cz);
+        StampedTree.Fill(chunks, (x - 2, groundY, z - 2), (x + 2, groundY, z + 2), ContentRegistry.RequireBlock("dirt").Id);
+        // A solid cloud far over the aimed ground, inside the stalk's reach
+        StampedTree.Fill(chunks, (x - 2, cloudY, z - 2), (x + 2, cloudY + 1, z + 2), ContentRegistry.RequireBlock("cloud_block").Id);
+
+        var result = new TreeGrowthWriter().Grow(chunks, species, x, groundY, z, 0, Seed);
+        Assert.Equal(TreeGrowthStatus.Planted, result.Status);
+        Assert.Equal(groundY + 1, result.RootY);
+        Assert.True(chunks.TryGetCell(x, cloudY + 2, z, out var above, out _) && above != species.WoodId);
+    }
+
+    [Fact]
     public void FeedingAtTheTopGrowsTheStalkUnderItsCeilingAndItsTrunkSwallowsItsOldSpiral()
     {
         var species = TreeSpeciesRegistry.Require("magic_stalk");

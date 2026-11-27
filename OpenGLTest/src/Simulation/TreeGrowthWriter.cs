@@ -131,9 +131,10 @@ public sealed class TreeGrowthWriter
         var top = yHint + reach.Up;
         var bottom = yHint - reach.Down - 1;
 
-        // One top-down pass finds the root, and on the way the topmost ground cell a sapling
-        // would stand on should the column hold no tree. A tall species' window reaches far over
-        // the hint: an unloaded cell there holds no root under the aimed cell and is skipped
+        // One top-down pass finds the root, and on the way the topmost ground cell at or under the hint a sapling
+        // would stand on should the column hold no tree. A tall species' window reaches far over the hint: an
+        // unloaded cell there holds no root under the aimed cell and is skipped, and no cell over the hint is ground
+        // (a magic stalk's window reaches the clouds, which would otherwise take the sapling off the aimed ground)
         var rootY = int.MinValue;
         var groundY = int.MinValue;
         ushort groundId = BlockType.Air;
@@ -151,7 +152,7 @@ public sealed class TreeGrowthWriter
                 rootY = y;
                 break;
             }
-            if (groundY == int.MinValue && IsGroundCandidate(id, state))
+            if (groundY == int.MinValue && y <= yHint && IsGroundCandidate(id, state))
             {
                 groundY = y;
                 groundId = id;
@@ -176,7 +177,7 @@ public sealed class TreeGrowthWriter
 
     /// <summary>
     /// Plants a sapling root on the column's ground and grows it from there. The ground is the
-    /// topmost cell of the window that is not air, leaves, attached tree wood or a
+    /// topmost cell of the window at or under the hint that is not air, leaves, attached tree wood or a
     /// placement-replaceable cover (those are looked through); it has to pass
     /// <see cref="IsSaplingGround"/> and the cell above it has to be
     /// <see cref="WorldTreeSpace.IsPlantable"/>, or nothing is written
