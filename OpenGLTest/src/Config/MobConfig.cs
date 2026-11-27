@@ -844,7 +844,7 @@ public static class MobConfig
     /// shrapnel, ShrapnelConfig).</summary>
     public const int SkeletonKingSlamShrapnelCount = 6;
     /// <summary>The damage one slam shard deals to the target it touches (never to the king or a skeleton).</summary>
-    public const int SkeletonKingSlamShrapnelDamage = 11;
+    public const int SkeletonKingSlamShrapnelDamage = 10;
     /// <summary>How far above the king's feet the slam's shards burst out, so they fly at a standing player's body.</summary>
     public const float SkeletonKingSlamShrapnelLiftBlocks = 0.8f;
     /// <summary>Inside this horizontal distance the king does not volley.</summary>
@@ -868,7 +868,7 @@ public static class MobConfig
     /// <summary>The most a burst bone's speed differs from the aimed throw's, as a share.</summary>
     public const float SkeletonKingBurstSpeedJitter = 0.06f;
     /// <summary>The damage one burst bone deals.</summary>
-    public const int SkeletonKingVolleyDamage = 16;
+    public const int SkeletonKingVolleyDamage = 15;
     /// <summary>The knockback speed of a king's bone hit (a volley bone or a slam shard).</summary>
     public const float SkeletonKingBoneKnockbackSpeed = 4f;
     /// <summary>Seconds between two volleys (shortened by the enrage).</summary>
@@ -987,7 +987,7 @@ public static class MobConfig
     public const float SkeletonKingEruptionTelegraphSeconds = 1.0f;
     public const float SkeletonKingEruptionRadius = 1.1f;
     public const float SkeletonKingEruptionHeight = 2f;
-    public const int SkeletonKingEruptionDamage = 32;
+    public const int SkeletonKingEruptionDamage = 30;
     public const float SkeletonKingEruptionLift = 9f;
     public const float SkeletonKingEruptionCooldownSeconds = 9f;
     public const float SkeletonKingEruptionMinRange = 3f;
@@ -1000,7 +1000,7 @@ public static class MobConfig
     public const float SkeletonKingRainDelaySeconds = 1.3f;
     public const float SkeletonKingRainDropBlocks = 9f;
     public const float SkeletonKingRainFallSpeed = 14f;
-    public const int SkeletonKingRainDamage = 25;
+    public const int SkeletonKingRainDamage = 23;
     public const float SkeletonKingRainCooldownSeconds = 11f;
     /// <summary>The enraged (phase 3) king walks this much faster.</summary>
     public const float SkeletonKingEnrageSpeedFactor = 1.35f;
