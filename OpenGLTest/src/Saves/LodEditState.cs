@@ -33,13 +33,15 @@ namespace VoxelEngine.Saves;
 ///                                                             LodSurface.Pack(top, palette index),
 ///                                                             index 0 = generated tile
 ///     int n, then n x (int x, int z)                          felled-canopy columns
-///     int n, then n x (int cx, int cz, 256 x long crown)      grown crowns added back, long.MinValue =
-///                                                             none, else LodSurface.Pack(top, palette
-///                                                             index of the leaf block)
+///     int n, then n x (int cx, int cz, 256 x long crown)      grown trees added back, long.MinValue =
+///                                                             none, else TreeCanopy.PackAdded(top, run,
+///                                                             palette index of the top cell's block)
 /// </code>
 /// Version 3 widened the packed values to longs and the palette count to a ushort, so ids past
-/// a byte travel; a version 1 or 2 file is refused (<see cref="TryParse"/> ignores it with a
-/// warning, which costs the far LOD only the old edits).
+/// a byte travel; version 4 added the tree run under a grown tree's top (its trunk). An older file
+/// is refused (<see cref="TryParse"/> ignores it with a warning, which costs the far LOD only the
+/// old edits). Both packed tables keep their block in the low 16 bits, which is all the palette
+/// remap touches.
 /// Palette blocks travel as NAMES for the same reason chunk files do (<see cref="ChunkSaveCodec"/>):
 /// block ids are only stable within one run. A name this run no longer knows reads back as 0,
 /// the generated tile rule for an override (keeping the saved height) and no leaf for a crown.
@@ -54,7 +56,7 @@ public sealed class LodEditState(
     public const string FileName = "lod-edits.bin";
 
     /// <summary>The format version this build writes and the only one it reads.</summary>
-    public const byte Version = 3;
+    public const byte Version = 4;
 
     private static readonly byte[] Magic = "CVXL"u8.ToArray();
 
@@ -168,9 +170,9 @@ public sealed class LodEditState(
                 var value = raw;
                 if (value != LodSurface.None)
                 {
-                    LodSurface.Unpack(value, out var top, out var block);
-                    var index = block == BlockType.Air ? BlockType.Air : (ushort)paletteIndexOf[block];
-                    value = LodSurface.Pack(top, index);
+                    var block = (ushort)(value & BlockBits);
+                    var index = block == BlockType.Air ? BlockType.Air : paletteIndexOf[block];
+                    value = (value & ~BlockBits) | index;
                 }
 
                 writer.Write(value);
@@ -315,11 +317,14 @@ public sealed class LodEditState(
     private static long ToThisRunsId(long value, ushort[] palette)
     {
         if (value == LodSurface.None) return value;
-        LodSurface.Unpack(value, out var top, out var index);
+        var index = (ushort)(value & BlockBits);
         if (index >= palette.Length)
             throw new InvalidDataException($"palette index {index} past {palette.Length - 1}");
-        return LodSurface.Pack(top, palette[index]);
+        return (value & ~BlockBits) | palette[index];
     }
+
+    // The low 16 bits both packed tables keep their block in (LodSurface.Pack, TreeCanopy.PackAdded)
+    private const long BlockBits = 0xFFFF;
 
     private static int ReadBucketCount(BinaryReader reader)
     {

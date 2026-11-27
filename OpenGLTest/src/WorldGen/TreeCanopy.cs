@@ -64,8 +64,8 @@ internal static class TreeCanopy
     private static readonly Func<(int X, int Z), ulong[]> NewDisturbedWords = static _ => new ulong[DisturbedWords];
 
     // Canopy a reactive growth added (TreeGrowthWriter): per fine column, the grown tree's real top
-    // leaf cell and its leaf block, packed by LodSurface.Pack into a long, LodSurface.None where
-    // none. The generated canopy knows nothing of a tree the player grew, so without this a grown
+    // cell, the tree run under it and the top cell's block, packed by PackAdded into a long,
+    // LodSurface.None where none. The generated canopy knows nothing of a tree the player grew, so without this a grown
     // crown stays invisible at range until a reload. It wins over a disturbed marker (a grow
     // poisons its columns and then adds the real top back) and over the generated canopy, and
     // PoisonCanopy clears it, so a later mine, fell, blast or decay removes the grown crown again.
@@ -84,22 +84,55 @@ internal static class TreeCanopy
 
     private static int FineIndex(int x, int z) => ((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask);
 
-    internal static bool TryGetAdded(int x, int z, out int top, out ushort leaf)
+    // The run field's wood flag; the rest of its 16 bits is the run's height in cells less one
+    private const int RunWoodBit = 0x8000;
+    private const int MaxRunDepth = RunWoodBit - 1;
+
+    /// <summary>
+    /// An added record: the top cell (any int) in bits 32-63, the tree run under it in bits 16-31 (how many cells it
+    /// reaches under the top, capped, with bit 31 set when the run holds wood) and the top cell's block in the low 16
+    /// bits, where <see cref="LodSurface.Pack"/> keeps its block too, so the LOD edit save remaps both tables' blocks
+    /// alike. Never <see cref="LodSurface.None"/>: that would need the top <see cref="int.MinValue"/>.
+    /// </summary>
+    internal static long PackAdded(int top, int bottom, bool hasWood, ushort block)
     {
-        top = 0;
-        leaf = BlockType.Air;
+        var depth = (int)Math.Clamp((long)top - bottom, 0, MaxRunDepth);
+        return ((long)top << 32) | ((long)((hasWood ? RunWoodBit : 0) | depth) << 16) | block;
+    }
+
+    /// <summary>Inverse of <see cref="PackAdded"/>.</summary>
+    internal static void UnpackAdded(long value, out int top, out int bottom, out bool hasWood, out ushort block)
+    {
+        top = (int)(value >> 32);
+        var run = (int)((value >> 16) & 0xFFFF);
+        hasWood = (run & RunWoodBit) != 0;
+        bottom = top - (run & MaxRunDepth);
+        block = (ushort)(value & 0xFFFF);
+    }
+
+    /// <summary>The grown tree over (x, z): its top cell, the bottom of the unbroken tree run under it, whether that run
+    /// holds wood (a trunk), and the top cell's block (a leaf, or the wood of a bare top).</summary>
+    internal static bool TryGetAdded(int x, int z, out int top, out int bottom, out bool hasWood, out ushort block)
+    {
+        top = bottom = 0;
+        hasWood = false;
+        block = BlockType.Air;
         if (!CanopyAdded.TryGetValue((x >> Chunk.SizeShift, z >> Chunk.SizeShift), out var bucket))
             return false;
         var value = Volatile.Read(ref bucket[FineIndex(x, z)]);
         if (value == LodSurface.None)
             return false;
-        LodSurface.Unpack(value, out top, out leaf);
-        // A crown at sky-island height is above the far LOD's reach (an older save may hold one)
-        if (top >= WorldGenerationConfig.SkyIslandBottomY)
+        UnpackAdded(value, out top, out bottom, out hasWood, out block);
+        // A tree standing on a sky island is above the far LOD's reach (it never draws the island)
+        if (bottom >= WorldGenerationConfig.SkyIslandBottomY)
             return false;
-        // A leaf block this run no longer knows (a save read it back as air) is no crown at all
-        return leaf != BlockType.Air;
+        // A block this run no longer knows (a save read it back as air) is no tree at all
+        return block != BlockType.Air;
     }
+
+    // An added record's crown: its top and leaf, false when it has none (a bare trunk's wood top is no crown)
+    private static bool TryGetAddedCrown(int x, int z, out int top, out ushort leaf) =>
+        TryGetAdded(x, z, out top, out _, out _, out leaf) && TreeGenerator.IsLeaf(leaf);
 
     private static void ClearAdded(int x, int z)
     {
@@ -178,7 +211,7 @@ internal static class TreeCanopy
     /// </summary>
     public static int CanopyTop(int x, int z)
     {
-        if (TryGetAdded(x, z, out var added, out _))
+        if (TryGetAddedCrown(x, z, out var added, out _))
             return added;
         if (IsDisturbed(x, z))
             return 0;
@@ -189,7 +222,7 @@ internal static class TreeCanopy
 
     public static ushort CanopyLeafBlock(int x, int z)
     {
-        if (TryGetAdded(x, z, out _, out var addedLeaf))
+        if (TryGetAddedCrown(x, z, out _, out var addedLeaf))
             return addedLeaf;
         if (IsDisturbed(x, z))
             return BlockType.Air;
@@ -212,7 +245,7 @@ internal static class TreeCanopy
     /// </summary>
     public static bool TryGetCanopy(int x, int z, bool proxy, out int top, out ushort leaf)
     {
-        if (TryGetAdded(x, z, out top, out leaf))
+        if (TryGetAddedCrown(x, z, out top, out leaf))
             return true;
         top = 0;
         leaf = BlockType.Air;
@@ -250,14 +283,15 @@ internal static class TreeCanopy
     }
 
     /// <summary>
-    /// Records that a reactive growth left the crown of ground column (x, z) at leaf cell
-    /// <paramref name="top"/> wearing <paramref name="leaf"/>, so the far LOD draws it. Call after
-    /// <see cref="PoisonCanopy"/> for the column, which is what clears an older record. Main
-    /// thread. Returns false when the column already held exactly this record.
+    /// Records that a reactive growth left a tree over ground column (x, z) whose top cell is
+    /// <paramref name="top"/> wearing <paramref name="block"/> (a leaf, or a bare top's wood), its unbroken run reaching
+    /// down to <paramref name="bottom"/> (the top itself when omitted) and holding wood when <paramref name="hasWood"/>,
+    /// so the far LOD draws its trunk and crown. Call after <see cref="PoisonCanopy"/> for the column, which is what
+    /// clears an older record. Main thread. Returns false when the column already held exactly this record.
     /// </summary>
-    public static bool SetCanopyAdded(int x, int z, int top, ushort leaf)
+    public static bool SetCanopyAdded(int x, int z, int top, ushort block, int? bottom = null, bool hasWood = false)
     {
-        var packed = LodSurface.Pack(top, leaf);
+        var packed = PackAdded(top, bottom ?? top, hasWood, block);
         var bucket = CanopyAdded.GetOrAdd((x >> Chunk.SizeShift, z >> Chunk.SizeShift), static _ => NewAddedBucket());
         ref var slot = ref bucket[FineIndex(x, z)];
         if (Volatile.Read(ref slot) == packed)

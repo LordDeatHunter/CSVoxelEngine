@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.WorldGen.Trees.Shape;
 
 namespace VoxelEngine.Lod;
@@ -59,15 +60,20 @@ internal sealed class LodTreeProxyEmitter
                     var bx = _x0 + i * _spec.CellSize;
                     var bz = _z0 + j * _spec.CellSize;
                     var top = int.MinValue;
-                    var leaf = BlockType.Air;
+                    var bottom = int.MaxValue;
+                    var hasWood = false;
+                    var block = BlockType.Air;
                     for (var dx = 0; dx < _spec.CellSize; dx++)
                     for (var dz = 0; dz < _spec.CellSize; dz++)
-                        if (TreeCanopy.TryGetAdded(bx + dx, bz + dz, out var y, out var id) && y > top)
-                        { top = y; leaf = id; }
-                    if (top != int.MinValue)
-                        TryAdd(new LodTreeProxy(bx, bz, top - 1, top - 1, top + 1,
-                            bx, bx + _spec.CellSize, bz, bz + _spec.CellSize, 1, 0, leaf,
-                            LodCrownProfile.Column), true);
+                    {
+                        if (!TreeCanopy.TryGetAdded(bx + dx, bz + dz, out var y, out var runBottom, out var wood, out var id))
+                            continue;
+                        if (y > top) { top = y; block = id; }
+                        if (!wood) continue;
+                        hasWood = true;
+                        bottom = Math.Min(bottom, runBottom);
+                    }
+                    if (top != int.MinValue) AddGrown(bx, bz, top, bottom, hasWood, block);
                 }
             }
             if (_spec.ProxyCanopy)
@@ -96,6 +102,24 @@ internal sealed class LodTreeProxyEmitter
             grass[..(side * side)], foliage[..(side * side)]);
         return new LodTreeBuild([.. _instances], [.. _materials.Materials], tint,
             _generated, _yMin, _yMax);
+    }
+
+    // A grown tree's coarse cell: a trunk from its run's bottom when the run holds wood, wearing a two-block leaf cap
+    // when its top is a leaf; else the cap alone
+    private void AddGrown(int bx, int bz, int top, int bottom, bool hasWood, ushort block)
+    {
+        var size = _spec.CellSize;
+        var leafTop = TreeGenerator.IsLeaf(block);
+        if (hasWood && bottom < top && TreeSpeciesRegistry.ForBlock(block) is { } species)
+        {
+            TryAdd(new LodTreeProxy(bx + size / 2, bz + size / 2, bottom, leafTop ? top - 1 : top + 1, top + 1,
+                bx, bx + size, bz, bz + size, size, species.WoodId, leafTop ? block : (ushort)0,
+                LodCrownProfile.Column), false);
+            return;
+        }
+        if (leafTop)
+            TryAdd(new LodTreeProxy(bx, bz, top - 1, top - 1, top + 1,
+                bx, bx + size, bz, bz + size, 1, 0, block, LodCrownProfile.Column), true);
     }
 
     private bool RootSupplied(int x, int z)

@@ -398,15 +398,17 @@ scratch chunks as the cells span, each at its real position inside an empty one-
 wide or tall tree is never clipped at a chunk seam and wears the real biome tint.
 
 A grown tree shows in the far LOD at once: after poisoning each written column, `TreeGrowthWriter`
-scans the loaded column for its highest leaf and records it through `TreeGenerator.SetCanopyAdded`
-(`TreeCanopy.CanopyAdded`: packed top and leaf block per fine column, read before the disturbed
-marker and the generated canopy on every ring, cleared by any later `PoisonCanopy`, saved in
-`lod-edits.bin` (format version 3) with the leaf as a block name, reset by `WorldSeed.Apply`; never
-in a `GenerationalCache`). Since these records have no root, bottom or wood ID, the far LOD
-approximates each occupied coarse cell with a two-block-high leaf cap at its saved top. A mined,
+scans the loaded column for its topmost tree cell (a leaf or tree wood) and the unbroken run of tree cells under it
+(`TryFindTreeRun`) and records them through `TreeGenerator.SetCanopyAdded` (`TreeCanopy.CanopyAdded`, packed by
+`TreeCanopy.PackAdded`: the top, the run's depth and whether it holds wood, and the top cell's block per fine column,
+read before the disturbed marker and the generated canopy on every ring, cleared by any later `PoisonCanopy`, saved in
+`lod-edits.bin` (format version 4) with the block as a name, reset by `WorldSeed.Apply`; never in a
+`GenerationalCache`). A run on a sky island is not recorded (the far LOD never draws the island). The far LOD
+(`LodTreeProxyEmitter.AddGrown`) draws each occupied coarse cell whose run holds wood as a trunk from the run's bottom,
+wearing a two-block leaf cap when its top is a leaf, so a fed magic stalk stands as a column at range; a leaf-only run
+is the cap alone. Only a leaf top counts as a crown for the canopy queries (`TryGetCanopy`). A mined,
 felled, blasted or decayed column suppresses any natural proxy whose crown footprint contains
-it; edit invalidation reaches two profile tree radii across region seams. The saved format stays
-unchanged. `CanopyAddedTests`, `AGrownCrownGoesBackToTheFarLod`.
+it; edit invalidation reaches two profile tree radii across region seams. `CanopyAddedTests`, `AGrownCrownGoesBackToTheFarLod`.
 
 Known gap, open: the wide-trunk residue of `M-14` — a wide core cut while its shells stand leaves
 the crown unreachable for reactive growth.

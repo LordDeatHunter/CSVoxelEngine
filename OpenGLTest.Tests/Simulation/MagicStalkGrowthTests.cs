@@ -1,5 +1,6 @@
 using System.Linq;
 using VoxelEngine.Simulation;
+using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.WorldGen.Trees.Shape;
 using Xunit;
@@ -94,6 +95,9 @@ public sealed class MagicStalkGrowthTests
         }
 
         var final = TreeGraph.FromWorld(tree.Chunks.TryGetCell, species, RootX, RootY, RootZ)!;
+        // The far LOD gets the trunk, not only a cap on the top: the root column's record runs wood down to the root
+        Assert.True(TreeCanopy.TryGetAdded(RootX, RootZ, out var lodTop, out var lodBottom, out var lodWood, out _));
+        Assert.True(lodWood && lodBottom <= RootY && lodTop > RootY, $"the far LOD sees {lodBottom}..{lodTop}, wood {lodWood}");
         Assert.True(final.MaxY > cloudY + 1, $"the stalk stopped under the cloud slab at y {final.MaxY}");
         Assert.True(TreeRasterizer.BlockRadius(previousBase) >= 1,
             $"eight feedings never widened the stalk: {final.Count} nodes, {final.MaxY - RootY} tall, base {previousBase} px");

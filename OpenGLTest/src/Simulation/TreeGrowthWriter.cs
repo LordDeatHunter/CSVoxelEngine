@@ -454,16 +454,15 @@ public sealed class TreeGrowthWriter
         foreach (var key in log.Chunks)
             chunks.MarkDirty(ChunkKey.ToVector3(key));
 
-        // Each written column's old canopy bump is stale (poison), and the crown that now stands
-        // over it goes back to the far LOD (add), in that order: poisoning clears an added crown
+        // Each written column's old canopy bump is stale (poison), and the tree that now stands
+        // over it goes back to the far LOD (add), in that order: poisoning clears an added record
         foreach (var (x, z) in log.Columns)
         {
             TreeGenerator.PoisonCanopy(x, z, 0);
-            // A crown on a sky island is above the far LOD's reach: recording it would draw a
-            // leaf pillar from the ground up to it
-            if (TryFindCrownTop(chunks, x, z, scanTop, (int)log.Min.Y, out var crownTop, out var crownLeaf)
-                && crownTop < WorldGenerationConfig.SkyIslandBottomY)
-                TreeGenerator.SetCanopyAdded(x, z, crownTop, crownLeaf);
+            // A tree on a sky island is above the far LOD's reach, which never draws the island under it
+            if (TryFindTreeRun(chunks, x, z, scanTop, (int)log.Min.Y, out var top, out var bottom, out var hasWood,
+                    out var topBlock) && bottom < WorldGenerationConfig.SkyIslandBottomY)
+                TreeGenerator.SetCanopyAdded(x, z, top, topBlock, bottom, hasWood);
             lod?.MarkEditedColumn(x, z);
         }
 
@@ -477,22 +476,34 @@ public sealed class TreeGrowthWriter
     /// <paramref name="scanBottom"/>, read from the loaded world (an unloaded cell reads as no
     /// leaf), and the leaf block standing there: the crown the far LOD should draw over the column.
     /// </summary>
-    private static bool TryFindCrownTop(ChunkManager chunks, int x, int z, int scanTop, int scanBottom,
-        out int top, out ushort leaf)
+    // The topmost tree cell (a leaf or tree wood) of column (x, z) between the scan bounds, the block there, and the
+    // unbroken run of tree cells under it (down past the scan's bottom to the first other cell): its bottom and whether
+    // it holds wood, so the far LOD draws a tall tree's trunk (a magic stalk's) and not only a cap on its top
+    private static bool TryFindTreeRun(ChunkManager chunks, int x, int z, int scanTop, int scanBottom,
+        out int top, out int bottom, out bool hasWood, out ushort topBlock)
     {
+        top = bottom = 0;
+        hasWood = false;
+        topBlock = BlockType.Air;
         for (var y = scanTop; y >= scanBottom; y--)
         {
-            if (!chunks.TryGetCell(x, y, z, out var id, out _) || !TreeGenerator.IsLeaf(id))
+            if (!chunks.TryGetCell(x, y, z, out var id, out _) || !IsTreeCell(id))
                 continue;
-            top = y;
-            leaf = id;
+            top = bottom = y;
+            topBlock = id;
+            while (chunks.TryGetCell(x, bottom, z, out var below, out _) && IsTreeCell(below))
+            {
+                hasWood |= BlockType.IsTreeWood(below);
+                bottom--;
+            }
+            bottom++;
             return true;
         }
 
-        top = 0;
-        leaf = BlockType.Air;
         return false;
     }
+
+    private static bool IsTreeCell(ushort id) => TreeGenerator.IsLeaf(id) || BlockType.IsTreeWood(id);
 
     /// <summary>
     /// The writes of one call: the box over every written cell, the chunks a mesh-affecting write
