@@ -182,7 +182,8 @@ internal static class VolcanoShaft
             && side <= RoomHalfWidth + TubeLining ? VolcanoCell.Lining : VolcanoCell.None;
     }
 
-    private static int Mod(int value, int modulus)
+    /// <summary>The non-negative remainder of <paramref name="value"/> by <paramref name="modulus"/>.</summary>
+    internal static int Mod(int value, int modulus)
     {
         var r = value % modulus;
         return r < 0 ? r + modulus : r;

@@ -246,13 +246,25 @@ painters and clips: the knight wears the magmaborn's, the ashcaller the shardlin
   (`emerge`) and stays up `MagmaElementalSurfacedMin..MaxSeconds` (times `MagmaElementalCenterStayFactor` at the center),
   then **submerges** (`submerge`, whose end pose is the `pool` loop it rests on down) and picks the next spot:
   `MagmaElementalCenterChance` of the time (never twice running) the platform's center opening, where players on the ring
-  reach it with melee, otherwise a random spot of open lava (`VolcanoArena.IsOpenLava`, clear of the ring and both arms by
-  `MagmaElementalArmClearance` plus its half width). Up, a target within `MagmaElementalMeleeReach` and its height band
+  reach it with melee, otherwise a random spot of open lava (`MagmaElemental.IsFightingSpot`: `VolcanoArena.IsOpenLava`,
+  clear of the ring, the arms and the stepping stones by `MagmaElementalArmClearance` plus its half width, yet with some
+  footing within `MagmaElementalFootingReach` of its body's edge, so a player who hops out over the stones can strike it). Up, a target within `MagmaElementalMeleeReach` and its height band
   over the lava is struck off `MagmaElementalMeleeCooldownSeconds`: a one-armed **slam** (`slam_r`/`slam_l`, the arm on the
   target's side) or **sweep** (`sweep_r`/`sweep_l`, `MagmaElementalSweepShare` of those), or `MagmaElementalSmashShare` of
   the time a two-fisted **smash**; at the clip's `impact` the manager lands the blow (`TryTakeStrike`) on every target
   `StrikeCatches` (the slam and smash round a point ahead, the sweep across its whole side) with its damage, a shove and
-  `burning`. A farther target with a clear line is **spat** at (`spit`; at its `release` `MagmaElementalSpitBolts`
+  `burning`. A smash also shakes **boulders** loose (`Simulation/Caves/VolcanoRockfall`, authoritative only):
+  `MagmaElementalRockfallRocks` of them, one onto the feet of every non-immune player in the arena (up to
+  `MagmaElementalRockfallAimJitter` off) and the rest onto random footing, each leaving the chamber's wall
+  `MagmaElementalRockfallLaunchHeight` over the lava near its landing's bearing (`LaunchPoint`) within
+  `MagmaElementalRockfallSpreadSeconds`, on an arc solved to come down there in `MagmaElementalRockfallFlightSeconds`
+  (`LaunchVelocity`, short of terminal speed). They fly as `volcanic_boulder` projectiles (a big magma cube, its item's
+  `throwSize`; `CaveMobManager.Boulders`, so a client mirrors them like any missile); one that touches a player, or comes
+  down (on footing or into the lava) within `MagmaElementalRockfallImpactRadius` of one, deals
+  `MagmaElementalRockfallDamage` and a shove. The show (`Particles/Collapse/VolcanoBossEffects`, from
+  `AmbientEffects.UpdateBossEffects`, never on a server): where a smash's fists strike (`TryTakeSmashLanded`, set by the
+  manager's impact or a mirror's own smash clip) molten sparks fly and the camera shakes by distance
+  (`JuiceConfig.MagmaSmash*`), and each boulder bursts into chips with a small jolt when it leaves the draw list. A farther target with a clear line is **spat** at (`spit`; at its `release` `MagmaElementalSpitBolts`
   ashcaller bolts fanned round the aimed one, `CaveMobManager.LaunchSpit`). The emerge and the melt are counted with the
   attacks (`AttackVariants` 8, the melt variant 0, so a fresh count is down): a client's mirror plays every one from the
   broadcast count and knows from it alone whether the body is down (its height, its gait). Nothing shoves it. Its model
@@ -268,8 +280,9 @@ painters and clips: the knight wears the magmaborn's, the ashcaller the shardlin
   The boss spawns directly, so the platform's no-spawn rule is the spawner's alone. The platform's own locked chest
   (`VolcanoArena.ChestCellOf`, the deepest tier) stands at an arm's tip facing the center. Plumbing as for the dungeon
   kinds (the `EntityList` kind `MagmaElemental`, protocol 73, the `spawn` op name `magma_elemental`, DevStudio). Tests:
-  `VolcanoBossTests`, `MagmaElementalTests`; `visual-examples/volcano-shaft.json` throws a heart in (the `throw` op) and
-  films it rising with its bar.
+  `VolcanoBossTests`, `MagmaElementalTests`, `VolcanoRockfallTests`; `visual-examples/volcano-shaft.json` throws a heart
+  in (the `throw` op) and films it rising with its bar, and `visual-examples/volcano-rockfall.json` (`VOXEL_TIME=294`)
+  films the stepping stones and a burst of the fight's boulders from over the ring.
 - Known gaps: the molten parts do not glow (the entity pass has no emissive path); the numbers are first guesses.
 
 ### Spiders

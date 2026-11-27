@@ -388,10 +388,11 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       RippleSystem.cs          # the live ripples: spawned by WaterSplash.Track, aged out, capped
       RippleField.cs           # GL-free: packs the ripples nearest the eye into the water shader's uRippleShape/uRippleWave arrays
       WaterSplashTracker.cs    # GL-free per-body water crossing memory: in water last frame, speed from its own height
-      Collapse/                # a defeated tower's collapse show (never on a server)
+      Collapse/                # falling-rubble shows: a defeated tower's collapse, the volcano boss's smash (never on a server)
         CollapseDebris.cs      # one block thrown off the tower: tumbles, bounces and rolls on the terrain (read-only), then bursts
         TowerCollapseEffects.cs # World component: the chips, thrown blocks and rumble of a defeated tower's falling cells,
                                #   fed by TowerBlockWriter's replaced hook or a client's journal (ShowsCollapse)
+        VolcanoBossEffects.cs  # the Magma Elemental's smash sparks and shake, and its boulders' bursts where they end
       Heave/                   # the Skeleton King's slam heaving the ground (never on a server)
         GroundHeave.cs         # GL-free: ground round a strike pops up in a ripple, a rise burst spikes, a wind-up trembles; no write
         HeavedBlock.cs         # one heaving block: its cell center, block, biome tint, start, height, seconds, tremble flag

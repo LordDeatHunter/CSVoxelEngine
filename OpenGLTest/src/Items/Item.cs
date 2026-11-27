@@ -198,6 +198,9 @@ public abstract class Item
     /// <summary>The block whose cube a thrown copy is drawn as instead of this item's sprite, or 0 for the sprite.</summary>
     public ushort ThrowBlockId { get; internal init; }
 
+    /// <summary>The edge, in blocks, a thrown copy's <see cref="ThrowBlockId"/> cube is drawn at, or null for a drop's size.</summary>
+    public float? ThrowSize { get; internal init; }
+
     /// <summary>The data block whose cube an ingot of this item is drawn as in a pile (<see cref="ItemUseAction.PlaceIngot"/>), or 0.</summary>
     public ushort IngotBlockId { get; internal init; }
 
@@ -363,6 +366,7 @@ public abstract class Item
         ThrowDamage = spec.ThrowDamage;
         ThrowAligned = spec.ThrowAligned;
         ThrowBlockId = spec.ThrowBlockId;
+        ThrowSize = spec.ThrowSize;
         IngotBlockId = spec.IngotBlockId;
         HeldModel = spec.HeldModel;
         ThrowChargeNeeded = spec.ThrowChargeNeeded;

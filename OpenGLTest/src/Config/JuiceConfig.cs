@@ -144,7 +144,7 @@ public static class JuiceConfig
     public const int TreeThudDustCount = 5;
     public const float TreeThudDustSpeed = 2.6f;
 
-    // --- Skeleton King's slam (GroundHeave, AmbientEffects.UpdateKingEffects): where the club strikes, the full-cube
+    // --- Skeleton King's slam (GroundHeave, AmbientEffects.UpdateBossEffects): where the club strikes, the full-cube
     // ground within SlamHeaveRadiusBlocks pops up and settles back over SlamHeaveSeconds per block, the ring rippling out
     // at SlamHeaveWaveSpeed, each block rising SlamHeaveHeight near the strike and EdgeShare of it at the rim; a copy is
     // drawn raised (never a cell write) while it stands at least SlamHeaveMinDrawLift up, and the camera jolts by its
@@ -241,6 +241,21 @@ public static class JuiceConfig
     public const float TowerDebrisBurstShake = 0.15f;
     public const float TowerDebrisBurstShakeNearBlocks = 3f;
     public const float TowerDebrisBurstShakeRangeBlocks = 20f;
+    // --- The Magma Elemental's smash (VolcanoBossEffects): where its fists strike the lava, MagmaSmashSparks molten sparks
+    // fly and the camera jolts by its distance (ShakeFalloff); each boulder the smash shook loose (VolcanoRockfall) bursts,
+    // where it struck or sank, into BoulderBurstChips chips of itself and jolts a camera close by. Cosmetic: singleplayer
+    // and a client (from its mirror's own clip and the boulders it mirrors), never a server. ---
+    public const float MagmaSmashShakeStrength = 0.8f;
+    public const float MagmaSmashShakeNearBlocks = 10f;
+    public const float MagmaSmashShakeRangeBlocks = 64f;
+    public const int MagmaSmashSparks = 24;
+    public static readonly System.Numerics.Vector3 MagmaSmashSparkColor = new(1f, 0.45f, 0.1f);
+    public const int BoulderBurstChips = 16;
+    public const float BoulderBurstSpeed = 5f;
+    public const float BoulderBurstChipSize = 0.22f;
+    public const float BoulderBurstShake = 0.3f;
+    public const float BoulderBurstShakeNearBlocks = 4f;
+    public const float BoulderBurstShakeRangeBlocks = 24f;
 
     // --- Water splash (WaterSplash, WaterSplashTracker, BlockDebrisSystem.Splash): anything that
     // crosses a water surface throws pale droplets up from the water top, none under the minimum

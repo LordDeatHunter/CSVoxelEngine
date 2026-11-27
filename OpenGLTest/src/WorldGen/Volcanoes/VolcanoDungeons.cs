@@ -143,7 +143,7 @@ internal static class VolcanoDungeons
     private static VolcanoCell Passage(VolcanoSite site, int index, int start, int top2, long dx, int y, long dz,
         double r)
     {
-        var offset = Mod(VolcanoShaft.Phase(dx, dz) - start % Steps, Steps);
+        var offset = VolcanoShaft.Mod(VolcanoShaft.Phase(dx, dz) - start % Steps, Steps);
         // One step of lining past either end closes it
         if (offset > Span + 1 && offset < Steps - 1) return VolcanoCell.None;
         var inside = offset <= Span;
@@ -258,7 +258,7 @@ internal static class VolcanoDungeons
     private static void ChestFloor(VolcanoSite site, int index, long dx, long dz, out int chestY)
     {
         var start = Start(site, index);
-        var offset = Mod(VolcanoShaft.Phase(dx, dz) - start % Steps, Steps);
+        var offset = VolcanoShaft.Mod(VolcanoShaft.Phase(dx, dz) - start % Steps, Steps);
         var along = offset == Steps - 1 ? 0 : Math.Min(offset, Span);
         chestY = FloorDiv(Surface2(site, start) - along + 1, 2);
     }
@@ -315,12 +315,6 @@ internal static class VolcanoDungeons
     /// <summary>The engine face index (north -Z 0, south +Z 1, west -X 2, east +X 3) nearest a horizontal direction.</summary>
     internal static int Facing(long x, long z) =>
         Math.Abs(x) >= Math.Abs(z) ? (x > 0 ? 3 : 2) : (z > 0 ? 1 : 0);
-
-    private static int Mod(int value, int modulus)
-    {
-        var r = value % modulus;
-        return r < 0 ? r + modulus : r;
-    }
 
     private static int FloorDiv(int value, int divisor) => (int)Math.Floor(value / (double)divisor);
 }

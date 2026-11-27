@@ -132,8 +132,15 @@ a ring of `VolcanoArenaRingRadius` sunk into the lava's surface layer on a floor
 lava opening of `VolcanoArenaOpeningRadius` one block deep (`InOpening`): where the boss rises and its summoning item is
 thrown (see "Volcano dungeon mobs"). The X is turned per site so one arm lies under the ledge's last step: the ledge
 stops at `VolcanoArena.LandingU`, the step level with that arm at the band's middle. The deepest-tier locked chest
-stands at the tip of the opposite arm on a full block, facing the center (`ChestCellOf`). `VolcanoShaft.InArena` (the
-platform's standing cells, `OnPlatform`) keeps other spawners out with the rest of the complex. Every owned cell,
+stands at the tip of the opposite arm on a full block, facing the center (`ChestCellOf`). **Stepping stones**
+(`VolcanoArena.Stones`) stand over the lava in rows off both sides of every arm (`VolcanoArenaInnerSpur` and
+`VolcanoArenaOuterSpur` out, each row hashed up to `VolcanoArenaStoneJitter` along its arm): pillars
+`VolcanoArenaStoneRadius` round from the lava's surface layer up to the arms' height at their distance (rounded down),
+the first a `VolcanoArenaStoneGap` jump off the arm's edge and each next one the same jump past the last, up to
+`VolcanoArenaStonesPerRow`, a row stopping before it nears the next arm's stones; a stone the ledge passes low over is
+left out (`ClearOfLedge`). `VolcanoArena.FootingDistance` measures a point's distance to the nearest footing (ring, arm,
+stone); `IsOpenLava` is the pool past every footing by a clearance. `VolcanoShaft.InArena` (the
+platform's standing cells, `OnPlatform`, the stones included) keeps other spawners out with the rest of the complex. Every owned cell,
 including air, is written and its state reset by `VolcanoStamp` after terrain strata on both
 normal and lake-probe fills; `VolcanoShape.Classify` is the one point query.
 `VolcanoSites.IntersectsOwnedBox` independently rejects underground ruin and waystone boxes
@@ -144,7 +151,8 @@ hole. `VolcanoShapeTests` (the funnel only falls toward the throat), `VolcanoDee
 step, half a block up or down at a time, reaches the arena only through every dungeon and passes every chest and the
 waystone; the void edge is railed; every chest stands floored facing the axis with one guaranteed heart; owned air,
 dungeons included, is sealed; the pool is sealed; the platform is one block thick over the lava, rising outward round
-its ring and opening, its chest at an arm's tip) and
+its ring and opening, its chest at an arm's tip; every stepping stone is a pillar a jump from the arms with room to
+stand under the ledge; `FootingDistance` matches the standing cells) and
 `visual-examples/volcano-shaft.json` (`VOXEL_TIME=294`). `CaveLavaLakes` plans are cleared at `WorldSeed.Apply` and quiesced
 final `EndWorld`, because its seed-only cache key does not carry the profile.
 `CaveLavaLakes.PlanCacheMisses` is a read-only, monotone factory-call diagnostic used to

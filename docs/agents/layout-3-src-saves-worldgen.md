@@ -175,6 +175,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         VolcanoShaftSpawns.cs  # who spawns in a volcano's dungeon: InComplex, InDungeon (the mini-dungeons' passages), the
                                #   passage floor search, the kind roll
         VolcanoBoss.cs         # the boss's summoning: an ember heart in the lava opening raises the Magma Elemental
+        VolcanoRockfall.cs     # the boulders a smash shakes loose from the chamber walls: planned arcs, flight, crush hits
       TntManager.cs            # owns the live primed TNT: spawns cubes where firestarter
                                #   strikes and blasts light TNT, ticks their fuses
       Tower/                   # the battle tower's simulation, namespace VoxelEngine.Simulation.Tower
@@ -474,7 +475,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         VolcanoShaft.cs        # pure dungeon geometry: open void, half-step ramp groove, railing, magma studs, waystone
                                #   room, the groove blocked across each mini-dungeon, the chamber's ledge to its landing
         VolcanoDungeons.cs     # the cave mini-dungeons: blocked ramp spans, corridors, noisy passages and rooms, chests
-        VolcanoArena.cs        # the boss platform: the X of rising arms over the lava, the sunken ring and its opening
+        VolcanoArena.cs        # the boss platform: the X of rising arms over the lava, the sunken ring and its opening,
+                               #   the stepping stones, footing distance and open lava
         VolcanoCell.cs         # none, lining, lava, magma, chest, slab, wall, waystone halves and owned air
         VolcanoStamp.cs        # normal/probe post-strata owned volume writes and state reset
       Ocean/                   # generated Dynamic ocean rock and water-closed habitat floors; namespace VoxelEngine.WorldGen.Ocean

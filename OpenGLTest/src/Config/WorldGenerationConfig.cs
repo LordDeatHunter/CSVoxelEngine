@@ -459,6 +459,17 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const int VolcanoArenaOpeningRadius = 3;
     public const double VolcanoArenaArmHalfWidth = 2.5;
     public const int VolcanoArenaArmRise = 4;
+    // The arena's stepping stones (VolcanoArena.Stones): pillars VolcanoArenaStoneRadius round rising out of the lava to
+    // the arms' height at their distance, in rows off both sides of every arm at VolcanoArenaInnerSpur and
+    // VolcanoArenaOuterSpur blocks out (each row hashed up to VolcanoArenaStoneJitter along its arm), the first
+    // VolcanoArenaStoneGap blocks of lava off the arm's edge and each next one the same gap past the last, up to
+    // VolcanoArenaStonesPerRow per row while they keep clear of the stones of the next arm over.
+    public const double VolcanoArenaStoneRadius = 1.6;
+    public const double VolcanoArenaStoneGap = 2;
+    public const double VolcanoArenaInnerSpur = 14;
+    public const double VolcanoArenaOuterSpur = 27;
+    public const double VolcanoArenaStoneJitter = 1;
+    public const int VolcanoArenaStonesPerRow = 3;
     public const int VolcanoChamberCenterY = -208;
     public const int VolcanoChamberRadius = 48;
     public const int VolcanoChamberHalfHeight = 24;

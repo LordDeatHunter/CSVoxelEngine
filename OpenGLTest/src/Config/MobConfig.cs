@@ -593,8 +593,8 @@ public static class MobConfig
     // (MagmaElemental, summoned by VolcanoBoss). Submerged it is a puddle MagmaElementalSubmergedHeight tall that takes no
     // damage and glides MagmaElementalTravelSpeed through the lava to its next spot, at least
     // MagmaElementalMinSubmergedSeconds under; MagmaElementalCenterChance of its spots are the platform's opening (where
-    // players on the ring reach it with melee), the rest random open lava at least MagmaElementalArmClearance off the
-    // arms. Surfaced it stands MagmaElementalHeight tall for MagmaElementalSurfacedMinSeconds..MaxSeconds (times
+    // players on the ring reach it with melee), the rest random open lava at least MagmaElementalArmClearance off every
+    // footing (the ring, the arms and the stepping stones). Surfaced it stands MagmaElementalHeight tall for MagmaElementalSurfacedMinSeconds..MaxSeconds (times
     // MagmaElementalCenterStayFactor at the center), then melts back down. Up, a target within MagmaElementalMeleeReach
     // horizontally is struck off MagmaElementalMeleeCooldownSeconds: a one-armed slam on the target's side, a sweep
     // (MagmaElementalSweepShare of the one-armed strikes) or, MagmaElementalSmashShare of the time, a two-fisted smash;
@@ -611,6 +611,9 @@ public static class MobConfig
     public const float MagmaElementalMinSubmergedSeconds = 1.5f;
     public const float MagmaElementalCenterChance = 0.3f;
     public const float MagmaElementalArmClearance = 2.5f;
+    // Off center it only surfaces where some footing (the ring, an arm or a stepping stone) lies within this of its
+    // body's edge, so a player who hops out to it can strike it
+    public const float MagmaElementalFootingReach = 4f;
     public const float MagmaElementalSurfacedMinSeconds = 7f;
     public const float MagmaElementalSurfacedMaxSeconds = 11f;
     public const float MagmaElementalCenterStayFactor = 1.5f;
@@ -636,6 +639,23 @@ public static class MobConfig
     public const float MagmaElementalBoltSpeed = 22f;
     public const int MagmaElementalBoltDamage = 12;
     public const float MagmaElementalBossBarRangeBlocks = 64f;
+    // Each smash shakes MagmaElementalRockfallRocks boulders (VolcanoRockfall) loose from the chamber's wall
+    // MagmaElementalRockfallLaunchHeight blocks over the lava, MagmaElementalRockfallWallInset in from it, at the bearing
+    // of where each lands turned up to MagmaElementalRockfallBearingDegrees either way. One falls on every player in the
+    // arena (where they stood, up to MagmaElementalRockfallAimJitter off), the rest on random footing; each leaves over the
+    // first MagmaElementalRockfallSpreadSeconds and falls MagmaElementalRockfallFlightSeconds. A boulder that falls on a
+    // player, or lands within MagmaElementalRockfallImpactRadius of one, deals MagmaElementalRockfallDamage and a shove.
+    public const int MagmaElementalRockfallRocks = 7;
+    public const float MagmaElementalRockfallLaunchHeight = 12f;
+    public const float MagmaElementalRockfallWallInset = 3f;
+    public const float MagmaElementalRockfallBearingDegrees = 35f;
+    public const float MagmaElementalRockfallAimJitter = 1.5f;
+    public const float MagmaElementalRockfallSpreadSeconds = 1.5f;
+    public const float MagmaElementalRockfallFlightSeconds = 1.4f;
+    public const float MagmaElementalRockfallImpactRadius = 1.8f;
+    public const int MagmaElementalRockfallDamage = 14;
+    public const float MagmaElementalRockfallKnockbackSpeed = 6f;
+    public const float MagmaElementalRockfallKnockbackLift = 4f;
 
     // --- Skeletons (SkeletonManager, Skeleton; the battle tower) ---
     // Raised only by the tower's bone piles (a forced spawn with the floor's tier), never by a ring, half of them

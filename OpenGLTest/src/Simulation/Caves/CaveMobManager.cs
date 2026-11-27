@@ -56,6 +56,8 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     private readonly MobMissiles _webs = new();
     private readonly MobMissiles _spits = new();
     private readonly MobMissiles _bolts = new();
+    // The boulders a Magma Elemental's smash shakes loose; null without the elemental
+    private readonly VolcanoRockfall? _rockfall;
     private readonly ushort _shardItemId;
     private readonly ushort _boltItemId;
     private readonly ushort _silkItemId;
@@ -85,6 +87,7 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     {
         if (elementalType != null) MagmaElemental.ValidateContent(elementalType);
         _elementalType = elementalType;
+        if (elementalType != null) _rockfall = new VolcanoRockfall();
         if (cinderKnightType != null) CinderKnight.ValidateContent(cinderKnightType);
         if (ashcallerType != null) Ashcaller.ValidateContent(ashcallerType);
         _cinderKnightType = cinderKnightType;
@@ -118,6 +121,9 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
 
     /// <summary>Ashcallers' magma bolts in flight; drawn like the player's own throws.</summary>
     public IReadOnlyList<ThrownProjectile> Bolts => _bolts.Flying;
+
+    /// <summary>Boulders a Magma Elemental's smash shook loose, falling; drawn like the player's own throws.</summary>
+    public IReadOnlyList<ThrownProjectile> Boulders => _rockfall?.Flying ?? [];
 
     /// <summary>Test seam: the cave biome of a spawn floor's standing cell; null reads the world's own
     /// (<see cref="MobSpawner.TryFindCaveSpawn"/>'s default).</summary>
@@ -209,6 +215,9 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
                 if (elemental.TryTakeSpitRelease(out var from, out var aimed))
                     LaunchSpit(from, aimed);
                 if (!elemental.TryTakeStrike(out var blow, out var side)) return;
+                // A smash shakes boulders loose from the chamber's walls
+                if (blow == MagmaElemental.Strike.Smash && elemental.TryGetSite(out var site))
+                    _rockfall?.Shake(site, targets, Random.Shared);
                 var damage = blow switch
                 {
                     MagmaElemental.Strike.Smash => MobConfig.MagmaElementalSmashDamage,
@@ -324,7 +333,7 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         _ => MobConfig.CaveSporelingShoveSpeed,
     };
 
-    // Shards chill, webs slow, spat venom poisons and magma bolts burn
+    // Shards chill, webs slow, spat venom poisons and magma bolts burn; a smash's boulders crush
     private void UpdateMissiles(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets)
     {
         UpdateMissiles(_shards, deltaTime, chunks, targets, MobConfig.CaveShardKnockbackSpeed, ChillEffect,
@@ -335,6 +344,13 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
             ScorpionConfig.SpitVenomScale, _scorpionType?.DisplayName);
         UpdateMissiles(_bolts, deltaTime, chunks, targets, MobConfig.AshcallerBoltKnockbackSpeed, BurningEffect,
             MobConfig.AshcallerBoltBurnScale, _ashcallerType?.DisplayName);
+        if (_rockfall == null) return;
+        _rockfall.Update(deltaTime, chunks, targets);
+        var crushed = _rockfall.Hits;
+        for (var i = 0; i < crushed.Count; i++)
+            Hit(crushed[i].Target, MobConfig.MagmaElementalRockfallDamage, HitKind.Area, crushed[i].Position,
+                MobConfig.MagmaElementalRockfallKnockbackSpeed, MobConfig.MagmaElementalRockfallKnockbackLift,
+                _elementalType?.DisplayName);
     }
 
     // A missile flies under gravity; any target it touches stops it, and the first non-immune one takes its damage

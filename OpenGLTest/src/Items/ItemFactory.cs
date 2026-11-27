@@ -54,6 +54,7 @@ public static class ItemFactory
         Rgba? TrailColor = null,
         bool ThrowAligned = false,
         ushort ThrowBlockId = 0,
+        float? ThrowSize = null,
         ushort IngotBlockId = 0,
         UsePose UsePose = UsePose.Raise,
         int StaffSlots = 0,

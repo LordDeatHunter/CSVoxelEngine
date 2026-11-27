@@ -254,7 +254,7 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
 - **The ritual and the rise** (`TowerManager.UpdateAltars`, called by `MobDirector.Update` right after the king manager on
   authoritative worlds): a Ritual record counts `MobConfig.SkeletonKingRitualSeconds` down, then spawns one king through
   `SkeletonKingManager.Spawn` at `TowerRecord.KingHome` (feet on top of the altar, leash `OuterRadius`) with its rise clip, and turns Awake; a full hard cap retries next frame.
-  While a record is in Ritual, `AmbientEffects.UpdateKingEffects` (its ritual half) puffs sparks over the altar and pulses
+  While a record is in Ritual, `AmbientEffects.UpdateBossEffects` (its ritual half) puffs sparks over the altar and pulses
   a small camera shake by distance (singleplayer and a client, from the mirrored state; never a server).
 - **Settling** (`TowerManager.SettleAltars(kings, pendingKing)`, after every `UpdateAltars` and right before the stations
   capture): over Ritual and Awake records, the tower's `SkeletonKingManager.StatusFor(key)` (a `KingStatus`) decides. A
@@ -292,7 +292,7 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
   through a target in the air and a jump dodges them like the shockwave. The slam also **heaves the ground** where the club strikes
   (`SkeletonKing.SlamPoint`, `SkeletonKingSlamReachBlocks` in front of its feet), cosmetic only: the impact (the manager's
   on the authoritative world, the mirror's own clip on a client, `SkeletonKing.AnimateMirror`) leaves a cue
-  (`TryTakeSlamLanded`) that `AmbientEffects.UpdateKingEffects` turns into a `GroundHeave` (`Particles/Heave/`, never on a
+  (`TryTakeSlamLanded`) that `AmbientEffects.UpdateBossEffects` turns into a `GroundHeave` (`Particles/Heave/`, never on a
   server) and a camera jolt by distance: every full-cube ground cell with no full cube over it within
   `JuiceConfig.SlamHeaveRadiusBlocks` pops up and settles back, later and lower the farther it stands, so the ring ripples
   out; `ObjectPasses.RenderGroundHeave` draws a raised, biome-tinted copy of each block (`BlockDebrisSystem.TintAt`) and no

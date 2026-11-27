@@ -135,6 +135,12 @@ public sealed class ItemDefinition
     public string? ThrowBlock { get; set; }
 
     /// <summary>
+    /// The edge, in blocks (0.1..4), a thrown copy's <see cref="ThrowBlock"/> cube is drawn at (a falling boulder flies
+    /// as a big block, not a pebble). Omitted for a drop's size. Needs <see cref="ThrowBlock"/>.
+    /// </summary>
+    public float? ThrowSize { get; set; }
+
+    /// <summary>
     /// Attack behavior the left-click drives: <c>punch</c> (default), <c>slice</c> or <c>sword</c>. See
     /// <see cref="AttackPattern"/>.
     /// </summary>

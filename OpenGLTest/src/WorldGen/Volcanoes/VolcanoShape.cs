@@ -24,6 +24,9 @@ internal static class VolcanoShape
             / ((long)HalfHeight * HalfHeight);
     }
 
+    /// <summary>The chamber's open horizontal radius at height <paramref name="y"/>, axis-relative; 0 above or below it.</summary>
+    internal static double InteriorRadius(int y) => Math.Sqrt(Math.Max(0, InteriorLimit(y - CenterY)));
+
     private static int[] BuildShellRadii()
     {
         var radii = new int[2 * (HalfHeight + Shell) + 1];

@@ -103,8 +103,9 @@ public sealed class ThrownProjectile
 
     public float Spin => _age * 9f;
     /// <summary>The drawn size: a 3D item (<see cref="Item.HeldModel"/>) keeps the size it had in the hand, so it
-    /// neither shrinks nor grows as it leaves it; a sprite or a block cube flies at its drop's size.</summary>
-    public float Scale => ScaleOf(RenderId);
+    /// neither shrinks nor grows as it leaves it; a sprite or a block cube flies at its drop's size, unless its item
+    /// names its own (<see cref="Item.ThrowSize"/>, a falling boulder).</summary>
+    public float Scale => ItemRegistry.TryGet(ItemId)?.ThrowSize ?? ScaleOf(RenderId);
 
     /// <summary>The size <paramref name="renderId"/> is drawn at as a thrown (or stuck) projectile; see <see cref="Scale"/>.</summary>
     public static float ScaleOf(ushort renderId) => ItemRegistry.TryGet(renderId) switch

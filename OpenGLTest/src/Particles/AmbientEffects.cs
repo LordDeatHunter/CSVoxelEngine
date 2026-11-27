@@ -10,6 +10,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Juice;
+using VoxelEngine.Particles.Collapse;
 using VoxelEngine.Particles.Heave;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
@@ -46,6 +47,8 @@ internal sealed class AmbientEffects
     private readonly FurnaceEffects _furnaces;
     private readonly ProjectileTrails _trails;
     private readonly GoblinManager? _goblins;
+    // The Magma Elemental's smash and its boulders; null on a headless server
+    private readonly VolcanoBossEffects? _volcano;
 
     private Camera Camera => _world.Camera;
 
@@ -71,6 +74,7 @@ internal sealed class AmbientEffects
         _goblins = goblins;
         _furnaces = new FurnaceEffects(fire, kilns, world.Smithing.Bloomeries);
         _trails = new ProjectileTrails(fire);
+        if (!serverMode) _volcano = new VolcanoBossEffects(world, debris, chunkManager, projectiles);
     }
 
     /// <summary>Every burning cell this frame (campfires, lit kilns, lit bloomeries and
@@ -335,23 +339,25 @@ internal sealed class AmbientEffects
     private float _ritualSparkDebt;
     private float _ritualShakeClock;
 
-    /// <summary>The Skeleton King's slams heaving the ground (<see cref="UpdateKingEffects"/>), drawn by the entity pass.</summary>
+    /// <summary>The Skeleton King's slams heaving the ground (<see cref="UpdateBossEffects"/>), drawn by the entity pass.</summary>
     internal GroundHeave Heave { get; } = new();
 
     /// <summary>
-    /// The Skeleton King's shows: the altar ritual's (<see cref="UpdateRitualEffects"/>) and each slam's, whose club,
+    /// The bosses' shows: the Magma Elemental's smash and boulders (<see cref="VolcanoBossEffects"/>) and the Skeleton
+    /// King's, the altar ritual's (<see cref="UpdateRitualEffects"/>) and each slam's, whose club,
     /// landed within <see cref="JuiceConfig.SlamHeaveEffectRangeBlocks"/> of the eye on the authoritative world or a
     /// client's mirror (<see cref="SkeletonKing.TryTakeSlamLanded"/>), heaves the ground round the strike
     /// (<see cref="GroundHeave"/>) and jolts the camera by its distance. Cosmetic: singleplayer and a client, never a
     /// headless server.
     /// </summary>
-    internal void UpdateKingEffects(float deltaTime)
+    internal void UpdateBossEffects(float deltaTime)
     {
         if (_serverMode || deltaTime <= 0f)
             return;
         UpdateRitualEffects(deltaTime);
 
         var eye = Camera.RenderEye;
+        _volcano?.Update(eye);
         var kings = _world.SkeletonKings;
         for (var i = 0; i < kings.Count; i++)
         {

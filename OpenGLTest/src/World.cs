@@ -1221,7 +1221,7 @@ public class World
         Ambient.UpdateStatusParticles((float)deltaTime);
         Ambient.UpdateBloomClouds((float)deltaTime);
         Ambient.UpdateCaveMotes((float)deltaTime, EyeCaveBiome);
-        Ambient.UpdateKingEffects((float)deltaTime);
+        Ambient.UpdateBossEffects((float)deltaTime);
         WormEffects?.Update((float)deltaTime, Sandworms);
         CollapseEffects?.Update((float)deltaTime);
         ConqueredEffects?.Update((float)deltaTime);
@@ -1416,7 +1416,7 @@ public class World
             Ambient.UpdateStatusParticles((float)deltaTime);
             Ambient.UpdateBloomClouds((float)deltaTime);
             Ambient.UpdateCaveMotes((float)deltaTime, EyeCaveBiome);
-            Ambient.UpdateKingEffects((float)deltaTime);
+            Ambient.UpdateBossEffects((float)deltaTime);
             WormEffects?.Update((float)deltaTime, Sandworms);
             CollapseEffects?.Update((float)deltaTime);
             ConqueredEffects?.Update((float)deltaTime);

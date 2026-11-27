@@ -14,7 +14,8 @@ namespace VoxelEngine.Entities.CaveMobs;
 /// through the lava to its next spot, now and then the platform's center opening (where players on the ring reach it
 /// with melee) and otherwise somewhere in the open pool; there it <b>emerges</b>, fights for a while and <b>submerges</b>
 /// again. Up, a target in reach is struck (a one-armed <b>slam</b> or <b>sweep</b> on the target's side, now and then a
-/// two-fisted <b>smash</b>, each landing at its clip's <see cref="ImpactEvent"/>); a farther one with a clear line is
+/// two-fisted <b>smash</b>, each landing at its clip's <see cref="ImpactEvent"/>; a smash also shakes the view and
+/// boulders loose from the chamber's walls, <see cref="TryTakeSmashLanded"/>); a farther one with a clear line is
 /// <b>spat</b> at (a fan of magma bolts at <see cref="ReleaseEvent"/>). Emerging and submerging are counted with the
 /// attacks (<see cref="RealmMob.AttackCount"/>), so a client's mirror plays them and knows from the count alone
 /// whether the body is down (<see cref="IsSubmerged"/>). Its feet stay on the lava's surface, where the model's y = 0
@@ -150,6 +151,8 @@ public sealed class MagmaElemental : CaveMob
     {
         SetGait();
         base.AnimateMirror(deltaTime);
+        // A mirror never lands a blow (the server bills it), but its smash still shakes the view where it strikes
+        if (Animation.ConsumeEvent(ImpactEvent) && AttackClipFor(AttackCount) == SmashClip) _smashLanded = SmashPoint;
     }
 
     // Down, the puddle's loop is the resting pose; up, the idle
@@ -202,7 +205,8 @@ public sealed class MagmaElemental : CaveMob
 
     private bool Arrived => Vector2.DistanceSquared(new Vector2(Position.X, Position.Z), _destination) < 0.01f;
 
-    // The next spot: now and then the opening's center, otherwise open lava clear of the ring and the arms
+    // The next spot: now and then the opening's center, otherwise open lava clear of every footing yet near enough one
+    // (an arm, the ring or a stepping stone) for a player standing there to reach it
     private void PickDestination()
     {
         if (!_site.Exists || !_site.Deep.Exists)
@@ -217,19 +221,29 @@ public sealed class MagmaElemental : CaveMob
             _atCenter = true;
             return;
         }
-        for (var attempt = 0; attempt < 32; attempt++)
+        for (var attempt = 0; attempt < 64; attempt++)
         {
             var angle = Random.Shared.NextSingle() * MathF.Tau;
-            var radius = MathF.Sqrt(Random.Shared.NextSingle()) * (WorldGenerationConfig.VolcanoArenaRadius + 6);
+            var radius = MathF.Sqrt(Random.Shared.NextSingle()) * VolcanoArena.PoolRadius;
             var (dx, dz) = (MathF.Cos(angle) * radius, MathF.Sin(angle) * radius);
-            if (!VolcanoArena.IsOpenLava(_site, dx - 0.5, dz - 0.5,
-                    MobConfig.MagmaElementalArmClearance + MobConfig.MagmaElementalHalfExtent)) continue;
+            if (!IsFightingSpot(_site, dx - 0.5, dz - 0.5)) continue;
             _destination = center + new Vector2(dx, dz);
             _atCenter = false;
             return;
         }
         _destination = center;
         _atCenter = true;
+    }
+
+    /// <summary>Whether an axis-relative spot is one the body may surface at away from the center: open lava its body
+    /// clears every footing by <see cref="MobConfig.MagmaElementalArmClearance"/> in, with some footing within
+    /// <see cref="MobConfig.MagmaElementalFootingReach"/> of its body's edge, so a player there can strike it.</summary>
+    internal static bool IsFightingSpot(VolcanoSite site, double dx, double dz)
+    {
+        if (!VolcanoArena.IsOpenLava(site, dx, dz, MobConfig.MagmaElementalArmClearance + MobConfig.MagmaElementalHalfExtent))
+            return false;
+        return VolcanoArena.FootingDistance(site, dx, dz)
+               <= MobConfig.MagmaElementalFootingReach + MobConfig.MagmaElementalHalfExtent;
     }
 
     /// <summary>Never walks: down it glides toward its spot, its feet always on the lava's surface.</summary>
@@ -310,12 +324,39 @@ public sealed class MagmaElemental : CaveMob
         return (to - ahead).Length() <= radius;
     }
 
-    /// <summary>True once per blow, at its clip's impact: which blow and on which side; the manager lands it.</summary>
+    /// <summary>True once per blow, at its clip's impact: which blow and on which side; the manager lands it. A smash
+    /// is also kept for its show (<see cref="TryTakeSmashLanded"/>).</summary>
     public bool TryTakeStrike(out Strike strike, out int side)
     {
         strike = _strike;
         side = _strikeSide;
-        return Animation.ConsumeEvent(ImpactEvent);
+        if (!Animation.ConsumeEvent(ImpactEvent)) return false;
+        if (strike == Strike.Smash) _smashLanded = SmashPoint;
+        return true;
+    }
+
+    // Where the last smash's fists struck the lava, until its show takes it (cosmetic; null when none is pending)
+    private Vector3? _smashLanded;
+
+    // Where the two fists of a smash come down: ahead of the body, on the lava's surface
+    private Vector3 SmashPoint => Feet + Forward * MobConfig.MagmaElementalStrikeAhead;
+
+    /// <summary>True once per smash whose fists have landed, with where: the screen shake's cue, on the authoritative
+    /// world (the manager took the impact) and on a client's mirror (its own smash clip reached the impact).</summary>
+    public bool TryTakeSmashLanded(out Vector3 at)
+    {
+        at = _smashLanded ?? default;
+        if (_smashLanded == null) return false;
+        _smashLanded = null;
+        return true;
+    }
+
+    /// <summary>The volcano whose chamber it lives in, known from its first own frame on the authoritative side (a
+    /// client's mirror never looks it up); false outside one.</summary>
+    internal bool TryGetSite(out VolcanoSite site)
+    {
+        site = _site;
+        return _siteKnown && _site.Exists && _site.Deep.Exists;
     }
 
     /// <summary>True once per spit, at the spit clip's release: where the bolts leave and the launch velocity of the

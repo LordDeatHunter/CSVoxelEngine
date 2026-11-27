@@ -1,0 +1,11 @@
+{
+  // A rock the Magma Elemental's smash shakes loose from a volcano chamber's walls (VolcanoRockfall): never held or
+  // dropped, only flown as a mob missile that hurts whoever it falls on. It flies as a big cube (throwSize) of glowing
+  // magma, so it reads against the dark chamber. The sprite only shows in the creative catalog: it reuses the charred
+  // stone pebble's placeholder (USER_TODO.md).
+  "name": "Volcanic Boulder",
+  "texture": "assets/textures/items/charred_stone_pebble.png",
+  "throwBlock": "block/magma_block",
+  "throwSize": 1.1,
+  "throwDamage": 0
+}

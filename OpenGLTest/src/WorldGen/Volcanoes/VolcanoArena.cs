@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using VoxelEngine.Content.Blocks;
 
 namespace VoxelEngine.WorldGen.Volcanoes;
@@ -10,7 +11,8 @@ namespace VoxelEngine.WorldGen.Volcanoes;
 /// a center ring sunk into the lava's surface layer on a floor one block under it, whose middle is a lava opening one
 /// block deep: where the boss rises and where its summoning item is thrown (<see cref="InOpening"/>). The X is turned per
 /// site so one arm lies under the ramp's last ledge step, where the ledge stops (<see cref="LandingU"/>), and the arena's
-/// locked chest stands at the tip of the arm opposite it, facing the center.
+/// locked chest stands at the tip of the arm opposite it, facing the center. Stepping stones stand over the lava off
+/// both sides of every arm (<see cref="Stones"/>), so a player can hop out toward the boss where it surfaces.
 /// </summary>
 internal static class VolcanoArena
 {
@@ -52,6 +54,8 @@ internal static class VolcanoArena
             if (y == Surface) return squared <= (long)OpeningRadius * OpeningRadius ? VolcanoCell.Lava : VolcanoCell.Lining;
             return VolcanoCell.None;
         }
+        if (y >= Surface && y < Surface + 1 + ArmRise && TryStone(site, dx, dz, out var feet))
+            return y < feet ? VolcanoCell.Lining : VolcanoCell.None;
         if (!TryArm(site, dx, dz, out var along)) return VolcanoCell.None;
         var (cx, cy, cz) = ChestCellOf(site);
         if (dx == cx - site.Deep.AxisX && dz == cz - site.Deep.AxisZ)
@@ -103,7 +107,125 @@ internal static class VolcanoArena
             return false;
         var dx = (long)x - site.Deep.AxisX;
         var dz = (long)z - site.Deep.AxisZ;
-        return dx * dx + dz * dz <= (long)RingRadius * RingRadius || TryArm(site, dx, dz, out _);
+        return dx * dx + dz * dz <= (long)RingRadius * RingRadius || TryArm(site, dx, dz, out _)
+            || TryStone(site, dx, dz, out _);
+    }
+
+    private const double StoneRadius = WorldGenerationConfig.VolcanoArenaStoneRadius;
+    private const double StoneGap = WorldGenerationConfig.VolcanoArenaStoneGap;
+    private const int StonesPerRow = WorldGenerationConfig.VolcanoArenaStonesPerRow;
+    private const int StoneSalt = 0x7E1;
+    // How far over a stone's standing cell the ramp's floating ledge must stay for the stone to be kept
+    private const int StoneHeadroom = 4;
+    // Every candidate: 4 arm half-lines, 2 sides, 2 rows, StonesPerRow out from the arm
+    private const int StoneCandidates = 4 * 2 * 2 * StonesPerRow;
+
+    /// <summary>
+    /// The arena's stepping stones, axis-relative: small pillars rising out of the lava in rows off both sides of every
+    /// arm (an inner and an outer row, <see cref="WorldGenerationConfig.VolcanoArenaInnerSpur"/> and
+    /// <see cref="WorldGenerationConfig.VolcanoArenaOuterSpur"/> out, each row hashed a little along its arm), the first
+    /// a <see cref="WorldGenerationConfig.VolcanoArenaStoneGap"/> jump off the arm's edge and each next one the same jump
+    /// past the last, so a player hops out over the lava toward the boss. A row stops before it nears the next arm's
+    /// stones, and a stone the ramp's floating ledge passes low over is left out. Each stands to the arms' height at its
+    /// distance from the center, rounded down to a whole block (<paramref name="Feet"/>, the cell a body stands in).
+    /// </summary>
+    internal static IEnumerable<(double X, double Z, int Feet)> Stones(VolcanoSite site)
+    {
+        for (var index = 0; index < StoneCandidates; index++)
+            if (TryStoneAt(site, index, out var x, out var z, out var feet))
+                yield return (x, z, feet);
+    }
+
+    // Whether column (dx, dz) lies on a kept stone, and the cell a body stands in on it
+    private static bool TryStone(VolcanoSite site, long dx, long dz, out int feet)
+    {
+        feet = 0;
+        var squared = dx * dx + dz * dz;
+        const double inner = WorldGenerationConfig.VolcanoArenaInnerSpur - WorldGenerationConfig.VolcanoArenaStoneJitter
+                             - StoneRadius;
+        if (squared < inner * inner) return false;
+        for (var index = 0; index < StoneCandidates; index++)
+        {
+            var (x, z) = StoneCenter(site, index);
+            if ((dx - x) * (dx - x) + (dz - z) * (dz - z) > StoneRadius * StoneRadius) continue;
+            if (TryStoneAt(site, index, out _, out _, out feet)) return true;
+        }
+        return false;
+    }
+
+    // A candidate stone's center: arm half-line, side, row and place in the row from its index; a row is hashed along
+    // its arm as one, so each hop in it is the same gap
+    private static (double X, double Z) StoneCenter(VolcanoSite site, int index)
+    {
+        var n = index % StonesPerRow;
+        var row = index / StonesPerRow % 2;
+        var side = index / (StonesPerRow * 2) % 2 == 0 ? 1 : -1;
+        var arm = index / (StonesPerRow * 4);
+        var jitter = (2 * SplitMix64.Unit(SplitMix64.Hash(site.Deep.AxisX, site.Deep.AxisZ, StoneSalt), index / StonesPerRow) - 1)
+                     * WorldGenerationConfig.VolcanoArenaStoneJitter;
+        var along = (row == 0 ? WorldGenerationConfig.VolcanoArenaInnerSpur : WorldGenerationConfig.VolcanoArenaOuterSpur)
+                    + jitter;
+        var perp = side * StonePerp(n);
+        var (sin, cos) = Math.SinCos(Angle(site) + arm * Math.PI / 2);
+        return (along * cos - perp * sin, along * sin + perp * cos);
+    }
+
+    // How far from its arm's line the n-th stone of a row stands: a gap off the arm's edge, then a gap past each stone
+    private static double StonePerp(int n) => ArmHalfWidth + StoneGap + StoneRadius + n * (2 * StoneRadius + StoneGap);
+
+    // Whether a candidate stone is kept (clear of the next arm's stones and of the ledge over it), with its center and
+    // standing cell
+    private static bool TryStoneAt(VolcanoSite site, int index, out double x, out double z, out int feet)
+    {
+        (x, z) = StoneCenter(site, index);
+        var radius = Math.Sqrt(x * x + z * z);
+        var perp = StonePerp(index % StonesPerRow);
+        feet = (int)Math.Floor(ArmSurface2(radius) / 2.0);
+        // The diagonal between two arms mirrors this row's stones from the next arm's: keep a stone's width off it
+        var along = Math.Sqrt(Math.Max(0, radius * radius - perp * perp));
+        if ((along - perp) / Math.Sqrt(2) < StoneRadius + 1) return false;
+        return ClearOfLedge(site, x, z, radius, feet);
+    }
+
+    // Whether the ramp's floating ledge passes high enough over a stone (it only crosses the ramp band) to stand on it
+    private static bool ClearOfLedge(VolcanoSite site, double x, double z, double radius, int feet)
+    {
+        if (radius - StoneRadius > VolcanoShaft.ThroatRadius
+            || radius + StoneRadius <= WorldGenerationConfig.VolcanoShaftVoidRadius) return true;
+        var landing2 = ArmSurface2(LandingAlong);
+        var landingU = LandingU(site);
+        for (var corner = 0; corner < 4; corner++)
+        {
+            var cx = (long)Math.Round(x + (corner % 2 == 0 ? -StoneRadius : StoneRadius));
+            var cz = (long)Math.Round(z + (corner < 2 ? -StoneRadius : StoneRadius));
+            // The lowest ledge surface over this column: its ramp distance matches the column's phase, at most the landing
+            var surface2 = landing2 + VolcanoShaft.Mod(landingU - VolcanoShaft.Phase(cx, cz), VolcanoShaft.Steps);
+            // The ledge is two blocks thick under its surface
+            if (surface2 / 2 - 2 < feet + StoneHeadroom) return false;
+        }
+        return true;
+    }
+
+    /// <summary>How far a point (axis-relative) lies from the nearest footing over the lava: the ring's edge, an arm's
+    /// (its sides out to the tip, then round its end) or a stepping stone's; negative on one.</summary>
+    internal static double FootingDistance(VolcanoSite site, double dx, double dz)
+    {
+        var nearest = Math.Sqrt(dx * dx + dz * dz) - RingRadius;
+        var (sin, cos) = Math.SinCos(Angle(site));
+        nearest = Math.Min(nearest, ArmDistance(dx * cos + dz * sin, dz * cos - dx * sin));
+        nearest = Math.Min(nearest, ArmDistance(dz * cos - dx * sin, dx * cos + dz * sin));
+        foreach (var (x, z, _) in Stones(site))
+            nearest = Math.Min(nearest, Math.Sqrt((dx - x) * (dx - x) + (dz - z) * (dz - z)) - StoneRadius);
+        return nearest;
+    }
+
+    // The distance from a point (along a full arm line through the center, and across it) to that arm's edge
+    private static double ArmDistance(double along, double across)
+    {
+        var past = Math.Max(0, Math.Abs(along) - Radius);
+        var off = Math.Max(0, Math.Abs(across) - ArmHalfWidth);
+        return past > 0 || off > 0 ? Math.Sqrt(past * past + off * off) : -Math.Min(ArmHalfWidth - Math.Abs(across),
+            Radius - Math.Abs(along));
     }
 
     /// <summary>Whether a cell lies in the center's lava opening (its lava or the cell over it), where the summoning
@@ -116,20 +238,13 @@ internal static class VolcanoArena
         return dx * dx + dz * dz <= (long)OpeningRadius * OpeningRadius;
     }
 
-    // How far out the boss may surface: past the arms' tips, well inside the chamber's wall at the lava's surface
-    private const int PoolRadius = Radius + 6;
+    /// <summary>How far out the boss may surface: past the arms' tips, well inside the chamber's wall at the lava's surface.</summary>
+    internal const int PoolRadius = Radius + 6;
 
     /// <summary>Whether a column (axis-relative) is open lava a body <paramref name="clearance"/> blocks wide can surface
-    /// in: in the pool past the ring, at least that far from the ring and both arms.</summary>
-    internal static bool IsOpenLava(VolcanoSite site, double dx, double dz, double clearance)
-    {
-        var squared = dx * dx + dz * dz;
-        if (squared <= (RingRadius + clearance) * (RingRadius + clearance) || squared > PoolRadius * PoolRadius)
-            return false;
-        var (sin, cos) = Math.SinCos(Angle(site));
-        return Math.Abs(dz * cos - dx * sin) > ArmHalfWidth + clearance
-            && Math.Abs(dx * cos + dz * sin) > ArmHalfWidth + clearance;
-    }
+    /// in: in the pool, at least that far from every footing (<see cref="FootingDistance"/>).</summary>
+    internal static bool IsOpenLava(VolcanoSite site, double dx, double dz, double clearance) =>
+        dx * dx + dz * dz <= PoolRadius * PoolRadius && FootingDistance(site, dx, dz) > clearance;
 
     /// <summary>The cell of the opening's center at the lava's surface: where the boss rises.</summary>
     internal static (int X, int Y, int Z) OpeningCell(VolcanoSite site) => (site.Deep.AxisX, Surface, site.Deep.AxisZ);

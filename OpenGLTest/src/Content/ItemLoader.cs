@@ -186,6 +186,10 @@ internal static class ItemLoader
 
             if (definition.ThrowBlock != null && throwDamage == null)
                 throw new InvalidOperationException($"Item '{path}' sets throwBlock but has no throwDamage.");
+            if (definition.ThrowSize.HasValue && definition.ThrowBlock == null)
+                throw new InvalidOperationException($"Item '{path}' sets throwSize but has no throwBlock.");
+            if (definition.ThrowSize is { } throwSize && !(throwSize >= 0.1f && throwSize <= 4f))
+                throw new InvalidOperationException($"Item '{path}' has throwSize {throwSize}; expected 0.1..4.");
 
             var twoHanded = ParseHands(definition.Hands, path);
             var guard = ParseGuard(definition.Guard, path);
@@ -212,6 +216,7 @@ internal static class ItemLoader
                 TrailColor: trailColor,
                 ThrowAligned: definition.ThrowAligned,
                 ThrowBlockId: ResolveUseTarget(definition.ThrowBlock, "throwBlock", path),
+                ThrowSize: definition.ThrowSize,
                 IngotBlockId: ResolveUseTarget(use?.Ingot, "use.ingot", path),
                 UsePose: usePose,
                 StaffSlots: staff?.Slots ?? 0,

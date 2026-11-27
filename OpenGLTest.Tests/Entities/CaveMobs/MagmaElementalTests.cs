@@ -12,7 +12,8 @@ namespace VoxelEngine.Tests.Entities.CaveMobs;
 
 /// <summary>
 /// The Magma Elemental, the volcano dungeon's boss: it starts down in the lava, where it takes no damage, and rises by
-/// itself; it surfaces now in the platform's center opening, now in open lava clear of the ring and the arms, melting
+/// itself; it surfaces now in the platform's center opening, now in open lava clear of the ring, the arms and the
+/// stepping stones yet within a player's reach of one of them, melting
 /// back down between, its feet always on the lava's surface; its blows catch only what is on their side and in their
 /// reach; a player standing on the ring is struck when it is up at the center; and a client's mirror knows from the
 /// attack count alone whether it is down.
@@ -82,8 +83,13 @@ public sealed class MagmaElementalTests
             var center = spots.Count(s => s.Length() < 0.5f);
             Assert.InRange(center, 1, spots.Count - 1);
             foreach (var spot in spots.Where(s => s.Length() >= 0.5f))
+            {
                 Assert.True(VolcanoArena.IsOpenLava(site, spot.X, spot.Y, MobConfig.MagmaElementalHalfExtent),
                     $"it rose at {spot}, not in open lava clear of the platform");
+                // ...yet near enough some footing (an arm, the ring or a stepping stone) for a player there to strike it
+                Assert.True(VolcanoArena.FootingDistance(site, spot.X, spot.Y) - MobConfig.MagmaElementalHalfExtent
+                    <= MobConfig.MagmaElementalFootingReach + 1f, $"it rose at {spot}, out of every footing's reach");
+            }
         });
 
     [Fact]

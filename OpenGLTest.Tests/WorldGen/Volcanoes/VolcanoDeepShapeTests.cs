@@ -303,6 +303,15 @@ public sealed class VolcanoDeepShapeTests
                     $"no lava under the open chamber at {x},{z}");
                 continue;
             }
+            // A stepping stone is a pillar out of the lava's surface layer up to its standing cell, lava under it
+            if (TryStoneAt(site, dx, dz, out var feet))
+            {
+                for (var y = surface; y < feet; y++)
+                    Assert.Equal(VolcanoCell.Lining, At(site, x, y, z));
+                Assert.Equal(VolcanoCell.Air, At(site, x, feet, z));
+                Assert.Equal(VolcanoCell.Lava, At(site, x, surface - 1, z));
+                continue;
+            }
             // The ledge's last steps come down over the landing arm: those columns carry the ledge too
             if (VolcanoShaft.InRampBand(squared)
                 && Math.Abs(VolcanoShaft.Phase(dx, dz) - VolcanoArena.LandingU(site) % VolcanoShaft.Steps) <= 3) continue;
@@ -324,6 +333,87 @@ public sealed class VolcanoDeepShapeTests
         {
             var r = Math.Sqrt((p.X - site.Deep.AxisX) * (p.X - site.Deep.AxisX) + (p.Z - site.Deep.AxisZ) * (p.Z - site.Deep.AxisZ));
             Assert.InRange(p.S, VolcanoArena.ArmSurface2(r - 3) - 1, VolcanoArena.ArmSurface2(r + 3) + 1);
+        }
+    }
+
+    // Whether an axis-relative column lies on a stepping stone, and the cell a body stands in on it
+    private static bool TryStoneAt(VolcanoSite site, int dx, int dz, out int feet)
+    {
+        const double radius = WorldGenerationConfig.VolcanoArenaStoneRadius;
+        foreach (var (x, z, stoneFeet) in VolcanoArena.Stones(site))
+        {
+            if ((dx - x) * (dx - x) + (dz - z) * (dz - z) > radius * radius) continue;
+            feet = stoneFeet;
+            return true;
+        }
+        feet = 0;
+        return false;
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void EveryStepStoneIsAJumpFromTheArmsWithRoomToStandUnderTheLedge(int which)
+    {
+        var site = which == 0 ? Deep : Offset;
+        Assert.NotEmpty(VolcanoArena.Stones(site));
+        // Every standing column over the pool: the ring, the arms (their surface from the walk) and the stones
+        var reached = new List<(int X, int Z, int Feet)>();
+        var stones = new List<(int X, int Z, int Feet)>();
+        var radius = VolcanoArena.PoolRadius;
+        for (var dx = -radius; dx <= radius; dx++)
+        for (var dz = -radius; dz <= radius; dz++)
+        {
+            if (TryStoneAt(site, dx, dz, out var feet))
+            {
+                stones.Add((dx, dz, feet));
+                // Room to stand and jump: nothing, the ledge included, within a body and a jump over it
+                for (var y = feet; y <= feet + 3; y++)
+                    Assert.Equal(VolcanoCell.Air, At(site, site.Deep.AxisX + dx, y, site.Deep.AxisZ + dz));
+                continue;
+            }
+            var x = site.Deep.AxisX + dx;
+            var z = site.Deep.AxisZ + dz;
+            var near2 = VolcanoArena.ArmSurface2(Math.Sqrt(dx * dx + dz * dz));
+            if (VolcanoShaft.InArena(site, x, (near2 + 1) >> 1, z) && TryStand(site, x, z, near2, out var surface2))
+                reached.Add((dx, dz, (surface2 + 1) >> 1));
+        }
+        // Hop from what is reached to any stone a jump away (under ~2.5 blocks of lava between, at most a block up)
+        var left = new List<(int X, int Z, int Feet)>(stones);
+        for (var hopped = true; hopped && left.Count > 0;)
+        {
+            hopped = false;
+            for (var i = left.Count - 1; i >= 0; i--)
+            {
+                var stone = left[i];
+                if (!reached.Any(r => (r.X - stone.X) * (r.X - stone.X) + (r.Z - stone.Z) * (r.Z - stone.Z) <= 3.6 * 3.6
+                                      && stone.Feet - r.Feet <= 1)) continue;
+                reached.Add(stone);
+                left.RemoveAt(i);
+                hopped = true;
+            }
+        }
+        Assert.True(left.Count == 0, $"stones out of a jump's reach: {string.Join(" ", left)}");
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void FootingDistanceMatchesTheStandingCells(int which)
+    {
+        var site = which == 0 ? Deep : Offset;
+        var radius = VolcanoArena.PoolRadius;
+        for (var dx = -radius; dx <= radius; dx += 3)
+        for (var dz = -radius; dz <= radius; dz += 3)
+        {
+            var x = site.Deep.AxisX + dx;
+            var z = site.Deep.AxisZ + dz;
+            var on = VolcanoShaft.InArena(site, x, (VolcanoArena.ArmSurface2(Math.Sqrt(dx * dx + dz * dz)) + 1) >> 1, z)
+                     || dx * dx + dz * dz <= WorldGenerationConfig.VolcanoArenaRingRadius * WorldGenerationConfig.VolcanoArenaRingRadius;
+            var distance = VolcanoArena.FootingDistance(site, dx, dz);
+            // A column well inside the footing reads as on it, one well off it as off it
+            if (distance < -0.8) Assert.True(on, $"{dx},{dz} reads {distance} but stands on nothing");
+            if (distance > 0.8) Assert.False(on, $"{dx},{dz} reads {distance} but is footing");
         }
     }
 

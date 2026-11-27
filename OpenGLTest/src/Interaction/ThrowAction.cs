@@ -72,7 +72,7 @@ internal sealed class ThrowAction
 
     /// <summary>Rebuilds the projectile list (<c>_projectiles</c>) from the player's throws, the
     /// goblins' stones, the hell casters' fire bolts, the shardlings' crystal shards, the spiders' webs, the scorpions'
-    /// spat venom, the ashcallers' and the Magma Elemental's magma bolts, the skeletons' arrows, the Skeleton Kings'
+    /// spat venom, the ashcallers' and the Magma Elemental's magma bolts and its smash's boulders, the skeletons' arrows, the Skeleton Kings'
     /// bones, the sandworm's spat sand, the venom spitters' globs and the fire wisps' firebolts, with indexed loops so a frame allocates no enumerator. A client's managers fly none of those: it draws its
     /// own throws and the server's projectiles instead (<see cref="Networking.Client.ClientMirror.Projectiles"/>).</summary>
     internal void RefreshProjectiles()
@@ -88,6 +88,7 @@ internal sealed class ThrowAction
             AddProjectiles(_caveMobs.Webs);
             AddProjectiles(_caveMobs.Spits);
             AddProjectiles(_caveMobs.Bolts);
+            AddProjectiles(_caveMobs.Boulders);
         }
         if (_skeletons != null) AddProjectiles(_skeletons.Arrows);
         if (_kings != null) AddProjectiles(_kings.Bones);
