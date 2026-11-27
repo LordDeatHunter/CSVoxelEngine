@@ -76,9 +76,10 @@ public static class BranchPileGenerator
         _ => 150f,
     }) * MathF.PI / 180f;
 
+    // Keyed by position alone, not the seed: a pile's look is cosmetic, and a worldgen-free client draws it the same way
     private static float UnitHash(int x, int z, int salt, int i = 0)
     {
-        var h = SplitMix64.Hash(x, z, WorldGenerationConfig.Seed ^ (salt + i * 0x9E37));
+        var h = SplitMix64.Hash(x, z, salt + i * 0x9E37);
         return (SplitMix64.Mix(h + 0x9E3779B97F4A7C15UL) >> 40) * (1f / (1 << 24));
     }
 }

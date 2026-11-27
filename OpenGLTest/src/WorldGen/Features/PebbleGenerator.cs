@@ -132,7 +132,7 @@ public static class PebbleGenerator
     }
 
     /// <summary>Layout rotation (0-3 quarter turns) so same-count neighbors don't look identical.</summary>
-    public static int VariantAt(int x, int z) => (int)(UnitHash(x, z, VariantSalt) * 4f);
+    public static int VariantAt(int x, int z) => (int)(LayoutHash(x, z, VariantSalt) * 4f);
 
     /// <summary>
     /// Stamps pebbles onto the surface: one block above the heightmap, into air only, and only
@@ -211,11 +211,19 @@ public static class PebbleGenerator
     public static float SizeAt(int x, int z, int i)
     {
         var range = WorldFeatureConfig.PebbleMaxSizeTexels - WorldFeatureConfig.PebbleMinSizeTexels + 1;
-        return (WorldFeatureConfig.PebbleMinSizeTexels + (int)(UnitHash(x, z, SizeSalt, i) * range)) / (float)TexelsPerBlock;
+        return (WorldFeatureConfig.PebbleMinSizeTexels + (int)(LayoutHash(x, z, SizeSalt, i) * range)) / (float)TexelsPerBlock;
     }
 
     /// <summary>Spin of one stone about Y, in radians.</summary>
-    public static float AngleAt(int x, int z, int i) => UnitHash(x, z, AngleSalt, i) * MathF.Tau;
+    public static float AngleAt(int x, int z, int i) => LayoutHash(x, z, AngleSalt, i) * MathF.Tau;
+
+    // A pile's layout (its rotation, each stone's size and spin) is cosmetic and keyed by position alone, not the seed,
+    // so a worldgen-free client draws every pile as the server's would be; what a pile holds stays seed-keyed (UnitHash)
+    private static float LayoutHash(int x, int z, int salt, int i = 0)
+    {
+        var h = SplitMix64.Hash(x, z, salt + i * 0x9E37);
+        return (SplitMix64.Mix(h + 0x9E3779B97F4A7C15UL) >> 40) * (1f / (1 << 24));
+    }
 
     private static float UnitHash(int x, int z, int salt, int i = 0)
     {

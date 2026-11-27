@@ -1,5 +1,6 @@
 using System.Linq;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Content.Shapes;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Saves;
 using VoxelEngine.WorldGen.Features;
@@ -32,6 +33,22 @@ public sealed class WireCellStateTests
             Assert.Equal(PebbleGenerator.CountAt(x, z), total);
             Assert.Equal(PebbleGenerator.ObsidianCountWithState(x, z, 0, max), obsidian);
         }
+    }
+
+    [Fact]
+    public void AnUntouchedSnowCellGoesOutAsItsNaturalDepthWithTheSameCollision()
+    {
+        var snow = ContentRegistry.RequireBlock("snow");
+        for (var x = -400; x < 400; x += 37)
+        for (var z = -400; z < 400; z += 41)
+        {
+            var sent = WireCellState.Resolve(x, 90, z, snow.Id, 0);
+            Assert.Equal(SnowShape.CountWithState(x, 90, z, 0, snow.StackMax), sent);
+            // The explicit depth collides exactly as the server's bare cell does
+            Assert.Equal(BlockType.IsSolidCell(snow.Id, 0), BlockType.IsSolidCell(snow.Id, sent));
+        }
+        // A cell someone stacked travels as it is
+        Assert.Equal(5, WireCellState.Resolve(3, 90, 3, snow.Id, 5));
     }
 
     [Fact]

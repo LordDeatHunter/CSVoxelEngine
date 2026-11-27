@@ -10,8 +10,10 @@ namespace VoxelEngine.Networking.ServerSide;
 /// seed-keyed hashes (<see cref="PebbleGenerator.CountAt"/>, <see cref="PebbleGenerator.ObsidianCountWithState"/>),
 /// which a client cannot compute (it never applies the server's seed), so the server sends such a cell as the explicit
 /// pile it is (<see cref="PebbleGenerator.StateFor"/>): every client then draws, picks up and predicts the same
-/// stones the server counts. The server's own cell keeps its 0. Snow keeps its 0 too: its state byte is also its
-/// collision (<see cref="BlockType.IsSolidCell"/>), which must stay the server's. GL-free; any thread.
+/// stones the server counts. An untouched snow cell (state 0) draws its natural depth from the seed-keyed climate
+/// (<see cref="SnowGenerator.DepthAt"/>), so it goes out as that explicit depth, kept below the stack's solid count so its
+/// collision (<see cref="BlockType.IsSolidCell"/>, false for a bare cell) stays the server's. The server's own cell keeps
+/// its 0. GL-free; any thread.
 /// </summary>
 internal static class WireCellState
 {
@@ -21,6 +23,12 @@ internal static class WireCellState
     {
         if (state != 0 || !NeedsResolve(id)) return state;
         var pile = BlockType.ById[id]!;
+        if (pile.Renderer == BlockRenderer.SnowLayers)
+        {
+            var solidAt = BlockType.StackSolidStateById[id];
+            var cap = solidAt > 1 ? System.Math.Min(pile.StackMax, solidAt - 1) : pile.StackMax;
+            return (byte)System.Math.Clamp(SnowGenerator.DepthAt(x, z, y), 1, System.Math.Max(1, cap));
+        }
         var max = pile.StackMax >= 2 ? pile.StackMax : 3;
         var total = System.Math.Clamp(PebbleGenerator.CountAt(x, z), 1, max);
         var obsidian = pile.HasPileSecondary ? System.Math.Min(PebbleGenerator.ObsidianCountWithState(x, z, 0, max), total) : 0;
@@ -30,7 +38,7 @@ internal static class WireCellState
     /// <summary>
     /// <paramref name="snapshot"/> of the chunk at chunk coordinates (<paramref name="cx"/>, <paramref name="cy"/>,
     /// <paramref name="cz"/>) as it goes out: the same snapshot when no cell needs resolving (most chunks: none of its
-    /// ids is a pebble pile), else one sharing its blocks with every untouched pile's state filled in.
+    /// ids is a pebble pile or snow), else one sharing its blocks with every untouched pile's and snow cell's state filled in.
     /// </summary>
     public static ChunkSnapshot ResolveChunk(ChunkSnapshot snapshot, int cx, int cy, int cz)
     {
@@ -57,5 +65,6 @@ internal static class WireCellState
         return new ChunkSnapshot(storage, state, snapshot.PlayerPlaced);
     }
 
-    private static bool NeedsResolve(ushort id) => BlockType.ById[id] is { Renderer: BlockRenderer.Pebbles };
+    private static bool NeedsResolve(ushort id) =>
+        BlockType.ById[id] is { Renderer: BlockRenderer.Pebbles or BlockRenderer.SnowLayers };
 }

@@ -957,17 +957,15 @@ server's landed); the primed TNT and falling-block mirrors update at the entity
 cadence without interpolation (a falling cube steps at 10 Hz; only the TNT flash animates
 locally) and never physically shove the client's player (`Camera.PushOutOf` runs only in the full
 `Update`); station mirrors update at the entity cadence (10 Hz); a name is only a claim (whoever connects under a
-name online first gets its save file, a later one a numbered copy); and there is no authentication or encryption. From the worldgen-free client: an
-untouched pebble pile's stone count and obsidian (state byte 0, seed-keyed `PebbleGenerator` hashes) travel as
-the explicit pile the server counts (`ServerSide/WireCellState`, applied to every chunk, `BlockChanges` and
-`BlockCorrection` the server sends; the server's own cell keeps its 0), but the pile layout's rotation
-(`PebbleGenerator.VariantAt`) and the snow-layer emitter (`SnowShape.CountWithState` -> `SnowGenerator.DepthAt`,
-which sets the drawn depth of a snow cell, left as 0 on the wire because collision reads the state byte) still read
-seed-keyed worldgen per untouched cell, and since a client no longer applies the server's seed it draws those with
-its own process seed (`WorldSeed.Default`, or the last singleplayer world's), so a pile's rotation and snow depths
-can differ from the server's
-(`ClientWorldgenIsolationTests` picks chunks without them, and `WorldgenReads` does not count
-those reads); and `ServerHello` still carries the seed although no client uses it. From the
+name online first gets its save file, a later one a numbered copy); and there is no authentication or encryption. The worldgen-free client draws
+untouched piles and snow as the server does: a pebble pile's stone count and obsidian (state byte 0, seed-keyed
+`PebbleGenerator` hashes) travel as the explicit pile the server counts and an untouched snow cell as its natural depth
+(`SnowGenerator.DepthAt`, below the stack's solid count, so its collision stays the bare cell's), both through
+`ServerSide/WireCellState`, applied to every chunk, `BlockChanges` and `BlockCorrection` the server sends (the server's
+own cell keeps its 0); a pile's layout (`PebbleGenerator.VariantAt`, `SizeAt`, `AngleAt` and every branch-pile hash) is
+keyed by position alone, not the seed, so `ClientWorldgenIsolationTests` meshes any chunk, piles and snow included, the
+same under a poisoned seed. `ServerHello` carries the seed, which a client uses only to key its map cache
+(`ClientMapCache.PathFor`). From the
 server-owned status and movement:
 a hovering cheater is frozen in place by repeated corrections rather than dropped to the ground;
 collision is judged at a state's endpoint only, so one state may pass through a thin wall within

@@ -42,9 +42,9 @@ public sealed class ClientWorldgenIsolationTests
 
     private static ServerCapture CaptureServer(Target target)
     {
-        // The seed-hashed emitters (pebbles, branch piles, untouched snow) are the one place a mesh
-        // still reads the world seed, so the mesh comparison needs a chunk without them.
-        var (center, top) = StreamedTerrainMeshTests.FindTarget(target, withoutSeedHashedCells: true);
+        // Pebbles, branch piles and untouched snow mesh the same under any seed too: their counts and depths travel
+        // as explicit states and their layouts hash the position alone
+        var (center, top) = StreamedTerrainMeshTests.FindTarget(target);
         var worldgen = StreamedTerrainMeshTests.GenerateNeighborhood(center);
         var mesh = worldgen.Chunks[center].GenerateMeshData(worldgen, greedy: true);
         Assert.NotNull(mesh);
