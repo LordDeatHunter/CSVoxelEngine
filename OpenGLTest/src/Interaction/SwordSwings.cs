@@ -33,6 +33,7 @@ public static class SwordSwings
     {
         SwordSwing.Chop => 1,
         SwordSwing.Heavy => HeavyTargets,
+        SwordSwing.ScytheReap => ScytheConfig.ReapTargets,
         _ => SweepTargets,
     };
 
@@ -50,6 +51,7 @@ public static class SwordSwings
     {
         SwordSwing.Chop => 2f,
         SwordSwing.Heavy => 2.6f,
+        SwordSwing.ScytheReap => ScytheConfig.ReapShoveFactor,
         _ => 1f,
     };
 
@@ -59,6 +61,7 @@ public static class SwordSwings
     {
         SwordSwing.Chop => 1f,
         SwordSwing.Heavy => 1.4f,
+        SwordSwing.ScytheReap => ScytheConfig.ReapHitStopWeight,
         _ => 0.4f,
     };
 

@@ -102,10 +102,10 @@ public static class Mining
         return damage * block.BladeFactor;
     }
 
-    /// <summary>Whether <paramref name="held"/> has an edge: it slices or swings as a sword (daggers, knives, swords) or
-    /// sweeps as a scythe. What a block's <see cref="BlockType.BladeFactor"/> favors.</summary>
-    public static bool IsBlade(Item? held) =>
-        held != null && (held.Attack is AttackPattern.Slice or AttackPattern.Sword || held.Sweep != null);
+    /// <summary>Whether <paramref name="held"/> has an edge it can cut a block with: it slices or swings as a sword
+    /// (daggers, knives, swords). What a block's <see cref="BlockType.BladeFactor"/> favors. (A scythe mines nothing:
+    /// its swing reaps.)</summary>
+    public static bool IsBlade(Item? held) => held is { Attack: AttackPattern.Slice or AttackPattern.Sword };
 
     /// <summary>Damage one punch deals to an enemy; a bare hand deals the baseline.</summary>
     public static float EntityDamage(Item? held) => held?.EntityDamage ?? DefaultEntityDamage;
@@ -159,8 +159,8 @@ public static class Mining
 
     private static bool Refused(BlockType block, Item? held, byte state)
     {
-        // A scythe only cuts what its sweep tag names (grass, ferns, shrubs); it never breaks a solid block
-        if (held?.Sweep is { } sweep) return !ContentRegistry.IsInTag(sweep.Tag, block.Id);
+        // A scythe mines nothing at all: what it cuts, its finished swing reaps (ScytheSweep)
+        if (held?.Sweep != null) return true;
         if (!block.RequiresTool || block.Tools is not { Count: > 0 } tools) return false;
         // Thin tree wood (a baby tree, a twig) is punchable by hand: its thickness lives in the state byte
         if (block.Renderer == BlockRenderer.TreeWood && WoodState.Thickness(state) <= block.HandMaxThickness) return false;

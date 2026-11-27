@@ -2534,6 +2534,58 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ARemoteScytheSwingReapsTheGrassRoundItOnceItIsOverAndEveryClientHearsTheCells()
+    {
+        using var reaper = Connect("Reaper");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(reaper.Server!.Value.Spawn);
+        var grass = ContentRegistry.RequireBlock("tall_grass").Id;
+        var center = new Vector3(arena.X + 1, arena.Y, arena.Z);
+        var planted = new List<Vector3>();
+        for (var dx = -1; dx <= 1; dx++)
+        for (var dz = -1; dz <= 1; dz++)
+        {
+            var cell = center + new Vector3(dx, 0, dz);
+            if (cell == new Vector3(arena.X, arena.Y, arena.Z)) continue;
+            SetCell(cell, grass);
+            planted.Add(cell);
+        }
+        GrantAsSurvival(reaper, ContentRegistry.RequireItem("copper_scythe").Id, 1);
+        var aim = Vector3.Normalize(center + new Vector3(0.5f) - arena.Eye);
+
+        // A harvest nobody swung for is refused
+        var early = SendWorld(reaper, WorldIntent.Reap(arena.Eye, aim, center));
+        Assert.False(AwaitResult(reaper, early), "a harvest without a swing was cut");
+
+        // The sweep lands; its harvest is refused until the swing has played out, and the grass stands meanwhile
+        var sweep = SendWorld(reaper, WorldIntent.AttackWith(arena.Eye, aim, NetAttackKind.ScytheReap));
+        Assert.True(AwaitResult(reaper, sweep), "the sweep was refused");
+        var hasty = SendWorld(reaper, WorldIntent.Reap(arena.Eye, aim, center));
+        Assert.False(AwaitResult(reaper, hasty), "the harvest was cut before the swing was over");
+        Assert.All(planted, cell => Assert.Equal(grass, CellAt(cell).Id));
+
+        // The sweep is spent by the refusal's check only when it passes: swing again and wait the swing out
+        for (var waited = 0.0; waited < PlayerModel.SwordDuration(SwordSwing.ScytheReap) + 0.1; waited += 0.1)
+            Tick(0.1);
+        var done = SendWorld(reaper, WorldIntent.Reap(arena.Eye, aim, center));
+        Assert.True(AwaitResult(reaper, done), "the finished swing's harvest was refused");
+        Assert.All(planted, cell => Assert.Equal(BlockType.Air, CellAt(cell).Id));
+        // The turf under it is not a scythe's to cut
+        Assert.Equal(Dirt, CellAt(center - Vector3.UnitY).Id);
+
+        var inbox = InboxOf(watcher);
+        var sw = Stopwatch.StartNew();
+        bool Heard() => planted.All(cell => inbox.Broadcast.Any(c => (c.X, c.Y, c.Z) == ((int)cell.X, (int)cell.Y, (int)cell.Z) && c.Id == BlockType.Air));
+        while (!Heard() && sw.Elapsed.TotalSeconds < 10)
+            Tick(0.05);
+        Assert.True(Heard(), "the watcher never heard the cut cells");
+
+        // One swing, one harvest
+        var again = SendWorld(reaper, WorldIntent.Reap(arena.Eye, aim, center));
+        Assert.False(AwaitResult(reaper, again), "a second harvest was cut for one swing");
+    }
+
+    [Fact]
     public void AnEggSacARemotePlayerBreaksHatchesSpidersEveryClientSees()
     {
         using var breaker = Connect("Breaker");

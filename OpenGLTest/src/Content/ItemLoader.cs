@@ -141,9 +141,14 @@ internal static class ItemLoader
                 null or "" or "punch" => AttackPattern.Punch,
                 "slice" => AttackPattern.Slice,
                 "sword" => AttackPattern.Sword,
+                "scythe" => AttackPattern.Scythe,
                 _ => throw new InvalidOperationException(
-                    $"Item '{path}' has unknown attack '{definition.Attack}'; expected punch, slice or sword."),
+                    $"Item '{path}' has unknown attack '{definition.Attack}'; expected punch, slice, sword or scythe."),
             };
+            // A scythe is its sweep: the swing cuts it, and nothing else may carry one
+            if ((attack == AttackPattern.Scythe) != (definition.Sweep != null))
+                throw new InvalidOperationException(
+                    $"Item '{path}' needs both attack scythe and a sweep, or neither.");
             var trailColor = ParseTrail(definition.Trail, attack, path);
             var shrapnel = ParseShrapnel(definition.Shrapnel, attack, path);
             var onHit = ParseOnHit(definition.OnHit, attack, path);

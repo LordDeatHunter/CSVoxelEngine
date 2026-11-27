@@ -364,6 +364,15 @@ internal sealed class LeftClickAction
             return;
         }
 
+        // A scythe owns the left click too: its one slow swing, whose harvest is cut when it is over. It never mines.
+        if (held is { Attack: AttackPattern.Scythe })
+        {
+            Camera.NotifyPlayerAction();
+            UpdateScythe(isHolding, player);
+            StopBreaking();
+            return;
+        }
+
         // Switching away from a blade abandons any in-flight combo; its animation still finishes,
         // it just no longer lands a hit.
         ResetCombos();
@@ -722,7 +731,7 @@ internal sealed class LeftClickAction
     /// Whether a wound-up blow (an axe's split swing, a hammer's strike) is in flight. The hotbar selection is locked
     /// meanwhile, so the tool cannot be swapped out mid-swing (the blow would land with another item in hand).
     /// </summary>
-    internal bool IsBlowInFlight => _splitCell != null || _strikeCell != null;
+    internal bool IsBlowInFlight => _splitCell != null || _strikeCell != null || _reap.InFlight;
     private bool _awaitRelease;
 
     private float _stumpCooldown;
@@ -746,8 +755,6 @@ internal sealed class LeftClickAction
             player.Inventory.MarkKnown(mined);
             // Only the mined cell counts, never the torches and pebbles it was holding up
             player.Quests?.OnBroke(mined);
-            // A scythe cuts the grass around it too (the authoritative world only)
-            _world.SweepAfterBreak(player, cell, mined);
         }
         _world.RaiseIntent(WorldIntent.BreakComplete(Camera.Position, _selectedAimDirection, cell));
         // Completed, so the StopBreaking that follows sends no abort
@@ -1057,6 +1064,40 @@ internal sealed class LeftClickAction
         _sliceImpactDone = false;
         _swordCombo.Reset();
         _swordImpactDone = false;
+        _reap.Cancel();
+    }
+
+    // Scythe attack (AttackPattern.Scythe): the one swing in flight
+    private readonly ReapSwing _reap = new();
+
+    /// <summary>
+    /// A scythe's swing (<see cref="ReapSwing"/>, <see cref="SwordSwing.ScytheReap"/>): a press, or the button held
+    /// once the last swing is over, starts the sweep; at its impact the mobs it reaches are struck like a sword's cut;
+    /// and when the whole swing has played out the grass, ferns and webs round the block under the crosshair (else
+    /// ahead of the feet) are reaped (<see cref="World.ReapFor"/>; a client asks the server with a
+    /// <see cref="NetIntentKind.Reap"/> intent). The hotbar is locked meanwhile (<see cref="IsBlowInFlight"/>).
+    /// </summary>
+    private void UpdateScythe(bool isHolding, PlayerContext player)
+    {
+        const SwordSwing swing = SwordSwing.ScytheReap;
+        switch (_reap.Update(isHolding, Player.IsSwordSwinging, Player.SwordProgress))
+        {
+            case ReapStep.Start:
+                Player.StartSword(swing);
+                _world.Sounds.Play(SfxLibrary.SwooshGroup);
+                break;
+            case ReapStep.Strike:
+                LandSwing(player, NetAttacks.OfSword(swing), Combat.SwordDamage(HeldItem(), swing, GearDamage(player.Inventory)),
+                    SwordSwings.MaxTargets(swing), SwordSwings.IsCone(swing),
+                    MobConfig.SlimePunchShoveSpeed * SwordSwings.ShoveFactor(swing), SwordSwings.HitStopWeight(swing));
+                break;
+            case ReapStep.Harvest:
+                var center = ScytheSweep.Center(_hasSelectedBlock ? _selectedBlockPosition : null, player.Eye,
+                    player.ViewDirection);
+                _world.ReapFor(player, center);
+                _world.RaiseIntent(WorldIntent.Reap(player.Eye, player.ViewDirection, center));
+                break;
+        }
     }
 
     /// <summary>

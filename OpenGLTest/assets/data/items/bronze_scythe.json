@@ -1,10 +1,10 @@
 {
-  // Bronze Scythe: breaking grass or a fern with it cuts every grass and fern within 2 columns too
-  // (tags/scythe_harvest.json, Interaction/ScytheSweep). Hafted from its head in recipes/bronze_scythe.json.
+  // Bronze Scythe: one slow sweep that hits like the metal's sword, and when the swing is over cuts every grass, fern and
+  // web within 2 columns of where it was aimed (tags/scythe_harvest.json, Interaction/ScytheSweep). It mines nothing. Hafted from its head in recipes/bronze_scythe.json.
   "name": "Bronze Scythe",
   "texture": "assets/textures/items/bronze_scythe.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
-  "entityDamage": 5,
-  "sweep": { "radius": 2, "tag": "scythe_harvest" },
-  "tool": { "power": 2.5, "hitDelayMs": 225 }
+  "attack": "scythe",
+  "entityDamage": 14,
+  "sweep": { "radius": 2, "tag": "scythe_harvest" }
 }

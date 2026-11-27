@@ -409,6 +409,7 @@ internal sealed class LocalPlayer
             case "chop": Player.StartSword(SwordSwing.Chop); break;
             case "axesplit": Player.StartAxeSplit(); break;
             case "hammerstrike": Player.StartHammerStrike(PlayerModel.SwordDuration(SwordSwing.HammerStrike)); break;
+            case "reap": Player.StartSword(SwordSwing.ScytheReap); break;
             // A dodge's slide pose alone (the body is not carried anywhere)
             case "slideleft": Player.StartDodge(DodgeDirection.Left); break;
             case "slideright": Player.StartDodge(DodgeDirection.Right); break;

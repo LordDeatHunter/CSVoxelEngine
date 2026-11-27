@@ -67,7 +67,10 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   window after a swing in which the next press continues the chain
       SwordSwing.cs            # the three sword swings, in chain order, and the tool swings and the heavy blow outside it
       HeavyCharge.cs           # GL-free tap-versus-hold rule of a blade's charged heavy blow (tap, charge, heavy, early)
-      ScytheSweep.cs           # GL-free scythe sweep rules: whether a break sweeps, the cells around it nearest first
+      ScytheSweep.cs           # GL-free scythe harvest rules: where a swing's harvest is centered, the cells round it nearest first
+      ReapSwing.cs             # GL-free: a scythe's one swing as the left click drives it (start, the strike at its impact, the
+                               #   harvest when it has played out, no second swing meanwhile)
+      ReapStep.cs              # what a ReapSwing asks for on one update: none, start, strike, harvest
       SwordSwings.cs           # GL-free per-swing rules: the chain's successor, power, targets, cone vs
                                #   hemisphere, shove and hit-stop weight
       WholeBlock.cs            # GL-free: the object a world cell belongs to (multiblock anchor, a two-cell block's lower half), for whatever names the block under the crosshair

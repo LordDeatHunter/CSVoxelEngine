@@ -11,7 +11,7 @@ namespace VoxelEngine.Networking.ServerSide;
 /// (<see cref="PlayerModel.SliceDuration"/>: a buffered return swing only starts when the previous
 /// one finished), and a sword swing once the swing before it has played out
 /// (<see cref="PlayerModel.SwordDuration"/> of the previous swing, each of the chain's having its
-/// own length). GL-free.
+/// own length), and a scythe's sweep once per its whole swing. GL-free.
 /// </summary>
 public static class AttackPacing
 {
@@ -20,6 +20,8 @@ public static class AttackPacing
     public static float MinGapSeconds(NetAttackKind previous, NetAttackKind next, Item? held, float speedFactor = 1f)
     {
         if (next == NetAttackKind.Punch) return Mining.PunchGapSeconds(held, 1f, speedFactor);
+        // A scythe's one swing plays out in full before the next
+        if (next == NetAttackKind.ScytheReap) return PlayerModel.SwordDuration(SwordSwing.ScytheReap);
         if (!NetAttacks.IsSword(next)) return Combat.SliceSeconds(held);
         // A heavy blow is charged first, at least its charge time after whatever came before
         if (next == NetAttackKind.SwordHeavy)

@@ -62,7 +62,7 @@ public sealed class SliceTrailSystem
     private void UpdateLocal(double now, PlayerModel local, Item? held, Vector3 eye, float yawDeg, float pitchDeg,
         float backOffset)
     {
-        var swinging = SliceTrail.IsBladeSwing(local) && held is { Attack: AttackPattern.Slice or AttackPattern.Sword };
+        var swinging = SliceTrail.IsBladeSwing(local) && held is { Attack: AttackPattern.Slice or AttackPattern.Sword or AttackPattern.Scythe };
         var blade = Matrix4x4.Identity;
         if (swinging)
         {

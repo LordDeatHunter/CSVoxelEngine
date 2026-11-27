@@ -435,8 +435,11 @@ public static class NetFraming
     /// shot; a bow's draw is sent as <see cref="NetIntentKind.UseCharge"/>; a projectile entry's yaw carries its gravity
     /// share and its health the critical flag (<see cref="NetEntity.NetProjectileCritical"/>).
     /// 108: <see cref="NetEntityKind.Spiderling"/>, the spiderlings an egg sac hatches; an older client would drop the
-    /// unknown kind and never see them.</summary>
-    public const int ProtocolVersion = 108;
+    /// unknown kind and never see them.
+    /// 109: the scythe's swing: <see cref="NetAttackKind.ScytheReap"/> and <see cref="NetPlayerAction.ScytheReap"/> (the
+    /// sweep that strikes) and <see cref="NetIntentKind.Reap"/> (its harvest, asked for when the swing is over); an
+    /// older server would refuse both.</summary>
+    public const int ProtocolVersion = 109;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

@@ -51,6 +51,8 @@ public sealed class WorldIntentRuleTests
             WorldIntent.AttackWith(Eye, direction, NetAttackKind.SwordChop),
             WorldIntent.Hammer(Eye, direction, cell),
             WorldIntent.StumpHit(Eye, direction, cell),
+            WorldIntent.Reap(Eye, direction, cell),
+            WorldIntent.AttackWith(Eye, direction, NetAttackKind.ScytheReap),
             WorldIntent.Waystone(Eye, direction, (-300, -420, 77)),
             WorldIntent.Forge(Eye, direction, cell, 200),
             WorldIntent.BreakAbort(Eye, direction, cell, 3.5f),
@@ -110,9 +112,15 @@ public sealed class WorldIntentRuleTests
             Assert.Equal(NetAttacks.IsSword(kind), NetAttacks.PatternOf(kind) == AttackPattern.Sword);
             // Every kind is a distinct swing to the other clients
             Assert.True(actions.Add(NetAttacks.ActionOf(kind)), $"{kind} shares its action");
-            if (!NetAttacks.IsSword(kind))
+            if (!NetAttacks.IsSwing(kind))
                 Assert.Throws<ArgumentOutOfRangeException>(() => NetAttacks.SwordSwingOf(kind));
         }
+
+        // The scythe's sweep is a swing of its own: no sword makes it, and it names its swing both ways
+        var reap = NetAttacks.OfSword(SwordSwing.ScytheReap);
+        Assert.False(NetAttacks.IsSword(reap));
+        Assert.Equal(AttackPattern.Scythe, NetAttacks.PatternOf(reap));
+        Assert.Equal(SwordSwing.ScytheReap, NetAttacks.SwordSwingOf(reap));
 
         foreach (var swing in SwordSwings.All)
         {

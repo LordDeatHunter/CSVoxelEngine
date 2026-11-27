@@ -123,8 +123,27 @@ internal static class SwordMotion
         LeanWindup = 0.15f, LeanFar = -0.18f, DipDepth = 0.9f,
     };
 
+    // The scythe's reap: one wide mowing sweep. The arm winds far out to the right and a little behind, low, the
+    // body coiled after it and bent over the ground; the strike carries the long blade flat across the front to far
+    // out on the left, the whole body turning through it with the weight kept low; it rests there a beat, and then
+    // the body unwinds slowly, drawing the scythe back to the carry over the second half of the swing. Like an axe a
+    // scythe has one edge, so it takes the axe's blade roll and display lean.
+    private static readonly Shape Reap = new(
+        Duration: ScytheConfig.ReapSeconds, WindupEnd: 0.24f, WindupReach: 0.85f, Impact: 0.33f, StrikeEnd: 0.42f,
+        HoldEnd: 0.5f,
+        Dir: 1,
+        YawWindup: 1.25f, YawFar: 0.95f,
+        ShoulderWindup: 1.1f, ShoulderFar: 1.0f,
+        ElbowWindup: 0.7f, ElbowFar: 0.15f,
+        BodyWindup: 1f, BodyFar: 1f, BodyYaw: 0.45f, TorsoYaw: 0.6f, Roll: 0.12f,
+        LeanWindup: -0.1f, LeanFar: -0.2f, DipDepth: 1.1f, DipHeld: true,
+        PullWindup: new Vector3(0.05f, 0f, 0.03f), PullFar: new Vector3(-0.05f, -0.02f, -0.03f),
+        BladeRoll: 0.8f + MathF.PI, BladeCant: 0.12f, BladeYaw: 0.785f,
+        DisplayYaw: -55f, DisplayRoll: -25f);
+
     private static Shape Of(SwordSwing swing) => swing switch
     {
+        SwordSwing.ScytheReap => Reap,
         SwordSwing.HammerStrike => HammerStrike,
         SwordSwing.BackCut => BackCut,
         SwordSwing.Chop => Chop,

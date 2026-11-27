@@ -910,30 +910,31 @@ public class World
         if (!Edits.BreakBlockFor(player, cell)) return false;
         if (player.Inventory.MarkKnown(id)) FlagInventoryChanged(player);
         player.Quests?.OnBroke(id);
-        SweepAfterBreak(player, cell, id);
         return true;
     }
 
     /// <summary>
-    /// The scythe's area harvest after <paramref name="player"/> broke <paramref name="brokenId"/> at
-    /// <paramref name="cell"/> (<see cref="ScytheSweep"/>): every block of the held item's sweep tag around it breaks
-    /// through the full break path and counts for the player's quests. Nothing on a client (the server sweeps and sends
-    /// the cells) or without a sweeping item in hand. Returns how many it broke.
+    /// The harvest of <paramref name="player"/>'s finished scythe swing round <paramref name="center"/>
+    /// (<see cref="ScytheSweep"/>): every block of the held item's sweep tag within its radius breaks through the full
+    /// break path and counts for the player's quests, the chunks they stood in meshed once for the lot. Nothing on a
+    /// client (the server reaps and sends the cells) or without a sweeping item in hand. Returns how many it cut;
+    /// public for the dedicated server.
     /// </summary>
-    internal int SweepAfterBreak(PlayerContext player, Vector3 cell, ushort brokenId)
+    public int ReapFor(PlayerContext player, Vector3 center)
     {
-        if (_clientMode || player.Inventory.HeldItem is not { Sweep: { } sweep } held
-            || !ScytheSweep.Sweeps(held, brokenId))
-            return 0;
-        var swept = 0;
-        foreach (var around in ScytheSweep.Cells(cell, sweep.Radius))
+        if (_clientMode || player.Inventory.HeldItem is not { Sweep: { } sweep }) return 0;
+        var reaped = 0;
+        using (_chunkManager.BatchRemesh())
         {
-            var id = Edits.BlockIdAt(around);
-            if (!ContentRegistry.IsInTag(sweep.Tag, id) || !Edits.BreakBlockFor(player, around)) continue;
-            player.Quests?.OnBroke(id);
-            swept++;
+            foreach (var cell in ScytheSweep.Cells(center, sweep.Radius))
+            {
+                var id = Edits.BlockIdAt(cell);
+                if (!ContentRegistry.IsInTag(sweep.Tag, id) || !Edits.BreakBlockFor(player, cell)) continue;
+                player.Quests?.OnBroke(id);
+                reaped++;
+            }
         }
-        return swept;
+        return reaped;
     }
 
     /// <summary>Places <paramref name="player"/>'s selected block against a face it can see (see

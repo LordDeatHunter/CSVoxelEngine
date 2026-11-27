@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Quests;
 using VoxelEngine.Entities;
+using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Magic;
 using VoxelEngine.Player;
@@ -115,6 +116,24 @@ public sealed class ServerPlayer : IMobTarget
             return false;
         _lastAttackAt = now;
         _lastAttackKind = kind;
+        // A scythe's sweep owes its harvest once the swing has played out (TryReap)
+        _reapOwed = kind == NetAttackKind.ScytheReap;
+        return true;
+    }
+
+    private bool _reapOwed;
+
+    /// <summary>
+    /// Whether the harvest of this player's last scythe sweep may be cut at <paramref name="now"/>: a sweep landed
+    /// (<see cref="TryAttack"/>), its harvest is not cut yet, and the rest of the swing after its impact has had time
+    /// to play out, less <paramref name="slackSeconds"/> of network jitter. A harvest that may be cut is spent.
+    /// </summary>
+    public bool TryReap(double now, double slackSeconds)
+    {
+        var rest = PlayerModel.SwordDuration(SwordSwing.ScytheReap)
+                   * (1f - PlayerModel.SwordImpactProgress(SwordSwing.ScytheReap));
+        if (!_reapOwed || now - _lastAttackAt + slackSeconds < rest) return false;
+        _reapOwed = false;
         return true;
     }
 
