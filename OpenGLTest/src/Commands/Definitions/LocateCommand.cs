@@ -34,6 +34,11 @@ public static class LocateCommand
                 var (text, link) = Den(c.Self.Feet, c.Source.Host.WorldSource);
                 c.Reply(text, link);
             }))
+            .Then(Cmd.Literal("grove").Executes(c =>
+            {
+                var (text, link) = Grove(c.Self.Feet, c.Source.Host.WorldSource);
+                c.Reply(text, link);
+            }))
             .Then(Cmd.Literal("outpost").Executes(c =>
             {
                 var (text, link) = Outpost(c.Self.Feet, c.Source.Host.WorldSource);
@@ -90,6 +95,21 @@ public static class LocateCommand
             return (string.Create(CultureInfo.InvariantCulture,
                 $"No spider den within {SpiderDenConfig.LocateRings << SpiderDenConfig.CellShift} blocks"), null);
         return Found("Nearest spider den at ", found);
+    }
+
+    /// <summary>
+    /// The answer for a search from <paramref name="feet"/>: the nearest jungle grove within
+    /// <see cref="JungleGroveConfig.LocateRings"/> grove cells (<see cref="StructureLocator.TryFindGrove"/>), its floor's
+    /// coordinates linked to a teleport into the cavern, or a line with no link when none is found; one an imported map
+    /// in <paramref name="source"/> covers is skipped.
+    /// </summary>
+    public static (string Text, ChatLink? Link) Grove(Vector3 feet, IWorldSource? source = null)
+    {
+        if (!StructureLocator.TryFindGrove((int)MathF.Floor(feet.X), (int)MathF.Floor(feet.Z),
+                JungleGroveConfig.LocateRings, out var found, source))
+            return (string.Create(CultureInfo.InvariantCulture,
+                $"No jungle grove within {JungleGroveConfig.LocateRings << JungleGroveConfig.CellShift} blocks"), null);
+        return Found("Nearest jungle grove at ", found);
     }
 
     /// <summary>

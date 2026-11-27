@@ -50,6 +50,10 @@ Older scenario headers and docs quote times for the former 1200 s day (700 "nigh
 - Early waits: at `wait 5` the spawn is still embedded in unloaded terrain, so every `place` misses and shots are black. Wait ~12 s, `teleport` to a known open spot (`[0.5, 5.0, 0.5]`), wait ~2 s, then act.
 - Gravity keeps acting after `teleport` (34 b/s^2). After an airborne teleport keep waits ~0.3 s, or `fly` first (`"op":"fly"`) to hover; hovering also makes the camera immune to mobs. A walking player dropped from a mid-air teleport dies of the fall in survival: add `{"op":"creative"}` (creative without flight: it still falls and lands, but takes no damage) first, and `{"op":"creative","on":false}` before a `mine` that should take real hits.
 - `give {block, count}` selects the hotbar slot so `place` works without scrolling.
+- A `screenshot` right after a `look` or `teleport` underground can show a chunk-shaped hole onto the sky and the far LOD: the
+  Hi-Z occlusion cull still holds the previous view's depth for a frame. Put a `wait` of ~0.5 s between the turn and the shot
+  before reading such a hole as missing terrain (it cost three reruns on the outposts and the jungle grove).
+- Underground with no placed light, `give` a `torch`: a held torch lights the cave, and `place` often cannot reach a floor.
 - `spawn` entity names and `grow` species are checked only when the step runs.
 - Water spots (seed 1337): bay at `[228.5, 10.5, -138.5]` yaw 0 pitch -22; submerged at `[250.5, -3.5, -150.5]`.
 - FPS: measure only after `chunks N/M` stops changing; see the `perf-capture` skill.

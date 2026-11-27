@@ -99,6 +99,8 @@ internal sealed class WorldgenStageTimer
         OceanHabitats,
         /// <summary>CaveDressing.Stamp: scattered webs, vines, loam and ice.</summary>
         CaveDressing,
+        /// <summary>JungleGroves.Stamp: the forested caverns deep under the jungle.</summary>
+        JungleGroves,
         /// <summary>SpiderDenStamp.Stamp: the dens' cavern, cracks and dressing.</summary>
         SpiderDens,
         /// <summary>OutpostStamp.Stamp: the outposts' hall, galleries, bridges and huts.</summary>

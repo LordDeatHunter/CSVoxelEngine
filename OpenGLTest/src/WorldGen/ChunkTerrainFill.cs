@@ -389,6 +389,17 @@ internal static class ChunkTerrainFill
             CaveDressing.Stamp(blocks, column, caves, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.CaveDressing);
 
+        // The jungle groves: forested caverns deep under the jungle, dug and dressed whole after every natural stamp,
+        // so nothing grows over their floor or fills their pond. Dynamic only
+        if (JungleGroveConfig.Enabled && WorldSeed.Profile == WorldGenProfile.Dynamic
+            && Admits(stampGates, JungleGroves.WriteBand(neighborhoodMaxHeight), lowerBoundY))
+        {
+            var state = chunk.StateArray;
+            JungleGroves.Stamp(blocks, ref state, worldX0, lowerBoundY, worldZ0);
+            chunk.StateArray = state;
+        }
+        timer?.Mark(Stage.JungleGroves);
+
         // The spider dens: a webbed cavern and its cracks into the caves around, after the cave palette (the cavern's walls
         // keep their cave's rock) and before the underground ruins, whose sealed rooms keep their walls where they meet one
         if (SpiderDenConfig.Enabled && Admits(stampGates, SpiderDenStamp.WriteBand(neighborhoodMaxHeight), lowerBoundY))

@@ -520,6 +520,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   dressing's clusters
         WarpedOval.cs          # a carved cavern's shell distance (a den, an outpost's hall): an oval warped by the
                                #   value lattice
+        JungleGroves.cs        # the forested caverns deep under the jungle (Dynamic only): sites, the one CellAt rule
+                               #   (floor, pond, plants, vines, overgrown walls), trees per square of columns
+        JungleGroveSite.cs     # one grove: its cell, center, radii, floor row, pond and hash; Holds, InPond
         CaveShape.cs           # the sub-biomes' cave shape: cheese, tunnel and cavern boosts, the worm radius factor
         EyeCaveBiomeProbe.cs   # the cave biome at one player's eye over an IWorldSource, memoized per cell (CB-3;
                                #   singleplayer and the server only)
@@ -614,7 +617,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         RuinPlacement.cs       # the ruins of the four realms on hashed cells, and the realm site rules satellites share
         StructureLocation.cs   # where StructureLocator found a structure: its center and ground floor, the landing beside it,
                                #   the distance
-        StructureLocator.cs    # /locate: the nearest tower (TowerLocateRings), volcano (VolcanoLocateRings), den or outpost from worldgen,
+        StructureLocator.cs    # /locate: the nearest tower (TowerLocateRings), volcano (VolcanoLocateRings), den, outpost or grove from worldgen,
                                #   exact by roll distance, and the landing beside it; main thread, never on a client
         StructureStamper.cs    # writes a template part inside one chunk, clipped at its border and to a y window
         Rooms/                 # the generic room layout (see "Room sets"), namespace VoxelEngine.WorldGen.Structures.Rooms

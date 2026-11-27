@@ -195,7 +195,7 @@ OpenGLTest/
                                #   (/help's)
       Definitions/             # one class per command with its Register: HelpCommand, TeleportCommand (LineTo, the /tp a link
                                #   suggests), GiveCommand, SummonCommand, TimeCommand, GameModeCommand, FlyCommand, KillCommand,
-                               #   LocateCommand (Tower, Volcano, Den, Outpost, BasaltRuin: the linked /locate answers), OperatorCommands (/op and /deop,
+                               #   LocateCommand (Tower, Volcano, Den, Grove, Outpost, BasaltRuin: the linked /locate answers), OperatorCommands (/op and /deop,
                                #   multiplayer-only)
     Config/                    # every tuning constant, one static class per domain (all const or static
                                #   readonly, read concurrently by every thread; namespace VoxelEngine.Config)
@@ -248,6 +248,7 @@ OpenGLTest/
       SpiderConfig.cs          # the giant spider and the broodmother: body, bite, cave and surface spawn chances
       CaveLifeConfig.cs        # the scattered cave dressing: web clusters and cover, vine reach and rates, loam depth,
                                #   accents and plants, ice regions
+      JungleGroveConfig.cs     # the jungle groves: cell and chance, cavern size and depth, pond, plants, vines, trees
       OutpostConfig.cs         # the abandoned outposts: cell and chance, hall size and cover, props, huts, gallery
                                #   length and frames, prop and rope drops
       SpiderDenConfig.cs       # the spider dens: cell and chance, cavern size, cover, warp, cracks, web and bone density

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Structures;
+using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
@@ -118,7 +119,7 @@ public static class OutpostSites
         if (VolcanoSites.IntersectsOwnedBox(x - reach, floorY, z - reach, x + reach, y + (int)MathF.Ceiling(radiusUp),
                 z + reach))
             return null;
-        if (NearDen(x, y, z)) return null;
+        if (NearDen(x, y, z) || NearGrove(x, y, z, reach)) return null;
 
         var rng = new SplitMix64(hash ^ LayoutSalt);
         var huts = BuildHuts(rng, x, floorY, z, radiusX, radiusZ);
@@ -136,6 +137,22 @@ public static class OutpostSites
             if (!SpiderDenSites.TryGetSite(cx, cz, out var den)) continue;
             if (Math.Abs(den.CenterX - x) < clearance && Math.Abs(den.CenterZ - z) < clearance
                                                       && Math.Abs(den.CenterY - y) < clearance)
+                return true;
+        }
+        return false;
+    }
+
+    // Whether a jungle grove's cavern comes within the hall's reach of (x, y, z): the two never share rock
+    private static bool NearGrove(int x, int y, int z, int reach)
+    {
+        const int span = JungleGroveConfig.Reach;
+        var near = span + reach;
+        for (var cx = (x - near) >> JungleGroveConfig.CellShift; cx <= (x + near) >> JungleGroveConfig.CellShift; cx++)
+        for (var cz = (z - near) >> JungleGroveConfig.CellShift; cz <= (z + near) >> JungleGroveConfig.CellShift; cz++)
+        {
+            if (!JungleGroves.TryGetSite(cx, cz, out var grove)) continue;
+            if (Math.Abs(grove.CenterX - x) < near && Math.Abs(grove.CenterZ - z) < near
+                                                  && Math.Abs(grove.CenterY - y) < grove.RadiusUp + reach)
                 return true;
         }
         return false;

@@ -86,6 +86,11 @@ public sealed class StampGateTests
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => RuinPlacement.StampSurface(b, ref s, x, y, z), false),
         new("SpiderDens", Stage.SpiderDens, (_, nb) => SpiderDenStamp.WriteBand(nb),
             (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) => SpiderDenStamp.Stamp(b, ref s, c, x, y, z), false),
+        new("JungleGroves", Stage.JungleGroves, (_, nb) => JungleGroves.WriteBand(nb),
+            (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) =>
+            {
+                if (WorldSeed.Profile == WorldGenProfile.Dynamic) JungleGroves.Stamp(b, ref s, x, y, z);
+            }, false),
         new("Outposts", Stage.Outposts, (_, nb) => OutpostStamp.WriteBand(nb),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) =>
             {

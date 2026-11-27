@@ -110,6 +110,27 @@ public static class StructureLocator
     }
 
     /// <summary>
+    /// The jungle grove nearest column (<paramref name="x"/>, <paramref name="z"/>) among the grove cells within
+    /// <paramref name="maxRings"/> rings of that column's own, or false when none of them holds one (every world but a
+    /// Dynamic one). The location is the cavern's center on its floor; the landing hovers a few cells over it, clear of
+    /// a tree or the pond. A grove an imported map in <paramref name="source"/> covers is skipped.
+    /// </summary>
+    public static bool TryFindGrove(int x, int z, int maxRings, out StructureLocation location, IWorldSource? source = null)
+    {
+        location = default;
+        if (WorldSeed.Profile != WorldGenProfile.Dynamic) return false;
+        if (!Caves.JungleGroves.TryFindNearest(x, z, maxRings, out var site,
+                source == null ? null : s => Covers(source, (int)MathF.Floor(s.CenterX - s.RadiusX), (int)MathF.Floor(s.CenterZ - s.RadiusZ),
+                    (int)MathF.Ceiling(s.CenterX + s.RadiusX), (int)MathF.Ceiling(s.CenterZ + s.RadiusZ))))
+            return false;
+        var dx = (double)site.CenterX - x;
+        var dz = (double)site.CenterZ - z;
+        location = new StructureLocation(site.CenterX, site.FloorY, site.CenterZ, site.CenterX, site.CenterY, site.CenterZ,
+            Math.Sqrt(dx * dx + dz * dz));
+        return true;
+    }
+
+    /// <summary>
     /// The abandoned outpost nearest column (<paramref name="x"/>, <paramref name="z"/>) among the outpost cells within
     /// <paramref name="maxRings"/> rings of that column's own, or false when none of them holds one. The location is
     /// the hall's center on its floor, where the gallery lanes cross and no prop or hut stands. An outpost an imported

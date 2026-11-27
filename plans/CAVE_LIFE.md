@@ -7,8 +7,8 @@ lush) caves under vegetated land, ice regions in the frozen caves, abandoned out
 galleries, light bridges, lanterns with fragile everfuel), open forest caverns deep under jungles, and a more visible hell.
 Shipped: the rope, supports and climbing (docs/agents/player-systems.md "Climbing", content-blocks-items.md "Rope and
 timber supports"), the scattered cave dressing (biomes.md "Cave dressing") and the abandoned outposts
-(layers-and-structures.md "Abandoned outposts") and hell's ember glow (rendering.md "Realm layer fog"). Last updated
-2026-11-27.
+(layers-and-structures.md "Abandoned outposts"), hell's ember glow (rendering.md "Realm layer fog") and the jungle groves
+(biomes.md "Jungle groves"). What is left is follow-up work. Last updated 2026-11-27.
 
 ## In progress
 Nothing.
@@ -17,9 +17,10 @@ Nothing.
 - [ ] **`CL-7` Outpost follow-ups** - P2, M. Worm cracks from the hall into the caves around (a hall in solid rock is
   reached only through its galleries); more hut templates; a loopback `GameServerTests` case that a client sees an outpost's
   lanterns lit. **Hook:** `OutpostSites.Build`, `SpiderDenSites.BuildCracks`, `structures/outpost_*.json`.
-- [ ] **`CL-4` Jungle groves** - P2, M. Wide flat-floored caverns 40-90 blocks under jungle, reported as JungleEcho, with mud and
-  grass floors, ponds, glow ferns, vine curtains and small trees. **Hook:** new `WorldGen/Caves/JungleGroves.cs` after
-  `Stage.JungleShafts`, `HellTrees` as the tree pattern.
+- [ ] **`CL-9` Grove follow-ups** - P2, M. Report a grove's cells as `CaveBiome.JungleEcho` (fog, motes, mobs, chest tier; needs
+  `CaveBiomes.At`/`Fill` and the jungle tube carve to agree, as `CaveEchoVolumes` does for the frozen and desert echoes), and a
+  way in: a worm tunnel or a jungle shaft down to it (today a grove is met only where a cave happens to cut its wall).
+  **Hook:** `JungleGroves.Build`, `CaveEchoVolumes`, `JungleShafts`.
 - [ ] **`CL-8` Hell scenario coordinates** - P3, S. `visual-examples/hell.json` and its siblings still teleport to the old
   hell depth (y -430; hell's top is -601 since the barrier moved), so they film the overworld's deep caves. Re-find their
   spots. **Hook:** `visual-examples/hell*.json`, `HellLayers`.

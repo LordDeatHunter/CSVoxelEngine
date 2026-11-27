@@ -743,6 +743,21 @@ A lake plan's terrain probe skips the pass, like the other cave life. `CaveDress
 `CaveDressingSpotTests` (prints a spot per kind in generated terrain); `visual-examples/cave-dressing.json`
 (`VOXEL_TIME=147`).
 
+**Jungle groves** (`WorldGen/Caves/JungleGroves.cs`, `JungleGroveSite`, tuning `JungleGroveConfig`, Dynamic only, its own
+`Stage.JungleGroves` right after the cave dressing with a `StampGateTests` row): wide, low forested caverns deep under the
+jungle. A 2^`CellShift`-block cell (256) rolls `Chance`, kept where the land over its center and four points round it is
+jungle; the center lies `MinDepth..MaxDepth` under the ground (below `JungleTubeMaxDepth`, so under the tube caves) and the
+cavern is a `WarpedOval` (radius `MinRadius..MaxRadius`, `MinHeight..MaxHeight` over the center) cut flat at its floor row.
+`CellAt` is the one per-cell rule: the open run of a column (floor row to roof) is air with a plant on the floor row (fern,
+tall grass, bush, glow fern) and `jungle_vine` under the roof; under it grass (glow moss now and then; water in the pond, a
+dirt bank beside it) over dirt; the roof over an open column is closed with overgrown stone where a cave had cut it, so
+every vine is held; plain stone within `WallShare` of the shell is `overgrown_stone` with `glow_moss` at `WallGlowRate`.
+The glow moss and glow ferns light it. **Trees** are the hell trees' way: one `jungle_tree` per `TreeCell` square of columns
+(`TreeChance`), rooted on the floor and grown by `TreeGrower` inside its own square of the cavern (`ITreeSpace`), cached per
+square, so a tree is a pure function of the site and never leaves the cavern. A grove is not a `CaveBiome` (no fog, mobs or
+chest tier of its own yet); an outpost keeps clear of one. `/locate grove` (`StructureLocator.TryFindGrove`).
+`JungleGroveTests`; `visual-examples/jungle-grove.json` (`VOXEL_TIME=147`, the grove under the jungle at 4004, 811).
+
 Cave scenery requires solid support: neither glow mushrooms nor stalagmites stand on cave water or lava, and stalactites need solid ceilings. A drip meeting a fluid stops without adding a floating stalagmite. This keeps the new prefilled pond surfaces clear.
 
 PR13 comment319 follow-up: `visual-examples/cave-comment319.json` (`VOXEL_TIME=147`, seed 1337) films floor-level and wide views of real shallow/deep lava pits, two separate irregular desert rooms, and a deep Taiga cave. `CaveRevampSceneTests` locates these fixtures and checks still-pool containment/settling, regeneration, modified snapshot preservation and deep Taiga point/map/material agreement. `CaveShapeTests` checks outline asymmetry/variation, connected slices, ownership walls, negative chunk seams, query order and reseeding. Newly generated terrain changes; modified snapshots and save/wire formats remain unchanged.

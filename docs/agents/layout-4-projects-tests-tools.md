@@ -218,7 +218,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Caves/                     # the cave biomes: point query equals stamp, the map, bands, determinism, safe palettes,
                                #   the cave shape and worm factor, the ore richness, the exclusive ores, and the spot
                                #   finder behind cave-biomes.json, the eye probe (EyeCaveBiomeProbeTests), the cave
-                               #   dressing's rules and its spot finder (CaveDressingTests, CaveDressingSpotTests) (mirrors
+                               #   dressing's rules and its spot finder (CaveDressingTests, CaveDressingSpotTests), the
+                               #   jungle groves (JungleGroveTests) (mirrors
                                #   src/WorldGen/Caves)
     Hell/                      # the hell caverns, biomes, palette and flora (mirrors src/WorldGen/Hell)
     Sky/                       # the solid cloud patches, the cloud sea, the sky islands, the sky biomes and their

@@ -13,20 +13,26 @@
     { "op": "wait", "seconds": 60 },
     { "op": "screenshot", "name": "hall_se", "hideHud": true },
     { "op": "look", "yaw": 135, "pitch": -15 },
+    { "op": "wait", "seconds": 0.5 },
     { "op": "screenshot", "name": "hall_sw", "hideHud": true },
     { "op": "look", "yaw": 225, "pitch": -15 },
+    { "op": "wait", "seconds": 0.5 },
     { "op": "screenshot", "name": "hall_nw", "hideHud": true },
     { "op": "look", "yaw": 315, "pitch": -15 },
+    { "op": "wait", "seconds": 0.5 },
     { "op": "screenshot", "name": "hall_ne", "hideHud": true },
 
     { "op": "teleport", "pos": [-55.5, -80.38, 48.5], "yaw": 0, "pitch": 0 },
     { "op": "wait", "seconds": 1 },
     { "op": "screenshot", "name": "gallery_east", "hideHud": true },
     { "op": "look", "yaw": 90, "pitch": 0 },
+    { "op": "wait", "seconds": 0.5 },
     { "op": "screenshot", "name": "gallery_south", "hideHud": true },
     { "op": "look", "yaw": 180, "pitch": 0 },
+    { "op": "wait", "seconds": 0.5 },
     { "op": "screenshot", "name": "gallery_west", "hideHud": true },
     { "op": "look", "yaw": 270, "pitch": 0 },
+    { "op": "wait", "seconds": 0.5 },
     { "op": "screenshot", "name": "gallery_north", "hideHud": true }
   ]
 }
