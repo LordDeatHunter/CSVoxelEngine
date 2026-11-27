@@ -145,6 +145,9 @@ internal sealed class IntentReplay
             case NetIntentKind.Attack:
                 player.NoteAction(NetAttacks.ActionOf(intent.Attack));
                 break;
+            case NetIntentKind.Shoot:
+                player.NoteAction(intent.Charge > 0f ? NetPlayerAction.BowRelease : NetPlayerAction.BowLowered);
+                break;
         }
         switch (intent.Kind)
         {
@@ -178,6 +181,9 @@ internal sealed class IntentReplay
             }
             case NetIntentKind.Throw:
                 return _state.World.ThrowFor(context, intent.Charge);
+            // A lowered draw shoots nothing and is accepted; a release the bow, the ammo or the charge refuses is not
+            case NetIntentKind.Shoot:
+                return intent.Charge <= 0f || _state.World.Throws.ShootFor(context, intent.Charge, intent.Slot != 0);
             case NetIntentKind.Attack:
                 return AttackFor(player, intent);
             case NetIntentKind.Cast:
@@ -201,8 +207,8 @@ internal sealed class IntentReplay
         }
     }
 
-    // A wind-up the others see only when the hand it names holds an item with a timed use (not a bow, whose draw
-    // ends in a throw); it changes nothing
+    // A wind-up the others see only when the hand it names holds an item with a timed use (a bow's draw holds until its
+    // Shoot intent lets it go); it changes nothing
     private static bool UseChargeFor(ServerPlayer player, in WorldIntent intent)
     {
         var offhand = intent.Slot != 0;
@@ -210,7 +216,7 @@ internal sealed class IntentReplay
         Item? item;
         using (player.Inventory.UseHand(offhand))
             item = player.Inventory.HeldItem;
-        if (item is not { UseSeconds: > 0f } || item.UsePose == UsePose.Bow) return false;
+        if (item is not { UseSeconds: > 0f }) return false;
         player.NoteAction(offhand ? NetPlayerAction.UseChargeOffhand : NetPlayerAction.UseCharge);
         return true;
     }

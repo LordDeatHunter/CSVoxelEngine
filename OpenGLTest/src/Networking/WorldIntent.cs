@@ -79,6 +79,12 @@ public enum NetIntentKind : byte
     /// bringing it down (1): purely cosmetic, the server only shows the others the raised blade; the blow itself comes
     /// as its own <see cref="Attack"/>. Edits no cell (protocol 104).</summary>
     HeavyCharge = 17,
+
+    /// <summary>A bow's draw was let go in the hand <see cref="WorldIntent.Slot"/> names (1 the offhand) at
+    /// <see cref="WorldIntent.Charge"/>: the server shoots that player's bow (<see cref="Interaction.ThrowAction.ShootFor"/>)
+    /// when the charge fires, and shows the others the release either way (0 lowers the draw unshot). Edits no cell
+    /// (protocol 107).</summary>
+    Shoot = 18,
 }
 
 /// <summary>Which left-click attack an <see cref="NetIntentKind.Attack"/> intent carries (see
@@ -123,6 +129,7 @@ public enum NetAttackKind : byte
 /// <item><see cref="NetIntentKind.Dodge"/>: the dodge's direction (<see cref="Dodge"/>).</item>
 /// <item><see cref="NetIntentKind.BreakAbort"/>: the mined cell and the damage dealt to it in all (<see cref="Charge"/>).</item>
 /// <item><see cref="NetIntentKind.UseCharge"/>: the hand (<see cref="Slot"/>, 1 the offhand).</item>
+/// <item><see cref="NetIntentKind.Shoot"/>: the draw's charge, 0..1, and the hand (<see cref="Slot"/>).</item>
 /// </list>
 /// GL-free and content-free.
 /// </summary>
@@ -157,7 +164,8 @@ public readonly record struct WorldIntent(
     /// <summary>Whether the client's prediction of the intent changes its inventory, so the server
     /// answers it with an inventory snapshot.</summary>
     public bool PredictsInventory =>
-        Kind is NetIntentKind.Place or NetIntentKind.Use or NetIntentKind.Throw or NetIntentKind.Forge;
+        Kind is NetIntentKind.Place or NetIntentKind.Use or NetIntentKind.Throw or NetIntentKind.Forge
+            or NetIntentKind.Shoot;
 
     /// <summary>Whether the intent may only be sent at the edit rate
     /// (<see cref="NetworkConfig.NetEditIntentsPerSecond"/>). A cast draws one edit token too, as a
@@ -165,7 +173,8 @@ public readonly record struct WorldIntent(
     public bool IsRateLimited =>
         Kind is NetIntentKind.BreakComplete or NetIntentKind.Place or NetIntentKind.Use or NetIntentKind.Throw
             or NetIntentKind.Cast or NetIntentKind.Hammer or NetIntentKind.Waystone or NetIntentKind.Forge
-            or NetIntentKind.StumpHit or NetIntentKind.SelectMetal or NetIntentKind.UseCharge or NetIntentKind.HeavyCharge;
+            or NetIntentKind.StumpHit or NetIntentKind.SelectMetal or NetIntentKind.UseCharge or NetIntentKind.HeavyCharge
+            or NetIntentKind.Shoot;
 
     public static WorldIntent BreakStart(Vector3 eye, Vector3 direction, Vector3 cell) =>
         new(NetIntentKind.BreakStart, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true);
@@ -193,6 +202,9 @@ public readonly record struct WorldIntent(
 
     public static WorldIntent Throw(Vector3 eye, Vector3 direction, float charge01) =>
         new(NetIntentKind.Throw, eye, direction, Charge: charge01);
+
+    public static WorldIntent Shoot(Vector3 eye, Vector3 direction, float charge01, bool offhand) =>
+        new(NetIntentKind.Shoot, eye, direction, Charge: charge01, Slot: offhand ? 1 : 0);
 
     public static WorldIntent AttackWith(Vector3 eye, Vector3 direction, NetAttackKind attack) =>
         new(NetIntentKind.Attack, eye, direction, Attack: attack);

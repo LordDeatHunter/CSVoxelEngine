@@ -1,6 +1,7 @@
 using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
+using VoxelEngine.Player.Posing;
 
 namespace VoxelEngine.Player;
 
@@ -48,6 +49,9 @@ public static class HeldItemPose
         if (guard != Vector3.Zero)
             held = Turned(held, Pose(hand, type.DisplayMatrix(swing + guard), HeldItemScale, HeldItemGrip), hand,
                 HeldItemGrip, GuardGrip(player, offhand, HeldItemGrip));
+        if (type.Bow is { } bow)
+            held = BowString.FirstPersonDrawn(held, bow, eye, Vector3Utils.FromYawPitch(yawDeg, pitchDeg),
+                BowString.FirstPersonWeight(backOffset, player.Bow.BodyWeight()));
         if (!type.ThrowAligned) return held;
 
         var aim = Vector3Utils.FromYawPitch(yawDeg, pitchDeg);

@@ -111,6 +111,13 @@ public static class PlayerConfig
     public const float ThrowSpeed = 40f;
     public const float ThrowLifetimeSeconds = 5f;
 
+    // --- Bow shots (BowShot) ---
+    // A released draw shoots the bow's ammo. Speed and damage climb from BowMinPower of the bow's own at the
+    // least release to all of it at a full draw, along an ease-in so a half draw is still a weak shot; only a
+    // full draw is critical (a spark trail). An arrow flies longer than a throw, it travels further.
+    public const float BowMinPower = 0.2f;
+    public const float BowArrowLifetimeSeconds = 8f;
+
     // --- Thrown drops: a player's Q-drop or a landed throw waits this long before anyone can
     // collect it, so the thrower does not snap it straight back up. Mined and mob drops keep the
     // short ItemDrop grace. ---

@@ -110,6 +110,9 @@ public sealed class UseTimeTests : IDisposable
             world.Inventory.Select(slot);
         Assert.Equal(bow.Id, world.Inventory.SelectedBlockId);
 
+        // No arrow, no draw
+        Assert.False(world.RightClick.TryBeginUseCharge());
+        Assert.True(world.Inventory.Add(bow.Bow!.AmmoId, 2));
         Assert.True(world.RightClick.TryBeginUseCharge());
         // Far past the seconds a plain use would have completed after
         for (var t = 0f; t < bow.UseSeconds * 3f; t += Dt)
@@ -119,10 +122,11 @@ public sealed class UseTimeTests : IDisposable
         Assert.Equal(1f, world.Player.UseCharge!.Value, 3);
         Assert.Equal(1, world.Inventory.CountFor(bow.Id));
 
-        // Letting go plays the release from the full draw
-        world.RightClick.CancelUseCharge();
+        // Letting go plays the release from the full draw and looses one arrow
+        world.RightClick.ReleaseUseCharge();
         Assert.False(world.RightClick.IsUseCharging);
         Assert.True(world.Player.BowReleaseProgress < 1f);
         Assert.Equal(1f, world.Player.BowReleaseCharge, 3);
+        Assert.Equal(1, world.Inventory.CountFor(bow.Bow.AmmoId));
     }
 }

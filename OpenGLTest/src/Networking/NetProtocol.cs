@@ -430,8 +430,11 @@ public static class NetFraming
     /// 105: a primed TNT's and a falling block's entity entries carry their velocity, which a client's mirror moves on
     /// along between snapshots.
     /// 106: <see cref="Magic.SpellFxKind.Beam"/> (a channeled beam's laser, its size the element's glow); an older client
-    /// would refuse the whole spell effect frame for the unknown kind.</summary>
-    public const int ProtocolVersion = 106;
+    /// would refuse the whole spell effect frame for the unknown kind.
+    /// 107: <see cref="NetIntentKind.Shoot"/> and <see cref="NetPlayerAction.BowRelease"/>/<c>BowLowered</c>, the bow's
+    /// shot; a bow's draw is sent as <see cref="NetIntentKind.UseCharge"/>; a projectile entry's yaw carries its gravity
+    /// share and its health the critical flag (<see cref="NetEntity.NetProjectileCritical"/>).</summary>
+    public const int ProtocolVersion = 107;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

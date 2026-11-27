@@ -189,6 +189,10 @@ public abstract class Item
     /// it too (<see cref="Interaction.ScytheSweep"/>).</summary>
     public SweepProfile? Sweep { get; internal init; }
 
+    /// <summary>A bow's shot and string (JSON <c>bow</c>), or null: releasing its draw shoots its ammo
+    /// (<see cref="Interaction.BowShot"/>).</summary>
+    public BowProfile? Bow { get; internal init; }
+
     /// <summary>Whether a thrown copy stays stuck where it lands (terrain or a mob) rather than becoming a loose drop.</summary>
     public bool ThrowSticks { get; internal init; }
 
@@ -380,6 +384,7 @@ public abstract class Item
         SwingSeconds = spec.SwingSeconds;
         Reach = spec.Reach;
         Sweep = spec.Sweep;
+        Bow = spec.Bow;
         ThrowSticks = spec.ThrowSticks;
         Rarity = spec.Rarity;
     }

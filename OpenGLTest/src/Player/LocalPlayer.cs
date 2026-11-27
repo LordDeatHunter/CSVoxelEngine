@@ -420,6 +420,8 @@ internal sealed class LocalPlayer
             // A bow drawn to full and held, then let go (the world drives the same through RightClickAction)
             case "draw": Player.StartUseCharge(UsePose.Bow); Player.UpdateUseCharge(1f); break;
             case "loose": Player.CancelUseCharge(); break;
+            // Looses the held bow's arrow at a full draw (ammo spent as a release would) and plays the release
+            case "shoot": _world.Throws.ShootFor(LocalContext(), 1f, offhand: false); Player.CancelUseCharge(); break;
             // The staff cast's gesture only (the scenario's cast op fires a real bolt)
             case "cast": CastSwing(); break;
             // Launches the selected throwable at full charge (the model plays its own release separately)

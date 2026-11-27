@@ -1,0 +1,88 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Numerics;
+using VoxelEngine.Content.Blocks;
+using VoxelEngine.Content.Definitions;
+using VoxelEngine.Data;
+using VoxelEngine.Items;
+
+namespace VoxelEngine.Content;
+
+/// <summary>Turns an item's <c>bow</c> object into a <see cref="BowProfile"/>, refusing the item (naming its file) when a
+/// field is missing or out of range. Called by <see cref="ItemLoader"/> once every content id is assigned.</summary>
+internal static class BowParser
+{
+    /// <summary>The string's color when the item names none: a pale cord.</summary>
+    internal static readonly Rgba DefaultStringColor = new(226, 218, 196);
+
+    /// <summary>
+    /// The bow profile of <paramref name="bow"/>, or null when the item has none. A bow needs a <c>bow</c> use pose to
+    /// draw with, an ammo id that resolves, a positive speed and damage and a string whose tips are distinct texels inside
+    /// the sprite at <paramref name="texturePath"/>, whose size the texels are measured against.
+    /// </summary>
+    internal static BowProfile? Parse(ItemDefinition.BowDefinition? bow, UsePose usePose, string texturePath, string path)
+    {
+        if (bow == null) return null;
+        if (usePose != UsePose.Bow)
+            throw new InvalidOperationException($"Item '{path}' has a bow but no use.pose bow to draw it with.");
+        if (string.IsNullOrWhiteSpace(bow.Ammo) || !ContentFiles.TryResolve(bow.Ammo, out var ammo))
+            throw new InvalidOperationException($"Item '{path}' has bow.ammo '{bow.Ammo}', which is not a registered item.");
+        var speed = Positive(bow.Speed, 200f, "bow.speed", path);
+        var damage = Positive(bow.Damage, 1000f, "bow.damage", path);
+        var gravity = bow.Gravity ?? 1f;
+        if (!(gravity >= 0f && gravity <= 2f))
+            throw new InvalidOperationException($"Item '{path}' has bow.gravity {gravity}; expected 0..2.");
+
+        var line = bow.String
+            ?? throw new InvalidOperationException($"Item '{path}' has a bow without a string.");
+        var (width, height) = SpriteSize(texturePath, path);
+        var top = Texel(line.Top, width, height, "bow.string.top", path);
+        var bottom = Texel(line.Bottom, width, height, "bow.string.bottom", path);
+        if (Vector2.DistanceSquared(top, bottom) < 1e-6f)
+            throw new InvalidOperationException($"Item '{path}' has a bow string whose two tips are the same texel.");
+        var thickness = line.Thickness ?? 1f;
+        if (!(thickness > 0f && thickness <= 4f))
+            throw new InvalidOperationException($"Item '{path}' has bow.string.thickness {thickness}; expected above 0 up to 4 texels.");
+        var color = DefaultStringColor;
+        if (line.Color != null)
+        {
+            if (line.Color is not { Length: 3 } rgb || rgb.Any(c => c is < 0 or > 255))
+                throw new InvalidOperationException($"Item '{path}' has a bow.string.color that is not three integers in 0..255.");
+            color = new Rgba((byte)rgb[0], (byte)rgb[1], (byte)rgb[2]);
+        }
+        return new BowProfile(ammo, speed, damage, gravity, top, bottom, thickness / width, color);
+    }
+
+    /// <summary>The sprite-local point (the unit square centered on the origin, image top at +Y, the space
+    /// <c>Primitives.CreateExtrudedSprite</c> builds) of the center of texel (<paramref name="x"/>, <paramref name="y"/>)
+    /// counted from the top-left of a <paramref name="width"/> by <paramref name="height"/> sprite.</summary>
+    internal static Vector2 SpriteLocal(float x, float y, int width, int height) =>
+        new((x + 0.5f) / width - 0.5f, 0.5f - (y + 0.5f) / height);
+
+    private static Vector2 Texel(float[]? texel, int width, int height, string field, string path)
+    {
+        if (texel is not { Length: 2 } xy || !float.IsFinite(xy[0]) || !float.IsFinite(xy[1])
+            || xy[0] < 0f || xy[0] > width - 1 || xy[1] < 0f || xy[1] > height - 1)
+            throw new InvalidOperationException(
+                $"Item '{path}' has {field} that is not an [x, y] texel inside its {width}x{height} sprite.");
+        return SpriteLocal(xy[0], xy[1], width, height);
+    }
+
+    private static float Positive(float? value, float max, string field, string path)
+    {
+        if (value is not { } v || !(v > 0f && v <= max))
+            throw new InvalidOperationException($"Item '{path}' has {field} {value}; expected above 0 up to {max}.");
+        return v;
+    }
+
+    private static (int Width, int Height) SpriteSize(string texturePath, string path)
+    {
+        if (!File.Exists(texturePath))
+            throw new InvalidOperationException($"Item '{path}' has a bow string but its texture '{texturePath}' is missing.");
+        using var stream = File.OpenRead(texturePath);
+        var info = StbImageSharp.ImageInfo.FromStream(stream)
+            ?? throw new InvalidOperationException($"Item '{path}' has a texture '{texturePath}' that is not an image.");
+        return (info.Width, info.Height);
+    }
+}

@@ -4,11 +4,14 @@ using System.Numerics;
 using Silk.NET.OpenGL;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Models;
+using VoxelEngine.Data;
 using VoxelEngine.Graphics;
 using VoxelEngine.Items;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
+using VoxelEngine.Player.Posing;
+using VoxelEngine.UI;
 
 namespace VoxelEngine.Rendering.Actors;
 
@@ -27,6 +30,9 @@ internal sealed class PlayerPasses : IDisposable
     private uint _playerPaletteTex;
     private uint _whiteTex;
     private Dictionary<string, Mesh> _playerMeshes = new();
+
+    // A bow string's rods, one unit cube per string color, stretched per segment (BowString.Segment)
+    private readonly Dictionary<Rgba, Mesh> _stringRods = new();
 
     // Armor shells, built on first use per (part, piece): the part's cuboids grown a little and tinted by the piece
     private readonly Dictionary<(string Part, ushort Piece), Mesh> _armorMeshes = new();
@@ -163,7 +169,8 @@ internal sealed class PlayerPasses : IDisposable
         if (item == null) return;
 
         var model = HeldItemPose.SpriteMatrix(remote.Model, item, remote.Eye, remote.Yaw, remote.Pitch, 0f, offhand);
-        DrawItemSprite(item, 0, model, viewProj, light);
+        if (DrawItemSprite(item, 0, model, viewProj, light) && item.Bow is { } bow)
+            DrawBowString(remote.Model, bow, model, remote.Eye, remote.Yaw, remote.Pitch, 0f, offhand, viewProj, light);
         _owner.BindEntityTextures(false);
     }
 
@@ -268,6 +275,9 @@ internal sealed class PlayerPasses : IDisposable
             var model = HeldItemPose.SpriteMatrix(player, type, camera.Position, camera.PlayerYaw,
                 camera.Pitch, backOffset, offhand);
             if (!DrawItemSprite(type, frame, model, viewProj, light)) return;
+            if (type.Bow is { } bow)
+                DrawBowString(player, bow, model, camera.Position, camera.PlayerYaw, camera.Pitch, backOffset, offhand,
+                    viewProj, light);
             _owner.BindWorldTextures();
             return;
         }
@@ -302,10 +312,56 @@ internal sealed class PlayerPasses : IDisposable
         return true;
     }
 
+    /// <summary>
+    /// Draws a held bow's string (<see cref="BowString"/>) as two lit rods from the limb tips to the nock, which follows
+    /// the other hand's palm by the draw's weight, and while it is drawn the nocked arrow from that nock across the bow
+    /// hand. <paramref name="sprite"/> is the bow's drawn matrix; the pose arguments are the ones it was drawn with.
+    /// Leaves the white texture (or the arrow's) on unit 0.
+    /// </summary>
+    private void DrawBowString(PlayerModel player, BowProfile bow, in Matrix4x4 sprite, Vector3 eye, float yaw,
+        float pitch, float backOffset, bool offhand, in Matrix4x4 viewProj, EntityLightSample light)
+    {
+        var bowHand = offhand ? player.GetOffhandAnchorMatrix(eye, yaw, backOffset, pitch)
+            : player.GetHandAnchorMatrix(eye, yaw, backOffset, pitch);
+        var drawHand = offhand ? player.GetHandAnchorMatrix(eye, yaw, backOffset, pitch)
+            : player.GetOffhandAnchorMatrix(eye, yaw, backOffset, pitch);
+        // In first person the nock is drawn to just before the eye and the arrow rests on the bow's middle, where the
+        // presented bow is (BowString.FirstPersonDrawn), rather than at the palms
+        var aim = Vector3Utils.FromYawPitch(yaw, pitch);
+        var firstPerson = BowString.FirstPersonWeight(backOffset, player.Bow.BodyWeight());
+        var nockAt = Vector3.Lerp(Vector3.Transform(HeldItemPose.HeldItemGrip, drawHand),
+            BowString.FromView(eye, aim, BowString.FirstPersonNockOffset), firstPerson);
+        var arrowRest = Vector3.Lerp(Vector3.Transform(HeldItemPose.HeldItemGrip, bowHand),
+            Vector3.Transform(Vector3.Zero, sprite), firstPerson);
+        var (top, nock, bottom) = BowString.Points(bow, sprite, nockAt, player.Bow.DrawWeight());
+        var thickness = BowString.Thickness(bow, sprite);
+
+        if (!_stringRods.TryGetValue(bow.StringColor, out var rod))
+        {
+            rod = Primitives.CreateCube(_gl, 1f, bow.StringColor);
+            _stringRods[bow.StringColor] = rod;
+        }
+        Units.BindUnit(0, TextureTarget.Texture2DArray, _whiteTex);
+        foreach (var (from, to) in (ReadOnlySpan<(Vector3, Vector3)>)[(top, nock), (nock, bottom)])
+        {
+            var segment = BowString.Segment(from, to, thickness);
+            _owner.SetDrawUniforms(segment, segment * viewProj, 1f, light);
+            rod.Render();
+        }
+
+        if (!player.BowCharge.HasValue || ItemRegistry.TryGet(bow.AmmoId) is not { } ammo) return;
+        var arrow = BowString.NockedArrow(nock, arrowRest, aim,
+            HeldItemPose.HeldItemScale * ammo.DisplayScale);
+        DrawItemSprite(ammo, 0, arrow, viewProj, light);
+    }
+
     /// <summary>Frees the part meshes and the palette texture, in the order the renderer always
     /// freed them.</summary>
     public void Dispose()
     {
+        foreach (var rod in _stringRods.Values)
+            rod.Dispose();
+        _stringRods.Clear();
         foreach (var mesh in _playerMeshes.Values)
             mesh.Dispose();
         _playerMeshes.Clear();

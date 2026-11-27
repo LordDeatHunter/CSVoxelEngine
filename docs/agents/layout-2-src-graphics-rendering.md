@@ -73,11 +73,15 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       WholeBlock.cs            # GL-free: the object a world cell belongs to (multiblock anchor, a two-cell block's lower half), for whatever names the block under the crosshair
       TallBlock.cs             # GL-free two-cell block rules (a door, a waystone): each half's partner cell
                                #   and block, and the lower half every half drops and picks as
-      ThrowAction.cs           # World component: Q drops, the throw charge and release, the projectiles in flight
+      ThrowAction.cs           # World component: Q drops, the throw charge and release, a bow's shot (ShootFor),
+                               #   the projectiles in flight
+      BowShot.cs               # GL-free bow shot rules: drawing needs ammo, the least release, speed and damage by
+                               #   the draw, the critical full draw
     Items/                     # the Item class hierarchy ItemFactory hands out per use action, and the registry
       BlockItem.cs             # the Item every placeable block also is, so hotbar,
                                #   drops and recipes resolve both through ItemRegistry
       SweepProfile.cs          # a scythe's sweep (radius and block tag), from an item's sweep object
+      BowProfile.cs            # a bow's ammo, speed, damage, arrow gravity and string, from an item's bow object
       BucketPickupItem.cs      # scoops a targeted fluid source into the item (empty bucket)
       BucketPlaceItem.cs       # pours a fluid source into the targeted cell (full bucket), becoming the empty item again
       CrucibleInventory.cs     # GL-free helper that adds a crucible and hands back its stack
@@ -463,6 +467,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ArmOverlays.cs         # lays the pose-specific arm frames (jump, swim stroke and float, the guard, punch chamber, cocked throw) over the base frames
         ArmSolver.cs           # the two-bone arm math: hand offset for a shoulder pitch and elbow, and the joints that reach an offset
         BowPose.cs             # a bow's two-handed draw: item arm out, string arm to the cheek, side-on torso, the release snap (UsePose.Bow)
+        BowString.cs           # GL-free bow string: the tips and the nock, the rod segments, the nocked arrow and the
+                               #   first-person presentation of a drawn bow
         CastMotion.cs          # the staff cast's gesture as pure functions of the cast clock: raise, thrust, recoil, return
         DodgeMotion.cs         # the dodge's slide (whole-body lean, legs, arms) as pure functions of the dodge clock
       BladeSwingFrame.cs     # what the right arm, the body and the held blade do on one frame of a blade swing (a slice

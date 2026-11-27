@@ -92,6 +92,33 @@ public sealed class ItemDefinition
     /// within <c>radius</c> columns (1..<see cref="Interaction.ScytheSweep.MaxRadius"/>) and one cell up or down.</summary>
     public SweepDefinition? Sweep { get; set; }
 
+    /// <summary>The <c>bow</c> object (a bow, which needs <c>use.pose</c> <c>bow</c>): the drawn shot and the string. See
+    /// <see cref="Items.BowProfile"/> and <see cref="Content.BowParser"/>.</summary>
+    public BowDefinition? Bow { get; set; }
+
+    /// <summary>The <c>bow</c> object's fields: <c>ammo</c> (the item shot and spent, required), <c>speed</c> (blocks per
+    /// second at a full draw, required), <c>damage</c> (at a full draw, required), <c>gravity</c> (the share of the usual
+    /// pull on the arrow, default 1) and <c>string</c>.</summary>
+    public sealed class BowDefinition
+    {
+        public string? Ammo { get; set; }
+        public float? Speed { get; set; }
+        public float? Damage { get; set; }
+        public float? Gravity { get; set; }
+        public BowStringDefinition? String { get; set; }
+    }
+
+    /// <summary>A bow's string: <c>top</c> and <c>bottom</c>, the limb tips it runs between as <c>[x, y]</c> texels of the
+    /// sprite from its top-left (required), <c>thickness</c> in texels (default 1) and <c>color</c>, three integers in
+    /// 0..255 (default a pale cord).</summary>
+    public sealed class BowStringDefinition
+    {
+        public float[]? Top { get; set; }
+        public float[]? Bottom { get; set; }
+        public float? Thickness { get; set; }
+        public int[]? Color { get; set; }
+    }
+
     /// <summary>The <c>sweep</c> object's fields.</summary>
     public sealed class SweepDefinition
     {

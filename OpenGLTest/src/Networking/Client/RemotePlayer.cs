@@ -136,7 +136,10 @@ public sealed class RemotePlayer
 
     private void PlayAction(NetPlayerAction action)
     {
-        // Any new action ends a wind-up still playing (its use landing shows as the punch that follows)
+        // A bow lowered unshot drops its arms with no release snap
+        if (action == NetPlayerAction.BowLowered) Model.UpdateUseCharge(0f);
+        // Any new action ends a wind-up still playing (its use landing shows as the punch that follows; a bow's
+        // release snaps the drawn string arm back)
         if (action != NetPlayerAction.None && _useSeconds > 0f)
         {
             _useSeconds = 0f;
@@ -186,12 +189,13 @@ public sealed class RemotePlayer
         Model.StartUseCharge(item.UsePose, offhand);
     }
 
-    // Advances a playing wind-up and drops the pose once it has run its length
+    // Advances a playing wind-up and drops the pose once it has run its length; a bow holds at full draw instead,
+    // until its release or lowering comes as an action
     private void AdvanceUseCharge(float dt)
     {
         if (_useSeconds <= 0f) return;
         _useElapsed += dt;
-        if (_useElapsed < _useSeconds)
+        if (_useElapsed < _useSeconds || Model.BowCharge.HasValue)
         {
             Model.UpdateUseCharge(_useElapsed / _useSeconds);
             return;

@@ -44,8 +44,11 @@ internal sealed class ProjectileTrails(FireParticleSystem fire)
         (_tracked, _seen) = (_seen, _tracked);
     }
 
+    // A full-draw bow shot sparks whatever it is; anything else trails what its item names
+    private static readonly FireParticleKind[] CriticalTrail = [FireParticleKind.Spark];
+
     private static IReadOnlyList<FireParticleKind>? TrailOf(ThrownProjectile projectile) =>
-        ItemRegistry.TryGet(projectile.ItemId)?.FlightTrail;
+        projectile.Critical ? CriticalTrail : ItemRegistry.TryGet(projectile.ItemId)?.FlightTrail;
 
     private bool Flies(ThrownProjectile projectile)
     {

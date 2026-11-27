@@ -81,6 +81,7 @@ public static class ItemFactory
         float? SwingSeconds = null,
         float? Reach = null,
         SweepProfile? Sweep = null,
+        BowProfile? Bow = null,
         float? MineDelayMs = null);
 
     /// <summary>

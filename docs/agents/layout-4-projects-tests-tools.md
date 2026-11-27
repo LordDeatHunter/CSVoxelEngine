@@ -115,7 +115,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Graphics/                    # shader defines and the chunk-draw shader guard, cutout mips, tile materials
   Interaction/                 # raycast and targeting, mining, combat and the slice combo,
                                #   placement, support, doors and stairs, multiblocks, the selection
-                               #   outline; its own helper
+                               #   outline, the bow's shot (BowShotTests); its own helper
                                #   SupportTestWorld
   DevStudio/                   # the OpenGLTest.DevStudio project: the timeline, the
                                #   preview states, the display editor and its JSON writer, the quest editor
@@ -151,7 +151,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   (TowerCollapseEffectsTests)
     Heave/                     # the king's slam heave: only exposed ground in the radius, the ripple, the settle, no write
   Player/                      # camera, physics, water phases and swimming, health and fall tracking,
-                               #   the player model, creative, sprint, stamina, the guard, the saved-player restore
+                               #   the player model, creative, sprint, stamina, the guard, the saved-player restore,
+                               #   the bow string's geometry (BowStringTests)
   Quests/                      # the quest log's unlock, progress, obtain-on-gain and save rules; the toast queue
   Rendering/                   # render-pass gates: GPU timing, reflection reuse, shadow cascades, the texture-unit cache,
                                #   the Hi-Z occlusion twins (HizOcclusionTests)

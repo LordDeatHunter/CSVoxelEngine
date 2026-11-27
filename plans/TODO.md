@@ -299,8 +299,8 @@ single-arc player.
   straight at the player), more hostile kinds, and spawners (`M-17`).
 - [ ] **`F-4` · Combat depth** — P2, L.
   Melee landed: punch, the two-phase obsidian-dagger slice (`SliceCombo`), knockback, per-item
-  `entityDamage`, and mobs that hit back. Still open: a **bow + arrows** (animation `V-15`; the `arrow` item, an
-  aligned throwable, and the skeleton's arrows already exist), a throwable
+  `entityDamage`, and mobs that hit back. The bow shoots too (arrows spent and stuck, the draw scaling the shot, a code-drawn
+  string; `docs/agents/content-blocks-items.md` `bow`). Still open: a throwable
   **javelin** (reuses the throw animations, `V-16`), **right-click
   shield/block**, the **fireball** bridging to `P-14`, attack cooldown, and armor (`P-7`).
 - [ ] **`F-5` · Weather & day/night threat** — P1, M.

@@ -44,4 +44,8 @@ public enum NetPlayerAction : byte
     HeavyCharge = 19,
     /// <summary>A raised heavy blow lowered without striking.</summary>
     HeavyChargeLowered = 20,
+    /// <summary>A drawn bow let go with a shot (protocol 107, like the one after it): the string arm snaps back.</summary>
+    BowRelease = 21,
+    /// <summary>A drawn bow lowered without a shot: the arms drop.</summary>
+    BowLowered = 22,
 }

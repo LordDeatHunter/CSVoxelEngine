@@ -318,12 +318,14 @@ internal sealed class RightClickAction
         if (id == 0 || holder.SelectedCount <= 0) return false;
         if (ItemRegistry.TryGet(id) is not { } item || item.UseSeconds <= 0f) return false;
         if (!ItemUse.HasUseTarget(item, World.InteractionReach, player)) return false;
+        // A bow with nothing to shoot never draws
+        if (item.Bow is { } bow && !BowShot.CanDraw(bow, holder, player.IsCreative)) return false;
         IsUseCharging = true;
         _useChargeSeconds = 0f;
         _useItemId = id;
         _useOffhand = holder.OffhandActive;
         Player.StartUseCharge(item.UsePose, holder.OffhandActive);
-        if (_clientMode && item.UsePose != UsePose.Bow)
+        if (_clientMode)
             _world.RaiseIntent(WorldIntent.UseCharge(Camera.Position, Camera.LastAimDirection, _useOffhand));
         return true;
     }
@@ -347,7 +349,7 @@ internal sealed class RightClickAction
         }
 
         _useChargeSeconds += Math.Max(0f, deltaTime);
-        // A drawn bow holds at full draw until the button is let go (CancelUseCharge): its use never runs by itself
+        // A drawn bow holds at full draw until the button is let go (ReleaseUseCharge): its use never runs by itself
         var bow = ItemRegistry.TryGet(_useItemId)?.UsePose == UsePose.Bow;
         if (bow || _useChargeSeconds < seconds)
         {
@@ -363,11 +365,36 @@ internal sealed class RightClickAction
         finally { _forcedHand = null; }
     }
 
-    /// <summary>Cancels a held timed use; the item spends nothing.</summary>
+    /// <summary>Cancels a held timed use; the item spends nothing. A drawn bow is lowered without a shot, which a
+    /// connected client tells its server so the others see the arms drop.</summary>
     internal void CancelUseCharge()
     {
         if (!IsPlaying) return;
+        var wasBow = IsUseCharging && ItemRegistry.TryGet(_useItemId)?.Bow != null;
         IsUseCharging = false;
         Player.CancelUseCharge();
+        if (wasBow && _clientMode)
+            _world.RaiseIntent(WorldIntent.Shoot(Camera.Position, Camera.LastAimDirection, 0f, _useOffhand));
+    }
+
+    /// <summary>
+    /// Lets the button go on a held timed use: a drawn bow shoots at the charge it reached
+    /// (<see cref="ThrowAction.ShootFor"/>, a cosmetic copy on a connected client, which sends the release to its
+    /// server); any other timed use is cancelled as by <see cref="CancelUseCharge"/>.
+    /// </summary>
+    internal void ReleaseUseCharge()
+    {
+        if (!IsPlaying || !IsUseCharging) return;
+        if (ItemRegistry.TryGet(_useItemId) is not { Bow: not null } bow)
+        {
+            CancelUseCharge();
+            return;
+        }
+        var charge01 = MathUtils.Clamp01(_useChargeSeconds / bow.UseSeconds);
+        IsUseCharging = false;
+        Player.CancelUseCharge();
+        var shot = _world.Throws.ShootFor(LocalPlayer.LocalContext(), charge01, _useOffhand);
+        _world.RaiseIntent(WorldIntent.Shoot(Camera.Position, Camera.LastAimDirection, shot ? charge01 : 0f, _useOffhand));
+        if (shot) Camera.NotifyPlayerAction();
     }
 }

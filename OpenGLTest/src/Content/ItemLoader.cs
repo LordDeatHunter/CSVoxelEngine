@@ -197,6 +197,7 @@ internal static class ItemLoader
             var swingSeconds = ParseSwingSeconds(definition.SwingSeconds, attack, path);
             var reach = ParseReach(definition.Reach, attack, path);
             var sweep = ParseSweep(definition.Sweep, path);
+            var bow = BowParser.Parse(definition.Bow, usePose, definition.Texture, path);
 
             types[id] = ItemFactory.Create(name, new ItemFactory.ItemSpec(
                 id, definition.Name ?? name, definition.Texture,
@@ -243,6 +244,7 @@ internal static class ItemLoader
                 SwingSeconds: swingSeconds,
                 Reach: reach,
                 Sweep: sweep,
+                Bow: bow,
                 MineDelayMs: mineDelay));
         }
 

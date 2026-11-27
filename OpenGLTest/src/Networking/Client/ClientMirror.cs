@@ -418,7 +418,10 @@ internal sealed class ClientMirror
                 existing.MirrorSetState(netEntity.Position, netEntity.Velocity);
             else
                 _netProjectiles[netEntity.Id] = new ThrownProjectile(BlockTables.RequireAssigned(netEntity.ItemId),
-                    netEntity.Position, netEntity.Velocity, 0f, 1f);
+                    netEntity.Position, netEntity.Velocity, 0f, 1f, gravityScale: netEntity.Yaw)
+                {
+                    Critical = (netEntity.Health & NetEntity.NetProjectileCritical) != 0,
+                };
         }
 
         _netProjectileRemovals.Clear();

@@ -736,7 +736,7 @@ internal sealed class ClientSession
         if (intent.Kind == NetIntentKind.Waystone)
             Waystones.NoteTripSent(seq, (intent.X, intent.Y, intent.Z));
         // The throw's cosmetic copy, launched just before this intent was raised, goes if the server refuses it
-        if (intent.Kind == NetIntentKind.Throw)
+        if (intent.Kind == NetIntentKind.Throw || intent is { Kind: NetIntentKind.Shoot, Charge: > 0f })
             ActiveWorld?.Throws.TagNewestThrow(seq);
     }
 

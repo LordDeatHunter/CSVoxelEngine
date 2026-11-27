@@ -25,6 +25,14 @@ public sealed class ThrownProjectile
     /// <summary>On a connected client, the sequence id of the <c>Throw</c> intent a cosmetic copy predicted (0 elsewhere):
     /// a refusal of that intent takes the copy out of the air.</summary>
     public int IntentSeq { get; set; }
+
+    /// <summary>Whether a bow shot it at a full draw (<see cref="Interaction.BowShot.Critical"/>): it sheds sparks in
+    /// flight. Sent to clients with the projectile, so theirs spark too.</summary>
+    public bool Critical { get; init; }
+
+    /// <summary>Whether a bow shot it (rather than a hand throwing it): a shot arrow that strikes a mob is spent in the
+    /// wound instead of staying in the body to be picked back up.</summary>
+    public bool Shot { get; init; }
     public Vector3 Position { get; private set; }
     /// <summary>Where the projectile was launched from: a mob it hits is shoved away from here.</summary>
     public Vector3 Origin { get; }
@@ -32,6 +40,9 @@ public sealed class ThrownProjectile
     public float Charge01 { get; }
     private Vector3 _velocity;
     private readonly float _gravityScale;
+
+    /// <summary>The share of <see cref="Gravity"/> that pulls it down; sent to clients so their copies arc alike.</summary>
+    public float GravityScale => _gravityScale;
     private readonly float _lifeSeconds;
     private float _age;
 

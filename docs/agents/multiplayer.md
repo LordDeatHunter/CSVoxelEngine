@@ -955,8 +955,13 @@ return-swing flag and a throw's charge are
 taken from the client (both are paced, neither verified); a timed use (`use.seconds`) is held
 locally and the completed `Use` intent is taken on trust, so a modified client can fire one
 instantly (its start sends a cosmetic `UseCharge` intent, protocol 98, which the server rebroadcasts as
-`NetPlayerAction.UseCharge`/`UseChargeOffhand` when that hand holds a timed-use item other than a bow, and
-`RemotePlayer` holds the use pose for the item's `use.seconds` or until the next action); a third-person placement may land on a
+`NetPlayerAction.UseCharge`/`UseChargeOffhand` when that hand holds a timed-use item, and
+`RemotePlayer` holds the use pose for the item's `use.seconds` or until the next action, a bow at full draw until its
+release); a bow's release is a `Shoot` intent (protocol 107) with the draw's charge and the hand, which the server replays
+through `ThrowAction.ShootFor` (the bow, the ammo and the charge judged there; the charge itself is taken from the client
+like a throw's) and shows the others as `NetPlayerAction.BowRelease` (0 charge: `BowLowered`, the draw put down unshot);
+the client's own arrow is a cosmetic copy dropped on a refusal like a throw's, and every projectile entry carries its
+gravity share in the yaw field and the critical flag in the health field, so the copies arc and spark alike; a third-person placement may land on a
 face other than the one the client predicted (any face of the hit cell turned toward the eye is
 accepted) and is then corrected; a correction covers the 3x3x3 cells around the named cell, so a
 prediction outside it waits for the journal; a name is only a claim (whoever connects under a

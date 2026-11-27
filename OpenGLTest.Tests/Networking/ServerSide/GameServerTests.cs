@@ -2463,6 +2463,45 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ABowShotReachesTheOtherClientsAsACriticalArrowWithItsGravityAndNeedsAnArrow()
+    {
+        using var archer = Connect("Archer");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(archer.Server!.Value.Spawn);
+        var bow = ContentRegistry.RequireItem("bow");
+        GrantAsSurvival(archer, bow.Id, 1);
+
+        // No arrow: the release is refused and nothing flies
+        var refused = SendWorld(archer, WorldIntent.Shoot(arena.Eye, Vector3.UnitY, 1f, offhand: false));
+        Assert.False(AwaitResult(archer, refused), "a bow without arrows shot");
+        Assert.Empty(_world.Projectiles);
+
+        // With one, a full draw straight up flies (critical) and the watcher's snapshot carries it
+        PlayerOf(archer).Inventory.Add(bow.Bow!.AmmoId, 1);
+        var seq = SendWorld(archer, WorldIntent.Shoot(arena.Eye, Vector3.UnitY, 1f, offhand: false));
+        Assert.True(AwaitResult(archer, seq), "the shot was refused");
+        Assert.Equal(0, PlayerOf(archer).Inventory.CountFor(bow.Bow.AmmoId));
+        Tick(0.05);
+        Assert.NotEmpty(_world.Projectiles);
+        var inbox = InboxOf(watcher);
+        NetEntity? carried = null;
+        var sw = Stopwatch.StartNew();
+        while (carried == null && sw.Elapsed.TotalSeconds < 5)
+        {
+            _server.Pump(0.01);
+            Thread.Sleep(5);
+            DrainAll();
+            if (inbox.Entities?.Find(e => e.Kind == NetEntityKind.Projectile) is { Kind: NetEntityKind.Projectile } found)
+                carried = found;
+        }
+
+        Assert.NotNull(carried);
+        Assert.Equal(bow.Bow.AmmoId, carried!.Value.ItemId);
+        Assert.NotEqual(0, carried.Value.Health & NetEntity.NetProjectileCritical);
+        Assert.Equal(bow.Bow.GravityScale, carried.Value.Yaw, 3);
+    }
+
+    [Fact]
     public void AnAbortedChopKeepsTheTrunksDamageForEveryClientAndTheNextBreakCountsOnFromIt()
     {
         using var chopper = Connect("Chopper");

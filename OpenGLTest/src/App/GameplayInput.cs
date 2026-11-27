@@ -479,8 +479,11 @@ internal sealed class GameplayInput
             case false when w.Throws.IsThrowCharging || w.RightClick.IsUseCharging:
             {
                 FrameProfiler.Begin(ProfileSection.UsePlace);
-                if (w.RightClick.IsUseCharging)
+                // Only a button really let go releases (a drawn bow shoots); a menu or chat taking it lowers
+                if (w.RightClick.IsUseCharging && rightDown)
                     w.RightClick.CancelUseCharge();
+                else if (w.RightClick.IsUseCharging)
+                    w.RightClick.ReleaseUseCharge();
                 else
                     w.Throws.ReleaseThrow();
                 placeTimer = 0;

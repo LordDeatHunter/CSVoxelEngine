@@ -1,0 +1,163 @@
+using System;
+using System.Linq;
+using System.Numerics;
+using VoxelEngine.Content.Blocks;
+using VoxelEngine.Content.Definitions;
+using VoxelEngine.Interaction;
+using VoxelEngine.Items;
+using VoxelEngine.Player.Posing;
+using Xunit;
+
+namespace VoxelEngine.Tests.Interaction;
+
+/// <summary>
+/// The bow's shot (<see cref="BowShot"/>, <see cref="ThrowAction.ShootFor"/>): a release that drew too little shoots
+/// nothing, a stronger draw shoots faster and harder and only a full one is critical, a shot spends one arrow (none for
+/// a creative player), a bow with no arrows shoots nothing, and the arrow stays stuck in what it hits.
+/// </summary>
+[Collection("Worldgen seed")]
+public sealed class BowShotTests : IDisposable
+{
+    private SupportTestWorld? _world;
+
+    public BowShotTests()
+    {
+        TestContent.EnsureLoaded();
+        WorldSeed.Apply(WorldSeed.Default);
+    }
+
+    public void Dispose()
+    {
+        _world?.Dispose();
+        try
+        {
+            WorldSeed.Apply(WorldSeed.Default);
+        }
+        catch (InvalidOperationException)
+        {
+        }
+    }
+
+    private static BowProfile Bow => ContentRegistry.RequireItem("bow").Bow!;
+
+    [Fact]
+    public void AReleaseFiresOnlyPastTheLeastDrawAndOnlyAFullDrawIsCritical()
+    {
+        Assert.False(BowShot.Fires(0f));
+        Assert.False(BowShot.Fires(BowPose.MinReleaseCharge));
+        Assert.True(BowShot.Fires(BowPose.MinReleaseCharge + 0.01f));
+        Assert.False(BowShot.Critical(0.99f));
+        Assert.True(BowShot.Critical(1f));
+    }
+
+    [Fact]
+    public void AStrongerDrawShootsFasterAndHarderUpToTheBowsOwn()
+    {
+        var bow = Bow;
+        var previousSpeed = 0f;
+        var previousDamage = 0f;
+        for (var charge = 0.1f; charge <= 1f; charge += 0.1f)
+        {
+            var speed = BowShot.Velocity(bow, -Vector3.UnitZ, charge).Length();
+            var damage = BowShot.Damage(bow, charge);
+            Assert.True(speed > previousSpeed && damage >= previousDamage, $"charge {charge}");
+            (previousSpeed, previousDamage) = (speed, damage);
+        }
+        Assert.Equal(bow.Speed, BowShot.Velocity(bow, -Vector3.UnitZ, 1f).Length(), 3);
+        Assert.Equal(bow.Damage, BowShot.Damage(bow, 1f), 3);
+    }
+
+    // A plateau with a stone wall a few blocks east of the player, who holds a bow facing it
+    private (int WallX, ushort Arrow) Range(int arrows)
+    {
+        _world = new SupportTestWorld();
+        var top = _world.Top;
+        _world.Load(8, top, 8);
+        _world.Load(16, top, 8);
+        const int wallX = 13;
+        for (var y = top + 1; y <= top + 4; y++)
+        for (var z = 6; z <= 10; z++)
+            _world.Set(wallX, y, z, _world.Stone);
+        var inventory = _world.Player.Inventory;
+        var bow = ContentRegistry.RequireItem("bow").Id;
+        Assert.True(inventory.Add(bow));
+        for (var slot = 0; slot < VoxelEngine.UI.InventoryPanel.Inventory.SlotCount && inventory.SelectedBlockId != bow; slot++)
+            inventory.Select(slot);
+        Assert.Equal(bow, inventory.SelectedBlockId);
+        if (arrows > 0) Assert.True(inventory.Add(Bow.AmmoId, arrows));
+        _world.Player.Aim(_world.Player.Context.Eye, Vector3.UnitX);
+        return (wallX, Bow.AmmoId);
+    }
+
+    private void FlyAll()
+    {
+        for (var i = 0; i < 200; i++)
+        {
+            _world!.World.Throws.UpdateThrown(0.02f);
+            _world.World.Throws.RefreshProjectiles();
+            if (_world.World.Projectiles.Count == 0) return;
+        }
+        Assert.Fail("the arrow never came to rest");
+    }
+
+    [Fact]
+    public void AShotSpendsOneArrowAndStaysStuckInTheWallItHits()
+    {
+        var (wallX, arrow) = Range(3);
+        var context = _world!.Player.Context;
+        Assert.True(BowShot.CanDraw(Bow, context.Inventory, creative: false));
+
+        Assert.True(_world.World.Throws.ShootFor(context, 1f, offhand: false));
+        Assert.Equal(2, context.Inventory.CountFor(arrow));
+        _world.World.Throws.RefreshProjectiles();
+        Assert.True(_world.World.Projectiles.Single().Critical);
+
+        FlyAll();
+        var stuck = _world.World.Drops.Single(d => d.BlockId == arrow);
+        Assert.True(stuck.IsStuck);
+        Assert.InRange(stuck.Position.X, wallX - 1.5f, wallX + 0.5f);
+    }
+
+    [Fact]
+    public void ABowWithoutArrowsOrAReleaseTooEarlyShootsNothing()
+    {
+        Range(0);
+        var context = _world!.Player.Context;
+        Assert.False(BowShot.CanDraw(Bow, context.Inventory, creative: false));
+        Assert.False(_world.World.Throws.ShootFor(context, 1f, offhand: false));
+
+        Assert.True(context.Inventory.Add(Bow.AmmoId, 1));
+        Assert.False(_world.World.Throws.ShootFor(context, BowPose.MinReleaseCharge, offhand: false));
+        Assert.Equal(1, context.Inventory.CountFor(Bow.AmmoId));
+        _world.World.Throws.RefreshProjectiles();
+        Assert.Empty(_world.World.Projectiles);
+    }
+
+    [Fact]
+    public void ACreativePlayerShootsWithoutArrows()
+    {
+        Range(0);
+        var context = _world!.Player.Context;
+        context.IsCreative = true;
+        Assert.True(BowShot.CanDraw(Bow, context.Inventory, creative: true));
+        Assert.True(_world.World.Throws.ShootFor(context, 0.5f, offhand: false));
+        _world.World.Throws.RefreshProjectiles();
+        Assert.False(_world.World.Projectiles.Single().Critical);
+    }
+
+    [Fact]
+    public void ABowNeedsTheBowPoseAndAStringInsideItsSprite()
+    {
+        var texture = ContentRegistry.RequireItem("bow").TexturePath;
+        ItemDefinition.BowDefinition Definition(float[] top) => new()
+        {
+            Ammo = "item/flint_arrow", Speed = 30, Damage = 5,
+            String = new ItemDefinition.BowStringDefinition { Top = top, Bottom = [2, 28] },
+        };
+
+        Assert.NotNull(BowParser.Parse(Definition([28, 2]), UsePose.Bow, texture, "test"));
+        Assert.Throws<InvalidOperationException>(() => BowParser.Parse(Definition([28, 2]), UsePose.Raise, texture, "test"));
+        Assert.Throws<InvalidOperationException>(() => BowParser.Parse(Definition([999, 2]), UsePose.Bow, texture, "test"));
+        Assert.Throws<InvalidOperationException>(() => BowParser.Parse(Definition([2, 28]), UsePose.Bow, texture, "test"));
+    }
+}

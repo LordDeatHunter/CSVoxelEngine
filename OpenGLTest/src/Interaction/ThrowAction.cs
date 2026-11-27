@@ -131,6 +131,34 @@ internal sealed class ThrowAction
     }
 
     /// <summary>
+    /// Shoots <paramref name="player"/>'s bow drawn to <paramref name="charge01"/> from the player's eye along its view:
+    /// the bow in the main hand (the offhand when <paramref name="offhand"/>) spends one of its ammo, unless the player
+    /// is creative, and the arrow flies at the speed and damage the draw gives (<see cref="BowShot"/>). False, spending
+    /// nothing, when that hand holds no bow, the release drew too little to fire or there is no ammo. On a connected
+    /// client the arrow is the cosmetic copy of the server's (<see cref="TagNewestThrow"/>).
+    /// </summary>
+    internal bool ShootFor(PlayerContext player, float charge01, bool offhand)
+    {
+        if (!IsPlaying) return false;
+        var inventory = player.Inventory;
+        if (offhand && !inventory.OffhandUsable) return false;
+        Item? held;
+        using (inventory.UseHand(offhand))
+            held = inventory.HeldItem;
+        if (held?.Bow is not { } bow || !BowShot.Fires(charge01)) return false;
+        if (!player.IsCreative && inventory.Remove(bow.AmmoId, 1) != 1) return false;
+        var forward = player.ViewDirection;
+        _thrown.Add(new ThrownProjectile(bow.AmmoId, player.Eye + forward * 0.6f, BowShot.Velocity(bow, forward, charge01),
+            BowShot.Damage(bow, charge01), 1f, bow.GravityScale, PlayerConfig.BowArrowLifetimeSeconds)
+        {
+            ThrowerId = player.PlayerId,
+            Critical = BowShot.Critical(charge01),
+            Shot = true,
+        });
+        return true;
+    }
+
+    /// <summary>
     /// Throws the selected slot onto the ground in front of the player: one unit, or the whole
     /// stack when <paramref name="wholeStack"/> is set. Works for blocks and pure items alike;
     /// does nothing when the slot is empty. Each unit spawns its own drop, so a thrown stack
@@ -340,10 +368,10 @@ internal sealed class ThrowAction
     }
 
     // A sticking throw that struck a mob: it stays in the body until the mob dies, and falls at once when the
-    // throw itself killed it. Anything else is spent on the hit, as before.
+    // throw itself killed it. Anything else, and an arrow a bow shot, is spent on the hit.
     private void LeaveInMob(ThrownProjectile projectile, Mob hit)
     {
-        if (!Sticks(projectile)) return;
+        if (!Sticks(projectile) || projectile.Shot) return;
         if (hit.IsDead)
             _dropManager.SpawnAt(projectile.ItemId, projectile.Position, pickupDelaySeconds: PlayerConfig.ThrownPickupDelaySeconds);
         else
