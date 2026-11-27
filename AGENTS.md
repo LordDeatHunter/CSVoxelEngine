@@ -86,6 +86,11 @@ Cross-references inside the docs such as `see "Chunk drawing" below` name a sect
 - **Shader and GL-free twin changes** go together: use the `shader-sync` skill.
 - **Authoritative simulation**: singleplayer and the server tick; a client only mirrors and predicts and never writes a cell.
   A wire change bumps `NetFraming.ProtocolVersion`.
+- **Every new feature is multiplayer compatible.** Whatever a feature changes or shows (cells, entities, effects,
+  animations, UI state, sounds) must reach every client from the server and look the same there as in singleplayer:
+  run it on the authoritative side, put what a client needs on the wire (or derive it from what is already there), and
+  add a loopback `GameServerTests`/`NetworkEntitySyncTests` case. Do not ship a feature with a new "known gap" in
+  `multiplayer.md` (see "Multiple players and chat").
 - **Tuning constants** live in `src/Config/` classes; animation curves in `MathUtils`.
 - **Release builds only** (SDK 10 / C# 14, see above). The working tree is **CRLF**: use the `crlf-safe-edit` skill for any
   scripted or bulk edit.
