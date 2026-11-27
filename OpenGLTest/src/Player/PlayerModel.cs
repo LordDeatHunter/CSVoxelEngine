@@ -141,6 +141,9 @@ public class PlayerModel
     // Smoothed 0..1 flight amount (flying in Update) and the smoothed flight speed in blocks/s
     private float _flightBlend;
     private float _flightSpeed;
+    // Smoothed 0..1 climb amount (climbing in Update) and the hand-over-hand phase, which the climb speed advances
+    private float _climbBlend;
+    private float _climbPhase;
     // Smoothed 0..1 surface-float amount (floating in Update), at most the swim amount
     private float _floatBlend;
     // Seconds since the last swim stroke began; the stroke is over (the arms rest in front) once it
@@ -415,6 +418,13 @@ public class PlayerModel
     /// </summary>
     public float FloatBlend => MathF.Min(_floatBlend, _swimBlend);
 
+    /// <summary>Smoothed 0..1 climb amount: eases in while <c>climbing</c> in <see cref="Update"/> (a body on a rope).</summary>
+    public float ClimbBlend => _climbBlend;
+
+    /// <summary>The hand-over-hand phase of the climb in radians, advanced by the climb speed, so the hands hold
+    /// still on a body that hangs.</summary>
+    public float ClimbPhase => _climbPhase;
+
     /// <summary>
     /// How far through the current swim stroke the arms are, 0 at the thrust out to the sides and 1
     /// once they have crept back to the front (also while no stroke is under way).
@@ -516,15 +526,18 @@ public class PlayerModel
     /// (<see cref="WaterPhase.Float"/>): the upright surface-float pose eases in over the swim pose,
     /// except while a stroke is under way. <paramref name="flying"/> is creative flight, whose pose
     /// (the legs trailing, the lean) follows <paramref name="flightSpeed"/>, the body's whole speed in
-    /// blocks/s.
+    /// blocks/s. <paramref name="climbing"/> is a body on a rope (callers pass it grounded, so no air pose): the
+    /// arms go up the rope hand over hand at <paramref name="verticalVelocity"/>.
     /// </summary>
     public void Update(float deltaTime, float horizontalSpeed, bool sprinting = false, bool grounded = true,
         float verticalVelocity = 0f, bool sneaking = false, bool swimming = false,
         float swimForward = 0f, float swimSide = 0f, bool floating = false,
-        bool flying = false, float flightSpeed = 0f)
+        bool flying = false, float flightSpeed = 0f, bool climbing = false)
     {
         if (deltaTime <= 0f) return;
         _time += deltaTime;
+        _climbBlend = MathUtils.Damp(_climbBlend, climbing ? 1f : 0f, PlayerConfig.ClimbBlendRate, deltaTime);
+        if (climbing) _climbPhase += verticalVelocity * PlayerConfig.ClimbReachPerBlock * deltaTime;
 
         // A landing hits the dip spring in proportion to the fall speed the frame before.
         var airborne = !grounded;

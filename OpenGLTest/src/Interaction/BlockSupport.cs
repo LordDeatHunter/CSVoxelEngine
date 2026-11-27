@@ -44,12 +44,34 @@ public static class BlockSupport
     public static bool IsHeldUpBy(ushort blockId, byte state, Vector3 cell, Vector3 holder) =>
         TryGetSupportCell(blockId, state, cell, out var support) && support == holder;
 
+    /// <summary>
+    /// Where a placement of <paramref name="blockId"/> aimed at the cell <paramref name="hit"/> lands when that cell
+    /// holds the same chaining block (<see cref="BlockType.HangsFromItself"/>, a rope against a rope): the first cell
+    /// under the chain's lowest, at most <see cref="MaxChainCells"/> down. False for every other pairing, which places
+    /// against the hit face as usual.
+    /// </summary>
+    public static bool TryChainEnd(ushort blockId, Vector3 hit, ChunkManager chunks, out Vector3 end)
+    {
+        end = hit;
+        if (BlockType.ById[blockId] is not { HangsFromItself: true }) return false;
+        int x = (int)hit.X, y = (int)hit.Y, z = (int)hit.Z;
+        if (chunks.GetBlockGlobal(x, y, z) != blockId) return false;
+        for (var i = 0; i < MaxChainCells && chunks.GetBlockGlobal(x, y - 1, z) == blockId; i++) y--;
+        end = new Vector3(x, y - 1, z);
+        return true;
+    }
+
+    /// <summary>How far down a chain <see cref="TryChainEnd"/> follows.</summary>
+    public const int MaxChainCells = 128;
+
     /// <summary>Whether the block <paramref name="holderId"/> (with state <paramref name="holderState"/>) may hold up a
     /// newly placed support-fragile <paramref name="blockId"/>: any solid block, or only a full block face for a
     /// <see cref="BlockType.SupportFullFace"/> block (a torch).</summary>
     public static bool CanHold(ushort blockId, ushort holderId, byte holderState) =>
         BlockType.ById[blockId] is { SupportBlockId: not 0 } named
             ? holderId == named.SupportBlockId
+            : holderId == blockId && BlockType.ById[blockId] is { HangsFromItself: true }
+            ? true
             : BlockType.ById[blockId] is { SupportFullFace: true }
             ? BlockType.HoldsFullFace(holderId, holderState)
             : BlockType.IsSolid(holderId);

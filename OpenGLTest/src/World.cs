@@ -1214,7 +1214,7 @@ public class World
         LocalPlayer.UpdatePlayerModel(deltaTime, _chunkManager);
 
         foreach (var remotePlayer in _remotePlayers)
-            remotePlayer.Update(deltaTime);
+            remotePlayer.Update(deltaTime, _chunkManager);
         UpdateSliceTrails();
 
         // The purely cosmetic systems a client's own edits still feed (mining debris, leaf bursts
@@ -1472,7 +1472,7 @@ public class World
         Feedback?.Update((float)deltaTime);
         // Remote player poses ease toward the last broadcast and drive their own walk cycles.
         for (var i = 0; i < _remotePlayers.Count; i++)
-            _remotePlayers[i].Update(deltaTime);
+            _remotePlayers[i].Update(deltaTime, _chunkManager);
         UpdateSliceTrails();
         FrameProfiler.End(ProfileSection.Entities);
 

@@ -331,6 +331,26 @@ internal static class BlockFieldRules
         return new GroundTraits(movementSpeed, friction, pebbleWeight, footstepDust, contactDamage, fallSpeed);
     }
 
+    /// <summary>The block's <c>hangsFromItself</c> flag: only a block hanging from the cell above can chain downward.</summary>
+    internal static bool ParseHangsFromItself(BlockDefinition definition, bool supportAbove, string path)
+    {
+        if (definition.HangsFromItself != true) return false;
+        if (!supportAbove)
+            throw new InvalidOperationException(
+                $"Block '{path}' sets hangsFromItself without support \"above\": only a hanging block chains downward.");
+        return true;
+    }
+
+    /// <summary>The block's <c>climbable</c> flag: only a block the body can be inside (not solid, not a fluid) is climbed.</summary>
+    internal static bool ParseClimbable(BlockDefinition definition, bool solid, bool fluid, string path)
+    {
+        if (definition.Climbable != true) return false;
+        if (solid || fluid)
+            throw new InvalidOperationException(
+                $"Block '{path}' is climbable but solid or a fluid: a body climbs only a block it can be inside.");
+        return true;
+    }
+
     /// <summary>
     /// The <c>softLanding</c> and <c>sink</c> flags. A sink layer is cut off the top of a plain
     /// full-cell collider, so it is refused on anything that collides by another shape or not at

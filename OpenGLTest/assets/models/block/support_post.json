@@ -1,0 +1,19 @@
+{
+  // A timber post: one 8 px square box the full height of the cell, so stacked posts read as one prop.
+  // The block's hitbox is this box.
+  "textures": { "particle": "#side" },
+  "elements": [
+    {
+      "from": [4, 0, 4],
+      "to": [12, 16, 12],
+      "faces": {
+        "down": { "texture": "#end", "cullface": "down" },
+        "up": { "texture": "#end", "cullface": "up" },
+        "north": { "texture": "#side" },
+        "south": { "texture": "#side" },
+        "west": { "texture": "#side" },
+        "east": { "texture": "#side" }
+      }
+    }
+  ]
+}

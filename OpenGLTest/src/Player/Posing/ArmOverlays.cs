@@ -3,7 +3,7 @@ using System.Numerics;
 
 namespace VoxelEngine.Player.Posing;
 
-/// <summary>Lays the pose-specific arm frames (jump, swim stroke and float, dodge slide, punch chamber, cocked throw) over the base arm frames.</summary>
+/// <summary>Lays the pose-specific arm frames (jump, swim stroke and float, rope climb, dodge slide, punch chamber, cocked throw) over the base arm frames.</summary>
 internal sealed class ArmOverlays
 {
     private readonly PlayerModel _model;
@@ -42,6 +42,14 @@ internal sealed class ArmOverlays
     private const float ThrowArmBehind = 0.4f;
     private const float ThrowForearmTilt = 0.3f;
     private const float ThrowForearmUp = 1.45f;
+
+    // Climbing a rope: the upper arms raised forward and turned in toward the strand, the forearms folded up to it;
+    // one hand reaches up as the other pulls down
+    private const float ClimbArmRoll = 0.1f;
+    private const float ClimbArmFlex = 1.9f;
+    private const float ClimbArmYaw = 0.35f;
+    private const float ClimbForearmFlex = 0.9f;
+    private const float ClimbReachFlex = 0.4f;
 
     // The guard: a shield arm swung up in front of the chest, the forearm folded across it so the shield covers the
     // body; a sword arm brought forward before the right of the chest, the forearm level, so the blade (turned by the
@@ -98,6 +106,15 @@ internal sealed class ArmOverlays
                 LimbFrames.Blend(ref upper, LimbFrames.UpperFrame(side, SwimPose.FloatArmRoll, SwimPose.FloatArmFlex + scullFlex, SwimPose.FloatScullYaw * scull), floatW);
                 LimbFrames.Blend(ref fore, LimbFrames.ForeFrame(side, SwimPose.FloatForearmFlex, 0f), floatW);
             }
+        }
+
+        // Climbing a rope: both arms up in front of the face, one hand reaching over the other as the body moves
+        var climb = _model.ClimbBlend;
+        if (climb > 0.001f)
+        {
+            var reach = MathF.Sin(_model.ClimbPhase + (right ? 0f : MathF.PI));
+            LimbFrames.Blend(ref upper, LimbFrames.UpperFrame(side, ClimbArmRoll, ClimbArmFlex + reach * ClimbReachFlex, ClimbArmYaw), climb);
+            LimbFrames.Blend(ref fore, LimbFrames.ForeFrame(side, ClimbForearmFlex - reach * ClimbReachFlex, 0f), climb);
         }
 
         // A dodge's slide: one hand down at the ground, the other arm out for balance (or swept back)

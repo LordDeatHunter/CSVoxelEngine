@@ -1,0 +1,7 @@
+{
+  "result": "block/rope",
+  "count": 2,
+  "ingredients": [
+    { "item": "item/vine", "count": 3 }
+  ]
+}

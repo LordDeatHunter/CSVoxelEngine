@@ -82,6 +82,8 @@ public sealed record BlockType
     // How fast the player moves through each block while inside it; 0 is a solid collider.
     internal static float[] MovementSpeedById = new float[256];
     internal static float[] FallSpeedById = new float[256];
+    // Blocks a player body climbs instead of falling through (a rope)
+    internal static bool[] ClimbableById = new bool[256];
     internal static float[] FrictionById = new float[256];
 
     // Natural pebble scatter density multiplier of each block as an exposed surface: 0 means
@@ -567,6 +569,11 @@ public sealed record BlockType
     /// (<see cref="Interaction.Combat.SwingCells"/>).</summary>
     public bool CutBySwings { get; init; }
 
+    /// <summary>Whether a player body overlapping the block climbs it (the block's <c>climbable</c>, a rope): gravity lets
+    /// go, Space climbs and crouch descends (<see cref="Player.PlayerPhysics"/>), and a fall it catches is forgotten.
+    /// See <see cref="IsClimbable"/>.</summary>
+    public bool Climbable { get; init; }
+
     /// <summary>Whether <paramref name="blockId"/> is a flame water puts out (<see cref="Douses"/>).</summary>
     public static bool IsDoused(ushort blockId) => ById[blockId]?.Douses == true;
 
@@ -582,6 +589,11 @@ public sealed record BlockType
     /// <summary>Whether a <see cref="NeedsSupport"/> block hangs from the cell above it (a lantern
     /// under a ceiling) instead of standing on the cell below; see <see cref="BlockSupport"/>.</summary>
     public bool SupportAbove { get; init; }
+
+    /// <summary>Whether a <see cref="SupportAbove"/> block is also held by its own kind above it (the block's
+    /// <c>hangsFromItself</c>, a rope), so it chains downward; see <see cref="BlockSupport.CanHold"/> and
+    /// <see cref="BlockSupport.ChainEnd"/>.</summary>
+    public bool HangsFromItself { get; init; }
 
     /// <summary>Whether the state byte's low two bits are a horizontal facing (a wall torch):
     /// the mesher draws <see cref="RotatedModels"/> and the shape resolvers read
@@ -821,6 +833,10 @@ public sealed record BlockType
     /// <summary>The fastest a player body overlapping the block falls (a cobweb), or 0 when it holds no fall.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static float FallSpeedOf(ushort blockId) => FallSpeedById[blockId];
+
+    /// <summary>Whether a player body overlapping the block climbs it (a rope).</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool IsClimbable(ushort blockId) => ClimbableById[blockId];
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static float FrictionOf(ushort blockId) => FrictionById[blockId];
 

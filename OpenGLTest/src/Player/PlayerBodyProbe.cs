@@ -134,6 +134,38 @@ public static class PlayerBodyProbe
         return cap;
     }
 
+    /// <summary>
+    /// Whether the body hangs on something it can climb: its box overlaps the middle of a climbable cell (a rope's
+    /// strand, <see cref="PlayerConfig.ClimbGrabHalfWidth"/> either side of the cell's center), so brushing the
+    /// cell's edge grabs nothing. The local physics climbs on it and both fall trackers forget a fall it catches.
+    /// </summary>
+    public static bool OnClimbable(Vector3 eye, ChunkManager chunks)
+    {
+        var feet = eye.Y - Camera.EyeHeight;
+        var min = new Vector3(eye.X - PlayerPhysics.PlayerRadius, feet, eye.Z - PlayerPhysics.PlayerRadius);
+        var max = new Vector3(eye.X + PlayerPhysics.PlayerRadius, feet + PlayerPhysics.PlayerHeight,
+            eye.Z + PlayerPhysics.PlayerRadius);
+        VoxelCoords.CellRange(min, max, out var minX, out var minY, out var minZ, out var maxX, out var maxY, out var maxZ);
+        const float grab = PlayerConfig.ClimbGrabHalfWidth;
+        for (var x = minX; x <= maxX; x++)
+        {
+            if (max.X <= x + 0.5f - grab || min.X >= x + 0.5f + grab) continue;
+            for (var z = minZ; z <= maxZ; z++)
+            {
+                if (max.Z <= z + 0.5f - grab || min.Z >= z + 0.5f + grab) continue;
+                for (var y = minY; y <= maxY; y++)
+                    if (BlockType.IsClimbable(chunks.GetBlockGlobal(x, y, z)))
+                        return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Whether what the body is in holds its fall, so a fall tracker forgets the drop so far: a block with a
+    /// fall speed (<see cref="FallCap"/>, a cobweb) or one it climbs (<see cref="OnClimbable"/>, a rope).</summary>
+    public static bool HoldsFall(Vector3 eye, ChunkManager chunks) =>
+        FallCap(eye, chunks) > 0f || OnClimbable(eye, chunks);
+
     // The block columns the body's footprint covers
     private static void FootprintCells(Vector3 eye, out int minX, out int minZ, out int maxX, out int maxZ)
     {

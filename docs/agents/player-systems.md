@@ -111,6 +111,16 @@ Space strokes up as before. The server needs nothing new: a body resting at the 
 `PlayerBodyProbe.InWater`, so the hover rule never trips (`MovementRulesTests` feeds it the client's own
 simulated float and stroke hop).
 
+**Climbing.** A body whose box overlaps the middle of a `climbable` cell (`PlayerBodyProbe.OnClimbable`: the strand,
+`PlayerConfig.ClimbGrabHalfWidth` either side of the cell's center) and is off the ground, or holds Space, is held by it:
+`PlayerPhysics` drops gravity, Space climbs and crouch descends at `PlayerConfig.ClimbSpeed`, neither hangs still, and the
+air jump is ready again (`PlayerPhysics.IsClimbing`, `Camera.IsClimbing`). Walking off the strand lets go. Both fall
+trackers forget the fall a rope catches, like a cobweb's (`PlayerBodyProbe.HoldsFall`, read by `LocalPlayer` and the
+server's `ServerPlayer.ObserveAcceptedState`). The model raises its arms up the rope hand over hand
+(`PlayerModel.Update`'s `climbing`, `ArmOverlays`; DevStudio mode `climb`). The player flags byte is full, so a remote
+player's climb is derived on each client from the mirrored cells: an airborne remote body in a strand climbs
+(`RemotePlayer.Update(dt, chunks)`). `RopeTests`, `RemotePlayerAnimationTests`.
+
 **Drowning.** With the eye under water (`PlayerBodyProbe.EyeInFluid`, the one eye rule the physics, the
 shoulder camera and the server share; lava never counts) the player's air (`Breath`, owned by `PlayerHealth`,
 `PlayerConfig.AirSeconds` 15) drains; out of the water it refills at `AirRefillPerSecond`, and at zero a

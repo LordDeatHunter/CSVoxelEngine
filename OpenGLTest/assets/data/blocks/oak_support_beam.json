@@ -1,0 +1,16 @@
+{
+  // A timber beam: an 8 px beam through the top half of its cell, laid along the placing player's look (the
+  // state byte holds the facing; the model and the hitbox are authored along Z and turned to X). Abandoned
+  // outposts run them under their roofs from post to post; four from two oak logs
+  // (recipes/oak_support_beam.json). The body collides with the beam only, so it is walked under.
+  "name": "Oak Support Beam",
+  "model": { "parent": "block/support_beam", "textures": { "side": "oak_log_side", "end": "oak_log_top" } },
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "hardness": 8,
+  "sfx": "hit_wood",
+  "flammable": true,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.25, 0.5, 0], "max": [0.75, 1, 1] }
+}

@@ -1,0 +1,13 @@
+{
+  // A timber prop: an 8 px post the full height of its cell, stacked from a floor to the roof it holds up.
+  // Abandoned outposts stand them through their halls and galleries; four from two oak logs
+  // (recipes/oak_support_post.json). The body collides with the post only.
+  "name": "Oak Support Post",
+  "model": { "parent": "block/support_post", "textures": { "side": "oak_log_side", "end": "oak_log_top" } },
+  "hardness": 8,
+  "sfx": "hit_wood",
+  "flammable": true,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.25, 0, 0.25], "max": [0.75, 1, 0.75] }
+}

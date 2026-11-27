@@ -1,0 +1,46 @@
+{
+  // A rope, its climb and the timber supports. Run from OpenGLTest/ with VOXEL_TIME=147
+  // VOXEL_SCRIPT=visual-examples/rope-climb.json. A stone block is set in the air over the spawn with a
+  // twelve-cell rope under it, a post-and-beam frame beside it; the player hangs on the rope, climbs it
+  // (Space) and is filmed from the shoulder camera at rest and mid-climb.
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [4.5, 62.5, 0.5], "yaw": 180, "pitch": -10 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "setblock", "pos": [0, 70, 0], "block": "stone" },
+    { "op": "setblock", "pos": [0, 69, 0], "block": "rope" },
+    { "op": "setblock", "pos": [0, 68, 0], "block": "rope" },
+    { "op": "setblock", "pos": [0, 67, 0], "block": "rope" },
+    { "op": "setblock", "pos": [0, 66, 0], "block": "rope" },
+    { "op": "setblock", "pos": [0, 65, 0], "block": "rope" },
+    { "op": "setblock", "pos": [0, 64, 0], "block": "rope" },
+    { "op": "setblock", "pos": [0, 63, 0], "block": "rope" },
+    { "op": "setblock", "pos": [0, 62, 0], "block": "rope" },
+    { "op": "setblock", "pos": [0, 61, 0], "block": "rope" },
+    { "op": "setblock", "pos": [0, 60, 0], "block": "rope" },
+    { "op": "setblock", "pos": [0, 59, 0], "block": "rope" },
+    { "op": "setblock", "pos": [0, 58, 0], "block": "rope" },
+    { "op": "setblock", "pos": [0, 60, 2], "block": "stone" },
+    { "op": "setblock", "pos": [0, 61, 2], "block": "oak_support_post" },
+    { "op": "setblock", "pos": [0, 62, 2], "block": "oak_support_post" },
+    { "op": "setblock", "pos": [0, 63, 2], "block": "oak_support_post" },
+    { "op": "setblock", "pos": [0, 63, 3], "block": "oak_support_beam" },
+    { "op": "setblock", "pos": [0, 63, 4], "block": "oak_support_beam" },
+    { "op": "setblock", "pos": [0, 63, 5], "block": "oak_support_post" },
+    { "op": "setblock", "pos": [0, 62, 5], "block": "oak_support_post" },
+    { "op": "setblock", "pos": [0, 61, 5], "block": "oak_support_post" },
+    { "op": "setblock", "pos": [0, 60, 5], "block": "stone" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "rope-and-supports", "hideHud": true },
+    { "op": "fly", "on": false },
+    { "op": "view", "mode": "shoulder" },
+    { "op": "teleport", "pos": [0.5, 62.62, 0.5], "yaw": 180, "pitch": -5 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "hanging", "hideHud": true },
+    { "op": "walk", "keys": ["Space"], "seconds": 1.2 },
+    { "op": "screenshot", "name": "climbing", "hideHud": true },
+    { "op": "walk", "keys": ["ControlLeft"], "seconds": 2.5 },
+    { "op": "screenshot", "name": "descended", "hideHud": true }
+  ]
+}

@@ -287,6 +287,30 @@ public sealed class RemotePlayerAnimationTests
     }
 
     [Fact]
+    public void AnAirborneRemoteBodyInARopesStrandClimbsInsteadOfFalling()
+    {
+        // No flag bit carries the climb: the mirrored cells do
+        var manager = new ChunkManager(null!);
+        var chunk = new Chunk(null!, Vector3.Zero, generateBlockData: false) { IsBlockDataReady = true };
+        var rope = ContentRegistry.RequireBlock("rope").Id;
+        for (var y = 0; y < Chunk.Size; y++)
+            chunk.SetBlockRaw(8, y, 8, rope, 0);
+        manager.Chunks[Vector3.Zero] = chunk;
+
+        var remote = NewRemote();
+        remote.SetTarget(new Vector3(8.5f, 10f, 8.5f), -90f, 0f, NetPlayerFlags.Airborne);
+        for (var i = 0; i < 60; i++) remote.Update(Dt, manager);
+        Assert.True(remote.Model.ClimbBlend > 0.9f);
+        Assert.True(remote.Model.AirBlend < 0.05f);
+
+        // Off the strand the same flag is a fall
+        remote.SetTarget(new Vector3(3.5f, 10f, 8.5f), -90f, 0f, NetPlayerFlags.Airborne);
+        for (var i = 0; i < 60; i++) remote.Update(Dt, manager);
+        Assert.True(remote.Model.ClimbBlend < 0.05f);
+        Assert.True(remote.Model.AirBlend > 0.9f);
+    }
+
+    [Fact]
     public void ARemotePlayerRunsWhenTheFlagSaysSprintAndTheyMove()
     {
         var remote = NewRemote();

@@ -225,6 +225,15 @@ public sealed class BlockDefinition
     /// cobweb or bursts an egg sac. Omitted is false.</summary>
     public bool? CutBySwings { get; set; }
 
+    /// <summary>Whether a player body overlapping this block climbs it instead of falling (a rope): Space climbs,
+    /// crouch descends, and the body hangs still otherwise. Only on a non-solid block. Omitted is false.</summary>
+    public bool? Climbable { get; set; }
+
+    /// <summary>Whether a hanging block (<c>support: "above"</c>) is also held by its own kind above it, so it
+    /// chains downward (a rope): placing one against another of its kind adds a cell under the chain's lowest.
+    /// Only with <c>needsSupport</c> and <c>support: "above"</c>. Omitted is false.</summary>
+    public bool? HangsFromItself { get; set; }
+
     /// <summary>
     /// Which neighbor holds a <see cref="NeedsSupport"/> block up: <c>"below"</c> (the default: a
     /// flower, a floor torch), <c>"above"</c> (a hanging lantern: the cell over it, so it is placed

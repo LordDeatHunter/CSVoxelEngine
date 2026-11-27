@@ -34,6 +34,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public const string SwimIdle = "swim idle";
     public const string Surface = "surface";
     public const string Fly = "fly";
+    public const string Climb = "climb";
     public const string Punch = "punch";
     public const string HeavyPunch = "heavy punch";
     public const string Slice = "slice";
@@ -63,7 +64,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     /// <summary>Every mode, in the order the debugger lists them.</summary>
     public static readonly IReadOnlyList<string> AllModes =
     [
-        Idle, Walk, Run, Sneak, Jump, SprintJump, Land, Swim, SwimIdle, Surface, Fly,
+        Idle, Walk, Run, Sneak, Jump, SprintJump, Land, Swim, SwimIdle, Surface, Fly, Climb,
         Punch, HeavyPunch, Slice, SliceBack, Cut, BackCut, Chop, Axe, AxeSplit, Hammer, Throw, Use, Bow, Cast, Hurt, Equip, Death,
         Guard, ShieldGuard, Heavy, SlideLeft, SlideRight, SlideBack, SlideBackLeft, SlideBackRight,
     ];
@@ -154,12 +155,14 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public SliceTrailSampler? TrailSampler { get; set; }
 
     /// <summary>True for the poses with no start or end (idle, walk, run, sneak, swim): a clock wraps them.</summary>
-    public bool IsContinuous => Mode is Idle or Walk or Run or Sneak or Swim or SwimIdle or Surface or Fly or Guard or ShieldGuard;
+    public bool IsContinuous => Mode is Idle or Walk or Run or Sneak or Swim or SwimIdle or Surface or Fly or Climb or Guard or ShieldGuard;
 
     /// <summary>Seconds one play of the active mode lasts (a cycle for a continuous pose).</summary>
     public float Duration => Mode switch
     {
         Walk or Run or Sneak or Idle or SwimIdle => 2f,
+        // One hand-over-hand cycle up a rope at the climb speed
+        Climb => MathF.Tau / (PlayerConfig.ClimbReachPerBlock * PlayerConfig.ClimbSpeed),
         // About two slow sculls of the surface float
         Surface => 3f,
         // One slow ramp from hovering up to the full-speed trail and back
@@ -298,6 +301,10 @@ public sealed class PlayerPreviewState : IPreviewDriver
                 break;
             case Fly:
                 Flying(deltaTime);
+                break;
+            case Climb:
+                // Going up a rope, exactly as the world feeds it: supported, at the climb speed
+                _model.Update(deltaTime, 0f, grounded: true, verticalVelocity: PlayerConfig.ClimbSpeed, climbing: true);
                 break;
             case Land:
                 Landing(deltaTime);

@@ -101,6 +101,10 @@ internal sealed class PlayerPhysics
     // The damage view shake; Camera feeds it through AddShake and Update ticks it once a frame.
     internal ViewShake Shake { get; } = new();
 
+    /// <summary>Whether the last <see cref="Update"/> held the body on something it climbs (a rope) instead of
+    /// letting it fall.</summary>
+    public bool IsClimbing { get; private set; }
+
     private float _verticalVelocity;
     // Averaged flow of the fluid cells the body is in, refreshed by UpdateWaterState
     private Vector3 _waterFlow;
@@ -346,6 +350,7 @@ internal sealed class PlayerPhysics
         Shake.Update(deltaTime);
 
         var frameMovement = new Vector3(_horizontalVelocity.X * deltaTime, 0f, _horizontalVelocity.Y * deltaTime);
+        IsClimbing = false;
 
         // Mob knockback rides the walk like the water flow below: a decaying horizontal shove that
         // the same axis moves still stop against a wall. Flight clears it (it cannot be hit).
@@ -405,6 +410,17 @@ internal sealed class PlayerPhysics
                         PlayerConfig.FloatSettleRate, deltaTime);
             }
 
+            frameMovement.Y = _verticalVelocity * deltaTime;
+        }
+        else if (!dodging && PlayerBodyProbe.OnClimbable(camera.Position, chunkManager)
+                 && (spaceDown || !camera.IsGrounded))
+        {
+            // On a rope gravity lets go: Space climbs, crouch descends, neither hangs still. A body standing at the
+            // rope's foot stays on the ordinary ground path until it starts up. The air jump is ready again
+            var climb = (spaceDown ? 1f : 0f) - (keyboard.IsKeyPressed(Key.ControlLeft) ? 1f : 0f);
+            _verticalVelocity = climb * PlayerConfig.ClimbSpeed;
+            _airJumpReady = true;
+            IsClimbing = true;
             frameMovement.Y = _verticalVelocity * deltaTime;
         }
         else

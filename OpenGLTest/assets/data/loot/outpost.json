@@ -1,0 +1,31 @@
+{
+  // An abandoned cave outpost's hut: a prospector's leftovers. Rope and torches, coal and the ore they dug, a
+  // bandage or some arrows, and now and then a tool or a piece of uncommon gear.
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "block/rope", "count": { "min": 3, "max": 8 } } ] },
+    {
+      "rolls": { "min": 2, "max": 4 },
+      "entries": [
+        { "item": "block/torch", "weight": 4, "count": { "min": 2, "max": 6 } },
+        { "item": "item/coal", "weight": 4, "count": { "min": 2, "max": 6 } },
+        { "item": "item/malachite_ore", "weight": 3, "count": { "min": 1, "max": 4 } },
+        { "item": "item/cassiterite_ore", "weight": 3, "count": { "min": 1, "max": 4 } },
+        { "item": "item/hematite_ore", "weight": 2, "count": { "min": 1, "max": 3 } },
+        { "item": "item/copper_ingot", "weight": 2, "count": { "min": 1, "max": 3 } },
+        { "item": "item/bandage", "weight": 2, "count": { "min": 1, "max": 2 } },
+        { "item": "item/flint_arrow", "weight": 2, "count": { "min": 4, "max": 8 } },
+        { "item": "block/oak_support_post", "weight": 2, "count": { "min": 2, "max": 6 } }
+      ]
+    },
+    {
+      "chance": 0.3,
+      "rolls": 1,
+      "entries": [
+        { "item": "item/copper_pickaxe", "weight": 3 },
+        { "item": "item/bronze_pickaxe", "weight": 1 },
+        { "item": "item/miners_belt", "weight": 2, "rarity": { "min": "uncommon", "max": "rare" } },
+        { "item": "item/bone_charm", "weight": 1, "rarity": { "min": "uncommon", "max": "rare" } }
+      ]
+    }
+  ]
+}

@@ -118,7 +118,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Interaction/                 # raycast and targeting, mining, combat and the slice combo,
                                #   placement, support, doors and stairs, multiblocks, the selection
                                #   outline, the bow's shot (BowShotTests), the cobweb and its blade and fall flags
-                               #   (CobwebTests), a blade's on-hit effects (OnHitEffectsTests); its own helper
+                               #   (CobwebTests), the rope's climb, chain and flags (RopeTests), a blade's on-hit
+                               #   effects (OnHitEffectsTests); its own helper
                                #   SupportTestWorld
   DevStudio/                   # the OpenGLTest.DevStudio project: the timeline, the
                                #   preview states, the display editor and its JSON writer, the quest editor
@@ -298,6 +299,7 @@ tools/                                # asset generators: models, animation clip
   generate-brood-item-sprites.py      # deterministic placeholder sprites: broodmother fang, royal silk, brood dagger and the
                                       #   webshot bow (bow.png recolored)
   generate-cobweb-texture.py          # deterministic placeholder cobweb tile: an orb web of 1 px threads, 3 colors
+  generate-rope-texture.py            # deterministic placeholder rope tile: a 4 px twisted strand, 4 colors
   generate-crawler-item-sprites.py    # deterministic placeholder sprites of the crawlers' drops (spider silk, scorpion
                                       #   stinger); --check
   generate-wildlife-item-sprites.py   # deterministic placeholder sprites of the wild animals' drops (meats raw and cooked,

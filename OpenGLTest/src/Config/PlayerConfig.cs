@@ -88,6 +88,14 @@ public static class PlayerConfig
     // Wading (under WaterFloatShare) walks, at this share of the walk speed: a lighter slowdown than
     // swimming's, with the normal jump.
     public const float WadeSpeedFactor = 0.75f;
+
+    // Blocks per second a body climbs or descends a rope (a climbable block), and how far either side of the
+    // cell's center its strand can be grabbed
+    public const float ClimbSpeed = 3.2f;
+    public const float ClimbGrabHalfWidth = 0.2f;
+    // The climb pose: how fast it eases in and out, and the radians of the hand-over-hand cycle per block climbed
+    public const float ClimbBlendRate = 10f;
+    public const float ClimbReachPerBlock = 3.2f;
     // Lava drags far harder than water: any part of the body in it scales the walk and the swim
     // stroke to this share of their already slowed speed, so sprinting through a dip cannot carry a run.
     public const float LavaSpeedFactor = 0.3f;

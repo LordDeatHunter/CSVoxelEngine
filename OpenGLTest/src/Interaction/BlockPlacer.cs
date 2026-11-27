@@ -244,6 +244,9 @@ internal sealed class BlockPlacer
     {
         placedCell = Placement.TargetCell(hitPos, hitNormal, Edits.BlockIdAt(hitPos),
             _chunkManager.GetStateGlobal((int)hitPos.X, (int)hitPos.Y, (int)hitPos.Z));
+        // A rope held against a rope lengthens it: the new cell goes under the chain's lowest
+        if (BlockSupport.TryChainEnd(blockId, hitPos, _chunkManager, out var chainEnd))
+            placedCell = chainEnd;
         var placePos = placedCell;
         var chunkPos = VoxelCoords.ChunkPosOf(placePos);
 

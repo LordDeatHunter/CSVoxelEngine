@@ -1,0 +1,24 @@
+{
+  // A hanging rope: each cell hangs from the cell above it (support "above"), a solid block or the rope over it
+  // (hangsFromItself), so cutting any cell drops the rest below. Placed against a block's underside; a rope held
+  // against a rope adds a cell under the chain's lowest (BlockSupport.TryChainEnd). A body in its strand climbs
+  // instead of falling (climbable: Space up, crouch down). Two from two spider silk or three vines
+  // (recipes/rope.json, rope_from_vine.json); abandoned outposts hang them from their bridges.
+  // Placeholder art (USER_TODO.md).
+  "name": "Rope",
+  "model": { "parent": "block/cross", "textures": { "cross": "rope" } },
+  "hardness": 1,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "light": { "passes": true },
+  "needsSupport": true,
+  "support": "above",
+  "hangsFromItself": true,
+  "climbable": true,
+  "flammable": true,
+  "blocksSight": false,
+  "sfx": "hit_grass",
+  "hitbox": { "min": [0.375, 0, 0.375], "max": [0.625, 1, 0.625] }
+}

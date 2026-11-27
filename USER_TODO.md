@@ -76,6 +76,10 @@ body wears.
   generator. The den's `den_chest` wears the miner's chest skin (`chest_ruin_underground`) until it has its own.
 - [ ] **Cobweb** — `blocks/cobweb.png` (32x32 cutout, drawn on a cross model), made by `tools/generate-cobweb-texture.py`
   (an orb web of 1 px threads, 3 colors). Replace with hand-drawn art and delete the generator.
+- [ ] **Rope** — `blocks/rope.png` (32x32 cutout, drawn on a cross model), made by `tools/generate-rope-texture.py`
+  (a 4 px twisted strand down the middle, 4 colors, tiling vertically every 8 px). Keep the strand centered and
+  vertically tileable. Replace with hand-drawn art and delete the generator. The `oak_support_post` and
+  `oak_support_beam` wear the oak log's tiles and the `outpost_chest` the wooden chest's skin until they have their own.
 - [ ] **Spider silk and scorpion stinger** — `spider_silk.png`, `scorpion_stinger.png` (32x32, drawn at half
   resolution, small palettes). Made by
   `tools/generate-crawler-item-sprites.py`: replace them by editing that generator (or remove it in the same change), or a

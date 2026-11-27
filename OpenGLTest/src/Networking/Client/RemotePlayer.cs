@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using VoxelEngine.Audio;
+using VoxelEngine.Chunks;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
@@ -209,7 +210,9 @@ public sealed class RemotePlayer
     /// down on its death's last frame until the respawn stands it back up.</summary>
     public bool IsDead { get; private set; }
 
-    public void Update(double deltaTime)
+    /// <summary><paramref name="chunks"/> is the mirrored world, read for what no flag carries: a body in a rope's
+    /// strand that is off the ground climbs (<see cref="PlayerBodyProbe.OnClimbable"/>).</summary>
+    public void Update(double deltaTime, ChunkManager? chunks = null)
     {
         if (deltaTime <= 0.0)
             return;
@@ -237,7 +240,10 @@ public sealed class RemotePlayer
         _prevY = Eye.Y;
         _hasPrev = true;
 
-        var airborne = _flags.HasFlag(NetPlayerFlags.Airborne);
+        // No flag bit is left for a climb: the mirrored cells say whether an airborne body hangs on a rope
+        var climbing = !flying && _flags.HasFlag(NetPlayerFlags.Airborne) && chunks != null
+                       && PlayerBodyProbe.OnClimbable(Eye, chunks);
+        var airborne = _flags.HasFlag(NetPlayerFlags.Airborne) && !climbing;
         AdvanceUseCharge(dt);
         Model.SetLook(Yaw, Pitch);
         // A shield in the offhand is what a guarding player raises; anything else guards with the main hand (a sword)
@@ -248,11 +254,11 @@ public sealed class RemotePlayer
         Model.Update(dt, speed,
             sprinting: _flags.HasFlag(NetPlayerFlags.Sprinting),
             grounded: !airborne,
-            verticalVelocity: airborne ? vy : 0f,
+            verticalVelocity: airborne || climbing ? vy : 0f,
             sneaking: _flags.HasFlag(NetPlayerFlags.Sneaking),
             swimming: _flags.HasFlag(NetPlayerFlags.Swimming),
             swimForward: headingForward, swimSide: headingSide,
             floating: _flags.HasFlag(NetPlayerFlags.Floating),
-            flying: flying, flightSpeed: step.Length() / dt);
+            flying: flying, flightSpeed: step.Length() / dt, climbing: climbing);
     }
 }

@@ -1,0 +1,18 @@
+{
+  // Prospector's Chest: what the miners of an abandoned cave outpost left in their huts (OutpostStamp). A chest
+  // block entity (ChestManager): right-click opens it, breaking it spills what it holds. Worldgen-made (and
+  // creative-placeable): it holds nothing until first opened or broken, then rolls the "outpost" loot table from the
+  // hash of its cell and the world seed. It wears the wooden chest's skin; breaking it drops nothing but its contents.
+  "name": "Prospector's Chest",
+  "model": { "parent": "block/chest", "textures": { "front": "chest_wooden_front", "back": "chest_wooden_back", "left": "chest_wooden_left", "right": "chest_wooden_right", "bottom": "chest_wooden_bottom", "top": "chest_wooden_top" } },
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "facesViewer": true,
+  "hardness": 4,
+  "sfx": "hit_wood",
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.875, 0.9375] },
+  "loot": "none",
+  "chest": { "slots": 18, "skin": "chest_wooden", "loot": "outpost" }
+}

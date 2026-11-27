@@ -217,9 +217,11 @@ internal static class BlockLoader
             FlowResistant = support.FlowResistant,
             Douses = definition.Douses ?? false,
             CutBySwings = definition.CutBySwings ?? false,
+            Climbable = BlockFieldRules.ParseClimbable(definition, solid, fluid, path),
             SupportFullFace = support.FullFace,
             SupportAttached = supportAttached,
             SupportAbove = supportAbove,
+            HangsFromItself = BlockFieldRules.ParseHangsFromItself(definition, supportAbove, path),
             HasHorizontalFacing = horizontalFacing,
             FacingFromLook = facingFromLook,
             FacesViewer = facesViewer,
@@ -278,6 +280,7 @@ internal static class BlockLoader
         BlockType.StackSolidStateById[id] = (byte)stackSolidAt;
         BlockType.MovementSpeedById[id] = type.MovementSpeed;
         BlockType.FallSpeedById[id] = type.FallSpeed;
+        BlockType.ClimbableById[id] = type.Climbable;
         BlockType.FrictionById[id] = type.Friction;
         BlockType.PebbleWeightById[id] = type.PebbleWeight;
         BlockType.FootstepDustById[id] = type.FootstepDust;

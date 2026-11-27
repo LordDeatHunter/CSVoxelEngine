@@ -127,6 +127,9 @@ public class Camera : IMobTarget
     /// <summary>The body's vertical speed in blocks per second (negative falls).</summary>
     public float VerticalVelocity => _physics.VerticalVelocity;
 
+    /// <summary>Whether the last physics step held the body on something it climbs (a rope).</summary>
+    public bool IsClimbing => _physics.IsClimbing;
+
     /// <summary>
     /// Movement-speed multiplier from the pass-through blocks the body overlaps this frame: the
     /// smallest block <see cref="BlockType.MovementSpeed"/>, or 1 when none. Flight still reports

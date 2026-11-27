@@ -353,7 +353,8 @@ internal sealed class LocalPlayer
         // How deep the body stands (WaterImmersion): wading walks with no water pose, floating at the
         // surface takes the upright float pose and only an eye under water swims
         var waterPhase = Camera.IsFlying ? WaterPhase.Dry : Camera.WaterPhase;
-        var supported = Camera.IsGrounded || Camera.IsFlying || waterPhase >= WaterPhase.Float;
+        var climbing = Camera.IsClimbing && !Camera.IsFlying;
+        var supported = Camera.IsGrounded || Camera.IsFlying || waterPhase >= WaterPhase.Float || climbing;
         // A swim stroke the physics just started thrusts the arms out on the same frame.
         var strokes = Camera.SwimStrokeCount;
         if (strokes != _lastSwimStrokes) Player.TriggerSwimStroke();
@@ -372,7 +373,7 @@ internal sealed class LocalPlayer
         Player.Update((float)deltaTime, animSpeed, Camera.IsSprinting, supported,
             Camera.VerticalVelocity, Camera.IsSneaking, waterPhase >= WaterPhase.Float,
             headingForward, headingSide, floating: waterPhase == WaterPhase.Float,
-            flying: Camera.IsFlying, flightSpeed: totalSpeed);
+            flying: Camera.IsFlying, flightSpeed: totalSpeed, climbing: climbing);
         // A hit-stop holds the punch pinch with the arm (read by the camera's next update)
         Camera.HoldPunchFov = Player.IsHitStopped;
         // The throw being wound up narrows the view with the arm (ThrowZoom, the camera's next update)
@@ -570,7 +571,7 @@ internal sealed class LocalPlayer
             FallTracker.DefaultMaxStepBlocks,
             cushioned: Camera.IsOnPlatform || PlayerBodyProbe.LandingCushioned(Camera.Position, chunkManager),
             fallImmune: _health.Effects.FallImmune,
-            caught: PlayerBodyProbe.FallCap(Camera.Position, chunkManager) > 0f);
+            caught: PlayerBodyProbe.HoldsFall(Camera.Position, chunkManager));
         // Worn no_fall_damage gear negates the blow inside PlayerHealth.TakeDamage; the landing still counts
         if (damage > 0)
             _health.TakeDamage(damage, DamageSource.Fall);
