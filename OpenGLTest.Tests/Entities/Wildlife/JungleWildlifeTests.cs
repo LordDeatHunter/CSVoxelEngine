@@ -244,4 +244,25 @@ public sealed class JungleWildlifeTests
         Assert.True(dragonfly.LivesIn(VoxelEngine.WorldGen.Biome.Jungle, nearWater: false));
         Assert.False(dragonfly.LivesIn(VoxelEngine.WorldGen.Biome.Forest, nearWater: false));
     }
+
+    [Fact]
+    public void AMountainColumnOverTheJungleSpawnsNoJungleSpecies()
+    {
+        // A peak whose dithered biome still reads jungle shows bare rock or snow: none of the jungle's own may spawn
+        // there, at any roll, while the same column below the rock line keeps them
+        var peak = WildlifeSpawnRules.IsHighland(1000);
+        Assert.True(peak);
+        Assert.False(WildlifeSpawnRules.IsHighland(0));
+        for (var i = 0; i < 200; i++)
+        {
+            var kind = WildlifeSpawnRules.Pick(VoxelEngine.WorldGen.Biome.Jungle, nearWater: true, i / 200f, _ => true,
+                highland: true)?.Kind;
+            Assert.True(kind is null || WildlifeSpawnRules.All.Single(r => r.Kind == kind).Highland,
+                $"{kind} spawned on a jungle peak");
+        }
+
+        var lowland = Enumerable.Range(0, 200)
+            .Select(i => WildlifeSpawnRules.Pick(VoxelEngine.WorldGen.Biome.Jungle, nearWater: false, i / 200f, _ => true)?.Kind);
+        Assert.Contains(WildlifeKind.Centipede, lowland.OfType<WildlifeKind>());
+    }
 }

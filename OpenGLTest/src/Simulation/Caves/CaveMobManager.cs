@@ -465,10 +465,11 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         if (_desertTimer < ScorpionConfig.SurfaceSpawnIntervalSeconds) return;
         _desertTimer = 0f;
         if (!CaveSpawnRules.ScorpionSurfaces(isNight, Random.Shared.NextSingle())) return;
-        // The desert's own: a column of any other biome spawns none
+        // The desert's own: a column of any other biome spawns none, and neither does a mountain column above it
         if (TryFindSurface(chunks, targets, ScorpionConfig.SurfaceSpawnMinRadius, ScorpionConfig.SurfaceSpawnMaxRadius,
                 ScorpionConfig.SurfaceSpawnTries, out var sx, out var sy, out var sz)
-            && CaveSpawnRules.ScorpionSurfaceBiome(MobSpawner.SurfaceBiomeAt(chunks, sx, sz)))
+            && CaveSpawnRules.ScorpionSurfaceBiome(MobSpawner.SurfaceBiomeAt(chunks, sx, sz))
+            && !WildlifeSpawnRules.IsHighland(sy))
             SpawnOnFloor(Scorpion.EntityName, sx, sy, sz, tier: 0);
     }
 
