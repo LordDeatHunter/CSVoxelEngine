@@ -9,9 +9,7 @@ public enum ReapStep
     /// <summary>A new swing starts now.</summary>
     Start,
 
-    /// <summary>The blade is at its impact: the mobs it reaches are struck.</summary>
-    Strike,
-
-    /// <summary>The swing has played out, pull-back and all: its harvest is cut.</summary>
-    Harvest,
+    /// <summary>The blade is at its impact, halfway through its sweep: the mobs it reaches are struck and its harvest
+    /// is cut.</summary>
+    Land,
 }

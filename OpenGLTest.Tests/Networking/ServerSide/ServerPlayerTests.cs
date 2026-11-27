@@ -265,25 +265,23 @@ public sealed class ServerPlayerTests : IDisposable
     }
 
     [Fact]
-    public void AScytheSweepOwesOneHarvestOnceItsSwingHasPlayedOut()
+    public void AScytheSweepOwesOneHarvest()
     {
         var player = new ServerPlayer(1, "Alice", Vector3.Zero);
         var swing = PlayerModel.SwordDuration(SwordSwing.ScytheReap);
-        var rest = swing * (1f - PlayerModel.SwordImpactProgress(SwordSwing.ScytheReap));
         // No sweep, no harvest
-        Assert.False(player.TryReap(5.0, 0.0));
+        Assert.False(player.TryReap());
 
         Assert.True(player.TryAttack(NetAttackKind.ScytheReap, null, 10.0, 0.0));
-        // The pull-back has to play out first, and then the harvest is cut once
-        Assert.False(player.TryReap(10.0 + rest * 0.5, 0.0));
-        Assert.True(player.TryReap(10.0 + rest, 0.0));
-        Assert.False(player.TryReap(10.0 + rest + 0.1, 0.0));
+        // The harvest is cut as the sweep lands, once
+        Assert.True(player.TryReap());
+        Assert.False(player.TryReap());
 
         // The next sweep waits for the whole swing, and a punch in between owes nothing
         Assert.False(player.TryAttack(NetAttackKind.ScytheReap, null, 10.0 + swing * 0.9, 0.0));
         Assert.True(player.TryAttack(NetAttackKind.ScytheReap, null, 10.0 + swing, 0.0));
         Assert.True(player.TryAttack(NetAttackKind.Punch, null, 10.0 + swing * 3, 0.0));
-        Assert.False(player.TryReap(10.0 + swing * 4, 0.0));
+        Assert.False(player.TryReap());
     }
 
     [Fact]

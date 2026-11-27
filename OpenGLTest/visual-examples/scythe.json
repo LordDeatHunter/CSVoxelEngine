@@ -4,8 +4,8 @@
   // Shots land in visual/scythe/. The camera hovers over a turf floor planted with tall grass, laid in the open sky
   // over the spawn, with an iron scythe in hand. From the shoulder: the field, then one swing with the button held
   // (the `mine` steps drive the left click): the wind-up out to the right, the sweep across to the left with its
-  // trail, the slow pull back with the grass still standing, and the grass within the scythe's radius cut once the
-  // swing is over (the turf under it untouched). Then the sweep in first person.
+  // trail, the grass within the scythe's radius cut halfway through the sweep (the turf under it untouched), and the
+  // slow pull back over the mown field. Then the sweep in first person.
   "steps": [
     {"op": "fly", "on": true},
     {"op": "wait", "seconds": 12},

@@ -5,7 +5,7 @@ using VoxelEngine.Items;
 namespace VoxelEngine.Interaction;
 
 /// <summary>
-/// The scythe's area harvest: when a scythe's swing has played out (<see cref="ReapSwing"/>), every block of the held
+/// The scythe's area harvest: when a scythe's swing lands (<see cref="ReapSwing"/>), every block of the held
 /// item's sweep tag (<see cref="SweepProfile"/>, grass, ferns, shrubs and webs) within the sweep's radius in columns of
 /// the swing's center and one cell up or down breaks, each through the full break path (drops, support pops, fluid and
 /// every other hook), nearest first. A scythe breaks nothing else and nothing any other way. Only the authoritative

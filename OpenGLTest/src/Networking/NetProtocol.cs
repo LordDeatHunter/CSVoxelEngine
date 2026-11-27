@@ -441,7 +441,7 @@ public static class NetFraming
     /// 109: <see cref="NetEntityKind.Spiderling"/>, the spiderlings an egg sac hatches; an older client would drop the
     /// unknown kind and never see them.
     /// 110: the scythe's swing: <see cref="NetAttackKind.ScytheReap"/> and <see cref="NetPlayerAction.ScytheReap"/> (the
-    /// sweep that strikes) and <see cref="NetIntentKind.Reap"/> (its harvest, asked for when the swing is over); an
+    /// sweep that strikes) and <see cref="NetIntentKind.Reap"/> (its harvest, asked for as the sweep lands); an
     /// older server would refuse both.
     /// 111: <see cref="NetEntityKind.Crab"/>, the beach's crab; an older client would drop the unknown kind and never
     /// see it.</summary>

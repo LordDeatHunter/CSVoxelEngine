@@ -3,7 +3,8 @@ namespace VoxelEngine.Config;
 /// <summary>
 /// Tuning for the scythe's swing (<c>SwordSwing.ScytheReap</c>, <c>ReapSwing</c>): one wide sweep from the right
 /// across to the left and a slow pull back. It hits about as hard as its metal's sword (the items' own
-/// <c>entityDamage</c>) but far less often, and its harvest (<c>ScytheSweep</c>) is cut when the swing is over.
+/// <c>entityDamage</c>) but far less often, and its harvest (<c>ScytheSweep</c>) is cut at the swing's impact,
+/// halfway through the sweep.
 /// </summary>
 public static class ScytheConfig
 {

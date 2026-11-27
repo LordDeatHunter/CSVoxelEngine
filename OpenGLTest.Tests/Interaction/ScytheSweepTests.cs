@@ -11,7 +11,7 @@ namespace VoxelEngine.Tests.Interaction;
 
 /// <summary>
 /// The scythe (<see cref="ReapSwing"/>, <see cref="ScytheSweep"/>, <see cref="World.ReapFor"/>): its one slow swing
-/// strikes once and reaps only when it has played out; the harvest cuts the grass within its radius and nothing else,
+/// strikes and reaps once, at its impact, and starts no second swing before it is over; the harvest cuts the grass within its radius and nothing else,
 /// never the ground it grows on; a scythe mines no block at all; and it hits about as hard as its metal's sword, far
 /// less often.
 /// </summary>
@@ -147,7 +147,7 @@ public sealed class ScytheSweepTests : IDisposable
     }
 
     [Fact]
-    public void ASwingStrikesOnceAtItsImpactAndReapsOnlyWhenItHasPlayedOut()
+    public void ASwingStrikesAndReapsOnceAtItsImpactAndLastsUntilItHasPlayedOut()
     {
         var impact = PlayerModel.SwordImpactProgress(SwordSwing.ScytheReap);
         var swing = new ReapSwing();
@@ -157,13 +157,14 @@ public sealed class ScytheSweepTests : IDisposable
 
         // The button held down starts no second swing, and nothing lands before the impact
         Assert.Equal(ReapStep.None, swing.Update(wanted: true, swinging: true, progress: impact * 0.5f));
-        Assert.Equal(ReapStep.Strike, swing.Update(wanted: true, swinging: true, progress: impact));
+        Assert.Equal(ReapStep.Land, swing.Update(wanted: true, swinging: true, progress: impact));
         Assert.Equal(ReapStep.None, swing.Update(wanted: true, swinging: true, progress: impact + 0.1f));
-        // Through the pull-back: still nothing, however long it is held
+        // Through the pull-back: nothing more, and no second swing, however long it is held
         Assert.Equal(ReapStep.None, swing.Update(wanted: true, swinging: true, progress: 0.95f));
-        Assert.Equal(ReapStep.Harvest, swing.Update(wanted: false, swinging: false, progress: 1f));
-        Assert.False(swing.InFlight);
+        Assert.True(swing.InFlight);
         Assert.Equal(ReapStep.None, swing.Update(wanted: false, swinging: false, progress: 1f));
+        Assert.False(swing.InFlight);
+        Assert.Equal(ReapStep.Start, swing.Update(wanted: true, swinging: false, progress: 1f));
     }
 
     [Fact]

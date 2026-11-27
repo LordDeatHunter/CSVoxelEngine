@@ -1072,9 +1072,9 @@ internal sealed class LeftClickAction
 
     /// <summary>
     /// A scythe's swing (<see cref="ReapSwing"/>, <see cref="SwordSwing.ScytheReap"/>): a press, or the button held
-    /// once the last swing is over, starts the sweep; at its impact the mobs it reaches are struck like a sword's cut;
-    /// and when the whole swing has played out the grass, ferns and webs round the block under the crosshair (else
-    /// ahead of the feet) are reaped (<see cref="World.ReapFor"/>; a client asks the server with a
+    /// once the last swing is over, starts the sweep; at its impact, halfway through the sweep, the mobs it reaches are
+    /// struck like a sword's cut and the grass, ferns and webs round the block under the crosshair (else ahead of the
+    /// feet) are reaped (<see cref="World.ReapFor"/>; a client asks the server with a
     /// <see cref="NetIntentKind.Reap"/> intent). The hotbar is locked meanwhile (<see cref="IsBlowInFlight"/>).
     /// </summary>
     private void UpdateScythe(bool isHolding, PlayerContext player)
@@ -1086,12 +1086,10 @@ internal sealed class LeftClickAction
                 Player.StartSword(swing);
                 _world.Sounds.Play(SfxLibrary.SwooshGroup);
                 break;
-            case ReapStep.Strike:
+            case ReapStep.Land:
                 LandSwing(player, NetAttacks.OfSword(swing), Combat.SwordDamage(HeldItem(), swing, GearDamage(player.Inventory)),
                     SwordSwings.MaxTargets(swing), SwordSwings.IsCone(swing),
                     MobConfig.SlimePunchShoveSpeed * SwordSwings.ShoveFactor(swing), SwordSwings.HitStopWeight(swing));
-                break;
-            case ReapStep.Harvest:
                 var center = ScytheSweep.Center(_hasSelectedBlock ? _selectedBlockPosition : null, player.Eye,
                     player.ViewDirection);
                 _world.ReapFor(player, center);

@@ -363,14 +363,14 @@ internal sealed class IntentReplay
         return true;
     }
 
-    // A scythe's finished swing reaps round the cell its client names: with a scythe in hand, for a sweep this
-    // player really made and that has had time to play out, round a cell within its edit reach
+    // A scythe's landed sweep reaps round the cell its client names: with a scythe in hand, for a sweep this
+    // player really made, round a cell within its edit reach
     private bool ReapFor(ServerPlayer player, in WorldIntent intent)
     {
         if (player.Inventory.HeldItem?.Sweep == null) return false;
         if (!NetValidation.InEditReach(player.Position, intent.X, intent.Y, intent.Z, NetworkConfig.NetMaxEditReachBlocks))
             return false;
-        if (!player.TryReap(_state.Elapsed, NetworkConfig.NetAttackSlackSeconds)) return false;
+        if (!player.TryReap()) return false;
         _state.World.ReapFor(player.Context, intent.Cell);
         return true;
     }
