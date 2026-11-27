@@ -326,6 +326,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ServerState.cs         # what the components share: world, client and player tables,
                                #   pending connections, clock, join spawn, the operators and the hosting player
         ServerTransport.cs     # TCP listener, accept thread, per-connection reader threads
+        StaleStateGravity.cs   # the server's own gravity for a body whose client stopped reporting
         StreamRequests.cs      # chunk, column and far-LOD region requests and the LOD queue
         LodTransferCredit.cs   # pure per-client queued nonce and active-transfer ownership
         WaystoneSessions.cs    # waystones for each player: discovery on a replayed Use (WaystoneOpened),

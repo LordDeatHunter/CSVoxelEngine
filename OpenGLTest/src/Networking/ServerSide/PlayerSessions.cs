@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Chunks;
+using VoxelEngine.Entities;
 using VoxelEngine.Player;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Tower;
@@ -109,6 +111,8 @@ internal sealed class PlayerSessions
                 var verdict = MovementRules.Judge(current.Position, position, gap, current.Flying, chunks,
                     current.Movement, out var accepted, airJumps: current.AirJumps, platforms);
                 current.Position = accepted;
+                // The client holds its body again: the server's own gravity lets go
+                current.StaleFallSpeed = 0f;
                 switch (verdict)
                 {
                     case MoveVerdict.Rejected:
@@ -264,8 +268,10 @@ internal sealed class PlayerSessions
     internal void TickPlayers(double deltaTime)
     {
         var chunks = _state.World.GetChunkManager();
+        var platforms = _state.World.Mobs;
         foreach (var player in _state.PlayerList)
         {
+            ApplyStaleGravity(player, deltaTime, chunks, platforms);
             player.TickStatus((float)deltaTime, chunks, _state.World.Campfires);
             // A held break swings on for the others at its hit pace (its client sends only the start and the end)
             if (player.Breaking.TakeSwing(_state.Elapsed))
@@ -284,6 +290,23 @@ internal sealed class PlayerSessions
             if (player.StatusDirty && _state.Clients.TryGetValue(player.Id, out var client))
                 SendPlayerStatus(client, player);
         }
+    }
+
+    // A body whose client stopped reporting falls under the server's own gravity (StaleStateGravity): the fall is tracked
+    // like a reported one (its landing hurts and works a bellows), and the client is snapped to where it came down
+    private void ApplyStaleGravity(ServerPlayer player, double deltaTime, ChunkManager chunks, IReadOnlyList<Mob> platforms)
+    {
+        if (!StaleStateGravity.Applies(player, _state.Elapsed, chunks, platforms))
+        {
+            player.StaleFallSpeed = 0f;
+            return;
+        }
+        var fallSpeed = player.StaleFallSpeed;
+        player.Position = StaleStateGravity.Step(player.Position, ref fallSpeed, (float)deltaTime, chunks, out var landed);
+        player.StaleFallSpeed = fallSpeed;
+        PressOnLanding(player, player.ObserveAcceptedState(chunks, deltaTime, platforms));
+        if (landed && _state.Clients.TryGetValue(player.Id, out var client))
+            SendPlayerCorrection(client, player.IssueCorrection(), player.Position);
     }
 
     // Queues every connected player's file (nothing without a save store)

@@ -611,7 +611,13 @@ a descent turning into a rise with ground within reach below the low state (`Pla
 whose landing fell between two states) starts a fresh airtime; an airtime begun off a bounce block
 (`PlayerBodyProbe.BounceWithin`) may climb a bounce's apex more; and a mob hit or blast lift (`ServerPlayer.TakeHit` ->
 `MovementState.GrantLift`) widens the budget by its own climb for `NetLiftCreditSeconds`. A correction keeps the sum (being
-corrected never refills it), a teleport resets it (`MovementState.Reset`). The numbers are generous on purpose — a jump, a sprint
+corrected never refills it), a teleport resets it (`MovementState.Reset`). The rules only judge states a client sends, so a client
+that stops reporting (it froze or stalled) no longer holds its body up: once no state has come for `NetStaleStateFallSeconds`,
+`PlayerSessions.TickPlayers` drops a living, non-flying body that is not grounded, in water or on a platform mob under the
+client's own gravity (`StaleStateGravity`, through `BodyCollision.MoveOnAxis`, its speed in `ServerPlayer.StaleFallSpeed`),
+tracks the fall like a reported one (`ObserveAcceptedState`: the landing hurts) and corrects the client where it lands. The
+client itself never pauses while connected: Escape's menu leaves the world running behind it (`GameplayInput.SimulationFrozen`
+is singleplayer only) with the keyboard and mouse taken from the body. The numbers are generous on purpose — a jump, a sprint
 jump, a sprint auto-step of a whole block inside one state, swimming up and out of water, a mob's
 knockback lift, a fall and standing idle never trip them; a body a platform mob may be holding
 (`MobPlatforms.Supports`, a sky jellyfish's bell, see "Sky jellyfish" in `entities.md`) counts as standing, so riding

@@ -248,6 +248,10 @@ public sealed class ServerPlayer : IMobTarget
     /// </summary>
     public bool AcceptsStatePosition(int ack) => ack >= _awaitedCorrection;
 
+    /// <summary>How fast the server's own gravity is dropping this player's body (blocks per second, downward) while its
+    /// client reports nothing (<see cref="StaleStateGravity"/>); 0 otherwise.</summary>
+    public float StaleFallSpeed { get; set; }
+
     /// <summary>What the movement rules remember between this player's states (its hover time and airtime climb).</summary>
     public MovementState Movement { get; } = new();
 

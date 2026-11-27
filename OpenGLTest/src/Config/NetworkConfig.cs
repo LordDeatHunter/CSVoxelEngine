@@ -53,6 +53,9 @@ public static class NetworkConfig
     // server rubberbands it: longer than a full jump's climb and apex (about a third of a second
     // rising), so only a hover trips it.
     public const double NetHoverGraceSeconds = 1.0;
+    // A client that has sent no accepted state for this long (it froze, stalled or stopped reporting) no longer holds its
+    // body up: the server's own gravity drops it (StaleStateGravity) and corrects the client where it lands.
+    public const double NetStaleStateFallSeconds = 0.5;
     // A platform mob (MobPlatforms.Supports) holds a reported body whose feet are within NetPlatformReachBlocks of
     // its top and whose footprint is over it with NetPlatformSlackBlocks to spare: the client stood on the mob
     // where its own mirror showed it, a snapshot or two behind the server's.

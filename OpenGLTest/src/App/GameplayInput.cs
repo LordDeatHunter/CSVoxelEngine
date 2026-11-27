@@ -89,14 +89,15 @@ internal sealed class GameplayInput
     private bool PanelOpen => inventoryView.IsOpen || arcanaInput.IsOpen || waystoneInput.IsOpen || Forge.IsOpen
                               || QuestBook.IsOpen || Map.IsOpen;
 
-    /// <summary>Whether the world holds still this frame: the pause menu is up, or (singleplayer only, a server keeps
-    /// ticking, and with <see cref="GameSettings.PauseInPanels"/> on) the [E] panel, quest book or map is open. An open
-    /// chest panel only freezes the world once the lid has finished swinging open, so the lid animation and its sound
-    /// still play out.</summary>
+    /// <summary>Whether the world holds still this frame (singleplayer only: a server keeps ticking, so a connected
+    /// client's body keeps falling, swimming and being hit behind any menu): the pause menu is up, or (with
+    /// <see cref="GameSettings.PauseInPanels"/> on) the [E] panel, quest book or map is open. An open chest panel only
+    /// freezes the world once the lid has finished swinging open, so the lid animation and its sound still play out.</summary>
     private bool SimulationFrozen(World w) =>
-        pauseMenuView.IsOpen
-        || (GameSettings.PauseInPanels && !w.IsClientMode
-            && (QuestBook.IsOpen || Map.IsOpen || (inventoryView.IsOpen && ChestSettled(w))));
+        !w.IsClientMode
+        && (pauseMenuView.IsOpen
+            || (GameSettings.PauseInPanels
+                && (QuestBook.IsOpen || Map.IsOpen || (inventoryView.IsOpen && ChestSettled(w)))));
 
     // True unless the panel is a chest whose lid is still opening (a lantern panel has no lid)
     private static bool ChestSettled(World w) =>
@@ -491,15 +492,17 @@ internal sealed class GameplayInput
             if (w.LocalPlayer.Guard.Held) w.LocalPlayer.Guard.End();
         }
 
-        // The menu freezes the simulation: the world keeps rendering behind the overlay
-        // but physics, chunks, fluids and mining all hold still until resume.
+        // In singleplayer the menu freezes the simulation: the world keeps rendering behind the overlay
+        // but physics, chunks, fluids and mining all hold still until resume. Connected, the world runs on
+        // behind it (the server never pauses), with the keyboard and the mouse taken away from the body.
         // The update below times itself; the shell spans above and below stay outside it.
         if (!SimulationFrozen(w))
         {
             // A focused text field owns the keyboard: pass no board so the camera cannot act on
-            // the very keys being typed (E, C, Space, WASD) while the panel or chat is up.
+            // the very keys being typed (E, C, Space, WASD) while the panel or chat is up, nor
+            // on any key while the pause menu is up.
             var board = (inventoryView.IsOpen && inventoryView.Focus != InventoryFocus.None)
-                || waystoneInput.HasFocusedField || chatView.IsOpen || deathUp
+                || waystoneInput.HasFocusedField || chatView.IsOpen || deathUp || pauseMenuView.IsOpen
                 ? null
                 : inputManager.Keyboard;
             w.Update((float)deltaTime, board);
@@ -512,11 +515,11 @@ internal sealed class GameplayInput
 
             FrameProfiler.Begin(ProfileSection.Breaking);
             w.LeftClick.UpdateBlockBreaking(deltaTime,
-                !PanelOpen && !chatView.IsOpen && !downed
+                !PanelOpen && !chatView.IsOpen && !downed && !pauseMenuView.IsOpen
                 && inputManager.Mouse?.IsButtonPressed(MouseButton.Left) == true);
             FrameProfiler.End(ProfileSection.Breaking);
 
-            var middlePressed = !PanelOpen && !chatView.IsOpen && !downed
+            var middlePressed = !PanelOpen && !chatView.IsOpen && !downed && !pauseMenuView.IsOpen
                 && inputManager.Mouse?.IsButtonPressed(MouseButton.Middle) == true;
             if (middlePressed && !middleWasPressed)
             {
