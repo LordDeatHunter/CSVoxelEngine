@@ -24,7 +24,9 @@
     "spawnClear": false,
     "spacing": 4,
     "maxSlope": 2,
-    "minSoil": 0,
+    // Sand only: a bare-rock column (a mesa cap, a ravine floor) has no soil, so no cactus stands on its stone
+    "minSoil": 1,
+    "ground": ["block/sand"],
     "minGround": 1,
     "maxGround": 90
   }
