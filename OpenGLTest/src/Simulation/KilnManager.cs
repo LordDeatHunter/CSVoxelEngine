@@ -11,6 +11,7 @@ using VoxelEngine.Lod;
 using VoxelEngine.Networking;
 using VoxelEngine.Particles;
 using VoxelEngine.Saves;
+using VoxelEngine.Simulation.Crucibles;
 using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Simulation;
@@ -272,7 +273,7 @@ public sealed class KilnManager
     /// <summary>
     /// The pile of solid charge waiting over the pool, bottom to top, at most <see cref="KilnRenderer.MaxPendingLumps"/>
     /// pieces (the topmost kept): one stack per metal with pending ml, each piece drawn as an input that melts into that
-    /// metal (<see cref="PendingPieceOf"/>), so a charge of copper, tin and lead shows all three. The metal melting
+    /// metal (<see cref="CrucibleCharge.PieceOf"/>), so a charge of copper, tin and lead shows all three. The metal melting
     /// now lies on top and its top piece shrinks with <see cref="DisplayPendingMl"/>; every other stack's last piece is
     /// scaled to its leftover share of a unit, so the pile's volume is the pending charge.
     /// </summary>
@@ -295,32 +296,12 @@ public sealed class KilnManager
 
     private static void AddStack(List<(ushort ItemId, float Scale)> pile, KilnState state, byte material, float pendingMl)
     {
-        var item = PendingPieceOf(state, material);
+        var item = CrucibleCharge.PieceOf(state.Contents, material);
         if (item == 0) return;
         var (count, lastScale) = KilnRenderer.PendingStack(pendingMl,
             ContentRegistry.MeltRecipeForInput(item)?.AmountMl ?? MeltChunkMl);
         for (var i = 0; i < count; i++)
             pile.Add((item, i == count - 1 ? lastScale : 1f));
-    }
-
-    /// <summary>The item a waiting piece of <paramref name="material"/> is drawn as: the last thing charged in when it
-    /// melts into that metal, else an input that does (a crushed ore first, the lowest id on a tie); 0 when none
-    /// melts into it.</summary>
-    public static ushort PendingPieceOf(KilnState state, byte material)
-    {
-        var last = state.Contents.PendingInputId;
-        if (last != 0 && ContentRegistry.MeltRecipeForInput(last)?.MaterialId == material) return last;
-        ushort best = 0;
-        var bestCrushed = false;
-        foreach (var melt in ContentRegistry.MeltRecipes)
-        {
-            if (melt.MaterialId != material) continue;
-            var crushed = ContentRegistry.CrushRecipes.Exists(c => c.ResultId == melt.InputId);
-            if (best != 0 && (bestCrushed && !crushed || bestCrushed == crushed && melt.InputId > best)) continue;
-            best = melt.InputId;
-            bestCrushed = crushed;
-        }
-        return best;
     }
 
     /// <summary>
@@ -601,14 +582,19 @@ public sealed class KilnManager
     }
 
     /// <summary>
-    /// Drops a broken kiln's crucible at <paramref name="cell"/> and empties the slot. What was
-    /// inside it is lost: the vessel drops as a plain item and the drop carries no component.
+    /// Drops a broken kiln's crucible at <paramref name="cell"/> and empties the slot. Its unmelted charge drops
+    /// beside it as the pieces it was charged as (<see cref="CrucibleCharge.TakeUnmelted"/>); its molten metal is lost:
+    /// the vessel drops as a plain item and the drop carries no component.
     /// </summary>
     private static void SpawnCrucible(KilnState state, Vector3 cell, DropManager? drops)
     {
         if (!state.HasCrucible) return;
         if (state.CrucibleItemId != 0)
             drops?.Spawn(state.CrucibleItemId, cell);
+        var unmelted = new List<ushort>();
+        CrucibleCharge.TakeUnmelted(state.Contents, unmelted);
+        foreach (var piece in unmelted)
+            drops?.Spawn(piece, cell);
         state.HasCrucible = false;
         state.CrucibleItemId = 0;
         state.Contents = default;

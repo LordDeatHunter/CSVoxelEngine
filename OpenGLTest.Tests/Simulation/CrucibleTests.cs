@@ -7,6 +7,7 @@ using VoxelEngine.Content.Stations;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Simulation;
+using VoxelEngine.Simulation.Crucibles;
 using VoxelEngine.UI.InventoryPanel;
 using Xunit;
 
@@ -315,6 +316,36 @@ public sealed class CrucibleTests
     /// it survives a take and a place into another kiln exactly like the milliliters do — and
     /// that a component written without it is still the component it always was.
     /// </summary>
+    /// <summary>
+    /// A vessel leaving the hearth keeps only its molten metal: the unmelted charge comes back as the pieces it was
+    /// charged as, never worth more metal than was pending and short of it by less than one piece.
+    /// </summary>
+    [Fact]
+    public void TakingTheCrucibleOutHandsBackTheUnmeltedChargeAsPieces()
+    {
+        var anchor = new Vector3(2, 2, 2);
+        var (manager, kilns, drops) = ConvertedKiln(anchor);
+        var ore = MeltOf("crushed_copper");
+        Assert.True(kilns.TryPlaceCrucible(anchor, Crucible.Id, default));
+        var state = kilns.StateAt(2, 2, 2)!;
+        while (state.Contents.PendingMl < 3 * KilnManager.MeltChunkMl)
+            Assert.True(kilns.TryInsertMelt(anchor, ore.InputId));
+        Assert.True(kilns.TryAddFuel(anchor, Coal));
+        Assert.True(kilns.Ignite(anchor));
+        kilns.Update(Kiln.Kiln!.MeltSeconds + 0.01f, manager, drops);
+        Assert.True(kilns.TryTakeCrucible(anchor, out _, out var taken));
+        Assert.True(taken.MoltenMl > 0 && taken.PendingMl > 0);
+
+        var pieces = new List<ushort>();
+        var kept = CrucibleCharge.TakeUnmelted(taken, pieces);
+        Assert.Equal(0, kept.PendingMl);
+        Assert.Equal(taken.MoltenMl, kept.MoltenMl);
+        Assert.NotEmpty(pieces);
+        var returned = pieces.Sum(p => ContentRegistry.MeltRecipeForInput(p)!.AmountMl);
+        Assert.All(pieces, p => Assert.Equal(Copper, ContentRegistry.MeltRecipeForInput(p)!.MaterialId));
+        Assert.InRange(taken.PendingMl - returned, 0, ore.AmountMl - 1);
+    }
+
     [Fact]
     public void PendingChargeRemembersItsLastInputAcrossATakeAndPlace()
     {
@@ -390,7 +421,7 @@ public sealed class CrucibleTests
     }
 
     [Fact]
-    public void BreakingTheKilnDropsTheCrucibleAndFuelButNotTheMetal()
+    public void BreakingTheKilnDropsTheCrucibleFuelAndUnmeltedChargeButNotTheMoltenMetal()
     {
         var anchor = new Vector3(2, 2, 2);
         var (_, kilns, drops) = ConvertedKiln(anchor);
@@ -406,10 +437,10 @@ public sealed class CrucibleTests
 
         Assert.Equal(1, drops.Drops.Count(d => d.BlockId == Crucible.Id));
         Assert.Equal(2, drops.Drops.Count(d => d.BlockId == Coal.Id));
-        // The metal inside is lost: nothing that melts into copper falls out
-        Assert.DoesNotContain(drops.Drops, d =>
-            ContentRegistry.MeltRecipeForInput(d.BlockId) is { } melt && melt.MaterialId == Copper);
-        Assert.Equal(3, drops.Drops.Count);
+        // The unmelted charge falls out as its pieces; the molten metal is lost
+        var copperMl = drops.Drops.Sum(d =>
+            ContentRegistry.MeltRecipeForInput(d.BlockId) is { } melt && melt.MaterialId == Copper ? melt.AmountMl : 0);
+        Assert.Equal(ore.AmountMl, copperMl);
         Assert.Null(kilns.StateAt(2, 2, 2));
     }
 }

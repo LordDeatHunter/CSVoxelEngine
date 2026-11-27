@@ -330,21 +330,23 @@ metal** and refuses another while any of the first is in it, molten or pending; 
 below) takes any. Charging needs no fire. A lit kiln then turns `KilnManager.MeltChunkMl` (the same for every kiln) of
 one metal's pending charge molten every `KilnProfile.MeltSeconds` of its profile (the base 2 s over its `meltSpeed`):
 the lowest-id metal with pending charge (`AlloyRules.NextToMelt`, `KilnManager.MeltingMaterial`). Melting **pauses**
-rather than resets when the fire dies or the vessel is lifted out: `KilnState.MeltLeft` simply
-stops ticking, so relighting resumes the partial chunk. `MeltProgress01` and `DisplayMoltenMl` are
+rather than resets when the fire dies: `KilnState.MeltLeft` simply stops ticking, so relighting resumes the partial
+chunk. A vessel **lifted out** (an empty hand, `BlockInteractions.TryKilnInteract`) keeps only its molten metal: its
+unmelted charge drops at the kiln as the pieces it was charged as (`Simulation/Crucibles/CrucibleCharge.TakeUnmelted`;
+whole pieces only, so a partly melted cast's sliver is lost and no metal is ever made). `MeltProgress01` and `DisplayMoltenMl` are
 what the render pass reads and neither depends on `Lit`, which is what keeps the drawn pool rising
 smoothly between chunks and stops it dropping the instant the last unit burns out.
 `DisplayPendingMl` is their conservation complement (drawn pending + drawn molten = `TotalMl`),
 and `KilnManager.PendingPile` turns the charge into the pile of pieces over the rim (at most
 `KilnRenderer.MaxPendingLumps`, the top ones kept): a stack per metal with pending ml, each piece drawn as an input
-that melts into that metal (`PendingPieceOf`: the last input charged, `CrucibleComponent.PendingInputId`, when it
+that melts into that metal (`CrucibleCharge.PieceOf`: the last input charged, `CrucibleComponent.PendingInputId`, when it
 melts into it, else a crushed ore of it), the metal melting on top, whose top piece shrinks to nothing as its last unit
 melts — so a smeltery charged with copper, lead and tin shows all three, and the charge never cuts out. A new kiln's
 `MeltLeft` starts at a whole `MeltSeconds` (`KilnManager.Ensure`), since a smeltery never stands the crucible that
 restarts it. The pool is every molten metal together, tinted as `KilnManager.PoolMaterial` (the metal with the
 most molten ml), and the tooltip of a carried crucible lists each metal's molten and unmelted ml.
-Breaking the structure drops the stored fuel and the crucible at the mined cell — the metal
-inside is lost.
+Breaking the structure drops the stored fuel, the crucible and its unmelted charge (as pieces) at the mined cell — the
+molten metal inside is lost.
 
 **The bloomery and the anvil** (`Simulation/Smithing/`, namespace `VoxelEngine.Simulation.Smithing`, tuning in
 `BloomeryConfig`) make iron. `SmithingStations` owns both registries as one unit (`World.Smithing`), so the frame, the

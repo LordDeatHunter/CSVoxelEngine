@@ -248,9 +248,18 @@ internal sealed class BlockInteractions
                 }
                 // A smeltery holds no crucible: its empty-hand click opens the metal list instead
                 if (_kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z)?.Profile.IsVessel == true) return false;
-                if (_kilns.TryTakeCrucible(anchor, out var takenId, out var takenContents)
-                    && CrucibleInventory.Add(inventory, takenId, takenContents) == null)
+                if (!_kilns.TryTakeCrucible(anchor, out var takenId, out var takenContents)) return true;
+                // Only molten metal leaves in the vessel: the unmelted charge drops at the kiln as its pieces
+                var unmelted = new List<ushort>();
+                var molten = CrucibleCharge.TakeUnmelted(takenContents, unmelted);
+                if (CrucibleInventory.Add(inventory, takenId, molten) == null)
+                {
                     _kilns.TryPlaceCrucible(anchor, takenId, takenContents);
+                    return true;
+                }
+                if (!_world.IsClientMode)
+                    foreach (var piece in unmelted)
+                        _dropManager.Spawn(piece, anchor);
                 return true;
             }
             // A crucible in hand stands in the hearth, carrying whatever that instance held
