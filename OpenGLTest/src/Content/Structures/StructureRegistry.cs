@@ -12,6 +12,10 @@ public static class StructureRegistry
     /// <summary>The largest footprint edge a template may have: the placements' chunk reach assumes it.</summary>
     public const int MaxSize = 17;
 
+    /// <summary>The largest footprint edge a room template may have: rooms are placed by <c>RoomLayoutBuilder</c>
+    /// inside their structure's own extent, never through the placements' chunk reach.</summary>
+    public const int MaxRoomSize = 33;
+
     /// <summary>The tallest a template may be.</summary>
     public const int MaxHeight = 24;
 

@@ -98,7 +98,8 @@ public static class BasaltRuinPlacement
                       + (int)(SplitMix64.Unit(hash, 3) * (maxRooms[0] - WorldFeatureConfig.BasaltRuinMinGroundRooms + 1));
         var floors = 1 + (int)(SplitMix64.Unit(hash, 4) * 3);
         var layout = RoomLayoutBuilder.Build(RoomSet, SplitMix64.Mix(hash + 7),
-            new RoomLayoutOptions(floors, maxRooms, WorldFeatureConfig.BasaltRuinMaxExtent));
+            new RoomLayoutOptions(floors, maxRooms, WorldFeatureConfig.BasaltRuinMaxExtent,
+                WorldFeatureConfig.BasaltRuinLayoutAttempts));
         if (layout == null || !TryFloor(x, z, layer, layout.Height, SplitMix64.Unit(hash, 5), out var floorY)) return null;
         return new BasaltRuinSite(x, z, layer, floorY, hash, layout);
     }

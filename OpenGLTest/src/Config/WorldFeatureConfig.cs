@@ -201,7 +201,9 @@ public static class WorldFeatureConfig
     // /locate basalt_ruin searches this many cells round the query's own (StructureLocator.TryFindBasaltRuin)
     public const int BasaltRuinLocateRings = 12;
     // The farthest a ruin's rooms reach from its center column: a footprint at most 2 * extent + 1 wide
-    public const int BasaltRuinMaxExtent = 17;
+    public const int BasaltRuinMaxExtent = 34;
+    // Placement tries per floor of the layout: the rooms are big, so a floor over the stairs takes more tries to seed
+    public const int BasaltRuinLayoutAttempts = 200;
     // Rooms per floor at most, ground floor first (the last entry repeats); the ground floor rolls between the min and its max
     public static readonly int[] BasaltRuinMaxRooms = [8, 5, 3];
     public const int BasaltRuinMinGroundRooms = 4;

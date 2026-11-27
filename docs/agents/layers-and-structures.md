@@ -109,7 +109,7 @@ A structure is a hand-authored template under `assets/data/structures/<name>.jso
 `hell`, `sky`), `weight`, optional `biomes` (surface only), `groundLayer` (the layer standing on the anchor floor level;
 the layers under it are dug in), a `palette` (a key to a block name, or `{"block", "facing"}`) and `layers`, bottom first, each
 an array of rows north to south of palette keys west to east (a space writes nothing, `.` writes air). A footprint is square, at
-most `StructureRegistry.MaxSize` (17) wide and `MaxHeight` (24) tall. A compiled cell is an `int` packed by
+most `StructureRegistry.MaxSize` (17) wide (a `room` template `MaxRoomSize`, 33) and `MaxHeight` (24) tall. A compiled cell is an `int` packed by
 `Content/Structures/StructureCell` (the block id in bits 0-15, the state byte in 16-23, never negative; `StructureCell.None`,
 -1, writes nothing), the one encoding the templates, `StructureStamper`, `TowerShell`, `TowerGenerator`, `TowerRuin` and
 `TowerCollapse` share; a stateless cell is the bare block id. A template precomputes its four clockwise quarter turns,
@@ -169,7 +169,7 @@ straddle path, so a ruin stands whole over the template ruins, waystones and tre
 `BasaltRuinCellShift` (128-block) cell per hell layer (salt 0x5E81, `TryRoll`): `BasaltRuinChance` rolls, the center is kept a footprint's
 reach inside the cell, and the site stands only in a hall's core (`HellHalls.InCore`, see "Halls" under "Hell"). The hash rolls
 1-3 floors and 4..8 ground rooms and grows the `basalt_ruin` set's layout (`RoomLayoutBuilder`, extent
-`BasaltRuinMaxExtent` 17, so at most 35 wide); the ground floor's floor replaces the first cavern floor under a hashed row at the
+`BasaltRuinMaxExtent` 34, so at most 69 wide; the rooms run 8 to 20 cells across); the ground floor's floor replaces the first cavern floor under a hashed row at the
 center, a dry floor or a lava pool's surface. `BasaltRuinGenerator.CellAt` is the one cell rule the stamp and the point query
 share: the layout's cells as `BasaltRuinDecay` leaves them, over a basalt foundation that fills each ground floor room column
 down through open cavern (air or a pool) to the first solid cell, at most `BasaltRuinFoundationDepth` rows. The collapse keeps

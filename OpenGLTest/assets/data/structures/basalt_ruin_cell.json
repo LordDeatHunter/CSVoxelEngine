@@ -10,49 +10,67 @@
     "m": "magma_block",
     "C": {"block": "ruin_chest_basalt", "facing": "south"}
   },
-  "doors": [ { "side": "north", "offset": 2 }, { "side": "south", "offset": 2 } ],
+  "doors": [ { "side": "north", "offset": 3 }, { "side": "south", "offset": 3 } ],
   "layers": [
     [
-      "ccccc",
-      "cbsbc",
-      "csmsc",
-      "cbsbc",
-      "ccccc"
+      "cccccccc",
+      "cbbssbbc",
+      "cbbssbbc",
+      "cssmmssc",
+      "cssmmssc",
+      "cbbssbbc",
+      "cbbssbbc",
+      "cccccccc"
     ],
     [
-      "cbbbb",
-      "b...b",
-      "b...b",
-      "m...b",
-      "bbbbc"
+      "cbbbbbbb",
+      "b......b",
+      "b......b",
+      "b......b",
+      "b......b",
+      "m......b",
+      "m......b",
+      "bbbbbbbc"
     ],
     [
-      "cbbbb",
-      "b...b",
-      "b...b",
-      "b...m",
-      "bbbbc"
+      "cbbbbbbb",
+      "b......b",
+      "b......b",
+      "b......b",
+      "b......b",
+      "b......m",
+      "b......m",
+      "bbbbbbbc"
     ],
     [
-      "cmbbb",
-      "b...b",
-      "b...b",
-      "b...b",
-      "bbbmc"
+      "cmmbbbbb",
+      "b......b",
+      "b......b",
+      "b......b",
+      "b......b",
+      "b......b",
+      "b......b",
+      "bbbbbmmc"
     ],
     [
-      "cbbbb",
-      "m...b",
-      "b...b",
-      "b...b",
-      "bbbbc"
+      "cbbbbbbb",
+      "m......b",
+      "m......b",
+      "b......b",
+      "b......b",
+      "b......b",
+      "b......b",
+      "bbbbbbbc"
     ],
     [
-      "bbbbb",
-      "bcbbb",
-      "bbcbb",
-      "bbbcb",
-      "bbbbb"
+      "bbbbbbbb",
+      "bccbbbbb",
+      "bccbbbbb",
+      "bbbccbbb",
+      "bbbccbbb",
+      "bbbbbccb",
+      "bbbbbccb",
+      "bbbbbbbb"
     ]
   ]
 }

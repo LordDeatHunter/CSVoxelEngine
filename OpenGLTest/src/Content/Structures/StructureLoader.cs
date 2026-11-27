@@ -51,8 +51,9 @@ internal static class StructureLoader
         if (layers[0] is not { Length: > 0 } firstRows)
             throw new InvalidOperationException(Fail("has an empty first layer."));
         var size = firstRows.Length;
-        if (size > StructureRegistry.MaxSize)
-            throw new InvalidOperationException(Fail($"is {size} rows deep; expected 1..{StructureRegistry.MaxSize}."));
+        var maxSize = kind == StructureKind.Room ? StructureRegistry.MaxRoomSize : StructureRegistry.MaxSize;
+        if (size > maxSize)
+            throw new InvalidOperationException(Fail($"is {size} rows deep; expected 1..{maxSize}."));
         if (tower) ValidateTowerShape(kind, d, layers.Length, groundLayer, size, Fail);
         var cells = new int[layers.Length * size * size];
         var facing = new bool[cells.Length];
