@@ -174,18 +174,18 @@ public static class BowString
     }
 
     /// <summary>
-    /// The model matrix of the nocked arrow (<paramref name="ammoId"/>, drawn at <paramref name="scale"/>) while the
-    /// bow is drawn: its tail on <paramref name="nock"/>, lying from there across the bow hand's palm at
-    /// <paramref name="bowHand"/>, tip first, as it will fly (<see cref="ThrownProjectile.AlignedRotation"/>). Falls
-    /// back to <paramref name="aim"/> when the nock sits on the palm.
+    /// The model matrix of the nocked arrow (the item <paramref name="ammoId"/>) while the bow is drawn: its tail on
+    /// <paramref name="nock"/>, lying from there across the bow at <paramref name="rest"/>
+    /// (<see cref="ArrowRest"/>), tip first and at the size it will fly at
+    /// (<see cref="ThrownProjectile.AlignedRotation"/>, <see cref="ThrownProjectile.ScaleOf"/>). Falls back to
+    /// <paramref name="aim"/> when the nock sits on the rest.
     /// </summary>
-    public static Matrix4x4 NockedArrow(Vector3 nock, Vector3 bowHand, Vector3 aim, float scale)
+    public static Matrix4x4 NockedArrow(Vector3 nock, Vector3 rest, Vector3 aim, ushort ammoId)
     {
-        var across = bowHand - nock;
+        var across = rest - nock;
         var heading = across.LengthSquared() > 1e-6f ? Vector3.Normalize(across) : aim;
-        // The sprite's tail corner sits half its diagonal behind its center
-        const float halfDiagonal = 0.70710678f;
-        return Matrix4x4.CreateScale(scale) * ThrownProjectile.AlignedRotation(heading)
-            * Matrix4x4.CreateTranslation(nock + heading * (halfDiagonal * scale));
+        // The tail is as far behind the center as the tip is ahead of it
+        return Matrix4x4.CreateScale(ThrownProjectile.ScaleOf(ammoId)) * ThrownProjectile.AlignedRotation(heading)
+            * Matrix4x4.CreateTranslation(nock + heading * ThrownProjectile.TipReach(ammoId));
     }
 }

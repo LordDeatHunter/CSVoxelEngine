@@ -169,7 +169,7 @@ internal sealed class PlayerPasses : IDisposable
         if (item == null) return;
 
         var model = HeldItemPose.SpriteMatrix(remote.Model, item, remote.Eye, remote.Yaw, remote.Pitch, 0f, offhand);
-        if (DrawItemSprite(item, 0, model, viewProj, light) && item.Bow is { } bow)
+        if (DrawItemSprite(item, 0, model, viewProj, light, inHand: true) && item.Bow is { } bow)
             DrawBowString(remote.Model, bow, model, remote.Eye, remote.Yaw, remote.Pitch, 0f, offhand, viewProj, light);
         _owner.BindEntityTextures(false);
     }
@@ -274,7 +274,7 @@ internal sealed class PlayerPasses : IDisposable
                 Math.Max(0, type.FrameCount - 1));
             var model = HeldItemPose.SpriteMatrix(player, type, camera.Position, camera.PlayerYaw,
                 camera.Pitch, backOffset, offhand);
-            if (!DrawItemSprite(type, frame, model, viewProj, light)) return;
+            if (!DrawItemSprite(type, frame, model, viewProj, light, inHand: true)) return;
             if (type.Bow is { } bow)
                 DrawBowString(player, bow, model, camera.Position, camera.PlayerYaw, camera.Pitch, backOffset, offhand,
                     viewProj, light);
@@ -298,12 +298,14 @@ internal sealed class PlayerPasses : IDisposable
     /// Draws an item's world shape (its held model, or one frame of its extruded sprite) with <paramref name="model"/> through the bound
     /// world program: the world textures, the draw uniforms, the frame's texture on unit 0, the mesh.
     /// Leaves the item texture on unit 0; restoring the caller's textures is the caller's job. False
-    /// when the item has no such frame, before anything is bound but the world textures.
+    /// when the item has no such frame, before anything is bound but the world textures. <paramref name="inHand"/> is
+    /// the copy carried in the hand, which some 3D items keep as their sprite.
     /// </summary>
-    private bool DrawItemSprite(Item type, int frame, Matrix4x4 model, Matrix4x4 viewProj, EntityLightSample light)
+    private bool DrawItemSprite(Item type, int frame, Matrix4x4 model, Matrix4x4 viewProj, EntityLightSample light,
+        bool inHand = false)
     {
         _owner.BindWorldTextures();
-        if (!_owner.ItemMeshes.TryGetShape(type.Id, out var mesh, out var texture, frame)) return false;
+        if (!_owner.ItemMeshes.TryGetShape(type.Id, out var mesh, out var texture, frame, inHand)) return false;
 
         // Bound first: SetDrawUniforms reads the unit-0 texture to decide whether the draw glows
         Units.BindUnit(0, TextureTarget.Texture2DArray, texture);
@@ -342,8 +344,7 @@ internal sealed class PlayerPasses : IDisposable
         }
 
         if (!player.BowCharge.HasValue || ItemRegistry.TryGet(bow.AmmoId) is not { } ammo) return;
-        var arrow = BowString.NockedArrow(nock, arrowRest, aim,
-            HeldItemPose.HeldItemScale * ammo.DisplayScale);
+        var arrow = BowString.NockedArrow(nock, arrowRest, aim, ammo.Id);
         DrawItemSprite(ammo, 0, arrow, viewProj, light);
     }
 

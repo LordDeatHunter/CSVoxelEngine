@@ -356,7 +356,7 @@ public sealed class DebugSceneRenderer : IDisposable
         if (editor.IsPureItem && ItemRegistry.TryGet(editor.SelectedId) is { } type)
         {
             var frame = type.FrameAt(time, Compass.HeadingFromYaw(bodyYaw));
-            if (!_itemMeshes.TryGetShape(editor.SelectedId, out var mesh, out var texture, frame)) return;
+            if (!_itemMeshes.TryGetShape(editor.SelectedId, out var mesh, out var texture, frame, inHand: true)) return;
 
             BindArray(0, texture);
             var swing = offhand ? Vector3.Zero : player.HeldItemRotationOffset;
@@ -405,7 +405,7 @@ public sealed class DebugSceneRenderer : IDisposable
             || !_itemMeshes.TryGetShape(ammo.Id, out var mesh, out var texture, 0)) return;
         BindArray(0, texture);
         Draw(mesh, BowString.NockedArrow(nock, BowString.ArrowRest(bow, sprite),
-            Vector3Utils.FromYawPitch(bodyYaw, bodyPitch), HeldItemPose.HeldItemScale * ammo.DisplayScale), viewProj);
+            Vector3Utils.FromYawPitch(bodyYaw, bodyPitch), ammo.Id), viewProj);
     }
 
     private void DrawPart(string part, in Matrix4x4 viewProj, Vector3 eyePos, float yaw, float pitch,

@@ -379,6 +379,13 @@ public sealed class ItemDefinition
     /// </summary>
     public string? HeldModel { get; set; }
 
+    /// <summary>
+    /// With a <see cref="HeldModel"/>: the copy carried in a player's hand stays the flat sprite, and the model is
+    /// what the item is everywhere else in the world (nocked on a bow, flying, stuck where it hit, lying as a drop).
+    /// An arrow: a sprite in the hand, a 3D arrow once it is on the string.
+    /// </summary>
+    public bool SpriteInHand { get; set; }
+
     /// <summary>Seconds between uses of this item; omitted for the global click rate.</summary>
     public float? UseDelay { get; set; }
 

@@ -69,6 +69,7 @@ public static class ItemFactory
         ShrapnelProfile? Shrapnel = null,
         IReadOnlyList<GearPassive>? OnHit = null,
         HeldModel? HeldModel = null,
+        bool SpriteInHand = false,
         float ThrowChargeNeeded = 0f,
         bool ThrowSticks = false,
         bool ShotOnly = false,

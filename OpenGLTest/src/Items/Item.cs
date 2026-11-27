@@ -96,6 +96,14 @@ public abstract class Item
     /// </summary>
     public HeldModel? HeldModel { get; internal init; }
 
+    /// <summary>Whether the copy in a player's hand stays the sprite although the item has a <see cref="HeldModel"/>
+    /// (an arrow, which is 3D only once it is nocked, shot, stuck or dropped).</summary>
+    public bool SpriteInHand { get; internal init; }
+
+    /// <summary>Whether the item is drawn as its <see cref="HeldModel"/> rather than its sprite: always for a 3D item,
+    /// except <paramref name="inHand"/> (carried in a player's hand) for one that keeps its sprite there.</summary>
+    public bool DrawnAsModel(bool inHand) => HeldModel != null && !(inHand && SpriteInHand);
+
     /// <summary>Whether the item declares a <c>tool</c> block and therefore mines as a tool
     /// rather than at the bare-hand baseline. Membership in tool tags comes from the tag
     /// files, not from this flag.</summary>
@@ -377,6 +385,7 @@ public abstract class Item
         ThrowSize = spec.ThrowSize;
         IngotBlockId = spec.IngotBlockId;
         HeldModel = spec.HeldModel;
+        SpriteInHand = spec.SpriteInHand;
         ThrowChargeNeeded = spec.ThrowChargeNeeded;
         ThrowSpeedScale = spec.ThrowSpeedScale;
         Emissive = spec.Emissive;

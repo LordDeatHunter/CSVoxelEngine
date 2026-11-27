@@ -115,6 +115,8 @@ internal static class ItemLoader
             }
 
             var heldModel = LoadHeldModel(definition.HeldModel, path);
+            if (definition.SpriteInHand && heldModel == null)
+                throw new InvalidOperationException($"Item '{path}' sets spriteInHand but has no heldModel.");
 
             var sheet = ParseSpritesheet(definition.Spritesheet, path);
             var display = ParseDisplay(definition.Display, path);
@@ -238,6 +240,7 @@ internal static class ItemLoader
                 Shrapnel: shrapnel,
                 OnHit: onHit,
                 HeldModel: heldModel,
+                SpriteInHand: definition.SpriteInHand,
                 ThrowChargeNeeded: throwChargeNeeded,
                 ThrowSticks: definition.ThrowSticks,
                 ShotOnly: definition.ShotOnly,

@@ -1,4 +1,7 @@
 { "name": "Arrow", "texture": "assets/textures/items/flint_arrow.png",
+  // A sprite in the inventory and in the hand, a 3D arrow once it is nocked, shot, stuck or dropped
+  "heldModel": "assets/models/item/arrow.bbmodel",
+  "spriteInHand": true,
   "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.6 },
   // It needs a bow: never thrown by hand (the bow sets the shot's damage). Shot, it flies point first and stays stuck
   // in what it hit, to be picked back up

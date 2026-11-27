@@ -57,11 +57,12 @@ public class ItemMeshCache : IDisposable
     /// <summary>
     /// What an item is drawn as in the world (held, thrown, dropped): its <see cref="Item.HeldModel"/> with
     /// that model's skin when it has one, otherwise the sprite of <see cref="TryGetFrame"/>. Icons and the
-    /// flat sprites lying in stations keep asking for the sprite.
+    /// flat sprites lying in stations keep asking for the sprite, and so does the copy <paramref name="inHand"/>
+    /// (carried in a player's hand) of an item that keeps its sprite there (<see cref="Item.DrawnAsModel"/>).
     /// </summary>
-    public bool TryGetShape(ushort itemId, out Mesh mesh, out uint texture, int frame = 0)
+    public bool TryGetShape(ushort itemId, out Mesh mesh, out uint texture, int frame = 0, bool inHand = false)
     {
-        if (ItemRegistry.TryGet(itemId)?.HeldModel is not { } model)
+        if (ItemRegistry.TryGet(itemId) is not { HeldModel: { } model } item || !item.DrawnAsModel(inHand))
             return TryGetFrame(itemId, frame, out mesh, out texture);
 
         if (!_models.TryGetValue(itemId, out var entry))
