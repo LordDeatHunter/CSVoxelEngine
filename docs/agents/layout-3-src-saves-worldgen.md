@@ -514,6 +514,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       Caves/                   # the overworld cave biomes (plans/CAVE_BIOMES.md), namespace VoxelEngine.WorldGen.Caves
         CaveBiome.cs           # Plain / FrozenEcho / DesertEcho / Crystal / Fungal / MagmaDeep, apart from the surface Biome
         CaveCellRole.cs        # Interior / Wall / Floor / Ceiling: where a rock cell sits against the open cave
+        BiomeStone.cs          # each biome's own stone where the cave palette left plain rock: the frozen/desert
+                               #   echo cover and the Charred crust down to the echo band (material only)
         CaveBiomePalette.cs    # one cave biome's blocks: base stone, floor, ceiling, an accent and its rate
         CaveBiomes.cs          # the field (three 3D noises, seed offsets 179-181, on a stride-8 lattice), the one
                                #   Classify rule, the point query At, Fill (the per-chunk map), the palette pass Stamp

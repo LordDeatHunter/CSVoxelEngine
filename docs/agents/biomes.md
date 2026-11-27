@@ -685,6 +685,15 @@ plans/CAVE_BIOMES.md (Reference, "Cumulative cost (CB-5)"). `CaveBiomeTests`, `C
 spot per biome), `LayerBandTests.CaveBiomeBandsLieAboveTheBarrierInOrder`; `visual-examples/cave-biomes.json`
 (`VOXEL_TIME=147`), which also films each sub-biome's mob idle in its own atmosphere.
 
+**Each biome's own stone** (`WorldGen/Caves/BiomeStone.cs`, run in `Stage.CaveBiomes` right after the palette, its own
+`BiomeStone.WriteBand` and `StampGateTests` row): a material-only pass, so cave shapes, ores and the cave atmosphere keep
+reading the cave biome map. The echo leaves its cover (`CaveEchoCoverBlocks` plus jitter) plain, which used to leave a
+taiga's shallow caves, cave mouths and ravine walls in plain stone; now every plain stone cell in the top
+`BiomeStone.ShallowDepth` blocks of a frozen or taiga column takes the frozen echo's palette (frost stone, permafrost
+floors) and of a desert column the desert echo's (sandstone), and every plain stone cell of a Charred column down to
+`CaveEchoBottomY` becomes `charred_stone` (the province had no cave stone of its own). Only exact stone is rewritten,
+like the palette. `BiomeStoneTests`.
+
 **Cave shape and ores (CB-2)**, read from the same map: crystal cells open bigger cheese rooms, fungal cells wider spaghetti
 tunnels and magma-touched cells both cheese and caverns (`CaveShape`, scaled per region by `NoiseCaves`' ninth channel), and a
 worm node's radius is multiplied by its center's biome factor (`WormCarver.RadiusFactorAt`, exactly 1 above the sub band, so

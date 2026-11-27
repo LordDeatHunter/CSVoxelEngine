@@ -338,6 +338,10 @@ internal static class ChunkTerrainFill
         // which own their rooms. The cells were classified up front (Stage.CaveBiomeMap); this only dresses them
         if (caves is not null)
             CaveBiomes.Stamp(blocks, caves, worldX0, lowerBoundY, worldZ0);
+        // Each biome's own stone where the cave palette left plain rock (the frozen and desert echo cover, the
+        // Charred province's whole crust): material only, after the palette so its roles read the same cells
+        if (WorldGenerationConfig.CaveBiomesEnabled && Admits(stampGates, BiomeStone.WriteBand(column), lowerBoundY))
+            BiomeStone.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.CaveBiomes);
 
         // Dress the natural plain rock left below an exposed arid wall after the carvers,

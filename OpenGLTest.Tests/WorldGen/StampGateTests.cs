@@ -112,6 +112,8 @@ public sealed class StampGateTests
             }, false),
         new("CaveBiomes", Stage.CaveBiomes, (c, _) => CaveBiomes.WriteBand(c),
             (ushort[] b, ref byte[]? _, ColumnData c, int x, int y, int z) => CaveBiomes.Stamp(b, c, x, y, z), true),
+        new("BiomeStone", Stage.CaveBiomes, (c, _) => BiomeStone.WriteBand(c),
+            (ushort[] b, ref byte[]? _, ColumnData c, int x, int y, int z) => BiomeStone.Stamp(b, c, x, y, z), true),
         new("CaveOres", Stage.CaveOres, (_, _) => CaveOres.WriteBand(),
             (ushort[] b, ref byte[]? _, ColumnData c, int x, int y, int z) =>
             {
