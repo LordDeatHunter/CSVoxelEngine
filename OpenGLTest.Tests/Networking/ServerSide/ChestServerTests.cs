@@ -458,6 +458,31 @@ public sealed class ChestServerTests : IDisposable
     }
 
     [Fact]
+    public void AChangeNoViewerMadeStillReachesEveryOpenPanel()
+    {
+        var a = Connect("Alice");
+        var b = Connect("Bob");
+        var cell = PlaceChest(a);
+        Open(a, cell);
+        Open(b, cell);
+        Assert.True(_inboxes[a].Contents!.IsEmpty);
+
+        // Something other than a viewer's move fills a slot (a server system, a command): both panels follow
+        var aAnswers = _inboxes[a].Answers;
+        var bAnswers = _inboxes[b].Answers;
+        _world.Chests.Peek(cell.X, cell.Y, cell.Z)!.Set(0, new ChestSlot(Flint, 3, null));
+        TickUntil(() => _inboxes[a].Answers > aAnswers && _inboxes[b].Answers > bAnswers,
+            "the viewers never saw the change");
+        Assert.Equal(3, _inboxes[a].Contents!.CountOf(Flint));
+        Assert.Equal(3, _inboxes[b].Contents!.CountOf(Flint));
+
+        // Nothing changed since: no further answers
+        aAnswers = _inboxes[a].Answers;
+        for (var i = 0; i < 10; i++) Tick(0.05);
+        Assert.Equal(aAnswers, _inboxes[a].Answers);
+    }
+
+    [Fact]
     public void AMoveFromAPlayerWithNoOpenChestChangesNothingAndIsNotAnswered()
     {
         var a = Connect("Alice");

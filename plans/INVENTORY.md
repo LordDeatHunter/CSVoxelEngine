@@ -46,8 +46,7 @@ Accessory abilities, the ring ladder and the set rule change are done (docs/agen
   broken or walked away from. UI: a right-click on a chest is a `RightClickOutcome.Container` claim, `ChestInput` opens the
   `ChestView` card (`ChestCardLayout`/`ChestCardRenderer`) beside the [E] list, which then deposits on a row click (one unit,
   all with shift); the chest card withdraws the same way and has its own search field and wheel scroll. Scenario ops
-  `setblock`, `chest` and `chestrow`; `visual-examples/chests.json`. `ChestTests`, `ChestServerTests`. Known gaps: a chest
-  is not mirrored to other viewers' panels when a *non-viewer* changes it (only viewers can); no lid animation.
+  `setblock`, `chest` and `chestrow`; `visual-examples/chests.json`. `ChestTests`, `ChestServerTests`.
 - **What I-1 shipped.** Gear instances live in the same instance list as tools (`Inventory.Tools`, `ItemStack`)
   but have their own pool category (`InventoryCategory.Gear`, `GearConfig.GearCapacity`, `UsedOf`, `CapacityOf`,
   `GearEntries`), so every tool-instance lookup, the save and the wire carry them unchanged. `Equipment`

@@ -16,6 +16,9 @@ internal sealed class ChestSessions(ServerState state)
     private readonly List<ServerPlayer> _closing = [];
     // The cells at least one player has open, rebuilt each pump for the world's lids
     private readonly HashSet<(int X, int Y, int Z)> _viewed = [];
+    // The contents version each viewed chest was last sent at, so a change nobody's move made still reaches its viewers
+    private readonly Dictionary<(int X, int Y, int Z), int> _sentVersions = [];
+    private readonly List<(int X, int Y, int Z)> _unviewed = [];
 
     /// <summary>A player asks to open the chest at a cell: its contents come back, or the closed answer when it
     /// cannot be opened (not a chest, unloaded, out of reach, dead player).</summary>
@@ -46,6 +49,7 @@ internal sealed class ChestSessions(ServerState state)
         state.World.Towers.AlarmPilesNear((x, y, z));
         state.World.Towers.BeginRitualFromChest((x, y, z));
         SendContents(client, x, y, z, chest);
+        _sentVersions[(x, y, z)] = chest.Version;
     }
 
     /// <summary>A player moves things between its inventory and the chest it has open.</summary>
@@ -78,7 +82,9 @@ internal sealed class ChestSessions(ServerState state)
     /// Once a pump: closes the chest of every player who walked out of reach, died, or whose chest no longer exists
     /// (broken, blasted, replaced), telling them with the closed answer. Then tells the world's lids which chests
     /// still have a viewer (<see cref="ChestLids.SetViewed"/>), which the station broadcast carries to every client:
-    /// a chest's lid opens for everyone when its first viewer arrives and shuts when its last one leaves.
+    /// a chest's lid opens for everyone when its first viewer arrives and shuts when its last one leaves. Last, a viewed
+    /// chest whose contents changed since they were last sent (by anything but a viewer's move, which sends at once) goes
+    /// to its viewers again, so every open panel shows the truth.
     /// </summary>
     internal void Tick()
     {
@@ -100,6 +106,18 @@ internal sealed class ChestSessions(ServerState state)
             if (player.OpenChest is { } cell)
                 _viewed.Add(cell);
         state.World.ChestLids.SetViewed(_viewed);
+
+        foreach (var cell in _viewed)
+        {
+            if (state.World.Chests.Peek(cell.X, cell.Y, cell.Z) is not { } chest) continue;
+            if (_sentVersions.TryGetValue(cell, out var sent) && sent == chest.Version) continue;
+            BroadcastContents(cell, chest);
+        }
+        _unviewed.Clear();
+        foreach (var cell in _sentVersions.Keys)
+            if (!_viewed.Contains(cell)) _unviewed.Add(cell);
+        foreach (var cell in _unviewed)
+            _sentVersions.Remove(cell);
     }
 
     private void Close(ServerPlayer player)
@@ -111,6 +129,7 @@ internal sealed class ChestSessions(ServerState state)
 
     private void BroadcastContents((int X, int Y, int Z) cell, ChestState chest)
     {
+        _sentVersions[cell] = chest.Version;
         foreach (var player in state.PlayerList)
             if (player.OpenChest == cell && state.Clients.TryGetValue(player.Id, out var client))
                 SendContents(client, cell.X, cell.Y, cell.Z, chest);
