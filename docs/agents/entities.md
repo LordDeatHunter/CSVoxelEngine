@@ -551,7 +551,8 @@ take a new species from it instead of naming it; adding one means a class, a row
   until hurt, then plays `threaten` once (claws up, standing still) and scuttles after its attacker on its `walk` at
   `CrabChaseSpeedFactor`, pinching at the `pinch` clip's `impact` whoever is within `CrabPinchReach`. Its anger lasts
   `CrabAngerSeconds` past its last sight of the target. Its legs are clip-driven. It drops a `crab_claw` (a second one
-  now and then) that a campfire cooks into a healing `cooked_crab_claw`. No sounds or sleep clip yet. `WildlifeTests`;
+  now and then) that a campfire cooks into a healing `cooked_crab_claw`, and 1% of the time a `sharp_crab_claw`, a knife
+  (`tags/knife.json`) that slices harder than the flint knife and softer than the obsidian dagger. No sounds or sleep clip yet. `WildlifeTests`;
   `visual-examples/crab.json` (`VOXEL_TIME=147`).
 - **Scorchback** (`Scorchback`): the Charred province's plated beast, neutral until hurt, immune to `burning` and
   `lavaProof`. Calm it wanders and basks (its `bask` clip). Any blow makes it angry for `ScorchbackAngerSeconds`

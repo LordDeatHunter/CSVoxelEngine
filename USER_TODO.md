@@ -90,7 +90,8 @@ body wears.
   hand-drawn art now and no longer generated). Made by `tools/generate-sea-item-sprites.py`: replace them by editing that generator (or remove
   it in the same change), or a re-run puts the placeholders back.
 - [ ] **Crab drops** — `crab_claw.png` and `cooked_crab_claw.png` (32x32, drawn at half resolution, 7 colors each: an
-  upright open pincer, dull orange raw, bright red cooked, white meat at the break). Made by
+  upright open pincer, dull orange raw, bright red cooked, white meat at the break) and `sharp_crab_claw.png` (a single
+  hooked finger lying like a knife, a pale edge and a dark point, 7 colors). Made by
   `tools/generate-crab-item-sprites.py`: replace them by editing that generator (or remove it in the same change), or a
   re-run puts the placeholders back.
 - [ ] **Leather works** — `salt.png`, `salted_hide.png`, `leather.png`, `bark.png` (32x32, drawn at

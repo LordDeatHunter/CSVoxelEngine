@@ -489,7 +489,7 @@ with no long timers: **skin -> scrape and salt -> tan -> cut**.
   them (`loot/<species>.json`).
 - **Scrape and salt** on the **fleshing beam** (`fleshing_beam`, a log on two legs, crafted from a log and planks), a work
   station with `{"tool": "knife", "recipes": "scrape"}`. Raw hides stack on it; a knife (`tags/knife.json`: the
-  `flint_knife`, crafted from flint and a branch, and the copper, obsidian and fang daggers) scrapes the one recipe
+  `flint_knife`, crafted from flint and a branch, and the copper, obsidian and fang daggers, and the crab's rare `sharp_crab_claw`) scrapes the one recipe
   (`recipes/scrape/salted_hide.json`) in a few left-click strokes, with no pick (a knife's slice never claims a click on
   the station its tag works: `LeftClickAction` checks the station tool before the blades), and its `collectWith: item/salt` keeps the scraped hide on the
   beam until a right-click with **salt** takes it off as a `salted_hide`, one salt a hide.
