@@ -115,10 +115,10 @@ internal sealed class BodyPartMatrices
             var mirror = new Vector3(bowSide, 1f, 1f);
             Vector3 Point(Vector3 world) => Vector3.Transform(world, toTorso) * mirror;
             Vector3 Axis(Vector3 world) => Vector3.TransformNormal(world, toTorso) * mirror;
-            var viewRight = Vector3.Normalize(Vector3.Cross(aim, Vector3.UnitY));
+            var (viewRight, viewUp) = BowString.ViewAxes(aim);
             var shoulder = pivot - Pivot("Torso") + _model.ShoulderPull(side > 0f);
             bow.ApplyArm(side, shoulder, new Vector3(-side, 0f, 0f), Point(side > 0f ? hands.BowHand : hands.StringHand),
-                Axis(viewRight) * bowSide, Axis(Vector3.Cross(viewRight, aim)), Axis(aim), _model.HandDepth(), ref upper, ref fore);
+                Axis(viewRight) * bowSide, Axis(viewUp), Axis(aim), _model.HandDepth(), ref upper, ref fore);
         }
 
         // A shoulder sits where it rests on the torso, slid in toward the body as the arm lifts (the socket), plus its
