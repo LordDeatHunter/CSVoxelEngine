@@ -461,16 +461,17 @@ internal sealed class BlockInteractions
     }
 
     /// <summary>
-    /// A right-click with a work station's tool on the station holding a stack: claims the click (it changes nothing)
-    /// and names the station in <paramref name="cell"/>, so the local player opens its recipe list on it to pick what
-    /// to work. A bare station is not claimed.
+    /// A right-click with a work station's tool on the station holding a stack it can work more than one way: claims
+    /// the click (it changes nothing) and names the station in <paramref name="cell"/>, so the local player opens its
+    /// recipe list on it to pick what to work. A bare station, and a stack with only one recipe offered (every input of
+    /// a fleshing beam: <see cref="WorkStationManager.State.Working"/> works it with no pick), is not claimed.
     /// </summary>
     internal bool TryOpenWorkList(float maxDistance, PlayerContext player, out Vector3 cell)
     {
         if (!TryAimedWorkStation(maxDistance, player, out cell, out var profile)
             || !Mining.IsStationTool(player.Inventory.HeldItem, profile))
             return false;
-        return _world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z) is { InputCount: > 0 };
+        return _world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)?.OfferedHere.Count > 1;
     }
 
     // The work station under this player's crosshair, tracked; false when the ray lands on anything else

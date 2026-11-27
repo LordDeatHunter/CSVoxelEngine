@@ -442,8 +442,9 @@ optional `"collectWith"` item, and one result is made by one recipe across all f
   of that input), and anything else, an empty hand included, takes one back (the whole stack while sneaking, `TryTake`; a
   pick the smaller stack no longer covers is forgotten with its hits); the station's tool never claims this click and a
   bare station none at all, so a block still places against it.
-- **The pick and the hits.** The tool's right-click on a stacked station (`BlockInteractions.TryOpenWorkList`,
-  `RightClickOutcome.Forge`) opens the recipe list (`App/ForgeInput`, `UI/Forge/ForgeView` + `ForgeLayout`, drawn by
+- **The pick and the hits.** The tool's right-click on a station whose stack has more than one recipe offered
+  (`BlockInteractions.TryOpenWorkList`, `RightClickOutcome.Forge`; a single-recipe stack, every fleshing beam input, needs
+  no pick and opens nothing) opens the recipe list (`App/ForgeInput`, `UI/Forge/ForgeView` + `ForgeLayout`, drawn by
   `ForgeRenderer` under the block's name: one card per recipe `WorkStationManager.Offered` gives the stack, that input's
   and no more than it holds). A card **picks** (`SmithingStations.Select` -> `TrySelect`; nothing leaves the stack yet),
   and the list closes on a pick, CLOSE, E, Escape, the pause menu, death, another item in hand, leaving reach or the stack
@@ -476,8 +477,9 @@ with no long timers: **skin -> scrape and salt -> tan -> cut**.
   them (`loot/<species>.json`).
 - **Scrape and salt** on the **fleshing beam** (`fleshing_beam`, a log on two legs, crafted from a log and planks), a work
   station with `{"tool": "knife", "recipes": "scrape"}`. Raw hides stack on it; a knife (`tags/knife.json`: the
-  `flint_knife`, crafted from flint and a branch, and the copper and obsidian daggers) scrapes the one recipe
-  (`recipes/scrape/salted_hide.json`) in a few strokes, and its `collectWith: item/salt` keeps the scraped hide on the
+  `flint_knife`, crafted from flint and a branch, and the copper, obsidian and fang daggers) scrapes the one recipe
+  (`recipes/scrape/salted_hide.json`) in a few left-click strokes, with no pick (a knife's slice never claims a click on
+  the station its tag works: `LeftClickAction` checks the station tool before the blades), and its `collectWith: item/salt` keeps the scraped hide on the
   beam until a right-click with **salt** takes it off as a `salted_hide`, one salt a hide.
 - **Salt** comes from **rock salt** (`rock_salt`, any pickaxe, drops 1-3 salt), which `WorldGen/Features/RockSaltGenerator`
   lays in the top `WorldGenerationConfig.RockSaltDepth` cells of bare surface stone: the deep sea floor (an ocean column

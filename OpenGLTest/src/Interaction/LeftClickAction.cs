@@ -330,6 +330,23 @@ internal sealed class LeftClickAction
         var held = HeldItem();
         var player = LocalPlayer.LocalContext();
 
+        // A work station's tool (a hammer on an anvil, a knife on a fleshing beam) works the recipe on it instead of
+        // mining the station. It goes before the blades: a knife or a dagger is a blade too, and its slice would
+        // otherwise claim every click on the beam
+        if (_hasSelectedBlock && Mining.IsStationTool(held, BlockType.ById[Edits.BlockIdAt(_selectedBlockPosition)]?.WorkStation))
+        {
+            ResetCombos();
+            StopBreaking();
+            if (!isHolding)
+            {
+                _creativeBreakTimer = float.PositiveInfinity;
+                return;
+            }
+            Camera.NotifyPlayerAction();
+            UpdateWorkStationHit(held!);
+            return;
+        }
+
         // A blade owns the left-click outright: every press swings it (and buffers the next swing
         // while one plays), so it never mines.
         if (held is { Attack: AttackPattern.Slice })
@@ -381,15 +398,6 @@ internal sealed class LeftClickAction
         if (BlockType.IsFluid(Edits.BlockIdAt(_selectedBlockPosition)))
         {
             StopBreaking();
-            return;
-        }
-
-        // A work station's tool (a hammer on an anvil, a knife on a fleshing beam) works the recipe on it instead of
-        // mining the station
-        if (Mining.IsStationTool(held, BlockType.ById[Edits.BlockIdAt(_selectedBlockPosition)]?.WorkStation))
-        {
-            StopBreaking();
-            UpdateWorkStationHit(held!);
             return;
         }
 
