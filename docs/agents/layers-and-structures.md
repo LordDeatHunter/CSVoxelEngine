@@ -132,6 +132,11 @@ since a sky waystone stays inside its island's disc. Stages `WaystonesSurface`, 
 waystone's cells too. Measured over the default seed (3600 ruin cells a kind): a satellite beside 24% of surface ruins, 27% of
 underground rooms, about 35% of the (rare) hell ruins and 11% of sky ruins (islands are often too small or uneven), at a mean
 center distance of 20-22 blocks (10 on islands). `WaystonePlacementTests`; `visual-examples/waystones.json` (`VOXEL_TIME=147`)
-films the nearest satellite of each realm on the default seed.
+films the nearest satellite of each realm on the default seed. Every world also has one **spawn waystone**
+(`WaystonePlacement.TryFindSpawn`, stamped with the surface ones by `StampSurface` for chunks within its reach of the
+origin): a pure function of the seed (salt `0x5A57`) that tries `WaystoneSpawnSiteTries` hashed angles round the origin, the
+distance stepping out from `WaystoneSpawnMinDistance` to `WaystoneSpawnMaxDistance`, the first site passing `TrySurfaceGround`
+winning with a surface satellite of that site's biome. It is worldgen, so an older save gains it only in chunks it never
+saved.
 
 Issue #10 translates the entire barrier band and hell entry down exactly 200 blocks. The existing magma-deep entry stays at -264, extending the overworld deep band by 200 blocks; cave/ore bands, ruins, LOD underground bounds, mob spawns, fog, difficulty and waystone realms all read these shared bounds. Hell noise remains world-aligned; newly generated terrain changes, while modified saved chunks keep their snapshots.

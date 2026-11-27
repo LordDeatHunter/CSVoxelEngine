@@ -13,11 +13,13 @@ namespace VoxelEngine.WorldGen.Structures;
 /// are tried in order, the first whose site passes that realm's ruin rule winning (level dry land, a sealed chamber at a
 /// hashed depth, a level pocket floor in the same hell layer, the same island's top). A pure function of (ruin cell, seed):
 /// every chunk the footprint crosses recomputes the ruin and its satellite and stamps its own part, so the seams agree with no
-/// cross-chunk writes. A satellite never overlaps its own ruin's footprint.
+/// cross-chunk writes. A satellite never overlaps its own ruin's footprint. Every world also has one waystone near its spawn
+/// (<see cref="TryFindSpawn"/>), a pure function of the seed alone.
 /// </summary>
 public static class WaystonePlacement
 {
     private const int SatelliteSalt = 0x5E7E;
+    private const int SpawnSalt = 0x5A57;
 
     // The widest clearance two footprints can need: the largest pair of halves plus the gap
     private const int LargestClearance = 2 * (StructureRegistry.MaxSize / 2) + WorldFeatureConfig.WaystoneRuinGap;
@@ -43,6 +45,53 @@ public static class WaystonePlacement
             if (TryFindSurface(cellX, cellZ, (worldX0, worldZ0), out _, out var waystone))
                 Stamp(blocks, ref state, worldX0, worldY0, worldZ0, waystone);
         StampTowers(blocks, ref state, worldX0, worldY0, worldZ0);
+        StampSpawn(blocks, ref state, worldX0, worldY0, worldZ0);
+    }
+
+    // ---- Spawn ----
+
+    // How far from the origin the spawn waystone's footprint can reach: its farthest center plus the widest half and a column
+    private static readonly int SpawnReach =
+        (int)Math.Ceiling(WorldFeatureConfig.WaystoneSpawnMaxDistance) + StructureRegistry.MaxSize / 2 + 2;
+
+    // Stamps the spawn waystone when the chunk lies near enough to the origin for its footprint to reach it
+    private static void StampSpawn(ushort[] blocks, ref byte[]? state, int worldX0, int worldY0, int worldZ0)
+    {
+        if (worldX0 > SpawnReach || worldX0 + Chunk.Size - 1 < -SpawnReach
+            || worldZ0 > SpawnReach || worldZ0 + Chunk.Size - 1 < -SpawnReach)
+            return;
+        if (TryFindSpawn(out var waystone))
+            Stamp(blocks, ref state, worldX0, worldY0, worldZ0, waystone);
+    }
+
+    /// <summary>The waystone every world has near its spawn (the origin, <see cref="Player.SpawnOverrides"/>): up to
+    /// <see cref="WorldFeatureConfig.WaystoneSpawnSiteTries"/> sites at hashed angles round the origin, stepping out from
+    /// <see cref="WorldFeatureConfig.WaystoneSpawnMinDistance"/> to <see cref="WorldFeatureConfig.WaystoneSpawnMaxDistance"/>,
+    /// the first on level dry land (<see cref="RuinPlacement.TrySurfaceGround"/>, so never inside a tower) winning, with a
+    /// surface satellite template of that site's biome. A pure function of the seed; false only when every site is water or
+    /// rough.</summary>
+    internal static bool TryFindSpawn(out PlacedStructure waystone)
+    {
+        waystone = default;
+        var seedHash = SplitMix64.Hash(0, 0, WorldGenerationConfig.Seed ^ SpawnSalt);
+        const int tries = WorldFeatureConfig.WaystoneSpawnSiteTries;
+        for (var attempt = 0; attempt < tries; attempt++)
+        {
+            var tryHash = TryHash(seedHash, attempt);
+            var angle = SplitMix64.Unit(tryHash, 2) * (2 * Math.PI);
+            var d = WorldFeatureConfig.WaystoneSpawnMinDistance
+                    + (WorldFeatureConfig.WaystoneSpawnMaxDistance - WorldFeatureConfig.WaystoneSpawnMinDistance) * attempt / (tries - 1);
+            var x = (int)Math.Round(Math.Cos(angle) * d, MidpointRounding.AwayFromZero);
+            var z = (int)Math.Round(Math.Sin(angle) * d, MidpointRounding.AwayFromZero);
+            if (TerrainGenerator.BiomeAt(x, z) == Biome.Ocean
+                || !StructureRegistry.TryPick(StructureKind.Surface, TerrainGenerator.BiomeAt(x, z), SplitMix64.Unit(tryHash, 4),
+                    out var template, satellite: true)
+                || !RuinPlacement.TrySurfaceGround(template, x, z, out var ground))
+                continue;
+            waystone = new PlacedStructure(template, RuinPlacement.TurnsOf(tryHash), x, ground + 1 - template.GroundLayer, z);
+            return true;
+        }
+        return false;
     }
 
     /// <summary>The surface ruin of a ruin cell and its waystone: false when the cell holds no ruin, the ruin no satellite, or

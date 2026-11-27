@@ -205,6 +205,12 @@ public static class WorldFeatureConfig
     public const int WaystoneRuinGap = 2;
     // Distances and directions tried in order for a waystone's site, the first that passes its realm's rule winning
     public const int WaystoneSiteTries = 3;
+    // Every world has one waystone near its spawn (WaystonePlacement.TryFindSpawn): WaystoneSpawnSiteTries sites round the
+    // origin at hashed angles, their distance stepping out from WaystoneSpawnMinDistance to WaystoneSpawnMaxDistance, the
+    // first on level dry land winning
+    public const float WaystoneSpawnMinDistance = 10f;
+    public const float WaystoneSpawnMaxDistance = 72f;
+    public const int WaystoneSpawnSiteTries = 64;
 
     // --- Geodes (GeodeGenerator): a crystal-lined hollow sphere deep in rock ---
     public const bool GeodesEnabled = true;

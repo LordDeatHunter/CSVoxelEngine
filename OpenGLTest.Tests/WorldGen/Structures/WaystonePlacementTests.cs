@@ -192,6 +192,39 @@ public sealed class WaystonePlacementTests
     }
 
     [Fact]
+    public void EveryWorldHasAWaystoneAShortWalkFromItsSpawn()
+    {
+        try
+        {
+            foreach (var seed in new[] { WorldSeed.Default, 1, 1234, 98765, -42, 777 })
+            {
+                WorldSeed.Apply(seed);
+                Assert.True(WaystonePlacement.TryFindSpawn(out var waystone), $"seed {seed} has no spawn waystone");
+                Assert.True(WaystonePlacement.TryFindSpawn(out var again));
+                Assert.Equal(waystone, again);
+
+                // Near the origin, but never over the spawn column itself
+                var distance = MathF.Sqrt(waystone.X * waystone.X + waystone.Z * waystone.Z);
+                Assert.InRange(distance, WorldFeatureConfig.WaystoneSpawnMinDistance - 1f, WorldFeatureConfig.WaystoneSpawnMaxDistance + 1f);
+                Assert.False(waystone.MinX <= 0 && waystone.MaxX >= 0 && waystone.MinZ <= 0 && waystone.MaxZ >= 0,
+                    $"seed {seed}'s spawn waystone covers the spawn column");
+
+                // ... and the world really generates it there
+                var (x, y, z) = WaystoneCell(waystone);
+                var chunk = new Chunk(null!, new Vector3(x >> Chunk.SizeShift, y >> Chunk.SizeShift, z >> Chunk.SizeShift),
+                    generateBlockData: false);
+                ChunkTerrainFill.GenerateBlockData(chunk);
+                Assert.Equal(WaystoneOf(StructureKind.Surface),
+                    chunk.GetLocalBlock(x & Chunk.SizeMask, y & Chunk.SizeMask, z & Chunk.SizeMask));
+            }
+        }
+        finally
+        {
+            WorldSeed.Apply(WorldSeed.Default);
+        }
+    }
+
+    [Fact]
     public void NoLaterFeatureGrowsInsideAGeneratedWaystoneChamber()
     {
         var checkedChambers = 0;
