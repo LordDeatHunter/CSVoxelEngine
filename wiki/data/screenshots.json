@@ -74,6 +74,31 @@
     "caption": "Open leads and floes where the sea is just cold enough.",
     "group": "biome"
   },
+  "jungle": {
+    "title": "Jungle",
+    "caption": "A dense mahogany canopy with emergent giants rising over it.",
+    "group": "biome"
+  },
+  "jungle_floor": {
+    "title": "Jungle floor",
+    "caption": "Tall red trunks over mud, ferns and bushes, with vines hanging from the crowns.",
+    "group": "biome"
+  },
+  "jungle_tube": {
+    "title": "Jungle tube cave",
+    "caption": "Under a jungle the shallow caves are wide tubes walled in overgrown stone.",
+    "group": "cave"
+  },
+  "jungle_shaft": {
+    "title": "A jungle shaft",
+    "caption": "Looking up a leaf-covered shaft from its foot.",
+    "group": "cave"
+  },
+  "charred": {
+    "title": "Charred land",
+    "caption": "A volcanic province of charred stone, ash and cinder.",
+    "group": "biome"
+  },
   "origin_valley": {
     "title": "The spawn valley",
     "caption": "Near the spawn the land is kept calm: gentle hills and a wide valley.",

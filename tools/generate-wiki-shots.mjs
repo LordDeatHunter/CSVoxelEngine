@@ -39,6 +39,13 @@ const SCENARIOS = [
     ['pack_ice', 'Pack ice', 'In cold seas the water freezes into a walkable sheet, broken into floes.', 'biome', [-951.5, 120.5, -2535.5], 144, -35, 30],
     ['pack_ice_low', 'Pack ice, ground level', 'Open leads and floes where the sea is just cold enough.', 'biome', [-1055.5, 3.5, -2455.5], 144, -6, 10]
   ]),
+  day('jungle', 147, 'The jungle and its caves, and the charred land (seed 1337, Dynamic; poses from jungle.json and jungle-caves.json, the charred one located by scan).', [
+    ['jungle', 'Jungle', 'A dense mahogany canopy with emergent giants rising over it.', 'biome', [3940.5, 120.5, 811.5], 0, -28, 30],
+    ['jungle_floor', 'Jungle floor', 'Tall red trunks over mud, ferns and bushes, with vines hanging from the crowns.', 'biome', [3992.5, 36.5, 811.5], 0, -4, 8],
+    ['jungle_tube', 'Jungle tube cave', 'Under a jungle the shallow caves are wide tubes walled in overgrown stone.', 'cave', [1731.5, 91.62, -1724.5], 0, -5, 15],
+    ['jungle_shaft', 'A jungle shaft', 'Looking up a leaf-covered shaft from its foot.', 'cave', [4051.5, 23.5, 747.5], 90, 70, 10],
+    ['charred', 'Charred land', 'A volcanic province of charred stone, ash and cinder.', 'biome', [0.5, 86.5, 846.5], 90, -16, 20]
+  ]),
   day('highlands', 30, 'Highland terrain and mountains.', [
     ['origin_valley', 'The spawn valley', 'Near the spawn the land is kept calm: gentle hills and a wide valley.', 'terrain', [0.5, 45.5, 60.5], -90, -14, 12],
     ['forest_highland', 'Highlands', 'A continent-scale lift raises some regions into highlands.', 'terrain', [-3450.5, 110.5, 2000.5], 45, -16, 25],
