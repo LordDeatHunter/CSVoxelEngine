@@ -196,6 +196,10 @@ public abstract class Item
     /// <summary>Whether a thrown copy stays stuck where it lands (terrain or a mob) rather than becoming a loose drop.</summary>
     public bool ThrowSticks { get; internal init; }
 
+    /// <summary>Whether the item only flies off a bow (a bow's ammo): never thrown by hand, so it has no
+    /// <see cref="ThrowDamage"/> and is not <see cref="IsThrowable"/>.</summary>
+    public bool ShotOnly { get; internal init; }
+
     /// <summary>Whether a release at <paramref name="charge01"/> throws this item rather than canceling the wind-up.</summary>
     public bool ThrowsAt(float charge01) => IsThrowable && charge01 >= ThrowChargeNeeded;
 
@@ -386,6 +390,7 @@ public abstract class Item
         Sweep = spec.Sweep;
         Bow = spec.Bow;
         ThrowSticks = spec.ThrowSticks;
+        ShotOnly = spec.ShotOnly;
         Rarity = spec.Rarity;
     }
 

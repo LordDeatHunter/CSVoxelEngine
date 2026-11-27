@@ -163,11 +163,17 @@ internal static class ItemLoader
                         $"Item '{path}' has throwDamage {definition.ThrowDamage}; expected 0..1000.");
             }
 
-            if (definition.ThrowAligned && throwDamage == null)
-                throw new InvalidOperationException($"Item '{path}' sets throwAligned but has no throwDamage.");
+            if (definition.ShotOnly && throwDamage != null)
+                throw new InvalidOperationException(
+                    $"Item '{path}' is shotOnly but has a throwDamage; a bow sets its shot's damage.");
 
-            if (definition.ThrowSticks && throwDamage == null)
-                throw new InvalidOperationException($"Item '{path}' sets throwSticks but has no throwDamage.");
+            // An item that flies is either thrown by hand or shot from a bow
+            var flies = throwDamage != null || definition.ShotOnly;
+            if (definition.ThrowAligned && !flies)
+                throw new InvalidOperationException($"Item '{path}' sets throwAligned but has no throwDamage and is not shotOnly.");
+
+            if (definition.ThrowSticks && !flies)
+                throw new InvalidOperationException($"Item '{path}' sets throwSticks but has no throwDamage and is not shotOnly.");
 
             var throwChargeNeeded = definition.ThrowChargeNeeded ?? 0f;
             if (definition.ThrowChargeNeeded.HasValue && throwDamage == null)
@@ -234,6 +240,7 @@ internal static class ItemLoader
                 HeldModel: heldModel,
                 ThrowChargeNeeded: throwChargeNeeded,
                 ThrowSticks: definition.ThrowSticks,
+                ShotOnly: definition.ShotOnly,
                 ThrowSpeedScale: throwSpeedScale,
                 Emissive: emissive,
                 EmissiveMaskPath: emissiveMask,

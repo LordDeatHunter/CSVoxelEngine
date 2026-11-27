@@ -119,6 +119,25 @@ public sealed class BowShotTests : IDisposable
     }
 
     [Fact]
+    public void AnArrowInTheHandIsNeverThrownWithoutABow()
+    {
+        Range(5);
+        var context = _world!.Player.Context;
+        var arrow = ItemRegistry.TryGet(Bow.AmmoId)!;
+        Assert.True(arrow.ShotOnly);
+        Assert.False(arrow.IsThrowable);
+
+        // The bow is out of the hand and the arrows are in it: a full wind-up releases nothing and spends nothing
+        for (var slot = 0; slot < VoxelEngine.UI.InventoryPanel.Inventory.SlotCount && context.Inventory.SelectedBlockId != Bow.AmmoId; slot++)
+            context.Inventory.Select(slot);
+        Assert.Equal(Bow.AmmoId, context.Inventory.SelectedBlockId);
+        Assert.False(_world.World.Throws.ThrowFor(context, 1f));
+        Assert.Equal(5, context.Inventory.CountFor(Bow.AmmoId));
+        _world.World.Throws.RefreshProjectiles();
+        Assert.Empty(_world.World.Projectiles);
+    }
+
+    [Fact]
     public void ABowWithoutArrowsOrAReleaseTooEarlyShootsNothing()
     {
         Range(0);

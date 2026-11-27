@@ -168,6 +168,13 @@ public sealed class ItemDefinition
     public bool ThrowSticks { get; set; }
 
     /// <summary>
+    /// The item only ever flies off a bow (it is some bow's <c>ammo</c>): it cannot be wound up and thrown by hand,
+    /// and takes no <see cref="ThrowDamage"/> (the bow sets the shot's damage). It may still set
+    /// <see cref="ThrowAligned"/> and <see cref="ThrowSticks"/>, which describe how the shot copy flies and lands.
+    /// </summary>
+    public bool ShotOnly { get; set; }
+
+    /// <summary>
     /// A block whose small cube a throw of this item draws in place of the item's sprite (a flint or obsidian shard
     /// flies as the same stone cube it rests as on the ground), named like <c>use.block</c>, e.g. <c>block/pebble</c>.
     /// Needs <see cref="ThrowDamage"/>.

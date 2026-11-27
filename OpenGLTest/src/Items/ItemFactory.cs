@@ -71,6 +71,7 @@ public static class ItemFactory
         HeldModel? HeldModel = null,
         float ThrowChargeNeeded = 0f,
         bool ThrowSticks = false,
+        bool ShotOnly = false,
         float ThrowSpeedScale = 1f,
         float Emissive = 0f,
         string? EmissiveMaskPath = null,
