@@ -90,6 +90,13 @@ public sealed class ServerPlayerStatusTests
         var dry = new ServerPlayer(2, "Dry", new Vector3(12.5f, StandingEyeY, 12.5f));
         var creative = new ServerPlayer(3, "Creative", new Vector3(6.5f, StandingEyeY, 6.5f)) { Creative = true };
 
+        // The first tick reports where each stands (the surface biome under the eye); only what follows is the lava's
+        foreach (var player in new[] { burning, dry, creative })
+        {
+            player.TickStatus(Dt, chunks);
+            player.StatusDirty = false;
+        }
+
         var seconds = 3f * PlayerHealth.LavaTickSeconds;
         for (var t = 0f; t < seconds; t += Dt)
         {

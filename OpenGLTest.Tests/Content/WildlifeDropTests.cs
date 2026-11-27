@@ -22,6 +22,12 @@ public sealed class WildlifeDropTests
         foreach (var name in WildlifeSpecies.Names)
         {
             var table = EntityRegistry.Require(name).LootTable;
+            // A critter (a firefly, a butterfly) drops nothing; every other animal drops something of its own
+            if (WildlifeSpecies.IsCritter(WildlifeSpecies.KindOf(name)!.Value))
+            {
+                Assert.Null(table);
+                continue;
+            }
             Assert.True(table != null, $"{name} has no loot table");
             var drops = table!.AllEntries().Where(e => !e.IsEmpty).ToArray();
             Assert.NotEmpty(drops);
@@ -34,7 +40,7 @@ public sealed class WildlifeDropTests
     {
         var cooked = 0;
         foreach (var name in WildlifeSpecies.Names)
-        foreach (var entry in EntityRegistry.Require(name).LootTable!.AllEntries())
+        foreach (var entry in EntityRegistry.Require(name).LootTable?.AllEntries() ?? [])
         {
             if (ContentRegistry.CookRecipeForInput(entry.Item) is not { } recipe) continue;
             cooked++;

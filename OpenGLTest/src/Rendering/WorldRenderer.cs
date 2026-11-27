@@ -381,9 +381,12 @@ internal sealed class WorldRenderer
         FrameProfiler.End(ProfileSection.RaysPass);
 
         // Godrays: the same march over dry air when the sun is in view; also after everything that
-        // writes depth, since it reads the scene depth
+        // writes depth, since it reads the scene depth. The mist goes first in the same row, so the
+        // shafts show through it
         FrameProfiler.Begin(ProfileSection.GodraysPass);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.GodraysPass);
+        renderManager.Screen.RenderMist(Camera);
+        renderManager.Screen.RenderPrecipitation(Camera);
         renderManager.Screen.RenderGodrays(Camera);
         // The sun dazzle shares the godrays' row: one more full-screen draw toward the sun, over
         // the shafts and everything else

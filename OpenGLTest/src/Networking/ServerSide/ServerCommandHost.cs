@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Commands;
 using VoxelEngine.Simulation.Tower;
+using VoxelEngine.Weather;
 
 namespace VoxelEngine.Networking.ServerSide;
 
@@ -38,6 +39,12 @@ internal sealed class ServerCommandHost(ServerState state, ServerBroadcasts broa
     public void SetLightingTime(double seconds)
     {
         state.World.SetLightingTime(seconds);
+        broadcasts.BroadcastTime();
+    }
+
+    public void ForceWeather(WeatherKind kind, double seconds)
+    {
+        state.World.Weather.Force(kind, 1f, state.World.LightingTime, seconds);
         broadcasts.BroadcastTime();
     }
 

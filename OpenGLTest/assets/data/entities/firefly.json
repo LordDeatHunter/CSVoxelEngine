@@ -1,0 +1,11 @@
+{
+  "name": "Firefly",
+  // A small beetle whose lantern glows, drifting in slow swarms over the woods and meadows by night (Firefly,
+  // WildlifeConfig). A critter: one hit point, it never notices anybody. Its model is authored four times too big
+  "attitude": "neutral",
+  "hp": 1,
+  "scale": 0.25,
+  "emissive": 2.5,
+  "blood": { "color": [200, 240, 120] },
+  "model": "assets/models/entity/firefly.bbmodel"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Butterfly",
+  // A fluttering flyer of the flowering lands by day (Butterfly, WildlifeConfig). A critter: one hit point, it never
+  // notices anybody. Its model is authored four times too big
+  "attitude": "neutral",
+  "hp": 1,
+  "scale": 0.25,
+  "blood": { "color": [230, 150, 60] },
+  "model": "assets/models/entity/butterfly.bbmodel"
+}

@@ -17,6 +17,7 @@ using VoxelEngine.UI.Groups;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.Menus;
 using VoxelEngine.UI.Waystone;
+using VoxelEngine.Weather;
 
 namespace VoxelEngine.Networking.Client;
 
@@ -310,6 +311,7 @@ internal sealed class ClientSession
             }
             case NetMessage.TimeSync:
                 w.SetLightingTime(reader.ReadDouble());
+                w.Weather.Mirror(new WeatherState(reader.ReadFloat(), reader.ReadFloat(), reader.ReadFloat()));
                 break;
             case NetMessage.PlayerList:
             {
@@ -390,6 +392,7 @@ internal sealed class ClientSession
                 w.ClientMirror.ApplyNetworkMana(status.Mana, status.MaxMana);
                 w.ClientMirror.ApplyNetworkEffects(status.EffectMask);
                 w.ClientMirror.ApplyNetworkCaveBiome(status.CaveBiome);
+                w.ClientMirror.ApplyNetworkSurfaceBiome(status.SurfaceBiome);
                 // Each block the server judged spends this client's guard and stamina and plays here
                 for (var b = 0; b < status.GuardBlocks; b++)
                     w.Camera.Guard?.MirrorBlock(w.Camera.Stamina);

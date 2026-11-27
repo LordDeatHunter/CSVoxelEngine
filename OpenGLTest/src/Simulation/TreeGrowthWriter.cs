@@ -213,14 +213,16 @@ public sealed class TreeGrowthWriter
         && !BlockType.IsReplaceableByPlacement(id, state);
 
     /// <summary>
-    /// Whether a sapling may root on this ground: a solid, non-fluid cell, and for a species whose
-    /// worldgen needs soil (<see cref="TreeWorldgenRules.MinSoil"/> above 0) the surface or soil
-    /// block.
+    /// Whether a sapling may root on this ground: a solid, non-fluid cell; one of the species' own ground blocks
+    /// when it names them (<see cref="TreeWorldgenRules.GroundIds"/>, a cactus's sand); otherwise, for a species
+    /// whose worldgen needs soil (<see cref="TreeWorldgenRules.MinSoil"/> above 0), the surface or soil block.
     /// </summary>
     private static bool IsSaplingGround(TreeSpecies species, ushort id, byte state)
     {
         if (!BlockType.IsSolidCell(id, state) || BlockType.IsFluid(id))
             return false;
+        if (species.Worldgen is { GroundIds.Length: > 0 } rules)
+            return Array.IndexOf(rules.GroundIds, id) >= 0;
         if (species.Worldgen?.MinSoil > 0)
             return id == TerrainGenerator.SurfaceBlock || id == TerrainGenerator.SoilBlock;
         return true;

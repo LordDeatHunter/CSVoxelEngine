@@ -659,7 +659,7 @@ public sealed class TreeGrowthTests
         foreach (var species in StampedTree.WorldgenSpecies)
         {
             var rootX = RootXOf(test++);
-            var chunks = FloorWorld(species, rootX, TerrainGenerator.SurfaceBlock);
+            var chunks = FloorWorld(species, rootX, OwnGround(species));
 
             var result = new TreeGrowthWriter().Grow(chunks, species, rootX, RootY, RootZ, 20, Seed);
 
@@ -686,7 +686,7 @@ public sealed class TreeGrowthTests
 
             var result = new TreeGrowthWriter().Grow(chunks, species, rootX, RootY, RootZ, 20, Seed);
 
-            if (species.Worldgen!.MinSoil > 0)
+            if (species.Worldgen!.MinSoil > 0 || species.Worldgen.GroundIds.Length > 0)
             {
                 Assert.Equal(TreeGrowthStatus.NoGround, result.Status);
                 Assert.Empty(Diff(before, SnapshotReach(chunks, species, rootX)));
@@ -698,6 +698,29 @@ public sealed class TreeGrowthTests
             }
         }
     }
+
+    [Fact]
+    public void ASpeciesThatNamesItsGroundRootsOnNothingElse()
+    {
+        var test = 130;
+        foreach (var species in StampedTree.WorldgenSpecies)
+        {
+            if (species.Worldgen!.GroundIds.Length == 0) continue;
+            var rootX = RootXOf(test++);
+            var chunks = FloorWorld(species, rootX, TerrainGenerator.SurfaceBlock);
+            if (Array.IndexOf(species.Worldgen.GroundIds, TerrainGenerator.SurfaceBlock) >= 0) continue;
+            Assert.Equal(TreeGrowthStatus.NoGround,
+                new TreeGrowthWriter().Grow(chunks, species, rootX, RootY, RootZ, 20, Seed).Status);
+
+            var own = FloorWorld(species, rootX, species.Worldgen.GroundIds[0]);
+            Assert.Equal(TreeGrowthStatus.Planted,
+                new TreeGrowthWriter().Grow(own, species, rootX, RootY, RootZ, 20, Seed).Status);
+        }
+    }
+
+    // The ground a sapling of the species takes: its own named ground when it has one, grass otherwise
+    private static ushort OwnGround(TreeSpecies species) =>
+        species.Worldgen is { GroundIds.Length: > 0 } rules ? rules.GroundIds[0] : TerrainGenerator.SurfaceBlock;
 
     [Fact]
     public void ASaplingNeedsAPlantableRootCell()
@@ -716,7 +739,7 @@ public sealed class TreeGrowthTests
             foreach (var blocker in blockers)
             {
                 var rootX = RootXOf(test++);
-                var chunks = FloorWorld(species, rootX, TerrainGenerator.SurfaceBlock);
+                var chunks = FloorWorld(species, rootX, OwnGround(species));
                 StampedTree.WriteCell(chunks, (rootX, RootY, RootZ), blocker.Id, blocker.State);
                 var before = SnapshotReach(chunks, species, rootX);
 
@@ -740,7 +763,7 @@ public sealed class TreeGrowthTests
         foreach (var species in StampedTree.WorldgenSpecies)
         {
             var rootX = RootXOf(test++);
-            var chunks = FloorWorld(species, rootX, TerrainGenerator.SurfaceBlock);
+            var chunks = FloorWorld(species, rootX, OwnGround(species));
             StampedTree.WriteCell(chunks, (rootX, RootY, RootZ), cover.Id, cover.State);
 
             var result = new TreeGrowthWriter().Grow(chunks, species, rootX, RootY, RootZ, 20, Seed);
@@ -759,8 +782,8 @@ public sealed class TreeGrowthTests
         foreach (var species in StampedTree.WorldgenSpecies)
         {
             var rootX = RootXOf(test++);
-            var a = FloorWorld(species, rootX, TerrainGenerator.SurfaceBlock);
-            var b = FloorWorld(species, rootX, TerrainGenerator.SurfaceBlock);
+            var a = FloorWorld(species, rootX, OwnGround(species));
+            var b = FloorWorld(species, rootX, OwnGround(species));
             var writerA = new TreeGrowthWriter();
             var writerB = new TreeGrowthWriter();
 
@@ -788,7 +811,7 @@ public sealed class TreeGrowthTests
         {
             var species = WideTreeSpecies.Default(shape, features: buttress);
             var rootX = RootXOf(test++);
-            var chunks = FloorWorld(species, rootX, TerrainGenerator.SurfaceBlock);
+            var chunks = FloorWorld(species, rootX, OwnGround(species));
             var writer = new TreeGrowthWriter();
             var mature = Math.Min(species.MaturityStepsMax, SimulationConfig.TreeGrowMaxPulsesPerCall);
 

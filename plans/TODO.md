@@ -297,7 +297,8 @@ single-arc player.
   **javelin** (reuses the throw animations, `V-16`), **right-click
   shield/block**, the **fireball** bridging to `P-14`, attack cooldown, and armor (`P-7`).
 - [ ] **`F-5` · Weather & day/night threat** — P1, M.
-  Rain/snow, thunder, cold at night so shelter matters; drives `V-1` and `P-39`. Pairs `P-57`.
+  The weather itself has landed (`rendering.md` "Weather"); still open is its threat: cold at night and in a
+  snowfall, rain putting out fires (`F-6`), so shelter matters; drives `P-39`. Pairs `P-57`.
 - [ ] **`F-6` · Fire spread & extinguishing** — P2, M.
   Leaves/logs catch, water/rain puts out; emergent danger. The campfire is the seed.
 - [ ] **`F-7` · Climbing — ladders, vines, ropes** — P2, M.
@@ -366,8 +367,6 @@ single-arc player.
 
 ### 4. Visual & particles
 
-- [ ] **`V-1` · Weather visuals — rain/snow particles, darkening, lightning** — P1, M.
-  Pairs `F-5`; the particle ring and cloud/day-night passes are the base.
 - [ ] **`V-5` · Item pickup sparkle & interaction feedback** — P2, S.
 - [ ] **`V-7` · Sunrise/sunset color grading** — P2, M.
 - [ ] **`V-8` · Post-processing: bloom, underwater fog gradient, damage/heal flash** — P2, L.
@@ -376,7 +375,6 @@ single-arc player.
   The goblin is the first articulated rig (nested Blockbench groups, keyframe clips, layered
   `EntityAnimator`), and DevStudio previews every clip. Still open: the slime is one
   baked mesh with a procedural squash, **no death animation**, and no hurt pose beyond the flash.
-- [ ] **`V-11` · Ambient critter particles (fireflies, insects)** — P2, S.
 - [ ] **`V-12` · Spell & ability VFX** — P3, L. Projectiles, cast gestures, impact, wards; for
   `P-14` (`MAGIC.md` `MG-10`), `P-18`.
 - [ ] **`V-13` · Machine & station animation** — P3, M.
@@ -384,8 +382,11 @@ single-arc player.
 - [ ] **`V-14` · Armor & weapon models** — P1 for armor (Milestone 1, with `P-7`), P3 for weapons, M.
   Worn armor layers, held-weapon meshes.
 - [ ] **`V-15` · Boss intro & death animations** — P3, M. For `P-17`.
-- [ ] **`V-16` · Weather depth** — P3, M. Lightning bolts, thunder flash, storm clouds, snow
-  accumulation; builds on `V-1`.
+- [ ] **`V-16` · Weather depth** — P3, M. The dynamic weather has landed (`rendering.md` "Weather": the seeded
+  cycle, `/weather`, rain/snow/dust, overcast and storm skies, gray clouds, mist, lightning flashes). Still open:
+  visible lightning bolts, snow accumulating on the ground in a snowfall, a wet-surface look, and the rain, wind and
+  thunder sounds (an ambience bed keyed to `EyeAtmosphere.Weather` and a thunder clap a moment after each
+  `Lightning.Flash`).
 - [ ] **`V-17` · Camera & movement feedback** — P2, S. Sprint FOV, head-bob, landing camera
   dip, hurt kick; builds on the existing trauma shake.
 - [ ] **`V-18` · Block & environment detail pass** — P3, M.

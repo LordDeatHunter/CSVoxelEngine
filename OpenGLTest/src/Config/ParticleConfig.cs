@@ -297,6 +297,28 @@ public static class ParticleConfig
     /// <summary>Trail color of a blade item whose JSON names no <c>trail</c> color (sRGB).</summary>
     public static readonly Rgba SliceTrailDefaultColor = new(220, 220, 255);
 
+    // --- Surface motes (AmbientEffects.UpdateSurfaceMotes, SurfaceClimate.Motes) ---
+    // Pollen over the meadows and woods by day, dust over the dry lands by day, ash over the Charred province at any
+    // hour, each at its rate around the eye in the open air (over its column's terrain), on the cave motes' emitter.
+    public const float PollenPerSecond = 5f;
+    public const float DustPerSecond = 7f;
+    public const float AshPerSecond = 9f;
+
+    /// <summary>A mote's mean lifetime (seconds), its random drift speed (blocks a second), its size and its
+    /// opacity at its fullest.</summary>
+    public const float SurfaceMoteLifetime = 6f;
+    public const float SurfaceMoteDrift = 0.12f;
+    public const float SurfaceMoteSize = 0.035f;
+    public const float SurfaceMoteAlpha = 0.8f;
+
+    /// <summary>How fast the wind carries pollen and ash, and dust (blocks a second).</summary>
+    public const float SurfaceMoteWindDrift = 0.5f;
+    public const float DustWindDrift = 1.6f;
+
+    /// <summary>How fast a flake of ash settles (blocks a second) and its size.</summary>
+    public const float AshFall = 0.25f;
+    public const float AshSize = 0.05f;
+
     // --- Cave biome motes (AmbientEffects.UpdateCaveMotes, CaveClimate.Motes) ---
     /// <summary>Radius around the eye, in blocks, inside which cave motes appear.</summary>
     public const float CaveMoteRadius = 10f;

@@ -579,7 +579,8 @@ public static class Program
         FrameProfiler.Begin(ProfileSection.Lighting);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.Lighting);
         renderManager.Lighting.SetLighting(world.LightingTime, world.Camera, world.PrimedTnt,
-            world.Camera.IsEyeInWater, world.Camera.IsEyeInLava, world.FireCells, eyeCaveBiome: world.EyeCaveBiome);
+            world.Camera.IsEyeInWater, world.Camera.IsEyeInLava, world.FireCells, eyeCaveBiome: world.EyeCaveBiome,
+            eyeSurfaceBiome: world.EyeSurfaceBiome, weather: world.WeatherNow);
         ambience?.Update(renderManager.Lighting.Dayness, (float)MathUtils.Clamp(deltaTime, 0.0, 0.25));
         sfx?.SetListener(world.Camera.Position, world.Camera.Forward);
         sfx?.Update();

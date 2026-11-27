@@ -4,12 +4,14 @@ using VoxelEngine.Content;
 
 namespace VoxelEngine.WorldGen.Features;
 
-/// <summary>Pure seeded small cactus and desert flower scatter on generated Dynamic desert sand.</summary>
+/// <summary>Pure seeded small cactus and desert flower scatter on generated Dynamic desert sand, and the bones lying on
+/// the open sand between the clumps (a bleached skull or a scatter of bones, both mined for one to three bones).</summary>
 public static class DesertFloraGenerator
 {
     private const int ClumpSalt = 0x44464C52; // DFLR
     private const int PlantSalt = 0x4446504C; // DFPL
     private const int BlossomSalt = 0x4446424C; // DFBL
+    private const int BonesSalt = 0x4446424E; // DFBN
 
     private static readonly PlantClumpSpec Clumps = new(
         WorldFeatureConfig.DesertFloraCellShift,
@@ -25,6 +27,8 @@ public static class DesertFloraGenerator
     public static readonly ushort SmallCactusBlock = ContentRegistry.RequireBlock("small_cactus").Id;
     public static readonly ushort CactusFlowerBlock = ContentRegistry.RequireBlock("cactus_flower").Id;
     public static readonly ushort DesertFlowerBlock = ContentRegistry.RequireBlock("desert_flower").Id;
+    public static readonly ushort SkullBlock = ContentRegistry.RequireBlock("bleached_skull").Id;
+    public static readonly ushort BonesBlock = ContentRegistry.RequireBlock("bone_pile").Id;
     private static readonly ushort SandBlock = ContentRegistry.RequireBlock("sand").Id;
 
     /// <summary>Candidate kind before the actual generated biome, ground, air and water checks.</summary>
@@ -33,6 +37,18 @@ public static class DesertFloraGenerator
         if (WorldSeed.Profile != WorldGenProfile.Dynamic || FeatureExclusion.Intersects(x, z, x, z))
             return BlockType.Air;
         return RetainedCandidateAt(x, z);
+    }
+
+    /// <summary>The bones a column of open sand holds, if any: a rare roll, a skull for <see
+    /// cref="WorldFeatureConfig.DesertSkullShare"/> of them and a scatter of bones otherwise. Pure; the stamp places
+    /// it only where no plant goes and still checks actual biome, ground, air and water.</summary>
+    internal static ushort BonesAt(int x, int z)
+    {
+        if (WorldSeed.Profile != WorldGenProfile.Dynamic || FeatureExclusion.Intersects(x, z, x, z))
+            return BlockType.Air;
+        var hash = SplitMix64.Hash(x, z, WorldGenerationConfig.Seed ^ BonesSalt);
+        if (SplitMix64.Unit(hash, 0) >= WorldFeatureConfig.DesertBonesChance) return BlockType.Air;
+        return SplitMix64.Unit(hash, 1) < WorldFeatureConfig.DesertSkullShare ? SkullBlock : BonesBlock;
     }
 
     /// <summary>The clump and thinned roll after the separate hard-core gate. Pure, but not
@@ -76,6 +92,7 @@ public static class DesertFloraGenerator
             var worldX = worldX0 + x;
             var worldZ = worldZ0 + z;
             var plant = CandidateAt(worldX, worldZ);
+            if (plant == BlockType.Air) plant = BonesAt(worldX, worldZ);
             if (plant == BlockType.Air || TerrainGenerator.IsWaterColumn(worldX, worldZ, height)) continue;
 
             blocks[Chunk.Idx(x, ly, z)] = plant;

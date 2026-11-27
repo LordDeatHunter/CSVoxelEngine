@@ -1,6 +1,6 @@
 {
-  // A scatter of old bones on a spider den's floor (SpiderDenStamp): drawn as a few pale chips like a pebble pile, it
-  // drops a bone or two. Worldgen only.
+  // A scatter of old bones on a spider den's floor (SpiderDenStamp) or on the desert sand (DesertFloraGenerator): drawn
+  // as a few pale chips like a pebble pile, it drops one to three bones. Worldgen only.
   "name": "Bones",
   "model": { "parent": "block/cube_all", "textures": { "all": "bone_pile" } },
   "sfx": "hit_rock",

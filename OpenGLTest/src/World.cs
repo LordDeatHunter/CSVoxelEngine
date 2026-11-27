@@ -48,6 +48,8 @@ using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.Simulation.WorkStations;
+using VoxelEngine.Weather;
+using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.Status;
 using VoxelEngine.UI.Chest;
@@ -323,6 +325,17 @@ public class World
     /// <summary>The cave biome at the local player's eye (CB-3), which the frame lighting eases its cave
     /// atmosphere toward: computed in singleplayer, mirrored from the server on a client.</summary>
     internal CaveBiome EyeCaveBiome => LocalPlayer.EyeCaveBiome;
+
+    /// <summary>The surface biome under the local player's eye, whose own air the frame lighting eases toward:
+    /// computed in singleplayer, mirrored from the server on a client.</summary>
+    internal Biome EyeSurfaceBiome => LocalPlayer.EyeSurfaceBiome;
+
+    /// <summary>The world's weather: the seeded cycle (and any <c>/weather</c> hold) where this world is
+    /// authoritative, the server's reports on a client (<see cref="WeatherClock.Mirror"/>).</summary>
+    public WeatherClock Weather { get; } = new(WorldGenerationConfig.Seed);
+
+    /// <summary>The weather at the lighting clock.</summary>
+    public WeatherState WeatherNow => Weather.At(LightingTime);
 
     /// <summary>The air under water as a share of a full lung, 0..1; the HUD's bubbles.</summary>
     public float AirShare => _health.Breath.Fraction;
@@ -1260,6 +1273,8 @@ public class World
         Ambient.UpdateStatusParticles((float)deltaTime);
         Ambient.UpdateBloomClouds((float)deltaTime);
         Ambient.UpdateCaveMotes((float)deltaTime, EyeCaveBiome);
+        Ambient.UpdateSurfaceMotes((float)deltaTime, EyeSurfaceBiome, EyeCaveBiome,
+            CritterHoursRule.Admits(CritterHours.Day, DayCycle.NightFactor(LightingTime)));
         Ambient.UpdateBossEffects((float)deltaTime);
         WormEffects?.Update((float)deltaTime, Sandworms);
         CollapseEffects?.Update((float)deltaTime);
@@ -1456,6 +1471,8 @@ public class World
             Ambient.UpdateStatusParticles((float)deltaTime);
             Ambient.UpdateBloomClouds((float)deltaTime);
             Ambient.UpdateCaveMotes((float)deltaTime, EyeCaveBiome);
+            Ambient.UpdateSurfaceMotes((float)deltaTime, EyeSurfaceBiome, EyeCaveBiome,
+                CritterHoursRule.Admits(CritterHours.Day, DayCycle.NightFactor(LightingTime)));
             Ambient.UpdateBossEffects((float)deltaTime);
             WormEffects?.Update((float)deltaTime, Sandworms);
             CollapseEffects?.Update((float)deltaTime);

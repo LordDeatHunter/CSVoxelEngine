@@ -370,7 +370,7 @@ MCP plugin (no generator, the skin embedded; `USER_TODO.md`).
   anywhere.
 - **Plumbing**: the cave mobs' own (saves by kind name with the tier, the `spawn` op names `spider` and
   `spider_broodmother`, `spiderling`, `MobPasses`' rig list), plus `NetEntityKind.Spider` 64 and `SpiderBroodmother` 65 (protocol
-  39) and `Spiderling` 67 (protocol 108; since protocol 48 the attack count names bite and web shot by its remainder of 2): the item field packs the
+  39) and `Spiderling` 67 (protocol 109; since protocol 48 the attack count names bite and web shot by its remainder of 2): the item field packs the
   held face above the tier byte (`CrawlerMob.PackStance`, 0 = airborne) and the yaw is
   the heading's angle on that face, which `ClientMirror` hands to `CrawlerMob.MirrorSurface`; a crawler that lets go
   (`SurfaceCrawler.Detach`) lays its heading flat (a climb up a wall turns to face that wall), so a falling one's yaw

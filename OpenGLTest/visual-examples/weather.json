@@ -1,0 +1,48 @@
+// Dynamic weather check (WeatherCycle, LocalWeather, EyeAtmosphere, the mist and precipitation passes): /weather
+// forces each kind, filmed in the biome where it shows its form. Run from OpenGLTest/:
+//   $env:VOXEL_SCRIPT='visual-examples/weather.json'; $env:VOXEL_TIME='147'
+// Spots from biome-atmosphere.json (default seed, Dynamic profile): forest (-122, 14, -37), frozen (-1170, 11, 782),
+// desert (382, 11, 37). Shots: 1 a clear forest for reference; 2 an overcast (gray clouds, dimmer sun, no rain);
+// 3 rain (streaks, gray mist, darker clouds); 4 a storm (dark clouds, heavier rain); 5 the same storm from under the
+// forest canopy (no drops below the leaves); 6 snow on the frozen plain (flakes, white mist); 7 a dust storm in
+// the desert (tan mist, blown motes); 8 the storm from just above the cloud slab (y 230, fading) and 9 from the sky
+// islands' height (y 330, gone).
+{
+  "steps": [
+    { "op": "wait", "seconds": 5 },
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "teleport", "pos": [-122.5, 32.5, -37.5], "yaw": -90, "pitch": -4 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "1_clear", "hideHud": true },
+    { "op": "chat", "action": "type", "text": "/weather overcast 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "wait", "seconds": 14 },
+    { "op": "screenshot", "name": "2_overcast", "hideHud": true },
+    { "op": "chat", "action": "type", "text": "/weather rain 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "wait", "seconds": 14 },
+    { "op": "screenshot", "name": "3_rain", "hideHud": true },
+    { "op": "chat", "action": "type", "text": "/weather storm 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "wait", "seconds": 14 },
+    { "op": "screenshot", "name": "4_storm", "hideHud": true },
+    { "op": "teleport", "pos": [-122.5, 17.5, -37.5], "yaw": -90, "pitch": 25 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "5_under_canopy", "hideHud": true },
+    { "op": "teleport", "pos": [-1170.5, 18.5, 782.5], "yaw": -90, "pitch": -4 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "screenshot", "name": "6_snow", "hideHud": true },
+    { "op": "teleport", "pos": [382.5, 17.5, 37.5], "yaw": -90, "pitch": -4 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "screenshot", "name": "7_dust", "hideHud": true },
+    { "op": "teleport", "pos": [-122.5, 230.5, -37.5], "yaw": -90, "pitch": -10 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "screenshot", "name": "8_above_clouds", "hideHud": true },
+    { "op": "teleport", "pos": [-122.5, 330.5, -37.5], "yaw": -90, "pitch": -10 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "screenshot", "name": "9_sky_islands", "hideHud": true }
+  ]
+}

@@ -472,7 +472,10 @@ take a new species from it instead of naming it; adding one means a class, a row
   on the surface (`MobSpawner.TryFindSurfaceSpawn`, leaning toward its heading like every ring), picks the species
   for the column's biome and whether surface water is near (`WildlifeSpawnRules.Pick` over
   `MobSpawner.SurfaceBiomeAt` and `IsNearSurfaceWater`: deer in forest, taiga and steppe; boars in forest, taiga and
-  savanna; the rare dire boar in forest and taiga; the scorchback and the fire salamander on Charred land only; crows on any land; dragonflies only at the waterside), and places
+  savanna; the rare dire boar in forest and taiga; the scorchback and the fire salamander on Charred land only; crows on any land; dragonflies only at the waterside). A **mountain column** (`WildlifeSpawnRules.IsHighland`: ground at
+  or above `TerrainGenerator.MountainRockHeight`, where the biome's cover gives way to bare rock and snow) hosts only
+  the rules marked `Highland` (deer, crows), so a peak whose dithered biome still reads jungle never spawns a centipede;
+  the surface scorpion keeps off mountain columns the same way. It then places
   that one animal (never a group), its body only where it fits (`BoxSweep.IsColliding` at
   `MobSpawner.StandingCenterY`, a flyer `AirSpawnLiftMin..MaxBlocks` up in the open air). An animal fades out only when no
   target keeps it in play (`MobTargets.OutOfPlay`); it never despawns for idling
@@ -612,6 +615,25 @@ take a new species from it instead of naming it; adding one means a class, a row
   sky mobs and restore them settled (awake: at night they lie down again by themselves). `WildlifeTests` drives the rules headless and
   `visual-examples/wildlife.json` (`VOXEL_TIME=147`) films a herd calm, then reacting to a player on foot, and
   `visual-examples/wildlife-flyers.json` the crows aloft and resting and a dragonfly coming in.
+
+### Critters
+
+The small life of the wild (`FlyingCritter`, `Critter`; `Firefly`, `Butterfly`, `Beetle`, `Frog`; tuning `WildlifeConfig`
+`Critter*`/`Firefly*`/`Butterfly*`/`Beetle*`/`Frog*`): wildlife species like any other (`WildlifeSpecies`, `NetEntityKind`
+36-39, protocol 108), with three rules of their own. They have **one hit point** and are **always passive**: `Heeds` is
+false and `Ignores` true for everybody, so they only wander (a flyer between wander points low over the ground at its
+`FlightTuning`, a walker on the ground), and a natural spawn never rolls them a champion (`WildlifeSpecies.IsCritter`).
+They keep **their hours** (`WildlifeSpecies.HoursOf`, `CritterHours`, `CritterHoursRule.Admits` against the night factor):
+fireflies by night, butterflies and beetles by day, frogs at any hour; a spawn rule only picks a species in its hours
+(`WildlifeSpawnRule.LivesIn`'s `night`) and `WildlifeManager.IsOutOfHours` (the `RealmMobManager` hook beside the despawn
+radius) fades one out, dropping nothing, once its hours end. A spawn turn that picks a critter places a **group**
+(`WildlifeSpecies.GroupOf`, within `CritterGroupSpreadBlocks`). Fireflies drift over forest, taiga, jungle, savanna and
+steppe; butterflies over forest, steppe, savanna and jungle; beetles on desert, savanna and forest ground; frogs at the
+waterside (anywhere in the jungle). They drop nothing (no loot table) and squish when hit. Their models are authored four
+times too big and drawn at the entity file's `scale`; the config sizes are the drawn body's and the bases divide the scale
+out (`DrawnHeight`), so the species table's size is the true one. The firefly's lantern glows (`emissive` and its mask).
+Placeholder art from `tools/generate-small-critter-models.py` (`USER_TODO.md`). `CritterTests`; `visual-examples/critters.json`
+(`VOXEL_TIME=147`: a firefly swarm at midnight, then butterflies, a beetle and a frog at noon, the fireflies gone).
 
 ### Sea life
 

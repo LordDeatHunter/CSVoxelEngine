@@ -21,6 +21,7 @@ using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Networking.Client;
 
@@ -522,6 +523,13 @@ internal sealed class ClientMirror
     {
         if (_clientMode)
             _world.LocalPlayer.MirrorCaveBiome(biome);
+    }
+
+    /// <summary>A client takes the surface biome under its eye from the server's status, for the same reason.</summary>
+    internal void ApplyNetworkSurfaceBiome(Biome biome)
+    {
+        if (_clientMode)
+            _world.LocalPlayer.MirrorSurfaceBiome(biome);
     }
 
     // A worm's phase rides the ammo field; an out-of-range byte reads as the first phase
