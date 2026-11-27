@@ -1,0 +1,10 @@
+{
+  // Pouring molten lead into a fired scythe mold; the head melts back into the same 200 ml
+  // (recipes/melt/lead_scythe_head.json).
+  "mold": "block/fired_mold_scythe",
+  "fluid": "lead",
+  "amountMl": 200,
+  "coolSeconds": 2,
+  "result": "item/lead_scythe_head",
+  "count": 1
+}

@@ -1,0 +1,10 @@
+{
+  // Pouring molten gold into a fired scythe mold; the head melts back into the same 200 ml
+  // (recipes/melt/gold_scythe_head.json).
+  "mold": "block/fired_mold_scythe",
+  "fluid": "gold",
+  "amountMl": 200,
+  "coolSeconds": 2,
+  "result": "item/gold_scythe_head",
+  "count": 1
+}

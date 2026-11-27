@@ -1,0 +1,10 @@
+{
+  // Steel Scythe: breaking grass or a fern with it cuts every grass and fern within 3 columns too
+  // (tags/scythe_harvest.json, Interaction/ScytheSweep). Hafted from its head in recipes/steel_scythe.json.
+  "name": "Steel Scythe",
+  "texture": "assets/textures/items/steel_scythe.png",
+  "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
+  "entityDamage": 6,
+  "sweep": { "radius": 3, "tag": "scythe_harvest" },
+  "tool": { "power": 3.5, "hitDelayMs": 225 }
+}

@@ -63,13 +63,13 @@ public sealed class ScytheSweepTests : IDisposable
     public void AScytheCutsTheGrassWithinItsSweepAndNoFurther()
     {
         var grass = Block("tall_grass");
-        var radius = ContentRegistry.RequireItem("scythe").Sweep!.Radius;
+        var radius = ContentRegistry.RequireItem("copper_scythe").Sweep!.Radius;
         var (cx, cz) = (8, 8);
         var y = Meadow(cx, cz, radius + 1, grass);
         // A flower inside the sweep is not grass
         var flower = Block("flower");
         _world!.Set(cx + 1, y, cz, flower);
-        Hold("scythe");
+        Hold("copper_scythe");
 
         Assert.True(_world.World.BreakBlockFor(_world.Player.Context, new Vector3(cx, y, cz)));
         for (var dx = -radius - 1; dx <= radius + 1; dx++)
@@ -97,7 +97,7 @@ public sealed class ScytheSweepTests : IDisposable
 
         // A scythe breaking a flower beside the grass leaves the grass
         _world.Set(cx, y, cz, Block("flower"));
-        Hold("scythe");
+        Hold("copper_scythe");
         Assert.True(_world.World.BreakBlockFor(_world.Player.Context, new Vector3(cx, y, cz)));
         Assert.Equal(grass, _world.IdAt(cx + 1, y, cz));
     }

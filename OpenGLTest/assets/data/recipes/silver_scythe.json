@@ -1,0 +1,9 @@
+{
+  "result": "item/silver_scythe",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/silver_scythe_head", "count": 1 },
+    { "item": "item/branch", "count": 1 },
+    { "item": "item/vine", "count": 2 }
+  ]
+}

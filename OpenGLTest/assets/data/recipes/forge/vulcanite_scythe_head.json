@@ -1,0 +1,8 @@
+{
+  // A scythe head, drawn out of three refined vulcanite on the anvil; hafted in recipes/vulcanite_scythe.json.
+  "input": "item/refined_vulcanite",
+  "inputCount": 3,
+  "result": "item/vulcanite_scythe_head",
+  "count": 1,
+  "hits": 5
+}

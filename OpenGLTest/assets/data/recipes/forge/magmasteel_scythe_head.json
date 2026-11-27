@@ -1,0 +1,8 @@
+{
+  // A scythe head, drawn out of three magmasteel ingots on the anvil; hafted in recipes/magmasteel_scythe.json.
+  "input": "item/magmasteel_ingot",
+  "inputCount": 3,
+  "result": "item/magmasteel_scythe_head",
+  "count": 1,
+  "hits": 5
+}

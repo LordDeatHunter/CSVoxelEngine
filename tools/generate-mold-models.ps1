@@ -1,5 +1,5 @@
-# Generates the block models for the sixteen cast molds into assets/models/block/:
-# mold_pickaxe.json, mold_axe.json, mold_ingot.json, mold_sword.json, mold_ring.json, mold_dagger.json, mold_hammer.json, mold_saw.json and
+# Generates the block models for the eighteen cast molds into assets/models/block/:
+# mold_pickaxe.json, mold_axe.json, mold_ingot.json, mold_sword.json, mold_ring.json, mold_dagger.json, mold_hammer.json, mold_saw.json, mold_scythe.json and
 # their fired_mold_* twins (mold_sword.png is committed art). Each one is a
 # flat slab whose top is carved out into a pocket shaped like the tool the mold casts, so the
 # geometry is derived from the tool sprite rather than modelled by hand - never hand-edit the
@@ -263,6 +263,7 @@ $models = @(
     @{ Model = 'mold_dagger';        Sprite = 'mold_dagger';  Tile = 'mud' },
     @{ Model = 'mold_hammer';        Sprite = 'mold_hammer';  Tile = 'mud' },
     @{ Model = 'mold_saw';           Sprite = 'mold_saw';     Tile = 'mud' },
+    @{ Model = 'mold_scythe';        Sprite = 'mold_scythe';  Tile = 'mud' },
     @{ Model = 'fired_mold_pickaxe'; Sprite = 'mold_pickaxe'; Tile = 'fired_mud' },
     @{ Model = 'fired_mold_axe';     Sprite = 'mold_axe';     Tile = 'fired_mud' },
     @{ Model = 'fired_mold_ingot';   Sprite = 'mold_ingot';   Tile = 'fired_mud' },
@@ -270,7 +271,8 @@ $models = @(
     @{ Model = 'fired_mold_ring';    Sprite = 'mold_ring';    Tile = 'fired_mud' },
     @{ Model = 'fired_mold_dagger';  Sprite = 'mold_dagger';  Tile = 'fired_mud' },
     @{ Model = 'fired_mold_hammer';  Sprite = 'mold_hammer';  Tile = 'fired_mud' },
-    @{ Model = 'fired_mold_saw';     Sprite = 'mold_saw';     Tile = 'fired_mud' }
+    @{ Model = 'fired_mold_saw';     Sprite = 'mold_saw';     Tile = 'fired_mud' },
+    @{ Model = 'fired_mold_scythe';  Sprite = 'mold_scythe';  Tile = 'fired_mud' }
 )
 
 $masks = @{}

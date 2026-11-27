@@ -1,0 +1,9 @@
+{
+  // A scythe head, drawn out of three blooms on the anvil; hafted in recipes/iron_scythe.json.
+  "input": "item/bloom",
+  "inputCount": 3,
+  "result": "item/iron_scythe_head",
+  "count": 1,
+  "hits": 5,
+  "byproduct": { "item": "item/slag", "count": 3 }
+}

@@ -1,0 +1,6 @@
+{
+  // A steel scythe head straight off the anvil, still glowing: right-click water with it to quench it into the
+  // finished part (recipes/quench/hot_steel_scythe_head.json). No crafting recipe takes it.
+  "name": "Hot Steel Scythe Head",
+  "texture": "assets/textures/items/hot_steel_scythe_head.png"
+}
