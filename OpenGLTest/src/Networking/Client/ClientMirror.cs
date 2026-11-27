@@ -238,7 +238,7 @@ internal sealed class ClientMirror
                 if (existing is Animal animal) animal.MirrorNetPosture((byte)entry.ItemId);
                 if (existing is CrawlerMob crawling) crawling.MirrorSurface(CrawlerMob.SurfaceOf(entry.ItemId));
                 if (existing is Sandworm worm) worm.MirrorPhase(PhaseOf(entry.Ammo));
-                if (existing is SkeletonKing king) king.MirrorPhase(KingPhaseOf((byte)entry.ItemId));
+                if (existing is SkeletonKing king) king.MirrorNet(entry.ItemId);
                 if (!_serverMode && existing.Health < before)
                     Strikes.ShowDamageNumber(existing, before - existing.Health);
                 continue;
@@ -559,9 +559,6 @@ internal sealed class ClientMirror
         return Skeleton.PackLook(role, outfit);
     }
 
-    // The Skeleton King's fight phase rides the item id, clamped to its three phases
-    private static int KingPhaseOf(byte itemId) => Math.Clamp((int)itemId, 1, 3);
-
     private Mob? SpawnNetMob(NetEntity entry)
     {
         Mob? mob = entry.Kind switch
@@ -607,7 +604,7 @@ internal sealed class ClientMirror
         if (mob is Animal spawned) spawned.MirrorNetPosture((byte)entry.ItemId);
         if (mob is CrawlerMob crawler) crawler.MirrorSurface(CrawlerMob.SurfaceOf(entry.ItemId));
         if (mob is Sandworm worm) worm.MirrorPhase(PhaseOf(entry.Ammo));
-        if (mob is SkeletonKing king) king.MirrorPhase(KingPhaseOf((byte)entry.ItemId));
+        if (mob is SkeletonKing king) king.MirrorNet(entry.ItemId);
         return mob;
     }
 

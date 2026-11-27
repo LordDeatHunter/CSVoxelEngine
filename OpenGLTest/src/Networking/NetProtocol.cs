@@ -418,8 +418,10 @@ public static class NetFraming
     /// 99: <see cref="NetMessage.GroupAction"/> and <see cref="NetMessage.GroupState"/>, the player groups; an older peer
     /// would drop the connection on the unknown message.
     /// 100: <see cref="Magic.SpellFxKind.Cast"/>, a remote cast's burst in its element's color with its cast or fizzle
-    /// sound; an older client would refuse the frame for the unknown kind.</summary>
-    public const int ProtocolVersion = 100;
+    /// sound; an older client would refuse the frame for the unknown kind.
+    /// 101: the Skeleton King's entity item field carries its ward above the phase byte
+    /// (<c>SkeletonKing.NetWardBit</c>).</summary>
+    public const int ProtocolVersion = 101;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

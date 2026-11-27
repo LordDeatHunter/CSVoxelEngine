@@ -371,6 +371,7 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
                 Cell = [record.Key.CellX, record.Key.CellZ],
                 Floors = floors,
                 Altar = record.AltarState == TowerAltarState.Dormant ? null : record.AltarState.ToString(),
+                RitualLeft = record.AltarState == TowerAltarState.Ritual ? record.RitualLeft : null,
                 Collapse = record.Collapse?.Capture(),
             });
         }
@@ -382,7 +383,7 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
     /// holds no tower, or whose floors, piles, waves or owed count no longer fit that tower, is skipped. An open door is
     /// re-swept (its cells already cleared read as gone) and a depleted pile's block is cleared by the sweep. Returns how
     /// many entries were skipped. The altar's state comes back by name (absent or unknown reads dormant), and a ritual
-    /// under way restarts its timer. A defeated tower's saved collapse resumes at once (a finished one stays finished); a
+    /// under way resumes with the seconds it had left (a full ritual when none were saved, clamped to one). A defeated tower's saved collapse resumes at once (a finished one stays finished); a
     /// collapse entry on a tower that is not defeated is ignored, and a defeated tower with none starts a fresh collapse.
     /// </summary>
     public int Restore(List<StationSaveData.TowerData>? towers)
@@ -407,7 +408,10 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
             record.AltarState = Enum.TryParse<TowerAltarState>(data.Altar, true, out var altar) && Enum.IsDefined(altar)
                 ? altar
                 : TowerAltarState.Dormant;
-            if (record.AltarState == TowerAltarState.Ritual) record.RitualLeft = MobConfig.SkeletonKingRitualSeconds;
+            if (record.AltarState == TowerAltarState.Ritual)
+                record.RitualLeft = data.RitualLeft is { } left && float.IsFinite(left)
+                    ? Math.Clamp(left, 0f, MobConfig.SkeletonKingRitualSeconds)
+                    : MobConfig.SkeletonKingRitualSeconds;
             if (data.Collapse != null && record.AltarState == TowerAltarState.Defeated)
             {
                 record.Collapse = TowerCollapse.ForSite(site, 0f);

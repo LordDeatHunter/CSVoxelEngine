@@ -102,8 +102,7 @@ clips: idle, walk, `melee` (an `impact` event), `shoot` (a `release` event), `gu
   role) and `SkeletonManagerTests.OrdinarySpawnsAreHalfArchersAndHalfWarriorsEachOfItsOwnKind`.
   `visual-examples/skeletons.json` (`VOXEL_TIME=147`) films them idle, shooting and raking in an open forest clearing;
   `visual-examples/skeleton-vantage.json` (same time) films an archer stepping out from behind a stone pillar to shoot.
-- Known gaps: skeletons are not drawn in the water mirror. (The arrows reach clients like every projectile, see
-  `multiplayer.md`.)
+- The arrows reach clients like every projectile (see `multiplayer.md`).
 
 ### Battle tower
 
@@ -325,8 +324,8 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
   (`RainVariant`, on the invoke clip's summon event; phase 3): `SkeletonKingRainPoints` spots marked round the home
   (`BoneRain`, seeded by the attack count, so a mirror marks the same) shed red chips for `SkeletonKingRainDelaySeconds`,
   then a bone falls straight onto each (`MobMissiles`). A client's mirror starts both from its own clip events
-  (`AnimateMirror`), for their looks only (`AmbientEffects.KingHazardLooks`). Not on the wire: the ward (a client sees no
-  chips). `SkeletonKingMechanicsTests`; `visual-examples/skeleton-king-phases.json` (`VOXEL_TIME=147`) films the ward, an
+  (`AnimateMirror`), for their looks only (`AmbientEffects.KingHazardLooks`). The ward rides the king's item field above its
+  phase byte (`SkeletonKing.NetWardBit`, protocol 101: `PackNet`/`MirrorNet`), so a client's mirror sheds its chips too. `SkeletonKingMechanicsTests`; `visual-examples/skeleton-king-phases.json` (`VOXEL_TIME=147`) films the ward, an
   eruption and a rain, and `visual-examples/skeleton-king-telegraphs.json` (`VOXEL_TIME=147`) films the fight from over
   the roof through all three phases (the wind-ups, their marked ground and the one-, two- and three-line rises).
 - **The rework (plans/COMBAT.md CB-8)**: the fight is meant to be read and dodged, not tanked.
@@ -365,7 +364,7 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
   singleplayer and from a client's mirrors alike, limited by the king's `Mob.BossBarRange`
   (`SkeletonKingBossBarRangeBlocks`; the sandworm's is unlimited).
 - **Saves and the wire (BT-6)**: `stations.json`'s `TowerData.Altar` (the state's name, absent = Dormant; a Ritual restores
-  with a full timer) and `entities.json`'s king (a `MobData` with `TowerCell` its tower; a
+  with the seconds it had left, `TowerData.RitualLeft`, a full timer when absent) and `entities.json`'s king (a `MobData` with `TowerCell` its tower; a
   fading king is not saved): a restore re-binds it through `TowerPlacement.TryGetSite` and `Towers.Track(site).KingHome`
   and spawns it with no rise and no ritual, resuming the fight, and the tower stays Awake while the entry is pending.
   Protocol 27: each tower's altar state byte at the end of its `StationState` record, and `NetEntityKind.SkeletonKing` (14),
@@ -381,8 +380,7 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
   `WorldLifecycleTests`, `NetworkEntitySyncTests` and `UndeadStrikeTests`, `VisualScenarioTests.AnAltarStepParsesItsCell`
   and the loopback `GameServerTests.AClientRaisesTheSkeletonKingFromAClearedTowersAltar` and
   `ASealedAltarRaisesNothingForAClient`.
-- **Known gaps (BT-6)**: the
-  king is not drawn in the water mirror; a ritual's remaining time is not saved (it restarts); tower chunks saved before
+- **Known gaps (BT-6)**: tower chunks saved before
   BT-6 keep an air altar cell, so that tower's altar cannot be clicked; the king's numbers are first guesses.
 - **The tower's skeletons die with the king**: the first `TowerManager.Update` after a tower turns Defeated kills every
   living skeleton bound to one of its floors or standing over its footprint disc (the king's summons), once

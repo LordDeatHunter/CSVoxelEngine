@@ -679,4 +679,18 @@ public sealed class SkeletonKing : RealmMob
 
     /// <summary>A client's mirror takes the phase the server reported.</summary>
     public void MirrorPhase(int phase) => Brain.SetPhase(phase);
+
+    /// <summary>The bit of the king's network item field above its phase byte that carries <see cref="Warded"/>.</summary>
+    public const ushort NetWardBit = 0x100;
+
+    /// <summary>The king's network item field: its phase in the low byte and <see cref="NetWardBit"/> while warded.</summary>
+    public ushort PackNet() => (ushort)((byte)Phase | (Warded ? NetWardBit : 0));
+
+    /// <summary>A client's mirror takes the phase and ward the server packed (<see cref="PackNet"/>); the phase is
+    /// clamped to the fight's three.</summary>
+    public void MirrorNet(ushort packed)
+    {
+        MirrorPhase(Math.Clamp(packed & 0xFF, 1, 3));
+        Warded = (packed & NetWardBit) != 0;
+    }
 }

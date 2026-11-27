@@ -112,7 +112,7 @@ internal sealed class ServerBroadcasts
             {
                 Goblin goblin => (byte)goblin.Torches,
                 Skeleton skeleton => Skeleton.PackLook(skeleton.Role, skeleton.Outfit),
-                SkeletonKing king => (byte)king.Phase,
+                SkeletonKing king => king.PackNet(),
                 CrawlerMob crawler => crawler.PackStance(),
                 CaveMob cave => (byte)cave.Tier,
                 Animal animal => animal.NetPosture,

@@ -82,8 +82,20 @@ public sealed class TowerManagerSaveTests
         Assert.Equal(0, restored.Restore(RoundTrip(saved.Capture())));
         var back = restored.RecordAt(site.CenterX, site.CenterZ)!;
         Assert.Equal(state, back.AltarState);
-        // A ritual under way restarts its timer
-        Assert.Equal(state == TowerAltarState.Ritual, back.RitualLeft > 0f);
+    }
+
+    [Fact]
+    public void ARitualResumesWithTheTimeItHadLeft()
+    {
+        var site = Nearest();
+        var saved = new TowerManager(null);
+        var record = saved.Track(site);
+        record.AltarState = TowerAltarState.Ritual;
+        record.RitualLeft = MobConfig.SkeletonKingRitualSeconds * 0.25f;
+
+        var restored = new TowerManager(null);
+        Assert.Equal(0, restored.Restore(RoundTrip(saved.Capture())));
+        Assert.Equal(record.RitualLeft, restored.RecordAt(site.CenterX, site.CenterZ)!.RitualLeft, 3);
     }
 
     [Fact]

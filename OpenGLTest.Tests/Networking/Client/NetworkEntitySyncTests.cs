@@ -326,6 +326,18 @@ public sealed class NetworkEntitySyncTests : IDisposable
             new NetEntity(NetEntityKind.SkeletonKing, 9, pos, 0f, wounded, 1, 200, Vector3.Zero),
         ]);
         Assert.Equal(3, king.Phase);
+        Assert.False(king.Warded);
+
+        // The ward rides above the phase byte, so the mirror sheds the ward's chips while the server's king is warded
+        _world.ClientMirror.ApplyNetworkEntities([
+            new NetEntity(NetEntityKind.SkeletonKing, 9, pos, 0f, wounded, 1, (ushort)(2 | SkeletonKing.NetWardBit), Vector3.Zero),
+        ]);
+        Assert.Equal(2, king.Phase);
+        Assert.True(king.Warded);
+        _world.ClientMirror.ApplyNetworkEntities([
+            new NetEntity(NetEntityKind.SkeletonKing, 9, pos, 0f, wounded, 1, 2, Vector3.Zero),
+        ]);
+        Assert.False(king.Warded);
 
         // A king the server stops reporting dies on the client too
         _world.ClientMirror.ApplyNetworkEntities([]);

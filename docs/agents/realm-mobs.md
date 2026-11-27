@@ -204,7 +204,7 @@ under the torso) checked at startup (each kind's `ValidateContent` over `EntityC
   `GameServerTests.CaveMobsReachTheClientsEntityListByKindAndAMirrorKeepsItsTierPool`. `visual-examples/cave-mobs.json`
   (`VOXEL_TIME=147`) films each kind at its biome's spot.
 - A client's mirror plays the cast and the blows with the server (see "A mirror's attack clip" under "Hell mobs").
-- Known gaps: cave mobs are not drawn in the water mirror; the burst and blows hit players only; the numbers are first
+- Known gaps: the burst and blows hit players only; the numbers are first
   guesses. (The shards, webs, spits and bolts reach clients like every projectile, see `multiplayer.md`.)
 
 ### Volcano dungeon mobs
@@ -368,7 +368,7 @@ MCP plugin (no generator, the skin embedded; `USER_TODO.md`).
   yet); webs, like every mob missile, are not sent to clients; the pathfinder's room check for the broodmother's
   1.5-block body is only the cell in front of the face, so she may plan through a gap she cannot pass; a mirror's
   falling spider has no heading on the wire beyond its yaw; the healthbar sits above the body
-  in world up, so under a ceiling it is inside the rock; spiders are not drawn in the water mirror; the legs do not
+  in world up, so under a ceiling it is inside the rock; the legs do not
   avoid each other; silk has no use yet; the numbers are first guesses.
 
 ### Scorpion

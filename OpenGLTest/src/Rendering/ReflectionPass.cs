@@ -49,7 +49,7 @@ internal sealed class ReflectionPass
     private bool _reflMirrorValid;
     private bool _reflReusedLastFrame;
 
-    // Entity positions (fixed order: drops, thrown, primed, falling, slimes, goblins, toppling) at the
+    // Entity positions (fixed order: drops, thrown, primed, falling, slimes, goblins, toppling, rigged) at the
     // last real mirror render, and this frame's scratch; swapped when a render happens. A
     // moving entity forces a refresh, since a reused mirror would show it frozen.
     private List<Vector3> _reflEntityPositions = new(64);
@@ -62,6 +62,7 @@ internal sealed class ReflectionPass
     private readonly List<Slime> _mirrorSlimes = new(16);
     private readonly List<Goblin> _mirrorGoblins = new(8);
     private readonly List<TopplingTree> _mirrorToppling = new(4);
+    private readonly List<RiggedMob> _mirrorRigged = new(16);
 
     /// <summary>The reflection color texture the world draws bind on unit 2.</summary>
     internal uint ReflTex => _reflTex;
@@ -395,7 +396,7 @@ internal sealed class ReflectionPass
 
     /// <summary>
     /// Fills the per-kind mirror draw lists and the position scratch the motion signal compares,
-    /// in the fixed order drops, thrown, primed, falling, slimes, goblins, toppling. An entity counts only
+    /// in the fixed order drops, thrown, primed, falling, slimes, goblins, toppling, rigged mobs. An entity counts only
     /// within <see cref="WaterRenderConfig.ReflectionEntityRadius"/> (horizontally) of the eye
     /// and no lower than a block under the water plane; the player is covered by the camera pose.
     /// </summary>
@@ -409,6 +410,7 @@ internal sealed class ReflectionPass
         _mirrorSlimes.Clear();
         _mirrorGoblins.Clear();
         _mirrorToppling.Clear();
+        _mirrorRigged.Clear();
 
         foreach (var drop in entities.Drops)
             if (KeepForMirror(eye, drop.Position)) _mirrorDrops.Add(drop);
@@ -428,6 +430,10 @@ internal sealed class ReflectionPass
         foreach (var tree in entities.Toppling)
             if (KeepForMirror(eye, Vector3.Transform(new Vector3(0f, 4f, 0f), tree.Parts[0].Model)))
                 _mirrorToppling.Add(tree);
+        if (entities.Rigged is not { } rigged) return;
+        foreach (var kind in rigged)
+            foreach (var mob in kind)
+                if (KeepForMirror(eye, mob.Position)) _mirrorRigged.Add(mob);
     }
 
     private bool KeepForMirror(Vector3 eye, Vector3 position)
@@ -454,6 +460,7 @@ internal sealed class ReflectionPass
         if (_mirrorSlimes.Count > 0) Mobs.DrawSlimes(_mirrorSlimes, _reflViewProj, mirror: true);
         if (_mirrorGoblins.Count > 0) Mobs.DrawGoblins(_mirrorGoblins, _reflViewProj, mirror: true);
         foreach (var tree in _mirrorToppling) Objects.DrawTopplingTree(tree, _reflViewProj, mirror: true);
+        if (_mirrorRigged.Count > 0) Mobs.DrawRealmMobs(_mirrorRigged, _reflViewProj, mirror: true);
         if (player != null) Players.DrawPlayer(camera, player, _reflViewProj, fullBody: true, mirror: true);
     }
 
@@ -469,6 +476,7 @@ internal sealed class ReflectionPass
         _mirrorSlimes.Clear();
         _mirrorGoblins.Clear();
         _mirrorToppling.Clear();
+        _mirrorRigged.Clear();
         _reflMirrorValid = false;
     }
 }

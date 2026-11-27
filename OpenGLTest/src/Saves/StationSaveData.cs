@@ -85,6 +85,10 @@ public sealed class StationSaveData
         /// from before BT-6).</summary>
         public string? Altar { get; set; }
 
+        /// <summary>A ritual's seconds left before the king rises; absent = a full ritual (a save from before it was
+        /// kept, or no ritual).</summary>
+        public float? RitualLeft { get; set; }
+
         /// <summary>The collapse of a defeated tower (BT-8); absent = not started (or a save from before BT-8).</summary>
         public TowerCollapseData? Collapse { get; set; }
     }

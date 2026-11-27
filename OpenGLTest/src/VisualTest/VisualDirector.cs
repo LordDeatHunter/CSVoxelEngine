@@ -272,7 +272,8 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
 
             case "setblock":
             {
-                var blockId = ContentRegistry.Require(step.Block!);
+                // "air" clears the cell
+                var blockId = step.Block == "air" ? (ushort)0 : ContentRegistry.Require(step.Block!);
                 var cell = step.Pos!.Value;
                 var chunks = world.GetChunkManager();
                 var chunk = chunks.ChunkAt((int)cell.X, (int)cell.Y, (int)cell.Z)

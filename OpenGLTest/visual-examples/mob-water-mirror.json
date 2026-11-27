@@ -1,0 +1,36 @@
+{
+  // Rigged mobs in the water mirror (run with VOXEL_TIME=147): a Skeleton King, a skeleton and a deer stand on a stone
+  // raft at sea level in the open sea at (600, 600) (default seed), filmed low over the water so their reflections show.
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [611.5, 3.5, 600.5], "yaw": 180, "pitch": -14 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "setblock", "pos": [599, 0, 596], "block": "stone" },
+    { "op": "setblock", "pos": [599, 0, 597], "block": "stone" },
+    { "op": "setblock", "pos": [599, 0, 598], "block": "stone" },
+    { "op": "setblock", "pos": [599, 0, 599], "block": "stone" },
+    { "op": "setblock", "pos": [599, 0, 600], "block": "stone" },
+    { "op": "setblock", "pos": [599, 0, 601], "block": "stone" },
+    { "op": "setblock", "pos": [599, 0, 602], "block": "stone" },
+    { "op": "setblock", "pos": [599, 0, 603], "block": "stone" },
+    { "op": "setblock", "pos": [599, 0, 604], "block": "stone" },
+    { "op": "setblock", "pos": [600, 0, 596], "block": "stone" },
+    { "op": "setblock", "pos": [600, 0, 597], "block": "stone" },
+    { "op": "setblock", "pos": [600, 0, 598], "block": "stone" },
+    { "op": "setblock", "pos": [600, 0, 599], "block": "stone" },
+    { "op": "setblock", "pos": [600, 0, 600], "block": "stone" },
+    { "op": "setblock", "pos": [600, 0, 601], "block": "stone" },
+    { "op": "setblock", "pos": [600, 0, 602], "block": "stone" },
+    { "op": "setblock", "pos": [600, 0, 603], "block": "stone" },
+    { "op": "setblock", "pos": [600, 0, 604], "block": "stone" },
+    { "op": "spawn", "entity": "skeleton_king", "pos": [599.5, 1, 600.5] },
+    { "op": "spawn", "entity": "skeleton", "pos": [599.5, 1, 597.5] },
+    { "op": "spawn", "entity": "deer", "pos": [599.5, 1, 603.5] },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "mirror_mobs", "hideHud": true },
+    { "op": "teleport", "pos": [609.5, 1.8, 600.5], "yaw": 180, "pitch": -6 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "mirror_mobs_low", "hideHud": true }
+  ]
+}

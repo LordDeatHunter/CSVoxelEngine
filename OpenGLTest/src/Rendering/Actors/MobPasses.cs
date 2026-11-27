@@ -219,11 +219,18 @@ internal sealed class MobPasses : IDisposable
     /// </summary>
     internal void RenderRealmMobs(Camera camera, IReadOnlyList<RiggedMob> mobs)
     {
-        if (camera == null || mobs.Count == 0 || _realmRigs.Count == 0) return;
+        if (camera == null) return;
+        DrawRealmMobs(mobs, camera.GetViewProjection(), mirror: false);
+    }
 
-        var viewProj = camera.GetViewProjection();
+    /// <summary>Draws <paramref name="mobs"/> through <paramref name="viewProj"/>: the entity pass's
+    /// <see cref="RenderRealmMobs"/> and the water mirror's.</summary>
+    internal void DrawRealmMobs(IReadOnlyList<RiggedMob> mobs, in Matrix4x4 viewProj, bool mirror)
+    {
+        if (mobs.Count == 0 || _realmRigs.Count == 0) return;
+
         _owner.WorldShader.Use();
-        _owner.BindEntityTextures(mirror: false);
+        _owner.BindEntityTextures(mirror);
         foreach (var mob in mobs)
         {
             if (!_realmRigs.TryGetValue(mob.Type, out var rig)) continue;
@@ -233,7 +240,7 @@ internal sealed class MobPasses : IDisposable
 
         _owner.WorldShader.SetUniform(_owner.LocHitFlash, 0f);
         _owner.WorldShader.SetUniform(_owner.LocStatusTint, Vector4.Zero);
-        _owner.BindEntityTextures(mirror: false);
+        _owner.BindEntityTextures(mirror);
     }
 
     /// <summary>

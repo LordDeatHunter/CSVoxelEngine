@@ -51,6 +51,8 @@ internal sealed class WorldRenderer
     private readonly KilnManager _kilns;
     private readonly CastingManager _casting;
     private readonly List<TopplingTree> _toppling;
+    // The clip-animated kinds' lists, refilled each frame for the water mirror
+    private readonly List<IReadOnlyList<RiggedMob>> _riggedKinds = new(6);
     private readonly List<ThrownProjectile> _projectiles;
     private readonly List<RemotePlayer> _remotePlayers;
     private readonly BlockDebrisSystem _debris;
@@ -83,6 +85,19 @@ internal sealed class WorldRenderer
     private HudToast Toast => _world.Toast;
     private IReadOnlyList<Slime> Slimes => _world.Slimes;
     private IReadOnlyList<Goblin> Goblins => _world.Goblins;
+
+    // Every clip-animated kind's list, for the entity pass and the water mirror alike
+    private List<IReadOnlyList<RiggedMob>> RiggedKinds()
+    {
+        _riggedKinds.Clear();
+        _riggedKinds.Add(_world.HellMobs);
+        _riggedKinds.Add(_world.SkyMobs);
+        _riggedKinds.Add(_world.Wildlife);
+        _riggedKinds.Add(_world.Skeletons);
+        _riggedKinds.Add(_world.SkeletonKings);
+        _riggedKinds.Add(_world.CaveMobs);
+        return _riggedKinds;
+    }
     private IReadOnlyList<Mob> Mobs => _world.Mobs;
     private DamageNumberPool DamageNumbers => _world.DamageNumbers;
     private double Now => _world.Now;
@@ -147,7 +162,7 @@ internal sealed class WorldRenderer
             _chunkManager.CaveCull);
         renderManager.Reflection.RenderReflection(Camera, _chunkManager.Renderable, _lodManager.RegionList,
             new ReflectionEntities(_dropManager.Drops, _projectiles, _tntManager.Primed, _falling.Falling, Slimes, Goblins,
-                _toppling, Player));
+                _toppling, Player, RiggedKinds()));
         renderManager.GpuTimer.EndGpuPass(ProfileSection.Reflection);
         FrameProfiler.End(ProfileSection.Reflection);
 
@@ -202,12 +217,8 @@ internal sealed class WorldRenderer
         renderManager.Objects.RenderFallingBlocks(Camera, _falling.Falling);
         renderManager.Mobs.RenderSlimes(Camera, Slimes);
         renderManager.Mobs.RenderGoblins(Camera, Goblins);
-        renderManager.Mobs.RenderRealmMobs(Camera, _world.HellMobs);
-        renderManager.Mobs.RenderRealmMobs(Camera, _world.SkyMobs);
-        renderManager.Mobs.RenderRealmMobs(Camera, _world.Wildlife);
-        renderManager.Mobs.RenderRealmMobs(Camera, _world.Skeletons);
-        renderManager.Mobs.RenderRealmMobs(Camera, _world.SkeletonKings);
-        renderManager.Mobs.RenderRealmMobs(Camera, _world.CaveMobs);
+        foreach (var kind in RiggedKinds())
+            renderManager.Mobs.RenderRealmMobs(Camera, kind);
         renderManager.Mobs.RenderSandworms(Camera, _world.Sandworms);
         renderManager.Players.RenderRemotePlayers(Camera, _remotePlayers);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.EntityPass);

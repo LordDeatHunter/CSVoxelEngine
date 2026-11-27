@@ -47,7 +47,8 @@ a healthbar. The punch, the slice, the player's thrown items (`ThrownProjectile.
 against each mob's body box, so a tall goblin is hit through its head and shins) and the healthbars
 (`EntityHealthbarRenderer`, buffers sized by `MobConfig.MobsMaxAlive`, the hard cap
 below) all read that one list. The render passes keep one list per kind, because the meshes differ; `ReflectionEntities`
-carries both. Ring spawning on dry, loaded forest surface goes through `Simulation/MobSpawner.cs`
+carries the slimes, the goblins and every clip-animated kind's list (`Rigged`: realm, cave and tower mobs, the Skeleton
+King, wildlife; `WorldRenderer.RiggedKinds`), which the water mirror draws through `MobPasses.DrawRealmMobs` like the entity pass. Ring spawning on dry, loaded forest surface goes through `Simulation/MobSpawner.cs`
 (`TryFindSurfaceSpawn`), and each manager wraps it with its own radii and body-center offset.
 **Two global caps** bound every kind together (`MobCaps`, owned by `World` and handed to each manager,
 which registers itself as an `IMobPopulation`; a manager built alone caps itself): the ring spawners
