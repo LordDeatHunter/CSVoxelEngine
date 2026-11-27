@@ -13,5 +13,8 @@ public enum SpellFxKind : byte
     Ring,
 
     /// <summary>A landing: a burst of sparks at a point.</summary>
-    Impact
+    Impact,
+
+    /// <summary>A cast leaving a staff: the burst at the staff and the cast sound, or the fizzle's when the size is 1.</summary>
+    Cast
 }

@@ -112,7 +112,9 @@ frostburned body over lava crusts it. `SpellImpactRulesTests`, `SpellProjectileT
 
 **Spell visuals in multiplayer.** Everything a stage shows is plain data, a `SpellFx` (`Magic/`: `Bolt`
 origin, direction, speed and range; `Line` a beam or a chain jump; `Ring` an aura or a burst; `Impact` a
-landing; each with its sRGB color), which `SpellStages` hands to `World.SpellFx` (`WorldSpellFx`, the spell
+landing; `Cast` a cast leaving the staff, its size 1 on a fizzle, which a server emits from `SpellCaster.CastFor`
+once per new cast so the others see the burst in the element's color and hear the cast or fizzle; each with its
+sRGB color), which `SpellStages` hands to `World.SpellFx` (`WorldSpellFx`, the spell
 twin of `WorldSounds`). A world that draws frames plays it at once through `SpellFeedback.Play`
 (singleplayer; a real bolt there is trailed by `SpellEffects` itself, so `Bolt` is emitted only on a
 server). A server queues it (at most `NetSpellFxPerBroadcast` between pumps) and

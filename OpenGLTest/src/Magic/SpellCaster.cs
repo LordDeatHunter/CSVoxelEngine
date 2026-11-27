@@ -1,5 +1,7 @@
 using System;
+using System.Numerics;
 using VoxelEngine.Config;
+using VoxelEngine.Content.Spells;
 using VoxelEngine.Player;
 
 namespace VoxelEngine.Magic;
@@ -61,8 +63,20 @@ internal sealed class SpellCaster
         if (fizzled) Backfire(cast);
         else Effect?.Invoke(cast);
         Feedback?.Invoke(cast, fizzled);
+        // Where no frame draws the cast (a server), the others see its burst in its element's color and hear it;
+        // the caster's own client predicted both at the click
+        if (Feedback == null && !cast.Continuing)
+            _world.SpellFx.Emit(SpellFx.Cast(SpellSparks.BurstOrigin(cast.Eye, cast.Direction), fizzled,
+                CastColor(cast.Design, fizzled), cast.Caster.PlayerId));
         return verdict;
     }
+
+    /// <summary>The sRGB color of a cast's burst at the staff: the fizzle's, else its first stage's element's, else
+    /// the default bolt color.</summary>
+    internal static Vector3 CastColor(SpellDesign design, bool fizzled) =>
+        fizzled ? SpellConfig.FizzleSparkColor
+        : design.Stages[0].First(SpellPartKind.Element) is { } element ? SpellSparks.ColorOf(element)
+        : SpellConfig.BoltDefaultColor;
 
     /// <summary>The fizzle roll in 0..1 (a test seam).</summary>
     internal Func<float> FizzleRoll { get; set; } = static () => Random.Shared.NextSingle();

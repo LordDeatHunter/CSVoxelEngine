@@ -30,4 +30,11 @@ public readonly record struct SpellFx(SpellFxKind Kind, Vector3 From, Vector3 To
 
     public static SpellFx Impact(Vector3 at, Vector3 colorSrgb, int exceptPlayerId = 0) =>
         new(SpellFxKind.Impact, at, Vector3.Zero, 0f, 0f, colorSrgb, exceptPlayerId);
+
+    /// <summary>A cast leaving the staff at <paramref name="origin"/>: its burst and its cast (or fizzle) sound.</summary>
+    public static SpellFx Cast(Vector3 origin, bool fizzled, Vector3 colorSrgb, int exceptPlayerId = 0) =>
+        new(SpellFxKind.Cast, origin, Vector3.Zero, fizzled ? 1f : 0f, 0f, colorSrgb, exceptPlayerId);
+
+    /// <summary>Whether a <see cref="SpellFxKind.Cast"/> is a fizzle.</summary>
+    public bool Fizzled => Kind == SpellFxKind.Cast && Size >= 0.5f;
 }

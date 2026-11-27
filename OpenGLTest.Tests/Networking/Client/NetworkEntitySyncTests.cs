@@ -62,7 +62,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         _world = new World(null!, null!, null!, null!, null!, null!, null, null, serverMode: true);
         var lantern = ContentRegistry.RequireBlock("lantern").Id;
         var eye = new Vector3(3f, 60f, 4f);
-        var first = new RemotePlayerSnapshot(7, "Other", eye, 0f, 0f, Action: NetPlayerAction.Cast,
+        var first = new RemotePlayerSnapshot(7, "Other", eye, 0f, 0f, Action: NetPlayerAction.Slice,
             ActionSeq: 4, HeldId: lantern, HeldLit: true);
         _world.ClientMirror.SyncRemotePlayers([first], selfId: 1);
         var remote = Assert.Single(_world.RemotePlayers);
@@ -70,13 +70,11 @@ public sealed class NetworkEntitySyncTests : IDisposable
 
         var next = first with { Eye = eye + Vector3.UnitX, ActionSeq = 5 };
         _world.ClientMirror.SyncRemotePlayers([next], selfId: 1);
-        Assert.Equal(new SoundEvent(SfxLibrary.SpellCastGroup, next.Eye), Assert.Single(_world.Sounds.Pending));
+        Assert.Equal(new SoundEvent(SfxLibrary.SwooshGroup, next.Eye), Assert.Single(_world.Sounds.Pending));
         Assert.Same(remote, Assert.Single(_world.RemotePlayers));
         Assert.Equal(lantern, remote.HeldId);
         Assert.True(remote.HeldLit);
         Assert.True(remote.Model.HoldingLantern);
-        Assert.True(remote.TakeCast());
-        Assert.False(remote.TakeCast());
 
         _world.ClientMirror.SyncRemotePlayers([next], selfId: 1);
         Assert.Single(_world.Sounds.Pending); // Repeated frames neither replay sounds nor erase held state.

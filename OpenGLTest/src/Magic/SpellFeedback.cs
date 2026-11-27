@@ -17,8 +17,9 @@ namespace VoxelEngine.Magic;
 /// preview of the first stage (a <see cref="SpellBoltPreview"/> bolt, a beam's line, an aura's ring), since
 /// the server leaves that out for the caster; everything else a spell shows, the caster's later stages and
 /// other players' whole spells, arrives as <see cref="SpellFx"/> and is drawn by <see cref="Play"/>.
-/// <see cref="Update"/> (a client's frame) flies those previews and bursts default-colored sparks where a
-/// remote player cast (its element is not on the wire). Nothing here touches gameplay.
+/// <see cref="Update"/> (a client's frame) flies those previews; a remote player's cast arrives as a
+/// <see cref="SpellFxKind.Cast"/> (its burst in the element's color and its cast or fizzle sound). Nothing here
+/// touches gameplay.
 /// </summary>
 internal sealed class SpellFeedback
 {
@@ -59,6 +60,10 @@ internal sealed class SpellFeedback
             case SpellFxKind.Ring:
                 SpellSparks.Ring(_debris, fx.From, fx.Size, fx.ColorSrgb);
                 break;
+            case SpellFxKind.Cast:
+                SpellSparks.Burst(_debris, fx.From, fx.ColorSrgb);
+                _world.Sounds.PlayAt(fx.Fizzled ? SfxLibrary.SpellFizzleGroup : SfxLibrary.SpellCastGroup, fx.From);
+                break;
             default:
                 SpellSparks.Impact(_debris, fx.From, fx.ColorSrgb);
                 break;
@@ -78,9 +83,7 @@ internal sealed class SpellFeedback
 
         var first = cast.Design.Stages[0];
         var element = first.First(SpellPartKind.Element);
-        var color = fizzled ? SpellConfig.FizzleSparkColor
-            : element != null ? SpellSparks.ColorOf(element)
-            : SpellConfig.BoltDefaultColor;
+        var color = SpellCaster.CastColor(cast.Design, fizzled);
         SpellSparks.Burst(_debris, SpellSparks.BurstOrigin(cast.Eye, cast.Direction), color);
 
         // Singleplayer delivers the real stage (SpellEffects); a client predicts one the server never sends
@@ -111,11 +114,8 @@ internal sealed class SpellFeedback
         _world.Sounds.PlayAt(SfxLibrary.SpellImpactGroup, beam.Position);
     }
 
-    /// <summary>
-    /// Flies the preview bolts (the impact sound where one lands, at most once an update) and bursts sparks where a
-    /// remote player just cast (its cast sound plays from <see cref="ClientMirror.SyncRemotePlayers"/>).
-    /// </summary>
-    internal void Update(float deltaTime, IReadOnlyList<RemotePlayer> remotes)
+    /// <summary>Flies the preview bolts (the impact sound where one lands, at most once an update).</summary>
+    internal void Update(float deltaTime)
     {
         if (!_world.IsPlaying) return;
 
@@ -124,13 +124,5 @@ internal sealed class SpellFeedback
         _announced.Update(deltaTime, _chunks, _world.Mobs, _debris, null);
         if (_landings.Count > 0)
             _world.Sounds.PlayAt(SfxLibrary.SpellImpactGroup, _landings[0]);
-
-        for (var i = 0; i < remotes.Count; i++)
-        {
-            var remote = remotes[i];
-            if (!remote.TakeCast()) continue;
-            var aim = Vector3Utils.FromYawPitch(remote.Yaw, remote.Pitch);
-            SpellSparks.Burst(_debris, SpellSparks.BurstOrigin(remote.Eye, aim), SpellConfig.BoltDefaultColor);
-        }
     }
 }

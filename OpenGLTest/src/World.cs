@@ -1238,7 +1238,7 @@ public class World
         Throws.RefreshProjectiles();
         Ambient.UpdateSplashes((float)deltaTime);
         Ambient.UpdateProjectileTrails((float)deltaTime);
-        Feedback?.Update((float)deltaTime, _remotePlayers);
+        Feedback?.Update((float)deltaTime);
         _skeletonRattle?.Tick((float)deltaTime, Skeletons, Camera.Position);
         if (_wildlifeCalls != null)
             foreach (var calls in _wildlifeCalls)

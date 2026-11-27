@@ -38,7 +38,6 @@ public sealed class RemotePlayer
     private bool _hasPrev;
     private bool _hasAction;
     private byte _lastActionSeq;
-    private bool _castPending;
     // A timed use's wind-up playing on this model: how long it lasts and how far it got (0 seconds when none plays)
     private float _useSeconds;
     private float _useElapsed;
@@ -126,7 +125,6 @@ public sealed class RemotePlayer
             or NetPlayerAction.SwordChop or NetPlayerAction.SwordHeavy
             or NetPlayerAction.DodgeLeft or NetPlayerAction.DodgeRight or NetPlayerAction.DodgeBack
             or NetPlayerAction.DodgeBackLeft or NetPlayerAction.DodgeBackRight => SfxLibrary.SwooshGroup,
-        NetPlayerAction.Cast => SfxLibrary.SpellCastGroup,
         _ => null,
     };
 
@@ -155,10 +153,7 @@ public sealed class RemotePlayer
             case NetPlayerAction.DodgeBack: Model.StartDodge(DodgeDirection.Back); break;
             case NetPlayerAction.DodgeBackLeft: Model.StartDodge(DodgeDirection.BackLeft); break;
             case NetPlayerAction.DodgeBackRight: Model.StartDodge(DodgeDirection.BackRight); break;
-            case NetPlayerAction.Cast:
-                Model.Cast();
-                _castPending = true;
-                break;
+            case NetPlayerAction.Cast: Model.Cast(); break;
             case NetPlayerAction.UseCharge: StartUseCharge(offhand: false); break;
             case NetPlayerAction.UseChargeOffhand: StartUseCharge(offhand: true); break;
         }
@@ -186,14 +181,6 @@ public sealed class RemotePlayer
         }
         _useSeconds = 0f;
         Model.CancelUseCharge();
-    }
-
-    /// <summary>True once after the broadcast showed a new cast (the client's cast burst reads it), false otherwise.</summary>
-    public bool TakeCast()
-    {
-        var pending = _castPending;
-        _castPending = false;
-        return pending;
     }
 
     /// <summary>Eases the pose toward the target and drives the model from the distance moved and the flags.</summary>

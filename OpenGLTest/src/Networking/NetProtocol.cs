@@ -416,8 +416,10 @@ public static class NetFraming
     /// 98: <see cref="NetIntentKind.UseCharge"/> and <see cref="NetPlayerAction.UseCharge"/>: a timed use's wind-up shows
     /// on the other clients; an older server would drop the client for the unknown intent.
     /// 99: <see cref="NetMessage.GroupAction"/> and <see cref="NetMessage.GroupState"/>, the player groups; an older peer
-    /// would drop the connection on the unknown message.</summary>
-    public const int ProtocolVersion = 99;
+    /// would drop the connection on the unknown message.
+    /// 100: <see cref="Magic.SpellFxKind.Cast"/>, a remote cast's burst in its element's color with its cast or fizzle
+    /// sound; an older client would refuse the frame for the unknown kind.</summary>
+    public const int ProtocolVersion = 100;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

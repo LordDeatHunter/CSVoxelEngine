@@ -2214,8 +2214,13 @@ public sealed class GameServerTests : IDisposable
         Assert.Contains(seen, fx => fx.Kind == SpellFxKind.Line);
         Assert.Contains(seen, fx => fx.Kind == SpellFxKind.Impact);
         Assert.Contains(seen, fx => fx.Kind == SpellFxKind.Ring);
+        // The others see the burst at the staff in the element's color; the caster drew its own
+        var cast = Assert.Single(seen, fx => fx.Kind == SpellFxKind.Cast);
+        Assert.False(cast.Fizzled);
+        var fire = SpellSparks.ColorOf(SpellPartRegistry.Require(SpellPartKind.Element, "fire"));
+        Assert.True(Vector3.Distance(fire, cast.ColorSrgb) < 0.01f, $"cast burst {cast.ColorSrgb}, fire {fire}");
         var own = InboxOf(mage).SpellFx;
-        Assert.DoesNotContain(own, fx => fx.Kind is SpellFxKind.Line or SpellFxKind.Impact);
+        Assert.DoesNotContain(own, fx => fx.Kind is SpellFxKind.Line or SpellFxKind.Impact or SpellFxKind.Cast);
         Assert.Contains(own, fx => fx.Kind == SpellFxKind.Ring);
     }
 

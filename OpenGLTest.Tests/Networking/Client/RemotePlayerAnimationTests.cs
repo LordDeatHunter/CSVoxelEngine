@@ -125,7 +125,7 @@ public sealed class RemotePlayerAnimationTests
     }
 
     [Fact]
-    public void BladeSwingsAndCastsSoundForOthersWhilePunchesAndThrowsAreSilent()
+    public void BladeSwingsSoundForOthersWhilePunchesThrowsAndCastsAreSilent()
     {
         foreach (var blade in new[]
                  {
@@ -133,7 +133,8 @@ public sealed class RemotePlayerAnimationTests
                      NetPlayerAction.SwordBackCut, NetPlayerAction.SwordChop,
                  })
             Assert.Equal(SfxLibrary.SwooshGroup, RemotePlayer.SoundOf(blade));
-        Assert.Equal(SfxLibrary.SpellCastGroup, RemotePlayer.SoundOf(NetPlayerAction.Cast));
+        // A cast's sound (cast or fizzle) arrives with its SpellFx burst, so the gesture alone is silent
+        Assert.Null(RemotePlayer.SoundOf(NetPlayerAction.Cast));
         Assert.Null(RemotePlayer.SoundOf(NetPlayerAction.Punch));
         Assert.Null(RemotePlayer.SoundOf(NetPlayerAction.Throw));
         Assert.Null(RemotePlayer.SoundOf(NetPlayerAction.None));
@@ -174,22 +175,18 @@ public sealed class RemotePlayerAnimationTests
     }
 
     [Fact]
-    public void ABroadcastCastPlaysTheGestureAndHandsOutOneBurst()
+    public void ABroadcastCastPlaysTheGestureOnce()
     {
         var remote = NewRemote();
         var eye = new Vector3(0f, 1.62f, 0f);
-        Assert.False(remote.TakeCast());
 
         remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.Cast, 1);
         Assert.True(remote.Model.IsCasting);
-        Assert.True(remote.TakeCast());
-        Assert.False(remote.TakeCast());
 
-        // The same counter again is the same broadcast: no second gesture and no second burst
+        // The same counter again is the same broadcast: no second gesture
         for (var i = 0; i < 60; i++) remote.Update(Dt);
         remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.Cast, 1);
         Assert.False(remote.Model.IsCasting);
-        Assert.False(remote.TakeCast());
     }
 
     [Fact]
@@ -199,7 +196,6 @@ public sealed class RemotePlayerAnimationTests
         remote.SetTarget(new Vector3(0f, 1.62f, 0f), -90f, 0f, NetPlayerFlags.None, NetPlayerAction.Cast, 4);
 
         Assert.False(remote.Model.IsCasting);
-        Assert.False(remote.TakeCast());
     }
 
     [Fact]
