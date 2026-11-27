@@ -344,12 +344,6 @@ internal sealed class WorldRenderer
         // the clouds went ahead of the water) and used to be the only pass drawn at this point.
         FrameProfiler.Begin(ProfileSection.EntityPass);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.EntityPass);
-        // Healthbars, damage numbers and notice pips are depthless blended billboards too: drawn
-        // before the water and clouds, those would paint over them even when the bar is in front.
-        renderManager.Billboards.RenderEntityHealthbars(Camera, Mobs);
-        renderManager.Billboards.RenderDamageNumbers(Camera, DamageNumbers);
-        if (_goblins != null)
-            renderManager.Billboards.RenderNoticePips(Camera, _goblins.Goblins);
         renderManager.Billboards.RenderFootprints(Camera, _world.Footprints.Prints);
         renderManager.Billboards.RenderLeafParticles(Camera, _leaves.Particles);
         SetGlow(renderManager, true);
@@ -386,6 +380,15 @@ internal sealed class WorldRenderer
         FrameProfiler.Begin(ProfileSection.GodraysPass);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.GodraysPass);
         renderManager.Screen.RenderMist(Camera);
+        // Healthbars, damage numbers and notice pips are depthless blended billboards: drawn before
+        // the water and clouds, those would paint over them even when the bar is in front, and
+        // drawn before the mist, it would veil them by the depth of whatever stands behind them
+        // (the whole sky's worth for a bar seen against the sky). They carry their own distance fog.
+        renderManager.Screen.BindSceneForBillboards();
+        renderManager.Billboards.RenderEntityHealthbars(Camera, Mobs);
+        renderManager.Billboards.RenderDamageNumbers(Camera, DamageNumbers);
+        if (_goblins != null)
+            renderManager.Billboards.RenderNoticePips(Camera, _goblins.Goblins);
         renderManager.Screen.RenderPrecipitation(Camera);
         renderManager.Screen.RenderGodrays(Camera);
         // The sun dazzle shares the godrays' row: one more full-screen draw toward the sun, over

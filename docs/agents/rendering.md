@@ -298,7 +298,8 @@ sky).
 
 **Mist.** The near-player mist is one full-screen pass (`MistRenderer`, `mist-fragment.glsl`, GL-free twin
 `Mist.Amount`; keep them in step) drawn by `ScreenPasses.RenderMist` after the entity pass and the underwater rays and
-before the precipitation and the godrays (so shafts show through it): it reads the HDR depth through the color-only
+before the mob markers (healthbars, damage numbers and notice pips: depthless billboards the mist would otherwise veil
+by the depth of whatever stands behind them), the precipitation and the godrays (so shafts show through it): it reads the HDR depth through the color-only
 FBO, reconstructs each pixel's ray and integrates an exponential height fog along it, `MistParams.Density` per block
 at `BaseY` (the terrain under the eye, eased) thinning by e every `HeightBlocks`, capped below the base
 (`MistBelowBaseCap`, a valley seen from a peak fills without going solid), clear for the first `MistStartBlocks`,

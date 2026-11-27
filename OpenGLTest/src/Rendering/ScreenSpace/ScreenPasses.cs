@@ -211,6 +211,17 @@ internal sealed class ScreenPasses : IDisposable
     }
 
     /// <summary>
+    /// Puts back the state a depth-tested billboard batch expects after the full-screen passes (which may each have
+    /// run or been skipped): the HDR scene target with its depth, tested and not written.
+    /// </summary>
+    internal void BindSceneForBillboards()
+    {
+        Targets.BindSceneTarget();
+        _gl.Enable(EnableCap.DepthTest);
+        _gl.DepthMask(true);
+    }
+
+    /// <summary>
     /// The falling weather (<see cref="PrecipitationRenderer"/>): rain, snow and blown dust around the eye, as the
     /// eye's local weather asks (<see cref="EyeAtmosphere.Weather"/>), drawn into the HDR scene with its depth after
     /// the mist (so a near drop is never fogged by the distance behind it) and before the godrays. The roof map reads
