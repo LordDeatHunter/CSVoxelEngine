@@ -355,8 +355,13 @@ MCP plugin (no generator, the skin embedded; `USER_TODO.md`).
   `CaveSpawnRules.KindFor` rolls the kind: `SpiderConfig.CaveSpawnChance` of the floors in a cave with no kind of its own
   (plain and the echoes; the rest stay empty) and `BiomeCaveSpawnChance` where a kind lives, in packs of up to
   `CavePackMaxSize`. On the surface they are rare: at night only, every `SurfaceSpawnIntervalSeconds` one try with
-  `SurfaceSpawnChance` on the dry surface ring of a target that is not underground. **The broodmother never spawns
-  naturally**: it waits for the spider den (plans/TODO.md `P-60`); the `spawn` op and DevStudio raise it.
+  `SurfaceSpawnChance` on the dry surface ring of a target that is not underground. Inside a spider den
+  (`SpiderDenSites.TryFindAt`, which an authoritative world hands the manager as `CaveMobManager.InDen`) a spawn floor
+  rolls a spider at `SpiderDenConfig.DenSpiderSpawnChance` whatever the cave, the rest rolling as anywhere else
+  (`KindFor`'s `inDen`). **The broodmother spawns only in her den** (`SpiderDenManager`, see "Spider dens" in
+  `layers-and-structures.md`): each den raises its own by its heart for a player standing in it, past the miniboss
+  rules, and after her death only once `BroodmotherRespawnSeconds` have passed; the `spawn` op and DevStudio raise her
+  anywhere.
 - **Plumbing**: the cave mobs' own (saves by kind name with the tier, the `spawn` op names `spider` and
   `spider_broodmother`, `MobPasses`' rig list), plus `NetEntityKind.Spider` 64 and `SpiderBroodmother` 65 (protocol
   39; since protocol 48 the attack count names bite and web shot by its remainder of 2): the item field packs the

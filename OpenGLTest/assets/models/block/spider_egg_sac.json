@@ -1,0 +1,131 @@
+{
+    // A clutch of spider eggs on a den floor: a big sac with a rounded cap and two smaller ones beside it, all in one
+    // silk-wrapped tile. Built in Blockbench (Java block codec); the block's hitboxes trace these elements one by one
+    // (blocks/spider_egg_sac.json).
+    "textures": {
+        "sac": "spider_egg_sac",
+        "particle": "#sac"
+    },
+    "elements": [
+        {
+            "from": [4, 0, 5],
+            "to": [11, 7, 12],
+            "faces": {
+                "north": {
+                    "uv": [0, 0, 7, 7],
+                    "texture": "#sac"
+                },
+                "east": {
+                    "uv": [0, 0, 7, 7],
+                    "texture": "#sac"
+                },
+                "south": {
+                    "uv": [0, 0, 7, 7],
+                    "texture": "#sac"
+                },
+                "west": {
+                    "uv": [0, 0, 7, 7],
+                    "texture": "#sac"
+                },
+                "up": {
+                    "uv": [0, 0, 7, 7],
+                    "texture": "#sac"
+                },
+                "down": {
+                    "uv": [0, 0, 7, 7],
+                    "texture": "#sac"
+                }
+            }
+        },
+        {
+            "from": [5, 7, 6],
+            "to": [10, 9, 11],
+            "faces": {
+                "north": {
+                    "uv": [0, 0, 5, 2],
+                    "texture": "#sac"
+                },
+                "east": {
+                    "uv": [0, 0, 5, 2],
+                    "texture": "#sac"
+                },
+                "south": {
+                    "uv": [0, 0, 5, 2],
+                    "texture": "#sac"
+                },
+                "west": {
+                    "uv": [0, 0, 5, 2],
+                    "texture": "#sac"
+                },
+                "up": {
+                    "uv": [0, 0, 5, 5],
+                    "texture": "#sac"
+                },
+                "down": {
+                    "uv": [0, 0, 5, 5],
+                    "texture": "#sac"
+                }
+            }
+        },
+        {
+            "from": [10, 0, 2],
+            "to": [14, 5, 6],
+            "faces": {
+                "north": {
+                    "uv": [0, 0, 4, 5],
+                    "texture": "#sac"
+                },
+                "east": {
+                    "uv": [0, 0, 4, 5],
+                    "texture": "#sac"
+                },
+                "south": {
+                    "uv": [0, 0, 4, 5],
+                    "texture": "#sac"
+                },
+                "west": {
+                    "uv": [0, 0, 4, 5],
+                    "texture": "#sac"
+                },
+                "up": {
+                    "uv": [0, 0, 4, 4],
+                    "texture": "#sac"
+                },
+                "down": {
+                    "uv": [0, 0, 4, 4],
+                    "texture": "#sac"
+                }
+            }
+        },
+        {
+            "from": [2, 0, 10],
+            "to": [6, 4, 14],
+            "faces": {
+                "north": {
+                    "uv": [0, 0, 4, 4],
+                    "texture": "#sac"
+                },
+                "east": {
+                    "uv": [0, 0, 4, 4],
+                    "texture": "#sac"
+                },
+                "south": {
+                    "uv": [0, 0, 4, 4],
+                    "texture": "#sac"
+                },
+                "west": {
+                    "uv": [0, 0, 4, 4],
+                    "texture": "#sac"
+                },
+                "up": {
+                    "uv": [0, 0, 4, 4],
+                    "texture": "#sac"
+                },
+                "down": {
+                    "uv": [0, 0, 4, 4],
+                    "texture": "#sac"
+                }
+            }
+        }
+    ]
+}

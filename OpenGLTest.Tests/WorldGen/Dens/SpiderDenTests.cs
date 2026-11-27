@@ -85,7 +85,8 @@ public sealed class SpiderDenTests : IDisposable
         var reach = new Vector3(site.RadiusX * 1.3f + 1, 0, site.RadiusZ * 1.3f + 1);
         var cellAt = Generate(new Vector3(site.CenterX - reach.X, site.FloorY, site.CenterZ - reach.Z),
             new Vector3(site.CenterX + reach.X, site.CenterY + site.RadiusUp * 1.3f + 1, site.CenterZ + reach.Z));
-        var allowed = new HashSet<ushort> { BlockType.Air, SpiderDenStamp.Cobweb, SpiderDenStamp.BonePile, SpiderDenStamp.HeartChest };
+        var allowed = new HashSet<ushort> { BlockType.Air, SpiderDenStamp.Cobweb, SpiderDenStamp.BonePile, SpiderDenStamp.HeartChest,
+            SpiderDenStamp.EggSac };
         var counts = new Dictionary<ushort, int>();
         for (var x = (int)(site.CenterX - reach.X); x <= site.CenterX + reach.X; x++)
         for (var z = (int)(site.CenterZ - reach.Z); z <= site.CenterZ + reach.Z; z++)

@@ -72,6 +72,36 @@ public static class SpiderDenConfig
     /// <summary>Blocks around the heart's chest kept clear of webs and bones, so it can be reached.</summary>
     public const int HeartClearRadius = 2;
 
+    /// <summary>The chance a floor cell near the heart (within <see cref="EggSacRadiusShare"/> of the radius) holds an egg
+    /// sac, outside the chest's clearing.</summary>
+    public const float EggSacChance = 0.08f;
+    public const float EggSacRadiusShare = 0.7f;
+
+    // --- The living den (SpiderDenManager) ---
+
+    /// <summary>How often each player's surroundings are checked for egg sacs to burst and a broodmother to raise, seconds.</summary>
+    public const float CheckSeconds = 1.5f;
+
+    /// <summary>How near a player an egg sac may burst on its own, blocks (from the feet), and the chance each sac in
+    /// reach takes at each check: a den wakes around an intruder, but never all at once.</summary>
+    public const float SacBurstRadius = 3.5f;
+    public const float SacBurstChance = 0.1f;
+
+    /// <summary>The least drop, blocks, that bursts the egg sacs under a landing body.</summary>
+    public const float SacTrampleDrop = 1.2f;
+
+    /// <summary>How far round the sac's cell its hatchlings appear, blocks.</summary>
+    public const float HatchSpread = 0.6f;
+
+    /// <summary>How long a den stays empty after its broodmother dies before she can return: two days of lighting time.</summary>
+    public const double BroodmotherRespawnSeconds = SkyConfig.DayLengthSeconds * 2;
+
+    /// <summary>Where the broodmother rises, blocks from the heart along +Z, on the den floor.</summary>
+    public const float BroodmotherHeartOffset = 3f;
+
+    /// <summary>The chance a cave spawn inside a den is a spider, whatever the cave biome (the rest roll as usual).</summary>
+    public const float DenSpiderSpawnChance = 0.85f;
+
     /// <summary>How many den cells around a searcher <c>/locate den</c> looks through.</summary>
     public const int LocateRings = 6;
 }

@@ -40,6 +40,7 @@ using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Chests;
+using VoxelEngine.Simulation.Dens;
 using VoxelEngine.Simulation.Doors;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
@@ -47,6 +48,7 @@ using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.Simulation.WorkStations;
+using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.Status;
 using VoxelEngine.UI.Chest;
 using VoxelEngine.UI.Hud;
@@ -249,6 +251,14 @@ public class World
 
     /// <summary>The per-frame mob job: the mob targets, the slime and goblin updates and their damage, the blast shove and the mob list.</summary>
     internal MobDirector Director { get; }
+
+    /// <summary>The spider dens' egg sacs and broodmothers; null on a client (whose spiders are mirrors) and without cave mobs.</summary>
+    internal SpiderDenManager? Dens { get; }
+
+    /// <summary>A body of <paramref name="player"/> landed with its feet at <paramref name="feet"/> after a drop of
+    /// <paramref name="drop"/> blocks: the egg sacs it came down on burst (<see cref="SpiderDenManager.NoteLanding"/>).</summary>
+    internal void TrampleEggSacs(PlayerContext player, Vector3 feet, float drop) =>
+        Dens?.NoteLanding(_chunkManager, feet, drop, cell => Edits.RemoveBlock(cell, player));
 
     /// <summary>The world's draw: the frame's render passes in order and the HUD.</summary>
     internal WorldRenderer Renderer { get; }
@@ -597,6 +607,12 @@ public class World
                 CollapseEffects = new TowerCollapseEffects(Camera, _debris, _chunkManager, _towers);
             if (!serverMode)
                 ConqueredEffects = new FloorConqueredEffects(Camera, _towers, Sounds);
+            // The dens' living side, authoritative only; built before the persistence, which restores their broodmothers' deaths
+            if (_caveMobs != null && !clientMode)
+            {
+                Dens = new SpiderDenManager(_caveMobs, _mobCaps);
+                _caveMobs.InDen = static point => SpiderDenSites.TryFindAt(point, out _);
+            }
             LeftClick = new LeftClickAction(this, _chunkManager, _debris, _leaves, _hitMarker, _mobs, clientMode);
             Placer = new BlockPlacer(this, _chunkManager, _falling, _querns, _fluidManager, _leafDecay,
                 _lodManager, _debris, clientMode, serverMode);

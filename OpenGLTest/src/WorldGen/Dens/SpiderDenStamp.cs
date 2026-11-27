@@ -11,7 +11,7 @@ namespace VoxelEngine.WorldGen.Dens;
 /// from the site alone, so every chunk a den crosses agrees: first the cracks (carved like worm tunnels, under the ground
 /// margin), then the cavern, every cell of the warped shell cleared to air and dressed by its own hash: cobwebs thin in
 /// the middle and thick by the walls and the roof (<see cref="SpiderDenConfig.WallWebChance"/>), bone piles on the
-/// floor, a few webs strung along each crack's mouth, and the heart chest on the floor under the center with the cells
+/// floor, egg sacs on the floor round the heart, a few webs strung along each crack's mouth, and the heart chest on the floor under the center with the cells
 /// around it left clear. Runs after the cave palette and before the underground ruins (whose sealed rooms keep their
 /// walls where they meet a den).
 /// </summary>
@@ -23,12 +23,14 @@ public static class SpiderDenStamp
     public static readonly ushort Cobweb;
     public static readonly ushort BonePile;
     public static readonly ushort HeartChest;
+    public static readonly ushort EggSac;
 
     static SpiderDenStamp()
     {
         Cobweb = ContentRegistry.RequireBlock("cobweb").Id;
         BonePile = ContentRegistry.RequireBlock("bone_pile").Id;
         HeartChest = ContentRegistry.RequireBlock("den_chest").Id;
+        EggSac = ContentRegistry.RequireBlock("spider_egg_sac").Id;
     }
 
     /// <summary>The world-y band a den can write: above the barrier, below the tallest ground in reach (the cavern keeps
@@ -96,7 +98,17 @@ public static class SpiderDenStamp
 
         var roll = Roll(x, y, z);
         if (y == site.FloorY && roll < SpiderDenConfig.BoneChance) return (BonePile, 0);
+        if (y == site.FloorY && roll < SpiderDenConfig.BoneChance + SpiderDenConfig.EggSacChance && NearHeart(site, x, z))
+            return (EggSac, 0);
         return roll < WebChance(site, x, y, z) ? (Cobweb, (byte)0) : (BlockType.Air, (byte)0);
+    }
+
+    // Whether floor column (x, z) lies within EggSacRadiusShare of the cavern's radii: the clutch keeps to the middle
+    private static bool NearHeart(DenSite site, int x, int z)
+    {
+        var dx = (x + 0.5f - site.Center.X) / site.RadiusX;
+        var dz = (z + 0.5f - site.Center.Z) / site.RadiusZ;
+        return dx * dx + dz * dz < SpiderDenConfig.EggSacRadiusShare * SpiderDenConfig.EggSacRadiusShare;
     }
 
     /// <summary>The chance a cavern cell holds a cobweb: <see cref="SpiderDenConfig.InteriorWebChance"/> in the middle

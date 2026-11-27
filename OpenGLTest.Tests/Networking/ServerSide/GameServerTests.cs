@@ -12,6 +12,7 @@ using VoxelEngine.Commands;
 using VoxelEngine.Content.Recipes;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Crawlers;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.HellMobs;
 using VoxelEngine.Entities.Sandworms;
@@ -2499,6 +2500,35 @@ public sealed class GameServerTests : IDisposable
         Assert.Equal(bow.Bow.AmmoId, carried!.Value.ItemId);
         Assert.NotEqual(0, carried.Value.Health & NetEntity.NetProjectileCritical);
         Assert.Equal(bow.Bow.GravityScale, carried.Value.Yaw, 3);
+    }
+
+    [Fact]
+    public void AnEggSacARemotePlayerBreaksHatchesSpidersEveryClientSees()
+    {
+        using var breaker = Connect("Breaker");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(breaker.Server!.Value.Spawn);
+        var sac = ContentRegistry.RequireBlock("spider_egg_sac").Id;
+        // On the floor beside the breaker, aimed at just under the clutch's top
+        var cell = new Vector3(arena.X + 2, arena.Y, arena.Z);
+        SetCell(cell, sac);
+        var aim = Vector3.Normalize(cell + new Vector3(0.45f, 0.35f, 0.5f) - arena.Eye);
+        var spidersBefore = _world.CaveMobs.Count(m => m is Spider);
+
+        var start = SendWorld(breaker, WorldIntent.BreakStart(arena.Eye, aim, cell));
+        Assert.True(AwaitResult(breaker, start));
+        for (var waited = 0.0; waited < BareHandSeconds(sac) + 0.05; waited += 0.25)
+            Tick(0.25);
+        var complete = SendWorld(breaker, WorldIntent.BreakComplete(arena.Eye, aim, cell));
+        Assert.True(AwaitResult(breaker, complete), "the sac break was refused");
+        Assert.Equal(BlockType.Air, CellAt(cell).Id);
+        Assert.True(_world.CaveMobs.Count(m => m is Spider) > spidersBefore, "the sac hatched nothing");
+
+        var inbox = InboxOf(watcher);
+        var sw = Stopwatch.StartNew();
+        while (inbox.Entities?.Any(e => e.Kind == NetEntityKind.Spider) != true && sw.Elapsed.TotalSeconds < 10)
+            Tick(0.05);
+        Assert.Contains(inbox.Entities!, e => e.Kind == NetEntityKind.Spider);
     }
 
     [Fact]

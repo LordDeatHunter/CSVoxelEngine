@@ -150,9 +150,10 @@ internal sealed class PlayerSessions
     /// on.</summary>
     private void PressOnLanding(ServerPlayer player, float landedDrop)
     {
-        if (landedDrop > 0f)
-            _state.World.PressBellows(player.Position with { Y = player.Position.Y - Camera.EyeHeight },
-                PlayerPhysics.PlayerRadius, landedDrop);
+        if (landedDrop <= 0f) return;
+        var feet = player.Position with { Y = player.Position.Y - Camera.EyeHeight };
+        _state.World.PressBellows(feet, PlayerPhysics.PlayerRadius, landedDrop);
+        _state.World.TrampleEggSacs(player.Context, feet, landedDrop);
     }
 
     /// <summary>

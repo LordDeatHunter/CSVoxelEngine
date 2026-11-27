@@ -594,6 +594,7 @@ internal sealed class WorldPersistence
             + _world.Waystones.Restore(saved.Waystones) + _world.Smithing.Restore(saved)
             + _world.Towers.Restore(saved.Towers) + _world.Stumps.Restore(saved.Stumps) + _world.IngotPiles.Restore(saved.IngotPiles)
             + _world.StandingCrucibles.Restore(saved.StandingCrucibles) + _world.Saplings.Restore(saved.Saplings);
+        _world.Dens?.Restore(saved.Dens);
         if (skipped > 0)
             Log.Warn($"Station save: dropped {skipped} invalid or unresolvable saved station entr{(skipped == 1 ? "y" : "ies")}");
     }
@@ -618,6 +619,7 @@ internal sealed class WorldPersistence
             Waystones = _world.Waystones.Capture(),
             Towers = _world.Towers.Capture(),
             Saplings = _world.Saplings.Capture(),
+            Dens = _world.Dens?.Capture(),
         };
         _world.Smithing.Capture(data);
         _saveStore.EnqueueFile(StationSaveCodec.FileName, StationSaveCodec.ToBytes(data));

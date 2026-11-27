@@ -169,6 +169,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   and felling, saplings, the stations, drops, the mob managers and spawning
     Camps/                     # goblin camps: the fire first, torch-bearing goblins round it, one a dark night
     Caves/                     # the cave spawn filter and rules, the cave mob manager (spawns by biome, tier, caps, attacks)
+    Dens/                      # the living den: hatching, trampled and nearby sac bursts, the broodmother's rise,
+                               #   cooldown and its save, the den's spider spawns
     Leatherwork/               # the tanning vat: water, bark and batch rules, the pause, the finish, collect, sweep, save, wire
     WorkStations/              # the work station on the anvil and the fleshing beam: stack, offer, pick or auto-pick, hits,
                                #   a result waiting for its collect item, sweep, save, wire

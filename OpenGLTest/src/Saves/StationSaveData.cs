@@ -84,6 +84,19 @@ public sealed class StationSaveData
     /// <summary>The battle towers' floor locks (a tower nobody entered has none and starts sealed).</summary>
     public List<TowerData>? Towers { get; set; }
 
+    /// <summary>The spider dens whose broodmother has died (a den whose mother never died has none).</summary>
+    public List<DenData>? Dens { get; set; }
+
+    /// <summary>One spider den's memory, keyed by its den cell (see <see cref="Simulation.Dens.SpiderDenManager"/>).</summary>
+    public sealed class DenData
+    {
+        /// <summary>The den's cell as <c>int[2]</c> (cellX, cellZ).</summary>
+        public int[]? Cell { get; set; }
+
+        /// <summary>When its broodmother last died, on the lighting clock.</summary>
+        public double BroodmotherKilledAt { get; set; }
+    }
+
     /// <summary>One battle tower's lock state, keyed by its placement cell (see
     /// <see cref="Simulation.Tower.TowerManager"/>).</summary>
     public sealed class TowerData

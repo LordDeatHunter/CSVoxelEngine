@@ -85,7 +85,22 @@ pebble renderer) on `BoneChance` of the floor cells, webs strung across the firs
 uncommon charm or a bow) on the floor under the center, the cells within `HeartClearRadius` of it left open. The far LOD draws
 none. `/locate den` (`StructureLocator.TryFindDen`, within `LocateRings` cells) names the nearest den's heart and links a
 teleport onto its floor beside the chest; `SpiderDenSites.TryFindAt` finds the den a point lies in. `SpiderDenTests`, a
-`StampGateTests` row; `visual-examples/spider-den.json` (`VOXEL_TIME=147`) films the den nearest the spawn.
+`StampGateTests` row; `visual-examples/spider-den.json` (`VOXEL_TIME=4947`, past the miniboss grace) films the den nearest
+the spawn and its broodmother rising.
+
+Round the heart the floor holds **egg sacs** (`blocks/spider_egg_sac.json`, a Blockbench-built element model, at
+`EggSacChance` within `EggSacRadiusShare` of the radii). A block's `hatch` (`HatchProfile`: an entity and a min..max count,
+checked against the entities at load) makes it hatch whenever it breaks, by any path: `BlockEditor.RemoveBlock` calls
+`SpiderDenManager.Hatch` on the authoritative side, which spreads that many spiders round the cell at its depth's tier. The
+**living den** (`Simulation/Dens/SpiderDenManager`, built by `World` as `World.Dens`, ticked by `MobDirector` after the cave
+mobs, null on a client) bursts sacs three ways, each through the block-edit path so every hook runs: a body landing on one
+from `SacTrampleDrop` or more (`World.TrampleEggSacs`, from both the local landing and a server's accepted state), and every
+`CheckSeconds` for each non-immune player standing in a den, every sac within `SacBurstRadius` of its feet on a
+`SacBurstChance` roll. The same check raises the den's **broodmother** by its heart (`BroodmotherHeartOffset`) when none of
+its own lives (one already standing in it, a save's, is adopted), its last death is `BroodmotherRespawnSeconds` (two days)
+behind, its floor is loaded and `MobCaps.AllowsMiniboss` agrees; her death is kept per den cell (`StationSaveData.Dens`,
+`Capture`/`Restore` with the stations). `SpiderDenManagerTests`; the loopback `GameServerTests` case
+`AnEggSacARemotePlayerBreaksHatchesSpidersEveryClientSees`.
 
 ### Structure templates and ruins
 

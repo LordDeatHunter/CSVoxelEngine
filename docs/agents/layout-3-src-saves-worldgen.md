@@ -165,6 +165,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       SandwormGround.cs        # what the worm reads of the ground: the surface height, sand or not, desert or not
       SandwormManager.cs       # the sandworm boss: one at a time, summoned (by a dragonfly wing), hunts, bites, loot, retreat; client mirrors
       SlimeManager.cs          # slimes: hop AI tick, contact damage, loot, ring spawning (surface, and caves but the magma deep)
+      Dens/                    # the living spider dens (see "Spider dens")
+        SpiderDenManager.cs    # hatches a broken sac, bursts trampled and nearby sacs, raises each den's broodmother
+                               #   with her saved respawn cooldown
       Caves/                   # cave spawning by cave biome, namespace VoxelEngine.Simulation.Caves (see "Cave mobs")
         CaveSpawnSearch.cs     # the cave spawn search's parameters: ring radii, tries, heights, light limits, allowed biomes
         CaveBiomeResolver.cs   # the delegate the search asks a standing cell's cave biome through (a test seam)

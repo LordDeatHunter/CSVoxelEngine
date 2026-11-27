@@ -294,6 +294,7 @@ OpenGLTest/
         BlockLinkResolver.cs   # the cross-block references (hardening, freezesTo/meltsTo, multiblock, wall block, upper half,
                                #   pickAs), queued per file and resolved once all load
         BlockLoader.cs         # data/blocks -> BlockType and the per-id tables: LoadBlocks, BuildType and RegisterTables
+        HatchProfile.cs        # a block's hatch: the entity and the min..max a break hatches (a spider egg sac)
         BlockSchemaParser.cs   # a block JSON's shape fields: material, flame, facing/support, pane, open, hitboxes, tree wood
         BlockTables.cs         # sizes every BlockType per-id table to the loaded id count (Allocate, air's defaults) and
                                #   bounds peer ids (IsAssignedId on the server, RequireAssigned on the client)

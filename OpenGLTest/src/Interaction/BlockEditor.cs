@@ -213,6 +213,11 @@ internal sealed class BlockEditor
             && WaystoneManager.TryGetWaystoneCell(brokenId, (int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z, out var waystone))
             _world.Waystones.NotifyBlockRemoved(waystone.X, waystone.Y, waystone.Z);
 
+        // An egg sac hatches its spiders where it stood, however it broke (a blow, a body landing on it, a passer-by
+        // bursting it); a client hatches nothing, the server's spiders reach it as mobs
+        if (!_clientMode && BlockIdAt(blockPos) == 0 && BlockType.ById[brokenId]?.Hatch is { } hatch)
+            _world.Dens?.Hatch(blockPos, hatch);
+
         // Water beside or above the hole pours into it on the next fluid tick
         _fluidManager.ScheduleAround(blockPos);
         // Leaves fed by a mined tip, and wood whose parent this was, re-derive on the next decay tick

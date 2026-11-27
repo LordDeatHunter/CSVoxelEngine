@@ -376,6 +376,20 @@ internal static class BlockFieldRules
         return factor;
     }
 
+    /// <summary>The <c>hatch</c>: what the block hatches when it breaks, or null. The entity name is checked against the
+    /// loaded entities later (<see cref="EntityLoader.ValidateHatches"/>).</summary>
+    internal static HatchProfile? ParseHatch(BlockDefinition definition, string path)
+    {
+        if (definition.Hatch is not { } hatch) return null;
+        if (string.IsNullOrWhiteSpace(hatch.Entity))
+            throw new InvalidOperationException($"Block '{path}' has a hatch without an entity.");
+        var min = hatch.Min ?? 1;
+        var max = hatch.Max ?? min;
+        if (min < 1 || max < min || max > 8)
+            throw new InvalidOperationException($"Block '{path}' hatches {min}..{max}; expected 1..8 with min at most max.");
+        return new HatchProfile(hatch.Entity, min, max);
+    }
+
     /// <summary>The <c>requiresTool</c> gate and its <c>tools</c> tag table (null when none is listed).</summary>
     internal static (bool RequiresTool, IReadOnlyDictionary<string, float>? Tools) ParseTools(
         BlockDefinition definition, string path)

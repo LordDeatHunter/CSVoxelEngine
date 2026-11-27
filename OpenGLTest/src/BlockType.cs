@@ -228,6 +228,9 @@ public sealed record BlockType
     /// cuts fast with a sword); 1 for most blocks. See <see cref="Interaction.Mining.BlockDamage(Items.Item?, ushort)"/>.</summary>
     public float BladeFactor { get; init; } = 1f;
 
+    /// <summary>What the block hatches when it breaks (a spider egg sac's spiders), or null for nearly every block.</summary>
+    public Content.Blocks.HatchProfile? Hatch { get; init; }
+
     /// <summary>Whether the <see cref="Tools"/> gate refuses hits from the wrong tool kind or a
     /// tool below the required power; false lets any tool or bare hand mine it.</summary>
     public bool RequiresTool { get; init; }

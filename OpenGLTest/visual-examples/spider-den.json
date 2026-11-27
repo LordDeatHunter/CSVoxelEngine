@@ -1,9 +1,10 @@
 {
   // Spider den check: run from OpenGLTest/ with
-  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/spider-den.json
+  //   VOXEL_TIME=4947 VOXEL_SCRIPT=visual-examples/spider-den.json
   // Shots land in visual/spider-den/. The den nearest the spawn under the default seed (cell 0,0: center 125, -160, 113,
   // floor -164; `/locate den` names it) lit by six lamps hung in its air: the cavern from just inside its south wall,
-  // from its west side, looking up at the roof's webs, at the heart chest and its bone piles, and down a crack.
+  // from its west side, looking up at the roof's webs, at the heart chest and its bone piles, and the /locate answer; then on foot (survival, past the miniboss grace: VOXEL_TIME 4947 is the
+  // third day's 147) by the heart, where the broodmother rises and the egg sacs round it begin to burst.
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
@@ -30,6 +31,14 @@
     { "op": "chat", "action": "type", "text": "/locate den" },
     { "op": "chat", "action": "send" },
     { "op": "wait", "seconds": 1 },
-    { "op": "screenshot", "name": "locate", "hideHud": false }
+    { "op": "screenshot", "name": "locate", "hideHud": false },
+    { "op": "fly", "on": false },
+    { "op": "creative", "on": false },
+    { "op": "teleport", "pos": [125.5, -162.38, 122.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 1.8 },
+    { "op": "screenshot", "name": "broodmother", "hideHud": true },
+    { "op": "wait", "seconds": 1.2 },
+    { "op": "view", "mode": "shoulder" },
+    { "op": "screenshot", "name": "den_wakes", "hideHud": true }
   ]
 }

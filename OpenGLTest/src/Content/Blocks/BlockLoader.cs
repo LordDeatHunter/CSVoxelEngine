@@ -160,6 +160,7 @@ internal static class BlockLoader
             FootprintPersistence = Math.Max(definition.FootprintPersistence ?? FootprintConfig.DefaultPersistenceSeconds, 0f),
             Hardness = hardness,
             BladeFactor = BlockFieldRules.ParseBladeFactor(definition, path),
+            Hatch = BlockFieldRules.ParseHatch(definition, path),
             RequiresTool = requiresTool,
             Tools = tools,
             Solid = solid,

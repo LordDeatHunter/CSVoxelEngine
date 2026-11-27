@@ -68,6 +68,20 @@ public sealed class BlockDefinition
     public float? BladeFactor { get; set; }
 
     /// <summary>
+    /// What the block hatches when it breaks, by any means (a spider egg sac): <c>entity</c> (a registered entity) and
+    /// <c>min</c>..<c>max</c> of it (1..8). See <see cref="Content.Blocks.HatchProfile"/>.
+    /// </summary>
+    public HatchDefinition? Hatch { get; set; }
+
+    /// <summary>The <c>hatch</c> object's fields.</summary>
+    public sealed class HatchDefinition
+    {
+        public string? Entity { get; set; }
+        public int? Min { get; set; }
+        public int? Max { get; set; }
+    }
+
+    /// <summary>
     /// Grip of the block's top face, 0..1. <c>1</c> is instant response, lower slides more
     /// (the ground response time grows with <c>1 - friction</c>). Default 0.99; ice sets
     /// this lower so stops and turns glide. Only read from the solid block under the feet.

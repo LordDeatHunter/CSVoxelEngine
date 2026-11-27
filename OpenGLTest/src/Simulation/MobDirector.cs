@@ -124,6 +124,10 @@ internal sealed class MobDirector
         return _camps.Pitch(_chunkManager, x, groundY, z);
     }
 
+    // The edit context a mob target acts through: a connected player's own, else the local player's
+    private PlayerContext ContextOf(IMobTarget target) =>
+        target is ServerPlayer player ? player.Context : LocalPlayer.LocalContext();
+
     /// <summary>
     /// Rebuilds the players the mobs chase this frame. Singleplayer: the
     /// local camera, whose TakeHit applies only the knockback, since the mob damage still lands on
@@ -220,6 +224,9 @@ internal sealed class MobDirector
             BillLocalPlayer(_caveMobs.DamageDealtThisFrame);
             // An ember heart thrown into a volcano arena's opening summons its Magma Elemental
             _volcanoBoss?.Update();
+            // The spider dens wake round whoever stands in one: sacs burst now and then, the broodmother rises
+            _world.Dens?.Update((float)deltaTime, _chunkManager, _mobTargets, LightingTime,
+                (cell, target) => _world.Edits.RemoveBlock(cell, ContextOf(target)));
         }
 
         // The tower's skeletons rake up close and shoot arrows at range; they never spawn on their own

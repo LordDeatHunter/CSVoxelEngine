@@ -140,6 +140,15 @@ internal static class EntityLoader
                         $"Entity '{type.Name}' is immune to unknown status effect '{effect}'.");
     }
 
+    /// <summary>Matches every block's <c>hatch</c> entity against the loaded entities, so a typo fails content load naming
+    /// the block.</summary>
+    internal static void ValidateHatches()
+    {
+        foreach (var block in BlockType.ById)
+            if (block?.Hatch is { } hatch && EntityRegistry.TryGet(hatch.Entity) == null)
+                throw new InvalidOperationException($"Block '{block.Name}' hatches unknown entity '{hatch.Entity}'.");
+    }
+
     /// <summary>An entity's <c>attitude</c>: omitted is hostile; anything but <c>"hostile"</c> or <c>"neutral"</c> is
     /// refused naming the file.</summary>
     internal static EntityAttitude ParseAttitude(string? attitude, string path) => attitude switch

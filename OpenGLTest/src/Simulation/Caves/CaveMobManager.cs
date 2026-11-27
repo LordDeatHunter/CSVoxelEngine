@@ -129,6 +129,11 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     /// (<see cref="MobSpawner.TryFindCaveSpawn"/>'s default).</summary>
     internal CaveBiomeResolver? Biomes { get; set; }
 
+    /// <summary>Whether a point lies in a spider den (worldgen's <c>SpiderDenSites.TryFindAt</c>, set by an
+    /// authoritative world); a spawn floor in one rolls a spider far more often (<see cref="CaveSpawnRules.KindFor"/>).
+    /// Null reads no dens.</summary>
+    internal Func<Vector3, bool>? InDen { get; set; }
+
     /// <summary>The body height of the named kind (where a scenario or a ring spawn puts its center above the
     /// feet), or 0 for an unknown kind.</summary>
     public static float HeightOf(string kind) =>
@@ -395,7 +400,8 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
                 out var biome))
             return;
 
-        var kind = CaveSpawnRules.KindFor(biome, Random.Shared.NextSingle(), spiders, scorpions);
+        var inDen = InDen?.Invoke(new Vector3(x + 0.5f, groundY + 1.5f, z + 0.5f)) == true;
+        var kind = CaveSpawnRules.KindFor(biome, Random.Shared.NextSingle(), spiders, scorpions, inDen);
         if (kind == null) return;
 
         var tier = CaveDifficulty.TierAt(groundY + 1);

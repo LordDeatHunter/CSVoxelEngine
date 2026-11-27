@@ -154,6 +154,7 @@ public static class ContentRegistry
         ItemLoader.ValidateItemUses(itemFiles);
         ItemLoader.ValidateGear();
         EntityLoader.ValidateImmunities();
+        EntityLoader.ValidateHatches();
         GearSetLoader.LoadSets(Path.Combine(assetsRoot, "data", "sets"));
         StructureLoader.LoadStructures(Path.Combine(assetsRoot, "data", "structures"));
         QuestLoader.LoadQuests(Path.Combine(assetsRoot, "data", "quests"));

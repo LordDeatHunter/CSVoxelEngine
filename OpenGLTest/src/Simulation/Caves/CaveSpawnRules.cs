@@ -67,8 +67,15 @@ public static class CaveSpawnRules
     /// empty) and <see cref="SpiderConfig.BiomeCaveSpawnChance"/> of the floors where a kind lives, which keeps the
     /// rest. Without either it is the biome's own kind (<see cref="CaveMobKindFor"/>). Null spawns nothing.
     /// </summary>
-    public static string? KindFor(CaveBiome biome, float roll, bool spiders, bool scorpions = false)
+    public static string? KindFor(CaveBiome biome, float roll, bool spiders, bool scorpions = false, bool inDen = false)
     {
+        // A spider den is their home whatever the cave: most of its spawns are spiders, the rest roll as anywhere else
+        if (spiders && inDen)
+        {
+            if (roll < SpiderDenConfig.DenSpiderSpawnChance) return Spider.EntityName;
+            roll = (roll - SpiderDenConfig.DenSpiderSpawnChance) / (1f - SpiderDenConfig.DenSpiderSpawnChance);
+        }
+
         if (scorpions && biome == CaveBiome.DesertEcho)
         {
             if (roll < ScorpionConfig.CaveSpawnChance) return Scorpion.EntityName;
