@@ -101,4 +101,15 @@ public sealed class ScytheSweepTests : IDisposable
         Assert.True(_world.World.BreakBlockFor(_world.Player.Context, new Vector3(cx, y, cz)));
         Assert.Equal(grass, _world.IdAt(cx + 1, y, cz));
     }
+
+    [Fact]
+    public void Scythe_Mines_Only_Its_Sweep_Tag()
+    {
+        TestContent.EnsureLoaded();
+        var scythe = ContentRegistry.RequireItem("iron_scythe");
+        Assert.True(Mining.CanMine(Block("grass"), scythe));
+        Assert.True(Mining.CanMine(Block("bush"), scythe));
+        Assert.False(Mining.CanMine(Block("dirt"), scythe));
+        Assert.False(Mining.CanMine(Block("stone"), scythe));
+    }
 }

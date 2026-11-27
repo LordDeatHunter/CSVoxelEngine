@@ -143,6 +143,8 @@ public static class Mining
 
     private static bool Refused(BlockType block, Item? held, byte state)
     {
+        // A scythe only cuts what its sweep tag names (grass, ferns, shrubs); it never breaks a solid block
+        if (held?.Sweep is { } sweep) return !ContentRegistry.IsInTag(sweep.Tag, block.Id);
         if (!block.RequiresTool || block.Tools is not { Count: > 0 } tools) return false;
         // Thin tree wood (a baby tree, a twig) is punchable by hand: its thickness lives in the state byte
         if (block.Renderer == BlockRenderer.TreeWood && WoodState.Thickness(state) <= block.HandMaxThickness) return false;
