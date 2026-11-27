@@ -246,8 +246,12 @@ horizon toward `HellFogColor` and drops the glow. Every `SkySample` copy reads t
 through its usual uniforms, so the dome, the dry world fog, the cloud fog and the clear color all turn
 red with no shader change. Hell also lerps the dry fog toward `HellFogNearBlocks..FarBlocks` and fades
 the sun, moon, stars, aurora, glare and godrays out (`1 - _hellT`); water and lava still override it.
-`LayerClimate.HellLayerIndex` counts the hell layers down from the barrier. `LayerClimateTests`;
-`visual-examples/layers-fog.json` (`VOXEL_TIME=147`).
+`LayerClimate.HellLayerIndex` counts the hell layers down from the barrier. **Hell's glow**: ambient is skylight bounce and
+hell has no sky, so `LayerClimate.HellGlow(_hellT)` (`SkyConfig.HellGlowColor`, a dim ember, decoded to linear) is uploaded
+as `uRealmGlow` (`FrameLighting.RealmGlow`, `RenderManager`) and added to every world fragment's light in
+`test-fragment.glsl` beside the ambient term, zero above hell: the caverns' shapes read without a torch while lava and the
+glowing blocks still stand out. It has no GL-free twin beyond that one function. `LayerClimateTests`;
+`visual-examples/layers-fog.json`, `hell-glow.json` (`VOXEL_TIME=147`).
 
 **Cave biome atmosphere (CB-3).** The cave biome at the eye (see "Cave biomes") colors the fog around it:
 `CaveClimate.Target` maps each `CaveBiome` to a `CaveAtmosphere` (`Effects/Sky/`, GL-free): a strength in

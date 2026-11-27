@@ -125,6 +125,9 @@ uniform float uSunIntensity;
 uniform vec3 uAmbient;
 // Ambient a downward face sees (RenderManager.GroundAmbientOf(uAmbient))
 uniform vec3 uGroundAmbient;
+// Light a realm layer gives every fragment whatever the sky reaches (hell's ember glow, LayerClimate.HellGlow):
+// zero everywhere else
+uniform vec3 uRealmGlow;
 // The block-light color arrives per vertex (test-vertex.glsl, decoded from the palette)
 in vec3 fBlockTint;
 uniform float uTorchIntensity;
@@ -872,7 +875,7 @@ void main() {
     // Hemispheric ambient: floors face the sky, while ceilings and overhangs see the warm,
     // darker bounce off the ground; side faces get the average of the two.
     vec3 hemi = mix(uGroundAmbient, uAmbient, 0.5 + 0.5 * N.y);
-    vec3 light = hemi * SkyGate(fSun) + max(sun, torch + pl);
+    vec3 light = hemi * SkyGate(fSun) + max(sun, torch + pl) + uRealmGlow;
     // The reflective tiles (the ores) carry their own sheen, so the wet and rim terms skip them
     // rather than stacking a second fresnel on top. fLayer is flat: this resolves per quad.
     bool oreTile = !isWater && uMaterialCount > 0 && int(fLayer) < uMaterialCount

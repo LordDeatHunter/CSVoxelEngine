@@ -190,6 +190,10 @@ internal sealed class FrameLighting
     internal Vector3 SunColor => _sunColor;
     internal float SunIntensity => _sunIntensity;
     internal Vector3 Ambient => _ambient;
+
+    /// <summary>The linear light the eye's realm layer gives every fragment, sky or no sky: hell's ember glow
+    /// (<see cref="LayerClimate.HellGlow"/>), zero above it.</summary>
+    internal Vector3 RealmGlow => LayerClimate.HellGlow(_hellT);
     internal Vector3 FogColor => _fogColor;
     internal Vector3 SkyColor => _skyColor;
     internal SkyPalette Sky => _sky;

@@ -1045,6 +1045,7 @@ public class RenderManager : IDisposable
         program.SetUniform("uAmbient", Lighting.Ambient);
         // Derived here, not in FrameLighting.SetLighting, which returns early on every dry frame
         program.SetUniform("uGroundAmbient", GroundAmbientOf(Lighting.Ambient));
+        program.SetUniform("uRealmGlow", Lighting.RealmGlow);
         program.SetUniformArray3(locBlockLightPalette, _blockLightPalette);
         program.SetUniform("uTorchIntensity", TorchIntensity);
         program.SetUniform("uFogColor", Lighting.FogColor);

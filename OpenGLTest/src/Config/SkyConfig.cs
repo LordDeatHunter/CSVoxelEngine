@@ -205,7 +205,11 @@ public const float DayLengthSeconds = 2400f;
     // --- Realm layers (LayerClimate, FrameLighting.SetLighting; the Y bands are in WorldGenerationConfig) ---
     /// <summary>sRGB color the sky palette, and with it the fog and the clear color, turns to with the
     /// eye inside hell: a dim ember red.</summary>
-    public static readonly System.Numerics.Vector3 HellFogColor = new(0.32f, 0.06f, 0.03f);
+    public static readonly System.Numerics.Vector3 HellFogColor = new(0.36f, 0.08f, 0.04f);
+
+    /// <summary>sRGB light every surface in hell receives with no light source near (LayerClimate.HellGlow): a dim
+    /// ember glow, well under a torch's, so lava and glowing blocks still stand out.</summary>
+    public static readonly System.Numerics.Vector3 HellGlowColor = new(0.47f, 0.28f, 0.23f);
 
     /// <summary>Blocks below hell's top over which the hell tint ramps from none to full, so crossing
     /// the boundary never pops.</summary>
@@ -216,10 +220,10 @@ public const float DayLengthSeconds = 2400f;
     public const float LayerFogEaseRate = 2.5f;
 
     /// <summary>The world fog's near distance in hell, in blocks: the caverns close in.</summary>
-    public const float HellFogNearBlocks = 8f;
+    public const float HellFogNearBlocks = 14f;
 
     /// <summary>The world fog's far distance in hell, in blocks.</summary>
-    public const float HellFogFarBlocks = 110f;
+    public const float HellFogFarBlocks = 170f;
 
     /// <summary>Per-channel factor the sky palette is multiplied by at full altitude (the eye at the sky
     /// islands, ramped in from the cloud slab's top): a slightly deeper, brighter blue that keeps a

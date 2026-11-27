@@ -44,6 +44,16 @@ public static class LayerClimate
         MathUtils.SmoothStep(MathUtils.Clamp01((eyeY - WorldGenerationConfig.CloudSlabTopY)
                                                / (WorldGenerationConfig.SkyIslandBottomY - WorldGenerationConfig.CloudSlabTopY)));
 
+    /// <summary>The hell glow, decoded once to linear light.</summary>
+    public static readonly Vector3 HellGlowLinear = ColorSpace.SrgbToLinear(SkyConfig.HellGlowColor);
+
+    /// <summary>
+    /// The linear light every fragment receives at hell amount <paramref name="hell"/> (0..1), whatever the sky
+    /// reaches: none above hell, <see cref="SkyConfig.HellGlowColor"/> fully inside it, so the caverns' shapes read
+    /// in a dim ember light instead of standing black between the lava's pools of light.
+    /// </summary>
+    public static Vector3 HellGlow(float hell) => HellGlowLinear * MathUtils.Clamp01(hell);
+
     /// <summary>Eases an amount toward its <paramref name="target"/> over <paramref name="dt"/>
     /// seconds (<see cref="SkyConfig.LayerFogEaseRate"/>), never past it.</summary>
     public static float Ease(float current, float target, float dt) =>

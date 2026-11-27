@@ -7,7 +7,8 @@ lush) caves under vegetated land, ice regions in the frozen caves, abandoned out
 galleries, light bridges, lanterns with fragile everfuel), open forest caverns deep under jungles, and a more visible hell.
 Shipped: the rope, supports and climbing (docs/agents/player-systems.md "Climbing", content-blocks-items.md "Rope and
 timber supports"), the scattered cave dressing (biomes.md "Cave dressing") and the abandoned outposts
-(layers-and-structures.md "Abandoned outposts"). Last updated 2026-11-27.
+(layers-and-structures.md "Abandoned outposts") and hell's ember glow (rendering.md "Realm layer fog"). Last updated
+2026-11-27.
 
 ## In progress
 Nothing.
@@ -19,8 +20,9 @@ Nothing.
 - [ ] **`CL-4` Jungle groves** - P2, M. Wide flat-floored caverns 40-90 blocks under jungle, reported as JungleEcho, with mud and
   grass floors, ponds, glow ferns, vine curtains and small trees. **Hook:** new `WorldGen/Caves/JungleGroves.cs` after
   `Stage.JungleShafts`, `HellTrees` as the tree pattern.
-- [ ] **`CL-5` Brighter hell** - P2, S. Longer fog reach, a hell ambient floor through the eased `_hellT` in `FrameLighting`, more
-  glowing accents per `HellBiomePalette`. **Hook:** `SkyConfig.Hell*`, `LayerClimate`, `WorldGen/Hell/`.
+- [ ] **`CL-8` Hell scenario coordinates** - P3, S. `visual-examples/hell.json` and its siblings still teleport to the old
+  hell depth (y -430; hell's top is -601 since the barrier moved), so they film the overworld's deep caves. Re-find their
+  spots. **Hook:** `visual-examples/hell*.json`, `HellLayers`.
 - [ ] **`CL-6` Rope loopback case** - P2, S. A `GameServerTests` case: a remote player lengthens a rope and every client sees the
   chain. **Hook:** `GameServerTests`, `BlockSupport.TryChainEnd`.
 

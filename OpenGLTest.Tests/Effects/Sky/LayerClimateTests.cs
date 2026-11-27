@@ -117,5 +117,18 @@ public sealed class LayerClimateTests
         }
     }
 
+    [Fact]
+    public void HellsGlowIsNoneAboveHellGrowsWithItAndStaysADimEmber()
+    {
+        Assert.Equal(Vector3.Zero, LayerClimate.HellGlow(LayerClimate.HellTarget(HellTop + 10f)));
+        var half = LayerClimate.HellGlow(0.5f);
+        var full = LayerClimate.HellGlow(1f);
+        Assert.True(Luma(half) > 0f && Luma(half) < Luma(full));
+        Assert.Equal(full, LayerClimate.HellGlow(3f));
+        // A warm light, and dim: no channel near white, so lava and glowing blocks still stand out
+        Assert.True(full.X > full.Y && full.Y >= full.Z);
+        Assert.True(full.X < 0.5f);
+    }
+
     private static float Luma(Vector3 c) => 0.3f * c.X + 0.59f * c.Y + 0.11f * c.Z;
 }

@@ -34,7 +34,8 @@ in quotes. `plans/LAYERS.md` keeps the design decisions and the ideas left for l
   short path that stamps only the sky. Both realms' trees are `GenerationalCache` sites cleared by
   `WorldSeed.Apply`.
 - **Look**: "Realm layer fog" (`Effects/Sky/LayerClimate.cs`: red fog and no sky in hell, a deeper blue
-  aloft, read by `FrameLighting` with no shader change). Hell is lit only by lava and its glowing blocks, in
+  aloft, read by `FrameLighting` with no shader change). Hell is lit by a dim ember glow on every surface
+  (`LayerClimate.HellGlow`, the world shader's `uRealmGlow`), and over it by lava and its glowing blocks, in
   the ember and fungal teal block-light colors; the sky's `crystal_leaves` add pale cyan (six of the eight
   `BlockLightPalette` slots used).
 - **Mobs**: "Hell mobs" (the hellbrute and the fire-casting cinderwitch) and "Sky mobs" (the diving

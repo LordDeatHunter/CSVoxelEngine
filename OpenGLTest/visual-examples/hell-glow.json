@@ -1,0 +1,24 @@
+{
+  // Hell's ember glow and fog reach (LayerClimate.HellGlow, SkyConfig.Hell*): the first hell layer seen with no light
+  // in hand, so what shows is the glow, the lava and the glowing blocks. Run from OpenGLTest/ with VOXEL_TIME=147
+  // VOXEL_SCRIPT=visual-examples/hell-glow.json (seed 1337).
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "wait", "seconds": 12 },
+    { "op": "teleport", "pos": [0.5, -640.5, 0.5], "yaw": 0, "pitch": -10 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "screenshot", "name": "east", "hideHud": true },
+    { "op": "look", "yaw": 90, "pitch": -10 },
+    { "op": "screenshot", "name": "south", "hideHud": true },
+    { "op": "look", "yaw": 180, "pitch": -10 },
+    { "op": "screenshot", "name": "west", "hideHud": true },
+    { "op": "look", "yaw": 270, "pitch": -10 },
+    { "op": "screenshot", "name": "north", "hideHud": true },
+    { "op": "teleport", "pos": [40.5, -655.5, 40.5], "yaw": 45, "pitch": -15 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "second_a", "hideHud": true },
+    { "op": "look", "yaw": 225, "pitch": -15 },
+    { "op": "screenshot", "name": "second_b", "hideHud": true }
+  ]
+}
