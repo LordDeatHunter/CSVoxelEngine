@@ -115,12 +115,25 @@ public sealed class TreeGrowthWriter
         int worldSeed, FluidManager? fluids = null, LeafDecayManager? leafDecay = null, LodManager? lod = null,
         Func<int, int, int, bool>? reserved = null)
     {
+        // Aimed at the tree's own wood: its parent chain leads straight to the root, wherever on the tree the cell is (a
+        // shell, a limb, a tall trunk's top)
+        if (TreeRoot.TryFind(chunks.TryGetCell, species.WoodId, x, yHint, z, SimulationConfig.TreeGrowNodeCap,
+                out var rootX, out var foundRootY, out var rootZ))
+        {
+            var rooted = TreeGraph.FromWorld(chunks.TryGetCell, species, rootX, foundRootY, rootZ);
+            if (rooted == null)
+                return Refused(TreeGrowthStatus.NotGrowable, rootX, foundRootY, rootZ);
+            return GrowAndWrite(chunks, species, rooted, rooted.Count, steps, worldSeed, fluids, leafDecay, lod, reserved,
+                new WriteLog(), TreeGrowthStatus.Grew);
+        }
+
         var reach = TreeRasterizer.ReachOf(species);
         var top = yHint + reach.Up;
         var bottom = yHint - reach.Down - 1;
 
         // One top-down pass finds the root, and on the way the topmost ground cell a sapling
-        // would stand on should the column hold no tree
+        // would stand on should the column hold no tree. A tall species' window reaches far over
+        // the hint: an unloaded cell there holds no root under the aimed cell and is skipped
         var rootY = int.MinValue;
         var groundY = int.MinValue;
         ushort groundId = BlockType.Air;
@@ -128,7 +141,11 @@ public sealed class TreeGrowthWriter
         for (var y = top; y >= bottom; y--)
         {
             if (!chunks.TryGetCell(x, y, z, out var id, out var state))
+            {
+                if (y > yHint)
+                    continue;
                 return Refused(TreeGrowthStatus.NotGrowable, x, yHint, z);
+            }
             if (id == species.WoodId && WoodState.IsRoot(state))
             {
                 rootY = y;
@@ -361,7 +378,7 @@ public sealed class TreeGrowthWriter
         for (var i = woodCount; i < cells.Count && regrow.Count > 0; i++)
         {
             var c = cells[i];
-            if (!regrow.Contains(CellKey.Pack(c.X, c.Y, c.Z)))
+            if (c.Block == species.HelixId || !regrow.Contains(CellKey.Pack(c.X, c.Y, c.Z)))
                 continue;
             if (!chunks.TryGetCell(c.X, c.Y, c.Z, out var id, out var state))
                 continue;
@@ -385,13 +402,26 @@ public sealed class TreeGrowthWriter
             }
         }
 
+        // Helix pass: the climbing spiral's cells go into free air, wherever the spiral now runs (counted with the leaves)
+        for (var i = woodCount; i < cells.Count && species.HelixId != 0; i++)
+        {
+            var c = cells[i];
+            if (c.Block != species.HelixId || !chunks.TryGetCell(c.X, c.Y, c.Z, out var id, out _) || id != 0
+                || !space.IsFree(c.X, c.Y, c.Z))
+                continue;
+            Write(chunks, c.X, c.Y, c.Z, c.Block, c.State, log, idChanged: true, mesh: true);
+            leavesPlaced++;
+        }
+
         FireHooks(chunks, log, fluids, leafDecay, lod, ry + TreeRasterizer.ReachOf(species).Up);
         return new TreeGrowthResult(status, rx, ry, rz, added, woodWritten, leavesPlaced, hydrationRaised);
     }
 
-    // Air or a non-persistent leaf of the species: the cells a new node may take
+    // Air, a non-persistent leaf of the species, a pad of its climbing spiral or a block it overgrows: the cells a new
+    // node or shell may take
     private static bool IsOwnGrowable(TreeSpecies species, ushort id, byte state) =>
-        id == 0 || (species.HasLeaves && id == species.LeavesId && !LeafState.IsPersistent(state));
+        id == 0 || (species.HasLeaves && id == species.LeavesId && !LeafState.IsPersistent(state))
+        || (species.HelixId != 0 && id == species.HelixId) || species.Overgrows(id, state);
 
     /// <summary>One raw cell write plus its bookkeeping.</summary>
     private static void Write(ChunkManager chunks, int x, int y, int z, ushort id, byte state, WriteLog log,

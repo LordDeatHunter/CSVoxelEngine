@@ -1,0 +1,8 @@
+{
+  // A magic bean, found now and then in a basalt ruin's chest (loot/ruin_basalt.json). Planted on solid ground it
+  // sprouts a magic stalk (trees/magic_stalk.json), which grows little on its own and climbs toward the sky islands
+  // only when fed ash. Placeholder sprite from tools/generate-magic-stalk-art.py (USER_TODO.md, "Magic stalk").
+  "name": "Magic Bean",
+  "texture": "assets/textures/items/magic_bean.png",
+  "use": { "action": "plant_tree", "tree": "magic_stalk" }
+}

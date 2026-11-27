@@ -20,8 +20,8 @@ internal static class TreeSpeciesCompiler
     /// <summary>Largest tip diameter in pixels: a tip never exceeds one block.</summary>
     private const int MaxTipPx = WoodState.PixelsPerBlock;
 
-    /// <summary>Largest trunk diameter in pixels (eight blocks), room for wide trunks.</summary>
-    internal const int MaxTrunkPx = 128;
+    /// <summary>Largest trunk diameter in pixels (sixteen blocks), room for wide trunks.</summary>
+    internal const int MaxTrunkPx = 256;
 
     /// <summary>Largest leaf cluster radius in blocks.</summary>
     private const int MaxLeafRadius = 8;
@@ -71,6 +71,13 @@ internal static class TreeSpeciesCompiler
         if (lowestBranch < 0)
             throw Fail(path, $"growth.lowestBranchHeight must be at least 0, got {lowestBranch}.");
         var (maturityMin, maturityMax) = Range(path, "growth.maturitySteps", growth.MaturitySteps, 1);
+        int maxY = growth.MaxY ?? int.MaxValue;
+        int minHeight = growth.MinHeight ?? 0;
+        if (minHeight < 0)
+            throw Fail(path, $"growth.minHeight must be at least 0, got {minHeight}.");
+        int feedPulses = growth.FeedPulses ?? SimulationConfig.AshGrowthPulses;
+        if (feedPulses < 1)
+            throw Fail(path, $"growth.feedPulses must be at least 1, got {feedPulses}.");
 
         // Thickness.
         var thickness = dto.Thickness ?? throw Fail(path, "is missing 'thickness'.");
@@ -138,6 +145,23 @@ internal static class TreeSpeciesCompiler
                 throw Fail(path, $"vines.maxLength must be 1..{MaxVineLength}, got {vineMaxLength}.");
         }
 
+        // Helix: a climbing spiral of its own block round the trunk.
+        ushort helixId = 0;
+        int helixTurn = 0;
+        if (dto.Helix is { } helix)
+        {
+            if (string.IsNullOrWhiteSpace(helix.Block))
+                throw Fail(path, "is missing 'helix.block'.");
+            helixId = resolveBlock(helix.Block) ?? 0;
+            if (helixId == 0)
+                throw Fail(path, $"helix.block '{helix.Block}' is not a block.");
+            if (helixId == woodId || helixId == leavesId || BlockType.IsFluid(helixId))
+                throw Fail(path, $"helix.block '{helix.Block}' is the wood, the leaves or a fluid.");
+            helixTurn = helix.TurnHeight ?? 16;
+            if (helixTurn < 8)
+                throw Fail(path, $"helix.turnHeight must be at least 8, got {helixTurn}.");
+        }
+
         // Features.
         var features = new List<TreeFeatureSpec>();
         if (dto.Features != null)
@@ -187,6 +211,14 @@ internal static class TreeSpeciesCompiler
             LowestBranchHeight = lowestBranch,
             MaturityStepsMin = maturityMin,
             MaturityStepsMax = maturityMax,
+            SolidLimbs = thickness.SolidLimbs ?? false,
+            MaxY = maxY,
+            MinHeight = minHeight,
+            FeedPulses = feedPulses,
+            OvergrowTag = string.IsNullOrWhiteSpace(growth.Overgrows) ? null : growth.Overgrows,
+            OvergrowsFoliage = growth.OvergrowsFoliage ?? false,
+            HelixId = helixId,
+            HelixTurnHeight = helixTurn,
             TipPx = tipPx,
             PipeExponent = pipeExponent,
             MaxPx = maxPx,

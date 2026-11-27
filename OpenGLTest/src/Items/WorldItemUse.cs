@@ -399,10 +399,10 @@ internal sealed class WorldItemUse : IItemUseWorld
     bool IItemUseWorld.GrowTree(Vector3 cell)
     {
         // The aimed cell names the species (its wood or leaves); the growth writer then finds
-        // the tree's root in that column and grows it, or plants a sapling when there is none
+        // the tree's root (up the wood's parent chain, or down that column) and feeds it the
+        // species' pulses per use, or plants a sapling when there is none
         if (TreeSpeciesRegistry.ForBlock(Edits.BlockIdAt(cell)) is not { } species) return false;
-        return _world.TryGrowTree(species.Name, (int)cell.X, (int)cell.Y, (int)cell.Z,
-            SimulationConfig.AshGrowthPulses).Succeeded;
+        return _world.TryGrowTree(species.Name, (int)cell.X, (int)cell.Y, (int)cell.Z, species.FeedPulses).Succeeded;
     }
 
     bool IItemUseWorld.PlantTree(string species, Vector3 hit, Vector3 normal)

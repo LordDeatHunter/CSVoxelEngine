@@ -103,10 +103,14 @@ internal static class WideTreeSpecies
     /// <summary>A strong base girth: the trunk foot many times the pipe value, tapering to 1.</summary>
     public static readonly IReadOnlyList<(float, float)> StrongGirth = [(0f, 16f), (0.5f, 6f), (1f, 1f)];
 
-    /// <summary>The leafy base species made wide with <see cref="StrongGirth"/> at the compiler's trunk cap.</summary>
+    /// <summary>The wide fixture's trunk cap: eight blocks, a shell radius of three, as wide as a worldgen tree's trunk
+    /// can grow (the compiler's own cap is higher only for the fed magic stalk).</summary>
+    public const int WideTrunkPx = 128;
+
+    /// <summary>The leafy base species made wide with <see cref="StrongGirth"/> at <see cref="WideTrunkPx"/>.</summary>
     public static TreeSpecies Default(TrunkShape shape, TrunkRim rim = TrunkRim.Block,
         IReadOnlyList<TreeFeatureSpec>? features = null) =>
-        From(LeafyBase, TreeSpeciesCompiler.MaxTrunkPx, StrongGirth, shape, rim, features);
+        From(LeafyBase, WideTrunkPx, StrongGirth, shape, rim, features);
 
     /// <summary><see cref="Default"/> for every trunk shape.</summary>
     public static IEnumerable<TreeSpecies> AllShapes => Enum.GetValues<TrunkShape>().Select(s => Default(s));

@@ -1,0 +1,5 @@
+{
+  // The blocks a magic stalk grows through, replacing them (trees/magic_stalk.json growth.overgrows): the solid clouds
+  // and the cloud sea under the sky islands.
+  "items": ["block/cloud_block"]
+}

@@ -65,6 +65,9 @@ internal static class TreeSpeciesLoader
                     $"Tree species '{path}' names fallenLog '{log.Name}', which must be a facing (\"horizontal\") " +
                     "model block; worldgen writes its facing into the state byte.");
         }
+        // A species overgrows the blocks of a loaded tag (tags load before the trees)
+        if (species.OvergrowTag is { } tag && !ContentRegistry.Tags.ContainsKey(tag))
+            throw new InvalidOperationException($"Tree species '{path}' names growth.overgrows '{tag}', which is not a tag.");
         return species;
     }
 

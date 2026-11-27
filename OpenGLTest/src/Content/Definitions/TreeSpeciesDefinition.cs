@@ -73,6 +73,39 @@ public sealed class TreeSpeciesDefinition
 
         /// <summary>Two ints <c>[min, max]</c> with 1 &lt;= min &lt;= max: growth steps to maturity. Required.</summary>
         public int[]? MaturitySteps { get; set; }
+
+        /// <summary>The absolute world y no growth node rises above (a ceiling, not a height over the root); omitted
+        /// means none.</summary>
+        public int? MaxY { get; set; }
+
+        /// <summary>Rows over the root a tree may always reach, even when its root stands at or above
+        /// <see cref="MaxY"/> (default 0).</summary>
+        public int? MinHeight { get; set; }
+
+        /// <summary>Growth pulses one ash use feeds the tree, at least 1; omitted means the shared
+        /// <c>SimulationConfig.AshGrowthPulses</c>.</summary>
+        public int? FeedPulses { get; set; }
+
+        /// <summary>A tag (<c>data/tags</c>) of blocks the tree grows through, replacing them (the stalk's clouds);
+        /// omitted means none.</summary>
+        public string? Overgrows { get; set; }
+
+        /// <summary>Whether the tree also grows through other trees' non-persistent leaves and placement-replaceable cover
+        /// such as grass, flowers and snow layers (default false).</summary>
+        public bool? OvergrowsFoliage { get; set; }
+    }
+
+    /// <summary>A climbing spiral round the trunk; omitted means none.</summary>
+    public HelixDefinition? Helix { get; set; }
+
+    /// <summary>The <c>helix</c> object.</summary>
+    public sealed class HelixDefinition
+    {
+        /// <summary>The block the spiral is made of (not the wood, the leaves or a fluid). Required.</summary>
+        public string? Block { get; set; }
+
+        /// <summary>Heights one turn of the spiral climbs, at least 8 (default 16).</summary>
+        public int? TurnHeight { get; set; }
     }
 
     /// <summary>The <c>thickness</c> object.</summary>
@@ -98,6 +131,10 @@ public sealed class TreeSpeciesDefinition
 
         /// <summary><c>block</c> (default) or <c>pixel</c>; see <see cref="TrunkRim"/>.</summary>
         public string? Rim { get; set; }
+
+        /// <summary>Whether a growth node off the trunk chain inside a wide core's footprint (a limb leaving the trunk at a
+        /// core's height) rasterizes as a full cube carrying the shells beyond it (default false).</summary>
+        public bool? SolidLimbs { get; set; }
     }
 
     /// <summary>The <c>leafCluster</c> object.</summary>

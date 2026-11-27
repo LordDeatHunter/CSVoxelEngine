@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using VoxelEngine.Content;
 using VoxelEngine.WorldGen.Trees.Features;
 using VoxelEngine.WorldGen.Trees.Logics;
 using VoxelEngine.WorldGen.Trees.Shape;
@@ -41,6 +43,47 @@ public sealed class TreeSpecies
 
     /// <summary>Most growth steps to maturity.</summary>
     public required int MaturityStepsMax { get; init; }
+
+    /// <summary>Whether a limb node inside a wide core's footprint rasterizes as a full cube carrying the shells beyond it
+    /// (<c>thickness.solidLimbs</c>).</summary>
+    public bool SolidLimbs { get; init; }
+
+    /// <summary>The absolute world y no growth node rises above (<see cref="int.MaxValue"/> for none).</summary>
+    public int MaxY { get; init; } = int.MaxValue;
+
+    /// <summary>Rows over its root a tree may always reach, whatever <see cref="MaxY"/> says.</summary>
+    public int MinHeight { get; init; }
+
+    /// <summary>Growth pulses one ash use feeds the tree.</summary>
+    public int FeedPulses { get; init; } = SimulationConfig.AshGrowthPulses;
+
+    /// <summary>The highest world y a growth node of a tree rooted at <paramref name="rootY"/> may stand at: the species'
+    /// ceiling, or <see cref="MinHeight"/> over the root when the root stands near or above it.</summary>
+    public int CeilingFor(int rootY) => Math.Max(MaxY, rootY + MinHeight);
+
+    /// <summary>The tag of blocks the tree grows through, replacing them (<c>growth.overgrows</c>), or null.</summary>
+    public string? OvergrowTag { get; init; }
+
+    /// <summary>Whether the tree also grows through other trees' non-persistent leaves and placement-replaceable cover
+    /// (<c>growth.overgrowsFoliage</c>).</summary>
+    public bool OvergrowsFoliage { get; init; }
+
+    /// <summary>Whether the tree's growth may replace the cell (<paramref name="id"/>, <paramref name="state"/>): a block
+    /// of its <see cref="OvergrowTag"/>, or with <see cref="OvergrowsFoliage"/> another tree's non-persistent leaf or a
+    /// placement-replaceable cover. Never its own wood, a fluid or anything else.</summary>
+    public bool Overgrows(ushort id, byte state)
+    {
+        if (id == 0 || id == WoodId || BlockType.IsFluid(id)) return false;
+        if (OvergrowTag != null && ContentRegistry.IsInTag(OvergrowTag, id)) return true;
+        if (!OvergrowsFoliage) return false;
+        return (TreeGenerator.IsLeaf(id) && !LeafState.IsPersistent(state)) || BlockType.IsReplaceableByPlacement(id, state);
+    }
+
+    /// <summary>The block of the climbing spiral round the trunk, 0 for none.</summary>
+    public ushort HelixId { get; init; }
+
+    /// <summary>Heights one turn of the climbing spiral climbs.</summary>
+    public int HelixTurnHeight { get; init; }
 
     /// <summary>Branch tip diameter in pixels.</summary>
     public required int TipPx { get; init; }

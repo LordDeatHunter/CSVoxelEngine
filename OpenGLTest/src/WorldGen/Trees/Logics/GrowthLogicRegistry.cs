@@ -18,6 +18,7 @@ public static class GrowthLogicRegistry
         ["cactus"] = new CactusGrowthLogic(),
         ["umbrella"] = new UmbrellaGrowthLogic(),
         ["baobab"] = new BaobabGrowthLogic(),
+        ["stalk"] = new StalkGrowthLogic(),
     };
 
     /// <summary>Every registered growth logic by name.</summary>

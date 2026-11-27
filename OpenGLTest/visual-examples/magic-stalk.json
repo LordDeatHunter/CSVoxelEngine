@@ -1,0 +1,47 @@
+{
+  // The magic stalk (trees/magic_stalk.json): run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/magic-stalk.json
+  // Shots land in visual/magic-stalk/. The stalk grows on the baobab's column of trees.json (-121, 40), ground near y 14:
+  // first the sprout a planted bean grows by itself, then four feedings of 256 pulses each (a long ash feeding), filmed
+  // from the side as it climbs and widens. The camera hovers mid-height while it feeds, because a stalk taller than the
+  // load sphere cannot be rebuilt from its base; it never flies far off, since a scenario world is never saved and the
+  // stalk's chunks would come back without it. Look for: a straight trunk widening toward its base, shoots in a spiral
+  // with leaf pads at their tips, the climbing spiral of pads hugging the trunk, the trunk widening through the forest
+  // crowns and breaking through the solid clouds and the cloud sea, the top stopping at y 330 among the sky islands, and no
+  // notch where a shoot leaves the trunk.
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+
+    { "op": "teleport", "pos": [-121.5, 24, 56.5], "yaw": -90, "pitch": -15 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "grow", "species": "magic_stalk", "pos": [-121, 40], "steps": 12 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "sprout", "hideHud": true },
+
+    { "op": "teleport", "pos": [-121.5, 90, 110.5], "yaw": -90, "pitch": 5 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "grow", "species": "magic_stalk", "pos": [-121, 40], "steps": 256 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "fed_once", "hideHud": true },
+
+    { "op": "teleport", "pos": [-121.5, 170, 140.5], "yaw": -90, "pitch": 0 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "grow", "species": "magic_stalk", "pos": [-121, 40], "steps": 256 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "grow", "species": "magic_stalk", "pos": [-121, 40], "steps": 256 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "grow", "species": "magic_stalk", "pos": [-121, 40], "steps": 256 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "full_side", "hideHud": true },
+
+    { "op": "teleport", "pos": [-121.5, 140, 68.5], "yaw": -90, "pitch": -5 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "spiral_mid", "hideHud": true },
+
+    { "op": "teleport", "pos": [-121.5, 342, 85.5], "yaw": -90, "pitch": -18 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "top", "hideHud": true }
+
+  ]
+}

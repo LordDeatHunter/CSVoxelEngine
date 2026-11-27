@@ -1,0 +1,38 @@
+{
+  // The magic stalk, planted from a magic bean (items/magic_bean.json). The sapling clock only grows it a sprout
+  // (maturitySteps); every ash use feeds it feedPulses more. The stalk logic climbs one straight trunk and spirals
+  // short leaf-padded shoots off it; through the pipe model each new shoot widens the trunk below, so the more it is fed
+  // the wider it grows, up to maxPx (sixteen blocks). It never rises above maxY, an absolute ceiling just over the sky
+  // islands' floor, so a bean planted on an island grows only minHeight. A spiral of pads (helix) winds round the trunk
+  // for the climb. No worldgen block: only ever grown.
+  "wood": "block/magic_stalk_log",
+  "leaves": "block/magic_stalk_leaves",
+  "growth": {
+    "logic": "stalk",
+    "signalEnergy": 480,
+    "upProbability": 4,
+    "lowestBranchHeight": 3,
+    "maturitySteps": [10, 14],
+    "maxY": 330,
+    "minHeight": 5,
+    "feedPulses": 6,
+    // it breaks through the solid clouds and the cloud sea on its way up, and through other trees' crowns and the grass
+    "overgrows": "magic_stalk_overgrows",
+    "overgrowsFoliage": true
+  },
+  "thickness": {
+    "tipPx": 4,
+    "pipeExponent": 1.5,
+    "maxPx": 256,
+    "girthProfile": [[0, 3.3], [0.5, 2.2], [0.9, 1.3], [1, 1.0]],
+    "trunkShape": "circle",
+    "rim": "pixel",
+    // the shoots leave the trunk at its own heights, so a widening trunk swallows their roots: solid, no notch
+    "solidLimbs": true
+  },
+  "leafCluster": { "shape": "pad", "radius": 2, "hydration": 3, "tipMaxPx": 16, "minRadius": 1, "fullRadiusPx": 16 },
+  // one turn every 12 heights, the shoots' own rhythm (one every 3 heights, a quarter turn each): the spiral and the
+  // shoots turn together, so the spiral always passes a side 6 heights from that side's shoots and they never block it
+  "helix": { "block": "block/magic_stalk_pad", "turnHeight": 12 },
+  "lod": { "crownHeight": [6, 8], "crownRadius": 3, "profile": "column" }
+}

@@ -1,0 +1,23 @@
+{
+  // The magic stalk's wood (trees/magic_stalk.json): grown from a magic bean, fed with ash. Placeholder tiles from
+  // tools/generate-magic-stalk-art.py (USER_TODO.md, "Magic stalk").
+  "name": "Magic Stalk",
+  "model": {
+    "parent": "block/cube_column",
+    "textures": { "end": "magic_stalk_log_top", "side": "magic_stalk_log_side" }
+  },
+  "hardness": 24,
+  "renderer": "tree_wood",
+  // Placed upright on a floor or ceiling, or lying out of the wall it is placed against
+  "axisFromFace": true,
+  "sfx": "hit_wood",
+  "requiresTool": true,
+  "tools": { "axe": 1 },
+  // Same thickness curve and loot bands as the oak log (see oak_log.json); no stump, like the cactus
+  "wood": {
+    "split": "log_split",
+    "tipHardness": 0.25,
+    "handMaxThickness": 4,
+    "loot": [ { "minThickness": 0, "loot": "wood" }, { "minThickness": 7, "loot": "self" } ]
+  }
+}

@@ -22,24 +22,31 @@ biome palettes (see "Hell flora"); nor do the sky's broad `sky_oak` and glowing 
 grows only under Legacy (its frozen output), while Dynamic grows the `mahogany` canopy tree (umbrella
 growth, a ~20-block bare trunk on buttress fins, about 32 tall) and the emergent `jungle_giant` (oak
 growth, about 45 tall), both hanging `jungle_vine` under their crowns; each owns its wood, leaves and
-stump. Fourteen species ship in all. See
+stump. The `magic_stalk`, grown only from a magic bean and fed with ash, climbs to an absolute ceiling under the sky
+islands (see "The magic stalk" below). Fifteen species ship in all. See
 `### Trees` for what the fields drive.
 
 | field | default | meaning |
 |---|---|---|
 | `wood` | required | the wood block; must use `renderer: "tree_wood"` and must not be a fluid. Two species may share one wood only if they agree on `thickness.rim` |
 | `leaves` | none | the leaf block (not the wood, not a fluid). Omitted means a leafless species (cactus), and then `leafCluster` must be omitted too; present means `leafCluster` is required. A leaves block is what `TreeGenerator.IsLeaf` answers for, and so the block whose state byte is a `LeafState` |
-| `growth.logic` | required | the registered `IGrowthLogic` direction chooser (`GrowthLogicRegistry`): `oak`, `conifer`, `cactus` (a saguaro pitchfork: each arm leaves the stem level for `CactusGrowthLogic.ArmRun` cells — a pure hash of position, height and side, no RNG draw — then climbs straight up as a prong parallel to the stem and below its top, on distinct sides at least `ArmSpacing` apart), `umbrella` (stone pine: inside `UmbrellaGrowthLogic.BareReach` of the trunk column a limb never forks and climbs as a bare staircase, at most `LimbsPerTrunkNode` limbs a trunk node on distinct sides, so the `pad` leaves sit only at the outer limb ends) or `baobab` |
+| `growth.logic` | required | the registered `IGrowthLogic` direction chooser (`GrowthLogicRegistry`): `oak`, `conifer`, `cactus` (a saguaro pitchfork: each arm leaves the stem level for `CactusGrowthLogic.ArmRun` cells — a pure hash of position, height and side, no RNG draw — then climbs straight up as a prong parallel to the stem and below its top, on distinct sides at least `ArmSpacing` apart), `umbrella` (stone pine: inside `UmbrellaGrowthLogic.BareReach` of the trunk column a limb never forks and climbs as a bare staircase, at most `LimbsPerTrunkNode` limbs a trunk node on distinct sides, so the `pad` leaves sit only at the outer limb ends), `baobab` or `stalk` (the magic stalk, see "The magic stalk") |
 | `growth.signalEnergy` | required, >= 1 | the energy a growth signal starts with: one per step out from the root, so it bounds the tree's reach. Each tree also rolls its own energy, clamped to 1..this (`IGrowthLogic.TreeEnergy`) |
 | `growth.upProbability` | required, >= 0 | weight of growing straight up against the four sideways choices (weight 1 each) |
 | `growth.lowestBranchHeight` | required, >= 0 | height above the root below which nothing forks; a `buttress` species needs >= 1 |
 | `growth.maturitySteps` | required | `[min, max]`, `1 <= min <= max`: the pulse count a tree grows to maturity, rolled per tree |
+| `growth.maxY` | none | an absolute world-y ceiling: the grower masks every direction into a cell above `TreeSpecies.CeilingFor(rootY)` (`TreeGrower.MaskBlocked`), so a tree rooted high grows less, never a height over its root |
+| `growth.minHeight` | 0 | >= 0: rows over its root a tree may always reach, so a root at or over `maxY` still grows a stub (`CeilingFor` = max(`maxY`, root + `minHeight`)) |
+| `growth.feedPulses` | `AshGrowthPulses` | >= 1: the pulses one ash use feeds the tree (`WorldItemUse.GrowTree`) |
+| `growth.overgrows` | none | a tag (`data/tags`, checked at load) of blocks reactive growth grows through, replacing them (`TreeSpecies.Overgrows`, read by `WorldTreeSpace` and the writer's `IsOwnGrowable`): the stalk's `magic_stalk_overgrows` holds `cloud_block`, so it breaks through the solid clouds and the cloud sea |
+| `growth.overgrowsFoliage` | false | reactive growth also replaces other trees' non-persistent leaves and placement-replaceable cover (grass, flowers, snow layers); never another tree's wood, so no crown is orphaned |
 | `thickness.tipPx` | required, 1..16 | diameter of a branch tip in pixels |
 | `thickness.pipeExponent` | required, finite > 0 | exponent of the pipe model that sums child diameters into the parent's |
 | `thickness.maxPx` | required, `tipPx`..128 | largest diameter in pixels; past 16 a node is a full cube, and from 48 a trunk node grows shells (wide trunk) |
 | `thickness.girthProfile` | `[[0, 1]]` | `[[height01, multiplier], ...]` along the tree's height: heights start at exactly 0, strictly increase within 0..1, multipliers > 0 (`TreeGrower.Girth`) |
 | `thickness.trunkShape` | `circle` | `circle` or `square` (`TrunkShape`): a wide trunk's block footprint |
 | `thickness.rim` | `block` | `block` or `pixel` (`TrunkRim`): `pixel` bevels the outer shells of a wide trunk with pixel-stepped quarter-rounds |
+| `thickness.solidLimbs` | false | a growth node off the trunk chain inside a wide core's footprint (a limb leaving the trunk at a core's height, swallowed as the trunk widened) rasterizes as a full cube and carries the shells beyond it (`TreeRasterizer.Engulfed`), so the trunk shows no notch; off keeps every other species bit-identical |
 | `leafCluster.shape` | `blob` | `blob`, `cone` or `pad` (`LeafClusterShape`; a pad is a flat cap on the tip: a disc of radius `max(1, r - 1)` at the tip's level and one of radius `r` above it, nothing below, so the limb under it stays bare) |
 | `leafCluster.radius` | required, 1..8 | the full cluster radius in blocks around each live tip, reached once the trunk is thick enough (see `minRadius`) |
 | `leafCluster.minRadius` | `radius` | 1..`radius`: the cluster radius of a tree whose root is 1 px. The tree's one radius (`LeafCluster.ClusterRadius`) runs from this up to `radius` with the root cell's diameter, so a young tree wears a small crown; the default means no scaling |
@@ -47,6 +54,7 @@ stump. Fourteen species ship in all. See
 | `leafCluster.hydration` | required, 1..7 | hydration a leaf right at a tip gets (`LeafState.MaxHydration` is 7); it falls by one per Manhattan step, and a leaf needs at least 1 to exist |
 | `leafCluster.tipMaxPx` | required, 1..`maxPx` | the thickest childless wood (in pixels) that still counts as a live tip and grows a cluster |
 | `vines` | none | `{ "block", "chance", "maxLength" }`: hanging vines under the crown (needs `leaves`). `block` must hang (`needsSupport` with `support: "above"`); under each leaf with free air below, a position hash hangs one with `chance` (0..1) and a length of 1..`maxLength` (1..16), stopping at any obstacle and above the root's level (`TreeRasterizer.HangVines`) |
+| `helix` | none | `{ "block", "turnHeight" }`: a climbing spiral round the trunk (see "The magic stalk"). `block` is its own block (not the wood, the leaves or a fluid); `turnHeight` (>= 8, default 16) is the heights one turn climbs |
 | `features[].type` | none | a registered post-growth `ITreeFeature` (`TreeFeatureRegistry`): `roots` (feature nodes walked down through free cells) or `buttress` (full-cube fins along the four axes at the root's level); each at most once per species |
 | `features[].depth` | 0 | >= 0; `roots` needs >= 1 (its depth in blocks), `buttress` takes exactly 0 |
 | `lod.crownHeight` | required | `[min, max]`, `0 <= min <= max`: the far rings' proxy crown height, rolled per tree from its placement hash |
@@ -352,6 +360,36 @@ through the same `TryGrowTree` path, up to the species' `MaturityStepsAt` for it
 seed, then forgets it — so a sapling becomes a tree over a few minutes. A cell in an unloaded chunk
 waits, and a cell whose wood is gone (mined, or grown over) is forgotten. Saved with the stations
 (`stations.json`'s `Saplings`, `SaplingManager.Capture`/`Restore`), so a reload carries every clock on where it was.
+
+**The magic stalk** (`trees/magic_stalk.json`, the `stalk` logic `Logics/StalkGrowthLogic.cs`). A magic bean
+(`items/magic_bean.json`, `plant_tree`) plants it; the sapling clock grows only its `maturitySteps` sprout, and every ash
+use feeds it `feedPulses` more. The logic climbs one straight trunk and, from `lowestBranchHeight`, allows one shoot every
+`ShootSpacing` (3) trunk cells, its side turning a quarter each time (north, east, south, west); a shoot runs straight out
+until it reaches one block past the trunk's current shell radius at its root plus a block per `ShootGrowthHeight` of trunk
+over it (at most `MaxShootExtra`), so a widening trunk and a taller stalk both reopen the shoots under them. Once the trunk
+has reached its ceiling it stops pulling pulses up, so they go into the shoots. Through the pipe model every shoot cell
+widens the trunk below it: the more the stalk is fed, the wider it grows, the base widest and the top tapering, up to
+`maxPx` 256 (`TreeSpeciesCompiler.MaxTrunkPx`, a shell radius of 7: about 16 blocks across), and the width can always be
+rebuilt from the world (no feed count is stored). `growth.maxY` 330 is an absolute ceiling just over the sky islands' floor,
+so a bean planted on an island grows only `minHeight`. It overgrows the clouds and other trees' foliage (`growth.overgrows`,
+`overgrowsFoliage`), so neither the cloud sea nor a forest canopy stops it climbing or widening. Measured on flat ground at y 64: about 800 pulses (some 135 ash at
+`feedPulses` 6) take it to the ceiling at full width, about 820 nodes and 14k wood cells. The shoots' tips wear `pad` leaves
+(`tipMaxPx` 16, since the girth profile thickens the shoots), and `solidLimbs` keeps the swallowed shoot roots solid.
+**The climbing spiral** (`helix`, `TreeRasterizer.WindHelix`, after the vines): at every trunk-chain node from
+`lowestBranchHeight` up, the cells of the two rings just outside the trunk's footprint (never nearer the trunk's column than
+`HelixMinRing` 3) whose angle round the trunk falls in that height's slice (`HelixHeightOf`, one turn per `turnHeight`),
+written into free cells only: a ramp a block or more long per height, climbed a jump at a time. A slice depends on the height
+alone, so the spiral never shifts as the tree grows; the spiral's block is free to `WorldTreeSpace` and the writer's
+`IsOwnGrowable`, so a widening trunk's new shell ring takes the old spiral over, and `TreeGrowthWriter` writes the new spiral
+cells into air after the leaves. The stalk's `turnHeight` 12 matches the shoots' rhythm (3 heights a quarter), so the spiral
+always passes a side six heights from that side's shoots and they never block its headroom. Spiral pads are not leaves: they
+never decay and stay when the stalk is cut. **Feeding** finds the tree from any of its wood cells (`TreeRoot.TryFind` walks
+the stored parent directions: a shell to its core, a shoot to the trunk, the trunk down to the root), so ash on the stalk's
+top or a wide trunk's rim reaches the right root; the column scan below the hint skips unloaded cells over the hint. Known
+gaps: a stalk taller than the load sphere (`StreamingConfig.ChunkRadius`, 256 blocks) cannot be fed from its base, since
+`TreeGraph.FromWorld` refuses a tree crossing an unloaded chunk (climb part of the way first); a full-size stalk (about 820
+nodes, `TreeGrowNodeCap` 2048) is far past `TreeFellWoodCap` and stays standing when cut; one feeding of a full stalk
+rebuilds and rasterizes it whole (about 40 ms). `MagicStalkTests`, `MagicStalkGrowthTests`; `visual-examples/magic-stalk.json`.
 
 **DevStudio's TREES tab** (`OpenGLTest.DevStudio/TreePreviewState.cs`, see "Build and
 run") grows any species pulse by pulse over flat grass at a fixed seed through `GrowSteps`, and

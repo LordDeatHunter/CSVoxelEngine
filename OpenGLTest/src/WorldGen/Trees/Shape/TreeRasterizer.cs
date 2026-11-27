@@ -172,16 +172,21 @@ public static class TreeRasterizer
     /// </summary>
     public static List<TreeCell> Rasterize(TreeGraph graph, TreeSpecies species, ITreeSpace space, out int woodCount)
     {
+        var wide = graph.Count > 0 && RawBlockRadius(species.MaxPx) > 0;
+        var engulfed = wide && species.SolidLimbs ? Engulfed(graph, species) : null;
         var output = new List<TreeCell>(graph.Count * 8);
         for (int i = 0; i < graph.Count; i++)
         {
             ref readonly var n = ref graph[i];
-            output.Add(new TreeCell(n.X, n.Y, n.Z, species.WoodId, WoodStateOf(in n)));
+            var state = engulfed != null && engulfed.Contains(i)
+                ? WoodState.Encode(WoodState.FullCube, n.ParentDir, false)
+                : WoodStateOf(in n);
+            output.Add(new TreeCell(n.X, n.Y, n.Z, species.WoodId, state));
         }
 
         // Stays null for a tree with no wide core, so thin species pay nothing and emit as before
         HashSet<long>? shellKeys = null;
-        if (graph.Count > 0 && RawBlockRadius(species.MaxPx) > 0)
+        if (wide)
         {
             for (var node = TreeGraph.Root; node >= 0; node = graph.ChildIn(node, TreeDirections.Up))
             {
@@ -200,7 +205,7 @@ public static class TreeRasterizer
                         continue;
 
                     int px = x + TreeDirections.Dx[o.ParentDir], pz = z + TreeDirections.Dz[o.ParentDir];
-                    if (!ParentHolds(graph, shellKeys, in core, px, y, pz))
+                    if (!ParentHolds(graph, shellKeys, engulfed, in core, px, y, pz))
                         continue;
                     if (!space.AcceptsShell(x, y, z))
                         continue;
@@ -216,7 +221,85 @@ public static class TreeRasterizer
         LeafCluster.Collect(graph, species, space, output, shellKeys);
         if (species.VineId != 0)
             HangVines(graph, species, space, output, woodCount);
+        if (species.HelixId != 0)
+            WindHelix(graph, species, space, output);
         return output;
+    }
+
+    /// <summary>
+    /// For a <see cref="TreeSpecies.SolidLimbs"/> species, the growth nodes off the trunk chain that a wide core's
+    /// footprint swallows (a shoot or limb leaving the trunk at a core's height, inside the ring the trunk has since grown
+    /// to): they rasterize as full cubes, part of the trunk's solid cross-section, and carry the shells beyond them, so the
+    /// trunk shows no notch where a limb leaves it. Null when there are none.
+    /// </summary>
+    private static HashSet<int>? Engulfed(TreeGraph graph, TreeSpecies species)
+    {
+        HashSet<int>? engulfed = null;
+        for (var node = TreeGraph.Root; node >= 0; node = graph.ChildIn(node, TreeDirections.Up))
+        {
+            ref readonly var core = ref graph[node];
+            var r = BlockRadius(core.ThicknessPx);
+            foreach (var o in ShellOffsets(species.TrunkShape, r))
+            {
+                var at = graph.NodeAt(core.X + o.Dx, core.Y, core.Z + o.Dz);
+                if (at >= 0 && !graph[at].IsFeature) (engulfed ??= []).Add(at);
+            }
+        }
+        return engulfed;
+    }
+
+    /// <summary>The narrowest ring the climbing spiral winds at, so a thin trunk's spiral still steps a block or more
+    /// per height.</summary>
+    public const int HelixMinRing = 3;
+
+    /// <summary>
+    /// Appends the species' climbing spiral after everything else: at every trunk-chain node from
+    /// <see cref="TreeSpecies.LowestBranchHeight"/> up, the cells of the two rings just outside the trunk's footprint
+    /// (never nearer the trunk's column than <see cref="HelixMinRing"/>) whose angle round the trunk lies in that
+    /// height's slice, one turn every <see cref="TreeSpecies.HelixTurnHeight"/> heights. The slice is a function of the
+    /// height alone, so the spiral never shifts as the tree grows; a widening trunk's shells take the old rings over and
+    /// the spiral moves outward with it. A ramp a block or more long per height rise, climbable a jump at a time, written
+    /// into free cells only.
+    /// </summary>
+    private static void WindHelix(TreeGraph graph, TreeSpecies species, ITreeSpace space, List<TreeCell> output)
+    {
+        var taken = new HashSet<long>(output.Count);
+        foreach (var c in output)
+            taken.Add(CellKey.Pack(c.X, c.Y, c.Z));
+
+        var slice = MathF.Tau / species.HelixTurnHeight;
+        for (var node = TreeGraph.Root; node >= 0; node = graph.ChildIn(node, TreeDirections.Up))
+        {
+            ref readonly var core = ref graph[node];
+            var height = core.Y - graph.RootY;
+            if (height < species.LowestBranchHeight)
+                continue;
+            var inner = Math.Max(BlockRadius(core.ThicknessPx) + 1, HelixMinRing);
+            for (var ring = inner; ring <= inner + 1; ring++)
+            for (var dx = -ring; dx <= ring; dx++)
+            for (var dz = -ring; dz <= ring; dz++)
+            {
+                if (!InFootprint(species.TrunkShape, ring, dx, dz) || InFootprint(species.TrunkShape, ring - 1, dx, dz))
+                    continue;
+                if (HelixHeightOf(dx, dz, species.HelixTurnHeight) != height % species.HelixTurnHeight)
+                    continue;
+                int x = core.X + dx, z = core.Z + dz;
+                var key = CellKey.Pack(x, core.Y, z);
+                if (taken.Contains(key) || !space.IsFree(x, core.Y, z))
+                    continue;
+                taken.Add(key);
+                output.Add(new TreeCell(x, core.Y, z, species.HelixId, 0));
+            }
+        }
+    }
+
+    /// <summary>Which height of a spiral turn (0..<paramref name="turnHeight"/> - 1) the column at offset (dx, dz) from the
+    /// trunk belongs to: its angle round the trunk, counterclockwise from +X, cut into one slice per height.</summary>
+    public static int HelixHeightOf(int dx, int dz, int turnHeight)
+    {
+        var angle = MathF.Atan2(dz, dx);
+        if (angle < 0f) angle += MathF.Tau;
+        return Math.Min(turnHeight - 1, (int)(angle / MathF.Tau * turnHeight));
     }
 
     private const int VineSalt = 0x56494E45; // VINE
@@ -258,9 +341,10 @@ public static class TreeRasterizer
         }
     }
 
-    // Whether a shell's parent cell carries it: the core, an emitted shell, or a full-cube
-    // feature node at the core's Y (a buttress fin standing where an on-axis shell would).
-    private static bool ParentHolds(TreeGraph graph, HashSet<long>? shellKeys, in TreeGraph.Node core, int px, int py, int pz)
+    // Whether a shell's parent cell carries it: the core, an emitted shell, an engulfed node, or a
+    // full-cube feature node at the core's Y (a buttress fin standing where an on-axis shell would).
+    private static bool ParentHolds(TreeGraph graph, HashSet<long>? shellKeys, HashSet<int>? engulfed,
+        in TreeGraph.Node core, int px, int py, int pz)
     {
         if (px == core.X && pz == core.Z)
             return true;
@@ -269,6 +353,8 @@ public static class TreeRasterizer
         var at = graph.NodeAt(px, py, pz);
         if (at < 0)
             return false;
+        if (engulfed != null && engulfed.Contains(at))
+            return true;
         ref readonly var p = ref graph[at];
         return p.IsFeature && p.Y == core.Y && ThicknessCode(p.ThicknessPx) == WoodState.FullCube;
     }
@@ -302,6 +388,9 @@ public static class TreeRasterizer
         int up = species.SignalEnergy + leaf;
         int spread = Math.Max(0, species.SignalEnergy - species.LowestBranchHeight);
         int horizontal = spread + Math.Max(leaf, BlockRadius(species.MaxPx));
+        // The climbing spiral's outer ring
+        if (species.HelixId != 0)
+            horizontal = Math.Max(horizontal, Math.Max(BlockRadius(species.MaxPx) + 1, HelixMinRing) + 1);
         if (buttress)
             horizontal = Math.Max(horizontal, BlockRadius(species.MaxPx) + WorldGenerationConfig.TreeButtressMaxReach);
         return (horizontal, up, Math.Max(leaf, roots));

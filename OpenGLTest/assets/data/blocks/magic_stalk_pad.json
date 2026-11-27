@@ -1,0 +1,13 @@
+{
+  // A leaf pad of the magic stalk's climbing spiral (trees/magic_stalk.json "helix"): grown, never leaves, so it never
+  // decays, and a wider trunk grows over it as the spiral moves out. Firm to stand on; drops itself. Wears the stalk's
+  // leaf tile (USER_TODO.md, "Magic stalk").
+  "name": "Magic Stalk Pad",
+  "model": { "parent": "block/cube_all", "textures": { "all": "magic_stalk_leaves" } },
+  "hardness": 1,
+  "flammable": true,
+  "cutout": true,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true }
+}

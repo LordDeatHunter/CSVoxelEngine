@@ -231,9 +231,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       TreeGrowthResult.cs      # the outcome of one TreeGrowthWriter call: its status,
                                #   the root cell, the added nodes and the written cells
       TreeGrowthStatus.cs      # what one TreeGrowthWriter.Grow call did
-      TreeGrowthWriter.cs      # reactive growth on the live world: rebuild a column's tree from its wood
-                               #   state bytes (or plant a sapling), GrowFurther in a WorldTreeSpace, write
-                               #   the difference back; TreeGrowthResult.cs / TreeGrowthStatus.cs are its result
+      TreeGrowthWriter.cs      # reactive growth on the live world: rebuild a tree from its wood state bytes (found from
+                               #   any of its wood cells, or down a column; or plant a sapling), GrowFurther in a
+                               #   WorldTreeSpace, write the difference back (wood, shells, leaves, the climbing spiral);
+                               #   TreeGrowthResult.cs / TreeGrowthStatus.cs are its result
       Waystones/               # the waystone registry and discovery, namespace VoxelEngine.Simulation.Waystones (see "Waystones")
         DiscoveredWaystones.cs # GL-free: one player's discovered waystones (cell + name at discovery) and their version
         WaystoneDiscovery.cs   # what one player's activation came to: the record, may rename, new to the player
@@ -530,7 +531,13 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   threshold in broad regions (0 outside them), InCore for structure sites
         HellFlora.cs           # the vines and ground plants of a pocket's air cell, part of HellGenerator's one rule
         HellTrees.cs           # hell trees: one per 8x8 cell and layer, a pure function grown in a HellTreeSpace,
-                               #   cached, stamped into every chunk it crosses
+                               #   cached, stamped into every chunk it crosses; none near a basalt ruin
+        BasaltRuins/           # the basalt ruins in hall cores (see "Basalt ruins"), namespace VoxelEngine.WorldGen.Hell.BasaltRuins
+          BasaltRuinPlacement.cs # one hashed 256-block cell per layer (salt 0x5E81), hall-core sites, the cached site, the
+                               #   per-chunk stamp, SiteCovering/SiteNear
+          BasaltRuinSite.cs    # one accepted ruin: center, layer, floor row, hash, room layout, world bounds
+          BasaltRuinGenerator.cs # the one cell rule (CellAt) and the chunk stamp: collapsed rooms over a basalt foundation
+          BasaltRuinDecay.cs   # the collapse: smooth hashed keep heights, fallen slab patches, weathering, floor rubble
         HellTreeSpace.cs       # the ITreeSpace a hell tree grows in: its own cell's columns, pocket air only
         IHellField.cs          # the open field, row rules and biome lookups the hell rules read (point or stamp)
       Sky/                     # the realm above the peaks (plans/LAYERS.md), namespace VoxelEngine.WorldGen.Sky
@@ -690,6 +697,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
           TreeSpeciesRegistry.cs, TreeWorldgenRules.cs  # compiled species, its validation, the registry, worldgen rules
         TreeSupport.cs, TreeSupportResult.cs  # which wood stands: paths to an anchor (felling, crumbling)
         TreeStump.cs                          # what a trunk cut above its root leaves: the root cell as the wood's stump (FellWood)
+        TreeRoot.cs                           # a tree's root from any attached wood cell, up the stored parent directions
         Features/              # features[]: post-growth stages (roots, buttress) and their registry
           RootsFeature.cs, ButtressFeature.cs  # roots down into carved air; buttress fins
           ITreeFeature.cs, TreeFeatureRegistry.cs,
@@ -697,8 +705,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         Logics/                # growth.logic direction choosers and their registry
           OakGrowthLogic.cs, ConiferGrowthLogic.cs,
             CactusGrowthLogic.cs, BaobabGrowthLogic.cs,
-            UmbrellaGrowthLogic.cs  # oak, conifer, cactus (pitchfork arms),
-                                    #   baobab, umbrella (bare limbs) logics
+            UmbrellaGrowthLogic.cs,
+            StalkGrowthLogic.cs  # oak, conifer, cactus (pitchfork arms),
+                                 #   baobab, umbrella (bare limbs), stalk (the magic stalk's trunk and spiral shoots) logics
           IGrowthLogic.cs, GrowthLogicRegistry.cs  # growth.logic: the direction chooser + its table
         Shape/                 # rasterizing a graph: cells, leaf clusters, trunk shapes and rims, the far-LOD crown proxy
           LeafCluster.cs, LeafClusterShape.cs  # leaves around live tips and their hydration

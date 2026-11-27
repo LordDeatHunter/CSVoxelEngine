@@ -7,8 +7,10 @@ namespace VoxelEngine.WorldGen.Trees;
 /// The live-world tree space: whether reactive growth may write into a cell of the loaded world,
 /// read only through <see cref="ChunkManager.ChunkAt"/> and the chunk's local block and state
 /// (never <see cref="ChunkManager.GetBlockGlobal"/>, which reports unloaded space as air).
-/// <para>A cell is free when it is air or a non-persistent leaf of this species (growth may
-/// write only there; every other block is an obstacle), is not <c>reserved</c> (a cell a live
+/// <para>A cell is free when it is air, a non-persistent leaf of this species or a pad of its
+/// climbing spiral (growth may write only there, so a widening trunk takes its old spiral over),
+/// or a block the species overgrows (<see cref="TreeSpecies.Overgrows"/>: the stalk's clouds and
+/// other trees' leaves; every other block is an obstacle), is not <c>reserved</c> (a cell a live
 /// falling block owns), and is not the missing parent of an orphan: no non-detached face
 /// neighbor of the species' wood names it as its parent cell, because filling that cell would
 /// re-attach a cut branch. An unloaded cell is never free, and a cell beside one is refused too,
@@ -75,6 +77,8 @@ public sealed class WorldTreeSpace : ITreeSpace
 
         var writable = id == 0
                        || (_species.LeavesId != 0 && id == _species.LeavesId && !LeafState.IsPersistent(state))
+                       || (_species.HelixId != 0 && id == _species.HelixId)
+                       || _species.Overgrows(id, state)
                        || (allowCover && BlockType.IsReplaceableByPlacement(id, state));
         if (!writable)
             return false;

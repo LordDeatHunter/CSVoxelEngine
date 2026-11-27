@@ -1,6 +1,7 @@
 {
   // A basalt ruin's chest (blocks/ruin_chest_basalt.json): everything a hell outpost holds, and now and then a magic bean.
   "pools": [
-    { "rolls": 1, "entries": [ { "table": "ruin_hell" } ] }
+    { "rolls": 1, "entries": [ { "table": "ruin_hell" } ] },
+    { "chance": 0.15, "rolls": 1, "entries": [ { "item": "item/magic_bean" } ] }
   ]
 }

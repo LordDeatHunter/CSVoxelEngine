@@ -209,6 +209,11 @@ fully opaque and tileable on both axes.
   fine and are **not** placeholders.
 - [ ] **Crystal tree** — `crystal_log_side.png`, `crystal_log_top.png`, `crystal_leaves.png`.
   The leaves are cutout and glow pale cyan.
+- [ ] **Magic stalk** — `blocks/magic_stalk_log_side.png`, `magic_stalk_log_top.png`, `magic_stalk_leaves.png` (also the
+  climbing spiral's `magic_stalk_pad` tile) and `items/magic_bean.png`, made by `tools/generate-magic-stalk-art.py`
+  (4-5 colors each). Draw a vivid beanstalk bark (vertical fibers), a ringed end, broad cutout leaves (keep the
+  transparent gaps) and a glinting bean; delete the generator in the same change. The basalt ruins'
+  `ruin_chest_basalt` reuses the charred chest's skin; give it its own if it should read differently.
 - [ ] **Sky oak leaves** — `sky_oak_leaves.png`. Cutout and swaying; untinted (the sky has no
   climate of its own), so keep transparent holes and a canopy silhouette.
 

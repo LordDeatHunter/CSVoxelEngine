@@ -1,0 +1,15 @@
+{
+  // The magic stalk's leaves: the flat pads at its shoot tips (trees/magic_stalk.json). Placeholder tile from
+  // tools/generate-magic-stalk-art.py (USER_TODO.md, "Magic stalk").
+  "name": "Magic Stalk Leaves",
+  "model": { "parent": "block/cube_all", "textures": { "all": "magic_stalk_leaves" } },
+  "hardness": 1,
+  "flammable": true,
+  "movementSpeed": 0.5,
+  "cutout": true,
+  "sway": true,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "loot": "leaves"
+}

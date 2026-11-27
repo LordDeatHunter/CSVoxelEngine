@@ -95,9 +95,10 @@ public static class SimulationConfig
 
     // --- Reactive tree growth (TreeGrowthWriter) ---
     // Node cap of a grown tree (graph nodes only, never shells); it also bounds the
-    // TreeGraph.FromWorld rebuild walk. Kept well under the fell's wood cap so a grown tree's
-    // wood, shells included, still fells whole
-    public const int TreeGrowNodeCap = 512;
+    // TreeGraph.FromWorld rebuild walk. Sized for the tallest grown tree, the magic stalk (a
+    // trunk up to the sky islands plus its shoots), which with its shells is far past the fell's
+    // wood cap and stays standing when cut; every other species stays well under both
+    public const int TreeGrowNodeCap = 2048;
     // Growth pulses one grow call may run at most
     public const int TreeGrowMaxPulsesPerCall = 256;
 
