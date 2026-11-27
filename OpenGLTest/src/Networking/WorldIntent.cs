@@ -74,6 +74,11 @@ public enum NetIntentKind : byte
     /// bandage) in the hand <see cref="WorldIntent.Slot"/> names (1 the offhand): purely cosmetic, the server only shows
     /// the others the pose; the use itself comes as its own <see cref="Use"/>. Edits no cell (protocol 98).</summary>
     UseCharge = 16,
+
+    /// <summary>The player raised a blade for a heavy blow (<see cref="WorldIntent.Slot"/> 0) or lowered it without
+    /// bringing it down (1): purely cosmetic, the server only shows the others the raised blade; the blow itself comes
+    /// as its own <see cref="Attack"/>. Edits no cell (protocol 104).</summary>
+    HeavyCharge = 17,
 }
 
 /// <summary>Which left-click attack an <see cref="NetIntentKind.Attack"/> intent carries (see
@@ -160,7 +165,7 @@ public readonly record struct WorldIntent(
     public bool IsRateLimited =>
         Kind is NetIntentKind.BreakComplete or NetIntentKind.Place or NetIntentKind.Use or NetIntentKind.Throw
             or NetIntentKind.Cast or NetIntentKind.Hammer or NetIntentKind.Waystone or NetIntentKind.Forge
-            or NetIntentKind.StumpHit or NetIntentKind.SelectMetal or NetIntentKind.UseCharge;
+            or NetIntentKind.StumpHit or NetIntentKind.SelectMetal or NetIntentKind.UseCharge or NetIntentKind.HeavyCharge;
 
     public static WorldIntent BreakStart(Vector3 eye, Vector3 direction, Vector3 cell) =>
         new(NetIntentKind.BreakStart, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true);
@@ -173,6 +178,9 @@ public readonly record struct WorldIntent(
 
     public static WorldIntent UseCharge(Vector3 eye, Vector3 direction, bool offhand) =>
         new(NetIntentKind.UseCharge, eye, direction, Slot: offhand ? 1 : 0);
+
+    public static WorldIntent HeavyCharge(Vector3 eye, Vector3 direction, bool lowered) =>
+        new(NetIntentKind.HeavyCharge, eye, direction, Slot: lowered ? 1 : 0);
 
     public static WorldIntent Place(Vector3 eye, Vector3 direction, Vector3 cell, Vector3 normal) =>
         new(NetIntentKind.Place, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true,

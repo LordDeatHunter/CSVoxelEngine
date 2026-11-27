@@ -75,6 +75,32 @@ public sealed class RemotePlayerAnimationTests
     }
 
     [Fact]
+    public void ARaisedHeavyBlowHoldsUntilTheBlowOrALoweringEndsIt()
+    {
+        TestContent.EnsureLoaded();
+        var eye = new Vector3(0f, 1.62f, 0f);
+        var sword = ContentRegistry.RequireItem("bronze_sword").Id;
+        var remote = NewRemote();
+        remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.None, 1, heldId: sword);
+
+        // Raised, the blade holds overhead however long the charge lasts
+        remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.HeavyCharge, 2, heldId: sword);
+        for (var i = 0; i < 120; i++) remote.Update(Dt);
+        Assert.True(remote.Model.IsChargingSword);
+
+        // The blow brings it down as a heavy swing
+        remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.SwordHeavy, 3, heldId: sword);
+        Assert.False(remote.Model.IsChargingSword);
+        Assert.Equal(SwordSwing.Heavy, remote.Model.ActiveSwordSwing);
+
+        // Raised again and lowered unstruck: the blade drops without a swing
+        for (var i = 0; i < 120; i++) remote.Update(Dt);
+        remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.HeavyCharge, 4, heldId: sword);
+        remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.HeavyChargeLowered, 5, heldId: sword);
+        Assert.False(remote.Model.IsChargingSword);
+    }
+
+    [Fact]
     public void AnOffhandActionSwingsTheLeftArmOnTheRemoteModel()
     {
         var eye = new Vector3(0f, 1.62f, 0f);

@@ -424,8 +424,10 @@ public static class NetFraming
     /// 102: <see cref="NetEntityKind.SandwormSegment"/>, a sandworm's body segments, so every client draws the server's
     /// body.
     /// 103: every <see cref="NetMessage.PlayerList"/> entry ends with the player's status-effect mask, which the others
-    /// tint it with and shed the particles of; an older peer would misread every entry after the first.</summary>
-    public const int ProtocolVersion = 103;
+    /// tint it with and shed the particles of; an older peer would misread every entry after the first.
+    /// 104: <see cref="NetIntentKind.HeavyCharge"/> and <see cref="NetPlayerAction.HeavyCharge"/>/<c>HeavyChargeLowered</c>:
+    /// a raised heavy blow shows on the other clients; an older server would drop the client for the unknown intent.</summary>
+    public const int ProtocolVersion = 104;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

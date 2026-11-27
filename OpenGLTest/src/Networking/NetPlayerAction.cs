@@ -39,4 +39,9 @@ public enum NetPlayerAction : byte
     UseCharge = 17,
     /// <summary>The same wind-up in the left hand.</summary>
     UseChargeOffhand = 18,
+    /// <summary>A blade raised for a heavy blow (protocol 104, like the one after it): held overhead until
+    /// <see cref="SwordHeavy"/> brings it down or another action (or <see cref="HeavyChargeLowered"/>) ends it.</summary>
+    HeavyCharge = 19,
+    /// <summary>A raised heavy blow lowered without striking.</summary>
+    HeavyChargeLowered = 20,
 }

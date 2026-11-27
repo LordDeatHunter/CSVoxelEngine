@@ -487,6 +487,10 @@ empty. Then, by kind:
   or for a sword swing the length of the swing before it, `PlayerModel.SwordDuration` of the
   player's last attack, less `NetAttackSlackSeconds`); `World.PunchFor`/`SliceFor`/`SwordFor` find
   the targets among the server's mobs from the intent's eye and aim with the `Combat` rules.
+- **HeavyCharge** (protocol 104) â€” cosmetic: a client raising a blade for a heavy blow (`LeftClickAction.RaiseHeavyCharge`,
+  slot 0) is shown to the others as `NetPlayerAction.HeavyCharge` (refused unless the held item has a heavy blow), and
+  one lowering it unstruck (slot 1) as `HeavyChargeLowered`; `RemotePlayer` holds the blade overhead
+  (`PlayerModel.StartSwordCharge`) until the `SwordHeavy` action brings it down or any other action lowers it.
 - **Cast** — `World.CastFor` (the `Magic/SpellCaster` seam, rules in `CastRules`) with the player's
   own `ServerPlayer.Casting` pacing: a spell staff in hand (`HeldStaff`), the intent's slot equal to
   the staff's selected one and bound, its parts resolving to a valid recipe with a finite cost, the

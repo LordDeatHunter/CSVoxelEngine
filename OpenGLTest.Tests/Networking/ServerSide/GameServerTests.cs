@@ -463,6 +463,24 @@ public sealed class GameServerTests : IDisposable
         BreakProgress.RequiredSeconds(Mining.HardnessOf(block, 0), Mining.BlockDamage(null), Mining.BlockHitGapSeconds(null));
 
     [Fact]
+    public void ARaisedHeavyBlowIsShownOnlyForABladeWithOneAndItsLoweringAlways()
+    {
+        using var client = Connect("Knight");
+        var player = PlayerOf(client);
+        var spawn = client.Server!.Value.Spawn;
+
+        // An empty hand has no heavy blow to raise
+        Assert.False(AwaitResult(client, SendWorld(client, WorldIntent.HeavyCharge(spawn, -Vector3.UnitZ, lowered: false))));
+        Assert.NotEqual(NetPlayerAction.HeavyCharge, player.LastAction);
+
+        GrantAsSurvival(client, ContentRegistry.RequireItem("bronze_sword").Id, 1);
+        Assert.True(AwaitResult(client, SendWorld(client, WorldIntent.HeavyCharge(spawn, -Vector3.UnitZ, lowered: false))));
+        Assert.Equal(NetPlayerAction.HeavyCharge, player.LastAction);
+        Assert.True(AwaitResult(client, SendWorld(client, WorldIntent.HeavyCharge(spawn, -Vector3.UnitZ, lowered: true))));
+        Assert.Equal(NetPlayerAction.HeavyChargeLowered, player.LastAction);
+    }
+
+    [Fact]
     public void EachPlayerHasAnInventoryOfItsOwn()
     {
         _server.Operators.Add("First");

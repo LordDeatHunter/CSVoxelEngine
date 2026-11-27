@@ -156,6 +156,8 @@ internal sealed class IntentReplay
                 return AbortBreak(player, intent);
             case NetIntentKind.UseCharge:
                 return UseChargeFor(player, intent);
+            case NetIntentKind.HeavyCharge:
+                return HeavyChargeFor(player, intent);
             case NetIntentKind.Place:
                 return PlaceFor(player, intent);
             case NetIntentKind.Use:
@@ -210,6 +212,19 @@ internal sealed class IntentReplay
             item = player.Inventory.HeldItem;
         if (item is not { UseSeconds: > 0f } || item.UsePose == UsePose.Bow) return false;
         player.NoteAction(offhand ? NetPlayerAction.UseChargeOffhand : NetPlayerAction.UseCharge);
+        return true;
+    }
+
+    // A raised heavy blow the others see only when the held item has one; lowering it is always shown. It changes nothing
+    private static bool HeavyChargeFor(ServerPlayer player, in WorldIntent intent)
+    {
+        if (intent.Slot != 0)
+        {
+            player.NoteAction(NetPlayerAction.HeavyChargeLowered);
+            return true;
+        }
+        if (player.Inventory.HeldItem?.Heavy == null) return false;
+        player.NoteAction(NetPlayerAction.HeavyCharge);
         return true;
     }
 

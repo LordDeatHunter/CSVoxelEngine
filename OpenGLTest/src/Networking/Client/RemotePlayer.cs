@@ -142,6 +142,16 @@ public sealed class RemotePlayer
             _useSeconds = 0f;
             Model.CancelUseCharge();
         }
+        // A raised heavy blow comes down on the blow itself; any other action lowers it
+        if (Model.IsChargingSword && action is not (NetPlayerAction.None or NetPlayerAction.HeavyCharge))
+        {
+            if (action == NetPlayerAction.SwordHeavy)
+            {
+                Model.ReleaseSwordCharge();
+                return;
+            }
+            Model.CancelSwordCharge();
+        }
         switch (action)
         {
             case NetPlayerAction.Punch: Model.Punch(); break;
@@ -160,6 +170,7 @@ public sealed class RemotePlayer
             case NetPlayerAction.DodgeBackLeft: Model.StartDodge(DodgeDirection.BackLeft); break;
             case NetPlayerAction.DodgeBackRight: Model.StartDodge(DodgeDirection.BackRight); break;
             case NetPlayerAction.Cast: Model.Cast(); break;
+            case NetPlayerAction.HeavyCharge: Model.StartSwordCharge(); break;
             case NetPlayerAction.UseCharge: StartUseCharge(offhand: false); break;
             case NetPlayerAction.UseChargeOffhand: StartUseCharge(offhand: true); break;
         }

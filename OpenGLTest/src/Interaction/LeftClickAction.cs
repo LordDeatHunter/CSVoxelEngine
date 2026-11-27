@@ -1006,6 +1006,7 @@ internal sealed class LeftClickAction
         {
             case HeavyChargeStep.BeginCharge:
                 Player.StartSwordCharge();
+                RaiseHeavyCharge(lowered: false);
                 break;
             case HeavyChargeStep.Heavy when stamina?.TrySpend(heavy.StaminaCost, free) != false && _swordCombo.BeginHeavy():
                 Player.ReleaseSwordCharge();
@@ -1015,6 +1016,7 @@ internal sealed class LeftClickAction
             case HeavyChargeStep.Heavy:
             case HeavyChargeStep.Early:
             case HeavyChargeStep.Tap:
+                if (Player.IsChargingSword) RaiseHeavyCharge(lowered: true);
                 Player.CancelSwordCharge();
                 if (!_swordCombo.Press()) break;
                 Player.StartSword(_swordCombo.Swing);
@@ -1029,7 +1031,15 @@ internal sealed class LeftClickAction
         if (!_heavyCharge.Pending) return;
         _heavyCharge.Reset();
         Camera.ChargingHeavy = false;
+        if (Player.IsChargingSword) RaiseHeavyCharge(lowered: true);
         Player.CancelSwordCharge();
+    }
+
+    // A connected client tells the server the blade went up or came down unstruck, so the others see it (cosmetic)
+    private void RaiseHeavyCharge(bool lowered)
+    {
+        if (_clientMode)
+            _world.RaiseIntent(WorldIntent.HeavyCharge(Camera.Position, Camera.LastAimDirection, lowered));
     }
 
     private void ResetCombos()

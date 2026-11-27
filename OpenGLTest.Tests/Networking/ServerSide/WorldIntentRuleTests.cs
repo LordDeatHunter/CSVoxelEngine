@@ -56,6 +56,8 @@ public sealed class WorldIntentRuleTests
             WorldIntent.BreakAbort(Eye, direction, cell, 3.5f),
             WorldIntent.UseCharge(Eye, direction, offhand: false),
             WorldIntent.UseCharge(Eye, direction, offhand: true),
+            WorldIntent.HeavyCharge(Eye, direction, lowered: false),
+            WorldIntent.HeavyCharge(Eye, direction, lowered: true),
         };
 
         var seq = 40;
@@ -73,6 +75,7 @@ public sealed class WorldIntentRuleTests
             Assert.Equal(intent.Charge, back.Charge);
             Assert.Equal(intent.Attack, back.Attack);
             Assert.Equal(intent.Recipe, back.Recipe);
+            Assert.Equal(intent.Slot, back.Slot);
         }
     }
 
