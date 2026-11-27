@@ -314,9 +314,29 @@ public class TopplingTree : IDisposable
         }
     }
 
-    /// <summary>Advances the fall; <see cref="IsDone"/> fires once every piece has lain still for
-    /// <see cref="SimulationConfig.TreeFellRestSeconds"/>.</summary>
+    // Unsimulated time, run in whole ticks of FellBody.Step; never dropped, so the fall is a function of the fell alone
+    private float _tickAccumulator;
+
+    // Most ticks one update runs; the rest wait in the accumulator for the next frames instead of being dropped
+    private const int MaxTicksPerUpdate = 12;
+
+    /// <summary>
+    /// Advances the fall by <paramref name="deltaTime"/>, in fixed ticks of <see cref="FellBody.Step"/> that no
+    /// frame rate or hitch changes (time past <see cref="MaxTicksPerUpdate"/> ticks is carried, not dropped), so the server
+    /// and every client that mirrors a fell (<see cref="TreeFell"/>) bring the same tree to rest in the same place;
+    /// <see cref="IsDone"/> fires once every piece has lain still for <see cref="SimulationConfig.TreeFellRestSeconds"/>.
+    /// </summary>
     public void Update(float deltaTime)
+    {
+        _tickAccumulator += MathF.Max(0f, deltaTime);
+        for (var ticks = 0; ticks < MaxTicksPerUpdate && _tickAccumulator >= FellBody.Step && !IsDone; ticks++)
+        {
+            _tickAccumulator -= FellBody.Step;
+            Tick(FellBody.Step);
+        }
+    }
+
+    private void Tick(float deltaTime)
     {
         if (IsDone) return;
 

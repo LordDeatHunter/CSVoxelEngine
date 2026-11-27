@@ -268,7 +268,9 @@ within Chebyshev 2 of the falling wood come along. The search is capped at `Tree
 real chunk mesher through `CellBatchMesher.Build` (`TopplingTree.BuildMeshData`: one mesh per chunk
 the felled cells span, so a crown of any size is drawn whole) and drops through
 `TopplingTree.TakeDrops`.
-It falls as a rigid body (`FellBody`, GL-free, fixed 1/120 s substeps): the blocks are point masses with
+It falls as a rigid body (`FellBody`, GL-free, fixed 1/120 s substeps; `TopplingTree.Update` runs the whole tree, its
+branch snaps, settle cap and rest clock included, in those same ticks and carries unsimulated time instead of dropping
+it, so a fall is a function of the fell alone and a server and its clients land it identically): the blocks are point masses with
 the shape's inertia, `BodyMotion.Gravity` pulls, and each block touches the terrain through its real
 extremities (`FellContacts`: a thin wood block reaches only half its diameter from the cell center, except
 along its tubes) with impulse contacts (restitution, friction) and a depenetration push capped at

@@ -120,6 +120,37 @@ public sealed class TreeThudTests
     }
 
     [Fact]
+    public void AFellComesToRestTheSameWayWhateverTheFrameRate()
+    {
+        // The server pumps at its own tick and every client mirrors the fell at its own frame rate, hitches included:
+        // the branched tree must land in the same cells for all of them
+        static List<TopplingTree.FellBlock> Land(Func<int, float> frame)
+        {
+            var log = ContentRegistry.RequireBlock("oak_log").Id;
+            var blocks = new List<TopplingTree.FellBlock>();
+            for (var y = 0; y < 9; y++)
+                blocks.Add(new TopplingTree.FellBlock(new Vector3(4, GroundTop + y, 4), log,
+                    WoodState.Encode(WoodState.FullCube, y == 0 ? WoodState.ParentRoot : 5, false)));
+            for (var x = 5; x <= 8; x++)
+                blocks.Add(new TopplingTree.FellBlock(new Vector3(x, GroundTop + 6, 4), log,
+                    WoodState.Encode(WoodState.FullCube, 2, false)));
+            var tree = new TopplingTree(blocks, new Vector3(4.5f, GroundTop, 4.5f), new Vector3(1f, 0f, 0.3f),
+                drops: false, isSolid: Ground);
+            for (var i = 0; i < 20000 && !tree.IsDone; i++)
+                tree.Update(frame(i));
+            Assert.True(tree.IsDone, "the tree never came to rest");
+            var landed = new List<TopplingTree.FellBlock>();
+            tree.GatherLanded(landed);
+            tree.Dispose();
+            return landed;
+        }
+
+        var server = Land(_ => 1f / 20f);
+        Assert.Equal(server, Land(_ => 1f / 144f));
+        Assert.Equal(server, Land(i => i % 17 == 0 ? 0.25f : 1f / 61f));
+    }
+
+    [Fact]
     public void ASideBranchThatHitsTheGroundSnapsOffAndFallsOnItsOwn()
     {
         var log = ContentRegistry.RequireBlock("oak_log").Id;

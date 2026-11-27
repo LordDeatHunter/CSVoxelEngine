@@ -21,7 +21,7 @@ namespace VoxelEngine.Simulation;
 /// </summary>
 internal sealed class FellBody
 {
-    private const float Step = 1f / 120f;
+    internal const float Step = 1f / 120f;
     private const int MaxStepsPerUpdate = 12;
     private const int SolverIterations = 8;
     // The skin that keeps a resting body from flickering in and out of contact

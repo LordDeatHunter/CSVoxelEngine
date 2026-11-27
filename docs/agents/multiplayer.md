@@ -823,7 +823,9 @@ client skips its own throws, which it already draws as a cosmetic copy, tagged w
 `DrainCellJournal`, so the cells are already gone there. Each client, the feller's included, runs the same fall as a
 cosmetic `TopplingTree` (`BlockEditor.MirrorFell`, ticked by `UpdateToppling` in `UpdateClient`): no drops, no
 strikes, the thud and leaf burst only; the loot arrives as the server's drops
-(`GameServerTests.AFelledTreeReachesEveryClientWithItsBlocksPivotAndDirection`).
+(`GameServerTests.AFelledTreeReachesEveryClientWithItsBlocksPivotAndDirection`). The whole fall runs in fixed ticks that
+never drop time (`TopplingTree.Update`), so every client's copy comes to rest where the server's did, whatever its frame
+rate (`TreeThudTests.AFellComesToRestTheSameWayWhateverTheFrameRate`).
 `ApplyNetworkBlockChanges` writes raw, then rebuilds
 each touched chunk once with the light-radius `Chunk.RemeshAfterBatchEdit` (so a remote lamp or
 roof edit relights the edge and corner chunks) and registers an arriving quern
@@ -951,9 +953,7 @@ instantly (its start sends a cosmetic `UseCharge` intent, protocol 98, which the
 `RemotePlayer` holds the use pose for the item's `use.seconds` or until the next action); a third-person placement may land on a
 face other than the one the client predicted (any face of the hit cell turned toward the eye is
 accepted) and is then corrected; a correction covers the 3x3x3 cells around the named cell, so a
-prediction outside it waits for the journal; a felled tree's fall is run by each client from the server's
-`TreeFelled` frame, so it can come to rest a little differently than on the server (the loot drops where the
-server's landed); the primed TNT and falling-block mirrors update at the entity
+prediction outside it waits for the journal; the primed TNT and falling-block mirrors update at the entity
 cadence without interpolation (a falling cube steps at 10 Hz; only the TNT flash animates
 locally) and never physically shove the client's player (`Camera.PushOutOf` runs only in the full
 `Update`); station mirrors update at the entity cadence (10 Hz); a name is only a claim (whoever connects under a
