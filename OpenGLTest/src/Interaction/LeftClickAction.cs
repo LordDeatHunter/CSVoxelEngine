@@ -738,6 +738,8 @@ internal sealed class LeftClickAction
             player.Inventory.MarkKnown(mined);
             // Only the mined cell counts, never the torches and pebbles it was holding up
             player.Quests?.OnBroke(mined);
+            // A scythe cuts the grass around it too (the authoritative world only)
+            _world.SweepAfterBreak(player, cell, mined);
         }
         _world.RaiseIntent(WorldIntent.BreakComplete(Camera.Position, _selectedAimDirection, cell));
         // Completed, so the StopBreaking that follows sends no abort

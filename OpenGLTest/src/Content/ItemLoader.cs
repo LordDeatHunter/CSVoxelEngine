@@ -192,6 +192,7 @@ internal static class ItemLoader
             var heavy = ParseHeavy(definition.Heavy, attack, path);
             var swingSeconds = ParseSwingSeconds(definition.SwingSeconds, attack, path);
             var reach = ParseReach(definition.Reach, attack, path);
+            var sweep = ParseSweep(definition.Sweep, path);
 
             types[id] = ItemFactory.Create(name, new ItemFactory.ItemSpec(
                 id, definition.Name ?? name, definition.Texture,
@@ -236,6 +237,7 @@ internal static class ItemLoader
                 Heavy: heavy,
                 SwingSeconds: swingSeconds,
                 Reach: reach,
+                Sweep: sweep,
                 MineDelayMs: mineDelay));
         }
 
@@ -315,6 +317,18 @@ internal static class ItemLoader
         if (!(reach >= 1f && reach <= Combat.PunchReach))
             throw new InvalidOperationException($"Item '{path}' has reach {reach}; expected 1..{Combat.PunchReach}.");
         return reach;
+    }
+
+    /// <summary>A scythe's <c>sweep</c>, or null when it names none. A radius outside 1..<see cref="ScytheSweep.MaxRadius"/>
+    /// or a missing tag refuses the item.</summary>
+    internal static SweepProfile? ParseSweep(ItemDefinition.SweepDefinition? sweep, string path)
+    {
+        if (sweep == null) return null;
+        if (sweep.Radius is not { } radius || radius < 1 || radius > ScytheSweep.MaxRadius)
+            throw new InvalidOperationException($"Item '{path}' has sweep.radius {sweep.Radius}; expected 1..{ScytheSweep.MaxRadius}.");
+        if (string.IsNullOrWhiteSpace(sweep.Tag))
+            throw new InvalidOperationException($"Item '{path}' has a sweep without a tag.");
+        return new SweepProfile(radius, sweep.Tag);
     }
 
     internal static IReadOnlyList<FireParticleKind>? ParseFlightTrail(string[]? names, string path)

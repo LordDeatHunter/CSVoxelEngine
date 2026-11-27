@@ -88,6 +88,17 @@ public sealed class ItemDefinition
     /// for the full <see cref="Interaction.Combat.PunchReach"/>: a dagger reaches a block short. Not legal on a punch item.</summary>
     public float? Reach { get; set; }
 
+    /// <summary>The <c>sweep</c> object (a scythe): breaking a block of its <c>tag</c> also breaks every block of that tag
+    /// within <c>radius</c> columns (1..<see cref="Interaction.ScytheSweep.MaxRadius"/>) and one cell up or down.</summary>
+    public SweepDefinition? Sweep { get; set; }
+
+    /// <summary>The <c>sweep</c> object's fields.</summary>
+    public sealed class SweepDefinition
+    {
+        public int? Radius { get; set; }
+        public string? Tag { get; set; }
+    }
+
     /// <summary>The <c>guard</c> object: <c>staminaPerBlock</c> (required, above 0, at most the stamina pool),
     /// <c>raiseSeconds</c> (0.01..1, default <see cref="CombatConfig.DefaultGuardRaiseSeconds"/>) and
     /// <c>blocksHeavy</c> (default false; a shield turns heavy blows too), <c>blocksProjectiles</c> (default false; a

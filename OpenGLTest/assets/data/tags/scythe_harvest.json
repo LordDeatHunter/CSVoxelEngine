@@ -1,0 +1,5 @@
+{
+  // What a scythe's sweep cuts (items/scythe.json): the grasses and ferns of the ground cover, never flowers, crops or saplings.
+  "items": ["block/grass", "block/tall_grass", "block/frost_grass", "block/fern", "block/tall_fern", "block/tall_fern_top",
+            "block/frost_fern", "block/glow_fern"]
+}

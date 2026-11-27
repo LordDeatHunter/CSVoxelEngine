@@ -185,6 +185,10 @@ public abstract class Item
     /// (<see cref="Interaction.Combat.ReachOf"/> resolves it).</summary>
     public float? Reach { get; internal init; }
 
+    /// <summary>A scythe's sweep (JSON <c>sweep</c>), or null: breaking a block of its tag breaks the tagged blocks around
+    /// it too (<see cref="Interaction.ScytheSweep"/>).</summary>
+    public SweepProfile? Sweep { get; internal init; }
+
     /// <summary>Whether a thrown copy stays stuck where it lands (terrain or a mob) rather than becoming a loose drop.</summary>
     public bool ThrowSticks { get; internal init; }
 
@@ -371,6 +375,7 @@ public abstract class Item
         Heavy = spec.Heavy;
         SwingSeconds = spec.SwingSeconds;
         Reach = spec.Reach;
+        Sweep = spec.Sweep;
         ThrowSticks = spec.ThrowSticks;
         Rarity = spec.Rarity;
     }

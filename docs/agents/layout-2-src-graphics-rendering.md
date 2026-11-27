@@ -67,6 +67,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   window after a swing in which the next press continues the chain
       SwordSwing.cs            # the three sword swings, in chain order, and the tool swings and the heavy blow outside it
       HeavyCharge.cs           # GL-free tap-versus-hold rule of a blade's charged heavy blow (tap, charge, heavy, early)
+      ScytheSweep.cs           # GL-free scythe sweep rules: whether a break sweeps, the cells around it nearest first
       SwordSwings.cs           # GL-free per-swing rules: the chain's successor, power, targets, cone vs
                                #   hemisphere, shove and hit-stop weight
       WholeBlock.cs            # GL-free: the object a world cell belongs to (multiblock anchor, a two-cell block's lower half), for whatever names the block under the crosshair
@@ -76,6 +77,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
     Items/                     # the Item class hierarchy ItemFactory hands out per use action, and the registry
       BlockItem.cs             # the Item every placeable block also is, so hotbar,
                                #   drops and recipes resolve both through ItemRegistry
+      SweepProfile.cs          # a scythe's sweep (radius and block tag), from an item's sweep object
       BucketPickupItem.cs      # scoops a targeted fluid source into the item (empty bucket)
       BucketPlaceItem.cs       # pours a fluid source into the targeted cell (full bucket), becoming the empty item again
       CrucibleInventory.cs     # GL-free helper that adds a crucible and hands back its stack

@@ -8,6 +8,7 @@ using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Chunks.Streaming;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Effects.Sky;
@@ -885,7 +886,30 @@ public class World
         if (!Edits.BreakBlockFor(player, cell)) return false;
         if (player.Inventory.MarkKnown(id)) FlagInventoryChanged(player);
         player.Quests?.OnBroke(id);
+        SweepAfterBreak(player, cell, id);
         return true;
+    }
+
+    /// <summary>
+    /// The scythe's area harvest after <paramref name="player"/> broke <paramref name="brokenId"/> at
+    /// <paramref name="cell"/> (<see cref="ScytheSweep"/>): every block of the held item's sweep tag around it breaks
+    /// through the full break path and counts for the player's quests. Nothing on a client (the server sweeps and sends
+    /// the cells) or without a sweeping item in hand. Returns how many it broke.
+    /// </summary>
+    internal int SweepAfterBreak(PlayerContext player, Vector3 cell, ushort brokenId)
+    {
+        if (_clientMode || player.Inventory.HeldItem is not { Sweep: { } sweep } held
+            || !ScytheSweep.Sweeps(held, brokenId))
+            return 0;
+        var swept = 0;
+        foreach (var around in ScytheSweep.Cells(cell, sweep.Radius))
+        {
+            var id = Edits.BlockIdAt(around);
+            if (!ContentRegistry.IsInTag(sweep.Tag, id) || !Edits.BreakBlockFor(player, around)) continue;
+            player.Quests?.OnBroke(id);
+            swept++;
+        }
+        return swept;
     }
 
     /// <summary>Places <paramref name="player"/>'s selected block against a face it can see (see

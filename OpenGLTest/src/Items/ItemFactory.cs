@@ -79,6 +79,7 @@ public static class ItemFactory
         HeavyProfile? Heavy = null,
         float? SwingSeconds = null,
         float? Reach = null,
+        SweepProfile? Sweep = null,
         float? MineDelayMs = null);
 
     /// <summary>
