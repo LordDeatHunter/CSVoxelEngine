@@ -113,6 +113,10 @@ internal sealed class PlayerPasses : IDisposable
             // Bound per remote: the previous held item left its texture on unit 0
             Units.BindUnit(0, TextureTarget.Texture2DArray, _playerPaletteTex);
             var light = _owner.LightAt(remote.Eye);
+            // An affected player is tinted like an affected mob
+            _owner.WorldShader.SetUniform(_owner.LocStatusTint, remote.Effects.TryGetTint(out var tint)
+                ? new Vector4(tint, StatusEffectConfig.MobTintStrength)
+                : Vector4.Zero);
             foreach (var part in PlayerModel.BodyParts)
             {
                 var model = remote.Model.GetPartMatrix(part, remote.Eye, remote.Yaw, remote.Pitch);
@@ -128,6 +132,7 @@ internal sealed class PlayerPasses : IDisposable
             DrawRemoteHeldItem(remote, remote.OffhandId, offhand: true, viewProj, light);
         }
 
+        _owner.WorldShader.SetUniform(_owner.LocStatusTint, Vector4.Zero);
         _owner.BindEntityTextures(false);
     }
 

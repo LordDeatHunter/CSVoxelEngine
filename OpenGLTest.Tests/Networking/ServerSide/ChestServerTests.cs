@@ -93,6 +93,7 @@ public sealed class ChestServerTests : IDisposable
                         Held[name] = (reader.ReadId(), reader.ReadBool());
                         reader.ReadId(); reader.ReadBool(); // the offhand's item and light
                         reader.ReadBool(); // dead
+                        reader.ReadByte(); // status effects
                     }
                 }
                 if (message == NetMessage.SoundEvents)

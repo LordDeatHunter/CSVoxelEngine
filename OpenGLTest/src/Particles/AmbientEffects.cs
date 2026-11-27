@@ -15,6 +15,7 @@ using VoxelEngine.Particles.Heave;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.Status;
 
 namespace VoxelEngine.Particles;
 
@@ -189,14 +190,15 @@ internal sealed class AmbientEffects
         }
     }
 
-    // The affected mobs within reach this frame, by squared distance to the eye (UpdateStatusParticles)
-    private readonly List<(float dist2, Mob mob)> _statusEmitters = [];
-    private static readonly Comparison<(float dist2, Mob mob)> NearestEmitterFirst =
+    // The affected mobs and remote players within reach this frame, by squared distance to the eye (UpdateStatusParticles)
+    private readonly List<(float dist2, Vector3 at, float size, StatusEffectSet effects)> _statusEmitters = [];
+    private static readonly Comparison<(float dist2, Vector3 at, float size, StatusEffectSet effects)> NearestEmitterFirst =
         static (a, b) => a.dist2.CompareTo(b.dist2);
 
     /// <summary>
     /// Sheds the particles of the mobs' active status effects: every live mob (<see cref="World.Mobs"/>,
-    /// the server's mirrors on a client) with an effect, within <see cref="ParticleConfig.FireParticleRadius"/>
+    /// the server's mirrors on a client) and every other player (<see cref="World.RemotePlayers"/>, a client's) with an
+    /// effect, within <see cref="ParticleConfig.FireParticleRadius"/>
     /// of the eye, nearest first and at most <see cref="StatusEffectConfig.MaxParticleEmitters"/> of them,
     /// puffs each of its effects' particle kind (a burning mob's embers) on the campfire particle
     /// instance at about <see cref="StatusEffectConfig.ParticlesPerSecond"/> a second. Cosmetic:
@@ -215,7 +217,18 @@ internal sealed class AmbientEffects
             if (mob.IsDying || mob.Effects.Mask == 0) continue;
             var d2 = Vector3.DistanceSquared(mob.Position, eye);
             if (d2 <= reach)
-                _statusEmitters.Add((d2, mob));
+                _statusEmitters.Add((d2, mob.Position, mob.BodyHalfExtent * 2f, mob.Effects));
+        }
+        var remotes = _world.RemotePlayers;
+        for (var i = 0; i < remotes.Count; i++)
+        {
+            var remote = remotes[i];
+            if (remote.IsDead || remote.Effects.Mask == 0) continue;
+            // The body's middle, half a body below the eye
+            var body = remote.Eye - new Vector3(0f, Camera.EyeHeight * 0.5f, 0f);
+            var d2 = Vector3.DistanceSquared(body, eye);
+            if (d2 <= reach)
+                _statusEmitters.Add((d2, body, Camera.EyeHeight, remote.Effects));
         }
 
         if (_statusEmitters.Count > StatusEffectConfig.MaxParticleEmitters)
@@ -224,14 +237,14 @@ internal sealed class AmbientEffects
         var chance = StatusEffectConfig.ParticlesPerSecond * deltaTime;
         for (var i = 0; i < emitters; i++)
         {
-            var mob = _statusEmitters[i].mob;
-            var mask = mob.Effects.Mask;
+            var (_, at, size, effects) = _statusEmitters[i];
+            var mask = effects.Mask;
             for (var id = 0; id < StatusEffect.MaxKinds; id++)
             {
                 if ((mask & (1 << id)) == 0) continue;
                 if (StatusEffectRegistry.ById(id)?.Particle is not { } kind) continue;
                 if (Random.Shared.NextSingle() >= chance) continue;
-                _fire.Puff(mob.Position, 1, mob.BodyHalfExtent * 2f, kind);
+                _fire.Puff(at, 1, size, kind);
             }
         }
     }

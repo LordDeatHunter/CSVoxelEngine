@@ -366,6 +366,8 @@ internal sealed class PlayerSessions
             writer.Write(!player.IsDead && VoxelEngine.Simulation.Lanterns.LanternManager.EmitsFrom(player.Inventory, offhand: true));
             // The others lay a dead player's body down until the respawn
             writer.Write(player.IsDead);
+            // Its active status effects, which the others tint it with and shed the particles of
+            writer.Write(player.Effects.Mask);
         }
         _state.Broadcast(writer.ToArray());
     }

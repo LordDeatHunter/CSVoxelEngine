@@ -6,6 +6,7 @@ using VoxelEngine.Items;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Dodge;
 using VoxelEngine.UI.Menus;
+using VoxelEngine.Status;
 
 namespace VoxelEngine.Networking.Client;
 
@@ -15,7 +16,7 @@ namespace VoxelEngine.Networking.Client;
 public readonly record struct RemotePlayerSnapshot(int Id, string Name, Vector3 Eye, float Yaw, float Pitch,
     NetPlayerFlags Flags = NetPlayerFlags.None, NetPlayerAction Action = NetPlayerAction.None, byte ActionSeq = 0,
     ArmorLook? Armor = null, ushort HeldId = 0, bool HeldLit = false, ushort OffhandId = 0, bool OffhandLit = false,
-    bool Dead = false);
+    bool Dead = false, byte Effects = 0);
 
 /// <summary>
 /// A player connected to the same server, as the client sees them: a target pose from the last
@@ -75,14 +76,19 @@ public sealed class RemotePlayer
 
     /// <summary>Adopts the latest broadcast pose; the first one snaps, later ones smooth. Returns the swing this
     /// broadcast started, <see cref="NetPlayerAction.None"/> when it started none.</summary>
+    /// <summary>The player's active status effects as the server lists them (a mirror: tinted and shedding particles
+    /// like an affected mob, never ticked here).</summary>
+    public StatusEffectSet Effects { get; } = new();
+
     public NetPlayerAction SetTarget(Vector3 eye, float yaw, float pitch,
         NetPlayerFlags flags = NetPlayerFlags.None, NetPlayerAction action = NetPlayerAction.None, byte actionSeq = 0,
         ArmorLook? armor = null, ushort heldId = 0, bool heldLit = false, ushort offhandId = 0, bool offhandLit = false,
-        bool dead = false)
+        bool dead = false, byte effects = 0)
     {
         // A player first seen already dead lies where they fell; one dying in view falls over (Update)
         if (dead && !_hasTarget) Model.DeathFall = 1f;
         IsDead = dead;
+        Effects.SetMirrorMask(effects);
         Armor = armor ?? ArmorLook.None;
         HeldId = heldId;
         HeldLit = heldLit;

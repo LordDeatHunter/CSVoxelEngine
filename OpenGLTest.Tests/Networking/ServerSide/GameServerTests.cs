@@ -112,6 +112,9 @@ public sealed class GameServerTests : IDisposable
         /// <summary>Whether the newest <see cref="NetMessage.PlayerList"/> listed each player dead, by name.</summary>
         public readonly Dictionary<string, bool> ListedDead = new();
 
+        /// <summary>Each listed player's status-effect mask from the newest <see cref="NetMessage.PlayerList"/>, by name.</summary>
+        public readonly Dictionary<string, byte> ListedEffects = new();
+
         /// <summary>The newest <see cref="NetMessage.StationState"/> payload received, raw (message byte included).</summary>
         public byte[]? Stations;
 
@@ -199,6 +202,7 @@ public sealed class GameServerTests : IDisposable
                             reader.ReadId();
                             reader.ReadBool();
                             ListedDead[name] = reader.ReadBool();
+                            ListedEffects[name] = reader.ReadByte();
                         }
                         break;
                     }
@@ -1888,6 +1892,27 @@ public sealed class GameServerTests : IDisposable
         // The status the server sent carries the effect the server applied, and only what it holds
         Assert.NotEqual(0, inbox.EffectMask & burning.Bit);
         Assert.Equal(player.Effects.Mask, inbox.EffectMask);
+    }
+
+    [Fact]
+    public void APlayersEffectsReachTheOtherClientsPlayerList()
+    {
+        using var kindling = Connect("Kindling");
+        using var watcher = Connect("Watcher");
+        var player = PlayerOf(kindling);
+        player.Creative = false;
+        player.Flying = false;
+        var burning = StatusEffectRegistry.Require("burning");
+        var inbox = InboxOf(watcher);
+
+        Assert.True(StatusEffects.Apply(player, burning.Name));
+        var sw = Stopwatch.StartNew();
+        while ((!inbox.ListedEffects.TryGetValue("Kindling", out var mask) || (mask & burning.Bit) == 0)
+               && sw.Elapsed.TotalSeconds < 15)
+            Tick(0.05);
+
+        // The others see what the server holds, so they can tint the body and shed the effect's particles
+        Assert.Equal(player.Effects.Mask, inbox.ListedEffects["Kindling"]);
     }
 
     [Fact]

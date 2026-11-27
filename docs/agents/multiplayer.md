@@ -966,7 +966,10 @@ its speed allowance, a body already inside a solid may move anywhere, and a desc
 the hover rule's sink tolerance is never caught; knockback is applied by the client's own physics
 (the server only queues it in the status), so a modified client can ignore it; a dead player
 waits on the death screen, and the others see its body fall over and lie on the death's last frame where it died
-until the respawn (the player list's dead flag, protocol 97, drives `RemotePlayer.IsDead` and `PlayerModel.DeathFall`); a player's lava and fall state is judged from its 20 Hz positions, so a long fall
+until the respawn (the player list's dead flag, protocol 97, drives `RemotePlayer.IsDead` and `PlayerModel.DeathFall`;
+each entry then ends with the player's status-effect mask, protocol 103, mirrored onto `RemotePlayer.Effects`, so the
+others see the body tinted like an affected mob, `PlayerPasses.RenderRemotePlayers`, and shedding the effects'
+particles, `AmbientEffects.UpdateStatusParticles`); a player's lava and fall state is judged from its 20 Hz positions, so a long fall
 across a lag gap can go unbilled (lag errs toward no damage, never extra); two far-apart players
 cost roughly two load spheres of generation and memory under the one set of per-frame budgets;
 and while a store-backed server world is still loading, an early joiner is already the streaming
@@ -989,8 +992,7 @@ water disagrees with its columns costs wake work, never a crash; `ImportedMapSou
 column file at construction, so a map of hundreds of thousands of columns costs hundreds of MB
 and a long synchronous start (a lazy per-column load is the follow-up); and the server camera,
 which `SpawnOverrides.SpawnPosition` still places on the generated origin surface, can start inside or
-under the map's terrain until the spawn settle lifts it. From the status effects (MG-4b): other
-players' effects are not shown (the `PlayerList` carries no mask), a client's slowdown is applied by
+under the map's terrain until the spawn settle lifts it. From the status effects (MG-4b): a client's slowdown is applied by
 its own physics and is not judged (the rubberband only caps speed from above), and the server's attack
 pacing checks a minimum gap only, so a slowed client stays legal but an unslowed one is not caught. From
 `/locate`: it reads worldgen only, so on a server whose world source is an imported map it reports the generated

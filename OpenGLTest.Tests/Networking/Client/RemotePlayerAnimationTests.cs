@@ -190,6 +190,21 @@ public sealed class RemotePlayerAnimationTests
     }
 
     [Fact]
+    public void TheListedEffectsMirrorOntoTheRemoteBody()
+    {
+        var remote = NewRemote();
+        var eye = new Vector3(0f, 1.62f, 0f);
+        var burning = VoxelEngine.Content.StatusEffects.StatusEffectRegistry.Require("burning");
+
+        remote.SetTarget(eye, 0f, 0f, effects: burning.Bit);
+        Assert.Equal(burning.Bit, remote.Effects.Mask);
+        Assert.True(remote.Effects.TryGetTint(out _) == (burning.TintLinear != null));
+
+        remote.SetTarget(eye, 0f, 0f);
+        Assert.Equal(0, remote.Effects.Mask);
+    }
+
+    [Fact]
     public void AFirstSightingOfACastReplaysNothing()
     {
         var remote = new RemotePlayer(3, "Mage", PlayerRig.BuiltIn());
