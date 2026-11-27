@@ -3,9 +3,11 @@ using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using System.Text.RegularExpressions;
+using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Commands;
 using VoxelEngine.Commands.Definitions;
 using VoxelEngine.Simulation.Tower;
+using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Structures;
 using Xunit;
 
@@ -46,6 +48,34 @@ public sealed class LocateCommandTests
         Assert.Equal(location.LandX, (int)MathF.Floor(player.Feet.X));
         Assert.Equal(location.LandZ, (int)MathF.Floor(player.Feet.Z));
         Assert.InRange(MathF.Abs(player.Feet.Y - location.LandFeetY), 0f, 0.01f);
+    }
+
+    /// <summary>Worldgen everywhere, except the chunk columns <paramref name="supplied"/> names, which an imported map
+    /// would hold.</summary>
+    private sealed class MapCovering(Func<int, int, bool> supplied) : IWorldSource
+    {
+        public ColumnData GetColumn(int chunkX, int chunkZ) => GeneratedWorldSource.Instance.GetColumn(chunkX, chunkZ);
+        public bool Supplies(int chunkX, int chunkZ) => supplied(chunkX, chunkZ);
+        public void Fill(Chunk chunk) => GeneratedWorldSource.Instance.Fill(chunk);
+        public bool IsReady(int chunkX, int chunkZ) => true;
+        public bool TryGet(int chunkX, int chunkZ, out ColumnTerrain terrain) =>
+            GeneratedWorldSource.Instance.TryGet(chunkX, chunkZ, out terrain);
+    }
+
+    [Fact]
+    public void ALocateSkipsATowerAnImportedMapCovers()
+    {
+        Assert.True(StructureLocator.TryFindTower(0, 0, WorldGenerationConfig.TowerLocateRings, out var nearest));
+        // A map over the nearest tower's center column: the answer is another tower, none of whose footprint it covers
+        var (mapX, mapZ) = (nearest.X >> Chunk.SizeShift, nearest.Z >> Chunk.SizeShift);
+        var map = new MapCovering((cx, cz) => cx == mapX && cz == mapZ);
+        var (text, link) = LocateCommand.Tower(new Vector3(0.5f, 80f, 0.5f), null, map);
+        Assert.NotNull(link);
+        var shown = text.Substring(link!.Value.Start, link.Value.Length);
+        var numbers = Regex.Matches(shown, @"-?\d+").Select(m => int.Parse(m.Value)).ToArray();
+        Assert.False(numbers[0] == nearest.X && numbers[2] == nearest.Z, "the covered tower was still located");
+        Assert.True(StructureLocator.TryFindTower(0, 0, WorldGenerationConfig.TowerLocateRings, out var other, source: map));
+        Assert.Equal([other.X, other.Y, other.Z], numbers);
     }
 
     [Fact]

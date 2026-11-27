@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.Chunks.Sources;
 using VoxelEngine.WorldGen.Structures;
 
 namespace VoxelEngine.Simulation.Tower;
@@ -16,10 +17,11 @@ public static class TowerMarking
     /// not hold and <paramref name="towers"/> does not record as conquered, within
     /// <see cref="WorldGenerationConfig.TowerLocateRings"/> tower cells; false, marking nothing, when there is none.
     /// </summary>
-    public static bool TryMarkNearest(TowerMarks marks, float x, float z, TowerManager? towers, out StructureLocation found)
+    public static bool TryMarkNearest(TowerMarks marks, float x, float z, TowerManager? towers, out StructureLocation found,
+        IWorldSource? source = null)
     {
         if (!StructureLocator.TryFindTower((int)MathF.Floor(x), (int)MathF.Floor(z), WorldGenerationConfig.TowerLocateRings,
-                out found, (cx, cz) => marks.Contains(cx, cz) || IsConquered(towers, cx, cz)))
+                out found, (cx, cz) => marks.Contains(cx, cz) || IsConquered(towers, cx, cz), source))
             return false;
         marks.Add(found.X, found.Z);
         return true;

@@ -5,6 +5,7 @@ using System.Numerics;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Saves;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Trees.Shape;
 using Xunit;
 
 namespace VoxelEngine.Tests.Chunks.Sources;
@@ -224,6 +225,48 @@ public sealed class ImportedMapSourceTests : IDisposable
             if (chunk.GetLocalState(x, y, z) != 0)
                 count++;
         return count;
+    }
+
+    [Fact]
+    public void ATreeRootedInAMapColumnIsNeverDrawnIntoAGeneratedChunkBesideIt()
+    {
+        // A worldgen tree near the origin whose wood reaches out of its root's chunk column
+        TreeBatches.TreeShape? spill = null;
+        TreeCell outside = default;
+        for (var cx = -3; cx <= 3 && spill == null; cx++)
+        for (var cz = -3; cz <= 3 && spill == null; cz++)
+        foreach (var shape in TreeBatches.BatchOf(cx, cz).Trees)
+        {
+            var rootChunk = (shape.X >> Chunk.SizeShift, shape.Z >> Chunk.SizeShift);
+            for (var i = 0; i < shape.WoodCount; i++)
+            {
+                var cell = shape.Cells[i];
+                if ((cell.X >> Chunk.SizeShift, cell.Z >> Chunk.SizeShift) == rootChunk) continue;
+                spill = shape;
+                outside = cell;
+                break;
+            }
+            if (spill != null) break;
+        }
+        Assert.NotNull(spill);
+        var cellChunk = new Vector3(outside.X >> Chunk.SizeShift, outside.Y >> Chunk.SizeShift, outside.Z >> Chunk.SizeShift);
+        // Worldgen alone draws that wood into the neighboring chunk
+        Assert.Equal(outside.Block, Filled(GeneratedWorldSource.Instance, cellChunk).GetLocalBlock(
+            outside.X & Chunk.SizeMask, outside.Y & Chunk.SizeMask, outside.Z & Chunk.SizeMask));
+
+        // With the root's column supplied by a map, the generated neighbor holds none of that tree
+        var rootX = spill!.X >> Chunk.SizeShift;
+        var rootZ = spill.Z >> Chunk.SizeShift;
+        ImportedMapWriter.WriteColumn(_map, rootX, rootZ, FlatColumn(ColumnCache.Get(rootX, rootZ).MaxHeight));
+        var beside = Filled(new ImportedMapSource(_map), cellChunk);
+        for (var i = 0; i < spill.WoodCount; i++)
+        {
+            var cell = spill.Cells[i];
+            if (new Vector3(cell.X >> Chunk.SizeShift, cell.Y >> Chunk.SizeShift, cell.Z >> Chunk.SizeShift) != cellChunk)
+                continue;
+            Assert.NotEqual(cell.Block,
+                beside.GetLocalBlock(cell.X & Chunk.SizeMask, cell.Y & Chunk.SizeMask, cell.Z & Chunk.SizeMask));
+        }
     }
 
     [Fact]

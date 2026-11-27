@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using VoxelEngine.Chunks;
+using VoxelEngine.Chunks.Sources;
 using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.WorldGen.Trees.Shape;
 
@@ -48,6 +49,9 @@ internal static class TreeStamper
             foreach (var shape in batch.Trees)
             {
                 if (shape.X + r < worldX0 || shape.X - r >= x1 || shape.Z + r < worldZ0 || shape.Z - r >= z1)
+                    continue;
+                // Rooted in a column an imported map supplies: the map holds its own trees there
+                if (SuppliedColumns.Holds(shape.X, shape.Z))
                     continue;
                 if (shape.MinY >= y1 || shape.MaxY < worldY0)
                     continue;

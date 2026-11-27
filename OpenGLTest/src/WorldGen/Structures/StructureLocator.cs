@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using VoxelEngine.Chunks.Sources;
 using VoxelEngine.WorldGen.Volcanoes;
 
 namespace VoxelEngine.WorldGen.Structures;
@@ -20,7 +21,7 @@ public static class StructureLocator
     /// column) is skipped: a tower whose king fell is a ruin, no longer a tower to find.
     /// </summary>
     public static bool TryFindTower(int x, int z, int maxRings, out StructureLocation location,
-        Func<int, int, bool>? isConquered = null)
+        Func<int, int, bool>? isConquered = null, IWorldSource? source = null)
     {
         location = default;
         if (!WorldGenerationConfig.TowersEnabled || maxRings < 0) return false;
@@ -45,6 +46,8 @@ public static class StructureLocator
         {
             if (!TowerPlacement.TryGetSite(cellX, cellZ, out var site)) continue;
             if (isConquered != null && isConquered(site.CenterX, site.CenterZ)) continue;
+            // An imported map that covers any of the footprint holds its own terrain there, not the generated tower
+            if (Covers(source, site.MinX, site.MinZ, site.MaxX, site.MaxZ)) continue;
             location = LocationOf(site, x, z);
             return true;
         }
@@ -57,10 +60,14 @@ public static class StructureLocator
     /// the crater's lava floor, and a landing on the cone's rim west of the crater, just past the top of the caldera wall
     /// (<see cref="WorldGenerationConfig.VolcanoWallWidth"/>), overlooking the lava from outside the owned caldera.
     /// </summary>
-    public static bool TryFindVolcano(int x, int z, int maxRings, out StructureLocation location)
+    public static bool TryFindVolcano(int x, int z, int maxRings, out StructureLocation location,
+        IWorldSource? source = null)
     {
         location = default;
-        if (!VolcanoSites.TryFindNearest(x, z, maxRings, out var site)) return false;
+        if (!VolcanoSites.TryFindNearest(x, z, maxRings, out var site,
+                source == null ? null : s => Covers(source, (int)MathF.Floor(s.X - s.Radius), (int)MathF.Floor(s.Z - s.Radius),
+                    (int)MathF.Ceiling(s.X + s.Radius), (int)MathF.Ceiling(s.Z + s.Radius))))
+            return false;
         var landX = (int)MathF.Floor(site.X - site.CraterRadius - WorldGenerationConfig.VolcanoWallWidth
             - WorldGenerationConfig.VolcanoLocateLandingGapBlocks);
         var landZ = (int)MathF.Floor(site.Z);
@@ -69,6 +76,17 @@ public static class StructureLocator
         location = new StructureLocation((int)MathF.Floor(site.X), site.Floor + 1, landZ,
             landX, RuinPlacement.HeightAt(landX, landZ) + 1, landZ, Math.Sqrt(dx * dx + dz * dz));
         return true;
+    }
+
+    /// <summary>Whether <paramref name="source"/> supplies any chunk column the block box touches itself (an imported
+    /// map), where no generated structure stands; false for a null source or worldgen.</summary>
+    internal static bool Covers(IWorldSource? source, int minX, int minZ, int maxX, int maxZ)
+    {
+        if (source == null) return false;
+        for (var cx = VoxelCoords.WorldToChunk(minX); cx <= VoxelCoords.WorldToChunk(maxX); cx++)
+        for (var cz = VoxelCoords.WorldToChunk(minZ); cz <= VoxelCoords.WorldToChunk(maxZ); cz++)
+            if (source.Supplies(cx, cz)) return true;
+        return false;
     }
 
     private static StructureLocation LocationOf(TowerSite site, int x, int z)

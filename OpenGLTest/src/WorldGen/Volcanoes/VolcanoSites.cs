@@ -129,7 +129,8 @@ internal static class VolcanoSites
     /// those nearer than the answer pay their cached site verdict. A site's center is its roll's center, so ascending roll
     /// distance is ascending site distance and the first accepted site is the nearest.
     /// </summary>
-    internal static bool TryFindNearest(int x, int z, int maxRings, out VolcanoSite site)
+    internal static bool TryFindNearest(int x, int z, int maxRings, out VolcanoSite site,
+        Func<VolcanoSite, bool>? skip = null)
     {
         site = default;
         if (WorldSeed.Profile != WorldGenProfile.Dynamic || maxRings < 0) return false;
@@ -151,7 +152,7 @@ internal static class VolcanoSites
         foreach (var (_, gx, gz) in candidates)
         {
             var candidate = SiteAt(gx, gz);
-            if (!candidate.Exists) continue;
+            if (!candidate.Exists || skip?.Invoke(candidate) == true) continue;
             site = candidate;
             return true;
         }

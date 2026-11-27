@@ -18,7 +18,9 @@ namespace VoxelEngine.Chunks.Sources;
 /// levels, biomes, dirt depth and the corner climate), and every chunk of its stack comes from its
 /// chunk file, or is all air when there is none. Every other column, and its chunks, comes from
 /// the wrapped fallback (worldgen by default), so terrain generated beside the map ignores it:
-/// seams at the map's edge are accepted (see <see cref="ImportedMapWriter"/> on padding).
+/// seams at the map's edge are accepted (see <see cref="ImportedMapWriter"/> on padding), but a worldgen tree rooted in a
+/// supplied column is never drawn into a generated chunk beside it (<see cref="SuppliedColumns"/>; the far LOD skips it
+/// the same way, <c>LodTreeProxyEmitter</c>).
 /// </summary>
 /// <remarks>
 /// Thread-safe and deterministic: the column table and the chunk-file index are built in the
@@ -51,6 +53,8 @@ public sealed class ImportedMapSource : IWorldSource
     private readonly Dictionary<(int X, int Z), ColumnData> _columns = new();
     private readonly HashSet<long> _chunkFiles = new();
     private readonly string _chunksDirectory;
+    // Supplies as a delegate, built once for the fill's supplied-column scope
+    private Func<int, int, bool>? _suppliesColumn;
 
     /// <summary>
     /// Loads the map at <paramref name="mapDirectory"/>. Throws
@@ -125,7 +129,9 @@ public sealed class ImportedMapSource : IWorldSource
         var cz = MathUtils.FloorToInt(chunk.Position.Z);
         if (!_columns.TryGetValue((cx, cz), out var column))
         {
-            _fallback.Fill(chunk);
+            // Worldgen beside the map: a tree rooted in a map column is the map's, so none of it is drawn here
+            using (SuppliedColumns.Around(_suppliesColumn ??= Supplies))
+                _fallback.Fill(chunk);
             return;
         }
 

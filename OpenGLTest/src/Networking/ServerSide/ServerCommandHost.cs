@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Commands;
 using VoxelEngine.Simulation.Tower;
 
@@ -43,6 +44,8 @@ internal sealed class ServerCommandHost(ServerState state, ServerBroadcasts broa
     public bool SpawnEntity(string name, Vector3 feet) => state.World.SpawnEntity(name, feet);
 
     public TowerManager? Towers => state.World.Towers;
+
+    public IWorldSource? WorldSource => state.World.GetChunkManager().WorldSource;
 
     public void Announce(string text) => announce(text);
 

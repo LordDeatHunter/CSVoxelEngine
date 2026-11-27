@@ -986,12 +986,11 @@ and while a store-backed server world is still loading, an early joiner is alrea
 focus but `WorldLoadGate` still measures around the server camera, so a joiner who walks off
 before the spawn settles makes the load fall back to its timeout. From the world sources: the
 game's main menu ignores `world.json`'s `source`, so an `imported` world opened in singleplayer
-regenerates (its saved chunks are restored into generated terrain); worldgen features in a
-generated chunk beside a supplied column (trees, caves, pebbles, flowers) are computed from
-worldgen's own heights, never the source's — **including** trees whose placement roots inside the
-map's footprint but whose cells land in the generated chunk, which `TreeGenerator.TryGetCanopy`
-also draws as far-LOD canopy bumps on the generated cells beside the map — so a map should be
-padded by `TreeGenerator.ReachChunkRadius` chunks on every side or cover whole 64x64 tree cells;
+regenerates (its saved chunks are restored into generated terrain); a generated chunk beside a
+supplied column is plain worldgen over worldgen's own heights (its caves, pebbles and flowers match its own terrain),
+except that a worldgen tree rooted in a supplied column is never drawn into it (`SuppliedColumns`, which
+`ImportedMapSource.Fill` holds around its fallback fill and `TreeStamper` reads; the far LOD skips such a tree the same
+way, `LodTreeProxyEmitter.RootSupplied`), so no half tree hangs at the map's edge;
 an imported pebble or snow cell whose state byte is 0 takes its count (and a pebble its loot)
 from worldgen's per-cell hash and noise like any untouched cell, so a map that means a specific
 count should store it in the state byte; a supplied column's far LOD approximates snow, sea ice, beaches and bare rock
@@ -1004,7 +1003,7 @@ and a long synchronous start (a lazy per-column load is the follow-up); and the 
 which `SpawnOverrides.SpawnPosition` still places on the generated origin surface, can start inside or
 under the map's terrain until the spawn settle lifts it. From the status effects (MG-4b): the server's attack pacing checks a minimum gap only, so a slowed client
 stays legal but an unslowed one is not caught. From
-`/locate`: it reads worldgen only, so on a server whose world source is an imported map it reports the generated
-tower sites, which the map may not hold; its teleport lands on the generated heightmap ground beside the tower,
+`/locate`: it skips a tower or volcano whose footprint an imported map covers (`StructureLocator.Covers` over the host's
+`ICommandHost.WorldSource`; a tower map's mark, `TowerMarking.TryMarkNearest`, does the same); its teleport lands on the generated heightmap ground beside the tower,
 where a tree, a boulder or a ruin wall may stand; and a cold search builds the site verdicts of the candidates nearer
 than the answer synchronously on the server's main thread, which can take a noticeable moment where no tower is near.

@@ -155,6 +155,7 @@ OpenGLTest/
         ImportedMapSource.cs   # an IWorldSource over a pre-built map folder (<world>/import/), worldgen outside it
         IWorldSource.cs        # where a world's terrain comes from (extends IColumnSource): GetColumn (a complete
                                #   ColumnData), Supplies, Fill(chunk); thread-safe, deterministic (see "World sources")
+        SuppliedColumns.cs     # thread-static: the map columns whose rooted trees a fill beside an imported map skips
         WorldgenColumnSource.cs # the singleplayer/generated-server IColumnSource over ColumnCache; a server
                                 #   with a custom world source uses that source, the client's is the ClientChunkStreamer
       Streaming/               # the chunk-generation workers, their shared scan frontier and the streaming foci

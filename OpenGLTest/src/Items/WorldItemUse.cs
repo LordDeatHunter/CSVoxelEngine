@@ -425,7 +425,7 @@ internal sealed class WorldItemUse : IItemUseWorld
         if (_clientMode) return true;
         var context = ActiveContext;
         var marked = TowerMarking.TryMarkNearest(context.Inventory.TowerMarks, context.Eye.X, context.Eye.Z,
-            _world.Towers, out var found);
+            _world.Towers, out var found, _chunkManager.WorldSource);
         if (_serverMode)
         {
             if (marked) FlagInventoryChanged(context);

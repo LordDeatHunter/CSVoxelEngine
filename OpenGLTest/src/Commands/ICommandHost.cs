@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Simulation.Tower;
 
 namespace VoxelEngine.Commands;
@@ -29,6 +30,10 @@ public interface ICommandHost
 
     /// <summary>The battle towers, so <c>/locate</c> skips a conquered one.</summary>
     TowerManager? Towers { get; }
+
+    /// <summary>Where the world's terrain comes from, so <c>/locate</c> skips a structure an imported map covers (the
+    /// map holds its own terrain there); null, the default, reads every column as generated.</summary>
+    IWorldSource? WorldSource => null;
 
     /// <summary>A system line every player sees.</summary>
     void Announce(string text);
