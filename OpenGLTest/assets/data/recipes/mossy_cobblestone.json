@@ -1,0 +1,6 @@
+{
+  // Four stone pebbles bound with a vine
+  "result": "block/mossy_cobblestone",
+  "count": 1,
+  "ingredients": [ { "item": "item/stone_pebble", "count": 4 }, { "item": "item/vine", "count": 1 } ]
+}

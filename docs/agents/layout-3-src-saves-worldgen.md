@@ -705,7 +705,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
   assets/data/molten/<name>.json      # molten materials (bronze, copper, glass, tin): tile + tint the liquid is drawn with
   assets/data/recipes/<out>.json      # crafting recipes: result, count, ingredients
   assets/data/recipes/cook/<in>.json  # campfire recipes: input -> result after cookSeconds
-  assets/data/recipes/crush/<in>.json # quern recipes: input -> crushed result
+  assets/data/recipes/crush/<in>.json # quern recipes: input -> crushed result (plus optional byproducts)
   assets/data/recipes/melt/<in>.json  # what a block or item melts into, and how many ml
   assets/data/recipes/cast/<out>.json # (fired mold + material) -> result, amount and cooling time
   assets/data/recipes/alloy/<name>.json # an alloy: result + parts (material, ml); a full set -> the summed ml of the result

@@ -1,0 +1,6 @@
+{
+  // A stone block with a vine grown over it
+  "result": "block/overgrown_stone",
+  "count": 1,
+  "ingredients": [ { "item": "block/stone", "count": 1 }, { "item": "item/vine", "count": 1 } ]
+}

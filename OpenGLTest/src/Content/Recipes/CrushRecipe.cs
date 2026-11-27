@@ -1,16 +1,23 @@
+using System.Collections.Generic;
+
 namespace VoxelEngine.Content.Recipes;
 
 /// <summary>One compiled one-step conversion: a quern recipe (crushable input and the crushed result), or a water
 /// quench recipe (a hot forged part and the finished one, <c>recipes/quench</c>).</summary>
 public sealed class CrushRecipe
 {
-    public CrushRecipe(string name, ushort inputId, ushort resultId, int resultCount)
+    public CrushRecipe(string name, ushort inputId, ushort resultId, int resultCount,
+        IReadOnlyList<(ushort Id, int Count)>? byproducts = null)
     {
         Name = name;
         InputId = inputId;
         ResultId = resultId;
         ResultCount = resultCount;
+        Byproducts = byproducts ?? [];
     }
+
+    /// <summary>Further ids one crush throws out beside the result, each with its count; empty for most.</summary>
+    public IReadOnlyList<(ushort Id, int Count)> Byproducts { get; }
 
     /// <summary>Recipe file name, for error messages.</summary>
     public string Name { get; }

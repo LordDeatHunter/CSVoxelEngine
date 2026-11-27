@@ -291,9 +291,7 @@ public sealed class QuernManager
             return;
         }
         if (Random.Shared.NextSingle() >= SuccessChance) return;
-        var cell = new Vector3(key.X, key.Y, key.Z);
-        for (var n = 0; n < recipe.ResultCount; n++)
-            drops.Spawn(recipe.ResultId, cell);
+        drops.SpawnCrushed(recipe, new Vector3(key.X, key.Y, key.Z));
         state.InputId = 0;
     }
 }

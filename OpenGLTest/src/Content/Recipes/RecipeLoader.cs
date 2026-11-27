@@ -311,7 +311,20 @@ internal static class RecipeLoader
         if (existing.Any(r => r.InputId == inputId))
             throw new InvalidOperationException(
                 $"{kind} recipe '{path}' duplicates the input of '{existing.First(r => r.InputId == inputId).Name}': one recipe per input.");
-        return new CrushRecipe(name, inputId, resultId, resultCount);
+        var byproducts = new List<(ushort Id, int Count)>();
+        if (definition.Byproducts is { Length: > 0 } && kind != "Crush")
+            throw new InvalidOperationException($"{kind} recipe '{path}' has byproducts; only quern (crush) recipes may.");
+        foreach (var byproduct in definition.Byproducts ?? [])
+        {
+            if (byproduct?.Item == null || !ContentFiles.TryResolve(byproduct.Item, out var byproductId))
+                throw new InvalidOperationException(
+                    $"{kind} recipe '{path}' names byproduct '{byproduct?.Item}', which is not a registered block or item.");
+            var count = byproduct.Count ?? 1;
+            if (count <= 0)
+                throw new InvalidOperationException($"{kind} recipe '{path}' has byproduct count {count}; expected 1 or more.");
+            byproducts.Add((byproductId, count));
+        }
+        return new CrushRecipe(name, inputId, resultId, resultCount, byproducts);
     }
 
     private static CraftingRecipe CompileRecipe(string name, RecipeDefinition definition, string path)

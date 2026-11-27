@@ -6,6 +6,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Loot;
+using VoxelEngine.Content.Recipes;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
 using VoxelEngine.Juice;
@@ -216,8 +217,7 @@ public class DropManager
         _loot.Clear();
         if (crush && ContentRegistry.CrushRecipeForInput(blockId) is { } whole)
         {
-            for (var i = 0; i < whole.ResultCount; i++)
-                Spawn(whole.ResultId, blockPosition);
+            SpawnCrushed(whole, blockPosition);
             return;
         }
         RollLoot(blockId,
@@ -227,6 +227,18 @@ public class DropManager
 
         foreach (var id in _loot)
             Spawn(id, blockPosition);
+    }
+
+    /// <summary>What one crush of <paramref name="recipe"/> throws out at <paramref name="position"/>: the result
+    /// <see cref="CrushRecipe.ResultCount"/> times, then every byproduct as many times as it names. The one rule a
+    /// hammer's break and the quern share.</summary>
+    public void SpawnCrushed(CrushRecipe recipe, Vector3 position)
+    {
+        for (var i = 0; i < recipe.ResultCount; i++)
+            Spawn(recipe.ResultId, position);
+        foreach (var (id, count) in recipe.Byproducts)
+            for (var i = 0; i < count; i++)
+                Spawn(id, position);
     }
 
     /// <summary>

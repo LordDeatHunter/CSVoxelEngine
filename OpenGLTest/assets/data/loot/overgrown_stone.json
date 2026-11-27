@@ -1,0 +1,7 @@
+{
+  // A mined overgrown stone block breaks into mossy cobblestone; a hammer (or the quern) crushes it into four stone
+  // pebbles and a vine instead (recipes/crush/overgrown_stone.json)
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "block/mossy_cobblestone" } ] }
+  ]
+}

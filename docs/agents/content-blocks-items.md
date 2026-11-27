@@ -562,6 +562,12 @@ sand. A pebble builds up its `<stone>_pebble_pile` (`place_stack`, up
 to 3, dropping what it holds) and is thrown like flint. Piles also lie on the surface (the `pebbles` field above), commoner
 than flint. `StonePebbleTests`; art from `tools/generate-stone-pebble-art.py` (placeholder, USER_TODO.md).
 
+**Overgrown stone** (the jungle caves' walls, see "Cave biomes" in `biomes.md`) mines into `mossy_cobblestone` (which drops
+itself); crushed, by a hammer or the quern, it gives four stone pebbles and a vine (`recipes/crush/overgrown_stone.json`, a
+`byproducts` entry). Both craft back: four stone pebbles and a vine make mossy cobblestone, a stone and a vine make
+overgrown stone. `HammerMiningTests.AHammerBreakThrowsOutTheResultAndEveryByproductOfTheBlocksQuernRecipe`; art from
+`tools/generate-jungle-rework-art.py` (placeholder, USER_TODO.md).
+
 Two small interaction rules round the list out: **a cactus prick** hurts any body standing against
 the cactus' side (a `contact` block flag, billed like a mob's contact damage; `ContactDamageTests`),
 and **attacks pass through plants**: the punch and slice cones ignore non-solid plants (tall grass,

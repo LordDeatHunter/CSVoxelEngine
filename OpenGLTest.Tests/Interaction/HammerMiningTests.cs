@@ -103,4 +103,25 @@ public sealed class HammerMiningTests : IDisposable
         else
             Assert.DoesNotContain(crush.ResultId, drops);
     }
+
+    [Fact]
+    public void AHammerBreakThrowsOutTheResultAndEveryByproductOfTheBlocksQuernRecipe()
+    {
+        var recipe = ContentRegistry.CrushRecipes.First(r => r.Byproducts.Count > 0 && BlockType.ById[r.InputId] != null);
+        _world = new SupportTestWorld();
+        var tool = ContentRegistry.RequireItem("bronze_hammer").Id;
+        var inventory = _world.Player.Inventory;
+        Assert.True(inventory.Add(tool));
+        Assert.True(inventory.PickBlock(tool) && inventory.HeldItem?.Id == tool);
+
+        var (x, y, z) = (6, _world.Top + 1, 6);
+        _world.Load(x, y, z);
+        _world.Set(x, y, z, recipe.InputId);
+        Assert.True(_world.Break(x, y, z));
+
+        var expected = Enumerable.Repeat(recipe.ResultId, recipe.ResultCount)
+            .Concat(recipe.Byproducts.SelectMany(b => Enumerable.Repeat(b.Id, b.Count)))
+            .Order();
+        Assert.Equal(expected, _world.World.Drops.Select(d => d.BlockId).Order());
+    }
 }

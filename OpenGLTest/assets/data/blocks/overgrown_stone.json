@@ -1,0 +1,12 @@
+{
+  // Stone overgrown with moss and creepers: the walls of the jungle's tube caves (CaveBiome.JungleEcho), or crafted
+  // from stone and a vine. Mined, it breaks into mossy cobblestone; a hammer (or the quern) crushes it into four stone
+  // pebbles and a vine (recipes/crush/overgrown_stone.json). Placeholder art (USER_TODO.md).
+  "name": "Overgrown Stone",
+  "model": { "parent": "block/cube_all", "textures": { "all": "overgrown_stone" } },
+  "sfx": "hit_rock",
+  "pebbleWeight": 1,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "loot": "overgrown_stone"
+}

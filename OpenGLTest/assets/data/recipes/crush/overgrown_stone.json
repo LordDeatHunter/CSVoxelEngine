@@ -1,0 +1,7 @@
+{
+  // Overgrown stone ground (in the quern, or broken with a hammer) into its stone's pebbles and the vine that grew on it
+  "input": "block/overgrown_stone",
+  "result": "item/stone_pebble",
+  "count": 4,
+  "byproducts": [ { "item": "item/vine", "count": 1 } ]
+}

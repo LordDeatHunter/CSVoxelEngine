@@ -11,4 +11,16 @@ public sealed class CrushRecipeDefinition
 
     /// <summary>How many of the result one crush makes; default 1.</summary>
     public int? Count { get; set; }
+
+    /// <summary>Further ids one crush throws out beside the result (a vine out of overgrown stone); quern recipes
+    /// only, omitted means none.</summary>
+    public ByproductDefinition[]? Byproducts { get; set; }
+
+    /// <summary>One byproduct: an id and how many, default 1.</summary>
+    public sealed class ByproductDefinition
+    {
+        public string? Item { get; set; }
+
+        public int? Count { get; set; }
+    }
 }

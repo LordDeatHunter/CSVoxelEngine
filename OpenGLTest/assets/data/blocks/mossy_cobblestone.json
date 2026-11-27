@@ -1,0 +1,9 @@
+{
+  // Cobblestone gone green: what overgrown stone breaks into, or four stone pebbles bound with a vine. Drops itself.
+  // Placeholder art (USER_TODO.md).
+  "name": "Mossy Cobblestone",
+  "model": { "parent": "block/cube_all", "textures": { "all": "mossy_cobblestone" } },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 }
+}
