@@ -286,6 +286,9 @@ overshoot or jiggle.
   (`SelectionPasses.RenderBlockPop`, `PopBoxEmitter`). A block whose hitbox is only a loose aim box (a flower, a
   small cactus, tall grass) pops as its own model rather than as that box wearing its picture
   (`PopBoxEmitter.PopsAsModel` via `WorldRenderer.PopModelAt`); a `modelTint` plant's pop takes its cell's tint.
+  Every pop, mining and placement alike, first passes `PopBoxEmitter.CanPop`: only the renderers the pop can copy
+  (model, tree wood, snow layers, pane) pop; a block drawn its own way (the quern's spinning top, pebble, branch and
+  ingot piles, fluids, multiblocks) never does and only shows the cracks, and a placed stack never pops.
 - **Mob hit sparks.** A punch, slice or throw that connects throws pale chips from the wound point
   on top of the floating damage number.
   The wound also spurts **gore** (`BlockDebrisSystem.Gore`, `JuiceConfig.Gore*`): droplets of the kind's `blood` (its entity file:

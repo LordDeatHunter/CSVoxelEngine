@@ -267,7 +267,7 @@ internal sealed class WorldRenderer
                 // The chunk mesh still holds the block at rest size, so the popped cube is only
                 // needed (and only hides it) while it is grown; a trunk showing its eaten face keeps the
                 // mesh on screen, since the popped whole cube would cover the bite
-                if (popGrow > 0f && !LeftClick.ShowsEatenFace)
+                if (popGrow > 0f && !LeftClick.ShowsEatenFace && PopBoxEmitter.CanPop(BlockType.ById[LeftClick.BreakingBlockId], placing: false))
                     renderManager.Selection.RenderBlockPop(Camera, LeftClick.BreakingBlockPosition, LeftClick.BreakingBlockId, popGrow,
                         HitboxesAt(LeftClick.BreakingBlockPosition, LeftClick.BreakingBlockId),
                         PopModelAt(LeftClick.BreakingBlockPosition, LeftClick.BreakingBlockId));
@@ -283,10 +283,9 @@ internal sealed class WorldRenderer
             }
 
             // A just-placed block pops in; skipped while that same cell is the one being mined,
-            // whose own out-and-back pop is already playing there
-            // (a stacked block, pebbles or a branch pile, is drawn by a procedural emitter the pop cannot
-            // match, and an ingot pile by an entity pass, so its slab of tiles would flash instead: it just appears)
-            if (placePopGrow > 0f && BlockType.ById[Placer.PlacePopId] is not ({ StackMax: > 0 } or { Renderer: BlockRenderer.IngotPile })
+            // whose own out-and-back pop is already playing there, and for every block the pop cannot copy
+            // (PopBoxEmitter.CanPop: a stacked block, a pile, a quern, a multiblock just appears)
+            if (placePopGrow > 0f && PopBoxEmitter.CanPop(BlockType.ById[Placer.PlacePopId], placing: true)
                 && !(LeftClick.IsBreaking && LeftClick.BreakingBlockPosition == Placer.PlacePopPosition))
                 renderManager.Selection.RenderBlockPop(Camera, Placer.PlacePopPosition, Placer.PlacePopId, placePopGrow,
                     HitboxesAt(Placer.PlacePopPosition, Placer.PlacePopId),

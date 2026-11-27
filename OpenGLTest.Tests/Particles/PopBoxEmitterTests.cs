@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Data;
 using VoxelEngine.Particles;
@@ -20,6 +21,20 @@ public sealed class PopBoxEmitterTests
         ushort offset = 0;
         PopBoxEmitter.EmitBox(verts, indices, ref offset, grown, crop, Vector3.Zero, Tiles);
         return (verts, indices);
+    }
+
+    [Fact]
+    public void OnlyRenderersThePopCanCopyEverPop()
+    {
+        TestContent.EnsureLoaded();
+        BlockType Block(string name) => BlockType.ById[ContentRegistry.RequireBlock(name).Id]!;
+        // A plain block pops when mined and when placed; a pebble pile (its own emitter) never
+        Assert.True(PopBoxEmitter.CanPop(Block("stone"), placing: false));
+        Assert.True(PopBoxEmitter.CanPop(Block("stone"), placing: true));
+        Assert.False(PopBoxEmitter.CanPop(Block("stone_pebble_pile"), placing: false));
+        // The quern draws its plate and handle as an entity: hitting it shows the cracks, never a popped box
+        Assert.False(PopBoxEmitter.CanPop(BlockType.ById[ContentRegistry.RequireBlock("quern").Id], placing: false));
+        Assert.False(PopBoxEmitter.CanPop(null, placing: false));
     }
 
     [Fact]

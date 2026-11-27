@@ -33,6 +33,19 @@ public static class PopBoxEmitter
     public const int MaxQuadsPerBox = 12;
 
     /// <summary>
+    /// Whether the mining or placement pop may draw <paramref name="type"/> at all: the one gate every pop goes through.
+    /// The pop can only copy geometry it knows how to build - a model (its hitboxes cropping the face tiles, or the model
+    /// itself), tree wood, snow layers and a pane, whose boxes are the shapes the chunk mesh draws. Every other renderer
+    /// draws its block its own way (the quern's plate and handle spinning as an entity, pebble and branch piles, ingot
+    /// piles, fluids, multiblocks drawn from one cell), so a pop of its hitboxes would flash a box wearing the wrong
+    /// tiles: those blocks never pop, they only show the cracks. A placement also skips a stacked block (its count grows
+    /// in place, so the whole stack would flash). A new renderer pops only once it is added here deliberately.
+    /// </summary>
+    public static bool CanPop(BlockType? type, bool placing) =>
+        type is { Renderer: BlockRenderer.Model or BlockRenderer.TreeWood or BlockRenderer.SnowLayers or BlockRenderer.Pane }
+        && !(placing && type.StackMax > 0);
+
+    /// <summary>
     /// The tile a tree-wood box wears on <paramref name="face"/> when its grain runs along
     /// <paramref name="capAxis"/> (0 = X, 1 = Y, 2 = Z): the end-grain tiles (top on the positive
     /// face, bottom on the negative) on the two faces across that axis, the bark side tile on
