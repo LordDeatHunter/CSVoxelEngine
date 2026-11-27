@@ -64,13 +64,13 @@ const SCENARIOS = [
     ['great_lake_elevated', 'A great lake', 'Rare, lobed lakes a few hundred blocks across with islands and shores of their own. In the cold they freeze like any water.', 'terrain', [5780.5, 130.5, 4150.5], 90, -28, 25],
     ['great_lake_island', 'A lake island', 'A great lake with an island in its main lobe.', 'terrain', [-9230.5, 40.5, -9700.5], -141, -10, 15]
   ]),
-  day('hell', 147, 'The hell realm.', [
-    ['hell_layer0', 'Hell', 'Right under the barrier: a lava-lit cavern under a red haze.', 'hell', [-15.5, -330, -7.5], -90, -20, 24],
-    ['hell_layer1', 'The second layer', 'Every layer is a cavern pocket over an unbroken slab of hellrock, and deeper ones are more open.', 'hell', [0.5, -430, 0.5], -90, -15, 20],
-    ['hell_layer4', 'Deep hell', 'Deeper layers pond more lava.', 'hell', [4.5, -706, 8.5], -90, -30, 20],
-    ['hell_ashlands', 'Ashlands', 'Ash over cinder soil, scorched walls, ember blooms and charred trees.', 'hell', [-7.5, -329.4, -7.5], -90, -15, 20],
-    ['hell_magma', 'Magma Caverns', 'Basalt and magma floors with lava pools.', 'hell', [-23.5, -449.4, 8.5], 0, -15, 20],
-    ['hell_fungal', 'Fungal Grove', 'Glowing teal fungi, glow ferns, thick vines and fungal trees.', 'hell', [-135.5, -424.4, -103.5], 0, -15, 20]
+  day('hell', 147, 'The hell realm (poses probed outside the halls: open cavern ahead, a floor below, the biome at the column).', [
+    ['hell_layer0', 'Hell', 'Right under the barrier: a lava-lit cavern under a red haze.', 'hell', [-16.5, -637, 0.5], -90, -20, 24],
+    ['hell_layer1', 'The second layer', 'Every layer is a cavern pocket over an unbroken slab of hellrock, and deeper ones are more open.', 'hell', [-16.5, -729, 16.5], -90, -15, 20],
+    ['hell_layer4', 'Deep hell', 'Deeper layers pond more lava.', 'hell', [-16.5, -1021, 16.5], -90, -30, 20],
+    ['hell_ashlands', 'Ashlands', 'Ash over cinder soil, scorched walls, ember blooms and charred trees.', 'hell', [-16.5, -637, 0.5], 180, -25, 6],
+    ['hell_magma', 'Magma Caverns', 'Basalt and magma floors with lava pools.', 'hell', [-240.5, -725, 216.5], -90, -20, 20],
+    ['hell_fungal', 'Fungal Grove', 'Glowing teal fungi, glow ferns, thick vines and fungal trees.', 'hell', [-16.5, -729, 16.5], 180, -15, 6]
   ]),
   day('hell-ruins', 147, 'Hell\'s halls and the basalt ruins in their cores (default seed; sites from BasaltRuinPlacement.SiteOf, poses from basalt-ruins.json).', [
     ['hell_hall', 'A hell hall', 'In broad halls the caverns open far wider and longer than elsewhere; the basalt ruins stand in their cores.', 'hell', [146.5, -640, 500.5], -90, -15, 24],
