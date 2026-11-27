@@ -29,4 +29,15 @@ public sealed class StructureDefinition
 
     /// <summary>The layers, bottom first.</summary>
     public string[][]? Layers { get; set; }
+
+    /// <summary>Room only: the room set it belongs to (a layout joins rooms of one set).</summary>
+    public string? Set { get; set; }
+
+    /// <summary>Room only: its doors, each a cell on the wall line (never a corner) given as a side and an offset along
+    /// it from the west (north and south walls) or north (west and east walls) end.</summary>
+    public RoomDoorDefinition[]? Doors { get; set; }
+
+    /// <summary>Room only: <c>[[x, z], ...]</c>, the inner cells whose ceiling opens to a room above (its stairs climb
+    /// through them; a higher floor starts over the first), or omitted.</summary>
+    public int[][]? StairsUp { get; set; }
 }

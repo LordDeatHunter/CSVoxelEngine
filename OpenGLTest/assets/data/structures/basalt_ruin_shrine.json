@@ -1,0 +1,82 @@
+// A pillared basalt shrine of a hell ruin around a glowing magma floor cell, its chest by the south wall.
+{
+  "kind": "room",
+  "set": "basalt_ruin",
+  "weight": 1.5,
+  "palette": {
+    "b": "basalt",
+    "c": "cobbled_basalt",
+    "s": "scorched_hellrock",
+    "m": "magma_block",
+    "C": {"block": "ruin_chest_basalt", "facing": "south"}
+  },
+  "doors": [ { "side": "north", "offset": 4 }, { "side": "west", "offset": 4 }, { "side": "east", "offset": 4 } ],
+  "layers": [
+    [
+      "ccccccccc",
+      "cbsbsbsbc",
+      "csbsbsbsc",
+      "cbsbsbsbc",
+      "csbsmsbsc",
+      "cbsbsbsbc",
+      "csbsbsbsc",
+      "cbsbsbsbc",
+      "ccccccccc"
+    ],
+    [
+      "cbbbbcbbb",
+      "b.......b",
+      "b.b...b.b",
+      "b.......c",
+      "b.......b",
+      "c.......b",
+      "b.b...b.b",
+      "b...C...b",
+      "bbbcbbbbc"
+    ],
+    [
+      "cbbbbcbbb",
+      "b.......b",
+      "b.b...b.b",
+      "b.......c",
+      "b.......b",
+      "c.......b",
+      "b.b...b.b",
+      "b.......b",
+      "bbbcbbbbc"
+    ],
+    [
+      "cbbbbcbbb",
+      "b.......b",
+      "b.b...b.b",
+      "b.......c",
+      "b.......b",
+      "c.......b",
+      "b.b...b.b",
+      "b.......b",
+      "bbbcbbbbc"
+    ],
+    [
+      "cbbbbcbbb",
+      "b.......b",
+      "b.b...b.b",
+      "b.......c",
+      "b.......b",
+      "c.......b",
+      "b.b...b.b",
+      "b.......b",
+      "bbbcbbbbc"
+    ],
+    [
+      "bbbbbbbbb",
+      "bcbbbcbbb",
+      "bbcbbbcbb",
+      "bbbcbbbcb",
+      "bbbbcbbbb",
+      "bcbbbcbbb",
+      "bbcbbbcbb",
+      "bbbcbbbcb",
+      "bbbbbbbbb"
+    ]
+  ]
+}

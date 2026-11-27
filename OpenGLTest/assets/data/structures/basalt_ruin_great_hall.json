@@ -1,0 +1,94 @@
+// The great hall of a hell ruin: four pillars, magma lights in the floor, doors on every wall and a corner chest.
+{
+  "kind": "room",
+  "set": "basalt_ruin",
+  "weight": 1.0,
+  "palette": {
+    "b": "basalt",
+    "c": "cobbled_basalt",
+    "s": "scorched_hellrock",
+    "m": "magma_block",
+    "C": {"block": "ruin_chest_basalt", "facing": "south"}
+  },
+  "doors": [ { "side": "north", "offset": 5 }, { "side": "south", "offset": 5 }, { "side": "west", "offset": 5 }, { "side": "east", "offset": 5 }, { "side": "north", "offset": 2 }, { "side": "south", "offset": 8 } ],
+  "layers": [
+    [
+      "ccccccccccc",
+      "cbsbsbsbsbc",
+      "csbsbsbsmsc",
+      "cbsbsbsbsbc",
+      "csbsbsbsbsc",
+      "cbsbsmsbsbc",
+      "csbsbsbsbsc",
+      "cbsbsbsbsbc",
+      "csmsbsbsbsc",
+      "cbsbsbsbsbc",
+      "ccccccccccc"
+    ],
+    [
+      "cbbbbcbbbbc",
+      "bC........b",
+      "b.........b",
+      "b..b...b..b",
+      "b.........b",
+      "c.........c",
+      "b.........b",
+      "b..b...b..b",
+      "b.........b",
+      "b.........b",
+      "cbbbbcbbbbc"
+    ],
+    [
+      "cbbbbcbbbbc",
+      "b.........b",
+      "b.........b",
+      "b..b...b..b",
+      "b.........b",
+      "c.........c",
+      "b.........b",
+      "b..b...b..b",
+      "b.........b",
+      "b.........b",
+      "cbbbbcbbbbc"
+    ],
+    [
+      "cbbbbcbbbbc",
+      "b.........b",
+      "b.........b",
+      "b..b...b..b",
+      "b.........b",
+      "c.........c",
+      "b.........b",
+      "b..b...b..b",
+      "b.........b",
+      "b.........b",
+      "cbbbbcbbbbc"
+    ],
+    [
+      "cbbbbcbbbbc",
+      "b.........b",
+      "b.........b",
+      "b..b...b..b",
+      "b.........b",
+      "c.........c",
+      "b.........b",
+      "b..b...b..b",
+      "b.........b",
+      "b.........b",
+      "cbbbbcbbbbc"
+    ],
+    [
+      "bbbbbbbbbbb",
+      "bcbbbcbbbcb",
+      "bbcbbbcbbbb",
+      "bbbcbbbcbbb",
+      "bbbbcbbbcbb",
+      "bcbbbcbbbcb",
+      "bbcbbbcbbbb",
+      "bbbcbbbcbbb",
+      "bbbbcbbbcbb",
+      "bcbbbcbbbcb",
+      "bbbbbbbbbbb"
+    ]
+  ]
+}

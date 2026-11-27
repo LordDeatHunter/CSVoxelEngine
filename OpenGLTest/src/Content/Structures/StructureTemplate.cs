@@ -1,22 +1,6 @@
-using System;
 using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Content.Structures;
-
-/// <summary>What a template stands for: which placement stamps it.</summary>
-public enum StructureKind
-{
-    Surface,
-    Underground,
-    Hell,
-    Sky,
-
-    /// <summary>Dresses one floor room of a battle tower (BT-2); never a ruin.</summary>
-    TowerFloor,
-
-    /// <summary>Dresses a battle tower's roof around the altar cell (BT-2); never a ruin.</summary>
-    TowerAltar
-}
 
 /// <summary>
 /// One compiled structure template: a square footprint, a height and the four quarter turns of its cells, built once at load.
@@ -31,9 +15,10 @@ public sealed class StructureTemplate
     private readonly int[][] _turns;
 
     internal StructureTemplate(string name, StructureKind kind, bool satellite, float weight, int size, int height,
-        int groundLayer, Biome[]? biomes, int[] cells, bool[] facingCells)
+        int groundLayer, Biome[]? biomes, int[] cells, bool[] facingCells, RoomSpec? room = null)
     {
         Name = name;
+        Room = room;
         Kind = kind;
         Satellite = satellite;
         Weight = weight;
@@ -79,6 +64,9 @@ public sealed class StructureTemplate
 
     /// <summary>The surface biomes it may stand in, or null for every one.</summary>
     public Biome[]? Biomes { get; }
+
+    /// <summary>Its set, doors and stairs when it is a <see cref="StructureKind.Room"/>, else null.</summary>
+    public RoomSpec? Room { get; }
 
     /// <summary>The cell at (x, y, z) after <paramref name="turns"/> clockwise quarter turns: <see cref="StructureCell.None"/>
     /// or a packed <see cref="StructureCell"/>.</summary>

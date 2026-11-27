@@ -149,6 +149,21 @@ tower's rooms and roof (`TowerGenerator`, plans/BATTLE_TOWER.md), and the loader
 no satellite or waystone, at most a floor's or the altar's height, and an empty altar cell at the altar template's center;
 a `tower_bricks` cell is swapped for the site's palette brick.
 
+**Room sets.** A template of kind `room` is one room of a named `set`, never a ruin: layer 0 is its floor and its top layer its
+ceiling (at least 4 layers, `groundLayer` 0), `doors` lists its door cells as `{ "side", "offset" }` on the wall line (never a
+corner, at least one), and optional `stairsUp` lists `[x, z]` inner cells whose ceiling opens to a room above (its own steps
+climb through them). Every room of one set shares a height, so floors stack on one rhythm (`StructureLoader.ValidateRoomSets`);
+`RoomSpec` holds the set, doors and stairs for the four turns, and `StructureRegistry.RoomsOf(set)` lists a set.
+`RoomLayoutBuilder.Build(set, hash, RoomLayoutOptions)` (`WorldGen/Structures/Rooms/`) is the generic, pure layout any structure
+can reuse: one room centered on the origin, then again and again an open door picks a template and turn with a door on the
+facing wall, placed so the two doors share one wall cell, kept when it stays inside `MaxExtent` and overlaps no room of its floor
+(wall to wall is allowed). Rooms of different sizes leave gaps, so a layout is irregular, not a grid; a placed room's door that
+meets another room's facing door opens too (a loop), and a door with no partner stays wall. A higher floor starts with a room
+whose inside covers every stair hole cell of a stair room below and keeps only rooms standing wholly on rooms below; those
+holes are cut in its floor. `RoomLayout.CellAt` is the one cell rule (a shared layer is the upper room's floor where one stands,
+else the lower room's ceiling; a linked door opens the two cells over the floor). `RoomLayoutTests`. The `basalt_ruin` set
+(`structures/basalt_ruin_*.json`) builds the basalt ruins (see "Basalt ruins").
+
 **Waystone satellites (W-4).** A template with `"satellite": true` is a waystone site, never a ruin: `StructureLoader` refuses
 a satellite that does not hold exactly one waystone block (a lower half; every two-cell block in a template must stand whole, its
 upper half right above it) and a ruin that holds any, and `StructureRegistry.Of(kind)` lists ruins

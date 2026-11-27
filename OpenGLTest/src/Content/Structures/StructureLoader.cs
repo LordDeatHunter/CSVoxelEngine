@@ -19,6 +19,7 @@ internal static class StructureLoader
         if (Directory.Exists(folder))
             foreach (var (name, path) in ContentFiles.JsonFilesIn(folder))
                 templates.Add(Compile(name, ContentFiles.ReadJson<StructureDefinition>(path), path));
+        ValidateRoomSets(templates);
         StructureRegistry.Publish(templates);
     }
 
@@ -28,7 +29,7 @@ internal static class StructureLoader
         string Fail(string why) => $"Structure '{path}' {why}";
 
         if (!Enum.TryParse<StructureKind>(d.Kind, true, out var kind))
-            throw new InvalidOperationException(Fail($"has kind '{d.Kind}'; expected surface, underground, hell, sky, towerFloor or towerAltar."));
+            throw new InvalidOperationException(Fail($"has kind '{d.Kind}'; expected surface, underground, hell, sky, towerFloor, towerAltar or room."));
         var tower = kind is StructureKind.TowerFloor or StructureKind.TowerAltar;
         var weight = d.Weight ?? 1f;
         if (!float.IsFinite(weight) || weight <= 0f) throw new InvalidOperationException(Fail("needs a weight above 0."));
@@ -121,7 +122,70 @@ internal static class StructureLoader
                     throw new InvalidOperationException(Fail($"names unknown biome '{names[i]}'."));
         }
 
-        return new StructureTemplate(name, kind, satellite, weight, size, layers.Length, groundLayer, biomes, cells, facing);
+        RoomSpec? room = null;
+        if (kind == StructureKind.Room)
+        {
+            if (satellite || waystones != 0)
+                throw new InvalidOperationException(Fail("is a room holding a waystone or marked as a satellite; rooms are neither."));
+            room = CompileRoom(d, layers.Length, groundLayer, size, Fail);
+        }
+        else if (d.Set != null || d.Doors != null || d.StairsUp != null)
+            throw new InvalidOperationException(Fail("has a set, doors or stairsUp but is not a room (\"kind\": \"room\")."));
+
+        return new StructureTemplate(name, kind, satellite, weight, size, layers.Length, groundLayer, biomes, cells, facing, room);
+    }
+
+    // A room stands on its own floor (layer 0) under its own ceiling (its top layer), names its set, and opens at least one
+    // door on its wall line: never a corner, never two doors in one cell; its stair cell is an inner cell
+    private static RoomSpec CompileRoom(StructureDefinition d, int height, int groundLayer, int size, Func<string, string> fail)
+    {
+        if (string.IsNullOrWhiteSpace(d.Set)) throw new InvalidOperationException(fail("is a room without a set."));
+        if (groundLayer != 0)
+            throw new InvalidOperationException(fail($"is a room with groundLayer {groundLayer}; expected 0 (layer 0 is its floor)."));
+        if (height < 4)
+            throw new InvalidOperationException(fail($"is a room {height} layers tall; expected at least 4 (floor, a two-high door, ceiling)."));
+        if (size < 3) throw new InvalidOperationException(fail($"is a room {size} wide; expected at least 3."));
+        if (d.Doors is not { Length: > 0 } doors) throw new InvalidOperationException(fail("is a room without doors."));
+
+        var cells = new List<(int X, int Z)>();
+        foreach (var door in doors)
+        {
+            if (door.Offset <= 0 || door.Offset >= size - 1)
+                throw new InvalidOperationException(fail($"has a door at offset {door.Offset}; expected 1..{size - 2} (never a corner)."));
+            (int X, int Z) cell = door.Side?.ToLowerInvariant() switch
+            {
+                "north" => (door.Offset, 0),
+                "south" => (door.Offset, size - 1),
+                "west" => (0, door.Offset),
+                "east" => (size - 1, door.Offset),
+                _ => throw new InvalidOperationException(fail($"has a door on side '{door.Side}'; expected north, south, west or east."))
+            };
+            if (cells.Contains(cell)) throw new InvalidOperationException(fail($"has two doors in cell {cell}."));
+            cells.Add(cell);
+        }
+
+        var stairs = new List<(int X, int Z)>();
+        foreach (var stair in d.StairsUp ?? [])
+        {
+            if (stair is not [var sx, var sz] || sx <= 0 || sx >= size - 1 || sz <= 0 || sz >= size - 1)
+                throw new InvalidOperationException(fail($"has a stairsUp cell outside its inner cells; expected [x, z] with each 1..{size - 2}."));
+            stairs.Add((sx, sz));
+        }
+        return new RoomSpec(d.Set, size, cells, stairs);
+    }
+
+    // Every room of one set shares a height, so a layout's floors stack on one rhythm
+    private static void ValidateRoomSets(List<StructureTemplate> templates)
+    {
+        var heights = new Dictionary<string, StructureTemplate>();
+        foreach (var t in templates)
+        {
+            if (t.Room is not { } room) continue;
+            if (!heights.TryGetValue(room.Set, out var first)) heights[room.Set] = t;
+            else if (first.Height != t.Height)
+                throw new InvalidOperationException(
+                    $"Structure '{t.Name}' is a room {t.Height} layers tall in set '{room.Set}', whose room '{first.Name}' is {first.Height}; a set shares one height.");
+        }
     }
 
     // A tower dressing (towerFloor, towerAltar) is centered on the tower's axis and stands on a slab: no satellite flag,

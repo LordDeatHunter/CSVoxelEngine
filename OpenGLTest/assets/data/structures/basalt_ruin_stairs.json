@@ -1,0 +1,83 @@
+// A stair room of a hell ruin: a two-wide flight climbs east along the south wall through a hole in the ceiling to the floor above (stairsUp).
+{
+  "kind": "room",
+  "set": "basalt_ruin",
+  "weight": 1.5,
+  "palette": {
+    "b": "basalt",
+    "c": "cobbled_basalt",
+    "s": "scorched_hellrock",
+    "m": "magma_block",
+    "C": {"block": "ruin_chest_basalt", "facing": "south"}
+  },
+  "doors": [ { "side": "north", "offset": 4 }, { "side": "west", "offset": 3 } ],
+  "stairsUp": [ [3, 6], [4, 6], [5, 6], [3, 7], [4, 7], [5, 7] ],
+  "layers": [
+    [
+      "ccccccccc",
+      "cmsbsbsbc",
+      "csbsbsbsc",
+      "cbsbsbsbc",
+      "csbsbsbsc",
+      "cbsbsbsbc",
+      "csbsbsbsc",
+      "cbsbsbsbc",
+      "ccccccccc"
+    ],
+    [
+      "cbbbbcbbb",
+      "b.......b",
+      "b.......b",
+      "b.......c",
+      "b.......b",
+      "c.......b",
+      "b.cccc..b",
+      "b.cccc..b",
+      "bbbcbbbbc"
+    ],
+    [
+      "cbbbbcbbb",
+      "b.......b",
+      "b.......b",
+      "b.......c",
+      "b.......b",
+      "c.......b",
+      "b..ccc..b",
+      "b..ccc..b",
+      "bbbcbbbbc"
+    ],
+    [
+      "cbbbbcbbb",
+      "b.......b",
+      "b.......b",
+      "b.......c",
+      "b.......b",
+      "c.......b",
+      "b...cc..b",
+      "b...cc..b",
+      "bbbcbbbbc"
+    ],
+    [
+      "cbbbbcbbb",
+      "b.......b",
+      "b.......b",
+      "b.......c",
+      "b.......b",
+      "c.......b",
+      "b....c..b",
+      "b....c..b",
+      "bbbcbbbbc"
+    ],
+    [
+      "bbbbbbbbb",
+      "bcbbbcbbb",
+      "bbcbbbcbb",
+      "bbbcbbbcb",
+      "bbbbcbbbb",
+      "bcbbbcbbb",
+      "bbcbbbcbb",
+      "bbbcbbbcb",
+      "bbbbbbbbb"
+    ]
+  ]
+}

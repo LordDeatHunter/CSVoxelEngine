@@ -590,6 +590,13 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         StructureLocator.cs    # /locate: the nearest tower (TowerLocateRings), volcano (VolcanoLocateRings) or den from worldgen,
                                #   exact by roll distance, and the landing beside it; main thread, never on a client
         StructureStamper.cs    # writes a template part inside one chunk, clipped at its border and to a y window
+        Rooms/                 # the generic room layout (see "Room sets"), namespace VoxelEngine.WorldGen.Structures.Rooms
+          PlacedRoom.cs        # one room of a layout: template, turn, west-north corner, floor; Covers, Overlaps
+          RoomLayout.cs        # the joined rooms of one set on 1+ floors; CellAt (doors opened, stair holes cut), RoomAt
+          RoomLayoutBuilder.cs # grows a layout from a set, a hash and options: rooms attached door to door, loops,
+                               #   higher floors over stair rooms; pure
+          RoomLayoutOptions.cs # floors, max rooms per floor, extent, attempts
+          RoomLink.cs          # an opened door: the two rooms and the shared wall cell
         WaystonePlacement.cs   # a waystone satellite a short walk from a placed ruin, by the ruin's realm rule
         TowerPlacement.cs      # the battle towers (plans/BATTLE_TOWER.md): 1536-block hashed cells (salt 0x5E7F), the cached
                                #   site verdict, the band, the per-chunk stamp, TryGetSite/TryFindAt/Meets/TopReaching

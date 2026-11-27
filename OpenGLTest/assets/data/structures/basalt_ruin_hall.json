@@ -1,0 +1,70 @@
+// A basalt hall of a hell ruin: a door on every wall and a charred chest against the north wall.
+{
+  "kind": "room",
+  "set": "basalt_ruin",
+  "weight": 2.0,
+  "palette": {
+    "b": "basalt",
+    "c": "cobbled_basalt",
+    "s": "scorched_hellrock",
+    "m": "magma_block",
+    "C": {"block": "ruin_chest_basalt", "facing": "south"}
+  },
+  "doors": [ { "side": "north", "offset": 3 }, { "side": "south", "offset": 3 }, { "side": "west", "offset": 3 }, { "side": "east", "offset": 3 } ],
+  "layers": [
+    [
+      "ccccccc",
+      "cbsbsbc",
+      "csbsbsc",
+      "cbsbsbc",
+      "csbsbsc",
+      "cbsbsbc",
+      "ccccccc"
+    ],
+    [
+      "cbbbbcb",
+      "b....Cc",
+      "b.....b",
+      "b.....b",
+      "b.....b",
+      "c.....b",
+      "bcbbbbc"
+    ],
+    [
+      "cbbbbcb",
+      "b.....c",
+      "b.....b",
+      "b.....b",
+      "b.....b",
+      "c.....b",
+      "bcbbbbc"
+    ],
+    [
+      "cbbbbcb",
+      "b.....c",
+      "b.....b",
+      "b.....b",
+      "b.....b",
+      "c.....b",
+      "bcbbbbc"
+    ],
+    [
+      "cbbbbcb",
+      "b.....c",
+      "b.....b",
+      "b.....b",
+      "b.....b",
+      "c.....b",
+      "bcbbbbc"
+    ],
+    [
+      "bbbbbbb",
+      "bcbbbcb",
+      "bbcbbbb",
+      "bbbcbbb",
+      "bbbbcbb",
+      "bcbbbcb",
+      "bbbbbbb"
+    ]
+  ]
+}

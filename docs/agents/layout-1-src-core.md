@@ -319,6 +319,7 @@ OpenGLTest/
         QuestDefinition.cs     # JSON shape of assets/data/quests/<id>.json, one quest (its id is the file name)
         QuestLabelDefinition.cs # JSON shape of assets/data/quests/labels/<name>.json, one free text in the quest book
         QuestRequirementDefinition.cs # JSON shape of one quest requirement
+        RoomDoorDefinition.cs  # JSON shape of one room template door (side, offset)
         TagDefinition.cs       # JSON shape of assets/data/tags/<name>.json
         TreeSpeciesDefinition.cs # JSON DTO of assets/data/trees/<species>.json
       Loot/                    # compiled loot tables, loot context, wood loot bands
@@ -403,10 +404,16 @@ OpenGLTest/
         StatusEffectRegistry.cs # every effect by name and id, KnownMask, published once by ContentRegistry.Load
       Structures/              # structure templates (see "Structure templates and ruins")
         StructureCell.cs       # the packed template/tower cell: block id bits 0-15, state 16-23, None (-1) writes nothing
+        RoomDoor.cs            # one door of a room template: its wall cell and RoomSide
+        RoomSide.cs            # North / South / West / East: the wall of a room footprint a door lies on
+        RoomSpec.cs            # a room template's set, doors and stair hole cells, precomputed for its four turns
+        StructureKind.cs       # Surface / Underground / Hell / Sky / TowerFloor / TowerAltar / Room: which placement uses it
         StructureLoader.cs     # data/structures/*.json -> templates; a two-cell block stands whole, a satellite holds
-                               #   exactly one waystone, a ruin none
-        StructureRegistry.cs   # templates by kind and role: Of (ruins), SatellitesOf (waystones), TryPick(..., satellite)
-        StructureTemplate.cs   # one compiled template: kind, Satellite, weight, size, height, ground layer, four turns
+                               #   exactly one waystone, a ruin none; a room's doors, stairs and set height (CompileRoom)
+        StructureRegistry.cs   # templates by kind and role: Of (ruins), SatellitesOf (waystones), TryPick(..., satellite),
+                               #   RoomsOf(set)
+        StructureTemplate.cs   # one compiled template: kind, Satellite, weight, size, height, ground layer, four turns,
+                               #   its RoomSpec when a room
       Stations/                # GL-free render constants of the kiln, quern and casting passes, molten materials
         KilnRenderer.cs, QuernRenderer.cs,
           CastingRenderer.cs   # GL-free placement/animation

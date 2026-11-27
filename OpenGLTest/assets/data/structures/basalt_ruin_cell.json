@@ -1,0 +1,58 @@
+// A cramped basalt cell of a hell ruin (room set basalt_ruin, joined to its neighbors through its doors by RoomLayoutBuilder).
+{
+  "kind": "room",
+  "set": "basalt_ruin",
+  "weight": 1.0,
+  "palette": {
+    "b": "basalt",
+    "c": "cobbled_basalt",
+    "s": "scorched_hellrock",
+    "m": "magma_block",
+    "C": {"block": "ruin_chest_basalt", "facing": "south"}
+  },
+  "doors": [ { "side": "north", "offset": 2 }, { "side": "south", "offset": 2 } ],
+  "layers": [
+    [
+      "ccccc",
+      "cbsbc",
+      "csbsc",
+      "cbsbc",
+      "ccccc"
+    ],
+    [
+      "cbbbb",
+      "b...b",
+      "b...b",
+      "b...b",
+      "bbbbc"
+    ],
+    [
+      "cbbbb",
+      "b...b",
+      "b...b",
+      "b...b",
+      "bbbbc"
+    ],
+    [
+      "cbbbb",
+      "b...b",
+      "b...b",
+      "b...b",
+      "bbbbc"
+    ],
+    [
+      "cbbbb",
+      "b...b",
+      "b...b",
+      "b...b",
+      "bbbbc"
+    ],
+    [
+      "bbbbb",
+      "bcbbb",
+      "bbcbb",
+      "bbbcb",
+      "bbbbb"
+    ]
+  ]
+}

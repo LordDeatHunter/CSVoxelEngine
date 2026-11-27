@@ -18,6 +18,7 @@ public static class StructureRegistry
     private static StructureTemplate[] _all = [];
     private static StructureTemplate[][] _ruins = EmptyByKind();
     private static StructureTemplate[][] _satellites = EmptyByKind();
+    private static Dictionary<string, StructureTemplate[]> _rooms = [];
 
     /// <summary>Every template, ruins and satellites, in file-name order.</summary>
     public static IReadOnlyList<StructureTemplate> All => _all;
@@ -27,6 +28,10 @@ public static class StructureRegistry
 
     /// <summary>The waystone satellite templates of one kind, in file-name order.</summary>
     public static IReadOnlyList<StructureTemplate> SatellitesOf(StructureKind kind) => _satellites[(int)kind];
+
+    /// <summary>The room templates of one set (<see cref="RoomSpec.Set"/>), in file-name order; empty for an unknown set.</summary>
+    public static IReadOnlyList<StructureTemplate> RoomsOf(string set) =>
+        _rooms.TryGetValue(set, out var rooms) ? rooms : [];
 
     /// <summary>Picks a template of the kind and role (and, for surface, the biome) from a unit roll by weight: a ruin, or
     /// with <paramref name="satellite"/> a waystone satellite. False when none qualifies.</summary>
@@ -58,6 +63,7 @@ public static class StructureRegistry
         _all = templates.ToArray();
         _ruins = ByKind(satellite: false);
         _satellites = ByKind(satellite: true);
+        _rooms = _all.Where(t => t.Room != null).GroupBy(t => t.Room!.Set).ToDictionary(g => g.Key, g => g.ToArray());
     }
 
     private static StructureTemplate[][] EmptyByKind() =>
