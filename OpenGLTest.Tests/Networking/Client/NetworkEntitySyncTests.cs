@@ -56,6 +56,39 @@ public sealed class NetworkEntitySyncTests : IDisposable
     }
 
     [Fact]
+    public void AThrowTheServerRefusesLeavesTheThrowersScreen()
+    {
+        _world = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        var javelin = ContentRegistry.RequireItem("javelin").Id;
+        _world.Inventory.Add(javelin, 3);
+        if (_world.Inventory.IdAt(0) != javelin) _world.Inventory.EquipStackable(0, javelin);
+        _world.Inventory.Select(0);
+        // The session tags the cosmetic copy with the sequence id its intent went out under
+        var seq = 0;
+        _world.IntentRaised = intent =>
+        {
+            if (intent.Kind != NetIntentKind.Throw) return;
+            seq = 7;
+            _world.Throws.TagNewestThrow(seq);
+        };
+
+        Assert.True(_world.Throws.TryBeginThrowCharge());
+        _world.Throws.UpdateThrowCharge(PlayerConfig.ThrowChargeSeconds);
+        Assert.True(_world.Throws.ReleaseThrow());
+        Assert.Equal(7, seq);
+        _world.Throws.RefreshProjectiles();
+        Assert.Single(_world.Projectiles);
+
+        // Another intent's refusal leaves it flying; its own takes it out of the air
+        _world.Throws.DropRefusedThrow(seq + 1);
+        _world.Throws.RefreshProjectiles();
+        Assert.Single(_world.Projectiles);
+        _world.Throws.DropRefusedThrow(seq);
+        _world.Throws.RefreshProjectiles();
+        Assert.Empty(_world.Projectiles);
+    }
+
+    [Fact]
     public void RemoteLanternSnapshotsKeepTheirLightAndSoundEachNewSwingOnce()
     {
         // A headless world's sound queue observes the mirror's actual positional dispatch without an audio device.

@@ -3,7 +3,6 @@ using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Spells;
-using VoxelEngine.Networking.Client;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 

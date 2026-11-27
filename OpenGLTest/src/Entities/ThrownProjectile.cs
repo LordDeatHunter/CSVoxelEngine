@@ -21,6 +21,10 @@ public sealed class ThrownProjectile
     /// singleplayer throw): the server sends it with the projectile so the thrower's client, which draws its own copy,
     /// skips the server's.</summary>
     public int ThrowerId { get; init; }
+
+    /// <summary>On a connected client, the sequence id of the <c>Throw</c> intent a cosmetic copy predicted (0 elsewhere):
+    /// a refusal of that intent takes the copy out of the air.</summary>
+    public int IntentSeq { get; set; }
     public Vector3 Position { get; private set; }
     /// <summary>Where the projectile was launched from: a mob it hits is shoved away from here.</summary>
     public Vector3 Origin { get; }

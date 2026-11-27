@@ -802,7 +802,8 @@ mirrored falling cube still blocks the client's placement prediction (`OverlapsA
 **Projectiles** (`NetEntityKind.Projectile`: every entry of `World.Projectiles`, the server's draw list of mobs' missiles,
 players' throws and the Skeleton King's shrapnel, with its item, velocity and thrower's player id, `ThrownProjectile.ThrowerId`,
 0 for a mob's) become client mirrors too (`ClientMirror.ApplyNetworkProjectiles`, reconciled by id, `MirrorSetState`; a
-client skips its own throws, which it already draws as a cosmetic copy), flown on along their velocity between snapshots
+client skips its own throws, which it already draws as a cosmetic copy, tagged with its `Throw` intent's sequence id
+(`ThrowAction.TagNewestThrow`) so a refusal takes it out of the air, `DropRefusedThrow`), flown on along their velocity between snapshots
 (`AdvanceProjectiles`, never hitting anything: the server bills the hits) and drawn with the client's own throws
 (`ThrowAction.RefreshProjectiles`); `NetworkEntitySyncTests` and
 `GameServerTests.AThrowReachesTheOtherClientsEntityListTaggedWithItsThrower` hold it.
@@ -943,8 +944,7 @@ face other than the one the client predicted (any face of the hit cell turned to
 accepted) and is then corrected; a correction covers the 3x3x3 cells around the named cell, so a
 prediction outside it waits for the journal; a felled tree's fall is run by each client from the server's
 `TreeFelled` frame, so it can come to rest a little differently than on the server (the loot drops where the
-server's landed); a client's own throw is drawn from its
-cosmetic copy, not the server's, so a throw the server refuses still flies on that client; the primed TNT and falling-block mirrors update at the entity
+server's landed); the primed TNT and falling-block mirrors update at the entity
 cadence without interpolation (a falling cube steps at 10 Hz; only the TNT flash animates
 locally) and never physically shove the client's player (`Camera.PushOutOf` runs only in the full
 `Update`); station mirrors update at the entity cadence (10 Hz); a name is only a claim (whoever connects under a

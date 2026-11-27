@@ -275,6 +275,20 @@ internal sealed class ThrowAction
         return true;
     }
 
+    /// <summary>Tags the newest cosmetic throw with the sequence id of the <c>Throw</c> intent it predicted, so a refusal
+    /// can find it (<see cref="DropRefusedThrow"/>). A connected client only.</summary>
+    internal void TagNewestThrow(int seq)
+    {
+        if (_clientMode && _thrown.Count > 0) _thrown[^1].IntentSeq = seq;
+    }
+
+    /// <summary>Takes the cosmetic throw that predicted intent <paramref name="seq"/> out of the air: the server refused
+    /// it, so no throw of it exists anywhere (the inventory snaps back with the server's answer).</summary>
+    internal void DropRefusedThrow(int seq)
+    {
+        if (seq != 0) _thrown.RemoveAll(projectile => projectile.IntentSeq == seq);
+    }
+
     /// <summary>
     /// Flies every thrown item: one that hits a mob deals its damage and shoves it away from where
     /// it was thrown from, one that comes to rest becomes a drop. A client's throws are cosmetic

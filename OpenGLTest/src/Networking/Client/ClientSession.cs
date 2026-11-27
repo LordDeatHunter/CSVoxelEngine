@@ -365,6 +365,8 @@ internal sealed class ClientSession
                     clientLodStreamer?.MarkEditedColumn(change.X, change.Z);
                 if (Waystones.NoteResult(seq, accepted) && !accepted)
                     w.Toast.Show(WaystoneText.TripRefused);
+                if (!accepted)
+                    w.Throws.DropRefusedThrow(seq);
                 if (!accepted && diagnostics.DebugEnabled)
                     Log.WriteLine($"Multiplayer: the server refused intent #{seq}");
                 break;
@@ -732,6 +734,9 @@ internal sealed class ClientSession
         // A waystone trip lands with a correction later; the session watches for it
         if (intent.Kind == NetIntentKind.Waystone)
             Waystones.NoteTripSent(seq, (intent.X, intent.Y, intent.Z));
+        // The throw's cosmetic copy, launched just before this intent was raised, goes if the server refuses it
+        if (intent.Kind == NetIntentKind.Throw)
+            ActiveWorld?.Throws.TagNewestThrow(seq);
     }
 
     /// <summary>
