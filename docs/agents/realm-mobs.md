@@ -361,13 +361,14 @@ MCP plugin (no generator, the skin embedded; `USER_TODO.md`).
   `spider_broodmother`, `MobPasses`' rig list), plus `NetEntityKind.Spider` 64 and `SpiderBroodmother` 65 (protocol
   39; since protocol 48 the attack count names bite and web shot by its remainder of 2): the item field packs the
   held face above the tier byte (`CrawlerMob.PackStance`, 0 = airborne) and the yaw is
-  the heading's angle on that face, which `ClientMirror` hands to `CrawlerMob.MirrorSurface`. DevStudio's ENTITIES tab
+  the heading's angle on that face, which `ClientMirror` hands to `CrawlerMob.MirrorSurface`; a crawler that lets go
+  (`SurfaceCrawler.Detach`) lays its heading flat (a climb up a wall turns to face that wall), so a falling one's yaw
+  alone names its heading on a mirror too. DevStudio's ENTITIES tab
   shows both with the legs walking on the spot (no world: the ground slides back under the body). Tests: `SpiderTests`.
   `visual-examples/spiders.json` (`VOXEL_TIME=147`) films a surface chase, a climb up a pillar and both kinds in a cave.
 - Known gaps: the web shot replays the `bite` clip and is drawn as a spider silk sprite (no clip or sprite of its own
   yet); webs, like every mob missile, are not sent to clients; the pathfinder's room check for the broodmother's
-  1.5-block body is only the cell in front of the face, so she may plan through a gap she cannot pass; a mirror's
-  falling spider has no heading on the wire beyond its yaw; the healthbar sits above the body
+  1.5-block body is only the cell in front of the face, so she may plan through a gap she cannot pass; the healthbar sits above the body
   in world up, so under a ceiling it is inside the rock; the legs do not
   avoid each other; silk has no use yet; the numbers are first guesses.
 

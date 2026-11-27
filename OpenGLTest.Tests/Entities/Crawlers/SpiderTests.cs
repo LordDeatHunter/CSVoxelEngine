@@ -259,6 +259,25 @@ public sealed class SpiderTests
     }
 
     [Fact]
+    public void AFallingSpidersYawAloneFacesItsMirrorTheServersWay()
+    {
+        // Climbing straight up a wall, then knocked off it: the loose body's heading lies flat, facing the wall
+        var server = new SurfaceCrawler();
+        server.Mirror(Vector3.UnitX, Vector3.UnitY);
+        server.Detach();
+        Assert.False(server.Attached);
+        Assert.Equal(0f, server.Heading.Y, 4);
+        Assert.Equal(-Vector3.UnitX, server.Heading);
+
+        // A falling crawler's wire entry is its yaw on the airborne frame: the mirror rebuilds the same heading
+        var yaw = CrawlFrame.AngleOf(server.Up, server.Heading);
+        var mirror = new SurfaceCrawler();
+        mirror.Mirror(CrawlFrame.NormalOf(CrawlFrame.Airborne), CrawlFrame.HeadingOf(Vector3.UnitY, yaw));
+        Assert.True(Vector3.Distance(server.Heading, mirror.Heading) < 1e-4f,
+            $"server faces {server.Heading}, mirror {mirror.Heading}");
+    }
+
+    [Fact]
     public void SpidersTakeAShareOfEveryCaveAndLeaveTheRestToItsOwnKind()
     {
         foreach (var biome in Enum.GetValues<CaveBiome>())

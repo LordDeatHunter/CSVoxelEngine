@@ -43,9 +43,12 @@ public sealed class SurfaceCrawler
     /// <summary>The up of the body: the held face's normal, or the world's while it falls.</summary>
     public Vector3 Up => Attached ? Normal : Vector3.UnitY;
 
-    /// <summary>Lets go of the surface: the crawler falls from the next step on.</summary>
+    /// <summary>Lets go of the surface: the crawler falls from the next step on. Its heading is laid flat (a climb up
+    /// a wall turns to face that wall), since a loose body stands upright: its yaw alone then names it, so a client's
+    /// mirror, which gets only the yaw for a falling crawler, faces it exactly the same way.</summary>
     public void Detach()
     {
+        if (Attached) Heading = Flattened(Heading, Vector3.UnitY, -Normal);
         Attached = false;
         _commit = 0f;
         _wrapGrace = 0f;
