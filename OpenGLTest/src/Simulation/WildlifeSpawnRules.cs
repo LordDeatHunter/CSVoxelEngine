@@ -11,15 +11,18 @@ namespace VoxelEngine.Simulation;
 /// such as the jungle's damp air). A <see cref="Highland"/> species also roams a mountain column (one at or above the
 /// height where a biome's own cover gives way to bare rock and snow); every other one keeps to the lowland its biome
 /// actually shows, so a jungle's centipede never turns up on a bare peak that only the dithered climate calls jungle.
+/// A species keeps its hours (<see cref="WildlifeSpecies.HoursOf"/>: the critters' day or night).
 /// </summary>
 public readonly record struct WildlifeSpawnRule(WildlifeKind Kind, float Weight, Biome[] Biomes,
     bool NearWater = false, Biome[]? AnywhereBiomes = null, bool Highland = false)
 {
     /// <summary>Whether the species spawns on a column of <paramref name="biome"/> that has surface water
-    /// nearby or not (<paramref name="nearWater"/>) and is a mountain column or not (<paramref name="highland"/>).</summary>
-    public bool LivesIn(Biome biome, bool nearWater, bool highland = false) =>
+    /// nearby or not (<paramref name="nearWater"/>) and is a mountain column or not (<paramref name="highland"/>), at a
+    /// time whose night factor is <paramref name="night"/> (<c>DayCycle.NightFactor</c>).</summary>
+    public bool LivesIn(Biome biome, bool nearWater, bool highland = false, float night = 0f) =>
         Array.IndexOf(Biomes, biome) >= 0
         && (!highland || Highland)
+        && CritterHoursRule.Admits(WildlifeSpecies.HoursOf(Kind), night)
         && (nearWater || !NearWater || (AnywhereBiomes != null && Array.IndexOf(AnywhereBiomes, biome) >= 0));
 }
 
@@ -62,6 +65,13 @@ public static class WildlifeSpawnRules
         new(WildlifeKind.VenomSpitter, WildlifeConfig.SpitterSpawnWeight, [Biome.Jungle]),
         new(WildlifeKind.Scorchback, WildlifeConfig.ScorchbackSpawnWeight, [Biome.Charred]),
         new(WildlifeKind.FireSalamander, WildlifeConfig.SalamanderSpawnWeight, [Biome.Charred]),
+        new(WildlifeKind.Firefly, WildlifeConfig.FireflySpawnWeight,
+            [Biome.Forest, Biome.Taiga, Biome.Jungle, Biome.Savanna, Biome.Steppe]),
+        new(WildlifeKind.Butterfly, WildlifeConfig.ButterflySpawnWeight,
+            [Biome.Forest, Biome.Steppe, Biome.Savanna, Biome.Jungle]),
+        new(WildlifeKind.Beetle, WildlifeConfig.BeetleSpawnWeight, [Biome.Desert, Biome.Savanna, Biome.Forest]),
+        new(WildlifeKind.Frog, WildlifeConfig.FrogSpawnWeight, [Biome.Forest, Biome.Taiga, Biome.Savanna, Biome.Jungle],
+            NearWater: true, AnywhereBiomes: [Biome.Jungle]),
     ];
 
     /// <summary>Whether a column whose ground is at <paramref name="groundY"/> is a mountain one: at or above the
@@ -107,22 +117,23 @@ public static class WildlifeSpawnRules
     /// The rule of the species a spawn on a column of <paramref name="biome"/> becomes for
     /// <paramref name="roll"/> (uniform in [0, 1)), surface water being near it or not
     /// (<paramref name="nearWater"/>) and the column being a mountain one or not (<paramref name="highland"/>,
-    /// <see cref="IsHighland"/>): one of the species living there that <paramref name="available"/> holds
-    /// (its content is registered), each as likely as its weight among them. Null when none lives there.
+    /// <see cref="IsHighland"/>) at the night factor <paramref name="night"/>: one of the species living there then
+    /// that <paramref name="available"/> holds (its content is registered), each as likely as its weight among them.
+    /// Null when none lives there.
     /// </summary>
     public static WildlifeSpawnRule? Pick(Biome biome, bool nearWater, float roll, Func<WildlifeKind, bool> available,
-        bool highland = false)
+        bool highland = false, float night = 0f)
     {
         var total = 0f;
         foreach (var rule in All)
-            if (rule.LivesIn(biome, nearWater, highland) && available(rule.Kind)) total += rule.Weight;
+            if (rule.LivesIn(biome, nearWater, highland, night) && available(rule.Kind)) total += rule.Weight;
         if (total <= 0f) return null;
 
         var at = roll * total;
         WildlifeSpawnRule? last = null;
         foreach (var rule in All)
         {
-            if (!rule.LivesIn(biome, nearWater, highland) || !available(rule.Kind)) continue;
+            if (!rule.LivesIn(biome, nearWater, highland, night) || !available(rule.Kind)) continue;
             last = rule;
             if (at < rule.Weight) return rule;
             at -= rule.Weight;

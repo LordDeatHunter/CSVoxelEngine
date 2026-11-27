@@ -178,8 +178,9 @@ public sealed class WildlifeTests
             WildlifeSpecies.ValidateContent(type);
             var animal = Assert.IsAssignableFrom<Animal>(WildlifeSpecies.Create(type, Vector3.Zero, spawnIn: false));
             Assert.Equal(type.Name, WildlifeSpecies.NameOf(animal.Kind));
-            Assert.Equal(WildlifeSpecies.HeightOf(type.Name), animal.BodyHeight);
-            Assert.Equal(WildlifeSpecies.HalfExtentOf(type.Name), animal.BodyHalfWidth);
+            // A critter's model scale is divided out of its body, so allow the float rounding of that round trip
+            Assert.Equal(WildlifeSpecies.HeightOf(type.Name), animal.BodyHeight, 5);
+            Assert.Equal(WildlifeSpecies.HalfExtentOf(type.Name), animal.BodyHalfWidth, 5);
             // Every counted action clip it can start exists in its model, so a mirror can always replay it
             for (var count = 0; count < 6; count++)
                 Assert.True(animal.Animation.HasClip(animal.AttackClipFor(count)), $"{type.Name} lacks {animal.AttackClipFor(count)}");
@@ -436,6 +437,8 @@ public sealed class WildlifeTests
     [Theory]
     [InlineData(Crow.EntityName)]
     [InlineData(Dragonfly.EntityName)]
+    [InlineData(Firefly.EntityName)]
+    [InlineData(Butterfly.EntityName)]
     public void AFlyersMirrorTakesItsPostureFromTheServer(string name)
     {
         var type = EntityRegistry.Require(name);

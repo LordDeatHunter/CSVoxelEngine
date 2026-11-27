@@ -375,7 +375,6 @@ single-arc player.
   The goblin is the first articulated rig (nested Blockbench groups, keyframe clips, layered
   `EntityAnimator`), and DevStudio previews every clip. Still open: the slime is one
   baked mesh with a procedural squash, **no death animation**, and no hurt pose beyond the flash.
-- [ ] **`V-11` · Ambient critter particles (fireflies, insects)** — P2, S.
 - [ ] **`V-12` · Spell & ability VFX** — P3, L. Projectiles, cast gestures, impact, wards; for
   `P-14` (`MAGIC.md` `MG-10`), `P-18`.
 - [ ] **`V-13` · Machine & station animation** — P3, M.

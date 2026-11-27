@@ -288,8 +288,13 @@ eye is in: the realm layer reach (`LocalWeather.Reach`: none above the cloud sla
 hell) and the eased outdoor share from the voxel sky light at the eye, so a cave or a roofed room keeps the plain air
 (and a cave biome's own fog wins underground, the mist gated by `1 - cave.Strength`). The palette shift lands before
 `LayerClimate.Apply` and `CaveClimate.Apply`, the fog range through `EyeAtmosphere.FogNear`/`FogFar` before the cave and
-hell lerps. `SurfaceAtmosphereTests`; `visual-examples/biome-atmosphere.json` (`VOXEL_TIME=147`, each biome under a
-forced clear sky).
+hell lerps. Each biome also drifts **motes** about the eye (`SurfaceClimate.Motes`, `AmbientEffects.UpdateSurfaceMotes`
+on the cave motes' emitter and the campfire `FireParticleSystem`): pollen over the meadows and woods and dust over the
+dry lands by day, ash over the Charred province at any hour (`FireParticleKind.Pollen`/`Dust`/`Ash`, tuning
+`ParticleConfig.SurfaceMote*`, `Pollen/Dust/AshPerSecond`), carried on the wind and only in the open air over their
+column's terrain, none while the eye is in a cave biome; cosmetic, singleplayer and a client from its mirrored biome.
+`SurfaceAtmosphereTests`; `visual-examples/biome-atmosphere.json` (`VOXEL_TIME=147`, each biome under a forced clear
+sky).
 
 **Mist.** The near-player mist is one full-screen pass (`MistRenderer`, `mist-fragment.glsl`, GL-free twin
 `Mist.Amount`; keep them in step) drawn by `ScreenPasses.RenderMist` after the entity pass and the underwater rays and

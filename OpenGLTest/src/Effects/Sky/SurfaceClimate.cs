@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.Particles;
 using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Effects.Sky;
@@ -54,6 +55,17 @@ public static class SurfaceClimate
     {
         Zenith = SurfaceAtmosphere.TowardHue(palette.Zenith, a.SkyHue, a.ZenithMix),
         Horizon = SurfaceAtmosphere.TowardHue(palette.Horizon, a.SkyHue, a.HorizonMix),
+    };
+
+    /// <summary>Which mote drifts around an eye over <paramref name="biome"/> and how many a second, by day
+    /// (<paramref name="day"/>) or not: pollen over the meadows and woods and dust over the dry lands by day, ash over
+    /// the Charred province at any hour; none elsewhere.</summary>
+    public static (FireParticleKind? Kind, float PerSecond) Motes(Biome biome, bool day) => biome switch
+    {
+        Biome.Forest or Biome.Steppe or Biome.Jungle when day => (FireParticleKind.Pollen, ParticleConfig.PollenPerSecond),
+        Biome.Desert or Biome.Savanna when day => (FireParticleKind.Dust, ParticleConfig.DustPerSecond),
+        Biome.Charred => (FireParticleKind.Ash, ParticleConfig.AshPerSecond),
+        _ => (null, 0f),
     };
 
     /// <summary>The mist density at the eye: the atmosphere's, thickened by its twilight boost as the sun crosses the

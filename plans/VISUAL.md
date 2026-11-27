@@ -12,7 +12,6 @@ Tracks particles, animations and other non-gameplay feel work. Last updated 2026
 
 ### World ambience
 
-- [ ] **`V-4` Fireflies and pollen motes** - P2, M. Fireflies in the forest at night, pollen and dust drifting by day, carried by the wind. **Hook**: `Wind.cs`, a `FireParticleSystem`-style system owned by `AmbientEffects`.
 ### Combat and mobs
 
 - [ ] **`V-8` Slime gel trail and drips** - P3, M. Scaled by slime size. **Hook**: `Slime` hop landing, `LandingDust.SplatCount`.

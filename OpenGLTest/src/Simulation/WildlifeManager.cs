@@ -334,11 +334,33 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         var at = new Vector3(x + 0.5f, groundY + 1f, z + 0.5f);
         var picked = WildlifeSpawnRules.Pick(MobSpawner.SurfaceBiomeAt(chunks, x, z), nearWater, Random.Shared.NextSingle(),
             kind => _types[(int)kind] is { } type && (!type.IsMiniboss || Caps.AllowsMiniboss(at)),
-            WildlifeSpawnRules.IsHighland(groundY));
+            WildlifeSpawnRules.IsHighland(groundY), _night);
         if (picked is not { } rule) return;
 
-        Place(chunks, rule.Kind, x, groundY, z);
+        if (!Place(chunks, rule.Kind, x, groundY, z)) return;
+        // A critter comes in a group (a swarm of fireflies, a few butterflies): the rest on the dry ground about it
+        var (min, max) = WildlifeSpecies.GroupOf(rule.Kind);
+        var more = Random.Shared.Next(min, max + 1) - 1;
+        for (var i = 0; i < more; i++)
+            PlaceNear(chunks, rule.Kind, x, z);
     }
+
+    // One more of a group within CritterGroupSpreadBlocks of column (x, z), on its own dry ground; skipped where none
+    private void PlaceNear(ChunkManager chunks, WildlifeKind kind, int x, int z)
+    {
+        var spread = WildlifeConfig.CritterGroupSpreadBlocks;
+        var nx = x + (int)MathF.Round((Random.Shared.NextSingle() * 2f - 1f) * spread);
+        var nz = z + (int)MathF.Round((Random.Shared.NextSingle() * 2f - 1f) * spread);
+        var column = chunks.WorldSource.GetColumn(VoxelCoords.WorldToChunk(nx), VoxelCoords.WorldToChunk(nz));
+        var i = VoxelCoords.ColumnIndex(VoxelCoords.WorldToLocal(nx), VoxelCoords.WorldToLocal(nz));
+        var ground = column.Heights[i];
+        if (ground < column.WaterLevel[i]) return;
+        Place(chunks, kind, nx, ground, nz);
+    }
+
+    /// <inheritdoc />
+    protected override bool IsOutOfHours(Animal mob) =>
+        !CritterHoursRule.Admits(WildlifeSpecies.HoursOf(mob.Kind), _night);
 
     // A turn of the sea: when surface water lies near the target, one water column of the ring, the species its
     // depth and biome allow (a fish arrives with a school); false when there was none to place, so the turn falls
@@ -474,8 +496,8 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
                 Random.Shared.NextSingle());
         if (BoxSweep.IsColliding(center, new Vector3(halfWidth, height * 0.5f, halfWidth), chunks)) return false;
         var animal = Spawn(name, center);
-        // A natural spawn takes the danger of where it stands (the regional ladder)
-        animal?.ApplyRegionDanger(Random.Shared);
+        // A natural spawn takes the danger of where it stands (the regional ladder); a critter never does
+        if (!WildlifeSpecies.IsCritter(kind)) animal?.ApplyRegionDanger(Random.Shared);
         return animal != null;
     }
 }

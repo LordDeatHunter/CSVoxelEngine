@@ -44,6 +44,10 @@ public enum NetEntityKind : byte
     FireSalamander = 33,
     FireWisp = 34,
     SkyJellyfish = 35,
+    Firefly = 36,
+    Butterfly = 37,
+    Beetle = 38,
+    Frog = 39,
 
     // The crawlers sit clear of the animals' run, which grows with every new species
     Spider = 64,

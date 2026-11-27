@@ -692,6 +692,24 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ACritterOnTheServerReachesAClientAsItsOwnKind()
+    {
+        using var client = Connect("Watcher");
+        var eye = PlayerOf(client).Position;
+        Assert.True(_world.SpawnEntity(VoxelEngine.Entities.Wildlife.Firefly.EntityName, eye + new Vector3(2f, 1f, 0f)));
+
+        var inbox = InboxOf(client);
+        var sw = Stopwatch.StartNew();
+        while (!(inbox.Entities?.Any(e => e.Kind == NetEntityKind.Firefly) ?? false) && sw.Elapsed.TotalSeconds < 15)
+        {
+            _server.Pump(0.01);
+            Thread.Sleep(5);
+            inbox.Drain(client);
+        }
+        Assert.Contains(inbox.Entities!, e => e.Kind == NetEntityKind.Firefly);
+    }
+
+    [Fact]
     public void AGuestCannotChangeTheWeather()
     {
         using var guest = Connect("Guest");

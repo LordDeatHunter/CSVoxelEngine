@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using VoxelEngine.Effects.Sky;
+using VoxelEngine.Particles;
 using VoxelEngine.Weather;
 using VoxelEngine.WorldGen;
 using Xunit;
@@ -95,6 +96,17 @@ public sealed class SurfaceAtmosphereTests
         Assert.False(aloft.MistFor(Vector3.One, 1f).Visible);
         // Under water (fade 0) there is no mist either
         Assert.False(outdoors.MistFor(Vector3.One, 0f).Visible);
+    }
+
+    [Fact]
+    public void PollenAndDustDriftOnlyByDayAndAshAtEveryHour()
+    {
+        Assert.Equal(FireParticleKind.Pollen, SurfaceClimate.Motes(Biome.Forest, day: true).Kind);
+        Assert.Null(SurfaceClimate.Motes(Biome.Forest, day: false).Kind);
+        Assert.Equal(FireParticleKind.Dust, SurfaceClimate.Motes(Biome.Desert, day: true).Kind);
+        Assert.Null(SurfaceClimate.Motes(Biome.Desert, day: false).Kind);
+        Assert.Equal(FireParticleKind.Ash, SurfaceClimate.Motes(Biome.Charred, day: false).Kind);
+        Assert.Null(SurfaceClimate.Motes(Biome.Ocean, day: true).Kind);
     }
 
     [Fact]

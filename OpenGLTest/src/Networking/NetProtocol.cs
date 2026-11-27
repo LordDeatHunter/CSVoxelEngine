@@ -436,7 +436,8 @@ public static class NetFraming
     /// share and its health the critical flag (<see cref="NetEntity.NetProjectileCritical"/>).
     /// 108: <see cref="NetMessage.TimeSync"/> carries the weather (cloudiness, precipitation, storm as floats) after the
     /// clock, and <see cref="NetMessage.PlayerStatus"/> ends with the surface biome under the eye; an older peer would
-    /// misread both.</summary>
+    /// misread both; the critters (<see cref="NetEntityKind.Firefly"/>, <c>Butterfly</c>, <c>Beetle</c>, <c>Frog</c>) in
+    /// <see cref="NetMessage.EntityList"/>, which an older client would refuse.</summary>
     public const int ProtocolVersion = 108;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>

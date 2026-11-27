@@ -14,6 +14,7 @@ using VoxelEngine.Particles.Collapse;
 using VoxelEngine.Particles.Heave;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
+using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.Status;
 
@@ -315,17 +316,41 @@ internal sealed class AmbientEffects
         if (_serverMode || deltaTime <= 0f)
             return;
         var (kind, rate) = CaveClimate.Motes(biome);
+        EmitMotes(deltaTime, kind, rate, ref _caveMoteDebt, openAirOnly: false);
+    }
+
+    // The surface motes' share of frame time owed (UpdateSurfaceMotes)
+    private float _surfaceMoteDebt;
+
+    /// <summary>
+    /// The drifting motes of the surface biome under the eye (<see cref="SurfaceClimate.Motes"/>: pollen, dust, ash),
+    /// on the same emitter as the cave motes but only at points in the open air over their column's terrain, so
+    /// nothing drifts through a cave or a room under the ground. None while the eye is in a cave biome (its own motes
+    /// are the cave's). Cosmetic: singleplayer, and a client from its mirrored surface biome, never a headless server.
+    /// </summary>
+    internal void UpdateSurfaceMotes(float deltaTime, Biome biome, CaveBiome caveBiome, bool day)
+    {
+        if (_serverMode || deltaTime <= 0f)
+            return;
+        var (kind, rate) = caveBiome == CaveBiome.Plain ? SurfaceClimate.Motes(biome, day) : (null, 0f);
+        EmitMotes(deltaTime, kind, rate, ref _surfaceMoteDebt, openAirOnly: true);
+    }
+
+    // Puffs the motes owed at `rate` a second on the campfire particles, each at a random open cell within
+    // CaveMoteRadius of the eye (in the open air over its column when asked); the debt carries what is not yet owed
+    private void EmitMotes(float deltaTime, FireParticleKind? kind, float rate, ref float debt, bool openAirOnly)
+    {
         if (kind is not { } moteKind)
         {
-            _caveMoteDebt = 0f;
+            debt = 0f;
             return;
         }
 
-        _caveMoteDebt += deltaTime * rate;
-        var owed = (int)_caveMoteDebt;
+        debt += deltaTime * rate;
+        var owed = (int)debt;
         if (owed <= 0)
             return;
-        _caveMoteDebt -= owed;
+        debt -= owed;
         owed = Math.Min(owed, ParticleConfig.CaveMoteMaxPerFrame);
 
         var eye = Camera.RenderEye;
@@ -338,13 +363,22 @@ internal sealed class AmbientEffects
                     Random.Shared.NextSingle() * 2f - 1f) * radius;
                 if (offset.LengthSquared() > radius * radius) continue;
                 var point = eye + offset;
-                var block = _chunkManager.GetBlockGlobal((int)MathF.Floor(point.X), (int)MathF.Floor(point.Y),
-                    (int)MathF.Floor(point.Z));
+                var (px, py, pz) = ((int)MathF.Floor(point.X), (int)MathF.Floor(point.Y), (int)MathF.Floor(point.Z));
+                var block = _chunkManager.GetBlockGlobal(px, py, pz);
                 if (BlockType.IsSolid(block)) continue;
+                if (openAirOnly && !InOpenAir(px, py, pz)) continue;
                 _fire.Puff(point, 1, ParticleConfig.CaveMoteSpread, moteKind);
                 break;
             }
         }
+    }
+
+    // Whether cell (x, y, z) stands over its column's stored terrain (a client's streamed one too); unknown is not
+    private bool InOpenAir(int x, int y, int z)
+    {
+        if (!_chunkManager.ColumnSource.TryGet(x >> Chunk.SizeShift, z >> Chunk.SizeShift, out var column) || column.IsEmpty)
+            return false;
+        return y > column.Heights[((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask)];
     }
 
     // The altar tops of the towers whose ritual runs this frame (UpdateRitualEffects), and its two clocks
