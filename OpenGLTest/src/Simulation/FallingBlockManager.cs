@@ -55,16 +55,27 @@ public class FallingBlockManager
     }
 
     /// <summary>
-    /// A multiplayer client replaces its cubes with the server's, each at the exact center the
-    /// server reported. Only a client calls this, and it never calls <see cref="Update"/>, so a
-    /// mirror never moves or lands here; it is drawn, and it still blocks a placement into its cell
-    /// (<see cref="OverlapsAny"/>).
+    /// A multiplayer client replaces its cubes with the server's mirrors (each kept by network id and set to the
+    /// server's snapshot). Only a client calls this, and it never calls <see cref="Update"/>, so a mirror never lands
+    /// here; <see cref="AnimateMirrors"/> moves it on between snapshots, it is drawn, it shoves the client's player and
+    /// it still blocks a placement into its cell (<see cref="OverlapsAny"/>).
     /// </summary>
-    internal void ReplaceMirrors(IReadOnlyList<(Vector3 Center, ushort BlockId)> cubes)
+    internal void ReplaceMirrors(IEnumerable<FallingBlock> mirrors)
     {
         _falling.Clear();
-        for (var i = 0; i < cubes.Count; i++)
-            _falling.Add(new FallingBlock(cubes[i].Center, cubes[i].BlockId));
+        _falling.AddRange(mirrors);
+    }
+
+    /// <summary>Moves every mirrored cube on by its own physics between server snapshots (a client's frame), so it
+    /// glides instead of stepping at the snapshot rate.</summary>
+    internal void AnimateMirrors(float deltaTime, ChunkManager chunks)
+    {
+        foreach (var block in _falling)
+        {
+            // Over an unloaded chunk a mirror holds where the server put it rather than falling through the void
+            var (x, y, z) = block.Position.BlockCell();
+            if (chunks.ChunkAt(x, y, z) != null) block.Update(deltaTime, chunks);
+        }
     }
 
     /// <summary>

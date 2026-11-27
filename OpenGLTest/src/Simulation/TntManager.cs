@@ -69,12 +69,12 @@ public class TntManager
         _primed.AddRange(mirrors);
     }
 
-    /// <summary>Burns every mirror's fuse down between server snapshots, so the flash keeps its
-    /// pace; no physics and no detonation.</summary>
-    internal void AnimateMirrors(float deltaTime)
+    /// <summary>Burns every mirror's fuse down and moves it on between server snapshots, so the flash keeps its
+    /// pace and a shoved cube glides (<see cref="PrimedTnt.AnimateMirror"/>); no detonation.</summary>
+    internal void AnimateMirrors(float deltaTime, ChunkManager? chunks)
     {
         foreach (var tnt in _primed)
-            tnt.AdvanceFuse(deltaTime);
+            tnt.AnimateMirror(deltaTime, chunks);
     }
 
     /// <summary>

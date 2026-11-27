@@ -89,6 +89,14 @@ public class FallingBlock
     /// <summary>Current velocity in blocks per second.</summary>
     public Vector3 Velocity => _velocity;
 
+    /// <summary>A client's mirror takes a server snapshot's position and velocity; between snapshots it moves on by
+    /// <see cref="Update"/>'s physics (it never lands: the server writes the block back).</summary>
+    internal void MirrorSetState(Vector3 position, Vector3 velocity)
+    {
+        Position = position;
+        _velocity = velocity;
+    }
+
     /// <summary>
     /// Adds <paramref name="impulse"/> (blocks per second) to the velocity: a blast's shove
     /// (<see cref="BlastImpulse"/>). The cube counts as airborne again, so it neither settles mid-flight

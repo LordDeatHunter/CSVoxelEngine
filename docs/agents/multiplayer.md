@@ -802,12 +802,15 @@ instead of being rebuilt at age 0 every snapshot; primed TNT and falling blocks 
 (`ApplyNetworkMirrors`, so a singleplayer world can never acquire a cube its `Update` would tick
 and detonate): a primed TNT is reconciled by id (`PrimedTnt.Mirror` / `MirrorSetState`, so its
 strobe clock survives snapshots, the fuse clamped so a bad pair cannot divide the flash by zero),
-falling cubes are rebuilt wholesale (`FallingBlockManager.ReplaceMirrors`), and `WorldRenderer.Render`
-draws both through the usual `_tntManager.Primed`/`_falling.Falling` lists. A client never calls
-`TntManager.Update` or `FallingBlockManager.Update`, so a mirror never moves, lands or detonates
-(the cells it leaves arrive as `BlockChanges`); `UpdateClient` only burns the TNT fuse down
-locally (`TntManager.AnimateMirrors`) so the flash keeps its pace between snapshots, and a
-mirrored falling cube still blocks the client's placement prediction (`OverlapsAny`).
+falling cubes likewise (`FallingBlock.MirrorSetState`, `FallingBlockManager.ReplaceMirrors`), each taking the
+snapshot's velocity too (protocol 105), and `WorldRenderer.Render` draws both through the usual
+`_tntManager.Primed`/`_falling.Falling` lists. A client never calls `TntManager.Update` or
+`FallingBlockManager.Update`, so a mirror never lands or detonates (the cells it leaves arrive as `BlockChanges`);
+`UpdateClient` burns the TNT fuse down locally and moves both on by their own physics between snapshots
+(`TntManager.AnimateMirrors`, `FallingBlockManager.AnimateMirrors`; over an unloaded chunk a mirror holds still), so
+the flash keeps its pace and a cube glides instead of stepping at 10 Hz; a mirrored falling cube shoves the client's
+own body aside (`Camera.PushOutOf`, as singleplayer's `Update` does) and still blocks the client's placement
+prediction (`OverlapsAny`).
 **Projectiles** (`NetEntityKind.Projectile`: every entry of `World.Projectiles`, the server's draw list of mobs' missiles,
 players' throws and the Skeleton King's shrapnel, with its item, velocity and thrower's player id, `ThrownProjectile.ThrowerId`,
 0 for a mob's) become client mirrors too (`ClientMirror.ApplyNetworkProjectiles`, reconciled by id, `MirrorSetState`; a
@@ -953,10 +956,7 @@ instantly (its start sends a cosmetic `UseCharge` intent, protocol 98, which the
 `RemotePlayer` holds the use pose for the item's `use.seconds` or until the next action); a third-person placement may land on a
 face other than the one the client predicted (any face of the hit cell turned toward the eye is
 accepted) and is then corrected; a correction covers the 3x3x3 cells around the named cell, so a
-prediction outside it waits for the journal; the primed TNT and falling-block mirrors update at the entity
-cadence without interpolation (a falling cube steps at 10 Hz; only the TNT flash animates
-locally) and never physically shove the client's player (`Camera.PushOutOf` runs only in the full
-`Update`); station mirrors update at the entity cadence (10 Hz); a name is only a claim (whoever connects under a
+prediction outside it waits for the journal; station mirrors update at the entity cadence (10 Hz); a name is only a claim (whoever connects under a
 name online first gets its save file, a later one a numbered copy); and there is no authentication or encryption. The worldgen-free client draws
 untouched piles and snow as the server does: a pebble pile's stone count and obsidian (state byte 0, seed-keyed
 `PebbleGenerator` hashes) travel as the explicit pile the server counts and an untouched snow cell as its natural depth

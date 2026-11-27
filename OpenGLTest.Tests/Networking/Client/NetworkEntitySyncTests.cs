@@ -634,8 +634,8 @@ public sealed class NetworkEntitySyncTests : IDisposable
         _world.ClientMirror.ApplyNetworkEntities([later, cube]);
         Assert.Same(mirrored, Assert.Single(_world.PrimedTnt));
 
-        // Client frames burn a mirror's fuse down to nothing and no further, but nothing moves,
-        // lands or detonates: the server alone runs both
+        // Client frames burn a mirror's fuse down to nothing and no further, but nothing lands or detonates (the server
+        // alone runs both), and over unloaded chunks nothing falls through the void either
         var frames = (int)MathF.Ceiling(mirrored.FuseRemaining / (float)Dt) + 5;
         for (var i = 0; i < frames; i++)
             _world.Update(Dt, null);
@@ -656,6 +656,49 @@ public sealed class NetworkEntitySyncTests : IDisposable
         local.ClientMirror.ApplyNetworkEntities([tnt, cube]);
         Assert.Empty(local.PrimedTnt);
         Assert.Empty(local.Falling);
+    }
+
+    [Fact]
+    public void ShovedTntAndAFallingCubeGlideOnBetweenSnapshotsOverLoadedGround()
+    {
+        TestContent.EnsureLoaded();
+        var chunks = MobTestWorld.Floor(ContentRegistry.RequireBlock("stone").Id);
+        var start = new Vector3(4.5f, 6.5f, 4.5f);
+
+        var tnt = PrimedTnt.Mirror(start, ContentRegistry.RequireBlock("tnt").Id, 4f, 3f);
+        tnt.MirrorSetState(start, 3f, new Vector3(3f, 0f, 0f));
+        var cube = new FallingBlock(start, TerrainGenerator.SandBlock);
+        cube.MirrorSetState(start, new Vector3(0f, -5f, 2f));
+        for (var i = 0; i < 6; i++)
+        {
+            tnt.AnimateMirror((float)Dt, chunks);
+            cube.Update((float)Dt, chunks);
+        }
+
+        // Each moved along the server's velocity (and fell), instead of waiting for the next snapshot
+        Assert.True(tnt.Position.X > start.X + 0.2f);
+        Assert.True(tnt.Position.Y < start.Y);
+        Assert.True(cube.Position.Z > start.Z + 0.2f);
+        Assert.True(cube.Position.Y < start.Y);
+        // ...and never into the floor
+        Assert.True(tnt.Position.Y - PrimedTnt.HalfExtent >= 1f - 1e-3f);
+        Assert.True(cube.Position.Y - FallingBlock.HalfExtent >= 1f - 1e-3f);
+    }
+
+    [Fact]
+    public void AMirroredFallingCubeShovesTheClientsOwnBody()
+    {
+        WorldSeed.Apply(WorldSeed.Default);
+        _world = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        _world.GetChunkManager().Headless = true;
+        var eye = _world.Camera.Position;
+        // A cube reported right where the client's body stands pushes it aside on the client's own frame
+        var at = eye - new Vector3(0f, VoxelEngine.Player.Camera.EyeHeight - 0.5f, 0f);
+        _world.ClientMirror.ApplyNetworkEntities([
+            new NetEntity(NetEntityKind.FallingBlock, 21, at, 0f, 0, 0, TerrainGenerator.SandBlock, Vector3.Zero),
+        ]);
+        _world.Update(Dt, null);
+        Assert.NotEqual(eye, _world.Camera.Position);
     }
 
     [Fact]

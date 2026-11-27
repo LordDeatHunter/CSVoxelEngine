@@ -150,14 +150,14 @@ internal sealed class ServerBroadcasts
             var tnt = primed[i];
             NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.PrimedTnt, IdFor(tnt), tnt.Position, 0f,
                 (int)MathF.Round(tnt.FuseRemaining * 1000f), (int)MathF.Round(tnt.FuseDuration * 1000f), tnt.BlockId,
-                Vector3.Zero));
+                tnt.Velocity));
         }
 
         for (var i = 0; i < falling.Count; i++)
         {
             var block = falling[i];
             NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.FallingBlock, IdFor(block), block.Position, 0f, 0,
-                0, block.BlockId, Vector3.Zero));
+                0, block.BlockId, block.Velocity));
         }
 
         // Every projectile in flight, which a client flies on along its velocity between snapshots

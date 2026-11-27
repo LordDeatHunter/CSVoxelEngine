@@ -426,8 +426,10 @@ public static class NetFraming
     /// 103: every <see cref="NetMessage.PlayerList"/> entry ends with the player's status-effect mask, which the others
     /// tint it with and shed the particles of; an older peer would misread every entry after the first.
     /// 104: <see cref="NetIntentKind.HeavyCharge"/> and <see cref="NetPlayerAction.HeavyCharge"/>/<c>HeavyChargeLowered</c>:
-    /// a raised heavy blow shows on the other clients; an older server would drop the client for the unknown intent.</summary>
-    public const int ProtocolVersion = 104;
+    /// a raised heavy blow shows on the other clients; an older server would drop the client for the unknown intent.
+    /// 105: a primed TNT's and a falling block's entity entries carry their velocity, which a client's mirror moves on
+    /// along between snapshots.</summary>
+    public const int ProtocolVersion = 105;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

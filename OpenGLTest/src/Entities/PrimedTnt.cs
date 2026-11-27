@@ -94,25 +94,30 @@ public class PrimedTnt
     /// <summary>
     /// A multiplayer client's display-only copy of a server cube (<see cref="NetEntityKind.PrimedTnt"/>):
     /// it never moves by itself and never detonates, since the server alone runs the fuse and the
-    /// blast. <see cref="MirrorSetState"/> applies each snapshot and <see cref="AdvanceFuse"/> keeps
-    /// the strobe running between them.
+    /// blast. <see cref="MirrorSetState"/> applies each snapshot and <see cref="AnimateMirror"/> keeps
+    /// the strobe and the motion running between them.
     /// </summary>
     internal static PrimedTnt Mirror(Vector3 position, ushort blockId, float fuseDuration, float fuseRemaining) =>
         new(position, blockId, fuseDuration, fuseRemaining);
 
-    /// <summary>Takes a server snapshot's position and fuse; the strobe clock keeps running.</summary>
-    internal void MirrorSetState(Vector3 position, float fuseRemaining)
+    /// <summary>Takes a server snapshot's position, fuse and velocity; the strobe clock keeps running.</summary>
+    internal void MirrorSetState(Vector3 position, float fuseRemaining, Vector3 velocity = default)
     {
         Position = position;
         FuseRemaining = fuseRemaining;
+        _velocity = velocity;
     }
 
-    /// <summary>Burns a mirror's fuse down by <paramref name="deltaTime"/> with no physics, never
-    /// below zero, so the flash keeps ticking between snapshots.</summary>
-    internal void AdvanceFuse(float deltaTime)
+    /// <summary>Burns a mirror's fuse down by <paramref name="deltaTime"/>, never below zero, so the flash keeps
+    /// ticking between snapshots, and moves it on by the same physics as the server's cube (a blast's shove, the fall),
+    /// so it glides instead of stepping at the snapshot rate; the next snapshot puts it right. Never detonates.</summary>
+    internal void AnimateMirror(float deltaTime, ChunkManager? chunks)
     {
         _age += deltaTime;
         FuseRemaining = MathF.Max(0f, FuseRemaining - deltaTime);
+        // Over an unloaded chunk the mirror holds where the server put it rather than falling through the void
+        var (x, y, z) = Position.BlockCell();
+        if (chunks?.ChunkAt(x, y, z) != null) ApplyPhysics(deltaTime, chunks);
     }
 
     /// <summary>Current velocity in blocks per second.</summary>

@@ -115,6 +115,10 @@ internal sealed class ClientMirror
     private readonly HashSet<int> _netTntSeen = [];
     private readonly List<int> _netTntRemovals = [];
     private readonly List<(Vector3 Center, ushort BlockId)> _netFalling = [];
+    // The mirrored falling cubes by network id, kept across snapshots so each glides on between them
+    private readonly Dictionary<int, FallingBlock> _netFallingCubes = [];
+    private readonly HashSet<int> _netFallingSeen = [];
+    private readonly List<int> _netFallingRemovals = [];
 
     // Multiplayer client: the server's projectiles by network id, flown on locally between snapshots, and their draw list
     private readonly Dictionary<int, ThrownProjectile> _netProjectiles = [];
@@ -335,11 +339,10 @@ internal sealed class ClientMirror
     }
 
     /// <summary>
-    /// A client's primed TNT and falling cubes from a server snapshot. A cube already mirrored under
-    /// the same id takes the new position and fuse (its strobe clock carries on), a new one is
-    /// mirrored at its reported fuse, an unlisted one goes; the falling cubes are rebuilt wholesale.
-    /// The client never ticks either manager (see <see cref="World.UpdateClient"/>), so neither moves,
-    /// lands nor detonates here.
+    /// A client's primed TNT and falling cubes from a server snapshot, each kept by network id: one already mirrored
+    /// takes the new position, velocity and (a TNT) fuse (its strobe clock carries on), a new one is mirrored where it
+    /// was reported, an unlisted one goes. Between snapshots both glide on by their own physics
+    /// (<see cref="World.UpdateClient"/>), but neither lands nor detonates here.
     /// </summary>
     private void ApplyNetworkMirrors(IReadOnlyList<NetEntity> entities)
     {
@@ -349,11 +352,17 @@ internal sealed class ClientMirror
         _netFallingPrevious.Clear();
         _netFallingPrevious.AddRange(_netFalling);
         _netFalling.Clear();
+        _netFallingSeen.Clear();
         foreach (var netEntity in entities)
         {
             if (netEntity.Kind == NetEntityKind.FallingBlock)
             {
-                _netFalling.Add((netEntity.Position, BlockTables.RequireAssigned(netEntity.ItemId)));
+                var blockId = BlockTables.RequireAssigned(netEntity.ItemId);
+                _netFalling.Add((netEntity.Position, blockId));
+                _netFallingSeen.Add(netEntity.Id);
+                if (!_netFallingCubes.TryGetValue(netEntity.Id, out var cube) || cube.BlockId != blockId)
+                    _netFallingCubes[netEntity.Id] = cube = new FallingBlock(netEntity.Position, blockId);
+                cube.MirrorSetState(netEntity.Position, netEntity.Velocity);
                 continue;
             }
             if (netEntity.Kind != NetEntityKind.PrimedTnt)
@@ -364,12 +373,17 @@ internal sealed class ClientMirror
             var duration = Math.Max(netEntity.Ammo, 1) / 1000f;
             var remaining = Math.Clamp(netEntity.Health, 0, Math.Max(netEntity.Ammo, 1)) / 1000f;
             _netTntSeen.Add(netEntity.Id);
-            if (_netTnt.TryGetValue(netEntity.Id, out var existing))
-                existing.MirrorSetState(netEntity.Position, remaining);
-            else
-                _netTnt[netEntity.Id] = VoxelEngine.Entities.PrimedTnt.Mirror(netEntity.Position,
+            if (!_netTnt.TryGetValue(netEntity.Id, out var existing))
+                _netTnt[netEntity.Id] = existing = VoxelEngine.Entities.PrimedTnt.Mirror(netEntity.Position,
                     BlockTables.RequireAssigned(netEntity.ItemId), duration, remaining);
+            existing.MirrorSetState(netEntity.Position, remaining, netEntity.Velocity);
         }
+
+        _netFallingRemovals.Clear();
+        foreach (var id in _netFallingCubes.Keys)
+            if (!_netFallingSeen.Contains(id)) _netFallingRemovals.Add(id);
+        foreach (var id in _netFallingRemovals)
+            _netFallingCubes.Remove(id);
 
         _netTntRemovals.Clear();
         foreach (var id in _netTnt.Keys.Where(id => !_netTntSeen.Contains(id)))
@@ -385,7 +399,7 @@ internal sealed class ClientMirror
         }
 
         _tntManager.ReplaceMirrors(_netTnt.Values);
-        _falling.ReplaceMirrors(_netFalling);
+        _falling.ReplaceMirrors(_netFallingCubes.Values);
     }
 
     /// <summary>

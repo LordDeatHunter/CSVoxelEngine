@@ -1215,7 +1215,12 @@ public class World
         _skeletons?.AnimateMirrors((float)deltaTime, _debris);
         _kings?.AnimateMirrors((float)deltaTime, _debris);
         _sandworms?.AnimateMirrors((float)deltaTime, _chunkManager);
-        _tntManager.AnimateMirrors((float)deltaTime);
+        // The server's primed TNT and falling cubes glide on between its snapshots, and a falling cube shoves this
+        // client's own body aside as in singleplayer
+        _tntManager.AnimateMirrors((float)deltaTime, _chunkManager);
+        _falling.AnimateMirrors((float)deltaTime, _chunkManager);
+        foreach (var block in _falling.Falling)
+            Camera.PushOutOf(block.Position, FallingBlock.HalfExtent, _chunkManager);
         // A tree the server felled falls here as a cosmetic copy (BlockEditor.MirrorFell): no drops, no strikes
         Edits.UpdateToppling((float)deltaTime);
         Ambient.UpdateStatusParticles((float)deltaTime);
