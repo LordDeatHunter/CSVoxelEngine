@@ -183,6 +183,12 @@ public static class NoiseCaves
                             blocks[idx] = BlockType.Air;
                         continue;
                     }
+                    if (biome == CaveBiome.JungleEcho)
+                    {
+                        if (IsJungleTube(samples, g, fx, fy, fz, gate, intensity))
+                            blocks[idx] = BlockType.Air;
+                        continue;
+                    }
                     if (CaveShape.Shapes(biome))
                     {
                         var k = 1f + WorldGenerationConfig.CaveShapeScaleVariation
@@ -249,6 +255,28 @@ public static class NoiseCaves
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// A jungle echo cell's carve: tubes and nothing else. The wide spaghetti pair at
+    /// <see cref="WorldGenerationConfig.JungleTunnelRadius"/> (varied by the thickness field) and the narrow pair
+    /// everywhere, unmasked, at <see cref="WorldGenerationConfig.JungleBranchRadius"/>; no cheese rooms, pockets or
+    /// caverns. Reads only channels every chunk samples, so the lattice needs nothing extra.
+    /// </summary>
+    private static bool IsJungleTube(float[] samples, int g, float fx, float fy, float fz, float gate, float intensity)
+    {
+        var a = Trilinear(samples, ChSpaghettiA * GridCount + g, fx, fy, fz);
+        var b = Trilinear(samples, ChSpaghettiB * GridCount + g, fx, fy, fz);
+        var thick = Trilinear(samples, ChThickness * GridCount + g, fx, fy, fz);
+        var radius = gate * (WorldGenerationConfig.JungleTunnelRadius
+                             + WorldGenerationConfig.JungleTunnelRadiusVariation * thick + intensity * 0.5f);
+        if (a * a + b * b < radius * radius)
+            return true;
+
+        a = Trilinear(samples, ChNarrowA * GridCount + g, fx, fy, fz);
+        b = Trilinear(samples, ChNarrowB * GridCount + g, fx, fy, fz);
+        radius = gate * (WorldGenerationConfig.JungleBranchRadius + intensity * 0.25f);
+        return a * a + b * b < radius * radius;
     }
 
     /// <summary>Intermediate rooms become more prevalent with cover, while remaining bounded noise pockets.</summary>

@@ -3,20 +3,21 @@ using VoxelEngine.Chunks;
 
 namespace VoxelEngine.WorldGen.Caves;
 
-/// <summary>Overlapping ellipsoids seeded by frozen and desert surface columns, extending the echo material
+/// <summary>Overlapping ellipsoids seeded by frozen and desert surface columns (never jungle ones), extending the echo material
 /// through solid rock in three dimensions. Sites depend only on position and seed; no chunk reads
-/// or writes cross a seam. The point probe and chunk map share the exact containment rule.</summary>
+/// or writes cross a seam. The point probe and chunk map share the exact containment rule. A site's surface biome
+/// depends on the profile as well as the seed, so both key the cache.</summary>
 internal static class CaveEchoVolumes
 {
     private const int Cell = WorldGenerationConfig.CaveEchoVolumeCellBlocks;
     private const int Radius = WorldGenerationConfig.CaveEchoVolumeRadius;
     private const int Vertical = WorldGenerationConfig.CaveEchoVolumeVerticalRadius;
     private readonly record struct Site(int X, int Y, int Z, CaveBiome Biome);
-    private static readonly GenerationalCache<(int X, int Y, int Z, int Seed), Site> Sites = new(
+    private static readonly GenerationalCache<(int X, int Y, int Z, int Seed, WorldGenProfile Profile), Site> Sites = new(
         WorldGenerationConfig.CaveEchoVolumeCacheCapacity, WorldGenerationConfig.CaveEchoVolumeCacheGenerations);
-    private static readonly Func<(int X, int Y, int Z, int Seed), Site> BuildFor = Build;
+    private static readonly Func<(int X, int Y, int Z, int Seed, WorldGenProfile Profile), Site> BuildFor = Build;
 
-    private static Site Build((int X, int Y, int Z, int Seed) key)
+    private static Site Build((int X, int Y, int Z, int Seed, WorldGenProfile Profile) key)
     {
         var hash = SplitMix64.Hash(key.X ^ (key.Y * 0x9E37), key.Z, key.Seed ^ 0x5E80);
         var x = key.X * Cell + Cell / 4 + (int)(SplitMix64.Mix(hash) % (Cell / 2));
@@ -25,10 +26,11 @@ internal static class CaveEchoVolumes
         if (y + Vertical <= WorldGenerationConfig.CaveEchoVolumeBottomY)
             return new Site(x, y, z, CaveBiome.Plain);
         var biome = CaveBiomes.EchoOf(TerrainGenerator.BiomeAt(x, z));
-        return new Site(x, y, z, biome);
+        // The jungle's tube caves stay a shallow band under their own columns: no volume carries them deeper
+        return new Site(x, y, z, biome == CaveBiome.JungleEcho ? CaveBiome.Plain : biome);
     }
 
-    private static Site Get(int x, int y, int z) => Sites.GetOrAdd((x, y, z, WorldGenerationConfig.Seed), BuildFor);
+    private static Site Get(int x, int y, int z) => Sites.GetOrAdd((x, y, z, WorldGenerationConfig.Seed, WorldSeed.Profile), BuildFor);
     private static int Low(int value, int radius) => MathUtils.FloorToInt((value - radius) / (float)Cell);
     private static int High(int value, int radius) => MathUtils.FloorToInt((value + radius) / (float)Cell);
 

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.WorldGen.Trees.Shape;
@@ -253,6 +254,9 @@ public static class TreeGenerator
             return false;
         var reach = TreeRasterizer.ReachOf(found).Horizontal;
         if (FeatureExclusion.Intersects(x - reach, z - reach, x + reach, z + reach))
+            return false;
+        // A trunk never stands in a jungle shaft's mouth (its crown may hang over one)
+        if (JungleShafts.IntersectsDisc(x, z, TreeRasterizer.BlockRadius(found.MaxPx) + 1))
             return false;
         var rules = found.Worldgen;
 

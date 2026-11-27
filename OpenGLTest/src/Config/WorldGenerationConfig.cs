@@ -921,6 +921,35 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float NarrowSpaghettiMaskStart = -0.1f;    // patches exist where mask noise exceeds this...
     public const float NarrowSpaghettiMaskEnd = 0.3f;       // ...and are fully developed above this
 
+    // Jungle caves (CaveBiome.JungleEcho, Dynamic only): under a jungle column, down to JungleTubeMaxDepth, the
+    // caves are tubes and nothing else: the wide spaghetti pair at a wider radius plus the narrow pair everywhere
+    // (no mask) at its own radius, with no cheese, pockets or caverns. Deeper, the regular caves take over.
+    public const int JungleTubeMaxDepth = 64;
+    public const float JungleTunnelRadius = 0.22f;
+    public const float JungleTunnelRadiusVariation = 0.04f;
+    public const float JungleBranchRadius = 0.2f;
+    // Leaf-covered shafts down from a jungle's surface (JungleShafts): at most one per JungleShaftCellBlocks cell,
+    // kept with JungleShaftChance where the site's column is dry jungle at least JungleShaftMinGround high. Each
+    // drops JungleShaftMinDepth..MaxDepth, Radius blocks wide (wobbling by JungleShaftWobble), drifting at most
+    // JungleShaftDrift blocks sideways over its fall, and opens into a bell JungleShaftBellBlocks high and wider
+    // at its foot. Its mouth is capped by persistent mahogany leaves on JungleShaftCoverShare of its cells, with
+    // a jungle vine of 1..JungleShaftVineMaxLength hanging under JungleShaftVineChance of them.
+    public const int JungleShaftCellBlocks = 64;
+    public const float JungleShaftChance = 0.45f;
+    public const int JungleShaftMinGround = SeaLevel + 6;
+    public const int JungleShaftMinDepth = 24;
+    public const int JungleShaftMaxDepth = 48;
+    public const float JungleShaftMinRadius = 2.2f;
+    public const float JungleShaftMaxRadius = 3.2f;
+    public const float JungleShaftWobble = 0.5f;
+    public const int JungleShaftDrift = 3;
+    public const int JungleShaftBellBlocks = 4;
+    public const float JungleShaftCoverShare = 0.85f;
+    public const float JungleShaftVineChance = 0.3f;
+    public const int JungleShaftVineMaxLength = 10;
+    public const int JungleShaftCacheCapacity = 2048;
+    public const int JungleShaftCacheGenerations = 4;
+
     // Desert caves: long, narrow noise tunnels between bounded irregular lobe clusters.
     public const float DesertTunnelXScale = 0.28f;
     public const float DesertTunnelRadius = 0.075f;
@@ -1298,6 +1327,9 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
 
     /// <summary>One crystal cave face cell in this many is a crystal block.</summary>
     public const int CaveCrystalAccentRate = 10;
+
+    /// <summary>One jungle cave face cell in this many is mossy cobblestone among the overgrown stone.</summary>
+    public const int CaveJungleAccentRate = 7;
 
     /// <summary>One fungal cave face cell in this many is a fungal glow.</summary>
     public const int CaveFungalAccentRate = 60;

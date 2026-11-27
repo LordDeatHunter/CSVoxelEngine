@@ -153,6 +153,16 @@ internal static class ChunkTerrainFill
             WormCarver.Carve(blocks, column, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.WormCaves);
 
+        // The jungle's leaf-covered shafts, with the carvers, so the ores rim their walls and the cave palette
+        // dresses them like any cave face
+        if (WorldSeed.Profile == WorldGenProfile.Dynamic && Admits(stampGates, JungleShafts.WriteBand(column), lowerBoundY))
+        {
+            var state = chunk.StateArray;
+            JungleShafts.Stamp(blocks, ref state, column, worldX0, lowerBoundY, worldZ0);
+            chunk.StateArray = state;
+        }
+        timer?.Mark(Stage.JungleShafts);
+
         // After the carvers, so veins rim cave walls instead of being eaten by them. Each ore's richness follows
         // the cave biome map (a per-cell threshold shift; null keeps the plain field).
         if (WorldGenerationConfig.MalachiteEnabled)

@@ -652,7 +652,11 @@ lattice and blended with `OreNoiseLattice.Trilinear`, and the one rule `CaveBiom
 its depth under its column's top and the column's stored, dithered surface biome into a cave biome:
 - **Echo**: from a jittered cover (`CaveEchoCoverBlocks` plus up to `CaveEchoCoverJitterBlocks`) under the column top
   down to `CaveEchoBottomY + CaveEchoDriftBlocks * drift`, a frozen or taiga column's caves are FrozenEcho (frost_stone,
-  permafrost floors), a desert column's DesertEcho (sandstone), every other column's plain.
+  permafrost floors), a desert column's DesertEcho (sandstone), a Dynamic jungle column's JungleEcho down to
+  `JungleTubeMaxDepth` under its top only (plain below, so the regular caves return deeper), every other column's plain.
+  JungleEcho's palette overgrows only the cave faces (`CaveBiomePalette.Wall`/`Floor`/`Ceiling` `overgrown_stone`,
+  `mossy_cobblestone` accents at `CaveJungleAccentRate`); the rock behind them stays stone. No echo volume carries it
+  (`CaveEchoVolumes`, whose site cache is keyed by seed and profile).
 - **Sub-biomes**: under the echo, MagmaDeep (scorched_hellrock, magma_block accents) at or below
   `CaveDeepTopY + CaveDeepDriftBlocks * deepDrift`; above it the selector picks Crystal (stone with crystal_block
   accents), plain or Fungal (fungal_moss floors, fungal_soil ceilings, fungal_glow accents).
@@ -675,7 +679,19 @@ spot per biome), `LayerBandTests.CaveBiomeBandsLieAboveTheBarrierInOrder`; `visu
 **Cave shape and ores (CB-2)**, read from the same map: crystal cells open bigger cheese rooms, fungal cells wider spaghetti
 tunnels and magma-touched cells both cheese and caverns (`CaveShape`, scaled per region by `NoiseCaves`' ninth channel), and a
 worm node's radius is multiplied by its center's biome factor (`WormCarver.RadiusFactorAt`, exactly 1 above the sub band, so
-worms, which rarely reach it, mostly keep their size); plain and frozen echo use regular carving; desert has separate elongated tunnels and pocket rooms. The four Y-band ores shift
+worms, which rarely reach it, mostly keep their size); plain and frozen echo use regular carving; desert has separate elongated tunnels and pocket rooms; the jungle echo carves tubes only (`NoiseCaves.IsJungleTube`: the wide spaghetti pair at `JungleTunnelRadius`, the narrow pair unmasked at `JungleBranchRadius`, no cheese, pockets or caverns).
+
+**Jungle shafts** (`WorldGen/Caves/JungleShafts.cs`, Dynamic only, its own `Stage.JungleShafts` right after the worm caves
+with a `StampGateTests` row): at most one per `JungleShaftCellBlocks` cell, a hashed site kept with `JungleShaftChance` where
+its column is dry jungle at least `JungleShaftMinGround` high and clear of `FeatureExclusion`. A round hole (radius
+`JungleShaftMin/MaxRadius`, wobbling with height, drifting at most `JungleShaftDrift` blocks) drops 24-48 blocks from the
+surface into a wider bell at its foot; its mouth (each column's own top cell) is capped by persistent `mahogany_leaves` on
+`JungleShaftCoverShare` of its cells, with `jungle_vine` hanging under some of them. `CellAt` is the one per-cell rule the
+stamp follows; the site cache is keyed by cell, seed and profile. Trees keep their trunks off a mouth
+(`TreeGenerator.TryGetTree` asks `JungleShafts.IntersectsDisc`); the cave palette dresses the shaft walls below the echo
+cover. `JungleShaftTests`; `visual-examples/jungle-caves.json` (mouth, down the shaft, its bell, a tube; `VOXEL_TIME=147`).
+The jungle echo has its own fog and ambient (`SkyConfig.CaveFogJungleEcho`/`CaveAmbientJungleEcho`), mist motes and Miner's
+Chest table (`ruin_underground_jungle`). The four Y-band ores shift
 their thresholds per cell by biome (`CaveRichness`: malachite richer in crystal, coal in fungal and desert echo caves but leaner
 in the magma deep, hematite richer there, tin in both echoes), and three exclusive ores (`CaveOres`, seeds 183-185, its own
 `Stage.CaveOres` right after `Tin` with a `CaveOres.WriteBand` and a `StampGateTests` row) grow only in plain stone of their own

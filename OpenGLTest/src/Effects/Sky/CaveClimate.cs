@@ -33,6 +33,7 @@ public static class CaveClimate
         targets[(int)CaveBiome.Fungal] = Full(SkyConfig.CaveFogStrength, SkyConfig.CaveFogFungal, SkyConfig.CaveAmbientFungal);
         targets[(int)CaveBiome.MagmaDeep] =
             Full(SkyConfig.CaveFogStrengthMagmaDeep, SkyConfig.CaveFogMagmaDeep, SkyConfig.CaveAmbientMagmaDeep);
+        targets[(int)CaveBiome.JungleEcho] = Full(SkyConfig.CaveFogStrength, SkyConfig.CaveFogJungleEcho, SkyConfig.CaveAmbientJungleEcho);
         return targets;
     }
 
@@ -114,6 +115,7 @@ public static class CaveClimate
         CaveBiome.Crystal => (FireParticleKind.Spark, ParticleConfig.CaveMoteCrystalPerSecond),
         CaveBiome.Fungal => (FireParticleKind.Spark, ParticleConfig.CaveMoteFungalPerSecond),
         CaveBiome.MagmaDeep => (FireParticleKind.Ember, ParticleConfig.CaveMoteMagmaDeepPerSecond),
+        CaveBiome.JungleEcho => (FireParticleKind.Steam, ParticleConfig.CaveMoteJungleEchoPerSecond),
         _ => (null, 0f),
     };
 }

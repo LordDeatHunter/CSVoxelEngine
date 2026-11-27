@@ -251,6 +251,9 @@ public const float DayLengthSeconds = 2400f;
     /// <summary>sRGB fog color of a desert echo cave: a dusty ochre.</summary>
     public static readonly System.Numerics.Vector3 CaveFogDesertEcho = new(0.12f, 0.09f, 0.05f);
 
+    /// <summary>sRGB fog color of a jungle echo cave: a damp, mossy green.</summary>
+    public static readonly System.Numerics.Vector3 CaveFogJungleEcho = new(0.06f, 0.11f, 0.06f);
+
     /// <summary>sRGB fog color of a crystal cave: a dim violet.</summary>
     public static readonly System.Numerics.Vector3 CaveFogCrystal = new(0.08f, 0.06f, 0.13f);
 
@@ -265,6 +268,9 @@ public const float DayLengthSeconds = 2400f;
 
     /// <summary>Per-channel ambient factor of a desert echo cave at full strength: a touch warmer.</summary>
     public static readonly System.Numerics.Vector3 CaveAmbientDesertEcho = new(1.05f, 1f, 0.92f);
+
+    /// <summary>Per-channel ambient factor of a jungle echo cave at full strength: a touch greener.</summary>
+    public static readonly System.Numerics.Vector3 CaveAmbientJungleEcho = new(0.95f, 1.05f, 0.93f);
 
     /// <summary>Per-channel ambient factor of a crystal cave at full strength: a touch cooler and violet.</summary>
     public static readonly System.Numerics.Vector3 CaveAmbientCrystal = new(0.98f, 0.94f, 1.08f);

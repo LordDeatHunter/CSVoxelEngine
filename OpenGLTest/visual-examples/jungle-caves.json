@@ -1,0 +1,28 @@
+{
+  // The jungle's caves: run with VOXEL_SCRIPT=visual-examples/jungle-caves.json VOXEL_TIME=147 from OpenGLTest/. Shots land
+  // in visual/jungle-caves/. Seed 1337 (Dynamic) has a leaf-covered shaft at (4051, 747), its mouth at y 68 and its foot at
+  // y 20 (JungleShaftTests), and an overgrown tube at (1731.5, 89.0, -1724.5) (CaveBiomeSpotTests): the mouth from above,
+  // the view down the shaft from under its cap, its bell from the foot looking up, and the tube.
+  "steps": [
+    { "op": "teleport", "pos": [4043.5, 70.6, 747.5], "yaw": 0, "pitch": -30 },
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "mouth", "hideHud": true },
+    { "op": "teleport", "pos": [4051.5, 64.5, 747.5], "yaw": 90, "pitch": -80 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "down", "hideHud": true },
+    { "op": "teleport", "pos": [4051.5, 23.5, 747.5], "yaw": 90, "pitch": 70 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "up", "hideHud": true },
+    { "op": "look", "yaw": 0, "pitch": -10 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "foot", "hideHud": true },
+    { "op": "teleport", "pos": [1731.5, 91.62, -1724.5], "yaw": 0, "pitch": -5 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "tube", "hideHud": true },
+    { "op": "look", "yaw": 180, "pitch": -5 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "tube-back", "hideHud": true }
+  ]
+}

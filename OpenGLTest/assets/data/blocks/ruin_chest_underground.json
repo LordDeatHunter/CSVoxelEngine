@@ -3,7 +3,7 @@
   // Worldgen-only: the underground ruin stamp writes the cave biome of the chest's own cell into state bits 2-7 as its tier, and the
   // chest holds nothing until first opened or broken, then rolls the loot table "tiers" names for that tier from the hash of its cell
   // and the world seed. The tiers follow the CaveBiome ordinals: Plain (the plain "ruin_underground"), FrozenEcho, DesertEcho,
-  // Crystal, Fungal, MagmaDeep; each flavoured table nests "ruin_underground" and adds its cave's own pool. It is picked as a wooden
+  // Crystal, Fungal, MagmaDeep, JungleEcho; each flavoured table nests "ruin_underground" and adds its cave's own pool. It is picked as a wooden
   // chest and drops nothing but its contents.
   "name": "Miner's Chest",
   "model": { "parent": "block/chest", "textures": { "front": "chest_ruin_underground_front", "back": "chest_ruin_underground_back", "left": "chest_ruin_underground_left", "right": "chest_ruin_underground_right", "bottom": "chest_ruin_underground_bottom", "top": "chest_ruin_underground_top" } },
@@ -21,7 +21,7 @@
     "skin": "chest_ruin_underground",
     "tiers": [
       "ruin_underground", "ruin_underground_frozen", "ruin_underground_desert",
-      "ruin_underground_crystal", "ruin_underground_fungal", "ruin_underground_magma"
+      "ruin_underground_crystal", "ruin_underground_fungal", "ruin_underground_magma", "ruin_underground_jungle"
     ]
   }
 }

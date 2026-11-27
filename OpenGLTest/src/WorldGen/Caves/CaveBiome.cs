@@ -25,4 +25,8 @@ public enum CaveBiome
 
     /// <summary>The magma-touched deep right above the barrier: scorched rock and glowing magma.</summary>
     MagmaDeep,
+
+    /// <summary>A jungle column's shallow caves (Dynamic only): wide tube tunnels with overgrown stone faces,
+    /// down to <see cref="WorldGenerationConfig.JungleTubeMaxDepth"/> under the surface.</summary>
+    JungleEcho,
 }

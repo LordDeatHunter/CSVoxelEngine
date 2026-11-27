@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Loot;
+using VoxelEngine.Content.Recipes;
 using VoxelEngine.Items;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Features;
@@ -29,6 +30,15 @@ public sealed class StonePebbleTests : IDisposable
     private static Item PebbleOf(BlockType pile) =>
         ItemRegistry.All.Single(i => i.UseAction == ItemUseAction.PlaceStack && i.UseBlockId == pile.Id);
 
+    /// <summary>Whether <paramref name="recipe"/> takes exactly what one <paramref name="crush"/> throws out: its result
+    /// at its count and each byproduct at its count, nothing else.</summary>
+    private static bool TakesExactly(CraftingRecipe recipe, CrushRecipe crush)
+    {
+        var outputs = crush.Byproducts.Prepend((crush.ResultId, crush.ResultCount)).ToArray();
+        return recipe.Ingredients.Length == outputs.Length
+               && outputs.All(o => recipe.Ingredients.Any(i => i.Accepts(o.Item1) && i.Count == o.Item2));
+    }
+
     private static List<ushort> Roll(LootTable table, int count = 0)
     {
         var into = new List<ushort>();
@@ -49,14 +59,16 @@ public sealed class StonePebbleTests : IDisposable
             Assert.NotNull(BlockType.ById[press.ResultId]);
 
             // Every rock the quern grinds into this pebble gives exactly one press's worth, and mined whole it drops
-            // the very cobble those pebbles press into: crushing neither makes nor loses stone
+            // the very cobble that everything the crush throws out (the pebbles and any byproduct, an overgrown
+            // stone's vine) crafts back into: crushing neither makes nor loses stone
             var rocks = ContentRegistry.CrushRecipes.Where(r => r.ResultId == pebble.Id).ToArray();
             Assert.NotEmpty(rocks);
             foreach (var crush in rocks)
             {
                 Assert.Equal(press.Ingredients[0].Count, crush.ResultCount);
+                var back = Assert.Single(ContentRegistry.CraftingRecipes, r => TakesExactly(r, crush));
                 var rock = BlockType.ById[crush.InputId]!;
-                Assert.Equal([press.ResultId], Roll(rock.LootTable!));
+                Assert.Equal([back.ResultId], Roll(rock.LootTable!));
             }
         }
     }

@@ -731,6 +731,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
 
 `WorldGen/Caves/DesertCaves.cs`: bounded desert rooms with broad scale/aspect/depth variation and coherent inward/outward wall detail, composed with elongated noise tunnels.
 
+`WorldGen/Caves/JungleShafts.cs`: the jungle's leaf-covered shafts (Dynamic only): hashed sites per cell, the one per-cell `CellAt` rule (air, persistent leaf cap, hanging vines), the chunk stamp and the trunk-clearance query trees use.
+
 `WorldGen/Features/Underground/CaveFluidSources.cs`: shared, spaced 3D source-group candidates for cave water and lava.
 
 `WorldGen/Features/Underground/CaveLavaLakes.cs`: seed-owned bounded floods of natural cave depressions, flat contained source surfaces, depth-dependent size budgets, cross-chunk plans and local writes; profile-dependent plans reset at seed/profile Apply and quiesced final EndWorld.

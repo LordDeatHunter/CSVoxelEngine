@@ -34,6 +34,8 @@ internal sealed class WorldgenStageTimer
         NoiseCaves,
         /// <summary>WormCarver.Carve.</summary>
         WormCaves,
+        /// <summary>JungleShafts.Stamp.</summary>
+        JungleShafts,
         /// <summary>MalachiteGenerator.Stamp.</summary>
         Malachite,
         /// <summary>CoalGenerator.Stamp.</summary>

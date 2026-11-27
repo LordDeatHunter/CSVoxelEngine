@@ -81,23 +81,30 @@ public static class CaveBiomes
         var frostStone = Block("frost_stone");
         var sandstone = Block("sandstone");
         var scorched = Block("scorched_hellrock");
+        var overgrown = Block("overgrown_stone");
         RockBlock = stone;
 
         Palettes = new CaveBiomePalette[Enum.GetValues<CaveBiome>().Length];
-        Palettes[(int)CaveBiome.Plain] = new CaveBiomePalette(stone, stone, stone, stone, 0);
+        Palettes[(int)CaveBiome.Plain] = new CaveBiomePalette(stone, stone, stone, stone, stone, 0);
         Palettes[(int)CaveBiome.FrozenEcho] = new CaveBiomePalette(
-            Stone: frostStone, Floor: Block("permafrost"), Ceiling: frostStone, Accent: frostStone, AccentRate: 0);
+            Stone: frostStone, Wall: frostStone, Floor: Block("permafrost"), Ceiling: frostStone, Accent: frostStone,
+            AccentRate: 0);
         Palettes[(int)CaveBiome.DesertEcho] = new CaveBiomePalette(
-            Stone: sandstone, Floor: sandstone, Ceiling: sandstone, Accent: sandstone, AccentRate: 0);
+            Stone: sandstone, Wall: sandstone, Floor: sandstone, Ceiling: sandstone, Accent: sandstone, AccentRate: 0);
         Palettes[(int)CaveBiome.Crystal] = new CaveBiomePalette(
-            Stone: stone, Floor: stone, Ceiling: stone, Accent: Block("crystal_block"),
+            Stone: stone, Wall: stone, Floor: stone, Ceiling: stone, Accent: Block("crystal_block"),
             AccentRate: WorldGenerationConfig.CaveCrystalAccentRate);
         Palettes[(int)CaveBiome.Fungal] = new CaveBiomePalette(
-            Stone: stone, Floor: Block("fungal_moss"), Ceiling: Block("fungal_soil"), Accent: Block("fungal_glow"),
-            AccentRate: WorldGenerationConfig.CaveFungalAccentRate);
+            Stone: stone, Wall: stone, Floor: Block("fungal_moss"), Ceiling: Block("fungal_soil"),
+            Accent: Block("fungal_glow"), AccentRate: WorldGenerationConfig.CaveFungalAccentRate);
         Palettes[(int)CaveBiome.MagmaDeep] = new CaveBiomePalette(
-            Stone: scorched, Floor: scorched, Ceiling: scorched, Accent: Block("magma_block"),
+            Stone: scorched, Wall: scorched, Floor: scorched, Ceiling: scorched, Accent: Block("magma_block"),
             AccentRate: WorldGenerationConfig.CaveMagmaAccentRate);
+        // Only the jungle's cave faces are overgrown: the rock behind them stays stone, so mining under a jungle
+        // does not turn every block into overgrown stone
+        Palettes[(int)CaveBiome.JungleEcho] = new CaveBiomePalette(
+            Stone: stone, Wall: overgrown, Floor: overgrown, Ceiling: overgrown, Accent: Block("mossy_cobblestone"),
+            AccentRate: WorldGenerationConfig.CaveJungleAccentRate);
     }
 
     /// <summary>Builds the noises from the current seed (static constructor and <see cref="WorldSeed.Apply"/>).</summary>
@@ -148,7 +155,7 @@ public static class CaveBiomes
         if (y <= WorldGenerationConfig.BarrierTopY) return CaveBiome.Plain;
 
         if (y > EchoLine(drift))
-            return depth < CoverDepth(drift) ? CaveBiome.Plain : EchoOf(surface);
+            return depth < CoverDepth(drift) ? CaveBiome.Plain : EchoAtDepth(EchoOf(surface), depth);
 
         return y <= DeepLine(deepDrift) ? CaveBiome.MagmaDeep : SelectorBiome(selector);
     }
@@ -217,7 +224,7 @@ public static class CaveBiomes
             {
                 if (echo == CaveBiome.Plain || depth < CoverLo) return true;
                 if (depth < CoverHi) return false;
-                biome = echo;
+                biome = EchoAtDepth(echo, depth);
                 return true;
             }
 
@@ -246,13 +253,21 @@ public static class CaveBiomes
     private static float DeepLine(float deepDrift) =>
         WorldGenerationConfig.CaveDeepTopY + WorldGenerationConfig.CaveDeepDriftBlocks * deepDrift;
 
-    /// <summary>The cave echo of a surface biome; plain for a biome without one.</summary>
+    /// <summary>The cave echo of a surface biome; plain for a biome without one. The jungle's is Dynamic only, so
+    /// a Legacy world keeps generating exactly what it did.</summary>
     internal static CaveBiome EchoOf(Biome surface) => surface switch
     {
         Biome.Frozen or Biome.Taiga => CaveBiome.FrozenEcho,
         Biome.Desert => CaveBiome.DesertEcho,
+        Biome.Jungle when WorldSeed.Profile == WorldGenProfile.Dynamic => CaveBiome.JungleEcho,
         _ => CaveBiome.Plain,
     };
+
+    /// <summary>An echo cell's biome at <paramref name="depth"/> under its column's top: the jungle's tube caves end
+    /// at <see cref="WorldGenerationConfig.JungleTubeMaxDepth"/>, and the regular caves below them are plain.
+    /// A function of the column's depth alone, so <see cref="CellRule.TryDecide"/> applies it exactly.</summary>
+    private static CaveBiome EchoAtDepth(CaveBiome echo, int depth) =>
+        echo == CaveBiome.JungleEcho && depth > WorldGenerationConfig.JungleTubeMaxDepth ? CaveBiome.Plain : echo;
 
     /// <summary>
     /// Where chunk-local rock cell (lx, ly, lz) sits against the open cave, read from the chunk's own
@@ -286,6 +301,7 @@ public static class CaveBiomes
         {
             CaveCellRole.Floor => p.Floor,
             CaveCellRole.Ceiling => p.Ceiling,
+            CaveCellRole.Wall => p.Wall,
             _ => p.Stone,
         };
     }

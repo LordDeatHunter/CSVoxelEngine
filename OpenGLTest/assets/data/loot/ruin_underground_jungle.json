@@ -1,0 +1,15 @@
+{
+  // An abandoned mining base in a jungle tube cave: the plain underground haul, plus the overgrown stone, vines and
+  // mahogany the jungle above it grows.
+  "pools": [
+    { "rolls": 1, "entries": [ { "table": "ruin_underground" } ] },
+    {
+      "rolls": { "min": 1, "max": 2 },
+      "entries": [
+        { "item": "block/overgrown_stone", "weight": 3, "count": { "min": 2, "max": 6 } },
+        { "item": "item/vine", "weight": 3, "count": { "min": 2, "max": 5 } },
+        { "item": "block/mahogany_log", "weight": 2, "count": { "min": 1, "max": 3 } }
+      ]
+    }
+  ]
+}

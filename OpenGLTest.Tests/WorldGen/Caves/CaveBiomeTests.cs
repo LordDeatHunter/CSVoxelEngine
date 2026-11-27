@@ -235,6 +235,20 @@ public sealed class CaveBiomeTests
     [Fact]
     public void BandsAreBoundedAndOrdered()
     {
+        // Dynamic, the profile every cave biome (the jungle's included) generates in
+        WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
+        try
+        {
+            AssertBandsAreBoundedAndOrdered();
+        }
+        finally
+        {
+            WorldSeed.Apply(WorldSeed.Default);
+        }
+    }
+
+    private static void AssertBandsAreBoundedAndOrdered()
+    {
         var biomes = Enum.GetValues<Biome>();
         var seen = new HashSet<CaveBiome>();
         var state = 0xC4FE_0003UL;
@@ -258,6 +272,14 @@ public sealed class CaveBiomeTests
                     WorldGenerationConfig.CaveEchoBottomY - WorldGenerationConfig.CaveEchoDriftBlocks), at);
                 Assert.True(height - y >= WorldGenerationConfig.CaveEchoCoverBlocks, at);
                 // Expanded 3D echoes can extend under a different surface biome.
+            }
+
+            // The jungle's tubes: only under a jungle column (no volume carries them), between the cover and the
+            // tube floor
+            if (cave == CaveBiome.JungleEcho)
+            {
+                Assert.Equal(Biome.Jungle, surface);
+                Assert.InRange(height - y, WorldGenerationConfig.CaveEchoCoverBlocks, WorldGenerationConfig.JungleTubeMaxDepth);
             }
 
             if (cave is CaveBiome.Crystal or CaveBiome.Fungal or CaveBiome.MagmaDeep)

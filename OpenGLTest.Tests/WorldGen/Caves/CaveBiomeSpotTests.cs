@@ -40,7 +40,20 @@ public sealed class CaveBiomeSpotTests
     [Fact]
     public void EveryCaveBiomeHasAnOpenCaveSpot()
     {
-        WorldSeed.Apply(WorldSeed.Default);
+        // Dynamic, the profile every cave biome (the jungle's included) generates in
+        WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
+        try
+        {
+            AssertEveryCaveBiomeHasAnOpenCaveSpot();
+        }
+        finally
+        {
+            WorldSeed.Apply(WorldSeed.Default);
+        }
+    }
+
+    private void AssertEveryCaveBiomeHasAnOpenCaveSpot()
+    {
         var found = new Dictionary<CaveBiome, Vector3>();
         var generated = 0;
 
@@ -62,13 +75,15 @@ public sealed class CaveBiomeSpotTests
         foreach (var (cx, cz) in Ring(EchoMaxRings, EchoStepChunks))
         {
             if (generated >= MaxGeneratedChunks
-                || (found.ContainsKey(CaveBiome.FrozenEcho) && found.ContainsKey(CaveBiome.DesertEcho))) break;
+                || (found.ContainsKey(CaveBiome.FrozenEcho) && found.ContainsKey(CaveBiome.DesertEcho)
+                    && found.ContainsKey(CaveBiome.JungleEcho))) break;
 
             var surface = TerrainGenerator.BiomeAt(cx * Chunk.Size + 8, cz * Chunk.Size + 8);
             var echo = surface switch
             {
                 Biome.Frozen => CaveBiome.FrozenEcho,
                 Biome.Desert => CaveBiome.DesertEcho,
+                Biome.Jungle => CaveBiome.JungleEcho,
                 _ => CaveBiome.Plain,
             };
             if (echo == CaveBiome.Plain || found.ContainsKey(echo)) continue;
@@ -76,7 +91,8 @@ public sealed class CaveBiomeSpotTests
             var column = ColumnCache.Get(cx, cz);
             if (Array.Exists(column.Biomes, b => b != surface)) continue;
             var top = column.MinHeight >> Chunk.SizeShift;
-            for (var k = 2; k <= 5; k++)
+            // The jungle's tubes are a shallow band: its search starts right under the ground
+            for (var k = echo == CaveBiome.JungleEcho ? 1 : 2; k <= (echo == CaveBiome.JungleEcho ? 4 : 5); k++)
             {
                 generated++;
                 Search(new Vector3(cx, top - k, cz), column, found);
