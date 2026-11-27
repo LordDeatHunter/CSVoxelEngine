@@ -63,6 +63,8 @@ body wears.
 ### Consumables
 
 - [ ] **Mana draught** — `mana_draught.png`.
+- [ ] **Cobweb** — `blocks/cobweb.png` (32x32 cutout, drawn on a cross model), made by `tools/generate-cobweb-texture.py`
+  (an orb web of 1 px threads, 3 colors). Replace with hand-drawn art and delete the generator.
 - [ ] **Spider silk and scorpion stinger** — `spider_silk.png`, `scorpion_stinger.png` (32x32, drawn at half
   resolution, small palettes). Made by
   `tools/generate-crawler-item-sprites.py`: replace them by editing that generator (or remove it in the same change), or a

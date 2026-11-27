@@ -1,0 +1,45 @@
+{
+  // Cobweb check: run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/cobweb.json
+  // Shots land in visual/cobweb/. A cluster of cobwebs strung on a stone slab in the open sky ahead of the camera,
+  // close up and from a little further off.
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "wait", "seconds": 12 },
+    { "op": "teleport", "pos": [0.5, 121.5, -2.5], "yaw": -90, "pitch": -20 },
+    { "op": "setblock", "pos": [-2, 119, -9], "block": "block/stone" },
+    { "op": "setblock", "pos": [-2, 119, -8], "block": "block/stone" },
+    { "op": "setblock", "pos": [-2, 119, -7], "block": "block/stone" },
+    { "op": "setblock", "pos": [-2, 119, -6], "block": "block/stone" },
+    { "op": "setblock", "pos": [-1, 119, -9], "block": "block/stone" },
+    { "op": "setblock", "pos": [-1, 119, -8], "block": "block/stone" },
+    { "op": "setblock", "pos": [-1, 119, -7], "block": "block/stone" },
+    { "op": "setblock", "pos": [-1, 119, -6], "block": "block/stone" },
+    { "op": "setblock", "pos": [0, 119, -9], "block": "block/stone" },
+    { "op": "setblock", "pos": [0, 119, -8], "block": "block/stone" },
+    { "op": "setblock", "pos": [0, 119, -7], "block": "block/stone" },
+    { "op": "setblock", "pos": [0, 119, -6], "block": "block/stone" },
+    { "op": "setblock", "pos": [1, 119, -9], "block": "block/stone" },
+    { "op": "setblock", "pos": [1, 119, -8], "block": "block/stone" },
+    { "op": "setblock", "pos": [1, 119, -7], "block": "block/stone" },
+    { "op": "setblock", "pos": [1, 119, -6], "block": "block/stone" },
+    { "op": "setblock", "pos": [2, 119, -9], "block": "block/stone" },
+    { "op": "setblock", "pos": [2, 119, -8], "block": "block/stone" },
+    { "op": "setblock", "pos": [2, 119, -7], "block": "block/stone" },
+    { "op": "setblock", "pos": [2, 119, -6], "block": "block/stone" },
+    { "op": "setblock", "pos": [-1, 120, -7], "block": "block/cobweb" },
+    { "op": "setblock", "pos": [0, 120, -7], "block": "block/cobweb" },
+    { "op": "setblock", "pos": [1, 120, -7], "block": "block/cobweb" },
+    { "op": "setblock", "pos": [0, 121, -7], "block": "block/cobweb" },
+    { "op": "setblock", "pos": [-1, 120, -8], "block": "block/cobweb" },
+    { "op": "setblock", "pos": [1, 121, -8], "block": "block/cobweb" },
+    { "op": "setblock", "pos": [0, 120, -8], "block": "block/cobweb" },
+    { "op": "setblock", "pos": [2, 120, -6], "block": "block/cobweb" },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "close", "hideHud": true },
+    { "op": "teleport", "pos": [4.5, 123.5, -0.5], "yaw": -125, "pitch": -25 },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "angle", "hideHud": true }
+  ]
+}

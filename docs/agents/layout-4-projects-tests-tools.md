@@ -115,7 +115,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Graphics/                    # shader defines and the chunk-draw shader guard, cutout mips, tile materials
   Interaction/                 # raycast and targeting, mining, combat and the slice combo,
                                #   placement, support, doors and stairs, multiblocks, the selection
-                               #   outline, the bow's shot (BowShotTests); its own helper
+                               #   outline, the bow's shot (BowShotTests), the cobweb and its blade and fall flags
+                               #   (CobwebTests); its own helper
                                #   SupportTestWorld
   DevStudio/                   # the OpenGLTest.DevStudio project: the timeline, the
                                #   preview states, the display editor and its JSON writer, the quest editor
@@ -287,6 +288,7 @@ tools/                                # asset generators: models, animation clip
   generate-mold-models.ps1            # the eighteen cast molds' block models under assets/models/block/, from their sprites' alpha silhouettes
   generate-sandworm-model.py          # deterministic sandworm .bbmodel, skin and fang sprite (placeholder art); --check
   generate-spell-sfx.py               # deterministic placeholder spell sounds (spell_cast/impact/fizzle.wav), --check
+  generate-cobweb-texture.py          # deterministic placeholder cobweb tile: an orb web of 1 px threads, 3 colors
   generate-crawler-item-sprites.py    # deterministic placeholder sprites of the crawlers' drops (spider silk, scorpion
                                       #   stinger); --check
   generate-wildlife-item-sprites.py   # deterministic placeholder sprites of the wild animals' drops (meats raw and cooked,

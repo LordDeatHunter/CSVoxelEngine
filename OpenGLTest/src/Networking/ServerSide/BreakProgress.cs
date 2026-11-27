@@ -88,7 +88,7 @@ public sealed class BreakProgress
         _startedAt = now;
         _hardness = Mining.HardnessOf(blockId, state);
         _priorDamage = Math.Max(0f, priorDamage);
-        _hitDamage = Mining.BlockDamage(held);
+        _hitDamage = Mining.BlockDamage(held, blockId);
         _hitGapSeconds = Mining.BlockHitGapSeconds(held, speedFactor);
         _requiredSeconds = RequiredSeconds(_hardness, _hitDamage, _hitGapSeconds, _priorDamage);
     }

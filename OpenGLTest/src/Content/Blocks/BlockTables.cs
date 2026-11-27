@@ -77,6 +77,7 @@ internal static class BlockTables
         BlockType.CastsAoById = new bool[idCount];
         BlockType.StackSolidStateById = new byte[idCount];
         BlockType.MovementSpeedById = new float[idCount];
+        BlockType.FallSpeedById = new float[idCount];
         BlockType.FrictionById = new float[idCount];
         Array.Fill(BlockType.FrictionById, BlockType.DefaultFriction);
         BlockType.PebbleWeightById = new float[idCount];

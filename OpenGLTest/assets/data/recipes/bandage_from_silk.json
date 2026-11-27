@@ -1,0 +1,9 @@
+{
+  // Spider silk wound over a pad of vine: a bandage without cotton
+  "result": "item/bandage",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/spider_silk", "count": 3 },
+    { "item": "item/vine", "count": 2 }
+  ]
+}

@@ -111,6 +111,29 @@ public static class PlayerBodyProbe
         return false;
     }
 
+    /// <summary>
+    /// The fastest the body may fall where it stands: the smallest <see cref="BlockType.FallSpeedOf"/> among the
+    /// pass-through blocks its box overlaps (a cobweb catches a fall), or 0 when none of them holds a fall. The local
+    /// physics caps its descent with it and both fall trackers forget a fall it holds.
+    /// </summary>
+    public static float FallCap(Vector3 eye, ChunkManager chunks)
+    {
+        var feet = eye.Y - Camera.EyeHeight;
+        var min = new Vector3(eye.X - PlayerPhysics.PlayerRadius, feet, eye.Z - PlayerPhysics.PlayerRadius);
+        var max = new Vector3(eye.X + PlayerPhysics.PlayerRadius, feet + PlayerPhysics.PlayerHeight,
+            eye.Z + PlayerPhysics.PlayerRadius);
+        VoxelCoords.CellRange(min, max, out var minX, out var minY, out var minZ, out var maxX, out var maxY, out var maxZ);
+        var cap = 0f;
+        for (var x = minX; x <= maxX; x++)
+        for (var y = minY; y <= maxY; y++)
+        for (var z = minZ; z <= maxZ; z++)
+        {
+            var speed = BlockType.FallSpeedOf(chunks.GetBlockGlobal(x, y, z));
+            if (speed > 0f && (cap == 0f || speed < cap)) cap = speed;
+        }
+        return cap;
+    }
+
     // The block columns the body's footprint covers
     private static void FootprintCells(Vector3 eye, out int minX, out int minZ, out int maxX, out int maxZ)
     {

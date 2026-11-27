@@ -8,7 +8,7 @@ namespace VoxelEngine.Player;
 /// lands. Fed one observation per tick by its owner (<see cref="World"/> once a frame for
 /// the local player), from explicit feet heights and body flags, so it never reads a camera.
 /// A step of more than <c>maxStepBlocks</c> between two observations is a teleport (spawn
-/// settle, scripts, a respawn), never a fall; flight forgets the fall; landing in water or
+/// settle, scripts, a respawn), never a fall; flight and a body held by a cobweb forget the fall; landing in water or
 /// in creative is free, and so is a fall during which the body was fall immune at any point (the
 /// featherfall a battle tower's collapse grants, see <see cref="Status.StatusEffectSet.FallImmune"/>).
 /// </summary>
@@ -42,11 +42,12 @@ public sealed class FallTracker
     /// which springs the body back up, or a soft-landing block;
     /// <see cref="PlayerBodyProbe.LandingCushioned"/>) or unless any observation of the fall, the landing's
     /// included, was <paramref name="fallImmune"/> (a featherfall effect, so a fall that began under it is free even
-    /// when the effect ran out on the way down); <paramref name="flying"/> and a step larger than
-    /// <paramref name="maxStepBlocks"/> reset the peak to the current feet.
+    /// when the effect ran out on the way down); <paramref name="flying"/>, <paramref name="caught"/> (a block holding the
+    /// fall, <see cref="PlayerBodyProbe.FallCap"/>) and a step larger than <paramref name="maxStepBlocks"/> reset the peak
+    /// to the current feet.
     /// </summary>
     public int Observe(float feet, bool grounded, bool flying, bool inWater, bool creative, float maxStepBlocks,
-        bool cushioned = false, bool fallImmune = false)
+        bool cushioned = false, bool fallImmune = false, bool caught = false)
     {
         var damage = 0;
         LandedDrop = 0f;
@@ -64,7 +65,7 @@ public sealed class FallTracker
             _wasGrounded = grounded;
             _fallImmune = false;
         }
-        else if (flying)
+        else if (flying || caught)
         {
             _fallPeakFeet = feet;
             _wasGrounded = grounded;

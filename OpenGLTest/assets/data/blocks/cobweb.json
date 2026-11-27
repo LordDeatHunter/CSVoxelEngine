@@ -1,0 +1,23 @@
+{
+  // A spider's web, strung through a den: walked through at a crawl and holding a fall to a slow drift (the spiders
+  // crawl through it at full speed: they ignore what does not collide). A blade cuts it several times faster than a
+  // hand, and a scythe's sweep clears it in swathes (tags/scythe_harvest.json). Drops spider silk now and then.
+  "name": "Cobweb",
+  "model": { "parent": "block/cross", "textures": { "cross": "cobweb" } },
+  "hardness": 2,
+  "bladeFactor": 2.5,
+  "solid": false,
+  "movementSpeed": 0.15,
+  "fallSpeed": 1.5,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "flammable": true,
+  "light": { "passes": true },
+  "hasItem": false,
+  "blocksSight": false,
+  "loot": "cobweb",
+  "sfx": "hit_grass",
+  "stepSfx": "step_grass",
+  "hitbox": { "min": [0.05, 0.05, 0.05], "max": [0.95, 0.95, 0.95] }
+}

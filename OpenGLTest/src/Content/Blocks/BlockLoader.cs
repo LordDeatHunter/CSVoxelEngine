@@ -159,10 +159,12 @@ internal static class BlockLoader
             FootprintVisibility = Math.Clamp(definition.FootprintVisibility ?? FootprintConfig.DefaultVisibility, 0f, 1f),
             FootprintPersistence = Math.Max(definition.FootprintPersistence ?? FootprintConfig.DefaultPersistenceSeconds, 0f),
             Hardness = hardness,
+            BladeFactor = BlockFieldRules.ParseBladeFactor(definition, path),
             RequiresTool = requiresTool,
             Tools = tools,
             Solid = solid,
             MovementSpeed = ground.MovementSpeed,
+            FallSpeed = ground.FallSpeed,
             Friction = ground.Friction,
             PebbleWeight = ground.PebbleWeight,
             FootstepDust = ground.FootstepDust,
@@ -272,6 +274,7 @@ internal static class BlockLoader
         BlockType.OpenableById[id] = type.Openable;
         BlockType.StackSolidStateById[id] = (byte)stackSolidAt;
         BlockType.MovementSpeedById[id] = type.MovementSpeed;
+        BlockType.FallSpeedById[id] = type.FallSpeed;
         BlockType.FrictionById[id] = type.Friction;
         BlockType.PebbleWeightById[id] = type.PebbleWeight;
         BlockType.FootstepDustById[id] = type.FootstepDust;

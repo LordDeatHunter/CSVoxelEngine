@@ -19,7 +19,7 @@ internal readonly record struct SupportRules(bool NeedsSupport, bool FlowResista
 
 /// <summary>How a body moves over and through a block: speed, grip, pebbles, footfall dust and contact damage.</summary>
 internal readonly record struct GroundTraits(
-    float MovementSpeed, float Friction, float PebbleWeight, bool FootstepDust, float ContactDamage);
+    float MovementSpeed, float Friction, float PebbleWeight, bool FootstepDust, float ContactDamage, float FallSpeed);
 
 /// <summary>How the player body meets a block's top: the soft layer it sinks into and whether a landing on it is free.</summary>
 internal readonly record struct BodySurface(float Sink, bool SoftLanding);
@@ -320,7 +320,15 @@ internal static class BlockFieldRules
             throw new InvalidOperationException(
                 $"Block '{path}' has contactDamage {definition.ContactDamage}; expected 0..100.");
 
-        return new GroundTraits(movementSpeed, friction, pebbleWeight, footstepDust, contactDamage);
+        var fallSpeed = definition.FallSpeed ?? 0f;
+        if (!float.IsFinite(fallSpeed) || fallSpeed < 0f || fallSpeed > 50f)
+            throw new InvalidOperationException(
+                $"Block '{path}' has fallSpeed {definition.FallSpeed}; expected 0..50 blocks per second.");
+        if (fallSpeed > 0f && movementSpeed <= 0f)
+            throw new InvalidOperationException(
+                $"Block '{path}' sets fallSpeed but no movementSpeed: only a block the body passes through can hold its fall.");
+
+        return new GroundTraits(movementSpeed, friction, pebbleWeight, footstepDust, contactDamage, fallSpeed);
     }
 
     /// <summary>
@@ -356,6 +364,16 @@ internal static class BlockFieldRules
             throw new InvalidOperationException(
                 $"Block '{path}' has hardness {definition.Hardness}; expected 0 or more.");
         return hardness;
+    }
+
+    /// <summary>The <c>bladeFactor</c>: how many times faster a bladed item cuts the block, 1 when omitted.</summary>
+    internal static float ParseBladeFactor(BlockDefinition definition, string path)
+    {
+        var factor = definition.BladeFactor ?? 1f;
+        if (!float.IsFinite(factor) || factor < 1f || factor > 20f)
+            throw new InvalidOperationException(
+                $"Block '{path}' has bladeFactor {definition.BladeFactor}; expected 1..20.");
+        return factor;
     }
 
     /// <summary>The <c>requiresTool</c> gate and its <c>tools</c> tag table (null when none is listed).</summary>

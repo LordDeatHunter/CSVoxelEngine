@@ -421,7 +421,8 @@ public sealed class ServerPlayer : IMobTarget
         var fall = _fall.Observe(feet, grounded, Flying, inWater, Creative,
             NetValidation.AllowedDistance(stateGapSeconds, NetworkConfig.NetMaxMoveBlocksPerSecond),
             cushioned: onPlatform || PlayerBodyProbe.LandingCushioned(Position, chunks),
-            fallImmune: Status.Effects.FallImmune);
+            fallImmune: Status.Effects.FallImmune,
+            caught: PlayerBodyProbe.FallCap(Position, chunks) > 0f);
         // Worn no_fall_damage gear (the feather charm) negates the blow; read from the inventory itself, so it holds
         // even before the first status tick applied the gear, and a negated fall never dirties the status
         if (fall > 0 && !Inventory.Equipment.Has(GearAbility.NoFallDamage))

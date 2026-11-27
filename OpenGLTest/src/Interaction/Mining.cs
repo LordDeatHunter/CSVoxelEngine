@@ -68,7 +68,7 @@ public static class Mining
     {
         var block = BlockType.ById[blockId];
         if (block == null || block.Fluid || block.Unbreakable) return 0f;
-        return Refused(block, held, state) ? 0f : BlockDamage(held);
+        return Refused(block, held, state) ? 0f : BlockDamage(held, blockId);
     }
 
     /// <summary>
@@ -90,6 +90,22 @@ public static class Mining
     /// <summary>Damage per hit the held item removes from a block; a bare hand deals the
     /// baseline. This is the item's <c>blockDamage</c>, not its mining tier (<see cref="Power"/>).</summary>
     public static float BlockDamage(Item? held) => held?.BlockDamage ?? DefaultBlockDamage;
+
+    /// <summary>Damage per hit <paramref name="held"/> removes from <paramref name="blockId"/>: its
+    /// <see cref="BlockDamage(Item?)"/>, times the block's <see cref="BlockType.BladeFactor"/> when the item is a blade
+    /// (<see cref="IsBlade"/>: a sword cuts a cobweb fast). The client's break loop and the server's
+    /// <see cref="Networking.ServerSide.BreakProgress"/> both read this, so they agree.</summary>
+    public static float BlockDamage(Item? held, ushort blockId)
+    {
+        var damage = BlockDamage(held);
+        if (!IsBlade(held) || BlockType.ById[blockId] is not { BladeFactor: > 1f } block) return damage;
+        return damage * block.BladeFactor;
+    }
+
+    /// <summary>Whether <paramref name="held"/> has an edge: it slices or swings as a sword (daggers, knives, swords) or
+    /// sweeps as a scythe. What a block's <see cref="BlockType.BladeFactor"/> favors.</summary>
+    public static bool IsBlade(Item? held) =>
+        held != null && (held.Attack is AttackPattern.Slice or AttackPattern.Sword || held.Sweep != null);
 
     /// <summary>Damage one punch deals to an enemy; a bare hand deals the baseline.</summary>
     public static float EntityDamage(Item? held) => held?.EntityDamage ?? DefaultEntityDamage;

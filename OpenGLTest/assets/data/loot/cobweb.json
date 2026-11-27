@@ -1,0 +1,6 @@
+{
+  // A torn cobweb: spider silk about half the time
+  "pools": [
+    { "rolls": { "min": 0, "max": 1 }, "entries": [ { "item": "item/spider_silk" } ] }
+  ]
+}

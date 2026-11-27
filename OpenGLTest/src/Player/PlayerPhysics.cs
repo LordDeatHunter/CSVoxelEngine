@@ -427,6 +427,10 @@ internal sealed class PlayerPhysics
             }
 
             _verticalVelocity -= Gravity * deltaTime;
+            // A cobweb (or any block with a fall speed) holds the fall to a crawl
+            var fallCap = PlayerBodyProbe.FallCap(camera.Position, chunkManager);
+            if (fallCap > 0f && _verticalVelocity < -fallCap)
+                _verticalVelocity = -fallCap;
             frameMovement.Y = _verticalVelocity * deltaTime;
         }
 

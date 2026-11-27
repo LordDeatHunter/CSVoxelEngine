@@ -55,6 +55,19 @@ public sealed class BlockDefinition
     public float? MovementSpeed { get; set; }
 
     /// <summary>
+    /// The fastest a player body overlapping the block falls, in blocks per second (a cobweb catches a fall). Omitted,
+    /// the block does not hold a fall. Only on a pass-through block (<see cref="MovementSpeed"/> above 0); a body held
+    /// by one forgets the fall it had built up, as in flight.
+    /// </summary>
+    public float? FallSpeed { get; set; }
+
+    /// <summary>
+    /// How many times faster a blade (a slicing or sword item, or a scythe; <see cref="Interaction.Mining.IsBlade"/>) cuts the block than its own
+    /// <c>blockDamage</c> would (a cobweb). Omitted, 1: a blade mines it like anything else.
+    /// </summary>
+    public float? BladeFactor { get; set; }
+
+    /// <summary>
     /// Grip of the block's top face, 0..1. <c>1</c> is instant response, lower slides more
     /// (the ground response time grows with <c>1 - friction</c>). Default 0.99; ice sets
     /// this lower so stops and turns glide. Only read from the solid block under the feet.

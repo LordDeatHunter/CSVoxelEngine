@@ -370,7 +370,8 @@ MCP plugin (no generator, the skin embedded; `USER_TODO.md`).
   yet); webs, like every mob missile, are not sent to clients; the pathfinder's room check for the broodmother's
   1.5-block body is only the cell in front of the face, so she may plan through a gap she cannot pass; the healthbar sits above the body
   in world up, so under a ceiling it is inside the rock; the legs do not
-  avoid each other; silk has no use yet; the numbers are first guesses.
+  avoid each other; the numbers are first guesses. Silk strings a bow (`recipes/bow.json`) and binds a bandage with vine
+  (`recipes/bandage_from_silk.json`), and a cobweb (`blocks/cobweb.json`) drops it now and then.
 
 ### Scorpion
 

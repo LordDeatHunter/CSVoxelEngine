@@ -569,7 +569,8 @@ internal sealed class LocalPlayer
         var damage = _fall.Observe(feet, Camera.IsGrounded, Camera.IsFlying, Camera.IsInWater, Camera.IsCreative,
             FallTracker.DefaultMaxStepBlocks,
             cushioned: Camera.IsOnPlatform || PlayerBodyProbe.LandingCushioned(Camera.Position, chunkManager),
-            fallImmune: _health.Effects.FallImmune);
+            fallImmune: _health.Effects.FallImmune,
+            caught: PlayerBodyProbe.FallCap(Camera.Position, chunkManager) > 0f);
         // Worn no_fall_damage gear negates the blow inside PlayerHealth.TakeDamage; the landing still counts
         if (damage > 0)
             _health.TakeDamage(damage, DamageSource.Fall);

@@ -445,7 +445,7 @@ internal sealed class LeftClickAction
                 (int)_selectedBlockPosition.X, (int)_selectedBlockPosition.Y, (int)_selectedBlockPosition.Z);
             _breakHardness = Mining.HardnessOf(_breakingBlockId, _breakState);
             _breakAllowed = Mining.CanMine(_breakingBlockId, held, _breakState);
-            _breakPower = Mining.BlockDamage(held);
+            _breakPower = Mining.BlockDamage(held, _breakingBlockId);
             _breakHitSeconds = Mining.BlockHitGapSeconds(held,
                 (Camera.Effects?.AttackFactor ?? 1f) * Inventory.Equipment.Stats.MiningFactor);
             // A natural tree's wood keeps the damage it took (a placed log never keeps any); a connected client's

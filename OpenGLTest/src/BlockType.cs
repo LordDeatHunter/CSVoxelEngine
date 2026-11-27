@@ -81,6 +81,7 @@ public sealed record BlockType
 
     // How fast the player moves through each block while inside it; 0 is a solid collider.
     internal static float[] MovementSpeedById = new float[256];
+    internal static float[] FallSpeedById = new float[256];
     internal static float[] FrictionById = new float[256];
 
     // Natural pebble scatter density multiplier of each block as an exposed surface: 0 means
@@ -223,6 +224,10 @@ public sealed record BlockType
     /// <summary>Damage this block takes before breaking; one hit deals the held tool's power.</summary>
     public float Hardness { get; init; } = DefaultHardness;
 
+    /// <summary>How many times its own block damage a blade (<see cref="Interaction.Mining.IsBlade"/>) deals the block per hit (a cobweb
+    /// cuts fast with a sword); 1 for most blocks. See <see cref="Interaction.Mining.BlockDamage(Items.Item?, ushort)"/>.</summary>
+    public float BladeFactor { get; init; } = 1f;
+
     /// <summary>Whether the <see cref="Tools"/> gate refuses hits from the wrong tool kind or a
     /// tool below the required power; false lets any tool or bare hand mine it.</summary>
     public bool RequiresTool { get; init; }
@@ -240,6 +245,10 @@ public sealed record BlockType
     /// the body overlaps it (leaves <c>0.75</c>), with <c>1</c> passable at full speed.
     /// </summary>
     public float MovementSpeed { get; init; }
+
+    /// <summary>The fastest a player body overlapping this pass-through block falls, blocks per second; 0 (the default)
+    /// holds no fall. See <see cref="FallSpeedOf"/>.</summary>
+    public float FallSpeed { get; init; }
     public float Friction { get; init; } = DefaultFriction;
 
     /// <summary>
@@ -795,6 +804,10 @@ public sealed record BlockType
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static float MovementSpeedOf(ushort blockId) => MovementSpeedById[blockId];
+
+    /// <summary>The fastest a player body overlapping the block falls (a cobweb), or 0 when it holds no fall.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static float FallSpeedOf(ushort blockId) => FallSpeedById[blockId];
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static float FrictionOf(ushort blockId) => FrictionById[blockId];
 

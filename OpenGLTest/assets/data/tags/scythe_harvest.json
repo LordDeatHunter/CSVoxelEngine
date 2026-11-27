@@ -1,6 +1,7 @@
 {
-  // What a scythe's sweep cuts (items/scythe.json): the grasses, ferns and shrubs of the ground cover (the only blocks a scythe breaks at all), never flowers, crops or saplings.
+  // What a scythe's sweep cuts (items/scythe.json): the grasses, ferns and shrubs of the ground cover and the cobwebs (the only blocks a scythe breaks at all), never flowers, crops or saplings.
   "items": ["block/grass", "block/tall_grass", "block/frost_grass", "block/fern", "block/tall_fern", "block/tall_fern_top",
             "block/frost_fern", "block/glow_fern",
-            "block/bush", "block/dead_shrub"]
+            "block/bush", "block/dead_shrub",
+            "block/cobweb"]
 }
