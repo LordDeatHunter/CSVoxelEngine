@@ -391,6 +391,10 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   128x128) and `venom_spitter.bbmodel`/`.png` (a teal, yellow-spotted toad, 64x64), made by
   `tools/generate-jungle-mob-models.py`. Keep the humanoid six (forelegs `ArmL`/`ArmR`), the clips `idle`, `walk`, the
   stalker's `run`, `crouch` and `pounce` (event `impact`), the spitter's `spit` (event `release`), `hurt`, `death`, `spawn`.
+- [ ] **Bleached skull** — `blocks/bleached_bone.png` and `blocks/bleached_skull_face.png` (32x32, six colors, made by
+  `tools/generate-bleached-skull-art.py`) dress `models/block/bleached_skull.json`, a six-box ox skull. Repaint both; the
+  face tile is mapped whole onto the cranium's front (its bottom three sevenths hide behind the snout), so keep the
+  sockets in its upper half. Delete the generator once the art is hand-made.
 - [ ] **Critters** — `firefly.bbmodel`/`.png` (a dark beetle with a glowing lantern; its mask
   `textures/entities_emissive/firefly.png` is white on the lantern cube), `butterfly.bbmodel`/`.png` (orange wings veined
   and edged black), `beetle.bbmodel`/`.png` (a green-bronze scarab) and `frog.bbmodel`/`.png`, all 64x64 skins. Made by

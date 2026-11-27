@@ -298,6 +298,8 @@ tools/                                # asset generators: models, animation clip
   generate-sandworm-model.py          # deterministic sandworm .bbmodel, skin and fang sprite (placeholder art); --check
   generate-spell-sfx.py               # deterministic placeholder spell sounds (spell_cast/impact/fizzle.wav), --check
   generate-bone-pile-texture.py       # deterministic placeholder bone_pile tile (the pebble renderer's chips): ivory, 4 colors
+  generate-bleached-skull-art.py      # deterministic placeholder bleached_bone and bleached_skull_face tiles (6 colors);
+                                      #   listed in USER_TODO.md; --check
   generate-brood-item-sprites.py      # deterministic placeholder sprites: broodmother fang, royal silk, brood dagger and the
                                       #   webshot bow (bow.png recolored)
   generate-cobweb-texture.py          # deterministic placeholder cobweb tile: an orb web of 1 px threads, 3 colors

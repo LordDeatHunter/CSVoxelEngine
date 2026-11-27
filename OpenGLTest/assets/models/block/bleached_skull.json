@@ -1,0 +1,57 @@
+{
+  // A sun-bleached ox skull lying on the sand, facing north: the cranium (its front wears the face tile, sockets and
+  // nasal hole, mapped whole), the snout before it and a curved horn to each side. Every face but the cranium's front
+  // crops the bone tile (default UVs); bleached_skull.json's hitbox list mirrors these six boxes.
+  "textures": { "bone": "bleached_bone", "face": "bleached_skull_face", "particle": "bleached_bone" },
+  "elements": [
+    {
+      "from": [4, 0, 6],
+      "to": [12, 7, 13],
+      "faces": {
+        "north": { "texture": "#face", "uv": [0, 0, 16, 16] },
+        "south": { "texture": "#bone" }, "west": { "texture": "#bone" }, "east": { "texture": "#bone" },
+        "up": { "texture": "#bone" }, "down": { "texture": "#bone" }
+      }
+    },
+    {
+      "from": [5, 0, 1],
+      "to": [11, 3, 6],
+      "faces": {
+        "north": { "texture": "#bone" }, "west": { "texture": "#bone" }, "east": { "texture": "#bone" },
+        "up": { "texture": "#bone" }, "down": { "texture": "#bone" }
+      }
+    },
+    {
+      "from": [12, 4, 8],
+      "to": [15, 6, 10],
+      "faces": {
+        "north": { "texture": "#bone" }, "south": { "texture": "#bone" }, "east": { "texture": "#bone" },
+        "up": { "texture": "#bone" }, "down": { "texture": "#bone" }
+      }
+    },
+    {
+      "from": [14, 6, 8],
+      "to": [15, 8, 10],
+      "faces": {
+        "north": { "texture": "#bone" }, "south": { "texture": "#bone" }, "west": { "texture": "#bone" },
+        "east": { "texture": "#bone" }, "up": { "texture": "#bone" }
+      }
+    },
+    {
+      "from": [1, 4, 8],
+      "to": [4, 6, 10],
+      "faces": {
+        "north": { "texture": "#bone" }, "south": { "texture": "#bone" }, "west": { "texture": "#bone" },
+        "up": { "texture": "#bone" }, "down": { "texture": "#bone" }
+      }
+    },
+    {
+      "from": [1, 6, 8],
+      "to": [2, 8, 10],
+      "faces": {
+        "north": { "texture": "#bone" }, "south": { "texture": "#bone" }, "west": { "texture": "#bone" },
+        "east": { "texture": "#bone" }, "up": { "texture": "#bone" }
+      }
+    }
+  ]
+}

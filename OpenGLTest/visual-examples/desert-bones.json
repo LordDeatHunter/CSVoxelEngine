@@ -1,0 +1,28 @@
+// Desert skulls and bones (DesertFloraGenerator.BonesAt, bleached_skull, bone_pile): run from OpenGLTest/ with
+// VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/desert-bones.json. Spots (default seed, Dynamic profile, from a headless
+// probe over BonesAt): a skull on the sand at (380, 13, 53) with a scatter of bones behind it at (380, 13, 56).
+// Shots: "rest" (the skull facing north, the bones beyond), "face" (its sockets up close), "pop" (mid-hit in survival: it must pop as its own parts,
+// not one slab) and "broken" (the skull gone and its bones lying on the sand).
+{
+  "steps": [
+    { "op": "fly" },
+    { "op": "teleport", "pos": [380.5, 15.4, 49.5], "yaw": 90, "pitch": -28 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "rest", "hideHud": true },
+    { "op": "teleport", "pos": [380.5, 14.2, 50.6], "yaw": 90, "pitch": -8 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "face", "hideHud": true },
+    { "op": "teleport", "pos": [382.5, 14.62, 53.5], "yaw": 180, "pitch": -35 },
+    { "op": "wait", "seconds": 1 },
+    // Survival only for the hit itself, so the camera has no time to fall off its aim
+    { "op": "creative", "on": false },
+    { "op": "mine", "seconds": 0.12 },
+    { "op": "screenshot", "name": "pop", "hideHud": true },
+    { "op": "mine", "seconds": 2 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "broken", "hideHud": true }
+  ]
+}

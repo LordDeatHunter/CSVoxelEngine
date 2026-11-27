@@ -559,7 +559,13 @@ hard sand-sea core (`DesertFloraGenerator`). The real stored Desert biome, sand 
 and empty surface cell must all agree before a plant is written; the S3a erg retention thins the
 fringe. Some small cacti carry a compact flower in the cell above: the base must have been placed
 in the same y chunk, so a cactus at its top cell stays unflowered. Legacy generation has none of
-these plants. Generated far LOD retains the sand/height but draws no plant proxy.
+these plants. Generated far LOD retains the sand/height but draws no plant proxy. The same pass lays
+**bones** on the open sand between the clumps (`DesertFloraGenerator.BonesAt`, a column no plant takes:
+`DesertBonesChance`, a `bleached_skull` for `DesertSkullShare` of them, a `bone_pile` scatter otherwise),
+under the same biome, sand, air and water checks; both are worldgen-only props mined for one to three
+bones (`loot/bleached_skull.json`, `loot/bone_pile.json`). The skull is a six-element model
+(`models/block/bleached_skull.json`, one hitbox per element) facing north. `DesertFloraTests`;
+`visual-examples/desert-bones.json` (`VOXEL_TIME=147`).
 Dynamic forest, jungle, savanna, steppe and dry Taiga also use a denser wetness-driven ground-cover
 roll (`DynamicGroundCover`): it chooses weighted grass, fern, tall fern or bush only on actual dry
 grass, with Jungle mud admitted in Jungle only. Snow-covered Taiga remains bare. A tall fern's
