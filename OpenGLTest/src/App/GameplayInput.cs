@@ -69,9 +69,15 @@ internal sealed class GameplayInput
         this.session = session;
         this.diagnostics = diagnostics;
         Forge = new ForgeInput(inputManager, renderManager, session);
-        QuestBook = new QuestBookInput(inputManager, renderManager, session);
-        Map = new MapInput(inputManager, renderManager);
+        Group = new GroupInput(renderManager, session);
+        QuestBook = new QuestBookInput(inputManager, renderManager, session, Group);
+        Map = new MapInput(inputManager, renderManager, Group);
+        QuestBook.View.Group = session.Group;
+        Map.View.Group = session.Group;
     }
+
+    /// <summary>The group button and card, shared by the quest book and the map screen.</summary>
+    internal GroupInput Group { get; }
 
     /// <summary>The anvil's recipe list, opened by a hammer's right-click on an anvil holding a metal stack.</summary>
     internal ForgeInput Forge { get; }
@@ -301,6 +307,9 @@ internal sealed class GameplayInput
                 waystoneInput.Back();
             else if (Forge.IsOpen)
                 Forge.Close();
+            // An open group card closes before the screen under it
+            else if (Group.IsOpen && (QuestBook.IsOpen || Map.IsOpen))
+                Group.View.Close();
             else if (QuestBook.IsOpen)
                 QuestBook.Close();
             else if (Map.IsOpen)
@@ -343,7 +352,7 @@ internal sealed class GameplayInput
         // While a text field has focus, E is typing, not a close.
         var ePressed = inputManager.Keyboard?.IsKeyPressed(Key.E) == true;
         if (ePressed && !eWasPressed && !pauseMenuView.IsOpen && !chatView.IsOpen && !downed
-            && inventoryView.Focus == InventoryFocus.None && !waystoneInput.HasFocusedField)
+            && inventoryView.Focus == InventoryFocus.None && !waystoneInput.HasFocusedField && !Group.View.CodeFocused)
         {
             // E closes an open spell builder, waystone screen or anvil recipe list rather than opening the [E] panel over it
             if (arcanaInput.IsOpen)
@@ -362,10 +371,12 @@ internal sealed class GameplayInput
         eWasPressed = ePressed;
 
         // P toggles the quest book from a clean play state; with the book up, P closes it
-        QuestBook.Update(w, !chatView.IsOpen && !pauseMenuView.IsOpen && !deathUp
+        // (neither while the group card's code field is typing)
+        QuestBook.Update(w, !chatView.IsOpen && !pauseMenuView.IsOpen && !deathUp && !Group.View.CodeFocused
                             && (QuestBook.IsOpen || !PanelOpen));
         // M toggles the map screen the same way
-        Map.Update(w, !chatView.IsOpen && !pauseMenuView.IsOpen && !deathUp && (Map.IsOpen || !PanelOpen));
+        Map.Update(w, !chatView.IsOpen && !pauseMenuView.IsOpen && !deathUp && !Group.View.CodeFocused
+                      && (Map.IsOpen || !PanelOpen));
 
         var qPressed = inputManager.Keyboard?.IsKeyPressed(Key.Q) == true;
         var fPressed = inputManager.Keyboard?.IsKeyPressed(Key.F) == true;
@@ -503,6 +514,7 @@ internal sealed class GameplayInput
             // on any key while the pause menu is up.
             var board = (inventoryView.IsOpen && inventoryView.Focus != InventoryFocus.None)
                 || waystoneInput.HasFocusedField || chatView.IsOpen || deathUp || pauseMenuView.IsOpen
+                || Group.View.CodeFocused
                 ? null
                 : inputManager.Keyboard;
             w.Update((float)deltaTime, board);

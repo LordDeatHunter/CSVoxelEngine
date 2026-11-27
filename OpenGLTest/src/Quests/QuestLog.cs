@@ -22,7 +22,10 @@ namespace VoxelEngine.Quests;
 /// cascade).</item>
 /// </list>
 /// The authoritative world (singleplayer, or the server per player) feeds the events; a client's log is a
-/// mirror that only <see cref="Import"/> writes. GL-free; main thread only.
+/// mirror that only <see cref="Import"/> writes. A player in a group (<see cref="Networking.ServerSide.PlayerGroups"/>)
+/// shares progress: every counted event (a craft, break, placement, build or kill) also advances the logs of the other
+/// members online (<see cref="SetPartners"/>), and <see cref="MergeFrom"/> brings in what the others have done (held
+/// and studied items, offline members). GL-free; main thread only.
 /// </summary>
 public sealed class QuestLog
 {
@@ -32,6 +35,8 @@ public sealed class QuestLog
     private sbyte[]? _shown;
     private Func<ushort, int>? _held;
     private IReadOnlySet<ushort>? _studied;
+    // The logs of the other group members online, which every counted event here advances too
+    private IReadOnlyList<QuestLog> _partners = [];
 
     public QuestLog(QuestBook book)
     {
@@ -129,12 +134,70 @@ public sealed class QuestLog
     /// <summary>A multiblock pressed into its structure by hand; <paramref name="anchorId"/> is the structure's anchor block.</summary>
     public void OnBuilt(ushort anchorId) => Add(QuestRequirementKind.Build, anchorId, 1);
 
-    public void OnKilled(string entity) => Advance(r => r.CountsKill(entity), (_, have) => have + 1);
+    public void OnKilled(string entity) => AdvanceShared(r => r.CountsKill(entity), (_, have) => have + 1);
 
     private void Add(QuestRequirementKind kind, ushort id, int count)
     {
         if (count <= 0) return;
-        Advance(r => r.Counts(kind, id), (_, have) => have + count);
+        AdvanceShared(r => r.Counts(kind, id), (_, have) => have + count);
+    }
+
+    /// <summary>The logs of the other members of this player's group who are online (empty out of a group): each counted
+    /// event advances them as well, so a group's counts add up instead of each member counting alone.</summary>
+    public void SetPartners(IReadOnlyList<QuestLog> partners) => _partners = partners;
+
+    // A counted event: this log, then every partner's, each by its own open quests
+    private void AdvanceShared(Func<QuestRequirement, bool> matches, Func<QuestRequirement, int, int> next)
+    {
+        Advance(matches, next);
+        foreach (var partner in _partners)
+            if (!ReferenceEquals(partner, this)) partner.Advance(matches, next);
+    }
+
+    /// <summary>
+    /// Brings in another log's progress (a group member's, or the group's saved share): every quest complete there
+    /// completes here (raising <see cref="Completed"/>, its unlocked children checking what is held), and every
+    /// requirement takes the higher of the two counts. Never lowers anything. Returns whether anything changed.
+    /// </summary>
+    public bool MergeFrom(QuestSaveData data)
+    {
+        var changed = false;
+        foreach (var (id, counts) in data.Progress ?? [])
+        {
+            if (!Book.TryGet(id, out var quest) || _complete[quest.Index] || counts == null) continue;
+            var progress = _progress[quest.Index];
+            for (var r = 0; r < Math.Min(progress.Length, counts.Length); r++)
+            {
+                var value = Math.Clamp(counts[r], 0, quest.Requirements[r].Count);
+                if (value <= progress[r]) continue;
+                progress[r] = value;
+                changed = true;
+            }
+        }
+
+        var completed = new List<QuestType>();
+        foreach (var id in data.Completed ?? [])
+        {
+            if (!Book.TryGet(id, out var quest) || _complete[quest.Index]) continue;
+            _complete[quest.Index] = true;
+            for (var r = 0; r < quest.Requirements.Count; r++)
+                _progress[quest.Index][r] = quest.Requirements[r].Count;
+            completed.Add(quest);
+        }
+        if (!changed && completed.Count == 0) return false;
+
+        _shown = null;
+        Changed = true;
+        foreach (var quest in completed)
+            Completed?.Invoke(quest);
+        // What the merge unlocked counts what this player holds, like a completion of their own would
+        foreach (var quest in completed)
+        foreach (var child in quest.Children)
+        {
+            var unlocked = Book.Quests[child];
+            if (!_complete[child] && IsUnlocked(unlocked)) CheckHeld(unlocked);
+        }
+        return true;
     }
 
     // Moves every matching requirement of the quests open and unlocked before the event to next(have)

@@ -243,6 +243,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       NetEntityCodec.cs        # one EntityList entry on the wire (the server writes, the client reads)
       NetPlayerAction.cs       # the swing a player just made, as the server rebroadcasts it in each
                                #   player list entry (with a counter that moves on every new one)
+      GroupNetCodec.cs         # the group frames (GroupAction, GroupState), NetGroupAction, GroupNotice, GroupStateData
       PlayerNames.cs           # the player-name rule (2..16 printable ASCII, no spaces), a server's sanitizer, defaults
       NetPlayerFlags.cs        # the PlayerState flags byte (creative, flying), a request to the server
       NetProtocol.cs           # NetMessage ids, length-prefixed framing, PacketWriter/PacketReader
@@ -297,6 +298,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   Start/Stop and the Pump (one thread), and dispatches each inbound message (Handle)
         Inbound.cs             # one frame a reader thread queued (a null payload: remove it)
         InventoryIntentRules.cs # GL-free: what the server accepts of an intent, against that player's inventory
+        GroupSessions.cs       # group actions and states, the per-tick share, groups.json saves
         IntentReplay.cs        # world and inventory intents replayed for their player and
                                #   answered (BlockCorrection, InventoryState, IntentResult)
         LanternSessions.cs     # lantern open/close intents for each player's own lantern
@@ -307,6 +309,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         NetValidation.cs       # server movement, edit-reach, intent-eye and visible-face sanity rules
         OperatorList.cs        # the operators (the only players who may be creative): ops.json in the world folder plus --op,
                                #   matched by save slug; Remove and ToJson for /op and /deop
+        PlayerGroups.cs        # GL-free groups: invite codes, join/leave, the quest and tower share, the file
         PlayerSessions.cs      # join (hello), PlayerState judging, status ticks, saves, unique
                                #   names, the player list, leave and the idle sweep
         RateLimiter.cs         # GL-free token bucket (a player's edit rate)
@@ -665,6 +668,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                 #   the study strip and the item dragged onto the book; strings cached on the studied version
         EntityIconRenderer.cs  # an entity drawn as a UI icon (a quest's entity icon, DevStudio's icon grid): its rig meshes in
                                #   the rest pose through the UI shader, built per kind on first use (UIRenderer.EntityIcons)
+        GroupRenderer.cs       # the GROUP button and the group card over the quest book and the map screen
         MapRenderer.cs         # the top-right minimap (square scissored or round via uClipCircle, pins held to the rim) and
                                #   the [M] map screen (regions, pins, the waystone and pointer readouts, the buttons); owns the pin sprites
         MapRegionTextures.cs   # one single-slice RGBA8 array texture per 8x8 chunk-column region of the map's layer, patched per rescanned tile

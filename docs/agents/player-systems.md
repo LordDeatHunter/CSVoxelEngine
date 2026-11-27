@@ -49,7 +49,8 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   found nothing (its chunks unloaded) never replaces a tile, so the surface and sky tiles are the session's explored map
   (capped at `MaxTiles`, farthest dropped); a cave slice's tiles are dropped on leaving it. A singleplayer world saves
   them in `map.bin` (see "The explored map" in `launch-and-saves.md`); a multiplayer client keeps its own per server and
-  world on this machine (`ClientMapCache`).
+  world on this machine (`ClientMapCache`). The quest book and the map screen both carry a GROUP button that opens the
+  same group card (see "Groups" in `multiplayer.md`): a group shares quest progress and marked towers.
 - **Layers.** `MapLayer.For`: in hell (at or below `HellTopY`) always a cave slice; up among the sky islands the sky band
   (`SkyIslandTopY` down to the cloud slab); elsewhere a roof over the head (`MapTracker.IsRoofed`: an occluding block
   within `RoofProbeCells` above the eye, so leaves and glass never count) means a cave slice and open ground the surface

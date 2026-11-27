@@ -371,6 +371,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   explained out of its data (Explain), what a bind spends
         SpellBuilderView.cs    # open flag, transition, chosen slot, the stages (a payload rune opens the next, losing
                                #   it drops them), the active stage, the dragged rune, the cached design, keys and stats
+      Groups/                  # the group card shared by the quest book and the map screen, GL-free (GroupRenderer draws it, GroupInput drives it)
+        GroupLayout.cs         # the GROUP button, the card and its controls, the member rows
+        GroupView.cs           # open flag, the invite-code field, the notice, the server's word on the player's group
       Map/                     # the [M] map screen and the minimap's layout, GL-free (MapRenderer draws them, MapInput drives the screen)
         MapFrame.cs            # what the UI pass draws the maps from in one frame: the tracker, the pins, the focus, the screen
         MapLayout.cs           # world <-> canvas (north up), the minimap's box and rim clamp, the screen's buttons and lines

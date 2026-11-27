@@ -514,7 +514,7 @@ public sealed class VisualScenario
     // "factor", above 0, and an optional "at" [x, y] canvas point) or pan (with "by" [x, y], a drag's canvas travel)
     private static VisualStep ReadMap(JsonElement element, int index)
     {
-        var action = ReadChoice(element, index, "map", "action", ["open", "close", "center", "square", "round", "zoom", "pan"]);
+        var action = ReadChoice(element, index, "map", "action", ["open", "close", "center", "square", "round", "zoom", "pan", "group"]);
         return action switch
         {
             "zoom" => new VisualStep

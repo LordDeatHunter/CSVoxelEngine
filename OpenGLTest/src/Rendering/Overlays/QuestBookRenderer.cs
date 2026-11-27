@@ -85,6 +85,8 @@ internal sealed class QuestBookRenderer : IDisposable
 
         if (view.Selected is { } selected)
             DrawDetails(selected, log, view.Camera, canvas, time);
+        if (view.Group is { } group)
+            _ui.Groups.Draw(group, time);
     }
 
     /// <summary>The book's backdrop, grid, labels, parent edges and nodes over the whole canvas: what the quest

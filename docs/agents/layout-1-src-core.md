@@ -45,6 +45,8 @@ OpenGLTest/
       InventoryPanelInput.cs   # the [E] panel's input: clicks, the right-click equip, scrollbar, search keys,
                                #   creative buttons, hovered row, tooltip
       RowDragInput.cs          # dragging a listed [E] row or a hotbar slot onto a hotbar slot, equipment slot, chest or the panel: press, per-frame lift, drop
+      GroupInput.cs            # the group card's input (built by GameplayInput, used by the quest book and the map):
+                               #   the GROUP button, create / join by code / leave sent to the server, the code field
       MenuInput.cs             # the pause menu's and shared settings page's input, and applying the window-level settings
       QuestBookInput.cs        # the [P] quest book's input (built by GameplayInput): the toggle, cursor and look capture, the
                                #   press that pans past the drag threshold or selects on release, the wheel zoom

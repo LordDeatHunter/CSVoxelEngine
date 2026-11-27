@@ -289,6 +289,9 @@ internal sealed class InputEvents
             case AppScreen.Playing when waystoneInput.IsOpen && !pauseMenuView.IsOpen:
                 waystoneInput.Type(c);
                 break;
+            case AppScreen.Playing when gameplay.Group.View.CodeFocused && !pauseMenuView.IsOpen:
+                gameplay.Group.Type(c);
+                break;
             case AppScreen.Playing when inventoryView.IsOpen && !pauseMenuView.IsOpen:
                 panelInput.HandleInventoryType(c);
                 break;
@@ -306,6 +309,8 @@ internal sealed class InputEvents
                 waystoneInput.HandleKey(key);
             else if (inventoryView.IsOpen && !pauseMenuView.IsOpen)
                 panelInput.HandleInventoryKey(key);
+            else if (gameplay.Group.View.CodeFocused && !pauseMenuView.IsOpen)
+                gameplay.Group.HandleKey(key);
             else if (key is Key.Enter or Key.KeypadEnter && ActiveWorld is { } world)
                 gameplay.RequestRespawn(world);
             return;

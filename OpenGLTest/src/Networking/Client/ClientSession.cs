@@ -13,6 +13,7 @@ using VoxelEngine.Rendering;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.UI;
+using VoxelEngine.UI.Groups;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.Menus;
 using VoxelEngine.UI.Waystone;
@@ -183,6 +184,9 @@ internal sealed class ClientSession
                 BlockEdited = StagePredictedCell,
                 IntentRaised = SendWorldIntent
             };
+            // A fresh connection starts in no group until the server says otherwise
+            Group.Reset();
+            Group.Connected = true;
             // Its explored map is kept on this machine, per server address and world (ClientMapCache)
             ActiveWorld.Persistence.ClientMapPath = ClientMapCache.PathFor(client.Address, server.WorldName, server.Seed);
             renderManager.LightSource = ActiveWorld.GetChunkManager();
@@ -513,6 +517,9 @@ internal sealed class ClientSession
             case NetMessage.QuestState:
                 w.LocalPlayer.ApplyQuestSnapshot(QuestStateCodec.Decode(reader.ReadBytes()));
                 break;
+            case NetMessage.GroupState:
+                Group.Apply(GroupNetCodec.ReadState(reader));
+                break;
         }
     }
 
@@ -754,6 +761,7 @@ internal sealed class ClientSession
 
     internal void DisconnectNetwork()
     {
+        Group.Reset();
         clientLodStreamer?.CancelAll();
         netClient?.Dispose();
         netClient = null;
@@ -773,6 +781,20 @@ internal sealed class ClientSession
         ActiveWorld.ClientMirror.ClearRemotePlayers();
         ActiveWorld.BlockEdited = null;
         ActiveWorld.IntentRaised = null;
+    }
+
+    /// <summary>The player's group as the quest book and the map screen show it (<see cref="GroupView"/>), fed by the
+    /// server's <see cref="NetMessage.GroupState"/>.</summary>
+    internal GroupView Group { get; } = new();
+
+    /// <summary>Sends a group action (<see cref="NetGroupAction"/>, with the invite code for a join); nothing while not
+    /// connected.</summary>
+    internal void SendGroupAction(NetGroupAction action, string code = "")
+    {
+        if (netClient is not { Status: NetworkStatus.Handshaken } client) return;
+        using var writer = new PacketWriter(NetMessage.GroupAction, netClient?.Wire);
+        GroupNetCodec.WriteAction(writer, action, code);
+        client.Send(writer.ToArray());
     }
 
     /// <summary>Sends one chat line: a local echo in singleplayer, the server in multiplayer

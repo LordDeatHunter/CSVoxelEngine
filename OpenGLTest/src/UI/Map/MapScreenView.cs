@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using VoxelEngine.UI.Groups;
 using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.UI.Map;
@@ -14,6 +15,9 @@ namespace VoxelEngine.UI.Map;
 internal sealed class MapScreenView
 {
     public bool IsOpen { get; private set; }
+
+    /// <summary>The group card the screen's GROUP button opens, shared with the quest book.</summary>
+    public GroupView? Group { get; set; }
 
     public PanelTransition Transition { get; } = new();
 

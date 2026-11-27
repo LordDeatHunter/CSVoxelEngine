@@ -643,6 +643,26 @@ echoes the number in every following `PlayerState`, and the server ignores state
 one acks the newest correction (`AcceptsStatePosition`), so the states the client sent before it
 snapped can never trip a second correction. A respawn uses the same correction.
 
+**Groups (protocol 99).** Players form groups on a server (`ServerSide/PlayerGroups`, saved as the world folder's
+`groups.json` by `ServerSide/GroupSessions`): anyone may create one, which gets a 6-character invite code
+(`PlayerGroups.CodeAlphabet`, no look-alike characters), and anyone who knows the code joins it; a player is in at most
+one group, keyed by the slug of their name like their save file, and a group ends with its last member. The client sends
+a `GroupAction` (`GroupNetCodec`: create, join with a code, leave) and the server answers that player with a
+`GroupState` (code, members with who is online, a `GroupNotice`), sent too on join and to every member whenever the
+members or who of them is online changed. A group shares **quest progress** and **map waypoints** (the marked battle
+towers); waystone discoveries and the waystone pins stay each player's own. `GroupSessions.Tick` runs
+`PlayerGroups.Sync` before the changed quests and inventories go out: every counted quest event (craft, break, place,
+build, kill) of a member also advances the other members online (`QuestLog.SetPartners`), so counts add up; whenever a
+member changed or who is online changed, every member's progress merges into the group's share and back
+(`QuestLog.MergeFrom`: completions and the higher count, never lowering), which also hands an offline member the
+group's progress when they return; and every member's tower marks join the group's and go back to each member (a
+fallen king's tower leaves the share through `TowerMarking.ForgetConquered`). On the client one `GroupView` (owned by
+`ClientSession.Group`) is the card both the quest book and the map screen open with their GROUP button (top center,
+`UI/Groups/GroupLayout`, drawn by `GroupRenderer`, driven by `App/GroupInput`): CREATE GROUP or an invite-code field with
+JOIN, or the code, the members and LEAVE GROUP; singleplayer shows that groups need a server. While its code field types,
+the screens' keys and the body's movement rest. `PlayerGroupsTests`; `visual-examples/groups.json` films the button
+and the card (the map op's `group` action presses GROUP).
+
 **Creative permission** is per player: a client's creative bit is only a request, granted (with
 flight only alongside it, and flight is noclip to the movement rules) only to an operator
 (`GameServer.IsOperator(name)`; there is no allow-everyone switch). `OperatorList` (`Networking/ServerSide/OperatorList.cs`, GL-free) holds the

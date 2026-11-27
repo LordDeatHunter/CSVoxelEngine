@@ -124,6 +124,12 @@ public enum NetMessage : byte
     /// <summary>Server to a client: chopped natural trunk cells (<see cref="ChopDamageCodec"/>), every one on join and
     /// each change after, which the client's mesher draws as the bite and its own mining counts on from.</summary>
     ChopDamage = 93,
+    /// <summary>Client to server: a group action (<see cref="GroupNetCodec.WriteAction"/>): create, join by invite code
+    /// or leave.</summary>
+    GroupAction = 94,
+    /// <summary>Server to a client: their group (<see cref="GroupNetCodec.WriteState"/>), on join, after each of their
+    /// actions and whenever its members or who of them is online changed.</summary>
+    GroupState = 95,
 }
 
 /// <summary>
@@ -408,8 +414,10 @@ public static class NetFraming
     /// 97: every <see cref="NetMessage.PlayerList"/> entry ends with a dead flag, which lays the player's body down on
     /// the others' screens until the respawn; an older peer would misread every entry after the first.
     /// 98: <see cref="NetIntentKind.UseCharge"/> and <see cref="NetPlayerAction.UseCharge"/>: a timed use's wind-up shows
-    /// on the other clients; an older server would drop the client for the unknown intent.</summary>
-    public const int ProtocolVersion = 98;
+    /// on the other clients; an older server would drop the client for the unknown intent.
+    /// 99: <see cref="NetMessage.GroupAction"/> and <see cref="NetMessage.GroupState"/>, the player groups; an older peer
+    /// would drop the connection on the unknown message.</summary>
+    public const int ProtocolVersion = 99;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

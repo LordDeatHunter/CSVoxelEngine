@@ -42,6 +42,9 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
             case "square" or "round":
                 map.SetMinimapRound(action == "round");
                 break;
+            case "group":
+                map.ToggleGroup();
+                break;
         }
     }
 

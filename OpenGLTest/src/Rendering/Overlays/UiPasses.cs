@@ -218,7 +218,7 @@ internal sealed class UiPasses
             {
                 _owner.Ui.SetOverlay(Vector2.Zero, screen.Transition.Alpha);
                 _owner.Ui.Map.DrawScreen(screen, frame.Tracker, frame.Pins,
-                    camera?.IsCreative == true || (camera != null && HasCompassEquipped(inventory)));
+                    camera?.IsCreative == true || (camera != null && HasCompassEquipped(inventory)), time);
                 _owner.Ui.ClearOverlay();
             }
         }

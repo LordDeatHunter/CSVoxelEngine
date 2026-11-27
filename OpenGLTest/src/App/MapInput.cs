@@ -24,12 +24,14 @@ internal sealed class MapInput
 {
     private readonly InputManager inputManager;
     private readonly RenderManager renderManager;
+    private readonly GroupInput group;
     private bool mWasPressed;
 
-    internal MapInput(InputManager inputManager, RenderManager renderManager)
+    internal MapInput(InputManager inputManager, RenderManager renderManager, GroupInput group)
     {
         this.inputManager = inputManager;
         this.renderManager = renderManager;
+        this.group = group;
     }
 
     /// <summary>The screen's state, which the UI pass draws.</summary>
@@ -49,6 +51,7 @@ internal sealed class MapInput
     {
         if (!View.IsOpen) return;
         View.Close();
+        group.View.Close();
         if (recapture && Program.ActiveWorld is { } w) Capture(w, false);
     }
 
@@ -74,7 +77,7 @@ internal sealed class MapInput
     internal void HandlePress(Vector2 windowPoint)
     {
         var point = renderManager.Ui.ToCanvas(windowPoint);
-        if (MapLayout.OnButton(point, renderManager.Ui.ScreenSize)) return;
+        if (MapLayout.OnButton(point, renderManager.Ui.ScreenSize) || group.Claims(point)) return;
         View.BeginPress(point);
     }
 
@@ -104,6 +107,9 @@ internal sealed class MapInput
     /// <summary>Scenario seam: pans as a drag of <paramref name="travel"/> canvas units would.</summary>
     internal void PanBy(Vector2 travel) => View.PanTo(MapLayout.PannedBy(View.Center, travel, View.Zoom));
 
+    /// <summary>The GROUP button's press, for a scenario: opens or closes the group card.</summary>
+    internal void ToggleGroup() => group.Click(UI.Groups.GroupLayout.Button(renderManager.Ui.ScreenSize).Center);
+
     /// <summary>CENTER: back on the player at the default zoom.</summary>
     internal void Recenter() => View.Recenter();
 
@@ -118,6 +124,7 @@ internal sealed class MapInput
     private void Click(Vector2 point)
     {
         var canvas = renderManager.Ui.ScreenSize;
+        if (group.Click(point)) return;
         if (MapLayout.CenterButton(canvas).Contains(point)) Recenter();
         else if (MapLayout.ShapeButton(canvas).Contains(point)) SetMinimapRound(!GameSettings.MinimapRound);
     }

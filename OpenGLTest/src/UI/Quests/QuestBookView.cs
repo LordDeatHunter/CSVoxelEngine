@@ -1,6 +1,7 @@
 using System.Numerics;
 using VoxelEngine.Content.Quests;
 using VoxelEngine.Saves;
+using VoxelEngine.UI.Groups;
 using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.UI.Quests;
@@ -14,6 +15,9 @@ namespace VoxelEngine.UI.Quests;
 internal sealed class QuestBookView
 {
     public bool IsOpen { get; private set; }
+
+    /// <summary>The group card the book's GROUP button opens, shared with the map screen.</summary>
+    public GroupView? Group { get; set; }
 
     public PanelTransition Transition { get; } = new();
 

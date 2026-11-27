@@ -19,6 +19,8 @@ internal sealed class PlayerSessions
 
     private readonly List<ClientConnection> _idleScratch = [];
     internal Action<ClientConnection>? ClientRemoved;
+    // Raised once a player is gone from the tables (their group sees them offline)
+    internal Action<ServerPlayer>? PlayerLeft;
 
     internal PlayerSessions(ServerState state, ServerChat chat, string worldName, int seed)
     {
@@ -383,6 +385,7 @@ internal sealed class PlayerSessions
             player.Context.Present = false;
             player.Breaking.Reset();
             ServerPlayerSaves.Save(_state.World.SaveStore, player);
+            PlayerLeft?.Invoke(player);
         }
         _chat.BroadcastSystem($"{client.Name} left the game");
         BroadcastPlayerList();

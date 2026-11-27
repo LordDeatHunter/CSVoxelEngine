@@ -90,7 +90,8 @@ public interface IScenarioUi
     /// Drives the [M] map screen: <c>open</c> and <c>close</c> it, <c>zoom</c> multiplies the zoom by
     /// <paramref name="factor"/> about canvas point <paramref name="point"/> (the center when null), <c>pan</c> drags the
     /// map by <paramref name="point"/>, <c>center</c> presses CENTER, and <c>square</c> or <c>round</c> sets the
-    /// minimap's shape (saved with the settings, as the screen's toggle does).
+    /// minimap's shape (saved with the settings, as the screen's toggle does), and <c>group</c> opens or closes the group
+    /// card as its GROUP button does.
     /// </summary>
     void Map(string action, float factor, Vector2? point);
 }

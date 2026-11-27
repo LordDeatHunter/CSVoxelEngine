@@ -81,6 +81,7 @@ public sealed class GameServer : IDisposable
     private readonly ChestSessions _chests;
     private readonly LanternSessions _lanterns;
     private readonly WaystoneSessions _waystones;
+    private readonly GroupSessions _groups;
     private double _playerSaveTimer;
     private double _sweepTimer;
     private double _listTimer;
@@ -102,6 +103,8 @@ public sealed class GameServer : IDisposable
         _intents = new IntentReplay(_state, _waystones);
         _chests = new ChestSessions(_state);
         _lanterns = new LanternSessions(_state);
+        _groups = new GroupSessions(_state);
+        _sessions.PlayerLeft = player => _groups.OnLeft(player.Name);
         _state.World.ServerPlayers = _state.PlayerList;
     }
 
@@ -192,6 +195,8 @@ public sealed class GameServer : IDisposable
         _broadcasts.BroadcastFells();
         _broadcasts.BroadcastSounds();
         _broadcasts.BroadcastSpellFx();
+        // The groups share their members' quests and towers first, so what they caught up on goes out below
+        _groups.Tick();
         _sessions.SendChangedInventories();
         _sessions.SendChangedQuests();
         _chests.Tick();
@@ -203,6 +208,7 @@ public sealed class GameServer : IDisposable
         {
             _playerSaveTimer = 0;
             _sessions.SaveAllPlayers();
+            _groups.Save();
         }
 
         _sweepTimer += deltaTime;
@@ -258,6 +264,8 @@ public sealed class GameServer : IDisposable
             }
 
             _sessions.Join(client, reader);
+            if (_state.Players.TryGetValue(client.Id, out var joined))
+                _groups.OnJoined(client, joined);
             return;
         }
 
@@ -326,6 +334,10 @@ public sealed class GameServer : IDisposable
                 _waystones.OnRename(client, reader);
                 break;
 
+            case NetMessage.GroupAction:
+                _groups.OnAction(client, reader);
+                break;
+
             default:
                 Log.Warn($"net: ignoring {message} from {client.Name} (#{client.Id})");
                 break;
@@ -338,8 +350,9 @@ public sealed class GameServer : IDisposable
             return;
         _transport.Running = false;
         _state.World.GetChunkManager().CellWrites.Written = null;
-        // Before the world's SaveAndDispose shuts its store down: everyone still online is saved
+        // Before the world's SaveAndDispose shuts its store down: everyone still online is saved, and the groups
         _sessions.SaveAllPlayers();
+        _groups.Save();
 
         try { _transport.Listener.Stop(); } catch (SocketException) { }
 

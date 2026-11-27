@@ -1,0 +1,18 @@
+{
+  // The group card: run with VOXEL_SCRIPT=visual-examples/groups.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
+  // visual/groups/. Films the map screen with its GROUP button, the card a singleplayer world shows (groups need a
+  // server), and the quest book with the same button.
+  "steps": [
+    { "op": "wait", "seconds": 8 },
+    { "op": "map", "action": "open" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "map-button" },
+    { "op": "map", "action": "group" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "map-card" },
+    { "op": "map", "action": "close" },
+    { "op": "quests", "action": "open" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "quests-button" }
+  ]
+}

@@ -158,6 +158,8 @@ public class UIRenderer : IDisposable
     internal HudRenderer Hud { get; }
     /// <summary>The top-right minimap and the [M] map screen.</summary>
     internal MapRenderer Map { get; }
+    /// <summary>The GROUP button and card over the quest book and the map screen.</summary>
+    internal GroupRenderer Groups { get; }
     /// <summary>Entities drawn as icons (a quest whose icon is an entity).</summary>
     internal EntityIconRenderer EntityIcons { get; }
     /// <summary>The rarity chrome over list rows and the hover tooltip.</summary>
@@ -254,6 +256,7 @@ public class UIRenderer : IDisposable
         Quests = new QuestBookRenderer(gl, this);
         TopStrip = new TopStripRenderer(gl, this);
         Map = new MapRenderer(gl, this);
+        Groups = new GroupRenderer(this);
         EntityIcons = new EntityIconRenderer(gl, this);
     }
 

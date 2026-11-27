@@ -103,7 +103,7 @@ internal sealed class MapRenderer : IDisposable
     }
 
     /// <summary>The [M] map screen over the whole canvas.</summary>
-    internal void DrawScreen(MapScreenView view, MapTracker tracker, IReadOnlyList<MapPin> pins, bool showCoordinates)
+    internal void DrawScreen(MapScreenView view, MapTracker tracker, IReadOnlyList<MapPin> pins, bool showCoordinates, float time)
     {
         var canvas = _ui.ScreenSize;
         var whole = new UiRect(canvas * 0.5f, canvas);
@@ -143,6 +143,8 @@ internal sealed class MapRenderer : IDisposable
         _ui.DrawButton(MapLayout.ShapeButton(canvas), GameSettings.MinimapRound ? "MINIMAP: ROUND" : "MINIMAP: SQUARE",
             true, AccentGold);
         _ui.DrawButton(MapLayout.CenterButton(canvas), "CENTER", !view.Following, ReadyGreen);
+        if (view.Group is { } group)
+            _ui.Groups.Draw(group, time);
     }
 
     private static string LayerName(MapLayer layer) => layer.Kind switch

@@ -32,13 +32,15 @@ internal sealed class QuestBookInput
     private readonly InputManager inputManager;
     private readonly RenderManager renderManager;
     private readonly ClientSession session;
+    private readonly GroupInput group;
     private bool pWasPressed;
 
-    internal QuestBookInput(InputManager inputManager, RenderManager renderManager, ClientSession session)
+    internal QuestBookInput(InputManager inputManager, RenderManager renderManager, ClientSession session, GroupInput group)
     {
         this.inputManager = inputManager;
         this.renderManager = renderManager;
         this.session = session;
+        this.group = group;
     }
 
     /// <summary>The book's state, which the UI pass draws.</summary>
@@ -58,6 +60,7 @@ internal sealed class QuestBookInput
     {
         if (!View.IsOpen) return;
         View.Close();
+        group.View.Close();
         if (recapture && Program.ActiveWorld is { } w) Capture(w, false);
     }
 
@@ -79,8 +82,13 @@ internal sealed class QuestBookInput
         else View.EndPress();
     }
 
-    /// <summary>A left press starts tracking: a click until it travels, then a pan.</summary>
-    internal void HandlePress(Vector2 windowPoint) => View.BeginPress(renderManager.Ui.ToCanvas(windowPoint));
+    /// <summary>A left press starts tracking: a click until it travels, then a pan. A press on the group controls never pans.</summary>
+    internal void HandlePress(Vector2 windowPoint)
+    {
+        var point = renderManager.Ui.ToCanvas(windowPoint);
+        if (group.Claims(point)) return;
+        View.BeginPress(point);
+    }
 
     /// <summary>A left release: a press that never panned selects the quest under the pointer.</summary>
     internal void HandleRelease(Vector2 windowPoint, World w)
@@ -90,6 +98,7 @@ internal sealed class QuestBookInput
         if (dragged) return;
         var canvas = renderManager.Ui.ScreenSize;
         var point = renderManager.Ui.ToCanvas(windowPoint);
+        if (group.Click(point)) return;
         if (View.Selected is { } selected && QuestBookLayout.Details(canvas).Contains(point))
         {
             if (QuestBookLayout.EquipButton(canvas).Contains(point))
@@ -103,7 +112,7 @@ internal sealed class QuestBookInput
     /// <summary>A right release: in creative with Shift held, unearns the quest under the pointer and everything after it.</summary>
     internal void HandleRightRelease(Vector2 windowPoint, World w)
     {
-        if (!CreativeShift(w)) return;
+        if (!CreativeShift(w) || group.IsOpen) return;
         var canvas = renderManager.Ui.ScreenSize;
         var point = renderManager.Ui.ToCanvas(windowPoint);
         if (View.Selected != null && QuestBookLayout.Details(canvas).Contains(point)) return;
