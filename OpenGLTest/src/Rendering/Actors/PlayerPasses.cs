@@ -148,8 +148,7 @@ internal sealed class PlayerPasses : IDisposable
             var hand = offhand
                 ? remote.Model.GetOffhandAnchorMatrix(remote.Eye, remote.Yaw, 0f, remote.Pitch)
                 : remote.Model.GetHandAnchorMatrix(remote.Eye, remote.Yaw, 0f, remote.Pitch);
-            var matrix = block.Lantern ? HeldItemPose.LanternMatrix(hand, remote.Yaw, offhand: offhand)
-                : HeldItemPose.Pose(hand, Matrix4x4.Identity, HeldItemPose.HeldBlockScale, HeldItemPose.HeldBlockGrip);
+            var matrix = HeldItemPose.BlockMatrix(hand, block, remote.Yaw, offhand);
             _owner.SetDrawUniforms(matrix, matrix * viewProj, 1f, light);
             cube.Render();
             _owner.BindEntityTextures(false);
@@ -274,9 +273,8 @@ internal sealed class PlayerPasses : IDisposable
         var hand = offhand
             ? player.GetOffhandAnchorMatrix(camera.Position, camera.PlayerYaw, backOffset, camera.Pitch)
             : player.GetHandAnchorMatrix(camera.Position, camera.PlayerYaw, backOffset, camera.Pitch);
-        var blockModel = BlockType.ById[selectedId]?.Lantern == true
-            ? HeldItemPose.LanternMatrix(hand, camera.PlayerYaw, offhand: offhand)
-            : HeldItemPose.Pose(hand, Matrix4x4.Identity, HeldItemPose.HeldBlockScale, HeldItemPose.HeldBlockGrip);
+        if (BlockType.ById[selectedId] is not { } block) return;
+        var blockModel = HeldItemPose.BlockMatrix(hand, block, camera.PlayerYaw, offhand);
         _owner.SetDrawUniforms(blockModel, blockModel * viewProj, 1f, light);
         cube.Render();
     }

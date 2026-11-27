@@ -369,10 +369,11 @@ public sealed class DebugSceneRenderer : IDisposable
             return;
         }
 
-        if (_blockCubes.Get(editor.SelectedId) is not { } cube) return;
+        if (_blockCubes.Get(editor.SelectedId) is not { } cube || BlockType.ById[editor.SelectedId] is not { } block) return;
         BindWorldTextures();
         var blockModel = player.HoldingLantern ? HeldItemPose.LanternMatrix(hand, bodyYaw, editor.BlockHeldScale)
-            : RenderManager.PoseHeldItem(hand, Matrix4x4.Identity, editor.BlockHeldScale, editor.BlockGrip);
+            : RenderManager.PoseHeldItem(hand, Matrix4x4.Identity,
+                editor.BlockHeldScale * HeldItemPose.BlockSizeFactor(block), editor.BlockGrip);
         Draw(cube, blockModel, viewProj);
     }
 

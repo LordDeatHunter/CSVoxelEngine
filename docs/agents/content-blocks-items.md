@@ -356,6 +356,9 @@ place, `BlockCubeCache.WholeModel` (GL-free): `Get` (icons, held item, drops, ev
 look-at label) both draw a two-cell block as both halves stacked and a multiblock anchor as its whole volume, fitted to
 one cell, so no consumer can show one cell of an object; a two-cell block is centered sideways on what is drawn, and the
 look-at label does the same for every block, so a thin door or a wall torch spins about itself, not its cell. The
+**hand** alone undoes the fit for a two-cell block: `HeldItemPose.BlockMatrix` (local and remote players) and
+DevStudio's preview multiply the held scale by `HeldItemPose.BlockSizeFactor` (2 for a block with an upper half), so a
+held door or waystone stands twice as tall as a held cube; a multiblock stays fitted. The
 label's id comes from `WholeBlock.IdAt` (any cell of a multiblock or of a two-cell block names the one object). The
 wiki's block view matches: `viewer3d.ts` stacks `upperModel` and frames it through `pivot.ts` (`pivotBox`), which
 slides the orbit center onto the drawn shape. `WholeModelTests` and `wiki/scripts/pivot.test.mjs` cover both. The door's pull sits on the center line because of the mirrored uv.

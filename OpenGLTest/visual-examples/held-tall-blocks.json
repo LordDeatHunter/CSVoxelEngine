@@ -1,0 +1,39 @@
+{
+  // Held two-cell blocks: run with VOXEL_TIME=147 and VOXEL_SCRIPT=visual-examples/held-tall-blocks.json.
+  // Shots land in visual/held-tall-blocks/. The open ground of accessories.json.
+  //   cube-*      a plain one-cell block in hand, the size reference
+  //   door-*      an oak door in hand: twice as tall as the cube, both halves
+  //   waystone-*  a Mossy Waystone in hand, likewise
+  // Each in first person and from the shoulder camera.
+  "steps": [
+    { "op": "wait", "seconds": 12 },
+    { "op": "teleport", "pos": [-43.5, 12.5, 62.5], "yaw": -90, "pitch": -10 },
+    { "op": "wait", "seconds": 2 },
+
+    { "op": "give", "block": "oak_planks", "count": 1 },
+    { "op": "select", "slot": 1 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "cube-first-person" },
+    { "op": "view", "mode": "shoulder" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "cube-shoulder" },
+    { "op": "view", "mode": "first" },
+    { "op": "throw" },
+
+    { "op": "give", "block": "oak_door", "count": 1 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "door-first-person" },
+    { "op": "view", "mode": "shoulder" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "door-shoulder" },
+    { "op": "view", "mode": "first" },
+    { "op": "throw" },
+
+    { "op": "give", "block": "waystone_surface", "count": 1 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "waystone-first-person" },
+    { "op": "view", "mode": "shoulder" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "waystone-shoulder" }
+  ]
+}

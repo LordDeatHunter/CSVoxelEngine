@@ -140,6 +140,22 @@ public static class HeldItemPose
             * Matrix4x4.CreateRotationY(-MathUtils.ToRadians(yawDeg + 90f)) * Matrix4x4.CreateTranslation(grip);
     }
 
+    /// <summary>
+    /// The model matrix a held block's cube is drawn with in <paramref name="hand"/>: a lantern hangs from the grip
+    /// (<see cref="LanternMatrix"/>), anything else sits in the palm at <see cref="BlockScale"/>. The one definition
+    /// the local and the remote players' held blocks share.
+    /// </summary>
+    internal static Matrix4x4 BlockMatrix(Matrix4x4 hand, BlockType block, float yawDeg, bool offhand) =>
+        block.Lantern ? LanternMatrix(hand, yawDeg, offhand: offhand)
+            : Pose(hand, Matrix4x4.Identity, HeldBlockScale * BlockSizeFactor(block), HeldBlockGrip);
+
+    /// <summary>
+    /// What a held block's scale is multiplied by. The shared cube of a two-cell block (a door, a waystone) is both
+    /// halves fitted to one cell (<c>BlockCubeCache.WholeModel</c>), which suits an icon or a drop; in the hand it is
+    /// scaled back up (2) so it stands twice as tall as a held one-cell block, its actual size beside them.
+    /// </summary>
+    internal static float BlockSizeFactor(BlockType block) => block.UpperHalfId != 0 ? 2f : 1f;
+
     /// <summary>The first-person body's back shift at a shoulder-camera blend (0 first person, 1 shoulder).</summary>
     internal static float BackOffset(float shoulderBlend) => PlayerModel.FirstPersonBodyBack * (1f - shoulderBlend);
 }

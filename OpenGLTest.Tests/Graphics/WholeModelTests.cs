@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Graphics;
+using VoxelEngine.Player;
 using Xunit;
 
 namespace VoxelEngine.Tests.Graphics;
@@ -39,6 +41,16 @@ public sealed class WholeModelTests
             Assert.Equal((min.Z + max.Z) * 0.5f, whole.Center.Z, 4);
             AssertFitsOneCell(lower, whole.Quads, whole.Size, whole.Center);
         }
+    }
+
+    [Fact]
+    public void AHeldTwoCellBlockIsDrawnAtItsActualSizeBesideAHeldCube()
+    {
+        // The hand undoes the one-cell fit: the drawn scale of every non-multiblock is the same per world block
+        var held = Baked().Where(t => t.Renderer != BlockRenderer.Multiblock).ToArray();
+        Assert.Contains(held, t => t.UpperHalfId != 0);
+        foreach (var type in held)
+            Assert.Equal(1f, BlockCubeCache.WholeModel(type).Size * HeldItemPose.BlockSizeFactor(type), 4);
     }
 
     [Fact]
