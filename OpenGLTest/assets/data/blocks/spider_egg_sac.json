@@ -10,6 +10,7 @@
   "castsAO": false,
   "light": { "passes": true },
   "hasItem": false,
+  "cutBySwings": true,
   "needsSupport": true,
   "blocksSight": false,
   "loot": "none",

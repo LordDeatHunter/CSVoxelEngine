@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
@@ -59,6 +60,25 @@ public static class Combat
         distance = to.Length();
         if (distance < 1e-4f || distance > reach) return false;
         return Vector3.Dot(direction, to) > 0f;
+    }
+
+    /// <summary>The cells (their minimum corners) whose centers a swing from <paramref name="origin"/> along
+    /// <paramref name="direction"/> reaches within <paramref name="reach"/>: the punch cone when <paramref name="cone"/>, else
+    /// the forward hemisphere, the same tests a mob's aim point passes. What a blade cuts (<see cref="BlockType.CutBySwings"/>).</summary>
+    public static IEnumerable<Vector3> SwingCells(Vector3 origin, Vector3 direction, bool cone, float reach)
+    {
+        var r = (int)MathF.Ceiling(reach);
+        int ox = (int)MathF.Floor(origin.X), oy = (int)MathF.Floor(origin.Y), oz = (int)MathF.Floor(origin.Z);
+        for (var x = ox - r; x <= ox + r; x++)
+        for (var y = oy - r; y <= oy + r; y++)
+        for (var z = oz - r; z <= oz + r; z++)
+        {
+            var center = new Vector3(x + 0.5f, y + 0.5f, z + 0.5f);
+            var reached = cone
+                ? InPunchCone(origin, direction, center, out _, reach)
+                : InFrontHemisphere(origin, direction, center, out _, reach);
+            if (reached) yield return new Vector3(x, y, z);
+        }
     }
 
     /// <summary>How many enemies one slice swing hits at most: the nearest ones in the forward hemisphere.</summary>

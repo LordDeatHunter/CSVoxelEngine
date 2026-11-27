@@ -259,6 +259,7 @@ internal sealed class LeftClickAction
     internal int SliceFor(PlayerContext player, bool returnSwing)
     {
         if (!IsPlaying) return 0;
+        CutSwingBlocks(player, cone: false);
         return ApplySliceDamage(player.Eye, player.ViewDirection, HeldItem(player.Inventory), returnSwing, player.Health, GearDamage(player.Inventory));
     }
 
@@ -270,6 +271,7 @@ internal sealed class LeftClickAction
     internal int SwordFor(PlayerContext player, SwordSwing swing)
     {
         if (!IsPlaying) return 0;
+        CutSwingBlocks(player, SwordSwings.IsCone(swing));
         return ApplySwordDamage(player.Eye, player.ViewDirection, HeldItem(player.Inventory), swing, player.Health, GearDamage(player.Inventory));
     }
 
@@ -1079,6 +1081,7 @@ internal sealed class LeftClickAction
         }
         else
         {
+            CutSwingBlocks(player, cone);
             connected = StrikeNearest(player.Eye, player.ViewDirection, damage, maxTargets, cone, shoveSpeed, player.Health,
                 ShrapnelFor(HeldItem(), player.Health), HeldItem(), BlowOf(kind)) > 0;
         }
@@ -1125,6 +1128,20 @@ internal sealed class LeftClickAction
         for (var i = 0; i < struck; i++)
             Strikes.StrikeMob(_strikeScratch[i].Mob, damage, origin, striker, shoveSpeed, shrapnel, weapon, blow);
         return struck;
+    }
+
+    /// <summary>A blade swing breaks every <see cref="BlockType.CutBySwings"/> block it reaches (<see cref="Combat.SwingCells"/>,
+    /// as far as the held weapon reaches) with a clear line from the eye, through the full break path (an egg sac hatches,
+    /// a cobweb drops its silk). The authoritative world only: a client's cells come from the server.</summary>
+    private void CutSwingBlocks(PlayerContext player, bool cone)
+    {
+        if (_clientMode) return;
+        foreach (var cell in Combat.SwingCells(player.Eye, player.ViewDirection, cone, Combat.ReachOf(HeldItem(player.Inventory))))
+        {
+            if (BlockType.ById[Edits.BlockIdAt(cell)] is not { CutBySwings: true }) continue;
+            if (BlockRaycaster.SegmentHitsBlock(player.Eye, cell + new Vector3(0.5f), _chunkManager)) continue;
+            _world.BreakBlockFor(player, cell);
+        }
     }
 
     // What a swing is to a mob's guard: the heavy blow breaks it, every other swing is an ordinary melee blow

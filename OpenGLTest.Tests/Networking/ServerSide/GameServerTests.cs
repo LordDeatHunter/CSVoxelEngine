@@ -2564,6 +2564,33 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ARemoteSwordSwingCutsTheSwingFragileBlocksInItsArcAndEveryClientSeesThemGo()
+    {
+        using var knight = Connect("Knight");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(knight.Server!.Value.Spawn);
+        var web = ContentRegistry.RequireBlock("cobweb").Id;
+        Assert.True(BlockType.ById[web]!.CutBySwings);
+        // One web ahead in the swing's arc, one behind the player, out of it
+        var behind = new Vector3(arena.X - 2, arena.Y + 1, arena.Z);
+        SetCell(arena.Front, web);
+        SetCell(behind, web);
+        GrantAsSurvival(knight, ContentRegistry.RequireItem("bronze_sword").Id, 1);
+
+        Assert.True(AwaitResult(knight, SendWorld(knight, WorldIntent.AttackWith(arena.Eye, arena.AimAtFront, NetAttackKind.SwordCut))));
+        Assert.Equal(BlockType.Air, CellAt(arena.Front).Id);
+        Assert.Equal(web, CellAt(behind).Id);
+
+        var inbox = InboxOf(watcher);
+        var sw = Stopwatch.StartNew();
+        while (!inbox.Broadcast.Any(c => (c.X, c.Y, c.Z) == ((int)arena.Front.X, (int)arena.Front.Y, (int)arena.Front.Z)
+                                         && c.Id == BlockType.Air) && sw.Elapsed.TotalSeconds < 5)
+            Tick(0.05);
+        Assert.Contains(inbox.Broadcast, c => (c.X, c.Y, c.Z) == ((int)arena.Front.X, (int)arena.Front.Y, (int)arena.Front.Z)
+                                              && c.Id == BlockType.Air);
+    }
+
+    [Fact]
     public void AnAbortedChopKeepsTheTrunksDamageForEveryClientAndTheNextBreakCountsOnFromIt()
     {
         using var chopper = Connect("Chopper");

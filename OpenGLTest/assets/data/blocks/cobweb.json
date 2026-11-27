@@ -15,6 +15,7 @@
   "flammable": true,
   "light": { "passes": true },
   "hasItem": false,
+  "cutBySwings": true,
   "blocksSight": false,
   "loot": "cobweb",
   "sfx": "hit_grass",

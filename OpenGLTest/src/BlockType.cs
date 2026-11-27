@@ -562,6 +562,11 @@ public sealed record BlockType
     /// cell (<see cref="Interaction.BlockPlacer"/>), and dark while held under water (<see cref="Particles.AmbientEffects"/>).</summary>
     public bool Douses { get; init; }
 
+    /// <summary>Whether a blade's swing breaks the block (the block's <c>cutBySwings</c>, an egg sac or a cobweb): a slice or
+    /// sword swing breaks every such block in its arc and reach that it has a clear line to, through the full break path
+    /// (<see cref="Interaction.Combat.SwingCells"/>).</summary>
+    public bool CutBySwings { get; init; }
+
     /// <summary>Whether <paramref name="blockId"/> is a flame water puts out (<see cref="Douses"/>).</summary>
     public static bool IsDoused(ushort blockId) => ById[blockId]?.Douses == true;
 

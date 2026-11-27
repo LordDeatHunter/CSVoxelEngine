@@ -221,6 +221,10 @@ public sealed class BlockDefinition
     /// hand that is under water it gives no light. Omitted is false.</summary>
     public bool? Douses { get; set; }
 
+    /// <summary>Whether a blade's swing (a slice or sword attack) breaks this block in its arc, the way a swing cuts a
+    /// cobweb or bursts an egg sac. Omitted is false.</summary>
+    public bool? CutBySwings { get; set; }
+
     /// <summary>
     /// Which neighbor holds a <see cref="NeedsSupport"/> block up: <c>"below"</c> (the default: a
     /// flower, a floor torch), <c>"above"</c> (a hanging lantern: the cell over it, so it is placed

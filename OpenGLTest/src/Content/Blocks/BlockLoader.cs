@@ -216,6 +216,7 @@ internal static class BlockLoader
             BreaksHolder = definition.BreaksHolder ?? false,
             FlowResistant = support.FlowResistant,
             Douses = definition.Douses ?? false,
+            CutBySwings = definition.CutBySwings ?? false,
             SupportFullFace = support.FullFace,
             SupportAttached = supportAttached,
             SupportAbove = supportAbove,
