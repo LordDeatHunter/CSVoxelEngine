@@ -493,8 +493,10 @@ the sand surface is simply not exposed.
   while it digs. `visual-examples/sandworm.json` (`VOXEL_TIME=147`) films the encounter in the deep desert.
 - **Multiplayer.** Protocol 23: the head is a mob entry (`NetEntityKind.Sandworm`, phase in the ammo field, velocity for
   dead-reckoning) and, while it digs toward a point, a `SandwormTarget` entry with the same id (the point and the nearness in
-  thousandths). The body is not on the wire: the client's mirror (`Sandworm.IsMirror`) drags its own chain after the head, so a late
-  joiner sees a straight body until the head has travelled a body length.
+  thousandths). Each body segment follows as a `NetEntityKind.SandwormSegment` entry (protocol 102: the worm's id, the segment's
+  center, its chain index in `Ammo`): the client's mirror (`Sandworm.IsMirror`) puts its chain there each snapshot
+  (`SandwormChain.Set`) and drags it on after the head between snapshots, so every client, a late joiner too, draws the
+  server's body.
 - **Tests.** `SandwormChainTests`, `SandwormBrainTests`, `SandwormPoseTests`, `SandwormMeleeTests`, `SandwormManagerTests`,
   `SummonItemTests`, the mirror in `NetworkEntitySyncTests`, the save round trip in `WorldLifecycleTests` and the loopback in
   `GameServerTests`.

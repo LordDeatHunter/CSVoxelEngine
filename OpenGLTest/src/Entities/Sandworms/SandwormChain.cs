@@ -87,6 +87,14 @@ public sealed class SandwormChain
         ChainFollow.Follow(_points, Links, _maxBendRadians);
     }
 
+    /// <summary>Puts segment <paramref name="index"/> (from 1; the head moves through <see cref="Follow"/>) at
+    /// <paramref name="center"/>: a client's mirror takes the server's chain from each snapshot, so every client draws the
+    /// same body, and drags it on from there between snapshots. An index out of range is ignored.</summary>
+    public void Set(int index, Vector3 center)
+    {
+        if (index >= 1 && index < _points.Length) _points[index] = center;
+    }
+
     private static float[] BuildLinks()
     {
         var links = new float[SandwormConfig.SegmentCount];

@@ -509,16 +509,19 @@ internal sealed class ClientMirror
     private static SandwormPhase PhaseOf(int ammo) =>
         Enum.IsDefined((SandwormPhase)ammo) ? (SandwormPhase)ammo : SandwormPhase.Thump;
 
-    // The point each digging worm is about to surface at: a target entry shares its worm's id; a worm with none
-    // this snapshot has nothing to telegraph
+    // The server's body segments and the point each digging worm is about to surface at: both share their worm's id; a
+    // worm with no target this snapshot has nothing to telegraph
     private void ApplySandwormTargets(IReadOnlyList<NetEntity> entities)
     {
         foreach (var mob in _netMobs.Values)
             if (mob is Sandworm worm) worm.ClearMirrorTarget();
         foreach (var entry in entities)
         {
-            if (entry.Kind != NetEntityKind.SandwormTarget) continue;
-            if (_netMobs.TryGetValue(entry.Id, out var mob) && mob is Sandworm worm)
+            if (entry.Kind is not (NetEntityKind.SandwormTarget or NetEntityKind.SandwormSegment)) continue;
+            if (!_netMobs.TryGetValue(entry.Id, out var mob) || mob is not Sandworm worm) continue;
+            if (entry.Kind == NetEntityKind.SandwormSegment)
+                worm.Chain.Set(entry.Ammo, entry.Position);
+            else
                 worm.MirrorTarget(entry.Position, Math.Clamp(entry.Health / 1000f, 0f, 1f));
         }
     }

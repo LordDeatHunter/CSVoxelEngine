@@ -65,11 +65,15 @@ internal sealed class ServerBroadcasts
         _entitySeen.Clear();
 
         using var writer = new PacketWriter(NetMessage.EntityList);
-        // A digging sandworm also sends the point it will surface at, one extra entry sharing its id
-        var wormTargets = 0;
+        // A sandworm also sends its body segments, and while digging the point it will surface at, entries sharing its id
+        var wormExtras = 0;
         for (var i = 0; i < mobs.Count; i++)
-            if (mobs[i] is Sandworm { Phase: SandwormPhase.Dig, Telegraph: > 0f }) wormTargets++;
-        writer.Write(mobs.Count + wormTargets + drops.Count + primed.Count + falling.Count + projectiles.Count);
+        {
+            if (mobs[i] is not Sandworm worm) continue;
+            wormExtras += worm.Chain.Count - 1;
+            if (worm is { Phase: SandwormPhase.Dig, Telegraph: > 0f }) wormExtras++;
+        }
+        writer.Write(mobs.Count + wormExtras + drops.Count + primed.Count + falling.Count + projectiles.Count);
         for (var i = 0; i < mobs.Count; i++)
         {
             var mob = mobs[i];
@@ -121,9 +125,13 @@ internal sealed class ServerBroadcasts
             NetEntityCodec.Write(writer, new NetEntity(kind, IdFor(mob), mob.Position, mob.Facing, mob.Health, ammo,
                 itemField, mob.Velocity, mob.Effects.Mask, Danger: RegionDanger.Pack(mob.DangerTier, mob.IsChampion, mob.Trait),
                 Guard: mob.Guard?.NetFlags ?? 0));
-            if (mob is Sandworm { Phase: SandwormPhase.Dig, Telegraph: > 0f } digging)
-                NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.SandwormTarget, IdFor(mob), digging.SurfacePoint, 0f,
-                    (int)MathF.Round(digging.Telegraph * 1000f), 0, 0, Vector3.Zero));
+            if (mob is not Sandworm sandworm) continue;
+            for (var s = 1; s < sandworm.Chain.Count; s++)
+                NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.SandwormSegment, IdFor(mob), sandworm.Chain[s], 0f,
+                    0, s, 0, Vector3.Zero));
+            if (sandworm is { Phase: SandwormPhase.Dig, Telegraph: > 0f })
+                NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.SandwormTarget, IdFor(mob), sandworm.SurfacePoint, 0f,
+                    (int)MathF.Round(sandworm.Telegraph * 1000f), 0, 0, Vector3.Zero));
         }
 
         for (var i = 0; i < drops.Count; i++)

@@ -1493,6 +1493,11 @@ public sealed class GameServerTests : IDisposable
             Assert.True(copy.IsMirror);
             Assert.Equal(worm.Phase, copy.Phase);
             Assert.Equal(worm.Position, copy.Position);
+            // The body arrives too, so the client draws the server's chain rather than one of its own
+            var segments = inbox.Entities!.FindAll(e => e.Kind == NetEntityKind.SandwormSegment && e.Id == carried.Id);
+            Assert.Equal(worm.Chain.Count - 1, segments.Count);
+            foreach (var segment in segments)
+                Assert.Equal(segment.Position, copy.Chain[segment.Ammo]);
         }
         finally
         {

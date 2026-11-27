@@ -420,8 +420,10 @@ public static class NetFraming
     /// 100: <see cref="Magic.SpellFxKind.Cast"/>, a remote cast's burst in its element's color with its cast or fizzle
     /// sound; an older client would refuse the frame for the unknown kind.
     /// 101: the Skeleton King's entity item field carries its ward above the phase byte
-    /// (<c>SkeletonKing.NetWardBit</c>).</summary>
-    public const int ProtocolVersion = 101;
+    /// (<c>SkeletonKing.NetWardBit</c>).
+    /// 102: <see cref="NetEntityKind.SandwormSegment"/>, a sandworm's body segments, so every client draws the server's
+    /// body.</summary>
+    public const int ProtocolVersion = 102;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

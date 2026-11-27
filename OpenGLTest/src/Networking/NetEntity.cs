@@ -60,6 +60,9 @@ public enum NetEntityKind : byte
 
     // A goblin camp's leader (plans/COMBAT.md CB-12)
     GoblinChieftain = 77,
+
+    // One body segment of a sandworm, sharing its worm's id
+    SandwormSegment = 78,
 }
 
 /// <summary>
@@ -78,8 +81,10 @@ public enum NetEntityKind : byte
 /// <see cref="ItemId"/>, and a stuck one (a landed javelin) puts what it is stuck in (<c>DropStick</c>) in
 /// <see cref="Ammo"/> and the heading of its tip in <see cref="Velocity"/>.
 /// A sandworm is a mob entry for its head (<see cref="Position"/>, <see cref="Yaw"/> its heading, <see cref="Velocity"/> the
-/// head velocity a client dead-reckons along) whose <see cref="Ammo"/> is its phase (<c>SandwormPhase</c>); its body is
-/// not on the wire, since the client drags its own chain after the head. While it digs toward a surfacing point a
+/// head velocity a client dead-reckons along) whose <see cref="Ammo"/> is its phase (<c>SandwormPhase</c>); each body
+/// segment follows as a <see cref="NetEntityKind.SandwormSegment"/> entry with the worm's id, <see cref="Position"/> its
+/// center and <see cref="Ammo"/> its chain index (from 1), so every client draws the server's body and drags it on after
+/// the head between snapshots. While it digs toward a surfacing point a
 /// <see cref="NetEntityKind.SandwormTarget"/> entry with the worm's id follows its head: <see cref="Position"/> the
 /// point and <see cref="Health"/> how near it is in thousandths (the sand telegraph).
 /// A primed TNT uses <see cref="ItemId"/> (the block that primed), <see cref="Health"/> (the fuse

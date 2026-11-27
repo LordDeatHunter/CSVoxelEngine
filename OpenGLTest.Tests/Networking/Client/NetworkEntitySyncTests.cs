@@ -422,6 +422,17 @@ public sealed class NetworkEntitySyncTests : IDisposable
         // No target entry this snapshot: nothing to telegraph
         Assert.Equal(0f, worm.Telegraph);
 
+        // The server's body segments replace the mirror's own, so every client draws the same body
+        var bent = new NetEntity[worm.Chain.Count];
+        bent[0] = new NetEntity(NetEntityKind.Sandworm, 5, head, 0.5f, wounded, (int)SandwormPhase.Dig, 0, Vector3.Zero);
+        for (var s = 1; s < worm.Chain.Count; s++)
+            bent[s] = new NetEntity(NetEntityKind.SandwormSegment, 5, head + new Vector3(0f, -s, s * 0.5f), 0f, 0, s, 0,
+                Vector3.Zero);
+        _world.ClientMirror.ApplyNetworkEntities(bent);
+        for (var s = 1; s < worm.Chain.Count; s++)
+            Assert.Equal(bent[s].Position, worm.Chain[s]);
+        Assert.Same(worm, Assert.Single(_world.Sandworms));
+
         // A phase change restarts the phase clock; the server dropping the worm plays its death
         worm.MirrorPhase(SandwormPhase.Breach);
         Assert.Equal(SandwormPhase.Breach, worm.Phase);
@@ -435,6 +446,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
     {
         Assert.True(NetEntity.IsMob(NetEntityKind.Sandworm));
         Assert.False(NetEntity.IsMob(NetEntityKind.SandwormTarget));
+        Assert.False(NetEntity.IsMob(NetEntityKind.SandwormSegment));
     }
 
     [Fact]
