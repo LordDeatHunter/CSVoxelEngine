@@ -39,6 +39,9 @@ public sealed class BoneCage
     /// <summary>The spots that burst (every slot of the ring but the gap's), at feet level.</summary>
     public Vector3[] Points { get; }
 
+    /// <summary>How far the marking is, 0..1 (1 when the spots burst).</summary>
+    public float Marking01 => Math.Clamp(_age / MobConfig.SkeletonKingCageDelaySeconds, 0f, 1f);
+
     /// <summary>Whether it has burst.</summary>
     public bool Done => _burst;
 

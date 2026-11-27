@@ -88,13 +88,17 @@ public abstract class RealmMob : RiggedMob
         var n = AttackVariants;
         var step = ((variant - AttackCount) % n + n) % n;
         AttackCount += step == 0 ? n : step;
-        Animation.Play(AttackClipOf(variant));
+        Animation.Play(AttackClipOf(variant), WindupFactorOf(variant));
         OnAttackStarted(variant);
     }
 
     /// <summary>An attack of <paramref name="variant"/> just started, here or (from the attack count) on a client's
     /// mirror: a kind that telegraphs its attacks marks them now. Nothing by default.</summary>
     protected virtual void OnAttackStarted(int variant) { }
+
+    /// <summary>How much longer than authored the wind-up of <paramref name="variant"/>'s clip plays (everything before
+    /// its blow, <see cref="EntityAnimator.Play"/>), here and on a client's mirror alike; 1 (as authored) by default.</summary>
+    protected virtual float WindupFactorOf(int variant) => 1f;
 
     /// <summary>
     /// A client's mirror takes the server's <see cref="AttackCount"/> from a snapshot: a count that moved since
@@ -105,7 +109,7 @@ public abstract class RealmMob : RiggedMob
     public void MirrorAttackCount(int count)
     {
         var started = _attackCountMirrored && count != AttackCount && !IsDying;
-        if (started) Animation.Play(AttackClipFor(count));
+        if (started) Animation.Play(AttackClipFor(count), WindupFactorOf(VariantOf(count)));
         AttackCount = count;
         if (started) OnAttackStarted(VariantOf(count));
         _attackCountMirrored = true;

@@ -355,6 +355,11 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         FootprintRules.cs      # GL-free: a print's alpha over its life (hold, then fade) and its quad's corners
         FootprintSystem.cs     # the live prints (one per Footsteps footfall, capped, aged, dropped with their block)
         FootprintRenderer.cs   # draws them as flat dark quads on the ground (footprint-*.glsl, footprint.png)
+      Telegraphs/              # a boss's ground marks: where a winding-up attack will land
+        GroundMark.cs          # GL-free: one cone, disc, ring or strip of ground with its wind-up fill and tint (and Covers)
+        GroundMarkMesh.cs      # GL-free: tessellates marks into flat quads (along/across uv, fill in the vertex alpha)
+        GroundMarkRenderer.cs  # draws them as translucent decals over the ground (ground-mark-*.glsl)
+        KingGroundMarks.cs     # GL-free: a Skeleton King's marks from its Windup and its live eruptions, cages and rains
       BubbleParticleSystem.cs  # live underwater billboards: the exhale at the player's mouth, swim-stroke bursts, and what UnderwaterAmbience adds
       UnderwaterAmbience.cs    # marine snow around a submerged eye (by open water) and bubble streams off hashed sea-floor vents
       DebrisLook.cs            # what a BlockDebris chip looks like, i.e. which cached cube BlockCubeCache draws it with

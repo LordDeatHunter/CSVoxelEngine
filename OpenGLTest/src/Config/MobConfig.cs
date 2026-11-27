@@ -883,6 +883,9 @@ public static class MobConfig
     public const int SkeletonKingMaxMinions = 3;
     /// <summary>How far from the king's feet a summoned skeleton rises.</summary>
     public const float SkeletonKingSummonRadius = 3.5f;
+    /// <summary>Every attack clip's wind-up (everything before its blow) plays this many times as long as authored, so
+    /// its ground marks give a player time to react (SkeletonKing.WindupFactorOf, EntityAnimator.Play).</summary>
+    public const float SkeletonKingWindupFactor = 1.4f;
     /// <summary>The enraged (phase 3) king's cooldowns are multiplied by this.</summary>
     public const float SkeletonKingEnrageCooldownFactor = 0.6f;
 
@@ -981,7 +984,7 @@ public static class MobConfig
     public const float SkeletonKingEruptionLineSpreadDegrees = 32f;
     public const float SkeletonKingEruptionLengthBlocks = 14f;
     public const float SkeletonKingEruptionStepBlocks = 1f;
-    public const float SkeletonKingEruptionTelegraphSeconds = 0.7f;
+    public const float SkeletonKingEruptionTelegraphSeconds = 1.0f;
     public const float SkeletonKingEruptionRadius = 1.1f;
     public const float SkeletonKingEruptionHeight = 2f;
     public const int SkeletonKingEruptionDamage = 32;
@@ -994,7 +997,7 @@ public static class MobConfig
     /// each RainDelaySeconds later from RainDropBlocks up, each dealing RainDamage to a target it touches.</summary>
     public const int SkeletonKingRainPoints = 8;
     public const float SkeletonKingRainRadius = 7f;
-    public const float SkeletonKingRainDelaySeconds = 1f;
+    public const float SkeletonKingRainDelaySeconds = 1.3f;
     public const float SkeletonKingRainDropBlocks = 9f;
     public const float SkeletonKingRainFallSpeed = 14f;
     public const int SkeletonKingRainDamage = 25;

@@ -13,6 +13,7 @@ using VoxelEngine.Lod;
 using VoxelEngine.Map;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Particles;
+using VoxelEngine.Particles.Telegraphs;
 using VoxelEngine.Saves;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
@@ -61,6 +62,8 @@ internal sealed class WorldRenderer
     private readonly FireParticleSystem _torchFire;
     private readonly BubbleParticleSystem _bubbles;
     private readonly SliceTrailSystem _sliceTrails;
+    // This frame's boss ground marks, refilled every frame
+    private readonly List<GroundMark> _groundMarks = [];
     private readonly PlayerHealth _health;
     private readonly HotbarNameFade _hotbarName;
     private readonly HotbarPickupPop _hotbarPops;
@@ -305,6 +308,14 @@ internal sealed class WorldRenderer
             renderManager.GpuTimer.EndGpuPass(ProfileSection.SelectPass);
             FrameProfiler.End(ProfileSection.SelectPass);
         }
+
+        // The bosses' ground marks: translucent decals on the ground an attack will strike, drawn over the finished
+        // terrain and entities but before the water, which blends over them like over the ground itself
+        _groundMarks.Clear();
+        foreach (var king in _world.SkeletonKings)
+            KingGroundMarks.Collect(king, _groundMarks);
+        if (_groundMarks.Count > 0)
+            renderManager.GroundMarks?.Render(_groundMarks, Camera.GetViewProjection(), Camera.RenderEye, (float)Now);
 
         // Seen from under water the clouds lie beyond the surface, so they go first there
         RenderClouds(renderManager, beforeWater: true);

@@ -11,6 +11,7 @@ using VoxelEngine.Effects.Water;
 using VoxelEngine.Graphics;
 using VoxelEngine.Particles;
 using VoxelEngine.Particles.Footprints;
+using VoxelEngine.Particles.Telegraphs;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering.Actors;
 using VoxelEngine.Rendering.Atmosphere;
@@ -189,6 +190,7 @@ public class RenderManager : IDisposable
     private BubbleParticleRenderer? _bubbles;
     private FootprintRenderer? _footprints;
     private SliceTrailRenderer? _sliceTrails;
+    private GroundMarkRenderer? _groundMarks;
 
     // Entity healthbars: one five-heart billboard row above every live slime.
     // Null until LoadResources builds it.
@@ -416,6 +418,7 @@ public class RenderManager : IDisposable
     /// <summary>This frame's splash ripples for the water shader; packed before <see cref="BeginFrame"/>.</summary>
     internal RippleField WaterRipples { get; } = new();
     internal SliceTrailRenderer? SliceTrails => _sliceTrails;
+    internal GroundMarkRenderer? GroundMarks => _groundMarks;
     internal EntityHealthbarRenderer? Healthbars => _healthbars;
     internal DamageNumberRenderer? DamageNumbers => _damageNumbers;
     internal NoticePipRenderer? NoticePips => _noticePips;
@@ -634,6 +637,7 @@ public class RenderManager : IDisposable
         _bubbles = new BubbleParticleRenderer(gl);
         _footprints = new FootprintRenderer(gl);
         _sliceTrails = new SliceTrailRenderer(gl, linearOutput: true);
+        _groundMarks = new GroundMarkRenderer(gl);
         _healthbars = new EntityHealthbarRenderer(gl);
 
         blockCubes = new BlockCubeCache(gl);
@@ -1194,6 +1198,7 @@ public class RenderManager : IDisposable
         _bubbles?.Dispose();
         _footprints?.Dispose();
         _sliceTrails?.Dispose();
+        _groundMarks?.Dispose();
         _healthbars?.Dispose();
         _damageNumbers?.Dispose();
         _noticePips?.Dispose();

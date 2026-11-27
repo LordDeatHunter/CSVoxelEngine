@@ -62,6 +62,9 @@ public sealed class EntityAnimator : IBonePose
     private AnimationClip? _action;
     private float _actionTime;
     private float _lastActionTime;
+    // The running action plays at 1 / _windupFactor of its authored rate until _windupEnd (its first event), then at it
+    private float _windupFactor = 1f;
+    private float _windupEnd;
     private AnimationClip? _overlay;
     private float _overlayTime;
 
@@ -209,7 +212,7 @@ public sealed class EntityAnimator : IBonePose
 
         if (_action == null) return;
         var from = _lastActionTime;
-        _actionTime = MathF.Min(_actionTime + deltaTime, _action.Length);
+        _actionTime = MathF.Min(Advance(_actionTime, deltaTime), _action.Length);
         var events = _action.Events;
         for (var i = 0; i < events.Count; i++)
         {
@@ -222,23 +225,49 @@ public sealed class EntityAnimator : IBonePose
             _action = null;
     }
 
+    // The action clock after deltaTime more seconds from t: slowed by the wind-up factor up to the wind-up's end, then
+    // at the authored rate
+    private float Advance(float t, float deltaTime)
+    {
+        if (t < _windupEnd && _windupFactor > 1f)
+        {
+            var slowed = MathF.Min(_windupEnd - t, deltaTime / _windupFactor);
+            t += slowed;
+            deltaTime -= slowed * _windupFactor;
+        }
+        return t + MathF.Max(0f, deltaTime);
+    }
+
     /// <summary>
     /// Starts the one-shot clip <paramref name="clipName"/>. Returns false when no such clip
     /// exists or that same clip is already playing (the running play is left untouched). A
     /// different action replaces the running one outright and its blend-in restarts from the
-    /// locomotion pose; undelivered events of the replaced play are dropped.
+    /// locomotion pose; undelivered events of the replaced play are dropped. A
+    /// <paramref name="windupFactor"/> over 1 stretches the clip's wind-up (everything before its first event, the
+    /// blow) by that factor, so the blow lands <paramref name="windupFactor"/> times as late and the rest plays as authored.
     /// </summary>
-    public bool Play(string clipName)
+    public bool Play(string clipName, float windupFactor = 1f)
     {
         if (IsPlaying(clipName)) return false;
         var clip = Find(clipName);
         if (clip == null) return false;
         _action = clip;
         _actionTime = 0f;
+        _windupFactor = MathF.Max(1f, windupFactor);
+        _windupEnd = FirstEventTime(clip);
         // Below zero so an event authored at t = 0 still fires on the first Update.
         _lastActionTime = -1f;
         _pendingEvents.Clear();
         return true;
+    }
+
+    // The earliest event of a clip, 0 when it has none
+    private static float FirstEventTime(AnimationClip clip)
+    {
+        var first = float.MaxValue;
+        foreach (var e in clip.Events)
+            first = MathF.Min(first, e.Time);
+        return first == float.MaxValue ? 0f : first;
     }
 
     /// <summary>True while the one-shot clip with that name (ignoring case) is playing.</summary>

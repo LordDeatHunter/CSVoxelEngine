@@ -226,14 +226,15 @@ public sealed class SkeletonKingManagerTests
         for (var i = 0; i < (int)(MobConfig.SkeletonKingBurstSeconds / Dt) + 2; i++)
             manager.Update(Dt, chunks, drops, targets);
 
+        // The aimed core flies true at the led aim point; every bone after it strays on its own heading
         var bones = manager.Bones;
-        Assert.True(bones.Count > 1, "the burst threw fewer than two bones");
+        Assert.True(bones.Count > MobConfig.SkeletonKingVolleyAimedBones + 1, "the burst threw no two strayed bones");
         var headings = new List<float>();
-        foreach (var bone in bones)
-            headings.Add(MathF.Atan2(bone.Velocity.Z, bone.Velocity.X));
+        for (var i = MobConfig.SkeletonKingVolleyAimedBones; i < bones.Count; i++)
+            headings.Add(MathF.Atan2(bones[i].Velocity.Z, bones[i].Velocity.X));
         for (var a = 0; a < headings.Count; a++)
         for (var b = a + 1; b < headings.Count; b++)
-            Assert.True(MathF.Abs(headings[a] - headings[b]) > 1e-4f, "two bones flew the same heading");
+            Assert.True(MathF.Abs(headings[a] - headings[b]) > 1e-4f, "two strayed bones flew the same heading");
     }
 
     [Fact]

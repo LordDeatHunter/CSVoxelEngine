@@ -296,4 +296,28 @@ public sealed class EntityAnimatorTests
 
         AssertNear(expected, anchor, 1e-4f);
     }
+
+    /// <summary>A wind-up factor stretches only what comes before the clip's first event: the blow lands that many times
+    /// as late, and the rest of the clip plays at its authored rate.</summary>
+    [Theory]
+    [InlineData(1f)]
+    [InlineData(1.4f)]
+    [InlineData(2f)]
+    public void AWindupFactorDelaysTheBlowByItsFactorAndLeavesTheRestAsAuthored(float factor)
+    {
+        const float eventTime = 0.4f;
+        var animator = new EntityAnimator([SwingClip("swing", new AnimationClip.Event(eventTime, "hit"))], RefSpeed);
+        Assert.True(animator.Play("swing", factor));
+        float? hitAt = null;
+        var t = 0f;
+        for (; t < 10f && animator.IsPlaying("swing"); t += Dt)
+        {
+            animator.Update(Dt, 0f);
+            if (hitAt == null && animator.ConsumeEvent("hit")) hitAt = t + Dt;
+        }
+        Assert.NotNull(hitAt);
+        Assert.Equal(eventTime * factor, hitAt!.Value, 0.03f);
+        // The clip is 1 s long: after the blow, its remaining 1 - eventTime play at the authored rate
+        Assert.Equal(eventTime * factor + (1f - eventTime), t, 0.03f);
+    }
 }

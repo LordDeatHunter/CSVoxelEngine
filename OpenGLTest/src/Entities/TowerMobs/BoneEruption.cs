@@ -34,6 +34,9 @@ public sealed class BoneEruption(Vector3 origin, IReadOnlyList<Vector3> directio
     public static int PointCount =>
         (int)(MobConfig.SkeletonKingEruptionLengthBlocks / MobConfig.SkeletonKingEruptionStepBlocks);
 
+    /// <summary>How far out along every line the points have burst, in blocks.</summary>
+    public float BurstBlocks => _burst * MobConfig.SkeletonKingEruptionStepBlocks;
+
     /// <summary>Whether every point has burst.</summary>
     public bool Done => _burst >= PointCount;
 

@@ -164,32 +164,37 @@ public static class JuiceConfig
 
     // --- The Skeleton King's wind-up telegraphs and block rise (GroundHeave.Tremble / Spike, AmbientEffects.KingHazardLooks):
     // while an attack winds up, the ground columns it will hit shiver at TelegraphTrembleHertz, from TelegraphTrembleStartShare
-    // of TelegraphTrembleHeight to all of it as the blow nears, and shed TelegraphChipsPerSecond chips each (red for a blow,
-    // grave green for a summon); every block rise burst throws its column RiseSpikeHeight up over RiseSpikeSeconds. ---
+    // of TelegraphTrembleHeight to all of it as the blow nears, under the attack's ground marks (below); every block rise
+    // burst throws its column RiseSpikeHeight up over RiseSpikeSeconds. ---
     public const float TelegraphTrembleHeight = 0.14f;
     public const float TelegraphTrembleHertz = 9f;
     public const float TelegraphTrembleStartShare = 0.25f;
-    public const float TelegraphChipsPerSecond = 5f;
     public const float RiseSpikeHeight = 1.15f;
     public const float RiseSpikeSeconds = 0.55f;
 
-    /// <summary>sRGB of the chips the ground under a winding-up blow sheds.</summary>
+    /// <summary>sRGB of the ground mark under a winding-up blow (GroundMark, KingGroundMarks).</summary>
     public static readonly System.Numerics.Vector3 TelegraphBlowColor = new(0.9f, 0.16f, 0.1f);
 
-    /// <summary>sRGB of the chips the spots a summon will raise its dead on shed.</summary>
+    /// <summary>sRGB of the ground marks on the spots a summon will raise its dead on.</summary>
     public static readonly System.Numerics.Vector3 TelegraphSummonColor = new(0.45f, 0.95f, 0.55f);
 
-    // --- The Skeleton King's eruption, rain and ward looks (AmbientEffects.KingHazardLooks) ---
-    /// <summary>sRGB of the dust a cracking eruption point throws.</summary>
-    public static readonly System.Numerics.Vector3 EruptionCrackColor = new(0.32f, 0.27f, 0.22f);
+    // --- Ground marks (GroundMarkRenderer, ground-mark-fragment.glsl): a boss's telegraph is a translucent decal on the
+    // ground it will strike: a faint Wash over all of it, a Fill growing from its origin as the wind-up runs out, and a
+    // Rim RimWidth (a share of the mark's span) wide round its outside, each an alpha; faded out from FadeNear to FadeFar. ---
+    public const float GroundMarkWash = 0.14f;
+    public const float GroundMarkFill = 0.26f;
+    public const float GroundMarkRim = 0.5f;
+    public const float GroundMarkRimWidth = 0.05f;
+    public const float GroundMarkFadeNear = 48f;
+    public const float GroundMarkFadeFar = 80f;
+    /// <summary>The disc a summon spot, a rain spot or a cage spot is marked with.</summary>
+    public const float GroundMarkSpotRadius = 0.9f;
 
-    /// <summary>sRGB of the chips a marked rain spot sheds.</summary>
-    public static readonly System.Numerics.Vector3 RainMarkColor = new(0.85f, 0.2f, 0.15f);
-
+    // --- The Skeleton King's eruption and ward looks (AmbientEffects.KingHazardLooks) ---
     /// <summary>Trauma of one eruption burst at the near distance.</summary>
     public const float EruptionShakeStrength = 0.15f;
 
-    /// <summary>Chips a second each marked rain spot and a warded king shed.</summary>
+    /// <summary>Chips a second a warded king sheds.</summary>
     public const float KingChipsPerSecond = 24f;
 
     // --- Tower collapse (TowerCollapseEffects, CollapseDebris): while a defeated battle tower falls into

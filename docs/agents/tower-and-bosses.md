@@ -317,29 +317,29 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
   squares up to the target and one line per phase (`BoneEruption.LineDirections`: one straight at the target, the others
   `SkeletonKingEruptionLineSpreadDegrees` to either side with open ground between; two lines put the second on the side
   the attack count's parity names, so a mirror agrees) is picked when the wind-up starts and marked on the ground; at the
-  release the lines run from its feet (`BoneEruption`, GL-free), each point cracking (dust)
-  `SkeletonKingEruptionTelegraphSeconds` before it bursts, and each burst throws its ground column up
+  release the lines run from its feet (`BoneEruption`, GL-free), each point cracking
+  `SkeletonKingEruptionTelegraphSeconds` before it bursts (the unburst rest of each line stays a red ground mark), and each burst throws its ground column up
   (`GroundHeave.Spike`); a burst bills `SkeletonKingEruptionDamage` and a throw up to every target within its radius,
   once per rise however many lines touch it (`SkeletonKingManager.BillEruption`). The **bone rain**
   (`RainVariant`, on the invoke clip's summon event; phase 3): `SkeletonKingRainPoints` spots marked round the home
-  (`BoneRain`, seeded by the attack count, so a mirror marks the same) shed red chips for `SkeletonKingRainDelaySeconds`,
+  (`BoneRain`, seeded by the attack count, so a mirror marks the same) are red ground marks for `SkeletonKingRainDelaySeconds`,
   then a bone falls straight onto each (`MobMissiles`). A client's mirror starts both from its own clip events
   (`AnimateMirror`), for their looks only (`AmbientEffects.KingHazardLooks`). The ward rides the king's item field above its
-  phase byte (`SkeletonKing.NetWardBit`, protocol 101: `PackNet`/`MirrorNet`), so a client's mirror sheds its chips too. `SkeletonKingMechanicsTests`; `visual-examples/skeleton-king-phases.json` (`VOXEL_TIME=147`) films the ward, an
+  phase byte (`SkeletonKing.NetWardBit`, protocol 101: `PackNet`/`MirrorNet`), so a client's mirror sheds its ward chips too. `SkeletonKingMechanicsTests`; `visual-examples/skeleton-king-phases.json` (`VOXEL_TIME=147`) films the ward, an
   eruption and a rain, and `visual-examples/skeleton-king-telegraphs.json` (`VOXEL_TIME=147`) films the fight from over
   the roof through all three phases (the wind-ups, their marked ground and the one-, two- and three-line rises).
 - **The rework (plans/COMBAT.md CB-8)**: the fight is meant to be read and dodged, not tanked.
   `SkeletonKingBrain.Choose` picks by weight (`SkeletonKing*Weight`) among the attacks `Eligible` allows (each off its
   own cooldown, `CooldownOf`), the attack picked last at `SkeletonKingRepeatWeightFactor` and never a third time in a
-  row, so no move dominates. The **bludgeon** (the slam, a 1.55 s `slam` clip with its impact at 1.05 s) cracks
-  its cone the moment it starts (`OnAttackStarted`, the `RealmMob` hook that runs on a client's mirror too, through
-  `NewCracks`) and smashes only the cone in front (`SkeletonKing.InBludgeon`: `SkeletonKingBludgeonReach`,
+  row, so no move dominates. The **bludgeon** (the slam, a 1.55 s `slam` clip with its impact at 1.05 s, before the wind-up
+  stretch below) marks its cone the moment it starts (`OnAttackStarted`, the `RealmMob` hook that runs on a client's
+  mirror too) and smashes only the cone in front (`SkeletonKing.InBludgeon`: `SkeletonKingBludgeonReach`,
   `SkeletonKingBludgeonHalfAngleDegrees`) as a heavy blow (`HitKind.Heavy`: a shield blocks it, a sword guard does
   not); a blocked bludgeon staggers the king for `SkeletonKingBlockedStaggerSeconds` (`SkeletonKing.Stagger`), and past
   the cone a weak ring (`SkeletonKingBludgeonRingRadius`, grounded targets only) can be jumped. The **volley** aims each
   bone as it leaves the hand at where the target will be (`SkeletonKing.LeadPoint`, from `IMobTarget.Velocity`): the
   first `SkeletonKingVolleyAimedBones` fly true, the rest stray a little. From phase 2 the **grave charge** (`charge`
-  clip, the rush starting at its `release` event: `ChargeVariant`) cracks its line, then rushes straight along it at
+  clip, the rush starting at its `release` event: `ChargeVariant`) marks its lane, then rushes straight along it at
   `SkeletonKingChargeSpeedFactor` until the leash, hitting a target it touches once (`ChargeNumber`) as a heavy blow
   (a shield block stops and staggers it); the **bone cage** (on the invoke clip: `CageVariant`) marks a ring
   (`BoneCage`, seeded by the attack count) `SkeletonKingCageDistance` in front of the king, with one gap, which bursts
@@ -356,10 +356,21 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
   mirror too) it marks where it will land, `SkeletonKing.Telegraph`: the slam's cone and shockwave ring, the whirlwind's
   rings, the charge's line, the rise's lines and the summon's spots (`SkeletonKing.SummonSpot`, the manager's own
   spots), held until its clip's event (`TelegraphLeft`, from the clip; the event itself, a stagger or death ends it).
-  `AmbientEffects.TelegraphLooks` makes it the ground shivering (`GroundHeave.Tremble`, each column once, harder as the
-  blow nears) and shedding chips (`JuiceConfig.Telegraph*`: red under a blow, grave green on a summon's spots). Cosmetic
-  only, no wire change. Tests: `SkeletonKingTests.AWindUpMarksWhereItLandsUntilTheBlowAndARiseMarksOneLinePerPhase`,
-  the rise cases of `SkeletonKingMechanicsTests` and `GroundHeaveTests`.
+  `AmbientEffects.KingHazardLooks` makes that ground shiver (`GroundHeave.Tremble`, each column once, harder as the
+  blow nears). What a player reads is the **ground marks** (`Particles/Telegraphs/`): `KingGroundMarks.Collect` turns the
+  king's `Windup` (the attack, its feet, facing and length, kept from `OnAttackStarted`) into translucent `GroundMark`
+  decals of the exact ground the blow hits (the bludgeon's cone and its shockwave ring's edge, the charge's lane, the
+  whirlwind's disc, a rise's lines; grave green discs on a summon's spots), plus the live hazards (each eruption line's
+  unburst rest, every cage and rain spot), each filling in from its origin as its blow nears (`GroundMark.Fill01`).
+  `GroundMarkMesh` tessellates them and `GroundMarkRenderer` (`ground-mark-*.glsl`, `JuiceConfig.GroundMark*`) draws them
+  alpha-blended over the ground before the water pass (`WorldRenderer`). They lie flat at the king's foot height, so a raised
+  block (the altar's dais) hides the part under it. Every attack's **wind-up** plays `SkeletonKingWindupFactor` times as
+  long as authored (`SkeletonKing.WindupFactorOf` through `RealmMob.StartAttack`/`MirrorAttackCount` into
+  `EntityAnimator.Play`'s wind-up factor, which slows a clip only up to its first event), on the server and a client's
+  mirror alike, and `TelegraphLeft` stretches with it. Cosmetic marks, no wire change. Tests:
+  `SkeletonKingTests.AWindUpMarksWhereItLandsUntilTheBlowAndARiseMarksOneLinePerPhase`, the rise cases of
+  `SkeletonKingMechanicsTests`, `GroundHeaveTests`, `GroundMarkTests` (the cone and disc cover exactly what the blow hits)
+  and `EntityAnimatorTests.AWindupFactorDelaysTheBlowByItsFactorAndLeavesTheRestAsAuthored`.
 - **The boss bar** comes from `BossSelection.Nearest` over `World.Mobs` (`MobDirector.RefreshMobs` adds the kings), in
   singleplayer and from a client's mirrors alike, limited by the king's `Mob.BossBarRange`
   (`SkeletonKingBossBarRangeBlocks`; the sandworm's is unlimited).

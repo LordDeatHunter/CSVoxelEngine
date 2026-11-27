@@ -90,8 +90,6 @@ public sealed class SkeletonKing : RealmMob
     private readonly List<BoneEruption> _eruptions = [];
     private readonly List<BoneRain> _rains = [];
     private readonly List<BoneCage> _cages = [];
-    // Telegraph cracks an attack's start marked, flushed into NewCracks by the next hazard tick
-    private readonly List<Vector3> _pendingCracks = [];
     // Where the attack winding up will land (the looks' trembling ground and chips), and the lines a rise will run
     private readonly List<Vector3> _telegraph = [];
     private Vector3[]? _riseLines;
@@ -253,15 +251,22 @@ public sealed class SkeletonKing : RealmMob
 
     /// <summary>Where the attack winding up will land: the slam's cone and ring, the whirlwind's rings, the charge's line,
     /// the rise's lines or the summon's spots, marked the moment it starts (here and on a client's mirror) and held for
-    /// <see cref="TelegraphLeft"/>; empty when nothing winds up. Cosmetic: the looks tremble that ground.</summary>
+    /// <see cref="TelegraphLeft"/>; empty when nothing winds up. Cosmetic: the looks tremble that ground, and a summon's
+    /// spots are its ground marks (KingGroundMarks).</summary>
     public IReadOnlyList<Vector3> Telegraph => _telegraph;
 
     /// <summary>Seconds until the winding-up attack lands (its clip's event, which also ends the marks), 0 when none
     /// winds up.</summary>
     public float TelegraphLeft { get; private set; }
 
-    /// <summary>Whether the telegraph marks a summon (the risen dead) rather than a blow.</summary>
-    public bool TelegraphSummons { get; private set; }
+    /// <summary>The attack winding up, as it was aimed when it started (its ground marks, <see cref="KingGroundMarks"/>),
+    /// or null when nothing winds up; cleared with the <see cref="Telegraph"/>.</summary>
+    public KingWindup? Windup { get; private set; }
+
+    /// <inheritdoc />
+    /// <remarks>Every attack's wind-up plays <see cref="MobConfig.SkeletonKingWindupFactor"/> times as long as its clip
+    /// was authored, so a player has time to read its ground marks and get out.</remarks>
+    protected override float WindupFactorOf(int variant) => MobConfig.SkeletonKingWindupFactor;
 
     /// <summary>True once per telegraph, after its attack started: the looks start its trembling then.</summary>
     public bool TryTakeTelegraphStarted()
@@ -506,7 +511,6 @@ public sealed class SkeletonKing : RealmMob
             case CageVariant:
                 var cage = new BoneCage(Feet + line * MobConfig.SkeletonKingCageDistance, AttackCount);
                 _cages.Add(cage);
-                _pendingCracks.AddRange(cage.Points);
                 return true;
             case ChargeVariant:
                 _chargeDir = line;
@@ -532,10 +536,10 @@ public sealed class SkeletonKing : RealmMob
     }
 
     /// <inheritdoc />
-    /// <remarks>The bludgeon cracks its cone, the charge its line and the whirlwind its ring the moment each starts, and
-    /// every held wind-up marks its <see cref="Telegraph"/> until its blow lands, so the wind-up shows where the blow will
-    /// land (here and on a client's mirror alike). A rise picks its lines now, one per phase, so the marks are the lines
-    /// it will run.</remarks>
+    /// <remarks>Every held wind-up marks its <see cref="Telegraph"/> (the ground that trembles) and its
+    /// <see cref="Windup"/> (its ground marks) until its blow lands, so the wind-up shows where the blow will land (here
+    /// and on a client's mirror alike). A rise picks its lines now, one per phase, so the marks are the lines it will
+    /// run.</remarks>
     protected override void OnAttackStarted(int variant)
     {
         var line = GroundForward;
@@ -547,18 +551,16 @@ public sealed class SkeletonKing : RealmMob
                 for (var r = 1.5f; r <= MobConfig.SkeletonKingBludgeonReach; r += 1.2f)
                 for (var a = -MobConfig.SkeletonKingBludgeonHalfAngleDegrees;
                      a <= MobConfig.SkeletonKingBludgeonHalfAngleDegrees + 0.1f; a += 25f)
-                    _pendingCracks.Add(feet + line.TurnAboutY(MathUtils.ToRadians(a)) * r);
-                _telegraph.AddRange(_pendingCracks);
+                    _telegraph.Add(feet + line.TurnAboutY(MathUtils.ToRadians(a)) * r);
                 MarkRing(feet, line, MobConfig.SkeletonKingBludgeonRingRadius, 20);
                 break;
             case ChargeVariant:
                 for (var d = 1.5f; d <= 9f; d += 1.2f)
-                    _pendingCracks.Add(feet + line * d);
-                _telegraph.AddRange(_pendingCracks);
+                    _telegraph.Add(feet + line * d);
                 break;
             case WhirlVariant:
                 for (var i = 0; i < 12; i++)
-                    _pendingCracks.Add(feet + line.TurnAboutY(MathF.Tau * i / 12f) * (MobConfig.SkeletonKingWhirlRadius * 0.8f));
+                    _telegraph.Add(feet + line.TurnAboutY(MathF.Tau * i / 12f) * (MobConfig.SkeletonKingWhirlRadius * 0.8f));
                 MarkRing(feet, line, MobConfig.SkeletonKingWhirlRadius * 0.55f, 10);
                 MarkRing(feet, line, MobConfig.SkeletonKingWhirlRadius, 18);
                 break;
@@ -573,14 +575,18 @@ public sealed class SkeletonKing : RealmMob
                 var spots = MobConfig.SkeletonKingSummonCount * 2;
                 for (var s = 0; s < spots; s++)
                     _telegraph.Add(SummonSpot(feet, Facing, s, spots));
-                TelegraphSummons = true;
                 break;
         }
         if (_telegraph.Count == 0) return;
         var clip = AttackClipOf(variant);
-        TelegraphLeft = EventTime(clip, EventOf(clip));
+        TelegraphLeft = EventTime(clip, EventOf(clip)) * WindupFactorOf(variant);
         _telegraphStarted = TelegraphLeft > 0f;
-        if (!_telegraphStarted) EndTelegraph();
+        if (!_telegraphStarted)
+        {
+            EndTelegraph();
+            return;
+        }
+        Windup = new KingWindup(variant, feet, line, TelegraphLeft, variant == EruptionVariant ? _riseLines : null);
     }
 
     // Marks count points evenly round a ring of the radius about the feet
@@ -607,19 +613,17 @@ public sealed class SkeletonKing : RealmMob
     {
         _telegraph.Clear();
         TelegraphLeft = 0f;
-        TelegraphSummons = false;
         _telegraphStarted = false;
+        Windup = null;
     }
 
+    // The eruptions' cracks this step: they gate the bursts (BoneEruption.Tick) and are read by nothing else
     private readonly List<Vector3> _scratchCracks = [];
     private readonly List<Vector3> _scratchBursts = [];
 
-    /// <summary>The points of every eruption that cracked and burst this step (and the telegraph cracks of the attacks
-    /// begun since the last step, and the bursts of a cage that went off), and whether a rain fell, for the manager (the
-    /// damage) and the looks; filled by the king's own tick.</summary>
-    public IReadOnlyList<Vector3> NewCracks => _scratchCracks;
-
-    /// <inheritdoc cref="NewCracks"/>
+    /// <summary>The points of every eruption that burst this step (and the bursts of a cage that went off), for the
+    /// manager (the damage) and the looks; filled by the king's own tick. An eruption's cracks running ahead of its
+    /// bursts are drawn as its ground marks instead (KingGroundMarks).</summary>
     public IReadOnlyList<Vector3> NewBursts => _scratchBursts;
 
     /// <summary>The rain whose bones fell this step, or null.</summary>
@@ -638,8 +642,6 @@ public sealed class SkeletonKing : RealmMob
         }
         _scratchCracks.Clear();
         _scratchBursts.Clear();
-        _scratchCracks.AddRange(_pendingCracks);
-        _pendingCracks.Clear();
         FallenRain = null;
         BurstCage = null;
         foreach (var eruption in _eruptions)
