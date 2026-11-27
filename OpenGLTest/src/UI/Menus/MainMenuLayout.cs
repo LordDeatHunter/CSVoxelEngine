@@ -158,6 +158,27 @@ public static class MainMenuLayout
     /// <summary>Left edge of the host page's PORT label, at the start of the first bottom slot.</summary>
     public static float PortLabelLeft(Vector2 screenSize) => QuadButtonCenter(screenSize, 0).X - QuadSlotWidth * 0.5f;
 
+    // --- Multiplayer page: the NAME label, the player-name field and its SAVE button, left of the centered title ---
+    public static Vector2 PlayerNameFieldSize => new(152f, 44f);
+
+    public static Vector2 PlayerNameSaveSize => new(80f, 44f);
+
+    private const float PlayerNameLabelWidth = 72f;
+    private const float PlayerNameGap = 8f;
+
+    /// <summary>The vertical center of the player-name row, between the title and the server list.</summary>
+    public static float PlayerNameRowY() => (TitleTopY + PanelTop) * 0.5f;
+
+    /// <summary>Left edge of the NAME label, at the panel's left.</summary>
+    public static float PlayerNameLabelLeft(Vector2 screenSize) => PanelLeft(screenSize);
+
+    public static Vector2 PlayerNameFieldCenter(Vector2 screenSize) =>
+        new(PanelLeft(screenSize) + PlayerNameLabelWidth + PlayerNameFieldSize.X * 0.5f, PlayerNameRowY());
+
+    public static Vector2 PlayerNameSaveCenter(Vector2 screenSize) =>
+        new(PlayerNameFieldCenter(screenSize).X + PlayerNameFieldSize.X * 0.5f + PlayerNameGap + PlayerNameSaveSize.X * 0.5f,
+            PlayerNameRowY());
+
     /// <summary>A host page row's one HOST button.</summary>
     public static Vector2 HostRowButtonCenter(Vector2 screenSize, int row, float offset) =>
         RowButtonCenter(screenSize, row, offset, 0, 1);
@@ -208,12 +229,17 @@ public static class MainMenuLayout
         MainMenuHitKind.SeedField => SeedFieldCenter(screenSize),
         MainMenuHitKind.AddressField when page == MainMenuPage.AddServer => SeedFieldCenter(screenSize),
         MainMenuHitKind.PortField => PortFieldCenter(screenSize),
+        MainMenuHitKind.PlayerNameField => PlayerNameFieldCenter(screenSize),
         _ => NameFieldCenter(screenSize),
     };
 
     /// <summary>The size of the text field a field hit stands for (the port field is narrower than the forms').</summary>
-    public static Vector2 FieldSizeFor(MainMenuHitKind kind) =>
-        kind == MainMenuHitKind.PortField ? PortFieldSize : FieldSize;
+    public static Vector2 FieldSizeFor(MainMenuHitKind kind) => kind switch
+    {
+        MainMenuHitKind.PortField => PortFieldSize,
+        MainMenuHitKind.PlayerNameField => PlayerNameFieldSize,
+        _ => FieldSize,
+    };
 
     public static MainMenuHit HitAt(Vector2 point, Vector2 screenSize, MainMenuView view)
     {
@@ -261,6 +287,10 @@ public static class MainMenuLayout
 
             case MainMenuPage.Multiplayer:
             {
+                if (InBox(point, PlayerNameFieldCenter(screenSize), PlayerNameFieldSize))
+                    return new(MainMenuHitKind.PlayerNameField);
+                if (InBox(point, PlayerNameSaveCenter(screenSize), PlayerNameSaveSize))
+                    return new(MainMenuHitKind.SavePlayerName);
                 var count = view.Servers.Count;
                 var offset = ClampedOffset(view.ServerScrollOffset, count, screenSize);
                 if (RowAt(point, screenSize, offset, count) is not { } row)

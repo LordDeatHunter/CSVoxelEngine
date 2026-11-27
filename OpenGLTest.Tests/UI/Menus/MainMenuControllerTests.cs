@@ -47,6 +47,44 @@ public sealed class MainMenuControllerTests : IDisposable
     private static MainMenuHit Hit(MainMenuHitKind kind, int row = -1) => new(kind, row);
 
     [Fact]
+    public void TheMultiplayerPageSavesOnlyALegalPlayerName()
+    {
+        var saved = "Alice";
+        var controller = new MainMenuController(_store, _servers, () => 0, () => saved, name => saved = name);
+        controller.Click(Hit(MainMenuHitKind.Multiplayer));
+        Assert.Equal("Alice", controller.View.PlayerName.Text);
+
+        // The field and its SAVE button are where the page draws them
+        Assert.Equal(MainMenuHitKind.PlayerNameField, MainMenuLayout.HitAt(
+            MainMenuLayout.PlayerNameFieldCenter(Screen), Screen, controller.View).Kind);
+        Assert.Equal(MainMenuHitKind.SavePlayerName, MainMenuLayout.HitAt(
+            MainMenuLayout.PlayerNameSaveCenter(Screen), Screen, controller.View).Kind);
+
+        // A name with a space, too short or empty is refused with a notice and the old one kept (the field itself never
+        // holds more than the longest name)
+        Assert.Equal(PlayerNames.MaxLength, controller.View.PlayerName.MaxLength);
+        foreach (var bad in new[] { "Bob Smith", "B", "" })
+        {
+            controller.Click(Hit(MainMenuHitKind.PlayerNameField));
+            controller.View.PlayerName.Set(bad);
+            controller.Click(Hit(MainMenuHitKind.SavePlayerName));
+            Assert.Equal("Alice", saved);
+            Assert.NotNull(controller.View.Notice);
+            Assert.NotEqual(MainMenuController.NameSavedNotice, controller.View.Notice);
+        }
+
+        // A legal one saves, trimmed, by the button or by Enter in the field
+        controller.View.PlayerName.Set("  Bob_42 ");
+        controller.Click(Hit(MainMenuHitKind.SavePlayerName));
+        Assert.Equal("Bob_42", saved);
+        Assert.Equal(MainMenuController.NameSavedNotice, controller.View.Notice);
+        controller.Click(Hit(MainMenuHitKind.PlayerNameField));
+        controller.View.PlayerName.Set("Carol");
+        controller.Key(MenuKey.Enter);
+        Assert.Equal("Carol", saved);
+    }
+
+    [Fact]
     public void StartOpensTheWorldsListAndBackOrEscapeReturns()
     {
         _store.Create("One", 1);

@@ -153,7 +153,12 @@ edited imported chunk is saved and wins on reload while unsaved chunks still com
 four-button page). It opens the multiplayer page, which is shaped exactly like the worlds page
 (`MainMenuPage.Multiplayer`): a scrolled list of `ServerStore.List()` (name over address) with
 CONNECT / DELETE per row, ADD SERVER / DIRECT CONNECT / BACK across the bottom, and an empty
-state. ADD SERVER (`MainMenuPage.AddServer`) takes a NAME and an ADDRESS; DIRECT CONNECT
+state. Left of its title sits the player's **name** (`MainMenuView.PlayerName`, `MainMenuLayout.PlayerNameFieldCenter`)
+with a SAVE button (Enter in the field saves too): `PlayerNames.Validate` refuses spaces and anything outside 2..16
+printable ASCII characters with a notice, and a legal name is stored as `GameSettings.PlayerName` (a reset keeps it),
+which the client connects and hosts under and the chat shows. A fresh install picks a random `PlayerNames.NewDefault`
+(`GameSettings.EnsurePlayerName`), so two players who never typed a name still load different save files instead of
+whichever the join order handed them. ADD SERVER (`MainMenuPage.AddServer`) takes a NAME and an ADDRESS; DIRECT CONNECT
 (`MainMenuPage.DirectConnect`) takes just an ADDRESS. `ServerAddress.TryParse` accepts
 `host`, `host:port`, `[ipv6]:port` and a bare IPv6, defaulting the port; a bad address keeps the
 page up with `MainMenuController.BadAddressNotice`. Servers live in one JSON file,
@@ -342,7 +347,8 @@ connection, hello'd or pending, whose reader saw no frame for `NetIdleTimeoutSec
 (`ClientConnection.LastInboundAt`, `Volatile` ticks; clients send `KeepAlive` every
 `NetKeepAliveSeconds` and their state at 20 Hz). `Stop` closes the pending ones too. Every
 connected player is a **`ServerPlayer`** (`OpenGLTest/src/Networking/ServerSide/ServerPlayer.cs`): id, a name
-unique among the players online by its save slug (a second "Player" joins as "Player 2"), its
+unique among the players online by its save slug (the client's name made legal by `PlayerNames.Sanitize`; a clash
+gets the smallest free number appended within `PlayerNames.MaxLength`, "Bob" then "Bob2"), its
 **own** `Inventory` (`Inventory.Empty()` for a newcomer), server-owned `Creative`/`Flying` flags
 (survival by default), its own health and respawn eye (see "Player status" below), the accepted
 pose and `LastStateAt`. On `ClientHello` (`PlayerSessions.Join`) it assigns an
@@ -921,8 +927,8 @@ server's landed); a client's own throw is drawn from its
 cosmetic copy, not the server's, so a throw the server refuses still flies on that client; the primed TNT and falling-block mirrors update at the entity
 cadence without interpolation (a falling cube steps at 10 Hz; only the TNT flash animates
 locally) and never physically shove the client's player (`Camera.PushOutOf` runs only in the full
-`Update`); station mirrors update at the entity cadence (10 Hz); every player is named "Player",
-because `ChatView.LocalName` is never set from a setting; and there is no authentication or encryption. From the worldgen-free client: an
+`Update`); station mirrors update at the entity cadence (10 Hz); a name is only a claim (whoever connects under a
+name online first gets its save file, a later one a numbered copy); and there is no authentication or encryption. From the worldgen-free client: an
 untouched pebble pile's stone count and obsidian (state byte 0, seed-keyed `PebbleGenerator` hashes) travel as
 the explicit pile the server counts (`ServerSide/WireCellState`, applied to every chunk, `BlockChanges` and
 `BlockCorrection` the server sends; the server's own cell keeps its 0), but the pile layout's rotation

@@ -12,6 +12,7 @@ using VoxelEngine.Player;
 using VoxelEngine.Rendering;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Chests;
+using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.Menus;
 using VoxelEngine.UI.Waystone;
@@ -120,7 +121,7 @@ internal sealed class ClientSession
     {
         netClient?.Dispose();
         prediction = new ClientPrediction();
-        netClient = new NetworkClient(target.Address, chatView.LocalName,
+        netClient = new NetworkClient(target.Address, GameSettings.PlayerName,
             NetworkConfig.NetConnectTimeoutSeconds);
         var client = netClient;
         new Thread(() => client.Connect()) { IsBackground = true, Name = "net-connect" }.Start();

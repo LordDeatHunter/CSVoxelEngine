@@ -51,6 +51,8 @@ public enum MainMenuHitKind
     HostWorld,
     PortField,
     ToggleUpnp,
+    PlayerNameField,
+    SavePlayerName,
 }
 
 /// <summary>
@@ -69,6 +71,7 @@ public enum MenuField
     ServerName,
     Address,
     Port,
+    PlayerName,
 }
 
 /// <summary>
@@ -163,6 +166,9 @@ public sealed class MainMenuView
     /// <summary>The host page's port, digits only; empty means <see cref="ServerAddress.DefaultPort"/>.</summary>
     public TextFieldState Port { get; } = new(PortMaxLength, digitsOnly: true);
 
+    /// <summary>The multiplayer page's player-name field (<see cref="PlayerNames"/>), saved by its SAVE button.</summary>
+    public TextFieldState PlayerName { get; } = new(PlayerNames.MaxLength);
+
     /// <summary>Whether the host page asks the router for a UPnP port mapping.</summary>
     public bool Upnp { get; set; }
 
@@ -178,6 +184,7 @@ public sealed class MainMenuView
         MenuField.ServerName => ServerName,
         MenuField.Address => Address,
         MenuField.Port => Port,
+        MenuField.PlayerName => PlayerName,
         _ => null,
     };
 

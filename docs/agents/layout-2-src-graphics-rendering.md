@@ -243,6 +243,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       NetEntityCodec.cs        # one EntityList entry on the wire (the server writes, the client reads)
       NetPlayerAction.cs       # the swing a player just made, as the server rebroadcasts it in each
                                #   player list entry (with a counter that moves on every new one)
+      PlayerNames.cs           # the player-name rule (2..16 printable ASCII, no spaces), a server's sanitizer, defaults
       NetPlayerFlags.cs        # the PlayerState flags byte (creative, flying), a request to the server
       NetProtocol.cs           # NetMessage ids, length-prefixed framing, PacketWriter/PacketReader
       PlayerStatusCodec.cs     # PlayerStatusData (modes, health, dead, knockback) and its bounds-checked wire form

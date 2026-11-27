@@ -60,6 +60,24 @@ public static class GameSettings
     /// <summary>Whether the top-right minimap is round instead of square (the [M] map screen's toggle).</summary>
     public static bool MinimapRound { get; set; }
 
+    // Identity (not a setting either: a reset keeps it)
+    /// <summary>The name this player connects to servers and hosts under (<see cref="PlayerNames"/>), set on the multiplayer
+    /// page; a fresh install picks a random one (<see cref="EnsurePlayerName"/>), so it is never empty once loaded.</summary>
+    public static string PlayerName { get; set; } = PlayerNames.Fallback;
+
+    /// <summary>Gives a missing or illegal <see cref="PlayerName"/> a fresh random one and saves it, so this install keeps
+    /// the same name (and so its save files on every server) from then on.</summary>
+    public static void EnsurePlayerName()
+    {
+        if (PlayerNames.IsValid(PlayerName) && _playerNameLoaded) return;
+        PlayerName = PlayerNames.NewDefault(Random.Shared);
+        _playerNameLoaded = true;
+        Save();
+    }
+
+    // Whether the settings file held a legal name (a fresh install's default is replaced by a random one)
+    private static bool _playerNameLoaded;
+
     // Hosting (the HOST page remembers the last choice, like a saved server; not a setting, so a reset keeps it)
     /// <summary>The port the last world was hosted on.</summary>
     public static int HostPort { get; set; } = ServerAddress.DefaultPort;
@@ -162,6 +180,11 @@ public static class GameSettings
         if (dto.MinimapRound is { } minimapRound) MinimapRound = minimapRound;
         if (dto.HostPort is { } hostPort) HostPort = Math.Clamp(hostPort, ServerAddress.MinPort, ServerAddress.MaxPort);
         if (dto.HostUpnp is { } hostUpnp) HostUpnp = hostUpnp;
+        if (PlayerNames.IsValid(dto.PlayerName))
+        {
+            PlayerName = dto.PlayerName!;
+            _playerNameLoaded = true;
+        }
     }
 
     public static void Save(string? path = null)
@@ -195,6 +218,7 @@ public static class GameSettings
             MinimapRound = MinimapRound,
             HostPort = HostPort,
             HostUpnp = HostUpnp,
+            PlayerName = PlayerName,
         };
         try
         {
@@ -237,5 +261,6 @@ public static class GameSettings
         public bool? MinimapRound { get; set; }
         public int? HostPort { get; set; }
         public bool? HostUpnp { get; set; }
+        public string? PlayerName { get; set; }
     }
 }

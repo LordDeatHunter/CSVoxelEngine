@@ -108,6 +108,8 @@ public static class Program
 
         GameSettings.ResetToDefaults();
         GameSettings.Load();
+        GameSettings.EnsurePlayerName();
+        chatView.LocalName = GameSettings.PlayerName;
         windowManager = new WindowManager();
 
         windowManager.Window.Load += OnLoad;
@@ -129,7 +131,12 @@ public static class Program
         sfx = new SfxManager();
         worldStore = new WorldStore(WorldStore.DefaultRoot);
         serverStore = new ServerStore(ServerStore.DefaultPath);
-        menu = new MainMenuController(worldStore, serverStore, Random.Shared.Next);
+        menu = new MainMenuController(worldStore, serverStore, Random.Shared.Next, () => GameSettings.PlayerName, name =>
+        {
+            GameSettings.PlayerName = name;
+            GameSettings.Save();
+            chatView.LocalName = name;
+        });
         HostSession.RestoreChoices(menu.View);
         hosting = new HostSession(pauseMenuView);
 

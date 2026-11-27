@@ -21,8 +21,12 @@ namespace VoxelEngine.UI.Menus;
 /// the one-line <see cref="StoreErrorNotice"/> on the world/server page. Main thread only.
 /// </para>
 /// </summary>
-public sealed class MainMenuController(WorldStore store, ServerStore serverStore, Func<int> randomSeed)
+public sealed class MainMenuController(WorldStore store, ServerStore serverStore, Func<int> randomSeed,
+    Func<string>? playerName = null, Action<string>? savePlayerName = null)
 {
+    /// <summary>The notice shown once the multiplayer page's name was saved.</summary>
+    public const string NameSavedNotice = "Name saved";
+
     /// <summary>The notice shown after a failed store call.</summary>
     public const string StoreErrorNotice = "Saves folder error - see the console";
 
@@ -114,7 +118,24 @@ public sealed class MainMenuController(WorldStore store, ServerStore serverStore
         View.ServerScrollOffset = 0f;
         View.SelectedServerRow = -1;
         View.Focus = MenuField.None;
+        View.PlayerName.Set(playerName?.Invoke() ?? "");
         View.Page = MainMenuPage.Multiplayer;
+    }
+
+    // The multiplayer page's SAVE: a legal name (PlayerNames) is saved and the field shows it trimmed; anything else
+    // keeps the old name and says why
+    private void SavePlayerName()
+    {
+        var error = PlayerNames.Validate(View.PlayerName.Text, out var name);
+        if (error != null)
+        {
+            View.Notice = error;
+            return;
+        }
+        savePlayerName?.Invoke(name);
+        View.PlayerName.Set(name);
+        View.Focus = MenuField.None;
+        View.Notice = NameSavedNotice;
     }
 
     /// <summary>Re-reads the store's worlds and shows the host page (the worlds with a HOST button each, the port and
@@ -239,6 +260,8 @@ public sealed class MainMenuController(WorldStore store, ServerStore serverStore
                     MainMenuPage.Create or MainMenuPage.Edit => Confirm(),
                     MainMenuPage.AddServer => ClickAddServer(new MainMenuHit(MainMenuHitKind.Confirm)),
                     MainMenuPage.DirectConnect => ClickDirectConnect(new MainMenuHit(MainMenuHitKind.Connect)),
+                    MainMenuPage.Multiplayer when View.Focus == MenuField.PlayerName =>
+                        ClickMultiplayer(new MainMenuHit(MainMenuHitKind.SavePlayerName)),
                     _ => MainMenuAction.None,
                 };
 
@@ -274,6 +297,7 @@ public sealed class MainMenuController(WorldStore store, ServerStore serverStore
             case MainMenuHitKind.ServerNameField: View.Focus = MenuField.ServerName; break;
             case MainMenuHitKind.AddressField: View.Focus = MenuField.Address; break;
             case MainMenuHitKind.PortField: View.Focus = MenuField.Port; break;
+            case MainMenuHitKind.PlayerNameField: View.Focus = MenuField.PlayerName; break;
             default: return null;
         }
         return View.FocusedField;
@@ -372,6 +396,14 @@ public sealed class MainMenuController(WorldStore store, ServerStore serverStore
 
             case MainMenuHitKind.OpenHost:
                 OpenHost();
+                return MainMenuAction.None;
+
+            case MainMenuHitKind.PlayerNameField:
+                View.Focus = MenuField.PlayerName;
+                return MainMenuAction.None;
+
+            case MainMenuHitKind.SavePlayerName:
+                SavePlayerName();
                 return MainMenuAction.None;
 
             case MainMenuHitKind.Back:

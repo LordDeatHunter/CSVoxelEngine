@@ -201,6 +201,7 @@ internal sealed class MenuRenderer
 
             case MainMenuPage.Multiplayer:
                 DrawMultiplayerPage(view, screen);
+                DrawPlayerNameRow(view, screen, time);
                 break;
 
             case MainMenuPage.AddServer:
@@ -336,6 +337,16 @@ internal sealed class MenuRenderer
         DrawSmallButton(MainMenuLayout.QuadButtonCenter(screen, 1), MainMenuLayout.QuadButtonSize, "DIRECT CONNECT");
         DrawSmallButton(MainMenuLayout.QuadButtonCenter(screen, 2), MainMenuLayout.QuadButtonSize, "HOST");
         DrawSmallButton(MainMenuLayout.QuadButtonCenter(screen, 3), MainMenuLayout.QuadButtonSize, "BACK");
+    }
+
+    // The multiplayer page's NAME label, the player-name field and its SAVE button, left of the title
+    private void DrawPlayerNameRow(MainMenuView view, Vector2 screen, float time)
+    {
+        var y = MainMenuLayout.PlayerNameRowY();
+        _ui.DrawTextCenteredY("NAME", MainMenuLayout.PlayerNameLabelLeft(screen), y, _ui.CountScale, TextDim);
+        _ui.DrawInputField(MainMenuLayout.PlayerNameFieldCenter(screen), MainMenuLayout.PlayerNameFieldSize, view.PlayerName,
+            view.Focus == MenuField.PlayerName, "your name", time);
+        DrawSmallButton(MainMenuLayout.PlayerNameSaveCenter(screen), MainMenuLayout.PlayerNameSaveSize, "SAVE");
     }
 
     // The host page: the worlds with a HOST button each, then the PORT field, the UPnP toggle (gold while on),

@@ -32,7 +32,7 @@ internal sealed class PlayerSessions
     {
         // Unique among the players online, since the name keys the player's save file: two
         // clients both called "Player" must not load (and overwrite) the same inventory
-        client.Name = UniqueName(CleanName(reader.ReadString()));
+        client.Name = UniqueName(PlayerNames.Sanitize(reader.ReadString()));
         client.Hello = true;
         _state.Pending.Remove(client);
         // The server camera stands at the world spawn and never follows the players, so every
@@ -317,14 +317,18 @@ internal sealed class PlayerSessions
     }
 
     /// <summary>
-    /// <paramref name="requested"/>, or "<c>requested n</c>" for the smallest n &gt;= 2 whose save
-    /// slug no player online has, so two connected players never share a save file.
+    /// <paramref name="requested"/>, or <paramref name="requested"/> (cut to fit <see cref="PlayerNames.MaxLength"/>) followed
+    /// by the smallest n &gt;= 2 whose save slug no player online has, so two connected players never share a save file.
+    /// The names come from each client's own setting (<see cref="PlayerNames"/>), so a suffix only marks a clash.
     /// </summary>
     private string UniqueName(string requested)
     {
         var name = requested;
         for (var n = 2; SlugTaken(name); n++)
-            name = $"{requested} {n}";
+        {
+            var suffix = n.ToString();
+            name = requested[..Math.Min(requested.Length, PlayerNames.MaxLength - suffix.Length)] + suffix;
+        }
         return name;
     }
 
@@ -385,11 +389,4 @@ internal sealed class PlayerSessions
         Log.WriteLine($"net: {client.Name} (#{client.Id}) disconnected");
     }
 
-    private static string CleanName(string? requested)
-    {
-        var name = requested?.Trim();
-        if (string.IsNullOrEmpty(name))
-            return "Player";
-        return name.Length > WorldNames.MaxNameLength ? name[..WorldNames.MaxNameLength] : name;
-    }
 }
