@@ -8,8 +8,9 @@ namespace VoxelEngine.WorldGen.Volcanoes;
 /// it is a helical ramp groove cut into solid lining, whose surface drops half a block every 1/<see cref="Steps"/> of a
 /// turn (counter-clockwise seen from above, from +X toward +Z), so a turn descends <see cref="Pitch"/> blocks and every
 /// other step is a slab. A charred stone railing runs along the ramp's edge over the void, with glowing magma studs in
-/// the floor under it (no daylight reaches below the throat). The top turn has no ceiling, so the hole is as wide as the
-/// throat; a room off its first turn holds a waystone. Every few turns the groove is filled solid and the way on runs
+/// the floor under it (no daylight reaches below the throat). Every turn, the top one too, is roofed once it lies a
+/// headroom under the one above it (for the top turn, the crater floor), so the stairs rise out of a sloping slot in the
+/// floor rather than an open trench, and the hole is only the void's width; a room off the first turn holds a waystone. Every few turns the groove is filled solid and the way on runs
 /// through a cave mini-dungeon outside the throat (<see cref="VolcanoDungeons"/>); inside the chamber the ramp goes on as
 /// a floating ledge down onto the boss platform over the lava (<see cref="VolcanoArena"/>). Every function is a pure
 /// function of the site and the cell, so the point query (<see cref="VolcanoShape.Classify"/>) equals the stamp.
@@ -52,7 +53,7 @@ internal static class VolcanoShaft
     /// <see cref="Steps"/> - 2 for a full floor block, more for the rock down to the turn below.</summary>
     internal static int Groove(VolcanoSite site, int y, int phase) => Mod(Above(site, y, phase), Steps);
 
-    // The same height over the top turn's surface, unwrapped: not negative over the top turn, which has no ceiling
+    // The same height over the top turn's surface, unwrapped: not negative over the top turn
     private static int Above(VolcanoSite site, int y, int phase) => 2 * (y - ThroatTop(site) - 1) + phase;
 
     /// <summary>Whether a squared axis distance lies in the ramp band (outside the void, inside the throat).</summary>
@@ -85,7 +86,9 @@ internal static class VolcanoShaft
         var above = Above(site, y, phase);
         var groove = Mod(above, Steps);
         var floor = RampFloor(groove, squared, phase);
-        if (floor == VolcanoCell.None && above < 0 && groove >= 2 * Headroom) return VolcanoCell.Lining;
+        // Rock over the headroom, the top turn included: its roof is the crater floor, so its stairs come up out of a
+        // slot in it instead of an open trench whose seam drops a whole turn beside the top step
+        if (floor == VolcanoCell.None && groove >= 2 * Headroom) return VolcanoCell.Lining;
         // The ramp distance of the surface this cell belongs to: the one under it, or the one it floors
         var surface2 = 2 * y - groove + (groove >= Steps - 2 ? Steps : 0);
         if (VolcanoDungeons.Blocks(site, 2 * (ThroatTop(site) + 1) - surface2)) return VolcanoCell.Lining;

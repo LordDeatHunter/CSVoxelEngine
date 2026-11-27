@@ -101,8 +101,9 @@ A void of `VolcanoShaftVoidRadius` stays open the whole way down; the band out t
 counter-clockwise from +X, in half-block `VolcanoShaft.Steps`, two per block of `VolcanoShaftPitch`) and a cell's
 `Groove` height over the ramp surface under it (in half blocks) make each turn drop `VolcanoShaftPitch` blocks, half a
 block per step, so every other step is a `charred_stone_slab` (`VolcanoCell.Slab`), with `VolcanoShaftHeadroom` air
-over the floor; the ramp starts flush with the funnel's bottom on +X and its top turn has no ceiling, so the hole is
-the throat's whole width. A `VolcanoShaftLining` ring seals the tube against caves. On the ramp's lip over the void
+over the floor; the ramp starts flush with the funnel's bottom on +X and, like every turn, its top turn is roofed (by
+the crater floor) wherever it lies a headroom deep, so the stairs rise out of a sloping slot in the floor and the hole is
+the void's width. A `VolcanoShaftLining` ring seals the tube against caves. On the ramp's lip over the void
 (`VolcanoShaft.OnLip`) the floor is a full block under a `charred_stone_wall` railing (`VolcanoCell.Wall`), and every
 other pair of lip steps is a magma stud: sun seeds start at a column's terrain height (the throat), so no daylight
 reaches down the shaft and the studs are its only light. Off the first turn, on a hashed cardinal a quarter to three

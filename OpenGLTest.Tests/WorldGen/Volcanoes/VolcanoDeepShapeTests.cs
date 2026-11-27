@@ -336,6 +336,37 @@ public sealed class VolcanoDeepShapeTests
         }
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void TheTopTurnRisesOutOfASlotInTheCraterFloorWithNoDropBesideItsTopStep(int which)
+    {
+        var site = which == 0 ? Deep : Offset;
+        var top = VolcanoShaft.ThroatTop(site);
+        var headroom = WorldGenerationConfig.VolcanoShaftHeadroom;
+        var open = 0;
+        for (var dx = -VolcanoShaft.ThroatRadius; dx <= VolcanoShaft.ThroatRadius; dx++)
+        for (var dz = -VolcanoShaft.ThroatRadius; dz <= VolcanoShaft.ThroatRadius; dz++)
+        {
+            var squared = (long)dx * dx + (long)dz * dz;
+            if (!VolcanoShaft.InRampBand(squared) || VolcanoShaft.OnLip(squared)) continue;
+            var x = site.Deep.AxisX + dx;
+            var z = site.Deep.AxisZ + dz;
+            // How far the top turn has fallen under the crater floor's top cell here, in half blocks (the ramp starts
+            // flush with the floor, a block over that cell)
+            var fallen = VolcanoShaft.Phase(dx, dz) - 2;
+            if (fallen < 2 * headroom)
+            {
+                // The slot the stairs come up through: open to the sky over the ramp
+                if (At(site, x, top, z) == VolcanoCell.Air) open++;
+                continue;
+            }
+            // Deeper than a headroom, the crater floor roofs it, flush, so the floor never drops away beside the top step
+            Assert.True(Rock(At(site, x, top, z)), $"the crater floor is open over the deep top turn at {dx},{dz}");
+        }
+        Assert.True(open > 0, "the stairs never come up through the crater floor");
+    }
+
     // Whether an axis-relative column lies on a stepping stone, and the cell a body stands in on it
     private static bool TryStoneAt(VolcanoSite site, int dx, int dz, out int feet)
     {

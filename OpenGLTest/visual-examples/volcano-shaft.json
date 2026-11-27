@@ -14,7 +14,7 @@
     { "op": "teleport", "pos": [-15056.5, 190, -7804.5], "yaw": 0, "pitch": -89 },
     { "op": "wait", "seconds": 8 },
     { "op": "screenshot", "name": "down_the_shaft", "hideHud": true },
-    // The first turn from over the void: the railed slab ramp and its magma studs, still in daylight.
+    // The first turn from over the void: the railed slab ramp and its magma studs, under the crater floor's edge.
     { "op": "teleport", "pos": [-15056.5, 147, -7812.5], "yaw": 90, "pitch": -25 },
     { "op": "wait", "seconds": 5 },
     { "op": "screenshot", "name": "first_turn_railing", "hideHud": true },
