@@ -98,7 +98,11 @@ internal static class SkyTrees
 
         if (!TryPickRootIsland(x, z, SplitMix64.Unit(hash, 3), out var island, out var top)) return null;
         var palette = SkyBiomes.Palette(SkyBiomes.OfColumn(island, x, z));
-        if (palette.Tree is not { } species || SplitMix64.Unit(hash, 2) >= palette.TreeChance) return null;
+        // A lake island's rim is wooded round its water
+        var chance = island.Shape == SkyIslandShape.Lake
+            ? Math.Max(palette.TreeChance, SkyIslandConfig.LakeTreeChance)
+            : palette.TreeChance;
+        if (palette.Tree is not { } species || SplitMix64.Unit(hash, 2) >= chance) return null;
         if (SkyFlora.IsSparkle(palette, x, z)) return null;
 
         var start = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -110,7 +114,8 @@ internal static class SkyTrees
     }
 
     /// <summary>The island a tree in column (x, z) roots on and its top there: where islands stack, the 0..1
-    /// <paramref name="roll"/> picks one of them, so land under an overhang grows trees too. False in open sky.</summary>
+    /// <paramref name="roll"/> picks one of them, so land under an overhang grows trees too. False in open sky and
+    /// under a lake's water.</summary>
     private static bool TryPickRootIsland(int x, int z, float roll, out SkyIsland island, out int top)
     {
         Span<SkyIsland> islands = stackalloc SkyIsland[SkyIslands.MaxIslandsPerBox];
@@ -125,6 +130,6 @@ internal static class SkyTrees
         if (holding == 0) return false;
 
         island = islands[(int)(roll * holding)];
-        return SkyIslandGenerator.TryGetColumn(island, x, z, out _, out top);
+        return SkyIslandGenerator.TryGetColumn(island, x, z, out _, out top, out var water) && water == top;
     }
 }

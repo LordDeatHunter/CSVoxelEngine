@@ -157,6 +157,23 @@ public static class SkyIslandConfig
     public const float CraterRisePerRadius = 0.3f;
     public const float TerraceRisePerRadius = 0.45f;
 
+    /// <summary>Height of a lake island's rim over its base, per block of radius.</summary>
+    public const float LakeRisePerRadius = 0.3f;
+
+    /// <summary>Share of a lake island's radius (of its wobbled outline) the lake's basin takes; the rim ring takes the rest.</summary>
+    public const float LakeShoreShare = 0.62f;
+
+    /// <summary>Share of a lake island's rise its water level stands at: the inner half of the rim always stands over it,
+    /// so the lake never spills.</summary>
+    public const float LakeWaterShare = 0.5f;
+
+    /// <summary>Share of the water level a lake's deepest floor (its middle) stands at; the floor climbs to the water level at
+    /// the shore.</summary>
+    public const float LakeFloorShare = 0.1f;
+
+    /// <summary>The least chance a tree cell on a lake island roots its biome's tree, so the rim is wooded round the water.</summary>
+    public const float LakeTreeChance = 0.9f;
+
     /// <summary>Height of one terrace of a terraced island.</summary>
     public const float IslandTerraceStep = 4f;
 

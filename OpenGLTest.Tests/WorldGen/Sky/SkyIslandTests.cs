@@ -370,6 +370,36 @@ public sealed class SkyIslandTests
     }
 
     [Fact]
+    public void ALakeIslandHoldsItsWaterInsideItsRimAndRootsNoTreeInIt()
+    {
+        var island = BiggestOfShape(SkyIslandShape.Lake);
+        var r = (int)MathF.Ceiling(island.Radius);
+        var water = 0;
+        for (var x = (int)island.CenterX - r; x <= (int)island.CenterX + r; x++)
+        for (var z = (int)island.CenterZ - r; z <= (int)island.CenterZ + r; z++)
+        {
+            if (!SkyIslandGenerator.TryGetColumn(island, x, z, out _, out var top, out var level) || level == top) continue;
+            for (var y = top + 1; y <= level; y++)
+            {
+                water++;
+                // Every side of a lake cell but its top is more of the lake or the island itself, so it never flows
+                foreach (var (nx, nz) in new[] { (x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1) })
+                {
+                    Assert.True(SkyIslandGenerator.TryGetColumn(island, nx, nz, out var nBottom, out var nTop, out var nLevel),
+                        $"lake cell ({x}, {y}, {z}) opens onto the sky at ({nx}, {nz})");
+                    Assert.True(nBottom <= y && (nTop >= y || nLevel >= y), $"lake cell ({x}, {y}, {z}) spills into ({nx}, {nz})");
+                }
+            }
+
+            // No sky tree roots under the water
+            var tree = SkyTrees.TreeOf(SkyTrees.CellOf(x), SkyTrees.CellOf(z));
+            Assert.False(tree != null && tree.X == x && tree.Z == z, $"a sky tree roots in the lake at ({x}, {z})");
+        }
+
+        Assert.True(water > 0, $"the lake island {island} holds no water");
+    }
+
+    [Fact]
     public void TheOpenSkyHoldsLargeIslandsAndTheCrumbsDriftOnlyRoundALandmass()
     {
         int openSky = 0, crumbs = 0;

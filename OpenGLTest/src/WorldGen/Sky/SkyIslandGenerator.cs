@@ -1,5 +1,6 @@
 using System;
 using VoxelEngine.Chunks;
+using VoxelEngine.Content;
 using VoxelEngine.WorldGen.Features;
 
 namespace VoxelEngine.WorldGen.Sky;
@@ -26,9 +27,23 @@ public static class SkyIslandGenerator
     /// least two cells thick.
     /// </summary>
     public static bool TryGetColumn(in SkyIsland island, int x, int z, out int bottom, out int top) =>
-        island.IsLandmass
-            ? SkyLandmasses.TryGetColumn(island, x, z, out bottom, out top)
-            : SkyIslandShapes.TryGetColumn(island, x, z, out bottom, out top);
+        TryGetColumn(island, x, z, out bottom, out top, out _);
+
+    /// <summary>
+    /// <see cref="TryGetColumn(in SkyIsland, int, int, out int, out int)"/>, and the highest water cell over the column:
+    /// <paramref name="top"/> itself but over a lake island's basin, whose cells over the top up to it are its lake
+    /// (<see cref="SkyIslandShape.Lake"/>).
+    /// </summary>
+    public static bool TryGetColumn(in SkyIsland island, int x, int z, out int bottom, out int top, out int water)
+    {
+        if (!island.IsLandmass) return SkyIslandShapes.TryGetColumn(island, x, z, out bottom, out top, out water);
+        var held = SkyLandmasses.TryGetColumn(island, x, z, out bottom, out top);
+        water = top;
+        return held;
+    }
+
+    /// <summary>The water the lakes are made of.</summary>
+    private static readonly ushort WaterBlock = ContentRegistry.RequireBlock("water").Id;
 
     /// <summary>The highest island cells of column (x, z): false in open sky. Collects the column's islands
     /// itself, so it is a plain point query, slower than a chunk's stamp.</summary>
@@ -56,17 +71,17 @@ public static class SkyIslandGenerator
         return found;
     }
 
-    /// <summary>Writes into <paramref name="into"/> the cells of every island holding column (x, z), in the
-    /// collected order, and returns how many: 0 in open sky, more than one where islands stack.
-    /// <paramref name="into"/> must be <see cref="SkyIslands.MaxIslandsPerBox"/> long.</summary>
+    /// <summary>Writes into <paramref name="into"/> the cells of every island holding column (x, z), its lake's water
+    /// over the top included, in the collected order, and returns how many: 0 in open sky, more than one where islands
+    /// stack. <paramref name="into"/> must be <see cref="SkyIslands.MaxIslandsPerBox"/> long.</summary>
     public static int CollectSpans(int x, int z, Span<(int Bottom, int Top)> into)
     {
         Span<SkyIsland> islands = stackalloc SkyIsland[SkyIslands.MaxIslandsPerBox];
         var count = SkyIslands.CollectIslands(x, z, x, z, islands);
         var spans = 0;
         for (var k = 0; k < count; k++)
-            if (TryGetColumn(islands[k], x, z, out var bottom, out var top))
-                into[spans++] = (bottom, top);
+            if (TryGetColumn(islands[k], x, z, out var bottom, out _, out var water))
+                into[spans++] = (bottom, water);
         return spans;
     }
 
@@ -78,8 +93,8 @@ public static class SkyIslandGenerator
         var count = SkyIslands.CollectIslands(x, z, x, z, islands);
         for (var k = 0; k < count; k++)
         {
-            if (!TryGetColumn(islands[k], x, z, out var bottom, out var top)) continue;
-            var block = SkyFlora.BlockAt(SkyBiomes.Palette(SkyBiomes.OfColumn(islands[k], x, z)), x, y, z, bottom, top);
+            if (!TryGetColumn(islands[k], x, z, out var bottom, out var top, out var water)) continue;
+            var block = ColumnBlock(islands[k], x, y, z, bottom, top, water);
             if (block != BlockType.Air) return block;
         }
 
@@ -113,19 +128,26 @@ public static class SkyIslandGenerator
     {
         var wx = worldX0 + x;
         var wz = worldZ0 + z;
-        if (!TryGetColumn(island, wx, wz, out var bottom, out var top)) return;
+        if (!TryGetColumn(island, wx, wz, out var bottom, out var top, out var water)) return;
 
         var lo = Math.Max(yMin, bottom - SkyIslandConfig.SkyVineMaxLength - worldY0);
-        var hi = Math.Min(yMax, top + 1 - worldY0);
+        var hi = Math.Min(yMax, Math.Max(top + 1, water) - worldY0);
         if (lo > hi) return;
 
-        var palette = SkyBiomes.Palette(SkyBiomes.OfColumn(island, wx, wz));
         for (var y = lo; y <= hi; y++)
         {
             var i = Chunk.Idx(x, y, z);
             if (blocks[i] != BlockType.Air) continue;
-            var block = SkyFlora.BlockAt(palette, wx, worldY0 + y, wz, bottom, top);
+            var block = ColumnBlock(island, wx, worldY0 + y, wz, bottom, top, water);
             if (block != BlockType.Air) blocks[i] = block;
         }
+    }
+
+    // The one cell rule of an island column: its lake's water over the top (no plant grows under it), else its biome's
+    // blocks, plant and vine
+    private static ushort ColumnBlock(in SkyIsland island, int x, int y, int z, int bottom, int top, int water)
+    {
+        if (y > top && y <= water) return WaterBlock;
+        return SkyFlora.BlockAt(SkyBiomes.Palette(SkyBiomes.OfColumn(island, x, z)), x, y, z, bottom, top);
     }
 }

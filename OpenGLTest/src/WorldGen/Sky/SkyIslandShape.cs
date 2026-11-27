@@ -23,4 +23,8 @@ public enum SkyIslandShape
 
     /// <summary>A low top over a very deep, narrow root.</summary>
     Shard,
+
+    /// <summary>A wooded rim ring round a lake: the basin inside it holds water up to a level the rim's inner half stands
+    /// over, so the lake never spills (<see cref="SkyIslandShapes.TryGetColumn(in SkyIsland, int, int, out int, out int, out int)"/>).</summary>
+    Lake,
 }

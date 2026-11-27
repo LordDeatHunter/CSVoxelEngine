@@ -21,7 +21,7 @@ internal static class SkyIslandShapes
     private const float MesaCliffShare = 0.12f, MesaBevelShare = 0.3f;
 
     /// <summary>The cumulative shares of the shape roll, in <see cref="SkyIslandShape"/> order.</summary>
-    private static readonly float[] ShapeShares = [0.22f, 0.38f, 0.52f, 0.64f, 0.76f, 0.9f, 1f];
+    private static readonly float[] ShapeShares = [0.2f, 0.34f, 0.46f, 0.56f, 0.66f, 0.78f, 0.88f, 1f];
 
     private static FastNoiseLite _lobeNoise;
 
@@ -52,12 +52,13 @@ internal static class SkyIslandShapes
             SkyIslandShape.Spire => MathUtils.Lerp(SkyIslandConfig.SpireMinRisePerRadius, SkyIslandConfig.SpireMaxRisePerRadius, riseRoll),
             SkyIslandShape.Crater => SkyIslandConfig.CraterRisePerRadius,
             SkyIslandShape.Terraced => SkyIslandConfig.TerraceRisePerRadius,
+            SkyIslandShape.Lake => SkyIslandConfig.LakeRisePerRadius,
             _ => SkyIslandConfig.IslandDomePerRadius,
         };
         depth = radius * shape switch
         {
             // A slab and a ring are shallower than a cone of the same width
-            SkyIslandShape.Mesa or SkyIslandShape.Crater => plainDepth * 0.65f,
+            SkyIslandShape.Mesa or SkyIslandShape.Crater or SkyIslandShape.Lake => plainDepth * 0.65f,
             SkyIslandShape.Shard => MathUtils.Lerp(SkyIslandConfig.ShardMinDepthPerRadius, SkyIslandConfig.ShardMaxDepthPerRadius, depthRoll),
             _ => plainDepth,
         };
@@ -68,10 +69,19 @@ internal static class SkyIslandShapes
     /// (and in a crater's hole). The top is at or above the island's base and the bottom below it, so every
     /// column is at least two cells thick.
     /// </summary>
-    internal static bool TryGetColumn(in SkyIsland island, int x, int z, out int bottom, out int top)
+    internal static bool TryGetColumn(in SkyIsland island, int x, int z, out int bottom, out int top) =>
+        TryGetColumn(island, x, z, out bottom, out top, out _);
+
+    /// <summary>
+    /// <see cref="TryGetColumn(in SkyIsland, int, int, out int, out int)"/>, and the highest water cell over the column:
+    /// <paramref name="top"/> itself (no water) but in a lake island's basin under its water level
+    /// (<see cref="LakeLevel"/>), where the cells over the top up to that level are its lake.
+    /// </summary>
+    internal static bool TryGetColumn(in SkyIsland island, int x, int z, out int bottom, out int top, out int water)
     {
         bottom = 0;
         top = -1;
+        water = -1;
         var dx = x - island.CenterX;
         var dz = z - island.CenterZ;
         var d2 = dx * dx + dz * dz;
@@ -94,8 +104,12 @@ internal static class SkyIslandShapes
               * SkyIslandConfig.IslandStalactiteMax * MathF.Sqrt(inward)
             : 0f;
         bottom = island.BaseY - 1 - (int)(island.Depth * under + drip);
+        water = island.Shape == SkyIslandShape.Lake && t < SkyIslandConfig.LakeShoreShare ? Math.Max(top, LakeLevel(island)) : top;
         return true;
     }
+
+    /// <summary>The highest water cell of a lake island's lake: its rim's inner half always stands at or over it.</summary>
+    internal static int LakeLevel(in SkyIsland island) => island.BaseY + (int)(island.Dome * SkyIslandConfig.LakeWaterShare);
 
     /// <summary>The island's outline radius toward (x, z): its nominal radius pulled inward by the fine outline
     /// noise and by the broad lobes round its center, which a small island has less of.</summary>
@@ -152,9 +166,38 @@ internal static class SkyIslandShapes
                 return true;
             case SkyIslandShape.Crater:
                 return TryGetCraterProfile(island.Variant, t, ref rise, ref under, ref inward);
+            case SkyIslandShape.Lake:
+                LakeProfile(t, ref rise, ref inward);
+                return true;
             default:
                 return true;
         }
+    }
+
+    /// <summary>
+    /// A lake island's top: inside <see cref="SkyIslandConfig.LakeShoreShare"/> a basin whose floor climbs from
+    /// <see cref="SkyIslandConfig.LakeFloorShare"/> of the water level in the middle to the level at the shore (deep until
+    /// close to it, so most of the basin is open water), then the rim:
+    /// from the water level up to the full rise midway across it, its inner half never under the water level, and down to the
+    /// base at the outline. The underside stays the cone.
+    /// </summary>
+    private static void LakeProfile(float t, ref float rise, ref float inward)
+    {
+        const float shore = SkyIslandConfig.LakeShoreShare;
+        const float level = SkyIslandConfig.LakeWaterShare;
+        if (t < shore)
+        {
+            var u = t / shore;
+            var u2 = u * u;
+            rise = level * (SkyIslandConfig.LakeFloorShare + (1f - SkyIslandConfig.LakeFloorShare) * u2 * u2);
+            return;
+        }
+
+        var s = (t - shore) / (1f - shore);
+        var climb = 1f - 2f * s;
+        var fall = 2f * s - 1f;
+        rise = s <= 0.5f ? level + (1f - level) * (1f - climb * climb) : 1f - fall * fall;
+        inward = 1f - MathF.Abs(fall);
     }
 
     /// <summary>A crater's profile: the lower half of the variants are a ring round a hole, the upper half a rim

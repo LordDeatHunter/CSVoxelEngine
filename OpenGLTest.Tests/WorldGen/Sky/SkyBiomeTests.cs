@@ -155,7 +155,10 @@ public sealed class SkyBiomeTests : IDisposable
             foreach (var (x, z, bottom, top) in Columns(island))
             {
                 var over = SkyIslandGenerator.BlockAt(x, top + 1, z);
-                if (over != BlockType.Air)
+                // A lake island's basin holds its lake over the top, where no plant grows
+                if (SkyIslandGenerator.TryGetColumn(island, x, z, out _, out _, out var level) && level > top)
+                    Assert.True(BlockType.IsFluid(over), $"no lake over the basin at ({x}, {z})");
+                else if (over != BlockType.Air)
                 {
                     plants++;
                     Assert.Contains(over, palette.Plants);

@@ -442,9 +442,17 @@ the roll, so the small islands are sprinkled thickly over, under and between a l
 `IslandShapeMinRadius` up the shape is rolled (`SkyIslandShapes.Pick`; the crumbs are plain
 domes): `Dome` (a gentle dome over a tapering cone), `Mesa` (a flat top ending in a cliff over a thick slab),
 `Spire` (a tall central peak), `Crater` (by its `Variant` a ring round a hole through the island or a rim round
-a basin), `Terraced` (a dome cut into `IslandTerraceStep` steps), `Lobed` (three overlapping lobes) and `Shard`
-(a low top over a very deep narrow root); `SkyIslandShapes.Size` gives the shape its rise (`SkyIsland.Dome`)
-and depth. `SkyIslandShapes.TryGetColumn(island, x, z)` is the column rule: the outline is the nominal radius
+a basin), `Terraced` (a dome cut into `IslandTerraceStep` steps), `Lobed` (three overlapping lobes), `Shard`
+(a low top over a very deep narrow root) and `Lake` (a wooded rim ring round a lake, see below);
+`SkyIslandShapes.Size` gives the shape its rise (`SkyIsland.Dome`) and depth. A **lake island**'s basin takes
+`LakeShoreShare` of its outline, its floor deep until close to the shore, and its rim climbs from the water level
+(`SkyIslandShapes.LakeLevel`, `LakeWaterShare` of the rise) to the full rise midway across before falling to the
+outline, so the rim's inner half always stands at or over the water and the lake never spills
+(`SkyIslandTests.ALakeIslandHoldsItsWaterInsideItsRimAndRootsNoTreeInIt`). The column rule hands out the water
+over a basin column (`SkyIslandGenerator.TryGetColumn`'s `water`), which the stamp and the point query both write as
+generated water sources (no plant grows under it) and `CollectSpans` counts as island, so no sky tree grows into
+it; a tree cell on a lake island roots its biome's tree at least `LakeTreeChance` of the time but never in the water
+(`SkyTrees`), and no sky ruin or waystone stands on one (`RuinPlacement.TrySkyTop`). `SkyIslandShapes.TryGetColumn(island, x, z)` is the column rule: the outline is the nominal radius
 pulled inward by the fine outline noise (offset 169) and by a few broad lobes round the center (offset 223,
 `IslandLobeDepth`, less on a small island), the top rises from the base by the shape's profile (roughened by
 offset 170) and the underside hangs from just below the base by the shape's own profile, with stalactites
