@@ -8,7 +8,8 @@ namespace VoxelEngine.WorldGen.Hell.BasaltRuins;
 
 /// <summary>
 /// Where the basalt ruins stand: one hashed cell of <see cref="WorldFeatureConfig.BasaltRuinCellShift"/> blocks per hell
-/// layer rolls <see cref="WorldFeatureConfig.BasaltRuinChance"/> and a center kept a footprint's reach inside the cell, and
+/// layer rolls <see cref="WorldFeatureConfig.BasaltRuinChance"/> and a center kept a footprint's reach inside the cell
+/// (<see cref="TryRoll"/>), and
 /// keeps it only in a hall's core (<see cref="HellHalls.InCore"/>), where the caverns are open enough to hold it. The hash
 /// then rolls 1-3 floors and grows the <c>basalt_ruin</c> room set's layout (<see cref="RoomLayoutBuilder"/>), and the
 /// ground floor's floor replaces the first cavern floor under a hashed row at the center: a dry floor or a lava pool's
@@ -73,14 +74,23 @@ public static class BasaltRuinPlacement
         return null;
     }
 
+    /// <summary>The cell's roll in <paramref name="layer"/>: its hash and, when the chance passes, the center a site there
+    /// would stand on (kept a footprint's reach inside the cell). Only a hash: whether a ruin really stands there is
+    /// <see cref="SiteOf"/>'s verdict.</summary>
+    internal static bool TryRoll(int cellX, int cellZ, int layer, out ulong hash, out int x, out int z)
+    {
+        hash = SplitMix64.Hash(cellX, cellZ, WorldGenerationConfig.Seed ^ Salt ^ (layer * 0x2545F491));
+        x = z = 0;
+        if (SplitMix64.Unit(hash, 0) >= WorldFeatureConfig.BasaltRuinChance) return false;
+        var span = (ulong)(CellBlocks - 2 * Reach);
+        x = (cellX << Shift) + Reach + (int)(SplitMix64.Mix(hash + 1) % span);
+        z = (cellZ << Shift) + Reach + (int)(SplitMix64.Mix(hash + 2) % span);
+        return true;
+    }
+
     private static BasaltRuinSite? Build(int cellX, int cellZ, int layer)
     {
-        var hash = SplitMix64.Hash(cellX, cellZ, WorldGenerationConfig.Seed ^ Salt ^ (layer * 0x2545F491));
-        if (SplitMix64.Unit(hash, 0) >= WorldFeatureConfig.BasaltRuinChance) return null;
-
-        var span = (ulong)(CellBlocks - 2 * Reach);
-        var x = (cellX << Shift) + Reach + (int)(SplitMix64.Mix(hash + 1) % span);
-        var z = (cellZ << Shift) + Reach + (int)(SplitMix64.Mix(hash + 2) % span);
+        if (!TryRoll(cellX, cellZ, layer, out var hash, out var x, out var z)) return null;
         if (!HellHalls.InCore(x, layer, z)) return null;
 
         var maxRooms = (int[])WorldFeatureConfig.BasaltRuinMaxRooms.Clone();

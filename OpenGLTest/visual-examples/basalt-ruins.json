@@ -1,36 +1,31 @@
 {
   // Basalt ruins in hell's halls: run from OpenGLTest/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/basalt-ruins.json
-  // Shots land in visual/basalt-ruins/. On the default seed (found with BasaltRuinPlacement.SiteOf around the origin) a
-  // three-floor ruin stands centered on (822, -621) in layer 1, its ground floor's floor at y -762 and its top at -747; a
-  // two-floor one on (146, 439) in layer 0, floor -667 (the lava surface), top -657; and a one-floor one on a dry floor at
-  // (-299, 444), floor -660, top -655. The layout's first room is always centered on the site, so each ruin is filmed from
-  // inside that room (both ways) and from over the ruin's top looking down at a slant.
+  // Shots land in visual/basalt-ruins/. On the default seed (found with BasaltRuinPlacement.SiteOf around the origin, or
+  // /locate basalt_ruin) layer 0 holds a two-floor Ashlands ruin centered on (-318, -347), its ground floor's floor at y
+  // -660 and its top at -650; a one-floor Ashlands ruin on (-163, 459), floor -658, top -653; and a two-floor ruin in the
+  // Magma Caverns on (164, 457), floor -664, top -654. The layout's first room is always centered on the site, so each ruin
+  // is filmed from inside that room and from over the ruin's top looking down at a slant.
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
 
-    { "op": "teleport", "pos": [822.5, -761, -620.5], "yaw": 0, "pitch": 5 },
-    { "op": "wait", "seconds": 24 },
-    { "op": "screenshot", "name": "three_floor_inside_east", "hideHud": true },
-    { "op": "look", "yaw": 180, "pitch": 15 },
-    { "op": "screenshot", "name": "three_floor_inside_west", "hideHud": true },
-    { "op": "teleport", "pos": [822.5, -740, -606.5], "yaw": -90, "pitch": -35 },
-    { "op": "wait", "seconds": 4 },
-    { "op": "screenshot", "name": "three_floor_above", "hideHud": true },
-
-    { "op": "teleport", "pos": [146.5, -666, 439.5], "yaw": 0, "pitch": 5 },
+    { "op": "teleport", "pos": [-317.5, -659, -346.5], "yaw": 0, "pitch": 5 },
     { "op": "wait", "seconds": 24 },
     { "op": "screenshot", "name": "two_floor_inside", "hideHud": true },
-    { "op": "teleport", "pos": [146.5, -650, 452.5], "yaw": -90, "pitch": -35 },
+    { "op": "teleport", "pos": [-317.5, -645, -333.5], "yaw": -90, "pitch": -35 },
     { "op": "wait", "seconds": 4 },
     { "op": "screenshot", "name": "two_floor_above", "hideHud": true },
 
-    { "op": "teleport", "pos": [-298.5, -659, 444.5], "yaw": 0, "pitch": 5 },
-    { "op": "wait", "seconds": 20 },
-    { "op": "screenshot", "name": "dry_inside", "hideHud": true },
-    { "op": "teleport", "pos": [-298.5, -648, 457.5], "yaw": -90, "pitch": -35 },
+    { "op": "teleport", "pos": [-162.5, -657, 459.5], "yaw": 0, "pitch": 5 },
+    { "op": "wait", "seconds": 24 },
+    { "op": "screenshot", "name": "one_floor_inside", "hideHud": true },
+    { "op": "teleport", "pos": [-162.5, -648, 472.5], "yaw": -90, "pitch": -35 },
     { "op": "wait", "seconds": 4 },
-    { "op": "screenshot", "name": "dry_above", "hideHud": true }
+    { "op": "screenshot", "name": "one_floor_above", "hideHud": true },
+
+    { "op": "teleport", "pos": [164.5, -649, 470.5], "yaw": -90, "pitch": -35 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "magma_above", "hideHud": true }
   ]
 }

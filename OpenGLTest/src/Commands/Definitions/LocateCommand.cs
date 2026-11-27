@@ -4,20 +4,21 @@ using System.Numerics;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI.Hud;
+using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Structures;
 
 namespace VoxelEngine.Commands.Definitions;
 
 /// <summary>
-/// <c>/locate tower</c>, <c>/locate volcano</c> and <c>/locate den</c>: the nearest battle tower, volcano or spider den,
-/// its coordinates a link whose click suggests a <c>/tp</c> to the ground beside it (<see cref="Tower"/>,
-/// <see cref="Volcano"/>, <see cref="Den"/>). Reads worldgen, so
+/// <c>/locate tower</c>, <c>/locate volcano</c>, <c>/locate den</c> and <c>/locate basalt_ruin</c>: the nearest battle
+/// tower, volcano, spider den or basalt ruin, its coordinates a link whose click suggests a <c>/tp</c> to the ground beside
+/// it (<see cref="Tower"/>, <see cref="Volcano"/>, <see cref="Den"/>, <see cref="BasaltRuin"/>). Reads worldgen, so
 /// it runs where the seed is: singleplayer, or the server for a connected player, searched from that player's eye.
 /// </summary>
 public static class LocateCommand
 {
     public static void Register(CommandDispatcher dispatcher) => dispatcher.Register(
-        Cmd.Literal("locate").Describe("Find the nearest battle tower, volcano or spider den")
+        Cmd.Literal("locate").Describe("Find the nearest battle tower, volcano, spider den or basalt ruin")
             .Then(Cmd.Literal("tower").Executes(c =>
             {
                 var (text, link) = Tower(c.Self.Feet, c.Source.Host.Towers, c.Source.Host.WorldSource);
@@ -31,6 +32,11 @@ public static class LocateCommand
             .Then(Cmd.Literal("den").Executes(c =>
             {
                 var (text, link) = Den(c.Self.Feet, c.Source.Host.WorldSource);
+                c.Reply(text, link);
+            }))
+            .Then(Cmd.Literal("basalt_ruin").Executes(c =>
+            {
+                var (text, link) = BasaltRuin(c.Self.Feet, c.Source.Host.WorldSource);
                 c.Reply(text, link);
             })));
 
@@ -79,6 +85,23 @@ public static class LocateCommand
             return (string.Create(CultureInfo.InvariantCulture,
                 $"No spider den within {SpiderDenConfig.LocateRings << SpiderDenConfig.CellShift} blocks"), null);
         return Found("Nearest spider den at ", found);
+    }
+
+    /// <summary>
+    /// The answer for a search from <paramref name="feet"/>: the nearest basalt ruin within
+    /// <see cref="WorldFeatureConfig.BasaltRuinLocateRings"/> ruin cells (<see cref="StructureLocator.TryFindBasaltRuin"/>)
+    /// in the hell layer the feet stand in, or the first layer when they stand above hell, its coordinates linked to a
+    /// teleport into its first room, or a line with no link when none is found; one an imported map in
+    /// <paramref name="source"/> covers is skipped.
+    /// </summary>
+    public static (string Text, ChatLink? Link) BasaltRuin(Vector3 feet, IWorldSource? source = null)
+    {
+        var layer = Math.Max(0, HellGenerator.LayerIndex((int)MathF.Floor(feet.Y)));
+        if (!StructureLocator.TryFindBasaltRuin((int)MathF.Floor(feet.X), (int)MathF.Floor(feet.Z), layer,
+                WorldFeatureConfig.BasaltRuinLocateRings, out var found, source))
+            return (string.Create(CultureInfo.InvariantCulture,
+                $"No basalt ruin in hell layer {layer + 1} within {WorldFeatureConfig.BasaltRuinLocateRings << WorldFeatureConfig.BasaltRuinCellShift} blocks"), null);
+        return Found(string.Create(CultureInfo.InvariantCulture, $"Nearest basalt ruin in hell layer {layer + 1} at "), found);
     }
 
     // "<prefix>[x, y, z], N blocks away", the coordinates a link to a teleport onto the landing

@@ -533,7 +533,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         HellTrees.cs           # hell trees: one per 8x8 cell and layer, a pure function grown in a HellTreeSpace,
                                #   cached, stamped into every chunk it crosses; none near a basalt ruin
         BasaltRuins/           # the basalt ruins in hall cores (see "Basalt ruins"), namespace VoxelEngine.WorldGen.Hell.BasaltRuins
-          BasaltRuinPlacement.cs # one hashed 256-block cell per layer (salt 0x5E81), hall-core sites, the cached site, the
+          BasaltRuinLanding.cs # where /locate basalt_ruin lands: a clear cell over a standing floor in the first room
+          BasaltRuinPlacement.cs # one hashed 128-block cell per layer (salt 0x5E81, TryRoll), hall-core sites, the cached site, the
                                #   per-chunk stamp, SiteCovering/SiteNear
           BasaltRuinSite.cs    # one accepted ruin: center, layer, floor row, hash, room layout, world bounds
           BasaltRuinGenerator.cs # the one cell rule (CellAt) and the chunk stamp: collapsed rooms over a basalt foundation

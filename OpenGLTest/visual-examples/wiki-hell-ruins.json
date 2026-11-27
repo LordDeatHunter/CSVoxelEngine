@@ -9,13 +9,13 @@
     {"op":"wait","seconds":24},
     {"op":"teleport","pos":[146.5,-640,500.5],"yaw":-90,"pitch":-15},
     {"op":"screenshot","name":"hell_hall","hideHud":true},
-    {"op":"teleport","pos":[-298.5,-648,457.5],"yaw":-90,"pitch":-35},
+    {"op":"teleport","pos":[-162.5,-648,472.5],"yaw":-90,"pitch":-35},
     {"op":"wait","seconds":24},
-    {"op":"teleport","pos":[-298.5,-648,457.5],"yaw":-90,"pitch":-35},
+    {"op":"teleport","pos":[-162.5,-648,472.5],"yaw":-90,"pitch":-35},
     {"op":"screenshot","name":"basalt_ruin","hideHud":true},
-    {"op":"teleport","pos":[822.5,-740,-606.5],"yaw":-90,"pitch":-35},
+    {"op":"teleport","pos":[-317.5,-645,-333.5],"yaw":-90,"pitch":-35},
     {"op":"wait","seconds":24},
-    {"op":"teleport","pos":[822.5,-740,-606.5],"yaw":-90,"pitch":-35},
+    {"op":"teleport","pos":[-317.5,-645,-333.5],"yaw":-90,"pitch":-35},
     {"op":"screenshot","name":"basalt_ruin_deep","hideHud":true}
   ]
 }

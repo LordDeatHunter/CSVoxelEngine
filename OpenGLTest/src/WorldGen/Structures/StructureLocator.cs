@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using VoxelEngine.Chunks.Sources;
+using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Volcanoes;
 
 namespace VoxelEngine.WorldGen.Structures;
@@ -106,6 +107,46 @@ public static class StructureLocator
         var dz = (double)heartZ - z;
         location = new StructureLocation(heartX, heartY, heartZ, heartX + 2, heartY, heartZ, Math.Sqrt(dx * dx + dz * dz));
         return true;
+    }
+
+    /// <summary>
+    /// The basalt ruin nearest column (<paramref name="x"/>, <paramref name="z"/>) in hell <paramref name="layer"/> among the
+    /// ruin cells within <paramref name="maxRings"/> rings of that column's own (<see cref="BasaltRuinPlacement"/>), or false
+    /// when none holds one. Rolling a cell is only a hash; the rolled candidates are judged nearest first, so only those
+    /// nearer than the answer build their site (a site's center is its roll's center, so the first accepted is the
+    /// nearest). The landing is the inside of the ruin's first room, on its ground floor, on a cell the collapse left clear
+    /// two high over a standing floor (<see cref="BasaltRuinLanding"/>). A ruin an imported map in
+    /// <paramref name="source"/> covers is skipped.
+    /// </summary>
+    public static bool TryFindBasaltRuin(int x, int z, int layer, int maxRings, out StructureLocation location,
+        IWorldSource? source = null)
+    {
+        location = default;
+        if (!WorldFeatureConfig.BasaltRuinsEnabled || maxRings < 0 || layer < 0) return false;
+
+        var homeX = BasaltRuinPlacement.CellOf(x);
+        var homeZ = BasaltRuinPlacement.CellOf(z);
+        var candidates = new List<(double DistanceSquared, int CellX, int CellZ)>();
+        for (var cellX = homeX - maxRings; cellX <= homeX + maxRings; cellX++)
+        for (var cellZ = homeZ - maxRings; cellZ <= homeZ + maxRings; cellZ++)
+        {
+            if (!BasaltRuinPlacement.TryRoll(cellX, cellZ, layer, out _, out var cx, out var cz)) continue;
+            var dx = (double)cx - x;
+            var dz = (double)cz - z;
+            candidates.Add((dx * dx + dz * dz, cellX, cellZ));
+        }
+
+        candidates.Sort();
+        foreach (var (distanceSquared, cellX, cellZ) in candidates)
+        {
+            if (BasaltRuinPlacement.SiteOf(cellX, cellZ, layer) is not { } site) continue;
+            if (Covers(source, site.MinX, site.MinZ, site.MaxX, site.MaxZ)) continue;
+            var (landX, landY, landZ) = BasaltRuinLanding.Of(site);
+            location = new StructureLocation(site.CenterX, site.FloorY + 1, site.CenterZ, landX, landY, landZ,
+                Math.Sqrt(distanceSquared));
+            return true;
+        }
+        return false;
     }
 
     private static StructureLocation LocationOf(TowerSite site, int x, int z)

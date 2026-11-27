@@ -166,7 +166,7 @@ else the lower room's ceiling; a linked door opens the two cells over the floor)
 
 **Basalt ruins** (`WorldGen/Hell/BasaltRuins/`, stage `RuinsBasalt`, last of the hell stamps on both the wholly-hell and the
 straddle path, so a ruin stands whole over the template ruins, waystones and trees). `BasaltRuinPlacement` hashes one
-`BasaltRuinCellShift` (256-block) cell per hell layer (salt 0x5E81): `BasaltRuinChance` rolls, the center is kept a footprint's
+`BasaltRuinCellShift` (128-block) cell per hell layer (salt 0x5E81, `TryRoll`): `BasaltRuinChance` rolls, the center is kept a footprint's
 reach inside the cell, and the site stands only in a hall's core (`HellHalls.InCore`, see "Halls" under "Hell"). The hash rolls
 1-3 floors and 4..8 ground rooms and grows the `basalt_ruin` set's layout (`RoomLayoutBuilder`, extent
 `BasaltRuinMaxExtent` 17, so at most 35 wide); the ground floor's floor replaces the first cavern floor under a hashed row at the
@@ -181,7 +181,12 @@ The rooms are basalt, cobbled basalt and scorched hellrock lit by magma floor ce
 (the charred chest's skin) rolls `loot/ruin_basalt`: the hell ruin's table and a 15% magic bean. Hell trees (`HellTrees`)
 keep a tree cell clear of every ruin's footprint, and no new mobs come with them. Cached per site
 (`BasaltRuinCacheCapacity`), cleared by `WorldSeed.Apply`. `BasaltRuinTests`, the `RuinsBasalt` `StampGateTests` row;
-`visual-examples/basalt-ruins.json` (`VOXEL_TIME=147`) films three on the default seed.
+`visual-examples/basalt-ruins.json` (`VOXEL_TIME=147`) films three on the default seed. About 7% of a layer's cells hold one
+(45 in the 25x25 cells round the origin, the nearest some 350 blocks out). `/locate basalt_ruin`
+(`StructureLocator.TryFindBasaltRuin`, `BasaltRuinLocateRings` cells, the feet's own hell layer or layer 0 from above
+hell) names the nearest one, judged nearest first from the cells' rolls, and links a teleport into its first room
+(`BasaltRuinLanding`: the first inside cell out from the room's center that the collapse left clear two high over a
+standing floor). `BasaltRuinLocateTests`.
 
 **Waystone satellites (W-4).** A template with `"satellite": true` is a waystone site, never a ruin: `StructureLoader` refuses
 a satellite that does not hold exactly one waystone block (a lower half; every two-cell block in a template must stand whole, its

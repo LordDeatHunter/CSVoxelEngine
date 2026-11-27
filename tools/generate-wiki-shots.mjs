@@ -74,8 +74,8 @@ const SCENARIOS = [
   ]),
   day('hell-ruins', 147, 'Hell\'s halls and the basalt ruins in their cores (default seed; sites from BasaltRuinPlacement.SiteOf, poses from basalt-ruins.json).', [
     ['hell_hall', 'A hell hall', 'In broad halls the caverns open far wider and longer than elsewhere; the basalt ruins stand in their cores.', 'hell', [146.5, -640, 500.5], -90, -15, 24],
-    ['basalt_ruin', 'A basalt ruin', 'Collapsed basalt rooms on a hall floor: broken walls, fallen floors, rubble and magma lights.', 'hell', [-298.5, -648, 457.5], -90, -35, 24],
-    ['basalt_ruin_deep', 'A three-floor ruin', 'The upper floors of the bigger ruins are mostly gone; a chest may still hold a magic bean.', 'hell', [822.5, -740, -606.5], -90, -35, 24]
+    ['basalt_ruin', 'A basalt ruin', 'Collapsed basalt rooms on a hall floor: broken walls, fallen floors, rubble and magma lights.', 'hell', [-162.5, -648, 472.5], -90, -35, 24],
+    ['basalt_ruin_deep', 'A two-floor ruin', 'The upper floors of the bigger ruins are mostly gone; a chest may still hold a magic bean.', 'hell', [-317.5, -645, -333.5], -90, -35, 24]
   ]),
   day('stalk', 147, 'A magic stalk, planted from a magic bean and fed with ash (the column of trees.json\'s baobab, ground near y 14; the prelude plants it and feeds it four times, as magic-stalk.json does).', [
     ['magic_stalk', 'A magic stalk', 'Fed with ash, a magic stalk climbs toward the sky islands, widening as it grows.', 'sky', [-121.5, 170, 140.5], -90, 0, 6],

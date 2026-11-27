@@ -196,8 +196,10 @@ public static class WorldFeatureConfig
     // --- Basalt ruins (BasaltRuinPlacement): a basalt_ruin room-set layout in a hell hall's core, 1-3 floors, collapsed ---
     public const bool BasaltRuinsEnabled = true;
     // One hashed cell of 1 << shift blocks per hell layer may hold one; the site must land in a hall core
-    public const int BasaltRuinCellShift = 8;
-    public const float BasaltRuinChance = 0.75f;
+    public const int BasaltRuinCellShift = 7;
+    public const float BasaltRuinChance = 0.45f;
+    // /locate basalt_ruin searches this many cells round the query's own (StructureLocator.TryFindBasaltRuin)
+    public const int BasaltRuinLocateRings = 12;
     // The farthest a ruin's rooms reach from its center column: a footprint at most 2 * extent + 1 wide
     public const int BasaltRuinMaxExtent = 17;
     // Rooms per floor at most, ground floor first (the last entry repeats); the ground floor rolls between the min and its max

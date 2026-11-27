@@ -136,7 +136,7 @@ public sealed class BasaltRuinTests
     {
         var kept = new long[3];
         var total = new long[3];
-        foreach (var site in Sites(1, 30))
+        foreach (var site in Sites(1, 80))
         {
             var l = site.Layout;
             for (var y = 1; y < l.Height; y++)

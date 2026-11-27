@@ -40,7 +40,7 @@ Hell is lit only by lava and glowing blocks. Its mobs are the **hellbrute**, a s
 
 Here and there a layer opens into a **hall**, a region a few hundred blocks across where the caverns run far wider and longer than elsewhere. Outside the halls hell is unchanged.
 
-In the heart of a hall may stand a **basalt ruin**: a few basalt rooms joined by doorways, on one to three floors, long since fallen in. Their walls are broken, the upper floors have mostly collapsed, rubble lies on the floors, and magma blocks in the floors and walls still glow. The ground floor's rooms always keep their [basalt chests](/game/blocks/ruin_chest_basalt), which hold what a hell outpost does and now and then a [magic bean](/game/items/magic_bean). A ruin often stands on a lava lake, raised on its basalt foundation. No mobs of their own guard them, only hell's usual ones.
+In the heart of a hall may stand a **basalt ruin**: a few basalt rooms joined by doorways, on one to three floors, long since fallen in. Their walls are broken, the upper floors have mostly collapsed, rubble lies on the floors, and magma blocks in the floors and walls still glow. The ground floor's rooms always keep their [basalt chests](/game/blocks/ruin_chest_basalt), which hold what a hell outpost does and now and then a [magic bean](/game/items/magic_bean). A ruin often stands on a lava lake, raised on its basalt foundation. No mobs of their own guard them, only hell's usual ones. To find one, type `/locate basalt_ruin`: it names the nearest ruin in the hell layer you stand in (the first layer when you are above hell) and links a teleport into it.
 
 ## Sky
 
