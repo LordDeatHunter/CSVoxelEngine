@@ -541,6 +541,13 @@ public sealed record BlockType
     /// it up is mined, which is <see cref="BlockSupport"/>'s rule, not this one.</summary>
     public bool FlowResistant { get; init; }
 
+    /// <summary>Whether water puts the block's flame out (the block's <c>douses</c>, a torch): never placed into a fluid
+    /// cell (<see cref="Interaction.BlockPlacer"/>), and dark while held under water (<see cref="Particles.AmbientEffects"/>).</summary>
+    public bool Douses { get; init; }
+
+    /// <summary>Whether <paramref name="blockId"/> is a flame water puts out (<see cref="Douses"/>).</summary>
+    public static bool IsDoused(ushort blockId) => ById[blockId]?.Douses == true;
+
     /// <summary>Whether a <see cref="NeedsSupport"/> block is only held up by a full block face
     /// (<see cref="HoldsFullFace"/>), never by a thin or shaped solid block (a torch).</summary>
     public bool SupportFullFace { get; init; }

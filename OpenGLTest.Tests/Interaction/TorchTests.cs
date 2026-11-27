@@ -82,6 +82,28 @@ public sealed class TorchTests : IDisposable
     }
 
     [Fact]
+    public void WaterTakesNoTorchButAFloorBesideItDoes()
+    {
+        _world = new SupportTestWorld();
+        var water = ContentRegistry.RequireBlock("water").Id;
+        var ground = _world.Top;
+        var (x, z) = (5, 5);
+        _world.Load(x, ground, z);
+
+        // Water standing on the ground: a torch aimed at that ground is refused, on the floor or against a wall
+        _world.Set(x, ground + 1, z, water);
+        Assert.False(_world.Place(_torch, new Vector3(x, ground, z), Vector3.UnitY));
+        Assert.Equal(water, _world.IdAt(x, ground + 1, z));
+        _world.Set(x + 1, ground + 1, z, _stone);
+        Assert.False(_world.Place(_torch, new Vector3(x + 1, ground + 1, z), -Vector3.UnitX));
+
+        // The same spot dry takes it
+        _world.Set(x, ground + 1, z, 0);
+        Assert.True(_world.Place(_torch, new Vector3(x, ground, z), Vector3.UnitY));
+        Assert.True(BlockType.IsDoused(_torch) && BlockType.IsDoused(BlockType.ById[_torch]!.WallBlockId));
+    }
+
+    [Fact]
     public void BreakingTheBlockUnderATorchPopsIt()
     {
         _world = new SupportTestWorld();

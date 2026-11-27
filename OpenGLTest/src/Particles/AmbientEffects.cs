@@ -117,6 +117,10 @@ internal sealed class AmbientEffects
         var hand = offhand ? model.GetOffhandAnchorMatrix(eye, yaw, 0f, pitch) : model.GetHandAnchorMatrix(eye, yaw, 0f, pitch);
         var point = Vector3.Transform(Vector3.Zero, hand);
         if (offhand ? model.HoldingOffhandLantern : model.HoldingLantern) point = Vector3.Transform(Vector3.Zero, Player.HeldItemPose.LanternMatrix(hand, yaw, offhand: offhand));
+        // A torch held under water is out (a lantern's glass keeps its flame)
+        if (BlockType.IsDoused(heldId) && BlockType.IsFluid(_chunkManager.GetBlockGlobal(
+                MathUtils.FloorToInt(point.X), MathUtils.FloorToInt(point.Y), MathUtils.FloorToInt(point.Z))))
+            return;
         _lightCells.Add(FireLight.OfBlock(point - Rendering.FrameLighting.FireLightOffset, heldId));
     }
 

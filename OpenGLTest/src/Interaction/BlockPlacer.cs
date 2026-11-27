@@ -254,6 +254,10 @@ internal sealed class BlockPlacer
         if (!Placement.TryMount(blockId, state, hitNormal, placePos == hitPos, viewDirection, out blockId, out state))
             return false;
 
+        // A flame water puts out (a torch) is never set into water or any other fluid
+        if (BlockType.IsDoused(blockId) && BlockType.IsFluid(Edits.BlockIdAt(placePos)))
+            return false;
+
         // A live cube owns its cell until it lands: placing into one would cement the cube
         // inside the new block, so the placement fails and the caller keeps its item.
         if (_falling.OverlapsAny((int)placePos.X, (int)placePos.Y, (int)placePos.Z))

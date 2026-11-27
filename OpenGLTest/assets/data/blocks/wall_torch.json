@@ -15,6 +15,8 @@
   // along it. The facing turns it with the model.
   "flame": [8, 13.2, 12],
   // Pops when the block behind it goes, not the one below; drops a torch (loot/wall_torch.json)
+  // Water puts it out: never placed into water, and dark held under it
+  "douses": true,
   "needsSupport": true,
   "support": "attached",
   // Hangs only on a full block face, like the floor torch

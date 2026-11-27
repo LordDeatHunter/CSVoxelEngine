@@ -12,6 +12,8 @@
   // The flame flickers half a pixel above the head of the stick (block/torch tops out at y 10)
   "flame": [8, 10.5, 8],
   // Pops (dropping itself) when the block it stands on goes, and a flow washes it away
+  // Water puts it out: never placed into water, and dark held under it
+  "douses": true,
   "needsSupport": true,
   // Only on a full block face: never on a branch, a waystone, stairs or a slab
   "supportFullFace": true,

@@ -183,6 +183,10 @@ public sealed class BlockDefinition
     /// </summary>
     public bool? FlowResistant { get; set; }
 
+    /// <summary>Whether water puts this block's flame out (a torch): it cannot be placed into a fluid cell, and held in a
+    /// hand that is under water it gives no light. Omitted is false.</summary>
+    public bool? Douses { get; set; }
+
     /// <summary>
     /// Which neighbor holds a <see cref="NeedsSupport"/> block up: <c>"below"</c> (the default: a
     /// flower, a floor torch), <c>"above"</c> (a hanging lantern: the cell over it, so it is placed
