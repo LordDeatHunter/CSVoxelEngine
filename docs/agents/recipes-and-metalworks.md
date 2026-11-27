@@ -13,7 +13,8 @@ craft, so a batch is capped by what one tool has left and the most worn tool tha
 last use (`InventoryCrafting.ToolFor`, `CraftingSession.MaxAffordable`, the card's "with any <tag>" line;
 `SawingTests`). The one tool tag is `saw` (`bronze_handsaw`): **sawing** (`recipes/plank.json`, any `log` tag member
 into the sixteen `plank` items its stump split gives; `plank_from_hollow_log.json`, the eight of a hollow log) cuts a log
-into planks anywhere, without the bark. Campfire recipes in
+into planks anywhere, without the bark; every block-to-slab and block-to-stairs recipe and the door and trapdoor
+recipes need a saw too. Campfire recipes in
 `recipes/cook/<name>.json` as `{ "input", "result", "count", "cookSeconds" }`
 (`CookRecipeDefinition.cs` -> `CookRecipe`, one recipe per input, enforced) and quern recipes in
 `recipes/crush/<name>.json` (`CrushRecipe`, likewise one per input: the ore chunks into crushed ore, each stone block into four of its pebbles, cobblestone into gravel and gravel into sand; a hammer's break applies them too; an optional `byproducts` list of `{ item, count }` adds further drops to one crush, quern recipes only, thrown out by the shared `DropManager.SpawnCrushed`) and work-station recipes in

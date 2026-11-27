@@ -1,6 +1,7 @@
 {
   "result": "block/oak_planks_stairs",
   "count": 4,
+  "tool": "saw",
   "ingredients": [
     { "item": "block/oak_planks", "count": 3 }
   ]

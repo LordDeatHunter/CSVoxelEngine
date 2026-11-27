@@ -1,6 +1,7 @@
 {
   "result": "block/cobblestone_stairs",
   "count": 4,
+  "tool": "saw",
   "ingredients": [
     { "item": "block/cobblestone", "count": 3 }
   ]

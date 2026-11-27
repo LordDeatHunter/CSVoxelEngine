@@ -1,6 +1,7 @@
 {
   "result": "block/oak_trapdoor",
   "count": 2,
+  "tool": "saw",
   "ingredients": [
     { "item": "block/oak_planks", "count": 6 }
   ]
