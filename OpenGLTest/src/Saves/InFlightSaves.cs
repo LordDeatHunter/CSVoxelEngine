@@ -15,7 +15,10 @@ namespace VoxelEngine.Saves;
 /// felled wood is lost (the tree's cells are already gone from the world). A mob's missile is not saved: it carries
 /// nothing anyone owns. Entries whose chunk never loads are dropped with the mobs' restore timeout.
 /// </summary>
-internal sealed class InFlightSaves(World world, TntManager tnt, FallingBlockManager falling)
+/// <param name="thrown">The players' throws in flight (<c>ThrowAction.Thrown</c>), read at each capture.</param>
+/// <param name="toppling">The felled trees still falling (<c>World.Toppling</c>), read at each capture.</param>
+internal sealed class InFlightSaves(TntManager tnt, FallingBlockManager falling, IReadOnlyList<ThrownProjectile> thrown,
+    IReadOnlyList<TopplingTree> toppling)
 {
     private readonly List<EntitySaveData.PrimedTntData> _pendingTnt = [];
     private readonly List<EntitySaveData.FallingBlockData> _pendingFalling = [];
@@ -65,11 +68,11 @@ internal sealed class InFlightSaves(World world, TntManager tnt, FallingBlockMan
         into.FallingBlocks = cubes;
 
         into.Drops ??= [];
-        foreach (var thrown in world.Throws.Thrown)
-            if (SaveNames.NameOf(thrown.ItemId) is { } name)
+        foreach (var projectile in thrown)
+            if (SaveNames.NameOf(projectile.ItemId) is { } name)
                 into.Drops.Add(new EntitySaveData.DropData
-                    { Item = name, Position = Of(thrown.Position), Velocity = Of(thrown.Velocity) });
-        foreach (var tree in world.Toppling)
+                    { Item = name, Position = Of(projectile.Position), Velocity = Of(projectile.Velocity) });
+        foreach (var tree in toppling)
         {
             _treeLoot.Clear();
             tree.PeekDrops(_treeLoot);

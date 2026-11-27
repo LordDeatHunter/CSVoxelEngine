@@ -1,4 +1,3 @@
-using System;
 using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Saves;
@@ -13,19 +12,12 @@ namespace VoxelEngine.Tests.Saves;
 /// a falling cube its fall, each once its chunk is loaded, and an entry whose chunk never loads is dropped at the restore
 /// timeout.
 /// </summary>
-[Collection("Worldgen seed")]
-public sealed class InFlightSavesTests : IDisposable
+public sealed class InFlightSavesTests
 {
-    private readonly World _world;
+    public InFlightSavesTests() => TestContent.EnsureLoaded();
 
-    public InFlightSavesTests()
-    {
-        TestContent.EnsureLoaded();
-        WorldSeed.Apply(WorldSeed.Default);
-        _world = new World(null!, null!, null!, null!, null!, null!, null, null, serverMode: true);
-    }
-
-    public void Dispose() => _world.SaveAndDispose();
+    // Nothing thrown and no tree falling: only the cubes are in flight
+    private static InFlightSaves Over(TntManager tnt, FallingBlockManager falling) => new(tnt, falling, [], []);
 
     [Fact]
     public void PrimedTntAndAFallingCubeResumeWhereTheSaveLeftThem()
@@ -41,12 +33,12 @@ public sealed class InFlightSavesTests : IDisposable
         primed.AnimateMirror(1.5f, null);
 
         var data = new EntitySaveData();
-        new InFlightSaves(_world, tnt, falling).Capture(data);
+        Over(tnt, falling).Capture(data);
         var reloaded = EntitySaveCodec.TryParse(EntitySaveCodec.ToBytes(data))!;
 
         var tntBack = new TntManager();
         var fallingBack = new FallingBlockManager();
-        var restore = new InFlightSaves(_world, tntBack, fallingBack);
+        var restore = Over(tntBack, fallingBack);
         restore.Load(reloaded);
         Assert.True(restore.HasPending);
 
@@ -75,9 +67,9 @@ public sealed class InFlightSavesTests : IDisposable
         var tnt = new TntManager();
         tnt.Spawn(new Vector3(3f, 6f, 3f), ContentRegistry.RequireBlock("tnt").Id, 4f);
         var data = new EntitySaveData();
-        new InFlightSaves(_world, tnt, new FallingBlockManager()).Capture(data);
+        Over(tnt, new FallingBlockManager()).Capture(data);
 
-        var restore = new InFlightSaves(_world, new TntManager(), new FallingBlockManager());
+        var restore = Over(new TntManager(), new FallingBlockManager());
         restore.Load(data);
         Assert.Equal(1, restore.RestorePending(new ChunkManager(null!), expired: true));
         Assert.False(restore.HasPending);
