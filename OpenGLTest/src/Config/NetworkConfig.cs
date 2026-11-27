@@ -67,6 +67,13 @@ public static class NetworkConfig
     // How long a queued knockback lift widens a player's airtime rise budget: long enough for the
     // status to reach the client and the lift to play out.
     public const double NetLiftCreditSeconds = 1.5;
+    // A slowed player (a status effect's moveFactor below 1, MovementRules.SlowedWithinBudget) may cover, horizontally,
+    // its fastest legal ground pace (a sprint, times its gear's and the effect's factors) plus, in water, a current's push
+    // and this much slack a second, plus a burst it saves up to NetSlowedBurstBlocks for a dodge's slide (12 b/s falling to
+    // 4 over 0.55 s, about 4.4 blocks) and the shove of a knockback (NetKnockbackBurstSeconds of its speed).
+    public const float NetSlowedSlackBlocksPerSecond = 1f;
+    public const float NetSlowedBurstBlocks = 6f;
+    public const float NetKnockbackBurstSeconds = 0.5f;
     // A state arriving more than this long after the previous one (a lag spike) is judged only by
     // the speed clamp and the collision test: the rise and hover rules need a short, honest gap.
     public const double NetMaxJudgedStateGapSeconds = 0.5;

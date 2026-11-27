@@ -35,6 +35,10 @@ namespace VoxelEngine.Networking.ServerSide;
 /// fell between two states). An airtime begun off a bounce block (<see cref="PlayerBodyProbe.BounceWithin"/>)
 /// may climb a bounce's apex more, and a queued knockback lift (<see cref="MovementState.GrantLift"/>)
 /// its own climb, for <see cref="NetworkConfig.NetLiftCreditSeconds"/>.</item>
+/// <item>Without the flight flag, a body its status effects slow (<paramref name="slowFactor"/> of
+/// <see cref="Judge"/> below 1) may cover horizontally no more than its slowed pace allows
+/// (<see cref="SlowedWithinBudget"/>); a move past it is <see cref="MoveVerdict.Clamped"/> to what is left, so a
+/// client that ignores its own slowdown is held to it.</item>
 /// </list>
 /// A body whose cells are not loaded on the server (<see cref="PlayerBodyProbe.IsKnown"/>) is judged
 /// by the speed clamp alone, since an unloaded cell would read as air. A rejected move leaves the
@@ -66,9 +70,12 @@ public static class MovementRules
     /// <paramref name="platforms"/> are the live mobs: a body one of them may be holding
     /// (<see cref="MobPlatforms.Supports"/>, a sky jellyfish's bell) stands, so it neither hovers nor spends
     /// its rise budget while the mob lifts it.
+    /// <paramref name="slowFactor"/> is the player's status-effect move factor and <paramref name="gearFactor"/> its worn
+    /// gear's; below 1 the first holds the body to its slowed pace.
     /// </summary>
     public static MoveVerdict Judge(Vector3 from, Vector3 to, double delta, bool flying, ChunkManager chunks,
-        MovementState state, out Vector3 accepted, int airJumps = 0, IReadOnlyList<Mob>? platforms = null)
+        MovementState state, out Vector3 accepted, int airJumps = 0, IReadOnlyList<Mob>? platforms = null,
+        float slowFactor = 1f, float gearFactor = 1f)
     {
         state.TickLiftCredit(delta);
         var verdict = NetValidation.AcceptMove(from, to, delta, NetworkConfig.NetMaxMoveBlocksPerSecond,
@@ -83,7 +90,15 @@ public static class MovementRules
         {
             state.AirborneStillSeconds = 0;
             state.ResetAirborne();
+            state.SlowedBudgetBlocks = NetworkConfig.NetSlowedBurstBlocks;
             return verdict;
+        }
+
+        if (!SlowedWithinBudget(from, ref bounded, delta, slowFactor, gearFactor, PlayerBodyProbe.InWater(bounded, chunks),
+                state))
+        {
+            accepted = bounded;
+            verdict = MoveVerdict.Clamped;
         }
 
         if (BodyCollision.BodyCollides(bounded, chunks) && !BodyCollision.BodyCollides(from, chunks))
@@ -126,6 +141,45 @@ public static class MovementRules
         }
 
         return verdict;
+    }
+
+    /// <summary>The horizontal pace a body slowed to <paramref name="slowFactor"/> may keep, in blocks a second: a
+    /// sprint under its gear (<paramref name="gearFactor"/>) and the slowdown, plus the slack and, in water, a current's
+    /// push.</summary>
+    public static float SlowedPace(float slowFactor, float gearFactor, bool inWater = false) =>
+        PlayerPhysics.BaseSpeed * PlayerPhysics.SprintMultiplier * MathF.Max(1f, gearFactor) * slowFactor
+        + (inWater ? PlayerPhysics.FlowPushSpeed : 0f) + NetworkConfig.NetSlowedSlackBlocksPerSecond;
+
+    /// <summary>
+    /// The slowdown rule: a body not slowed keeps a full burst (<see cref="NetworkConfig.NetSlowedBurstBlocks"/>); a
+    /// slowed one refills its <see cref="MovementState.SlowedBudgetBlocks"/> (the burst it saved, capped, plus
+    /// <paramref name="delta"/> seconds of <see cref="SlowedPace"/>, so a lag gap's whole walk fits) and spends the
+    /// horizontal distance of each move from it. A move past the budget is cut back horizontally to what is left
+    /// (<paramref name="to"/> is moved) and false is returned.
+    /// </summary>
+    public static bool SlowedWithinBudget(Vector3 from, ref Vector3 to, double delta, float slowFactor, float gearFactor,
+        bool inWater, MovementState state)
+    {
+        if (slowFactor >= 1f)
+        {
+            state.SlowedBudgetBlocks = NetworkConfig.NetSlowedBurstBlocks;
+            return true;
+        }
+
+        var budget = MathF.Min(state.SlowedBudgetBlocks, NetworkConfig.NetSlowedBurstBlocks)
+                     + SlowedPace(slowFactor, gearFactor, inWater) * MathF.Max((float)delta, 0f);
+        var horizontal = new Vector2(to.X - from.X, to.Z - from.Z);
+        var distance = horizontal.Length();
+        if (distance <= budget)
+        {
+            state.SlowedBudgetBlocks = budget - distance;
+            return true;
+        }
+
+        var kept = horizontal * (budget / distance);
+        to = new Vector3(from.X + kept.X, to.Y, from.Z + kept.Y);
+        state.SlowedBudgetBlocks = 0f;
+        return false;
     }
 
     /// <summary>

@@ -75,6 +75,17 @@ public sealed class MovementState
         LiftCreditSeconds = NetworkConfig.NetLiftCreditSeconds;
     }
 
+    /// <summary>
+    /// The horizontal distance a slowed body may still cover at once (<see cref="MovementRules.SlowedWithinBudget"/>):
+    /// refilled at the slowed pace, saved up to <see cref="NetworkConfig.NetSlowedBurstBlocks"/>.
+    /// </summary>
+    public float SlowedBudgetBlocks { get; set; } = NetworkConfig.NetSlowedBurstBlocks;
+
+    /// <summary>A mob hit or blast queued a shove of <paramref name="speed"/> blocks/s: a slowed body may be thrown
+    /// that much further (<see cref="NetworkConfig.NetKnockbackBurstSeconds"/> of the speed).</summary>
+    public void GrantShove(float speed) =>
+        SlowedBudgetBlocks += MathF.Max(0f, speed) * NetworkConfig.NetKnockbackBurstSeconds;
+
     /// <summary>Counts the lift credit down by <paramref name="delta"/> server seconds, clearing it at 0.</summary>
     public void TickLiftCredit(double delta)
     {
@@ -92,5 +103,6 @@ public sealed class MovementState
         AirborneStillSeconds = 0;
         LiftCreditBlocks = 0f;
         LiftCreditSeconds = 0;
+        SlowedBudgetBlocks = NetworkConfig.NetSlowedBurstBlocks;
     }
 }

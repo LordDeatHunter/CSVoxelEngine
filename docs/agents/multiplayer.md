@@ -609,6 +609,11 @@ changed: a dead player simply waits for the intent. Singleplayer works the same 
 Clamped / Rejected, per-player memory in `ServerPlayer.Movement`, a `MovementState`): first the
 converging speed clamp above (`Clamped`, never a correction), then, on the bounded point and only
 without the flight flag and over loaded chunks (`PlayerBodyProbe.IsKnown`; unknown means accept):
+a body its status effects slow (`StatusEffectSet.MoveFactor` below 1) is held to its slowed pace
+(`MovementRules.SlowedWithinBudget`: a leaky bucket in `MovementState.SlowedBudgetBlocks`, refilled at
+`SlowedPace`, a sprint times the gear's and the effect's factors plus `NetSlowedSlackBlocksPerSecond` and, in water, a
+current's push, and saving up to `NetSlowedBurstBlocks` for a dodge, widened by `NetKnockbackBurstSeconds` of every
+queued knockback, `MovementState.GrantShove`), a move past it `Clamped` horizontally to what is left;
 a body that would collide with a solid cell while the previous position did not is rejected (a
 player already inside a solid may move, so it can leave), and, when the state gap is at most
 `NetMaxJudgedStateGapSeconds`, a climb faster than `NetMaxRiseBlocksPerSecond * gap +
@@ -996,9 +1001,8 @@ water disagrees with its columns costs wake work, never a crash; `ImportedMapSou
 column file at construction, so a map of hundreds of thousands of columns costs hundreds of MB
 and a long synchronous start (a lazy per-column load is the follow-up); and the server camera,
 which `SpawnOverrides.SpawnPosition` still places on the generated origin surface, can start inside or
-under the map's terrain until the spawn settle lifts it. From the status effects (MG-4b): a client's slowdown is applied by
-its own physics and is not judged (the rubberband only caps speed from above), and the server's attack
-pacing checks a minimum gap only, so a slowed client stays legal but an unslowed one is not caught. From
+under the map's terrain until the spawn settle lifts it. From the status effects (MG-4b): the server's attack pacing checks a minimum gap only, so a slowed client
+stays legal but an unslowed one is not caught. From
 `/locate`: it reads worldgen only, so on a server whose world source is an imported map it reports the generated
 tower sites, which the map may not hold; its teleport lands on the generated heightmap ground beside the tower,
 where a tree, a boulder or a ruin wall may stand; and a cold search builds the site verdicts of the candidates nearer

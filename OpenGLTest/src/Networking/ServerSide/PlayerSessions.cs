@@ -111,7 +111,8 @@ internal sealed class PlayerSessions
                 // A body standing on a platform mob (a sky jellyfish's bell) is held by it
                 var platforms = _state.World.Mobs;
                 var verdict = MovementRules.Judge(current.Position, position, gap, current.Flying, chunks,
-                    current.Movement, out var accepted, airJumps: current.AirJumps, platforms);
+                    current.Movement, out var accepted, airJumps: current.AirJumps, platforms,
+                    slowFactor: current.Effects.MoveFactor, gearFactor: current.Inventory.Equipment.Stats.MoveFactor);
                 current.Position = accepted;
                 // The client holds its body again: the server's own gravity lets go
                 current.StaleFallSpeed = 0f;

@@ -319,7 +319,10 @@ public sealed class ServerPlayer : IMobTarget
     {
         awayHorizontal.Y = 0f;
         if (awayHorizontal.LengthSquared() > 1e-6f)
+        {
             _pendingKnockback = Vector3.Normalize(awayHorizontal) * knockbackSpeed;
+            Movement.GrantShove(knockbackSpeed);
+        }
         _pendingLift = MathF.Max(_pendingLift, lift);
         // The client plays the lift once the status arrives, so its rise must not be judged an air hop
         if (lift > 0f) Movement.GrantLift(lift);

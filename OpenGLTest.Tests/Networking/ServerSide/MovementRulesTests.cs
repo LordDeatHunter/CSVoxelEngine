@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation.Fluids;
+using VoxelEngine.Status;
 using VoxelEngine.VisualTest;
 using Xunit;
 
@@ -333,6 +335,63 @@ public sealed class MovementRulesTests
             path.Add(camera.Position);
         }
         return path;
+    }
+
+    [Fact]
+    public void ASlowedBodyIsHeldToItsSlowedPaceButItsOwnSlowedSprintNeverIs()
+    {
+        var chunks = Course();
+        var slowness = StatusEffectRegistry.Require("slowness");
+        Assert.True(slowness.MoveFactor < 1f);
+        var start = Eye(1.5f, Resting, 2.5f);
+
+        // The client's own physics under the effect: a sprint along the floor, judged with the same factor
+        var camera = new Camera(null, null);
+        camera.TestTeleport(start, yaw: 90f, pitch: 0f);
+        var effects = new StatusEffectSet();
+        Assert.True(effects.Apply(slowness, 1f));
+        camera.Effects = effects;
+        var keyboard = new ScriptedKeyboard();
+        var state = new MovementState();
+        var at = camera.Position;
+        var sinceState = 0f;
+        for (var t = 0f; t < 1.5f; t += 1f / 120f)
+        {
+            keyboard.ReleaseAll();
+            keyboard.Press([Silk.NET.Input.Key.W, Silk.NET.Input.Key.ShiftLeft]);
+            camera.Update(1f / 120f, keyboard, chunks);
+            sinceState += 1f / 120f;
+            if (sinceState < Dt) continue;
+            sinceState -= Dt;
+            var verdict = MovementRules.Judge(at, camera.Position, Dt, false, chunks, state, out at,
+                slowFactor: slowness.MoveFactor);
+            Assert.Equal(MoveVerdict.Accepted, verdict);
+        }
+
+        // A client ignoring the slowdown runs at its full sprint: once its saved burst is spent it is clamped, and the
+        // server's copy falls behind at the slowed pace
+        // (over three chunks of floor, so every state is judged)
+        var wide = MobTestWorld.WideFloor(Stone);
+        chunks = wide;
+        start = Eye(1.5f, Resting, -14.5f);
+        var cheat = new MovementState();
+        const float run = 3.5f;
+        var sprint = Line(start, new Vector3(0f, 0f, PlayerPhysics.BaseSpeed * PlayerPhysics.SprintMultiplier), run);
+        var server = sprint[0];
+        var clamped = 0;
+        for (var i = 1; i < sprint.Count; i++)
+            if (MovementRules.Judge(server, sprint[i], Dt, false, chunks, cheat, out server,
+                    slowFactor: slowness.MoveFactor) == MoveVerdict.Clamped)
+                clamped++;
+        Assert.True(clamped > 0, "an unslowed sprint was never clamped");
+        var allowed = NetworkConfig.NetSlowedBurstBlocks + MovementRules.SlowedPace(slowness.MoveFactor, 1f) * run + 0.1f;
+        Assert.True(server.Z - start.Z <= allowed, $"the server let the body cover {server.Z - start.Z} of {allowed}");
+
+        // Unslowed, the same sprint is never judged
+        var free = new MovementState();
+        var unslowed = sprint[0];
+        for (var i = 1; i < sprint.Count; i++)
+            Assert.Equal(MoveVerdict.Accepted, MovementRules.Judge(unslowed, sprint[i], Dt, false, chunks, free, out unslowed));
     }
 
     [Fact]

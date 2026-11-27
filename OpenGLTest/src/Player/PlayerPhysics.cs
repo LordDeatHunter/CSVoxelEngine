@@ -96,7 +96,7 @@ internal sealed class PlayerPhysics
     // server's PlayerBodyProbe.InWater reads the same depth
     internal const float SwimDepth = 0.9f;
     // How hard a flow carries a swimmer along it, in blocks/s
-    private const float FlowPushSpeed = 2f;
+    internal const float FlowPushSpeed = 2f;
 
     // The damage view shake; Camera feeds it through AddShake and Update ticks it once a frame.
     internal ViewShake Shake { get; } = new();
