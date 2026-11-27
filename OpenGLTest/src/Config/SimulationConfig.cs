@@ -128,6 +128,6 @@ public static class SimulationConfig
 
     // --- Saplings (SaplingManager): a planted sapling grows one pulse at a time until its
     // species' maturity step, one pulse per SaplingPulseSeconds jittered by SaplingPulseJitter ---
-    public const float SaplingPulseSeconds = 3f;
+    public const float SaplingPulseSeconds = 6f;
     public const float SaplingPulseJitter = 0.5f;
 }
