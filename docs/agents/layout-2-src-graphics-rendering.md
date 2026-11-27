@@ -465,10 +465,12 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   (Update, triggers, GetPose/GetPartMatrix/GetHandAnchorMatrix) over Posing/
       Posing/                  # the posing components PlayerModel owns (see PlayerModel.cs), namespace VoxelEngine.Player.Posing
         ArmOverlays.cs         # lays the pose-specific arm frames (jump, swim stroke and float, the guard, punch chamber, cocked throw) over the base frames
-        ArmSolver.cs           # the two-bone arm math: hand offset for a shoulder pitch and elbow, and the joints that reach an offset
-        BowPose.cs             # a bow's two-handed draw: item arm out, string arm to the cheek, side-on torso, the release snap (UsePose.Bow)
+        ArmSolver.cs           # the two-bone arm math: hand offset for a shoulder pitch and elbow, the joints that reach an offset,
+                               #   and the arm frames that put the fist on a point with the elbow toward a pole (Reach)
+        BowPose.cs             # a bow's two-handed draw: side-on body, both fists solved onto the arrow's line (bow hand out, string
+                               #   hand back to the jaw), the release's snap, follow-through and kick (UsePose.Bow)
         BowString.cs           # GL-free bow string: the tips and the nock, the rod segments, the nocked arrow and the
-                               #   first-person presentation of a drawn bow
+                               #   bow stood up in the bow hand (Held: grip on the fist, flex, kick, the first-person look)
         CastMotion.cs          # the staff cast's gesture as pure functions of the cast clock: raise, thrust, recoil, return
         DodgeMotion.cs         # the dodge's slide (whole-body lean, legs, arms) as pure functions of the dodge clock
       BladeSwingFrame.cs     # what the right arm, the body and the held blade do on one frame of a blade swing (a slice

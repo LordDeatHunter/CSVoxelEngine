@@ -321,20 +321,12 @@ internal sealed class PlayerPasses : IDisposable
     private void DrawBowString(PlayerModel player, BowProfile bow, in Matrix4x4 sprite, Vector3 eye, float yaw,
         float pitch, float backOffset, bool offhand, in Matrix4x4 viewProj, EntityLightSample light)
     {
-        var bowHand = offhand ? player.GetOffhandAnchorMatrix(eye, yaw, backOffset, pitch)
-            : player.GetHandAnchorMatrix(eye, yaw, backOffset, pitch);
         var drawHand = offhand ? player.GetHandAnchorMatrix(eye, yaw, backOffset, pitch)
             : player.GetOffhandAnchorMatrix(eye, yaw, backOffset, pitch);
-        // In first person the nock is drawn to just before the eye and the arrow rests on the bow's middle, where the
-        // presented bow is (BowString.FirstPersonDrawn), rather than at the palms
         var aim = Vector3Utils.FromYawPitch(yaw, pitch);
-        var firstPerson = BowString.FirstPersonWeight(backOffset, player.Bow.BodyWeight());
-        var nockAt = Vector3.Lerp(Vector3.Transform(HeldItemPose.HeldItemGrip, drawHand),
-            BowString.FromView(eye, aim, BowString.FirstPersonNockOffset), firstPerson);
-        var arrowRest = Vector3.Lerp(Vector3.Transform(HeldItemPose.HeldItemGrip, bowHand),
-            Vector3.Transform(Vector3.Zero, sprite), firstPerson);
-        var (top, nock, bottom) = BowString.Points(bow, sprite, nockAt, player.Bow.DrawWeight());
-        var thickness = BowString.Thickness(bow, sprite);
+        var arrowRest = BowString.ArrowRest(bow, sprite);
+        var (top, nock, bottom) = BowString.Points(bow, sprite, drawHand.Translation, player.Bow.DrawWeight());
+        var thickness = BowString.Thickness(bow, sprite, backOffset / PlayerModel.FirstPersonBodyBack);
 
         if (!_stringRods.TryGetValue(bow.StringColor, out var rod))
         {

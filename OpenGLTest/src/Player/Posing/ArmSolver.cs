@@ -1,4 +1,5 @@
 using System;
+using System.Numerics;
 using static VoxelEngine.Player.PlayerRig;
 
 namespace VoxelEngine.Player.Posing;
@@ -29,5 +30,42 @@ internal static class ArmSolver
         var b = ForearmLength * MathF.Sin(elbow);
         var det = a * a + b * b;
         return (MathF.Atan2((b * y - a * z) / det, -(a * y + b * z) / det), elbow);
+    }
+
+    /// <summary>
+    /// The upper-arm and forearm frames (as <see cref="LimbFrames"/> builds them: the bones run down their own -Y and
+    /// the elbow hinges about its X) that put the fist on <paramref name="hand"/>, an offset from the shoulder in the
+    /// space the frames are given in, with the elbow swung toward <paramref name="pole"/>. A hand out of reach is
+    /// met with the arm straight along it. <paramref name="forearm"/> is the forearm's length down to the fist.
+    /// </summary>
+    internal static (Quaternion Upper, Quaternion Fore) Reach(Vector3 hand, Vector3 pole, float forearm)
+    {
+        var span = UpperArmLength + forearm;
+        var distance = Math.Clamp(hand.Length(), 0.05f, span - 1e-3f);
+        var along = hand.LengthSquared() > 1e-8f ? Vector3.Normalize(hand) : -Vector3.UnitY;
+        // The elbow sits off the shoulder-to-hand line, toward the pole
+        var side = pole - along * Vector3.Dot(pole, along);
+        side = side.LengthSquared() > 1e-8f ? Vector3.Normalize(side)
+            : Vector3.Normalize(Vector3.Cross(along, MathF.Abs(along.Y) > 0.9f ? Vector3.UnitX : Vector3.UnitY));
+        var toElbow = (UpperArmLength * UpperArmLength - forearm * forearm + distance * distance) / (2f * distance);
+        var off = MathF.Sqrt(MathF.Max(0f, UpperArmLength * UpperArmLength - toElbow * toElbow));
+        var elbow = along * toElbow + side * off;
+        var upperAxis = Vector3.Normalize(elbow);
+        var foreAxis = Vector3.Normalize(along * distance - elbow);
+        var hinge = Vector3.Normalize(Vector3.Cross(side, along));
+        var upper = Frame(hinge, upperAxis);
+        var foreWorld = Frame(hinge, foreAxis);
+        return (upper, Quaternion.Normalize(Quaternion.Concatenate(foreWorld, Quaternion.Inverse(upper))));
+    }
+
+    // The frame whose X is the hinge and whose -Y runs down the bone
+    private static Quaternion Frame(Vector3 hinge, Vector3 bone)
+    {
+        var z = Vector3.Cross(hinge, -bone);
+        return LimbFrames.FrameOf(new Matrix4x4(
+            hinge.X, hinge.Y, hinge.Z, 0f,
+            -bone.X, -bone.Y, -bone.Z, 0f,
+            z.X, z.Y, z.Z, 0f,
+            0f, 0f, 0f, 1f));
     }
 }

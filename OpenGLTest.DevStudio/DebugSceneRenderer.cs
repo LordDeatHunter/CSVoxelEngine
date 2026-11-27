@@ -16,8 +16,10 @@ using VoxelEngine.Graphics;
 using VoxelEngine.Items;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
+using VoxelEngine.Player.Posing;
 using VoxelEngine.Rendering;
 using VoxelEngine.Rendering.Overlays;
+using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.WorldGen.Trees.Shape;
 
@@ -48,6 +50,8 @@ public sealed class DebugSceneRenderer : IDisposable
     private readonly uint _paletteTex;
     private uint _dummyColor;
     private uint _dummyShadow;
+    private uint _whiteTex;
+    private Mesh? _stringRod;
     private readonly float _lavaLayer;
     private readonly Dictionary<string, Mesh> _playerMeshes;
     private readonly BlockCubeCache _blockCubes;
@@ -365,7 +369,13 @@ public sealed class DebugSceneRenderer : IDisposable
             if (type.ThrowAligned)
                 model = HeldItemPose.Aimed(model, hand, player.ThrowAimWeight(offhand: false),
                     Vector3Utils.FromYawPitch(bodyYaw, bodyPitch), editor.ItemHeldScale * editor.Scale, editor.ItemGrip);
+            if (type.Bow is { } bow)
+                model = BowString.Held(model, bow, hand.Translation, Vector3Utils.FromYawPitch(bodyYaw, bodyPitch),
+                    offhand ? -1f : 1f, player.Bow.BodyWeight(), MathUtils.Clamp01(backOffset / PlayerModel.FirstPersonBodyBack),
+                    player.Bow.Tension(), player.Bow.Kick());
             Draw(mesh, model, viewProj);
+            if (type.Bow is { } strung)
+                DrawBowString(viewProj, eyePos, bodyYaw, bodyPitch, player, strung, model, offhand, backOffset);
             return;
         }
 
@@ -375,6 +385,27 @@ public sealed class DebugSceneRenderer : IDisposable
             : RenderManager.PoseHeldItem(hand, Matrix4x4.Identity,
                 editor.BlockHeldScale * HeldItemPose.BlockSizeFactor(block), editor.BlockGrip);
         Draw(cube, blockModel, viewProj);
+    }
+
+    // The held bow's string and, while it is drawn, the nocked arrow, as the game's player pass draws them
+    private void DrawBowString(Matrix4x4 viewProj, Vector3 eyePos, float bodyYaw, float bodyPitch, PlayerModel player,
+        BowProfile bow, in Matrix4x4 sprite, bool offhand, float backOffset)
+    {
+        var drawHand = offhand ? player.GetHandAnchorMatrix(eyePos, bodyYaw, backOffset, bodyPitch)
+            : player.GetOffhandAnchorMatrix(eyePos, bodyYaw, backOffset, bodyPitch);
+        var (top, nock, bottom) = BowString.Points(bow, sprite, drawHand.Translation, player.Bow.DrawWeight());
+        var thickness = BowString.Thickness(bow, sprite);
+        if (_whiteTex == 0) _whiteTex = TextureLoader.Upload(_gl, [255, 255, 255, 255], 1, 1, srgb: true);
+        _stringRod ??= Primitives.CreateCube(_gl, 1f, bow.StringColor);
+        BindArray(0, _whiteTex);
+        Draw(_stringRod, BowString.Segment(top, nock, thickness), viewProj);
+        Draw(_stringRod, BowString.Segment(nock, bottom, thickness), viewProj);
+
+        if (!player.BowCharge.HasValue || ItemRegistry.TryGet(bow.AmmoId) is not { } ammo
+            || !_itemMeshes.TryGetShape(ammo.Id, out var mesh, out var texture, 0)) return;
+        BindArray(0, texture);
+        Draw(mesh, BowString.NockedArrow(nock, BowString.ArrowRest(bow, sprite),
+            Vector3Utils.FromYawPitch(bodyYaw, bodyPitch), HeldItemPose.HeldItemScale * ammo.DisplayScale), viewProj);
     }
 
     private void DrawPart(string part, in Matrix4x4 viewProj, Vector3 eyePos, float yaw, float pitch,
@@ -495,6 +526,8 @@ public sealed class DebugSceneRenderer : IDisposable
         _itemMeshes.Dispose();
         _blockCubes.Dispose();
         _sliceTrail.Dispose();
+        _stringRod?.Dispose();
+        if (_whiteTex != 0) _gl.DeleteTexture(_whiteTex);
         foreach (var mesh in _playerMeshes.Values) mesh.Dispose();
         foreach (var preview in _entityPreviews.Values)
         {

@@ -50,8 +50,9 @@ public static class HeldItemPose
             held = Turned(held, Pose(hand, type.DisplayMatrix(swing + guard), HeldItemScale, HeldItemGrip), hand,
                 HeldItemGrip, GuardGrip(player, offhand, HeldItemGrip));
         if (type.Bow is { } bow)
-            held = BowString.FirstPersonDrawn(held, bow, eye, Vector3Utils.FromYawPitch(yawDeg, pitchDeg),
-                BowString.FirstPersonWeight(backOffset, player.Bow.BodyWeight()));
+            held = BowString.Held(held, bow, hand.Translation, Vector3Utils.FromYawPitch(yawDeg, pitchDeg),
+                offhand ? -1f : 1f, player.Bow.BodyWeight(), MathUtils.Clamp01(backOffset / PlayerModel.FirstPersonBodyBack),
+                player.Bow.Tension(), player.Bow.Kick());
         if (!type.ThrowAligned) return held;
 
         var aim = Vector3Utils.FromYawPitch(yawDeg, pitchDeg);

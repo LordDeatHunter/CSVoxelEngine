@@ -120,12 +120,14 @@ public sealed class ItemDefinition
     }
 
     /// <summary>A bow's string: <c>top</c> and <c>bottom</c>, the limb tips it runs between as <c>[x, y]</c> texels of the
-    /// sprite from its top-left (required), <c>thickness</c> in texels (default 1) and <c>color</c>, three integers in
-    /// 0..255 (default a pale cord).</summary>
+    /// sprite from its top-left (required), <c>grip</c>, the texel the bow hand holds (default a third of the chord off
+    /// the middle of the string), <c>thickness</c> in texels (default 1) and <c>color</c>, three integers in 0..255
+    /// (default a pale cord).</summary>
     public sealed class BowStringDefinition
     {
         public float[]? Top { get; set; }
         public float[]? Bottom { get; set; }
+        public float[]? Grip { get; set; }
         public float? Thickness { get; set; }
         public int[]? Color { get; set; }
     }

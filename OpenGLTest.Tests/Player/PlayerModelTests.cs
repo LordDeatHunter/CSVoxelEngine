@@ -1040,8 +1040,36 @@ public sealed class PlayerModelTests
             Vector3.Transform(Vector3.Zero, m.GetPartMatrix("Head", eye, -90f, 0f)));
         Assert.True(ToHead(half) < ToHead(rest));
         Assert.True(ToHead(full) < ToHead(half));
-        Assert.True(MathF.Abs(full.Bow.TorsoTwist()) > MathF.Abs(half.Bow.TorsoTwist()));
-        Assert.Equal(0f, rest.Bow.TorsoTwist(), 3);
+        Assert.True(MathF.Abs(full.Bow.TorsoTwist(0f)) > MathF.Abs(half.Bow.TorsoTwist(0f)));
+        Assert.Equal(0f, rest.Bow.TorsoTwist(0f), 3);
+    }
+
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(35f)]
+    [InlineData(-50f)]
+    public void AtFullDrawTheBowHandIsStraightDownTheAimFromTheStringHand(float pitch)
+    {
+        var player = Archer(1f, out var eye);
+        var bowHand = Vector3.Transform(new Vector3(0f, player.HandDepth(), 0f), player.GetPartMatrix("ForearmR", eye, -90f, pitch));
+        var stringHand = Vector3.Transform(new Vector3(0f, player.HandDepth(), 0f), player.GetPartMatrix("ForearmL", eye, -90f, pitch));
+        var arrow = bowHand - stringHand;
+        // The arrow lies along the look, and is drawn a good way back
+        Assert.True(arrow.Length() > 0.5f);
+        Assert.True(Vector3.Dot(Vector3.Normalize(arrow), Vector3Utils.FromYawPitch(-90f, pitch)) > 0.98f);
+    }
+
+    [Fact]
+    public void AReleasedStringHandSlipsBackBeforeTheArmsComeDown()
+    {
+        var player = Archer(1f, out _);
+        var drawn = player.Bow.Pull();
+        player.CancelUseCharge();
+        player.Update(BowPose.ReleaseSeconds * 0.3f, 0f);
+        Assert.True(player.Bow.Pull() > drawn);
+        Assert.True(player.Bow.BodyWeight() > 0.9f);
+        Assert.True(player.Bow.Kick() > 0.5f);
+        Assert.Equal(0f, player.Bow.Tension(), 3);
     }
 
     [Fact]
