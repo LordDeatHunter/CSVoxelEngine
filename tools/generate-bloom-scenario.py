@@ -19,7 +19,7 @@ for x in range(-7, 8):
     for z in range(-16, -1):
         sb(x, Y, z, FLOOR.get((x, z), "obsidian"))
 # row 1 (z -4): lights
-for x, b in [(-5, "torch"), (-3, "lamp"), (-1, "blue_lamp"), (1, "eternal_lantern"), (3, "torch"), (5, "volcanic_chest")]:
+for x, b in [(-5, "torch"), (-3, "lamp"), (-1, "blue_lamp"), (1, "lantern"), (3, "torch"), (5, "volcanic_chest")]:
     sb(x, Y + 1, -4, b)
 # row 2 (z -7): glowing plants and crystals
 for x, b in [(-5, "glow_mushroom"), (-3, "glow_fern"), (-1, "ember_bloom"), (1, "ember_crystal"), (3, "crystal_block"), (5, "fungal_glow")]:

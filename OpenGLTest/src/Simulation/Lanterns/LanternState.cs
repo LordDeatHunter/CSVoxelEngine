@@ -33,6 +33,10 @@ public sealed class LanternState
     public float Fraction => Endless ? 1f : Capacity > 0 ? Math.Clamp(Remaining / Capacity, 0f, 1f) : 0f;
     public static bool IsLantern(ushort id) => BlockType.ById[id]?.Lantern == true;
     public static bool Accepts(ushort id) => ContentRegistry.IsInTag("lantern_fuel", id);
+
+    /// <summary>Whether a lantern's storage may hold <paramref name="id"/>: a fuel a player deposits, or an endless fuel
+    /// only the world stocks (the fragile everfuel, <see cref="FragileFuel"/>), which a save or the wire carries too.</summary>
+    public static bool Holds(ushort id) => Accepts(id) || ContentRegistry.IsInTag("lantern_endless_fuel", id);
     public static LanternState? Of(ItemStack? stack) => stack?.Get<LanternComponent>().State;
     public static LanternState? Held(Inventory inventory) => Of(inventory.GetToolStack(inventory.SelectedToolInstance));
     public static LanternState? OffhandHeld(Inventory inventory) => Of(inventory.GetToolStack(inventory.OffhandToolInstance));

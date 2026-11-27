@@ -11,7 +11,7 @@
     "f": "oak_fence",
     "h": "cobblestone_slab",
     "w": "cobblestone_wall",
-    "L": "eternal_lantern",
+    "L": "lantern",
     "S": "tower_pile_spot",
     "E": { "block": "tower_chest", "facing": "east" },
     "W": { "block": "tower_chest", "facing": "west" }

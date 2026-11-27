@@ -15,12 +15,11 @@ public sealed class TowerLockBlockTests
     private static BlockType Door => ContentRegistry.RequireBlock("tower_door");
     private static BlockType Pile => ContentRegistry.RequireBlock("tower_pile_spot");
     private static BlockType Altar => ContentRegistry.RequireBlock("tower_altar");
-    private static BlockType EternalLantern => ContentRegistry.RequireBlock("eternal_lantern");
 
     [Fact]
     public void TheLockBlocksAreUnbreakableWorldgenOnlyBlocks()
     {
-        foreach (var type in new[] { Door, Pile, Altar, EternalLantern })
+        foreach (var type in new[] { Door, Pile, Altar })
         {
             Assert.True(BlockType.IsUnbreakable(type.Id), type.Name);
             Assert.False(type.HasItem, type.Name);
@@ -29,17 +28,9 @@ public sealed class TowerLockBlockTests
     }
 
     [Fact]
-    public void TheEternalLanternGlowsWithoutFuelAndIsNotTheFuelledLantern()
-    {
-        Assert.True(BlockType.Emission[EternalLantern.Id] > 0);
-        Assert.False(EternalLantern.Lantern);
-        Assert.False(BlockType.IsSolid(EternalLantern.Id));
-    }
-
-    [Fact]
     public void NoRecipeOrLootTableHandsOutALockBlock()
     {
-        foreach (var type in new[] { Door, Pile, Altar, EternalLantern })
+        foreach (var type in new[] { Door, Pile, Altar })
         {
             Assert.DoesNotContain(ContentRegistry.Recipes, r => r.ResultId == type.Id);
             foreach (var table in ContentRegistry.LootTables.Values)

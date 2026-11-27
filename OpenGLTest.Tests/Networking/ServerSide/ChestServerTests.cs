@@ -374,6 +374,8 @@ public sealed class ChestServerTests : IDisposable
         var (lx, ly, lz) = VoxelCoords.LocalOf(cell.Item1, cell.Item2, cell.Item3);
         chunks.ChunkAt(cell.Item1, cell.Item2, cell.Item3)!.SetBlockRaw(lx, ly, lz,
             ContentRegistry.RequireBlock("lantern").Id, 1);
+        // A raw-written lantern is a generated one, stocked with fragile everfuel: empty it so the players fuel it by hand
+        FragileFuel.Strip(LanternState.Of(_world.Lanterns.Open(chunks, cell))!.Storage);
         var coal = ContentRegistry.RequireItem("coal").Id;
         foreach (var client in new[] { a, b })
         {
@@ -570,6 +572,36 @@ public sealed class ChestServerTests : IDisposable
 
         Assert.Equal(6, _world.Drops.Count(d => d.BlockId == Flint));
         Assert.Null(PlayerOf(a).OpenChest);
+    }
+
+    [Fact]
+    public void AGeneratedLanternIsStockedOnTheServerAndEveryClientMirrorsItLit()
+    {
+        var a = Connect("Alice");
+        var cell = PlaceChest(a);
+        var (lx, ly, lz) = VoxelCoords.LocalOf(cell.Item1, cell.Item2, cell.Item3);
+        _world.GetChunkManager().ChunkAt(cell.Item1, cell.Item2, cell.Item3)!.SetBlockRaw(lx, ly, lz,
+            ContentRegistry.RequireBlock("lantern").Id, 1);
+        TickUntil(() => _world.Lanterns.Peek(cell) != null, "the server never stocked the generated lantern");
+        TickUntil(() => _inboxes[a].Stations is { } s && AClientMirrorsItLit(s, cell), "the client never saw the lantern lit");
+    }
+
+    // Whether a client that applies this station snapshot holds a burning lantern at the cell
+    private static bool AClientMirrorsItLit(byte[] stations, (int X, int Y, int Z) cell)
+    {
+        var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        try
+        {
+            mirror.GetChunkManager().Headless = true;
+            using var reader = new PacketReader(stations);
+            Assert.Equal(NetMessage.StationState, reader.Message);
+            mirror.ClientMirror.ApplyNetworkStations(reader);
+            return LanternState.Of(mirror.Lanterns.Peek(cell)) is { HasFuel: true, Endless: true };
+        }
+        finally
+        {
+            mirror.SaveAndDispose();
+        }
     }
 
     // Whether a client that applies this station snapshot shows the chest at the cell open

@@ -86,7 +86,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   milling round it (MobDirector owns it, pitching the fire through BlockPlacer)
       Lanterns/                # per-instance fuel/storage (LanternState, LanternComponent), target/precedence/access
                                #   (LanternTarget, LanternAccess, LanternInteraction), placed ownership/ticking
-                               #   (LanternManager) and versioned persistence (LanternData, LanternCodec)
+                               #   (LanternManager, which also stocks generated lanterns), versioned persistence
+                               #   (LanternData, LanternCodec), and FragileFuel (the fuel that vanishes when moved)
       Crucibles/               # a crucible standing on the ground: StandingCrucibleManager (the vessel's own stack per cell,
                                #   pick-up, stale sweep, save, snapshot), StandingCrucibleData (its save and wire shape),
                                #   CrucibleCharge (the pieces a pending charge stands for: the kiln's drawn pile, and the

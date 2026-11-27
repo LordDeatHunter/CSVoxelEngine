@@ -290,7 +290,8 @@ It is stored as an instance in the Tools pool (it carries its own fuel) but list
 property and no storage, save or wire code. It is non-solid and has no unconditional block emission: only a fuelled held or loaded placed lantern contributes
 to the existing warm dynamic point lights. The model crops a cage, lid and chain from one opaque tile; its held
 transform keeps it upright below the raised hand. `HangingBlockTests`, `LanternTests` and
-`visual-examples/held-lanterns.json` cover support, progression and visuals (`VOXEL_TIME=1494`).
+`visual-examples/held-lanterns.json` cover support, progression and visuals (`VOXEL_TIME=1494`). A generated lantern
+(a structure's) comes stocked with a fragile everfuel: see "Fragile everfuel" in `player-systems.md`.
 
 The **fence** (`oak_fence`, three from four planks and two sticks) is the `pane` renderer with
 its dimensions as block data: the `pane` object (schema table) becomes the block's `PaneProfile`

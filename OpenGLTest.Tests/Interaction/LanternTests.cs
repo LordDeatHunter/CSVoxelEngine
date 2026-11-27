@@ -248,6 +248,54 @@ public sealed class LanternTests : IDisposable
         Assert.Equal(before - .5f, state.Remaining);
     }
 
+    private static ushort Fragile => ContentRegistry.RequireItem("fragile_everfuel").Id;
+
+    [Fact]
+    public void AGeneratedLanternBurnsOnFragileFuelThatVanishesInsteadOfLeavingIt()
+    {
+        var cell = (4, _test.Top + 1, 4);
+        _test.Set(cell.Item1, cell.Item2, cell.Item3, Lantern, 1);
+        World.Lanterns.StockUnclaimed(_test.Manager);
+        var state = LanternState.Of(World.Lanterns.Peek(cell))!;
+        Assert.True(state.HasFuel && state.Endless);
+        Assert.Equal(1, state.Storage.CountOf(Fragile));
+
+        // Taking it out deletes it: nothing reaches the inventory and the lantern goes dark
+        state.Move(Inventory, ChestMove.LootAll());
+        Assert.Equal(0, Inventory.CountFor(Fragile));
+        Assert.Equal(0, state.Storage.CountOf(Fragile));
+        Assert.False(state.HasFuel);
+
+        // The emptied lantern is never stocked again
+        World.Lanterns.StockUnclaimed(_test.Manager);
+        Assert.False(LanternState.Of(World.Lanterns.Peek(cell))!.HasFuel);
+    }
+
+    [Fact]
+    public void AGeneratedLanternLeavesItsFragileFuelBehindWhenItIsTaken()
+    {
+        var cell = (4, _test.Top + 1, 4);
+        _test.Set(cell.Item1, cell.Item2, cell.Item3, Lantern, 1);
+        // Opening an unswept generated lantern stocks it too
+        Assert.Equal(1, LanternState.Of(World.Lanterns.Open(_test.Manager, cell))!.Storage.CountOf(Fragile));
+        var taken = World.Lanterns.Take(cell)!;
+        Assert.Equal(0, LanternState.Of(taken)!.Storage.CountOf(Fragile));
+        Assert.False(LanternState.Of(taken)!.HasFuel);
+    }
+
+    [Fact]
+    public void APlayersLanternIsNeverStockedAndNoRecipeOrLootHandsOutFragileFuel()
+    {
+        AcquireLantern();
+        Assert.True(World.TryPlaceSelectedBlockAt(_test.Player.Context, new Vector3(4, _test.Top, 4), Vector3.UnitY));
+        World.Lanterns.StockUnclaimed(_test.Manager);
+        Assert.False(LanternState.Of(World.Lanterns.Peek((4, _test.Top + 1, 4)))!.HasFuel);
+
+        Assert.DoesNotContain(ContentRegistry.Recipes, r => r.ResultId == Fragile);
+        foreach (var table in ContentRegistry.LootTables.Values)
+            Assert.DoesNotContain(table.AllEntries(), e => !e.IsEmpty && e.Nested == null && e.Item == Fragile);
+    }
+
     [Fact]
     public void OnlySelectedAndPlacedLanternsBurnAndCopiesDoNotAlias()
     {

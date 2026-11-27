@@ -28,7 +28,7 @@ public static class LanternCodec
             foreach (var slot in data.Storage.Slots)
                 if (slot == null || slot.Slot is not { } index || index < 0 || index >= LanternConfig.Slots
                     || !occupied.Add(index) || slot.Count is not (> 0 and <= ChestConfig.MaxStack) || slot.Instance != null
-                    || !SaveNames.TryResolve(slot.Name, out var id) || !LanternState.Accepts(id))
+                    || !SaveNames.TryResolve(slot.Name, out var id) || !LanternState.Holds(id))
                     throw new InvalidDataException("Invalid lantern storage entry");
         var dropped = new List<string>();
         var storage = ChestSaveCodec.Import(data.Storage, dropped)!;
@@ -36,7 +36,7 @@ public static class LanternCodec
         for (var i = 0; i < storage.SlotCount; i++)
         {
             var slot = storage[i];
-            if (!slot.IsEmpty && (!LanternState.Accepts(slot.Id) || slot.Instance != null))
+            if (!slot.IsEmpty && (!LanternState.Holds(slot.Id) || slot.Instance != null))
                 throw new InvalidDataException("Invalid lantern fuel item");
             state.Storage.Set(i, slot);
         }

@@ -1,0 +1,7 @@
+{
+  // The never-ending fuel a generated structure's lanterns come stocked with (LanternManager.StockUnclaimed). It burns
+  // like the eternal everfuel, but it is gone the moment it leaves its lantern (tags/vanishes_when_moved.json): taken
+  // out, or the lantern lifted, broken or swept away. No recipe or loot makes it, so a survival player never owns one.
+  "name": "Fragile Everfuel",
+  "texture": "assets/textures/items/coal.png"
+}

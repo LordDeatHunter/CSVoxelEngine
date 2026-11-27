@@ -379,18 +379,30 @@ are preserved, including on the authoritative server. That pickup takes preceden
 lantern anywhere; an ordinary click in air opens it, and a click at another block keeps that block's usual
 interaction/placement precedence. The shared chest card draws the list; inventory rows deposit one unit (all with
 Shift), rows on the card withdraw. While this card is open even creative players browse their owned inventory;
-grant Everfuel in the ordinary creative catalog first. `lantern_fuel` admits coal, slimeballs and Everfuel;
-`lantern_quarter_fuel` selects the quarter duration, `lantern_endless_fuel` the non-consuming override.
+grant Eternal Everfuel (`items/everfuel.json`) in the ordinary creative catalog first. `lantern_fuel` admits coal,
+slimeballs and Eternal Everfuel; `lantern_quarter_fuel` selects the quarter duration, `lantern_endless_fuel` the
+non-consuming override (the eternal and the fragile everfuel; `LanternState.Holds` lets a save or the wire carry both).
+
+**Fragile everfuel.** A lantern cell with no `LanternManager` entry was generated (a structure's lantern: the waystone
+pavilion's, the battle tower's floors and stairwell doorways). The authoritative world stocks it with one
+`fragile_everfuel` (`FragileFuel.Stocked`) the first time it opens it or a sweep finds it (`LanternManager.StockUnclaimed`,
+every `LanternConfig.StockSweepSeconds` over the newly loaded chunks, skipping any whose palette holds no lantern); a
+player's placed lantern always has its entry, so it is never stocked, and an emptied one keeps its (empty) entry, so it
+is never stocked again. The fuel burns like Eternal Everfuel but is in the `vanishes_when_moved` tag: a withdraw deletes
+it instead of moving it (`ChestTransfer.Withdraw`, so any container), and `LanternManager.Take` (the lantern lifted,
+broken, blasted or swept away) strips it (`FragileFuel.Strip`). No recipe or loot makes it, and the deposit rule
+(`lantern_fuel`) refuses it, so a survival player never owns one. The stocked entry rides the station snapshot like any
+placed lantern, so a client draws it lit. `LanternTests`, `ChestServerTests`.
 
 A lantern spends a stored lump only when its current burn is exhausted. Existing coal `fuel.burnSeconds` is reused
 (60 seconds in current data), so slime lasts 15 seconds; `LanternConfig.SlimeDurationShare` owns the ratio.
-Everfuel freezes the current burn and consumes neither stored fuel nor itself. Only the selected held lantern of a
+An endless fuel freezes the current burn and consumes neither stored fuel nor itself. Only the selected held lantern of a
 living player and loaded placed lanterns advance; unselected, chest-stored, dropped and unloaded lanterns pause,
 including across restarts. Hotbar moves preserve the same instance and fuel; moving it out of the selected slot
 closes its held fuel session, and clearing its new slot leaves the instance in the Tools pool. Placement transfers
 the instance even in creative, so it never duplicates its contents.
 The tooltip and the held/placed storage card above Search fuel read the same current burn fraction (empty at zero,
-full with Everfuel); stored reserves remain in the list. `lantern-followup.json` covers these card states and ground pickup.
+full with an everfuel); stored reserves remain in the list. `lantern-followup.json` covers these card states and ground pickup.
 Held emissive blocks such as torches and active lanterns use `AmbientEffects.LightCells`, separate from flame
 particle emitters. Each is a `FireLight`: a held block takes its own `light.color` and `light.emission` (relative to a
 torch's 14), lanterns and fires the warm default. Remote held id and light status come from the server's own inventory.

@@ -50,6 +50,13 @@ public static class ChestTransfer
         var slot = chest[slotIndex];
         if (slot.IsEmpty) return 0;
 
+        // A vanishing item (the fragile everfuel) is deleted rather than taken
+        if (Lanterns.FragileFuel.Vanishes(slot.Id))
+        {
+            chest.Set(slotIndex, ChestSlot.Empty);
+            return 0;
+        }
+
         if (slot.Instance != null)
         {
             if (!inventory.AddInstance(slot.Instance)) return 0;

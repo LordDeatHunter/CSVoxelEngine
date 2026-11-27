@@ -238,7 +238,7 @@
     {"op": "setblock", "pos": [-5, 101, -4], "block": "torch"},
     {"op": "setblock", "pos": [-3, 101, -4], "block": "lamp"},
     {"op": "setblock", "pos": [-1, 101, -4], "block": "blue_lamp"},
-    {"op": "setblock", "pos": [1, 101, -4], "block": "eternal_lantern"},
+    {"op": "setblock", "pos": [1, 101, -4], "block": "lantern"},
     {"op": "setblock", "pos": [3, 101, -4], "block": "torch"},
     {"op": "setblock", "pos": [5, 101, -4], "block": "volcanic_chest"},
     {"op": "setblock", "pos": [-5, 101, -7], "block": "glow_mushroom"},

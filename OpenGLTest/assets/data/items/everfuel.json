@@ -1,4 +1,5 @@
 {
-  "name": "Everfuel",
+  // A creative-only lantern fuel that never burns down (tags/lantern_endless_fuel.json); no recipe or loot makes it.
+  "name": "Eternal Everfuel",
   "texture": "assets/textures/items/coal.png"
 }

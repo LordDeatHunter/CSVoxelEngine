@@ -24,7 +24,7 @@ public sealed record TowerPalette(ushort Brick, ushort Step)
         DoorBlock = ContentRegistry.RequireBlock("tower_door").Id;
         PileSpotBlock = ContentRegistry.RequireBlock("tower_pile_spot").Id;
         ChestBlock = ContentRegistry.RequireBlock("tower_chest").Id;
-        EternalLanternBlock = ContentRegistry.RequireBlock("eternal_lantern").Id;
+        LanternBlock = ContentRegistry.RequireBlock("lantern").Id;
         AltarBlock = ContentRegistry.RequireBlock("tower_altar").Id;
         ForcefieldBlock = ContentRegistry.RequireBlock("tower_forcefield").Id;
         Plain = new TowerPalette(DefaultBrick, step);
@@ -71,10 +71,11 @@ public sealed record TowerPalette(ushort Brick, ushort Step)
     internal static ushort ForcefieldBlock { get; }
 
     /// <summary>
-    /// The fuel-free, unbreakable lantern hung in each floor's stairwell doorway and placed by the floor templates, the same
-    /// in every palette; the tower's collapse removes it with the rest.
+    /// The lantern hung in each floor's stairwell doorway and placed by the floor templates, the same in every palette: an
+    /// ordinary lantern the world stocks with a fragile everfuel (<c>LanternManager</c>), so it burns until a player takes
+    /// it; the tower's collapse removes it with the rest.
     /// </summary>
-    internal static ushort EternalLanternBlock { get; }
+    internal static ushort LanternBlock { get; }
 
     /// <summary>Every palette, once each.</summary>
     internal static IReadOnlyList<TowerPalette> All { get; }

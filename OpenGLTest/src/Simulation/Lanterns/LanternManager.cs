@@ -10,20 +10,65 @@ using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Simulation.Lanterns;
 
-/// <summary>Authoritative placed lantern ownership, access, ticking and persistence. Unloaded lanterns pause.</summary>
+/// <summary>Authoritative placed lantern ownership, access, ticking and persistence. Unloaded lanterns pause. A lantern
+/// cell with no entry was generated (a structure's lantern, never touched): it is stocked with one fragile everfuel
+/// (<see cref="FragileFuel"/>) the first time it is opened or a periodic sweep of the loaded chunks finds it
+/// (<see cref="StockUnclaimed"/>), and that fuel vanishes whenever it would leave the lantern.</summary>
 public sealed class LanternManager
 {
     private readonly Dictionary<(int X, int Y, int Z), ItemStack> _placed = new();
     private readonly List<(int X, int Y, int Z)> _stale = [];
+    // The live chunks the stocking sweep has already looked through; a chunk loaded again is a new object, swept anew
+    private HashSet<Chunk> _swept = [];
+    private HashSet<Chunk> _sweepScratch = [];
+    private float _sweepIn;
     public ItemStack? Peek((int X, int Y, int Z) cell) => _placed.GetValueOrDefault(cell);
 
     public ItemStack? Open(ChunkManager chunks, (int X, int Y, int Z) cell)
     {
         if (!chunks.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out _) || !LanternState.IsLantern(id)) return null;
-        if (_placed.TryGetValue(cell, out var stack)) return stack;
-        stack = new ItemStack(0, id);
+        return _placed.TryGetValue(cell, out var stack) ? stack : Stock(cell, id);
+    }
+
+    // A generated lantern's first entry: lit by one fragile everfuel
+    private ItemStack Stock((int X, int Y, int Z) cell, ushort id)
+    {
+        var stack = new ItemStack(0, id);
+        stack.Set(new LanternComponent(FragileFuel.Stocked()));
         _placed.Add(cell, stack);
         return stack;
+    }
+
+    /// <summary>
+    /// Stocks every lantern of the loaded chunks that has no entry yet (a generated one, see the class summary), once per
+    /// chunk load; a chunk whose palette holds no lantern is skipped without reading its cells. Authoritative only.
+    /// </summary>
+    internal void StockUnclaimed(ChunkManager chunks)
+    {
+        _sweepScratch.Clear();
+        foreach (var chunk in chunks.Chunks.Values)
+        {
+            if (!chunk.IsBlockDataReady) continue;
+            _sweepScratch.Add(chunk);
+            if (_swept.Contains(chunk) || !HoldsLantern(chunk)) continue;
+            int x0 = (int)chunk.Position.X * Chunk.Size, y0 = chunk.LowerBoundY, z0 = (int)chunk.Position.Z * Chunk.Size;
+            for (var x = 0; x < Chunk.Size; x++)
+            for (var y = 0; y < Chunk.Size; y++)
+            for (var z = 0; z < Chunk.Size; z++)
+            {
+                var id = chunk.Storage.Get(Chunk.Idx(x, y, z));
+                var cell = (x0 + x, y0 + y, z0 + z);
+                if (LanternState.IsLantern(id) && !_placed.ContainsKey(cell)) Stock(cell, id);
+            }
+        }
+        (_swept, _sweepScratch) = (_sweepScratch, _swept);
+    }
+
+    private static bool HoldsLantern(Chunk chunk)
+    {
+        foreach (var id in chunk.Storage.IdSpan)
+            if (LanternState.IsLantern(id)) return true;
+        return false;
     }
 
     public LanternState? Resolve(PlayerContext player, ChunkManager chunks, int instance, (int X, int Y, int Z) cell)
@@ -47,7 +92,14 @@ public sealed class LanternManager
         inventory.RemoveTool(stack.InstanceId);
     }
 
-    public ItemStack? Take((int X, int Y, int Z) cell) => _placed.Remove(cell, out var stack) ? stack : null;
+    /// <summary>Removes the lantern at <paramref name="cell"/> from the world's care (lifted, broken or gone) and returns it,
+    /// its fragile fuel deleted (<see cref="FragileFuel.Strip"/>): that fuel never leaves its lantern's cell.</summary>
+    public ItemStack? Take((int X, int Y, int Z) cell)
+    {
+        if (!_placed.Remove(cell, out var stack)) return null;
+        if (LanternState.Of(stack) is { } state) FragileFuel.Strip(state.Storage);
+        return stack;
+    }
 
     internal void UpdateHeld(float seconds, World world, bool serverMode)
     {
@@ -77,6 +129,12 @@ public sealed class LanternManager
 
     public void Update(float seconds, ChunkManager chunks, DropManager drops)
     {
+        if ((_sweepIn -= seconds) <= 0f)
+        {
+            _sweepIn = LanternConfig.StockSweepSeconds;
+            StockUnclaimed(chunks);
+        }
+
         _stale.Clear();
         foreach (var (cell, stack) in _placed)
         {
