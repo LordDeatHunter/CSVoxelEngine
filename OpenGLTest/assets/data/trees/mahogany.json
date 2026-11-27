@@ -1,0 +1,40 @@
+{
+  // The jungle's canopy tree (Dynamic): the umbrella growth's long bare trunk, split high up into
+  // limbs that carry a broad, dense crown, on buttress fins and roots. Its horizontal reach is the
+  // energy left above lowestBranchHeight plus the leaf radius (TreeRasterizer.ReachOf), so the tall
+  // trunk costs no batch-cell width. Placeholder art (USER_TODO.md). The jungle_tree keeps the
+  // Legacy jungle.
+  "wood": "block/mahogany_log",
+  "leaves": "block/mahogany_leaves",
+  "growth": {
+    "logic": "umbrella",
+    "signalEnergy": 37,
+    "upProbability": 2,
+    "lowestBranchHeight": 22,
+    "maturitySteps": [115, 145]
+  },
+  "thickness": {
+    "tipPx": 1,
+    "pipeExponent": 1.5,
+    "maxPx": 24,
+    "girthProfile": [[0, 2.8], [0.5, 1.6], [1, 1.0]],
+    "trunkShape": "circle",
+    "rim": "block"
+  },
+  "leafCluster": { "shape": "blob", "radius": 3, "hydration": 5, "tipMaxPx": 3, "minRadius": 1, "fullRadiusPx": 14 },
+  "vines": { "block": "block/jungle_vine", "chance": 0.1, "maxLength": 7 },
+  "features": [ { "type": "buttress" }, { "type": "roots", "depth": 4 } ],
+  "lod": { "crownHeight": [28, 32], "crownRadius": 10, "profile": "dome" },
+  "worldgen": {
+    "profiles": ["Dynamic"],
+    "biomes": ["jungle"],
+    "density": 0.13,
+    "dynamicWeight": 1,
+    "spacing": 2,
+    "maxSlope": 3,
+    "minSoil": 2,
+    "minGround": 1,
+    "maxGround": 90,
+    "openness": 0
+  }
+}

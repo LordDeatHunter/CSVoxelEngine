@@ -1,23 +1,27 @@
 {
   // The jungle: run with VOXEL_SCRIPT=visual-examples/jungle.json VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/jungle/.
-  // The first jungle with room around it for the default seed sits near (432, 816): an aerial shot of the canopy and
-  // the forest border, the floor under the trees with mud, then a corpse bloom and a giant centipede spawned ahead.
+  // Seed 1337 grows a natural emergent giant at (4004, 811) on ground y 32 (DynamicJungleGiantSoloTests): an aerial
+  // shot of the mahogany canopy with the giant over it, a canopy-level view, the floor under the trees with mud,
+  // ferns, bushes and hanging vines, a look up the trunks, then a corpse bloom and a giant centipede spawned ahead.
   "steps": [
-    { "op": "teleport", "pos": [432.5, 60.5, 700.5], "yaw": 90, "pitch": -30 },
+    { "op": "teleport", "pos": [3940.5, 120.5, 811.5], "yaw": 0, "pitch": -28 },
     { "op": "creative" },
     { "op": "fly" },
     { "op": "wait", "seconds": 20 },
     { "op": "screenshot", "name": "aerial", "hideHud": true },
-    { "op": "teleport", "pos": [432.5, 30.5, 800.5], "yaw": 90, "pitch": -20 },
+    { "op": "teleport", "pos": [3975.5, 70.5, 811.5], "yaw": 0, "pitch": -6 },
     { "op": "wait", "seconds": 6 },
     { "op": "screenshot", "name": "canopy", "hideHud": true },
-    { "op": "teleport", "pos": [432.5, 14.5, 816.5], "yaw": 90, "pitch": -8 },
+    { "op": "teleport", "pos": [3992.5, 36.5, 811.5], "yaw": 0, "pitch": -4 },
     { "op": "wait", "seconds": 4 },
     { "op": "screenshot", "name": "floor", "hideHud": true },
-    { "op": "spawn", "entity": "corpse_bloom", "pos": [437.5, 816.5] },
-    { "op": "spawn", "entity": "centipede", "pos": [441.5, 818.5] },
+    { "op": "look", "yaw": 0, "pitch": 50 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "up", "hideHud": true },
+    { "op": "spawn", "entity": "corpse_bloom", "pos": [3997.5, 806.5] },
+    { "op": "spawn", "entity": "centipede", "pos": [3998.5, 815.5] },
     { "op": "look", "yaw": 0, "pitch": -8 },
     { "op": "wait", "seconds": 3 },
     { "op": "screenshot", "name": "mobs", "hideHud": true }
   ]
-}
+}

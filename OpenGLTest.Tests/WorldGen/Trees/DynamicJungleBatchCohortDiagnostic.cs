@@ -33,7 +33,7 @@ public sealed class DynamicJungleBatchCohortDiagnostic
         {
             TestContent.EnsureLoaded();
             var giant = TreeSpeciesRegistry.Require("jungle_giant");
-            var ordinary = TreeSpeciesRegistry.Require("jungle_tree");
+            var ordinary = TreeSpeciesRegistry.Require("mahogany");
             var ordinaryUp = TreeRasterizer.ReachOf(ordinary).Up;
             WorldSeed.Apply(1337, WorldGenProfile.Dynamic);
 

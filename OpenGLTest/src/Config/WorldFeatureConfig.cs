@@ -71,6 +71,11 @@ public static class WorldFeatureConfig
     // Dynamic ground cover is denser in wet regions; the Legacy endpoints stay unchanged.
     public const float DynamicGrassDensityDry = 0.22f;
     public const float DynamicGrassDensityWet = 0.68f;
+    // The Dynamic jungle floor skips the patch gate: this share of its columns grows cover
+    public const float DynamicJungleCoverDensity = 0.8f;
+    // JungleBushGenerator: the chance a jungle (or forest) eight-block cell's site grows a bush
+    public const float JungleBushChance = 0.65f;
+    public const float ForestBushChance = 0.06f;
     public const float ShrubPatchFrequency = 1f / 64f;
     public const float ShrubPatchThreshold = 0.2f;
     public const float ShrubDensity = 0.04f;

@@ -41,7 +41,7 @@ public sealed class DynamicJungleGiantWitnessTests
         {
             TestContent.EnsureLoaded();
             var giant = TreeSpeciesRegistry.Require("jungle_giant");
-            var ordinary = TreeSpeciesRegistry.Require("jungle_tree");
+            var ordinary = TreeSpeciesRegistry.Require("mahogany");
             WorldSeed.Apply(1337, WorldGenProfile.Dynamic);
             phase = "admission";
             directRootCalls++;

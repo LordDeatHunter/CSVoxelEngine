@@ -59,6 +59,9 @@ public static class FoliageGenerator
         var biome = TerrainGenerator.FloraBiomeAt(x, z);
         if (biome is not (Biome.Forest or Biome.Steppe or Biome.Savanna or Biome.Jungle)
             && (WorldSeed.Profile != WorldGenProfile.Dynamic || biome != Biome.Taiga)) return false;
+        // The Dynamic jungle floor is overgrown everywhere, not in patches
+        if (biome == Biome.Jungle && WorldSeed.Profile == WorldGenProfile.Dynamic)
+            return UnitHash(x, z, GrassDensitySalt) < WorldFeatureConfig.DynamicJungleCoverDensity;
         if (GrassPatchNoise.GetNoise(x, z) <= WorldFeatureConfig.GrassPatchThreshold) return false;
         // Denser where the climate is wetter (Climate's own wetness, the tint's input)
         TerrainGenerator.Climate(x, z, out _, out var wetness);

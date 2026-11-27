@@ -151,10 +151,15 @@ internal sealed class StampedTree
         {
             var c = cells[i];
             var key = (c.X, c.Y, c.Z);
-            // Wood is nodes then a wide trunk's shells; everything else is a leaf
+            // Wood is nodes then a wide trunk's shells; then the leaves, then any hanging vines,
+            // which stand in the world but are neither (they sit inside the leaves' bounds)
             if (c.Block == species.WoodId)
             {
                 wood[key] = (c.Block, c.State);
+                WriteCell(chunks, key, c.Block, c.State);
+            }
+            else if (c.Block == species.VineId)
+            {
                 WriteCell(chunks, key, c.Block, c.State);
             }
             else if (!wood.ContainsKey(key) && !leaves.ContainsKey(key))

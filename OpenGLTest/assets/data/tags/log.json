@@ -1,4 +1,4 @@
 {
   // Every whole log that splits into planks on a stump (wood.split), so a saw cuts it into planks too.
-  "items": ["block/baobab_log", "block/jungle_giant_log", "block/jungle_log", "block/oak_log", "block/palm_log", "block/sky_oak_log", "block/spruce_log", "block/stone_pine_log"]
+  "items": ["block/baobab_log", "block/jungle_giant_log", "block/jungle_log", "block/mahogany_log", "block/oak_log", "block/palm_log", "block/sky_oak_log", "block/spruce_log", "block/stone_pine_log"]
 }

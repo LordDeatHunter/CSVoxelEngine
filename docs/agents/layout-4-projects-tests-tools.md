@@ -313,6 +313,8 @@ tools/                                # asset generators: models, animation clip
   generate-flint-and-steel-sprite.py  # placeholder sprites of the flint and steel and its iron striker; USER_TODO.md
   generate-stone-pebble-art.py        # placeholder pebble sprites and cobbled tiles of each stone and the flint pile's tile,
                                       #   recolored by luminance rank from flint.png, cobblestone.png and stone.png; USER_TODO.md
+  generate-jungle-rework-art.py       # placeholder mahogany bark/leaves, jungle vine, overgrown stone and mossy cobblestone tiles,
+                                      #   recolored by luminance rank onto fixed ramps (moss patches hashed); USER_TODO.md
   generate-plant-textureless.py      # the bush and fern gray _textureless tiles: each colored twin's luminance cut at its quartiles
                                       #   onto a fixed four-gray ramp (the tinted plants' shading)
   generate-leather-sprites.py         # deterministic placeholder sprites of the leather works (salt, salted

@@ -48,12 +48,15 @@ origin (raw climate exactly 0) stays forest. `BiomeWeights` also returns a smoot
 share, exactly 0 elsewhere), which `LandHeightCore` multiplies into the hill scale by `JungleHillReduction` for a gently rolling
 lowland (an exact identity where the weight is 0, so no other biome moves). The jungle uses the grass-over-dirt fill and the
 grass-tuft gate; its floor is **mud** (`JungleMud`, seed offset 188, `JungleMudFrequency/Threshold`) in noise patches laid by
-`ColumnCache.GenerateColumn` over jungle columns only (the far LOD draws grass there). Its tree is the `jungle_tree` species (oak growth,
-a tall bare trunk and a broad crown, own `jungle_log`/`jungle_leaves`/`jungle_stump` blocks on placeholder art), and the dragonfly's
+`ColumnCache.GenerateColumn` over jungle columns only (the far LOD draws grass there). Under Dynamic its canopy is the `mahogany`
+(about 32 tall, spacing 2, `dynamicDensity` 0.13) with the emergent `jungle_giant` (about 45) over it, both hanging jungle vines
+(see "Trees"); Legacy keeps the old `jungle_tree`. The Dynamic floor skips the grass patch gate
+(`WorldFeatureConfig.DynamicJungleCoverDensity` of its columns grow cover, the jungle's `DynamicGroundCover` row leaning to
+tall ferns and bushes) and `JungleBushGenerator` plants a bush at `JungleBushChance` of its eight-block sites. The dragonfly's
 haunt widens to the whole jungle (`WildlifeSpawnRule.AnywhereBiomes`). The grass and foliage tint already read the climate's warm,
 wet corner, so the jungle needed no palette row of its own. Its animals are the corpse bloom and the giant centipede (jungle-only wildlife species, see "Corpse Bloom" and "Giant
 Centipede" in `entities.md`) beside the dragonfly; the centipede's physical body is `P-63`.
-Framed in `visual-examples/jungle.json` (canopy, mud floor, a bloom and a centipede; the first roomy jungle of the default seed is near (432, 816)).
+Framed in `visual-examples/jungle.json` (aerial canopy, canopy level, floor with vines, up the trunks, a bloom and a centipede; seed 1337 grows a natural giant at (4004, 811), ground y 32).
 
 **Charred** (`Biome.Charred = 8`, Dynamic only) is a volcanic province independent of the
 temperature/humidity sample. `TerrainNoise.VolcanicProvinceNoise` uses seed offset 199 and

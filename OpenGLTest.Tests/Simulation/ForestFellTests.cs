@@ -51,9 +51,11 @@ public sealed class ForestFellTests(ITestOutputHelper output)
             }
         }
 
-        tree.LoadAround(16);
         var (min, max) = (tree.Min, tree.Max);
-        StampedTree.Fill(chunks, (min.X - 16, RootY - 4, min.Z - 16), (max.X + 16, RootY - 1, max.Z + 16),
+        // The floor reaches past where the tallest tree's top lands, whichever way it falls
+        var margin = Math.Max(16, max.Y - RootY + 4);
+        tree.LoadAround(margin);
+        StampedTree.Fill(chunks, (min.X - margin, RootY - 4, min.Z - margin), (max.X + margin, RootY - 1, max.Z + margin),
             ContentRegistry.RequireBlock("stone").Id);
         return (tree, chunks);
     }

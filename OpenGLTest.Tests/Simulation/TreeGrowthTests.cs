@@ -411,7 +411,7 @@ public sealed class TreeGrowthTests
             var rootX = RootXOf(test++);
             var chunks = new ChunkManager(null!);
             var reach = TreeRasterizer.ReachOf(species);
-            StampedTree.LoadAround(chunks, [(rootX, RootY, RootZ)], 2 * reach.Horizontal);
+            StampedTree.LoadAround(chunks, [(rootX, RootY, RootZ), (rootX, RootY + reach.Up, RootZ)], 2 * reach.Horizontal);
             var root = new TreeGraph(rootX, RootY, RootZ, species.TipPx);
             StampedTree.WriteCell(chunks, (rootX, RootY, RootZ), species.WoodId, TreeRasterizer.WoodStateOf(in root[TreeGraph.Root]));
 
@@ -429,13 +429,18 @@ public sealed class TreeGrowthTests
     public void AGrownCrownGoesBackToTheFarLod()
     {
         var test = 400;
+        var grewAny = false;
         foreach (var species in LeafySpecies)
         {
             var rootX = RootXOf(test++);
             var tree = StampLoaded(species, rootX);
             var before = SnapshotReach(tree, rootX);
 
-            Grow(new TreeGrowthWriter(), tree, rootX, 120);
+            var grown = Grow(new TreeGrowthWriter(), tree, rootX, 120);
+            // A sample already grown out to its energy has nothing left to add, so nothing to check
+            if (grown.NodesAdded == 0)
+                continue;
+            grewAny = true;
 
             var after = SnapshotReach(tree, rootX);
             // Columns where a block appeared (a hydration raise alone remeshes nothing and touches no column)
@@ -443,7 +448,7 @@ public sealed class TreeGrowthTests
             var topLeaf = after.Where(kv => TreeGenerator.IsLeaf(kv.Value.Id))
                 .GroupBy(kv => (kv.Key.X, kv.Key.Z))
                 .ToDictionary(g => g.Key, g => g.MaxBy(kv => kv.Key.Y));
-            Assert.NotEmpty(written);
+            Assert.True(written.Count > 0, $"{species.Name}: the grow wrote nothing ({grown.Status}, {grown.NodesAdded} nodes)");
 
             var checkedColumns = 0;
             foreach (var column in written.Where(topLeaf.ContainsKey))
@@ -467,6 +472,7 @@ public sealed class TreeGrowthTests
             TreeGenerator.PoisonCanopy(first.X, first.Z, 0);
             Assert.False(TreeGenerator.TryGetCanopy(first.X, first.Z, proxy: false, out _, out _));
         }
+        Assert.True(grewAny, "no species' sample grew, so the far-LOD rule went untested");
     }
 
     [Fact]
@@ -503,7 +509,7 @@ public sealed class TreeGrowthTests
             var rootX = RootXOf(test);
             var chunks = new ChunkManager(null!);
             var reach = TreeRasterizer.ReachOf(species);
-            StampedTree.LoadAround(chunks, [(rootX, RootY, RootZ)], 2 * reach.Horizontal);
+            StampedTree.LoadAround(chunks, [(rootX, RootY, RootZ), (rootX, RootY + reach.Up, RootZ)], 2 * reach.Horizontal);
             var (min, max) = ReachBox(species, rootX);
             var before = StampedTree.Snapshot(chunks, min, max);
             var fluids = new FluidManager();

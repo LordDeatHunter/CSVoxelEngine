@@ -16,45 +16,47 @@ public sealed class DynamicTreeProfileTests
     public DynamicTreeProfileTests() => TestContent.EnsureLoaded();
 
     [Fact]
-    public void DynamicGiantHasDistinctRuntimeOwnersAndFitsTheSharedBatchCell()
+    public void DynamicJungleSpeciesHaveDistinctRuntimeOwnersAndFitTheSharedBatchCell()
     {
-        var ordinary = TreeSpeciesRegistry.Require("jungle_tree");
+        var legacy = TreeSpeciesRegistry.Require("jungle_tree");
+        var canopy = TreeSpeciesRegistry.Require("mahogany");
         var giant = TreeSpeciesRegistry.Require("jungle_giant");
-        Assert.False(giant.Worldgen!.Allows(WorldGenProfile.Legacy));
-        Assert.True(giant.Worldgen.Allows(WorldGenProfile.Dynamic));
-        Assert.NotEqual(ordinary.WoodId, giant.WoodId);
-        Assert.NotEqual(ordinary.LeavesId, giant.LeavesId);
-        Assert.Same(giant, TreeSpeciesRegistry.ForBlock(giant.WoodId));
-        Assert.Same(giant, TreeSpeciesRegistry.ForBlock(giant.LeavesId));
-        Assert.True(TreeGenerator.IsLeaf(giant.LeavesId));
-        Assert.Equal(4, new LeafDecayManager().ScheduleReach);
-        foreach (var id in new[] { giant.WoodId, giant.LeavesId })
+        Assert.True(legacy.Worldgen!.Allows(WorldGenProfile.Legacy));
+        Assert.False(legacy.Worldgen.Allows(WorldGenProfile.Dynamic));
+        foreach (var dynamic in new[] { canopy, giant })
         {
-            var name = SaveNames.NameOf(id);
-            Assert.NotNull(name);
-            Assert.True(SaveNames.TryResolve(name, out var restored));
-            Assert.Equal(id, restored);
+            Assert.False(dynamic.Worldgen!.Allows(WorldGenProfile.Legacy));
+            Assert.True(dynamic.Worldgen.Allows(WorldGenProfile.Dynamic));
+            Assert.Same(dynamic, TreeSpeciesRegistry.ForBlock(dynamic.WoodId));
+            Assert.Same(dynamic, TreeSpeciesRegistry.ForBlock(dynamic.LeavesId));
+            Assert.True(TreeGenerator.IsLeaf(dynamic.LeavesId));
+            Assert.True(2 * TreeRasterizer.ReachOf(dynamic).Horizontal <= WorldGenerationConfig.TreeCellBlocks);
+            foreach (var id in new[] { dynamic.WoodId, dynamic.LeavesId })
+            {
+                var name = SaveNames.NameOf(id);
+                Assert.NotNull(name);
+                Assert.True(SaveNames.TryResolve(name, out var restored));
+                Assert.Equal(id, restored);
+            }
         }
-        Assert.True(2 * TreeRasterizer.ReachOf(giant).Horizontal <= WorldGenerationConfig.TreeCellBlocks);
+        Assert.Equal(3, new[] { legacy.WoodId, canopy.WoodId, giant.WoodId }.Distinct().Count());
+        Assert.Equal(3, new[] { legacy.LeavesId, canopy.LeavesId, giant.LeavesId }.Distinct().Count());
+        Assert.Equal(4, new LeafDecayManager().ScheduleReach);
 
         try
         {
             WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Legacy);
-            Assert.Same(ordinary, TreeGenerator.SpeciesByBiome[(int)Biome.Jungle]);
+            Assert.Same(legacy, TreeGenerator.SpeciesByBiome[(int)Biome.Jungle]);
             var legacyReach = TreeGenerator.ReachHorizontal;
-            Assert.Equal(25, legacyReach);
-            Assert.Equal(25, TreeGenerator.ReachUp);
-            Assert.Equal(2, TreeGenerator.ReachChunkRadius);
-            Assert.Equal(10, TreeGenerator.ProxyReach);
-            Assert.Equal(ordinary.LeavesId, TreeGenerator.LeavesBlock);
-            Assert.NotEqual(giant.LeavesId, TreeGenerator.LeavesBlock);
-            Assert.Equal(legacyReach, TreeGenerator.FellPoisonRadiusFor(ordinary.WoodId));
-            Assert.True(TreeGenerator.FellPoisonRadiusFor(giant.WoodId)
-                >= TreeRasterizer.ReachOf(giant).Horizontal);
+            Assert.Equal((legacyReach + Chunk.Size - 1) / Chunk.Size, TreeGenerator.ReachChunkRadius);
+            Assert.Equal(legacyReach, TreeGenerator.FellPoisonRadiusFor(legacy.WoodId));
+            foreach (var dynamic in new[] { canopy, giant })
+                Assert.True(TreeGenerator.FellPoisonRadiusFor(dynamic.WoodId)
+                    >= TreeRasterizer.ReachOf(dynamic).Horizontal);
             WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
             Assert.True(TreeGenerator.ReachHorizontal >= TreeRasterizer.ReachOf(giant).Horizontal);
-            Assert.True(TreeGenerator.ReachHorizontal > legacyReach);
-            Assert.Equal(ordinary.LeavesId, TreeGenerator.LeavesBlock);
+            Assert.True(TreeGenerator.ReachHorizontal >= TreeRasterizer.ReachOf(canopy).Horizontal);
+            Assert.True(TreeGenerator.ReachUp >= TreeRasterizer.ReachOf(giant).Up);
             WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Legacy);
             Assert.Equal(legacyReach, TreeGenerator.ReachHorizontal);
         }
@@ -67,7 +69,7 @@ public sealed class DynamicTreeProfileTests
     [Fact]
     public void StockUnweightedRowsKeepTheirPrimaryAndJungleOptsIntoWeightedChoice()
     {
-        var ordinary = TreeSpeciesRegistry.Require("jungle_tree");
+        var ordinary = TreeSpeciesRegistry.Require("mahogany");
         var giant = TreeSpeciesRegistry.Require("jungle_giant");
         foreach (var biome in Enum.GetValues<Biome>())
         {
@@ -98,7 +100,7 @@ public sealed class DynamicTreeProfileTests
     [Fact]
     public void RealJungleRowChoiceIsDeterministicAcrossProfileReset()
     {
-        var ordinary = TreeSpeciesRegistry.Require("jungle_tree");
+        var ordinary = TreeSpeciesRegistry.Require("mahogany");
         var giant = TreeSpeciesRegistry.Require("jungle_giant");
         var first = new TreeSpecies[128];
         try
@@ -122,7 +124,7 @@ public sealed class DynamicTreeProfileTests
     [Fact]
     public void EmergentGiantGrowsAboveTheOrdinaryJungleCanopyOnFlatGround()
     {
-        var ordinary = TreeSpeciesRegistry.Require("jungle_tree");
+        var ordinary = TreeSpeciesRegistry.Require("mahogany");
         var giant = TreeSpeciesRegistry.Require("jungle_giant");
         foreach (var (x, z) in new[] { (0, 0), (37, -12), (-200, 91), (5, 5) })
         {

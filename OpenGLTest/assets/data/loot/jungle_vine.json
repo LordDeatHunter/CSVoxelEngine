@@ -1,0 +1,6 @@
+{
+  // A jungle vine cell: 0-1 vines, so a long vine still pays out a handful
+  "pools": [
+    { "rolls": { "min": 0, "max": 1 }, "entries": [ { "item": "item/vine" } ] }
+  ]
+}

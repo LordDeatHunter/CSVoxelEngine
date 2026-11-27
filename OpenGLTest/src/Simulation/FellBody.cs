@@ -63,6 +63,7 @@ internal sealed class FellBody
     private readonly Vector3 _crownLocal;
     // Contact scratch, refilled every substep
     private readonly List<(Vector3 Lever, float Depth, int Index)> _contacts = [];
+    private readonly List<ContactSolve> _solve = [];
     private readonly List<int> _impacts = [];
     private float _accumulator;
     private float _restTimer;
@@ -261,6 +262,7 @@ internal sealed class FellBody
         _velocity.Y -= BodyMotion.Gravity * dt;
 
         FindContacts();
+        PrepareContacts();
         for (var i = 0; i < SolverIterations; i++)
         {
             if (Hinged) SolveHinge();
@@ -416,30 +418,61 @@ internal sealed class FellBody
         ApplyImpulse(impulse, r);
     }
 
-    private void SolveContacts()
+    // Before the solver iterations: each contact's rebound target from the speed it came in at, and
+    // its accumulated impulses cleared
+    private void PrepareContacts()
     {
+        _solve.Clear();
         foreach (var (lever, _, index) in _contacts)
         {
-            var pointVelocity = _velocity + Vector3.Cross(_angular, lever);
-            var approach = pointVelocity.Y;
-            if (approach >= 0f) continue;
+            var approach = (_velocity + Vector3.Cross(_angular, lever)).Y;
+            if (approach < 0f)
+            {
+                LastImpactSpeed = MathF.Max(LastImpactSpeed, -approach);
+                NoteImpact(-approach, index);
+            }
+            // A tall tree's crown lands many times faster than a short one's: the rebound is capped,
+            // since wood that hits that hard crushes instead of springing back
+            var rebound = -approach > SimulationConfig.TreeFellBounceSpeed
+                ? MathF.Min(-approach * SimulationConfig.TreeFellBounce, SimulationConfig.TreeFellMaxReboundSpeed)
+                : 0f;
+            _solve.Add(new ContactSolve { Rebound = rebound });
+        }
+    }
 
-            LastImpactSpeed = MathF.Max(LastImpactSpeed, -approach);
-            NoteImpact(-approach, index);
-            var bounce = -approach > SimulationConfig.TreeFellBounceSpeed ? SimulationConfig.TreeFellBounce : 0f;
+    // Sequential impulses with each contact's push accumulated over the iterations and kept
+    // non-negative, so a later iteration can take back what an earlier one overshot: solved one
+    // contact at a time without that, a body landing fast on many contacts left the ground faster
+    // than it hit it
+    private void SolveContacts()
+    {
+        for (var c = 0; c < _contacts.Count; c++)
+        {
+            var lever = _contacts[c].Lever;
+            ref var solve = ref System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_solve)[c];
+            var approach = (_velocity + Vector3.Cross(_angular, lever)).Y;
             var normalMass = EffectiveMass(lever, Up);
-            var normalImpulse = -(1f + bounce) * approach / normalMass;
-            ApplyImpulse(Up * normalImpulse, lever);
+            var previous = solve.Normal;
+            solve.Normal = MathF.Max(0f, previous + (solve.Rebound - approach) / normalMass);
+            ApplyImpulse(Up * (solve.Normal - previous), lever);
 
             var slide = _velocity + Vector3.Cross(_angular, lever);
             slide.Y = 0f;
             var speed = slide.Length();
             if (speed < 1e-4f) continue;
             var along = slide / speed;
-            var frictionImpulse = MathF.Min(speed / EffectiveMass(lever, along),
-                SimulationConfig.TreeFellFriction * normalImpulse);
-            ApplyImpulse(-along * frictionImpulse, lever);
+            var limit = SimulationConfig.TreeFellFriction * solve.Normal;
+            var friction = MathF.Min(speed / EffectiveMass(lever, along), MathF.Max(0f, limit - solve.Friction));
+            solve.Friction += friction;
+            ApplyImpulse(-along * friction, lever);
         }
+    }
+
+    private struct ContactSolve
+    {
+        public float Rebound;
+        public float Normal;
+        public float Friction;
     }
 
     // Eases the whole body out of the ground by its deepest sunk block, never faster than

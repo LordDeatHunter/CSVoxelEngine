@@ -10,7 +10,7 @@ internal static class DynamicGroundCover
     private const int VariantSalt = 0x44474356; // DGCV, separate from the Legacy density roll.
     private static readonly float[] ForestWeights = [0.40f, 0.28f, 0.20f, 0.12f];
     private static readonly float[] TaigaWeights = [0.45f, 0.55f, 0f, 0f];
-    private static readonly float[] JungleWeights = [0.20f, 0.35f, 0.30f, 0.15f];
+    private static readonly float[] JungleWeights = [0.10f, 0.30f, 0.40f, 0.20f];
     private static readonly float[] SavannaWeights = [0.85f, 0f, 0f, 0.15f];
     private static readonly float[] SteppeWeights = [0.95f, 0f, 0f, 0.05f];
 

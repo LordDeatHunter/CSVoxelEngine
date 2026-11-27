@@ -23,7 +23,7 @@ internal static class JungleBushGenerator
             || z - cellZ * 8 != (int)(SplitMix64.Unit(h, 1) * 8)) return false;
         var biome = TerrainGenerator.FloraBiomeAt(x, z);
         if (biome is not (Biome.Jungle or Biome.Forest)) return false;
-        if (SplitMix64.Unit(h, 2) >= (biome == Biome.Jungle ? 0.42f : 0.06f)
+        if (SplitMix64.Unit(h, 2) >= (biome == Biome.Jungle ? WorldFeatureConfig.JungleBushChance : WorldFeatureConfig.ForestBushChance)
             * TerrainErg.Retention(x, z)) return false;
         third = SplitMix64.Unit(h, 3) < 0.5f;
         return true;

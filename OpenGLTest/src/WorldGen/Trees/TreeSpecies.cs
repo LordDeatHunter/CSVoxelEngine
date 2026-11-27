@@ -84,6 +84,15 @@ public sealed class TreeSpecies
     /// </summary>
     public required int LeafFullRadiusPx { get; init; }
 
+    /// <summary>The hanging block grown under the crown, 0 for none (meaningful only when <see cref="HasLeaves"/>).</summary>
+    public ushort VineId { get; init; }
+
+    /// <summary>The chance a leaf with free air under it hangs a vine.</summary>
+    public float VineChance { get; init; }
+
+    /// <summary>The longest vine in blocks.</summary>
+    public int VineMaxLength { get; init; }
+
     /// <summary>Post-growth features, each type at most once.</summary>
     public required IReadOnlyList<TreeFeatureSpec> Features { get; init; }
 

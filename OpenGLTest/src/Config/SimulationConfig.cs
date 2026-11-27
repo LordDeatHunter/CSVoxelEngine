@@ -60,6 +60,8 @@ public static class SimulationConfig
     // and damping per second
     public const float TreeFellBounce = 0.15f;
     public const float TreeFellBounceSpeed = 2f;
+    // The fastest (blocks/s) a landing block rebounds, however hard it hit
+    public const float TreeFellMaxReboundSpeed = 1f;
     public const float TreeFellFriction = 0.8f;
     public const float TreeFellLinearDamping = 0.05f;
     public const float TreeFellAngularDamping = 0.8f;

@@ -18,9 +18,11 @@ generates only through its `worldgen.oasis` disc; `baobab` has **no `worldgen` b
 only ever grown (`TreeGrowthWriter`, the `grow` op, DevStudio); and the hell's `fungal_tree`
 and leafless `charred_tree` have no `worldgen` block either: `HellTrees` plants them from the hell
 biome palettes (see "Hell flora"); nor do the sky's broad `sky_oak` and glowing `crystal_tree`, which
-`SkyTrees` plants from the sky biome palettes (see "Sky biomes"). `jungle_giant` grows only under
-Dynamic, with separate wood and leaves ownership from `jungle_tree`; the blocks intentionally
-reuse the existing Jungle-family tiles. See
+`SkyTrees` plants from the sky biome palettes (see "Sky biomes"). The jungle has three: `jungle_tree`
+grows only under Legacy (its frozen output), while Dynamic grows the `mahogany` canopy tree (umbrella
+growth, a ~20-block bare trunk on buttress fins, about 32 tall) and the emergent `jungle_giant` (oak
+growth, about 45 tall), both hanging `jungle_vine` under their crowns; each owns its wood, leaves and
+stump. Fourteen species ship in all. See
 `### Trees` for what the fields drive.
 
 | field | default | meaning |
@@ -44,6 +46,7 @@ reuse the existing Jungle-family tiles. See
 | `leafCluster.fullRadiusPx` | 16 | 1..`min(maxPx, 16)`: the root diameter in pixels at which the cluster reaches `radius`. Capped at one block because that is the most the wood state byte stores, so a wide-trunk species (baobab) only scales as a seedling |
 | `leafCluster.hydration` | required, 1..7 | hydration a leaf right at a tip gets (`LeafState.MaxHydration` is 7); it falls by one per Manhattan step, and a leaf needs at least 1 to exist |
 | `leafCluster.tipMaxPx` | required, 1..`maxPx` | the thickest childless wood (in pixels) that still counts as a live tip and grows a cluster |
+| `vines` | none | `{ "block", "chance", "maxLength" }`: hanging vines under the crown (needs `leaves`). `block` must hang (`needsSupport` with `support: "above"`); under each leaf with free air below, a position hash hangs one with `chance` (0..1) and a length of 1..`maxLength` (1..16), stopping at any obstacle and above the root's level (`TreeRasterizer.HangVines`) |
 | `features[].type` | none | a registered post-growth `ITreeFeature` (`TreeFeatureRegistry`): `roots` (feature nodes walked down through free cells) or `buttress` (full-cube fins along the four axes at the root's level); each at most once per species |
 | `features[].depth` | 0 | >= 0; `roots` needs >= 1 (its depth in blocks), `buttress` takes exactly 0 |
 | `lod.crownHeight` | required | `[min, max]`, `0 <= min <= max`: the far rings' proxy crown height, rolled per tree from its placement hash |
@@ -121,12 +124,18 @@ the species name) through one `SplitMix64` stream:
 **Rasterizer.** `TreeRasterizer.Rasterize(graph, species, space, out woodCount)` turns a graph into
 `TreeCell`s (cell, block, state) in a load-bearing order: the graph nodes in index order (growth
 nodes, then feature nodes), then the shells, which end the wood at `woodCount`, then the leaves
-(`LeafCluster.Collect`, which never lands a leaf on a shell). The thickness code is
+(`LeafCluster.Collect`, which never lands a leaf on a shell), then the species' hanging vines
+(`HangVines`). Every consumer writes the cells after `woodCount` into air only; reactive growth never
+hangs new vines, since a vine cell is never inside a leaf cluster it regrows. The thickness code is
 `ThicknessCode(px)` = `ceil(px) - 1` clamped at the full cube. Worldgen stamping, the first far-LOD
 ring, reactive growth, the felling and decay tests and DevStudio all share it.
-`ReachOf(species)` is the tree's (horizontal, up, down) bound from its root — the energy plus the
-leaf radius, widened by the shell radius and the buttress reach — which sizes chunk-border margins
-and the decay schedule.
+`ReachOf(species)` is the tree's (horizontal, up, down) bound from its root, which sizes chunk-border
+margins and the decay schedule. Up is the energy plus the leaf radius. Horizontally it is only the
+energy left above `lowestBranchHeight` (the grower closes every side of the trunk below it and no
+logic reopens one, so a signal climbs that far before it may turn) plus the leaf radius, widened by
+the shell radius and the buttress reach. A tall bare trunk therefore costs no batch-cell width
+(`2 * horizontal <= TreeCellBlocks`), which is what lets the jungle's trees reach 32-45 blocks;
+`TreeGrowerTests.GrowthStaysWithinTheSpeciesReach` holds the bound.
 
 **Wide trunks** are a core plus shells, and only the rasterizer makes them. A node on the
 **trunk chain** (`TrunkChain`: the root, then repeated straight-up children) whose diameter `d`
@@ -179,12 +188,12 @@ the same spacing so the shared placement stream remains symmetric. The Dynamic s
 shape rechecks the actual chosen species, including oasis
 palms, against the batch species. Legacy keeps its historical first-by-biome solo recipe (including
 the oasis mismatch). The proxy crown follows the chosen species' own `lod` fields and approximates
-the grown canopy rather than copying its voxels. The new emergent tree shares the Jungle-family
-tile art intentionally; its distinct logical log, leaves and stump keep decay, felling and loot
-owned by that species. Its radius-3 leaves keep the registry-wide Legacy leaf-decay schedule
-reach at 4, while its energy gives Dynamic a horizontal/up reach of 30 (chunk radius 2). Dynamic
-stamper, batch-neighbor, column-fill, arrival and canopy sweeps use that broader profile bound even
-outside Jungle; this extra work has not been timed. A manual giant felled in a Legacy world poisons
+the grown canopy rather than copying its voxels. The emergent giant shares the oak tile art; the
+mahogany has its own placeholder bark and leaves. Their distinct logical logs, leaves and stumps keep
+decay, felling and loot owned by each species. Their radius-3 leaves keep the registry-wide leaf-decay
+schedule reach at 4, while the giant's height gives Dynamic a horizontal reach of 21 and an up reach
+of 56 (chunk radius 2). Dynamic stamper, batch-neighbor, column-fill, arrival and canopy sweeps use
+that profile bound even outside Jungle. A manual giant felled in a Legacy world poisons
 its actual species reach through `FellPoisonRadiusFor`, while ordinary Legacy trees retain the old
 poison bound. `Stamp` writes wood with its state
 into air or leaves, then leaves into air, in a fixed scan order (the root walk extends the trunk
@@ -263,7 +272,12 @@ It falls as a rigid body (`FellBody`, GL-free, fixed 1/120 s substeps): the bloc
 the shape's inertia, `BodyMotion.Gravity` pulls, and each block touches the terrain through its real
 extremities (`FellContacts`: a thin wood block reaches only half its diameter from the cell center, except
 along its tubes) with impulse contacts (restitution, friction) and a depenetration push capped at
-`TreeFellDepenetrateSpeed`, so no contact can fling the tree. The terrain is a `FellTerrain` (`FellTerrain.Of`
+`TreeFellDepenetrateSpeed`, so no contact can fling the tree. The contacts are sequential impulses
+whose push and friction accumulate per contact over the solver iterations and stay non-negative
+(`FellBody.SolveContacts`), so a later iteration takes back an earlier overshoot; solved one contact
+at a time without that, a 45-block giant's crown landing at ~40 b/s on many contacts left the ground
+faster than it hit it. The rebound is also capped at `TreeFellMaxReboundSpeed` however hard a block
+lands (`ForestFellTests` covers the jungle's tall trees on a floor sized to their height). The terrain is a `FellTerrain` (`FellTerrain.Of`
 over the chunks, the felled cells already gone; `FellTerrain.Ground` for plain ground in tests): `Stops` is
 what the wood rests on, and standing trees' leaves and thin wood (branches, a thin trunk, never player-placed
 wood) are not in it, so a falling crown crashes through its neighbors' crowns instead of being lifted onto

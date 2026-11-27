@@ -1,31 +1,35 @@
 {
-  // Dynamic emergent rainforest tree. Its distinct blocks keep one owner for leaf decay and wood state.
+  // Dynamic emergent rainforest tree, towering over the mahogany canopy. Its distinct blocks keep one
+  // owner for leaf decay and wood state. Its horizontal reach is the energy left above
+  // lowestBranchHeight plus the leaf radius (TreeRasterizer.ReachOf), so its height costs no
+  // batch-cell width.
   "wood": "block/jungle_giant_log",
   "leaves": "block/jungle_giant_leaves",
   "growth": {
     "logic": "oak",
-    "signalEnergy": 27,
+    "signalEnergy": 53,
     "upProbability": 3,
-    "lowestBranchHeight": 14,
-    "maturitySteps": [105, 135]
+    "lowestBranchHeight": 35,
+    "maturitySteps": [170, 210]
   },
   "thickness": {
     "tipPx": 1,
     "pipeExponent": 1.5,
-    "maxPx": 28,
+    "maxPx": 32,
     "girthProfile": [[0, 2.8], [0.4, 1.8], [1, 1.0]],
     "trunkShape": "circle",
     "rim": "block"
   },
   "leafCluster": { "shape": "blob", "radius": 3, "hydration": 5, "tipMaxPx": 3, "minRadius": 1, "fullRadiusPx": 16 },
-  "features": [ { "type": "roots", "depth": 4 } ],
-  "lod": { "crownHeight": [24, 30], "crownRadius": 10, "profile": "dome" },
+  "vines": { "block": "block/jungle_vine", "chance": 0.12, "maxLength": 10 },
+  "features": [ { "type": "buttress" }, { "type": "roots", "depth": 4 } ],
+  "lod": { "crownHeight": [38, 46], "crownRadius": 11, "profile": "dome" },
   "worldgen": {
     "profiles": ["Dynamic"],
     "biomes": ["jungle"],
     "density": 0.05,
-    "dynamicWeight": 0.16,
-    "spacing": 3,
+    "dynamicWeight": 0.14,
+    "spacing": 2,
     "maxSlope": 3,
     "minSoil": 2,
     "minGround": 1,

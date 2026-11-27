@@ -253,6 +253,11 @@ public sealed class TreeGrowerTests
                 growth++;
                 Assert.True(LeafCluster.Distance(n.X - pos.X, n.Y - pos.Y, n.Z - pos.Z) <= species.SignalEnergy);
                 Assert.True(n.Y >= graph.RootY);
+                // The trunk climbs lowestBranchHeight before any signal may turn, so the spread off
+                // the root column is what energy is left after that climb
+                Assert.True(Math.Max(Math.Abs(n.X - pos.X), Math.Abs(n.Z - pos.Z))
+                            <= Math.Max(0, species.SignalEnergy - species.LowestBranchHeight),
+                    $"{species.Name}: node {i} spreads past the energy left above lowestBranchHeight");
             }
 
             foreach (var c in TreeRasterizer.Rasterize(graph, species, space))

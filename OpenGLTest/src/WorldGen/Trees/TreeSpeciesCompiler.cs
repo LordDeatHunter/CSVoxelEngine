@@ -26,6 +26,9 @@ internal static class TreeSpeciesCompiler
     /// <summary>Largest leaf cluster radius in blocks.</summary>
     private const int MaxLeafRadius = 8;
 
+    /// <summary>Longest hanging vine in blocks.</summary>
+    private const int MaxVineLength = 16;
+
     /// <summary>
     /// Compiles one species. <paramref name="resolveBlock"/> returns a block id for a block
     /// reference, or null when the name is not a block; the caller owns the prefix rules.
@@ -112,6 +115,29 @@ internal static class TreeSpeciesCompiler
                 throw Fail(path, $"leafCluster.fullRadiusPx must be 1..{fullRadiusCap} (min of thickness.maxPx and one block), got {leafFullRadiusPx}.");
         }
 
+        // Vines: a hanging block under the crown.
+        ushort vineId = 0;
+        float vineChance = 0f;
+        int vineMaxLength = 0;
+        if (dto.Vines is { } vines)
+        {
+            if (leavesId == 0)
+                throw Fail(path, "has 'vines' but no 'leaves' to hang them from.");
+            if (string.IsNullOrWhiteSpace(vines.Block))
+                throw Fail(path, "is missing 'vines.block'.");
+            vineId = resolveBlock(vines.Block) ?? 0;
+            if (vineId == 0)
+                throw Fail(path, $"vines.block '{vines.Block}' is not a block.");
+            if (BlockType.ById[vineId] is not { NeedsSupport: true, SupportAbove: true })
+                throw Fail(path, $"vines.block '{vines.Block}' does not hang (needsSupport with support \"above\").");
+            vineChance = Require(path, "vines.chance", vines.Chance);
+            if (!float.IsFinite(vineChance) || vineChance < 0f || vineChance > 1f)
+                throw Fail(path, $"vines.chance must be 0..1, got {vineChance}.");
+            vineMaxLength = Require(path, "vines.maxLength", vines.MaxLength);
+            if (vineMaxLength < 1 || vineMaxLength > MaxVineLength)
+                throw Fail(path, $"vines.maxLength must be 1..{MaxVineLength}, got {vineMaxLength}.");
+        }
+
         // Features.
         var features = new List<TreeFeatureSpec>();
         if (dto.Features != null)
@@ -173,6 +199,9 @@ internal static class TreeSpeciesCompiler
             TipMaxPx = tipMaxPx,
             LeafMinRadius = leafMinRadius,
             LeafFullRadiusPx = leafFullRadiusPx,
+            VineId = vineId,
+            VineChance = vineChance,
+            VineMaxLength = vineMaxLength,
             Features = features.ToArray(),
             CrownHeightMin = crownMin,
             CrownHeightMax = crownMax,

@@ -31,8 +31,24 @@ public sealed class TreeSpeciesDefinition
     /// <summary>The leaf cluster grown at branch tips; required exactly when <see cref="Leaves"/> is set.</summary>
     public LeafClusterDefinition? LeafCluster { get; set; }
 
+    /// <summary>Hanging vines under the crown; omitted means none. Needs <see cref="Leaves"/>.</summary>
+    public VinesDefinition? Vines { get; set; }
+
     /// <summary>Post-growth stages (roots, buttress); omitted means none.</summary>
     public FeatureDefinition[]? Features { get; set; }
+
+    /// <summary>The <c>vines</c> object.</summary>
+    public sealed class VinesDefinition
+    {
+        /// <summary>The hanging block (<c>support: "above"</c>). Required.</summary>
+        public string? Block { get; set; }
+
+        /// <summary>The chance (0..1) a leaf with free air under it hangs a vine. Required.</summary>
+        public float? Chance { get; set; }
+
+        /// <summary>The longest vine in blocks (at least 1). Required.</summary>
+        public int? MaxLength { get; set; }
+    }
 
     /// <summary>The far-LOD crown approximation. Required.</summary>
     public LodDefinition? Lod { get; set; }

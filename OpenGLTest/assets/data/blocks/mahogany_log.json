@@ -1,0 +1,24 @@
+{
+  // The mahogany's trunk, the jungle's canopy tree: the tree_wood renderer like every log, on
+  // placeholder art (USER_TODO.md). Its own block so the leaf-decay and crumble rules resolve the
+  // mahogany and never another species.
+  "name": "Mahogany Log",
+  "model": {
+    "parent": "block/cube_column",
+    "textures": { "end": "mahogany_log_top", "side": "mahogany_log_side" }
+  },
+  "hardness": 26,
+  "renderer": "tree_wood",
+  // Placed upright on a floor or ceiling, or lying out of the wall it is placed against
+  "axisFromFace": true,
+  "sfx": "hit_wood",
+  "requiresTool": true,
+  "tools": { "axe": 1 },
+  "wood": {
+    "stump": "block/mahogany_stump",
+    "split": "log_split",
+    "tipHardness": 0.25,
+    "handMaxThickness": 4,
+    "loot": [ { "minThickness": 0, "loot": "wood" }, { "minThickness": 7, "loot": "self" } ]
+  }
+}

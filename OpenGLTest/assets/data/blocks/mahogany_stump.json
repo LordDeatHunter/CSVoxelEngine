@@ -1,0 +1,18 @@
+{
+  // What a mahogany trunk leaves at its root when it is cut above it (wood.stump in mahogany_log.json)
+  "name": "Mahogany Stump",
+  "stump": true,
+  "model": {
+    "parent": "block/stump",
+    "textures": { "end": "mahogany_log_top", "side": "mahogany_log_side" }
+  },
+  "hardness": 13,
+  "sfx": "hit_wood",
+  "hasItem": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0, 0, 0], "max": [1, 0.125, 1] },
+    { "min": [0.0625, 0.125, 0.0625], "max": [0.9375, 0.3125, 0.9375] }
+  ]
+}

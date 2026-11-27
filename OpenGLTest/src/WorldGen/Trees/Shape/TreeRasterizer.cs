@@ -24,7 +24,9 @@ namespace VoxelEngine.WorldGen.Trees.Shape;
 /// <para>
 /// <b>Output order</b> (load-bearing): <c>cells[0..graph.Count)</c> are the graph nodes in index
 /// order (growth nodes, then feature nodes such as roots), then the shells, which end the wood at
-/// <c>woodCount</c>, then the leaves. A species that never grows past 16 px emits no shell and
+/// <c>woodCount</c>, then the leaves, then the species' hanging vines, if it has any (every
+/// consumer of the cells after <c>woodCount</c> writes them into air only, which suits both). A
+/// species that never grows past 16 px emits no shell and
 /// rasterizes exactly as before shells existed.
 /// </para>
 /// </summary>
@@ -212,7 +214,48 @@ public static class TreeRasterizer
 
         woodCount = output.Count;
         LeafCluster.Collect(graph, species, space, output, shellKeys);
+        if (species.VineId != 0)
+            HangVines(graph, species, space, output, woodCount);
         return output;
+    }
+
+    private const int VineSalt = 0x56494E45; // VINE
+
+    /// <summary>
+    /// Appends the species' hanging vines after the leaves: under each leaf whose cell below is free
+    /// (not the tree's own cell, and free in the space), a position hash picks whether a vine hangs
+    /// and how long it is, and the vine runs down through free cells until its length, an obstacle
+    /// or the root's level stops it, so it stays inside <see cref="ReachOf"/>. A pure function of the
+    /// cells, like the leaves; there is no world seed here, so a tree rooted at the same spot hangs
+    /// the same vines in every world, as the cactus' arm runs do.
+    /// </summary>
+    private static void HangVines(TreeGraph graph, TreeSpecies species, ITreeSpace space, List<TreeCell> output,
+        int woodCount)
+    {
+        var taken = new HashSet<long>(output.Count);
+        foreach (var c in output)
+            taken.Add(CellKey.Pack(c.X, c.Y, c.Z));
+
+        var leafEnd = output.Count;
+        for (var i = woodCount; i < leafEnd; i++)
+        {
+            var leaf = output[i];
+            if (taken.Contains(CellKey.Pack(leaf.X, leaf.Y - 1, leaf.Z)))
+                continue;
+            var h = SplitMix64.Hash(leaf.X, leaf.Z, leaf.Y ^ VineSalt);
+            if (SplitMix64.Unit(h, 0) >= species.VineChance)
+                continue;
+
+            var length = 1 + (int)(SplitMix64.Unit(h, 1) * species.VineMaxLength);
+            for (var y = leaf.Y - 1; y > leaf.Y - 1 - length && y > graph.RootY; y--)
+            {
+                var key = CellKey.Pack(leaf.X, y, leaf.Z);
+                if (graph.Occupies(leaf.X, y, leaf.Z) || taken.Contains(key) || !space.IsFree(leaf.X, y, leaf.Z))
+                    break;
+                taken.Add(key);
+                output.Add(new TreeCell(leaf.X, y, leaf.Z, species.VineId, 0));
+            }
+        }
     }
 
     // Whether a shell's parent cell carries it: the core, an emitted shell, or a full-cube
@@ -232,7 +275,10 @@ public static class TreeRasterizer
 
     /// <summary>
     /// The box every rasterized cell of the species stays inside, relative to the root:
-    /// horizontally the signal energy (no growth node is further than that from the root) plus
+    /// horizontally the signal energy left once a signal reaches <c>lowestBranchHeight</c> (no growth
+    /// node is further than that from the root column: the grower closes every side of the trunk
+    /// below that height, so a signal spends at least that much climbing before it may turn, and no
+    /// logic reopens a side the grower closed) plus
     /// the larger of the leaf radius and the trunk's <see cref="BlockRadius"/> (shells stand
     /// around the trunk chain only, which never leaves the root column); upward the signal
     /// energy plus the leaf radius; downward the larger of the leaf radius and the roots
@@ -254,7 +300,8 @@ public static class TreeRasterizer
                 buttress = true;
         }
         int up = species.SignalEnergy + leaf;
-        int horizontal = species.SignalEnergy + Math.Max(leaf, BlockRadius(species.MaxPx));
+        int spread = Math.Max(0, species.SignalEnergy - species.LowestBranchHeight);
+        int horizontal = spread + Math.Max(leaf, BlockRadius(species.MaxPx));
         if (buttress)
             horizontal = Math.Max(horizontal, BlockRadius(species.MaxPx) + WorldGenerationConfig.TreeButtressMaxReach);
         return (horizontal, up, Math.Max(leaf, roots));

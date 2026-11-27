@@ -1,0 +1,22 @@
+{
+  // A vine hanging under a jungle tree's crown (the species' "vines", TreeRasterizer.HangVines) or
+  // down a leaf-covered jungle shaft: each cell hangs from the cell above it (support "above"), the
+  // leaf or the vine cell over it, so mining any cell, or a leaf decaying over it, drops the rest
+  // of the vine below. Cutout, swaying, dropping the vine item. Placeholder art (USER_TODO.md).
+  "name": "Jungle Vine",
+  "model": { "parent": "block/cross", "textures": { "cross": "jungle_vine" } },
+  "hardness": 0,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "sway": true,
+  "light": { "passes": true },
+  "hasItem": false,
+  "needsSupport": true,
+  "support": "above",
+  "blocksSight": false,
+  "replaceableByPlacement": true,
+  "loot": "jungle_vine",
+  "hitbox": { "min": [0.25, 0, 0.25], "max": [0.75, 1, 0.75] }
+}

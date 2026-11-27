@@ -20,7 +20,7 @@ public sealed class DynamicJungleGiantSoloTests
         {
             TestContent.EnsureLoaded();
             var giant = TreeSpeciesRegistry.Require("jungle_giant");
-            var ordinary = TreeSpeciesRegistry.Require("jungle_tree");
+            var ordinary = TreeSpeciesRegistry.Require("mahogany");
             var reach = TreeRasterizer.ReachOf(giant);
             Assert.True(2 * reach.Horizontal <= WorldGenerationConfig.TreeCellBlocks);
 
@@ -42,7 +42,7 @@ public sealed class DynamicJungleGiantSoloTests
                 for (var i = 0; i < shape.Cells.Length; i++)
                 {
                     var cell = shape.Cells[i];
-                    Assert.Equal(i < shape.WoodCount ? giant.WoodId : giant.LeavesId, cell.Block);
+                    Assert.Contains(cell.Block, i < shape.WoodCount ? [giant.WoodId] : new[] { giant.LeavesId, giant.VineId });
                     Assert.NotEqual(ordinary.WoodId, cell.Block);
                     Assert.NotEqual(ordinary.LeavesId, cell.Block);
                     Assert.InRange(cell.X, x - reach.Horizontal, x + reach.Horizontal);
