@@ -525,19 +525,24 @@ internal static class ItemLoader
     }
 
     /// <summary>
-    /// The <c>onHit</c> object's effect, or null when the item names none. Only a blade (a slice or sword
-    /// attack) puts an effect on what it hits, and it must be an <c>on_hit</c> trigger.
+    /// The <c>onHit</c> effects (one object or an array), empty when the item names none. Only a blade (a slice or sword
+    /// attack) puts an effect on what it hits, and each must be an <c>on_hit</c> trigger.
     /// </summary>
-    internal static GearPassive? ParseOnHit(ItemDefinition.PassiveDefinition? onHit, AttackPattern attack, string path)
+    internal static IReadOnlyList<GearPassive> ParseOnHit(ItemDefinition.PassiveDefinition[]? onHit, AttackPattern attack,
+        string path)
     {
-        if (onHit == null) return null;
+        if (onHit is not { Length: > 0 }) return [];
         if (attack == AttackPattern.Punch)
             throw new InvalidOperationException(
                 $"Item '{path}' has an onHit object, but only slice and sword items put an effect on what they hit.");
-        var passive = ParsePassive(onHit, path);
-        if (passive.Trigger != PassiveTrigger.OnHit)
-            throw new InvalidOperationException($"Item '{path}' has an onHit trigger other than on_hit.");
-        return passive;
+        var passives = new GearPassive[onHit.Length];
+        for (var i = 0; i < onHit.Length; i++)
+        {
+            passives[i] = ParsePassive(onHit[i], path);
+            if (passives[i].Trigger != PassiveTrigger.OnHit)
+                throw new InvalidOperationException($"Item '{path}' has an onHit trigger other than on_hit.");
+        }
+        return passives;
     }
 
     private static GearPassive ParsePassive(ItemDefinition.PassiveDefinition? passive, string path)
@@ -576,9 +581,10 @@ internal static class ItemLoader
     {
         foreach (var item in ItemRegistry.All)
         {
-            if (item.OnHit is { } onHit && !StatusEffectRegistry.TryGet(onHit.Effect, out _))
-                throw new InvalidOperationException(
-                    $"Item '{item.SourceName}' hits with unknown status effect '{onHit.Effect}'.");
+            foreach (var onHit in item.OnHit)
+                if (!StatusEffectRegistry.TryGet(onHit.Effect, out _))
+                    throw new InvalidOperationException(
+                        $"Item '{item.SourceName}' hits with unknown status effect '{onHit.Effect}'.");
             if (item is not GearItem gear) continue;
             foreach (var effect in gear.Info.Immune)
                 if (!StatusEffectRegistry.TryGet(effect, out _))

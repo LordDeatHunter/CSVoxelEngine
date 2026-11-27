@@ -1,0 +1,7 @@
+{
+  "name": "Broodmother Fang",
+  // A hooked black fang wrenched from a spider den's broodmother (loot/spider_broodmother.json); it makes the Brood
+  // Dagger. Placeholder sprite (tools/generate-brood-item-sprites.py, USER_TODO.md).
+  "texture": "assets/textures/items/broodmother_fang.png",
+  "rarity": "rare"
+}

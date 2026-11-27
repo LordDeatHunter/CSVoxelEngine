@@ -1,0 +1,8 @@
+{
+    // No geometry: a block the chunk mesh never draws, whose look is drawn by code elsewhere (a webshot bow's
+    // temporary web, TempWebs and ObjectPasses.RenderTempWebs). Its one element is a faceless point, since a model
+    // must declare one.
+    "elements": [
+        { "from": [8, 8, 8], "to": [8, 8, 8], "faces": {} }
+    ]
+}

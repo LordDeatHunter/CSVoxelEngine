@@ -106,6 +106,17 @@ public sealed class ItemDefinition
         public float? Damage { get; set; }
         public float? Gravity { get; set; }
         public BowStringDefinition? String { get; set; }
+        public BowWebsDefinition? Webs { get; set; }
+    }
+
+    /// <summary>A webshot bow's <c>webs</c>: <c>min</c>..<c>max</c> temporary webs (1..8) within <c>radius</c> blocks
+    /// (0.5..4) of where its arrow strikes, each lasting <c>seconds</c> (0.5..30).</summary>
+    public sealed class BowWebsDefinition
+    {
+        public int? Min { get; set; }
+        public int? Max { get; set; }
+        public float? Seconds { get; set; }
+        public float? Radius { get; set; }
     }
 
     /// <summary>A bow's string: <c>top</c> and <c>bottom</c>, the limb tips it runs between as <c>[x, y]</c> texels of the
@@ -192,10 +203,11 @@ public sealed class ItemDefinition
     /// </summary>
     public ShrapnelDefinition? Shrapnel { get; set; }
 
-    /// <summary>Optional status effect a landed hit with this blade puts on the enemy: the same shape as a gear
-    /// passive (<c>trigger</c> <c>on_hit</c>, <c>effect</c>, <c>chance</c>, <c>scale</c>). Only legal on a <c>slice</c> or
-    /// <c>sword</c> item.</summary>
-    public PassiveDefinition? OnHit { get; set; }
+    /// <summary>Optional status effects a landed hit with this blade puts on the enemy: one object or an array of them,
+    /// each the same shape as a gear passive (<c>trigger</c> <c>on_hit</c>, <c>effect</c>, <c>chance</c>, <c>scale</c>), each
+    /// rolled on its own. Only legal on a <c>slice</c> or <c>sword</c> item.</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(OneOrManyConverter<PassiveDefinition>))]
+    public PassiveDefinition[]? OnHit { get; set; }
 
     /// <summary>The <c>shrapnel</c> object: how many bone fragments a hit sprays and how hard each hits.</summary>
     public sealed class ShrapnelDefinition

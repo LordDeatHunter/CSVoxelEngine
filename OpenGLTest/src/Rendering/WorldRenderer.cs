@@ -205,6 +205,7 @@ internal sealed class WorldRenderer
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.EntityPass);
         renderManager.Objects.RenderItemDrops(Camera, _dropManager.Drops);
         renderManager.Objects.RenderThrown(Camera, _projectiles);
+        renderManager.Objects.RenderTempWebs(Camera, _world.TempWebs.Visible);
         renderManager.Stations.RenderCampfireCooking(Camera, _campfires);
         renderManager.Stations.RenderQuerns(Camera, _querns);
         renderManager.Stations.RenderStumpLogs(Camera, _world.Stumps);

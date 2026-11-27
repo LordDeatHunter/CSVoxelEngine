@@ -33,6 +33,10 @@ public sealed class ThrownProjectile
     /// <summary>Whether a bow shot it (rather than a hand throwing it): a shot arrow that strikes a mob is spent in the
     /// wound instead of staying in the body to be picked back up.</summary>
     public bool Shot { get; init; }
+
+    /// <summary>The temporary webs a webshot bow's arrow strings where it strikes, or null for any other projectile.
+    /// Authoritative only: a client's copy never strings any (the server's webs reach it as cells).</summary>
+    public WebShot? Webs { get; init; }
     public Vector3 Position { get; private set; }
     /// <summary>Where the projectile was launched from: a mob it hits is shoved away from here.</summary>
     public Vector3 Origin { get; }

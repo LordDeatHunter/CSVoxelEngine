@@ -1,0 +1,21 @@
+{
+  // A temporary web a webshot bow's arrow strings where it strikes (TempWebs): it holds a walk and a fall like a cobweb and
+  // slows the mobs caught in it (but not spiders), then vanishes after the bow's webs.seconds. It is never aimed at (no
+  // outline, never mined) and a block can be placed straight into its cell. The chunk mesh draws nothing for it (an empty
+  // model): ObjectPasses.DrawTempWebs draws each as a cobweb a little off its cell's grid, spreading open as it appears
+  // and fading as it goes.
+  "name": "Temporary Web",
+  "model": { "parent": "block/empty" },
+  "hardness": 0,
+  "solid": false,
+  "movementSpeed": 0.15,
+  "fallSpeed": 1.5,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "hasItem": false,
+  "blocksSight": false,
+  "targetable": false,
+  "replaceableByPlacement": true,
+  "loot": "none"
+}

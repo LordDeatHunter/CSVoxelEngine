@@ -180,6 +180,8 @@ internal sealed class ClientMirror
                 _world.DoorSwings.Start(change.X, change.Y, change.Z, id, change.State);
             chunk.SetBlockRaw(change.X & Chunk.SizeMask, change.Y & Chunk.SizeMask, change.Z & Chunk.SizeMask,
                 change.Id, change.State);
+            // A temporary web starts (or ends) its drawn spread as its cell arrives
+            _world.TempWebs.NoteCell(change.X, change.Y, change.Z, change.Id, change.State);
             _netTouchedChunks.Add(chunk.Position);
             // The server's falling cube writing itself back: dust as if it fell the client fall, since
             // the mirror never told how far (a client in a server world only; never on a server)

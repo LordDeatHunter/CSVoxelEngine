@@ -366,6 +366,17 @@ internal static class BlockFieldRules
         return hardness;
     }
 
+    /// <summary>The <c>targetable</c> flag: false only on a block that does not collide and has no item, since nothing
+    /// could ever stand on, mine or pick it.</summary>
+    internal static bool ParseTargetable(BlockDefinition definition, bool solid, string path)
+    {
+        var targetable = definition.Targetable ?? true;
+        if (!targetable && (solid || definition.HasItem != false))
+            throw new InvalidOperationException(
+                $"Block '{path}' sets targetable false but collides or has an item; an untargetable block is passed through.");
+        return targetable;
+    }
+
     /// <summary>The <c>bladeFactor</c>: how many times faster a bladed item cuts the block, 1 when omitted.</summary>
     internal static float ParseBladeFactor(BlockDefinition definition, string path)
     {

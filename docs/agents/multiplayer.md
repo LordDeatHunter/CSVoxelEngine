@@ -961,7 +961,9 @@ release); a bow's release is a `Shoot` intent (protocol 107) with the draw's cha
 through `ThrowAction.ShootFor` (the bow, the ammo and the charge judged there; the charge itself is taken from the client
 like a throw's) and shows the others as `NetPlayerAction.BowRelease` (0 charge: `BowLowered`, the draw put down unshot);
 the client's own arrow is a cosmetic copy dropped on a refusal like a throw's, and every projectile entry carries its
-gravity share in the yaw field and the critical flag in the health field, so the copies arc and spark alike; a third-person placement may land on a
+gravity share in the yaw field and the critical flag in the health field, so the copies arc and spark alike; a webshot
+arrow's temporary webs are server cells like any other (their state byte their life), which each client draws spreading
+open as the cell arrives (`TempWebs.NoteCell`); a third-person placement may land on a
 face other than the one the client predicted (any face of the hit cell turned toward the eye is
 accepted) and is then corrected; a correction covers the 3x3x3 cells around the named cell, so a
 prediction outside it waits for the journal; a name is only a claim (whoever connects under a

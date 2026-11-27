@@ -1,0 +1,9 @@
+{
+  // A bow restrung with the broodmother's royal silk
+  "result": "item/webshot_bow",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/bow", "count": 1 },
+    { "item": "item/royal_silk", "count": 3 }
+  ]
+}

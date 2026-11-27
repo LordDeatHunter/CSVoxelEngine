@@ -107,6 +107,7 @@ public sealed record BlockType
 
     // Whether the block stops a line of sight (a punch, a throw check); a plant never does.
     internal static bool[] BlocksSightById = new bool[256];
+    internal static bool[] UntargetableById = new bool[256];
 
     // Damage a body touching the block takes per contact tick (a cactus); 0 is harmless.
     internal static float[] ContactDamageById = new float[256];
@@ -298,6 +299,10 @@ public sealed record BlockType
     /// <summary>Whether the block stops a line of sight (a punch, a throw check); a plant never
     /// does. Read through <see cref="BlocksSightAt"/> by the sight-only ray walk.</summary>
     public bool BlocksSight { get; init; } = true;
+
+    /// <summary>Whether the crosshair can aim at the block (false: every ray walks through it, a temporary web). Read
+    /// through <see cref="TargetableAt"/>.</summary>
+    public bool Targetable { get; init; } = true;
 
     /// <summary>Damage a body touching this block takes every <see cref="ContactDamage.TickSeconds"/>
     /// (a cactus pricks for 1); 0 is harmless. Read through <see cref="ContactDamageAt"/>.</summary>
@@ -844,6 +849,9 @@ public sealed record BlockType
 
     /// <summary>Whether the block stops a line of sight (a plant never does).</summary>
     public static bool BlocksSightAt(ushort blockId) => BlocksSightById[blockId];
+
+    /// <summary>Whether a ray may stop on the block (a temporary web is walked through like air).</summary>
+    public static bool TargetableAt(ushort blockId) => !UntargetableById[blockId];
 
     /// <summary>Damage a body touching the block takes per contact tick (0 when harmless).</summary>
     public static float ContactDamageAt(ushort blockId) => ContactDamageById[blockId];

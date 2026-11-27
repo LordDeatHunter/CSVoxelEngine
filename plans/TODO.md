@@ -241,13 +241,6 @@ single-arc player.
   caves, crystal, fungal and magma-touched sub-biomes with their own atmosphere, exclusive ores
   (amethyst, jade, cinnabar), cave mobs and biome loot. Still open: **hazard zones** (gas pockets,
   unstable ceilings, flooding passages), and a use for the exclusive ores and `P-47`'s crystal.
-- [ ] **`P-60` · Spider dens** — P2, M.
-  An underground den the giant spiders spawn from naturally: a webbed cavern (worldgen site, like a ruin or a
-  goblin camp) with egg sacs, cobweb blocks that slow, and the **broodmother** miniboss at its heart, which never
-  spawns anywhere else. The spiders, the broodmother, their venom and silk drop already exist (`Spider`,
-  `docs/agents/realm-mobs.md` "Spiders"); the den, a use for silk and a unique broodmother drop do not.
-  *Hook:* `CaveMobManager` (a den spawner beside the cave ring; `Spider.BroodmotherEntityName` is only raised by the
-  `spawn` op today), the structure sites in `docs/agents/layers-and-structures.md`.
 - [ ] **`P-61` · Beach crabs** — P2, M.
   A neutral beach mob about one block across that turns on whoever hurts it. The entity, model and clips exist and
   nothing drives them yet (`assets/data/entities/crab.json`, `crab.bbmodel`; contract in

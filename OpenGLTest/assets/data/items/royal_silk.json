@@ -1,0 +1,7 @@
+{
+  "name": "Royal Silk",
+  // The broodmother's own silk, finer and stronger than a giant spider's: it strings the Webshot Bow. Placeholder sprite
+  // (tools/generate-brood-item-sprites.py, USER_TODO.md).
+  "texture": "assets/textures/items/royal_silk.png",
+  "rarity": "uncommon"
+}

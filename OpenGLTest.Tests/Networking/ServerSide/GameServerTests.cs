@@ -30,6 +30,7 @@ using VoxelEngine.Tests.Networking;
 using VoxelEngine.Player;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
+using VoxelEngine.Simulation.Dens;
 using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Status;
@@ -2500,6 +2501,36 @@ public sealed class GameServerTests : IDisposable
         Assert.Equal(bow.Bow.AmmoId, carried!.Value.ItemId);
         Assert.NotEqual(0, carried.Value.Health & NetEntity.NetProjectileCritical);
         Assert.Equal(bow.Bow.GravityScale, carried.Value.Yaw, 3);
+    }
+
+    [Fact]
+    public void AWebshotArrowStringsWebsEveryClientReceivesWithTheirLifeAndThenTheirEnd()
+    {
+        using var archer = Connect("Archer");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(archer.Server!.Value.Spawn);
+        var bow = ContentRegistry.RequireItem("webshot_bow");
+        GrantAsSurvival(archer, bow.Id, 1);
+        PlayerOf(archer).Inventory.Add(bow.Bow!.AmmoId, 1);
+        var web = TempWebs.WebId;
+
+        // Into the floor just ahead: the arrow lands there and strings its webs round it
+        var seq = SendWorld(archer, WorldIntent.Shoot(arena.Eye, arena.AimAtFloorAhead, 1f, offhand: false));
+        Assert.True(AwaitResult(archer, seq), "the shot was refused");
+        var inbox = InboxOf(watcher);
+        var sw = Stopwatch.StartNew();
+        while (!inbox.Broadcast.Any(c => c.Id == web) && sw.Elapsed.TotalSeconds < 10)
+            Tick(0.05);
+        var strung = inbox.Broadcast.Where(c => c.Id == web).ToList();
+        Assert.InRange(strung.Count, bow.Bow.Webs!.Min, bow.Bow.Webs.Max);
+        Assert.All(strung, c => Assert.Equal(bow.Bow.Webs.Seconds, c.State / 4f, 1));
+
+        // Their life runs out on the server and the clients hear each cell cleared
+        sw.Restart();
+        while (sw.Elapsed.TotalSeconds < 20
+               && !strung.All(s => inbox.Broadcast.Any(c => (c.X, c.Y, c.Z) == (s.X, s.Y, s.Z) && c.Id == BlockType.Air)))
+            Tick(0.25);
+        Assert.All(strung, s => Assert.Contains(inbox.Broadcast, c => (c.X, c.Y, c.Z) == (s.X, s.Y, s.Z) && c.Id == BlockType.Air));
     }
 
     [Fact]

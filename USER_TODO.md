@@ -63,6 +63,10 @@ body wears.
 ### Consumables
 
 - [ ] **Mana draught** — `mana_draught.png`.
+- [ ] **Broodmother drops** — `items/broodmother_fang.png`, `royal_silk.png`, `brood_dagger.png` and `webshot_bow.png`
+  (32x32, 4-8 colors each), made by `tools/generate-brood-item-sprites.py` (the webshot bow is `bow.png` recolored, so
+  its limb tips stay where `webshot_bow.json`'s `bow.string` names them; keep them there, or update those texels).
+  Replace with hand-drawn art and delete the generator.
 - [ ] **Spider egg sac** — `models/block/spider_egg_sac.json` (four boxes, built in Blockbench through the MCP and
   exported with the Java block codec) and its tile `blocks/spider_egg_sac.png` (32x32, 5 colors, painted procedurally in
   the same session). Reshape or repaint in Blockbench; keep the block's four hitboxes on the model's elements.

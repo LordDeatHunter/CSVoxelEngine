@@ -116,7 +116,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Interaction/                 # raycast and targeting, mining, combat and the slice combo,
                                #   placement, support, doors and stairs, multiblocks, the selection
                                #   outline, the bow's shot (BowShotTests), the cobweb and its blade and fall flags
-                               #   (CobwebTests); its own helper
+                               #   (CobwebTests), a blade's on-hit effects (OnHitEffectsTests); its own helper
                                #   SupportTestWorld
   DevStudio/                   # the OpenGLTest.DevStudio project: the timeline, the
                                #   preview states, the display editor and its JSON writer, the quest editor
@@ -170,7 +170,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Camps/                     # goblin camps: the fire first, torch-bearing goblins round it, one a dark night
     Caves/                     # the cave spawn filter and rules, the cave mob manager (spawns by biome, tier, caps, attacks)
     Dens/                      # the living den: hatching, trampled and nearby sac bursts, the broodmother's rise,
-                               #   cooldown and its save, the den's spider spawns
+                               #   cooldown and its save, the den's spider spawns, the webshot bow's temporary webs
     Leatherwork/               # the tanning vat: water, bark and batch rules, the pause, the finish, collect, sweep, save, wire
     WorkStations/              # the work station on the anvil and the fleshing beam: stack, offer, pick or auto-pick, hits,
                                #   a result waiting for its collect item, sweep, save, wire
@@ -293,6 +293,8 @@ tools/                                # asset generators: models, animation clip
   generate-sandworm-model.py          # deterministic sandworm .bbmodel, skin and fang sprite (placeholder art); --check
   generate-spell-sfx.py               # deterministic placeholder spell sounds (spell_cast/impact/fizzle.wav), --check
   generate-bone-pile-texture.py       # deterministic placeholder bone_pile tile (the pebble renderer's chips): ivory, 4 colors
+  generate-brood-item-sprites.py      # deterministic placeholder sprites: broodmother fang, royal silk, brood dagger and the
+                                      #   webshot bow (bow.png recolored)
   generate-cobweb-texture.py          # deterministic placeholder cobweb tile: an orb web of 1 px threads, 3 colors
   generate-crawler-item-sprites.py    # deterministic placeholder sprites of the crawlers' drops (spider silk, scorpion
                                       #   stinger); --check

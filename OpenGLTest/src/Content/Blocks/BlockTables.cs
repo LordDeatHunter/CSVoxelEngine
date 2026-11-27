@@ -88,6 +88,7 @@ internal static class BlockTables
         BlockType.SoftLandingById = new bool[idCount];
         BlockType.SinkById = new float[idCount];
         BlockType.BlocksSightById = new bool[idCount];
+        BlockType.UntargetableById = new bool[idCount];
         BlockType.ContactDamageById = new float[idCount];
         BlockType.TreeWoodById = new bool[idCount];
         BlockType.FullCubeById = new bool[idCount];

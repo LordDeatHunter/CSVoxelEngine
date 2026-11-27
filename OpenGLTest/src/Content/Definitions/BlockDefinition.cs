@@ -144,6 +144,13 @@ public sealed class BlockDefinition
     public bool? BlocksSight { get; set; }
 
     /// <summary>
+    /// Whether the crosshair can aim at the block at all (outline, mining, a click on it). Default true; false makes
+    /// every ray walk through it as if it were air (a webshot bow's temporary web), so it can never be mined and a
+    /// placement aims past it. Only on a block that does not collide (<c>solid</c> false) and has no item.
+    /// </summary>
+    public bool? Targetable { get; set; }
+
+    /// <summary>
     /// Damage a body overlapping the block takes every <see cref="ContactDamage.TickSeconds"/>
     /// while it touches it (a cactus pricks for 1). 0 (the default) means harmless. Read only for
     /// a body's own box, never for the block it stands on top of.

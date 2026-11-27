@@ -255,6 +255,10 @@ public class World
     /// <summary>The spider dens' egg sacs and broodmothers; null on a client (whose spiders are mirrors) and without cave mobs.</summary>
     internal SpiderDenManager? Dens { get; }
 
+    /// <summary>The webshot bow's temporary webs: strung and cleared where the world is authoritative, mirrored from the
+    /// cells on a client; both draw them.</summary>
+    internal TempWebs TempWebs { get; }
+
     /// <summary>A body of <paramref name="player"/> landed with its feet at <paramref name="feet"/> after a drop of
     /// <paramref name="drop"/> blocks: the egg sacs it came down on burst (<see cref="SpiderDenManager.NoteLanding"/>).</summary>
     internal void TrampleEggSacs(PlayerContext player, Vector3 feet, float drop) =>
@@ -607,7 +611,9 @@ public class World
                 CollapseEffects = new TowerCollapseEffects(Camera, _debris, _chunkManager, _towers);
             if (!serverMode)
                 ConqueredEffects = new FloorConqueredEffects(Camera, _towers, Sounds);
-            // The dens' living side, authoritative only; built before the persistence, which restores their broodmothers' deaths
+            // The temporary webs, and the dens' living side (authoritative only); built before the persistence, which
+            // restores the webs still standing and the broodmothers' deaths
+            TempWebs = new TempWebs(_chunkManager, clientMode ? null : _fluidManager, Edits.NotifyLodEdit, !clientMode);
             if (_caveMobs != null && !clientMode)
             {
                 Dens = new SpiderDenManager(_caveMobs, _mobCaps);
@@ -1197,6 +1203,7 @@ public class World
         LocalPlayer.ApplyGear(simulatesMana: false);
         // A waystone trip the server landed stays put until this side's chunks there are in
         WaystoneTravel.Update(deltaTime);
+        TempWebs.Update((float)deltaTime, null);
 
         var feet = Camera.Position - new Vector3(0f, Camera.EyeHeight, 0f);
         if (_chunkManager.ChunkAt(MathUtils.FloorToInt(feet.X), MathUtils.FloorToInt(feet.Y),
@@ -1427,6 +1434,7 @@ public class World
 
         // The mobs: their targets, the slime and goblin updates and the damage they deal (MobDirector)
         Director.Update(deltaTime);
+        TempWebs.Update((float)deltaTime, _mobs);
         _skeletonRattle?.Tick((float)deltaTime, Skeletons, Camera.Position);
         if (_wildlifeCalls != null)
             foreach (var calls in _wildlifeCalls)

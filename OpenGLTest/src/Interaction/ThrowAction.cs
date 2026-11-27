@@ -154,6 +154,7 @@ internal sealed class ThrowAction
             ThrowerId = player.PlayerId,
             Critical = BowShot.Critical(charge01),
             Shot = true,
+            Webs = bow.Webs,
         });
         return true;
     }
@@ -339,6 +340,7 @@ internal sealed class ThrowAction
                 {
                     Strikes.StrikeMob(hit, projectile.Damage, projectile.Origin);
                     LeaveInMob(projectile, hit);
+                    if (projectile.Webs is { } webs) _world.TempWebs.String(hit.Position, webs);
                 }
                 else
                     // The cosmetic copy's connect sparks where it stops on the mirrored mob
@@ -349,7 +351,10 @@ internal sealed class ThrowAction
 
             if (alive) continue;
             if (!_clientMode)
+            {
                 Land(projectile);
+                if (projectile.Webs is { } webs) _world.TempWebs.String(projectile.Position, webs);
+            }
             _thrown.RemoveAt(i);
         }
     }

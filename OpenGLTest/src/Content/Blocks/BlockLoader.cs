@@ -173,6 +173,7 @@ internal static class BlockLoader
             SoftLanding = bodySurface.SoftLanding,
             Sink = bodySurface.Sink,
             BlocksSight = definition.BlocksSight ?? true,
+            Targetable = BlockFieldRules.ParseTargetable(definition, solid, path),
             ContactDamage = ground.ContactDamage,
             CullSelf = definition.CullSelf ?? false,
             // Tree wood is drawn at any thickness down to a 1 px twig, so it never darkens
@@ -283,6 +284,7 @@ internal static class BlockLoader
         BlockType.SoftLandingById[id] = type.SoftLanding;
         BlockType.SinkById[id] = type.Sink;
         BlockType.BlocksSightById[id] = type.BlocksSight;
+        BlockType.UntargetableById[id] = !type.Targetable;
         BlockType.ContactDamageById[id] = type.ContactDamage;
         BlockType.CastsAoById[id] = type.CastsAmbientOcclusion;
         BlockType.TreeWoodById[id] = type.Renderer == BlockRenderer.TreeWood;

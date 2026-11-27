@@ -1,0 +1,17 @@
+{
+  // Brood Dagger: the broodmother's fang set on a silk-wrapped grip. A quick slice whose every hit leaves venom in the
+  // wound and drags the legs as if webbed. Placeholder sprite (tools/generate-brood-item-sprites.py, USER_TODO.md).
+  "name": "Brood Dagger",
+  "texture": "assets/textures/items/brood_dagger.png",
+  "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
+  "attack": "slice",
+  "reach": 5,
+  "swingSeconds": 0.5,
+  "trail": { "color": [176, 32, 44] },
+  "entityDamage": 16,
+  "rarity": "rare",
+  "onHit": [
+    { "trigger": "on_hit", "effect": "venom" },
+    { "trigger": "on_hit", "effect": "slowness", "scale": 0.8 }
+  ]
+}

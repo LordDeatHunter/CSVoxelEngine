@@ -301,6 +301,7 @@ OpenGLTest/
       Definitions/             # the JSON DTOs
         BlockDefinition.cs, ItemDefinition.cs,
           LootTableDefinition.cs, ModelDefinition.cs  # JSON DTOs
+        OneOrManyConverter.cs  # reads a field holding one object or an array of them as an array (a blade's onHit)
         AlloyRecipeDefinition.cs # JSON shape of assets/data/recipes/alloy/<name>.json: result + parts
         CastRecipeDefinition.cs # (fired mold, material) -> result + cooling
         CookRecipeDefinition.cs # JSON shape of assets/data/recipes/cook/<name>.json

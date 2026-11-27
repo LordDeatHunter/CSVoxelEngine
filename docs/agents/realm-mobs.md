@@ -292,7 +292,8 @@ scorpion (see "Scorpion" below). What they share is the abstract `CrawlerMob` (a
 pool and the blows; shared numbers in `CrawlerConfig`): the clinging, the legs, the drawn body, the knock off a wall and
 the wire stance, everything in this section that is not the bite or the spawning. A kind adds its body size, speed,
 attacks and death roll.
-The giant spider (`spider.json`, hp 18, loot spider silk) and the broodmother (`spider_broodmother.json`, hp 150, a
+The giant spider (`spider.json`, hp 18, loot spider silk) and the broodmother (`spider_broodmother.json`, hp 150, loot
+silk, bones, always her `broodmother_fang` (the brood dagger) and one or two `royal_silk` (the webshot bow), a
 miniboss) are one class, `Spider` (numbers in `SpiderConfig`). All crawler models were built in Blockbench through its
 MCP plugin (no generator, the skin embedded; `USER_TODO.md`).
 - **Clinging** (`SurfaceCrawler`, GL-free): the body is a cube (`SpiderBodySize` 0.64, the broodmother 1.5), so it

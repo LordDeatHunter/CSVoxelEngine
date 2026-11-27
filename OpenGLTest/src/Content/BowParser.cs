@@ -51,7 +51,23 @@ internal static class BowParser
                 throw new InvalidOperationException($"Item '{path}' has a bow.string.color that is not three integers in 0..255.");
             color = new Rgba((byte)rgb[0], (byte)rgb[1], (byte)rgb[2]);
         }
-        return new BowProfile(ammo, speed, damage, gravity, top, bottom, thickness / width, color);
+        return new BowProfile(ammo, speed, damage, gravity, top, bottom, thickness / width, color, ParseWebs(bow.Webs, path));
+    }
+
+    private static WebShot? ParseWebs(ItemDefinition.BowWebsDefinition? webs, string path)
+    {
+        if (webs == null) return null;
+        var min = webs.Min ?? 1;
+        var max = webs.Max ?? min;
+        if (min < 1 || max < min || max > 8)
+            throw new InvalidOperationException($"Item '{path}' has bow.webs {min}..{max}; expected 1..8 with min at most max.");
+        var seconds = webs.Seconds ?? 4f;
+        if (!(seconds >= 0.5f && seconds <= 30f))
+            throw new InvalidOperationException($"Item '{path}' has bow.webs.seconds {seconds}; expected 0.5..30.");
+        var radius = webs.Radius ?? 1.5f;
+        if (!(radius >= 0.5f && radius <= 4f))
+            throw new InvalidOperationException($"Item '{path}' has bow.webs.radius {radius}; expected 0.5..4.");
+        return new WebShot(min, max, seconds, radius);
     }
 
     /// <summary>The sprite-local point (the unit square centered on the origin, image top at +Y, the space

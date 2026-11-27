@@ -84,6 +84,19 @@ public sealed class StationSaveData
     /// <summary>The battle towers' floor locks (a tower nobody entered has none and starts sealed).</summary>
     public List<TowerData>? Towers { get; set; }
 
+    /// <summary>The webshot bow's temporary webs still standing (<see cref="Simulation.Dens.TempWebs"/>).</summary>
+    public List<TempWebData>? TempWebs { get; set; }
+
+    /// <summary>One temporary web: its cell and the seconds it has left.</summary>
+    public sealed class TempWebData
+    {
+        /// <summary>The web's cell as <c>int[3]</c>.</summary>
+        public int[]? Cell { get; set; }
+
+        /// <summary>Seconds of life it had left when saved.</summary>
+        public float SecondsLeft { get; set; }
+    }
+
     /// <summary>The spider dens whose broodmother has died (a den whose mother never died has none).</summary>
     public List<DenData>? Dens { get; set; }
 

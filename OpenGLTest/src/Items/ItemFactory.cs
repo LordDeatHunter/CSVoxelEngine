@@ -67,7 +67,7 @@ public static class ItemFactory
         Rarity Rarity = Rarity.Common,
         GearInfo? Equip = null,
         ShrapnelProfile? Shrapnel = null,
-        GearPassive? OnHit = null,
+        IReadOnlyList<GearPassive>? OnHit = null,
         HeldModel? HeldModel = null,
         float ThrowChargeNeeded = 0f,
         bool ThrowSticks = false,

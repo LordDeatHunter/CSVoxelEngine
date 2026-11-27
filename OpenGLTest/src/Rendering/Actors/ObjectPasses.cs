@@ -9,6 +9,8 @@ using VoxelEngine.Particles.Collapse;
 using VoxelEngine.Particles.Heave;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
+using VoxelEngine.Simulation.Dens;
+using VoxelEngine.WorldGen.Dens;
 
 namespace VoxelEngine.Rendering.Actors;
 
@@ -97,6 +99,24 @@ internal sealed class ObjectPasses
     {
         if (camera == null || thrown.Count == 0) return;
         DrawThrown(thrown, camera.GetViewProjection(), mirror: false);
+    }
+
+    /// <summary>Draws the webshot bow's temporary webs (<see cref="TempWebs"/>): the cobweb's cross model in each web's
+    /// pose (<see cref="TempWebs.Pose"/>, off its cell's grid and spreading open), lit where it stands.</summary>
+    internal void RenderTempWebs(Camera camera, IReadOnlyList<TempWebs.View> webs)
+    {
+        if (camera == null || webs.Count == 0) return;
+        var mesh = _owner.BlockCubes.Get(SpiderDenStamp.Cobweb);
+        if (mesh == null) return;
+        _owner.WorldShader.Use();
+        _owner.BindEntityTextures(false);
+        var viewProj = camera.GetViewProjection();
+        for (var i = 0; i < webs.Count; i++)
+        {
+            var model = TempWebs.Pose(webs[i]);
+            _owner.SetDrawUniforms(model, model * viewProj, 1f, _owner.LightAt(webs[i].Cell + new Vector3(0.5f)));
+            mesh.Render();
+        }
     }
 
     internal void DrawThrown(IReadOnlyList<ThrownProjectile> thrown, in Matrix4x4 viewProj, bool mirror)

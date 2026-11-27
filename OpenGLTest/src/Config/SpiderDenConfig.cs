@@ -102,6 +102,10 @@ public static class SpiderDenConfig
     /// <summary>The chance a cave spawn inside a den is a spider, whatever the cave biome (the rest roll as usual).</summary>
     public const float DenSpiderSpawnChance = 0.85f;
 
+    /// <summary>How long a mob caught in a temporary web stays slowed after it last touched one, as a share of the
+    /// <c>slowness</c> effect's own duration (renewed every frame it stays caught).</summary>
+    public const float TempWebSlownessScale = 0.4f;
+
     /// <summary>How many den cells around a searcher <c>/locate den</c> looks through.</summary>
     public const int LocateRings = 6;
 }

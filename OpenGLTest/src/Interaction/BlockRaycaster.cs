@@ -123,7 +123,7 @@ public static class BlockRaycaster
                 || (includeFluids && step > 0 && FluidState.IsSource(chunkManager.GetStateGlobal(cellX, cellY, cellZ))));
             // A sight-only walk (the combat line of sight) walks through a block that does not
             // block sight (a plant): the plant still aims for mining, it just never stops a punch
-            if (!targetsCell) return false;
+            if (!targetsCell || !BlockType.TargetableAt(cellId)) return false;
             if (sightOnly && !BlockType.BlocksSightAt(cellId)) return false;
 
             // Every cell aims at its drawn shape: tree wood at its node and tubes, layered

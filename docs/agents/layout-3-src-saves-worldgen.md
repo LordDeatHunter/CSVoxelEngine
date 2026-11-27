@@ -166,6 +166,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       SandwormManager.cs       # the sandworm boss: one at a time, summoned (by a dragonfly wing), hunts, bites, loot, retreat; client mirrors
       SlimeManager.cs          # slimes: hop AI tick, contact damage, loot, ring spawning (surface, and caves but the magma deep)
       Dens/                    # the living spider dens (see "Spider dens")
+        TempWebs.cs            # the webshot bow's temporary webs: strung round a hit, cleared on time, slowing mobs, the
+                               #   client's mirror from cells, the drawn spread pose
         SpiderDenManager.cs    # hatches a broken sac, bursts trampled and nearby sacs, raises each den's broodmother
                                #   with her saved respawn cooldown
       Caves/                   # cave spawning by cave biome, namespace VoxelEngine.Simulation.Caves (see "Cave mobs")

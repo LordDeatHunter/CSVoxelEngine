@@ -74,9 +74,11 @@ internal sealed class MobStrikes
             striker?.NoteCombat();
             // Worn gear's on-hit passives (a client never strikes a mob: its mobs are mirrors)
             GearPassives.OnHit(striker, mob, Random.Shared.NextSingle);
-            // The blade's own on-hit effect (a cinder sword sets its target alight)
-            if (weapon?.OnHit is { } onHit && Random.Shared.NextSingle() < onHit.Chance)
-                StatusEffects.Apply(mob, onHit.Effect, onHit.Scale);
+            // The blade's own on-hit effects, each rolled on its own (a cinder sword sets its target alight)
+            if (weapon != null)
+                foreach (var onHit in weapon.OnHit)
+                    if (Random.Shared.NextSingle() < onHit.Chance)
+                        StatusEffects.Apply(mob, onHit.Effect, onHit.Scale);
             if (!shrapnel.IsEmpty) _world.Shrapnel.Burst(mob, shrapnel, striker);
         }
         ShowLandedHit(mob, hits);

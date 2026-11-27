@@ -1,0 +1,10 @@
+{
+  // The broodmother's fang set on a branch grip bound with spider silk
+  "result": "item/brood_dagger",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/broodmother_fang", "count": 1 },
+    { "item": "item/branch", "count": 1 },
+    { "item": "item/spider_silk", "count": 2 }
+  ]
+}
