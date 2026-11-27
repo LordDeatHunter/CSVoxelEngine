@@ -62,6 +62,11 @@ public static class SkyIslandConfig
     /// hang over one another, more layers fill the band's height as well as its breadth.</summary>
     public const int IslandLayers = 3;
 
+    /// <summary>More layers of island candidates per cell that roll only round a landmass, each always a crumb,
+    /// accepted where the landmass's weight beats a roll (SkyIslands): the small islands sprinkled over, under and
+    /// between its plates and across its fringe.</summary>
+    public const int IslandCrumbLayers = 3;
+
     /// <summary>The least open sky between an island's nominal outline and a landmass plate it does not hang
     /// clear over or under.</summary>
     public const float IslandPlateGapBlocks = 6f;
@@ -162,10 +167,10 @@ public static class SkyIslandConfig
     // --- Landmasses: great floating continents, one hashed candidate per big cell (SkyLandmasses) ---
 
     /// <summary>Side of the square cell that rolls at most one landmass.</summary>
-    public const int LandmassCellBlocks = 1400;
+    public const int LandmassCellBlocks = 1000;
 
     /// <summary>Chance a landmass cell rolls a candidate.</summary>
-    public const float LandmassChance = 0.9f;
+    public const float LandmassChance = 1f;
 
     /// <summary>Skew of the landmass size roll toward small.</summary>
     public const float LandmassSizeSkew = 1.0f;
@@ -177,7 +182,7 @@ public static class SkyIslandConfig
     public const float LandmassMaxRadius = 560f;
 
     /// <summary>The least open sky between two landmasses' bounding discs.</summary>
-    public const float LandmassGapBlocks = 60f;
+    public const float LandmassGapBlocks = 40f;
 
     /// <summary>The ring around a landmass' bounding disc, as a share of its radius, in which broken-off islands drift.</summary>
     public const float LandmassFringeShare = 0.35f;

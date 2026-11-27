@@ -375,7 +375,7 @@ public sealed class SkyIslandTests
         int openSky = 0, crumbs = 0;
         for (var gx = -40; gx <= 40; gx++)
         for (var gz = -40; gz <= 40; gz++)
-        for (var layer = 0; layer < SkyIslandConfig.IslandLayers; layer++)
+        for (var layer = 0; layer < SkyIslands.Layers; layer++)
         {
             if (!SkyIslands.TryGetIsland(gx, gz, out var island, layer)) continue;
 

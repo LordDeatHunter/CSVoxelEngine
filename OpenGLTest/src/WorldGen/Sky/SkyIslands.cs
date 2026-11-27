@@ -11,7 +11,8 @@ namespace VoxelEngine.WorldGen.Sky;
 /// anywhere in the band, accepted where max(<see cref="SkyIslandConfig.IslandOpenSkyWeight"/>, its center's
 /// zone weight) beats a roll, so islands stand everywhere and a zone is a denser cluster on top; in the open
 /// sky it is a large island of one of several shapes (<see cref="SkyIslandShapes"/>) and over and around a
-/// landmass a small crumb (<see cref="RadiusOf"/>), and it is kept <see cref="SkyIslandConfig.IslandGapBlocks"/>
+/// landmass a small crumb (<see cref="RadiusOf"/>); <see cref="SkyIslandConfig.IslandCrumbLayers"/> more layers roll only
+/// crumbs, and only round a landmass, so they are sprinkled over, under and between its plates. Each is kept <see cref="SkyIslandConfig.IslandGapBlocks"/>
 /// clear of its lower-hash neighbors unless one hangs clear over the other, and clear over or under every
 /// landmass plate beneath it (<see cref="SkyLandmasses.TryFindPlates"/>), so islands stack. Everything is a pure
 /// function of position and <see cref="WorldGenerationConfig.Seed"/>, safe on any worker thread; nothing is
@@ -22,11 +23,14 @@ public static class SkyIslands
     /// <summary>
     /// The most islands <see cref="CollectIslands"/> writes for a box no wider than the sky ruin box: at most
     /// 2 x 2 island cells reach it (see <see cref="SkyIslandConfig.IslandCellBlocks"/>), each of
-    /// <see cref="SkyIslandConfig.IslandLayers"/> layers, plus the few landmass
+    /// <see cref="Layers"/> layers, plus the few landmass
     /// discs whose bounds reach it (landmass discs keep <see cref="SkyIslandConfig.LandmassGapBlocks"/> apart);
     /// every caller's stack buffer is this long.
     /// </summary>
-    public const int MaxIslandsPerBox = 20;
+    public const int MaxIslandsPerBox = 4 * Layers + 8;
+
+    /// <summary>Every island layer of a cell: the ordinary ones, then the crumb layers that roll only round a landmass.</summary>
+    public const int Layers = SkyIslandConfig.IslandLayers + SkyIslandConfig.IslandCrumbLayers;
 
     private const int ZoneSalt = 0x534B595A; // "SKYZ"
     private const int IslandSalt = 0x534B5949; // "SKYI"; each island layer adds its index
@@ -119,7 +123,7 @@ public static class SkyIslands
 
     /// <summary>
     /// The island of cell (<paramref name="gx"/>, <paramref name="gz"/>) in one of its
-    /// <see cref="SkyIslandConfig.IslandLayers"/> layers, each an independent roll: false when it has no candidate
+    /// <see cref="Layers"/> layers, each an independent roll: false when it has no candidate
     /// (<see cref="TryGetCandidate"/>) or its candidate gives way to a crowding neighbor's
     /// (<see cref="YieldsToNeighbor"/>).
     /// </summary>
@@ -141,11 +145,16 @@ public static class SkyIslands
                 SkyIslandConfig.IslandSizeSkew, out hash, out var centerX, out var centerZ, out var size))
             return false;
 
-        // Accepted when max(open-sky floor, zone weight) beats the roll; the zone is only asked above the floor
+        // Accepted when max(open-sky floor, zone weight) beats the roll; the zone is only asked above the floor. A
+        // crumb layer's candidate stands only where a landmass's weight beats the roll
         var roll = SplitMix64.Unit(hash, 4);
-        if (roll >= SkyIslandConfig.IslandOpenSkyWeight && ZoneAt(centerX, centerZ).Weight <= roll) return false;
+        if (IsCrumbLayer(layer))
+        {
+            if (!SkyLandmasses.TryFindInfluence(centerX, centerZ, out _, out var landWeight) || landWeight <= roll) return false;
+        }
+        else if (roll >= SkyIslandConfig.IslandOpenSkyWeight && ZoneAt(centerX, centerZ).Weight <= roll) return false;
 
-        var radius = RadiusOf(hash, centerX, centerZ, size);
+        var radius = RadiusOf(hash, centerX, centerZ, size, layer);
         var shape = SkyIslandShapes.Pick(radius, SplitMix64.Unit(hash, 7));
         SkyIslandShapes.Size(shape, radius, SplitMix64.Unit(hash, 9), SplitMix64.Unit(hash, 5), out var dome, out var depth);
         island = new SkyIsland(centerX, centerZ, radius, 0, dome, depth, Shape: shape, Variant: SplitMix64.Unit(hash, 8));
@@ -177,16 +186,20 @@ public static class SkyIslands
     /// <paramref name="size"/> (0..1): a large island (<see cref="SkyIslandConfig.IslandShapeMinRadius"/>..
     /// <see cref="SkyIslandConfig.IslandMaxRadius"/>) in the open sky, and a crumb
     /// (<see cref="SkyIslandConfig.IslandMinRadius"/>..<see cref="SkyIslandConfig.IslandShapeMinRadius"/>) where a
-    /// landmass's weight there beats a roll, so the crumbs gather over a landmass and thin out across its fringe.
+    /// landmass's weight there beats a roll, so the crumbs gather over a landmass and thin out across its fringe;
+    /// a crumb layer's candidate is always a crumb.
     /// </summary>
-    private static float RadiusOf(ulong hash, float centerX, float centerZ, float size)
+    private static float RadiusOf(ulong hash, float centerX, float centerZ, float size, int layer)
     {
-        var crumb = SkyLandmasses.TryFindInfluence(centerX, centerZ, out _, out var weight)
-                    && SplitMix64.Unit(hash, 10) < weight;
+        var crumb = IsCrumbLayer(layer)
+                    || (SkyLandmasses.TryFindInfluence(centerX, centerZ, out _, out var weight)
+                        && SplitMix64.Unit(hash, 10) < weight);
         return crumb
             ? MathUtils.Lerp(SkyIslandConfig.IslandMinRadius, SkyIslandConfig.IslandShapeMinRadius, size)
             : MathUtils.Lerp(SkyIslandConfig.IslandShapeMinRadius, SkyIslandConfig.IslandMaxRadius, size);
     }
+
+    private static bool IsCrumbLayer(int layer) => layer >= SkyIslandConfig.IslandLayers;
 
     /// <summary>
     /// Whether the candidate <paramref name="island"/> of cell (<paramref name="gx"/>, <paramref name="gz"/>)
@@ -203,7 +216,7 @@ public static class SkyIslands
         TerrainSites.CellRange(island.CenterZ, SkyIslandConfig.IslandCellBlocks, reach, out var minZ, out var maxZ);
         for (var ox = minX; ox <= maxX; ox++)
         for (var oz = minZ; oz <= maxZ; oz++)
-        for (var otherLayer = 0; otherLayer < SkyIslandConfig.IslandLayers; otherLayer++)
+        for (var otherLayer = 0; otherLayer < Layers; otherLayer++)
         {
             if (ox == gx && oz == gz && otherLayer == layer) continue;
             if (!TerrainSites.TryRoll(ox, oz, SkyIslandConfig.IslandCellBlocks, IslandSalt + otherLayer, SkyIslandConfig.IslandChance,
@@ -217,7 +230,7 @@ public static class SkyIslands
             var d2 = dx * dx + dz * dz;
             if (d2 >= reach * reach) continue;
 
-            var spacing = island.Radius + SkyIslandConfig.IslandGapBlocks + RadiusOf(otherHash, otherX, otherZ, otherSize);
+            var spacing = island.Radius + SkyIslandConfig.IslandGapBlocks + RadiusOf(otherHash, otherX, otherZ, otherSize, otherLayer);
             if (d2 >= spacing * spacing) continue;
             if (!TryGetCandidate(ox, oz, otherLayer, out _, out var other)) continue;
             if (other.Floor <= island.Ceiling && island.Floor <= other.Ceiling) return true;
@@ -244,7 +257,7 @@ public static class SkyIslands
 
         for (var gx = cellMinX; gx <= cellMaxX; gx++)
         for (var gz = cellMinZ; gz <= cellMaxZ; gz++)
-        for (var layer = 0; layer < SkyIslandConfig.IslandLayers; layer++)
+        for (var layer = 0; layer < Layers; layer++)
         {
             if (!TryGetIsland(gx, gz, out var island, layer)) continue;
             if (island.CenterX + island.Radius < minX || island.CenterX - island.Radius > maxX + 1

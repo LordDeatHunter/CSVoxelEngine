@@ -436,7 +436,9 @@ the island stands (`SkyIslands.RadiusOf`): in the open sky it is a **large islan
 (`IslandShapeMinRadius..IslandMaxRadius`), the standard one, and where a landmass's weight at its center
 (`SkyLandmasses.TryFindInfluence`: 1 over the bounding disc, easing to 0 across the fringe) beats a roll it is
 a small **crumb** (`IslandMinRadius..IslandShapeMinRadius`), so the crumbs drift only over and around the
-landmasses (`SkyIslandTests.TheOpenSkyHoldsLargeIslandsAndTheCrumbsDriftOnlyRoundALandmass`). From
+landmasses (`SkyIslandTests.TheOpenSkyHoldsLargeIslandsAndTheCrumbsDriftOnlyRoundALandmass`). `IslandCrumbLayers`
+more layers per cell (`SkyIslands.Layers` counts them all) roll only crumbs, accepted where a landmass's weight beats
+the roll, so the small islands are sprinkled thickly over, under and between a landmass's plates and across its fringe. From
 `IslandShapeMinRadius` up the shape is rolled (`SkyIslandShapes.Pick`; the crumbs are plain
 domes): `Dome` (a gentle dome over a tapering cone), `Mesa` (a flat top ending in a cliff over a thick slab),
 `Spire` (a tall central peak), `Crater` (by its `Variant` a ring round a hole through the island or a rim round
@@ -459,8 +461,9 @@ tree roots on one of a column's islands by a roll and grows clear of all of them
 
 **Sky landmasses** (`WorldGen/Sky/SkyLandmasses.cs`, `SkyPlates.cs`, `SkyIslandConfig.Landmass*` and `Plate*`,
 seed offsets 175-178 and 221-222) are floating continents beside the ordinary islands: one hashed candidate per
-`LandmassCellBlocks` (1400) cell (`TerrainSites`, salt "SKYL"), a bounding radius spread evenly from
-`LandmassMinRadius` (220) to `LandmassMaxRadius` (560), kept `LandmassGapBlocks` clear of lower-hash neighbors. A
+`LandmassCellBlocks` (1000) cell (`TerrainSites`, salt "SKYL", every cell rolling one), a bounding radius spread
+evenly from `LandmassMinRadius` (220) to `LandmassMaxRadius` (560), kept `LandmassGapBlocks` (40) clear of lower-hash
+neighbors, so a flight across the sky meets one every kilometer or so. A
 landmass is a `SkyIsland` with an `Aspect` (`IsLandmass`; `Radius` is its bounding disc, `Dome` its hill height,
 `Depth` its keel, `PlateBlocks` its plate spacing), so `CollectIslands` hands it out first and the stamp, flora,
 sky trees, ruins and mob spawner read it unchanged. Its coast is a long ellipse of a hashed turn and aspect
