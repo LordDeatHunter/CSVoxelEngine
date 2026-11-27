@@ -1,0 +1,6 @@
+{
+  // Old bones off a den's floor
+  "pools": [
+    { "rolls": { "min": 1, "max": 2 }, "entries": [ { "item": "item/bone" } ] }
+  ]
+}

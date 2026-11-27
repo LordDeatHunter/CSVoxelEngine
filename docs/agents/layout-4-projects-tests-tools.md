@@ -217,6 +217,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Hell/                      # the hell caverns, biomes, palette and flora (mirrors src/WorldGen/Hell)
     Sky/                       # the solid cloud patches, the cloud sea, the sky islands, the sky biomes and their
                                #   flora (mirrors src/WorldGen/Sky)
+    Dens/                      # the spider dens: a pure site, the cavern's dressing and heart chest, the cracks open
+                               #   past the shell, the point lookup (mirrors src/WorldGen/Dens)
     Structures/                # templates, the ruins and their waystone satellites, the battle towers (TowerShellTests:
                                #   stair, landings, the door and roof seal flood fills (the parapet and the forcefield
                                #   dome), the closed doors; TowerPlacementTests: rarity,
@@ -288,6 +290,7 @@ tools/                                # asset generators: models, animation clip
   generate-mold-models.ps1            # the eighteen cast molds' block models under assets/models/block/, from their sprites' alpha silhouettes
   generate-sandworm-model.py          # deterministic sandworm .bbmodel, skin and fang sprite (placeholder art); --check
   generate-spell-sfx.py               # deterministic placeholder spell sounds (spell_cast/impact/fizzle.wav), --check
+  generate-bone-pile-texture.py       # deterministic placeholder bone_pile tile (the pebble renderer's chips): ivory, 4 colors
   generate-cobweb-texture.py          # deterministic placeholder cobweb tile: an orb web of 1 px threads, 3 colors
   generate-crawler-item-sprites.py    # deterministic placeholder sprites of the crawlers' drops (spider silk, scorpion
                                       #   stinger); --check

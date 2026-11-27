@@ -195,7 +195,7 @@ OpenGLTest/
                                #   (/help's)
       Definitions/             # one class per command with its Register: HelpCommand, TeleportCommand (LineTo, the /tp a link
                                #   suggests), GiveCommand, SummonCommand, TimeCommand, GameModeCommand, FlyCommand, KillCommand,
-                               #   LocateCommand (Tower, Volcano: the linked /locate answers), OperatorCommands (/op and /deop,
+                               #   LocateCommand (Tower, Volcano, Den: the linked /locate answers), OperatorCommands (/op and /deop,
                                #   multiplayer-only)
     Config/                    # every tuning constant, one static class per domain (all const or static
                                #   readonly, read concurrently by every thread; namespace VoxelEngine.Config)
@@ -246,6 +246,7 @@ OpenGLTest/
                                #   SkyConfig.SkyCloudSea*, cover and detail noises)
       DoorConfig.cs            # the side-hinged doors' swing: its length and the per-tick push cap
       SpiderConfig.cs          # the giant spider and the broodmother: body, bite, cave and surface spawn chances
+      SpiderDenConfig.cs       # the spider dens: cell and chance, cavern size, cover, warp, cracks, web and bone density
       StatusEffectConfig.cs    # status effects: the duration scale cap, the block writer's reach and write caps,
                                #   the mob tint strength, the particle emitter cap and rate
       SkyConfig.cs             # day length, sun and glare, sky dome, stars, moon, moonlight, aurora, clouds, wind,

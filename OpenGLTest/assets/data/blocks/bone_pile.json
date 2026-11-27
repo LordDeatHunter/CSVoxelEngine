@@ -1,0 +1,18 @@
+{
+  // A scatter of old bones on a spider den's floor (SpiderDenStamp): drawn as a few pale chips like a pebble pile, it
+  // drops a bone or two. Worldgen only.
+  "name": "Bones",
+  "model": { "parent": "block/cube_all", "textures": { "all": "bone_pile" } },
+  "sfx": "hit_rock",
+  "hardness": 0.5,
+  "renderer": "pebbles",
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "hasItem": false,
+  "needsSupport": true,
+  "stackMax": 3,
+  "loot": "bone_pile",
+  "hitbox": { "min": [0, 0, 0], "max": [1, 0.25, 1] }
+}

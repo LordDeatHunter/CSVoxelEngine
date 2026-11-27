@@ -1,0 +1,29 @@
+{
+  // A spider den's heart: what its victims carried. Silk in plenty, ore and ingots, a draught or bandage, the odd
+  // arrow bundle, and now and then a piece of uncommon gear.
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/spider_silk", "count": { "min": 3, "max": 8 } } ] },
+    {
+      "rolls": { "min": 1, "max": 3 },
+      "entries": [
+        { "item": "item/copper_ingot", "weight": 3, "count": { "min": 1, "max": 3 } },
+        { "item": "item/tin_ingot", "weight": 3, "count": { "min": 1, "max": 3 } },
+        { "item": "item/hematite_ore", "weight": 2, "count": { "min": 1, "max": 3 } },
+        { "item": "item/flint_arrow", "weight": 3, "count": { "min": 4, "max": 10 } },
+        { "item": "item/bone", "weight": 2, "count": { "min": 2, "max": 5 } },
+        { "item": "item/bandage", "weight": 2, "count": { "min": 1, "max": 2 } },
+        { "item": "item/mana_draught", "weight": 1 }
+      ]
+    },
+    {
+      "chance": 0.4,
+      "rolls": 1,
+      "entries": [
+        { "item": "item/bone_charm", "weight": 2, "rarity": { "min": "uncommon", "max": "rare" } },
+        { "item": "item/focus_ring", "weight": 2, "rarity": { "min": "uncommon", "max": "rare" } },
+        { "item": "item/bow", "weight": 2 },
+        { "item": "item/miners_belt", "weight": 1, "rarity": { "min": "uncommon", "max": "rare" } }
+      ]
+    }
+  ]
+}

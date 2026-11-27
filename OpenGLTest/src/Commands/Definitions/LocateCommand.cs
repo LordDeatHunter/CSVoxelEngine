@@ -9,14 +9,15 @@ using VoxelEngine.WorldGen.Structures;
 namespace VoxelEngine.Commands.Definitions;
 
 /// <summary>
-/// <c>/locate tower</c> and <c>/locate volcano</c>: the nearest battle tower or volcano, its coordinates a link whose
-/// click suggests a <c>/tp</c> to the ground beside it (<see cref="Tower"/>, <see cref="Volcano"/>). Reads worldgen, so
+/// <c>/locate tower</c>, <c>/locate volcano</c> and <c>/locate den</c>: the nearest battle tower, volcano or spider den,
+/// its coordinates a link whose click suggests a <c>/tp</c> to the ground beside it (<see cref="Tower"/>,
+/// <see cref="Volcano"/>, <see cref="Den"/>). Reads worldgen, so
 /// it runs where the seed is: singleplayer, or the server for a connected player, searched from that player's eye.
 /// </summary>
 public static class LocateCommand
 {
     public static void Register(CommandDispatcher dispatcher) => dispatcher.Register(
-        Cmd.Literal("locate").Describe("Find the nearest battle tower or volcano")
+        Cmd.Literal("locate").Describe("Find the nearest battle tower, volcano or spider den")
             .Then(Cmd.Literal("tower").Executes(c =>
             {
                 var (text, link) = Tower(c.Self.Feet, c.Source.Host.Towers, c.Source.Host.WorldSource);
@@ -25,6 +26,11 @@ public static class LocateCommand
             .Then(Cmd.Literal("volcano").Executes(c =>
             {
                 var (text, link) = Volcano(c.Self.Feet, c.Source.Host.WorldSource);
+                c.Reply(text, link);
+            }))
+            .Then(Cmd.Literal("den").Executes(c =>
+            {
+                var (text, link) = Den(c.Self.Feet, c.Source.Host.WorldSource);
                 c.Reply(text, link);
             })));
 
@@ -58,6 +64,21 @@ public static class LocateCommand
             return (string.Create(CultureInfo.InvariantCulture,
                 $"No volcano within {WorldGenerationConfig.VolcanoLocateRings * WorldGenerationConfig.VolcanoCellBlocks} blocks"), null);
         return Found("Nearest volcano at ", found);
+    }
+
+    /// <summary>
+    /// The answer for a search from <paramref name="feet"/>: the nearest spider den within
+    /// <see cref="SpiderDenConfig.LocateRings"/> den cells (<see cref="StructureLocator.TryFindDen"/>), its heart's
+    /// coordinates linked to a teleport onto its floor, or a line with no link when none is found; one an imported map in
+    /// <paramref name="source"/> covers is skipped.
+    /// </summary>
+    public static (string Text, ChatLink? Link) Den(Vector3 feet, IWorldSource? source = null)
+    {
+        if (!StructureLocator.TryFindDen((int)MathF.Floor(feet.X), (int)MathF.Floor(feet.Z),
+                SpiderDenConfig.LocateRings, out var found, source))
+            return (string.Create(CultureInfo.InvariantCulture,
+                $"No spider den within {SpiderDenConfig.LocateRings << SpiderDenConfig.CellShift} blocks"), null);
+        return Found("Nearest spider den at ", found);
     }
 
     // "<prefix>[x, y, z], N blocks away", the coordinates a link to a teleport onto the landing

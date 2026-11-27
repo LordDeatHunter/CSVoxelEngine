@@ -63,6 +63,9 @@ body wears.
 ### Consumables
 
 - [ ] **Mana draught** — `mana_draught.png`.
+- [ ] **Bone pile** — `blocks/bone_pile.png` (32x32, the pebble renderer cuts a den floor's bone chips from it), made by
+  `tools/generate-bone-pile-texture.py` (ivory with a darker grain, 4 colors). Replace with hand-drawn art and delete the
+  generator. The den's `den_chest` wears the miner's chest skin (`chest_ruin_underground`) until it has its own.
 - [ ] **Cobweb** — `blocks/cobweb.png` (32x32 cutout, drawn on a cross model), made by `tools/generate-cobweb-texture.py`
   (an orb web of 1 px threads, 3 colors). Replace with hand-drawn art and delete the generator.
 - [ ] **Spider silk and scorpion stinger** — `spider_silk.png`, `scorpion_stinger.png` (32x32, drawn at half

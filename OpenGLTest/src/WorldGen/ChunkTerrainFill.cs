@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using VoxelEngine.Chunks;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Hell;
@@ -372,6 +373,16 @@ internal static class ChunkTerrainFill
             OceanFlora.Stamp(blocks, chunk.StateArray, column, worldX0, lowerBoundY, worldZ0);
         }
         timer?.Mark(Stage.OceanHabitats);
+
+        // The spider dens: a webbed cavern and its cracks into the caves around, after the cave palette (the cavern's walls
+        // keep their cave's rock) and before the underground ruins, whose sealed rooms keep their walls where they meet one
+        if (SpiderDenConfig.Enabled && Admits(stampGates, SpiderDenStamp.WriteBand(neighborhoodMaxHeight), lowerBoundY))
+        {
+            var state = chunk.StateArray;
+            SpiderDenStamp.Stamp(blocks, ref state, column, worldX0, lowerBoundY, worldZ0);
+            chunk.StateArray = state;
+        }
+        timer?.Mark(Stage.SpiderDens);
 
         // Sealed underground rooms and their waystone chambers, after the deep features and the cave life, so no
         // geode, mushroom, formation, gravel pocket or pool is left inside a room. A room's loot chests take their

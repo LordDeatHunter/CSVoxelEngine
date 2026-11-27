@@ -78,8 +78,10 @@ public static class WormCarver
         }
     }
 
-    // Clears the blocks inside one node's (slightly flattened) sphere that lie in this chunk
-    private static void CarveNode(ushort[] blocks, ColumnData column, int worldX0, int worldY0, int worldZ0, CaveNode node)
+    /// <summary>Clears the blocks inside one node's (slightly flattened) sphere that lie in this chunk, keeping the worm
+    /// margin under the ground outside entrance zones. Shared with the spider dens' cracks
+    /// (<see cref="Dens.SpiderDenStamp"/>).</summary>
+    internal static void CarveNode(ushort[] blocks, ColumnData column, int worldX0, int worldY0, int worldZ0, CaveNode node)
     {
         var r = node.Radius;
         var ry = r * WorldGenerationConfig.WormVerticalSquash;

@@ -61,6 +61,32 @@ in quotes. `plans/LAYERS.md` keeps the design decisions and the ideas left for l
   `hell-mobs.json`, `layers-fog.json`, `clouds-solid.json`, `sky-islands.json`, `sky-density.json`, `sky-chaos.json`,
   `sky-biomes.json`, `sky-mobs.json`, and `waystones.json` (a waystone structure in each realm).
 
+### Spider dens
+
+A **spider den** is a webbed cavern deep underground (`WorldGen/Dens/`, tuning `SpiderDenConfig`), the giant spiders'
+home and the broodmother's lair (`realm-mobs.md` "Spiders"). `SpiderDenSites` decides where, a pure function of (cell,
+seed): a 2^`CellShift`-block cell (256) rolls `Chance` for one den, its center jittered `CellMargin` inside the cell at a
+hashed depth between `BarrierMargin` over the barrier and `Cover` under the ground at its center; a column too shallow or a
+volcano's owned box refuses it (about one den per 256x256 blocks). The cavern (`DenSite`) is an oval of hashed radii
+(`MinRadius..MaxRadius`, a second axis `MinAspect..MaxAspect` of the first, `HeightShare` of it upward) whose shell distance
+(`SpiderDenSites.ShellDistance`) a smooth hashed value-noise lattice pushes in and out by `WarpAmplitude`, cut flat at its
+floor (`FloorShare` of the height under the center). `MinCracks..MaxCracks` **cracks** leave it low on its wall, spread round
+it, and wander out `MinCrackLength..MaxCrackLength` blocks as narrowing worm tunnels (`CaveNode`s carved by
+`WormCarver.CarveNode`, so they keep the worm margin under the ground), so the den opens into the caves and tunnels around and
+its spiders are never shut in. The sites are cached per cell (`GenerationalCache`, reset by `WorldSeed.Apply`).
+
+`SpiderDenStamp` (stage `SpiderDens`, after the cave palette and the volcano and before the underground ruins, whose sealed
+rooms keep their walls where they meet a den; band `WriteBand`: above the barrier, under the tallest ground in reach) digs a
+chunk's share of every den in reach (`SpiderDenConfig.Reach`): the cracks, then every shell cell cleared and dressed by its own
+hash: a cobweb (`blocks/cobweb.json`) at `InteriorWebChance` in the middle rising to `WallWebChance` past `WallWebFrom` of the
+way to the wall, more under the roof and less on the floor (`WebChance`), a bone pile (`blocks/bone_pile.json`, drawn by the
+pebble renderer) on `BoneChance` of the floor cells, webs strung across the first `CrackWebNodes` blocks of each crack, and the
+**heart chest** (`blocks/den_chest.json`, the `spider_den` loot table: silk, ingots, ore, arrows, a bandage, now and then an
+uncommon charm or a bow) on the floor under the center, the cells within `HeartClearRadius` of it left open. The far LOD draws
+none. `/locate den` (`StructureLocator.TryFindDen`, within `LocateRings` cells) names the nearest den's heart and links a
+teleport onto its floor beside the chest; `SpiderDenSites.TryFindAt` finds the den a point lies in. `SpiderDenTests`, a
+`StampGateTests` row; `visual-examples/spider-den.json` (`VOXEL_TIME=147`) films the den nearest the spawn.
+
 ### Structure templates and ruins
 
 A structure is a hand-authored template under `assets/data/structures/<name>.json`, loaded after the blocks by

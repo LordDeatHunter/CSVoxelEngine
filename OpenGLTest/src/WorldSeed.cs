@@ -4,6 +4,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Lod;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Hell;
@@ -136,6 +137,7 @@ public static class WorldSeed
         TerrainErg.ResetCache();
         TerrainMesas.ResetCache();
         WormCarver.ResetCellCache();
+        SpiderDenSites.ResetCache();
         TreeGenerator.ResetCaches();
         LodFarRootCache.Natural.Reset();
         HellTrees.ResetCache();

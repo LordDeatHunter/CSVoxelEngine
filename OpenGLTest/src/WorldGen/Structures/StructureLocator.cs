@@ -89,6 +89,25 @@ public static class StructureLocator
         return false;
     }
 
+    /// <summary>
+    /// The spider den nearest column (<paramref name="x"/>, <paramref name="z"/>) within <paramref name="maxRings"/> den
+    /// cells (<see cref="Dens.SpiderDenSites.TryFindNearest"/>): its heart, and a landing on its floor two blocks east of
+    /// the heart chest, inside the cavern. A den an imported map in <paramref name="source"/> covers is skipped.
+    /// </summary>
+    public static bool TryFindDen(int x, int z, int maxRings, out StructureLocation location, IWorldSource? source = null)
+    {
+        location = default;
+        if (!Dens.SpiderDenSites.TryFindNearest(x, z, maxRings, out var site,
+                source == null ? null : s => Covers(source, (int)MathF.Floor(s.CenterX - s.RadiusX), (int)MathF.Floor(s.CenterZ - s.RadiusZ),
+                    (int)MathF.Ceiling(s.CenterX + s.RadiusX), (int)MathF.Ceiling(s.CenterZ + s.RadiusZ))))
+            return false;
+        var (heartX, heartY, heartZ) = site.Heart;
+        var dx = (double)heartX - x;
+        var dz = (double)heartZ - z;
+        location = new StructureLocation(heartX, heartY, heartZ, heartX + 2, heartY, heartZ, Math.Sqrt(dx * dx + dz * dz));
+        return true;
+    }
+
     private static StructureLocation LocationOf(TowerSite site, int x, int z)
     {
         // West of the footprint box at the center row, inside the ring the site rules judged dry and level. It stays inside

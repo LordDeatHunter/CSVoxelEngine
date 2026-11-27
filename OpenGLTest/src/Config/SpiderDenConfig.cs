@@ -1,0 +1,77 @@
+namespace VoxelEngine.Config;
+
+/// <summary>
+/// Tuning of the spider dens (<see cref="VoxelEngine.WorldGen.Dens.SpiderDenSites"/>): where they sit, how big the
+/// webbed cavern is, the cracks that tie it to the caves around and how thickly it is dressed.
+/// </summary>
+public static class SpiderDenConfig
+{
+    /// <summary>Whether worldgen digs dens at all.</summary>
+    public const bool Enabled = true;
+
+    /// <summary>Dens are decided per 2^shift-block cell (256): each cell rolls <see cref="Chance"/> for one.</summary>
+    public const int CellShift = 8;
+
+    /// <summary>The share of cells that try a den; some tries fail on a shallow column or a volcano.</summary>
+    public const float Chance = 0.75f;
+
+    /// <summary>How far a den's center keeps from its cell's edges, blocks, so a den and its cracks rarely meet the next.</summary>
+    public const int CellMargin = 40;
+
+    /// <summary>The cavern's horizontal radius range, blocks.</summary>
+    public const float MinRadius = 10f;
+    public const float MaxRadius = 15f;
+
+    /// <summary>The cavern's height above its center as a share of its radius; the floor below is cut flat at
+    /// <see cref="FloorShare"/> of that height under the center.</summary>
+    public const float HeightShare = 0.55f;
+    public const float FloorShare = 0.6f;
+
+    /// <summary>The second horizontal axis as a share of the first, a range, so a den is an oval.</summary>
+    public const float MinAspect = 0.75f;
+    public const float MaxAspect = 1.2f;
+
+    /// <summary>Rock kept over a den's roof under the ground at its center, and over the barrier under its floor.</summary>
+    public const int Cover = 22;
+    public const int BarrierMargin = 12;
+
+    /// <summary>How much the shell's distance is pushed in and out by its lumpy warp, a share of the radius, and the
+    /// warp's lattice spacing in blocks.</summary>
+    public const float WarpAmplitude = 0.22f;
+    public const float WarpSpacing = 7f;
+
+    /// <summary>The cracks: how many leave a den, how long they run (one node a block) and how wide they start.</summary>
+    public const int MinCracks = 3;
+    public const int MaxCracks = 5;
+    public const int MinCrackLength = 36;
+    public const int MaxCrackLength = 64;
+    public const float MinCrackRadius = 1.3f;
+    public const float MaxCrackRadius = 1.9f;
+
+    /// <summary>How far a crack's heading wanders each block (radians) and the steepest it climbs or dips.</summary>
+    public const float CrackYawWander = 0.22f;
+    public const float CrackMaxPitch = 0.35f;
+
+    /// <summary>The farthest a den's cells (its cracks included) reach from its center, blocks: what a chunk searches.</summary>
+    public const int Reach = (int)MaxRadius + MaxCrackLength + 4;
+
+    /// <summary>Web density: the chance a cavern cell holds a cobweb deep inside, by the walls and roof, and along the
+    /// first <see cref="CrackWebNodes"/> blocks of a crack.</summary>
+    public const float InteriorWebChance = 0.03f;
+    public const float WallWebChance = 0.5f;
+    public const float CrackWebChance = 0.14f;
+    public const int CrackWebNodes = 14;
+
+    /// <summary>The share of the shell distance (0 at the center, 1 at the wall) past which webs thicken toward the
+    /// wall chance.</summary>
+    public const float WallWebFrom = 0.6f;
+
+    /// <summary>The chance a floor cell holds a bone pile.</summary>
+    public const float BoneChance = 0.05f;
+
+    /// <summary>Blocks around the heart's chest kept clear of webs and bones, so it can be reached.</summary>
+    public const int HeartClearRadius = 2;
+
+    /// <summary>How many den cells around a searcher <c>/locate den</c> looks through.</summary>
+    public const int LocateRings = 6;
+}

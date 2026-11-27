@@ -566,14 +566,21 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         SkyZone.cs             # the zone at a point: weight, tier (bigger is rarer; L-15 spawns by it), radius, center
       WorldgenStats.cs         # lock-free worldgen timing from the generation workers and
                                #   the LOD builder, drained once a second by FrameProfiler
-      WormCarver.cs            # worm-carved tunnels: per-XZ-cell deterministic paths, cached, carved sphere by sphere;
+      WormCarver.cs            # worm-carved tunnels: per-XZ-cell deterministic paths, cached, carved sphere by sphere
+                               #   (CarveNode, shared with the dens' cracks);
                                #   a node's radius times its center's cave biome factor (RadiusFactorAt)
+      Dens/                    # the spider dens (see "Spider dens")
+        DenSite.cs             # one den: its cell, center, oval radii, flat floor, hash and cracks; Holds, Encloses, Heart
+        SpiderDenSites.cs      # where dens sit (a hashed 256-block cell, a hashed depth), the warped shell distance, the
+                               #   cracks; TryGetSite (cached), TryFindAt, TryFindNearest
+        SpiderDenStamp.cs      # digs and dresses a den's share of a chunk: the cracks, the cavern, webs, bone piles, the
+                               #   heart chest
       Structures/              # template placement (see "Structure templates and ruins")
         PlacedStructure.cs     # a template placed in the world: center column, origin y, turns, footprint box
         RuinPlacement.cs       # the ruins of the four realms on hashed cells, and the realm site rules satellites share
         StructureLocation.cs   # where StructureLocator found a structure: its center and ground floor, the landing beside it,
                                #   the distance
-        StructureLocator.cs    # /locate: the nearest tower (TowerLocateRings) or volcano (VolcanoLocateRings) from worldgen,
+        StructureLocator.cs    # /locate: the nearest tower (TowerLocateRings), volcano (VolcanoLocateRings) or den from worldgen,
                                #   exact by roll distance, and the landing beside it; main thread, never on a client
         StructureStamper.cs    # writes a template part inside one chunk, clipped at its border and to a y window
         WaystonePlacement.cs   # a waystone satellite a short walk from a placed ruin, by the ruin's realm rule
