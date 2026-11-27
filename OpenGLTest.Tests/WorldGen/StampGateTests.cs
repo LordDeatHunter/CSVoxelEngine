@@ -10,6 +10,7 @@ using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Ocean;
+using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
@@ -85,6 +86,11 @@ public sealed class StampGateTests
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => RuinPlacement.StampSurface(b, ref s, x, y, z), false),
         new("SpiderDens", Stage.SpiderDens, (_, nb) => SpiderDenStamp.WriteBand(nb),
             (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) => SpiderDenStamp.Stamp(b, ref s, c, x, y, z), false),
+        new("Outposts", Stage.Outposts, (_, nb) => OutpostStamp.WriteBand(nb),
+            (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) =>
+            {
+                if (WorldSeed.Profile == WorldGenProfile.Dynamic) OutpostStamp.Stamp(b, ref s, x, y, z);
+            }, false),
         new("RuinsUnderground", Stage.RuinsUnderground, (_, nb) => RuinPlacement.UndergroundBand(nb),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => RuinPlacement.StampUnderground(b, ref s, x, y, z), false),
         new("WaystonesSurface", Stage.WaystonesSurface, (_, nb) => WaystonePlacement.SurfaceBand(nb),

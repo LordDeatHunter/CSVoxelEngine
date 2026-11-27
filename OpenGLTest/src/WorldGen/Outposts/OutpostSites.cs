@@ -1,0 +1,186 @@
+using System;
+using System.Collections.Generic;
+using VoxelEngine.Chunks;
+using VoxelEngine.Content.Structures;
+using VoxelEngine.WorldGen.Dens;
+using VoxelEngine.WorldGen.Structures;
+using VoxelEngine.WorldGen.Volcanoes;
+
+namespace VoxelEngine.WorldGen.Outposts;
+
+/// <summary>
+/// Where the abandoned outposts are and what each holds, GL-free and a pure function of (cell, seed): a
+/// 2^<see cref="OutpostConfig.CellShift"/>-block cell rolls <see cref="OutpostConfig.Chance"/> for one, its center
+/// jittered inside the cell's margin at a hashed depth under <see cref="OutpostConfig.Cover"/>; a column too shallow, a
+/// volcano's ground or a spider den nearby refuses it. The hall is a warped oval with a flat floor holding
+/// <see cref="OutpostConfig.MinHuts"/>..<see cref="OutpostConfig.MaxHuts"/> huts, and two to four straight galleries
+/// leave it along the axes. A site is cheap (hashes and one ground height); what its galleries meet in the terrain
+/// is the costly <see cref="OutpostPlans"/>, asked for by the stamp alone. The stamp (<see cref="OutpostStamp"/>) and
+/// <c>/locate outpost</c> read the same sites, cached per cell.
+/// </summary>
+public static class OutpostSites
+{
+    private const int Salt = 0x0B51;
+    private const ulong LayoutSalt = 0x0B520B52UL;
+
+    private static readonly (int X, int Z)[] Headings = [(1, 0), (0, 1), (-1, 0), (0, -1)];
+
+    private static readonly GenerationalCache<(int X, int Z), OutpostSite?> Cache =
+        new(WorldGenerationConfig.CellCacheCapacity, WorldGenerationConfig.CellCacheGenerations);
+
+    private static readonly Func<(int X, int Z), OutpostSite?> BuildFor = static key => Build(key.X, key.Z);
+
+    /// <summary>Drops every cached site; only <see cref="WorldSeed.Apply"/> calls it.</summary>
+    internal static void ResetCache() => Cache.Clear();
+
+    /// <summary>The outpost cell <paramref name="cellX"/>, <paramref name="cellZ"/> holds, or false for a cell without one.</summary>
+    public static bool TryGetSite(int cellX, int cellZ, out OutpostSite site)
+    {
+        site = Cache.GetOrAdd((cellX, cellZ), BuildFor)!;
+        return site != null;
+    }
+
+    /// <summary>The outpost whose center lies horizontally nearest (<paramref name="x"/>, <paramref name="z"/>) among
+    /// the cells within <paramref name="rings"/> of its own, passing over any <paramref name="skip"/> refuses, or false.</summary>
+    public static bool TryFindNearest(int x, int z, int rings, out OutpostSite site, Func<OutpostSite, bool>? skip = null)
+    {
+        var cellX = x >> OutpostConfig.CellShift;
+        var cellZ = z >> OutpostConfig.CellShift;
+        site = null!;
+        var best = double.MaxValue;
+        for (var cx = cellX - rings; cx <= cellX + rings; cx++)
+        for (var cz = cellZ - rings; cz <= cellZ + rings; cz++)
+        {
+            if (!TryGetSite(cx, cz, out var candidate) || skip?.Invoke(candidate) == true) continue;
+            var dx = (double)candidate.CenterX - x;
+            var dz = (double)candidate.CenterZ - z;
+            var distance = dx * dx + dz * dz;
+            if (distance >= best) continue;
+            best = distance;
+            site = candidate;
+        }
+        return site != null;
+    }
+
+    /// <summary>The outpost cells whose sites can reach the chunk at (<paramref name="worldX0"/>, <paramref name="worldZ0"/>).</summary>
+    internal static IEnumerable<(int CellX, int CellZ)> CellsReaching(int worldX0, int worldZ0)
+    {
+        const int reach = OutpostConfig.Reach;
+        const int shift = OutpostConfig.CellShift;
+        for (var cx = (worldX0 - reach) >> shift; cx <= (worldX0 + Chunk.Size - 1 + reach) >> shift; cx++)
+        for (var cz = (worldZ0 - reach) >> shift; cz <= (worldZ0 + Chunk.Size - 1 + reach) >> shift; cz++)
+            yield return (cx, cz);
+    }
+
+    /// <summary>Whether <paramref name="site"/> can write into the chunk at (<paramref name="worldX0"/>,
+    /// <paramref name="worldZ0"/>): the chunk lies within <see cref="OutpostConfig.Reach"/> of its center.</summary>
+    internal static bool Reaches(OutpostSite site, int worldX0, int worldZ0)
+    {
+        const int reach = OutpostConfig.Reach;
+        return site.CenterX >= worldX0 - reach && site.CenterX <= worldX0 + Chunk.Size - 1 + reach
+            && site.CenterZ >= worldZ0 - reach && site.CenterZ <= worldZ0 + Chunk.Size - 1 + reach;
+    }
+
+    /// <summary>
+    /// Builds the bridge plans of the sites that reach the chunk at (<paramref name="worldX0"/>,
+    /// <paramref name="worldZ0"/>) now. A plan generates terrain of its own, so the chunk fill asks for it before it
+    /// starts on its own cells.
+    /// </summary>
+    internal static void Prepare(int worldX0, int worldZ0)
+    {
+        foreach (var (cellX, cellZ) in CellsReaching(worldX0, worldZ0))
+            if (TryGetSite(cellX, cellZ, out var site) && Reaches(site, worldX0, worldZ0))
+                OutpostPlans.Of(site);
+    }
+
+    private static OutpostSite? Build(int cellX, int cellZ)
+    {
+        var hash = SplitMix64.Hash(cellX, cellZ, WorldGenerationConfig.Seed ^ Salt);
+        if (SplitMix64.Unit(hash, 0) >= OutpostConfig.Chance) return null;
+
+        const int margin = OutpostConfig.CellMargin;
+        var inner = (ulong)((1 << OutpostConfig.CellShift) - 2 * margin);
+        var x = (cellX << OutpostConfig.CellShift) + margin + (int)(SplitMix64.Mix(hash + 1) % inner);
+        var z = (cellZ << OutpostConfig.CellShift) + margin + (int)(SplitMix64.Mix(hash + 2) % inner);
+        var radiusX = MathUtils.Lerp(OutpostConfig.MinRadius, OutpostConfig.MaxRadius, SplitMix64.Unit(hash, 3));
+        var radiusZ = radiusX * MathUtils.Lerp(OutpostConfig.MinAspect, OutpostConfig.MaxAspect, SplitMix64.Unit(hash, 4));
+        var radiusUp = radiusX * OutpostConfig.HeightShare;
+        var below = (int)MathF.Round(radiusUp * OutpostConfig.FloorShare);
+
+        var top = RuinPlacement.HeightAt(x, z) - OutpostConfig.Cover - (int)MathF.Ceiling(radiusUp);
+        var bottom = Math.Max(WorldGenerationConfig.BarrierTopY + OutpostConfig.BarrierMargin + below,
+            top - OutpostConfig.DepthRange);
+        if (top < bottom) return null;
+        var y = bottom + (int)(SplitMix64.Unit(hash, 5) * (top - bottom + 1));
+        var floorY = y - below;
+
+        var reach = (int)MathF.Ceiling(Math.Max(radiusX, radiusZ));
+        if (VolcanoSites.IntersectsOwnedBox(x - reach, floorY, z - reach, x + reach, y + (int)MathF.Ceiling(radiusUp),
+                z + reach))
+            return null;
+        if (NearDen(x, y, z)) return null;
+
+        var rng = new SplitMix64(hash ^ LayoutSalt);
+        var huts = BuildHuts(rng, x, floorY, z, radiusX, radiusZ);
+        var galleries = BuildGalleries(rng, radiusX, radiusZ);
+        return new OutpostSite(cellX, cellZ, x, y, z, radiusX, radiusZ, radiusUp, floorY, hash, huts, galleries);
+    }
+
+    // Whether a spider den's center lies within the clearance of (x, y, z): the two caverns never share rock
+    private static bool NearDen(int x, int y, int z)
+    {
+        const int clearance = OutpostConfig.DenClearance;
+        for (var cx = (x - clearance) >> SpiderDenConfig.CellShift; cx <= (x + clearance) >> SpiderDenConfig.CellShift; cx++)
+        for (var cz = (z - clearance) >> SpiderDenConfig.CellShift; cz <= (z + clearance) >> SpiderDenConfig.CellShift; cz++)
+        {
+            if (!SpiderDenSites.TryGetSite(cx, cz, out var den)) continue;
+            if (Math.Abs(den.CenterX - x) < clearance && Math.Abs(den.CenterZ - z) < clearance
+                                                      && Math.Abs(den.CenterY - y) < clearance)
+                return true;
+        }
+        return false;
+    }
+
+    // The huts stand round the center, off the gallery lanes (which leave along the axes), each a hashed template and turn
+    private static OutpostHut[] BuildHuts(SplitMix64 rng, int centerX, int floorY, int centerZ, float radiusX, float radiusZ)
+    {
+        var count = rng.NextInt(OutpostConfig.MinHuts, OutpostConfig.MaxHuts + 1);
+        var huts = new List<OutpostHut>(count);
+        var first = MathF.PI / 4f + rng.NextFloat(-0.2f, 0.2f);
+        for (var i = 0; i < count; i++)
+        {
+            var angle = first + i * MathF.Tau / count;
+            var roll = rng.NextFloat();
+            var turns = rng.NextInt(4);
+            if (!StructureRegistry.TryPick(StructureKind.Outpost, null, roll, out var template)) continue;
+            var hx = centerX + (int)MathF.Round(MathF.Cos(angle) * radiusX * 0.5f);
+            var hz = centerZ + (int)MathF.Round(MathF.Sin(angle) * radiusZ * 0.5f);
+            huts.Add(new OutpostHut(template, turns, StructureStamper.OriginOf(hx, template),
+                floorY - template.GroundLayer, StructureStamper.OriginOf(hz, template)));
+        }
+        return huts.ToArray();
+    }
+
+    // Two to four galleries leave the hall along the axes, from inside its wall to a hashed length past it
+    private static OutpostGallery[] BuildGalleries(SplitMix64 rng, float radiusX, float radiusZ)
+    {
+        var galleries = new List<OutpostGallery>(Headings.Length);
+        var first = rng.NextInt(Headings.Length);
+        for (var i = 0; i < Headings.Length; i++)
+        {
+            var kept = rng.NextFloat() < OutpostConfig.GalleryChance;
+            var length = rng.NextInt(OutpostConfig.MinGalleryLength, OutpostConfig.MaxGalleryLength + 1);
+            var roped = rng.NextFloat() < OutpostConfig.SideRopeChance;
+            var side = rng.NextInt(2) == 0 ? -1 : 1;
+            var chest = rng.NextFloat() < OutpostConfig.DeadEndChestChance;
+            // Two galleries at least: the first two headings of the hashed turn always stand
+            if (!kept && i >= 2) continue;
+
+            var (dx, dz) = Headings[(first + i) % Headings.Length];
+            var wall = dx != 0 ? radiusX : radiusZ;
+            galleries.Add(new OutpostGallery(dx, dz, (int)(wall * 0.6f), (int)MathF.Ceiling(wall) + length,
+                roped ? side : 0, chest));
+        }
+        return galleries.ToArray();
+    }
+}

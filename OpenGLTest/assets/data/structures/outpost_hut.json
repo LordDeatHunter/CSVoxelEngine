@@ -1,0 +1,64 @@
+{
+  // A prospector's hut in an abandoned cave outpost (OutpostSites): a run-down plank cabin on timber corner posts, its
+  // door to the south, boards missing from its walls and roof, a lantern under the ridge and a chest by the back wall.
+  // Layer 0 is its floor, laid into the hall's floor.
+  "kind": "outpost",
+  "weight": 1,
+  "groundLayer": 1,
+  "palette": {
+    "p": "oak_planks",
+    "s": "oak_planks_slab",
+    "P": "oak_support_post",
+    "f": "oak_fence",
+    "w": "cobweb",
+    "L": "lantern",
+    "C": {"block": "outpost_chest", "facing": "south"}
+  },
+  "layers": [
+    [
+      "ppppppp",
+      "ppppppp",
+      "pppp pp",
+      "ppppppp",
+      "pp pppp",
+      "ppppppp",
+      "ppppppp"
+    ],
+    [
+      "PpppppP",
+      "p.....p",
+      "p.C...p",
+      "p.....w",
+      "p.....p",
+      "p.....p",
+      "Ppp.ppP"
+    ],
+    [
+      "Ppp.ppP",
+      "p.....p",
+      "p......",
+      "p.....p",
+      ".....wp",
+      "p.....p",
+      "Ppp.ppP"
+    ],
+    [
+      "PpppppP",
+      "p.....p",
+      "p.....p",
+      "p..L..p",
+      "p.....p",
+      "pw....p",
+      "PpppppP"
+    ],
+    [
+      "sss.sss",
+      "sssssss",
+      "ssspsss",
+      "ssspsss",
+      "s.sssss",
+      "sssssss",
+      "ssss.ss"
+    ]
+  ]
+}

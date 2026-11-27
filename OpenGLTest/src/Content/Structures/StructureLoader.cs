@@ -29,7 +29,7 @@ internal static class StructureLoader
         string Fail(string why) => $"Structure '{path}' {why}";
 
         if (!Enum.TryParse<StructureKind>(d.Kind, true, out var kind))
-            throw new InvalidOperationException(Fail($"has kind '{d.Kind}'; expected surface, underground, hell, sky, towerFloor, towerAltar or room."));
+            throw new InvalidOperationException(Fail($"has kind '{d.Kind}'; expected surface, underground, hell, sky, towerFloor, towerAltar, room or outpost."));
         var tower = kind is StructureKind.TowerFloor or StructureKind.TowerAltar;
         var weight = d.Weight ?? 1f;
         if (!float.IsFinite(weight) || weight <= 0f) throw new InvalidOperationException(Fail("needs a weight above 0."));

@@ -223,6 +223,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Hell/                      # the hell caverns, biomes, palette and flora (mirrors src/WorldGen/Hell)
     Sky/                       # the solid cloud patches, the cloud sea, the sky islands, the sky biomes and their
                                #   flora (mirrors src/WorldGen/Sky)
+    Outposts/                  # the abandoned outposts: a pure site under its cover, posts, ropes and lanterns held
+                               #   across chunk seams, none in a Legacy world (OutpostTests)
     Dens/                      # the spider dens: a pure site, the cavern's dressing and heart chest, the cracks open
                                #   past the shell, the point lookup (mirrors src/WorldGen/Dens)
     Structures/                # templates, the ruins and their waystone satellites, the battle towers (TowerShellTests:

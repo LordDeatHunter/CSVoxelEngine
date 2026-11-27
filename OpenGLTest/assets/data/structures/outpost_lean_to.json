@@ -1,0 +1,51 @@
+{
+  // A lean-to in an abandoned cave outpost (OutpostSites): a plank back wall and a slab roof on two timber posts, open
+  // to the south, a fence rail along one side and cobwebs under the roof. No chest. Layer 0 is its floor.
+  "kind": "outpost",
+  "weight": 1,
+  "groundLayer": 1,
+  "palette": {
+    "p": "oak_planks",
+    "s": "oak_planks_slab",
+    "P": "oak_support_post",
+    "f": "oak_fence",
+    "w": "cobweb"
+  },
+  "layers": [
+    [
+      "ppppp",
+      "ppppp",
+      "pp pp",
+      "ppppp",
+      "p ppp"
+    ],
+    [
+      "ppppp",
+      "f....",
+      "f....",
+      ".....",
+      "P...P"
+    ],
+    [
+      "pp.pp",
+      ".....",
+      ".....",
+      ".....",
+      "P...P"
+    ],
+    [
+      "ppppp",
+      "w...w",
+      ".....",
+      ".....",
+      "P...P"
+    ],
+    [
+      "sssss",
+      "sssss",
+      "ss.ss",
+      "sssss",
+      "sssss"
+    ]
+  ]
+}

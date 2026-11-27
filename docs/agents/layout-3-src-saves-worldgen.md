@@ -516,8 +516,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         CaveDressing.cs        # the scattered dressing after the palette (Dynamic only): batched cobwebs in corners,
                                #   vines near the surface, loam faces and plants under grassy land, ice regions in the
                                #   frozen caves; its band
-        ValueLattice.cs        # smooth 3D value noise over a hashed lattice: the dens' shell warp and the dressing's
-                               #   clusters
+        ValueLattice.cs        # smooth 3D value noise over a hashed lattice: the caverns' shell warp and the
+                               #   dressing's clusters
+        WarpedOval.cs          # a carved cavern's shell distance (a den, an outpost's hall): an oval warped by the
+                               #   value lattice
         CaveShape.cs           # the sub-biomes' cave shape: cheese, tunnel and cavern boosts, the worm radius factor
         EyeCaveBiomeProbe.cs   # the cave biome at one player's eye over an IWorldSource, memoized per cell (CB-3;
                                #   singleplayer and the server only)
@@ -592,6 +594,15 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       WormCarver.cs            # worm-carved tunnels: per-XZ-cell deterministic paths, cached, carved sphere by sphere
                                #   (CarveNode, shared with the dens' cracks);
                                #   a node's radius times its center's cave biome factor (RadiusFactorAt)
+      Outposts/                # the abandoned cave outposts (see "Abandoned outposts"; Dynamic only)
+        OutpostSite.cs         # one outpost: its cell, center, hall radii, flat floor, hash, huts and galleries; Holds
+        OutpostHut.cs          # one hut: an outpost template, its turns and origin
+        OutpostGallery.cs      # one gallery: heading, first and last step, rope side, chest; the lane-to-column rule
+        OutpostBridge.cs       # what the terrain asks of one gallery: open floor per step, prop drops, rope lengths
+        OutpostSites.cs        # where the outposts are (cheap, cached per cell), nearest search, Reaches, Prepare
+        OutpostPlans.cs        # the bridge plan of a site, read through CaveTerrainProbe and cached per cell
+        OutpostStamp.cs        # a chunk's share: the propped hall, the galleries with frames, decks, rails, props
+                               #   and ropes, the hut stamps; its band
       Dens/                    # the spider dens (see "Spider dens")
         DenSite.cs             # one den: its cell, center, oval radii, flat floor, hash and cracks; Holds, Encloses, Heart
         SpiderDenSites.cs      # where dens sit (a hashed 256-block cell, a hashed depth), the warped shell distance, the
@@ -603,7 +614,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         RuinPlacement.cs       # the ruins of the four realms on hashed cells, and the realm site rules satellites share
         StructureLocation.cs   # where StructureLocator found a structure: its center and ground floor, the landing beside it,
                                #   the distance
-        StructureLocator.cs    # /locate: the nearest tower (TowerLocateRings), volcano (VolcanoLocateRings) or den from worldgen,
+        StructureLocator.cs    # /locate: the nearest tower (TowerLocateRings), volcano (VolcanoLocateRings), den or outpost from worldgen,
                                #   exact by roll distance, and the landing beside it; main thread, never on a client
         StructureStamper.cs    # writes a template part inside one chunk, clipped at its border and to a y window
         Rooms/                 # the generic room layout (see "Room sets"), namespace VoxelEngine.WorldGen.Structures.Rooms

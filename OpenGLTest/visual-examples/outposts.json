@@ -1,0 +1,32 @@
+{
+  // An abandoned cave outpost (OutpostSites): the propped hall with its huts and lanterns, and down its galleries.
+  // Run from OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/outposts.json (seed 1337). The hall is the
+  // one OutpostTests prints (the nearest to the origin; /locate outpost names it): center (-56, -82, 48), its floor
+  // at y -82. A held torch adds to the lanterns' own light.
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "wait", "seconds": 12 },
+    { "op": "give", "block": "torch", "count": 8 },
+
+    { "op": "teleport", "pos": [-55.5, -78.5, 48.5], "yaw": 45, "pitch": -15 },
+    { "op": "wait", "seconds": 60 },
+    { "op": "screenshot", "name": "hall_se", "hideHud": true },
+    { "op": "look", "yaw": 135, "pitch": -15 },
+    { "op": "screenshot", "name": "hall_sw", "hideHud": true },
+    { "op": "look", "yaw": 225, "pitch": -15 },
+    { "op": "screenshot", "name": "hall_nw", "hideHud": true },
+    { "op": "look", "yaw": 315, "pitch": -15 },
+    { "op": "screenshot", "name": "hall_ne", "hideHud": true },
+
+    { "op": "teleport", "pos": [-55.5, -80.38, 48.5], "yaw": 0, "pitch": 0 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "gallery_east", "hideHud": true },
+    { "op": "look", "yaw": 90, "pitch": 0 },
+    { "op": "screenshot", "name": "gallery_south", "hideHud": true },
+    { "op": "look", "yaw": 180, "pitch": 0 },
+    { "op": "screenshot", "name": "gallery_west", "hideHud": true },
+    { "op": "look", "yaw": 270, "pitch": 0 },
+    { "op": "screenshot", "name": "gallery_north", "hideHud": true }
+  ]
+}

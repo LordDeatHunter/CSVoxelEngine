@@ -1,0 +1,62 @@
+{
+  // A store shed in an abandoned cave outpost (OutpostSites): a plank roof on four timber posts over stacked boards and
+  // a chest, fenced on two sides, a lantern hanging in the middle. Layer 0 is its floor.
+  "kind": "outpost",
+  "weight": 1,
+  "groundLayer": 1,
+  "palette": {
+    "p": "oak_planks",
+    "P": "oak_support_post",
+    "f": "oak_fence",
+    "w": "cobweb",
+    "L": "lantern",
+    "C": {"block": "outpost_chest", "facing": "south"}
+  },
+  "layers": [
+    [
+      "ppppppp",
+      "ppppppp",
+      "ppppppp",
+      "ppp ppp",
+      "ppppppp",
+      "pppppp ",
+      "ppppppp"
+    ],
+    [
+      "PfffffP",
+      "f.pp..f",
+      "f.p..Cf",
+      "......f",
+      ".....pf",
+      "f...ppf",
+      "P.....P"
+    ],
+    [
+      "P.....P",
+      "..p....",
+      ".......",
+      ".......",
+      ".......",
+      ".....p.",
+      "P.....P"
+    ],
+    [
+      "P.....P",
+      ".......",
+      "...w...",
+      "...L...",
+      ".......",
+      ".......",
+      "Pw....P"
+    ],
+    [
+      "ppppppp",
+      "pppp.pp",
+      "ppppppp",
+      "ppppppp",
+      "ppppppp",
+      "p.ppppp",
+      "ppppppp"
+    ]
+  ]
+}

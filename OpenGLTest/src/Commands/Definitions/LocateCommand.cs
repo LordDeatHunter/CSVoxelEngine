@@ -34,6 +34,11 @@ public static class LocateCommand
                 var (text, link) = Den(c.Self.Feet, c.Source.Host.WorldSource);
                 c.Reply(text, link);
             }))
+            .Then(Cmd.Literal("outpost").Executes(c =>
+            {
+                var (text, link) = Outpost(c.Self.Feet, c.Source.Host.WorldSource);
+                c.Reply(text, link);
+            }))
             .Then(Cmd.Literal("basalt_ruin").Executes(c =>
             {
                 var (text, link) = BasaltRuin(c.Self.Feet, c.Source.Host.WorldSource);
@@ -85,6 +90,21 @@ public static class LocateCommand
             return (string.Create(CultureInfo.InvariantCulture,
                 $"No spider den within {SpiderDenConfig.LocateRings << SpiderDenConfig.CellShift} blocks"), null);
         return Found("Nearest spider den at ", found);
+    }
+
+    /// <summary>
+    /// The answer for a search from <paramref name="feet"/>: the nearest abandoned outpost within
+    /// <see cref="OutpostConfig.LocateRings"/> outpost cells (<see cref="StructureLocator.TryFindOutpost"/>), its hall's
+    /// coordinates linked to a teleport onto its floor, or a line with no link when none is found; one an imported map
+    /// in <paramref name="source"/> covers is skipped.
+    /// </summary>
+    public static (string Text, ChatLink? Link) Outpost(Vector3 feet, IWorldSource? source = null)
+    {
+        if (!StructureLocator.TryFindOutpost((int)MathF.Floor(feet.X), (int)MathF.Floor(feet.Z),
+                OutpostConfig.LocateRings, out var found, source))
+            return (string.Create(CultureInfo.InvariantCulture,
+                $"No abandoned outpost within {OutpostConfig.LocateRings << OutpostConfig.CellShift} blocks"), null);
+        return Found("Nearest abandoned outpost at ", found);
     }
 
     /// <summary>

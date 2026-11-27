@@ -105,11 +105,46 @@ behind, its floor is loaded and `MobCaps.AllowsMiniboss` agrees; her death is ke
 `Capture`/`Restore` with the stations). `SpiderDenManagerTests`; the loopback `GameServerTests` case
 `AnEggSacARemotePlayerBreaksHatchesSpidersEveryClientSees`.
 
+### Abandoned outposts
+
+An **abandoned outpost** is a mining camp carved into the caves (`WorldGen/Outposts/`, tuning `OutpostConfig`, Dynamic
+worlds only). `OutpostSites` decides where, a cheap pure function of (cell, seed): a 2^`CellShift`-block cell (256) rolls
+`Chance`, its center jittered `CellMargin` inside the cell, its hall's roof `Cover` under the ground and its depth hashed up
+to `DepthRange` below that (never within `BarrierMargin` of the barrier); a volcano's owned box or a spider den's center
+within `DenClearance` refuses it. The **hall** (`OutpostSite`) is the den's shape, a warped oval cut flat at its floor (the
+shared `WorldGen/Caves/WarpedOval` over a `ValueLattice`, which the dens' `ShellDistance` now calls too), roomier and lower.
+A site also rolls `MinHuts..MaxHuts` **huts** (templates of kind `outpost`: `outpost_hut`, `outpost_lean_to`,
+`outpost_store`, some holding an `outpost_chest`, which rolls `loot/outpost`; stood round the center off the gallery lanes)
+and two to four **galleries** (`OutpostGallery`): straight corridors three wide and high leaving the center along the axes
+at floor level for `MinGalleryLength..MaxGalleryLength` blocks past the wall.
+
+`OutpostStamp` (stage `Outposts`, after the spider dens and before the underground ruins, band `WriteBand`, a
+`StampGateTests` row) writes a chunk's share. The hall is cleared and propped: `oak_support_post` columns on a
+`PostGrid` from the floor to the roof (only where the column's foot is the hall's own floor), an `oak_support_beam` either
+side of each post's head, a standing lantern at some feet, cobwebs under the shell, and `oak_planks` wherever the floor
+lies over open cave, so a hall over a cavern is a plank platform. A gallery gets a post-beam-post frame every `FrameStep`,
+a hanging lantern under every `LanternEveryFrames`th and cobwebs under its roof; where its floor is open cave the cell's
+own content makes it a plank deck. The huts are `StructureStamper` stamps on the floor.
+
+**Bridges need the terrain.** A chunk generates alone, so what a gallery meets comes from one plan per site
+(`OutpostPlans`, an `OutpostBridge` per gallery, cached per cell): where the floor under each lane is open (fence rails
+on a bridge's edges), how far under a bridge's frames the ground lies (props down to it when within `MaxPillarDrop`, none
+over a deeper gap), a rope off the first bridge's side from a beam stub down to the cave floor (the frame's post on that
+side left out), and past the end either a rope down into the cave it opens on or, in rock, a chest at the face
+(`DeadEndChestChance`). The plan reads finished terrain through `CaveTerrainProbe`, which generates chunks without cave
+life or outposts, so it cannot read itself; it costs about 0.14 s a site, so only the stamp asks for it (a search for
+sites never does), and `ChunkTerrainFill` builds the plans in reach before a chunk's own fill starts
+(`OutpostSites.Prepare`), never from inside a stage. Generated lanterns are stocked with a fragile everfuel like every
+structure's (see "Fragile everfuel" in `player-systems.md`), so an outpost is lit when found. The far LOD draws none.
+`/locate outpost` (`StructureLocator.TryFindOutpost`, within `LocateRings` cells) names the nearest hall and links a
+teleport onto its floor's center. `OutpostTests` (a pure site under its cover, every post standing on something, every
+rope and lantern held, none in a Legacy world); `visual-examples/outposts.json` (`VOXEL_TIME=147`).
+
 ### Structure templates and ruins
 
 A structure is a hand-authored template under `assets/data/structures/<name>.json`, loaded after the blocks by
 `StructureLoader` into `StructureRegistry` (`Content/Structures/`; errors name the file): `kind` (`surface`, `underground`,
-`hell`, `sky`), `weight`, optional `biomes` (surface only), `groundLayer` (the layer standing on the anchor floor level;
+`hell`, `sky`; `outpost` is a hut of an abandoned outpost, never a ruin), `weight`, optional `biomes` (surface only), `groundLayer` (the layer standing on the anchor floor level;
 the layers under it are dug in), a `palette` (a key to a block name, or `{"block", "facing"}`) and `layers`, bottom first, each
 an array of rows north to south of palette keys west to east (a space writes nothing, `.` writes air). A footprint is square, at
 most `StructureRegistry.MaxSize` (17) wide (a `room` template `MaxRoomSize`, 33) and `MaxHeight` (24) tall. A compiled cell is an `int` packed by

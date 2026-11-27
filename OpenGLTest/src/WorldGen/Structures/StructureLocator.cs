@@ -110,6 +110,26 @@ public static class StructureLocator
     }
 
     /// <summary>
+    /// The abandoned outpost nearest column (<paramref name="x"/>, <paramref name="z"/>) among the outpost cells within
+    /// <paramref name="maxRings"/> rings of that column's own, or false when none of them holds one. The location is
+    /// the hall's center on its floor, where the gallery lanes cross and no prop or hut stands. An outpost an imported
+    /// map in <paramref name="source"/> covers is skipped.
+    /// </summary>
+    public static bool TryFindOutpost(int x, int z, int maxRings, out StructureLocation location, IWorldSource? source = null)
+    {
+        location = default;
+        if (!Outposts.OutpostSites.TryFindNearest(x, z, maxRings, out var site,
+                source == null ? null : s => Covers(source, (int)MathF.Floor(s.CenterX - s.RadiusX), (int)MathF.Floor(s.CenterZ - s.RadiusZ),
+                    (int)MathF.Ceiling(s.CenterX + s.RadiusX), (int)MathF.Ceiling(s.CenterZ + s.RadiusZ))))
+            return false;
+        var dx = (double)site.CenterX - x;
+        var dz = (double)site.CenterZ - z;
+        location = new StructureLocation(site.CenterX, site.FloorY, site.CenterZ, site.CenterX, site.FloorY, site.CenterZ,
+            Math.Sqrt(dx * dx + dz * dz));
+        return true;
+    }
+
+    /// <summary>
     /// The basalt ruin nearest column (<paramref name="x"/>, <paramref name="z"/>) in hell <paramref name="layer"/> among the
     /// ruin cells within <paramref name="maxRings"/> rings of that column's own (<see cref="BasaltRuinPlacement"/>), or false
     /// when none holds one. Rolling a cell is only a hash; the rolled candidates are judged nearest first, so only those

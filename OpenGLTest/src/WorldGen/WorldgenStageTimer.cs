@@ -101,6 +101,8 @@ internal sealed class WorldgenStageTimer
         CaveDressing,
         /// <summary>SpiderDenStamp.Stamp: the dens' cavern, cracks and dressing.</summary>
         SpiderDens,
+        /// <summary>OutpostStamp.Stamp: the outposts' hall, galleries, bridges and huts.</summary>
+        Outposts,
         /// <summary>RuinPlacement.StampUnderground.</summary>
         RuinsUnderground,
         /// <summary>WaystonePlacement.StampUnderground.</summary>

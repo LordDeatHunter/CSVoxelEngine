@@ -91,14 +91,9 @@ public static class SpiderDenSites
     /// The oval's radii are the site's, and a value noise lattice of <see cref="SpiderDenConfig.WarpSpacing"/> pushes the
     /// wall in and out by up to <see cref="SpiderDenConfig.WarpAmplitude"/>, so no two dens are smooth bowls.
     /// </summary>
-    public static float ShellDistance(DenSite site, int x, int y, int z)
-    {
-        var dx = (x + 0.5f - site.Center.X) / site.RadiusX;
-        var dy = (y + 0.5f - site.Center.Y) / site.RadiusUp;
-        var dz = (z + 0.5f - site.Center.Z) / site.RadiusZ;
-        return MathF.Sqrt(dx * dx + dy * dy + dz * dz)
-               + (ValueLattice.Sample(x + 0.5f, y + 0.5f, z + 0.5f, SpiderDenConfig.WarpSpacing, WarpSalt) - 0.5f) * 2f * SpiderDenConfig.WarpAmplitude;
-    }
+    public static float ShellDistance(DenSite site, int x, int y, int z) =>
+        WarpedOval.Distance(site.Center, site.RadiusX, site.RadiusUp, site.RadiusZ, x, y, z, SpiderDenConfig.WarpSpacing,
+            SpiderDenConfig.WarpAmplitude, WarpSalt);
 
     private static DenSite? Build(int cellX, int cellZ)
     {

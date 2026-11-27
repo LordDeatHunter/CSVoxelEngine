@@ -10,6 +10,7 @@ using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Ocean;
+using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
@@ -140,6 +141,8 @@ public static class WorldSeed
         TerrainMesas.ResetCache();
         WormCarver.ResetCellCache();
         SpiderDenSites.ResetCache();
+        OutpostSites.ResetCache();
+        OutpostPlans.ResetCache();
         TreeGenerator.ResetCaches();
         LodFarRootCache.Natural.Reset();
         HellTrees.ResetCache();

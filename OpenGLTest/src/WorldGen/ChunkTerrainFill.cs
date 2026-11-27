@@ -9,6 +9,7 @@ using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Ocean;
+using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
@@ -108,6 +109,12 @@ internal static class ChunkTerrainFill
                 return;
             }
         }
+
+        // An outpost's plan reads finished terrain through a probe, which generates chunks of its own (never with
+        // outposts, so it cannot recurse): the sites in reach are built now, before this chunk's own fill starts.
+        // Dynamic only, so a Legacy world keeps generating exactly what it did
+        var outposts = generateLakes && OutpostConfig.Enabled && WorldSeed.Profile == WorldGenProfile.Dynamic;
+        if (outposts) OutpostSites.Prepare((int)chunk.Position.X * Size, (int)chunk.Position.Z * Size);
 
         for (var x = 0; x < Size; x++)
         {
@@ -391,6 +398,17 @@ internal static class ChunkTerrainFill
             chunk.StateArray = state;
         }
         timer?.Mark(Stage.SpiderDens);
+
+        // The abandoned outposts: a propped hall, its huts and the galleries that bridge the caves they cross, after
+        // the dens (an outpost keeps clear of one) and before the sealed rooms, which keep their walls. Its sites
+        // were planned before this chunk's fill began (OutpostSites.Prepare)
+        if (outposts && Admits(stampGates, OutpostStamp.WriteBand(neighborhoodMaxHeight), lowerBoundY))
+        {
+            var state = chunk.StateArray;
+            OutpostStamp.Stamp(blocks, ref state, worldX0, lowerBoundY, worldZ0);
+            chunk.StateArray = state;
+        }
+        timer?.Mark(Stage.Outposts);
 
         // Sealed underground rooms and their waystone chambers, after the deep features and the cave life, so no
         // geode, mushroom, formation, gravel pocket or pool is left inside a room. A room's loot chests take their

@@ -16,5 +16,8 @@ public enum StructureKind
 
     /// <summary>One room of a room set (<see cref="RoomSpec"/>), joined to others through its doors by a room layout; never
     /// a ruin.</summary>
-    Room
+    Room,
+
+    /// <summary>A hut of an abandoned cave outpost, stood on its hall's floor (<c>OutpostSites</c>); never a ruin.</summary>
+    Outpost
 }
