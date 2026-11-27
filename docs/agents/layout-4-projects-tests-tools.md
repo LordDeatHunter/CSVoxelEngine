@@ -308,7 +308,6 @@ tools/                                # asset generators: models, animation clip
   paint-fire-mob-skins.py             # repaints the skins embedded in fire_salamander.bbmodel and fire_wisp.bbmodel in place (placeholder art, colored from each texel's place on the model); --check
   generate-sea-plant-textures.py      # deterministic placeholder tiles of kelp and seagrass and the kelp item sprite; --check
   generate-sediment-textures.py       # deterministic placeholder tiles of silt, shell sand and sea clay; --check
-  generate-plank-sprite.py            # deterministic placeholder sprite of the plank item (a stack of boards); --check
   generate-handsaw-sprites.py         # placeholder sprites of the bronze handsaw, its cast blade and the blade's mold silhouette
                                       #   (mold_saw.png, input to generate-mold-models.ps1); USER_TODO.md
   generate-flint-and-steel-sprite.py  # placeholder sprites of the flint and steel and its iron striker; USER_TODO.md
@@ -316,7 +315,7 @@ tools/                                # asset generators: models, animation clip
                                       #   recolored by luminance rank from flint.png, cobblestone.png and stone.png; USER_TODO.md
   generate-plant-textureless.py      # the bush and fern gray _textureless tiles: each colored twin's luminance cut at its quartiles
                                       #   onto a fixed four-gray ramp (the tinted plants' shading)
-  generate-leather-sprites.py         # deterministic placeholder sprites of the leather works (flint knife, salt, salted
+  generate-leather-sprites.py         # deterministic placeholder sprites of the leather works (salt, salted
                                       #   hide, leather, bark) and the rock salt tile; --check
   generate-wiki-shots.mjs             # the wiki's screenshot scenarios (visual-examples/wiki-*.json) and wiki/data/screenshots.json from one spec of poses and captions
   scroll-sprite.py                    # utility: lays one sprite out as a scrolling animation sheet (frames wrapped toward a direction,

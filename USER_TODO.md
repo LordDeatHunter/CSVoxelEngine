@@ -10,12 +10,10 @@
 
 - [ ] **Arid strata** — `blocks/red_sandstone.png` and `blocks/ochre_clay.png` are generated 32x32 opaque stand-ins. Replace with hand-drawn rust and warm ochre stone tiles; keep seamless cube faces, opaque pixels and distinct band colors.
 
-- [ ] **Plank** — `items/plank.png` is a generated stack of boards (`tools/generate-plank-sprite.py`); replace with hand-drawn art and delete the generator.
 - [ ] **Stumps** — `blocks/<species>_stump.json` reuse each log's side and end tiles on `models/block/stump.json`; give them their own cut-wood tile if the ring should differ from a log's end.
 - [ ] **Jungle** — `blocks/jungle_mud.png` is the dirt tile darkened (generated once in PowerShell; no generator to remove), and `jungle_log`, `jungle_leaves`, `jungle_stump` and the distinct `jungle_giant_*` blocks reuse the oak log/leaf tiles; give them their own jungle art (a mossy mud, a darker bark, broad glossy leaves). Keep `jungle_mud.png` 32x32.
 - [ ] **Javelin model** — `models/item/javelin.bbmodel` (the first 3D item, built in Blockbench over MCP: nine cubes, a generated 32x32 skin embedded). Reshape the blocky stone head and repaint the skin; keep it upright (tip +Y), centered on the origin, cubes unrotated.
 - [ ] **Plant tint tiles** — `blocks/bush_textureless.png`, `fern_textureless.png`, `tall_fern_bottom_textureless.png` and `tall_fern_top_textureless.png` are generated from their colored twins (`tools/generate-plant-textureless.py`, four grays). Hand-shade them if the quartile cut reads noisy; keep the twins' alpha masks and a mean gray near 98, then delete the generator.
-- [ ] **Everfuel** — `items/everfuel.json` currently reuses `coal.png`; replace with a distinct endless-fuel icon.
 
 Paths are under `OpenGLTest/assets/textures/items/`. All sprites are 32x32 RGBA unless noted, with
 transparency around the shape.
@@ -72,10 +70,10 @@ body wears.
   `tools/generate-wildlife-item-sprites.py`: replace them by editing that generator (or remove it in the same
   change), or a re-run puts the placeholders back.
 - [ ] **Sea animal drops** — `raw_cod.png`, `cooked_cod.png`, `raw_salmon.png`, `cooked_salmon.png`, `raw_tuna.png`,
-  `cooked_tuna.png`, `shark_tooth.png` and `jellyfish_gel.png` (32x32, drawn at half resolution, 3 to 6 colors each; the
-  gel is half transparent). Made by `tools/generate-sea-item-sprites.py`: replace them by editing that generator (or remove
+  `cooked_tuna.png` and `shark_tooth.png` (32x32, drawn at half resolution, 3 to 6 colors each; `jellyfish_gel.png` is
+  hand-drawn art now and no longer generated). Made by `tools/generate-sea-item-sprites.py`: replace them by editing that generator (or remove
   it in the same change), or a re-run puts the placeholders back.
-- [ ] **Leather works** — `flint_knife.png`, `salt.png`, `salted_hide.png`, `leather.png`, `bark.png` (32x32, drawn at
+- [ ] **Leather works** — `salt.png`, `salted_hide.png`, `leather.png`, `bark.png` (32x32, drawn at
   half resolution, small palettes) and the `rock_salt.png` block tile (a hashed speckle). Made by
   `tools/generate-leather-sprites.py`: replace them by editing that generator (or remove it in the same change), or a
   re-run puts the placeholders back. The fleshing beam, leather table and tanning vat models
@@ -147,9 +145,6 @@ fixed five-shade ramp by luminance rank): re-running puts the placeholders back 
 replaced entry from its `SPRITES` list with the replacement.
 
 - [ ] **Fireclay ball** — `items/fireclay_ball.png` (a recolored mudball).
-- [ ] **Raw fire brick** — `items/fireclay_brick_raw.png` (a pale, unfired clay brick; a recolored mud brick).
-- [ ] **Fire brick** — `items/fire_brick.png` (a buff-yellow fired brick; a recolored mud brick).
-- [ ] **Coke** — `items/coke.png` (porous gray-silver lumps; a recolored coal).
 - [ ] **Fireclay** — `blocks/fireclay.png` (a pale cream clay tile; a recolored sea clay).
 - [ ] **Faucet** — `blocks/faucet.png` (the smeltery faucet's fire-brick tile; a recolored mud brick) and its model
   `models/block/faucet.json` (a channel from the back of the cell to a spout turned down at its middle; keep the spout's
@@ -203,12 +198,6 @@ fully opaque and tileable on both axes.
 
 ### Building
 
-- [ ] **Oak planks tile** — `oak_planks.png`. Fully opaque and tileable on both axes (greedy walls
-  repeat it). The slab, stairs and fence crop it with default UVs, so any region can show.
-- [ ] **Oak door tiles** — `oak_door_bottom.png`, `oak_door_top.png`. Fully opaque; the top tile
-  sits directly over the bottom one (no frame row where they meet). Keep the handle on the vertical
-  center line, or move it only with mirrored explicit UVs on one broad face (the baker mirrors
-  side-face UVs).
 - [ ] **Oak trapdoor tile** — `oak_trapdoor.png`. Fully opaque (holes would need `cutout: true` on
   `oak_trapdoor.json`); the models crop it with default UVs.
 - [ ] **Anvil** — `anvil.png`. The model crops it with default UVs across the base, waist, top and

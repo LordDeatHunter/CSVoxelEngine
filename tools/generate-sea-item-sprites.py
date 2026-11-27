@@ -5,13 +5,12 @@ Writes, under OpenGLTest/assets/textures/items:
   raw_salmon.png, cooked_salmon.png        a salmon, raw and cooked
   raw_tuna.png, cooked_tuna.png            a tuna, raw and cooked
   shark_tooth.png                          a serrated tooth
-  jellyfish_gel.png                        a blob of translucent gel (half transparent)
 
 Each sprite is drawn at half resolution, one string per row and one character per 2x2 texels of the 32x32
 image, with its own small palette (at most 6 colors, ' ' transparent, '#' the outline). The PNG encoder and the
 write/--check routine are the hell mobs' generator's (tools/generate-hell-mob-models.py), so re-running
 reproduces every file byte for byte. Run from the repo root:
-    python -I tools/generate-sea-item-sprites.py           (writes the eight files)
+    python -I tools/generate-sea-item-sprites.py           (writes the seven files)
     python -I tools/generate-sea-item-sprites.py --check   (exit 1 if any file differs)
 """
 import importlib.util
@@ -62,25 +61,6 @@ TOOTH = [
     "                ",
 ]
 
-GEL = [
-    "                ",
-    "                ",
-    "                ",
-    "      ####      ",
-    "    ##gggg##    ",
-    "   #ggGGGGgg#   ",
-    "  #ggGGhhGGgg#  ",
-    "  #gGGhGGGGGg#  ",
-    "  #gGGGGGGGGg#  ",
-    "  #ggGGGGGGgg#  ",
-    "   #ggGGGGgg#   ",
-    "    ##gggg##    ",
-    "      ####      ",
-    "                ",
-    "                ",
-    "                ",
-]
-
 COD_RAW = {"#": (52, 48, 36), "b": (120, 108, 70), "B": (158, 142, 92), "w": (226, 218, 190), "e": (24, 24, 24),
            "f": (96, 84, 56)}
 COD_COOKED = {"#": (60, 34, 20), "b": (140, 92, 52), "B": (184, 128, 70), "w": (226, 196, 140), "e": (40, 24, 16),
@@ -102,8 +82,6 @@ SPRITES = [
     ("raw_tuna", FISH, TUNA_RAW),
     ("cooked_tuna", FISH, TUNA_COOKED),
     ("shark_tooth", TOOTH, {"#": (84, 78, 70), "t": (206, 200, 184), "T": (240, 236, 224)}),
-    ("jellyfish_gel", GEL,
-     {"#": (86, 70, 128), "g": (176, 150, 230, 200), "G": (206, 186, 244, 170), "h": (244, 236, 255, 230)}),
 ]
 
 

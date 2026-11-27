@@ -49,9 +49,6 @@ ORES = {
 SPRITES = (
     (BLOCKS, "fireclay", BLOCKS, "sea_clay", "all", "fireclay"),
     (ITEMS, "fireclay_ball", ITEMS, "mudball", "all", "fireclay"),
-    (ITEMS, "fireclay_brick_raw", ITEMS, "mud_brick", "all", "fireclay"),
-    (ITEMS, "fire_brick", ITEMS, "mud_brick", "all", "fire_brick"),
-    (ITEMS, "coke", ITEMS, "coal", "all", "coke"),
     (BLOCKS, "faucet", BLOCKS, "mud_bricks", "all", "fire_brick"),
 )
 

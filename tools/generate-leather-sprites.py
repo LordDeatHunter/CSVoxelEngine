@@ -1,7 +1,6 @@
 """Deterministic generator of the leatherworking sprites (placeholder art).
 
 Writes, under OpenGLTest/assets/textures/items:
-  flint_knife.png   a knapped flint blade bound to a short haft
   salt.png          a little heap of white salt crystals
   salted_hide.png   a scraped pelt, pale and dusted with salt
   leather.png       a folded sheet of tanned brown leather
@@ -14,7 +13,7 @@ image, with its own small palette (' ' is transparent, '#' the outline), the wil
 tile is a hashed speckle over a fixed palette. The PNG encoder and the write/--check routine are the hell mobs'
 generator's (tools/generate-hell-mob-models.py), so re-running reproduces every file byte for byte. Run from the
 repo root:
-    python -I tools/generate-leather-sprites.py           (writes the six files)
+    python -I tools/generate-leather-sprites.py           (writes the five files)
     python -I tools/generate-leather-sprites.py --check   (exit 1 if any file differs)
 """
 import importlib.util
@@ -27,25 +26,6 @@ _spec.loader.exec_module(hell)
 
 SIZE = 32
 BLOCK_DIR = os.path.join(hell.ROOT, "OpenGLTest", "assets", "textures", "blocks")
-
-KNIFE = [
-    "                ",
-    "            ##  ",
-    "           #fF# ",
-    "          #fFF# ",
-    "         #fFF#  ",
-    "        #fFF#   ",
-    "       #fFF#    ",
-    "      #fFF#     ",
-    "     #ffF#      ",
-    "    #cc##       ",
-    "   #bbc#        ",
-    "  #bBb#         ",
-    " #bBb#          ",
-    " #Bb#           ",
-    "  ##            ",
-    "                ",
-]
 
 SALT = [
     "                ",
@@ -124,9 +104,6 @@ BARK = [
 ]
 
 SPRITES = [
-    ("flint_knife", KNIFE,
-     {"#": (36, 32, 30), "f": (92, 90, 96), "F": (150, 148, 156), "c": (180, 150, 100), "b": (96, 64, 36),
-      "B": (132, 92, 54)}),
     ("salt", SALT, {"#": (120, 116, 112), "w": (214, 212, 210), "W": (246, 246, 244), "s": (255, 255, 255),
                     "g": (176, 172, 168)}),
     ("salted_hide", SALTED_HIDE,
