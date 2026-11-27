@@ -1201,6 +1201,8 @@ public class World
         _leaves.Update((float)deltaTime, Camera.RenderEye, _chunkManager, windTime: LightingTime);
         _debris.Update((float)deltaTime, _chunkManager);
         _querns.Animate((float)deltaTime);
+        // A mirrored pour fills on between station snapshots
+        _casting.AnimateMirrors((float)deltaTime);
         Stumps.Animate((float)deltaTime);
         ChestLids.Update((float)deltaTime, ChestPanel.OpenCell);
         // A client owns its own body, so its doors move it; the mobs and drops are the server's to move

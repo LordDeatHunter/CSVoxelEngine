@@ -94,6 +94,25 @@ public sealed class StationNetCodecTests
     }
 
     [Fact]
+    public void AMirroredPourFillsOnBetweenSnapshotsButNoFurtherThanItsLead()
+    {
+        var client = RoundTrip(Running(), Stations.Empty());
+        var cast = client.Casting.StateAt(12, 2, 3)!;
+        Assert.True(cast.Pouring);
+        var snapshot = cast.FilledMl;
+
+        // Between snapshots the pour rises at the server's own rate
+        client.Casting.AnimateMirrors(CastingManager.MirrorLeadSeconds / 2f);
+        var half = cast.FilledMl;
+        Assert.InRange(half - snapshot, 1, (int)System.MathF.Ceiling(CastingManager.PourMlPerSecond * CastingManager.MirrorLeadSeconds));
+
+        // A pour the server stopped (no snapshot came) overshoots by at most the lead, then waits for the truth
+        for (var i = 0; i < 100; i++) client.Casting.AnimateMirrors(0.1f);
+        Assert.True(cast.FilledMl - snapshot <= (int)System.MathF.Ceiling(CastingManager.PourMlPerSecond * CastingManager.MirrorLeadSeconds));
+        Assert.True(cast.FilledMl <= cast.Recipe.AmountMl);
+    }
+
+    [Fact]
     public void ALaterSnapshotReplacesWhatAnEarlierOneLeft()
     {
         var client = RoundTrip(Running(), Stations.Empty());

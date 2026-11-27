@@ -441,13 +441,46 @@ public sealed class CastingManager
         }
     }
 
+    // Seconds since the last snapshot a client's mirror took; it runs a pour on for at most MirrorLeadSeconds past it
+    private float _sinceSnapshot;
+
+    /// <summary>How far past its last snapshot a client's mirror runs a pour and a cooling on: one and a half station
+    /// snapshots, so a pour the server stopped (an emptied crucible) overshoots by at most a sliver before the next one.</summary>
+    internal const float MirrorLeadSeconds = (float)(NetworkConfig.NetEntitySyncSeconds * 1.5);
+
+    /// <summary>
+    /// A client's frame between station snapshots: a mirrored pour keeps filling at <see cref="PourMlPerSecond"/> (never
+    /// past its recipe) and a cooling cast keeps counting down, so the fill rises smoothly instead of stepping at the
+    /// snapshot rate; the next snapshot puts both right. Nothing is drained, finished or handed out here.
+    /// </summary>
+    internal void AnimateMirrors(float deltaTime)
+    {
+        if (deltaTime <= 0f || _sinceSnapshot >= MirrorLeadSeconds) return;
+        var dt = MathF.Min(deltaTime, MirrorLeadSeconds - _sinceSnapshot);
+        _sinceSnapshot += dt;
+        foreach (var state in _casts.Values)
+        {
+            if (state.Cooling)
+            {
+                state.CoolLeft = MathF.Max(0f, state.CoolLeft - dt);
+                continue;
+            }
+            if (state.PourInstance == 0 || state.Done) continue;
+            state.PourCarry += PourMlPerSecond * dt;
+            var ml = Math.Min((int)state.PourCarry, state.Recipe.AmountMl - state.FilledMl);
+            state.PourCarry -= ml;
+            state.FilledMl += ml;
+        }
+    }
+
     /// <summary>
     /// Replaces the tracked molds with a snapshot written by <see cref="WriteNet"/>: a multiplayer
-    /// client's display-only mirror. An entry whose mold and metal name no cast recipe this client
-    /// knows is skipped.
+    /// client's display-only mirror (run on between snapshots by <see cref="AnimateMirrors"/>). An entry whose mold and
+    /// metal name no cast recipe this client knows is skipped.
     /// </summary>
     internal void ReadNet(PacketReader reader)
     {
+        _sinceSnapshot = 0f;
         _casts.Clear();
         var count = StationNetCodec.ReadCount(reader);
         for (var i = 0; i < count; i++)

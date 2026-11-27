@@ -860,7 +860,10 @@ damages no mob itself (`BlockEditor.RemoveBlock`, `BlockPlacer.PlaceAgainstFace`
 the server's broadcasts carry every consequence, its mobs' health arrives in `EntityList`, mined
 loot arrives as drops it picks up into the player's server inventory, and a throw flies locally
 only as a cosmetic copy. The purely cosmetic leaf particles and mining debris, the player model,
-the station mirrors' quern animation and fire particles, the mirrored TNT fuses and the cosmetic throws tick in
+the station mirrors' quern animation and fire particles, a mirrored pour's fill and cooling (`CastingManager.AnimateMirrors`:
+station snapshots come at the entity cadence, 10 Hz, so a pour runs on at `PourMlPerSecond` for at most
+`MirrorLeadSeconds` past the last one and rises smoothly; the slow processes, smelting and cooking, move a fraction of
+a percent per snapshot and need nothing), the mirrored TNT fuses and the cosmetic throws tick in
 `World.UpdateClient` so nothing hangs in mid-air. `UpdateNetwork` sends `PlayerState` every
 `NetPlayerStateSeconds`, carrying the newest correction it applied (`netCorrectionAck`); chat
 feeds `ChatView`, `TimeSync` calls `World.SetLightingTime`,
@@ -956,7 +959,7 @@ instantly (its start sends a cosmetic `UseCharge` intent, protocol 98, which the
 `RemotePlayer` holds the use pose for the item's `use.seconds` or until the next action); a third-person placement may land on a
 face other than the one the client predicted (any face of the hit cell turned toward the eye is
 accepted) and is then corrected; a correction covers the 3x3x3 cells around the named cell, so a
-prediction outside it waits for the journal; station mirrors update at the entity cadence (10 Hz); a name is only a claim (whoever connects under a
+prediction outside it waits for the journal; a name is only a claim (whoever connects under a
 name online first gets its save file, a later one a numbered copy); and there is no authentication or encryption. The worldgen-free client draws
 untouched piles and snow as the server does: a pebble pile's stone count and obsidian (state byte 0, seed-keyed
 `PebbleGenerator` hashes) travel as the explicit pile the server counts and an untouched snow cell as its natural depth
