@@ -301,6 +301,13 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   omitted is red, `"none"` sprays nothing (skeletons, the Skeleton King), `{"color": [r, g, b]}` sRGB 0..255 (bluish for the
   spiders and scorpion, yellow-green for the dragonfly, and the slime's green with `"size": 2.5`, an optional multiplier on each droplet (`EntityType.BloodSizeScale`, `EntityLoader.ParseBloodSize`; default 1)); `EntityType.BloodColor`, parsed by `EntityLoader.ParseBlood`,
   `EntityBloodTests`) out the far side of the blow, more on a kill.
+  A dead mob's blood **stays**: the killing blow's droplets, and a spill out of the body as its corpse goes (every
+  death, whatever caused it: `GroundDust.DeathPoof`, which the mob managers call when the death animation ends, on
+  a client's mirrors too), are spawned with a rest (`BlockDebrisSystem.Gore`'s `lingerSeconds`,
+  `BlockDebris.Rests`): a resting droplet lies where it lands, spread flat and darkened into a stain
+  (`BlockDebris.Flat`, `ModelMatrix`, `DrawTint`, drawn by `ObjectPasses`), for about `JuiceConfig.GoreLingerSeconds`
+  past the corpse before it fades; a bloodless kind (`"blood": "none"`) leaves none. `GoreLingerTests`;
+  `visual-examples/gore.json` films a goblin's and a spider's stains outlasting their corpses and fading.
 - **Drop landing bounce.** A drop that lands hops back up once or twice, damped by `BounceDamping`,
   so a pickup reads as physical.
 - **Tool break shatter.** A tool whose durability runs out shatters into chips of its own sprite

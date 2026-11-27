@@ -123,10 +123,12 @@ public class BlockDebrisSystem
     /// Sprays <paramref name="count"/> droplets of one flat sRGB <paramref name="colorSrgb"/> (blood,
     /// <see cref="DebrisLook.Color"/>) out of <paramref name="origin"/> along <paramref name="direction"/> (a unit
     /// vector, away from the striker): each flies at about <paramref name="speed"/> blocks per second inside a cone
-    /// around it with a little lift, so a hit reads as a spurt that arcs down under gravity.
+    /// around it with a little lift, so a hit reads as a spurt that arcs down under gravity. With
+    /// <paramref name="lingerSeconds"/> each droplet lies where it lands for about that long, spread flat as a stain,
+    /// before it fades (a dead mob's blood outlasts its corpse).
     /// </summary>
     public void Gore(Vector3 origin, Vector3 direction, Vector3 colorSrgb, int count, float speed, float size,
-        Random? random = null)
+        Random? random = null, float lingerSeconds = 0f)
     {
         if (count <= 0 || speed <= 0f) return;
         var rng = random ?? Random.Shared;
@@ -141,7 +143,8 @@ public class BlockDebrisSystem
             if (_debris.Count >= ParticleConfig.BlockDebrisMax)
                 _debris.RemoveAt(0);
             _debris.Add(new BlockDebris(BlockType.Air, start, launch, size * (0.6f + 0.8f * rng.NextSingle()), rng,
-                tint, pop: false, look: DebrisLook.Color));
+                tint, pop: false, look: DebrisLook.Color,
+                restSeconds: lingerSeconds * (1f - JuiceConfig.GoreLingerJitter * rng.NextSingle())));
         }
     }
 

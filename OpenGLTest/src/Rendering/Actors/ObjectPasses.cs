@@ -250,15 +250,12 @@ internal sealed class ObjectPasses
             };
             if (mesh == null) continue;
 
-            var model = Matrix4x4.CreateScale(cube.Size)
-                        * Matrix4x4.CreateRotationX(cube.Tumble)
-                        * Matrix4x4.CreateRotationY(cube.Spin)
-                        * Matrix4x4.CreateTranslation(cube.Position);
+            var model = cube.ModelMatrix;
 
             _owner.SetDrawUniforms(model, model * viewProj, MathUtils.Clamp01(cube.Alpha), _owner.LightAt(cube.Position));
             // One cached cube per block id serves every cell, so a tinted chip's color rides
             // the per-draw uniform (white for an untinted block, whose mesh sets no bit 4)
-            _owner.WorldShader.SetUniform(_owner.LocBiomeTint, cube.Tint);
+            _owner.WorldShader.SetUniform(_owner.LocBiomeTint, cube.DrawTint);
             mesh.Render();
         }
 

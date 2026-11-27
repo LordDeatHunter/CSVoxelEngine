@@ -120,13 +120,15 @@ internal sealed class MobStrikes
         SpawnGore(mob, contact, -direction);
     }
 
-    // The mob's blood (its entity file's `blood`) spurts out the far side of the blow; a kill sprays more
+    // The mob's blood (its entity file's `blood`) spurts out the far side of the blow; a kill sprays more, and that
+    // blood stays on the ground past the corpse
     private void SpawnGore(Mob mob, Vector3 contact, Vector3 away)
     {
         if (mob.Type.BloodColor is not { } color) return;
         var count = mob.IsDead ? JuiceConfig.GoreKillCount : JuiceConfig.GoreHitCount;
         _debris.Gore(contact + new Vector3(0f, mob.BodyHalfHeight * 0.2f, 0f), away, color, count,
-            JuiceConfig.GoreSpeed, JuiceConfig.GoreSize * mob.Type.BloodSizeScale);
+            JuiceConfig.GoreSpeed, JuiceConfig.GoreSize * mob.Type.BloodSizeScale,
+            lingerSeconds: mob.IsDead ? mob.DeathSeconds + JuiceConfig.GoreLingerSeconds : 0f);
     }
 
     // Plays the mob's hit (or, when it killed, death) sound at the mob and floats the damage of the hit over it
