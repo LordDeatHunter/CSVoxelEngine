@@ -1,20 +1,23 @@
 // three.js scene for the growth slider: replays the exporter's per-step cells up to the chosen step and
 // draws wood as boxes (see tree-shape.ts) and leaves as cubes over a patch of grass.
 import { createStage, loadTexture, lit } from './viewer3d.ts'
-import { bounds, cellsAt, leafCells, woodBoxes, type TreeStep } from './tree-shape.ts'
+import { bounds, cellsAt, leafCells, otherCells, woodBoxes, type TreeStep } from './tree-shape.ts'
 
-export interface TreeData { species: string; seed: number; maturity: number; maxStep: number; steps: TreeStep[] }
+/** The exporter's file: `pulses[i]` is the growth pulses step i shows (every pulse to maturity, then a fed species'
+ * samples), absent in older exports, where step i is i pulses. */
+export interface TreeData { species: string; seed: number; maturity: number; maxStep: number; pulses?: number[]; steps: TreeStep[] }
 export interface TreeScene { setStep(step: number): void; dispose(): void }
 
 const GROUND_MARGIN = 3
 
-export async function buildTree(host: HTMLElement, data: TreeData, tiles: { wood: string; leaves: string | null; ground: string }, base: string): Promise<TreeScene> {
+export async function buildTree(host: HTMLElement, data: TreeData, tiles: { wood: string; leaves: string | null; other: string | null; ground: string }, base: string): Promise<TreeScene> {
   const stage = await createStage(host)
   const { T, scene } = stage
   const tile = (name: string) => loadTexture(T, `${base}/textures/blocks/${name}.png`)
 
   const woodMat = lit(T, await tile(tiles.wood))
   const leafMat = tiles.leaves ? lit(T, await tile(tiles.leaves)) : null
+  const otherMat = tiles.other ? lit(T, await tile(tiles.other)) : leafMat
   const groundTex = await tile(tiles.ground)
   groundTex.wrapS = groundTex.wrapT = T.RepeatWrapping
 
@@ -53,10 +56,10 @@ export async function buildTree(host: HTMLElement, data: TreeData, tiles: { wood
       live.push(mesh)
     }
 
-    const leaves = leafMat ? leafCells(cells) : []
-    if (leafMat && leaves.length) {
-      const mesh = new T.InstancedMesh(cube, leafMat, leaves.length)
-      leaves.forEach(([x, y, z], i) => {
+    for (const [mat, list] of [[leafMat, leafCells(cells)], [otherMat, otherCells(cells)]] as const) {
+      if (!mat || !list.length) continue
+      const mesh = new T.InstancedMesh(cube, mat, list.length)
+      list.forEach(([x, y, z], i) => {
         m.makeTranslation(x + 0.5, y + 0.5, z + 0.5)
         mesh.setMatrixAt(i, m)
       })

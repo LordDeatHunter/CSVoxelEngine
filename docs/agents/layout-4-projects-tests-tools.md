@@ -45,8 +45,10 @@ OpenGLTest.WikiExport/                # headless exporter for the wiki (wiki/): 
                                       #   diffs; CI runs it before the wiki build (`dotnet run --project
                                       #   OpenGLTest.WikiExport -- <outDir>`)
   Program.cs                          # content load, then TreeExporter.WriteAll to the output directory
-  TreeExporter.cs                     # GrowSteps/CellsAt (the engine calls) and the per-species JSON writer
-  TreeStepDiff.cs                     # the cells to write and remove between two steps, and Apply (the replay)
+  TreeExporter.cs                     # GrowSteps/CellsAt (the engine calls) and the per-species JSON writer; PulsesOf:
+                                      #   every pulse to maturity, then a ceilinged (fed) species' samples every FedStride
+  TreeStepDiff.cs                     # the cells (wood, leaf or other: vines, spiral pads) to write and remove between
+                                      #   two steps, and Apply (the replay)
 OpenGLTest.Tests/                     # xUnit tests, headless (no window); a test sits beside the area
                                       #   of the code it tests (by the type under test), a probe beside
                                       #   the area it probes, a helper of several areas in Support/;

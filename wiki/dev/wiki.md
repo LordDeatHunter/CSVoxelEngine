@@ -14,7 +14,7 @@ All of that is gitignored and rebuilt in CI. The hand-written pages (controls, b
 
 ## Tree growth data
 
-The tree pages replay data from `OpenGLTest.WikiExport`, a small headless console project that runs the real growth engine (`TreeGrower` and `TreeRasterizer`) for every species with DevStudio's setup: the default seed, a root at (0, 1, 0), flat ground, features from the maturity step on. For each step it writes only the cells to set and remove, because wood thickens, shells appear and leaves come and go as a tree grows. CI installs .NET 10 and runs it before the site build; locally run `npm run trees` in `wiki/` (needs the .NET 10 SDK). `public/data/trees` is gitignored.
+The tree pages replay data from `OpenGLTest.WikiExport`, a small headless console project that runs the real growth engine (`TreeGrower` and `TreeRasterizer`) for every species with DevStudio's setup: the default seed, a root at (0, 1, 0), flat ground, features from the maturity step on. For each step it writes only the cells to set and remove, because wood thickens, shells appear and leaves come and go as a tree grows. A cell is wood, a leaf, or another block the tree grows (a hanging vine, the magic stalk's climbing spiral), drawn as a plain cube of that block. Every pulse up to maturity is a step; a species with a height limit (the magic stalk, which only sprouts by itself and grows the rest when fed ash) is then sampled every 50 pulses until feeding adds nothing, and the file's `pulses` list says how many pulses each step shows. CI installs .NET 10 and runs it before the site build; locally run `npm run trees` in `wiki/` (needs the .NET 10 SDK). `public/data/trees` is gitignored.
 
 ## 3D viewers
 
@@ -29,6 +29,10 @@ Blocks whose shape depends on placement (panes, fluids, tree wood and others) sh
 `<TreeViewer id="oak"/>` draws a tree from the exporter data: wood as boxes sized by each cell's thickness with tubes toward connected neighbors (the game's `TreeWoodShape` rule, in `tree-shape.ts`), leaves as cubes, over a patch of grass. A slider replays the growth, and `?step=N` in the URL opens any step.
 
 `<StructureViewer id="alloy_furnace"/>` is the body of each `game/structures/<id>` page: the multiblock anchor's model at full size (`ModelViewer` with `block.size`), a layer-by-layer grid of its source blocks (`scripts/structures.mjs`, the twin of `Multiblock.IsInterior`) and a materials table. Pages are generated for every `renderer: "multiblock"` block, so a new multiblock needs only its JSON.
+
+## Loot and chests
+
+Loot tables are flattened per item when the data is built, a nested table (`{ "table": name }`) folded in at the chance it is picked. A loot chest found in the world (a ruin's, a tower's, the volcano's) shows its contents on its page, one list per tier when its worldgen picks a table by where it stands, and every item it can hold lists it under "Dropped by". An item that plants a tree, or feeds one, says so under "Use".
 
 ## Recipes and icons
 

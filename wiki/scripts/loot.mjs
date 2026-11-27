@@ -19,9 +19,11 @@ export function chanceOverRolls(p, rolls) {
  * Flattens a loot table's pools into one row per item: the chance of getting at least one, and the count
  * range when it drops. A pool with a computed roll count (a provider) is reported with rolls = 1, since
  * the real count depends on the cell it rolls at. A zero count in a range is a miss, not a drop.
- * `resolve(name)` maps an entry's item name to its wiki key (or null to skip the entry).
+ * `resolve(name)` maps an entry's item name to its wiki key (or null to skip the entry). An entry naming another
+ * table (`{ "table": name }`) rolls it when picked: `nested(name)` gives that table's own rows, and each of them
+ * counts here at its own chance times the chance this entry is picked (an unknown table adds nothing).
  */
-export function lootRows(pools, resolve) {
+export function lootRows(pools, resolve, nested = () => null) {
   const rows = new Map()
   for (const pool of pools ?? []) {
     const rolls = intRange(pool.rolls, 1) ?? [1, 1]
@@ -30,6 +32,11 @@ export function lootRows(pools, resolve) {
     const total = entries.reduce((a, e) => a + (e.weight ?? 1), 0)
     if (total <= 0) continue
     for (const e of entries) {
+      if (e.table) {
+        const picked = poolChance * chanceOverRolls((e.weight ?? 1) / total, rolls)
+        for (const r of nested(e.table) ?? []) merge(rows, { ...r, chance: picked * r.chance })
+        continue
+      }
       if (!e.item) continue
       const key = resolve(e.item)
       if (!key) continue
@@ -37,14 +44,17 @@ export function lootRows(pools, resolve) {
       const nonZero = (cmax - Math.max(cmin, 1) + 1) / (cmax - cmin + 1)
       if (cmax < 1) continue
       const p = ((e.weight ?? 1) / total) * nonZero
-      const chance = poolChance * chanceOverRolls(p, rolls)
-      const prev = rows.get(key)
-      if (prev) {
-        prev.chance = 1 - (1 - prev.chance) * (1 - chance)
-        prev.min = Math.min(prev.min, Math.max(cmin, 1))
-        prev.max = Math.max(prev.max, cmax)
-      } else rows.set(key, { item: key, chance, min: Math.max(cmin, 1), max: cmax })
+      merge(rows, { item: key, chance: poolChance * chanceOverRolls(p, rolls), min: Math.max(cmin, 1), max: cmax })
     }
   }
   return [...rows.values()].sort((a, b) => b.chance - a.chance)
+}
+
+// Adds a row, folding it into the item's existing row as an independent second chance
+function merge(rows, row) {
+  const prev = rows.get(row.item)
+  if (!prev) { rows.set(row.item, { ...row }); return }
+  prev.chance = 1 - (1 - prev.chance) * (1 - row.chance)
+  prev.min = Math.min(prev.min, row.min)
+  prev.max = Math.max(prev.max, row.max)
 }

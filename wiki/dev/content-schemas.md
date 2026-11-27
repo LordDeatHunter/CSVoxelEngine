@@ -62,6 +62,14 @@ Names resolve like loot entries, with `block/` and `item/` prefixes pinning the 
 
 `wood`, `leaves`, `growth` (logic, signal energy, up probability, maturity steps), `thickness` (pipe model), `leafCluster`, `features` (roots, buttress), `lod` (far crown proxy) and an optional `worldgen` block with the placement gates. Trees are grown by a deterministic step-based engine and stored as plain blocks plus a state byte.
 
+A tree that is planted and fed rather than generated (the magic stalk) uses a few more fields: `growth.maxY`, an absolute height no growth passes, and `growth.minHeight`, the rows over its root it may always reach; `growth.feedPulses`, the pulses one use of ash feeds it; `growth.overgrows`, a tag of blocks it grows through (the clouds), and `growth.overgrowsFoliage`, which also lets it replace other trees' leaves and grass; `thickness.solidLimbs`, which keeps limbs swallowed by a widening trunk solid; and `helix`, a climbing spiral of its own block (`block`, `turnHeight`) wound round the trunk. `maxPx` goes up to 256 (sixteen blocks).
+
+## Structure templates (`assets/data/structures/<name>.json`)
+
+`kind` (`surface`, `underground`, `hell`, `sky`, the battle tower's `towerFloor` and `towerAltar`, or `room`), `weight`, a `palette` (a key to a block, or a block and its facing) and `layers`, bottom first, each a list of rows of palette keys (a space writes nothing, `.` writes air). Footprints are square, at most 17 wide and 24 tall; a template is turned a quarter at a time as it is placed.
+
+A `room` is one room of a room `set`: layer 0 is its floor and its top layer its ceiling, `doors` lists its door cells (`side` and `offset` along the wall, never a corner), and `stairsUp` the cells whose ceiling opens to the room above. A layout joins rooms of one set door to door, rooms of different sizes leaving gaps, and stacks floors over the stair rooms; the basalt ruins in hell are built from the `basalt_ruin` set this way. A new room is a JSON file.
+
 ## Spell parts and status effects
 
 Spell parts live in `assets/data/spell/<kind>/<name>.json` with `costShare`, `complexity`, `tags`, plus per-kind fields (`effect`, `impact`, `delivery`, `damageFactor`, `rangeFactor`). Status effects live in `assets/data/effects/<name>.json` with `durationSeconds`, damage over time, speed factors and block actions. A new part or effect is a JSON file, never a `switch` on its name.

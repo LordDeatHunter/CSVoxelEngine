@@ -194,6 +194,36 @@
     "caption": "Glowing teal fungi, glow ferns, thick vines and fungal trees.",
     "group": "hell"
   },
+  "hell_hall": {
+    "title": "A hell hall",
+    "caption": "In broad halls the caverns open far wider and longer than elsewhere; the basalt ruins stand in their cores.",
+    "group": "hell"
+  },
+  "basalt_ruin": {
+    "title": "A basalt ruin",
+    "caption": "Collapsed basalt rooms on a hall floor: broken walls, fallen floors, rubble and magma lights.",
+    "group": "hell"
+  },
+  "basalt_ruin_deep": {
+    "title": "A three-floor ruin",
+    "caption": "The upper floors of the bigger ruins are mostly gone; a chest may still hold a magic bean.",
+    "group": "hell"
+  },
+  "magic_stalk": {
+    "title": "A magic stalk",
+    "caption": "Fed with ash, a magic stalk climbs toward the sky islands, widening as it grows.",
+    "group": "sky"
+  },
+  "magic_stalk_spiral": {
+    "title": "The climbing spiral",
+    "caption": "Shoots with leaf pads spiral up the trunk, wound round by a ramp of pads to climb.",
+    "group": "sky"
+  },
+  "magic_stalk_top": {
+    "title": "Through the cloud sea",
+    "caption": "The stalk breaks through the cloud sea and stops among the floating islands.",
+    "group": "sky"
+  },
   "sky_cloud_patches": {
     "title": "Solid clouds",
     "caption": "Cloud slabs above every mountain that catch a fall.",

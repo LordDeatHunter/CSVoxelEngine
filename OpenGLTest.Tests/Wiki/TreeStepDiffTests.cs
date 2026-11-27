@@ -8,8 +8,8 @@ namespace VoxelEngine.Tests.Wiki;
 
 public class TreeStepDiffTests
 {
-    private static readonly TreeStepDiff.Cell Wood = new(false, 3);
-    private static readonly TreeStepDiff.Cell Leaf = new(true, 5);
+    private static readonly TreeStepDiff.Cell Wood = new(TreeStepDiff.WoodKind, 3);
+    private static readonly TreeStepDiff.Cell Leaf = new(TreeStepDiff.LeafKind, 5);
 
     [Fact]
     public void TheDiffOfTwoEqualMapsIsEmpty()
@@ -24,7 +24,7 @@ public class TreeStepDiffTests
     public void AChangedStateIsWrittenAndAVanishedCellIsRemoved()
     {
         var before = new Dictionary<(int X, int Y, int Z), TreeStepDiff.Cell> { [(0, 1, 0)] = Wood, [(1, 1, 0)] = Leaf };
-        var after = new Dictionary<(int X, int Y, int Z), TreeStepDiff.Cell> { [(0, 1, 0)] = new(false, 9) };
+        var after = new Dictionary<(int X, int Y, int Z), TreeStepDiff.Cell> { [(0, 1, 0)] = new(TreeStepDiff.WoodKind, 9) };
 
         var step = TreeStepDiff.Between(before, after);
 
@@ -38,18 +38,38 @@ public class TreeStepDiffTests
         TestContent.EnsureLoaded();
         foreach (var species in TreeSpeciesRegistry.All)
         {
-            var steps = TreeExporter.GrowSteps(species, WorldSeed.Default, out var maturity);
-            Assert.Equal(species.MaturityStepsMax + 1, steps.Count);
+            var steps = TreeExporter.GrowSteps(species, WorldSeed.Default, out var maturity, out var pulses);
+            Assert.Equal(pulses.Count, steps.Count);
+            // Every pulse up to maturity is a step, so the slider's maturity index is the maturity pulse count
+            for (var n = 0; n <= species.MaturityStepsMax; n++) Assert.Equal(n, pulses[n]);
 
             var replayed = new Dictionary<(int X, int Y, int Z), TreeStepDiff.Cell>();
             for (var n = 0; n < steps.Count; n++)
             {
                 TreeStepDiff.Apply(replayed, steps[n]);
-                var grown = TreeExporter.CellsAt(species, WorldSeed.Default, n, maturity);
+                var grown = TreeExporter.CellsAt(species, WorldSeed.Default, pulses[n], maturity);
                 Assert.True(grown.Count == replayed.Count && !MissingOrDifferent(grown, replayed),
-                    $"{species.Name} diverges from its grown tree at step {n}");
+                    $"{species.Name} diverges from its grown tree at step {n} ({pulses[n]} pulses)");
             }
         }
+    }
+
+    [Fact]
+    public void AFedSpeciesIsExportedPastMaturityUntilFeedingAddsNothingAndItsSpiralIsItsOwnKind()
+    {
+        TestContent.EnsureLoaded();
+        var stalk = TreeSpeciesRegistry.Require("magic_stalk");
+        var pulses = TreeExporter.PulsesOf(stalk, WorldSeed.Default);
+        Assert.True(pulses[^1] > stalk.MaturityStepsMax * 10, $"the stalk's samples stop at {pulses[^1]} pulses");
+        for (var n = 1; n < pulses.Count; n++) Assert.True(pulses[n] > pulses[n - 1]);
+
+        var full = TreeExporter.CellsAt(stalk, WorldSeed.Default, pulses[^1], 0);
+        Assert.Contains(full.Values, c => c.Kind == TreeStepDiff.OtherKind);
+        Assert.Contains(full.Values, c => c.Kind == TreeStepDiff.LeafKind);
+
+        // A species with no ceiling stops at maturity
+        var oak = TreeSpeciesRegistry.Require("oak");
+        Assert.Equal(oak.MaturityStepsMax, TreeExporter.PulsesOf(oak, WorldSeed.Default)[^1]);
     }
 
     private static bool MissingOrDifferent(

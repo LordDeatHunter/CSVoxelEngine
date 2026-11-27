@@ -24,6 +24,8 @@ Deterministic worldgen caches (columns, worm cells, tree batches and shapes, can
 
 The overworld is stacked between a barrier band and the sky. Hell below it and the sky islands above are each a pure function of position, with their own stamps, biomes, flora and trees. A chunk wholly inside a realm skips the overworld pipeline. See the [layers page](/game/layers) for the bands.
 
+Hell's **halls** come from a second, low-frequency noise per layer that lowers the cavern threshold in broad regions; outside them the bias is zero, so the caverns there are untouched, and inside one a cell only ever opens. The **basalt ruins** pick one hashed site per 256-block cell and layer, keep it only in a hall's core, and grow a room layout from the `basalt_ruin` room set out of the site's hash. One cell function, the collapsed room cells over a basalt foundation, serves both the chunk stamp and the point query, so every chunk a ruin crosses draws the same part of it.
+
 ## Far-terrain LOD
 
 Full-detail chunks load to 16 chunks (256 blocks). Rings of reduced-resolution regions (2-, 4- and 8-block cells) extend the view to about 2048 blocks. Each ring is eroded and biased so that finer geometry always buries coarser geometry through the depth buffer, and regions fully covered by finer ones are skipped. Mining a block caps its column's LOD height so a dug hole never exposes the buried shell.

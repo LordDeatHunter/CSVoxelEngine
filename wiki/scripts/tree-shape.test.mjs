@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { applyStep, cellsAt, woodBoxes, leafCells, halfWidth } from '../.vitepress/theme/tree-shape.ts'
+import { applyStep, cellsAt, woodBoxes, leafCells, otherCells, halfWidth } from '../.vitepress/theme/tree-shape.ts'
 
 // state = thickness | parent << 4 | shell << 7
 const wood = (thick, parent, shell = 0) => thick | (parent << 4) | (shell << 7)
@@ -55,6 +55,14 @@ test('leaves are listed but never become wood boxes', () => {
   const map = new Map([['0,1,0', { leaf: true, state: 7 }]])
   assert.deepEqual(leafCells(map), [[0, 1, 0]])
   assert.equal(woodBoxes(map).length, 0)
+})
+
+test('a cell of the other kind (a vine, a spiral pad) is its own cube, never wood or a leaf, and never connects wood', () => {
+  const map = cellsAt([{ set: [0, 1, 0, 0, wood(7, 6), 1, 1, 0, 2, 0, 0, 2, 0, 1, 3], del: [] }], 0)
+  assert.deepEqual(otherCells(map), [[1, 1, 0]])
+  assert.deepEqual(leafCells(map), [[0, 2, 0]])
+  // the wood cell is a lone node: no tube toward the pad beside it or the leaf over it
+  assert.equal(woodBoxes(map, -5).length, 1)
 })
 
 test('applyStep leaves the map untouched for an empty step', () => {

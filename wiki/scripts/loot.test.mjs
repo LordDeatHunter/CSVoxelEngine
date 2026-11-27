@@ -11,6 +11,15 @@ test('weights split one roll between the entries, empty entries included', () =>
   near(rows.find((r) => r.item === 'item/b').chance, 3 / 8)
 })
 
+test('a nested table counts its rows at their own chance times the chance it is picked', () => {
+  const tables = { inner: lootRows([{ entries: [{ item: 'a', weight: 1 }, { item: 'b', weight: 1 }] }], id) }
+  const rows = lootRows([{ chance: 0.5, entries: [{ table: 'inner' }] }, { entries: [{ item: 'a' }] }], id, (n) => tables[n])
+  near(rows.find((r) => r.item === 'item/b').chance, 0.25)
+  // a, also certain from the second pool, stays certain
+  near(rows.find((r) => r.item === 'item/a').chance, 1)
+  assert.deepEqual(lootRows([{ entries: [{ table: 'missing' }] }], id), [])
+})
+
 test('a pool chance scales every entry of it', () => {
   const [r] = lootRows([{ chance: 0.5, entries: [{ item: 'a' }] }], id)
   near(r.chance, 0.5)

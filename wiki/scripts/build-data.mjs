@@ -57,6 +57,8 @@ for (const { id, file } of listJson(path.join(assets, 'data/blocks'))) {
     id, name: d.name ?? id, renderer: d.renderer ?? 'model', hasItem: d.hasItem !== false && !d.fluid,
     hardness: d.hardness ?? 5, requiresTool: !!d.requiresTool, tools: d.tools ?? null, solid: d.solid !== false,
     fluid: !!d.fluid, emission: d.light?.emission ?? 0, facing: d.facing ?? null, loot: d.loot ?? id,
+    // A loot chest's contents: one table, or one per tier (the tier written by its worldgen stamp)
+    chestLoot: d.chest?.loot ? [d.chest.loot] : d.chest?.tiers ? [...new Set(d.chest.tiers)] : null,
     size: d.multiblock ? d.multiblock.size ?? 2 : 1,
     upperHalf: d.upperHalf ? String(d.upperHalf).replace(/^block\//, '') : null,
     biomeTint: d.biomeTint ? Object.values(d.biomeTint.faces ?? {}).map((f) => f.tile ?? f.overlay).filter(Boolean) : null,
@@ -91,17 +93,27 @@ for (const { id, file } of listJson(path.join(assets, 'data/items'))) {
     id, name: d.name ?? id, texture: d.texture ? path.basename(d.texture) : null,
     entityDamage: d.entityDamage ?? null, blockDamage: d.blockDamage ?? null, tool: d.tool ?? null,
     fuelSeconds: d.fuel?.burnSeconds ?? null, attack: d.attack ?? null, staff: d.staff ?? null, use: d.use?.action ?? null,
-    sheet: sheetOf(d.spritesheet), teaches: d.teaches ?? null, summons: d.use?.action === 'summon' ? d.use.entity ?? null : null
+    sheet: sheetOf(d.spritesheet), teaches: d.teaches ?? null, summons: d.use?.action === 'summon' ? d.use.entity ?? null : null,
+    plants: d.use?.action === 'plant_tree' ? d.use.tree ?? null : null
   }
 }
 const hasBlock = (n) => n in blocks
 const hasItem = (n) => n in items
 
+// Every table flattened to its items, a nested table ({ "table": name }) folded in at its pick chance; a cycle yields
+// nothing past its first lap
+const lootFiles = Object.fromEntries(listJson(path.join(assets, 'data/loot')).map(({ id, file }) => [id, readJson(file)]))
 const loot = {}
-for (const { id, file } of listJson(path.join(assets, 'data/loot'))) {
-  const d = readJson(file)
-  loot[id] = lootRows(d.pools, (n) => refKey(n, hasBlock, hasItem))
+const flattening = new Set()
+const flatten = (id) => {
+  if (loot[id]) return loot[id]
+  if (!lootFiles[id] || flattening.has(id)) return null
+  flattening.add(id)
+  loot[id] = lootRows(lootFiles[id].pools, (n) => refKey(n, hasBlock, hasItem), flatten)
+  flattening.delete(id)
+  return loot[id]
 }
+for (const id of Object.keys(lootFiles)) flatten(id)
 
 const entities = {}
 for (const { id, file } of listJson(path.join(assets, 'data/entities'))) {
@@ -117,7 +129,13 @@ for (const { id, file } of listJson(path.join(assets, 'data/entities'))) {
 
 const trees = Object.fromEntries(listJson(path.join(assets, 'data/trees')).map(({ id, file }) => {
   const d = readJson(file)
-  return [id, { id, wood: d.wood, leaves: d.leaves ?? null, biomes: d.worldgen?.biomes ?? [], maxPx: d.thickness?.maxPx ?? null, maturity: d.growth?.maturitySteps ?? null }]
+  return [id, {
+    id, wood: d.wood, leaves: d.leaves ?? null, biomes: d.worldgen?.biomes ?? [], maxPx: d.thickness?.maxPx ?? null,
+    maturity: d.growth?.maturitySteps ?? null, maxY: d.growth?.maxY ?? null, minHeight: d.growth?.minHeight ?? null,
+    feedPulses: d.growth?.feedPulses ?? null, helix: d.helix?.block ?? null, vines: d.vines?.block ?? null,
+    // The items that plant it (an acorn, a magic bean)
+    plantedBy: Object.values(items).filter((i) => i.plants === id).map((i) => i.id)
+  }]
 }))
 
 const spells = {}
@@ -264,6 +282,17 @@ const blockDrops = (b) => {
 ` : ''
 }
 
+// A loot chest's contents, rolled the first time it is opened or broken: its one table, or one per tier its worldgen
+// stamp can give it (by the cave, tower floor or volcano depth it stands in)
+const tableName = (t) => t.charAt(0).toUpperCase() + t.slice(1).replace(/_/g, ' ')
+const chestContents = (b) => {
+  if (!b.chestLoot) return ''
+  if (b.chestLoot.length === 1)
+    return `\n## Contents\n\nFound in the world, it fills the first time it is opened or broken:\n\n<DropList table="${b.chestLoot[0]}" />\n`
+  return `\n## Contents\n\nFound in the world, it fills the first time it is opened or broken, from one of these tables, picked by where it stands:\n\n` +
+    b.chestLoot.map((t) => `### ${tableName(t)}\n\n<DropList table="${t}" />\n`).join('\n')
+}
+
 // Blocks with an item get a page, and so does an animated block (lava), which is never held but plays its frames
 const shownBlocks = Object.values(blocks).filter((b) => b.hasItem || b.sheet)
 for (const b of shownBlocks) {
@@ -275,7 +304,7 @@ for (const b of shownBlocks) {
   writePage(`game/blocks/${b.id}.md`,
     `---\ntitle: ${JSON.stringify(b.name)}\n---\n\n# ${esc(b.name)}\n\n${preview}\n\n` +
     `| Property | Value |\n|---|---|\n| Hardness | ${b.hardness} |\n| Needs tool | ${b.requiresTool ? tool ?? 'yes' : 'no'} |\n| Light | ${b.emission || 'none'} |\n` +
-    note + blockDrops(b) + recipeSection('block/' + b.id))
+    note + chestContents(b) + blockDrops(b) + recipeSection('block/' + b.id))
 }
 // The campfire has no item (it is built from branches), so it gets its own page beside the block pages
 if (pile) writePage('game/blocks/branch_pile.md', `---
@@ -309,6 +338,20 @@ const animatedBlocks = shownBlocks.filter((b) => !b.hasItem).map((b) => `[${esc(
 writePage('game/blocks/index.md', '# Blocks\n\n<ItemGrid kind="blocks" />\n' +
   (animatedBlocks.length ? `\nAlso animated, with no item to hold: ${animatedBlocks.join(', ')}.\n` : ''))
 
+// What using an item in the world does, for the uses that grow trees
+const treeName = (id) => id.charAt(0).toUpperCase() + id.slice(1).replace(/_/g, ' ')
+const itemUse = (i) => {
+  if (i.plants && trees[i.plants])
+    return `\n## Use\n\nUse it on solid ground to plant a [${esc(treeName(i.plants))}](/game/trees/${i.plants}) sapling, which grows by itself to a young tree.\n`
+  if (i.use === 'grow_tree') {
+    const fed = Object.values(trees).filter((t) => t.feedPulses)
+      .map((t) => `a [${esc(treeName(t.id))}](/game/trees/${t.id}) takes ${t.feedPulses} per use`)
+    return `\n## Use\n\nUse it on a tree's wood or leaves to feed it a few growth pulses: the tree grows on from the ones it has` +
+      (fed.length ? `; ${fed.join(', ')}, and needs a lot of it to grow to full size.\n` : '.\n')
+  }
+  return ''
+}
+
 for (const i of Object.values(items)) {
   const stats = [
     i.blockDamage != null && `| Block damage | ${i.blockDamage} |`,
@@ -319,7 +362,7 @@ for (const i of Object.values(items)) {
   ].filter(Boolean)
   writePage(`game/items/${i.id}.md`,
     `---\ntitle: ${JSON.stringify(i.name)}\n---\n\n# ${esc(i.name)}\n\n<ModelViewer kind="item" id="${i.id}" />\n\n` +
-    (stats.length ? `| Property | Value |\n|---|---|\n${stats.join('\n')}\n` : '') + recipeSection('item/' + i.id))
+    (stats.length ? `| Property | Value |\n|---|---|\n${stats.join('\n')}\n` : '') + itemUse(i) + recipeSection('item/' + i.id))
 }
 writePage('game/items/index.md', '# Items\n\n<ItemGrid kind="items" />\n')
 
@@ -413,13 +456,19 @@ Multiblocks are built from ordinary blocks and converted in place.
   table(['Structure', 'Size', 'Built from'], Object.values(structures).map((st) => [`[${esc(st.name)}](/game/structures/${st.id})`, `${st.size}×${st.size}×${st.size}`, ref('block/' + st.source)])))
 
 
+const plantedFrom = (t) => t.plantedBy.map((i) => ref('item/' + i)).join(', ')
+// Where a species grows: its biomes, or for a species only ever planted and fed (the magic stalk) what plants it
+const growsIn = (t) => {
+  if (t.biomes.length) return t.biomes.map(title).join(', ')
+  return t.plantedBy.length && t.maxY != null ? `grown from ${plantedFrom(t)}` : 'special placement'
+}
 writePage('game/reference/trees.md',
   `# Trees\n\nTrees are grown, not placed from templates: each species is a data file describing how its trunk and branches grow, and every tree in the world is the deterministic result for its position and the world seed.\n\n` +
   table(['Species', 'Wood', 'Leaves', 'Grows in', 'Max trunk (px)', 'Steps to mature'],
     Object.values(trees).map((t) => [`[${title(t.id.replace(/_/g, ' '))}](/game/trees/${t.id})`, ref('block/' + String(t.wood).replace(/^block\//, '')),
       t.leaves ? ref('block/' + String(t.leaves).replace(/^block\//, '')) : '—',
-      t.biomes.length ? t.biomes.map(title).join(', ') : 'special placement', t.maxPx ?? '—', t.maturity ? `${t.maturity[0]}–${t.maturity[1]}` : '—'])) +
-  `\nOpen a species to watch a sample tree grow. Species with no biome are never planted by ordinary worldgen: the baobab can only be grown, the palm appears at oases, and the hell and sky trees come from their realms' biomes.\n`)
+      growsIn(t), t.maxPx ?? '—', t.maturity ? `${t.maturity[0]}–${t.maturity[1]}` : '—'])) +
+  `\nOpen a species to watch a sample tree grow. Species with no biome are never planted by ordinary worldgen: the baobab can only be grown, the palm appears at oases, the hell and sky trees come from their realms' biomes, and the magic stalk only grows from a magic bean and climbs toward the sky islands when fed ash.\n`)
 
 const blockRef = (b) => ref('block/' + String(b).replace(/^block\//, ''))
 for (const t of Object.values(trees)) {
@@ -429,9 +478,13 @@ for (const t of Object.values(trees)) {
     table(['Property', 'Value'], [
       ['Wood', blockRef(t.wood)],
       ['Leaves', t.leaves ? blockRef(t.leaves) : 'none'],
-      ['Grows in', t.biomes.length ? t.biomes.map(title).join(', ') : 'special placement'],
-      ['Largest trunk', t.maxPx ? `${t.maxPx} px across` : '—'],
-      ['Steps to mature', t.maturity ? `${t.maturity[0]}–${t.maturity[1]} (depends on the tree)` : '—']
+      ['Grows in', growsIn(t)],
+      ...(t.plantedBy.length && t.biomes.length ? [['Planted from', plantedFrom(t)]] : []),
+      ['Largest trunk', t.maxPx ? `${t.maxPx} px across${t.maxPx > 128 ? ` (about ${Math.round(t.maxPx / 16)} blocks)` : ''}` : '—'],
+      ['Steps to mature', t.maturity ? `${t.maturity[0]}–${t.maturity[1]} (depends on the tree)` : '—'],
+      ...(t.feedPulses ? [['Fed with ash', `${t.feedPulses} growth pulses per use; it keeps growing far past maturity, the trunk widening as it climbs`]] : []),
+      ...(t.maxY != null ? [['Height limit', `never above Y ${t.maxY}, wherever it is planted (at least ${t.minHeight ?? 0} blocks over its root)`]] : []),
+      ...(t.helix ? [['Climbing spiral', `${blockRef(t.helix)} pads wound round the trunk, a ramp to climb a jump at a time`]] : [])
     ]) +
     `\n::: info\nThe sample is the tree the real growth engine produces for one fixed seed, standing on flat ground, and the slider replays its growth step by step. Wide-trunk bevels are drawn as plain cubes here, and every tree in the world is a little different.\n:::\n`)
 }

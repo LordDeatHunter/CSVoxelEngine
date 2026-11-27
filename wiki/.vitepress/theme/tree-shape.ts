@@ -5,7 +5,9 @@
 // direction in cube-face order (0 -Z, 1 +Z, 2 -X, 3 +X, 4 +Y, 5 -Y, 6 root, 7 detached), bit 7 a shell cell
 // of a wide trunk (always a full cube).
 
-export interface Cell { leaf: boolean; state: number }
+/** A cell of the exporter's data: wood (neither flag), a leaf, or another block the tree grows (a hanging vine, a
+ * climbing spiral's pad), drawn as a plain cube of that block. The exporter's kind is 0 wood, 1 leaf, 2 other. */
+export interface Cell { leaf: boolean; other?: boolean; state: number }
 export type CellMap = Map<string, Cell>
 export interface TreeStep { set: number[]; del: number[] }
 export interface Box { min: [number, number, number]; max: [number, number, number] }
@@ -24,7 +26,8 @@ const DIRS: [number, number, number][] = [[0, 0, -1], [0, 0, 1], [-1, 0, 0], [1,
 export function applyStep(map: CellMap, step: TreeStep) {
   for (let i = 0; i < step.del.length; i += 3) map.delete(key(step.del[i], step.del[i + 1], step.del[i + 2]))
   for (let i = 0; i < step.set.length; i += 5) {
-    map.set(key(step.set[i], step.set[i + 1], step.set[i + 2]), { leaf: step.set[i + 3] === 1, state: step.set[i + 4] })
+    const kind = step.set[i + 3]
+    map.set(key(step.set[i], step.set[i + 1], step.set[i + 2]), { leaf: kind === 1, other: kind === 2, state: step.set[i + 4] })
   }
 }
 
@@ -45,7 +48,7 @@ const isFull = (state: number) => thickness(state) === FULL_CUBE || isShell(stat
 
 /** Whether wood cell A (at its position) connects toward direction d: one cell's parent points at the other. */
 function connects(a: Cell, neighbor: Cell | undefined, d: number): boolean {
-  if (!neighbor || neighbor.leaf) return false
+  if (!neighbor || neighbor.leaf || neighbor.other) return false
   if (parentDir(a.state) === PARENT_DETACHED || parentDir(neighbor.state) === PARENT_DETACHED) return false
   return parentDir(a.state) === d || parentDir(neighbor.state) === (d ^ 1)
 }
@@ -58,7 +61,7 @@ function connects(a: Cell, neighbor: Cell | undefined, d: number): boolean {
 export function woodBoxes(map: CellMap, groundY = 0): Box[] {
   const boxes: Box[] = []
   for (const [k, cell] of map) {
-    if (cell.leaf) continue
+    if (cell.leaf || cell.other) continue
     const [x, y, z] = unkey(k)
     if (isFull(cell.state)) {
       boxes.push({ min: [x, y, z], max: [x + 1, y + 1, z + 1] })
@@ -88,6 +91,13 @@ export function woodBoxes(map: CellMap, groundY = 0): Box[] {
 export function leafCells(map: CellMap): [number, number, number][] {
   const out: [number, number, number][] = []
   for (const [k, cell] of map) if (cell.leaf) out.push(unkey(k))
+  return out
+}
+
+/** The cells of another block the tree grows (vines, a climbing spiral's pads), drawn as plain cubes. */
+export function otherCells(map: CellMap): [number, number, number][] {
+  const out: [number, number, number][] = []
+  for (const [k, cell] of map) if (cell.other) out.push(unkey(k))
   return out
 }
 

@@ -49,7 +49,16 @@ onMounted(async () => {
       seen.add(b.loot)
       out.push({ key: 'b' + b.id, target: 'block/' + b.id, name: b.name, link: withBase(`/game/blocks/${b.id}`), mob: null, chance: d.chance, min: d.min, max: d.max })
     }
-    // Tables nothing above owns (a block with no item, ruin chests) still say where it can be found
+    // A loot chest found in the world (a ruin's, a tower's): its contents, at the best chance of any of its tables
+    for (const b of Object.values<any>(blocks)) {
+      if (!b.chestLoot) continue
+      const hits = b.chestLoot.map((t: string) => mine(t)).filter(Boolean)
+      if (!hits.length) continue
+      for (const t of b.chestLoot) seen.add(t)
+      const d = hits.reduce((a: any, h: any) => (h.chance > a.chance ? h : a))
+      out.push({ key: 'c' + b.id, target: 'block/' + b.id, name: b.name, link: withBase(`/game/blocks/${b.id}`), mob: null, chance: d.chance, min: d.min, max: d.max })
+    }
+    // Tables nothing above owns (a block with no item) still say where it can be found
     for (const table of Object.keys(loot)) {
       const d = mine(table)
       if (!d || seen.has(table)) continue
