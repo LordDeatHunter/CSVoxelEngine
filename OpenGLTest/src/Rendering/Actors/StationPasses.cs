@@ -459,6 +459,13 @@ internal sealed class StationPasses : IDisposable
                 }
             }
 
+            // The bake chamber's charges lie on the hearth floor beside the bowl: what waits to bake on one side,
+            // what is baked on the other
+            DrawBakeStack(state.Bake.InputId, state.Bake.InputCount, layout.ToWorld(anchor, facing, layout.BakeLocal(baked: false)),
+                KilnRenderer.OpeningYaw(facing), light, viewProj, ref atlasBound);
+            DrawBakeStack(state.Bake.ResultId, state.Bake.ResultCount, layout.ToWorld(anchor, facing, layout.BakeLocal(baked: true)),
+                KilnRenderer.OpeningYaw(facing), light, viewProj, ref atlasBound);
+
             if (state.Fuel <= 0 || state.FuelItemId == 0) continue;
 
             var fuelIsItem = ItemRegistry.IsItem(state.FuelItemId);
@@ -484,6 +491,26 @@ internal sealed class StationPasses : IDisposable
                 _owner.SetDrawUniforms(placed, placed * viewProj, 1f, light);
                 fuelMesh.Render();
             }
+        }
+    }
+
+    // A bake stack: up to KilnRenderer.MaxBakeShown units of one id piled at foot, sprites lying flat face-up one on another,
+    // blocks as cubes stacked straight up, all turned to the opening
+    private void DrawBakeStack(ushort id, int count, Vector3 foot, float yaw, EntityLightSample light, Matrix4x4 viewProj,
+        ref bool atlasBound)
+    {
+        if (id == 0 || count <= 0 || BindStationMesh(id, ref atlasBound) is not { } mesh) return;
+        const float size = KilnRenderer.BakeSize;
+        var flat = ItemRegistry.IsItem(id);
+        var step = flat ? SpritePose.HalfThickness(size, SpritePose.ItemSpriteFrame) * 2f + SpritePose.RestingClearance : size;
+        var lift = flat ? SpritePose.RestingLift(size) : size * 0.5f;
+        var orient = flat ? SpritePose.LyingFaceUp(yaw) : Matrix4x4.CreateRotationY(yaw);
+        for (var i = 0; i < Math.Min(count, KilnRenderer.MaxBakeShown); i++)
+        {
+            var placed = Matrix4x4.CreateScale(size) * orient
+                         * Matrix4x4.CreateTranslation(foot + new Vector3(0f, lift + step * i, 0f));
+            _owner.SetDrawUniforms(placed, placed * viewProj, 1f, light);
+            mesh.Render();
         }
     }
 

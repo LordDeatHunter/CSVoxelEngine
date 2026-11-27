@@ -553,6 +553,9 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             kilns.TryAddFuel(anchor, fuel);
         if (step.Crucible)
             kilns.TryPlaceCrucible(anchor, ContentRegistry.RequireItem("crucible").Id, default);
+        var brick = ContentRegistry.RequireItem("fireclay_brick_raw").Id;
+        for (var i = 0; i < step.Bake; i++)
+            kilns.TryLoadBake(anchor, brick);
         if (step.On)
             kilns.Ignite(anchor);
     }

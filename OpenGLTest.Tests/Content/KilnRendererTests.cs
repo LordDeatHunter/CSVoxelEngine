@@ -129,6 +129,24 @@ public sealed class KilnRendererTests
     /// tile, a bigger bed never gets fewer, and no tile is stretched past twice the size it is meant to be.
     /// </summary>
     [Fact]
+    public void BakeStacksLieOnTheHearthInsideTheOpeningAndClearOfTheBowl()
+    {
+        foreach (var layout in KilnLayout.All)
+        foreach (var baked in new[] { false, true })
+        {
+            var at = layout.BakeLocal(baked);
+            var half = KilnRenderer.BakeSize * 0.5f;
+            Assert.Equal(layout.OpeningFloorY, at.Y, 4);
+            Assert.True(at.X - half >= layout.OpeningMinX && at.X + half <= layout.OpeningMaxX, $"{layout.VolumeSize}: off the opening");
+            Assert.True(MathF.Abs(at.X - layout.CrucibleLocal.X) - half >= KilnRenderer.CrucibleOuterHalf, $"{layout.VolumeSize}: in the bowl");
+            Assert.True(at.Z >= 0f && at.Z <= layout.OpeningDepthZ);
+        }
+        // The input and the results take opposite sides
+        Assert.True(KilnLayout.Kiln.BakeLocal(false).X < KilnLayout.Kiln.CrucibleLocal.X);
+        Assert.True(KilnLayout.Kiln.BakeLocal(true).X > KilnLayout.Kiln.CrucibleLocal.X);
+    }
+
+    [Fact]
     public void EmberBedIsTiledRatherThanStretched()
     {
         var previous = 0;

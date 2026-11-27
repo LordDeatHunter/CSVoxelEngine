@@ -44,6 +44,13 @@ public static class KilnRenderer
     /// item.</summary>
     public const float FuelSize = ItemDrop.Size;
 
+    /// <summary>Edge length one unit in the bake chamber is drawn at: a little under a fuel lump, so it fits the gap
+    /// between the bowl and the opening's side (<see cref="KilnLayout.BakeLocal"/>).</summary>
+    public const float BakeSize = FuelSize * 0.9f;
+
+    /// <summary>Most units of one bake stack drawn; a fuller chamber still reads as a full stack.</summary>
+    public const int MaxBakeShown = 8;
+
     /// <summary>Center-to-center distance between stored units along the opening. Never less
     /// than a unit's own width, so two sprites lying flat never overlap coplanarly and
     /// z-fight.</summary>

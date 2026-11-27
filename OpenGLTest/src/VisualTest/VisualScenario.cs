@@ -110,6 +110,9 @@ public sealed class VisualStep
     /// <summary>Units of fuel a <c>bloomery</c> or <c>kiln</c> step loads.</summary>
     public int Fuel { get; init; }
 
+    /// <summary>Raw fire bricks a <c>kiln</c> step loads into its bake chamber.</summary>
+    public int Bake { get; init; }
+
     /// <summary>The heat (0..1) a lit <c>bloomery</c> step holds the fire at.</summary>
     public float Heat { get; init; }
 
@@ -346,6 +349,7 @@ public sealed class VisualScenario
                 Block = ReadGiveBlock(element, index),
                 State = ReadInt(element, "state"),
                 Fuel = ReadInt(element, "fuel"),
+                Bake = ReadInt(element, "bake"),
                 On = element.TryGetProperty("lit", out var kilnLit) && kilnLit.ValueKind == JsonValueKind.True,
                 Crucible = element.TryGetProperty("crucible", out var bowl) && bowl.ValueKind == JsonValueKind.True,
             },

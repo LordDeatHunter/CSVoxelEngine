@@ -309,7 +309,10 @@ never resets it) and keeps the results until collected; a load whose result woul
 refused. Right-click: an empty hand collects the waiting results before it lifts the crucible out, and a bake input loads
 the chamber, but one that also burns (coal) only while sneaking, so a plain click still feeds the hearth. A broken kiln
 drops what the chamber held, unbaked and baked. It saves with the kiln (`KilnData.Bake*`), rides the end of each kiln
-record on the wire (protocol 76) and shows in the kiln's bars (`StationBars.Kiln`). `KilnBakeTests`.
+record on the wire (protocol 76) and shows in the kiln's bars (`StationBars.Kiln`). Its charges are drawn on the
+hearth floor beside the bowl (`StationPasses.DrawBakeStack` at `KilnLayout.BakeLocal`): the waiting input stacked on
+one side, the baked results on the other, up to `KilnRenderer.MaxBakeShown` each; `visual-examples/kiln-bake.json`
+films both (the kiln op's `bake` loads raw fire bricks). `KilnBakeTests`.
 
 **The kiln** (`Simulation/KilnManager.cs`, keyed by the structure's anchor cell) is the furnace half.
 How a kiln behaves is its anchor block's `KilnProfile` (the `kiln` object, `BlockType.Kiln`), which

@@ -122,6 +122,16 @@ public sealed record KilnLayout(
         return FuelLocal + FuelRowOffset * row + new Vector3(along, 0f, 0f);
     }
 
+    /// <summary>Bottom-center of the bake chamber's stack on the hearth floor, level with the crucible: the waiting input
+    /// in the gap between the opening's west edge and the bowl, the baked results in the gap on its east side
+    /// (<paramref name="baked"/>), so neither reads as sitting in the crucible.</summary>
+    public Vector3 BakeLocal(bool baked)
+    {
+        var bowlEdge = baked ? CrucibleLocal.X + KilnRenderer.CrucibleOuterHalf : CrucibleLocal.X - KilnRenderer.CrucibleOuterHalf;
+        var openingEdge = baked ? OpeningMaxX : OpeningMinX;
+        return new Vector3((bowlEdge + openingEdge) * 0.5f, OpeningFloorY, CrucibleLocal.Z);
+    }
+
     /// <summary>Center of the ember bed, a hair over the hearth floor and under whatever lies on it.</summary>
     public Vector3 EmberLocal =>
         new((EmberMin.X + EmberMax.X) * 0.5f, OpeningFloorY + KilnRenderer.EmberLift, (EmberMin.Y + EmberMax.Y) * 0.5f);
