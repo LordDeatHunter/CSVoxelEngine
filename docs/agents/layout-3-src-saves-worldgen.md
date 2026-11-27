@@ -522,6 +522,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         HellGenerator.cs       # hell's endless layers: cavern pockets over hellrock slabs on a 3D lattice noise (seed
                                #   offset 163), pools ponding the floors' dips, the biome skins (Classify over the
                                #   open field); BlockAt equals the stamp, which owns every cell at or below HellTopY
+        HellLayers.cs          # where each hell layer lies: heights growing with depth to a cap, Top/Bottom/LayerIndex,
+                               #   content-free so LayerClimate shares it
         HellBiome.cs           # Ashlands / MagmaCaverns / FungalGrove, apart from the surface Biome enum
         HellBiomePalette.cs    # one hell biome's blocks (surface, soil, wall, ceiling, pool bed, lights), lava share
                                #   and flora (ground plant, vine rate, tree species and chance)

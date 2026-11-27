@@ -10,9 +10,9 @@ namespace VoxelEngine.WorldGen.Hell;
 
 /// <summary>
 /// Hell (plans/LAYERS.md): every cell at or below <see cref="WorldGenerationConfig.HellTopY"/> belongs
-/// to this generator alone. Hell is a stack of layers <see cref="WorldGenerationConfig.HellLayerPeriodBlocks"/>
-/// tall repeating downward forever (<see cref="LayerIndex"/> counts them from 0 under the barrier): the
-/// top <see cref="PocketHeight"/> rows of a layer are its cavern pocket, the bottom
+/// to this generator alone. Hell is a stack of layers (<see cref="HellLayers"/>), each taller than the one
+/// above it, repeating downward forever (<see cref="LayerIndex"/> counts them from 0 under the barrier): the
+/// top <see cref="HellLayers.PocketHeight"/> rows of a layer are its cavern pocket, the bottom
 /// <see cref="WorldGenerationConfig.HellSlabThicknessBlocks"/> rows an unbroken hellrock slab. A pocket
 /// cell is open (<see cref="IsOpen"/>) where a 3D cavern noise, sampled on a world-aligned lattice every
 /// <see cref="WorldGenerationConfig.HellNoiseStride"/> blocks and blended trilinearly at the cell's
@@ -37,8 +37,6 @@ public static class HellGenerator
     private const int Mask = Stride - 1;
     private const int Cells = Chunk.Size / Stride;   // lattice cells per chunk axis
     private const float InvStride = 1f / Stride;
-
-    private const int Period = WorldGenerationConfig.HellLayerPeriodBlocks;
 
     private const int FloorSkin = WorldGenerationConfig.HellFloorSkinBlocks;
     private const int CeilingSkin = WorldGenerationConfig.HellCeilingSkinBlocks;
@@ -76,9 +74,6 @@ public static class HellGenerator
     private const int PoolPoints = Chunk.Size / HellBiomes.PoolStride + 1;
     private const int LayerLatticeSlots = BiomePoints * BiomePoints + PoolPoints * PoolPoints;
 
-    /// <summary>Rows of open cavern at the top of every layer, above its slab.</summary>
-    public const int PocketHeight = Period - WorldGenerationConfig.HellSlabThicknessBlocks;
-
     /// <summary>A row whose threshold is at or above this is never open: the two-octave cavern noise
     /// is normalized to about -1..1, so no blend passes it anyway, and the rule lets such rows (the
     /// slab, the pocket's outermost rows) skip the noise.</summary>
@@ -109,16 +104,13 @@ public static class HellGenerator
     /// <summary>Whether the chunk whose floor is world y <paramref name="worldY0"/> lies wholly in hell.</summary>
     public static bool Covers(int worldY0) => InHell(worldY0 + Chunk.Size - 1);
 
-    /// <summary>The hell layer world y lies in: 0 right under the barrier, one more every
-    /// <see cref="WorldGenerationConfig.HellLayerPeriodBlocks"/> down, -1 above hell.</summary>
-    public static int LayerIndex(int y) => InHell(y) ? (WorldGenerationConfig.HellTopY - y) / Period : -1;
-
-    /// <summary>How many rows below its layer's top a hell row lies: 0..<see cref="PocketHeight"/> - 1
-    /// in the pocket, the rest in the slab.</summary>
-    private static int DepthInLayer(int y) => (WorldGenerationConfig.HellTopY - y) % Period;
+    /// <summary>The hell layer world y lies in (<see cref="HellLayers.LayerIndex"/>): 0 right under the
+    /// barrier, one more each layer down, -1 above hell.</summary>
+    public static int LayerIndex(int y) => HellLayers.LayerIndex(y);
 
     /// <summary>Whether a hell row lies in its layer's slab, which is hellrock whole.</summary>
-    public static bool InSlab(int y) => InHell(y) && DepthInLayer(y) >= PocketHeight;
+    public static bool InSlab(int y) =>
+        InHell(y) && HellLayers.DepthInLayer(y) >= HellLayers.PocketHeight(LayerIndex(y));
 
     /// <summary>The cavern noise a pocket cell of <paramref name="layer"/> must exceed away from the
     /// edges: lower, so more open, the deeper the layer.</summary>
@@ -141,11 +133,13 @@ public static class HellGenerator
     /// </summary>
     public static float RowThreshold(int y)
     {
-        var d = DepthInLayer(y);
-        if (d >= PocketHeight) return float.PositiveInfinity;
+        var layer = LayerIndex(y);
+        var pocket = HellLayers.PocketHeight(layer);
+        var d = HellLayers.DepthInLayer(y);
+        if (d >= pocket) return float.PositiveInfinity;
 
-        var edge = Math.Min(d, PocketHeight - 1 - d);
-        var threshold = OpenThreshold(LayerIndex(y));
+        var edge = Math.Min(d, pocket - 1 - d);
+        var threshold = OpenThreshold(layer);
         if (edge >= WorldGenerationConfig.HellEdgeBlocks) return threshold;
 
         var t = 1f - (float)edge / WorldGenerationConfig.HellEdgeBlocks;
@@ -157,8 +151,10 @@ public static class HellGenerator
     public static bool InPool(int y)
     {
         if (!InHell(y)) return false;
-        var d = DepthInLayer(y);
-        return d < PocketHeight && PocketHeight - 1 - d < LavaDepth(LayerIndex(y));
+        var layer = LayerIndex(y);
+        var pocket = HellLayers.PocketHeight(layer);
+        var d = HellLayers.DepthInLayer(y);
+        return d < pocket && pocket - 1 - d < LavaDepth(layer);
     }
 
     /// <summary>How many rows hell row <paramref name="y"/> stands above its layer's lava level: 0 in the pool
@@ -167,9 +163,11 @@ public static class HellGenerator
     public static int RowsAboveLava(int y)
     {
         if (!InHell(y)) return -1;
-        var d = DepthInLayer(y);
-        if (d >= PocketHeight) return -1;
-        return Math.Max(0, PocketHeight - LavaDepth(LayerIndex(y)) - d);
+        var layer = LayerIndex(y);
+        var pocket = HellLayers.PocketHeight(layer);
+        var d = HellLayers.DepthInLayer(y);
+        if (d >= pocket) return -1;
+        return Math.Max(0, pocket - LavaDepth(layer) - d);
     }
 
     /// <summary>Whether hell cell (x, y, z) is open cavern: air, or a pool cell (lava, or a dry
@@ -351,7 +349,9 @@ public static class HellGenerator
         var layer = LayerIndex(y);
         if (field.PoolIsLava(x, layer, z)) return LavaBlock;
         var palette = HellBiomes.Palette(field.Biome(x, layer, z));
-        return PocketHeight - DepthInLayer(y) == LavaDepth(layer) ? Surface(palette, x, y, z) : palette.Soil;
+        return HellLayers.PocketHeight(layer) - HellLayers.DepthInLayer(y) == LavaDepth(layer)
+            ? Surface(palette, x, y, z)
+            : palette.Soil;
     }
 
     private static HellBiomePalette PaletteAt<TField>(ref TField field, int x, int y, int z)

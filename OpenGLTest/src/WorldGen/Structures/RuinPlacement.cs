@@ -166,9 +166,8 @@ public static class RuinPlacement
     internal static void StampInLayer(ushort[] blocks, ref byte[]? state, int worldX0, int worldY0, int worldZ0,
         StructureTemplate template, int turns, int x, int originY, int z, int layer)
     {
-        var layerTop = WorldGenerationConfig.HellTopY - layer * WorldGenerationConfig.HellLayerPeriodBlocks;
         StampAt(blocks, ref state, worldX0, worldY0, worldZ0, template, turns, x, originY, z,
-            layerTop - WorldGenerationConfig.HellLayerPeriodBlocks + 1, layerTop);
+            HellLayers.Bottom(layer), HellLayers.Top(layer));
     }
 
     /// <summary>The template and the floor y (the layer standing on it sits here) of the hell ruin centered on (x, z) in
@@ -191,9 +190,10 @@ public static class RuinPlacement
         out int floorY)
     {
         floorY = 0;
-        var top = WorldGenerationConfig.HellTopY - layer * WorldGenerationConfig.HellLayerPeriodBlocks;
-        var bottom = top - HellGenerator.PocketHeight + 1;
-        var start = top - (int)(startShare * HellGenerator.PocketHeight);
+        var top = HellLayers.Top(layer);
+        var pocket = HellLayers.PocketHeight(layer);
+        var bottom = top - pocket + 1;
+        var start = top - (int)(startShare * pocket);
         var samples = new Dictionary<long, float>();
         var clear = template.Height - template.GroundLayer;
         for (var y = start; y > bottom; y--)

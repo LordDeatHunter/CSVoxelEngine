@@ -27,7 +27,7 @@ public sealed class LayerBandTests
         Assert.True(V(WorldGenerationConfig.BarrierTopY) < V(WorldGenerationConfig.SeaLevel));
         Assert.True(V(WorldGenerationConfig.HellTopY) < V(WorldGenerationConfig.BarrierBottomY));
         Assert.True(V(WorldGenerationConfig.HellSlabThicknessBlocks) > 0f);
-        Assert.True(V(WorldGenerationConfig.HellSlabThicknessBlocks) < V(WorldGenerationConfig.HellLayerPeriodBlocks));
+        Assert.True(V(WorldGenerationConfig.HellSlabThicknessBlocks) < V(WorldGenerationConfig.HellLayerTopHeightBlocks));
     }
 
     [Fact]

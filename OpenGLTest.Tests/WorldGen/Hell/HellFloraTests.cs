@@ -23,7 +23,6 @@ namespace VoxelEngine.Tests.WorldGen.Hell;
 [Collection("Worldgen seed")]
 public sealed class HellFloraTests : IDisposable
 {
-    private const int Period = WorldGenerationConfig.HellLayerPeriodBlocks;
     private const int Volume = Chunk.Size * Chunk.Size * Chunk.Size;
 
     private static readonly HellBiome[] AllBiomes = Enum.GetValues<HellBiome>();
@@ -48,7 +47,7 @@ public sealed class HellFloraTests : IDisposable
         }
     }
 
-    private static int LayerTop(int layer) => WorldGenerationConfig.HellTopY - layer * Period;
+    private static int LayerTop(int layer) => HellLayers.Top(layer);
 
     private static bool IsPlant(ushort block) =>
         block != BlockType.Air && AllBiomes.Any(b => HellBiomes.Palette(b).GroundPlant == block);
@@ -82,7 +81,7 @@ public sealed class HellFloraTests : IDisposable
         public PocketColumn(int cx, int cz, int layer)
         {
             var top = LayerTop(layer);
-            var bottom = top - HellGenerator.PocketHeight + 1;
+            var bottom = top - HellLayers.PocketHeight(layer) + 1;
             Cy0 = bottom >> Chunk.SizeShift;
             var cy1 = top >> Chunk.SizeShift;
             X0 = cx * Chunk.Size;
@@ -186,7 +185,7 @@ public sealed class HellFloraTests : IDisposable
             var (cx, cz) = ColumnIn(biome, 0, skip: 1);
             var top = LayerTop(0);
             var compared = 0;
-            for (var cy = (top - HellGenerator.PocketHeight + 1) >> Chunk.SizeShift; cy <= top >> Chunk.SizeShift && compared < 2; cy++)
+            for (var cy = (top - HellLayers.PocketHeight(0) + 1) >> Chunk.SizeShift; cy <= top >> Chunk.SizeShift && compared < 2; cy++)
             {
                 int x0 = cx * Chunk.Size, y0 = cy * Chunk.Size, z0 = cz * Chunk.Size;
                 HellGenerator.Stamp(blocks, x0, y0, z0);

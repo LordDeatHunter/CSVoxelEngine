@@ -81,7 +81,7 @@ public sealed class BasaltRuinLocateTests
         Assert.Equal([location.X, location.Y, location.Z], Regex.Matches(shown, @"-?\d+").Select(m => int.Parse(m.Value)).ToArray());
 
         // From inside a deeper layer the reply searches that layer
-        var deep = WorldGenerationConfig.HellTopY - 2 * WorldGenerationConfig.HellLayerPeriodBlocks - 30;
+        var deep = HellLayers.Top(2) - 30;
         var (deepText, _) = LocateCommand.BasaltRuin(new Vector3(0.5f, deep, 0.5f));
         Assert.Contains("layer 3", deepText);
     }

@@ -91,7 +91,7 @@ public sealed class HellMobTests
     public void ADeeperMobIsTougherAndHitsHarder()
     {
         var topY = WorldGenerationConfig.HellTopY - 10f;
-        var deepY = topY - 4 * WorldGenerationConfig.HellLayerPeriodBlocks;
+        var deepY = HellLayers.Top(4) - 10f;
         Assert.True(HellGenerator.LayerIndex((int)deepY) > HellGenerator.LayerIndex((int)topY));
 
         var shallowBrute = new Hellbrute(Brute, new Vector3(0f, topY, 0f));

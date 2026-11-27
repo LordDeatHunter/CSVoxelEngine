@@ -26,7 +26,6 @@ internal static class HellTrees
     private const int CellBlocks = WorldGenerationConfig.HellTreeCellBlocks;
     private const int Margin = WorldGenerationConfig.HellTreeCellMargin;
     private const int RootSpan = CellBlocks - 2 * Margin;
-    private const int Period = WorldGenerationConfig.HellLayerPeriodBlocks;
 
     private static readonly GenerationalCache<(int X, int Z, int Layer), TreeBatches.TreeShape?> Cache =
         new(WorldGenerationConfig.HellTreeCacheCapacity, WorldGenerationConfig.HellTreeCacheGenerations);
@@ -122,10 +121,10 @@ internal static class HellTrees
     /// below is not air. <see cref="int.MinValue"/> when the column has none.</summary>
     private static int PickFloor(int x, int z, int layer, float pick, Dictionary<long, float> samples)
     {
-        var top = WorldGenerationConfig.HellTopY - layer * Period;
-        var bottom = top - HellGenerator.PocketHeight + 1;
+        var top = HellLayers.Top(layer);
+        var bottom = top - HellLayers.PocketHeight(layer) + 1;
 
-        Span<int> floors = stackalloc int[HellGenerator.PocketHeight];
+        Span<int> floors = stackalloc int[HellLayers.MaxPocketHeight];
         var count = 0;
         var aboveIsAir = false;
         for (var y = top; y >= bottom - 1; y--)

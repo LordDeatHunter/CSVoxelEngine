@@ -2,6 +2,7 @@ using System;
 using System.Numerics;
 using VoxelEngine.Effects.Sky;
 using Xunit;
+using VoxelEngine.WorldGen.Hell;
 
 namespace VoxelEngine.Tests.Effects.Sky;
 
@@ -108,11 +109,11 @@ public sealed class LayerClimateTests
         Assert.Equal(-1, LayerClimate.HellLayerIndex(64f));
         Assert.Equal(-1, LayerClimate.HellLayerIndex(WorldGenerationConfig.BarrierBottomY));
         Assert.Equal(0, LayerClimate.HellLayerIndex(HellTop - 0.5f));
-        var period = WorldGenerationConfig.HellLayerPeriodBlocks;
         for (var layer = 0; layer < 50; layer++)
         {
-            Assert.Equal(layer, LayerClimate.HellLayerIndex(HellTop - layer * period - 0.5f));
-            Assert.Equal(layer, LayerClimate.HellLayerIndex(HellTop - (layer + 1) * period + 0.5f));
+            Assert.Equal(layer, LayerClimate.HellLayerIndex(HellLayers.Top(layer) + 0.5f));
+            Assert.Equal(layer, LayerClimate.HellLayerIndex(HellLayers.Bottom(layer) + 0.5f));
+            Assert.Equal(layer + 1, LayerClimate.HellLayerIndex(HellLayers.Bottom(layer) - 0.5f));
         }
     }
 

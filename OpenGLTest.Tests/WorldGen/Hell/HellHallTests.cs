@@ -16,7 +16,7 @@ public sealed class HellHallTests
 
     public HellHallTests() => TestContent.EnsureLoaded();
 
-    private static int LayerTop(int layer) => WorldGenerationConfig.HellTopY - layer * WorldGenerationConfig.HellLayerPeriodBlocks;
+    private static int LayerTop(int layer) => HellLayers.Top(layer);
 
     /// <summary>A chunk column whose whole 3x3 ring of chunk columns lies in a hall core of <see cref="Layer"/>.</summary>
     private static (int Cx, int Cz) CoreColumn()
@@ -61,7 +61,7 @@ public sealed class HellHallTests
             var value = HellHalls.ValueAt(x, Layer, z);
             var core = value >= WorldGenerationConfig.HellHallCoreValue;
             if (!core && value > WorldGenerationConfig.HellHallStartValue) continue;
-            for (var y = top; y > top - HellGenerator.PocketHeight; y -= 3)
+            for (var y = top; y > top - HellLayers.PocketHeight(Layer); y -= 3)
             {
                 var open = HellGenerator.IsOpen(x, y, z);
                 if (core) { coreTotal++; coreOpen += open ? 1 : 0; }
@@ -79,7 +79,7 @@ public sealed class HellHallTests
     public void TheSlabStaysSealedUnderAHall()
     {
         var (cx, cz) = CoreColumn();
-        var slabTop = LayerTop(Layer) - HellGenerator.PocketHeight;
+        var slabTop = LayerTop(Layer) - HellLayers.PocketHeight(Layer);
         for (var y = slabTop; y > slabTop - WorldGenerationConfig.HellSlabThicknessBlocks; y--)
         for (var x = cx * Chunk.Size; x < (cx + 1) * Chunk.Size; x++)
         for (var z = cz * Chunk.Size; z < (cz + 1) * Chunk.Size; z++)
@@ -95,9 +95,9 @@ public sealed class HellHallTests
         int[] floors =
         [
             (top - 8) >> Chunk.SizeShift << Chunk.SizeShift,
-            (top - HellGenerator.PocketHeight / 2) >> Chunk.SizeShift << Chunk.SizeShift,
+            (top - HellLayers.PocketHeight(Layer) / 2) >> Chunk.SizeShift << Chunk.SizeShift,
             // The chunk across the slab, so the mask spans two layers
-            (top - HellGenerator.PocketHeight - 4) >> Chunk.SizeShift << Chunk.SizeShift,
+            (top - HellLayers.PocketHeight(Layer) - 4) >> Chunk.SizeShift << Chunk.SizeShift,
         ];
         var sawAir = false;
         foreach (var y0 in floors)

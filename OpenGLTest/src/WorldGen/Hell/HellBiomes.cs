@@ -114,7 +114,7 @@ public static class HellBiomes
 
     /// <summary>The pool noise at lattice point (x, z) of <paramref name="layer"/>.</summary>
     internal static float PoolSample(int x, int layer, int z) =>
-        PoolNoise.GetNoise(x, layer * WorldGenerationConfig.HellLayerPeriodBlocks, z);
+        PoolNoise.GetNoise(x, HellLayers.Top(layer), z);
 
     /// <summary>The bilinear blend of a lattice cell's corners (c00 at its base, c01 one step in z, c10
     /// one step in x) at column (x, z)'s center, the one expression both paths use.</summary>
@@ -162,7 +162,7 @@ public static class HellBiomes
 
     /// <summary>The world row the biome noise is sampled at for <paramref name="layer"/>: its pocket's middle.</summary>
     internal static int MidRow(int layer) =>
-        WorldGenerationConfig.HellTopY - layer * WorldGenerationConfig.HellLayerPeriodBlocks - HellGenerator.PocketHeight / 2;
+        HellLayers.Top(layer) - HellLayers.PocketHeight(layer) / 2;
 
     /// <summary>The hashed lean <paramref name="layer"/> adds to the biome noise, within
     /// +-<see cref="WorldGenerationConfig.HellBiomeLayerBias"/>.</summary>

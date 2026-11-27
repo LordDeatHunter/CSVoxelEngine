@@ -207,9 +207,11 @@ writes, bit for bit across chunk seams. Hell starts right below the band (see "H
 `visual-examples/barrier.json` (`VOXEL_TIME=147`) frames a ramp cave and the core's faces.
 
 **Hell** (`WorldGen/Hell/HellGenerator.cs`, plans/LAYERS.md) is every cell at or below `HellTopY`, and
-it has no bottom. It is a stack of layers `HellLayerPeriodBlocks` tall repeating downward forever
-(`HellGenerator.LayerIndex`, 0 right under the barrier, the cell twin of `LayerClimate.HellLayerIndex`):
-the top `PocketHeight` rows of a layer are its cavern pocket, the bottom `HellSlabThicknessBlocks` an
+it has no bottom. It is a stack of layers repeating downward forever, each `HellLayerHeightPerLayer` taller
+than the one above it, from `HellLayerTopHeightBlocks` to `HellLayerMaxHeightBlocks` (`WorldGen/Hell/HellLayers.cs`:
+`Top`, `Bottom`, `Height`, `PocketHeight`, `LayerIndex`, 0 right under the barrier, content-free so
+`LayerClimate.HellLayerIndex` shares it; `HellGenerator.LayerIndex` forwards to it):
+the top `HellLayers.PocketHeight(layer)` rows of a layer are its cavern pocket, the bottom `HellSlabThicknessBlocks` an
 unbroken slab of `hellrock` (hardness 24, `tools: {"pickaxe": 3}`, so only the iron pickaxe digs down;
 drops itself). A pocket cell opens where a two-octave 3D OpenSimplex noise (seed offset 163,
 `HellCavernFrequency`, y scaled by `HellCavernYScale`), sampled on a world-aligned `HellNoiseStride`

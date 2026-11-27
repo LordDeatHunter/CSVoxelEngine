@@ -11,11 +11,11 @@ namespace VoxelEngine.WorldGen.Hell.BasaltRuins;
 public sealed record BasaltRuinSite(int CenterX, int CenterZ, int Layer, int FloorY, ulong Hash, RoomLayout Layout)
 {
     /// <summary>The layer's top row; no cell of the ruin lies above it.</summary>
-    public int LayerTop => WorldGenerationConfig.HellTopY - Layer * WorldGenerationConfig.HellLayerPeriodBlocks;
+    public int LayerTop => HellLayers.Top(Layer);
 
     /// <summary>The lowest row the ruin may write: its foundation's reach, kept inside the layer.</summary>
     public int BottomY => Math.Max(FloorY - WorldFeatureConfig.BasaltRuinFoundationDepth,
-        LayerTop - WorldGenerationConfig.HellLayerPeriodBlocks + 1);
+        HellLayers.Bottom(Layer));
 
     /// <summary>The highest row the ruin may write: its top ceiling, kept inside the layer.</summary>
     public int TopY => Math.Min(FloorY + Layout.Height - 1, LayerTop);

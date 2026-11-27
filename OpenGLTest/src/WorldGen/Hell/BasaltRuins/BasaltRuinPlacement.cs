@@ -107,9 +107,10 @@ public static class BasaltRuinPlacement
     // cell that is solid or a pool's surface, low enough that the whole layout stands under the pocket's top
     private static bool TryFloor(int x, int z, int layer, int height, float startShare, out int floorY)
     {
-        var top = WorldGenerationConfig.HellTopY - layer * WorldGenerationConfig.HellLayerPeriodBlocks;
-        var bottom = top - HellGenerator.PocketHeight + 1;
-        var start = top - height - (int)(startShare * HellGenerator.PocketHeight / 2);
+        var top = HellLayers.Top(layer);
+        var pocket = HellLayers.PocketHeight(layer);
+        var bottom = top - pocket + 1;
+        var start = top - height - (int)(startShare * pocket / 2);
         var samples = new Dictionary<long, float>();
         for (var y = start; y > bottom; y--)
         {

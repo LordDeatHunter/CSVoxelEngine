@@ -7,6 +7,7 @@ using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Structures;
+using VoxelEngine.WorldGen.Hell;
 
 namespace VoxelEngine.Tests.WorldGen;
 
@@ -146,7 +147,7 @@ internal static class StampGateSample
         if (columns.Count > 0)
         {
             var (bcx, bcz) = columns[0];
-            var hellBottom = WorldGenerationConfig.HellTopY - 2 * WorldGenerationConfig.HellLayerPeriodBlocks;
+            var hellBottom = HellLayers.Top(2);
             for (var cy = hellBottom >> Chunk.SizeShift;
                  cy <= (CaveBiomes.SubBandTopY >> Chunk.SizeShift) + 1; cy++)
                 AddChunk(new Vector3(bcx, cy, bcz));

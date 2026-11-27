@@ -19,13 +19,12 @@ namespace VoxelEngine.Tests.WorldGen.Hell;
 public sealed class HellBiomeTests
 {
     private const int Volume = Chunk.Size * Chunk.Size * Chunk.Size;
-    private const int Period = WorldGenerationConfig.HellLayerPeriodBlocks;
 
     private static readonly HellBiome[] AllBiomes = Enum.GetValues<HellBiome>();
 
     public HellBiomeTests() => TestContent.EnsureLoaded();
 
-    private static int LayerTop(int layer) => WorldGenerationConfig.HellTopY - layer * Period;
+    private static int LayerTop(int layer) => HellLayers.Top(layer);
 
     private static IEnumerable<ushort> Blocks(HellBiomePalette p) =>
         [p.Surface, p.Soil, p.Wall, p.Ceiling, p.PoolBed, p.CeilingLight, p.FloorLight];
@@ -83,7 +82,7 @@ public sealed class HellBiomeTests
             {
                 var biome = HellBiomes.At(x, LayerTop(layer), z);
                 // A pocket's ceiling and floor over the same spot share a biome
-                Assert.Equal(biome, HellBiomes.At(x, LayerTop(layer) - HellGenerator.PocketHeight + 1, z));
+                Assert.Equal(biome, HellBiomes.At(x, LayerTop(layer) - HellLayers.PocketHeight(layer) + 1, z));
                 inLayer.Add(biome);
             }
 
@@ -170,7 +169,7 @@ public sealed class HellBiomeTests
         foreach (var (layer, cx, cz) in ChunkColumnsPerBiome())
         {
             var top = LayerTop(layer);
-            var bottom = top - HellGenerator.PocketHeight + 1;
+            var bottom = top - HellLayers.PocketHeight(layer) + 1;
             for (var cy = bottom >> Chunk.SizeShift; cy <= top >> Chunk.SizeShift; cy++)
             {
                 int x0 = cx * Chunk.Size, y0 = cy * Chunk.Size, z0 = cz * Chunk.Size;

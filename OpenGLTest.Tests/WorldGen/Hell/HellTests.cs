@@ -20,14 +20,16 @@ namespace VoxelEngine.Tests.WorldGen.Hell;
 public sealed class HellTests
 {
     private const int Volume = Chunk.Size * Chunk.Size * Chunk.Size;
-    private const int Period = WorldGenerationConfig.HellLayerPeriodBlocks;
 
     public HellTests() => TestContent.EnsureLoaded();
 
     private static ushort Id(string name) => ContentRegistry.RequireBlock(name).Id;
 
     /// <summary>The top row of hell layer <paramref name="layer"/>.</summary>
-    private static int LayerTop(int layer) => WorldGenerationConfig.HellTopY - layer * Period;
+    private static int LayerTop(int layer) => HellLayers.Top(layer);
+
+    /// <summary>A row a little under <paramref name="layer"/>'s lava level, where its pools lie.</summary>
+    private static int PoolRow(int layer) => HellLayers.Bottom(layer) + WorldGenerationConfig.HellSlabThicknessBlocks + 8;
 
     /// <summary>A chunk column whose 3x3 ring of chunk columns lies wholly in a biome whose every pool
     /// holds lava, in hell layer <paramref name="layer"/>, so its floors pond lava.</summary>
@@ -54,7 +56,7 @@ public sealed class HellTests
     {
         var top = LayerTop(layer);
         int open = 0, pool = 0, total = 0;
-        for (var y = top; y > top - HellGenerator.PocketHeight; y--)
+        for (var y = top; y > top - HellLayers.PocketHeight(layer); y--)
         for (var x = 0; x < 128; x += 2)
         for (var z = 0; z < 128; z += 2)
         {
@@ -67,20 +69,23 @@ public sealed class HellTests
     }
 
     [Fact]
-    public void TheLayersRepeatWithThePeriodEachAPocketOverASolidSlab()
+    public void TheLayersStackDownwardEachAPocketOverASolidSlabAndNoneShorterThanTheOneAbove()
     {
         foreach (var layer in new[] { 0, 1, 2, 7, 1000 })
         {
             var top = LayerTop(layer);
+            var bottom = HellLayers.Bottom(layer);
             Assert.Equal(layer, HellGenerator.LayerIndex(top));
-            Assert.Equal(layer, HellGenerator.LayerIndex(top - Period + 1));
-            Assert.Equal(layer + 1, HellGenerator.LayerIndex(top - Period));
+            Assert.Equal(layer, HellGenerator.LayerIndex(bottom));
+            Assert.Equal(layer + 1, HellGenerator.LayerIndex(bottom - 1));
+            Assert.Equal(LayerTop(layer + 1), bottom - 1);
+            Assert.True(HellLayers.Height(layer + 1) >= HellLayers.Height(layer));
 
             var open = 0;
-            for (var y = top; y > top - Period; y--)
+            for (var y = top; y >= bottom; y--)
             {
-                // Each row is a slab row exactly when the same row of the next layer down is
-                Assert.Equal(HellGenerator.InSlab(y), HellGenerator.InSlab(y - Period));
+                // A row is a slab row exactly when it lies under the layer's pocket
+                Assert.Equal(top - y >= HellLayers.PocketHeight(layer), HellGenerator.InSlab(y));
                 for (var x = 0; x < 128; x += 3)
                 for (var z = 0; z < 128; z += 3)
                 {
@@ -134,7 +139,7 @@ public sealed class HellTests
             (WorldGenerationConfig.HellTopY + 1) >> Chunk.SizeShift << Chunk.SizeShift,
             WorldGenerationConfig.HellTopY >> Chunk.SizeShift << Chunk.SizeShift,
             (LayerTop(0) - 60) >> Chunk.SizeShift << Chunk.SizeShift,
-            (LayerTop(9) - 70) >> Chunk.SizeShift << Chunk.SizeShift,
+            PoolRow(9) >> Chunk.SizeShift << Chunk.SizeShift,
         ];
         var (lavaCx, lavaCz) = LavaColumn(9);
         foreach (var y0 in floors)
@@ -174,7 +179,7 @@ public sealed class HellTests
     {
         var sawLava = false;
         var straddling = WorldGenerationConfig.HellTopY >> Chunk.SizeShift;
-        int[] cys = [straddling, straddling - 2, (LayerTop(5) - 66) >> Chunk.SizeShift];
+        int[] cys = [straddling, straddling - 2, PoolRow(5) >> Chunk.SizeShift];
         var (lavaCx, lavaCz) = LavaColumn(5);
         foreach (var cy in cys)
         for (var cx = lavaCx - 1; cx <= lavaCx + 1; cx++)
@@ -226,7 +231,7 @@ public sealed class HellTests
     private static HashSet<(int, int, int)> OpenCells()
     {
         var set = new HashSet<(int, int, int)>();
-        var mid = LayerTop(1) - HellGenerator.PocketHeight / 2;
+        var mid = LayerTop(1) - HellLayers.PocketHeight(1) / 2;
         for (var x = 0; x < 48; x += 2)
         for (var z = 0; z < 48; z += 2)
         for (var y = mid - 8; y <= mid + 8; y++)

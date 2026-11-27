@@ -1132,9 +1132,16 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     /// <summary>Where hell starts: the first cell under the barrier band. Hell has no bottom.</summary>
     public const int HellTopY = BarrierBottomY - 1;
 
-    /// <summary>Height of one hell layer: an open cavern pocket plus the hellrock slab under it,
-    /// repeating downward forever from <see cref="HellTopY"/> (the layer index counts these).</summary>
-    public const int HellLayerPeriodBlocks = 96;
+    /// <summary>Height of the top hell layer: an open cavern pocket plus the hellrock slab under it.
+    /// Layers repeat downward forever from <see cref="HellTopY"/> (the layer index counts them), each
+    /// <see cref="HellLayerHeightPerLayer"/> taller than the one above, up to <see cref="HellLayerMaxHeightBlocks"/>.</summary>
+    public const int HellLayerTopHeightBlocks = 96;
+
+    /// <summary>How much taller each hell layer is than the one above it.</summary>
+    public const int HellLayerHeightPerLayer = 16;
+
+    /// <summary>The tallest a hell layer gets; every layer from there down is this tall.</summary>
+    public const int HellLayerMaxHeightBlocks = 192;
 
     /// <summary>Thickness of the hellrock slab at the bottom of every hell layer, separating one
     /// pocket from the next.</summary>
@@ -1171,10 +1178,10 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float HellOpenThresholdTop = -0.1f;
 
     /// <summary>How much more open each hell layer is than the one above it.</summary>
-    public const float HellOpenThresholdPerLayer = 0.02f;
+    public const float HellOpenThresholdPerLayer = 0.04f;
 
     /// <summary>The most open a hell layer gets.</summary>
-    public const float HellOpenThresholdMin = -0.3f;
+    public const float HellOpenThresholdMin = -0.5f;
 
     /// <summary>The lava level of the top hell layer: every open cell fewer than this many cells
     /// above its pocket's floor holds a lava source, so the dips of a cavern floor pond lava.

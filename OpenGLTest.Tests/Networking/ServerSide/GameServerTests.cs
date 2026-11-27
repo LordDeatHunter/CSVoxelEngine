@@ -40,6 +40,7 @@ using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Trees;
 using Xunit;
+using VoxelEngine.WorldGen.Hell;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
@@ -1599,7 +1600,7 @@ public sealed class GameServerTests : IDisposable
         using var client = Connect("Watcher");
         var spawn = client.Server!.Value.Spawn;
         // Straight under the player (the despawn rule is horizontal), deep enough to be a scaled layer
-        var deep = new Vector3(spawn.X, WorldGenerationConfig.HellTopY - 3 * WorldGenerationConfig.HellLayerPeriodBlocks - 20,
+        var deep = new Vector3(spawn.X, HellLayers.Top(3) - 20,
             spawn.Z);
         Assert.True(_world.SpawnEntity(Hellbrute.EntityName, deep + new Vector3(3f, 0f, 0f)));
         Assert.True(_world.SpawnEntity(Cinderwitch.EntityName, deep + new Vector3(-3f, 0f, 0f)));

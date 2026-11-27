@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using VoxelEngine.WorldGen.Hell;
 
 namespace VoxelEngine.Effects.Sky;
 
@@ -23,11 +24,9 @@ public static class LayerClimate
 
     /// <summary>
     /// Which hell layer the height <paramref name="y"/> lies in: -1 above hell, 0 for the first layer
-    /// under the barrier, one more every <see cref="WorldGenerationConfig.HellLayerPeriodBlocks"/>
-    /// downward, with no bottom.
+    /// under the barrier, one more each layer down (<see cref="HellLayers"/>), with no bottom.
     /// </summary>
-    public static int HellLayerIndex(float y) =>
-        y >= HellTop ? -1 : (int)MathF.Floor((HellTop - y) / WorldGenerationConfig.HellLayerPeriodBlocks);
+    public static int HellLayerIndex(float y) => HellLayers.LayerIndex(MathUtils.FloorToInt(y));
 
     /// <summary>
     /// The hell tint the eye at <paramref name="eyeY"/> should see, 0..1: exactly 0 at and above

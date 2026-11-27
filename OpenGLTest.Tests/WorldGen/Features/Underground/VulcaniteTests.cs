@@ -19,7 +19,6 @@ namespace VoxelEngine.Tests.WorldGen.Features.Underground;
 public sealed class VulcaniteTests
 {
     private const int Volume = Chunk.Size * Chunk.Size * Chunk.Size;
-    private const int Period = WorldGenerationConfig.HellLayerPeriodBlocks;
 
     public VulcaniteTests() => TestContent.EnsureLoaded();
 
@@ -30,8 +29,7 @@ public sealed class VulcaniteTests
     /// <summary>The row of hell layer <paramref name="layer"/> standing right over its lava level.</summary>
     private static int ShoreRow(int layer)
     {
-        var top = WorldGenerationConfig.HellTopY - layer * Period;
-        for (var y = top; y > top - Period; y--)
+        for (var y = HellLayers.Top(layer); y >= HellLayers.Bottom(layer); y--)
             if (HellGenerator.RowsAboveLava(y) == 1) return y;
         throw new InvalidOperationException($"hell layer {layer} has no row over its lava level");
     }
