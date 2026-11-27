@@ -401,13 +401,17 @@ internal sealed class WorldRenderer
 
     /// <summary>
     /// The world's map, built on first use: the saved explored map (<see cref="MapSaveCodec"/>, written by
-    /// <c>WorldPersistence</c>) imported, and the chunk manager's remeshes marking its columns.
+    /// <c>WorldPersistence</c>; a connected client's from its <see cref="ClientMapCache"/> file) imported, and the chunk
+    /// manager's remeshes marking its columns.
     /// </summary>
     internal MapTracker EnsureMap()
     {
         if (_mapTracker != null) return _mapTracker;
         var tracker = new MapTracker(new ChunkMapCells(_chunkManager));
-        if (MapSaveReader.Read(_world.SaveStore) is { } saved)
+        var saved = _world.Persistence.ClientMapPath is { } cache
+            ? ClientMapCache.Read(cache)
+            : MapSaveReader.Read(_world.SaveStore);
+        if (saved != null)
             tracker.Import(saved);
         _chunkManager.ChunkMeshed += chunk => tracker.MarkColumnDirty((int)chunk.Position.X, (int)chunk.Position.Z);
         return _mapTracker = tracker;

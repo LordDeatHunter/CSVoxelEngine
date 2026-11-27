@@ -1143,6 +1143,7 @@ public class World
     /// </summary>
     private void UpdateClient(double deltaTime, IKeyboard? keyboard)
     {
+        Persistence.UpdateClientMapCache(deltaTime);
         UpdateFocus();
         _chunkManager.Update(Focus.Chunks);
         _lodManager.Update(_chunkManager, deltaTime);

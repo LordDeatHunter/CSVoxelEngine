@@ -207,6 +207,13 @@ store-failure notice without escaping the input handler, while DELETE remains av
 - **Null saved entity records.** Null entries in the top-level mob or drop lists are skipped when
   persistence imports records for pending restore. The JSON remains a successful parse; non-null
   records keep their existing per-entry restore behavior.
+- **A connected client's explored map** has no save store to live in, so `ClientMapCache` keeps the same
+  `MapSaveCodec` bytes in `%APPDATA%/CSVoxelEngine/server-maps/<hash>.map`, the hash over the server's address (host
+  case-folded) and the world's name and seed from the `ServerHello` (`ClientSession` sets
+  `WorldPersistence.ClientMapPath` when it builds the client world). `WorldRenderer.EnsureMap` imports it, and
+  `WorldPersistence.UpdateClientMapCache` (from `World.UpdateClient`, on the autosave interval) and the closing
+  `FlushAll` write it through a temporary file when the explored version moved, so reconnecting to the same world
+  brings the map back.
 - **The explored map** (`map.bin`, `MapSaveCodec`: "CVMP", a version byte, then a Deflate body of the surface and
   sky `MapTile`s, each its layer kind, chunk column, 256 texels and 256 heights; a cave slice is never kept). Only a
   world that drew a HUD has a map (`WorldRenderer.EnsureMap`, which imports the file when it builds the tracker).

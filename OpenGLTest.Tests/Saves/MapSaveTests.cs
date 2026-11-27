@@ -76,6 +76,47 @@ public sealed class MapSaveTests : IDisposable
     }
 
     [Fact]
+    public void AClientsMapIsCachedPerServerAndWorldAndReadBack()
+    {
+        var server = new VoxelEngine.Networking.ServerAddress("Example.org", 25566);
+        var path = ClientMapCache.PathFor(server, "Valley", 42, _dir);
+
+        // The same world on the same server (whatever the host's case) finds the same file; another world on that
+        // address, another seed or another server a different one
+        Assert.Equal(path, ClientMapCache.PathFor(server with { Host = "example.ORG" }, "Valley", 42, _dir));
+        foreach (var other in new[]
+                 {
+                     ClientMapCache.PathFor(server, "Valley 2", 42, _dir),
+                     ClientMapCache.PathFor(server, "Valley", 43, _dir),
+                     ClientMapCache.PathFor(server with { Port = 25567 }, "Valley", 42, _dir),
+                     ClientMapCache.PathFor(server with { Host = "10.0.0.2" }, "Valley", 42, _dir),
+                 })
+            Assert.NotEqual(path, other);
+
+        // Nothing cached reads as an unexplored map; a written map reads back exactly, and a rewrite replaces it
+        Assert.Null(ClientMapCache.Read(path));
+        var tiles = new[] { (MapLayerKind.Surface, Painted(-3, 7, 1)), (MapLayerKind.Sky, Painted(12, -40, 2)) };
+        ClientMapCache.Write(path, tiles);
+        AssertSameTiles(tiles, ClientMapCache.Read(path)!);
+        var more = new[] { (MapLayerKind.Surface, Painted(5, 5, 9)) };
+        ClientMapCache.Write(path, more);
+        AssertSameTiles(more, ClientMapCache.Read(path)!);
+        Assert.False(File.Exists(path + ".tmp"));
+    }
+
+    private static void AssertSameTiles(IReadOnlyList<(MapLayerKind Kind, MapTile Tile)> expected,
+        IReadOnlyList<(MapLayerKind Kind, MapTile Tile)> actual)
+    {
+        Assert.Equal(expected.Count, actual.Count);
+        for (var i = 0; i < expected.Count; i++)
+        {
+            Assert.Equal(expected[i].Kind, actual[i].Kind);
+            Assert.Equal((expected[i].Tile.ChunkX, expected[i].Tile.ChunkZ), (actual[i].Tile.ChunkX, actual[i].Tile.ChunkZ));
+            Assert.Equal(expected[i].Tile.Texels, actual[i].Tile.Texels);
+        }
+    }
+
+    [Fact]
     public void ADamagedOrForeignFileReadsAsAnUnexploredMap()
     {
         var bytes = MapSaveCodec.ToBytes([(MapLayerKind.Surface, Painted(0, 0, 3))]);

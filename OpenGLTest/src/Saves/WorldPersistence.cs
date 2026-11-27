@@ -132,6 +132,41 @@ internal sealed class WorldPersistence
         }
     }
 
+    /// <summary>A connected client's map cache file (<see cref="ClientMapCache.PathFor"/>), set by the session that built
+    /// the client world; null for every other world, which keeps its map in its save store.</summary>
+    internal string? ClientMapPath { get; set; }
+
+    /// <summary>A connected client's autosave: on the autosave interval its explored map, if it changed, is written to its
+    /// <see cref="ClientMapPath"/> (encoded off the main thread, like <see cref="SaveMapIfChanged"/>). Nothing without one.</summary>
+    internal void UpdateClientMapCache(double deltaTime)
+    {
+        if (ClientMapPath == null) return;
+        _autosaveTimer += deltaTime;
+        if (_autosaveTimer < SaveConfig.AutosaveIntervalSeconds) return;
+        _autosaveTimer = 0;
+        SaveClientMapIfChanged(wait: false);
+    }
+
+    // The client twin of SaveMapIfChanged: the same copy-then-encode, written to the client's cache file
+    private void SaveClientMapIfChanged(bool wait)
+    {
+        if (ClientMapPath is not { } path || _world.Renderer.Map is not { } map)
+            return;
+        if (_mapSave is { IsCompleted: false })
+        {
+            if (!wait) return;
+            _mapSave.Wait();
+        }
+        if (map.ExploredVersion == _mapVersionSaved)
+            return;
+        var tiles = map.ExportExplored();
+        _mapVersionSaved = map.ExploredVersion;
+        if (wait)
+            ClientMapCache.Write(path, tiles);
+        else
+            _mapSave = Task.Run(() => ClientMapCache.Write(path, tiles));
+    }
+
     // The player.json this world was opened with, kept until the Loading -> Playing flip has
     // applied its lighting clock; null when the world has no saved player
     private PlayerSaveData? _savedPlayer;
@@ -649,7 +684,11 @@ internal sealed class WorldPersistence
     internal void FlushAll()
     {
         if (_saveStore == null)
+        {
+            // A connected client keeps only its explored map, in its own cache
+            SaveClientMapIfChanged(wait: true);
             return;
+        }
         _chunkManager.FlushModified(int.MaxValue);
         SaveLodEditStateIfChanged(force: true);
         SaveWoodDamageIfChanged();

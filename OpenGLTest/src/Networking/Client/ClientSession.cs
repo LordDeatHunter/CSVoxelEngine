@@ -183,6 +183,8 @@ internal sealed class ClientSession
                 BlockEdited = StagePredictedCell,
                 IntentRaised = SendWorldIntent
             };
+            // Its explored map is kept on this machine, per server address and world (ClientMapCache)
+            ActiveWorld.Persistence.ClientMapPath = ClientMapCache.PathFor(client.Address, server.WorldName, server.Seed);
             renderManager.LightSource = ActiveWorld.GetChunkManager();
             var fb = windowManager.Window.FramebufferSize;
             if (fb.Y > 0)
