@@ -87,6 +87,12 @@ internal sealed class TerrainPasses
             if (!chunk.HasMesh && !chunk.HasTranslucentMesh)
                 continue;
 
+            // Real delta time: the fade (Chunk.MAX_LIFETIME, 0.5 s) takes 0.5 s of wall clock at
+            // any frame rate. It runs before the culls: a chunk off screen or sealed behind rock
+            // still finishes its fade, or LodTreeCoverPass, which waits for every chunk under a
+            // far tree's buried trunk to finish fading, would keep that proxy drawn forever.
+            chunk.lifetime += dt;
+
             if (!frustum.IntersectsAABB(chunk.WorldMin, chunk.WorldMax))
                 continue;
             // Sealed off from the camera's line of sight (a cave behind the rock): never on screen
@@ -106,9 +112,6 @@ internal sealed class TerrainPasses
 
         foreach (var (chunk, _) in _visibleChunks)
         {
-            // Real delta time: the fade (Chunk.MAX_LIFETIME, 0.5 s) now takes 0.5 s of wall
-            // clock at any frame rate instead of 30 frames.
-            chunk.lifetime += dt;
             // Water-only chunks are in the list purely to have their lifetime advanced
             if (chunk.OpaqueSlice is not { } slice) continue;
 
