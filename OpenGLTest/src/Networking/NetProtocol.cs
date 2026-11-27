@@ -433,8 +433,11 @@ public static class NetFraming
     /// would refuse the whole spell effect frame for the unknown kind.
     /// 107: <see cref="NetIntentKind.Shoot"/> and <see cref="NetPlayerAction.BowRelease"/>/<c>BowLowered</c>, the bow's
     /// shot; a bow's draw is sent as <see cref="NetIntentKind.UseCharge"/>; a projectile entry's yaw carries its gravity
-    /// share and its health the critical flag (<see cref="NetEntity.NetProjectileCritical"/>).</summary>
-    public const int ProtocolVersion = 107;
+    /// share and its health the critical flag (<see cref="NetEntity.NetProjectileCritical"/>).
+    /// 108: <see cref="NetMessage.TimeSync"/> carries the weather (cloudiness, precipitation, storm as floats) after the
+    /// clock, and <see cref="NetMessage.PlayerStatus"/> ends with the surface biome under the eye; an older peer would
+    /// misread both.</summary>
+    public const int ProtocolVersion = 108;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

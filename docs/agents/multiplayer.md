@@ -866,7 +866,10 @@ station snapshots come at the entity cadence, 10 Hz, so a pour runs on at `PourM
 a percent per snapshot and need nothing), the mirrored TNT fuses and the cosmetic throws tick in
 `World.UpdateClient` so nothing hangs in mid-air. `UpdateNetwork` sends `PlayerState` every
 `NetPlayerStateSeconds`, carrying the newest correction it applied (`netCorrectionAck`); chat
-feeds `ChatView`, `TimeSync` calls `World.SetLightingTime`,
+feeds `ChatView`, `TimeSync` calls `World.SetLightingTime` and mirrors the weather that rides after the clock
+(protocol 108: cloudiness, precipitation, storm as floats, into `World.Weather.Mirror`; see "Weather" in
+`rendering.md`), `PlayerStatus` also carries the surface biome under the eye (`EyeSurfaceBiomeProbe`, mirrored by
+`ClientMirror.ApplyNetworkSurfaceBiome`),
 `PlayerList` reconciles `ClientMirror.SyncRemotePlayers`, `StationState` replaces the station mirrors
 (`ClientMirror.ApplyNetworkStations`), `PlayerStatus` sets the camera's modes and mirrors health, death
 and knockback (and starts the death screen's clock, see "Player status"), `PlayerCorrection` snaps
@@ -919,7 +922,8 @@ generated from the trees, filtered to what the source may run. The commands: `/h
 <target> [<x y z> | <destination>]` (alias `/teleport`; coordinates are where the feet land), `/give <item> [count
 [target]]` (reports the amount accepted; a partial inventory grant reports that smaller amount, and a full pool
 returns a no-room error), `/summon <entity> [x y z]`, `/time dawn|sunrise|morning|noon|day|dusk|sunset|night|midnight | set <s> | add <s>` (dawn and dusk name sunrise
-and sunset, morning sits halfway between sunrise and noon),
+and sunset, morning sits halfway between sunrise and noon), `/weather clear|overcast|rain|storm [seconds]` (holds that
+weather for everyone, then hands back to the seeded cycle; the server broadcasts the clock at once),
 `/gamemode survival|creative [target]`, `/fly [on|off [target]]`, `/kill [target]`, `/locate tower|volcano|den|basalt_ruin` and `/op <name>`
 / `/deop <name>` (any name, online or not, `Arg.PlayerName`), all but `/help` and `/locate` operator-only. A root marked
 `.MultiplayerOnly()` (`/op`, `/deop`) exists only where the host has an operator list (`ICommandHost.Operators`,

@@ -410,6 +410,14 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       VisualScenario.cs        # a scripted in-game run:
                                #   teleport/look/wait/walk/mine/place/fly/give/spawn/grow/damage/effect/screenshot
                                #   steps loaded from JSON (VOXEL_SCRIPT)
+    Weather/                   # GL-free dynamic weather (see "Weather" in rendering.md)
+      WeatherKind.cs           # clear, overcast, rain, storm: what a spell can be
+      WeatherState.cs          # the world's weather at one moment: cloudiness, precipitation, storm (0..1), a kind's state
+      WeatherCycle.cs          # the weather as a pure function of seed and lighting clock: hashed spells, blended transitions
+      WeatherClock.cs          # one world's weather: the cycle plus a /weather hold, or a client's mirror of its server's
+      LocalWeather.cs          # the weather at the eye: rain, snow or dust by climate, faded toward the sky islands and in hell
+      Lightning.cs             # a storm's flashes as a pure function of the clock (every client flashes together)
+      RoofMap.cs               # where falling weather stops around the eye: the floor over the first cover per column
     WorldGen/                  # procedural worldgen: terrain, biomes, caves and worms, the
                                #   tree front end and batches, clouds, the generational cache
       WorldGenProfile.cs      # persisted Legacy/Dynamic generation recipe selector

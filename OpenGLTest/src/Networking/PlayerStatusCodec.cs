@@ -3,6 +3,7 @@ using System.IO;
 using System.Numerics;
 using VoxelEngine.Player;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Networking;
 
@@ -17,20 +18,22 @@ namespace VoxelEngine.Networking;
 /// biome at its eye (<see cref="CaveBiome"/>, plans/CAVE_BIOMES.md CB-3; plain outside caves and unless stated), and
 /// whether the player may run operator commands (<see cref="Operator"/>, which only shapes the chat's autocomplete and
 /// help: the server decides every command line), and how many mob blows its raised guard blocked since the last status
-/// (<see cref="GuardBlocks"/>, which the client mirrors into its own guard and stamina; none unless stated).
+/// (<see cref="GuardBlocks"/>, which the client mirrors into its own guard and stamina; none unless stated), and the
+/// surface biome under its eye (<see cref="SurfaceBiome"/>, whose own air the client's sky, fog and mist take; forest
+/// unless stated).
 /// </summary>
 public readonly record struct PlayerStatusData(NetPlayerFlags Modes, int Health, bool Dead, Vector3 Knockback, float Lift,
     byte Air = Breath.NetSteps, int Mana = ManaConfig.StartMax, int MaxMana = ManaConfig.StartMax, byte EffectMask = 0,
-    CaveBiome CaveBiome = CaveBiome.Plain, bool Operator = false, byte GuardBlocks = 0);
+    CaveBiome CaveBiome = CaveBiome.Plain, bool Operator = false, byte GuardBlocks = 0, Biome SurfaceBiome = Biome.Forest);
 
 /// <summary>
 /// The wire form of a <see cref="PlayerStatusData"/>: <c>(byte flags, int health, bool dead,
 /// Vector3 knockbackImpulse, float lift, byte air, int mana, int maxMana, byte effectMask, byte caveBiome, bool operator,
-/// byte guardBlocks)</c>. The reader is bounds-checked: mode bits other than
+/// byte guardBlocks, byte surfaceBiome)</c>. The reader is bounds-checked: mode bits other than
 /// creative and flight are dropped, the health is clamped to 0..<see cref="PlayerHealth.MaxHealth"/> plus the most gear can add, the air to 0..<see cref="Breath.NetSteps"/>,
 /// the mana max to 1..<see cref="PlayerMana.WireMaxCap"/> and the mana into that max,
 /// the effect mask is taken raw (the client drops the bits no loaded effect owns when it mirrors it),
-/// an undefined cave biome reads as <see cref="CaveBiome.Plain"/>,
+/// an undefined cave biome reads as <see cref="CaveBiome.Plain"/> and an undefined surface biome as forest,
 /// and a non-finite knockback or lift is a malformed frame (<see cref="InvalidDataException"/>), which
 /// the client answers by leaving the server; a short frame throws <see cref="EndOfStreamException"/>
 /// the same way. GL-free and content-free.
@@ -51,6 +54,7 @@ public static class PlayerStatusCodec
         writer.Write((byte)status.CaveBiome);
         writer.Write(status.Operator);
         writer.Write(status.GuardBlocks);
+        writer.Write((byte)status.SurfaceBiome);
     }
 
     /// <summary>Reads one status written by <see cref="Write"/>, starting after the message id.</summary>
@@ -74,7 +78,9 @@ public static class PlayerStatusCodec
         var cave = Enum.IsDefined(rawCave) ? rawCave : CaveBiome.Plain;
         var isOperator = reader.ReadBool();
         var guardBlocks = reader.ReadByte();
+        var rawSurface = (Biome)reader.ReadByte();
+        var surface = Enum.IsDefined(rawSurface) ? rawSurface : Biome.Forest;
         return new PlayerStatusData(modes, health, dead, knockback, lift, air, mana, maxMana, effectMask, cave, isOperator,
-            guardBlocks);
+            guardBlocks, surface);
     }
 }

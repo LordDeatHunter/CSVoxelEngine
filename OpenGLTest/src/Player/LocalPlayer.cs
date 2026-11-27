@@ -5,6 +5,7 @@ using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Quests;
+using VoxelEngine.Effects.Climate;
 using VoxelEngine.Effects.Sky;
 using VoxelEngine.Entities;
 using VoxelEngine.Interaction;
@@ -18,6 +19,7 @@ using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Player;
 
@@ -532,6 +534,16 @@ internal sealed class LocalPlayer
     /// <summary>A client takes the eye's cave biome the server's status reports.</summary>
     internal void MirrorCaveBiome(CaveBiome biome) => EyeCaveBiome = biome;
 
+    // The eye's surface biome probe, memoized per column (singleplayer only)
+    private readonly EyeSurfaceBiomeProbe _surfaceProbe = new();
+
+    /// <summary>The surface biome under the eye, whose own air the sky, fog and mist take: computed in singleplayer by
+    /// <see cref="UpdateHealth"/>, mirrored from the server's status on a client (<see cref="MirrorSurfaceBiome"/>).</summary>
+    internal Biome EyeSurfaceBiome { get; private set; }
+
+    /// <summary>A client takes the eye's surface biome the server's status reports.</summary>
+    internal void MirrorSurfaceBiome(Biome biome) => EyeSurfaceBiome = biome;
+
     /// <summary>Kills the player outright (<c>/kill</c>), whatever its mode or armor: the next
     /// <see cref="UpdateHealth"/> plays the death. False when it is already dead.</summary>
     internal bool Kill()
@@ -555,6 +567,7 @@ internal sealed class LocalPlayer
         // The eye's cave biome (CB-3), even while dead. UpdateHealth never runs on a client or a server, so no
         // worldgen is read there: a client mirrors the byte from its status
         EyeCaveBiome = _caveProbe.Update(chunkManager.WorldSource, Camera.Position);
+        EyeSurfaceBiome = _surfaceProbe.Update(chunkManager.WorldSource, Camera.Position);
         if (_spawnSettled && !_hasRespawnEye)
         {
             _respawnEye = Camera.Position;

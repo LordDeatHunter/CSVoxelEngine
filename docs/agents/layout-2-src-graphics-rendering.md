@@ -634,6 +634,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   moon via RenderMoon), depth off, so the terrain that follows occludes
                                #   it; RenderClouds draws the cloud layer
         SkyRenderer.cs         # the full-screen sky dome pass (sky-fragment.glsl)
+        PrecipitationRenderer.cs # falling rain, snow and dust generated from the vertex id in a world-anchored box around
+                               #   the eye (precipitation-*.glsl), kept from under cover by a RoofMap texture
       Geometry/                # chunk draw plumbing: the geometry pools and their allocator, the indirect draw batch, the mesh list pool
         ChunkDrawBatch.cs      # persistent-mapped 3-slot ring of DrawElementsIndirectCommands +
                                #   the vec4(origin, alpha) ChunkInfo SSBO read via gl_DrawID; DrawRange
@@ -709,12 +711,13 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   added onto the HDR scene before the tonemap (twin Bloom)
         ContactAoRenderer.cs   # the screen-space contact AO pass (SH-28, contact-ao-fragment.glsl, twin ContactAo)
         GodraysRenderer.cs     # the godrays: a half-res shadow-map march over dry air, then a radial composite toward the sun
+        MistRenderer.cs        # the near-player mist pass (mist-fragment.glsl, twin Mist), alpha-blended over the HDR scene
         HalfResTarget.cs       # the GL-free sizing arithmetic behind the half-resolution underwater-rays render target
         PostEffects.cs         # the post pass's per-frame camera effects (exposure, grade, ...) handed to PostProcessRenderer
         PostProcessRenderer.cs # the frame's final full-screen pass: one oversized triangle
                                #   (the shape SkyRenderer draws) shaded by post-fragment.glsl
         ScreenPasses.cs        # the full-screen passes: RenderBloom, RenderPostProcess (tonemap, FXAA, the post
-                               #   effects), RenderUnderwaterRays, RenderGodrays, RenderSunDazzle and
+                               #   effects), RenderUnderwaterRays, RenderMist, RenderPrecipitation, RenderGodrays, RenderSunDazzle and
                                #   RenderContactAo: the multiplicative screen-space contact AO
                                #   (ContactAoRenderer) drawn through the color-only HDR FBO while
                                #   sampling the HDR depth texture, placed mid entity pass

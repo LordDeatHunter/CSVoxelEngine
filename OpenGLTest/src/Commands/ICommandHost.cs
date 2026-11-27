@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Simulation.Tower;
+using VoxelEngine.Weather;
 
 namespace VoxelEngine.Commands;
 
@@ -23,6 +24,10 @@ public interface ICommandHost
 
     /// <summary>Sets the lighting clock for everyone.</summary>
     void SetLightingTime(double seconds);
+
+    /// <summary>Holds the weather at <paramref name="kind"/> (at full strength) for <paramref name="seconds"/> of the
+    /// lighting clock, for everyone. A host without weather of its own refuses.</summary>
+    void ForceWeather(WeatherKind kind, double seconds) => throw new CommandException("This world has no weather");
 
     /// <summary>Spawns one mob of the named entity kind with its feet at <paramref name="feet"/>; false when it
     /// cannot (an unspawnable kind, a full mob cap).</summary>

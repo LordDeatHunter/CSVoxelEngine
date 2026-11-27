@@ -194,7 +194,7 @@ OpenGLTest/
                                #   ItemArgument (block/ and item/ pinned names, TryResolve; ContentItem), CommandNameArgument
                                #   (/help's)
       Definitions/             # one class per command with its Register: HelpCommand, TeleportCommand (LineTo, the /tp a link
-                               #   suggests), GiveCommand, SummonCommand, TimeCommand, GameModeCommand, FlyCommand, KillCommand,
+                               #   suggests), GiveCommand, SummonCommand, TimeCommand, WeatherCommand, GameModeCommand, FlyCommand, KillCommand,
                                #   LocateCommand (Tower, Volcano, Den, BasaltRuin: the linked /locate answers), OperatorCommands (/op and /deop,
                                #   multiplayer-only)
     Config/                    # every tuning constant, one static class per domain (all const or static
@@ -252,6 +252,9 @@ OpenGLTest/
       SkyConfig.cs             # day length, sun and glare, sky dome, stars, moon, moonlight, aurora, clouds, wind,
                                #   the sky-island cloud sea (SkyCloudSea*), the realm layer fog (HellFog*, SkyAltitudeTint),
                                #   the cave biome atmosphere (CaveFog*, CaveAmbient*)
+      AtmosphereConfig.cs      # the surface biomes' own air (one SurfaceAtmosphere each) and the shared mist's tuning
+      WeatherConfig.cs         # the dynamic weather: spell length and chances, overcast/storm sky, sun and cloud shares,
+                               #   heavy-weather fog and mist, lightning, the falling rain/snow/dust and their roof map
       StreamingConfig.cs       # view radius, per-frame mesh, dirty and scan budgets, thread counts, LOD build and
                                #   upload budgets, loading budgets and gate
       StumpConfig.cs           # the log standing on a tree stump: size, reach on the stump's top, wobble length, tilt and blow gap
@@ -477,6 +480,7 @@ OpenGLTest/
         BiomeTintFields.cs     # a mesh build's grass and foliage fields, both from one climate evaluation per corner
         BiomeTintPalette.cs    # Grass / Foliage: which palette a biomeTint block reads
         EyeClimate.cs          # GL-free climate at a world column from an IColumnSource's stored corner climate (no worldgen)
+        EyeSurfaceBiomeProbe.cs # the surface biome under one player's eye, memoized per column (authoritative side only)
       Lighting/                # the block-light palette, its two-slot tint code and the campfire flicker
         BlockLightPalette.cs   # GL-free 8-slot block-light color palette (slot 0 = the default warm torch color)
         LightFlicker.cs        # GL-free per-cell flicker phase + curve for the campfire point lights
@@ -508,6 +512,12 @@ OpenGLTest/
         CaveAtmosphere.cs      # one cave biome atmosphere: strength plus full-strength fog color, fog near/far, ambient tint
         CaveClimate.cs         # GL-free cave biome atmosphere: per-biome target, the ease, the palette shift, fog
                                #   distances, ambient factor and motes (CB-3)
+        EyeAtmosphere.cs       # the open air at the eye, eased: the surface biome's air and the local weather, faded
+                               #   indoors and above the clouds; the palette shift, sun/shadow/cloud shares, fog, mist
+        Mist.cs                # GL-free twin of mist-fragment.glsl (Mist.Amount, an exponential height fog along the ray)
+                               #   and MistParams, one frame's mist
+        SurfaceAtmosphere.cs   # one surface biome's air: sky hue and mixes, fog range, ground mist; TowardHue
+        SurfaceClimate.cs      # GL-free surface biome atmosphere: per-biome target, the ease, the palette shift, mist density
         Moonlight.cs           # GL-free key-light rule: sun by day, moon at night, handed over with both dark
         MoonPhase.cs           # GL-free moon: the day's phase (steps at noon), its light direction, lit share, visibility
         SkyPalette.cs          # GL-free zenith/horizon/glow sky palette and the C# reference of SkySample

@@ -1,0 +1,44 @@
+// Surface biome atmosphere check (SurfaceClimate, EyeAtmosphere, the mist pass): each biome's own sky tint, fog
+// range and ground mist under a forced clear sky, filmed from a few blocks over the ground looking nearly level so
+// the mist on the ground and the haze on the horizon both show. Run from OpenGLTest/:
+//   $env:VOXEL_SCRIPT='visual-examples/biome-atmosphere.json'; $env:VOXEL_TIME='147'
+// Spots (default seed, Dynamic profile, the first column ringed by 64 blocks of its biome, from a headless probe over
+// TerrainGenerator.BiomeAt): forest (-122, 14, -37), desert (382, 11, 37), ocean (640, -30, 0), taiga (-445, 21, 43),
+// frozen (-1170, 11, 782), steppe (118, 8, 48), savanna (4958, 80, -986), jungle (3828, 37, 761), charred
+// (75, 42, 764). The atmosphere eases over a few seconds, so each spot waits before its shot.
+{
+  "steps": [
+    { "op": "wait", "seconds": 5 },
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "teleport", "pos": [-122.5, 36.5, -37.5], "yaw": -90, "pitch": -6 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "screenshot", "name": "1_forest", "hideHud": true },
+    { "op": "teleport", "pos": [382.5, 18.5, 37.5], "yaw": -90, "pitch": -6 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "2_desert", "hideHud": true },
+    { "op": "teleport", "pos": [640.5, 6.5, 0.5], "yaw": 0, "pitch": -4 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "3_ocean", "hideHud": true },
+    { "op": "teleport", "pos": [-445.5, 30.5, 43.5], "yaw": -90, "pitch": -6 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "4_taiga", "hideHud": true },
+    { "op": "teleport", "pos": [-1170.5, 19.5, 782.5], "yaw": -90, "pitch": -6 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "5_frozen", "hideHud": true },
+    { "op": "teleport", "pos": [118.5, 15.5, 48.5], "yaw": -90, "pitch": -6 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "6_steppe", "hideHud": true },
+    { "op": "teleport", "pos": [4958.5, 88.5, -986.5], "yaw": -90, "pitch": -6 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "screenshot", "name": "7_savanna", "hideHud": true },
+    { "op": "teleport", "pos": [3828.5, 46.5, 761.5], "yaw": -90, "pitch": -6 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "screenshot", "name": "8_jungle", "hideHud": true },
+    { "op": "teleport", "pos": [75.5, 52.5, 764.5], "yaw": -90, "pitch": -6 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "9_charred", "hideHud": true }
+  ]
+}

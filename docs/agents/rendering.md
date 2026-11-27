@@ -275,6 +275,62 @@ debt and capped at `ParticleConfig.CaveMoteMaxPerFrame`, singleplayer and a clie
 `NetworkProtocolTests`; `visual-examples/cave-biomes.json` (`VOXEL_TIME=147`, each biome's fog and motes, with its
 mob idle in the three sub-biomes).
 
+**Surface biome atmosphere.** Each surface biome has its own air (`SurfaceClimate`, `Effects/Sky/`, GL-free; one
+`SurfaceAtmosphere` per biome in `AtmosphereConfig`): a sky hue its zenith and horizon move toward at their own
+brightness (`SurfaceAtmosphere.TowardHue`, so night stays dark: the desert's tan horizon, the jungle's green haze, the
+Charred province's ashen red-brown smoke, the frozen plain's pale glare), its own dry fog range (the jungle and the
+Charred close in, the steppe stays open) and a ground mist (density, height falloff, hue, and a twilight boost that
+thickens a forest's or taiga's mist at dawn and dusk). The biome is the one under the eye (`World.EyeSurfaceBiome`:
+`EyeSurfaceBiomeProbe`, memoized per column, undithered worldgen biome or a supplied column's stored one), computed
+only where the world is authoritative and sent to a client in `PlayerStatus` like the cave biome. `EyeAtmosphere`
+(owned by `FrameLighting`) eases toward it (`AtmosphereConfig.EaseRate`) faded by how much of the open surface air the
+eye is in: the realm layer reach (`LocalWeather.Reach`: none above the cloud slab toward the sky islands, none in
+hell) and the eased outdoor share from the voxel sky light at the eye, so a cave or a roofed room keeps the plain air
+(and a cave biome's own fog wins underground, the mist gated by `1 - cave.Strength`). The palette shift lands before
+`LayerClimate.Apply` and `CaveClimate.Apply`, the fog range through `EyeAtmosphere.FogNear`/`FogFar` before the cave and
+hell lerps. `SurfaceAtmosphereTests`; `visual-examples/biome-atmosphere.json` (`VOXEL_TIME=147`, each biome under a
+forced clear sky).
+
+**Mist.** The near-player mist is one full-screen pass (`MistRenderer`, `mist-fragment.glsl`, GL-free twin
+`Mist.Amount`; keep them in step) drawn by `ScreenPasses.RenderMist` after the entity pass and the underwater rays and
+before the precipitation and the godrays (so shafts show through it): it reads the HDR depth through the color-only
+FBO, reconstructs each pixel's ray and integrates an exponential height fog along it, `MistParams.Density` per block
+at `BaseY` (the terrain under the eye, eased) thinning by e every `HeightBlocks`, capped below the base
+(`MistBelowBaseCap`, a valley seen from a peak fills without going solid), clear for the first `MistStartBlocks`,
+never more than `MistMaxAmount` of a pixel, sky pixels read as `MistSkyDistanceBlocks` away, and glowing toward the
+sun (`MistSunScatter`). `EyeAtmosphere.MistFor` sums the biome's ground mist and the weather's (below) into one
+`MistParams`, its color the sky's decoded horizon moved toward each source's hue by its share of the density; none
+under water, in lava, in hell, indoors or in a cave biome.
+
+**Weather.** The world's weather (`Weather/`, GL-free) is a pure function of the seed and the lighting clock
+(`WeatherCycle`): the clock is cut into spells of `WeatherConfig.SpellSeconds` (a quarter day), each drawing clear,
+overcast, rain or storm and a strength from a hash of (seed, spell), the first `TransitionSeconds` of a spell blending
+from the last, so it needs no saving and never jumps. `WeatherState` is cloudiness, precipitation and storm (0..1).
+`WeatherClock` (`World.Weather`; `World.WeatherNow` at the clock) adds the `/weather` hold (`Force`: a quick fade in,
+the cycle's transition back out) on an authoritative world, and on a client mirrors what `TimeSync` carries
+(`Mirror`, sanitized). What falls is the eye's climate's business (`LocalWeather.Resolve` over `EyeClimate`): snow past
+`SnowColdStart..SnowColdFull` of coldness, blown dust instead of rain over the hot dry lands (a storm raises it with
+little rain), rain elsewhere; lightning only with rain. `EyeAtmosphere` eases it (`LocalEaseRate`) and fades it with
+the reach (gone toward the sky islands, as asked: the clouds' own color still follows the global sky). It then shapes
+the frame: `ApplyPalette` pulls the sky toward a gray of the horizon's own luminance by the cover
+(`OvercastSkyMix`/`OvercastSkyBrightness`, darker toward `StormSkyBrightness` in a storm) and dims the glow; the sun,
+its discs, the stars, the aurora, the glare and the godrays take `SunShare`, the shadows `ShadowShare`; the cloud layer's
+display-space light takes `CloudLight` (white clouds go gray and dark gray with no shader change); heavy rain, snow or
+dust close the dry fog in (`Rain/Snow/DustFog*Blocks`, an overcast alone pulls the far end to `OvercastFogFarBlocks`)
+and add mist (`*MistDensity`, lifted to `WeatherMistHeightBlocks`, hued gray, white or tan). A storm's lightning
+(`Lightning.Flash`, hashed short slots of the clock, so every client of one server flashes together with nothing on the
+wire) brightens the sky, the clouds and the ambient for a moment. The falling drops are `PrecipitationRenderer`
+(`ScreenPasses.RenderPrecipitation`, after the mist so a near drop is never fogged by the distance behind it): no vertex
+buffer, every drop hashed from `gl_VertexID` into a world-anchored box (`PrecipitationRadiusBlocks`,
+`PrecipitationHeightBlocks`) around the eye, falling and drifting downwind (`Wind`), rain as velocity-aligned streaks,
+snow and dust as soft swaying dots, as many as the form's strength asks of `RainDropsMax`/`SnowFlakesMax`/
+`DustMotesMax`; a `RoofMap` (the floor over the first solid, fluid or leaf cell per column, or covered outright where
+the column's terrain stands over the box) rebuilt every `OcclusionRefreshSeconds` and uploaded as an R32F texture
+keeps them from under roofs, canopies and cave ceilings. `WeatherTests`, `SurfaceAtmosphereTests`, the weather cases in
+`GameServerTests` and `NetworkProtocolTests`; `visual-examples/weather.json` (`VOXEL_TIME=147`: clear, overcast, rain,
+storm, under a canopy, snow, a dust storm, above the cloud slab and at the sky islands). Thunder and rain sounds are
+not in yet (`TODO.md`).
+
 **Biome color grade.** The post pass multiplies the finished, anti-aliased display image by
 `uGrade` (`PostEffects.Grade`, (1, 1, 1) by default): `BiomeGrade.Tint` of the eye's climate (the same
 `EyeClimate.TryAt` sample the aurora reads), warm where it is warm and dry (the desert's own
