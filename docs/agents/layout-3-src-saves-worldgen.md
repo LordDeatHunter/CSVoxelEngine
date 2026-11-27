@@ -15,6 +15,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       EntitySaveCodec.cs       # reads/writes entities.json
       EntitySaveData.cs        # the entities.json shape: mobs (health/facing/velocity/ammo) and drops
       EntitySaveReader.cs      # marks rejected entity JSON for preservation
+      InFlightSaves.cs         # saves and resumes primed TNT and falling blocks; throws and falling trees' loot as drops
       ImportedMapWriter.cs     # writes an imported map (columns/*.col + chunks/*.bin); ExportGenerated seeds
                                #   one from any IWorldSource (tool/test use)
       LodEditState.cs          # lod-edits.bin: export/import of the LOD caps, surface overrides, canopy markers

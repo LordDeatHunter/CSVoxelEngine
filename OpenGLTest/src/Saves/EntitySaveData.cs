@@ -9,7 +9,8 @@ namespace VoxelEngine.Saves;
 
 /// <summary>
 /// The JSON shape of a world's <c>entities.json</c> (<see cref="EntitySaveCodec"/>): the live
-/// mobs and the item drops lying in the world when it was saved. Every field is optional, so an
+/// mobs, the item drops lying in the world and the primed TNT and falling blocks in flight when it was saved (a
+/// player's throw in flight and a felled tree's loot travel as drops, see <see cref="InFlightSaves"/>). Every field is optional, so an
 /// older or hand-edited file degrades field by field instead of failing the load; vectors travel
 /// as <c>float[3]</c>.
 /// <para>
@@ -22,6 +23,33 @@ public sealed class EntitySaveData
 {
     public List<MobData>? Mobs { get; set; }
     public List<DropData>? Drops { get; set; }
+    public List<PrimedTntData>? PrimedTnt { get; set; }
+    public List<FallingBlockData>? FallingBlocks { get; set; }
+
+    /// <summary>One primed TNT cube mid-fuse: it resumes burning where it was.</summary>
+    public sealed class PrimedTntData
+    {
+        /// <summary>A <see cref="SaveNames"/> name of the block that primed.</summary>
+        public string? Block { get; set; }
+
+        public float[]? Position { get; set; }
+        public float[]? Velocity { get; set; }
+
+        /// <summary>The whole fuse and the seconds left on it.</summary>
+        public float? Fuse { get; set; }
+        public float? FuseLeft { get; set; }
+    }
+
+    /// <summary>One block falling (or sliding) as a cube: it resumes its fall and lands as a block.</summary>
+    public sealed class FallingBlockData
+    {
+        /// <summary>A <see cref="SaveNames"/> name of the block that toppled.</summary>
+        public string? Block { get; set; }
+
+        /// <summary>The cube's center.</summary>
+        public float[]? Position { get; set; }
+        public float[]? Velocity { get; set; }
+    }
 
     /// <summary>One live mob. AI timers are not recorded: they restart on load.</summary>
     public sealed class MobData

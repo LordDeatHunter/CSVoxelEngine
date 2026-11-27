@@ -350,8 +350,8 @@ cell and face to the ground cell) plants through the writer's Planted branch and
 cell; every `SaplingPulseSeconds` (jittered by `SaplingPulseJitter`) the manager grows it one pulse
 through the same `TryGrowTree` path, up to the species' `MaturityStepsAt` for its own root cell and
 seed, then forgets it — so a sapling becomes a tree over a few minutes. A cell in an unloaded chunk
-waits, and a cell whose wood is gone (mined, or grown over) is forgotten. In memory only: a reload
-leaves a half-grown sapling standing until it is grown again by hand (see the known gaps).
+waits, and a cell whose wood is gone (mined, or grown over) is forgotten. Saved with the stations
+(`stations.json`'s `Saplings`, `SaplingManager.Capture`/`Restore`), so a reload carries every clock on where it was.
 
 **DevStudio's TREES tab** (`OpenGLTest.DevStudio/TreePreviewState.cs`, see "Build and
 run") grows any species pulse by pulse over flat grass at a fixed seed through `GrowSteps`, and

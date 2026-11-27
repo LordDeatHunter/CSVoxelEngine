@@ -612,7 +612,8 @@ public class World
             ClientMirror = new ClientMirror(this, _chunkManager, _dropManager, _tntManager, _falling, _slimes, _goblins, _hellMobs,
                 _skyMobs, _wildlife, _caveMobs, _skeletons, _kings, _sandworms, _campfires, _querns, _kilns, _casting, _debris, _health, _remotePlayers, clientMode, serverMode);
             Persistence = new WorldPersistence(this, saveStore, _chunkManager, _dropManager, _slimes, _goblins, _hellMobs, _skyMobs, _wildlife, _caveMobs, _skeletons,
-                _kings, _sandworms, _health, serverMode, savedPlayer, savedEntities, _campfires, _querns, _kilns, _casting, savedStations);
+                _kings, _sandworms, _health, serverMode, savedPlayer, savedEntities, _campfires, _querns, _kilns, _casting, savedStations,
+                new InFlightSaves(this, _tntManager, _falling));
             Pickup = new DropPickup(this, _dropManager, _chunkManager, _goblins, _fire, serverMode, clientMode);
             WaystoneTravel = new WaystoneTravel(Camera, LocalPlayer, _chunkManager);
             // Status effects convert cells only where the world is authoritative: a client's effects
@@ -995,6 +996,12 @@ public class World
 
     /// <summary>The drop manager, for the interactions that hand an item back as a drop when the pool is full.</summary>
     internal DropManager DropSpawner => _dropManager;
+
+    /// <summary>The felled trees still falling, for the save (<see cref="Saves.InFlightSaves"/>).</summary>
+    internal IReadOnlyList<TopplingTree> Toppling => _toppling;
+
+    /// <summary>The saplings growing on their own (<see cref="SaplingManager"/>), saved with the stations.</summary>
+    internal SaplingManager Saplings => _saplings;
 
     public Simulation.Lanterns.LanternManager Lanterns { get; } = new();
 

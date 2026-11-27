@@ -120,6 +120,35 @@ public sealed class TreeThudTests
     }
 
     [Fact]
+    public void AFallingTreesLootCanBeReadForASaveWithoutTakingIt()
+    {
+        var log = ContentRegistry.RequireBlock("oak_log").Id;
+        var blocks = new List<TopplingTree.FellBlock>();
+        for (var y = 0; y < 5; y++)
+            blocks.Add(new TopplingTree.FellBlock(new Vector3(4, GroundTop + y, 4), log, WoodState.FullCube));
+        var tree = new TopplingTree(blocks, new Vector3(4.5f, GroundTop, 4.5f), Vector3.UnitX, drops: true,
+            isSolid: Ground);
+        tree.Update(Dt);
+
+        var peeked = new List<(ushort Id, Vector3 Cell)>();
+        tree.PeekDrops(peeked);
+        Assert.NotEmpty(peeked);
+        // The tree still hands out its own loot once it lands, and nothing to a save after that
+        Assert.NotEmpty(tree.TakeDrops());
+        var after = new List<(ushort Id, Vector3 Cell)>();
+        tree.PeekDrops(after);
+        Assert.Empty(after);
+        tree.Dispose();
+
+        // A creative fell drops nothing, to a save either
+        var creative = new TopplingTree(blocks, new Vector3(4.5f, GroundTop, 4.5f), Vector3.UnitX, drops: false,
+            isSolid: Ground);
+        creative.PeekDrops(after);
+        Assert.Empty(after);
+        creative.Dispose();
+    }
+
+    [Fact]
     public void AFellComesToRestTheSameWayWhateverTheFrameRate()
     {
         // The server pumps at its own tick and every client mirrors the fell at its own frame rate, hitches included:

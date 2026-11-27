@@ -60,6 +60,10 @@ public class FallingBlockManager
     /// here; <see cref="AnimateMirrors"/> moves it on between snapshots, it is drawn, it shoves the client's player and
     /// it still blocks a placement into its cell (<see cref="OverlapsAny"/>).
     /// </summary>
+    /// <summary>Resumes a cube a save held mid-fall (<see cref="Saves.InFlightSaves"/>): it falls and lands like any
+    /// other.</summary>
+    internal void AddRestored(FallingBlock cube) => _falling.Add(cube);
+
     internal void ReplaceMirrors(IEnumerable<FallingBlock> mirrors)
     {
         _falling.Clear();

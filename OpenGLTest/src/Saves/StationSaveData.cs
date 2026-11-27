@@ -44,6 +44,19 @@ public sealed class StationSaveData
         public List<string>? Ingots { get; set; }
     }
 
+    /// <summary>The saplings still growing on their own (<see cref="Simulation.SaplingManager"/>).</summary>
+    public List<SaplingData>? Saplings { get; set; }
+
+    /// <summary>One growing sapling: its species, root cell and the clock toward its next pulse.</summary>
+    public sealed class SaplingData
+    {
+        public string? Species { get; set; }
+        public int[]? Cell { get; set; }
+        public float Age { get; set; }
+        public float NextSeconds { get; set; }
+        public int Pulses { get; set; }
+    }
+
     /// <summary>One log on a stump, keyed by the stump's cell (see <see cref="Simulation.Stumps.StumpManager"/>).</summary>
     public sealed class StumpData
     {

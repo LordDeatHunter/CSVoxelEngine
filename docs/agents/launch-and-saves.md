@@ -56,9 +56,11 @@ felled-canopy markers, grown crowns, surface overrides), `wood-damage.bin` (`Woo
 creative/flight, health, mana, respawn eye, lighting clock, the full inventory and hotbar (a staff's bound spells by part key), the known spell parts by key, the discovered waystones and the quest progress by quest id with the quest book's pan and zoom; no position
 while the spawn has not settled) and `entities.json` (`EntitySaveCodec`: the live mobs
 with health, facing, velocity, ammo, a slime's size and a skeleton's tower floor plus still-pending entries, up to
-`MaxSavedDrops` item drops, nearest first) and `stations.json` (`StationSaveCodec`:
+`MaxSavedDrops` item drops, nearest first, and what is in flight, `Saves/InFlightSaves`: primed TNT with the fuse it had
+left and falling blocks with their velocity, each resumed once its chunk loads, plus a player's throw in flight and a
+falling tree's loot saved as loose drops where they are) and `stations.json` (`StationSaveCodec`:
 the campfires, querns, kilns and cast molds with their fuel, fire, crucible, cooking and cast progress, the used chests,
-the waystone registry and the battle towers' floor locks). See "Saves" below for the rules.
+the waystone registry, the battle towers' floor locks and the growing saplings' clocks, `SaplingManager.Capture`). See "Saves" below for the rules.
 
 ## Saves
 
@@ -260,6 +262,5 @@ store-failure notice without escaping the input handler, while DELETE remains av
   old world's copper pick stops mining it. The new deposits (fireclay, lead, silver, gold) only appear in Dynamic
   chunks generated after the update; already-saved chunks and Legacy worlds have none. Mobs saved before the danger
   ladder load at tier 0 (`MobData.Danger` absent).
-- **Not persisted** (tracked as `M-12` in `plans/TODO.md`): primed TNT, falling blocks, projectiles
-  in flight, spell bolts in flight, toppling trees and the sapling clock (a half-grown sapling stands where it is until it
-  is grown again).
+- **Not persisted**: a mob's missiles and spell bolts in flight (they carry nothing anyone owns; a player's throw is
+  saved as a drop, see `entities.json` above).

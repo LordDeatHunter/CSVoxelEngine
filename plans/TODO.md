@@ -468,11 +468,6 @@ single-arc player.
   entangled with save/load. Caps now persist per world (`LodEditState`); the growth stands. Must
   preserve `LowerColumnBelow`'s publish ordering. **Expect `LodBuildPoolTests` /
   `LodHeightSamplingTests` intermittents; never "fix" them by touching `ColumnCaps`.**
-- [ ] **`M-12` · Persist in-flight entities** — P3, M.
-  The station registries now save (`stations.json`; **a new station registry must add its own
-  `Capture`/`Restore` and a list in `StationSaveData`**), but primed TNT, falling blocks,
-  projectiles, toppling trees and the sapling clock are still lost on a save & quit. All are
-  transient and self-resolving; primed TNT mid-fuse is the only one with a real argument.
 - [ ] **`M-28` · Great-lake gaps** — P3, M.
   The great-lake tier (`BIOMEGEN.md` §6 great lakes, `WorldGen/GreatLakes.cs`) leaves three gaps: an
   elevated great lake (surface above `SeaLevel`) mirrors against the single sea-level reflection

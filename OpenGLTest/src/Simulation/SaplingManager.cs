@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Saves;
 using VoxelEngine.WorldGen.Trees;
 
 namespace VoxelEngine.Simulation;
@@ -14,8 +15,8 @@ namespace VoxelEngine.Simulation;
 /// ash uses (<see cref="World.TryGrowTree"/>), until the species' own maturity step
 /// (<see cref="TreeGrower.MaturityStepsAt"/>) — so a sapling becomes a tree over a few minutes.
 /// A cell in an unloaded chunk waits (nothing is judged from air); a cell whose wood is gone
-/// (mined, or grown over) is forgotten. In memory only, like the station block entities: a reload
-/// leaves a half-grown sapling standing until it is grown again by hand.
+/// (mined, or grown over) is forgotten. Saved with the stations (<see cref="Capture"/>/<see cref="Restore"/>,
+/// <c>stations.json</c>'s <c>Saplings</c>), so a reload carries every clock on where it was.
 /// </summary>
 public sealed class SaplingManager
 {
@@ -50,6 +51,46 @@ public sealed class SaplingManager
             Species = species, X = x, Y = y, Z = z,
             NextSeconds = PulseSeconds(random ?? Random.Shared),
         });
+    }
+
+    /// <summary>Every growing sapling and its clock, for <c>stations.json</c>.</summary>
+    public List<StationSaveData.SaplingData> Capture()
+    {
+        var saved = new List<StationSaveData.SaplingData>(_saplings.Count);
+        foreach (var sapling in _saplings)
+            saved.Add(new StationSaveData.SaplingData
+            {
+                Species = sapling.Species, Cell = [sapling.X, sapling.Y, sapling.Z], Age = sapling.Age,
+                NextSeconds = sapling.NextSeconds, Pulses = sapling.Pulses,
+            });
+        return saved;
+    }
+
+    /// <summary>Takes back what <see cref="Capture"/> saved, replacing nothing already scheduled; returns how many
+    /// entries were skipped (no species, no cell, a cell scheduled twice). An unknown species waits like an unloaded
+    /// cell (<see cref="Update"/>), so a pack that comes back later finds it.</summary>
+    public int Restore(List<StationSaveData.SaplingData>? saved)
+    {
+        if (saved == null) return 0;
+        var skipped = 0;
+        foreach (var data in saved)
+        {
+            if (data?.Cell is not { Length: 3 } cell || string.IsNullOrEmpty(data.Species)
+                || Contains(cell[0], cell[1], cell[2]))
+            {
+                skipped++;
+                continue;
+            }
+            _saplings.Add(new Sapling
+            {
+                Species = data.Species, X = cell[0], Y = cell[1], Z = cell[2],
+                Age = float.IsFinite(data.Age) ? Math.Max(0f, data.Age) : 0f,
+                NextSeconds = float.IsFinite(data.NextSeconds) && data.NextSeconds > 0f
+                    ? data.NextSeconds : SimulationConfig.SaplingPulseSeconds,
+                Pulses = Math.Max(0, data.Pulses),
+            });
+        }
+        return skipped;
     }
 
     /// <summary>Whether a cell already has a scheduled sapling.</summary>

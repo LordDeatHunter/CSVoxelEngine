@@ -241,8 +241,7 @@ Nothing.
   "Bone shrapnel". The blade carries `shrapnel: { count: 6, damage: 3 }`; the charm grants `bone_shrapnel`
   (`ShrapnelConfig.Charm*`, weaker) and sharpens the blade's by `ShrapnelConfig.TogetherFactor` (~20 %). Fragments reuse
   the `bone` item and fly as ordinary `ThrownProjectile`s, so the draw and the water mirror needed nothing new. The
-  effect runs on the authoritative side only, so another player's client sees the damage but not the fragments (the
-  existing projectile gap, `M-12`); both items are crafted until the boss table exists (an `iron_sword` and bones; bones
+  effect runs on the authoritative side only; the fragments reach other clients like every projectile; both items are crafted until the boss table exists (an `iron_sword` and bones; bones
   and vines).
 
 Decisions made while planning (2026-11-08):

@@ -61,6 +61,9 @@ internal sealed class ThrowAction
 
     private readonly List<ThrownProjectile> _thrown = [];
 
+    /// <summary>The players' throws in flight (on a client, its cosmetic copies), for the save.</summary>
+    internal IReadOnlyList<ThrownProjectile> Thrown => _thrown;
+
     private float _throwChargeSeconds;
     private ushort _throwItemId;
     private float _throwBaseDamage;

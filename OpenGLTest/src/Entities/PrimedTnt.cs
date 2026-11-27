@@ -92,9 +92,9 @@ public class PrimedTnt
     }
 
     /// <summary>
-    /// A multiplayer client's display-only copy of a server cube (<see cref="NetEntityKind.PrimedTnt"/>):
-    /// it never moves by itself and never detonates, since the server alone runs the fuse and the
-    /// blast. <see cref="MirrorSetState"/> applies each snapshot and <see cref="AnimateMirror"/> keeps
+    /// A cube resumed at a fuse already burning, with no ejection pop: a multiplayer client's display-only copy of a
+    /// server cube (<see cref="NetEntityKind.PrimedTnt"/>), which never detonates since the server alone runs the fuse
+    /// and the blast, or a cube a save held (<see cref="Saves.InFlightSaves"/>). <see cref="MirrorSetState"/> applies each snapshot and <see cref="AnimateMirror"/> keeps
     /// the strobe and the motion running between them.
     /// </summary>
     internal static PrimedTnt Mirror(Vector3 position, ushort blockId, float fuseDuration, float fuseRemaining) =>

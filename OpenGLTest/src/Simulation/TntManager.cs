@@ -63,6 +63,10 @@ public class TntManager
     /// Only a client calls this, and it never calls <see cref="Update"/>, so a mirror never falls
     /// or detonates here.
     /// </summary>
+    /// <summary>Resumes a cube a save held mid-fuse (<see cref="Saves.InFlightSaves"/>): it burns and blasts like any
+    /// other.</summary>
+    internal void AddRestored(PrimedTnt cube) => _primed.Add(cube);
+
     internal void ReplaceMirrors(IEnumerable<PrimedTnt> mirrors)
     {
         _primed.Clear();

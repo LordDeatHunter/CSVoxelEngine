@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
 using VoxelEngine.WorldGen.Trees;
 using Xunit;
@@ -54,6 +55,39 @@ public sealed class SaplingManagerTests
 
         Assert.Equal(maturity, pulses);
         Assert.Equal(0, saplings.Count);
+    }
+
+    [Fact]
+    public void AGrowingSaplingKeepsItsClockAcrossASave()
+    {
+        var chunks = Ground();
+        var saplings = new SaplingManager();
+        saplings.Schedule("oak", 8, 1, 8);
+        var pulses = 0;
+        TreeGrowthResult Grow(string _, int x, int y, int z, int __)
+        {
+            pulses++;
+            return Grew(x, y, z);
+        }
+        // Two pulses in, then saved and reloaded through stations.json
+        for (var t = 0f; pulses < 2; t += 0.25f)
+            saplings.Update(0.25f, chunks, Grow, new Random(7));
+
+        var json = StationSaveCodec.ToBytes(new StationSaveData { Saplings = saplings.Capture() });
+        var reloaded = new SaplingManager();
+        Assert.Equal(0, reloaded.Restore(StationSaveCodec.TryParse(json)!.Saplings));
+        Assert.True(reloaded.Contains(8, 1, 8));
+
+        // It goes on to maturity from where it was, never past it
+        var maturity = TreeGrower.MaturityStepsAt(Oak, 8, 1, 8, WorldGenerationConfig.Seed);
+        var seconds = maturity * SimulationConfig.SaplingPulseSeconds * 2f + 60f;
+        for (var t = 0f; t < seconds; t += 0.25f)
+            reloaded.Update(0.25f, chunks, Grow, new Random(7));
+        Assert.Equal(maturity, pulses);
+        Assert.Equal(0, reloaded.Count);
+
+        // A malformed entry is skipped, not fatal
+        Assert.Equal(1, new SaplingManager().Restore([new StationSaveData.SaplingData { Species = "oak" }]));
     }
 
     [Fact]

@@ -545,9 +545,22 @@ public class TopplingTree : IDisposable
         if (_dropsTaken)
             return drops;
         _dropsTaken = true;
+        RollDrops(drops);
+        return drops;
+    }
 
+    /// <summary>Rolls the loot <see cref="TakeDrops"/> would hand out if the tree came to rest where it is now, into
+    /// <paramref name="drops"/>, without taking it (a save in mid-fall keeps the wood as drops); nothing once taken or for
+    /// a tree felled in creative mode.</summary>
+    public void PeekDrops(List<(ushort Id, Vector3 Cell)> drops)
+    {
+        if (!_dropsTaken) RollDrops(drops);
+    }
+
+    private void RollDrops(List<(ushort Id, Vector3 Cell)> drops)
+    {
         if (!_drops)
-            return drops;
+            return;
 
         var rolled = new List<ushort>();
         foreach (var part in _parts)
@@ -566,8 +579,6 @@ public class TopplingTree : IDisposable
                     drops.Add((id, cell));
             }
         }
-
-        return drops;
     }
 
     /// <summary>Uploads the baked meshes of every piece on first render (GL is only legal on the main thread).</summary>

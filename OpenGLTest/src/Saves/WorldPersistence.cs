@@ -68,9 +68,11 @@ internal sealed class WorldPersistence
         SkyMobManager? skyMobs, WildlifeManager? wildlife, CaveMobManager? caveMobs, SkeletonManager? skeletons, SkeletonKingManager? kings, SandwormManager? sandworms,
         PlayerHealth health, bool serverMode, PlayerSaveData? savedPlayer, EntitySaveData? savedEntities,
         CampfireManager campfires, QuernManager querns, KilnManager kilns, CastingManager casting,
-        StationSaveData? savedStations)
+        StationSaveData? savedStations, InFlightSaves inFlight)
     {
         _world = world;
+        _inFlight = inFlight;
+        _inFlight.Load(savedEntities);
         _campfires = campfires;
         _querns = querns;
         _kilns = kilns;
@@ -181,6 +183,8 @@ internal sealed class WorldPersistence
     // and ordinary entries expire after EntityRestoreTimeoutSeconds; owned instance drops keep waiting
     private readonly List<EntitySaveData.MobData> _pendingMobs = [];
     private readonly List<EntitySaveData.DropData> _pendingDrops = [];
+    // The primed TNT, falling blocks, throws and felled trees in flight (saved, and resumed once their chunks load)
+    private readonly InFlightSaves _inFlight;
     private double _entityRestoreTimer;
 
     // The saved skeletons of tower floors a restore timeout discarded, owed back to their floors with the spot each
@@ -220,10 +224,12 @@ internal sealed class WorldPersistence
     /// </summary>
     internal void RestorePendingEntities(double deltaTime)
     {
-        if (_pendingMobs.Count == 0 && _pendingDrops.Count == 0)
+        if (_pendingMobs.Count == 0 && _pendingDrops.Count == 0 && !_inFlight.HasPending)
             return;
         _entityRestoreTimer += deltaTime;
         List<string>? dropped = null;
+        if (_inFlight.RestorePending(_chunkManager, _entityRestoreTimer >= SaveConfig.EntityRestoreTimeoutSeconds) is > 0 and var lost)
+            (dropped ??= []).Add($"{lost} primed TNT or falling block(s)");
 
         for (var i = _pendingMobs.Count - 1; i >= 0; i--)
         {
@@ -562,7 +568,9 @@ internal sealed class WorldPersistence
 
         if (unnamed > 0)
             Log.Warn($"Entity save: skipped {unnamed} drop(s) of an item with no save name");
-        return new EntitySaveData { Mobs = mobs, Drops = drops };
+        var data = new EntitySaveData { Mobs = mobs, Drops = drops };
+        _inFlight.Capture(data);
+        return data;
     }
 
     /// <summary>Enqueues <see cref="EntitySaveCodec.FileName"/>; does nothing without a save store.</summary>
@@ -585,7 +593,7 @@ internal sealed class WorldPersistence
             + _kilns.Restore(saved.Kilns) + _casting.Restore(saved.Casts) + _world.Chests.Restore(saved.Chests)
             + _world.Waystones.Restore(saved.Waystones) + _world.Smithing.Restore(saved)
             + _world.Towers.Restore(saved.Towers) + _world.Stumps.Restore(saved.Stumps) + _world.IngotPiles.Restore(saved.IngotPiles)
-            + _world.StandingCrucibles.Restore(saved.StandingCrucibles);
+            + _world.StandingCrucibles.Restore(saved.StandingCrucibles) + _world.Saplings.Restore(saved.Saplings);
         if (skipped > 0)
             Log.Warn($"Station save: dropped {skipped} invalid or unresolvable saved station entr{(skipped == 1 ? "y" : "ies")}");
     }
@@ -609,6 +617,7 @@ internal sealed class WorldPersistence
             StandingCrucibles = _world.StandingCrucibles.Capture(),
             Waystones = _world.Waystones.Capture(),
             Towers = _world.Towers.Capture(),
+            Saplings = _world.Saplings.Capture(),
         };
         _world.Smithing.Capture(data);
         _saveStore.EnqueueFile(StationSaveCodec.FileName, StationSaveCodec.ToBytes(data));
