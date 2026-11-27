@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.WorldGen.Trees.Shape;
 
@@ -76,6 +77,7 @@ internal sealed class LodTreeProxyEmitter
                     if (top != int.MinValue) AddGrown(bx, bz, top, bottom, hasWood, block);
                 }
             }
+            AddSkyIslands();
             if (_spec.ProxyCanopy)
             {
                 var roots = new List<LodTreeProxy>();
@@ -102,6 +104,39 @@ internal sealed class LodTreeProxyEmitter
             grass[..(side * side)], foliage[..(side * side)]);
         return new LodTreeBuild([.. _instances], [.. _materials.Materials], tint,
             _generated, _yMin, _yMax);
+    }
+
+    // The sky islands over the region: each coarse cell of an island column is a box from the island's bottom to its top,
+    // wearing its biome's top block (so its sides read as turf over soil), or its lake's water over a lake island's basin.
+    // A render approximation like the trees: worldgen alone, the full-detail chunks cover it once they draw.
+    private void AddSkyIslands()
+    {
+        var islands = new List<SkyIsland>();
+        SkyIslands.CollectIslands(_x0, _z0, _x0 + _spec.RegionBlocks - 1, _z0 + _spec.RegionBlocks - 1, islands);
+        if (islands.Count == 0) return;
+
+        var size = _spec.CellSize;
+        for (var i = 0; i < _spec.Cells; i++)
+        for (var j = 0; j < _spec.Cells; j++)
+        {
+            var bx = _x0 + i * size;
+            var bz = _z0 + j * size;
+            var x = bx + size / 2;
+            var z = bz + size / 2;
+            if (RootSupplied(x, z)) continue;
+            foreach (var island in islands)
+            {
+                var dx = x - island.CenterX;
+                var dz = z - island.CenterZ;
+                if (dx * dx + dz * dz >= island.Radius * island.Radius) continue;
+                if (!SkyIslandGenerator.TryGetColumn(island, x, z, out var bottom, out var top, out var water)) continue;
+
+                var palette = SkyBiomes.Palette(SkyBiomes.OfColumn(island, x, z));
+                var cap = water > top ? TerrainGenerator.SeaBlock : palette.Top;
+                TryAdd(new LodTreeProxy(bx, bz, bottom, bottom, Math.Max(top, water) + 1, bx, bx + size, bz, bz + size, 1,
+                    palette.Core, cap, LodCrownProfile.Column), false);
+            }
+        }
     }
 
     // A grown tree's coarse cell: a trunk from its run's bottom when the run holds wood, wearing a two-block leaf cap

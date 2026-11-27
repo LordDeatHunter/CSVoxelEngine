@@ -48,8 +48,11 @@ in quotes. `plans/LAYERS.md` keeps the design decisions and the ideas left for l
   agree. On a server every realm mob rides `EntityList` and is mirrored with its attack clips ("A mirror's
   attack clip"); all four realm kinds and the three cave mobs (shardling, sporeling, magmaborn) are saved in
   `entities.json`.
-- **Far LOD**: the realms exist only in full-detail chunks (the far LOD is a heightmap shell), so the clouds
-  and islands pop in within the load sphere and hell never shows at distance (TODO `M-29`).
+- **Far LOD**: the far LOD is a heightmap shell, so hell never shows at distance and the clouds pop in within the
+  load sphere (TODO `M-29`). The sky islands do show: `LodTreeProxyEmitter.AddSkyIslands` draws every coarse cell of
+  an island column (`SkyIslands.CollectIslands` over the whole region, the unbounded list overload) as one box of the
+  far tree layer, from the island's bottom to its top (its lake's water level over a lake island's basin) and wearing
+  its biome's top block (or water), so the cover pass hides it as the full-detail chunks draw (`LodSkyIslandTests`).
 - **Budgets**: content ids are `ushort` (up to 65,535 shared by blocks and items), so they are no longer a
   budget; entities take no id. Status effects: 3 of the 8 slots (`burning`, `frostburn`, `spore`). Seed offsets
   162 (barrier ramps), 163 (hell caverns), 164 and 165 (hell biomes and pools), 166 and 167 (cloud patches),

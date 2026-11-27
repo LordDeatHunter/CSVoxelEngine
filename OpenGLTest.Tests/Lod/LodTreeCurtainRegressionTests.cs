@@ -66,7 +66,9 @@ public sealed class LodTreeCurtainRegressionTests
             Assert.Contains(crowns, crown => crown.RootX == rootX && crown.RootZ == rootZ);
 
             var mesh = LodRegion.BuildMeshData(0, rx, rz);
-            var trees = mesh.Trees.Instances.Where(tree => tree.HasCrown && tree.HasTrunk).ToArray();
+            // The sky islands' boxes (LodSkyIslandTests) stand in the island band, above every ground tree
+            var trees = mesh.Trees.Instances.Where(tree => tree.HasCrown && tree.HasTrunk
+                                                           && tree.BaseY < WorldGenerationConfig.SkyIslandBottomY).ToArray();
             Assert.NotEmpty(trees);
             Assert.Contains(trees, tree => tree.RootX == rootX && tree.RootZ == rootZ);
             Assert.Contains(mesh.Vertices, v => (v.PackedColor >> 24) == 255u);

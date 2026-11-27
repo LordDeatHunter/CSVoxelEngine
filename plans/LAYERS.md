@@ -16,8 +16,8 @@ Last updated 2026-11-07.
 
 - **Travel:** dig or build only. Barrier needs the iron pickaxe; the sky has no gate (skill
   progression through gaps and harder mobs).
-- **LOD:** simplest possible for now (realms exist only in full-detail chunks, islands pop in).
-  The real fix is `M-29` in `TODO.md`.
+- **LOD:** the sky islands show at distance as boxes of the far tree layer (one per coarse cell of an island
+  column); hell and the clouds still exist only in full-detail chunks. The real fix is `M-29` in `TODO.md`.
 - **Hell light:** dark, lit by lava and emissive blocks, red fog.
 - **Fall rules:** hell has no bottom, normal fall damage. Sky islands: just fall. The solid cloud
   layer negates fall damage and sinks the player to 50 %.

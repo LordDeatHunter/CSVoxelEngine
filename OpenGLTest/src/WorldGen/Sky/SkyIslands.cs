@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace VoxelEngine.WorldGen.Sky;
 
@@ -249,7 +250,32 @@ public static class SkyIslands
     /// </summary>
     public static int CollectIslands(int minX, int minZ, int maxX, int maxZ, Span<SkyIsland> into)
     {
-        var count = SkyLandmasses.Collect(minX, minZ, maxX, maxZ, into, 0);
+        var sink = new SpanSink(into, SkyLandmasses.Collect(minX, minZ, maxX, maxZ, into, 0));
+        VisitIslands(minX, minZ, maxX, maxZ, ref sink);
+        return sink.Count;
+    }
+
+    /// <summary>The most landmasses whose bounding discs reach a box as wide as the far LOD's widest region: they keep
+    /// <see cref="SkyIslandConfig.LandmassGapBlocks"/> apart and are hundreds of blocks across.</summary>
+    private const int MaxLandmassesPerRegion = 16;
+
+    /// <summary>
+    /// <see cref="CollectIslands(int, int, int, int, Span{SkyIsland})"/> for a box of any size (a far LOD region), in the
+    /// same order, appended to <paramref name="into"/>.
+    /// </summary>
+    public static void CollectIslands(int minX, int minZ, int maxX, int maxZ, List<SkyIsland> into)
+    {
+        Span<SkyIsland> landmasses = stackalloc SkyIsland[MaxLandmassesPerRegion];
+        var count = SkyLandmasses.Collect(minX, minZ, maxX, maxZ, landmasses, 0);
+        for (var k = 0; k < count; k++) into.Add(landmasses[k]);
+        var sink = new ListSink(into);
+        VisitIslands(minX, minZ, maxX, maxZ, ref sink);
+    }
+
+    // Hands every ordinary island whose disc can reach the box to the sink, in cell order
+    private static void VisitIslands<TSink>(int minX, int minZ, int maxX, int maxZ, ref TSink sink)
+        where TSink : IIslandSink, allows ref struct
+    {
         var reach = SkyIslandConfig.IslandMaxRadius;
         TerrainSites.CellRange(minX, SkyIslandConfig.IslandCellBlocks, reach, out var cellMinX, out _);
         TerrainSites.CellRange(maxX, SkyIslandConfig.IslandCellBlocks, reach, out _, out var cellMaxX);
@@ -264,12 +290,31 @@ public static class SkyIslands
             if (island.CenterX + island.Radius < minX || island.CenterX - island.Radius > maxX + 1
                 || island.CenterZ + island.Radius < minZ || island.CenterZ - island.Radius > maxZ + 1)
                 continue;
-            if (count == into.Length)
-                throw new InvalidOperationException($"more than {into.Length} sky islands reach one box");
-
-            into[count++] = island;
+            sink.Add(island);
         }
+    }
 
-        return count;
+    private interface IIslandSink
+    {
+        void Add(in SkyIsland island);
+    }
+
+    // A caller's fixed buffer: more islands than it holds is a broken invariant (MaxIslandsPerBox)
+    private ref struct SpanSink(Span<SkyIsland> into, int count) : IIslandSink
+    {
+        private readonly Span<SkyIsland> _into = into;
+        public int Count { get; private set; } = count;
+
+        public void Add(in SkyIsland island)
+        {
+            if (Count == _into.Length)
+                throw new InvalidOperationException($"more than {_into.Length} sky islands reach one box");
+            _into[Count++] = island;
+        }
+    }
+
+    private readonly struct ListSink(List<SkyIsland> into) : IIslandSink
+    {
+        public void Add(in SkyIsland island) => into.Add(island);
     }
 }
