@@ -112,6 +112,11 @@ public sealed class StampGateTests
             }, false),
         new("CaveBiomes", Stage.CaveBiomes, (c, _) => CaveBiomes.WriteBand(c),
             (ushort[] b, ref byte[]? _, ColumnData c, int x, int y, int z) => CaveBiomes.Stamp(b, c, x, y, z), true),
+        new("CaveDressing", Stage.CaveDressing, (c, _) => CaveDressing.WriteBand(c),
+            (ushort[] b, ref byte[]? _, ColumnData c, int x, int y, int z) =>
+            {
+                if (WorldSeed.Profile == WorldGenProfile.Dynamic) CaveDressing.Stamp(b, c, x, y, z);
+            }, false),
         new("CaveOres", Stage.CaveOres, (_, _) => CaveOres.WriteBand(),
             (ushort[] b, ref byte[]? _, ColumnData c, int x, int y, int z) =>
             {

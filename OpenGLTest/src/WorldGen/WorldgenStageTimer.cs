@@ -97,6 +97,8 @@ internal sealed class WorldgenStageTimer
         OceanFormations,
         /// <summary>Dynamic source-water-closed coral mounds and dominant ocean floor materials.</summary>
         OceanHabitats,
+        /// <summary>CaveDressing.Stamp: scattered webs, vines, loam and ice.</summary>
+        CaveDressing,
         /// <summary>SpiderDenStamp.Stamp: the dens' cavern, cracks and dressing.</summary>
         SpiderDens,
         /// <summary>RuinPlacement.StampUnderground.</summary>

@@ -720,6 +720,29 @@ DesertEcho uses its own carve: the existing two tunnel fields sampled with X sca
 
 Historical issue #10 verification used `visual-examples/cave-revamp.json` (seed 1337, VOXEL_TIME=147). Its prefilled lava-bowl fixtures predate PR13 comment319; use the follow-up scenario below for current cave verification.
 
+**Cave dressing** (`WorldGen/Caves/CaveDressing.cs`, `Stage.CaveDressing` after the cave palette and before the spider dens,
+tuning `CaveLifeConfig`, Dynamic only, a `StampGateTests` row) scatters four things through the carved caves, each a hash of
+the cell and the seed read against the chunk's own cells (a neighbor outside the chunk counts as closed, like
+`CaveBiomes.RoleAt`, so a face lying on a chunk plane can be missed):
+- **Cobwebs** (`blocks/cobweb.json`, the dens' block) in cave corners: an air cell under a rock ceiling and against a wall, at
+  least `WebMinDepth` under its column's top and never in the magma deep. A coarse `ValueLattice` (`WebClusterSpacing`)
+  leaves most of the caves bare and webs the rest in batches (`CaveDressing.WebChanceAt`, up to `WebChance` of the corners).
+- **Vines** (`jungle_vine`) under the ceilings within `VineMaxDepth` of the surface in the biomes that grow them
+  (`BiomeTraits.HangsCaveVines`: forest, savanna, jungle; one ceiling cell in `VineRate`, a jungle's in `VineJungleRate`),
+  1..`VineMaxLength` cells, each under a solid ceiling or the vine over it. Nothing hangs under tree wood.
+- **Loam**: under grassy land (`BiomeTraits.GrassFilled`) the faces of the plain caves within `LoamDepth` (plus a per-column
+  jitter) of the surface are dirt with mossy cobblestone accents, their floors grass (dirt under a pool) growing ferns, tall
+  grass and now and then a glow fern, thick in lush pockets (`LushSpacing`). Faces only, like the jungle echo: the rock
+  behind stays stone and ores are untouched. A side counts only where the open cell is itself underground, so a cliff or a
+  ravine wall open to the sky keeps its stone. It is no `CaveBiome` (no fog, mob or chest tier of its own).
+- **Ice** (`blocks/ice.json`): in regions of the FrozenEcho caves (`CaveDressing.InIceRegion`, `IceRegionSpacing`) the frost
+  stone and permafrost that face the cave turn to ice, one cell deep (gathered before any is written, since ice does not
+  occlude), and still water with air over it freezes over.
+
+A lake plan's terrain probe skips the pass, like the other cave life. `CaveDressingTests` (rules on hand-built chunks),
+`CaveDressingSpotTests` (prints a spot per kind in generated terrain); `visual-examples/cave-dressing.json`
+(`VOXEL_TIME=147`).
+
 Cave scenery requires solid support: neither glow mushrooms nor stalagmites stand on cave water or lava, and stalactites need solid ceilings. A drip meeting a fluid stops without adding a floating stalagmite. This keeps the new prefilled pond surfaces clear.
 
 PR13 comment319 follow-up: `visual-examples/cave-comment319.json` (`VOXEL_TIME=147`, seed 1337) films floor-level and wide views of real shallow/deep lava pits, two separate irregular desert rooms, and a deep Taiga cave. `CaveRevampSceneTests` locates these fixtures and checks still-pool containment/settling, regeneration, modified snapshot preservation and deep Taiga point/map/material agreement. `CaveShapeTests` checks outline asymmetry/variation, connected slices, ownership walls, negative chunk seams, query order and reseeding. Newly generated terrain changes; modified snapshots and save/wire formats remain unchanged.

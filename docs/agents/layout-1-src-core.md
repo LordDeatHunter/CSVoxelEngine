@@ -246,6 +246,8 @@ OpenGLTest/
                                #   SkyConfig.SkyCloudSea*, cover and detail noises)
       DoorConfig.cs            # the side-hinged doors' swing: its length and the per-tick push cap
       SpiderConfig.cs          # the giant spider and the broodmother: body, bite, cave and surface spawn chances
+      CaveLifeConfig.cs        # the scattered cave dressing: web clusters and cover, vine reach and rates, loam depth,
+                               #   accents and plants, ice regions
       SpiderDenConfig.cs       # the spider dens: cell and chance, cavern size, cover, warp, cracks, web and bone density
       StatusEffectConfig.cs    # status effects: the duration scale cap, the block writer's reach and write caps,
                                #   the mob tint strength, the particle emitter cap and rate

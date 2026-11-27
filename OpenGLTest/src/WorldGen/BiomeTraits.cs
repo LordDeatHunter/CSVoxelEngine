@@ -14,6 +14,13 @@ internal static class BiomeTraits
 
     /// <summary>The grass-fill biomes (the column fill's default branch) whose lake and river rims wear
     /// beach sand.</summary>
-    public static bool RimsWaterWithSand(Biome biome) =>
+    public static bool RimsWaterWithSand(Biome biome) => GrassFilled(biome);
+
+    /// <summary>The biomes whose columns are grass over dirt (the column fill's default branch): the land whose
+    /// shallow caves wear loam (<c>CaveDressing</c>).</summary>
+    public static bool GrassFilled(Biome biome) =>
         biome is Biome.Forest or Biome.Taiga or Biome.Steppe or Biome.Savanna or Biome.Jungle;
+
+    /// <summary>The warm wooded biomes whose cave ceilings hang vines near the surface (<c>CaveDressing</c>).</summary>
+    public static bool HangsCaveVines(Biome biome) => biome is Biome.Forest or Biome.Savanna or Biome.Jungle;
 }

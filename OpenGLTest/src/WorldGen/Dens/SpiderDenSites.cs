@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
 
@@ -96,28 +97,8 @@ public static class SpiderDenSites
         var dy = (y + 0.5f - site.Center.Y) / site.RadiusUp;
         var dz = (z + 0.5f - site.Center.Z) / site.RadiusZ;
         return MathF.Sqrt(dx * dx + dy * dy + dz * dz)
-               + (Warp(x + 0.5f, y + 0.5f, z + 0.5f) - 0.5f) * 2f * SpiderDenConfig.WarpAmplitude;
+               + (ValueLattice.Sample(x + 0.5f, y + 0.5f, z + 0.5f, SpiderDenConfig.WarpSpacing, WarpSalt) - 0.5f) * 2f * SpiderDenConfig.WarpAmplitude;
     }
-
-    // Smooth 3D value noise in 0..1 over a hashed lattice: a pure function of the point and the seed
-    private static float Warp(float x, float y, float z)
-    {
-        const float spacing = SpiderDenConfig.WarpSpacing;
-        float gx = x / spacing, gy = y / spacing, gz = z / spacing;
-        int ix = (int)MathF.Floor(gx), iy = (int)MathF.Floor(gy), iz = (int)MathF.Floor(gz);
-        var fx = Smooth(gx - ix);
-        var fy = Smooth(gy - iy);
-        var fz = Smooth(gz - iz);
-        float Corner(int ox, int oy, int oz) => SplitMix64.Unit(
-            SplitMix64.Hash(ix + ox, iz + oz, WorldGenerationConfig.Seed ^ WarpSalt ^ ((iy + oy) * 0x632BE5AB)), 0);
-        var x00 = MathUtils.Lerp(Corner(0, 0, 0), Corner(1, 0, 0), fx);
-        var x10 = MathUtils.Lerp(Corner(0, 1, 0), Corner(1, 1, 0), fx);
-        var x01 = MathUtils.Lerp(Corner(0, 0, 1), Corner(1, 0, 1), fx);
-        var x11 = MathUtils.Lerp(Corner(0, 1, 1), Corner(1, 1, 1), fx);
-        return MathUtils.Lerp(MathUtils.Lerp(x00, x10, fy), MathUtils.Lerp(x01, x11, fy), fz);
-    }
-
-    private static float Smooth(float t) => t * t * (3f - 2f * t);
 
     private static DenSite? Build(int cellX, int cellZ)
     {

@@ -513,6 +513,11 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   (stone hosts only) and its band
         CaveBiomeMap.cs        # one chunk's cave biome per cell plus a mask of the biomes present, classified once by
                                #   CaveBiomes.Fill before the carvers and read by every cave consumer
+        CaveDressing.cs        # the scattered dressing after the palette (Dynamic only): batched cobwebs in corners,
+                               #   vines near the surface, loam faces and plants under grassy land, ice regions in the
+                               #   frozen caves; its band
+        ValueLattice.cs        # smooth 3D value noise over a hashed lattice: the dens' shell warp and the dressing's
+                               #   clusters
         CaveShape.cs           # the sub-biomes' cave shape: cheese, tunnel and cavern boosts, the worm radius factor
         EyeCaveBiomeProbe.cs   # the cave biome at one player's eye over an IWorldSource, memoized per cell (CB-3;
                                #   singleplayer and the server only)

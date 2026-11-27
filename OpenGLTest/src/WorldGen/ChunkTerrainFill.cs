@@ -375,6 +375,13 @@ internal static class ChunkTerrainFill
         }
         timer?.Mark(Stage.OceanHabitats);
 
+        // The scattered cave dressing (webs, vines, loam, ice), after the cave palette and every natural stamp, and
+        // before the dens and the rooms, which own their cells. Cave life, so a lake plan's probe skips it; Dynamic
+        // only, so a Legacy world keeps generating exactly what it did
+        if (generateLakes && CaveLifeConfig.Enabled && WorldSeed.Profile == WorldGenProfile.Dynamic && Admits(stampGates, CaveDressing.WriteBand(column), lowerBoundY))
+            CaveDressing.Stamp(blocks, column, caves, worldX0, lowerBoundY, worldZ0);
+        timer?.Mark(Stage.CaveDressing);
+
         // The spider dens: a webbed cavern and its cracks into the caves around, after the cave palette (the cavern's walls
         // keep their cave's rock) and before the underground ruins, whose sealed rooms keep their walls where they meet one
         if (SpiderDenConfig.Enabled && Admits(stampGates, SpiderDenStamp.WriteBand(neighborhoodMaxHeight), lowerBoundY))

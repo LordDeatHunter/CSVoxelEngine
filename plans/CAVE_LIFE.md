@@ -5,13 +5,11 @@
 Living caves: craftable climbable ropes and timber supports, scattered cobwebs, hanging vines near the surface, loam (dirt and
 lush) caves under vegetated land, ice regions in the frozen caves, abandoned outposts carved into the caves (huts with loot,
 galleries, light bridges, lanterns with fragile everfuel), open forest caverns deep under jungles, and a more visible hell.
-Stage 1 (rope, supports, climbing) is shipped; its design is in docs/agents/player-systems.md ("Climbing") and
-content-blocks-items.md ("Rope and timber supports"). Last updated 2026-11-27.
+Shipped: the rope, supports and climbing (docs/agents/player-systems.md "Climbing", content-blocks-items.md "Rope and
+timber supports") and the scattered cave dressing (biomes.md "Cave dressing"). Last updated 2026-11-27.
 
 ## In progress
-- [~] **`CL-2` Scattered cave dressing** - P1, M. One `Stage.CaveDressing` after `CaveBiomes`: batched cobwebs in cave corners,
-  hanging vines near the surface under vegetated columns, a face-only `CaveBiome.LoamEcho` (dirt walls, grass floors, ferns), and
-  ice regions in FrozenEcho. **Hook:** `WorldGen/Caves/`, `ChunkTerrainFill`, `Config/CaveLifeConfig.cs`.
+Nothing.
 
 ## Open
 - [ ] **`CL-3` Abandoned outposts** - P1, L. Hashed 256-block sites: a carved hall on posts and beams, 2-4 hut templates (kind
@@ -27,5 +25,11 @@ content-blocks-items.md ("Rope and timber supports"). Last updated 2026-11-27.
   chain. **Hook:** `GameServerTests`, `BlockSupport.TryChainEnd`.
 
 ## Reference
+- Every new worldgen stage here is Dynamic only: `WorldGenProfileIdentityTests` holds Legacy to a frozen snapshot.
+- Loam is a dressing, not a `CaveBiome`: the echo cover (the top 8-14 blocks under a column) is plain by rule, the enum rides
+  the wire and indexes the chest tiers, and `CellRule` decides lattice cells exactly, so a shallow loam biome would have
+  touched all four for a look that needs none of them.
+- Chunks are 16 wide and a dressing pass reads only its own chunk, so a cave face lying exactly on a chunk plane is missed
+  (stone patches in a loam wall, frost stone in an ice glaze), as with the jungle echo's faces.
 - The player flags byte (`NetPlayerFlags`) is full, so the climb pose of a remote player is derived from the mirrored cells
   instead of a flag; a ninth cosmetic state needs a second byte and a protocol bump.
