@@ -170,7 +170,7 @@ internal sealed class PlayerPasses : IDisposable
 
         var model = HeldItemPose.SpriteMatrix(remote.Model, item, remote.Eye, remote.Yaw, remote.Pitch, 0f, offhand);
         if (DrawItemSprite(item, 0, model, viewProj, light, inHand: true) && item.Bow is { } bow)
-            DrawBowString(remote.Model, bow, model, remote.Eye, remote.Yaw, remote.Pitch, 0f, offhand, viewProj, light);
+            DrawBowString(remote.Model, bow, model, remote.Eye, remote.Yaw, remote.Pitch, 0f, viewProj, light);
         _owner.BindEntityTextures(false);
     }
 
@@ -276,8 +276,8 @@ internal sealed class PlayerPasses : IDisposable
                 camera.Pitch, backOffset, offhand);
             if (!DrawItemSprite(type, frame, model, viewProj, light, inHand: true)) return;
             if (type.Bow is { } bow)
-                DrawBowString(player, bow, model, camera.Position, camera.PlayerYaw, camera.Pitch, backOffset, offhand,
-                    viewProj, light);
+                DrawBowString(player, bow, model, camera.Position, camera.PlayerYaw, camera.Pitch, backOffset, viewProj,
+                    light);
             _owner.BindWorldTextures();
             return;
         }
@@ -316,15 +316,14 @@ internal sealed class PlayerPasses : IDisposable
 
     /// <summary>
     /// Draws a held bow's string (<see cref="BowString"/>) as two lit rods from the limb tips to the nock, which follows
-    /// the other hand's palm by the draw's weight, and while it is drawn the nocked arrow from that nock across the bow
+    /// the right hand's palm (the string hand's) by the draw's weight, and while it is drawn the nocked arrow from that nock across the bow
     /// hand. <paramref name="sprite"/> is the bow's drawn matrix; the pose arguments are the ones it was drawn with.
     /// Leaves the white texture (or the arrow's) on unit 0.
     /// </summary>
     private void DrawBowString(PlayerModel player, BowProfile bow, in Matrix4x4 sprite, Vector3 eye, float yaw,
-        float pitch, float backOffset, bool offhand, in Matrix4x4 viewProj, EntityLightSample light)
+        float pitch, float backOffset, in Matrix4x4 viewProj, EntityLightSample light)
     {
-        var drawHand = offhand ? player.GetHandAnchorMatrix(eye, yaw, backOffset, pitch)
-            : player.GetOffhandAnchorMatrix(eye, yaw, backOffset, pitch);
+        var drawHand = player.GetHandAnchorMatrix(eye, yaw, backOffset, pitch);
         var aim = Vector3Utils.FromYawPitch(yaw, pitch);
         var arrowRest = BowString.ArrowRest(bow, sprite);
         var (top, nock, bottom) = BowString.Points(bow, sprite, drawHand.Translation, player.Bow.DrawWeight());

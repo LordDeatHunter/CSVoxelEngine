@@ -10,7 +10,7 @@ namespace VoxelEngine.Player.Posing;
 /// tests hold it to its rules. The string runs from the upper limb tip to the nock to the lower tip; at rest the nock
 /// sits midway between the tips (a straight string), and while drawn it follows the drawing hand by the draw's weight
 /// (<see cref="BowPose.DrawWeight"/>), so the string pulls back into a V to the jaw and snaps straight on release. The bow itself
-/// is stood up on the aim in the bow hand (<see cref="Held"/>).
+/// is stood up on the aim in the bow hand, the left (<see cref="Held"/>).
 /// </summary>
 public static class BowString
 {
@@ -61,10 +61,10 @@ public static class BowString
             * Matrix4x4.CreateTranslation((from + to) * 0.5f);
     }
 
-    // How far the drawn bow's chord leans its top over, radians, toward the bow hand's own side: an archer cants the
-    // bow away from the face, and before the camera it leans the other way, off the crosshair
+    // How far the drawn bow's chord leans its top over, radians, toward the bow hand's own side (the left): an archer
+    // cants the bow away from the face, and before the camera too it leans to the right, off the crosshair
     private const float ThirdPersonCant = -0.14f;
-    private const float FirstPersonCant = 0.3f;
+    private const float FirstPersonCant = -0.3f;
     // How far the bow is turned about its chord before the camera, radians, so its flat is seen instead of its edge
     private const float FirstPersonTurn = 0.2f;
     // Before the camera the bow also stands tipped forward, radians: its tips curl back toward the eye, and upright
@@ -81,21 +81,22 @@ public static class BowString
     /// <summary>
     /// <paramref name="held"/>, the bow's matrix carried in the hand, raised by <paramref name="weight"/>
     /// (<see cref="BowPose.BodyWeight"/>) into the shooting hold for the unit <paramref name="aim"/>: its grip
-    /// (<see cref="BowProfile.Grip"/>) on the bow hand's fist at <paramref name="fist"/>, its chord upright (canted a
+    /// (<see cref="BowProfile.Grip"/>) on the bow hand's fist at <paramref name="fist"/> (the left hand's, so a bow
+    /// carried in the right is passed over as it comes up), its chord upright (canted a
     /// little) and its limbs bowed out along the aim, so the string faces the archer. <paramref name="firstPerson"/>
     /// turns it to show its flat to the camera, <paramref name="tension"/> (<see cref="BowPose.Tension"/>) bends it
     /// (the tips come together and back) and <paramref name="kick"/> (<see cref="BowPose.Kick"/>) rocks it forward
-    /// about the grip. <paramref name="side"/> is +1 for a bow in the right hand, -1 in the left. A bow sprite is drawn
+    /// about the grip. A bow sprite is drawn
     /// with its limbs to the left of the chord from the bottom tip to the top one (the upper-left for a diagonal bow).
     /// </summary>
-    public static Matrix4x4 Held(in Matrix4x4 held, BowProfile bow, Vector3 fist, Vector3 aim, float side, float weight,
+    public static Matrix4x4 Held(in Matrix4x4 held, BowProfile bow, Vector3 fist, Vector3 aim, float weight,
         float firstPerson, float tension, float kick)
     {
         if (weight <= 0f || !Matrix4x4.Decompose(held, out var scale, out var rest, out _)) return held;
         var (right, up) = ViewAxes(aim);
-        right *= side;
-        var target = Quaternion.Slerp(Facing(bow, aim, right, up, ThirdPersonCant, 0f, kick * KickRadians),
-            Facing(bow, aim, right, up, FirstPersonCant, FirstPersonTurn, kick * KickRadians + FirstPersonRock), MathUtils.Clamp01(firstPerson));
+        var bowSide = -right;
+        var target = Quaternion.Slerp(Facing(bow, aim, bowSide, up, ThirdPersonCant, 0f, kick * KickRadians),
+            Facing(bow, aim, bowSide, up, FirstPersonCant, FirstPersonTurn, kick * KickRadians + FirstPersonRock), MathUtils.Clamp01(firstPerson));
         var shown = MathUtils.Lerp(1f, FirstPersonScale, MathUtils.Clamp01(firstPerson) * MathUtils.Clamp01(weight));
         var posed = Flex(bow, tension) * Matrix4x4.CreateScale(scale * shown)
             * Matrix4x4.CreateFromQuaternion(Quaternion.Slerp(rest, target, MathUtils.Clamp01(weight)));

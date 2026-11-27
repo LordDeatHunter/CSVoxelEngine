@@ -1025,8 +1025,8 @@ public sealed class PlayerModelTests
         return player;
     }
 
-    private static Vector3 LeftHand(PlayerModel player, Vector3 eye) =>
-        Vector3.Transform(new Vector3(0f, player.HandDepth(), 0f), player.GetPartMatrix("ForearmL", eye, -90f, 0f));
+    private static Vector3 Hand(PlayerModel player, string forearm, Vector3 eye) =>
+        Vector3.Transform(new Vector3(0f, player.HandDepth(), 0f), player.GetPartMatrix(forearm, eye, -90f, 0f));
 
     [Fact]
     public void TheBowDrawPullsTheStringHandBackAndTurnsTheShouldersMoreWithTheCharge()
@@ -1036,7 +1036,7 @@ public sealed class PlayerModelTests
         var full = Archer(1f, out _);
 
         // The string hand comes up to the face as the draw rises
-        float ToHead(PlayerModel m) => Vector3.Distance(LeftHand(m, eye),
+        float ToHead(PlayerModel m) => Vector3.Distance(Hand(m, "ForearmR", eye),
             Vector3.Transform(Vector3.Zero, m.GetPartMatrix("Head", eye, -90f, 0f)));
         Assert.True(ToHead(half) < ToHead(rest));
         Assert.True(ToHead(full) < ToHead(half));
@@ -1051,12 +1051,47 @@ public sealed class PlayerModelTests
     public void AtFullDrawTheBowHandIsStraightDownTheAimFromTheStringHand(float pitch)
     {
         var player = Archer(1f, out var eye);
-        var bowHand = Vector3.Transform(new Vector3(0f, player.HandDepth(), 0f), player.GetPartMatrix("ForearmR", eye, -90f, pitch));
-        var stringHand = Vector3.Transform(new Vector3(0f, player.HandDepth(), 0f), player.GetPartMatrix("ForearmL", eye, -90f, pitch));
+        // The left hand holds the bow and the right draws the string
+        var bowHand = Vector3.Transform(new Vector3(0f, player.HandDepth(), 0f), player.GetPartMatrix("ForearmL", eye, -90f, pitch));
+        var stringHand = Vector3.Transform(new Vector3(0f, player.HandDepth(), 0f), player.GetPartMatrix("ForearmR", eye, -90f, pitch));
         var arrow = bowHand - stringHand;
         // The arrow lies along the look, and is drawn a good way back
         Assert.True(arrow.Length() > 0.5f);
         Assert.True(Vector3.Dot(Vector3.Normalize(arrow), Vector3Utils.FromYawPitch(-90f, pitch)) > 0.98f);
+    }
+
+    private static Vector3 FirstPersonFist(PlayerModel player, string forearm, Vector3 eye, float pitch) =>
+        Vector3.Transform(new Vector3(0f, player.HandDepth(), 0f),
+            player.GetPartMatrix(forearm, eye, -90f, pitch, PlayerModel.FirstPersonBodyBack));
+
+    [Fact]
+    public void InFirstPersonBothHandsOfAFullDrawAreInView()
+    {
+        var player = Archer(1f, out var eye);
+        var aim = Vector3Utils.FromYawPitch(-90f, 0f);
+        // Both fists sit ahead of the eye and inside a narrow view about the look, so neither arm is lost off screen
+        foreach (var forearm in new[] { "ForearmL", "ForearmR" })
+        {
+            var fist = FirstPersonFist(player, forearm, eye, 0f) - eye;
+            var ahead = Vector3.Dot(fist, aim);
+            Assert.True(ahead > 0.1f, $"{forearm}'s fist is {ahead} ahead of the eye");
+            Assert.True((fist - aim * ahead).Length() < ahead, $"{forearm}'s fist is outside a 90 degree view");
+        }
+    }
+
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(35f)]
+    [InlineData(-50f)]
+    public void InFirstPersonTheArrowOfAFullDrawRunsAlongTheLookWhereverTheArmsReach(float pitch)
+    {
+        var player = Archer(1f, out var eye);
+        var aim = Vector3Utils.FromYawPitch(-90f, pitch);
+        var bowHand = FirstPersonFist(player, "ForearmL", eye, pitch);
+        var stringHand = FirstPersonFist(player, "ForearmR", eye, pitch);
+        // The bow hand is the far one, and the arrow between them runs along the look
+        Assert.True(Vector3.Dot(bowHand - eye, aim) > Vector3.Dot(stringHand - eye, aim));
+        Assert.True(Vector3.Dot(Vector3.Normalize(bowHand - stringHand), aim) > 0.95f);
     }
 
     [Fact]

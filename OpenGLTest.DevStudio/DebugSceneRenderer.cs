@@ -369,13 +369,14 @@ public sealed class DebugSceneRenderer : IDisposable
             if (type.ThrowAligned)
                 model = HeldItemPose.Aimed(model, hand, player.ThrowAimWeight(offhand: false),
                     Vector3Utils.FromYawPitch(bodyYaw, bodyPitch), editor.ItemHeldScale * editor.Scale, editor.ItemGrip);
-            if (type.Bow is { } bow)
-                model = BowString.Held(model, bow, hand.Translation, Vector3Utils.FromYawPitch(bodyYaw, bodyPitch),
-                    offhand ? -1f : 1f, player.Bow.BodyWeight(), MathUtils.Clamp01(backOffset / PlayerModel.FirstPersonBodyBack),
-                    player.Bow.Tension(), player.Bow.Kick());
+            if (type.Bow is { } bow && player.Bow.BodyWeight() > 0f)
+                model = BowString.Held(model, bow,
+                    HeldItemPose.BowFist(player, hand, eyePos, bodyYaw, bodyPitch, backOffset, offhand),
+                    Vector3Utils.FromYawPitch(bodyYaw, bodyPitch), player.Bow.BodyWeight(),
+                    MathUtils.Clamp01(backOffset / PlayerModel.FirstPersonBodyBack), player.Bow.Tension(), player.Bow.Kick());
             Draw(mesh, model, viewProj);
             if (type.Bow is { } strung)
-                DrawBowString(viewProj, eyePos, bodyYaw, bodyPitch, player, strung, model, offhand, backOffset);
+                DrawBowString(viewProj, eyePos, bodyYaw, bodyPitch, player, strung, model, backOffset);
             return;
         }
 
@@ -389,10 +390,9 @@ public sealed class DebugSceneRenderer : IDisposable
 
     // The held bow's string and, while it is drawn, the nocked arrow, as the game's player pass draws them
     private void DrawBowString(Matrix4x4 viewProj, Vector3 eyePos, float bodyYaw, float bodyPitch, PlayerModel player,
-        BowProfile bow, in Matrix4x4 sprite, bool offhand, float backOffset)
+        BowProfile bow, in Matrix4x4 sprite, float backOffset)
     {
-        var drawHand = offhand ? player.GetHandAnchorMatrix(eyePos, bodyYaw, backOffset, bodyPitch)
-            : player.GetOffhandAnchorMatrix(eyePos, bodyYaw, backOffset, bodyPitch);
+        var drawHand = player.GetHandAnchorMatrix(eyePos, bodyYaw, backOffset, bodyPitch);
         var (top, nock, bottom) = BowString.Points(bow, sprite, drawHand.Translation, player.Bow.DrawWeight());
         var thickness = BowString.Thickness(bow, sprite);
         if (_whiteTex == 0) _whiteTex = TextureLoader.Upload(_gl, [255, 255, 255, 255], 1, 1, srgb: true);

@@ -52,9 +52,9 @@ public sealed class BowStringTests
     {
         var fist = new Vector3(4f, 71f, -3f);
         var aim = Vector3.Normalize(new Vector3(1f, 0.2f, 0.3f));
-        Assert.Equal(Sprite, BowString.Held(Sprite, Bow, fist, aim, 1f, 0f, 0f, 0f, 0f));
+        Assert.Equal(Sprite, BowString.Held(Sprite, Bow, fist, aim, 0f, 0f, 0f, 0f));
 
-        var raised = BowString.Held(Sprite, Bow, fist, aim, 1f, 1f, 0f, 0f, 0f);
+        var raised = BowString.Held(Sprite, Bow, fist, aim, 1f, 0f, 0f, 0f);
         AssertNear(fist, Vector3.Transform(new Vector3(Bow.Grip, 0f), raised));
         var (top, nock, bottom) = BowString.Points(Bow, raised, fist, 0f);
         // The chord stands up, and the string lies behind the grip along the aim
@@ -69,8 +69,8 @@ public sealed class BowStringTests
     {
         var fist = new Vector3(4f, 71f, -3f);
         var aim = Vector3.Normalize(new Vector3(1f, 0.2f, 0.3f));
-        var slack = BowString.Held(Sprite, Bow, fist, aim, 1f, 1f, 0f, 0f, 0f);
-        var bent = BowString.Held(Sprite, Bow, fist, aim, 1f, 1f, 0f, 1f, 0f);
+        var slack = BowString.Held(Sprite, Bow, fist, aim, 1f, 0f, 0f, 0f);
+        var bent = BowString.Held(Sprite, Bow, fist, aim, 1f, 0f, 1f, 0f);
         var grip = new Vector3(Bow.Grip, 0f);
         AssertNear(Vector3.Transform(grip, slack), Vector3.Transform(grip, bent));
 
@@ -85,8 +85,8 @@ public sealed class BowStringTests
     {
         var fist = new Vector3(4f, 71f, -3f);
         var aim = new Vector3(1f, 0f, 0f);
-        var still = BowString.Points(Bow, BowString.Held(Sprite, Bow, fist, aim, 1f, 1f, 0f, 0f, 0f), fist, 0f);
-        var rocked = BowString.Points(Bow, BowString.Held(Sprite, Bow, fist, aim, 1f, 1f, 0f, 0f, 1f), fist, 0f);
+        var still = BowString.Points(Bow, BowString.Held(Sprite, Bow, fist, aim, 1f, 0f, 0f, 0f), fist, 0f);
+        var rocked = BowString.Points(Bow, BowString.Held(Sprite, Bow, fist, aim, 1f, 0f, 0f, 1f), fist, 0f);
         Assert.True(Vector3.Dot(rocked.Top - still.Top, aim) > 0.05f);
         Assert.True(Vector3.Dot(rocked.Bottom - still.Bottom, aim) < -0.05f);
     }
