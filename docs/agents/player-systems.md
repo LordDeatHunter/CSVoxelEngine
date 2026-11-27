@@ -515,10 +515,10 @@ or not; `anyParentDone`, once one parent is done; `anyParentDoneAllShown`, once 
 makes progress, so it can be earned: `allParentsDone`, the default, `anyParentDone` or `always`; `QuestUnlock`, read by
 `QuestLog.IsUnlocked`, so the progress gate, the unlock cascade's held-item check, the preview state and EQUIP all follow
 it, `QuestUnlockTests`; `torches` unlocks on either parent), `readable` (default true; false hides the requirement list until it is complete), `anyOf` (default false; true completes the
-quest once any one requirement is met instead of all) and `requirements`, each `{ "type": obtain|craft|break|place|build|kill|study,
+quest once any one requirement is met instead of all) and `requirements`, each `{ "type": obtain|craft|break|place|build|kill|study|unlock,
 "item"|"block"|"entity"|"aspect": name, "count": n }` (count default 1; a `build` names a multiblock anchor block,
 `mud_brick_kiln`, `alloy_furnace` or `bloomery`, the loader refusing any other block; a `study` names an aspect of
-`assets/data/aspects` and its count is how many different items of it to study in the codex, no more than the aspect has). An obtain or craft requirement may name a `tag` (a
+`assets/data/aspects` and its count is how many different items of it to study in the codex, no more than the aspect has; an `unlock` names an aspect with no count and is met once the aspect is mastered, `Aspect.IsMastered`, compiled as a study of its last stage's threshold flagged `QuestRequirement.Unlock`, so the book reads "Unlock the Ignis aspect" and names no items: the arcana research quests use it). An obtain or craft requirement may name a `tag` (a
 `data/tags` file, optional `label` for its display name) instead of an `item`: any member counts and an obtain sums the held
 counts across them (`copper_tin_casts` for the first-pour quest). The loader refuses, naming the file, a duplicate or blank id, an unknown or repeated parent, a parent cycle, an unknown
 icon, item, block or entity, a count below 1, a bad shape, type or position, and a quest with no requirements
@@ -579,7 +579,8 @@ complete quest), the hex or circle node frames (tinted by state, a check badge w
 a locked preview, `QuestLog.IsPreview`, gets a dark frame, its icon shaded over and a "?", and its details panel shows only
 "Locked" and the parents left to finish, "???" for one not shown yet, with no EQUIP) with the icon inside, the header
 tally, the controls hint and, for the selected quest, the details panel: title, state, wrapped description and one row per
-requirement (`QuestText.Line`, `have/count`, green when met). An open, readable quest shows an EQUIP button at the foot of the
+requirement (`QuestText.Line`, wrapped under itself when too long for the row, `have/count`, green when met; an `unlock`
+row draws no item icon, so it never names an item to study). An open, readable quest shows an EQUIP button at the foot of the
 panel (UNEQUIP when it is the equipped one). **The equipped quest** is `QuestViewData.Equipped` (one id, so one at a time,
 saved with the view in singleplayer, per session on a client; no wire change): `QuestTracker` (GL-free,
 `QuestTrackerTests`) holds the rules, and while playing `QuestBookRenderer.DrawTracker` (in `UiPasses.RenderQuests`, hidden

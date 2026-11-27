@@ -2,7 +2,7 @@
   "title": "Skin and Bone",
   "description": "Deer and boars leave a raw hide behind. It is no use until it is scraped, salted and tanned.",
   "icon": "item/hide",
-  "pos": [-18, 12.5],
+  "pos": [6, -1],
   "requirements": [
     { "type": "obtain", "item": "item/hide", "count": 2 }
   ]

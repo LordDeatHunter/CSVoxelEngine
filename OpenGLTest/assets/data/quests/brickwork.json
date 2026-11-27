@@ -2,7 +2,7 @@
   "title": "Brickwork",
   "description": "Bind mud bricks into blocks: a kiln takes eight.",
   "icon": "mud_bricks",
-  "pos": [-12, 3.5],
+  "pos": [-12, 4],
   "parents": ["mud_bricks"],
   "requirements": [
     { "type": "craft", "item": "mud_bricks", "count": 8 }

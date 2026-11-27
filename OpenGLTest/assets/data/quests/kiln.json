@@ -2,7 +2,7 @@
   "title": "Beehive Kiln",
   "description": "Stack eight mud brick blocks into a 2x2x2 cube and right-click a front face with an empty hand. Feed the hearth fuel and light it with a firestarter.",
   "icon": "mud_brick_kiln",
-  "pos": [-12, 5],
+  "pos": [-11, 6],
   "parents": ["brickwork"],
   "requirements": [
     { "type": "build", "block": "mud_brick_kiln" }

@@ -2,7 +2,7 @@
   "title": "Hot Air",
   "description": "A bellows against one of the bloomery's clay nozzles blows its fire: jump onto it, and the farther you fall the harder it blows.",
   "icon": "bellows",
-  "pos": [-10, 9],
+  "pos": [-9, 9],
   "parents": ["bloomery", "leather"],
   "requirements": [
     { "type": "craft", "item": "bellows" }

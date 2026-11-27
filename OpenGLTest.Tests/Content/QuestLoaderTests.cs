@@ -37,6 +37,8 @@ public class QuestLoaderTests
         { "unknown entity", [Quest("a", null, Kill("not_a_mob"))] },
         { "unknown aspect", [Quest("a", null, Study("not_an_aspect"))] },
         { "more studies than the aspect has items", [Quest("a", null, Study("ignis", 99))] },
+        { "unknown unlock aspect", [Quest("a", null, UnlockAspect("not_an_aspect"))] },
+        { "unlock with a count", [Quest("a", null, UnlockAspect("ignis", 1))] },
         { "zero count", [Quest("a", null, Break("stone", 0))] },
         { "no requirements", [Quest("a", null)] },
         { "bad type", [Quest("a", null, new QuestRequirementDefinition { Type = "dance", Item = "stone" })] },

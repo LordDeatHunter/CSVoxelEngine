@@ -39,6 +39,7 @@ internal sealed class QuestBookRenderer : IDisposable
     private const float PanelPad = 18f;
     private const float RowHeight = 34f;
     private const float RowIcon = 26f;
+    private const float WrapLineHeight = 24f;
     private static readonly Rgba TrackerFill = new(10, 12, 16, 150);
     private const float TrackerWidth = 240f;
     private const float TrackerRow = 26f;
@@ -240,14 +241,20 @@ internal sealed class QuestBookRenderer : IDisposable
             var requirement = quest.Requirements[r];
             var have = log.ProgressOf(quest, r);
             var met = have >= requirement.Count;
-            if (requirement.Entity == null)
+            // An unlock shows no item: naming one would give away what to study
+            if (requirement.Entity == null && !requirement.Unlock)
                 _ui.DrawIdIcon(new Vector2(left + RowIcon * 0.5f, y), RowIcon, requirement.Id, 0f, time);
             var progress = QuestText.Progress(have, requirement.Count);
             var progressWidth = _ui.TextWidth(progress, _ui.CountScale);
-            _ui.DrawTextCenteredY(_ui.FittedText(QuestText.Line(requirement), _ui.CountScale, width - RowIcon - progressWidth - 24f),
-                left + RowIcon + 10f, y, _ui.CountScale, met ? ReadyGreen : Rgba.White);
+            // A line too long for the row wraps under itself instead of being cut off
+            _wrapScratch.Clear();
+            TextWrap.Wrap(QuestText.Line(requirement), width - RowIcon - progressWidth - 24f,
+                line => _ui.MeasureTextWidth(line.ToString(), _ui.CountScale), _wrapScratch);
+            for (var l = 0; l < _wrapScratch.Count; l++)
+                _ui.DrawTextCenteredY(_wrapScratch[l], left + RowIcon + 10f, y + l * WrapLineHeight, _ui.CountScale,
+                    met ? ReadyGreen : Rgba.White);
             _ui.DrawTextCenteredY(progress, panel.Right - PanelPad - progressWidth, y, _ui.CountScale, met ? ReadyGreen : TextDim);
-            y += RowHeight;
+            y += RowHeight + Math.Max(0, _wrapScratch.Count - 1) * WrapLineHeight;
         }
         DrawEquipButton(quest, log, camera, canvas);
     }
@@ -322,7 +329,7 @@ internal sealed class QuestBookRenderer : IDisposable
         foreach (var line in _wrapScratch)
         {
             _ui.DrawTextCenteredY(line, left, y + 9f, scale, color);
-            y += 24f;
+            y += WrapLineHeight;
         }
         return y;
     }

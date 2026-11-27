@@ -1,10 +1,10 @@
 {
   "title": "Herba",
-  "description": "Study two things that grow to learn the rune of nature.",
+  "description": "Life pushes up through every crack. Bring the codex what grows and it teaches the rune of nature.",
   "icon": "item/acorn",
-  "pos": [6.5, 3.5],
+  "pos": [14, 8],
   "parents": ["arcana_first_study"],
   "requirements": [
-    { "type": "study", "aspect": "herba", "count": 2 }
+    { "type": "unlock", "aspect": "herba" }
   ]
 }

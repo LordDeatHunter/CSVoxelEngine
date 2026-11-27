@@ -2,7 +2,7 @@
   "title": "Iron Will",
   "description": "Crush hematite in the quern, load it into the lit bloomery and keep the fire hot with the bellows until an iron bloom comes out.",
   "icon": "item/bloom",
-  "pos": [-8, 9],
+  "pos": [-7, 9],
   "parents": ["bellows"],
   "requirements": [
     { "type": "obtain", "item": "item/bloom" }

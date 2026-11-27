@@ -2,7 +2,7 @@
   "title": "Carbon and Iron",
   "description": "Pack iron blooms and coke into the lit smeltery, set a bellows at one of its tuyeres and keep the heat up: each pair becomes a steel bloom.",
   "icon": "item/steel_bloom",
-  "pos": [-8, 10.5],
+  "pos": [-7, 10.5],
   "parents": ["iron", "alloy_furnace"],
   "requirements": [
     { "type": "obtain", "item": "item/steel_bloom" }

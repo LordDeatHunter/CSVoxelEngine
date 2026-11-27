@@ -2,7 +2,7 @@
   "title": "First Reading",
   "description": "Open the codex and feed it something it can study. Anything that carries an aspect will do.",
   "icon": "item/crow_feather",
-  "pos": [8, 2],
+  "pos": [15.5, 6.5],
   "parents": ["arcana_codex"],
   "anyOf": true,
   "requirements": [

@@ -2,7 +2,7 @@
   "title": "The Workbench",
   "description": "Craft a spell table. With a staff in hand, drag your runes onto its circle and bind them.",
   "icon": "block/spell_table",
-  "pos": [11.5, 2],
+  "pos": [19, 6.5],
   "parents": ["arcana_staff"],
   "requirements": [
     { "type": "craft", "item": "block/spell_table" }

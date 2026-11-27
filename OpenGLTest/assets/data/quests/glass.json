@@ -2,7 +2,7 @@
   "title": "Clear as Glass",
   "description": "Bake a raw casting basin on a campfire, melt sand in the kiln's crucible and pour it into the basin: a block of glass.",
   "icon": "glass",
-  "pos": [-9.5, 5.5],
+  "pos": [-9, 6],
   "parents": ["kiln"],
   "requirements": [
     { "type": "obtain", "item": "casting_basin" },

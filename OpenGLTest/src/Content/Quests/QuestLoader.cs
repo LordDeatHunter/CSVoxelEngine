@@ -184,7 +184,11 @@ internal static class QuestLoader
         if (count < 1)
             throw new InvalidOperationException($"Quest '{quest}' in '{path}' has a requirement count {count}; expected at least 1.");
 
-        var kind = definition.Type?.ToLowerInvariant() switch
+        var typeName = definition.Type?.ToLowerInvariant();
+        if (typeName == "unlock")
+            return CompileUnlockRequirement(definition, quest, path);
+
+        var kind = typeName switch
         {
             "obtain" => QuestRequirementKind.Obtain,
             "craft" => QuestRequirementKind.Craft,
@@ -194,7 +198,7 @@ internal static class QuestLoader
             "kill" => QuestRequirementKind.Kill,
             "study" => QuestRequirementKind.Study,
             _ => throw new InvalidOperationException(
-                $"Quest '{quest}' in '{path}' has requirement type '{definition.Type}'; expected obtain, craft, break, place, build, kill or study.")
+                $"Quest '{quest}' in '{path}' has requirement type '{definition.Type}'; expected obtain, craft, break, place, build, kill, study or unlock.")
         };
 
         switch (kind)
@@ -204,8 +208,7 @@ internal static class QuestLoader
                     throw new InvalidOperationException($"Quest '{quest}' in '{path}' names entity '{definition.Entity}', which is not a registered entity.");
                 return new QuestRequirement(kind, 0, entity.Name, count, entity.DisplayName);
             case QuestRequirementKind.Study:
-                if (definition.Aspect == null || AspectRegistry.TryGet(definition.Aspect) is not { } aspect)
-                    throw new InvalidOperationException($"Quest '{quest}' in '{path}' names aspect '{definition.Aspect}', which is not a registered aspect.");
+                var aspect = RequireAspect(definition, quest, path);
                 if (count > aspect.Items.Count)
                     throw new InvalidOperationException(
                         $"Quest '{quest}' in '{path}' asks for {count} studies of '{aspect.Name}', which has only {aspect.Items.Count} items.");
@@ -228,6 +231,22 @@ internal static class QuestLoader
                 return new QuestRequirement(kind, item, null, count, type.Name);
         }
     }
+
+    // An unlock is a study of the aspect's mastery threshold (Aspect.IsMastered), so it tracks progress like one
+    private static QuestRequirement CompileUnlockRequirement(QuestRequirementDefinition definition, string quest, string path)
+    {
+        if (definition.Count != null)
+            throw new InvalidOperationException(
+                $"Quest '{quest}' in '{path}' gives an unlock requirement a count; an unlock is met once the aspect is mastered.");
+        var aspect = RequireAspect(definition, quest, path);
+        return new QuestRequirement(QuestRequirementKind.Study, aspect.Items[0].Id, null, aspect.Stages[^1].Studies,
+            aspect.DisplayName, aspect.Items.Select(item => item.Id).ToHashSet(), Unlock: true);
+    }
+
+    private static Aspect RequireAspect(QuestRequirementDefinition definition, string quest, string path) =>
+        definition.Aspect != null && AspectRegistry.TryGet(definition.Aspect) is { } aspect
+            ? aspect
+            : throw new InvalidOperationException($"Quest '{quest}' in '{path}' names aspect '{definition.Aspect}', which is not a registered aspect.");
 
     private static QuestRequirement CompileTagRequirement(QuestRequirementDefinition definition,
         QuestRequirementKind kind, int count, string quest, string path)

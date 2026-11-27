@@ -2,7 +2,7 @@
   "title": "Salt of the Earth",
   "description": "Rock salt crusts the deep sea floor and bare rock where no soil grows. Mine it with any pickaxe.",
   "icon": "item/salt",
-  "pos": [-14, 14],
+  "pos": [-2, 14],
   "parents": ["fleshing_beam"],
   "requirements": [
     { "type": "obtain", "item": "item/salt", "count": 2 }

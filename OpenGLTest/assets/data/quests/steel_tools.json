@@ -2,7 +2,7 @@
   "title": "Nerves of Steel",
   "description": "Haft the quenched heads into a steel pickaxe and a steel sword.",
   "icon": "item/steel_sword",
-  "pos": [-4, 10.5],
+  "pos": [-3, 10.5],
   "parents": ["quench"],
   "requirements": [
     { "type": "craft", "item": "item/steel_pickaxe" },

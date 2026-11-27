@@ -2,7 +2,7 @@
   "title": "The Book That Learns",
   "description": "Bind leather covers, cotton pages and a crow's quill into a Codex Arcana.",
   "icon": "item/codex_arcana",
-  "pos": [8, 0.5],
+  "pos": [15.5, 5],
   "requirements": [
     { "type": "craft", "item": "item/codex_arcana" }
   ]

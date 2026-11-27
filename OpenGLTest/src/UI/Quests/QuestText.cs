@@ -23,9 +23,10 @@ internal static class QuestText
     public static string Tally(int complete, int total) => $"{complete} / {total} complete";
 
     /// <summary>The requirement's line, "Obtain 4 Oak Log", "Kill a Slime", "Study Ignis" (how many different
-    /// things of the aspect is the progress beside it).</summary>
+    /// things of the aspect is the progress beside it), "Unlock the Ignis aspect".</summary>
     public static string Line(QuestRequirement requirement)
     {
+        if (requirement.Unlock) return $"Unlock the {requirement.TargetName} aspect";
         if (requirement.Kind == QuestRequirementKind.Study) return $"Study {requirement.TargetName}";
         var verb = requirement.Kind switch
         {

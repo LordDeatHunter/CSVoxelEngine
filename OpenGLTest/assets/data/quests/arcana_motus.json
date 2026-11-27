@@ -1,10 +1,10 @@
 {
   "title": "Motus",
-  "description": "Study four things that fly or strike: the bolt, a longer reach, the orb and the beam.",
+  "description": "Some things are made to fly or strike. Hunt them down to learn the bolt, a longer reach, the orb and the beam.",
   "icon": "item/dragonfly_wing",
-  "pos": [8, 3.5],
+  "pos": [15.5, 8],
   "parents": ["arcana_first_study"],
   "requirements": [
-    { "type": "study", "aspect": "motus", "count": 4 }
+    { "type": "unlock", "aspect": "motus" }
   ]
 }

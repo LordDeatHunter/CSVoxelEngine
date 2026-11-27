@@ -2,7 +2,7 @@
   "title": "Bronze Age",
   "description": "Melt three parts copper to one part tin in the smeltery, let it alloy, and pour bronze ingots through the faucet.",
   "icon": "item/bronze_ingot",
-  "pos": [-6, 7.5],
+  "pos": [-5, 7.5],
   "parents": ["faucet", "copper_tools"],
   "requirements": [
     { "type": "obtain", "item": "item/bronze_ingot", "count": 2 }

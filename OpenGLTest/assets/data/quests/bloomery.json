@@ -2,7 +2,7 @@
   "title": "Bloomery",
   "description": "Stack eight bloomery bricks (fire bricks and cobblestone) into a 2x2x2 cube and press it with an empty hand. It burns coke only.",
   "icon": "bloomery",
-  "pos": [-12, 9],
+  "pos": [-11, 9],
   "parents": ["fire_bricks", "coke"],
   "requirements": [
     { "type": "build", "block": "bloomery" }

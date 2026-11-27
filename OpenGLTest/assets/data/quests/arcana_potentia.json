@@ -1,10 +1,10 @@
 {
   "title": "Potentia",
-  "description": "Study three things that break or pierce: more power, a burst on hit, a wider reach.",
+  "description": "Raw force hides in what breaks or pierces: more power, a burst on hit, a wider reach.",
   "icon": "block/crystal_block",
-  "pos": [11, 3.5],
+  "pos": [18.5, 8],
   "parents": ["arcana_first_study"],
   "requirements": [
-    { "type": "study", "aspect": "potentia", "count": 3 }
+    { "type": "unlock", "aspect": "potentia" }
   ]
 }

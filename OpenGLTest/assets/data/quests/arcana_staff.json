@@ -2,7 +2,7 @@
   "title": "A Channel",
   "description": "Craft a wooden staff to hold your spells.",
   "icon": "item/wooden_staff",
-  "pos": [10, 2],
+  "pos": [17.5, 6.5],
   "parents": ["arcana_first_study"],
   "requirements": [
     { "type": "craft", "item": "item/wooden_staff" }

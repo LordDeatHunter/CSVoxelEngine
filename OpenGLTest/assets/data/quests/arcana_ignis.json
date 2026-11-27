@@ -1,10 +1,10 @@
 {
   "title": "Ignis",
-  "description": "Study two things that burn or glow to learn the rune of fire.",
+  "description": "Fire sleeps in what burns and glows. Feed the codex until it gives up the rune of fire.",
   "icon": "item/ember_shard",
-  "pos": [3.5, 3.5],
+  "pos": [11, 8],
   "parents": ["arcana_first_study"],
   "requirements": [
-    { "type": "study", "aspect": "ignis", "count": 2 }
+    { "type": "unlock", "aspect": "ignis" }
   ]
 }

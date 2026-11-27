@@ -2,7 +2,7 @@
   "title": "Leather Clad",
   "description": "Cut a leather tunic and a leather cap on the table.",
   "icon": "item/leather_tunic",
-  "pos": [-6, 12.5],
+  "pos": [-14, 13],
   "parents": ["leather_table"],
   "requirements": [
     { "type": "craft", "item": "item/leather_tunic" },

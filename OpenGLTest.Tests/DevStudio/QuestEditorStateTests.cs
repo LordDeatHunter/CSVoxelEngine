@@ -225,8 +225,8 @@ public sealed class QuestEditorStateTests : IDisposable
                 .Count(f => f != null);
             Assert.Equal(1, set);
             Assert.Equal(requirement.Type == "kill", requirement.Entity != null);
-            Assert.Equal(requirement.Type == "study", requirement.Aspect != null);
-            Assert.Equal(requirement.Type is "break" or "place", requirement.Block != null);
+            Assert.Equal(requirement.Type is "study" or "unlock", requirement.Aspect != null);
+            Assert.Equal(requirement.Type is "break" or "place" or "build", requirement.Block != null);
         }
 
         editor.SetRequirementTarget("root", 0, QuestEditorState.TagPrefix + "logs");

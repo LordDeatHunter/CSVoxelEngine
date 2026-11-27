@@ -1,10 +1,10 @@
 {
   "title": "Gelum",
-  "description": "Study two things that chill or preserve to learn the rune of frost.",
+  "description": "Cold keeps what it touches. Seek out what chills or preserves until the codex teaches the rune of frost.",
   "icon": "block/ice",
-  "pos": [5, 3.5],
+  "pos": [12.5, 8],
   "parents": ["arcana_first_study"],
   "requirements": [
-    { "type": "study", "aspect": "gelum", "count": 2 }
+    { "type": "unlock", "aspect": "gelum" }
   ]
 }

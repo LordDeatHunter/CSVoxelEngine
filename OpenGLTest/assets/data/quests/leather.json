@@ -2,7 +2,7 @@
   "title": "Tanned",
   "description": "Put bark and salted hides into the filled vat and wait: each hide comes out as leather. An empty hand collects it.",
   "icon": "item/leather",
-  "pos": [-10, 12.5],
+  "pos": [-9, 13],
   "parents": ["salted_hide", "tanning_vat"],
   "requirements": [
     { "type": "obtain", "item": "item/leather", "count": 4 }

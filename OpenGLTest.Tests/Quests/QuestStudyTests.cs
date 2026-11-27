@@ -112,6 +112,35 @@ public class QuestStudyTests
     }
 
     [Fact]
+    public void AnUnlockCompletesExactlyWhenTheAspectIsMastered()
+    {
+        // The aspect with the most stages, so mastery is more than its first rune
+        var aspect = AspectRegistry.All.OrderByDescending(a => a.Stages.Count).First();
+        var book = Book(Quest("master", null, UnlockAspect(aspect.Name)));
+        var log = new QuestLog(book);
+        var inventory = Bound(log);
+        var quest = book.Of("master");
+
+        foreach (var item in aspect.Items.Select(i => i.Id))
+        {
+            Feed(inventory, item);
+            Assert.Equal(aspect.IsMastered(inventory.StudiedItems), log.IsComplete(quest));
+            if (log.IsComplete(quest)) break;
+        }
+        Assert.True(log.IsComplete(quest));
+    }
+
+    [Fact]
+    public void AnUnlockLineNamesTheAspectAndNoItemCount()
+    {
+        var book = Book(Quest("fire", null, UnlockAspect("ignis")));
+        var line = QuestText.Line(book.Of("fire").Requirements[0]);
+
+        Assert.Contains(Ignis.DisplayName, line);
+        Assert.DoesNotContain(line, char.IsDigit);
+    }
+
+    [Fact]
     public void TheShippedArcanaBranchIsEarnedByStudyAndCraftAlone()
     {
         TestContent.EnsureLoaded();
