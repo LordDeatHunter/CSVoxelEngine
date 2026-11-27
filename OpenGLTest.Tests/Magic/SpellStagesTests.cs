@@ -268,7 +268,7 @@ public sealed class SpellStagesTests : IDisposable
     }
 
     [Fact]
-    public void ABeamAndAChainAreAnnouncedAsLines()
+    public void ABeamIsAnnouncedAsALaserGlowingByItsElementAndAChainJumpAsALine()
     {
         var design = Design(["element/fire", "shape/beam", "trigger/arc"]);
         var struck = Spawn(9.5f, 4.5f);
@@ -277,11 +277,12 @@ public sealed class SpellStagesTests : IDisposable
 
         CastAt(struck.Position, design);
 
-        var lines = Shown(SpellFxKind.Line);
-        Assert.Equal(2, lines.Length);
-        Assert.Equal(caster, lines[0].ExceptPlayerId);
-        Assert.Equal(0, lines[1].ExceptPlayerId);
-        Assert.Equal(other.Position, lines[1].To);
+        var beam = Assert.Single(Shown(SpellFxKind.Beam));
+        Assert.Equal(caster, beam.ExceptPlayerId);
+        Assert.Equal(SpellPartRegistry.Require(SpellPartKind.Element, "fire").Glow, beam.Size);
+        var line = Assert.Single(Shown(SpellFxKind.Line));
+        Assert.Equal(0, line.ExceptPlayerId);
+        Assert.Equal(other.Position, line.To);
         Assert.Empty(Shown(SpellFxKind.Bolt));
     }
 

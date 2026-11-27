@@ -16,5 +16,8 @@ public enum SpellFxKind : byte
     Impact,
 
     /// <summary>A cast leaving a staff: the burst at the staff and the cast sound, or the fizzle's when the size is 1.</summary>
-    Cast
+    Cast,
+
+    /// <summary>A beam: a laser from the staff to where it lands, its size the element's glow (0..1).</summary>
+    Beam
 }

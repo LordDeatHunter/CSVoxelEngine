@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Graphics;
+using VoxelEngine.Magic.Beams;
 using VoxelEngine.Particles;
 using VoxelEngine.Particles.Footprints;
 using VoxelEngine.Player;
@@ -135,5 +136,14 @@ internal sealed class BillboardPasses
         for (var i = 0; i < trails.Count; i++)
             _owner.SliceTrails.Render(trails[i], now, viewProj, camera.RenderEye, Lighting.FogNear, Lighting.FogFar);
         // The slice trail renderer binds no texture unit, so the unit cache stays valid.
+    }
+
+    /// <summary>Draws the spell beams' lasers (<see cref="SpellBeamRenderer"/>), faded out with the fog like the trails;
+    /// it binds no texture unit either.</summary>
+    internal void RenderSpellBeams(Camera camera, IReadOnlyList<SpellBeam> beams, double now)
+    {
+        if (camera == null || beams.Count == 0 || _owner.SpellBeams == null) return;
+        _owner.SpellBeams.Render(beams, camera.GetViewProjection(), camera.RenderEye, (float)now, Lighting.FogNear,
+            Lighting.FogFar);
     }
 }

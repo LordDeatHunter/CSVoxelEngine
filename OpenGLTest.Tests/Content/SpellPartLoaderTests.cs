@@ -119,6 +119,8 @@ public class SpellPartLoaderTests
     [InlineData("element", """{ "costShare": 0.1, "complexity": 1, "tags": ["basic"], "effect": " " }""")]
     [InlineData("modifier", """{ "costShare": 0.1, "complexity": 1, "tags": ["basic"], "effect": "known" }""")]
     [InlineData("shape", """{ "costShare": 0.1, "complexity": 1, "tags": ["basic"], "effect": "known" }""")]
+    [InlineData("shape", """{ "costShare": 0.1, "complexity": 1, "tags": ["basic"], "glow": 0.5 }""")]
+    [InlineData("element", """{ "costShare": 0.1, "complexity": 1, "tags": ["basic"], "glow": 1.5 }""")]
     public void InvalidPartNamesItsFile(string kindFolder, string json) => InTempDir(dir =>
     {
         var path = WritePart(dir, kindFolder, "bad", json);

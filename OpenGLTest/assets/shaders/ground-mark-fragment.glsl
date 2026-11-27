@@ -1,5 +1,6 @@
 #version 460 core
-// A boss's ground telegraph, alpha-blended over the ground: a faint wash over the whole mark, a solid fill growing from
+// A boss's ground telegraph (vertices from world-ribbon-vertex.glsl: x along the mark from its origin, y across, 0.5
+// throughout a whole disc or ring), alpha-blended over the ground: a faint wash over the whole mark, a solid fill growing from
 // the mark's origin to its far edge as the wind-up runs out (fTint.a, GroundMark.Fill01), a bright leading edge on that
 // fill and a rim round the outside, all pulsing gently so the eye catches it. fTint.rgb is the sRGB tint.
 in vec2 fUv;

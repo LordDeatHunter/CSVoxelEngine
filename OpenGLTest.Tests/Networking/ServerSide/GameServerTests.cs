@@ -2244,7 +2244,7 @@ public sealed class GameServerTests : IDisposable
         var arena = PrepareArena(mage.Server!.Value.Spawn);
         var player = PlayerOf(mage);
         StaffFixture.Hold(player.Inventory, "wooden_staff", out var staff, out var stack);
-        // A beam with a burst: the line and landing are the caster's own prediction, the burst is everyone's
+        // A beam with a burst: the laser and landing are the caster's own prediction, the burst is everyone's
         StaffFixture.Bind(staff, stack, 0,
         [
             SpellPartRegistry.Require(SpellPartKind.Element, "fire"),
@@ -2259,7 +2259,7 @@ public sealed class GameServerTests : IDisposable
         DrainAll();
 
         var seen = InboxOf(watcher).SpellFx;
-        Assert.Contains(seen, fx => fx.Kind == SpellFxKind.Line);
+        Assert.Contains(seen, fx => fx.Kind == SpellFxKind.Beam);
         Assert.Contains(seen, fx => fx.Kind == SpellFxKind.Impact);
         Assert.Contains(seen, fx => fx.Kind == SpellFxKind.Ring);
         // The others see the burst at the staff in the element's color; the caster drew its own
@@ -2268,7 +2268,7 @@ public sealed class GameServerTests : IDisposable
         var fire = SpellSparks.ColorOf(SpellPartRegistry.Require(SpellPartKind.Element, "fire"));
         Assert.True(Vector3.Distance(fire, cast.ColorSrgb) < 0.01f, $"cast burst {cast.ColorSrgb}, fire {fire}");
         var own = InboxOf(mage).SpellFx;
-        Assert.DoesNotContain(own, fx => fx.Kind is SpellFxKind.Line or SpellFxKind.Impact or SpellFxKind.Cast);
+        Assert.DoesNotContain(own, fx => fx.Kind is SpellFxKind.Beam or SpellFxKind.Impact or SpellFxKind.Cast);
         Assert.Contains(own, fx => fx.Kind == SpellFxKind.Ring);
     }
 

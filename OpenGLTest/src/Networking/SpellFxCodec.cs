@@ -44,7 +44,7 @@ public static class SpellFxCodec
         for (var i = 0; i < count; i++)
         {
             var kind = reader.ReadByte();
-            if (kind > (byte)SpellFxKind.Cast)
+            if (kind > (byte)SpellFxKind.Beam)
                 throw new InvalidDataException($"spell effect of unknown kind {kind}");
             var from = reader.ReadVector3();
             var to = reader.ReadVector3();
@@ -59,7 +59,7 @@ public static class SpellFxCodec
 
     /// <summary>
     /// The effects of <paramref name="queued"/> one player at <paramref name="viewer"/> (server id
-    /// <paramref name="playerId"/>) should see: not excepted for that player, and starting (or, for a line,
+    /// <paramref name="playerId"/>) should see: not excepted for that player, and starting (or, for a line or a beam,
     /// ending) within <see cref="NetworkConfig.NetSpellFxRangeBlocks"/>.
     /// </summary>
     public static void SelectFor(IReadOnlyList<SpellFx> queued, int playerId, Vector3 viewer, List<SpellFx> into)
@@ -70,7 +70,7 @@ public static class SpellFxCodec
         {
             if (fx.ExceptPlayerId != 0 && fx.ExceptPlayerId == playerId) continue;
             var near = Vector3.DistanceSquared(viewer, fx.From) < reach
-                       || (fx.Kind == SpellFxKind.Line && Vector3.DistanceSquared(viewer, fx.To) < reach);
+                       || (fx.Kind is SpellFxKind.Line or SpellFxKind.Beam && Vector3.DistanceSquared(viewer, fx.To) < reach);
             if (near) into.Add(fx);
         }
     }

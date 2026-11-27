@@ -187,7 +187,10 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       SpellBoltPreview.cs      # GL-free: cosmetic bolts, a casting client's own prediction or the ones a server
                                #   announced (SpellProjectile's flight and stop test, sparks only; never strikes, applies
                                #   or writes anything)
-      SpellFx.cs, SpellFxKind.cs # one thing a spell shows as plain data: Bolt / Line / Ring / Impact, its color, and
+      Beams/                   # a beam's laser: SpellBeams (GL-free: the lasers on screen, a held channel continuing
+                               #   one, the hold-then-fade alpha, the hand point), SpellBeamRibbon (GL-free: its camera-facing
+                               #   quad), SpellBeamRenderer (draws them additively, each blooming by its element's glow)
+      SpellFx.cs, SpellFxKind.cs # one thing a spell shows as plain data: Bolt / Line / Ring / Impact / Cast / Beam, its color, and
                                #   the player whose own client already predicted it
       WorldSpellFx.cs          # where a world's spell visuals go: played at once, or queued for a server's broadcast
       SpellCast.cs             # what the effect hook receives: caster, staff, slot, design, stats, eye and aim

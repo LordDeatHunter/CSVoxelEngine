@@ -1445,6 +1445,7 @@ public class World
         Spells?.Update((float)deltaTime);
         Ambient.UpdateSplashes((float)deltaTime);
         Ambient.UpdateProjectileTrails((float)deltaTime);
+        Feedback?.Update((float)deltaTime);
         // Remote player poses ease toward the last broadcast and drive their own walk cycles.
         for (var i = 0; i < _remotePlayers.Count; i++)
             _remotePlayers[i].Update(deltaTime);

@@ -1,0 +1,49 @@
+{
+  // Spell beams' lasers (Magic/Beams): run with VOXEL_SCRIPT=visual-examples/spell-beams.json VOXEL_TIME=147 from
+  // OpenGLTest/. Shots land in visual/spell-beams/. spells.json's clearing: a fire, a frost and a nature beam held for a
+  // few channel ticks each (four casts a tick apart), filmed while the laser holds: fire and frost bloom by their
+  // element's glow, nature draws a plain beam. A last shot films a fire beam from the side, the way others see it.
+  "steps": [
+    { "op": "teleport", "pos": [-43.5, 13.5, 60.5], "yaw": -90, "pitch": -12 },
+    { "op": "fly" },
+    { "op": "wait", "seconds": 5 },
+    { "op": "look", "yaw": -100, "pitch": -14 },
+    { "op": "cast", "parts": ["element/fire", "shape/beam"] },
+    { "op": "wait", "seconds": 0.18 },
+    { "op": "cast", "parts": ["element/fire", "shape/beam"] },
+    { "op": "wait", "seconds": 0.18 },
+    { "op": "cast", "parts": ["element/fire", "shape/beam"] },
+    { "op": "wait", "seconds": 0.18 },
+    { "op": "cast", "parts": ["element/fire", "shape/beam"] },
+    { "op": "wait", "seconds": 0.18 },
+    { "op": "screenshot", "name": "fire", "hideHud": true },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "look", "yaw": -80, "pitch": -14 },
+    { "op": "cast", "parts": ["element/frost", "shape/beam"] },
+    { "op": "wait", "seconds": 0.18 },
+    { "op": "cast", "parts": ["element/frost", "shape/beam"] },
+    { "op": "wait", "seconds": 0.18 },
+    { "op": "cast", "parts": ["element/frost", "shape/beam"] },
+    { "op": "wait", "seconds": 0.18 },
+    { "op": "cast", "parts": ["element/frost", "shape/beam"] },
+    { "op": "wait", "seconds": 0.18 },
+    { "op": "screenshot", "name": "frost", "hideHud": true },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "look", "yaw": -90, "pitch": -14 },
+    { "op": "cast", "parts": ["element/nature", "shape/beam"] },
+    { "op": "wait", "seconds": 0.18 },
+    { "op": "cast", "parts": ["element/nature", "shape/beam"] },
+    { "op": "wait", "seconds": 0.18 },
+    { "op": "cast", "parts": ["element/nature", "shape/beam"] },
+    { "op": "wait", "seconds": 0.18 },
+    { "op": "cast", "parts": ["element/nature", "shape/beam"] },
+    { "op": "wait", "seconds": 0.18 },
+    { "op": "screenshot", "name": "nature", "hideHud": true },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "teleport", "pos": [-43.5, 13.5, 60.5], "yaw": -90, "pitch": -14 },
+    { "op": "cast", "parts": ["element/fire", "shape/beam"] },
+    { "op": "teleport", "pos": [-37.5, 13.0, 56.5], "yaw": 180, "pitch": -8 },
+    { "op": "wait", "seconds": 0.05 },
+    { "op": "screenshot", "name": "fire_side", "hideHud": true }
+  ]
+}

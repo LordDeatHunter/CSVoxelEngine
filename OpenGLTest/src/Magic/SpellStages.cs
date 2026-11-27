@@ -69,7 +69,7 @@ internal sealed class SpellStages
             case SpellDelivery.Beam:
                 var beam = NewBolt(run, stage, element, stats, origin, direction, ignore);
                 var flight = beam.Resolve(_chunks, _world.Mobs);
-                _show(SpellFx.Line(beam.Origin, beam.Position, beam.SparkColor, Predicted(run, stage)));
+                _show(SpellFx.Beam(beam.Origin, beam.Position, beam.SparkColor, element.Glow, Predicted(run, stage)));
                 Land(beam, flight);
                 break;
             default:

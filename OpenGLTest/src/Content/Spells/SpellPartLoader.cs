@@ -142,7 +142,19 @@ internal static class SpellPartLoader
             OnHit = onHit,
             Channeled = CheckChannel(kind, definition.Channel, path),
             Targets = CheckTargets(definition.Targets, onHit == SpellOnHit.Chain, path),
+            Glow = CheckGlow(kind, definition.Glow, path),
         };
+    }
+
+    /// <summary>An element's beam glow: 0..1, 0 when left out; refused on any other part.</summary>
+    private static float CheckGlow(SpellPartKind kind, float? glow, string path)
+    {
+        if (glow is not { } value) return 0f;
+        if (kind != SpellPartKind.Element)
+            throw new InvalidOperationException($"Spell part '{path}' sets glow, which only an element may carry.");
+        if (!float.IsFinite(value) || value < 0f || value > 1f)
+            throw new InvalidOperationException($"Spell part '{path}' has glow {value}; expected 0..1.");
+        return value;
     }
 
     /// <summary>A part's tags: at least one non-blank, distinct tag, except on a reagent, which must carry none.</summary>

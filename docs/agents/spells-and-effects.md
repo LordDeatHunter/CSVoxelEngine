@@ -34,6 +34,7 @@ naming it, and every part error names its file. `SpellPartLoader` (`Content/Spel
 | `targets` | none | a `chain` trigger only, required, 1 or more: how many other mobs the hit jumps to |
 | `effect` | none | element only: the status effect the element applies on hit (`SpellPart.Effect`, read by `SpellEffects`), the name of a loaded `assets/data/effects` file; an unknown or blank name, or an `effect` on any other kind, is refused naming the file. `fire` -> `burning`, `frost` -> `frostburn`, `nature` none |
 | `impact` | none | element only: the list of things the element does to the cell it lands on (`SpellPart.Impact`, a `SpellImpact` flag set): `ignite` burns `flammable` blocks to air, `freeze` sets fluid sources at or below the impact to their `freezesTo`, `thaw` melts `meltsTo` blocks to a source (these three within `SpellConfig.ImpactReachBlocks` and, for a self cast, around the caster's feet), `prime` primes a dry primable block (TNT), `light` lights a fueled kiln or a full, unlit branch-pile campfire, `grow` grows the aimed tree or plants `plant`. An unknown or repeated name, or an `impact` on any other kind, is refused naming the file. `fire` ignite, thaw, prime, light; `frost` freeze; `nature` grow |
+| `glow` | 0 | element only, 0..1: how much its beam's laser blooms (`SpellPart.Glow`, the share of the laser written to the glow buffer). `fire` 1, `frost` 0.6, `nature` none (a plain laser); out of range, or a `glow` on any other kind, is refused naming the file |
 | `plant` | none | element only, and only with `grow`: the tree species (a `data/trees` file name) a `grow` impact plants where it lands on ground holding no tree; an unknown or blank species is refused. `nature` -> `oak` |
 | `delivery` | `projectile` | shape only: how the shape delivers its element (`SpellPart.Delivery`), `projectile` (a straight bolt, `SpellProjectile`), `beam` (the same bolt flown to its end at once), `aura` (every mob within the shape's `radius`) or `self` (the caster); anything else, or a `delivery` on another kind, is refused naming the file |
 
@@ -105,13 +106,18 @@ element's effect; `payload` delivers the next stage from the landing, lifted `Pa
 face it hit, aimed at the nearest other mob within `PayloadSeekBlocks` (else onward, reflected off a
 cell), and its bolt passes through the mob it was cast from (`SpellProjectile.Ignore`). Each mob hit
 draws on the run's budget (`SpellConfig.MaxHitsPerCast`) and stages only go deeper, so no design runs
-away. A non-server world shows a bolt as sparks of its effect's tint, a beam and a chain jump as a spark
-line and an aura and a burst as a spark ring (`SpellSparks`). Known gaps: bolts are not saved, and a
+away. A non-server world shows a bolt as sparks of its effect's tint, a chain jump as a spark line and an aura and
+a burst as a spark ring (`SpellSparks`), and a beam as a laser (`Magic/Beams`): `SpellFeedback.Beams` (`SpellBeams`)
+keeps one from the staff in the caster's hand (`SpellBeams.HandPoint`, off the view axis so the caster sees it run out) to
+the landing, held for `SpellConfig.BeamHoldSeconds` and then faded, a held channel's next delivery from the same eye
+continuing it; `SpellBeamRenderer` draws it additively with the slice trails (`spell-beam-fragment.glsl` over the
+shared `world-ribbon-vertex.glsl`: a white-hot core, a rippling colored body), writing the element's `glow` share of it to
+the bloom's glow buffer. `visual-examples/spell-beams.json` (`VOXEL_TIME=147`) films a fire, a frost and a nature beam. Known gaps: bolts are not saved, and a
 frostburned body over lava crusts it. `SpellImpactRulesTests`, `SpellProjectileTests`, `SpellEffectsTests`,
 `SpellStagesTests`.
 
 **Spell visuals in multiplayer.** Everything a stage shows is plain data, a `SpellFx` (`Magic/`: `Bolt`
-origin, direction, speed and range; `Line` a beam or a chain jump; `Ring` an aura or a burst; `Impact` a
+origin, direction, speed and range; `Line` a chain jump; `Beam` a beam's laser, its size the element's glow (protocol 106); `Ring` an aura or a burst; `Impact` a
 landing; `Cast` a cast leaving the staff, its size 1 on a fizzle, which a server emits from `SpellCaster.CastFor`
 once per new cast so the others see the burst in the element's color and hear the cast or fizzle; each with its
 sRGB color), which `SpellStages` hands to `World.SpellFx` (`WorldSpellFx`, the spell

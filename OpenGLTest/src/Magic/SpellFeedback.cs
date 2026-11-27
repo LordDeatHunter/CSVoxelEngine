@@ -3,6 +3,7 @@ using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Spells;
+using VoxelEngine.Magic.Beams;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 
@@ -30,6 +31,9 @@ internal sealed class SpellFeedback
     private readonly SpellBoltPreview _announced = new();
     private readonly List<Vector3> _landings = [];
 
+    /// <summary>The beams' lasers on screen, for the render pass.</summary>
+    internal SpellBeams Beams { get; } = new();
+
     internal SpellFeedback(World world, ChunkManager chunks, BlockDebrisSystem debris, bool clientMode)
     {
         _world = world;
@@ -43,7 +47,7 @@ internal sealed class SpellFeedback
 
     /// <summary>
     /// Draws one spell effect: this world's own (singleplayer, where the stages emit straight here) or one a
-    /// server sent. A line, a ring and a landing are sparks at once; an announced bolt is flown as a cosmetic
+    /// server sent. A line, a ring and a landing are sparks at once, a beam a laser (<see cref="Beams"/>); an announced bolt is flown as a cosmetic
     /// copy until it stops.
     /// </summary>
     internal void Play(SpellFx fx)
@@ -55,6 +59,9 @@ internal sealed class SpellFeedback
                 break;
             case SpellFxKind.Line:
                 SpellSparks.Line(_debris, fx.From, fx.To, fx.ColorSrgb);
+                break;
+            case SpellFxKind.Beam:
+                Beams.Add(fx.From, fx.To, fx.ColorSrgb, fx.Size);
                 break;
             case SpellFxKind.Ring:
                 SpellSparks.Ring(_debris, fx.From, fx.Size, fx.ColorSrgb);
@@ -107,15 +114,17 @@ internal sealed class SpellFeedback
     {
         var beam = new SpellProjectile(cast.Caster, element, cast.Stats, cast.Eye, cast.Direction);
         var flight = beam.Resolve(_chunks, _world.Mobs);
-        SpellSparks.Line(_debris, beam.Origin, beam.Position, color);
+        Beams.Add(cast.Eye, beam.Position, color, element.Glow);
         if (flight == SpellFlight.Spent) return;
         SpellSparks.Impact(_debris, beam.Position, color);
         _world.Sounds.PlayAt(SfxLibrary.SpellImpactGroup, beam.Position);
     }
 
-    /// <summary>Flies the preview bolts (the impact sound where one lands, at most once an update).</summary>
+    /// <summary>Ages the beams' lasers and flies the preview bolts (the impact sound where one lands, at most once an
+    /// update).</summary>
     internal void Update(float deltaTime)
     {
+        Beams.Update(deltaTime);
         if (!_world.IsPlaying) return;
 
         _landings.Clear();

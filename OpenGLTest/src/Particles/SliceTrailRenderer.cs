@@ -29,7 +29,7 @@ public sealed class SliceTrailRenderer : IDisposable
     {
         _gl = gl;
         _shader = new Shader(gl,
-            FileUtils.ReadFile("assets/shaders/slice-trail-vertex.glsl"),
+            FileUtils.ReadFile("assets/shaders/world-ribbon-vertex.glsl"),
             FileUtils.ReadFile("assets/shaders/slice-trail-fragment.glsl"));
 
         _verts = new Vertex[SliceTrailRibbon.MaxVertices];

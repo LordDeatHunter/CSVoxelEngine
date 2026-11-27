@@ -111,6 +111,21 @@ public static class SpellConfig
     /// <summary>How far in front of the caster's eye a bolt starts, in blocks.</summary>
     public const float ProjectileLaunchOffsetBlocks = 0.6f;
 
+    // --- A beam's laser (Magic/Beams: SpellBeams, SpellBeamRibbon, SpellBeamRenderer, spell-beam-fragment.glsl): it leaves
+    // the staff BeamHandForward ahead of the eye, BeamHandRight to the right and BeamHandDown down, holds BeamHoldSeconds
+    // (a little over a channel tick, so a held channel reads as one steady laser) and fades out by BeamLifeSeconds; a
+    // delivery from within BeamContinueBlocks of a laser's eye continues it. The ribbon is BeamHalfWidth to either side,
+    // its white core BeamCoreWidth of that, and it ripples once every BeamPulseBlocks along. ---
+    public const float BeamHandForwardBlocks = 0.55f;
+    public const float BeamHandRightBlocks = 0.32f;
+    public const float BeamHandDownBlocks = 0.28f;
+    public const float BeamHoldSeconds = ChannelTickSeconds * 1.25f;
+    public const float BeamLifeSeconds = BeamHoldSeconds + 0.15f;
+    public const float BeamContinueBlocks = 1.5f;
+    public const float BeamHalfWidthBlocks = 0.16f;
+    public const float BeamCoreWidth = 0.22f;
+    public const float BeamPulseBlocks = 1.5f;
+
     /// <summary>The direct damage a bolt deals a mob before the recipe's damage factor.</summary>
     public const float BaseDamage = 4f;
 

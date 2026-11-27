@@ -25,6 +25,11 @@ public readonly record struct SpellFx(SpellFxKind Kind, Vector3 From, Vector3 To
     public static SpellFx Line(Vector3 from, Vector3 to, Vector3 colorSrgb, int exceptPlayerId = 0) =>
         new(SpellFxKind.Line, from, to, 0f, 0f, colorSrgb, exceptPlayerId);
 
+    /// <summary>A beam's laser from <paramref name="from"/> (the caster's eye) to <paramref name="to"/>, glowing by
+    /// <paramref name="glow"/> (the element's, 0..1).</summary>
+    public static SpellFx Beam(Vector3 from, Vector3 to, Vector3 colorSrgb, float glow, int exceptPlayerId = 0) =>
+        new(SpellFxKind.Beam, from, to, glow, 0f, colorSrgb, exceptPlayerId);
+
     public static SpellFx Ring(Vector3 center, float radius, Vector3 colorSrgb, int exceptPlayerId = 0) =>
         new(SpellFxKind.Ring, center, Vector3.Zero, radius, 0f, colorSrgb, exceptPlayerId);
 

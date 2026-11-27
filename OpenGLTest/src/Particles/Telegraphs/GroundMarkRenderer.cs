@@ -27,7 +27,7 @@ public sealed class GroundMarkRenderer : IDisposable
     {
         _gl = gl;
         _shader = new Shader(gl,
-            FileUtils.ReadFile("assets/shaders/ground-mark-vertex.glsl"),
+            FileUtils.ReadFile("assets/shaders/world-ribbon-vertex.glsl"),
             FileUtils.ReadFile("assets/shaders/ground-mark-fragment.glsl"));
 
         var indices = new ushort[GroundMarkMesh.MaxQuads * 6];

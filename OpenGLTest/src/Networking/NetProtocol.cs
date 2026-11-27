@@ -428,8 +428,10 @@ public static class NetFraming
     /// 104: <see cref="NetIntentKind.HeavyCharge"/> and <see cref="NetPlayerAction.HeavyCharge"/>/<c>HeavyChargeLowered</c>:
     /// a raised heavy blow shows on the other clients; an older server would drop the client for the unknown intent.
     /// 105: a primed TNT's and a falling block's entity entries carry their velocity, which a client's mirror moves on
-    /// along between snapshots.</summary>
-    public const int ProtocolVersion = 105;
+    /// along between snapshots.
+    /// 106: <see cref="Magic.SpellFxKind.Beam"/> (a channeled beam's laser, its size the element's glow); an older client
+    /// would refuse the whole spell effect frame for the unknown kind.</summary>
+    public const int ProtocolVersion = 106;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

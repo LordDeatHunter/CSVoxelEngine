@@ -101,6 +101,10 @@ public sealed class SpellPart
     /// <summary>The reach in blocks of an aura shape or of a burst or chain trigger; 0 for every other part.</summary>
     public float Radius { get; internal init; }
 
+    /// <summary>An element's beam glow, 0..1: the share of its beam's light that blooms (0 for a plain beam and on
+    /// every other part).</summary>
+    public float Glow { get; internal init; }
+
     /// <summary>What a trigger does where the spell lands; <see cref="SpellOnHit.None"/> for every other kind.</summary>
     public SpellOnHit OnHit { get; internal init; }
 

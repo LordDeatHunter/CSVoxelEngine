@@ -57,6 +57,12 @@ public sealed class SpellPartDefinition
     public bool? Channel { get; set; }
 
     /// <summary>
+    /// Element only: how much the element's beam glows, 0..1 (default 0): its share of the beam's light the bloom blurs.
+    /// A fiery or icy element glows; one whose light is not its own (nature) draws a plain beam.
+    /// </summary>
+    public float? Glow { get; set; }
+
+    /// <summary>
     /// The reach in blocks of an <c>aura</c> shape and of a <c>burst</c> or <c>chain</c> trigger, required on
     /// those and refused everywhere else.
     /// </summary>
