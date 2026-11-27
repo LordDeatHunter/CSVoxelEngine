@@ -14,11 +14,13 @@ using VoxelEngine.Graphics;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
+using VoxelEngine.Simulation.Crucibles;
 using VoxelEngine.Simulation.Ingots;
 using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.Stumps;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI;
+using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Rendering.Actors;
 
@@ -420,16 +422,8 @@ internal sealed class StationPasses : IDisposable
                 _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
                 _crucibleMesh.Render();
 
-                var ml = KilnManager.DisplayMoltenMl(state);
-                if (ml > 0f && ContentRegistry.MoltenMaterialById(KilnManager.PoolMaterial(state)) is { } material)
-                {
-                    var liquid = Matrix4x4.CreateScale(KilnRenderer.CrucibleInnerMax - KilnRenderer.CrucibleInnerMin)
-                                * Matrix4x4.CreateTranslation(bowl + new Vector3(0f,
-                                    KilnRenderer.LiquidHeight(ml, KilnManager.CrucibleCapacityOf(state)), 0f));
-                    // The molten pool glows on its own, as the flat quad's baked light always meant
-                    _owner.SetDrawUniforms(liquid, liquid * viewProj, 1f, EntityLightSample.SelfLit);
-                    MoltenQuad(material).Render();
-                }
+                DrawMoltenPool(bowl, KilnManager.DisplayMoltenMl(state), KilnManager.PoolMaterial(state),
+                    KilnManager.CrucibleCapacityOf(state), viewProj);
 
                 // The waiting charge stacked over the rim and facing the opening, each piece as the metal it
                 // melts into (KilnManager.PendingPile); only the top one, the unit melting, shrinks into the pool
@@ -492,6 +486,36 @@ internal sealed class StationPasses : IDisposable
                 fuelMesh.Render();
             }
         }
+    }
+
+    /// <summary>
+    /// Draws the molten pool of every crucible standing on the ground (<see cref="StandingCrucibleManager"/>): the
+    /// chunk mesh draws the bowl itself (<c>block/crucible</c>, standing on its cell's floor), so this adds only the
+    /// pool, at the height and tint a kiln draws it at.
+    /// </summary>
+    internal void RenderStandingCrucibles(Camera camera, StandingCrucibleManager crucibles)
+    {
+        if (camera == null || crucibles == null || !crucibles.HasAny) return;
+        _owner.WorldShader.Use();
+        _owner.BindWorldTextures();
+        var viewProj = camera.GetViewProjection();
+        foreach (var ((x, y, z), stack) in crucibles.View())
+        {
+            var contents = stack.Get<CrucibleComponent>();
+            DrawMoltenPool(new Vector3(x + 0.5f, y, z + 0.5f), contents.MoltenMl, contents.MostMoltenMaterial,
+                stack.Item.CrucibleCapacityMl, viewProj);
+        }
+    }
+
+    // The molten pool of a crucible bowl whose floor center is bowl: ml of metal tinted as material, risen to its share
+    // of the vessel's capacity. It glows on its own, as the flat quad's baked light always meant
+    private void DrawMoltenPool(Vector3 bowl, float ml, byte material, int capacityMl, Matrix4x4 viewProj)
+    {
+        if (ml <= 0f || ContentRegistry.MoltenMaterialById(material) is not { } molten) return;
+        var liquid = Matrix4x4.CreateScale(KilnRenderer.CrucibleInnerMax - KilnRenderer.CrucibleInnerMin)
+                    * Matrix4x4.CreateTranslation(bowl + new Vector3(0f, KilnRenderer.LiquidHeight(ml, capacityMl), 0f));
+        _owner.SetDrawUniforms(liquid, liquid * viewProj, 1f, EntityLightSample.SelfLit);
+        MoltenQuad(molten).Render();
     }
 
     // A bake stack: up to KilnRenderer.MaxBakeShown units of one id piled at foot, sprites lying flat face-up one on another,

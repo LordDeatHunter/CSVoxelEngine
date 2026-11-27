@@ -1,0 +1,37 @@
+{
+  // A crucible lifted out of a kiln and stood on the ground: run with VOXEL_SCRIPT=visual-examples/crucible-ground.json
+  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/crucible-ground/. The lit kiln of kiln-bake.json is charged
+  // with crushed copper and melts part of it; an empty hand lifts the crucible out (the unmelted charge drops at the
+  // kiln, CrucibleCharge.TakeUnmelted) and it is stood on the sand, its molten pool drawn in the bowl
+  // (StationPasses.RenderStandingCrucibles).
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [149.0, 13.0, 279.3], "yaw": -90, "pitch": -28 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "kiln", "block": "mud_brick_kiln", "pos": [148, 12, 276], "state": 1, "fuel": 4, "crucible": true, "lit": true },
+    { "op": "teleport", "pos": [149.0, 13.0, 279.3], "yaw": -90, "pitch": 12 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "give", "block": "crushed_copper", "count": 5 },
+    { "op": "place" },
+    { "op": "place" },
+    { "op": "place" },
+    { "op": "place" },
+    { "op": "place" },
+    { "op": "wait", "seconds": 5 },
+    { "op": "teleport", "pos": [149.0, 13.0, 279.3], "yaw": -90, "pitch": -28 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "in_kiln", "hideHud": true },
+    { "op": "teleport", "pos": [149.0, 13.0, 279.3], "yaw": -90, "pitch": 12 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "select", "slot": 2 },
+    { "op": "place" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "lifted_out" },
+    { "op": "teleport", "pos": [152.5, 13.6, 279.5], "yaw": -90, "pitch": -89 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "place" },
+    { "op": "teleport", "pos": [152.5, 14.3, 280.5], "yaw": -90, "pitch": -62 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "standing", "hideHud": true }
+  ]
+}

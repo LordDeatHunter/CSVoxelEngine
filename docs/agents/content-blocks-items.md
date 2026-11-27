@@ -272,7 +272,9 @@ model block with `hasItem` false that holds no item of its own. Right-clicking t
 (`BlockInteractions.TryStandCrucible`) places it through `BlockPlacer.PlaceBlockAtFace` and moves the vessel's `ItemStack`, metal
 and all, into `StandingCrucibleManager` (saved in `stations.json`, mirrored to clients in the station snapshot, protocol 52);
 right-clicking it lifts the vessel back whatever is in hand (`TryTakeStandingCrucible`), straight into the hand through `Inventory.AddLifted` (the one rule every right-click pickup, lanterns included, goes through: the selected hotbar slot when empty, else the first empty one, never moving the selection); it is `supportFullFace` like a torch, so a slab, a mold or a stair top refuses it; breaking it or losing its block drops
-the vessel with its metal, and the look-at label shows its fill and each metal (`StationBars.StandingCrucible`). A client only
+the vessel with its metal, its molten pool glows in the bowl at the height and tint a kiln draws it at
+(`StationPasses.RenderStandingCrucibles`, sharing `DrawMoltenPool` with the kiln pass; `visual-examples/crucible-ground.json`),
+and the look-at label shows its fill and each metal (`StationBars.StandingCrucible`). A client only
 claims the click; the server does the placing and lifting.
 
 The **lantern** (`lantern: true`) is a block item carried as an individual Tools instance. It crafts from

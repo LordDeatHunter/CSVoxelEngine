@@ -37,6 +37,9 @@ public sealed class StandingCrucibleManager
     /// <summary>The crucible standing in a cell, or null when none is recorded.</summary>
     public ItemStack? Peek((int X, int Y, int Z) cell) => _placed.GetValueOrDefault(cell);
 
+    /// <summary>Every standing crucible by cell, for the render pass (the molten pool in its bowl).</summary>
+    public IEnumerable<KeyValuePair<(int X, int Y, int Z), ItemStack>> View() => _placed;
+
     /// <summary>Stands <paramref name="crucible"/> (copied, with its contents) in a cell, replacing any entry there.</summary>
     public void Place((int X, int Y, int Z) cell, ItemStack crucible) => _placed[cell] = crucible.CloneAs(0);
 
