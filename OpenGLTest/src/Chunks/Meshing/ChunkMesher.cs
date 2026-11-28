@@ -98,6 +98,11 @@ internal static class ChunkMesher
         var planeRows = scratch.PlaneRows;
         // The build's resolved 3x3 column terrain, for a submerged face's water surface
         var columns = scratch.Columns;
+        // A leaf fringe's corner values, decoded from the face's key parts (see LeafFringe)
+        Span<byte> fShade = stackalloc byte[4];
+        Span<float> fSun = stackalloc float[4];
+        Span<float> fBlock = stackalloc float[4];
+        Span<ushort> fTint = stackalloc ushort[4];
 
         for (var f = 0; f < 6; f++)
         {
@@ -150,7 +155,8 @@ internal static class ChunkMesher
                     var neighbor = padded[pIdx + faceDelta];
                     // Glass panes fuse: a face against the same block is hidden (the occluder
                     // mask already handled opaque neighbors)
-                    if (neighbor == id && BlockType.ById[id]!.CullSelf) continue;
+                    var faceType = BlockType.ById[id]!;
+                    if (neighbor == id && faceType.CullSelf) continue;
 
                     var lightBase = LightIdx(x, y, z);
                     var ao = 0;
@@ -167,6 +173,20 @@ internal static class ChunkMesher
                             side1Id, side2Id, cornerId);
                         light |= (ulong)(code & 0xFFF) << (12 * j);
                         tint |= (ulong)(code >> 12) << (10 * j);
+                    }
+
+                    // The fringe never merges: each face hashes its own depth and clump shift
+                    if (LeafFringe.Grows(faceType, neighbor))
+                    {
+                        for (var j = 0; j < 4; j++)
+                        {
+                            fShade[j] = ChunkFaceTables.ShadeLut[(f << 2) | ((ao >> (2 * j)) & 3)];
+                            fSun[j] = (int)((light >> (12 * j)) & 63) / ChunkFaceTables.SmoothLightDivisor;
+                            fBlock[j] = (int)((light >> (12 * j + 6)) & 63) / ChunkFaceTables.SmoothLightDivisor;
+                            fTint[j] = (ushort)((tint >> (10 * j)) & 0x3FF);
+                        }
+                        LeafFringe.Emit(vertices, indices, ref indexOffset, faceType, f, x, y, z,
+                            fShade, fSun, fBlock, fTint, in fields);
                     }
 
                     // Key layout: see GreedyKey. The light travels in a parallel 48-bit key: four

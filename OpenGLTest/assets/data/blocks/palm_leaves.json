@@ -9,6 +9,7 @@
   "movementSpeed": 0.5,
   "cutout": true,
   "sway": true,
+  "fringe": "oak_leaves_fringe_textureless",
   "biomeTint": { "palette": "foliage", "faces": { "all": { "tile": "oak_leaves_textureless" } } },
   "occludes": false,
   "castsAO": false,

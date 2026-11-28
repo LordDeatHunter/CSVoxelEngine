@@ -116,11 +116,14 @@ public sealed class CellBatchMesherTests
 
             var meshes = CellBatchMesher.Build(cells);
             Assert.NotEmpty(meshes);
+            var fringeTiles = BlockType.Types.Values.Where(t => t.HasFringe).Select(t => t.FringeTile).ToHashSet();
             foreach (var v in AllVertices(meshes))
             {
-                Assert.InRange(v.Position.X, min.X - Eps, max.X + Eps);
-                Assert.InRange(v.Position.Y, min.Y - Eps, max.Y + Eps);
-                Assert.InRange(v.Position.Z, min.Z - Eps, max.Z + Eps);
+                // A leaf's bushy fringe stands off the crown by design, up to its own reach
+                var slack = Eps + (fringeTiles.Contains(v.Layer) ? LeafFringe.ReachBlocks : 0f);
+                Assert.InRange(v.Position.X, min.X - slack, max.X + slack);
+                Assert.InRange(v.Position.Y, min.Y - slack, max.Y + slack);
+                Assert.InRange(v.Position.Z, min.Z - slack, max.Z + slack);
             }
         }
     }

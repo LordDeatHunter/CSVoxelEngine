@@ -203,6 +203,15 @@ and a missing edge or corner neighbor reads as air: a build that lit with one ab
 neighbor when a chunk that is not all air arrives, or a tower ceiling in a late diagonal chunk would leave a
 sunlit patch on the floor under it for good. `LightFloodTests`, `TowerInteriorLightTests`, `LateNeighborRelightTests`.
 
+**Leaf fringe.** A leaf block with a `fringe` tile (`BlockType.HasFringe`/`FringeTile`, resolved in
+`ModelBakeSteps.ResolveFringes`) grows one extra quad per face that looks out of the canopy (`LeafFringe.Grows`: the
+neighbor is no fringe block and the face was not culled): parallel to the face, a hashed depth off it and reaching
+past each edge (`LeafFringe.ReachBlocks`, within `ReflectionCull.MeshOverhangBlocks`, so the chunk culls need no new
+margin), wearing a sparse tile of loose clumps, so the crown's outline breaks up. It never merges: the greedy pass emits
+it from the face's keying step with the face's own decoded corner values, and the per-voxel replay right after the face's
+quad, so both paths agree (`LeafFringeTests`). It sways and takes the leaves' biome tint (sampled at the face's corners)
+and is an alpha-tested tile in `BlockType.CutoutTiles`. A felled crown (`CellBatchMesher`) carries it too.
+
 **Biome-tinted grass and leaves.** Grass and every species' leaves (`oak_leaves`, `spruce_leaves`,
 `baobab_leaves`, `stone_pine_leaves`, all on the `foliage` palette) take their color from the
 climate at their position, Minecraft style, while `FaceTiles` keep the default colored tiles, so

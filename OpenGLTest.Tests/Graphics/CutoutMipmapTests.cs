@@ -146,8 +146,10 @@ public sealed class CutoutMipmapTests
                     yield return bt.Tinted[f];
         }
 
+        // A leaf fringe is a sparse alpha-tested tile as well
         var expected = cutouts.SelectMany(TilesOf)
             .Concat(BlockType.ById.Where(t => t != null).SelectMany(t => AlphaTestedTintTiles(t!)))
+            .Concat(BlockType.ById.Where(t => t is { HasFringe: true }).Select(t => t!.FringeTile))
             .ToHashSet();
 
         foreach (var tile in expected)

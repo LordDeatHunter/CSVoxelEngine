@@ -247,6 +247,14 @@ public sealed class BlockDefinition
     /// When set it replaces, rather than extends, the ordinary solid-holder rule.</summary>
     public string? SupportBlock { get; set; }
 
+    /// <summary>
+    /// Atlas tile of a leaf block's bushy fringe: a sparse quad drawn in front of every face that looks
+    /// out of the canopy, reaching past the cell's edges so the outline breaks into loose clumps
+    /// (<c>LeafFringe</c>). Only legal on a cutout block that bakes as a plain greedy cube; on a
+    /// <see cref="BiomeTint"/> block the fringe takes the same palette, so name a gray tile there.
+    /// </summary>
+    public string? Fringe { get; set; }
+
     /// <summary>Whether mining this <see cref="SupportBlock"/> dependent also breaks the holder under it, so a
     /// two-cell plant comes down whole from either cell (the tall fern's top). Only legal with
     /// <c>supportBlock</c>.</summary>

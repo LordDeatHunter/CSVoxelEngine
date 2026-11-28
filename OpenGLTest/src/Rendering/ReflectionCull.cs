@@ -13,7 +13,9 @@ namespace VoxelEngine.Rendering;
 /// A geometry's highest drawn point is its recorded top (<c>Chunk.WorldMax.Y</c>, an LOD region's
 /// <c>YMax</c>) plus <see cref="TopMarginBlocks"/>. The model overhang is guarded by a content test
 /// (<c>ReflectionCullTests</c>); the procedural emitters (tree wood, rims, pebbles, branch piles,
-/// snow layers, panes, fluids) are not, and must keep emitting inside their own cell.
+/// snow layers, panes, fluids) are not, and must keep emitting inside their own cell; the one exception,
+/// the leaf fringe, is bounded by <c>LeafFringe.ReachBlocks</c> under <see cref="MeshOverhangBlocks"/>
+/// (<c>LeafFringeTests</c>).
 /// </summary>
 internal static class ReflectionCull
 {

@@ -12,7 +12,7 @@ using VoxelEngine.Graphics;
 
 namespace VoxelEngine.Content.Models;
 
-/// <summary>The steps <see cref="ContentRegistry.BakeModels"/> runs around its bake loop: the facing and multiblock bake checks, the open-model bake, the greedy-cube test, the biome and model tint resolution, the two-cell plant sway chain, and the built-in parent self-check.</summary>
+/// <summary>The steps <see cref="ContentRegistry.BakeModels"/> runs around its bake loop: the facing and multiblock bake checks, the open-model bake, the greedy-cube test, the biome and model tint resolution, the leaf fringe tiles, the two-cell plant sway chain, and the built-in parent self-check.</summary>
 internal static class ModelBakeSteps
 {
     // Texture variables the built-in parents leave to their children; the startup self-check
@@ -92,6 +92,36 @@ internal static class ModelBakeSteps
                     $"Block '{path}' declares modelTint but its model is not a plain non-full-cube model; a full cube uses biomeTint's per-face tiles instead.");
 
             type.ModelBiomeTint = BiomeTintFaces.ParsePalette(paletteName, path);
+        }
+    }
+
+    /// <summary>
+    /// Resolves each block's <c>fringe</c> tile (<see cref="BlockType.FringeTile"/>). The fringe is
+    /// emitted beside a plain cube face by both mesh paths, so the block must bake greedy and be
+    /// cutout (an opaque fringe would hide the canopy, a translucent one would land in the wrong
+    /// pool). Needs the greedy flag settled by the bake loop.
+    /// </summary>
+    internal static void ResolveFringes()
+    {
+        foreach (var (id, definition) in ContentRegistry.BlockDefinitions)
+        {
+            if (definition.Fringe is not { } tile) continue;
+            var type = BlockType.ById[id]!;
+            if (!BlockType.GreedyById[id] || !type.Cutout || type.Translucent)
+                throw new InvalidOperationException(
+                    $"Block '{type.Name}' declares a fringe but is not a cutout block that bakes as a plain cube.");
+
+            try
+            {
+                type.FringeTile = TextureAtlas.TileOf(tile);
+            }
+            catch (KeyNotFoundException e)
+            {
+                throw new InvalidOperationException(
+                    $"Block '{type.Name}' fringe names texture '{tile}', which is not an atlas tile.", e);
+            }
+
+            type.HasFringe = true;
         }
     }
 

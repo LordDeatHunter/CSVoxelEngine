@@ -189,7 +189,8 @@ public sealed class BiomeTintMeshTests
         var grass = BiomeTint.FieldFor(BiomeTintPalette.Grass, cx, cz);
 
         var discriminating = 0;
-        foreach (var v in mesh.Vertices.Concat(mesh.TranslucentVertices))
+        // The bushy fringe samples the field at its face's corners, not where it stands (LeafFringeTests)
+        foreach (var v in mesh.Vertices.Concat(mesh.TranslucentVertices).Where(v => !Leaves.HasFringe || v.Layer != Leaves.FringeTile))
         {
             var face = Face(v);
             Assert.True(v.IsBiomeTinted, $"leaf vertex at {v.Position} face {face} is not flagged");
@@ -228,6 +229,9 @@ public sealed class BiomeTintMeshTests
 
         var bt = LeavesTint;
         var tinted = Enumerable.Range(0, 6).Where(bt.IsTinted).Select(f => bt.Tinted[f]).ToHashSet();
+        // The bushy fringe in front of the canopy's faces takes the same palette (LeafFringe)
+        if (Leaves.HasFringe)
+            tinted.Add(Leaves.FringeTile);
         var quads = Quads(mesh.Vertices, mesh.Indices)
             .Concat(Quads(mesh.TranslucentVertices, mesh.TranslucentIndices)).ToList();
         Assert.NotEmpty(quads);

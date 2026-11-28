@@ -188,4 +188,14 @@ public static class SurfaceShadingConfig
     // Master strength of the leaf sway, 0 disables it; wavelengths and gusts live in
     // test-vertex.glsl next to the wave itself
     public const float LeafSwayStrength = 1f;
+
+    // --- Leaf fringe (LeafFringe, the bushy canopy outline) ---
+    // How far a fringe quad stands in front of its leaf face, in blocks: each face picks a hashed
+    // depth in [min, max], so neighboring fringes never share a plane (no z-fighting where they overlap)
+    public const float LeafFringeOffsetMin = 0.12f;
+    public const float LeafFringeOffsetMax = 0.3f;
+    // How far the fringe reaches past each edge of its face, in blocks, so the clumps spill over the
+    // canopy's corners and the outline breaks up. Fringe reach (offset + overhang) must stay under
+    // ReflectionCull.MeshOverhangBlocks.
+    public const float LeafFringeOverhang = 0.3f;
 }

@@ -375,6 +375,13 @@ public sealed record BlockType
     /// </summary>
     public BiomeTintPalette? ModelBiomeTint { get; internal set; }
 
+    /// <summary>Whether the canopy faces of this leaf block carry a bushy fringe quad
+    /// (<see cref="FringeTile"/>, <c>LeafFringe</c>). Set in <c>ModelBakeSteps.ResolveFringes</c>.</summary>
+    public bool HasFringe { get; internal set; }
+
+    /// <summary>Atlas slice of the sparse fringe tile; meaningful only when <see cref="HasFringe"/>.</summary>
+    public ushort FringeTile { get; internal set; }
+
     /// <summary>
     /// How reflective the block's surface is, or null for the ordinary diffuse blocks (all but
     /// the ores). The renderer never reads this per block: <see cref="TileMaterials"/> spreads it
@@ -761,7 +768,7 @@ public sealed record BlockType
     /// <summary>
     /// Every atlas slice a <see cref="Cutout"/> block samples (its baked quads' tiles plus its
     /// <see cref="FaceTiles"/>) plus every alpha-tested <see cref="BiomeTint"/> tile (an overlay,
-    /// or a cutout block's tinted replacement), distinct and ascending: the slices whose mips
+    /// or a cutout block's tinted replacement) and every <see cref="FringeTile"/>, distinct and ascending: the slices whose mips
     /// <see cref="CutoutMipmap"/> rebuilds so alpha-tested coverage survives minification.
     /// Must be called after <c>ContentRegistry.BakeModels</c>, which is what fills the tiles.
     /// </summary>
@@ -783,6 +790,11 @@ public sealed record BlockType
                 if (bt.IsTinted(f) && (bt.IsOverlay(f) || type.Cutout))
                     tiles.Add(bt.Tinted[f]);
         }
+
+        // A leaf fringe is all holes and clumps
+        foreach (var type in ById)
+            if (type is { HasFringe: true })
+                tiles.Add(type.FringeTile);
         return [.. tiles];
     }
 

@@ -340,6 +340,8 @@ tools/                                # asset generators: models, animation clip
                                       #   recolored by luminance rank from flint.png, cobblestone.png and stone.png; USER_TODO.md
   generate-jungle-rework-art.py       # placeholder mahogany bark/leaves, jungle vine, overgrown stone and mossy cobblestone tiles,
                                       #   recolored by luminance rank onto fixed ramps (moss patches hashed); USER_TODO.md
+  generate-leaf-fringe-textures.py   # placeholder sparse leaf-fringe tiles: each species' leaf tile kept only inside
+                                      #   seeded jagged clumps, wrapped so the tile repeats; USER_TODO.md
   generate-plant-textureless.py      # the bush and fern gray _textureless tiles: each colored twin's luminance cut at its quartiles
                                       #   onto a fixed four-gray ramp (the tinted plants' shading)
   generate-leather-sprites.py         # deterministic placeholder sprites of the leather works (salt, salted

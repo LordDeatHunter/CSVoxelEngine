@@ -9,6 +9,7 @@
   "movementSpeed": 0.5,
   "cutout": true,
   "sway": true,
+  "fringe": "sky_oak_leaves_fringe",
   "occludes": false,
   "castsAO": false,
   "light": { "passes": true },

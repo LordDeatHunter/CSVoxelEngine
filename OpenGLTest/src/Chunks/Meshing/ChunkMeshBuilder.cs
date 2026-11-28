@@ -318,7 +318,7 @@ internal static class ChunkMeshBuilder
         // Biome tint of grass and leaves, both palettes from the stored corner climate of the
         // four lattice columns (no noise evaluation)
         var fields = BiomeTint.FieldsFromNeighborhood(columns);
-        // Corner scratch of a biome-tinted face in the per-voxel loop below
+        // Corner scratch of a biome-tinted face, or of a fringe block's face (LeafFringe), in the per-voxel loop below
         Span<byte> tShade = stackalloc byte[4];
         Span<float> tSun = stackalloc float[4];
         Span<float> tBlock = stackalloc float[4];
@@ -628,6 +628,9 @@ internal static class ChunkMeshBuilder
                         }
                         ChunkMesher.EmitTintedCubeFace(dstVertices, dstIndices, ref dstOffset, face, basePos, Vector3.One,
                             tShade, tSun, tBlock, tTint, bt, fields.Field(bt.Palette), submerged, waterSurface, sway);
+                        if (LeafFringe.Grows(type, padded[pIdx + FaceNeighborDelta[face]]))
+                            LeafFringe.Emit(dstVertices, dstIndices, ref dstOffset, type, face, x, y, z,
+                                tShade, tSun, tBlock, tTint, in fields);
                         continue;
                     }
 
@@ -656,6 +659,7 @@ internal static class ChunkMeshBuilder
                             ChunkMesher.ModelVertexAlpha(type, positions[j].Y), uvs[j], quad.Tile,
                             vSun, vBlock, normal, sway, submerged, waterSurface, vTint);
                         dstVertices.Add(modelTint is { } palette ? ChunkMesher.ApplyModelTint(vertex, fields.Field(palette)) : vertex);
+                        (tShade[j], tSun[j], tBlock[j], tTint[j]) = (shade, vSun, vBlock, vTint);
                     }
                 }
                 else
@@ -680,6 +684,12 @@ internal static class ChunkMeshBuilder
                 dstIndices.Add((ushort)(dstOffset + 3));
 
                 dstOffset += 4;
+
+                // An untinted fringe block (a plain cube, so this was a full face with its corners kept
+                // above): the fringe follows the face's quad, as the greedy pass orders them
+                if (type.HasFringe && quad.IsFullFace && LeafFringe.Grows(type, padded[pIdx + FaceNeighborDelta[face]]))
+                    LeafFringe.Emit(dstVertices, dstIndices, ref dstOffset, type, face, x, y, z,
+                        tShade, tSun, tBlock, tTint, in fields);
             }
         }
 

@@ -324,6 +324,7 @@ public static class ContentRegistry
         // Needs every block's greedy flag and face tiles, settled just above.
         ModelBakeSteps.ResolveBiomeTints();
         ModelBakeSteps.ResolveModelTints();
+        ModelBakeSteps.ResolveFringes();
         ModelBakeSteps.ChainStackedSway();
 
         // An item that declares a model bakes exactly like a block's, minus every cell-shaped
