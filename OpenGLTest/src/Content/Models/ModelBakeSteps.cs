@@ -12,7 +12,7 @@ using VoxelEngine.Graphics;
 
 namespace VoxelEngine.Content.Models;
 
-/// <summary>The steps <see cref="ContentRegistry.BakeModels"/> runs around its bake loop: the facing and multiblock bake checks, the open-model bake, the greedy-cube test, the biome and model tint resolution, and the built-in parent self-check.</summary>
+/// <summary>The steps <see cref="ContentRegistry.BakeModels"/> runs around its bake loop: the facing and multiblock bake checks, the open-model bake, the greedy-cube test, the biome and model tint resolution, the two-cell plant sway chain, and the built-in parent self-check.</summary>
 internal static class ModelBakeSteps
 {
     // Texture variables the built-in parents leave to their children; the startup self-check
@@ -92,6 +92,28 @@ internal static class ModelBakeSteps
                     $"Block '{path}' declares modelTint but its model is not a plain non-full-cube model; a full cube uses biomeTint's per-face tiles instead.");
 
             type.ModelBiomeTint = BiomeTintFaces.ParsePalette(paletteName, path);
+        }
+    }
+
+    /// <summary>
+    /// Bends a two-cell plant (the tall fern) as one stem: a rooted swaying top whose
+    /// <see cref="BlockType.SupportBlockId"/> holder is a rooted swaying plant too shares one sway
+    /// span with it, from the holder's base to the top's tip. The holder's span reaches one cell up
+    /// into the top and the top's reaches one cell down into the holder, so both halves read the
+    /// same eased curve and their shared seam moves by the same amount. Needs every block's
+    /// <see cref="BlockType.SwaysFromRoot"/> span, settled by the bake loop.
+    /// </summary>
+    internal static void ChainStackedSway()
+    {
+        foreach (var top in BlockType.Types.Values)
+        {
+            if (!top.SwaysFromRoot || top.SupportBlockId == 0) continue;
+            if (BlockType.ById[top.SupportBlockId] is not { SwaysFromRoot: true } holder) continue;
+
+            var baseY = holder.SwayBaseY;
+            var tipY = top.SwayTopY;
+            holder.SwayTopY = tipY + 1f;
+            top.SwayBaseY = baseY - 1f;
         }
     }
 

@@ -8,7 +8,8 @@
   "occludes": false,
   "castsAO": false,
   "cutout": true,
-  "sway": false,
+  // Sways with its top as one stem (ModelBakeSteps.ChainStackedSway)
+  "sway": true,
   "light": { "passes": true },
   "hasItem": false,
   "needsSupport": true,

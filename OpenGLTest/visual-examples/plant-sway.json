@@ -22,6 +22,18 @@
     { "op": "wait", "seconds": 0.6 },
     { "op": "screenshot", "name": "grass_c", "hideHud": true },
 
+    // A two-cell tall fern set on the grass and filmed side-on: both halves bend as one stem
+    // (tall_fern_a/b/c), the base held at the ground and the seam between the cells never opening.
+    { "op": "setblock", "pos": [-53, 11, 9], "block": "tall_fern" },
+    { "op": "setblock", "pos": [-53, 12, 9], "block": "tall_fern_top" },
+    { "op": "teleport", "pos": [-52.5, 12.6, 12.2], "yaw": -90, "pitch": -5 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "tall_fern_a", "hideHud": true },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "tall_fern_b", "hideHud": true },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "tall_fern_c", "hideHud": true },
+
     { "op": "teleport", "pos": [-78.5, 18.5, 7.5], "yaw": -95, "pitch": 22 },
     { "op": "wait", "seconds": 4 },
     { "op": "screenshot", "name": "tree_canopy_a", "hideHud": true },

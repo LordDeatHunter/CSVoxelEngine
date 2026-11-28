@@ -337,7 +337,9 @@ public sealed record BlockType
     /// grass, a shrub, a flower): its roots stay put and only the upper part moves, so the mesher
     /// eases each vertex's sway weight from 0 at <see cref="SwayBaseY"/> to 1 at
     /// <see cref="SwayTopY"/> (<see cref="SwayWeightAt"/>). False for canopy leaves, full cubes that
-    /// sway uniformly. Set in <c>ContentRegistry.BakeModels</c>.
+    /// sway uniformly. Set in <c>ContentRegistry.BakeModels</c>; a two-cell plant's halves share
+    /// one span from the lower base to the upper tip, so the base/top may lie outside the cell
+    /// (<c>ModelBakeSteps.ChainStackedSway</c>).
     /// </summary>
     public bool SwaysFromRoot { get; internal set; }
 

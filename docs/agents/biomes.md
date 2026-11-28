@@ -569,7 +569,7 @@ bones (`loot/bleached_skull.json`, `loot/bone_pile.json`). The skull is a six-el
 Dynamic forest, jungle, savanna, steppe and dry Taiga also use a denser wetness-driven ground-cover
 roll (`DynamicGroundCover`): it chooses weighted grass, fern, tall fern or bush only on actual dry
 grass, with Jungle mud admitted in Jungle only. Snow-covered Taiga remains bare. A tall fern's
-rigid lower half holds a swaying named-supported top in the same y chunk; at the top boundary it
+lower half holds a named-supported top and the two sway as one stem in the same y chunk; at the top boundary it
 falls back to a single fern. `JungleBushGenerator` admits sparse horizontal two- or three-cell
 bushes on equally high grounded grass or Jungle mud, all-or-nothing inside one chunk column.
 Bushes are non-solid, slow movement and cannot hold another block or a full-face attachment;

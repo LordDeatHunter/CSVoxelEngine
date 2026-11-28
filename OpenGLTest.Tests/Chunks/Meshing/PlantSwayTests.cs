@@ -21,10 +21,22 @@ public sealed class PlantSwayTests
         BlockType.Types.Values.Where(t => t.Sway && t.Renderer == BlockRenderer.Model
                                           && t.BakedModel is { } m && m.IsFullCube != rooted);
 
-    private static List<Vertex> MeshSingle(BlockType type, bool greedy)
+    // A rooted plant held by a rooted plant (the tall fern's top on its base): the pair sways as one stem
+    private static BlockType? SwayingHolder(BlockType top) =>
+        top is { SwaysFromRoot: true, SupportBlockId: not 0 } && BlockType.ById[top.SupportBlockId] is { SwaysFromRoot: true } holder
+            ? holder
+            : null;
+
+    private static bool IsStackHalf(BlockType type) =>
+        SwayingHolder(type) != null || BlockType.Types.Values.Any(t => SwayingHolder(t) == type);
+
+    private static List<Vertex> MeshSingle(BlockType type, bool greedy) => MeshColumn(greedy, type);
+
+    private static List<Vertex> MeshColumn(bool greedy, params BlockType[] bottomUp)
     {
         var (manager, center) = MeshTestWorld.WalledArea(MeshTestWorld.HighAbove);
-        center.SetBlockRaw(8, 8, 8, type.Id, 0);
+        for (var i = 0; i < bottomUp.Length; i++)
+            center.SetBlockRaw(8, 8 + i, 8, bottomUp[i].Id, 0);
         var mesh = center.GenerateMeshData(manager, greedy);
         Assert.NotNull(mesh);
         var vertices = mesh.Vertices.Concat(mesh.TranslucentVertices).ToList();
@@ -37,7 +49,7 @@ public sealed class PlantSwayTests
     [InlineData(false)]
     public void ARootedPlantSwaysFromNothingAtItsBaseToFullAtItsTip(bool greedy)
     {
-        var plants = SwayingBlocks(rooted: true).ToList();
+        var plants = SwayingBlocks(rooted: true).Where(p => !IsStackHalf(p)).ToList();
         Assert.NotEmpty(plants);
         foreach (var plant in plants)
         {
@@ -58,6 +70,35 @@ public sealed class PlantSwayTests
             for (var i = 1; i < byHeight.Count; i++)
                 Assert.True(byHeight[i].SwayWeight >= byHeight[i - 1].SwayWeight,
                     $"{plant.Name}: weight drops between y {byHeight[i - 1].Position.Y} and {byHeight[i].Position.Y}");
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ATwoCellPlantBendsAsOneStemFromItsLowerRootToItsUpperTip(bool greedy)
+    {
+        var tops = BlockType.Types.Values.Where(t => SwayingHolder(t) != null).ToList();
+        Assert.NotEmpty(tops);
+        foreach (var top in tops)
+        {
+            var holder = SwayingHolder(top)!;
+            var vertices = MeshColumn(greedy, holder, top);
+            Assert.All(vertices, v => Assert.True(v.IsSwaying, $"{holder.Name}/{top.Name} vertex at {v.Position} lost its sway"));
+
+            var byHeight = vertices.GroupBy(v => v.Position.Y).OrderBy(g => g.Key).ToList();
+            // Every vertex at one height moves alike, so the seam between the halves never opens
+            foreach (var level in byHeight)
+                Assert.Single(level.Select(v => v.SwayWeight).Distinct());
+            Assert.Equal(0f, byHeight[0].First().SwayWeight);
+            Assert.Equal(1f, byHeight[^1].First().SwayWeight);
+            for (var i = 1; i < byHeight.Count; i++)
+                Assert.True(byHeight[i].First().SwayWeight >= byHeight[i - 1].First().SwayWeight,
+                    $"{top.Name}: weight drops between y {byHeight[i - 1].Key} and {byHeight[i].Key}");
+
+            // The lower half moves too, and its seam weight sits strictly between root and tip
+            var seam = byHeight.Select(g => g.First().SwayWeight).Where(w => w > 0f && w < 1f);
+            Assert.NotEmpty(seam);
         }
     }
 
