@@ -18,7 +18,7 @@ namespace VoxelEngine.Particles;
 /// <see cref="ChunkFaceTables.CropUv"/>) makes the pop pixel-identical to the terrain it jumps out of.
 /// Tile-based like the other procedural emitters (LOD, pebbles, tree wood), so every
 /// partial block is covered with no per-renderer branches: a new one only needs sensible
-/// <c>FaceTiles</c> (the baker falls back to the first quad's tile). A biome-tinted block's
+/// <c>FaceTiles</c> (the baker falls back to the largest quad facing each side). A biome-tinted block's
 /// pop wears its <see cref="BiomeTintFaces"/> tiles instead (a base quad, then the tinted quad
 /// flagged by Vertex bit 4) and takes its tint from the <c>uBiomeTint</c> uniform
 /// <c>SelectionPasses.RenderBlockPop</c> sets (the field at the mined cell), so it keeps matching
@@ -158,38 +158,104 @@ public static class PopBoxEmitter
     {
         for (var face = 0; face < 6; face++)
         {
-            ChunkFaceTables.BoxFaceCorners(grown.Min, grown.Max, face, out var a, out var b, out var c, out var d);
-            ChunkFaceTables.BoxFaceCorners(crop.Min, crop.Max, face, out var ta, out var tb, out var tc, out var td);
-            var shade = ChunkFaceTables.ShadeLut[(face << 2) | 3];
-            var normal = Chunk.CubeFaces[face].normal;
-
             if (biomeTint is { } bt)
             {
                 // Base first, tinted second: the coplanar overlay wins under Lequal by draw order
                 if (bt.Base[face] != BiomeTintFaces.NoTile)
-                    Emit(vertices, indices, ref indexOffset, bt.Base[face], false);
+                    EmitFace(vertices, indices, ref indexOffset, grown, crop, blockPosition, face, bt.Base[face], false);
                 if (bt.Tinted[face] != BiomeTintFaces.NoTile)
-                    Emit(vertices, indices, ref indexOffset, bt.Tinted[face], true);
-            }
-            else
-            {
-                Emit(vertices, indices, ref indexOffset, capAxis < 0 ? faceTiles[face] : AxisTile(faceTiles, face, capAxis), false);
+                    EmitFace(vertices, indices, ref indexOffset, grown, crop, blockPosition, face, bt.Tinted[face], true);
+                continue;
             }
 
-            void Emit(List<Vertex> vs, List<ushort> ids, ref ushort offset, ushort tile, bool tinted)
+            EmitFace(vertices, indices, ref indexOffset, grown, crop, blockPosition, face,
+                capAxis < 0 ? faceTiles[face] : AxisTile(faceTiles, face, capAxis), false);
+        }
+    }
+
+    /// <summary>
+    /// The whole mining or placement pop of one cell holding <paramref name="type"/> with state <paramref name="state"/>,
+    /// grown by <paramref name="grow"/>: the one place that decides what the pop looks like, which
+    /// <c>SelectionPasses.RenderBlockPop</c> streams and the tests compare against the chunk mesh. A block with a
+    /// model for its state pops as that model (<see cref="PopModel"/>); every other block pops as
+    /// <paramref name="boxes"/> (its drawn shape at the cell, <c>BlockShape.BoxesAt</c>), each dressed in the tiles its
+    /// own emitter gives that box: tree wood by its grain axis, a beam by <see cref="BeamShape.Tiles"/>, the rest by
+    /// <see cref="BlockType.FaceTiles"/> (or its biome tint tiles). A renderer whose emitter dresses its boxes some
+    /// other way than its <c>FaceTiles</c> needs its rule here, or the pop shows the wrong tile on its sides
+    /// (<c>EveryPoppableBlockPopsWearingTheTilesItsChunkMeshShows</c> catches it).
+    /// </summary>
+    public static void EmitPop(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+        BlockType type, byte state, BlockHitbox[] boxes, float grow, Vector3 blockPosition)
+    {
+        if (PopModel(type, state) is { } model)
+        {
+            EmitModel(vertices, indices, ref indexOffset, model, grow, blockPosition, tinted: type.ModelBiomeTint != null);
+            return;
+        }
+
+        var grownBy = new Vector3(grow);
+        for (var i = 0; i < boxes.Length; i++)
+        {
+            var box = boxes[i];
+            var half = (box.Size + grownBy) * 0.5f;
+            var grown = new BlockHitbox(box.Center - half, box.Center + half);
+            switch (type.Renderer)
             {
-                vs.Add(new Vertex(blockPosition + a, shade, shade, shade, 255, ChunkFaceTables.CropUv(face, ta), tile, 1f, 0f, normal, biomeTint: tinted));
-                vs.Add(new Vertex(blockPosition + b, shade, shade, shade, 255, ChunkFaceTables.CropUv(face, tb), tile, 1f, 0f, normal, biomeTint: tinted));
-                vs.Add(new Vertex(blockPosition + c, shade, shade, shade, 255, ChunkFaceTables.CropUv(face, tc), tile, 1f, 0f, normal, biomeTint: tinted));
-                vs.Add(new Vertex(blockPosition + d, shade, shade, shade, 255, ChunkFaceTables.CropUv(face, td), tile, 1f, 0f, normal, biomeTint: tinted));
-                ids.Add((ushort)(offset + 0));
-                ids.Add((ushort)(offset + 1));
-                ids.Add((ushort)(offset + 2));
-                ids.Add((ushort)(offset + 0));
-                ids.Add((ushort)(offset + 2));
-                ids.Add((ushort)(offset + 3));
-                offset += 4;
+                case BlockRenderer.Beam:
+                    EmitBeamBox(vertices, indices, ref indexOffset, type, state, grown, box, blockPosition, body: i == 0);
+                    break;
+                case BlockRenderer.TreeWood:
+                    EmitBox(vertices, indices, ref indexOffset, grown, box, blockPosition, type.FaceTiles, type.BiomeTint, TubeAxis(box));
+                    break;
+                default:
+                    EmitBox(vertices, indices, ref indexOffset, grown, box, blockPosition, type.FaceTiles, type.BiomeTint);
+                    break;
             }
         }
+    }
+
+    // A beam box dressed as BeamEmitter dresses it: the body (BeamShape.Boxes' first box) wears the end tile across
+    // its axis and the bark around it; a stub wears the bark and has no ends (one is buried in the body, the other
+    // meets the neighbor beam)
+    private static void EmitBeamBox(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+        BlockType type, byte state, BlockHitbox grown, BlockHitbox crop, Vector3 blockPosition, bool body)
+    {
+        var (end, bark) = BeamShape.Tiles(type);
+        var axis = body ? BeamShape.AxisOf(state) : StubAxis(crop);
+        for (var face = 0; face < 6; face++)
+        {
+            var across = BeamShape.AxisOfDirection(face) == axis;
+            if (across && !body) continue;
+            EmitFace(vertices, indices, ref indexOffset, grown, crop, blockPosition, face, across ? end : bark, false);
+        }
+    }
+
+    // The axis a beam stub runs along: the one its box spans less than the beam's section across
+    private static int StubAxis(BlockHitbox stub)
+    {
+        var size = stub.Size;
+        const float section = BeamShape.Far - BeamShape.Near;
+        return size.X < section - 1e-4f ? 0 : size.Y < section - 1e-4f ? 1 : 2;
+    }
+
+    // One face of a box: grown corners, UVs cropped to the rest box's footprint, shaded fully unoccluded
+    private static void EmitFace(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+        BlockHitbox grown, BlockHitbox crop, Vector3 blockPosition, int face, ushort tile, bool tinted)
+    {
+        ChunkFaceTables.BoxFaceCorners(grown.Min, grown.Max, face, out var a, out var b, out var c, out var d);
+        ChunkFaceTables.BoxFaceCorners(crop.Min, crop.Max, face, out var ta, out var tb, out var tc, out var td);
+        var shade = ChunkFaceTables.ShadeLut[(face << 2) | 3];
+        var normal = Chunk.CubeFaces[face].normal;
+        vertices.Add(new Vertex(blockPosition + a, shade, shade, shade, 255, ChunkFaceTables.CropUv(face, ta), tile, 1f, 0f, normal, biomeTint: tinted));
+        vertices.Add(new Vertex(blockPosition + b, shade, shade, shade, 255, ChunkFaceTables.CropUv(face, tb), tile, 1f, 0f, normal, biomeTint: tinted));
+        vertices.Add(new Vertex(blockPosition + c, shade, shade, shade, 255, ChunkFaceTables.CropUv(face, tc), tile, 1f, 0f, normal, biomeTint: tinted));
+        vertices.Add(new Vertex(blockPosition + d, shade, shade, shade, 255, ChunkFaceTables.CropUv(face, td), tile, 1f, 0f, normal, biomeTint: tinted));
+        indices.Add((ushort)(indexOffset + 0));
+        indices.Add((ushort)(indexOffset + 1));
+        indices.Add((ushort)(indexOffset + 2));
+        indices.Add((ushort)(indexOffset + 0));
+        indices.Add((ushort)(indexOffset + 2));
+        indices.Add((ushort)(indexOffset + 3));
+        indexOffset += 4;
     }
 }

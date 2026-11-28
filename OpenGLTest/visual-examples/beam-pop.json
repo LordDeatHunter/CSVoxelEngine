@@ -1,0 +1,32 @@
+{
+  // The mining and placement pop of a timber beam: it must wear the bark on its long sides and the end grain on its
+  // ends only, as the chunk mesh draws it, never the end grain all round. Run from OpenGLTest/ with VOXEL_TIME=147
+  // VOXEL_SCRIPT=visual-examples/beam-pop.json. Just over the spawn's canopy: a post at rest, the same post mid-hit (survival), then
+  // a post placed on a stone block, shot at once while it pops in and again at rest.
+  "steps": [
+    { "op": "creative" },
+    { "op": "wait", "seconds": 12 },
+    { "op": "teleport", "pos": [0.5, 73.0, -1.9], "yaw": -90, "pitch": -10 },
+    { "op": "fly" },
+    { "op": "setblock", "pos": [0, 72, -4], "block": "oak_support_beam", "state": 4 },
+    { "op": "setblock", "pos": [0, 73, -4], "block": "oak_support_beam", "state": 4 },
+    { "op": "setblock", "pos": [2, 72, -4], "block": "stone" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "rest", "hideHud": true },
+    { "op": "creative", "on": false },
+    { "op": "fly" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "mine", "seconds": 0.35 },
+    { "op": "screenshot", "name": "mining", "hideHud": true },
+    { "op": "creative" },
+    { "op": "teleport", "pos": [2.5, 74.4, -2.5], "yaw": -90, "pitch": -45 },
+    { "op": "fly" },
+    { "op": "give", "block": "oak_support_beam", "count": 4 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "place" },
+    { "op": "screenshot", "name": "placing", "hideHud": true },
+    { "op": "teleport", "pos": [4.0, 74.0, -1.5], "yaw": -125, "pitch": -20 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "placed", "hideHud": true }
+  ]
+}

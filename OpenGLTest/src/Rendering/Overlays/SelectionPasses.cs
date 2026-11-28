@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
 using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Content.Models;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Data;
 using VoxelEngine.Effects.Climate;
@@ -67,21 +66,20 @@ internal sealed class SelectionPasses : IDisposable
     }
 
     /// <summary>
-    /// Draws each of the block's hitboxes as a box sampling its crop of the block's face
-    /// tiles (see <see cref="PopBoxEmitter"/>), so the mining pop starts from the block's real
-    /// shape with the chunk mesh's texel density: at grow 0 the boxes sit exactly inside their
+    /// Draws the block's pop as <see cref="PopBoxEmitter.EmitPop"/> builds it for its state (its model, or each of
+    /// <paramref name="boxes"/> sampling its crop of the tiles its emitter gives it), so the mining pop starts from the
+    /// block's real shape with the chunk mesh's texel density: at grow 0 the boxes sit exactly inside their
     /// outlines, and a hit grows every axis by the same absolute amount, so tiny blocks jump
     /// as visibly as full cubes. Grown, the boxes enclose the block baked into the chunk mesh,
     /// so the block appears to jump out of the terrain.
     /// </summary>
     internal void RenderBlockPop(Camera camera, Vector3 blockPosition, ushort blockId, float grow,
-        BlockHitbox[]? boxes = null, BakedModel? model = null)
+        BlockHitbox[] boxes, byte state)
     {
         var type = BlockType.ById[blockId];
         if (type == null) return;
 
-        boxes ??= BlockType.ById[blockId]?.Hitboxes ?? [BlockHitbox.FullCube];
-        var needed = model != null
+        var needed = PopBoxEmitter.PopModel(type, state) is { } model
             ? (model.Quads.Length + PopBoxEmitter.MaxQuadsPerBox - 1) / PopBoxEmitter.MaxQuadsPerBox
             : boxes.Length;
         if (needed > _popBoxCapacity)
@@ -90,25 +88,7 @@ internal sealed class SelectionPasses : IDisposable
         _popVerts.Clear();
         _popIndices.Clear();
         ushort indexOffset = 0;
-        var grownVec = new Vector3(grow);
-        var treeWood = BlockType.IsTreeWood(blockId);
-        // A facing block pops as its turned model and a loose-hitbox block (a crossed plant) as its own, not as a cube of its hitboxes
-        if (model != null)
-        {
-            PopBoxEmitter.EmitModel(_popVerts, _popIndices, ref indexOffset, model, grow, blockPosition,
-                tinted: type.ModelBiomeTint != null);
-        }
-        else
-        {
-            foreach (var box in boxes)
-            {
-                var half = (box.Size + grownVec) * 0.5f;
-                var grown = new BlockHitbox(box.Center - half, box.Center + half);
-                PopBoxEmitter.EmitBox(_popVerts, _popIndices, ref indexOffset,
-                    grown, box, blockPosition, type.FaceTiles, type.BiomeTint,
-                    treeWood ? PopBoxEmitter.TubeAxis(box) : -1);
-            }
-        }
+        PopBoxEmitter.EmitPop(_popVerts, _popIndices, ref indexOffset, type, state, boxes, grow, blockPosition);
         if (_popVerts.Count == 0) return;
 
         _owner.WorldShader.Use();

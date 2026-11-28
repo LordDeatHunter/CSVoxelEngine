@@ -14,9 +14,8 @@ namespace VoxelEngine.Chunks.Meshing;
 /// stub toward every neighbor beam <see cref="BeamShape.ConnectsTo"/> reaches, exactly the boxes
 /// <see cref="BeamShape.Boxes"/> hands the raycast and collision. A stub carries no end face (it meets the neighbor's
 /// end), and the body's end faces are left out where the cell beyond is a beam or an occluder, so a joint shows no
-/// buried face. The end tile is the one on the block model's north face, the bark the one on its up face (the model's
-/// boxes are partial, so <see cref="BlockType.FaceTiles"/> has no per-face tile to read). Faces are lit like the
-/// other emitters', shaded flat.
+/// buried face. The tiles follow <see cref="BeamShape.Tiles"/>, which the mining pop reads too. Faces are lit like
+/// the other emitters', shaded flat.
 /// </summary>
 internal static class BeamEmitter
 {
@@ -43,7 +42,7 @@ internal static class BeamEmitter
         for (var i = 0; i < 6; i++)
             lights[i] = EmitterFaceLight(i, padded, pIdx, sunLight, blockLight, lightBase, lightBase);
 
-        var (endTile, barkTile) = Tiles(type);
+        var (endTile, barkTile) = BeamShape.Tiles(type);
 
         BeamShape.BodyBox(axis, out var min, out var max);
         for (var face = 0; face < BeamShape.Directions; face++)
@@ -65,18 +64,6 @@ internal static class BeamEmitter
                 Face(vertices, indices, ref indexOffset, basePos, min, max, face, barkTile, lights);
             }
         }
-    }
-
-    // The end tile (the baked model's north face) and the bark tile (its up face), from the quads themselves
-    private static (ushort End, ushort Bark) Tiles(BlockType type)
-    {
-        ushort end = 0, bark = 0;
-        foreach (var quad in type.BakedModel!.Quads)
-        {
-            if (quad.Face == 0) end = quad.Tile;
-            else if (quad.Face == 4) bark = quad.Tile;
-        }
-        return (end, bark);
     }
 
     private static void Face(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,

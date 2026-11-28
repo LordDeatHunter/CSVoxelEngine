@@ -6,6 +6,7 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Data;
 using VoxelEngine.Particles;
+using VoxelEngine.WorldGen.Trees;
 using Xunit;
 
 namespace VoxelEngine.Tests.Particles;
@@ -239,6 +240,102 @@ public sealed class PopBoxEmitterTests
             }
         }
         Assert.True(checkedAny);
+    }
+
+    /// <summary>
+    /// The pop is a copy of the chunk mesh, whatever renderer draws the block: every block that pops, standing alone
+    /// in each state it is placed with, pops (<see cref="PopBoxEmitter.EmitPop"/>, the function the renderer streams)
+    /// wearing on every side exactly the tiles the real chunk mesher draws there. A new partial-block renderer that
+    /// dresses its boxes some other way than its <c>FaceTiles</c> fails here, instead of popping its end grain on every
+    /// side in game (the support beam did).
+    /// </summary>
+    [Fact]
+    public void EveryPoppableBlockPopsWearingTheTilesItsChunkMeshShows()
+    {
+        TestContent.EnsureLoaded();
+        var cells = new List<(ushort Id, byte State)>();
+        foreach (var type in BlockType.ById)
+        {
+            if (type == null || !PopBoxEmitter.CanPop(type, placing: false)) continue;
+            byte[] states = type.Renderer == BlockRenderer.TreeWood
+                ? [WoodState.Detached, WoodState.LyingX, WoodState.LyingZ]
+                : [0, 1, 2, 3, 4, 5, 6, 7];
+            foreach (var state in states)
+                cells.Add((type.Id, state));
+        }
+
+        // Each block alone in a cell with air on all six sides (every other cell), so nothing culls or connects
+        const int stride = 2;
+        const int perChunk = Chunk.Size / stride * (Chunk.Size / stride) * (Chunk.Size / stride);
+        var failures = new List<string>();
+        var compared = 0;
+        for (var start = 0; start < cells.Count; start += perChunk)
+        {
+            var (manager, center) = MeshTestWorld.WalledArea();
+            var placed = new Dictionary<(int, int, int), (ushort Id, byte State)>();
+            for (var i = 0; i < perChunk && start + i < cells.Count; i++)
+            {
+                var n = i;
+                var x = n % (Chunk.Size / stride) * stride;
+                n /= Chunk.Size / stride;
+                var y = n % (Chunk.Size / stride) * stride;
+                var z = n / (Chunk.Size / stride) * stride;
+                center.SetBlockRaw(x, y, z, cells[start + i].Id, cells[start + i].State);
+                placed[(x, y, z)] = cells[start + i];
+            }
+
+            var mesh = center.GenerateMeshData(manager)!;
+            var meshTiles = new Dictionary<(int, int, int), HashSet<(int Face, ushort Tile)>>();
+            CollectTiles(mesh.Vertices, meshTiles);
+            CollectTiles(mesh.TranslucentVertices, meshTiles);
+
+            foreach (var (cell, (id, state)) in placed)
+            {
+                // Drawn by another pass (a chest), or by nothing in this state: there is no mesh to copy
+                if (!meshTiles.TryGetValue(cell, out var drawn)) continue;
+                var type = BlockType.ById[id]!;
+                var (x, y, z) = cell;
+                var verts = new List<Vertex>();
+                var indices = new List<ushort>();
+                ushort offset = 0;
+                PopBoxEmitter.EmitPop(verts, indices, ref offset, type, state, BlockShape.BoxesAt(id, manager, x, y, z),
+                    0f, new Vector3(x, y, z));
+                var popped = new Dictionary<(int, int, int), HashSet<(int Face, ushort Tile)>>();
+                CollectTiles(verts, popped);
+                var pop = popped.GetValueOrDefault(cell) ?? [];
+                compared++;
+                for (var face = 0; face < 6; face++)
+                {
+                    // A leaf fringe's fins are a hashed decoration reaching past the cell that the chunk mesh keeps
+                    // drawing around the pop, so the pop does not copy them
+                    var want = drawn.Where(t => t.Face == face && !(type.HasFringe && t.Tile == type.FringeTile))
+                        .Select(t => t.Tile).Order().ToArray();
+                    // A face the mesher leaves out (snow's bottom, resting on the ground) is hidden either way
+                    if (want.Length == 0) continue;
+                    var got = pop.Where(t => t.Face == face).Select(t => t.Tile).Order().ToArray();
+                    if (!want.SequenceEqual(got))
+                        failures.Add($"{type.Name} state {state} face {face}: mesh [{string.Join(",", want)}] pop [{string.Join(",", got)}]");
+                }
+            }
+        }
+
+        Assert.True(compared > 0);
+        Assert.True(failures.Count == 0, string.Join("\n", failures));
+    }
+
+    // The (face, tile) pairs of every quad, keyed by the cell its center lies in
+    private static void CollectTiles(List<Vertex> vertices, Dictionary<(int, int, int), HashSet<(int Face, ushort Tile)>> into)
+    {
+        for (var q = 0; q + 3 < vertices.Count; q += 4)
+        {
+            // Nudged inward, so a face on the cell's boundary counts for its own cell
+            var face = vertices[q].Normal & 7;
+            var mid = (vertices[q].Position + vertices[q + 1].Position + vertices[q + 2].Position + vertices[q + 3].Position) * 0.25f
+                      - Chunk.CubeFaces[face].normal * 0.01f;
+            var cell = ((int)MathF.Floor(mid.X), (int)MathF.Floor(mid.Y), (int)MathF.Floor(mid.Z));
+            if (!into.TryGetValue(cell, out var set)) into[cell] = set = [];
+            set.Add((face, vertices[q].Layer));
+        }
     }
 
     /// <summary>A model pop grows every axis by the same absolute amount, so a short block jumps as far as it widens,

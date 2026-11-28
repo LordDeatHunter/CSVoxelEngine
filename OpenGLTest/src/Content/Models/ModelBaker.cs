@@ -92,10 +92,23 @@ public static class ModelBaker
         var fallback = quads.Count > 0 ? quads[0].Tile : default;
         for (var f = 0; f < 6; f++) faceTiles[f] = fallback;
 
+        // A side with no full face wears its largest quad facing that way (a beam's bark on its long sides, its end
+        // grain on its ends), so every cube copy of the block (break debris, drops, icons, the LOD) shows the tile
+        // the model shows on that side; only a side no quad faces keeps the first quad's tile
+        var largest = new float[6];
         foreach (var quad in quads)
         {
-            if (!quad.IsFullFace || hasFullFace[quad.Face]) continue;
-            hasFullFace[quad.Face] = true;
+            if (hasFullFace[quad.Face]) continue;
+            if (quad.IsFullFace)
+            {
+                hasFullFace[quad.Face] = true;
+                faceTiles[quad.Face] = quad.Tile;
+                continue;
+            }
+
+            var area = Vector3.Cross(quad.Positions[1] - quad.Positions[0], quad.Positions[3] - quad.Positions[0]).Length();
+            if (area <= largest[quad.Face]) continue;
+            largest[quad.Face] = area;
             faceTiles[quad.Face] = quad.Tile;
         }
 

@@ -9,9 +9,9 @@ namespace VoxelEngine.Content.Models;
 /// <param name="IsFullCube">Whether all six cube faces are fully covered, which is what lets a
 /// block occlude its neighbors and block light by default.</param>
 /// <param name="HasFullFace">Per engine face index, whether that cube face is fully covered.</param>
-/// <param name="FaceTiles">Per engine face index, the tile of that side's full face — or the
-/// first quad's tile as a fallback, so tile-based emitters (LOD, pebbles, tree wood) always
-/// have something sensible to sample.</param>
+/// <param name="FaceTiles">Per engine face index, the tile of that side's full face — or of the
+/// largest quad facing that side, or the first quad's tile when none does, so tile-based emitters
+/// and cube copies (LOD, pebbles, tree wood, break debris, drops) show each side's own tile.</param>
 public sealed record BakedModel(
     BakedQuad[] Quads,
     bool IsFullCube,

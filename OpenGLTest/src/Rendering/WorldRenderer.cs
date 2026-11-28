@@ -3,7 +3,6 @@ using System.Numerics;
 using Silk.NET.Windowing;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Models;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Goblins;
@@ -285,7 +284,7 @@ internal sealed class WorldRenderer
                 if (popGrow > 0f && !LeftClick.ShowsEatenFace && PopBoxEmitter.CanPop(BlockType.ById[LeftClick.BreakingBlockId], placing: false))
                     renderManager.Selection.RenderBlockPop(Camera, LeftClick.BreakingBlockPosition, LeftClick.BreakingBlockId, popGrow,
                         HitboxesAt(LeftClick.BreakingBlockPosition, LeftClick.BreakingBlockId),
-                        PopModelAt(LeftClick.BreakingBlockPosition, LeftClick.BreakingBlockId));
+                        StateAt(LeftClick.BreakingBlockPosition));
 
                 var selectedId = Edits.BlockIdAt(LeftClick.SelectedBlockPosition);
                 renderManager.Selection.RenderBlockSelection(Camera, LeftClick.SelectedBlockPosition, LeftClick.SelectedFaceNormal, popGrow,
@@ -304,7 +303,7 @@ internal sealed class WorldRenderer
                 && !(LeftClick.IsBreaking && LeftClick.BreakingBlockPosition == Placer.PlacePopPosition))
                 renderManager.Selection.RenderBlockPop(Camera, Placer.PlacePopPosition, Placer.PlacePopId, placePopGrow,
                     HitboxesAt(Placer.PlacePopPosition, Placer.PlacePopId),
-                    PopModelAt(Placer.PlacePopPosition, Placer.PlacePopId));
+                    StateAt(Placer.PlacePopPosition));
 
             renderManager.GpuTimer.EndGpuPass(ProfileSection.SelectPass);
             FrameProfiler.End(ProfileSection.SelectPass);
@@ -466,18 +465,12 @@ internal sealed class WorldRenderer
         return new MapFrame(tracker, _mapPins.Pins, focus, screen);
     }
 
-    /// <summary>
-    /// Hitboxes for the outline, break overlay and mining pop: the cell's drawn shape resolved
-    /// from the live world exactly as the raycast aims at it (see <see cref="BlockShape"/>).
-    /// </summary>
-    /// <summary>The model a facing block (a hollow log) is drawn with at this cell, turned to its
-    /// state's facing, or null for any other block (it pops as its hitboxes).</summary>
-    // The cloud pass, timed; SkyPasses.RenderClouds draws on only one of the frame's two calls
     // The glow buffer as a draw buffer, only while the bloom is on (a zero Bloom setting skips the
     // pass, so nothing need write it)
     private static void SetGlow(RenderManager renderManager, bool on) =>
         renderManager.Targets.SetGlowWrites(on && GameSettings.Bloom > 0f);
 
+    // The cloud pass, timed; SkyPasses.RenderClouds draws on only one of the frame's two calls
     private void RenderClouds(RenderManager renderManager, bool beforeWater)
     {
         FrameProfiler.Begin(ProfileSection.CloudPass);
@@ -487,12 +480,15 @@ internal sealed class WorldRenderer
         FrameProfiler.End(ProfileSection.CloudPass);
     }
 
-    /// <summary>The model the mining and placement pop draws for the block at <paramref name="blockPos"/> (the one the
-    /// chunk mesh draws for its state), or null to pop its hitboxes; see <see cref="PopBoxEmitter.PopModel"/>.</summary>
-    private BakedModel? PopModelAt(Vector3 blockPos, ushort blockId) =>
-        PopBoxEmitter.PopModel(BlockType.ById[blockId],
-            _chunkManager.GetStateGlobal((int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z));
+    // The state byte the mining and placement pop dresses the block by (PopBoxEmitter.EmitPop: its model or its boxes'
+    // tiles for that state)
+    private byte StateAt(Vector3 blockPos) =>
+        _chunkManager.GetStateGlobal((int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z);
 
+    /// <summary>
+    /// Hitboxes for the outline, break overlay and mining pop: the cell's drawn shape resolved
+    /// from the live world exactly as the raycast aims at it (see <see cref="BlockShape"/>).
+    /// </summary>
     private BlockHitbox[] HitboxesAt(Vector3 blockPos, ushort blockId) =>
         BlockShape.BoxesAt(blockId, _chunkManager, (int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z);
 }

@@ -159,7 +159,10 @@ selection ray, AO): follow the `partial-block` skill.
 Partial-block textures are **cropped, never stretched**: the chunk mesher samples `FaceTiles`
 crops (`ChunkFaceTables.TiledUv`/`CropUv`), and the mining pop draws the hitboxes the same way
 (`PopBoxEmitter`), so a new partial block needs no pop work as long as its `FaceTiles` are
-sensible (the baker falls back to the first quad's tile).
+sensible (a side with no full face takes the tile of the largest quad facing it, so break debris,
+drops and icons show each side's own tile). A new renderer that dresses its boxes by another rule
+adds it to `PopBoxEmitter.EmitPop`; `EveryPoppableBlockPopsWearingTheTilesItsChunkMeshShows` fails
+until it does.
 
 ### Multiblocks
 
