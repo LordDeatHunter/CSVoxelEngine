@@ -30,6 +30,7 @@ flat out uint fLayer;
 #ifdef TREE_PROXY
 layout (std430, binding = 3) readonly buffer TreePayload { uint treeWords[]; };
 flat out uint fTreeBase;
+flat out uint fTreeMask;
 out vec2 fTreeXZ;
 bool treePresent;
 uint treeBase;
@@ -124,6 +125,8 @@ void main() {
     gl_Position = uViewProj * vec4(TO_WORLD(displaced), 1.0);
 #ifdef TREE_PROXY
     fTreeBase = treeBase;
+    // The instance's coverage mask: the sky boxes' (flag SkyLayerGpu, header word 9) or the ground trees' (word 3)
+    fTreeMask = treeBase + treeWords[treeBase + ((treeWords[treeBase + treeWords[treeBase] + uint(gl_InstanceID) * 16u + 14u] & 2u) != 0u ? 9u : 3u)];
     fTreeXZ = TO_WORLD(displaced).xz - chunkOrigin.xz;
 #endif
 #else

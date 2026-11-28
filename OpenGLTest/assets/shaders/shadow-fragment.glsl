@@ -11,6 +11,7 @@ uniform int uOpaqueCasters;
 #ifdef TREE_PROXY
 layout (std430, binding = 3) readonly buffer TreePayload { uint treeWords[]; };
 flat in uint fTreeBase;
+flat in uint fTreeMask;
 in vec2 fTreeXZ;
 bool TreeTileVisible() {
     int side = int(treeWords[fTreeBase + 7u]);
@@ -18,7 +19,7 @@ bool TreeTileVisible() {
     if (any(lessThan(tile, ivec2(0))) || any(greaterThanEqual(tile, ivec2(side))))
         return false;
     int index = tile.x * side + tile.y;
-    uint bits = treeWords[fTreeBase + treeWords[fTreeBase + 3u] + uint(index >> 5)];
+    uint bits = treeWords[fTreeMask + uint(index >> 5)];
     return (bits & (1u << uint(index & 31))) != 0u;
 }
 #endif

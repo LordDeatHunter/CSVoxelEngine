@@ -53,7 +53,7 @@ in quotes. `plans/LAYERS.md` keeps the design decisions and the ideas left for l
   load sphere (TODO `M-29`). The sky islands do show: `LodTreeProxyEmitter.AddSkyIslands` draws every coarse cell of
   an island column (`SkyIslands.CollectIslands` over the whole region, the unbounded list overload) as one box of the
   far tree layer, from the island's bottom to its top (its lake's water level over a lake island's basin) and wearing
-  its biome's top block (or water), so the cover pass hides it as the full-detail chunks draw (`LodSkyIslandTests`).
+  its biome's top block (or water), so the cover pass hides it as the full-detail chunks draw (`LodSkyIslandTests`). The island boxes (`LodTreeInstance.IsSky`, a base in the island band) hand over apart from the ground trees: they stay out of the tiles' `ProxyYMin`/`ProxyYMax`, `LodTreeBuild.SkyRanges` derives their own per-tile interval from the instances (nothing new on the wire), `LodTreeCoverPass` builds a second mask from it, and the payload carries it after the ground mask (header word 9; the GPU-only instance flag `SkyLayerGpu` picks it in the tree shaders). An island hundreds of blocks overhead, whose chunks the load sphere never reaches, so never keeps the grove under it drawn as proxies.
 - **Budgets**: content ids are `ushort` (up to 65,535 shared by blocks and items), so they are no longer a
   budget; entities take no id. Status effects: 3 of the 8 slots (`burning`, `frostburn`, `spore`). Seed offsets
   162 (barrier ramps), 163 (hell caverns), 164 and 165 (hell biomes and pools), 166 and 167 (cloud patches),

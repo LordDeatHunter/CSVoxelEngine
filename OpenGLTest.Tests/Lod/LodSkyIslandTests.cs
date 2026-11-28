@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.Lod;
 using VoxelEngine.WorldGen.Sky;
@@ -52,5 +54,43 @@ public sealed class LodSkyIslandTests
             Assert.All(sky, t => Assert.InRange(t.BaseY, WorldGenerationConfig.SkyIslandBottomY, WorldGenerationConfig.SkyIslandTopY));
             Assert.True(mesh.YMax >= top, $"level {level}'s bounds stop at {mesh.YMax}, under the island's top {top}");
         }
+    }
+
+    [Fact]
+    public void AGroveUnderAnIslandHandsOverWithoutWaitingForTheIslandsChunks()
+    {
+        var island = Nearest(i => i.IsLandmass);
+        var span = LodRegion.Levels[0].RegionBlocks;
+        var x = (int)MathF.Floor(island.CenterX);
+        var z = (int)MathF.Floor(island.CenterZ);
+        for (var d = 0; d < 200 && !SkyIslandGenerator.TryGetColumn(island, x, z, out _, out _); d += 4) x++;
+        var built = LodRegion.BuildMeshData(0, (int)Math.Floor((double)x / span), (int)Math.Floor((double)z / span));
+        var side = span / 16;
+        var region = new LodRegion(null, new LodMeshData(0, built.X, built.Z, [], [], [], [],
+            built.YMin, built.YMax, new int[side * side], new int[side * side]) { Trees = built.Trees });
+        var regions = new LodRegionSet(new ConcurrentDictionary<(int Level, int X, int Z), LodRegion>(), new List<LodRegion>());
+        regions.AddRegion((0, built.X, built.Z), region);
+        var cover = new LodTreeCoverPass(regions);
+        var skyChunk = WorldGenerationConfig.SkyIslandBottomY >> 4;
+
+        // Every chunk under the island band has drawn, none of the island's: the ground trees hide, the island stays
+        cover.Update((_, _, minY, maxY) => maxY - 1 >> 4 < skyChunk);
+        var skyTiles = 0;
+        for (var tx = 0; tx < side; tx++)
+        for (var tz = 0; tz < side; tz++)
+        {
+            var i = tx * side + tz;
+            Assert.False(region.TreeVisibleAt(tx, tz), $"tile ({tx}, {tz})'s ground trees wait for the island overhead");
+            if (region.TreeSkyYMin[i] >= region.TreeSkyYMax[i]) continue;
+            skyTiles++;
+            Assert.True(region.TreeVisibleAt(tx, tz, sky: true), $"tile ({tx}, {tz})'s island hid before its chunks drew");
+        }
+        Assert.True(skyTiles > 0, $"no sky box over {island}");
+
+        // Once the island's chunks draw too, its boxes hide as well
+        cover.Update((_, _, _, _) => true);
+        for (var tx = 0; tx < side; tx++)
+        for (var tz = 0; tz < side; tz++)
+            Assert.False(region.TreeVisibleAt(tx, tz, sky: true));
     }
 }

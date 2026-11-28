@@ -13,7 +13,9 @@ internal readonly record struct LodTreeGpuPayload(byte[] Bytes, int MaskOffset, 
         var instanceBytes = checked(trees.Count * LodTreeInstance.ByteSize);
         var materialBytes = checked(trees.Materials.Length * LodTreeMaterial.ByteSize);
         var tintBytes = tint.ByteSize;
-        var maskBytes = checked(trees.GeneratedTiles.Length * sizeof(ulong));
+        // Two masks back to back: the ground trees', then the sky boxes' (LodTreeInstance.SkyLayerGpu picks one)
+        var layerMaskBytes = checked(trees.GeneratedTiles.Length * sizeof(ulong));
+        var maskBytes = checked(2 * layerMaskBytes);
         var total = checked(64 + instanceBytes + materialBytes + tintBytes + maskBytes);
         if (total > 12 * 1024 * 1024)
             throw new InvalidOperationException("One logical tree region exceeds the 12 MiB ceiling.");
@@ -38,6 +40,7 @@ internal readonly record struct LodTreeGpuPayload(byte[] Bytes, int MaskOffset, 
         WriteWord(bytes, 7, trees.ProxyYMin.Length == 0 ? 0 : (int)MathF.Sqrt(trees.ProxyYMin.Length));
         // Header word 8 was unused; the wire format carries only the logical build.
         WriteWord(bytes, 8, singleLayer ? 1 : 0);
+        WriteWord(bytes, 9, (maskOffset + layerMaskBytes) / 4);
         for (var i = 0; i < trees.Count; i++)
             trees.Instances[i].WriteRegionLittleEndian(originX, originZ,
                 bytes.AsSpan(instanceOffset + i * LodTreeInstance.ByteSize, LodTreeInstance.ByteSize));
@@ -47,8 +50,12 @@ internal readonly record struct LodTreeGpuPayload(byte[] Bytes, int MaskOffset, 
         MemoryMarshal.AsBytes(tint.Grass).CopyTo(bytes.AsSpan(tintOffset));
         MemoryMarshal.AsBytes(tint.Foliage).CopyTo(bytes.AsSpan(tintOffset + tintBytes / 2));
         for (var i = 0; i < trees.GeneratedTiles.Length; i++)
+        {
             BinaryPrimitives.WriteUInt64LittleEndian(bytes.AsSpan(maskOffset + i * sizeof(ulong)),
                 trees.GeneratedTiles[i]);
+            BinaryPrimitives.WriteUInt64LittleEndian(bytes.AsSpan(maskOffset + layerMaskBytes + i * sizeof(ulong)),
+                trees.GeneratedTiles[i]);
+        }
         return new LodTreeGpuPayload(bytes, maskOffset, maskBytes, singleLayer);
     }
 

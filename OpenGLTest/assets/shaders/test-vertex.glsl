@@ -81,6 +81,7 @@ out vec3 fWaterFlow;
 // offset; header offsets are 32-bit words relative to that allocation.
 layout (std430, binding = 3) readonly buffer TreePayload { uint treeWords[]; };
 flat out uint fTreeBase;
+flat out uint fTreeMask;
 out vec2 fTreeXZ;
 bool treePresent;
 uint treeBase;
@@ -245,6 +246,8 @@ void main() {
     fWorldPos = TO_WORLD(displaced);
 #ifdef TREE_PROXY
     fTreeBase = treeBase;
+    // The instance's coverage mask: the sky boxes' (flag SkyLayerGpu, header word 9) or the ground trees' (word 3)
+    fTreeMask = treeBase + treeWords[treeBase + ((treeWords[treeBase + treeWords[treeBase] + uint(gl_InstanceID) * 16u + 14u] & 2u) != 0u ? 9u : 3u)];
     fTreeXZ = fWorldPos.xz - chunkOrigin.xz;
 #endif
 #ifdef CHUNK_DRAW

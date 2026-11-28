@@ -16,6 +16,11 @@ internal readonly struct LodTreeInstance
     internal const int ByteSize = 64;
     internal const int NoMaterial = -1;
     internal const int AddedCap = 1;
+    /// <summary>
+    /// GPU-copy-only flag (never on the wire, see <see cref="WriteRegionLittleEndian"/>): the instance reads the
+    /// payload's sky coverage mask instead of the ground one.
+    /// </summary>
+    internal const int SkyLayerGpu = 2;
     // Region-local floats retain block precision here; world XZ stays signed integer until
     // the region origin is subtracted. These are representation limits, not worldgen tuning.
     internal const int MaxLocalCoordinate = 1 << 20;
@@ -61,6 +66,13 @@ internal readonly struct LodTreeInstance
 
     internal bool HasTrunk => (Flags & AddedCap) == 0;
     internal bool HasCrown => LeafMaterial != NoMaterial && CrownTop > CrownBottom;
+
+    /// <summary>
+    /// A box in the sky-island band (a far island column). Its tiles' hand-off to full detail is tracked apart from the
+    /// ground trees' (<see cref="LodTreeBuild.SkyRanges"/>): the chunks of an island hundreds of blocks overhead load
+    /// long after the grove under it, and one shared interval would keep the grove's proxies drawn beside the player.
+    /// </summary>
+    internal bool IsSky => BaseY >= WorldGenerationConfig.SkyIslandBottomY;
 
     internal static bool TryCreate(LodTreeProxy tree, int woodMaterial, int leafMaterial,
         int materialCount, bool added, out LodTreeInstance value)
@@ -142,6 +154,7 @@ internal readonly struct LodTreeInstance
         BinaryPrimitives.WriteInt32LittleEndian(destination[24..28], (int)((long)MaxX - originX));
         BinaryPrimitives.WriteInt32LittleEndian(destination[28..32], (int)((long)MinZ - originZ));
         BinaryPrimitives.WriteInt32LittleEndian(destination[32..36], (int)((long)MaxZ - originZ));
+        if (IsSky) BinaryPrimitives.WriteInt32LittleEndian(destination[56..60], Flags | SkyLayerGpu);
     }
 
     internal static bool TryReadLittleEndian(ReadOnlySpan<byte> source, int materialCount,

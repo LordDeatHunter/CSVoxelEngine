@@ -204,6 +204,8 @@ internal sealed class LodTreeProxyEmitter
             !instance.TryRegionProxy(_x0, _z0, out _))
             throw new InvalidOperationException("Admitted tree exceeds the compact LOD contract.");
         _instances.Add(instance);
+        // A sky box's interval is derived apart from the ground trees' (LodTreeBuild.SkyRanges)
+        if (instance.IsSky) return;
         if (!added) Mark(tree.Trunk());
         if (tree.HasCrown)
         {

@@ -143,6 +143,9 @@ public class LodRegion : IDisposable
     internal readonly ulong[] TreeSourceTiles;
     internal readonly int[] TreeYMin;
     internal readonly int[] TreeYMax;
+    /// <summary>The sky boxes' per-tile interval (<see cref="LodTreeBuild.SkyRanges"/>), covered apart from the ground trees'.</summary>
+    internal readonly int[] TreeSkyYMin;
+    internal readonly int[] TreeSkyYMax;
     internal readonly int TreeCount;
     private readonly ulong[] _treeVisibleTiles;
     internal bool HasTreeInstances => TreeCount > 0;
@@ -155,11 +158,12 @@ public class LodRegion : IDisposable
             return false;
         }
     }
-    internal bool TreeVisibleAt(int tileX, int tileZ)
+    /// <summary>Whether a tile's ground trees (or, with <paramref name="sky"/>, its sky boxes) still draw.</summary>
+    internal bool TreeVisibleAt(int tileX, int tileZ, bool sky = false)
     {
         var side = SizeBlocks / 16;
         if ((uint)tileX >= (uint)side || (uint)tileZ >= (uint)side) return false;
-        var i = tileX * side + tileZ;
+        var i = tileX * side + tileZ + (sky ? TreeSourceTiles.Length * 64 : 0);
         return (_treeVisibleTiles[i >> 6] & (1UL << (i & 63))) != 0;
     }
 
@@ -224,7 +228,9 @@ public class LodRegion : IDisposable
         TreeYMin = data.Trees.ProxyYMin;
         TreeYMax = data.Trees.ProxyYMax;
         TreeCount = data.Trees.Count;
-        _treeVisibleTiles = (ulong[])TreeSourceTiles.Clone();
+        data.Trees.SkyRanges(X * SizeBlocks, Z * SizeBlocks, out TreeSkyYMin, out TreeSkyYMax);
+        // The ground mask, then the sky mask, as the payload lays them out
+        _treeVisibleTiles = [.. TreeSourceTiles, .. TreeSourceTiles];
 
         try
         {
@@ -260,14 +266,17 @@ public class LodRegion : IDisposable
         }
     }
 
-    /// <summary>Publish a source/coverage mask once for all three draw passes.</summary>
-    internal void SetTreeCoverage(ReadOnlySpan<ulong> mask)
+    /// <summary>Publish the ground and sky coverage masks once for all three draw passes.</summary>
+    internal void SetTreeCoverage(ReadOnlySpan<ulong> ground, ReadOnlySpan<ulong> sky)
     {
-        if (mask.Length != _treeVisibleTiles.Length)
-            throw new ArgumentException("Tree mask length changed.", nameof(mask));
-        if (mask.SequenceEqual(_treeVisibleTiles)) return;
-        mask.CopyTo(_treeVisibleTiles);
-        if (HasTreeInstances) _treePool?.SetCoverage(TreeSlice, mask);
+        var words = TreeSourceTiles.Length;
+        if (ground.Length != words || sky.Length != words)
+            throw new ArgumentException("Tree mask length changed.", nameof(ground));
+        if (ground.SequenceEqual(_treeVisibleTiles.AsSpan(0, words)) &&
+            sky.SequenceEqual(_treeVisibleTiles.AsSpan(words))) return;
+        ground.CopyTo(_treeVisibleTiles);
+        sky.CopyTo(_treeVisibleTiles.AsSpan(words));
+        if (HasTreeInstances) _treePool?.SetCoverage(TreeSlice, _treeVisibleTiles);
         _treePool?.NoteDrawSetChange();
         _pool?.NoteDrawSetChange();
     }
