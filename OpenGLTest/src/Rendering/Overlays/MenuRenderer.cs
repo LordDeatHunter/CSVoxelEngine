@@ -320,7 +320,7 @@ internal sealed class MenuRenderer
     // The worlds list with its CREATE / BACK buttons.
     private void DrawWorldsPage(MainMenuView view, Vector2 screen)
     {
-        DrawListPage(view, screen, "WORLDS", MainMenuPage.Worlds, view.Worlds.Count, view.ScrollOffset,
+        DrawListPage(view, screen, $"WORLDS ({view.Worlds.Count})", MainMenuPage.Worlds, view.Worlds.Count, view.ScrollOffset,
             view.WorldListFailed ? "World list could not be read" : "No worlds yet - create one", WorldRow);
 
         DrawBottomPair(screen, "CREATE");
