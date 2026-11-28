@@ -7,7 +7,7 @@
   "palette": {
     "p": "oak_planks",
     "s": "oak_planks_slab",
-    "P": "oak_support_post",
+    "P": {"block": "oak_support_beam", "facing": "up"},
     "f": "oak_fence",
     "w": "cobweb"
   },

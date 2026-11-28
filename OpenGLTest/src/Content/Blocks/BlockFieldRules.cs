@@ -47,8 +47,9 @@ internal static class BlockFieldRules
             "multiblock" => BlockRenderer.Multiblock,
             "multiblock_part" => BlockRenderer.MultiblockPart,
             "pane" => BlockRenderer.Pane,
+            "beam" => BlockRenderer.Beam,
             _ => throw new InvalidOperationException(
-                $"Block '{path}' has unknown renderer '{definition.Renderer}'; expected model, tree_wood, pebbles, branch_pile, ingot_pile, snow_layers, fluid, quern, multiblock, multiblock_part or pane."),
+                $"Block '{path}' has unknown renderer '{definition.Renderer}'; expected model, tree_wood, pebbles, branch_pile, ingot_pile, snow_layers, fluid, quern, multiblock, multiblock_part, pane or beam."),
         };
 
     /// <summary>The pane profile of a <c>pane</c> block (null for every other renderer), refusing a pane object anywhere else.</summary>

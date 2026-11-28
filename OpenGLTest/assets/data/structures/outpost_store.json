@@ -6,7 +6,7 @@
   "groundLayer": 1,
   "palette": {
     "p": "oak_planks",
-    "P": "oak_support_post",
+    "P": {"block": "oak_support_beam", "facing": "up"},
     "f": "oak_fence",
     "w": "cobweb",
     "L": "lantern",

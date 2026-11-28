@@ -28,6 +28,7 @@ public static class BlockShape
         if (type.Renderer == BlockRenderer.SnowLayers)
             return SnowShape.GetBoxes(x, y, z, chunks.GetStateGlobal(x, y, z), type.StackMax);
         if (type.Renderer == BlockRenderer.Pane) return PaneShape.GetBoxesAt(chunks, x, y, z);
+        if (type.Renderer == BlockRenderer.Beam) return BeamShape.GetBoxesAt(chunks, x, y, z);
         if (type.Renderer is BlockRenderer.Multiblock or BlockRenderer.MultiblockPart)
             return MultiblockBoxes.At(type, chunks.GetStateGlobal(x, y, z)) ?? type.Hitboxes;
         if (type.RotatedHitboxes is { } rotated)

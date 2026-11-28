@@ -462,6 +462,14 @@ internal static class ChunkMeshBuilder
                 continue;
             }
 
+            // A beam is a body along its axis plus a stub toward each beam that points at it (BeamEmitter)
+            if (type.Renderer == BlockRenderer.Beam)
+            {
+                BeamEmitter.EmitBeam(vertices, indices, ref indexOffset, padded, paddedState, pIdx, sunLight, blockLight,
+                    x, y, z, type, basePos);
+                continue;
+            }
+
             // A multiblock part is a solid, occluding cell that draws nothing: the anchor's
             // model already covers the whole volume it belongs to.
             if (type.Renderer == BlockRenderer.MultiblockPart) continue;

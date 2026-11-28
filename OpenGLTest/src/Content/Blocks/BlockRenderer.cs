@@ -24,6 +24,8 @@ namespace VoxelEngine.Content.Blocks;
 /// <see cref="Pane"/> is a glass pane: a thin center post plus an arm toward every neighboring
 /// pane or solid full cube, derived from the neighbors at mesh time (see <see cref="PaneShape"/>);
 /// its model only supplies the tiles and the icon.
+/// <see cref="Beam"/> is a timber beam: an 8 px square beam along the axis its state byte names, plus a stub toward
+/// every neighbor beam that points at it, so beams join in a T or a + (see <see cref="BeamShape"/>).
 /// </summary>
 public enum BlockRenderer
 {
@@ -38,4 +40,5 @@ public enum BlockRenderer
     Multiblock,
     MultiblockPart,
     Pane,
+    Beam,
 }

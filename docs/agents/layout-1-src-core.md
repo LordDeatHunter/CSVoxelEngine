@@ -144,6 +144,7 @@ OpenGLTest/
         FluidEmitter.cs        # a fluid cell's surface and side quads: order-independent corner heights, corner light, per-corner flow codes
         GreedyKey.cs           # the greedy pass's packed face key (id 0-15, AO 16-23, submerged 24, water surface 25-31): Pack, WithSurface and the decoders
         MeshScratch.cs         # per-thread scratch buffers of the binary greedy mesh pass
+        BeamEmitter.cs         # a timber beam cell from the padded snapshot: body along its axis + a stub to each beam pointing at it
         PaneEmitter.cs         # a pane cell from the padded snapshot: post + arms, no face between
                                #   connected panes, caps culled against a same-shaped pane above/below
         StackEmitter.cs        # the stack-block emitters: pebble piles, branch piles, layered snow
@@ -372,6 +373,7 @@ OpenGLTest/
                                #   a direction or a whole baked model to a facing; the legal sizes
         PaneProfile.cs         # one pane block's dimensions (its "pane" JSON): post and
                                #   arm widths, the rails an arm fills, interned; its boxes
+        BeamShape.cs           # the beam renderer's shape: axis from the state byte, which neighbor beams get a stub, the boxes
         PaneShape.cs           # the pane renderer's shape: which neighbors get an arm,
                                #   post/arm boxes, the cached hitboxes per arm mask
         SnowShape.cs           # state-aware hitbox shape of layered snow

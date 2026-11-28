@@ -120,8 +120,8 @@ and two to four **galleries** (`OutpostGallery`): straight corridors three wide 
 at floor level for `MinGalleryLength..MaxGalleryLength` blocks past the wall.
 
 `OutpostStamp` (stage `Outposts`, after the spider dens and before the underground ruins, band `WriteBand`, a
-`StampGateTests` row) writes a chunk's share. The hall is cleared and propped: `oak_support_post` columns on a
-`PostGrid` from the floor to the roof (only where the column's foot is the hall's own floor), an `oak_support_beam` either
+`StampGateTests` row) writes a chunk's share. The hall is cleared and propped: upright `oak_support_beam` columns on a
+`PostGrid` from the floor to the roof (only where the column's foot is the hall's own floor), a horizontal `oak_support_beam` either
 side of each post's head, a standing lantern at some feet, cobwebs under the shell, and `oak_planks` wherever the floor
 lies over open cave, so a hall over a cavern is a plank platform. A gallery gets a post-beam-post frame every `FrameStep`,
 a hanging lantern under every `LanternEveryFrames`th and cobwebs under its roof; where its floor is open cave the cell's

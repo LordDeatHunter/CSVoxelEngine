@@ -43,7 +43,7 @@ public static class PopBoxEmitter
     /// in place, so the whole stack would flash). A new renderer pops only once it is added here deliberately.
     /// </summary>
     public static bool CanPop(BlockType? type, bool placing) =>
-        type is { Renderer: BlockRenderer.Model or BlockRenderer.TreeWood or BlockRenderer.SnowLayers or BlockRenderer.Pane }
+        type is { Renderer: BlockRenderer.Model or BlockRenderer.TreeWood or BlockRenderer.SnowLayers or BlockRenderer.Pane or BlockRenderer.Beam }
         && !(placing && type.StackMax > 0);
 
     /// <summary>

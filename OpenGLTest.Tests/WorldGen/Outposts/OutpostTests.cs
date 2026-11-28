@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Interaction;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Structures;
@@ -60,12 +61,12 @@ public sealed class OutpostTests : IDisposable
         var site = Nearest();
         var world = new Region(site);
         ushort Id(string name) => ContentRegistry.RequireBlock(name).Id;
-        ushort post = Id("oak_support_post"), beam = Id("oak_support_beam"), rope = Id("rope"), lantern = Id("lantern");
+        ushort beam = Id("oak_support_beam"), rope = Id("rope"), lantern = Id("lantern");
 
         int posts = 0, ropes = 0, lanterns = 0, beams = 0;
         foreach (var (x, y, z, id, state) in world.Cells())
         {
-            if (id == post)
+            if (id == beam && (state & Placement.UprightHollow) != 0)
             {
                 posts++;
                 var below = world.At(x, y - 1, z);
@@ -108,8 +109,8 @@ public sealed class OutpostTests : IDisposable
         var chunk = new Chunk(null!, new Vector3(site.CenterX >> Chunk.SizeShift, site.FloorY >> Chunk.SizeShift,
             site.CenterZ >> Chunk.SizeShift), generateBlockData: false);
         ChunkTerrainFill.GenerateBlockData(chunk);
-        var post = ContentRegistry.RequireBlock("oak_support_post").Id;
-        Assert.DoesNotContain(post, chunk.Storage.ToDense());
+        var beam = ContentRegistry.RequireBlock("oak_support_beam").Id;
+        Assert.DoesNotContain(beam, chunk.Storage.ToDense());
     }
 
     /// <summary>Every chunk an outpost can write, generated on demand.</summary>

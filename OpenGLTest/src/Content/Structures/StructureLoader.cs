@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using VoxelEngine.Content.Definitions;
+using VoxelEngine.Interaction;
 
 namespace VoxelEngine.Content.Structures;
 
@@ -159,7 +160,7 @@ internal static class StructureLoader
                 "south" => (door.Offset, size - 1),
                 "west" => (0, door.Offset),
                 "east" => (size - 1, door.Offset),
-                _ => throw new InvalidOperationException(fail($"has a door on side '{door.Side}'; expected north, south, west or east."))
+                _ => throw new InvalidOperationException(fail($"has a door on side '{door.Side}'; expected north, south, west, east or up."))
             };
             if (cells.Contains(cell)) throw new InvalidOperationException(fail($"has two doors in cell {cell}."));
             cells.Add(cell);
@@ -232,7 +233,8 @@ internal static class StructureLoader
             "south" => 1,
             "west" => 2,
             "east" => 3,
-            _ => throw new InvalidOperationException(fail($"has facing '{facingName}'; expected north, south, west or east."))
+            "up" => Placement.UprightHollow,
+            _ => throw new InvalidOperationException(fail($"has facing '{facingName}'; expected north, south, west, east or up."))
         };
         return (id, (byte)state, true);
     }

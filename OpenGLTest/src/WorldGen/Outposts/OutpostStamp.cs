@@ -1,6 +1,7 @@
 using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
+using VoxelEngine.Interaction;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Structures;
@@ -24,16 +25,17 @@ public static class OutpostStamp
     // Facing states (the engine's north, south, west, east order): a beam's model runs along Z at north
     private const byte AlongZ = 0;
     private const byte AlongX = 2;
+    // A beam stood on end (a post): Placement.UprightHollow
+    private const byte Upright = Placement.UprightHollow;
     // A lantern's state bit 0: standing on the floor instead of hanging
     private const byte Standing = 1;
 
     /// <summary>Blocks the stamp writes; resolved once in the static constructor.</summary>
-    public static readonly ushort Post, Beam, Planks, Fence, Rope, Lantern, Cobweb, Chest;
+    public static readonly ushort Beam, Planks, Fence, Rope, Lantern, Cobweb, Chest;
 
     static OutpostStamp()
     {
         ushort Block(string name) => ContentRegistry.RequireBlock(name).Id;
-        Post = Block("oak_support_post");
         Beam = Block("oak_support_beam");
         Planks = Block("oak_planks");
         Fence = Block("oak_fence");
@@ -122,7 +124,7 @@ public static class OutpostStamp
     /// </summary>
     internal static (ushort Id, byte State) HallCell(OutpostSite site, int x, int y, int z)
     {
-        if (IsPropColumn(site, x, z)) return (Post, 0);
+        if (IsPropColumn(site, x, z)) return (Beam, Upright);
         // A beam either side of a post's head: the cell under the roof beside the post's top cell
         if (!site.Holds(x, y + 1, z)
             && ((IsPropColumn(site, x - 1, z) && site.Holds(x - 1, y, z)) || (IsPropColumn(site, x + 1, z) && site.Holds(x + 1, y, z))))
@@ -176,7 +178,7 @@ public static class OutpostStamp
                 var drop = side == 0 || !frame ? -1 : side < 0 ? bridge.DropLeft[t] : bridge.DropRight[t];
                 for (var k = 0; k < drop; k++)
                     if (chunk.Holds(x, floor - 2 - k, z) && !BlockType.IsSolid(chunk.At(x, floor - 2 - k, z)))
-                        chunk.Set(x, floor - 2 - k, z, Post);
+                        chunk.Set(x, floor - 2 - k, z, Beam, Upright);
             }
 
             if (ropeHere)
@@ -199,7 +201,7 @@ public static class OutpostStamp
         {
             if (h == 2) return (Beam, across);
             // The post on the side a rope hangs off is left out, so the deck opens onto the rope
-            if (side != 0) return ropeHere && side == gallery.RopeSide ? (BlockType.Air, (byte)0) : (Post, (byte)0);
+            if (side != 0) return ropeHere && side == gallery.RopeSide ? (BlockType.Air, (byte)0) : (Beam, Upright);
             if (h == 1 && t / OutpostConfig.FrameStep % OutpostConfig.LanternEveryFrames == 0) return (Lantern, 0);
             return (BlockType.Air, 0);
         }

@@ -1,0 +1,37 @@
+{
+  // Timber beams joining in a T and a +. Run from OpenGLTest/ with VOXEL_TIME=147
+  // VOXEL_SCRIPT=visual-examples/beams.json. Over the spawn: a lone post, a post with one beam into its side (a T),
+  // a post with beams on all four sides (a +), a beam in a row of three along X with a post over its middle, and a
+  // post stood on a stone block. Filmed from the front and from the side.
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [8.5, 66.5, 0.5], "yaw": 180, "pitch": -5 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "setblock", "pos": [0, 64, -6], "block": "oak_support_beam", "state": 4 },
+    { "op": "setblock", "pos": [0, 65, -6], "block": "oak_support_beam", "state": 4 },
+    { "op": "setblock", "pos": [0, 66, -6], "block": "oak_support_beam", "state": 4 },
+    { "op": "setblock", "pos": [0, 64, -2], "block": "oak_support_beam", "state": 4 },
+    { "op": "setblock", "pos": [0, 65, -2], "block": "oak_support_beam", "state": 4 },
+    { "op": "setblock", "pos": [0, 66, -2], "block": "oak_support_beam", "state": 4 },
+    { "op": "setblock", "pos": [0, 65, -1], "block": "oak_support_beam", "state": 0 },
+    { "op": "setblock", "pos": [0, 65, 0], "block": "oak_support_beam", "state": 0 },
+    { "op": "setblock", "pos": [0, 64, 2], "block": "oak_support_beam", "state": 4 },
+    { "op": "setblock", "pos": [0, 65, 2], "block": "oak_support_beam", "state": 4 },
+    { "op": "setblock", "pos": [0, 66, 2], "block": "oak_support_beam", "state": 4 },
+    { "op": "setblock", "pos": [0, 65, 1], "block": "oak_support_beam", "state": 0 },
+    { "op": "setblock", "pos": [0, 65, 3], "block": "oak_support_beam", "state": 0 },
+    { "op": "setblock", "pos": [-1, 65, 2], "block": "oak_support_beam", "state": 2 },
+    { "op": "setblock", "pos": [1, 65, 2], "block": "oak_support_beam", "state": 2 },
+    { "op": "setblock", "pos": [0, 64, 6], "block": "stone" },
+    { "op": "setblock", "pos": [0, 65, 6], "block": "oak_support_beam", "state": 4 },
+    { "op": "setblock", "pos": [0, 66, 5], "block": "oak_support_beam", "state": 0 },
+    { "op": "setblock", "pos": [0, 66, 6], "block": "oak_support_beam", "state": 0 },
+    { "op": "setblock", "pos": [0, 66, 7], "block": "oak_support_beam", "state": 0 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "beams-front", "hideHud": true },
+    { "op": "teleport", "pos": [7.5, 68.5, 7.5], "yaw": -135, "pitch": -15 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "beams-side", "hideHud": true }
+  ]
+}

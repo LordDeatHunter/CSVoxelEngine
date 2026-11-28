@@ -1,16 +1,16 @@
 {
-  // A timber beam under a ceiling: one 8 px square box along Z (the north facing) in the top half of the
-  // cell, turned to X for the west and east facings. The block's hitbox is this box.
+  // A timber beam: one 8 px square box through the middle of the cell, authored along Z (the placement
+  // turns it to X, or stands it upright). The block's hitbox is this box.
   "textures": { "particle": "#side" },
   "elements": [
     {
-      "from": [4, 8, 0],
-      "to": [12, 16, 16],
+      "from": [4, 4, 0],
+      "to": [12, 12, 16],
       "faces": {
-        "down": { "texture": "#side" },
-        "up": { "texture": "#side", "cullface": "up" },
         "north": { "texture": "#end", "cullface": "north" },
         "south": { "texture": "#end", "cullface": "south" },
+        "up": { "texture": "#side" },
+        "down": { "texture": "#side" },
         "west": { "texture": "#side" },
         "east": { "texture": "#side" }
       }

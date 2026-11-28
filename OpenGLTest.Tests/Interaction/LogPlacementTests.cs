@@ -23,7 +23,8 @@ public sealed class LogPlacementTests
     private static readonly Vector3[] Flat = [-Vector3.UnitZ, Vector3.UnitZ, -Vector3.UnitX, Vector3.UnitX];
 
     private static BlockType[] Logs(bool hollow) =>
-        BlockType.Types.Values.Where(t => t.AxisFromFace && (t.Renderer == BlockRenderer.TreeWood) != hollow).ToArray();
+        BlockType.Types.Values.Where(t => t.AxisFromFace
+            && t.Renderer == (hollow ? BlockRenderer.Model : BlockRenderer.TreeWood)).ToArray();
 
     // Whichever way the player is turned or tilted, placement must give the same answer for a face
     private static readonly Vector3[] Looks =

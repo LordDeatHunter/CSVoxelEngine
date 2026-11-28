@@ -151,9 +151,9 @@ internal static class BlockSchemaParser
         };
         switch (facing)
         {
-            case true when renderer != BlockRenderer.Model:
+            case true when renderer is not (BlockRenderer.Model or BlockRenderer.Beam):
                 throw new InvalidOperationException(
-                    $"Block '{path}' sets facing on renderer '{definition.Renderer}'; only a model block turns its model by the state byte.");
+                    $"Block '{path}' sets facing on renderer '{definition.Renderer}'; only a model or beam block turns by the state byte.");
             case true when fluid || falls || stackMax >= 2:
                 throw new InvalidOperationException(
                     $"Block '{path}' sets facing with fluid, falls or stackMax; each of those owns the state byte the facing lives in.");
