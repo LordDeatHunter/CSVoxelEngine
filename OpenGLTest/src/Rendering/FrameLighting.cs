@@ -433,9 +433,11 @@ internal sealed class FrameLighting
         _fireLightStart = _pointCount;
         if (campfires != null)
         {
-            foreach (var light in campfires)
+            Span<int> nearest = stackalloc int[LightingConfig.MaxPointLights - _pointCount];
+            var nearestCount = FireLightSelection.Nearest(campfires, _cameraPos, nearest);
+            for (var n = 0; n < nearestCount; n++)
             {
-                if (_pointCount >= LightingConfig.MaxPointLights) break;
+                var light = campfires[nearest[n]];
                 var flicker = LightFlicker.Campfire(_time, LightFlicker.CellPhase(light.Cell));
                 _pointPos[_pointCount] = light.Cell + FireLightOffset;
                 _pointColors[_pointCount] = light.Color * (2.0f * light.Strength * flicker);
