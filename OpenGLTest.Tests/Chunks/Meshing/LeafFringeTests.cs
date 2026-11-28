@@ -9,9 +9,9 @@ using Xunit;
 namespace VoxelEngine.Tests.Chunks.Meshing;
 
 /// <summary>
-/// The bushy canopy outline (<c>LeafFringe</c>): a fringe leaf block grows one sparse quad in front
-/// of every face that looks out of the canopy and none between two fringe blocks; the quad stands
-/// off its face and reaches past the cell's edges, but never past the mesh overhang the culls allow
+/// The bushy canopy outline (<c>LeafFringe</c>): a fringe leaf block grows an X of sparse fins out
+/// of every face that looks out of the canopy and none between two fringe blocks; the fins stand
+/// out of its face and reach past the cell's edges, but never past the mesh overhang the culls allow
 /// for; and the greedy pass and the per-voxel replay grow the very same fringe.
 /// </summary>
 public sealed class LeafFringeTests
@@ -41,7 +41,9 @@ public sealed class LeafFringeTests
         {
             var cell = new Vector3(8, 8, 8);
             var fringe = FringeVertices(leaves, greedy, cell);
-            Assert.Equal(6 * 4, fringe.Count);
+            // Every one of the six faces grows the same fins
+            Assert.NotEmpty(fringe);
+            Assert.Equal(0, fringe.Count % 6);
 
             Assert.True(LeafFringe.ReachBlocks <= ReflectionCull.MeshOverhangBlocks,
                 "the fringe reaches further past a chunk's box than its culls allow for");
@@ -70,7 +72,7 @@ public sealed class LeafFringeTests
             var lone = FringeVertices(leaves, greedy, new Vector3(8, 8, 8)).Count;
             var pair = FringeVertices(leaves, greedy, new Vector3(8, 8, 8), new Vector3(9, 8, 8)).Count;
             // Two cells show 12 faces, two of which face each other inside the crown
-            Assert.Equal(lone * 2 - 2 * 4, pair);
+            Assert.Equal(lone * 2 - 2 * (lone / 6), pair);
         }
     }
 

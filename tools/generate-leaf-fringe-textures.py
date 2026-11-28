@@ -1,7 +1,7 @@
 """Cuts the sparse leaf-fringe tiles the bushy canopies wear (`<tile>_fringe.png`).
 
-A leaf block with a `fringe` tile gets one extra quad in front of every outward face
-(ChunkMesher.EmitLeafFringe), reaching past the cell's edges, so the canopy's outline breaks up
+A leaf block with a `fringe` tile grows an X of crossed fins out of every outward face
+(LeafFringe), reaching past the cell's edges, so the canopy's outline breaks up
 into loose leaf clumps instead of a cube's straight edges. That quad needs a sparse tile: this
 script keeps the source tile's own texels only inside a set of jagged round clumps scattered
 over the tile, wrapped at the borders so the tile still repeats seamlessly. Each tinted species

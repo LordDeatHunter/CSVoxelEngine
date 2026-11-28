@@ -1,0 +1,26 @@
+{
+  // The bushy canopy outline (LeafFringe): run from OpenGLTest/ with VOXEL_TIME=147. Shots land in
+  // visual/leaf-fringe/. An oak is grown on the open grass patch at the desert's edge (ground top
+  // y 10 at x 154, z 136) and filmed from the side, from below its crown and from above: every
+  // outward leaf face should grow an X of crossed leafy fins that spill over the crown's edges and
+  // corners, never a flat shell parallel to the faces.
+  "steps": [
+    { "op": "wait", "seconds": 10 },
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [146.0, 16.0, 136.5], "yaw": 0, "pitch": -5 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "grow", "species": "oak", "pos": [154, 136], "steps": 40 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "hideHud": true },
+    { "op": "teleport", "pos": [150.0, 13.0, 133.0], "yaw": 40, "pitch": 35 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "hideHud": true },
+    { "op": "teleport", "pos": [148.0, 27.0, 130.0], "yaw": 45, "pitch": -45 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "hideHud": true },
+    { "op": "teleport", "pos": [147.0, 18.0, 129.0], "yaw": 45, "pitch": -12 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "hideHud": true }
+  ]
+}

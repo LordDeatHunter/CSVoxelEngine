@@ -204,10 +204,13 @@ neighbor when a chunk that is not all air arrives, or a tower ceiling in a late 
 sunlit patch on the floor under it for good. `LightFloodTests`, `TowerInteriorLightTests`, `LateNeighborRelightTests`.
 
 **Leaf fringe.** A leaf block with a `fringe` tile (`BlockType.HasFringe`/`FringeTile`, resolved in
-`ModelBakeSteps.ResolveFringes`) grows one extra quad per face that looks out of the canopy (`LeafFringe.Grows`: the
-neighbor is no fringe block and the face was not culled): parallel to the face, a hashed depth off it and reaching
-past each edge (`LeafFringe.ReachBlocks`, within `ReflectionCull.MeshOverhangBlocks`, so the chunk culls need no new
-margin), wearing a sparse tile of loose clumps, so the crown's outline breaks up. It never merges: the greedy pass emits
+`ModelBakeSteps.ResolveFringes`) grows an X of two crossed fins out of every face that looks out of the canopy (`LeafFringe.Grows`: the
+neighbor is no fringe block and the face was not culled), like a cross plant's planes: each fin stands perpendicular to
+the face along one of its diagonals, turned a hashed few degrees off it (so fins of neighboring faces on one diagonal line
+never share a plane), roots behind the face, sticks a hashed height out of it and runs past the face's corners
+(`LeafFringe.ReachBlocks`, within `ReflectionCull.MeshOverhangBlocks`, so the chunk culls need no new margin), drawn
+from both sides and wearing a sparse tile of loose clumps, so the crown's outline breaks up into tufts
+(`visual-examples/leaf-fringe.json`). It never merges: the greedy pass emits
 it from the face's keying step with the face's own decoded corner values, and the per-voxel replay right after the face's
 quad, so both paths agree (`LeafFringeTests`). It sways and takes the leaves' biome tint (sampled at the face's corners)
 and is an alpha-tested tile in `BlockType.CutoutTiles`. A felled crown (`CellBatchMesher`) carries it too.

@@ -190,12 +190,19 @@ public static class SurfaceShadingConfig
     public const float LeafSwayStrength = 1f;
 
     // --- Leaf fringe (LeafFringe, the bushy canopy outline) ---
-    // How far a fringe quad stands in front of its leaf face, in blocks: each face picks a hashed
-    // depth in [min, max], so neighboring fringes never share a plane (no z-fighting where they overlap)
-    public const float LeafFringeOffsetMin = 0.12f;
-    public const float LeafFringeOffsetMax = 0.3f;
-    // How far the fringe reaches past each edge of its face, in blocks, so the clumps spill over the
-    // canopy's corners and the outline breaks up. Fringe reach (offset + overhang) must stay under
-    // ReflectionCull.MeshOverhangBlocks.
-    public const float LeafFringeOverhang = 0.3f;
+    // How far a fringe fin sticks out of its leaf face, in blocks: each face picks a hashed height in
+    // [min, max] so the tufts along a canopy's side are uneven
+    public const float LeafFringeHeightMin = 0.25f;
+    public const float LeafFringeHeightMax = 0.45f;
+    // How deep a fin roots behind its face, so it reads as growing out of the leaves (seen through
+    // their holes) rather than glued onto them
+    public const float LeafFringeInset = 0.3f;
+    // Half the length of a fin along its face's diagonal, from the face center, in blocks: past the
+    // face's corners (0.707) so the tufts spill over the canopy's edges. Must stay above
+    // 0.5 / sin(45 deg - LeafFringeJitterDegrees) so a fin's every corner stays off its cell, and
+    // with the height under ReflectionCull.MeshOverhangBlocks (LeafFringe.ReachBlocks).
+    public const float LeafFringeHalfSpan = 1f;
+    // How far each fin turns off its diagonal around the face normal, either way, in degrees: fins of
+    // neighboring faces along one diagonal line would otherwise share a plane and z-fight where they overlap
+    public const float LeafFringeJitterDegrees = 10f;
 }
