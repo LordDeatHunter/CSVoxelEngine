@@ -106,8 +106,8 @@ internal sealed class LodTreeProxyEmitter
             _generated, _yMin, _yMax);
     }
 
-    // The sky islands over the region: each coarse cell of an island column is a box from the island's bottom to its top,
-    // wearing its biome's top block (so its sides read as turf over soil), or its lake's water over a lake island's basin.
+    // The sky islands over the region: each coarse cell of an island column is a stack of boxes, one per layer the column
+    // is built of (its biome's core, soil and top block), with a lake island's water over its basin.
     // A render approximation like the trees: worldgen alone, the full-detail chunks cover it once they draw.
     private void AddSkyIslands()
     {
@@ -131,12 +131,23 @@ internal sealed class LodTreeProxyEmitter
                 if (dx * dx + dz * dz >= island.Radius * island.Radius) continue;
                 if (!SkyIslandGenerator.TryGetColumn(island, x, z, out var bottom, out var top, out var water)) continue;
 
+                // The column's own layers (SkyIslandPalette.BlockAt): core, soil, the top cell, and a lake's water over it
                 var palette = SkyBiomes.Palette(SkyBiomes.OfColumn(island, x, z));
-                var cap = water > top ? TerrainGenerator.SeaBlock : palette.Top;
-                TryAdd(new LodTreeProxy(bx, bz, bottom, bottom, Math.Max(top, water) + 1, bx, bx + size, bz, bz + size, 1,
-                    palette.Core, cap, LodCrownProfile.Column), false);
+                var soil = Math.Max(bottom, top - palette.SoilDepth);
+                AddIslandLayer(bx, bz, bottom, soil, palette.Core, palette.Core);
+                AddIslandLayer(bx, bz, soil, top, palette.Core, palette.Soil);
+                AddIslandLayer(bx, bz, top, top + 1, palette.Core, palette.Top);
+                AddIslandLayer(bx, bz, top + 1, water + 1, palette.Core, TerrainGenerator.SeaBlock);
             }
         }
+    }
+
+    // One layer [from, to) of a sky island cell: a column box wearing that layer's block
+    private void AddIslandLayer(int bx, int bz, int from, int to, ushort core, ushort block)
+    {
+        if (to <= from) return;
+        TryAdd(new LodTreeProxy(bx, bz, from, from, to, bx, bx + _spec.CellSize, bz, bz + _spec.CellSize, 1,
+            core, block, LodCrownProfile.Column), false);
     }
 
     // A grown tree's coarse cell: a trunk from its run's bottom when the run holds wood, wearing a two-block leaf cap

@@ -53,6 +53,11 @@ public sealed class LodSkyIslandTests
             Assert.True(sky.Length > 0, $"level {level} draws no island over {island}");
             Assert.All(sky, t => Assert.InRange(t.BaseY, WorldGenerationConfig.SkyIslandBottomY, WorldGenerationConfig.SkyIslandTopY));
             Assert.True(mesh.YMax >= top, $"level {level}'s bounds stop at {mesh.YMax}, under the island's top {top}");
+            // An island column is core, soil and top: its boxes wear more than one block, the lowest not the top one
+            Assert.True(sky.Select(t => t.LeafMaterial).Distinct().Count() > 1, $"level {level} draws {island} in one block");
+            var lowest = sky.MinBy(t => t.BaseY);
+            var highest = sky.MaxBy(t => t.CrownTop);
+            Assert.NotEqual(highest.LeafMaterial, lowest.LeafMaterial);
         }
     }
 
