@@ -22,4 +22,8 @@ public enum AttackPattern
 
     /// <summary>The cut, back cut and chop chain (<see cref="SwordCombo"/>, <see cref="SwordSwings"/>).</summary>
     Sword,
+
+    /// <summary>A scythe's one slow sweep over the forward hemisphere, whose harvest is cut when it is over
+    /// (<see cref="ReapSwing"/>, <see cref="ScytheSweep"/>). Needs the item's <c>sweep</c>.</summary>
+    Scythe,
 }

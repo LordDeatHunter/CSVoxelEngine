@@ -169,8 +169,8 @@ internal sealed class PlayerPasses : IDisposable
         if (item == null) return;
 
         var model = HeldItemPose.SpriteMatrix(remote.Model, item, remote.Eye, remote.Yaw, remote.Pitch, 0f, offhand);
-        if (DrawItemSprite(item, 0, model, viewProj, light) && item.Bow is { } bow)
-            DrawBowString(remote.Model, bow, model, remote.Eye, remote.Yaw, remote.Pitch, 0f, offhand, viewProj, light);
+        if (DrawItemSprite(item, 0, model, viewProj, light, inHand: true) && item.Bow is { } bow)
+            DrawBowString(remote.Model, bow, model, remote.Eye, remote.Yaw, remote.Pitch, 0f, viewProj, light);
         _owner.BindEntityTextures(false);
     }
 
@@ -274,10 +274,10 @@ internal sealed class PlayerPasses : IDisposable
                 Math.Max(0, type.FrameCount - 1));
             var model = HeldItemPose.SpriteMatrix(player, type, camera.Position, camera.PlayerYaw,
                 camera.Pitch, backOffset, offhand);
-            if (!DrawItemSprite(type, frame, model, viewProj, light)) return;
+            if (!DrawItemSprite(type, frame, model, viewProj, light, inHand: true)) return;
             if (type.Bow is { } bow)
-                DrawBowString(player, bow, model, camera.Position, camera.PlayerYaw, camera.Pitch, backOffset, offhand,
-                    viewProj, light);
+                DrawBowString(player, bow, model, camera.Position, camera.PlayerYaw, camera.Pitch, backOffset, viewProj,
+                    light);
             _owner.BindWorldTextures();
             return;
         }
@@ -298,12 +298,14 @@ internal sealed class PlayerPasses : IDisposable
     /// Draws an item's world shape (its held model, or one frame of its extruded sprite) with <paramref name="model"/> through the bound
     /// world program: the world textures, the draw uniforms, the frame's texture on unit 0, the mesh.
     /// Leaves the item texture on unit 0; restoring the caller's textures is the caller's job. False
-    /// when the item has no such frame, before anything is bound but the world textures.
+    /// when the item has no such frame, before anything is bound but the world textures. <paramref name="inHand"/> is
+    /// the copy carried in the hand, which some 3D items keep as their sprite.
     /// </summary>
-    private bool DrawItemSprite(Item type, int frame, Matrix4x4 model, Matrix4x4 viewProj, EntityLightSample light)
+    private bool DrawItemSprite(Item type, int frame, Matrix4x4 model, Matrix4x4 viewProj, EntityLightSample light,
+        bool inHand = false)
     {
         _owner.BindWorldTextures();
-        if (!_owner.ItemMeshes.TryGetShape(type.Id, out var mesh, out var texture, frame)) return false;
+        if (!_owner.ItemMeshes.TryGetShape(type.Id, out var mesh, out var texture, frame, inHand)) return false;
 
         // Bound first: SetDrawUniforms reads the unit-0 texture to decide whether the draw glows
         Units.BindUnit(0, TextureTarget.Texture2DArray, texture);
@@ -314,27 +316,18 @@ internal sealed class PlayerPasses : IDisposable
 
     /// <summary>
     /// Draws a held bow's string (<see cref="BowString"/>) as two lit rods from the limb tips to the nock, which follows
-    /// the other hand's palm by the draw's weight, and while it is drawn the nocked arrow from that nock across the bow
+    /// the right hand's palm (the string hand's) by the draw's weight, and while it is drawn the nocked arrow from that nock across the bow
     /// hand. <paramref name="sprite"/> is the bow's drawn matrix; the pose arguments are the ones it was drawn with.
     /// Leaves the white texture (or the arrow's) on unit 0.
     /// </summary>
     private void DrawBowString(PlayerModel player, BowProfile bow, in Matrix4x4 sprite, Vector3 eye, float yaw,
-        float pitch, float backOffset, bool offhand, in Matrix4x4 viewProj, EntityLightSample light)
+        float pitch, float backOffset, in Matrix4x4 viewProj, EntityLightSample light)
     {
-        var bowHand = offhand ? player.GetOffhandAnchorMatrix(eye, yaw, backOffset, pitch)
-            : player.GetHandAnchorMatrix(eye, yaw, backOffset, pitch);
-        var drawHand = offhand ? player.GetHandAnchorMatrix(eye, yaw, backOffset, pitch)
-            : player.GetOffhandAnchorMatrix(eye, yaw, backOffset, pitch);
-        // In first person the nock is drawn to just before the eye and the arrow rests on the bow's middle, where the
-        // presented bow is (BowString.FirstPersonDrawn), rather than at the palms
+        var drawHand = player.GetHandAnchorMatrix(eye, yaw, backOffset, pitch);
         var aim = Vector3Utils.FromYawPitch(yaw, pitch);
-        var firstPerson = BowString.FirstPersonWeight(backOffset, player.Bow.BodyWeight());
-        var nockAt = Vector3.Lerp(Vector3.Transform(HeldItemPose.HeldItemGrip, drawHand),
-            BowString.FromView(eye, aim, BowString.FirstPersonNockOffset), firstPerson);
-        var arrowRest = Vector3.Lerp(Vector3.Transform(HeldItemPose.HeldItemGrip, bowHand),
-            Vector3.Transform(Vector3.Zero, sprite), firstPerson);
-        var (top, nock, bottom) = BowString.Points(bow, sprite, nockAt, player.Bow.DrawWeight());
-        var thickness = BowString.Thickness(bow, sprite);
+        var arrowRest = BowString.ArrowRest(bow, sprite);
+        var (top, nock, bottom) = BowString.Points(bow, sprite, drawHand.Translation, player.Bow.DrawWeight());
+        var thickness = BowString.Thickness(bow, sprite, backOffset / PlayerModel.FirstPersonBodyBack);
 
         if (!_stringRods.TryGetValue(bow.StringColor, out var rod))
         {
@@ -350,8 +343,7 @@ internal sealed class PlayerPasses : IDisposable
         }
 
         if (!player.BowCharge.HasValue || ItemRegistry.TryGet(bow.AmmoId) is not { } ammo) return;
-        var arrow = BowString.NockedArrow(nock, arrowRest, aim,
-            HeldItemPose.HeldItemScale * ammo.DisplayScale);
+        var arrow = BowString.NockedArrow(nock, arrowRest, aim, ammo.Id);
         DrawItemSprite(ammo, 0, arrow, viewProj, light);
     }
 

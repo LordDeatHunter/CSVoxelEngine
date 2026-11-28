@@ -55,6 +55,10 @@ public static class WorldFeatureConfig
     public const float SmallCactusChance = 0.25f;
     public const float DesertFlowerChance = 0.45f;
     public const float CactusFlowerChance = 0.35f;
+    // Bones on the open sand, outside the flora clumps: a column's chance of bones, and the share of those that are a
+    // skull rather than a scatter of bones (both mined for one to three bones)
+    public const float DesertBonesChance = 0.0025f;
+    public const float DesertSkullShare = 0.35f;
 
     // --- Foliage (FoliageGenerator) ---
     // Ground cover on the biome's own surface: forest grass tufts are common, desert dead shrubs

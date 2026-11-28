@@ -194,7 +194,7 @@ OpenGLTest/
                                #   ItemArgument (block/ and item/ pinned names, TryResolve; ContentItem), CommandNameArgument
                                #   (/help's)
       Definitions/             # one class per command with its Register: HelpCommand, TeleportCommand (LineTo, the /tp a link
-                               #   suggests), GiveCommand, SummonCommand, TimeCommand, GameModeCommand, FlyCommand, KillCommand,
+                               #   suggests), GiveCommand, SummonCommand, TimeCommand, WeatherCommand, GameModeCommand, FlyCommand, KillCommand,
                                #   LocateCommand (Tower, Volcano, Den, Grove, Outpost, BasaltRuin: the linked /locate answers), OperatorCommands (/op and /deop,
                                #   multiplayer-only)
     Config/                    # every tuning constant, one static class per domain (all const or static
@@ -245,7 +245,8 @@ OpenGLTest/
                                #   the tree cells and chances) and the cloud sea (CloudSea*: its band from
                                #   SkyConfig.SkyCloudSea*, cover and detail noises)
       DoorConfig.cs            # the side-hinged doors' swing: its length and the per-tick push cap
-      SpiderConfig.cs          # the giant spider and the broodmother: body, bite, cave and surface spawn chances
+      ScytheConfig.cs          # the scythe's swing: its length, targets, shove, hit-stop and where an unaimed harvest is centered
+      SpiderConfig.cs          # the giant spider, the broodmother and the spiderling: body, bite, cave and surface spawn chances
       CaveLifeConfig.cs        # the scattered cave dressing: web clusters and cover, vine reach and rates, loam depth,
                                #   accents and plants, ice regions
       JungleGroveConfig.cs     # the jungle groves: cell and chance, cavern size and depth, pond, plants, vines, trees
@@ -257,6 +258,9 @@ OpenGLTest/
       SkyConfig.cs             # day length, sun and glare, sky dome, stars, moon, moonlight, aurora, clouds, wind,
                                #   the sky-island cloud sea (SkyCloudSea*), the realm layer fog (HellFog*, SkyAltitudeTint),
                                #   the cave biome atmosphere (CaveFog*, CaveAmbient*)
+      AtmosphereConfig.cs      # the surface biomes' own air (one SurfaceAtmosphere each) and the shared mist's tuning
+      WeatherConfig.cs         # the dynamic weather: spell length and chances, overcast/storm sky, sun and cloud shares,
+                               #   heavy-weather fog and mist, lightning, the falling rain/snow/dust and their roof map
       StreamingConfig.cs       # view radius, per-frame mesh, dirty and scan budgets, thread counts, LOD build and
                                #   upload budgets, loading budgets and gate
       StumpConfig.cs           # the log standing on a tree stump: size, reach on the stump's top, wobble length, tilt and blow gap
@@ -482,6 +486,7 @@ OpenGLTest/
         BiomeTintFields.cs     # a mesh build's grass and foliage fields, both from one climate evaluation per corner
         BiomeTintPalette.cs    # Grass / Foliage: which palette a biomeTint block reads
         EyeClimate.cs          # GL-free climate at a world column from an IColumnSource's stored corner climate (no worldgen)
+        EyeSurfaceBiomeProbe.cs # the surface biome under one player's eye, memoized per column (authoritative side only)
       Lighting/                # the block-light palette, its two-slot tint code and the campfire flicker
         BlockLightPalette.cs   # GL-free 8-slot block-light color palette (slot 0 = the default warm torch color)
         LightFlicker.cs        # GL-free per-cell flicker phase + curve for the campfire point lights
@@ -513,6 +518,12 @@ OpenGLTest/
         CaveAtmosphere.cs      # one cave biome atmosphere: strength plus full-strength fog color, fog near/far, ambient tint
         CaveClimate.cs         # GL-free cave biome atmosphere: per-biome target, the ease, the palette shift, fog
                                #   distances, ambient factor and motes (CB-3)
+        EyeAtmosphere.cs       # the open air at the eye, eased: the surface biome's air and the local weather, faded
+                               #   indoors and above the clouds; the palette shift, sun/shadow/cloud shares, fog, mist
+        Mist.cs                # GL-free twin of mist-fragment.glsl (Mist.Amount, an exponential height fog along the ray)
+                               #   and MistParams, one frame's mist
+        SurfaceAtmosphere.cs   # one surface biome's air: sky hue and mixes, fog range, ground mist; TowardHue
+        SurfaceClimate.cs      # GL-free surface biome atmosphere: per-biome target, the ease, the palette shift, mist density
         Moonlight.cs           # GL-free key-light rule: sun by day, moon at night, handed over with both dark
         MoonPhase.cs           # GL-free moon: the day's phase (steps at noon), its light direction, lit share, visibility
         SkyPalette.cs          # GL-free zenith/horizon/glow sky palette and the C# reference of SkySample
@@ -620,7 +631,8 @@ OpenGLTest/
       Wildlife/                # the animals of the wild (see "Wildlife"): Animal (heeding, idle habits, gaits, sleep),
                                #   AnimalSleep (one animal's bedtime, drowsiness and startled wake-ups, GL-free), the
                                #   WildlifeSpecies table, Deer (watches, bolts, grazes), Boar (neutral until
-                               #   hurt, then charges and gores; the dire boar is the same class oversized), FlyingAnimal
+                               #   hurt, then charges and gores; the dire boar is the same class oversized), Crab (beach
+                               #   scuttler: neutral until hurt, then raises its claws and pinches), FlyingAnimal
                                #   (lands, rests, takes off; posture for mirrors), Crow (flock pest: swoops, pecks, caws),
                                #   WildlifeCalls (one species' ambient call on a randomized timer, played when one is in earshot), WildlifeCallSet (the crow's caw and the boar and dire boar grunts),
                                #   Dragonfly (waterside hunter: darts and bites), JungleStalker (hides, crouches, pounces,
@@ -631,7 +643,10 @@ OpenGLTest/
                                #   CorpseBloom (rooted jungle ambusher: poison burst and a lingering cloud), Centipede (jungle hunter: its head crawls every surface on a CrawlDrive, bites with venom),
                                #   CentipedeRig (the model's joints front to back and their link lengths), CentipedeSpine (its body chain: the joints trail the head's path round turns and up walls),
                                #   AquaticAnimal (a swimmer: kept under the surface, beached it flops and suffocates; posture bits), Fish (cod, salmon, tuna: a school, darts from a threat), Shark (charges and bites), Jellyfish (drifts, stings what touches it),
-                               #   SkyJellyfish (the sky islands' giant: glides down, pulses itself back up, carries whoever stands on its bell)
+                               #   SkyJellyfish (the sky islands' giant: glides down, pulses itself back up, carries whoever stands on its bell),
+                               #   the critters (one hit point, never noticing anybody): FlyingCritter and Critter (their flying and walking
+                               #   bases), Firefly (night swarms, a glowing lantern), Butterfly (day flutterer), Beetle (day scarab), Frog
+                               #   (waterside hopper), CritterHours (any / day / night, and the night-factor rule)
         SkyMob.cs              # abstract sky mob (a RealmMob): the zone tier it spawned in and its tier-scaled pool
         Galeraptor.cs          # the diving flyer: FlightTuning, the hover over its target, the dive clip's impact event
         Cloudgolem.cs          # the ground bruiser: walk with ledge caution, the slam clip's impact event, the shockwave
@@ -692,8 +707,9 @@ OpenGLTest/
         CrawlerNavigator.cs    # GL-free: notices a stalled chase, follows a planned path foothold by foothold
         CrawlerPathfinder.cs   # GL-free A* over block faces: along a face, climb, wrap an edge, let go and fall
         CrawlerFoothold.cs     # one path step: an air cell and the face held there, its body center, a fall marker
-        Spider.cs              # the giant spider and the broodmother: the bite's impact event, the web shot, death on
-                               #   its back
+        Spider.cs              # the giant spider, the broodmother and the spiderling: the bite's impact event, the web
+                               #   shot (not a spiderling's), death on its back
+        SpiderKind.cs          # which Spider a spider is: regular, broodmother, spiderling
         Scorpion.cs            # the giant scorpion: sting first, pinch while the sting recovers, spit out of reach,
                                #   which blow landed
         ScorpionStrike.cs      # which of its three attacks a scorpion landed

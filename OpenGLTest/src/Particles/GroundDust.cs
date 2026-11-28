@@ -148,7 +148,9 @@ public sealed class GroundDust
     /// <summary>
     /// A mob whose death animation just ended bursts into chips of its own skin color
     /// (<see cref="LandingDust.SkinColor"/> of its model: a goblin's mean skin color, a slime's
-    /// green), spread by its body width. Returns how many chips it spawned.
+    /// green), spread by its body width, and a mob that bleeds (<see cref="EntityType.BloodColor"/>) spills its
+    /// blood out where the corpse was, which lies there as stains well after it is gone
+    /// (<see cref="JuiceConfig.GoreLingerSeconds"/>), however it died. Returns how many chips and droplets it spawned.
     /// </summary>
     public static int DeathPoof(Mob mob, BlockDebrisSystem debris, Random? random = null)
     {
@@ -156,7 +158,11 @@ public sealed class GroundDust
         var count = JuiceConfig.MobDeathPoofCount;
         debris.Splat(mob.Position, color, mob.BodyHalfExtent, count,
             JuiceConfig.MobDeathPoofSpeed, JuiceConfig.MobDeathPoofSize, random);
-        return count;
+        if (mob.Type.BloodColor is not { } blood) return count;
+        debris.Gore(mob.Position, Vector3.Zero, blood, JuiceConfig.GoreSpillCount, JuiceConfig.GoreSpillSpeed,
+            JuiceConfig.GoreSize * mob.Type.BloodSizeScale * JuiceConfig.GoreSpillSizeScale, random,
+            JuiceConfig.GoreLingerSeconds);
+        return count + JuiceConfig.GoreSpillCount;
     }
 
     /// <summary>

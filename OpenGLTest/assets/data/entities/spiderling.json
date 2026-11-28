@@ -1,0 +1,12 @@
+{
+  "name": "Spiderling",
+  // What a spider egg sac hatches (its block's hatch, SpiderDenManager.Hatch): the giant spider's own model at a
+  // fraction of its size, the same Spider class as a spiderling (SpiderConfig): frail and weak, but quick, and they
+  // come several at once. Too young to shoot a web. Never spawns in the open
+  "blood": { "color": [50, 150, 255], "size": 1 },
+  "hp": 7,
+  "scale": 0.5,
+  "loot": "spiderling",
+  "emissive": 2.5,
+  "model": "assets/models/entity/spider.bbmodel"
+}

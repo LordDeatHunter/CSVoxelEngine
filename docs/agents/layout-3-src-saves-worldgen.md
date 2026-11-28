@@ -411,6 +411,14 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       VisualScenario.cs        # a scripted in-game run:
                                #   teleport/look/wait/walk/mine/place/fly/give/spawn/grow/damage/effect/screenshot
                                #   steps loaded from JSON (VOXEL_SCRIPT)
+    Weather/                   # GL-free dynamic weather (see "Weather" in rendering.md)
+      WeatherKind.cs           # clear, overcast, rain, storm: what a spell can be
+      WeatherState.cs          # the world's weather at one moment: cloudiness, precipitation, storm (0..1), a kind's state
+      WeatherCycle.cs          # the weather as a pure function of seed and lighting clock: hashed spells, blended transitions
+      WeatherClock.cs          # one world's weather: the cycle plus a /weather hold, or a client's mirror of its server's
+      LocalWeather.cs          # the weather at the eye: rain, snow or dust by climate, faded toward the sky islands and in hell
+      Lightning.cs             # a storm's flashes as a pure function of the clock (every client flashes together)
+      RoofMap.cs               # where falling weather stops around the eye: the floor over the first cover per column
     WorldGen/                  # procedural worldgen: terrain, biomes, caves and worms, the
                                #   tree front end and batches, clouds, the generational cache
       WorldGenProfile.cs      # persisted Legacy/Dynamic generation recipe selector
@@ -507,6 +515,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       Caves/                   # the overworld cave biomes (plans/CAVE_BIOMES.md), namespace VoxelEngine.WorldGen.Caves
         CaveBiome.cs           # Plain / FrozenEcho / DesertEcho / Crystal / Fungal / MagmaDeep, apart from the surface Biome
         CaveCellRole.cs        # Interior / Wall / Floor / Ceiling: where a rock cell sits against the open cave
+        BiomeStone.cs          # each biome's own stone where the cave palette left plain rock: the frozen/desert
+                               #   echo cover and the Charred crust down to the echo band (material only)
         CaveBiomePalette.cs    # one cave biome's blocks: base stone, floor, ceiling, an accent and its rate
         CaveBiomes.cs          # the field (three 3D noises, seed offsets 179-181, on a stride-8 lattice), the one
                                #   Classify rule, the point query At, Fill (the per-chunk map), the palette pass Stamp
@@ -780,7 +790,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                       #   cube, cube_all, cube_column, cube_bottom_top
   assets/models/entity/<name>.bbmodel # Blockbench entity projects (slime, goblin with its four
                                       #   clips) + <name>.png skins
-  assets/models/item/<name>.bbmodel   # 3D items (an item's `heldModel`), skin embedded: javelin
+  assets/models/item/<name>.bbmodel   # 3D items (an item's `heldModel`), skin embedded: javelin, arrow (a sprite in the hand, `spriteInHand`)
   assets/models/player/               # the player rig (player.bbmodel) and its skin
   visual-examples/                    # the VOXEL_SCRIPT scenario JSONs (see `VOXEL_SCRIPT`)
 ```

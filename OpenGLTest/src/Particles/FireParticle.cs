@@ -24,6 +24,16 @@ public enum FireParticleKind : byte
     /// <summary>A puff of a corpse bloom's poison cloud: drawn like smoke but purple, large, slow to swell and
     /// barely rising, so the puffs hang as one cloud while each fades.</summary>
     Miasma,
+
+    /// <summary>A grain of pollen floating over the meadows by day: tiny, pale yellow, long lived, drifting on the
+    /// wind with barely any rise or fall (a surface biome's mote, <c>SurfaceClimate.Motes</c>).</summary>
+    Pollen,
+
+    /// <summary>A speck of dust blown over the dry lands by day: tiny, tan, carried along the wind.</summary>
+    Dust,
+
+    /// <summary>A flake of ash settling over the volcanic province: small, dark gray, slowly falling.</summary>
+    Ash,
 }
 
 /// <summary>
@@ -48,6 +58,10 @@ public sealed class FireParticle
         // Swells in over its first tenth, so a puff never pops into the cloud, then fades out
         FireParticleKind.Miasma => ParticleConfig.MiasmaAlpha * MathUtils.Clamp01(_age / (0.1f * _lifetime))
                                    * (1f - MathUtils.Clamp01(_age / _lifetime)),
+        // A mote fades in and out, so it never pops into the air or out of it
+        FireParticleKind.Pollen or FireParticleKind.Dust or FireParticleKind.Ash =>
+            ParticleConfig.SurfaceMoteAlpha * MathUtils.Clamp01(_age / (0.2f * _lifetime))
+            * MathUtils.Clamp01((_lifetime - _age) / (0.3f * _lifetime)),
         _ => 0.45f * (1f - MathUtils.Clamp01(_age / _lifetime)),
     };
 
@@ -58,6 +72,9 @@ public sealed class FireParticle
         FireParticleKind.Spark => ((byte)255, (byte)238, (byte)170),
         FireParticleKind.Flame => FlameColor(_age / _lifetime),
         FireParticleKind.Miasma => ((byte)150, (byte)70, (byte)190),
+        FireParticleKind.Pollen => ((byte)246, (byte)236, (byte)160),
+        FireParticleKind.Dust => ((byte)200, (byte)172, (byte)124),
+        FireParticleKind.Ash => ((byte)74, (byte)70, (byte)70),
         _ => ((byte)110, (byte)110, (byte)115),
     };
 
@@ -141,6 +158,18 @@ public sealed class FireParticle
             Size = ParticleConfig.MiasmaSize * (0.7f + 0.6f * rng.NextSingle());
             _grow = ParticleConfig.MiasmaGrow;
         }
+        else if (kind is FireParticleKind.Pollen or FireParticleKind.Dust or FireParticleKind.Ash)
+        {
+            _lifetime = ParticleConfig.SurfaceMoteLifetime * (0.6f + 0.8f * rng.NextSingle());
+            var fall = kind == FireParticleKind.Ash ? -ParticleConfig.AshFall : 0f;
+            _velocity = new Vector3(
+                (rng.NextSingle() * 2f - 1f) * ParticleConfig.SurfaceMoteDrift,
+                fall + (rng.NextSingle() * 2f - 1f) * ParticleConfig.SurfaceMoteDrift * 0.4f,
+                (rng.NextSingle() * 2f - 1f) * ParticleConfig.SurfaceMoteDrift);
+            Size = (kind == FireParticleKind.Ash ? ParticleConfig.AshSize : ParticleConfig.SurfaceMoteSize)
+                   * (0.7f + 0.6f * rng.NextSingle());
+            _grow = 0f;
+        }
         else
         {
             _lifetime = ParticleConfig.FireSmokeLifetime * (0.7f + 0.6f * rng.NextSingle());
@@ -184,9 +213,14 @@ public sealed class FireParticle
         {
             // Sway across the wind and drift down it. Smoke and steam pick the drift up as they rise
             // clear of their source (full after half their life); embers are carried from the start.
-            var drift = Kind != FireParticleKind.Ember
-                ? SkyConfig.WindSmokeDrift * MathUtils.Clamp01(_age / (0.5f * _lifetime))
-                : SkyConfig.WindEmberDrift;
+            var drift = Kind switch
+            {
+                FireParticleKind.Ember => SkyConfig.WindEmberDrift,
+                // Motes ride the wind from the start; dust is blown along faster than pollen hangs
+                FireParticleKind.Pollen or FireParticleKind.Ash => ParticleConfig.SurfaceMoteWindDrift,
+                FireParticleKind.Dust => ParticleConfig.DustWindDrift,
+                _ => SkyConfig.WindSmokeDrift * MathUtils.Clamp01(_age / (0.5f * _lifetime)),
+            };
             Position += new Vector3(-wind.Y * sway + wind.X * drift * deltaTime, 0f,
                 wind.X * sway + wind.Y * drift * deltaTime);
         }

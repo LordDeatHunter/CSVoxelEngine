@@ -1,0 +1,23 @@
+{
+  // A sun-bleached ox skull lying on desert sand (DesertFloraGenerator): mined by hand, it breaks into one to three
+  // bones. Worldgen only. The hitbox boxes are the model's six elements (models/block/bleached_skull.json) over 16.
+  "name": "Bleached Skull",
+  "model": { "parent": "block/bleached_skull" },
+  "sfx": "hit_rock",
+  "hardness": 0.5,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "hasItem": false,
+  "needsSupport": true,
+  "loot": "bleached_skull",
+  "hitbox": [
+    { "min": [0.25, 0, 0.375], "max": [0.75, 0.4375, 0.8125] },
+    { "min": [0.3125, 0, 0.0625], "max": [0.6875, 0.1875, 0.375] },
+    { "min": [0.75, 0.25, 0.5], "max": [0.9375, 0.375, 0.625] },
+    { "min": [0.875, 0.375, 0.5], "max": [0.9375, 0.5, 0.625] },
+    { "min": [0.0625, 0.25, 0.5], "max": [0.25, 0.375, 0.625] },
+    { "min": [0.0625, 0.375, 0.5], "max": [0.125, 0.5, 0.625] }
+  ]
+}

@@ -115,6 +115,8 @@ internal static class ItemLoader
             }
 
             var heldModel = LoadHeldModel(definition.HeldModel, path);
+            if (definition.SpriteInHand && heldModel == null)
+                throw new InvalidOperationException($"Item '{path}' sets spriteInHand but has no heldModel.");
 
             var sheet = ParseSpritesheet(definition.Spritesheet, path);
             var display = ParseDisplay(definition.Display, path);
@@ -139,9 +141,14 @@ internal static class ItemLoader
                 null or "" or "punch" => AttackPattern.Punch,
                 "slice" => AttackPattern.Slice,
                 "sword" => AttackPattern.Sword,
+                "scythe" => AttackPattern.Scythe,
                 _ => throw new InvalidOperationException(
-                    $"Item '{path}' has unknown attack '{definition.Attack}'; expected punch, slice or sword."),
+                    $"Item '{path}' has unknown attack '{definition.Attack}'; expected punch, slice, sword or scythe."),
             };
+            // A scythe is its sweep: the swing cuts it, and nothing else may carry one
+            if ((attack == AttackPattern.Scythe) != (definition.Sweep != null))
+                throw new InvalidOperationException(
+                    $"Item '{path}' needs both attack scythe and a sweep, or neither.");
             var trailColor = ParseTrail(definition.Trail, attack, path);
             var shrapnel = ParseShrapnel(definition.Shrapnel, attack, path);
             var onHit = ParseOnHit(definition.OnHit, attack, path);
@@ -163,11 +170,17 @@ internal static class ItemLoader
                         $"Item '{path}' has throwDamage {definition.ThrowDamage}; expected 0..1000.");
             }
 
-            if (definition.ThrowAligned && throwDamage == null)
-                throw new InvalidOperationException($"Item '{path}' sets throwAligned but has no throwDamage.");
+            if (definition.ShotOnly && throwDamage != null)
+                throw new InvalidOperationException(
+                    $"Item '{path}' is shotOnly but has a throwDamage; a bow sets its shot's damage.");
 
-            if (definition.ThrowSticks && throwDamage == null)
-                throw new InvalidOperationException($"Item '{path}' sets throwSticks but has no throwDamage.");
+            // An item that flies is either thrown by hand or shot from a bow
+            var flies = throwDamage != null || definition.ShotOnly;
+            if (definition.ThrowAligned && !flies)
+                throw new InvalidOperationException($"Item '{path}' sets throwAligned but has no throwDamage and is not shotOnly.");
+
+            if (definition.ThrowSticks && !flies)
+                throw new InvalidOperationException($"Item '{path}' sets throwSticks but has no throwDamage and is not shotOnly.");
 
             var throwChargeNeeded = definition.ThrowChargeNeeded ?? 0f;
             if (definition.ThrowChargeNeeded.HasValue && throwDamage == null)
@@ -232,8 +245,10 @@ internal static class ItemLoader
                 Shrapnel: shrapnel,
                 OnHit: onHit,
                 HeldModel: heldModel,
+                SpriteInHand: definition.SpriteInHand,
                 ThrowChargeNeeded: throwChargeNeeded,
                 ThrowSticks: definition.ThrowSticks,
+                ShotOnly: definition.ShotOnly,
                 ThrowSpeedScale: throwSpeedScale,
                 Emissive: emissive,
                 EmissiveMaskPath: emissiveMask,

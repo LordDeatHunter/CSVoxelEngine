@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Threading;
+using VoxelEngine.Content.Loot;
 using VoxelEngine.Saves;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Features;
@@ -331,5 +332,70 @@ public sealed class DesertFloraTests : IDisposable
         Assert.Equal(DesertFloraGenerator.SmallCactusBlock,
             gated.GetLocalBlock(x & Chunk.SizeMask, (column.Heights[local] + 1) & Chunk.SizeMask, z & Chunk.SizeMask));
         Assert.True(gated.Storage.ToDense().AsSpan().SequenceEqual(ungated.Storage.ToDense()));
+    }
+
+    [Fact]
+    public void TheSandHoldsBothSkullsAndBonesAndOnlySandHoldsThem()
+    {
+        // Over a stretch of the desert the rare roll comes up both ways
+        (int X, int Z)? skull = null;
+        (int X, int Z)? bones = null;
+        for (var x = WindowX; x < WindowX + 256 && !(skull.HasValue && bones.HasValue); x++)
+        for (var z = WindowZ; z < WindowZ + 256; z++)
+        {
+            var kind = DesertFloraGenerator.BonesAt(x, z);
+            if (kind == DesertFloraGenerator.SkullBlock) skull ??= (x, z);
+            else if (kind == DesertFloraGenerator.BonesBlock) bones ??= (x, z);
+        }
+        Assert.True(skull.HasValue && bones.HasValue, "a stretch of desert holds no skull or no bones");
+
+        foreach (var ((x, z), wanted) in new[] { (skull!.Value, DesertFloraGenerator.SkullBlock), (bones!.Value, DesertFloraGenerator.BonesBlock) })
+        {
+            if (DesertFloraGenerator.CandidateAt(x, z) != BlockType.Air) continue; // a plant takes that column first
+            var lx = x & Chunk.SizeMask;
+            var lz = z & Chunk.SizeMask;
+            var (blocks, column, y0, groundLy) = SandAt(x, z, 157);
+            DesertFloraGenerator.Stamp(blocks, column, x & ~Chunk.SizeMask, y0, z & ~Chunk.SizeMask);
+            Assert.Equal(wanted, blocks[Chunk.Idx(lx, groundLy + 1, lz)]);
+
+            // Never on rock: a mesa cap or a ravine floor keeps its bare stone
+            (blocks, column, y0, groundLy) = SandAt(x, z, 157);
+            blocks[Chunk.Idx(lx, groundLy, lz)] = ContentRegistry.RequireBlock("stone").Id;
+            DesertFloraGenerator.Stamp(blocks, column, x & ~Chunk.SizeMask, y0, z & ~Chunk.SizeMask);
+            Assert.Equal(BlockType.Air, blocks[Chunk.Idx(lx, groundLy + 1, lz)]);
+        }
+    }
+
+    [Theory]
+    [InlineData("bleached_skull")]
+    [InlineData("bone_pile")]
+    public void ASkullOrABonePileBreaksIntoOneToThreeBones(string name)
+    {
+        var block = ContentRegistry.RequireBlock(name);
+        var bone = ContentRegistry.RequireItem("bone").Id;
+        var into = new List<ushort>();
+        var counts = new HashSet<int>();
+        for (var i = 0; i < 2000; i++)
+        {
+            into.Clear();
+            block.LootTable!.Roll(new LootContext(0, 0, 0), into);
+            Assert.All(into, id => Assert.Equal(bone, id));
+            Assert.InRange(into.Count, 1, 3);
+            counts.Add(into.Count);
+        }
+        Assert.Equal(3, counts.Count);
+    }
+
+    [Fact]
+    public void ASkullsHitboxesAreItsModelSegments()
+    {
+        var type = ContentRegistry.RequireBlock("bleached_skull");
+        var quads = type.BakedModel!.Quads;
+        const float eps = 1e-4f;
+        Assert.True(type.Hitboxes.Length > 1, "a skull of several parts needs a box per part");
+        Assert.All(quads, quad => Assert.All(quad.Positions, p => Assert.Contains(type.Hitboxes, box =>
+            p.X >= box.Min.X - eps && p.X <= box.Max.X + eps
+            && p.Y >= box.Min.Y - eps && p.Y <= box.Max.Y + eps
+            && p.Z >= box.Min.Z - eps && p.Z <= box.Max.Z + eps)));
     }
 }

@@ -494,11 +494,38 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         }
     }
 
+    // While a batch of edits is open (BeginBatch .. EndBatch) the chunks they ask an immediate remesh of, each kept
+    // once and meshed when the batch closes. Main thread only, like every immediate remesh
+    private int _batchDepth;
+    private readonly List<Vector3> _batched = [];
+
+    /// <summary>Opens a batch of edits: until the matching <see cref="EndBatch"/> an <see cref="ImmediateRemesh"/>
+    /// only notes its chunk, so a burst of edits to one chunk (a scythe's harvest) builds its mesh once, not once per
+    /// cell. Batches nest.</summary>
+    public void BeginBatch() => _batchDepth++;
+
+    /// <summary>Closes a batch: the outermost close meshes every chunk the batch touched, once each.</summary>
+    public void EndBatch()
+    {
+        if (--_batchDepth > 0) return;
+        _batchDepth = 0;
+        for (var i = 0; i < _batched.Count; i++)
+            ImmediateRemesh(_batched[i]);
+        _batched.Clear();
+    }
+
     /// <summary>
-    /// Immediately regenerates the mesh for a chunk (used for block breaking).
+    /// Immediately regenerates the mesh for a chunk (used for block breaking). Inside a batch
+    /// (<see cref="BeginBatch"/>) the chunk is only noted, and meshed once when the batch closes.
     /// </summary>
     public void ImmediateRemesh(Vector3 pos)
     {
+        if (_batchDepth > 0)
+        {
+            if (!_batched.Contains(pos)) _batched.Add(pos);
+            return;
+        }
+
         // One pack for the whole call: the lookup, the _generatingMeshes probe and both dirty
         // re-adds below all take it, where the Vector3 spelling packed once for the lookup and
         // again below.

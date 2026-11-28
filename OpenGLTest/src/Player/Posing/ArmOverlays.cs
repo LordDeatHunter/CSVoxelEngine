@@ -126,20 +126,6 @@ internal sealed class ArmOverlays
             LimbFrames.Blend(ref fore, LimbFrames.ForeFrame(side, arm.Forearm, arm.Bend), slide);
         }
 
-        // A bow's draw: the item arm out forward, the other arm folded back to the cheek
-        var bowBody = _model.Bow.BodyWeight();
-        var bowDraw = _model.Bow.DrawWeight();
-        if (right && bowBody > 0.001f)
-        {
-            LimbFrames.Blend(ref upper, LimbFrames.UpperFrame(side, BowPose.BowArmRoll, BowPose.BowArmFlex, BowPose.BowArmYaw), bowBody);
-            LimbFrames.Blend(ref fore, LimbFrames.ForeFrame(side, BowPose.BowForearmFlex, 0f), bowBody);
-        }
-        else if (!right && bowDraw > 0.001f)
-        {
-            LimbFrames.Blend(ref upper, LimbFrames.UpperFrame(side, BowPose.StringArmRoll, BowPose.StringArmFlex, BowPose.StringArmYaw), bowDraw);
-            LimbFrames.Blend(ref fore, LimbFrames.ForeFrame(side, BowPose.StringForearmFlex, BowPose.StringForearmBend), bowDraw);
-        }
-
         // The guard: the guarding arm (the left for a shield, the right for a sword; the slots trade sides while the
         // arms are swapped) comes up across the front
         var guard = _model.GuardBlend;

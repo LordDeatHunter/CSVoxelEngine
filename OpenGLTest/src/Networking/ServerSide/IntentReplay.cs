@@ -195,6 +195,8 @@ internal sealed class IntentReplay
             case NetIntentKind.StumpHit:
                 return AimsAt(player, intent, out _)
                     && _state.World.StumpHitFor(intent.Cell, split: Mining.IsAxe(player.Inventory.HeldItem));
+            case NetIntentKind.Reap:
+                return ReapFor(player, intent);
             case NetIntentKind.Waystone:
                 return _waystones.TripFor(player, intent);
             case NetIntentKind.Forge:
@@ -358,6 +360,18 @@ internal sealed class IntentReplay
         if (!_state.World.TryPlaceSelectedBlockAt(player.Context, intent.Cell, face, out var offhand))
             return false;
         player.NoteAction(offhand ? NetPlayerAction.PunchOffhand : NetPlayerAction.Punch);
+        return true;
+    }
+
+    // A scythe's landed sweep reaps round the cell its client names: with a scythe in hand, for a sweep this
+    // player really made, round a cell within its edit reach
+    private bool ReapFor(ServerPlayer player, in WorldIntent intent)
+    {
+        if (player.Inventory.HeldItem?.Sweep == null) return false;
+        if (!NetValidation.InEditReach(player.Position, intent.X, intent.Y, intent.Z, NetworkConfig.NetMaxEditReachBlocks))
+            return false;
+        if (!player.TryReap()) return false;
+        _state.World.ReapFor(player.Context, intent.Cell);
         return true;
     }
 

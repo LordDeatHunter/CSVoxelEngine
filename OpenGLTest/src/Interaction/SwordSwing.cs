@@ -37,4 +37,9 @@ public enum SwordSwing : byte
     /// charges, then brought straight down onto what is under the aim at the item's damage factor, with a big shove.
     /// Outside the chain: the chain starts over at the cut after it.</summary>
     Heavy = 6,
+
+    /// <summary>A scythe's one swing (<see cref="Content.Blocks.AttackPattern.Scythe"/>, <see cref="ReapSwing"/>): a
+    /// wide, low sweep from far out on the right across to the left, then a slow pull back to the carry, lasting
+    /// <see cref="Config.ScytheConfig.ReapSeconds"/>. Not part of the sword's chain.</summary>
+    ScytheReap = 7,
 }

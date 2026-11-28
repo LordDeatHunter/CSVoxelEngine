@@ -22,6 +22,17 @@ internal sealed class BodyPartMatrices
         var feet = eyePos - new Vector3(0f, Camera.EyeHeight, 0f);
         // A body mod is applied on top of the torso lean: the swim tips the whole body forward about the hips.
         var mods = _model.Secondary.ComputeMods();
+        // A bow's draw turns the body side-on, the left shoulder (the bow's) leading (less so in first person), while
+        // the head keeps looking down the arrow
+        var bow = _model.Bow;
+        var firstPerson = MathUtils.Clamp01(backOffset / PlayerModel.FirstPersonBodyBack);
+        var cameraEye = eyePos;
+        if (bow.BodyWeight() > 0f)
+        {
+            var hips = -bow.RootTwist(firstPerson);
+            var waist = -bow.TorsoTwist(firstPerson);
+            mods = mods with { RootYaw = mods.RootYaw + hips, TorsoYaw = mods.TorsoYaw + waist, HeadYaw = mods.HeadYaw - hips - waist };
+        }
         if (backOffset != 0f)
         {
             // A forward lean (flight torso lean or the swim's body tilt) swings the head toward the eye; shift the
@@ -81,6 +92,7 @@ internal sealed class BodyPartMatrices
                             * Matrix4x4.CreateFromAxisAngle(Vector3.UnitY, side * PlayerModel.ArmInwardYaw + sweep + _model.SwayYaw));
             fore = LimbFrames.FrameOf(Matrix4x4.CreateFromAxisAngle(swingAxis, elbow));
             _model.Overlays.ApplyArmFrames(side, ref upper, ref fore);
+            BowArm(pivot, side, ref upper, ref fore);
             // The arm now hangs off the torso, so the torso's twist turns it too. The authored poses (a blade
             // swing's sweep, the cocked throw, the cast, the punch) were tuned in body space, so while one is showing the twist
             // is taken back out of the arm's yaw and its hand path stays where it was; an idle arm simply follows
@@ -90,6 +102,29 @@ internal sealed class BodyPartMatrices
             var slotTwist = _model.ArmsSwapped ? -mods.TorsoYaw : mods.TorsoYaw;
             if (authored > 0f && slotTwist != 0f)
                 upper = LimbFrames.FrameOf(Matrix4x4.CreateFromQuaternion(upper) * Matrix4x4.CreateRotationY(-slotTwist * authored));
+        }
+
+        // A bow's hold: the slot's fist is put on its place on the arrow's line, worked out in the world and brought
+        // into the torso's space (the slots' own, mirrored while the left arm acts). The left arm is always the bow's
+        // and the right the string's, so the bow arm is the left slot, or the right one while the slots are mirrored
+        void BowArm(Vector3 pivot, float side, ref Quaternion upper, ref Quaternion fore)
+        {
+            if (bow.BodyWeight() <= 0.001f || !Matrix4x4.Invert(torsoFrame, out var toTorso)) return;
+            var aim = Vector3Utils.FromYawPitch(yawDeg, pitchDeg);
+            var headEye = feet + new Vector3(0f, Camera.EyeHeight + pose.Bob, 0f);
+            var hands = BowPose.WithinReach(bow.Hands(cameraEye, headEye, aim, firstPerson),
+                Vector3.Transform(Pivot("UpperArmL") - Pivot("Torso"), torsoFrame),
+                PlayerRig.UpperArmLength - _model.HandDepth(), firstPerson);
+            var mirrored = _model.ArmsSwapped;
+            var mirror = new Vector3(mirrored ? -1f : 1f, 1f, 1f);
+            Vector3 Point(Vector3 world) => Vector3.Transform(world, toTorso) * mirror;
+            Vector3 Axis(Vector3 world) => Vector3.TransformNormal(world, toTorso) * mirror;
+            var (viewRight, viewUp) = BowString.ViewAxes(aim);
+            var bowArm = side > 0f == mirrored;
+            var shoulder = pivot - Pivot("Torso") + _model.ShoulderPull(side > 0f);
+            bow.ApplyArm(bowArm ? 1f : -1f, shoulder, new Vector3(-side, 0f, 0f),
+                Point(bowArm ? hands.BowHand : hands.StringHand), Axis(-viewRight), Axis(viewUp), Axis(aim),
+                _model.HandDepth(), ref upper, ref fore);
         }
 
         // A shoulder sits where it rests on the torso, slid in toward the body as the arm lifts (the socket), plus its

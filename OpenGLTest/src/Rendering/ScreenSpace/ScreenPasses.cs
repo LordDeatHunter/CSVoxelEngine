@@ -2,18 +2,21 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
+using VoxelEngine.Chunks;
 using VoxelEngine.Effects.Post;
+using VoxelEngine.Effects.Sky;
 using VoxelEngine.Juice;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering.Atmosphere;
 using VoxelEngine.UI;
+using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Rendering.ScreenSpace;
 
 /// <summary>
 /// The full-screen passes over the HDR scene: the bloom, the tonemap resolve into the default framebuffer,
-/// the screen-space contact AO, the underwater sun shafts, the godrays and the sun dazzle. Owns their six
-/// renderers (built in its constructor, which <see cref="RenderManager"/> runs from LoadResources,
+/// the screen-space contact AO, the underwater sun shafts, the mist, the falling weather, the godrays and the sun
+/// dazzle. Owns their eight renderers (built in its constructor, which <see cref="RenderManager"/> runs from LoadResources,
 /// and freed by <see cref="Dispose"/> at the same point of RenderManager's teardown); the targets,
 /// the texture units and the frame's light are read live through the owner. Render thread only.
 /// </summary>
@@ -39,6 +42,10 @@ internal sealed class ScreenPasses : IDisposable
     // The bloom chain over the glow buffer (RenderBloom). Built by the constructor.
     private BloomRenderer? _bloom;
     private ContactAoRenderer? _contactAo;
+    // The near-player mist (RenderMist). Built by the constructor.
+    private MistRenderer? _mist;
+    // Falling rain, snow and dust (RenderPrecipitation). Built by the constructor.
+    private PrecipitationRenderer? _precipitation;
 
     private FrameLighting Lighting => _owner.Lighting;
     private TextureUnits Units => _owner.Units;
@@ -54,6 +61,8 @@ internal sealed class ScreenPasses : IDisposable
         _rays = new UnderwaterRaysRenderer(gl);
         _godrays = new GodraysRenderer(gl, RenderManager.CloudShadowUnit);
         _dazzle = new SunDazzleRenderer(gl);
+        _mist = new MistRenderer(gl);
+        _precipitation = new PrecipitationRenderer(gl);
     }
 
     /// <summary>
@@ -173,6 +182,90 @@ internal sealed class ScreenPasses : IDisposable
     }
 
     /// <summary>
+    /// The near-player mist (<see cref="MistRenderer"/>): the surface biome's ground mist and the weather's, blended
+    /// over the finished world after everything that writes depth (it reads the HDR scene's own depth texture through
+    /// the color-only framebuffer, so no scene copy and no feedback loop) and before the godrays, whose shafts then
+    /// show through it. Skipped when the frame has none (<see cref="FrameLighting.Mist"/>: under water, in lava, in
+    /// hell, indoors).
+    /// </summary>
+    internal void RenderMist(Camera? camera)
+    {
+        var mist = Lighting.Mist;
+        if (camera == null || _mist == null || !mist.Visible || Targets.HdrColorOnlyFbo == 0) return;
+        _gl.BindFramebuffer(FramebufferTarget.Framebuffer, Targets.HdrColorOnlyFbo);
+        _gl.Viewport(Targets.ViewportSize);
+        _gl.Disable(EnableCap.DepthTest);
+        _gl.DepthMask(false);
+        _gl.Enable(EnableCap.Blend);
+        _gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
+        Units.BindUnit(0, TextureTarget.Texture2D, Targets.HdrDepthTex);
+        Units.ActiveUnit(0);
+        _mist.Render(Lighting.InvViewProj, camera.RenderEye, mist, Lighting.SkySunDir,
+            Lighting.SunDiscColor * Lighting.SunVisibility);
+        // Unit 0 must not keep the scene depth (the next frame renders into it)
+        Units.BindUnit(0, TextureTarget.Texture2D, 0);
+        Units.ActiveUnit(0);
+        _gl.Enable(EnableCap.DepthTest);
+        _gl.DepthMask(true);
+        Targets.BindSceneTarget();
+    }
+
+    /// <summary>
+    /// Puts back the state a depth-tested billboard batch expects after the full-screen passes (which may each have
+    /// run or been skipped): the HDR scene target with its depth, tested and not written.
+    /// </summary>
+    internal void BindSceneForBillboards()
+    {
+        Targets.BindSceneTarget();
+        _gl.Enable(EnableCap.DepthTest);
+        _gl.DepthMask(true);
+    }
+
+    /// <summary>
+    /// The falling weather (<see cref="PrecipitationRenderer"/>): rain, snow and blown dust around the eye, as the
+    /// eye's local weather asks (<see cref="EyeAtmosphere.Weather"/>), drawn into the HDR scene with its depth after
+    /// the mist (so a near drop is never fogged by the distance behind it) and before the godrays. The roof map reads
+    /// the live cells through <see cref="RenderManager.LightSource"/>; skipped when nothing falls or no world is set.
+    /// </summary>
+    internal void RenderPrecipitation(Camera? camera)
+    {
+        var weather = Lighting.Air.Weather;
+        var chunks = _owner.LightSource;
+        if (camera == null || _precipitation == null || chunks == null || weather.Precipitation <= 1e-3f) return;
+        if (Lighting.UnderwaterT > 0.5f) return;
+        Targets.BindSceneTarget();
+        _gl.Enable(EnableCap.DepthTest);
+        _gl.DepthMask(false);
+        _gl.Enable(EnableCap.Blend);
+        _gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
+        Units.ActiveUnit(0);
+        var forward = camera.Forward;
+        var right = Vector3.Normalize(Vector3.Cross(forward, Vector3.UnitY));
+        if (!float.IsFinite(right.X)) right = Vector3.UnitX;
+        var up = Vector3.Cross(right, forward);
+        var columns = chunks.ColumnSource;
+        _precipitation.Render(Lighting.SceneViewProj, camera.RenderEye, right, up, weather, Lighting.Sky.Horizon,
+            Lighting.Air.Flash, Lighting.WindDirection, Lighting.TimeD, (x, y, z) => StopsRain(chunks, x, y, z),
+            (x, z) => TerrainTop(columns, x, z));
+        // The renderer bound its roof map on unit 0 behind the cache's back
+        Units.InvalidateTextureUnits();
+        Units.BindUnit(0, TextureTarget.Texture2D, 0);
+        Units.ActiveUnit(0);
+        _gl.DepthMask(true);
+    }
+
+    // What a falling drop stops on: anything solid, any fluid and leaves
+    private static bool StopsRain(ChunkManager chunks, int x, int y, int z) =>
+        chunks.TryGetCell(x, y, z, out var id, out _) && id != 0
+        && (BlockType.IsSolid(id) || BlockType.IsFluid(id) || TreeGenerator.IsLeaf(id));
+
+    // A column's stored terrain height (a client's streamed one too), or null when it has not arrived
+    private static int? TerrainTop(IColumnSource columns, int x, int z) =>
+        columns.TryGet(x >> Chunk.SizeShift, z >> Chunk.SizeShift, out var column) && !column.IsEmpty
+            ? column.Heights[((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask)]
+            : null;
+
+    /// <summary>
     /// Godrays: light shafts through trees, clouds and gaps in dry air when the sun is in view
     /// (<see cref="GodraysRenderer"/>), drawn after everything else in the world, like the underwater
     /// shafts, whose half-resolution target it borrows (the two never need it at once: the godrays
@@ -252,7 +345,8 @@ internal sealed class ScreenPasses : IDisposable
         return true;
     }
 
-    /// <summary>Frees the six renderers, in the order RenderManager.Dispose always freed them.</summary>
+    /// <summary>Frees the eight renderers, in the order RenderManager.Dispose always freed them (the mist and the falling
+    /// weather last).</summary>
     public void Dispose()
     {
         _post?.Dispose();
@@ -261,5 +355,7 @@ internal sealed class ScreenPasses : IDisposable
         _godrays?.Dispose();
         _dazzle?.Dispose();
         _bloom?.Dispose();
+        _mist?.Dispose();
+        _precipitation?.Dispose();
     }
 }

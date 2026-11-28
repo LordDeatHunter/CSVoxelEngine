@@ -293,6 +293,11 @@ public sealed class NetworkProtocolTests
         Assert.True(Enum.IsDefined(undefined));
         Assert.Equal(CaveBiome.Plain, undefined);
 
+        // The surface biome under the eye rides along the same way, an undefined byte reading as a defined biome
+        foreach (var biome in Enum.GetValues<VoxelEngine.WorldGen.Biome>())
+            Assert.Equal(biome, RoundTrip(hurt with { SurfaceBiome = biome }).SurfaceBiome);
+        Assert.True(Enum.IsDefined(RoundTrip(hurt with { SurfaceBiome = (VoxelEngine.WorldGen.Biome)250 }).SurfaceBiome));
+
         // A correction: the sequence id the client acks, then the eye it snaps to
         var eye = new Vector3(12.5f, 70.62f, -8.5f);
         using var writer = new PacketWriter(NetMessage.PlayerCorrection);

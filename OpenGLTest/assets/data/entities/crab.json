@@ -1,9 +1,10 @@
 {
   "name": "Crab",
-  // The beach's scuttler, about a block across: neutral until hurt, then it raises its claws and pinches.
-  // Model and clips only so far; nothing spawns or drives it yet (plans/TODO.md P-61)
+  // The beach's scuttler, about a block across: neutral until hurt, then it raises its claws and pinches
+  // (Crab, WildlifeConfig). Spawns on beach sand beside water (WildlifeSpawnRules)
   "blood": { "color": [70, 120, 210] },
   "attitude": "neutral",
   "hp": 14,
+  "loot": "crab",
   "model": "assets/models/entity/crab.bbmodel"
 }

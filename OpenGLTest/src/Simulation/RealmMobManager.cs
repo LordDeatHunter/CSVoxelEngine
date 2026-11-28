@@ -158,15 +158,20 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
             Attack(mob, targets);
             ShoveOffTargets(mob, targets);
 
-            // Out of every target's play, or idle long and far off: fades out, dropping nothing
+            // Out of every target's play, idle long and far off, or out of its hours: fades out, dropping nothing
             if (targets.Count > 0 && (MobTargets.OutOfPlay(targets, mob.Position, despawnRadius)
-                                      || (DespawnsWhenIdle && mob.ShouldIdleDespawn(targets))))
+                                      || (DespawnsWhenIdle && mob.ShouldIdleDespawn(targets))
+                                      || IsOutOfHours(mob)))
             {
                 OnDespawn(mob);
                 mob.BeginDying();
             }
         }
     }
+
+    /// <summary>Whether a living mob is out of the hours it keeps (a night critter by day), so it fades out like a far
+    /// one. Never by default.</summary>
+    protected virtual bool IsOutOfHours(TMob mob) => false;
 
     /// <summary>Called once for a living mob that fades out for distance or idleness (never for a death), just
     /// before it starts dying. Does nothing by default.</summary>

@@ -5,6 +5,7 @@ using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Commands;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI.Hud;
+using VoxelEngine.Weather;
 
 namespace VoxelEngine.App;
 
@@ -25,6 +26,8 @@ internal sealed class LocalCommandHost(World world, ChatView chat) : ICommandHos
     public double LightingTime => world.LightingTime;
 
     public void SetLightingTime(double seconds) => world.SetLightingTime(seconds);
+
+    public void ForceWeather(WeatherKind kind, double seconds) => world.Weather.Force(kind, 1f, world.LightingTime, seconds);
 
     public bool SpawnEntity(string name, Vector3 feet) => world.SpawnEntity(name, feet);
 

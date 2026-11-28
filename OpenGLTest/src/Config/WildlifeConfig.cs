@@ -30,6 +30,8 @@ public static class WildlifeConfig
     public const float CrowSpawnWeight = 0.8f;
     // Dragonflies keep to the waterside: only a column within NearWaterRadiusBlocks of surface water spawns one
     public const float DragonflySpawnWeight = 2f;
+    // Crabs keep to the beach: sand or gravel in the shoreline band beside water (WildlifeSpawnRule.Beach)
+    public const float CrabSpawnWeight = 4f;
     public const float NearWaterRadiusBlocks = 8f;
     // A flyer appears in the open air AirSpawnLiftMin..MaxBlocks over the ground cell its spawn found
     public const float AirSpawnLiftMinBlocks = 3f;
@@ -159,6 +161,24 @@ public static class WildlifeConfig
     public const int DireBoarGoreDamage = 48;
     public const float DireBoarKnockbackSpeed = 13f;
     public const float DireBoarKnockbackLift = 6f;
+
+    // --- Crab (Crab) ---
+    // A crab wanders the beach sand and ignores everyone until it is hurt. Provoked, it raises its claws once,
+    // then scuttles after its attacker at CrabChaseSpeedFactor times its walk and pinches whoever is within
+    // CrabPinchReach at the clip's impact for CrabPinchDamage, at most every CrabPinchCooldownSeconds. Its anger
+    // lasts CrabAngerSeconds past the last sight of its target.
+    public const float CrabHeight = 0.6f;
+    public const float CrabHalfExtent = 0.45f;
+    public const float CrabWalkSpeed = 1.6f;
+    public const float CrabChaseSpeedFactor = 2.2f;
+    public const float CrabJumpSpeed = 7f;
+    public const float CrabShoveSpeed = 1.8f;
+    public const float CrabAngerSeconds = 8f;
+    public const float CrabPinchReach = 1.4f;
+    public const int CrabPinchDamage = 4;
+    public const float CrabPinchCooldownSeconds = 1.1f;
+    public const float CrabKnockbackSpeed = 3f;
+    public const float CrabKnockbackLift = 1.5f;
 
     // --- Crow (Crow) ---
     // A pest in flocks. A player within CrowNoticeRangeBlocks draws it: it circles CrowHoverMin..MaxBlocks
@@ -562,4 +582,57 @@ public static class WildlifeConfig
     public const float SkyJellySpawnLiftMaxBlocks = 12f;
     public const int SkyJellyMaxNearby = 3;
     public const float SkyJellyCrowdRadiusBlocks = SkyJellySpawnMaxRadiusBlocks + SkyJellyRoamRadiusBlocks + 4f;
+
+    // --- Critters (FlyingCritter: Firefly, Butterfly; Critter: Beetle, Frog) ---
+    // The small life of the wild: one hit point, never noticing anybody, never a champion. Each keeps its own hours
+    // (WildlifeSpawnRule.Hours: fireflies by night, butterflies and beetles by day, frogs at any hour) and fades out
+    // when they end. A spawn turn that picks one places a group of CritterGroupMin..Max of it within
+    // CritterGroupSpreadBlocks. Their models are authored four times too big and drawn at the entity file's scale;
+    // every size below is the drawn body's own (the critter classes divide the model's scale out).
+    public const float CritterGroupSpreadBlocks = 3f;
+    public const float CritterShoveSpeed = 0.5f;
+
+    public const float FireflySpawnWeight = 5f;
+    public const int FireflyGroupMin = 4;
+    public const int FireflyGroupMax = 9;
+    public const float FireflyHeight = 0.12f;
+    public const float FireflyHalfExtent = 0.08f;
+    public const float FireflyCruiseSpeed = 1.1f;
+    public const float FireflyVerticalSpeed = 0.9f;
+    public const float FireflyAcceleration = 2.5f;
+    public const float FireflyHoverMinBlocks = 0.6f;
+    public const float FireflyHoverMaxBlocks = 2.6f;
+    public const float FireflyMinClearanceBlocks = 0.3f;
+    public const float FireflyBobBlocks = 0.3f;
+    public const float FireflyBobHz = 0.5f;
+
+    public const float ButterflySpawnWeight = 4f;
+    public const int ButterflyGroupMin = 1;
+    public const int ButterflyGroupMax = 3;
+    public const float ButterflyHeight = 0.1f;
+    public const float ButterflyHalfExtent = 0.14f;
+    public const float ButterflyCruiseSpeed = 1.8f;
+    public const float ButterflyVerticalSpeed = 1.4f;
+    public const float ButterflyAcceleration = 5f;
+    public const float ButterflyHoverMinBlocks = 0.5f;
+    public const float ButterflyHoverMaxBlocks = 3f;
+    public const float ButterflyMinClearanceBlocks = 0.3f;
+    public const float ButterflyBobBlocks = 0.45f;
+    public const float ButterflyBobHz = 2.2f;
+
+    public const float BeetleSpawnWeight = 2f;
+    public const int BeetleGroupMin = 1;
+    public const int BeetleGroupMax = 2;
+    public const float BeetleHeight = 0.15f;
+    public const float BeetleHalfExtent = 0.12f;
+    public const float BeetleWalkSpeed = 0.6f;
+    public const float BeetleJumpSpeed = 4f;
+
+    public const float FrogSpawnWeight = 3f;
+    public const int FrogGroupMin = 1;
+    public const int FrogGroupMax = 3;
+    public const float FrogHeight = 0.18f;
+    public const float FrogHalfExtent = 0.14f;
+    public const float FrogWalkSpeed = 1.3f;
+    public const float FrogJumpSpeed = 6f;
 }

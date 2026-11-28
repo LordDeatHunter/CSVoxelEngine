@@ -129,7 +129,7 @@ public sealed class RemotePlayer
     public static string? SoundOf(NetPlayerAction action) => action switch
     {
         NetPlayerAction.Slice or NetPlayerAction.SliceReturn or NetPlayerAction.SwordCut or NetPlayerAction.SwordBackCut
-            or NetPlayerAction.SwordChop or NetPlayerAction.SwordHeavy
+            or NetPlayerAction.SwordChop or NetPlayerAction.SwordHeavy or NetPlayerAction.ScytheReap
             or NetPlayerAction.DodgeLeft or NetPlayerAction.DodgeRight or NetPlayerAction.DodgeBack
             or NetPlayerAction.DodgeBackLeft or NetPlayerAction.DodgeBackRight => SfxLibrary.SwooshGroup,
         _ => null,
@@ -165,6 +165,7 @@ public sealed class RemotePlayer
             case NetPlayerAction.SwordBackCut: Model.StartSword(SwordSwing.BackCut); break;
             case NetPlayerAction.SwordChop: Model.StartSword(SwordSwing.Chop); break;
             case NetPlayerAction.SwordHeavy: Model.StartSword(SwordSwing.Heavy); break;
+            case NetPlayerAction.ScytheReap: Model.StartSword(SwordSwing.ScytheReap); break;
             case NetPlayerAction.Throw: Model.ReleaseThrow(1f); break;
             case NetPlayerAction.ThrowOffhand: Model.ReleaseThrow(1f, offhand: true); break;
             case NetPlayerAction.PunchOffhand: Model.Punch(0f, offhand: true); break;

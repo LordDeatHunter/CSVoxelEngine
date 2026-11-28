@@ -178,8 +178,9 @@ public sealed class WildlifeTests
             WildlifeSpecies.ValidateContent(type);
             var animal = Assert.IsAssignableFrom<Animal>(WildlifeSpecies.Create(type, Vector3.Zero, spawnIn: false));
             Assert.Equal(type.Name, WildlifeSpecies.NameOf(animal.Kind));
-            Assert.Equal(WildlifeSpecies.HeightOf(type.Name), animal.BodyHeight);
-            Assert.Equal(WildlifeSpecies.HalfExtentOf(type.Name), animal.BodyHalfWidth);
+            // A critter's model scale is divided out of its body, so allow the float rounding of that round trip
+            Assert.Equal(WildlifeSpecies.HeightOf(type.Name), animal.BodyHeight, 5);
+            Assert.Equal(WildlifeSpecies.HalfExtentOf(type.Name), animal.BodyHalfWidth, 5);
             // Every counted action clip it can start exists in its model, so a mirror can always replay it
             for (var count = 0; count < 6; count++)
                 Assert.True(animal.Animation.HasClip(animal.AttackClipFor(count)), $"{type.Name} lacks {animal.AttackClipFor(count)}");
@@ -284,6 +285,37 @@ public sealed class WildlifeTests
         var boar = Standing<Boar>(manager, Boar.EntityName, 8f, 8f);
         var flier = new StubTarget(inReach) { IsFlying = true };
         boar.TakeDamage(1);
+        Run(manager, chunks, [flier], 4f);
+        Assert.Equal(0, flier.DamageTaken);
+    }
+
+    [Fact]
+    public void ACrabIgnoresAPlayerBesideItUntilHitThenThreatensAndPinchesOnlyInReach()
+    {
+        var chunks = StoneFloor();
+        var manager = NewManager();
+        var crab = Standing<Crab>(manager, Crab.EntityName, 8f, 8f);
+
+        // A player standing right beside it, however long, never angers it
+        var beside = PlayerAt(crab.Position.X - 1f, crab.Position.Z);
+        Run(manager, chunks, [beside], 5f);
+        Assert.False(crab.IsProvoked);
+        Assert.Equal(0, beside.DamageTaken);
+
+        // Hit, it first raises its claws, then pinches the player who stays in reach
+        crab.TakeDamage(1);
+        Assert.True(crab.IsProvoked);
+        beside = PlayerAt(crab.Position.X - 1f, crab.Position.Z);
+        Run(manager, chunks, [beside], Dt * 3);
+        Assert.True(crab.Animation.IsPlaying(Crab.ThreatenClip), "a provoked crab should first raise its claws");
+        Assert.Equal(0, beside.DamageTaken);
+        Run(manager, chunks, [beside], 4f);
+        Assert.True(beside.DamageTaken > 0, "a provoked crab should have pinched the player beside it");
+
+        // A flying player in the same spot is never pinched
+        var other = Standing<Crab>(manager, Crab.EntityName, 20f, 20f);
+        var flier = new StubTarget(StubTarget.EyeAt(new Vector3(other.Position.X - 1f, 1f, other.Position.Z))) { IsFlying = true };
+        other.TakeDamage(1);
         Run(manager, chunks, [flier], 4f);
         Assert.Equal(0, flier.DamageTaken);
     }
@@ -436,6 +468,8 @@ public sealed class WildlifeTests
     [Theory]
     [InlineData(Crow.EntityName)]
     [InlineData(Dragonfly.EntityName)]
+    [InlineData(Firefly.EntityName)]
+    [InlineData(Butterfly.EntityName)]
     public void AFlyersMirrorTakesItsPostureFromTheServer(string name)
     {
         var type = EntityRegistry.Require(name);
@@ -479,13 +513,28 @@ public sealed class WildlifeTests
         foreach (var rule in waterside)
         foreach (var biome in rule.Biomes)
         {
-            Assert.True(rule.LivesIn(biome, nearWater: true));
-            Assert.Equal(rule.AnywhereBiomes?.Contains(biome) == true, rule.LivesIn(biome, nearWater: false));
+            Assert.True(rule.LivesIn(biome, nearWater: true, beach: rule.Beach));
+            Assert.Equal(rule.AnywhereBiomes?.Contains(biome) == true, rule.LivesIn(biome, nearWater: false, beach: rule.Beach));
             for (var i = 0; i < 100; i++)
                 if (rule.AnywhereBiomes?.Contains(biome) != true)
-                    Assert.NotEqual(rule.Kind, WildlifeSpawnRules.Pick(biome, false, i / 100f, _ => true)?.Kind);
-            Assert.Contains(Enumerable.Range(0, 400), i => WildlifeSpawnRules.Pick(biome, true, i / 400f, _ => true)?.Kind == rule.Kind);
+                    Assert.NotEqual(rule.Kind, WildlifeSpawnRules.Pick(biome, false, i / 100f, _ => true, beach: rule.Beach)?.Kind);
+            Assert.Contains(Enumerable.Range(0, 400),
+                i => WildlifeSpawnRules.Pick(biome, true, i / 400f, _ => true, beach: rule.Beach)?.Kind == rule.Kind);
         }
+
+        // A beach species lives only on the beach, and the beach takes the inland species too
+        var beachers = WildlifeSpawnRules.All.Where(r => r.Beach).ToArray();
+        Assert.NotEmpty(beachers);
+        foreach (var rule in beachers)
+        foreach (var biome in rule.Biomes)
+        {
+            Assert.False(rule.LivesIn(biome, nearWater: true, beach: false));
+            for (var i = 0; i < 100; i++)
+                Assert.NotEqual(rule.Kind, WildlifeSpawnRules.Pick(biome, true, i / 100f, _ => true)?.Kind);
+        }
+        foreach (var rule in WildlifeSpawnRules.All.Where(r => !r.Beach))
+        foreach (var biome in rule.Biomes)
+            Assert.Equal(rule.LivesIn(biome, nearWater: true), rule.LivesIn(biome, nearWater: true, beach: true));
 
         // A heavier species takes a larger share of the rolls
         var forest = WildlifeSpawnRules.All.Where(r => r.LivesIn(Biome.Forest, false)).OrderBy(r => r.Weight).ToArray();

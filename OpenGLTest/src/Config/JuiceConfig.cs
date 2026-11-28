@@ -55,6 +55,14 @@ public static class JuiceConfig
     // Blocks per second the droplets fly out at
     public const float GoreSpeed = 2.6f;
     public const float GoreSize = 0.06f;
+    // A dead mob's blood stays: the droplets of the killing blow, and a spill out of the body as its corpse goes
+    // (GroundDust.DeathPoof, GoreSpillCount droplets at GoreSpillSpeed, a little bigger), lie where they land as
+    // stains for GoreLingerSeconds past the corpse (each up to GoreLingerJitter of that sooner) before they fade
+    public const float GoreLingerSeconds = 7f;
+    public const float GoreLingerJitter = 0.35f;
+    public const int GoreSpillCount = 12;
+    public const float GoreSpillSpeed = 2.3f;
+    public const float GoreSpillSizeScale = 1.4f;
 
     // --- Mob death poof (GroundDust.DeathPoof): a mob whose death animation just ended bursts
     // into chips of its own skin color (LandingDust.SkinColor of its model), so a goblin throws

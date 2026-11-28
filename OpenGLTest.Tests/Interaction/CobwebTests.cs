@@ -13,7 +13,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// <summary>
 /// The cobweb and the block flags behind it: a blade cuts a block with a <c>bladeFactor</c> faster than a hand (and no
 /// faster through anything else), a body walks through a web slowly and falls through it no faster than its
-/// <c>fallSpeed</c>, a web forgets the fall it caught, a scythe's sweep clears webs, and a fall speed needs a
+/// <c>fallSpeed</c>, a web forgets the fall it caught, a scythe's reap clears webs, and a fall speed needs a
 /// pass-through block.
 /// </summary>
 [Collection("Worldgen seed")]
@@ -135,7 +135,7 @@ public sealed class CobwebTests : IDisposable
     }
 
     [Fact]
-    public void AScytheSweepsTheWebsAround()
+    public void AScythesReapClearsTheWebsAround()
     {
         _world = new SupportTestWorld();
         var y = _world.Top + 2;
@@ -148,7 +148,8 @@ public sealed class CobwebTests : IDisposable
         for (var slot = 0; slot < VoxelEngine.UI.InventoryPanel.Inventory.SlotCount && _world.Player.Inventory.SelectedBlockId != scythe; slot++)
             _world.Player.Inventory.Select(slot);
 
-        Assert.True(_world.Break(8, y, 8));
+        Assert.True(_world.World.ReapFor(_world.Player.Context, new Vector3(8, y, 8)) > 0);
+        Assert.Equal(BlockType.Air, _world.IdAt(8, y, 8));
         Assert.Equal(BlockType.Air, _world.IdAt(9, y, 9));
         Assert.Equal(BlockType.Air, _world.IdAt(7, y, 8));
     }

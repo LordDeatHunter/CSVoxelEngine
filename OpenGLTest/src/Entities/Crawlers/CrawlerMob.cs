@@ -37,7 +37,8 @@ public abstract class CrawlerMob : CaveMob
     {
         _bodySize = bodySize;
         _crawlSpeed = crawlSpeed;
-        _drive = new CrawlDrive(bodySize * 0.5f, SeesTarget);
+        // The drive holds the surface with the body the kind really has: its entity file's scale counts (a spiderling)
+        _drive = new CrawlDrive(bodySize * 0.5f * type.Scale, SeesTarget);
         Legs = new CrawlerLegs(CrawlerRig.For(type));
     }
 

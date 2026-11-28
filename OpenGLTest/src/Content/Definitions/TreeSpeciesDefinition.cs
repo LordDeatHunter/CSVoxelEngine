@@ -239,5 +239,13 @@ public sealed class TreeSpeciesDefinition
         /// means the species lays no fallen logs.
         /// </summary>
         public string? FallenLog { get; set; }
+
+        /// <summary>
+        /// The blocks the species roots on (<c>["block/sand"]</c>): a sapling planted on any other ground is refused,
+        /// whatever <see cref="MinSoil"/> says. Omitted keeps the soil rule (grass or dirt when <see cref="MinSoil"/>
+        /// is above 0, any solid ground otherwise). Worldgen still decides by <see cref="MinSoil"/>, which keeps a
+        /// species off bare-rock columns (a mesa cap, a ravine floor).
+        /// </summary>
+        public string[]? Ground { get; set; }
     }
 }

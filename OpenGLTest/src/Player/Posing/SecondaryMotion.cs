@@ -58,7 +58,7 @@ internal sealed class SecondaryMotion
                          + _model.Bow.TorsoLean() + CastMotion.Lean(_model.CastProgress),
             Drop = dip * 0.12f + crouch * 0.17f + blade.Dip * 0.06f,
             TorsoYaw = MathF.Sin(_model.WalkPhase) * 0.1f * move + blade.TorsoTwist
-                       + armSide * (throwTwist + _model.Bow.TorsoTwist()
+                       + armSide * (throwTwist
                                     - PunchPose.PunchTwist * PunchPose.PunchWeights(_model.MineT).Extend),
             // The body also leans a little toward whichever side its shoulders are being pulled out to.
             // (and takes part of a side slide's lean back out, so the hips lead a dodge)

@@ -214,6 +214,14 @@ public static class MobSpawner
     /// </summary>
     private static bool SpawnsMobs(Biome biome) => biome != Biome.Ocean;
 
+    /// <summary>Whether ground cell (<paramref name="x"/>, <paramref name="groundY"/>, <paramref name="z"/>) is a beach:
+    /// sand or gravel (what worldgen builds the shore from) in the shoreline band
+    /// (<see cref="TerrainGenerator.IsBeachHeight"/>). The caller adds that surface water is near.</summary>
+    public static bool IsBeach(ChunkManager chunks, int x, int groundY, int z) =>
+        TerrainGenerator.IsBeachHeight(groundY)
+        && chunks.TryGetCell(x, groundY, z, out var ground, out _)
+        && (ground == TerrainGenerator.SandBlock || ground == TerrainGenerator.GravelBlock);
+
     /// <summary>
     /// The underground counterpart of <see cref="TryFindSurfaceSpawn"/>: up to <see cref="CaveSpawnSearch.Tries"/>
     /// random columns in the <see cref="CaveSpawnSearch.MinRadius"/>..<see cref="CaveSpawnSearch.MaxRadius"/> ring

@@ -19,7 +19,27 @@ public sealed record BowProfile(
     Vector2 StringBottom,
     float StringThickness,
     Rgba StringColor,
-    WebShot? Webs = null);
+    WebShot? Webs = null)
+{
+    // The grip's default depth off the string, as a share of the chord
+    private const float DefaultBraceShare = 0.33f;
+
+    /// <summary>The bow's grip in the sprite's local unit square: the middle of its limbs, which the bow hand holds
+    /// and the bow bends about. Unless the item names one it is taken off the middle of the string, to the side the
+    /// limbs bow toward (the left of the chord from the bottom tip to the top one).</summary>
+    public Vector2 Grip
+    {
+        get
+        {
+            if (_grip is { } grip) return grip;
+            var chord = StringTop - StringBottom;
+            return (StringTop + StringBottom) * 0.5f + new Vector2(-chord.Y, chord.X) * DefaultBraceShare;
+        }
+        init => _grip = value;
+    }
+
+    private readonly Vector2? _grip;
+}
 
 /// <summary>The temporary webs a webshot bow's arrow strings where it strikes (<see cref="Simulation.Dens.TempWebs"/>):
 /// <see cref="Min"/>..<see cref="Max"/> webs in the open cells within <see cref="Radius"/> blocks of the hit, each lasting

@@ -48,4 +48,6 @@ public enum NetPlayerAction : byte
     BowRelease = 21,
     /// <summary>A drawn bow lowered without a shot: the arms drop.</summary>
     BowLowered = 22,
+    /// <summary>A scythe's one sweep (<see cref="Interaction.SwordSwing.ScytheReap"/>).</summary>
+    ScytheReap = 23,
 }

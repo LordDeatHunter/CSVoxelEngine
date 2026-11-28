@@ -3,6 +3,8 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Definitions;
+using VoxelEngine.Content.Models;
+using VoxelEngine.Entities;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Player.Posing;
@@ -116,6 +118,51 @@ public sealed class BowShotTests : IDisposable
         var stuck = _world.World.Drops.Single(d => d.BlockId == arrow);
         Assert.True(stuck.IsStuck);
         Assert.InRange(stuck.Position.X, wallX - 1.5f, wallX + 0.5f);
+    }
+
+    [Fact]
+    public void AnArrowIsASpriteInTheHandAndItsModelEverywhereElse()
+    {
+        var arrow = ItemRegistry.TryGet(Bow.AmmoId)!;
+        Assert.NotNull(arrow.HeldModel);
+        Assert.False(arrow.DrawnAsModel(inHand: true));
+        Assert.True(arrow.DrawnAsModel(inHand: false));
+        // A plain 3D item is its model in the hand too, and a sprite item never is
+        Assert.True(ContentRegistry.RequireItem("javelin").DrawnAsModel(inHand: true));
+        Assert.False(ContentRegistry.RequireItem("flint").DrawnAsModel(inHand: false));
+    }
+
+    [Fact]
+    public void ANockedArrowLiesFromTheNockAcrossTheRestTipFirst()
+    {
+        var nock = new Vector3(2f, 70f, 3f);
+        var rest = nock + new Vector3(0.5f, 0.1f, -0.2f);
+        var heading = Vector3.Normalize(rest - nock);
+        var arrow = BowString.NockedArrow(nock, rest, Vector3.UnitX, Bow.AmmoId);
+        var reach = ThrownProjectile.TipReach(Bow.AmmoId);
+        Assert.True(Vector3.Distance(arrow.Translation, nock + heading * reach) < 1e-3f);
+        // The model's tip (up its own +Y, baked into the sprite's diagonal) points along the heading
+        var tip = Vector3.Normalize(Vector3.TransformNormal(Vector3.TransformNormal(Vector3.UnitY, HeldModel.ToSpriteSpace), arrow));
+        Assert.True(Vector3.Dot(tip, heading) > 0.999f);
+    }
+
+    [Fact]
+    public void AnArrowInTheHandIsNeverThrownWithoutABow()
+    {
+        Range(5);
+        var context = _world!.Player.Context;
+        var arrow = ItemRegistry.TryGet(Bow.AmmoId)!;
+        Assert.True(arrow.ShotOnly);
+        Assert.False(arrow.IsThrowable);
+
+        // The bow is out of the hand and the arrows are in it: a full wind-up releases nothing and spends nothing
+        for (var slot = 0; slot < VoxelEngine.UI.InventoryPanel.Inventory.SlotCount && context.Inventory.SelectedBlockId != Bow.AmmoId; slot++)
+            context.Inventory.Select(slot);
+        Assert.Equal(Bow.AmmoId, context.Inventory.SelectedBlockId);
+        Assert.False(_world.World.Throws.ThrowFor(context, 1f));
+        Assert.Equal(5, context.Inventory.CountFor(Bow.AmmoId));
+        _world.World.Throws.RefreshProjectiles();
+        Assert.Empty(_world.World.Projectiles);
     }
 
     [Fact]

@@ -71,6 +71,31 @@ public sealed class LodTreeAnchorSourceTests
     }
 
     [Fact]
+    public void DeepDigBesideATreeNeverStretchesItsTrunkPastTheDropLimit()
+    {
+        const int rootX = 8, rootZ = 8, rootBase = 30;
+        LodTreeAnchor.HeightColumn Column(int cx, int cz)
+        {
+            var heights = new int[Chunk.Size * Chunk.Size];
+            Array.Fill(heights, rootBase);
+            var overrides = new long[heights.Length];
+            Array.Fill(overrides, LodSurface.None);
+            // A mine shaft two blocks from the root, rescanned far down toward the barrier.
+            if (cx == 0 && cz == 0)
+                overrides[((rootX + 2) << Chunk.SizeShift) | rootZ] = LodSurface.Pack(-400, 0);
+            return new LodTreeAnchor.HeightColumn(heights, overrides, null);
+        }
+
+        var anchor = LodTreeAnchor.ForRoot(rootX, rootZ, Column);
+        Assert.True(anchor < rootBase - StreamingConfig.LodTreeMaxTrunkDrop); // the raw anchor follows the shaft
+        var trunkBase = LodTreeAnchor.ClampToRoot(rootBase, anchor);
+        Assert.Equal(rootBase - StreamingConfig.LodTreeMaxTrunkDrop, trunkBase);
+        // A shallow anchor is kept as is, and an anchor above the root never lifts the trunk.
+        Assert.Equal(rootBase - 3, LodTreeAnchor.ClampToRoot(rootBase, rootBase - 3));
+        Assert.Equal(rootBase, LodTreeAnchor.ClampToRoot(rootBase, rootBase + 5));
+    }
+
+    [Fact]
     public void ShellOverrideReplacesHeightBeforeApplicableCapLowersIt()
     {
         var heights = new int[Chunk.Size * Chunk.Size];

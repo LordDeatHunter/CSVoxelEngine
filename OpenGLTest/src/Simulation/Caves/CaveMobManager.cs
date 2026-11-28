@@ -43,6 +43,7 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     private readonly EntityType? _magmabornType;
     private readonly EntityType? _spiderType;
     private readonly EntityType? _broodmotherType;
+    private readonly EntityType? _spiderlingType;
     private readonly EntityType? _scorpionType;
     private readonly EntityType? _cinderKnightType;
     private readonly EntityType? _ashcallerType;
@@ -83,8 +84,10 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     public CaveMobManager(EntityType? shardlingType, EntityType? sporelingType, EntityType? magmabornType,
         MobCaps? caps = null, EntityType? spiderType = null, EntityType? broodmotherType = null,
         EntityType? scorpionType = null, EntityType? cinderKnightType = null, EntityType? ashcallerType = null,
-        EntityType? elementalType = null) : base(caps)
+        EntityType? elementalType = null, EntityType? spiderlingType = null) : base(caps)
     {
+        if (spiderlingType != null) Spider.ValidateContent(spiderlingType);
+        _spiderlingType = spiderlingType;
         if (elementalType != null) MagmaElemental.ValidateContent(elementalType);
         _elementalType = elementalType;
         if (elementalType != null) _rockfall = new VolcanoRockfall();
@@ -174,10 +177,8 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
             return new Sporeling(_sporelingType, position, tier, spawnIn);
         if (_magmabornType != null && string.Equals(kind, Magmaborn.EntityName, StringComparison.OrdinalIgnoreCase))
             return new Magmaborn(_magmabornType, position, tier, spawnIn);
-        if (_spiderType != null && string.Equals(kind, Spider.EntityName, StringComparison.OrdinalIgnoreCase))
-            return new Spider(_spiderType, position, tier, broodmother: false, spawnIn);
-        if (_broodmotherType != null && string.Equals(kind, Spider.BroodmotherEntityName, StringComparison.OrdinalIgnoreCase))
-            return new Spider(_broodmotherType, position, tier, broodmother: true, spawnIn);
+        if (Spider.KindOf(kind) is { } spider)
+            return SpiderTypeOf(spider) is { } spiderType ? new Spider(spiderType, position, tier, spider, spawnIn) : null;
         if (_scorpionType != null && string.Equals(kind, Scorpion.EntityName, StringComparison.OrdinalIgnoreCase))
             return new Scorpion(_scorpionType, position, tier, spawnIn);
         if (_cinderKnightType != null && string.Equals(kind, CinderKnight.EntityName, StringComparison.OrdinalIgnoreCase))
@@ -189,6 +190,13 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
             return new MagmaElemental(_elementalType, position, 0);
         return null;
     }
+
+    private EntityType? SpiderTypeOf(SpiderKind kind) => kind switch
+    {
+        SpiderKind.Broodmother => _broodmotherType,
+        SpiderKind.Spiderling => _spiderlingType,
+        _ => _spiderType,
+    };
 
     /// <summary>Test seam: launches a shard as if a shardling had thrown it, carrying <paramref name="damage"/>.</summary>
     internal ThrownProjectile TestLaunchShard(Vector3 origin, Vector3 velocity, int damage) =>
@@ -465,10 +473,11 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         if (_desertTimer < ScorpionConfig.SurfaceSpawnIntervalSeconds) return;
         _desertTimer = 0f;
         if (!CaveSpawnRules.ScorpionSurfaces(isNight, Random.Shared.NextSingle())) return;
-        // The desert's own: a column of any other biome spawns none
+        // The desert's own: a column of any other biome spawns none, and neither does a mountain column above it
         if (TryFindSurface(chunks, targets, ScorpionConfig.SurfaceSpawnMinRadius, ScorpionConfig.SurfaceSpawnMaxRadius,
                 ScorpionConfig.SurfaceSpawnTries, out var sx, out var sy, out var sz)
-            && CaveSpawnRules.ScorpionSurfaceBiome(MobSpawner.SurfaceBiomeAt(chunks, sx, sz)))
+            && CaveSpawnRules.ScorpionSurfaceBiome(MobSpawner.SurfaceBiomeAt(chunks, sx, sz))
+            && !WildlifeSpawnRules.IsHighland(sy))
             SpawnOnFloor(Scorpion.EntityName, sx, sy, sz, tier: 0);
     }
 

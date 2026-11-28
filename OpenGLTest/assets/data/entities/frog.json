@@ -1,0 +1,10 @@
+{
+  "name": "Frog",
+  // A small hopper of the waterside and the damp jungle (Frog, WildlifeConfig). A critter: one hit point, it never
+  // notices anybody. Its model is authored four times too big
+  "attitude": "neutral",
+  "hp": 1,
+  "scale": 0.4,
+  "blood": { "color": [160, 30, 30] },
+  "model": "assets/models/entity/frog.bbmodel"
+}

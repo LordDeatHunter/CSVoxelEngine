@@ -57,6 +57,10 @@ public sealed class TreeWorldgenRules
     /// </summary>
     public ushort FallenLogId { get; init; }
 
+    /// <summary>The blocks a sapling of the species roots on; empty keeps the soil rule (see
+    /// <c>TreeGrowthWriter.IsSaplingGround</c>).</summary>
+    public ushort[] GroundIds { get; init; } = [];
+
     /// <summary>Whether the species grows in <paramref name="biome"/>.</summary>
     public bool GrowsIn(Biome biome)
     {

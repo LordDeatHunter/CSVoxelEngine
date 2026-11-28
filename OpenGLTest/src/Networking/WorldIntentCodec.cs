@@ -33,6 +33,7 @@ public static class WorldIntentCodec
             case NetIntentKind.Hammer:
             case NetIntentKind.StumpHit:
             case NetIntentKind.Waystone:
+            case NetIntentKind.Reap:
                 WriteCell(writer, intent);
                 break;
             case NetIntentKind.Place:
@@ -90,7 +91,7 @@ public static class WorldIntentCodec
     {
         seq = reader.ReadInt();
         var kind = (NetIntentKind)reader.ReadByte();
-        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.Shoot)
+        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.Reap)
             throw new InvalidDataException($"unknown world intent {(byte)kind}");
 
         var eye = reader.ReadVector3();
@@ -111,6 +112,7 @@ public static class WorldIntentCodec
             case NetIntentKind.Hammer:
             case NetIntentKind.StumpHit:
             case NetIntentKind.Waystone:
+            case NetIntentKind.Reap:
             {
                 var (x, y, z) = ReadCell(reader);
                 return new WorldIntent(kind, eye, direction, x, y, z, HasCell: true);

@@ -269,6 +269,9 @@ tools/                                # asset generators: models, animation clip
                                       #   ember_bed tiles for the multiblock models; stdlib PNG; listed in USER_TODO.md; --check
   generate-bellows-textures.py        # deterministic placeholder bellows_side/bellows_top and bloomery_tuyere tiles, read off
                                       #   the committed planks, bricks and fired mud; stdlib PNG; listed in USER_TODO.md; --check
+  generate-small-critter-models.py    # deterministic firefly, butterfly, beetle and frog .bbmodels (authored 4x, drawn at the
+                                      #   entity file's scale), clips, skins and the firefly's emissive mask, on the critter and
+                                      #   hell scripts' machinery; listed in USER_TODO.md; --check
   generate-critter-models.py          # deterministic dragonfly, crow and deer .bbmodels (their own bone sets around the
                                       #   humanoid six, clips) and skins with cutout texels, on the hell script's machinery;
                                       #   models only, no mob class yet; --check
@@ -300,12 +303,16 @@ tools/                                # asset generators: models, animation clip
   generate-sandworm-model.py          # deterministic sandworm .bbmodel, skin and fang sprite (placeholder art); --check
   generate-spell-sfx.py               # deterministic placeholder spell sounds (spell_cast/impact/fizzle.wav), --check
   generate-bone-pile-texture.py       # deterministic placeholder bone_pile tile (the pebble renderer's chips): ivory, 4 colors
+  generate-bleached-skull-art.py      # deterministic placeholder bleached_bone and bleached_skull_face tiles (6 colors);
+                                      #   listed in USER_TODO.md; --check
   generate-brood-item-sprites.py      # deterministic placeholder sprites: broodmother fang, royal silk, brood dagger and the
                                       #   webshot bow (bow.png recolored)
   generate-cobweb-texture.py          # deterministic placeholder cobweb tile: an orb web of 1 px threads, 3 colors
   generate-rope-texture.py            # deterministic placeholder rope tile: a 4 px twisted strand, 4 colors
   generate-crawler-item-sprites.py    # deterministic placeholder sprites of the crawlers' drops (spider silk, scorpion
                                       #   stinger); --check
+  generate-crab-item-sprites.py       # deterministic placeholder sprites of the crab's drops (crab claw raw and cooked, sharp claw);
+                                      #   --check
   generate-wildlife-item-sprites.py   # deterministic placeholder sprites of the wild animals' drops (meats raw and cooked,
                                       #   hide, feather, tusks, dragonfly wing); --check
   generate-sea-item-sprites.py        # deterministic placeholder sprites of the sea animals' drops (raw and cooked cod, salmon

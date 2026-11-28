@@ -134,6 +134,6 @@ internal sealed class PoseBuilder
     // dodge's slide over them all
     private Pose Finish(in Pose basePose, float pitchDeg) =>
         DodgeMotion.Apply(_model.ThrowArm.WithUse(CastMotion.Apply(_model.ThrowArm.WithThrow(_model.Jab.WithPunch(
-            SecondaryMotion.ApplyMods(_model.Swim.ApplySwim(_model.Flight.Apply(_model.Bow.Apply(basePose))),
+            SecondaryMotion.ApplyMods(_model.Swim.ApplySwim(_model.Flight.Apply(basePose)),
                 _model.Secondary.ComputeMods()), pitchDeg)), _model.CastProgress)), _model.DodgeProgress, _model.DodgeDirection);
 }

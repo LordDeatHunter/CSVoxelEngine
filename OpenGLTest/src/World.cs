@@ -48,6 +48,8 @@ using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.Simulation.WorkStations;
+using VoxelEngine.Weather;
+using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.Status;
 using VoxelEngine.UI.Chest;
@@ -324,6 +326,17 @@ public class World
     /// atmosphere toward: computed in singleplayer, mirrored from the server on a client.</summary>
     internal CaveBiome EyeCaveBiome => LocalPlayer.EyeCaveBiome;
 
+    /// <summary>The surface biome under the local player's eye, whose own air the frame lighting eases toward:
+    /// computed in singleplayer, mirrored from the server on a client.</summary>
+    internal Biome EyeSurfaceBiome => LocalPlayer.EyeSurfaceBiome;
+
+    /// <summary>The world's weather: the seeded cycle (and any <c>/weather</c> hold) where this world is
+    /// authoritative, the server's reports on a client (<see cref="WeatherClock.Mirror"/>).</summary>
+    public WeatherClock Weather { get; } = new(WorldGenerationConfig.Seed);
+
+    /// <summary>The weather at the lighting clock.</summary>
+    public WeatherState WeatherNow => Weather.At(LightingTime);
+
     /// <summary>The air under water as a share of a full lung, 0..1; the HUD's bubbles.</summary>
     public float AirShare => _health.Breath.Fraction;
 
@@ -572,15 +585,16 @@ public class World
             var magmabornType = EntityRegistry.TryGet(Magmaborn.EntityName);
             var spiderType = EntityRegistry.TryGet(Spider.EntityName);
             var broodmotherType = EntityRegistry.TryGet(Spider.BroodmotherEntityName);
+            var spiderlingType = EntityRegistry.TryGet(Spider.SpiderlingEntityName);
             var scorpionType = EntityRegistry.TryGet(Scorpion.EntityName);
             var cinderKnightType = EntityRegistry.TryGet(CinderKnight.EntityName);
             var ashcallerType = EntityRegistry.TryGet(Ashcaller.EntityName);
             var elementalType = EntityRegistry.TryGet(MagmaElemental.EntityName);
             if (shardlingType != null || sporelingType != null || magmabornType != null || spiderType != null
                 || broodmotherType != null || scorpionType != null || cinderKnightType != null || ashcallerType != null
-                || elementalType != null)
+                || elementalType != null || spiderlingType != null)
                 _caveMobs = new CaveMobManager(shardlingType, sporelingType, magmabornType, _mobCaps, spiderType,
-                    broodmotherType, scorpionType, cinderKnightType, ashcallerType, elementalType);
+                    broodmotherType, scorpionType, cinderKnightType, ashcallerType, elementalType, spiderlingType);
             if (EntityRegistry.TryGet(Skeleton.EntityName) is { } skeletonType)
                 _skeletons = new SkeletonManager(skeletonType, _mobCaps, EntityRegistry.TryGet(Skeleton.WarriorEntityName));
             if (EntityRegistry.TryGet(SkeletonKing.EntityName) is { } kingType)
@@ -909,30 +923,31 @@ public class World
         if (!Edits.BreakBlockFor(player, cell)) return false;
         if (player.Inventory.MarkKnown(id)) FlagInventoryChanged(player);
         player.Quests?.OnBroke(id);
-        SweepAfterBreak(player, cell, id);
         return true;
     }
 
     /// <summary>
-    /// The scythe's area harvest after <paramref name="player"/> broke <paramref name="brokenId"/> at
-    /// <paramref name="cell"/> (<see cref="ScytheSweep"/>): every block of the held item's sweep tag around it breaks
-    /// through the full break path and counts for the player's quests. Nothing on a client (the server sweeps and sends
-    /// the cells) or without a sweeping item in hand. Returns how many it broke.
+    /// The harvest of <paramref name="player"/>'s finished scythe swing round <paramref name="center"/>
+    /// (<see cref="ScytheSweep"/>): every block of the held item's sweep tag within its radius breaks through the full
+    /// break path and counts for the player's quests, the chunks they stood in meshed once for the lot. Nothing on a
+    /// client (the server reaps and sends the cells) or without a sweeping item in hand. Returns how many it cut;
+    /// public for the dedicated server.
     /// </summary>
-    internal int SweepAfterBreak(PlayerContext player, Vector3 cell, ushort brokenId)
+    public int ReapFor(PlayerContext player, Vector3 center)
     {
-        if (_clientMode || player.Inventory.HeldItem is not { Sweep: { } sweep } held
-            || !ScytheSweep.Sweeps(held, brokenId))
-            return 0;
-        var swept = 0;
-        foreach (var around in ScytheSweep.Cells(cell, sweep.Radius))
+        if (_clientMode || player.Inventory.HeldItem is not { Sweep: { } sweep }) return 0;
+        var reaped = 0;
+        using (_chunkManager.BatchRemesh())
         {
-            var id = Edits.BlockIdAt(around);
-            if (!ContentRegistry.IsInTag(sweep.Tag, id) || !Edits.BreakBlockFor(player, around)) continue;
-            player.Quests?.OnBroke(id);
-            swept++;
+            foreach (var cell in ScytheSweep.Cells(center, sweep.Radius))
+            {
+                var id = Edits.BlockIdAt(cell);
+                if (!ContentRegistry.IsInTag(sweep.Tag, id) || !Edits.BreakBlockFor(player, cell)) continue;
+                player.Quests?.OnBroke(id);
+                reaped++;
+            }
         }
-        return swept;
+        return reaped;
     }
 
     /// <summary>Places <paramref name="player"/>'s selected block against a face it can see (see
@@ -1258,6 +1273,8 @@ public class World
         Ambient.UpdateStatusParticles((float)deltaTime);
         Ambient.UpdateBloomClouds((float)deltaTime);
         Ambient.UpdateCaveMotes((float)deltaTime, EyeCaveBiome);
+        Ambient.UpdateSurfaceMotes((float)deltaTime, EyeSurfaceBiome, EyeCaveBiome,
+            CritterHoursRule.Admits(CritterHours.Day, DayCycle.NightFactor(LightingTime)));
         Ambient.UpdateBossEffects((float)deltaTime);
         WormEffects?.Update((float)deltaTime, Sandworms);
         CollapseEffects?.Update((float)deltaTime);
@@ -1454,6 +1471,8 @@ public class World
             Ambient.UpdateStatusParticles((float)deltaTime);
             Ambient.UpdateBloomClouds((float)deltaTime);
             Ambient.UpdateCaveMotes((float)deltaTime, EyeCaveBiome);
+            Ambient.UpdateSurfaceMotes((float)deltaTime, EyeSurfaceBiome, EyeCaveBiome,
+                CritterHoursRule.Admits(CritterHours.Day, DayCycle.NightFactor(LightingTime)));
             Ambient.UpdateBossEffects((float)deltaTime);
             WormEffects?.Update((float)deltaTime, Sandworms);
             CollapseEffects?.Update((float)deltaTime);

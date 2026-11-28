@@ -14,6 +14,7 @@
 - [ ] **Stumps** — `blocks/<species>_stump.json` reuse each log's side and end tiles on `models/block/stump.json`; give them their own cut-wood tile if the ring should differ from a log's end.
 - [ ] **Jungle** — `blocks/jungle_mud.png` is the dirt tile darkened (generated once in PowerShell; no generator to remove), and `jungle_log`, `jungle_leaves`, `jungle_stump` and the distinct `jungle_giant_*` blocks reuse the oak log/leaf tiles; give them their own jungle art (a mossy mud, a darker bark, broad glossy leaves). Keep `jungle_mud.png` 32x32.
 - [ ] **Jungle rework** — `tools/generate-jungle-rework-art.py` recolors existing tiles into `blocks/mahogany_log_side.png`/`_top.png`, `mahogany_leaves.png` + `mahogany_leaves_textureless.png` (oak tiles to a red-brown bark and darker leaves), `jungle_vine.png` (the sky vine in deep greens), `overgrown_stone.png` and `mossy_cobblestone.png` (stone/cobblestone with hashed moss patches). Draw real ones (32x32, small palettes) and delete the script.
+- [ ] **Arrow model** — `models/item/arrow.bbmodel` (the arrow nocked on a bow, in flight, stuck where it hit and lying as a drop; built in Blockbench over MCP: six cubes, a shaft, a three-tier flint head and crossed fletching, an 11-color 16x16 skin taken from `items/flint_arrow.png` embedded). Reshape the stepped head and repaint the skin; keep it upright (tip +Y), centered on the origin, cubes unrotated and inside a group. The hand and the inventory keep the sprite.
 - [ ] **Javelin model** — `models/item/javelin.bbmodel` (the first 3D item, built in Blockbench over MCP: nine cubes, a generated 32x32 skin embedded). Reshape the blocky stone head and repaint the skin; keep it upright (tip +Y), centered on the origin, cubes unrotated.
 - [ ] **Plant tint tiles** — `blocks/bush_textureless.png`, `fern_textureless.png`, `tall_fern_bottom_textureless.png` and `tall_fern_top_textureless.png` are generated from their colored twins (`tools/generate-plant-textureless.py`, four grays). Hand-shade them if the quartile cut reads noisy; keep the twins' alpha masks and a mean gray near 98, then delete the generator.
 
@@ -93,6 +94,11 @@ body wears.
   `cooked_tuna.png` and `shark_tooth.png` (32x32, drawn at half resolution, 3 to 6 colors each; `jellyfish_gel.png` is
   hand-drawn art now and no longer generated). Made by `tools/generate-sea-item-sprites.py`: replace them by editing that generator (or remove
   it in the same change), or a re-run puts the placeholders back.
+- [ ] **Crab drops** — `crab_claw.png` and `cooked_crab_claw.png` (32x32, drawn at half resolution, 7 colors each: an
+  upright open pincer, dull orange raw, bright red cooked, white meat at the break) and `sharp_crab_claw.png` (a single
+  hooked finger lying like a knife, a pale edge and a dark point, 7 colors). Made by
+  `tools/generate-crab-item-sprites.py`: replace them by editing that generator (or remove it in the same change), or a
+  re-run puts the placeholders back.
 - [ ] **Leather works** — `salt.png`, `salted_hide.png`, `leather.png`, `bark.png` (32x32, drawn at
   half resolution, small palettes) and the `rock_salt.png` block tile (a hashed speckle). Made by
   `tools/generate-leather-sprites.py`: replace them by editing that generator (or remove it in the same change), or a
@@ -396,6 +402,17 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   128x128) and `venom_spitter.bbmodel`/`.png` (a teal, yellow-spotted toad, 64x64), made by
   `tools/generate-jungle-mob-models.py`. Keep the humanoid six (forelegs `ArmL`/`ArmR`), the clips `idle`, `walk`, the
   stalker's `run`, `crouch` and `pounce` (event `impact`), the spitter's `spit` (event `release`), `hurt`, `death`, `spawn`.
+- [ ] **Bleached skull** — `blocks/bleached_bone.png` and `blocks/bleached_skull_face.png` (32x32, six colors, made by
+  `tools/generate-bleached-skull-art.py`) dress `models/block/bleached_skull.json`, a six-box ox skull. Repaint both; the
+  face tile is mapped whole onto the cranium's front (its bottom three sevenths hide behind the snout), so keep the
+  sockets in its upper half. Delete the generator once the art is hand-made.
+- [ ] **Critters** — `firefly.bbmodel`/`.png` (a dark beetle with a glowing lantern; its mask
+  `textures/entities_emissive/firefly.png` is white on the lantern cube), `butterfly.bbmodel`/`.png` (orange wings veined
+  and edged black), `beetle.bbmodel`/`.png` (a green-bronze scarab) and `frog.bbmodel`/`.png`, all 64x64 skins. Made by
+  `tools/generate-small-critter-models.py`; authored four times too big and drawn at their entity files' `scale`. Keep the
+  six humanoid group names (wings and front legs are `ArmL`/`ArmR`), everything nested under `Torso`, the clips `idle`,
+  `fly` (firefly, butterfly) or `walk` (beetle, frog), `hurt`, `death` and `spawn`, and the firefly's mask matching its
+  skin's layout. Delete the generator once the art is hand-made.
 - [ ] **Dragonfly, Crow and Deer** — `dragonfly.bbmodel`/`.png` (man-sized, 128x128 skin: green thorax, banded blue
   abdomen, red eyes, cutout wing cells), `crow.bbmodel`/`.png` (64x64, blue-black, cutout feather tips) and
   `deer.bbmodel`/`.png` (a spotted stag, 128x128). Made by `tools/generate-critter-models.py`. All three are wired in, and
@@ -424,8 +441,8 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   64x32 skin), `corpse_bloom.bbmodel` (a carrion flower: four two-part petals round a spadix, 128x32 skin) and
   `centipede.bbmodel` (ten dark segments with yellow legs, a red head and tail, 128x80 skin). Built and saved in
   Blockbench 5 through its MCP plugin (no generator, the skin embedded, flat speckled colors packed face by face):
-  edit them in Blockbench. The corpse bloom and the centipede are wired (`CorpseBloom`, `Centipede`, checked at startup; the crab is
-  still not, `plans/TODO.md` `P-61`); the group and clip names they ask for are in `docs/agents/entities.md`.
+  edit them in Blockbench. All three are wired (`Crab`, `CorpseBloom`, `Centipede`, checked at startup); the group and
+  clip names they ask for are in `docs/agents/entities.md`.
   No rest rotations anywhere (the loader has none): the legs, petals, antennae and tail prongs lie flat along an
   axis and the `idle` clip poses them.
 - [ ] **Shark, Cod, Salmon, Tuna and Jellyfish** — `shark.bbmodel` (a slate-backed, white-bellied shark about 3.5

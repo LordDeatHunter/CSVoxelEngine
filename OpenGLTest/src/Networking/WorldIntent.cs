@@ -85,6 +85,12 @@ public enum NetIntentKind : byte
     /// when the charge fires, and shows the others the release either way (0 lowers the draw unshot). Edits no cell
     /// (protocol 107).</summary>
     Shoot = 18,
+
+    /// <summary>A scythe's sweep has landed: the harvest round the cell the intent names is to be cut
+    /// (<see cref="World.ReapFor"/>). The server judges the scythe in hand, the swing it owes a harvest for (a
+    /// <see cref="NetAttackKind.ScytheReap"/> attack, one harvest each) and the cell's reach; the cells
+    /// it cuts reach every client as ordinary cell changes (protocol 110).</summary>
+    Reap = 19,
 }
 
 /// <summary>Which left-click attack an <see cref="NetIntentKind.Attack"/> intent carries (see
@@ -104,6 +110,8 @@ public enum NetAttackKind : byte
     /// <summary>A sword's charged heavy blow (<see cref="Interaction.SwordSwing.Heavy"/>); only a sword with a heavy
     /// attack makes it.</summary>
     SwordHeavy = 6,
+    /// <summary>A scythe's one sweep (<see cref="Interaction.SwordSwing.ScytheReap"/>); only a scythe makes it.</summary>
+    ScytheReap = 7,
 }
 
 /// <summary>
@@ -130,6 +138,7 @@ public enum NetAttackKind : byte
 /// <item><see cref="NetIntentKind.BreakAbort"/>: the mined cell and the damage dealt to it in all (<see cref="Charge"/>).</item>
 /// <item><see cref="NetIntentKind.UseCharge"/>: the hand (<see cref="Slot"/>, 1 the offhand).</item>
 /// <item><see cref="NetIntentKind.Shoot"/>: the draw's charge, 0..1, and the hand (<see cref="Slot"/>).</item>
+/// <item><see cref="NetIntentKind.Reap"/>: the cell the scythe's harvest is centered on.</item>
 /// </list>
 /// GL-free and content-free.
 /// </summary>
@@ -214,6 +223,9 @@ public readonly record struct WorldIntent(
 
     public static WorldIntent Cast(Vector3 eye, Vector3 direction, int slot) =>
         new(NetIntentKind.Cast, eye, direction, Slot: slot);
+
+    public static WorldIntent Reap(Vector3 eye, Vector3 direction, Vector3 cell) =>
+        new(NetIntentKind.Reap, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true);
 
     public static WorldIntent StumpHit(Vector3 eye, Vector3 direction, Vector3 cell) =>
         new(NetIntentKind.StumpHit, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true);

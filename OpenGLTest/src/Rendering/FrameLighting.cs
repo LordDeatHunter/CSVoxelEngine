@@ -12,6 +12,7 @@ using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering.Atmosphere;
 using VoxelEngine.UI;
+using VoxelEngine.Weather;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Caves;
 
@@ -168,6 +169,10 @@ internal sealed class FrameLighting
     private float _altitudeT;
     // The eased cave biome atmosphere at the eye (CaveClimate, CB-3): fog color and distances, ambient tint
     private CaveAtmosphere _cave = CaveAtmosphere.None;
+    // The open air at the eye (EyeAtmosphere): the surface biome's own sky, fog and mist and the weather there, eased
+    private readonly EyeAtmosphere _air = new();
+    // This frame's mist (MistParams.None under water, in lava, in hell and indoors), drawn by ScreenPasses.RenderMist
+    private MistParams _mist = MistParams.None;
 
     private readonly Vector3[] _pointPos = new Vector3[LightingConfig.MaxPointLights];
     private readonly Vector3[] _pointColors = new Vector3[LightingConfig.MaxPointLights];
@@ -212,6 +217,8 @@ internal sealed class FrameLighting
     internal float DryFogNear => _dryFogNear;
     internal float DryFogFar => _dryFogFar;
     internal float OpenWaterAmount => _eyeInLava ? 0f : _openWater;
+    internal MistParams Mist => _mist;
+    internal EyeAtmosphere Air => _air;
 
     /// <summary>The deep-water dim of the wet fog at an eye depth, as the wearer sees it (<see cref="WaterGoggles"/>).</summary>
     internal Vector3 DeepWaterDim(float depthBlocks) => WaterGoggles.Dim(DeepWaterFog.Dim(depthBlocks), _waterSight);
@@ -250,10 +257,14 @@ internal sealed class FrameLighting
     /// it fades the underwater tint in and out. <paramref name="eyeInLava"/> picks the lava
     /// variant of that tint, so a submerged view reads red instead of blue. <paramref name="eyeCaveBiome"/> is
     /// the cave biome at the eye (<c>World.EyeCaveBiome</c>), whose atmosphere the fog, palette and ambient ease
-    /// toward (<see cref="CaveClimate"/>); plain, the default, leaves them as they were.
+    /// toward (<see cref="CaveClimate"/>); plain, the default, leaves them as they were. <paramref name="eyeSurfaceBiome"/>
+    /// is the surface biome under the eye (<c>World.EyeSurfaceBiome</c>) and <paramref name="weather"/> the world's
+    /// weather (<c>World.WeatherNow</c>; clear when null), which the open air around the eye eases toward
+    /// (<see cref="EyeAtmosphere"/>).
     /// </summary>
     internal void SetLighting(double time, Camera? camera, IReadOnlyList<PrimedTnt>? primed, bool underwater, bool eyeInLava,
-        IReadOnlyList<FireLight>? campfires = null, CaveBiome eyeCaveBiome = CaveBiome.Plain)
+        IReadOnlyList<FireLight>? campfires = null, CaveBiome eyeCaveBiome = CaveBiome.Plain,
+        Biome eyeSurfaceBiome = Biome.Forest, WeatherState? weather = null)
     {
         // The window clock is the only time source this pass has; clamp the step so a hitch
         // (or the very first frame) cannot jump the fade
@@ -361,10 +372,32 @@ internal sealed class FrameLighting
         _sunVisibility *= open;
         _moonVisibility *= open;
 
+        // The climate at the eye's column, read from the stored corner climate (never worldgen noise, so a client
+        // reads what its server streamed): the aurora, the biome grade and the weather's form read it
+        var eyeClimateKnown = false;
+        var eyeWarmth = 0.5f;
+        var eyeWetness = 0.5f;
+        var columns = _owner.LightSource?.ColumnSource;
+        if (columns != null && camera != null)
+            eyeClimateKnown = EyeClimate.TryAt(columns, camera.Position.X, camera.Position.Z, out eyeWarmth, out eyeWetness);
+        var eyeLight = camera != null ? EntityLight.Sample(_owner.LightSource, camera.Position) : EntityLightSample.Default;
+        // The open air: the surface biome's sky, fog and mist and the weather, faded away from the open surface. The
+        // cloud cover dims the sun, its discs and its shadows and grays the clouds; lightning flashes the ambient
+        _air.Update(dt, time, eyeSurfaceBiome, weather ?? WeatherState.Clear, eyeClimateKnown, eyeWarmth, eyeWetness,
+            _altitudeT, _hellT, eyeLight.Sun, GroundUnderEye(camera), duskAmount);
+        var sunShare = _air.SunShare;
+        _sunIntensity *= sunShare;
+        _sunVisibility *= sunShare;
+        _moonVisibility *= sunShare;
+        _shadowStrength *= _air.ShadowShare;
+        _cloudSunIntensity *= _air.CloudLight;
+        _cloudAmbientSrgb *= _air.CloudLight;
+        _ambient *= _air.AmbientBoost;
+
         // The warm glow toward the sun only while it crosses the horizon (the day sky stays flat). The cave
         // atmosphere shifts the palette last: the dry fog, the dome and the clear color all read it
-        _sky = CaveClimate.Apply(LayerClimate.Apply(SkyPalette.Compute(dayness, duskAmount, SkyPalette.GlowAmount(elevation)),
-            _altitudeT, _hellT), cave);
+        _sky = CaveClimate.Apply(LayerClimate.Apply(
+            _air.ApplyPalette(SkyPalette.Compute(dayness, duskAmount, SkyPalette.GlowAmount(elevation))), _altitudeT, _hellT), cave);
         // SkyPalette stays authored (and tested) in sRGB; the dome and fog want it linear
         _sky = _sky with
         {
@@ -374,7 +407,7 @@ internal sealed class FrameLighting
         };
         // The stars twinkle on the lighting clock, wrapped hourly so the float keeps its
         // precision, and turn about +Z with the sun; their cloud cover follows the drawn clouds' drift
-        _skyFrame = new SkyDomeFrame(StarField.Visibility(elevation) * open, (float)(_timeD % 3600.0), _cameraPos,
+        _skyFrame = new SkyDomeFrame(StarField.Visibility(elevation) * open * sunShare, (float)(_timeD % 3600.0), _cameraPos,
             CloudCopies.Drift(_timeD, SkyConfig.CloudFieldSize), Vector3.Zero, StarAngle: DayCycle.OrbitAngle(_timeD));
         // The flat sky/fog color is the dome's no-glow horizon sample
         _skyColor = _sky.HazedHorizon;
@@ -459,12 +492,12 @@ internal sealed class FrameLighting
         _glareCloud = MathUtils.Damp(_glareCloud, glareCover, SkyConfig.SunGlareCloudEaseRate, dt);
         var glare = camera == null
             ? 0f
-            : SunGlare.Intensity(Vector3.Dot(camera.ViewDirection, _skySunDir), elevation, _glareCloud) * (1f - wet) * open;
+            : SunGlare.Intensity(Vector3.Dot(camera.ViewDirection, _skySunDir), elevation, _glareCloud) * (1f - wet) * open * sunShare;
         // Godrays: strongest facing a low sun, a fraction at noon, dimmed by the cloud over it and
         // gone under water, where the underwater shafts take over (Godrays.Intensity)
         _godrayStrength = camera == null || !PostProcessConfig.GodraysEnabled
             ? 0f
-            : Godrays.Intensity(Vector3.Dot(camera.ViewDirection, _skySunDir), elevation, _glareCloud, wet) * open;
+            : Godrays.Intensity(Vector3.Dot(camera.ViewDirection, _skySunDir), elevation, _glareCloud, wet) * open * sunShare;
         // The dazzle: the blinding bloom of looking straight at the sun, over the whole frame. It
         // goes with the disc (below the horizon, in hell, in lava) and, like the glare, under water;
         // what hides the disc on screen (terrain, clouds) the pass measures itself (SunDazzleRenderer)
@@ -476,34 +509,26 @@ internal sealed class FrameLighting
         _flareStrength = camera == null || !PostProcessConfig.LensFlareEnabled
             ? 0f
             : LensFlare.Intensity(Vector3.Dot(camera.ViewDirection, _skySunDir), _sunVisibility, wet);
-        // The aurora shows only from cold lands: the climate at the eye's column, read from the stored
-        // corner climate (never worldgen noise, so a client reads what its server streamed), eased so
-        // walking across a border fades it; an unknown column eases it out
-        var eyeClimateKnown = false;
-        var eyeWarmth = 0.5f;
-        var eyeWetness = 0.5f;
-        var columns = _owner.LightSource?.ColumnSource;
-        if (columns != null && camera != null)
-            eyeClimateKnown = EyeClimate.TryAt(columns, camera.Position.X, camera.Position.Z, out eyeWarmth, out eyeWetness);
+        // The aurora shows only from cold lands, eased so walking across a border fades it; an unknown column eases
+        // it out
         _eyeColdness = Aurora.Ease(_eyeColdness, Aurora.TargetColdness(eyeClimateKnown, eyeWarmth), dt);
         // The biome color grade reads the same climate (neutral, eased back, when it is unknown)
         _grade = BiomeGrade.Ease(_grade, BiomeGrade.Target(eyeClimateKnown, eyeWarmth, eyeWetness), dt);
         // Eye adaptation: the exposure eases up in the dark, read from the voxel light at the eye's
         // cell (no GPU readback); open sky and lit rooms keep it at 1
-        var eyeLight = camera != null ? EntityLight.Sample(_owner.LightSource, camera.Position) : EntityLightSample.Default;
         _eyeExposure = EyeAdaptation.Step(_eyeExposure, EyeAdaptation.Target(eyeLight.Sun, eyeLight.Block), dt);
         _skyFrame = _skyFrame with
         {
             GlareColor = _sunDiscColor * glare,
             MoonVisibility = _moonVisibility,
-            Aurora = Aurora.Visibility(_eyeColdness, StarField.Visibility(elevation)) * open,
+            Aurora = Aurora.Visibility(_eyeColdness, StarField.Visibility(elevation)) * open * sunShare,
             AuroraDrift = Aurora.Drift(time),
         };
 
         // A cave biome and hell's caverns close the dry fog in; water closes it further
-        _dryFogNear = MathUtils.Lerp(CaveClimate.FogNear(LightingConfig.FogNearBlocks, cave),
+        _dryFogNear = MathUtils.Lerp(CaveClimate.FogNear(_air.FogNear(LightingConfig.FogNearBlocks), cave),
             SkyConfig.HellFogNearBlocks, _hellT);
-        _dryFogFar = MathUtils.Lerp(CaveClimate.FogFar(LightingConfig.FogFarBlocks, cave),
+        _dryFogFar = MathUtils.Lerp(CaveClimate.FogFar(_air.FogFar(LightingConfig.FogFarBlocks), cave),
             SkyConfig.HellFogFarBlocks, _hellT);
         // The sea's fog reaches further than a pond's; lava keeps the close one
         var sea = OpenWaterAmount;
@@ -517,6 +542,9 @@ internal sealed class FrameLighting
         _skyTint = Vector3.Zero;
         _skyTintAmount = 0f;
         _skyWaterBelow = Vector4.Zero;
+        // The mist over the dry air: the biome's ground mist and the weather's, gone under water, in hell and in a
+        // cave biome's own fog
+        _mist = _air.MistFor(_sky.Horizon, (1f - wet) * open * (1f - cave.Strength));
 
         if (wet <= 0f) return;
 
@@ -572,6 +600,17 @@ internal sealed class FrameLighting
         _owner.FarShadow.UpdateReused(camera.RenderEye, camera.ViewDirection, _sunDir, moonLit, _owner.FarCasterVersion);
     }
 
+    // The terrain height under the eye from its stored column (a client's streamed one too); null when unknown
+    private float? GroundUnderEye(Camera? camera)
+    {
+        var columns = _owner.LightSource?.ColumnSource;
+        if (camera == null || columns == null) return null;
+        var x = (int)MathF.Floor(camera.Position.X);
+        var z = (int)MathF.Floor(camera.Position.Z);
+        if (!columns.TryGet(x >> Chunk.SizeShift, z >> Chunk.SizeShift, out var column) || column.IsEmpty) return null;
+        return column.Heights[((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask)];
+    }
+
     private static float Smooth01(float t) => MathUtils.SmoothStep(t);
 
     private static Vector3 Mix(Vector3 a, Vector3 b, float t) => a.Lerp(b, t);
@@ -588,6 +627,8 @@ internal sealed class FrameLighting
         _hellT = 0f;
         _altitudeT = 0f;
         _cave = CaveAtmosphere.None;
+        _air.Reset();
+        _mist = MistParams.None;
         // The cached far map holds the released world's terrain.
         _owner.FarShadow.Invalidate();
     }

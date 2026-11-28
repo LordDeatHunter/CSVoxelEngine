@@ -8,7 +8,8 @@ namespace VoxelEngine.Particles;
 
 /// <summary>
 /// One chunk of mining debris: a small cube textured as the block it broke off from.
-/// Pops out on a mining hit, falls under gravity, bounces off the terrain and fades out.
+/// Pops out on a mining hit, falls under gravity, bounces off the terrain and fades out. One given a rest (a dead
+/// mob's blood) first lies where it landed for that long, spread flat like a stain, and only then fades.
 /// Pure CPU state — <see cref="Rendering.Actors.ObjectPasses"/> draws the live set through the
 /// shared <see cref="BlockCubeCache"/>. Main thread only, like every other entity.
 /// </summary>
@@ -58,17 +59,54 @@ public class BlockDebris
                 / ParticleConfig.BlockDebrisFadeSeconds);
             if (IsLanded)
                 fadeOut = MathF.Min(fadeOut,
-                    1f - MathUtils.Clamp01(_landAge / ParticleConfig.BlockDebrisFadeSeconds));
+                    1f - MathUtils.Clamp01((_landAge - _restSeconds) / ParticleConfig.BlockDebrisFadeSeconds));
             return MathF.Min(fadeIn, fadeOut);
         }
     }
 
+    /// <summary>The tint the chip is drawn with: its <see cref="Tint"/>, darkened as a resting chip settles into a
+    /// stain.</summary>
+    public Vector3 DrawTint => Tint * MathUtils.Lerp(1f, StainShade, Flat);
+
+    /// <summary>Whether the chip lies where it lands for a while before fading (a dead mob's blood).</summary>
+    public bool Rests => _restSeconds > 0f;
+
+    /// <summary>How far a resting chip has spread flat on what it landed on, 0..1: only one with a rest does, over
+    /// its first moment on the ground.</summary>
+    public float Flat => IsLanded && _restSeconds > 0f ? MathUtils.SmoothStep(_landAge / FlattenSeconds) : 0f;
+
+    /// <summary>
+    /// The chip's model matrix for a unit cube: its size, tumble, spin and place. A resting chip (<see cref="Flat"/>)
+    /// lies down instead: it stops tumbling, spreads wider and thinner and sinks onto the ground it rests on, so a
+    /// droplet of blood ends as a stain.
+    /// </summary>
+    public Matrix4x4 ModelMatrix
+    {
+        get
+        {
+            var flat = Flat;
+            var height = Size * (1f - FlatSquash * flat);
+            var width = Size * (1f + FlatSpread * flat);
+            return Matrix4x4.CreateScale(width, height, width)
+                   * Matrix4x4.CreateRotationX(Tumble * (1f - flat))
+                   * Matrix4x4.CreateRotationY(Spin)
+                   * Matrix4x4.CreateTranslation(Position - new Vector3(0f, (Size - height) * 0.5f * flat, 0f));
+        }
+    }
+
     private const float FadeInSeconds = 0.08f;
+    // A resting chip takes this long to spread, ending this much thinner and wider
+    private const float FlattenSeconds = 0.15f;
+    private const float FlatSquash = 0.8f;
+    private const float FlatSpread = 0.9f;
+    // Spilled blood darkens as it settles: the share of its color a stain keeps
+    private const float StainShade = 0.68f;
 
     private Vector3 _velocity;
     private float _age;
     private readonly float _lifetime;
     private float _landAge;
+    private readonly float _restSeconds;
     private readonly float _spinSpeed;
     private readonly float _tumbleSpeed;
 
@@ -84,16 +122,19 @@ public class BlockDebris
     /// <param name="pop">True (a mining chip) adds the random upward pop every chip leaves the
     /// block with on top of <paramref name="toss"/>; false launches at exactly
     /// <paramref name="toss"/>, so a caller that scales the launch (landing dust) owns the whole of it.</param>
+    /// <param name="restSeconds">How long the chip lies where it landed before it fades (blood); 0 fades at once.</param>
     public BlockDebris(ushort blockId, Vector3 position, Vector3? toss = null, float? size = null, Random? random = null,
-        Vector3? tint = null, bool pop = true, DebrisLook look = DebrisLook.Block)
+        Vector3? tint = null, bool pop = true, DebrisLook look = DebrisLook.Block, float restSeconds = 0f)
     {
+        _restSeconds = MathF.Max(0f, restSeconds);
         var rng = random ?? Random.Shared;
         BlockId = blockId;
         Look = look;
         Tint = tint ?? Vector3.One;
         Position = position;
         Size = size ?? ParticleConfig.BlockDebrisSize * (0.7f + 0.6f * rng.NextSingle());
-        _lifetime = ParticleConfig.BlockDebrisLifetime * (0.7f + 0.6f * rng.NextSingle());
+        // The rest is time on the ground, on top of the flight the lifetime allows
+        _lifetime = ParticleConfig.BlockDebrisLifetime * (0.7f + 0.6f * rng.NextSingle()) + _restSeconds;
 
         Spin = rng.NextSingle() * MathF.Tau;
         Tumble = rng.NextSingle() * MathF.Tau;
@@ -136,8 +177,9 @@ public class BlockDebris
         if (IsLanded)
         {
             _landAge += deltaTime;
-            Spin += _spinSpeed * 0.2f * deltaTime;
-            if (_landAge >= ParticleConfig.BlockDebrisFadeSeconds)
+            // A resting chip lies still
+            if (_restSeconds <= 0f) Spin += _spinSpeed * 0.2f * deltaTime;
+            if (_landAge >= _restSeconds + ParticleConfig.BlockDebrisFadeSeconds)
             {
                 IsAlive = false;
                 return false;

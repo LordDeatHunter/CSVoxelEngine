@@ -537,6 +537,28 @@ public class ChunkManager
     /// <inheritdoc cref="ChunkMeshScheduler.ImmediateRemesh"/>
     public void ImmediateRemesh(Vector3 pos) => _meshScheduler.ImmediateRemesh(pos);
 
+    /// <summary>
+    /// Opens a batch of block edits that closes when the returned scope is disposed: the immediate remeshes they ask
+    /// for are held back and each chunk is meshed once at the end (<see cref="ChunkMeshScheduler.BeginBatch"/>). For
+    /// one action that edits many cells at once, which would otherwise rebuild the same chunk for every cell.
+    /// </summary>
+    public RemeshBatch BatchRemesh()
+    {
+        _meshScheduler.BeginBatch();
+        return new RemeshBatch(_meshScheduler);
+    }
+
+    /// <summary>An open batch of block edits (<see cref="BatchRemesh"/>); disposing it meshes what they touched.</summary>
+    public readonly struct RemeshBatch : IDisposable
+    {
+        private readonly ChunkMeshScheduler _scheduler;
+
+        internal RemeshBatch(ChunkMeshScheduler scheduler) => _scheduler = scheduler;
+
+        /// <inheritdoc />
+        public void Dispose() => _scheduler.EndBatch();
+    }
+
     /// <inheritdoc cref="ChunkMeshScheduler.ImmediateRemeshWithBorders"/>
     public void ImmediateRemeshWithBorders(Vector3 chunkPos, Vector3 cell) => _meshScheduler.ImmediateRemeshWithBorders(chunkPos, cell);
 

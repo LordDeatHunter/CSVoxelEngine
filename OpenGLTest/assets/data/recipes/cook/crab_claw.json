@@ -1,0 +1,6 @@
+{
+  "input": "item/crab_claw",
+  "result": "item/cooked_crab_claw",
+  "count": 1,
+  "cookSeconds": 10
+}

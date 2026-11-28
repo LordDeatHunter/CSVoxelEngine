@@ -178,7 +178,7 @@ internal sealed class LodTreeProxyEmitter
     {
         if (!Intersects(tree.Trunk()) && (!tree.HasCrown || !Intersects(tree.Crown()))) return;
         if (TreeCanopy.AnyDisturbed(tree.MinX, tree.MinZ, tree.MaxX, tree.MaxZ)) return;
-        tree = tree with { BaseY = Math.Min(tree.BaseY,
+        tree = tree with { BaseY = LodTreeAnchor.ClampToRoot(tree.BaseY,
             LodTreeAnchor.ForRoot(tree.RootX, tree.RootZ, _anchorColumnAt)) };
         TryAdd(tree, false);
     }

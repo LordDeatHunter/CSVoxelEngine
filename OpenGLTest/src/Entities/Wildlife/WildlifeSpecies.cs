@@ -25,6 +25,11 @@ public enum WildlifeKind : byte
     FireSalamander = 15,
     FireWisp = 16,
     SkyJellyfish = 17,
+    Firefly = 18,
+    Butterfly = 19,
+    Beetle = 20,
+    Frog = 21,
+    Crab = 22,
 }
 
 /// <summary>
@@ -39,7 +44,8 @@ public static class WildlifeSpecies
         [Deer.EntityName, Boar.EntityName, Boar.DireEntityName, Crow.EntityName, Dragonfly.EntityName,
          CorpseBloom.EntityName, Centipede.EntityName, Fish.CodName, Fish.SalmonName, Fish.TunaName, Shark.EntityName,
          Jellyfish.EntityName, Scorchback.EntityName, JungleStalker.EntityName, VenomSpitter.EntityName,
-         FireSalamander.EntityName, FireWisp.EntityName, SkyJellyfish.EntityName];
+         FireSalamander.EntityName, FireWisp.EntityName, SkyJellyfish.EntityName, Firefly.EntityName,
+         Butterfly.EntityName, Beetle.EntityName, Frog.EntityName, Crab.EntityName];
 
     /// <summary>The species an entity name belongs to, or null for any other entity.</summary>
     public static WildlifeKind? KindOf(string name)
@@ -73,6 +79,11 @@ public static class WildlifeSpecies
         WildlifeKind.FireSalamander => new FireSalamander(type, position, spawnIn),
         WildlifeKind.FireWisp => new FireWisp(type, position, spawnIn),
         WildlifeKind.SkyJellyfish => new SkyJellyfish(type, position, spawnIn),
+        WildlifeKind.Firefly => new Firefly(type, position, spawnIn),
+        WildlifeKind.Butterfly => new Butterfly(type, position, spawnIn),
+        WildlifeKind.Beetle => new Beetle(type, position, spawnIn),
+        WildlifeKind.Frog => new Frog(type, position, spawnIn),
+        WildlifeKind.Crab => new Crab(type, position, spawnIn),
         _ => null,
     };
 
@@ -97,6 +108,11 @@ public static class WildlifeSpecies
             case WildlifeKind.FireSalamander: FireSalamander.ValidateContent(type); break;
             case WildlifeKind.FireWisp: FireWisp.ValidateContent(type); break;
             case WildlifeKind.SkyJellyfish: SkyJellyfish.ValidateContent(type); break;
+            case WildlifeKind.Firefly: Firefly.ValidateContent(type); break;
+            case WildlifeKind.Butterfly: Butterfly.ValidateContent(type); break;
+            case WildlifeKind.Beetle: Beetle.ValidateContent(type); break;
+            case WildlifeKind.Frog: Frog.ValidateContent(type); break;
+            case WildlifeKind.Crab: Crab.ValidateContent(type); break;
         }
     }
 
@@ -120,12 +136,42 @@ public static class WildlifeSpecies
         WildlifeKind.FireSalamander => WildlifeConfig.SalamanderHeight,
         WildlifeKind.FireWisp => WildlifeConfig.WispHeight,
         WildlifeKind.SkyJellyfish => WildlifeConfig.SkyJellyHeight,
+        WildlifeKind.Firefly => WildlifeConfig.FireflyHeight,
+        WildlifeKind.Butterfly => WildlifeConfig.ButterflyHeight,
+        WildlifeKind.Beetle => WildlifeConfig.BeetleHeight,
+        WildlifeKind.Frog => WildlifeConfig.FrogHeight,
+        WildlifeKind.Crab => WildlifeConfig.CrabHeight,
         _ => 0f,
     };
 
     /// <summary>Whether <paramref name="kind"/> is a flyer, which spawns in the air over its column.</summary>
     public static bool Flies(WildlifeKind kind) =>
-        kind is WildlifeKind.Crow or WildlifeKind.Dragonfly or WildlifeKind.FireWisp or WildlifeKind.SkyJellyfish;
+        kind is WildlifeKind.Crow or WildlifeKind.Dragonfly or WildlifeKind.FireWisp or WildlifeKind.SkyJellyfish
+            or WildlifeKind.Firefly or WildlifeKind.Butterfly;
+
+    /// <summary>Whether <paramref name="kind"/> is a critter (<see cref="FlyingCritter"/>, <see cref="Critter"/>): one
+    /// hit point, never noticing anybody, never a champion, spawned in a group.</summary>
+    public static bool IsCritter(WildlifeKind kind) => kind is >= WildlifeKind.Firefly and <= WildlifeKind.Frog;
+
+    /// <summary>When <paramref name="kind"/> is about: fireflies by night, butterflies and beetles by day, every other
+    /// species at any hour.</summary>
+    public static CritterHours HoursOf(WildlifeKind kind) => kind switch
+    {
+        WildlifeKind.Firefly => CritterHours.Night,
+        WildlifeKind.Butterfly or WildlifeKind.Beetle => CritterHours.Day,
+        _ => CritterHours.Any,
+    };
+
+    /// <summary>How many of <paramref name="kind"/> one spawn places, smallest and largest: a critter's group, one of
+    /// anything else.</summary>
+    public static (int Min, int Max) GroupOf(WildlifeKind kind) => kind switch
+    {
+        WildlifeKind.Firefly => (WildlifeConfig.FireflyGroupMin, WildlifeConfig.FireflyGroupMax),
+        WildlifeKind.Butterfly => (WildlifeConfig.ButterflyGroupMin, WildlifeConfig.ButterflyGroupMax),
+        WildlifeKind.Beetle => (WildlifeConfig.BeetleGroupMin, WildlifeConfig.BeetleGroupMax),
+        WildlifeKind.Frog => (WildlifeConfig.FrogGroupMin, WildlifeConfig.FrogGroupMax),
+        _ => (1, 1),
+    };
 
     /// <summary>Whether <paramref name="kind"/> is an animal of the sea (<see cref="AquaticAnimal"/>), which spawns
     /// in the water of a column rather than on its ground.</summary>
@@ -150,6 +196,11 @@ public static class WildlifeSpecies
         WildlifeKind.FireSalamander => WildlifeConfig.SalamanderHalfExtent,
         WildlifeKind.FireWisp => WildlifeConfig.WispHalfExtent,
         WildlifeKind.SkyJellyfish => WildlifeConfig.SkyJellyHalfExtent,
+        WildlifeKind.Firefly => WildlifeConfig.FireflyHalfExtent,
+        WildlifeKind.Butterfly => WildlifeConfig.ButterflyHalfExtent,
+        WildlifeKind.Beetle => WildlifeConfig.BeetleHalfExtent,
+        WildlifeKind.Frog => WildlifeConfig.FrogHalfExtent,
+        WildlifeKind.Crab => WildlifeConfig.CrabHalfExtent,
         _ => 0f,
     };
 }

@@ -1,10 +1,10 @@
 {
-  // Magmasteel Scythe: breaking grass or a fern with it cuts every grass and fern within 3 columns too
-  // (tags/scythe_harvest.json, Interaction/ScytheSweep). Hafted from its head in recipes/magmasteel_scythe.json.
+  // Magmasteel Scythe: one slow sweep that hits like the metal's sword, and when the swing is over cuts every grass, fern and
+  // web within 3 columns of where it was aimed (tags/scythe_harvest.json, Interaction/ScytheSweep). It mines nothing. Hafted from its head in recipes/magmasteel_scythe.json.
   "name": "Magmasteel Scythe",
   "texture": "assets/textures/items/magmasteel_scythe.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
-  "entityDamage": 7,
-  "sweep": { "radius": 3, "tag": "scythe_harvest" },
-  "tool": { "power": 4.0, "hitDelayMs": 190 }
+  "attack": "scythe",
+  "entityDamage": 25,
+  "sweep": { "radius": 3, "tag": "scythe_harvest" }
 }

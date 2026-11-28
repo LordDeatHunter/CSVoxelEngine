@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Quests;
+using VoxelEngine.Effects.Climate;
 using VoxelEngine.Entities;
+using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Magic;
 using VoxelEngine.Player;
@@ -16,6 +18,7 @@ using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.Status;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Networking.ServerSide;
 
@@ -115,6 +118,21 @@ public sealed class ServerPlayer : IMobTarget
             return false;
         _lastAttackAt = now;
         _lastAttackKind = kind;
+        // A scythe's sweep owes its harvest, cut as it lands (TryReap)
+        _reapOwed = kind == NetAttackKind.ScytheReap;
+        return true;
+    }
+
+    private bool _reapOwed;
+
+    /// <summary>
+    /// Whether the harvest of this player's last scythe sweep may be cut: a sweep landed (<see cref="TryAttack"/>,
+    /// which paces the sweeps) and its harvest is not cut yet. A harvest that may be cut is spent.
+    /// </summary>
+    public bool TryReap()
+    {
+        if (!_reapOwed) return false;
+        _reapOwed = false;
         return true;
     }
 
@@ -454,6 +472,7 @@ public sealed class ServerPlayer : IMobTarget
         }
         _caveProbe.Update(chunks.WorldSource, Position);
         NoteCaveBiome();
+        NoteSurfaceBiome(chunks);
         // Worn gear sizes the pools; a change marks the status dirty through the max checks below
         Status.ApplyGear(Inventory.Equipment, simulatesMana: true);
         var before = Status.Health;
@@ -508,6 +527,24 @@ public sealed class ServerPlayer : IMobTarget
         if (_caveProbe.Current == _reportedCaveBiome)
             return;
         _reportedCaveBiome = _caveProbe.Current;
+        StatusDirty = true;
+    }
+
+    // The eye's surface biome probe (memoized per column) and the biome the client was last told about
+    private readonly EyeSurfaceBiomeProbe _surfaceProbe = new();
+    private Biome _reportedSurfaceBiome;
+
+    /// <summary>The surface biome under the player's eye, sent in its <c>PlayerStatus</c> for the client's sky, fog
+    /// and mist.</summary>
+    public Biome EyeSurfaceBiome => _surfaceProbe.Current;
+
+    // Reads the eye's surface biome and marks the status dirty when it differs from the last reported one
+    private void NoteSurfaceBiome(ChunkManager chunks)
+    {
+        _surfaceProbe.Update(chunks.WorldSource, Position);
+        if (_surfaceProbe.Current == _reportedSurfaceBiome)
+            return;
+        _reportedSurfaceBiome = _surfaceProbe.Current;
         StatusDirty = true;
     }
 

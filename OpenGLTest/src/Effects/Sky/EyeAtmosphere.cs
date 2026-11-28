@@ -1,0 +1,157 @@
+using System;
+using System.Numerics;
+using VoxelEngine.Weather;
+using VoxelEngine.WorldGen;
+
+namespace VoxelEngine.Effects.Sky;
+
+/// <summary>
+/// The open air around the eye, eased once a frame (<see cref="Update"/>) and read by <c>FrameLighting</c>, GL-free:
+/// the surface biome's own air (<see cref="SurfaceClimate"/>) and the weather as it shows there
+/// (<see cref="LocalWeather"/>), both faded by how much of the open surface the eye is in — under the sky rather than
+/// a roof or a cave (the eased sky light at the eye), and below the cloud slab rather than among the sky islands or in hell.
+/// It shifts the sky palette (<see cref="ApplyPalette"/>: the biome's tints, an overcast's gray, a storm's dark and a
+/// lightning flash), dims the sun and the clouds, closes the dry fog in (<see cref="FogNear"/>, <see cref="FogFar"/>)
+/// and sums the biome's ground mist and the weather's into one <see cref="MistParams"/> (<see cref="MistFor"/>).
+/// </summary>
+public sealed class EyeAtmosphere
+{
+    private SurfaceAtmosphere _surface = SurfaceAtmosphere.Neutral;
+    private LocalWeather _weather = LocalWeather.None;
+    private float _outdoor = 1f;
+    private float _mistBaseY = WorldGenerationConfig.SeaLevel;
+    private bool _hasBase;
+    private float _flash;
+    private float _twilight;
+
+    // The weather's mist hues, decoded once: the mist is mixed in linear light
+    private static readonly Vector3 RainHue = ColorSpace.SrgbToLinear(WeatherConfig.RainMistHue);
+    private static readonly Vector3 SnowHue = ColorSpace.SrgbToLinear(WeatherConfig.SnowMistHue);
+    private static readonly Vector3 DustHue = ColorSpace.SrgbToLinear(WeatherConfig.DustMistHue);
+
+    /// <summary>The eased weather at the eye (what falls, the cloud cover and the storm), before the outdoor share:
+    /// the precipitation pass keeps falling outside a window while the fog and mist fade indoors.</summary>
+    public LocalWeather Weather => _weather;
+
+    /// <summary>This frame's lightning flash, 0..1.</summary>
+    public float Flash => _flash;
+
+    /// <summary>
+    /// Eases the air toward the eye's state over <paramref name="dt"/> seconds: <paramref name="biome"/> the surface
+    /// biome under it, <paramref name="weather"/> the world's weather at the clock <paramref name="time"/>, its climate
+    /// (<paramref name="climateKnown"/>, <paramref name="warmth"/>, <paramref name="wetness"/>),
+    /// <paramref name="altitude"/> and <paramref name="hell"/> the realm layer amounts (<c>LayerClimate</c>),
+    /// <paramref name="skyLight"/> the voxel sky light at the eye (0..1) and <paramref name="groundY"/> the terrain
+    /// height under it (null when the column is unknown), which the mist settles on. <paramref name="twilight"/> is
+    /// the palette's dusk amount, which thickens a biome's ground mist.
+    /// </summary>
+    public void Update(float dt, double time, Biome biome, in WeatherState weather, bool climateKnown, float warmth,
+        float wetness, float altitude, float hell, float skyLight, float? groundY, float twilight)
+    {
+        var reach = LocalWeather.Reach(altitude, hell);
+        _outdoor = MathUtils.Damp(_outdoor, MathUtils.SmoothStep(0.4f, 0.9f, skyLight), WeatherConfig.OutdoorEaseRate, dt);
+        _surface = SurfaceClimate.Ease(_surface, SurfaceClimate.Target(biome, reach), dt);
+        _weather = LocalWeather.Ease(_weather, LocalWeather.Resolve(weather, climateKnown, warmth, wetness, reach), dt);
+        _flash = Lightning.Flash(time, _weather.Storm);
+        _twilight = twilight;
+        if (groundY is not { } ground) return;
+        _mistBaseY = _hasBase ? MathUtils.Damp(_mistBaseY, ground, AtmosphereConfig.MistBaseEaseRate, dt) : ground;
+        _hasBase = true;
+    }
+
+    /// <summary>
+    /// The sRGB palette under this air: the biome's tints, then toward an overcast gray of the horizon's own
+    /// luminance (so night stays dark) by the cloud cover and darker still by the storm, the sunset glow dimmed with
+    /// them, and a lightning flash brightening it all.
+    /// </summary>
+    public SkyPalette ApplyPalette(SkyPalette palette)
+    {
+        palette = SurfaceClimate.Apply(palette, _surface);
+        var cover = _weather.Cloudiness * WeatherConfig.OvercastSkyMix;
+        var luma = Vector3.Dot(palette.Horizon, new Vector3(0.299f, 0.587f, 0.114f));
+        var gray = new Vector3(luma * MathUtils.Lerp(WeatherConfig.OvercastSkyBrightness, WeatherConfig.StormSkyBrightness,
+            _weather.Storm));
+        var lift = 1f + _flash * WeatherConfig.LightningSkyBoost;
+        return new SkyPalette(
+            Vector3.Min(Vector3.Lerp(palette.Zenith, gray, cover) * lift, Vector3.One),
+            Vector3.Min(Vector3.Lerp(palette.Horizon, gray, cover) * lift, Vector3.One),
+            palette.Glow * (1f - cover));
+    }
+
+    /// <summary>The share of the direct sun (and of the sky's discs and stars) the cloud cover leaves.</summary>
+    public float SunShare => MathUtils.Lerp(1f, WeatherConfig.OvercastSunShare, _weather.Cloudiness * _weather.Cloudiness);
+
+    /// <summary>The share of the shadow strength the cloud cover leaves: diffuse light casts soft shadows.</summary>
+    public float ShadowShare => MathUtils.Lerp(1f, WeatherConfig.OvercastShadowShare, _weather.Cloudiness * _weather.Cloudiness);
+
+    /// <summary>The cloud layer's light as a share of its clear light: white clouds gray with the cover and go dark
+    /// gray in a storm; a lightning flash lights them from inside.</summary>
+    public float CloudLight =>
+        MathUtils.Lerp(1f, WeatherConfig.OvercastCloudLight, _weather.Cloudiness)
+        * MathUtils.Lerp(1f, WeatherConfig.StormCloudLight / WeatherConfig.OvercastCloudLight, _weather.Storm)
+        + _flash * WeatherConfig.LightningSkyBoost;
+
+    /// <summary>The factor the ambient light takes: a lightning flash's burst.</summary>
+    public float AmbientBoost => 1f + _flash * WeatherConfig.LightningAmbientBoost * _outdoor;
+
+    /// <summary>The dry fog's near distance: the biome's, closed in by heavy weather outdoors.</summary>
+    public float FogNear(float dryNear) => WeatherFog(MathUtils.Lerp(dryNear, _surface.FogNearBlocks, _outdoor),
+        WeatherConfig.RainFogNearBlocks, WeatherConfig.SnowFogNearBlocks, WeatherConfig.DustFogNearBlocks, null);
+
+    /// <summary>The dry fog's far distance: the biome's, pulled in by an overcast and closed in by heavy weather.</summary>
+    public float FogFar(float dryFar) => WeatherFog(MathUtils.Lerp(dryFar, _surface.FogFarBlocks, _outdoor),
+        WeatherConfig.RainFogFarBlocks, WeatherConfig.SnowFogFarBlocks, WeatherConfig.DustFogFarBlocks,
+        WeatherConfig.OvercastFogFarBlocks);
+
+    // A distance moved toward each form's heavy-weather distance by how hard that form comes down (the strongest form
+    // wins), and toward the overcast's by the cover; never further out than it was
+    private float WeatherFog(float clear, float rain, float snow, float dust, float? overcast)
+    {
+        var d = clear;
+        if (overcast is { } o) d = MathF.Min(d, MathUtils.Lerp(clear, o, _weather.Cloudiness * _outdoor));
+        d = MathF.Min(d, MathUtils.Lerp(clear, rain, _weather.Rain * _outdoor));
+        d = MathF.Min(d, MathUtils.Lerp(clear, snow, _weather.Snow * _outdoor));
+        return MathF.Min(d, MathUtils.Lerp(clear, dust, _weather.Dust * _outdoor));
+    }
+
+    /// <summary>
+    /// This frame's mist over <paramref name="horizonLinear"/>, the sky's decoded horizon color: the biome's ground
+    /// mist (thicker at twilight) plus the weather's, its color the horizon moved toward the biome's mist hue and each
+    /// falling form's, weighed by how much of the density each brings, all faded by the outdoor share and gone with
+    /// <paramref name="fade"/> at 0 (under water, in lava).
+    /// </summary>
+    public MistParams MistFor(Vector3 horizonLinear, float fade)
+    {
+        var share = _outdoor * MathUtils.Clamp01(fade);
+        if (share <= 0f) return MistParams.None;
+        var biome = SurfaceClimate.MistDensity(_surface, _twilight);
+        var rain = _weather.Rain * WeatherConfig.RainMistDensity;
+        var snow = _weather.Snow * WeatherConfig.SnowMistDensity;
+        var dust = _weather.Dust * WeatherConfig.DustMistDensity;
+        var cover = _weather.Cloudiness * WeatherConfig.OvercastMistDensity;
+        var total = biome + rain + snow + dust + cover;
+        if (total <= 1e-6f) return MistParams.None;
+
+        var mix = WeatherConfig.WeatherMistHueMix;
+        var color = (SurfaceAtmosphere.TowardHue(horizonLinear, ColorSpace.SrgbToLinear(_surface.MistHue), _surface.MistHueMix)
+                       * (biome + cover)
+                     + SurfaceAtmosphere.TowardHue(horizonLinear, RainHue, mix, WeatherConfig.RainMistBrightness) * rain
+                     + SurfaceAtmosphere.TowardHue(horizonLinear, SnowHue, mix, WeatherConfig.SnowMistBrightness) * snow
+                     + SurfaceAtmosphere.TowardHue(horizonLinear, DustHue, mix, WeatherConfig.DustMistBrightness) * dust)
+                    / total;
+        // The weather's share lifts the mist higher than a biome's ground mist
+        var weatherShare = (rain + snow + dust) / total;
+        var height = MathUtils.Lerp(_surface.MistHeightBlocks, WeatherConfig.WeatherMistHeightBlocks, weatherShare);
+        return new MistParams(total * share, height, _mistBaseY, color, AtmosphereConfig.MistMaxAmount);
+    }
+
+    /// <summary>Drops the eased state with the world it belongs to.</summary>
+    public void Reset()
+    {
+        _surface = SurfaceAtmosphere.Neutral;
+        _weather = LocalWeather.None;
+        _outdoor = 1f;
+        _hasBase = false;
+        _flash = 0f;
+    }
+}

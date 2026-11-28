@@ -314,6 +314,15 @@ internal static class TreeSpeciesCompiler
             fallenLogId = resolved.Value;
         }
 
+        var groundIds = new ushort[w.Ground?.Length ?? 0];
+        for (var i = 0; i < groundIds.Length; i++)
+        {
+            var resolved = resolveBlock(w.Ground![i]);
+            if (resolved is null or 0)
+                throw Fail(path, $"worldgen.ground '{w.Ground[i]}' is not a block.");
+            groundIds[i] = resolved.Value;
+        }
+
         return new TreeWorldgenRules
         {
             Profiles = profiles.ToArray(),
@@ -330,6 +339,7 @@ internal static class TreeSpeciesCompiler
             Openness = openness,
             SpawnClear = w.SpawnClear ?? true,
             FallenLogId = fallenLogId,
+            GroundIds = groundIds,
         };
     }
 

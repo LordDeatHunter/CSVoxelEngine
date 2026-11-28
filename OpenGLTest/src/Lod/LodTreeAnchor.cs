@@ -16,6 +16,14 @@ internal static class LodTreeAnchor
     internal static int ForRoot(int x, int z, Func<int, int, HeightColumn> columnAt) =>
         Compute(x, z, columnAt, LodRegion.Levels);
 
+    /// <summary>
+    /// The trunk base a proxy draws from: the shared anchor, but never deeper than
+    /// <see cref="StreamingConfig.LodTreeMaxTrunkDrop"/> under the tree's own base. Depends only on
+    /// the tree, so every region and level still agrees on it.
+    /// </summary>
+    internal static int ClampToRoot(int baseY, int anchor) =>
+        Math.Min(baseY, Math.Max(anchor, baseY - StreamingConfig.LodTreeMaxTrunkDrop));
+
     internal static int RadiusFor(LodLevelSpec[] levels)
     {
         var radius = 0;

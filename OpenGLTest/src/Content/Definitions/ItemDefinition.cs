@@ -120,12 +120,14 @@ public sealed class ItemDefinition
     }
 
     /// <summary>A bow's string: <c>top</c> and <c>bottom</c>, the limb tips it runs between as <c>[x, y]</c> texels of the
-    /// sprite from its top-left (required), <c>thickness</c> in texels (default 1) and <c>color</c>, three integers in
-    /// 0..255 (default a pale cord).</summary>
+    /// sprite from its top-left (required), <c>grip</c>, the texel the bow hand holds (default a third of the chord off
+    /// the middle of the string), <c>thickness</c> in texels (default 1) and <c>color</c>, three integers in 0..255
+    /// (default a pale cord).</summary>
     public sealed class BowStringDefinition
     {
         public float[]? Top { get; set; }
         public float[]? Bottom { get; set; }
+        public float[]? Grip { get; set; }
         public float? Thickness { get; set; }
         public int[]? Color { get; set; }
     }
@@ -164,6 +166,13 @@ public sealed class ItemDefinition
     /// riding along until that mob dies and drops it. Needs <see cref="ThrowDamage"/>.
     /// </summary>
     public bool ThrowSticks { get; set; }
+
+    /// <summary>
+    /// The item only ever flies off a bow (it is some bow's <c>ammo</c>): it cannot be wound up and thrown by hand,
+    /// and takes no <see cref="ThrowDamage"/> (the bow sets the shot's damage). It may still set
+    /// <see cref="ThrowAligned"/> and <see cref="ThrowSticks"/>, which describe how the shot copy flies and lands.
+    /// </summary>
+    public bool ShotOnly { get; set; }
 
     /// <summary>
     /// A block whose small cube a throw of this item draws in place of the item's sprite (a flint or obsidian shard
@@ -369,6 +378,13 @@ public sealed class ItemDefinition
     /// <see cref="VoxelEngine.Content.Models.HeldModel"/> for how to author one).
     /// </summary>
     public string? HeldModel { get; set; }
+
+    /// <summary>
+    /// With a <see cref="HeldModel"/>: the copy carried in a player's hand stays the flat sprite, and the model is
+    /// what the item is everywhere else in the world (nocked on a bow, flying, stuck where it hit, lying as a drop).
+    /// An arrow: a sprite in the hand, a 3D arrow once it is on the string.
+    /// </summary>
+    public bool SpriteInHand { get; set; }
 
     /// <summary>Seconds between uses of this item; omitted for the global click rate.</summary>
     public float? UseDelay { get; set; }

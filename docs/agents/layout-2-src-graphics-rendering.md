@@ -67,7 +67,10 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   window after a swing in which the next press continues the chain
       SwordSwing.cs            # the three sword swings, in chain order, and the tool swings and the heavy blow outside it
       HeavyCharge.cs           # GL-free tap-versus-hold rule of a blade's charged heavy blow (tap, charge, heavy, early)
-      ScytheSweep.cs           # GL-free scythe sweep rules: whether a break sweeps, the cells around it nearest first
+      ScytheSweep.cs           # GL-free scythe harvest rules: where a swing's harvest is centered, the cells round it nearest first
+      ReapSwing.cs             # GL-free: a scythe's one swing as the left click drives it (start, the strike and the harvest at its
+                               #   impact, no second swing until it has played out)
+      ReapStep.cs              # what a ReapSwing asks for on one update: none, start, land
       SwordSwings.cs           # GL-free per-swing rules: the chain's successor, power, targets, cone vs
                                #   hemisphere, shove and hit-stop weight
       WholeBlock.cs            # GL-free: the object a world cell belongs to (multiblock anchor, a two-cell block's lower half), for whatever names the block under the crosshair
@@ -465,10 +468,12 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   (Update, triggers, GetPose/GetPartMatrix/GetHandAnchorMatrix) over Posing/
       Posing/                  # the posing components PlayerModel owns (see PlayerModel.cs), namespace VoxelEngine.Player.Posing
         ArmOverlays.cs         # lays the pose-specific arm frames (jump, swim stroke and float, the guard, punch chamber, cocked throw) over the base frames
-        ArmSolver.cs           # the two-bone arm math: hand offset for a shoulder pitch and elbow, and the joints that reach an offset
-        BowPose.cs             # a bow's two-handed draw: item arm out, string arm to the cheek, side-on torso, the release snap (UsePose.Bow)
+        ArmSolver.cs           # the two-bone arm math: hand offset for a shoulder pitch and elbow, the joints that reach an offset,
+                               #   and the arm frames that put the fist on a point with the elbow toward a pole (Reach)
+        BowPose.cs             # a bow's two-handed draw: side-on body, both fists solved onto the arrow's line (bow hand out, string
+                               #   hand back to the jaw), the release's snap, follow-through and kick (UsePose.Bow)
         BowString.cs           # GL-free bow string: the tips and the nock, the rod segments, the nocked arrow and the
-                               #   first-person presentation of a drawn bow
+                               #   bow stood up in the bow hand (Held: grip on the fist, flex, kick, the first-person look)
         CastMotion.cs          # the staff cast's gesture as pure functions of the cast clock: raise, thrust, recoil, return
         DodgeMotion.cs         # the dodge's slide (whole-body lean, legs, arms) as pure functions of the dodge clock
       BladeSwingFrame.cs     # what the right arm, the body and the held blade do on one frame of a blade swing (a slice
@@ -634,6 +639,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   moon via RenderMoon), depth off, so the terrain that follows occludes
                                #   it; RenderClouds draws the cloud layer
         SkyRenderer.cs         # the full-screen sky dome pass (sky-fragment.glsl)
+        PrecipitationRenderer.cs # falling rain, snow and dust generated from the vertex id in a world-anchored box around
+                               #   the eye (precipitation-*.glsl), kept from under cover by a RoofMap texture
       Geometry/                # chunk draw plumbing: the geometry pools and their allocator, the indirect draw batch, the mesh list pool
         ChunkDrawBatch.cs      # persistent-mapped 3-slot ring of DrawElementsIndirectCommands +
                                #   the vec4(origin, alpha) ChunkInfo SSBO read via gl_DrawID; DrawRange
@@ -709,12 +716,13 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   added onto the HDR scene before the tonemap (twin Bloom)
         ContactAoRenderer.cs   # the screen-space contact AO pass (SH-28, contact-ao-fragment.glsl, twin ContactAo)
         GodraysRenderer.cs     # the godrays: a half-res shadow-map march over dry air, then a radial composite toward the sun
+        MistRenderer.cs        # the near-player mist pass (mist-fragment.glsl, twin Mist), alpha-blended over the HDR scene
         HalfResTarget.cs       # the GL-free sizing arithmetic behind the half-resolution underwater-rays render target
         PostEffects.cs         # the post pass's per-frame camera effects (exposure, grade, ...) handed to PostProcessRenderer
         PostProcessRenderer.cs # the frame's final full-screen pass: one oversized triangle
                                #   (the shape SkyRenderer draws) shaded by post-fragment.glsl
         ScreenPasses.cs        # the full-screen passes: RenderBloom, RenderPostProcess (tonemap, FXAA, the post
-                               #   effects), RenderUnderwaterRays, RenderGodrays, RenderSunDazzle and
+                               #   effects), RenderUnderwaterRays, RenderMist, RenderPrecipitation, RenderGodrays, RenderSunDazzle and
                                #   RenderContactAo: the multiplicative screen-space contact AO
                                #   (ContactAoRenderer) drawn through the color-only HDR FBO while
                                #   sampling the HDR depth texture, placed mid entity pass

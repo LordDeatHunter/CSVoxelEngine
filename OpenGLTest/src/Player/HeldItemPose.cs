@@ -49,15 +49,25 @@ public static class HeldItemPose
         if (guard != Vector3.Zero)
             held = Turned(held, Pose(hand, type.DisplayMatrix(swing + guard), HeldItemScale, HeldItemGrip), hand,
                 HeldItemGrip, GuardGrip(player, offhand, HeldItemGrip));
-        if (type.Bow is { } bow)
-            held = BowString.FirstPersonDrawn(held, bow, eye, Vector3Utils.FromYawPitch(yawDeg, pitchDeg),
-                BowString.FirstPersonWeight(backOffset, player.Bow.BodyWeight()));
+        if (type.Bow is { } bow && player.Bow.BodyWeight() > 0f)
+            held = BowString.Held(held, bow, BowFist(player, hand, eye, yawDeg, pitchDeg, backOffset, offhand),
+                Vector3Utils.FromYawPitch(yawDeg, pitchDeg), player.Bow.BodyWeight(),
+                MathUtils.Clamp01(backOffset / PlayerModel.FirstPersonBodyBack), player.Bow.Tension(), player.Bow.Kick());
         if (!type.ThrowAligned) return held;
 
         var aim = Vector3Utils.FromYawPitch(yawDeg, pitchDeg);
         return Aimed(held, hand, player.ThrowAimWeight(offhand), aim, HeldItemScale * type.DisplayScale, HeldItemGrip,
             FirstPersonAimShift(Vector3.Transform(HeldItemGrip, hand) - eye, aim, backOffset));
     }
+
+    /// <summary>
+    /// Where the fist that holds a drawn bow is: always the left one (<see cref="BowPose"/>), which is
+    /// <paramref name="hand"/> itself for a bow carried in the offhand and the other hand's anchor for one carried in
+    /// the right, so that bow is passed over as it comes up.
+    /// </summary>
+    internal static Vector3 BowFist(PlayerModel player, in Matrix4x4 hand, Vector3 eye, float yawDeg, float pitchDeg,
+        float backOffset, bool offhand) =>
+        offhand ? hand.Translation : player.GetOffhandAnchorMatrix(eye, yawDeg, backOffset, pitchDeg).Translation;
 
     /// <summary>
     /// A held item turned in the hand by a raised guard: <paramref name="turned"/>, its matrix with the guard's turn

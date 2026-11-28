@@ -1,0 +1,10 @@
+{
+  "name": "Beetle",
+  // A slow scarab trundling over the sand, the savanna and the woodland floor by day (Beetle, WildlifeConfig). A
+  // critter: one hit point, it never notices anybody. Its model is authored four times too big
+  "attitude": "neutral",
+  "hp": 1,
+  "scale": 0.35,
+  "blood": { "color": [150, 190, 90] },
+  "model": "assets/models/entity/beetle.bbmodel"
+}

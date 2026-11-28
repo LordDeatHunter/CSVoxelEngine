@@ -101,7 +101,7 @@ public sealed class TempWebsTests : IDisposable
         Assert.Equal(1, Webs.String(web + new Vector3(0.5f), new WebShot(1, 1, 4f, 0.5f)));
         var slime = new Slime(EntityRegistry.Require("slime"), web + new Vector3(0.5f, 0.4f, 0.5f));
         var spider = new Spider(EntityRegistry.Require(Spider.EntityName), web + new Vector3(0.5f, 0.4f, 0.5f), 0,
-            broodmother: false, spawnIn: false);
+            SpiderKind.Regular, spawnIn: false);
         Webs.Update(0.05f, new List<Mob> { slime, spider });
         var slowness = StatusEffectRegistry.Require("slowness");
         Assert.True(slime.Effects.IsActive(slowness));

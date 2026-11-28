@@ -1,0 +1,1181 @@
+{
+    "meta": {
+        "format_version": "4.0",
+        "model_format": "free",
+        "box_uv": false
+    },
+    "name": "beetle",
+    "resolution": {
+        "width": 64,
+        "height": 64
+    },
+    "textures": [
+        {
+            "id": "0",
+            "name": "beetle.png",
+            "source": "beetle.png",
+            "width": 64,
+            "height": 64,
+            "uv_width": 64,
+            "uv_height": 64,
+            "particle": false,
+            "use_as_default": false,
+            "render_mode": "default"
+        }
+    ],
+    "elements": [
+        {
+            "name": "shell",
+            "box_uv": false,
+            "rescale": false,
+            "locked": false,
+            "from": [-3, 2, -3],
+            "to": [3, 7, 6],
+            "autouv": 0,
+            "color": 0,
+            "origin": [0, 2, 0],
+            "rotation": [0, 0, 0],
+            "type": "cube",
+            "uuid": "4e110000-0000-4000-8000-00a800000001",
+            "faces": {
+                "north": {
+                    "uv": [0, 0, 6, 5],
+                    "texture": 0
+                },
+                "south": {
+                    "uv": [6, 0, 12, 5],
+                    "texture": 0
+                },
+                "west": {
+                    "uv": [12, 0, 21, 5],
+                    "texture": 0
+                },
+                "east": {
+                    "uv": [21, 0, 30, 5],
+                    "texture": 0
+                },
+                "up": {
+                    "uv": [30, 0, 36, 9],
+                    "texture": 0
+                },
+                "down": {
+                    "uv": [36, 0, 42, 9],
+                    "texture": 0
+                }
+            }
+        },
+        {
+            "name": "belly",
+            "box_uv": false,
+            "rescale": false,
+            "locked": false,
+            "from": [-2, 1, -3],
+            "to": [2, 2, 5],
+            "autouv": 0,
+            "color": 0,
+            "origin": [0, 2, 0],
+            "rotation": [0, 0, 0],
+            "type": "cube",
+            "uuid": "4e110000-0000-4000-8000-00a800000002",
+            "faces": {
+                "north": {
+                    "uv": [42, 0, 46, 1],
+                    "texture": 0
+                },
+                "south": {
+                    "uv": [46, 0, 50, 1],
+                    "texture": 0
+                },
+                "west": {
+                    "uv": [50, 0, 58, 1],
+                    "texture": 0
+                },
+                "east": {
+                    "uv": [0, 9, 8, 10],
+                    "texture": 0
+                },
+                "up": {
+                    "uv": [8, 9, 12, 17],
+                    "texture": 0
+                },
+                "down": {
+                    "uv": [12, 9, 16, 17],
+                    "texture": 0
+                }
+            }
+        },
+        {
+            "name": "head",
+            "box_uv": false,
+            "rescale": false,
+            "locked": false,
+            "from": [-2, 2, -6],
+            "to": [2, 5, -3],
+            "autouv": 0,
+            "color": 0,
+            "origin": [0, 3, -4],
+            "rotation": [0, 0, 0],
+            "type": "cube",
+            "uuid": "4e110000-0000-4000-8000-00a800000003",
+            "faces": {
+                "north": {
+                    "uv": [16, 9, 20, 12],
+                    "texture": 0
+                },
+                "south": {
+                    "uv": [20, 9, 24, 12],
+                    "texture": 0
+                },
+                "west": {
+                    "uv": [24, 9, 27, 12],
+                    "texture": 0
+                },
+                "east": {
+                    "uv": [27, 9, 30, 12],
+                    "texture": 0
+                },
+                "up": {
+                    "uv": [30, 9, 34, 12],
+                    "texture": 0
+                },
+                "down": {
+                    "uv": [34, 9, 38, 12],
+                    "texture": 0
+                }
+            }
+        },
+        {
+            "name": "horn",
+            "box_uv": false,
+            "rescale": false,
+            "locked": false,
+            "from": [-0.5, 4, -8],
+            "to": [0.5, 6, -6],
+            "autouv": 0,
+            "color": 0,
+            "origin": [0, 3, -4],
+            "rotation": [0, 0, 0],
+            "type": "cube",
+            "uuid": "4e110000-0000-4000-8000-00a800000004",
+            "faces": {
+                "north": {
+                    "uv": [38, 9, 39, 11],
+                    "texture": 0
+                },
+                "south": {
+                    "uv": [39, 9, 40, 11],
+                    "texture": 0
+                },
+                "west": {
+                    "uv": [40, 9, 42, 11],
+                    "texture": 0
+                },
+                "east": {
+                    "uv": [42, 9, 44, 11],
+                    "texture": 0
+                },
+                "up": {
+                    "uv": [44, 9, 45, 11],
+                    "texture": 0
+                },
+                "down": {
+                    "uv": [45, 9, 46, 11],
+                    "texture": 0
+                }
+            }
+        },
+        {
+            "name": "leg_front_right",
+            "box_uv": false,
+            "rescale": false,
+            "locked": false,
+            "from": [3, 0, -4],
+            "to": [5, 3, -3],
+            "autouv": 0,
+            "color": 0,
+            "origin": [3, 3, -3],
+            "rotation": [0, 0, 0],
+            "type": "cube",
+            "uuid": "4e110000-0000-4000-8000-00a800000005",
+            "faces": {
+                "north": {
+                    "uv": [46, 9, 48, 12],
+                    "texture": 0
+                },
+                "south": {
+                    "uv": [48, 9, 50, 12],
+                    "texture": 0
+                },
+                "west": {
+                    "uv": [50, 9, 51, 12],
+                    "texture": 0
+                },
+                "east": {
+                    "uv": [51, 9, 52, 12],
+                    "texture": 0
+                },
+                "up": {
+                    "uv": [52, 9, 54, 10],
+                    "texture": 0
+                },
+                "down": {
+                    "uv": [54, 9, 56, 10],
+                    "texture": 0
+                }
+            }
+        },
+        {
+            "name": "leg_front_left",
+            "box_uv": false,
+            "rescale": false,
+            "locked": false,
+            "from": [-5, 0, -4],
+            "to": [-3, 3, -3],
+            "autouv": 0,
+            "color": 0,
+            "origin": [-3, 3, -3],
+            "rotation": [0, 0, 0],
+            "type": "cube",
+            "uuid": "4e110000-0000-4000-8000-00a800000006",
+            "faces": {
+                "north": {
+                    "uv": [56, 9, 58, 12],
+                    "texture": 0
+                },
+                "south": {
+                    "uv": [58, 9, 60, 12],
+                    "texture": 0
+                },
+                "west": {
+                    "uv": [60, 9, 61, 12],
+                    "texture": 0
+                },
+                "east": {
+                    "uv": [61, 9, 62, 12],
+                    "texture": 0
+                },
+                "up": {
+                    "uv": [62, 9, 64, 10],
+                    "texture": 0
+                },
+                "down": {
+                    "uv": [0, 17, 2, 18],
+                    "texture": 0
+                }
+            }
+        },
+        {
+            "name": "leg_mid_right",
+            "box_uv": false,
+            "rescale": false,
+            "locked": false,
+            "from": [3, 0, -0.5],
+            "to": [5, 3, 0.5],
+            "autouv": 0,
+            "color": 0,
+            "origin": [3, 3, 0],
+            "rotation": [0, 0, 0],
+            "type": "cube",
+            "uuid": "4e110000-0000-4000-8000-00a800000007",
+            "faces": {
+                "north": {
+                    "uv": [2, 17, 4, 20],
+                    "texture": 0
+                },
+                "south": {
+                    "uv": [4, 17, 6, 20],
+                    "texture": 0
+                },
+                "west": {
+                    "uv": [6, 17, 7, 20],
+                    "texture": 0
+                },
+                "east": {
+                    "uv": [7, 17, 8, 20],
+                    "texture": 0
+                },
+                "up": {
+                    "uv": [8, 17, 10, 18],
+                    "texture": 0
+                },
+                "down": {
+                    "uv": [10, 17, 12, 18],
+                    "texture": 0
+                }
+            }
+        },
+        {
+            "name": "leg_mid_left",
+            "box_uv": false,
+            "rescale": false,
+            "locked": false,
+            "from": [-5, 0, -0.5],
+            "to": [-3, 3, 0.5],
+            "autouv": 0,
+            "color": 0,
+            "origin": [-3, 3, 0],
+            "rotation": [0, 0, 0],
+            "type": "cube",
+            "uuid": "4e110000-0000-4000-8000-00a800000008",
+            "faces": {
+                "north": {
+                    "uv": [12, 17, 14, 20],
+                    "texture": 0
+                },
+                "south": {
+                    "uv": [14, 17, 16, 20],
+                    "texture": 0
+                },
+                "west": {
+                    "uv": [16, 17, 17, 20],
+                    "texture": 0
+                },
+                "east": {
+                    "uv": [17, 17, 18, 20],
+                    "texture": 0
+                },
+                "up": {
+                    "uv": [18, 17, 20, 18],
+                    "texture": 0
+                },
+                "down": {
+                    "uv": [20, 17, 22, 18],
+                    "texture": 0
+                }
+            }
+        },
+        {
+            "name": "leg_back_right",
+            "box_uv": false,
+            "rescale": false,
+            "locked": false,
+            "from": [3, 0, 3],
+            "to": [5, 3, 4],
+            "autouv": 0,
+            "color": 0,
+            "origin": [3, 3, 3],
+            "rotation": [0, 0, 0],
+            "type": "cube",
+            "uuid": "4e110000-0000-4000-8000-00a800000009",
+            "faces": {
+                "north": {
+                    "uv": [22, 17, 24, 20],
+                    "texture": 0
+                },
+                "south": {
+                    "uv": [24, 17, 26, 20],
+                    "texture": 0
+                },
+                "west": {
+                    "uv": [26, 17, 27, 20],
+                    "texture": 0
+                },
+                "east": {
+                    "uv": [27, 17, 28, 20],
+                    "texture": 0
+                },
+                "up": {
+                    "uv": [28, 17, 30, 18],
+                    "texture": 0
+                },
+                "down": {
+                    "uv": [30, 17, 32, 18],
+                    "texture": 0
+                }
+            }
+        },
+        {
+            "name": "leg_back_left",
+            "box_uv": false,
+            "rescale": false,
+            "locked": false,
+            "from": [-5, 0, 3],
+            "to": [-3, 3, 4],
+            "autouv": 0,
+            "color": 0,
+            "origin": [-3, 3, 3],
+            "rotation": [0, 0, 0],
+            "type": "cube",
+            "uuid": "4e110000-0000-4000-8000-00a80000000a",
+            "faces": {
+                "north": {
+                    "uv": [32, 17, 34, 20],
+                    "texture": 0
+                },
+                "south": {
+                    "uv": [34, 17, 36, 20],
+                    "texture": 0
+                },
+                "west": {
+                    "uv": [36, 17, 37, 20],
+                    "texture": 0
+                },
+                "east": {
+                    "uv": [37, 17, 38, 20],
+                    "texture": 0
+                },
+                "up": {
+                    "uv": [38, 17, 40, 18],
+                    "texture": 0
+                },
+                "down": {
+                    "uv": [40, 17, 42, 18],
+                    "texture": 0
+                }
+            }
+        }
+    ],
+    "outliner": [
+        {
+            "name": "Torso",
+            "origin": [0, 2, 0],
+            "color": 0,
+            "uuid": "4e110000-0000-4000-8000-00a800000100",
+            "export": true,
+            "mirror_uv": false,
+            "isOpen": true,
+            "locked": false,
+            "visibility": true,
+            "autouv": 0,
+            "rotation": [0, 0, 0],
+            "children": [
+                "4e110000-0000-4000-8000-00a800000001",
+                "4e110000-0000-4000-8000-00a800000002",
+                {
+                    "name": "Head",
+                    "origin": [0, 3, -4],
+                    "color": 0,
+                    "uuid": "4e110000-0000-4000-8000-00a800000101",
+                    "export": true,
+                    "mirror_uv": false,
+                    "isOpen": true,
+                    "locked": false,
+                    "visibility": true,
+                    "autouv": 0,
+                    "rotation": [0, 0, 0],
+                    "children": [
+                        "4e110000-0000-4000-8000-00a800000003",
+                        "4e110000-0000-4000-8000-00a800000004"
+                    ]
+                },
+                {
+                    "name": "ArmR",
+                    "origin": [3, 3, -3],
+                    "color": 0,
+                    "uuid": "4e110000-0000-4000-8000-00a800000102",
+                    "export": true,
+                    "mirror_uv": false,
+                    "isOpen": true,
+                    "locked": false,
+                    "visibility": true,
+                    "autouv": 0,
+                    "rotation": [0, 0, 0],
+                    "children": [
+                        "4e110000-0000-4000-8000-00a800000005"
+                    ]
+                },
+                {
+                    "name": "ArmL",
+                    "origin": [-3, 3, -3],
+                    "color": 0,
+                    "uuid": "4e110000-0000-4000-8000-00a800000103",
+                    "export": true,
+                    "mirror_uv": false,
+                    "isOpen": true,
+                    "locked": false,
+                    "visibility": true,
+                    "autouv": 0,
+                    "rotation": [0, 0, 0],
+                    "children": [
+                        "4e110000-0000-4000-8000-00a800000006"
+                    ]
+                },
+                {
+                    "name": "LegMidR",
+                    "origin": [3, 3, 0],
+                    "color": 0,
+                    "uuid": "4e110000-0000-4000-8000-00a800000104",
+                    "export": true,
+                    "mirror_uv": false,
+                    "isOpen": true,
+                    "locked": false,
+                    "visibility": true,
+                    "autouv": 0,
+                    "rotation": [0, 0, 0],
+                    "children": [
+                        "4e110000-0000-4000-8000-00a800000007"
+                    ]
+                },
+                {
+                    "name": "LegMidL",
+                    "origin": [-3, 3, 0],
+                    "color": 0,
+                    "uuid": "4e110000-0000-4000-8000-00a800000105",
+                    "export": true,
+                    "mirror_uv": false,
+                    "isOpen": true,
+                    "locked": false,
+                    "visibility": true,
+                    "autouv": 0,
+                    "rotation": [0, 0, 0],
+                    "children": [
+                        "4e110000-0000-4000-8000-00a800000008"
+                    ]
+                },
+                {
+                    "name": "LegR",
+                    "origin": [3, 3, 3],
+                    "color": 0,
+                    "uuid": "4e110000-0000-4000-8000-00a800000106",
+                    "export": true,
+                    "mirror_uv": false,
+                    "isOpen": true,
+                    "locked": false,
+                    "visibility": true,
+                    "autouv": 0,
+                    "rotation": [0, 0, 0],
+                    "children": [
+                        "4e110000-0000-4000-8000-00a800000009"
+                    ]
+                },
+                {
+                    "name": "LegL",
+                    "origin": [-3, 3, 3],
+                    "color": 0,
+                    "uuid": "4e110000-0000-4000-8000-00a800000107",
+                    "export": true,
+                    "mirror_uv": false,
+                    "isOpen": true,
+                    "locked": false,
+                    "visibility": true,
+                    "autouv": 0,
+                    "rotation": [0, 0, 0],
+                    "children": [
+                        "4e110000-0000-4000-8000-00a80000000a"
+                    ]
+                }
+            ]
+        }
+    ],
+    "animations": [
+        {
+            "uuid": "4e110000-0000-4000-8000-00a800000301",
+            "name": "idle",
+            "loop": "loop",
+            "override": false,
+            "length": 2.0,
+            "snapping": 24,
+            "selected": false,
+            "anim_time_update": "",
+            "blend_weight": "",
+            "start_delay": "",
+            "loop_delay": "",
+            "animators": {
+                "4e110000-0000-4000-8000-00a800000101": {
+                    "name": "Head",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800010001",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800010002",
+                            "time": 0.8,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "12",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800010003",
+                            "time": 1.0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-10",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800010004",
+                            "time": 1.4,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800010005",
+                            "time": 1.6,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800010006",
+                            "time": 2.0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "uuid": "4e110000-0000-4000-8000-00a800000302",
+            "name": "walk",
+            "loop": "loop",
+            "override": false,
+            "length": 0.4,
+            "snapping": 24,
+            "selected": false,
+            "anim_time_update": "",
+            "blend_weight": "",
+            "start_delay": "",
+            "loop_delay": "",
+            "animators": {
+                "4e110000-0000-4000-8000-00a800000100": {
+                    "name": "Torso",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "position",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800020001",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "position",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0.3",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800020002",
+                            "time": 0.1,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "position",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800020003",
+                            "time": 0.2,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "position",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0.3",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800020004",
+                            "time": 0.3,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "position",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800020005",
+                            "time": 0.4,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                },
+                "4e110000-0000-4000-8000-00a800000102": {
+                    "name": "ArmR",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-22",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800020006",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "22",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800020007",
+                            "time": 0.2,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-22",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800020008",
+                            "time": 0.4,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                },
+                "4e110000-0000-4000-8000-00a800000103": {
+                    "name": "ArmL",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "22",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800020009",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-22",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a80002000a",
+                            "time": 0.2,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "22",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a80002000b",
+                            "time": 0.4,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                },
+                "4e110000-0000-4000-8000-00a800000104": {
+                    "name": "LegR",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-22",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a80002000c",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "22",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a80002000d",
+                            "time": 0.2,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-22",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a80002000e",
+                            "time": 0.4,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                },
+                "4e110000-0000-4000-8000-00a800000105": {
+                    "name": "LegL",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "22",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a80002000f",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-22",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800020010",
+                            "time": 0.2,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "22",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800020011",
+                            "time": 0.4,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "uuid": "4e110000-0000-4000-8000-00a800000307",
+            "name": "hurt",
+            "loop": "once",
+            "override": false,
+            "length": 0.3,
+            "snapping": 24,
+            "selected": false,
+            "anim_time_update": "",
+            "blend_weight": "",
+            "start_delay": "",
+            "loop_delay": "",
+            "animators": {
+                "4e110000-0000-4000-8000-00a800000100": {
+                    "name": "Torso",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800070001",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "-16",
+                                    "y": "0",
+                                    "z": "10"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800070002",
+                            "time": 0.06,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "4",
+                                    "y": "0",
+                                    "z": "-4"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800070003",
+                            "time": 0.18,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800070004",
+                            "time": 0.3,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "uuid": "4e110000-0000-4000-8000-00a800000308",
+            "name": "death",
+            "loop": "once",
+            "override": false,
+            "length": 0.6,
+            "snapping": 24,
+            "selected": false,
+            "anim_time_update": "",
+            "blend_weight": "",
+            "start_delay": "",
+            "loop_delay": "",
+            "animators": {
+                "4e110000-0000-4000-8000-00a800000100": {
+                    "name": "Torso",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800080001",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "119"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800080002",
+                            "time": 0.25,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "170"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800080003",
+                            "time": 0.6,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "position",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800080004",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "position",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-1.5",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800080005",
+                            "time": 0.6,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "uuid": "4e110000-0000-4000-8000-00a800000309",
+            "name": "spawn",
+            "loop": "once",
+            "override": false,
+            "length": 0.35,
+            "snapping": 24,
+            "selected": false,
+            "anim_time_update": "",
+            "blend_weight": "",
+            "start_delay": "",
+            "loop_delay": "",
+            "animators": {
+                "4e110000-0000-4000-8000-00a800000100": {
+                    "name": "Torso",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "position",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-2",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800090001",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "position",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0.8",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800090002",
+                            "time": 0.2,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "position",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "4e110000-0000-4000-8000-00a800090003",
+                            "time": 0.35,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

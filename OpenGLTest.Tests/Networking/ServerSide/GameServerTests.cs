@@ -37,6 +37,7 @@ using VoxelEngine.Status;
 using VoxelEngine.Tests.Magic;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
+using VoxelEngine.Weather;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Trees;
 using Xunit;
@@ -104,7 +105,11 @@ public sealed class GameServerTests : IDisposable
         public int? Health;
         public bool Dead;
         public byte EffectMask;
+        public VoxelEngine.WorldGen.Biome? SurfaceBiome;
         public readonly List<(int Seq, Vector3 Eye)> PlayerCorrections = [];
+
+        /// <summary>The weather of the newest <see cref="NetMessage.TimeSync"/>, read as the client reads it.</summary>
+        public WeatherState? Weather;
 
         /// <summary>The newest <see cref="NetMessage.EntityList"/> received, decoded.</summary>
         public List<NetEntity>? Entities;
@@ -166,8 +171,14 @@ public sealed class GameServerTests : IDisposable
                         Health = status.Health;
                         Dead = status.Dead;
                         EffectMask = status.EffectMask;
+                        SurfaceBiome = status.SurfaceBiome;
                         break;
                     }
+                    case NetMessage.TimeSync:
+                        // ClientSession's TimeSync case: the clock, then the weather
+                        reader.ReadDouble();
+                        Weather = new WeatherState(reader.ReadFloat(), reader.ReadFloat(), reader.ReadFloat());
+                        break;
                     case NetMessage.PlayerCorrection:
                     {
                         var seq = reader.ReadInt();
@@ -648,6 +659,67 @@ public sealed class GameServerTests : IDisposable
         var line = inbox.Chat.FirstOrDefault(m => m.Kind == ChatKind.System && matches(m));
         Assert.True(line.Kind == ChatKind.System && matches(line), "the expected system line never arrived");
         return line;
+    }
+
+    [Fact]
+    public void AnOperatorsWeatherCommandReachesEveryClientWithTheDayClock()
+    {
+        using var op = Connect("Rainmaker");
+        using var watcher = Connect("Watcher");
+        _server.Operators.Add(op.PlayerName);
+        SendLine(op, "/weather storm 600");
+        AwaitSystemLine(watcher, m => m.Text.Contains("weather", StringComparison.Ordinal));
+        // The command fades its storm in over a moment of the day clock: step past it
+        _world.SetLightingTime(_world.LightingTime + WeatherConfig.TransitionSeconds);
+
+        // The server's own weather holds the storm, and the watcher's mirror of it arrives with the clock
+        var sw = Stopwatch.StartNew();
+        var inbox = InboxOf(watcher);
+        while ((inbox.Weather is not { Storm: > 0.5f }) && sw.Elapsed.TotalSeconds < 15)
+        {
+            _server.Pump(0.01);
+            Thread.Sleep(5);
+            inbox.Drain(watcher);
+        }
+        var served = _world.WeatherNow;
+        Assert.True(served.Storm > 0.5f && served.Precipitation > 0.5f, "the server's weather is not the storm");
+        Assert.NotNull(inbox.Weather);
+        Assert.True(inbox.Weather!.Value.Storm > 0.5f, "the storm never reached the other client");
+
+        // A client world mirrors what it is sent, whatever its own seed would draw
+        var mirror = new WeatherClock(WorldSeed.Default + 1);
+        mirror.Mirror(inbox.Weather.Value);
+        Assert.Equal(inbox.Weather.Value, mirror.At(_world.LightingTime + 12345.0));
+    }
+
+    [Theory]
+    [InlineData(VoxelEngine.Entities.Wildlife.Firefly.EntityName, NetEntityKind.Firefly)]
+    [InlineData(VoxelEngine.Entities.Wildlife.Crab.EntityName, NetEntityKind.Crab)]
+    public void AWildAnimalOnTheServerReachesAClientAsItsOwnKind(string name, NetEntityKind kind)
+    {
+        using var client = Connect("Watcher");
+        var eye = PlayerOf(client).Position;
+        Assert.True(_world.SpawnEntity(name, eye + new Vector3(2f, 1f, 0f)));
+
+        var inbox = InboxOf(client);
+        var sw = Stopwatch.StartNew();
+        while (!(inbox.Entities?.Any(e => e.Kind == kind) ?? false) && sw.Elapsed.TotalSeconds < 15)
+        {
+            _server.Pump(0.01);
+            Thread.Sleep(5);
+            inbox.Drain(client);
+        }
+        Assert.Contains(inbox.Entities!, e => e.Kind == kind);
+    }
+
+    [Fact]
+    public void AGuestCannotChangeTheWeather()
+    {
+        using var guest = Connect("Guest");
+        var before = _world.WeatherNow;
+        SendLine(guest, "/weather storm 600");
+        AwaitSystemLine(guest, _ => true);
+        Assert.Equal(before.Storm, _world.WeatherNow.Storm, 3);
     }
 
     [Fact]
@@ -2535,6 +2607,53 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ARemoteScytheSwingReapsTheGrassRoundItAsItLandsAndEveryClientHearsTheCells()
+    {
+        using var reaper = Connect("Reaper");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(reaper.Server!.Value.Spawn);
+        var grass = ContentRegistry.RequireBlock("tall_grass").Id;
+        var center = new Vector3(arena.X + 1, arena.Y, arena.Z);
+        var planted = new List<Vector3>();
+        for (var dx = -1; dx <= 1; dx++)
+        for (var dz = -1; dz <= 1; dz++)
+        {
+            var cell = center + new Vector3(dx, 0, dz);
+            if (cell == new Vector3(arena.X, arena.Y, arena.Z)) continue;
+            SetCell(cell, grass);
+            planted.Add(cell);
+        }
+        GrantAsSurvival(reaper, ContentRegistry.RequireItem("copper_scythe").Id, 1);
+        var aim = Vector3.Normalize(center + new Vector3(0.5f) - arena.Eye);
+
+        // A harvest nobody swung for is refused
+        var early = SendWorld(reaper, WorldIntent.Reap(arena.Eye, aim, center));
+        Assert.False(AwaitResult(reaper, early), "a harvest without a swing was cut");
+
+        Assert.All(planted, cell => Assert.Equal(grass, CellAt(cell).Id));
+
+        // The sweep lands and its harvest is cut with it, the pull-back still to come
+        var sweep = SendWorld(reaper, WorldIntent.AttackWith(arena.Eye, aim, NetAttackKind.ScytheReap));
+        Assert.True(AwaitResult(reaper, sweep), "the sweep was refused");
+        var done = SendWorld(reaper, WorldIntent.Reap(arena.Eye, aim, center));
+        Assert.True(AwaitResult(reaper, done), "the landed sweep's harvest was refused");
+        Assert.All(planted, cell => Assert.Equal(BlockType.Air, CellAt(cell).Id));
+        // The turf under it is not a scythe's to cut
+        Assert.Equal(Dirt, CellAt(center - Vector3.UnitY).Id);
+
+        var inbox = InboxOf(watcher);
+        var sw = Stopwatch.StartNew();
+        bool Heard() => planted.All(cell => inbox.Broadcast.Any(c => (c.X, c.Y, c.Z) == ((int)cell.X, (int)cell.Y, (int)cell.Z) && c.Id == BlockType.Air));
+        while (!Heard() && sw.Elapsed.TotalSeconds < 10)
+            Tick(0.05);
+        Assert.True(Heard(), "the watcher never heard the cut cells");
+
+        // One swing, one harvest
+        var again = SendWorld(reaper, WorldIntent.Reap(arena.Eye, aim, center));
+        Assert.False(AwaitResult(reaper, again), "a second harvest was cut for one swing");
+    }
+
+    [Fact]
     public void AnEggSacARemotePlayerBreaksHatchesSpidersEveryClientSees()
     {
         using var breaker = Connect("Breaker");
@@ -2558,9 +2677,9 @@ public sealed class GameServerTests : IDisposable
 
         var inbox = InboxOf(watcher);
         var sw = Stopwatch.StartNew();
-        while (inbox.Entities?.Any(e => e.Kind == NetEntityKind.Spider) != true && sw.Elapsed.TotalSeconds < 10)
+        while (inbox.Entities?.Any(e => e.Kind == NetEntityKind.Spiderling) != true && sw.Elapsed.TotalSeconds < 10)
             Tick(0.05);
-        Assert.Contains(inbox.Entities!, e => e.Kind == NetEntityKind.Spider);
+        Assert.Contains(inbox.Entities!, e => e.Kind == NetEntityKind.Spiderling);
     }
 
     [Fact]

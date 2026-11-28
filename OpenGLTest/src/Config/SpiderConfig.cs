@@ -7,7 +7,7 @@ namespace VoxelEngine.Config;
 /// </summary>
 public static class SpiderConfig
 {
-    // --- The two kinds (Spider's tunings) ---
+    // --- The kinds (Spider's tunings) ---
     // The body is a cube of BodySize, so it collides the same on a floor, a wall and a ceiling. The spider fits a
     // one-block crawlspace; the broodmother needs two.
     public const float SpiderBodySize = 0.64f;
@@ -30,7 +30,19 @@ public static class SpiderConfig
     public const float BroodmotherVenomScale = 1f;
     public const float BroodmotherShoveSpeed = 0.8f;
 
-    // --- The web shot (both kinds) ---
+    // The spiderling an egg sac hatches: the spider's body at its entity file's scale, so it is small and frail (its
+    // pool is the file's hp), but quicker than a grown spider, biting often for little, and too young to shoot a web.
+    // Its bite reach is measured from its smaller body.
+    public const float SpiderlingCrawlSpeed = 4.8f;
+    public const float SpiderlingBiteReach = 1.25f;
+    public const int SpiderlingBiteDamage = 5;
+    public const float SpiderlingBiteCooldownSeconds = 0.9f;
+    public const float SpiderlingKnockbackSpeed = 1.2f;
+    public const float SpiderlingKnockbackLift = 0.8f;
+    public const float SpiderlingVenomScale = 0.25f;
+    public const float SpiderlingShoveSpeed = 5f;
+
+    // --- The web shot (the spider and the broodmother) ---
     // Out of bite reach, holding a surface, with the target's chest WebMinRange..WebMaxRange off in a clear line, a
     // spider shoots a web (first WebFirstDelaySeconds after it appears, then every WebCooldownSeconds give or take
     // WebCooldownJitter) flying at WebSpeed; it stings for WebMinDamage..WebMaxDamage with a WebKnockbackSpeed nudge

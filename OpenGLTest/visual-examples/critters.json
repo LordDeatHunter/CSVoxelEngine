@@ -1,0 +1,43 @@
+// Critters (Firefly, Butterfly, Beetle, Frog) and the surface motes: run with VOXEL_SCRIPT=visual-examples/critters.json
+// VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/critters/.
+// The camera hovers low over goblins.json's open forest clearing facing -Z under a forced clear sky. At midnight a
+// swarm of fireflies glows a few blocks ahead ("fireflies", then "fireflies_close" right among them); at noon two
+// butterflies flutter there ("butterflies", pollen drifting about), and a beetle and a frog sit on the ground in front
+// ("ground_critters", looking down). The last shot ("fireflies_gone") is the fireflies' spot an in-game minute after
+// noon came: a night critter fades out when its hours end.
+{
+  "steps": [
+    { "op": "teleport", "pos": [-43.5, 13.5, 60.5], "yaw": -90, "pitch": -8 },
+    { "op": "fly" },
+    { "op": "wait", "seconds": 10 },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "chat", "action": "type", "text": "/time midnight" },
+    { "op": "chat", "action": "send" },
+    { "op": "spawn", "entity": "firefly", "pos": [-44.5, 56.5] },
+    { "op": "spawn", "entity": "firefly", "pos": [-43.5, 55.5] },
+    { "op": "spawn", "entity": "firefly", "pos": [-42.5, 56.5] },
+    { "op": "spawn", "entity": "firefly", "pos": [-43.5, 57.5] },
+    { "op": "spawn", "entity": "firefly", "pos": [-45.5, 55.5] },
+    { "op": "spawn", "entity": "firefly", "pos": [-41.5, 54.5] },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "fireflies", "hideHud": true },
+    { "op": "teleport", "pos": [-43.5, 12.0, 58.5], "yaw": -90, "pitch": -10 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "fireflies_close", "hideHud": true },
+    { "op": "chat", "action": "type", "text": "/time noon" },
+    { "op": "chat", "action": "send" },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "fireflies_gone", "hideHud": true },
+    { "op": "teleport", "pos": [-43.5, 12.5, 60.5], "yaw": -90, "pitch": -8 },
+    { "op": "spawn", "entity": "butterfly", "pos": [-43.5, 57.5] },
+    { "op": "spawn", "entity": "butterfly", "pos": [-42.5, 57.0] },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "butterflies", "hideHud": true },
+    { "op": "spawn", "entity": "beetle", "pos": [-44.0, 58.5] },
+    { "op": "spawn", "entity": "frog", "pos": [-43.0, 58.5] },
+    { "op": "teleport", "pos": [-43.5, 12.5, 60.0], "yaw": -90, "pitch": -45 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "ground_critters", "hideHud": true }
+  ]
+}

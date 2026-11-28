@@ -290,9 +290,13 @@ public static class CaveBiomes
     /// (wx, wy, wz) wears: the accent on one cave face cell in the palette's accent rate (by a hash of
     /// the cell and the seed), else the floor, ceiling or base stone.
     /// </summary>
-    internal static ushort BlockFor(CaveBiome biome, CaveCellRole role, int wx, int wy, int wz)
+    internal static ushort BlockFor(CaveBiome biome, CaveCellRole role, int wx, int wy, int wz) =>
+        BlockFor(Palettes[(int)biome], role, wx, wy, wz);
+
+    /// <summary>The block a rock cell in <paramref name="role"/> at world cell (wx, wy, wz) wears from
+    /// <paramref name="p"/>, by the same rule (<see cref="BiomeStone"/> reads it for a palette of its own).</summary>
+    internal static ushort BlockFor(in CaveBiomePalette p, CaveCellRole role, int wx, int wy, int wz)
     {
-        var p = Palettes[(int)biome];
         if (role != CaveCellRole.Interior && p.AccentRate > 0
             && HellBiomes.Hash(wx, wy, wz, AccentSalt) % (ulong)p.AccentRate == 0)
             return p.Accent;

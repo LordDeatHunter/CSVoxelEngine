@@ -33,7 +33,7 @@ public sealed class SpiderTests
         EntityRegistry.Require(broodmother ? Spider.BroodmotherEntityName : Spider.EntityName);
 
     private static Spider NewSpider(Vector3 center, bool broodmother = false) =>
-        new(TypeOf(broodmother), center, tier: 0, broodmother, spawnIn: false);
+        new(TypeOf(broodmother), center, tier: 0, broodmother ? SpiderKind.Broodmother : SpiderKind.Regular, spawnIn: false);
 
     private static ChunkManager StoneFloor() => MobTestWorld.Floor(ContentRegistry.RequireBlock("stone").Id);
 
@@ -243,7 +243,7 @@ public sealed class SpiderTests
 
         // A mirror told the server's surface and facing stands as the server's spider does
         var chunks = Cliff();
-        var spider = new Spider(TypeOf(false), OnFloor(6.5f, 8.5f), tier: 2, broodmother: false, spawnIn: false);
+        var spider = new Spider(TypeOf(false), OnFloor(6.5f, 8.5f), tier: 2, SpiderKind.Regular, spawnIn: false);
         var target = PlayerOn(12.5f, 8.5f, PlateauTop + 1f);
         for (var i = 0; i < (int)(20f / Dt) && MathF.Abs(spider.SurfaceNormal.Y) > 0.5f; i++)
             spider.Update(Dt, chunks, target);
@@ -327,5 +327,53 @@ public sealed class SpiderTests
         Assert.True(target.Effects!.IsActive(slowness), "the web did not slow its target");
         Assert.False(target.Effects.IsActive(venom), "a web poisoned like a bite");
         Assert.InRange(target.DamageTaken, SpiderConfig.WebMinDamage, SpiderConfig.WebMaxDamage);
+    }
+
+    private static EntityType SpiderlingType => EntityRegistry.Require(Spider.SpiderlingEntityName);
+
+    [Fact]
+    public void ASpiderlingIsSmallerFrailerAndBitesForLessThanAGrownSpider()
+    {
+        var grown = NewSpider(OnFloor(4.5f, 8.5f));
+        var young = new Spider(SpiderlingType, OnFloor(4.5f, 4.5f), tier: 0, SpiderKind.Spiderling, spawnIn: false);
+        Assert.True(young.BodyHeight < grown.BodyHeight);
+        Assert.True(young.MaxHealth < grown.MaxHealth);
+        Assert.True(young.BiteDamage < grown.BiteDamage);
+        Assert.True(Spider.BodySizeOf(Spider.SpiderlingEntityName) < Spider.BodySizeOf(Spider.EntityName));
+        // A sac hatches a brood of them, several at once
+        var hatch = ContentRegistry.RequireBlock("spider_egg_sac").Hatch;
+        Assert.NotNull(hatch);
+        Assert.Equal(SpiderKind.Spiderling, Spider.KindOf(hatch.Entity));
+        Assert.True(hatch.Min > 1);
+    }
+
+    [Fact]
+    public void ASpiderlingOutrunsAGrownSpiderAndBitesInsteadOfShootingAWeb()
+    {
+        var chunks = StoneFloor();
+        var manager = new CaveMobManager(null, null, null, null, TypeOf(false), TypeOf(true),
+            spiderlingType: SpiderlingType);
+        var drops = new DropManager();
+        var grown = manager.Spawn(Spider.EntityName, OnFloor(1.5f, 4.5f), 0, spawnIn: false) as Spider;
+        // Resting on the floor at its own, smaller size
+        var rest = 1f + CaveMobManager.HeightOf(Spider.SpiderlingEntityName) * 0.5f;
+        var young = manager.Spawn(Spider.SpiderlingEntityName, new Vector3(1.5f, rest, 12.5f), 0, spawnIn: false) as Spider;
+        Assert.NotNull(grown);
+        Assert.NotNull(young);
+
+        // A second of the chase: the young one has covered more ground
+        var far = new StubTarget(StubTarget.EyeAt(new Vector3(14.5f, 1f, 8.5f))) { Effects = new StatusEffectSet() };
+        for (var i = 0; i < (int)(1f / Dt); i++)
+            manager.Update(Dt, chunks, drops, [far]);
+        Assert.True(young!.Position.X > grown!.Position.X + 0.5f, $"spiderling {young.Position.X}, spider {grown.Position.X}");
+
+        // Alone with a target at web range it closes in and bites: no web, so no slow, and the blow is a nip
+        grown.TakeDamage(grown.MaxHealth);
+        var target = PlayerOn(13.5f, 12.5f, 1f);
+        for (var i = 0; i < (int)(8f / Dt) && target.DamageTaken == 0; i++)
+            manager.Update(Dt, chunks, drops, [target]);
+        Assert.True(target.DamageTaken > 0, "the spiderling never bit its target");
+        Assert.True(young.InBiteReach(young.Position, target.Eye), "the spiderling hit from range");
+        Assert.False(target.Effects!.IsActive(StatusEffectRegistry.Require("slowness")));
     }
 }
