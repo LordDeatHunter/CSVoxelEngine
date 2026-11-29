@@ -55,6 +55,40 @@ public sealed class StuckDropTests
     }
 
     [Fact]
+    public void AJavelinNamesTheCellItBitIntoAsTheOneItStruck()
+    {
+        var (chunks, wall) = MeshTestWorld.WalledArea();
+        wall.SetBlockRaw(4, 0, 0, ContentRegistry.RequireBlock("stone").Id, 0);
+        var projectile = new ThrownProjectile(_javelin, new Vector3(0.5f, 0.5f, 0.5f), new Vector3(20f, 0f, 0f), 6f, 1f);
+        for (var i = 0; i < 120 && projectile.Update(Step, chunks, null, out _); i++) { }
+
+        Assert.True(projectile.Landed);
+        Assert.True(ThrownProjectile.TryStruckCell(projectile.Position, projectile.Heading, chunks, out var struck));
+        Assert.Equal(new Vector3(4f, 0f, 0f), struck);
+    }
+
+    [Fact]
+    public void AStuckJavelinQuiversAboutItsHeadingAndRingsDownToStill()
+    {
+        foreach (var heading in new[] { Vector3.UnitX, Vector3.Normalize(new Vector3(1f, -0.4f, 0.3f)), -Vector3.UnitY })
+        {
+            Assert.Equal(heading, ItemDrop.QuiverHeading(heading, 0f));
+            Assert.Equal(heading, ItemDrop.QuiverHeading(heading, PlayerConfig.ThrowStuckQuiverSeconds * 2f));
+
+            var moved = false;
+            for (var age = 0f; age < PlayerConfig.ThrowStuckQuiverSeconds; age += 0.01f)
+            {
+                var shown = ItemDrop.QuiverHeading(heading, age);
+                Assert.Equal(1f, shown.Length(), 3);
+                var degrees = MathF.Acos(Math.Clamp(Vector3.Dot(shown, heading), -1f, 1f)) * 180f / MathF.PI;
+                Assert.True(degrees <= PlayerConfig.ThrowStuckQuiverDegrees + 0.01f, $"swung {degrees} degrees at {age} s");
+                moved |= degrees > 0.5f;
+            }
+            Assert.True(moved, $"a javelin stuck along {heading} never quivered");
+        }
+    }
+
+    [Fact]
     public void AJavelinInTheTerrainIsTakenBackOnceItsDelayIsOver()
     {
         var (chunks, _, drops, drop) = ThrowIntoWall(pickupDelay: 0.5f);

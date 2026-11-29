@@ -78,11 +78,14 @@ internal sealed class ObjectPasses
             }
 
             // The shape is centered on its own origin, so it spins in place; a stuck one keeps the pose and size it
-            // flew with, and is lit from its tail, which is outside whatever it is stuck in
+            // flew with, quivers about its buried tip as it bites, and is lit from its tail, which is outside whatever
+            // it is stuck in
+            var shown = drop.IsStuck ? drop.ShownHeading : Vector3.Zero;
             var model = drop.IsStuck
                 ? Matrix4x4.CreateScale(ThrownProjectile.ScaleOf(drop.BlockId))
-                  * ThrownProjectile.AlignedRotation(drop.StuckHeading)
-                  * Matrix4x4.CreateTranslation(drop.Position)
+                  * ThrownProjectile.AlignedRotation(shown)
+                  * Matrix4x4.CreateTranslation(drop.Position
+                      + (drop.StuckHeading - shown) * ThrownProjectile.TipReach(drop.BlockId))
                 : Matrix4x4.CreateScale(drop.Scale)
                   * Matrix4x4.CreateRotationY(drop.Spin)
                   * Matrix4x4.CreateTranslation(drop.Position);

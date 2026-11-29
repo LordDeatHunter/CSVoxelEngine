@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Chunks;
+using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Particles;
 
@@ -12,6 +14,24 @@ namespace VoxelEngine.Particles;
 /// </summary>
 public static class TreeShudder
 {
+    /// <summary>
+    /// A blow on the tree wood at <paramref name="woodCell"/> (an axe hit, a javelin biting into the trunk) shakes some of
+    /// the canopy above and around it loose: <see cref="Gather"/> over <paramref name="chunks"/>' leaves with the
+    /// <c>ParticleConfig.TreeShudder*</c> box, burst into <paramref name="leaves"/>. <paramref name="cells"/> and
+    /// <paramref name="picked"/> are the caller's scratch lists, so a blow allocates nothing.
+    /// </summary>
+    public static void ShakeCanopy(Vector3 woodCell, ChunkManager chunks, LeafParticleSystem leaves, List<Vector3> cells,
+        List<(Vector3 Cell, ushort Id)> picked)
+    {
+        Gather(woodCell, (x, y, z) => TreeGenerator.IsLeaf(chunks.GetBlockGlobal(x, y, z)), cells,
+            ParticleConfig.TreeShudderCells, ParticleConfig.TreeShudderReachBlocks, ParticleConfig.TreeShudderHeightBlocks);
+        picked.Clear();
+        foreach (var cell in cells)
+            picked.Add((cell, chunks.GetBlockGlobal((int)cell.X, (int)cell.Y, (int)cell.Z)));
+        leaves.BurstCells(picked, ParticleConfig.TreeShudderCells * ParticleConfig.TreeShudderLeavesPerCell,
+            columns: chunks.ColumnSource);
+    }
+
     /// <summary>
     /// Fills <paramref name="into"/> (cleared first) with up to <paramref name="maxCells"/> leaf cells
     /// found within <paramref name="reach"/> blocks sideways of <paramref name="woodCell"/> and from its

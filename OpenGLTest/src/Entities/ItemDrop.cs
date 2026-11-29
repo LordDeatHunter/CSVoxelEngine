@@ -81,6 +81,26 @@ public class ItemDrop
     /// <summary>The unit direction a stuck drop's tip points (the flight's heading when it hit).</summary>
     public Vector3 StuckHeading { get; private set; }
 
+    /// <summary>
+    /// The way a stuck drop's tip shows pointing <paramref name="age"/> seconds after it stuck: its
+    /// <see cref="StuckHeading"/> swung about the buried tip by a ring-down
+    /// (<see cref="MathUtils.DampedWobble"/>, <see cref="PlayerConfig.ThrowStuckQuiverDegrees"/> at first, still after
+    /// <see cref="PlayerConfig.ThrowStuckQuiverSeconds"/>), in the vertical plane through the heading (a heading
+    /// straight down swings about x). Cosmetic: the drop itself never moves.
+    /// </summary>
+    public static Vector3 QuiverHeading(Vector3 heading, float age)
+    {
+        var swing = MathUtils.DampedWobble(age / PlayerConfig.ThrowStuckQuiverSeconds, PlayerConfig.ThrowStuckQuiverCycles);
+        if (swing == 0f) return heading;
+        var axis = Vector3.Cross(heading, Vector3.UnitY);
+        axis = axis.LengthSquared() < 1e-6f ? Vector3.UnitX : Vector3.Normalize(axis);
+        var angle = swing * PlayerConfig.ThrowStuckQuiverDegrees * (MathF.PI / 180f);
+        return Vector3.Normalize(Vector3.Transform(heading, Quaternion.CreateFromAxisAngle(axis, angle)));
+    }
+
+    /// <summary>Where this stuck drop's tip shows pointing now (<see cref="QuiverHeading"/> at its age).</summary>
+    public Vector3 ShownHeading => QuiverHeading(StuckHeading, _age);
+
     /// <summary>The mob a <see cref="DropStick.Body"/> drop rides; null for a client's mirror of one, which only stays put.</summary>
     public Mob? Host { get; private set; }
 

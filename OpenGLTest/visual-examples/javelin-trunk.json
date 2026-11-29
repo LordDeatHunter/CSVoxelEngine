@@ -1,0 +1,27 @@
+{
+  // A javelin biting into a tree trunk: run with VOXEL_SCRIPT=visual-examples/javelin-trunk.json VOXEL_TIME=147 from
+  // OpenGLTest/. Shots land in visual/javelin-trunk/. The grown oak of trees.json (base (-79, 14, -2), crown up to
+  // y 26): a creative flier three blocks west of the trunk throws one straight at it, then looks from the side, outside the crown. The
+  // javelin stands in the bark tip first and quivers about its buried tip as it bites ("bite_a", "bite_b", ringing
+  // down to still by "still"), and the canopy over the trunk shakes leaves loose ("bite_a" up to "leaves").
+  "steps": [
+    {"op": "creative"},
+    {"op": "fly"},
+    {"op": "teleport", "pos": [-81.5, 16.4, -1.5], "yaw": 0, "pitch": 0},
+    {"op": "wait", "seconds": 8},
+    {"op": "give", "block": "item/javelin", "count": 3},
+    {"op": "select", "slot": 1},
+    {"op": "wait", "seconds": 0.5},
+    {"op": "player", "action": "throw"},
+    {"op": "wait", "seconds": 0.35},
+    {"op": "select", "slot": 2},
+    {"op": "teleport", "pos": [-81.5, 16.4, 3.5], "yaw": -60, "pitch": 0},
+    {"op": "screenshot", "name": "bite_a", "hideHud": true},
+    {"op": "wait", "seconds": 0.08},
+    {"op": "screenshot", "name": "bite_b", "hideHud": true},
+    {"op": "wait", "seconds": 0.6},
+    {"op": "screenshot", "name": "still", "hideHud": true},
+    {"op": "look", "yaw": -80, "pitch": 35},
+    {"op": "screenshot", "name": "leaves", "hideHud": true}
+  ]
+}

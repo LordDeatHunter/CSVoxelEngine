@@ -120,6 +120,47 @@ public sealed class ThrownProjectile
     /// <summary>The unit direction it is flying (or was, when it stopped); +X for one with no speed.</summary>
     public Vector3 Heading => _velocity.LengthSquared() < 1e-8f ? Vector3.UnitX : Vector3.Normalize(_velocity);
 
+    /// <summary>
+    /// The solid cell a throw that stopped at <paramref name="position"/> (a <see cref="HalfExtent"/> short of what it
+    /// hit) flying along the unit <paramref name="heading"/> struck: a solid cell its box overlaps once nudged a little
+    /// further along one axis it moved along, the axis it moved fastest along first. False when there is none.
+    /// </summary>
+    public static bool TryStruckCell(Vector3 position, Vector3 heading, ChunkManager chunks, out Vector3 cell)
+    {
+        Span<int> axes = [0, 1, 2];
+        axes.Sort((a, b) => MathF.Abs(heading[b]).CompareTo(MathF.Abs(heading[a])));
+        foreach (var axis in axes)
+        {
+            if (MathF.Abs(heading[axis]) < 1e-4f) continue;
+            var probe = BoxSweep.OffsetAxis(position, axis, MathF.Sign(heading[axis]) * StruckNudge);
+            if (TrySolidUnder(probe, chunks, out cell)) return true;
+        }
+
+        cell = default;
+        return false;
+    }
+
+    // How far past where it stopped a throw's box is pushed to find what it touched
+    private const float StruckNudge = 0.05f;
+
+    // The first solid cell a box of HalfExtent centered at center overlaps
+    private static bool TrySolidUnder(Vector3 center, ChunkManager chunks, out Vector3 cell)
+    {
+        var min = center - new Vector3(HalfExtent);
+        var max = center + new Vector3(HalfExtent);
+        for (var x = MathUtils.FloorToInt(min.X); x <= MathUtils.FloorToInt(max.X); x++)
+        for (var y = MathUtils.FloorToInt(min.Y); y <= MathUtils.FloorToInt(max.Y); y++)
+        for (var z = MathUtils.FloorToInt(min.Z); z <= MathUtils.FloorToInt(max.Z); z++)
+        {
+            if (!BlockType.IsSolid(chunks.GetBlockGlobal(x, y, z))) continue;
+            cell = new Vector3(x, y, z);
+            return true;
+        }
+
+        cell = default;
+        return false;
+    }
+
     public float Spin => _age * 9f;
     /// <summary>The drawn size: a 3D item (<see cref="Item.HeldModel"/>) keeps the size it had in the hand, so it
     /// neither shrinks nor grows as it leaves it; a sprite or a block cube flies at its drop's size, unless its item

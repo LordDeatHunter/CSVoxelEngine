@@ -637,7 +637,7 @@ public class World
             Placer = new BlockPlacer(this, _chunkManager, _falling, _querns, _fluidManager, _leafDecay,
                 _lodManager, _debris, clientMode, serverMode);
             Throws = new ThrowAction(this, _chunkManager, _dropManager, _goblins, _hellMobs, _caveMobs, _skeletons, _kings,
-                _sandworms, _wildlife, _mobs, _projectiles, clientMode);
+                _sandworms, _wildlife, _mobs, _projectiles, clientMode, serverMode ? null : _leaves);
             DoorSwings = new DoorSwings(_chunkManager);
             Interactions = new BlockInteractions(this, _chunkManager, _dropManager, _campfires, _querns, _kilns,
                 _casting, _fluidManager, _leafDecay);

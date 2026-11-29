@@ -16,7 +16,6 @@ using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.WorkStations;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Trees;
 
 namespace VoxelEngine.Interaction;
@@ -802,17 +801,8 @@ internal sealed class LeftClickAction
             ? WoodDamage.BiteDepthPx(entry.Damage, _breakHardness) : 0;
 
     /// <summary>A hit on tree wood shakes some of the canopy above and around it loose.</summary>
-    private void ShudderCanopy(Vector3 woodCell)
-    {
-        TreeShudder.Gather(woodCell, (x, y, z) => TreeGenerator.IsLeaf(_chunkManager.GetBlockGlobal(x, y, z)),
-            _shudderCells, ParticleConfig.TreeShudderCells, ParticleConfig.TreeShudderReachBlocks,
-            ParticleConfig.TreeShudderHeightBlocks);
-        _shudderLeaves.Clear();
-        foreach (var cell in _shudderCells)
-            _shudderLeaves.Add((cell, _chunkManager.GetBlockGlobal((int)cell.X, (int)cell.Y, (int)cell.Z)));
-        _leaves.BurstCells(_shudderLeaves, ParticleConfig.TreeShudderCells * ParticleConfig.TreeShudderLeavesPerCell,
-            columns: _chunkManager.ColumnSource);
-    }
+    private void ShudderCanopy(Vector3 woodCell) =>
+        TreeShudder.ShakeCanopy(woodCell, _chunkManager, _leaves, _shudderCells, _shudderLeaves);
 
     private void StopBreaking()
     {

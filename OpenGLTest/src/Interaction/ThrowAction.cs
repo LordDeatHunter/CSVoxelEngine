@@ -5,6 +5,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
 using VoxelEngine.Networking;
+using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Caves;
@@ -32,6 +33,10 @@ internal sealed class ThrowAction
     private readonly List<Mob> _mobs;
     private readonly List<ThrownProjectile> _projectiles;
     private readonly bool _clientMode;
+    // The canopy a javelin biting into a trunk shakes (null on a headless server, which shows nothing)
+    private readonly LeafParticleSystem? _leaves;
+    private readonly List<Vector3> _shudderCells = [];
+    private readonly List<(Vector3 Cell, ushort Id)> _shudderLeaves = [];
 
     private bool IsPlaying => _world.IsPlaying;
     private Camera Camera => _world.Camera;
@@ -42,8 +47,9 @@ internal sealed class ThrowAction
     internal ThrowAction(World world, ChunkManager chunkManager, DropManager dropManager, GoblinManager? goblins,
         HellMobManager? hellMobs, CaveMobManager? caveMobs, SkeletonManager? skeletons, SkeletonKingManager? kings,
         SandwormManager? sandworms, WildlifeManager? wildlife, List<Mob> mobs, List<ThrownProjectile> projectiles,
-        bool clientMode)
+        bool clientMode, LeafParticleSystem? leaves)
     {
+        _leaves = leaves;
         _kings = kings;
         _sandworms = sandworms;
         _wildlife = wildlife;
@@ -350,6 +356,7 @@ internal sealed class ThrowAction
             }
 
             if (alive) continue;
+            ShudderStruckTrunk(projectile);
             if (!_clientMode)
             {
                 Land(projectile);
@@ -360,6 +367,16 @@ internal sealed class ThrowAction
     }
 
     private static bool Sticks(ThrownProjectile projectile) => ItemRegistry.TryGet(projectile.ItemId)?.ThrowSticks == true;
+
+    // A sticking throw that bit into tree wood shakes the canopy over it, as an axe hit does. Cosmetic: singleplayer and
+    // a client's copy of the server's throw (which lands where the server's does), never a headless server
+    private void ShudderStruckTrunk(ThrownProjectile projectile)
+    {
+        if (_leaves == null || !projectile.Landed || !Sticks(projectile)) return;
+        if (!ThrownProjectile.TryStruckCell(projectile.Position, projectile.Heading, _chunkManager, out var struck)) return;
+        if (!BlockType.IsTreeWood(_chunkManager.GetBlockGlobal((int)struck.X, (int)struck.Y, (int)struck.Z))) return;
+        TreeShudder.ShakeCanopy(struck, _chunkManager, _leaves, _shudderCells, _shudderLeaves);
+    }
 
     // A throw that came to rest: one that sticks stays in the terrain it hit, tip first; anything else (and a
     // sticking one that ran out of life in the air) becomes a loose drop

@@ -118,6 +118,11 @@ public static class PlayerConfig
     public const float ThrowMinCharge = 0.5f;
     public const float ThrowSpeed = 40f;
     public const float ThrowLifetimeSeconds = 5f;
+    // A throw that sticks (a javelin) quivers on its buried tip as it bites: this many swings over this long, the
+    // first this many degrees off its heading, ringing down to still (ItemDrop.ShownHeading).
+    public const float ThrowStuckQuiverSeconds = 0.7f;
+    public const float ThrowStuckQuiverCycles = 4.5f;
+    public const float ThrowStuckQuiverDegrees = 6f;
 
     // --- Bow shots (BowShot) ---
     // A released draw shoots the bow's ammo. Speed and damage climb from BowMinPower of the bow's own at the
