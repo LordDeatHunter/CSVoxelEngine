@@ -127,10 +127,6 @@ the other while still being faster together.
 - [ ] **`P-18` · Enchanting / item magic** — P3, L.
   Spell effects bound to gear; a crafting-station cousin of the magic system. Cross-links `P-29`,
   `P-48`.
-- [ ] **`P-43` · Forge & anvil (metal shaping)** — P1, S–M. **Milestone 1.**
-  The anvil and the smithing hammer shipped with the bloomery (a bloom hammered into wrought iron), and the anvil now
-  forges stacked wrought iron into the iron heads, armor and ring (`recipes/forge/`, a recipe list per metal). Left: steel
-  (carburizing wrought iron), the gate to the upper tiers (`P-7`).
 - [ ] **`P-44` · Alloys** — P2, M.
   Bronze from copper + tin (tin ore, the 3x3x3 alloy furnace, bronze tools) shipped (see `docs/agents/recipes-and-metalworks.md`
   "Recipes, cast molds and metalworks"); steel remains. Combines with `P-25`.

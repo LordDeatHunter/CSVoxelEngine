@@ -1,0 +1,6 @@
+{
+  // Quenched in water, the hot part hardens into the finished one.
+  "input": "item/hot_steel_spring",
+  "result": "item/steel_spring",
+  "count": 1
+}

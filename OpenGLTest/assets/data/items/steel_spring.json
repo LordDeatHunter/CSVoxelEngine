@@ -1,0 +1,6 @@
+{
+  // A quenched steel spring, the Arc B material that stores a wound-up turn (plans/TODO.md P-19). Placeholder sprite
+  // (tools/generate-steel-part-sprites.py, USER_TODO.md).
+  "name": "Steel Spring",
+  "texture": "assets/textures/items/steel_spring.png"
+}

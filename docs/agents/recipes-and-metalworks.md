@@ -153,7 +153,9 @@ progresses in the band and runs back under it, never losing a bloom. An empty ha
 (before the bake chamber's results and the metal list). Breaking the furnace drops what it held. Saved as
 `KilnData.Carburize` and sent at the end of each kiln record (protocol 78); the furnace's bars show the heat, the pair
 under way and the steel blooms waiting (`StationBars.Kiln`). The anvil forges a steel bloom (`recipes/forge/hot_steel_*`,
-iron's bloom counts, more hits) into a **hot** part: the three heads and the five armor pieces. No crafting recipe takes
+iron's bloom counts, more hits) into a **hot** part: the three heads and the five armor pieces, and the Arc B material,
+two `hot_steel_gear` from two blooms and two `hot_steel_spring` from one (plans/TODO.md P-43; the power and machines of
+`P-19`/`P-21` build on the quenched `steel_gear` and `steel_spring`). No crafting recipe takes
 a hot part; a right-click on water with one in hand quenches it into the finished part (`recipes/quench/<input>.json`,
 the quern's schema, `ContentRegistry.QuenchRecipes`, `QuenchInteraction`). The steel tools are hafted like iron's
 (power 3.5, under vulcanite's 4), the `steel` set is between iron and magmasteel per piece, and nothing in the chain is

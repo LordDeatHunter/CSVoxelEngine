@@ -1,0 +1,9 @@
+{
+  // Two steel gears, cut and hammered out of 2 steel blooms; they come off the anvil hot (recipes/quench).
+  "input": "item/steel_bloom",
+  "inputCount": 2,
+  "result": "item/hot_steel_gear",
+  "count": 2,
+  "hits": 6,
+  "byproduct": { "item": "item/slag", "count": 2 }
+}

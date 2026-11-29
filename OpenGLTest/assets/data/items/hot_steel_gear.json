@@ -1,0 +1,7 @@
+{
+  // A steel gear straight off the anvil, still glowing: right-click water with it to quench it into the finished part
+  // (recipes/quench/hot_steel_gear.json). No crafting recipe takes it. Placeholder sprite
+  // (tools/generate-steel-part-sprites.py, USER_TODO.md).
+  "name": "Hot Steel Gear",
+  "texture": "assets/textures/items/hot_steel_gear.png"
+}

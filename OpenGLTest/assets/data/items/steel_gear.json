@@ -1,0 +1,6 @@
+{
+  // A quenched steel gear, the Arc B material that turns a shaft or a machine (plans/TODO.md P-19). Placeholder sprite
+  // (tools/generate-steel-part-sprites.py, USER_TODO.md).
+  "name": "Steel Gear",
+  "texture": "assets/textures/items/steel_gear.png"
+}

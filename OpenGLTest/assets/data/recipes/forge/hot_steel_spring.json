@@ -1,0 +1,9 @@
+{
+  // Two steel springs, drawn out of 1 steel bloom and coiled; they come off the anvil hot (recipes/quench).
+  "input": "item/steel_bloom",
+  "inputCount": 1,
+  "result": "item/hot_steel_spring",
+  "count": 2,
+  "hits": 4,
+  "byproduct": { "item": "item/slag", "count": 1 }
+}
