@@ -229,7 +229,12 @@ public sealed class VisualScenario
                 Keys = ReadKeys(element, index),
             },
             "mine" => new VisualStep { Op = "mine", Seconds = ReadSeconds(element, index) },
-            "place" => new VisualStep { Op = "place" },
+            // On is the click's crouch here ("sneak", off by default)
+            "place" => new VisualStep
+            {
+                Op = "place",
+                On = element.TryGetProperty("sneak", out var sneak) && sneak.GetBoolean(),
+            },
             "lantern" => new VisualStep { Op = "lantern" },
             "bloom" => new VisualStep
             {

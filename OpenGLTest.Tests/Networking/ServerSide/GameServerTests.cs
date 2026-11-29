@@ -1419,6 +1419,29 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ACrouchedPlacementOnAChestPutsTheBlockOnTopForEveryClient()
+    {
+        using var client = Connect("Builder");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(client.Server!.Value.Spawn);
+        GrantAsSurvival(client, Dirt, 1);
+        // A crouched click with a block in hand raises a Place intent at the chest, not a Use that would open it
+        var chest = ContentRegistry.RequireBlock("wooden_chest").Id;
+        SetCell(arena.FloorAhead, chest, 0);
+        var above = arena.FloorAhead + Vector3.UnitY;
+
+        var seq = SendWorld(client, WorldIntent.Place(arena.Eye, arena.AimAtFloorAhead, arena.FloorAhead, Vector3.UnitY));
+        Assert.True(AwaitResult(client, seq), "the placement on the chest was refused");
+        Assert.Equal(Dirt, CellAt(above).Id);
+        Assert.Equal(chest, CellAt(arena.FloorAhead).Id);
+        var inbox = InboxOf(watcher);
+        var wait = Stopwatch.StartNew();
+        bool Seen() => inbox.Broadcast.Any(c => c.X == (int)above.X && c.Y == (int)above.Y && c.Z == (int)above.Z && c.Id == Dirt);
+        while (!Seen() && wait.Elapsed.TotalSeconds < 10) Tick(0.1);
+        Assert.True(Seen(), "the watcher never saw the block on the chest");
+    }
+
+    [Fact]
     public void APlacementSpendsExactlyOneAndFollowsThePlacementRules()
     {
         using var client = Connect("Builder");

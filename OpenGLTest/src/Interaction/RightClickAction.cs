@@ -68,7 +68,8 @@ internal sealed class RightClickAction
     /// block. A successful tool use morphs the instance in place, so every hotbar slot holding
     /// that bucket flips with it and scooping and pouring alternate on one button. Returns
     /// whether the click was claimed, so a plain throwable only starts charging when nothing
-    /// here owned it - a mudball aimed at a lit campfire cooks instead of being thrown.
+    /// here owned it - a mudball aimed at a lit campfire cooks instead of being thrown. A crouched
+    /// click with a block in hand skips every block interaction and places it.
     /// False unless the world is playing: nothing may edit an unloaded world.
     /// </summary>
     internal bool TryUseSelected(float maxDistance) => TryUseSelected(maxDistance, out _);
@@ -173,6 +174,11 @@ internal sealed class RightClickAction
 
         if (Lantern.TryUse(player, maxDistance, out outcome)) return true;
 
+        // A crouched click with a block in hand places it against whatever is aimed at and never works the block there,
+        // so a chest goes on top of a machine, a chest or a door
+        if (player.IsSneaking && player.Inventory.HeldItem is BlockItem)
+            return TryPlace(maxDistance, player, allowPlace, out outcome);
+
         // A stump takes a held log or gives its log back
         if (Stump.TryUse(player, maxDistance))
         {
@@ -276,13 +282,18 @@ internal sealed class RightClickAction
             return true;
         }
         if (item == null || item is BlockItem || item.UseAction == ItemUseAction.None)
-        {
-            if (!allowPlace || !Placer.TryPlaceSelectedBlock(maxDistance, player)) return false;
-            outcome = RightClickOutcome.Place;
-            return true;
-        }
+            return TryPlace(maxDistance, player, allowPlace, out outcome);
         if (!ItemUse.DispatchUse(item, maxDistance, player)) return false;
         outcome = RightClickOutcome.ItemUse;
+        return true;
+    }
+
+    // The chain's placement fallback: the selected block against the aimed face
+    private bool TryPlace(float maxDistance, PlayerContext player, bool allowPlace, out RightClickOutcome outcome)
+    {
+        outcome = RightClickOutcome.None;
+        if (!allowPlace || !Placer.TryPlaceSelectedBlock(maxDistance, player)) return false;
+        outcome = RightClickOutcome.Place;
         return true;
     }
 

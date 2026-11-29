@@ -85,10 +85,14 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 break;
 
             case "place":
+                // A crouched click holds sneak for the click alone; the next frame's movement sets it again
+                var wasSneaking = world.Camera.IsSneaking;
+                world.Camera.SetSneaking(step.On || wasSneaking);
                 FrameProfiler.Begin(ProfileSection.UsePlace);
                 world.RightClick.TryUseSelected(World.InteractionReach);
                 FrameProfiler.End(ProfileSection.UsePlace);
-                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} place/use");
+                world.Camera.SetSneaking(wasSneaking);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} place/use{(step.On ? " (crouched)" : "")}");
                 Advance();
                 break;
 

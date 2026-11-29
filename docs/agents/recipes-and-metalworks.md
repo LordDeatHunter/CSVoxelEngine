@@ -715,7 +715,11 @@ rather than being forgotten. Hovering a mold shows its progress as a bar per cel
 
 The right-click chain in `RightClickAction.TryUseSelected` runs `TryCookOrCollect` -> `TryQuernInteract` ->
 `TryKilnInteract` -> `TryCastInteract` -> `TryToggleOpenable` -> `TryOpenChest` -> `TryOpenSpellTable` -> `TryOpenWaystone` -> `TryUseAltar` (all on `BlockInteractions`) -> a held spell staff's cast (which never places) -> the item's own `use` action or block placement, and the
-first one that claims the click wins (`TryUseSelected(maxDistance, out RightClickOutcome)` hands back which). On a kiln: an empty hand lifts the crucible out into the hand, equipped exactly as a crucible lifted off the ground (and puts it
+first one that claims the click wins (`TryUseSelected(maxDistance, out RightClickOutcome)` hands back which). A crouched
+click with a block in hand (`PlayerContext.IsSneaking` and a `BlockItem`) skips every block interaction after the lantern's
+and places, so a chest goes on top of a machine, a chest or a door; a client raises a `Place` intent for it, which the
+server never routes through an interaction (`RightClickPriorityTests`, the crouched case in `GameServerTests`;
+`visual-examples/crouch-place.json`, `VOXEL_TIME=147`). On a kiln: an empty hand lifts the crucible out into the hand, equipped exactly as a crucible lifted off the ground (and puts it
 straight back when the tools pool is full), a crucible stands one in, a melt input charges it, fuel
 goes into the hearth, a **firestarter falls through** to its own `Item.OnUse` so it can strike and
 spend durability, and a **block in hand falls through** to placement against the structure — any

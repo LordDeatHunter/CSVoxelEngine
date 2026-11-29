@@ -63,6 +63,27 @@ public sealed class RightClickPriorityTests : IDisposable
         Assert.False(_world.World.RightClick.IsUseCharging);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ACrouchedClickWithABlockInHandPlacesOnAChestInsteadOfOpeningIt(bool sneaking)
+    {
+        var chest = ContentRegistry.RequireBlock("wooden_chest").Id;
+        _world.Load(4, _world.Top, 4);
+        Assert.True(_world.Place(chest, new Vector3(4, _world.Top, 4), Vector3.UnitY));
+        _world.Player.Inventory.Add(_world.Stone, 4);
+        Assert.True(_world.Player.Inventory.PickBlock(_world.Stone));
+        var chestTop = new Vector3(4.5f, _world.Top + 1.9f, 4.5f);
+        _world.Player.Aim(_world.Player.Context.Eye, Vector3.Normalize(chestTop - _world.Player.Context.Eye));
+        // Aim copies the player's sneaking flag from its last movement; this click is crouched or not
+        _world.Player.Context.RemoteSneaking = sneaking;
+
+        Assert.True(Click(out var outcome));
+        Assert.Equal(sneaking ? RightClickOutcome.Place : RightClickOutcome.Container, outcome);
+        Assert.Equal(sneaking, _world.IdAt(4, _world.Top + 2, 4) == _world.Stone);
+        Assert.Equal(chest, _world.IdAt(4, _world.Top + 1, 4));
+    }
+
     [Fact]
     public void WithNoBlockToClaimItTheBandageStartsCharging()
     {
