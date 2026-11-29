@@ -19,7 +19,10 @@ namespace VoxelEngine.WorldGen.Caves;
 /// dresses each cell from its own hash: a grass floor (glow moss now and then) over dirt, a pond, ferns, tall grass,
 /// bushes and glow ferns, vines from the roof, overgrown stone and glow moss on the rock round the shell, and jungle
 /// trees rooted one to a square of columns, each grown inside its own square of the cavern so it is a pure function
-/// of the site (the hell trees' way). The far LOD draws none.
+/// of the site (the hell trees' way). Each has a way in, a ramp winding down from the ground over it to its floor
+/// (<see cref="JungleGroveSite.InRamp"/>), and its share of the caves reports the jungle echo
+/// (<see cref="EchoAt"/>, <see cref="ExpandEcho"/>), so its fog, motes, mobs and chests are the jungle caves'. The far
+/// LOD draws none.
 /// </summary>
 public static class JungleGroves
 {
@@ -28,6 +31,7 @@ public static class JungleGroves
     private const ulong VineSalt = 0x6A03UL;
     private const ulong WallSalt = 0x6A04UL;
     private const int TreeSalt = 0x6A05;
+    private const int RampSalt = 0x6A06;
     private const string TreeSpeciesName = "jungle_tree";
 
     private static readonly GenerationalCache<(int X, int Z), JungleGroveSite?> Cache =
@@ -135,9 +139,89 @@ public static class JungleGroves
         var pondOut = SplitMix64.Unit(hash, 8) * JungleGroveConfig.PondOffsetShare;
         var pondRadius = JungleGroveConfig.MinPondRadius
                          + (int)(SplitMix64.Unit(hash, 9) * (JungleGroveConfig.MaxPondRadius - JungleGroveConfig.MinPondRadius + 1));
-        return new JungleGroveSite(cellX, cellZ, x, y, z, radiusX, radiusZ, radiusUp, floorY,
+        var site = new JungleGroveSite(cellX, cellZ, x, y, z, radiusX, radiusZ, radiusUp, floorY,
             x + (int)(MathF.Cos(pondAngle) * radiusX * pondOut), z + (int)(MathF.Sin(pondAngle) * radiusZ * pondOut),
             pondRadius, hash);
+        return WithRamp(site, SplitMix64.Hash(cellX, cellZ, WorldGenerationConfig.Seed ^ RampSalt));
+    }
+
+    // The grove with its way in: the ramp's axis a share of the smaller radius out at a hashed angle, kept off the pond,
+    // where it meets the cavern's floor under a dry column; the ramp starts on that column's top
+    private static JungleGroveSite WithRamp(JungleGroveSite site, ulong hash)
+    {
+        var angle = SplitMix64.Unit(hash, 0) * MathF.Tau;
+        var reach = Math.Min(site.RadiusX, site.RadiusZ) * JungleGroveConfig.RampOffsetShare;
+        var x = site.CenterX + (int)MathF.Round(MathF.Cos(angle) * reach);
+        var z = site.CenterZ + (int)MathF.Round(MathF.Sin(angle) * reach);
+        if (!site.Holds(x, site.FloorY + JungleGroveConfig.RampClearance, z) || site.InPond(x, z)) return site;
+        var top = RuinPlacement.HeightAt(x, z);
+        return TerrainGenerator.IsWaterColumn(x, z, top) ? site : site with { RampX = x, RampZ = z, RampTop = top + 1 };
+    }
+
+    /// <summary>Whether world cell (x, y, z) lies in a grove's share of the caves (<see cref="JungleGroveSite.InEcho"/>),
+    /// which <c>CaveBiomes.At</c> reports as the jungle echo; never outside Dynamic.</summary>
+    internal static bool EchoAt(int x, int y, int z)
+    {
+        if (!JungleGroveConfig.Enabled || WorldSeed.Profile != WorldGenProfile.Dynamic) return false;
+        const int reach = JungleGroveConfig.Reach;
+        const int shift = JungleGroveConfig.CellShift;
+        for (var cx = (x - reach) >> shift; cx <= (x + reach) >> shift; cx++)
+        for (var cz = (z - reach) >> shift; cz <= (z + reach) >> shift; cz++)
+            if (TryGetSite(cx, cz, out var site) && InEchoBox(site, x, y, z) && site.InEcho(x, y, z))
+                return true;
+        return false;
+    }
+
+    /// <summary>Marks every cell of the chunk at (x0, y0, z0) that <see cref="EchoAt"/> holds as the jungle echo in
+    /// <paramref name="map"/>, exactly as the point query reports it; true when any cell of the map is not plain.</summary>
+    internal static bool ExpandEcho(CaveBiomeMap map, int x0, int y0, int z0)
+    {
+        if (!JungleGroveConfig.Enabled || WorldSeed.Profile != WorldGenProfile.Dynamic)
+            return map.Present != 1 << (int)CaveBiome.Plain;
+        const int reach = JungleGroveConfig.Reach;
+        const int shift = JungleGroveConfig.CellShift;
+        var marked = false;
+        for (var cx = (x0 - reach) >> shift; cx <= (x0 + Chunk.SizeMask + reach) >> shift; cx++)
+        for (var cz = (z0 - reach) >> shift; cz <= (z0 + Chunk.SizeMask + reach) >> shift; cz++)
+        {
+            if (!TryGetSite(cx, cz, out var site)) continue;
+            for (var x = 0; x < Chunk.Size; x++)
+            for (var y = 0; y < Chunk.Size; y++)
+            for (var z = 0; z < Chunk.Size; z++)
+            {
+                if (!InEchoBox(site, x0 + x, y0 + y, z0 + z) || !site.InEcho(x0 + x, y0 + y, z0 + z)) continue;
+                map.Set(Chunk.Idx(x, y, z), CaveBiome.JungleEcho);
+                marked = true;
+            }
+        }
+        if (marked) map.Recount();
+        return map.Present != 1 << (int)CaveBiome.Plain;
+    }
+
+    // A cheap box round the grove's echo region, so a far cell never pays for the warped shell
+    private static bool InEchoBox(JungleGroveSite site, int x, int y, int z)
+    {
+        const float grow = 1f + JungleGroveConfig.WarpAmplitude + JungleGroveConfig.WallShare;
+        return y >= site.FloorY - 2 && y <= site.CenterY + site.RadiusUp * grow + 1
+               && MathF.Abs(x - site.CenterX) <= site.RadiusX * grow + 1 && MathF.Abs(z - site.CenterZ) <= site.RadiusZ * grow + 1;
+    }
+
+    /// <summary>Whether a grove's ramp comes within <paramref name="radius"/> blocks of column (x, z): a surface tree
+    /// keeps its trunk off one. False outside Dynamic.</summary>
+    internal static bool RampIntersectsDisc(int x, int z, int radius)
+    {
+        if (!JungleGroveConfig.Enabled || WorldSeed.Profile != WorldGenProfile.Dynamic) return false;
+        const int reach = JungleGroveConfig.Reach;
+        const int shift = JungleGroveConfig.CellShift;
+        var span = radius + JungleGroveConfig.RampRadius + JungleGroveConfig.RampHalfWidth;
+        for (var cx = (x - reach) >> shift; cx <= (x + reach) >> shift; cx++)
+        for (var cz = (z - reach) >> shift; cz <= (z + reach) >> shift; cz++)
+        {
+            if (!TryGetSite(cx, cz, out var site) || !site.HasRamp) continue;
+            float dx = x - site.RampX, dz = z - site.RampZ;
+            if (dx * dx + dz * dz < span * span) return true;
+        }
+        return false;
     }
 
     /// <summary>Digs and dresses this chunk's share of every grove that reaches it.</summary>
@@ -149,8 +233,30 @@ public static class JungleGroves
         for (var cz = (worldZ0 - reach) >> shift; cz <= (worldZ0 + Chunk.Size - 1 + reach) >> shift; cz++)
         {
             if (!TryGetSite(cx, cz, out var site)) continue;
-            if (!Dig(blocks, site, worldX0, worldY0, worldZ0)) continue;
-            StampTrees(blocks, ref state, site, worldX0, worldY0, worldZ0);
+            if (Dig(blocks, site, worldX0, worldY0, worldZ0)) StampTrees(blocks, ref state, site, worldX0, worldY0, worldZ0);
+            DigRamp(blocks, site, worldX0, worldY0, worldZ0);
+        }
+    }
+
+    // Clears the ramp's tube in the chunk, from the ground down to the cavern, after the dressing (which would close the
+    // roof where the tube cuts it); the cavern's own cells keep their dressing
+    private static void DigRamp(ushort[] blocks, JungleGroveSite site, int worldX0, int worldY0, int worldZ0)
+    {
+        if (!site.HasRamp) return;
+        var span = (int)MathF.Ceiling(JungleGroveConfig.RampRadius + JungleGroveConfig.RampHalfWidth);
+        var xMin = Math.Max(worldX0, site.RampX - span);
+        var xMax = Math.Min(worldX0 + Chunk.Size - 1, site.RampX + span);
+        var zMin = Math.Max(worldZ0, site.RampZ - span);
+        var zMax = Math.Min(worldZ0 + Chunk.Size - 1, site.RampZ + span);
+        var yMin = Math.Max(worldY0, site.FloorY);
+        var yMax = Math.Min(worldY0 + Chunk.Size - 1, site.RampTop + JungleGroveConfig.RampClearance - 1);
+        for (var x = xMin; x <= xMax; x++)
+        for (var z = zMin; z <= zMax; z++)
+        for (var y = yMin; y <= yMax; y++)
+        {
+            if (!site.InRamp(x, y, z) || site.Holds(x, y, z)) continue;
+            var index = Chunk.Idx(x - worldX0, y - worldY0, z - worldZ0);
+            if (blocks[index] != BlockType.Air) blocks[index] = BlockType.Air;
         }
     }
 
@@ -197,7 +303,8 @@ public static class JungleGroves
         if (open && y >= site.FloorY && y <= roof)
         {
             if (y == site.FloorY) return site.InPond(x, z) ? BlockType.Air : PlantAt(x, y, z);
-            return y > site.FloorY + 2 && roof - y < VineLength(x, roof, z) ? Vine : BlockType.Air;
+            // No vine hangs where the ramp opens the roof over it
+            return y > site.FloorY + 2 && roof - y < VineLength(x, roof, z) && !site.InRamp(x, roof + 1, z) ? Vine : BlockType.Air;
         }
 
         if (open && y == site.FloorY - 1)

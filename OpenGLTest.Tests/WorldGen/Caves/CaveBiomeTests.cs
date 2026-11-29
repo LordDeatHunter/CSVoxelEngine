@@ -275,8 +275,8 @@ public sealed class CaveBiomeTests
             }
 
             // The jungle's tubes: only under a jungle column (no volume carries them), between the cover and the
-            // tube floor
-            if (cave == CaveBiome.JungleEcho)
+            // tube floor, unless the cell lies in a jungle grove, whose share of the caves is the jungle echo too
+            if (cave == CaveBiome.JungleEcho && !JungleGroves.EchoAt(x, y, z))
             {
                 Assert.Equal(Biome.Jungle, surface);
                 Assert.InRange(height - y, WorldGenerationConfig.CaveEchoCoverBlocks, WorldGenerationConfig.JungleTubeMaxDepth);

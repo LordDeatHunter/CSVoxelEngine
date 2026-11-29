@@ -17,10 +17,6 @@ Nothing.
 - [ ] **`CL-7` Outpost follow-ups** - P2, M. Worm cracks from the hall into the caves around (a hall in solid rock is
   reached only through its galleries); more hut templates; a loopback `GameServerTests` case that a client sees an outpost's
   lanterns lit. **Hook:** `OutpostSites.Build`, `SpiderDenSites.BuildCracks`, `structures/outpost_*.json`.
-- [ ] **`CL-9` Grove follow-ups** - P2, M. Report a grove's cells as `CaveBiome.JungleEcho` (fog, motes, mobs, chest tier; needs
-  `CaveBiomes.At`/`Fill` and the jungle tube carve to agree, as `CaveEchoVolumes` does for the frozen and desert echoes), and a
-  way in: a worm tunnel or a jungle shaft down to it (today a grove is met only where a cave happens to cut its wall).
-  **Hook:** `JungleGroves.Build`, `CaveEchoVolumes`, `JungleShafts`.
 
 ## Reference
 - An outpost's bridge plan costs about 0.14 s a site (it generates the chunks its galleries cross through the probe), measured

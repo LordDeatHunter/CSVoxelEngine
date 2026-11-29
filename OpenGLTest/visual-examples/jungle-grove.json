@@ -2,7 +2,9 @@
   // A jungle grove (JungleGroves): the forested cavern deep under the jungle, first by its own glow (glow moss and
   // glow ferns), then with a torch in hand. Run from OpenGLTest/ with VOXEL_TIME=147
   // VOXEL_SCRIPT=visual-examples/jungle-grove.json (seed 1337). The grove is the one JungleGroveTests prints
-  // (/locate grove from the jungle at 4004, 811): center (3999, -70, 832), its floor row at y -75.
+  // (/locate grove from the jungle at 4004, 811): center (3999, -70, 832), its floor row at y -75. Its way in is a ramp
+  // winding down round the axis (3983, 826) from the ground at y 28 (its mouth hides under the jungle's canopy):
+  // "ramp_tube" looks down the tube from its first turn, the overgrown pillar it winds round on the right.
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
@@ -26,6 +28,9 @@
     { "op": "screenshot", "name": "torch_c", "hideHud": true },
     { "op": "look", "yaw": 300, "pitch": 15 },
     { "op": "wait", "seconds": 0.5 },
-    { "op": "screenshot", "name": "torch_roof", "hideHud": true }
+    { "op": "screenshot", "name": "torch_roof", "hideHud": true },
+    { "op": "teleport", "pos": [3983.5, 21.6, 820.5], "yaw": 180, "pitch": -20 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "screenshot", "name": "ramp_tube", "hideHud": true }
   ]
 }

@@ -13,7 +13,8 @@ namespace VoxelEngine.Tests.WorldGen.Caves;
 /// The jungle groves' rules over a generated site (Dynamic, the profile that digs them): a grove lies under jungle,
 /// below the tube caves and over the barrier; its floor is whole (grass, glow moss or the pond over something solid),
 /// its open run is clear two cells up, every vine hangs from the roof or a vine, its trees stand inside the cavern,
-/// and a Legacy world digs none.
+/// its share of the caves reports the jungle echo alike from the point query and the chunk map, a walkable ramp leads
+/// down to it from the ground, and a Legacy world digs none.
 /// </summary>
 [Collection("Worldgen seed")]
 public sealed class JungleGroveTests : IDisposable
@@ -106,6 +107,101 @@ public sealed class JungleGroveTests : IDisposable
 
         _output.WriteLine($"{floors} floor columns, {pond} pond cells, {vines} vine cells, {logs} logs");
         Assert.True(floors > 500 && pond > 0 && vines > 0 && logs > 0, "a grove has a floor, a pond, vines and trees");
+    }
+
+    [Fact]
+    public void AGrovesCavesAreTheJungleEchoAlikeFromThePointQueryAndTheChunkMap()
+    {
+        var site = Nearest();
+        var center = ColumnCache.Get(site.CenterX >> Chunk.SizeShift, site.CenterZ >> Chunk.SizeShift);
+        var ci = ((site.CenterX & Chunk.SizeMask) << Chunk.SizeShift) | (site.CenterZ & Chunk.SizeMask);
+        Assert.Equal(CaveBiome.JungleEcho, CaveBiomes.At(site.CenterX, site.FloorY + 2, site.CenterZ, center.Biomes[ci], center.Heights[ci]));
+
+        // The chunks across the shell's edge along x, where the grove's cells meet the caves round it
+        var map = new CaveBiomeMap();
+        var edgeX = site.CenterX + (int)site.RadiusX;
+        int inside = 0, outside = 0;
+        for (var cx = (edgeX >> Chunk.SizeShift) - 1; cx <= (edgeX >> Chunk.SizeShift) + 1; cx++)
+        for (var cy = (site.FloorY >> Chunk.SizeShift) - 1; cy <= (site.FloorY >> Chunk.SizeShift) + 1; cy++)
+        {
+            var cz = site.CenterZ >> Chunk.SizeShift;
+            var column = ColumnCache.Get(cx, cz);
+            int x0 = cx * Chunk.Size, y0 = cy * Chunk.Size, z0 = cz * Chunk.Size;
+            var any = CaveBiomes.Fill(map, column, x0, y0, z0);
+            for (var x = 0; x < Chunk.Size; x++)
+            for (var y = 0; y < Chunk.Size; y++)
+            for (var z = 0; z < Chunk.Size; z++)
+            {
+                var i = (x << Chunk.SizeShift) | z;
+                var expected = CaveBiomes.At(x0 + x, y0 + y, z0 + z, column.Biomes[i], column.Heights[i]);
+                var actual = any ? (CaveBiome)map.Cells[Chunk.Idx(x, y, z)] : CaveBiome.Plain;
+                if (actual != expected)
+                    Assert.Fail($"the map and the point query disagree at ({x0 + x}, {y0 + y}, {z0 + z}): {actual} vs {expected}");
+                if (site.InEcho(x0 + x, y0 + y, z0 + z)) inside++;
+                else outside++;
+            }
+        }
+        Assert.True(inside > 0 && outside > 0, "the sample never crossed the grove's edge");
+    }
+
+    [Fact]
+    public void ARampLeadsFromTheGroundDownToTheGrovesFloorThroughOpenCells()
+    {
+        var site = Nearest();
+        Assert.True(site.HasRamp, "the grove has no way in");
+        Assert.True(site.RampTop > site.CenterY + site.RadiusUp, "the ramp does not start over the cavern");
+
+        var chunks = new Dictionary<(int, int, int), ushort[]>();
+        ushort At(int x, int y, int z)
+        {
+            var key = (x >> Chunk.SizeShift, y >> Chunk.SizeShift, z >> Chunk.SizeShift);
+            if (!chunks.TryGetValue(key, out var blocks))
+            {
+                var chunk = new Chunk(null!, new Vector3(key.Item1, key.Item2, key.Item3), generateBlockData: false);
+                ChunkTerrainFill.GenerateBlockData(chunk);
+                chunks[key] = blocks = chunk.Storage.ToDense();
+            }
+            return blocks[Chunk.Idx(x & Chunk.SizeMask, y & Chunk.SizeMask, z & Chunk.SizeMask)];
+        }
+
+        // Walk the open cells of the tube (and the cavern it opens into) from its top: a body can reach the floor
+        var span = (int)MathF.Ceiling(JungleGroveConfig.RampRadius + JungleGroveConfig.RampHalfWidth);
+        bool Walkable(int x, int y, int z) =>
+            (site.InRamp(x, y, z) || site.Holds(x, y, z)) && !BlockType.IsSolid(At(x, y, z));
+        var start = (X: 0, Y: 0, Z: 0);
+        var found = false;
+        for (var x = site.RampX - span; x <= site.RampX + span && !found; x++)
+        for (var z = site.RampZ - span; z <= site.RampZ + span && !found; z++)
+            if (site.InRamp(x, site.RampTop - 1, z) && Walkable(x, site.RampTop - 1, z))
+            {
+                start = (x, site.RampTop - 1, z);
+                found = true;
+            }
+        Assert.True(found, "the ramp's top is closed");
+
+        var seen = new HashSet<(int, int, int)> { start };
+        var queue = new Queue<(int X, int Y, int Z)>();
+        queue.Enqueue(start);
+        var reached = false;
+        while (queue.Count > 0 && !reached)
+        {
+            var (x, y, z) = queue.Dequeue();
+            if (y == site.FloorY && site.Holds(x, y, z)) reached = true;
+            foreach (var (dx, dy, dz) in new[] { (1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, 1, 0), (0, -1, 0) })
+            {
+                var next = (x + dx, y + dy, z + dz);
+                if (Math.Abs(next.Item1 - site.RampX) > span || Math.Abs(next.Item3 - site.RampZ) > span) continue;
+                if (!seen.Contains(next) && Walkable(next.Item1, next.Item2, next.Item3))
+                {
+                    seen.Add(next);
+                    queue.Enqueue(next);
+                }
+            }
+        }
+        var lowest = int.MaxValue;
+        foreach (var (_, y, _) in seen) lowest = Math.Min(lowest, y);
+        _output.WriteLine($"ramp axis ({site.RampX}, {site.RampZ}) top {site.RampTop}, floor {site.FloorY}, walked {seen.Count} cells down to y {lowest}");
+        Assert.True(reached, "the ramp never opens onto the grove's floor");
     }
 
     [Fact]

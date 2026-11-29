@@ -62,6 +62,16 @@ public static class JungleGroveConfig
     public const int TreeCell = 12;
     public const float TreeChance = 0.7f;
 
+    /// <summary>The way in: a ramp winding down round a vertical axis from the ground over the grove to its floor, the
+    /// axis this share of the smaller radius out from the center at a hashed angle. Its floor circles the axis this far
+    /// out and sinks this many blocks a turn (a walkable slope), the tube this wide either side of that circle and this
+    /// many cells high. A grove whose axis column is water, or whose axis misses the cavern's floor, has none.</summary>
+    public const float RampOffsetShare = 0.45f;
+    public const float RampRadius = 5.5f;
+    public const int RampPitch = 9;
+    public const float RampHalfWidth = 1.8f;
+    public const int RampClearance = 3;
+
     /// <summary>How far from its center a grove can write, blocks.</summary>
     public const int Reach = (int)(MaxRadius * (1f + WarpAmplitude + WallShare)) + 2;
 

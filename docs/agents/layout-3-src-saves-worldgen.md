@@ -532,8 +532,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         WarpedOval.cs          # a carved cavern's shell distance (a den, an outpost's hall): an oval warped by the
                                #   value lattice
         JungleGroves.cs        # the forested caverns deep under the jungle (Dynamic only): sites, the one CellAt rule
-                               #   (floor, pond, plants, vines, overgrown walls), trees per square of columns
-        JungleGroveSite.cs     # one grove: its cell, center, radii, floor row, pond and hash; Holds, InPond
+                               #   (floor, pond, plants, vines, overgrown walls), trees per square of columns, the
+                               #   ramp down to it, its jungle-echo share of the caves (EchoAt, ExpandEcho)
+        JungleGroveSite.cs     # one grove: its cell, center, radii, floor row, pond, hash and ramp; Holds, InPond, InEcho, InRamp
         CaveShape.cs           # the sub-biomes' cave shape: cheese, tunnel and cavern boosts, the worm radius factor
         EyeCaveBiomeProbe.cs   # the cave biome at one player's eye over an IWorldSource, memoized per cell (CB-3;
                                #   singleplayer and the server only)

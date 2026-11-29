@@ -137,7 +137,8 @@ public static class CaveBiomes
             Blend(EchoDriftNoise, bx, by, bz, fx, fy, fz),
             Blend(DeepDriftNoise, bx, by, bz, fx, fy, fz),
             Blend(SelectorNoise, bx, by, bz, fx, fy, fz));
-        return CaveEchoVolumes.At(x, y, z, surfaceHeight, original);
+        // A jungle grove's share of the caves is the jungle echo, whatever lies round it
+        return JungleGroves.EchoAt(x, y, z) ? CaveBiome.JungleEcho : CaveEchoVolumes.At(x, y, z, surfaceHeight, original);
     }
 
     /// <summary>
@@ -453,7 +454,8 @@ public static class CaveBiomes
             }
         }
 
-        return CaveEchoVolumes.Expand(map, column, worldX0, worldY0, worldZ0);
+        CaveEchoVolumes.Expand(map, column, worldX0, worldY0, worldZ0);
+        return JungleGroves.ExpandEcho(map, worldX0, worldY0, worldZ0);
     }
 
     /// <summary>

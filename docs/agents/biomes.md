@@ -769,8 +769,18 @@ dirt bank beside it) over dirt; the roof over an open column is closed with over
 every vine is held; plain stone within `WallShare` of the shell is `overgrown_stone` with `glow_moss` at `WallGlowRate`.
 The glow moss and glow ferns light it. **Trees** are the hell trees' way: one `jungle_tree` per `TreeCell` square of columns
 (`TreeChance`), rooted on the floor and grown by `TreeGrower` inside its own square of the cavern (`ITreeSpace`), cached per
-square, so a tree is a pure function of the site and never leaves the cavern. A grove is not a `CaveBiome` (no fog, mobs or
-chest tier of its own yet); an outpost keeps clear of one. `/locate grove` (`StructureLocator.TryFindGrove`).
+square, so a tree is a pure function of the site and never leaves the cavern. A grove's share of the caves (the cavern and
+the overgrown rock round its shell from two rows under its floor, `JungleGroveSite.InEcho`) reports `CaveBiome.JungleEcho`
+whatever lies round it, so its fog, motes, mobs and chest tier are the jungle caves': `CaveBiomes.At` asks
+`JungleGroves.EchoAt` and `Fill` ends in `JungleGroves.ExpandEcho`, one rule, so the map and the point query agree (and
+the noise caves carve only tubes there). Its **way in** is a ramp (`JungleGroveSite.InRamp`): round a vertical axis
+`RampOffsetShare` of the smaller radius out from the center at a hashed angle, its floor circles `RampRadius` out and sinks
+`RampPitch` a turn (a walkable slope) from the axis column's top down to the grove's floor, a tube `RampHalfWidth` either
+side and `RampClearance` cells high, carved after the dressing (outside the cavern's own cells; no vine hangs where it opens
+the roof). A grove whose axis column is water or misses its floor has none, and surface trees keep their trunks off a ramp
+(`JungleGroves.RampIntersectsDisc`). An outpost keeps clear of a grove. `/locate grove` (`StructureLocator.TryFindGrove`).
+`JungleGroveTests` (the echo's map against the point query across the shell, a walk down the ramp to the floor);
+`visual-examples/jungle-grove.json`.
 `JungleGroveTests`; `visual-examples/jungle-grove.json` (`VOXEL_TIME=147`, the grove under the jungle at 4004, 811).
 
 Cave scenery requires solid support: neither glow mushrooms nor stalagmites stand on cave water or lava, and stalactites need solid ceilings. A drip meeting a fluid stops without adding a floating stalagmite. This keeps the new prefilled pond surfaces clear.
