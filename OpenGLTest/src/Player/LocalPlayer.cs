@@ -281,6 +281,19 @@ internal sealed class LocalPlayer
     /// Once a frame before the camera moves: holds the player over a destination still loading, and lands it once
     /// it is in (<see cref="PlayerArrival"/>). The spawn counts as settled on the frame the spawn's arrival lands.
     /// </summary>
+    private float _stationScanClock;
+
+    /// <summary>Rescans the crafting stations round the local player's eye every
+    /// <see cref="PlayerConfig.CraftingStationScanSeconds"/>, so the Craft tab offers a station's recipes beside one
+    /// (<see cref="CraftingStations"/>).</summary>
+    internal void UpdateCraftingStations(float deltaTime, ChunkManager chunkManager)
+    {
+        _stationScanClock -= deltaTime;
+        if (_stationScanClock > 0f) return;
+        _stationScanClock = PlayerConfig.CraftingStationScanSeconds;
+        CraftingStations.Refresh(Inventory.NearStations, chunkManager, Camera.Position);
+    }
+
     internal void UpdateArrival(ChunkManager chunkManager, double deltaTime)
     {
         Arrival.Update(chunkManager, deltaTime);

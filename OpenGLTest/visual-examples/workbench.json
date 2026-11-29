@@ -1,0 +1,23 @@
+{
+  // The workbench (plans/TODO.md P-2), a table two cells wide: run with VOXEL_SCRIPT=visual-examples/workbench.json
+  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/workbench/. On the grass of stone-furnace.json (ground 13) a
+  // flier looking north sets one down on the floor ahead: its side half goes to the right (east), "placed" from where it
+  // stood and "side" from the south-east, the two halves meeting under one plank top.
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [148.5, 15.4, 279.5], "yaw": -90, "pitch": -40 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "give", "block": "workbench", "count": 1 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "place" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "select", "slot": 9 },
+    { "op": "teleport", "pos": [148.5, 15.2, 280.2], "yaw": -90, "pitch": -28 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "placed", "hideHud": true },
+    { "op": "teleport", "pos": [151.8, 15.4, 280.8], "yaw": -130, "pitch": -25 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "side", "hideHud": true }
+  ]
+}

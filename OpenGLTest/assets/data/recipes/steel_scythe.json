@@ -1,5 +1,6 @@
 {
   "result": "item/steel_scythe",
+  "station": "block/workbench",
   "count": 1,
   "ingredients": [
     { "item": "item/steel_scythe_head", "count": 1 },

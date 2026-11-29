@@ -6,8 +6,9 @@ namespace VoxelEngine.Content.Recipes;
 public sealed class CraftingRecipe
 {
     public CraftingRecipe(string name, ushort resultId, int resultCount, Ingredient[] ingredients,
-        string? toolTag = null, ushort[]? toolIds = null)
+        string? toolTag = null, ushort[]? toolIds = null, ushort stationId = 0)
     {
+        StationId = stationId;
         Name = name;
         ResultId = resultId;
         ResultCount = resultCount;
@@ -37,6 +38,12 @@ public sealed class CraftingRecipe
 
     /// <summary>Whether the craft needs a tool from <see cref="ToolTag"/>.</summary>
     public bool NeedsTool => ToolTag != null;
+
+    /// <summary>The block the crafter must stand near (a workbench), or 0 for a craft made anywhere by hand.</summary>
+    public ushort StationId { get; }
+
+    /// <summary>Whether the craft needs a station near the crafter (<see cref="StationId"/>).</summary>
+    public bool NeedsStation => StationId != 0;
 
     /// <summary>
     /// One consumed ingredient: either a single id (<see cref="IsTag"/> false) or a named tag

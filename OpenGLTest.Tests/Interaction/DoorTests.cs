@@ -60,13 +60,13 @@ public sealed class DoorTests : IDisposable
             Assert.Equal(lower.Id, TallBlock.LowerOf(upper.Id));
             Assert.Equal(lower.Id, TallBlock.LowerOf(lower.Id));
 
-            Assert.True(TallBlock.TryGetPartner(lower.Id, cell, out var above, out var aboveId));
+            Assert.True(TallBlock.TryGetPartner(lower.Id, 0, cell, out var above, out var aboveId));
             Assert.Equal((cell + Vector3.UnitY, upper.Id), (above, aboveId));
-            Assert.True(TallBlock.TryGetPartner(upper.Id, above, out var below, out var belowId));
+            Assert.True(TallBlock.TryGetPartner(upper.Id, 0, above, out var below, out var belowId));
             Assert.Equal((cell, lower.Id), (below, belowId));
         }
 
-        Assert.False(TallBlock.TryGetPartner(ContentRegistry.RequireBlock("stone").Id, cell, out _, out _));
+        Assert.False(TallBlock.TryGetPartner(ContentRegistry.RequireBlock("stone").Id, 0, cell, out _, out _));
     }
 
     private (int X, int Y, int Z) PlaceDoor(ushort door, int x, int z, int facing)

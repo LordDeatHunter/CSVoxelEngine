@@ -1,5 +1,6 @@
 {
   "result": "block/iron_chest",
+  "station": "block/workbench",
   "count": 1,
   "ingredients": [
     {

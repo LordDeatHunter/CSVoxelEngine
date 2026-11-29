@@ -171,6 +171,7 @@ public sealed class CraftingSession
     public bool IsReady(Inventory inventory)
     {
         if (Recipe == null || Batch < 1) return false;
+        if (!InventoryCrafting.HasStation(inventory, Recipe)) return false;
         if (Recipe.NeedsTool && InventoryCrafting.ToolFor(inventory, Recipe, Batch) == 0) return false;
         for (var i = 0; i < Recipe.Ingredients.Length; i++)
         {

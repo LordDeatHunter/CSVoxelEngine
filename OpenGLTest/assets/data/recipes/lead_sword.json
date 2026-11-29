@@ -1,5 +1,6 @@
 {
   "result": "item/lead_sword",
+  "station": "block/workbench",
   "count": 1,
   "ingredients": [
     { "item": "item/lead_sword_head", "count": 1 },

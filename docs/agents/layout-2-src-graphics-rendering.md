@@ -76,8 +76,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       SwordSwings.cs           # GL-free per-swing rules: the chain's successor, power, targets, cone vs
                                #   hemisphere, shove and hit-stop weight
       WholeBlock.cs            # GL-free: the object a world cell belongs to (multiblock anchor, a two-cell block's lower half), for whatever names the block under the crosshair
-      TallBlock.cs             # GL-free two-cell block rules (a door, a waystone): each half's partner cell
-                               #   and block, and the lower half every half drops and picks as
+      TallBlock.cs             # GL-free two-cell block rules (a door, a waystone; a wide workbench, SideOffset): each
+                               #   half's partner cell and block, and the lower (main) half every half drops and picks as
+      CraftingStations.cs      # GL-free: the crafting stations (a workbench) within reach of an eye, for Inventory.NearStations
       ThrowAction.cs           # World component: Q drops, the throw charge and release, a bow's shot (ShootFor),
                                #   the projectiles in flight
       BowShot.cs               # GL-free bow shot rules: drawing needs ammo, the least release, speed and damage by

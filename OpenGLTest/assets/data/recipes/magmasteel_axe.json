@@ -1,5 +1,6 @@
 {
   "result": "item/magmasteel_axe",
+  "station": "block/workbench",
   "count": 1,
   "ingredients": [
     { "item": "item/magmasteel_axe_head", "count": 1 },

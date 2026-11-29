@@ -19,6 +19,7 @@ internal sealed class BlockLinkResolver
     private readonly List<(ushort Id, string? Part, string? Source, string Path)> _multiblock = [];
     private readonly List<(ushort Id, string Wall, string Path)> _wall = [];
     private readonly List<(ushort Id, string Upper, string Path)> _upper = [];
+    private readonly List<(ushort Id, string Side, string Path)> _side = [];
     private readonly List<(ushort Id, string Target, string Path)> _pick = [];
     private readonly List<(ushort Id, string Stump, string Path)> _stump = [];
     private readonly List<(ushort Id, string Holder, string Path)> _support = [];
@@ -43,6 +44,8 @@ internal sealed class BlockLinkResolver
             _wall.Add((id, definition.WallBlock, path));
         if (definition.UpperHalf != null)
             _upper.Add((id, definition.UpperHalf, path));
+        if (definition.SideHalf != null)
+            _side.Add((id, definition.SideHalf, path));
         if (definition.Wood?.Stump != null)
             _stump.Add((id, definition.Wood.Stump, path));
         if (definition.PickAs != null)
@@ -136,6 +139,15 @@ internal sealed class BlockLinkResolver
             types[pendingId].UpperHalfId = upperId;
             types[upperId].LowerHalfId = pendingId;
             types[upperId].ItemBlockId = pendingId;
+        }
+
+        // And a wide block's side half the same way
+        foreach (var (pendingId, side, pendingPath) in _side)
+        {
+            var sideId = ResolveSideHalf(side, pendingPath, pendingId);
+            types[pendingId].SideHalfId = sideId;
+            types[sideId].SideMainId = pendingId;
+            types[sideId].ItemBlockId = pendingId;
         }
 
         // A log names the stump its trunk leaves; the stump files load after (or before) it
@@ -331,6 +343,31 @@ internal sealed class BlockLinkResolver
     /// the upper half may never be held; each half belongs to one pair; and neither may topple, pop
     /// or flow away from the other.
     /// </summary>
+    private static ushort ResolveSideHalf(string name, string path, ushort ownerId)
+    {
+        if (!ContentFiles.TryResolve(name, out var id) || id == BlockType.Air || ItemRegistry.IsItem(id))
+            throw new InvalidOperationException($"Block '{path}' names '{name}' in sideHalf, which is not a registered block.");
+        if (id == ownerId)
+            throw new InvalidOperationException($"Block '{path}' names itself in sideHalf.");
+        var main = BlockType.ById[ownerId]!;
+        var side = BlockType.ById[id]!;
+        if (side.HasItem)
+            throw new InvalidOperationException(
+                $"Block '{path}' names '{name}' in sideHalf; the side half must set hasItem: false (only the main half may be held).");
+        if (side.SideHalfId != 0 || side.SideMainId != 0 || side.ItemBlockId != 0 || main.SideMainId != 0
+            || main.UpperHalfId != 0 || side.UpperHalfId != 0)
+            throw new InvalidOperationException(
+                $"Block '{path}' names '{name}' in sideHalf, but one of the two already belongs to another pair; a half belongs to one pair.");
+        if (!main.HasHorizontalFacing || !side.HasHorizontalFacing || main.Openable || side.Openable)
+            throw new InvalidOperationException(
+                $"Block '{path}' and its sideHalf '{name}' must both face horizontally and never open; the halves share one facing.");
+        foreach (var half in new[] { main, side })
+            if (half.Fluid || half.Falls || half.NeedsSupport || half.StackMax >= 2)
+                throw new InvalidOperationException(
+                    $"Block '{path}' pairs with sideHalf '{name}', but '{half.Name}' is a fluid, falls, needs support or stacks; a half must stand with its partner.");
+        return id;
+    }
+
     private static ushort ResolveUpperHalf(string name, string path, ushort ownerId)
     {
         if (!ContentFiles.TryResolve(name, out var id) || id == BlockType.Air || ItemRegistry.IsItem(id))

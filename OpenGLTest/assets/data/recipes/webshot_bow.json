@@ -1,6 +1,7 @@
 {
   // A bow restrung with the broodmother's royal silk
   "result": "item/webshot_bow",
+  "station": "block/workbench",
   "count": 1,
   "ingredients": [
     { "item": "item/bow", "count": 1 },

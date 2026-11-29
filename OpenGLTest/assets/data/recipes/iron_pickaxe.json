@@ -1,5 +1,6 @@
 {
   "result": "item/iron_pickaxe",
+  "station": "block/workbench",
   "count": 1,
   "ingredients": [
     { "item": "item/iron_pickaxe_head", "count": 1 },

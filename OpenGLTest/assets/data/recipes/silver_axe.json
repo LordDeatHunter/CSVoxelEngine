@@ -1,5 +1,6 @@
 {
   "result": "item/silver_axe",
+  "station": "block/workbench",
   "count": 1,
   "ingredients": [
     { "item": "item/silver_axe_head", "count": 1 },

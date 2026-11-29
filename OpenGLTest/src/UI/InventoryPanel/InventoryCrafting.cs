@@ -18,11 +18,16 @@ internal static class InventoryCrafting
     internal static IReadOnlyList<CraftingRecipe> Craftable(Inventory inventory) =>
         ContentRegistry.CraftingRecipes.Where(inventory.CanCraft).ToArray();
 
+    /// <summary>Whether the station <paramref name="recipe"/> names (if any) stands near the crafter.</summary>
+    internal static bool HasStation(Inventory inventory, CraftingRecipe recipe) =>
+        !recipe.NeedsStation || inventory.NearStations.Contains(recipe.StationId);
+
     /// <inheritdoc cref="Inventory.CanCraftBatch"/>
     internal static bool CanCraftBatch(Inventory inventory, CraftingRecipe recipe, int batch,
         Func<int, CraftingRecipe.Ingredient, ushort>? pickMember)
     {
         if (batch < 1) return false;
+        if (!HasStation(inventory, recipe)) return false;
         if (recipe.NeedsTool && ToolFor(inventory, recipe, batch) == 0) return false;
         for (var i = 0; i < recipe.Ingredients.Length; i++)
         {

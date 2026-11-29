@@ -1,6 +1,7 @@
 {
   // A bent branch strung with spider silk
   "result": "item/bow",
+  "station": "block/workbench",
   "count": 1,
   "ingredients": [
     { "item": "item/branch", "count": 3 },

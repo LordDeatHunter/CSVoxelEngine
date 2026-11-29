@@ -18,6 +18,13 @@ public sealed class RecipeDefinition
     /// </summary>
     public string? Tool { get; set; }
 
+    /// <summary>
+    /// The block the crafter must stand near to craft it, e.g. <c>block/workbench</c> (within
+    /// <c>PlayerConfig.CraftingStationReachBlocks</c> of the eye, either half of a two-cell station counting). Null for a
+    /// recipe crafted anywhere, by hand.
+    /// </summary>
+    public string? Station { get; set; }
+
     public sealed class IngredientDefinition
     {
         /// <summary>Ingredient id, e.g. <c>item/flint</c>. Mutually exclusive with <see cref="Tag"/>.</summary>

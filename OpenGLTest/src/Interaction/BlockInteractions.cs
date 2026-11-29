@@ -612,7 +612,7 @@ internal sealed class BlockInteractions
         // Before the write, so the remesh it triggers already leaves a swinging door to the door pass
         _world.DoorSwings.Start((int)cell.X, (int)cell.Y, (int)cell.Z, id, target);
         ToggleOpenCell(cell, target);
-        if (TallBlock.TryGetPartner(id, cell, out var partner, out var partnerId)
+        if (TallBlock.TryGetPartner(id, state, cell, out var partner, out var partnerId)
             && _chunkManager.TryGetCell((int)partner.X, (int)partner.Y, (int)partner.Z, out var held, out _)
             && held == partnerId)
             ToggleOpenCell(partner, target);

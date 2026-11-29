@@ -136,6 +136,11 @@ public static class PlayerConfig
     // short ItemDrop grace. ---
     public const float ThrownPickupDelaySeconds = 2f;
 
+    // --- Crafting stations (CraftingStations): a recipe that names a station (a workbench) crafts only within this many
+    // blocks of one, measured from the eye to the station cell's center; the local player rescans this often (seconds).
+    public const float CraftingStationReachBlocks = 4f;
+    public const float CraftingStationScanSeconds = 0.25f;
+
     // --- Slime block (the block "bounce" flag): a body that lands on one is thrown back up at
     // this share of its impact and bills no fall damage; below the minimum it just rests ---
     public const float SlimeBlockBounceRestitution = 0.8f;

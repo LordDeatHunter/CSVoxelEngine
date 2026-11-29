@@ -1350,6 +1350,7 @@ public class World
 
         FrameProfiler.Begin(ProfileSection.Player);
         LocalPlayer.UpdateArrival(_chunkManager, deltaTime);
+        LocalPlayer.UpdateCraftingStations((float)deltaTime, _chunkManager);
         // A waystone traveler stays over its destination until it has loaded
         WaystoneTravel.Update(deltaTime);
         FrameProfiler.End(ProfileSection.Player);
@@ -1555,6 +1556,7 @@ public class World
     {
         FrameProfiler.Begin(ProfileSection.Player);
         LocalPlayer.UpdateArrival(_chunkManager, deltaTime);
+        LocalPlayer.UpdateCraftingStations((float)deltaTime, _chunkManager);
         FrameProfiler.End(ProfileSection.Player);
 
         // After the spawn settled this frame; the chunk update times itself, as ChunkUnload /

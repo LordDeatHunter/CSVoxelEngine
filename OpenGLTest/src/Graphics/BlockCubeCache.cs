@@ -12,6 +12,7 @@ using VoxelEngine.Particles;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.Chunks;
 using VoxelEngine.UI;
+using VoxelEngine.Interaction;
 
 namespace VoxelEngine.Graphics;
 
@@ -81,8 +82,15 @@ public class BlockCubeCache : IDisposable
 
         if (type.UpperHalfId != 0 && BlockType.ById[type.UpperHalfId]?.BakedModel is { } upper)
         {
-            BakedQuad[] quads = [.. model.Quads, .. upper.Quads.Select(q => Shifted(q, 1f))];
+            BakedQuad[] quads = [.. model.Quads, .. upper.Quads.Select(q => Shifted(q, new Vector3(0f, 1f, 0f)))];
             return (quads, 0.5f, SidewaysMiddle(quads) with { Y = 1f });
+        }
+
+        // A wide block shows both halves side by side, the side half where a north-facing one puts it
+        if (type.SideHalfId != 0 && BlockType.ById[type.SideHalfId]?.BakedModel is { } side)
+        {
+            BakedQuad[] quads = [.. model.Quads, .. side.Quads.Select(q => Shifted(q, TallBlock.SideOffset(0)))];
+            return (quads, 0.5f, SidewaysMiddle(quads) with { Y = 0.5f });
         }
 
         return (model.Quads, 1f, visualCenter ? SidewaysMiddle(model.Quads) with { Y = 0.5f } : new Vector3(0.5f));
@@ -169,8 +177,8 @@ public class BlockCubeCache : IDisposable
         return mesh;
     }
 
-    private static BakedQuad Shifted(BakedQuad quad, float dy) =>
-        quad with { Positions = quad.Positions.Select(p => p + new Vector3(0f, dy, 0f)).ToArray() };
+    private static BakedQuad Shifted(BakedQuad quad, Vector3 by) =>
+        quad with { Positions = quad.Positions.Select(p => p + by).ToArray() };
 
     /// <summary>
     /// The cube a standalone world copy of the block draws (the break debris): the same as

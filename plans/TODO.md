@@ -59,10 +59,6 @@ the other while still being faster together.
 
 #### Act I — the shared primitive-tech spine
 
-- [ ] **`P-2` · Crafting stations gate recipes** — P1, M.
-  The `E` panel crafts any recipe from anywhere. Add a `station` field and require the matching
-  station (crafting table, campfire, quern, furnace). The shapeless list-and-feed model stays;
-  this is gating, not a grid rewrite (see `U-3`).
 - [ ] **`P-6` · Fuel & fire economy** — P2, M.
   Fire as station fuel; per-wood burn times; campfire already burns ~30 s. Add `P-41` charcoal
   as the renewable, portable fuel. Feeds the stone furnace and the kiln.
@@ -314,7 +310,7 @@ single-arc player.
 - [ ] **`U-3` · Crafting UI polish** — P1, M.
   Keep the shapeless list-and-hand-feed model; polish it (search, "what this makes / what uses
   this", clearer fed/needed counts). Stations reuse this UI, get their own, or craft in-world as
-  the campfire/quern do (see `P-2`).
+  the campfire/quern do (the workbench gate shipped, see recipes-and-metalworks.md).
 - [ ] **`U-4` · Inventory QoL** — P1, M.
   Shift-click, stack move/split, drag, and a bound drop key (`ThrowAction.ThrowSelected` exists but
   appears unbound).

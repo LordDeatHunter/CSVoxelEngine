@@ -932,6 +932,32 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void AWorkbenchRecipeCraftsOnTheServerOnlyBesideAWorkbench()
+    {
+        using var smith = Connect("Smith");
+        var arena = PrepareArena(smith.Server!.Value.Spawn);
+        AwaitInventory(smith);
+        var bench = ContentRegistry.RequireBlock("workbench");
+        var recipe = ContentRegistry.CraftingRecipes.First(r => r.StationId == bench.Id && !r.NeedsTool
+            && r.Ingredients.All(i => !i.IsTag));
+        var members = recipe.Ingredients.Select(i => i.Id).ToArray();
+        var player = PlayerOf(smith);
+        foreach (var ingredient in recipe.Ingredients)
+            player.Inventory.Add(ingredient.Id, ingredient.Count * 2);
+
+        // No workbench in reach: the server refuses, whatever the client believes
+        SendIntent(smith, InventoryIntent.Craft(recipe.Name, 1, members));
+        AwaitInventory(smith);
+        Assert.Equal(0, player.Inventory.CountFor(recipe.ResultId));
+
+        // One beside the player (either half counts): crafted
+        SetCell(arena.Front, bench.SideHalfId);
+        SendIntent(smith, InventoryIntent.Craft(recipe.Name, 1, members));
+        AwaitInventory(smith);
+        Assert.Equal(recipe.ResultCount, player.Inventory.CountFor(recipe.ResultId));
+    }
+
+    [Fact]
     public void AMalformedFrameDropsItsSenderAndTheServerKeepsServing()
     {
         // A one-byte ClientHello: the version read runs off the end of the payload

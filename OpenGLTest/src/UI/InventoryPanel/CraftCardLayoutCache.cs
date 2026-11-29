@@ -60,6 +60,8 @@ internal sealed class CraftCardLayoutCache(TextMeasure measureHead, TextMeasure 
         var makes = recipe.NeedsTool
             ? $"Makes {recipe.ResultCount} per craft with any {recipe.ToolTag} (1 durability each)"
             : $"Makes {recipe.ResultCount} per craft";
+        // A station-made craft names its station, which the crafter has to stand by
+        if (recipe.NeedsStation) makes += $" at a {Inventory.DisplayName(recipe.StationId)}";
         var labels = new string[recipe.Ingredients.Length];
         for (var i = 0; i < labels.Length; i++)
         {

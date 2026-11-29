@@ -78,6 +78,9 @@ internal sealed class IntentReplay
                     if (accepted) player.StatusDirty = true;
                     break;
                 default:
+                    // A station-made craft is judged by the stations round the player in the server's own world
+                    if (intent.Action == NetInventoryAction.Craft)
+                        CraftingStations.Refresh(player.Inventory.NearStations, _state.World.GetChunkManager(), player.Position);
                     accepted = InventoryIntentRules.Apply(player.Inventory, intent, player.Creative);
                     break;
             }

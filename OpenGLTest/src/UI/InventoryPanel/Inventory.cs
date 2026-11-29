@@ -601,6 +601,11 @@ public class Inventory
     /// <summary>Recipes the pools can currently afford, including room for the result.</summary>
     public IReadOnlyList<CraftingRecipe> Craftable() => InventoryCrafting.Craftable(this);
 
+    /// <summary>The crafting stations (a workbench) standing within reach of whoever crafts from this inventory, refreshed
+    /// by its owner (<c>CraftingStations.Refresh</c>): a recipe that names a station crafts only with it here. Never saved
+    /// or sent; each side scans its own world.</summary>
+    public HashSet<ushort> NearStations { get; } = [];
+
     /// <summary>The recipes the Craft tab lists: all of them in creative, only the affordable ones in survival.</summary>
     public IReadOnlyList<CraftingRecipe> ListedRecipes(bool creative) =>
         creative ? VoxelEngine.Content.ContentRegistry.CraftingRecipes : Craftable();

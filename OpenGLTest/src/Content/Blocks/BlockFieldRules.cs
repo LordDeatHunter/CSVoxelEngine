@@ -145,6 +145,7 @@ internal static class BlockFieldRules
         else if (renderer is BlockRenderer.TreeWood or BlockRenderer.Multiblock or BlockRenderer.MultiblockPart)
             field = $"renderer \"{definition.Renderer}\"";
         else if (definition.UpperHalf != null) field = "upperHalf";
+        else if (definition.SideHalf != null) field = "sideHalf";
         else if (definition.OnBreak == "prime_tnt") field = "onBreak \"prime_tnt\"";
         if (field != null)
             throw new InvalidOperationException(

@@ -168,7 +168,7 @@ public static class HeldItemPose
     /// halves fitted to one cell (<c>BlockCubeCache.WholeModel</c>), which suits an icon or a drop; in the hand it is
     /// scaled back up (2) so it stands twice as tall as a held one-cell block, its actual size beside them.
     /// </summary>
-    internal static float BlockSizeFactor(BlockType block) => block.UpperHalfId != 0 ? 2f : 1f;
+    internal static float BlockSizeFactor(BlockType block) => block.UpperHalfId != 0 || block.SideHalfId != 0 ? 2f : 1f;
 
     /// <summary>The first-person body's back shift at a shoulder-camera blend (0 first person, 1 shoulder).</summary>
     internal static float BackOffset(float shoulderBlend) => PlayerModel.FirstPersonBodyBack * (1f - shoulderBlend);

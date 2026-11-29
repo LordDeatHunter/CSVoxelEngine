@@ -676,6 +676,13 @@ public sealed record BlockType
     /// see <see cref="TallBlock"/>.</summary>
     public ushort LowerHalfId { get; internal set; }
 
+    /// <summary>The side half of a block two cells wide whose main half this is (a workbench), or 0; see
+    /// <see cref="TallBlock"/>.</summary>
+    public ushort SideHalfId { get; internal set; }
+
+    /// <summary>The main half of a block two cells wide whose side half this is, or 0; see <see cref="TallBlock"/>.</summary>
+    public ushort SideMainId { get; internal set; }
+
     /// <summary>The block whose item this one is picked as (a wall torch picks its torch), or 0
     /// when it is picked as itself; see <see cref="PickId"/>.</summary>
     public ushort ItemBlockId { get; internal set; }

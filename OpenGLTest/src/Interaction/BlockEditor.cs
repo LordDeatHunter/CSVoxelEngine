@@ -155,7 +155,7 @@ internal sealed class BlockEditor
             RevertMultiblock(blockPos, brokenId, chunk, dropsLoot);
         // Either half of a door takes the other down with it and drops the door once (see
         // RemoveTallBlock)
-        else if (TallBlock.TryGetPartner(brokenId, blockPos, out var partnerCell, out var partnerId))
+        else if (TallBlock.TryGetPartner(brokenId, brokenState, blockPos, out var partnerCell, out var partnerId))
             RemoveTallBlock(blockPos, brokenId, partnerCell, partnerId, chunk, dropsLoot, player);
         // Everything else rolls its loot table, but only once a block was actually cleared
         else if (Simulation.Lanterns.LanternState.IsLantern(brokenId))

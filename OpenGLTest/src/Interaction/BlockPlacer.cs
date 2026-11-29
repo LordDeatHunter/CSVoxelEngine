@@ -291,7 +291,29 @@ internal sealed class BlockPlacer
 
         // A door needs the cell above free for its upper half too, or nothing is placed or spent
         var upperId = BlockType.ById[blockId]?.UpperHalfId ?? 0;
-        if (upperId != 0 && !CanPlaceUpperHalf(placePos + Vector3.UnitY, upperId)) return false;
+        if (upperId != 0 && !CanPlacePartner(placePos + Vector3.UnitY, upperId)) return false;
+
+        // A wide block's side half goes to the placer's right; with only the left free the main half moves one cell left
+        // so the side half takes the aimed cell; with neither, nothing is placed or spent
+        var sideId = BlockType.ById[blockId]?.SideHalfId ?? 0;
+        var sideCell = Vector3.Zero;
+        if (sideId != 0)
+        {
+            var offset = TallBlock.SideOffset(state & 3);
+            if (CanPlacePartner(placePos + offset, sideId))
+                sideCell = placePos + offset;
+            else if (CanPlacePartner(placePos - offset, blockId) && !_falling.OverlapsAny((int)(placePos.X - offset.X),
+                         (int)placePos.Y, (int)(placePos.Z - offset.Z)))
+            {
+                sideCell = placePos;
+                placePos -= offset;
+                placedCell = placePos;
+                chunkPos = VoxelCoords.ChunkPosOf(placePos);
+                if (!_chunkManager.Chunks.TryGetValue(chunkPos, out chunk)) return false;
+            }
+            else
+                return false;
+        }
 
         if (!chunk.PlaceBlockAt(placePos, blockId, _chunkManager, state)) return false;
 
@@ -311,7 +333,9 @@ internal sealed class BlockPlacer
         _leafDecay.ScheduleAround(placePos);
         BlockEdited?.Invoke((int)placePos.X, (int)placePos.Y, (int)placePos.Z, blockId, state);
         if (upperId != 0)
-            PlaceUpperHalf(placePos + Vector3.UnitY, upperId, state);
+            PlacePartner(placePos + Vector3.UnitY, upperId, state);
+        if (sideId != 0)
+            PlacePartner(sideCell, sideId, state);
 
         // The placement pop: the block appears a little too big and settles into its cell
         // (rendered in the select pass); the upper half of a door rides along with its lower
@@ -321,10 +345,10 @@ internal sealed class BlockPlacer
         return true;
     }
 
-    /// <summary>Whether a door's upper half <paramref name="upperId"/> may go into
-    /// <paramref name="cell"/>: loaded, holding nothing a placement may not take over, no live
-    /// falling cube in it and no player's body in the way.</summary>
-    private bool CanPlaceUpperHalf(Vector3 cell, ushort upperId)
+    /// <summary>Whether a two-cell block's other half <paramref name="upperId"/> (a door's top, a workbench's side) may go
+    /// into <paramref name="cell"/>: loaded, holding nothing a placement may not take over, no live falling cube in it and
+    /// no player's body in the way.</summary>
+    private bool CanPlacePartner(Vector3 cell, ushort upperId)
     {
         int x = (int)cell.X, y = (int)cell.Y, z = (int)cell.Z;
         if (!_chunkManager.TryGetCell(x, y, z, out var id, out var state) || !Placement.CanOccupy(id, state))
@@ -333,9 +357,9 @@ internal sealed class BlockPlacer
         return !(BlockType.IsSolid(upperId) && BodyBlocksPlacement(cell));
     }
 
-    /// <summary>Writes a door's upper half over its just-placed lower half, with the same state
-    /// byte, and runs the placement hooks for it.</summary>
-    private void PlaceUpperHalf(Vector3 cell, ushort upperId, byte state)
+    /// <summary>Writes a two-cell block's other half (a door's top, a workbench's side) beside its just-placed half, with
+    /// the same state byte, and runs the placement hooks for it.</summary>
+    private void PlacePartner(Vector3 cell, ushort upperId, byte state)
     {
         int x = (int)cell.X, y = (int)cell.Y, z = (int)cell.Z;
         if (_chunkManager.ChunkAt(x, y, z) is not { } chunk || !chunk.PlaceBlockAt(cell, upperId, _chunkManager, state))

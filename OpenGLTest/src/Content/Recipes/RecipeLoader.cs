@@ -363,7 +363,20 @@ internal static class RecipeLoader
             throw new InvalidOperationException($"Recipe '{path}' has no ingredients.");
 
         var toolIds = CompileTool(definition.Tool, path);
-        return new CraftingRecipe(name, resultId, resultCount, ingredients.ToArray(), definition.Tool, toolIds);
+        return new CraftingRecipe(name, resultId, resultCount, ingredients.ToArray(), definition.Tool, toolIds,
+            CompileStation(definition.Station, path));
+    }
+
+    // The station a recipe names: a registered, placeable block (never the side half of a pair), or 0 for none
+    private static ushort CompileStation(string? station, string path)
+    {
+        if (station == null) return 0;
+        if (!ContentFiles.TryResolve(station, out var id) || ItemRegistry.IsItem(id) || BlockType.ById[id] is not { } type)
+            throw new InvalidOperationException($"Recipe '{path}' names station '{station}', which is not a registered block.");
+        if (type.SideMainId != 0 || type.LowerHalfId != 0 || !type.HasItem)
+            throw new InvalidOperationException(
+                $"Recipe '{path}' names station '{station}', which is never placed by itself; name the block a player holds.");
+        return id;
     }
 
     /// <summary>

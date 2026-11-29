@@ -1,5 +1,6 @@
 {
   "result": "item/bronze_hammer",
+  "station": "block/workbench",
   "count": 1,
   "ingredients": [
     { "item": "item/bronze_hammer_head", "count": 1 },

@@ -340,6 +340,14 @@ public sealed class BlockDefinition
     public string? UpperHalf { get; set; }
 
     /// <summary>
+    /// The other half of a block two cells wide (a workbench, <c>"block/workbench_side"</c>): placing this block writes
+    /// the side half into the cell to the placing player's right (or shifts this half one cell left when only that is
+    /// free), breaking either removes the other and drops this block once. Both halves face the same way
+    /// (<c>facing: horizontal</c>, from the look, toward the player); the side half must set <c>hasItem: false</c>.
+    /// </summary>
+    public string? SideHalf { get; set; }
+
+    /// <summary>
     /// The block a placement against a block's side becomes instead of this one (a torch's
     /// <c>"block/wall_torch"</c>), facing away from the wall it was placed on; a placement on top
     /// keeps this block and one under a ceiling is refused. The wall block needs

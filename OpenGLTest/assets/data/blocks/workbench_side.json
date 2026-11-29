@@ -1,0 +1,16 @@
+{
+  // The side half of a workbench (workbench.json names it as its sideHalf): never held, picked as the workbench, and
+  // dropping nothing of its own, since breaking either half drops the one workbench. Its state byte (the facing) is
+  // always written together with the main half's.
+  "name": "Workbench",
+  "model": "block/workbench_side",
+  "facing": "horizontal",
+  "hasItem": false,
+  "loot": "none",
+  "hardness": 6,
+  "sfx": "hit_wood",
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0, 0, 0.0625], "max": [1, 1, 0.9375] }
+}

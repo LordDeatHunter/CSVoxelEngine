@@ -136,6 +136,8 @@ public static class ContentRegistry
         PublishBlockItems();
         TagLoader.LoadTags(Path.Combine(assetsRoot, "data", "tags"));
         RecipeLoader.LoadRecipes(Path.Combine(assetsRoot, "data", "recipes"));
+        foreach (var recipe in Recipes)
+            if (recipe.NeedsStation) StationIds.Add(recipe.StationId);
         RecipeLoader.LoadCookRecipes(Path.Combine(assetsRoot, "data", "recipes", "cook"), CookRecipes, "Cook");
         RecipeLoader.LoadCookRecipes(Path.Combine(assetsRoot, "data", "recipes", "bake"), BakeRecipes, "Bake");
         RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "crush"), CrushRecipes, "Crush");
@@ -416,6 +418,11 @@ public static class ContentRegistry
     /// <summary>Every compiled crafting recipe, in file-name order.</summary>
     public static IReadOnlyList<CraftingRecipe> CraftingRecipes => Recipes;
 
+    /// <summary>Every block some crafting recipe names as its station (a workbench).</summary>
+    public static IReadOnlySet<ushort> CraftingStationIds => StationIds;
+
+    private static readonly HashSet<ushort> StationIds = [];
+
     /// <summary>First recipe making this id, or null when nothing crafts it.</summary>
     public static CraftingRecipe? RecipeForResult(ushort id)
     {
@@ -554,6 +561,7 @@ public static class ContentRegistry
         LootTables.Clear();
         Tags.Clear();
         Recipes.Clear();
+        StationIds.Clear();
         CookRecipes.Clear();
         BakeRecipes.Clear();
         CrushRecipes.Clear();

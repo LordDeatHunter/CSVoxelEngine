@@ -6,8 +6,18 @@ stations and leatherworking, hell and the barrier.
 ### Recipes, cast molds and metalworks
 
 Crafting recipes live in `assets/data/recipes/<name>.json` as `{ "result", "count", "ingredients":
-[ { "item" | "tag", "count" } ], "tool" }` (DTO `RecipeDefinition.cs`, compiled by
-`RecipeLoader.CompileRecipe` into a `CraftingRecipe`). The optional `tool` names a tag whose members must all be items
+[ { "item" | "tag", "count" } ], "tool", "station" }` (DTO `RecipeDefinition.cs`, compiled by
+`RecipeLoader.CompileRecipe` into a `CraftingRecipe`). The optional `station` names the block the crafter must stand near
+(`CraftingRecipe.StationId`, the block a player holds, never a pair's other half; plans/TODO.md P-2): the craft needs it
+within `PlayerConfig.CraftingStationReachBlocks` of the eye, either half of a two-cell station counting
+(`CraftingStations.Refresh` fills `Inventory.NearStations`, which `InventoryCrafting.HasStation` checks for the list, the
+card and the craft; the card adds "at a <station>"). The local player rescans every `CraftingStationScanSeconds`
+(`LocalPlayer.UpdateCraftingStations`, singleplayer and a client alike), and a server rescans a player's own surroundings in
+its world right before it judges a `Craft` intent (`IntentReplay`), so the gate is the server's. The **workbench**
+(`workbench`, six oak planks and two logs; a pair two cells wide, see `sideHalf` in content-blocks-items.md) is the one
+station: the hafting of every metal tool and weapon (bronze up to magmasteel, lead, silver and gold), the shields, the
+bows, the metal chests, the clock and the goggles need it; flint, copper and wooden things stay hand-made. `WorkbenchTests`,
+the workbench case in `GameServerTests`; `visual-examples/workbench.json` (`VOXEL_TIME=147`). The optional `tool` names a tag whose members must all be items
 with durability (`RecipeLoader.CompileTool`): the craft needs one carried, which is not spent but loses one durability per
 craft, so a batch is capped by what one tool has left and the most worn tool that covers it works it, breaking on its
 last use (`InventoryCrafting.ToolFor`, `CraftingSession.MaxAffordable`, the card's "with any <tag>" line;
