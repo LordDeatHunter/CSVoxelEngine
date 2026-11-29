@@ -286,14 +286,19 @@ toggle; a creative catalog row is granted one first), the right-click or a numbe
 grant is picked but stays off the hotbar (`Inventory.Add(..., autoEquip: false)`, on the server's replay too), while a
 world pickup still lands in the first empty slot. A hotbar slot drags the same way while the panel is open (`RowDragInput.Press`, the same `RowDrag` with a `FromSlot`): released on another hotbar slot it moves there (`Inventory.MoveSlot`, the `MoveSlot` intent; the slot it replaces keeps its item in the pool), released on the open chest's card it deposits the whole stack or tool (`ChestInput.DepositStack`/`DepositInstance`; a creative player's deposit is refused, as a row click's is), released anywhere else on the [E] panel it empties the slot (the `ClearSlot` intent), and released outside all of them nothing changes. `GearTests`, `RowEquipTests`, `HotbarMoveTests`; `visual-examples/gear.json` and `accessories.json` (the double jump
 and a feather-charm fall; both `VOXEL_TIME=147`).
-**Worn armor (I-3).** A body is drawn wearing its visible armor (`equip.visible`, slots head, chest, legs, feet, gloves) as flat
-tinted shells: `ArmorLook` (GL-free) is the item id per armor slot, `ArmorLook.From(Equipment)` for the local player and
-`FromWire` for a peer (a piece in the wrong slot or not visible armor is dropped). `PlayerPasses.DrawPart` draws a covered
-part's mesh and then its shell (`PlayerRig.BuildArmorMesh`: the part's cuboids grown `ArmorInflate` blocks, vertex-colored by
-`ArmorLook.ColorOf`, the mean of the item sprite, over a 1x1 white texture), built on first use per (part, piece); the
+**Worn armor (I-3).** A body is drawn wearing its visible armor (`equip.visible`, slots head, chest, legs, feet, gloves):
+`ArmorLook` (GL-free) is the item id per armor slot, `ArmorLook.From(Equipment)` for the local player and `FromWire` for a
+peer (a piece in the wrong slot or not visible armor is dropped). Each slot has a Blockbench armor model
+(`assets/models/armor/{helmet,chestplate,leggings,boots,gloves}.bbmodel`, `ArmorModels`, GL-free, loaded once): authored in
+the player model's space, one group per rig part the slot covers (`ArmorLook.PartsOf`), named and pivoted like the player's
+part so it rides that part's matrix, over a grayscale plate texture. `PlayerPasses.DrawPart` draws a covered part's mesh and
+then each piece over it (`PlayerRig.BuildTintedMesh`: the armor part's cuboids textured from its model and vertex-colored by
+`ArmorLook.ColorOf`, the mean of the item sprite, so one model serves every material), built on first use per (part,
+piece); a slot whose model cannot be loaded falls back to the flat shell (`PlayerRig.BuildArmorMesh`, the part's cuboids
+grown `ArmorInflate` over a white texture), which mobs still wear (`MobPasses`); the
 local look is set once a frame from `Equipment.Version` (`PlayerPasses.LocalArmor`, also read by the mirror), a remote's
 rides `PlayerList` (protocol 21, one byte per armor slot at the end of each entry, `RemotePlayer.Armor`). The shadow pass
-draws no armor. `ArmorLookTests`; `visual-examples/gear-worn.json` (`VOXEL_TIME=147`).
+draws no armor. `ArmorLookTests`, `ArmorModelTests`; `visual-examples/gear-worn.json` (`VOXEL_TIME=147`).
 
 **Armor, modifiers and sets (I-2).** `PlayerHealth.TakeDamage(amount, source, ...)` runs the blow through
 `ArmorRules.Reduce` (`max(min(hit, minDamage(source)), hit - armor)`, minimums in `PlayerConfig.ArmorMinDamage*`; drowning,

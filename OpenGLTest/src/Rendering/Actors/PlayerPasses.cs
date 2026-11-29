@@ -37,6 +37,9 @@ internal sealed class PlayerPasses : IDisposable
     // Armor shells, built on first use per (part, piece): the part's cuboids grown a little and tinted by the piece
     private readonly Dictionary<(string Part, ushort Piece), Mesh> _armorMeshes = new();
 
+    // Each armor slot's authored model texture, uploaded on first use (0 for a slot whose model is missing)
+    private readonly uint[] _armorTextures = new uint[GearConfig.ArmorSlotCount];
+
     /// <summary>How far an armor shell stands off the body, in blocks (a mob's shells too, <see cref="MobPasses"/>).</summary>
     internal const float ArmorInflate = 0.03f;
 
@@ -76,8 +79,9 @@ internal sealed class PlayerPasses : IDisposable
         _whiteTex = TextureLoader.Upload(gl, [255, 255, 255, 255], 1, 1, srgb: true);
     }
 
-    /// <summary>Draws one body part's mesh and then, when <paramref name="armor"/> covers it, the armor shell over it with the same
-    /// uniforms already set. Puts the skin texture back after a shell.</summary>
+    /// <summary>Draws one body part's mesh and then, when <paramref name="armor"/> covers it, each covering piece over it with
+    /// the same uniforms already set: its slot's authored armor model (<see cref="ArmorModels"/>) in the piece's color, or the
+    /// flat tinted shell when that model is missing. Puts the skin texture back after a piece.</summary>
     private void DrawPart(string part, ArmorLook armor)
     {
         _playerMeshes[part].Render();
@@ -87,16 +91,30 @@ internal sealed class PlayerPasses : IDisposable
         {
             var piece = armor.PieceAt(slot);
             if (piece == 0 || Array.IndexOf(ArmorLook.PartsOf(slot), part) < 0) continue;
-            if (!_armorMeshes.TryGetValue((part, piece), out var shell))
+            var model = ArmorModels.RigOf(slot);
+            if (!_armorMeshes.TryGetValue((part, piece), out var mesh))
             {
-                if (!PlayerRig.Parts.TryGetValue(part, out var rigPart)) return;
-                shell = PlayerRig.BuildArmorMesh(_gl, rigPart, ArmorInflate, ArmorLook.ColorOf(piece));
-                _armorMeshes[(part, piece)] = shell;
+                if (model != null && model.Parts.TryGetValue(part, out var armorPart))
+                    mesh = PlayerRig.BuildTintedMesh(_gl, armorPart, ArmorLook.ColorOf(piece));
+                else if (PlayerRig.Parts.TryGetValue(part, out var rigPart))
+                    mesh = PlayerRig.BuildArmorMesh(_gl, rigPart, ArmorInflate, ArmorLook.ColorOf(piece));
+                else
+                    return;
+                _armorMeshes[(part, piece)] = mesh;
             }
-            Units.BindUnit(0, TextureTarget.Texture2DArray, _whiteTex);
-            shell.Render();
+            Units.BindUnit(0, TextureTarget.Texture2DArray, model != null ? ArmorTexture(slot, model) : _whiteTex);
+            mesh.Render();
             Units.BindUnit(0, TextureTarget.Texture2DArray, _playerPaletteTex);
         }
+    }
+
+    // The slot's armor model texture, uploaded once
+    private uint ArmorTexture(int slot, PlayerRig model)
+    {
+        if (_armorTextures[slot] == 0)
+            _armorTextures[slot] = TextureLoader.Upload(_gl, model.TexturePixels, model.TextureWidth, model.TextureHeight,
+                srgb: true);
+        return _armorTextures[slot];
     }
 
     /// <summary>
@@ -357,6 +375,11 @@ internal sealed class PlayerPasses : IDisposable
         foreach (var mesh in _playerMeshes.Values)
             mesh.Dispose();
         _playerMeshes.Clear();
+        foreach (var mesh in _armorMeshes.Values)
+            mesh.Dispose();
+        _armorMeshes.Clear();
+        foreach (var texture in _armorTextures)
+            if (texture != 0) _gl.DeleteTexture(texture);
         _gl.DeleteTexture(_playerPaletteTex);
     }
 }

@@ -213,13 +213,18 @@ public sealed class PlayerRig
     public static Mesh BuildArmorMesh(GL gl, RigPart part, float inflate, (byte R, byte G, byte B) tint, int openFace = -1) =>
         BuildPartMesh(gl, part, inflate, tint, openFace);
 
+    /// <summary>One part of an authored armor model (<see cref="ArmorModels"/>): its cuboids textured from the model's own
+    /// texture and colored <paramref name="tint"/> through the vertex color, so one grayscale model serves every material.</summary>
+    public static Mesh BuildTintedMesh(GL gl, RigPart part, (byte R, byte G, byte B) tint) =>
+        BuildPartMesh(gl, part, tint: tint, textured: true);
+
     /// <summary>One part's textured mesh with every vertex and normal carried through <paramref name="transform"/>
     /// (a rotation): a rigid shape baked into another space, like an item's <c>HeldModel</c> into its sprite's.</summary>
     public static Mesh BuildTransformedMesh(GL gl, RigPart part, in Matrix4x4 transform) =>
         BuildPartMesh(gl, part, transform: transform);
 
     private static Mesh BuildPartMesh(GL gl, PlayerRig.RigPart part, float inflate = 0f, (byte R, byte G, byte B)? tint = null,
-        int openFace = -1, Matrix4x4? transform = null)
+        int openFace = -1, Matrix4x4? transform = null, bool textured = false)
     {
         var bake = transform ?? Matrix4x4.Identity;
         var vertices = new List<Vertex>();
@@ -246,7 +251,7 @@ public sealed class PlayerRig
                     vertices.Add(new Vertex(
                         Vector3.Transform(min + new Vector3(p.X * size.X, p.Y * size.Y, p.Z * size.Z), bake),
                         tint?.R ?? 255, tint?.G ?? 255, tint?.B ?? 255, 255,
-                        tint == null ? corners[corner] : new Vector2(0.5f, 0.5f), 0, 1f, 0f, normal));
+                        tint == null || textured ? corners[corner] : new Vector2(0.5f, 0.5f), 0, 1f, 0f, normal));
                 }
                 indices.AddRange([(ushort)quadBase, (ushort)(quadBase + 1), (ushort)(quadBase + 2),
                     quadBase, (ushort)(quadBase + 2), (ushort)(quadBase + 3)]);

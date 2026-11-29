@@ -497,6 +497,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       PlayerPhysics.cs         # walk/fly/swim input -> body position (moved through BodyCollision),
                                #   knockback, water state, pass-through and ground-friction probes; owns and ticks the ViewShake
       PlayerRig.cs             # the posed shape: pivots, cuboids, skin palette, mesh building (Blockbench or Steve)
+      ArmorLook.cs             # what armor a body wears (an item id per slot), the parts each slot covers, a piece's color
+      ArmorModels.cs           # the Blockbench armor model per slot (models/armor), loaded once, the rig each piece draws from
       ShoulderRig.cs           # the F5 rig (mode cycle, shoulder offset march, tilted view direction, orbit body facing)
                                #   and the crosshair raycast along it
       SinkLayer.cs             # GL-free sink-block rule: the solid part of a sink block, feet in its soft layer,

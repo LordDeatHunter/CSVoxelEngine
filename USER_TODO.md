@@ -27,6 +27,10 @@
   ends a shaft meets), no face covering a whole cell side, with the hitbox boxes equal to the model's parts.
 - [ ] **Sawdust** — `items/sawdust.png` is a generated placeholder (`tools/generate-sawdust-sprite.py`, four colors);
   delete the script once it is replaced.
+- [ ] **Armor models** — `models/armor/{helmet,chestplate,leggings,boots,gloves}.bbmodel` were built through the Blockbench
+  MCP with a generated 32x32 grayscale plate texture (plate, chain, trim and visor tiles) that each piece's color tints.
+  Restyle in Blockbench as wanted: keep each group named and pivoted like the player model's part, every cube over its
+  part, and the texture grayscale (the piece color multiplies it).
 - [ ] **Pipes** — `blocks/item_pipe.png` and `blocks/fluid_pipe.png` are generated placeholders
   (`tools/generate-pipe-sprites.py`, EnderIO conduit palettes): the pipe shows the tile's middle 12 px band (rows and columns
   10..21) as a cross. `models/block/pipe_inventory.json` is a hand-written icon (the Blockbench MCP server was down).
