@@ -37,6 +37,11 @@ public interface ICommandHost
     /// loot), and returns how many.</summary>
     int KillMobs(MobSelector selector);
 
+    /// <summary>The first solid block along the ray from <paramref name="origin"/> in <paramref name="direction"/>
+    /// within <paramref name="range"/> blocks: its <paramref name="cell"/> and the <paramref name="normal"/> of the face
+    /// the ray entered; false when it hits none.</summary>
+    bool RaycastBlock(Vector3 origin, Vector3 direction, float range, out Vector3 cell, out Vector3 normal);
+
     /// <summary>The battle towers, so <c>/locate</c> skips a conquered one.</summary>
     TowerManager? Towers { get; }
 

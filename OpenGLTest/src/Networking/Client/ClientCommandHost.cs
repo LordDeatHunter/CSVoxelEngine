@@ -35,6 +35,9 @@ internal sealed class ClientCommandHost(World world, ChatView chat) : ICommandHo
 
     public int KillMobs(MobSelector selector) => throw RunsOnTheServer();
 
+    public bool RaycastBlock(Vector3 origin, Vector3 direction, float range, out Vector3 cell, out Vector3 normal) =>
+        throw RunsOnTheServer();
+
     public TowerManager? Towers => null;
 
     public void Announce(string text) => throw RunsOnTheServer();

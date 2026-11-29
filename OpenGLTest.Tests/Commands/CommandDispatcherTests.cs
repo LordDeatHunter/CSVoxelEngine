@@ -338,16 +338,37 @@ public sealed class CommandDispatcherTests
     }
 
     [Fact]
-    public void SummonSpawnsWhereTheSourceStandsOrAtTheCoordinates()
+    public void SpawnSpawnsAtTheCoordinatesOrOnTheBlockTheSourceLooksAt()
     {
         var entity = VoxelEngine.Entities.EntityRegistry.ByName.Keys.First();
+        var cell = new Vector3(14f, 19f, 30f);
+        _host.BlockHit = (cell, Vector3.UnitY);
 
+        Run($"/spawn {entity.ToUpperInvariant()} ~ ~5 ~");
         Run($"/summon {entity}");
-        Run($"/summon {entity.ToUpperInvariant()} ~ ~5 ~");
-        Run("/summon unicorn");
+        Run("/spawn unicorn");
 
-        Assert.Equal([(entity, _self.Feet), (entity, _self.Feet + new Vector3(0f, 5f, 0f))], _host.Spawned);
+        // Coordinates are relative to the feet like /tp's; without them the feet land centered on the face looked at
+        Assert.Equal(2, _host.Spawned.Count);
+        Assert.Equal((entity, _self.Feet + new Vector3(0f, 5f, 0f)), _host.Spawned[0]);
+        var onFace = _host.Spawned[1].Feet;
+        Assert.Equal(cell.Y + 1f, onFace.Y);
+        Assert.True(onFace.X > cell.X && onFace.X < cell.X + 1f && onFace.Z > cell.Z && onFace.Z < cell.Z + 1f);
         Assert.Contains("unicorn", _host.LastReply);
+    }
+
+    [Fact]
+    public void SpawnLookingAtNothingPutsTheCreatureAFewBlocksAlongTheLook()
+    {
+        var entity = VoxelEngine.Entities.EntityRegistry.ByName.Keys.First();
+        _self.Look = Vector3.Normalize(new Vector3(1f, 0f, 1f));
+        _host.BlockHit = null;
+
+        Run($"/spawn {entity}");
+
+        var away = Assert.Single(_host.Spawned).Feet - _self.Eye;
+        Assert.Equal(1f, Vector3.Dot(Vector3.Normalize(away), _self.Look), 3);
+        Assert.InRange(away.Length(), 1f, CommandConfig.SpawnReachBlocks);
     }
 
     [Fact]

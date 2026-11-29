@@ -16,6 +16,10 @@ internal sealed class LocalCommandPlayer(World world, Func<string> name) : IComm
     /// <summary>Where <paramref name="camera"/>'s player stands: the eye one eye height down.</summary>
     internal static Vector3 FeetOf(Camera camera) => camera.Position - new Vector3(0f, Camera.EyeHeight, 0f);
 
+    public Vector3 Eye => world.Camera.AimEye;
+
+    public Vector3 Look => world.Camera.Forward;
+
     public bool IsCreative => world.Camera.IsCreative;
 
     public bool IsFlying => world.Camera.IsFlying;

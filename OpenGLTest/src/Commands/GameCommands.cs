@@ -12,7 +12,7 @@ public static class GameCommands
         HelpCommand.Register(dispatcher);
         TeleportCommand.Register(dispatcher);
         GiveCommand.Register(dispatcher);
-        SummonCommand.Register(dispatcher);
+        SpawnCommand.Register(dispatcher);
         TimeCommand.Register(dispatcher);
         WeatherCommand.Register(dispatcher);
         GameModeCommand.Register(dispatcher);

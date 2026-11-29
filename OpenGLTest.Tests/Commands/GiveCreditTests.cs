@@ -164,6 +164,11 @@ public sealed class GiveCreditTests : IDisposable
         public void SetLightingTime(double seconds) { }
         public bool SpawnEntity(string name, Vector3 feet) => false;
         public int KillMobs(MobSelector selector) => 0;
+        public bool RaycastBlock(Vector3 origin, Vector3 direction, float range, out Vector3 cell, out Vector3 normal)
+        {
+            cell = normal = default;
+            return false;
+        }
         public TowerManager? Towers => null;
         public void Announce(string text) { }
         public IOperatorAdmin? Operators => null;

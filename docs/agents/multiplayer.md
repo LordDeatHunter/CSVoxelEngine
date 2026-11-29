@@ -932,7 +932,10 @@ before a match inside, then letter-pair similarity), plus the command's usage; `
 generated from the trees, filtered to what the source may run. The commands: `/help [command]`, `/tp <x y z> |
 <target> [<x y z> | <destination>]` (alias `/teleport`; coordinates are where the feet land), `/give <item> [count
 [target]]` (reports the amount accepted; a partial inventory grant reports that smaller amount, and a full pool
-returns a no-room error), `/summon <entity> [x y z]`, `/time dawn|sunrise|morning|noon|day|dusk|sunset|night|midnight | set <s> | add <s>` (dawn and dusk name sunrise
+returns a no-room error), `/spawn <entity> [x y z]` (alias `/summon`; without
+coordinates the feet land on the face of the block the source looks at, `SpawnCommand.LookSpawnPoint` over
+`ICommandHost.RaycastBlock` from `ICommandPlayer.Eye`/`Look`, or `CommandConfig.SpawnMissBlocks` along the look when it
+hits nothing within `SpawnReachBlocks`), `/time dawn|sunrise|morning|noon|day|dusk|sunset|night|midnight | set <s> | add <s>` (dawn and dusk name sunrise
 and sunset, morning sits halfway between sunrise and noon), `/weather clear|overcast|rain|storm [seconds]` (holds that
 weather for everyone, then hands back to the seeded cycle; the server broadcasts the clock at once),
 `/gamemode survival|creative [target]`, `/fly [on|off [target]]`, `/kill [target]`, `/killmobs all | <radius> | <entity> [radius]` (alias `/butcher`; kills the

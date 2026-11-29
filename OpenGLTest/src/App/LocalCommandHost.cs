@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Commands;
+using VoxelEngine.Interaction;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.Weather;
@@ -32,6 +33,10 @@ internal sealed class LocalCommandHost(World world, ChatView chat) : ICommandHos
     public bool SpawnEntity(string name, Vector3 feet) => world.SpawnEntity(name, feet);
 
     public int KillMobs(MobSelector selector) => world.KillMobs(selector);
+
+    public bool RaycastBlock(Vector3 origin, Vector3 direction, float range, out Vector3 cell, out Vector3 normal) =>
+        BlockRaycaster.Raycast(origin, direction, range, 0f, stopAtRange: false, world.GetChunkManager(), out cell, out normal,
+            out _, out _, includeFluids: false);
 
     public TowerManager? Towers => world.Towers;
 

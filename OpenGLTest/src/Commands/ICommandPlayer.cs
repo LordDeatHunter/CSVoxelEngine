@@ -14,6 +14,12 @@ public interface ICommandPlayer
     /// <summary>Where the player's feet stand: the base <c>~</c> coordinates are relative to.</summary>
     Vector3 Feet { get; }
 
+    /// <summary>Where the player looks from: the eye its crosshair aims from.</summary>
+    Vector3 Eye { get; }
+
+    /// <summary>The unit direction the player looks in.</summary>
+    Vector3 Look { get; }
+
     bool IsCreative { get; }
 
     bool IsFlying { get; }

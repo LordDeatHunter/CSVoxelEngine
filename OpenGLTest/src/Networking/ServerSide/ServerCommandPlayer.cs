@@ -13,6 +13,10 @@ internal sealed class ServerCommandPlayer(ClientConnection client, ServerPlayer 
 
     public Vector3 Feet => player.Position - new Vector3(0f, Camera.EyeHeight, 0f);
 
+    public Vector3 Eye => player.Position;
+
+    public Vector3 Look => player.Forward;
+
     public bool IsCreative => player.Creative;
 
     public bool IsFlying => player.Flying;

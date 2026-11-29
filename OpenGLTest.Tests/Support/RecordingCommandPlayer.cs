@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Commands;
+using VoxelEngine.Player;
 
 namespace VoxelEngine.Tests.Support;
 
@@ -11,6 +12,12 @@ public sealed class RecordingCommandPlayer(string name, Vector3 feet) : ICommand
     public string Name { get; } = name;
 
     public Vector3 Feet { get; private set; } = feet;
+
+    /// <summary>The eye, <see cref="Camera.EyeHeight"/> over the feet.</summary>
+    public Vector3 Eye => Feet + new Vector3(0f, Camera.EyeHeight, 0f);
+
+    /// <summary>Where the player looks; along +X unless a test turns it.</summary>
+    public Vector3 Look { get; set; } = Vector3.UnitX;
 
     public bool IsCreative { get; private set; }
 

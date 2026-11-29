@@ -206,7 +206,7 @@ OpenGLTest/
                                #   ItemArgument (block/ and item/ pinned names, TryResolve; ContentItem), CommandNameArgument
                                #   (/help's)
       Definitions/             # one class per command with its Register: HelpCommand, TeleportCommand (LineTo, the /tp a link
-                               #   suggests), GiveCommand, SummonCommand, TimeCommand, WeatherCommand, GameModeCommand, FlyCommand, KillCommand,
+                               #   suggests), GiveCommand, SpawnCommand (LookSpawnPoint), TimeCommand, WeatherCommand, GameModeCommand, FlyCommand, KillCommand,
                                #   KillMobsCommand (/killmobs, alias /butcher),
                                #   LocateCommand (Tower, Volcano, Den, Grove, Outpost, BasaltRuin: the linked /locate answers), OperatorCommands (/op and /deop,
                                #   multiplayer-only)

@@ -1,0 +1,30 @@
+{
+  // /spawn at the look and /killmobs: run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/mob-commands.json
+  // Shots land in visual/mob-commands/. Films a goblin spawned on the ground the player looks at, a slime spawned
+  // looking at the open sky (a few blocks ahead, falling), then /killmobs goblin leaving the slime, and /killmobs 30.
+  "steps": [
+    { "op": "wait", "seconds": 10 },
+    { "op": "look", "yaw": 0, "pitch": -25 },
+    { "op": "chat", "action": "type", "text": "/spawn goblin" },
+    { "op": "chat", "action": "send" },
+    { "op": "look", "yaw": 30, "pitch": 30 },
+    { "op": "chat", "action": "type", "text": "/spawn slime" },
+    { "op": "chat", "action": "send" },
+    { "op": "look", "yaw": 15, "pitch": -10 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "spawned" },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "slime-landed" },
+    { "op": "chat", "action": "type", "text": "/killmobs goblin" },
+    { "op": "chat", "action": "send" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "goblin-killed" },
+    { "op": "chat", "action": "type", "text": "/killmobs 30" },
+    { "op": "chat", "action": "send" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "chat", "action": "type", "text": "/" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "all-killed" }
+  ]
+}

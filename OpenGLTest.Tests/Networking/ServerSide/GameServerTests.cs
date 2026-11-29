@@ -698,6 +698,33 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void AnOperatorsSpawnWithoutCoordinatesLandsOnTheGroundTheyLookAtAndReachesTheClient()
+    {
+        using var op = Connect("Summoner");
+        _server.Operators.Add(op.PlayerName);
+        var player = PlayerOf(op);
+        player.Pitch = -89f;
+
+        SendLine(op, "/spawn goblin");
+        AwaitSystemLine(op, m => m.Text.Contains("Spawned", StringComparison.Ordinal));
+
+        // Looking down, the goblin stands on the block under the player's feet, not at the player's own spot
+        var goblin = Assert.Single(_world.Goblins);
+        var flat = new Vector2(goblin.Position.X - player.Position.X, goblin.Position.Z - player.Position.Z);
+        Assert.True(flat.Length() < 1f, $"spawned {flat.Length()} blocks aside of the look");
+        Assert.True(goblin.Position.Y < player.Position.Y);
+        var inbox = InboxOf(op);
+        var sw = Stopwatch.StartNew();
+        while (!(inbox.Entities?.Any(e => e.Kind == NetEntityKind.Goblin) ?? false) && sw.Elapsed.TotalSeconds < 15)
+        {
+            _server.Pump(0.01);
+            Thread.Sleep(5);
+            inbox.Drain(op);
+        }
+        Assert.Contains(inbox.Entities!, e => e.Kind == NetEntityKind.Goblin);
+    }
+
+    [Fact]
     public void AnOperatorsKillMobsKillsOnlyTheNamedKindAndTheClientSeesItGo()
     {
         using var op = Connect("Butcher");

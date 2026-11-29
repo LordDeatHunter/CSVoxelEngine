@@ -43,6 +43,16 @@ public sealed class RecordingCommandHost : ICommandHost
 
     public int KillMobs(MobSelector selector) => Mobs.RemoveAll(mob => selector.Matches(mob.Kind, mob.Position));
 
+    /// <summary>The block every look ray hits (its cell and the face normal it enters by), or null for a world where
+    /// every ray runs into open air.</summary>
+    public (Vector3 Cell, Vector3 Normal)? BlockHit { get; set; }
+
+    public bool RaycastBlock(Vector3 origin, Vector3 direction, float range, out Vector3 cell, out Vector3 normal)
+    {
+        (cell, normal) = BlockHit ?? default;
+        return BlockHit != null;
+    }
+
     public TowerManager? Towers => null;
 
     public void Announce(string text) => Announced.Add(text);
