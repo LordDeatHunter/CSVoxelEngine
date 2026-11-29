@@ -17,6 +17,7 @@ using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Lanterns;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Outposts;
 using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
@@ -584,6 +585,27 @@ public sealed class ChestServerTests : IDisposable
             ContentRegistry.RequireBlock("lantern").Id, 1);
         TickUntil(() => _world.Lanterns.Peek(cell) != null, "the server never stocked the generated lantern");
         TickUntil(() => _inboxes[a].Stations is { } s && AClientMirrorsItLit(s, cell), "the client never saw the lantern lit");
+    }
+
+    [Fact]
+    public void AnOutpostsHangingAndStandingLanternsReachEveryClientLit()
+    {
+        var a = Connect("Miner");
+        var cell = PlaceChest(a);
+        var chunks = _world.GetChunkManager();
+        // The outpost stamp's own lanterns as it writes them: one hanging under a frame's beam, one standing at a post's foot
+        var hanging = cell;
+        var standing = (cell.X + 1, cell.Y, cell.Z);
+        foreach (var (lantern, lit) in new[] { (hanging, (byte)0), (standing, (byte)1) })
+        {
+            var (lx, ly, lz) = VoxelCoords.LocalOf(lantern.Item1, lantern.Item2, lantern.Item3);
+            chunks.ChunkAt(lantern.Item1, lantern.Item2, lantern.Item3)!.SetBlockRaw(lx, ly, lz, OutpostStamp.Lantern, lit);
+        }
+
+        TickUntil(() => _world.Lanterns.Peek(hanging) != null && _world.Lanterns.Peek(standing) != null,
+            "the server never stocked the outpost's lanterns");
+        TickUntil(() => _inboxes[a].Stations is { } s && AClientMirrorsItLit(s, hanging) && AClientMirrorsItLit(s, standing),
+            "the client never saw both outpost lanterns lit");
     }
 
     // Whether a client that applies this station snapshot holds a burning lantern at the cell

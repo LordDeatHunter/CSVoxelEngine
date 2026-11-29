@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Structures;
 using VoxelEngine.WorldGen.Caves;
@@ -15,7 +16,7 @@ namespace VoxelEngine.WorldGen.Outposts;
 /// jittered inside the cell's margin at a hashed depth under <see cref="OutpostConfig.Cover"/>; a column too shallow, a
 /// volcano's ground or a spider den nearby refuses it. The hall is a warped oval with a flat floor holding
 /// <see cref="OutpostConfig.MinHuts"/>..<see cref="OutpostConfig.MaxHuts"/> huts, and two to four straight galleries
-/// leave it along the axes. A site is cheap (hashes and one ground height); what its galleries meet in the terrain
+/// leave it along the axes, with worm cracks off its wall between them into the caves round it. A site is cheap (hashes and one ground height); what its galleries meet in the terrain
 /// is the costly <see cref="OutpostPlans"/>, asked for by the stamp alone. The stamp (<see cref="OutpostStamp"/>) and
 /// <c>/locate outpost</c> read the same sites, cached per cell.
 /// </summary>
@@ -23,6 +24,15 @@ public static class OutpostSites
 {
     private const int Salt = 0x0B51;
     private const ulong LayoutSalt = 0x0B520B52UL;
+    private const ulong CrackSalt = 0x0B5C0B5CUL;
+
+    // The cracks leave the hall's wall on the diagonals, between the galleries (which run along the axes), and never
+    // drift far enough round to meet one; kept clear of the barrier
+    private static readonly CrackShape Cracks = new(OutpostConfig.MinCracks, OutpostConfig.MaxCracks,
+        OutpostConfig.MinCrackLength, OutpostConfig.MaxCrackLength, OutpostConfig.MinCrackRadius,
+        OutpostConfig.MaxCrackRadius, 0.15f, OutpostConfig.CrackYawWander, OutpostConfig.CrackMaxPitch,
+        WorldGenerationConfig.BarrierTopY + OutpostConfig.BarrierMargin, MathF.PI / 4f, MathF.PI / 2f,
+        OutpostConfig.CrackMaxDrift, OutpostConfig.CrackStartShare);
 
     private static readonly (int X, int Z)[] Headings = [(1, 0), (0, 1), (-1, 0), (0, -1)];
 
@@ -124,7 +134,8 @@ public static class OutpostSites
         var rng = new SplitMix64(hash ^ LayoutSalt);
         var huts = BuildHuts(rng, x, floorY, z, radiusX, radiusZ);
         var galleries = BuildGalleries(rng, radiusX, radiusZ);
-        return new OutpostSite(cellX, cellZ, x, y, z, radiusX, radiusZ, radiusUp, floorY, hash, huts, galleries);
+        var cracks = WallCracks.Build(hash ^ CrackSalt, new Vector3(x + 0.5f, floorY + 1.5f, z + 0.5f), radiusX, radiusZ, Cracks);
+        return new OutpostSite(cellX, cellZ, x, y, z, radiusX, radiusZ, radiusUp, floorY, hash, huts, galleries, cracks);
     }
 
     // Whether a spider den's center lies within the clearance of (x, y, z): the two caverns never share rock

@@ -420,7 +420,7 @@ internal static class ChunkTerrainFill
         if (outposts && Admits(stampGates, OutpostStamp.WriteBand(neighborhoodMaxHeight), lowerBoundY))
         {
             var state = chunk.StateArray;
-            OutpostStamp.Stamp(blocks, ref state, worldX0, lowerBoundY, worldZ0);
+            OutpostStamp.Stamp(blocks, ref state, column, worldX0, lowerBoundY, worldZ0);
             chunk.StateArray = state;
         }
         timer?.Mark(Stage.Outposts);

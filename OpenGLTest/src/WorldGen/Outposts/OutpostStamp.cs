@@ -1,4 +1,5 @@
 using System;
+using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Interaction;
@@ -15,7 +16,8 @@ namespace VoxelEngine.WorldGen.Outposts;
 /// standing lantern at some feet, cobwebs under the shell, planks wherever its floor lies over open cave); the
 /// galleries are dug three wide and high with a post-beam-post frame every few blocks, a lantern under some, and
 /// where their floor is open cave a plank deck with fence rails, props down to the ground under the frames, and ropes
-/// off a bridge's side and past an open end; the huts are template stamps on the hall's floor. The far LOD draws none.
+/// off a bridge's side and past an open end; the huts are template stamps on the hall's floor; worm cracks wander off the
+/// hall's wall between the galleries into the caves round it. The far LOD draws none.
 /// </summary>
 public static class OutpostStamp
 {
@@ -51,12 +53,21 @@ public static class OutpostStamp
         new(WorldGenerationConfig.BarrierTopY + 1, neighborhoodMaxHeight);
 
     /// <summary>Builds this chunk's share of every outpost that reaches it.</summary>
-    public static void Stamp(ushort[] blocks, ref byte[]? state, int worldX0, int worldY0, int worldZ0)
+    public static void Stamp(ushort[] blocks, ref byte[]? state, ColumnData column, int worldX0, int worldY0, int worldZ0)
     {
+        var chunkMin = new Vector3(worldX0, worldY0, worldZ0);
+        var chunkMax = chunkMin + new Vector3(Chunk.Size);
         foreach (var (cellX, cellZ) in OutpostSites.CellsReaching(worldX0, worldZ0))
         {
             if (!OutpostSites.TryGetSite(cellX, cellZ, out var site) || !OutpostSites.Reaches(site, worldX0, worldZ0))
                 continue;
+            // The cracks first, so the hall's own dressing (its webs, its planks over open cave) wins where they meet
+            foreach (var crack in site.Cracks)
+            {
+                if (!crack.Intersects(chunkMin, chunkMax)) continue;
+                foreach (var node in crack.Nodes)
+                    WormCarver.CarveNode(blocks, column, worldX0, worldY0, worldZ0, node);
+            }
             var chunk = new Target(blocks, state, worldX0, worldY0, worldZ0);
             DigHall(ref chunk, site);
             var bridges = OutpostPlans.Of(site);

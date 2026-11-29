@@ -8,15 +8,13 @@ galleries, light bridges, lanterns with fragile everfuel), open forest caverns d
 Shipped: the rope, supports and climbing (docs/agents/player-systems.md "Climbing", content-blocks-items.md "Rope and
 timber supports"), the scattered cave dressing (biomes.md "Cave dressing") and the abandoned outposts
 (layers-and-structures.md "Abandoned outposts"), hell's ember glow (rendering.md "Realm layer fog") and the jungle groves
-(biomes.md "Jungle groves"). What is left is follow-up work. Last updated 2026-11-27.
+(biomes.md "Jungle groves"). Every entry is shipped. Last updated 2026-11-29.
 
 ## In progress
 Nothing.
 
 ## Open
-- [ ] **`CL-7` Outpost follow-ups** - P2, M. Worm cracks from the hall into the caves around (a hall in solid rock is
-  reached only through its galleries); more hut templates; a loopback `GameServerTests` case that a client sees an outpost's
-  lanterns lit. **Hook:** `OutpostSites.Build`, `SpiderDenSites.BuildCracks`, `structures/outpost_*.json`.
+Nothing.
 
 ## Reference
 - An outpost's bridge plan costs about 0.14 s a site (it generates the chunks its galleries cross through the probe), measured

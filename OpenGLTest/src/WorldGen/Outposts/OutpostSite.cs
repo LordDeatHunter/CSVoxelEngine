@@ -5,8 +5,9 @@ namespace VoxelEngine.WorldGen.Outposts;
 
 /// <summary>
 /// One abandoned outpost: the cell that rolled it, the center cell and radii of its carved hall (a warped oval cut
-/// flat at <see cref="FloorY"/>), the hash its dressing is drawn from, its huts and its galleries. Every field is a
-/// pure function of the cell, the world seed and the terrain around it.
+/// flat at <see cref="FloorY"/>), the hash its dressing is drawn from, its huts, its galleries and the worm cracks
+/// leaving its wall between them into the caves round it. Every field is a pure function of the cell, the world seed and
+/// the terrain around it.
 /// </summary>
 public sealed record OutpostSite(
     int CellX,
@@ -20,7 +21,8 @@ public sealed record OutpostSite(
     int FloorY,
     ulong Hash,
     OutpostHut[] Huts,
-    OutpostGallery[] Galleries)
+    OutpostGallery[] Galleries,
+    Worm[] Cracks)
 {
     internal const int WarpSalt = 0x0B57;
 

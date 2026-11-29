@@ -75,6 +75,23 @@ public static class OutpostConfig
     /// <summary>The chance a gallery that ends in rock holds a chest at its face.</summary>
     public const float DeadEndChestChance = 0.5f;
 
+    /// <summary>The worm cracks off the hall's wall (a hall in solid rock is otherwise met only through its galleries):
+    /// how many (one per diagonal at most, between the galleries), how long and wide, how much a crack's heading wanders
+    /// each block and how far it may drift from the diagonal it left on (radians, so it never swings round into a gallery),
+    /// and the steepest it climbs or sinks.</summary>
+    public const int MinCracks = 2;
+    public const int MaxCracks = 4;
+    public const int MinCrackLength = 22;
+    public const int MaxCrackLength = 44;
+    public const float MinCrackRadius = 1.3f;
+    public const float MaxCrackRadius = 1.8f;
+    public const float CrackYawWander = 0.1f;
+    public const float CrackMaxDrift = 0.45f;
+    public const float CrackMaxPitch = 0.3f;
+    /// <summary>How far out toward the hall's wall a crack starts, as a share of its radii: inside the floor's edge, so it
+    /// opens off the hall wherever the flat floor cuts the oval.</summary>
+    public const float CrackStartShare = 0.55f;
+
     /// <summary>How far from its center an outpost can write, blocks: the hall, its longest gallery and a rope off its end.</summary>
     public const int Reach = (int)(MaxRadius * (1f + WarpAmplitude)) + MaxGalleryLength + 6;
 

@@ -531,6 +531,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   dressing's clusters
         WarpedOval.cs          # a carved cavern's shell distance (a den, an outpost's hall): an oval warped by the
                                #   value lattice
+        WallCracks.cs          # worm cracks off a carved cavern's wall into the caves round it (a den, an outpost's
+                               #   hall), drawn to a CrackShape
         JungleGroves.cs        # the forested caverns deep under the jungle (Dynamic only): sites, the one CellAt rule
                                #   (floor, pond, plants, vines, overgrown walls), trees per square of columns, the
                                #   ramp down to it, its jungle-echo share of the caves (EchoAt, ExpandEcho)
@@ -610,7 +612,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   (CarveNode, shared with the dens' cracks);
                                #   a node's radius times its center's cave biome factor (RadiusFactorAt)
       Outposts/                # the abandoned cave outposts (see "Abandoned outposts"; Dynamic only)
-        OutpostSite.cs         # one outpost: its cell, center, hall radii, flat floor, hash, huts and galleries; Holds
+        OutpostSite.cs         # one outpost: its cell, center, hall radii, flat floor, hash, huts, galleries and cracks; Holds
         OutpostHut.cs          # one hut: an outpost template, its turns and origin
         OutpostGallery.cs      # one gallery: heading, first and last step, rope side, chest; the lane-to-column rule
         OutpostBridge.cs       # what the terrain asks of one gallery: open floor per step, prop drops, rope lengths
@@ -621,7 +623,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       Dens/                    # the spider dens (see "Spider dens")
         DenSite.cs             # one den: its cell, center, oval radii, flat floor, hash and cracks; Holds, Encloses, Heart
         SpiderDenSites.cs      # where dens sit (a hashed 256-block cell, a hashed depth), the warped shell distance, the
-                               #   cracks; TryGetSite (cached), TryFindAt, TryFindNearest
+                               #   cracks (WallCracks); TryGetSite (cached), TryFindAt, TryFindNearest
         SpiderDenStamp.cs      # digs and dresses a den's share of a chunk: the cracks, the cavern, webs, bone piles, the
                                #   heart chest
       Structures/              # template placement (see "Structure templates and ruins")

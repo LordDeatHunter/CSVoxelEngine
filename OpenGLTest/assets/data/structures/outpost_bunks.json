@@ -1,0 +1,64 @@
+{
+  // A bunk shed in an abandoned cave outpost (OutpostSites): a plank back wall and a plank roof on four timber posts, two
+  // tiers of slab bunks along each side, a chest at the foot of one, fence rails at the front corners and cobwebs in the
+  // corners under the roof. Layer 0 is its floor.
+  "kind": "outpost",
+  "weight": 1,
+  "groundLayer": 1,
+  "palette": {
+    "p": "oak_planks",
+    "s": "oak_planks_slab",
+    "P": {"block": "oak_support_beam", "facing": "up"},
+    "f": "oak_fence",
+    "w": "cobweb",
+    "L": "lantern",
+    "C": {"block": "outpost_chest", "facing": "south"}
+  },
+  "layers": [
+    [
+      "ppppppp",
+      "ppppppp",
+      "pp ppp ",
+      "ppppppp",
+      "ppppppp",
+      "p pppp ",
+      "ppppppp"
+    ],
+    [
+      "PpppppP",
+      "s.....s",
+      "s.....s",
+      "s.....s",
+      "C......",
+      ".......",
+      "Pf...fP"
+    ],
+    [
+      "PpppppP",
+      ".......",
+      ".......",
+      ".......",
+      ".......",
+      ".......",
+      "P.....P"
+    ],
+    [
+      "PpppppP",
+      "s.....s",
+      "s..L..s",
+      "s.....s",
+      ".......",
+      ".......",
+      "Pw...wP"
+    ],
+    [
+      "ppppppp",
+      "pp.pppp",
+      "ppppppp",
+      "ppppp.p",
+      "ppppppp",
+      "pppp.pp",
+      "ppppppp"
+    ]
+  ]
+}

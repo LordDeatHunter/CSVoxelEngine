@@ -121,41 +121,12 @@ public static class SpiderDenSites
 
         var floorY = y - below;
         return new DenSite(cellX, cellZ, x, y, z, radiusX, radiusZ, radiusUp, floorY, hash,
-            BuildCracks(hash, new Vector3(x + 0.5f, floorY + 1.5f, z + 0.5f), radiusX, radiusZ));
+            WallCracks.Build(hash ^ CrackSalt, new Vector3(x + 0.5f, floorY + 1.5f, z + 0.5f), radiusX, radiusZ, Cracks));
     }
 
-    // The cracks leave the cavern low on its wall, spread round it, and wander out: a heading that drifts a little each
-    // block, a slope held to the walkable, a bore that narrows as it goes. Kept clear of the barrier.
-    private static Worm[] BuildCracks(ulong hash, Vector3 floorCenter, float radiusX, float radiusZ)
-    {
-        var rng = new SplitMix64(hash ^ CrackSalt);
-        var count = rng.NextInt(SpiderDenConfig.MinCracks, SpiderDenConfig.MaxCracks + 1);
-        var cracks = new Worm[count];
-        var floorY = WorldGenerationConfig.BarrierTopY + SpiderDenConfig.BarrierMargin;
-        for (var i = 0; i < count; i++)
-        {
-            var yaw = i * MathF.Tau / count + rng.NextFloat(-0.4f, 0.4f);
-            var pitch = rng.NextFloat(-0.12f, 0.2f);
-            var length = rng.NextInt(SpiderDenConfig.MinCrackLength, SpiderDenConfig.MaxCrackLength + 1);
-            var radius = rng.NextFloat(SpiderDenConfig.MinCrackRadius, SpiderDenConfig.MaxCrackRadius);
-            var at = floorCenter + new Vector3(MathF.Cos(yaw) * radiusX * 0.8f, 0f, MathF.Sin(yaw) * radiusZ * 0.8f);
-            var nodes = new CaveNode[length];
-            var min = new Vector3(float.MaxValue);
-            var max = new Vector3(float.MinValue);
-            for (var k = 0; k < length; k++)
-            {
-                var r = radius * (1f - 0.35f * k / length);
-                nodes[k] = new CaveNode(at, r);
-                min = Vector3.Min(min, at - new Vector3(r));
-                max = Vector3.Max(max, at + new Vector3(r));
-                at += new Vector3(MathF.Cos(yaw) * MathF.Cos(pitch), MathF.Sin(pitch), MathF.Sin(yaw) * MathF.Cos(pitch));
-                if (at.Y < floorY) at.Y = floorY;
-                yaw += rng.NextFloat(-SpiderDenConfig.CrackYawWander, SpiderDenConfig.CrackYawWander);
-                pitch = Math.Clamp(pitch * 0.95f + rng.NextFloat(-0.08f, 0.08f), -SpiderDenConfig.CrackMaxPitch,
-                    SpiderDenConfig.CrackMaxPitch);
-            }
-            cracks[i] = new Worm(nodes, min, max);
-        }
-        return cracks;
-    }
+    // The cracks leave the cavern low on its wall, spread round it, and wander out, kept clear of the barrier
+    private static readonly CrackShape Cracks = new(SpiderDenConfig.MinCracks, SpiderDenConfig.MaxCracks,
+        SpiderDenConfig.MinCrackLength, SpiderDenConfig.MaxCrackLength, SpiderDenConfig.MinCrackRadius,
+        SpiderDenConfig.MaxCrackRadius, 0.4f, SpiderDenConfig.CrackYawWander, SpiderDenConfig.CrackMaxPitch,
+        WorldGenerationConfig.BarrierTopY + SpiderDenConfig.BarrierMargin);
 }

@@ -102,6 +102,37 @@ public sealed class OutpostTests : IDisposable
     }
 
     [Fact]
+    public void ItsCracksOpenOffTheHallAndNeverCrossAGallery()
+    {
+        // Several sites, so the rule holds whatever the rolls
+        var checkedCracks = 0;
+        for (var cx = -3; cx <= 3; cx++)
+        for (var cz = -3; cz <= 3; cz++)
+        {
+            if (!OutpostSites.TryGetSite(cx, cz, out var site)) continue;
+            Assert.InRange(site.Cracks.Length, OutpostConfig.MinCracks, OutpostConfig.MaxCracks);
+            foreach (var crack in site.Cracks)
+            {
+                checkedCracks++;
+                var first = crack.Nodes[0].Center;
+                Assert.True(site.ShellDistance((int)first.X, site.FloorY + 1, (int)first.Z) < 1f, "a crack starts outside the hall");
+                foreach (var node in crack.Nodes)
+                foreach (var gallery in site.Galleries)
+                {
+                    // Along the gallery's heading and across it, from the hall's center
+                    var dx = node.Center.X - (site.CenterX + 0.5f);
+                    var dz = node.Center.Z - (site.CenterZ + 0.5f);
+                    var along = dx * gallery.DirX + dz * gallery.DirZ;
+                    var across = MathF.Abs(-dx * gallery.DirZ + dz * gallery.DirX);
+                    if (along < gallery.Start || along > gallery.End + 1) continue;
+                    Assert.True(across > 1.5f + node.Radius, $"a crack node at {node.Center} cuts into a gallery's lane");
+                }
+            }
+        }
+        Assert.True(checkedCracks > 0, "no site near the origin had a crack");
+    }
+
+    [Fact]
     public void ALegacyWorldBuildsNoOutpostCells()
     {
         var site = Nearest();

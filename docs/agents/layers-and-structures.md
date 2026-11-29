@@ -115,9 +115,14 @@ to `DepthRange` below that (never within `BarrierMargin` of the barrier); a volc
 within `DenClearance` refuses it. The **hall** (`OutpostSite`) is the den's shape, a warped oval cut flat at its floor (the
 shared `WorldGen/Caves/WarpedOval` over a `ValueLattice`, which the dens' `ShellDistance` now calls too), roomier and lower.
 A site also rolls `MinHuts..MaxHuts` **huts** (templates of kind `outpost`: `outpost_hut`, `outpost_lean_to`,
-`outpost_store`, some holding an `outpost_chest`, which rolls `loot/outpost`; stood round the center off the gallery lanes)
-and two to four **galleries** (`OutpostGallery`): straight corridors three wide and high leaving the center along the axes
-at floor level for `MinGalleryLength..MaxGalleryLength` blocks past the wall.
+`outpost_store`, `outpost_smithy` (an anvil and a heap of coal ore behind a low cobblestone wall), `outpost_bunks` (two
+tiers of slab bunks), some holding an `outpost_chest`, which rolls `loot/outpost`; stood round the center off the gallery
+lanes), two to four **galleries** (`OutpostGallery`): straight corridors three wide and high leaving the center along the
+axes at floor level for `MinGalleryLength..MaxGalleryLength` blocks past the wall, and `MinCracks..MaxCracks` **cracks**:
+worm tunnels off the hall's floor on the diagonals, between the galleries, wandering `MinCrackLength..MaxCrackLength`
+blocks out into the caves round it (`WallCracks`, the dens' crack builder, drawn to `OutpostConfig.Crack*`: a heading
+held within `CrackMaxDrift` of its diagonal so it never meets a gallery, started `CrackStartShare` of the way to the wall
+so it opens off the floor), so a hall in solid rock is not met only through its galleries.
 
 `OutpostStamp` (stage `Outposts`, after the spider dens and before the underground ruins, band `WriteBand`, a
 `StampGateTests` row) writes a chunk's share. The hall is cleared and propped: upright `oak_support_beam` columns on a
@@ -125,7 +130,8 @@ at floor level for `MinGalleryLength..MaxGalleryLength` blocks past the wall.
 side of each post's head, a standing lantern at some feet, cobwebs under the shell, and `oak_planks` wherever the floor
 lies over open cave, so a hall over a cavern is a plank platform. A gallery gets a post-beam-post frame every `FrameStep`,
 a hanging lantern under every `LanternEveryFrames`th and cobwebs under its roof; where its floor is open cave the cell's
-own content makes it a plank deck. The huts are `StructureStamper` stamps on the floor.
+own content makes it a plank deck. The huts are `StructureStamper` stamps on the floor. The cracks are carved first
+(`WormCarver.CarveNode`, as the dens' are), so the hall's own dressing wins where they meet.
 
 **Bridges need the terrain.** A chunk generates alone, so what a gallery meets comes from one plan per site
 (`OutpostPlans`, an `OutpostBridge` per gallery, cached per cell): where the floor under each lane is open (fence rails
@@ -139,7 +145,9 @@ sites never does), and `ChunkTerrainFill` builds the plans in reach before a chu
 structure's (see "Fragile everfuel" in `player-systems.md`), so an outpost is lit when found. The far LOD draws none.
 `/locate outpost` (`StructureLocator.TryFindOutpost`, within `LocateRings` cells) names the nearest hall and links a
 teleport onto its floor's center. `OutpostTests` (a pure site under its cover, every post standing on something, every
-rope and lantern held, none in a Legacy world); `visual-examples/outposts.json` (`VOXEL_TIME=147`).
+rope and lantern held, the cracks opening off the hall and never crossing a gallery's lane, none in a Legacy world), the
+outpost lantern case in `ChestServerTests` (its hanging and standing lanterns reach a client lit);
+`visual-examples/outposts.json` (`VOXEL_TIME=147`).
 
 ### Structure templates and ruins
 

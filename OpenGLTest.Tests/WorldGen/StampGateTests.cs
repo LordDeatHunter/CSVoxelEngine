@@ -92,9 +92,9 @@ public sealed class StampGateTests
                 if (WorldSeed.Profile == WorldGenProfile.Dynamic) JungleGroves.Stamp(b, ref s, x, y, z);
             }, false),
         new("Outposts", Stage.Outposts, (_, nb) => OutpostStamp.WriteBand(nb),
-            (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) =>
+            (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) =>
             {
-                if (WorldSeed.Profile == WorldGenProfile.Dynamic) OutpostStamp.Stamp(b, ref s, x, y, z);
+                if (WorldSeed.Profile == WorldGenProfile.Dynamic) OutpostStamp.Stamp(b, ref s, c, x, y, z);
             }, false),
         new("RuinsUnderground", Stage.RuinsUnderground, (_, nb) => RuinPlacement.UndergroundBand(nb),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => RuinPlacement.StampUnderground(b, ref s, x, y, z), false),

@@ -1,0 +1,66 @@
+{
+  // A smithy in an abandoned cave outpost (OutpostSites): a slab roof on four timber posts over a cobblestone floor, a
+  // low cobblestone wall round the back and one side, an anvil with a heap of coal ore by it and a lantern hanging over
+  // the anvil. No chest. Layer 0 is its floor.
+  "kind": "outpost",
+  "weight": 1,
+  "groundLayer": 1,
+  "palette": {
+    "c": "cobblestone",
+    "g": "gravel",
+    "W": "cobblestone_wall",
+    "P": {"block": "oak_support_beam", "facing": "up"},
+    "A": "anvil",
+    "o": "coal_ore",
+    "s": "oak_planks_slab",
+    "w": "cobweb",
+    "L": "lantern"
+  },
+  "layers": [
+    [
+      "ccccccc",
+      "cgcccgc",
+      "ccccccc",
+      "cc ccgc",
+      "ccccccc",
+      "cgccc c",
+      "ccccccc"
+    ],
+    [
+      "PWWWWWP",
+      "Woo....",
+      "Wo.A...",
+      "W......",
+      "W......",
+      ".......",
+      "P.....P"
+    ],
+    [
+      "P.W.W.P",
+      "Wo.....",
+      ".......",
+      ".......",
+      "W......",
+      ".......",
+      "P.....P"
+    ],
+    [
+      "Pw....P",
+      ".......",
+      "...L...",
+      ".......",
+      ".......",
+      ".......",
+      "P....wP"
+    ],
+    [
+      "sssssss",
+      "sssssss",
+      "ssss.ss",
+      "sssssss",
+      "s.sssss",
+      "sssssss",
+      "ssssss."
+    ]
+  ]
+}
