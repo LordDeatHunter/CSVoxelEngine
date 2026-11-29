@@ -1,0 +1,17 @@
+{
+  // A wooden shaft (plans/TODO.md P-19): carries the turn of a power network end to end along its axis (PowerNetworks), so a
+  // crank or a water wheel on one end drives a machine on the other. Four from two oak planks (recipes/shaft.json). Drawn
+  // spinning at its network's speed by the power pass.
+  "name": "Shaft",
+  "model": "block/shaft",
+  "facing": "horizontal",
+  // Upright on a floor or ceiling, or lying out of the wall it is placed against: the axis it turns about
+  "axisFromFace": true,
+  "power": { "kind": "shaft" },
+  "hardness": 3,
+  "sfx": "hit_wood",
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.375, 0.375, 0], "max": [0.625, 0.625, 1] }
+}

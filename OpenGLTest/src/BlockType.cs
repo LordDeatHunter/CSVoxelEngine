@@ -455,6 +455,10 @@ public sealed record BlockType
     /// ever set on a <see cref="BlockRenderer.Multiblock"/> block.</summary>
     public KilnProfile? Kiln { get; init; }
 
+    /// <summary>What the block does in a power network (its <c>power</c> object), or null when it is no power block. A
+    /// power block spins about its axis as a whole, drawn by the power pass (<c>PowerManager</c>).</summary>
+    public PowerProfile? Power { get; init; }
+
     /// <summary>The bloomery profile of this multiblock anchor (its <c>bloomery</c> object), or null when it is not a
     /// bloomery. Only ever set on a <see cref="BlockRenderer.Multiblock"/> block.</summary>
     public BloomeryProfile? Bloomery { get; init; }

@@ -471,6 +471,25 @@ is no wrought iron: the bloom is the forge metal.
   `visual-examples/anvil-forge.json` (`VOXEL_TIME=147`, the `anvil` op's `metal`/`count` and the `forge` op) films two
   bloom stacks, the recipe list on each, a pick and the hits that forge it.
 
+**Power networks** (`Simulation/Power/`, tuning `PowerConfig`, plans/TODO.md P-19) turn machines. A block's `power` object
+(`{"kind": "shaft" | "crank" | "water_wheel" | "machine", "output"}`, `PowerProfile`, `BlockSchemaParser.ParsePower`; the
+output, 0..4, only on a source) makes it a power block: it needs `facing: horizontal` and `axisFromFace` (upright on a floor or
+ceiling, or lying out of the wall it is placed against: the axis it turns about, `PowerNetworks.AxisOf`), and it spins as a
+whole, so the chunk draws none of it (`VoxelEmitter`) and `StationPasses.RenderPower` draws its block model, authored along Z,
+turned about Z by its network's angle and laid along the cell's axis. `PowerNetworks.Build` (GL-free, deterministic) joins a
+block to the block in the next cell along its own axis, either way, when that one lies along the same axis (a shaft carries
+the turn end to end; two side by side or across never touch), up to `MaxNetworkCells`; a network's key is its lowest cell.
+`PowerManager` (`World.Power`) rescans the loaded chunks whose palette holds a power block every `SweepSeconds` and rebuilds
+the networks, so no edit path needs a hook. On the authoritative side a right-click on a `hand_crank` (`BlockInteractions.
+TryTurnCrank`, so a client's `Use` intent turns it on the server) starts its spin over: its network turns at its output
+scaled by the spin left, running down to still over `CrankSpinSeconds`; a `water_wheel` turns at its output while water (a
+fluid that does not glow) touches it below or beside; a network turns at its strongest source, and a machine reads it with
+`PowerManager.SpeedAt`. A client builds the same networks from its mirrored cells and takes only each network's speed, by
+key, from the end of the station snapshot (`WriteNet`/`ReadNet`, a byte of `PowerProfile.MaxOutput`, protocol 114); both
+sides turn each network's angle at `RevolutionsPerSecond` per unit of speed. The `shaft` (four from two oak planks), the
+`hand_crank` and the `water_wheel` (each a steel gear, a shaft and planks, at the workbench) are the first blocks; machines
+come with P-21. `PowerTests`, the crank case in `GameServerTests`; `visual-examples/power.json` (`VOXEL_TIME=147`).
+
 **Work stations** (`Simulation/WorkStations/WorkStationManager`, namespace `VoxelEngine.Simulation.WorkStations`) are
 one mechanic behind the anvil, the fleshing beam and the leather table: any plain model block with a `workstation` object
 `{"tool", "recipes", "surface"}` (`WorkStationProfile`, `BlockType.WorkStation`, parsed by

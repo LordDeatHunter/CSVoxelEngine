@@ -1,0 +1,140 @@
+{
+    // A water wheel, authored along Z like a shaft: the axle end to end, a hub, and two crossed plank boards making four
+    // paddles across the whole cell, which dip into the water it stands in as it turns.
+
+    "textures": {
+        "particle": "#paddle",
+        "axle": "oak_log_side",
+        "paddle": "oak_planks"
+    },
+    "elements": [
+        {
+            "from": [
+                6,
+                6,
+                0
+            ],
+            "to": [
+                10,
+                10,
+                16
+            ],
+            "faces": {
+                "north": {
+                    "texture": "#axle"
+                },
+                "south": {
+                    "texture": "#axle"
+                },
+                "west": {
+                    "texture": "#axle"
+                },
+                "east": {
+                    "texture": "#axle"
+                },
+                "up": {
+                    "texture": "#axle"
+                },
+                "down": {
+                    "texture": "#axle"
+                }
+            }
+        },
+        {
+            "from": [
+                5,
+                5,
+                6
+            ],
+            "to": [
+                11,
+                11,
+                10
+            ],
+            "faces": {
+                "north": {
+                    "texture": "#axle"
+                },
+                "south": {
+                    "texture": "#axle"
+                },
+                "west": {
+                    "texture": "#axle"
+                },
+                "east": {
+                    "texture": "#axle"
+                },
+                "up": {
+                    "texture": "#axle"
+                },
+                "down": {
+                    "texture": "#axle"
+                }
+            }
+        },
+        {
+            "from": [
+                7,
+                0,
+                5
+            ],
+            "to": [
+                9,
+                16,
+                11
+            ],
+            "faces": {
+                "north": {
+                    "texture": "#paddle"
+                },
+                "south": {
+                    "texture": "#paddle"
+                },
+                "west": {
+                    "texture": "#paddle"
+                },
+                "east": {
+                    "texture": "#paddle"
+                },
+                "up": {
+                    "texture": "#paddle"
+                },
+                "down": {
+                    "texture": "#paddle"
+                }
+            }
+        },
+        {
+            "from": [
+                0,
+                7,
+                5
+            ],
+            "to": [
+                16,
+                9,
+                11
+            ],
+            "faces": {
+                "north": {
+                    "texture": "#paddle"
+                },
+                "south": {
+                    "texture": "#paddle"
+                },
+                "west": {
+                    "texture": "#paddle"
+                },
+                "east": {
+                    "texture": "#paddle"
+                },
+                "up": {
+                    "texture": "#paddle"
+                },
+                "down": {
+                    "texture": "#paddle"
+                }
+            }
+        }
+    ]
+}

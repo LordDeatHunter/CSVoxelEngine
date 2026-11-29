@@ -958,6 +958,57 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ARemotePlayerTurnsACrankAndEveryClientGetsItsNetworksSpeed()
+    {
+        using var turner = Connect("Turner");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(turner.Server!.Value.Spawn);
+        var crank = ContentRegistry.RequireBlock("hand_crank");
+        var shaft = ContentRegistry.RequireBlock("shaft");
+        // A crank on the end of a west-east shaft run, at eye height ahead
+        const byte alongX = 2;
+        SetCell(arena.Front, crank.Id, alongX);
+        SetCell(arena.Front + Vector3.UnitX, shaft.Id, alongX);
+        SetCell(arena.Front + 2 * Vector3.UnitX, shaft.Id, alongX);
+        Tick(PowerConfig.SweepSeconds + 0.1);
+
+        var seq = SendWorld(turner, WorldIntent.Use(arena.Eye, arena.AimAtFront, arena.Front));
+        Assert.True(AwaitResult(turner, seq), "the crank turn was refused");
+        var key = ((int)arena.Front.X, (int)arena.Front.Y, (int)arena.Front.Z);
+        Assert.True(_world.Power.SpeedAt(key) > 0f || TickUntilTurning(key), "the server's network never turned");
+
+        var inbox = InboxOf(watcher);
+        bool Turning()
+        {
+            if (inbox.Stations is not { } stations) return false;
+            var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+            try
+            {
+                mirror.GetChunkManager().Headless = true;
+                using var reader = new PacketReader(stations);
+                Assert.Equal(NetMessage.StationState, reader.Message);
+                mirror.ClientMirror.ApplyNetworkStations(reader);
+                return mirror.Power.MirroredSpeedOf(key) > 0f;
+            }
+            finally
+            {
+                mirror.SaveAndDispose();
+            }
+        }
+        var sw = Stopwatch.StartNew();
+        while (!Turning() && sw.Elapsed.TotalSeconds < 10) Tick(0.1);
+        Assert.True(Turning(), "the watcher never got the turning network's speed");
+    }
+
+    // Ticks until the network keyed at the cell turns, or a few seconds have passed
+    private bool TickUntilTurning((int X, int Y, int Z) cell)
+    {
+        var sw = Stopwatch.StartNew();
+        while (_world.Power.SpeedAt(cell) <= 0f && sw.Elapsed.TotalSeconds < 5) Tick(0.05);
+        return _world.Power.SpeedAt(cell) > 0f;
+    }
+
+    [Fact]
     public void AMalformedFrameDropsItsSenderAndTheServerKeepsServing()
     {
         // A one-byte ClientHello: the version read runs off the end of the payload

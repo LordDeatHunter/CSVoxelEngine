@@ -1,0 +1,20 @@
+{
+  // A hand crank (plans/TODO.md P-19): right-click turns it, and its network spins up to its output and runs down over
+  // PowerConfig.CrankSpinSeconds (PowerManager.Crank). Made at a workbench from a steel gear, a shaft and two oak planks.
+  "name": "Hand Crank",
+  "model": "block/hand_crank",
+  "facing": "horizontal",
+  // Upright on a floor or ceiling, or lying out of the wall it is placed against: the axis it turns about
+  "axisFromFace": true,
+  "power": { "kind": "crank", "output": 1 },
+  "hardness": 4,
+  "sfx": "hit_wood",
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.375, 0.375, 0], "max": [0.625, 0.625, 1] },
+    { "min": [0.1875, 0.1875, 0.625], "max": [0.8125, 0.8125, 0.8125] },
+    { "min": [0.625, 0.625, 0.25], "max": [0.75, 0.75, 0.625] }
+  ]
+}

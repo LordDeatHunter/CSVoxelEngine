@@ -156,6 +156,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       RealmMobManager.cs       # the realm mob managers' shared frame: the capped list, forced spawn, mirrors, the update
                                #   loop (target, hazards, loot, attack, shove, despawn), Hit and the spawn turn
       QuernManager.cs          # block-entity registry for querns: one crushable unit per cell plus a one-rotation spin timer
+      Power/                   # the power networks (P-19): PowerNetworks (GL-free joining and keys, PowerCell, PowerNetwork),
+                               #   PowerManager (the sweep, cranks and wheels, speeds and angles, the speeds on the wire)
       SaplingManager.cs        # the saplings planted in the world (an acorn, or any
                                #   ItemUseAction.PlantTree use), GL-free and main thread only
       WildlifeManager.cs       # the wild animals: heeded targets only, the boar's gore at its impact, herds spawned

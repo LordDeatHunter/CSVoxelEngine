@@ -1,0 +1,21 @@
+{
+  // A water wheel (plans/TODO.md P-19): turns its network at its output while water touches it below or beside, the
+  // steady source. Made at a workbench from a steel gear, a shaft and eight oak planks.
+  "name": "Water Wheel",
+  "model": "block/water_wheel",
+  "facing": "horizontal",
+  // Upright on a floor or ceiling, or lying out of the wall it is placed against: the axis it turns about
+  "axisFromFace": true,
+  "power": { "kind": "water_wheel", "output": 1.5 },
+  "hardness": 5,
+  "sfx": "hit_wood",
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.375, 0.375, 0], "max": [0.625, 0.625, 1] },
+    { "min": [0.3125, 0.3125, 0.375], "max": [0.6875, 0.6875, 0.625] },
+    { "min": [0.4375, 0, 0.3125], "max": [0.5625, 1, 0.6875] },
+    { "min": [0, 0.4375, 0.3125], "max": [1, 0.5625, 0.6875] }
+  ]
+}

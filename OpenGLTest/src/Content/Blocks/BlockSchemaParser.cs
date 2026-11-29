@@ -308,6 +308,32 @@ internal static class BlockSchemaParser
     /// and a size no kiln model exists for throws too; a block with no multiblock (0) keeps the
     /// default, since the renderer check refuses it anyway. Null for a block that is not a kiln.
     /// </summary>
+    /// <summary>Reads a block's <c>power</c> object (plans/TODO.md P-19): its kind and, for a source, its output; a power
+    /// block must turn about an axis (<c>axisFromFace</c>). Null for none; anything it refuses throws naming the file.</summary>
+    internal static PowerProfile? ParsePower(BlockDefinition.PowerDefinition? definition, bool axisFromFace, string path)
+    {
+        if (definition == null) return null;
+        if (!axisFromFace)
+            throw new InvalidOperationException(
+                $"Block '{path}' has a power object without facing: \"horizontal\" and axisFromFace; it has no axis to turn about.");
+        var kind = definition.Kind switch
+        {
+            "shaft" => PowerKind.Shaft,
+            "crank" => PowerKind.Crank,
+            "water_wheel" => PowerKind.WaterWheel,
+            "machine" => PowerKind.Machine,
+            _ => throw new InvalidOperationException(
+                $"Block '{path}' has power.kind '{definition.Kind}'; expected shaft, crank, water_wheel or machine."),
+        };
+        var profile = new PowerProfile(kind, definition.Output ?? 0f);
+        if (profile.IsSource && !(profile.Output > 0f && profile.Output <= PowerProfile.MaxOutput))
+            throw new InvalidOperationException(
+                $"Block '{path}' has power.output {definition.Output}; a source gives above 0 and at most {PowerProfile.MaxOutput}.");
+        if (!profile.IsSource && definition.Output != null)
+            throw new InvalidOperationException($"Block '{path}' gives power.output, but only a crank or a water wheel gives power.");
+        return profile;
+    }
+
     internal static KilnProfile? ParseKiln(BlockDefinition.KilnDefinition? definition, string path,
         int multiblockSize = MultiblockShape.DefaultSize)
     {

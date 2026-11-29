@@ -164,6 +164,19 @@ internal sealed class BlockInteractions
     /// anything else spins the plate through one full rotation (a quern already turning
     /// swallows the click). Returns whether a quern was aimed at.
     /// </summary>
+    /// <summary>A right-click on a hand crank turns it: its network spins up and runs down again
+    /// (<see cref="Simulation.Power.PowerManager.Crank"/>). Claims the click whatever is in hand.</summary>
+    internal bool TryTurnCrank(float maxDistance, PlayerContext player)
+    {
+        if (!player.Raycast(maxDistance, _chunkManager, out var hit, out _)) return false;
+        var cell = ((int)hit.X, (int)hit.Y, (int)hit.Z);
+        if (!_chunkManager.TryGetCell(cell.Item1, cell.Item2, cell.Item3, out var id, out _)
+            || BlockType.ById[id]?.Power is not { Kind: Content.Stations.PowerKind.Crank })
+            return false;
+        _world.Power.Crank(_chunkManager, cell);
+        return true;
+    }
+
     internal bool TryQuernInteract(float maxDistance, PlayerContext player)
     {
         var inventory = player.Inventory;

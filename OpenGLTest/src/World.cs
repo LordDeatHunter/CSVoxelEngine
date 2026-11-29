@@ -57,6 +57,7 @@ using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Trees;
+using VoxelEngine.Simulation.Power;
 
 namespace VoxelEngine;
 
@@ -1201,7 +1202,11 @@ public class World
 
     /// <summary>Writes the server-owned stations, including placed lanterns.</summary>
     public void WriteStations(PacketWriter writer) => StationNetCodec.WriteWorld(writer,
-        _campfires, _querns, _kilns, _casting, _smithing, _towers, ChestLids, Lanterns, Stumps, StandingCrucibles, IngotPiles);
+        _campfires, _querns, _kilns, _casting, _smithing, _towers, ChestLids, Lanterns, Stumps, StandingCrucibles, IngotPiles,
+        Power);
+
+    /// <summary>The power networks (plans/TODO.md P-19): hand cranks, water wheels and their shafts.</summary>
+    public PowerManager Power { get; } = new();
 
     /// <summary>
     /// One multiplayer-client frame: no local simulation, only the camera (and only once the chunk
@@ -1226,6 +1231,8 @@ public class World
             Camera.Update((float)deltaTime, keyboard, _chunkManager, _mobs);
 
         Placer.AdvancePlacePop(deltaTime);
+        // A client's networks turn at the server's speeds (the station snapshot), from its own mirrored cells
+        Power.Update((float)deltaTime, _chunkManager, authoritative: false);
         LocalPlayer.UpdatePlayerModel(deltaTime, _chunkManager);
 
         foreach (var remotePlayer in _remotePlayers)
@@ -1407,6 +1414,7 @@ public class World
         _debris.Update((float)deltaTime, _chunkManager);
         _campfires.Update((float)deltaTime, _chunkManager, _dropManager);
         _querns.Update((float)deltaTime, _chunkManager, _dropManager);
+        Power.Update((float)deltaTime, _chunkManager, authoritative: true);
         Stumps.Update((float)deltaTime, _chunkManager, _dropManager);
         IngotPiles.Update(_chunkManager, _dropManager);
         StandingCrucibles.Update(_chunkManager, _dropManager);

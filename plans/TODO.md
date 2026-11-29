@@ -130,8 +130,8 @@ the other while still being faster together.
 #### Arc B — expert automation
 
 - [ ] **`P-19` · Power & rotation** — P2, L.
-  Hand crank -> water wheel -> windmill -> steam; drives machines. Generalizes the quern and
-  worm patterns into a reusable **machine tick** concept. **Milestone 3.**
+  The hand crank, the water wheel and shaft networks shipped (recipes-and-metalworks.md "Power networks"). Left: the
+  windmill and steam as further sources, and a load model (a network's machines sharing its speed). **Milestone 3.**
 - [ ] **`P-20` · Logistics: belts / pipes / carts** — P2, L.
   Move items and fluids between machines. Belts and pipes are new systems; carts touch moving
   collision (`F-10`).

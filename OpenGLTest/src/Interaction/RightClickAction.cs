@@ -181,7 +181,8 @@ internal sealed class RightClickAction
             return true;
         }
 
-        if (Interactions.TryCookOrCollect(maxDistance, player) || Interactions.TryQuernInteract(maxDistance, player)
+        if (Interactions.TryCookOrCollect(maxDistance, player) || Interactions.TryTurnCrank(maxDistance, player)
+                                                  || Interactions.TryQuernInteract(maxDistance, player)
                                                   || Interactions.TryTakeStandingCrucible(maxDistance, player) || Interactions.TryTakeIngot(maxDistance, player)
                                                   || Interactions.TryKilnInteract(maxDistance, player) || Interactions.TryBloomeryInteract(maxDistance, player)
                                                   || Interactions.TryWorkStationInteract(maxDistance, player) || Interactions.TryVatInteract(maxDistance, player)

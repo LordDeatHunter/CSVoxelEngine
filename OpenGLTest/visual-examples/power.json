@@ -1,0 +1,34 @@
+{
+  // Power networks (plans/TODO.md P-19): run with VOXEL_SCRIPT=visual-examples/power.json VOXEL_TIME=147 from
+  // OpenGLTest/. Shots land in visual/power/. On the grass of stone-furnace.json (ground 13): a hand crank on the west end
+  // of a west-east run of three shafts, and beside it a water wheel standing in water on the end of a second run. From the
+  // west end, looking along the axis, the flier turns the crank with a right-click ("crank_a", then "crank_b" a moment
+  // later with its handle further round), then looks along the wheel's run ("wheel_a", "wheel_b": its paddles turned).
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [146.5, 15.6, 279.5], "yaw": -90, "pitch": -15 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "setblock", "pos": [146, 14, 277], "block": "hand_crank", "state": 2 },
+    { "op": "setblock", "pos": [147, 14, 277], "block": "shaft", "state": 2 },
+    { "op": "setblock", "pos": [148, 14, 277], "block": "shaft", "state": 2 },
+    { "op": "setblock", "pos": [149, 14, 277], "block": "shaft", "state": 2 },
+    { "op": "setblock", "pos": [146, 13, 274], "block": "water" },
+    { "op": "setblock", "pos": [146, 14, 274], "block": "water_wheel", "state": 2 },
+    { "op": "setblock", "pos": [147, 14, 274], "block": "shaft", "state": 2 },
+    { "op": "setblock", "pos": [148, 14, 274], "block": "shaft", "state": 2 },
+    { "op": "select", "slot": 9 },
+    { "op": "teleport", "pos": [144.3, 14.9, 277.5], "yaw": 0, "pitch": -8 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "place" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "crank_a", "hideHud": true },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "crank_b", "hideHud": true },
+    { "op": "teleport", "pos": [144.0, 14.9, 274.5], "yaw": 0, "pitch": -8 },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "wheel_a", "hideHud": true },
+    { "op": "wait", "seconds": 0.25 },
+    { "op": "screenshot", "name": "wheel_b", "hideHud": true }
+  ]
+}

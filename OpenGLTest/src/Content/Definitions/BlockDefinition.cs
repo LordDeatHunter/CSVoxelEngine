@@ -452,6 +452,21 @@ public sealed class BlockDefinition
     /// <c>"multiblock"</c> renderer.</summary>
     public KilnDefinition? Kiln { get; set; }
 
+    /// <summary>
+    /// What the block does in a power network (plans/TODO.md P-19): <c>{"kind": "shaft" | "crank" | "water_wheel" |
+    /// "machine", "output"}</c>, the output (0..4, a source's full speed) required of a crank or a water wheel and refused
+    /// on anything else. A power block needs <c>facing: horizontal</c> and <c>axisFromFace</c> (the axis it turns about)
+    /// and is drawn spinning by the power pass, never by the chunk.
+    /// </summary>
+    public PowerDefinition? Power { get; set; }
+
+    /// <summary>The <c>power</c> object of a power block.</summary>
+    public sealed class PowerDefinition
+    {
+        public string? Kind { get; set; }
+        public float? Output { get; set; }
+    }
+
     /// <summary>Marks a multiblock anchor as a bloomery (a solid-state iron smelter: ore and fuel in, a bloom
     /// out) and sizes its shaft. Only legal on the <c>"multiblock"</c> renderer, and never together with
     /// <see cref="Kiln"/>.</summary>

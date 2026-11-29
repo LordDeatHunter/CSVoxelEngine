@@ -1,0 +1,10 @@
+{
+  "result": "block/water_wheel",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/steel_gear", "count": 1 },
+    { "item": "block/shaft", "count": 1 },
+    { "item": "block/oak_planks", "count": 8 }
+  ]
+}

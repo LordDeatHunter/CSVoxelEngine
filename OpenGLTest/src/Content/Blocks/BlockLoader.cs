@@ -193,6 +193,7 @@ internal static class BlockLoader
             MultiblockSize = multiblockSize,
             MultiblockCellBoxes = BlockSchemaParser.ParseMultiblockBoxes(definition.Multiblock, multiblockSize, path),
             Kiln = BlockSchemaParser.ParseKiln(definition.Kiln, path, multiblockSize),
+            Power = BlockSchemaParser.ParsePower(definition.Power, axisFromFace, path),
             Bloomery = BlockSchemaParser.ParseBloomery(definition.Bloomery, multiblockSize, path),
             WorkStation = BlockSchemaParser.ParseWorkStation(definition.Workstation, renderer, path),
             Tanning = BlockSchemaParser.ParseTanning(definition.Tanning, renderer, path),

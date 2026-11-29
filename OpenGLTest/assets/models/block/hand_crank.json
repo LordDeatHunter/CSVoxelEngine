@@ -1,0 +1,108 @@
+{
+    // A hand crank, authored along Z like a shaft (its axle runs end to end so it meets the shaft it turns): a 10 px plank
+    // wheel on the axle and a handle off its rim toward the front, which orbits the axle as the crank turns.
+
+    "textures": {
+        "particle": "#wheel",
+        "axle": "oak_log_side",
+        "wheel": "oak_planks"
+    },
+    "elements": [
+        {
+            "from": [
+                6,
+                6,
+                0
+            ],
+            "to": [
+                10,
+                10,
+                16
+            ],
+            "faces": {
+                "north": {
+                    "texture": "#axle"
+                },
+                "south": {
+                    "texture": "#axle"
+                },
+                "west": {
+                    "texture": "#axle"
+                },
+                "east": {
+                    "texture": "#axle"
+                },
+                "up": {
+                    "texture": "#axle"
+                },
+                "down": {
+                    "texture": "#axle"
+                }
+            }
+        },
+        {
+            "from": [
+                3,
+                3,
+                10
+            ],
+            "to": [
+                13,
+                13,
+                13
+            ],
+            "faces": {
+                "north": {
+                    "texture": "#wheel"
+                },
+                "south": {
+                    "texture": "#wheel"
+                },
+                "west": {
+                    "texture": "#wheel"
+                },
+                "east": {
+                    "texture": "#wheel"
+                },
+                "up": {
+                    "texture": "#wheel"
+                },
+                "down": {
+                    "texture": "#wheel"
+                }
+            }
+        },
+        {
+            "from": [
+                10,
+                10,
+                4
+            ],
+            "to": [
+                12,
+                12,
+                10
+            ],
+            "faces": {
+                "north": {
+                    "texture": "#axle"
+                },
+                "south": {
+                    "texture": "#axle"
+                },
+                "west": {
+                    "texture": "#axle"
+                },
+                "east": {
+                    "texture": "#axle"
+                },
+                "up": {
+                    "texture": "#axle"
+                },
+                "down": {
+                    "texture": "#axle"
+                }
+            }
+        }
+    ]
+}

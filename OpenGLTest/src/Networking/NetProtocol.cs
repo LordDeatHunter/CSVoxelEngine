@@ -449,8 +449,10 @@ public static class NetFraming
     /// <c>Circle</c>, <c>Ring</c>) in its entry's phase field, with its surfacing point sent through them too (where the tail
     /// comes down, the ring's center); an older client would read them as a thump.
     /// 113: <see cref="NetPlayerAction.MineStart"/> and <c>MineEnd</c> in place of a break's two punches: the watchers swing
-    /// the held tool on at its pace (an axe's chop) for the whole break; an older client would show no mining at all.</summary>
-    public const int ProtocolVersion = 113;
+    /// the held tool on at its pace (an axe's chop) for the whole break; an older client would show no mining at all.
+    /// 114: the power networks' speeds (their key cell and a speed byte) at the end of the station snapshot; an older
+    /// client would misread the snapshot.</summary>
+    public const int ProtocolVersion = 114;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;
