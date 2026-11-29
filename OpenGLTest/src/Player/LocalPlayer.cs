@@ -382,6 +382,11 @@ internal sealed class LocalPlayer
             if (!_serverMode) _world.Sounds.Play(SfxLibrary.SwooshGroup);
         }
         _lastDodges = dodges;
+        // The cloud boots' air jump the physics just took poofs its cloud ring out from under the feet
+        var airJumps = Camera.AirJumpCount;
+        if (airJumps != _lastAirJumps)
+            _world.Ambient.AirJumpPoof(Camera.Position - new Vector3(0f, Camera.EyeHeight, 0f), own: true);
+        _lastAirJumps = airJumps;
         if (!_serverMode) Guard.Update((float)deltaTime);
         Player.SetGuard(_health.Guard.RaiseProgress, _health.Guard.Offhand,
             _health.Guard.Profile?.RaisedRotation ?? default);
@@ -404,6 +409,7 @@ internal sealed class LocalPlayer
 
     private int _lastSwimStrokes;
     private int _lastDodges;
+    private int _lastAirJumps;
 
     private bool _equipTracked;
 

@@ -263,7 +263,8 @@ feeds the flag into `Camera.GearAirJump` every frame (singleplayer and a client'
 hop by `ServerPlayer.AirJumps`: the server's airtime rise budget (`MovementRules.AirRiseBudget`: one jump apex per jump the
 player has plus `NetAirRiseSlackBlocks`, reset by support or a descent-then-rise near ground, widened by a bounce block and a
 queued knockback lift) is what accepts the legal hop and corrects a second (see "The movement rubberband"); no wire change,
-protocol 24. `AirJumpTests`. **Accessories**: the stat accessories are the Ring of Focus (`focus_ring`, mana regen) and the
+protocol 24. `AirJumpTests`. Each air jump poofs a ring of cloud puffs out from under the feet with the `poof` sound, which
+the others see and hear too (`AmbientEffects.AirJumpPoof`, see "Animation juice"). **Accessories**: the stat accessories are the Ring of Focus (`focus_ring`, mana regen) and the
 Charm of Reserves (`reserve_charm`, max mana), both crafted and looted, plus `amulet_of_vigor`, `miners_belt` and
 `ember_charm`; the **metal ring ladder** is `tin_ring` and `copper_ring` (+1 armor) and `bronze_ring` and `iron_ring` (+2),
 armor only (no mana, no set), never looted, the tin, copper and bronze ones cast in the ring mold (200 ml, see "Cast molds") and the iron one forged on the anvil from two blooms (`recipes/forge/iron_ring.json`, see "The bloomery and the anvil"), their armor adding to the

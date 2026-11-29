@@ -139,6 +139,22 @@ public static class JuiceConfig
     public const float SteamGrow = 0.35f;
     public const float SteamAlpha = 0.6f;
 
+    // --- Air jump poof (AmbientEffects.AirJumpPoof, FireParticleKind.Cloud on the campfire instance): the cloud
+    // boots' air jump bursts a flat ring of white puffs out from the jumper's feet, flung fast and braked hard by
+    // the drag so the ring stops about a block and a half out, each puff shrinking away over its life ---
+    public const int AirJumpPoofCount = 40;
+    public const float AirJumpPoofSpread = 0.3f;
+    public const float AirJumpPoofLifetime = 0.5f;
+    public const float AirJumpPoofMinSpeed = 6f;
+    public const float AirJumpPoofMaxSpeed = 10f;
+    /// <summary>How quickly a puff's speed dies off, per second (exponential: the speed falls by e every 1/drag
+    /// seconds).</summary>
+    public const float AirJumpPoofDrag = 7f;
+    /// <summary>Vertical speed as a share of the outward speed, either way: a little lift, so the ring is not a sheet.</summary>
+    public const float AirJumpPoofLift = 0.08f;
+    public const float AirJumpPoofSize = 0.4f;
+    public const float AirJumpPoofAlpha = 0.85f;
+
     // --- Tree fall thud (TopplingTree.TryTakeLanding -> BlockEditor.ThudTree): the moment a felled tree
     // swings flat it shakes the local camera (ShakeFalloff: this strength, scaled by how much of
     // TreeThudFullWoodCells of wood fell, full within the near radius, gone at the range), bursts

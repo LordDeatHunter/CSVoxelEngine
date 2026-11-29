@@ -113,6 +113,9 @@ public static class SfxLibrary
     /// <summary>Group played when a blade (slice, sword or axe chop) starts a swing: a swoosh.</summary>
     public const string SwooshGroup = "swoosh";
 
+    /// <summary>Group played when the cloud boots' air jump bursts its cloud ring under the jumper: a poof.</summary>
+    public const string PoofGroup = "poof";
+
     /// <summary>The group a hit on (or the mining of) a block plays: its authored <c>sfx</c>, the default for an
     /// unknown or air id, which is also what a block with no authored sfx plays.</summary>
     public static string HitGroupOf(ushort blockId) => BlockType.ById[blockId]?.Sfx ?? DefaultGroup;

@@ -141,6 +141,8 @@ public sealed class RemotePlayer
 
     private void PlayAction(NetPlayerAction action)
     {
+        // An air jump is no swing: its poof is the mirror's to show (ClientMirror), and the pose held goes on
+        if (action == NetPlayerAction.AirJump) return;
         // A bow lowered unshot drops its arms with no release snap
         if (action == NetPlayerAction.BowLowered) Model.UpdateUseCharge(0f);
         // Any action ends a break's swings; a new break starts them

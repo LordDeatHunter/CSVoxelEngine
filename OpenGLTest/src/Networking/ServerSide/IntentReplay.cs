@@ -199,6 +199,11 @@ internal sealed class IntentReplay
                 return CastFor(player, intent);
             case NetIntentKind.Dodge:
                 return DodgeFor(player, intent);
+            // Cosmetic: the others see the poof only from a player whose worn gear grants an air jump
+            case NetIntentKind.AirJump:
+                if (player.Flying || player.AirJumps == 0) return false;
+                player.NoteAction(NetPlayerAction.AirJump);
+                return true;
             case NetIntentKind.Hammer:
                 return HammerFor(player, intent);
             case NetIntentKind.StumpHit:

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Effects.Lighting;
@@ -190,6 +191,20 @@ internal sealed class AmbientEffects
                 FireParticleKind.Steam);
             puffed++;
         }
+    }
+
+    /// <summary>
+    /// The cloud boots' air jump of a body whose feet are at <paramref name="feet"/>: the poof sounds there and a flat
+    /// ring of cloud puffs bursts out from under it (<see cref="FireParticleKind.Cloud"/>). The local player's
+    /// <paramref name="own"/> poof plays centered. Cosmetic: singleplayer and a client, for the local player's own
+    /// jump and for a remote player's (<see cref="Networking.NetPlayerAction.AirJump"/>).
+    /// </summary>
+    internal void AirJumpPoof(Vector3 feet, bool own)
+    {
+        if (_serverMode) return;
+        if (own) _world.Sounds.Play(SfxLibrary.PoofGroup);
+        else _world.Sounds.PlayAt(SfxLibrary.PoofGroup, feet);
+        _fire.Puff(feet, JuiceConfig.AirJumpPoofCount, JuiceConfig.AirJumpPoofSpread, FireParticleKind.Cloud);
     }
 
     // The affected mobs and remote players within reach this frame, by squared distance to the eye (UpdateStatusParticles)

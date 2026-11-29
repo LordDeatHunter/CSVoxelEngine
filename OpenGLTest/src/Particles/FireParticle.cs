@@ -34,6 +34,10 @@ public enum FireParticleKind : byte
 
     /// <summary>A flake of ash settling over the volcanic province: small, dark gray, slowly falling.</summary>
     Ash,
+
+    /// <summary>A puff of the cloud boots' air jump ring: white, flung out flat from the jumper's feet and braked hard,
+    /// shrinking to nothing over its brief life (<see cref="JuiceConfig.AirJumpPoofCount"/>).</summary>
+    Cloud,
 }
 
 /// <summary>
@@ -62,6 +66,8 @@ public sealed class FireParticle
         FireParticleKind.Pollen or FireParticleKind.Dust or FireParticleKind.Ash =>
             ParticleConfig.SurfaceMoteAlpha * MathUtils.Clamp01(_age / (0.2f * _lifetime))
             * MathUtils.Clamp01((_lifetime - _age) / (0.3f * _lifetime)),
+        FireParticleKind.Cloud => JuiceConfig.AirJumpPoofAlpha
+                                  * (1f - MathUtils.Clamp01(_age / _lifetime) * MathUtils.Clamp01(_age / _lifetime)),
         _ => 0.45f * (1f - MathUtils.Clamp01(_age / _lifetime)),
     };
 
@@ -75,6 +81,7 @@ public sealed class FireParticle
         FireParticleKind.Pollen => ((byte)246, (byte)236, (byte)160),
         FireParticleKind.Dust => ((byte)200, (byte)172, (byte)124),
         FireParticleKind.Ash => ((byte)74, (byte)70, (byte)70),
+        FireParticleKind.Cloud => ((byte)248, (byte)250, (byte)255),
         _ => ((byte)110, (byte)110, (byte)115),
     };
 
@@ -82,6 +89,8 @@ public sealed class FireParticle
     private float _age;
     private float _lifetime;
     private float _grow;
+    // How fast the velocity dies off, per second (only a cloud puff brakes; the rest fly at a constant speed)
+    private float _drag;
     private readonly float _swayPhase;
     private float _swayAmp;
 
@@ -158,6 +167,19 @@ public sealed class FireParticle
             Size = ParticleConfig.MiasmaSize * (0.7f + 0.6f * rng.NextSingle());
             _grow = ParticleConfig.MiasmaGrow;
         }
+        else if (kind == FireParticleKind.Cloud)
+        {
+            _lifetime = JuiceConfig.AirJumpPoofLifetime * (0.8f + 0.4f * rng.NextSingle());
+            var angle = rng.NextSingle() * MathF.Tau;
+            var speed = JuiceConfig.AirJumpPoofMinSpeed
+                        + (JuiceConfig.AirJumpPoofMaxSpeed - JuiceConfig.AirJumpPoofMinSpeed) * rng.NextSingle();
+            _velocity = new Vector3(MathF.Cos(angle) * speed,
+                (rng.NextSingle() * 2f - 1f) * JuiceConfig.AirJumpPoofLift * speed, MathF.Sin(angle) * speed);
+            _drag = JuiceConfig.AirJumpPoofDrag;
+            Size = JuiceConfig.AirJumpPoofSize * (0.8f + 0.4f * rng.NextSingle());
+            // Shrinks to nothing over its life
+            _grow = -Size / _lifetime;
+        }
         else if (kind is FireParticleKind.Pollen or FireParticleKind.Dust or FireParticleKind.Ash)
         {
             _lifetime = ParticleConfig.SurfaceMoteLifetime * (0.6f + 0.8f * rng.NextSingle());
@@ -185,6 +207,7 @@ public sealed class FireParticle
         {
             FireParticleKind.Ember => 0.35f,
             FireParticleKind.Flame => 0.5f,
+            FireParticleKind.Cloud => 0f,
             _ => 0.15f,
         };
     }
@@ -203,6 +226,7 @@ public sealed class FireParticle
             IsAlive = false;
             return false;
         }
+        if (_drag > 0f) _velocity *= MathF.Exp(-_drag * deltaTime);
         Position += _velocity * deltaTime;
         var sway = MathF.Sin(_age * 3f + _swayPhase) * _swayAmp * deltaTime;
         if (wind == default)
@@ -224,7 +248,7 @@ public sealed class FireParticle
             Position += new Vector3(-wind.Y * sway + wind.X * drift * deltaTime, 0f,
                 wind.X * sway + wind.Y * drift * deltaTime);
         }
-        Size += _grow * deltaTime;
+        Size = MathF.Max(0f, Size + _grow * deltaTime);
         return true;
     }
 

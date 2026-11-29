@@ -696,6 +696,8 @@ internal sealed class ClientMirror
                 entry.Armor, entry.HeldId, entry.HeldLit, entry.OffhandId, entry.OffhandLit, entry.Dead, entry.Effects);
             if (RemotePlayer.SoundOf(started) is { } sound)
                 _world.Sounds.PlayAt(sound, entry.Eye);
+            if (started == NetPlayerAction.AirJump)
+                _world.Ambient.AirJumpPoof(entry.Eye - new Vector3(0f, Camera.EyeHeight, 0f), own: false);
         }
 
         for (var i = _remotePlayers.Count - 1; i >= 0; i--)

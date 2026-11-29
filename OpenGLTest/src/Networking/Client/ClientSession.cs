@@ -68,6 +68,8 @@ internal sealed class ClientSession
     private float netRespawnTimer;
     // The local camera's dodge count the server has been told up to (PlayerDodge.Count)
     private int netDodgesSent;
+    // The local camera's air jump count the server has been told up to (PlayerPhysics.AirJumpCount)
+    private int netAirJumpsSent;
     // The client's death screen: it asks the server to respawn only once the player chooses to
     private readonly RespawnPrompt respawnPrompt = new();
 
@@ -230,6 +232,12 @@ internal sealed class ClientSession
         {
             netDodgesSent = dodge.Count;
             SendWorldIntent(WorldIntent.Dodging(w.Camera.Position, w.Camera.LastAimDirection, dodge.Direction));
+        }
+        // An air jump is told at once too, so the others see the poof where it happened
+        if (w.Camera.AirJumpCount != netAirJumpsSent)
+        {
+            netAirJumpsSent = w.Camera.AirJumpCount;
+            SendWorldIntent(WorldIntent.AirJump(w.Camera.Position, w.Camera.LastAimDirection));
         }
         netStateTimer += deltaTime;
         if (netStateTimer >= NetworkConfig.NetPlayerStateSeconds)

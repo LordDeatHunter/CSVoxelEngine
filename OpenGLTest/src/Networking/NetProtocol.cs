@@ -455,8 +455,9 @@ public static class NetFraming
     /// 115: the machines' and item pipes' side roles on the station snapshot and <see cref="NetIntentKind.SideConfig"/>.
     /// 116: the fluid pipes' side roles on the station snapshot.
     /// 117: what each machine holds and its progress, ahead of the machines' side roles on the station snapshot; an older
-    /// client would misread the snapshot.</summary>
-    public const int ProtocolVersion = 117;
+    /// client would misread the snapshot.
+    /// 118: the air jump intent and player action (the cloud boots' poof the others see and hear).</summary>
+    public const int ProtocolVersion = 118;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

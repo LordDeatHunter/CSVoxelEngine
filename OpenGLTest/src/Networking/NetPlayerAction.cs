@@ -55,4 +55,7 @@ public enum NetPlayerAction : byte
     MineStart = 24,
     /// <summary>A break completed or was given up: the mining swings stop.</summary>
     MineEnd = 25,
+    /// <summary>The cloud boots' air jump (protocol 118): the watchers hear the poof and see the cloud ring burst
+    /// under the jumper's feet. Not a swing: it leaves whatever pose the player holds alone.</summary>
+    AirJump = 26,
 }

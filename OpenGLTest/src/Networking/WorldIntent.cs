@@ -98,6 +98,11 @@ public enum NetIntentKind : byte
     /// wrench in hand and the reach; a pipe's connection reaches every client as a cell change, the roles on the station
     /// snapshot (protocol 115).</summary>
     SideConfig = 20,
+
+    /// <summary>The player's body just took its worn gear's air jump (<see cref="Player.PlayerPhysics.AirJumpCount"/>):
+    /// purely cosmetic, the server only shows the others the poof when that player's gear grants one. Edits no cell
+    /// (protocol 118).</summary>
+    AirJump = 21,
 }
 
 /// <summary>Which left-click attack an <see cref="NetIntentKind.Attack"/> intent carries (see
@@ -148,6 +153,7 @@ public enum NetAttackKind : byte
 /// <item><see cref="NetIntentKind.Reap"/>: the cell the scythe's harvest is centered on.</item>
 /// <item><see cref="NetIntentKind.SideConfig"/>: the pipe's or machine's cell, the side (<see cref="Slot"/>) and the role
 /// and connection (<see cref="Material"/>).</item>
+/// <item><see cref="NetIntentKind.AirJump"/>: nothing beyond the eye and aim.</item>
 /// </list>
 /// GL-free and content-free.
 /// </summary>
@@ -193,7 +199,7 @@ public readonly record struct WorldIntent(
         Kind is NetIntentKind.BreakComplete or NetIntentKind.Place or NetIntentKind.Use or NetIntentKind.Throw
             or NetIntentKind.Cast or NetIntentKind.Hammer or NetIntentKind.Waystone or NetIntentKind.Forge
             or NetIntentKind.StumpHit or NetIntentKind.SelectMetal or NetIntentKind.UseCharge or NetIntentKind.HeavyCharge
-            or NetIntentKind.Shoot or NetIntentKind.SideConfig;
+            or NetIntentKind.Shoot or NetIntentKind.SideConfig or NetIntentKind.AirJump;
 
     public static WorldIntent BreakStart(Vector3 eye, Vector3 direction, Vector3 cell) =>
         new(NetIntentKind.BreakStart, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true);
@@ -251,6 +257,9 @@ public readonly record struct WorldIntent(
 
     public static WorldIntent Dodging(Vector3 eye, Vector3 direction, DodgeDirection dodge) =>
         new(NetIntentKind.Dodge, eye, direction, Dodge: dodge);
+
+    public static WorldIntent AirJump(Vector3 eye, Vector3 direction) =>
+        new(NetIntentKind.AirJump, eye, direction);
 
     /// <summary>The bit of a <see cref="NetIntentKind.SideConfig"/> intent's <see cref="Material"/> that switches a pipe
     /// side's connection off.</summary>

@@ -114,6 +114,25 @@ public sealed class RemotePlayerAnimationTests
     }
 
     [Fact]
+    public void AnAirJumpLeavesTheSwingsAndPosesThePlayerHoldsAlone()
+    {
+        TestContent.EnsureLoaded();
+        var eye = new Vector3(0f, 1.62f, 0f);
+        var sword = ContentRegistry.RequireItem("bronze_sword").Id;
+        var remote = NewRemote();
+        remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.None, 1, heldId: sword);
+        remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.HeavyCharge, 2, heldId: sword);
+        for (var i = 0; i < 30; i++) remote.Update(Dt);
+
+        // The poof is reported as the action that started, but the raised blade stays up through it
+        Assert.Equal(NetPlayerAction.AirJump,
+            remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.AirJump, 3, heldId: sword));
+        for (var i = 0; i < 30; i++) remote.Update(Dt);
+        Assert.True(remote.Model.IsChargingSword);
+        Assert.Null(RemotePlayer.SoundOf(NetPlayerAction.AirJump));
+    }
+
+    [Fact]
     public void ABowDrawsToFullAndHoldsThereUntilItsReleaseOrLowering()
     {
         TestContent.EnsureLoaded();

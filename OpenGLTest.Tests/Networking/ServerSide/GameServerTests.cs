@@ -1358,6 +1358,31 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void AnAirJumpPoofsForTheWatchersOnlyFromAPlayerWhoseGearGrantsOne()
+    {
+        using var jumper = Connect("Jumper");
+        using var watcher = Connect("Watcher");
+        var player = PlayerOf(jumper);
+        var eye = player.Position;
+        var inbox = InboxOf(watcher);
+        bool Listed() => inbox.ListedActions.TryGetValue("Jumper", out var listed) && listed == NetPlayerAction.AirJump;
+
+        // No boots, no air jump to show
+        Assert.False(AwaitResult(jumper, SendWorld(jumper, WorldIntent.AirJump(eye, -Vector3.UnitZ))));
+        Assert.NotEqual(NetPlayerAction.AirJump, player.LastAction);
+
+        var boots = ContentRegistry.RequireItem("cloud_boots").Id;
+        Assert.True(player.Inventory.Add(boots));
+        Assert.True(player.Inventory.Equipment.TryEquipAuto(
+            player.Inventory.GearEntries().Last(e => e.ItemId == boots).InstanceId));
+        Assert.True(AwaitResult(jumper, SendWorld(jumper, WorldIntent.AirJump(eye, -Vector3.UnitZ))));
+        Assert.Equal(NetPlayerAction.AirJump, player.LastAction);
+        var sw = Stopwatch.StartNew();
+        while (!Listed() && sw.Elapsed.TotalSeconds < 10) Tick(0.05);
+        Assert.True(Listed(), "the watcher never saw the air jump");
+    }
+
+    [Fact]
     public void MinedLootLandsInTheBreakersInventoryOnly()
     {
         using var breaker = Connect("Breaker");

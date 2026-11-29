@@ -361,7 +361,14 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   the campfire instance, at most `SteamPuffMaxCellsPerFrame` cells within `FireParticleRadius` a frame,
   since a waking cave pocket hardens dozens a frame far below; a client puffs where a `BlockChanges`
   entry turns a fluid into its own `hardensTo` block (a flow crusting against lava is missed there)
-  (`SteamPuffTests`). A felled tree hitting the ground thuds: `TopplingTree.TryTakeLanding` is true
+  (`SteamPuffTests`). The cloud boots' air jump poofs: `AmbientEffects.AirJumpPoof` plays the `poof` group
+  (`SfxLibrary.PoofGroup`, `assets/sfx/poof.wav`; centered for the local player, positional for another) and puffs
+  `AirJumpPoofCount` white `FireParticleKind.Cloud` particles out from under the feet through `FireParticleSystem.Puff`
+  on the campfire instance: each is flung flat (`AirJumpPoofLift` of its speed up or down at most) at
+  `AirJumpPoofMinSpeed`..`MaxSpeed`, braked by an exponential `AirJumpPoofDrag` (the only fire particle with drag) and
+  shrinks to nothing over its `AirJumpPoofLifetime`, so the ring stops about a block and a half out. `LocalPlayer` fires
+  it when `Camera.AirJumpCount` moves; another player's comes as `NetPlayerAction.AirJump` (see "World sounds")
+  (`AirJumpPoofTests`, `visual-examples/air-jump-poof.json`). A felled tree hitting the ground thuds: `TopplingTree.TryTakeLanding` is true
   exactly once, on the update its first hard impact lands (or it comes to rest), and `BlockEditor.ThudTree` then takes the cells the blocks
   are in (`TopplingTree.GatherLanded`, the cells `TakeDrops` drops at), bursts
   `LeafParticleBurstThud` leaves off the landed canopy, kicks the ground's dust up under at most

@@ -425,7 +425,11 @@ hit itself; the hits between the first and the last are not heard by others). Wh
 the chest lids (`ChestLids.LidStarted`, which follows the viewers the station broadcast carries, so a server never
 queues them), the ambient skeleton rattle and crow caw (from the nearest mob in earshot, mirrors included), and another
 player's blade swoosh and cast sound (`RemotePlayer.SoundOf` the swing a `PlayerList` entry just started, played at their
-eye by `ClientMirror.SyncRemotePlayers`).
+eye by `ClientMirror.SyncRemotePlayers`). Another player's cloud boots air jump (protocol 118): a client sends a cosmetic
+`AirJump` intent whenever its body's `AirJumpCount` moves, the server notes `NetPlayerAction.AirJump` only for a player whose
+worn gear grants one (`ServerPlayer.AirJumps`) and not flying, and `ClientMirror.SyncRemotePlayers` hands the started action to
+`AmbientEffects.AirJumpPoof` at their feet (the poof sound and cloud ring); `RemotePlayer.PlayAction` ignores it, so the pose
+the jumper holds goes on.
 
 **World intents.** A client never writes a cell: every world action is a `WorldIntent` the server
 replays for the sending player through the singleplayer rules. Each `ServerPlayer` owns a

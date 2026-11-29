@@ -1,0 +1,32 @@
+{
+  // The cloud boots' air jump poof: run with VOXEL_SCRIPT=visual-examples/air-jump-poof.json VOXEL_TIME=147 from
+  // OpenGLTest/. Shots land in visual/air-jump-poof/. The shoulder camera watches a jump, then a second Space press in
+  // the air: the poof sounds and a flat ring of white puffs bursts out from under the feet, braked to a stop about a
+  // block and a half out and shrinking away within half a second.
+  "steps": [
+    { "op": "wait", "seconds": 12 },
+    { "op": "give", "block": "item/cloud_boots", "count": 1 },
+    { "op": "teleport", "pos": [-43.5, 12.5, 62.5], "yaw": -90, "pitch": -25 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "view", "mode": "shoulder" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "walk", "keys": ["Space"], "seconds": 0.1 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "walk", "keys": ["Space"], "seconds": 0.05 },
+    { "op": "wait", "seconds": 0.03 },
+    { "op": "screenshot", "name": "burst", "hideHud": true },
+    { "op": "wait", "seconds": 0.12 },
+    { "op": "screenshot", "name": "spread", "hideHud": true },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "fading", "hideHud": true },
+    { "op": "wait", "seconds": 2 },
+    { "op": "view", "mode": "first" },
+    { "op": "teleport", "pos": [-43.5, 12.5, 62.5], "yaw": -90, "pitch": -75 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "walk", "keys": ["Space"], "seconds": 0.1 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "walk", "keys": ["Space"], "seconds": 0.05 },
+    { "op": "wait", "seconds": 0.08 },
+    { "op": "screenshot", "name": "first-person", "hideHud": true }
+  ]
+}
