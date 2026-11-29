@@ -5,6 +5,7 @@ using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Content.Stations;
 using VoxelEngine.Entities.Guarding;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
@@ -210,6 +211,8 @@ internal sealed class LeftClickAction
         if (type.Bloomery != null) return StationBars.Bloomery(_world.Smithing.Bloomeries.StateAt(ax, ay, az));
         if (type.WorkStation != null) return StationBars.WorkStation(_world.Smithing.WorkStations.StateAt(x, y, z));
         if (type.Tanning != null) return StationBars.Vat(_world.Smithing.Vats.StateAt(x, y, z));
+        if (type.Power is { Kind: PowerKind.Machine } power)
+            return StationBars.Machine(_world.Machines.StateAt((x, y, z)), power.Seconds, _world.Power.SpeedAt((x, y, z)));
         return StationBars.Mold(blockId, _world.Casting.StateAt(x, y, z));
     }
 
@@ -223,6 +226,8 @@ internal sealed class LeftClickAction
             return SmithingReadout.WorkStation(station);
         if (type?.Tanning != null && _world.Smithing.Vats.StateAt(x, y, z) is { } vat)
             return SmithingReadout.Vat(vat);
+        if (type?.Power is { Kind: PowerKind.Machine } power)
+            return StationBars.MachineDetail(power.Machine, _world.Power.SpeedAt((x, y, z)), _world.Machines.StateAt((x, y, z)));
         return null;
     }
 

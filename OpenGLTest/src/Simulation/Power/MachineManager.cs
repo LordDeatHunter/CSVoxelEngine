@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Recipes;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Networking;
@@ -23,8 +24,9 @@ namespace VoxelEngine.Simulation.Power;
 /// plans/TODO.md P-20): every <see cref="MachineConfig.PortSeconds"/> it pulls an input it has a recipe for from a chest
 /// on a pulling side, and what it makes goes into a chest or an item pipe (<see cref="PipeManager.Deliver"/>) on a pushing
 /// side, or out on top of it when none takes it.
-/// Everything here is the authoritative side's (singleplayer, the server): a client sees the drops, the chests and the
-/// spinning shafts. A machine whose block is gone drops what it held. Main thread only.
+/// Everything here is the authoritative side's (singleplayer, the server); a client mirrors what each machine holds and
+/// its progress from the station snapshot (<see cref="WriteNet"/>), for the look-at label. A machine whose block is gone
+/// drops what it held. Main thread only.
 /// </summary>
 public sealed class MachineManager
 {
@@ -222,6 +224,41 @@ public sealed class MachineManager
         foreach (var cell in Ports.Cells.Where(c => chunks.ChunkAt(c.X, c.Y, c.Z) != null
                      && KindAt(chunks, c) == MachineKind.None).ToList())
             Ports.Forget(cell);
+    }
+
+    /// <summary>Writes every machine holding something (at most <see cref="StationNetCodec.MaxEntries"/>) and then the side
+    /// roles, for the station snapshot: what a client's look-at label shows and its wrench panel reads.</summary>
+    internal void WriteNet(PacketWriter writer)
+    {
+        var count = Math.Min(_machines.Count, StationNetCodec.MaxEntries);
+        writer.Write(count);
+        foreach (var ((x, y, z), state) in _machines.Take(count))
+        {
+            StationNetCodec.WriteCell(writer, x, y, z);
+            writer.WriteId(state.InputId);
+            writer.Write(state.Count);
+            writer.Write(state.Progress);
+        }
+        Ports.WriteNet(writer);
+    }
+
+    /// <summary>Replaces the machines and their side roles with a snapshot written by <see cref="WriteNet"/> (a client's
+    /// display-only mirror; a client never works a machine).</summary>
+    internal void ReadNet(PacketReader reader)
+    {
+        var count = StationNetCodec.ReadCount(reader);
+        _machines.Clear();
+        for (var i = 0; i < count; i++)
+        {
+            var cell = StationNetCodec.ReadCell(reader);
+            var input = BlockTables.RequireAssigned(reader.ReadId());
+            var held = reader.ReadInt();
+            if (held is <= 0 or > MachineConfig.InputCap)
+                throw new System.IO.InvalidDataException($"machine holding {held}");
+            var progress = StationNetCodec.ReadFinite(reader);
+            _machines[cell] = new MachineState { InputId = input, Count = held, Progress = Math.Max(0f, progress) };
+        }
+        Ports.ReadNet(reader);
     }
 
     /// <summary>Every machine holding something by content name, for <c>stations.json</c> (at most

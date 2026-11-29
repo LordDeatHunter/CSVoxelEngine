@@ -451,8 +451,12 @@ public static class NetFraming
     /// 113: <see cref="NetPlayerAction.MineStart"/> and <c>MineEnd</c> in place of a break's two punches: the watchers swing
     /// the held tool on at its pace (an axe's chop) for the whole break; an older client would show no mining at all.
     /// 114: the power networks' speeds (their key cell and a speed byte) at the end of the station snapshot; an older
+    /// client would misread the snapshot.
+    /// 115: the machines' and item pipes' side roles on the station snapshot and <see cref="NetIntentKind.SideConfig"/>.
+    /// 116: the fluid pipes' side roles on the station snapshot.
+    /// 117: what each machine holds and its progress, ahead of the machines' side roles on the station snapshot; an older
     /// client would misread the snapshot.</summary>
-    public const int ProtocolVersion = 116;
+    public const int ProtocolVersion = 117;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

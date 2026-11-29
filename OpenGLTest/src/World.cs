@@ -1208,7 +1208,7 @@ public class World
     /// <summary>Writes the server-owned stations, including placed lanterns.</summary>
     public void WriteStations(PacketWriter writer) => StationNetCodec.WriteWorld(writer,
         _campfires, _querns, _kilns, _casting, _smithing, _towers, ChestLids, Lanterns, Stumps, StandingCrucibles, IngotPiles,
-        Power, Machines.Ports, Pipes.Ports, FluidPipes.Ports);
+        Power, Machines, Pipes.Ports, FluidPipes.Ports);
 
     /// <summary>The power networks (plans/TODO.md P-19): hand cranks, water wheels and their shafts.</summary>
     public PowerManager Power { get; } = new();

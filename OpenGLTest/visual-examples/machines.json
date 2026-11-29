@@ -3,7 +3,8 @@
   // OpenGLTest/. Shots land in visual/machines/. On the grass of power.json (ground 13): two water wheels standing in water,
   // each driving a west-east run of two shafts, a crusher on the end of the north run and a sawmill on the end of the
   // south one. The flier puts silver ore into the crusher and oak logs into the sawmill with right-clicks ("fed": the
-  // machines at rest in the chunk, the shafts turning), then waits while they work and looks at both from the east
+  // machines at rest in the chunk, the shafts turning; "label": the look-at label on the crusher, its ore count, progress
+  // bar and network speed), then waits while they work and looks at both from the east
   // ("worked": crushed silver on top of the crusher, planks and sawdust on top of the sawmill).
   "steps": [
     { "op": "creative", "on": true },
@@ -29,6 +30,8 @@
     { "op": "teleport", "pos": [149.5, 14.9, 274.3], "yaw": -90, "pitch": -8 },
     { "op": "wait", "seconds": 0.5 },
     { "op": "place" },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "label" },
     { "op": "select", "slot": 8 },
     { "op": "teleport", "pos": [153.5, 16.2, 274.5], "yaw": 180, "pitch": -22 },
     { "op": "wait", "seconds": 0.5 },

@@ -465,7 +465,7 @@ internal sealed class ClientMirror
     /// </summary>
     internal void ApplyNetworkStations(PacketReader reader) => StationNetCodec.ReadWorld(reader,
         _campfires, _querns, _kilns, _casting, _world.Smithing, _world.Towers, _world.ChestLids, _world.Lanterns, _world.Stumps, _world.StandingCrucibles, _world.IngotPiles,
-        _world.Power, _world.Machines.Ports, _world.Pipes.Ports, _world.FluidPipes.Ports);
+        _world.Power, _world.Machines, _world.Pipes.Ports, _world.FluidPipes.Ports);
 
     /// <summary>
     /// A client mirrors the health the server's <see cref="NetMessage.PlayerStatus"/> reports: the

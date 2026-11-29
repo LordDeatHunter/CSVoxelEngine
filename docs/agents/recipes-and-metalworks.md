@@ -503,8 +503,10 @@ its progress runs at the network's speed and each finished unit throws the recip
 (`DropManager.SpawnCrushed`); a machine whose block is gone drops what it held. A `mechanical_bellows` set at a tuyere
 strokes every `BellowsStrokeSeconds` at speed 1, each stroke a press of `BellowsStrokeFallBlocks` through the same
 `World.PumpBellowsAt` a landing body uses (`BloomeryManager.PressBellows`, `KilnManager.PressBellows`). What a machine holds
-is saved (`StationSaveData.Machines`); nothing goes on the wire, since a client sees only the drops and the turning shafts.
-All three are made at the workbench from steel gears or springs and a shaft. `MachineTests`, the crusher case in
+is saved (`StationSaveData.Machines`) and rides the station snapshot ahead of the machines' side roles
+(`MachineManager.WriteNet`/`ReadNet`, protocol 117), so a client's look-at label reads the same: a crusher or sawmill shows
+what it holds and how many (or that it is empty) and a bar of the unit's progress captioned with its network's speed, a
+bellows its speed (`StationBars.Machine`/`MachineDetail`). All three are made at the workbench from steel gears or springs and a shaft. `MachineTests`, the crusher case in
 `GameServerTests`; `visual-examples/machines.json` (`VOXEL_TIME=147`).
 
 **Machine side roles** (`Simulation/Logistics/`, plans/TODO.md P-20): each of a machine's six sides (`SideRoles.Faces`, the

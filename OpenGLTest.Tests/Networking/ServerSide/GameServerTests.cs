@@ -1023,6 +1023,29 @@ public sealed class GameServerTests : IDisposable
         var key = ((int)crusherCell.X, (int)crusherCell.Y, (int)crusherCell.Z);
         Assert.Equal(1, _world.Machines.StateAt(key)?.Count);
 
+        // The watcher's mirror learns what the crusher holds from the station snapshot, for its look-at label
+        var inbox = InboxOf(watcher);
+        bool MirrorHoldsOre()
+        {
+            if (inbox.Stations is not { } stations) return false;
+            var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+            try
+            {
+                mirror.GetChunkManager().Headless = true;
+                using var reader = new PacketReader(stations);
+                Assert.Equal(NetMessage.StationState, reader.Message);
+                mirror.ClientMirror.ApplyNetworkStations(reader);
+                return mirror.Machines.StateAt(key) is { Count: 1 } held && held.InputId == recipe.InputId;
+            }
+            finally
+            {
+                mirror.SaveAndDispose();
+            }
+        }
+        var wait = Stopwatch.StartNew();
+        while (!MirrorHoldsOre() && wait.Elapsed.TotalSeconds < 10) Tick(0.1);
+        Assert.True(MirrorHoldsOre(), "the watcher never saw what the crusher holds");
+
         // The crank is turned on the server as a player's turn would; the crusher works the ore while it spins
         var crankKey = (key.Item1 + 2, key.Item2, key.Item3);
         var sw = Stopwatch.StartNew();
@@ -1034,7 +1057,6 @@ public sealed class GameServerTests : IDisposable
         Assert.Contains(_world.Drops, d => d.BlockId == recipe.ResultId);
         Assert.Null(_world.Machines.StateAt(key));
 
-        var inbox = InboxOf(watcher);
         sw.Restart();
         while (!(inbox.Entities?.Any(e => e.Kind == NetEntityKind.Drop && e.ItemId == recipe.ResultId) ?? false)
                && sw.Elapsed.TotalSeconds < 10)

@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using VoxelEngine.Content;
+using VoxelEngine.Content.Stations;
 using VoxelEngine.Simulation;
+using VoxelEngine.Simulation.Power;
 using VoxelEngine.Simulation.Leatherwork;
 using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.WorkStations;
@@ -179,6 +181,27 @@ public static class StationBars
         state is { Spinning: true }
             ? [new StationBar("Grinding", state.Angle / MathF.Tau, StationBarKind.Progress)]
             : null;
+
+    /// <summary>The bar of a crusher or sawmill holding something: how far the unit being worked is
+    /// (<paramref name="seconds"/> a unit at speed 1), captioned with its network's speed. Null for an empty machine.</summary>
+    public static List<StationBar>? Machine(MachineManager.MachineState? state, float seconds, float speed) =>
+        state is { Count: > 0 }
+            ? [new StationBar(Turning(speed), seconds > 0f ? Math.Clamp(state.Progress / seconds, 0f, 1f) : 0f,
+                StationBarKind.Progress)]
+            : null;
+
+    /// <summary>The status line of a machine: what a crusher or sawmill holds and how many (or that it is empty, and
+    /// its speed), and a bellows' speed.</summary>
+    public static string MachineDetail(MachineKind kind, float speed, MachineManager.MachineState? state)
+    {
+        if (kind == MachineKind.Bellows) return Turning(speed);
+        return state is { Count: > 0 }
+            ? $"{state.Count} {Inventory.DisplayName(state.InputId)}"
+            : $"Empty, {Turning(speed).ToLowerInvariant()}";
+    }
+
+    // A network's speed as a caption
+    private static string Turning(float speed) => speed > 0f ? $"Speed {speed:0.#}" : "Not turning";
 
     /// <summary>The bars of a cast mold: its pour, its cooling or its finished cast, each labeled with the metal and the
     /// milliliters it holds of the milliliters it needs. An empty mold shows every metal it casts at zero, one bar per

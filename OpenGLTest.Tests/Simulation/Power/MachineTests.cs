@@ -5,6 +5,8 @@ using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Logistics;
 using VoxelEngine.Simulation.Power;
+using VoxelEngine.UI.Hud;
+using VoxelEngine.UI.InventoryPanel;
 using Xunit;
 
 namespace VoxelEngine.Tests.Simulation.Power;
@@ -75,6 +77,30 @@ public sealed class MachineTests
         foreach (var (id, count) in recipe.Byproducts)
             Assert.Equal(count, ids.Count(d => d == id));
         Assert.Equal(1, machines.StateAt(MachineCell)!.Count);
+    }
+
+    [Fact]
+    public void TheLookAtBarShowsWhatAMachineHoldsAndFillsWhileItWorks()
+    {
+        var (manager, _) = PoweredMachine("crusher");
+        var power = new PowerManager();
+        var machines = new MachineManager();
+        var seconds = BlockType.ById[ContentRegistry.RequireBlock("crusher").Id]!.Power!.Seconds;
+        Assert.Null(StationBars.Machine(machines.StateAt(MachineCell), seconds, 1f));
+
+        var input = InputOf("crusher");
+        machines.TryInsert(MachineCell, MachineKind.Crush, input, 3);
+        var before = Assert.Single(StationBars.Machine(machines.StateAt(MachineCell), seconds, 1f)!);
+        var detail = StationBars.MachineDetail(MachineKind.Crush, 1f, machines.StateAt(MachineCell));
+        Assert.Contains(Inventory.DisplayName(input), detail);
+        Assert.Contains("3", detail);
+
+        power.Crank(manager, (2, 2, 2));
+        power.Update(0.1f, manager, authoritative: true);
+        machines.Update(0.1f, manager, power, new DropManager(), Chests, new PipeManager(), NoPump);
+        var after = Assert.Single(StationBars.Machine(machines.StateAt(MachineCell), seconds, power.SpeedAt(MachineCell))!);
+        Assert.True(after.Fraction > before.Fraction, "the bar did not fill while the crusher worked");
+        Assert.InRange(after.Fraction, 0f, 1f);
     }
 
     [Fact]
