@@ -559,6 +559,18 @@ public static class Program
             eyeY, dt);
     }
 
+    /// <summary>
+    /// The menu, loading and saving screens have no world to hear: the lighting there is a default (night, open
+    /// sky) or the last world's, so the eye is reported indoors with no rain, which mutes a clip still playing,
+    /// starts no new one and eases the rain loop out.
+    /// </summary>
+    private static void SilenceAmbience(double deltaTime)
+    {
+        var dt = (float)MathUtils.Clamp(deltaTime, 0.0, 0.25);
+        ambience?.Update(dayness: 0f, outdoor: 0f, underwater: 0f, dt);
+        rain?.Update(rain: 0f, skyLight: 0f, underwater: 0f, depthBelowGround: 0f, eyeY: 0f, dt);
+    }
+
     private static void OnRender(double deltaTime)
     {
         // Menu, loading and saving frames draw no world at all: one flat UI pass into the
@@ -570,7 +582,7 @@ public static class Program
             renderManager.UiPasses.RenderMenuFrame(windowManager.Window,
                 screen == AppScreen.Menu ? menu.View : null, settingsMenuView,
                 screen == AppScreen.Menu ? null : loadingView, windowManager.Window.Time, panelInput.PointerWindow());
-            UpdateAmbience(deltaTime, eyeY: 0f);
+            SilenceAmbience(deltaTime);
             sfx?.Update();
             if (pending != PendingWork.None)
                 pendingFramePresented = true;
