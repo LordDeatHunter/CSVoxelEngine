@@ -560,6 +560,16 @@ public abstract class Mob
         LastHitDamage = amount;
     }
 
+    /// <summary>Kills the mob outright (<c>/killmobs</c>), past anything that turns a blow aside (a submerged magma
+    /// elemental) and without the split a hit can cause; the owner drops the loot as for any kill.</summary>
+    public void Slay()
+    {
+        if (IsDying || IsDead) return;
+        Health = 0;
+        _hitFlash = 1f;
+        HitsTaken++;
+    }
+
     /// <summary>Whether the mob is in the middle of an attack (a swing, a throw, a bite): a blow that lands now
     /// still hurts it but does not knock it back, so a hit never cancels the attack. False by default.</summary>
     public virtual bool IsMidAttack => false;

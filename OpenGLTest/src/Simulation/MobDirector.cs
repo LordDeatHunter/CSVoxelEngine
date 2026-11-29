@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Commands;
 using VoxelEngine.Content;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Effects.Sky;
@@ -463,6 +464,23 @@ internal sealed class MobDirector
     }
 
     /// <summary>
+    /// Kills every living mob <paramref name="selector"/> picks (<see cref="Mob.Slay"/>), whatever shields it from
+    /// a blow; each one's manager then drops its loot and plays its death as for any kill. Returns how many.
+    /// </summary>
+    internal int KillMobs(MobSelector selector)
+    {
+        RefreshMobs();
+        var killed = 0;
+        foreach (var mob in _mobs)
+        {
+            if (mob.IsDead || !selector.Matches(mob.Type.Name, mob.Position)) continue;
+            mob.Slay();
+            killed++;
+        }
+        return killed;
+    }
+
+    /// <summary>
     /// Spawns one mob of the named entity kind standing with its feet at <paramref name="feet"/>
     /// (the scripted visual tests' <c>spawn</c> op), a forced spawn under the hard mob cap. False
     /// for an unknown name, a kind whose manager does not exist because its content is not
@@ -561,7 +579,6 @@ internal sealed class MobDirector
         return true;
     }
 
-    /// <summary>Scenario seam: damages every live mob, so a script can film the hit reaction and the death.</summary>
     /// <summary>Scenario seam: turns the live mob nearest <paramref name="near"/> on the ground plane into a champion
     /// with <paramref name="trait"/>; false when there is none.</summary>
     internal bool MakeChampionNear(Vector3 near, ChampionTrait trait)
@@ -581,6 +598,7 @@ internal sealed class MobDirector
         return nearest != null;
     }
 
+    /// <summary>Scenario seam: damages every live mob, so a script can film the hit reaction and the death.</summary>
     internal void DamageAllMobs(int amount)
     {
         RefreshMobs();

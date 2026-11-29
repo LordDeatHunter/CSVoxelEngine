@@ -197,6 +197,7 @@ OpenGLTest/
       ICommandPlayer.cs        # a player a command acts on: Feet, modes, Teleport, Give, TrySetModes, Kill
       Suggestion.cs            # one completion: what it inserts and what the popup shows
       CommandSuggestions.cs    # Suggest's answer: ReplaceStart, the ranked completions, the usage hint
+      MobSelector.cs           # which mobs a command picks: a kind (or any) within a radius of a point (Matches)
       SuggestionRanking.cs     # filters and orders completions: prefix match, then a match inside, by letter-pair similarity
       GameCommands.cs          # Create: the dispatcher with every game command registered
       Arguments/               # IArgumentType (TokenCount, Syntax, TryParse, CouldStart, Suggest) and its kinds: WordArgument,
@@ -206,6 +207,7 @@ OpenGLTest/
                                #   (/help's)
       Definitions/             # one class per command with its Register: HelpCommand, TeleportCommand (LineTo, the /tp a link
                                #   suggests), GiveCommand, SummonCommand, TimeCommand, WeatherCommand, GameModeCommand, FlyCommand, KillCommand,
+                               #   KillMobsCommand (/killmobs, alias /butcher),
                                #   LocateCommand (Tower, Volcano, Den, Grove, Outpost, BasaltRuin: the linked /locate answers), OperatorCommands (/op and /deop,
                                #   multiplayer-only)
     Config/                    # every tuning constant, one static class per domain (all const or static
@@ -223,6 +225,7 @@ OpenGLTest/
       LightingConfig.cs        # alpha cutoff, atlas anisotropy, light spread, shadow cascades, point and fire
                                #   lights, fog, tonemap exposure, eye adaptation
       ManaConfig.cs            # the mana pool: start max, growth per known part and its cap, the refill time
+      CommandConfig.cs         # chat command tuning: /spawn's look reach and miss distance, /killmobs' widest radius
       CombatConfig.cs          # combat tuning: the stamina pool (max, refill per activity, sprint drain, spend pause, jump cost,
                                #   exhaustion), the guard (raise cost, front cone, blocked shove, guarded walk)
       MapConfig.cs             # the map: the cave slice's roof probe, step and depth, the layer switch hold, the scan radius and

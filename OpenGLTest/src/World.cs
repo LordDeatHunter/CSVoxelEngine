@@ -8,6 +8,7 @@ using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Chunks.Streaming;
+using VoxelEngine.Commands;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Effects.Lighting;
@@ -744,6 +745,10 @@ public class World
     /// <c>spawn</c> op (see <see cref="MobDirector.SpawnEntity"/>).</summary>
     public bool SpawnEntity(string name, Vector3 feet, int size = SlimeSize.Min, int tier = 0) =>
         Director.SpawnEntity(name, feet, size, tier);
+
+    /// <summary>Kills every living mob <paramref name="selector"/> picks (<c>/killmobs</c>, see
+    /// <see cref="MobDirector.KillMobs"/>) and returns how many.</summary>
+    public int KillMobs(MobSelector selector) => Director.KillMobs(selector);
 
     /// <summary>Whether the boss <paramref name="entity"/> could be woken at the solid <paramref name="cell"/>
     /// now: the world is playing and the summon rule holds (desert sand, none alive). A client judges the

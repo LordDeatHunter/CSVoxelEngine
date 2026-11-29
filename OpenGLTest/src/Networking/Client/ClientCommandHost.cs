@@ -33,6 +33,8 @@ internal sealed class ClientCommandHost(World world, ChatView chat) : ICommandHo
 
     public bool SpawnEntity(string name, Vector3 feet) => throw RunsOnTheServer();
 
+    public int KillMobs(MobSelector selector) => throw RunsOnTheServer();
+
     public TowerManager? Towers => null;
 
     public void Announce(string text) => throw RunsOnTheServer();

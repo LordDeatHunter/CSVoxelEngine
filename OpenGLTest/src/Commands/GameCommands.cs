@@ -18,6 +18,7 @@ public static class GameCommands
         GameModeCommand.Register(dispatcher);
         FlyCommand.Register(dispatcher);
         KillCommand.Register(dispatcher);
+        KillMobsCommand.Register(dispatcher);
         LocateCommand.Register(dispatcher);
         OperatorCommands.Register(dispatcher);
         return dispatcher;

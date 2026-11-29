@@ -38,6 +38,11 @@ public sealed class RecordingCommandHost : ICommandHost
         return true;
     }
 
+    /// <summary>The living mobs <see cref="KillMobs"/> picks from, by kind and position.</summary>
+    public List<(string Kind, Vector3 Position)> Mobs { get; } = [];
+
+    public int KillMobs(MobSelector selector) => Mobs.RemoveAll(mob => selector.Matches(mob.Kind, mob.Position));
+
     public TowerManager? Towers => null;
 
     public void Announce(string text) => Announced.Add(text);

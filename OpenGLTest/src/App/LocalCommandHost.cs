@@ -31,6 +31,8 @@ internal sealed class LocalCommandHost(World world, ChatView chat) : ICommandHos
 
     public bool SpawnEntity(string name, Vector3 feet) => world.SpawnEntity(name, feet);
 
+    public int KillMobs(MobSelector selector) => world.KillMobs(selector);
+
     public TowerManager? Towers => world.Towers;
 
     public IWorldSource? WorldSource => world.GetChunkManager().WorldSource;

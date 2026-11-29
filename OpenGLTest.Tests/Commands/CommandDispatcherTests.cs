@@ -365,6 +365,33 @@ public sealed class CommandDispatcherTests
     }
 
     [Fact]
+    public void KillMobsPicksByRadiusAroundTheSourceByKindOrAll()
+    {
+        var kinds = VoxelEngine.Entities.EntityRegistry.ByName.Keys.Take(2).ToArray();
+        var near = _self.Feet + new Vector3(3f, 0f, 0f);
+        var far = _self.Feet + new Vector3(50f, 0f, 0f);
+        _host.Mobs.AddRange([(kinds[0], near), (kinds[0], far), (kinds[1], near), (kinds[1], far)]);
+
+        // A radius alone takes every kind near the source
+        Run("/killmobs 10");
+        Assert.Equal([(kinds[0], far), (kinds[1], far)], _host.Mobs);
+
+        // A kind takes only that kind, anywhere unless a radius narrows it
+        Run($"/killmobs {kinds[0].ToUpperInvariant()} 10");
+        Assert.Equal(2, _host.Mobs.Count);
+        Run($"/butcher {kinds[0]}");
+        Assert.Equal([(kinds[1], far)], _host.Mobs);
+
+        Run("/killmobs all");
+        Assert.Empty(_host.Mobs);
+
+        // Nothing left to kill is answered, not silent
+        _host.Replies.Clear();
+        Run("/killmobs all");
+        Assert.Contains("No creatures", _host.LastReply);
+    }
+
+    [Fact]
     public void ACommandThatNeedsAPlayerRefusesASourceWithNone()
     {
         var replies = new List<string>();

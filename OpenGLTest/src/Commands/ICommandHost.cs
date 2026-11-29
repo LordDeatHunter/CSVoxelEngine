@@ -33,6 +33,10 @@ public interface ICommandHost
     /// cannot (an unspawnable kind, a full mob cap).</summary>
     bool SpawnEntity(string name, Vector3 feet);
 
+    /// <summary>Kills every living mob <paramref name="selector"/> picks, as a lethal blow would (each drops its
+    /// loot), and returns how many.</summary>
+    int KillMobs(MobSelector selector);
+
     /// <summary>The battle towers, so <c>/locate</c> skips a conquered one.</summary>
     TowerManager? Towers { get; }
 

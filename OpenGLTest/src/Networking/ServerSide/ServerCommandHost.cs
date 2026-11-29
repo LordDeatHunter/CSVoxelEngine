@@ -50,6 +50,8 @@ internal sealed class ServerCommandHost(ServerState state, ServerBroadcasts broa
 
     public bool SpawnEntity(string name, Vector3 feet) => state.World.SpawnEntity(name, feet);
 
+    public int KillMobs(MobSelector selector) => state.World.KillMobs(selector);
+
     public TowerManager? Towers => state.World.Towers;
 
     public IWorldSource? WorldSource => state.World.GetChunkManager().WorldSource;

@@ -697,6 +697,42 @@ public sealed class GameServerTests : IDisposable
         Assert.Equal(inbox.Weather.Value, mirror.At(_world.LightingTime + 12345.0));
     }
 
+    [Fact]
+    public void AnOperatorsKillMobsKillsOnlyTheNamedKindAndTheClientSeesItGo()
+    {
+        using var op = Connect("Butcher");
+        _server.Operators.Add(op.PlayerName);
+        var feet = op.Server!.Value.Spawn - new Vector3(0f, Camera.EyeHeight, 0f);
+        Assert.True(_world.SpawnEntity("goblin", feet + new Vector3(3f, 0f, 0f)));
+        Assert.True(_world.SpawnEntity("slime", feet + new Vector3(-3f, 0f, 0f)));
+        var inbox = InboxOf(op);
+        var sw = Stopwatch.StartNew();
+        while (!(inbox.Entities?.Any(e => e.Kind == NetEntityKind.Goblin) ?? false) && sw.Elapsed.TotalSeconds < 15)
+        {
+            _server.Pump(0.01);
+            Thread.Sleep(5);
+            inbox.Drain(op);
+        }
+        Assert.Contains(inbox.Entities!, e => e.Kind == NetEntityKind.Goblin);
+
+        SendLine(op, "/killmobs goblin");
+        AwaitSystemLine(op, m => m.Text.Contains("Killed", StringComparison.Ordinal));
+
+        // The goblin dies on the server and reaches the client dead (or gone); the slime lives on in both
+        Assert.All(_world.Goblins, goblin => Assert.True(goblin.IsDead || goblin.IsDying));
+        Assert.Contains(_world.Slimes, slime => !slime.IsDead);
+        static bool GoblinAlive(NetEntity e) => e.Kind == NetEntityKind.Goblin && e.Health > 0;
+        sw.Restart();
+        while (inbox.Entities!.Any(GoblinAlive) && sw.Elapsed.TotalSeconds < 15)
+        {
+            _server.Pump(0.01);
+            Thread.Sleep(5);
+            inbox.Drain(op);
+        }
+        Assert.DoesNotContain(inbox.Entities!, GoblinAlive);
+        Assert.Contains(inbox.Entities!, e => e.Kind == NetEntityKind.Slime && e.Health > 0);
+    }
+
     [Theory]
     [InlineData(VoxelEngine.Entities.Wildlife.Firefly.EntityName, NetEntityKind.Firefly)]
     [InlineData(VoxelEngine.Entities.Wildlife.Crab.EntityName, NetEntityKind.Crab)]

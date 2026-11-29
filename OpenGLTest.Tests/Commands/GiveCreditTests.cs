@@ -163,6 +163,7 @@ public sealed class GiveCreditTests : IDisposable
         public double LightingTime => 0;
         public void SetLightingTime(double seconds) { }
         public bool SpawnEntity(string name, Vector3 feet) => false;
+        public int KillMobs(MobSelector selector) => 0;
         public TowerManager? Towers => null;
         public void Announce(string text) { }
         public IOperatorAdmin? Operators => null;

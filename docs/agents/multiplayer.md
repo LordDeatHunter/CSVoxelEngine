@@ -935,7 +935,9 @@ generated from the trees, filtered to what the source may run. The commands: `/h
 returns a no-room error), `/summon <entity> [x y z]`, `/time dawn|sunrise|morning|noon|day|dusk|sunset|night|midnight | set <s> | add <s>` (dawn and dusk name sunrise
 and sunset, morning sits halfway between sunrise and noon), `/weather clear|overcast|rain|storm [seconds]` (holds that
 weather for everyone, then hands back to the seeded cycle; the server broadcasts the clock at once),
-`/gamemode survival|creative [target]`, `/fly [on|off [target]]`, `/kill [target]`, `/locate tower|volcano|den|basalt_ruin` and `/op <name>`
+`/gamemode survival|creative [target]`, `/fly [on|off [target]]`, `/kill [target]`, `/killmobs all | <radius> | <entity> [radius]` (alias `/butcher`; kills the
+living mobs `MobSelector` picks, around the source's feet, through `ICommandHost.KillMobs` -> `MobDirector.KillMobs`,
+which `Mob.Slay`s each so its manager drops the loot and syncs the death as for any kill), `/locate tower|volcano|den|basalt_ruin` and `/op <name>`
 / `/deop <name>` (any name, online or not, `Arg.PlayerName`), all but `/help` and `/locate` operator-only. A root marked
 `.MultiplayerOnly()` (`/op`, `/deop`) exists only where the host has an operator list (`ICommandHost.Operators`,
 null on `LocalCommandHost`): singleplayer answers it with `CommandDispatcher.MultiplayerOnlyReply` and never offers or
