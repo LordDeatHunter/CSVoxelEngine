@@ -58,6 +58,27 @@ public sealed class PowerTests
         Assert.Equal(networks.Select(n => (n.Key, n.Cells.Count)), PowerNetworks.Build(reversed).Select(n => (n.Key, n.Cells.Count)));
     }
 
+    [Fact]
+    public void AMachineTakesAShaftEndAgainstAnySideWhateverItsOwnAxis()
+    {
+        var crusher = ContentRegistry.RequireBlock("crusher");
+        var cells = new Dictionary<(int X, int Y, int Z), PowerCell>();
+        void Add(PowerCell c) => cells[c.Cell] = c;
+        // An upright crusher (placed on a floor) with a west-east shaft's end against its east side
+        Add(Cell(0, 0, 0, crusher, Upright));
+        Add(Cell(1, 0, 0, Shaft, AlongX));
+        // A north-south shaft's end against its south side: the crusher links the two runs
+        Add(Cell(0, 0, 1, Shaft, AlongZ));
+        // A shaft lying across the crusher's north side (along X) shows no end to it: apart
+        Add(Cell(0, 0, -1, Shaft, AlongX));
+        // A second machine beside the first on a different axis: machines do not join each other across
+        Add(Cell(-1, 0, 0, crusher, AlongZ));
+
+        var networks = PowerNetworks.Build(cells);
+        var joined = Assert.Single(networks, n => n.Cells.Any(c => c.Cell == (0, 0, 0)));
+        Assert.Equal(new[] { (0, 0, 0), (0, 0, 1), (1, 0, 0) }, joined.Cells.Select(c => c.Cell).OrderBy(c => c));
+    }
+
     private static (ChunkManager Manager, Chunk Chunk) Area() => MeshTestWorld.WalledArea();
 
     [Fact]

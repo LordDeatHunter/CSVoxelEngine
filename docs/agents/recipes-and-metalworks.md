@@ -478,7 +478,10 @@ ceiling, or lying out of the wall it is placed against: the axis it turns about,
 whole, so the chunk draws none of it (`VoxelEmitter`) and `StationPasses.RenderPower` draws its block model, authored along Z,
 turned about Z by its network's angle and laid along the cell's axis. `PowerNetworks.Build` (GL-free, deterministic) joins a
 block to the block in the next cell along its own axis, either way, when that one lies along the same axis (a shaft carries
-the turn end to end; two side by side or across never touch), up to `MaxNetworkCells`; a network's key is its lowest cell.
+the turn end to end; two side by side or across never touch), and a machine to a block on any of its six sides that lies
+along the axis toward it, whatever the machine's own axis (`PowerNetworks.Joins`: a shaft's end drives a crusher placed on a
+floor, and a machine between two shafts on different axes links them like a gearbox; two machines join only end to end), up
+to `MaxNetworkCells`; a network's key is its lowest cell.
 `PowerManager` (`World.Power`) rescans the loaded chunks whose palette holds a power block every `SweepSeconds` and rebuilds
 the networks, so no edit path needs a hook. On the authoritative side a right-click on a `hand_crank` (`BlockInteractions.
 TryTurnCrank`, so a client's `Use` intent turns it on the server) starts its spin over: its network turns at its output
@@ -493,7 +496,7 @@ come with P-21 (below). `PowerTests`, the crank case in `GameServerTests`; `visu
 **Powered machines** (`Simulation/Power/MachineManager`, `World.Machines`, tuning `MachineConfig`, plans/TODO.md P-21) are
 power blocks of kind `machine` with a `machine` (`"crush" | "saw" | "bellows"`, `MachineKind`) and, for a crusher or a
 sawmill, `seconds` a unit at speed 1 (`PowerProfile.Machine`/`Seconds`, `BlockSchemaParser.ParseMachine` refuses either on
-the wrong block). They join their network like a shaft (placed with `axisFromFace` against a shaft's end) but stand still:
+the wrong block). They join their network like a shaft, and also take a shaft's end against any side (`PowerNetworks.Joins`), but stand still:
 the chunk draws them and `PowerManager.PowerView` skips them; `PowerManager.Machines()` lists each with its network's speed.
 On the authoritative side only, a `crusher` (by the quern's `recipes/crush`, every unit) or a `sawmill` (by `recipes/saw`,
 the quern's schema with byproducts: a log into 16 planks and 2 `sawdust`, a quick fuel) holds a stack of one input up to

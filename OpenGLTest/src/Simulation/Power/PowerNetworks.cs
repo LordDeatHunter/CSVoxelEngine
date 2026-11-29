@@ -33,7 +33,8 @@ public sealed class PowerNetwork
 /// <summary>
 /// The power networks of a set of power blocks, GL-free and deterministic (plans/TODO.md P-19): a block joins the block
 /// in the next cell along its own axis, either way, when that block lies along the same axis, so a shaft carries the turn
-/// end to end and a crank or a wheel on a shaft's end drives it, but two shafts side by side never touch. A network's key
+/// end to end and a crank or a wheel on a shaft's end drives it, but two shafts side by side never touch; a machine also
+/// takes a shaft's end against any of its sides, whatever its own axis (<see cref="Joins"/>). A network's key
 /// is its lowest cell, so a client that mirrors the cells finds the same networks and keys as the server and takes only
 /// their speeds off the wire.
 /// </summary>
@@ -77,13 +78,17 @@ public static class PowerNetworks
                 var at = queue.Dequeue();
                 var cell = cells[at];
                 members.Add(cell);
-                var (sx, sy, sz) = Step(cell.Axis);
-                foreach (var sign in new[] { 1, -1 })
+                for (var axis = 0; axis < 3; axis++)
                 {
-                    var next = (at.X + sx * sign, at.Y + sy * sign, at.Z + sz * sign);
-                    if (seen.Contains(next) || !cells.TryGetValue(next, out var other) || other.Axis != cell.Axis) continue;
-                    seen.Add(next);
-                    queue.Enqueue(next);
+                    var (sx, sy, sz) = Step(axis);
+                    foreach (var sign in Signs)
+                    {
+                        var next = (at.X + sx * sign, at.Y + sy * sign, at.Z + sz * sign);
+                        if (seen.Contains(next) || !cells.TryGetValue(next, out var other) || !Joins(cell, other, axis))
+                            continue;
+                        seen.Add(next);
+                        queue.Enqueue(next);
+                    }
                 }
             }
             queue.Clear();
@@ -93,6 +98,23 @@ public static class PowerNetworks
             networks.Add(new PowerNetwork(key, members));
         }
         return networks;
+    }
+
+    private static readonly int[] Signs = [1, -1];
+
+    /// <summary>
+    /// Whether two power blocks in neighboring cells along <paramref name="axis"/> join: when both lie along it (end to
+    /// end), or when one is a machine and the other lies along it (a shaft's end against any side of a machine, whichever
+    /// way the machine was placed, so a machine between two shafts on different axes links them). Symmetric.
+    /// </summary>
+    public static bool Joins(PowerCell a, PowerCell b, int axis)
+    {
+        var aAlong = a.Axis == axis;
+        var bAlong = b.Axis == axis;
+        if (aAlong && bAlong) return true;
+        var aMachine = a.Profile.Kind == PowerKind.Machine;
+        var bMachine = b.Profile.Kind == PowerKind.Machine;
+        return (aMachine && !bMachine && bAlong) || (bMachine && !aMachine && aAlong);
     }
 
     private static int Compare((int X, int Y, int Z) a, (int X, int Y, int Z) b)

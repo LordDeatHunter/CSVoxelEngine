@@ -3,7 +3,8 @@
   // power network turns, one unit every "seconds" at speed 1 (MachineManager). Right-click with an ore puts the stack in;
   // anything else takes it back. A plain box for now: the model is a placeholder (USER_TODO.md).
   // Placed like a shaft (facing horizontal, axisFromFace): it lies along the axis of the face it was put against and
-  // joins the power network along it (PowerNetworks), so put it against a shaft's end. The chunk draws it standing still.
+  // joins the power network along it (PowerNetworks); a shaft's end against any of its sides also drives it, whichever way
+  // it was placed. The chunk draws it standing still.
   "name": "Crusher",
   "model": "block/crusher",
   "facing": "horizontal",
