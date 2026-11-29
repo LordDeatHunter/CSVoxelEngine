@@ -58,7 +58,7 @@ public sealed class SandwormFuryTests
     }
 
     [Fact]
-    public void ARidgeMarksEachPointBeforeItEruptsAndEruptsEveryPointOnce()
+    public void ASandMarksEachPointBeforeItEruptsAndEruptsEveryPointOnce()
     {
         var ridge = new SandRidge(Vector3.Zero, Vector3.UnitX);
         var marked = new List<Vector3>();

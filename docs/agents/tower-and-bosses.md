@@ -536,8 +536,25 @@ the sand surface is simply not exposed.
   at a target `RidgeMinRange..RidgeMaxRange` off, on a `RidgeChance` roll with its cooldown over, the burrowed worm stops
   and drives a `SandRidge` (GL-free) along the line to where the target is going: its front marks a point every
   `RidgeStepBlocks` at `RidgeSpeed` (sand kicked up) and each erupts `RidgeDelaySeconds` later, throwing every target
-  within `RidgeRadius` up for `RidgeDamage`, once per ridge (`SandwormManager.BillRidge`). A client's mirror runs its own
-  ridge from its head and heading when the phase arrives (`Sandworm.RidgeMarks`/`RidgeBursts` feed
-  `SandwormEffects`). `SandwormFuryTests`.
+  within `RidgeRadius` up for `RidgeDamage`, once per ridge (`SandwormManager.BillEruptions`). A client's mirror runs its own
+  ridge from its head and heading when the phase arrives (`Sandworm.SandMarks`/`SandBursts`, every eruption's marks and
+  bursts, feed `SandwormEffects`). `SandwormFuryTests`.
+- **Tail slam and encircle (plans/COMBAT.md CB-13)**, three phases appended after `Ridge` (protocol 112). The **tail slam**
+  (`SandwormPhase.TailSlam`): a dash that ends or a dive that goes under arms one check on the next dig step; a target within
+  `TailSlamReachBlocks` of the tail segment (`SandwormSenses.Tail`, the chain's last) draws it: the worm holds still while the
+  point where the target stood churns (`Telegraph` rising over `TailSlamWindupSeconds`), then the tail comes down there once
+  (`SandwormBrain.TakeTailSlam`): every target within `TailSlamRadius` takes `TailSlamDamage` as a `HitKind.Heavy` blow, so
+  only a raised shield turns it, thrown `TailSlamKnockback` back (`SandwormManager.TailSlam`); it digs on
+  `TailSlamRecoverSeconds` later. The **encircle**, enraged only: from a dig at a target `RingMinRange..RingMaxRange` off
+  with its cooldown over, it circles the target under the sand (`SandwormPhase.Circle`, `CircleRadiusBlocks` out at
+  `CircleTurnsPerSecond`, its center following the target, a churned wake over the head) for `CircleSeconds`, then stops
+  facing a rolled yaw and closes a `SandRing` (GL-free, `SandwormPhase.Ring`) on where the target stood: `RingSteps` rings
+  from `RingStartRadius` down to `RingEndRadius`, one every `RingStepSeconds`, `RingPoints` round each less the ones within
+  half of `RingGapDegrees` of the gap yaw, each erupting `RingDelaySeconds` after its ring is marked and throwing a target
+  within `RingRadius` up for `RingDamage`, once a ring. Through all three the server sends the surfacing point
+  (`Sandworm.SendsSurfacePoint`: the slam point, the ring's center) beside the phase, so a mirror marks and bursts the slam
+  at its windup and closes the same ring from that center and its heading (`Sandworm.ReplayRing`/`ReplayTailSlam`).
+  `SandwormSlamAndRingTests`, the ring case in `GameServerTests`; `visual-examples/sandworm-ring.json` (`VOXEL_TIME=147`)
+  films a circle and a ring from the shoulder.
 - Known gaps: the death is only a shrink and a sink; the worm hurts players only (no mobs, no blocks); the numbers are first
   guesses from the scenario, not a play-tested balance; DevStudio shows the three parts stacked at the origin.

@@ -176,6 +176,7 @@ public sealed class SandwormManager : IMobPopulation
             Bite(worm, targets);
             Spit(worm, targets);
             DiveShock(worm, targets);
+            TailSlam(worm, targets);
         }
 
         _spits.Update(deltaTime, chunks, targets);
@@ -194,30 +195,62 @@ public sealed class SandwormManager : IMobPopulation
     // Which blast of an enraged spit's fan comes next
     private int _spitFan;
 
-    // The ridge each target was last thrown by, so one ridge throws a target once
-    private readonly Dictionary<IMobTarget, SandRidge> _ridgeStruck = new();
+    // The ridge or ring each target was last thrown by, so one ridge or one ring throws a target once
+    private readonly Dictionary<IMobTarget, object> _eruptionStruck = new();
 
-    // Every ridge point that erupted this step throws up each grounded or standing target near it, once per ridge
-    private void BillRidge(Sandworm worm, IReadOnlyList<IMobTarget> targets)
+    // Every ridge or ring point that erupted this step throws up each target near it, once per ridge or ring
+    private void BillEruptions(Sandworm worm, IReadOnlyList<IMobTarget> targets)
     {
-        var bursts = worm.Brain.RidgeBursts;
-        if (bursts.Count == 0 || worm.Brain.Ridge is not { } ridge) return;
+        var bursts = worm.Brain.SandBursts;
+        if (bursts.Count == 0) return;
+        if (worm.Brain.Ridge is { } ridge)
+            BillEruptions(worm, targets, ridge, SandwormConfig.RidgeRadius, SandwormConfig.RidgeHeight,
+                SandwormConfig.RidgeDamage, SandwormConfig.RidgeLift);
+        else if (worm.Brain.Ring is { } ring)
+            BillEruptions(worm, targets, ring, SandwormConfig.RingRadius, SandwormConfig.RingHeight,
+                SandwormConfig.RingDamage, SandwormConfig.RingLift);
+    }
+
+    private void BillEruptions(Sandworm worm, IReadOnlyList<IMobTarget> targets, object hazard, float radius, float height,
+        int damage, float lift)
+    {
+        var bursts = worm.Brain.SandBursts;
         for (var t = 0; t < targets.Count; t++)
         {
             var target = targets[t];
             if (target.IsImmune || target.IsDead) continue;
-            if (_ridgeStruck.TryGetValue(target, out var last) && ReferenceEquals(last, ridge)) continue;
+            if (_eruptionStruck.TryGetValue(target, out var last) && ReferenceEquals(last, hazard)) continue;
             foreach (var point in bursts)
             {
-                if (!MobTargets.InShockwave(point, target.Eye, SandwormConfig.RidgeRadius, SandwormConfig.RidgeHeight)) continue;
-                _ridgeStruck[target] = ridge;
-                var away = new Vector3(target.Eye.X - point.X, 0f, target.Eye.Z - point.Z);
-                if (away.LengthSquared() < 0.01f) away = Vector3.UnitX;
-                if (target.TakeHit(SandwormConfig.RidgeDamage, HitKind.Area, Vector3.Normalize(away), 3f,
-                        SandwormConfig.RidgeLift, worm.Type.DisplayName))
-                    DamageDealtThisFrame += SandwormConfig.RidgeDamage;
+                if (!MobTargets.InShockwave(point, target.Eye, radius, height)) continue;
+                _eruptionStruck[target] = hazard;
+                if (target.TakeHit(damage, HitKind.Area, AwayFrom(point, target), 3f, lift, worm.Type.DisplayName))
+                    DamageDealtThisFrame += damage;
                 break;
             }
+        }
+    }
+
+    // The unit ground direction from point out to target (any way when it stands right on it)
+    private static Vector3 AwayFrom(Vector3 point, IMobTarget target)
+    {
+        var away = new Vector3(target.Eye.X - point.X, 0f, target.Eye.Z - point.Z);
+        return away.LengthSquared() < 0.01f ? Vector3.UnitX : Vector3.Normalize(away);
+    }
+
+    // The tail came down: every target near the point takes a heavy blow, which only a raised shield turns
+    private void TailSlam(Sandworm worm, IReadOnlyList<IMobTarget> targets)
+    {
+        if (!worm.Brain.TakeTailSlam(out var point)) return;
+        for (var i = 0; i < targets.Count; i++)
+        {
+            var target = targets[i];
+            if (target.IsImmune || target.IsDead
+                || !MobTargets.InShockwave(point, target.Eye, SandwormConfig.TailSlamRadius, SandwormConfig.TailSlamHeight))
+                continue;
+            if (target.TakeHit(SandwormConfig.TailSlamDamage, HitKind.Heavy, AwayFrom(point, target),
+                    SandwormConfig.TailSlamKnockback, 0f, worm.Type.DisplayName))
+                DamageDealtThisFrame += SandwormConfig.TailSlamDamage;
         }
     }
 
@@ -252,9 +285,7 @@ public sealed class SandwormManager : IMobPopulation
             if (target.IsImmune || target.IsDead || !target.IsGrounded
                 || !MobTargets.InShockwave(point, target.Eye, SandwormConfig.DiveShockRadius, SandwormConfig.DiveShockHeight))
                 continue;
-            var away = new Vector3(target.Eye.X - point.X, 0f, target.Eye.Z - point.Z);
-            if (away.LengthSquared() < 0.01f) away = Vector3.UnitX;
-            if (target.TakeHit(SandwormConfig.DiveShockDamage, HitKind.Area, Vector3.Normalize(away),
+            if (target.TakeHit(SandwormConfig.DiveShockDamage, HitKind.Area, AwayFrom(point, target),
                     SandwormConfig.DiveShockKnockback, 0f, worm.Type.DisplayName))
                 DamageDealtThisFrame += SandwormConfig.DiveShockDamage;
         }
@@ -275,7 +306,7 @@ public sealed class SandwormManager : IMobPopulation
         worm.Brain.Aggression = MathUtils.SmoothStep(0f, 1f, 1f - worm.Health / (float)Math.Max(1, worm.MaxHealth));
         var velocity = seen != null && PickBody(worm, targets) is { } body ? body.Velocity : Vector3.Zero;
         worm.Update(deltaTime, target, (x, z) => SandwormGround.At(chunks, x, z), velocity);
-        BillRidge(worm, targets);
+        BillEruptions(worm, targets);
     }
 
     // Keeps the worm digging toward where it last saw a target for TargetMemorySeconds after it loses it, so a

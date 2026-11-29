@@ -70,13 +70,14 @@ internal sealed class ServerBroadcasts
         _entitySeen.Clear();
 
         using var writer = new PacketWriter(NetMessage.EntityList);
-        // A sandworm also sends its body segments, and while digging the point it will surface at, entries sharing its id
+        // A sandworm also sends its body segments, and the point it will surface at (or slam, or ring) while it has one,
+        // entries sharing its id
         var wormExtras = 0;
         for (var i = 0; i < mobs.Count; i++)
         {
             if (mobs[i] is not Sandworm worm) continue;
             wormExtras += worm.Chain.Count - 1;
-            if (worm is { Phase: SandwormPhase.Dig, Telegraph: > 0f }) wormExtras++;
+            if (worm.SendsSurfacePoint) wormExtras++;
         }
         writer.Write(mobs.Count + wormExtras + drops.Count + primed.Count + falling.Count + projectiles.Count);
         for (var i = 0; i < mobs.Count; i++)
@@ -135,7 +136,7 @@ internal sealed class ServerBroadcasts
             for (var s = 1; s < sandworm.Chain.Count; s++)
                 NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.SandwormSegment, IdFor(mob), sandworm.Chain[s], 0f,
                     0, s, 0, Vector3.Zero));
-            if (sandworm is { Phase: SandwormPhase.Dig, Telegraph: > 0f })
+            if (sandworm.SendsSurfacePoint)
                 NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.SandwormTarget, IdFor(mob), sandworm.SurfacePoint, 0f,
                     (int)MathF.Round(sandworm.Telegraph * 1000f), 0, 0, Vector3.Zero));
         }

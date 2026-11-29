@@ -243,6 +243,45 @@ public static class SandwormConfig
     public const float RidgeCooldownSeconds = 10f;
     public const float RidgeCooldownMinSeconds = 6f;
 
+    /// <summary>The tail slam (plans/COMBAT.md CB-13): when a dash ends or a dive goes back under with a target within
+    /// TailSlamReachBlocks of the tail segment, the worm holds still while its tail rises over where the target stood
+    /// (the sand churns there) for TailSlamWindupSeconds, then brings it down: every target within TailSlamRadius (and
+    /// TailSlamHeight over the sand) takes TailSlamDamage as a heavy blow, which only a raised shield turns, and is thrown
+    /// TailSlamKnockback back. The worm digs on TailSlamRecoverSeconds later.</summary>
+    public const float TailSlamReachBlocks = 7f;
+    public const float TailSlamWindupSeconds = 0.9f;
+    public const float TailSlamRecoverSeconds = 0.5f;
+    public const float TailSlamRadius = 2.4f;
+    public const float TailSlamHeight = 3f;
+    public const int TailSlamDamage = 30;
+    public const float TailSlamKnockback = 9f;
+
+    /// <summary>The encircle (plans/COMBAT.md CB-13, enraged only): from a dig at a target RingMinRange..RingMaxRange
+    /// off and off its cooldown, the worm circles the target under the sand CircleRadiusBlocks out for CircleSeconds at
+    /// CircleTurnsPerSecond, then stops facing where the ring leaves its gap: a ring of eruptions (SandRing) closes in
+    /// on where the target stood, RingSteps rings from RingStartRadius down to RingEndRadius, one every RingStepSeconds,
+    /// RingPoints round each less a gap of RingGapDegrees; each point erupts RingDelaySeconds after its ring is marked
+    /// and throws every target within RingRadius up for RingDamage, once a ring. Its cooldown falls from
+    /// RingCooldownSeconds to RingCooldownMinSeconds with the worm's fury.</summary>
+    public const float RingMinRange = 3f;
+    public const float RingMaxRange = 16f;
+    public const float CircleRadiusBlocks = 7f;
+    public const float CircleSeconds = 2.4f;
+    public const float CircleTurnsPerSecond = 0.35f;
+    public const float RingStartRadius = 7f;
+    public const float RingEndRadius = 1f;
+    public const int RingSteps = 5;
+    public const float RingStepSeconds = 0.45f;
+    public const int RingPoints = 18;
+    public const float RingGapDegrees = 60f;
+    public const float RingDelaySeconds = 0.55f;
+    public const float RingRadius = 1.3f;
+    public const float RingHeight = 2.2f;
+    public const int RingDamage = 20;
+    public const float RingLift = 9f;
+    public const float RingCooldownSeconds = 14f;
+    public const float RingCooldownMinSeconds = 9f;
+
     /// <summary>The dive shockwave: where the diving head goes back under, every target on the ground within
     /// DiveShockRadius (and DiveShockHeight over the sand) takes DiveShockDamage and is thrown out; a jump dodges it.</summary>
     public const float DiveShockRadius = 6f;

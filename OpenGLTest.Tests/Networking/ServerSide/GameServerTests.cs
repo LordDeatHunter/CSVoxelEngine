@@ -1635,6 +1635,60 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ASandwormsRingReachesTheClientWhoseMirrorEruptsTheSameRing()
+    {
+        using var client = Connect("Prey");
+        var spawn = client.Server!.Value.Spawn;
+        var feet = spawn - new Vector3(0f, Camera.EyeHeight, 0f);
+        Assert.True(_world.SpawnEntity(Sandworm.EntityName, feet + new Vector3(10f, 0f, 0f)));
+        var worm = Assert.Single(_world.Sandworms);
+        // The ring a circle ends in (the test world has no desert to circle in), closing on the player
+        worm.Brain.StartRing(feet, 1.1f);
+        var ring = Assert.IsType<SandRing>(worm.Brain.Ring);
+        // One worm step turns it to face the gap, as the step a circle ends in does
+        worm.Update(0.001f, null, (_, _) => (feet.Y, true));
+
+        var inbox = InboxOf(client);
+        var sw = Stopwatch.StartNew();
+        bool Heard() => inbox.Entities?.Exists(e => e.Kind == NetEntityKind.Sandworm && e.Ammo == (int)SandwormPhase.Ring) == true;
+        while (sw.Elapsed.TotalSeconds < 5 && !Heard())
+        {
+            _server.Pump(0.01);
+            Thread.Sleep(5);
+            DrainAll();
+        }
+        Assert.True(Heard(), "the client never heard the ring phase");
+        var carried = Assert.Single(inbox.Entities!, e => e.Kind == NetEntityKind.Sandworm);
+        var center = Assert.Single(inbox.Entities!, e => e.Kind == NetEntityKind.SandwormTarget && e.Id == carried.Id);
+        Assert.Equal(ring.Center, center.Position);
+
+        var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        try
+        {
+            mirror.GetChunkManager().Headless = true;
+            mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
+            var copy = Assert.Single(mirror.Sandworms);
+            Assert.Equal(SandwormPhase.Ring, copy.Phase);
+
+            // The mirror closes the same ring: its eruptions are the server ring's own points, gap and all
+            var expected = new HashSet<Vector3>();
+            for (var step = 0; step < ring.Steps; step++) expected.UnionWith(ring.RingAt(step));
+            var seen = new HashSet<Vector3>();
+            for (var t = 0f; t < 10f; t += 0.02f)
+            {
+                copy.AnimateMirrorFrame(0.02f, (_, _) => (ring.Center.Y, true));
+                seen.UnionWith(copy.SandBursts);
+            }
+            Assert.NotEmpty(seen);
+            Assert.All(seen, p => Assert.Contains(expected, e => Vector3.DistanceSquared(e, p) < 1e-4f));
+        }
+        finally
+        {
+            mirror.SaveAndDispose();
+        }
+    }
+
+    [Fact]
     public void AClientSeesATowerDoorOpenOnceItsFloorIsCleared()
     {
         using var client = Connect("Climber");

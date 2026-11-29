@@ -444,8 +444,11 @@ public static class NetFraming
     /// sweep that strikes) and <see cref="NetIntentKind.Reap"/> (its harvest, asked for as the sweep lands); an
     /// older server would refuse both.
     /// 111: <see cref="NetEntityKind.Crab"/>, the beach's crab; an older client would drop the unknown kind and never
-    /// see it.</summary>
-    public const int ProtocolVersion = 111;
+    /// see it.
+    /// 112: the sandworm's tail slam, circle and ring phases (<see cref="Entities.Sandworms.SandwormPhase.TailSlam"/>,
+    /// <c>Circle</c>, <c>Ring</c>) in its entry's phase field, with its surfacing point sent through them too (where the tail
+    /// comes down, the ring's center); an older client would read them as a thump.</summary>
+    public const int ProtocolVersion = 112;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

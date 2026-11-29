@@ -56,10 +56,11 @@ internal sealed class SandwormEffects
                 _states[worm] = state = new State { Phase = worm.Phase };
             state.Seen = true;
             Step(worm, state, deltaTime);
-            // A ridge's front kicks sand up as it passes, and each eruption throws a burst and a jolt
-            foreach (var mark in worm.RidgeMarks)
+            // A ridge's front, a ring as it starts and a rising tail kick sand up where the eruption will come, and each
+            // eruption throws a burst and a jolt
+            foreach (var mark in worm.SandMarks)
                 Burst(mark.X, mark.Z, 6, SandwormConfig.TelegraphSpeedMin * 2f, SandwormConfig.TelegraphRadiusMin * 0.6f);
-            foreach (var burst in worm.RidgeBursts)
+            foreach (var burst in worm.SandBursts)
             {
                 Burst(burst.X, burst.Z, 22, SandwormConfig.TelegraphSpeedMax, SandwormConfig.RidgeRadius);
                 _camera.AddShake(ShakeFalloff.Trauma(SandwormConfig.ThumpShake, SandwormConfig.QuakeNearBlocks,
@@ -97,6 +98,17 @@ internal sealed class SandwormEffects
                 var point = worm.SurfacePoint;
                 if (worm.Telegraph > 0f) Churn(state, point.X, point.Z, worm.Telegraph, dt);
                 _camera.AddShake(SandwormEffectRules.HoldTrauma(SandwormEffectRules.QuakeTrauma(worm.Phase, distance), dt));
+                break;
+            case SandwormPhase.TailSlam:
+                // The sand churns harder where the tail will come down as it rises
+                var slam = worm.SurfacePoint;
+                if (worm.PhaseSeconds < SandwormConfig.TailSlamWindupSeconds)
+                    Churn(state, slam.X, slam.Z, MathUtils.Clamp01(worm.PhaseSeconds / SandwormConfig.TailSlamWindupSeconds), dt);
+                break;
+            case SandwormPhase.Circle:
+                // A wake of churned sand over the head as it circles under the sand, and the quake of a digging worm
+                Churn(state, head.X, head.Z, 0.6f, dt);
+                _camera.AddShake(SandwormEffectRules.HoldTrauma(SandwormEffectRules.QuakeTrauma(SandwormPhase.Dig, distance), dt));
                 break;
             case SandwormPhase.Dash:
                 DustTrail(worm, state, dt);

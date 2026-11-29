@@ -8,7 +8,7 @@ A rework of combat, to give the player defensive options, make weapons play diff
 It adds stamina, shield and sword blocking, one- and two-handed items, charged heavy attacks and faster daggers.
 Elites are renamed to champions. Tower skeleton warriors, golem-like brutes and a new goblin chieftain gain guards,
 and the Skeleton King and Sandworm fights are reworked. Stages land in order, one commit each.
-Last updated 2026-11-24.
+Last updated 2026-11-29.
 
 ## In progress
 
@@ -16,11 +16,7 @@ Nothing.
 
 ## Open
 
-- [ ] **`CB-13` Sandworm tail slam and encircle** - P2, M.
-  The rest of `CB-9`: a telegraphed tail slam (a heavy blow a shield blocks) when the player stands by the body after a
-  breach or a dash, and an encircle in phase 2 (it circles the player under the sand, then a ring of eruptions with one
-  gap closes in). *Hook:* `SandwormBrain` phases (append after `Ridge`), `SandRidge`-style GL-free hazards, the chain's
-  tail segment for the slam point.
+Nothing.
 
 ## Reference
 
@@ -35,5 +31,6 @@ Nothing.
 - A blocked blow does not yet make the attacker recoil (the hit has no mob reference); `CB-7`'s mob guard can add it.
 - Mob hits carry a `HitKind` (`Entities/HitKind.cs`), and `IMobTarget.TakeHit` returns whether the hit landed.
   Managers bill damage and apply on-hit effects only for a landed hit.
-- The worm's chomp from below is `Area`, because no guard faces down. The worm's dash and the magma elemental's
-  strikes are `Heavy`. The king's slam stays `Area` until `CB-8` turns it into the bludgeon.
+- The worm's chomp from below is `Area`, because no guard faces down. The worm's dash and tail slam and the magma
+  elemental's strikes are `Heavy`. The worm's tail does not visibly rise for its slam yet: the slam point churns and erupts,
+  but the chain is not posed (a feel pass can lift the last segments). The king's slam stays `Area` until `CB-8` turns it into the bludgeon.
