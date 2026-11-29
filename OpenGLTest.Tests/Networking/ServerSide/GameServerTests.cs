@@ -1255,6 +1255,38 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ARopeARemotePlayerHoldsAgainstARopeLengthensTheChainForEveryClient()
+    {
+        using var climber = Connect("Climber");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(climber.Server!.Value.Spawn);
+        var rope = ContentRegistry.RequireBlock("rope").Id;
+        // A rope hanging two cells from a stone ceiling, its lowest cell at eye height
+        var top = new Vector3(arena.X + 2, arena.Y + 3, arena.Z);
+        SetCell(top + Vector3.UnitY, Stone);
+        SetCell(top, rope);
+        SetCell(top - Vector3.UnitY, rope);
+        SetCell(top - 2 * Vector3.UnitY, rope);
+        GrantAsSurvival(climber, rope, 1);
+
+        // Aimed at the chain's middle cell, the new rope goes under its lowest, not beside the cell hit
+        var hit = top - Vector3.UnitY;
+        var aim = Vector3.Normalize(hit + new Vector3(0.5f) - arena.Eye);
+        var seq = SendWorld(climber, WorldIntent.Place(arena.Eye, aim, hit, -Vector3.UnitX));
+        Assert.True(AwaitResult(climber, seq), "the rope placement was refused");
+        var end = top - 3 * Vector3.UnitY;
+        Assert.Equal(rope, CellAt(end).Id);
+        Assert.Equal(BlockType.Air, CellAt(hit - Vector3.UnitX).Id);
+
+        var inbox = InboxOf(watcher);
+        bool Heard() => inbox.Broadcast.Exists(c => (c.X, c.Y, c.Z) == ((int)end.X, (int)end.Y, (int)end.Z) && c.Id == rope);
+        var sw = Stopwatch.StartNew();
+        while (!Heard() && sw.Elapsed.TotalSeconds < 10)
+            Tick(0.05);
+        Assert.True(Heard(), "the watcher never saw the chain lengthen");
+    }
+
+    [Fact]
     public void AHammerHitIsJudgedByTheHammersGapOnTheServer()
     {
         using var client = Connect("Smith");

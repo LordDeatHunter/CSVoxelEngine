@@ -24,8 +24,6 @@ Nothing.
 - [ ] **`CL-8` Hell scenario coordinates** - P3, S. `visual-examples/hell.json` and its siblings still teleport to the old
   hell depth (y -430; hell's top is -601 since the barrier moved), so they film the overworld's deep caves. Re-find their
   spots. **Hook:** `visual-examples/hell*.json`, `HellLayers`.
-- [ ] **`CL-6` Rope loopback case** - P2, S. A `GameServerTests` case: a remote player lengthens a rope and every client sees the
-  chain. **Hook:** `GameServerTests`, `BlockSupport.TryChainEnd`.
 
 ## Reference
 - An outpost's bridge plan costs about 0.14 s a site (it generates the chunks its galleries cross through the probe), measured
