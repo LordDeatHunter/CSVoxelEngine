@@ -419,6 +419,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       LocalWeather.cs          # the weather at the eye: rain, snow or dust by climate, faded toward the sky islands and in hell
       Lightning.cs             # a storm's flashes as a pure function of the clock (every client flashes together)
       RoofMap.cs               # where falling weather stops around the eye: the floor over the first cover per column
+      RainRipples.cs           # rain landing on open water around the eye starts small splash ripples (sampled landings)
     WorldGen/                  # procedural worldgen: terrain, biomes, caves and worms, the
                                #   tree front end and batches, clouds, the generational cache
       WorldGenProfile.cs      # persisted Legacy/Dynamic generation recipe selector

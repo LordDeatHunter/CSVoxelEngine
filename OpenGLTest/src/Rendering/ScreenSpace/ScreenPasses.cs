@@ -9,7 +9,7 @@ using VoxelEngine.Juice;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering.Atmosphere;
 using VoxelEngine.UI;
-using VoxelEngine.WorldGen;
+using VoxelEngine.Weather;
 
 namespace VoxelEngine.Rendering.ScreenSpace;
 
@@ -254,10 +254,8 @@ internal sealed class ScreenPasses : IDisposable
         _gl.DepthMask(true);
     }
 
-    // What a falling drop stops on: anything solid, any fluid and leaves
     private static bool StopsRain(ChunkManager chunks, int x, int y, int z) =>
-        chunks.TryGetCell(x, y, z, out var id, out _) && id != 0
-        && (BlockType.IsSolid(id) || BlockType.IsFluid(id) || TreeGenerator.IsLeaf(id));
+        chunks.TryGetCell(x, y, z, out var id, out _) && RoofMap.StopsRain(id);
 
     // A column's stored terrain height (a client's streamed one too), or null when it has not arrived
     private static int? TerrainTop(IColumnSource columns, int x, int z) =>

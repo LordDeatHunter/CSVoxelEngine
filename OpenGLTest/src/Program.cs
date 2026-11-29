@@ -596,6 +596,7 @@ public static class Program
         UpdateAmbience(deltaTime, world.Camera.Position.Y);
         sfx?.SetListener(world.Camera.Position, world.Camera.Forward);
         sfx?.Update();
+        world.Ambient.UpdateRainRipples((float)deltaTime, renderManager.Lighting.Air.Weather.Rain);
         renderManager.WaterRipples.Pack(world.Ambient.Ripples.Ripples, world.Camera.RenderEye);
         renderManager.BeginFrame(world.Camera);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.Lighting);

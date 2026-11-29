@@ -131,6 +131,15 @@ public static class WeatherConfig
     public const float SnowWindDrift = 1.6f;
     public const float DustWindDrift = 14f;
 
+    /// <summary>Rain landings sampled a second at full rain within the radius (blocks) around the eye
+    /// (<c>RainRipples</c>), at most so many a frame; each that lands on water starts a ripple of that strength (0..1)
+    /// and size (a player-sized crossing is 1).</summary>
+    public const float RainRipplesPerSecond = 14f;
+    public const int RainRipplesMaxPerFrame = 4;
+    public const float RainRippleRadiusBlocks = 10f;
+    public const float RainRippleStrength = 0.3f;
+    public const float RainRippleScale = 0.55f;
+
     /// <summary>A rain streak's length and width, a snowflake's and a dust mote's size (blocks).</summary>
     public const float RainStreakLength = 0.9f;
     public const float RainStreakWidth = 0.035f;

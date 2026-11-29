@@ -336,7 +336,13 @@ buffer, every drop hashed from `gl_VertexID` into a world-anchored box (`Precipi
 snow and dust as soft swaying dots, as many as the form's strength asks of `RainDropsMax`/`SnowFlakesMax`/
 `DustMotesMax`; a `RoofMap` (the floor over the first solid, fluid or leaf cell per column, or covered outright where
 the column's terrain stands over the box) rebuilt every `OcclusionRefreshSeconds` and uploaded as an R32F texture
-keeps them from under roofs, canopies and cave ceilings. `WeatherTests`, `SurfaceAtmosphereTests`, the weather cases in
+keeps them from under roofs, canopies and cave ceilings (the cover rule is `RoofMap.StopsRain`). Rain also dimples open
+water: the drops are GPU-generated, so `Weather/RainRipples` samples `RainRipplesPerSecond` landings a second at full
+rain over random columns within `RainRippleRadiusBlocks` of the eye, follows each down from the top of the box to the
+first cell `StopsRain` holds and, when that is water (not lava), starts a small splash ripple there
+(`RippleSystem.Spawn`, `RainRippleStrength`/`RainRippleScale`); `AmbientEffects.UpdateRainRipples`, called from
+`Program.OnRender` with the eye's local rain, runs it in singleplayer and on each client from the mirrored weather,
+never on a server (`RainRipplesTests`, `visual-examples/rain-ripples.json` at `VOXEL_TIME=147`). `WeatherTests`, `SurfaceAtmosphereTests`, the weather cases in
 `GameServerTests` and `NetworkProtocolTests`; `visual-examples/weather.json` (`VOXEL_TIME=147`: clear, overcast, rain,
 storm, under a canopy, snow, a dust storm, above the cloud slab and at the sky islands). The rain is heard too:
 `Audio/RainAmbience` loops `assets/sfx/ambience/rain_loop.wav` at `EyeAtmosphere.Weather.Rain` (so not in snow, dust or

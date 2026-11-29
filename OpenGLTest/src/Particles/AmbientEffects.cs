@@ -14,6 +14,7 @@ using VoxelEngine.Particles.Collapse;
 using VoxelEngine.Particles.Heave;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
+using VoxelEngine.Weather;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.Status;
@@ -500,6 +501,15 @@ internal sealed class AmbientEffects
 
     // The local player's water-splash memory (its swim state, Camera.IsInWater)
     private readonly WaterSplashTracker _playerSplash = new();
+
+    private readonly RainRipples _rainRipples = new();
+
+    /// <summary>The rain landing on open water around the eye dimples it (<see cref="RainRipples"/>), by the eye's local
+    /// rain (0..1). Cosmetic: never on a server.</summary>
+    internal void UpdateRainRipples(float deltaTime, float rain)
+    {
+        if (!_serverMode) _rainRipples.Update(deltaTime, rain, Camera.RenderEye, _chunkManager, Ripples);
+    }
 
     /// <summary>
     /// Every body that crossed a water surface this frame throws droplets off it

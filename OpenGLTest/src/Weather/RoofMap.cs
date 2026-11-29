@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Weather;
 
@@ -20,6 +21,11 @@ public sealed class RoofMap(int radius)
     /// <summary>World x and z of column (0, 0).</summary>
     public int OriginX { get; private set; }
     public int OriginZ { get; private set; }
+
+    /// <summary>What a falling drop stops on: anything solid, any fluid and leaves (the drawn drops' cover and
+    /// <see cref="RainRipples"/>' landings alike).</summary>
+    public static bool StopsRain(ushort id) =>
+        id != 0 && (BlockType.IsSolid(id) || BlockType.IsFluid(id) || TreeGenerator.IsLeaf(id));
 
     /// <summary>
     /// Rescans every column around (<paramref name="eyeX"/>, <paramref name="eyeZ"/>) from <paramref name="topY"/>
