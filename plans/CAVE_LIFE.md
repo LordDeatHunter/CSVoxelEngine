@@ -21,9 +21,6 @@ Nothing.
   `CaveBiomes.At`/`Fill` and the jungle tube carve to agree, as `CaveEchoVolumes` does for the frozen and desert echoes), and a
   way in: a worm tunnel or a jungle shaft down to it (today a grove is met only where a cave happens to cut its wall).
   **Hook:** `JungleGroves.Build`, `CaveEchoVolumes`, `JungleShafts`.
-- [ ] **`CL-8` Hell scenario coordinates** - P3, S. `visual-examples/hell.json` and its siblings still teleport to the old
-  hell depth (y -430; hell's top is -601 since the barrier moved), so they film the overworld's deep caves. Re-find their
-  spots. **Hook:** `visual-examples/hell*.json`, `HellLayers`.
 
 ## Reference
 - An outpost's bridge plan costs about 0.14 s a site (it generates the chunks its galleries cross through the probe), measured
