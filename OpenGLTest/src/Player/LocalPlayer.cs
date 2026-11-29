@@ -305,7 +305,7 @@ internal sealed class LocalPlayer
     /// <summary>The local player as a <see cref="PlayerContext"/>, refreshed from the camera.</summary>
     internal PlayerContext LocalContext()
     {
-        _localContext.Eye = Camera.Position;
+        _localContext.Eye = Camera.AimEye;
         _localContext.Forward = Camera.ViewDirection;
         _localContext.ViewDirection = Camera.ViewDirection;
         _localContext.IsCreative = Camera.IsCreative;

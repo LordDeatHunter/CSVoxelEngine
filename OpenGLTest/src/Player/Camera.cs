@@ -105,6 +105,10 @@ public class Camera : IMobTarget
     public float PlayerYaw => IsOrbit ? OrbitPlayerYaw : Yaw;
     /// <summary>View eye: the head in first person, the pulled-in shoulder camera in third.</summary>
     public Vector3 RenderEye => _shoulder.RenderEye;
+    /// <summary>The eye every aim leaves from: <see cref="Position"/> lowered as far as the crouch has lowered the
+    /// view, so a crouched crosshair hits what it is drawn over. Raycasts, throws and the intents a client sends
+    /// (whose eye the server replays them from) use it; movement and collision keep reading <see cref="Position"/>.</summary>
+    public Vector3 AimEye => Position - Vector3.UnitY * _head.SneakEyeOffset;
     /// <summary>
     /// F5 transition state, 0 in first person and 1 in shoulder-surf, eased over
     /// <c>ShoulderTransitionSeconds</c>. The camera offset, the view direction and the

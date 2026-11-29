@@ -42,7 +42,7 @@ internal sealed class ShoulderRig
     internal bool IsShoulderSurf => Mode != CameraMode.FirstPerson;
     internal CameraMode Mode { get; private set; } = CameraMode.FirstPerson;
     internal bool IsOrbit => Mode == CameraMode.Orbit;
-    internal Vector3 RenderEye => _owner.Position + _shoulderOffset;
+    internal Vector3 RenderEye => _owner.AimEye + _shoulderOffset;
     internal float ShoulderBlend => MathUtils.SmoothStep(ShoulderBlendT);
     internal Vector3 ViewDirection => _shoulderViewDir.NormalizeSafeOr(_owner.GetForwardVector(), 1e-8f);
     internal Vector3 LastAimDirection { get; private set; } = -Vector3.UnitZ;
@@ -116,7 +116,7 @@ internal sealed class ShoulderRig
         var resolved = desired;
         for (var i = 1; i <= steps; i++)
         {
-            var probe = _owner.Position + desired * (i / (float)steps);
+            var probe = _owner.AimEye + desired * (i / (float)steps);
             if (!IsCameraBlocked(probe, chunkManager))
                 continue;
 
@@ -159,7 +159,7 @@ internal sealed class ShoulderRig
         if (!IsShoulderSurf)
         {
             LastAimDirection = _owner.GetForwardVector();
-            return BlockRaycaster.Raycast(_owner.Position, LastAimDirection, maxDistance, 0f, stopAtRange: false,
+            return BlockRaycaster.Raycast(_owner.AimEye, LastAimDirection, maxDistance, 0f, stopAtRange: false,
                 chunkManager, out hitPosition, out hitNormal, out hitBoxIndex, out _, includeFluids);
         }
 
@@ -176,7 +176,7 @@ internal sealed class ShoulderRig
         // line-of-sight therefore never exceed first person: nothing is mined or placed
         // through walls or past what the head could hit itself.
         var surface = RenderEye + ViewDirection * camT;
-        var toSurface = surface - _owner.Position;
+        var toSurface = surface - _owner.AimEye;
         var headDist = toSurface.Length();
         if (headDist < 1e-4f)
         {
@@ -184,7 +184,7 @@ internal sealed class ShoulderRig
             return true;
         }
         LastAimDirection = toSurface / headDist;
-        if (!BlockRaycaster.Raycast(_owner.Position, LastAimDirection, maxDistance, 0f, stopAtRange: false,
+        if (!BlockRaycaster.Raycast(_owner.AimEye, LastAimDirection, maxDistance, 0f, stopAtRange: false,
                 chunkManager, out var headHit, out _, out _, out _, includeFluids))
             return false;
         if (headHit != camHit)

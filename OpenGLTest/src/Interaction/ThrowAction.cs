@@ -281,7 +281,7 @@ internal sealed class ThrowAction
             Player.CancelThrowCharge();
             return false;
         }
-        _world.RaiseIntent(WorldIntent.Throw(Camera.Position, Camera.ViewDirection, charge01));
+        _world.RaiseIntent(WorldIntent.Throw(Camera.AimEye, Camera.ViewDirection, charge01));
         Camera.NotifyPlayerAction();
         Player.ReleaseThrow(charge01, _throwOffhand);
         return true;

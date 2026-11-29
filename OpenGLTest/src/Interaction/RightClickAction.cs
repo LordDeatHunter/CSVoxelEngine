@@ -101,11 +101,11 @@ internal sealed class RightClickAction
         if (!claimed || !_clientMode) return claimed;
 
         if (outcome == RightClickOutcome.Place)
-            _world.RaiseIntent(WorldIntent.Place(Camera.Position, Camera.LastAimDirection, Placer.LastPlaceHit, Placer.LastPlaceNormal));
+            _world.RaiseIntent(WorldIntent.Place(Camera.AimEye, Camera.LastAimDirection, Placer.LastPlaceHit, Placer.LastPlaceNormal));
         else if (outcome == RightClickOutcome.Cast)
-            _world.RaiseIntent(WorldIntent.Cast(Camera.Position, Camera.LastAimDirection, _castSlot));
+            _world.RaiseIntent(WorldIntent.Cast(Camera.AimEye, Camera.LastAimDirection, _castSlot));
         else
-            _world.RaiseIntent(WorldIntent.Use(Camera.Position, Camera.LastAimDirection,
+            _world.RaiseIntent(WorldIntent.Use(Camera.AimEye, Camera.LastAimDirection,
                 LeftClick.HasSelectedBlock ? LeftClick.SelectedBlockPosition : null));
 
         return claimed;
@@ -350,7 +350,7 @@ internal sealed class RightClickAction
         _useOffhand = holder.OffhandActive;
         Player.StartUseCharge(item.UsePose, holder.OffhandActive);
         if (_clientMode)
-            _world.RaiseIntent(WorldIntent.UseCharge(Camera.Position, Camera.LastAimDirection, _useOffhand));
+            _world.RaiseIntent(WorldIntent.UseCharge(Camera.AimEye, Camera.LastAimDirection, _useOffhand));
         return true;
     }
 
@@ -398,7 +398,7 @@ internal sealed class RightClickAction
         IsUseCharging = false;
         Player.CancelUseCharge();
         if (wasBow && _clientMode)
-            _world.RaiseIntent(WorldIntent.Shoot(Camera.Position, Camera.LastAimDirection, 0f, _useOffhand));
+            _world.RaiseIntent(WorldIntent.Shoot(Camera.AimEye, Camera.LastAimDirection, 0f, _useOffhand));
     }
 
     /// <summary>
@@ -418,7 +418,7 @@ internal sealed class RightClickAction
         IsUseCharging = false;
         Player.CancelUseCharge();
         var shot = _world.Throws.ShootFor(LocalPlayer.LocalContext(), charge01, _useOffhand);
-        _world.RaiseIntent(WorldIntent.Shoot(Camera.Position, Camera.LastAimDirection, shot ? charge01 : 0f, _useOffhand));
+        _world.RaiseIntent(WorldIntent.Shoot(Camera.AimEye, Camera.LastAimDirection, shot ? charge01 : 0f, _useOffhand));
         if (shot) Camera.NotifyPlayerAction();
     }
 }

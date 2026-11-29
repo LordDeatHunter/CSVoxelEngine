@@ -66,6 +66,9 @@ internal sealed class HeadMotion
     internal float CurrentFov { get; set; } = DefaultFov;
     internal float Roll { get => _roll; set => _roll = value; }
     internal float BobHeight { get => _bobHeight; set => _bobHeight = value; }
+    /// <summary>How far the crouch has lowered the eye (eased with the view): the part of the view's drop the aim follows
+    /// too, so the crosshair hits what it is drawn over (the bob and shake stay cosmetic).</summary>
+    internal float SneakEyeOffset => SneakEyeDrop * _sneakBlend;
     internal float BobStrafe { get => _bobStrafe; set => _bobStrafe = value; }
     internal DamageDirection DamageArc => _damageArc;
     internal SurfacingDroplets Droplets => _droplets;
