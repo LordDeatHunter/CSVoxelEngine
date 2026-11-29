@@ -151,6 +151,7 @@ internal static class QuestLoader
                 Unlock = ReadName(quest.Unlock, QuestUnlock.AllParentsDone, UnlockNames, "unlock", $"Quest '{quest.Id}'", path),
                 Readable = quest.Readable ?? true,
                 AnyOf = quest.AnyOf ?? false,
+                Mystery = quest.Mystery ?? false,
                 Parents = parents[i],
                 Children = [.. children[i]],
                 Requirements = [.. requirements.Select(r => CompileRequirement(r, quest.Id!, path))]

@@ -480,15 +480,16 @@ public sealed class VisualScenario
         };
     }
 
-    // quests drives the quest book: "action" open, close, select or complete (with "quest", a quest id), zoom (with "factor",
+    // quests drives the quest book: "action" open, close, select, complete or earn (with "quest", a quest id; earn also
+    // completes every quest it depends on, as the creative Shift+click does), zoom (with "factor",
     // above 0, and an optional "at" [x, y] canvas point) or pan (with "by" [x, y], a drag's canvas travel). The quest id is
     // checked only when the step runs, so parsing stays content-free.
     private static VisualStep ReadQuests(JsonElement element, int index)
     {
-        var action = ReadChoice(element, index, "quests", "action", ["open", "close", "select", "complete", "zoom", "pan"]);
+        var action = ReadChoice(element, index, "quests", "action", ["open", "close", "select", "complete", "earn", "zoom", "pan"]);
         switch (action)
         {
-            case "select" or "complete":
+            case "select" or "complete" or "earn":
                 return new VisualStep
                 {
                     Op = "quests",

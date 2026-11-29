@@ -1,0 +1,18 @@
+{
+  // A mystery quest (plans: quest "mystery" flag): run with VOXEL_SCRIPT=visual-examples/quest-mystery.json VOXEL_TIME=147
+  // from OpenGLTest/. Shots land in visual/quest-mystery/. Hot Air (bellows) needs the bloomery and leather quests: with
+  // leather earned it shows as a nameless "?" node whose details read "???" ("mystery"), and with the bloomery earned too
+  // it unlocks with its name, icon and requirements ("unlocked").
+  "steps": [
+    { "op": "wait", "seconds": 12 },
+    { "op": "quests", "action": "earn", "quest": "leather" },
+    { "op": "quests", "action": "open" },
+    { "op": "quests", "action": "zoom", "factor": 0.5, "at": [960, 540] },
+    { "op": "quests", "action": "select", "quest": "bellows" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "mystery" },
+    { "op": "quests", "action": "earn", "quest": "bloomery" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "unlocked" }
+  ]
+}

@@ -40,6 +40,9 @@ public sealed class QuestType
     /// <summary>Whether the details panel lists the requirements before the quest is complete.</summary>
     public required bool Readable { get; init; }
 
+    /// <summary>Whether its locked preview hides its title and icon until it unlocks (<c>QuestLog.IsMystery</c>).</summary>
+    public bool Mystery { get; init; }
+
     public required IReadOnlyList<int> Parents { get; init; }
 
     public required IReadOnlyList<int> Children { get; init; }

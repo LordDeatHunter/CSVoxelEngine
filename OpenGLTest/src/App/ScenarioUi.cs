@@ -75,6 +75,10 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
                 if (!log.ForceComplete(Named()))
                     throw new InvalidOperationException($"quest '{quest}' is locked or already complete.");
                 break;
+            case "earn":
+                // The creative Shift+click: the quest and every quest it depends on, each a real completion
+                log.ForceEarn(Named());
+                break;
             case "zoom":
                 questBook.ZoomAt(point, factor);
                 break;

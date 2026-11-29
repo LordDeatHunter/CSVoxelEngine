@@ -550,7 +550,10 @@ or not; `anyParentDone`, once one parent is done; `anyParentDoneAllShown`, once 
 `QuestRevealTests`; a preview still unlocks, and makes progress, only by its `unlock` mode), `unlock` (when the quest shows its details and
 makes progress, so it can be earned: `allParentsDone`, the default, `anyParentDone` or `always`; `QuestUnlock`, read by
 `QuestLog.IsUnlocked`, so the progress gate, the unlock cascade's held-item check, the preview state and EQUIP all follow
-it, `QuestUnlockTests`; `torches` unlocks on either parent), `readable` (default true; false hides the requirement list until it is complete), `anyOf` (default false; true completes the
+it, `QuestUnlockTests`; `torches` unlocks on either parent), `readable` (default true; false hides the requirement list until it is complete), `mystery` (default false; true draws its locked preview
+nameless: a bare "?" node with no icon and "???" for its title in the details panel and in a child's parent list,
+`QuestLog.IsMystery`, until it unlocks; `bellows`, Hot Air, shows so once either of its parents is done, `reveal:
+anyParentDone`, and unlocks with both, `QuestRevealTests`), `anyOf` (default false; true completes the
 quest once any one requirement is met instead of all) and `requirements`, each `{ "type": obtain|craft|break|place|build|kill|study|unlock,
 "item"|"block"|"entity"|"aspect": name, "count": n }` (count default 1; a `build` names a multiblock anchor block,
 `mud_brick_kiln`, `alloy_furnace` or `bloomery`, the loader refusing any other block; a `study` names an aspect of

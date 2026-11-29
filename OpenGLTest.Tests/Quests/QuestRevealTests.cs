@@ -115,4 +115,41 @@ public class QuestRevealTests
         log.OnBroke(Id("stone"));
         Assert.True(log.IsComplete(probe));
     }
+
+    [Fact]
+    public void AMysteryHidesItselfOnlyWhileItIsALockedPreview()
+    {
+        var probe = Revealed("probe", "anyParentDone", "root", "mid");
+        probe.Mystery = true;
+        var (book, log) = Chain(probe);
+        var quest = book.Of("probe");
+        Assert.False(log.IsMystery(quest));
+
+        Finish(book, log, "root");
+        Assert.True(log.IsPreview(quest));
+        Assert.True(log.IsMystery(quest));
+
+        Finish(book, log, "mid");
+        Assert.False(log.IsPreview(quest));
+        Assert.False(log.IsMystery(quest));
+    }
+
+    [Fact]
+    public void HotAirShowsAsAMysteryAfterEitherParentAndUnlocksWithBoth()
+    {
+        TestContent.EnsureLoaded();
+        var book = QuestRegistry.Book;
+        var hotAir = book.Of("bellows");
+        Assert.Equal(2, hotAir.Parents.Count);
+        foreach (var first in hotAir.Parents)
+        {
+            var log = new QuestLog(book);
+            Assert.False(log.IsVisible(hotAir));
+            log.ForceEarn(book.Quests[first]);
+            Assert.True(log.IsMystery(hotAir), "one parent done should show Hot Air as a mystery");
+            foreach (var other in hotAir.Parents) log.ForceEarn(book.Quests[other]);
+            Assert.True(log.IsUnlocked(hotAir));
+            Assert.False(log.IsMystery(hotAir));
+        }
+    }
 }

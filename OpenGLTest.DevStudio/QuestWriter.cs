@@ -45,6 +45,7 @@ public static class QuestWriter
         if (quest.Unlock != null) fields.Add($"\"unlock\": {Text(quest.Unlock)}");
         if (quest.Readable == false) fields.Add("\"readable\": false");
         if (quest.AnyOf == true) fields.Add("\"anyOf\": true");
+        if (quest.Mystery == true) fields.Add("\"mystery\": true");
 
         var requirements = quest.Requirements ?? [];
         var block = new StringBuilder("\"requirements\": [");

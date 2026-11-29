@@ -48,6 +48,10 @@ public sealed class QuestDefinition : IFileNamedDefinition
     /// <summary>When true, meeting any one requirement completes the quest, instead of all of them; default false.</summary>
     public bool? AnyOf { get; set; }
 
+    /// <summary>When true, the quest's locked preview hides its title and icon ("???" and a bare "?") until it unlocks;
+    /// default false.</summary>
+    public bool? Mystery { get; set; }
+
     /// <summary>What completes the quest, all of them (or any one with <see cref="AnyOf"/>). Required, at least one.</summary>
     public List<QuestRequirementDefinition>? Requirements { get; set; }
 }

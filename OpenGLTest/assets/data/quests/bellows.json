@@ -4,6 +4,8 @@
   "icon": "bellows",
   "pos": [-9, 9],
   "parents": ["bloomery", "leather"],
+  "reveal": "anyParentDone",
+  "mystery": true,
   "requirements": [
     { "type": "craft", "item": "bellows" }
   ]

@@ -896,6 +896,7 @@ public sealed class QuestEditorState
                 Unlock = (QuestUnlock)UnlockOf(quest),
                 Readable = quest.Readable ?? true,
                 AnyOf = quest.AnyOf ?? false,
+                Mystery = quest.Mystery ?? false,
                 Parents = parents[i],
                 Children = children[i],
                 Requirements = [],

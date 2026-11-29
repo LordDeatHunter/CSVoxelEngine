@@ -72,6 +72,10 @@ public sealed class QuestLog
     /// <summary>Whether the quest shows only as a locked preview: visible, but not unlocked yet.</summary>
     public bool IsPreview(QuestType quest) => !_complete[quest.Index] && !IsUnlocked(quest) && IsVisible(quest);
 
+    /// <summary>Whether the quest shows as a nameless mystery: a locked preview of a <see cref="QuestType.Mystery"/>
+    /// quest, drawn with no title or icon until it unlocks.</summary>
+    public bool IsMystery(QuestType quest) => quest.Mystery && IsPreview(quest);
+
     private bool Shown(int index)
     {
         _shown ??= new sbyte[_complete.Length];

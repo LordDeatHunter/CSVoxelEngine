@@ -74,7 +74,8 @@ internal sealed class QuestBookRenderer : IDisposable
         var hovered = view.Hover is { } pointer && !view.Dragging
             ? QuestBookLayout.NodeAt(log, view.Camera, canvas, pointer)
             : null;
-        DrawGraph(book, view.Camera, log.IsVisible, log.IsComplete, q => q == view.Selected, hovered, time, log.IsPreview);
+        DrawGraph(book, view.Camera, log.IsVisible, log.IsComplete, q => q == view.Selected, hovered, time, log.IsPreview,
+            log.IsMystery);
         var complete = book.Quests.Count(log.IsComplete);
 
         var header = QuestBookLayout.Header;
@@ -93,11 +94,12 @@ internal sealed class QuestBookRenderer : IDisposable
     /// <summary>The book's backdrop, grid, labels, parent edges and nodes over the whole canvas: what the quest
     /// book and the DevStudio quest editor both draw. A quest <paramref name="visible"/> refuses is skipped (and so is
     /// every edge to it), one <paramref name="complete"/> accepts draws done (a lit node, a green edge in, a check
-    /// badge), one <paramref name="preview"/> accepts draws locked (a dark frame, its icon shaded, a "?"), and every one
-    /// <paramref name="selected"/> accepts gets the gold ring.</summary>
+    /// badge), one <paramref name="preview"/> accepts draws locked (a dark frame, its icon shaded, a "?"; with no icon
+    /// at all when <paramref name="mystery"/> accepts it too), and every one <paramref name="selected"/> accepts gets the
+    /// gold ring.</summary>
     internal void DrawGraph(QuestBook book, VoxelEngine.Saves.QuestViewData camera, Func<QuestType, bool> visible,
         Func<QuestType, bool> complete, Func<QuestType, bool> selected, QuestType? hovered, float time,
-        Func<QuestType, bool>? preview = null)
+        Func<QuestType, bool>? preview = null, Func<QuestType, bool>? mystery = null)
     {
         var canvas = _ui.ScreenSize;
         _ui.DrawRect(canvas * 0.5f, canvas, Backdrop);
@@ -124,7 +126,8 @@ internal sealed class QuestBookRenderer : IDisposable
         {
             if (!visible(quest)) continue;
             DrawNode(quest, QuestBookLayout.ToCanvas(quest.Position, camera, canvas), size, complete(quest),
-                preview?.Invoke(quest) == true, selected(quest), quest == hovered, camera.Zoom, time);
+                preview?.Invoke(quest) == true, mystery?.Invoke(quest) == true, selected(quest), quest == hovered,
+                camera.Zoom, time);
         }
 
     }
@@ -179,7 +182,7 @@ internal sealed class QuestBookRenderer : IDisposable
         _ui.DrawMesh(_ui.UnitSquare, model, color);
     }
 
-    private void DrawNode(QuestType quest, Vector2 center, float size, bool done, bool locked, bool selected,
+    private void DrawNode(QuestType quest, Vector2 center, float size, bool done, bool locked, bool mystery, bool selected,
         bool hovered, float zoom, float time)
     {
         var frame = quest.Shape == QuestShape.Hex ? _hexTexture : _circleTexture;
@@ -188,7 +191,8 @@ internal sealed class QuestBookRenderer : IDisposable
         _ui.DrawTexture(center, new Vector2(size), frame,
             hovered ? NodeHover : done ? NodeDone : locked ? NodeLocked : NodeOpen);
         var icon = QuestConfig.NodeIconSize * zoom;
-        _ui.DrawQuestIcon(center, icon, quest, time);
+        // A mystery shows only the "?", so its icon gives nothing away
+        if (!mystery) _ui.DrawQuestIcon(center, icon, quest, time);
         if (locked)
         {
             // A locked preview: the icon shaded over and a "?" on top; 3D icons wrote depth, so clear it for the shade
@@ -213,8 +217,14 @@ internal sealed class QuestBookRenderer : IDisposable
         var width = panel.Size.X - PanelPad * 2f;
         var y = panel.Top + PanelPad + 16f;
 
-        _ui.DrawQuestIcon(new Vector2(left + 20f, y + 4f), 40f, quest, time);
-        _ui.DrawTextCenteredY(_ui.FittedText(quest.Title, _ui.HeadScale, width - 56f), left + 52f, y, _ui.HeadScale, AccentGold);
+        // A mystery preview names nothing: no icon, "???" for its title
+        var mystery = log.IsMystery(quest);
+        if (mystery)
+            _ui.DrawTextMiddle("?", new Vector2(left + 20f, y + 4f), _ui.HeadScale, Rgba.White);
+        else
+            _ui.DrawQuestIcon(new Vector2(left + 20f, y + 4f), 40f, quest, time);
+        _ui.DrawTextCenteredY(_ui.FittedText(mystery ? QuestText.Unknown : quest.Title, _ui.HeadScale, width - 56f),
+            left + 52f, y, _ui.HeadScale, AccentGold);
         var done = log.IsComplete(quest);
         if (log.IsPreview(quest))
         {
@@ -271,7 +281,7 @@ internal sealed class QuestBookRenderer : IDisposable
         {
             var parent = log.Book.Quests[index];
             if (log.IsComplete(parent)) continue;
-            var name = log.IsVisible(parent) ? parent.Title : QuestText.Unknown;
+            var name = log.IsVisible(parent) && !log.IsMystery(parent) ? parent.Title : QuestText.Unknown;
             _ui.DrawTextCenteredY(_ui.FittedText(name, _ui.CountScale, width), left, y, _ui.CountScale, Rgba.White);
             y += RowHeight;
         }
