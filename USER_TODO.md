@@ -389,6 +389,7 @@ crystal leaves); how strongly each glows is the block's `emissive` JSON.
 - [ ] **Ember bloom head** — `ember_bloom.png`.
 - [ ] **Crystal shards and streaks** — `crystal_block.png`, `crystal_log_side.png`, `crystal_log_top.png`.
 - [ ] **Magma cracks** — `magma_block.png`.
+- [ ] **Charred log embers** — `charred_log_side.png`, `charred_log_top.png` (the red cracks).
 - [ ] **Tower altar gems** — `tower_altar_top.png`.
 - [ ] **Waystone glyphs** — `waystone_<realm>_runes.png` and `waystone_<realm>_runes_upper.png` for the
   surface, hell, sky, underground and volcano waystones.

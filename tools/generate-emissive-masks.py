@@ -163,6 +163,8 @@ MASKS = [
     ("blocks", "crystal_block", bright(170)),
     ("blocks", "crystal_log_side", bright(150)),
     ("blocks", "crystal_log_top", bright(150)),
+    ("blocks", "charred_log_side", vivid(0.6, 40)),
+    ("blocks", "charred_log_top", vivid(0.6, 40)),
     ("blocks", "magma_block", warm(120, 90)),
     ("blocks", "tower_altar_top", bluish(60, 90)),
     ("blocks", "waystone_surface_runes", vivid(0.35, 90)),

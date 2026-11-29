@@ -247,6 +247,7 @@
     {"op": "setblock", "pos": [1, 101, -7], "block": "ember_crystal"},
     {"op": "setblock", "pos": [3, 101, -7], "block": "crystal_block"},
     {"op": "setblock", "pos": [5, 101, -7], "block": "fungal_glow"},
+    {"op": "setblock", "pos": [-7, 101, -7], "block": "charred_log"},
     {"op": "setblock", "pos": [-6, 101, -16], "block": "obsidian"},
     {"op": "setblock", "pos": [-6, 101, -15], "block": "obsidian"},
     {"op": "setblock", "pos": [-6, 101, -14], "block": "obsidian"},

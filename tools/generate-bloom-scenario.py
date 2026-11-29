@@ -24,6 +24,8 @@ for x, b in [(-5, "torch"), (-3, "lamp"), (-1, "blue_lamp"), (1, "lantern"), (3,
 # row 2 (z -7): glowing plants and crystals
 for x, b in [(-5, "glow_mushroom"), (-3, "glow_fern"), (-1, "ember_bloom"), (1, "ember_crystal"), (3, "crystal_block"), (5, "fungal_glow")]:
     sb(x, Y + 1, -7, b)
+# a charred log at the row's end: its ember cracks glow
+sb(-7, Y + 1, -7, "charred_log")
 # lava pool (z -13..-15, x -5..-3) behind a rim
 for x in range(-6, -1):
     for z in range(-16, -11):
