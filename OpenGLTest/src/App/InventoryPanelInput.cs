@@ -487,12 +487,14 @@ internal sealed class InventoryPanelInput
         return new ListState(hits, rowCount, offset);
     }
 
-    /// <summary>Switches the panel to <paramref name="tab"/> as a click on it does: the search clears and the
-    /// list pick drops.</summary>
+    /// <summary>Switches the panel to <paramref name="tab"/> as a click on it does: the query stays (the new tab
+    /// may list other hits, e.g. recipes on the Craft tab, so the highlight and scroll restart) and the list pick
+    /// drops.</summary>
     internal void SelectTab(InventoryCategory tab)
     {
         inventoryView.Tab = tab;
-        inventoryView.Search.Clear();
+        inventoryView.Search.Highlight = -1;
+        inventoryView.Search.ScrollOffset = 0f;
         inventoryView.ClearSelection();
     }
 
