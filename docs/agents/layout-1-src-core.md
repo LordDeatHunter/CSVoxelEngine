@@ -259,6 +259,7 @@ OpenGLTest/
                                #   accents and plants, ice regions
       JungleGroveConfig.cs     # the jungle groves: cell and chance, cavern size and depth, pond, plants, vines, trees
       PowerConfig.cs           # the power networks: turns a second, a crank's spin, the sweep pace, the longest network
+      MachineConfig.cs         # the powered machines: a machine's input cap, a mechanical bellows' stroke pace and press
       OutpostConfig.cs         # the abandoned outposts: cell and chance, hall size and cover, props, huts, gallery
                                #   length and frames, prop and rope drops
       SpiderDenConfig.cs       # the spider dens: cell and chance, cavern size, cover, warp, cracks, web and bone density
@@ -446,7 +447,8 @@ OpenGLTest/
         KilnLayout.cs          # one kiln model's opening (the stove's one cell, the kiln's, the furnace's) and its bowl (HasBowl), fire, fuel rows (FuelSlotLocal), ember bed,
                                #   flue and mouth spots, per structure size (Kiln 2, Furnace 3, ForSize), and
                                #   ToWorld onto a facing
-        PowerProfile.cs        # a power block's compiled `power` object (PowerKind: shaft, crank, water wheel, machine; a source's output)
+        PowerProfile.cs        # a power block's compiled `power` object (PowerKind: shaft, crank, water wheel, machine; a source's output; a machine's kind and seconds)
+        MachineKind.cs         # what a powered machine does: crush, saw, bellows
         KilnProfile.cs         # a kiln anchor's compiled `kiln` object: fuel cap, melt speed (MeltSeconds), can-alloy,
                                #   fuels tag, bake cap and the Layout of its multiblock size
         MoltenMaterial.cs      # a molten metal: id, tile, tint

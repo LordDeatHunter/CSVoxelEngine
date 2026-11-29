@@ -1,0 +1,10 @@
+{
+  "result": "block/mechanical_bellows",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "block/bellows", "count": 1 },
+    { "item": "item/steel_spring", "count": 1 },
+    { "item": "block/shaft", "count": 1 }
+  ]
+}

@@ -1000,6 +1000,46 @@ public sealed class GameServerTests : IDisposable
         Assert.True(Turning(), "the watcher never got the turning network's speed");
     }
 
+    [Fact]
+    public void ARemotePlayerFeedsAPoweredCrusherAndEveryClientSeesWhatItCrushes()
+    {
+        using var miller = Connect("Miller");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(miller.Server!.Value.Spawn);
+        // A crusher at eye height ahead, driven by a crank two cells along a west-east shaft
+        const byte alongX = 2;
+        var crusherCell = arena.Front;
+        SetCell(crusherCell, ContentRegistry.RequireBlock("crusher").Id, alongX);
+        SetCell(crusherCell + Vector3.UnitX, ContentRegistry.RequireBlock("shaft").Id, alongX);
+        SetCell(crusherCell + 2 * Vector3.UnitX, ContentRegistry.RequireBlock("hand_crank").Id, alongX);
+        Tick(PowerConfig.SweepSeconds + 0.1);
+
+        var recipe = ContentRegistry.CrushRecipes[0];
+        GrantAsSurvival(miller, recipe.InputId, 1);
+        Assert.True(AwaitResult(miller, SendWorld(miller, WorldIntent.Use(arena.Eye, arena.AimAtFront, crusherCell))),
+            "the crusher refused the ore");
+        var key = ((int)crusherCell.X, (int)crusherCell.Y, (int)crusherCell.Z);
+        Assert.Equal(1, _world.Machines.StateAt(key)?.Count);
+
+        // The crank is turned on the server as a player's turn would; the crusher works the ore while it spins
+        var crankKey = (key.Item1 + 2, key.Item2, key.Item3);
+        var sw = Stopwatch.StartNew();
+        while (!_world.Drops.Any(d => d.BlockId == recipe.ResultId) && sw.Elapsed.TotalSeconds < 20)
+        {
+            _world.Power.Crank(_world.GetChunkManager(), crankKey);
+            Tick(0.25);
+        }
+        Assert.Contains(_world.Drops, d => d.BlockId == recipe.ResultId);
+        Assert.Null(_world.Machines.StateAt(key));
+
+        var inbox = InboxOf(watcher);
+        sw.Restart();
+        while (!(inbox.Entities?.Any(e => e.Kind == NetEntityKind.Drop && e.ItemId == recipe.ResultId) ?? false)
+               && sw.Elapsed.TotalSeconds < 10)
+            Tick(0.1);
+        Assert.Contains(inbox.Entities!, e => e.Kind == NetEntityKind.Drop && e.ItemId == recipe.ResultId);
+    }
+
     // Ticks until the network keyed at the cell turns, or a few seconds have passed
     private bool TickUntilTurning((int X, int Y, int Z) cell)
     {

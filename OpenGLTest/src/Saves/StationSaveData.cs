@@ -14,6 +14,9 @@ public sealed class StationSaveData
 {
     public List<CampfireData>? Campfires { get; set; }
     public List<QuernData>? Querns { get; set; }
+
+    /// <summary>The powered crushers and sawmills holding something (plans/TODO.md P-21).</summary>
+    public List<MachineData>? Machines { get; set; }
     public List<KilnData>? Kilns { get; set; }
     public List<CastData>? Casts { get; set; }
 
@@ -217,6 +220,15 @@ public sealed class StationSaveData
         public float TimeLeft { get; set; }
         public float TotalTime { get; set; }
         public bool Done { get; set; }
+    }
+
+    /// <summary>One crusher or sawmill, keyed by its cell (see <see cref="Simulation.Power.MachineManager"/>).</summary>
+    public sealed class MachineData
+    {
+        public int[]? Cell { get; set; }
+        public string? Input { get; set; }
+        public int Count { get; set; }
+        public float Progress { get; set; }
     }
 
     public sealed class QuernData

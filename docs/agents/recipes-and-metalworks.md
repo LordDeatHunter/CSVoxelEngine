@@ -488,7 +488,24 @@ fluid that does not glow) touches it below or beside; a network turns at its str
 key, from the end of the station snapshot (`WriteNet`/`ReadNet`, a byte of `PowerProfile.MaxOutput`, protocol 114); both
 sides turn each network's angle at `RevolutionsPerSecond` per unit of speed. The `shaft` (four from two oak planks), the
 `hand_crank` and the `water_wheel` (each a steel gear, a shaft and planks, at the workbench) are the first blocks; machines
-come with P-21. `PowerTests`, the crank case in `GameServerTests`; `visual-examples/power.json` (`VOXEL_TIME=147`).
+come with P-21 (below). `PowerTests`, the crank case in `GameServerTests`; `visual-examples/power.json` (`VOXEL_TIME=147`).
+
+**Powered machines** (`Simulation/Power/MachineManager`, `World.Machines`, tuning `MachineConfig`, plans/TODO.md P-21) are
+power blocks of kind `machine` with a `machine` (`"crush" | "saw" | "bellows"`, `MachineKind`) and, for a crusher or a
+sawmill, `seconds` a unit at speed 1 (`PowerProfile.Machine`/`Seconds`, `BlockSchemaParser.ParseMachine` refuses either on
+the wrong block). They join their network like a shaft (placed with `axisFromFace` against a shaft's end) but stand still:
+the chunk draws them and `PowerManager.PowerView` skips them; `PowerManager.Machines()` lists each with its network's speed.
+On the authoritative side only, a `crusher` (by the quern's `recipes/crush`, every unit) or a `sawmill` (by `recipes/saw`,
+the quern's schema with byproducts: a log into 16 planks and 2 `sawdust`, a quick fuel) holds a stack of one input up to
+`InputCap`: a right-click with an input it has a recipe for puts as much of the stack in as fits, anything else takes it
+back (`BlockInteractions.TryMachineInteract`, so a client's `Use` intent does it on the server). While its network turns
+its progress runs at the network's speed and each finished unit throws the recipe's result and byproducts out on top of it
+(`DropManager.SpawnCrushed`); a machine whose block is gone drops what it held. A `mechanical_bellows` set at a tuyere
+strokes every `BellowsStrokeSeconds` at speed 1, each stroke a press of `BellowsStrokeFallBlocks` through the same
+`World.PumpBellowsAt` a landing body uses (`BloomeryManager.PressBellows`, `KilnManager.PressBellows`). What a machine holds
+is saved (`StationSaveData.Machines`); nothing goes on the wire, since a client sees only the drops and the turning shafts.
+All three are made at the workbench from steel gears or springs and a shaft. `MachineTests`, the crusher case in
+`GameServerTests`; `visual-examples/machines.json` (`VOXEL_TIME=147`).
 
 **Work stations** (`Simulation/WorkStations/WorkStationManager`, namespace `VoxelEngine.Simulation.WorkStations`) are
 one mechanic behind the anvil, the fleshing beam and the leather table: any plain model block with a `workstation` object

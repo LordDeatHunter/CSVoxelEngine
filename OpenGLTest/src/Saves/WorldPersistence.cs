@@ -590,6 +590,7 @@ internal sealed class WorldPersistence
         if (saved == null)
             return;
         var skipped = _world.Lanterns.Restore(saved.Lanterns) + _campfires.Restore(saved.Campfires) + _querns.Restore(saved.Querns)
+            + _world.Machines.Restore(saved.Machines)
             + _kilns.Restore(saved.Kilns) + _casting.Restore(saved.Casts) + _world.Chests.Restore(saved.Chests)
             + _world.Waystones.Restore(saved.Waystones) + _world.Smithing.Restore(saved)
             + _world.Towers.Restore(saved.Towers) + _world.Stumps.Restore(saved.Stumps) + _world.IngotPiles.Restore(saved.IngotPiles)
@@ -610,6 +611,7 @@ internal sealed class WorldPersistence
         {
             Campfires = _campfires.Capture(),
             Querns = _querns.Capture(),
+            Machines = _world.Machines.Capture(),
             Kilns = _kilns.Capture(),
             Casts = _casting.Capture(),
             Chests = _world.Chests.Capture(),

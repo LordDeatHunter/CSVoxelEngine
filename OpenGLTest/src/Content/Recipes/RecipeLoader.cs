@@ -28,7 +28,7 @@ internal static class RecipeLoader
             target.Add(CompileCookRecipe(name, ContentFiles.ReadJson<CookRecipeDefinition>(path), path, target, kind));
     }
 
-    /// <summary>Loads quern (<c>recipes/crush</c>) or water quench (<c>recipes/quench</c>) recipes, which share one
+    /// <summary>Loads quern (<c>recipes/crush</c>), water quench (<c>recipes/quench</c>) or sawmill (<c>recipes/saw</c>) recipes, which share one
     /// schema, into <paramref name="target"/>; <paramref name="kind"/> names them in errors.</summary>
     internal static void LoadCrushRecipes(string folder, List<CrushRecipe> target, string kind)
     {
@@ -312,8 +312,8 @@ internal static class RecipeLoader
             throw new InvalidOperationException(
                 $"{kind} recipe '{path}' duplicates the input of '{existing.First(r => r.InputId == inputId).Name}': one recipe per input.");
         var byproducts = new List<(ushort Id, int Count)>();
-        if (definition.Byproducts is { Length: > 0 } && kind != "Crush")
-            throw new InvalidOperationException($"{kind} recipe '{path}' has byproducts; only quern (crush) recipes may.");
+        if (definition.Byproducts is { Length: > 0 } && kind == "Quench")
+            throw new InvalidOperationException($"{kind} recipe '{path}' has byproducts; only quern (crush) and saw recipes may.");
         foreach (var byproduct in definition.Byproducts ?? [])
         {
             if (byproduct?.Item == null || !ContentFiles.TryResolve(byproduct.Item, out var byproductId))

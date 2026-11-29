@@ -14,6 +14,7 @@ using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.Simulation.Leatherwork;
 using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.Waystones;
+using VoxelEngine.Simulation.Power;
 using VoxelEngine.Simulation.WorkStations;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen.Structures;
@@ -159,11 +160,6 @@ internal sealed class BlockInteractions
         return true;
     }
 
-    /// <summary>
-    /// Right-click on a quern: holding a crushable inserts one unit into an empty quern,
-    /// anything else spins the plate through one full rotation (a quern already turning
-    /// swallows the click). Returns whether a quern was aimed at.
-    /// </summary>
     /// <summary>A right-click on a hand crank turns it: its network spins up and runs down again
     /// (<see cref="Simulation.Power.PowerManager.Crank"/>). Claims the click whatever is in hand.</summary>
     internal bool TryTurnCrank(float maxDistance, PlayerContext player)
@@ -177,6 +173,39 @@ internal sealed class BlockInteractions
         return true;
     }
 
+    /// <summary>
+    /// Right-click on a crusher or a sawmill (<see cref="Simulation.Power.MachineManager"/>): holding an input it has a
+    /// recipe for puts as much of the stack in as fits, anything else takes what it holds back out. A client only claims
+    /// the click; its <c>Use</c> intent does the work on the server.
+    /// </summary>
+    internal bool TryMachineInteract(float maxDistance, PlayerContext player)
+    {
+        if (!player.Raycast(maxDistance, _chunkManager, out var hit, out _)) return false;
+        var cell = ((int)hit.X, (int)hit.Y, (int)hit.Z);
+        var kind = MachineManager.KindAt(_chunkManager, cell);
+        if (kind is MachineKind.None or MachineKind.Bellows) return false;
+        if (_world.IsClientMode) return true;
+        var inventory = player.Inventory;
+        var selected = inventory.SelectedBlockId;
+        if (selected != 0 && inventory.SelectedCount > 0 && MachineManager.RecipeFor(kind, selected) != null)
+        {
+            var taken = _world.Machines.TryInsert(cell, kind, selected, inventory.SelectedCount);
+            if (!player.IsCreative)
+                for (var i = 0; i < taken; i++) inventory.ConsumeSelected();
+            return true;
+        }
+        if (!_world.Machines.TryTake(cell, out var inputId, out var count)) return true;
+        for (var i = 0; i < count; i++)
+            if (!inventory.Add(inputId))
+                _dropManager.Spawn(inputId, new Vector3(cell.Item1, cell.Item2 + 1, cell.Item3));
+        return true;
+    }
+
+    /// <summary>
+    /// Right-click on a quern: holding a crushable inserts one unit into an empty quern,
+    /// anything else spins the plate through one full rotation (a quern already turning
+    /// swallows the click). Returns whether a quern was aimed at.
+    /// </summary>
     internal bool TryQuernInteract(float maxDistance, PlayerContext player)
     {
         var inventory = player.Inventory;

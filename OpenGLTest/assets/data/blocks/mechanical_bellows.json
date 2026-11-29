@@ -1,0 +1,19 @@
+{
+  // A mechanical bellows (plans/TODO.md P-21): set it against a bloomery's or a carburizing smeltery's tuyere, where a
+  // hand bellows would go, and while its power network turns it strokes the fire every MachineConfig.BellowsStrokeSeconds
+  // at speed 1, each stroke as hot as a jump onto a hand bellows (MachineManager). A plain cube for now: the model is a
+  // placeholder (USER_TODO.md).
+  // Placed like a shaft (facing horizontal, axisFromFace): it lies along the axis of the face it was put against and
+  // joins the power network along it (PowerNetworks), so put it against a shaft's end. The chunk draws it standing still.
+  "name": "Mechanical Bellows",
+  "model": "block/mechanical_bellows",
+  "facing": "horizontal",
+  "axisFromFace": true,
+  "power": { "kind": "machine", "machine": "bellows" },
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.0625, 0.0625, 0.0625], "max": [0.9375, 0.9375, 0.9375] },
+  "hardness": 6,
+  "sfx": "hit_wood"
+}

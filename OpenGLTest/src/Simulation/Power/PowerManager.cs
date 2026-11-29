@@ -78,12 +78,23 @@ public sealed class PowerManager
         }
     }
 
-    /// <summary>Every power block with its network's angle, for the power pass.</summary>
+    /// <summary>Every machine of the networks with its network's speed (<see cref="MachineManager"/>).</summary>
+    public IEnumerable<((int X, int Y, int Z) Cell, PowerProfile Profile, float Speed)> Machines()
+    {
+        foreach (var network in _networks)
+        foreach (var cell in network.Cells)
+            if (cell.Profile.Kind == PowerKind.Machine)
+                yield return (cell.Cell, cell.Profile, network.Speed);
+    }
+
+    /// <summary>Every power block that spins (all but the machines, which the chunk draws) with its network's angle, for
+    /// the power pass.</summary>
     public IEnumerable<(Vector3 Cell, ushort Id, byte State, float Angle)> PowerView(ChunkManager chunks)
     {
         foreach (var network in _networks)
         foreach (var cell in network.Cells)
         {
+            if (cell.Profile.Kind == PowerKind.Machine) continue;
             if (!chunks.TryGetCell(cell.Cell.X, cell.Cell.Y, cell.Cell.Z, out var id, out var state) || id != cell.Id) continue;
             yield return (new Vector3(cell.Cell.X, cell.Cell.Y, cell.Cell.Z), id, state, network.Angle);
         }

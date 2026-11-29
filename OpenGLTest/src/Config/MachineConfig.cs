@@ -1,0 +1,16 @@
+namespace VoxelEngine.Config;
+
+/// <summary>Tuning of the powered machines (<c>Simulation/Power/MachineManager</c>, plans/TODO.md P-21): the crusher, the
+/// mechanical bellows and the sawmill.</summary>
+public static class MachineConfig
+{
+    /// <summary>Most units of one input a crusher or a sawmill holds.</summary>
+    public const int InputCap = 16;
+
+    /// <summary>Seconds between two strokes of a mechanical bellows on a network turning at speed 1 (faster networks
+    /// stroke sooner).</summary>
+    public const float BellowsStrokeSeconds = 1.2f;
+
+    /// <summary>The fall one stroke counts as (<c>BloomeryRules.LandingHeat</c>): about a jump onto a hand bellows.</summary>
+    public const float BellowsStrokeFallBlocks = 1.5f;
+}

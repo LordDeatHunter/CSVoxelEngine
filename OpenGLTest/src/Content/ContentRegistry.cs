@@ -72,6 +72,10 @@ public static class ContentRegistry
     /// <summary>Water quench recipes (<c>recipes/quench</c>): the quern's schema, a hot forged part turned into the
     /// finished one by right-clicking water with it.</summary>
     internal static readonly List<CrushRecipe> QuenchRecipes = [];
+
+    /// <summary>Sawmill recipes (<c>recipes/saw</c>): the quern's schema, a log sawn into planks and sawdust by a powered
+    /// sawmill.</summary>
+    internal static readonly List<CrushRecipe> SawRecipes = [];
     internal static readonly List<MoltenMaterial> MoltenMaterialsList = [];
     internal static readonly List<MeltRecipe> MeltRecipes = [];
     internal static readonly List<CastRecipe> CastRecipes = [];
@@ -142,6 +146,7 @@ public static class ContentRegistry
         RecipeLoader.LoadCookRecipes(Path.Combine(assetsRoot, "data", "recipes", "bake"), BakeRecipes, "Bake");
         RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "crush"), CrushRecipes, "Crush");
         RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "quench"), QuenchRecipes, "Quench");
+        RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "saw"), SawRecipes, "Saw");
         RecipeLoader.LoadMoltenMaterials(Path.Combine(assetsRoot, "data", "molten"));
         RecipeLoader.LoadMeltRecipes(Path.Combine(assetsRoot, "data", "recipes", "melt"));
         RecipeLoader.LoadCastRecipes(Path.Combine(assetsRoot, "data", "recipes", "cast"));
@@ -477,6 +482,14 @@ public static class ContentRegistry
         return null;
     }
 
+    /// <summary>The sawmill recipe taking this id, or null when a sawmill does nothing to it.</summary>
+    public static CrushRecipe? SawRecipeForInput(ushort id)
+    {
+        foreach (var recipe in SawRecipes)
+            if (recipe.InputId == id) return recipe;
+        return null;
+    }
+
     /// <summary>First crush recipe taking this id, or null when it is not crushable.</summary>
     public static CrushRecipe? CrushRecipeForInput(ushort id)
     {
@@ -566,6 +579,7 @@ public static class ContentRegistry
         BakeRecipes.Clear();
         CrushRecipes.Clear();
         QuenchRecipes.Clear();
+        SawRecipes.Clear();
         MoltenMaterialsList.Clear();
         MeltRecipes.Clear();
         CastRecipes.Clear();

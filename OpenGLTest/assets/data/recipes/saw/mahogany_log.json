@@ -1,0 +1,7 @@
+{
+  // A powered sawmill cuts a log into the planks a hand saw gives (recipes/plank.json), and the dust
+  "input": "block/mahogany_log",
+  "result": "item/plank",
+  "count": 16,
+  "byproducts": [{ "item": "item/sawdust", "count": 2 }]
+}

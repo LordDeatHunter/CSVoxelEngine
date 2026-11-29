@@ -453,10 +453,12 @@ public sealed class BlockDefinition
     public KilnDefinition? Kiln { get; set; }
 
     /// <summary>
-    /// What the block does in a power network (plans/TODO.md P-19): <c>{"kind": "shaft" | "crank" | "water_wheel" |
-    /// "machine", "output"}</c>, the output (0..4, a source's full speed) required of a crank or a water wheel and refused
-    /// on anything else. A power block needs <c>facing: horizontal</c> and <c>axisFromFace</c> (the axis it turns about)
-    /// and is drawn spinning by the power pass, never by the chunk.
+    /// What the block does in a power network (plans/TODO.md P-19, P-21): <c>{"kind": "shaft" | "crank" | "water_wheel" |
+    /// "machine", "output", "machine": "crush" | "saw" | "bellows", "seconds"}</c>, the output (0..4, a source's full
+    /// speed) required of a crank or a water wheel and refused on anything else, the machine required of a machine (and its
+    /// seconds a unit, of a crusher or a sawmill) and refused on anything else. A power block needs
+    /// <c>facing: horizontal</c> and <c>axisFromFace</c> (the axis it turns about); all but a machine are drawn spinning by
+    /// the power pass, never by the chunk.
     /// </summary>
     public PowerDefinition? Power { get; set; }
 
@@ -465,6 +467,8 @@ public sealed class BlockDefinition
     {
         public string? Kind { get; set; }
         public float? Output { get; set; }
+        public string? Machine { get; set; }
+        public float? Seconds { get; set; }
     }
 
     /// <summary>Marks a multiblock anchor as a bloomery (a solid-state iron smelter: ore and fuel in, a bloom

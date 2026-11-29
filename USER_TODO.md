@@ -21,6 +21,12 @@
   wearing `oak_log_side` and `oak_planks` (the Blockbench MCP server was down that session). Replace with Blockbench models
   authored along Z about the cell's center axis (the power pass spins them about it); keep each axle end to end so a run
   reads as one shaft, and keep the hitbox boxes equal to the model's parts.
+- [ ] **Powered machines** — `models/block/crusher.json`, `sawmill.json` and `mechanical_bellows.json` are hand-written
+  one-box placeholders wearing `stone_bricks`/`cobblestone`, `oak_planks`/`anvil` and the hand bellows' tiles (the
+  Blockbench MCP server was down that session). Replace with Blockbench models authored along Z (north and south are the
+  ends a shaft meets), no face covering a whole cell side, with the hitbox boxes equal to the model's parts.
+- [ ] **Sawdust** — `items/sawdust.png` is a generated placeholder (`tools/generate-sawdust-sprite.py`, four colors);
+  delete the script once it is replaced.
 - [ ] **Steel gear and spring** — `items/steel_gear.png`, `hot_steel_gear.png`, `steel_spring.png` and
   `hot_steel_spring.png` are generated 32x32 five-color stand-ins (`tools/generate-steel-part-sprites.py`; delete it once
   they are replaced). Keep the hot pair in the glowing ramp the other hot steel parts use.

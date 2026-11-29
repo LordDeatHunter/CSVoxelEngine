@@ -136,13 +136,11 @@ the other while still being faster together.
   Move items and fluids between machines. Belts and pipes are new systems; carts touch moving
   collision (`F-10`).
 - [ ] **`P-21` · Machine chains & processing** — P2, L.
-  Crusher, sawmill, smeltery, assembler; multi-step recipes with byproducts. The quern is step
-  zero; the stone furnace is step one.
+  The powered crusher, sawmill and mechanical bellows shipped (recipes-and-metalworks.md "Powered machines"). Left: a
+  powered smeltery and an assembler, and multi-step chains whose byproducts feed the next machine.
 - [ ] **`P-59` · Bloomery automation** — P3, M. *(after the bloomery lands; not in its scope)*
-  The bloomery's bellows block is worked by a body landing on it at a tuyere. Add a mechanical
-  bellows (water wheel or an automated pump, see `P-19`) and automated ore/fuel feeding (`P-20`), so
-  a smelt can run unattended. Hook: `BloomeryManager.PressBellows(cell, fall)`, which takes a press
-  from any source.
+  The mechanical bellows shipped with `P-21`. Left: automated ore/fuel feeding (`P-20`), so a smelt can
+  run unattended.
 - [ ] **`P-22` · Electronics / logic (redstone-ish)** — P2, L.
   Scheduled-tick logic on top of the `FluidManager` pattern: sensors, gates, moving collision
   (pistons).

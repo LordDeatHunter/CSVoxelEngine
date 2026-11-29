@@ -1,0 +1,42 @@
+{
+    // A placeholder box (plans/TODO.md P-21, USER_TODO.md), authored along Z like the shafts: its north and south faces are the ends a shaft meets. One texel in from every side, since a turned model may not cover a whole cell face.
+    "textures": {
+        "particle": "#side",
+        "side": "oak_planks",
+        "top": "anvil"
+    },
+    "elements": [
+        {
+            "from": [
+                1,
+                1,
+                1
+            ],
+            "to": [
+                15,
+                15,
+                15
+            ],
+            "faces": {
+                "north": {
+                    "texture": "#top"
+                },
+                "south": {
+                    "texture": "#top"
+                },
+                "west": {
+                    "texture": "#side"
+                },
+                "east": {
+                    "texture": "#side"
+                },
+                "up": {
+                    "texture": "#side"
+                },
+                "down": {
+                    "texture": "#side"
+                }
+            }
+        }
+    ]
+}

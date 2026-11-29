@@ -1155,8 +1155,12 @@ public class World
     /// come from <see cref="LocalPlayer"/>, the mobs' from <see cref="Update"/> and a server's players' from their
     /// accepted states. A client never presses.</summary>
     public bool PressBellows(Vector3 feet, float halfWidth, float fallBlocks) =>
-        !_clientMode && BellowsProbe.TryFind(_chunkManager, feet, halfWidth, out var cell)
-        && (_smithing.Bloomeries.PressBellows(cell, fallBlocks) | _kilns.PressBellows(cell, fallBlocks));
+        !_clientMode && BellowsProbe.TryFind(_chunkManager, feet, halfWidth, out var cell) && PumpBellowsAt(cell, fallBlocks);
+
+    // A press on the bellows at the cell, by a landing body or a mechanical bellows' stroke: every lit bloomery and
+    // carburizing smeltery with a tuyere against it heats up
+    private bool PumpBellowsAt((int X, int Y, int Z) cell, float fallBlocks) =>
+        _smithing.Bloomeries.PressBellows(cell, fallBlocks) | _kilns.PressBellows(cell, fallBlocks);
 
     /// <summary>One tool hit on the work station at <paramref name="cell"/> (singleplayer's stroke, or the server
     /// replaying a <see cref="NetIntentKind.Hammer"/> intent): the hit counts when there is a recipe to work on it and
@@ -1207,6 +1211,9 @@ public class World
 
     /// <summary>The power networks (plans/TODO.md P-19): hand cranks, water wheels and their shafts.</summary>
     public PowerManager Power { get; } = new();
+
+    /// <summary>The powered machines (plans/TODO.md P-21): crushers, sawmills and mechanical bellows.</summary>
+    public MachineManager Machines { get; } = new();
 
     /// <summary>
     /// One multiplayer-client frame: no local simulation, only the camera (and only once the chunk
@@ -1415,6 +1422,7 @@ public class World
         _campfires.Update((float)deltaTime, _chunkManager, _dropManager);
         _querns.Update((float)deltaTime, _chunkManager, _dropManager);
         Power.Update((float)deltaTime, _chunkManager, authoritative: true);
+        Machines.Update((float)deltaTime, _chunkManager, Power, _dropManager, PumpBellowsAt);
         Stumps.Update((float)deltaTime, _chunkManager, _dropManager);
         IngotPiles.Update(_chunkManager, _dropManager);
         StandingCrucibles.Update(_chunkManager, _dropManager);

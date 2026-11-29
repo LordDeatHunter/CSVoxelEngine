@@ -308,8 +308,9 @@ internal static class BlockSchemaParser
     /// and a size no kiln model exists for throws too; a block with no multiblock (0) keeps the
     /// default, since the renderer check refuses it anyway. Null for a block that is not a kiln.
     /// </summary>
-    /// <summary>Reads a block's <c>power</c> object (plans/TODO.md P-19): its kind and, for a source, its output; a power
-    /// block must turn about an axis (<c>axisFromFace</c>). Null for none; anything it refuses throws naming the file.</summary>
+    /// <summary>Reads a block's <c>power</c> object (plans/TODO.md P-19, P-21): its kind and, for a source, its output, for
+    /// a machine what it does and its seconds a unit; a power block must turn about an axis (<c>axisFromFace</c>). Null for
+    /// none; anything it refuses throws naming the file.</summary>
     internal static PowerProfile? ParsePower(BlockDefinition.PowerDefinition? definition, bool axisFromFace, string path)
     {
         if (definition == null) return null;
@@ -325,13 +326,35 @@ internal static class BlockSchemaParser
             _ => throw new InvalidOperationException(
                 $"Block '{path}' has power.kind '{definition.Kind}'; expected shaft, crank, water_wheel or machine."),
         };
-        var profile = new PowerProfile(kind, definition.Output ?? 0f);
+        var profile = new PowerProfile(kind, definition.Output ?? 0f, ParseMachine(definition, kind, path),
+            definition.Seconds ?? 0f);
         if (profile.IsSource && !(profile.Output > 0f && profile.Output <= PowerProfile.MaxOutput))
             throw new InvalidOperationException(
                 $"Block '{path}' has power.output {definition.Output}; a source gives above 0 and at most {PowerProfile.MaxOutput}.");
         if (!profile.IsSource && definition.Output != null)
             throw new InvalidOperationException($"Block '{path}' gives power.output, but only a crank or a water wheel gives power.");
+        var works = profile.Machine is MachineKind.Crush or MachineKind.Saw;
+        if (works && !(profile.Seconds > 0f))
+            throw new InvalidOperationException($"Block '{path}' has power.seconds {definition.Seconds}; a crusher or a sawmill takes above 0.");
+        if (!works && definition.Seconds != null)
+            throw new InvalidOperationException($"Block '{path}' gives power.seconds, but only a crush or saw machine works units.");
         return profile;
+    }
+
+    // A machine names what it does; nothing else may
+    private static MachineKind ParseMachine(BlockDefinition.PowerDefinition definition, PowerKind kind, string path)
+    {
+        if (kind != PowerKind.Machine)
+            return definition.Machine == null ? MachineKind.None
+                : throw new InvalidOperationException($"Block '{path}' gives power.machine, but its kind is no machine.");
+        return definition.Machine switch
+        {
+            "crush" => MachineKind.Crush,
+            "saw" => MachineKind.Saw,
+            "bellows" => MachineKind.Bellows,
+            _ => throw new InvalidOperationException(
+                $"Block '{path}' has power.machine '{definition.Machine}'; expected crush, saw or bellows."),
+        };
     }
 
     internal static KilnProfile? ParseKiln(BlockDefinition.KilnDefinition? definition, string path,
