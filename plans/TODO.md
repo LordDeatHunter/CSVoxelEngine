@@ -250,9 +250,6 @@ single-arc player.
 
 ### 2. Fun
 
-- [ ] **`F-1` · Mobs — ambient critters** — P2, M.
-  Fireflies, butterflies, birds. Could share the particle infrastructure — a cheap first step
-  into entities.
 - [ ] **`F-1b` · Rideable dragonfly** — P2, L.
   The dragonfly (`Entities/Wildlife/Dragonfly`) was modeled as a future mount: its thorax top is flat and clear
   of the wings, and it already has `perch`, `land` and `takeoff` clips. Still open: taming or saddling, mounting
