@@ -543,6 +543,10 @@ public sealed class BlockDefinition
     /// tuyeres heats that bloomery, more the farther it fell. Default false.</summary>
     public bool? Bellows { get; set; }
 
+    /// <summary>Marks the block as a fluid outlet (plans/TODO.md P-20): a fluid pipe reaches into it, and a source the pipe
+    /// delivers to it pours into the cell under it. Default false.</summary>
+    public bool? FluidOutlet { get; set; }
+
     /// <summary>Marks the block as a smeltery's faucet: set against an alloy furnace, a right-click pours the furnace's
     /// picked metal into the cast mold under it. Default false.</summary>
     public bool? Faucet { get; set; }

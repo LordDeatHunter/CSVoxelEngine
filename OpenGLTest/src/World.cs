@@ -1208,7 +1208,7 @@ public class World
     /// <summary>Writes the server-owned stations, including placed lanterns.</summary>
     public void WriteStations(PacketWriter writer) => StationNetCodec.WriteWorld(writer,
         _campfires, _querns, _kilns, _casting, _smithing, _towers, ChestLids, Lanterns, Stumps, StandingCrucibles, IngotPiles,
-        Power, Machines.Ports, Pipes.Ports);
+        Power, Machines.Ports, Pipes.Ports, FluidPipes.Ports);
 
     /// <summary>The power networks (plans/TODO.md P-19): hand cranks, water wheels and their shafts.</summary>
     public PowerManager Power { get; } = new();
@@ -1218,6 +1218,9 @@ public class World
 
     /// <summary>The item pipes (plans/TODO.md P-20) that carry items between chests and machines.</summary>
     public PipeManager Pipes { get; } = new();
+
+    /// <summary>The fluid pipes (plans/TODO.md P-20) that carry fluid sources to outlets and vats.</summary>
+    public FluidPipeManager FluidPipes { get; } = new();
 
     /// <summary>
     /// One multiplayer-client frame: no local simulation, only the camera (and only once the chunk
@@ -1428,6 +1431,8 @@ public class World
         Power.Update((float)deltaTime, _chunkManager, authoritative: true);
         Machines.Update((float)deltaTime, _chunkManager, Power, _dropManager, _chests, Pipes, PumpBellowsAt);
         Pipes.Update((float)deltaTime, _chunkManager, _chests, Machines);
+        FluidPipes.Update((float)deltaTime, _chunkManager, _smithing.Vats, ((IItemUseWorld)ItemUse).ScoopFluidCell,
+            ((IItemUseWorld)ItemUse).PourFluidCell);
         Stumps.Update((float)deltaTime, _chunkManager, _dropManager);
         IngotPiles.Update(_chunkManager, _dropManager);
         StandingCrucibles.Update(_chunkManager, _dropManager);

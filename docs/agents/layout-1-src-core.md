@@ -262,7 +262,7 @@ OpenGLTest/
                                #   accents and plants, ice regions
       JungleGroveConfig.cs     # the jungle groves: cell and chance, cavern size and depth, pond, plants, vines, trees
       PowerConfig.cs           # the power networks: turns a second, a crank's spin, the sweep pace, the longest network
-      PipeConfig.cs            # the pipes: the transfer pace, items per transfer, the longest network
+      PipeConfig.cs            # the pipes: the item and fluid transfer paces, items per transfer, the longest network
       MachineConfig.cs         # the powered machines: a machine's input cap, a mechanical bellows' stroke pace and press
       OutpostConfig.cs         # the abandoned outposts: cell and chance, hall size and cover, props, huts, gallery
                                #   length and frames, prop and rope drops

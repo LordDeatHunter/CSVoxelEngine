@@ -1092,6 +1092,34 @@ public sealed class GameServerTests : IDisposable
         Assert.True(Cut(), "the watcher never saw the side cut");
     }
 
+    [Fact]
+    public void ARemotePlayersWrenchSetsAFluidPipeToPullAndEveryClientSeesTheWaterPouredOut()
+    {
+        using var fitter = Connect("Plumber");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(fitter.Server!.Value.Spawn);
+        var water = ContentRegistry.RequireBlock("water").Id;
+        // A water source west of a fluid pipe at eye height, and an outlet east of it over air
+        SetCell(arena.Front - Vector3.UnitX, water, VoxelEngine.Simulation.Fluids.FluidState.Source);
+        SetCell(arena.Front, ContentRegistry.RequireBlock("fluid_pipe").Id);
+        SetCell(arena.Front + Vector3.UnitX, ContentRegistry.RequireBlock("fluid_outlet").Id);
+        SetCell(arena.Front + Vector3.UnitX - Vector3.UnitY, 0);
+        var key = ((int)arena.Front.X, (int)arena.Front.Y, (int)arena.Front.Z);
+        var below = (key.Item1 + 1, key.Item2 - 1, key.Item3);
+        const int west = 2;
+
+        GrantAsSurvival(fitter, ContentRegistry.RequireItem("wrench").Id, 1);
+        Assert.True(AwaitResult(fitter, SendWorld(fitter,
+            WorldIntent.SideConfig(arena.Eye, arena.AimAtFront, arena.Front, west, SideRole.Input, connected: true))));
+        Assert.Equal(SideRole.Input, _world.FluidPipes.Ports.RoleOf(key, west));
+
+        var inbox = InboxOf(watcher);
+        bool Poured() => inbox.Broadcast.Any(c => (c.X, c.Y, c.Z) == below && c.Id == water);
+        var sw = Stopwatch.StartNew();
+        while (!Poured() && sw.Elapsed.TotalSeconds < 10) Tick(0.1);
+        Assert.True(Poured(), "the watcher never saw the water poured out under the outlet");
+    }
+
     // Ticks until the network keyed at the cell turns, or a few seconds have passed
     private bool TickUntilTurning((int X, int Y, int Z) cell)
     {

@@ -62,7 +62,7 @@ internal sealed class SideConfigInput(InputManager inputManager, RenderManager r
             Close();
             return;
         }
-        var roles = w.Interactions.SideConfig.RolesFor(target);
+        var roles = w.Interactions.SideConfig.RolesFor(cell, target);
         View.IsPipe = target == SideConfigInteraction.Target.Pipe;
         View.Title = BlockType.ById[id]?.DisplayName ?? "";
         for (var face = 0; face < SideRoles.Faces.Length; face++)

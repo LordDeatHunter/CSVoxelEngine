@@ -1,0 +1,9 @@
+{
+  "result": "block/fluid_outlet",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "block/fluid_pipe", "count": 1 },
+    { "item": "item/crushed_iron", "count": 2 }
+  ]
+}

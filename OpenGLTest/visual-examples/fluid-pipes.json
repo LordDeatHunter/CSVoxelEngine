@@ -1,0 +1,35 @@
+{
+  // Fluid pipes (plans/TODO.md P-20): run with VOXEL_SCRIPT=visual-examples/fluid-pipes.json VOXEL_TIME=147 from
+  // OpenGLTest/. Shots land in visual/fluid-pipes/. On the grass of machines.json (ground 13): a water source sunk in the
+  // ground, a fluid pipe beside it that climbs two cells and turns east into a fluid outlet over the grass. The flier holds
+  // a wrench, opens the bottom pipe's side configuration and sets its west side (into the water) to pull ("wrench": the
+  // panel), then looks at the run ("before": the arm into the water, the outlet dry) and again once a few transfers ran
+  // ("poured": the pond gone, its water poured out under the outlet).
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [146.5, 15.6, 279.5], "yaw": -90, "pitch": -15 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "setblock", "pos": [146, 13, 272], "block": "water" },
+    { "op": "setblock", "pos": [147, 13, 272], "block": "fluid_pipe" },
+    { "op": "setblock", "pos": [147, 14, 272], "block": "fluid_pipe" },
+    { "op": "setblock", "pos": [147, 15, 272], "block": "fluid_pipe" },
+    { "op": "setblock", "pos": [148, 15, 272], "block": "fluid_pipe" },
+    { "op": "setblock", "pos": [149, 15, 272], "block": "fluid_outlet" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "give", "block": "item/wrench", "count": 1 },
+    { "op": "teleport", "pos": [147.5, 15.6, 274.3], "yaw": -90, "pitch": -40 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "sideconfig", "action": "open", "pos": [147, 13, 272] },
+    { "op": "sideconfig", "action": "set", "side": "west", "role": "pull" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "wrench" },
+    { "op": "sideconfig", "action": "close" },
+    { "op": "select", "slot": 8 },
+    { "op": "teleport", "pos": [151.5, 17.0, 276.5], "yaw": -128, "pitch": -28 },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "before", "hideHud": true },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "poured", "hideHud": true }
+  ]
+}

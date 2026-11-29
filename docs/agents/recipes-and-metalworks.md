@@ -543,6 +543,20 @@ pipes' roles save as `StationSaveData.PipeRoles`. `item_pipe` (eight from three 
 (two crushed iron and a steel gear) are made at the workbench. `PipeTests`, the wrench case in `GameServerTests`;
 `visual-examples/pipes.json` (`VOXEL_TIME=147`, with the `sideconfig` scenario op).
 
+**Fluid pipes** (`Simulation/Logistics/FluidPipeManager`, `World.FluidPipes`, plans/TODO.md P-20) are the `fluid` pipe kind,
+which never joins an item pipe (both walk their networks through `PipeNetworks`). A fluid pipe reaches into fluid cells,
+fluid outlets (a block with the `fluidOutlet` flag, `BlockType.IsFluidOutlet`) and tanning vats (`PipeShape.IsPort`).
+Every `PipeConfig.FluidTransferSeconds` a network moves one source: a pulling end (a side the wrench set to pull or both;
+`FluidPipeManager.Ports`, default deliver, its own store on the station snapshot and saved as
+`StationSaveData.FluidPipeRoles`, protocol 116) in a fluid source scoops it, and the first delivering end that takes it
+(`FluidPipeManager.Takes`: an outlet over air or that fluid flowing, a dry vat whose water item pours that fluid) gets
+it: an outlet pours it into the cell under it, a vat fills with it as its water (`TanningVatManager.TryUse` with its water
+item, so the vat rides the station snapshot as before). The scoop and the pour are the bucket's own edit paths
+(`IItemUseWorld.ScoopFluidCell`/`PourFluidCell`, which run the fluid, leaf-decay and edit hooks), so every client sees the
+cells change. `fluid_pipe` (eight from three crushed iron and a fireclay ball) and `fluid_outlet` (a fluid pipe and two
+crushed iron) are made at the workbench. `FluidPipeTests`, the fluid wrench case in `GameServerTests`;
+`visual-examples/fluid-pipes.json` (`VOXEL_TIME=147`).
+
 **Work stations** (`Simulation/WorkStations/WorkStationManager`, namespace `VoxelEngine.Simulation.WorkStations`) are
 one mechanic behind the anvil, the fleshing beam and the leather table: any plain model block with a `workstation` object
 `{"tool", "recipes", "surface"}` (`WorkStationProfile`, `BlockType.WorkStation`, parsed by

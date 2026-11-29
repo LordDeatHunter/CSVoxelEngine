@@ -483,6 +483,13 @@ public sealed record BlockType
     /// lit bloomery's tuyere heats that bloomery (<see cref="Simulation.Smithing.BloomeryManager.PressBellows"/>).</summary>
     public bool IsBellows { get; init; }
 
+    /// <summary>Whether this block is a fluid outlet (its <c>fluidOutlet</c> flag): a fluid pipe delivers a source into it
+    /// and it pours that source into the cell under it (<see cref="Simulation.Logistics.FluidPipeManager"/>).</summary>
+    public bool FluidOutlet { get; init; }
+
+    /// <summary>Whether block <paramref name="blockId"/> is a fluid outlet (<see cref="FluidOutlet"/>).</summary>
+    public static bool IsFluidOutlet(ushort blockId) => ById[blockId]?.FluidOutlet == true;
+
     /// <summary>Whether this block is a smeltery's faucet (its <c>faucet</c> flag): set against an alloy furnace, a
     /// right-click pours the furnace's picked metal into the cast mold under it
     /// (<see cref="Interaction.SmelteryInteractions"/>).</summary>

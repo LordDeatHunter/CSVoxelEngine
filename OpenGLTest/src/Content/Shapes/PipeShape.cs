@@ -40,11 +40,11 @@ public static class PipeShape
         (byte)(off ? state | 1 << dir : state & ~(1 << dir));
 
     /// <summary>Whether block <paramref name="id"/> is a container a <paramref name="kind"/> pipe reaches into: for an item
-    /// pipe a chest, a crusher or a sawmill.</summary>
-    public static bool IsPort(PipeKind kind, ushort id) => kind switch
+    /// pipe a chest, a crusher or a sawmill; for a fluid pipe a fluid, a fluid outlet or a tanning vat.</summary>
+    public static bool IsPort(PipeKind kind, ushort id) => BlockType.ById[id] is { } type && kind switch
     {
-        PipeKind.Item => BlockType.ById[id] is { } type
-                         && (type.Chest != null || type.Power?.Machine is MachineKind.Crush or MachineKind.Saw),
+        PipeKind.Item => type.Chest != null || type.Power?.Machine is MachineKind.Crush or MachineKind.Saw,
+        PipeKind.Fluid => type.Fluid || type.FluidOutlet || type.Tanning != null,
         _ => false,
     };
 

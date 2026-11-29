@@ -13,7 +13,7 @@ namespace VoxelEngine.Interaction;
 
 /// <summary>
 /// The wrench's side configuration (plans/TODO.md P-20): a right-click with a wrench (<see cref="ItemUseAction.ConfigureSides"/>)
-/// on an item pipe, a crusher or a sawmill opens its panel (<see cref="TryOpen"/>, the local player's own business), and
+/// on an item or fluid pipe, a crusher or a sawmill opens its panel (<see cref="TryOpen"/>, the local player's own business), and
 /// each change on it is one <see cref="Apply"/>: a side's role (<see cref="SideRoles"/>: the pipe's or the machine's) and,
 /// on a pipe, whether that side connects at all (a bit of the pipe's state byte, <see cref="PipeShape.IsOff"/>, written
 /// through the edit hooks so it meshes, saves and reaches every client as a cell change). Singleplayer applies it here; a
@@ -41,8 +41,15 @@ internal sealed class SideConfigInteraction(World world, ChunkManager chunks, Ac
         return MachineManager.KindAt(chunks, cell) is MachineKind.Crush or MachineKind.Saw ? Target.Machine : Target.None;
     }
 
-    /// <summary>The side roles that hold <paramref name="target"/>'s roles.</summary>
-    internal SideRoles RolesFor(Target target) => target == Target.Pipe ? world.Pipes.Ports : world.Machines.Ports;
+    /// <summary>The side roles that hold the roles of the <paramref name="target"/> at <paramref name="cell"/>: an item pipe's,
+    /// a fluid pipe's or a machine's.</summary>
+    internal SideRoles RolesFor((int X, int Y, int Z) cell, Target target)
+    {
+        if (target != Target.Pipe) return world.Machines.Ports;
+        return PipeShape.KindOf(chunks.GetBlockGlobal(cell.X, cell.Y, cell.Z)) == PipeKind.Fluid
+            ? world.FluidPipes.Ports
+            : world.Pipes.Ports;
+    }
 
     /// <summary>A right-click with a wrench on a pipe, a crusher or a sawmill claims the click and names the cell, whose
     /// panel the local player opens; it changes nothing.</summary>
@@ -65,7 +72,7 @@ internal sealed class SideConfigInteraction(World world, ChunkManager chunks, Ac
         if ((uint)face >= SideRoles.Faces.Length || role > SideRole.Both) return false;
         var target = TargetAt(chunks, cell);
         if (target == Target.None) return false;
-        RolesFor(target).Set(cell, face, role);
+        RolesFor(cell, target).Set(cell, face, role);
         if (target != Target.Pipe || !chunks.TryGetCell(cell.X, cell.Y, cell.Z, out _, out var state)) return true;
         var next = PipeShape.WithOff(state, face, !connected);
         if (next != state) writeState(new Vector3(cell.X, cell.Y, cell.Z), next);

@@ -1,0 +1,72 @@
+{
+    // A fluid outlet: a 10 px housing under the ceiling of its cell and a 4 px nozzle under it, which the poured source
+    // comes out of. A placeholder (USER_TODO.md); the hitbox boxes equal these two parts.
+    "textures": {
+        "particle": "#body",
+        "body": "fluid_pipe",
+        "nozzle": "chest_iron_top"
+    },
+    "elements": [
+        {
+            "from": [
+                3,
+                6,
+                3
+            ],
+            "to": [
+                13,
+                16,
+                13
+            ],
+            "faces": {
+                "north": {
+                    "texture": "#body"
+                },
+                "south": {
+                    "texture": "#body"
+                },
+                "west": {
+                    "texture": "#body"
+                },
+                "east": {
+                    "texture": "#body"
+                },
+                "up": {
+                    "texture": "#body"
+                },
+                "down": {
+                    "texture": "#body"
+                }
+            }
+        },
+        {
+            "from": [
+                6,
+                2,
+                6
+            ],
+            "to": [
+                10,
+                6,
+                10
+            ],
+            "faces": {
+                "north": {
+                    "texture": "#nozzle"
+                },
+                "south": {
+                    "texture": "#nozzle"
+                },
+                "west": {
+                    "texture": "#nozzle"
+                },
+                "east": {
+                    "texture": "#nozzle"
+                },
+                "down": {
+                    "texture": "#nozzle"
+                }
+            }
+        }
+    ]
+}

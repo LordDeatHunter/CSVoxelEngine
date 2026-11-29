@@ -121,8 +121,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   slot and its melt loop, plus the multiblock integrity sweep
       Leatherwork/             # the tanning vat, namespace VoxelEngine.Simulation.Leatherwork (see "Leatherworking")
       Logistics/               # item movement (P-20): SideRole (disabled, input, output, both), SideRoles (six side roles per
-                               #   cell with a store's defaults, saved and on the station snapshot), PipeManager (the item
-                               #   pipe networks and their transfer, Deliver), see "Machine side roles", "Item pipes and the wrench"
+                               #   cell with a store's defaults, saved and on the station snapshot), PipeNetworks (the pipe
+                               #   walk both kinds share: the pipes of a kind, a network's ends, PipeEnd), PipeManager (the item
+                               #   pipes' transfer, Deliver), FluidPipeManager (the fluid pipes: one source a transfer to
+                               #   outlets and vats), see "Machine side roles", "Item pipes and the wrench", "Fluid pipes"
         TanningRules.cs        # GL-free: a batch tans with water and a tannin unit per input, pauses without, and finishes
                                #   into the result while spending the tannin and the water
         TanningVatManager.cs   # vats keyed by cell: the right-click (water, bark, hides in; leather or an unstarted batch

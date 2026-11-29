@@ -206,6 +206,7 @@ internal static class BlockLoader
             WorkStation = BlockSchemaParser.ParseWorkStation(definition.Workstation, renderer, path),
             Tanning = BlockSchemaParser.ParseTanning(definition.Tanning, renderer, path),
             IsBellows = definition.Bellows ?? false,
+            FluidOutlet = definition.FluidOutlet ?? false,
             IsFaucet = definition.Faucet ?? false,
             SpellBuilder = definition.SpellBuilder ?? false,
             Waystone = definition.Waystone ?? false,

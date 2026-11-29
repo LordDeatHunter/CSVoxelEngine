@@ -315,8 +315,8 @@ discovered waystone at that cell from the one the player last activated; never e
 rate-limited, answered with the inventory). `StumpHit(cell)` (a left-click blow on a tree stump holding a log: the server judges its own ray and wobbles the log; never edits a cell, rate-limited; the stump logs ride the station snapshot, after the lanterns). `SelectMetal(cell, material)` (a pick from a smeltery's
 metal list, protocol 77: the metal its faucets pour, 0 to clear; never edits a cell, rate-limited). `SideConfig(cell, side,
 role, connected)` (a change on the wrench's side configuration of a pipe or machine, protocol 115: the side in `Slot`, the
-role and an off bit in `Material`; a pipe's cut side is a cell edit, answered with the cells; the roles ride the end of the
-station snapshot; rate-limited). Its
+role and an off bit in `Material`; a pipe's cut side is a cell edit, answered with the cells; the machines', item pipes'
+and (protocol 116) fluid pipes' roles ride the end of the station snapshot; rate-limited). Its
 reader refuses an unknown kind or attack, a cast slot at or past `SpellConfig.StaffMaxSlots`, a
 non-finite or far-out eye, an aim that is not close to a unit vector and a normal component
 outside -1..1 as an `InvalidDataException`, renormalizes the aim and clamps the charge. An

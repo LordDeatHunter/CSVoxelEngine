@@ -23,6 +23,9 @@ public sealed class StationSaveData
 
     /// <summary>The item pipes whose side roles were set away from the default (plans/TODO.md P-20).</summary>
     public List<SideRoleData>? PipeRoles { get; set; }
+
+    /// <summary>The fluid pipes whose side roles were set away from the default (plans/TODO.md P-20).</summary>
+    public List<SideRoleData>? FluidPipeRoles { get; set; }
     public List<KilnData>? Kilns { get; set; }
     public List<CastData>? Casts { get; set; }
 

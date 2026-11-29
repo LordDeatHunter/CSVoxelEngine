@@ -1,0 +1,17 @@
+{
+  // A fluid outlet (plans/TODO.md P-20): a fluid pipe reaches into it, and a source the pipe delivers to it pours into the
+  // cell under it while that cell is air or the same fluid flowing (FluidPipeManager). A hand-written placeholder model
+  // (USER_TODO.md).
+  "name": "Fluid Outlet",
+  "model": "block/fluid_outlet",
+  "fluidOutlet": true,
+  "hardness": 4,
+  "sfx": "hit_rock",
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.1875, 0.375, 0.1875], "max": [0.8125, 1, 0.8125] },
+    { "min": [0.375, 0.125, 0.375], "max": [0.625, 0.375, 0.625] }
+  ]
+}
