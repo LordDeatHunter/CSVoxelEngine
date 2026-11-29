@@ -36,6 +36,7 @@ public static class Program
     private static InputManager inputManager;
     private static RenderManager renderManager;
     private static AmbienceManager? ambience;
+    private static RainAmbience? rain;
     private static SfxManager? sfx;
     private static AppScreen screen;
     private static World? world;
@@ -187,6 +188,7 @@ public static class Program
         }
 
         ambience = new AmbienceManager();
+        rain = new RainAmbience();
 
         diagnostics.DebugEnabled = Environment.GetEnvironmentVariable(DevDiagnostics.DebugVariable)?.Trim() is "1" or "true";
 
@@ -546,6 +548,16 @@ public static class Program
         FrameProfiler.End(ProfileSection.DebugLog);
     }
 
+    /// <summary>The surface ambience and the rain bed, read from this frame's lighting at an eye at <paramref name="eyeY"/>.</summary>
+    private static void UpdateAmbience(double deltaTime, float eyeY)
+    {
+        var lighting = renderManager.Lighting;
+        var dt = (float)MathUtils.Clamp(deltaTime, 0.0, 0.25);
+        ambience?.Update(lighting.Dayness, lighting.Air.Outdoor, lighting.UnderwaterT, dt);
+        rain?.Update(lighting.Air.Weather.Rain, lighting.EyeSkyLight, lighting.UnderwaterT, lighting.EyeDepthBelowGround,
+            eyeY, dt);
+    }
+
     private static void OnRender(double deltaTime)
     {
         // Menu, loading and saving frames draw no world at all: one flat UI pass into the
@@ -557,7 +569,7 @@ public static class Program
             renderManager.UiPasses.RenderMenuFrame(windowManager.Window,
                 screen == AppScreen.Menu ? menu.View : null, settingsMenuView,
                 screen == AppScreen.Menu ? null : loadingView, windowManager.Window.Time, panelInput.PointerWindow());
-            ambience?.Update(renderManager.Lighting.Dayness, (float)MathUtils.Clamp(deltaTime, 0.0, 0.25));
+            UpdateAmbience(deltaTime, eyeY: 0f);
             sfx?.Update();
             if (pending != PendingWork.None)
                 pendingFramePresented = true;
@@ -581,7 +593,7 @@ public static class Program
         renderManager.Lighting.SetLighting(world.LightingTime, world.Camera, world.PrimedTnt,
             world.Camera.IsEyeInWater, world.Camera.IsEyeInLava, world.FireCells, eyeCaveBiome: world.EyeCaveBiome,
             eyeSurfaceBiome: world.EyeSurfaceBiome, weather: world.WeatherNow);
-        ambience?.Update(renderManager.Lighting.Dayness, (float)MathUtils.Clamp(deltaTime, 0.0, 0.25));
+        UpdateAmbience(deltaTime, world.Camera.Position.Y);
         sfx?.SetListener(world.Camera.Position, world.Camera.Forward);
         sfx?.Update();
         renderManager.WaterRipples.Pack(world.Ambient.Ripples.Ripples, world.Camera.RenderEye);
@@ -667,6 +679,7 @@ public static class Program
         }
 
         ambience?.Dispose();
+        rain?.Dispose();
         sfx?.Dispose();
         // The last scripted step is usually a screenshot whose encode is still on a
         // worker; drain it before tearing down GL and the log queue.

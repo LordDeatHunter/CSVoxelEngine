@@ -68,7 +68,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   RawOreCost (an item's ore chunks and processing steps, walked back through the recipes)
                                #   and the four [CollectionDefinition]s (ContentRegistrySwapCollection
                                #   runs the tests that swap the registry)
-  Audio/                       # the sfx library and the ambience bed
+  Audio/                       # the sfx library, the ambience clips and scheduler, and the rain loop
   Commands/                    # the command trees: branch order, rights over a subtree, the answers, every game
                                #   command (CommandDispatcherTests), completion (CommandSuggestionTests) and the
                                #   linked /locate answer (LocateCommandTests)

@@ -1,185 +1,116 @@
 using System;
 using System.IO;
 using VoxelEngine.Audio;
-using VoxelEngine.UI;
 using Xunit;
 
 namespace VoxelEngine.Tests.Audio;
 
 public sealed class AmbienceTests
 {
+    private const float Frame = 1f / 60f;
+
+    [Fact]
+    public void NoClipStartsUnderground()
+    {
+        var scheduler = new AmbienceScheduler(new Random(1));
+        for (var i = 0; i < 60 * 600; i++)
+            Assert.False(scheduler.Tick(Frame, 1f, 0f, out _));
+    }
+
+    [Fact]
+    public void ClipsKeepComingInTheOpen()
+    {
+        var scheduler = new AmbienceScheduler(new Random(2));
+        var starts = 0;
+        for (var i = 0; i < 60 * 600; i++)
+        {
+            if (!scheduler.Tick(Frame, 1f, 1f, out var night)) continue;
+            starts++;
+            scheduler.Started(5f, night);
+        }
+        Assert.True(starts > 10, $"{starts} clips in ten minutes");
+    }
+
+    [Fact]
+    public void SteppingOutOfACaveBringsTheAmbienceBackSoon()
+    {
+        var scheduler = new AmbienceScheduler(new Random(3));
+        for (var i = 0; i < 60 * 120; i++)
+            scheduler.Tick(Frame, 1f, 0f, out _);
+
+        var seconds = 0f;
+        while (!scheduler.Tick(Frame, 1f, 1f, out _))
+            seconds += Frame;
+        Assert.True(seconds <= AudioConfig.AmbienceRetrySeconds + Frame, $"waited {seconds} s");
+    }
+
     [Theory]
-    [InlineData(1f)]
     [InlineData(0f)]
     [InlineData(0.5f)]
-    [InlineData(0.25f)]
-    public void CrossfadeTargetsSplitMasterVolume(float dayness)
+    [InlineData(0.999f)]
+    public void FullDayPicksDayAndFullNightPicksNight(float roll)
     {
-        const float master = 0.4f;
-        var (day, night) = AmbienceManager.ComputeTargetVolumes(dayness, master);
-        Assert.Equal(dayness * master, day, 5);
-        Assert.Equal((1f - dayness) * master, night, 5);
-        Assert.Equal(master, day + night, 5);
+        Assert.False(AmbienceScheduler.IsNightPick(1f, roll));
+        Assert.True(AmbienceScheduler.IsNightPick(0f, roll));
     }
 
     [Fact]
-    public void MissingFilesDisableGracefully()
+    public void DuskMixesBothPools()
     {
-        using var ambience = new AmbienceManager("nope-day.mp3", "nope-night.mp3");
+        Assert.False(AmbienceScheduler.IsNightPick(0.5f, 0.25f));
+        Assert.True(AmbienceScheduler.IsNightPick(0.5f, 0.75f));
+    }
+
+    [Fact]
+    public void PickNeverRepeatsThePreviousClip()
+    {
+        var random = new Random(4);
+        var previous = -1;
+        var seen = new bool[5];
+        for (var i = 0; i < 500; i++)
+        {
+            var pick = AmbienceScheduler.PickClip(seen.Length, previous, random);
+            Assert.NotEqual(previous, pick);
+            Assert.InRange(pick, 0, seen.Length - 1);
+            seen[pick] = true;
+            previous = pick;
+        }
+        Assert.All(seen, Assert.True);
+        Assert.Equal(0, AmbienceScheduler.PickClip(1, 0, random));
+    }
+
+    [Fact]
+    public void OutdoorShareFadesUndergroundAndUnderWater()
+    {
+        Assert.Equal(1f, AmbienceManager.OutdoorShare(1f, 0f));
+        Assert.Equal(0f, AmbienceManager.OutdoorShare(0f, 0f));
+        Assert.Equal(0f, AmbienceManager.OutdoorShare(1f, 1f));
+        Assert.InRange(AmbienceManager.OutdoorShare(0.5f, 0.5f), 0.01f, 0.99f);
+    }
+
+    [Fact]
+    public void MissingClipsDisableGracefully()
+    {
+        using var ambience = new AmbienceManager("no-such-ambience-root");
         Assert.False(ambience.Enabled);
-        ambience.Update(1f, 0.016f);
-        Assert.Equal(0f, ambience.DayVolume);
-        Assert.Equal(0f, ambience.NightVolume);
+        ambience.Update(1f, 1f, 0f, Frame);
+        Assert.Equal(0f, ambience.Volume);
     }
 
     [Theory]
-    [InlineData("ambience/forest_ambience.mp3")]
-    [InlineData("ambience/night_ambience.mp3")]
-    public void RealMp3sDecodeWithoutOsCodecs(string fileName)
+    [InlineData("day")]
+    [InlineData("night")]
+    public void ShippedClipsDecodeWithoutOsCodecs(string folder)
     {
-        var path = FindSfxAsset(fileName);
-        if (path == null)
-            return;
-        var (voice, _) = AmbienceManager.CreateLoopSource(path);
-        using (voice)
+        // The configured root is relative to the game's working directory, whose assets/ the fixture finds
+        var root = Path.Combine(TestContent.FindAssetsRoot(), AudioConfig.AmbienceRoot["assets/".Length..]);
+        var paths = AmbienceManager.ClipPaths(Path.Combine(root, folder));
+        Assert.NotEmpty(paths);
+        foreach (var path in paths)
         {
-            var buffer = new byte[8192];
-            var total = 0;
-            int read;
-            do
-            {
-                read = voice.ReadLoop(buffer, 0, buffer.Length);
-                total += read;
-            } while (read > 0 && total < 65536);
-            Assert.True(total > 0);
+            var samples = AmbienceManager.Decode(path);
+            Assert.True(samples.Length % 2 == 0, path);
+            Assert.Contains(samples, s => s != 0);
         }
-    }
-
-    [Theory]
-    [InlineData("ambience/forest_ambience.mp3")]
-    [InlineData("ambience/night_ambience.mp3")]
-    public void LoopWrapsIntoSecondPlaythrough(string fileName)
-    {
-        var path = FindSfxAsset(fileName);
-        if (path == null)
-            return;
-        var (voice, _) = AmbienceManager.CreateLoopSource(path);
-        using (voice)
-        {
-            var buffer = new byte[8192];
-            var target = 2 * voice.SourceLength + buffer.Length;
-            var cap = target / buffer.Length + 100;
-            long total = 0;
-            long secondHalfNonZero = 0;
-            for (var i = 0; i < cap && total < target; i++)
-            {
-                var read = voice.ReadLoop(buffer, 0, buffer.Length);
-                if (read == 0)
-                    break;
-                if (total >= voice.SourceLength)
-                    foreach (var b in buffer[..read])
-                        secondHalfNonZero += b != 0 ? 1 : 0;
-                total += read;
-            }
-            Assert.True(total >= target);
-            Assert.True(secondHalfNonZero > 0);
-        }
-    }
-
-    [Fact]
-    public void StartupScaleRisesFromSilenceToFull()
-    {
-        Assert.Equal(0f, AmbienceManager.StartupScale(0f));
-        var mid = AmbienceManager.StartupScale(AudioConfig.AmbienceStartupFadeSeconds / 2f);
-        Assert.InRange(mid, 0f, 1f);
-        Assert.Equal(1f, AmbienceManager.StartupScale(AudioConfig.AmbienceStartupFadeSeconds));
-        Assert.Equal(1f, AmbienceManager.StartupScale(float.MaxValue));
-    }
-
-    [Fact]
-    public void UpdateTracksTheAmbienceVolumeSetting()
-    {
-        var path = FindSfxAsset("ambience/forest_ambience.mp3");
-        if (path == null) return;
-        using var ambience = new AmbienceManager(path, path);
-        if (!ambience.Enabled) return;
-
-        try
-        {
-            GameSettings.ResetToDefaults();
-            GameSettings.AmbienceVolume = 1f;
-            for (var i = 0; i < 400; i++) ambience.Update(1f, 0.016f);
-            var loud = ambience.DayVolume;
-
-            GameSettings.AmbienceVolume = 0.05f;
-            for (var i = 0; i < 400; i++) ambience.Update(1f, 0.016f);
-            var quiet = ambience.DayVolume;
-
-            Assert.True(quiet < loud * 0.5f, $"day volume {loud} -> {quiet}");
-        }
-        finally
-        {
-            GameSettings.ResetToDefaults();
-        }
-    }
-
-    [Fact]
-    public void MasterVolumeChangeIsInstant()
-    {
-        var path = FindSfxAsset("ambience/forest_ambience.mp3");
-        if (path == null) return;
-        using var ambience = new AmbienceManager(path, path);
-        if (!ambience.Enabled) return;
-
-        try
-        {
-            GameSettings.ResetToDefaults();
-            GameSettings.AmbienceVolume = 1f;
-            // Past the 8 s startup fade, so the master scale is exactly 1.
-            for (var i = 0; i < 600; i++) ambience.Update(1f, 0.016f);
-            Assert.Equal(1f, ambience.DayVolume, 3);
-
-            GameSettings.AmbienceVolume = 0f;
-            ambience.Update(1f, 0.016f);
-            Assert.Equal(0f, ambience.DayVolume, 3);
-        }
-        finally
-        {
-            GameSettings.ResetToDefaults();
-        }
-    }
-
-    [Fact]
-    public void VolumeStageScalesAndSilencesTheLoop()
-    {
-        var path = FindSfxAsset("ambience/forest_ambience.mp3");
-        if (path == null) return;
-        var (voice, volume) = AmbienceManager.CreateLoopSource(path);
-        using (voice)
-        {
-            volume.Volume = 1f;
-            var loud = new float[8192];
-            var read = volume.Read(loud, 0, loud.Length);
-            Assert.True(read > 0);
-            Assert.Contains(loud, sample => sample != 0f);
-
-            volume.Volume = 0f;
-            var silent = new float[8192];
-            read = volume.Read(silent, 0, silent.Length);
-            Assert.True(read > 0);
-            Assert.All(silent, sample => Assert.Equal(0f, sample));
-        }
-    }
-
-    private static string? FindSfxAsset(string fileName)
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        for (var i = 0; i < 8 && dir != null; i++, dir = dir.Parent)
-        {
-            var candidate = Path.Combine(dir.FullName, "OpenGLTest", "assets", "sfx", fileName);
-            if (File.Exists(candidate))
-                return candidate;
-        }
-        return null;
     }
 }

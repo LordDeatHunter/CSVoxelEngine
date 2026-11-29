@@ -6,19 +6,43 @@ namespace VoxelEngine.Config;
 /// </summary>
 public static class AudioConfig
 {
-    // --- Ambience ---
-    // Looping day/night ambience, crossfaded by the lighting pass's dayness (0 at night,
-    // 1 in full day). Dayness itself ramps over ~30 s at dawn/dusk, so the crossfade is
-    // inherently slow; FadeRate only smooths the per-frame volume steps.
-    public const string DayAmbiencePath = "assets/sfx/ambience/forest_ambience.mp3";
-    public const string NightAmbiencePath = "assets/sfx/ambience/night_ambience.mp3";
-    // Peak volume of each loop when fully faded in (0..1)
+    // --- Ambience (AmbienceManager, AmbienceScheduler) ---
+    // Day (birdsong) and night (crickets) clips under these folders of the root, each an .mp3 with its
+    // own short fade in and out, played one after another at random while the eye is in the open
+    public const string AmbienceRoot = "assets/sfx/ambience";
+    public const string DayAmbienceFolder = "day";
+    public const string NightAmbienceFolder = "night";
+    // Default of the ambience volume setting (0..1)
     public const float AmbienceVolume = 0.35f;
-    // Exponential approach rate per second the day/night crossfade eases toward the current
-    // dayness; the master volume is applied directly so a slider change is instant
-    public const float AmbienceFadeRate = 0.8f;
-    // Both loops rise from silence over this many seconds at startup
-    public const float AmbienceStartupFadeSeconds = 8f;
+    // Seconds from the end of one clip to the start of the next, drawn uniformly from the range; a
+    // negative gap overlaps the clips' fades, so a night's crickets mostly run on with short lulls
+    public const float DayAmbienceGapMinSeconds = -0.5f;
+    public const float DayAmbienceGapMaxSeconds = 6f;
+    public const float NightAmbienceGapMinSeconds = -1f;
+    public const float NightAmbienceGapMaxSeconds = 3f;
+    // Seconds before the first clip after launch, drawn uniformly from the range
+    public const float AmbienceFirstDelayMinSeconds = 2f;
+    public const float AmbienceFirstDelayMaxSeconds = 6f;
+    // Below this outdoor share (the eye's open sky, faded under water) no new clip starts; a due clip
+    // waits RetrySeconds and asks again, so stepping out of a cave brings the ambience back soon
+    public const float AmbienceMinOutdoorShare = 0.15f;
+    public const float AmbienceRetrySeconds = 2f;
+
+    // --- Rain (RainAmbience) ---
+    // A seamless loop (16-bit PCM .wav, any rate) played at the eye's rain strength times the ambience setting
+    public const string RainLoopPath = "assets/sfx/ambience/rain_loop.wav";
+    // Loudness of full rain relative to the ambience setting
+    public const float RainVolume = 1f;
+    // Below the top of its column the rain fades out over this many blocks of depth
+    public const float RainFadeDepthBlocks = 24f;
+    // It fades out from the cloud slab's bottom to this many blocks above its top: rain falls from the clouds
+    public const float RainCloudFadeAboveBlocks = 8f;
+    // The low-pass cutoff (Hz) with no sky light at the eye (a roof, a cave, under water) and in the open; the
+    // cutoff moves between them in log space by the sky light, so a cave mouth already sounds dull
+    public const float RainMuffledCutoffHz = 300f;
+    public const float RainOpenCutoffHz = 9000f;
+    // Per-second ease of the volume and the cutoff, so stepping under a roof muffles over a moment
+    public const float RainEaseRate = 3f;
     // Peak volume of one-shot gameplay sfx (block hits, pickups) mixed by SfxManager
     public const float SfxVolume = 0.7f;
 

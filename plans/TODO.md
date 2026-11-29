@@ -379,10 +379,9 @@ single-arc player.
   Worn armor layers, held-weapon meshes.
 - [ ] **`V-15` · Boss intro & death animations** — P3, M. For `P-17`.
 - [ ] **`V-16` · Weather depth** — P3, M. The dynamic weather has landed (`rendering.md` "Weather": the seeded
-  cycle, `/weather`, rain/snow/dust, overcast and storm skies, gray clouds, mist, lightning flashes). Still open:
-  visible lightning bolts, snow accumulating on the ground in a snowfall, a wet-surface look, and the rain, wind and
-  thunder sounds (an ambience bed keyed to `EyeAtmosphere.Weather` and a thunder clap a moment after each
-  `Lightning.Flash`).
+  cycle, `/weather`, rain/snow/dust, overcast and storm skies, gray clouds, mist, lightning flashes, the rain loop).
+  Still open: visible lightning bolts, snow accumulating on the ground in a snowfall, a wet-surface look, and the wind
+  and thunder sounds (a thunder clap a moment after each `Lightning.Flash`).
 - [ ] **`V-17` · Camera & movement feedback** — P2, S. Sprint FOV, head-bob, landing camera
   dip, hurt kick; builds on the existing trauma shake.
 - [ ] **`V-18` · Block & environment detail pass** — P3, M.

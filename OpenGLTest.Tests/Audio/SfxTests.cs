@@ -59,14 +59,6 @@ public sealed class SfxTests
     }
 
     [Fact]
-    public void ConfiguredAmbiencePathsExist()
-    {
-        var root = TestContent.FindAssetsRoot();
-        Assert.True(File.Exists(Path.Combine(root, AudioConfig.DayAmbiencePath["assets/".Length..])));
-        Assert.True(File.Exists(Path.Combine(root, AudioConfig.NightAmbiencePath["assets/".Length..])));
-    }
-
-    [Fact]
     public void EveryBlockResolvesToALoadedGroup()
     {
         var groups = SfxLibrary.Scan(Path.Combine(TestContent.FindAssetsRoot(), "sfx"));

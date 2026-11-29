@@ -36,6 +36,10 @@ public sealed class EyeAtmosphere
     /// <summary>This frame's lightning flash, 0..1.</summary>
     public float Flash => _flash;
 
+    /// <summary>The eased share of open sky at the eye, 0 underground (or indoors) and 1 in the open; the weather
+    /// and the surface ambience fade by it.</summary>
+    public float Outdoor => _outdoor;
+
     /// <summary>
     /// Eases the air toward the eye's state over <paramref name="dt"/> seconds: <paramref name="biome"/> the surface
     /// biome under it, <paramref name="weather"/> the world's weather at the clock <paramref name="time"/>, its climate

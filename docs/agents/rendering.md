@@ -338,8 +338,12 @@ snow and dust as soft swaying dots, as many as the form's strength asks of `Rain
 the column's terrain stands over the box) rebuilt every `OcclusionRefreshSeconds` and uploaded as an R32F texture
 keeps them from under roofs, canopies and cave ceilings. `WeatherTests`, `SurfaceAtmosphereTests`, the weather cases in
 `GameServerTests` and `NetworkProtocolTests`; `visual-examples/weather.json` (`VOXEL_TIME=147`: clear, overcast, rain,
-storm, under a canopy, snow, a dust storm, above the cloud slab and at the sky islands). Thunder and rain sounds are
-not in yet (`TODO.md`).
+storm, under a canopy, snow, a dust storm, above the cloud slab and at the sky islands). The rain is heard too:
+`Audio/RainAmbience` loops `assets/sfx/ambience/rain_loop.wav` at `EyeAtmosphere.Weather.Rain` (so not in snow, dust or
+hell), fades it out over `RainFadeDepthBlocks` below the top of the eye's column (`FrameLighting.EyeDepthBelowGround`)
+and through the cloud slab, and muffles it with a low-pass that follows the sky light at the eye
+(`FrameLighting.EyeSkyLight`, faded under water; `RainMuffledCutoffHz..RainOpenCutoffHz`), so a roof or a cave mouth
+dulls it before depth silences it (`RainAmbienceTests`). Thunder is not in yet (`TODO.md`).
 
 **Biome color grade.** The post pass multiplies the finished, anti-aliased display image by
 `uGrade` (`PostEffects.Grade`, (1, 1, 1) by default): `BiomeGrade.Tint` of the eye's climate (the same

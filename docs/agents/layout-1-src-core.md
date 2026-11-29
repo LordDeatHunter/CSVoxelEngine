@@ -62,8 +62,10 @@ OpenGLTest/
       WaystoneInput.cs         # the waystone screen's input: discover on a right-click, the popup, rename dialog and teleport list,
                                #   cursor and look capture, clicks, keys, wheel, the close rules, the trip request; connected,
                                #   opens on the server's answer and sends the rename and the trip intent
-    Audio/                     # sound: the sfx library, mixer and manager, the ambience bed, the OpenAL output
-      AmbienceManager.cs       # looping day/night ambience with a slow crossfade
+    Audio/                     # sound: the sfx library, mixer and manager, the surface ambience clips, the OpenAL output
+      AmbienceManager.cs       # the surface ambience: random day/night clips, decoded at launch, faded out underground and under water
+      AmbienceScheduler.cs     # when the next ambience clip starts and from which pool (device-free, tested)
+      RainAmbience.cs          # the rain loop: as loud as the eye's rain, faded by depth and through the clouds, muffled by sky light
       AudioDevice.cs           # the shared OpenAL Soft device and context (refcounted; natives for Windows, Linux, macOS);
                                #   asks for or forbids HRTF (SetHrtf, live through alcResetDeviceSOFT) and logs its status
       AudioOutput.cs           # streams a 16-bit PCM IWaveProvider to a head-locked OpenAL source on its own refill thread
@@ -206,7 +208,7 @@ OpenGLTest/
     Config/                    # every tuning constant, one static class per domain (all const or static
                                #   readonly, read concurrently by every thread; namespace VoxelEngine.Config)
       FootprintConfig.cs       # footprints: default visibility and persistence, fade share, cap, print size and tint
-      AudioConfig.cs           # ambience bed paths, volumes and fades; the sfx volume
+      AudioConfig.cs           # ambience clip folders, volume, gaps and outdoor gate; the rain loop's fades and muffle; the sfx volume
       BloomeryConfig.cs        # iron smelting: the bloomery's heat band, cold reverse rate, bellows landing heat, smelt time, the anvil's slack
       HudConfig.cs             # selection outline and pulse, hotbar name fade, pop and flash, the loading screen
       RarityStyleConfig.cs     # the rarity chrome's per-rarity layer strengths (opacity, wash, glow, sheen, sparkle,

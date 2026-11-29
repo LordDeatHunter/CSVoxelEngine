@@ -1,112 +1,149 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Threading.Tasks;
 using NAudio.Wave;
-using NAudio.Wave.SampleProviders;
 using NLayer.NAudioSupport;
 using VoxelEngine.UI;
 
 namespace VoxelEngine.Audio;
 
 /// <summary>
-/// Looping day/night ambience with a slow crossfade. Volumes track the lighting pass's
-/// dayness (0 at night, 1 in full day), so dawn and dusk fade one loop out while fading
-/// the other in. MP3s decode through managed NLayer (AudioFileReader's MP3 decoder is
-/// Windows-only) and play through <see cref="AudioOutput"/>, so every OS hears them. Never
-/// throws out of the constructor: a missing file, missing codec or missing audio device logs
-/// one warning and leaves the game silent.
+/// The surface ambience: short day (birdsong) and night (cricket) clips played one after another at
+/// random (<see cref="AmbienceScheduler"/>), never underground. The clips are .mp3s decoded by managed
+/// NLayer (every OS) into memory on a background task at launch and mixed through one
+/// <see cref="SfxMixer"/> and its <see cref="AudioOutput"/>, whose volume is the ambience setting times
+/// the eye's outdoor share, so a clip already playing fades out as the player walks into a cave or
+/// dives, and is heard again as they step out. Purely each client's own presentation, read from the
+/// lighting it already draws. Never throws out of the constructor: missing clips or a missing audio
+/// device log one line and leave the ambience silent.
 /// </summary>
 public sealed class AmbienceManager : IDisposable
 {
-    private readonly Voice? _day;
-    private readonly Voice? _night;
-    private float _dayVolume;
-    private float _nightVolume;
-    private float _smoothedDayness;
-    private float _startupSeconds;
+    private sealed record Pools(short[][] Day, short[][] Night);
+
+    private readonly Random _random = new();
+    private readonly AmbienceScheduler _scheduler;
+    private readonly SfxMixer? _mixer;
+    private readonly AudioOutput? _output;
+    private volatile Pools? _pools;
+    private int _lastDay = -1;
+    private int _lastNight = -1;
     private bool _disposed;
 
-    /// <summary>False when the loops could not start; Update then does nothing.</summary>
+    /// <summary>False when the ambience could not start; Update then does nothing.</summary>
     public bool Enabled { get; }
 
-    public float DayVolume => _dayVolume;
-    public float NightVolume => _nightVolume;
+    /// <summary>The mix volume this frame: the ambience setting times the outdoor share.</summary>
+    public float Volume => _mixer?.Volume ?? 0f;
 
-    public AmbienceManager(
-        string dayPath = AudioConfig.DayAmbiencePath,
-        string nightPath = AudioConfig.NightAmbiencePath)
+    public AmbienceManager(string root = AudioConfig.AmbienceRoot)
     {
-        Voice? day = null;
-        Voice? night = null;
+        _scheduler = new AmbienceScheduler(_random);
+        var dayPaths = ClipPaths(Path.Combine(root, AudioConfig.DayAmbienceFolder));
+        var nightPaths = ClipPaths(Path.Combine(root, AudioConfig.NightAmbienceFolder));
+        if (dayPaths.Length == 0 && nightPaths.Length == 0)
+        {
+            Log.WriteLine($"Ambience disabled: no .mp3 clips under '{root}'.");
+            return;
+        }
+
         try
         {
-            if (!File.Exists(dayPath) || !File.Exists(nightPath))
-            {
-                Log.WriteLine($"Ambience disabled: missing '{dayPath}' or '{nightPath}'.");
-                return;
-            }
-            day = new Voice(dayPath);
-            night = new Voice(nightPath);
-            _day = day;
-            _night = night;
-            Enabled = true;
+            _mixer = new SfxMixer { Volume = 0f };
+            _output = new AudioOutput(_mixer);
         }
         catch (Exception e)
         {
             Log.WriteLine($"Ambience disabled: {e.Message}");
-            night?.Dispose();
-            day?.Dispose();
+            _mixer = null;
+            return;
         }
+
+        Enabled = true;
+        Task.Run(() => _pools = new Pools(LoadPool(dayPaths), LoadPool(nightPaths)));
     }
 
     /// <summary>
-    /// Crossfade targets for a dayness value: the day loop owns the day share of the
-    /// master volume and the night loop owns the rest, so their sum stays constant.
+    /// The share of the ambience heard at the eye: its open sky (<paramref name="outdoor"/>, 0 underground)
+    /// faded out as it goes under water (<paramref name="underwater"/>, 0..1).
     /// </summary>
-    public static (float Day, float Night) ComputeTargetVolumes(float dayness, float master)
-    {
-        var d = MathUtils.Clamp01(dayness);
-        return (d * master, (1f - d) * master);
-    }
+    internal static float OutdoorShare(float outdoor, float underwater) =>
+        MathUtils.Clamp01(outdoor) * (1f - MathUtils.Clamp01(underwater));
 
     /// <summary>
-    /// Builds the looping playback chain for one file: managed MP3 decode, the seamless
-    /// repeat, then a volume stage. Volume is applied to the decoded float samples with a
-    /// <see cref="VolumeSampleProvider"/> because the decoder's format is 32-bit IEEE float,
-    /// which <c>WaveChannel32</c> (a 16-bit-input stage) silently fails to scale. Headless-safe
-    /// (touches no audio device), so tests cover it.
+    /// Sets the mix volume (the setting is applied directly, so a slider change is heard at once) and
+    /// starts the next clip when <see cref="AmbienceScheduler"/> says one is due: day or night by
+    /// <paramref name="dayness"/>, only while <paramref name="outdoor"/> and <paramref name="underwater"/>
+    /// leave the eye in the open.
     /// </summary>
-    internal static (Voice voice, VolumeSampleProvider volume) CreateLoopSource(string path)
-    {
-        var voice = new Voice(path, startPlaying: false);
-        return (voice, voice.Volume);
-    }
-
-    /// <summary>0 at launch, 1 once the startup fade has played out.</summary>
-    internal static float StartupScale(float elapsedSeconds) =>
-        MathUtils.SmoothStep(0f, AudioConfig.AmbienceStartupFadeSeconds, elapsedSeconds);
-
-    /// <summary>
-    /// Crossfades the two loops by the lighting pass's dayness, easing the crossfade shape
-    /// toward it. The live master volume (the slider) and the startup rise are applied
-    /// directly, so a volume change is heard immediately rather than fading in or out.
-    /// </summary>
-    public void Update(float dayness, float deltaTime)
+    public void Update(float dayness, float outdoor, float underwater, float deltaTime)
     {
         if (!Enabled || _disposed)
             return;
-        _startupSeconds = Math.Min(_startupSeconds + Math.Max(0f, deltaTime),
-            AudioConfig.AmbienceStartupFadeSeconds);
+        var share = OutdoorShare(outdoor, underwater);
+        _mixer!.Volume = GameSettings.AmbienceVolume * share;
+        if (_pools is not { } pools)
+            return;
+        if (!_scheduler.Tick(deltaTime, dayness, share, out var night))
+            return;
 
-        var targetDayness = MathUtils.Clamp01(dayness);
-        _smoothedDayness = MathUtils.Damp(_smoothedDayness, targetDayness,
-            AudioConfig.AmbienceFadeRate, deltaTime);
-        if (MathF.Abs(_smoothedDayness - targetDayness) < 0.001f)
-            _smoothedDayness = targetDayness;
+        var clips = night ? pools.Night : pools.Day;
+        if (clips.Length == 0)
+            return;
+        ref var last = ref night ? ref _lastNight : ref _lastDay;
+        last = AmbienceScheduler.PickClip(clips.Length, last, _random);
+        _mixer.Play(clips[last]);
+        _scheduler.Started(clips[last].Length / (float)(SfxMixer.Channels * SfxMixer.SampleRate), night);
+    }
 
-        var master = GameSettings.AmbienceVolume * StartupScale(_startupSeconds);
-        (_dayVolume, _nightVolume) = ComputeTargetVolumes(_smoothedDayness, master);
-        _day!.Volume.Volume = _dayVolume;
-        _night!.Volume.Volume = _nightVolume;
+    /// <summary>
+    /// Decodes one .mp3 into interleaved 16-bit samples for <see cref="SfxMixer"/>; throws when it is not
+    /// 44100 Hz stereo. Internal as a test seam, so the shipped clips can be proven playable.
+    /// </summary>
+    internal static short[] Decode(string path)
+    {
+        using var stream = new ManagedMpegStream(path);
+        if (stream.WaveFormat.SampleRate != SfxMixer.SampleRate || stream.WaveFormat.Channels != SfxMixer.Channels)
+            throw new InvalidDataException($"expected {SfxMixer.SampleRate} Hz stereo, not {stream.WaveFormat}");
+
+        var provider = stream.ToSampleProvider();
+        var samples = new List<short>(checked((int)(stream.Length / sizeof(float))));
+        var buffer = new float[8192];
+        int read;
+        while ((read = provider.Read(buffer, 0, buffer.Length)) > 0)
+            for (var i = 0; i < read; i++)
+                samples.Add((short)Math.Clamp(buffer[i] * short.MaxValue, short.MinValue, short.MaxValue));
+        return samples.ToArray();
+    }
+
+    /// <summary>The .mp3 clips in <paramref name="folder"/>, name-sorted; none when it does not exist.</summary>
+    internal static string[] ClipPaths(string folder)
+    {
+        if (!Directory.Exists(folder))
+            return [];
+        var paths = Directory.GetFiles(folder, "*.mp3", SearchOption.TopDirectoryOnly);
+        Array.Sort(paths, StringComparer.Ordinal);
+        return paths;
+    }
+
+    private static short[][] LoadPool(string[] paths)
+    {
+        var clips = new List<short[]>(paths.Length);
+        foreach (var path in paths)
+        {
+            try
+            {
+                var clip = Decode(path);
+                if (clip.Length > 0)
+                    clips.Add(clip);
+            }
+            catch (Exception e)
+            {
+                Log.Warn($"Skipping ambience clip '{path}': {e.Message}");
+            }
+        }
+        return clips.ToArray();
     }
 
     public void Dispose()
@@ -114,85 +151,7 @@ public sealed class AmbienceManager : IDisposable
         if (_disposed)
             return;
         _disposed = true;
-        _day?.Dispose();
-        _night?.Dispose();
-    }
-
-    /// <summary>
-    /// One looping voice: managed MP3 decode, the seamless repeat, a volume stage, output.
-    /// Skipping playback keeps construction headless-safe for the decode test.
-    /// </summary>
-    internal sealed class Voice : IDisposable
-    {
-        public VolumeSampleProvider Volume { get; }
-        public long SourceLength => _source.Length;
-        private readonly ManagedMpegStream _source;
-        private readonly LoopStream _loop;
-        private readonly AudioOutput? _output;
-
-        public Voice(string path, bool startPlaying = true)
-        {
-            ManagedMpegStream? source = null;
-            LoopStream? loop = null;
-            try
-            {
-                source = new ManagedMpegStream(path);
-                loop = new LoopStream(source);
-                Volume = new VolumeSampleProvider(loop.ToSampleProvider()) { Volume = 0f };
-                _source = source;
-                _loop = loop;
-                if (startPlaying)
-                    _output = new AudioOutput(Volume.ToWaveProvider16());
-            }
-            catch
-            {
-                loop?.Dispose();
-                source?.Dispose();
-                throw;
-            }
-        }
-
-        public int ReadLoop(byte[] buffer, int offset, int count) =>
-            _loop.Read(buffer, offset, count);
-
-        public void Dispose()
-        {
-            _output?.Dispose();
-            _loop.Dispose();
-            _source.Dispose();
-        }
-    }
-
-    /// <summary>Repeats its source forever; the standard NAudio looping wrapper.</summary>
-    private sealed class LoopStream(WaveStream source) : WaveStream
-    {
-        private const int MaxLoopResetsPerRead = 8;
-
-        public override WaveFormat WaveFormat => source.WaveFormat;
-        public override long Length => source.Length;
-
-        public override long Position
-        {
-            get => source.Position;
-            set => source.Position = value;
-        }
-
-        public override int Read(byte[] buffer, int offset, int count)
-        {
-            var totalBytesRead = 0;
-            var resets = 0;
-            while (totalBytesRead < count)
-            {
-                var bytesRead = source.Read(buffer, offset + totalBytesRead, count - totalBytesRead);
-                if (bytesRead == 0)
-                {
-                    if (source.Position == 0 || ++resets > MaxLoopResetsPerRead)
-                        break;
-                    source.Position = 0;
-                }
-                totalBytesRead += bytesRead;
-            }
-            return totalBytesRead;
-        }
+        _output?.Dispose();
+        _mixer?.Dispose();
     }
 }

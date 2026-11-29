@@ -79,6 +79,10 @@ internal sealed class FrameLighting
     // The eye adaptation's exposure multiplier (EyeAdaptation), eased toward the voxel light at the
     // eye each frame by SetLighting and applied by ScreenPasses.RenderPostProcess; 1 in any lit place
     private float _eyeExposure = 1f;
+    // The voxel sky light at the eye (0..1) and how far the eye is below the top of its column (blocks, 0 when
+    // above it or unknown), read by the surface sounds (RainAmbience) to muffle and fade underground
+    private float _eyeSkyLight = 1f;
+    private float _eyeDepth;
     // The biome color grade (BiomeGrade), eased toward the climate at the eye; (1, 1, 1) is neutral
     private Vector3 _grade = Vector3.One;
     // Display-space (sRGB) light at the pre-SH-10 values, set by SetLighting: the sun color
@@ -238,6 +242,8 @@ internal sealed class FrameLighting
     internal Matrix4x4 InvViewProj => _invViewProj;
     internal Matrix4x4 SceneViewProj => _sceneViewProj;
     internal float UnderwaterT => _underwaterT;
+    internal float EyeSkyLight => _eyeSkyLight;
+    internal float EyeDepthBelowGround => _eyeDepth;
     internal bool EyeInLava => _eyeInLava;
     internal Vector3[] PointPos => _pointPos;
     internal Vector3[] PointColors => _pointColors;
@@ -383,8 +389,11 @@ internal sealed class FrameLighting
         var eyeLight = camera != null ? EntityLight.Sample(_owner.LightSource, camera.Position) : EntityLightSample.Default;
         // The open air: the surface biome's sky, fog and mist and the weather, faded away from the open surface. The
         // cloud cover dims the sun, its discs and its shadows and grays the clouds; lightning flashes the ambient
+        var groundY = GroundUnderEye(camera);
+        _eyeSkyLight = eyeLight.Sun;
+        _eyeDepth = groundY is { } ground && camera != null ? MathF.Max(0f, ground - camera.Position.Y) : 0f;
         _air.Update(dt, time, eyeSurfaceBiome, weather ?? WeatherState.Clear, eyeClimateKnown, eyeWarmth, eyeWetness,
-            _altitudeT, _hellT, eyeLight.Sun, GroundUnderEye(camera), duskAmount);
+            _altitudeT, _hellT, eyeLight.Sun, groundY, duskAmount);
         var sunShare = _air.SunShare;
         _sunIntensity *= sunShare;
         _sunVisibility *= sunShare;
@@ -630,6 +639,8 @@ internal sealed class FrameLighting
         _altitudeT = 0f;
         _cave = CaveAtmosphere.None;
         _air.Reset();
+        _eyeSkyLight = 1f;
+        _eyeDepth = 0f;
         _mist = MistParams.None;
         // The cached far map holds the released world's terrain.
         _owner.FarShadow.Invalidate();
