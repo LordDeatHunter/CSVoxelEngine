@@ -37,12 +37,16 @@ public static class ChestAccess
         return chests.Open(chunks, x, y, z);
     }
 
-    /// <summary>Whether the chest at a loaded cell is a locked chest never opened yet (no state exists), and its key.
-    /// On a client, which holds no chest state, every locked chest reads locked.</summary>
+    /// <summary>Whether the chest at a loaded cell is a sealed locked chest (one worldgen made,
+    /// <see cref="ChestProfile.IsSealed"/>) never opened yet (no state exists), and its key; a placed one is never
+    /// locked. On a client, which holds no chest state, every sealed locked chest reads locked.</summary>
     public static bool IsLocked(ChestManager chests, ChunkManager chunks, int x, int y, int z, out ushort key)
     {
-        key = ChestManager.TryProfileAt(chunks, x, y, z, out var profile) ? profile.LockKey : (ushort)0;
-        return key != 0 && chests.Peek(x, y, z) == null;
+        key = 0;
+        if (!chunks.TryGetCell(x, y, z, out var id, out var state) || BlockType.ById[id]?.Chest is not { } profile)
+            return false;
+        key = profile.LockKey;
+        return key != 0 && ChestProfile.IsSealed(state) && chests.Peek(x, y, z) == null;
     }
 
     /// <summary>The toast a refused opening of a locked chest shows.</summary>

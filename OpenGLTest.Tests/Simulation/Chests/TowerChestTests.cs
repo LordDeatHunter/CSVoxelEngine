@@ -39,12 +39,12 @@ public sealed class TowerChestTests
     {
         foreach (var tier in StampedTiers)
         {
-            var name = Profile.TableFor(ChestProfile.TierState(tier));
+            var name = Profile.TableFor(ChestStates.Generated(tier));
             Assert.NotNull(name);
             Assert.NotNull(ContentRegistry.LootTableFor(name!));
         }
-        Assert.NotEqual(Profile.TableFor(ChestProfile.TierState(WorldGenerationConfig.TowerMaxFloors - 1)),
-            Profile.TableFor(ChestProfile.TierState(TowerSite.TreasureTier)));
+        Assert.NotEqual(Profile.TableFor(ChestStates.Generated(WorldGenerationConfig.TowerMaxFloors - 1)),
+            Profile.TableFor(ChestStates.Generated(TowerSite.TreasureTier)));
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public sealed class TowerChestTests
         var sequence = new List<string>();
         for (var tier = 0; tier <= TowerSite.TreasureTier; tier++)
         {
-            var name = Profile.TableFor(ChestProfile.TierState(tier))!;
+            var name = Profile.TableFor(ChestStates.Generated(tier))!;
             if (sequence.Count == 0 || sequence[^1] != name) sequence.Add(name);
         }
         Assert.Equal(sequence.Count, sequence.Distinct().Count());
@@ -97,13 +97,13 @@ public sealed class TowerChestTests
     {
         foreach (var tier in StampedTiers)
         {
-            var plain = new ChestProfile(Profile.Slots, Profile.TableFor(ChestProfile.TierState(tier)));
+            var plain = new ChestProfile(Profile.Slots, Profile.TableFor(ChestStates.Generated(tier)));
             for (var facing = 0; facing < 4; facing++)
             for (var x = 0; x < 3; x++)
             {
-                var state = (byte)(ChestProfile.TierState(tier) | facing);
-                Assert.Equal(ChestProfile.TierOf(ChestProfile.TierState(tier)), ChestProfile.TierOf(state));
-                Assert.Equal(Describe(ChestLoot.Materialize(plain, 0, x, 70, -12, 9)),
+                var state = (byte)(ChestStates.Generated(tier) | facing);
+                Assert.Equal(ChestProfile.TierOf(ChestStates.Generated(tier)), ChestProfile.TierOf(state));
+                Assert.Equal(Describe(ChestLoot.Materialize(plain, ChestProfile.SealedBit, x, 70, -12, 9)),
                     Describe(ChestLoot.Materialize(Profile, state, x, 70, -12, 9)));
             }
         }
@@ -112,7 +112,7 @@ public sealed class TowerChestTests
     [Fact]
     public void ATowerChestIsAPureFunctionOfCellSeedAndTier()
     {
-        var state = ChestProfile.TierState(3);
+        var state = ChestStates.Generated(3);
         Assert.Equal(Describe(ChestLoot.Materialize(Profile, state, 10, 20, 30, 1)),
             Describe(ChestLoot.Materialize(Profile, state, 10, 20, 30, 1)));
 
@@ -120,8 +120,8 @@ public sealed class TowerChestTests
         for (var x = 0; x < 40; x++) contents.Add(Describe(ChestLoot.Materialize(Profile, state, x, 20, 30, 1)));
         Assert.True(contents.Count > 10, "different cells hold different loot");
 
-        var low = ChestProfile.TierState(0);
-        var high = ChestProfile.TierState(TowerSite.TreasureTier);
+        var low = ChestStates.Generated(0);
+        var high = ChestStates.Generated(TowerSite.TreasureTier);
         Assert.Contains(Enumerable.Range(0, 5), x =>
             Describe(ChestLoot.Materialize(Profile, low, x, 5, 5, 1)) != Describe(ChestLoot.Materialize(Profile, high, x, 5, 5, 1)));
     }
@@ -129,7 +129,7 @@ public sealed class TowerChestTests
     [Fact]
     public void ATowerChestRollsTheSameContentsOpenedAsBrokenUnopenedAndHoldsNoStateUntilUsed()
     {
-        var state = (byte)(ChestProfile.TierState(5) | 2);
+        var state = (byte)(ChestStates.Generated(5) | 2);
 
         var (manager, center) = MeshTestWorld.WalledArea(Vector3.Zero);
         center.SetBlockRaw(4, 4, 4, Tower, state);

@@ -65,7 +65,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   (a carved, evenly lit cave for the cave spawn searches), StorageCells (cells with
                                #   N distinct ids and the smallest-storage rule, for the save and net codec tests),
                                #   RecordingCommandHost and RecordingCommandPlayer (a headless command world),
-                               #   RawOreCost (an item's ore chunks and processing steps, walked back through the recipes)
+                               #   RawOreCost (an item's ore chunks and processing steps, walked back through the recipes),
+                               #   ChestStates (a chest cell state as generation writes it, tier and seal)
                                #   and the four [CollectionDefinition]s (ContentRegistrySwapCollection
                                #   runs the tests that swap the registry)
   Audio/                       # the sfx library, the ambience clips and scheduler, and the rain loop
@@ -232,7 +233,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   stair, landings, the door and roof seal flood fills (the parapet and the forcefield
                                #   dome), the closed doors; TowerPlacementTests: rarity,
                                #   point query equals stamp, generated chunks, every floor's piles), the /locate search
-                               #   (StructureLocatorTests: exactly the nearest, the ring cap, the landing) (mirrors
+                               #   (StructureLocatorTests: exactly the nearest, the ring cap, the landing), the loot chest seal
+                               #   (LootChestSealTests: a generated tower's chests are sealed) (mirrors
                                #   src/WorldGen/Structures)
     Trees/                     # the tree growth engine, flat over src's Trees/Shape, Logics and Features
     Volcanoes/                 # pure Charred classifier, cone/caldera/deep-shaft/chamber geometry and content/profile controls;

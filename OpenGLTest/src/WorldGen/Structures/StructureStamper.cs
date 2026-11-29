@@ -23,7 +23,7 @@ public static class StructureStamper
     /// outside <paramref name="minY"/>..<paramref name="maxY"/> is skipped. A chest cell is left empty when
     /// <paramref name="keepChests"/> is false. With <paramref name="chestBiomes"/> (the chunk's cave biome map), a tiered chest
     /// (<see cref="ChestProfile.TierTables"/>) takes its own cell's cave biome as its tier, OR'd onto its facing in state bits
-    /// 2-7 (<see cref="ChestProfile.TierState"/>), so the loot it rolls follows the cave it stands in; without one every
+    /// 2-6 (<see cref="ChestProfile.TierState"/>), so the loot it rolls follows the cave it stands in; without one every
     /// chest keeps the template's state. Returns whether anything was written.
     /// </summary>
     public static bool Stamp(ushort[] blocks, ref byte[]? state, int worldX0, int worldY0, int worldZ0,

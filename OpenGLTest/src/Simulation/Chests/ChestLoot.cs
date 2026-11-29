@@ -29,7 +29,8 @@ public static class ChestLoot
     /// <summary>
     /// Rolls <paramref name="profile"/>'s loot table into a fresh chest state for the chest at the cell. A tiered chest
     /// rolls the table its cell <paramref name="state"/>'s tier picks (<see cref="ChestProfile.TableFor"/>); a profile
-    /// with no table (an ordinary chest) is an empty state. Overflow past the chest's slots is lost.
+    /// with no table (an ordinary chest) or a chest generation did not seal (a placed one) is an empty state. Overflow
+    /// past the chest's slots is lost.
     /// </summary>
     public static ChestState Materialize(ChestProfile profile, byte state, int x, int y, int z, int worldSeed)
     {

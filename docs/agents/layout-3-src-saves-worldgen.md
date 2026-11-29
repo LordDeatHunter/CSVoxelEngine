@@ -644,6 +644,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         StructureLocator.cs    # /locate: the nearest tower (TowerLocateRings), volcano (VolcanoLocateRings), den, outpost or grove from worldgen,
                                #   exact by roll distance, and the landing beside it; main thread, never on a client
         StructureStamper.cs    # writes a template part inside one chunk, clipped at its border and to a y window
+        LootChestSeal.cs       # seals every loot chest a chunk generated (ChestProfile.SealedBit), and on a save's restore the
+                               #   ones no player placed, so only a generated chest rolls its loot
         Rooms/                 # the generic room layout (see "Room sets"), namespace VoxelEngine.WorldGen.Structures.Rooms
           PlacedRoom.cs        # one room of a layout: template, turn, west-north corner, floor; Covers, Overlaps
           RoomLayout.cs        # the joined rooms of one set on 1+ floors; CellAt (doors opened, stair holes cut), RoomAt

@@ -8,8 +8,10 @@ namespace VoxelEngine.Content.Blocks;
 /// What makes a block a chest, from its <c>chest</c> JSON object: how many slots it holds and, for a ruin chest, the
 /// loot table it rolls the first time it is opened or broken (see <c>ChestManager</c>). A crafted chest names no table
 /// and starts empty. A tiered chest (the tower chest) names one table per tier instead, and rolls the one its cell's
-/// state tier picks (<see cref="TableFor"/>): worldgen stamps the tier into state bits 2-7, bits 0-1 being the chest's
-/// facing. Every chest is drawn with the one shared chest model (<c>ChestModel</c>) and differs only in the
+/// state tier picks (<see cref="TableFor"/>): worldgen stamps the tier into state bits 2-6, bits 0-1 being the chest's
+/// facing. Only a chest worldgen made rolls anything: generation seals it (<see cref="SealedBit"/>, state bit 7), and a
+/// chest a player places never carries the bit, so it starts empty whatever its block (a ruin chest from the creative
+/// catalog or one mined out of a ruin). Every chest is drawn with the one shared chest model (<c>ChestModel</c>) and differs only in the
 /// <see cref="Skin"/> it wears.
 /// </summary>
 /// <param name="Slots">How many stacks it holds.</param>
@@ -30,20 +32,33 @@ public sealed record ChestProfile(int Slots, string? LootTable, IReadOnlyList<st
     /// <summary>The first state bit of a chest's tier: bits 0-1 are a facing chest's facing.</summary>
     public const int TierShift = 2;
 
-    /// <summary>How many tiers the six state bits above the facing hold.</summary>
-    public const int MaxTiers = 64;
+    /// <summary>How many tiers the five state bits between the facing and <see cref="SealedBit"/> hold.</summary>
+    public const int MaxTiers = 32;
+
+    /// <summary>The state bit generation sets on every chest it makes with a loot table: a sealed chest rolls its table
+    /// (and, locked, needs its key) the first time it is used; an unsealed one is an empty chest.</summary>
+    public const byte SealedBit = 0x80;
+
+    /// <summary>Whether a chest cell's state byte carries <see cref="SealedBit"/>.</summary>
+    public static bool IsSealed(byte state) => (state & SealedBit) != 0;
+
+    /// <summary>Whether it names any loot table, so generation seals it.</summary>
+    public bool HasLoot => LootTable != null || TierTables is { Count: > 0 };
 
     /// <summary>The state bits that carry <paramref name="tier"/> (clamped to 0..<see cref="MaxTiers"/> - 1), to OR
     /// onto a facing.</summary>
     public static byte TierState(int tier) => (byte)(Math.Clamp(tier, 0, MaxTiers - 1) << TierShift);
 
     /// <summary>The tier a chest cell's state byte carries.</summary>
-    public static int TierOf(byte state) => state >> TierShift;
+    public static int TierOf(byte state) => (state >> TierShift) & (MaxTiers - 1);
 
-    /// <summary>The loot table a never-opened chest with this cell state rolls: a tiered chest's table for the state's
-    /// tier (clamped to its last entry), else the plain <see cref="LootTable"/>.</summary>
-    public string? TableFor(byte state) =>
-        TierTables is { Count: > 0 } tiers ? tiers[Math.Min(TierOf(state), tiers.Count - 1)] : LootTable;
+    /// <summary>The loot table a never-opened chest with this cell state rolls: none for an unsealed chest, else a
+    /// tiered chest's table for the state's tier (clamped to its last entry), else the plain <see cref="LootTable"/>.</summary>
+    public string? TableFor(byte state)
+    {
+        if (!IsSealed(state)) return null;
+        return TierTables is { Count: > 0 } tiers ? tiers[Math.Min(TierOf(state), tiers.Count - 1)] : LootTable;
+    }
 
     /// <summary>Every loot table this chest can roll, for content checks.</summary>
     public IEnumerable<string> Tables

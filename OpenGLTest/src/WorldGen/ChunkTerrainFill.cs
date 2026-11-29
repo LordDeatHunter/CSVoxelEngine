@@ -653,6 +653,9 @@ internal static class ChunkTerrainFill
         chunk.Storage = storage;
         chunk.SolidCount = storage.CountNonAir();
         chunk.MayHaveSkyCover = BlockType.ContainsSkyCover(storage.IdSpan);
+        var state = chunk.StateArray;
+        LootChestSeal.Seal(blocks, ref state, storage.IdSpan);
+        chunk.StateArray = state;
         timer?.Mark(Stage.SolidCount);
 
         // Inspect the final palette, after every stamp: cave water above the lava band was

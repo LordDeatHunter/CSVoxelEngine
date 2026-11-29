@@ -23,7 +23,7 @@ public sealed class LockedChestTests
     private static (ChunkManager Manager, ChestManager Chests) World()
     {
         var (manager, center) = MeshTestWorld.WalledArea(Vector3.Zero);
-        center.SetBlockRaw(4, 4, 4, LockedChest.Id, 0);
+        center.SetBlockRaw(4, 4, 4, LockedChest.Id, ChestProfile.SealedBit);
         return (manager, new ChestManager());
     }
 
@@ -42,6 +42,17 @@ public sealed class LockedChestTests
         Assert.Null(ChestAccess.TryOpen(chests, manager, Near, 4, 4, 4, 10f));
         Assert.Equal(3, opener.CountFor(other));
         Assert.Null(chests.Peek(4, 4, 4));
+    }
+
+    [Fact]
+    public void APlacedLockedChestIsAnEmptyChestNoKeyIsNeededFor()
+    {
+        var (manager, center) = MeshTestWorld.WalledArea(Vector3.Zero);
+        center.SetBlockRaw(4, 4, 4, LockedChest.Id, 0);
+        var chests = new ChestManager();
+
+        Assert.False(ChestAccess.IsLocked(chests, manager, 4, 4, 4, out _));
+        Assert.True(ChestAccess.TryOpen(chests, manager, Near, 4, 4, 4, 10f, Inventory.Empty())!.IsEmpty);
     }
 
     [Fact]
@@ -106,8 +117,8 @@ public sealed class LockedChestTests
 
         for (var tier = 0; tier < WorldGenerationConfig.VolcanoChestTiers; tier++)
         {
-            Assert.Equal(200, Holding(ChestProfile.TierState(tier + WorldGenerationConfig.VolcanoChestTiers), 200));
-            var plain = Holding(ChestProfile.TierState(tier), 2000);
+            Assert.Equal(200, Holding(ChestStates.Generated(tier + WorldGenerationConfig.VolcanoChestTiers), 200));
+            var plain = Holding(ChestStates.Generated(tier), 2000);
             Assert.InRange(plain, 1, 1000);
         }
     }

@@ -2,7 +2,7 @@
   // Webbed Chest: the chest at a spider den's heart (SpiderDenStamp), what the broodmother's victims left behind. A chest
   // block entity (ChestManager): right-click opens it, breaking it spills what it holds. Worldgen-made (and
   // creative-placeable): it holds nothing until first opened or broken, then rolls the "spider_den" loot table from the
-  // hash of its cell and the world seed. It wears the miner's chest skin; breaking it drops nothing but its contents.
+  // hash of its cell and the world seed. It wears the miner's chest skin; breaking it drops the chest itself and spills its contents.
   "name": "Webbed Chest",
   "model": { "parent": "block/chest", "textures": { "front": "chest_ruin_underground_front", "back": "chest_ruin_underground_back", "left": "chest_ruin_underground_left", "right": "chest_ruin_underground_right", "bottom": "chest_ruin_underground_bottom", "top": "chest_ruin_underground_top" } },
   "facing": "horizontal",
@@ -13,6 +13,5 @@
   "castsAO": false,
   "collidesByHitbox": true,
   "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.875, 0.9375] },
-  "loot": "none",
   "chest": { "slots": 18, "skin": "chest_ruin_underground", "loot": "spider_den" }
 }

@@ -2,6 +2,7 @@ using System;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Saves;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Structures;
 using static VoxelEngine.Chunks.Chunk;
 
 namespace VoxelEngine.Chunks;
@@ -54,6 +55,13 @@ internal static class ChunkRestore
         ArgumentNullException.ThrowIfNull(column);
 
         var dense = CopySnapshot(chunk, snapshot);
+        // A save from before generation sealed its loot chests: the generated ones (never player-placed) are sealed now
+        if (dense != null)
+        {
+            var state = chunk.StateArray;
+            LootChestSeal.Seal(dense, ref state, chunk.Storage.IdSpan, snapshot.PlayerPlaced);
+            chunk.StateArray = state;
+        }
         chunk.SurfaceMinY = column.MinHeight;
         // A restored chunk can hold fluid anywhere, so it always scans (a chunk with no fluid
         // cell simply reports nothing). An all-air chunk has nothing to scan; any other uniform

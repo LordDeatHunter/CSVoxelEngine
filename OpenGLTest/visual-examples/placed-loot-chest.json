@@ -1,0 +1,25 @@
+{
+  // Only a generated loot chest rolls its loot: run with VOXEL_SCRIPT=visual-examples/placed-loot-chest.json
+  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/placed-loot-chest/. On the grass of power.json (ground 13): two
+  // Webbed Chests side by side, one written as a placement leaves it (facing only, state 2) and one with the generation
+  // seal (state 130, the bit LootChestSeal sets). The placed one opens empty ("placed"), the sealed one on its
+  // spider_den loot ("generated").
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [146.5, 15.6, 279.5], "yaw": -90, "pitch": -15 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "setblock", "pos": [147, 14, 274], "block": "den_chest", "state": 2 },
+    { "op": "setblock", "pos": [149, 14, 274], "block": "den_chest", "state": 130 },
+    { "op": "teleport", "pos": [148.5, 15.6, 277.5], "yaw": -90, "pitch": -25 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "chest", "pos": [147, 14, 274] },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "placed" },
+    { "op": "chest", "open": false },
+    { "op": "chest", "pos": [149, 14, 274] },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "generated" },
+    { "op": "chest", "open": false }
+  ]
+}

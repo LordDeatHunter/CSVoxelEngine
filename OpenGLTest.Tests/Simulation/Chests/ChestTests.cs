@@ -11,6 +11,7 @@ using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.UI.Chest;
 using VoxelEngine.UI.InventoryPanel;
+using VoxelEngine.WorldGen.Structures;
 using Xunit;
 
 namespace VoxelEngine.Tests.Simulation.Chests;
@@ -35,7 +36,7 @@ public sealed class ChestTests
     private static (ChunkManager Manager, ChestManager Chests, DropManager Drops) World(ushort chestBlock = BlockType.Air)
     {
         var (manager, center) = MeshTestWorld.WalledArea(Vector3.Zero);
-        if (chestBlock != 0) center.SetBlockRaw(4, 4, 4, chestBlock, 0);
+        if (chestBlock != 0) center.SetBlockRaw(4, 4, 4, chestBlock, ChestProfile.SealedBit);
         return (manager, new ChestManager(), new DropManager());
     }
 
@@ -170,7 +171,7 @@ public sealed class ChestTests
         Assert.NotEmpty(shown);
 
         var broken = World(RuinSurface);
-        broken.Chests.NotifyBlockRemoved(4, 4, 4, Profile(RuinSurface), 0, broken.Drops);
+        broken.Chests.NotifyBlockRemoved(4, 4, 4, Profile(RuinSurface), ChestProfile.SealedBit, broken.Drops);
         var spilled = broken.Drops.Drops.Select(d => d.BlockId).OrderBy(i => i).ToList();
 
         Assert.Equal(shown, spilled);
@@ -183,11 +184,60 @@ public sealed class ChestTests
         string Describe(ChestState c) => string.Join(",", Enumerable.Range(0, c.SlotCount)
             .Select(i => c[i]).Where(s => !s.IsEmpty).Select(s => $"{s.Id}x{s.Count}:{s.Instance?.ResolvedName}"));
 
-        Assert.Equal(Describe(ChestLoot.Materialize(profile, 0, 10, 20, 30, 1)), Describe(ChestLoot.Materialize(profile, 0, 10, 20, 30, 1)));
+        Assert.Equal(Describe(ChestLoot.Materialize(profile, ChestProfile.SealedBit, 10, 20, 30, 1)), Describe(ChestLoot.Materialize(profile, ChestProfile.SealedBit, 10, 20, 30, 1)));
         var contents = new HashSet<string>();
-        for (var x = 0; x < 40; x++) contents.Add(Describe(ChestLoot.Materialize(profile, 0, x, 20, 30, 1)));
+        for (var x = 0; x < 40; x++) contents.Add(Describe(ChestLoot.Materialize(profile, ChestProfile.SealedBit, x, 20, 30, 1)));
         Assert.True(contents.Count > 10, "different cells hold different loot");
         Assert.NotEqual(ChestLoot.SeedFor(1, 2, 3, 100), ChestLoot.SeedFor(1, 2, 3, 101));
+    }
+
+    [Fact]
+    public void GenerationSealsItsLootChestsAndARestoreSealsOnlyTheOnesNoPlayerPlaced()
+    {
+        var blocks = new ushort[Chunk.BlockCount];
+        blocks[5] = RuinSurface;
+        blocks[9] = Wooden;
+        blocks[11] = RuinSurface;
+        byte[]? generated = null;
+        LootChestSeal.Seal(blocks, ref generated, [RuinSurface, Wooden]);
+        Assert.True(ChestProfile.IsSealed(generated![5]));
+        Assert.True(ChestProfile.IsSealed(generated[11]));
+        Assert.False(ChestProfile.IsSealed(generated[9]));
+
+        // A save from before the seal: the chest a player placed stays unsealed, the generated one is sealed
+        byte[]? restored = null;
+        LootChestSeal.Seal(blocks, ref restored, [RuinSurface, Wooden], [5]);
+        Assert.False(ChestProfile.IsSealed(restored![5]));
+        Assert.True(ChestProfile.IsSealed(restored[11]));
+
+        // A chunk with no loot chest is left without a state array
+        byte[]? none = null;
+        LootChestSeal.Seal(new ushort[Chunk.BlockCount], ref none, [Wooden]);
+        Assert.Null(none);
+    }
+
+    [Fact]
+    public void APlacedLootChestStartsEmptyWhileAGeneratedOneRolls()
+    {
+        var (manager, center) = MeshTestWorld.WalledArea(Vector3.Zero);
+        center.SetBlockRaw(4, 4, 4, RuinSurface, 2);
+        center.SetBlockRaw(5, 4, 4, RuinSurface, (byte)(2 | ChestProfile.SealedBit));
+        var chests = new ChestManager();
+
+        Assert.True(chests.Open(manager, 4, 4, 4)!.IsEmpty);
+        Assert.False(chests.Open(manager, 5, 4, 4)!.IsEmpty);
+
+        // Breaking a placed one unopened spills nothing it never held
+        var drops = new DropManager();
+        chests.NotifyBlockRemoved(6, 4, 4, Profile(RuinSurface), 2, drops);
+        Assert.Empty(drops.Drops);
+    }
+
+    [Fact]
+    public void EveryBreakableWildChestDropsItself()
+    {
+        foreach (var type in BlockType.Types.Values.Where(t => t.Chest is { HasLoot: true } && !t.Unbreakable))
+            Assert.True(type.LootTable == null, $"{type.Name} does not drop itself when mined");
     }
 
     [Fact]

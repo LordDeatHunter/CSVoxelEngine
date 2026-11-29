@@ -71,7 +71,7 @@ public sealed class CaveChestTests
         var names = new List<string>();
         foreach (var biome in Enum.GetValues<CaveBiome>())
         {
-            var name = Profile.TableFor(ChestProfile.TierState((int)biome));
+            var name = Profile.TableFor(ChestStates.Generated((int)biome));
             Assert.NotNull(name);
             Assert.NotNull(ContentRegistry.LootTableFor(name!));
             names.Add(name!);
@@ -125,8 +125,8 @@ public sealed class CaveChestTests
     [Fact]
     public void OpeningAndBreakingUnopenedRollTheSameBiomeTable()
     {
-        var crystal = (byte)(ChestProfile.TierState((int)CaveBiome.Crystal) | 1);
-        var plain = (byte)(ChestProfile.TierState((int)CaveBiome.Plain) | 1);
+        var crystal = (byte)(ChestStates.Generated((int)CaveBiome.Crystal) | 1);
+        var plain = (byte)(ChestStates.Generated((int)CaveBiome.Plain) | 1);
 
         Assert.Equal(Describe(ChestLoot.Materialize(Profile, crystal, 3, -80, 7, 4)),
             Describe(ChestLoot.Materialize(Profile, crystal, 3, -80, 7, 4)));

@@ -355,13 +355,18 @@ crumbles after `SpikeLifeSeconds` (its drop removed either way), at most `MaxSpi
 
 **Chests (I-4).** A block with a `chest` object (`slots`, `skin`, optional `loot`; `BlockType.Chest`) is a chest block entity kept by
 `ChestManager` (`Simulation/Chests/`, owned by `World`, saved in `stations.json` as `Chests`). Its `ChestState` is created on
-first use (`ChestManager.Open`, a break): a ruin chest (`ruin_chest_*`, worldgen-only; the underground one rolls the table of its cave biome, see "Structure templates and ruins") then rolls its loot table with
+first use (`ChestManager.Open`, a break): a ruin chest (`ruin_chest_*`; the underground one rolls the table of its cave biome, see "Structure templates and ruins") then rolls its loot table with
 `ChestLoot.Materialize` from the hash of its cell and the world seed, so a chest nobody touched holds no state and is never
-saved. An optional `chest.tiers` list of loot tables instead of `loot` (validated at load; the two are exclusive) makes a
-**tiered chest** (the battle tower's `tower_chest`): its tier is state bits 2-7 (`ChestProfile.TierShift`/`TierState`/`TierOf`,
+saved. Only a chest generation made rolls: every chunk's fill ends by sealing each chest with a loot table it holds
+(`WorldGen/Structures/LootChestSeal`, `ChestProfile.SealedBit`, state bit 7), and `ChestProfile.TableFor` names no table
+for an unsealed one, so a loot chest a player places (from the creative catalog, or one mined out of a ruin, since every
+breakable loot chest drops itself) is an empty chest. A save's restore seals the loot chests no player placed
+(`ChunkRestore`, by the saved player-placed cells), so a world saved before the seal keeps its loot (`ChestTests`,
+`LootChestSealTests`, the placed case in `ChestServerTests`; `visual-examples/placed-loot-chest.json`, `VOXEL_TIME=147`). An optional `chest.tiers` list of loot tables instead of `loot` (validated at load; the two are exclusive) makes a
+**tiered chest** (the battle tower's `tower_chest`): its tier is state bits 2-6 (`ChestProfile.TierShift`/`TierState`/`TierOf`,
 bits 0-1 being the facing) and `ChestProfile.TableFor(state)` picks the table, clamped to the last entry. An optional `chest.lock` (an `item/` name of a
 loaded item, `ChestProfile.LockKey`) makes a **locked chest** (the volcano dungeon's `volcanic_chest`): it is unlocked
-exactly when its `ChestState` exists, so the lock needs no state bit and no save change. `ChestAccess.TryOpen(..., opener)`
+exactly when its `ChestState` exists, and only a sealed one is locked (a placed one opens empty for anyone). `ChestAccess.TryOpen(..., opener)`
 takes one key from the opener's inventory on the first opening and refuses (null, taking nothing) without one, in
 singleplayer (`ChestInput.Open`) and on the server (`ChestSessions.OnOpen`, which resends the inventory) alike; once open it
 opens for anyone. A refusal toasts `ChestAccess.LockedMessage` and plays the lid's rattle (`ChestLids.Wobble`); a client,

@@ -413,7 +413,7 @@ public sealed class ChestServerTests : IDisposable
         var locked = BlockType.Types.Values.First(t => t.Chest is { IsLocked: true });
         var key = locked.Chest!.LockKey;
         var (lx, ly, lz) = VoxelCoords.LocalOf(cell.X, cell.Y, cell.Z);
-        _world.GetChunkManager().ChunkAt(cell.X, cell.Y, cell.Z)!.SetBlockRaw(lx, ly, lz, locked.Id, 0);
+        _world.GetChunkManager().ChunkAt(cell.X, cell.Y, cell.Z)!.SetBlockRaw(lx, ly, lz, locked.Id, ChestProfile.SealedBit);
 
         Open(b, cell);
         Assert.Null(_inboxes[b].Contents);
@@ -429,6 +429,29 @@ public sealed class ChestServerTests : IDisposable
         Assert.NotNull(_inboxes[b].Contents);
         Open(a, cell);
         Assert.Equal(1, PlayerOf(a).Inventory.CountFor(key));
+    }
+
+    [Fact]
+    public void AWildChestAPlayerPlacesOpensEmptyWhileAGeneratedOneHoldsItsLoot()
+    {
+        var a = Connect("Alice");
+        var generated = PlaceChest(a);
+        var den = ContentRegistry.RequireBlock("den_chest").Id;
+        var (lx, ly, lz) = VoxelCoords.LocalOf(generated.X, generated.Y, generated.Z);
+        _world.GetChunkManager().ChunkAt(generated.X, generated.Y, generated.Z)!.SetBlockRaw(lx, ly, lz, den, ChestProfile.SealedBit);
+        Open(a, generated);
+        Assert.False(_inboxes[a].Contents!.IsEmpty);
+
+        // The same block placed by the player, on the ground beside the generated one, rolls nothing
+        var player = PlayerOf(a);
+        player.Inventory.Add(den, 1);
+        Assert.True(player.Inventory.PickBlock(den));
+        var placed = (generated.X, generated.Y, generated.Z + 1);
+        Assert.True(_world.TryPlaceSelectedBlockAt(player.Context, new Vector3(placed.X, placed.Y - 1, placed.Item3),
+            Vector3.UnitY, out _), "the chest was not placed");
+        Assert.Equal(den, _world.GetChunkManager().GetBlockGlobal(placed.X, placed.Y, placed.Item3));
+        Open(a, placed);
+        Assert.True(_inboxes[a].Contents!.IsEmpty);
     }
 
     [Fact]
