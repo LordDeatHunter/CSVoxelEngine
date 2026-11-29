@@ -43,6 +43,17 @@ public sealed class StationBarsTests
     }
 
     [Fact]
+    public void AQuernNamesTheCrushableWaitingOnItAndNothingWhenEmpty()
+    {
+        TestContent.EnsureLoaded();
+        var quern = new QuernManager.QuernState();
+        Assert.Null(StationBars.QuernDetail(quern));
+        Assert.Null(StationBars.QuernDetail(null));
+        quern.InputId = ContentRegistry.CrushRecipes[0].InputId;
+        Assert.Equal(VoxelEngine.UI.InventoryPanel.Inventory.DisplayName(quern.InputId), StationBars.QuernDetail(quern));
+    }
+
+    [Fact]
     public void NothingIsShownForAMissingStation()
     {
         Assert.Null(StationBars.Kiln(null));

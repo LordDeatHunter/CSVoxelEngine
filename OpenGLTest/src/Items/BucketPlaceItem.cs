@@ -3,7 +3,8 @@ using VoxelEngine.UI.InventoryPanel;
 namespace VoxelEngine.Items;
 
 /// <summary>Pours a fluid source into the targeted cell (full bucket), becoming the empty item
-/// again. A fragile block in the way pops exactly as a flow washing over it would.</summary>
+/// again, except in creative mode, where it stays full and pours again. A fragile block in the way
+/// pops exactly as a flow washing over it would.</summary>
 public class BucketPlaceItem : Item
 {
     internal BucketPlaceItem(ItemFactory.ItemSpec spec) : base(spec)
@@ -28,8 +29,8 @@ public class BucketPlaceItem : Item
             world.UnmarkPlayerPlaced((int)target.X, (int)target.Y, (int)target.Z);
         }
 
-        return world.PourFluidCell(target, UseFluidId)
-            ? ItemUseResult.Succeed(UseResultId)
-            : ItemUseResult.Ignored;
+        if (!world.PourFluidCell(target, UseFluidId)) return ItemUseResult.Ignored;
+        // Creative keeps the full bucket, like a placed block that is never spent
+        return ItemUseResult.Succeed(world.IsCreative ? null : UseResultId);
     }
 }

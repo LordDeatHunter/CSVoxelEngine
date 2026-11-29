@@ -203,6 +203,10 @@ public static class StationBars
     // A network's speed as a caption
     private static string Turning(float speed) => speed > 0f ? $"Speed {speed:0.#}" : "Not turning";
 
+    /// <summary>The status line of a quern with a crushable waiting: its name (drawn after its icon). Null when empty.</summary>
+    public static string? QuernDetail(QuernManager.QuernState? state) =>
+        state is { HasInput: true } ? Inventory.DisplayName(state.InputId) : null;
+
     /// <summary>The bars of a cast mold: its pour, its cooling or its finished cast, each labeled with the metal and the
     /// milliliters it holds of the milliliters it needs. An empty mold shows every metal it casts at zero, one bar per
     /// recipe. Null for anything that is not a mold.</summary>

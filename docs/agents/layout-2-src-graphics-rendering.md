@@ -90,7 +90,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       SweepProfile.cs          # a scythe's sweep (radius and block tag), from an item's sweep object
       BowProfile.cs            # a bow's ammo, speed, damage, arrow gravity and string, from an item's bow object
       BucketPickupItem.cs      # scoops a targeted fluid source into the item (empty bucket)
-      BucketPlaceItem.cs       # pours a fluid source into the targeted cell (full bucket), becoming the empty item again
+      BucketPlaceItem.cs       # pours a fluid source into the targeted cell (full bucket), becoming the empty item again (kept full in creative)
       CrucibleInventory.cs     # GL-free helper that adds a crucible and hands back its stack
       CrucibleItem.cs          # a vessel whose molten contents ride on its own ItemStack
       FirestarterItem.cs       # the firestarter's own code class: the worked example of a per-item override

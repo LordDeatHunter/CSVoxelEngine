@@ -95,7 +95,9 @@ internal sealed class TopStripRenderer
         var textTop = cubeCenter.Y + LookLabelNameGap;
         textTop = DrawWrappedCentered(label.Text, center.X, textTop, label.Mineable ? Rgba.White : DangerRed) + 2f;
         var detailTop = textTop;
-        if (!string.IsNullOrEmpty(label.Detail))
+        if (label.DetailIcon != 0 && !string.IsNullOrEmpty(label.Detail))
+            detailTop = DrawIconLine(label.DetailIcon, label.Detail, center.X, detailTop, time);
+        else if (!string.IsNullOrEmpty(label.Detail))
             detailTop = DrawWrappedCentered(label.Detail, center.X, detailTop, TextDim);
         if (label.Bars != null)
             detailTop = DrawStationBars(label.Bars, center.X, detailTop);
@@ -111,6 +113,21 @@ internal sealed class TopStripRenderer
         var linesTop = detailTop;
         for (var i = 0; i < lines.Length; i++)
             _ui.DrawTextCentered(lines[i], center.X, linesTop + i * (TextSize.Body + 4f), _ui.CountScale, TextDim);
+    }
+
+    // One line of an item's icon and then `text`, the pair centered together (what a crusher or a quern holds); returns
+    // the y below it
+    private float DrawIconLine(ushort icon, string text, float centerX, float top, float time)
+    {
+        var scale = _ui.CountScale;
+        var textWidth = _ui.MeasureTextWidth(text, scale);
+        var width = DetailIconSize + DetailIconGap + textWidth;
+        var left = centerX - width * 0.5f;
+        var rowCenterY = top + DetailIconSize * 0.5f;
+        _ui.DrawIdIcon(new Vector2(left + DetailIconSize * 0.5f, rowCenterY), DetailIconSize, icon, 0f, time);
+        _ui.DrawTextCentered(text, left + DetailIconSize + DetailIconGap + textWidth * 0.5f,
+            rowCenterY - TextSize.Body * 0.5f, scale, TextDim);
+        return top + DetailIconSize + 4f;
     }
 
     // One bar per entry under the label: its caption, then a track filled left to right by its fraction; returns the y below the last
@@ -181,6 +198,9 @@ internal sealed class TopStripRenderer
     private const float LookLabelMaxWidth = 460f;
     private const float LookLabelSideMargin = 20f;
     private const float StationBarWidth = 180f;
+    // The item icon before a detail line, and its gap to the text
+    private const float DetailIconSize = 22f;
+    private const float DetailIconGap = 6f;
     private const float StationBarHeight = 6f;
     private const float StationBarGap = 5f;
     private static readonly Rgba StationBarTrack = Rgba.Gray(0.1f, 0.75f);

@@ -189,7 +189,7 @@ internal sealed class LeftClickAction
                 blockId, _chunkManager.GetStateGlobal(x, y, z),
                 EntityLight.Sample(_chunkManager, _selectedBlockPosition),
                 IronWorksDetail(blockId, anchorPos, x, y, z) ?? _world.Towers.Detail(blockId, x, y, z),
-                StationBarsAt(blockId, anchorPos, x, y, z));
+                StationBarsAt(blockId, anchorPos, x, y, z), DetailIconAt(blockId, x, y, z));
         }
     }
 
@@ -216,7 +216,17 @@ internal sealed class LeftClickAction
         return StationBars.Mold(blockId, _world.Casting.StateAt(x, y, z));
     }
 
-    // The status line of the bloomery, work station or tanning vat under the crosshair (see SmithingReadout), null for anything else
+    // The item a crusher, sawmill or quern under the crosshair holds, drawn beside its status line; 0 for anything else
+    private ushort DetailIconAt(ushort blockId, int x, int y, int z)
+    {
+        var type = BlockType.ById[blockId];
+        if (type?.Power is { Kind: PowerKind.Machine })
+            return _world.Machines.StateAt((x, y, z)) is { Count: > 0 } machine ? machine.InputId : (ushort)0;
+        if (type?.Renderer == BlockRenderer.Quern) return _world.Querns.StateAt(x, y, z)?.InputId ?? 0;
+        return 0;
+    }
+
+    // The status line of the bloomery, work station, tanning vat, machine or quern under the crosshair, null for anything else
     private string? IronWorksDetail(ushort blockId, Vector3 anchor, int x, int y, int z)
     {
         var type = BlockType.ById[blockId];
@@ -228,6 +238,7 @@ internal sealed class LeftClickAction
             return SmithingReadout.Vat(vat);
         if (type?.Power is { Kind: PowerKind.Machine } power)
             return StationBars.MachineDetail(power.Machine, _world.Power.SpeedAt((x, y, z)), _world.Machines.StateAt((x, y, z)));
+        if (type?.Renderer == BlockRenderer.Quern) return StationBars.QuernDetail(_world.Querns.StateAt(x, y, z));
         return null;
     }
 

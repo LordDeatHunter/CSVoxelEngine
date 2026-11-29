@@ -679,6 +679,8 @@ refused effect and a creative use spend nothing.
 A `pickup_fluid` item scoops the fluid it names into its `result`, but an empty bucket also
 scoops any other fluid that has its own full bucket (lava becomes `item/lava_bucket`) — the
 pour side is what decides the pairing, so new fluids only need a `place_fluid` item to be scoopable.
+A `place_fluid` item pours its fluid and turns into its `result` (the empty bucket), except in creative mode, where it
+stays full (`BucketPlaceItem`, `BucketPourTests`).
 `Item.TargetsFluids` (true on `BucketPickupItem`) makes the selection
 raycast include fluid sources only while a `pickup_fluid` item is held — otherwise water is
 aimed straight through, and mining refuses fluid cells regardless.
