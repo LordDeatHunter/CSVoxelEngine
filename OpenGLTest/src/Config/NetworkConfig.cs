@@ -133,4 +133,8 @@ public static class NetworkConfig
     public const double NetKeepAliveSeconds = 5.0;
     // Largest squash/distance a remote player model is drawn from before it is culled.
     public const float NetRemotePlayerReachBlocks = 4000f;
+
+    /// <summary>The longest a remote player's mining swings go on without the break's end arriving (a lost end, a player
+    /// who left view mid-break), seconds.</summary>
+    public const float NetRemoteMineMaxSeconds = 30f;
 }

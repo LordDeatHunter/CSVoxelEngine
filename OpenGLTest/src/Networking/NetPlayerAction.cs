@@ -50,4 +50,9 @@ public enum NetPlayerAction : byte
     BowLowered = 22,
     /// <summary>A scythe's one sweep (<see cref="Interaction.SwordSwing.ScytheReap"/>).</summary>
     ScytheReap = 23,
+    /// <summary>A break began (protocol 113, like the one after it): the watchers swing the held tool at its hit pace, an
+    /// axe's chop or else a punch, until <see cref="MineEnd"/> or any other action.</summary>
+    MineStart = 24,
+    /// <summary>A break completed or was given up: the mining swings stop.</summary>
+    MineEnd = 25,
 }

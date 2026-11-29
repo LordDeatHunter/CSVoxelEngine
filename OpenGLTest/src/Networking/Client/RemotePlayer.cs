@@ -43,6 +43,10 @@ public sealed class RemotePlayer
     // A timed use's wind-up playing on this model: how long it lasts and how far it got (0 seconds when none plays)
     private float _useSeconds;
     private float _useElapsed;
+    // A break in progress: the held tool swings again each time the last swing has run, until the break's end
+    private bool _mining;
+    private float _mineSwingLeft;
+    private float _mineElapsed;
     private float _prevY;
 
     public RemotePlayer(int id, string name, PlayerRig rig)
@@ -139,6 +143,8 @@ public sealed class RemotePlayer
     {
         // A bow lowered unshot drops its arms with no release snap
         if (action == NetPlayerAction.BowLowered) Model.UpdateUseCharge(0f);
+        // Any action ends a break's swings; a new break starts them
+        if (action != NetPlayerAction.None) _mining = false;
         // Any new action ends a wind-up still playing (its use landing shows as the punch that follows; a bow's
         // release snaps the drawn string arm back)
         if (action != NetPlayerAction.None && _useSeconds > 0f)
@@ -178,7 +184,42 @@ public sealed class RemotePlayer
             case NetPlayerAction.HeavyCharge: Model.StartSwordCharge(); break;
             case NetPlayerAction.UseCharge: StartUseCharge(offhand: false); break;
             case NetPlayerAction.UseChargeOffhand: StartUseCharge(offhand: true); break;
+            case NetPlayerAction.MineStart:
+                _mining = true;
+                _mineElapsed = 0f;
+                SwingMine();
+                break;
         }
+    }
+
+    // One mining swing with the held tool, as the player's own client swings it: an axe chops over its paced length,
+    // anything else punches with its weight; the next comes when this one's hit gap has run
+    private void SwingMine()
+    {
+        var item = ItemRegistry.TryGet(HeldId);
+        var gap = Mining.BlockHitGapSeconds(item);
+        if (Mining.IsAxe(item))
+        {
+            _mineSwingLeft = LocalPlayer.AxeChopSeconds(gap);
+            Model.StartAxeChop(_mineSwingLeft);
+            return;
+        }
+        _mineSwingLeft = gap;
+        Model.Punch(LocalPlayer.SwingWeight(gap));
+    }
+
+    // Swings on while a break lasts, never past the safety limit
+    private void AdvanceMining(float dt)
+    {
+        if (!_mining) return;
+        _mineElapsed += dt;
+        if (_mineElapsed >= NetworkConfig.NetRemoteMineMaxSeconds)
+        {
+            _mining = false;
+            return;
+        }
+        _mineSwingLeft -= dt;
+        if (_mineSwingLeft <= 0f) SwingMine();
     }
 
     // The wind-up of the item in that hand, held for its use.seconds (the player may have let go sooner; the pose then
@@ -246,6 +287,7 @@ public sealed class RemotePlayer
                        && PlayerBodyProbe.OnClimbable(Eye, chunks);
         var airborne = _flags.HasFlag(NetPlayerFlags.Airborne) && !climbing;
         AdvanceUseCharge(dt);
+        AdvanceMining(dt);
         Model.SetLook(Yaw, Pitch);
         // A shield in the offhand is what a guarding player raises; anything else guards with the main hand (a sword)
         var shield = OffhandId != 0 ? ItemRegistry.TryGet(OffhandId)?.Guard : null;

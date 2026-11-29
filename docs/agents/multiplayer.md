@@ -961,7 +961,11 @@ locally and the completed `Use` intent is taken on trust, so a modified client c
 instantly (its start sends a cosmetic `UseCharge` intent, protocol 98, which the server rebroadcasts as
 `NetPlayerAction.UseCharge`/`UseChargeOffhand` when that hand holds a timed-use item, and
 `RemotePlayer` holds the use pose for the item's `use.seconds` or until the next action, a bow at full draw until its
-release); a bow's release is a `Shoot` intent (protocol 107) with the draw's charge and the hand, which the server replays
+release, `RemotePlayerAnimationTests`); a break shows the others the whole mining, not just its two ends (protocol 113):
+the server notes `BreakStart` as `NetPlayerAction.MineStart` and `BreakComplete`/`BreakAbort` as `MineEnd`, and
+`RemotePlayer` swings the held tool again each time its last swing has run (an axe's `StartAxeChop` over
+`LocalPlayer.AxeChopSeconds` of its hit gap, anything else a `Punch` of `LocalPlayer.SwingWeight` every hit gap) until
+`MineEnd`, any other action or `NetRemoteMineMaxSeconds`; a bow's release is a `Shoot` intent (protocol 107) with the draw's charge and the hand, which the server replays
 through `ThrowAction.ShootFor` (the bow, the ammo and the charge judged there; the charge itself is taken from the client
 like a throw's) and shows the others as `NetPlayerAction.BowRelease` (0 charge: `BowLowered`, the draw put down unshot);
 the client's own arrow is a cosmetic copy dropped on a refusal like a throw's, and every projectile entry carries its

@@ -133,8 +133,14 @@ internal sealed class IntentReplay
         // Other clients see the swing even when the hit itself is refused.
         switch (intent.Kind)
         {
+            // A break swings on for the others until it completes or is given up
             case NetIntentKind.BreakStart:
+                player.NoteAction(NetPlayerAction.MineStart);
+                break;
             case NetIntentKind.BreakComplete:
+            case NetIntentKind.BreakAbort:
+                player.NoteAction(NetPlayerAction.MineEnd);
+                break;
             case NetIntentKind.Hammer:
             case NetIntentKind.StumpHit:
                 player.NoteAction(NetPlayerAction.Punch);

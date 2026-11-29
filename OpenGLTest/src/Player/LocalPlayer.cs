@@ -437,6 +437,11 @@ internal sealed class LocalPlayer
 
     /// <summary>How long an axe's chop lasts for a hit gap of <paramref name="hitGapSeconds"/>: the gap
     /// itself, held between the shortest swing that still reads and the longest that stays crisp.</summary>
+    /// <summary>How heavy a mining swing with a tool of hit gap <paramref name="toolGapSeconds"/> is, 0..1: from the bare
+    /// hand's pace (no weight) up to a tool half a second slower; a heavier swing takes longer and leans harder.</summary>
+    internal static float SwingWeight(float toolGapSeconds) =>
+        MathUtils.InverseLerp(Mining.BlockHitGapSeconds(null), Mining.BlockHitGapSeconds(null) + 0.5f, toolGapSeconds);
+
     internal static float AxeChopSeconds(float hitGapSeconds) =>
         Math.Clamp(hitGapSeconds, PlayerConfig.AxeChopMinSeconds, PlayerConfig.AxeChopMaxSeconds);
 
@@ -452,7 +457,7 @@ internal sealed class LocalPlayer
         var toolGap = Mining.BlockHitGapSeconds(held);
         var gap = Mining.BlockHitGapSeconds(held,
             (Camera.Effects?.AttackFactor ?? 1f) * Inventory.Equipment.Stats.MiningFactor);
-        var weight = MathUtils.InverseLerp(Mining.BlockHitGapSeconds(null), Mining.BlockHitGapSeconds(null) + 0.5f, toolGap);
+        var weight = SwingWeight(toolGap);
         // An axe chops: one swing paced to its hits (the click loop starts it early, so the blow comes
         // down as the hit lands, and says so with chopStarted)
         if (Mining.IsAxe(held))

@@ -74,6 +74,67 @@ public sealed class RemotePlayerAnimationTests
         Assert.Null(remote.Model.UseCharge);
     }
 
+    [Theory]
+    [InlineData("bronze_axe", true)]
+    [InlineData("bronze_pickaxe", false)]
+    public void ABreakSwingsTheHeldToolAgainAndAgainUntilItEnds(string tool, bool chops)
+    {
+        TestContent.EnsureLoaded();
+        var eye = new Vector3(0f, 1.62f, 0f);
+        var item = ContentRegistry.RequireItem(tool);
+        var remote = NewRemote();
+        remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.None, 1, heldId: item.Id);
+        remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.MineStart, 2, heldId: item.Id);
+
+        // Count the swings that start over a few seconds: an axe's chops or a tool's punches, one after another
+        var swings = 0;
+        var last = Progress();
+        for (var t = 0f; t < 3f; t += Dt)
+        {
+            remote.Update(Dt);
+            var now = Progress();
+            if (now < last) swings++;
+            last = now;
+        }
+        Assert.True(swings >= 2, $"{tool} swung {swings} times in three seconds of mining");
+        if (chops) Assert.Equal(SwordSwing.AxeChop, remote.Model.ActiveSwordSwing);
+
+        // The break's end stops them: the swing playing finishes and no other starts
+        remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.MineEnd, 3, heldId: item.Id);
+        for (var t = 0f; t < 1.5f; t += Dt) remote.Update(Dt);
+        last = Progress();
+        for (var t = 0f; t < 2f; t += Dt)
+        {
+            remote.Update(Dt);
+            Assert.False(Progress() < last, $"{tool} swung again after the break ended");
+            last = Progress();
+        }
+
+        float Progress() => chops ? remote.Model.SwordProgress : remote.Model.MineT;
+    }
+
+    [Fact]
+    public void ABowDrawsToFullAndHoldsThereUntilItsReleaseOrLowering()
+    {
+        TestContent.EnsureLoaded();
+        var eye = new Vector3(0f, 1.62f, 0f);
+        var bow = ContentRegistry.RequireItem("bow");
+        var remote = NewRemote();
+        remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.None, 1, heldId: bow.Id);
+        remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.UseCharge, 2, heldId: bow.Id);
+        remote.Update(Dt);
+        Assert.NotNull(remote.Model.BowCharge);
+
+        // Drawn to full over its use time, and held there however long the archer aims
+        for (var t = 0f; t < bow.UseSeconds * 3f; t += Dt) remote.Update(Dt);
+        Assert.Equal(1f, remote.Model.BowCharge!.Value, 2);
+
+        remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.BowRelease, 3, heldId: bow.Id);
+        remote.Update(Dt);
+        for (var t = 0f; t < 1f; t += Dt) remote.Update(Dt);
+        Assert.Null(remote.Model.BowCharge);
+    }
+
     [Fact]
     public void ARaisedHeavyBlowHoldsUntilTheBlowOrALoweringEndsIt()
     {

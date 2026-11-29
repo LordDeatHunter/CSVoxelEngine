@@ -117,6 +117,9 @@ public sealed class GameServerTests : IDisposable
         /// <summary>Each listed player's movement flags from the newest <see cref="NetMessage.PlayerList"/>, by name.</summary>
         public readonly Dictionary<string, NetPlayerFlags> ListedFlags = new();
 
+        /// <summary>Each listed player's last action from the newest <see cref="NetMessage.PlayerList"/>, by name.</summary>
+        public readonly Dictionary<string, NetPlayerAction> ListedActions = new();
+
         /// <summary>Whether the newest <see cref="NetMessage.PlayerList"/> listed each player dead, by name.</summary>
         public readonly Dictionary<string, bool> ListedDead = new();
 
@@ -207,7 +210,7 @@ public sealed class GameServerTests : IDisposable
                             reader.ReadFloat();
                             reader.ReadFloat();
                             ListedFlags[name] = (NetPlayerFlags)reader.ReadByte();
-                            reader.ReadByte();
+                            ListedActions[name] = (NetPlayerAction)reader.ReadByte();
                             reader.ReadByte();
                             for (var slot = 0; slot < GearConfig.ArmorSlotCount; slot++)
                                 reader.ReadId();
@@ -1107,6 +1110,32 @@ public sealed class GameServerTests : IDisposable
         var complete = SendWorld(client, WorldIntent.BreakComplete(arena.Eye, arena.AimAtFront, arena.Front));
         Assert.True(AwaitResult(client, complete));
         Assert.Equal(0, CellAt(arena.Front).Id);
+    }
+
+    [Fact]
+    public void ABreakSwingsOnForTheWatchersFromItsStartUntilItCompletes()
+    {
+        using var miner = Connect("Miner");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(miner.Server!.Value.Spawn);
+        SetCell(arena.Front, Dirt);
+        var inbox = InboxOf(watcher);
+        bool Listed(NetPlayerAction action) =>
+            inbox.ListedActions.TryGetValue("Miner", out var listed) && listed == action;
+
+        var start = SendWorld(miner, WorldIntent.BreakStart(arena.Eye, arena.AimAtFront, arena.Front));
+        Assert.True(AwaitResult(miner, start));
+        Assert.Equal(NetPlayerAction.MineStart, PlayerOf(miner).LastAction);
+        var sw = Stopwatch.StartNew();
+        while (!Listed(NetPlayerAction.MineStart) && sw.Elapsed.TotalSeconds < 10) Tick(0.05);
+        Assert.True(Listed(NetPlayerAction.MineStart), "the watcher never saw the break begin");
+
+        for (var waited = 0.0; waited < BareHandSeconds(Dirt) + 0.05; waited += 0.25) Tick(0.25);
+        var complete = SendWorld(miner, WorldIntent.BreakComplete(arena.Eye, arena.AimAtFront, arena.Front));
+        Assert.True(AwaitResult(miner, complete));
+        sw.Restart();
+        while (!Listed(NetPlayerAction.MineEnd) && sw.Elapsed.TotalSeconds < 10) Tick(0.05);
+        Assert.True(Listed(NetPlayerAction.MineEnd), "the watcher never saw the break end");
     }
 
     [Fact]
