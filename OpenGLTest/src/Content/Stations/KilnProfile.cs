@@ -53,6 +53,10 @@ public sealed record KilnProfile(int FuelCap, float MeltSpeed, bool CanAlloy)
     /// <summary>Whether the structure is its own vessel (<see cref="VesselMl"/> above 0).</summary>
     public bool IsVessel => VesselMl > 0;
 
+    /// <summary>Whether a crucible stands in its hearth: its layout has a bowl for one (a one-cell stove's hearth is too
+    /// small, so it only burns fuel and bakes).</summary>
+    public bool HoldsCrucible => Layout.HasBowl;
+
     /// <summary>How it carburizes iron blooms into steel (<c>carburize</c>), or null when it does not.</summary>
     public CarburizeProfile? Carburize { get; init; }
 

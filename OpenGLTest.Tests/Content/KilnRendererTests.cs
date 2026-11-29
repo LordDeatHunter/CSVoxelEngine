@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Content.Stations;
@@ -138,7 +139,10 @@ public sealed class KilnRendererTests
             var half = KilnRenderer.BakeSize * 0.5f;
             Assert.Equal(layout.OpeningFloorY, at.Y, 4);
             Assert.True(at.X - half >= layout.OpeningMinX && at.X + half <= layout.OpeningMaxX, $"{layout.VolumeSize}: off the opening");
-            Assert.True(MathF.Abs(at.X - layout.CrucibleLocal.X) - half >= KilnRenderer.CrucibleOuterHalf, $"{layout.VolumeSize}: in the bowl");
+            if (layout.HasBowl)
+                Assert.True(MathF.Abs(at.X - layout.CrucibleLocal.X) - half >= KilnRenderer.CrucibleOuterHalf, $"{layout.VolumeSize}: in the bowl");
+            else
+                Assert.True(MathF.Abs(at.X - layout.BakeLocal(!baked).X) >= 2f * half, $"{layout.VolumeSize}: the two stacks overlap");
             Assert.True(at.Z >= 0f && at.Z <= layout.OpeningDepthZ);
         }
         // The input and the results take opposite sides
@@ -286,8 +290,8 @@ public sealed class KilnRendererTests
     [Fact]
     public void PendingLumpHoversOverTheBowlInsideTheOpeningAndShrinksOnlyAsItsLastUnitMelts()
     {
-        // It sits over the bowl's rim, and even at full size it clears the lintel
-        foreach (var layout in KilnLayout.All)
+        // It sits over the bowl's rim, and even at full size it clears the lintel (a hearth with no bowl melts nothing)
+        foreach (var layout in KilnLayout.All.Where(l => l.HasBowl))
         {
             Assert.True(layout.PendingLocal.Y >= layout.CrucibleLocal.Y + KilnRenderer.CrucibleTopY);
             Assert.True(layout.PendingLocal.Y + KilnRenderer.PendingSize <= layout.OpeningCeilingY);
@@ -298,7 +302,7 @@ public sealed class KilnRendererTests
         Assert.True(KilnRenderer.PendingSize > KilnRenderer.CrucibleInnerMax - KilnRenderer.CrucibleInnerMin);
         Assert.True(KilnRenderer.PendingSize <= 2f * KilnRenderer.CrucibleOuterHalf);
 
-        foreach (var layout in KilnLayout.All)
+        foreach (var layout in KilnLayout.All.Where(l => l.HasBowl))
         for (var facing = 0; facing < 4; facing++)
         {
             var (minX, maxX, minZ, maxZ) = OpeningFootprint(layout, facing);

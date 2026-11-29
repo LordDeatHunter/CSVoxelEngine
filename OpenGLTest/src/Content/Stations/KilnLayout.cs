@@ -37,6 +37,8 @@ namespace VoxelEngine.Content.Stations;
 /// <param name="EmberMin">West and front corner (x, z) of the ember bed glowing on the floor of a lit hearth.</param>
 /// <param name="EmberMax">East and back corner (x, z) of the ember bed.</param>
 /// <param name="FlueLocal">Middle of the flue's mouth on top of the model, where a lit kiln smokes.</param>
+/// <param name="HasBowl">Whether the hearth has room for a crucible's bowl at <paramref name="CrucibleLocal"/>; a stove's
+/// does not, so it holds none and its bake stacks share the hearth floor between them.</param>
 public sealed record KilnLayout(
     int VolumeSize,
     float OpeningMinX,
@@ -51,7 +53,8 @@ public sealed record KilnLayout(
     Vector3 FuelRowOffset,
     Vector2 EmberMin,
     Vector2 EmberMax,
-    Vector3 FlueLocal)
+    Vector3 FlueLocal,
+    bool HasBowl = true)
 {
     /// <summary>The mud brick kiln: a mouth x 8..24, y 4..19, z 0..20 between two piers, and the flue on top of
     /// its dome.</summary>
@@ -93,8 +96,28 @@ public sealed record KilnLayout(
         EmberMax: new Vector2(38f / 16f, 36f / 16f),
         FlueLocal: new Vector3(1.5f, 3f, 1.5f));
 
+    /// <summary>The stone furnace, a kiln in one cell (no multiblock): a hearth x 2..14, y 3..10, z 0..10 behind its front
+    /// (the body inset a pixel from the cell, its front face at z 1), too small for a crucible, the fuel lying at its back
+    /// and the flue in the middle of its top.</summary>
+    public static readonly KilnLayout Stove = new(
+        VolumeSize: 1,
+        OpeningMinX: 2f / 16f,
+        OpeningMaxX: 14f / 16f,
+        OpeningFloorY: 3f / 16f,
+        OpeningCeilingY: 10f / 16f,
+        OpeningDepthZ: 11f / 16f,
+        CrucibleLocal: new Vector3(0.5f, 3f / 16f, 5f / 16f),
+        FireLocal: new Vector3(0.5f, 4.5f / 16f, 8f / 16f),
+        FuelLocal: new Vector3(0.5f, 3f / 16f, 9f / 16f),
+        FuelPerRow: 2,
+        FuelRowOffset: Vector3.Zero,
+        EmberMin: new Vector2(2f / 16f, 6f / 16f),
+        EmberMax: new Vector2(14f / 16f, 11f / 16f),
+        FlueLocal: new Vector3(0.5f, 14f / 16f, 0.5f),
+        HasBowl: false);
+
     /// <summary>Every layout a kiln may have, smallest first.</summary>
-    public static readonly KilnLayout[] All = [Kiln, Furnace];
+    public static readonly KilnLayout[] All = [Stove, Kiln, Furnace];
 
     /// <summary>The layout of a kiln whose volume is <paramref name="size"/> cells along every
     /// edge, or null when no kiln model of that size exists.</summary>
@@ -124,9 +147,16 @@ public sealed record KilnLayout(
 
     /// <summary>Bottom-center of the bake chamber's stack on the hearth floor, level with the crucible: the waiting input
     /// in the gap between the opening's west edge and the bowl, the baked results in the gap on its east side
-    /// (<paramref name="baked"/>), so neither reads as sitting in the crucible.</summary>
+    /// (<paramref name="baked"/>), so neither reads as sitting in the crucible; a hearth with no bowl splits its floor
+    /// between them.</summary>
     public Vector3 BakeLocal(bool baked)
     {
+        // With no bowl the two stacks split the hearth floor, a quarter of its width in from either side
+        if (!HasBowl)
+        {
+            var middle = (OpeningMinX + OpeningMaxX) * 0.5f;
+            return new Vector3((middle + (baked ? OpeningMaxX : OpeningMinX)) * 0.5f, OpeningFloorY, CrucibleLocal.Z);
+        }
         var bowlEdge = baked ? CrucibleLocal.X + KilnRenderer.CrucibleOuterHalf : CrucibleLocal.X - KilnRenderer.CrucibleOuterHalf;
         var openingEdge = baked ? OpeningMaxX : OpeningMinX;
         return new Vector3((bowlEdge + openingEdge) * 0.5f, OpeningFloorY, CrucibleLocal.Z);

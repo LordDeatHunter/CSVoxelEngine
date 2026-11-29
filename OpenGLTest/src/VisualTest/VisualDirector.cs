@@ -545,7 +545,8 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
         var type = ContentRegistry.RequireBlock(step.Block!);
         if (type.Kiln == null)
             throw new InvalidOperationException($"Step {_step + 1} builds kiln '{step.Block}', which is not a kiln anchor.");
-        var anchor = BuildStructure(step, type);
+        // A one-cell stove is set down as itself, facing the step's state; a multiblock kiln is built and converted
+        var anchor = type.MultiblockSize == 0 ? SetStove(step, type) : BuildStructure(step, type);
 
         var kilns = world.Kilns;
         kilns.Ensure(anchor, step.State & 3, type.Id);
@@ -559,6 +560,17 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             kilns.TryLoadBake(anchor, brick);
         if (step.On)
             kilns.Ignite(anchor);
+    }
+
+    // A one-cell kiln (the stone furnace) at the step's position, facing its state
+    private Vector3 SetStove(VisualStep step, BlockType type)
+    {
+        var cell = step.Pos!.Value;
+        var chunks = world.GetChunkManager();
+        var chunk = chunks.ChunkAt((int)cell.X, (int)cell.Y, (int)cell.Z)
+            ?? throw new InvalidOperationException($"Step {_step + 1} builds at {cell}, which is not in a loaded chunk.");
+        chunk.PlaceBlockAt(cell, type.Id, chunks, (byte)(step.State & 3));
+        return cell;
     }
 
     // The structure of a multiblock anchor at the step's position, built the way the converter builds one (a cube of

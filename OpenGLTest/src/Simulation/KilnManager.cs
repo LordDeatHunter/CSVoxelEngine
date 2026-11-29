@@ -313,7 +313,7 @@ public sealed class KilnManager
     public bool TryPlaceCrucible(Vector3 anchor, ushort itemId, CrucibleComponent contents)
     {
         if (!_kilns.TryGetValue(KeyOf(anchor), out var state)) return false;
-        if (state.HasCrucible || state.Profile.IsVessel) return false;
+        if (state.HasCrucible || state.Profile.IsVessel || !state.Profile.HoldsCrucible) return false;
 
         state.HasCrucible = true;
         state.CrucibleItemId = itemId;
@@ -467,8 +467,8 @@ public sealed class KilnManager
                 continue;
             }
 
-            // A part was blasted out; an unloaded cell is not a verdict, so freeze on that
-            if (!Multiblock.IsIntact(chunks, anchor, state.Facing, anchorType, out var anyUnloaded)
+            // A part was blasted out; an unloaded cell is not a verdict, so freeze on that (a one-cell stove has no parts)
+            if (anchorType.MultiblockSize > 0 && !Multiblock.IsIntact(chunks, anchor, state.Facing, anchorType, out var anyUnloaded)
                 && !anyUnloaded)
             {
                 _stale.Add(key);
@@ -553,7 +553,8 @@ public sealed class KilnManager
     private static void RevertStructure(ChunkManager chunks, LodManager? lod, (int X, int Y, int Z) key,
         ushort anchorId, Vector3 anchor)
     {
-        if (BlockType.ById[anchorId] is not { } anchorType) return;
+        // A one-cell stove has no parts to put back
+        if (BlockType.ById[anchorId] is not { MultiblockSize: > 0 } anchorType) return;
 
         var touchedChunks = new HashSet<Vector3>();
         Multiblock.Revert(chunks, anchor, anchorType, null, touchedChunks);

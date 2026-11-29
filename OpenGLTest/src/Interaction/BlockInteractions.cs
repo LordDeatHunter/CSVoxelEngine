@@ -198,11 +198,26 @@ internal sealed class BlockInteractions
     {
         anchor = Vector3.Zero;
         if (!Multiblock.TryResolveAnchor(_chunkManager, x, y, z, out var resolved, out var facing, out var anchorType)
-            || anchorType is not { Kiln: not null })
+            && !TryStoveAt(x, y, z, out resolved, out facing, out anchorType))
             return false;
+        if (anchorType is not { Kiln: not null }) return false;
 
         _kilns.Ensure(resolved, facing, anchorType.Id);
         anchor = resolved;
+        return true;
+    }
+
+    // A kiln that is no multiblock (the one-cell stove) answers for itself, facing the way its state says
+    private bool TryStoveAt(int x, int y, int z, out Vector3 anchor, out int facing, out BlockType? type)
+    {
+        anchor = new Vector3(x, y, z);
+        facing = 0;
+        type = null;
+        if (!_chunkManager.TryGetCell(x, y, z, out var id, out var state)
+            || BlockType.ById[id] is not { Kiln: not null, MultiblockSize: 0 } stove)
+            return false;
+        facing = state & 3;
+        type = stove;
         return true;
     }
 
@@ -281,18 +296,19 @@ internal sealed class BlockInteractions
             return true;
         }
 
-        // A bake input goes into the bake chamber; one that also burns (coal) only while sneaking, so a plain click
-        // still feeds the hearth
-        if (ContentRegistry.BakeRecipeForInput(held.Id) != null && (player.IsSneaking || held.FuelSeconds <= 0f)
-            && _kilns.TryLoadBake(anchor, held.Id))
+        // Ore (or anything else that melts) charges the crucible standing inside first, so sand still melts into glass
+        // for casting wherever a crucible stands
+        if (ContentRegistry.MeltRecipeForInput(held.Id) != null && _kilns.TryInsertMelt(anchor, held.Id))
         {
             if (!player.IsCreative)
                 SpendStationInput(inventory);
             return true;
         }
 
-        // Ore (or anything else that melts) charges the crucible standing inside
-        if (ContentRegistry.MeltRecipeForInput(held.Id) != null && _kilns.TryInsertMelt(anchor, held.Id))
+        // A bake input goes into the bake chamber (sand into glass where no crucible stands, a stove's always); one that
+        // also burns (coal) only while sneaking, so a plain click still feeds the hearth
+        if (ContentRegistry.BakeRecipeForInput(held.Id) != null && (player.IsSneaking || held.FuelSeconds <= 0f)
+            && _kilns.TryLoadBake(anchor, held.Id))
         {
             if (!player.IsCreative)
                 SpendStationInput(inventory);

@@ -442,7 +442,7 @@ OpenGLTest/
         BloomeryLayout.cs      # the bloomery model's tapping arch and throat and where its fuel bed, blooms, ore
                                #   charge (ChargeStack), fire, glow and smoke lie; ToWorld onto a facing
         BloomeryProfile.cs     # a bloomery anchor's compiled `bloomery` object (caps, item ids, tuyere cells and IsTuyere)
-        KilnLayout.cs          # one kiln model's opening and its bowl, fire, fuel rows (FuelSlotLocal), ember bed,
+        KilnLayout.cs          # one kiln model's opening (the stove's one cell, the kiln's, the furnace's) and its bowl (HasBowl), fire, fuel rows (FuelSlotLocal), ember bed,
                                #   flue and mouth spots, per structure size (Kiln 2, Furnace 3, ForSize), and
                                #   ToWorld onto a facing
         KilnProfile.cs         # a kiln anchor's compiled `kiln` object: fuel cap, melt speed (MeltSeconds), can-alloy,

@@ -26,16 +26,9 @@ Nothing.
 The smallest bundle that makes the world a *game*: stakes and an advance (no food system).
 Mostly content JSON plus small systems; high feel, low engine risk. In order:
 
-1. **`P-3` generic furnace / smelter** — `sand -> glass` and `mud -> brick`; generalizes the kiln
-   pattern and becomes the automation seed. Lands before `P-2` gating. (The iron bloom shipped as the
-   bloomery, see `docs/agents/recipes-and-metalworks.md` "The bloomery and the anvil".)
-2. **`P-43` anvil / forge** — the iron half shipped: `crushed_iron` -> bloomery bloom -> anvil ->
-   `wrought_iron` stacked on the anvil and forged into iron parts and armor (`recipes/forge/`, never through the kiln's
-   molten path). What remains is
-   steel (carburizing) and anything else the anvil should shape.
-3. **`P-7` / `P-25` metal tiers** — iron, tin, bronze, steel as the tier ladder (`P-44` covers the
+1. **`P-7` / `P-25` metal tiers** — iron, tin, bronze, steel as the tier ladder (`P-44` covers the
    alloys). Progression, processing requirements and per-tier recipes are **TBD, defined later**.
-4. **Armor (in `P-7`)** — flat damage reduction from summed armor points (capped), equipped from
+2. **Armor (in `P-7`)** — flat damage reduction from summed armor points (capped), equipped from
    the inventory panel, shown in HUD/tooltip, with worn armor drawn on `PlayerModel` and remote
    players (this pulls `V-14` in). *Hook:* the damage pipeline (`PlayerHealth`, `IMobTarget.TakeHit`).
    Accessory abilities, the ring ladder and the set rule change are done (`docs/agents/player-systems.md` "Gear and equipment").
@@ -66,18 +59,13 @@ the other while still being faster together.
 
 #### Act I — the shared primitive-tech spine
 
-- [ ] **`P-2` · Crafting stations gate recipes** — P1, M. *(after the furnace, `P-3`)*
+- [ ] **`P-2` · Crafting stations gate recipes** — P1, M.
   The `E` panel crafts any recipe from anywhere. Add a `station` field and require the matching
   station (crafting table, campfire, quern, furnace). The shapeless list-and-feed model stays;
   this is gating, not a grid rewrite (see `U-3`).
-- [ ] **`P-3` · Generic furnace / smelter** — P1, M.
-  A timed, fuel-consuming station modeled on the campfire's `cookSeconds` and the quern's
-  block-entity pattern. First jobs: `sand -> glass`, `mud -> brick`, and a plain
-  `crushed_copper -> copper_ingot` route that does not need the full kiln. Feeds `P-6` and is
-  step zero of the automation chain. The iron bloomery is the shipped sibling (`P-59` automates it).
 - [ ] **`P-6` · Fuel & fire economy** — P2, M.
   Fire as station fuel; per-wood burn times; campfire already burns ~30 s. Add `P-41` charcoal
-  as the renewable, portable fuel. Feeds `P-3` and the kiln.
+  as the renewable, portable fuel. Feeds the stone furnace and the kiln.
 - [ ] **`P-7` · Metal tiers beyond copper** — P1, L. **Milestone 1.**
   Tier ladder: iron (shipped: bloomery, anvil, iron tools and armor), tin, bronze (`P-44`), steel; anvil/forge (`P-43`), tool tiers 2–4, richer ore
   gating (`P-25`). Progression, processing requirements and recipes are TBD, defined later.
@@ -109,7 +97,7 @@ the other while still being faster together.
   Vintage Story flavor; feeds `P-7` armor and `F-5` cold.
 - [ ] **`P-40` · Clay, pottery & bricks** — P2, M.
   Clay deposits + a pottery wheel/crucible craft, so crucibles and molds have a real supply
-  chain instead of one recipe each. Feeds `P-3`, `P-44`.
+  chain instead of one recipe each. Feeds the stone furnace, `P-44`.
 - [ ] **`P-41` · Charcoal & fuel economy** — P2, S–M.
   A charcoal kiln (log pile -> charcoal) as the renewable fuel, plus burn-time data per wood.
 - [ ] **`P-42` · Branch / handle / tool-economy** — P2, S.
@@ -157,7 +145,7 @@ the other while still being faster together.
   collision (`F-10`).
 - [ ] **`P-21` · Machine chains & processing** — P2, L.
   Crusher, sawmill, smeltery, assembler; multi-step recipes with byproducts. The quern is step
-  zero; `P-3` is step one.
+  zero; the stone furnace is step one.
 - [ ] **`P-59` · Bloomery automation** — P3, M. *(after the bloomery lands; not in its scope)*
   The bloomery's bellows block is worked by a body landing on it at a tuyere. Add a mechanical
   bellows (water wheel or an automated pump, see `P-19`) and automated ore/fuel feeding (`P-20`), so

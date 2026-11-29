@@ -199,4 +199,36 @@ public sealed class KilnBakeTests
             Assert.All(recipes, r => Assert.Contains(r.Ingredients, i => i.AcceptedIds.Any(baked.Contains)));
         }
     }
+    [Fact]
+    public void AStoneFurnaceIsAOneCellKilnThatBakesSandIntoGlassButHoldsNoCrucible()
+    {
+        var furnace = ContentRegistry.RequireBlock("stone_furnace");
+        var sand = ContentRegistry.RequireBlock("sand").Id;
+        var glass = ContentRegistry.BakeRecipeForInput(sand)!;
+        var cell = new Vector3(2, 2, 2);
+        var (manager, _) = MeshTestWorld.WalledArea();
+        manager.Chunks[Vector3.Zero].SetBlockRaw(2, 2, 2, furnace.Id, 0);
+        var kilns = new KilnManager();
+        kilns.Ensure(cell, 0, furnace.Id);
+        var drops = new DropManager();
+
+        // No bowl for a crucible in its hearth
+        Assert.False(kilns.TryPlaceCrucible(cell, ContentRegistry.RequireItem("crucible").Id, default));
+
+        Assert.True(kilns.TryLoadBake(cell, sand));
+        Assert.True(kilns.TryLoadBake(cell, sand));
+        Light(kilns, cell, FullHearth(kilns, cell));
+        for (var t = 0f; t < glass.CookSeconds * 2.5f; t += 0.25f)
+            kilns.Update(0.25f, manager, drops);
+        var output = new List<ushort>();
+        Assert.True(kilns.TryCollectBake(cell, output));
+        Assert.Equal(2 * glass.ResultCount, output.Count(id => id == glass.ResultId));
+
+        // Mined (the cell gone), it hands back what its hearth held
+        Assert.True(kilns.TryLoadBake(cell, sand));
+        manager.Chunks[Vector3.Zero].SetBlockRaw(2, 2, 2, 0, 0);
+        kilns.Update(0.05f, manager, drops);
+        Assert.Null(kilns.StateAt(2, 2, 2));
+        Assert.Contains(drops.Drops, d => d.BlockId == sand);
+    }
 }

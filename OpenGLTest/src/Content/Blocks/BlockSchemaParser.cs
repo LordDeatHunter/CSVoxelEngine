@@ -339,7 +339,8 @@ internal static class BlockSchemaParser
             Carburize = ParseCarburize(definition.Carburize, profile.CanAlloy, multiblockSize, path),
         };
 
-        if (multiblockSize == 0) return profile;
+        // A kiln that is no multiblock is a one-cell stove
+        if (multiblockSize == 0) return profile with { Layout = KilnLayout.Stove };
         var layout = KilnLayout.ForSize(multiblockSize)
             ?? throw new InvalidOperationException(
                 $"Block '{path}' is a kiln of multiblock.size {multiblockSize}, but kiln models exist only for sizes {string.Join(", ", KilnLayout.All.Select(l => l.VolumeSize))}.");

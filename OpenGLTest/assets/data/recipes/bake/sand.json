@@ -1,0 +1,8 @@
+{
+  // Sand fired in a bake chamber fuses straight into a glass block (plans/TODO.md P-3): the stone furnace's way, or a
+  // kiln's with no crucible standing in it; with one, sand melts into molten glass for the casting basin instead.
+  "input": "block/sand",
+  "result": "block/glass",
+  "count": 1,
+  "cookSeconds": 10
+}

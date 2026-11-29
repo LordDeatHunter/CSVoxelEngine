@@ -62,11 +62,17 @@ public sealed class KilnProfileTests
     }
 
     [Fact]
-    public void OnlyAMultiblockAnchorMayBeAKiln()
+    public void AOneCellKilnIsAStoveThatOnlyBurnsAndBakes()
     {
-        var plain = new BlockDefinition { Kiln = new BlockDefinition.KilnDefinition() };
+        // A kiln off a multiblock is a stove: allowed, with no bowl for a crucible
+        var stove = new BlockDefinition { Kiln = new BlockDefinition.KilnDefinition { BakeCap = 8 } };
+        BlockFieldRules.ValidateMultiblock(stove, BlockRenderer.Model, Path);
+        Assert.False(BlockSchemaParser.ParseKiln(stove.Kiln, Path, 0)!.HoldsCrucible);
+
+        // but it never alloys, holds its own metal or carburizes: only a multiblock smeltery does
+        var alloying = new BlockDefinition { Kiln = new BlockDefinition.KilnDefinition { CanAlloy = true } };
         Assert.Contains(Path, Assert.Throws<InvalidOperationException>(() =>
-            BlockFieldRules.ValidateMultiblock(plain, BlockRenderer.Model, Path)).Message);
+            BlockFieldRules.ValidateMultiblock(alloying, BlockRenderer.Model, Path)).Message);
     }
 
     [Fact]

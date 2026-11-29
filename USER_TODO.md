@@ -17,6 +17,9 @@
 - [ ] **Arrow model** — `models/item/arrow.bbmodel` (the arrow nocked on a bow, in flight, stuck where it hit and lying as a drop; built in Blockbench over MCP: six cubes, a shaft, a three-tier flint head and crossed fletching, an 11-color 16x16 skin taken from `items/flint_arrow.png` embedded). Reshape the stepped head and repaint the skin; keep it upright (tip +Y), centered on the origin, cubes unrotated and inside a group. The hand and the inventory keep the sprite.
 - [ ] **Javelin model** — `models/item/javelin.bbmodel` (the first 3D item, built in Blockbench over MCP: nine cubes, a generated 32x32 skin embedded). Reshape the blocky stone head and repaint the skin; keep it upright (tip +Y), centered on the origin, cubes unrotated.
 - [ ] **Leaf fringe tiles** — `blocks/<species>_leaves_fringe_textureless.png` (oak, spruce, baobab, stone pine, mahogany) and `blocks/sky_oak_leaves_fringe.png` are cut from the leaf tiles by `tools/generate-leaf-fringe-textures.py` (the leaf texels kept inside ~26 seeded jagged clumps). Draw real sparse leaf-clump tiles (32x32, seamless, roughly a third covered, the tinted ones gray at a mean near 98), then delete the generator.
+- [ ] **Stone furnace** — `models/block/stone_furnace.json` wears the `cobblestone` tile outside and `stone` inside its
+  hearth; give it its own front, top and soot-stained hearth tiles (32x32, the hearth opening is x 2..14, y 3..10 of the
+  front face). No generator wrote these.
 - [ ] **Plant tint tiles** — `blocks/bush_textureless.png`, `fern_textureless.png`, `tall_fern_bottom_textureless.png` and `tall_fern_top_textureless.png` are generated from their colored twins (`tools/generate-plant-textureless.py`, four grays). Hand-shade them if the quartile cut reads noisy; keep the twins' alpha masks and a mean gray near 98, then delete the generator.
 
 Paths are under `OpenGLTest/assets/textures/items/`. All sprites are 32x32 RGBA unless noted, with

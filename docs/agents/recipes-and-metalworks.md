@@ -318,13 +318,29 @@ profile's `bakeCap` is above 0 (the mud brick kiln's 8). `recipes/bake/<input>.j
 (`{input, result, count, cookSeconds}`, `CookRecipe`, `ContentRegistry.BakeRecipes`/`BakeRecipeForInput`, one per input).
 It holds up to `bakeCap` units of one input, bakes them one at a time while the kiln is lit (a dead fire pauses the unit,
 never resets it) and keeps the results until collected; a load whose result would mix with a different waiting result is
-refused. Right-click: an empty hand collects the waiting results before it lifts the crucible out, and a bake input loads
-the chamber, but one that also burns (coal) only while sneaking, so a plain click still feeds the hearth. A broken kiln
+refused. Right-click: an empty hand collects the waiting results before it lifts the crucible out, an item that melts goes
+into a crucible standing in the hearth first (so sand still melts into molten glass for the casting basin wherever a
+crucible stands), and otherwise a bake input loads the chamber, but one that also burns (coal) only while sneaking, so a
+plain click still feeds the hearth. Besides the fire brick and coke, `sand` bakes straight into a `glass` block and a
+`mudball` into a `mud_brick` (plans/TODO.md P-3). A broken kiln
 drops what the chamber held, unbaked and baked. It saves with the kiln (`KilnData.Bake*`), rides the end of each kiln
 record on the wire (protocol 76) and shows in the kiln's bars (`StationBars.Kiln`). Its charges are drawn on the
 hearth floor beside the bowl (`StationPasses.DrawBakeStack` at `KilnLayout.BakeLocal`): the waiting input stacked on
 one side, the baked results on the other, up to `KilnRenderer.MaxBakeShown` each; `visual-examples/kiln-bake.json`
 films both (the kiln op's `bake` loads raw fire bricks). `KilnBakeTests`.
+
+**The stone furnace** (`stone_furnace`, eight cobblestone, plans/TODO.md P-3) is the cheap kiln: one cell, no multiblock.
+A `kiln` object on a block that is no multiblock anchor makes a **stove** (`BlockFieldRules.ValidateMultiblock` allows it
+as long as it neither alloys, holds its own metal nor carburizes): its profile takes `KilnLayout.Stove`, a hearth x 2..14,
+y 3..10 cut 10 px into the front of a body inset a pixel from the cell (`models/block/stone_furnace.json`), which has no bowl
+(`KilnLayout.HasBowl` false, so `KilnProfile.HoldsCrucible` is false and `KilnManager.TryPlaceCrucible` refuses one) and
+splits its floor between the waiting and the baked stacks. Everything else is the kiln's: it faces the player who set it
+down (`facingFromLook`), `BlockInteractions.TryTrackKilnAt` tracks it from its own cell and state (`TryStoveAt`), fuel,
+lighting, the bake chamber (`bakeCap` 16), the bars, the save and the station snapshot are the same records, and
+`KilnManager.Update` skips the multiblock checks for it, so a mined or blasted furnace is swept like a broken kiln and
+hands back its fuel and bakes. The scenario `kiln` op sets one down as itself. `KilnBakeTests`, `KilnProfileTests`, the
+furnace case in `ChestServerTests` (a lit furnace reaches a client lit and baking); `visual-examples/stone-furnace.json`
+(`VOXEL_TIME=147`).
 
 **The kiln** (`Simulation/KilnManager.cs`, keyed by the structure's anchor cell) is the furnace half.
 How a kiln behaves is its anchor block's `KilnProfile` (the `kiln` object, `BlockType.Kiln`), which

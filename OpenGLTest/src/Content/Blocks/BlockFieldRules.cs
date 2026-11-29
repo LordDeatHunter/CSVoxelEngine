@@ -77,9 +77,11 @@ internal static class BlockFieldRules
         if ((renderer == BlockRenderer.Multiblock) != (definition.Multiblock != null))
             throw new InvalidOperationException(
                 $"Block '{path}' {(definition.Multiblock != null ? "declares multiblock.* without renderer: \"multiblock\"" : "uses renderer \"multiblock\" without a multiblock object naming its part and source")}.");
-        if (definition.Kiln != null && renderer != BlockRenderer.Multiblock)
+        // A kiln off a multiblock is a one-cell stove (KilnLayout.Stove), whose hearth only burns and bakes
+        if (definition.Kiln != null && renderer != BlockRenderer.Multiblock
+            && (definition.Kiln.CanAlloy == true || definition.Kiln.VesselMl > 0 || definition.Kiln.Carburize != null))
             throw new InvalidOperationException(
-                $"Block '{path}' declares a kiln object without renderer \"multiblock\"; only a multiblock anchor can be a kiln.");
+                $"Block '{path}' declares a one-cell kiln (no renderer \"multiblock\") that alloys, is a vessel or carburizes; only a multiblock smeltery does.");
         if (definition.Bloomery != null && renderer != BlockRenderer.Multiblock)
             throw new InvalidOperationException(
                 $"Block '{path}' declares a bloomery object without renderer \"multiblock\"; only a multiblock anchor can be a bloomery.");
