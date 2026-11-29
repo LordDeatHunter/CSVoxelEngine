@@ -1,0 +1,476 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using VoxelEngine.Content.Blocks;
+using VoxelEngine.Content.Shapes;
+using VoxelEngine.Content.Stations;
+using VoxelEngine.Data;
+using VoxelEngine.Effects.Climate;
+using VoxelEngine.Effects.Lighting;
+using VoxelEngine.Interaction;
+using VoxelEngine.Rendering.Geometry;
+using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Features.Underground;
+using VoxelEngine.WorldGen.Trees;
+using static VoxelEngine.Chunks.Chunk;
+using static VoxelEngine.Chunks.Meshing.ChunkLighting;
+using static VoxelEngine.Chunks.Meshing.ChunkFaceTables;
+
+namespace VoxelEngine.Chunks.Meshing;
+
+/// <summary>
+/// The one definition of how a cell looks: for one cell of a padded snapshot, picks the emitter its
+/// <see cref="BlockType.Renderer"/> names (tree wood, pebbles, branch piles, snow layers, fluids, panes, beams) or
+/// replays the baked model of its state, and appends the geometry to the output lists. The chunk build runs it over
+/// every cell the binary greedy pass did not take (<see cref="ChunkMeshBuilder"/>); <see cref="CellMesher"/> runs it
+/// over one cell, which is how the mining and placement pop copies exactly what the world draws. The inputs are
+/// fixed for a pass and the outputs accumulate across calls; a ref struct, so a pass costs no allocation.
+/// </summary>
+internal ref struct VoxelEmitter
+{
+    /// <summary>The padded block and state snapshot (<see cref="Chunk.PaddedCount"/> cells) and the light volume
+    /// (<see cref="Chunk.LightCount"/> cells) the emitters read.</summary>
+    internal ushort[] PaddedIds;
+    internal byte[] PaddedStates;
+    internal byte[] SunLight;
+    internal byte[] BlockLight;
+
+    /// <summary>The build's 3x3 chunk-column terrain (water surfaces) and the biome tint fields it gives.</summary>
+    internal ColumnTerrain[] Columns;
+    internal BiomeTintFields Fields;
+
+    /// <summary>World cell of the snapshot's chunk-local origin (the chunk's lowest corner).</summary>
+    internal int WorldX0, WorldY0, WorldZ0;
+
+    internal MeshBufferPool Pool;
+    internal WoodDamage ChopDamage;
+    internal SwingingCells Swinging;
+
+    /// <summary>The corner scratch of a biome-tinted or fringed face (<see cref="MeshScratch"/>'s, per thread).</summary>
+    internal byte[] CornerShade;
+    internal float[] CornerSun, CornerBlock;
+    internal ushort[] CornerTint;
+
+    /// <summary>The opaque output, always present.</summary>
+    internal List<Vertex> Vertices;
+    internal List<ushort> Indices;
+    internal ushort IndexOffset;
+
+    /// <summary>The blended output (water, glass), rented from <see cref="Pool"/> at its first emission.</summary>
+    internal List<Vertex>? TVertices;
+    internal List<ushort>? TIndices;
+    internal ushort TIndexOffset;
+
+    /// <summary>Whether a fluid was emitted, and the cells and points the chunk records for its passes (hot fluid
+    /// vents, hot-spring vents, flame points, chest cells), each allocated at its first entry.</summary>
+    internal bool HasWater;
+    internal List<ushort>? Vents, SpringVents, Chests;
+    internal List<Vector3>? Flames;
+
+    /// <summary>A pass over the snapshot with fresh outputs; the inputs not passed here are set by the caller.</summary>
+    internal VoxelEmitter(ushort[] paddedIds, byte[] paddedStates, byte[] sunLight, byte[] blockLight,
+        ColumnTerrain[] columns, int worldX0, int worldY0, int worldZ0, MeshBufferPool pool, WoodDamage chopDamage,
+        SwingingCells swinging, List<Vertex> vertices, List<ushort> indices)
+    {
+        PaddedIds = paddedIds;
+        PaddedStates = paddedStates;
+        SunLight = sunLight;
+        BlockLight = blockLight;
+        Columns = columns;
+        Fields = BiomeTint.FieldsFromNeighborhood(columns);
+        WorldX0 = worldX0;
+        WorldY0 = worldY0;
+        WorldZ0 = worldZ0;
+        Pool = pool;
+        ChopDamage = chopDamage;
+        Swinging = swinging;
+        var scratch = MeshScratch.Current;
+        CornerShade = scratch.CornerShade;
+        CornerSun = scratch.CornerSun;
+        CornerBlock = scratch.CornerBlock;
+        CornerTint = scratch.CornerTint;
+        Vertices = vertices;
+        Indices = indices;
+    }
+
+    /// <summary>The padded snapshot index of chunk-local cell (x, y, z).</summary>
+    internal static int PaddedIndex(int x, int y, int z) => (x + 1) * PaddedSq + (y + 1) * Padded + (z + 1);
+
+    /// <summary>Emits chunk-local cell (x, y, z) at its chunk-local position. Air, unknown ids and cells drawn by
+    /// another pass (a chest, a swinging door, an ingot pile, a multiblock part) emit nothing.</summary>
+    internal void Emit(int x, int y, int z)
+    {
+        var padded = PaddedIds;
+        var paddedState = PaddedStates;
+        var sunLight = SunLight;
+        var blockLight = BlockLight;
+        var columns = Columns;
+        var pool = Pool;
+        var chopDamage = ChopDamage;
+        var swinging = Swinging;
+        var worldX0 = WorldX0;
+        var worldY0 = WorldY0;
+        var worldZ0 = WorldZ0;
+        var chunkBaseY = worldY0;
+        var fields = Fields;
+        Span<byte> tShade = CornerShade;
+        Span<float> tSun = CornerSun;
+        Span<float> tBlock = CornerBlock;
+        Span<ushort> tTint = CornerTint;
+
+        var pIdx = PaddedIndex(x, y, z);
+        var blockId = padded[pIdx];
+        if (blockId == BlockType.Air) return;
+
+        var type = BlockType.ById[blockId];
+        if (type == null) return;
+
+        var basePos = new Vector3(x, y, z);
+
+        // Tree wood thinner than a full cube is a node box plus a tube toward every
+        // connected neighbor (see EmitTreeWood); a full-thickness or detached cell falls
+        // through to the plain model path below, which then also culls its faces against
+        // a same-block full-thickness neighbor, since tree wood never occludes
+        var cullSameFullWood = false;
+        if (type.Renderer == BlockRenderer.TreeWood)
+        {
+            if (TreeWoodShape.IsThin(paddedState[pIdx]))
+            {
+                // A chopped thin cell shows its slit like a full-cube trunk does
+                if (chopDamage.TryGet(worldX0 + x, worldY0 + y, worldZ0 + z, out var thinChop)
+                    && thinChop.Face != WoodDamage.NoFace && ThinWoodBite.HasRoom(Vertices))
+                {
+                    ThinWoodBite.Emit(Vertices, Indices, ref IndexOffset, padded, paddedState, pIdx, sunLight,
+                        blockLight, x, y, z, type, basePos, thinChop.Face,
+                        WoodDamage.BiteDepthPx(thinChop.Damage, Mining.HardnessOf(blockId, paddedState[pIdx])));
+                    return;
+                }
+
+                TreeWoodEmitter.EmitTreeWood(Vertices, Indices, ref IndexOffset, padded, paddedState, pIdx, sunLight, blockLight,
+                    x, y, z, type, basePos);
+                return;
+            }
+
+            // A natural trunk cell that has been chopped is drawn with its hit face eaten away (the shell
+            // bevel, if any, is not drawn for it); a placed, detached log never is
+            if (WoodState.IsFullCube(paddedState[pIdx]) && !WoodState.IsDetached(paddedState[pIdx])
+                && chopDamage.TryGet(worldX0 + x, worldY0 + y, worldZ0 + z, out var chop)
+                && chop.Face != WoodDamage.NoFace)
+            {
+                var biteDepth = WoodDamage.BiteDepthPx(chop.Damage, Mining.HardnessOf(blockId, paddedState[pIdx]));
+                TreeWoodEmitter.EmitEaten(Vertices, Indices, ref IndexOffset, padded, paddedState, pIdx, sunLight,
+                    blockLight, x, y, z, type, basePos, chop.Face, biteDepth);
+                return;
+            }
+
+            // A pixel-rim trunk shell with an exposed corner is beveled from its four edge
+            // neighbors (TreeWoodShape.RimCornerMask; the diagonals never change it, since a
+            // cell only carves its own material); see EmitRimWood. Mask 0 is a plain cube.
+            if (BlockType.HasPixelRim(blockId))
+            {
+                var rimMask = TreeWoodEmitter.RimMaskInSnapshot(padded, paddedState, pIdx, blockId);
+                if (rimMask != 0)
+                {
+                    TreeWoodEmitter.EmitRimWood(Vertices, Indices, ref IndexOffset, padded, paddedState, pIdx, sunLight,
+                        blockLight, x, y, z, type, basePos, rimMask);
+                    return;
+                }
+            }
+
+            cullSameFullWood = true;
+        }
+
+        // Pebbles render as 1-3 ankle-high boxes sharing the cell; see EmitPebbles
+        if (type.Renderer == BlockRenderer.Pebbles)
+        {
+            StackEmitter.EmitPebbles(worldX0, worldZ0, Vertices, Indices, ref IndexOffset, padded, paddedState, pIdx, sunLight, blockLight,
+                x, y, z, type, basePos);
+            return;
+        }
+
+        // An ingot pile meshes nothing: its metals live in IngotPileManager and an entity pass draws them
+        if (type.Renderer == BlockRenderer.IngotPile)
+            return;
+
+        // Branch piles render as 1-4 crossed sticks sharing the cell; see EmitBranchPile
+        if (type.Renderer == BlockRenderer.BranchPile)
+        {
+            StackEmitter.EmitBranchPile(worldX0, worldZ0, Vertices, Indices, ref IndexOffset, padded, paddedState, pIdx, sunLight, blockLight,
+                x, y, z, type, basePos);
+            return;
+        }
+
+        // Layered snow renders as one box whose height is its stack depth; see EmitSnowLayers
+        if (type.Renderer == BlockRenderer.SnowLayers)
+        {
+            StackEmitter.EmitSnowLayers(worldX0, chunkBaseY, worldZ0, Vertices, Indices, ref IndexOffset, padded, paddedState, pIdx, sunLight, blockLight,
+                x, y, z, type, basePos);
+            return;
+        }
+
+        // A fluid's sloped surface is read out of paddedState and goes into the
+        // translucent lists; see EmitFluid
+        if (type.Renderer == BlockRenderer.Fluid)
+        {
+            FluidEmitter.EmitFluid(pool, ref TVertices, ref TIndices, ref TIndexOffset, padded, paddedState, pIdx,
+                sunLight, blockLight, x, y, z, type, basePos);
+            HasWater = true;
+            if (IsHotFluidVent(padded[pIdx], padded[pIdx + FaceNeighborDelta[4]]))
+                (Vents ??= []).Add((ushort)Idx(x, y, z));
+            // A water top inside a hot spring steams (its site is the same pure hash the
+            // carve read, so the vents match the pond)
+            else if (WorldFeatureConfig.HotSpringsEnabled
+                     && padded[pIdx] == TerrainGenerator.SeaBlock
+                     && padded[pIdx + FaceNeighborDelta[4]] == BlockType.Air
+                     && HotSpringGenerator.IsSite(worldX0 + x, worldZ0 + z))
+                (SpringVents ??= []).Add((ushort)Idx(x, y, z));
+            return;
+        }
+
+        // A pane is a post plus an arm toward each neighboring pane or solid full cube, read
+        // from the snapshot (see PaneEmitter); a glass pane draws blended like glass
+        if (type.Renderer == BlockRenderer.Pane)
+        {
+            if (type.Translucent)
+            {
+                TVertices ??= pool.RentTranslucentVertices();
+                TIndices ??= pool.RentTranslucentIndices();
+                PaneEmitter.EmitPane(TVertices, TIndices, ref TIndexOffset, padded, paddedState, pIdx,
+                    sunLight, blockLight, x, y, z, type, basePos);
+            }
+            else
+                PaneEmitter.EmitPane(Vertices, Indices, ref IndexOffset, padded, paddedState, pIdx,
+                    sunLight, blockLight, x, y, z, type, basePos);
+            return;
+        }
+
+        // A beam is a body along its axis plus a stub toward each beam that points at it (BeamEmitter)
+        if (type.Renderer == BlockRenderer.Beam)
+        {
+            BeamEmitter.EmitBeam(Vertices, Indices, ref IndexOffset, padded, paddedState, pIdx, sunLight, blockLight,
+                x, y, z, type, basePos);
+            return;
+        }
+
+        // A multiblock part is a solid, occluding cell that draws nothing: the anchor's
+        // model already covers the whole volume it belongs to.
+        if (type.Renderer == BlockRenderer.MultiblockPart) return;
+
+        // A chest's lid swings, so it is drawn from the shared chest model by the chest pass (ChestPasses):
+        // the chunk draws none of its static model and only records where it stands
+        if (type.Chest != null)
+        {
+            (Chests ??= []).Add((ushort)Idx(x, y, z));
+            return;
+        }
+
+        // A door that is mid-swing is drawn turning by the door pass (DoorPasses) until its panel arrives, and a
+        // bellows that is pressed down is drawn squashed by the smithing pass until it is a full block again
+        if ((type.SideHinged || type.IsBellows) && swinging.Contains(worldX0 + x,
+                worldY0 + y, worldZ0 + z))
+            return;
+
+        // ...and the anchor draws that whole model, pre-rotated to the facing its state
+        // byte's low two bits carry (see MultiblockShape), as does a facing block such as a
+        // wall torch, turned about its own cell (see HorizontalFacing); an openable block also
+        // reads its open bit (DoorState), picking one of its eight models.
+        // A placed log lying on its side draws its lying shape instead of the upright cube (BlockType.ModelForState)
+        var model = type.ModelForState(paddedState[pIdx]);
+        if (model == null) return;
+
+        // A block with a flame (a torch) records the flame's exact chunk-local point, turned with
+        // its facing like the model, for the world's flame particles
+        if (type.FlamePointAt(paddedState[pIdx]) is { } flame)
+            (Flames ??= []).Add(basePos + flame);
+
+        // Canopy leaves and plants ride the wind in the vertex shader; everything else stays
+        // planted. A rooted plant's per-vertex weight rides the alpha byte (ModelVertexAlpha).
+        var sway = type.Sway ? 1f : 0f;
+        var lightBase = LightIdx(x, y, z);
+        var quads = model.Quads;
+
+        // Translucent blocks (glass) replay the same baked quads into the blended
+        // lists drawn after the opaque world; culling, AO and lighting below are shared.
+        ref var dstOffset = ref (type.Translucent ? ref TIndexOffset : ref IndexOffset);
+
+        for (var q = 0; q < quads.Length; q++)
+        {
+            var quad = quads[q];
+            // The quern's plate and handle spin as a dynamic entity (see QuernManager):
+            // the chunk keeps only the base quads below the model's air gap.
+            if (type.Renderer == BlockRenderer.Quern && QuernRenderer.IsTopQuad(quad)) continue;
+            var cullFace = quad.CullFace;
+            int lightCell;
+            // Bit 3 of the packed normal: this face looks into water, so the fragment
+            // shader paints caustics on it. Interior sub-cell quads have no neighbor to
+            // look into and stay false.
+            var submerged = false;
+            ushort waterSurface = 0;
+
+            if (cullFace >= 0)
+            {
+                var neighbor = padded[pIdx + FaceNeighborDelta[cullFace]];
+                // Only opaque neighbors hide a face. Leaves are cutout, so they never
+                // hide: a face culled behind one shows through its texture holes as an
+                // X-ray into the ground. Leaf-vs-leaf keeps both sides (Minecraft
+                // fancy-style) so the canopy still reads solid through the holes, while
+                // leaf-vs-rock draws the rock side only (the leaf side culls as before,
+                // so no coplanar double quad z-fights). CullSelf additionally hides a
+                // face against the same block, the way glass panes fuse.
+                if (BlockType.Occludes(neighbor) || (type.CullSelf && neighbor == blockId)) continue;
+                // Stacked full-thickness tree wood hides its shared faces itself - unless the
+                // neighbor is a beveled pixel-rim shell whose face toward this cell is
+                // carved, which would open a hole (a core, a detached log or a mask-0 shell
+                // beside a rounded corner keeps its face). Non-rim species never read a mask.
+                if (cullSameFullWood && neighbor == blockId
+                    && WoodState.IsFullCube(paddedState[pIdx + FaceNeighborDelta[cullFace]])
+                    && (!BlockType.HasPixelRim(blockId)
+                        || TreeWoodEmitter.RimFaceFull(padded, paddedState, pIdx + FaceNeighborDelta[cullFace], blockId,
+                            TreeWoodShape.Opposite(cullFace)))) continue;
+
+                // Light of the air cell in front of the face, from the wide light volume
+                // (so lamps across the chunk border still reach): the flat fallback for
+                // quads that do not smooth; a full face averages per corner below.
+                // A neighbor that would read as black light is exactly one that occludes,
+                // and that face is already gone, so no fallback is needed here.
+                lightCell = lightBase + LightFaceDelta[cullFace];
+                submerged = BlockType.HoldsFluid(neighbor);
+                // The water surface the caustics measure depth from: this face's own body
+                // of water, resolved exactly as the greedy pass keys it
+                if (submerged)
+                    waterSurface = WaterSurfaceCodes.BakedWaterSurface(padded, paddedState, pIdx + FaceNeighborDelta[cullFace],
+                        chunkBaseY, columns);
+            }
+            else
+            {
+                // An interior quad of a sub-cell model has no neighbor to read: light it
+                // from its own cell, which passes light precisely because the model is not
+                // a full cube (the generalized form of the pebble trick).
+                lightCell = lightBase;
+            }
+
+            // Meshes are indexed with ushort (mirrors EmitFluid): stop emitting into a
+            // list that is full instead of wrapping the offset
+            var dstVertices = type.Translucent ? TVertices ??= pool.RentTranslucentVertices() : Vertices;
+            var dstIndices = type.Translucent ? TIndices ??= pool.RentTranslucentIndices() : Indices;
+            if (dstVertices.Count > ushort.MaxValue - 3) continue;
+
+            var sun = sunLight[lightCell] / 15f;
+            var cellBlock = blockLight[lightCell];
+            var block = (cellBlock & BlockLevelMask) / 15f;
+            var flatTint = (ushort)LightTint.Flat(cellBlock & BlockLevelMask, cellBlock >> 4);
+            var face = quad.Face;
+            var positions = quad.Positions;
+            var uvs = quad.Uvs;
+            var normal = quad.Normal;
+            // A sub-cell model block (a cross-shaped plant) can be climate-tinted on every
+            // quad; a greedy block here is the per-voxel replay and reads type.BiomeTint
+            // instead (see below), so the two never apply at once.
+            var modelTint = type.ModelBiomeTint;
+
+            if (!quad.Shade)
+            {
+                // Minecraft's per-element "shade": false — full brightness, no face
+                // brightness and no ambient occlusion
+                for (var j = 0; j < 4; j++)
+                {
+                    var vertex = new Vertex(basePos + positions[j], 255, 255, 255,
+                        ChunkMesher.ModelVertexAlpha(type, positions[j].Y), uvs[j], quad.Tile,
+                        sun, block, normal, sway, submerged, waterSurface, flatTint);
+                    dstVertices.Add(modelTint is { } palette ? ChunkMesher.ApplyModelTint(vertex, fields.Field(palette)) : vertex);
+                }
+            }
+            else if (quad.IsFullFace)
+            {
+                // Only a quad that fills its cube face has meaningful corner neighbors,
+                // so per-corner AO applies exactly as it did for hand-written cubes. A face
+                // that culls against its own side (exactly the set the greedy pass takes,
+                // see ModelBakeSteps.BakesGreedy) also averages its light per corner.
+                var aoDeltas = AODeltas[face];
+                var smooth = cullFace == face;
+
+                // A biome-tinted block BakesGreedy, so this is one of its six plain cube
+                // faces (smooth, positions and UVs in CubeFaces order): the corners are
+                // computed exactly as below and handed to the emitter the greedy pass uses.
+                if (type.BiomeTint is { } bt)
+                {
+                    for (var j = 0; j < 4; j++)
+                    {
+                        var side1Id = padded[pIdx + aoDeltas[j * 3 + 0]];
+                        var side2Id = padded[pIdx + aoDeltas[j * 3 + 1]];
+                        var cornerId = padded[pIdx + aoDeltas[j * 3 + 2]];
+                        var ao = VertexAO(BlockType.OccludesAO(side1Id), BlockType.OccludesAO(side2Id),
+                            BlockType.OccludesAO(cornerId));
+                        tShade[j] = ShadeLut[(face << 2) | ao];
+                        var code = SmoothCornerLight(face, j, sunLight, blockLight, lightBase, side1Id, side2Id, cornerId);
+                        tSun[j] = (code & 63) / SmoothLightDivisor;
+                        tBlock[j] = ((code >> 6) & 63) / SmoothLightDivisor;
+                        tTint[j] = (ushort)(code >> 12);
+                    }
+                    ChunkMesher.EmitTintedCubeFace(dstVertices, dstIndices, ref dstOffset, face, basePos, Vector3.One,
+                        tShade, tSun, tBlock, tTint, bt, fields.Field(bt.Palette), submerged, waterSurface, sway);
+                    if (LeafFringe.Grows(type, padded[pIdx + FaceNeighborDelta[face]]))
+                        LeafFringe.Emit(dstVertices, dstIndices, ref dstOffset, type, face, x, y, z,
+                            tShade, tSun, tBlock, tTint, in fields);
+                    continue;
+                }
+
+                for (var j = 0; j < 4; j++)
+                {
+                    var side1Id = padded[pIdx + aoDeltas[j * 3 + 0]];
+                    var side2Id = padded[pIdx + aoDeltas[j * 3 + 1]];
+                    var cornerId = padded[pIdx + aoDeltas[j * 3 + 2]];
+
+                    var ao = VertexAO(BlockType.OccludesAO(side1Id), BlockType.OccludesAO(side2Id),
+                        BlockType.OccludesAO(cornerId));
+                    var shade = ShadeLut[(face << 2) | ao];
+
+                    var vSun = sun;
+                    var vBlock = block;
+                    var vTint = flatTint;
+                    if (smooth)
+                    {
+                        var code = SmoothCornerLight(face, j, sunLight, blockLight, lightBase, side1Id, side2Id, cornerId);
+                        vSun = (code & 63) / SmoothLightDivisor;
+                        vBlock = ((code >> 6) & 63) / SmoothLightDivisor;
+                        vTint = (ushort)(code >> 12);
+                    }
+
+                    var vertex = new Vertex(basePos + positions[j], shade, shade, shade,
+                        ChunkMesher.ModelVertexAlpha(type, positions[j].Y), uvs[j], quad.Tile,
+                        vSun, vBlock, normal, sway, submerged, waterSurface, vTint);
+                    dstVertices.Add(modelTint is { } palette ? ChunkMesher.ApplyModelTint(vertex, fields.Field(palette)) : vertex);
+                    (tShade[j], tSun[j], tBlock[j], tTint[j]) = (shade, vSun, vBlock, vTint);
+                }
+            }
+            else
+            {
+                // A sub-cell quad floats inside the cell, where corner sampling would
+                // darken it by neighbors it does not touch: shade it flat and unoccluded
+                var shade = ShadeLut[(face << 2) | 3];
+                for (var j = 0; j < 4; j++)
+                {
+                    var vertex = new Vertex(basePos + positions[j], shade, shade, shade,
+                        ChunkMesher.ModelVertexAlpha(type, positions[j].Y), uvs[j], quad.Tile,
+                        sun, block, normal, sway, submerged, waterSurface, flatTint);
+                    dstVertices.Add(modelTint is { } palette ? ChunkMesher.ApplyModelTint(vertex, fields.Field(palette)) : vertex);
+                }
+            }
+
+            dstIndices.Add((ushort)(dstOffset + 0));
+            dstIndices.Add((ushort)(dstOffset + 1));
+            dstIndices.Add((ushort)(dstOffset + 2));
+            dstIndices.Add((ushort)(dstOffset + 0));
+            dstIndices.Add((ushort)(dstOffset + 2));
+            dstIndices.Add((ushort)(dstOffset + 3));
+
+            dstOffset += 4;
+
+            // An untinted fringe block (a plain cube, so this was a full face with its corners kept
+            // above): the fringe follows the face's quad, as the greedy pass orders them
+            if (type.HasFringe && quad.IsFullFace && LeafFringe.Grows(type, padded[pIdx + FaceNeighborDelta[face]]))
+                LeafFringe.Emit(dstVertices, dstIndices, ref dstOffset, type, face, x, y, z,
+                    tShade, tSun, tBlock, tTint, in fields);
+        }
+    }
+}

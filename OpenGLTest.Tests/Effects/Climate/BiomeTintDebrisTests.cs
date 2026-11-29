@@ -4,7 +4,6 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
 using VoxelEngine.Data;
 using VoxelEngine.Effects.Climate;
 using VoxelEngine.Graphics;
@@ -14,14 +13,14 @@ using Xunit;
 namespace VoxelEngine.Tests.Effects.Climate;
 
 /// <summary>
-/// The mining pop and the break debris of a biome-tinted block: they wear its world tiles
-/// (a base quad, then a tinted quad flagged by Vertex bit 4) with the rgb left at the shade,
-/// since the tint itself is the plain path's per-draw uniform, and the debris carries the
-/// field's tint at the cell it chipped off. An untinted block is unchanged.
+/// The break debris of a biome-tinted block: its cube wears the block's world tiles (a base quad, then a tinted quad
+/// flagged by Vertex bit 4) with the rgb left at the shade, since one cached cube serves every cell and the tint is the
+/// plain path's per-draw uniform, and each chip carries the field's tint at the cell it chipped off. An untinted block
+/// is unchanged. (The mining pop is the cell's own chunk geometry with the tint baked in, see BlockPopGeometryTests.)
 /// </summary>
-public sealed class BiomeTintPopTests
+public sealed class BiomeTintDebrisTests
 {
-    public BiomeTintPopTests() => TestContent.EnsureLoaded();
+    public BiomeTintDebrisTests() => TestContent.EnsureLoaded();
 
     private static BlockType Grass => ContentRegistry.RequireBlock("grass");
     private static BlockType Leaves => ContentRegistry.RequireBlock("oak_leaves");
@@ -35,8 +34,7 @@ public sealed class BiomeTintPopTests
         var verts = new List<Vertex>();
         var indices = new List<ushort>();
         ushort offset = 0;
-        PopBoxEmitter.EmitBox(verts, indices, ref offset, BlockHitbox.FullCube, BlockHitbox.FullCube,
-            Vector3.Zero, type.FaceTiles, tint);
+        BlockCubeEmitter.EmitCube(verts, indices, ref offset, Vector3.Zero, type.FaceTiles, tint);
         return (verts, indices);
     }
 
@@ -60,7 +58,7 @@ public sealed class BiomeTintPopTests
             .SequenceEqual(b.Select(v => v.Position).OrderBy(p => p.X).ThenBy(p => p.Y).ThenBy(p => p.Z));
 
     /// <summary>
-    /// The tinted-tile rules shared by the pop and the debris cube: a vertex is flagged exactly
+    /// The tinted-tile rules of a debris cube: a vertex is flagged exactly
     /// when it wears a tinted tile, the rgb is gray (shade only), and every overlay face draws
     /// its base quad before a coplanar tinted quad.
     /// </summary>
@@ -72,7 +70,7 @@ public sealed class BiomeTintPopTests
             var face = v.Normal & 7;
             Assert.Equal(v.Layer == bt.Tinted[face], v.IsBiomeTinted);
             var (r, g, b) = Rgb(v);
-            Assert.True(r == g && g == b, "the pop's rgb is the shade alone; the tint is the uniform");
+            Assert.True(r == g && g == b, "the cube's rgb is the shade alone; the tint is the uniform");
         }
 
         var quads = Quads(verts, indices);
@@ -88,7 +86,7 @@ public sealed class BiomeTintPopTests
     }
 
     [Fact]
-    public void PopOfATintedBlockFlagsOnlyItsTintedQuads()
+    public void ACubeOfATintedBlockFlagsOnlyItsTintedQuads()
     {
         var bt = TintOf(Grass);
         Assert.True(bt.HasOverlay, "grass's sides are an overlay over a base");
@@ -98,7 +96,7 @@ public sealed class BiomeTintPopTests
     }
 
     [Fact]
-    public void PopOfAnUntintedBlockIsUnchanged()
+    public void ACubeOfAnUntintedBlockIsUnchanged()
     {
         Assert.Null(Stone.BiomeTint);
         var (withParam, withParamIdx) = Emit(Stone, Stone.BiomeTint);
@@ -106,35 +104,13 @@ public sealed class BiomeTintPopTests
         var plain = new List<Vertex>();
         var plainIdx = new List<ushort>();
         ushort offset = 0;
-        PopBoxEmitter.EmitBox(plain, plainIdx, ref offset, BlockHitbox.FullCube, BlockHitbox.FullCube,
-            Vector3.Zero, Stone.FaceTiles);
+        BlockCubeEmitter.EmitCube(plain, plainIdx, ref offset, Vector3.Zero, Stone.FaceTiles);
 
         Assert.Equal(plain, withParam);
         Assert.Equal(plainIdx, withParamIdx);
         Assert.DoesNotContain(withParam, v => v.IsBiomeTinted);
         foreach (var v in withParam)
             Assert.Equal(Stone.FaceTiles[v.Normal & 7], v.Layer);
-    }
-
-    [Fact]
-    public void EveryTintedBlocksPopFitsTheQuadBudget()
-    {
-        var any = false;
-        foreach (var type in BlockType.ById)
-        {
-            if (type?.BiomeTint is not { } bt) continue;
-            any = true;
-            foreach (var box in type.Hitboxes)
-            {
-                var verts = new List<Vertex>();
-                var indices = new List<ushort>();
-                ushort offset = 0;
-                PopBoxEmitter.EmitBox(verts, indices, ref offset, box, box, Vector3.Zero, type.FaceTiles, bt);
-                Assert.True(indices.Count / 6 <= PopBoxEmitter.MaxQuadsPerBox,
-                    $"{type.Name}'s pop box emits {indices.Count / 6} quads, over the streaming budget");
-            }
-        }
-        Assert.True(any, "no block declares a biomeTint");
     }
 
     [Theory]

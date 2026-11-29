@@ -601,7 +601,7 @@ public sealed record BlockType
 
     /// <summary>Whether a <see cref="SupportAbove"/> block is also held by its own kind above it (the block's
     /// <c>hangsFromItself</c>, a rope), so it chains downward; see <see cref="BlockSupport.CanHold"/> and
-    /// <see cref="BlockSupport.ChainEnd"/>.</summary>
+    /// <see cref="BlockSupport.TryChainEnd"/>.</summary>
     public bool HangsFromItself { get; init; }
 
     /// <summary>Whether the state byte's low two bits are a horizontal facing (a wall torch):
@@ -653,8 +653,8 @@ public sealed record BlockType
     /// <summary>
     /// The model a cell of this block with state byte <paramref name="state"/> draws: a log lying on its side its
     /// <see cref="LyingModels"/> entry, a facing, openable or multiblock anchor its <see cref="RotatedModels"/> shape, and
-    /// anything else its <see cref="BakedModel"/>. The one rule the chunk mesher and the mining pop both read, so a pop
-    /// always copies exactly what the chunk draws.
+    /// anything else its <see cref="BakedModel"/>. The one rule the chunk mesher reads (and through it the mining and
+    /// placement pop, which draws the cell's own chunk geometry).
     /// </summary>
     public BakedModel? ModelForState(byte state)
     {

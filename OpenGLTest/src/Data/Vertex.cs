@@ -37,11 +37,11 @@ public struct Vertex
     /// and spun pebbles snap to their dominant axis; both sit within a few degrees of one, so the
     /// sun diffuse barely moves. Bit 3: the face looks into water, which is what the fragment
     /// shader paints the caustic net onto. Bit 4: biome tint (<see cref="IsBiomeTinted"/>): the
-    /// rgb carries shade * <see cref="BiomeTint"/> (chunks, LOD, the felled tree) or shade alone
-    /// with the tint in <c>uBiomeTint</c> (mining pop, debris), and the fragment shader multiplies
+    /// rgb carries shade * <see cref="BiomeTint"/> (chunks and the mining pop, LOD, the felled tree) or shade alone
+    /// with the tint in <c>uBiomeTint</c> (break debris), and the fragment shader multiplies
     /// the texel by <see cref="BiomeTint.Gain"/>. Bit 5: leaf-wind sway (<see cref="IsSwaying"/>; chunk
-    /// meshes set it on canopy leaves and rooted plants, standalone cubes such as drops, icons and
-    /// mining pops stay planted), with the alpha byte then holding the sway weight
+    /// meshes, and so the mining pop, set it on canopy leaves and rooted plants; standalone cubes such as drops and
+    /// icons stay planted), with the alpha byte then holding the sway weight
     /// (<see cref="SwayWeight"/>). Bits 6-7: the low two bits of the 10-bit block-light tint code
     /// (<see cref="BlockTint"/>).</summary>
     public byte Normal;

@@ -7,7 +7,6 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Effects.Sky;
-using VoxelEngine.Effects.Water;
 using VoxelEngine.Graphics;
 using VoxelEngine.Particles;
 using VoxelEngine.Particles.Footprints;
@@ -283,7 +282,7 @@ public class RenderManager : IDisposable
     private int _locModel;
     private int _locMvp;
     private int _locAlpha;
-    // uBiomeTint: the per-draw tint of a mining pop or a debris cube of a biome-tinted block.
+    // uBiomeTint: the per-draw tint of a debris cube of a biome-tinted block.
     private int _locBiomeTint;
     private int _locEntitySun;
     private int _locEntityBlock;
@@ -811,7 +810,7 @@ public class RenderManager : IDisposable
         program.SetUniform("uLavaPulse", SurfaceShadingConfig.LavaPulseStrength);
         program.SetUniform("uLavaBloom", PostProcessConfig.LavaBloomShare);
         program.SetUniform("uLodLeafColor", _lodLeafColor);
-        // The plain path's per-draw biome tint (mining pop, debris) must read as white for every
+        // The plain path's per-draw biome tint (break debris) must read as white for every
         // other draw, GLSL's zero default would draw a flagged vertex black; the chunk program
         // has no such uniform and -1 is a silent no-op.
         program.SetUniform("uBiomeTint", Vector3.One);

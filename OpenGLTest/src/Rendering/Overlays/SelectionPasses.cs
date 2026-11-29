@@ -1,21 +1,20 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Data;
-using VoxelEngine.Effects.Climate;
 using VoxelEngine.Graphics;
 using VoxelEngine.Interaction;
-using VoxelEngine.Particles;
 using VoxelEngine.Player;
+using VoxelEngine.Rendering.Geometry;
 
 namespace VoxelEngine.Rendering.Overlays;
 
 /// <summary>
 /// The targeted block's overlays in the selection pass: the mining and placement pop (the
-/// block's hitboxes redrawn grown out of the terrain), the breathing selection outline with its
+/// cell's own chunk geometry redrawn grown out of the terrain), the breathing selection outline with its
 /// display-space face highlight, and the block-breaking crack overlay. Owns the outline, face
 /// and pop buffers it draws from; the programs and the crack sprite stay owned by
 /// <see cref="RenderManager"/>. Render thread only.
@@ -36,17 +35,11 @@ internal sealed class SelectionPasses : IDisposable
     private uint faceVao;
     private uint faceVbo;
 
-    // The mining pop's streaming box batch (see PopBoxEmitter): one reusable VAO/VBO with a
-    // static index prefix per box, refilled while a block is being mined. Tree wood tops
-    // out at seven boxes (a node plus a tube on every face), so eight leaves headroom and the buffers
-    // grow if a future block ever brings more.
-    private const int MaxPopBoxes = 8;
+    // The pop's streaming buffers (BlockPopGeometry): one VAO whose vertex and index buffers are
+    // re-specified with each frame's geometry
     private uint _popVao;
     private uint _popVbo;
     private uint _popEbo;
-    private int _popBoxCapacity = MaxPopBoxes;
-    private readonly List<Vertex> _popVerts = new(MaxPopBoxes * PopBoxEmitter.MaxQuadsPerBox * 4);
-    private readonly List<ushort> _popIndices = new(MaxPopBoxes * PopBoxEmitter.MaxQuadsPerBox * 6);
 
     // The selection outline's color (sRGB-authored, decoded once)
     private static readonly Vector3 SelectionOutlineColor = ColorSpace.SrgbToLinear(new Vector3(0.8f, 0.8f, 0.85f));
@@ -66,63 +59,29 @@ internal sealed class SelectionPasses : IDisposable
     }
 
     /// <summary>
-    /// Draws the block's pop as <see cref="PopBoxEmitter.EmitPop"/> builds it for its state (its model, or each of
-    /// <paramref name="boxes"/> sampling its crop of the tiles its emitter gives it), so the mining pop starts from the
-    /// block's real shape with the chunk mesh's texel density: at grow 0 the boxes sit exactly inside their
-    /// outlines, and a hit grows every axis by the same absolute amount, so tiny blocks jump
-    /// as visibly as full cubes. Grown, the boxes enclose the block baked into the chunk mesh,
-    /// so the block appears to jump out of the terrain.
+    /// Draws the mining or placement pop: <paramref name="vertices"/> and <paramref name="indices"/> are the popping
+    /// cell's own chunk geometry, grown and in world space (<see cref="BlockPopGeometry"/>), lit as one piece by the
+    /// light at <paramref name="cell"/>. Its biome tint is baked into the vertex colors like the chunk mesh's, so the
+    /// per-draw tint stays white.
     /// </summary>
-    internal void RenderBlockPop(Camera camera, Vector3 blockPosition, ushort blockId, float grow,
-        BlockHitbox[] boxes, byte state)
+    internal void RenderBlockPop(Camera camera, List<Vertex> vertices, List<ushort> indices, Vector3 cell)
     {
-        var type = BlockType.ById[blockId];
-        if (type == null) return;
-
-        var needed = PopBoxEmitter.PopModel(type, state) is { } model
-            ? (model.Quads.Length + PopBoxEmitter.MaxQuadsPerBox - 1) / PopBoxEmitter.MaxQuadsPerBox
-            : boxes.Length;
-        if (needed > _popBoxCapacity)
-            GrowPopBuffers(needed);
-
-        _popVerts.Clear();
-        _popIndices.Clear();
-        ushort indexOffset = 0;
-        PopBoxEmitter.EmitPop(_popVerts, _popIndices, ref indexOffset, type, state, boxes, grow, blockPosition);
-        if (_popVerts.Count == 0) return;
-
         _owner.WorldShader.Use();
         _owner.BindWorldTextures();
 
         _gl.BindVertexArray(_popVao);
         _gl.BindBuffer(BufferTargetARB.ArrayBuffer, _popVbo);
-        _gl.BufferSubData<Vertex>(BufferTargetARB.ArrayBuffer, 0,
-            System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_popVerts));
+        _gl.BufferData<Vertex>(BufferTargetARB.ArrayBuffer, CollectionsMarshal.AsSpan(vertices), BufferUsageARB.StreamDraw);
+        _gl.BindBuffer(BufferTargetARB.ElementArrayBuffer, _popEbo);
+        _gl.BufferData<ushort>(BufferTargetARB.ElementArrayBuffer, CollectionsMarshal.AsSpan(indices), BufferUsageARB.StreamDraw);
         var matrix = Matrix4x4.Identity;
-        _owner.SetDrawUniforms(matrix, matrix * camera.GetViewProjection(), 1f,
-            _owner.LightAt(blockPosition + new Vector3(0.5f)));
-        // A biome-tinted block's pop takes the field at the mined cell, so it matches the
-        // terrain it jumps out of (the emitter flags the tinted quads and keeps the rgb shade only).
-        // The field comes from the world's column source (a client's is streamed, and a column
-        // that has not arrived draws untinted); no world (DevStudio) means worldgen.
-        var columns = _owner.LightSource?.ColumnSource ?? WorldgenColumnSource.Instance;
-        _owner.WorldShader.SetUniform(_owner.LocBiomeTint, (type.BiomeTint?.Palette ?? type.ModelBiomeTint) is { } palette
-            && BiomeTint.TryCellTint(columns, palette, (int)MathF.Floor(blockPosition.X),
-                (int)MathF.Floor(blockPosition.Z), out var cellTint)
-            ? cellTint
-            : Vector3.One);
+        _owner.SetDrawUniforms(matrix, matrix * camera.GetViewProjection(), 1f, _owner.LightAt(cell + new Vector3(0.5f)));
         unsafe
         {
-            _gl.DrawElements(PrimitiveType.Triangles, (uint)_popIndices.Count,
-                DrawElementsType.UnsignedShort, null);
+            _gl.DrawElements(PrimitiveType.Triangles, (uint)indices.Count, DrawElementsType.UnsignedShort, null);
         }
-        // Shader.SetUniform writes to the bound program, so this reset is only valid here,
-        // with worldShader still bound; it keeps uBiomeTint white unless a tinted draw is in
-        // flight, for the plain draws that follow (toppling tree, drops, entities)
-        _owner.WorldShader.SetUniform(_owner.LocBiomeTint, Vector3.One);
         _gl.BindVertexArray(0);
     }
-
     /// <summary>
     /// Draws the targeted block's outline and face highlight. The block's hitboxes outline as one
     /// merged shape; the highlight lands on the hit box's face. <paramref name="grow"/> is the
@@ -331,55 +290,18 @@ internal sealed class SelectionPasses : IDisposable
         _gl.BindVertexArray(0);
     }
 
-    /// <summary>
-    /// The mining pop's streaming buffers: a dynamic VBO refilled with the hitbox boxes every
-    /// frame while mining, and a static EBO holding the quad index pattern. Every quad the
-    /// emitter writes is sequential (quad k uses vertices 4k..4k+3), so any quad count draws as
-    /// a prefix of one pattern; both are sized for <see cref="PopBoxEmitter.MaxQuadsPerBox"/>
-    /// quads per box, which a biome-tinted block (a base and a tinted quad per face) needs. The
-    /// pattern is generated by running the real emitter over dummy boxes, so it can never
-    /// drift from what <see cref="RenderBlockPop"/> streams.
-    /// </summary>
+    /// <summary>The pop's VAO over its two streaming buffers, which <see cref="RenderBlockPop"/> fills each draw.</summary>
     private void CreatePopGeometry()
     {
         _popVao = _gl.GenVertexArray();
         _popVbo = _gl.GenBuffer();
         _popEbo = _gl.GenBuffer();
-
-        var maxQuads = _popBoxCapacity * PopBoxEmitter.MaxQuadsPerBox;
         _gl.BindVertexArray(_popVao);
         _gl.BindBuffer(BufferTargetARB.ArrayBuffer, _popVbo);
-        _gl.BufferData<Vertex>(BufferTargetARB.ArrayBuffer,
-            (nuint)(maxQuads * 4 * Vertex.Size),
-            new Vertex[maxQuads * 4], BufferUsageARB.DynamicDraw);
-
-        // A plain box emits six sequential quads, so maxQuads / 6 of them lay down exactly the
-        // pattern a budget of MaxQuadsPerBox quads per box draws a prefix of
-        var dummyVerts = new List<Vertex>(maxQuads * 4);
-        var dummyIndices = new List<ushort>(maxQuads * 6);
-        ushort offset = 0;
-        for (var i = 0; i < maxQuads / 6; i++)
-            PopBoxEmitter.EmitBox(dummyVerts, dummyIndices, ref offset,
-                BlockHitbox.FullCube, BlockHitbox.FullCube, Vector3.Zero, new ushort[6]);
         _gl.BindBuffer(BufferTargetARB.ElementArrayBuffer, _popEbo);
-        _gl.BufferData<ushort>(BufferTargetARB.ElementArrayBuffer,
-            (nuint)(dummyIndices.Count * sizeof(ushort)),
-            System.Runtime.InteropServices.CollectionsMarshal.AsSpan(dummyIndices),
-            BufferUsageARB.StaticDraw);
-
         Mesh.ConfigureVertexAttribs(_gl);
         _gl.BindVertexArray(0);
     }
-
-    private void GrowPopBuffers(int boxes)
-    {
-        _gl.DeleteBuffer(_popVbo);
-        _gl.DeleteBuffer(_popEbo);
-        _gl.DeleteVertexArray(_popVao);
-        _popBoxCapacity = boxes * 2;
-        CreatePopGeometry();
-    }
-
     private static int FaceIndexFromNormal(Vector3 normal)
     {
         if (normal == new Vector3(0, 0, -1)) return 0;

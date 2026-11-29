@@ -157,12 +157,10 @@ A new low, thin or multi-box block (a stump, a slab) has more traps than the sch
 selection ray, AO): follow the `partial-block` skill.
 
 Partial-block textures are **cropped, never stretched**: the chunk mesher samples `FaceTiles`
-crops (`ChunkFaceTables.TiledUv`/`CropUv`), and the mining pop draws the hitboxes the same way
-(`PopBoxEmitter`), so a new partial block needs no pop work as long as its `FaceTiles` are
-sensible (a side with no full face takes the tile of the largest quad facing it, so break debris,
-drops and icons show each side's own tile). A new renderer that dresses its boxes by another rule
-adds it to `PopBoxEmitter.EmitPop`; `EveryPoppableBlockPopsWearingTheTilesItsChunkMeshShows` fails
-until it does.
+crops (`ChunkFaceTables.TiledUv`/`CropUv`). The mining and placement pop needs no work for a new
+block or renderer: it is the cell's own chunk geometry (`BlockPopGeometry`, see "Placement pop").
+A side of a model with no full face takes the tile of the largest quad facing it (`ModelBaker`), so
+the cube copies that stand for the block (break debris, drops, icons) show each side's own tile.
 
 ### Multiblocks
 

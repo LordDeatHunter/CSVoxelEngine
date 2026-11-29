@@ -6,7 +6,6 @@ using Silk.NET.OpenGL;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Models;
-using VoxelEngine.Content.Shapes;
 using VoxelEngine.Data;
 using VoxelEngine.Effects.Climate;
 using VoxelEngine.Particles;
@@ -21,8 +20,8 @@ namespace VoxelEngine.Graphics;
 /// icons all draw the same geometry, so they share one cache instead of each keeping a copy.
 /// Every one of them is the whole object (<see cref="WholeModel"/>): a block two cells tall shows both halves and
 /// a multiblock anchor its whole volume, fitted to one cell, so no consumer can show a single cell of one.
-/// (The mining pop used to share it too; it now draws the hitboxes as tile-cropped boxes
-/// via PopBoxEmitter so partial blocks keep their texel density.) The break debris asks for
+/// (The mining and placement pop does not: it draws the cell's own chunk geometry, see
+/// <c>BlockPopGeometry</c>.) The break debris asks for
 /// <see cref="GetTinted"/> instead, which for a biome-tinted block is a second cube wearing
 /// its world tiles; drops, held items and icons keep <see cref="Get"/> and the default
 /// colored tiles.
@@ -198,16 +197,15 @@ public class BlockCubeCache : IDisposable
     /// <summary>
     /// A biome-tinted block as a unit cube centered on the origin (like
     /// <see cref="Primitives.CreateBlockModel(GL, BakedModel, float)"/>, so the debris model
-    /// matrix is unchanged), wearing its <see cref="BiomeTintFaces"/> tiles through the pop
-    /// emitter: a BiomeTint block bakes greedy, so it is always a full cube. GL-free.
+    /// matrix is unchanged), wearing its <see cref="BiomeTintFaces"/> tiles (<see cref="BlockCubeEmitter"/>):
+    /// a BiomeTint block bakes greedy, so it is always a full cube. GL-free.
     /// </summary>
     public static (Vertex[] Vertices, ushort[] Indices) BuildTintedCube(BlockType type)
     {
-        var vertices = new List<Vertex>(PopBoxEmitter.MaxQuadsPerBox * 4);
-        var indices = new List<ushort>(PopBoxEmitter.MaxQuadsPerBox * 6);
+        var vertices = new List<Vertex>();
+        var indices = new List<ushort>();
         ushort offset = 0;
-        PopBoxEmitter.EmitBox(vertices, indices, ref offset, BlockHitbox.FullCube, BlockHitbox.FullCube,
-            new Vector3(-0.5f), type.FaceTiles, type.BiomeTint);
+        BlockCubeEmitter.EmitCube(vertices, indices, ref offset, new Vector3(-0.5f), type.FaceTiles, type.BiomeTint);
         return (vertices.ToArray(), indices.ToArray());
     }
 
@@ -221,7 +219,7 @@ public class BlockCubeCache : IDisposable
         var vertices = new List<Vertex>(model.Quads.Length * 4);
         var indices = new List<ushort>(model.Quads.Length * 6);
         ushort offset = 0;
-        PopBoxEmitter.EmitModel(vertices, indices, ref offset, model, 0f, new Vector3(-0.5f), tinted: true);
+        BlockCubeEmitter.EmitModel(vertices, indices, ref offset, model, new Vector3(-0.5f), tinted: true);
         return (vertices.ToArray(), indices.ToArray());
     }
 
@@ -265,11 +263,10 @@ public class BlockCubeCache : IDisposable
             tint = new BiomeTintFaces(bt.Palette, baseTiles, tintedTiles);
         }
 
-        var vertices = new List<Vertex>(PopBoxEmitter.MaxQuadsPerBox * 4);
-        var indices = new List<ushort>(PopBoxEmitter.MaxQuadsPerBox * 6);
+        var vertices = new List<Vertex>();
+        var indices = new List<ushort>();
         ushort offset = 0;
-        PopBoxEmitter.EmitBox(vertices, indices, ref offset, BlockHitbox.FullCube, BlockHitbox.FullCube,
-            new Vector3(-0.5f), tiles, tint);
+        BlockCubeEmitter.EmitCube(vertices, indices, ref offset, new Vector3(-0.5f), tiles, tint);
         return (vertices.ToArray(), indices.ToArray());
     }
 
@@ -302,8 +299,7 @@ public class BlockCubeCache : IDisposable
         var vertices = new List<Vertex>(6 * 4);
         var indices = new List<ushort>(6 * 6);
         ushort offset = 0;
-        PopBoxEmitter.EmitBox(vertices, indices, ref offset, BlockHitbox.FullCube, BlockHitbox.FullCube,
-            new Vector3(-0.5f), tiles, tint);
+        BlockCubeEmitter.EmitCube(vertices, indices, ref offset, new Vector3(-0.5f), tiles, tint);
         return (vertices.ToArray(), indices.ToArray());
     }
 

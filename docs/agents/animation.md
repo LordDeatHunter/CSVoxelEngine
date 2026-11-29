@@ -141,8 +141,8 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   `TreeWoodEmitter.EmitEaten` draws the cube minus that box (each cell face as the bars around the hole, the box's
   walls in the log's end-grain tile, a cap where the neighbor hides a face, so it is never see-through; a cut that
   reaches the cell's side also opens the neighboring face). It is cosmetic (the hitbox stays the whole cube), it
-  replaces the crack overlay and the mining pop cube for that cell (`LeftClickAction.ShowsEatenFace`; the pop box is
-  a whole cube and would cover the bite), and a hit on a top or bottom face still keeps the damage but shows the
+  replaces the crack overlay for that cell (`LeftClickAction.ShowsEatenFace`; the mining pop is the cell's own chunk
+  geometry, so it pops bitten), and a hit on a top or bottom face still keeps the damage but shows the
   usual crack overlay. A **thin** cell (node and tubes) shows the same slit in its own shape: `ThinWoodBite` cuts a
   slab across the node on the hit side, perpendicular to the wood's run (`ThinWoodBite.RunAxis`, the axis of the
   cell's parent direction: horizontal across a trunk or root, vertical across a horizontal limb; as wide as the cell,
@@ -286,19 +286,18 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
 - **Mob death poof.** A mob bursts into skin-colored chips when its death animation ends
   (`BlockDebrisSystem` + `DebrisLook.Color`, `LandingDust.SkinColor`), the same pool the slime
   splat uses.
-- **Placement pop.** A placed block pops in a little too big and settles with one small overshoot
-  (`SelectionPasses.RenderBlockPop`, which streams `PopBoxEmitter.EmitPop`, the one GL-free definition of a cell's
-  pop). Every model block pops as exactly the model the chunk mesh draws for its state (`PopBoxEmitter.PopModel`,
-  reading `BlockType.ModelForState` like `ChunkMeshBuilder`), so a multi-part or multi-tile block (a fleshing beam, a
-  tanning vat, a flower) never pops as its hitboxes wearing one tile; a block with per-face `biomeTint` tiles, upright
-  tree wood and the other box renderers pop as their boxes, each box dressed by its own emitter's tile rule (tree wood by
-  its grain axis, a support beam by `BeamShape.Tiles`). `EveryPoppableBlockPopsWearingTheTilesItsChunkMeshShows`
-  meshes every poppable block through the real mesher and fails when a pop's side differs from the mesh's.
-  Each axis grows by the same absolute amount, so a tiny block jumps as visibly as a cube; a `modelTint` plant's pop
-  takes its cell's tint.
-  Every pop, mining and placement alike, first passes `PopBoxEmitter.CanPop`: only the renderers the pop can copy
-  (model, tree wood, snow layers, pane, beam) pop; a block drawn its own way (the quern's spinning top, pebble, branch and
-  ingot piles, fluids, multiblocks) never does and only shows the cracks, and a placed stack never pops.
+- **Placement pop.** A placed block pops in a little too big and settles with one small overshoot.
+  The mining and placement pop is the cell's own chunk geometry, grown: `BlockPopGeometry` meshes the cell with
+  `CellMesher` (the chunk build's neighborhood resolve and padded snapshot, then `VoxelEmitter`, the per-cell emitter
+  dispatch the chunk build itself runs) and grows the result about its own bounds; `SelectionPasses.RenderBlockPop`
+  only streams it. Every block, whatever its renderer, therefore pops with exactly the tiles, shape, facing, biome
+  tint (baked into the vertices like the chunk's), sway and neighbor connections the world shows (a beam's stubs, a
+  pane's arms, a stone's face hidden by its neighbor, a chopped trunk's bite), and a new block or renderer needs no
+  pop work. It is rebuilt every frame it is drawn, so there is no cache to go stale. Each axis grows by the same
+  absolute amount, so a tiny block jumps as visibly as a cube, and a flat axis stays flat.
+  `BlockPopGeometry.CanPop` keeps out only what the chunk mesh draws in part or across cells (a quern's spinning top, a
+  multiblock anchor, a fluid) and a placement that grows a stack; a cell the chunk mesh leaves empty (a chest, an ingot
+  pile) draws no pop. `BlockPopGeometryTests` holds the rule: every poppable block's pop at rest is its cell's chunk mesh.
 - **Mob hit sparks.** A punch, slice or throw that connects throws pale chips from the wound point
   on top of the floating damage number.
   The wound also spurts **gore** (`BlockDebrisSystem.Gore`, `JuiceConfig.Gore*`): droplets of the kind's `blood` (its entity file:

@@ -6,7 +6,7 @@ namespace VoxelEngine.Chunks;
 
 /// <summary>
 /// One chunk column's terrain beyond its blocks: everything a mesh build, the fluid-surface
-/// query (<see cref="ChunkManager.GetFluidColumnTopGlobal"/>) and the mining pop read from the
+/// query (<see cref="ChunkManager.GetFluidColumnTopGlobal"/>) and the break debris read from the
 /// terrain. Served by an <see cref="IColumnSource"/>, from worldgen
 /// (<see cref="WorldgenColumnSource"/>) or streamed from a server. The arrays are immutable once
 /// stored and are replaced, never edited, because pool mesh builds read them concurrently.

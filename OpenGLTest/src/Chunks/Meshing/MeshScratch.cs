@@ -76,4 +76,11 @@ internal sealed class MeshScratch
     internal readonly ColumnTerrain[] Columns = new ColumnTerrain[9];
 
     internal void ClearColumns() => Array.Clear(Columns, 0, Columns.Length);
+
+    /// <summary>The four corners of one biome-tinted or fringed face in <see cref="VoxelEmitter"/>: AO shade, smooth
+    /// sun and block light, and the block-light tint code.</summary>
+    internal readonly byte[] CornerShade = new byte[4];
+    internal readonly float[] CornerSun = new float[4];
+    internal readonly float[] CornerBlock = new float[4];
+    internal readonly ushort[] CornerTint = new ushort[4];
 }

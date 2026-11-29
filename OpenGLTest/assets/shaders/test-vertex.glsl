@@ -31,7 +31,7 @@ uniform float uEntitySun;
 uniform float uEntityBlock;
 // Palette slot of the block light at the entity's cell (EntityLightSample.Tint).
 uniform int uEntityTint;
-// Per-draw tint of a standalone copy of a biome-tinted block (mining pop, debris): one cached mesh
+// Per-draw tint of a standalone copy of a biome-tinted block (break debris): one cached mesh
 // is drawn at many cells, so the tint cannot ride its rgb. White for every other draw
 // (RenderManager.InitWorldProgram sets the default; the chunk program never reads it).
 uniform vec3 uBiomeTint;

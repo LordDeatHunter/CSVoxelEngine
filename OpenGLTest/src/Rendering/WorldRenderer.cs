@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.Windowing;
 using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Goblins;
@@ -15,6 +14,7 @@ using VoxelEngine.Particles;
 using VoxelEngine.Particles.Telegraphs;
 using VoxelEngine.Saves;
 using VoxelEngine.Player;
+using VoxelEngine.Rendering.Geometry;
 using VoxelEngine.Simulation;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
@@ -68,6 +68,8 @@ internal sealed class WorldRenderer
     private readonly HotbarPickupPop _hotbarPops;
     private readonly StaffSlotIndicator _staffSlot = new();
     private readonly MapPins _mapPins = new();
+    // The mining and placement pop's geometry, rebuilt each frame a pop is drawn
+    private readonly BlockPopGeometry _pop = new();
     // Built on the first HUD frame, so a server's world (which never draws one) scans nothing
     private MapTracker? _mapTracker;
 
@@ -278,13 +280,10 @@ internal sealed class WorldRenderer
                 // While mining, the outline and the break overlay ride along with the popping block
                 var popGrow = LeftClick.IsBreaking ? LeftClick.BlockPopGrowNow : 0f;
 
-                // The chunk mesh still holds the block at rest size, so the popped cube is only
-                // needed (and only hides it) while it is grown; a trunk showing its eaten face keeps the
-                // mesh on screen, since the popped whole cube would cover the bite
-                if (popGrow > 0f && !LeftClick.ShowsEatenFace && PopBoxEmitter.CanPop(BlockType.ById[LeftClick.BreakingBlockId], placing: false))
-                    renderManager.Selection.RenderBlockPop(Camera, LeftClick.BreakingBlockPosition, LeftClick.BreakingBlockId, popGrow,
-                        HitboxesAt(LeftClick.BreakingBlockPosition, LeftClick.BreakingBlockId),
-                        StateAt(LeftClick.BreakingBlockPosition));
+                // The chunk mesh still holds the block at rest size, so the pop is only needed (and only
+                // hides it) while it is grown
+                if (popGrow > 0f && BlockPopGeometry.CanPop(BlockType.ById[LeftClick.BreakingBlockId], placing: false))
+                    RenderPop(renderManager, LeftClick.BreakingBlockPosition, LeftClick.BreakingBlockId, popGrow);
 
                 var selectedId = Edits.BlockIdAt(LeftClick.SelectedBlockPosition);
                 renderManager.Selection.RenderBlockSelection(Camera, LeftClick.SelectedBlockPosition, LeftClick.SelectedFaceNormal, popGrow,
@@ -297,13 +296,11 @@ internal sealed class WorldRenderer
             }
 
             // A just-placed block pops in; skipped while that same cell is the one being mined,
-            // whose own out-and-back pop is already playing there, and for every block the pop cannot copy
-            // (PopBoxEmitter.CanPop: a stacked block, a pile, a quern, a multiblock just appears)
-            if (placePopGrow > 0f && PopBoxEmitter.CanPop(BlockType.ById[Placer.PlacePopId], placing: true)
+            // whose own out-and-back pop is already playing there, and for a block that never pops
+            // (BlockPopGeometry.CanPop: a stack growing, a quern, a multiblock, a fluid just appear)
+            if (placePopGrow > 0f && BlockPopGeometry.CanPop(BlockType.ById[Placer.PlacePopId], placing: true)
                 && !(LeftClick.IsBreaking && LeftClick.BreakingBlockPosition == Placer.PlacePopPosition))
-                renderManager.Selection.RenderBlockPop(Camera, Placer.PlacePopPosition, Placer.PlacePopId, placePopGrow,
-                    HitboxesAt(Placer.PlacePopPosition, Placer.PlacePopId),
-                    StateAt(Placer.PlacePopPosition));
+                RenderPop(renderManager, Placer.PlacePopPosition, Placer.PlacePopId, placePopGrow);
 
             renderManager.GpuTimer.EndGpuPass(ProfileSection.SelectPass);
             FrameProfiler.End(ProfileSection.SelectPass);
@@ -480,13 +477,15 @@ internal sealed class WorldRenderer
         FrameProfiler.End(ProfileSection.CloudPass);
     }
 
-    // The state byte the mining and placement pop dresses the block by (PopBoxEmitter.EmitPop: its model or its boxes'
-    // tiles for that state)
-    private byte StateAt(Vector3 blockPos) =>
-        _chunkManager.GetStateGlobal((int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z);
+    // The pop of the cell at blockPos, still holding blockId, grown by grow: the cell's own chunk geometry
+    private void RenderPop(RenderManager renderManager, Vector3 blockPos, ushort blockId, float grow)
+    {
+        if (_pop.TryBuild(_chunkManager, blockPos, blockId, grow))
+            renderManager.Selection.RenderBlockPop(Camera, _pop.Vertices, _pop.Indices, blockPos);
+    }
 
     /// <summary>
-    /// Hitboxes for the outline, break overlay and mining pop: the cell's drawn shape resolved
+    /// Hitboxes for the outline and the break overlay: the cell's drawn shape resolved
     /// from the live world exactly as the raycast aims at it (see <see cref="BlockShape"/>).
     /// </summary>
     private BlockHitbox[] HitboxesAt(Vector3 blockPos, ushort blockId) =>

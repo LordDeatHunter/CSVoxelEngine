@@ -16,7 +16,7 @@ namespace VoxelEngine.Effects.Climate;
 /// <para>
 /// The lattice climate is evaluated once per chunk column into <see cref="ColumnData"/>
 /// (<see cref="ColumnData.CornerWarmth"/>/<see cref="ColumnData.CornerWetness"/>) and reaches the
-/// chunk mesher, the mining pop and the debris through an <see cref="IColumnSource"/>
+/// chunk mesher (and the mining pop, which is the cell's chunk geometry) and the debris through an <see cref="IColumnSource"/>
 /// (<see cref="FieldsFromNeighborhood"/>, <see cref="TryFieldsFor"/>,
 /// <see cref="TryCellTint"/>), worldgen or streamed from a server. The far LOD and the felled
 /// tree's arbitrary origin still evaluate <see cref="TerrainGenerator.Climate"/> directly
@@ -150,7 +150,7 @@ public static class BiomeTint
 
     /// <summary>
     /// The tint at the center of world cell (worldX, worldZ), from its owning chunk's field over
-    /// <paramref name="source"/>: what a standalone copy of a block (the mining pop, debris)
+    /// <paramref name="source"/>: what a standalone copy of a block (the break debris)
     /// wears. False when a corner column is not available.
     /// </summary>
     public static bool TryCellTint(IColumnSource source, BiomeTintPalette palette, int worldX, int worldZ,

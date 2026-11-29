@@ -6,6 +6,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
     Graphics/                  # GL resource wrappers: Mesh, Shader, textures and the atlases,
                                #   the block/item mesh caches, cutout mips, tile materials
       BlockCubeCache.cs        # lazily built cube meshes, one per block type, always the whole object (`WholeModel`, GL-free: a two-cell block's halves stacked, a multiblock's volume, fitted to one cell; `GetLookAt` spins it about its visual center)
+      BlockCubeEmitter.cs      # GL-free geometry of a block's standalone cube copies (debris chips, the color chip, a modelTint
+                               #   plant's debris model): a unit cube in its face tiles or biome tint tiles, or a baked model
       BlockEmissive.cs         # a block's emissive JSON: strength and the optional tile filter (TileMaterials spreads it)
       CutoutMipmap.cs          # GL-free coverage-preserving mip chain for cutout tiles (alpha rescaled per level)
       ItemMeshCache.cs         # lazily built extruded-sprite meshes plus their GL textures, one per Item, and the held-model mesh of a 3D item (TryGetShape)
@@ -126,7 +128,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       DamageFringe.cs          # GL-free twin of the post pass's damage chromatic fringe: strength from the flash, edge weight
       LowHealthVignette.cs     # the low-health warning: how strongly the screen edge pulses red
       PlacePop.cs              # GL-free twin of the placement pop: the growth a freshly placed
-                               #   block's pop box is drawn with (SelectionPasses.RenderBlockPop)
+                               #   block's pop is drawn with (BlockPopGeometry, SelectionPasses.RenderBlockPop)
       ShakeFalloff.cs          # GL-free camera-shake trauma of a world event (blast, tree thud) by its distance
       SprintFov.cs             # GL-free rule of the sprint FOV widening: how many
                                #   degrees the view eases out by while the player sprints
@@ -387,7 +389,6 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       LeafParticleRenderer.cs  # the falling leaves as one back-to-front billboard draw
       LeafParticleSystem.cs    # falling leaves: ambient fall off any species' canopy near the camera + bursts where it was disturbed
       ParticleRing.cs          # a fixed-capacity, order-preserving particle store
-      PopBoxEmitter.cs         # the mining pop's geometry: each hitbox drawn as a box sampling its crop of the block's face tiles
       SandwormEffectRules.cs   # GL-free numbers of the worm's sand and earthquake: chips and speed by closeness, the quake by distance
       SandwormEffects.cs       # the worm's cosmetic show: thump rumble, surfacing sand, breach boom, dive splash, dash dust, quake
       SliceTrail.cs            # GL-free ring of blade-tip samples in the swinging player's owner frame, plus a live head
@@ -641,7 +642,10 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         SkyRenderer.cs         # the full-screen sky dome pass (sky-fragment.glsl)
         PrecipitationRenderer.cs # falling rain, snow and dust generated from the vertex id in a world-anchored box around
                                #   the eye (precipitation-*.glsl), kept from under cover by a RoofMap texture
-      Geometry/                # chunk draw plumbing: the geometry pools and their allocator, the indirect draw batch, the mesh list pool
+      Geometry/                # CPU-side geometry for draws: the chunk geometry pools and their allocator, the indirect draw
+                               #   batch, the mesh list pool, the block pop
+        BlockPopGeometry.cs    # GL-free mining and placement pop: the cell's own chunk geometry (CellMesher) grown about its
+                               #   bounds, rebuilt each frame; CanPop (not a quern, multiblock, fluid, or a stack being placed)
         ChunkDrawBatch.cs      # persistent-mapped 3-slot ring of DrawElementsIndirectCommands +
                                #   the vec4(origin, alpha) ChunkInfo SSBO read via gl_DrawID; DrawRange
                                #   issues a pass as consecutive segments (the opaque occlusion cull)

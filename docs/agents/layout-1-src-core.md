@@ -125,13 +125,15 @@ OpenGLTest/
       Meshing/                 # the mesh build: the greedy pass, the procedural emitters, the light volume and corner light
         CellBatchMesher.cs     # GL-free: meshes any TreeCell set with the real chunk mesher over scratch chunks
                                #   at their real positions inside an empty ring (DevStudio's TREES tab)
+        CellMesher.cs          # GL-free: one cell's geometry exactly as its chunk draws it (the same resolve, padded snapshot
+                               #   and VoxelEmitter, with its neighbors), cell-local; what the mining and placement pop draws
         ChunkFaceTables.cs     # the mesher's per-face tables (neighbor/AO deltas, the AO neighbor table AONeighbors,
                                #   ShadeLut, SmoothLightDivisor) and the shared corner/UV helpers (BoxFaceCorners,
                                #   TiledUv, CropUv, VertexAO)
         ChunkLighting.cs       # the wide light-volume snapshot and flood (sun + colored lamp) + corner light queries;
                                #   the sky cover rule (no sun under a coversSky block, gated by AnySkyCover; BT-10)
-        ChunkMeshBuilder.cs    # the per-chunk mesh build: neighborhood resolve, padded and light snapshots, the light flood
-                               #   and the per-voxel emitter loop (behind Chunk.GenerateMeshData)
+        ChunkMeshBuilder.cs    # the per-chunk mesh build: neighborhood resolve, padded and light snapshots, the light flood,
+                               #   the greedy pass and the VoxelEmitter loop over the rest (behind Chunk.GenerateMeshData)
         ChunkMeshData.cs       # CPU-side mesh of one chunk (opaque + translucent lists, light snapshot, vents, flame points, visibility set)
         ChunkVisibility.cs     # a chunk's face-to-face visibility set for the cave cull: flood fill over its open cells at mesh time
         ChunkMeshScheduler.cs  # the dirty set, the per-frame dirty scan, the thread-pool mesh runners, the completed queue and budgeted upload,
@@ -144,12 +146,14 @@ OpenGLTest/
         FluidEmitter.cs        # a fluid cell's surface and side quads: order-independent corner heights, corner light, per-corner flow codes
         LeafFringe.cs          # the bushy canopy outline: the sparse quad in front of a fringe leaf block's outward faces, shared by both mesh paths
         GreedyKey.cs           # the greedy pass's packed face key (id 0-15, AO 16-23, submerged 24, water surface 25-31): Pack, WithSurface and the decoders
-        MeshScratch.cs         # per-thread scratch buffers of the binary greedy mesh pass
+        MeshScratch.cs         # per-thread scratch buffers of a mesh build: the greedy pass, the neighborhood, the columns, the face corners
         BeamEmitter.cs         # a timber beam cell from the padded snapshot: body along its axis + a stub to each beam pointing at it
         PaneEmitter.cs         # a pane cell from the padded snapshot: post + arms, no face between
                                #   connected panes, caps culled against a same-shaped pane above/below
         StackEmitter.cs        # the stack-block emitters: pebble piles, branch piles, layered snow
         TreeWoodEmitter.cs     # tree wood: a thin cell's node box, tubes and plugs; the beveled pixel-rim trunk shell (RimBoxes)
+        VoxelEmitter.cs        # the one definition of how a cell looks: picks the cell's emitter by renderer or replays its
+                               #   state's baked model (culling, AO, tint, sway, fringe); run by the chunk build and CellMesher
         WaterSurfaceCodes.cs   # the 7-bit water-surface code a submerged face keys on (SubmergedSurfaceCode), its decode, BakedWaterSurface
       Sources/                 # where a world's terrain comes from: IWorldSource and its implementations (see "World sources")
         GeneratedWorldSource.cs # the default IWorldSource: ColumnCache.Get + Chunk.GenerateBlockData, byte-identical

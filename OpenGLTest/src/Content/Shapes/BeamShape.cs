@@ -93,21 +93,6 @@ public static class BeamShape
         return Cache[key] = boxes;
     }
 
-    /// <summary>The beam's end tile (the baked model's north face) and bark tile (its up face), read from the quads
-    /// themselves: the model's boxes are partial, so <see cref="BlockType.FaceTiles"/> has no per-face tile to read.
-    /// The body wears the end tile on its two faces across its axis and the bark everywhere else, and a stub wears
-    /// the bark only; the chunk mesher and the mining pop both dress the boxes by this one rule.</summary>
-    public static (ushort End, ushort Bark) Tiles(BlockType type)
-    {
-        ushort end = 0, bark = 0;
-        foreach (var quad in type.BakedModel!.Quads)
-        {
-            if (quad.Face == 0) end = quad.Tile;
-            else if (quad.Face == 4) bark = quad.Tile;
-        }
-        return (end, bark);
-    }
-
     /// <summary>The boxes of the beam at world cell (x, y, z); an unloaded neighbor reads as air: no stub.</summary>
     public static BlockHitbox[] GetBoxesAt(ChunkManager chunks, int x, int y, int z)
     {

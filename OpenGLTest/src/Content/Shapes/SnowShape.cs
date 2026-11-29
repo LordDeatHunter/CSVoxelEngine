@@ -8,8 +8,8 @@ namespace VoxelEngine.Content.Shapes;
 /// Shape and stack rules for a layered snow cell. The chunk state byte holds 1..<c>StackMax</c>
 /// layers (0 is a bare worldgen cell), and each layer is 1/<c>StackMax</c> of a block tall, so a
 /// full stack is a full cube. A bare cell derives its depth from its position like the pebble
-/// piles do (<see cref="SnowGenerator.DepthAt"/>). The boxes here back the outline, break overlay,
-/// mining pop and the raycast, and a full stack is solid while partial layers are walked through
+/// piles do (<see cref="SnowGenerator.DepthAt"/>). The boxes here back the outline, break overlay
+/// and the raycast, and a full stack is solid while partial layers are walked through
 /// (see <see cref="BlockType.IsSolidCell"/>).
 /// </summary>
 public static class SnowShape

@@ -161,7 +161,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Rendering/                   # render-pass gates: GPU timing, reflection reuse, shadow cascades, the texture-unit cache,
                                #   the Hi-Z occlusion twins (HizOcclusionTests)
     Atmosphere/                # cloud copies, cover and shadow
-    Geometry/                  # the geometry allocator and the LOD pool; the geometry-layout probe
+    Geometry/                  # the geometry allocator and the LOD pool; the geometry-layout probe; the block pop is its cell's chunk mesh
     Overlays/                  # healthbars, text batching, the HUD text cache
     ScreenSpace/               # the half-res target
   Saves/                       # codecs and stores of world, chunk, player, entity

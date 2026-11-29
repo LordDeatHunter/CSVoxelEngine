@@ -278,33 +278,31 @@ texels fall back to the textureless gray (`vec3(0.1221)`, the decoded
 all bake the tint into their rgb. The felled tree is meshed by the real chunk mesher through
 `CellBatchMesher.Build` (one scratch chunk per chunk its cells span, each at its real position), so
 every chunk uses its own `BiomeTint.FieldsFor` and a falling canopy keeps the climate it stood in.
-The mining pop and the break debris are standalone copies drawn at many
-cells from streamed or cached geometry, so they wear the `BiomeTint` tiles (`PopBoxEmitter.EmitBox`'s
+The mining pop is the cell's own chunk geometry (`BlockPopGeometry` over `CellMesher`), so its tint
+is baked into its rgb exactly like the chunk's. The break debris is a standalone copy drawn at many
+cells from cached geometry, so it wears the `BiomeTint` tiles (`BlockCubeEmitter.EmitCube`'s
 `biomeTint` argument; `BlockCubeCache.GetTinted`/`BuildTintedCube`, one cached debris mesh per
-block, which only the debris asks for; a `modelTint` plant's debris is its own model with every quad
-flagged, `BuildTintedModel` through `PopBoxEmitter.EmitModel`'s `tinted` argument, and `TintAt` reads
+block; a `modelTint` plant's debris is its own model with every quad
+flagged, `BuildTintedModel` through `BlockCubeEmitter.EmitModel`'s `tinted` argument, and `TintAt` reads
 its `ModelBiomeTint` palette) with gray shade-only rgb, and the cell's color comes from
 the plain program's per-draw `uBiomeTint` uniform (`BiomeTint.TryCellTint` at the mined cell over the
-world's `ColumnSource` — the pop reads `RenderManager.LightSource.ColumnSource`, the debris gets
-`BlockDebrisSystem.Burst`'s `columns:` argument — carried by `BlockDebris.Tint` for each cube, and
-untinted white when a streamed column is missing), multiplied into bit-4 vertices in the vertex
-shader. The falling leaves (`LeafParticleSystem`) draw in their own program, so each leaf carries its look
+world's `ColumnSource`, passed as `BlockDebrisSystem.Burst`'s `columns:` argument, carried by
+`BlockDebris.Tint` for each cube, and untinted white when a streamed column is missing), multiplied
+into bit-4 vertices in the vertex shader. The falling leaves (`LeafParticleSystem`) draw in their own program, so each leaf carries its look
 (`LeafLook.TryFor`: a tinted species' `Tinted` top tile with `BlockDebrisSystem.TintAt`'s field as the vertex rgb
 and bit 4, which `leaf-particle-vertex.glsl` scales by the gain; an untinted species, crystal, its own tile in
 white; a log's burst its species' leaves), and the ambient fall drips off any species' canopy. The uniform's white
 default is written in `RenderManager.InitWorldProgram`, which binds the program first;
 `Shader.SetUniform` writes to whatever program is bound, so every per-draw set sits after
-`worldShader.Use()` and is reset to white straight after the pop or debris draw for the plain
-draws that follow (the chunk program has no such uniform). `PopBoxEmitter.MaxQuadsPerBox` (12: six
-faces, each at most a base and a tinted quad) sizes the pop's streaming buffers and its static
-index pattern. `visual-examples/grass-tint.json` (run with `VOXEL_TIME=147`) frames the forest
+`worldShader.Use()` and is reset to white straight after the debris draw for the plain
+draws that follow (the chunk program has no such uniform). `visual-examples/grass-tint.json` (run with `VOXEL_TIME=147`) frames the forest
 toward the desert edge, a grass rise, a broadleaf crown, the LOD meet, the taiga spruce, a mining
 pop next to the default hotbar icon and a felled tree. Tests: `BiomeTintTests` (field continuity,
 the palette range Gain can reach, climate vs biome classification), `BiomeTintMeshTests` (both mesh
 paths, overlay order, no merge fragmentation, the field override, leaves keep sway),
 `BiomeTintLodTests` (the LOD matches the chunk mesher's field, canopies carry the foliage field),
 `BiomeTintTextureTests` (the tiles are gray at the Gain's gray and keep their source holes),
-`BiomeTintPopTests`, `TopplingTreeTintTests` and the `biomeTint` rules in `ContentTests`.
+`BiomeTintDebrisTests`, `BlockPopGeometryTests`, `TopplingTreeTintTests` and the `biomeTint` rules in `ContentTests`.
 
 **Chunk drawing.** Chunks do not own `Mesh` objects. `Chunk.UpdateMesh` uploads its vertex and
 index lists into the two `ChunkGeometryPool`s owned by `RenderManager` (opaque and translucent:

@@ -8,7 +8,6 @@ using Silk.NET.OpenGL;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Chunks.Streaming;
-using VoxelEngine.Data;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering;
@@ -141,7 +140,7 @@ public class ChunkManager
     public bool Headless { get; set; }
 
     /// <summary>
-    /// The terrain a mesh build, <see cref="GetFluidColumnTopGlobal"/> and the mining pop read per
+    /// The terrain a mesh build (a chunk's or a popping cell's), <see cref="GetFluidColumnTopGlobal"/> and the debris read per
     /// chunk column beyond the blocks (<see cref="ColumnTerrain"/>: heights, water levels, corner
     /// climate). Worldgen by default (<see cref="WorldgenColumnSource"/>, singleplayer and the
     /// server); a multiplayer client installs its <see cref="ClientChunkStreamer"/>, so streamed

@@ -16,7 +16,7 @@
     { "op": "creative", "on": false },
     { "op": "fly" },
     { "op": "wait", "seconds": 0.3 },
-    { "op": "mine", "seconds": 0.35 },
+    { "op": "mine", "seconds": 0.12 },
     { "op": "screenshot", "name": "mining", "hideHud": true },
     { "op": "creative" },
     { "op": "teleport", "pos": [2.5, 74.4, -2.5], "yaw": -90, "pitch": -45 },
