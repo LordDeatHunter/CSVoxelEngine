@@ -17,6 +17,9 @@ public sealed class StationSaveData
 
     /// <summary>The powered crushers and sawmills holding something (plans/TODO.md P-21).</summary>
     public List<MachineData>? Machines { get; set; }
+
+    /// <summary>The machines whose side roles were set away from the default (plans/TODO.md P-20).</summary>
+    public List<SideRoleData>? SideRoles { get; set; }
     public List<KilnData>? Kilns { get; set; }
     public List<CastData>? Casts { get; set; }
 
@@ -229,6 +232,14 @@ public sealed class StationSaveData
         public string? Input { get; set; }
         public int Count { get; set; }
         public float Progress { get; set; }
+    }
+
+    /// <summary>One machine's six side roles (<see cref="Simulation.Logistics.SideRoles.Faces"/> order, each a
+    /// <see cref="Simulation.Logistics.SideRole"/>).</summary>
+    public sealed class SideRoleData
+    {
+        public int[]? Cell { get; set; }
+        public int[]? Roles { get; set; }
     }
 
     public sealed class QuernData

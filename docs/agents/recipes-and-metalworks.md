@@ -507,6 +507,17 @@ is saved (`StationSaveData.Machines`); nothing goes on the wire, since a client 
 All three are made at the workbench from steel gears or springs and a shaft. `MachineTests`, the crusher case in
 `GameServerTests`; `visual-examples/machines.json` (`VOXEL_TIME=147`).
 
+**Machine side roles** (`Simulation/Logistics/`, plans/TODO.md P-20): each of a machine's six sides (`SideRoles.Faces`:
+east, west, up, down, south, north) has a `SideRole` (`Disabled`, `Input`, `Output`, `Both`), kept per cell in
+`MachineManager.Ports`; a side nobody set keeps its hopper-like default (`SideRoles.DefaultRole`: the top an input, every
+other side an output), and only the sides set away from it are stored and saved (`StationSaveData.SideRoles`). Every
+`MachineConfig.PortSeconds` a crusher or a sawmill with room pulls from the chests against its pulling sides the first
+stack it has a recipe for (and that matches what it holds), up to its cap; each finished unit's result and byproducts go
+into the chests against its pushing sides (`ChestTransfer.Place`), and what none takes falls out on top as before. The
+chests are the server's, so a client with one open sees it fill through the chest versions (`ChestSessions`). Nothing sets
+a role yet but the save; the wrench (P-20b) will. `MachinePortTests`, the crusher case in `ChestServerTests`;
+`visual-examples/machine-chests.json` (`VOXEL_TIME=147`).
+
 **Work stations** (`Simulation/WorkStations/WorkStationManager`, namespace `VoxelEngine.Simulation.WorkStations`) are
 one mechanic behind the anvil, the fleshing beam and the leather table: any plain model block with a `workstation` object
 `{"tool", "recipes", "surface"}` (`WorkStationProfile`, `BlockType.WorkStation`, parsed by

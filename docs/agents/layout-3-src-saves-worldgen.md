@@ -120,6 +120,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       KilnManager.cs           # kiln block entities keyed by anchor: fuel, ignition, the crucible
                                #   slot and its melt loop, plus the multiblock integrity sweep
       Leatherwork/             # the tanning vat, namespace VoxelEngine.Simulation.Leatherwork (see "Leatherworking")
+      Logistics/               # item movement (P-20): SideRole (disabled, input, output, both) and SideRoles (a machine's six
+                               #   side roles with their hopper-like defaults, saved), see "Machine side roles"
         TanningRules.cs        # GL-free: a batch tans with water and a tannin unit per input, pauses without, and finishes
                                #   into the result while spending the tannin and the water
         TanningVatManager.cs   # vats keyed by cell: the right-click (water, bark, hides in; leather or an unstarted batch

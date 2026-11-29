@@ -1422,7 +1422,7 @@ public class World
         _campfires.Update((float)deltaTime, _chunkManager, _dropManager);
         _querns.Update((float)deltaTime, _chunkManager, _dropManager);
         Power.Update((float)deltaTime, _chunkManager, authoritative: true);
-        Machines.Update((float)deltaTime, _chunkManager, Power, _dropManager, PumpBellowsAt);
+        Machines.Update((float)deltaTime, _chunkManager, Power, _dropManager, _chests, PumpBellowsAt);
         Stumps.Update((float)deltaTime, _chunkManager, _dropManager);
         IngotPiles.Update(_chunkManager, _dropManager);
         StandingCrucibles.Update(_chunkManager, _dropManager);

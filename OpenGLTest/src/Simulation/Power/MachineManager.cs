@@ -8,6 +8,8 @@ using VoxelEngine.Content.Recipes;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Networking;
 using VoxelEngine.Saves;
+using VoxelEngine.Simulation.Chests;
+using VoxelEngine.Simulation.Logistics;
 
 namespace VoxelEngine.Simulation.Power;
 
@@ -17,8 +19,11 @@ namespace VoxelEngine.Simulation.Power;
 /// <see cref="MachineConfig.InputCap"/>, put in by right-click, <see cref="TryInsert"/>) and works one unit for its block's
 /// <see cref="PowerProfile.Seconds"/> at speed 1, throwing the recipe's result and byproducts out on top of itself; a
 /// mechanical bellows strokes the tuyere it stands against every <see cref="MachineConfig.BellowsStrokeSeconds"/> at speed
-/// 1. Everything here is the authoritative side's (singleplayer, the server): a client sees the drops and the spinning
-/// shafts. A machine whose block is gone drops what it held. Main thread only.
+/// 1. A crusher or a sawmill also moves items through the chests against it by its side roles (<see cref="Ports"/>,
+/// plans/TODO.md P-20): every <see cref="MachineConfig.PortSeconds"/> it pulls an input it has a recipe for from a chest
+/// on a pulling side, and what it makes goes into a chest on a pushing side, or out on top of it when none takes it.
+/// Everything here is the authoritative side's (singleplayer, the server): a client sees the drops, the chests and the
+/// spinning shafts. A machine whose block is gone drops what it held. Main thread only.
 /// </summary>
 public sealed class MachineManager
 {
@@ -35,6 +40,10 @@ public sealed class MachineManager
     private readonly Dictionary<(int X, int Y, int Z), MachineState> _machines = new();
     private readonly Dictionary<(int X, int Y, int Z), float> _strokeClocks = new();
     private readonly List<(int X, int Y, int Z)> _stale = new();
+    private float _portClock;
+
+    /// <summary>Each machine's side roles: which sides pull input from a chest and which push output into one.</summary>
+    public SideRoles Ports { get; } = new();
 
     /// <summary>What the machine at <paramref name="cell"/> holds, or null when it holds nothing.</summary>
     public MachineState? StateAt((int X, int Y, int Z) cell) => _machines.GetValueOrDefault(cell);
@@ -86,15 +95,20 @@ public sealed class MachineManager
     }
 
     /// <summary>
-    /// One authoritative frame: drops what a machine whose block is gone held, then works every machine of
-    /// <paramref name="power"/>'s turning networks. A finished unit throws its recipe out on top of the machine; a bellows
-    /// stroke calls <paramref name="pumpBellows"/> with its cell and <see cref="MachineConfig.BellowsStrokeFallBlocks"/>.
+    /// One authoritative frame: drops what a machine whose block is gone held, lets the crushers and sawmills pull from
+    /// the chests on their pulling sides every <see cref="MachineConfig.PortSeconds"/>, then works every machine of
+    /// <paramref name="power"/>'s turning networks. A finished unit goes into the chests on the machine's pushing sides,
+    /// and what none takes out on top of it; a bellows stroke calls <paramref name="pumpBellows"/> with its cell and
+    /// <see cref="MachineConfig.BellowsStrokeFallBlocks"/>.
     /// </summary>
-    public void Update(float deltaTime, ChunkManager chunks, PowerManager power, DropManager drops,
+    public void Update(float deltaTime, ChunkManager chunks, PowerManager power, DropManager drops, ChestManager chests,
         Func<(int X, int Y, int Z), float, bool> pumpBellows)
     {
         if (deltaTime <= 0f) return;
         SweepGone(chunks, drops);
+        _portClock -= deltaTime;
+        var pull = _portClock <= 0f;
+        if (pull) _portClock = MachineConfig.PortSeconds;
         foreach (var (cell, profile, speed) in power.Machines())
         {
             if (profile.Machine == MachineKind.Bellows)
@@ -102,15 +116,62 @@ public sealed class MachineManager
                 Stroke(cell, speed, deltaTime, pumpBellows);
                 continue;
             }
+            if (pull) PullInput(cell, profile.Machine, chunks, chests);
             if (speed <= 0f || !_machines.TryGetValue(cell, out var state) || state.Count <= 0) continue;
             state.Progress += deltaTime * speed;
             if (state.Progress < profile.Seconds) continue;
             state.Progress = 0f;
             state.Count--;
             if (RecipeFor(profile.Machine, state.InputId) is { } recipe)
-                drops.SpawnCrushed(recipe, new Vector3(cell.X, cell.Y + 1, cell.Z));
+                ThrowOut(cell, recipe, chunks, chests, drops);
             if (state.Count == 0) _machines.Remove(cell);
         }
+    }
+
+    // Takes one stack's worth (up to the room left) of an input the machine has a recipe for, and that matches what it
+    // already holds, from the first chest on a pulling side that has one
+    private void PullInput((int X, int Y, int Z) cell, MachineKind kind, ChunkManager chunks, ChestManager chests)
+    {
+        var state = _machines.GetValueOrDefault(cell);
+        var room = MachineConfig.InputCap - (state?.Count ?? 0);
+        if (room <= 0) return;
+        for (var face = 0; face < SideRoles.Faces.Length; face++)
+        {
+            if (!Ports.Pulls(cell, face) || ChestAt(cell, face, chunks, chests) is not { } chest) continue;
+            for (var slot = 0; slot < chest.SlotCount; slot++)
+            {
+                var stack = chest[slot];
+                if (stack.IsEmpty || stack.Instance != null || RecipeFor(kind, stack.Id) == null) continue;
+                if (state is { Count: > 0 } && state.InputId != stack.Id) continue;
+                var taken = TryInsert(cell, kind, stack.Id, Math.Min(stack.Count, room));
+                if (taken <= 0) continue;
+                chest.Set(slot, stack with { Count = stack.Count - taken });
+                return;
+            }
+        }
+    }
+
+    // One finished unit: the result and byproducts go into the chests on the pushing sides in turn, and what none of them
+    // takes falls out on top of the machine
+    private void ThrowOut((int X, int Y, int Z) cell, CrushRecipe recipe, ChunkManager chunks, ChestManager chests,
+        DropManager drops)
+    {
+        var top = new Vector3(cell.X, cell.Y + 1, cell.Z);
+        foreach (var (id, count) in recipe.Byproducts.Prepend((recipe.ResultId, recipe.ResultCount)))
+        {
+            var left = count;
+            for (var face = 0; face < SideRoles.Faces.Length && left > 0; face++)
+                if (Ports.Pushes(cell, face) && ChestAt(cell, face, chunks, chests) is { } chest)
+                    left -= ChestTransfer.Place(chest, id, left);
+            for (var i = 0; i < left; i++) drops.Spawn(id, top);
+        }
+    }
+
+    // The chest against side face of the cell, or null when that cell holds none
+    private static ChestState? ChestAt((int X, int Y, int Z) cell, int face, ChunkManager chunks, ChestManager chests)
+    {
+        var (dx, dy, dz) = SideRoles.Faces[face];
+        return chests.Open(chunks, cell.X + dx, cell.Y + dy, cell.Z + dz);
     }
 
     // A bellows strokes once its clock has run a stroke's length at its network's speed; a still one starts over
@@ -149,6 +210,9 @@ public sealed class MachineManager
         foreach (var cell in _strokeClocks.Keys.Where(c => chunks.ChunkAt(c.X, c.Y, c.Z) != null
                      && KindAt(chunks, c) != MachineKind.Bellows).ToList())
             _strokeClocks.Remove(cell);
+        foreach (var cell in Ports.Cells.Where(c => chunks.ChunkAt(c.X, c.Y, c.Z) != null
+                     && KindAt(chunks, c) == MachineKind.None).ToList())
+            Ports.Forget(cell);
     }
 
     /// <summary>Every machine holding something by content name, for <c>stations.json</c> (at most

@@ -7,6 +7,9 @@ public static class MachineConfig
     /// <summary>Most units of one input a crusher or a sawmill holds.</summary>
     public const int InputCap = 16;
 
+    /// <summary>Seconds between two pulls of a crusher or a sawmill from the chests on its pulling sides.</summary>
+    public const float PortSeconds = 0.5f;
+
     /// <summary>Seconds between two strokes of a mechanical bellows on a network turning at speed 1 (faster networks
     /// stroke sooner).</summary>
     public const float BellowsStrokeSeconds = 1.2f;

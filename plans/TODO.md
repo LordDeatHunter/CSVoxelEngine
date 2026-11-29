@@ -133,8 +133,9 @@ the other while still being faster together.
   The hand crank, the water wheel and shaft networks shipped (recipes-and-metalworks.md "Power networks"). Left: the
   windmill and steam as further sources, and a load model (a network's machines sharing its speed). **Milestone 3.**
 - [ ] **`P-20` · Logistics: belts / pipes / carts** — P2, L.
-  Move items and fluids between machines. Belts and pipes are new systems; carts touch moving
-  collision (`F-10`).
+  Move items and fluids between machines. Machines already pull from and push to the chests against them by per-side
+  roles (recipes-and-metalworks.md "Machine side roles"). Left: item pipes and the wrench that sets the roles, fluid
+  pipes, belts, and carts (moving collision, `F-10`).
 - [ ] **`P-21` · Machine chains & processing** — P2, L.
   The powered crusher, sawmill and mechanical bellows shipped (recipes-and-metalworks.md "Powered machines"). Left: a
   powered smeltery and an assembler, and multi-step chains whose byproducts feed the next machine.

@@ -1,0 +1,34 @@
+{
+  // Machines and chests (plans/TODO.md P-20): run with VOXEL_SCRIPT=visual-examples/machine-chests.json VOXEL_TIME=147
+  // from OpenGLTest/. Shots land in visual/machine-chests/. On the grass of machines.json (ground 13): a water wheel drives
+  // a crusher through two shafts, with a chest against the crusher's south side (a pushing side by default). The flier
+  // feeds the crusher silver ore by hand, waits while it works ("worked": nothing lies on top of the crusher), then opens
+  // the chest ("chest": the crushed silver is inside).
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [146.5, 15.6, 279.5], "yaw": -90, "pitch": -15 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "setblock", "pos": [146, 13, 272], "block": "water" },
+    { "op": "setblock", "pos": [146, 14, 272], "block": "water_wheel", "state": 2 },
+    { "op": "setblock", "pos": [147, 14, 272], "block": "shaft", "state": 2 },
+    { "op": "setblock", "pos": [148, 14, 272], "block": "shaft", "state": 2 },
+    { "op": "setblock", "pos": [149, 14, 272], "block": "crusher", "state": 2 },
+    { "op": "setblock", "pos": [149, 14, 273], "block": "wooden_chest" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "give", "block": "item/argentite_ore", "count": 4 },
+    { "op": "teleport", "pos": [151.3, 14.9, 272.5], "yaw": 180, "pitch": -8 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "place" },
+    { "op": "select", "slot": 8 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "teleport", "pos": [152.5, 16.2, 273.5], "yaw": 180, "pitch": -25 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "worked", "hideHud": true },
+    { "op": "teleport", "pos": [149.5, 14.9, 275.3], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "chest", "pos": [149, 14, 273] },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "chest" }
+  ]
+}
