@@ -23,7 +23,7 @@ public sealed class MachinePortTests
     private static readonly (int X, int Y, int Z) Above = (4, 3, 2);
     private static readonly (int X, int Y, int Z) Beside = (4, 2, 3);
     private const int UpFace = SideRoles.Up;
-    private const int SouthFace = 4;
+    private const int SouthFace = 1;
 
     private sealed class Rig
     {
@@ -32,6 +32,7 @@ public sealed class MachinePortTests
         public readonly MachineManager Machines = new();
         public readonly DropManager Drops = new();
         public readonly ChestManager Chests = new();
+        public readonly PipeManager Pipes = new();
 
         // Runs the crusher with its crank kept turning for up to the given seconds, or until done says so
         public void Run(float seconds, System.Func<bool>? done = null)
@@ -40,7 +41,7 @@ public sealed class MachinePortTests
             {
                 if (t % 1f < 0.1f) Power.Crank(Chunks, (2, 2, 2));
                 Power.Update(0.1f, Chunks, authoritative: true);
-                Machines.Update(0.1f, Chunks, Power, Drops, Chests, (_, _) => false);
+                Machines.Update(0.1f, Chunks, Power, Drops, Chests, Pipes, (_, _) => false);
             }
         }
 
@@ -100,7 +101,7 @@ public sealed class MachinePortTests
     [Fact]
     public void SideRolesDefaultLikeAHopperForgetACellSetBackAndSurviveASave()
     {
-        var roles = new SideRoles();
+        var roles = new SideRoles(SideRoles.MachineDefault);
         for (var face = 0; face < SideRoles.Faces.Length; face++)
         {
             Assert.Equal(face == UpFace, roles.Pulls(Crusher, face));
@@ -109,11 +110,11 @@ public sealed class MachinePortTests
 
         roles.Set(Crusher, SouthFace, SideRole.Both);
         Assert.True(roles.Pulls(Crusher, SouthFace) && roles.Pushes(Crusher, SouthFace));
-        var restored = new SideRoles();
+        var restored = new SideRoles(SideRoles.MachineDefault);
         Assert.Equal(0, restored.Restore(roles.Capture()));
         Assert.Equal(SideRole.Both, restored.RoleOf(Crusher, SouthFace));
 
-        roles.Set(Crusher, SouthFace, SideRoles.DefaultRole(SouthFace));
+        roles.Set(Crusher, SouthFace, roles.DefaultRole(SouthFace));
         Assert.Empty(roles.Cells);
     }
 }

@@ -136,6 +136,10 @@ public sealed record BlockType
     // read per neighbor by the pane emitter and the pane shape, beside PaneById
     internal static PaneProfile?[] PaneProfileById = new PaneProfile?[256];
 
+    // Each pipe's kind (its "pipe" JSON), None for every other block: read per neighbor by the pipe emitter, the pipe
+    // shape and the pipe networks
+    internal static PipeKind[] PipeKindById = new PipeKind[256];
+
     // Whether the binary greedy mesher may merge this block's faces: a plain full cube whose
     // six faces are the untransformed cube faces (see ModelBakeSteps.BakesGreedy). Anything
     // else goes through the per-quad scalar path.
@@ -426,6 +430,10 @@ public sealed record BlockType
     /// <c>pane</c> JSON, <see cref="PaneProfile.Default"/> when it wrote none); null for every
     /// other renderer.</summary>
     public PaneProfile? Pane { get; init; }
+
+    /// <summary>What a <see cref="BlockRenderer.Pipe"/> block carries (its <c>pipe</c> JSON); <see cref="PipeKind.None"/>
+    /// for every other renderer.</summary>
+    public PipeKind Pipe { get; init; }
 
     /// <summary>Block filling the non-anchor cells of this multiblock's volume, or
     /// 0 when the block is not a <see cref="BlockRenderer.Multiblock"/> anchor. Resolved after

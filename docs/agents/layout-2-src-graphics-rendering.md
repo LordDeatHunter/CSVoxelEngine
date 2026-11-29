@@ -28,6 +28,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       BlockEditor.cs           # World component: the removal edit paths (RemoveBlock, FellWood, tall blocks),
                                #   multiblock convert/revert, toppling-tree landing, the prediction report, LOD notify
       QuenchInteraction.cs     # a right-click on water with a hot forged part quenches it (recipes/quench)
+      SideConfigInteraction.cs # the wrench: opens a pipe's or machine's side configuration, Apply sets a role or cuts a side
       SmelteryInteractions.cs  # the smeltery's clicks (built by BlockInteractions): the empty hand's metal list claim, the
                                #   metal pick, a faucet's pour on and off into the mold under it
       BlockInteractions.cs     # World component: the campfire, quern, kiln and cast mold right-clicks, openables
@@ -676,6 +677,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         DamageVignetteRenderer.cs # full-screen damage vignette: one oversized triangle with
                                   #   a radial fragment gradient, drawn inside the UI pass
         EntityHealthbarRenderer.cs # five hearts floating above every live mob, always facing the camera
+        SideConfigRenderer.cs  # the wrench's side configuration panel: a row per side, LINKED/CUT, the four roles in EnderIO colors
         ForgeRenderer.cs       # a work station's recipe list: the station's name, the stacked input, a grid of recipe cards
                                #   (result icon, rarity name, input cost) with a hover look, CLOSE; geometry from ForgeLayout
         HudRenderer.cs         # crosshair, hearts, hotbar and its feedback, toasts, FPS and profiler, tooltip,

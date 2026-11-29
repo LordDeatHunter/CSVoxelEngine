@@ -91,6 +91,7 @@ internal static class BlockLoader
     {
         var renderer = BlockFieldRules.ParseRenderer(definition, path);
         var paneProfile = BlockFieldRules.ParsePane(definition, renderer, path);
+        var pipeKind = BlockFieldRules.ParsePipe(definition, renderer, path);
         BlockFieldRules.ValidateMultiblock(definition, renderer, path);
         var multiblockSize = BlockSchemaParser.ParseMultiblockSize(definition.Multiblock, path);
         BlockFieldRules.ValidateStatusFlags(definition, path);
@@ -146,6 +147,12 @@ internal static class BlockLoader
             hitboxes = paneProfile!.Boxes(0);
             collidesByHitbox = solid;
         }
+        // A pipe's likewise follow its arms (PipeShape); the registered set is the lone core
+        if (renderer == BlockRenderer.Pipe)
+        {
+            hitboxes = PipeShape.Boxes(0);
+            collidesByHitbox = solid;
+        }
         var bodySurface = BlockFieldRules.ParseBodySurface(definition, renderer, fluid, solid, ground.MovementSpeed,
             collidesByHitbox, stack.StackMax, path);
 
@@ -190,6 +197,7 @@ internal static class BlockLoader
             FlamePoints = flamePoints,
             Renderer = renderer,
             Pane = paneProfile,
+            Pipe = pipeKind,
             MultiblockSize = multiblockSize,
             MultiblockCellBoxes = BlockSchemaParser.ParseMultiblockBoxes(definition.Multiblock, multiblockSize, path),
             Kiln = BlockSchemaParser.ParseKiln(definition.Kiln, path, multiblockSize),
@@ -295,6 +303,7 @@ internal static class BlockLoader
         BlockType.TreeWoodById[id] = type.Renderer == BlockRenderer.TreeWood;
         BlockType.PaneById[id] = type.Renderer == BlockRenderer.Pane;
         BlockType.PaneProfileById[id] = type.Pane;
+        BlockType.PipeKindById[id] = type.Pipe;
         BlockType.FluidById[id] = type.Fluid;
         BlockType.FluidTickDivisorById[id] = type.FluidTickDivisor;
         BlockType.FluidRangeById[id] = type.FluidRange;

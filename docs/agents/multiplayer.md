@@ -313,7 +313,10 @@ cell), `Cast(slot)` (a held staff's spell slot as one byte; never edits a cell, 
 discovered waystone at that cell from the one the player last activated; never edits a cell, rate-limited) and
 `Forge(cell, recipe)` (a pick from a work station's recipe list, the recipe named by its result id; never edits a cell,
 rate-limited, answered with the inventory). `StumpHit(cell)` (a left-click blow on a tree stump holding a log: the server judges its own ray and wobbles the log; never edits a cell, rate-limited; the stump logs ride the station snapshot, after the lanterns). `SelectMetal(cell, material)` (a pick from a smeltery's
-metal list, protocol 77: the metal its faucets pour, 0 to clear; never edits a cell, rate-limited). Its
+metal list, protocol 77: the metal its faucets pour, 0 to clear; never edits a cell, rate-limited). `SideConfig(cell, side,
+role, connected)` (a change on the wrench's side configuration of a pipe or machine, protocol 115: the side in `Slot`, the
+role and an off bit in `Material`; a pipe's cut side is a cell edit, answered with the cells; the roles ride the end of the
+station snapshot; rate-limited). Its
 reader refuses an unknown kind or attack, a cast slot at or past `SpellConfig.StaffMaxSlots`, a
 non-finite or far-out eye, an aim that is not close to a unit vector and a normal component
 outside -1..1 as an `InvalidDataException`, renormalizes the aim and clamps the charge. An
@@ -508,6 +511,9 @@ empty. Then, by kind:
   station's cell, and the station's own hit gap run down (the tool's pace less `BloomeryConfig.HammerSlackSeconds`); the
   station manager counts the hit and, on the last, drops the result and byproduct (or keeps a result that waits for its
   collect item).
+- **SideConfig** — `IntentReplay.SideConfigFor` -> `SideConfigInteraction.Apply`: a wrench in hand and the cell within
+  reach of the intent's eye (the panel freezes the look, so the aim is not judged); the role goes into the pipe's or
+  machine's `SideRoles` (on the station snapshot), a pipe's connection is a state write through the edit hooks.
 - **SelectMetal** — `IntentReplay` -> `SmelteryInteractions.Select` -> `KilnManager.Select`: an empty hand, the
   player's own ray landing on the smeltery cell, and a metal molten in it; the pick rides the station broadcast. A
   faucet's pour on and off rides `Use` (`SmelteryInteractions.TryFaucet` in the right-click chain).

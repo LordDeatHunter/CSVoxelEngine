@@ -213,9 +213,22 @@ internal sealed class IntentReplay
             case NetIntentKind.SelectMetal:
                 return player.Inventory.HeldItem == null && AimsAt(player, intent, out _)
                     && _state.World.Interactions.Smeltery.Select(intent.Cell, intent.Material);
+            case NetIntentKind.SideConfig:
+                return SideConfigFor(player, intent);
             default:
                 return false;
         }
+    }
+
+    // A wrench change on a pipe or machine within reach of the player's eye (the panel freezes the look, so its aim is
+    // not judged)
+    private bool SideConfigFor(ServerPlayer player, in WorldIntent intent)
+    {
+        var center = intent.Cell + new Vector3(0.5f);
+        return SideConfigInteraction.IsWrench(player.Inventory.HeldItem)
+               && Vector3.Distance(intent.Eye, center) <= World.InteractionReach + 1f
+               && _state.World.Interactions.SideConfig.Apply((intent.X, intent.Y, intent.Z), intent.Slot, intent.SideRole,
+                   intent.SideConnected);
     }
 
     // A wind-up the others see only when the hand it names holds an item with a timed use (a bow's draw holds until its

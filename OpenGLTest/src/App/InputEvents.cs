@@ -123,6 +123,9 @@ internal sealed class InputEvents
             case MouseButton.Left when gameplay.Forge.IsOpen && inputManager.Mouse != null:
                 gameplay.Forge.HandleClick(inputManager.Mouse.Position);
                 break;
+            case MouseButton.Left when gameplay.SideConfig.IsOpen && inputManager.Mouse != null:
+                gameplay.SideConfig.HandleClick(inputManager.Mouse.Position);
+                break;
             case MouseButton.Left when gameplay.QuestBook.IsOpen && inputManager.Mouse != null:
                 gameplay.QuestBook.HandleRelease(inputManager.Mouse.Position, ActiveWorld!);
                 break;
@@ -216,7 +219,7 @@ internal sealed class InputEvents
         // ...and so does the waystone screen, whose list takes the wheel over its panel
         if (inputManager.Mouse != null && waystoneInput.HandleScroll(inputManager.Mouse.Position, wheel.Y)) return;
         // ...and the anvil's recipe list, so the wheel never steps the hammer out of the hand behind it
-        if (gameplay.Forge.IsOpen) return;
+        if (gameplay.Forge.IsOpen || gameplay.SideConfig.IsOpen) return;
         // ...and the quest book, where it zooms
         if (gameplay.QuestBook.IsOpen)
         {

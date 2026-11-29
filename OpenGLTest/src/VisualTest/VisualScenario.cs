@@ -398,6 +398,7 @@ public sealed class VisualScenario
             },
             "waystone" => ReadWaystone(element, index),
             "forge" => ReadForge(element, index),
+            "sideconfig" => ReadSideConfig(element, index),
             "chat" => ReadChat(element, index),
             "quests" => ReadQuests(element, index),
             "map" => ReadMap(element, index),
@@ -569,6 +570,30 @@ public sealed class VisualScenario
             _ => new VisualStep { Op = "forge", Action = action },
         };
     }
+
+    // sideconfig drives the wrench's side configuration like a player's clicks: "action" open (with "pos" [x, y, z], the
+    // pipe's or machine's cell: a wrench's right-click there), set (with "side" north, south, west, east, up or down,
+    // "role" pull, push, both or none, and "linked", default true) or close.
+    private static VisualStep ReadSideConfig(JsonElement element, int index)
+    {
+        var action = ReadChoice(element, index, "sideconfig", "action", ["open", "set", "close"]);
+        return action switch
+        {
+            "open" => new VisualStep { Op = "sideconfig", Action = action, Pos = ReadPos(element, index, "sideconfig") },
+            "set" => new VisualStep
+            {
+                Op = "sideconfig",
+                Action = action,
+                Row = 1 + Array.IndexOf(SideNames, ReadChoice(element, index, "sideconfig", "side", SideNames)),
+                Text = ReadChoice(element, index, "sideconfig", "role", ["pull", "push", "both", "none"]),
+                On = !element.TryGetProperty("linked", out var linked) || linked.GetBoolean(),
+            },
+            _ => new VisualStep { Op = "sideconfig", Action = action },
+        };
+    }
+
+    // The sides in SideRoles.Faces order, as a sideconfig step names them
+    private static readonly string[] SideNames = ["north", "south", "west", "east", "up", "down"];
 
     // "open" defaults to true, so a bare panel or spellbuilder step opens it.
     private static bool ReadOpen(JsonElement element) =>

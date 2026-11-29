@@ -435,8 +435,18 @@ public sealed class BlockDefinition
     public FlowDefinition? Flow { get; set; }
 
     /// <summary>"model" | "tree_wood" | "pebbles" | "branch_pile" | "snow_layers" |
-    /// "fluid" | "quern" | "multiblock" | "multiblock_part" | "pane".</summary>
+    /// "fluid" | "quern" | "multiblock" | "multiblock_part" | "pane" | "beam" | "pipe".</summary>
     public string? Renderer { get; set; }
+
+    /// <summary>What a <c>"pipe"</c> renderer block carries: <c>{"kind": "item" | "fluid"}</c>; required on (and only
+    /// legal with) that renderer (plans/TODO.md P-20).</summary>
+    public PipeDefinition? Pipe { get; set; }
+
+    /// <summary>The <c>pipe</c> object of a pipe block.</summary>
+    public sealed class PipeDefinition
+    {
+        public string? Kind { get; set; }
+    }
 
     /// <summary>The structure an anchor block stands for; required on (and only legal with) the
     /// <c>"multiblock"</c> renderer.</summary>

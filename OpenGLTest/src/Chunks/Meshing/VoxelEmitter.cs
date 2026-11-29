@@ -244,6 +244,14 @@ internal ref struct VoxelEmitter
             return;
         }
 
+        // A pipe is a core plus an arm toward each pipe of its kind and container it reaches (PipeEmitter)
+        if (type.Renderer == BlockRenderer.Pipe)
+        {
+            PipeEmitter.EmitPipe(Vertices, Indices, ref IndexOffset, padded, paddedState, pIdx, sunLight, blockLight,
+                x, y, z, type, basePos);
+            return;
+        }
+
         // A beam is a body along its axis plus a stub toward each beam that points at it (BeamEmitter)
         if (type.Renderer == BlockRenderer.Beam)
         {

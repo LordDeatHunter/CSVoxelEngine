@@ -120,8 +120,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       KilnManager.cs           # kiln block entities keyed by anchor: fuel, ignition, the crucible
                                #   slot and its melt loop, plus the multiblock integrity sweep
       Leatherwork/             # the tanning vat, namespace VoxelEngine.Simulation.Leatherwork (see "Leatherworking")
-      Logistics/               # item movement (P-20): SideRole (disabled, input, output, both) and SideRoles (a machine's six
-                               #   side roles with their hopper-like defaults, saved), see "Machine side roles"
+      Logistics/               # item movement (P-20): SideRole (disabled, input, output, both), SideRoles (six side roles per
+                               #   cell with a store's defaults, saved and on the station snapshot), PipeManager (the item
+                               #   pipe networks and their transfer, Deliver), see "Machine side roles", "Item pipes and the wrench"
         TanningRules.cs        # GL-free: a batch tans with water and a tannin unit per input, pauses without, and finishes
                                #   into the result while spending the tannin and the water
         TanningVatManager.cs   # vats keyed by cell: the right-click (water, bark, hides in; leather or an unstarted batch
@@ -284,6 +285,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   carrying a payload: a release in place is a click, elsewhere a drop), DropdownState (a drop-down list's
                                #   open flag, row geometry and click rule, drawn by DropdownRenderer); the kit the [E] panel,
                                #   craft card, spell builder and the gear and chest panels build on (plans/INVENTORY_UI.md)
+      SideConfig/              # the wrench's side configuration panel, GL-free: SideConfigView, SideConfigLayout (rows, toggles,
+                               #   role buttons, CLOSE, HitAt), SideConfigHitKind
       Forge/                   # a work station's recipe list or a smeltery's metal list, GL-free (ForgeRenderer draws it,
                                #   ForgeInput drives it)
         ForgeListKind.cs       # what the list lists: a station's recipes or a smeltery's molten metals

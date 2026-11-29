@@ -1,0 +1,15 @@
+{
+  // An item pipe (plans/TODO.md P-20): joins the item pipes beside it and reaches into the chests, crushers and sawmills
+  // against it (PipeShape). Each arm into a container is an end of its network with a side role the wrench sets: by
+  // default it delivers into the container; set to pull (or both) it takes items out of a chest (PipeManager). The
+  // wrench can also switch a side's connection off (the pipe's state byte). The tile is placeholder art
+  // (tools/generate-pipe-sprites.py).
+  "name": "Item Pipe",
+  "renderer": "pipe",
+  "pipe": { "kind": "item" },
+  "model": { "parent": "block/pipe_inventory", "textures": { "texture": "item_pipe" } },
+  "hardness": 4,
+  "sfx": "hit_rock",
+  "occludes": false,
+  "castsAO": false
+}

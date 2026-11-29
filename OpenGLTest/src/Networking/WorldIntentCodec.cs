@@ -66,6 +66,11 @@ public static class WorldIntentCodec
                 WriteCell(writer, intent);
                 writer.WriteMaterial(intent.Material);
                 break;
+            case NetIntentKind.SideConfig:
+                WriteCell(writer, intent);
+                writer.Write((byte)intent.Slot);
+                writer.Write(intent.Material);
+                break;
             case NetIntentKind.Dodge:
                 writer.Write((byte)intent.Dodge);
                 break;
@@ -91,7 +96,7 @@ public static class WorldIntentCodec
     {
         seq = reader.ReadInt();
         var kind = (NetIntentKind)reader.ReadByte();
-        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.Reap)
+        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.SideConfig)
             throw new InvalidDataException($"unknown world intent {(byte)kind}");
 
         var eye = reader.ReadVector3();
@@ -191,6 +196,15 @@ public static class WorldIntentCodec
             {
                 var (x, y, z) = ReadCell(reader);
                 return new WorldIntent(kind, eye, direction, x, y, z, HasCell: true, Material: reader.ReadMaterial());
+            }
+            case NetIntentKind.SideConfig:
+            {
+                var (x, y, z) = ReadCell(reader);
+                var face = reader.ReadByte();
+                var config = reader.ReadByte();
+                if (face >= 6 || (config & ~(WorldIntent.SideConfigOffBit | 3)) != 0)
+                    throw new InvalidDataException($"bad side configuration {face}/{config}");
+                return new WorldIntent(kind, eye, direction, x, y, z, HasCell: true, Slot: face, Material: config);
             }
             default:
                 throw new InvalidDataException($"unknown world intent {(byte)kind}");

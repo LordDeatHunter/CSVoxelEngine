@@ -5,6 +5,7 @@ using VoxelEngine.Content.Stations;
 using VoxelEngine.Interaction;
 using VoxelEngine.Magic;
 using VoxelEngine.Simulation.Chests;
+using VoxelEngine.Simulation.Logistics;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.VisualTest;
 
@@ -17,7 +18,8 @@ namespace VoxelEngine.App;
 /// Built by Program from its own components; main thread only.
 /// </summary>
 internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arcanaInput, WaystoneInput waystoneInput,
-    ForgeInput forgeInput, ChatInput chatInput, QuestBookInput questBook, MapInput map) : IScenarioUi
+    ForgeInput forgeInput, ChatInput chatInput, QuestBookInput questBook, MapInput map, SideConfigInput sideConfig)
+    : IScenarioUi
 {
     public void Map(string action, float factor, Vector2? point)
     {
@@ -225,6 +227,35 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
         }
         // The input's per-frame refresh (rows, footer, reach) runs in GameplayInput, which a scenario bypasses
         waystoneInput.Update(world);
+    }
+
+    public void SideConfig(string action, Vector3? cell, int face, string? role, bool linked)
+    {
+        var world = RequirePlaying("sideconfig");
+        switch (action)
+        {
+            case "open":
+                if (!SideConfigInteraction.IsWrench(world.Inventory.HeldItem))
+                    throw new InvalidOperationException("opening a side configuration needs a wrench in hand (give one first).");
+                sideConfig.Open(world, cell!.Value);
+                if (!sideConfig.IsOpen)
+                    throw new InvalidOperationException($"{cell} is no pipe, crusher or sawmill in reach.");
+                break;
+            case "set":
+                sideConfig.Set(world, face, role switch
+                {
+                    "pull" => SideRole.Input,
+                    "push" => SideRole.Output,
+                    "both" => SideRole.Both,
+                    _ => SideRole.Disabled,
+                }, linked);
+                break;
+            case "close":
+                sideConfig.Close();
+                break;
+        }
+        // The input's per-frame check (the wrench, the reach) runs in GameplayInput, which a scenario bypasses
+        sideConfig.Update(world);
     }
 
     public void Forge(string action, Vector3? cell, int card)

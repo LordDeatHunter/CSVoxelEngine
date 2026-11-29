@@ -181,6 +181,14 @@ internal sealed class RightClickAction
             return true;
         }
 
+        // A wrench on a pipe or a machine opens its side configuration before the machine takes the click
+        if (Interactions.SideConfig.TryOpen(maxDistance, player, out var sideCell))
+        {
+            LastSideConfigCell = sideCell;
+            outcome = RightClickOutcome.SideConfig;
+            return true;
+        }
+
         if (Interactions.TryCookOrCollect(maxDistance, player) || Interactions.TryTurnCrank(maxDistance, player)
                                                   || Interactions.TryMachineInteract(maxDistance, player)
                                                   || Interactions.TryQuernInteract(maxDistance, player)
@@ -283,6 +291,9 @@ internal sealed class RightClickAction
 
     /// <summary>The cell of the waystone the newest <see cref="RightClickOutcome.Waystone"/> claim named.</summary>
     internal System.Numerics.Vector3 LastWaystoneCell { get; private set; }
+
+    /// <summary>The cell of the pipe or machine the newest <see cref="RightClickOutcome.SideConfig"/> claim named.</summary>
+    internal System.Numerics.Vector3 LastSideConfigCell { get; private set; }
 
     /// <summary>The cell of the work station the newest <see cref="RightClickOutcome.Forge"/> claim named.</summary>
     internal System.Numerics.Vector3 LastForgeCell { get; private set; }

@@ -507,16 +507,41 @@ is saved (`StationSaveData.Machines`); nothing goes on the wire, since a client 
 All three are made at the workbench from steel gears or springs and a shaft. `MachineTests`, the crusher case in
 `GameServerTests`; `visual-examples/machines.json` (`VOXEL_TIME=147`).
 
-**Machine side roles** (`Simulation/Logistics/`, plans/TODO.md P-20): each of a machine's six sides (`SideRoles.Faces`:
-east, west, up, down, south, north) has a `SideRole` (`Disabled`, `Input`, `Output`, `Both`), kept per cell in
-`MachineManager.Ports`; a side nobody set keeps its hopper-like default (`SideRoles.DefaultRole`: the top an input, every
-other side an output), and only the sides set away from it are stored and saved (`StationSaveData.SideRoles`). Every
+**Machine side roles** (`Simulation/Logistics/`, plans/TODO.md P-20): each of a machine's six sides (`SideRoles.Faces`, the
+mesher's face order: north, south, west, east, up, down) has a `SideRole` (`Disabled`, `Input`, `Output`, `Both`), kept per
+cell in `MachineManager.Ports`; a side nobody set keeps its store's default (`SideRoles.MachineDefault`, hopper-like: the
+top an input, every other side an output), and only the sides set away from it are stored and saved
+(`StationSaveData.SideRoles`). Every
 `MachineConfig.PortSeconds` a crusher or a sawmill with room pulls from the chests against its pulling sides the first
 stack it has a recipe for (and that matches what it holds), up to its cap; each finished unit's result and byproducts go
 into the chests against its pushing sides (`ChestTransfer.Place`), and what none takes falls out on top as before. The
-chests are the server's, so a client with one open sees it fill through the chest versions (`ChestSessions`). Nothing sets
-a role yet but the save; the wrench (P-20b) will. `MachinePortTests`, the crusher case in `ChestServerTests`;
-`visual-examples/machine-chests.json` (`VOXEL_TIME=147`).
+chests are the server's, so a client with one open sees it fill through the chest versions (`ChestSessions`); a pushing
+side against an item pipe hands the output to the pipe (`PipeManager.Deliver`). The wrench sets the roles (below).
+`MachinePortTests`, the crusher case in `ChestServerTests`; `visual-examples/machine-chests.json` (`VOXEL_TIME=147`).
+
+**Item pipes and the wrench** (`Simulation/Logistics/PipeManager`, `World.Pipes`, tuning `PipeConfig`, plans/TODO.md P-20).
+A block with `renderer: "pipe"` and a `pipe` object (`{"kind": "item" | "fluid"}`, `PipeKind`, `BlockFieldRules.ParsePipe`,
+`BlockType.PipeKindById`) is a pipe: `PipeShape` (GL-free) gives it a 6 px core and an arm toward every pipe of its kind and
+every container it reaches into (an item pipe: a chest, a crusher, a sawmill), on the sides its state byte leaves on (bit
+`d` switches the connection toward `CubeFaces` direction `d` off, so two pipes join unless either cut the side between
+them); `PipeEmitter` meshes exactly those boxes and `BlockShape` hands them to the raycast and collision. Its model only
+gives the tile and the icon (`block/pipe_inventory`). Every `TransferSeconds` the authoritative side finds the item pipes
+(`PaletteSweep`, shared with the power sweep), and each network's ends (an arm into a container) move items by the pipe
+side's role (`PipeManager.Ports`, default `SideRoles.PipeDefault`: deliver): a pulling end takes up to `ItemsPerTransfer`
+of the first stack in its chest that another end takes, and hands them to the delivering ends in turn (a chest by
+`ChestTransfer.Place`, a crusher or sawmill by `MachineManager.TryInsert`); a machine's output rides in through `Deliver`.
+Items move at once, nothing travels inside a pipe. The `wrench` (`use.action: "configure_sides"`, `ItemUseAction.
+ConfigureSides`) right-clicked on a pipe, a crusher or a sawmill opens its side configuration (`SideConfigInteraction.
+TryOpen` claims the click first in the right-click chain, `RightClickOutcome.SideConfig`, `App/SideConfigInput`,
+`UI/SideConfig/`, `SideConfigRenderer`): one row per side, after EnderIO's conduit screen, with what stands against it, a
+pipe's LINKED/CUT toggle and EnderIO's PULL/PUSH/BOTH/NONE roles in its colors. Each click is one `SideConfigInteraction.
+Apply` (the role in the pipe's or machine's `SideRoles`, a pipe's connection as a state write through the edit hooks):
+singleplayer here, a connected client predicting it and sending a `NetIntentKind.SideConfig` intent (cell, side in `Slot`,
+role and an off bit in `Material`; the server judges the wrench in hand and the reach). The cut reaches every client as a
+cell change and both role stores ride the end of the station snapshot (`SideRoles.WriteNet`/`ReadNet`, protocol 115); the
+pipes' roles save as `StationSaveData.PipeRoles`. `item_pipe` (eight from three crushed iron and a glass) and the wrench
+(two crushed iron and a steel gear) are made at the workbench. `PipeTests`, the wrench case in `GameServerTests`;
+`visual-examples/pipes.json` (`VOXEL_TIME=147`, with the `sideconfig` scenario op).
 
 **Work stations** (`Simulation/WorkStations/WorkStationManager`, namespace `VoxelEngine.Simulation.WorkStations`) are
 one mechanic behind the anvil, the fleshing beam and the leather table: any plain model block with a `workstation` object

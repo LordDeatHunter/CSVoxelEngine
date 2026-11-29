@@ -96,6 +96,7 @@ internal static class BlockTables
         BlockType.PixelRimById = new bool[idCount];
         BlockType.PaneById = new bool[idCount];
         BlockType.PaneProfileById = new PaneProfile?[idCount];
+        BlockType.PipeKindById = new PipeKind[idCount];
         BlockType.GreedyById = new bool[idCount];
         BlockType.FluidById = new bool[idCount];
         BlockType.ReplaceableById = new bool[idCount];

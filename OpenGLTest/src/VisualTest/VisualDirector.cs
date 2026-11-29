@@ -390,6 +390,12 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "sideconfig":
+                RunUi("sideconfig", u => u.SideConfig(step.Action!, step.Pos, step.Row - 1, step.Text, step.On));
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} sideconfig {step.Action}");
+                Advance();
+                break;
+
             case "forge":
                 RunUi("forge", u => u.Forge(step.Action!, step.Pos, step.Row - 1));
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} forge {step.Action}");

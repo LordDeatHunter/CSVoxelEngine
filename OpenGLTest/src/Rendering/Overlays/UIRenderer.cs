@@ -153,6 +153,8 @@ public class UIRenderer : IDisposable
     internal CodexRenderer Codex { get; }
     internal WaystoneRenderer Waystone { get; }
     internal ForgeRenderer Forge { get; }
+    /// <summary>The wrench's side configuration panel.</summary>
+    internal SideConfigRenderer SideConfig { get; }
     internal QuestBookRenderer Quests { get; }
     internal TopStripRenderer TopStrip { get; }
     internal HudRenderer Hud { get; }
@@ -253,6 +255,7 @@ public class UIRenderer : IDisposable
         Codex = new CodexRenderer(this);
         Waystone = new WaystoneRenderer(gl, this);
         Forge = new ForgeRenderer(this);
+        SideConfig = new SideConfigRenderer(this);
         Quests = new QuestBookRenderer(gl, this);
         TopStrip = new TopStripRenderer(gl, this);
         Map = new MapRenderer(gl, this);

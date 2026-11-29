@@ -27,6 +27,10 @@ public enum RightClickOutcome
     /// <summary>A smithing hammer on an anvil holding a metal stack took it: a local player opens the anvil's recipe list
     /// (<see cref="RightClickAction.LastForgeCell"/>).</summary>
     Forge,
+
+    /// <summary>A wrench on a pipe, a crusher or a sawmill: the local player opens its side configuration
+    /// (<see cref="RightClickAction.LastSideConfigCell"/>).</summary>
+    SideConfig,
     /// <summary>An empty hand on a smeltery took it: a local player opens its metal list
     /// (<see cref="RightClickAction.LastMetalListCell"/>).</summary>
     MetalList,

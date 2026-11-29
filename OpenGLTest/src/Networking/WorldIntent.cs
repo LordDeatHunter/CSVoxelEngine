@@ -91,6 +91,13 @@ public enum NetIntentKind : byte
     /// <see cref="NetAttackKind.ScytheReap"/> attack, one harvest each) and the cell's reach; the cells
     /// it cuts reach every client as ordinary cell changes (protocol 110).</summary>
     Reap = 19,
+
+    /// <summary>A change on the wrench's side configuration of the pipe or machine at the cell the intent names: side
+    /// <see cref="WorldIntent.Slot"/> takes the role in the low bits of <see cref="WorldIntent.Material"/>
+    /// (<see cref="Simulation.Logistics.SideRole"/>), and a pipe's side connects unless bit 2 is set. The server judges the
+    /// wrench in hand and the reach; a pipe's connection reaches every client as a cell change, the roles on the station
+    /// snapshot (protocol 115).</summary>
+    SideConfig = 20,
 }
 
 /// <summary>Which left-click attack an <see cref="NetIntentKind.Attack"/> intent carries (see
@@ -139,6 +146,8 @@ public enum NetAttackKind : byte
 /// <item><see cref="NetIntentKind.UseCharge"/>: the hand (<see cref="Slot"/>, 1 the offhand).</item>
 /// <item><see cref="NetIntentKind.Shoot"/>: the draw's charge, 0..1, and the hand (<see cref="Slot"/>).</item>
 /// <item><see cref="NetIntentKind.Reap"/>: the cell the scythe's harvest is centered on.</item>
+/// <item><see cref="NetIntentKind.SideConfig"/>: the pipe's or machine's cell, the side (<see cref="Slot"/>) and the role
+/// and connection (<see cref="Material"/>).</item>
 /// </list>
 /// GL-free and content-free.
 /// </summary>
@@ -168,7 +177,8 @@ public readonly record struct WorldIntent(
 
     /// <summary>Whether the intent can change cells, so the server answers it with the cells'
     /// authoritative state.</summary>
-    public bool EditsCells => Kind is NetIntentKind.BreakComplete or NetIntentKind.Place or NetIntentKind.Use;
+    public bool EditsCells => Kind is NetIntentKind.BreakComplete or NetIntentKind.Place or NetIntentKind.Use
+        or NetIntentKind.SideConfig;
 
     /// <summary>Whether the client's prediction of the intent changes its inventory, so the server
     /// answers it with an inventory snapshot.</summary>
@@ -183,7 +193,7 @@ public readonly record struct WorldIntent(
         Kind is NetIntentKind.BreakComplete or NetIntentKind.Place or NetIntentKind.Use or NetIntentKind.Throw
             or NetIntentKind.Cast or NetIntentKind.Hammer or NetIntentKind.Waystone or NetIntentKind.Forge
             or NetIntentKind.StumpHit or NetIntentKind.SelectMetal or NetIntentKind.UseCharge or NetIntentKind.HeavyCharge
-            or NetIntentKind.Shoot;
+            or NetIntentKind.Shoot or NetIntentKind.SideConfig;
 
     public static WorldIntent BreakStart(Vector3 eye, Vector3 direction, Vector3 cell) =>
         new(NetIntentKind.BreakStart, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true);
@@ -241,6 +251,21 @@ public readonly record struct WorldIntent(
 
     public static WorldIntent Dodging(Vector3 eye, Vector3 direction, DodgeDirection dodge) =>
         new(NetIntentKind.Dodge, eye, direction, Dodge: dodge);
+
+    /// <summary>The bit of a <see cref="NetIntentKind.SideConfig"/> intent's <see cref="Material"/> that switches a pipe
+    /// side's connection off.</summary>
+    public const byte SideConfigOffBit = 4;
+
+    public static WorldIntent SideConfig(Vector3 eye, Vector3 direction, Vector3 cell, int face,
+        Simulation.Logistics.SideRole role, bool connected) =>
+        new(NetIntentKind.SideConfig, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true, Slot: face,
+            Material: (byte)((byte)role | (connected ? 0 : SideConfigOffBit)));
+
+    /// <summary>The role a <see cref="NetIntentKind.SideConfig"/> intent sets.</summary>
+    public Simulation.Logistics.SideRole SideRole => (Simulation.Logistics.SideRole)(Material & 3);
+
+    /// <summary>Whether a <see cref="NetIntentKind.SideConfig"/> intent leaves a pipe's side connected.</summary>
+    public bool SideConnected => (Material & SideConfigOffBit) == 0;
 
     public static WorldIntent SelectMetal(Vector3 eye, Vector3 direction, Vector3 cell, byte materialId) =>
         new(NetIntentKind.SelectMetal, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true,

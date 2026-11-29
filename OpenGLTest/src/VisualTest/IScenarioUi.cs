@@ -72,6 +72,14 @@ public interface IScenarioUi
     void Forge(string action, Vector3? cell, int card);
 
     /// <summary>
+    /// Drives the wrench's side configuration: <c>open</c> opens it on the pipe or machine at <paramref name="cell"/> (a
+    /// wrench in hand, as a right-click needs), <c>set</c> gives side <paramref name="face"/> (0-based,
+    /// <c>SideRoles.Faces</c> order) the role named <paramref name="role"/> (pull, push, both or none) and the connection
+    /// <paramref name="linked"/>, and <c>close</c> closes it.
+    /// </summary>
+    void SideConfig(string action, Vector3? cell, int face, string? role, bool linked);
+
+    /// <summary>
     /// Drives the chat input: <c>type</c> opens the chat if it is closed and types <paramref name="text"/>, <c>tab</c>
     /// and <c>backtab</c> press Tab and Shift+Tab (the command autocomplete), <c>send</c> presses Enter and
     /// <c>close</c> closes it.

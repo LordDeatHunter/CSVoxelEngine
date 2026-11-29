@@ -21,7 +21,8 @@ namespace VoxelEngine.Simulation.Power;
 /// mechanical bellows strokes the tuyere it stands against every <see cref="MachineConfig.BellowsStrokeSeconds"/> at speed
 /// 1. A crusher or a sawmill also moves items through the chests against it by its side roles (<see cref="Ports"/>,
 /// plans/TODO.md P-20): every <see cref="MachineConfig.PortSeconds"/> it pulls an input it has a recipe for from a chest
-/// on a pulling side, and what it makes goes into a chest on a pushing side, or out on top of it when none takes it.
+/// on a pulling side, and what it makes goes into a chest or an item pipe (<see cref="PipeManager.Deliver"/>) on a pushing
+/// side, or out on top of it when none takes it.
 /// Everything here is the authoritative side's (singleplayer, the server): a client sees the drops, the chests and the
 /// spinning shafts. A machine whose block is gone drops what it held. Main thread only.
 /// </summary>
@@ -43,7 +44,7 @@ public sealed class MachineManager
     private float _portClock;
 
     /// <summary>Each machine's side roles: which sides pull input from a chest and which push output into one.</summary>
-    public SideRoles Ports { get; } = new();
+    public SideRoles Ports { get; } = new(SideRoles.MachineDefault);
 
     /// <summary>What the machine at <paramref name="cell"/> holds, or null when it holds nothing.</summary>
     public MachineState? StateAt((int X, int Y, int Z) cell) => _machines.GetValueOrDefault(cell);
@@ -102,7 +103,7 @@ public sealed class MachineManager
     /// <see cref="MachineConfig.BellowsStrokeFallBlocks"/>.
     /// </summary>
     public void Update(float deltaTime, ChunkManager chunks, PowerManager power, DropManager drops, ChestManager chests,
-        Func<(int X, int Y, int Z), float, bool> pumpBellows)
+        PipeManager pipes, Func<(int X, int Y, int Z), float, bool> pumpBellows)
     {
         if (deltaTime <= 0f) return;
         SweepGone(chunks, drops);
@@ -123,7 +124,7 @@ public sealed class MachineManager
             state.Progress = 0f;
             state.Count--;
             if (RecipeFor(profile.Machine, state.InputId) is { } recipe)
-                ThrowOut(cell, recipe, chunks, chests, drops);
+                ThrowOut(cell, recipe, chunks, chests, pipes, drops);
             if (state.Count == 0) _machines.Remove(cell);
         }
     }
@@ -151,18 +152,26 @@ public sealed class MachineManager
         }
     }
 
-    // One finished unit: the result and byproducts go into the chests on the pushing sides in turn, and what none of them
-    // takes falls out on top of the machine
+    // One finished unit: the result and byproducts go into the chests and pipes on the pushing sides in turn, and what
+    // none of them takes falls out on top of the machine
     private void ThrowOut((int X, int Y, int Z) cell, CrushRecipe recipe, ChunkManager chunks, ChestManager chests,
-        DropManager drops)
+        PipeManager pipes, DropManager drops)
     {
         var top = new Vector3(cell.X, cell.Y + 1, cell.Z);
         foreach (var (id, count) in recipe.Byproducts.Prepend((recipe.ResultId, recipe.ResultCount)))
         {
             var left = count;
             for (var face = 0; face < SideRoles.Faces.Length && left > 0; face++)
-                if (Ports.Pushes(cell, face) && ChestAt(cell, face, chunks, chests) is { } chest)
+            {
+                if (!Ports.Pushes(cell, face)) continue;
+                if (ChestAt(cell, face, chunks, chests) is { } chest)
+                {
                     left -= ChestTransfer.Place(chest, id, left);
+                    continue;
+                }
+                var (dx, dy, dz) = SideRoles.Faces[face];
+                left -= pipes.Deliver((cell.X + dx, cell.Y + dy, cell.Z + dz), cell, id, left, chunks, chests, this);
+            }
             for (var i = 0; i < left; i++) drops.Spawn(id, top);
         }
     }

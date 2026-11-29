@@ -129,23 +129,11 @@ public sealed class PowerManager
     private void Sweep(ChunkManager chunks)
     {
         _cells.Clear();
-        var ids = PowerIds;
-        if (ids.Count > 0)
-            foreach (var chunk in chunks.Chunks.Values)
-            {
-                if (!chunk.IsBlockDataReady || !HoldsPower(chunk, ids)) continue;
-                int x0 = (int)chunk.Position.X * Chunk.Size, y0 = chunk.LowerBoundY, z0 = (int)chunk.Position.Z * Chunk.Size;
-                for (var x = 0; x < Chunk.Size; x++)
-                for (var y = 0; y < Chunk.Size; y++)
-                for (var z = 0; z < Chunk.Size; z++)
-                {
-                    var id = chunk.Storage.Get(Chunk.Idx(x, y, z));
-                    if (!ids.Contains(id)) continue;
-                    var cell = (x0 + x, y0 + y, z0 + z);
-                    if (!chunks.TryGetCell(cell.Item1, cell.Item2, cell.Item3, out _, out var state)) continue;
-                    _cells[cell] = new PowerCell(cell, id, BlockType.ById[id]!.Power!, PowerNetworks.AxisOf(state));
-                }
-            }
+        foreach (var (cell, id) in PaletteSweep.CellsHolding(chunks, PowerIds))
+        {
+            if (!chunks.TryGetCell(cell.X, cell.Y, cell.Z, out _, out var state)) continue;
+            _cells[cell] = new PowerCell(cell, id, BlockType.ById[id]!.Power!, PowerNetworks.AxisOf(state));
+        }
 
         var angles = _networks.ToDictionary(n => n.Key, n => n.Angle);
         _networks = PowerNetworks.Build(_cells);
@@ -157,13 +145,6 @@ public sealed class PowerManager
         }
         // A crank that is gone stops counting
         foreach (var cell in _crankLeft.Keys.Where(c => !_cells.ContainsKey(c)).ToList()) _crankLeft.Remove(cell);
-    }
-
-    private static bool HoldsPower(Chunk chunk, HashSet<ushort> ids)
-    {
-        foreach (var id in chunk.Storage.IdSpan)
-            if (ids.Contains(id)) return true;
-        return false;
     }
 
     private void RunDownCranks(float deltaTime)

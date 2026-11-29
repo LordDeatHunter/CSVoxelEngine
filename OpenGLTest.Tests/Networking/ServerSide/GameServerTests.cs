@@ -40,6 +40,8 @@ using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.Weather;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Trees;
+using VoxelEngine.Simulation.Logistics;
+using VoxelEngine.Content.Shapes;
 using Xunit;
 using VoxelEngine.WorldGen.Hell;
 
@@ -1038,6 +1040,56 @@ public sealed class GameServerTests : IDisposable
                && sw.Elapsed.TotalSeconds < 10)
             Tick(0.1);
         Assert.Contains(inbox.Entities!, e => e.Kind == NetEntityKind.Drop && e.ItemId == recipe.ResultId);
+    }
+
+    [Fact]
+    public void ARemotePlayersWrenchSetsAPipesRoleAndCutsASideForEveryClient()
+    {
+        using var fitter = Connect("Fitter");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(fitter.Server!.Value.Spawn);
+        SetCell(arena.Front, ContentRegistry.RequireBlock("item_pipe").Id);
+        var key = ((int)arena.Front.X, (int)arena.Front.Y, (int)arena.Front.Z);
+        const int west = 2, east = 3;
+
+        // Bare-handed the change is refused
+        Assert.False(AwaitResult(fitter, SendWorld(fitter,
+            WorldIntent.SideConfig(arena.Eye, arena.AimAtFront, arena.Front, east, SideRole.Input, connected: true))));
+        Assert.Equal(SideRole.Output, _world.Pipes.Ports.RoleOf(key, east));
+
+        GrantAsSurvival(fitter, ContentRegistry.RequireItem("wrench").Id, 1);
+        Assert.True(AwaitResult(fitter, SendWorld(fitter,
+            WorldIntent.SideConfig(arena.Eye, arena.AimAtFront, arena.Front, east, SideRole.Input, connected: true))));
+        Assert.True(AwaitResult(fitter, SendWorld(fitter,
+            WorldIntent.SideConfig(arena.Eye, arena.AimAtFront, arena.Front, west, SideRole.Output, connected: false))));
+        Assert.Equal(SideRole.Input, _world.Pipes.Ports.RoleOf(key, east));
+        Assert.True(_world.GetChunkManager().TryGetCell(key.Item1, key.Item2, key.Item3, out _, out var state));
+        Assert.True(PipeShape.IsOff(state, west));
+
+        // The watcher's mirror shows the role (station snapshot) and the cut side (a cell change)
+        var inbox = InboxOf(watcher);
+        bool Mirrored()
+        {
+            if (inbox.Stations is not { } stations) return false;
+            var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+            try
+            {
+                mirror.GetChunkManager().Headless = true;
+                using var reader = new PacketReader(stations);
+                Assert.Equal(NetMessage.StationState, reader.Message);
+                mirror.ClientMirror.ApplyNetworkStations(reader);
+                return mirror.Pipes.Ports.RoleOf(key, east) == SideRole.Input;
+            }
+            finally
+            {
+                mirror.SaveAndDispose();
+            }
+        }
+        bool Cut() => inbox.Broadcast.Any(c => (c.X, c.Y, c.Z) == key && PipeShape.IsOff(c.State, west));
+        var sw = Stopwatch.StartNew();
+        while (!(Mirrored() && Cut()) && sw.Elapsed.TotalSeconds < 10) Tick(0.1);
+        Assert.True(Mirrored(), "the watcher never got the pipe's role");
+        Assert.True(Cut(), "the watcher never saw the side cut");
     }
 
     // Ticks until the network keyed at the cell turns, or a few seconds have passed

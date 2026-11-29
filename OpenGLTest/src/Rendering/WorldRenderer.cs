@@ -23,6 +23,7 @@ using VoxelEngine.UI.Menus;
 using VoxelEngine.UI.Codex;
 using VoxelEngine.UI.SpellBuilder;
 using VoxelEngine.UI.Forge;
+using VoxelEngine.UI.SideConfig;
 using VoxelEngine.UI.Map;
 using VoxelEngine.UI.Waystone;
 
@@ -414,17 +415,18 @@ internal sealed class WorldRenderer
     /// Draws the HUD. <paramref name="showProfiler"/> adds the frame-timing table under the FPS
     /// counter (the same flag that turns the debug console logging on). <paramref name="builder"/> is the
     /// spell builder panel, <paramref name="codex"/> the codex screen, <paramref name="waystone"/> the waystone screen and
-    /// <paramref name="forge"/> the anvil's recipe list, each drawn over the HUD while open.
+    /// <paramref name="forge"/> the anvil's recipe list and <paramref name="sideConfig"/> the wrench's side configuration,
+    /// each drawn over the HUD while open.
     /// </summary>
     internal void RenderUI(RenderManager renderManager, InventoryView view, float time,
         int fps, bool showProfiler, bool showCoordinates = true, PauseMenuView? menu = null,
         SettingsMenuView? settings = null, SpellBuilderView? builder = null, WaystoneView? waystone = null,
-        ForgeView? forge = null, MapScreenView? mapScreen = null, CodexView? codex = null)
+        ForgeView? forge = null, MapScreenView? mapScreen = null, CodexView? codex = null, SideConfigView? sideConfig = null)
     {
         renderManager.UiPasses.RenderUI(_window!, Inventory, view, time, fps, showProfiler, Camera, showCoordinates, menu, settings,
             _health.Health, _health.Breath.Fraction, _health.Mana.Fraction, _health.DamageFlash, _hotbarName, _hotbarPops, LightingTime, Toast, _world.PickupFeed, LeftClick.Crosshair, LeftClick.LookAt,
             _staffSlot.Label(Inventory), _health.Effects.Mask, builder, _health.Max, _world.ChestPanel, waystone, BossSelection.Nearest(Mobs, Camera.Position), forge,
-            UpdateMap(mapScreen), codex);
+            UpdateMap(mapScreen), codex, sideConfig);
     }
 
     /// <summary>

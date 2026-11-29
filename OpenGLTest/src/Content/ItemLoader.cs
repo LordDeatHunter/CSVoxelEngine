@@ -43,8 +43,9 @@ internal static class ItemLoader
                 "restore_mana" => ItemUseAction.RestoreMana,
                 "summon" => ItemUseAction.Summon,
                 "mark_tower" => ItemUseAction.MarkTower,
+                "configure_sides" => ItemUseAction.ConfigureSides,
                 _ => throw new InvalidOperationException(
-                    $"Item '{path}' has unknown use.action '{use.Action}'; expected pickup_fluid, place_fluid, place_stack, place_ingot, ignite_campfire, heal, grow_tree, plant_tree, open_codex, restore_mana, summon or mark_tower."),
+                    $"Item '{path}' has unknown use.action '{use.Action}'; expected pickup_fluid, place_fluid, place_stack, place_ingot, ignite_campfire, heal, grow_tree, plant_tree, open_codex, restore_mana, summon, mark_tower or configure_sides."),
             };
             var restoresMana = ParseRestoresMana(definition, action, path);
             var heals = ParseHeals(definition, action, path);
@@ -778,6 +779,9 @@ internal static class ItemLoader
                     break;
                 case ItemUseAction.OpenCodex:
                     ValidateHeal(item, path, "open_codex");
+                    break;
+                case ItemUseAction.ConfigureSides:
+                    ValidateHeal(item, path, "configure_sides");
                     break;
                 case ItemUseAction.Summon:
                     ValidateSummon(item, path);

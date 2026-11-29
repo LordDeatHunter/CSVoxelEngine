@@ -27,6 +27,10 @@
   ends a shaft meets), no face covering a whole cell side, with the hitbox boxes equal to the model's parts.
 - [ ] **Sawdust** — `items/sawdust.png` is a generated placeholder (`tools/generate-sawdust-sprite.py`, four colors);
   delete the script once it is replaced.
+- [ ] **Pipes** — `blocks/item_pipe.png` and `blocks/fluid_pipe.png` are generated placeholders
+  (`tools/generate-pipe-sprites.py`, EnderIO conduit palettes): the pipe shows the tile's middle 12 px band (rows and columns
+  10..21) as a cross. `models/block/pipe_inventory.json` is a hand-written icon (the Blockbench MCP server was down).
+  Delete the script once hand-drawn tiles replace them.
 - [ ] **Steel gear and spring** — `items/steel_gear.png`, `hot_steel_gear.png`, `steel_spring.png` and
   `hot_steel_spring.png` are generated 32x32 five-color stand-ins (`tools/generate-steel-part-sprites.py`; delete it once
   they are replaced). Keep the hot pair in the glowing ramp the other hot steel parts use.

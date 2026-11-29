@@ -29,6 +29,8 @@ OpenGLTest/
       LocalCommandPlayer.cs    # singleplayer's ICommandPlayer: the camera, the world's inventory and LocalPlayer.Kill
       DevDiagnostics.cs        # the startup build line, the VOXEL_TIME read, the live debug flag (X, VOXEL_DEBUG), the X debug line
                                #   and the HUD's frame counter (CountFrame, ShownFps)
+      SideConfigInput.cs       # the wrench's side configuration input (built by GameplayInput): open on a wrench's right-click,
+                               #   role and LINKED/CUT clicks applied (and sent as a SideConfig intent when connected), closes
       ForgeInput.cs            # a work station's recipe list input, and a smeltery's metal list (OpenMetals, PickMetal), (built by GameplayInput): open on its tool's right-click on a
                                #   stacked station (anvil, leather table), cursor and look capture, card clicks pick, the close
                                #   rules; connected, predicts and sends the Forge intent
@@ -150,6 +152,7 @@ OpenGLTest/
         GreedyKey.cs           # the greedy pass's packed face key (id 0-15, AO 16-23, submerged 24, water surface 25-31): Pack, WithSurface and the decoders
         MeshScratch.cs         # per-thread scratch buffers of a mesh build: the greedy pass, the neighborhood, the columns, the face corners
         BeamEmitter.cs         # a timber beam cell from the padded snapshot: body along its axis + a stub to each beam pointing at it
+        PipeEmitter.cs         # a pipe cell from the padded snapshot: core + an arm per connection, no end caps
         PaneEmitter.cs         # a pane cell from the padded snapshot: post + arms, no face between
                                #   connected panes, caps culled against a same-shaped pane above/below
         StackEmitter.cs        # the stack-block emitters: pebble piles, branch piles, layered snow
@@ -259,6 +262,7 @@ OpenGLTest/
                                #   accents and plants, ice regions
       JungleGroveConfig.cs     # the jungle groves: cell and chance, cavern size and depth, pond, plants, vines, trees
       PowerConfig.cs           # the power networks: turns a second, a crank's spin, the sweep pace, the longest network
+      PipeConfig.cs            # the pipes: the transfer pace, items per transfer, the longest network
       MachineConfig.cs         # the powered machines: a machine's input cap, a mechanical bellows' stroke pace and press
       OutpostConfig.cs         # the abandoned outposts: cell and chance, hall size and cover, props, huts, gallery
                                #   length and frames, prop and rope drops
@@ -383,6 +387,7 @@ OpenGLTest/
         PaneProfile.cs         # one pane block's dimensions (its "pane" JSON): post and
                                #   arm widths, the rails an arm fills, interned; its boxes
         BeamShape.cs           # the beam renderer's shape: axis from the state byte, which neighbor beams get a stub, the boxes
+        PipeShape.cs           # the pipe renderer's shape: core and arms, which neighbors join, the state's cut sides, boxes
         PaneShape.cs           # the pane renderer's shape: which neighbors get an arm,
                                #   post/arm boxes, the cached hitboxes per arm mask
         SnowShape.cs           # state-aware hitbox shape of layered snow

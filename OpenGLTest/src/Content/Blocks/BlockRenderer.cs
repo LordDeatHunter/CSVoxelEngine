@@ -26,6 +26,8 @@ namespace VoxelEngine.Content.Blocks;
 /// its model only supplies the tiles and the icon.
 /// <see cref="Beam"/> is a timber beam: an 8 px square beam along the axis its state byte names, plus a stub toward
 /// every neighbor beam that points at it, so beams join in a T or a + (see <see cref="BeamShape"/>).
+/// <see cref="Pipe"/> is a pipe: a core plus an arm toward every pipe of its kind and every container it reaches into, on
+/// the sides its state byte leaves on (see <see cref="PipeShape"/>); its model only supplies the tile and the icon.
 /// </summary>
 public enum BlockRenderer
 {
@@ -41,4 +43,5 @@ public enum BlockRenderer
     MultiblockPart,
     Pane,
     Beam,
+    Pipe,
 }

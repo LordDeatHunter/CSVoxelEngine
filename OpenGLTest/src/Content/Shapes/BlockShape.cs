@@ -8,7 +8,8 @@ namespace VoxelEngine.Content.Shapes;
 /// The one resolver of a cell's boxes from the live world, shared by the raycast, the hover
 /// outline, the break overlay and shape collision, so all of them agree with what
 /// the mesher draws: tree wood follows its thickness and connections (<see cref="TreeWoodShape"/>),
-/// layered snow its stack depth (<see cref="SnowShape"/>), a pane its arms (<see cref="PaneShape"/>),
+/// layered snow its stack depth (<see cref="SnowShape"/>), a pane its arms (<see cref="PaneShape"/>), a pipe its arms
+/// (<see cref="PipeShape"/>),
 /// a shaped multiblock cell its piece of the structure (<see cref="MultiblockBoxes"/>),
 /// a facing block its facing (<see cref="BlockType.RotatedHitboxes"/>, plus the open bit of an
 /// openable block, <see cref="DoorState"/>), and everything else its
@@ -29,6 +30,7 @@ public static class BlockShape
             return SnowShape.GetBoxes(x, y, z, chunks.GetStateGlobal(x, y, z), type.StackMax);
         if (type.Renderer == BlockRenderer.Pane) return PaneShape.GetBoxesAt(chunks, x, y, z);
         if (type.Renderer == BlockRenderer.Beam) return BeamShape.GetBoxesAt(chunks, x, y, z);
+        if (type.Renderer == BlockRenderer.Pipe) return PipeShape.GetBoxesAt(chunks, x, y, z);
         if (type.Renderer is BlockRenderer.Multiblock or BlockRenderer.MultiblockPart)
             return MultiblockBoxes.At(type, chunks.GetStateGlobal(x, y, z)) ?? type.Hitboxes;
         if (type.RotatedHitboxes is { } rotated)

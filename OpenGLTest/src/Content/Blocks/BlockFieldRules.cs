@@ -48,9 +48,26 @@ internal static class BlockFieldRules
             "multiblock_part" => BlockRenderer.MultiblockPart,
             "pane" => BlockRenderer.Pane,
             "beam" => BlockRenderer.Beam,
+            "pipe" => BlockRenderer.Pipe,
             _ => throw new InvalidOperationException(
-                $"Block '{path}' has unknown renderer '{definition.Renderer}'; expected model, tree_wood, pebbles, branch_pile, ingot_pile, snow_layers, fluid, quern, multiblock, multiblock_part, pane or beam."),
+                $"Block '{path}' has unknown renderer '{definition.Renderer}'; expected model, tree_wood, pebbles, branch_pile, ingot_pile, snow_layers, fluid, quern, multiblock, multiblock_part, pane, beam or pipe."),
         };
+
+    /// <summary>The pipe kind of a <c>pipe</c> block (<see cref="PipeKind.None"/> for every other renderer), refusing a
+    /// pipe object anywhere else and a pipe without one.</summary>
+    internal static PipeKind ParsePipe(BlockDefinition definition, BlockRenderer renderer, string path)
+    {
+        if (renderer != BlockRenderer.Pipe)
+            return definition.Pipe == null ? PipeKind.None
+                : throw new InvalidOperationException($"Block '{path}' declares a pipe object without renderer \"pipe\".");
+        return definition.Pipe?.Kind switch
+        {
+            "item" => PipeKind.Item,
+            "fluid" => PipeKind.Fluid,
+            _ => throw new InvalidOperationException(
+                $"Block '{path}' has renderer \"pipe\" with pipe.kind '{definition.Pipe?.Kind}'; expected item or fluid."),
+        };
+    }
 
     /// <summary>The pane profile of a <c>pane</c> block (null for every other renderer), refusing a pane object anywhere else.</summary>
     internal static PaneProfile? ParsePane(BlockDefinition definition, BlockRenderer renderer, string path)

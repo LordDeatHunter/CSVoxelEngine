@@ -452,7 +452,7 @@ public static class NetFraming
     /// the held tool on at its pace (an axe's chop) for the whole break; an older client would show no mining at all.
     /// 114: the power networks' speeds (their key cell and a speed byte) at the end of the station snapshot; an older
     /// client would misread the snapshot.</summary>
-    public const int ProtocolVersion = 114;
+    public const int ProtocolVersion = 115;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

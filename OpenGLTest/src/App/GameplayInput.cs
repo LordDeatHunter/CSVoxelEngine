@@ -69,6 +69,7 @@ internal sealed class GameplayInput
         this.session = session;
         this.diagnostics = diagnostics;
         Forge = new ForgeInput(inputManager, renderManager, session);
+        SideConfig = new SideConfigInput(inputManager, renderManager, session);
         Group = new GroupInput(renderManager, session);
         QuestBook = new QuestBookInput(inputManager, renderManager, session, Group);
         Map = new MapInput(inputManager, renderManager, Group);
@@ -82,6 +83,9 @@ internal sealed class GameplayInput
     /// <summary>The anvil's recipe list, opened by a hammer's right-click on an anvil holding a metal stack.</summary>
     internal ForgeInput Forge { get; }
 
+    /// <summary>The wrench's side configuration, opened by a wrench's right-click on a pipe, a crusher or a sawmill.</summary>
+    internal SideConfigInput SideConfig { get; }
+
     /// <summary>The [P] quest book.</summary>
     internal QuestBookInput QuestBook { get; }
 
@@ -93,7 +97,7 @@ internal sealed class GameplayInput
     /// <summary>A panel owns the mouse: the [E] panel, the spell builder, the waystone screen, the anvil's recipe list,
     /// the quest book or the map screen is open.</summary>
     private bool PanelOpen => inventoryView.IsOpen || arcanaInput.IsOpen || waystoneInput.IsOpen || Forge.IsOpen
-                              || QuestBook.IsOpen || Map.IsOpen;
+                              || SideConfig.IsOpen || QuestBook.IsOpen || Map.IsOpen;
 
     /// <summary>Whether the world holds still this frame (singleplayer only: a server keeps ticking, so a connected
     /// client's body keeps falling, swimming and being hit behind any menu): the pause menu is up, or (with
@@ -161,6 +165,7 @@ internal sealed class GameplayInput
             arcanaInput.SetOpen(false);
             waystoneInput.Close();
             Forge.Close();
+            SideConfig.Close();
             QuestBook.Close();
             Map.Close();
             menuInput.SetPauseMenu(PauseMenuPage.Closed);
@@ -307,6 +312,8 @@ internal sealed class GameplayInput
                 waystoneInput.Back();
             else if (Forge.IsOpen)
                 Forge.Close();
+            else if (SideConfig.IsOpen)
+                SideConfig.Close();
             // An open group card closes before the screen under it
             else if (Group.IsOpen && (QuestBook.IsOpen || Map.IsOpen))
                 Group.View.Close();
@@ -361,6 +368,8 @@ internal sealed class GameplayInput
                 waystoneInput.Close();
             else if (Forge.IsOpen)
                 Forge.Close();
+            else if (SideConfig.IsOpen)
+                SideConfig.Close();
             else if (QuestBook.IsOpen)
                 QuestBook.Close();
             else if (Map.IsOpen)
@@ -455,6 +464,9 @@ internal sealed class GameplayInput
                 // A hammer on an anvil holding a metal stack opens its recipe list (the click itself changes nothing)
                 if (outcome == RightClickOutcome.Forge)
                     Forge.Open(w, w.RightClick.LastForgeCell);
+                // A wrench on a pipe or a machine opens its side configuration the same way
+                if (outcome == RightClickOutcome.SideConfig && rightPressed)
+                    SideConfig.Open(w, w.RightClick.LastSideConfigCell);
                 // An empty hand on a smeltery opens its metal list the same way
                 if (outcome == RightClickOutcome.MetalList && rightPressed)
                     Forge.OpenMetals(w, w.RightClick.LastMetalListCell);
@@ -496,8 +508,12 @@ internal sealed class GameplayInput
         waystoneInput.Update(w);
         // The pause menu takes the cursor over from the recipe list, which only steps aside
         if (pauseMenuView.IsOpen)
+        {
             Forge.Close(recapture: false);
+            SideConfig.Close(recapture: false);
+        }
         Forge.Update(w);
+        SideConfig.Update(w);
         panelInput.Chest.Update(w);
         if (!rightHeld && (PanelOpen || pauseMenuView.IsOpen || chatView.IsOpen || downed))
         {

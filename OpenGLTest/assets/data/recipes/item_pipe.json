@@ -1,0 +1,9 @@
+{
+  "result": "block/item_pipe",
+  "station": "block/workbench",
+  "count": 8,
+  "ingredients": [
+    { "item": "item/crushed_iron", "count": 3 },
+    { "item": "block/glass", "count": 1 }
+  ]
+}

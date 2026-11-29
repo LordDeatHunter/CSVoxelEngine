@@ -17,6 +17,7 @@ using VoxelEngine.UI.Menus;
 using VoxelEngine.UI.Codex;
 using VoxelEngine.UI.SpellBuilder;
 using VoxelEngine.UI.Forge;
+using VoxelEngine.UI.SideConfig;
 using VoxelEngine.UI.Map;
 using VoxelEngine.UI.Quests;
 using VoxelEngine.UI.Waystone;
@@ -57,12 +58,13 @@ internal sealed class UiPasses
         CrosshairState crosshair = default, LookLabelState? lookAt = null, string? staffSlot = null,
         byte effectMask = 0, SpellBuilderView? builder = null, int maxHealth = PlayerHealth.MaxHealth,
         ChestView? chest = null, WaystoneView? waystone = null, BossBarState? boss = null, ForgeView? forge = null,
-        MapFrame? map = null, CodexView? codex = null)
+        MapFrame? map = null, CodexView? codex = null, SideConfigView? sideConfig = null)
     {
         // Any panel (the [E] inventory, the spell builder, the waystone screen, the anvil's recipe list or the map
         // screen) hides the crosshair and the status row.
         var mapUp = map?.Screen.IsOpen == true;
-        var panelUp = view.IsOpen || builder?.IsOpen == true || waystone?.IsOpen == true || forge?.IsOpen == true || mapUp;
+        var panelUp = view.IsOpen || builder?.IsOpen == true || waystone?.IsOpen == true || forge?.IsOpen == true
+                      || sideConfig?.IsOpen == true || mapUp;
         var windowSize = new Vector2(window.Size.X, window.Size.Y);
         _owner.Ui.Begin(window.Size, window.FramebufferSize, UiCanvas.EffectiveScale(GameSettings.RequestedGuiScale, windowSize, UiCanvas.ReferenceSize));
 
@@ -208,6 +210,16 @@ internal sealed class UiPasses
             {
                 _owner.Ui.SetOverlay(new Vector2(0f, forge.Transition.SlideY), forge.Transition.Alpha);
                 _owner.Ui.Forge.Draw(forge, time, camera != null ? Compass.HeadingFromYaw(camera.Yaw) : 0f);
+                _owner.Ui.ClearOverlay();
+            }
+        }
+        if (sideConfig != null)
+        {
+            sideConfig.Transition.Step(sideConfig.IsOpen, time);
+            if (sideConfig.IsOpen)
+            {
+                _owner.Ui.SetOverlay(new Vector2(0f, sideConfig.Transition.SlideY), sideConfig.Transition.Alpha);
+                _owner.Ui.SideConfig.Draw(sideConfig);
                 _owner.Ui.ClearOverlay();
             }
         }

@@ -203,7 +203,8 @@ public static class Program
 
         try
         {
-            visualDirector = new VisualDirector(VisualScenario.Load(script.Trim()), world!, new ScenarioUi(panelInput, arcanaInput, waystoneInput, gameplay.Forge, chatInput, gameplay.QuestBook, gameplay.Map));
+            visualDirector = new VisualDirector(VisualScenario.Load(script.Trim()), world!, new ScenarioUi(panelInput, arcanaInput, waystoneInput, gameplay.Forge, chatInput, gameplay.QuestBook, gameplay.Map,
+                gameplay.SideConfig));
         }
         catch (Exception e)
         {
@@ -618,7 +619,7 @@ public static class Program
             world.Renderer.RenderUI(renderManager, inventoryView,
                 (float)windowManager.Window.Time, diagnostics.ShownFps, diagnostics.DebugEnabled,
                 showCoordinates: true, menu: pauseMenuView, settings: settingsMenuView, builder: spellBuilderView, waystone: waystoneView, forge: gameplay.Forge.View,
-                mapScreen: gameplay.Map.View, codex: codexView);
+                mapScreen: gameplay.Map.View, codex: codexView, sideConfig: gameplay.SideConfig.View);
         // The quest book covers the world and the HUD; its toast card rides the HUD's corner
         if (!hideHud)
             renderManager.UiPasses.RenderQuests(windowManager.Window, gameplay.QuestBook.View, world.LocalPlayer.Quests,

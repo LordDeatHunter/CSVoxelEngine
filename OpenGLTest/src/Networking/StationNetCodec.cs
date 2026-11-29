@@ -9,6 +9,7 @@ using VoxelEngine.Simulation.Crucibles;
 using VoxelEngine.Simulation.Stumps;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI.InventoryPanel;
+using VoxelEngine.Simulation.Logistics;
 using VoxelEngine.Simulation.Power;
 
 namespace VoxelEngine.Networking;
@@ -49,21 +50,25 @@ public static class StationNetCodec
     /// <summary>Writes every station manager in the protocol's one fixed order.</summary>
     public static void WriteWorld(PacketWriter writer, CampfireManager campfires, QuernManager querns, KilnManager kilns,
         CastingManager casting, SmithingStations smithing, TowerManager towers, ChestLids lids, LanternManager lanterns,
-        StumpManager stumps, StandingCrucibleManager crucibles, IngotPileManager ingots, PowerManager power)
+        StumpManager stumps, StandingCrucibleManager crucibles, IngotPileManager ingots, PowerManager power,
+        SideRoles machineRoles, SideRoles pipeRoles)
     {
         Write(writer, campfires, querns, kilns, casting);
         smithing.WriteNet(writer); towers.WriteNet(writer); lids.WriteNet(writer); lanterns.WriteNet(writer);
         stumps.WriteNet(writer); crucibles.WriteNet(writer); ingots.WriteNet(writer); power.WriteNet(writer);
+        machineRoles.WriteNet(writer); pipeRoles.WriteNet(writer);
     }
 
     /// <summary>Replaces every client station mirror in the same order as WriteWorld.</summary>
     public static void ReadWorld(PacketReader reader, CampfireManager campfires, QuernManager querns, KilnManager kilns,
         CastingManager casting, SmithingStations smithing, TowerManager towers, ChestLids lids, LanternManager lanterns,
-        StumpManager stumps, StandingCrucibleManager crucibles, IngotPileManager ingots, PowerManager power)
+        StumpManager stumps, StandingCrucibleManager crucibles, IngotPileManager ingots, PowerManager power,
+        SideRoles machineRoles, SideRoles pipeRoles)
     {
         Read(reader, campfires, querns, kilns, casting);
         smithing.ReadNet(reader); towers.ReadNet(reader); lids.ReadNet(reader); lanterns.ReadNet(reader);
         stumps.ReadNet(reader); crucibles.ReadNet(reader); ingots.ReadNet(reader); power.ReadNet(reader);
+        machineRoles.ReadNet(reader); pipeRoles.ReadNet(reader);
     }
 
     /// <summary>Reads an entry count, refusing one outside 0..<see cref="MaxEntries"/>.</summary>

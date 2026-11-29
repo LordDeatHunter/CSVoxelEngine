@@ -1,0 +1,8 @@
+{
+  // The wrench (plans/TODO.md P-20): a right-click on a pipe, a crusher or a sawmill opens its side configuration, where
+  // each side's connection (a pipe's) and role (pull, push, both or disabled) are set (SideConfigInteraction). The sprite
+  // is EnderIO's Yeta wrench (CC0, CREDITS.md).
+  "name": "Wrench",
+  "texture": "assets/textures/items/wrench.png",
+  "use": { "action": "configure_sides" }
+}

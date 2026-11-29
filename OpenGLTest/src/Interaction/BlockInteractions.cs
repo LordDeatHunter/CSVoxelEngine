@@ -57,7 +57,11 @@ internal sealed class BlockInteractions
         _leafDecay = leafDecay;
         Smeltery = new SmelteryInteractions(world, chunkManager, kilns, casting);
         Quench = new QuenchInteraction(world, chunkManager);
+        SideConfig = new SideConfigInteraction(world, chunkManager, WriteCellState);
     }
+
+    /// <summary>The wrench's side configuration of pipes and machines.</summary>
+    internal SideConfigInteraction SideConfig { get; }
 
     /// <summary>Quenching a hot forged part in water.</summary>
     internal QuenchInteraction Quench { get; }
@@ -653,11 +657,11 @@ internal sealed class BlockInteractions
         var target = DoorState.WithOpen(state, open);
         // Before the write, so the remesh it triggers already leaves a swinging door to the door pass
         _world.DoorSwings.Start((int)cell.X, (int)cell.Y, (int)cell.Z, id, target);
-        ToggleOpenCell(cell, target);
+        WriteCellState(cell, target);
         if (TallBlock.TryGetPartner(id, state, cell, out var partner, out var partnerId)
             && _chunkManager.TryGetCell((int)partner.X, (int)partner.Y, (int)partner.Z, out var held, out _)
             && held == partnerId)
-            ToggleOpenCell(partner, target);
+            WriteCellState(partner, target);
     }
 
     /// <summary>
@@ -742,9 +746,9 @@ internal sealed class BlockInteractions
         inventory.ConsumeSelected();
     }
 
-    /// <summary>Writes an openable cell's new <paramref name="state"/> and runs the hooks every
-    /// edit path runs: the fluid and leaf-decay schedules and the client's prediction report.</summary>
-    private void ToggleOpenCell(Vector3 cell, byte state)
+    /// <summary>Writes a cell's new <paramref name="state"/> (an openable's open bit, a pipe's connections) and runs the
+    /// hooks every edit path runs: the fluid and leaf-decay schedules and the client's prediction report.</summary>
+    private void WriteCellState(Vector3 cell, byte state)
     {
         var chunk = _chunkManager.ChunkAt((int)cell.X, (int)cell.Y, (int)cell.Z);
         if (chunk == null || !chunk.SetStateAt(cell, state, _chunkManager)) return;

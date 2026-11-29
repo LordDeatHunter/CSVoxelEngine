@@ -3,6 +3,7 @@ using System.Linq;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Chests;
+using VoxelEngine.Simulation.Logistics;
 using VoxelEngine.Simulation.Power;
 using Xunit;
 
@@ -56,7 +57,7 @@ public sealed class MachineTests
         for (var i = 0; i < 100; i++)
         {
             power.Update(0.1f, manager, authoritative: true);
-            machines.Update(0.1f, manager, power, drops, Chests, NoPump);
+            machines.Update(0.1f, manager, power, drops, Chests, new PipeManager(), NoPump);
         }
         Assert.Empty(drops.Drops);
         Assert.Equal(2, machines.StateAt(MachineCell)!.Count);
@@ -66,7 +67,7 @@ public sealed class MachineTests
         {
             if (i % 10 == 0) power.Crank(manager, (2, 2, 2));
             power.Update(0.1f, manager, authoritative: true);
-            machines.Update(0.1f, manager, power, drops, Chests, NoPump);
+            machines.Update(0.1f, manager, power, drops, Chests, new PipeManager(), NoPump);
         }
         var recipe = MachineManager.RecipeFor(kind, input)!;
         var ids = drops.Drops.Select(d => d.BlockId).ToList();
@@ -116,7 +117,7 @@ public sealed class MachineTests
         for (var i = 0; i < 50; i++)
         {
             power.Update(0.1f, manager, authoritative: true);
-            machines.Update(0.1f, manager, power, drops, Chests, Pump);
+            machines.Update(0.1f, manager, power, drops, Chests, new PipeManager(), Pump);
         }
         Assert.Empty(strokes);
 
@@ -124,7 +125,7 @@ public sealed class MachineTests
         for (var i = 0; i < 30; i++)
         {
             power.Update(0.1f, manager, authoritative: true);
-            machines.Update(0.1f, manager, power, drops, Chests, Pump);
+            machines.Update(0.1f, manager, power, drops, Chests, new PipeManager(), Pump);
         }
         Assert.NotEmpty(strokes);
         Assert.All(strokes, cell => Assert.Equal(MachineCell, cell));
@@ -141,7 +142,7 @@ public sealed class MachineTests
         machines.TryInsert(MachineCell, MachineKind.Crush, input, 3);
 
         chunk.SetBlockRaw(MachineCell.X, MachineCell.Y, MachineCell.Z, 0, 0);
-        machines.Update(0.1f, manager, power, drops, Chests, NoPump);
+        machines.Update(0.1f, manager, power, drops, Chests, new PipeManager(), NoPump);
         Assert.Equal(3, drops.Drops.Count(d => d.BlockId == input));
         Assert.Null(machines.StateAt(MachineCell));
     }

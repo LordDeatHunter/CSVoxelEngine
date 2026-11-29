@@ -1,0 +1,9 @@
+{
+  "result": "item/wrench",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/crushed_iron", "count": 2 },
+    { "item": "item/steel_gear", "count": 1 }
+  ]
+}
