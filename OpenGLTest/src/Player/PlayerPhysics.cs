@@ -194,8 +194,10 @@ internal sealed class PlayerPhysics
         var staminaFree = camera.IsCreative || camera.IsFlying;
         // A raised guard or a charging heavy blow walks slowly and never sprints
         var guarding = (camera.Guard?.IsRaised == true || camera.ChargingHeavy) && !camera.IsFlying;
+        // A drawn bow or slingshot, or a throw being wound up, walks slowly and never sprints too
+        var aimingCharge = camera.ThrowCharge.HasValue && !camera.IsFlying;
         var sprinting = camera.SprintHeld && (camera.IsFlying || keyboard.IsKeyPressed(Key.W))
-                        && (staminaFree || camera.Stamina?.CanSprint != false) && !guarding;
+                        && (staminaFree || camera.Stamina?.CanSprint != false) && !guarding && !aimingCharge;
         var moveSpeed = BaseSpeed * (sprinting ? (camera.IsFlying ? FlyBoostMultiplier : SprintMultiplier) : 1f);
         var direction = camera.IsOrbit ? camera.ViewDirection : camera.GetForwardVector();
         var right = Vector3.Normalize(Vector3.Cross(direction, Vector3.UnitY));
@@ -277,6 +279,7 @@ internal sealed class PlayerPhysics
         if (sneaking) moveSpeed = BaseSpeed * SneakSpeedFactor;
         if (guarding)
             moveSpeed *= camera.ChargingHeavy ? CombatConfig.HeavyChargeMoveFactor : CombatConfig.GuardMoveFactor;
+        if (aimingCharge) moveSpeed *= PlayerConfig.ChargeMoveFactor;
         // Pass-through blocks scale the walk instead of blocking it; flight is noclip.
         // A slowing status effect (frostburn) scales the same way; flight ignores both.
         camera.SetMovementFactor(BlockMoveFactor(camera, chunkManager));

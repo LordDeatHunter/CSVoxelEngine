@@ -115,6 +115,8 @@ public static class PlayerConfig
     // Right-click in the air charges a throwable, release throws it. Damage scales from half
     // at a tap to full at a full charge, and the launch speed scales the same way.
     public const float ThrowChargeSeconds = 0.9f;
+    // The walk speed factor while a throw is wound up or a bow or slingshot drawn (no sprint): aiming is slow going
+    public const float ChargeMoveFactor = 0.45f;
     public const float ThrowMinCharge = 0.5f;
     public const float ThrowSpeed = 40f;
     public const float ThrowLifetimeSeconds = 5f;
