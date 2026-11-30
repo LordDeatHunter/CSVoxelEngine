@@ -1,8 +1,8 @@
 using System;
-using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using Silk.NET.OpenGL;
+using VoxelEngine.Graphics;
 
 namespace VoxelEngine.VisualTest;
 
@@ -56,28 +56,9 @@ public static class VisualCapture
             Thread.Sleep(1);
     }
 
-    internal static unsafe void EncodeAndSave(byte[] pixels, int width, int height, string path)
+    internal static void EncodeAndSave(byte[] pixels, int width, int height, string path)
     {
-        // GL rows run bottom-first; PNG rows run top-first.
-        var rowBytes = width * 4;
-        var row = new byte[rowBytes];
-        for (var y = 0; y < height / 2; y++)
-        {
-            System.Buffer.BlockCopy(pixels, y * rowBytes, row, 0, rowBytes);
-            System.Buffer.BlockCopy(pixels, (height - 1 - y) * rowBytes, pixels, y * rowBytes, rowBytes);
-            System.Buffer.BlockCopy(row, 0, pixels, (height - 1 - y) * rowBytes, rowBytes);
-        }
-
-        var directory = Path.GetDirectoryName(path);
-        if (!string.IsNullOrEmpty(directory))
-            Directory.CreateDirectory(directory);
-
-        fixed (byte* data = pixels)
-        {
-            using var stream = File.OpenWrite(path);
-            new StbImageWriteSharp.ImageWriter().WritePng(data, width, height,
-                StbImageWriteSharp.ColorComponents.RedGreenBlueAlpha, stream);
-        }
+        PngFile.WriteBottomFirst(pixels, width, height, path);
         Log.WriteLine($"[visual] saved {path}");
     }
 }

@@ -23,7 +23,7 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
     ScenarioMenus menus)
     : IScenarioUi
 {
-    public void Menu(string page, bool sample) => menus.Show(page, sample);
+    public void Menu(string page, bool sample, string? backdrop) => menus.Show(page, sample, backdrop);
 
     public void Map(string action, float factor, Vector2? point)
     {

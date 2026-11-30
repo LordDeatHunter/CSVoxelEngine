@@ -194,6 +194,9 @@ public sealed class MainMenuView
     /// </summary>
     public string? Notice { get; set; }
 
+    /// <summary>The snapshot the menu draws behind its cards (<see cref="WorldBackdrop.Latest"/>); null draws the sky.</summary>
+    public string? BackdropPath { get; set; }
+
     /// <summary>True once PLAY and CREATE are refused for the rest of the process (seed locked).</summary>
     public bool WorldsLocked { get; set; }
 }

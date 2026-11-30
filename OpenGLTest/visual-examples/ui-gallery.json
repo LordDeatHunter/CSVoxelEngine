@@ -8,7 +8,13 @@
     { "op": "teleport", "pos": [-43.5, 12.5, 62.5], "yaw": -90, "pitch": -10 },
     { "op": "wait", "seconds": 2 },
 
-    { "op": "menu", "page": "main", "sample": true },
+    // Opening the pause menu takes the backdrop snapshot the menu pages then show; one shot shows the drawn sky
+    { "op": "menu", "page": "pause" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "menu", "page": "main", "sample": true, "backdrop": "sky" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "menu-main-sky" },
+    { "op": "menu", "page": "main", "backdrop": "snapshot" },
     { "op": "wait", "seconds": 0.3 },
     { "op": "screenshot", "name": "menu-main" },
     { "op": "hover", "pos": [960, 504] },

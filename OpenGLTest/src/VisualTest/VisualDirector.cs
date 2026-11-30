@@ -413,7 +413,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 break;
 
             case "menu":
-                RunUi("menu", u => u.Menu(step.Action!, step.On));
+                RunUi("menu", u => u.Menu(step.Action!, step.On, step.Mode));
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} menu {step.Action}");
                 Advance();
                 break;

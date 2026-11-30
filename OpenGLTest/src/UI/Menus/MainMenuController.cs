@@ -77,6 +77,11 @@ public sealed class MainMenuController(WorldStore store, ServerStore serverStore
 
     public void OpenMain()
     {
+        Guarded(() =>
+        {
+            if (store.TryList(out var worlds))
+                View.BackdropPath = WorldBackdrop.Latest(worlds, File.Exists);
+        });
         View.Page = MainMenuPage.Main;
         View.SelectedRow = -1;
         View.SelectedServerRow = -1;
@@ -663,6 +668,7 @@ public sealed class MainMenuController(WorldStore store, ServerStore serverStore
             }
 
             View.Worlds.AddRange(worlds);
+            View.BackdropPath = WorldBackdrop.Latest(worlds, File.Exists);
         }))
             View.WorldListFailed = true;
     }

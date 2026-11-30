@@ -63,8 +63,8 @@ public static class UiTheme
     public static readonly Rgba TextDim = Rgba.Gray(0.55f, 1f);
     public static readonly Rgba TextShadow = new(0, 0, 0, 180);
 
-    /// <summary>The opaque backdrop behind every menu and loading frame: nothing is rendered behind those.</summary>
-    public static readonly Rgba MenuBackdrop = Rgba.Gray(0.08f);
+    /// <summary>The flat backdrop the loading screen fades out over the first playing frames.</summary>
+    public static readonly Rgba MenuBackdropFill = Rgba.Gray(0.08f);
 
     /// <summary>
     /// The pixel-bevel looks (<see cref="Bevel"/>): dusky violet-gray panels, warm umber buttons that catch a gold rim

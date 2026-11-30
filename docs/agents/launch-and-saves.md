@@ -6,7 +6,11 @@ The main menu / loading / playing flow, the save folder layout, and the persiste
 explicit `AppScreen` of Menu / Loading / Playing / Saving; every page rule, key rule and store
 call lives in the GL-free, tested `MainMenuController`, drawn by `MenuRenderer.DrawMainMenu`
 through `UiPasses.RenderMenuFrame`, which writes framebuffer 0 directly with no HDR pass,
-lighting or GPU timer). START opens the worlds page, a scrollable list from `WorldStore.TryList()`
+lighting or GPU timer). Behind the menu's cards is a backdrop (`MenuBackdropRenderer`): the most recently played
+world's `backdrop.png` (`WorldBackdrop.Latest`, re-read whenever the main page or the worlds list opens), drifting
+slowly under a dim gradient, or a drawn dusk sky with blocky clouds and stepped hills when no world has one; the
+loading screen after a PLAY keeps it. A world's snapshot is taken each time its pause menu opens (`BackdropCapture`:
+the frame's world image before the UI pass, shrunk and blurred, written on a worker). START opens the worlds page, a scrollable list from `WorldStore.TryList()`
 (most recently played first) with PLAY / EDIT (rename) / DELETE (a confirm popup, DELETE /
 CANCEL) on every row, plus CREATE and BACK; an empty list says so, while the Worlds and Host pages
 report failed root listings with the saves-folder notice instead of presenting them as empty. The
@@ -51,7 +55,7 @@ is why a dev override can never reach a saved world; `VOXEL_TIME` alone does not
 Saves live in `%APPDATA%/CSVoxelEngine/saves/<slug>/` (`WorldStore.DefaultRoot`; the slug is
 fixed at creation and never follows a rename): `world.json` (name, seed, created and last-played
 timestamps, format version, optional `terrain` profile, and an optional `source` only the dedicated server reads — see "World
-sources"), `chunks/<cx>_<cy>_<cz>.bin` (one Deflate-compressed,
+sources"), `backdrop.png` (the menu backdrop, see "Launch flow"), `chunks/<cx>_<cy>_<cz>.bin` (one Deflate-compressed,
 block-name-paletted snapshot per **modified** chunk, `ChunkSaveCodec`; an untouched chunk is
 never written and simply regenerates), `lod-edits.bin` (`LodEditState`: column caps,
 felled-canopy markers, grown crowns, surface overrides), `wood-damage.bin` (`WoodDamageCodec`: permanent natural-trunk chop damage, singleplayer and a multiplayer server; rejected contents remain ignored and are archived by the save store before a later changed-state replacement when its archive move succeeds; unchanged damage does not trigger a write), `map.bin` (`MapSaveCodec`: the explored map's surface and sky tiles, singleplayer only), `player.json` (`PlayerSaveCodec`: position and look,

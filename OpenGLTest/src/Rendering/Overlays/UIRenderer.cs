@@ -952,6 +952,7 @@ public class UIRenderer : IDisposable
         _gl.DeleteVertexArray(_textVao);
         Hud.Dispose();
         Quests.Dispose();
+        Menu.Dispose();
         Map.Dispose();
         EntityIcons.Dispose();
         foreach (var icon in _itemIcons.Values)

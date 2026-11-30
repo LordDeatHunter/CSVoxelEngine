@@ -19,6 +19,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   assets/textures/blocks/*.png into one TEXTURE_2D_ARRAY at startup, and the
                                #   index-parallel material and emissive-mask arrays (BuildMaterial, BuildEmissive)
       TextureLoader.cs         # uploads textures for the shared Vertex layout
+      PngFile.cs               # writes GL read-back pixels (bottom-first) as a PNG: screenshots and the menu backdrop
       TileMaterials.cs         # the per-atlas-layer material table the world fragment shader indexes by fLayer:
                                #   metallic, roughness, normal strength and emissive strength
     Interaction/               # GL-free block interaction rules: raycast, mining, combat, placement, support,
@@ -701,6 +702,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         Menus/                 # the menu renderers (namespace VoxelEngine.Rendering.Overlays.Menus)
           LoadingScreenRenderer.cs # the loading/saving card (wrapped world name, spinner, caption, sunken bar) and the
                                    #   fade over the first playing frames (through the overlay alpha)
+          MenuBackdropRenderer.cs # the main menu's backdrop: the latest world snapshot drifting under a dim, or a drawn dusk
+                                  #   sky with blocky clouds and stepped hills; kept for the loading screen after it
           MenuRenderer.cs      # the pause menu, the death screen and every main-menu page in pixel-bevel frames, with
                                #   their hit-tests; names, details and notices in the body font
           SettingsPageRenderer.cs # the shared settings page: two columns of section cards, switches, sliders, option arrows

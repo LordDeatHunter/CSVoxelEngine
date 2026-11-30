@@ -54,6 +54,7 @@ public static class Program
     private static VisualDirector? visualDirector;
     // The scenario's menu op; null outside a scenario run
     private static ScenarioMenus? scenarioMenus;
+    private static readonly BackdropCapture backdropCapture = new();
     private static bool visualScriptFailed;
     private static ConnectTarget pendingConnect;
     private static HostTarget pendingHost;
@@ -601,6 +602,8 @@ public static class Program
         FrameProfiler.End(ProfileSection.Lighting);
 
         world.Renderer.Render(renderManager);
+        backdropCapture.Update(renderManager.gl, windowManager.Window.FramebufferSize, pauseMenuView.IsOpen,
+            currentWorld != null ? WorldBackdrop.PathFor(currentWorld) : scenarioMenus != null ? ScenarioMenus.SnapshotPath : null);
 
         FrameProfiler.Begin(ProfileSection.RenderShell);
         diagnostics.CountFrame(deltaTime);

@@ -45,6 +45,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   pending entity restore and the station restore (player.json, entities.json, stations.json, lod-edits.bin)
       WorldSeedParser.cs       # seed field -> seed: empty = random, integer verbatim, else FNV-1a hash
       WorldSources.cs          # the server's named world sources (generated, imported): Create(name, worldDir)
+      WorldBackdrop.cs         # a world's backdrop.png (its last view, the main menu's backdrop) and which world's the menu shows
       WorldStore.cs            # the saves root: list (most recent first), create, rename, delete, touch (TryTouchLastPlayed only warns);
                                #   writes `source` back only when set, so an unset one never appears
     Simulation/                # the main-thread simulations World owns: gravity, TNT, tree growth,
@@ -380,6 +381,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         SearchScope.cs         # what the [E] search lists: only items, or only recipes (the Craft tab searches recipes)
       Menus/                   # main, pause and settings menus, the loading screen, text fields
         LoadingScreen.cs       # LoadingScreenView (eased monotone progress, fade-out) + LoadingScreenLayout (spinner)
+        MenuBackdrop.cs        # GL-free backdrop motion: the snapshot's drifting cover, the drawn sky's clouds and hill steps
+        BackdropImage.cs       # GL-free shrink (box average) and box blur that turn a captured frame into the backdrop
         MainMenu.cs            # main-menu pages, hit kinds, fields, keys, actions (ConnectTarget, HostTarget) and MainMenuView
         MainMenuController.cs  # every main-menu page transition, key rule and WorldStore call, the HOST page's port check
                                #   (TryParsePort) and new-world-then-host (tested)

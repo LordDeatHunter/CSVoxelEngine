@@ -58,6 +58,8 @@ OpenGLTest/
                                #   type a search, hold the pointer and drive the waystone screen, the anvil's recipe list, the chat, the quest book and the map screen
                                #   through the real input components
       WorldAmbience.cs         # the surface ambience and rain bed, driven from the frame's lighting while a world plays, silenced on the menus
+      BackdropCapture.cs       # the menu backdrop snapshot: once per pause-menu opening, reads the world frame before the UI
+                               #   pass, shrinks and blurs it (BackdropImage) and writes the world's backdrop.png on a worker
       ScenarioMenus.cs         # a scenario's menu op: shows a main-menu page or the loading/saving screen in place of the world
                                #   (ShownScreen, read by Program's render), opens the pause menu, and can fill the menu with long sample entries
       ArcanaInput.cs           # the input of the two arcana screens, only one ever open: the spell builder (open from the

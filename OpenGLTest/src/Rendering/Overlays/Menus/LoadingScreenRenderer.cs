@@ -28,8 +28,8 @@ internal sealed class LoadingScreenRenderer
     /// <summary>
     /// The loading screen: a card with the world name, an animated spinner (a pure function of the window
     /// clock, so a hitch never stalls it), the caption and, for <see cref="LoadingScreenKind.Loading"/>,
-    /// a sunken progress bar with its gold fill and percentage. <paramref name="opaque"/> draws a fully opaque backdrop
-    /// (a loading or saving frame, with nothing behind it); otherwise the backdrop takes
+    /// a sunken progress bar with its gold fill and percentage. <paramref name="opaque"/> draws the menu's backdrop
+    /// (a loading or saving frame, with nothing behind it); otherwise a flat backdrop takes
     /// <see cref="LoadingScreenView.FadeAlpha"/>, which is the fade over the first playing frames.
     /// Every other element is multiplied by the fade alpha either way. Geometry comes from
     /// <see cref="LoadingScreenLayout"/>.
@@ -38,7 +38,10 @@ internal sealed class LoadingScreenRenderer
     {
         var fade = MathUtils.Clamp01(view.FadeAlpha);
         var screen = _ui.ScreenSize;
-        _ui.DrawRect(screen * 0.5f, screen, opaque ? MenuBackdrop : Faded(MenuBackdrop, fade));
+        if (opaque)
+            _ui.Menu.Backdrop.Draw((float)time);
+        else
+            _ui.DrawRect(screen * 0.5f, screen, Faded(MenuBackdropFill, fade));
         if (fade <= 0f) return;
 
         // The fade multiplies every draw below (the card, the bar, the text) through the overlay alpha

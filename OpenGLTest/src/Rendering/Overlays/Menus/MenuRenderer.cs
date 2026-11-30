@@ -1,3 +1,4 @@
+using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
 using VoxelEngine.Data;
@@ -18,7 +19,7 @@ namespace VoxelEngine.Rendering.Overlays.Menus;
 /// that can be any length (a world or server name, a notice) wraps or is cut with its full text left to the row it
 /// names. Render thread only.
 /// </summary>
-internal sealed class MenuRenderer
+internal sealed class MenuRenderer : IDisposable
 {
     private readonly GL _gl;
     private readonly UIRenderer _ui;
@@ -29,7 +30,13 @@ internal sealed class MenuRenderer
         _gl = gl;
         _ui = ui;
         _settings = new SettingsPageRenderer(ui);
+        Backdrop = new MenuBackdropRenderer(gl, ui);
     }
+
+    /// <summary>The snapshot or drawn sky behind the main menu, and behind the loading screen that follows it.</summary>
+    internal MenuBackdropRenderer Backdrop { get; }
+
+    public void Dispose() => Backdrop.Dispose();
 
     /// <summary>
     /// The ESC pause menu over the still-rendered game: a fullscreen dim standing in for a blur, then a card with the
@@ -98,7 +105,8 @@ internal sealed class MenuRenderer
         PauseMenuLayout.HitAt(_ui.ToCanvas(point), _ui.ScreenSize, view.Page);
 
     /// <summary>
-    /// The main menu the game boots to, over an opaque backdrop (no world is rendered behind a menu frame). Every
+    /// The main menu the game boots to, over its backdrop (<see cref="MenuBackdropRenderer"/>; no world is rendered
+    /// behind a menu frame). Every
     /// rectangle comes from <see cref="MainMenuLayout"/>, which <see cref="MainMenuHitAt"/> also reads, so drawing and
     /// hit-testing cannot drift apart. The settings page is the pause menu's, shared as is. <paramref name="time"/> is
     /// the window clock, for the text caret's blink.
@@ -106,7 +114,7 @@ internal sealed class MenuRenderer
     internal void DrawMainMenu(MainMenuView view, SettingsMenuView settings, float time)
     {
         var screen = _ui.ScreenSize;
-        _ui.DrawRect(screen * 0.5f, screen, MenuBackdrop);
+        Backdrop.Draw(view.BackdropPath, time);
 
         switch (view.Page)
         {

@@ -17,10 +17,15 @@ internal sealed class ScenarioMenus(MenuInput menuInput, MainMenuView menu, Load
     /// <see cref="AppScreen.Loading"/>), null while the world shows.</summary>
     internal AppScreen? ShownScreen { get; private set; }
 
-    internal void Show(string page, bool sample)
+    /// <summary>Where the run's pause menu keeps its backdrop snapshot: the scripted world has no save folder.</summary>
+    internal static string SnapshotPath { get; } = Path.Combine(Path.GetTempPath(), "voxel-scenario-backdrop.png");
+
+    internal void Show(string page, bool sample, string? backdrop)
     {
         if (sample)
             FillSample();
+        if (backdrop != null)
+            menu.BackdropPath = backdrop == "snapshot" && File.Exists(SnapshotPath) ? SnapshotPath : null;
         Close();
         switch (page)
         {

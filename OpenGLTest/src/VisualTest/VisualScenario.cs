@@ -412,6 +412,9 @@ public sealed class VisualScenario
                 Op = "menu",
                 Action = ReadChoice(element, index, "menu", "page", MenuPages),
                 On = element.TryGetProperty("sample", out var sample) && sample.ValueKind == JsonValueKind.True,
+                Mode = element.TryGetProperty("backdrop", out _)
+                    ? ReadChoice(element, index, "menu", "backdrop", ["snapshot", "sky"])
+                    : null,
             },
             "towerclear" => new VisualStep { Op = "towerclear", Floor = ReadInt(element, "floor") },
             "altar" => new VisualStep { Op = "altar", Pos = ReadPos(element, index, "altar") },
