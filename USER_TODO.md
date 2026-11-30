@@ -440,6 +440,12 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   six humanoid group names (wings and front legs are `ArmL`/`ArmR`), everything nested under `Torso`, the clips `idle`,
   `fly` (firefly, butterfly) or `walk` (beetle, frog), `hurt`, `death` and `spawn`, and the firefly's mask matching its
   skin's layout. Delete the generator once the art is hand-made.
+- [ ] **Shell critters** — `snail.bbmodel`, `crystal_snail.bbmodel` (groups `Torso` > `Head` > `ArmL`/`ArmR` the eye
+  stalks, `LegL`/`LegR` the two halves of the foot, `Shell`), `hermit_crab.bbmodel` and `skull_crab.bbmodel`
+  (`Head` the eyes, `ArmL`/`ArmR` the claws, `LegL`/`LegR` two legs a side, `Shell`), embedded 64x64 skins of 6-7
+  colors, and the mask `textures/entities_emissive/crystal_snail.png` (the shard). Built in Blockbench through its
+  MCP plugin from a throwaway session script. Keep the group names and the clips `idle`, `walk`, `hide` (a looping
+  pose: everything but the shell scaled and drawn in), `hurt`, `death` and `spawn`.
 - [ ] **Beetle kin and the ember fly** — `scarab.bbmodel`, `cinder_beetle.bbmodel`, `dung_beetle.bbmodel`,
   `ladybug.bbmodel` (the beetle's eight groups; the dung beetle's body faces +Z behind a `Ball` group that its `walk`
   clip spins) and `ember_fly.bbmodel` (the firefly's rig with its `Lantern` group), embedded 64x64 skins of 4-7

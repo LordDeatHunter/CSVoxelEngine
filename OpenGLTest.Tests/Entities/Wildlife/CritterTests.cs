@@ -13,10 +13,10 @@ using Xunit;
 namespace VoxelEngine.Tests.Entities.Wildlife;
 
 /// <summary>
-/// The critters' rules: one hit point, never noticing anybody, never a champion, keeping their hours when they spawn
+/// The critters' rules: one hit point, harmless, never a champion, keeping their hours when they spawn
 /// and fading out when the hours end, each on the wire as its own kind, a budget of their own beside the animals',
-/// each realm's species only in their own biomes, the light that draws a moth, and the step that squashes the
-/// tiny ones.
+/// each realm's species only in their own biomes, the light that draws a moth, the step that squashes the tiny
+/// ones, and the shell a shelled one withdraws into.
 /// </summary>
 public sealed class CritterTests
 {
@@ -34,19 +34,26 @@ public sealed class CritterTests
         manager.Spawn(WildlifeSpecies.NameOf(kind), center, spawnIn: false)!;
 
     [Fact]
-    public void EveryCritterHasOneHitPointAndNeverNoticesAnybody()
+    public void EveryCritterHasOneHitPointAndHarmsNobody()
     {
+        var chunks = MobTestWorld.Floor(ContentRegistry.RequireBlock("stone").Id);
         var manager = NewManager();
         var player = new StubTarget(StubTarget.EyeAt(new Vector3(8.5f, 1f, 8.5f)));
         foreach (var kind in Critters)
         {
-            Assert.True(WildlifeSpecies.IsCritter(kind));
             var critter = SpawnAt(manager, kind, new Vector3(8.5f, 1.5f, 8.5f));
-            Assert.False(critter.Heeds([player]), $"{kind} noticed a player standing on it");
-            Assert.True(critter.Ignores(player));
+            Assert.False(critter.TryTakeStrike(), $"{kind} strikes");
             critter.TakeDamage(1);
             Assert.True(critter.IsDead, $"{kind} lived through one point of damage");
         }
+
+        // A player stands right among a fresh lot for a while: whatever each makes of it, nobody is hurt
+        foreach (var kind in Critters)
+            SpawnAt(manager, kind, new Vector3(8.5f, 1.5f, 8.5f));
+        var drops = new DropManager();
+        for (var t = 0f; t < 1f; t += Dt)
+            manager.Update(Dt, chunks, drops, [player]);
+        Assert.Equal(0, player.DamageTaken);
 
         Assert.False(WildlifeSpecies.IsCritter(WildlifeKind.Deer));
         Assert.Contains(WildlifeKind.Firefly, Critters);
@@ -252,6 +259,58 @@ public sealed class CritterTests
         manager.Update(Dt, chunks, drops, targets);
         Assert.True(beetle.IsDead || beetle.IsDying, "a walking player's step left the beetle alive");
         Assert.Empty(drops.Drops);
+    }
+
+    [Theory]
+    [InlineData(WildlifeKind.Snail)]
+    [InlineData(WildlifeKind.HermitCrab)]
+    public void AShellCritterWithdrawsWhileSomebodyIsNearAndComesOutOnceTheyLeave(WildlifeKind kind)
+    {
+        var chunks = MobTestWorld.Floor(ContentRegistry.RequireBlock("stone").Id);
+        var manager = NewManager();
+        var drops = new DropManager();
+        var shelled = (ShellCritter)SpawnAt(manager, kind, new Vector3(8.5f, 1.2f, 8.5f));
+        var far = StubTarget.EyeAt(new Vector3(1.5f, 1f, 1.5f));
+        var near = StubTarget.EyeAt(new Vector3(8.5f, 1f, 8.5f + WildlifeConfig.ShellWithdrawRangeBlocks * 0.5f));
+        var player = new StubTarget(far);
+        var targets = new List<IMobTarget> { player };
+        void Run(float seconds)
+        {
+            for (var t = 0f; t < seconds; t += Dt) manager.Update(Dt, chunks, drops, targets);
+        }
+
+        Run(0.5f);
+        Assert.False(shelled.IsWithdrawn, "it hid from somebody far away");
+
+        // A player in creative flight comes near: no threat, it stays out
+        player.Eye = near;
+        player.IsFlying = true;
+        Run(0.3f);
+        Assert.False(shelled.IsWithdrawn, "it hid from a player no hit of its could matter to");
+
+        // On foot it hides and holds its ground for as long as they stay
+        player.IsFlying = false;
+        Run(0.3f);
+        Assert.True(shelled.IsWithdrawn);
+        var where = shelled.Position;
+        Run(WildlifeConfig.ShellHideSeconds * 2f);
+        Assert.True(shelled.IsWithdrawn, "it came out with the player still beside it");
+        Assert.Equal(where.X, shelled.Position.X, 2);
+        Assert.Equal(where.Z, shelled.Position.Z, 2);
+
+        // A client's mirror hides and comes out by the posture byte alone
+        var mirror = (ShellCritter)WildlifeSpecies.Create(shelled.Type, shelled.Position, spawnIn: false)!;
+        mirror.MirrorNetPosture(shelled.NetPosture);
+        Assert.True(mirror.IsWithdrawn);
+
+        // They leave: it stays in a little longer, then comes out
+        player.Eye = far;
+        Run(WildlifeConfig.ShellHideSeconds * 0.5f);
+        Assert.True(shelled.IsWithdrawn, "it came out the moment the player turned away");
+        Run(WildlifeConfig.ShellHideSeconds);
+        Assert.False(shelled.IsWithdrawn);
+        mirror.MirrorNetPosture(shelled.NetPosture);
+        Assert.False(mirror.IsWithdrawn);
     }
 
     [Fact]

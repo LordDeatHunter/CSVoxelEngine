@@ -40,6 +40,10 @@ public enum WildlifeKind : byte
     DungBeetle = 29,
     Ladybug = 30,
     EmberFly = 31,
+    Snail = 32,
+    CrystalSnail = 33,
+    HermitCrab = 34,
+    SkullCrab = 35,
 }
 
 /// <summary>
@@ -107,7 +111,16 @@ public static class WildlifeSpecies
         BeetleKin(Beetle.LadybugName, WildlifeKind.Ladybug, CritterHours.Day),
         Glowfly(Firefly.EmberName, WildlifeKind.EmberFly, CritterHours.Any,
             WildlifeConfig.EmberFlyGroupMin, WildlifeConfig.EmberFlyGroupMax),
+        Shelled(ShellCritter.SnailName, WildlifeKind.Snail),
+        Shelled(ShellCritter.CrystalSnailName, WildlifeKind.CrystalSnail),
+        Shelled(ShellCritter.HermitCrabName, WildlifeKind.HermitCrab),
+        Shelled(ShellCritter.SkullCrabName, WildlifeKind.SkullCrab),
     ];
+
+    private static WildlifeSpeciesInfo Shelled(string name, WildlifeKind kind) =>
+        new(name, (t, p, s) => new ShellCritter(t, p, kind, s), ShellCritter.ValidateContent,
+            ShellCritter.HeightOf(kind), ShellCritter.HalfExtentOf(kind), Critter: true,
+            GroupMin: WildlifeConfig.ShellGroupMin, GroupMax: WildlifeConfig.ShellGroupMax);
 
     private static WildlifeSpeciesInfo Fish(string name, WildlifeKind kind) =>
         new(name, (t, p, s) => new Fish(t, p, kind, s), Wildlife.Fish.ValidateContent,
@@ -174,7 +187,7 @@ public static class WildlifeSpecies
     public static bool Swims(WildlifeKind kind) => Of(kind).Swims;
 
     /// <summary>Whether <paramref name="kind"/> is a critter (<see cref="FlyingCritter"/>, <see cref="Critter"/>): one
-    /// hit point, never noticing anybody, never a champion, spawned in a group.</summary>
+    /// hit point, harmless, never a champion, spawned in a group.</summary>
     public static bool IsCritter(WildlifeKind kind) => Of(kind).Critter;
 
     /// <summary>Whether a step squashes <paramref name="kind"/>: a critter of the ground no taller than

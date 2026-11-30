@@ -702,6 +702,26 @@ public static class WildlifeConfig
     public const float FrogWalkSpeed = 1.3f;
     public const float FrogJumpSpeed = 6f;
 
+    // --- Shell critters (ShellCritter: the snail, the crystal snail, the hermit crab, the skull crab) ---
+    // Each strolls until somebody a hit could hurt is within ShellWithdrawRangeBlocks, then holds its hide pose
+    // until ShellHideSeconds after the last moment anybody was that near. The snails keep to damp ground (the
+    // waterside, the whole jungle) and the crystal caves, the hermit crab to the beaches, the skull crab to hell's
+    // ashlands.
+    public const float ShellWithdrawRangeBlocks = 3f;
+    public const float ShellHideSeconds = 2.5f;
+    public const float SnailSpawnWeight = 2f;
+    public const float CrystalSnailSpawnWeight = 4f;
+    public const float HermitCrabSpawnWeight = 4f;
+    public const float SkullCrabSpawnWeight = 3f;
+    public const int ShellGroupMin = 1;
+    public const int ShellGroupMax = 3;
+    public const float SnailHeight = 0.14f;
+    public const float SnailHalfExtent = 0.09f;
+    public const float SnailWalkSpeed = 0.14f;
+    public const float HermitCrabHeight = 0.16f;
+    public const float HermitCrabHalfExtent = 0.11f;
+    public const float HermitCrabWalkSpeed = 0.8f;
+
     // --- Moths (Moth: the moth, the ember moth, the frost moth, the ash moth) ---
     // One rig and body. The moth flies the surface nights and the ember moth the Charred ones, the frost moth the
     // frozen caves and the ash moth hell's ashlands, at any hour. All but the ash moth are drawn to light.

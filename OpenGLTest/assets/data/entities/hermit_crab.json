@@ -1,0 +1,11 @@
+{
+  "name": "Hermit Crab",
+  // The little crab of the beaches that lives in a whelk's shell (ShellCritter, WildlifeConfig).
+  // A critter of one hit point that withdraws into its shell when somebody comes near.
+  // Its model is authored four times too big
+  "attitude": "neutral",
+  "hp": 1,
+  "scale": 0.25,
+  "blood": { "color": [200, 85, 58] },
+  "model": "assets/models/entity/hermit_crab.bbmodel"
+}

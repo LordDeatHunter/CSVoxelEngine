@@ -1,0 +1,11 @@
+{
+  "name": "Snail",
+  // The slow snail of the damp ground: the waterside and the whole jungle (ShellCritter, WildlifeConfig).
+  // A critter of one hit point that withdraws into its shell when somebody comes near.
+  // Its model is authored four times too big
+  "attitude": "neutral",
+  "hp": 1,
+  "scale": 0.25,
+  "blood": { "color": [170, 190, 120] },
+  "model": "assets/models/entity/snail.bbmodel"
+}

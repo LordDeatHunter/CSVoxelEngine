@@ -6,8 +6,9 @@ using VoxelEngine.Chunks;
 namespace VoxelEngine.Entities.Wildlife;
 
 /// <summary>
-/// A small critter of the ground (a beetle, a frog): one hit point (its entity file), never noticing anybody, so it
-/// only ever wanders about. It keeps its species' <see cref="Hours"/> (<see cref="WildlifeSpecies.HoursOf"/>). Its
+/// A small critter of the ground (a beetle, a frog): one hit point (its entity file) and harmless. By default it
+/// never notices anybody, so it only ever wanders about; a species with a habit of its own (a shell to withdraw
+/// into) overrides what it heeds and decides. It keeps its species' <see cref="Hours"/> (<see cref="WildlifeSpecies.HoursOf"/>). Its
 /// model needs only the humanoid groups and the idle and walk clips. Main thread only.
 /// </summary>
 public abstract class Critter(EntityType type, Vector3 position, float walkSpeed, bool spawnIn)

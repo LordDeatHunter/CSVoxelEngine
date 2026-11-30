@@ -634,7 +634,7 @@ take a new species from it instead of naming it; adding one means a class (or a 
 
 The small life of the wild (`FlyingCritter`, `Critter`; `Firefly`, `Butterfly`, `Beetle`, `Frog`, `Moth`; tuning `WildlifeConfig`
 `Critter*`/`Firefly*`/`Butterfly*`/`Beetle*`/`Frog*`/`Moth*`): wildlife species like any other (`WildlifeSpecies`, `NetEntityKind`
-36-39 and 41-49, protocols 108, 119 and 120), with three rules of their own. They have **one hit point** and are **always passive**: `Heeds` is
+36-39 and 41-53, protocols 108 and 119-121), with three rules of their own. They have **one hit point** and are **harmless**: by default `Heeds` is
 false and `Ignores` true for everybody, so they only wander (a flyer between wander points low over the ground at its
 `FlightTuning`, a walker on the ground), and a natural spawn never rolls them a champion (`WildlifeSpecies.IsCritter`).
 They keep **their hours** (`WildlifeSpecies.HoursOf`, `CritterHours`, `CritterHoursRule.Admits` against the night factor):
@@ -677,6 +677,15 @@ the cinder beetle, never a frog or a flyer; `MobTargets.StepsOn`, `WildlifeManag
 player moving at `CritterSquashMinSpeed` or faster, or coming down that fast, over its center. Sneaking, flying or
 standing still spares it. It runs on the authoritative side, so a client sees the death like any other.
 `CritterTests`; `visual-examples/beetle-kin.json`.
+
+**Shell critters** (`ShellCritter`, one class over four species; Blockbench models, `USER_TODO.md`): the **snail**
+of the damp ground (the waterside of forest, taiga and steppe, the whole jungle), the **crystal snail** of the
+Crystal caves (its shell a glowing shard), the **hermit crab** of the beaches (a `Beach` rule like the crab's) and
+the **skull crab** of hell's Ashlands. The first critters with a habit: one **heeds** whoever a hit could hurt
+within `ShellWithdrawRangeBlocks` (never a creative or flying player), stops and holds the looping `hide` pose (set
+as its gait, so no action clip is involved), and comes out `ShellHideSeconds` after the last frame anybody was that
+near. Withdrawn is bit 0 of its `Posture`, so a client's mirror hides with it. The shell protects it from nothing: one
+hit point, and the snails and crabs are small enough to squash. `CritterTests`; `visual-examples/shell-critters.json`.
 
 **Moths** (`Moth`, one class over four species on one rig, like `Fish`; `moth.json`, `ember_moth.json`,
 `frost_moth.json`, `ash_moth.json`; built in Blockbench by the session script recorded in `USER_TODO.md`). The

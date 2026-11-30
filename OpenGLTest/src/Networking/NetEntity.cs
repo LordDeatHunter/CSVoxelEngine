@@ -58,6 +58,10 @@ public enum NetEntityKind : byte
     DungBeetle = 47,
     Ladybug = 48,
     EmberFly = 49,
+    Snail = 50,
+    CrystalSnail = 51,
+    HermitCrab = 52,
+    SkullCrab = 53,
 
     // The crawlers sit clear of the animals' run, which grows with every new species
     Spider = 64,

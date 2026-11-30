@@ -1,0 +1,31 @@
+// The shell critters (Snail, CrystalSnail, HermitCrab, SkullCrab): run with
+// VOXEL_SCRIPT=visual-examples/shell-critters.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
+// visual/shell-critters/. The camera hovers low over goblins.json's forest clearing at noon with the four spawned in
+// a row on the ground in front of it (snail, crystal snail, hermit crab, skull crab, left to right). "out" is the row
+// with the camera flying (a flying player is no threat: they stay out, eye stalks and claws showing); "withdrawn" is
+// the same row a moment after the player stopped flying and landed beside it: all four hold their hide pose.
+{
+  "steps": [
+    { "op": "teleport", "pos": [-43.5, 13.5, 60.5], "yaw": -90, "pitch": -8 },
+    { "op": "fly" },
+    { "op": "wait", "seconds": 10 },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "chat", "action": "type", "text": "/time noon" },
+    { "op": "chat", "action": "send" },
+    { "op": "teleport", "pos": [-43.5, 11.5, 59.9], "yaw": -90, "pitch": -38 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "spawn", "entity": "snail", "pos": [-44.4, 58.7] },
+    { "op": "spawn", "entity": "crystal_snail", "pos": [-43.8, 58.7] },
+    { "op": "spawn", "entity": "hermit_crab", "pos": [-43.2, 58.7] },
+    { "op": "spawn", "entity": "skull_crab", "pos": [-42.6, 58.7] },
+    { "op": "wait", "seconds": 1.0 },
+    { "op": "screenshot", "name": "out", "hideHud": true },
+    { "op": "creative" },
+    { "op": "fly", "on": false },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "look", "yaw": -90, "pitch": -50 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "withdrawn", "hideHud": true }
+  ]
+}

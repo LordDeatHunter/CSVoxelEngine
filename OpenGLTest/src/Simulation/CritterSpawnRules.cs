@@ -31,6 +31,7 @@ public static class CritterSpawnRules
     [
         new(WildlifeKind.FrostMoth, WildlifeConfig.FrostMothSpawnWeight, [CaveBiome.FrozenEcho]),
         new(WildlifeKind.Scarab, WildlifeConfig.ScarabCaveSpawnWeight, [CaveBiome.DesertEcho]),
+        new(WildlifeKind.CrystalSnail, WildlifeConfig.CrystalSnailSpawnWeight, [CaveBiome.Crystal]),
         new(WildlifeKind.CinderBeetle, WildlifeConfig.CinderBeetleCaveSpawnWeight, [CaveBiome.MagmaDeep]),
     ];
 
@@ -39,6 +40,7 @@ public static class CritterSpawnRules
     [
         new(WildlifeKind.AshMoth, WildlifeConfig.AshMothSpawnWeight, [HellBiome.Ashlands]),
         new(WildlifeKind.EmberFly, WildlifeConfig.EmberFlySpawnWeight, [HellBiome.MagmaCaverns]),
+        new(WildlifeKind.SkullCrab, WildlifeConfig.SkullCrabSpawnWeight, [HellBiome.Ashlands]),
     ];
 
     /// <summary>

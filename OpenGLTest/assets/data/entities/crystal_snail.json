@@ -1,0 +1,12 @@
+{
+  "name": "Crystal Snail",
+  // The snail of the crystal caves, its shell a glowing shard (ShellCritter, WildlifeConfig).
+  // A critter of one hit point that withdraws into its shell when somebody comes near.
+  // Its model is authored four times too big
+  "attitude": "neutral",
+  "hp": 1,
+  "scale": 0.25,
+  "emissive": 1.6,
+  "blood": { "color": [197, 243, 248] },
+  "model": "assets/models/entity/crystal_snail.bbmodel"
+}

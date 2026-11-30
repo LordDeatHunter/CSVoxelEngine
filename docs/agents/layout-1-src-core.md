@@ -668,7 +668,7 @@ OpenGLTest/
                                #   SkyJellyfish (the sky islands' giant: glides down, pulses itself back up, carries whoever stands on its bell),
                                #   the critters (one hit point, never noticing anybody): FlyingCritter and Critter (their flying and walking
                                #   bases), Firefly (the glowing flies: firefly night swarms and hell's ember fly), Butterfly (day flutterer), Beetle (the beetles: beetle, scarab, cinder beetle, dung beetle, ladybug), Frog
-                               #   (waterside hopper), Moth (four species on one rig: moth, ember moth, frost moth, ash moth), LightLure (the
+                               #   (waterside hopper), ShellCritter (snail, crystal snail, hermit crab, skull crab: withdraw into the shell while somebody is near), Moth (four species on one rig: moth, ember moth, frost moth, ash moth), LightLure (the
                                #   reusable light-drawn flight: the nearest glow in sight, circled), CritterHours (any / day / night, and the night-factor rule)
         SkyMob.cs              # abstract sky mob (a RealmMob): the zone tier it spawned in and its tier-scaled pool
         Galeraptor.cs          # the diving flyer: FlightTuning, the hover over its target, the dive clip's impact event
