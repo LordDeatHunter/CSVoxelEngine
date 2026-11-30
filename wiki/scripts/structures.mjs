@@ -33,7 +33,9 @@ export function structureFrom(id, d) {
     if (k.fuels) notes.push(['Burns', `tag:${k.fuels}`])
     notes.push(['Holds', k.vesselMl ? `${k.vesselMl} ml of metal (no crucible)` : 'one crucible'])
     if (k.carburize) notes.push(['Carburizes', `${k.carburize.cap ?? 8} blooms at a time`])
+    if (k.boiler) notes.push(['Steam', 'drives a steam engine against it while lit and watered'])
   }
+  if (d.power?.kind === 'machine') notes.push(['Power draw', `${d.power.draw}`], ['Works', `${d.power.machine} recipes`])
   if (d.bloomery) {
     notes.push(['Ore capacity', `${d.bloomery.oreCap ?? 4} units`], ['Fuel capacity', `${d.bloomery.fuelCap ?? 4} units`])
     if (d.bloomery.fuels) notes.push(['Burns', `tag:${d.bloomery.fuels}`])

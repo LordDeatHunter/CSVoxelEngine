@@ -17,7 +17,7 @@ title: "Bloomery"
 
 ## How to build
 
-Craft the bricks, stack them into a 2×2×2 cube and right-click a front face with a bare hand. The opening ends up facing you.
+Stack 8 [Bloomery Bricks](/game/blocks/bloomery_bricks) into a 2×2×2 cube and right-click a front face with a bare hand. The front ends up facing you.
 
 ## Smelting
 

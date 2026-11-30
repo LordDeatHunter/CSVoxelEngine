@@ -56,6 +56,9 @@ Ore chunks are ground in a [quern](/game/blocks/quern) before they melt or smelt
    matching bronze piece takes.
 5. **Steel**: blooms packed with coke in the alloy furnace, with a bellows at its tuyere, become steel blooms; the anvil
    forges them into hot parts, and right-clicking water with a hot part hardens it.
+6. **Machines** ([machines](/game/machines)): from bronze on, cranks, water wheels, windmills and steam turn crushers,
+   ore washers, sawmills and trip hammers, and pipes feed them and the stations above. Each machine's gear ties it to a
+   metal: wooden gears need a bronze handsaw, then bronze gears, forged iron and steel.
 
 | Alloy | Parts |
 |---|---|

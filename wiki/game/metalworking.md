@@ -23,6 +23,10 @@ from:
 - a raw cast mold, pressed from mudballs, hardens into its fired form;
 - a [raw casting basin](/game/blocks/casting_basin_raw) hardens into a [casting basin](/game/blocks/casting_basin).
 
+*Quest: Stone Oven.* Eight cobblestone make a [stone furnace](/game/blocks/stone_furnace), a one-cell kiln with no room
+for a crucible. Its bake chamber fires sixteen mudballs at a time into mud bricks, and sand straight into
+[glass](/game/blocks/glass).
+
 ## 2. Ore and the quern
 
 *Quests: Getting a Grip, Raw Ore, Grind Stone, Crushed Hopes*
@@ -54,7 +58,8 @@ The molds are the [ingot](/game/blocks/fired_mold_ingot), [pickaxe](/game/blocks
 two vines is a tool. Every cast melts back into exactly the metal it took.
 
 **Glass** (*quest: Clear as Glass*): sand melts in the crucible too. Pour it into a casting basin instead of a mold and it
-cools into a block of [glass](/game/blocks/glass).
+cools into a block of [glass](/game/blocks/glass). A kiln or stone furnace with no crucible in it bakes sand straight
+into glass.
 
 **Lead** (*quest: Heavy Metal*): [galena](/game/blocks/galena_ore) lies deeper and needs a copper pickaxe. It is
 kiln-cast like copper, and the lead pickaxe is the first that can mine hematite, the iron ore.
@@ -94,7 +99,8 @@ or basin right under its spout. Right-click the furnace with an empty hand to pi
 the faucet; it pours until the mold is full or the metal runs out.
 
 Bronze casts the [bronze hammer](/game/items/bronze_hammer)'s head, which the anvil needs, and the bronze tools and
-armor.
+armor. From bronze on, tools, shields, bows and metal chests are put together at a [workbench](/game/blocks/workbench)
+(*quest: Workbench*: six planks and two logs, two cells wide); stand at one while you craft them.
 
 ## 6. The bloomery and iron
 
@@ -133,3 +139,6 @@ Steel is iron carburized in the smeltery:
    cold fire runs the work back but never loses a bloom.
 3. Forge the steel blooms on the anvil into a hot part, a head or a piece of armor.
 4. Right-click water with the hot part to quench it into the finished piece, then haft the heads into tools.
+
+Steel also makes the gears and springs of the later [machines](/game/machines), which take over the crushing, sawing,
+blowing and hammering of this chain.

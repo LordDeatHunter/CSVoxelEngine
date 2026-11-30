@@ -26,6 +26,7 @@ export default defineConfig({
           { text: 'Metals and progression', link: '/game/progression' },
           { text: 'From fire to steel', link: '/game/metalworking' },
           { text: 'Leatherworking', link: '/game/leatherworking' },
+          { text: 'Machines', link: '/game/machines' },
           { text: 'Recipes', link: '/game/reference/crafting' },
           { text: 'Structures', link: '/game/structures/' },
           { text: 'Magic', link: '/game/reference/magic' },

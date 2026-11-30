@@ -14,16 +14,23 @@ const recipe = ref<any>(null)
 const STATIONS: Record<string, { label: string; block?: string }> = {
   craft: { label: 'Crafting' },
   cook: { label: 'Campfire', block: 'branch_pile' },
-  crush: { label: 'Quern', block: 'quern' },
-  bake: { label: 'Kiln bake chamber', block: 'mud_brick_kiln' },
+  crush: { label: 'Quern or crusher', block: 'quern' },
+  saw: { label: 'Sawmill', block: 'sawmill' },
+  wash: { label: 'Ore washer', block: 'ore_washer' },
+  bake: { label: 'Bake chamber', block: 'stone_furnace' },
   melt: { label: 'Kiln', block: 'mud_brick_kiln' },
   cast: { label: 'Casting', block: 'casting_basin' },
   alloy: { label: 'Alloy furnace', block: 'alloy_furnace' },
   forge: { label: 'Anvil', block: 'anvil' },
   carburize: { label: 'Alloy furnace', block: 'alloy_furnace' },
-  quench: { label: 'Water', block: 'water' }
+  quench: { label: 'Water', block: 'water' },
+  scrape: { label: 'Fleshing beam', block: 'fleshing_beam' },
+  cut: { label: 'Leather table', block: 'leather_table' }
 }
-const station = computed(() => STATIONS[props.kind] ?? { label: props.kind })
+// A craft recipe that needs the workbench draws it as its station
+const station = computed(() => props.kind === 'craft' && recipe.value?.station
+  ? { label: 'Workbench', block: recipe.value.station.replace(/^block\//, '') }
+  : STATIONS[props.kind] ?? { label: props.kind })
 
 const inputs = computed<Slot[]>(() => {
   const r = recipe.value
@@ -32,7 +39,7 @@ const inputs = computed<Slot[]>(() => {
     case 'craft': return r.ingredients.map((i: any) => ({ target: i.ref, count: i.count }))
     case 'cast': return [{ target: r.inputs[0] }, { target: r.inputs[1], ml: r.ml }]
     case 'alloy': return r.parts.map((p: any) => ({ target: `fluid/${p.fluid}`, ml: p.ml }))
-    case 'forge': return [{ target: r.inputs[0], count: r.metalCount }]
+    case 'forge': case 'scrape': case 'cut': case 'saw': case 'wash': return [{ target: r.inputs[0], count: r.inputCount }]
     case 'carburize': return r.inputs.map((t: string) => ({ target: t, count: 1 }))
     default: return [{ target: r.inputs[0] }]
   }
@@ -53,15 +60,13 @@ const detail = computed(() => {
   if (props.kind === 'carburize') return `${r.seconds} s in the heat band`
   if (props.kind === 'cast') return `${r.seconds} s cooling`
   if (props.kind === 'alloy') return 'full set'
-  if (props.kind === 'forge') return `${r.hits} hits`
+  if (r.hits) return r.collectWith ? `${r.hits} hits, taken off with ${r.collectWith.replace(/^\w+\//, '').replace(/_/g, ' ')}` : `${r.hits} hits`
+  if (r.tool) return `with any ${r.tool}`
   return ''
 })
 
-// What the work leaves besides the result (an anvil recipe's slag), drawn beside the output
-const byproduct = computed<Slot | null>(() => {
-  const b = recipe.value?.byproduct
-  return b ? { target: b.ref, count: b.count } : null
-})
+// What the work leaves besides the result (an anvil's slag, a sawmill's sawdust), drawn beside the output
+const byproducts = computed<Slot[]>(() => (recipe.value?.byproducts ?? []).map((b: any) => ({ target: b.ref, count: b.count })))
 
 onMounted(async () => {
   const data = await loadData('recipes')
@@ -92,9 +97,9 @@ onMounted(async () => {
         </svg>
       </div>
       <RecipeSlot :target="output.target" :count="output.count" :ml="output.ml" big class="rc-out" />
-      <template v-if="byproduct">
+      <template v-for="(b, i) in byproducts" :key="'b' + i">
         <span class="rc-plus">+</span>
-        <RecipeSlot :target="byproduct.target" :count="byproduct.count" />
+        <RecipeSlot :target="b.target" :count="b.count" />
       </template>
     </div>
   </div>
@@ -114,6 +119,9 @@ onMounted(async () => {
 .rc[data-kind='bake'] { --accent: #c9633a; }
 .rc[data-kind='carburize'] { --accent: #5d6b7a; }
 .rc[data-kind='quench'] { --accent: #3fa7c9; }
+.rc[data-kind='saw'] { --accent: #a8743a; }
+.rc[data-kind='wash'] { --accent: #4aa3a0; }
+.rc[data-kind='scrape'], .rc[data-kind='cut'] { --accent: #9a6a43; }
 .rc-head {
   display: flex; justify-content: space-between; align-items: center; padding: 5px 12px;
   font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;

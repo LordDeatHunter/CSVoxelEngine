@@ -158,11 +158,19 @@ const effects = Object.fromEntries(listJson(path.join(assets, 'data/effects')).m
 // ---- recipes ----
 const R = (r) => refKey(r, hasBlock, hasItem) ?? (warn(`unresolved ref '${r}'`), r)
 const recipes = []
+// What a recipe leaves besides its result (an anvil's slag, a sawmill's sawdust, a washer's flecks): extra outputs, so
+// each byproduct's page lists the recipes that leave it.
+const byproductsOf = (d) => [...(d.byproduct ? [d.byproduct] : []), ...(d.byproducts ?? [])]
+  .map((b) => ({ ref: R(b.item), count: b.count ?? 1 }))
 const rdir = path.join(assets, 'data/recipes')
 for (const { id, file } of listJson(rdir)) {
   const d = readJson(file)
   const ingredients = d.ingredients.map((i) => ({ ref: i.tag ? 'tag/' + i.tag : R(i.item), count: i.count ?? 1 }))
-  recipes.push({ kind: 'craft', id, count: d.count ?? 1, outputs: [R(d.result)], inputs: ingredients.map((i) => i.ref), ingredients })
+  // `station` (the workbench) must stand within reach while crafting, `tool` is an item tag held in the inventory
+  recipes.push({
+    kind: 'craft', id, count: d.count ?? 1, station: d.station ? R(d.station) : null, tool: d.tool ?? null,
+    outputs: [R(d.result)], inputs: ingredients.map((i) => i.ref), ingredients
+  })
 }
 for (const { id, file } of listJson(path.join(rdir, 'cook'))) {
   const d = readJson(file)
@@ -183,7 +191,8 @@ for (const c of carburizers) {
 }
 for (const { id, file } of listJson(path.join(rdir, 'crush'))) {
   const d = readJson(file)
-  recipes.push({ kind: 'crush', id, count: d.count ?? 1, outputs: [R(d.result)], inputs: [R(d.input)] })
+  const byproducts = byproductsOf(d)
+  recipes.push({ kind: 'crush', id, count: d.count ?? 1, byproducts, outputs: [R(d.result), ...byproducts.map((b) => b.ref)], inputs: [R(d.input)] })
 }
 for (const { id, file } of listJson(path.join(rdir, 'melt'))) {
   const d = readJson(file)
@@ -197,15 +206,29 @@ for (const { id, file } of listJson(path.join(rdir, 'alloy'))) {
   const d = readJson(file)
   recipes.push({ kind: 'alloy', id, parts: d.parts, outputs: ['fluid/' + d.result], inputs: d.parts.map((p) => 'fluid/' + p.fluid) })
 }
-// Anvil recipes: the metal stacked on the anvil, picked with a smithing hammer and hammered out in `hits` blows. The
-// byproduct (a bloom's slag) is a second output, so its page lists the forge recipes that leave it.
-for (const { id, file } of listJson(path.join(rdir, 'forge'))) {
-  const d = readJson(file)
-  const byproduct = d.byproduct ? { ref: R(d.byproduct.item), count: d.byproduct.count ?? 1 } : null
-  recipes.push({
-    kind: 'forge', id, count: d.count ?? 1, metalCount: d.inputCount, hits: d.hits, byproduct,
-    outputs: [R(d.result), ...(byproduct ? [byproduct.ref] : [])], inputs: [R(d.input)]
-  })
+// Work station recipes: the input stacked on the station (the anvil, the fleshing beam, the leather table), picked with
+// its tool and worked in `hits` blows.
+for (const kind of ['forge', 'scrape', 'cut']) {
+  for (const { id, file } of listJson(path.join(rdir, kind))) {
+    const d = readJson(file)
+    const byproducts = byproductsOf(d)
+    recipes.push({
+      kind, id, count: d.count ?? 1, inputCount: d.inputCount ?? 1, hits: d.hits, byproducts,
+      collectWith: d.collectWith ? R(d.collectWith) : null,
+      outputs: [R(d.result), ...byproducts.map((b) => b.ref)], inputs: [R(d.input)]
+    })
+  }
+}
+// Powered machine recipes: the sawmill's logs and the ore washer's crushed ore, a unit at a time
+for (const kind of ['saw', 'wash']) {
+  for (const { id, file } of listJson(path.join(rdir, kind))) {
+    const d = readJson(file)
+    const byproducts = byproductsOf(d)
+    recipes.push({
+      kind, id, count: d.count ?? 1, inputCount: d.inputCount ?? 1, byproducts,
+      outputs: [R(d.result), ...byproducts.map((b) => b.ref)], inputs: [R(d.input)]
+    })
+  }
 }
 const recipeIndex = buildRecipeIndex(recipes)
 
@@ -421,7 +444,15 @@ means it is too cold. A fire too cold to smelt slowly loses the progress of the 
 faster); there is no such thing as too hot. The top piece of the pile shrinks as it smelts, and the finished blooms
 pile up at the front of the arch: collect them with an empty hand and forge them on an [anvil](/game/blocks/anvil):
 stack them, pick a recipe with a smithing hammer, then hammer it out (see the
-[anvil recipes](/game/reference/crafting#anvil)).`]
+[anvil recipes](/game/reference/crafting#anvil)).`],
+  stamp_mill: ['Crushing', `A stamp mill is a powered crusher three times as fast, for twice the power. A turning shaft's end against any of its
+cells drives it (see the [machines guide](/game/machines)). Right-click ore into any cell, or pipe it in, and it crushes it
+by the [crushing recipes](/game/reference/crafting#crushing); the results come out over the whole structure, or into the
+chests and pipes against it.`],
+  boiler: ['Raising steam', `The boiler is a kiln of its own: right-click fuel into it (or pipe it into its Fuel port) and light it with a
+firestarter. Lit, with water against any of its cells or brought to one by a [fluid pipe](/game/blocks/fluid_pipe), it
+steams a [Steam Engine](/game/blocks/steam_engine) set against it, the strongest power source (see the
+[machines guide](/game/machines)). The water is never used up.`]
 }
 
 for (const st of Object.values(structures)) {
@@ -445,7 +476,7 @@ ${table(['Property', 'Value'], rows)}
 ## How to build
 
 ` +
-    `Craft the bricks, stack them into a ${st.size}×${st.size}×${st.size} cube and right-click a front face with a bare hand. The opening ends up facing you.
+    `Stack ${st.required} ${ref('block/' + st.source)} into a ${st.size}×${st.size}×${st.size} cube and right-click a front face with a bare hand. The front ends up facing you.
 ` + (use ? `\n## ${use[0]}\n\n${use[1]}\n` : ''))
 }
 writePage('game/structures/index.md', `# Structures
@@ -503,16 +534,20 @@ writePage('game/reference/magic.md',
 
 const byKind = (k) => recipes.filter((r) => r.kind === k)
 const kindText = {
-  craft: ['Crafting', 'Shapeless recipes made in the inventory.'],
+  craft: ['Crafting', 'Shapeless recipes made in the inventory. A recipe marked **Workbench** is made only while you stand at a [workbench](/game/blocks/workbench) (metal tools, shields, bows, metal chests and the machines); one that names a tool needs that tool in your inventory. The [sawmill](/game/blocks/sawmill) works every recipe that needs a saw by itself.'],
   cook: ['Campfire cooking', 'Right-click a lit [campfire](/game/blocks/branch_pile) with the item.'],
-  crush: ['Quern', 'Crushing in a quern.'],
-  bake: ['Baking', 'Load the item into the bake chamber of a lit [kiln](/game/structures/mud_brick_kiln) (coal while sneaking); it bakes while the kiln burns.'],
+  crush: ['Crushing', 'Crushing in a [quern](/game/blocks/quern), turned by hand or by a spinning block above it. A powered [crusher](/game/blocks/crusher) or [stamp mill](/game/structures/stamp_mill) works the same recipes on its own.'],
+  saw: ['Sawmill', 'A powered [sawmill](/game/blocks/sawmill) cuts logs into planks and sawdust, a unit at a time. Pick any other woodworking recipe for it with the [wrench](/game/items/wrench); see the [machines guide](/game/machines).'],
+  wash: ['Ore washing', 'A powered [ore washer](/game/blocks/ore_washer) with water against it rinses crushed ore into washed ore, which melts into more metal, and sifts out flecks of the trace metal the ore carries.'],
+  bake: ['Baking', 'Load the item into the bake chamber of a lit [stone furnace](/game/blocks/stone_furnace) or [kiln](/game/structures/mud_brick_kiln) (coal while sneaking); it bakes while the fire burns.'],
   melt: ['Melting', 'Put the item in a crucible inside a lit kiln, or straight into a lit [alloy furnace](/game/structures/alloy_furnace).'],
   cast: ['Casting', 'Pour molten metal from a crucible, or from the alloy furnace through a [faucet](/game/blocks/faucet), into a fired mold.'],
   alloy: ['Alloys', 'Only made in the [alloy furnace](/game/structures/alloy_furnace), on its own: whenever its molten metals make a full set of the parts, they become the same total amount of the result. A metal can be part of several alloys; the one with the most full sets goes first.'],
   carburize: ['Carburizing', 'Iron blooms packed with coke in a lit [alloy furnace](/game/structures/alloy_furnace), kept in the heat band with a bellows at a tuyere, become steel blooms.'],
   forge: ['Anvil', 'Stack the metal on an [anvil](/game/blocks/anvil), pick the recipe with a smithing hammer (right-click), then hammer it out (left-click) in the given number of hits. Iron is forged straight from blooms, each leaving a slag; steel parts come off the anvil hot.'],
-  quench: ['Quenching', 'Right-click water with a hot part from the anvil to harden it into the finished one.']
+  quench: ['Quenching', 'Right-click water with a hot part from the anvil to harden it into the finished one.'],
+  scrape: ['Fleshing beam', 'Stack hides on a [fleshing beam](/game/blocks/fleshing_beam) and work them with a knife; the scraped hide waits on the beam until salt takes it off (see [leatherworking](/game/leatherworking)).'],
+  cut: ['Leather table', 'Stack leather on a [leather table](/game/blocks/leather_table), pick a pattern with a knife and cut it out (see [leatherworking](/game/leatherworking)).']
 }
 writePage('game/reference/crafting.md',
   `# Recipes\n\n` + Object.keys(kindText).map((k) => {

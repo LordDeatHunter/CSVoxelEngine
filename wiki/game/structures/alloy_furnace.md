@@ -20,7 +20,7 @@ title: "Alloy Furnace"
 
 ## How to build
 
-Craft the bricks, stack them into a 3×3×3 cube and right-click a front face with a bare hand. The opening ends up facing you.
+Stack 26 [Alloy Bricks](/game/blocks/alloy_bricks) into a 3×3×3 cube and right-click a front face with a bare hand. The front ends up facing you.
 
 ## The smeltery
 

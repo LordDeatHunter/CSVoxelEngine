@@ -1,0 +1,139 @@
+# Machines
+
+Past bronze, the work that wore your arms out can turn by itself. A **power source** spins **shafts**, the shafts carry
+the turn to **machines**, and **pipes** move what the machines need and make between chests, machines and the stations
+of [From fire to steel](/game/metalworking). Every machine is put together at a [workbench](/game/blocks/workbench).
+
+The quest book ([P]) follows this page in its **Machines** branch; each section below names its quests.
+
+## The tiers
+
+Each machine sits on a rung of the [metal ladder](/game/progression), by the gear inside it:
+
+| Gear | Made by | Unlocks |
+|---|---|---|
+| [Wooden gear](/game/items/wooden_gear) | four planks sawn with a [bronze handsaw](/game/items/bronze_handsaw) | [hand crank](/game/blocks/hand_crank), [water wheel](/game/blocks/water_wheel), [gearbox](/game/blocks/gearbox), [clutch](/game/blocks/clutch) |
+| [Bronze gear](/game/items/bronze_gear) | bronze cast in a fired gear mold | [crusher](/game/blocks/crusher), [windmill](/game/blocks/windmill), [ore washer](/game/blocks/ore_washer) |
+| Forged iron | an iron ring from the [anvil](/game/blocks/anvil) | [stamp mill](/game/structures/stamp_mill), [boiler](/game/structures/boiler) |
+| [Steel gear](/game/items/steel_gear) and [spring](/game/items/steel_spring) | forged from a steel bloom and quenched | [sawmill](/game/blocks/sawmill), [trip hammer](/game/blocks/trip_hammer), [assembler](/game/blocks/assembler), [mechanical bellows](/game/blocks/mechanical_bellows), [steam engine](/game/blocks/steam_engine), the [wrench](/game/items/wrench) |
+
+## 1. Shafts and the first turn
+
+*Quests: Saw Teeth, Turning Point, Running Water, Shifting Gears*
+
+Two oak planks make four [shafts](/game/blocks/shaft). A power block turns about one axis: placed on a floor or a ceiling
+it stands upright, placed against a wall it lies out of it. Shafts join end to end along that axis, never side by side, so
+a line of them carries the turn as far as you lay it.
+
+The sources:
+
+| Source | Turns while | Capacity |
+|---|---|---|
+| [Hand crank](/game/blocks/hand_crank) | you right-click it; each turn runs down to still over a few seconds | 4 |
+| [Water wheel](/game/blocks/water_wheel) | water touches it, beside or below | 8 |
+| [Windmill](/game/blocks/windmill) | nothing solid stands in its sails' sweep; the higher above the sea, the harder it turns | 12 |
+| [Steam engine](/game/blocks/steam_engine) | it touches a lit, watered [boiler](/game/structures/boiler) | 32 |
+
+Every running machine draws from its network's capacity (the [crusher](/game/blocks/crusher) 4, the
+[sawmill](/game/blocks/sawmill) 8, the [stamp mill](/game/structures/stamp_mill) 8, the
+[mechanical bellows](/game/blocks/mechanical_bellows) 2). A network that draws more than its sources carry **stalls** and
+stands still until you add a source or take a machine off. Look at any power block to read its speed and load
+("Speed 3, load 4 of 8"); a machine's label also says when it is stalled.
+
+A [gearbox](/game/blocks/gearbox) joins like a shaft, but its fast end (the face it was set facing) turns faster than its
+slow end. Gearboxes that bring a loop back round at a different speed **jam** the network. A
+[clutch](/game/blocks/clutch) is a shaft you can right-click to disengage, cutting off everything past it, and click again
+to engage.
+
+A [quern](/game/blocks/quern) under an upright spinning block grinds on its own while the network turns.
+
+<RecipeCard kind="craft" id="wooden_gear" />
+<RecipeCard kind="craft" id="hand_crank" />
+
+## 2. Grinding and washing ore
+
+*Quests: Crushing It, Tilting at Windmills, Wash Day, Stamp Mill*
+
+A machine joins a shaft end to end like another shaft, and also takes a shaft's end against any of its sides. Right-click
+an input into it to load a stack, right-click with anything else to take the stack back. While the network turns it works
+one unit at a time, as fast as its speed, and throws the result out on top (or into the chests and pipes around it, see
+below).
+
+- The [crusher](/game/blocks/crusher) grinds everything the quern does ([crushing recipes](/game/reference/crafting#crushing)).
+- The [ore washer](/game/blocks/ore_washer) needs water against it, or piped to it. It rinses crushed ore into washed
+  ore, which melts into half as much metal again as crushed ore, and sifts out flecks of the metal the ore carries:
+  copper gives tin, tin copper, lead silver, silver lead, gold silver. Iron is not washed
+  ([ore washing](/game/reference/crafting#ore-washing)).
+- The [stamp mill](/game/structures/stamp_mill), a 2×2×2 structure of stamp mill frames, crushes three times as fast for
+  twice the power.
+
+<RecipeCard kind="cast" id="bronze_gear" />
+<RecipeCard kind="craft" id="crusher" />
+<RecipeCard kind="wash" id="crushed_copper" />
+
+## 3. Steel machines
+
+*Quests: Springs and Cogs, Mill Work, Tireless Smith, Second Wind, Full Steam*
+
+Steel gears and springs come off the [anvil](/game/blocks/anvil) hot, like the steel tool heads, and are quenched in
+water.
+
+- The [sawmill](/game/blocks/sawmill) does every woodworking job: a log into sixteen planks and sawdust (a quick fuel), or
+  any recipe that needs a saw (slabs, stairs, doors, trapdoors, the wooden gear) once you pick it with the wrench.
+- A [trip hammer](/game/blocks/trip_hammer) set on a work station (the anvil, the fleshing beam, the leather table) lands
+  the station's hits by itself: pick the recipe on the station as usual, or let it work the only one its stack offers.
+  Fed by a pipe, a line of blooms forges unattended.
+- The [mechanical bellows](/game/blocks/mechanical_bellows), set at a bloomery's or a smeltery's tuyere, blows the fire on
+  every stroke, so nobody has to jump on it.
+- The [boiler](/game/structures/boiler) is a 2×2×2 structure of boiler plating that burns fuel like a kiln. Lit, with water
+  against it or piped to it, it steams a [steam engine](/game/blocks/steam_engine) set against it, the strongest source.
+  The water is never used up.
+
+<RecipeCard kind="forge" id="hot_steel_gear" />
+<RecipeCard kind="craft" id="sawmill" />
+<RecipeCard kind="craft" id="steam_engine" />
+
+## 4. Chests, pipes and the wrench
+
+*Quests: Plumbing, Waterworks, Assembly Line*
+
+Each of a machine's six sides has a role. Untouched, the top **pulls** (a crusher or sawmill takes from a chest on it) and
+every other side **pushes** (results go into a chest against it). [Item pipes](/game/blocks/item_pipe) join each other and
+reach into every chest, machine and station they touch; an item never travels inside a pipe, it moves from one end to the
+other at once.
+
+Right-click a pipe or a machine with the [wrench](/game/items/wrench) to open its side configuration: one row per side,
+showing what stands against it, with **PULL**, **PUSH**, **BOTH** or **NONE**, and for a pipe **LINKED** or **CUT** to
+connect or cut it toward that side. A pipe side facing a station also names the **port** it works, and clicking the name
+cycles through them:
+
+| Station | Ports |
+|---|---|
+| Stone furnace, kiln, smeltery, boiler | Fuel, Melt, Bake / Baked, Carburizer / Steel |
+| Bloomery | Ore, Fuel, Bloom |
+| Campfire | Food, Cooked |
+| Quern | Grind |
+| Tanning vat | Hides, Tannin, Leather |
+| Anvil, fleshing beam, leather table | Stack |
+| Cast mold, casting basin | Cast |
+
+On auto a pushing pipe fills the first port that takes the item, so fuel finds the hearth and ore the charge. On a
+machine, the wrench's **RECIPE** button opens a grid of what it can make: pick one, or AUTO to take the first recipe that
+fits what it holds.
+
+[Fluid pipes](/game/blocks/fluid_pipe) never join item pipes. A pulling end in a fluid source scoops it and a
+[fluid outlet](/game/blocks/fluid_outlet) pours it out below, or a pipe into a dry
+[tanning vat](/game/blocks/tanning_vat) fills it. A fluid pipe pulling from a smeltery pours its molten metal straight into
+the molds at its other ends, no faucet needed.
+
+The [assembler](/game/blocks/assembler) holds nothing of its own: pick a workbench recipe for it with the wrench and, once
+a stroke, it crafts it from the chests on its pulling sides, pushing the result out like a crusher.
+
+<RecipeCard kind="craft" id="item_pipe" />
+<RecipeCard kind="craft" id="wrench" />
+<RecipeCard kind="craft" id="assembler" />
+
+## In multiplayer
+
+Machines, networks, side roles and recipe picks all run on the server. Every player sees the same shafts turning at the
+same speed, the same labels and the same side configuration, and a wrench change made by one player shows for everyone.
