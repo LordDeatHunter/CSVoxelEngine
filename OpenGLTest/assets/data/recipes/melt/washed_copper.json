@@ -1,0 +1,7 @@
+{
+  // Washing rinses the rock off crushed ore (recipes/wash), so a washed ore melts into half again the metal crushed ore
+  // does (recipes/melt/crushed_copper.json).
+  "input": "item/washed_copper",
+  "fluid": "copper",
+  "amountMl": 150
+}

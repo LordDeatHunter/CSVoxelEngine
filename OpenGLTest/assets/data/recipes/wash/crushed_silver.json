@@ -1,0 +1,7 @@
+{
+  // An ore washer rinses crushed silver into washed silver and settles out the lead its ore carries as flecks.
+  "input": "item/crushed_silver",
+  "result": "item/washed_silver",
+  "count": 1,
+  "byproducts": [{ "item": "item/lead_flecks", "count": 1 }]
+}

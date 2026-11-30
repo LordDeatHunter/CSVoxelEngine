@@ -607,6 +607,7 @@ public class World
             // The per-job components: each only stores its references here and reads this world lazily
             Strikes = new MobStrikes(this, _debris, Sounds, serverMode);
             FluidPipes = new FluidPipeManager(_kilns, _casting);
+            Machines = new MachineManager(cell => FluidPipes.SuppliesWater(_chunkManager, cell));
             // A pipe tracks a station nobody touched yet as its first right-click would (Interactions is built below)
             Pipes = new PipeManager(new StationPorts(_kilns, _smithing, _campfires, _querns, _casting,
                 cell => Interactions?.TrackStationAt(cell)));
@@ -1227,7 +1228,7 @@ public class World
     public PowerManager Power { get; } = new();
 
     /// <summary>The powered machines (plans/TODO.md P-21): crushers, sawmills and mechanical bellows.</summary>
-    public MachineManager Machines { get; } = new();
+    public MachineManager Machines { get; }
 
     /// <summary>The item pipes (plans/TODO.md P-20) that carry items between chests and machines.</summary>
     public PipeManager Pipes { get; }

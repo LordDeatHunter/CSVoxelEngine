@@ -539,7 +539,13 @@ right-click with an input its pick takes puts as much of the stack in as fits, a
 (`BlockInteractions.TryMachineInteract`, so a client's `Use` intent does it on the server). While its network turns its
 progress runs at its cell's speed, a stack too small for one unit (the recipe's input count) or that the pick does not
 take waits, and each finished unit spends the input count and throws the recipe's result and byproducts out on top of it;
-a machine whose block is gone drops what it held. A `mechanical_bellows` set at a tuyere
+a machine whose block is gone drops what it held. An **ore washer** (`ore_washer`, kind `wash`, a bronze gear, a shaft,
+planks and cobblestone; `MachineKinds.HoldsInput` is the one rule for the machines that hold a stack) works
+`recipes/wash` only while water reaches it (`MachineManager.Watered`: a water cell against it, or a fluid pipe against it
+whose network pulls from a water source, `FluidPipeManager.SuppliesWater`; the water is never used up): each crushed ore
+becomes its `washed_<metal>` (melting into 150 ml against crushed ore's 100) and the trace its ore carries as
+`<metal>_flecks` (20 ml: copper gives tin, tin copper, lead silver, silver lead, gold silver); iron is not washed (the
+bloomery takes crushed iron). A `mechanical_bellows` set at a tuyere
 strokes every `BellowsStrokeSeconds` at speed 1, each stroke a press of `BellowsStrokeFallBlocks` through the same
 `World.PumpBellowsAt` a landing body uses (`BloomeryManager.PressBellows`, `KilnManager.PressBellows`). What a machine holds
 is saved (`StationSaveData.Machines`) and rides the station snapshot ahead of the machines' side roles

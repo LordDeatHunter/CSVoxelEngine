@@ -1,0 +1,18 @@
+{
+  // An ore washer (plans/TODO.md P-21): rinses the crushed ore it holds by recipes/wash while its power network turns and
+  // water touches it (a water cell beside or below it, or a fluid pipe that pulls from water against it; the water is never
+  // used up), one unit every "seconds" at speed 1 (MachineManager): washed ore, which melts into more metal, and the trace
+  // metal its ore carries as flecks. Right-click with crushed ore puts the stack in; anything else takes it back. Placed
+  // like a shaft. A plain box for now: the model is a placeholder (USER_TODO.md).
+  "name": "Ore Washer",
+  "model": "block/ore_washer",
+  "facing": "horizontal",
+  "axisFromFace": true,
+  "power": { "kind": "machine", "machine": "wash", "seconds": 3, "draw": 4 },
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.0625, 0.0625, 0.0625], "max": [0.9375, 0.9375, 0.9375] },
+  "hardness": 5,
+  "sfx": "hit_wood"
+}

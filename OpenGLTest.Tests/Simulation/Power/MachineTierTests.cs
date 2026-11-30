@@ -8,14 +8,14 @@ namespace VoxelEngine.Tests.Simulation.Power;
 
 /// <summary>
 /// Where the machines sit on the metal ladder, as relations over the shipped recipes: the power sources and the first
-/// machines are post-bronze (nothing in their crafting tree comes off the anvil, and the power sources need a saw
-/// somewhere in it, so the bronze handsaw), and the sawmill is steel tier (a part forged from the steel bloom).
+/// machines are post-bronze (nothing in their crafting tree comes off the anvil), and the sawmill is steel tier (a part
+/// forged from the steel bloom).
 /// </summary>
 public sealed class MachineTierTests
 {
     public MachineTierTests() => TestContent.EnsureLoaded();
 
-    private static readonly string[] PostBronze = ["hand_crank", "water_wheel", "crusher"];
+    private static readonly string[] PostBronze = ["hand_crank", "water_wheel", "crusher", "windmill", "ore_washer", "gearbox", "clutch"];
 
     // Every item a forge recipe makes out of a bloom (iron) or a steel bloom, and what quenching makes of it
     private static HashSet<ushort> Forged(ushort bloom)

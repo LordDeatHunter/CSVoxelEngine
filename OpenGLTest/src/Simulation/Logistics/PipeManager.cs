@@ -147,7 +147,7 @@ public sealed class PipeManager(StationPorts? stations = null)
         var cell = end.Target;
         if (world.Chests.Open(world.Chunks, cell.X, cell.Y, cell.Z) is { } chest) return ChestTransfer.Place(chest, id, count);
         var kind = MachineManager.KindAt(world.Chunks, cell);
-        if (kind is MachineKind.Crush or MachineKind.Saw) return world.Machines.TryInsert(cell, kind, id, count);
+        if (MachineKinds.HoldsInput(kind)) return world.Machines.TryInsert(cell, kind, id, count);
         if (world.Stations == null) return 0;
         var ports = StationPorts.PortsAt(world.Chunks, cell, out var anchor);
         var chosen = Ports.PortOf(end.Pipe, end.Face);

@@ -76,6 +76,10 @@ public static class ContentRegistry
     /// <summary>Sawmill recipes (<c>recipes/saw</c>): the quern's schema, a log sawn into planks and sawdust by a powered
     /// sawmill.</summary>
     internal static readonly List<CrushRecipe> SawRecipes = [];
+
+    /// <summary>The ore washer's recipes (<c>recipes/wash</c>, the quern's schema with byproducts): crushed ore into washed
+    /// ore and a trace's flecks.</summary>
+    internal static readonly List<CrushRecipe> WashRecipes = [];
     internal static readonly List<MoltenMaterial> MoltenMaterialsList = [];
     internal static readonly List<MeltRecipe> MeltRecipes = [];
     internal static readonly List<CastRecipe> CastRecipes = [];
@@ -147,6 +151,7 @@ public static class ContentRegistry
         RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "crush"), CrushRecipes, "Crush");
         RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "quench"), QuenchRecipes, "Quench");
         RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "saw"), SawRecipes, "Saw");
+        RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "wash"), WashRecipes, "Wash");
         RecipeLoader.LoadMoltenMaterials(Path.Combine(assetsRoot, "data", "molten"));
         RecipeLoader.LoadMeltRecipes(Path.Combine(assetsRoot, "data", "recipes", "melt"));
         RecipeLoader.LoadCastRecipes(Path.Combine(assetsRoot, "data", "recipes", "cast"));
@@ -572,6 +577,7 @@ public static class ContentRegistry
         CrushRecipes.Clear();
         QuenchRecipes.Clear();
         SawRecipes.Clear();
+        WashRecipes.Clear();
         MoltenMaterialsList.Clear();
         MeltRecipes.Clear();
         CastRecipes.Clear();

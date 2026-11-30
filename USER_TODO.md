@@ -41,6 +41,10 @@
 - [ ] **Steel gear and spring** — `items/steel_gear.png`, `hot_steel_gear.png`, `steel_spring.png` and
   `hot_steel_spring.png` are generated 32x32 five-color stand-ins (`tools/generate-steel-part-sprites.py`; delete it once
   they are replaced). Keep the hot pair in the glowing ramp the other hot steel parts use.
+- [ ] **Washed ores** — `items/washed_<copper|tin|lead|silver|gold>.png` (the crushed sprite with clean glints) and
+  `items/<copper|tin|lead|silver>_flecks.png` (a pinch of grains in the crushed colors) are placeholders from
+  `tools/generate-washed-ore-sprites.py`; `models/block/ore_washer.json` is a one-box placeholder (planks, cobblestone
+  ends). Delete the script once hand-drawn art replaces them.
 - [ ] **Machine parts** — `items/wooden_gear.png`, `bronze_gear.png`, `steel_saw_blade.png` and `hot_steel_saw_blade.png`
   are generated 32x32 five-color stand-ins (`tools/generate-machine-part-sprites.py`; delete it once they are replaced).
   `items/mold_gear.png` is a copy of the bronze gear, the silhouette input of `tools/generate-mold-models.ps1`: keep it a

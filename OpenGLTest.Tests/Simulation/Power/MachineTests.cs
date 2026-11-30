@@ -44,6 +44,58 @@ public sealed class MachineTests
 
     private static readonly (int X, int Y, int Z) MachineCell = (4, 2, 2);
 
+    [Fact]
+    public void WashingYieldsMoreOfTheMetalAndATraceOfAnother()
+    {
+        Assert.NotEmpty(ContentRegistry.WashRecipes);
+        foreach (var recipe in ContentRegistry.WashRecipes)
+        {
+            var crushed = ContentRegistry.MeltRecipeForInput(recipe.InputId)!;
+            var washed = ContentRegistry.MeltRecipeForInput(recipe.ResultId)!;
+            Assert.Equal(crushed.MaterialId, washed.MaterialId);
+            Assert.True(washed.AmountMl > crushed.AmountMl, $"{recipe.Name}: washing gains no metal");
+            var (trace, _) = Assert.Single(recipe.Byproducts);
+            Assert.NotEqual(crushed.MaterialId, ContentRegistry.MeltRecipeForInput(trace)!.MaterialId);
+        }
+    }
+
+    [Fact]
+    public void AnOreWasherWorksOnlyWhileWaterReachesItByACellOrAPipe()
+    {
+        var (manager, chunk) = PoweredMachine("ore_washer");
+        var power = new PowerManager();
+        var fluidPipes = new FluidPipeManager();
+        var machines = new MachineManager(cell => fluidPipes.SuppliesWater(manager, cell));
+        var drops = new DropManager();
+        var recipe = ContentRegistry.WashRecipes[0];
+        Assert.Equal(1, machines.TryInsert(MachineCell, MachineKind.Wash, recipe.InputId, 1));
+        void Run()
+        {
+            for (var i = 0; i < 200 && drops.Drops.Count == 0; i++)
+            {
+                if (i % 10 == 0) TurnCranks(power, manager);
+                power.Update(0.1f, manager, authoritative: true);
+                machines.Update(0.1f, manager, power, drops, Chests, new PipeManager(), NoPump);
+            }
+        }
+
+        // Dry, it turns but washes nothing
+        Run();
+        Assert.Empty(drops.Drops);
+
+        // A fluid pipe against it into a water source waters it once its far end pulls
+        var water = ContentRegistry.RequireBlock("water").Id;
+        chunk.SetBlockRaw(4, 2, 3, ContentRegistry.RequireBlock("fluid_pipe").Id, 0);
+        chunk.SetBlockRaw(4, 2, 4, water, VoxelEngine.Simulation.Fluids.FluidState.Source);
+        Assert.False(machines.Watered(MachineCell, manager));
+        const int south = 1;
+        fluidPipes.Ports.Set((4, 2, 3), south, SideRole.Input);
+        Assert.True(machines.Watered(MachineCell, manager));
+        Run();
+        Assert.Contains(drops.Drops, d => d.BlockId == recipe.ResultId);
+        Assert.Contains(drops.Drops, d => d.BlockId == recipe.Byproducts[0].Id);
+    }
+
     private static readonly ChestManager Chests = new();
 
     private static bool NoPump((int X, int Y, int Z) cell, float fall) => false;

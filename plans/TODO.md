@@ -142,7 +142,8 @@ the other while still being faster together.
 - [ ] **`P-21` · Machine chains & processing** — P2, L.
   The powered crusher (post-bronze, cast bronze gears), sawmill (steel tier, a forged steel saw blade) and mechanical
   bellows shipped (recipes-and-metalworks.md "Powered machines"); the sawmill works every saw recipe by the recipe its
-  wrench picked. Left: a
+  wrench picked; the ore washer turns crushed ore into washed ore and a trace metal's flecks (a two-step chain with a
+  byproduct). Left: a
   powered smeltery and an assembler, and multi-step chains whose byproducts feed the next machine.
 - [ ] **`P-59` · Bloomery automation** — P3, M. *(after the bloomery lands; not in its scope)*
   The mechanical bellows shipped with `P-21`, and item pipes feed its ore and fuel ports and take its blooms out

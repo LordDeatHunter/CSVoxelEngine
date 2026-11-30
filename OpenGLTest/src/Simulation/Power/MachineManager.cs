@@ -30,7 +30,7 @@ namespace VoxelEngine.Simulation.Power;
 /// its progress from the station snapshot (<see cref="WriteNet"/>), for the look-at label. A machine whose block is gone
 /// drops what it held. Main thread only.
 /// </summary>
-public sealed class MachineManager
+public sealed class MachineManager(Func<(int X, int Y, int Z), bool>? pipedWater = null)
 {
     /// <summary>What one crusher or sawmill holds: its input, how many, and how far the unit being worked is.</summary>
     public sealed class MachineState
@@ -64,7 +64,7 @@ public sealed class MachineManager
     /// recipe does not take waits, unworked, to be taken back.</summary>
     public bool Pick((int X, int Y, int Z) cell, MachineKind kind, int pick)
     {
-        if (kind is MachineKind.None or MachineKind.Bellows || !MachineRecipes.IsPick(kind, pick)) return false;
+        if (!MachineKinds.HoldsInput(kind) || !MachineRecipes.IsPick(kind, pick)) return false;
         if (pick == MachineRecipes.Auto) _picks.Remove(cell);
         else _picks[cell] = (kind, pick);
         return true;
@@ -137,6 +137,8 @@ public sealed class MachineManager
             }
             if (pull) PullInput(cell, profile.Machine, chunks, chests);
             if (speed <= 0f || !_machines.TryGetValue(cell, out var state) || state.Count <= 0) continue;
+            // An ore washer works only with water at it
+            if (profile.Machine == MachineKind.Wash && !Watered(cell, chunks)) continue;
             // A stack its picked recipe does not take, or too few for one unit, waits
             if (RecipeFor(cell, profile.Machine, state.InputId) is not { } recipe || state.Count < recipe.InputCount) continue;
             state.Progress += deltaTime * speed;
@@ -200,6 +202,19 @@ public sealed class MachineManager
     {
         var (dx, dy, dz) = SideRoles.Faces[face];
         return chests.Open(chunks, cell.X + dx, cell.Y + dy, cell.Z + dz);
+    }
+
+    /// <summary>Whether water reaches the machine at <paramref name="cell"/>: a water cell (a fluid that does not glow)
+    /// beside, below or above it, or a fluid pipe against it that pulls from water (the world's
+    /// <c>FluidPipeManager.SuppliesWater</c>, when it was handed one).</summary>
+    public bool Watered((int X, int Y, int Z) cell, ChunkManager chunks)
+    {
+        foreach (var (dx, dy, dz) in SideRoles.Faces)
+        {
+            if (!chunks.TryGetCell(cell.X + dx, cell.Y + dy, cell.Z + dz, out var id, out _)) continue;
+            if (BlockType.IsFluid(id) && BlockType.Emission[id] == 0) return true;
+        }
+        return pipedWater?.Invoke(cell) ?? false;
     }
 
     // A bellows strokes once its clock has run a stroke's length at its network's speed; a still one starts over

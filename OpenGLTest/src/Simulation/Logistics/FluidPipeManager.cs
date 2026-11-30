@@ -5,6 +5,7 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Content.Shapes;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Simulation.Fluids;
@@ -105,6 +106,29 @@ public sealed class FluidPipeManager(KilnManager? kilns = null, CastingManager? 
                 casting.TryStartFaucetPour(new Vector3(mx, my, mz), mold, anchor, material, stream: false);
             }
         }
+    }
+
+    /// <summary>Whether a fluid pipe against <paramref name="cell"/>, with its arm into it, belongs to a network with a
+    /// pulling end in a water source (a fluid that does not glow): what waters an ore washer without using the water up.</summary>
+    public bool SuppliesWater(ChunkManager chunks, (int X, int Y, int Z) cell)
+    {
+        for (var face = 0; face < SideRoles.Faces.Length; face++)
+        {
+            var (dx, dy, dz) = SideRoles.Faces[face];
+            var pipe = (cell.X + dx, cell.Y + dy, cell.Z + dz);
+            if (PipeShape.KindOf(chunks.GetBlockGlobal(pipe.Item1, pipe.Item2, pipe.Item3)) != PipeKind.Fluid
+                || (PipeShape.ConnectionMaskAt(chunks, pipe.Item1, pipe.Item2, pipe.Item3) & 1 << SideRoles.Opposite(face)) == 0)
+                continue;
+            foreach (var end in PipeNetworks.EndsOf(pipe, chunks, new HashSet<(int X, int Y, int Z)>()))
+            {
+                if (!Ports.Pulls(end.Pipe, end.Face)) continue;
+                var (wx, wy, wz) = end.Target;
+                if (chunks.TryGetCell(wx, wy, wz, out var fluid, out var state) && BlockType.IsFluid(fluid)
+                    && BlockType.Emission[fluid] == 0 && FluidState.IsSource(state))
+                    return true;
+            }
+        }
+        return false;
     }
 
     /// <summary>Whether the delivering end at <paramref name="cell"/> takes a source of <paramref name="fluid"/>: an

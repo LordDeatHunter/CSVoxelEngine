@@ -61,6 +61,8 @@ public static class MachineRecipes
         {
             case MachineKind.Crush:
                 return ContentRegistry.CrushRecipes.Select(MachineRecipe.From).ToList();
+            case MachineKind.Wash:
+                return ContentRegistry.WashRecipes.Select(MachineRecipe.From).ToList();
             case MachineKind.Saw:
             {
                 var own = ContentRegistry.SawRecipes.Select(MachineRecipe.From).ToList();

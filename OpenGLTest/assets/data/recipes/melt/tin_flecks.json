@@ -1,0 +1,6 @@
+{
+  // The trace an ore washer settles out of another metal's ore (recipes/wash): a little tin.
+  "input": "item/tin_flecks",
+  "fluid": "tin",
+  "amountMl": 20
+}

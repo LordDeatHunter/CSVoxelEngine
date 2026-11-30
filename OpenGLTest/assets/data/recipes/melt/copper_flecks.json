@@ -1,0 +1,6 @@
+{
+  // The trace an ore washer settles out of another metal's ore (recipes/wash): a little copper.
+  "input": "item/copper_flecks",
+  "fluid": "copper",
+  "amountMl": 20
+}

@@ -337,7 +337,7 @@ internal static class BlockSchemaParser
                 $"Block '{path}' has power.output {definition.Output}; a source gives above 0 and at most {PowerProfile.MaxOutput}.");
         if (!profile.IsSource && definition.Output != null)
             throw new InvalidOperationException($"Block '{path}' gives power.output, but only a crank, a water wheel or a windmill gives power.");
-        var works = profile.Machine is MachineKind.Crush or MachineKind.Saw;
+        var works = MachineKinds.HoldsInput(profile.Machine);
         if (works && !(profile.Seconds > 0f))
             throw new InvalidOperationException($"Block '{path}' has power.seconds {definition.Seconds}; a crusher or a sawmill takes above 0.");
         if (!works && definition.Seconds != null)
@@ -371,8 +371,9 @@ internal static class BlockSchemaParser
             "crush" => MachineKind.Crush,
             "saw" => MachineKind.Saw,
             "bellows" => MachineKind.Bellows,
+            "wash" => MachineKind.Wash,
             _ => throw new InvalidOperationException(
-                $"Block '{path}' has power.machine '{definition.Machine}'; expected crush, saw or bellows."),
+                $"Block '{path}' has power.machine '{definition.Machine}'; expected crush, saw, bellows or wash."),
         };
     }
 

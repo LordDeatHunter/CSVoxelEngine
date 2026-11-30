@@ -203,7 +203,7 @@ internal sealed class BlockInteractions
         if (!player.Raycast(maxDistance, _chunkManager, out var hit, out _)) return false;
         var cell = ((int)hit.X, (int)hit.Y, (int)hit.Z);
         var kind = MachineManager.KindAt(_chunkManager, cell);
-        if (kind is MachineKind.None or MachineKind.Bellows) return false;
+        if (!MachineKinds.HoldsInput(kind)) return false;
         if (_world.IsClientMode) return true;
         var inventory = player.Inventory;
         var selected = inventory.SelectedBlockId;
