@@ -17,7 +17,18 @@ internal static class BowShot
     /// <summary>Whether a draw of <paramref name="bow"/> may begin: a creative player always draws, anyone else needs
     /// at least one of its ammo in <paramref name="inventory"/>.</summary>
     internal static bool CanDraw(BowProfile bow, Inventory inventory, bool creative) =>
-        creative || inventory.CountFor(bow.AmmoId) > 0;
+        creative || AmmoIn(bow, inventory) != 0;
+
+    /// <summary>What <paramref name="bow"/> shoots out of <paramref name="inventory"/>: its own ammo when any is carried,
+    /// else the first of <see cref="BowProfile.AlsoShoots"/> that is, else 0. A server picks the same from its copy of
+    /// the player's inventory, so the shot its client predicted spends the same item.</summary>
+    internal static ushort AmmoIn(BowProfile bow, Inventory inventory)
+    {
+        if (inventory.CountFor(bow.AmmoId) > 0) return bow.AmmoId;
+        foreach (var id in bow.AlsoShoots)
+            if (inventory.CountFor(id) > 0) return id;
+        return 0;
+    }
 
     /// <summary>Whether letting a draw go at <paramref name="charge01"/> shoots: a tap that drew nothing
     /// (<see cref="BowPose.MinReleaseCharge"/> or less) only drops the arms.</summary>
@@ -41,6 +52,8 @@ internal static class BowShot
         return Vector3.Normalize(direction) * (bow.Speed * Power(charge01));
     }
 
-    /// <summary>The damage the arrow deals a mob it strikes.</summary>
-    internal static float Damage(BowProfile bow, float charge01) => MathF.Max(1f, bow.Damage * Power(charge01));
+    /// <summary>The damage the shot <paramref name="ammoId"/> deals a mob it strikes: the bow's own plus the ammo's thrown
+    /// damage (a slingshot's obsidian hits harder than its stone pebble; an arrow has none), scaled by the draw.</summary>
+    internal static float Damage(BowProfile bow, float charge01, ushort ammoId) =>
+        MathF.Max(1f, (bow.Damage + (ItemRegistry.TryGet(ammoId)?.ThrowDamage ?? 0f)) * Power(charge01));
 }

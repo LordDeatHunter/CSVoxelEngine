@@ -61,12 +61,12 @@ public sealed class BowShotTests : IDisposable
         for (var charge = 0.1f; charge <= 1f; charge += 0.1f)
         {
             var speed = BowShot.Velocity(bow, -Vector3.UnitZ, charge).Length();
-            var damage = BowShot.Damage(bow, charge);
+            var damage = BowShot.Damage(bow, charge, bow.AmmoId);
             Assert.True(speed > previousSpeed && damage >= previousDamage, $"charge {charge}");
             (previousSpeed, previousDamage) = (speed, damage);
         }
         Assert.Equal(bow.Speed, BowShot.Velocity(bow, -Vector3.UnitZ, 1f).Length(), 3);
-        Assert.Equal(bow.Damage, BowShot.Damage(bow, 1f), 3);
+        Assert.Equal(bow.Damage, BowShot.Damage(bow, 1f, bow.AmmoId), 3);
     }
 
     // A plateau with a stone wall a few blocks east of the player, who holds a bow facing it

@@ -152,10 +152,12 @@ internal sealed class ThrowAction
         using (inventory.UseHand(offhand))
             held = inventory.HeldItem;
         if (held?.Bow is not { } bow || !BowShot.Fires(charge01)) return false;
-        if (!player.IsCreative && inventory.Remove(bow.AmmoId, 1) != 1) return false;
+        var ammo = BowShot.AmmoIn(bow, inventory);
+        if (ammo == 0 && player.IsCreative) ammo = bow.AmmoId;
+        if (ammo == 0 || !player.IsCreative && inventory.Remove(ammo, 1) != 1) return false;
         var forward = player.ViewDirection;
-        _thrown.Add(new ThrownProjectile(bow.AmmoId, player.Eye + forward * 0.6f, BowShot.Velocity(bow, forward, charge01),
-            BowShot.Damage(bow, charge01), 1f, bow.GravityScale, PlayerConfig.BowArrowLifetimeSeconds)
+        _thrown.Add(new ThrownProjectile(ammo, player.Eye + forward * 0.6f, BowShot.Velocity(bow, forward, charge01),
+            BowShot.Damage(bow, charge01, ammo), 1f, bow.GravityScale, PlayerConfig.BowArrowLifetimeSeconds)
         {
             ThrowerId = player.PlayerId,
             Critical = BowShot.Critical(charge01),

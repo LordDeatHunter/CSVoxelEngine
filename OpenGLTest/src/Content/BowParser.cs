@@ -51,8 +51,27 @@ internal static class BowParser
                 throw new InvalidOperationException($"Item '{path}' has a bow.string.color that is not three integers in 0..255.");
             color = new Rgba((byte)rgb[0], (byte)rgb[1], (byte)rgb[2]);
         }
-        var profile = new BowProfile(ammo, speed, damage, gravity, top, bottom, thickness / width, color, ParseWebs(bow.Webs, path));
+        var profile = new BowProfile(ammo, speed, damage, gravity, top, bottom, thickness / width, color, ParseWebs(bow.Webs, path))
+        {
+            AlsoShoots = ParseAlsoShoots(bow.AlsoShoots, ammo, path),
+            Fork = bow.Fork ?? false,
+        };
         return line.Grip == null ? profile : profile with { Grip = Texel(line.Grip, width, height, "bow.string.grip", path) };
+    }
+
+    // The further items a bow shoots: each a registered item, none twice and none its own ammo
+    private static ushort[] ParseAlsoShoots(string[]? names, ushort ammo, string path)
+    {
+        if (names == null) return [];
+        var ids = new ushort[names.Length];
+        for (var i = 0; i < names.Length; i++)
+        {
+            if (string.IsNullOrWhiteSpace(names[i]) || !ContentFiles.TryResolve(names[i], out ids[i]))
+                throw new InvalidOperationException($"Item '{path}' has bow.alsoShoots '{names[i]}', which is not a registered item.");
+            if (ids[i] == ammo || Array.IndexOf(ids, ids[i], 0, i) >= 0)
+                throw new InvalidOperationException($"Item '{path}' names '{names[i]}' twice among bow.ammo and bow.alsoShoots.");
+        }
+        return ids;
     }
 
     private static WebShot? ParseWebs(ItemDefinition.BowWebsDefinition? webs, string path)

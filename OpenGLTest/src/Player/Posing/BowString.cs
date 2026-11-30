@@ -91,6 +91,7 @@ public static class BowString
         float weight, float tension, float kick)
     {
         if (!Matrix4x4.Decompose(held, out var scale, out _, out _)) return held;
+        if (bow.Fork) return HeldFork(bow, scale, fist, front, aim, weight, kick);
         var (frontRight, frontUp) = ViewAxes(front);
         var rest = Orient(bow, frontRight * CarryChord.X + frontUp * CarryChord.Y + front * CarryChord.Z,
             frontRight * CarryBelly.X + frontUp * CarryBelly.Y + front * CarryBelly.Z);
@@ -100,6 +101,32 @@ public static class BowString
         var drawn = Orient(bow, MathF.Cos(rock) * chordUp + MathF.Sin(rock) * aim,
             MathF.Cos(rock) * aim - MathF.Sin(rock) * chordUp);
         var posed = Flex(bow, tension) * Matrix4x4.CreateScale(scale)
+            * Matrix4x4.CreateFromQuaternion(Quaternion.Slerp(rest, drawn, MathUtils.Clamp01(weight)));
+        return posed * Matrix4x4.CreateTranslation(fist - Vector3.Transform(new Vector3(bow.Grip, 0f), posed));
+    }
+
+    // Carried at rest a slingshot is held low before the body, its fork up and tipped forward, the handle down and back
+    private static readonly Vector3 ForkCarryHandle = new(0f, -0.6f, -0.8f);
+
+    /// <summary>
+    /// A held slingshot's matrix (<see cref="BowProfile.Fork"/>): its grip on the left fist at <paramref name="fist"/>,
+    /// carried at rest low before the body with the fork up and tipped forward, and raised by <paramref name="weight"/>
+    /// upright on the aim with the fork facing the shooter (the prong tips across the view, the handle straight down), so
+    /// the band runs back from the tips to the pouch in the string hand. <paramref name="kick"/> tips the fork forward
+    /// about the grip as the band lets go. Its frame never bends: the band stretches instead. The sprite's prong tips are
+    /// <see cref="BowProfile.StringBottom"/> on the right and <see cref="BowProfile.StringTop"/> on the left, the handle
+    /// below them (the left of the chord from the bottom tip to the top one).
+    /// </summary>
+    private static Matrix4x4 HeldFork(BowProfile bow, Vector3 scale, Vector3 fist, Vector3 front, Vector3 aim,
+        float weight, float kick)
+    {
+        var (frontRight, frontUp) = ViewAxes(front);
+        var rest = Orient(bow, -frontRight,
+            frontRight * ForkCarryHandle.X + frontUp * ForkCarryHandle.Y + front * ForkCarryHandle.Z);
+        var (right, up) = ViewAxes(aim);
+        var rock = kick * KickRadians;
+        var drawn = Orient(bow, -right, -MathF.Cos(rock) * up - MathF.Sin(rock) * aim);
+        var posed = Matrix4x4.CreateScale(scale)
             * Matrix4x4.CreateFromQuaternion(Quaternion.Slerp(rest, drawn, MathUtils.Clamp01(weight)));
         return posed * Matrix4x4.CreateTranslation(fist - Vector3.Transform(new Vector3(bow.Grip, 0f), posed));
     }
@@ -174,14 +201,16 @@ public static class BowString
     /// <paramref name="nock"/>, lying from there across the bow at <paramref name="rest"/>
     /// (<see cref="ArrowRest"/>), tip first and at the size it will fly at
     /// (<see cref="ThrownProjectile.AlignedRotation"/>, <see cref="ThrownProjectile.ScaleOf"/>). Falls back to
-    /// <paramref name="aim"/> when the nock sits on the rest.
+    /// <paramref name="aim"/> when the nock sits on the rest. A slingshot's shot (<paramref name="seated"/>) sits
+    /// centered in the pouch on the nock instead.
     /// </summary>
-    public static Matrix4x4 NockedArrow(Vector3 nock, Vector3 rest, Vector3 aim, ushort ammoId)
+    public static Matrix4x4 NockedArrow(Vector3 nock, Vector3 rest, Vector3 aim, ushort ammoId, bool seated = false)
     {
         var across = rest - nock;
         var heading = across.LengthSquared() > 1e-6f ? Vector3.Normalize(across) : aim;
         // The tail is as far behind the center as the tip is ahead of it
+        var center = seated ? nock : nock + heading * ThrownProjectile.TipReach(ammoId);
         return Matrix4x4.CreateScale(ThrownProjectile.ScaleOf(ammoId)) * ThrownProjectile.AlignedRotation(heading)
-            * Matrix4x4.CreateTranslation(nock + heading * ThrownProjectile.TipReach(ammoId));
+            * Matrix4x4.CreateTranslation(center);
     }
 }

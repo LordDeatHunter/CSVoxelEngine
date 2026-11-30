@@ -119,7 +119,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Graphics/                    # shader defines and the chunk-draw shader guard, cutout mips, tile materials
   Interaction/                 # raycast and targeting, mining, combat and the slice combo,
                                #   placement, support, doors and stairs, multiblocks, the selection
-                               #   outline, the bow's shot (BowShotTests), the stray on the move (AimSpreadTests), the cobweb and its blade and fall flags
+                               #   outline, the bow's shot (BowShotTests), the stray on the move (AimSpreadTests), the slingshot's ammo, damage and fork hold (SlingshotTests), the cobweb and its blade and fall flags
                                #   (CobwebTests), the rope's climb, chain and flags (RopeTests), a blade's on-hit
                                #   effects (OnHitEffectsTests); its own helper
                                #   SupportTestWorld
@@ -342,6 +342,8 @@ tools/                                # asset generators: models, animation clip
   generate-handsaw-sprites.py         # placeholder sprites of the bronze handsaw, its cast blade and the blade's mold silhouette
                                       #   (mold_saw.png, input to generate-mold-models.ps1); USER_TODO.md
   generate-flint-and-steel-sprite.py  # placeholder sprites of the flint and steel and its iron striker; USER_TODO.md
+  generate-slingshot-sprite.py        # placeholder slingshot sprite: a shaded fork from bow.png's and leather.png's colors;
+                                      #   USER_TODO.md
   generate-stone-pebble-art.py        # placeholder pebble sprites and cobbled tiles of each stone and the flint pile's tile,
                                       #   recolored by luminance rank from flint.png, cobblestone.png and stone.png; USER_TODO.md
   generate-jungle-rework-art.py       # placeholder mahogany bark/leaves, jungle vine, overgrown stone and mossy cobblestone tiles,

@@ -360,8 +360,9 @@ internal sealed class PlayerPasses : IDisposable
             rod.Render();
         }
 
-        if (!player.BowCharge.HasValue || ItemRegistry.TryGet(bow.AmmoId) is not { } ammo) return;
-        var arrow = BowString.NockedArrow(nock, arrowRest, aim, ammo.Id);
+        var ammoId = player.NockedAmmoId != 0 ? player.NockedAmmoId : bow.AmmoId;
+        if (!player.BowCharge.HasValue || ItemRegistry.TryGet(ammoId) is not { } ammo) return;
+        var arrow = BowString.NockedArrow(nock, arrowRest, aim, ammo.Id, seated: bow.Fork);
         DrawItemSprite(ammo, 0, arrow, viewProj, light);
     }
 

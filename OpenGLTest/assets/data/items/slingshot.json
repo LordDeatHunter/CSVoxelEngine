@@ -1,0 +1,15 @@
+{ "name": "Slingshot", "texture": "assets/textures/items/slingshot.png",
+  // A forked branch with a leather band: drawn like a bow (the bow pose; quicker to pull) but held upright with the fork
+  // facing the shooter, its band stretching back from the prong tips to the pouch in the string hand. It shoots any stone
+  // pebble, flint or obsidian, stone pebbles first, and each adds its own thrown damage to the slingshot's (BowShot), so a
+  // full pull hits harder than the stone thrown by hand and softer than an arrow. Placeholder sprite
+  // (tools/generate-slingshot-sprite.py, USER_TODO.md); the band is drawn by code between the prong tips.
+  "display": { "rotation": [0, -90, 0], "translation": [0, 0.1, -0.02], "scale": 0.8 },
+  "hands": 2,
+  "use": { "seconds": 0.55, "pose": "bow" },
+  "bow": { "ammo": "item/stone_pebble",
+           "alsoShoots": ["item/sandstone_pebble", "item/red_sandstone_pebble", "item/frost_stone_pebble",
+                          "item/charred_stone_pebble", "item/basalt_pebble", "item/hellrock_pebble", "item/flint",
+                          "item/obsidian"],
+           "speed": 36, "damage": 4, "gravity": 0.8, "fork": true,
+           "string": { "top": [8, 4], "bottom": [24, 4], "grip": [16, 24], "thickness": 1.2, "color": [120, 78, 48] } } }

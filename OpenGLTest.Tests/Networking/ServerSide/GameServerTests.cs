@@ -3225,6 +3225,39 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ASlingshotShotFliesTheServersPickOfThePebblesTheArcherCarriesAndEveryClientSeesIt()
+    {
+        using var archer = Connect("Archer");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(archer.Server!.Value.Spawn);
+        var slingshot = ContentRegistry.RequireItem("slingshot");
+        GrantAsSurvival(archer, slingshot.Id, 1);
+        // Only one of the further pebbles: the server's pick is that one, and it is spent
+        var pebble = slingshot.Bow!.AlsoShoots[^1];
+        PlayerOf(archer).Inventory.Add(pebble, 1);
+        var seq = SendWorld(archer, WorldIntent.Shoot(arena.Eye, Vector3.UnitY, 1f, offhand: false));
+        Assert.True(AwaitResult(archer, seq), "the shot was refused");
+        Assert.Equal(0, PlayerOf(archer).Inventory.CountFor(pebble));
+        Tick(0.05);
+        Assert.NotEmpty(_world.Projectiles);
+        var inbox = InboxOf(watcher);
+        NetEntity? carried = null;
+        var sw = Stopwatch.StartNew();
+        while (carried == null && sw.Elapsed.TotalSeconds < 5)
+        {
+            _server.Pump(0.01);
+            Thread.Sleep(5);
+            DrainAll();
+            if (inbox.Entities?.Find(e => e.Kind == NetEntityKind.Projectile) is { Kind: NetEntityKind.Projectile } found)
+                carried = found;
+        }
+
+        Assert.NotNull(carried);
+        Assert.Equal(pebble, carried!.Value.ItemId);
+        Assert.Equal(slingshot.Bow.GravityScale, carried.Value.Yaw, 3);
+    }
+
+    [Fact]
     public void AWebshotArrowStringsWebsEveryClientReceivesWithTheirLifeAndThenTheirEnd()
     {
         using var archer = Connect("Archer");

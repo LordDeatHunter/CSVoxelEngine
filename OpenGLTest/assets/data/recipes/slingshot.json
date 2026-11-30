@@ -1,0 +1,10 @@
+{
+  // A forked branch and a leather band
+  "result": "item/slingshot",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/branch", "count": 2 },
+    { "item": "item/leather", "count": 1 }
+  ]
+}

@@ -354,7 +354,9 @@ internal sealed class LocalPlayer
         _hasHeld = _heldId != 0 && (Inventory.SelectedCount > 0 || Inventory.SelectedToolInstance > 0);
         Player.HoldingItem = _hasHeld;
         Player.HoldingLantern = _hasHeld && Simulation.Lanterns.LanternState.IsLantern(_heldId);
-        Player.HoldingBow = _hasHeld && ItemRegistry.TryGet(_heldId)?.Bow is not null;
+        var heldBow = _hasHeld ? ItemRegistry.TryGet(_heldId)?.Bow : null;
+        Player.HoldingBow = heldBow != null;
+        Player.NockedAmmoId = heldBow != null ? BowShot.AmmoIn(heldBow, Inventory) : (ushort)0;
         // A disabled offhand (a two-handed item in the main hand) is drawn empty
         _offhandId = Inventory.OffhandUsable ? Inventory.OffhandId : (ushort)0;
         HasOffhand = _offhandId != 0 && Inventory.OffhandCount > 0;

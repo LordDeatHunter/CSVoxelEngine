@@ -1,3 +1,4 @@
+using System;
 using System.Numerics;
 using VoxelEngine.Data;
 
@@ -8,7 +9,8 @@ namespace VoxelEngine.Items;
 /// speed and damage at a full draw (a partial draw scales both, <see cref="Interaction.BowShot"/>), how strongly gravity
 /// pulls the arrow, and the string drawn between the limb tips (<see cref="StringTop"/>, <see cref="StringBottom"/>, in
 /// the sprite's local unit square, the space <see cref="Player.HeldItemPose.SpriteMatrix"/> places). A webshot bow's arrows
-/// also string temporary webs where they strike (<see cref="Webs"/>).
+/// also string temporary webs where they strike (<see cref="Webs"/>). A slingshot (<see cref="Fork"/>) shoots any of
+/// several items (<see cref="AlsoShoots"/> beside <see cref="AmmoId"/>), each adding its own thrown damage.
 /// </summary>
 public sealed record BowProfile(
     ushort AmmoId,
@@ -21,6 +23,18 @@ public sealed record BowProfile(
     Rgba StringColor,
     WebShot? Webs = null)
 {
+    /// <summary>More items it shoots and spends when the player carries none of <see cref="AmmoId"/>, in order of
+    /// preference (<see cref="Interaction.BowShot.AmmoIn"/>); empty for a bow that shoots one thing.</summary>
+    public ushort[] AlsoShoots { get; init; } = [];
+
+    /// <summary>A slingshot: held upright with its fork facing the shooter and the band between its prong tips
+    /// (<see cref="StringTop"/>, <see cref="StringBottom"/>) stretching back to the pouch, rather than a bow standing
+    /// edge-on that bends (<see cref="Player.Posing.BowString.Held"/>).</summary>
+    public bool Fork { get; init; }
+
+    /// <summary>Whether it shoots <paramref name="id"/>.</summary>
+    public bool Shoots(ushort id) => id != 0 && (id == AmmoId || Array.IndexOf(AlsoShoots, id) >= 0);
+
     // The grip's default depth off the string, as a share of the chord
     private const float DefaultBraceShare = 0.33f;
 

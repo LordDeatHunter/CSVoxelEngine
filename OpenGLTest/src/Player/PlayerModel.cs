@@ -257,6 +257,11 @@ public class PlayerModel
     /// across the body, and the right arm hangs free for the string.</summary>
     public bool HoldingBow { get; set; }
 
+    /// <summary>What the held bow would shoot out of this player's inventory (<see cref="Interaction.BowShot.AmmoIn"/>),
+    /// the item drawn nocked on it; 0 where the inventory is not known (a remote player), which shows the bow's own
+    /// ammo.</summary>
+    public ushort NockedAmmoId { get; set; }
+
     /// <summary>Smoothed 0..1 amount the selected item is a bow carried in the left hand.</summary>
     public float BowCarry => _bowCarry;
 

@@ -98,10 +98,14 @@ public sealed class ItemDefinition
 
     /// <summary>The <c>bow</c> object's fields: <c>ammo</c> (the item shot and spent, required), <c>speed</c> (blocks per
     /// second at a full draw, required), <c>damage</c> (at a full draw, required), <c>gravity</c> (the share of the usual
-    /// pull on the arrow, default 1) and <c>string</c>.</summary>
+    /// pull on the arrow, default 1), <c>alsoShoots</c> (more items it shoots and spends when it has no <c>ammo</c>,
+    /// in order of preference), <c>fork</c> (a slingshot: held upright with its fork facing the shooter, its band
+    /// stretching instead of its frame bending) and <c>string</c>.</summary>
     public sealed class BowDefinition
     {
         public string? Ammo { get; set; }
+        public string[]? AlsoShoots { get; set; }
+        public bool? Fork { get; set; }
         public float? Speed { get; set; }
         public float? Damage { get; set; }
         public float? Gravity { get; set; }
