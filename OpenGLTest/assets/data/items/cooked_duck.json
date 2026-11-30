@@ -1,0 +1,8 @@
+{
+  // Raw Duck off the campfire: food that restores health by its own amount (use.action "heal" with heals; HealItem),
+  // refused at full health and spent one per use. The sprite is placeholder art.
+  "name": "Roast Duck",
+  "texture": "assets/textures/items/cooked_duck.png",
+  "use": { "action": "heal", "seconds": 1.4 },
+  "heals": 16
+}

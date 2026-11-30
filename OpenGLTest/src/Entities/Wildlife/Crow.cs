@@ -197,7 +197,7 @@ public sealed class Crow : FlyingAnimal, IItemThief
         && NearestThreatSquared(targets) <= WildlifeConfig.CrowNoticeRangeBlocks * WildlifeConfig.CrowNoticeRangeBlocks;
 
     /// <inheritdoc />
-    protected override Vector3? ChoosePerchSpot(ChunkManager chunks) => TreePerch.Find(chunks, Position);
+    protected override Vector3? ChoosePerchSpot(ChunkManager chunks) => PerchSearch.Tree(chunks, Position);
 
     /// <inheritdoc />
     protected override bool StaysPerchedNear(IMobTarget target) => InPeckReach(Position, target.Eye);

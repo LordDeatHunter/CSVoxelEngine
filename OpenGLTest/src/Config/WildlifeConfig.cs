@@ -800,14 +800,32 @@ public static class WildlifeConfig
     public const int WindSeedGroupMin = 3;
     public const int WindSeedGroupMax = 7;
 
+    // --- Water strider (WaterStrider) ---
+    // It skates the water in jerks: a stroke of StriderStrokeSeconds at half StriderStrokeSpeed (a walker afloat
+    // paddles at half its walk), then a glide of StriderGlideMin..MaxSeconds; no stroke where the water does not
+    // reach StriderProbeBlocks ahead. WaterTurnChance of the surface critter turns look for open water near the
+    // target first, for the species of the water's surface (CritterSpawnRules.WaterSurface).
+    public const float StriderHeight = 0.06f;
+    public const float StriderHalfExtent = 0.12f;
+    public const float StriderStrokeSpeed = 6f;
+    public const float StriderStrokeSeconds = 0.18f;
+    public const float StriderGlideMinSeconds = 0.5f;
+    public const float StriderGlideMaxSeconds = 1.8f;
+    public const float StriderProbeBlocks = 0.9f;
+    public const float StriderSpawnWeight = 1f;
+    public const int StriderGroupMin = 2;
+    public const int StriderGroupMax = 5;
+    public const float WaterTurnChance = 0.2f;
+
     // --- Shy birds (Bird: the owl, the seagull, the parrot) ---
     // Each flies about and perches like any FlyingAnimal (in a tree when its tuning says so). Whoever a hit could hurt
     // within its flee range puts it to flight: it heads BirdFleeLeadBlocks straight away from them at
     // BirdFleeSpeedFactor of its cruise; a blow has it flee anybody within BirdAlarmRangeBlocks for BirdAlarmSeconds.
     // A thief (a thief range above 0: the seagull) goes for a loose item that far off, takes it within
-    // BirdThiefReach and leaves the next alone for BirdThiefCooldownSeconds. A tuning is: height, half width, flight
-    // (cruise, vertical, acceleration, hover min, hover max, clearance, bob, bob hz), flee range, tree perch, thief
-    // range. A wildlife turn that picks a species with a group above 1 (the parrot's pair) places the rest of the
+    // BirdThiefReach and leaves the next alone for BirdThiefCooldownSeconds. A floater (a paddle speed above 0: the
+    // duck) comes down on open water when some is near and paddles about there at that speed. A tuning is: height,
+    // half width, flight (cruise, vertical, acceleration, hover min, hover max, clearance, bob, bob hz), flee range,
+    // tree perch, thief range, paddle speed. A wildlife turn that picks a species with a group above 1 (the parrot's pair) places the rest of the
     // group within CompanySpreadBlocks of the first.
     public const float BirdFleeSpeedFactor = 1.4f;
     public const float BirdFleeLeadBlocks = 10f;
@@ -821,11 +839,17 @@ public static class WildlifeConfig
     public static readonly BirdTuning SeagullTuning =
         new(0.55f, 0.35f, new FlightTuning(7.5f, 5f, 9f, 3f, 7f, 0.4f, 0.2f, 0.7f), 7f, TreePerch: false,
             ThiefRangeBlocks: 14f);
+    public static readonly BirdTuning DuckTuning =
+        new(0.45f, 0.3f, new FlightTuning(6.5f, 4.5f, 9f, 2.5f, 5f, 0.4f, 0.15f, 0.8f), 6f, TreePerch: false,
+            PaddleSpeed: 1.6f);
     public static readonly BirdTuning ParrotTuning =
         new(0.5f, 0.3f, new FlightTuning(6.5f, 5f, 9f, 2.5f, 5f, 0.4f, 0.15f, 0.9f), 6f, TreePerch: true);
     public const float OwlSpawnWeight = 0.5f;
     public const float SeagullSpawnWeight = 1f;
     public const float ParrotSpawnWeight = 0.8f;
+    public const float DuckSpawnWeight = 1f;
+    public const int DuckGroupMin = 2;
+    public const int DuckGroupMax = 4;
     public const int ParrotGroupMin = 2;
     public const int ParrotGroupMax = 2;
     public const int CompanySpreadBlocks = 3;

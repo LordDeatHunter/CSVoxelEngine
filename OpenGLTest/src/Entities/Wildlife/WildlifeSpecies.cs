@@ -61,6 +61,8 @@ public enum WildlifeKind : byte
     CaveBat = 50,
     Hummingbird = 51,
     WindSeed = 52,
+    Duck = 53,
+    WaterStrider = 54,
 }
 
 /// <summary>
@@ -153,6 +155,10 @@ public static class WildlifeSpecies
         new(WindSeed.EntityName, (t, p, s) => new WindSeed(t, p, s), WindSeed.ValidateContent,
             WildlifeConfig.WindSeedHeight, WildlifeConfig.WindSeedHalfExtent, Flies: true, Critter: true,
             GroupMin: WildlifeConfig.WindSeedGroupMin, GroupMax: WildlifeConfig.WindSeedGroupMax),
+        BirdKin(Bird.DuckName, WildlifeKind.Duck, WildlifeConfig.DuckGroupMin, WildlifeConfig.DuckGroupMax),
+        new(WaterStrider.EntityName, (t, p, s) => new WaterStrider(t, p, s), WaterStrider.ValidateContent,
+            WildlifeConfig.StriderHeight, WildlifeConfig.StriderHalfExtent, Critter: true,
+            GroupMin: WildlifeConfig.StriderGroupMin, GroupMax: WildlifeConfig.StriderGroupMax),
     ];
 
     private static WildlifeSpeciesInfo BatKin(string name, WildlifeKind kind, CritterHours hours, int groupMin,
@@ -254,6 +260,10 @@ public static class WildlifeSpecies
     /// <summary>Whether <paramref name="kind"/> is a critter (<see cref="FlyingCritter"/>, <see cref="Critter"/>): one
     /// hit point, harmless, never a champion, spawned in a group.</summary>
     public static bool IsCritter(WildlifeKind kind) => Of(kind).Critter;
+
+    /// <summary>Whether <paramref name="kind"/> is a critter of the water's surface: its spawner places it on open
+    /// water instead of dry ground (the water strider).</summary>
+    public static bool LivesOnWater(WildlifeKind kind) => kind == WildlifeKind.WaterStrider;
 
     /// <summary>Whether a step squashes <paramref name="kind"/>: a critter of the ground no taller than
     /// <see cref="WildlifeConfig.CritterSquashMaxHeight"/> (a beetle, never a frog or anything that flies).</summary>

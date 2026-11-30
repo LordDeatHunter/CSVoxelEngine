@@ -75,6 +75,8 @@ public static class WildlifeSpawnRules
             [Biome.Forest, Biome.Desert, Biome.Taiga, Biome.Steppe, Biome.Savanna, Biome.Jungle], NearWater: true,
             Beach: true),
         new(WildlifeKind.Parrot, WildlifeConfig.ParrotSpawnWeight, [Biome.Jungle]),
+        new(WildlifeKind.Duck, WildlifeConfig.DuckSpawnWeight,
+            [Biome.Forest, Biome.Taiga, Biome.Steppe, Biome.Savanna, Biome.Jungle], NearWater: true),
         new(WildlifeKind.Dragonfly, WildlifeConfig.DragonflySpawnWeight,
             [Biome.Forest, Biome.Taiga, Biome.Steppe, Biome.Savanna, Biome.Jungle], NearWater: true,
             AnywhereBiomes: [Biome.Jungle]),

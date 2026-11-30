@@ -1,5 +1,6 @@
 using System;
 using VoxelEngine.Entities.Wildlife;
+using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Sky;
@@ -35,6 +36,14 @@ public static class CritterSpawnRules
         new(WildlifeKind.CrystalSnail, WildlifeConfig.CrystalSnailSpawnWeight, [CaveBiome.Crystal]),
         new(WildlifeKind.CinderBeetle, WildlifeConfig.CinderBeetleCaveSpawnWeight, [CaveBiome.MagmaDeep]),
         new(WildlifeKind.CaveBat, WildlifeConfig.CaveBatSpawnWeight, Enum.GetValues<CaveBiome>()),
+    ];
+
+    /// <summary>Every rule of the critters of the water's surface (a pond, a lake, a river; never the sea), by the
+    /// biome of the water's column.</summary>
+    public static readonly RealmCritterRule<Biome>[] WaterSurface =
+    [
+        new(WildlifeKind.WaterStrider, WildlifeConfig.StriderSpawnWeight,
+            [Biome.Forest, Biome.Taiga, Biome.Steppe, Biome.Savanna, Biome.Jungle]),
     ];
 
     /// <summary>Every sky critter rule.</summary>

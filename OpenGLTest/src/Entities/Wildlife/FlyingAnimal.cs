@@ -52,6 +52,12 @@ public abstract class FlyingAnimal : Animal
     /// a hummingbird, a drifting seed).</summary>
     protected virtual bool Perches => true;
 
+    /// <summary>Whether it also comes down on water, to float there (a duck). False by default: only solid ground.</summary>
+    protected virtual bool LandsOnWater => false;
+
+    /// <summary>How fast it moves about while down (a duck paddling), 0 for one that sits still.</summary>
+    protected virtual float PerchedSpeed => 0f;
+
     /// <summary>Where it would rather land than on whatever ground lies below (a tree top), or null for any
     /// ground. Asked once per rest; a spot it cannot reach in time is given up.</summary>
     protected virtual Vector3? ChoosePerchSpot(ChunkManager chunks) => null;
@@ -115,8 +121,10 @@ public abstract class FlyingAnimal : Animal
 
         if (_perched && !IsDying)
         {
-            // On the ground it is a walker standing still: gravity settles it there and holds it
-            Walk(Vector3.Zero, null, 0f, 0f, 0f, deltaTime, chunks);
+            // Down it is a walker: gravity settles it there and holds it (afloat, when it came down on water), and
+            // it stands still unless its species moves about down there
+            var speed = PerchedSpeed * MoveFactor;
+            Walk(speed > 0f ? move : Vector3.Zero, null, speed, speed, 0f, deltaTime, chunks);
             return;
         }
 
@@ -166,14 +174,16 @@ public abstract class FlyingAnimal : Animal
         if (GroundToLandOn(chunks)) Land();
     }
 
-    // Whether solid ground (never water, which the probe also stops at) lies within the landing drop below
+    // Whether solid ground lies within the landing drop below; water, which the probe also stops at, only for a
+    // species that floats (never a burning fluid)
     private bool GroundToLandOn(ChunkManager chunks)
     {
         var bottom = Position.Y - BodyHeight * 0.5f;
         if (FlightSteering.GroundBelow(chunks, Position, bottom, WildlifeConfig.FlyerLandDropBlocks) is not { } depth)
             return false;
         var (x, y, z) = new Vector3(Position.X, bottom - depth - 0.5f, Position.Z).BlockCell();
-        return BlockType.IsSolid(chunks.GetBlockGlobal(x, y, z));
+        var id = chunks.GetBlockGlobal(x, y, z);
+        return BlockType.IsSolid(id) || (LandsOnWater && PerchSearch.IsCalmWater(id));
     }
 
     private void Land()

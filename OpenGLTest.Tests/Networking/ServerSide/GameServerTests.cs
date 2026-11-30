@@ -777,6 +777,8 @@ public sealed class GameServerTests : IDisposable
     [InlineData(VoxelEngine.Entities.Wildlife.Bird.ParrotName, NetEntityKind.Parrot)]
     [InlineData(VoxelEngine.Entities.Wildlife.Bat.CaveBatName, NetEntityKind.CaveBat)]
     [InlineData(VoxelEngine.Entities.Wildlife.WindSeed.EntityName, NetEntityKind.WindSeed)]
+    [InlineData(VoxelEngine.Entities.Wildlife.Bird.DuckName, NetEntityKind.Duck)]
+    [InlineData(VoxelEngine.Entities.Wildlife.WaterStrider.EntityName, NetEntityKind.WaterStrider)]
     public void AWildAnimalOnTheServerReachesAClientAsItsOwnKind(string name, NetEntityKind kind)
     {
         using var client = Connect("Watcher");

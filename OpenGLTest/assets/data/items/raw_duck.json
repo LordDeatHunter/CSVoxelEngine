@@ -1,0 +1,6 @@
+{
+  // A duck's meat (loot/duck.json). Inedible raw: a lit campfire cooks it (recipes/cook/raw_duck.json).
+  // The sprite is placeholder art (tools/generate-game-meat-sprites.py).
+  "name": "Raw Duck",
+  "texture": "assets/textures/items/raw_duck.png"
+}

@@ -472,8 +472,10 @@ public static class NetFraming
     /// 125: the shy birds (<see cref="NetEntityKind.Owl"/>, <c>Seagull</c>, <c>Parrot</c>); an older client would
     /// drop them.
     /// 126: the bats, the hummingbird and the wind seed (<see cref="NetEntityKind.Bat"/>, <c>CaveBat</c>,
-    /// <c>Hummingbird</c>, <c>WindSeed</c>); an older client would drop them.</summary>
-    public const int ProtocolVersion = 126;
+    /// <c>Hummingbird</c>, <c>WindSeed</c>); an older client would drop them.
+    /// 127: the duck and the water strider (<see cref="NetEntityKind.Duck"/>, <c>WaterStrider</c>); an older client
+    /// would drop them.</summary>
+    public const int ProtocolVersion = 127;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

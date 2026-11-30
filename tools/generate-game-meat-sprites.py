@@ -1,13 +1,16 @@
-"""Placeholder sprites for the hare's and the goat's meat: the venison sprites with every color remapped.
+"""Placeholder sprites for the hare's, the goat's and the duck's meat: the venison sprites with every color remapped.
 
   raw_hare.png, cooked_hare.png      a paler cut
   raw_goat.png, cooked_goat.png      a darker one
+  raw_duck.png, cooked_duck.png      a rosier one
 
 Reads OpenGLTest/assets/textures/items/raw_venison.png and cooked_venison.png and writes the four files beside
 them. A palette swap only: each source color maps to exactly one new color, so the color count never grows.
-Run from the repository root: python tools/generate-game-meat-sprites.py
+Run from the repository root: python tools/generate-game-meat-sprites.py [name ...]
+(with names, only those animals' sprites are written, so a hand-edited one is left alone).
 """
 import os
+import sys
 
 from PIL import Image
 
@@ -17,6 +20,7 @@ ITEMS = os.path.join('OpenGLTest', 'assets', 'textures', 'items')
 VARIANTS = {
     'hare': ((1.0, 0.95, 0.95), 0.22),
     'goat': ((0.82, 0.74, 0.78), 0.0),
+    'duck': ((1.0, 0.8, 0.86), 0.1),
 }
 
 
@@ -35,6 +39,8 @@ def main():
     for state in ('raw', 'cooked'):
         source = Image.open(os.path.join(ITEMS, f'{state}_venison.png')).convert('RGBA')
         for name, (gains, lift) in VARIANTS.items():
+            if len(sys.argv) > 1 and name not in sys.argv[1:]:
+                continue
             image = source.copy()
             pixels = image.load()
             for y in range(image.height):

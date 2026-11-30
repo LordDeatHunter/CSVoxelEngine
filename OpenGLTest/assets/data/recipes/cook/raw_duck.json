@@ -1,0 +1,7 @@
+{
+  // Raw Duck roasted on a lit campfire.
+  "input": "item/raw_duck",
+  "result": "item/cooked_duck",
+  "count": 1,
+  "cookSeconds": 10
+}

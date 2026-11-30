@@ -31,6 +31,8 @@ public sealed class CritterSpawner(WildlifeManager wildlife, MobCaps caps)
 
     private readonly SpawnTurnTimer _turn = new();
     private readonly Func<WildlifeKind, bool> _critter = kind => WildlifeSpecies.IsCritter(kind) && wildlife.Runs(kind);
+    private readonly Func<WildlifeKind, bool> _landCritter =
+        kind => WildlifeSpecies.IsCritter(kind) && !WildlifeSpecies.LivesOnWater(kind) && wildlife.Runs(kind);
     private readonly Func<WildlifeKind, bool> _lightDrawn =
         kind => WildlifeSpecies.IsLightDrawn(kind) && wildlife.Runs(kind);
 
@@ -55,11 +57,42 @@ public sealed class CritterSpawner(WildlifeManager wildlife, MobCaps caps)
             && Random.Shared.NextSingle() < WildlifeConfig.LampTurnChance && TrySpawnAtLight(chunks, target, night))
             return;
 
+        if (Random.Shared.NextSingle() < WildlifeConfig.WaterTurnChance && TrySpawnOnWater(chunks, target, night))
+            return;
+
         if (!MobSpawner.TryFindSurfaceSpawn(chunks, SpawnOrigin.Of(target), WildlifeConfig.CritterSpawnMinRadiusBlocks,
                 WildlifeConfig.CritterSpawnMaxRadiusBlocks, WildlifeConfig.CritterSpawnTries, out var x, out var groundY,
                 out var z))
             return;
-        if (PickOnSurface(chunks, x, groundY, z, night, _critter) is { } kind) PlaceGroup(chunks, kind, x, groundY, z);
+        if (PickOnSurface(chunks, x, groundY, z, night, _landCritter) is { } kind) PlaceGroup(chunks, kind, x, groundY, z);
+    }
+
+    // A water turn: with surface water near the target, a water column of the ring takes a group of a species of the
+    // water's surface, each standing on a water top of its own
+    private bool TrySpawnOnWater(ChunkManager chunks, IMobTarget target, float night)
+    {
+        var (tx, _, tz) = target.Eye.BlockCell();
+        if (!MobSpawner.IsNearSurfaceWater(chunks, tx, tz, WildlifeConfig.CritterSpawnMaxRadiusBlocks)) return false;
+        if (!MobSpawner.TryFindWaterSpawn(chunks, SpawnOrigin.Of(target), WildlifeConfig.CritterSpawnMinRadiusBlocks,
+                WildlifeConfig.CritterSpawnMaxRadiusBlocks, WildlifeConfig.CritterSpawnTries, out var x, out _,
+                out var waterTopY, out var z, out var biome))
+            return false;
+        if (CritterSpawnRules.Pick(CritterSpawnRules.WaterSurface, biome, night, Random.Shared.NextSingle(), _critter)
+            is not { } kind)
+            return false;
+
+        var (min, max) = WildlifeSpecies.GroupOf(kind);
+        var group = Random.Shared.Next(min, max + 1);
+        var spread = WildlifeConfig.CritterGroupSpreadBlocks;
+        var placed = false;
+        for (var i = 0; i < group; i++)
+        {
+            var nx = i == 0 ? x : x + (int)MathF.Round((Random.Shared.NextSingle() * 2f - 1f) * spread);
+            var nz = i == 0 ? z : z + (int)MathF.Round((Random.Shared.NextSingle() * 2f - 1f) * spread);
+            if (!chunks.TryGetCell(nx, waterTopY, nz, out var id, out _) || !PerchSearch.IsCalmWater(id)) continue;
+            placed |= Place(chunks, kind, nx, waterTopY, nz);
+        }
+        return placed;
     }
 
     // A lamp turn: the first column near the target whose air is lit takes a group of a light-drawn species of its

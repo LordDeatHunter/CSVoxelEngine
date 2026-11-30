@@ -6,11 +6,12 @@ using VoxelEngine.Chunks;
 namespace VoxelEngine.Entities.Wildlife;
 
 /// <summary>
-/// The shy birds, three species of one habit, each a proper animal (a few hit points, feathers for loot) that never
+/// The shy birds, four species of one habit, each a proper animal (a few hit points, feathers for loot) that never
 /// fights: the <b>owl</b> of the taiga's spruce crowns, the <b>seagull</b> of the beaches, a thief of loose items
-/// like the crow (<see cref="IItemThief"/>), and the <b>parrot</b> of the jungle, which comes in pairs. Left alone
-/// one flies about and comes down to rest (<see cref="FlyingAnimal"/>: in a tree, <see cref="TreePerch"/>, when its
-/// species likes one). Whoever a hit could hurt within its <see cref="BirdTuning.FleeRangeBlocks"/> puts it to
+/// like the crow (<see cref="IItemThief"/>), the <b>parrot</b> of the jungle, which comes in pairs, and the
+/// <b>duck</b> of the waterside, which comes down on the water in a small raft and paddles about there. Left alone
+/// one flies about and comes down to rest (<see cref="FlyingAnimal"/>: in a tree or on open water,
+/// <see cref="PerchSearch"/>, when its species likes one). Whoever a hit could hurt within its <see cref="BirdTuning.FleeRangeBlocks"/> puts it to
 /// flight: it takes off and flies straight away from them, fast, and keeps going while they keep near; a blow does
 /// the same for <see cref="WildlifeConfig.BirdAlarmSeconds"/>. Main thread only.
 /// </summary>
@@ -25,6 +26,9 @@ public sealed class Bird(EntityType type, Vector3 position, WildlifeKind kind, b
 
     /// <inheritdoc cref="OwlName" />
     public const string ParrotName = "parrot";
+
+    /// <inheritdoc cref="OwlName" />
+    public const string DuckName = "duck";
 
     public const string TakeoffClip = "takeoff";
     public const string LandClip = "land";
@@ -43,6 +47,7 @@ public sealed class Bird(EntityType type, Vector3 position, WildlifeKind kind, b
         WildlifeKind.Owl => WildlifeConfig.OwlTuning,
         WildlifeKind.Seagull => WildlifeConfig.SeagullTuning,
         WildlifeKind.Parrot => WildlifeConfig.ParrotTuning,
+        WildlifeKind.Duck => WildlifeConfig.DuckTuning,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "not a bird"),
     };
 
@@ -139,9 +144,18 @@ public sealed class Bird(EntityType type, Vector3 position, WildlifeKind kind, b
     /// <inheritdoc />
     public override bool Ignores(IMobTarget target) => target.IsImmune;
 
+    /// <summary>Whether the species comes down on water and paddles there (the duck).</summary>
+    public bool Floats => _tuning.PaddleSpeed > 0f;
+
+    /// <inheritdoc />
+    protected override bool LandsOnWater => Floats;
+
+    /// <inheritdoc />
+    protected override float PerchedSpeed => _tuning.PaddleSpeed;
+
     /// <inheritdoc />
     protected override Vector3? ChoosePerchSpot(ChunkManager chunks) =>
-        _tuning.TreePerch ? TreePerch.Find(chunks, Position) : null;
+        Floats ? PerchSearch.Water(chunks, Position) : _tuning.TreePerch ? PerchSearch.Tree(chunks, Position) : null;
 
     /// <inheritdoc />
     protected override void TickCooldowns(float scaledDelta)

@@ -1,0 +1,17 @@
+{
+  // One cut of meat and a feather or two.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/raw_duck", "weight": 1, "count": 1 }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/feather", "weight": 1, "count": { "min": 1, "max": 2 } }
+      ]
+    }
+  ]
+}

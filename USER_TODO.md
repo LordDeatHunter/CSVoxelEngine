@@ -440,6 +440,11 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   six humanoid group names (wings and front legs are `ArmL`/`ArmR`), everything nested under `Torso`, the clips `idle`,
   `fly` (firefly, butterfly) or `walk` (beetle, frog), `hurt`, `death` and `spawn`, and the firefly's mask matching its
   skin's layout. Delete the generator once the art is hand-made.
+- [ ] **Duck and water strider** — `duck.bbmodel` (a mallard: green head, white ring, brown chest, blue wing patch;
+  the shy birds' rig and clips) and `water_strider.bbmodel` (a thin body on four long legs: `ArmR`/`ArmL` the mid
+  pair, `LegR`/`LegL` the hind pair; clips `idle`, `walk` (the stroke), `hurt`, `death`, `spawn`), embedded 64x64
+  skins, built in Blockbench through its MCP plugin from a throwaway session script. Item sprites `raw_duck.png` and
+  `cooked_duck.png`: the venison sprites palette-swapped by `tools/generate-game-meat-sprites.py duck`.
 - [ ] **Small flyers** — `bat.bbmodel` and `cave_bat.bbmodel` (one rig; brown, and slate gray; clips `idle`, `fly`,
   `hang` (upside down, wings wrapped), `hurt`, `death`, `spawn`), `hummingbird.bbmodel` (green, red throat, long
   beak; `idle` and `fly` are both the wing blur) and `wind_seed.bbmodel` (a husk on a stalk under a white tuft; the

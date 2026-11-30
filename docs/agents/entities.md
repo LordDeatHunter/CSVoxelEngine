@@ -652,12 +652,15 @@ underground search a dark, torch-safe cave floor of any cave biome (`WildlifeMan
 `PlagueRatChance` of the packs are led by a plague rat or are one alone (`Simulation/RatPack`). Living rats count in
 the wildlife population, not the hostile one. `RatTests`; `visual-examples/rats.json`.
 
-**The shy birds** (`Bird`, one class over three species, each with a `BirdTuning` in `WildlifeConfig`; Blockbench
-models, `USER_TODO.md`): the **owl** (taiga, hp 8, glowing eyes), the **seagull** (beach columns, hp 8) and the
+**The shy birds** (`Bird`, one class over four species, each with a `BirdTuning` in `WildlifeConfig`; Blockbench
+models, `USER_TODO.md`): the **owl** (taiga, hp 8, glowing eyes), the **seagull** (beach columns, hp 8), the
 **parrot** (jungle, hp 6, in pairs: a wildlife turn that picks a species whose `WildlifeSpecies.GroupOf` is above 1
-places the rest of the group within `CompanySpreadBlocks`). Proper animals of the wildlife budget, loot table `bird`
+places the rest of the group within `CompanySpreadBlocks`) and the **duck** (waterside, hp 6, rafts of 2-4, loot
+`duck`: raw duck, which a campfire roasts, and feathers). Proper animals of the wildlife budget, loot table `bird`
 (1-2 feathers), that never fight. Each is a `FlyingAnimal` (airborne, then down to rest, in a crown when its tuning
-says `TreePerch`: `TreePerch.Find`, the crow's search, shared). One **heeds** whoever a hit could hurt within its
+says `TreePerch`: `PerchSearch.Tree`, the crow's search, shared). The duck is a **floater** (a `PaddleSpeed` above
+0): its perch is open water (`PerchSearch.Water`, `FlyingAnimal.LandsOnWater`: never a burning fluid), where it
+floats like any body and paddles toward its wander point (`FlyingAnimal.PerchedSpeed`; ashore it waddles). One **heeds** whoever a hit could hurt within its
 flee range (within `BirdAlarmRangeBlocks` for `BirdAlarmSeconds` after a blow), takes off and flies to
 `Bird.FleeGoal`: `BirdFleeLeadBlocks` straight away, above their head, at `BirdFleeSpeedFactor`. **Item thieves** are
 one rule now (`IItemThief`, `PrizeErrand`): the manager's `SendThieves`/`TakeLoot` serve the crow and any bird whose
@@ -678,6 +681,14 @@ posture, so a mirror hangs with it. The surface bat does not come out of cave mo
 flower, desert flower, cactus flower, ember bloom), never the one it just left when there is another, or with none
 about to some point near it. The **wind seed** (`WindSeed`, the sky's Meadow islands, groups) only drifts.
 `SmallFlyerTests`; `visual-examples/small-flyers.json`.
+
+**The water strider** (`WaterStrider`, a critter of fresh water: forest, taiga, steppe, savanna and jungle ponds,
+lakes and rivers, never the sea) stands on the water (a tiny floating walker) and skates in jerks: a stroke of
+`StriderStrokeSeconds`, then a glide, and no stroke where the water does not reach `StriderProbeBlocks` ahead
+(`WaterStrider.WaterAhead`), so it never leaves it. It has no land rule (`WildlifeSpecies.LivesOnWater`):
+`WaterTurnChance` of the surface critter turns look for a water column near the target
+(`MobSpawner.TryFindWaterSpawn`) and place a group of `CritterSpawnRules.WaterSurface`'s species on water tops.
+`WaterSurfaceTests` (the duck's too); no scenario films these two yet (no open water at the known coordinates).
 
 ### Critters
 

@@ -1,0 +1,9 @@
+{
+  "name": "Duck",
+  // The duck of the waterside: it comes in a small raft, lands on the water and paddles about, and flies off from
+  // whoever comes near (Bird, WildlifeConfig.DuckTuning)
+  "attitude": "neutral",
+  "hp": 6,
+  "loot": "duck",
+  "model": "assets/models/entity/duck.bbmodel"
+}
