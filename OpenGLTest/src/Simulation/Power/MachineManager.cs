@@ -31,7 +31,9 @@ namespace VoxelEngine.Simulation.Power;
 /// its progress from the station snapshot (<see cref="WriteNet"/>), for the look-at label. A machine whose block is gone
 /// drops what it held. Main thread only.
 /// </summary>
-public sealed class MachineManager(Func<(int X, int Y, int Z), bool>? pipedWater = null)
+public sealed class MachineManager(
+    Func<(int X, int Y, int Z), bool>? pipedWater = null,
+    Action<(int X, int Y, int Z), float>? strike = null)
 {
     /// <summary>What one crusher or sawmill holds: its input, how many, and how far the unit being worked is.</summary>
     public sealed class MachineState
@@ -142,7 +144,14 @@ public sealed class MachineManager(Func<(int X, int Y, int Z), bool>? pipedWater
         {
             if (profile.Machine == MachineKind.Bellows)
             {
-                Stroke(cell, speed, deltaTime, pumpBellows);
+                Stroke(cell, speed, deltaTime, MachineConfig.BellowsStrokeSeconds,
+                    at => pumpBellows(at, MachineConfig.BellowsStrokeFallBlocks));
+                continue;
+            }
+            // A trip hammer lands a hit on the work station under it at its pace (the world's strike, when it has one)
+            if (profile.Machine == MachineKind.Hammer)
+            {
+                if (strike != null) Stroke(cell, speed, deltaTime, profile.Seconds, at => strike(at, profile.Seconds / speed));
                 continue;
             }
             if (pull) PullInput(cell, profile.Machine, chunks, chests);
@@ -232,8 +241,8 @@ public sealed class MachineManager(Func<(int X, int Y, int Z), bool>? pipedWater
     }
 
     // A bellows strokes once its clock has run a stroke's length at its network's speed; a still one starts over
-    private void Stroke((int X, int Y, int Z) cell, float speed, float deltaTime,
-        Func<(int X, int Y, int Z), float, bool> pumpBellows)
+    private void Stroke((int X, int Y, int Z) cell, float speed, float deltaTime, float seconds,
+        Action<(int X, int Y, int Z)> act)
     {
         if (speed <= 0f)
         {
@@ -241,10 +250,10 @@ public sealed class MachineManager(Func<(int X, int Y, int Z), bool>? pipedWater
             return;
         }
         var clock = _strokeClocks.GetValueOrDefault(cell) + deltaTime * speed;
-        if (clock >= MachineConfig.BellowsStrokeSeconds)
+        if (clock >= seconds)
         {
-            clock -= MachineConfig.BellowsStrokeSeconds;
-            pumpBellows(cell, MachineConfig.BellowsStrokeFallBlocks);
+            clock -= seconds;
+            act(cell);
         }
         _strokeClocks[cell] = clock;
     }
@@ -265,7 +274,7 @@ public sealed class MachineManager(Func<(int X, int Y, int Z), bool>? pipedWater
                 drops.Spawn(state.InputId, new Vector3(cell.X, cell.Y, cell.Z));
         }
         foreach (var cell in _strokeClocks.Keys.Where(c => chunks.ChunkAt(c.X, c.Y, c.Z) != null
-                     && KindAt(chunks, c) != MachineKind.Bellows).ToList())
+                     && KindAt(chunks, c) is not (MachineKind.Bellows or MachineKind.Hammer)).ToList())
             _strokeClocks.Remove(cell);
         foreach (var cell in Ports.Cells.Where(c => chunks.ChunkAt(c.X, c.Y, c.Z) != null
                      && KindAt(chunks, c) == MachineKind.None).ToList())

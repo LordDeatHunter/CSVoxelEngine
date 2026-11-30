@@ -41,6 +41,8 @@
 - [ ] **Steel gear and spring** — `items/steel_gear.png`, `hot_steel_gear.png`, `steel_spring.png` and
   `hot_steel_spring.png` are generated 32x32 five-color stand-ins (`tools/generate-steel-part-sprites.py`; delete it once
   they are replaced). Keep the hot pair in the glowing ramp the other hot steel parts use.
+- [ ] **Trip hammer** — `models/block/trip_hammer.json` is a one-box placeholder (log sides, anvil ends); it wants a frame
+  with a cam-lifted hammer over the station below, the hitbox equal to its parts.
 - [ ] **Stamp mill** — `models/block/stamp_mill.json` (a plank floor, a cobble mortar, log posts and beams, three anvil-tiled
   stamps) is a hand-written 2x2x2 placeholder, and `stamp_mill_frame` wears plain `oak_planks`. Keep the model inside
   0..32 with no face covering a whole cell plane and its `multiblock.boxes` around it.

@@ -18,6 +18,10 @@ public enum MachineKind : byte
     /// <summary>Washes its input by the ore washer's recipes (<c>recipes/wash</c>) while water touches it: crushed ore into
     /// washed ore and a trace metal's flecks.</summary>
     Wash,
+
+    /// <summary>Lands a tool hit on the work station under it (an anvil, a fleshing beam, a leather table) every
+    /// <see cref="PowerProfile.Seconds"/> at speed 1, as a hand's hammer would.</summary>
+    Hammer,
 }
 
 /// <summary>The rules every machine kind shares.</summary>

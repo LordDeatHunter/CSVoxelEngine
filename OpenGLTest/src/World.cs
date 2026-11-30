@@ -607,7 +607,9 @@ public class World
             // The per-job components: each only stores its references here and reads this world lazily
             Strikes = new MobStrikes(this, _debris, Sounds, serverMode);
             FluidPipes = new FluidPipeManager(_kilns, _casting);
-            Machines = new MachineManager(cell => FluidPipes.SuppliesWater(_chunkManager, cell));
+            // A trip hammer's stroke is a hand's hammer hit on the work station under it, its gap the stroke's own length
+            Machines = new MachineManager(cell => FluidPipes.SuppliesWater(_chunkManager, cell),
+                (cell, gap) => Interactions?.WorkStationHit(new Vector3(cell.X, cell.Y - 1, cell.Z), gap, gap, null));
             // A pipe tracks a station nobody touched yet as its first right-click would (Interactions is built below)
             Pipes = new PipeManager(new StationPorts(_kilns, _smithing, _campfires, _querns, _casting,
                 cell => Interactions?.TrackStationAt(cell)));

@@ -1,0 +1,44 @@
+{
+    // A placeholder box (plans/TODO.md P-21, USER_TODO.md), authored along Z like the shafts: its north and south faces
+    // are the ends a shaft meets.
+
+    "textures": {
+        "particle": "#side",
+        "side": "oak_log_side",
+        "end": "anvil"
+    },
+    "elements": [
+        {
+            "from": [
+                2,
+                1,
+                2
+            ],
+            "to": [
+                14,
+                15,
+                14
+            ],
+            "faces": {
+                "north": {
+                    "texture": "#end"
+                },
+                "south": {
+                    "texture": "#end"
+                },
+                "west": {
+                    "texture": "#side"
+                },
+                "east": {
+                    "texture": "#side"
+                },
+                "up": {
+                    "texture": "#side"
+                },
+                "down": {
+                    "texture": "#end"
+                }
+            }
+        }
+    ]
+}

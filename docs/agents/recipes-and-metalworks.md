@@ -550,7 +550,11 @@ frames from a forged `iron_ring`, planks and cobblestone, so iron tier) is the c
 the multiblock anchor, three times as fast for twice the draw. A shaft's end against any of its cells drives it, a
 right-click, a pipe or the wrench on any cell works its anchor (`MachineManager.AnchorOf`; `KindAt` answers a part with
 its anchor's machine), and its results come out over the whole structure (`StampMillWorldTests`;
-`visual-examples/machines.json`'s `stamp_mill`). A `mechanical_bellows` set at a tuyere
+`visual-examples/machines.json`'s `stamp_mill`). A **trip hammer** (`trip_hammer`, kind `hammer`, two steel gears, a steel
+spring, a shaft and planks) set on a work station lands one hit there every `seconds` at speed 1 while its network turns,
+through the hand's own `BlockInteractions.WorkStationHit` (handed to `MachineManager` as its strike), so it works the
+recipe picked on the station or the only one its stack offers and the last hit drops the result; pipes feed the
+station's Stack port, so a bloom line forges unattended (`TripHammerWorldTests`). A `mechanical_bellows` set at a tuyere
 strokes every `BellowsStrokeSeconds` at speed 1, each stroke a press of `BellowsStrokeFallBlocks` through the same
 `World.PumpBellowsAt` a landing body uses (`BloomeryManager.PressBellows`, `KilnManager.PressBellows`). What a machine holds
 is saved (`StationSaveData.Machines`) and rides the station snapshot ahead of the machines' side roles

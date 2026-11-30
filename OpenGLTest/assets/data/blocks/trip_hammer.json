@@ -1,0 +1,18 @@
+{
+  // A trip hammer (plans/TODO.md P-21): set it on top of a work station (an anvil, a fleshing beam, a leather table) and
+  // while its power network turns it lands a hit there every "seconds" at speed 1, as a hand's hammer would
+  // (BlockInteractions.WorkStationHit): it works the recipe picked on the station, or the only one its stack offers, and
+  // the last hit drops the result. Pipes feed the station's stack. Placed like a shaft. A plain box for now: the model
+  // is a placeholder (USER_TODO.md).
+  "name": "Trip Hammer",
+  "model": "block/trip_hammer",
+  "facing": "horizontal",
+  "axisFromFace": true,
+  "power": { "kind": "machine", "machine": "hammer", "seconds": 1.5, "draw": 6 },
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.125, 0.0625, 0.125], "max": [0.875, 0.9375, 0.875] },
+  "hardness": 6,
+  "sfx": "hit_rock"
+}
