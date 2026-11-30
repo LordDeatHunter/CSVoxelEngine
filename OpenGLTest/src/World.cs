@@ -1228,6 +1228,9 @@ public class World
     public PowerManager Power { get; } = new();
 
     /// <summary>The powered machines (plans/TODO.md P-21): crushers, sawmills and mechanical bellows.</summary>
+    /// <summary>The integrity sweep of the machine structures (a stamp mill): a blasted one reverts to its source block.</summary>
+    public MachineStructures MachineStructureSweep { get; } = new();
+
     public MachineManager Machines { get; }
 
     /// <summary>The item pipes (plans/TODO.md P-20) that carry items between chests and machines.</summary>
@@ -1442,6 +1445,7 @@ public class World
         _debris.Update((float)deltaTime, _chunkManager);
         _campfires.Update((float)deltaTime, _chunkManager, _dropManager);
         Power.Update((float)deltaTime, _chunkManager, authoritative: true);
+        MachineStructureSweep.Update((float)deltaTime, _chunkManager);
         _querns.Update((float)deltaTime, _chunkManager, _dropManager, Power);
         Machines.Update((float)deltaTime, _chunkManager, Power, _dropManager, _chests, Pipes, PumpBellowsAt);
         Pipes.Update((float)deltaTime, _chunkManager, _chests, Machines, _dropManager);

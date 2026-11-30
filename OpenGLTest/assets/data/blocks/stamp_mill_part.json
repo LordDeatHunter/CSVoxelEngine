@@ -1,0 +1,12 @@
+{
+  "name": "Stamp Mill",
+  "model": { "parent": "block/cube_all", "textures": { "all": "oak_planks" } },
+  "renderer": "multiblock_part",
+  "hasItem": false,
+  "hardness": 5,
+  "sfx": "hit_wood",
+  "loot": "stamp_mill",
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true }
+}

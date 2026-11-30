@@ -45,7 +45,7 @@ public static class PipeShape
     /// basin.</summary>
     public static bool IsPort(PipeKind kind, ushort id) => BlockType.ById[id] is { } type && kind switch
     {
-        PipeKind.Item => type.Chest != null || MachineKinds.HoldsInput(type.Power?.Machine ?? MachineKind.None)
+        PipeKind.Item => type.Chest != null || MachineKinds.HoldsInput(MachineOf(type))
                          || StationPortCatalog.PortsOf(id).Count > 0,
         PipeKind.Fluid => type.Fluid || type.FluidOutlet || type.Tanning != null || ContentRegistry.IsCastMold(id)
                           || type.Power?.Machine == MachineKind.Wash
@@ -53,6 +53,10 @@ public static class PipeShape
                           { IsVessel: true },
         _ => false,
     };
+
+    // What machine a block is, a machine structure's part its anchor's
+    private static MachineKind MachineOf(BlockType type) =>
+        (type.MultiblockAnchorId != 0 ? BlockType.ById[type.MultiblockAnchorId] : type)?.Power?.Machine ?? MachineKind.None;
 
     /// <summary>
     /// Whether a pipe of <paramref name="kind"/> with <paramref name="state"/> connects toward <paramref name="dir"/>, whose

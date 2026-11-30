@@ -57,8 +57,9 @@ internal sealed class SideConfigInteraction(World world, ChunkManager chunks, Ac
     {
         cell = default;
         if (!IsWrench(player.Inventory.HeldItem) || !player.Raycast(maxDistance, chunks, out var hit, out _)) return false;
-        if (TargetAt(chunks, ((int)hit.X, (int)hit.Y, (int)hit.Z)) == Target.None) return false;
-        cell = hit;
+        var at = MachineManager.AnchorOf(chunks, ((int)hit.X, (int)hit.Y, (int)hit.Z));
+        if (TargetAt(chunks, at) == Target.None) return false;
+        cell = new Vector3(at.X, at.Y, at.Z);
         return true;
     }
 

@@ -201,7 +201,7 @@ internal sealed class BlockInteractions
     internal bool TryMachineInteract(float maxDistance, PlayerContext player)
     {
         if (!player.Raycast(maxDistance, _chunkManager, out var hit, out _)) return false;
-        var cell = ((int)hit.X, (int)hit.Y, (int)hit.Z);
+        var cell = MachineManager.AnchorOf(_chunkManager, ((int)hit.X, (int)hit.Y, (int)hit.Z));
         var kind = MachineManager.KindAt(_chunkManager, cell);
         if (!MachineKinds.HoldsInput(kind)) return false;
         if (_world.IsClientMode) return true;

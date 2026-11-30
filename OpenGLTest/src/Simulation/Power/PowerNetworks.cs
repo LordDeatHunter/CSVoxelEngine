@@ -5,9 +5,15 @@ using VoxelEngine.Content.Stations;
 
 namespace VoxelEngine.Simulation.Power;
 
-/// <summary>One power block as the solver sees it: its cell, block id, profile, axis (0 x, 1 y, 2 z) and state byte.</summary>
-public readonly record struct PowerCell((int X, int Y, int Z) Cell, ushort Id, PowerProfile Profile, int Axis, byte State = 0)
+/// <summary>One power block as the solver sees it: its cell, block id, profile, axis (0 x, 1 y, 2 z) and state byte.
+/// A cell of a machine structure (a multiblock) names its <see cref="Anchor"/>: every cell of one structure joins the
+/// others and takes a shaft's end like a machine, and only the anchor works and draws.</summary>
+public readonly record struct PowerCell((int X, int Y, int Z) Cell, ushort Id, PowerProfile Profile, int Axis, byte State = 0,
+    (int X, int Y, int Z)? Anchor = null)
 {
+    /// <summary>Whether it is a machine that works (not a cell of a structure other than its anchor).</summary>
+    public bool Works => Profile.Kind == PowerKind.Machine && (Anchor == null || Anchor == Cell);
+
     /// <summary>A clutch a right-click disengaged: it joins nothing.</summary>
     public bool IsOpenClutch => Profile.Kind == PowerKind.Clutch && (State & PowerProfile.ClutchOpenBit) != 0;
 
@@ -172,7 +178,7 @@ public static class PowerNetworks
         // The start is its lowest cell, so its shifts already count from the key
         var network = new PowerNetwork(key, members, shifts, jammed);
         foreach (var member in members)
-            network.Draw += member.Profile.Draw * network.RatioOf(member.Cell);
+            if (member.Works) network.Draw += member.Profile.Draw * network.RatioOf(member.Cell);
         return network;
     }
 
@@ -187,6 +193,7 @@ public static class PowerNetworks
     public static bool Joins(PowerCell a, PowerCell b, int axis)
     {
         if (a.IsOpenClutch || b.IsOpenClutch) return false;
+        if (a.Anchor != null && a.Anchor == b.Anchor) return true;
         var aAlong = a.Axis == axis;
         var bAlong = b.Axis == axis;
         if (aAlong && bAlong) return true;

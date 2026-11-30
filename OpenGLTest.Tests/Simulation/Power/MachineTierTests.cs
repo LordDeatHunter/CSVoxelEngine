@@ -65,6 +65,10 @@ public sealed class MachineTierTests
     }
 
     [Fact]
+    public void TheStampMillsFramesNeedAPartForgedFromABloom() =>
+        Assert.Contains(Ingredients(Tree("stamp_mill_frame")), Forged(IronBloom).Contains);
+
+    [Fact]
     public void TheSawmillNeedsAPartForgedFromTheSteelBloom()
     {
         var sawmill = BlockType.Types.Values.Single(t => t.Power?.Machine == MachineKind.Saw);

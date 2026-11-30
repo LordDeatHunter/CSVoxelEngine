@@ -1,0 +1,6 @@
+{
+  // Every mined cell of a stamp mill yields the one frame it was built from; the other cells revert to frames in place.
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "block/stamp_mill_frame" } ] }
+  ]
+}

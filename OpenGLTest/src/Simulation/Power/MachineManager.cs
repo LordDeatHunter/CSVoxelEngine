@@ -7,6 +7,7 @@ using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Recipes;
 using VoxelEngine.Content.Stations;
+using VoxelEngine.Interaction;
 using VoxelEngine.Networking;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Chests;
@@ -75,11 +76,20 @@ public sealed class MachineManager(Func<(int X, int Y, int Z), bool>? pipedWater
     public MachineRecipe? RecipeFor((int X, int Y, int Z) cell, MachineKind kind, ushort inputId) =>
         MachineRecipes.Resolve(kind, PickAt(cell, kind), inputId);
 
-    /// <summary>The machine kind of the block at <paramref name="cell"/> (<see cref="MachineKind.None"/> for none).</summary>
+    /// <summary>The machine kind of the block at <paramref name="cell"/> (<see cref="MachineKind.None"/> for none); a
+    /// machine structure's part answers with its anchor's.</summary>
     public static MachineKind KindAt(ChunkManager chunks, (int X, int Y, int Z) cell) =>
-        chunks.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out _) && BlockType.ById[id]?.Power is { } power
-            ? power.Machine
+        chunks.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out _) && BlockType.ById[id] is { } type
+            ? (type.Power ?? (type.MultiblockAnchorId != 0 ? BlockType.ById[type.MultiblockAnchorId]?.Power : null))?.Machine
+              ?? MachineKind.None
             : MachineKind.None;
+
+    /// <summary>The cell a machine's state is kept under: a machine structure's anchor for any of its cells, else the
+    /// cell itself.</summary>
+    public static (int X, int Y, int Z) AnchorOf(ChunkManager chunks, (int X, int Y, int Z) cell) =>
+        Multiblock.TryResolveAnchor(chunks, cell.X, cell.Y, cell.Z, out var anchor, out _, out var type) && type?.Power != null
+            ? ((int)anchor.X, (int)anchor.Y, (int)anchor.Z)
+            : cell;
 
     /// <summary>
     /// Puts up to <paramref name="count"/> of <paramref name="inputId"/> into the <paramref name="kind"/> machine at
@@ -178,7 +188,11 @@ public sealed class MachineManager(Func<(int X, int Y, int Z), bool>? pipedWater
     private void ThrowOut((int X, int Y, int Z) cell, MachineRecipe recipe, ChunkManager chunks, ChestManager chests,
         PipeManager pipes, DropManager drops)
     {
-        var top = new Vector3(cell.X, cell.Y + 1, cell.Z);
+        // Out on top of the machine, a structure's whole height up
+        var height = chunks.TryGetCell(cell.X, cell.Y, cell.Z, out var machineId, out _)
+            ? Math.Max(1, BlockType.ById[machineId]?.MultiblockSize ?? 1)
+            : 1;
+        var top = new Vector3(cell.X, cell.Y + height, cell.Z);
         foreach (var (id, count) in recipe.Byproducts.Prepend((recipe.ResultId, recipe.ResultCount)))
         {
             var left = count;

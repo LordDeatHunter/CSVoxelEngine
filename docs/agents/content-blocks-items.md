@@ -250,8 +250,11 @@ structure standing as invisible solid blocks. `KilnManager.Update` doubles as th
 for that: it re-checks `Multiblock.IsIntact` every frame, freezes while any cell is in an unloaded
 chunk (`anyUnloaded`, so a half-loaded structure is never mangled) and otherwise reverts,
 including when the *anchor* cell itself is gone — which is what `KilnState.AnchorId` remembers.
-**Only kilns get that sweep**: a future multiblock that is not a kiln needs its own registry, or a
-generic one.
+**Only kilns get that sweep**; a **machine structure** (a multiblock whose anchor is a power block, the stamp mill)
+gets `Simulation/Power/MachineStructures` instead, which every `PowerConfig.SweepSeconds` checks each loaded anchor and
+part of such structures (`IsIntact`, `TryResolveAnchor`) and reverts a broken one the same way, freezing while a cell is
+unloaded. A multiblock anchor may carry a `power` object (its axis is the one across its facing): every cell of the
+structure joins its power network through the anchor (`PowerCell.Anchor`), and only the anchor works and draws.
 
 ### Building blocks
 

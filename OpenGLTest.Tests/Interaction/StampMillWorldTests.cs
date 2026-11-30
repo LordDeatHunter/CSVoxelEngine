@@ -1,0 +1,86 @@
+using System;
+using System.Linq;
+using System.Numerics;
+using VoxelEngine.Content.Stations;
+using VoxelEngine.Interaction;
+using VoxelEngine.Simulation.Power;
+using Xunit;
+
+namespace VoxelEngine.Tests.Interaction;
+
+/// <summary>
+/// The stamp mill, a machine structure (plans/TODO.md P-21), in a live world: built from its frames and converted by
+/// hand, a shaft's end against any of its cells drives the one machine its anchor is, an ore put in at a part cell is
+/// worked there and thrown out over the structure; and a blast that takes a cell out reverts the rest to frames.
+/// </summary>
+[Collection("Worldgen seed")]
+public sealed class StampMillWorldTests : IDisposable
+{
+    private SupportTestWorld? _world;
+
+    public StampMillWorldTests()
+    {
+        TestContent.EnsureLoaded();
+        WorldSeed.Apply(WorldSeed.Default);
+    }
+
+    public void Dispose() => _world?.Dispose();
+
+    private static BlockType Mill => ContentRegistry.RequireBlock("stamp_mill");
+
+    private (int X, int Y, int Z) BuildMill()
+    {
+        _world = new SupportTestWorld();
+        var anchor = new Vector3(2, _world.Top + 1, 2);
+        _world.Load(8, _world.Top + 3, 6);
+        foreach (var (dx, dy, dz) in Multiblock.Offsets(Mill.MultiblockSize))
+            _world.Set((int)anchor.X + dx, (int)anchor.Y + dy, (int)anchor.Z + dz, Mill.MultiblockSourceId);
+        Assert.True(_world.World.Edits.TryConvertMultiblock(anchor + new Vector3(1, 1, Mill.MultiblockSize - 1),
+            Vector3.UnitZ, Mill.MultiblockSourceId, Mill.Id, -Vector3.UnitZ));
+        Assert.Equal(Mill.Id, _world.IdAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z));
+        return ((int)anchor.X, (int)anchor.Y, (int)anchor.Z);
+    }
+
+    [Fact]
+    public void AShaftAtAnyCellDrivesTheOneMachineItsAnchorIs()
+    {
+        var anchor = BuildMill();
+        var world = _world!.World;
+        // A west-east crank and shaft whose end meets the far upper part cell, not the anchor
+        var part = (anchor.X + 1, anchor.Y + 1, anchor.Z + 1);
+        const byte alongX = 2;
+        _world.Set(part.Item1 + 1, part.Item2, part.Item3, ContentRegistry.RequireBlock("shaft").Id, alongX);
+        _world.Set(part.Item1 + 2, part.Item2, part.Item3, ContentRegistry.RequireBlock("water_wheel").Id, alongX);
+        _world.Set(part.Item1 + 2, part.Item2 - 1, part.Item3, ContentRegistry.RequireBlock("water").Id,
+            VoxelEngine.Simulation.Fluids.FluidState.Source);
+        world.Power.Update(PowerConfig.SweepSeconds, _world.Manager, authoritative: true);
+        world.Power.Update(0.05f, _world.Manager, authoritative: true);
+        var machine = Assert.Single(world.Power.Machines());
+        Assert.Equal(anchor, machine.Cell);
+        Assert.Same(world.Power.NetworkAt(anchor), world.Power.NetworkAt(part));
+
+        // Ore put in at the part cell is the anchor's, and it comes out over the structure
+        Assert.Equal(anchor, MachineManager.AnchorOf(_world.Manager, part));
+        var recipe = ContentRegistry.CrushRecipes[0];
+        Assert.Equal(1, world.Machines.TryInsert(MachineManager.AnchorOf(_world.Manager, part), MachineKind.Crush,
+            recipe.InputId, 1));
+        for (var i = 0; i < 100 && world.Machines.StateAt(anchor) != null; i++)
+        {
+            world.Power.Update(0.1f, _world.Manager, authoritative: true);
+            world.Machines.Update(0.1f, _world.Manager, world.Power, world.DropSpawner, world.Chests, world.Pipes, (_, _) => false);
+        }
+        var drop = Assert.Single(world.Drops, d => d.BlockId == recipe.ResultId);
+        Assert.True(drop.Position.Y >= anchor.Y + Mill.MultiblockSize, "the result came out inside the structure");
+    }
+
+    [Fact]
+    public void ABlastThatTakesACellOutRevertsTheRestToFrames()
+    {
+        var anchor = BuildMill();
+        // A raw clear, as a blast leaves it: no editor hook runs
+        _world!.Set(anchor.X, anchor.Y, anchor.Z, 0);
+        _world.World.MachineStructureSweep.Update(PowerConfig.SweepSeconds, _world.Manager);
+        foreach (var (dx, dy, dz) in Multiblock.Offsets(Mill.MultiblockSize).ToArray().Skip(1))
+            Assert.Equal(Mill.MultiblockSourceId, _world.IdAt(anchor.X + dx, anchor.Y + dy, anchor.Z + dz));
+    }
+}

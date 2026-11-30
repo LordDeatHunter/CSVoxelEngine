@@ -5,6 +5,7 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Stations;
+using VoxelEngine.Interaction;
 using VoxelEngine.Networking;
 
 namespace VoxelEngine.Simulation.Power;
@@ -40,8 +41,10 @@ public sealed class PowerManager
     /// <summary>Whether any power block is loaded.</summary>
     public bool HasAny => _networks.Count > 0;
 
-    private static HashSet<ushort> PowerIds => _powerIds ??=
-        BlockType.Types.Values.Where(t => t.Power != null).Select(t => t.Id).ToHashSet();
+    // Every power block, and the parts of every machine structure (they join through their anchor)
+    private static HashSet<ushort> PowerIds => _powerIds ??= BlockType.Types.Values
+        .Where(t => t.Power != null || (t.MultiblockAnchorId != 0 && BlockType.ById[t.MultiblockAnchorId]?.Power != null))
+        .Select(t => t.Id).ToHashSet();
 
     /// <summary>A player turned the crank at <paramref name="cell"/>: its spin starts over. False when no crank stands
     /// there. Authoritative (a client's own call only predicts what the server sends back).</summary>
@@ -107,7 +110,7 @@ public sealed class PowerManager
     {
         foreach (var network in _networks)
         foreach (var cell in network.Cells)
-            if (cell.Profile.Kind == PowerKind.Machine)
+            if (cell.Works)
                 yield return (cell.Cell, cell.Profile, network.SpeedOf(cell.Cell));
     }
 
@@ -162,7 +165,17 @@ public sealed class PowerManager
         foreach (var (cell, id) in PaletteSweep.CellsHolding(chunks, PowerIds))
         {
             if (!chunks.TryGetCell(cell.X, cell.Y, cell.Z, out _, out var state)) continue;
-            _cells[cell] = new PowerCell(cell, id, BlockType.ById[id]!.Power!, PowerNetworks.AxisOf(state), state);
+            if (BlockType.ById[id]!.Power is { } own && BlockType.ById[id]!.MultiblockSize == 0)
+            {
+                _cells[cell] = new PowerCell(cell, id, own, PowerNetworks.AxisOf(state), state);
+                continue;
+            }
+            // A cell of a machine structure: the anchor's profile and axis (its facing), under the anchor's name
+            if (!Multiblock.TryResolveAnchor(chunks, cell.X, cell.Y, cell.Z, out var anchor, out var facing, out var anchorType)
+                || anchorType?.Power is not { } profile)
+                continue;
+            _cells[cell] = new PowerCell(cell, id, profile, PowerNetworks.AxisOf((byte)facing), state,
+                ((int)anchor.X, (int)anchor.Y, (int)anchor.Z));
         }
 
         var angles = _networks.ToDictionary(n => n.Key, n => n.Angle);

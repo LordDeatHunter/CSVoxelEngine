@@ -316,7 +316,7 @@ internal static class BlockSchemaParser
         if (definition == null) return null;
         if (!axisFromFace)
             throw new InvalidOperationException(
-                $"Block '{path}' has a power object without facing: \"horizontal\" and axisFromFace; it has no axis to turn about.");
+                $"Block '{path}' has a power object without facing: \"horizontal\" and axisFromFace (or the multiblock renderer); it has no axis to turn about.");
         var kind = definition.Kind switch
         {
             "shaft" => PowerKind.Shaft,

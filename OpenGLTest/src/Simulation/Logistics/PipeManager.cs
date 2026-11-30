@@ -144,7 +144,7 @@ public sealed class PipeManager(StationPorts? stations = null)
     // it has a recipe for and room, a station what its in-port (the side's, or the first that takes it) takes
     private int Take(PipeEnd end, ushort id, int count, Containers world)
     {
-        var cell = end.Target;
+        var cell = MachineManager.AnchorOf(world.Chunks, end.Target);
         if (world.Chests.Open(world.Chunks, cell.X, cell.Y, cell.Z) is { } chest) return ChestTransfer.Place(chest, id, count);
         var kind = MachineManager.KindAt(world.Chunks, cell);
         if (MachineKinds.HoldsInput(kind)) return world.Machines.TryInsert(cell, kind, id, count);

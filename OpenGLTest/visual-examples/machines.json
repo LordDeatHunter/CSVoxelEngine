@@ -8,12 +8,28 @@
   // ("worked": crushed silver on top of the crusher, planks and sawdust on top of the sawmill). Then a quern with an
   // upright hand crank standing on it is fed silver ore and the crank turned once: "powered_quern_a" and "_b", 0.6 s
   // apart, show its top at two angles with nobody at its handle; "parts" is the hotbar holding the wooden gear, the bronze
-  // gear, the gear mold and the steel saw blade.
+  // gear, the gear mold and the steel saw blade. Last eight stamp mill frames are built into a cube and converted by a
+  // bare-hand right-click, a water wheel drives it through a shaft against a part cell, and it is fed silver ore
+  // ("stamp_mill_label": its label; "stamp_mill": the structure, the crushed silver on top of it).
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
     { "op": "teleport", "pos": [146.5, 15.6, 279.5], "yaw": -90, "pitch": -15 },
     { "op": "wait", "seconds": 14 },
+    { "op": "setblock", "pos": [150, 14, 264], "block": "stamp_mill_frame" },
+    { "op": "setblock", "pos": [151, 14, 264], "block": "stamp_mill_frame" },
+    { "op": "setblock", "pos": [150, 15, 264], "block": "stamp_mill_frame" },
+    { "op": "setblock", "pos": [151, 15, 264], "block": "stamp_mill_frame" },
+    { "op": "setblock", "pos": [150, 14, 265], "block": "stamp_mill_frame" },
+    { "op": "setblock", "pos": [151, 14, 265], "block": "stamp_mill_frame" },
+    { "op": "setblock", "pos": [150, 15, 265], "block": "stamp_mill_frame" },
+    { "op": "setblock", "pos": [151, 15, 265], "block": "stamp_mill_frame" },
+    { "op": "setblock", "pos": [152, 15, 265], "block": "shaft", "state": 2 },
+    { "op": "setblock", "pos": [153, 14, 265], "block": "water" },
+    { "op": "setblock", "pos": [153, 15, 265], "block": "water_wheel", "state": 2 },
+    { "op": "teleport", "pos": [150.9, 15.0, 267.6], "yaw": -90, "pitch": -10 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "place" },
     { "op": "setblock", "pos": [146, 13, 277], "block": "water" },
     { "op": "setblock", "pos": [146, 14, 277], "block": "water_wheel", "state": 2 },
     { "op": "setblock", "pos": [147, 14, 277], "block": "shaft", "state": 2 },
@@ -67,6 +83,17 @@
     { "op": "give", "block": "item/bronze_gear", "count": 2 },
     { "op": "give", "block": "item/wooden_gear", "count": 3 },
     { "op": "wait", "seconds": 0.5 },
-    { "op": "screenshot", "name": "parts" }
+    { "op": "screenshot", "name": "parts" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "give", "block": "item/argentite_ore", "count": 6 },
+    { "op": "teleport", "pos": [150.9, 15.0, 267.6], "yaw": -90, "pitch": -10 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "place" },
+    { "op": "select", "slot": 1 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "stamp_mill_label" },
+    { "op": "teleport", "pos": [155.5, 17.0, 269.5], "yaw": -135, "pitch": -22 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "stamp_mill", "hideHud": true }
   ]
 }

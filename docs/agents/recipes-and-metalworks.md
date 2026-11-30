@@ -545,7 +545,12 @@ planks and cobblestone; `MachineKinds.HoldsInput` is the one rule for the machin
 whose network pulls from a water source, `FluidPipeManager.SuppliesWater`; the water is never used up): each crushed ore
 becomes its `washed_<metal>` (melting into 150 ml against crushed ore's 100) and the trace its ore carries as
 `<metal>_flecks` (20 ml: copper gives tin, tin copper, lead silver, silver lead, gold silver); iron is not washed (the
-bloomery takes crushed iron). A `mechanical_bellows` set at a tuyere
+bloomery takes crushed iron). The **stamp mill** (`stamp_mill`, a 2x2x2 machine structure of `stamp_mill_frame`, two
+frames from a forged `iron_ring`, planks and cobblestone, so iron tier) is the crusher's next step: a `crush` machine on
+the multiblock anchor, three times as fast for twice the draw. A shaft's end against any of its cells drives it, a
+right-click, a pipe or the wrench on any cell works its anchor (`MachineManager.AnchorOf`; `KindAt` answers a part with
+its anchor's machine), and its results come out over the whole structure (`StampMillWorldTests`;
+`visual-examples/machines.json`'s `stamp_mill`). A `mechanical_bellows` set at a tuyere
 strokes every `BellowsStrokeSeconds` at speed 1, each stroke a press of `BellowsStrokeFallBlocks` through the same
 `World.PumpBellowsAt` a landing body uses (`BloomeryManager.PressBellows`, `KilnManager.PressBellows`). What a machine holds
 is saved (`StationSaveData.Machines`) and rides the station snapshot ahead of the machines' side roles
