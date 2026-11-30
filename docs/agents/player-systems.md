@@ -162,8 +162,8 @@ when the whole-unit `NetMana` or the `Max` moves (about one status a second whil
 when full). It rides the end of `PlayerStatus` as two ints (protocol 11, the max clamped to
 1..`MaxCap` and the mana into it on read) and a client only mirrors it
 (`ClientMirror.ApplyNetworkMana`). It is saved as `Mana` in `player.json` (absent reads as full; the
-max is not saved, since it follows progression). `HudRenderer.DrawMana` draws it as a thin blue bar
-as wide as the hotbar row in the margin under it, hidden while dead or in creative. The cost a cast
+max is not saved, since it follows progression). `HudRenderer.DrawMana` draws it as a blue liquid bar
+(see "Liquid bars") as wide as the hotbar row, above the stamina bar, hidden while dead or in creative. The cost a cast
 spends comes from its spell parts (`SpellRecipe`, see "Spell part schema"). `ManaTests`.
 
 **Stamina (CB-2).** `PlayerHealth.Stamina` (`PlayerStamina`, GL-free, tuning in `CombatConfig`) is a
@@ -176,8 +176,8 @@ airborne > sprinting (zero). A sprint drains `SprintDrainPerSecond`; any spend p
 flag, gates the sprint on `CanSprint` and pays `JumpCost` for every jump (ground, swim hop, the cloud boots' air jump;
 `PayJump`), all free in creative or flight. Since only the side that moves the body knows its motion, stamina is
 simulated by singleplayer and by a client for its own player, never sent. It refills on a respawn and is not saved.
-`HudRenderer.DrawStamina` draws it as a thin gold bar right on top of the hotbar, under the mana bar, red while
-exhausted and hidden while dead or in creative. `StaminaTests`; `visual-examples/stamina.json` (`VOXEL_TIME=147`).
+`HudRenderer.DrawStamina` draws it as a thin gold liquid bar (see "Liquid bars") right on top of the hotbar, under the
+mana bar, red and throbbing while exhausted and hidden while dead or in creative. `StaminaTests`; `visual-examples/stamina.json` (`VOXEL_TIME=147`).
 
 **Dodge.** A fresh Space press on the ground is a slide along the ground instead of a jump when (`DodgeRules.DirectionOf`)
 S is held alone, with or without the sprint key (a slide back), or the sprint key is held with one side key (A or D) and

@@ -43,14 +43,18 @@ internal sealed class HudRenderer : IDisposable
     private const float BubbleGap = 6f;
     // The thin stamina bar sits just above the hotbar, the mana bar above it, under the hearts, which with the
     // bubbles, the item name and the toast stack above it
-    private const float StaminaBarHeight = 6f;
+    private const float StaminaBarHeight = 8f;
     private const float StaminaBarGap = 4f;
-    private static readonly Rgba StaminaFill = new(236, 196, 64, 230);
-    private static readonly Rgba StaminaExhaustedFill = new(196, 84, 56, 230);
     private const float ManaBarHeight = 12f;
     private const float ManaBarGap = 3f;
-    private static readonly Rgba ManaTrack = Rgba.Gray(0.04f, 0.6f);
-    private static readonly Rgba ManaFill = new(70, 130, 255, 230);
+    // Both are liquid bars (LiquidBar): a deep body, a lit color and a breath, over one shared track. An exhausted
+    // stamina bar runs red and throbs.
+    private static readonly Rgba VitalBarTrack = Rgba.Gray(0.04f, 0.6f);
+    private static readonly LiquidBarStyle ManaLiquid = new(new Rgba(22, 44, 176), new Rgba(96, 178, 255), 0.14f, 2.8f);
+    private static readonly LiquidBarStyle StaminaLiquid =
+        new(new Rgba(178, 104, 14), new Rgba(255, 226, 96), 0.1f, 2.2f);
+    private static readonly LiquidBarStyle StaminaExhaustedLiquid =
+        new(new Rgba(112, 22, 16), new Rgba(238, 92, 54), 0.45f, 0.6f);
     // The selected item's name (DrawHotbarName) sits this far above the hearts row, leaving room
     // for descenders.
     private const float HotbarNameGap = 12f;
@@ -112,6 +116,9 @@ internal sealed class HudRenderer : IDisposable
     private float _shownBoss = -1f;
     private float _shownMana = -1f;
     private float _shownStamina = -1f;
+    // The drain ghosts of the mana and stamina bars (LiquidBar.StepGhost): where each stood before a spend
+    private float _ghostMana;
+    private float _ghostStamina;
     private float _barDt;
     private bool _bossDrawn;
     private float _barTime = -1f;
@@ -331,7 +338,7 @@ internal sealed class HudRenderer : IDisposable
     }
 
     /// <summary>
-    /// The mana bar: a bar as wide as the hotbar row, just above it, its blue
+    /// The mana bar: a liquid bar (<see cref="LiquidBar"/>) as wide as the hotbar row, just above it, its blue
     /// fill growing from the left with <paramref name="manaShare"/>. Hidden while dead and in
     /// <paramref name="creative"/>, which casts for free.
     /// </summary>
@@ -339,33 +346,32 @@ internal sealed class HudRenderer : IDisposable
     {
         if (health <= 0 || creative)
             return;
-        var width = HotbarLayout.RowWidth();
         var centerY = _ui.ScreenSize.Y - BottomMargin - SlotSize - StaminaBarGap - StaminaBarHeight - ManaBarGap
                       - ManaBarHeight * 0.5f;
-        var left = (_ui.ScreenSize.X - width) * 0.5f;
-        _ui.DrawRect(new Vector2(_ui.ScreenSize.X * 0.5f, centerY), new Vector2(width, ManaBarHeight), ManaTrack);
-        var fill = MathUtils.Clamp01(Ease(ref _shownMana, manaShare)) * width;
-        if (fill > 0.5f)
-            _ui.DrawRect(new Vector2(left + fill * 0.5f, centerY), new Vector2(fill, ManaBarHeight), ManaFill);
+        DrawLiquidBar(centerY, ManaBarHeight, ManaLiquid, Ease(ref _shownMana, manaShare), ref _ghostMana);
     }
 
     /// <summary>
-    /// The stamina bar: a thin bar as wide as the hotbar row, right on top of it, its amber fill growing from the left
-    /// with <paramref name="staminaShare"/>, turning red while <paramref name="exhausted"/> (no sprint until it has
+    /// The stamina bar: a thin liquid bar as wide as the hotbar row, right on top of it, its amber fill growing from the
+    /// left with <paramref name="staminaShare"/>, red and throbbing while <paramref name="exhausted"/> (no sprint until it has
     /// refilled a share). Hidden while dead and in <paramref name="creative"/>, which never tires.
     /// </summary>
     internal void DrawStamina(float staminaShare, bool exhausted, int health, bool creative)
     {
         if (health <= 0 || creative)
             return;
-        var width = HotbarLayout.RowWidth();
         var centerY = _ui.ScreenSize.Y - BottomMargin - SlotSize - StaminaBarGap - StaminaBarHeight * 0.5f;
-        var left = (_ui.ScreenSize.X - width) * 0.5f;
-        _ui.DrawRect(new Vector2(_ui.ScreenSize.X * 0.5f, centerY), new Vector2(width, StaminaBarHeight), ManaTrack);
-        var fill = MathUtils.Clamp01(Ease(ref _shownStamina, staminaShare)) * width;
-        if (fill > 0.5f)
-            _ui.DrawRect(new Vector2(left + fill * 0.5f, centerY), new Vector2(fill, StaminaBarHeight),
-                exhausted ? StaminaExhaustedFill : StaminaFill);
+        DrawLiquidBar(centerY, StaminaBarHeight, exhausted ? StaminaExhaustedLiquid : StaminaLiquid,
+            Ease(ref _shownStamina, staminaShare), ref _ghostStamina);
+    }
+
+    // One liquid bar as wide as the hotbar row, centered on the screen at centerY, stepping its drain ghost
+    private void DrawLiquidBar(float centerY, float height, in LiquidBarStyle style, float share, ref float ghost)
+    {
+        ghost = LiquidBar.StepGhost(ghost, share, _barDt);
+        var size = new Vector2(HotbarLayout.RowWidth(), height);
+        _ui.LiquidBars.Draw(new Vector2(_ui.ScreenSize.X * 0.5f, centerY),
+            LiquidBar.For(style, VitalBarTrack, size, share, ghost, _barTime));
     }
 
     /// <summary>

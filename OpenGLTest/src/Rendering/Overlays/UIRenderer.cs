@@ -178,6 +178,8 @@ public class UIRenderer : IDisposable
     internal RarityChromeRenderer Chrome { get; }
     /// <summary>The pixel-bevel panels, buttons, chips, fields and scrollbars every page is framed with.</summary>
     internal BevelRenderer Bevel { get; }
+    /// <summary>The HUD's liquid bars (mana, stamina).</summary>
+    internal LiquidBarRenderer LiquidBars { get; }
     /// <summary>The one-line text fields (menu fields, search boxes).</summary>
     internal InputFieldRenderer InputFields { get; }
     /// <summary>Wrapped blocks of text fitted to a box (the overflow rule, <see cref="TextBlock"/>).</summary>
@@ -252,6 +254,7 @@ public class UIRenderer : IDisposable
         TextBlocks = new TextBlockRenderer(this);
 
         Chrome = new RarityChromeRenderer(this);
+        LiquidBars = new LiquidBarRenderer(this);
         CraftCard = new CraftCardRenderer(gl, this);
         EquipmentCard = new EquipmentCardRenderer(this);
         ChestCard = new ChestCardRenderer(gl, this);

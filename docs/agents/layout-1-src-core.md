@@ -225,6 +225,7 @@ OpenGLTest/
       HudConfig.cs             # selection outline and pulse, hotbar name fade, pop and flash, the loading screen
       UiConfig.cs              # the menus' and panels' feel: hover ease, press depth, drop shadow, scroll fades and scrollbar,
                                #   wrapped text's line spacing and shrink floor
+      LiquidBarConfig.cs       # the HUD liquid bars (mana, stamina): art pixel, flow speeds, edge glow, motes, drain ghost
       RarityStyleConfig.cs     # the rarity chrome's per-rarity layer strengths (opacity, wash, glow, sheen, sparkle,
                                #   pulse depth) and its shape and motion knobs; Common all zero
       JuiceConfig.cs           # landing and footstep dust, slime splat, hit sparks, death poof, blast shake and

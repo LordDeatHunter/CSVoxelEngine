@@ -336,6 +336,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         CrosshairState.cs      # throw charge, break progress and hit marker, handed to the UI pass
         DayToast.cs            # the dawn watch behind "Day N"
         HitMarker.cs           # the crosshair's connecting-hit X: its flash clock and fade
+        LiquidBar.cs           # GL-free side of ui-fragment.glsl's liquid bar (mana, stamina): For packs the uLiquid*
+                               #   uniforms, EdgeStrength, Pulse, StepGhost (the drain ghost);
+                               #   LiquidBarStyle.cs (deep and bright color, breath) beside it
         HotbarNameFade.cs      # the selected item's name over the hearts after a switch
         HotbarPickupPop.cs     # the bump a hotbar slot gets when its count rises
         PickupFlyIcons.cs      # GL-free ring of collected-drop icons arcing into their hotbar slots

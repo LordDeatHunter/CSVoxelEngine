@@ -51,6 +51,23 @@ uniform vec4 uBevelOutline;
 uniform vec4 uBevelLight;
 uniform vec4 uBevelDark;
 
+// Liquid bar (LiquidBarRenderer; GL-free twin LiquidBar, which packs these). With uLiquid 1 the quad is a whole HUD
+// bar, track and fill: fTexCoord runs 0..1 across it with y down, and the draw's color and texture are ignored.
+uniform int uLiquid;
+// (size x, size y, fill edge x, drain ghost edge x), in canvas units
+uniform vec4 uLiquidBox;
+// (r, g, b, bar opacity): the fill's dark body
+uniform vec4 uLiquidDeep;
+// (r, g, b, edge strength): the fill's lit color; the edge strength is 0 for a full or empty bar
+uniform vec4 uLiquidBright;
+uniform vec4 uLiquidTrack;
+// (slow layer offset, fast layer offset, both in noise cells wrapped at LiquidPeriod; pulse factor; phase 0..1)
+uniform vec4 uLiquidFlow;
+// (art pixel size, noise cell size, edge glow reach, gloss strength), sizes in canvas units
+uniform vec4 uLiquidShape;
+// (mote drift in whole art pixels wrapped at LiquidMotePeriod, mote density, mote strength, noise contrast)
+uniform vec4 uLiquidMotes;
+
 out vec4 FragColor;
 
 // Exact piecewise sRGB encode; GLSL twin of ColorSpace.LinearToSrgb (and of post-fragment.glsl's).
@@ -158,6 +175,80 @@ vec4 PixelBevel(vec2 uv)
     return mix(uBevelFillTop, uBevelFillBottom, uv.y);
 }
 
+// The liquid bar. Everything is evaluated at art pixel centers, so the flow moves in whole pixels of the UI's grain.
+// Twin constants: LiquidBarConfig.NoisePeriodCells and MotePeriodPixels, where the CPU wraps the offsets it sends.
+const float LiquidPeriod = 64.0;
+const float LiquidMotePeriod = 256.0;
+
+// Value noise, periodic over LiquidPeriod cells along x so a wrapped scroll offset never pops.
+float LiquidNoise(vec2 q)
+{
+    vec2 cell = floor(q);
+    vec2 f = q - cell;
+    f = f * f * (3.0 - 2.0 * f);
+    float x0 = mod(cell.x, LiquidPeriod);
+    float x1 = mod(cell.x + 1.0, LiquidPeriod);
+    float a = ChromeHash(vec2(x0, cell.y));
+    float b = ChromeHash(vec2(x1, cell.y));
+    float c = ChromeHash(vec2(x0, cell.y + 1.0));
+    float d = ChromeHash(vec2(x1, cell.y + 1.0));
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+// The bar's straight-alpha color before uFade: left of the fill edge a lit tube of flowing liquid (two noise
+// layers drifting at different speeds, a gloss line, twinkling motes carried along), a white-hot edge that
+// ripples a pixel either way and spills its glow onto the track, a pale ghost where the bar just drained from,
+// and the dark track beyond.
+vec4 LiquidBar(vec2 uv)
+{
+    vec2 size = uLiquidBox.xy;
+    float px = uLiquidShape.x;
+    vec2 grid = floor(uv * size / px);
+    vec2 p = (grid + 0.5) * px;
+    float v = p.y / size.y;
+    float edgeStrength = uLiquidBright.a;
+
+    float edgeX = uLiquidBox.z + edgeStrength * px * sin(6.2831853 * (uLiquidFlow.w + 1.5 * v));
+    float beyond = p.x - edgeX;
+    float glow = edgeStrength * exp(-abs(beyond) / uLiquidShape.z);
+
+    if (beyond > 0.0)
+    {
+        // The track is a recess: shaded under its top lip
+        vec4 c = vec4(uLiquidTrack.rgb * mix(0.55, 1.0, v), uLiquidTrack.a);
+        if (p.x < uLiquidBox.w)
+            c = vec4(mix(uLiquidBright.rgb, vec3(1.0), 0.6), 0.85);
+        float spill = 0.7 * glow;
+        c.rgb = mix(c.rgb, uLiquidBright.rgb, spill);
+        c.a = max(c.a, spill);
+        return vec4(c.rgb, c.a * uLiquidDeep.a);
+    }
+
+    // A round tube lit from above: brightest a third of the way down, darkest along the bottom
+    float tube = clamp(1.0 - abs(v - 0.35) * 1.5, 0.0, 1.0);
+    vec2 q = vec2(p.x / (3.0 * uLiquidShape.y), p.y / uLiquidShape.y);
+    float n = 0.6 * LiquidNoise(q - vec2(uLiquidFlow.x, 0.0))
+            + 0.4 * LiquidNoise(q * 2.0 - vec2(uLiquidFlow.y, 3.7));
+    float energy = clamp(0.55 * tube + uLiquidMotes.w * (n - 0.5) + 0.2, 0.0, 1.0) * uLiquidFlow.z;
+    vec3 rgb = mix(uLiquidDeep.rgb, uLiquidBright.rgb, energy);
+
+    rgb += vec3(uLiquidShape.w) * (1.0 - smoothstep(0.0, 0.2, abs(v - 0.25)));
+    rgb *= mix(1.0, 0.72, smoothstep(0.6, 1.0, v));
+
+    // Motes: single art pixels in a hashed share of the cells of a grid that drifts with the flow
+    vec2 moteCell = vec2(mod(grid.x - uLiquidMotes.x, LiquidMotePeriod), grid.y + 17.0);
+    float h = ChromeHash(moteCell);
+    if (h < uLiquidMotes.y)
+    {
+        float u = h / uLiquidMotes.y;
+        float twinkle = pow(max(0.0, 0.5 + 0.5 * sin(6.2831853 * (uLiquidFlow.w + u))), 4.0);
+        rgb += vec3(uLiquidMotes.z * twinkle);
+    }
+
+    rgb = mix(rgb, vec3(1.0), 0.9 * clamp(glow, 0.0, 1.0));
+    return vec4(min(rgb, vec3(1.0)), uLiquidDeep.a);
+}
+
 void main()
 {
     if (uClipCircle.z > 0.0 && distance(gl_FragCoord.xy, uClipCircle.xy) > uClipCircle.z)
@@ -166,6 +257,13 @@ void main()
     if (uBevel != 0)
     {
         FragColor = PixelBevel(fTexCoord);
+        FragColor.a *= uFade;
+        return;
+    }
+
+    if (uLiquid != 0)
+    {
+        FragColor = LiquidBar(fTexCoord);
         FragColor.a *= uFade;
         return;
     }

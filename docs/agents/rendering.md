@@ -560,6 +560,19 @@ since GPU `sin` differs, so `RarityChromeTests` asserts relations (see the shade
 uncraftable recipe) draws it at `DimOpacity`; the row's accent bar stays its status (equipped, ready, a recipe
 hit) on top. `visual-examples/inventory-rarity.json` (`VOXEL_TIME=147`) films every tier.
 
+**Liquid bars.** The HUD's mana and stamina bars are one quad each of the ui program with `uLiquid` 1 (seven vec4
+uniforms, `uLiquidBox`/`Deep`/`Bright`/`Track`/`Flow`/`Shape`/`Motes`), drawn by `LiquidBarRenderer` (`Ui.LiquidBars`),
+which sets `uLiquid` back to 0 right after, like the chrome and the bevel. The quad is the whole bar, track and fill,
+evaluated at art pixel centers (`LiquidBarConfig.PixelSize`, the bevel's), so the motion steps in the UI's grain. Left of
+the fill edge is a tube of liquid: a top-lit profile, two value-noise layers drifting toward the edge at different
+speeds between the style's deep and bright colors, a gloss line, and single-pixel motes carried along and twinkling.
+The edge itself is white-hot, ripples a pixel either way and spills its glow onto the track; a pale ghost marks where
+the bar stood before a drain and closes on the fill (`LiquidBar.StepGhost`). A full or an empty bar has no edge
+(`LiquidBar.EdgeStrength`). `LiquidBar` (GL-free) packs the uniforms in `For` and owns every time curve (the scroll
+offsets, wrapped at the noise period so they stay small, the pulse, the phase); the shader does only the spatial work
+and has no C# port of its fragment. A `LiquidBarStyle` is a bar's colors and breath: `HudRenderer` holds the mana,
+stamina and exhausted-stamina ones. `LiquidBarTests`; `visual-examples/stamina.json` (`VOXEL_TIME=147`).
+
 **Pixel bevel.** Every panel, button, chip, field and scrollbar is a pixel-bevel box: `ui-fragment.glsl`'s `uBevel`
 mode (`uBevelBox` size, pixel size and chamfer; `uBevelShape` outline and band widths; five colors) with the same
 0..1 unit-square `fTexCoord` as the chrome. The box is cut into art pixels of `Bevel.PixelSize` canvas units counted in
