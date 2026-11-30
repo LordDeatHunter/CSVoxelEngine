@@ -473,30 +473,50 @@ is no wrought iron: the bloom is the forge metal.
   bloom stacks, the recipe list on each, a pick and the hits that forge it.
 
 **Power networks** (`Simulation/Power/`, tuning `PowerConfig`, plans/TODO.md P-19) turn machines. A block's `power` object
-(`{"kind": "shaft" | "crank" | "water_wheel" | "machine", "output"}`, `PowerProfile`, `BlockSchemaParser.ParsePower`; the
-output, 0..4, only on a source) makes it a power block: it needs `facing: horizontal` and `axisFromFace` (upright on a floor or
-ceiling, or lying out of the wall it is placed against: the axis it turns about, `PowerNetworks.AxisOf`), and it spins as a
-whole, so the chunk draws none of it (`VoxelEmitter`) and `StationPasses.RenderPower` draws its block model, authored along Z,
-turned about Z by its network's angle and laid along the cell's axis. `PowerNetworks.Build` (GL-free, deterministic) joins a
+(`{"kind": "shaft" | "crank" | "water_wheel" | "machine" | "gearbox" | "clutch", "output", "capacity", "draw"}`,
+`PowerProfile`, `BlockSchemaParser.ParsePower`; the output, 0..4, and the capacity only on a source, the draw only on a
+machine, both above 0 and at most `PowerProfile.MaxLoad`) makes it a power block: it needs `facing: horizontal` and
+`axisFromFace` (upright on a floor or ceiling, or lying out of the wall it is placed against: the axis it turns about,
+`PowerNetworks.AxisOf`), and all but a machine and a gearbox spin as a whole (`PowerProfile.Spins`), so the chunk draws
+none of it (`VoxelEmitter`) and `StationPasses.RenderPower` draws its block model, authored along Z, turned about Z by its
+angle and laid along the cell's axis. `PowerNetworks.Build` (GL-free, deterministic) joins a
 block to the block in the next cell along its own axis, either way, when that one lies along the same axis (a shaft carries
 the turn end to end; two side by side or across never touch), and a machine to a block on any of its six sides that lies
 along the axis toward it, whatever the machine's own axis (`PowerNetworks.Joins`: a shaft's end drives a crusher placed on a
 floor, and a machine between two shafts on different axes links them like a gearbox; two machines join only end to end), up
-to `MaxNetworkCells`; a network's key is its lowest cell.
+to `MaxNetworkCells`; a network's key is its lowest cell. A **clutch** (`clutch`, two shafts and a wooden gear) is a shaft
+a right-click disengages and engages again (`BlockInteractions.TryToggleClutch`, the state byte's
+`PowerProfile.ClutchOpenBit` written through the edit hooks, so a client's `Use` intent does it on the server and every
+client sees the cell change): disengaged it joins nothing. A **gearbox** (`gearbox`, two wooden gears, a shaft and four
+planks; drawn standing still by the chunk) joins like a shaft, but its fast end, its model's north face (the side it faces,
+`PowerNetworks.FastSignOf`; the bottom when upright), turns `PowerProfile.GearboxRatio` times as fast as its slow end:
+`Build` gives every cell a shift, a power of that ratio of the key cell's speed (`PowerNetworks.ShiftAcross`,
+`PowerNetwork.RatioOf`/`SpeedOf`), and a loop whose gearboxes bring it back at another speed, or a shift past `MaxShift`,
+**jams** the network (`PowerNetwork.Jammed`). The **load model** is Create's: every running source (a crank while its
+spin lasts, a wheel in water) adds its `capacity`, every machine its `draw` times its ratio (and a quern under an upright
+spinning block `PowerConfig.QuernDraw`), and a network whose draw is over its capacity **stalls**: it stands still, as a
+jammed one does, until a source is added or a machine taken off (`PowerManager.RunSources`). A source's output is taken
+back to the key cell's side of the gearboxes before the strongest one wins. The look-at label of a machine says so
+("Stalled, overloaded", "Jammed by its gearboxes"), and every other power block shows its speed and its network's load
+(`StationBars.PowerDetail`: "Speed 3, load 4 of 8", "Disengaged"). The crank carries 4, the water wheel 8; the crusher
+draws 4, the sawmill 8, the mechanical bellows 2.
 `PowerManager` (`World.Power`) rescans the loaded chunks whose palette holds a power block every `SweepSeconds` and rebuilds
 the networks, so no edit path needs a hook. On the authoritative side a right-click on a `hand_crank` (`BlockInteractions.
 TryTurnCrank`, so a client's `Use` intent turns it on the server) starts its spin over: its network turns at its output
 scaled by the spin left, running down to still over `CrankSpinSeconds`; a `water_wheel` turns at its output while water (a
-fluid that does not glow) touches it below or beside; a network turns at its strongest source, and a machine reads it with
-`PowerManager.SpeedAt`. A client builds the same networks from its mirrored cells and takes only each network's speed, by
-key, from the end of the station snapshot (`WriteNet`/`ReadNet`, a byte of `PowerProfile.MaxOutput`, protocol 114); both
-sides turn each network's angle at `RevolutionsPerSecond` per unit of speed. The `shaft` (four from two oak planks), the
+fluid that does not glow) touches it below or beside; a network turns at its strongest source unless it stalls or jams, and
+a machine reads its cell's speed with `PowerManager.SpeedAt`. A client builds the same networks, shifts and draws from its
+mirrored cells and takes only each network's speed, capacity and stall, by key, from the end of the station snapshot
+(`WriteNet`/`ReadNet`, a byte of `PowerProfile.MaxOutput`, a float and a bool, protocol 130); both sides turn each
+network's angle at `RevolutionsPerSecond` per unit of speed, within `PowerNetworks.AnglePeriod` so every ratio's angle runs
+on without a jump. The `shaft` (four from two oak planks), the
 `hand_crank` and the `water_wheel` (a shaft, planks and one or two `wooden_gear`, four planks sawn into a cog with the
 `saw` tool, at the workbench) are the first blocks, so power needs the bronze handsaw and is useless until a machine
 stands on it; machines come with P-21 (below). A **quern** under an upright power block that spins (not a machine) turns by
 itself while that block's network turns (`PowerManager.TurnsUpright`, `QuernManager.Update`): each rotation starts as the
 last one ends, at the hand's `FullRotationSeconds` and `SuccessChance` whatever the network's speed, and rides the quern's
-own snapshot as before (`QuernTests`). `PowerTests`, the crank case in `GameServerTests`; `visual-examples/power.json` (`VOXEL_TIME=147`).
+own snapshot as before (`QuernTests`). `PowerTests`, the crank, quern and clutch cases in `GameServerTests`;
+`visual-examples/power.json` (`VOXEL_TIME=147`, with the gearbox, stall and clutch labels).
 
 **Powered machines** (`Simulation/Power/MachineManager`, `World.Machines`, tuning `MachineConfig`, plans/TODO.md P-21) are
 power blocks of kind `machine` with a `machine` (`"crush" | "saw" | "bellows"`, `MachineKind`) and, for a crusher or a

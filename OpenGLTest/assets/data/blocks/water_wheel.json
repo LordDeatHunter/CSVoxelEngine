@@ -6,7 +6,7 @@
   "facing": "horizontal",
   // Upright on a floor or ceiling, or lying out of the wall it is placed against: the axis it turns about
   "axisFromFace": true,
-  "power": { "kind": "water_wheel", "output": 1.5 },
+  "power": { "kind": "water_wheel", "output": 1.5, "capacity": 8 },
   "hardness": 5,
   "sfx": "hit_wood",
   "occludes": false,

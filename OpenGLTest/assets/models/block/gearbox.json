@@ -1,0 +1,43 @@
+{
+    // A placeholder gearbox (plans/TODO.md P-19, USER_TODO.md), authored along Z like the shafts and drawn standing still by the chunk: a plank casing one texel in from every side, its north face (the fast end) a log end, its south face (the slow end) planks.
+
+    "textures": {
+        "particle": "#side",
+        "side": "oak_planks",
+        "fast": "oak_log_top"
+    },
+    "elements": [
+        {
+            "from": [
+                1,
+                1,
+                1
+            ],
+            "to": [
+                15,
+                15,
+                15
+            ],
+            "faces": {
+                "north": {
+                    "texture": "#fast"
+                },
+                "south": {
+                    "texture": "#side"
+                },
+                "west": {
+                    "texture": "#side"
+                },
+                "east": {
+                    "texture": "#side"
+                },
+                "up": {
+                    "texture": "#side"
+                },
+                "down": {
+                    "texture": "#side"
+                }
+            }
+        }
+    ]
+}

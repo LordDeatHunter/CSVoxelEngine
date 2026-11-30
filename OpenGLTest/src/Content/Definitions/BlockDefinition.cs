@@ -487,6 +487,8 @@ public sealed class BlockDefinition
         public float? Output { get; set; }
         public string? Machine { get; set; }
         public float? Seconds { get; set; }
+        public float? Capacity { get; set; }
+        public float? Draw { get; set; }
     }
 
     /// <summary>Marks a multiblock anchor as a bloomery (a solid-state iron smelter: ore and fuel in, a bloom

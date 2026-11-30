@@ -212,7 +212,8 @@ internal sealed class LeftClickAction
         if (type.WorkStation != null) return StationBars.WorkStation(_world.Smithing.WorkStations.StateAt(x, y, z));
         if (type.Tanning != null) return StationBars.Vat(_world.Smithing.Vats.StateAt(x, y, z));
         if (type.Power is { Kind: PowerKind.Machine } power)
-            return StationBars.Machine(_world.Machines.StateAt((x, y, z)), power.Seconds, _world.Power.SpeedAt((x, y, z)));
+            return StationBars.Machine(_world.Machines.StateAt((x, y, z)), power.Seconds, _world.Power.SpeedAt((x, y, z)),
+                _world.Power.NetworkAt((x, y, z)));
         return StationBars.Mold(blockId, _world.Casting.StateAt(x, y, z));
     }
 
@@ -237,7 +238,12 @@ internal sealed class LeftClickAction
         if (type?.Tanning != null && _world.Smithing.Vats.StateAt(x, y, z) is { } vat)
             return SmithingReadout.Vat(vat);
         if (type?.Power is { Kind: PowerKind.Machine } power)
-            return StationBars.MachineDetail(power.Machine, _world.Power.SpeedAt((x, y, z)), _world.Machines.StateAt((x, y, z)));
+            return StationBars.MachineDetail(power.Machine, _world.Power.SpeedAt((x, y, z)), _world.Machines.StateAt((x, y, z)),
+                _world.Power.NetworkAt((x, y, z)));
+        if (type?.Power is { } block)
+            return StationBars.PowerDetail(_world.Power.NetworkAt((x, y, z)), _world.Power.SpeedAt((x, y, z)),
+                block.Kind == PowerKind.Clutch
+                && (_chunkManager.GetStateGlobal(x, y, z) & PowerProfile.ClutchOpenBit) != 0);
         if (type?.Renderer == BlockRenderer.Quern) return StationBars.QuernDetail(_world.Querns.StateAt(x, y, z));
         return null;
     }

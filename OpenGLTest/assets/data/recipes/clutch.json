@@ -1,0 +1,9 @@
+{
+  "result": "block/clutch",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "block/shaft", "count": 2 },
+    { "item": "item/wooden_gear", "count": 1 }
+  ]
+}

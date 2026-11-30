@@ -6,7 +6,7 @@
   "facing": "horizontal",
   // Upright on a floor or ceiling, or lying out of the wall it is placed against: the axis it turns about
   "axisFromFace": true,
-  "power": { "kind": "crank", "output": 1 },
+  "power": { "kind": "crank", "output": 1, "capacity": 4 },
   "hardness": 4,
   "sfx": "hit_wood",
   "occludes": false,

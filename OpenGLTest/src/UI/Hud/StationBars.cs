@@ -183,25 +183,42 @@ public static class StationBars
             : null;
 
     /// <summary>The bar of a crusher or sawmill holding something: how far the unit being worked is
-    /// (<paramref name="seconds"/> a unit at speed 1), captioned with its network's speed. Null for an empty machine.</summary>
-    public static List<StationBar>? Machine(MachineManager.MachineState? state, float seconds, float speed) =>
+    /// (<paramref name="seconds"/> a unit at speed 1), captioned with its speed, or why its <paramref name="network"/>
+    /// stands still. Null for an empty machine.</summary>
+    public static List<StationBar>? Machine(MachineManager.MachineState? state, float seconds, float speed,
+        PowerNetwork? network = null) =>
         state is { Count: > 0 }
-            ? [new StationBar(Turning(speed), seconds > 0f ? Math.Clamp(state.Progress / seconds, 0f, 1f) : 0f,
+            ? [new StationBar(Turning(speed, network), seconds > 0f ? Math.Clamp(state.Progress / seconds, 0f, 1f) : 0f,
                 StationBarKind.Progress)]
             : null;
 
     /// <summary>The status line of a machine: what a crusher or sawmill holds and how many (or that it is empty, and
-    /// its speed), and a bellows' speed.</summary>
-    public static string MachineDetail(MachineKind kind, float speed, MachineManager.MachineState? state)
+    /// its speed), and a bellows' speed; a stalled or jammed <paramref name="network"/> says so instead of its speed.</summary>
+    public static string MachineDetail(MachineKind kind, float speed, MachineManager.MachineState? state,
+        PowerNetwork? network = null)
     {
-        if (kind == MachineKind.Bellows) return Turning(speed);
+        if (kind == MachineKind.Bellows) return Turning(speed, network);
         return state is { Count: > 0 }
             ? $"{state.Count} {Inventory.DisplayName(state.InputId)}"
-            : $"Empty, {Turning(speed).ToLowerInvariant()}";
+            : $"Empty, {Turning(speed, network).ToLowerInvariant()}";
     }
 
-    // A network's speed as a caption
-    private static string Turning(float speed) => speed > 0f ? $"Speed {speed:0.#}" : "Not turning";
+    /// <summary>The status line of a power block that is not a machine (a source, a shaft, a gearbox, a clutch): its speed
+    /// and its network's load (draw of capacity), or why it stands still.</summary>
+    public static string PowerDetail(PowerNetwork? network, float speed, bool openClutch)
+    {
+        if (openClutch) return "Disengaged";
+        if (network == null) return "Not turning";
+        return $"{Turning(speed, network)}, load {network.Draw:0.#} of {network.Capacity:0.#}";
+    }
+
+    // A speed as a caption, or why the network stands still: its draw over its capacity, or its gearboxes jammed
+    private static string Turning(float speed, PowerNetwork? network = null) => network switch
+    {
+        { Jammed: true } => "Jammed by its gearboxes",
+        { Stalled: true } => "Stalled, overloaded",
+        _ => speed > 0f ? $"Speed {speed:0.#}" : "Not turning",
+    };
 
     /// <summary>The status line of a quern with a crushable waiting: its name (drawn after its icon). Null when empty.</summary>
     public static string? QuernDetail(QuernManager.QuernState? state) =>

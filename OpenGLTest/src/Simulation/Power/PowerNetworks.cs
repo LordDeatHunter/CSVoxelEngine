@@ -5,16 +5,28 @@ using VoxelEngine.Content.Stations;
 
 namespace VoxelEngine.Simulation.Power;
 
-/// <summary>One power block as the solver sees it: its cell, block id, profile and axis (0 x, 1 y, 2 z).</summary>
-public readonly record struct PowerCell((int X, int Y, int Z) Cell, ushort Id, PowerProfile Profile, int Axis);
+/// <summary>One power block as the solver sees it: its cell, block id, profile, axis (0 x, 1 y, 2 z) and state byte.</summary>
+public readonly record struct PowerCell((int X, int Y, int Z) Cell, ushort Id, PowerProfile Profile, int Axis, byte State = 0)
+{
+    /// <summary>A clutch a right-click disengaged: it joins nothing.</summary>
+    public bool IsOpenClutch => Profile.Kind == PowerKind.Clutch && (State & PowerProfile.ClutchOpenBit) != 0;
 
-/// <summary>One connected run of power blocks: its cells and the key that names it on the wire (its lowest cell).</summary>
+    /// <summary>Which way along its axis a gearbox's fast end lies (+1 or -1): its model's north face, the side it faces,
+    /// the bottom when upright.</summary>
+    public int FastSign => PowerNetworks.FastSignOf(State);
+}
+
+/// <summary>One connected run of power blocks: its cells, the key that names it on the wire (its lowest cell), each
+/// cell's speed shift across the gearboxes and the load it carries.</summary>
 public sealed class PowerNetwork
 {
-    public PowerNetwork((int X, int Y, int Z) key, List<PowerCell> cells)
+    public PowerNetwork((int X, int Y, int Z) key, List<PowerCell> cells, Dictionary<(int X, int Y, int Z), int> shifts,
+        bool jammed)
     {
         Key = key;
         Cells = cells;
+        Shifts = shifts;
+        Jammed = jammed;
     }
 
     /// <summary>The network's lowest cell (by x, then y, then z): the same on every side that sees the same cells.</summary>
@@ -23,26 +35,65 @@ public sealed class PowerNetwork
     /// <summary>Every block of the network.</summary>
     public List<PowerCell> Cells { get; }
 
-    /// <summary>Speed now (0 still), the server's in multiplayer.</summary>
+    /// <summary>Each cell's speed as a power of <see cref="PowerProfile.GearboxRatio"/> of the key cell's: 0 on the key's
+    /// side of every gearbox, one more past each fast end, one less past each slow end. A gearbox counts as its slow end.</summary>
+    public Dictionary<(int X, int Y, int Z), int> Shifts { get; }
+
+    /// <summary>Whether its gearboxes disagree (a loop that comes back at another speed, or a shift past
+    /// <see cref="PowerNetworks.MaxShift"/>): a jammed network never turns.</summary>
+    public bool Jammed { get; }
+
+    /// <summary>The key cell's speed now (0 still), the server's in multiplayer; a cell turns at
+    /// <see cref="SpeedOf"/>.</summary>
     public float Speed { get; set; }
 
-    /// <summary>How far round it has turned, radians, for the looks.</summary>
+    /// <summary>The summed capacity of the sources running now (the server's in multiplayer).</summary>
+    public float Capacity { get; set; }
+
+    /// <summary>The summed draw of its machines (and the querns its upright blocks drive), each scaled by its ratio.</summary>
+    public float Draw { get; set; }
+
+    /// <summary>Whether its draw is more than its running sources carry: a stalled network stands still.</summary>
+    public bool Stalled { get; set; }
+
+    /// <summary>How far round the key cell has turned, radians, for the looks; kept within
+    /// <see cref="PowerNetworks.AnglePeriod"/> so every ratio's angle runs on without a jump.</summary>
     public float Angle { get; set; }
+
+    /// <summary>How many times as fast as the key cell the cell turns.</summary>
+    public float RatioOf((int X, int Y, int Z) cell) => MathF.ScaleB(1f, Shifts.GetValueOrDefault(cell));
+
+    /// <summary>The speed the cell turns at.</summary>
+    public float SpeedOf((int X, int Y, int Z) cell) => Speed * RatioOf(cell);
 }
 
 /// <summary>
 /// The power networks of a set of power blocks, GL-free and deterministic (plans/TODO.md P-19): a block joins the block
 /// in the next cell along its own axis, either way, when that block lies along the same axis, so a shaft carries the turn
 /// end to end and a crank or a wheel on a shaft's end drives it, but two shafts side by side never touch; a machine also
-/// takes a shaft's end against any of its sides, whatever its own axis (<see cref="Joins"/>). A network's key
-/// is its lowest cell, so a client that mirrors the cells finds the same networks and keys as the server and takes only
-/// their speeds off the wire.
+/// takes a shaft's end against any of its sides, whatever its own axis (<see cref="Joins"/>), and a disengaged clutch
+/// joins nothing. Across a gearbox the speed doubles toward its fast end (<see cref="PowerNetwork.Shifts"/>). A network's
+/// key is its lowest cell, so a client that mirrors the cells finds the same networks, keys and shifts as the server and
+/// takes only their speeds and capacities off the wire.
 /// </summary>
 public static class PowerNetworks
 {
+    /// <summary>The most gearbox steps a cell may lie from the key cell's speed, either way; past it the network jams.</summary>
+    public const int MaxShift = 6;
+
+    /// <summary>The period a network's angle wraps at: a whole turn of the slowest cell
+    /// (<see cref="PowerProfile.GearboxRatio"/> to the <see cref="MaxShift"/>), so a cell's angle, the network's times its
+    /// ratio, never jumps.</summary>
+    public static readonly float AnglePeriod = MathF.Tau * MathF.Pow(PowerProfile.GearboxRatio, MaxShift);
+
     /// <summary>The axis (0 x, 1 y, 2 z) a power block with state <paramref name="state"/> lies along: an upright one
     /// (<c>Placement.UprightHollow</c>, bit 2) along y, else north and south along z and west and east along x.</summary>
     public static int AxisOf(byte state) => (state & 4) != 0 ? 1 : (state & 3) < 2 ? 2 : 0;
+
+    /// <summary>Which way along its axis the authored north face of a block with state <paramref name="state"/> ends up
+    /// (the way its model turns it, <c>HorizontalFacing</c>): +1 for south and east, -1 for north, west and upright (its
+    /// bottom).</summary>
+    public static int FastSignOf(byte state) => (state & 4) == 0 && (state & 1) != 0 ? 1 : -1;
 
     /// <summary>The unit step along axis <paramref name="axis"/>.</summary>
     public static (int X, int Y, int Z) Step(int axis) => axis switch
@@ -60,7 +111,7 @@ public static class PowerNetworks
     }
 
     /// <summary>Splits <paramref name="cells"/> into networks, each at most <see cref="PowerConfig.MaxNetworkCells"/>
-    /// long, in the order of their keys.</summary>
+    /// long, in the order of their keys, with each cell's shift and each network's machine draw.</summary>
     public static List<PowerNetwork> Build(IReadOnlyDictionary<(int X, int Y, int Z), PowerCell> cells)
     {
         var networks = new List<PowerNetwork>();
@@ -72,6 +123,8 @@ public static class PowerNetworks
         {
             if (!seen.Add(start)) continue;
             var members = new List<PowerCell>();
+            var shifts = new Dictionary<(int X, int Y, int Z), int> { [start] = 0 };
+            var jammed = false;
             queue.Enqueue(start);
             while (queue.Count > 0 && members.Count < PowerConfig.MaxNetworkCells)
             {
@@ -84,20 +137,43 @@ public static class PowerNetworks
                     foreach (var sign in Signs)
                     {
                         var next = (at.X + sx * sign, at.Y + sy * sign, at.Z + sz * sign);
-                        if (seen.Contains(next) || !cells.TryGetValue(next, out var other) || !Joins(cell, other, axis))
+                        if (!cells.TryGetValue(next, out var other) || !Joins(cell, other, axis)) continue;
+                        var shift = shifts[at] + ShiftAcross(cell, other, axis, sign);
+                        if (shifts.TryGetValue(next, out var known))
+                        {
+                            jammed |= known != shift;
                             continue;
+                        }
+                        if (seen.Contains(next)) continue;
+                        jammed |= Math.Abs(shift) > MaxShift;
+                        shifts[next] = shift;
                         seen.Add(next);
                         queue.Enqueue(next);
                     }
                 }
             }
-            queue.Clear();
-            var key = members[0].Cell;
-            foreach (var member in members)
-                if (Compare(member.Cell, key) < 0) key = member.Cell;
-            networks.Add(new PowerNetwork(key, members));
+            if (queue.Count > 0)
+            {
+                // A run cut at the cell cap leaves shifts for the cells it queued but never took
+                foreach (var left in queue) shifts.Remove(left);
+                queue.Clear();
+            }
+            networks.Add(Finish(members, shifts, jammed));
         }
         return networks;
+    }
+
+    // Keys the network by its lowest cell and sums its machines' draw, each scaled by its ratio
+    private static PowerNetwork Finish(List<PowerCell> members, Dictionary<(int X, int Y, int Z), int> shifts, bool jammed)
+    {
+        var key = members[0].Cell;
+        foreach (var member in members)
+            if (Compare(member.Cell, key) < 0) key = member.Cell;
+        // The start is its lowest cell, so its shifts already count from the key
+        var network = new PowerNetwork(key, members, shifts, jammed);
+        foreach (var member in members)
+            network.Draw += member.Profile.Draw * network.RatioOf(member.Cell);
+        return network;
     }
 
     private static readonly int[] Signs = [1, -1];
@@ -105,16 +181,31 @@ public static class PowerNetworks
     /// <summary>
     /// Whether two power blocks in neighboring cells along <paramref name="axis"/> join: when both lie along it (end to
     /// end), or when one is a machine and the other lies along it (a shaft's end against any side of a machine, whichever
-    /// way the machine was placed, so a machine between two shafts on different axes links them). Symmetric.
+    /// way the machine was placed, so a machine between two shafts on different axes links them); never through a
+    /// disengaged clutch. Symmetric.
     /// </summary>
     public static bool Joins(PowerCell a, PowerCell b, int axis)
     {
+        if (a.IsOpenClutch || b.IsOpenClutch) return false;
         var aAlong = a.Axis == axis;
         var bAlong = b.Axis == axis;
         if (aAlong && bAlong) return true;
         var aMachine = a.Profile.Kind == PowerKind.Machine;
         var bMachine = b.Profile.Kind == PowerKind.Machine;
         return (aMachine && !bMachine && bAlong) || (bMachine && !aMachine && aAlong);
+    }
+
+    /// <summary>
+    /// How many gearbox steps faster <paramref name="to"/>, the next cell along <paramref name="axis"/> in direction
+    /// <paramref name="sign"/>, turns than <paramref name="from"/>: one up out of a gearbox's fast end, one down into a
+    /// gearbox through its fast end (a gearbox's own shift is its slow end's), both when two gearboxes meet.
+    /// </summary>
+    public static int ShiftAcross(PowerCell from, PowerCell to, int axis, int sign)
+    {
+        var shift = 0;
+        if (from.Profile.Kind == PowerKind.Gearbox && from.Axis == axis && sign == from.FastSign) shift++;
+        if (to.Profile.Kind == PowerKind.Gearbox && to.Axis == axis && -sign == to.FastSign) shift--;
+        return shift;
     }
 
     private static int Compare((int X, int Y, int Z) a, (int X, int Y, int Z) b)

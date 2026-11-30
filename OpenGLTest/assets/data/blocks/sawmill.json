@@ -8,7 +8,7 @@
   "model": "block/sawmill",
   "facing": "horizontal",
   "axisFromFace": true,
-  "power": { "kind": "machine", "machine": "saw", "seconds": 2 },
+  "power": { "kind": "machine", "machine": "saw", "seconds": 2, "draw": 8 },
   "occludes": false,
   "castsAO": false,
   "collidesByHitbox": true,

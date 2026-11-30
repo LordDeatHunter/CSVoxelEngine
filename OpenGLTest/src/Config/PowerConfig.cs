@@ -16,4 +16,8 @@ public static class PowerConfig
 
     /// <summary>The longest network the solver follows, in cells; a run past it is cut there.</summary>
     public const int MaxNetworkCells = 512;
+
+    /// <summary>The draw a quern under an upright spinning block puts on that block's network (machines carry theirs in
+    /// their <c>power.draw</c>).</summary>
+    public const float QuernDraw = 2f;
 }

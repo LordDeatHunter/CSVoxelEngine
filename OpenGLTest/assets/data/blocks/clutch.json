@@ -1,0 +1,20 @@
+{
+  // A clutch (plans/TODO.md P-19): a shaft a right-click disengages and engages again (BlockInteractions.TryToggleClutch,
+  // the state byte's PowerProfile.ClutchOpenBit); disengaged it joins nothing, so it cuts its run in two. Made at a
+  // workbench from two shafts and a wooden gear. Drawn spinning at its network's speed by the power pass.
+  "name": "Clutch",
+  "model": "block/clutch",
+  "facing": "horizontal",
+  // Upright on a floor or ceiling, or lying out of the wall it is placed against: the axis it turns about
+  "axisFromFace": true,
+  "power": { "kind": "clutch" },
+  "hardness": 3,
+  "sfx": "hit_wood",
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.375, 0.375, 0], "max": [0.625, 0.625, 1] },
+    { "min": [0.1875, 0.1875, 0.375], "max": [0.8125, 0.8125, 0.625] }
+  ]
+}

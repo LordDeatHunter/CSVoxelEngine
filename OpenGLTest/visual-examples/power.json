@@ -4,6 +4,11 @@
   // of a west-east run of three shafts, and beside it a water wheel standing in water on the end of a second run. From the
   // west end, looking along the axis, the flier turns the crank with a right-click ("crank_a", then "crank_b" a moment
   // later with its handle further round), then looks along the wheel's run ("wheel_a", "wheel_b": its paddles turned).
+  // The load model: a third water wheel drives a gearbox whose fast end faces east ("gearbox_fast": the look-at label on
+  // the shaft past it reads twice the wheel's speed and the run's load; "gearbox_slow": the shaft before it at the wheel's
+  // speed); a crank drives two crushers end to end, more than it carries ("stalled": the crusher's label says so); a
+  // fourth wheel drives a clutch the flier right-clicks open ("clutch_open": the clutch reads disengaged, "clutch_cut":
+  // the shaft past it stands still).
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
@@ -29,6 +34,40 @@
     { "op": "wait", "seconds": 0.2 },
     { "op": "screenshot", "name": "wheel_a", "hideHud": true },
     { "op": "wait", "seconds": 0.25 },
-    { "op": "screenshot", "name": "wheel_b", "hideHud": true }
+    { "op": "screenshot", "name": "wheel_b", "hideHud": true },
+    { "op": "setblock", "pos": [146, 13, 271], "block": "water" },
+    { "op": "setblock", "pos": [146, 14, 271], "block": "water_wheel", "state": 2 },
+    { "op": "setblock", "pos": [147, 14, 271], "block": "shaft", "state": 2 },
+    { "op": "setblock", "pos": [148, 14, 271], "block": "gearbox", "state": 3 },
+    { "op": "setblock", "pos": [149, 14, 271], "block": "shaft", "state": 2 },
+    { "op": "setblock", "pos": [146, 14, 268], "block": "hand_crank", "state": 2 },
+    { "op": "setblock", "pos": [147, 14, 268], "block": "shaft", "state": 2 },
+    { "op": "setblock", "pos": [148, 14, 268], "block": "crusher", "state": 2 },
+    { "op": "setblock", "pos": [149, 14, 268], "block": "crusher", "state": 2 },
+    { "op": "setblock", "pos": [146, 13, 265], "block": "water" },
+    { "op": "setblock", "pos": [146, 14, 265], "block": "water_wheel", "state": 2 },
+    { "op": "setblock", "pos": [147, 14, 265], "block": "clutch", "state": 2 },
+    { "op": "setblock", "pos": [148, 14, 265], "block": "shaft", "state": 2 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "teleport", "pos": [149.5, 14.9, 273.3], "yaw": -90, "pitch": -13 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "gearbox_fast" },
+    { "op": "teleport", "pos": [147.5, 14.9, 273.3], "yaw": -90, "pitch": -13 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "gearbox_slow" },
+    { "op": "teleport", "pos": [146.5, 14.9, 270.3], "yaw": -90, "pitch": -8 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "place" },
+    { "op": "teleport", "pos": [148.5, 14.9, 270.3], "yaw": -90, "pitch": -8 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "stalled" },
+    { "op": "teleport", "pos": [147.5, 14.9, 267.3], "yaw": -90, "pitch": -8 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "place" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "clutch_open" },
+    { "op": "teleport", "pos": [148.5, 14.9, 267.3], "yaw": -90, "pitch": -13 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "clutch_cut" }
   ]
 }

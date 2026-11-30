@@ -308,9 +308,9 @@ internal static class BlockSchemaParser
     /// and a size no kiln model exists for throws too; a block with no multiblock (0) keeps the
     /// default, since the renderer check refuses it anyway. Null for a block that is not a kiln.
     /// </summary>
-    /// <summary>Reads a block's <c>power</c> object (plans/TODO.md P-19, P-21): its kind and, for a source, its output, for
-    /// a machine what it does and its seconds a unit; a power block must turn about an axis (<c>axisFromFace</c>). Null for
-    /// none; anything it refuses throws naming the file.</summary>
+    /// <summary>Reads a block's <c>power</c> object (plans/TODO.md P-19, P-21): its kind and, for a source, its output and
+    /// capacity, for a machine what it does, its seconds a unit and its draw; a power block must turn about an axis
+    /// (<c>axisFromFace</c>). Null for none; anything it refuses throws naming the file.</summary>
     internal static PowerProfile? ParsePower(BlockDefinition.PowerDefinition? definition, bool axisFromFace, string path)
     {
         if (definition == null) return null;
@@ -323,11 +323,14 @@ internal static class BlockSchemaParser
             "crank" => PowerKind.Crank,
             "water_wheel" => PowerKind.WaterWheel,
             "machine" => PowerKind.Machine,
+            "gearbox" => PowerKind.Gearbox,
+            "clutch" => PowerKind.Clutch,
             _ => throw new InvalidOperationException(
-                $"Block '{path}' has power.kind '{definition.Kind}'; expected shaft, crank, water_wheel or machine."),
+                $"Block '{path}' has power.kind '{definition.Kind}'; expected shaft, crank, water_wheel, machine, gearbox or clutch."),
         };
         var profile = new PowerProfile(kind, definition.Output ?? 0f, ParseMachine(definition, kind, path),
-            definition.Seconds ?? 0f);
+            definition.Seconds ?? 0f, definition.Capacity ?? 0f, definition.Draw ?? 0f);
+        ValidateLoad(profile, definition, path);
         if (profile.IsSource && !(profile.Output > 0f && profile.Output <= PowerProfile.MaxOutput))
             throw new InvalidOperationException(
                 $"Block '{path}' has power.output {definition.Output}; a source gives above 0 and at most {PowerProfile.MaxOutput}.");
@@ -339,6 +342,21 @@ internal static class BlockSchemaParser
         if (!works && definition.Seconds != null)
             throw new InvalidOperationException($"Block '{path}' gives power.seconds, but only a crush or saw machine works units.");
         return profile;
+    }
+
+    // A source carries a capacity and a machine puts a draw on its network, each above 0; nothing else gives either
+    private static void ValidateLoad(PowerProfile profile, BlockDefinition.PowerDefinition definition, string path)
+    {
+        if (profile.IsSource != (definition.Capacity != null))
+            throw new InvalidOperationException(
+                $"Block '{path}': a crank or a water wheel, and only one, gives power.capacity.");
+        var machine = profile.Kind == PowerKind.Machine;
+        if (machine != (definition.Draw != null))
+            throw new InvalidOperationException($"Block '{path}': a machine, and only one, gives power.draw.");
+        var load = profile.IsSource ? profile.Capacity : profile.Draw;
+        if ((profile.IsSource || machine) && !(load > 0f && load <= PowerProfile.MaxLoad))
+            throw new InvalidOperationException(
+                $"Block '{path}' has a power capacity or draw of {load}; expected above 0 and at most {PowerProfile.MaxLoad}.");
     }
 
     // A machine names what it does; nothing else may

@@ -164,6 +164,22 @@ internal sealed class BlockInteractions
         return true;
     }
 
+    /// <summary>A right-click on a clutch engages or disengages it (its state byte's
+    /// <see cref="Content.Stations.PowerProfile.ClutchOpenBit"/>, a state write through the edit hooks, so it is saved and
+    /// reaches every client as a cell change); the networks rebuild on the next power sweep. A client only claims the click;
+    /// its <c>Use</c> intent does the toggle on the server. Claims the click whatever is in hand.</summary>
+    internal bool TryToggleClutch(float maxDistance, PlayerContext player)
+    {
+        if (!player.Raycast(maxDistance, _chunkManager, out var hit, out _)) return false;
+        var cell = hit.BlockCell();
+        if (!_chunkManager.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out var state)
+            || BlockType.ById[id]?.Power is not { Kind: Content.Stations.PowerKind.Clutch })
+            return false;
+        if (_world.IsClientMode) return true;
+        WriteCellState(new Vector3(cell.X, cell.Y, cell.Z), (byte)(state ^ Content.Stations.PowerProfile.ClutchOpenBit));
+        return true;
+    }
+
     /// <summary>A right-click on a hand crank turns it: its network spins up and runs down again
     /// (<see cref="Simulation.Power.PowerManager.Crank"/>). Claims the click whatever is in hand.</summary>
     internal bool TryTurnCrank(float maxDistance, PlayerContext player)

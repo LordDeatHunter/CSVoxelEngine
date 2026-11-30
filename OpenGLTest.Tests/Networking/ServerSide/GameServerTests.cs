@@ -10,6 +10,7 @@ using System.Threading;
 using VoxelEngine.Audio;
 using VoxelEngine.Commands;
 using VoxelEngine.Content.Recipes;
+using VoxelEngine.Content.Stations;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Crawlers;
@@ -1189,6 +1190,61 @@ public sealed class GameServerTests : IDisposable
             Tick(0.1);
         }
         Assert.True(MirrorSpins(), "the watcher never saw the powered quern's top turn");
+    }
+
+    [Fact]
+    public void ARemotePlayerDisengagesAClutchAndEveryClientSeesTheRunCut()
+    {
+        using var fitter = Connect("Fitter");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(fitter.Server!.Value.Spawn);
+        // crank, clutch, shaft north to south across the look; the clutch at eye height ahead
+        const byte alongZ = 0;
+        SetCell(arena.Front - Vector3.UnitZ, ContentRegistry.RequireBlock("hand_crank").Id, alongZ);
+        SetCell(arena.Front, ContentRegistry.RequireBlock("clutch").Id, alongZ);
+        SetCell(arena.Front + Vector3.UnitZ, ContentRegistry.RequireBlock("shaft").Id, alongZ);
+        var key = ((int)arena.Front.X, (int)arena.Front.Y, (int)arena.Front.Z);
+        var shaft = (key.Item1, key.Item2, key.Item3 + 1);
+        var crank = (key.Item1, key.Item2, key.Item3 - 1);
+        Tick(PowerConfig.SweepSeconds + 0.1);
+        Assert.Same(_world.Power.NetworkAt(crank), _world.Power.NetworkAt(shaft));
+
+        Assert.True(AwaitResult(fitter, SendWorld(fitter, WorldIntent.Use(arena.Eye, arena.AimAtFront, arena.Front))),
+            "the clutch click was refused");
+        Assert.True(_world.GetChunkManager().TryGetCell(key.Item1, key.Item2, key.Item3, out _, out var state));
+        Assert.NotEqual(0, state & PowerProfile.ClutchOpenBit);
+        Tick(PowerConfig.SweepSeconds + 0.1);
+        Assert.NotSame(_world.Power.NetworkAt(crank), _world.Power.NetworkAt(shaft));
+
+        // The watcher sees the clutch open (a cell change) and the crank's own network turn
+        _world.Power.Crank(_world.GetChunkManager(), crank);
+        var inbox = InboxOf(watcher);
+        bool Open() => inbox.Broadcast.Any(c => (c.X, c.Y, c.Z) == key && (c.State & PowerProfile.ClutchOpenBit) != 0);
+        bool Turning()
+        {
+            if (inbox.Stations is not { } stations) return false;
+            var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+            try
+            {
+                mirror.GetChunkManager().Headless = true;
+                using var reader = new PacketReader(stations);
+                Assert.Equal(NetMessage.StationState, reader.Message);
+                mirror.ClientMirror.ApplyNetworkStations(reader);
+                return mirror.Power.MirroredSpeedOf(crank) > 0f;
+            }
+            finally
+            {
+                mirror.SaveAndDispose();
+            }
+        }
+        var sw = Stopwatch.StartNew();
+        while (!(Open() && Turning()) && sw.Elapsed.TotalSeconds < 10)
+        {
+            _world.Power.Crank(_world.GetChunkManager(), crank);
+            Tick(0.1);
+        }
+        Assert.True(Open(), "the watcher never saw the clutch disengage");
+        Assert.True(Turning(), "the watcher never got the crank's network");
     }
 
     [Fact]

@@ -477,8 +477,10 @@ public static class NetFraming
     /// would drop them.
     /// 128: the earthworm and the tumbleweed (<see cref="NetEntityKind.Earthworm"/>, <c>Tumbleweed</c>); an older
     /// client would drop them.
-    /// 129: the squirrel (<see cref="NetEntityKind.Squirrel"/>); an older client would drop it.</summary>
-    public const int ProtocolVersion = 129;
+    /// 129: the squirrel (<see cref="NetEntityKind.Squirrel"/>); an older client would drop it.
+    /// 130: each power network's capacity and stall after its speed (<c>PowerManager.WriteNet</c>); an older client would
+    /// misread the station snapshot.</summary>
+    public const int ProtocolVersion = 130;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

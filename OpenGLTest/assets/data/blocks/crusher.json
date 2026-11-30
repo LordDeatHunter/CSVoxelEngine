@@ -9,7 +9,7 @@
   "model": "block/crusher",
   "facing": "horizontal",
   "axisFromFace": true,
-  "power": { "kind": "machine", "machine": "crush", "seconds": 3 },
+  "power": { "kind": "machine", "machine": "crush", "seconds": 3, "draw": 4 },
   "occludes": false,
   "castsAO": false,
   "collidesByHitbox": true,

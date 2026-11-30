@@ -9,7 +9,7 @@
   "model": "block/mechanical_bellows",
   "facing": "horizontal",
   "axisFromFace": true,
-  "power": { "kind": "machine", "machine": "bellows" },
+  "power": { "kind": "machine", "machine": "bellows", "draw": 2 },
   "occludes": false,
   "castsAO": false,
   "collidesByHitbox": true,

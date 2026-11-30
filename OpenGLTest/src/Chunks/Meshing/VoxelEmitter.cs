@@ -265,8 +265,8 @@ internal ref struct VoxelEmitter
         if (type.Renderer == BlockRenderer.MultiblockPart) return;
 
         // A power block spins as a whole, so the power pass draws it turning (PowerManager) and the chunk none of it; a
-        // machine stands still and is the chunk's
-        if (type.Power is { Kind: not PowerKind.Machine }) return;
+        // machine or a gearbox stands still and is the chunk's
+        if (type.Power is { Spins: true }) return;
 
         // A chest's lid swings, so it is drawn from the shared chest model by the chest pass (ChestPasses):
         // the chunk draws none of its static model and only records where it stands

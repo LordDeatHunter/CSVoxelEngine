@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Networking;
 
@@ -14,9 +15,11 @@ namespace VoxelEngine.Simulation.Power;
 /// needs a hook of its own. The authoritative side (singleplayer, the server) runs the sources: a hand crank a player
 /// turned (<see cref="Crank"/>) spins its network up to its output and runs down over
 /// <see cref="PowerConfig.CrankSpinSeconds"/>, a water wheel turns at its output while water touches it below or beside,
-/// and a network turns at its strongest source. A client builds the same networks from its mirrored cells and takes only
-/// each network's speed from the server (<see cref="WriteNet"/>/<see cref="ReadNet"/>, by the network's key at the end of
-/// the station snapshot). Both sides turn each network's angle by its speed for the power pass. Main thread only.
+/// and a network turns at its strongest source, unless its machines draw more than its running sources' capacity
+/// (stalled) or its gearboxes disagree (jammed): then it stands still. A client builds the same networks from its
+/// mirrored cells and takes only each network's speed, capacity and stall from the server (<see cref="WriteNet"/>/
+/// <see cref="ReadNet"/>, by the network's key at the end of the station snapshot). Both sides turn each network's angle
+/// by its speed for the power pass. Main thread only.
 /// </summary>
 public sealed class PowerManager
 {
@@ -24,9 +27,12 @@ public sealed class PowerManager
     private readonly Dictionary<(int X, int Y, int Z), PowerCell> _cells = new();
     private readonly Dictionary<(int X, int Y, int Z), PowerNetwork> _networkOf = new();
     private readonly Dictionary<(int X, int Y, int Z), float> _crankLeft = new();
-    private readonly Dictionary<(int X, int Y, int Z), float> _mirroredSpeeds = new();
+    private readonly Dictionary<(int X, int Y, int Z), MirroredNetwork> _mirrored = new();
     private List<PowerNetwork> _networks = [];
     private float _sweepClock;
+
+    // What the server sent for one network
+    private readonly record struct MirroredNetwork(float Speed, float Capacity, bool Stalled);
 
     /// <summary>The networks found at the last sweep.</summary>
     public IReadOnlyList<PowerNetwork> Networks => _networks;
@@ -49,20 +55,26 @@ public sealed class PowerManager
     }
 
     /// <summary>The speed the server last sent for the network keyed <paramref name="key"/> (a client; 0 for none).</summary>
-    internal float MirroredSpeedOf((int X, int Y, int Z) key) => _mirroredSpeeds.GetValueOrDefault(key);
+    internal float MirroredSpeedOf((int X, int Y, int Z) key) => _mirrored.GetValueOrDefault(key).Speed;
 
-    /// <summary>The speed of the network the cell belongs to (0 for a cell in none): what a machine there is driven at.</summary>
-    public float SpeedAt((int X, int Y, int Z) cell) => _networkOf.TryGetValue(cell, out var network) ? network.Speed : 0f;
+    /// <summary>The network the cell belongs to, or null.</summary>
+    public PowerNetwork? NetworkAt((int X, int Y, int Z) cell) => _networkOf.GetValueOrDefault(cell);
 
-    /// <summary>Whether an upright (y-axis) power block that spins (a shaft, a crank or a wheel, never a machine) stands at
-    /// the cell and its network turns: what drives a quern under it (<see cref="QuernManager"/>).</summary>
+    /// <summary>The speed the cell turns at (0 for a cell in no network): what a machine there is driven at.</summary>
+    public float SpeedAt((int X, int Y, int Z) cell) =>
+        _networkOf.TryGetValue(cell, out var network) ? network.SpeedOf(cell) : 0f;
+
+    /// <summary>Whether an upright (y-axis) power block that spins (a shaft, a crank, a wheel or a clutch) stands at the
+    /// cell and its network turns: what drives a quern under it (<see cref="QuernManager"/>).</summary>
     public bool TurnsUpright((int X, int Y, int Z) cell) =>
-        _cells.TryGetValue(cell, out var power) && power.Axis == 1 && power.Profile.Kind != PowerKind.Machine
-        && SpeedAt(cell) > 0f;
+        _cells.TryGetValue(cell, out var power) && DrivesQuernBelow(power) && SpeedAt(cell) > 0f;
+
+    private static bool DrivesQuernBelow(PowerCell power) => power.Axis == 1 && power.Profile.Spins;
 
     /// <summary>
     /// One frame: rescans and rebuilds the networks every <see cref="PowerConfig.SweepSeconds"/>, sets each network's
-    /// speed (from its sources when <paramref name="authoritative"/>, else from the server's) and turns its angle.
+    /// speed, capacity and stall (from its sources when <paramref name="authoritative"/>, else from the server's) and turns
+    /// its angle.
     /// </summary>
     public void Update(float deltaTime, ChunkManager chunks, bool authoritative)
     {
@@ -77,36 +89,44 @@ public sealed class PowerManager
         if (authoritative) RunDownCranks(deltaTime);
         foreach (var network in _networks)
         {
-            network.Speed = authoritative ? SourceSpeed(network, chunks)
-                : _mirroredSpeeds.GetValueOrDefault(network.Key);
+            if (authoritative) RunSources(network, chunks);
+            else
+            {
+                var mirrored = _mirrored.GetValueOrDefault(network.Key);
+                network.Speed = mirrored.Speed;
+                network.Capacity = mirrored.Capacity;
+                network.Stalled = mirrored.Stalled;
+            }
             network.Angle = (network.Angle + network.Speed * PowerConfig.RevolutionsPerSecond * MathF.Tau * deltaTime)
-                            % MathF.Tau;
+                            % PowerNetworks.AnglePeriod;
         }
     }
 
-    /// <summary>Every machine of the networks with its network's speed (<see cref="MachineManager"/>).</summary>
+    /// <summary>Every machine of the networks with the speed it turns at (<see cref="MachineManager"/>).</summary>
     public IEnumerable<((int X, int Y, int Z) Cell, PowerProfile Profile, float Speed)> Machines()
     {
         foreach (var network in _networks)
         foreach (var cell in network.Cells)
             if (cell.Profile.Kind == PowerKind.Machine)
-                yield return (cell.Cell, cell.Profile, network.Speed);
+                yield return (cell.Cell, cell.Profile, network.SpeedOf(cell.Cell));
     }
 
-    /// <summary>Every power block that spins (all but the machines, which the chunk draws) with its network's angle, for
-    /// the power pass.</summary>
+    /// <summary>Every power block that spins (<see cref="PowerProfile.Spins"/>: not the machines and gearboxes, which the
+    /// chunk draws) with the angle it has turned to, for the power pass.</summary>
     public IEnumerable<(Vector3 Cell, ushort Id, byte State, float Angle)> PowerView(ChunkManager chunks)
     {
         foreach (var network in _networks)
         foreach (var cell in network.Cells)
         {
-            if (cell.Profile.Kind == PowerKind.Machine) continue;
+            if (!cell.Profile.Spins) continue;
             if (!chunks.TryGetCell(cell.Cell.X, cell.Cell.Y, cell.Cell.Z, out var id, out var state) || id != cell.Id) continue;
-            yield return (new Vector3(cell.Cell.X, cell.Cell.Y, cell.Cell.Z), id, state, network.Angle);
+            var angle = network.Angle * network.RatioOf(cell.Cell) % MathF.Tau;
+            yield return (new Vector3(cell.Cell.X, cell.Cell.Y, cell.Cell.Z), id, state, angle);
         }
     }
 
-    /// <summary>Writes each network's key and speed (the speed in 255ths of <see cref="PowerProfile.MaxOutput"/>).</summary>
+    /// <summary>Writes each network's key, speed (in 255ths of <see cref="PowerProfile.MaxOutput"/>), capacity and
+    /// stall.</summary>
     public void WriteNet(PacketWriter writer)
     {
         writer.Write(_networks.Count);
@@ -116,18 +136,22 @@ public sealed class PowerManager
             writer.Write(network.Key.Y);
             writer.Write(network.Key.Z);
             writer.Write((byte)Math.Clamp((int)MathF.Round(network.Speed / PowerProfile.MaxOutput * 255f), 0, 255));
+            writer.Write(network.Capacity);
+            writer.Write(network.Stalled);
         }
     }
 
-    /// <summary>Takes the server's network speeds, by key (a client).</summary>
+    /// <summary>Takes the server's network speeds, capacities and stalls, by key (a client).</summary>
     public void ReadNet(PacketReader reader)
     {
-        _mirroredSpeeds.Clear();
+        _mirrored.Clear();
         var count = reader.ReadInt();
         for (var i = 0; i < count; i++)
         {
             var key = (reader.ReadInt(), reader.ReadInt(), reader.ReadInt());
-            _mirroredSpeeds[key] = reader.ReadByte() / 255f * PowerProfile.MaxOutput;
+            var speed = reader.ReadByte() / 255f * PowerProfile.MaxOutput;
+            var capacity = Math.Clamp(StationNetCodec.ReadFinite(reader), 0f, PowerProfile.MaxLoad * PowerConfig.MaxNetworkCells);
+            _mirrored[key] = new MirroredNetwork(speed, capacity, reader.ReadBool());
         }
     }
 
@@ -138,7 +162,7 @@ public sealed class PowerManager
         foreach (var (cell, id) in PaletteSweep.CellsHolding(chunks, PowerIds))
         {
             if (!chunks.TryGetCell(cell.X, cell.Y, cell.Z, out _, out var state)) continue;
-            _cells[cell] = new PowerCell(cell, id, BlockType.ById[id]!.Power!, PowerNetworks.AxisOf(state));
+            _cells[cell] = new PowerCell(cell, id, BlockType.ById[id]!.Power!, PowerNetworks.AxisOf(state), state);
         }
 
         var angles = _networks.ToDictionary(n => n.Key, n => n.Angle);
@@ -147,7 +171,14 @@ public sealed class PowerManager
         foreach (var network in _networks)
         {
             network.Angle = angles.GetValueOrDefault(network.Key);
-            foreach (var cell in network.Cells) _networkOf[cell.Cell] = network;
+            foreach (var cell in network.Cells)
+            {
+                _networkOf[cell.Cell] = network;
+                // A quern under an upright spinning block is driven by it, and draws on its network like a machine
+                if (DrivesQuernBelow(cell) && chunks.TryGetCell(cell.Cell.X, cell.Cell.Y - 1, cell.Cell.Z, out var below, out _)
+                    && BlockType.ById[below]?.Renderer == BlockRenderer.Quern)
+                    network.Draw += PowerConfig.QuernDraw * network.RatioOf(cell.Cell);
+            }
         }
         // A crank that is gone stops counting
         foreach (var cell in _crankLeft.Keys.Where(c => !_cells.ContainsKey(c)).ToList()) _crankLeft.Remove(cell);
@@ -163,20 +194,26 @@ public sealed class PowerManager
         }
     }
 
-    // A network turns at its strongest source: a crank at its output scaled by the spin it has left, a water wheel at its
-    // output while water touches it
-    private float SourceSpeed(PowerNetwork network, ChunkManager chunks)
+    // A network carries the summed capacity of its running sources (a crank while its spin lasts, a water wheel while
+    // water touches it) and would turn at its strongest source, each source's output taken back to the key cell's side of
+    // the gearboxes; it stands still when its draw is over that capacity (stalled) or its gearboxes jam it
+    private void RunSources(PowerNetwork network, ChunkManager chunks)
     {
         var speed = 0f;
+        var capacity = 0f;
         foreach (var cell in network.Cells)
         {
             if (!cell.Profile.IsSource) continue;
             var output = cell.Profile.Kind == PowerKind.Crank
                 ? cell.Profile.Output * MathUtils.Clamp01(_crankLeft.GetValueOrDefault(cell.Cell) / PowerConfig.CrankSpinSeconds)
                 : WaterTouches(chunks, cell.Cell) ? cell.Profile.Output : 0f;
-            speed = MathF.Max(speed, output);
+            if (output <= 0f) continue;
+            capacity += cell.Profile.Capacity;
+            speed = MathF.Max(speed, output / network.RatioOf(cell.Cell));
         }
-        return speed;
+        network.Capacity = capacity;
+        network.Stalled = capacity > 0f && network.Draw > capacity;
+        network.Speed = network.Stalled || network.Jammed ? 0f : MathF.Min(speed, PowerProfile.MaxOutput);
     }
 
     // Water (a fluid that does not glow) in the cell below or one beside

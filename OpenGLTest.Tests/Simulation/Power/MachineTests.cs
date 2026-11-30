@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.Content.Stations;
@@ -23,13 +24,22 @@ public sealed class MachineTests
 
     private const byte AlongX = 2;
 
+    // A machine on the end of a west-east shaft, driven by a row of hand cranks behind it: as many as its draw needs
     private static (ChunkManager Manager, Chunk Chunk) PoweredMachine(string machine)
     {
         var (manager, chunk) = MeshTestWorld.WalledArea();
-        chunk.SetBlockRaw(2, 2, 2, ContentRegistry.RequireBlock("hand_crank").Id, AlongX);
+        var crank = ContentRegistry.RequireBlock("hand_crank");
+        var cranks = (int)MathF.Ceiling(ContentRegistry.RequireBlock(machine).Power!.Draw / crank.Power!.Capacity);
+        for (var i = 0; i < cranks; i++) chunk.SetBlockRaw(2 - i, 2, 2, crank.Id, AlongX);
         chunk.SetBlockRaw(3, 2, 2, ContentRegistry.RequireBlock("shaft").Id, AlongX);
         chunk.SetBlockRaw(4, 2, 2, ContentRegistry.RequireBlock(machine).Id, AlongX);
         return (manager, chunk);
+    }
+
+    // Turns every crank of the row PoweredMachine laid
+    private static void TurnCranks(PowerManager power, ChunkManager manager)
+    {
+        for (var x = 2; power.Crank(manager, (x, 2, 2)); x--) { }
     }
 
     private static readonly (int X, int Y, int Z) MachineCell = (4, 2, 2);
@@ -67,7 +77,7 @@ public sealed class MachineTests
         // Turned: the first unit comes out as its recipe, and only one unit is spent for it
         for (var i = 0; i < 200 && drops.Drops.Count == 0; i++)
         {
-            if (i % 10 == 0) power.Crank(manager, (2, 2, 2));
+            if (i % 10 == 0) TurnCranks(power, manager);
             power.Update(0.1f, manager, authoritative: true);
             machines.Update(0.1f, manager, power, drops, Chests, new PipeManager(), NoPump);
         }
@@ -95,7 +105,7 @@ public sealed class MachineTests
         Assert.Contains(Inventory.DisplayName(input), detail);
         Assert.Contains("3", detail);
 
-        power.Crank(manager, (2, 2, 2));
+        TurnCranks(power, manager);
         power.Update(0.1f, manager, authoritative: true);
         machines.Update(0.1f, manager, power, new DropManager(), Chests, new PipeManager(), NoPump);
         var after = Assert.Single(StationBars.Machine(machines.StateAt(MachineCell), seconds, power.SpeedAt(MachineCell))!);
@@ -147,7 +157,7 @@ public sealed class MachineTests
         }
         Assert.Empty(strokes);
 
-        power.Crank(manager, (2, 2, 2));
+        TurnCranks(power, manager);
         for (var i = 0; i < 30; i++)
         {
             power.Update(0.1f, manager, authoritative: true);

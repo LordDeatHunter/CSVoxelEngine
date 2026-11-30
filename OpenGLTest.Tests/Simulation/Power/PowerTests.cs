@@ -30,7 +30,7 @@ public sealed class PowerTests
     private const byte Upright = Placement.UprightHollow;
 
     private static PowerCell Cell(int x, int y, int z, BlockType type, byte state) =>
-        new((x, y, z), type.Id, type.Power!, PowerNetworks.AxisOf(state));
+        new((x, y, z), type.Id, type.Power!, PowerNetworks.AxisOf(state), state);
 
     [Fact]
     public void BlocksJoinEndToEndAlongASharedAxisOnly()
@@ -151,5 +151,123 @@ public sealed class PowerTests
         var network = Assert.Single(server.Networks);
         Assert.Equal(network.Speed, client.MirroredSpeedOf(network.Key), 1);
         Assert.Equal(client.MirroredSpeedOf(network.Key), client.SpeedAt((3, 2, 2)), 3);
+        // And its load: the capacity the server's running sources carry and whether it stalled
+        var mirrored = Assert.Single(client.Networks);
+        Assert.Equal(network.Capacity, mirrored.Capacity, 3);
+        Assert.True(mirrored.Capacity > 0f);
+        Assert.Equal(network.Stalled, mirrored.Stalled);
+    }
+
+    private static BlockType Crusher => ContentRegistry.RequireBlock("crusher");
+    private static BlockType Gearbox => ContentRegistry.RequireBlock("gearbox");
+    private static BlockType Clutch => ContentRegistry.RequireBlock("clutch");
+
+    [Fact]
+    public void ANetworkStallsWhenItsMachinesDrawMoreThanItsRunningSourcesCarry()
+    {
+        // A crank driving a west-east run of crushers end to end, as many as its capacity carries
+        var fits = (int)(Crank.Power!.Capacity / Crusher.Power!.Draw);
+        Assert.True(fits >= 1, "one crank carries no crusher at all");
+        var (manager, chunk) = Area();
+        chunk.SetBlockRaw(1, 2, 2, Crank.Id, AlongX);
+        for (var i = 0; i < fits; i++) chunk.SetBlockRaw(2 + i, 2, 2, Crusher.Id, AlongX);
+        var power = new PowerManager();
+        power.Update(PowerConfig.SweepSeconds, manager, authoritative: true);
+        power.Crank(manager, (1, 2, 2));
+        power.Update(0.05f, manager, authoritative: true);
+        Assert.True(power.SpeedAt((2, 2, 2)) > 0f, "a crank carrying what it can stood still");
+        Assert.False(power.NetworkAt((2, 2, 2))!.Stalled);
+
+        // One more crusher is more than it carries: the whole run stands still, the sources' turn spent on nothing
+        chunk.SetBlockRaw(2 + fits, 2, 2, Crusher.Id, AlongX);
+        power.Update(PowerConfig.SweepSeconds, manager, authoritative: true);
+        power.Crank(manager, (1, 2, 2));
+        power.Update(0.05f, manager, authoritative: true);
+        Assert.True(power.NetworkAt((2, 2, 2))!.Stalled);
+        Assert.Equal(0f, power.SpeedAt((2, 2, 2)));
+        Assert.Equal(0f, power.SpeedAt((1, 2, 2)));
+    }
+
+    [Fact]
+    public void AGearboxDoublesTheSpeedAndTheDrawPastItsFastEndAndHalvesThemPastItsSlowEnd()
+    {
+        // crank, shaft, gearbox, shaft, crusher along X; the gearbox's fast end (its facing) east, toward the crusher
+        const byte facingEast = 3, facingWest = 2;
+        PowerNetwork Run(byte gearboxFacing)
+        {
+            var cells = new Dictionary<(int X, int Y, int Z), PowerCell>();
+            void Add(PowerCell c) => cells[c.Cell] = c;
+            Add(Cell(0, 0, 0, Crank, AlongX));
+            Add(Cell(1, 0, 0, Shaft, AlongX));
+            Add(Cell(2, 0, 0, Gearbox, gearboxFacing));
+            Add(Cell(3, 0, 0, Shaft, AlongX));
+            Add(Cell(4, 0, 0, Crusher, AlongX));
+            return Assert.Single(PowerNetworks.Build(cells));
+        }
+
+        var up = Run(facingEast);
+        Assert.False(up.Jammed);
+        Assert.Equal(up.RatioOf((1, 0, 0)), up.RatioOf((2, 0, 0)));
+        Assert.Equal(PowerProfile.GearboxRatio * up.RatioOf((1, 0, 0)), up.RatioOf((3, 0, 0)));
+        Assert.Equal(Crusher.Power!.Draw * up.RatioOf((4, 0, 0)), up.Draw, 3);
+
+        var down = Run(facingWest);
+        Assert.Equal(1f / PowerProfile.GearboxRatio, down.RatioOf((3, 0, 0)) / down.RatioOf((1, 0, 0)), 4);
+        Assert.True(down.Draw < up.Draw);
+
+        // In the world: past the fast end a cell turns twice as fast as the crank's side
+        var (manager, chunk) = Area();
+        chunk.SetBlockRaw(2, 2, 2, Crank.Id, AlongX);
+        chunk.SetBlockRaw(3, 2, 2, Gearbox.Id, facingEast);
+        chunk.SetBlockRaw(4, 2, 2, Shaft.Id, AlongX);
+        var power = new PowerManager();
+        power.Update(PowerConfig.SweepSeconds, manager, authoritative: true);
+        power.Crank(manager, (2, 2, 2));
+        power.Update(0.05f, manager, authoritative: true);
+        Assert.True(power.SpeedAt((2, 2, 2)) > 0f);
+        Assert.Equal(PowerProfile.GearboxRatio * power.SpeedAt((2, 2, 2)), power.SpeedAt((4, 2, 2)), 3);
+    }
+
+    [Fact]
+    public void ALoopWhoseGearboxesBringItBackAtAnotherSpeedJams()
+    {
+        // A square of four crushers at the corners joined by shafts, flat on the ground
+        Dictionary<(int X, int Y, int Z), PowerCell> Ring(bool gearbox)
+        {
+            var cells = new Dictionary<(int X, int Y, int Z), PowerCell>();
+            void Add(PowerCell c) => cells[c.Cell] = c;
+            Add(Cell(0, 0, 0, Crusher, AlongX));
+            Add(Cell(2, 0, 0, Crusher, AlongX));
+            Add(Cell(2, 0, 2, Crusher, AlongX));
+            Add(Cell(0, 0, 2, Crusher, AlongX));
+            Add(Cell(1, 0, 0, Shaft, AlongX));
+            Add(Cell(2, 0, 1, Shaft, AlongZ));
+            Add(Cell(1, 0, 2, Shaft, AlongX));
+            Add(gearbox ? Cell(0, 0, 1, Gearbox, AlongZ) : Cell(0, 0, 1, Shaft, AlongZ));
+            return cells;
+        }
+
+        Assert.False(Assert.Single(PowerNetworks.Build(Ring(gearbox: false))).Jammed);
+        Assert.True(Assert.Single(PowerNetworks.Build(Ring(gearbox: true))).Jammed);
+    }
+
+    [Fact]
+    public void ADisengagedClutchCutsItsRunInTwo()
+    {
+        Dictionary<(int X, int Y, int Z), PowerCell> Run(byte clutchState)
+        {
+            var cells = new Dictionary<(int X, int Y, int Z), PowerCell>();
+            void Add(PowerCell c) => cells[c.Cell] = c;
+            Add(Cell(0, 0, 0, Crank, AlongX));
+            Add(Cell(1, 0, 0, Shaft, AlongX));
+            Add(Cell(2, 0, 0, Clutch, clutchState));
+            Add(Cell(3, 0, 0, Shaft, AlongX));
+            return cells;
+        }
+
+        var engaged = Assert.Single(PowerNetworks.Build(Run(AlongX)));
+        Assert.Contains(engaged.Cells, c => c.Cell == (3, 0, 0));
+        var open = PowerNetworks.Build(Run((byte)(AlongX | PowerProfile.ClutchOpenBit)));
+        Assert.DoesNotContain(open, n => n.Cells.Any(c => c.Cell == (0, 0, 0)) && n.Cells.Any(c => c.Cell == (3, 0, 0)));
     }
 }
