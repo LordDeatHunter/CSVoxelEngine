@@ -162,37 +162,36 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         }
     }
 
-    // Each calm crow with nothing in its claws picks the nearest loose item within its range; a prize another
-    // crow took, or a player collected, is forgotten
+    // Each thief (IItemThief: a calm crow, a seagull) with nothing in its claws picks the nearest loose item within
+    // its range; a prize another one took, or a player collected, is forgotten
     private void SendThieves(DropManager drops)
     {
         var loose = drops.Drops;
         if (loose.Count == 0) return;
-        var rangeSquared = WildlifeConfig.CrowThiefRangeBlocks * WildlifeConfig.CrowThiefRangeBlocks;
         foreach (var mob in Mobs)
         {
-            if (mob is not Crow crow) continue;
-            if (crow.Prize is { } prize)
+            if (mob is not IItemThief thief) continue;
+            if (thief.Prize is { } prize)
             {
                 var stillThere = false;
                 for (var i = 0; i < loose.Count && !stillThere; i++) stillThere = ReferenceEquals(loose[i], prize);
-                if (stillThere && !crow.IsProvoked) continue;
-                crow.SetPrize(null);
+                if (stillThere && thief.HoldsToPrize) continue;
+                thief.SetPrize(null);
             }
 
-            if (!crow.WantsPrize) continue;
+            if (!thief.WantsPrize) continue;
             ItemDrop? nearest = null;
-            var nearestSquared = rangeSquared;
+            var nearestSquared = thief.ThiefRangeBlocks * thief.ThiefRangeBlocks;
             for (var i = 0; i < loose.Count; i++)
             {
                 var drop = loose[i];
                 if (drop.IsAttracted || !drop.IsGrounded) continue;
-                var distance = Vector3.DistanceSquared(drop.Position, crow.Position);
+                var distance = Vector3.DistanceSquared(drop.Position, thief.Position);
                 if (distance >= nearestSquared) continue;
                 nearestSquared = distance;
                 nearest = drop;
             }
-            crow.SetPrize(nearest);
+            thief.SetPrize(nearest);
         }
     }
 
@@ -214,14 +213,14 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         }
     }
 
-    // A crow that reached its prize flies off with it
+    // A thief that reached its prize flies off with it
     private void TakeLoot(DropManager drops)
     {
         foreach (var mob in Mobs)
         {
-            if (mob is not Crow { PrizeInReach: true } crow) continue;
-            drops.Remove(crow.Prize!);
-            crow.FinishErrand();
+            if (mob is not IItemThief { PrizeInReach: true } thief) continue;
+            drops.Remove(thief.Prize!);
+            thief.FinishErrand();
         }
     }
 
@@ -398,7 +397,19 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             kind => !WildlifeSpecies.IsCritter(kind) && _types[(int)kind] is { } type
                     && (!type.IsMiniboss || Caps.AllowsMiniboss(at)),
             WildlifeSpawnRules.IsHighland(groundY), _night, nearWater && MobSpawner.IsBeach(chunks, x, groundY, z));
-        if (picked is { } rule) Place(chunks, rule.Kind, x, groundY, z);
+        if (picked is not { } rule) return;
+        Place(chunks, rule.Kind, x, groundY, z);
+
+        // A species that keeps company (the parrot's pair) brings the rest of its group down beside it
+        var (min, max) = WildlifeSpecies.GroupOf(rule.Kind);
+        var company = Random.Shared.Next(min, max + 1) - 1;
+        for (var i = 0; i < company; i++)
+        {
+            var nx = x + Random.Shared.Next(-WildlifeConfig.CompanySpreadBlocks, WildlifeConfig.CompanySpreadBlocks + 1);
+            var nz = z + Random.Shared.Next(-WildlifeConfig.CompanySpreadBlocks, WildlifeConfig.CompanySpreadBlocks + 1);
+            if (MobSpawner.TryScanFloor(chunks, nx, groundY + 3, nz, 6, out var floorY))
+                Place(chunks, rule.Kind, nx, floorY, nz);
+        }
     }
 
     /// <inheritdoc />

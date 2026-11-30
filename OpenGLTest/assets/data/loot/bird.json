@@ -1,0 +1,11 @@
+{
+  // A feather or two.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/feather", "weight": 1, "count": { "min": 1, "max": 2 } }
+      ]
+    }
+  ]
+}

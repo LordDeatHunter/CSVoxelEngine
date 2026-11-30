@@ -1,0 +1,10 @@
+{
+  "name": "Owl",
+  // The owl of the taiga: it perches in the crowns and flies off from whoever comes near, never fighting (Bird,
+  // WildlifeConfig.OwlTuning). Its eyes glow
+  "attitude": "neutral",
+  "hp": 8,
+  "emissive": 2,
+  "loot": "bird",
+  "model": "assets/models/entity/owl.bbmodel"
+}

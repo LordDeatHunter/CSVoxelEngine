@@ -1,3 +1,4 @@
+using VoxelEngine.Entities;
 using VoxelEngine.Entities.Wildlife;
 
 namespace VoxelEngine.Config;
@@ -721,6 +722,36 @@ public static class WildlifeConfig
     // spare them, as does a blade)
     public const float DartFrogSpawnWeight = 2f;
     public const float DartFrogVenomScale = 0.6f;
+
+    // --- Shy birds (Bird: the owl, the seagull, the parrot) ---
+    // Each flies about and perches like any FlyingAnimal (in a tree when its tuning says so). Whoever a hit could hurt
+    // within its flee range puts it to flight: it heads BirdFleeLeadBlocks straight away from them at
+    // BirdFleeSpeedFactor of its cruise; a blow has it flee anybody within BirdAlarmRangeBlocks for BirdAlarmSeconds.
+    // A thief (a thief range above 0: the seagull) goes for a loose item that far off, takes it within
+    // BirdThiefReach and leaves the next alone for BirdThiefCooldownSeconds. A tuning is: height, half width, flight
+    // (cruise, vertical, acceleration, hover min, hover max, clearance, bob, bob hz), flee range, tree perch, thief
+    // range. A wildlife turn that picks a species with a group above 1 (the parrot's pair) places the rest of the
+    // group within CompanySpreadBlocks of the first.
+    public const float BirdFleeSpeedFactor = 1.4f;
+    public const float BirdFleeLeadBlocks = 10f;
+    public const float BirdAlarmSeconds = 8f;
+    public const float BirdAlarmRangeBlocks = 14f;
+    public const float BirdShoveSpeed = 4f;
+    public const float BirdThiefReach = 0.9f;
+    public const float BirdThiefCooldownSeconds = 20f;
+    public static readonly BirdTuning OwlTuning =
+        new(0.7f, 0.35f, new FlightTuning(5f, 4f, 8f, 3f, 6f, 0.4f, 0.12f, 0.6f), 6f, TreePerch: true);
+    public static readonly BirdTuning SeagullTuning =
+        new(0.55f, 0.35f, new FlightTuning(7.5f, 5f, 9f, 3f, 7f, 0.4f, 0.2f, 0.7f), 7f, TreePerch: false,
+            ThiefRangeBlocks: 14f);
+    public static readonly BirdTuning ParrotTuning =
+        new(0.5f, 0.3f, new FlightTuning(6.5f, 5f, 9f, 2.5f, 5f, 0.4f, 0.15f, 0.9f), 6f, TreePerch: true);
+    public const float OwlSpawnWeight = 0.5f;
+    public const float SeagullSpawnWeight = 1f;
+    public const float ParrotSpawnWeight = 0.8f;
+    public const int ParrotGroupMin = 2;
+    public const int ParrotGroupMax = 2;
+    public const int CompanySpreadBlocks = 3;
 
     // --- Rats (Rat: the cave rat and the plague rat; hostile) ---
     // A rat notices whoever a hit could hurt within RatNoticeRangeBlocks, runs in at RatRunSpeed, bites within

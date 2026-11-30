@@ -652,6 +652,18 @@ underground search a dark, torch-safe cave floor of any cave biome (`WildlifeMan
 `PlagueRatChance` of the packs are led by a plague rat or are one alone (`Simulation/RatPack`). Living rats count in
 the wildlife population, not the hostile one. `RatTests`; `visual-examples/rats.json`.
 
+**The shy birds** (`Bird`, one class over three species, each with a `BirdTuning` in `WildlifeConfig`; Blockbench
+models, `USER_TODO.md`): the **owl** (taiga, hp 8, glowing eyes), the **seagull** (beach columns, hp 8) and the
+**parrot** (jungle, hp 6, in pairs: a wildlife turn that picks a species whose `WildlifeSpecies.GroupOf` is above 1
+places the rest of the group within `CompanySpreadBlocks`). Proper animals of the wildlife budget, loot table `bird`
+(1-2 feathers), that never fight. Each is a `FlyingAnimal` (airborne, then down to rest, in a crown when its tuning
+says `TreePerch`: `TreePerch.Find`, the crow's search, shared). One **heeds** whoever a hit could hurt within its
+flee range (within `BirdAlarmRangeBlocks` for `BirdAlarmSeconds` after a blow), takes off and flies to
+`Bird.FleeGoal`: `BirdFleeLeadBlocks` straight away, above their head, at `BirdFleeSpeedFactor`. **Item thieves** are
+one rule now (`IItemThief`, `PrizeErrand`): the manager's `SendThieves`/`TakeLoot` serve the crow and any bird whose
+tuning has a thief range (the seagull) alike; a hurt thief drops its errand. The owl keeps no hours (it is about by
+day too) and its head does not follow the player. `BirdTests`; `visual-examples/birds.json`.
+
 ### Critters
 
 The small life of the wild (`FlyingCritter`, `Critter`; `Firefly`, `Butterfly`, `Beetle`, `Frog`, `Moth`; tuning `WildlifeConfig`

@@ -54,6 +54,9 @@ public enum WildlifeKind : byte
     Penguin = 43,
     CaveRat = 44,
     PlagueRat = 45,
+    Owl = 46,
+    Seagull = 47,
+    Parrot = 48,
 }
 
 /// <summary>
@@ -133,7 +136,14 @@ public static class WildlifeSpecies
         Grazer(Deer.PenguinName, WildlifeKind.Penguin),
         RatKin(Rat.RatName, WildlifeKind.CaveRat),
         RatKin(Rat.PlagueName, WildlifeKind.PlagueRat),
+        BirdKin(Bird.OwlName, WildlifeKind.Owl),
+        BirdKin(Bird.SeagullName, WildlifeKind.Seagull),
+        BirdKin(Bird.ParrotName, WildlifeKind.Parrot, WildlifeConfig.ParrotGroupMin, WildlifeConfig.ParrotGroupMax),
     ];
+
+    private static WildlifeSpeciesInfo BirdKin(string name, WildlifeKind kind, int groupMin = 1, int groupMax = 1) =>
+        new(name, (t, p, s) => new Bird(t, p, kind, s), Bird.ValidateContent, Bird.TuningOf(kind).Height,
+            Bird.TuningOf(kind).HalfExtent, Flies: true, GroupMin: groupMin, GroupMax: groupMax);
 
     private static WildlifeSpeciesInfo RatKin(string name, WildlifeKind kind) =>
         new(name, (t, p, s) => new Rat(t, p, kind, s), Rat.ValidateContent, Rat.HeightOf(kind), Rat.HalfExtentOf(kind));

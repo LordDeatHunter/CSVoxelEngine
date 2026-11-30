@@ -1,0 +1,9 @@
+{
+  "name": "Seagull",
+  // The seagull of the beaches: it lands on the sand, flies off from whoever comes near and steals loose items like
+  // the crow (Bird, WildlifeConfig.SeagullTuning)
+  "attitude": "neutral",
+  "hp": 8,
+  "loot": "bird",
+  "model": "assets/models/entity/seagull.bbmodel"
+}

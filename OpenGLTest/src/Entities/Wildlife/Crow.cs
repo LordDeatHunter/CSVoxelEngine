@@ -18,7 +18,7 @@ namespace VoxelEngine.Entities.Wildlife;
 /// beside it pecks at their ankles instead of leaving. Each strike is small; a flock is the nuisance.
 /// Main thread only.
 /// </summary>
-public sealed class Crow : FlyingAnimal
+public sealed class Crow : FlyingAnimal, IItemThief
 {
     /// <summary>The entity file name (<c>assets/data/entities/crow.json</c>).</summary>
     public const string EntityName = "crow";
@@ -53,9 +53,8 @@ public sealed class Crow : FlyingAnimal
 
     private float _strikeCooldown = WildlifeConfig.CrowStrikeMinSeconds;
     private float _angerLeft;
-    private float _thiefCooldown;
+    private readonly PrizeErrand _errand = new(WildlifeConfig.CrowThiefReach, WildlifeConfig.CrowThiefCooldownSeconds);
     private float _flapIn = Roll(WildlifeConfig.CrowFlapMinSeconds, WildlifeConfig.CrowFlapMaxSeconds);
-    private ItemDrop? _prize;
     private bool _rallyPending;
     private float _habitIn = Roll(WildlifeConfig.CrowHabitMinSeconds, WildlifeConfig.CrowHabitMaxSeconds);
 
@@ -137,32 +136,33 @@ public sealed class Crow : FlyingAnimal
     /// <summary>Whether somebody has hurt it lately, the only thing that makes it harass a player.</summary>
     public bool IsProvoked => _angerLeft > 0f;
 
-    /// <summary>The dropped item it is flying to steal, or null.</summary>
-    public ItemDrop? Prize => _prize;
+    /// <inheritdoc />
+    public ItemDrop? Prize => _errand.Prize;
 
-    /// <summary>Whether it is free to go after a new prize: calm, not mid-grab and past its last theft's cooldown.</summary>
-    public bool WantsPrize => _prize == null && _thiefCooldown <= 0f && !IsProvoked && !IsDying && !IsDrowsy;
-
-    /// <summary>Sets it on <paramref name="drop"/>, or off its errand with null.</summary>
-    public void SetPrize(ItemDrop? drop) => _prize = drop;
-
-    /// <summary>Whether it is close enough to its prize to take it.</summary>
-    public bool PrizeInReach =>
-        _prize != null && Vector3.DistanceSquared(Position, _prize.Position) <=
-        WildlifeConfig.CrowThiefReach * WildlifeConfig.CrowThiefReach;
-
-    /// <summary>It has taken its prize: the errand ends and the next waits out its cooldown.</summary>
-    public void FinishErrand()
-    {
-        _prize = null;
-        _thiefCooldown = WildlifeConfig.CrowThiefCooldownSeconds;
-    }
+    // Calm, not mid-grab and past its last theft's cooldown
+    /// <inheritdoc />
+    public bool WantsPrize => Prize == null && _errand.Rested && !IsProvoked && !IsDying && !IsDrowsy;
 
     /// <inheritdoc />
-    protected override Vector3? Errand => _prize?.Position;
+    public bool HoldsToPrize => !IsProvoked;
 
     /// <inheritdoc />
-    protected override bool RestsEasy => base.RestsEasy && !IsProvoked && _prize == null;
+    public float ThiefRangeBlocks => WildlifeConfig.CrowThiefRangeBlocks;
+
+    /// <inheritdoc />
+    public void SetPrize(ItemDrop? drop) => _errand.Set(drop);
+
+    /// <inheritdoc />
+    public bool PrizeInReach => _errand.InReach(Position);
+
+    /// <inheritdoc />
+    public void FinishErrand() => _errand.Finish();
+
+    /// <inheritdoc />
+    protected override Vector3? Errand => Prize?.Position;
+
+    /// <inheritdoc />
+    protected override bool RestsEasy => base.RestsEasy && !IsProvoked && Prize == null;
 
     /// <inheritdoc />
     public override void TakeDamage(int amount)
@@ -170,7 +170,7 @@ public sealed class Crow : FlyingAnimal
         base.TakeDamage(amount);
         if (amount <= 0) return;
         _angerLeft = WildlifeConfig.CrowAngerSeconds;
-        _prize = null;
+        _errand.Set(null);
         _rallyPending = true;
     }
 
@@ -188,7 +188,7 @@ public sealed class Crow : FlyingAnimal
     {
         if (IsProvoked || IsDying) return;
         _angerLeft = WildlifeConfig.CrowAngerSeconds;
-        _prize = null;
+        _errand.Set(null);
     }
 
     /// <inheritdoc />
@@ -196,35 +196,8 @@ public sealed class Crow : FlyingAnimal
         IsProvoked
         && NearestThreatSquared(targets) <= WildlifeConfig.CrowNoticeRangeBlocks * WildlifeConfig.CrowNoticeRangeBlocks;
 
-    // A tree top within reach: a leaf or branch it could settle on, found by dropping a probe down sampled columns
     /// <inheritdoc />
-    protected override Vector3? ChoosePerchSpot(ChunkManager chunks)
-    {
-        Vector3? best = null;
-        var bestDistance = float.PositiveInfinity;
-        var (cx, cy, cz) = Position.BlockCell();
-        for (var i = 0; i < WildlifeConfig.FlyerPerchSamples; i++)
-        {
-            var angle = Random.Shared.NextSingle() * MathF.Tau;
-            var radius = MathF.Sqrt(Random.Shared.NextSingle()) * WildlifeConfig.FlyerPerchSearchRadiusBlocks;
-            var x = cx + (int)MathF.Round(MathF.Cos(angle) * radius);
-            var z = cz + (int)MathF.Round(MathF.Sin(angle) * radius);
-            for (var y = cy + 6; y >= cy - 20; y--)
-            {
-                var id = chunks.GetBlockGlobal(x, y, z);
-                if (!BlockType.IsSolid(id)) continue;
-                if (IsPerchBlock(id) && radius < bestDistance)
-                {
-                    bestDistance = radius;
-                    best = new Vector3(x + 0.5f, y + 1.5f, z + 0.5f);
-                }
-                break;
-            }
-        }
-        return best;
-    }
-
-    private static bool IsPerchBlock(ushort id) => BlockType.IsTreeWood(id) || BlockType.ById[id] is { Cutout: true };
+    protected override Vector3? ChoosePerchSpot(ChunkManager chunks) => TreePerch.Find(chunks, Position);
 
     /// <inheritdoc />
     protected override bool StaysPerchedNear(IMobTarget target) => InPeckReach(Position, target.Eye);
@@ -234,7 +207,7 @@ public sealed class Crow : FlyingAnimal
     {
         _strikeCooldown = MathF.Max(0f, _strikeCooldown - scaledDelta);
         _angerLeft = MathF.Max(0f, _angerLeft - scaledDelta);
-        _thiefCooldown = MathF.Max(0f, _thiefCooldown - scaledDelta);
+        _errand.Tick(scaledDelta);
     }
 
     /// <inheritdoc />
@@ -282,7 +255,7 @@ public sealed class Crow : FlyingAnimal
         }
 
         // Down to a prize it flies low and fast; to a perch or a stroll it ambles
-        if (_prize != null)
+        if (Prize != null)
         {
             Fly(goal, chasing: true, MoveFactor, deltaTime, chunks);
             return;

@@ -41,14 +41,13 @@ public sealed class WildlifeSpeciesTests
     }
 
     [Fact]
-    public void OnlyACritterComesInAGroupOrKeepsHours()
+    public void EverySpeciesHasAGroupAndOnlyACritterKeepsHoursOrIsSquashed()
     {
         foreach (var kind in Enum.GetValues<WildlifeKind>())
         {
             var (min, max) = WildlifeSpecies.GroupOf(kind);
             Assert.True(min >= 1 && max >= min);
             if (WildlifeSpecies.IsCritter(kind)) continue;
-            Assert.Equal((1, 1), (min, max));
             Assert.Equal(CritterHours.Any, WildlifeSpecies.HoursOf(kind));
             Assert.False(WildlifeSpecies.IsSquashable(kind));
         }

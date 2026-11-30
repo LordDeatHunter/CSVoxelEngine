@@ -1,0 +1,9 @@
+{
+  "name": "Parrot",
+  // The parrot of the jungle: it comes in pairs, perches in the crowns and flies off from whoever comes near (Bird,
+  // WildlifeConfig.ParrotTuning)
+  "attitude": "neutral",
+  "hp": 6,
+  "loot": "bird",
+  "model": "assets/models/entity/parrot.bbmodel"
+}

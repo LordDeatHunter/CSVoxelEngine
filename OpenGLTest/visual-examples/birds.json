@@ -1,0 +1,29 @@
+// The shy birds (owl, seagull, parrot): run with VOXEL_SCRIPT=visual-examples/birds.json VOXEL_TIME=147 from
+// OpenGLTest/. Shots land in visual/birds/. The camera hovers over goblins.json's forest clearing at noon (a flying
+// player is no threat, so they stay) with the three spawned in a row in front of it: "aloft" shows them just after
+// they spawned, in the air (owl, seagull, parrot, left to right); "later" is the same view half a minute on, when
+// most have come down to rest with folded wings (the owl and the parrot in a crown when one is near); "fled" is a
+// moment after the player stopped flying and landed among them: every bird in reach has taken off and flown away.
+{
+  "steps": [
+    { "op": "teleport", "pos": [-43.5, 13.5, 62.5], "yaw": -90, "pitch": -8 },
+    { "op": "fly" },
+    { "op": "wait", "seconds": 10 },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "chat", "action": "type", "text": "/time noon" },
+    { "op": "chat", "action": "send" },
+    { "op": "teleport", "pos": [-43.5, 12.6, 62.0], "yaw": -90, "pitch": -5 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "spawn", "entity": "owl", "pos": [-45.0, 58.5] },
+    { "op": "spawn", "entity": "seagull", "pos": [-43.5, 58.5] },
+    { "op": "spawn", "entity": "parrot", "pos": [-42.0, 58.5] },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "aloft", "hideHud": true },
+    { "op": "wait", "seconds": 30 },
+    { "op": "screenshot", "name": "later", "hideHud": true },
+    { "op": "fly", "on": false },
+    { "op": "wait", "seconds": 2.5 },
+    { "op": "screenshot", "name": "fled", "hideHud": true }
+  ]
+}
