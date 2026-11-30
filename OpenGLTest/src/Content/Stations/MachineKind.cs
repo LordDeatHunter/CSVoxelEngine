@@ -22,6 +22,10 @@ public enum MachineKind : byte
     /// <summary>Lands a tool hit on the work station under it (an anvil, a fleshing beam, a leather table) every
     /// <see cref="PowerProfile.Seconds"/> at speed 1, as a hand's hammer would.</summary>
     Hammer,
+
+    /// <summary>Crafts its picked workbench recipe out of the chests on its pulling sides, one craft every
+    /// <see cref="PowerProfile.Seconds"/> at speed 1, and pushes the result out like a crusher.</summary>
+    Assemble,
 }
 
 /// <summary>The rules every machine kind shares.</summary>
@@ -30,4 +34,8 @@ public static class MachineKinds
     /// <summary>Whether a <paramref name="kind"/> machine holds a stack of input it works into results (a crusher, a
     /// sawmill, an ore washer; not a bellows): it takes items by hand and by pipe, and has recipes and side roles.</summary>
     public static bool HoldsInput(MachineKind kind) => kind is MachineKind.Crush or MachineKind.Saw or MachineKind.Wash;
+
+    /// <summary>Whether a <paramref name="kind"/> machine works recipes its player picks with the wrench and has side roles
+    /// (the machines that hold a stack, and the assembler, which crafts from the chests against it).</summary>
+    public static bool HasRecipes(MachineKind kind) => HoldsInput(kind) || kind == MachineKind.Assemble;
 }

@@ -199,6 +199,8 @@ public static class StationBars
         PowerNetwork? network = null, string? makes = null)
     {
         if (kind == MachineKind.Bellows) return Turning(speed, network);
+        if (kind == MachineKind.Assemble)
+            return $"{(makes == null ? "No recipe picked" : $"Makes {makes}")}, {Turning(speed, network).ToLowerInvariant()}";
         var into = makes == null ? "" : $" into {makes}";
         return state is { Count: > 0 }
             ? $"{state.Count} {Inventory.DisplayName(state.InputId)}{into}"

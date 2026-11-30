@@ -1,0 +1,17 @@
+{
+  // An assembler (plans/TODO.md P-21): crafts the workbench recipe its wrench picked out of the chests on its pulling
+  // sides (the top by default), one craft every "seconds" at speed 1 while its power network turns, and pushes the result
+  // into the chests and pipes on its pushing sides, or out on top (MachineManager). It holds nothing of its own: pipes
+  // feed the chests. Placed like a shaft. A plain box for now: the model is a placeholder (USER_TODO.md).
+  "name": "Assembler",
+  "model": "block/assembler",
+  "facing": "horizontal",
+  "axisFromFace": true,
+  "power": { "kind": "machine", "machine": "assemble", "seconds": 4, "draw": 8 },
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.0625, 0.0625, 0.0625], "max": [0.9375, 0.9375, 0.9375] },
+  "hardness": 6,
+  "sfx": "hit_rock"
+}

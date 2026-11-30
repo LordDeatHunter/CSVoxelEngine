@@ -1,0 +1,11 @@
+{
+  "result": "block/assembler",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "block/workbench", "count": 1 },
+    { "item": "item/steel_gear", "count": 2 },
+    { "item": "item/steel_spring", "count": 2 },
+    { "item": "block/shaft", "count": 1 }
+  ]
+}

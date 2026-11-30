@@ -23,6 +23,9 @@ public static class MachineRecipes
     // The tool tag whose one-ingredient crafting recipes a sawmill works too
     private const string SawTool = "saw";
 
+    // The station whose recipes an assembler crafts
+    private const string AssemblerStation = "workbench";
+
     // Built once from the loaded content, like the power block ids (content loads once a process)
     private static readonly ConcurrentDictionary<MachineKind, IReadOnlyList<MachineRecipe>> Cache = new();
 
@@ -61,6 +64,12 @@ public static class MachineRecipes
         {
             case MachineKind.Crush:
                 return ContentRegistry.CrushRecipes.Select(MachineRecipe.From).ToList();
+            case MachineKind.Assemble:
+                // Every workbench recipe a hand crafts without a tool (a tool's recipes are a machine of their own)
+                return ContentRegistry.Recipes
+                    .Where(r => r.NeedsStation && BlockType.ById[r.StationId]?.Name == AssemblerStation && !r.NeedsTool)
+                    .Select(MachineRecipe.Whole)
+                    .ToList();
             case MachineKind.Wash:
                 return ContentRegistry.WashRecipes.Select(MachineRecipe.From).ToList();
             case MachineKind.Saw:

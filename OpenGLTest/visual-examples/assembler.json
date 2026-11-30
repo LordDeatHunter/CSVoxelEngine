@@ -1,0 +1,30 @@
+{
+  // The assembler (plans/TODO.md P-21): run with VOXEL_SCRIPT=visual-examples/assembler.json VOXEL_TIME=147 from
+  // OpenGLTest/. Shots land in visual/assembler/. On the grass of power.json (ground 13): a water wheel drives an assembler
+  // with a chest on top. With a wrench the flier opens its side configuration and its recipe grid ("recipes": auto and
+  // every workbench recipe, all in the panel), picks the hand crank's recipe ("picked"), closes it and looks at
+  // its label ("label": what it makes and its speed).
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [146.5, 15.6, 279.5], "yaw": -90, "pitch": -15 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "setblock", "pos": [146, 13, 260], "block": "water" },
+    { "op": "setblock", "pos": [146, 14, 260], "block": "water_wheel", "state": 2 },
+    { "op": "setblock", "pos": [147, 14, 260], "block": "assembler", "state": 2 },
+    { "op": "setblock", "pos": [147, 15, 260], "block": "wooden_chest" },
+    { "op": "give", "block": "item/wrench", "count": 1 },
+    { "op": "teleport", "pos": [147.5, 14.9, 262.3], "yaw": -90, "pitch": -13 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "sideconfig", "action": "open", "pos": [147, 14, 260] },
+    { "op": "sideconfig", "action": "recipes" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "recipes" },
+    { "op": "sideconfig", "action": "pick", "recipe": "hand_crank" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "picked" },
+    { "op": "sideconfig", "action": "close" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "label" }
+  ]
+}

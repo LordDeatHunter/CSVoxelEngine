@@ -554,7 +554,13 @@ its anchor's machine), and its results come out over the whole structure (`Stamp
 spring, a shaft and planks) set on a work station lands one hit there every `seconds` at speed 1 while its network turns,
 through the hand's own `BlockInteractions.WorkStationHit` (handed to `MachineManager` as its strike), so it works the
 recipe picked on the station or the only one its stack offers and the last hit drops the result; pipes feed the
-station's Stack port, so a bloom line forges unattended (`TripHammerWorldTests`). A `mechanical_bellows` set at a tuyere
+station's Stack port, so a bloom line forges unattended (`TripHammerWorldTests`). An **assembler** (`assembler`, kind
+`assemble`, a workbench, two steel gears, two steel springs and a shaft) holds nothing of its own: its recipes are every
+workbench recipe a hand crafts without a tool (`MachineRecipes.For`, `MachineRecipe.Whole` with its `Ingredients`), its
+wrench picks one (`MachineKinds.HasRecipes`: it has side roles and a RECIPE grid, but takes no stack), and once a stroke
+(`seconds` at speed 1) it crafts that recipe out of the chests on its pulling sides when they hold every ingredient
+(tools with their own wear left aside), pushing the result out like a crusher (`MachineManager.Assemble`; the label says
+what it makes; `MachineTests`, `visual-examples/assembler.json`). A `mechanical_bellows` set at a tuyere
 strokes every `BellowsStrokeSeconds` at speed 1, each stroke a press of `BellowsStrokeFallBlocks` through the same
 `World.PumpBellowsAt` a landing body uses (`BloomeryManager.PressBellows`, `KilnManager.PressBellows`). What a machine holds
 is saved (`StationSaveData.Machines`) and rides the station snapshot ahead of the machines' side roles

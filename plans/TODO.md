@@ -144,8 +144,9 @@ the other while still being faster together.
   bellows shipped (recipes-and-metalworks.md "Powered machines"); the sawmill works every saw recipe by the recipe its
   wrench picked; the ore washer turns crushed ore into washed ore and a trace metal's flecks (a two-step chain with a
   byproduct); the stamp mill is the crusher's iron-tier multiblock step, and the trip hammer lands an anvil's hits by
-  itself. Left: a
-  powered smeltery and an assembler, and multi-step chains whose byproducts feed the next machine.
+  itself, and the assembler crafts a picked workbench recipe out of the chests feeding it. Left: a
+  powered smeltery (pipes feed the smeltery already; a machine that lights and runs it is left), and longer chains
+  whose byproducts feed the next machine.
 - [ ] **`P-59` · Bloomery automation** — P3, M. *(after the bloomery lands; not in its scope)*
   The mechanical bellows shipped with `P-21`, and item pipes feed its ore and fuel ports and take its blooms out
   (`P-20`). Left: lighting a smelt without a hand, so one can run unattended end to end.

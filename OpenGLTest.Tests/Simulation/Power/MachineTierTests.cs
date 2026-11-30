@@ -71,6 +71,7 @@ public sealed class MachineTierTests
     [Theory]
     [InlineData(MachineKind.Saw)]
     [InlineData(MachineKind.Hammer)]
+    [InlineData(MachineKind.Assemble)]
     public void TheSteelMachinesNeedAPartForgedFromTheSteelBloom(MachineKind kind)
     {
         foreach (var machine in BlockType.Types.Values.Where(t => t.Power?.Machine == kind))

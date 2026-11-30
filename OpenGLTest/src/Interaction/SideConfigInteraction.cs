@@ -38,7 +38,7 @@ internal sealed class SideConfigInteraction(World world, ChunkManager chunks, Ac
     {
         if (!chunks.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out _)) return Target.None;
         if (PipeShape.KindOf(id) != PipeKind.None) return Target.Pipe;
-        return MachineKinds.HoldsInput(MachineManager.KindAt(chunks, cell)) ? Target.Machine : Target.None;
+        return MachineKinds.HasRecipes(MachineManager.KindAt(chunks, cell)) ? Target.Machine : Target.None;
     }
 
     /// <summary>The side roles that hold the roles of the <paramref name="target"/> at <paramref name="cell"/>: an item pipe's,

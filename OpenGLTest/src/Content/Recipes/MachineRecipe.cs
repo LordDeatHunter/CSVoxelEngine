@@ -12,6 +12,15 @@ namespace VoxelEngine.Content.Recipes;
 public sealed record MachineRecipe(string Name, IReadOnlyList<ushort> InputIds, int InputCount, ushort ResultId,
     int ResultCount, IReadOnlyList<(ushort Id, int Count)> Byproducts)
 {
+    /// <summary>Every ingredient one craft takes, for a recipe of several (the assembler's); null for a one-stack recipe,
+    /// whose input is <see cref="InputIds"/>.</summary>
+    public IReadOnlyList<CraftingRecipe.Ingredient>? Ingredients { get; init; }
+
+    /// <summary>A crafting recipe as a whole: every ingredient it takes, crafted from chests rather than held as a stack
+    /// (it takes no stack, <see cref="InputIds"/> empty).</summary>
+    public static MachineRecipe Whole(CraftingRecipe recipe) =>
+        new(recipe.Name, [], 0, recipe.ResultId, recipe.ResultCount, []) { Ingredients = recipe.Ingredients };
+
     /// <summary>Whether the recipe takes <paramref name="id"/>.</summary>
     public bool Accepts(ushort id) => InputIds.Contains(id);
 

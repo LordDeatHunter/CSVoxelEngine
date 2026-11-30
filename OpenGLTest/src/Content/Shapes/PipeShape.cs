@@ -45,7 +45,7 @@ public static class PipeShape
     /// basin.</summary>
     public static bool IsPort(PipeKind kind, ushort id) => BlockType.ById[id] is { } type && kind switch
     {
-        PipeKind.Item => type.Chest != null || MachineKinds.HoldsInput(MachineOf(type))
+        PipeKind.Item => type.Chest != null || MachineKinds.HasRecipes(MachineOf(type))
                          || StationPortCatalog.PortsOf(id).Count > 0,
         PipeKind.Fluid => type.Fluid || type.FluidOutlet || type.Tanning != null || ContentRegistry.IsCastMold(id)
                           || type.Power?.Machine == MachineKind.Wash

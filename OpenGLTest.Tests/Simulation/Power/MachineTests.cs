@@ -45,6 +45,47 @@ public sealed class MachineTests
     private static readonly (int X, int Y, int Z) MachineCell = (4, 2, 2);
 
     [Fact]
+    public void AnAssemblerCraftsItsPickedRecipeOnlyOnceTheChestsOnItsPullingSidesHoldEveryIngredient()
+    {
+        var (manager, chunk) = PoweredMachine("assembler");
+        var chests = new ChestManager();
+        // A chest on top: the side an assembler pulls from by default
+        chunk.SetBlockRaw(4, 3, 2, ContentRegistry.RequireBlock("wooden_chest").Id, 0);
+        var power = new PowerManager();
+        var machines = new MachineManager();
+        var drops = new DropManager();
+        var recipes = MachineRecipes.For(MachineKind.Assemble);
+        var pick = recipes.ToList().FindIndex(r => r.Ingredients!.Count > 1);
+        Assert.True(pick >= 0, "no workbench recipe takes two ingredients");
+        var recipe = recipes[pick];
+        Assert.True(machines.Pick(MachineCell, MachineKind.Assemble, pick));
+        var chest = chests.Open(manager, 4, 3, 2)!;
+        void Run()
+        {
+            for (var i = 0; i < 120; i++)
+            {
+                if (i % 10 == 0) TurnCranks(power, manager);
+                power.Update(0.1f, manager, authoritative: true);
+                machines.Update(0.1f, manager, power, drops, chests, new PipeManager(), NoPump);
+            }
+        }
+
+        // Every ingredient but the last: nothing is crafted and nothing taken
+        var needs = recipe.Ingredients!;
+        foreach (var need in needs.Take(needs.Count - 1))
+            ChestTransfer.Place(chest, need.AcceptedIds[0], need.Count);
+        Run();
+        Assert.DoesNotContain(drops.Drops, d => d.BlockId == recipe.ResultId);
+        Assert.Equal(needs[0].Count, chest.CountOf(needs[0].AcceptedIds[0]));
+
+        // The last one in: one craft takes them all and pushes the result out
+        ChestTransfer.Place(chest, needs[^1].AcceptedIds[0], needs[^1].Count);
+        Run();
+        Assert.Equal(recipe.ResultCount, drops.Drops.Count(d => d.BlockId == recipe.ResultId));
+        Assert.Equal(0, chest.CountOf(needs[0].AcceptedIds[0]));
+    }
+
+    [Fact]
     public void WashingYieldsMoreOfTheMetalAndATraceOfAnother()
     {
         Assert.NotEmpty(ContentRegistry.WashRecipes);

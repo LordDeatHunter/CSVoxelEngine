@@ -67,7 +67,7 @@ public sealed class MachineManager(
     /// recipe does not take waits, unworked, to be taken back.</summary>
     public bool Pick((int X, int Y, int Z) cell, MachineKind kind, int pick)
     {
-        if (!MachineKinds.HoldsInput(kind) || !MachineRecipes.IsPick(kind, pick)) return false;
+        if (!MachineKinds.HasRecipes(kind) || !MachineRecipes.IsPick(kind, pick)) return false;
         if (pick == MachineRecipes.Auto) _picks.Remove(cell);
         else _picks[cell] = (kind, pick);
         return true;
@@ -154,6 +154,12 @@ public sealed class MachineManager(
                 if (strike != null) Stroke(cell, speed, deltaTime, profile.Seconds, at => strike(at, profile.Seconds / speed));
                 continue;
             }
+            // An assembler crafts its picked recipe out of the chests on its pulling sides once a stroke
+            if (profile.Machine == MachineKind.Assemble)
+            {
+                Stroke(cell, speed, deltaTime, profile.Seconds, at => Assemble(at, chunks, chests, pipes, drops));
+                continue;
+            }
             if (pull) PullInput(cell, profile.Machine, chunks, chests);
             if (speed <= 0f || !_machines.TryGetValue(cell, out var state) || state.Count <= 0) continue;
             // An ore washer works only with water at it
@@ -220,6 +226,45 @@ public sealed class MachineManager(
         }
     }
 
+    // One craft of the assembler's picked recipe: when the chests on its pulling sides hold every ingredient (a tool with
+    // its own wear left aside), they are taken out and the result is pushed out like a machine's; else nothing happens
+    private void Assemble((int X, int Y, int Z) cell, ChunkManager chunks, ChestManager chests, PipeManager pipes,
+        DropManager drops)
+    {
+        var pick = PickAt(cell, MachineKind.Assemble);
+        if (pick == MachineRecipes.Auto || MachineRecipes.For(MachineKind.Assemble)[pick] is not { Ingredients: { } needs } recipe)
+            return;
+        var sources = new List<ChestState>();
+        for (var face = 0; face < SideRoles.Faces.Length; face++)
+            if (Ports.Pulls(cell, face) && ChestAt(cell, face, chunks, chests) is { } chest)
+                sources.Add(chest);
+        if (needs.Any(n => sources.Sum(c => CountOf(c, n.AcceptedIds)) < n.Count)) return;
+        foreach (var need in needs)
+        {
+            var left = need.Count;
+            foreach (var chest in sources)
+                for (var slot = 0; slot < chest.SlotCount && left > 0; slot++)
+                {
+                    var stack = chest[slot];
+                    if (stack.IsEmpty || stack.Instance != null || !need.AcceptedIds.Contains(stack.Id)) continue;
+                    var taken = Math.Min(left, stack.Count);
+                    chest.Set(slot, stack with { Count = stack.Count - taken });
+                    left -= taken;
+                }
+        }
+        ThrowOut(cell, recipe, chunks, chests, pipes, drops);
+    }
+
+    // How many plain items (no tool with its own wear) of the ids the chest holds
+    private static int CountOf(ChestState chest, ushort[] ids)
+    {
+        var count = 0;
+        for (var slot = 0; slot < chest.SlotCount; slot++)
+            if (chest[slot] is { IsEmpty: false, Instance: null } stack && ids.Contains(stack.Id))
+                count += stack.Count;
+        return count;
+    }
+
     // The chest against side face of the cell, or null when that cell holds none
     private static ChestState? ChestAt((int X, int Y, int Z) cell, int face, ChunkManager chunks, ChestManager chests)
     {
@@ -274,7 +319,7 @@ public sealed class MachineManager(
                 drops.Spawn(state.InputId, new Vector3(cell.X, cell.Y, cell.Z));
         }
         foreach (var cell in _strokeClocks.Keys.Where(c => chunks.ChunkAt(c.X, c.Y, c.Z) != null
-                     && KindAt(chunks, c) is not (MachineKind.Bellows or MachineKind.Hammer)).ToList())
+                     && KindAt(chunks, c) is not (MachineKind.Bellows or MachineKind.Hammer or MachineKind.Assemble)).ToList())
             _strokeClocks.Remove(cell);
         foreach (var cell in Ports.Cells.Where(c => chunks.ChunkAt(c.X, c.Y, c.Z) != null
                      && KindAt(chunks, c) == MachineKind.None).ToList())

@@ -25,7 +25,7 @@ public static class SideConfigLayout
     public const float ButtonWidth = 200f;
     public const float ButtonHeight = 44f;
     public const float RecipeButtonWidth = 320f;
-    public const float RecipeCellSize = 64f;
+    public const float RecipeCellSize = 56f;
 
     /// <summary>The role buttons left to right: EnderIO's pull, push, both and disabled.</summary>
     public static readonly SideRole[] RoleOrder = [SideRole.Input, SideRole.Output, SideRole.Both, SideRole.Disabled];
