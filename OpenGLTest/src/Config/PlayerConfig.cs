@@ -117,6 +117,12 @@ public static class PlayerConfig
     public const float ThrowChargeSeconds = 0.9f;
     // The walk speed factor while a throw is wound up or a bow or slingshot drawn (no sprint): aiming is slow going
     public const float ChargeMoveFactor = 0.45f;
+    // A shot or a throw launched on the move strays from the crosshair (AimSpread): within a cone whose half angle
+    // grows this many radians per block a second of the body's speed above AimSpreadDeadSpeed, up to AimSpreadMaxRadians
+    // (a fall reaches it quickly; a slowed walk with a drawn bow strays a degree or two)
+    public const float AimSpreadDeadSpeed = 0.5f;
+    public const float AimSpreadPerSpeed = 0.012f;
+    public const float AimSpreadMaxRadians = 0.12f;
     public const float ThrowMinCharge = 0.5f;
     public const float ThrowSpeed = 40f;
     public const float ThrowLifetimeSeconds = 5f;

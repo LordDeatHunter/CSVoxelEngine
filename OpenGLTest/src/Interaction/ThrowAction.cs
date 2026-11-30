@@ -273,15 +273,17 @@ internal sealed class ThrowAction
         var charge01 = MathUtils.Clamp01(_throwChargeSeconds / PlayerConfig.ThrowChargeSeconds);
         // Let go before the item's wind-up was far enough along: the arm drops and nothing is thrown
         var launched = ItemRegistry.TryGet(_throwItemId)?.ThrowsAt(charge01) == true;
+        // On the move the throw strays from the crosshair; the strayed aim is what the server is told to throw along
+        var aim = AimSpread.Stray(Camera.ViewDirection, Camera.Velocity, Random.Shared);
         using (Inventory.UseHand(_throwOffhand))
             launched = launched && TryLaunchThrow(Inventory, _throwItemId, _throwBaseDamage, charge01, Camera.Position,
-                Camera.ViewDirection, Camera.IsCreative, thrower: 0);
+                aim, Camera.IsCreative, thrower: 0);
         if (!launched)
         {
             Player.CancelThrowCharge();
             return false;
         }
-        _world.RaiseIntent(WorldIntent.Throw(Camera.AimEye, Camera.ViewDirection, charge01));
+        _world.RaiseIntent(WorldIntent.Throw(Camera.AimEye, aim, charge01));
         Camera.NotifyPlayerAction();
         Player.ReleaseThrow(charge01, _throwOffhand);
         return true;

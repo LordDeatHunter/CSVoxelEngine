@@ -119,7 +119,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Graphics/                    # shader defines and the chunk-draw shader guard, cutout mips, tile materials
   Interaction/                 # raycast and targeting, mining, combat and the slice combo,
                                #   placement, support, doors and stairs, multiblocks, the selection
-                               #   outline, the bow's shot (BowShotTests), the cobweb and its blade and fall flags
+                               #   outline, the bow's shot (BowShotTests), the stray on the move (AimSpreadTests), the cobweb and its blade and fall flags
                                #   (CobwebTests), the rope's climb, chain and flags (RopeTests), a blade's on-hit
                                #   effects (OnHitEffectsTests); its own helper
                                #   SupportTestWorld

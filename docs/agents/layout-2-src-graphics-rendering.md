@@ -85,6 +85,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   the projectiles in flight
       BowShot.cs               # GL-free bow shot rules: drawing needs ammo, the least release, speed and damage by
                                #   the draw, the critical full draw
+      AimSpread.cs             # GL-free stray of a shot or throw launched on the move: a cone widening with speed
     Items/                     # the Item class hierarchy ItemFactory hands out per use action, and the registry
       BlockItem.cs             # the Item every placeable block also is, so hotbar,
                                #   drops and recipes resolve both through ItemRegistry

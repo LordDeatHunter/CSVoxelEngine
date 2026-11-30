@@ -163,6 +163,8 @@ public class Camera : IMobTarget
     public bool FeetCovered { get; internal set; }
     public float GroundFriction { get; private set; } = BlockType.DefaultFriction;
     public Vector2 HorizontalVelocity => _physics.HorizontalVelocity;
+    /// <summary>The body's velocity in blocks/s: <see cref="HorizontalVelocity"/> and <see cref="VerticalVelocity"/> together.</summary>
+    public Vector3 Velocity => new(HorizontalVelocity.X, VerticalVelocity, HorizontalVelocity.Y);
 
     /// <summary>
     /// Whether the player is deep enough in a fluid to swim: some cell of the body's footprint
@@ -589,7 +591,7 @@ public class Camera : IMobTarget
     Vector3 IMobTarget.Eye => Position;
 
     /// <summary>The body's velocity, which the ring spawners lead and the despawn rule reads.</summary>
-    Vector3 IMobTarget.Velocity => new(HorizontalVelocity.X, VerticalVelocity, HorizontalVelocity.Y);
+    Vector3 IMobTarget.Velocity => Velocity;
 
     /// <inheritdoc />
     public bool IsImmune => IsCreative || IsFlying || IsDead;

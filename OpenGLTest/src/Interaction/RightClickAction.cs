@@ -418,8 +418,11 @@ internal sealed class RightClickAction
         var charge01 = MathUtils.Clamp01(_useChargeSeconds / bow.UseSeconds);
         IsUseCharging = false;
         Player.CancelUseCharge();
-        var shot = _world.Throws.ShootFor(LocalPlayer.LocalContext(), charge01, _useOffhand);
-        _world.RaiseIntent(WorldIntent.Shoot(Camera.AimEye, Camera.LastAimDirection, shot ? charge01 : 0f, _useOffhand));
+        // On the move the shot strays from the crosshair; the strayed aim is what the server is told to shoot along
+        var context = LocalPlayer.LocalContext();
+        context.ViewDirection = AimSpread.Stray(Camera.LastAimDirection, Camera.Velocity, Random.Shared);
+        var shot = _world.Throws.ShootFor(context, charge01, _useOffhand);
+        _world.RaiseIntent(WorldIntent.Shoot(Camera.AimEye, context.ViewDirection, shot ? charge01 : 0f, _useOffhand));
         if (shot) Camera.NotifyPlayerAction();
     }
 }
