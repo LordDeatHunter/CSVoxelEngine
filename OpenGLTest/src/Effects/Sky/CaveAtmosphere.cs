@@ -3,7 +3,7 @@ using System.Numerics;
 namespace VoxelEngine.Effects.Sky;
 
 /// <summary>
-/// The cave biome atmosphere around the eye (<see cref="CaveClimate"/>, plans/CAVE_BIOMES.md CB-3):
+/// The cave biome atmosphere around the eye (<see cref="CaveClimate"/>, CB-3):
 /// <see cref="Strength"/> in 0..1 and four values stored at FULL strength, the sRGB fog color the sky
 /// palette turns to, the fog's near and far distances in blocks and the per-channel ambient factor.
 /// Every effect lerps from neutral toward its full value by <see cref="Strength"/>, so an atmosphere

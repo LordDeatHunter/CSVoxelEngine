@@ -6,7 +6,7 @@ using VoxelEngine.WorldGen.Features;
 namespace VoxelEngine.WorldGen.Sky;
 
 /// <summary>
-/// The floating sky islands' stamp and point query (plans/LAYERS.md <c>L-12</c>), over the sites
+/// The floating sky islands' stamp and point query (<c>L-12</c>), over the sites
 /// <see cref="SkyIslands"/> places. An ordinary island's column comes from its shape
 /// (<see cref="SkyIslandShapes"/>), a landmass's from its plates (<see cref="SkyLandmasses"/>); either is built
 /// of its sky biome's <see cref="SkyIslandPalette"/> (<see cref="SkyBiomes.OfColumn"/>), with that biome's

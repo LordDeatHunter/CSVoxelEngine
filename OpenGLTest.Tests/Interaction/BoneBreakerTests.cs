@@ -11,7 +11,7 @@ using Xunit;
 namespace VoxelEngine.Tests.Interaction;
 
 /// <summary>
-/// The Bone-Breaker Blade (plans/PROGRESSION.md PR-8): a dagger-like slice that matches the iron sword by damage per
+/// The Bone-Breaker Blade (PR-8): a dagger-like slice that matches the iron sword by damage per
 /// second while hitting less per swing, and the spikes its shrapnel leaves: one that comes down stays stuck in the
 /// ground, hurts a mob walking through it at most once per cooldown, breaks once worn out and crumbles in time.
 /// </summary>

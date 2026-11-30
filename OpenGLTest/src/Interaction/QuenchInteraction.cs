@@ -5,7 +5,7 @@ using VoxelEngine.Player;
 namespace VoxelEngine.Interaction;
 
 /// <summary>
-/// Quenching (plans/PROGRESSION.md PR-6): a right-click on water with a hot forged part in hand (an item with a
+/// Quenching (PR-6): a right-click on water with a hot forged part in hand (an item with a
 /// <c>recipes/quench</c> recipe) turns one of it into the finished part, counted as a craft for quests. Owned by <see cref="BlockInteractions"/>; main
 /// thread only. A client claims the click and leaves the change to its server.
 /// </summary>

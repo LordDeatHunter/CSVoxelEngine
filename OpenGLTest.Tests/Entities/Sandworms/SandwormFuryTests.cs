@@ -7,7 +7,7 @@ using Xunit;
 namespace VoxelEngine.Tests.Entities.Sandworms;
 
 /// <summary>
-/// The reworked worm (plans/COMBAT.md CB-9): it grows more dangerous the less health it has, outruns a sprint even calm,
+/// The reworked worm (CB-9): it grows more dangerous the less health it has, outruns a sprint even calm,
 /// digs toward and breaches ahead of a running target rather than where it stood, and its sand ridge marks each point
 /// before that point erupts, every point once.
 /// </summary>

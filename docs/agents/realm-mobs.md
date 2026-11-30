@@ -6,7 +6,7 @@ The hell mobs, the flight rules, the sky mobs and the cave mobs.
 
 Every hell mob and the magmaborn are immune to `burning`: an entity file's `immune` list (`EntityDefinition.Immune`, `EntityType.Immune`, checked against the effects by `EntityLoader.ValidateImmunities`) makes `Mob.Effects` refuse those effects.
 
-Hell's cavern pockets hold two harder kinds (plans/LAYERS.md `L-10`), both `HellMob`s
+Hell's cavern pockets hold two harder kinds (`L-10`), both `HellMob`s
 (`src/Entities/HellMobs/`), which are `RealmMob`s (the chase frame they share with the sky mobs: facing,
 `Decide`, `Locomote`, the throttled line of sight) and like the goblin `RiggedMob`s: a walking body animated from its
 `.bbmodel` clips through an `EntityAnimator` (`RiggedMob` owns the walk, auto-jump and float physics, the
@@ -66,7 +66,7 @@ torso) checked at startup (`Hellbrute.ValidateContent`, `Cinderwitch.ValidateCon
 
 ### Flying mobs
 
-The shared mob layer can fly (plans/LAYERS.md `L-14`): the galeraptor (see "Sky mobs") is the shipped flyer,
+The shared mob layer can fly (`L-14`): the galeraptor (see "Sky mobs") is the shipped flyer,
 and the rules are also exercised by a test-only flyer (`FlightTests`). A `RiggedMob` kind
 opts in by passing a `FlightTuning` to the base constructor (cruise and vertical speed, the
 `MathUtils.Damp` acceleration, a hover band, a minimum clearance and a bob; `Validate` refuses a misordered
@@ -102,7 +102,7 @@ calls `RiggedMob.Fly(goal, chasing, speedFactor, ...)` instead of `Walk`:
 
 ### Sky mobs
 
-The sky islands hold two kinds (plans/LAYERS.md `L-15`), both `SkyMob`s (`src/Entities/SkyMobs/`): `RealmMob`s
+The sky islands hold two kinds (`L-15`), both `SkyMob`s (`src/Entities/SkyMobs/`): `RealmMob`s
 like the hell mobs, scaled by the **tier of the island zone** they spawned in (`SkyIslands.ZoneAt`, read once
 from the spawn column into `SkyMob.Tier`, so a save restore and a client mirror over the same column agree).
 Both models, their skins and the `cloud_shard` sprite come from `tools/generate-sky-mob-models.py`
@@ -156,7 +156,7 @@ Both models, their skins and the `cloud_shard` sprite come from `tools/generate-
 
 ### Cave mobs
 
-The overworld's cave sub-biomes (see "Cave biomes") each hold one kind (plans/CAVE_BIOMES.md `CB-4`), all `CaveMob`s
+The overworld's cave sub-biomes (see "Cave biomes") each hold one kind (`CB-4`), all `CaveMob`s
 (`src/Entities/CaveMobs/`): `RealmMob`s like the hell and sky mobs, scaled by a **depth tier**. Their models and palette skins
 come from `tools/generate-cave-mob-models.py` (deterministic, `--check`; on the hell script's rig, UV, PNG and clip machinery,
 with its own small-palette painters), placeholder art listed in `USER_TODO.md`; all three are humanoid rigs (head and arms
@@ -193,7 +193,9 @@ under the torso) checked at startup (each kind's `ValidateContent` over `EntityC
   caves for a target underground (caves first, then the night-gated surface path), skipping the night gate and accepted against
   a roll of `CaveSpawnRules.GoblinWeight` (favored in crystal and fungal caves, `GoblinCaveOtherWeight` in plain and the
   echoes, never the magma deep), their pack mates held to the leader's biome. The fungal caves' glowing accents do not starve
-  their spawns at the shared torch-safe limit (measured in plans/CAVE_BIOMES.md).
+  their spawns at the shared torch-safe limit (measured on the default seed over 200 spawn turns: the fungal spot still
+  lands a fungal floor on 33 turns at block light 8, and a limit of 15 only lifts that to 63, so
+  `CaveMobSpawnBlockLightLimit` stays at `MobSpawnBlockLightLimit`).
 - **Plumbing**: `World.CaveMobs`, `MobDirector` (update, damage billing, status block actions, `RefreshMobs`, the `spawn` op
   names `shardling`/`sporeling`/`magmaborn` with the optional `tier`), `ThrowAction` (the shards), `MobPasses.RenderRealmMobs`
   and the near shadow cascade, `entities.json` by kind name with the tier, the `EntityList` kinds (protocol 29) and
@@ -416,7 +418,7 @@ they do (see "Spiders"). Its model adds claws (`ArmL/R` > `ClawL/R` > `PincerL/R
 
 ### Mob guards
 
-Any rigged mob whose entity file names a `guard` (plans/COMBAT.md CB-7, CB-11, CB-12) raises one: `EntityLoader.ParseGuard` maps
+Any rigged mob whose entity file names a `guard` (CB-7, CB-11, CB-12) raises one: `EntityLoader.ParseGuard` maps
 the name to a `MobConfig.GuardTunings` entry (`shield` the skeleton warrior's, `arms` the golem-like brutes': the
 hellbrute, the cloud golem, the magmaborn and the cinder knight; `chieftain` the goblin chieftain's) and refuses an unknown
 one or a model without the `guard` and `guard_break` clips. `RiggedMob` builds the `MobGuard` and runs it in `TickGuard`

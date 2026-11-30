@@ -8,17 +8,11 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-11-11.
+and 2026-11-05). Last updated 2026-11-30.
 
 ## In progress
 
-- [~] **C1 column fill use-gating (candidate, not landed)**: see [COLUMN_FILL_USE_GATING.md](COLUMN_FILL_USE_GATING.md).
-  On the frozen 2026-11-07 single-thread headless fixture, warm whole-generation paired median was
-  12.20% lower (17.50 ms per 630 chunks), candidate faster in 7/8 pairs. Cold improvement remains
-  unestablished; two cold pairs regressed, including 11.70% in slot 8. This is scoped fixture
-  evidence, not a general streaming or FPS claim. The evidence record includes all pair values,
-  controls, count reductions, identity gates and limitations. Do not mark unrelated G5/G7/F11 work
-  complete.
+Nothing. (C1, the column fill use-gating, landed as PR #8; its numbers are under Reference, "Landed results".)
 
 ## Open
 
@@ -383,6 +377,26 @@ and steps the far key light by under half a texel between renders).
   charged to the `SolidCount` stage), `TowerCollapseCostProbe` step mean 0.194 vs 0.190 ms over six pairs once the
   Indexed `Get`/`CopyRun` read the 256-slot palette without a bounds check (before that it leaned ~0.03 ms worse).
   **Trap:** the tower probe's step mean is bimodal run to run (~0.14 or ~0.20 ms); judge it over five or more pairs.
+- **C1 column fill use-gating** (PR #8, 2026-11-07; `ColumnCache.GenerateColumn` asks `IsWaterColumn`/`SurfaceWaterWeight` only for
+  columns that use them; the rule is in `docs/agents/architecture-and-worldgen.md`). Headless, one generating thread,
+  seeds 1337/424242/-90210 over ten fixed columns and chunk Y -7..13 (630 chunks), eight interleaved fresh-process pairs:
+  warm whole `GenerateBlockData` -12.2% median (7 of 8 pairs faster, one at -0.1%; candidate-first pairs gained more),
+  cold -1.4% median and **not established** (one pair 11.7% slower, P/P controls swing +-5%). `IsWaterColumn` calls fell
+  from 74,752 to 5,744; every chunk and column hash matched.
+- **Battle tower** (`BT-9`, dev machine, 2026-11-09). Sky-cover mesh build (`MeshBuildCostProbe`, 300 warm builds): 4885 us
+  uncovered, 4853 us flagged with nothing covered, 5093 us under a brick roof (+4 %; ceiling +15 %). Tower worldgen
+  (`WorldgenCostProbe` `tower` class): warm whole chunk median 0.51 ms (ceiling 0.6), the Towers stage median 0.10, cold
+  ~207 ms median, mostly tree growth; surface chunks pay ~0.002 ms for the stage. The collapse is `F14` above.
+- **Cave biomes** (`CB-1`..`CB-5`, dev machine, 2026-11-09, `WorldgenCostProbe.ChunkFillCostPerStage`, interleaved against
+  a worktree of the CB-0 commit 69fd8666). Cumulative warm cost with optimized code (`DOTNET_TieredCompilation=0`): deep band
+  (between the echo line and the barrier) 0.662 -> 0.841 ms (+27 %), echo caves +5 %, deep stone and cave-heavy chunks
+  +2-4 %; cold fills unchanged within noise. The default probe reads the deep band at +54 %, because each cave stage runs only
+  a few dozen times a process, mostly as tier-0 code. What bought it back: a per-lattice-cell `CellRule` that decides cells
+  whose corner noise ranges do not straddle a band line (halved the palette pass), one merged host scan for the three
+  exclusive ores (`OreNoiseLattice.StampHostCells`: +33 % -> +18 % on the deep band in CB-2) and the row-at-a-time sub-band
+  fill (`CaveBiomes.FillSubBandCell`: `CaveBiomeMap` 0.105 -> 0.040 ms). The largest remaining cave costs are sampled noise:
+  NoiseCaves' shape channel and boosts (+0.04 ms) and `CaveOres` (0.062 ms). **Trap:** judge a headless stage probe with
+  tiered compilation off as well as on, or tier-0 code inflates a new stage (see the `perf-capture` skill).
 
 ### Not chasing (recorded so it is not re-proposed)
 

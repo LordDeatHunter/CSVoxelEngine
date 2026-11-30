@@ -1,5 +1,5 @@
 {
-  // The sporeling's burst (plans/CAVE_BIOMES.md CB-4): a choking cloud that slows and saps. No HUD icon yet.
+  // The sporeling's burst (CB-4): a choking cloud that slows and saps. No HUD icon yet.
   "name": "Spores",
   "durationSeconds": 6,
   "tickSeconds": 1.5,

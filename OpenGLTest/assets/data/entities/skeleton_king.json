@@ -1,6 +1,6 @@
 {
   "name": "Skeleton King",
-  // The battle tower's roof boss, raised once per tower by the altar ritual (plans/BATTLE_TOWER.md BT-6).
+  // The battle tower's roof boss, raised once per tower by the altar ritual (BT-6).
   // Not difficulty-scaled: this one pool is the whole fight, on the server and on a client's mirror alike
   "blood": "none",
   "hp": 800,

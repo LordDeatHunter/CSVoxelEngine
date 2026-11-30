@@ -15,7 +15,7 @@ namespace VoxelEngine.Networking;
 /// unless stated), and its mana and the mana max in whole units (<see cref="PlayerMana.NetMana"/>,
 /// <see cref="PlayerMana.Max"/>; a fresh full pool unless stated), and its active status effects as a
 /// bitmask of each effect's <c>StatusEffect.Bit</c> (<see cref="EffectMask"/>; none unless stated), and the cave
-/// biome at its eye (<see cref="CaveBiome"/>, plans/CAVE_BIOMES.md CB-3; plain outside caves and unless stated), and
+/// biome at its eye (<see cref="CaveBiome"/>, CB-3; plain outside caves and unless stated), and
 /// whether the player may run operator commands (<see cref="Operator"/>, which only shapes the chat's autocomplete and
 /// help: the server decides every command line), and how many mob blows its raised guard blocked since the last status
 /// (<see cref="GuardBlocks"/>, which the client mirrors into its own guard and stamina; none unless stated), and the

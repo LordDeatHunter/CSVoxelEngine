@@ -1,5 +1,5 @@
 {
-  // The Skeleton King's phase-2 and phase-3 mechanics (plans/PROGRESSION.md PR-9): run from OpenGLTest/ with
+  // The Skeleton King's phase-2 and phase-3 mechanics (PR-9): run from OpenGLTest/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/skeleton-king-phases.json
   // Shots land in visual/skeleton-king-phases/. The tower, altar and ritual are skeleton-king.json's. A damage step
   // past the phase-2 share raises the owed summon (the king is warded while its skeletons live: bone-white chips),

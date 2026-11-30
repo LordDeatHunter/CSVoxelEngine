@@ -3,7 +3,7 @@ using System;
 namespace VoxelEngine.Content.Stations;
 
 /// <summary>
-/// How a smeltery carburizes (its <c>kiln.carburize</c> object, plans/PROGRESSION.md PR-6): each unit of
+/// How a smeltery carburizes (its <c>kiln.carburize</c> object, PR-6): each unit of
 /// <see cref="InputId"/> (the iron bloom) packed with one of <see cref="CarburizerId"/> (coke) becomes one
 /// <see cref="ResultId"/> (a steel bloom) after <see cref="Seconds"/> of fire kept in the bloomery's heat band by a
 /// bellows at one of its <see cref="Tuyeres"/>. Up to <see cref="Cap"/> of each are packed in at once.

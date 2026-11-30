@@ -14,7 +14,7 @@ using Stage = VoxelEngine.WorldGen.WorldgenStageTimer.Stage;
 namespace VoxelEngine.Tests.WorldGen.Caves;
 
 /// <summary>
-/// The cave biome exclusive ores (plans/CAVE_BIOMES.md CB-2): the stamp equals the point query across seams
+/// The cave biome exclusive ores (CB-2): the stamp equals the point query across seams
 /// and its highest y, an ore grows only in cells of its own biome and never above its band, a generated chunk
 /// holds exactly the ore the point query says for each stone cell's biome, each ore block is its own
 /// self-dropping, pickaxe-gated block, and the same seed grows the same ores. In the "Worldgen seed"

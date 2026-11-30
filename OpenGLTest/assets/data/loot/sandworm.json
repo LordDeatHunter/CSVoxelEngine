@@ -1,5 +1,5 @@
 {
-  // The sandworm's boss table (plans/PROGRESSION.md PR-10): one of its two uniques always, more fangs, sandstone and a
+  // The sandworm's boss table (PR-10): one of its two uniques always, more fangs, sandstone and a
   // chance of the magnet charm.
   "pools": [
     {

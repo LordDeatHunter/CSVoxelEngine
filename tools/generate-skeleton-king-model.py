@@ -1,7 +1,7 @@
 """Deterministic generator of the Skeleton King's model and skin (placeholder art).
 
 Writes, under OpenGLTest/assets:
-  models/entity/skeleton_king.bbmodel + skeleton_king.png   the battle tower's roof boss (plans/BATTLE_TOWER.md BT-6)
+  models/entity/skeleton_king.bbmodel + skeleton_king.png   the battle tower's roof boss (BT-6)
 
 The rig, UV, PNG, JSON and clip machinery is the hell mobs' generator's (tools/generate-hell-mob-models.py), and the
 bone palette and painters are the skeleton's (tools/generate-skeleton-model.py), both loaded from their files like
@@ -242,7 +242,7 @@ def king_clips():
     block_rise.rot("LegL", [(0, v()), (0.4, v(-14)), (0.95, v(20)), (1.15, v(16)), (1.5, v())])
     block_rise.event(0.95, "release")
     charge = Clip("charge", 0.8, "once", 9)
-    # The grave charge's wind-up (plans/COMBAT.md CB-8): the body drops low and leans in, the club drawn back
+    # The grave charge's wind-up (CB-8): the body drops low and leans in, the club drawn back
     # behind the hip and the free arm thrust forward, a shudder, then the rush begins at the release (0.7 s).
     charge.pos("Torso", [(0, v()), (0.35, v(0, -1.6)), (0.7, v(0, -2.0)), (0.8, v(0, -1.2))])
     charge.rot("Torso", [(0, v(3, 0, 0)), (0.35, v(22, 0, 0)), (0.6, v(26, 0, 2)), (0.66, v(26, 0, -2)), (0.8, v(18, 0, 0))])

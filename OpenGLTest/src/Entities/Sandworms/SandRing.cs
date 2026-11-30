@@ -6,7 +6,7 @@ using VoxelEngine.Config;
 namespace VoxelEngine.Entities.Sandworms;
 
 /// <summary>
-/// One sandworm encircle's closing ring of eruptions (plans/COMBAT.md CB-13), GL-free: round a fixed center,
+/// One sandworm encircle's closing ring of eruptions (CB-13), GL-free: round a fixed center,
 /// <see cref="SandwormConfig.RingSteps"/> rings shrinking from <see cref="SandwormConfig.RingStartRadius"/> to
 /// <see cref="SandwormConfig.RingEndRadius"/>, one every <see cref="SandwormConfig.RingStepSeconds"/>, each of
 /// <see cref="SandwormConfig.RingPoints"/> points evenly round it less the ones within half of

@@ -5,7 +5,7 @@ using VoxelEngine.Chunks;
 namespace VoxelEngine.WorldGen.Caves;
 
 /// <summary>
-/// One chunk's cave biome per cell (plans/CAVE_BIOMES.md CB-2), classified once by
+/// One chunk's cave biome per cell (CB-2), classified once by
 /// <see cref="CaveBiomes.Fill"/> right after the column fill and read by every cave consumer: the
 /// noise cave shape, the ore richness, the exclusive ores and the palette pass. A plain buffer the
 /// generation worker reuses chunk after chunk, so <see cref="CaveBiomes.Fill"/> writes every cell.

@@ -21,7 +21,7 @@ namespace VoxelEngine.Simulation;
 /// touch, rolls the loot on a kill and retires a worm whose head has strayed from the desert or whose targets are
 /// all far. It also lobs the worm's sand spit (<see cref="Spits"/>: damage and slowness on a hit), sends its dive
 /// shockwave out over the sand (a target in the air is spared) and enrages it under
-/// <see cref="SandwormConfig.EnrageShare"/> of its health (plans/PROGRESSION.md PR-10). Joins the world's
+/// <see cref="SandwormConfig.EnrageShare"/> of its health (PR-10). Joins the world's
 /// <see cref="MobCaps"/>. Main thread only.
 /// </summary>
 public sealed class SandwormManager : IMobPopulation

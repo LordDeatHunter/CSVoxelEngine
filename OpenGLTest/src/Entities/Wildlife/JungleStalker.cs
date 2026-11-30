@@ -6,7 +6,7 @@ using VoxelEngine.Chunks;
 namespace VoxelEngine.Entities.Wildlife;
 
 /// <summary>
-/// The jungle stalker (plans/PROGRESSION.md PR-11): a big cat that hunts. It creeps up on whoever comes within
+/// The jungle stalker (PR-11): a big cat that hunts. It creeps up on whoever comes within
 /// <see cref="WildlifeConfig.StalkerNoticeRangeBlocks"/> with no health bar showing (hidden) until it is hurt or has
 /// pounced once; within pounce range with a clear line it crouches (its <c>crouch</c> clip, the tell), then leaps
 /// at the target and strikes as it lands (the <c>pounce</c> clip's impact, billed by the manager to whoever is still

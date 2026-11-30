@@ -531,7 +531,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const bool MalachiteEnabled = true;
     public const float MalachiteFrequency = 1f / 18f;
     public const float MalachiteThreshold = 0.83f;
-    // Cave biome richness (plans/CAVE_BIOMES.md CB-2): added to the threshold in that cave biome's cells, so
+    // Cave biome richness (CB-2): added to the threshold in that cave biome's cells, so
     // negative means richer and positive poorer; every biome not listed keeps the plain field. First guesses.
     public const float MalachiteCrystalShift = -0.03f;
 
@@ -545,7 +545,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const bool CoalEnabled = true;
     public const float CoalFrequency = 1f / 20f;
     public const float CoalThreshold = 0.84f;
-    // Cave biome richness (plans/CAVE_BIOMES.md CB-2): added to the threshold in that cave biome's cells, so
+    // Cave biome richness (CB-2): added to the threshold in that cave biome's cells, so
     // negative means richer and positive poorer; every biome not listed keeps the plain field. First guesses.
     public const float CoalFungalShift = -0.03f;
     public const float CoalDesertEchoShift = -0.02f;
@@ -559,10 +559,10 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const bool HematiteEnabled = true;
     public const float HematiteFrequency = 1f / 18f;
     public const float HematiteThreshold = 0.86f;
-    // Cave biome richness (plans/CAVE_BIOMES.md CB-2): added to the threshold in that cave biome's cells, so
+    // Cave biome richness (CB-2): added to the threshold in that cave biome's cells, so
     // negative means richer and positive poorer; every biome not listed keeps the plain field. First guesses.
     public const float HematiteMagmaDeepShift = -0.03f;
-    // Below the lead band's top (plans/PROGRESSION.md PR-2): iron is a deeper dig than lead, and a lead pickaxe mines it
+    // Below the lead band's top (PR-2): iron is a deeper dig than lead, and a lead pickaxe mines it
     public const int HematiteMaxY = -40;
 
     // --- Tin ore (TinGenerator) ---
@@ -571,7 +571,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const bool TinEnabled = true;
     public const float TinFrequency = 1f / 18f;
     public const float TinThreshold = 0.8f;
-    // Cave biome richness (plans/CAVE_BIOMES.md CB-2): added to the threshold in that cave biome's cells, so
+    // Cave biome richness (CB-2): added to the threshold in that cave biome's cells, so
     // negative means richer and positive poorer; every biome not listed keeps the plain field. First guesses.
     public const float TinFrozenEchoShift = -0.02f;
     public const float TinDesertEchoShift = -0.02f;
@@ -588,7 +588,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const int FireclayMinY = -64;
     public const int FireclayMaxY = -4;
 
-    // --- Lead, silver and gold (LayeredOres, plans/PROGRESSION.md PR-2) ---
+    // --- Lead, silver and gold (LayeredOres, PR-2) ---
     // Each a little deeper than the metal before it on the ladder (copper anywhere, tin from the surface, lead just under
     // sea level, iron at HematiteMaxY, silver deeper still, gold deepest) and each rarer (a higher threshold), down to
     // just above the barrier. First guesses, measured relationally in LayeredOreTests and PacingTests.
@@ -1102,7 +1102,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const int LodFarRootCacheCapacity = 4096;
     public const int LodFarRootCacheGenerations = 4;
 
-    // --- Layers (plans/LAYERS.md): the hell below and the sky above, as vertical bands of the one
+    // --- Layers: the hell below and the sky above, as vertical bands of the one
     // world. Every Y range of the realms lives here (the visual cloud sea in SkyConfig), nowhere
     // else; LayerBandTests holds their ordering. World y, inclusive at both ends of each band.
 
@@ -1300,7 +1300,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     /// <summary>Generations of the hell tree cache.</summary>
     public const int HellTreeCacheGenerations = 4;
 
-    // Cave biomes (plans/CAVE_BIOMES.md CB-1): the overworld's carved caves stop being biome-blind. A frozen
+    // Cave biomes (CB-1): the overworld's carved caves stop being biome-blind. A frozen
     // or desert column's caves echo its surface down to a wavy line near CaveEchoBottomY; under it the cave
     // sub-biomes (crystal, fungal, the magma-touched deep) fill the rock down to the barrier. CaveBiomes
     // classifies, its palette pass rewrites only stone. LayerBandTests holds the band order. First guesses.
@@ -1374,7 +1374,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     /// <summary>One magma-touched cave face cell in this many is a magma block.</summary>
     public const int CaveMagmaAccentRate = 24;
 
-    // Cave biome shape (plans/CAVE_BIOMES.md CB-2, CaveShape): only the sub-band biomes change the carve. Crystal
+    // Cave biome shape (CB-2, CaveShape): only the sub-band biomes change the carve. Crystal
     // caves open bigger cheese rooms, fungal caves wider tunnels and the magma-touched deep both, while plain and
     // echo caves are carved exactly as before (a boost of 0 and a scale of 1 are exact). Each boost is scaled per
     // region by 1 + CaveShapeScaleVariation * s, s being NoiseCaves' ninth lattice channel (seed offset 182), so
@@ -1405,7 +1405,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     /// <summary>What a worm node's radius is multiplied by when its center is a magma-touched cell.</summary>
     public const float CaveMagmaWormRadiusFactor = 1.15f;
 
-    // Cave biome exclusive ores (plans/CAVE_BIOMES.md CB-2, CaveOres): one vein ore per sub-band biome, amethyst in
+    // Cave biome exclusive ores (CB-2, CaveOres): one vein ore per sub-band biome, amethyst in
     // crystal caves (seed offset 183), jade in fungal caves (184) and cinnabar in the magma-touched deep (185), each
     // on the OreNoiseLattice like the Y-band ores. Each hosts only plain stone whose cell is its own biome, at or below
     // its MaxY, and runs right after the Y-band ores, before the palette pass: that pass rewrites only exact stone, so
@@ -1456,7 +1456,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     /// <summary>Generations of the battle tower site cache.</summary>
     public const int TowerSiteCacheGenerations = 4;
 
-    // Battle tower (plans/BATTLE_TOWER.md BT-2): a procedural shell of unbreakable tower brick, one hashed site per
+    // Battle tower (BT-2): a procedural shell of unbreakable tower brick, one hashed site per
     // tower cell, dressed by hand-authored towerFloor / towerAltar templates. First guesses, tuned against the
     // default seed's rarity
 

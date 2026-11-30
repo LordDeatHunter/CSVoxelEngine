@@ -1,5 +1,5 @@
 {
-  // Blocking (plans/COMBAT.md CB-4): run with VOXEL_SCRIPT=visual-examples/guard.json, VOXEL_TIME=147.
+  // Blocking (CB-4): run with VOXEL_SCRIPT=visual-examples/guard.json, VOXEL_TIME=147.
   // Survival at the world spawn (the origin, facing -Z). First the poses: an iron sword's guard (the flat of the blade
   // across the front) in first person and from the shoulder camera, a guard raised in the middle of a swing (the swing
   // is cut short, no second swing plays), then a wooden shield in the offhand carried on the arm and raised. Then a

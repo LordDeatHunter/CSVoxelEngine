@@ -406,7 +406,7 @@ server alike, so a server no longer bills a slime-block landing either. Player b
 and falling blocks see the whole cell (`SinkBlockTests`, `MovementRulesTests.ABodySinkingIntoASinkBlockIsNeverCorrectedNorAHoverer`,
 both driven through the real `cloud_block`).
 
-**Solid clouds** (`cloud_block`, `WorldGen/Sky/CloudPatchGenerator.cs`, plans/LAYERS.md) are real blocks
+**Solid clouds** (`cloud_block`, `WorldGen/Sky/CloudPatchGenerator.cs`) are real blocks
 in the sky band `CloudSlabBottomY..CloudSlabTopY` (198..203), above every peak (`ReliefCeilingHeight`
 148) and the drawn cloud layer (160). The block is a `translucent`, `cullSelf` glass-like cube (drawn in
 the sorted translucent pass, no shadow, no AO, light passes) with `softLanding` and `sink: 0.5`, so a
@@ -424,7 +424,7 @@ realms exist only in full-detail chunks), so they show within the load sphere (2
 eye). `CloudPatchTests`, `StampGateTests`; `visual-examples/clouds-solid.json` (`VOXEL_TIME=147`).
 The shape is `WorldGen/Sky/CloudLayer.cs`, which the cloud sea below shares.
 
-**Sky islands** (`WorldGen/Sky/`, plans/LAYERS.md `L-12`, tuning in `SkyIslandConfig`) float everywhere in
+**Sky islands** (`WorldGen/Sky/`, `L-12`, tuning in `SkyIslandConfig`) float everywhere in
 the band `SkyIslandBottomY..SkyIslandTopY` (320..520) and crowd closer together inside **zones**: one hashed
 candidate per `ZoneCellBlocks` cell (`TerrainSites.TryRoll`, salt "SKYZ"), its radius
 (`ZoneMinRadius..ZoneMaxRadius`) rolled with a size skewed small, kept `ZoneGapBlocks` clear of every

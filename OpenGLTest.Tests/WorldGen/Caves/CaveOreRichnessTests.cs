@@ -8,7 +8,7 @@ using Xunit;
 namespace VoxelEngine.Tests.WorldGen.Caves;
 
 /// <summary>
-/// The cave biome richness of the four Y-band ores (plans/CAVE_BIOMES.md CB-2): a per-cell threshold shift on
+/// The cave biome richness of the four Y-band ores (CB-2): a per-cell threshold shift on
 /// <see cref="OreNoiseLattice"/>. A plain map stamps exactly the plain field; the stamp equals the point query
 /// for every biome, and for a mixed map with each cell's own biome; and a biome's ore set grows, shrinks or
 /// stays as the sign of its shift says. In the "Worldgen seed" collection because it reads the worldgen noises.

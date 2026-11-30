@@ -6,7 +6,7 @@ using VoxelEngine.Simulation.Smithing;
 namespace VoxelEngine.Simulation;
 
 /// <summary>
-/// A smeltery's carburizer (<see cref="CarburizeProfile"/>, plans/PROGRESSION.md PR-6): iron blooms packed with coke in
+/// A smeltery's carburizer (<see cref="CarburizeProfile"/>, PR-6): iron blooms packed with coke in
 /// a lit alloy furnace become steel blooms, one pair at a time, only while a bellows keeps the fire in the bloomery's
 /// heat band. It runs the bloomery's heat model (<see cref="BloomeryRules"/>): the heat decays, a landing on a bellows
 /// at a tuyere adds to it at most once per <see cref="BloomeryConfig.PumpCooldownSeconds"/>, the unit progresses in the

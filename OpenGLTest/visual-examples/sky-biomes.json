@@ -1,5 +1,5 @@
 {
-  // Sky biomes and their flora (plans/LAYERS.md L-13): run from OpenGLTest/ with
+  // Sky biomes and their flora (L-13): run from OpenGLTest/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sky-biomes.json
   // Shots land in visual/sky-biomes/. With the default seed (found with SkyIslands.TryGetIsland and
   // SkyBiomes.OfIsland over the island cells) a meadow island of radius 24 sits at (259, 369) with its

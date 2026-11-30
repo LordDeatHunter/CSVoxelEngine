@@ -1,5 +1,5 @@
 {
-  // A battle tower floor (plans/BATTLE_TOWER.md BT-2): barracks. Four bunks, each a lower and an upper cobblestone-slab
+  // A battle tower floor (BT-2): barracks. Four bunks, each a lower and an upper cobblestone-slab
   // bed between oak-fence posts, sit either side of a cobblestone-wall partition with a gap through its middle, and
   // lanterns hang under the slab above (layer 5, right under it). Four skeleton piles (BT-4) lie in the open
   // aisle between the bunks; they raise the floor's skeletons. Two tower chests (BT-5), footlockers beside two of the

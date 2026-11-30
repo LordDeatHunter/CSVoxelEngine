@@ -12,7 +12,7 @@ using Xunit;
 namespace VoxelEngine.Tests.Content;
 
 /// <summary>
-/// Champion loot (plans/COMBAT.md CB-10): the tier table follows the killer's highest completed age quest (the first tier
+/// Champion loot (CB-10): the tier table follows the killer's highest completed age quest (the first tier
 /// for no killer or none done), a boss bonus only comes for a killer who beat that boss, a champion's death adds loot an
 /// ordinary mob's never does, and a tiers file naming a quest or a table that does not exist is refused.
 /// </summary>

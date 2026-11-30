@@ -1,5 +1,5 @@
 {
-  // Stamina (plans/COMBAT.md CB-2): run with VOXEL_SCRIPT=visual-examples/stamina.json, VOXEL_TIME=147.
+  // Stamina (CB-2): run with VOXEL_SCRIPT=visual-examples/stamina.json, VOXEL_TIME=147.
   // Survival on the spawn plain: a full gold bar, a sprint that drains it, the red exhausted bar, the refill.
   "steps": [
     { "op": "wait", "seconds": 12 },

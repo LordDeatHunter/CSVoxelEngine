@@ -27,6 +27,7 @@ Worker-thread costs (meshing, worldgen) never show in the per-frame profiler.
 6. `git worktree remove --force <scratchpad>/before` afterwards.
 
 ## Allocation / worker-side numbers
+A headless stage probe (`WorldgenCostProbe`, `MeshBuildCostProbe`) calls a new stage only a few dozen times a process, so it mostly times tier-0 JIT code: rerun it with `DOTNET_TieredCompilation=0` (the optimized code a long-running game settles on) before judging a ceiling, and report which set a number comes from (the cave biomes read +54 % on the default probe and +27 % optimized). Machine speed drifts between sessions, so only interleaved runs compare.
 Add temporary counters tagged `// TEMP-DIAG` (build ticks, `GC.GetAllocatedBytesForCurrentThread` around a build, pool misses) to the debug line, read them from the log, then strip them: `grep -rn TEMP-DIAG OpenGLTest/src` must be empty and the solution rebuilt before finishing.
 
 ## Report

@@ -7,7 +7,7 @@ using VoxelEngine.Quests;
 namespace VoxelEngine.Content.Loot;
 
 /// <summary>
-/// Champion loot (plans/COMBAT.md CB-10), from <c>data/loot/champion/tiers.json</c>: a champion rolls its own loot again,
+/// Champion loot (CB-10), from <c>data/loot/champion/tiers.json</c>: a champion rolls its own loot again,
 /// then has <see cref="Chance"/> of one roll from the table of the highest age tier its killer reached (the last tier whose
 /// quest the killer's log completed; the first tier needs no quest), and every boss bonus whose quest the killer completed
 /// has its own chance of one roll of its table. Data only: which quests mark the tiers and what each table drops are JSON.

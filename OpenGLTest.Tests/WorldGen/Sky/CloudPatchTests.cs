@@ -8,7 +8,7 @@ using Xunit;
 namespace VoxelEngine.Tests.WorldGen.Sky;
 
 /// <summary>
-/// The solid cloud patches (plans/LAYERS.md L-11): cloud only inside its config slab and only in
+/// The solid cloud patches (L-11): cloud only inside its config slab and only in
 /// air, a patchy footprint whose edges are thin and whose cores are thicker, a chunk stamp that
 /// equals the point query across chunk seams, sky chunks in the slab generated non-empty, and
 /// patches that follow the world seed.

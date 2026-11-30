@@ -109,7 +109,7 @@ public sealed class MiningTests
         var lead = ItemOf("lead_pickaxe");
 
         // The primitive and copper pickaxes open malachite but whiff on hematite: iron needs lead or better
-        // (plans/PROGRESSION.md PR-2)
+        // (PR-2)
         Assert.True(Mining.CanMine(malachite, primitive));
         Assert.True(Mining.CanMine(malachite, copper));
         Assert.False(Mining.CanMine(hematite, primitive));

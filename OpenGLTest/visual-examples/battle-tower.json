@@ -1,5 +1,5 @@
 {
-  // The battle tower (plans/BATTLE_TOWER.md BT-2): run from OpenGLTest/ with
+  // The battle tower (BT-2): run from OpenGLTest/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/battle-tower.json
   // Shots land in visual/battle-tower/. The tower is the one nearest the origin on the default seed, found
   // with TowerPlacement.TryFindNearest(0, 0, 4) (TowerPlacementTests.ATowerStandsWithinAFewCellsOfTheOrigin

@@ -10,7 +10,7 @@ using Xunit;
 namespace VoxelEngine.Tests.WorldGen.Caves;
 
 /// <summary>
-/// The cave biome shape (plans/CAVE_BIOMES.md CB-2): plain and echo cells carve exactly as without a map, a
+/// The cave biome shape (CB-2): plain and echo cells carve exactly as without a map, a
 /// sub-biome only ever opens more air, a mixed map leaves its plain cells alone, and the carve is a pure function
 /// of the seed; the worm radius factor is 1 above the sub-band, equals the shape rule of the cave biome at the
 /// node center below it, is pure, keeps a widened worm inside the cells a chunk checks, and the worms carve the

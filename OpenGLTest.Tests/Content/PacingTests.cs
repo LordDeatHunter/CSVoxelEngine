@@ -12,7 +12,7 @@ using Xunit;
 namespace VoxelEngine.Tests.Content;
 
 /// <summary>
-/// The pacing targets of plans/PROGRESSION.md (bronze in 1-2 hours, the tower just after copper, iron in 6-10, then
+/// The progression pacing targets (docs/agents/recipes-and-metalworks.md, bronze in 1-2 hours, the tower just after copper, iron in 6-10, then
 /// steel) as relations over the shipped content and the ore generators (PR-13). Digging: a tier's full kit costs more
 /// mining (its ore chunks, each over how many of its band's cells hold that ore) than the tier below it along the
 /// spine, and iron several times bronze. Chains: each tier past the first takes every step of the one it grows out of

@@ -35,6 +35,10 @@ No "Done" section. Sections may be omitted only when empty and the file is a pur
   - procedure or trap -> the relevant `.claude/skills/*/SKILL.md`,
   - a measurement, a ruled-out idea or a caveat -> the plan's own `## Reference`.
   Nothing noteworthy means plain deletion. Never leave "done, see git" prose behind.
+- **A finished plan file is deleted too.** Once a feature plan has nothing open, move its Reference out (design and
+  known gaps to the owning `docs/agents/` section, measurements to `PERF.md` Reference, leftover ideas to `TODO.md`),
+  delete the file, drop its row from `plans/README.md` and repoint every `plans/<FILE>.md` reference (code comments
+  keep a bare item ID such as `BT-4` as a label). `QUICK_WINS.md` is an inbox and stays even when empty.
 - A half-done entry stays open with its remaining work rewritten as the checklist; do not tick a
   parent while a nested `- [ ]` remains.
 

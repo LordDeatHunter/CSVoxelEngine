@@ -6,7 +6,7 @@ using VoxelEngine.Config;
 namespace VoxelEngine.Entities.Sandworms;
 
 /// <summary>
-/// One sandworm sand ridge (plans/COMBAT.md CB-9), GL-free: from the burrowed head a ridge of churned sand runs along a
+/// One sandworm sand ridge (CB-9), GL-free: from the burrowed head a ridge of churned sand runs along a
 /// fixed line at <see cref="SandwormConfig.RidgeSpeed"/> for <see cref="SandwormConfig.RidgeLengthBlocks"/>, a point
 /// every <see cref="SandwormConfig.RidgeStepBlocks"/>; each point is marked as the front reaches it and erupts
 /// <see cref="SandwormConfig.RidgeDelaySeconds"/> later, so a player who steps off the line in time is spared. The line

@@ -8,7 +8,7 @@ using Xunit;
 namespace VoxelEngine.Tests.WorldGen.Hell;
 
 /// <summary>
-/// Hell's biomes and palette (plans/LAYERS.md L-7, L-8): the biome is a pure function of position and
+/// Hell's biomes and palette (L-7, L-8): the biome is a pure function of position and
 /// seed that varies across layers and columns and holds down a column of one layer; every biome's
 /// blocks are solid, steady stone and its lights glow in colors of their own; the stamp dresses each
 /// pocket in the biome of every cell (floors under air, ceilings over it, nothing foreign), ponds its

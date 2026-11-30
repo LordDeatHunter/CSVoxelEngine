@@ -1,7 +1,7 @@
 """Deterministic generator of the cave mobs' models and skins (placeholder art).
 
 Writes, under OpenGLTest/assets:
-  models/entity/shardling.bbmodel + shardling.png    the crystal caves' shard caster (plans/CAVE_BIOMES.md CB-4)
+  models/entity/shardling.bbmodel + shardling.png    the crystal caves' shard caster (CB-4)
   models/entity/sporeling.bbmodel + sporeling.png    the fungal caves' spore walker
   models/entity/magmaborn.bbmodel + magmaborn.png    the magma-touched deep's burning brute
 

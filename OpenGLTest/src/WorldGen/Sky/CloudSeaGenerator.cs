@@ -3,7 +3,7 @@ using VoxelEngine.WorldGen.Features;
 namespace VoxelEngine.WorldGen.Sky;
 
 /// <summary>
-/// The thick cloud sea under the sky islands (plans/LAYERS.md <c>L-12</c>): the same soft
+/// The thick cloud sea under the sky islands (<c>L-12</c>): the same soft
 /// <c>cloud_block</c> as the cloud patches (<see cref="CloudPatchGenerator.CloudBlock"/>), in the band
 /// <see cref="SkyIslandConfig.CloudSeaBottomY"/>..<see cref="SkyIslandConfig.CloudSeaTopY"/>, but nearly
 /// continuous: a <see cref="CloudLayer"/> over a broad, low-threshold cover noise, so it reads as a white

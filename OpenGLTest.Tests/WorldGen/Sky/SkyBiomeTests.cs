@@ -11,7 +11,7 @@ using Xunit;
 namespace VoxelEngine.Tests.WorldGen.Sky;
 
 /// <summary>
-/// The sky biomes and their flora (plans/LAYERS.md L-13): the biome is a coherent pure function of
+/// The sky biomes and their flora (L-13): the biome is a coherent pure function of
 /// position and seed and both biomes occur; an island wears its biome's palette from top to core; its
 /// plants stand on its plain top, its vines hang from it or the vine over them; its trees root on its top,
 /// grow only into open sky inside their own cell and the band, and come out the same whichever chunk

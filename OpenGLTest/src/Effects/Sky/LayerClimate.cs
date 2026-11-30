@@ -5,7 +5,7 @@ using VoxelEngine.WorldGen.Hell;
 namespace VoxelEngine.Effects.Sky;
 
 /// <summary>
-/// How the realm layers (plans/LAYERS.md) color the sky and the fog around the eye, GL-free: under
+/// How the realm layers color the sky and the fog around the eye, GL-free: under
 /// the barrier band, in hell, the sky palette (which the dome, the world fog and the clear color all
 /// sample) turns to <see cref="SkyConfig.HellFogColor"/> and the fog closes in; above the solid cloud
 /// slab it shifts toward a slightly deeper, brighter blue, fully so at the sky islands. Both amounts

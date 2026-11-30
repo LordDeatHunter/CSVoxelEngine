@@ -7,7 +7,7 @@ using VoxelEngine.WorldGen.Trees.Shape;
 namespace VoxelEngine.WorldGen.Sky;
 
 /// <summary>
-/// The sky islands' trees (plans/LAYERS.md <c>L-13</c>): the broad sky oak of the meadow and the glowing
+/// The sky islands' trees (<c>L-13</c>): the broad sky oak of the meadow and the glowing
 /// crystal tree of the frost highland (<see cref="SkyIslandPalette.Tree"/>). The sky has no heightmap, so
 /// they do not go through <see cref="TreeGenerator"/>: the sky is cut into square cells of
 /// <see cref="SkyIslandConfig.SkyTreeCellBlocks"/> columns, and each cell roots at most one tree, a pure

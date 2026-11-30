@@ -166,7 +166,7 @@ max is not saved, since it follows progression). `HudRenderer.DrawMana` draws it
 as wide as the hotbar row in the margin under it, hidden while dead or in creative. The cost a cast
 spends comes from its spell parts (`SpellRecipe`, see "Spell part schema"). `ManaTests`.
 
-**Stamina (plans/COMBAT.md CB-2).** `PlayerHealth.Stamina` (`PlayerStamina`, GL-free, tuning in `CombatConfig`) is a
+**Stamina (CB-2).** `PlayerHealth.Stamina` (`PlayerStamina`, GL-free, tuning in `CombatConfig`) is a
 pool of `CombatConfig.StaminaMax` that refills faster the less the player does: `PlayerStamina.Classify` names the frame's
 `StaminaActivity` (sprinting, else airborne out of water, else moving, else idle) and `RegenRate` gives idle > walking >
 airborne > sprinting (zero). A sprint drains `SprintDrainPerSecond`; any spend pauses the refill for
@@ -196,7 +196,7 @@ direction) the frame the count moves, the server starts that player's own `Serve
 (`IntentReplay.DodgeFor`, refused while flying or resting; the stamina stays the client's) and notes the slide for the
 other clients. The body and view are in `animation.md` ("Dodge").
 
-**Guard (plans/COMBAT.md CB-4).** Holding right-click raises a guard when something in hand guards: an item with a
+**Guard (CB-4).** Holding right-click raises a guard when something in hand guards: an item with a
 `guard` block (`Item.Guard`, a `GuardProfile`: the stamina a block costs, the raise time, whether it turns heavy blows,
 whether it stops projectiles, the block sound, how the raised item is turned). `GuardRules.SourceOf` picks it: a guarding item in a usable offhand (a shield) first, else the main
 hand's (every sword). `RightClickAction.TryUseSelected` reports `RightClickOutcome.Guard` (unclaimed, so no intent) when
@@ -348,7 +348,7 @@ render them; `World.Shrapnel.AppendTo` adds them to the frame's projectile list 
 and the `bone_charm` (accessory: `bone_shrapnel`, slight `manaRegen`, +10 % `undeadDamage`) are crafted; `BoneShrapnelTests`,
 and `visual-examples/bone-shrapnel.json` (`VOXEL_TIME=147`) films the sharpened burst. The blade's `entityDamage` is set so
 its damage per second matches the iron sword's while each swing hits less (`WeaponPace`, the slice combo's and the sword
-chain's real swing lengths and powers; `BoneBreakerTests`). **Bone spikes** (plans/PROGRESSION.md PR-8): a fragment that
+chain's real swing lengths and powers; `BoneBreakerTests`). **Bone spikes** (PR-8): a fragment that
 hits no one comes down where it struck the terrain, or on the ground under it when it ran out of life in the air, as a
 stuck `bone` drop (`BoneSpikes`, owned by `BoneShrapnel`, authoritative only; the drop renderer, saves and the wire show
 it), not collectable while it stands. A mob whose body touches it takes `ShrapnelConfig.SpikeDamage` at most once per

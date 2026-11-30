@@ -1,5 +1,5 @@
 {
-  // The Skeleton King and the roof altar (plans/BATTLE_TOWER.md BT-6): run from OpenGLTest/ with
+  // The Skeleton King and the roof altar (BT-6): run from OpenGLTest/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/skeleton-king.json
   // Shots land in visual/skeleton-king/. The tower is battle-tower.json's, the one nearest the origin on the
   // default seed: center (2920, -1411), 5 floors, roof at y 45, the altar block at (2920, 46, -1411), so a risen

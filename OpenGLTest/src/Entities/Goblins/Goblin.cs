@@ -16,7 +16,7 @@ namespace VoxelEngine.Entities.Goblins;
 /// <see cref="EntityAnimator"/> (the body, physics and clips are <see cref="RiggedMob"/>'s): the stone leaves the hand at the throw clip's
 /// <see cref="ReleaseEvent"/> and the swing lands at the melee clip's <see cref="ImpactEvent"/>,
 /// which <c>GoblinManager</c> collects through <see cref="TryTakeThrowRelease"/> and
-/// <see cref="TryTakeMeleeImpact"/>. The camp's leader, the goblin chieftain (<see cref="IsChieftain"/>, plans/COMBAT.md
+/// <see cref="TryTakeMeleeImpact"/>. The camp's leader, the goblin chieftain (<see cref="IsChieftain"/>,
 /// CB-12), is the same goblin from its own entity file: bigger and harder-hitting by its data, a dagger and a shield in
 /// hand, no stones to throw, a guard it raises against frontal blows and no fleeing. Main thread only.
 /// </summary>
@@ -25,7 +25,7 @@ public sealed class Goblin : RiggedMob
     /// <summary>Groups the goblin's model must provide; the renderer draws each one.</summary>
     public static readonly string[] RequiredParts = EntityContract.HumanoidParts;
 
-    /// <summary>The goblin chieftain's entity kind (plans/COMBAT.md CB-12): the camp's leader.</summary>
+    /// <summary>The goblin chieftain's entity kind (CB-12): the camp's leader.</summary>
     public const string ChieftainEntityName = "goblin_chieftain";
 
     /// <summary>The part that holds and throws the stone.</summary>

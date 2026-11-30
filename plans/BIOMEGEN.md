@@ -17,7 +17,7 @@ dead shrubs; a ragged pack-ice edge; the terrain-shape phases A to D
 phase E's great-lake river ramps and outflows. Each is documented where it lives: §4 (the island
 fold), §6 (each mechanism), §7 (constants), §9 (invariants 11-17), §10 (tests), §11 (limits). Their
 perf numbers are in `PERF.md`, their shots in `visual-examples/terrain-shape.json`. Also done: the
-cave biomes, a 3D cave biome field under the surface biomes (§12; tracked in `CAVE_BIOMES.md`).
+cave biomes, a 3D cave biome field under the surface biomes (§12).
 Last updated 2026-11-19.
 
 ## In progress
@@ -638,17 +638,17 @@ GreatLakeSpawnClearRadius = ReliefSpawnClearStart           GreatLakeSiteCacheCa
 Noise seed offsets: ReliefNoise 153, MountainSpineNoise 154, MountainRangeCellWarp 155,
   MassifShapeNoise 156, MassifSpurNoise 157 (2 octaves), PeakShapeNoise 158,
   IslandNoise 159, IslandSmallNoise 160 (2 octaves each), GreatLakeShapeNoise 161 (2 octaves),
-  BarrierGenerator.PatchNoise 162 (3D, the barrier band's ramps; plans/LAYERS.md),
-  HellGenerator.CavernNoise 163 (3D, 2 octaves, the hell caverns; plans/LAYERS.md)
+  BarrierGenerator.PatchNoise 162 (3D, the barrier band's ramps),
+  HellGenerator.CavernNoise 163 (3D, 2 octaves, the hell caverns)
   HellBiomes.BiomeNoise 164 (3D, 2 octaves, the hell biomes), HellBiomes.PoolNoise 165 (3D, the hell pools),
-  CloudPatchGenerator.PatchNoise 166 (2 octaves) and DetailNoise 167 (the solid cloud patches; plans/LAYERS.md),
+  CloudPatchGenerator.PatchNoise 166 (2 octaves) and DetailNoise 167 (the solid cloud patches),
   SkyIslands.ZoneNoise 168, OutlineNoise 169, TopNoise 170, StalactiteNoise 171 (the sky islands),
-  CloudSeaGenerator cover 172 (2 octaves) and detail 173 (the cloud sea; plans/LAYERS.md),
-  SkyBiomes.BiomeNoise 174 (2 octaves, the sky biomes; plans/LAYERS.md L-13)
+  CloudSeaGenerator cover 172 (2 octaves) and detail 173 (the cloud sea),
+  SkyBiomes.BiomeNoise 174 (2 octaves, the sky biomes; L-13)
   SkyLandmasses warp 175 and 176, hills 177 (3 octaves), keel 178 (the sky landmasses),
-  CaveBiomes echo drift 179, deep drift 180, selector 181 (2 octaves; 3D, the cave biomes; plans/CAVE_BIOMES.md),
+  CaveBiomes echo drift 179, deep drift 180, selector 181 (2 octaves; 3D, the cave biomes),
   NoiseCaves.ShapeScale 182 (3D, the cave sub-biomes' shape scale, NoiseCaves' ninth channel),
-  CaveOres amethyst 183, jade 184, cinnabar 185 (3D, the cave biome exclusive ores; plans/CAVE_BIOMES.md CB-2),
+  CaveOres amethyst 183, jade 184, cinnabar 185 (3D, the cave biome exclusive ores; CB-2),
   VulcaniteGenerator.VeinNoise 186 (3D, the vulcanite veins in basalt);
   NoiseCaves intermediate pockets 187 (3D, 2 octaves), JungleMud.PatchNoise 188 (2D, the jungle mud patches), RockSaltGenerator 189,
   the ocean floor 211 to 220 (OceanFormations 211-216, OceanFlora 217-218, OceanSediments 219-220),
@@ -657,7 +657,7 @@ Noise seed offsets: ReliefNoise 153, MountainSpineNoise 154, MountainRangeCellWa
   TerrainNoise's Dynamic profile noises (its SeedOffset constants), and the next free noise offset is 225
 Hash salts (no noise, SplitMix64.Hash(cell, Seed ^ salt), so a new one re-lays nothing else):
   ruins 0x5E7A-0x5E7D (RuinPlacement, one per kind), waystone satellites 0x5E7E (WaystonePlacement),
-  battle towers 0x5E7F (TowerPlacement, cell 1536; plans/BATTLE_TOWER.md BT-2), tower ruin 0x5E80 (TowerRuin, BT-8),
+  battle towers 0x5E7F (TowerPlacement, cell 1536; BT-2), tower ruin 0x5E80 (TowerRuin, BT-8),
   cave biome accents 0x43415645 (CaveBiomes.BlockFor, through HellBiomes.Hash)
 WorldFeatureConfig: CottonMaxDesertWeight = 0.5 - BiomeBorderDither
 PostProcessConfig: BiomeGradeStrength 0.04, ColdStart 0.45, ColdFull 0.85, EaseRate 0.5
@@ -1293,7 +1293,7 @@ follow their contracts. The natural views are in `visual-examples/dynamic-desert
 The overworld's carved caves are dressed by a 3D cave biome field that sits under the surface
 biomes rather than beside them: the upper caves echo the frozen or desert land above them, and the
 deep caves drift into three sub-biomes of their own. The as-built detail, the knobs and the measured
-costs of each phase are in `CAVE_BIOMES.md` (Reference); the mobs are in `docs/agents/realm-mobs.md` ("Cave mobs")
+costs are in `docs/agents/biomes.md` ("Cave biomes") and `PERF.md` (Reference, "Cave biomes"); the mobs are in `docs/agents/realm-mobs.md` ("Cave mobs")
 and the chests in `docs/agents/player-systems.md`.
 
 * **Model.** `CaveBiome` is its own enum, never `Biome` (whose ordinals ride the column codecs). One
@@ -1328,7 +1328,7 @@ and the chests in `docs/agents/player-systems.md`.
   line and the barrier, the most affected class): +27% warm with optimized code after CB-5's row fast
   path in `CaveBiomes.Fill` (+41% before it), +54% on the default probe, whose few calls run mostly
   tier-0 code; echo caves +5%, other underground chunks within noise. The tables are in
-  `CAVE_BIOMES.md` (Reference, "Cumulative cost (CB-5)").
+  `PERF.md` (Reference, "Cave biomes").
 * **Tests.** `CaveBiomeTests`, `CaveShapeTests`, `CaveOreRichnessTests`, `CaveOreTests`,
   `CaveBiomeSpotTests` (prints a spot per biome for `visual-examples/cave-biomes.json`), `LayerBandTests`
   and `StampGateTests`.

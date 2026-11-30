@@ -3,7 +3,7 @@ using System;
 namespace VoxelEngine.WorldGen.Caves;
 
 /// <summary>
-/// How one Y-band ore's richness follows the cave biome (plans/CAVE_BIOMES.md CB-2): a threshold shift
+/// How one Y-band ore's richness follows the cave biome (CB-2): a threshold shift
 /// per <see cref="CaveBiome"/>, added to the ore's lattice threshold in the cells of that biome. Negative
 /// lowers the threshold, so the ore is richer there; positive leaves less of it; every biome not listed
 /// keeps 0, the plain field exactly. Immutable after construction, so the generation workers share it.

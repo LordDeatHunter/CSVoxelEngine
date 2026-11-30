@@ -9,7 +9,7 @@ using VoxelEngine.WorldGen.Hell;
 namespace VoxelEngine.WorldGen.Caves;
 
 /// <summary>
-/// Which <see cref="CaveBiome"/> an overworld rock cell belongs to (plans/CAVE_BIOMES.md CB-1), and the
+/// Which <see cref="CaveBiome"/> an overworld rock cell belongs to (CB-1), and the
 /// palette pass that dresses the carved caves in it. Three coherent 3D noises (seed offsets 179, 180, 181)
 /// are sampled on a world-aligned lattice of <see cref="WorldGenerationConfig.CaveBiomeLatticeStride"/>
 /// blocks and blended trilinearly at the cell's center (<see cref="OreNoiseLattice.Trilinear"/>): an echo

@@ -77,7 +77,7 @@ public abstract class RiggedMob : Mob
         Animation = new EntityAnimator(type.Model.Animations, walkReferenceSpeed, MoveClip);
         if (spawnIn) Animation.Play(SpawnClip);
         else FinishSpawn();
-        // A kind whose entity file names a guard raises it (plans/COMBAT.md CB-7, CB-11, CB-12)
+        // A kind whose entity file names a guard raises it (CB-7, CB-11, CB-12)
         if (type.Guard is { } guard) _guard = new MobGuard(guard);
     }
 

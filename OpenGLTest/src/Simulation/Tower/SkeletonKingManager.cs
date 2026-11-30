@@ -20,7 +20,7 @@ namespace VoxelEngine.Simulation.Tower;
 /// skeletons through the <see cref="SkeletonManager"/>, never more living than
 /// <see cref="MobConfig.SkeletonKingMaxMinions"/>. From phase 2 a king is warded while one of them lives
 /// (<see cref="SkeletonKing.Warded"/>); its bone eruptions bill every target near a point as it bursts, once per
-/// eruption, and its bone rains drop a bone straight down on each marked spot (plans/PROGRESSION.md PR-9). The slam's
+/// eruption, and its bone rains drop a bone straight down on each marked spot (PR-9). The slam's
 /// shockwave spares a target in the air at the impact. A king never spawns on its own: only through
 /// <see cref="Spawn(Vector3, SkeletonKingHome, bool)"/> (the altar's ritual, a scenario, a save restore, a client's
 /// mirror), judged by the global <see cref="MobCaps"/>, and at most one per tower. A king fades out past every

@@ -1,5 +1,5 @@
 {
-  // Sandworm encircle (plans/COMBAT.md CB-13): run from OpenGLTest/ with VOXEL_TIME=147
+  // Sandworm encircle (CB-13): run from OpenGLTest/ with VOXEL_TIME=147
   // VOXEL_SCRIPT=visual-examples/sandworm-ring.json. Shots land in visual/sandworm-ring/. Over the deep desert of
   // sandworm.json at (256, 0), ground 9, a flying (so immune, but still hunted) player hovers 13 blocks up, filmed from the
   // shoulder looking steeply down; the worm spawns burrowed 10 blocks east and is hurt into its second phase, so once its thump is over it circles

@@ -435,7 +435,7 @@ internal sealed class AmbientEffects
         Heave.Update(deltaTime);
     }
 
-    // The king's other shows (plans/PROGRESSION.md PR-9): a winding-up attack's ground (SkeletonKing.Telegraph) shivers
+    // The king's other shows (PR-9): a winding-up attack's ground (SkeletonKing.Telegraph) shivers
     // until the blow lands, under its ground marks (KingGroundMarks, drawn by the world renderer); an eruption's burst
     // throws the ground there up (GroundHeave.Spike), bone-white chips and a small jolt; a warded king glows with
     // bone-white chips. Cosmetic, the king's own hazard lists on the authoritative world and on a mirror.

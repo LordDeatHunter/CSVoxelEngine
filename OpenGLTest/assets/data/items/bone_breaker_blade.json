@@ -1,5 +1,5 @@
 {
-  // Bone-Breaker Blade: the Skeleton King's bone-shrapnel blade (plans/BATTLE_TOWER.md BT-7, plans/PROGRESSION.md PR-8).
+  // Bone-Breaker Blade: the Skeleton King's bone-shrapnel blade (BT-7, PR-8).
   // Dagger-like: it slices (faster than a sword, less per hit) with its damage set so its damage per second matches
   // the iron sword's (WeaponPace). Every landed hit sprays bone fragments that wound nearby enemies, and those that come
   // down stay stuck in the ground as spikes that hurt mobs walking through (BoneSpikes); the bone charm sharpens the

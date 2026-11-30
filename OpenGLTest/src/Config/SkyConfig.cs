@@ -315,7 +315,7 @@ public const float DayLengthSeconds = 2400f;
     public const float CloudLayerThickness = 4f;
 
     /// <summary>Base height of the second, thick cloud sea that lies under the sky islands
-    /// (visual only, plans/LAYERS.md): above the solid cloud slab
+    /// (visual only): above the solid cloud slab
     /// (<see cref="WorldGenerationConfig.CloudSlabTopY"/>) and below
     /// <see cref="WorldGenerationConfig.SkyIslandBottomY"/>.</summary>
     public const float SkyCloudSeaHeight = 290f;

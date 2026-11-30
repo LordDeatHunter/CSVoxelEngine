@@ -9,7 +9,7 @@ using VoxelEngine.WorldGen.Features.Underground;
 namespace VoxelEngine.WorldGen.Hell;
 
 /// <summary>
-/// Hell (plans/LAYERS.md): every cell at or below <see cref="WorldGenerationConfig.HellTopY"/> belongs
+/// Hell: every cell at or below <see cref="WorldGenerationConfig.HellTopY"/> belongs
 /// to this generator alone. Hell is a stack of layers (<see cref="HellLayers"/>), each taller than the one
 /// above it, repeating downward forever (<see cref="LayerIndex"/> counts them from 0 under the barrier): the
 /// top <see cref="HellLayers.PocketHeight"/> rows of a layer are its cavern pocket, the bottom

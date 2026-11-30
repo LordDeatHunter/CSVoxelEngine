@@ -82,7 +82,7 @@ follow real players" under "Multiple players and chat"); the `Update(..., Camera
 the camera as a one-target list.
 
 **The regional danger ladder** (`Entities/RegionDanger.cs`, `ChampionTrait`, `MobConfig.Region*`/`Champion*`,
-plans/PROGRESSION.md PR-12) makes the surface's goblins, slimes and wild animals tougher where a player goes later. A
+PR-12) makes the surface's goblins, slimes and wild animals tougher where a player goes later. A
 natural spawn (`WildlifeManager.Place`, the goblins' surface and cave packs, the slimes' ring spawn) calls
 `Mob.ApplyRegionDanger`, which takes `RegionDanger.TierAt` of its body: a pure tier 0..3, the highest of the distance
 from the origin (0 inside `RegionStarterRadiusBlocks`, 1, 2 past `RegionMidRadiusBlocks`, 3 past
@@ -91,7 +91,7 @@ from the origin (0 inside `RegionStarterRadiusBlocks`, 1, 2 past `RegionMidRadiu
 caves keep one scale). The tier scales `Mob.MaxHealth` and every blow the managers bill (`Mob.DangerDamage`) by
 `RegionDanger.Multiplier`. Cave, hell, sky, tower and boss mobs keep their own scaling.
 
-**Champions** (plans/COMBAT.md CB-6; they replace the elites). Any hostile but a boss may spawn a champion: a surface
+**Champions** (CB-6; they replace the elites). Any hostile but a boss may spawn a champion: a surface
 spawn in `ApplyRegionDanger` at `RegionDanger.ChampionChance(tier)` (`ChampionChanceBase` plus `ChampionChancePerTier`
 a tier), a natural cave, hell, sky or tower spawn (the cave and hell `SpawnOnFloor`, the sky `SpawnOnIsland`, a skeleton
 pile's `TrySpawn`) through `Mob.RollChampion` at `ChampionRealmChance`; a forced or scenario spawn never rolls
@@ -108,7 +108,7 @@ champions also roll one `ChampionTrait`, shown as a tint when no effect tints it
 burn and slow (`RegionDanger.OnHit`). The tier, the champion flag and the trait are saved (`MobData.Danger`) and sent
 as one packed byte (`NetEntity.Danger`, `RegionDanger.Pack`: tier bits 0-1, trait 2-4, champion 5; an old elite's byte,
 a trait with no flag, reads as a champion), set before the health on a restore or a mirror (`RegionDangerTests`;
-`visual-examples/champions.json`, the scenario `champion` op). A champion's **loot** (plans/COMBAT.md CB-10,
+`visual-examples/champions.json`, the scenario `champion` op). A champion's **loot** (CB-10,
 `MobLoot.ChampionExtra`, called by the realm, goblin and slime managers' drop after the kind's own roll): its table rolled
 once more, then `ChampionLootTiers` (`data/loot/champion/tiers.json`, a folder the table loader skips, checked at load
 after the quests): `chance` of one roll from the table of the highest age tier its killer reached (the strike that killed
@@ -355,7 +355,7 @@ The anchor is not saved and the camp keeps no record: after a reload, or once th
 campfire. The `goblincamp` scenario op pitches one at once (`MobDirector.PitchGoblinCamp`); `GoblinCampTests`;
 `visual-examples/goblin-camp.json` (`VOXEL_TIME=1494`).
 
-**Goblin chieftain** (plans/COMBAT.md CB-12; `assets/data/entities/goblin_chieftain.json`, `Goblin.IsChieftain`): a
+**Goblin chieftain** (CB-12; `assets/data/entities/goblin_chieftain.json`, `Goblin.IsChieftain`): a
 miniboss that is the same `Goblin` from its own entity file on the goblin model (with its `guard` and `guard_break`
 clips, `tools/generate-goblin-clips.py`): grown by its `scale`, about four goblins' pool, harder blows by its `damage`, an
 obsidian dagger (`held`) and a wooden shield (`offhand`), its own loot table, no stones or torches, and it never flees.
@@ -442,7 +442,7 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   owns one leg pair as children, `LegR<n>` and `LegL<n>` with a `...Lower`, shaped like a crawler leg (along X,
   the knee straight out from the hip) for `LegIk`; a clip-driven centipede plays `walk`, a traveling wave whose
   pairs step 0.14 of a cycle apart. Clips: `idle`, `walk`, `bite` with `impact`, `hurt` and `death`.
-- **The jungle at the tower's level (plans/PROGRESSION.md PR-11).** The centipede (hp 160, bite 16) and the corpse bloom
+- **The jungle at the tower's level (PR-11).** The centipede (hp 160, bite 16) and the corpse bloom
   (hp 90, burst 6, a 12 s cloud) are retuned, and two predators join the jungle's spawn table (`WildlifeSpawnRules`):
   - **Jungle Stalker** (`JungleStalker`, `jungle_stalker.json`, hp 120, `WildlifeConfig.Stalker*`): a big cat that hunts
     whoever comes within its notice range. It creeps up with no health bar (`ShowsHealthbar` waits for `IsRevealed`:

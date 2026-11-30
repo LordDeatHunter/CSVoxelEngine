@@ -3,7 +3,7 @@ using System;
 namespace VoxelEngine.WorldGen.Hell;
 
 /// <summary>
-/// Where hell's layers lie (plans/LAYERS.md): layer 0 starts at <see cref="WorldGenerationConfig.HellTopY"/>
+/// Where hell's layers lie: layer 0 starts at <see cref="WorldGenerationConfig.HellTopY"/>
 /// and each layer down is <see cref="WorldGenerationConfig.HellLayerHeightPerLayer"/> taller than the one
 /// above it, from <see cref="WorldGenerationConfig.HellLayerTopHeightBlocks"/> up to
 /// <see cref="WorldGenerationConfig.HellLayerMaxHeightBlocks"/>, forever. Every layer is a cavern pocket over

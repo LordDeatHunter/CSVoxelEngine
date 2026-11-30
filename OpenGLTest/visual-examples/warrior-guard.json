@@ -1,5 +1,5 @@
 {
-  // The skeleton warrior's shield guard (plans/COMBAT.md CB-7): run with VOXEL_SCRIPT=visual-examples/warrior-guard.json,
+  // The skeleton warrior's shield guard (CB-7): run with VOXEL_SCRIPT=visual-examples/warrior-guard.json,
   // VOXEL_TIME=147. A warrior spawned three blocks in front of the hovering camera, which faces it, raises its shield
   // after its reaction delay (the shots are a beat apart, so one of them catches the guard up, the other may catch it
   // lowered or swinging).

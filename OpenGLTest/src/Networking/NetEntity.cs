@@ -99,7 +99,7 @@ public enum NetEntityKind : byte
     // An airborne projectile: a mob's missile or a player's throw
     Projectile = 76,
 
-    // A goblin camp's leader (plans/COMBAT.md CB-12)
+    // A goblin camp's leader (CB-12)
     GoblinChieftain = 77,
 
     // One body segment of a sandworm, sharing its worm's id

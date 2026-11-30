@@ -22,7 +22,7 @@ namespace VoxelEngine.Tests.Simulation.Tower;
 /// printing the frames it takes and the main-thread cost of each frame's step (mean, p90, max) next to the cells it changed.
 ///
 /// Nothing here asserts a TIMING (a shared dev machine with no CI would make that a flake generator); the numbers are read by
-/// a human and recorded in plans/BATTLE_TOWER.md. The only assertions are anti-vacuity: the collapse finishes and changes
+/// a human and recorded in plans/PERF.md (F14). The only assertions are anti-vacuity: the collapse finishes and changes
 /// cells. The remeshing the writes queue is not in the step's cost; it is bounded by the mesh scheduler's per-frame budgets.
 /// A synthetic site keeps it off the world seed; the writer lowers far-LOD column caps, hence the collection.
 /// </summary>

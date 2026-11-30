@@ -9,7 +9,7 @@ namespace VoxelEngine.Tests.Support;
 /// How many mined ore chunks an item costs, by ore, walked back through the shipped recipes: crafting, the anvil, the
 /// quench, the smeltery's carburizer, the bloomery, casting (molten metal by the ml, an alloy by its parts) and the
 /// quern, with the steps the chain takes. A raw ore is any quern input; anything that comes from no ore (wood, leather,
-/// coke) costs nothing. A test fixture for the pacing relations (plans/PROGRESSION.md PR-13).
+/// coke) costs nothing. A test fixture for the pacing relations (PR-13).
 /// </summary>
 public sealed class RawOreCost
 {

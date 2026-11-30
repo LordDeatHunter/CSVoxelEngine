@@ -236,7 +236,7 @@ room), up to `EyeAdaptMaxExposure` in total darkness. An unknown cell reads as o
 `EyeAdaptationTests`; `visual-examples/eye-adaptation.json` (`VOXEL_TIME` 147) films a dark tunnel on
 arrival and adapted, then the over-bright step back outside settling within a couple of seconds.
 
-**Realm layer fog.** The eye's height colors the sky around it (plans/LAYERS.md): below the barrier
+**Realm layer fog.** The eye's height colors the sky around it: below the barrier
 band, in hell, `FrameLighting.SetLighting` eases `_hellT` (`LayerClimate.HellTarget`: exactly 0 at and
 above hell's top, ramped to 1 over `SkyConfig.HellFogRampBlocks` below it; `LayerClimate.Ease` at
 `LayerFogEaseRate`) and above the solid cloud slab `_altitudeT` (`AltitudeTarget`, full at the sky

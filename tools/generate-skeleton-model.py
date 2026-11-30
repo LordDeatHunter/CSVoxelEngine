@@ -1,7 +1,7 @@
 """Deterministic generator of the skeletons' models and skins and the bone sprite (placeholder art).
 
 Writes, under OpenGLTest/assets:
-  models/entity/skeleton.bbmodel + skeleton.png   the battle tower's archer (plans/BATTLE_TOWER.md BT-3): lanky and
+  models/entity/skeleton.bbmodel + skeleton.png   the battle tower's archer (BT-3): lanky and
                                                   tall, a bow under the left arm
   models/entity/skeleton_warrior.bbmodel + .png   its melee kin: the same bones a little shorter and bulkier and empty
                                                   handed (its copper dagger is the real item, drawn at ArmR from the
@@ -25,7 +25,7 @@ Both share every clip: idle, walk, "melee" (an overhand rake of the right arm) c
 (the bow raised, the string drawn back to the cheek, a snap at the shot) carrying "release"
 (Skeleton.ValidateContent), "guard" (the warrior's shield swung across the chest and held) and "guard_break" (the guard
 smashed open), plus the shared hurt, death and spawn. The warrior also carries a wooden, iron-rimmed shield strapped to
-the front of its left forearm (cubes under ArmL, plans/COMBAT.md CB-7). The event times pace the attacks.
+the front of its left forearm (cubes under ArmL, CB-7). The event times pace the attacks.
 
 Sign convention (BbmodelLoader.ReadAnimations): a rotation (x, y, z) in degrees maps to engine Euler
 (-x, -y, z). For limbs a NEGATIVE x raises a hanging limb forward; for the torso and head a positive x leans
@@ -168,7 +168,7 @@ def bow(arm_x, hand):
 def shield(arm_x, arm_w, hand):
     """The warrior's shield under ArmL: a wooden board with an iron rim and boss strapped to the front of the forearm,
     facing forward. Hanging it rides down the arm's front; the guard clip swings the arm in across the chest, a roll
-    about the body's front axis, which keeps the board facing forward over the ribcage (plans/COMBAT.md CB-7)."""
+    about the body's front axis, which keeps the board facing forward over the ribcage (CB-7)."""
     x0, x1 = -arm_x - 4, -arm_x + 4
     z0, z1 = -arm_w - 1.5, -arm_w - 0.5
     y0, y1 = hand + 1, hand + 11
@@ -241,7 +241,7 @@ def skeleton_clips():
     shoot.rot("LegL", [(0, v()), (0.25, v(8)), (0.65, v(6)), (0.9, v())])
     shoot.event(0.6, "release")
     guard = Clip("guard", 2.0, "once", 5)
-    # The guard (plans/COMBAT.md CB-7): the shield arm swung in across the chest, the board facing forward over the
+    # The guard (CB-7): the shield arm swung in across the chest, the board facing forward over the
     # ribcage, the body set back a little behind it and the skull ducked; up within 0.15 s and held for the rest of the
     # clip, which outlasts the longest guard (the mob cuts it when it lowers the guard).
     guard.rot("Torso", [(0, v()), (0.15, v(-6, 10, 0)), (2.0, v(-6, 10, 0))])

@@ -10,7 +10,7 @@ using Xunit;
 namespace VoxelEngine.Tests.Entities;
 
 /// <summary>
-/// The regional danger ladder (plans/PROGRESSION.md PR-12): the tier is a pure function of where a mob spawns, never
+/// The regional danger ladder (PR-12): the tier is a pure function of where a mob spawns, never
 /// falls with distance from the origin or with depth, is the highest of its parts, and only tiers 2 and up roll elites;
 /// a tier scales a mob's pool and blows, an armored elite turns part of a blow aside and a swift one moves faster, and
 /// the tier and trait survive the wire.

@@ -1,7 +1,7 @@
 namespace VoxelEngine.Entities;
 
 /// <summary>The extra a champion mob may roll on top of its bigger body, health and damage (<see cref="RegionDanger"/>,
-/// plans/COMBAT.md CB-6); <see cref="None"/> for an ordinary mob or a champion that rolled none.</summary>
+/// CB-6); <see cref="None"/> for an ordinary mob or a champion that rolled none.</summary>
 public enum ChampionTrait : byte
 {
     None = 0,

@@ -5,7 +5,7 @@ using VoxelEngine.Content;
 namespace VoxelEngine.WorldGen.Features.Underground;
 
 /// <summary>
-/// The barrier band between the overworld and hell (plans/LAYERS.md): a layer of the barrier block,
+/// The barrier band between the overworld and hell: a layer of the barrier block,
 /// which only the iron pickaxe mines, over world y <see cref="WorldGenerationConfig.BarrierBottomY"/>..
 /// <see cref="WorldGenerationConfig.BarrierTopY"/>. Its core
 /// (<see cref="WorldGenerationConfig.BarrierFullBottomY"/>..<see cref="WorldGenerationConfig.BarrierFullTopY"/>)

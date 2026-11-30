@@ -3,7 +3,7 @@ using VoxelEngine.WorldGen.Caves;
 namespace VoxelEngine.WorldGen.Features.Underground;
 
 /// <summary>
-/// The progression rework's deposits (plans/PROGRESSION.md), each a <see cref="BandedOre"/> in a world-Y band of its
+/// The progression rework's deposits, each a <see cref="BandedOre"/> in a world-Y band of its
 /// own: fireclay, the refractory clay a kiln fires into fire bricks, under the surface, and the lead, silver and gold
 /// ores, each a little deeper and rarer than the one before (iron, <see cref="HematiteGenerator"/>, sits between lead
 /// and silver). Stamped together after tin

@@ -1,5 +1,5 @@
 {
-  // Two-handed items (plans/COMBAT.md CB-3): run with VOXEL_SCRIPT=visual-examples/two-handed.json, VOXEL_TIME=147.
+  // Two-handed items (CB-3): run with VOXEL_SCRIPT=visual-examples/two-handed.json, VOXEL_TIME=147.
   // A torch in the offhand lights it; selecting the two-handed cinder sword dims the offhand slot, lays the sword's
   // shadow over it and puts the torch out; a one-handed copper sword gives the offhand back.
   "steps": [

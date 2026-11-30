@@ -7,7 +7,7 @@ using Xunit;
 namespace VoxelEngine.Tests.Entities.Sandworms;
 
 /// <summary>
-/// The rest of the worm's moves (plans/COMBAT.md CB-13): a target by the body as a dash ends draws a telegraphed tail
+/// The rest of the worm's moves (CB-13): a target by the body as a dash ends draws a telegraphed tail
 /// slam that lands once on where it stood, and an enraged worm circles its target and closes a ring of eruptions on it
 /// that always leaves the same gap open.
 /// </summary>

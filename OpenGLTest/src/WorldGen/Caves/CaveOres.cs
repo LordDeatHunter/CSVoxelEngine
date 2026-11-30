@@ -7,7 +7,7 @@ using VoxelEngine.WorldGen.Features.Underground;
 namespace VoxelEngine.WorldGen.Caves;
 
 /// <summary>
-/// The cave biome exclusive ores (plans/CAVE_BIOMES.md CB-2): amethyst in crystal caves, jade in fungal caves
+/// The cave biome exclusive ores (CB-2): amethyst in crystal caves, jade in fungal caves
 /// and cinnabar in the magma-touched deep, each a vein field of its own 3D noise (seed offsets 183, 184, 185) on
 /// the shared <see cref="OreNoiseLattice"/>, like the Y-band ores. A vein cell becomes ore only where it is plain
 /// stone, its <see cref="CaveBiomeMap"/> cell is the ore's biome and it lies at or below the ore's highest y, so

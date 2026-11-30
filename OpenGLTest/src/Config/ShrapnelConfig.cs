@@ -41,7 +41,7 @@ public static class ShrapnelConfig
     public const float MinElevationRadians = -0.1f;
     public const float MaxElevationRadians = 0.55f;
 
-    // --- Bone spikes: a fragment that comes down stays stuck in the ground (BoneSpikes, plans/PROGRESSION.md PR-8) ---
+    // --- Bone spikes: a fragment that comes down stays stuck in the ground (BoneSpikes, PR-8) ---
     /// <summary>Damage a spike deals a mob passing through it, once per <see cref="SpikeHitCooldownSeconds"/> a mob.</summary>
     public const int SpikeDamage = 2;
 

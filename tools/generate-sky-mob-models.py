@@ -1,7 +1,7 @@
 """Deterministic generator of the sky mobs' models, skins and the cloud shard sprite (placeholder art).
 
 Writes, under OpenGLTest/assets:
-  models/entity/galeraptor.bbmodel + galeraptor.png    the diving flyer (plans/LAYERS.md L-15)
+  models/entity/galeraptor.bbmodel + galeraptor.png    the diving flyer (L-15)
   models/entity/cloudgolem.bbmodel + cloudgolem.png    the slamming ground bruiser
   textures/items/cloud_shard.png                       the shard both drop
 

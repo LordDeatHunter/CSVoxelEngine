@@ -10,7 +10,7 @@ using Xunit;
 namespace VoxelEngine.Tests.WorldGen.Sky;
 
 /// <summary>
-/// The sky islands and the cloud sea (plans/LAYERS.md L-12): blocks only inside their bands, islands
+/// The sky islands and the cloud sea (L-12): blocks only inside their bands, islands
 /// everywhere and denser inside zones, so a flying player always has several in view, big zones rarer
 /// than small ones, islands that keep their gap or hang clear over one another, an island list that never
 /// overflows its shared buffer, a domed top over a tapering underside, several shapes among the larger

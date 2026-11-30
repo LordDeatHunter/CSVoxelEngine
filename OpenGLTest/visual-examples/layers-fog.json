@@ -1,5 +1,5 @@
 {
-  // Realm layer fog and sky check (LayerClimate, plans/LAYERS.md L-4): run from OpenGLTest/ with
+  // Realm layer fog and sky check (LayerClimate, L-4): run from OpenGLTest/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/layers-fog.json
   // Shots land in visual/layers-fog/. Flight holds every pose (noclip, no fall damage).
   //   surface        the origin at noon: the plain flat sky, the reference

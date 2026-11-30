@@ -8,7 +8,7 @@ Ambiently, `SkeletonRattle` (`src/Entities/TowerMobs/`, ticked by `World`, its t
 12-35 s (`AudioConfig`) from the nearest live skeleton within 24 blocks of the camera, positionally. A landed hit plays a `skeleton_hit` clip and a killing one a `skeleton_death` clip, via
 `Mob.HitSoundGroup`/`DeathSoundGroup` (null for silence on other mobs) read by `MobStrikes.ShowLandedHit`.
 
-The battle tower's undead (plans/BATTLE_TOWER.md `BT-3`): one `Skeleton` class (`src/Entities/TowerMobs/`), a
+The battle tower's undead (`BT-3`): one `Skeleton` class (`src/Entities/TowerMobs/`), a
 `RealmMob` like the hell and sky mobs but with no realm base, run by `SkeletonManager` (`src/Simulation/Tower/`) on the
 shared `RealmMobManager<TMob>` frame, joined to the world's `MobCaps`, in two kinds: the **archer** (`skeleton.json`,
 "Skeleton Archer", hp 40) and the **warrior** (`skeleton_warrior.json`, "Skeleton Warrior", hp 56), its `Role`
@@ -22,7 +22,7 @@ the sides; see "Entities"), so it swings with the arm through every clip and cas
 (head and arms under the torso, checked by `Skeleton.ValidateContent` over `EntityContract.RequireHumanoid`) with the same
 clips: idle, walk, `melee` (an `impact` event), `shoot` (a `release` event), `guard` and `guard_break` (both required by
 `ValidateContent`) and the common hurt, death and spawn. Both share `MobConfig.SkeletonHeight` as their body box.
-- **The warrior's shield** (plans/COMBAT.md CB-7): a wooden, iron-rimmed board strapped to the front of its left forearm
+- **The warrior's shield** (CB-7): a wooden, iron-rimmed board strapped to the front of its left forearm
   (cubes under `ArmL`, `shield` in the generator). Its guard is its entity file's `"guard": "shield"`: a `MobGuard`
   (`Entities/Guarding/`, GL-free) on `MobConfig.SkeletonGuard`, which `RiggedMob` builds for any kind whose file names one
   and a realm mob runs every frame in `RealmMob.React` (the hook that runs even while an action clip plays; see "Mob guards" in
@@ -107,12 +107,36 @@ clips: idle, walk, `melee` (an `impact` event), `shoot` (a `release` event), `gu
 ### Battle tower
 
 The battle tower's generator (`WorldGen/Structures/Tower*`) and its skeleton are above ("Structure templates and ruins",
-"Skeleton"). The battle tower is done (`BT-1`..`BT-10`); plans/BATTLE_TOWER.md keeps the decisions, the per-phase
-reference and the measured costs ("Costs (BT-9)": the sky-cover mesh build, the tower worldgen and the collapse's
-per-frame step, with their ceilings). This section is the **floor locks** (`BT-4`), the **chests** (`BT-5`), the **roof
-altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collapse** (`BT-8`) and the **dark interiors**
-(`BT-10`). The tower's last protocol was 27 (the altar byte and the king; the collapse needs no wire change); 28
-(the cave biome byte, CB-3) and 29 (the cave mobs, CB-4) came after it.
+"Skeleton"). The battle tower is done (`BT-1`..`BT-10`); its measured costs (the sky-cover mesh build, the tower
+worldgen, the collapse's per-frame step) are in plans/PERF.md (Reference, "Battle tower", and `F14`). This section is the
+**generator** (`BT-2`), the **floor locks** (`BT-4`), the **chests** (`BT-5`), the **roof altar with the Skeleton King**
+(`BT-6`) and its **loot** (`BT-7`), the **collapse** (`BT-8`) and the **dark interiors** (`BT-10`). The tower's last
+protocol was 27 (the altar byte and the king; the collapse needs no wire change); 28 (the cave biome byte) and 29 (the
+cave mobs) came after it.
+- **Decisions**: hybrid generation, since templates cap at 17x17x24 and the shell is far bigger, so the shell stays a pure
+  function and a point query equals the stamp across chunk seams; unbreakable by data flag (`unbreakable`, never a check on
+  a block name), so no player digs around the locks or the fight; the conquered state is the saved ruin itself (saved
+  chunks win over regeneration); floors locked until cleared, by a door that opens on manager state; a palette swap per
+  biome only (the same skeletons, boss and layout everywhere; a tower brick tile is `stone_bricks.png` with its five colors
+  swapped one-to-one, so a new variant is one palette and one block JSON); server-authoritative, saved and networked from
+  the start.
+- **Generator (BT-2)** (`WorldGen/Structures/`: `TowerPlacement`, `TowerSite`, `TowerShell`, `TowerGenerator`,
+  `TowerPalette`, `TowerRing`; templates `structures/tower_floor_{hall,library,barracks}.json` and `tower_altar.json`;
+  tuning in `WorldGenerationConfig`'s "Battle tower" block). One candidate per 1536-block cell, rolled by
+  `SplitMix64.Hash(cell, Seed ^ 0x5E7F)` (no noise, so nothing re-lays): the chance, a jittered center whose footprint stays
+  in its cell, radius, floor count, turn, the altar template and a floor template and turn per floor. The site verdict is a
+  `GenerationalCache` site (`TowerSiteCache*`, cleared by `WorldSeed.Apply`): outside the spawn clear, center not Ocean and
+  dry, top under the cloud slab, and a sparse grid over the disc plus a ring all dry and within `TowerMaxStep` of the center
+  ground. The shell (`TowerShell`, rings by integer `d2 <= r*r + r`) is the apron with its entrance walkway, the outer wall
+  with its parapet and ground entrance, a stair corridor (solid brick but for a helical tube of half-steps alternating
+  `cobblestone_slab` and brick, `StepY(t) = GroundY + 1 + t/2`, a landing level with each floor), the inner wall with one
+  doorway per floor, the rooms with a slab every `TowerFloorHeight` and the roof; a foundation fills the disc under the
+  ground slab and every disc cell up to `TopY` is written. Consumers read `TowerSite` (`FloorY(k)`, `RoofY`, `Tier(k)`,
+  `DoorCells(k)`, `AltarCell`, the block and chunk ranges), `TowerPlacement.TryGetSite`/`TryFindAt` and
+  `TowerGenerator.CellAt`, a cached site at load, never per frame and never on a client. Tests: `TowerShellTests`,
+  `TowerPlacementTests`, the `Towers` row of `StampGateTests`, the tower cases of `StructureTests`. Known gaps: far-LOD
+  canopy bumps over the footprint; tree crowns cut at the disc edge leave floating leaves and orphan wood until a nearby
+  edit schedules decay; the stair's slab half-steps are breakable (a mined one leaves a pit over brick, never a bypass).
 - **Dark interiors (BT-10)**: the floors get no sun. The three palette bricks carry `coversSky`, so a mesh build over a
   tower chunk starts every sun seed above the slab over it ("Sky cover (BT-10)" under "Chunk meshing"); a floor is lit only
   by its template lanterns (`TowerPalette.LanternBlock`, the ordinary `lantern`, which the world stocks with a fragile
@@ -309,7 +333,7 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
   home: past its leash it walks back (`SkeletonKing.HomeMove`), and knocked far past it or below the roof it is put back on
   the altar (`EnforceLeash`); with no target for `SkeletonKingResetSeconds` it heals to full and its brain resets. Tuning:
   the "Skeleton King" block of `MobConfig` (first guesses).
-- **Mechanics over stats (plans/PROGRESSION.md PR-9)**, tuned so a bronze set is a tight fight: the slam's shockwave
+- **Mechanics over stats (PR-9)**, tuned so a bronze set is a tight fight: the slam's shockwave
   spares a target in the air at the impact (`IMobTarget.IsGrounded`: the camera's own, a server player's last accepted
   state's), so a jump dodges it. From phase 2 the king is **warded** while any skeleton it summoned lives
   (`SkeletonKing.Warded`, set by the manager each frame; `ScaleDamage` takes `SkeletonKingWardDamageShare` of a blow, at
@@ -330,7 +354,7 @@ altar with the Skeleton King** (`BT-6`) and its **loot** (`BT-7`), the **collaps
   phase byte (`SkeletonKing.NetWardBit`, protocol 101: `PackNet`/`MirrorNet`), so a client's mirror sheds its ward chips too. `SkeletonKingMechanicsTests`; `visual-examples/skeleton-king-phases.json` (`VOXEL_TIME=147`) films the ward, an
   eruption and a rain, and `visual-examples/skeleton-king-telegraphs.json` (`VOXEL_TIME=147`) films the fight from over
   the roof through all three phases (the wind-ups, their marked ground and the one-, two- and three-line rises).
-- **The rework (plans/COMBAT.md CB-8)**: the fight is meant to be read and dodged, not tanked.
+- **The rework (CB-8)**: the fight is meant to be read and dodged, not tanked.
   `SkeletonKingBrain.Choose` picks by weight (`SkeletonKing*Weight`) among the attacks `Eligible` allows (each off its
   own cooldown, `CooldownOf`), the attack picked last at `SkeletonKingRepeatWeightFactor` and never a third time in a
   row, so no move dominates. The **bludgeon** (the slam, a 1.55 s `slam` clip with its impact at 1.05 s, before the wind-up
@@ -513,7 +537,7 @@ the sand surface is simply not exposed.
 - **Tests.** `SandwormChainTests`, `SandwormBrainTests`, `SandwormPoseTests`, `SandwormMeleeTests`, `SandwormManagerTests`,
   `SummonItemTests`, the mirror in `NetworkEntitySyncTests`, the save round trip in `WorldLifecycleTests` and the loopback in
   `GameServerTests`.
-- **Past the tower (plans/PROGRESSION.md PR-10).** The body is plated: every segment but the head and the tail takes
+- **Past the tower (PR-10).** The body is plated: every segment but the head and the tail takes
   `BodyDamageShare` (0.15) of a blow and throws metal sparks (`Sandworm.LastDeflect`, `SandwormEffects`); the head and
   the tail take it whole. The **sand spit** (`SandwormPhase.Spit`, appended, protocol 80): from a dig at a target at
   least `SpitMinRange` off with its cooldown over (a whole cooldown into the hunt first), the head surfaces to
@@ -525,7 +549,7 @@ the sand surface is simply not exposed.
   target and breaches again, up to `EnragedChainBreaches` times in a row, the dash turns `EnrageTurnFactor` faster and the
   spit throws `SpitBlastsEnraged` blasts fanned `SpitSpreadDegrees` apart (`GoblinAim.ScatterVelocity`). Chomp 40.
   `SandwormMechanicsTests`.
-- **The rework (plans/COMBAT.md CB-9)**, so it can no longer be kited: its **fury** (`SandwormBrain.Aggression`, set by
+- **The rework (CB-9)**, so it can no longer be kited: its **fury** (`SandwormBrain.Aggression`, set by
   the manager each frame from the smoothstepped share of health lost) moves every speed, its dash turn and its spit and
   ridge cooldowns from calm toward furious (`Furious`: `DigSpeed..DigSpeedMax`, `AirSpeed..AirSpeedMax`,
   `DashSpeed..DashSpeedMax`, `DashTurn..DashTurnMaxDegreesPerSecond`), and even calm it is faster than a sprint, so a
@@ -539,7 +563,7 @@ the sand surface is simply not exposed.
   within `RidgeRadius` up for `RidgeDamage`, once per ridge (`SandwormManager.BillEruptions`). A client's mirror runs its own
   ridge from its head and heading when the phase arrives (`Sandworm.SandMarks`/`SandBursts`, every eruption's marks and
   bursts, feed `SandwormEffects`). `SandwormFuryTests`.
-- **Tail slam and encircle (plans/COMBAT.md CB-13)**, three phases appended after `Ridge` (protocol 112). The **tail slam**
+- **Tail slam and encircle (CB-13)**, three phases appended after `Ridge` (protocol 112). The **tail slam**
   (`SandwormPhase.TailSlam`): a dash that ends or a dive that goes under arms one check on the next dig step; a target within
   `TailSlamReachBlocks` of the tail segment (`SandwormSenses.Tail`, the chain's last) draws it: the worm holds still while the
   point where the target stood churns (`Telegraph` rising over `TailSlamWindupSeconds`), then the tail comes down there once
@@ -556,5 +580,6 @@ the sand surface is simply not exposed.
   at its windup and closes the same ring from that center and its heading (`Sandworm.ReplayRing`/`ReplayTailSlam`).
   `SandwormSlamAndRingTests`, the ring case in `GameServerTests`; `visual-examples/sandworm-ring.json` (`VOXEL_TIME=147`)
   films a circle and a ring from the shoulder.
-- Known gaps: the death is only a shrink and a sink; the worm hurts players only (no mobs, no blocks); the numbers are first
+- Known gaps: the death is only a shrink and a sink; the tail does not visibly rise for its slam (the slam point churns
+  and erupts, but the chain is not posed); the worm hurts players only (no mobs, no blocks); the numbers are first
   guesses from the scenario, not a play-tested balance; DevStudio shows the three parts stacked at the origin.

@@ -1,7 +1,7 @@
 """Deterministic generator of the battle tower lock tiles (placeholder art, listed in USER_TODO.md).
 
 Writes, under OpenGLTest/assets/textures/blocks:
-  tower_door.png      the iron gate sealing each floor's stairwell (plans/BATTLE_TOWER.md BT-4): a cutout
+  tower_door.png      the iron gate sealing each floor's stairwell (BT-4): a cutout
                       portcullis, a frame round three vertical and two horizontal bars, the gaps fully clear
   skeleton_pile.png   the bone heap a floor's skeletons rise from: opaque, cropped by the skeleton_pile model
   tower_altar_top.png the roof altar's top face (BT-6): a stone slab, a grooved rune ring with eight glowing runes and

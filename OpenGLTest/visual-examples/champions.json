@@ -1,5 +1,5 @@
 {
-  // Champions (plans/COMBAT.md CB-6): run with VOXEL_SCRIPT=visual-examples/champions.json, VOXEL_TIME=147.
+  // Champions (CB-6): run with VOXEL_SCRIPT=visual-examples/champions.json, VOXEL_TIME=147.
   // From the hovering camera at the world spawn: an ordinary goblin beside a champion one (bigger, "Champion" on its
   // label), then a searing champion skeleton warrior (orange tint) beside an ordinary one.
   "steps": [

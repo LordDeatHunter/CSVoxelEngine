@@ -18,7 +18,7 @@ internal interface IOreLatticeRule
 
     /// <summary>
     /// What the chunk-local cell (localX, localY, localZ) adds to the stamp's threshold (the cave biome
-    /// richness, plans/CAVE_BIOMES.md CB-2): negative lowers it, so the deposit is richer there; 0 keeps
+    /// richness, CB-2): negative lowers it, so the deposit is richer there; 0 keeps
     /// the plain field. Read only for host cells. No default implementation: a default interface member
     /// would box the struct rule on its constrained call.
     /// </summary>

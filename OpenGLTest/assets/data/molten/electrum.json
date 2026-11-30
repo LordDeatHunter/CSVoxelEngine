@@ -1,5 +1,5 @@
 {
-  // Molten electrum (plans/PROGRESSION.md PR-1): the lava tile, tinted.
+  // Molten electrum (PR-1): the lava tile, tinted.
   "name": "Molten Electrum",
   "texture": "lava_still",
   "color": [238, 220, 150]

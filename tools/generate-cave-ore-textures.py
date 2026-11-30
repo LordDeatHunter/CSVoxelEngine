@@ -1,6 +1,6 @@
 """Deterministic generator of the cave biome exclusive ore tiles (placeholder art, listed in USER_TODO.md).
 
-Writes, under OpenGLTest/assets/textures/blocks (plans/CAVE_BIOMES.md CB-2):
+Writes, under OpenGLTest/assets/textures/blocks (CB-2):
   amethyst_ore.png   the crystal caves' ore: violet mineral
   jade_ore.png       the fungal caves' ore: pale green mineral
   cinnabar_ore.png   the magma-touched deep's ore: red mineral

@@ -660,7 +660,7 @@ an open-forest clump (`FlowerGenerator`, the `PlantClumps` rule), spread inside 
 `MeadowFlowerSpacing` square patch at a spot off the patch's last row and column, so no two flowers touch
 (`FlowerGenerator.IsSpreadSpot`) (`MeadowTests`).
 
-**Cave biomes** (`WorldGen/Caves/`, plans/CAVE_BIOMES.md CB-1, tuning `CaveBiome*`/`CaveEcho*`/`CaveDeep*` in
+**Cave biomes** (`WorldGen/Caves/`, CB-1, tuning `CaveBiome*`/`CaveEcho*`/`CaveDeep*` in
 `WorldGenerationConfig`) dress the overworld's carved caves. `CaveBiome` is its own enum, never the surface `Biome`.
 Three 3D noises (seed offsets 179 echo drift, 180 deep drift, 181 selector) are sampled on a world-aligned stride-8
 lattice and blended with `OreNoiseLattice.Trilinear`, and the one rule `CaveBiomes.Classify` turns them, the cell's y,
@@ -687,7 +687,10 @@ stone volume to its base stone and takes the floor, ceiling and accent from in-c
 so a cave face on a chunk plane still wears the biome stone. A per-lattice-cell `CellRule` decides most cells from the
 corner ranges, exactly; only cells near a line pay their own blend, and a lattice cell wholly under every echo line is
 classified a row at a time (`FillSubBandCell`). The cumulative worldgen cost against the build before the cave biomes is in
-plans/CAVE_BIOMES.md (Reference, "Cumulative cost (CB-5)"). `CaveBiomeTests`, `CaveBiomeSpotTests` (prints a
+plans/PERF.md (Reference, "Cave biomes"). Known gaps: hard vertical edges in rock where the stored column biome flips
+(a chunk has no climate gradient per cell); the far LOD draws stone where the echo stone shows on a deep cliff; cave size and
+ore richness step hard at biome borders; the cave motes' particle colors are fixed per kind, not tinted per biome, and a
+client's atmosphere lags one `PlayerStatus` after crossing a biome line. `CaveBiomeTests`, `CaveBiomeSpotTests` (prints a
 spot per biome), `LayerBandTests.CaveBiomeBandsLieAboveTheBarrierInOrder`; `visual-examples/cave-biomes.json`
 (`VOXEL_TIME=147`), which also films each sub-biome's mob idle in its own atmosphere.
 
@@ -749,7 +752,9 @@ the cell and the seed read against the chunk's own cells (a neighbor outside the
   jitter) of the surface are dirt with mossy cobblestone accents, their floors grass (dirt under a pool) growing ferns, tall
   grass and now and then a glow fern, thick in lush pockets (`LushSpacing`). Faces only, like the jungle echo: the rock
   behind stays stone and ores are untouched. A side counts only where the open cell is itself underground, so a cliff or a
-  ravine wall open to the sky keeps its stone. It is no `CaveBiome` (no fog, mob or chest tier of its own).
+  ravine wall open to the sky keeps its stone. It is no `CaveBiome` (no fog, mob or chest tier of its own) on purpose: the
+  echo cover is plain by rule, the enum rides the wire and indexes the chest tiers, and `CellRule` decides lattice cells
+  exactly, so a shallow loam biome would have touched all four for a look that needs none of them.
 - **Ice** (`blocks/ice.json`): in regions of the FrozenEcho caves (`CaveDressing.InIceRegion`, `IceRegionSpacing`) the frost
   stone and permafrost that face the cave turn to ice, one cell deep (gathered before any is written, since ice does not
   occlude), and still water with air over it freezes over.

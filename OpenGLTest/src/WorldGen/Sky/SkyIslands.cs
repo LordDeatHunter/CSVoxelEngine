@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace VoxelEngine.WorldGen.Sky;
 
 /// <summary>
-/// Where the sky islands are (plans/LAYERS.md <c>L-12</c>): the island zones and the island sites. A zone is
+/// Where the sky islands are (<c>L-12</c>): the island zones and the island sites. A zone is
 /// one hashed candidate per <see cref="SkyIslandConfig.ZoneCellBlocks"/> cell (<see cref="TerrainSites"/>),
 /// its size skewed small so big zones are rare, kept <see cref="SkyIslandConfig.ZoneGapBlocks"/> clear of
 /// every lower-hash neighbor; its outline wobbles inward by a noise and its weight eases from 1 in the core to

@@ -42,7 +42,7 @@ public static class SandwormConfig
     public const float BurrowDepthBlocks = 5f;
 
     /// <summary>Horizontal speed of the burrowed head at full health: faster than a sprint, so running only buys time
-    /// while stamina lasts (plans/COMBAT.md CB-9).</summary>
+    /// while stamina lasts (CB-9).</summary>
     public const float DigSpeed = 12.5f;
 
     /// <summary>The burrowed head's speed at its most furious (no health left): the worm's speeds, turn, pauses and
@@ -204,7 +204,7 @@ public static class SandwormConfig
     /// <summary>The share of a blow's damage that lands when it hits the body or tail instead of the head.</summary>
     public const float BodyDamageShare = 0.15f;
 
-    // --- plans/PROGRESSION.md PR-10: the worm past the tower. First guesses. ---
+    // --- PR-10: the worm past the tower. First guesses. ---
     /// <summary>The sand spit: from a dig at a target at least SpitMinRange off, with its cooldown over, the head
     /// surfaces to SpitHeadHeight over the sand, waits SpitWindupSeconds, lobs SpitBlasts sand blasts SpitIntervalSeconds
     /// apart at SpitSpeed, and digs again. A blast deals SpitDamage and slows the target.</summary>
@@ -224,7 +224,7 @@ public static class SandwormConfig
     public const int SpitBlastsEnraged = 5;
     public const float SpitSpreadDegrees = 10f;
 
-    /// <summary>The sand ridge (plans/COMBAT.md CB-9): from a dig at a target RidgeMinRange..RidgeMaxRange off, once per
+    /// <summary>The sand ridge (CB-9): from a dig at a target RidgeMinRange..RidgeMaxRange off, once per
     /// dig at RidgeChance, the burrowed worm stops and drives a ridge of sand along the line to where the target is going
     /// (SandRidge): RidgeLengthBlocks long at RidgeSpeed, a point every RidgeStepBlocks erupting RidgeDelaySeconds after
     /// the front marks it; an eruption throws every target within RidgeRadius up for RidgeDamage. Its cooldown falls from
@@ -243,7 +243,7 @@ public static class SandwormConfig
     public const float RidgeCooldownSeconds = 10f;
     public const float RidgeCooldownMinSeconds = 6f;
 
-    /// <summary>The tail slam (plans/COMBAT.md CB-13): when a dash ends or a dive goes back under with a target within
+    /// <summary>The tail slam (CB-13): when a dash ends or a dive goes back under with a target within
     /// TailSlamReachBlocks of the tail segment, the worm holds still while its tail rises over where the target stood
     /// (the sand churns there) for TailSlamWindupSeconds, then brings it down: every target within TailSlamRadius (and
     /// TailSlamHeight over the sand) takes TailSlamDamage as a heavy blow, which only a raised shield turns, and is thrown
@@ -256,7 +256,7 @@ public static class SandwormConfig
     public const int TailSlamDamage = 30;
     public const float TailSlamKnockback = 9f;
 
-    /// <summary>The encircle (plans/COMBAT.md CB-13, enraged only): from a dig at a target RingMinRange..RingMaxRange
+    /// <summary>The encircle (CB-13, enraged only): from a dig at a target RingMinRange..RingMaxRange
     /// off and off its cooldown, the worm circles the target under the sand CircleRadiusBlocks out for CircleSeconds at
     /// CircleTurnsPerSecond, then stops facing where the ring leaves its gap: a ring of eruptions (SandRing) closes in
     /// on where the target stood, RingSteps rings from RingStartRadius down to RingEndRadius, one every RingStepSeconds,

@@ -1,5 +1,5 @@
 {
-  // Sky islands and the cloud sea (plans/LAYERS.md L-12): run from OpenGLTest/ with
+  // Sky islands and the cloud sea (L-12): run from OpenGLTest/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sky-islands.json
   // Shots land in visual/sky-islands/. With the default seed a meadow dome island of radius 29 at (-68, -166) with its top at 419
   // floats over the cloud sea, and one of radius 21 at (-405, -614) with its top at 436 (found with

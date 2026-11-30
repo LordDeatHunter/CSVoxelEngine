@@ -13,8 +13,8 @@ namespace VoxelEngine.WorldGen;
 /// any chunk can rebuild the exact worm set of every nearby cell and carve the part that crosses
 /// it. Worm paths are cached per cell (like the column cache) because a vertical stack of chunks
 /// and all their neighbors ask for the same cells. A node's radius is multiplied by the
-/// <see cref="CaveShape.WormRadiusFactor"/> of the cave biome at its center (plans/CAVE_BIOMES.md
-/// CB-2), a pure function of the position that draws nothing from the walk's random stream, so the
+/// <see cref="CaveShape.WormRadiusFactor"/> of the cave biome at its center
+/// (CB-2), a pure function of the position that draws nothing from the walk's random stream, so the
 /// walk and every node above the cave sub-band are unchanged.
 /// </summary>
 public static class WormCarver

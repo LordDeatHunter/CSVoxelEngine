@@ -9,7 +9,7 @@ using Xunit;
 namespace VoxelEngine.Tests.Entities.Goblins;
 
 /// <summary>
-/// The goblin chieftain (plans/COMBAT.md CB-12): a goblin from its own entity file that is bigger, tougher and
+/// The goblin chieftain (CB-12): a goblin from its own entity file that is bigger, tougher and
 /// harder-hitting than the goblins it leads, never flees, raises a guard against a player facing it in reach (a plain
 /// goblin has none), and leads a roaming pack only while no chieftain lives and its roam cooldown is out.
 /// </summary>

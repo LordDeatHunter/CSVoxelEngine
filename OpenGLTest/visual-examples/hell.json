@@ -1,5 +1,5 @@
 {
-  // Hell caverns check (plans/LAYERS.md L-6): run from OpenGLTest/ with
+  // Hell caverns check (L-6): run from OpenGLTest/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/hell.json
   // Shots land in visual/hell/. Under the barrier band hell repeats a 96-block layer downward
   // forever: an open cavern pocket over a 16-block hellrock slab. The default seed leaves open

@@ -1,5 +1,5 @@
 {
-  // Fang Dagger: the sandworm's other unique (plans/PROGRESSION.md PR-10), a fang set on a grip. A quick slice whose
+  // Fang Dagger: the sandworm's other unique (PR-10), a fang set on a grip. A quick slice whose
   // every hit leaves venom in the wound. Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
   "name": "Fang Dagger",
   "texture": "assets/textures/items/fang_dagger.png",

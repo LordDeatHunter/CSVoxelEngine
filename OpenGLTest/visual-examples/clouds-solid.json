@@ -1,5 +1,5 @@
 {
-  // Solid cloud patches (plans/LAYERS.md L-11): run from OpenGLTest/ with
+  // Solid cloud patches (L-11): run from OpenGLTest/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/clouds-solid.json
   // Shots land in visual/clouds-solid/. With the default seed a patch's core (the slab's full six
   // cells, 198..203) lies over (44, 0), with thinner rims around it and open sky between patches

@@ -4,7 +4,7 @@ using VoxelEngine.WorldGen.Features;
 namespace VoxelEngine.WorldGen.Sky;
 
 /// <summary>
-/// The solid cloud patches (plans/LAYERS.md <c>L-11</c>): patchy slabs of the translucent, soft
+/// The solid cloud patches (<c>L-11</c>): patchy slabs of the translucent, soft
 /// <c>cloud_block</c> in the sky band <see cref="WorldGenerationConfig.CloudSlabBottomY"/>..
 /// <see cref="WorldGenerationConfig.CloudSlabTopY"/>, above every peak
 /// (<see cref="WorldGenerationConfig.ReliefCeilingHeight"/>) and the drawn cloud layer. A

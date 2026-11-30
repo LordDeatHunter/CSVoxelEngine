@@ -5,7 +5,7 @@ using VoxelEngine.WorldGen.Trees;
 namespace VoxelEngine.WorldGen.Sky;
 
 /// <summary>
-/// Which <see cref="SkyBiome"/> the sky holds where (plans/LAYERS.md <c>L-13</c>), and what each biome
+/// Which <see cref="SkyBiome"/> the sky holds where (<c>L-13</c>), and what each biome
 /// builds its islands of. A coherent low-frequency 2D noise (seed offset 174, regions about a zone across)
 /// is cut at <see cref="SkyIslandConfig.SkyFrostMinValue"/>: meadow below, frost highland above. An island
 /// takes the biome at its center (<see cref="OfIsland"/>), so the whole island wears one palette and its

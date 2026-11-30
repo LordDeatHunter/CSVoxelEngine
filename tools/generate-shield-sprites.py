@@ -1,4 +1,4 @@
-"""Placeholder 32x32 shield sprites (plans/COMBAT.md CB-4, USER_TODO.md).
+"""Placeholder 32x32 shield sprites (CB-4, USER_TODO.md).
 
 A heater shield: a wooden face of vertical planks inside a rim, with a round boss in the middle. The wooden shield's rim
 and boss are dark wood; each metal shield trims the same face with its metal. A small fixed palette per shield (a 3-step

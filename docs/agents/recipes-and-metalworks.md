@@ -119,7 +119,19 @@ be a part of several alloys, but no alloy is a part of another and no two alloys
 200 lead, `sterling.json` 700 silver + 100 copper and `electrum.json` 400 gold + 400 silver; only the smeltery alloys,
 and it holds a full set of every alloy (`AlloyKilnTests.ASmelteryHoldsAFullSetOfEveryAlloyAndTakesNoCrucible`).
 
-**Lead, silver and gold** (plans/PROGRESSION.md PR-1, PR-2) are kiln-cast like copper and tin. Their ores lie in
+**Progression pacing** (the `PR-1`..`PR-13` rework). Targets: bronze gear in 1-2 h, the battle tower just after copper
+(comfortable in bronze, beatable in copper-tier or found gear), iron in 6-10 h, then steel as the last tier before
+magmasteel. Ground rules: metalworks, automation and factory materials are **never gated by a dungeon or boss** and use
+no magic or dungeon-only material; they come from world deposits in steps that follow the real process, and effort goes
+into longer steps and structures (the leatherworking steps, the bellows) rather than one hard gate. Danger rises by
+region (`RegionDanger`, see `entities.md`) instead of flattening the armor curve. `PacingTests` holds it as relations: it
+walks each kit's recipes back to ore chunks (`RawOreCost`, each chunk weighed by how many cells of its band hold one), so
+digging rises copper < bronze < silver < iron <= steel and each tier takes every step of the one it grows from, and in a
+stand-and-trade model bronze outlasts the Skeleton King's kill time and iron outlasts both bosses. Not measured: a
+scripted play-through of the hour targets themselves. Old saves are not migrated: the new deposits generate in Dynamic
+worlds only (see "Saves from before the progression rework" in `launch-and-saves.md`).
+
+**Lead, silver and gold** (`PR-1`, `PR-2`) are kiln-cast like copper and tin. Their ores lie in
 world-Y bands of stone (`LayeredOres`, `BandedOre`, Dynamic worlds only): `galena_ore` (lead, under `LeadMaxY`, copper
 pickaxe and up), `argentite_ore` (silver, under `SilverMaxY`, bronze pickaxe and up) and `gold_ore` (gold, under
 `GoldMaxY`, copper and up), each deeper and rarer than the metal below it on the ladder, iron's `HematiteMaxY` between
@@ -148,10 +160,10 @@ one `slag`) into the heads (`iron_pickaxe_head` 3, `iron_axe_head` 3,
 longer chain carry iron's cost (`PacingTests`), and one more armor point each), `iron_ring` (2) and `iron_striker` (1, crafted
 with a flint into the `flint_and_steel`, the firestarter's upgrade). The tools are still crafted
 from a forged head (`iron_pickaxe`, `iron_axe`, `iron_sword`, each head + branch + 2 vine). The `iron_pickaxe` (power 3, above bronze's 2.5; in the
-`pickaxe` tag) is the tool the hell barrier needs (plans/LAYERS.md), so hell is now reachable in survival
+`pickaxe` tag) is the tool the hell barrier needs, so hell is now reachable in survival
 (`MiningTests.IronOutranksBronzeAndMinesEverythingBronzeMines`).
 
-**Steel** (plans/PROGRESSION.md PR-6) sits between iron and vulcanite and is made from world materials only. The
+**Steel** (PR-6) sits between iron and vulcanite and is made from world materials only. The
 smeltery **carburizes** (its `kiln.carburize` object, `CarburizeProfile`: `{"input": "item/bloom", "carburizer":
 "item/coke", "result": "item/steel_bloom", "seconds", "cap", "tuyeres"}`, only on a smeltery): a bloom or coke in hand
 packs into it (`KilnManager.TryLoadCarburize`, up to `cap` of each), and while the furnace burns each bloom-and-coke
@@ -202,7 +214,7 @@ faster than vulcanite's). `MagmasteelTierTests` (one loot-only metal forges ever
 tools outclass iron's and vulcanite's). Every sprite is a placeholder from `tools/generate-magmasteel-sprites.py`
 (USER_TODO.md).
 
-**The cave ores** (`CaveOres`, plans/CAVE_BIOMES.md CB-2) are three ores found only in one cave sub-biome each, which drop
+**The cave ores** (`CaveOres`, CB-2) are three ores found only in one cave sub-biome each, which drop
 themselves: `amethyst_ore` in crystal caves and `jade_ore` in fungal caves (copper pickaxe and up) and `cinnabar_ore` in the
 magma-touched deep (iron pickaxe; `MiningTests.TheCaveOresGateByTheirDepth`). They have no use yet.
 
@@ -219,7 +231,7 @@ writes, bit for bit across chunk seams. Hell starts right below the band (see "H
 `BarrierTests`;
 `visual-examples/barrier.json` (`VOXEL_TIME=147`) frames a ramp cave and the core's faces.
 
-**Hell** (`WorldGen/Hell/HellGenerator.cs`, plans/LAYERS.md) is every cell at or below `HellTopY`, and
+**Hell** (`WorldGen/Hell/HellGenerator.cs`) is every cell at or below `HellTopY`, and
 it has no bottom. It is a stack of layers repeating downward forever, each `HellLayerHeightPerLayer` taller
 than the one above it, from `HellLayerTopHeightBlocks` to `HellLayerMaxHeightBlocks` (`WorldGen/Hell/HellLayers.cs`:
 `Top`, `Bottom`, `Height`, `PocketHeight`, `LayerIndex`, 0 right under the barrier, content-free so
@@ -316,7 +328,7 @@ anywhere drops what hangs below, through mining's recursive pop and, with this c
 `HellFloraTests`; `visual-examples/hell-flora.json` (`VOXEL_TIME=147`) frames the Fungal Grove and the
 Ashlands.
 
-**Fireclay, fire bricks and coke** (plans/PROGRESSION.md PR-3, PR-4) are the refractory and the hot fuel of the later
+**Fireclay, fire bricks and coke** (PR-3, PR-4) are the refractory and the hot fuel of the later
 works. `fireclay` (`LayeredOres.Fireclay`, a `BandedOre` in the `FireclayMinY..FireclayMaxY` band of stone, Dynamic
 worlds only, see "Worldgen") drops four `fireclay_ball`s; two press into two `fireclay_brick_raw`, which a kiln's **bake
 chamber** fires into a `fire_brick`. The alloy furnace's `alloy_bricks` are two fire bricks and the bloomery's
@@ -741,7 +753,7 @@ with no long timers: **skin -> scrape and salt -> tan -> cut**.
   `IronChainTests.EveryWorkRecipeIsReachableFromTheRawWorld` covers every station folder.
 
 **The alloy furnace** (`alloy_furnace` / `alloy_furnace_part`, `multiblock.size` 3) is the second
-kiln and the **smeltery** (plans/PROGRESSION.md PR-5): a 3x3x3 hollow shell of `alloy_bricks` (two fire bricks each,
+kiln and the **smeltery** (PR-5): a 3x3x3 hollow shell of `alloy_bricks` (two fire bricks each,
 `recipes/alloy_bricks.json`) pressed by the same bare-hand conversion, with
 `{"fuelCap": 8, "meltSpeed": 1.5, "canAlloy": true, "vesselMl": 3200, "fuels": "furnace_fuel"}`. It is the same
 `KilnManager` state, save and wire shape; only its profile and its model differ.

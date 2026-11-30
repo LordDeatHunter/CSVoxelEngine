@@ -388,11 +388,11 @@ public static class NetFraming
     /// would refuse the action and an older client could not read such a slot.
     /// 86: the <see cref="NetMessage.SpellFx"/> message, the spell visuals the server's simulation made near a
     /// player; an older client would not know the message and an older server would show other players no spell.
-    /// 87: the guard (plans/COMBAT.md CB-4): <see cref="NetPlayerFlags.Guarding"/>, which the server now acts on, and the
+    /// 87: the guard (CB-4): <see cref="NetPlayerFlags.Guarding"/>, which the server now acts on, and the
     /// blocked-blow count at the end of <see cref="NetMessage.PlayerStatus"/>; an older client's status would be short.
-    /// 88: the heavy blow (plans/COMBAT.md CB-5): <see cref="NetAttackKind.SwordHeavy"/> and
+    /// 88: the heavy blow (CB-5): <see cref="NetAttackKind.SwordHeavy"/> and
     /// <see cref="NetPlayerAction.SwordHeavy"/>; an older server would refuse the attack.
-    /// 89: champions and mob guards (plans/COMBAT.md CB-6, CB-7): the danger byte's new layout (tier, trait, champion
+    /// 89: champions and mob guards (CB-6, CB-7): the danger byte's new layout (tier, trait, champion
     /// flag) and a guard byte ending every <see cref="NetMessage.EntityList"/> entry (<see cref="NetEntity.Guard"/>); an
     /// older peer would misread every entry after the first.
     /// 90: the sandworm's ridge phase (<see cref="Entities.Sandworms.SandwormPhase.Ridge"/>) in its entry's phase field; an

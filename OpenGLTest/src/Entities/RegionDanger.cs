@@ -6,14 +6,14 @@ using VoxelEngine.WorldGen;
 namespace VoxelEngine.Entities;
 
 /// <summary>
-/// The regional danger ladder (plans/PROGRESSION.md PR-12), GL-free and pure: how dangerous the surface's goblins, slimes
+/// The regional danger ladder (PR-12), GL-free and pure: how dangerous the surface's goblins, slimes
 /// and wild animals are where they spawn, as a tier 0..3 from three things, the highest winning. Distance from the
 /// world's origin on the ground (the starter ring is 0, then 1, 2 past <see cref="MobConfig.RegionMidRadiusBlocks"/>, 3
 /// past <see cref="MobConfig.RegionFarRadiusBlocks"/>); the biome (the jungle is 2); and depth, read from the cave
 /// difficulty tier (<see cref="CaveDifficulty.TierAt"/>, so the caves' own scale is the one rule): any cave is at least
 /// 1, a deep one (<see cref="MobConfig.RegionDeepCaveTier"/>) 2 and the band above the barrier 3. A tier scales health
 /// and damage (<see cref="Multiplier"/>); cave, hell and sky mobs keep their own layer scaling and never take it. Any
-/// hostile but a boss may spawn a champion (plans/COMBAT.md CB-6, <see cref="RollChampion"/>): on the surface more often
+/// hostile but a boss may spawn a champion (CB-6, <see cref="RollChampion"/>): on the surface more often
 /// the higher the tier (<see cref="ChampionChance"/>), elsewhere at <see cref="MobConfig.ChampionRealmChance"/>. A
 /// champion is bigger, tougher and harder-hitting, and may roll one <see cref="ChampionTrait"/>.
 /// </summary>

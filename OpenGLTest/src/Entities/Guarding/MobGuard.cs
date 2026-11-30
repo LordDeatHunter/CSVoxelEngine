@@ -4,7 +4,7 @@ using System.Numerics;
 namespace VoxelEngine.Entities.Guarding;
 
 /// <summary>
-/// A mob's guard (a shield, crossed arms), GL-free and shared by every kind that blocks (plans/COMBAT.md CB-7, CB-11).
+/// A mob's guard (a shield, crossed arms), GL-free and shared by every kind that blocks (CB-7, CB-11).
 /// It is meant to be read and beaten, never pixel-perfect: a threatened mob (a target close and facing it) only raises
 /// its guard on a roll (<see cref="GuardTuning.RaiseChance"/>) after a visible reaction delay, never mid-swing, holds it
 /// for a while and then must lower it for a cooldown, which is the opening. While up it turns a melee blow from its front

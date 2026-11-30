@@ -1,7 +1,7 @@
 namespace VoxelEngine.Config;
 
 /// <summary>
-/// The sky layer's worldgen knobs (plans/LAYERS.md <c>L-12</c>): the island zones, the floating
+/// The sky layer's worldgen knobs (<c>L-12</c>): the island zones, the floating
 /// islands inside them and the thick cloud sea under them. The island band itself is
 /// <see cref="WorldGenerationConfig.SkyIslandBottomY"/>..<see cref="WorldGenerationConfig.SkyIslandTopY"/>
 /// and the cloud sea's height and thickness are <see cref="SkyConfig.SkyCloudSeaHeight"/> and

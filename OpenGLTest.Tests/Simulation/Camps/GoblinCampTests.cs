@@ -11,7 +11,7 @@ namespace VoxelEngine.Tests.Simulation.Camps;
 
 /// <summary>
 /// Goblin camps: a camp is its lit fire first (no fire, no goblins), then goblins on the ring round it, led by exactly
-/// one chieftain (plans/COMBAT.md CB-12), the rest each carrying a torch, all wandering about the fire; and only a dark night pitches one, at most one a night, the day clearing it.
+/// one chieftain (CB-12), the rest each carrying a torch, all wandering about the fire; and only a dark night pitches one, at most one a night, the day clearing it.
 /// </summary>
 public sealed class GoblinCampTests
 {

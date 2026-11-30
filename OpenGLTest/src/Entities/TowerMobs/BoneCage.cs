@@ -4,7 +4,7 @@ using System.Numerics;
 namespace VoxelEngine.Entities.TowerMobs;
 
 /// <summary>
-/// One Skeleton King bone cage (plans/COMBAT.md CB-8), GL-free: <see cref="MobConfig.SkeletonKingCagePoints"/> spots
+/// One Skeleton King bone cage (CB-8), GL-free: <see cref="MobConfig.SkeletonKingCagePoints"/> spots
 /// evenly round a ring of <see cref="MobConfig.SkeletonKingCageRadius"/> about <see cref="Center"/>, a run of
 /// <see cref="MobConfig.SkeletonKingCageGapPoints"/> of them left out as the way out, marked for
 /// <see cref="MobConfig.SkeletonKingCageDelaySeconds"/> and then bursting. The gap comes from the king's attack count (a

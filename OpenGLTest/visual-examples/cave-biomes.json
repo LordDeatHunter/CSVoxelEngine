@@ -1,5 +1,5 @@
 {
-  // Cave biome check (plans/CAVE_BIOMES.md CB-1): run from OpenGLTest/ with
+  // Cave biome check (CB-1): run from OpenGLTest/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/cave-biomes.json
   // The shots also show the CB-3 atmosphere (each biome's tinted, closer fog and its drifting motes): every
   // wait after a teleport outlasts the atmosphere's ease. Each sub-biome section also spawns its mob (CB-4: a

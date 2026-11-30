@@ -72,7 +72,7 @@ public sealed class GoblinCamps(GoblinManager goblins, Func<int, int, int, bool>
         if (!pitchFire(x, groundY, z)) return -1;
 
         var fire = new Vector3(x + 0.5f, groundY + 1f, z + 0.5f);
-        // Every camp has its chieftain by the fire (plans/COMBAT.md CB-12), counted among the goblins that rose
+        // Every camp has its chieftain by the fire (CB-12), counted among the goblins that rose
         var risen = chieftain && PitchChieftain(chunks, x, z, fire) ? 1 : 0;
         var count = MobConfig.GoblinCampMinGoblins
                     + Math.Min(MobConfig.GoblinCampMaxGoblins - MobConfig.GoblinCampMinGoblins,

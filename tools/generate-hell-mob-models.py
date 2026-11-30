@@ -1,7 +1,7 @@
 """Deterministic generator of the hell mobs' models, skins and the ember shard sprite (placeholder art).
 
 Writes, under OpenGLTest/assets:
-  models/entity/hellbrute.bbmodel + hellbrute.png      the melee brute (plans/LAYERS.md L-10)
+  models/entity/hellbrute.bbmodel + hellbrute.png      the melee brute (L-10)
   models/entity/cinderwitch.bbmodel + cinderwitch.png  the fire caster
   textures/items/ember_shard.png                       the shard both drop, and the caster's bolt sprite
 
@@ -327,7 +327,7 @@ def common_clips(heavy):
 
 
 def guard_clips():
-    """A brute's guard (plans/COMBAT.md CB-11): both arms swung up and in before the chest and face,
+    """A brute's guard (CB-11): both arms swung up and in before the chest and face,
     the body set back behind them, up within 0.15 s and held for the rest of the clip (the mob cuts it when it
     lowers the guard); and the break a heavy blow smashes it open with, the arms flung wide and the body rocked back."""
     guard = Clip("guard", 2.0, "once", 11)

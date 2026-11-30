@@ -3,7 +3,7 @@ using VoxelEngine.Content;
 namespace VoxelEngine.WorldGen.Sky;
 
 /// <summary>
-/// The small flora and the sparkle of a sky island column (plans/LAYERS.md <c>L-13</c>), decided per
+/// The small flora and the sparkle of a sky island column (<c>L-13</c>), decided per
 /// column from its own top and bottom alone, so it is part of <see cref="SkyIslandGenerator"/>'s one rule:
 /// the point query and the stamp put the same blocks in the same cells, and a chunk reads no neighbor.
 /// The top cell is the palette's <see cref="SkyIslandPalette.Sparkle"/> in one column in its rate; one plain

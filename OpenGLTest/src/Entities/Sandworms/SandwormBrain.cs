@@ -73,8 +73,8 @@ public readonly record struct SandwormSenses(Vector3 Head, Vector3? Target, floa
 /// a shockwave out where it goes under (<see cref="TakeDiveImpact"/>); a target by the body as a dash ends or a dive goes
 /// under draws a telegraphed tail slam (<see cref="SandwormPhase.TailSlam"/>, <see cref="TakeTailSlam"/>); enraged, from a dig
 /// it may circle its target and close a ring of eruptions on it (<see cref="SandwormPhase.Circle"/>,
-/// <see cref="SandwormPhase.Ring"/>, plans/COMBAT.md CB-13); <see cref="Enraged"/> (set by the manager from
-/// its health) a dive breaches again at once at the target and the dash turns faster (plans/PROGRESSION.md PR-10). It owns only the head's motion (<see cref="Velocity"/> and <see cref="Heading"/>) and the signals
+/// <see cref="SandwormPhase.Ring"/>, CB-13); <see cref="Enraged"/> (set by the manager from
+/// its health) a dive breaches again at once at the target and the dash turns faster (PR-10). It owns only the head's motion (<see cref="Velocity"/> and <see cref="Heading"/>) and the signals
 /// the world reads (telegraph, shake, contact); the manager moves the head by the velocity and the chain
 /// follows it. GL-free and deterministic given its roll source.
 /// </summary>
@@ -109,7 +109,7 @@ public sealed class SandwormBrain
 
     /// <summary>How furious the worm is, 0 (full health) to 1 (none left), set by its manager each frame: its dig, air and
     /// dash speeds, its dash turn and its spit and ridge cooldowns move from calm toward furious with it
-    /// (plans/COMBAT.md CB-9).</summary>
+    /// (CB-9).</summary>
     public float Aggression { get; set; }
 
     /// <summary>A value that moves from <paramref name="calm"/> toward <paramref name="furious"/> with

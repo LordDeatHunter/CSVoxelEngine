@@ -1,7 +1,7 @@
 namespace VoxelEngine.WorldGen.Caves;
 
 /// <summary>
-/// The cave biome an overworld rock cell belongs to (<see cref="CaveBiomes.At"/>, plans/CAVE_BIOMES.md).
+/// The cave biome an overworld rock cell belongs to (<see cref="CaveBiomes.At"/>).
 /// Its own enum, never the surface <see cref="Biome"/>, whose ordinals ride the column codecs; append new
 /// values only, never insert.
 /// </summary>

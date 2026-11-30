@@ -9,7 +9,7 @@ using Xunit;
 namespace VoxelEngine.Tests.WorldGen.Features.Underground;
 
 /// <summary>
-/// The barrier band (plans/LAYERS.md L-5): nothing outside its config band, a gapless core that
+/// The barrier band (L-5): nothing outside its config band, a gapless core that
 /// takes caves and fluids too, a patchy share that rises into the core from both edges, a stamp
 /// that equals its point query across chunk seams, patches that follow the world seed, and a block
 /// only the iron pickaxe mines.

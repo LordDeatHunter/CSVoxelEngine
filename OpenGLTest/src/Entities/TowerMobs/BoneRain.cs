@@ -4,7 +4,7 @@ using System.Numerics;
 namespace VoxelEngine.Entities.TowerMobs;
 
 /// <summary>
-/// One Skeleton King bone rain (plans/PROGRESSION.md PR-9), GL-free: <see cref="MobConfig.SkeletonKingRainPoints"/>
+/// One Skeleton King bone rain (PR-9), GL-free: <see cref="MobConfig.SkeletonKingRainPoints"/>
 /// spots marked on the roof around the king's home for <see cref="MobConfig.SkeletonKingRainDelaySeconds"/>, then bones
 /// fall on them. The spots come from the king's home and its attack count (a seed both the server and a client's mirror
 /// know), so the mirror marks the same ones.

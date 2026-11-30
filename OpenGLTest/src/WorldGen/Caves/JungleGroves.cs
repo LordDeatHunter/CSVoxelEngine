@@ -12,7 +12,7 @@ using VoxelEngine.WorldGen.Volcanoes;
 namespace VoxelEngine.WorldGen.Caves;
 
 /// <summary>
-/// The jungle groves (plans/CAVE_LIFE.md CL-4, tuning <see cref="JungleGroveConfig"/>, Dynamic only): wide, low
+/// The jungle groves (CL-4, tuning <see cref="JungleGroveConfig"/>, Dynamic only): wide, low
 /// caverns deep under the jungle, below its tube caves, grown over like the forest above. A
 /// 2^<see cref="JungleGroveConfig.CellShift"/>-block cell rolls one, kept where the land over its center and round it
 /// is jungle; the cavern is a <see cref="WarpedOval"/> cut flat at its floor. <see cref="Stamp"/> clears it and

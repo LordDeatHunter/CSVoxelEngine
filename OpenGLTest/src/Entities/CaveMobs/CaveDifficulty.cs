@@ -4,7 +4,7 @@ using VoxelEngine.Entities.HellMobs;
 namespace VoxelEngine.Entities.CaveMobs;
 
 /// <summary>
-/// How much harder a cave mob is deeper down (plans/CAVE_BIOMES.md CB-4): its tier is 0 at or above
+/// How much harder a cave mob is deeper down (CB-4): its tier is 0 at or above
 /// <see cref="WorldGenerationConfig.CaveEchoBottomY"/> and rises one every
 /// <see cref="MobConfig.CaveDifficultyBandBlocks"/> below it, up to <see cref="MobConfig.CaveMaxTier"/>, and gives one
 /// multiplier, <c>1 + tier * </c><see cref="MobConfig.CaveDifficultyPerTier"/> capped at

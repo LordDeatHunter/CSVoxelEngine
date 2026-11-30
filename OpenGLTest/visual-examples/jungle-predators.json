@@ -1,5 +1,5 @@
 {
-  // The jungle's new predators (plans/PROGRESSION.md PR-11): run with VOXEL_SCRIPT=visual-examples/jungle-predators.json
+  // The jungle's new predators (PR-11): run with VOXEL_SCRIPT=visual-examples/jungle-predators.json
   // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/jungle-predators/.
   // On wildlife.json's ground (the spawn op stands each on the terrain under it): a jungle stalker and a venom spitter
   // ahead of a hovering camera ("pair", flying is immune, so they ignore it), then the flight ends and the player lands:

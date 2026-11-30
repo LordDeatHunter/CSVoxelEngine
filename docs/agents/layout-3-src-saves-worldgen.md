@@ -532,7 +532,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         OceanSeamountKind.cs   # the seamount profile family
         OceanFormationCaps.cs  # habitat floor material (or gravel) on formation tops that face open water
         OceanFormations.cs     # the 3D ocean rock in regional patches: lattice-sampled shelves and arches added into source water
-      Caves/                   # the overworld cave biomes (plans/CAVE_BIOMES.md), namespace VoxelEngine.WorldGen.Caves
+      Caves/                   # the overworld cave biomes, namespace VoxelEngine.WorldGen.Caves
         CaveBiome.cs           # Plain / FrozenEcho / DesertEcho / Crystal / Fungal / MagmaDeep, apart from the surface Biome
         CaveCellRole.cs        # Interior / Wall / Floor / Ceiling: where a rock cell sits against the open cave
         BiomeStone.cs          # each biome's own stone where the cave palette left plain rock: the frozen/desert
@@ -562,7 +562,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         CaveRichness.cs        # a Y-band ore's threshold shift per cave biome (negative richer)
         CaveOres.cs            # the exclusive ores (amethyst, jade, cinnabar; seeds 183-185): HasOre, the stamp (plain
                                #   stone of its own biome, one merged host scan) and its band
-      Hell/                    # the realm under the barrier band (plans/LAYERS.md), namespace VoxelEngine.WorldGen.Hell
+      Hell/                    # the realm under the barrier band, namespace VoxelEngine.WorldGen.Hell
         HellGenerator.cs       # hell's endless layers: cavern pockets over hellrock slabs on a 3D lattice noise (seed
                                #   offset 163), pools ponding the floors' dips, the biome skins (Classify over the
                                #   open field); BlockAt equals the stamp, which owns every cell at or below HellTopY
@@ -587,7 +587,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
           BasaltRuinDecay.cs   # the collapse: smooth hashed keep heights, fallen slab patches, weathering, floor rubble
         HellTreeSpace.cs       # the ITreeSpace a hell tree grows in: its own cell's columns, pocket air only
         IHellField.cs          # the open field, row rules and biome lookups the hell rules read (point or stamp)
-      Sky/                     # the realm above the peaks (plans/LAYERS.md), namespace VoxelEngine.WorldGen.Sky
+      Sky/                     # the realm above the peaks, namespace VoxelEngine.WorldGen.Sky
         CloudLayer.cs          # one solid cloud layer's shape (band, cover and detail noise, threshold, core): the
                                #   column rule and the air-only stamp the cloud patches and the cloud sea share
         CloudPatchGenerator.cs # the solid cloud patches in the CloudSlab band: a CloudLayer over a 2D patch noise
@@ -663,7 +663,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
           RoomLayoutOptions.cs # floors, max rooms per floor, extent, attempts
           RoomLink.cs          # an opened door: the two rooms and the shared wall cell
         WaystonePlacement.cs   # a waystone satellite a short walk from a placed ruin, by the ruin's realm rule
-        TowerPlacement.cs      # the battle towers (plans/BATTLE_TOWER.md): 1536-block hashed cells (salt 0x5E7F), the cached
+        TowerPlacement.cs      # the battle towers: 1536-block hashed cells (salt 0x5E7F), the cached
                                #   site verdict, the band, the per-chunk stamp, TryGetSite/TryFindAt/Meets/TopReaching
         TowerSite.cs           # one accepted tower: center, ground, radius, floors, palette, dressing picks, and the BT-4/6/8
                                #   hooks (FloorY, RoofY, Tier, TreasureTier, DoorCells, PileCells, AltarCell, BottomY/TopY,

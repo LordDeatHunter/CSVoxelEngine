@@ -6,7 +6,7 @@ using VoxelEngine.Chunks.Sources;
 namespace VoxelEngine.WorldGen.Caves;
 
 /// <summary>
-/// The cave biome at one player's eye (plans/CAVE_BIOMES.md CB-3), memoized per cell: <see cref="Update"/>
+/// The cave biome at one player's eye (CB-3), memoized per cell: <see cref="Update"/>
 /// recomputes only when the eye enters another cell, at the cost of one column read
 /// (<see cref="IWorldSource.GetColumn"/>, almost always cached since the eye's chunk is loaded) and the
 /// three noise blends of <see cref="CaveBiomes.At"/>. <see cref="CaveBiomes.Classify"/> itself gives

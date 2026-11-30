@@ -6,7 +6,7 @@ using Xunit;
 namespace VoxelEngine.Tests.Entities.Sandworms;
 
 /// <summary>
-/// The sandworm's mechanics of plans/PROGRESSION.md PR-10: its plated body turns most of a blow aside while the head
+/// The sandworm's mechanics of PR-10: its plated body turns most of a blow aside while the head
 /// and the tail take it whole, a dig at range surfaces to spit its blasts and digs on, a dive reports where it went
 /// under for the shockwave, and an enraged dive locks straight back onto the target.
 /// </summary>

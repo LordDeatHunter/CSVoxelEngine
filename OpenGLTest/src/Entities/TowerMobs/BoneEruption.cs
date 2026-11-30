@@ -5,7 +5,7 @@ using System.Numerics;
 namespace VoxelEngine.Entities.TowerMobs;
 
 /// <summary>
-/// One Skeleton King block rise (the bone eruption, plans/PROGRESSION.md PR-9), GL-free: one to three lines of burst
+/// One Skeleton King block rise (the bone eruption, PR-9), GL-free: one to three lines of burst
 /// points every <see cref="MobConfig.SkeletonKingEruptionStepBlocks"/> from <see cref="Origin"/> along each of
 /// <see cref="Directions"/>, out to <see cref="MobConfig.SkeletonKingEruptionLengthBlocks"/>. Their heads run together at
 /// <see cref="MobConfig.SkeletonKingEruptionSpeed"/>: each point cracks (the telegraph)

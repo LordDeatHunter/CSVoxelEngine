@@ -575,7 +575,7 @@ public abstract class Mob
     public virtual bool IsMidAttack => false;
 
     /// <summary>This mob's guard (a shield, crossed arms), or null for a kind that never blocks
-    /// (plans/COMBAT.md CB-7): <see cref="Interaction.MobStrikes.StrikeMob"/> asks it before a player's blow lands.</summary>
+    /// (CB-7): <see cref="Interaction.MobStrikes.StrikeMob"/> asks it before a player's blow lands.</summary>
     public virtual MobGuard? Guard => null;
 
     /// <summary>The unit direction the body faces on the ground plane (<see cref="Facing"/>; the model faces -Z at 0).</summary>

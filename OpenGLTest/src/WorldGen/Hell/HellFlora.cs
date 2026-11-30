@@ -3,7 +3,7 @@ using VoxelEngine.Content;
 namespace VoxelEngine.WorldGen.Hell;
 
 /// <summary>
-/// The hell pockets' small flora (plans/LAYERS.md L-9), decided per air cell from the open field
+/// The hell pockets' small flora (L-9), decided per air cell from the open field
 /// alone, so it is part of <see cref="HellGenerator"/>'s one rule: the point query and the stamp put
 /// the same flora in the same cells, and a chunk reads nothing outside itself (the stamp's open mask
 /// reaches <see cref="ReachUp"/> rows over the chunk for the vines). An air cell is a <b>vine</b>

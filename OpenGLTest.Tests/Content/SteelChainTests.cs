@@ -10,7 +10,7 @@ using Xunit;
 namespace VoxelEngine.Tests.Content;
 
 /// <summary>
-/// The steel chain (plans/PROGRESSION.md PR-6) as relations over the shipped content and the carburizer's rules: a
+/// The steel chain (PR-6) as relations over the shipped content and the carburizer's rules: a
 /// smeltery carburizes the bloomery's bloom with a baked fuel into the forge metal of every steel part, which comes off
 /// the anvil hot and only water finishes it; no crafting recipe takes a hot part, no loot table drops any of it, and
 /// the carburizer turns a pair into steel only while the bellows keeps its heat in the band, never losing a bloom.

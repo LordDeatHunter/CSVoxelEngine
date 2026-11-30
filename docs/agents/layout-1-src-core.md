@@ -289,7 +289,7 @@ OpenGLTest/
       WorldGenerationConfig.cs # the seed and every worldgen knob: terrain, water levels, biomes, snow and ice, ores,
                                #   lava, ravines, caves, worms, islands and archipelagos (Island*, Archipelago*),
                                #   tree placement, worldgen cache sizes, and every realm layer Y band (Barrier*,
-                               #   Hell*, CloudSlab*, SkyIsland*; plans/LAYERS.md, ordered by LayerBandTests) with
+                               #   Hell*, CloudSlab*, SkyIsland*, ordered by LayerBandTests) with
                                #   the barrier's patch noise (BarrierEnabled, BarrierPatchFrequency) and the hell
                                #   caverns (HellEnabled, HellNoiseStride, HellCavern*, HellEdge*, HellOpenThreshold*,
                                #   HellLava*) and biomes (HellBiome*, HellAshlands*, HellFungal*, HellPool*,
@@ -616,7 +616,7 @@ OpenGLTest/
       RegionDanger.cs          # GL-free regional danger ladder: tier from distance, biome and depth, the health and
                                #   damage multiplier, the champion roll, OnHit (venom, burning, slow), Pack/Unpack for saves and the wire
       ChampionTrait.cs         # None / Armored / Swift / Venomous / Fireproof / Searing / Chilling: a champion's extra
-      Guarding/                # a mob's guard (plans/COMBAT.md CB-7), namespace VoxelEngine.Entities.Guarding
+      Guarding/                # a mob's guard (CB-7), namespace VoxelEngine.Entities.Guarding
         MobGuard.cs            # GL-free guard: threat, reaction delay, hold, cooldown, frontal block, heavy break, counter
         GuardTuning.cs         # one guarding kind's reach, chances and timings
         MobGuardState.cs       # down, reacting, up, cooldown, staggered

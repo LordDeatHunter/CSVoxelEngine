@@ -7,7 +7,7 @@ using VoxelEngine.Player;
 namespace VoxelEngine.Simulation;
 
 /// <summary>
-/// The bone-breaker's spikes (plans/PROGRESSION.md PR-8): a shrapnel fragment that comes down stays stuck in the ground
+/// The bone-breaker's spikes (PR-8): a shrapnel fragment that comes down stays stuck in the ground
 /// as a <c>bone</c> drop (<see cref="DropManager.SpawnStuck"/>, so the drop renderer, saves and the wire show it with
 /// nothing new) that no one can pick up while it stands. A mob whose body touches it takes
 /// <see cref="ShrapnelConfig.SpikeDamage"/> at most once per <see cref="ShrapnelConfig.SpikeHitCooldownSeconds"/>,

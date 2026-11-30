@@ -212,7 +212,7 @@ pieces dark red-black.
 - [ ] **Magmasteel tools and heads** — `magmasteel_sword.png`, `magmasteel_axe.png`, `magmasteel_pickaxe.png`,
   `magmasteel_sword_head.png`, `magmasteel_axe_head.png`, `magmasteel_pickaxe_head.png`.
 
-### Progression rework (plans/PROGRESSION.md)
+### Progression rework
 
 Made by `tools/generate-progression-sprites.py` as palette swaps of existing sprites and tiles (each repainted with a
 fixed five-shade ramp by luminance rank): re-running puts the placeholders back (`--check` compares), so remove the
@@ -430,7 +430,7 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
 (or remove it in the same change), or a re-run puts the placeholder back (`--check` compares).
 
 - [ ] **Goblin Chieftain** — `goblin_chieftain.json` draws the goblin's own `goblin.bbmodel` and skin, only grown
-  (`scale`) with an obsidian dagger and a wooden shield in hand (plans/COMBAT.md CB-12). A model of its own (a feathered
+  (`scale`) with an obsidian dagger and a wooden shield in hand (CB-12). A model of its own (a feathered
   headdress or crown, bone armor) would set the camp leader apart; it needs the humanoid groups and the goblin clips plus
   `guard` and `guard_break` (`tools/generate-goblin-clips.py` writes them for the goblin).
 - [ ] **Skeleton Archer and Skeleton Warrior** — `skeleton.bbmodel`/`skeleton.png` (lanky and tall, 32 px, a bow

@@ -6,7 +6,7 @@ using Xunit;
 namespace VoxelEngine.Tests.Interaction;
 
 /// <summary>
-/// The metal ladder of plans/PROGRESSION.md as relations over the shipped items: each tool metal mines at least as
+/// The metal ladder as relations over the shipped items: each tool metal mines at least as
 /// hard and hits at least as hard as the one below it, each widens the gate of the one below, the ring-made armor
 /// sets rise with it, gold is the weak, fast exception, and each ore asks for the tier the ladder puts it at.
 /// </summary>

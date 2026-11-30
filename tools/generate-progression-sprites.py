@@ -1,4 +1,4 @@
-"""Deterministic generator of the progression rework's placeholder sprites and tiles (plans/PROGRESSION.md; every
+"""Deterministic generator of the progression rework's placeholder sprites and tiles (every
 output is listed in USER_TODO.md).
 
 Every output is a palette swap of an existing sprite or tile, never noise: the source's chosen pixels (a predicate:

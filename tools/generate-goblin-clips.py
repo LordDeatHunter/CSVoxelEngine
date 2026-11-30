@@ -12,7 +12,7 @@ Contract with Goblin.ValidateContent: clips idle, walk, throw and melee must exi
 "release" event and melee an "impact" event; their TIMES are pinned by gameplay pacing, so keep them
 (release at 0.42 s, impact at 0.30 s). hurt, death and spawn are optional extras: hurt plays as an
 additive overlay, death and spawn as ordinary one-shot actions. guard and guard_break are the goblin chieftain's
-(plans/COMBAT.md CB-12, its entity file's "guard"), which shares this model.
+(CB-12, its entity file's "guard"), which shares this model.
 """
 import json
 import os
@@ -206,7 +206,7 @@ def spawn():
 
 def guard():
     c = Clip("guard", 2.0, "once", "00000000-0000-4000-8000-000000000308")
-    # The chieftain's guard (plans/COMBAT.md CB-12): the shield arm swung in across the chest, the dagger drawn back,
+    # The chieftain's guard (CB-12): the shield arm swung in across the chest, the dagger drawn back,
     # the body set back behind the board; up within 0.15 s and held for the rest of the clip, which outlasts the
     # longest guard (the mob cuts it when it lowers the guard).
     c.rot(TORSO, [(0, v()), (0.15, v(-6, 10, 0)), (2.0, v(-6, 10, 0))])

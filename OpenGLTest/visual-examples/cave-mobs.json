@@ -1,5 +1,5 @@
 {
-  // Cave mobs check (plans/CAVE_BIOMES.md CB-4): run from OpenGLTest/ with
+  // Cave mobs check (CB-4): run from OpenGLTest/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/cave-mobs.json
   // Shots land in visual/cave-mobs/. The camera hovers (creative flight, so it is immune and the mobs still
   // chase it) at the cave-biomes.json spots CaveBiomeSpotTests prints under the default seed, lays three lamps

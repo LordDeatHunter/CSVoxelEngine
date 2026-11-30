@@ -7,7 +7,7 @@ namespace VoxelEngine.Effects.Sky;
 
 /// <summary>
 /// How the cave biome at the eye colors the fog, the sky palette and the ambient light, GL-free
-/// (plans/CAVE_BIOMES.md CB-3). Each <see cref="CaveBiome"/> names a target <see cref="CaveAtmosphere"/>
+/// (CB-3). Each <see cref="CaveBiome"/> names a target <see cref="CaveAtmosphere"/>
 /// (<see cref="Target"/>; plain caves have none), which <c>FrameLighting</c> eases toward
 /// (<see cref="Ease"/>) beside the realm layer amounts of <see cref="LayerClimate"/> and applies once a
 /// frame to the sRGB palette before it is decoded (<see cref="Apply"/>), so no shader changes: the dry

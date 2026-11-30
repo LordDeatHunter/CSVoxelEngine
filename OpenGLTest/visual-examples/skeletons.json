@@ -1,5 +1,5 @@
 {
-  // Skeletons check (plans/BATTLE_TOWER.md BT-3): run from OpenGLTest/ with
+  // Skeletons check (BT-3): run from OpenGLTest/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/skeletons.json
   // Shots land in visual/skeletons/. The camera hovers (creative flight, so it is immune and the skeletons still
   // aim at it) at standing height over the open, flat, dry forest clearing goblins.json uses (ground at y 9..10

@@ -327,7 +327,7 @@ public static class WildlifeConfig
     public const float BloomCloudPulseSeconds = 1f;
     public const float BloomCloseDelaySeconds = 4f;
 
-    // --- Jungle stalker (JungleStalker, plans/PROGRESSION.md PR-11) ---
+    // --- Jungle stalker (JungleStalker, PR-11) ---
     // A big cat that hunts whoever comes within StalkerNoticeRangeBlocks: it creeps up hidden (no health bar until it
     // is revealed: hurt, or after its first pounce), and from StalkerPounceMinBlocks..StalkerPounceRangeBlocks with a
     // clear line crouches for StalkerCrouchSeconds (the tell), then leaps at StalkerPounceSpeed and strikes on landing
@@ -424,7 +424,7 @@ public static class WildlifeConfig
     public const float WispAngerSeconds = 12f;
     public const float WispAngerRangeBlocks = 14f;
 
-    // --- Venom spitter (VenomSpitter, plans/PROGRESSION.md PR-11) ---
+    // --- Venom spitter (VenomSpitter, PR-11) ---
     // A poison toad that keeps its distance: closer than SpitterKeepAwayBlocks it hops away, farther than
     // SpitterSpitRangeBlocks it hops in, and between them it spits a venom glob (SpitterGlobSpeed, SpitterGlobDamage and
     // venom on a hit) every SpitterSpitCooldownSeconds. A glob that splats on the ground leaves a puddle that poisons

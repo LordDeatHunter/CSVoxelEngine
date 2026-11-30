@@ -13,7 +13,7 @@ using Stage = VoxelEngine.WorldGen.WorldgenStageTimer.Stage;
 namespace VoxelEngine.Tests.WorldGen.Caves;
 
 /// <summary>
-/// The cave biomes (<see cref="CaveBiomes"/>, plans/CAVE_BIOMES.md CB-1): the palette pass equals the point
+/// The cave biomes (<see cref="CaveBiomes"/>, CB-1): the palette pass equals the point
 /// query cell for cell across every chunk seam and touches only plain stone; the bands keep their order
 /// and never reach the barrier or hell; the band edges wander instead of lying flat; the field is a pure
 /// function of the seed; and every palette block is a safe, ordinarily mined stand-in for stone.

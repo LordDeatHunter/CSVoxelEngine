@@ -11,7 +11,7 @@ using Xunit;
 namespace VoxelEngine.Tests.Entities.Wildlife;
 
 /// <summary>
-/// The jungle's new predators (plans/PROGRESSION.md PR-11), driven headless: a stalker stays hidden (no health bar)
+/// The jungle's new predators (PR-11), driven headless: a stalker stays hidden (no health bar)
 /// until it pounces, crouches before it springs, and lands its pounce on a player in reach; a venom spitter keeps its
 /// distance, backing off from a close player, and its glob (or the puddle where it splats) envenoms its target.
 /// </summary>

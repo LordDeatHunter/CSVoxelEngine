@@ -256,7 +256,7 @@ store-failure notice without escaping the input handler, while DELETE remains av
   Instance pickups and transfers then refuse ownership while stackable pickups still work. A legacy block-pool
   lantern migration that needs more IDs than remain fails before replacing the inventory; opening that save
   fails without queuing a replacement `player.json`, so the original file remains available.
-- **Saves from before the progression rework** (plans/PROGRESSION.md) are not migrated, by decision (a dev build). An
+- **Saves from before the progression rework** are not migrated, by decision (a dev build). An
   alloy furnace saved with a crucible reloads as a smeltery (`KilnSnapshots`): the crucible is not kept (counted as
   skipped) and the metal it held goes into the furnace up to its `vesselMl`. Hematite now needs a lead pickaxe, so an
   old world's copper pick stops mining it. The new deposits (fireclay, lead, silver, gold) only appear in Dynamic

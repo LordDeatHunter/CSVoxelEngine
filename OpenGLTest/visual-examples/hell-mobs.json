@@ -1,5 +1,5 @@
 {
-  // Hell mobs check (plans/LAYERS.md L-10): run from OpenGLTest/ with
+  // Hell mobs check (L-10): run from OpenGLTest/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/hell-mobs.json
   // Shots land in visual/hell-mobs/. The camera hovers (creative flight, so it is immune and the mobs
   // still chase it) in the layer-0 Ashlands cavern of hell.json, lays a lamp on the floor to each side

@@ -1,5 +1,5 @@
 {
-  // Molten sterling (plans/PROGRESSION.md PR-1): the lava tile, tinted.
+  // Molten sterling (PR-1): the lava tile, tinted.
   "name": "Molten Sterling",
   "texture": "lava_still",
   "color": [235, 232, 226]

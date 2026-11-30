@@ -8,7 +8,7 @@ using VoxelEngine.WorldGen.Trees.Shape;
 namespace VoxelEngine.WorldGen.Hell;
 
 /// <summary>
-/// The hell pockets' trees (plans/LAYERS.md L-9): the fungal tree of the Fungal Grove and the
+/// The hell pockets' trees (L-9): the fungal tree of the Fungal Grove and the
 /// charred tree of the Ashlands (<see cref="HellBiomePalette.Tree"/>). Hell has no heightmap, so they
 /// do not go through <see cref="TreeGenerator"/>: hell is cut into square cells of
 /// <see cref="WorldGenerationConfig.HellTreeCellBlocks"/> columns, and each cell of each layer roots

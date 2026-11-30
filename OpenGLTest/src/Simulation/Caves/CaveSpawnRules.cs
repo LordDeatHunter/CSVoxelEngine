@@ -7,7 +7,7 @@ using VoxelEngine.WorldGen.Caves;
 namespace VoxelEngine.Simulation.Caves;
 
 /// <summary>
-/// Which mob kinds a cave biome holds (plans/CAVE_BIOMES.md CB-4), GL-free: the masks the cave spawn searches filter
+/// Which mob kinds a cave biome holds (CB-4), GL-free: the masks the cave spawn searches filter
 /// by (<see cref="CaveSpawnSearch.AllowedBiomes"/>) and the goblins' per-biome weight. Slimes keep out of the magma
 /// deep; goblins favor the crystal and fungal caves and never take the magma deep either; each sub-biome holds its own
 /// cave mob kind (<see cref="CaveMobKindFor"/>), spiders crawl through all of them and scorpions through the desert's

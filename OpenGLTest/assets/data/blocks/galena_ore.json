@@ -1,5 +1,5 @@
 {
-  // Galena: lead ore (LayeredOres, plans/PROGRESSION.md PR-2). Drops a chunk the quern crushes into crushed
+  // Galena: lead ore (LayeredOres, PR-2). Drops a chunk the quern crushes into crushed
   // lead, which melts. Placeholder tile (tools/generate-progression-sprites.py, USER_TODO.md).
   "name": "Galena",
   "model": { "parent": "block/cube_all", "textures": { "all": "galena_ore" } },

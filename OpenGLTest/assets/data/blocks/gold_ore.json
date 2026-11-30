@@ -1,5 +1,5 @@
 {
-  // Gold Ore: gold ore (LayeredOres, plans/PROGRESSION.md PR-2). Drops a chunk the quern crushes into crushed
+  // Gold Ore: gold ore (LayeredOres, PR-2). Drops a chunk the quern crushes into crushed
   // gold, which melts. Placeholder tile (tools/generate-progression-sprites.py, USER_TODO.md).
   "name": "Gold Ore",
   "model": { "parent": "block/cube_all", "textures": { "all": "gold_ore" } },

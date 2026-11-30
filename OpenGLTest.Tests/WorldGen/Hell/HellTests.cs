@@ -10,7 +10,7 @@ using Xunit;
 namespace VoxelEngine.Tests.WorldGen.Hell;
 
 /// <summary>
-/// Hell's cavern layers (plans/LAYERS.md L-6): layers repeat downward with the configured period,
+/// Hell's cavern layers (L-6): layers repeat downward with the configured period,
 /// each a pocket that opens somewhere over an unbroken hellrock slab; deeper layers are more open and
 /// pond more of their floors; the stamp equals its point query across chunk seams, the fill hands a
 /// hell chunk to it whole and never touches a cell above hell; the lava never needs waking; the

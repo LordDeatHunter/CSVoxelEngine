@@ -40,7 +40,7 @@ Prove the fantasy half. Infrastructure first, in order: `M-15` (structure templa
 (`P-17`), then the first magic slice, the spell builder with a few parts (`P-14`, `MAGIC.md`). A single hand-authored crypt with loot, a spawner
 room and a boss is enough to make health, combat and loot matter and to give survival a
 destination. Placing it needs a world-site hook, the one worldgen touch this milestone allows.
-The **battle tower** (`BT-1`..`BT-10`, done, see `BATTLE_TOWER.md`) is the large-scale form of this dungeon: a multi-floor
+The **battle tower** (`BT-1`..`BT-10`, done, see `docs/agents/tower-and-bosses.md`) is the large-scale form of this dungeon: a multi-floor
 landmark with skeleton piles, chests, dark floors, a boss altar and a collapse.
 
 #### Milestone 3 — Arc B vertical slice: first power
@@ -215,7 +215,7 @@ single-arc player.
   Grass, leaves and spruce leaves are already climate-tinted through the `biomeTint` block field.
   Open: falling-leaf particles should sample the foliage field; flowers and water can opt into
   `biomeTint`'s `tile` form; and the biome roster itself can grow (swamp, jungle, volcanic,
-  underground biomes; the cave biomes are tracked in `CAVE_BIOMES.md`).
+  underground biomes; the cave biomes are in `docs/agents/biomes.md`).
   Terrain relief (highlands, ranges, massifs, lone peaks) is in `BIOMEGEN.md` §6.
 - [ ] **`P-25` · More ores + deeper strata** — P1, M.
   Tin/iron/gold/… veins placed deterministically like trees/pebbles/malachite; tiers gate tools
@@ -224,8 +224,12 @@ single-arc player.
   Huts, mineshaft scraps, camps, towers; routes through `DropManager` and needs `M-15`.
 - [ ] **`P-27` · Second dimension + portals** — P3, XL.
   Separate seed/noise sets on the same chunk pipeline; new LOD palette. Base for `P-36`.
+- [ ] **`P-64` · Realm depth (hell and sky)** — P3, L.
+  The layers shipped (`docs/agents/layers-and-structures.md`); ideas left, to discuss before building: hell
+  fortresses and sky structures with their own loot, heat in hell, low gravity and void hazards aloft, natural
+  passages between the realms, a bottom to hell or deeper themes.
 - [ ] **`P-28` · Caves as destinations** — P2, M.
-  The cave biomes landed (`CAVE_BIOMES.md`, all phases done): larger caverns, frozen and desert echo
+  The cave biomes landed (`docs/agents/biomes.md` "Cave biomes"): larger caverns, frozen and desert echo
   caves, crystal, fungal and magma-touched sub-biomes with their own atmosphere, exclusive ores
   (amethyst, jade, cinnabar), cave mobs and biome loot. Still open: **hazard zones** (gas pockets,
   unstable ceilings, flooding passages), and a use for the exclusive ores and `P-47`'s crystal.
@@ -269,7 +273,7 @@ single-arc player.
   The slime (hop AI, contact damage) and goblin (throw-then-melee raider, shared `Mob` base,
   `MobSpawner`) landed, as did torch-safe ground, the night-keyed slime sizes and goblin torches,
   and cave spawns filtered by cave biome (cave slimes, cave goblins and one mob per cave sub-biome,
-  `plans/CAVE_BIOMES.md` CB-4). Still open: **voxel pathing** (every walker still walks/auto-jumps
+  CB-4). Still open: **voxel pathing** (every walker still walks/auto-jumps
   straight at the player), more hostile kinds, and spawners (`M-17`).
 - [ ] **`F-4` · Combat depth** — P2, L.
   Melee landed: punch, the two-phase obsidian-dagger slice (`SliceCombo`), knockback, per-item
@@ -485,7 +489,7 @@ single-arc player.
   `F-3`, `F-13`, `F-14`.
 
 ## Reference
-- [ ] **`M-29` Far LOD for 3D terrain.** P2, XL. Rework the far LOD to batch real blocks into groups instead of a heightmap shell, so cavern pockets and hell layers show at distance (`plans/LAYERS.md` ships without it; the sky islands already show
+- [ ] **`M-29` Far LOD for 3D terrain.** P2, XL. Rework the far LOD to batch real blocks into groups instead of a heightmap shell, so cavern pockets and hell layers show at distance (the layers shipped without it; the sky islands already show
   as tree-layer boxes, `LodTreeProxyEmitter.AddSkyIslands`). **Hook:** `Lod/LodMeshBuilder`.
 
 ### North star

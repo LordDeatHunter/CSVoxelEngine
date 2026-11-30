@@ -8,7 +8,7 @@ using VoxelEngine.WorldGen.Hell;
 namespace VoxelEngine.WorldGen.Caves;
 
 /// <summary>
-/// The scattered dressing of the overworld's caves (plans/CAVE_LIFE.md CL-2, tuning <see cref="CaveLifeConfig"/>), one
+/// The scattered dressing of the overworld's caves (CL-2, tuning <see cref="CaveLifeConfig"/>), one
 /// pass over a chunk after the cave palette, every decision a hash of the cell and the seed read against the chunk's
 /// own cells (a neighbor outside the chunk counts as closed, like <see cref="CaveBiomes.RoleAt"/>):
 /// <list type="bullet">

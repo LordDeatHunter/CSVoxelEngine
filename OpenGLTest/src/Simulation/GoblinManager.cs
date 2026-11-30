@@ -27,7 +27,7 @@ namespace VoxelEngine.Simulation;
 public sealed class GoblinManager : IMobPopulation
 {
     private readonly EntityType _type;
-    // The camp leader's kind (plans/COMBAT.md CB-12), or null when its content is not registered
+    // The camp leader's kind (CB-12), or null when its content is not registered
     private readonly EntityType? _chieftainType;
     private readonly MobCaps _caps;
     private readonly List<Goblin> _goblins = [];
@@ -200,7 +200,7 @@ public sealed class GoblinManager : IMobPopulation
     }
 
     /// <summary>
-    /// Adds a goblin chieftain (plans/COMBAT.md CB-12) at an exact body-center position, a forced spawn like
+    /// Adds a goblin chieftain (CB-12) at an exact body-center position, a forced spawn like
     /// <see cref="Spawn"/>: no stones and no torches, its dagger and shield in hand. Null when the hard cap is full or the
     /// chieftain's content is not registered. <see cref="ChieftainCenter"/> stands one on a ground cell.
     /// </summary>
@@ -536,7 +536,7 @@ public sealed class GoblinManager : IMobPopulation
             // A ring spawn rolls a pack: the found cell leads, and one to two more join it within
             // GoblinPackSpawnRadiusBlocks while the shared natural cap still has room. Each member
             // rolls its own torches from the lighting clock's night and its own depth. Now and then a
-            // chieftain leads instead, with a bigger escort (plans/COMBAT.md CB-12).
+            // chieftain leads instead, with a bigger escort (CB-12).
             int pack;
             if (RollsChieftainRoam(Random.Shared.NextSingle()) && _caps.AllowsMiniboss(position))
             {

@@ -29,7 +29,7 @@ public static class MobLoot
     public static Vector3 RandomToss() => Toss(Random.Shared.NextSingle(), Random.Shared.NextSingle());
 
     /// <summary>
-    /// A dead champion's extra loot (plans/COMBAT.md CB-10), added to <paramref name="into"/> after its kind's own roll:
+    /// A dead champion's extra loot (CB-10), added to <paramref name="into"/> after its kind's own roll:
     /// its own table (<paramref name="own"/>) rolled once more, then the champion tiers' roll for its killer
     /// (<see cref="ChampionLootTiers"/>). Nothing for an ordinary mob.
     /// </summary>

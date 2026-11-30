@@ -10,7 +10,7 @@ using Xunit;
 namespace VoxelEngine.Tests.Entities.TowerMobs;
 
 /// <summary>
-/// The Skeleton King's mechanics of plans/PROGRESSION.md PR-9: the eruption from phase 2 and the rain in phase 3, an
+/// The Skeleton King's mechanics of PR-9: the eruption from phase 2 and the rain in phase 3, an
 /// eruption's points crack before they burst and all burst in order along its line, a rain marks the same spots for
 /// the same seed and falls once after its delay, a warded king takes a share of a blow, and the slam's shockwave spares
 /// a target in the air at the impact.

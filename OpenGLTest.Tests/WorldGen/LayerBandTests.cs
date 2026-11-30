@@ -8,11 +8,11 @@ using Xunit;
 namespace VoxelEngine.Tests.WorldGen;
 
 /// <summary>
-/// The realm layer bands (plans/LAYERS.md) keep their order whatever they are tuned to: hell lies
+/// The realm layer bands keep their order whatever they are tuned to: hell lies
 /// under the barrier, which lies under the sea; the barrier's solid core sits inside its ramps; the
 /// solid cloud slab clears the terrain's relief ceiling and the drawn cloud layer; the sky-island
 /// cloud sea lies between the slab and the islands above it; every hell layer is more than its
-/// slab, so it holds a pocket; and the cave biome bands (plans/CAVE_BIOMES.md) stack in order above
+/// slab, so it holds a pocket; and the cave biome bands stack in order above
 /// the barrier and under the sea, their wavy edges never crossing, each exclusive cave ore growing
 /// only inside the reach of its own biome.
 /// </summary>

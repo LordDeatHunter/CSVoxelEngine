@@ -6,7 +6,7 @@ using VoxelEngine.Chunks;
 namespace VoxelEngine.Entities.Wildlife;
 
 /// <summary>
-/// The venom spitter (plans/PROGRESSION.md PR-11): a poison toad that keeps its distance. Closer than
+/// The venom spitter (PR-11): a poison toad that keeps its distance. Closer than
 /// <see cref="WildlifeConfig.SpitterKeepAwayBlocks"/> it hops away, farther than
 /// <see cref="WildlifeConfig.SpitterSpitRangeBlocks"/> it hops in, and between them, with a clear line, it spits a
 /// venom glob (its <c>spit</c> clip; the manager lobs it at the clip's release, <see cref="TryTakeSpit"/>) every

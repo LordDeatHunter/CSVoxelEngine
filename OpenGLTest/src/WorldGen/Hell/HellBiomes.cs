@@ -5,7 +5,7 @@ using VoxelEngine.WorldGen.Trees;
 namespace VoxelEngine.WorldGen.Hell;
 
 /// <summary>
-/// Which <see cref="HellBiome"/> a hell cell belongs to (plans/LAYERS.md L-7), and what each biome
+/// Which <see cref="HellBiome"/> a hell cell belongs to (L-7), and what each biome
 /// is made of. A coherent low-frequency 3D noise (seed offset 164) is sampled at the column's x and z
 /// and its layer's mid row, plus a hashed lean per layer (<see cref="WorldGenerationConfig.HellBiomeLayerBias"/>),
 /// and cut into three bands: so a biome region spans a few hundred blocks, one layer mixes biomes,

@@ -33,7 +33,7 @@
   // A smeltery: a bigger hearth that burns twice the plain kiln's fuel (coal only, tags/furnace_fuel.json) and melts
   // half again as fast, and is its own vessel (vesselMl, no crucible). Any metal goes in, the molten metals that make
   // a full set of an alloy become it, and a faucet on its side pours the picked metal into the mold below the faucet.
-  // It also carburizes (plans/PROGRESSION.md PR-6): iron blooms packed with coke become steel blooms while a bellows
+  // It also carburizes (PR-6): iron blooms packed with coke become steel blooms while a bellows
   // at a tuyere (the cell beside the middle of either side wall, at the floor) keeps the fire in the bloomery's band.
   "kiln": {
     "fuelCap": 8, "meltSpeed": 1.5, "canAlloy": true, "vesselMl": 3200, "fuels": "furnace_fuel",

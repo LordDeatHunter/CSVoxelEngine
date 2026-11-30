@@ -45,7 +45,7 @@ public static class MobConfig
     public const float MobMotionSmoothingSeconds = 0.5f;
     public const float MobMotionMaxSpeed = 24f;
 
-    // --- Layer difficulty (plans/LAYERS.md) ---
+    // --- Layer difficulty ---
     /// <summary>How much harder a realm mob gets per hell layer (or sky-island zone step) past the
     /// first: its health and damage are scaled by <c>1 + index * this</c>, so the deeper layers
     /// keep getting harder with no bottom.</summary>
@@ -469,7 +469,7 @@ public static class MobConfig
     public const int CaveMobScanDepth = 24;
     public const int CaveMobMaxSkyLight = 4;
     // The shared torch-safe limit: measured under the default seed, fungal_glow (light 14) still leaves a fungal
-    // floor on about 0.17 of the spawn turns near the fungal spot (plans/CAVE_BIOMES.md, CB-4 as built)
+    // floor on about 0.17 of the spawn turns near the fungal spot (CB-4 as built)
     public const int CaveMobSpawnBlockLightLimit = MobSpawnBlockLightLimit;
     public const float CaveMobDespawnRadiusBlocks = 80f;
     public const int CaveMobPackMaxSize = 2;
@@ -681,7 +681,7 @@ public static class MobConfig
     /// <summary>Seconds between two dagger stabs.</summary>
     public const float SkeletonMeleeCooldownSeconds = 1f;
 
-    // The skeleton warrior's shield guard (plans/COMBAT.md CB-7, MobGuard): a target within 3.5 blocks and facing it may
+    // The skeleton warrior's shield guard (CB-7, MobGuard): a target within 3.5 blocks and facing it may
     // make it raise the shield, after a visible 0.25-0.45 s reaction, for up to 1.4 s, and then it stays open for
     // 1.2 s. It covers a 110 degree front; a heavy blow through it staggers the warrior for a second. First guesses. ---
     public static readonly Entities.Guarding.GuardTuning SkeletonGuard = new(
@@ -689,14 +689,14 @@ public static class MobConfig
         HoldSeconds: 1.4f, CooldownSeconds: 1.2f, RecheckSeconds: 0.6f, HalfAngleDegrees: 55f, StaggerSeconds: 1.0f,
         CounterChance: 0.5f);
 
-    // The golem-like brutes' crossed-arm guard (plans/COMBAT.md CB-11): slower to react and holding longer than the
+    // The golem-like brutes' crossed-arm guard (CB-11): slower to react and holding longer than the
     // warrior's shield, staggered longer when a heavy blow breaks it, and never answering with a counter. ---
     public static readonly Entities.Guarding.GuardTuning BruteGuard = new(
         Reach: 4f, RaiseChance: 0.45f, ChampionRaiseBonus: 0.2f, ReactionMinSeconds: 0.35f, ReactionMaxSeconds: 0.6f,
         HoldSeconds: 1.8f, CooldownSeconds: 1.4f, RecheckSeconds: 0.8f, HalfAngleDegrees: 60f, StaggerSeconds: 1.4f,
         CounterChance: 0f);
 
-    /// <summary>The goblin chieftain's guard (plans/COMBAT.md CB-12): quick, short and spiteful.</summary>
+    /// <summary>The goblin chieftain's guard (CB-12): quick, short and spiteful.</summary>
     public static readonly Entities.Guarding.GuardTuning ChieftainGuard = new(
         Reach: 3.5f, RaiseChance: 0.6f, ChampionRaiseBonus: 0.15f, ReactionMinSeconds: 0.2f, ReactionMaxSeconds: 0.35f,
         HoldSeconds: 1.0f, CooldownSeconds: 1.0f, RecheckSeconds: 0.5f, HalfAngleDegrees: 55f, StaggerSeconds: 0.9f,
@@ -818,7 +818,7 @@ public static class MobConfig
     public const float SkeletonKingPhase3Share = 0.33f;
     /// <summary>A target within this melee reach of the king lets it bludgeon (MobTargets.InMeleeReach).</summary>
     public const float SkeletonKingSlamTriggerReach = 4.5f;
-    /// <summary>The bludgeon (plans/COMBAT.md CB-8) smashes a cone in front of the king: this far from its center...</summary>
+    /// <summary>The bludgeon (CB-8) smashes a cone in front of the king: this far from its center...</summary>
     public const float SkeletonKingBludgeonReach = 5.5f;
     /// <summary>...within this many degrees either side of its facing...</summary>
     public const float SkeletonKingBludgeonHalfAngleDegrees = 50f;
@@ -941,7 +941,7 @@ public static class MobConfig
     public const float SkeletonKingRoarKnockbackSpeed = 14f;
     public const float SkeletonKingRoarKnockbackLift = 5f;
 
-    // --- The regional danger ladder (RegionDanger, plans/PROGRESSION.md PR-12): the surface's goblins, slimes and wild
+    // --- The regional danger ladder (RegionDanger, PR-12): the surface's goblins, slimes and wild
     // animals are tougher the farther from the world's origin, in the jungle and the deeper they spawn. Tier 0 is the
     // starter ring (within RegionStarterRadiusBlocks of the origin on the surface); tier 1 the rest of the near world and
     // the shallow caves; tier 2 past RegionMidRadiusBlocks, the jungle and the deep caves; tier 3 past
@@ -954,7 +954,7 @@ public static class MobConfig
     public const float RegionBarrierMarginBlocks = 64f;
     public const float RegionDangerPerTier = 0.35f;
 
-    // --- Champions (RegionDanger, plans/COMBAT.md CB-6): any hostile but a boss may spawn a champion, bigger
+    // --- Champions (RegionDanger, CB-6): any hostile but a boss may spawn a champion, bigger
     // (ChampionScale), tougher (ChampionHealthFactor) and harder-hitting (ChampionDamageFactor). On the surface the
     // chance is ChampionChanceBase plus ChampionChancePerTier per danger tier; the cave, hell, sky and tower mobs, which
     // keep their own layer scaling, roll ChampionRealmChance. ChampionTraitChance of champions also roll one
@@ -970,7 +970,7 @@ public static class MobConfig
     public const float ChampionArmoredShare = 0.6f;
     public const float ChampionSwiftFactor = 1.3f;
 
-    // --- The Skeleton King's mechanics (plans/PROGRESSION.md PR-9): first guesses, tuned so a bronze set is a tight
+    // --- The Skeleton King's mechanics (PR-9): first guesses, tuned so a bronze set is a tight
     // fight. The slam's shockwave spares a target in the air at the impact (jump it). ---
     /// <summary>Share of a blow the king takes while warded: from phase 2, while any skeleton it summoned lives.</summary>
     public const float SkeletonKingWardDamageShare = 0.5f;
@@ -1079,7 +1079,7 @@ public static class MobConfig
     public const float GoblinPackSpawnRadiusBlocks = 3f;
     public const int GoblinPackSpawnTries = 8;
 
-    // --- Goblin chieftain (plans/COMBAT.md CB-12): every camp's leader; now and then a night surface pack is led by one
+    // --- Goblin chieftain (CB-12): every camp's leader; now and then a night surface pack is led by one
     // instead, with an escort of goblins, at most once per cooldown and never while one lives. Its bulk, pool and blows
     // are its entity file's (scale, hp, damage) ---
     public const float GoblinChieftainRoamChance = 0.08f;

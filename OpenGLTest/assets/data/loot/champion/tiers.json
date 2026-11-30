@@ -1,5 +1,5 @@
 {
-  // Champion loot (plans/COMBAT.md CB-10, ChampionLootTiers): a champion rolls its own loot again, then has "chance" of
+  // Champion loot (CB-10, ChampionLootTiers): a champion rolls its own loot again, then has "chance" of
   // one roll from the table of the highest age tier its killer reached (the last listed quest it completed; the first
   // tier needs none), and for every boss quest the killer completed, that bonus's "chance" of one roll of its table.
   // Read apart from the loot tables (it lives in a folder the table loader skips); every quest and table is checked at load.

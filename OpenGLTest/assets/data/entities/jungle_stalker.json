@@ -1,6 +1,6 @@
 {
   "name": "Jungle Stalker",
-  // The jungle's big cat (plans/PROGRESSION.md PR-11): creeps up hidden, crouches, pounces (JungleStalker,
+  // The jungle's big cat (PR-11): creeps up hidden, crouches, pounces (JungleStalker,
   // WildlifeConfig). Placeholder model and skin from tools/generate-jungle-mob-models.py (USER_TODO.md).
   "blood": { "color": [150, 20, 20] },
   "hp": 120,

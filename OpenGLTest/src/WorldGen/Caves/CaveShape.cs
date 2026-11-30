@@ -1,7 +1,7 @@
 namespace VoxelEngine.WorldGen.Caves;
 
 /// <summary>
-/// How a cave biome changes the carved shape (plans/CAVE_BIOMES.md CB-2): crystal opens bigger cheese rooms,
+/// How a cave biome changes the carved shape (CB-2): crystal opens bigger cheese rooms,
 /// fungal widens the spaghetti tunnels and the worm nodes, the magma-touched deep does a little of both and
 /// opens more caverns. Plain and frozen echo keep the regular fields exactly (a boost of 0f, a factor of 1f).
 /// <see cref="NoiseCaves"/> scales the boosts per region by its shape channel; <see cref="WormCarver"/> reads

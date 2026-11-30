@@ -1,5 +1,5 @@
 {
-  // Sky mobs check (plans/LAYERS.md L-15): run from OpenGLTest/ with
+  // Sky mobs check (L-15): run from OpenGLTest/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sky-mobs.json
   // Shots land in visual/sky-mobs/. `natural` looks up at whatever the ring spawner put over the island while
   // the camera loaded (galeraptors, in this zone); the scenario then kills those. The camera loads the frost highland island of radius 27

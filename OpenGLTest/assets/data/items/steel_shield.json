@@ -1,6 +1,6 @@
 {
   // A steel shield, hammered out of steel blooms on the anvil and quenched: the cheapest block of all. Placeholder sprite (tools/generate-shield-sprites.py, USER_TODO.md). Held in the offhand it guards with a
-  // held right-click (plans/COMBAT.md CB-4); a block wears one point of durability.
+  // held right-click (CB-4); a block wears one point of durability.
   "name": "Steel Shield",
   "texture": "assets/textures/items/steel_shield.png",
   "display": { "rotation": [0, 90, 0], "translation": [-0.16, -0.2, 0.1], "scale": 1.5 },

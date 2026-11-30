@@ -13,7 +13,7 @@ using Xunit;
 namespace VoxelEngine.Tests.WorldGen.Hell;
 
 /// <summary>
-/// Hell's flora (plans/LAYERS.md L-9): the vines and ground plants are part of hell's one pure rule,
+/// Hell's flora (L-9): the vines and ground plants are part of hell's one pure rule,
 /// so the stamp equals the point query with them in place, every vine cell hangs from a solid cell or
 /// the vine over it, every plant stands on its own biome's surface, and none stands anywhere but in
 /// pocket air; the trees root on their biome's surface, grow only into pocket air inside their own

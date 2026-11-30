@@ -1,5 +1,5 @@
 {
-  // A champion's rare drop before the copper age (plans/COMBAT.md CB-10, loot/champion/tiers.json).
+  // A champion's rare drop before the copper age (CB-10, loot/champion/tiers.json).
   "pools": [
     {
       "rolls": 1,
