@@ -285,8 +285,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       BitmapFont.cs            # FontMetrics plus the baked atlas uploaded as a GL texture
       GlyphInstance.cs         # one laid-out glyph: center, size and atlas UV
       UiFont.cs                # the two faces: Display (kongtext: titles, buttons, tabs, counts) and Body (Pixel Operator, CC0: rows, labels, fields)
-      Bevel.cs                 # GL-free twin of ui-fragment.glsl's pixel bevel: Classify (outline, light/dark band, fill, cut corner)
-                               #   and Shade per point, For packs the uBevel* uniforms; BevelStyle.cs (colors, chamfer, widths, Lerp)
+      Bevel.cs                 # GL-free twin of ui-fragment.glsl's pixel bevel: Classify (outline, light/dark band, fill, cut corner,
+                               #   corner wear, rivets) and Shade per point, For packs the uBevel* uniforms, Hash and SeedOf the
+                               #   wear's roll; BevelStyle.cs (colors, chamfer, widths, wear, rivet, Lerp)
                                #   and BevelBand.cs beside it
       TextBlock.cs             # GL-free overflow rule for a box of text: wrap, shrink to a floor, cut the last line only then (FittedBlock)
       TextAlign.cs             # left, center or right lines in a text block
@@ -298,7 +299,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       TextFit.cs               # GL-free single-line fit: shrink to a floor, then an ellipsis, reporting whether it cut
       TextWrap.cs              # GL-free word wrap against a measure delegate (+ WrapRanges: the same lines as slices of the source)
       UiTheme.cs               # the spacing scale, border widths, text sizes and palette every list-based UI draws with, and
-                               #   the bevel looks (Bevels: panel, card, button and its hover/press/disabled, chip, inset, shadow)
+                               #   the control-plate look (Bevels: iron panel, nameplate, card, enamel button and its
+                               #   hover/press/disabled, chip, amber chip, inset, shadow; Paint, LampInk, AccentAmber)
       RarityStyle.cs           # how a rarity dresses an item: its color and chrome layer strengths (RarityStyleConfig);
                                #   the one table the [E] rows, chest rows and tooltip share; Common has no chrome
       RarityChrome.cs          # GL-free twin of ui-fragment.glsl's rarity chrome: packs the uChrome* uniforms (For)

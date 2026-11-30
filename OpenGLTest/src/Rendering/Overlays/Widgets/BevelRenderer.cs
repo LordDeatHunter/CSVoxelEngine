@@ -27,6 +27,8 @@ internal sealed class BevelRenderer
     private readonly int _locOutline;
     private readonly int _locLight;
     private readonly int _locDark;
+    private readonly int _locWear;
+    private readonly int _locBare;
 
     internal BevelRenderer(UIRenderer ui)
     {
@@ -40,16 +42,19 @@ internal sealed class BevelRenderer
         _locOutline = shader.GetUniformLocation("uBevelOutline");
         _locLight = shader.GetUniformLocation("uBevelLight");
         _locDark = shader.GetUniformLocation("uBevelDark");
+        _locWear = shader.GetUniformLocation("uBevelWear");
+        _locBare = shader.GetUniformLocation("uBevelBare");
     }
 
     // The clock the hover easing steps by: wall time, since the UI passes carry no frame time
     private static double Now => Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
 
-    /// <summary>One box of <paramref name="style"/> filling <paramref name="rect"/>.</summary>
-    internal void Draw(UiRect rect, in BevelStyle style)
+    /// <summary>One box of <paramref name="style"/> filling <paramref name="rect"/>, its wear laid out by
+    /// <paramref name="seed"/> (null: by the box's size).</summary>
+    internal void Draw(UiRect rect, in BevelStyle style, int? seed = null)
     {
         if (rect.Size.X <= 0f || rect.Size.Y <= 0f) return;
-        var inputs = Bevel.For(style, rect.Size);
+        var inputs = Bevel.For(style, rect.Size, seed ?? Bevel.SeedOf(rect.Size));
         var shader = _ui.UiShader;
         shader.Use();
         shader.SetUniform(_locBevel, 1);
@@ -60,6 +65,8 @@ internal sealed class BevelRenderer
         shader.SetUniform(_locOutline, inputs.Outline);
         shader.SetUniform(_locLight, inputs.Light);
         shader.SetUniform(_locDark, inputs.Dark);
+        shader.SetUniform(_locWear, inputs.Wear);
+        shader.SetUniform(_locBare, inputs.Bare);
         _ui.DrawMesh(_ui.UnitSquare, UIRenderer.RectTransform(rect.Center, rect.Size));
         // Every other ui draw (rects, icons, text, the chrome, the DevStudio) must see the plain path.
         shader.SetUniform(_locBevel, 0);
@@ -105,7 +112,7 @@ internal sealed class BevelRenderer
     /// <summary>
     /// A toggle in <paramref name="accent"/>'s color: while <paramref name="on"/> its face fills with a dark shade of
     /// the accent and its rim takes the accent, otherwise it is a plain chip with the accent along its rim; either eases
-    /// toward the hover look under the pointer. The label is white while on, dim while off.
+    /// toward the hover look under the pointer. The label is painted while on, dim while off.
     /// </summary>
     internal void Toggle(UiRect rect, string label, bool on, Rgba accent)
     {
@@ -114,8 +121,9 @@ internal sealed class BevelRenderer
                 Rgba.Lerp(Ink, accent, 0.2f), Chamfer: 1)
             : Bevels.Chip with { Light = Rgba.Lerp(Bevels.Chip.Light, accent, 0.5f) };
         var t = _hover.Step(rect, _ui.IsHovered(rect.Center, rect.Size), Now);
-        Draw(rect, BevelStyle.Lerp(rest, on ? rest with { Light = Rgba.White } : Bevels.ButtonHover with { Chamfer = 1 }, t));
-        Label(rect, label, on ? Rgba.White : TextDim);
+        Draw(rect, BevelStyle.Lerp(rest, on ? rest with { Light = Rgba.White } : Bevels.ButtonHover with { Chamfer = 1 }, t),
+            Bevel.SeedOf(label));
+        Label(rect, label, on ? Paint : TextDim);
     }
 
     // The dim behind a dialog, a hovered tile's fill and the ink a toggle's accent is shaded toward
@@ -123,33 +131,36 @@ internal sealed class BevelRenderer
     private static readonly Rgba TileHover = new(36, 33, 42, 235);
     private static readonly Rgba Ink = new(10, 8, 12);
 
-    /// <summary>A text field's sunken box, outlined gold while it has the keyboard.</summary>
+    /// <summary>A text field's sunken box, ringed in amber while it has the keyboard.</summary>
     internal void Field(UiRect rect, bool focused) => Draw(rect, focused ? Bevels.InsetFocused : Bevels.Inset);
 
     /// <summary>
-    /// A labeled button: eased toward its hover look under the pointer, sunk while held, flat and dim when disabled.
-    /// An <paramref name="accent"/> other than the plain border color (gold for the picked one, green to confirm, red
-    /// to delete) colors its top-left rim and tints its face. The label is the display font, shrunk to fit.
+    /// A labeled button: eased toward its hover look under the pointer, sunk while held, chalky and dim when
+    /// disabled. An <paramref name="accent"/> other than the plain border color (amber for the picked one, green to
+    /// confirm, red to delete) colors its top-left rim and tints its face. The label is the display font, shrunk to
+    /// fit, in stencil paint that lights amber under the pointer like a lamp behind it; the label also seeds where
+    /// the enamel is worn, so each button keeps its own chips.
     /// </summary>
     internal void Button(UiRect rect, string label, bool enabled, Rgba accent)
     {
-        var (style, pressed) = ButtonStyle(rect, enabled, Bevels.Button, accent);
+        var (style, pressed, lit) = ButtonStyle(rect, enabled, Bevels.Button, accent);
         var face = pressed ? new UiRect(rect.Center + new Vector2(0f, UiConfig.PressDepth * 0.5f), rect.Size) : rect;
         if (!pressed && enabled)
             Draw(new UiRect(rect.Center + new Vector2(0f, UiConfig.PressDepth), rect.Size), Bevels.Shadow with
             {
                 Chamfer = style.Chamfer,
             });
-        Draw(face, style);
-        Label(face, label, enabled ? Rgba.White : TextDim);
+        Draw(face, style, Bevel.SeedOf(label));
+        Label(face, label, enabled ? Rgba.Lerp(Paint, AccentAmber, lit) : TextDim);
     }
 
-    /// <summary>A filter or toggle chip: gold while <paramref name="on"/>, eased like a button otherwise.</summary>
-    internal void Chip(UiRect rect, string label, bool on)
+    /// <summary>A filter or toggle chip: amber lamp glass with dark lettering while <paramref name="on"/>, eased like a
+    /// button otherwise. Its wear is seeded by <paramref name="seed"/>, or by the label when null.</summary>
+    internal void Chip(UiRect rect, string label, bool on, int? seed = null)
     {
-        var (style, _) = ButtonStyle(rect, enabled: true, on ? Bevels.ChipOn : Bevels.Chip, SlotBorderColor);
-        Draw(rect, style);
-        Label(rect, label, Rgba.White);
+        var (style, _, lit) = ButtonStyle(rect, enabled: true, on ? Bevels.ChipOn : Bevels.Chip, SlotBorderColor);
+        Draw(rect, style, seed ?? Bevel.SeedOf(label));
+        Label(rect, label, on ? LampInk : Rgba.Lerp(Paint, AccentAmber, lit));
     }
 
     /// <summary>
@@ -172,23 +183,25 @@ internal sealed class BevelRenderer
                 BevelStyle.Gradient(clear, background));
     }
 
-    // The resting look eased toward the hover one (or the pressed one while held), an accent folded in
-    private (BevelStyle Style, bool Pressed) ButtonStyle(UiRect rect, bool enabled, in BevelStyle rest, Rgba accent)
+    // The resting look eased toward the hover one (or the pressed one while held), an accent folded in, and how far
+    // the label's lamp is lit (the hover's ease, full while held)
+    private (BevelStyle Style, bool Pressed, float Lit) ButtonStyle(UiRect rect, bool enabled, in BevelStyle rest,
+        Rgba accent)
     {
-        if (!enabled) return (Bevels.ButtonDisabled with { Chamfer = rest.Chamfer }, false);
+        if (!enabled) return (Bevels.ButtonDisabled with { Chamfer = rest.Chamfer }, false, 0f);
         var hot = _ui.IsHovered(rect.Center, rect.Size);
         var t = _hover.Step(rect, hot, Now);
         var resting = accent == SlotBorderColor || accent == default
             ? rest
             : rest with { Light = accent, FillTop = Rgba.Lerp(rest.FillTop, accent, 0.18f) };
         if (hot && _ui.PointerDown)
-            return (Bevels.ButtonPressed with { Chamfer = rest.Chamfer }, true);
-        return (BevelStyle.Lerp(resting, Bevels.ButtonHover with { Chamfer = rest.Chamfer }, t), false);
+            return (Bevels.ButtonPressed with { Chamfer = rest.Chamfer }, true, 1f);
+        return (BevelStyle.Lerp(resting, Bevels.ButtonHover with { Chamfer = rest.Chamfer }, t), false, t);
     }
 
     /// <summary>A page or dialog title: <paramref name="text"/> in the display font at the head size, centered on
     /// <paramref name="centerX"/> from <paramref name="top"/> together with its <see cref="HeaderIcons"/> icon
-    /// (<paramref name="icon"/>, a content name; null for none), over a short gold rule.</summary>
+    /// (<paramref name="icon"/>, a content name; null for none), in stencil paint over a short scribed groove.</summary>
     internal void Heading(string text, float centerX, float top, string? icon = null)
     {
         using var _ = _ui.UseFont(UiFont.Display);
@@ -198,13 +211,16 @@ internal sealed class BevelRenderer
         var left = centerX - (textWidth + iconRoom) * 0.5f;
         if (id != 0)
             _ui.DrawIdIcon(new Vector2(left + HeadingIcon * 0.5f, top + TextSize.Head * 0.5f), HeadingIcon, id, 0f, 0f);
-        _ui.DrawText(text, new Vector2(left + iconRoom, top), _ui.HeadScale, Rgba.White);
+        _ui.DrawText(text, new Vector2(left + iconRoom, top), _ui.HeadScale, Paint);
         var width = textWidth + iconRoom + 2f * Space.Lg;
-        _ui.DrawRect(new Vector2(centerX, top + TextSize.Head + Space.Md), new Vector2(width, 2f), AccentGold);
+        var groove = top + TextSize.Head + Space.Md;
+        _ui.DrawRect(new Vector2(centerX, groove), new Vector2(width, Bevel.PixelSize), Bevels.Panel.Dark);
+        _ui.DrawRect(new Vector2(centerX, groove + Bevel.PixelSize), new Vector2(width, Bevel.PixelSize),
+            Bevels.Panel.Light);
     }
 
     /// <summary>A page title left-aligned from <paramref name="topLeft"/>: its <see cref="HeaderIcons"/> icon (a content
-    /// name), then <paramref name="text"/> in the display font at the head size.</summary>
+    /// name), then <paramref name="text"/> in the display font at the head size, in stencil paint.</summary>
     internal void Title(string text, Vector2 topLeft, string icon)
     {
         using var _ = _ui.UseFont(UiFont.Display);
@@ -214,11 +230,12 @@ internal sealed class BevelRenderer
             _ui.DrawIdIcon(topLeft + new Vector2(HeadingIcon * 0.5f, TextSize.Head * 0.5f), HeadingIcon, id, 0f, 0f);
             topLeft.X += HeadingIcon + Space.Sm;
         }
-        _ui.DrawText(text, topLeft, _ui.HeadScale, Rgba.White);
+        _ui.DrawText(text, topLeft, _ui.HeadScale, Paint);
     }
 
     /// <summary>A section header left-aligned at <paramref name="left"/> on the line through <paramref name="centerY"/>:
-    /// its <see cref="HeaderIcons"/> icon (a content name; null for none), then <paramref name="text"/> in gold.</summary>
+    /// its <see cref="HeaderIcons"/> icon (a content name; null for none), then <paramref name="text"/> in stencil
+    /// paint.</summary>
     internal void SectionHeader(string text, float left, float centerY, string? icon)
     {
         using var _ = _ui.UseFont(UiFont.Display);
@@ -228,7 +245,7 @@ internal sealed class BevelRenderer
             _ui.DrawIdIcon(new Vector2(left + SectionIcon * 0.5f, centerY), SectionIcon, id, 0f, 0f);
             left += SectionIcon + Space.Sm;
         }
-        _ui.DrawTextCenteredY(text, left, centerY, _ui.CountScale, AccentGold);
+        _ui.DrawTextCenteredY(text, left, centerY, _ui.CountScale, Paint);
     }
 
     // The icon sizes beside a page title and beside a section header

@@ -214,7 +214,7 @@ internal sealed class CraftCardRenderer
             var fill = MathUtils.Clamp01(need > 0 ? fed.Count / (float)need : 1f);
             if (fill > 0f)
                 _ui.DrawRect(new Vector2(ingLeft + barW * fill * 0.5f, barY + CraftCardLayout.IngBarH * 0.5f),
-                    new Vector2(barW * fill, CraftCardLayout.IngBarH), fill >= 1f ? ReadyGreen : AccentGold);
+                    new Vector2(barW * fill, CraftCardLayout.IngBarH), fill >= 1f ? ReadyGreen : AccentAmber);
 
             var fedY = layout.ContentY(ing.FedY, scroll);
             var fedCx = ingLeft + 16f;
@@ -260,7 +260,7 @@ internal sealed class CraftCardRenderer
         }
 
         var statusY = layout.ContentY(layout.StatusY, scroll);
-        var statusColor = ready ? ReadyGreen : AccentGold;
+        var statusColor = ready ? ReadyGreen : AccentAmber;
         using (_ui.UseFont(UiFont.Body))
             for (var k = 0; k < layout.StatusLines.Length; k++)
                 _ui.DrawTextCentered(layout.StatusLines[k], cardCenterX, statusY + k * CraftCardLayout.StatusLineH,

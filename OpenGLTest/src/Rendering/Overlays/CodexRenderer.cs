@@ -76,7 +76,7 @@ internal sealed class CodexRenderer
             var rect = CodexLayout.AspectRect(i, canvas);
             var chosen = i == view.Aspect;
             var met = CodexText.IsMet(aspect, inventory.StudiedItems);
-            _ui.Bevel.Tile(rect, chosen ? AccentGold : null, _ui.IsHovered(rect.Center, rect.Size));
+            _ui.Bevel.Tile(rect, chosen ? AccentAmber : null, _ui.IsHovered(rect.Center, rect.Size));
 
             _ui.DrawTexture(new Vector2(rect.Left + 22f, rect.Center.Y), new Vector2(Dot), circle,
                 met ? ColorOf(aspect) : TextDim);
@@ -87,7 +87,7 @@ internal sealed class CodexRenderer
                     rect.Size.X - 44f - 24f - progressWidth), rect.Left + 44f, rect.Center.Y, _ui.CountScale,
                 met ? Rgba.White : TextDim);
             _ui.DrawTextCenteredY(progress, rect.Right - 12f - progressWidth, rect.Center.Y,
-                _ui.CountScale, aspect.IsMastered(inventory.StudiedItems) ? AccentGold : TextDim);
+                _ui.CountScale, aspect.IsMastered(inventory.StudiedItems) ? AccentAmber : TextDim);
         }
     }
 
@@ -121,11 +121,11 @@ internal sealed class CodexRenderer
             _ui.DrawTextMiddle(_ui.FittedText(name, _ui.CountScale, rect.Size.X - 12f),
                 rect.Center - new Vector2(0f, LineHeight * 0.45f), _ui.CountScale, reached ? Rgba.White : TextDim);
             _ui.DrawTextMiddle(_stageHints[index][i], rect.Center + new Vector2(0f, LineHeight * 0.5f), _ui.CountScale,
-                reached ? AccentGold : TextDim);
+                reached ? AccentAmber : TextDim);
         }
 
         var stages = aspect.Stages.Count;
-        _ui.DrawText(CodexText.StudiedLabel, CodexLayout.ItemsLabelOrigin(canvas, stages), _ui.CountScale, AccentGold);
+        _ui.DrawText(CodexText.StudiedLabel, CodexLayout.ItemsLabelOrigin(canvas, stages), _ui.CountScale, AccentAmber);
         for (var i = 0; i < aspect.Items.Count; i++)
         {
             var rect = CodexLayout.AspectItemRect(i, canvas, stages);
@@ -147,7 +147,7 @@ internal sealed class CodexRenderer
         var rows = view.Rows;
         var label = CodexLayout.StudyLabelOrigin(canvas);
         _ui.DrawText(rows.Count == 0 ? CodexText.NothingToStudy : CodexText.StudyLabel, label, _ui.CountScale,
-            rows.Count == 0 ? TextDim : AccentGold);
+            rows.Count == 0 ? TextDim : AccentAmber);
 
         var lifted = view.Drag.TryGetLifted(out var dragged);
         var hovered = -1;

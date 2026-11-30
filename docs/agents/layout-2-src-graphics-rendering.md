@@ -697,7 +697,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
           BevelRenderer.cs     # the pixel-bevel boxes (one uBevel quad, Bevel.For's uniforms, reset to 0 right after) and
                                #   the widgets made of them: shadowed panels, dialogs, buttons, chips and accent toggles with
                                #   eased hover and a held press, sunken fields, wells and tiles, a list's scrollbar and edge
-                               #   fades, a heading over a gold rule; Ui.Bevel
+                               #   fades, a heading over a scribed groove, labels lit amber under the pointer; Ui.Bevel
           InputFieldRenderer.cs # the one-line text field (sunken bevel, body font, placeholder, selection, blinking caret,
                                 #   scrolled to the caret) and its caret hit-test; Ui.InputFields
           TextBlockRenderer.cs # wrapped text fitted to a box by TextBlock's rule (wrap, shrink, cut last), cached; Ui.TextBlocks

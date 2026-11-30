@@ -53,7 +53,7 @@ internal sealed class InputFieldRenderer(UIRenderer ui)
                 var x0 = box.TextLeft + ui.TextWidth(text[start..from], scale);
                 var x1 = box.TextLeft + ui.TextWidth(text[start..to], scale);
                 ui.DrawRect(new Vector2((x0 + x1) * 0.5f, box.CenterY), new Vector2(x1 - x0, TextBoxLayout.CaretHeight),
-                    UIRenderer.Faded(AccentGold, 0.45f));
+                    UIRenderer.Faded(AccentAmber, 0.45f));
             }
         }
         ui.DrawTextCenteredY(shown, box.TextLeft, box.CenterY, scale, Rgba.White);

@@ -18,7 +18,7 @@ namespace VoxelEngine.Rendering.Overlays;
 /// <summary>
 /// The [P] quest book: a dark grid backdrop, the edges between visible quests (green into a complete
 /// quest, dusty brown into an open one), the nodes (a hex or circle frame tinted by state, a check badge on
-/// a complete one, a gold ring on the selected one, the quest's icon inside), the header with the tally,
+/// a complete one, a amber ring on the selected one, the quest's icon inside), the header with the tally,
 /// the controls hint and, for the selected quest, the details panel. Positions come from
 /// <see cref="QuestBookLayout"/>, which the clicks read too; also draws the quest-complete toast card.
 /// Owns the node textures. Render thread only.
@@ -76,7 +76,7 @@ internal sealed class QuestBookRenderer : IDisposable
         var complete = book.Quests.Count(log.IsComplete);
 
         var header = QuestBookLayout.Header;
-        _ui.DrawTextCenteredY(QuestText.Title, header.X, header.Y, _ui.HeadScale, AccentGold);
+        _ui.DrawTextCenteredY(QuestText.Title, header.X, header.Y, _ui.HeadScale, AccentAmber);
         _ui.DrawTextCenteredY(QuestText.Tally(complete, book.Quests.Count),
             header.X + _ui.TextWidth(QuestText.Title, _ui.HeadScale) + 20f, header.Y, _ui.CountScale, TextDim);
         var hint = QuestBookLayout.Hint(canvas);
@@ -94,7 +94,7 @@ internal sealed class QuestBookRenderer : IDisposable
     /// every edge to it), one <paramref name="complete"/> accepts draws done (a lit node, a green edge in, a check
     /// badge), one <paramref name="preview"/> accepts draws locked (a dark frame, its icon shaded, a "?"; with no icon
     /// at all when <paramref name="mystery"/> accepts it too), and every one <paramref name="selected"/> accepts gets the
-    /// gold ring.</summary>
+    /// amber ring.</summary>
     internal void DrawGraph(QuestBook book, VoxelEngine.Saves.QuestViewData camera, Func<QuestType, bool> visible,
         Func<QuestType, bool> complete, Func<QuestType, bool> selected, QuestType? hovered, float time,
         Func<QuestType, bool>? preview = null, Func<QuestType, bool>? mystery = null)
@@ -185,7 +185,7 @@ internal sealed class QuestBookRenderer : IDisposable
     {
         var frame = quest.Shape == QuestShape.Hex ? _hexTexture : _circleTexture;
         if (selected)
-            _ui.DrawTexture(center, new Vector2(size * 1.18f), frame, AccentGold);
+            _ui.DrawTexture(center, new Vector2(size * 1.18f), frame, AccentAmber);
         _ui.DrawTexture(center, new Vector2(size), frame,
             hovered ? NodeHover : done ? NodeDone : locked ? NodeLocked : NodeOpen);
         var icon = QuestConfig.NodeIconSize * zoom;
@@ -222,7 +222,7 @@ internal sealed class QuestBookRenderer : IDisposable
         else
             _ui.DrawQuestIcon(new Vector2(left + 20f, y + 4f), 40f, quest, time);
         var title = _ui.FitLine(mystery ? QuestText.Unknown : quest.Title, _ui.HeadScale, width - 56f);
-        _ui.DrawTextCenteredY(title.Text, left + 52f, y, title.Scale, AccentGold);
+        _ui.DrawTextCenteredY(title.Text, left + 52f, y, title.Scale, AccentAmber);
         using var _ = _ui.UseFont(UiFont.Body);
         var done = log.IsComplete(quest);
         if (log.IsPreview(quest))
@@ -235,11 +235,11 @@ internal sealed class QuestBookRenderer : IDisposable
         y += 64f;
 
         y = DrawWrapped(quest.Description, left, y, width, Rgba.White) + 14f;
-        _ui.DrawRect(new Vector2(panel.Center.X, y), new Vector2(width, 2f), AccentGold);
+        _ui.DrawRect(new Vector2(panel.Center.X, y), new Vector2(width, 2f), AccentAmber);
         y += 22f;
         using (_ui.UseFont(UiFont.Display))
             _ui.DrawTextCenteredY(quest.AnyOf ? QuestText.RequirementsAnyOf : QuestText.Requirements, left, y,
-                _ui.CountScale, AccentGold);
+                _ui.CountScale, AccentAmber);
         y += 28f;
 
         if (!quest.Readable && !done)
@@ -276,7 +276,7 @@ internal sealed class QuestBookRenderer : IDisposable
     {
         _ui.DrawTextCenteredY(QuestText.Locked, left + 52f, y + 26f, _ui.CountScale, TextDim);
         y += 64f;
-        _ui.DrawTextCenteredY(QuestText.FinishFirst, left, y, _ui.CountScale, AccentGold);
+        _ui.DrawTextCenteredY(QuestText.FinishFirst, left, y, _ui.CountScale, AccentAmber);
         y += 28f;
         foreach (var index in quest.Parents)
         {
@@ -293,7 +293,7 @@ internal sealed class QuestBookRenderer : IDisposable
         var equipped = QuestTracker.IsEquipped(camera, quest);
         if (!equipped && !QuestTracker.CanEquip(log, quest)) return;
         _ui.DrawButton(QuestBookLayout.EquipButton(canvas), equipped ? QuestText.Unequip : QuestText.Equip, true,
-            equipped ? AccentGold : ReadyGreen);
+            equipped ? AccentAmber : ReadyGreen);
     }
 
     /// <summary>
@@ -377,13 +377,13 @@ internal sealed class QuestBookRenderer : IDisposable
         _ui.SetOverlay(new Vector2(slide, 0f), toasts.Alpha);
         _ui.ClearDepthForOverlay();
         _ui.Bevel.Raised(card, Bevels.PanelOpaque);
-        _ui.DrawRect(new Vector2(card.Left + 8f, card.Center.Y), new Vector2(4f, card.Size.Y - 16f), AccentGold);
+        _ui.DrawRect(new Vector2(card.Left + 8f, card.Center.Y), new Vector2(4f, card.Size.Y - 16f), AccentAmber);
         var iconCenter = new Vector2(card.Left + 16f + 26f, card.Center.Y);
         _ui.DrawTexture(iconCenter, new Vector2(56f), quest.Shape == QuestShape.Hex ? _hexTexture : _circleTexture, NodeDone);
         _ui.DrawQuestIcon(iconCenter, 32f, quest, time);
         var textLeft = iconCenter.X + 40f;
         var textWidth = card.Right - textLeft - 12f;
-        _ui.DrawTextCenteredY(QuestText.ToastHeading, textLeft, card.Center.Y - 14f, _ui.CountScale, AccentGold);
+        _ui.DrawTextCenteredY(QuestText.ToastHeading, textLeft, card.Center.Y - 14f, _ui.CountScale, AccentAmber);
         using (_ui.UseFont(UiFont.Body))
         {
             var title = _ui.FitLine(quest.Title, _ui.CountScale, textWidth);

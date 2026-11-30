@@ -104,7 +104,7 @@ internal sealed class SpellBuilderRenderer
             var kind = SpellBuilderCatalog.Shelves[shelf];
             using (_ui.UseFont(UiFont.Display))
                 _ui.DrawText(SpellBuilderText.ShelfHeaders[shelf], SpellBuilderLayout.ShelfHeaderOrigin(shelf, canvas),
-                    _ui.CountScale, AccentGold);
+                    _ui.CountScale, AccentAmber);
 
             var parts = view.Shelf(kind);
             var known = Math.Min(parts.Count, SpellBuilderLayout.TilesPerShelf);
@@ -159,7 +159,7 @@ internal sealed class SpellBuilderRenderer
                 var part = stage.At(kind, index);
                 // Where the dragged rune can go, and the socket under the pointer
                 if (kind == target)
-                    _ui.DrawTexture(at, new Vector2(size + 10f), circle, AccentGold);
+                    _ui.DrawTexture(at, new Vector2(size + 10f), circle, AccentAmber);
                 else if (_ui.Pointer is { } p && Vector2.Distance(p, at) <= size * 0.5f)
                     _ui.DrawTexture(at, new Vector2(size + 6f), circle, SelectedBorderColor);
 
@@ -220,7 +220,7 @@ internal sealed class SpellBuilderRenderer
         {
             var rect = SpellBuilderLayout.StageChipRect(i, count, canvas);
             _ui.Bevel.Toggle(rect, SpellBuilderText.StageNames[Math.Min(i, SpellBuilderText.StageNames.Length - 1)],
-                i == view.Stage, AccentGold);
+                i == view.Stage, AccentAmber);
         }
     }
 
@@ -231,7 +231,7 @@ internal sealed class SpellBuilderRenderer
             : reagents.Count == 0 ? SpellBuilderText.NoReagents
             : SpellBuilderText.ReagentsLabel;
         _ui.DrawText(label, SpellBuilderLayout.ReagentsLabelOrigin(canvas), _ui.CountScale,
-            ReferenceEquals(label, SpellBuilderText.ReagentsLabel) ? AccentGold : TextDim);
+            ReferenceEquals(label, SpellBuilderText.ReagentsLabel) ? AccentAmber : TextDim);
         if (staff.ReagentSockets == 0) return;
 
         var hovered = -1;
@@ -259,7 +259,7 @@ internal sealed class SpellBuilderRenderer
             var rect = SpellBuilderLayout.SlotRect(slot, count, canvas);
             var chosen = slot == view.Slot;
             var bound = component.IsBound(slot);
-            _ui.Bevel.Toggle(rect, SlotLabels[slot], chosen, bound ? AccentGold : SlotBorderColor);
+            _ui.Bevel.Toggle(rect, SlotLabels[slot], chosen, bound ? AccentAmber : SlotBorderColor);
         }
 
         var origin = SpellBuilderLayout.DescriptionOrigin(canvas);
@@ -287,7 +287,7 @@ internal sealed class SpellBuilderRenderer
             _hints[part] = lines = Wrapped(SpellBuilderText.Explain(part));
         var origin = SpellBuilderLayout.HintOrigin(canvas);
         for (var i = 0; i < Math.Min(lines.Length, SpellBuilderLayout.HintLines); i++)
-            _ui.DrawText(lines[i], origin + new Vector2(0f, i * LineHeight), _ui.CountScale, AccentGold);
+            _ui.DrawText(lines[i], origin + new Vector2(0f, i * LineHeight), _ui.CountScale, AccentAmber);
     }
 
     private string[] Wrapped(string text)
@@ -331,7 +331,7 @@ internal sealed class SpellBuilderRenderer
             case SpellPartKind.Element:
                 var color = SpellSparks.ColorOf(part);
                 return Rgba.FromFloat(color.X, color.Y, color.Z);
-            case SpellPartKind.Shape: return AccentGold;
+            case SpellPartKind.Shape: return AccentAmber;
             case SpellPartKind.Trigger: return LinkBlue;
             case SpellPartKind.Modifier: return ReadyGreen;
             default: return Rgba.White;

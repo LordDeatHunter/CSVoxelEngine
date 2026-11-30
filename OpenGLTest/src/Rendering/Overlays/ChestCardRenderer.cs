@@ -42,7 +42,7 @@ internal sealed class ChestCardRenderer
         var fill = contents == null ? "" : $"{Used(contents)}/{contents.SlotCount}";
         var fillWidth = fill.Length == 0 ? 0f : _ui.TextWidth(fill, _ui.CountScale) + 12f;
         _ui.DrawTextCenteredY(_ui.FitText(view.LanternFuel is { } fuel ? (fuel.Endless ? "Lantern: Everfuel" : $"Lantern: {fuel.Remaining:0}s") : view.Title, _ui.CountScale, title.Size.X - fillWidth), title.Left, title.Center.Y,
-            _ui.CountScale, AccentGold);
+            _ui.CountScale, AccentAmber);
         if (fill.Length > 0)
             _ui.DrawTextCenteredY(fill, title.Right - fillWidth + 12f, title.Center.Y, _ui.CountScale, TextDim);
 
@@ -53,14 +53,14 @@ internal sealed class ChestCardRenderer
             var fraction = view.LanternFuel?.Fraction ?? 0f;
             if (fraction > 0f)
                 _ui.DrawRect(new Vector2(bar.Left + bar.Size.X * fraction * .5f, bar.Center.Y),
-                    new Vector2(bar.Size.X * fraction, bar.Size.Y), AccentGold);
+                    new Vector2(bar.Size.X * fraction, bar.Size.Y), AccentAmber);
         }
 
         var search = ChestCardLayout.SearchBox(screen);
         _ui.DrawInputField(search.Center, search.Size, view.Search.Text, searchFocused, view.LanternInstance != null ? "Search fuel" : "Search the chest", time);
 
         _ui.DrawButton(ChestCardLayout.LootAllButton(screen), view.LanternInstance != null ? "TAKE ALL" : "LOOT ALL", contents is { IsEmpty: false }, ReadyGreen);
-        _ui.DrawButton(ChestCardLayout.QuickStackButton(screen), view.LanternInstance != null ? "ADD FUEL" : "QUICK STACK", contents != null, AccentGold);
+        _ui.DrawButton(ChestCardLayout.QuickStackButton(screen), view.LanternInstance != null ? "ADD FUEL" : "QUICK STACK", contents != null, AccentAmber);
 
         var list = ChestCardLayout.List(screen);
         if (contents == null)

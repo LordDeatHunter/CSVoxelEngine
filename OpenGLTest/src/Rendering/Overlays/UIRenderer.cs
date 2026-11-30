@@ -439,13 +439,14 @@ public class UIRenderer : IDisposable
 
     /// <summary>
     /// The frame every panel and card shares (<see cref="PanelFrameLayout"/>): a beveled panel with a drop shadow
-    /// and the thin gold accent bar under its top edge; <paramref name="opaque"/> for one over a busy canvas.
+    /// and the thin seam pressed in under its top edge; <paramref name="opaque"/> for one over a busy canvas.
     /// </summary>
     internal void DrawPanelFrame(UiRect outer, bool opaque = false)
     {
         var frame = PanelFrameLayout.Standard(outer);
         Bevel.Panel(outer, opaque);
-        DrawRect(frame.AccentBar.Center, frame.AccentBar.Size, AccentGold);
+        // The bar is a seam pressed into the plate under its top rim
+        DrawRect(frame.AccentBar.Center, frame.AccentBar.Size, Bevels.Panel.Dark);
     }
 
     /// <summary>A labeled beveled button (<see cref="BevelRenderer.Button"/>), lit under the pointer.</summary>

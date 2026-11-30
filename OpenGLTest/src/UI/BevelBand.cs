@@ -11,4 +11,10 @@ public enum BevelBand
     /// <summary>The bottom and right inner band.</summary>
     Dark,
     Fill,
+    /// <summary>A chip in the paint, showing the bare metal.</summary>
+    Wear,
+    /// <summary>A rivet's shadowed pixels.</summary>
+    Rivet,
+    /// <summary>A rivet's lit top-left pixel.</summary>
+    RivetLight,
 }

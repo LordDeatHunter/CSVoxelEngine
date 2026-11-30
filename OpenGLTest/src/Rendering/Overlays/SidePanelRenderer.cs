@@ -50,7 +50,7 @@ internal sealed class SidePanelRenderer(GL gl, UIRenderer ui)
 
     private void DrawPageButton(SidePage page, string label, InventoryView view) =>
         ui.Bevel.Button(SidePanelLayout.PageButton(page, ui.ScreenSize), label, true,
-            view.Page == page ? AccentGold : SlotBorderColor);
+            view.Page == page ? AccentAmber : SlotBorderColor);
 
     // The recipe list (or the recipe search's hits): ready recipes marked green, the open one picked
     private void DrawRecipeList(Inventory inventory, InventoryView view, IReadOnlyList<CraftingRecipe> recipes, float time,

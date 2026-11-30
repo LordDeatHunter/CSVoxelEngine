@@ -61,13 +61,13 @@ internal sealed class WaystoneRenderer
         var box = WaystoneLayout.PopupBox(canvas);
         _ui.Bevel.Dialog(box);
         var name = _ui.FitLine(view.Name, _ui.HeadScale, box.Size.X - Margin * 4f);
-        _ui.DrawTextMiddle(name.Text, WaystoneLayout.PopupNameCenter(canvas), name.Scale, AccentGold);
+        _ui.DrawTextMiddle(name.Text, WaystoneLayout.PopupNameCenter(canvas), name.Scale, AccentAmber);
         using (_ui.UseFont(UiFont.Body))
             _ui.DrawTextMiddle(WaystoneText.DiscoveredLine, WaystoneLayout.PopupLineCenter(canvas), _ui.CountScale,
                 Rgba.White);
         _ui.DrawButton(WaystoneLayout.ConfirmButton(canvas, view.CanRename), "CONFIRM", true, ReadyGreen);
         if (view.CanRename)
-            _ui.DrawButton(WaystoneLayout.RenameButton(canvas), "RENAME", true, AccentGold);
+            _ui.DrawButton(WaystoneLayout.RenameButton(canvas), "RENAME", true, AccentAmber);
     }
 
     private void DrawRename(WaystoneView view, float time)
@@ -94,7 +94,7 @@ internal sealed class WaystoneRenderer
 
         var title = WaystoneLayout.Title(canvas);
         var name = _ui.FitLine(view.Name, _ui.HeadScale, title.Size.X);
-        _ui.DrawTextCenteredY(name.Text, title.Left, title.Center.Y, name.Scale, AccentGold);
+        _ui.DrawTextCenteredY(name.Text, title.Left, title.Center.Y, name.Scale, AccentAmber);
 
         var search = WaystoneLayout.SearchBox(canvas);
         _ui.DrawInputField(search.Center, search.Size, view.Search.Text, view.SearchFocused, WaystoneText.SearchPlaceholder,
@@ -140,9 +140,9 @@ internal sealed class WaystoneRenderer
         var hovered = waystone.Selectable && hover is { } p && row.Contains(p) && list.Contains(p);
         _ui.DrawRect(row.Center, row.Size, hovered ? HoverBackground : waystone.Current ? SelectedBackground : RowFill);
         if (waystone.Current)
-            _ui.DrawRect(new Vector2(row.Left + 2f, row.Center.Y), new Vector2(4f, row.Size.Y), AccentGold);
+            _ui.DrawRect(new Vector2(row.Left + 2f, row.Center.Y), new Vector2(4f, row.Size.Y), AccentAmber);
 
-        var nameColor = waystone.Lost ? TextDim : waystone.Current ? AccentGold : Rgba.White;
+        var nameColor = waystone.Lost ? TextDim : waystone.Current ? AccentAmber : Rgba.White;
         var dim = waystone.Lost ? 0.6f : 1f;
         var nameLeft = row.Left + Margin;
         var distance = WaystoneText.Distance(waystone);

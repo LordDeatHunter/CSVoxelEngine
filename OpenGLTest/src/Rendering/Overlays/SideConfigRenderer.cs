@@ -23,7 +23,7 @@ internal sealed class SideConfigRenderer(UIRenderer ui)
     internal static Rgba ColorOf(SideRole role) => role switch
     {
         SideRole.Input => LinkBlue,
-        SideRole.Output => AccentGold,
+        SideRole.Output => AccentAmber,
         SideRole.Both => ReadyGreen,
         _ => DangerRed,
     };
@@ -42,7 +42,7 @@ internal sealed class SideConfigRenderer(UIRenderer ui)
         var canvas = ui.ScreenSize;
         ui.DrawPanelFrame(SideConfigLayout.Panel(canvas));
         var title = SideConfigLayout.Title(canvas);
-        ui.DrawTextCenteredY(view.Title, title.Left, title.Center.Y, ui.HeadScale, AccentGold);
+        ui.DrawTextCenteredY(view.Title, title.Left, title.Center.Y, ui.HeadScale, AccentAmber);
         var hint = SideConfigLayout.Hint(canvas);
         var hintText = view.RecipeMode ? RecipeHint(view, canvas)
             : view.IsPipe ? "Pull takes items out, push delivers them in"

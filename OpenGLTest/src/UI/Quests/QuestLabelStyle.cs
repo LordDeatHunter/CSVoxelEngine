@@ -22,7 +22,7 @@ internal static class QuestLabelStyle
     public static Rgba ColorOf(QuestLabelColor color) => color switch
     {
         QuestLabelColor.White => Rgba.White,
-        QuestLabelColor.Gold => AccentGold,
+        QuestLabelColor.Gold => AccentAmber,
         QuestLabelColor.Green => ReadyGreen,
         QuestLabelColor.Red => DangerRed,
         QuestLabelColor.Blue => LinkBlue,

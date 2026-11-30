@@ -153,7 +153,7 @@ internal sealed class InventoryPanelRenderer
             _ui.Side.Draw(inventory, view, time, headingDegrees, creative);
     }
 
-    // The filter chips: each category's name and its used/capacity count, gold while on
+    // The filter chips: each category's name and its used/capacity count, lit amber while on
     private void DrawFilterChips(Inventory inventory, InventoryView view)
     {
         var screen = _ui.ScreenSize;
@@ -161,14 +161,15 @@ internal sealed class InventoryPanelRenderer
         {
             var rect = InventoryPanelLayout.FilterRect(f, screen);
             var category = InventoryView.Filters[f];
-            _ui.Bevel.Chip(rect, "", view.IsFilterOn(f));
-            var title = _ui.FitLine(PanelTabLabels.Title(category).ToUpperInvariant(), _ui.CountScale, rect.Size.X - 8f);
-            _ui.DrawTextMiddle(title.Text, rect.Center - new Vector2(0f, 10f), title.Scale, Rgba.White);
+            var on = view.IsFilterOn(f);
+            var name = PanelTabLabels.Title(category).ToUpperInvariant();
+            _ui.Bevel.Chip(rect, "", on, Bevel.SeedOf(name));
+            var title = _ui.FitLine(name, _ui.CountScale, rect.Size.X - 8f);
+            _ui.DrawTextMiddle(title.Text, rect.Center - new Vector2(0f, 10f), title.Scale, on ? LampInk : Paint);
             using var _ = _ui.UseFont(UiFont.Body);
             var count = _ui.FitLine(PanelTabLabels.Subtitle(inventory, category, creative: false), _ui.CountScale,
                 rect.Size.X - 8f);
-            _ui.DrawTextMiddle(count.Text, rect.Center + new Vector2(0f, 12f), count.Scale,
-                view.IsFilterOn(f) ? Rgba.White : TextDim);
+            _ui.DrawTextMiddle(count.Text, rect.Center + new Vector2(0f, 12f), count.Scale, on ? LampInk : TextDim);
         }
     }
 
@@ -312,7 +313,7 @@ internal sealed class InventoryPanelRenderer
         var size = new Vector2(InventoryPanelLayout.CatalogButtonWidth, InventoryPanelLayout.CatalogButtonHeight);
         _ui.Bevel.Draw(new UiRect(center, size), _ui.IsHovered(center, size)
             ? Bevels.ButtonHover with { Chamfer = 1 }
-            : Bevels.Chip with { Light = danger ? DangerRed : AccentGold });
+            : Bevels.Chip with { Light = danger ? DangerRed : AccentAmber });
         if (_ui.Font == null) return;
 
         // Cap-sized, then shrunk to fit the button's inner width so "+100" never spills into its neighbor

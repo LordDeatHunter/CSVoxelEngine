@@ -71,7 +71,7 @@ internal sealed class ChatRenderer
     /// <summary>
     /// A command line's autocomplete over the open input: the dimmed ghost of the best completion after the caret,
     /// and above the input either the completion popup (left-aligned under the word being completed, the
-    /// Tab-selected row in gold and, before the first Tab, the best one in white) or, with nothing to offer, the
+    /// Tab-selected row in amber and, before the first Tab, the best one in white) or, with nothing to offer, the
     /// command's usage line.
     /// </summary>
     private void DrawCompletion(TextFieldState input, ChatCompletion completion, Vector2 screen)
@@ -114,7 +114,7 @@ internal sealed class ChatRenderer
         for (var row = 0; row < rows; row++)
         {
             var index = first + row;
-            var color = index == completion.Selected ? AccentGold
+            var color = index == completion.Selected ? AccentAmber
                 : completion.Selected < 0 && index == 0 ? Rgba.White
                 : TextDim;
             _ui.DrawText(items[index].Label, new Vector2(left + ChatLayout.SuggestionPad, top + row * ChatLayout.LineHeight),
@@ -132,7 +132,7 @@ internal sealed class ChatRenderer
 
     private void DrawLine(in ChatLogLine line, ChatKind kind)
     {
-        var color = (kind == ChatKind.Player ? Rgba.White : AccentGold).WithAlpha(line.Alpha);
+        var color = (kind == ChatKind.Player ? Rgba.White : AccentAmber).WithAlpha(line.Alpha);
         var scale = _ui.CountScale;
         if (!line.HasLink)
         {

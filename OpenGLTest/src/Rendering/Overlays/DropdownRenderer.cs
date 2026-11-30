@@ -7,7 +7,7 @@ namespace VoxelEngine.Rendering.Overlays;
 
 /// <summary>
 /// Draws a <see cref="DropdownState"/>: the box with the chosen option and a <c>v</c> marker, and while open the
-/// list of options on an opaque card (the hovered row lit, the chosen one in gold). Draw an open dropdown after
+/// list of options on an opaque card (the hovered row lit, the chosen one in amber). Draw an open dropdown after
 /// everything it may cover. Render thread only.
 /// </summary>
 internal static class DropdownRenderer
@@ -40,7 +40,7 @@ internal static class DropdownRenderer
             var row = dropdown.OptionRect(i);
             if (pointer is { } q && row.Contains(q)) ui.DrawRect(row.Center, row.Size, ButtonHover);
             ui.DrawTextCenteredY(dropdown.Options[i], row.Left + TextPad, row.Center.Y,
-                Fitted(ui, dropdown.Options[i], scale, row.Size.X - TextPad * 2f), i == selected ? AccentGold : Rgba.White);
+                Fitted(ui, dropdown.Options[i], scale, row.Size.X - TextPad * 2f), i == selected ? AccentAmber : Rgba.White);
         }
         ui.DrawBorder(list.Center, list.Size, Border.Standard, SelectedBorderColor);
     }

@@ -11,7 +11,7 @@ namespace VoxelEngine.Rendering.Overlays.Menus;
 /// <summary>
 /// The settings page the main menu and the pause menu share: a framed panel with every setting at once, two columns
 /// of section cards (<see cref="SettingsLayout"/>), each row its label in the body font, its control (a sliding
-/// switch, a slider track with a gold fill and a knob, or the option arrows either side of the value) and its value,
+/// switch, a slider track with a amber fill and a knob, or the option arrows either side of the value) and its value,
 /// then BACK. Built by <see cref="MenuRenderer"/>; render thread only.
 /// </summary>
 internal sealed class SettingsPageRenderer(UIRenderer ui)
@@ -32,7 +32,7 @@ internal sealed class SettingsPageRenderer(UIRenderer ui)
             SlotBorderColor);
     }
 
-    // A section's card: its name in gold over its rows
+    // A section's card: its name in stencil paint over its rows
     private void DrawSection(string section, SettingsMenuView view, Vector2 screen)
     {
         var card = SettingsLayout.SectionRect(section, screen);
@@ -84,7 +84,7 @@ internal sealed class SettingsPageRenderer(UIRenderer ui)
         ui.Bevel.Draw(new UiRect(new Vector2(x, track.Center.Y), knob), Bevels.Chip);
     }
 
-    // A slider: the sunken track, its gold fill up to the value and a knob there (white while dragged)
+    // A slider: the sunken track, its amber fill up to the value and a knob there (white while dragged)
     private void DrawSlider(int row, Vector2 screen, SliderRow def, bool active)
     {
         var track = SettingsLayout.TrackRect(row, screen);

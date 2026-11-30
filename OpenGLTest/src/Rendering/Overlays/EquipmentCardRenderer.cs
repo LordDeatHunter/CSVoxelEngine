@@ -34,7 +34,7 @@ internal sealed class EquipmentCardRenderer
 
         var content = PanelFrameLayout.Standard(card).Content;
         _ui.DrawTextCenteredY("WORN GEAR", content.Left, content.Top + EquipmentCardLayout.HeaderHeight * 0.5f - 4f,
-            _ui.CountScale, AccentGold);
+            _ui.CountScale, AccentAmber);
         using var _ = _ui.UseFont(UiFont.Body);
 
         var equipment = inventory.Equipment;
@@ -57,7 +57,7 @@ internal sealed class EquipmentCardRenderer
             var label = GearSlots.Label(GearSlots.KindOf(slot));
 
             _ui.DrawTextCenteredY(_ui.FitText(label, labelScale, EquipmentCardLayout.LabelColumnWidth - 10f), row.Left + 6f,
-                row.Center.Y, labelScale, worn == null ? TextDim : AccentGold);
+                row.Center.Y, labelScale, worn == null ? TextDim : AccentAmber);
 
             if (worn == null) continue;
             var iconCenter = new Vector2(row.Left + EquipmentCardLayout.LabelColumnWidth + SlotIcon * 0.5f, row.Center.Y);

@@ -13,7 +13,7 @@ using static VoxelEngine.UI.UiTheme;
 namespace VoxelEngine.Rendering.Overlays;
 
 /// <summary>
-/// A work station's recipe list, in the crafting card's dress: the panel frame with its gold accent, the station's name,
+/// A work station's recipe list, in the crafting card's dress: the panel frame with its seam, the station's name,
 /// a line naming the input stacked on it, a grid of recipe cards (the result's icon and rarity-colored name, the input and hits
 /// it takes) with a hover look and the picked one framed, and CLOSE. Every rectangle comes from <see cref="ForgeLayout"/>, which the clicks read too. Draws
 /// through the <see cref="UIRenderer"/> primitives. Render thread only.
@@ -35,7 +35,7 @@ internal sealed class ForgeRenderer
         _ui.DrawPanelFrame(ForgeLayout.Panel(canvas));
 
         var title = ForgeLayout.Title(canvas);
-        _ui.DrawTextCenteredY(view.Title, title.Left, title.Center.Y, _ui.HeadScale, AccentGold);
+        _ui.DrawTextCenteredY(view.Title, title.Left, title.Center.Y, _ui.HeadScale, AccentAmber);
         if (view.Kind == ForgeListKind.Metals)
         {
             DrawMetals(view, canvas, time, headingDegrees);
@@ -90,7 +90,7 @@ internal sealed class ForgeRenderer
             var metal = view.Metals[i];
             var card = ForgeLayout.Card(i, canvas);
             var hovered = view.Hover is { } p && card.Contains(p);
-            _ui.Bevel.Tile(card, metal.MaterialId == view.SelectedMaterial ? AccentGold : null, hovered);
+            _ui.Bevel.Tile(card, metal.MaterialId == view.SelectedMaterial ? AccentAmber : null, hovered);
             var iconCenter = new Vector2(card.Left + Margin + CardIcon * 0.5f, card.Center.Y);
             if (ContentRegistry.IconOfMaterial(metal.MaterialId) is var icon and not 0)
                 _ui.DrawIdIcon(iconCenter, CardIcon, icon, headingDegrees, time);
@@ -108,8 +108,8 @@ internal sealed class ForgeRenderer
         float time, float headingDegrees)
     {
         var hovered = hover is { } p && card.Contains(p);
-        // The recipe already picked on the station keeps a gold outline
-        _ui.Bevel.Tile(card, picked ? AccentGold : null, hovered);
+        // The recipe already picked on the station keeps a amber outline
+        _ui.Bevel.Tile(card, picked ? AccentAmber : null, hovered);
 
         var style = RarityStyle.Of(Rarities.Of(recipe.ResultId, null));
         _ui.Chrome.DrawRow(card.Center, card.Size, style, time, index);

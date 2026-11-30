@@ -69,7 +69,7 @@ internal sealed class MenuRenderer : IDisposable
         {
             var line = UiRect.FromTopLeft(new Vector2(card.Left + Space.Lg, PauseMenuLayout.StatusTop(screen, i)),
                 new Vector2(card.Size.X - 2f * Space.Lg, PauseMenuLayout.StatusLineHeight));
-            _ui.TextBlocks.Draw(view.HostLines[i], line, _ui.CountScale, i == 0 ? AccentGold : TextDim,
+            _ui.TextBlocks.Draw(view.HostLines[i], line, _ui.CountScale, i == 0 ? AccentAmber : TextDim,
                 TextAlign.Center);
         }
     }
@@ -184,13 +184,20 @@ internal sealed class MenuRenderer : IDisposable
         }
     }
 
-    // The big gold title over a card of the four main buttons
+    // The big title, stamped into a riveted nameplate, over a card of the four main buttons
     private void DrawMainPage(Vector2 screen)
     {
+        const string name = "CSVOXELENGINE";
         var title = MainMenuLayout.TitleTop(screen, MainMenuPage.Main);
-        _ui.DrawTextCentered("CSVOXELENGINE", screen.X * 0.5f + 3f, title + 3f, _ui.HeadScale * 1.6f,
-            new Rgba(60, 40, 10, 200));
-        _ui.DrawTextCentered("CSVOXELENGINE", screen.X * 0.5f, title, _ui.HeadScale * 1.6f, AccentGold);
+        var scale = _ui.HeadScale * 1.6f;
+        var size = new Vector2(_ui.TextWidth(name, scale), TextSize.Head * 1.6f);
+        var plate = new UiRect(new Vector2(screen.X * 0.5f, title + size.Y * 0.5f),
+            size + new Vector2(2f * TitlePlatePad.X, 2f * TitlePlatePad.Y));
+        _ui.Bevel.Raised(plate, Bevels.Nameplate);
+        // Pressed in: the letters dark, a lit lip along their lower right where the cut catches the light
+        var lip = Bevel.PixelSize;
+        _ui.DrawTextCentered(name, screen.X * 0.5f + lip, title + lip, scale, Bevels.Nameplate.Light);
+        _ui.DrawTextCentered(name, screen.X * 0.5f, title, scale, StampInk);
         _ui.Bevel.Panel(MainMenuLayout.MainCard(screen));
         for (var i = 0; i < MainMenuLayout.Labels.Main.Length; i++)
             DrawButton(MainMenuLayout.MainButtonCenter(screen, i), PauseMenuLayout.ButtonSize, MainMenuLayout.Labels.Main[i]);
@@ -278,7 +285,7 @@ internal sealed class MenuRenderer : IDisposable
             MainMenuLayout.Labels.SaveName);
     }
 
-    // The host page: the worlds with a HOST button each, then the PORT field, the UPnP toggle (gold while on),
+    // The host page: the worlds with a HOST button each, then the PORT field, the UPnP toggle (amber while on),
     // NEW WORLD and BACK across the bottom.
     private void DrawHostPage(MainMenuView view, Vector2 screen, float time)
     {
@@ -292,7 +299,7 @@ internal sealed class MenuRenderer : IDisposable
             ServerAddress.DefaultPort.ToString(), time);
         var labels = MainMenuLayout.Labels.HostBar;
         DrawButton(MainMenuLayout.QuadButtonCenter(screen, 1), MainMenuLayout.QuadButtonSize,
-            view.Upnp ? labels[0] : labels[1], view.Upnp ? AccentGold : null);
+            view.Upnp ? labels[0] : labels[1], view.Upnp ? AccentAmber : null);
         DrawButton(MainMenuLayout.QuadButtonCenter(screen, 2), MainMenuLayout.QuadButtonSize, labels[2]);
         DrawButton(MainMenuLayout.QuadButtonCenter(screen, 3), MainMenuLayout.QuadButtonSize, labels[3]);
     }
@@ -352,9 +359,13 @@ internal sealed class MenuRenderer : IDisposable
     }
 
     // A row lit under the pointer, the rule between two rows, and the well's fill the edge fades blend toward
+    // The nameplate's room around the main title, each side, and the stamped letters' shadowed floor
+    private static readonly Vector2 TitlePlatePad = new(28f, 18f);
+    private static readonly Rgba StampInk = new(24, 27, 29);
+
     private static readonly Rgba RowHover = new(255, 255, 255, 16);
     private static readonly Rgba RowRule = new(255, 255, 255, 24);
-    private static readonly Rgba ListWellColor = new(16, 15, 19, 230);
+    private static readonly Rgba ListWellColor = new(14, 16, 17, 230);
 
     // A list row's name, cut to the name column (the row it names is the full text's place), over its dim detail line
     private void DrawRowText(string name, string detail, Vector2 screen, float rowTop, int buttons)
@@ -374,7 +385,7 @@ internal sealed class MenuRenderer : IDisposable
     {
         if (string.IsNullOrEmpty(view.Notice)) return;
         using var _ = _ui.UseFont(UiFont.Body);
-        _ui.TextBlocks.Draw(view.Notice, MainMenuLayout.NoticeRect(screen, view.Page), _ui.CountScale, AccentGold,
+        _ui.TextBlocks.Draw(view.Notice, MainMenuLayout.NoticeRect(screen, view.Page), _ui.CountScale, AccentAmber,
             TextAlign.Center, middle: true);
     }
 
@@ -388,7 +399,7 @@ internal sealed class MenuRenderer : IDisposable
         if (name is not null)
         {
             using var _ = _ui.UseFont(UiFont.Body);
-            _ui.TextBlocks.Draw(name, MainMenuLayout.ConfirmNameRect(screen), _ui.CountScale, AccentGold,
+            _ui.TextBlocks.Draw(name, MainMenuLayout.ConfirmNameRect(screen), _ui.CountScale, AccentAmber,
                 TextAlign.Center, middle: true);
         }
 
@@ -406,7 +417,7 @@ internal sealed class MenuRenderer : IDisposable
         _ui.DrawInputField(center, MainMenuLayout.FieldSize, field, focused, placeholder, time);
     }
 
-    /// <summary>A beveled button of any size, with an optional accent (gold on, red delete).</summary>
+    /// <summary>A beveled button of any size, with an optional accent (amber on, red delete).</summary>
     private void DrawButton(Vector2 center, Vector2 size, string label, Rgba? accent = null) =>
         _ui.Bevel.Button(new UiRect(center, size), label, true, accent ?? SlotBorderColor);
 

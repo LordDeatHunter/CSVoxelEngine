@@ -350,7 +350,7 @@ internal sealed class HudRenderer : IDisposable
     }
 
     /// <summary>
-    /// The stamina bar: a thin bar as wide as the hotbar row, right on top of it, its gold fill growing from the left
+    /// The stamina bar: a thin bar as wide as the hotbar row, right on top of it, its amber fill growing from the left
     /// with <paramref name="staminaShare"/>, turning red while <paramref name="exhausted"/> (no sprint until it has
     /// refilled a share). Hidden while dead and in <paramref name="creative"/>, which never tires.
     /// </summary>
@@ -433,7 +433,7 @@ internal sealed class HudRenderer : IDisposable
 
         var top = center.Y - height * 0.5f + 14f;
         using (_ui.UseFont(UiFont.Display))
-            _ui.DrawTextCentered($"Players ({names.Count})", center.X, top, _ui.CountScale, AccentGold);
+            _ui.DrawTextCentered($"Players ({names.Count})", center.X, top, _ui.CountScale, AccentAmber);
         for (var i = 0; i < names.Count; i++)
         {
             _ui.DrawText(names[i], new Vector2(center.X - width * 0.5f + 20f, top + lineHeight * (i + 1)),
@@ -481,7 +481,7 @@ internal sealed class HudRenderer : IDisposable
             var width = layout.Box.Size.X - pad * 2f;
             var y = layout.Box.Bottom - pad - 4f;
             _ui.DrawRect(new Vector2(layout.Box.Center.X, y), new Vector2(width, 5f), SlotBorderColor);
-            if (fuel > 0f) _ui.DrawRect(new Vector2(layout.Box.Left + pad + width * fuel * .5f, y), new Vector2(width * fuel, 5f), AccentGold);
+            if (fuel > 0f) _ui.DrawRect(new Vector2(layout.Box.Left + pad + width * fuel * .5f, y), new Vector2(width * fuel, 5f), AccentAmber);
         }
         for (var i = 0; i < layout.Lines.Count; i++)
             _ui.DrawText(layout.Lines[i], new Vector2(layout.Box.Left + pad, layout.Box.Top + pad + lineHeight * i),
@@ -685,7 +685,7 @@ internal sealed class HudRenderer : IDisposable
         // Slots share pool totals, so two slots showing one block show the same number.
         if (_ui.Font != null)
         {
-            // A two-handed item wears a small gold mark in its slot's top-left corner
+            // A two-handed item wears a small amber mark in its slot's top-left corner
             for (var i = 0; i < Inventory.SlotCount; i++)
             {
                 if (inventory.IdAt(i) is var twoHandedId and not 0
@@ -714,14 +714,14 @@ internal sealed class HudRenderer : IDisposable
         }
     }
 
-    // A hotbar slot: sunken and see-through; the selected one lighter, rimmed in gold
+    // A hotbar slot: sunken and see-through; the selected one lighter, rimmed in amber
     private static readonly BevelStyle HotbarSlot = Bevels.Inset with
     {
         FillTop = new Rgba(14, 13, 18, 150), FillBottom = new Rgba(24, 22, 28, 150),
     };
     private static readonly BevelStyle SelectedSlot = Bevels.Inset with
     {
-        FillTop = new Rgba(70, 62, 50, 190), FillBottom = new Rgba(48, 42, 36, 190), Outline = AccentGold,
+        FillTop = new Rgba(70, 62, 50, 190), FillBottom = new Rgba(48, 42, 36, 190), Outline = AccentAmber,
         Light = new Rgba(30, 24, 18), Dark = new Rgba(246, 208, 118),
     };
 

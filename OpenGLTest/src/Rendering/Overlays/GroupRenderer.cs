@@ -18,7 +18,7 @@ internal sealed class GroupRenderer(UIRenderer ui)
     internal void Draw(GroupView view, float time)
     {
         var canvas = ui.ScreenSize;
-        ui.DrawButton(GroupLayout.Button(canvas), view.InGroup ? "GROUP *" : "GROUP", true, view.IsOpen ? AccentGold : SlotBorderColor);
+        ui.DrawButton(GroupLayout.Button(canvas), view.InGroup ? "GROUP *" : "GROUP", true, view.IsOpen ? AccentAmber : SlotBorderColor);
         if (!view.IsOpen) return;
 
         // Opaque: the UI pass is composited over the world, so a translucent card would let the world show through the
@@ -38,7 +38,7 @@ internal sealed class GroupRenderer(UIRenderer ui)
 
         if (!string.IsNullOrEmpty(view.Notice))
             ui.TextBlocks.Draw(view.Notice, new UiRect(new Vector2(card.Center.X, GroupLayout.NoticeY(canvas)),
-                new Vector2(card.Size.X - 40f, 44f)), ui.CountScale, AccentGold, TextAlign.Center, middle: true);
+                new Vector2(card.Size.X - 40f, 44f)), ui.CountScale, AccentAmber, TextAlign.Center, middle: true);
         ui.DrawButton(GroupLayout.CloseButton(canvas), "CLOSE", true, SlotBorderColor);
     }
 
@@ -52,7 +52,7 @@ internal sealed class GroupRenderer(UIRenderer ui)
             ui.CountScale, TextDim);
         var field = GroupLayout.CodeField(canvas);
         ui.DrawInputField(field.Center, field.Size, view.Code, view.CodeFocused, "CODE", time);
-        ui.DrawButton(GroupLayout.JoinButton(canvas), "JOIN", true, AccentGold);
+        ui.DrawButton(GroupLayout.JoinButton(canvas), "JOIN", true, AccentAmber);
     }
 
     // In a group: its invite code large, the members (online ones bright, "+N more" past the rows), LEAVE GROUP
@@ -60,7 +60,7 @@ internal sealed class GroupRenderer(UIRenderer ui)
     {
         ui.DrawTextMiddle("INVITE CODE", new Vector2(centerX, GroupLayout.Line(canvas, 84f)), ui.CountScale, TextDim);
         using (ui.UseFont(UiFont.Display))
-            ui.DrawTextMiddle(code, new Vector2(centerX, GroupLayout.Line(canvas, 124f)), ui.HeadScale, AccentGold);
+            ui.DrawTextMiddle(code, new Vector2(centerX, GroupLayout.Line(canvas, 124f)), ui.HeadScale, AccentAmber);
 
         var left = GroupLayout.MemberLeft(canvas);
         var rows = GroupLayout.MemberRows;

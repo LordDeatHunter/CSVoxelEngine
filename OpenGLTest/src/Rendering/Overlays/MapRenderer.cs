@@ -123,11 +123,11 @@ internal sealed class MapRenderer : IDisposable
         if (hovered is { Label: { } name } place)
         {
             var at = MapLayout.ToCanvas(place.Position, view.Center, view.Zoom, whole.Center);
-            _ui.DrawTextMiddle(name, at - new Vector2(0f, SizeOf(place.Kind) + 4f), _ui.CountScale, AccentGold);
+            _ui.DrawTextMiddle(name, at - new Vector2(0f, SizeOf(place.Kind) + 4f), _ui.CountScale, AccentAmber);
         }
 
         var header = MapLayout.Header;
-        _ui.DrawTextCenteredY("MAP", header.X, header.Y, _ui.HeadScale, AccentGold);
+        _ui.DrawTextCenteredY("MAP", header.X, header.Y, _ui.HeadScale, AccentAmber);
         _ui.DrawTextCenteredY(LayerName(tracker.Layer), header.X + _ui.TextWidth("MAP", _ui.HeadScale) + 20f, header.Y,
             _ui.CountScale, TextDim);
         var hint = MapLayout.Hint(canvas);
@@ -141,7 +141,7 @@ internal sealed class MapRenderer : IDisposable
         }
 
         _ui.DrawButton(MapLayout.ShapeButton(canvas), GameSettings.MinimapRound ? "MINIMAP: ROUND" : "MINIMAP: SQUARE",
-            true, AccentGold);
+            true, AccentAmber);
         _ui.DrawButton(MapLayout.CenterButton(canvas), "CENTER", !view.Following, ReadyGreen);
         if (view.Group is { } group)
             _ui.Groups.Draw(group, time);
