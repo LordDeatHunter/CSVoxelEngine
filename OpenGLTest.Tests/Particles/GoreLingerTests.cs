@@ -112,4 +112,30 @@ public sealed class GoreLingerTests
         GroundDust.DeathPoof(skeleton, dry);
         Assert.DoesNotContain(dry.Debris, drop => drop.Rests);
     }
+
+    // A small body bleeds its share: fewer and smaller droplets the shorter it is, a full-sized one all of them,
+    // and even the tiniest still one
+    [Fact]
+    public void ASmallerBodyShedsLessGoreAndNeverNone()
+    {
+        const int Full = 16;
+        var tall = JuiceConfig.GoreFullBodyHeight;
+        Assert.Equal(Full, GoreAmount.Count(Full, tall));
+        Assert.Equal(Full, GoreAmount.Count(Full, tall * 3f));
+        Assert.Equal(1f, GoreAmount.Size(1f, tall * 3f));
+
+        var previousCount = Full;
+        var previousSize = 1f;
+        for (var height = tall * 0.8f; height > 0.01f; height *= 0.6f)
+        {
+            var count = GoreAmount.Count(Full, height);
+            var size = GoreAmount.Size(1f, height);
+            Assert.InRange(count, 1, previousCount);
+            Assert.InRange(size, 0.01f, previousSize);
+            previousCount = count;
+            previousSize = size;
+        }
+        Assert.True(previousCount < Full / 4, "a speck of a body still bleeds like a big one");
+        Assert.Equal(1, GoreAmount.Count(1, 0.001f));
+    }
 }

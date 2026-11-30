@@ -1,10 +1,10 @@
 {
   "name": "Mouse",
   // The mouse of the woods and grasslands: it strolls, and bolts from whoever comes near (SkittishCritter,
-  // WildlifeConfig). A critter of one hit point. Its model is authored four times too big
+  // WildlifeConfig). The size of a small mob (too big to squash), still a critter of one hit point. Its model is drawn at this scale
   "attitude": "neutral",
   "hp": 1,
-  "scale": 0.25,
+  "scale": 0.8,
   "blood": { "color": [150, 60, 60] },
   "model": "assets/models/entity/mouse.bbmodel"
 }

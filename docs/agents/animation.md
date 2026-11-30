@@ -303,7 +303,10 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   The wound also spurts **gore** (`BlockDebrisSystem.Gore`, `JuiceConfig.Gore*`): droplets of the kind's `blood` (its entity file:
   omitted is red, `"none"` sprays nothing (skeletons, the Skeleton King), `{"color": [r, g, b]}` sRGB 0..255 (bluish for the
   spiders and scorpion, yellow-green for the dragonfly, and the slime's green with `"size": 2.5`, an optional multiplier on each droplet (`EntityType.BloodSizeScale`, `EntityLoader.ParseBloodSize`; default 1)); `EntityType.BloodColor`, parsed by `EntityLoader.ParseBlood`,
-  `EntityBloodTests`) out the far side of the blow, more on a kill.
+  `EntityBloodTests`) out the far side of the blow, more on a kill. A **small body bleeds less** (`GoreAmount`): the
+  `JuiceConfig` counts and sizes (the hit, the kill, the spill and the death burst's chips) are those of a body
+  `GoreFullBodyHeight` tall or taller, and a shorter one sheds its share of them (at least `GoreMinScale`, always
+  one), each smaller by the square root of that share, so a beetle leaves a speck.
   A dead mob's blood **stays**: the killing blow's droplets, and a spill out of the body as its corpse goes (every
   death, whatever caused it: `GroundDust.DeathPoof`, which the mob managers call when the death animation ends, on
   a client's mirrors too), are spawned with a rest (`BlockDebrisSystem.Gore`'s `lingerSeconds`,

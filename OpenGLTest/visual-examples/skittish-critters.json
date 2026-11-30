@@ -23,6 +23,8 @@
     { "op": "spawn", "entity": "dart_frog", "pos": [-42.5, 58.7] },
     { "op": "wait", "seconds": 0.5 },
     { "op": "screenshot", "name": "row", "hideHud": true },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "row-later", "hideHud": true },
     { "op": "fly", "on": false },
     { "op": "wait", "seconds": 1.6 },
     { "op": "look", "yaw": -90, "pitch": -50 },

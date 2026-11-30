@@ -150,19 +150,22 @@ public sealed class GroundDust
     /// (<see cref="LandingDust.SkinColor"/> of its model: a goblin's mean skin color, a slime's
     /// green), spread by its body width, and a mob that bleeds (<see cref="EntityType.BloodColor"/>) spills its
     /// blood out where the corpse was, which lies there as stains well after it is gone
-    /// (<see cref="JuiceConfig.GoreLingerSeconds"/>), however it died. Returns how many chips and droplets it spawned.
+    /// (<see cref="JuiceConfig.GoreLingerSeconds"/>), however it died. A small body bursts and spills its share only
+    /// (<see cref="GoreAmount"/>). Returns how many chips and droplets it spawned.
     /// </summary>
     public static int DeathPoof(Mob mob, BlockDebrisSystem debris, Random? random = null)
     {
         var color = LandingDust.SkinColor(mob.Type.Model, JuiceConfig.MobDeathPoofFallbackColor);
-        var count = JuiceConfig.MobDeathPoofCount;
+        var height = mob.BodyHalfHeight * 2f;
+        var count = GoreAmount.Count(JuiceConfig.MobDeathPoofCount, height);
         debris.Splat(mob.Position, color, mob.BodyHalfExtent, count,
-            JuiceConfig.MobDeathPoofSpeed, JuiceConfig.MobDeathPoofSize, random);
+            JuiceConfig.MobDeathPoofSpeed, GoreAmount.Size(JuiceConfig.MobDeathPoofSize, height), random);
         if (mob.Type.BloodColor is not { } blood) return count;
-        debris.Gore(mob.Position, Vector3.Zero, blood, JuiceConfig.GoreSpillCount, JuiceConfig.GoreSpillSpeed,
-            JuiceConfig.GoreSize * mob.Type.BloodSizeScale * JuiceConfig.GoreSpillSizeScale, random,
-            JuiceConfig.GoreLingerSeconds);
-        return count + JuiceConfig.GoreSpillCount;
+        var spill = GoreAmount.Count(JuiceConfig.GoreSpillCount, height);
+        debris.Gore(mob.Position, Vector3.Zero, blood, spill, JuiceConfig.GoreSpillSpeed,
+            GoreAmount.Size(JuiceConfig.GoreSize, height) * mob.Type.BloodSizeScale * JuiceConfig.GoreSpillSizeScale,
+            random, JuiceConfig.GoreLingerSeconds);
+        return count + spill;
     }
 
     /// <summary>

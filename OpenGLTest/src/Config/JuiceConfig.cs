@@ -63,6 +63,11 @@ public static class JuiceConfig
     public const int GoreSpillCount = 12;
     public const float GoreSpillSpeed = 2.3f;
     public const float GoreSpillSizeScale = 1.4f;
+    // A small body bleeds less (GoreAmount): the counts above, and the death burst's chips, are those of a body
+    // GoreFullBodyHeight tall or taller; a shorter one sheds its share of them (never under GoreMinScale, and always
+    // one), each droplet smaller by the square root of that share
+    public const float GoreFullBodyHeight = 0.6f;
+    public const float GoreMinScale = 0.1f;
 
     // --- Mob death poof (GroundDust.DeathPoof): a mob whose death animation just ended bursts
     // into chips of its own skin color (LandingDust.SkinColor of its model), so a goblin throws

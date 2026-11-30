@@ -127,6 +127,10 @@ public sealed class EntityAnimator : IBonePose
         _lastActionTime = _actionTime;
     }
 
+    /// <summary>Rewinds the move clip to its first frame: for a mover whose every move is one play of it (a hopper's
+    /// leap), so each starts at the take-off.</summary>
+    public void RestartMove() => _walkTime = 0f;
+
     /// <summary>True while any one-shot action is playing.</summary>
     public bool IsActionPlaying => _action != null;
 

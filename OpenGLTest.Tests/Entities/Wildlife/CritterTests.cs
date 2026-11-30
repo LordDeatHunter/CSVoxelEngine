@@ -355,6 +355,45 @@ public sealed class CritterTests
         Assert.False(critter.IsFleeing);
     }
 
+    // A hopper never slides: standing on the ground it stays where it is, and all the ground it covers it covers
+    // in the air, strolling and bolting alike
+    [Theory]
+    [InlineData(WildlifeKind.Grasshopper)]
+    [InlineData(WildlifeKind.Jerboa)]
+    public void AHopperCoversGroundOnlyInTheAir(WildlifeKind kind)
+    {
+        var chunks = MobTestWorld.WideFloor(ContentRegistry.RequireBlock("stone").Id);
+        var critter = (SkittishCritter)WildlifeSpecies.Create(
+            EntityRegistry.Require(WildlifeSpecies.NameOf(kind)), new Vector3(8.5f, 1.2f, 8.5f), spawnIn: false)!;
+        Assert.True(critter.Hops);
+        var tuning = SkittishCritter.TuningOf(kind);
+        var player = new StubTarget(StubTarget.EyeAt(new Vector3(8.5f, 1f, 8.5f)));
+        var goal = new Vector3(-20.5f, 1.2f, 8.5f);
+
+        float Watch(float seconds, IMobTarget? target, Vector3? wander)
+        {
+            var leaped = 0f;
+            for (var t = 0f; t < seconds; t += Dt)
+            {
+                var before = critter.Position;
+                var grounded = critter.IsGrounded;
+                critter.Update(Dt, chunks, target, wander);
+                var step = new Vector2(critter.Position.X - before.X, critter.Position.Z - before.Z).Length();
+                if (grounded && critter.IsGrounded)
+                    Assert.True(step < 1e-4f, $"it slid {step:0.0000} blocks along the ground in one frame");
+                else
+                    leaped += step;
+            }
+            return leaped;
+        }
+
+        Watch(0.5f, null, null);
+        Assert.True(Watch(8f, null, goal) > 0.5f, "strolling, it never leaped");
+        // They come at it from the side it strolled toward, so it bolts back over the open floor
+        player.Eye = StubTarget.EyeAt(critter.Position - new Vector3(tuning.RangeBlocks * 0.5f, 0f, 0f));
+        Assert.True(Watch(1.5f, player, null) > tuning.WalkSpeed, "bolting, it never leaped");
+    }
+
     [Fact]
     public void ADartFrogsSkinPoisonsBareFeetAndBootsKeepItOff()
     {

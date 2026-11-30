@@ -712,7 +712,12 @@ hit point, and the snails and crabs are small enough to squash. `CritterTests`; 
 **Skittish critters** (`SkittishCritter`, one class over four species, each with a `SkittishTuning` in
 `WildlifeConfig`; Blockbench models, `USER_TODO.md`): the **mouse** (forest, taiga, steppe, savanna, any hour), the
 **lizard** (desert and savanna days), the **grasshopper** (steppe, savanna and forest days) and the **jerboa**
-(desert nights); the last two are hoppers, which is their `walk` clip and a high jump speed. Like the deer, one
+(desert nights). The mouse is the size of a small mob (too big to squash), still of one hit point. The last two are
+**hoppers** (`SkittishTuning.HopSpeed` above 0, `SkittishCritter.Hops`): one never walks, it stands still on the
+ground and covers ground only in leaps (`Locomote`: a take-off at the hop speed up and the walk or dart speed along,
+never off a ledge, the jump speed after a leap a step stopped; it stops dead where it lands and rests
+`SkittishHopRest*` before the next), and its `walk` clip is one leap, restarted at each take-off
+(`EntityAnimator.RestartMove`) and timed to the air time, on a client's mirror from the velocity alone. Like the deer, one
 heeds whoever a hit could hurt inside its range and bolts straight away from them, veering up to
 `SkittishVeerDegrees`, at its dart factor for `SkittishFleeSeconds`, again and again while they keep near; a client
 reads the dash from the mirrored velocity. `CritterTests`; `visual-examples/skittish-critters.json`.

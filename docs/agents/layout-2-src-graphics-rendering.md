@@ -384,6 +384,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       FireParticleSystem.cs    # live fire particles: embers and smoke rising off every lit cell the caller feeds in
       FootstepDust.cs          # the sprint footstep dust rule, GL-free: when a footfall happens
                                #   (FootfallsBetween) and whether it kicks up a puff (Kicks)
+      GoreAmount.cs            # how much a body of a given height bleeds and bursts, GL-free: a small one sheds its share
       GroundDust.cs            # the cosmetic ground dust: a landing from a real fall kicks up a puff of chips of the block landed on
       LandingDust.cs           # the landing-dust rule, GL-free: how many chips a landing kicks up and how fast they fly
       LeafLook.cs              # what a falling leaf wears: its species' tile and, for a biome-tinted leaf, the cell's tint

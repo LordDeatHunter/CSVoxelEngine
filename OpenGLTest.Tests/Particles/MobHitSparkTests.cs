@@ -54,17 +54,17 @@ public sealed class MobHitSparkTests : IDisposable
     }
 
     // A connecting hit throws the pale spark chips and, beside them, the mob's own blood. Each population is checked
-    // on its own look, color and count, and together they are every chip the hit made.
-    private static void AssertSparksAndGore(IReadOnlyList<BlockDebris> debris, EntityType mob)
+    // on its own look, color and count (the gore's by the body's size), and together they are every chip the hit made.
+    private static void AssertSparksAndGore(IReadOnlyList<BlockDebris> debris, Mob mob)
     {
         var sparkTint = BiomeTint.VertexTint(JuiceConfig.HitSparkColor);
-        var goreTint = BiomeTint.VertexTint(mob.BloodColor!.Value);
+        var goreTint = BiomeTint.VertexTint(mob.Type.BloodColor!.Value);
         Assert.NotEqual(sparkTint, goreTint);
 
         var sparks = debris.Where(chip => chip.Tint == sparkTint).ToList();
         var gore = debris.Where(chip => chip.Tint == goreTint).ToList();
         Assert.Equal(JuiceConfig.HitSparkCount, sparks.Count);
-        Assert.Equal(JuiceConfig.GoreHitCount, gore.Count);
+        Assert.Equal(GoreAmount.Count(JuiceConfig.GoreHitCount, mob.BodyHalfHeight * 2f), gore.Count);
         Assert.Equal(debris.Count, sparks.Count + gore.Count);
         Assert.All(debris, chip => Assert.Equal(DebrisLook.Color, chip.Look));
     }
@@ -78,7 +78,7 @@ public sealed class MobHitSparkTests : IDisposable
 
         Punch(world);
 
-        AssertSparksAndGore(world.GetDebrisSystem().Debris, EntityRegistry.Require("goblin"));
+        AssertSparksAndGore(world.GetDebrisSystem().Debris, world.Goblins[0]);
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class MobHitSparkTests : IDisposable
 
         Punch(_world);
 
-        AssertSparksAndGore(_world.GetDebrisSystem().Debris, _world.Slimes[0].Type);
+        AssertSparksAndGore(_world.GetDebrisSystem().Debris, _world.Slimes[0]);
         // The prediction is cosmetic: the mirrored mob took no damage.
         Assert.Equal(3, _world.Slimes[0].Health);
     }
