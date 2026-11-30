@@ -351,6 +351,16 @@ single-arc player.
   `WaystonePlacement.TryFind*`. Their site verdicts are not cached and ruin cells are 128 blocks, so
   the ring scan needs a wider cap and the tower's sorted-by-roll-distance order. Hell needs a layer
   and the sky is island-based, and the landing must avoid the paired ruin and waystone footprints.
+- [ ] **`U-27` · Film the UI pages the gallery misses** — P3, S.
+  The UI polish batch (bevel widgets, body font, overflow rule) was filmed through `visual-examples/ui-gallery.json`
+  and the inventory, station and quest scenarios, but a few pages were never seen on screen: the group card (needs a
+  connected server), the Tab player list (a server session), the pickup feed, a quest requirement long enough to wrap
+  in the tracker, and the chest card in the side panel's place (blocked by `U-28`). *Hook:* `ui-gallery.json` plus a
+  scenario op that fakes a group state and a player list, `give` for pickups, and a quest with a long requirement line.
+- [ ] **`U-28` · Fix the chests scenario** — P2, S.
+  `visual-examples/chests.json` stops at step 26 (`chestrow`): "Chest row 1 is not listed (0 rows)" — the ruin chest it
+  opens lists nothing. Already failing before the UI batch (checked on 8170a1b0). *Hook:* `ScenarioUi.PickChestRow`,
+  the ruin chest's loot roll for that cell, or the scenario's coordinates.
 
 ### 4. Visual & particles
 
@@ -383,6 +393,12 @@ single-arc player.
   inventory row), so do the two together. Cosmetic half only is not worth a ticket on its own.
 
 ### 5. Misc / foundations
+
+- [ ] **`M-32` · Two failing chunk save store tests** — P1, S.
+  `ChunkSaveStoreTests.ArchiveFailureAtShutdownRetriesAcceptedPayloadAfterRejectedLateEnqueue(wholeFile: True)` and
+  `ManualRetryAfterAdmissionClosesPreservesFailedWriteForShutdown(wholeFile: True)` fail deterministically (the first
+  after a 10 s wait); they fail on 8170a1b0 too, before the UI batch, so the save store or the tests regressed earlier.
+  *Hook:* `ChunkSaveStore`'s shutdown retry path with whole-file archives.
 
 - [ ] **`M-2` · Gameplay SFX** — P1, M.
   `SfxManager`/`SfxMixer` play per-block hit groups and pickup, with an SFX volume slider. Still
