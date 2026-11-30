@@ -12,6 +12,9 @@ public enum PowerKind : byte
     /// <summary>A source that turns while water touches it.</summary>
     WaterWheel,
 
+    /// <summary>A source that turns while the disc its sails sweep is open air, faster the higher it stands.</summary>
+    Windmill,
+
     /// <summary>A machine the network drives (it reads the network's speed at its cell).</summary>
     Machine,
 
@@ -37,8 +40,8 @@ public enum PowerKind : byte
 public sealed record PowerProfile(PowerKind Kind, float Output, MachineKind Machine = MachineKind.None, float Seconds = 0f,
     float Capacity = 0f, float Draw = 0f)
 {
-    /// <summary>Whether it drives its network on its own (a crank, a water wheel).</summary>
-    public bool IsSource => Kind is PowerKind.Crank or PowerKind.WaterWheel;
+    /// <summary>Whether it drives its network on its own (a crank, a water wheel, a windmill).</summary>
+    public bool IsSource => Kind is PowerKind.Crank or PowerKind.WaterWheel or PowerKind.Windmill;
 
     /// <summary>Whether the power pass draws it turning (everything but a machine and a gearbox, which the chunk draws).</summary>
     public bool Spins => Kind is not (PowerKind.Machine or PowerKind.Gearbox);

@@ -20,4 +20,15 @@ public static class PowerConfig
     /// <summary>The draw a quern under an upright spinning block puts on that block's network (machines carry theirs in
     /// their <c>power.draw</c>).</summary>
     public const float QuernDraw = 2f;
+
+    /// <summary>How far round its hub a windmill's sails sweep, in cells across its axis: that whole disc has to be open
+    /// air (nothing solid) for it to turn.</summary>
+    public const int WindmillSweepRadius = 2;
+
+    /// <summary>The share of its output a windmill gives at sea level; it rises to all of it at
+    /// <see cref="WindmillFullHeight"/>.</summary>
+    public const float WindmillCalmShare = 0.25f;
+
+    /// <summary>Blocks above sea level where a windmill gives its full output.</summary>
+    public const float WindmillFullHeight = 80f;
 }

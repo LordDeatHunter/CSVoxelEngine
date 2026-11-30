@@ -158,6 +158,31 @@ public sealed class PowerTests
         Assert.Equal(network.Stalled, mirrored.Stalled);
     }
 
+    [Fact]
+    public void AWindmillTurnsOnlyWhileItsSweepIsOpenAirAndFasterTheHigherItStands()
+    {
+        var windmill = ContentRegistry.RequireBlock("windmill");
+        var (manager, chunk) = Area();
+        chunk.SetBlockRaw(8, 6, 8, windmill.Id, AlongX);
+        chunk.SetBlockRaw(9, 6, 8, Shaft.Id, AlongX);
+        var power = new PowerManager();
+        power.Update(PowerConfig.SweepSeconds, manager, authoritative: true);
+        power.Update(0.05f, manager, authoritative: true);
+        Assert.True(power.SpeedAt((9, 6, 8)) > 0f, "a windmill in open air stood still");
+
+        // A block in the disc its sails sweep stops it
+        chunk.SetBlockRaw(8, 6 + PowerConfig.WindmillSweepRadius, 8, ContentRegistry.RequireBlock("stone").Id, 0);
+        power.Update(0.05f, manager, authoritative: true);
+        Assert.Equal(0f, power.SpeedAt((9, 6, 8)));
+        chunk.SetBlockRaw(8, 6 + PowerConfig.WindmillSweepRadius, 8, 0, 0);
+
+        // The same windmill higher up catches more wind
+        var low = PowerManager.WindStrength(manager, Cell(8, 6, 8, windmill, AlongX));
+        chunk.SetBlockRaw(8, 11, 8, windmill.Id, AlongX);
+        var high = PowerManager.WindStrength(manager, Cell(8, 11, 8, windmill, AlongX));
+        Assert.True(high > low && low > 0f, $"wind {low} low, {high} high");
+    }
+
     private static BlockType Crusher => ContentRegistry.RequireBlock("crusher");
     private static BlockType Gearbox => ContentRegistry.RequireBlock("gearbox");
     private static BlockType Clutch => ContentRegistry.RequireBlock("clutch");

@@ -132,7 +132,7 @@ the other while still being faster together.
 - [ ] **`P-19` · Power & rotation** — P2, L.
   The hand crank, the water wheel and shaft networks shipped (recipes-and-metalworks.md "Power networks"), from sawn
   wooden gears, and a quern under an upright turning shaft grinds by itself; the load model (capacity and draw, an
-  overloaded network stalls), the 2:1 gearbox and the clutch shipped too. Left: the windmill and steam as further sources.
+  overloaded network stalls), the 2:1 gearbox, the clutch and the windmill shipped too. Left: steam as a further source.
   **Milestone 3.**
 - [ ] **`P-20` · Logistics: belts / pipes / carts** — P2, L.
   Move items and fluids between machines. Machines pull from and push to the chests against them by per-side roles, item

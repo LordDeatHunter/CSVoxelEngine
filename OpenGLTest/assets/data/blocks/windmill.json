@@ -1,0 +1,17 @@
+{
+  // A windmill (plans/TODO.md P-19): turns its network at its output while the disc its sails sweep, two cells round the
+  // hub across its axis, is open air, faster the higher above sea level it stands (PowerManager.WindStrength). Placed like
+  // a shaft against the end of one. Made at a workbench from a bronze gear, a shaft and eight oak planks. Drawn spinning
+  // by the power pass; the model is a placeholder (USER_TODO.md).
+  "name": "Windmill",
+  "model": "block/windmill",
+  "facing": "horizontal",
+  // Upright on a floor or ceiling, or lying out of the wall it is placed against: the axis it turns about
+  "axisFromFace": true,
+  "power": { "kind": "windmill", "output": 2, "capacity": 12 },
+  "hardness": 4,
+  "sfx": "hit_wood",
+  "occludes": false,
+  // The sails sweep two cells round the hub, far past any hitbox: the hub cell collides and is picked as a whole cube
+  "castsAO": false
+}

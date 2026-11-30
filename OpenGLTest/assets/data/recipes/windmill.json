@@ -1,0 +1,10 @@
+{
+  "result": "block/windmill",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/bronze_gear", "count": 1 },
+    { "item": "block/shaft", "count": 1 },
+    { "item": "block/oak_planks", "count": 8 }
+  ]
+}

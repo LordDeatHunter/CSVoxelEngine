@@ -8,7 +8,8 @@
   // the shaft past it reads twice the wheel's speed and the run's load; "gearbox_slow": the shaft before it at the wheel's
   // speed); a crank drives two crushers end to end, more than it carries ("stalled": the crusher's label says so); a
   // fourth wheel drives a clutch the flier right-clicks open ("clutch_open": the clutch reads disengaged, "clutch_cut":
-  // the shaft past it stands still).
+  // the shaft past it stands still). Last a windmill on a shaft 7 blocks over the grass, its sails in open air
+  // ("windmill_a", "windmill_b": the sails turned; "windmill_label": the shaft's speed and load).
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
@@ -68,6 +69,18 @@
     { "op": "screenshot", "name": "clutch_open" },
     { "op": "teleport", "pos": [148.5, 14.9, 267.3], "yaw": -90, "pitch": -13 },
     { "op": "wait", "seconds": 0.5 },
-    { "op": "screenshot", "name": "clutch_cut" }
+    { "op": "screenshot", "name": "clutch_cut" },
+    { "op": "setblock", "pos": [146, 20, 262], "block": "windmill", "state": 2 },
+    { "op": "setblock", "pos": [147, 20, 262], "block": "shaft", "state": 2 },
+    { "op": "setblock", "pos": [148, 20, 262], "block": "shaft", "state": 2 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "teleport", "pos": [140.5, 20.4, 262.5], "yaw": 0, "pitch": 0 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "windmill_a", "hideHud": true },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "windmill_b", "hideHud": true },
+    { "op": "teleport", "pos": [148.5, 20.9, 264.3], "yaw": -90, "pitch": -13 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "windmill_label" }
   ]
 }

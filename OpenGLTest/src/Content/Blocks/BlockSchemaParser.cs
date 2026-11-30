@@ -322,11 +322,12 @@ internal static class BlockSchemaParser
             "shaft" => PowerKind.Shaft,
             "crank" => PowerKind.Crank,
             "water_wheel" => PowerKind.WaterWheel,
+            "windmill" => PowerKind.Windmill,
             "machine" => PowerKind.Machine,
             "gearbox" => PowerKind.Gearbox,
             "clutch" => PowerKind.Clutch,
             _ => throw new InvalidOperationException(
-                $"Block '{path}' has power.kind '{definition.Kind}'; expected shaft, crank, water_wheel, machine, gearbox or clutch."),
+                $"Block '{path}' has power.kind '{definition.Kind}'; expected shaft, crank, water_wheel, windmill, machine, gearbox or clutch."),
         };
         var profile = new PowerProfile(kind, definition.Output ?? 0f, ParseMachine(definition, kind, path),
             definition.Seconds ?? 0f, definition.Capacity ?? 0f, definition.Draw ?? 0f);
@@ -335,7 +336,7 @@ internal static class BlockSchemaParser
             throw new InvalidOperationException(
                 $"Block '{path}' has power.output {definition.Output}; a source gives above 0 and at most {PowerProfile.MaxOutput}.");
         if (!profile.IsSource && definition.Output != null)
-            throw new InvalidOperationException($"Block '{path}' gives power.output, but only a crank or a water wheel gives power.");
+            throw new InvalidOperationException($"Block '{path}' gives power.output, but only a crank, a water wheel or a windmill gives power.");
         var works = profile.Machine is MachineKind.Crush or MachineKind.Saw;
         if (works && !(profile.Seconds > 0f))
             throw new InvalidOperationException($"Block '{path}' has power.seconds {definition.Seconds}; a crusher or a sawmill takes above 0.");
@@ -349,7 +350,7 @@ internal static class BlockSchemaParser
     {
         if (profile.IsSource != (definition.Capacity != null))
             throw new InvalidOperationException(
-                $"Block '{path}': a crank or a water wheel, and only one, gives power.capacity.");
+                $"Block '{path}': a crank, a water wheel or a windmill, and only one, gives power.capacity.");
         var machine = profile.Kind == PowerKind.Machine;
         if (machine != (definition.Draw != null))
             throw new InvalidOperationException($"Block '{path}': a machine, and only one, gives power.draw.");

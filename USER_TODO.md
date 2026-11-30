@@ -18,8 +18,9 @@
 - [ ] **Javelin model** — `models/item/javelin.bbmodel` (the first 3D item, built in Blockbench over MCP: nine cubes, a generated 32x32 skin embedded). Reshape the blocky stone head and repaint the skin; keep it upright (tip +Y), centered on the origin, cubes unrotated.
 - [ ] **Leaf fringe tiles** — `blocks/<species>_leaves_fringe_textureless.png` (oak, spruce, baobab, stone pine, mahogany) and `blocks/sky_oak_leaves_fringe.png` are cut from the leaf tiles by `tools/generate-leaf-fringe-textures.py` (the leaf texels kept inside ~26 seeded jagged clumps). Draw real sparse leaf-clump tiles (32x32, seamless, roughly a third covered, the tinted ones gray at a mean near 98), then delete the generator.
 - [ ] **Power blocks** — `models/block/shaft.json`, `hand_crank.json`, `water_wheel.json`, `clutch.json` (a rod and a
-  plank collar) and `gearbox.json` (a plank casing, its north face, the fast end, a log end; drawn standing still by the
-  chunk) are hand-written JSON boxes wearing `oak_log_side` and `oak_planks`. Replace with Blockbench models
+  plank collar), `gearbox.json` (a plank casing, its north face, the fast end, a log end; drawn standing still by the
+  chunk) and `windmill.json` (a hub and four spars with plank blades reaching 2 cells round it) are hand-written JSON
+  boxes wearing `oak_log_side` and `oak_planks`. Replace with Blockbench models
   authored along Z about the cell's center axis (the power pass spins them about it); keep each axle end to end so a run
   reads as one shaft, and keep the hitbox boxes equal to the model's parts.
 - [ ] **Powered machines** — `models/block/crusher.json`, `sawmill.json` and `mechanical_bellows.json` are hand-written

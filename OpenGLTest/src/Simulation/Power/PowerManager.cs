@@ -14,8 +14,8 @@ namespace VoxelEngine.Simulation.Power;
 /// loaded chunks whose palette holds a power block and rebuilds the networks (<see cref="PowerNetworks"/>), so no edit path
 /// needs a hook of its own. The authoritative side (singleplayer, the server) runs the sources: a hand crank a player
 /// turned (<see cref="Crank"/>) spins its network up to its output and runs down over
-/// <see cref="PowerConfig.CrankSpinSeconds"/>, a water wheel turns at its output while water touches it below or beside,
-/// and a network turns at its strongest source, unless its machines draw more than its running sources' capacity
+/// <see cref="PowerConfig.CrankSpinSeconds"/>, a water wheel turns at its output while water touches it below or beside, a
+/// windmill at its output scaled by the wind (<see cref="WindStrength"/>), and a network turns at its strongest source, unless its machines draw more than its running sources' capacity
 /// (stalled) or its gearboxes disagree (jammed): then it stands still. A client builds the same networks from its
 /// mirrored cells and takes only each network's speed, capacity and stall from the server (<see cref="WriteNet"/>/
 /// <see cref="ReadNet"/>, by the network's key at the end of the station snapshot). Both sides turn each network's angle
@@ -204,9 +204,13 @@ public sealed class PowerManager
         foreach (var cell in network.Cells)
         {
             if (!cell.Profile.IsSource) continue;
-            var output = cell.Profile.Kind == PowerKind.Crank
-                ? cell.Profile.Output * MathUtils.Clamp01(_crankLeft.GetValueOrDefault(cell.Cell) / PowerConfig.CrankSpinSeconds)
-                : WaterTouches(chunks, cell.Cell) ? cell.Profile.Output : 0f;
+            var output = cell.Profile.Kind switch
+            {
+                PowerKind.Crank => cell.Profile.Output
+                                   * MathUtils.Clamp01(_crankLeft.GetValueOrDefault(cell.Cell) / PowerConfig.CrankSpinSeconds),
+                PowerKind.Windmill => cell.Profile.Output * WindStrength(chunks, cell),
+                _ => WaterTouches(chunks, cell.Cell) ? cell.Profile.Output : 0f,
+            };
             if (output <= 0f) continue;
             capacity += cell.Profile.Capacity;
             speed = MathF.Max(speed, output / network.RatioOf(cell.Cell));
@@ -214,6 +218,32 @@ public sealed class PowerManager
         network.Capacity = capacity;
         network.Stalled = capacity > 0f && network.Draw > capacity;
         network.Speed = network.Stalled || network.Jammed ? 0f : MathF.Min(speed, PowerProfile.MaxOutput);
+    }
+
+    /// <summary>
+    /// How strongly the wind turns a windmill at <paramref name="windmill"/>: 0 while anything solid stands in the disc its
+    /// sails sweep (<see cref="PowerConfig.WindmillSweepRadius"/> round the hub, across its axis), else from
+    /// <see cref="PowerConfig.WindmillCalmShare"/> at sea level up to 1 at <see cref="PowerConfig.WindmillFullHeight"/>
+    /// above it.
+    /// </summary>
+    public static float WindStrength(ChunkManager chunks, PowerCell windmill)
+    {
+        var (x, y, z) = windmill.Cell;
+        var radius = PowerConfig.WindmillSweepRadius;
+        for (var a = -radius; a <= radius; a++)
+        for (var b = -radius; b <= radius; b++)
+        {
+            if (a == 0 && b == 0) continue;
+            var cell = windmill.Axis switch
+            {
+                0 => (x, y + a, z + b),
+                1 => (x + a, y, z + b),
+                _ => (x + a, y + b, z),
+            };
+            if (!chunks.TryGetCell(cell.Item1, cell.Item2, cell.Item3, out var id, out _) || BlockType.IsSolid(id)) return 0f;
+        }
+        var height = MathUtils.Clamp01((y - WorldGenerationConfig.SeaLevel) / PowerConfig.WindmillFullHeight);
+        return PowerConfig.WindmillCalmShare + (1f - PowerConfig.WindmillCalmShare) * height;
     }
 
     // Water (a fluid that does not glow) in the cell below or one beside
