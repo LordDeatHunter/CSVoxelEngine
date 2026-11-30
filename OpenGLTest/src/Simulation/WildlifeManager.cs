@@ -26,7 +26,8 @@ namespace VoxelEngine.Simulation;
 /// (<see cref="MobSpawner.TryFindSurfaceSpawn(ChunkManager, SpawnOrigin, float, float, int, out int, out int, out int)"/>),
 /// the species picked for the column's biome (<see cref="WildlifeSpawnRules"/>), under the wildlife budget
 /// (<see cref="MobCaps.WildlifeCap"/>) that stands beside the hostile mobs' cap; a fire wisp rises over lava
-/// instead (<see cref="TrySpawnWisp"/>). At night the species that sleep
+/// instead (<see cref="TrySpawnWisp"/>), and the critters among the species come from a <see cref="CritterSpawner"/>
+/// on a clock and a budget of their own. At night the species that sleep
 /// lie down (<see cref="Animal.TickSleep"/>), and a sleeping animal is handed no target. Main thread only.
 /// </summary>
 public sealed class WildlifeManager : RealmMobManager<Animal>
@@ -41,6 +42,9 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     // How deep the night of the frame being ticked is (DayCycle.NightFactor)
     private float _night;
 
+    // The critters among the species spawn on a clock and under a budget of their own
+    private readonly CritterSpawner _critters;
+
     /// <summary>
     /// Takes every wild animal among <paramref name="types"/>, validating its content first so a model missing a
     /// part, clip or event fails at startup naming its file; any other entity is ignored. Joins
@@ -52,6 +56,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         : base(caps)
     {
         _bystanders = bystanders;
+        _critters = new CritterSpawner(this, Caps);
         foreach (var type in types)
         {
             if (WildlifeSpecies.KindOf(type.Name) is not { } kind) continue;
@@ -62,6 +67,21 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
 
     /// <inheritdoc />
     public override bool IsWildlife => true;
+
+    /// <inheritdoc />
+    public override int LivingCritters
+    {
+        get
+        {
+            var count = 0;
+            foreach (var mob in Mobs)
+                if (!mob.IsDying && WildlifeSpecies.IsCritter(mob.Kind)) count++;
+            return count;
+        }
+    }
+
+    /// <summary>Whether the content of species <paramref name="kind"/> is registered, so it can spawn.</summary>
+    public bool Runs(WildlifeKind kind) => _types[(int)kind] != null;
 
     /// <inheritdoc />
     protected override bool SpawnAllowed => Caps.AllowsWildlifeSpawn;
@@ -104,6 +124,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         RallyFlocks(targets);
         TakeLoot(drops);
         UpdateSpawning(deltaTime, chunks, targets);
+        _critters.Update(deltaTime, chunks, targets, night);
     }
 
     // Each calm crow with nothing in its claws picks the nearest loose item within its range; a prize another
@@ -310,7 +331,8 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     protected override float ShoveSpeedOf(Animal mob) => mob.ShoveSpeed;
 
     // Each turn of the shared timer first may raise a fire wisp over lava near the next target in turn, then
-    // searches the surface ring round it (never round one underground, who would not see the herd), rolls the species its column holds and places that one animal.
+    // searches the surface ring round it (never round one underground, who would not see the herd), rolls the animal
+    // its column holds (never a critter: those are the critter spawner's) and places that one.
     private void UpdateSpawning(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets)
     {
         if (!TryTakeSpawnTurn(deltaTime, targets, WildlifeConfig.SpawnIntervalSeconds, out var target)) return;
@@ -333,29 +355,10 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         var nearWater = MobSpawner.IsNearSurfaceWater(chunks, x, z, WildlifeConfig.NearWaterRadiusBlocks);
         var at = new Vector3(x + 0.5f, groundY + 1f, z + 0.5f);
         var picked = WildlifeSpawnRules.Pick(MobSpawner.SurfaceBiomeAt(chunks, x, z), nearWater, Random.Shared.NextSingle(),
-            kind => _types[(int)kind] is { } type && (!type.IsMiniboss || Caps.AllowsMiniboss(at)),
+            kind => !WildlifeSpecies.IsCritter(kind) && _types[(int)kind] is { } type
+                    && (!type.IsMiniboss || Caps.AllowsMiniboss(at)),
             WildlifeSpawnRules.IsHighland(groundY), _night, nearWater && MobSpawner.IsBeach(chunks, x, groundY, z));
-        if (picked is not { } rule) return;
-
-        if (!Place(chunks, rule.Kind, x, groundY, z)) return;
-        // A critter comes in a group (a swarm of fireflies, a few butterflies): the rest on the dry ground about it
-        var (min, max) = WildlifeSpecies.GroupOf(rule.Kind);
-        var more = Random.Shared.Next(min, max + 1) - 1;
-        for (var i = 0; i < more; i++)
-            PlaceNear(chunks, rule.Kind, x, z);
-    }
-
-    // One more of a group within CritterGroupSpreadBlocks of column (x, z), on its own dry ground; skipped where none
-    private void PlaceNear(ChunkManager chunks, WildlifeKind kind, int x, int z)
-    {
-        var spread = WildlifeConfig.CritterGroupSpreadBlocks;
-        var nx = x + (int)MathF.Round((Random.Shared.NextSingle() * 2f - 1f) * spread);
-        var nz = z + (int)MathF.Round((Random.Shared.NextSingle() * 2f - 1f) * spread);
-        var column = chunks.WorldSource.GetColumn(VoxelCoords.WorldToChunk(nx), VoxelCoords.WorldToChunk(nz));
-        var i = VoxelCoords.ColumnIndex(VoxelCoords.WorldToLocal(nx), VoxelCoords.WorldToLocal(nz));
-        var ground = column.Heights[i];
-        if (ground < column.WaterLevel[i]) return;
-        Place(chunks, kind, nx, ground, nz);
+        if (picked is { } rule) Place(chunks, rule.Kind, x, groundY, z);
     }
 
     /// <inheritdoc />
@@ -483,9 +486,9 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     }
 
     // One animal of the species over ground cell (x, y, z): standing on it, or for a flyer in the air a few
-    // blocks above; false when its body would overlap a block there (a wide body beside a trunk, a flyer under
+    // blocks above; none when its body would overlap a block there (a wide body beside a trunk, a flyer under
     // a canopy) or the hard cap is full
-    private bool Place(ChunkManager chunks, WildlifeKind kind, int x, int y, int z)
+    private void Place(ChunkManager chunks, WildlifeKind kind, int x, int y, int z)
     {
         var name = WildlifeSpecies.NameOf(kind);
         var height = WildlifeSpecies.HeightOf(name);
@@ -494,10 +497,8 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         if (WildlifeSpecies.Flies(kind))
             center.Y += MathUtils.Lerp(WildlifeConfig.AirSpawnLiftMinBlocks, WildlifeConfig.AirSpawnLiftMaxBlocks,
                 Random.Shared.NextSingle());
-        if (BoxSweep.IsColliding(center, new Vector3(halfWidth, height * 0.5f, halfWidth), chunks)) return false;
-        var animal = Spawn(name, center);
-        // A natural spawn takes the danger of where it stands (the regional ladder); a critter never does
-        if (!WildlifeSpecies.IsCritter(kind)) animal?.ApplyRegionDanger(Random.Shared);
-        return animal != null;
+        if (BoxSweep.IsColliding(center, new Vector3(halfWidth, height * 0.5f, halfWidth), chunks)) return;
+        // A natural spawn takes the danger of where it stands (the regional ladder)
+        Spawn(name, center)?.ApplyRegionDanger(Random.Shared);
     }
 }

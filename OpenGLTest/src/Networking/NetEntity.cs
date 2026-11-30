@@ -49,6 +49,10 @@ public enum NetEntityKind : byte
     Beetle = 38,
     Frog = 39,
     Crab = 40,
+    Moth = 41,
+    EmberMoth = 42,
+    FrostMoth = 43,
+    AshMoth = 44,
 
     // The crawlers sit clear of the animals' run, which grows with every new species
     Spider = 64,

@@ -17,6 +17,11 @@ public interface IMobPopulation
     /// enemy's place nor the other way round. False for every hostile kind.</summary>
     bool IsWildlife => false;
 
+    /// <summary>How many of <see cref="LivingCount"/> are critters (the small life: a moth, a beetle), which fill
+    /// a third budget (<see cref="MobCaps.CritterCap"/>) beside the animals', so a swarm never takes a herd's
+    /// place. 0 for every kind that has none.</summary>
+    int LivingCritters => 0;
+
     /// <summary>Whether a living miniboss (<see cref="EntityType.IsMiniboss"/>) of this kind stands within
     /// <paramref name="radius"/> blocks of <paramref name="at"/>. False for a kind that has none.</summary>
     bool HasMinibossWithin(Vector3 at, float radius) => false;

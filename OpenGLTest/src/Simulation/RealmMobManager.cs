@@ -20,8 +20,7 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
 {
     private readonly List<TMob> _mobs = [];
     private readonly List<ushort> _loot = [];
-    private float _spawnTimer;
-    private int _spawnCursor;
+    private readonly SpawnTurnTimer _spawnTurn = new();
 
     /// <summary>Joins <paramref name="caps"/> (the world's), or caps itself alone when none is given (tests).</summary>
     protected RealmMobManager(MobCaps? caps)
@@ -35,6 +34,9 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
 
     /// <inheritdoc />
     public virtual bool IsWildlife => false;
+
+    /// <inheritdoc />
+    public virtual int LivingCritters => 0;
 
     /// <summary>Whether the cap this manager's ring spawns answer to has room: the hostile natural cap, or the
     /// wildlife budget for the animals' manager.</summary>
@@ -219,21 +221,8 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
     /// then searches.
     /// </summary>
     protected bool TryTakeSpawnTurn(float deltaTime, IReadOnlyList<IMobTarget> targets, float intervalSeconds,
-        out IMobTarget target)
-    {
-        target = null!;
-        if (!SpawnAllowed) return false;
-
-        _spawnTimer += deltaTime * SpawnHaste;
-        if (_spawnTimer < intervalSeconds) return false;
-        _spawnTimer = 0f;
-
-        if (targets.Count == 0) return false;
-        var index = _spawnCursor % targets.Count;
-        _spawnCursor = index + 1;
-        target = targets[index];
-        return true;
-    }
+        out IMobTarget target) =>
+        _spawnTurn.TryTake(deltaTime, targets, intervalSeconds, SpawnAllowed, SpawnHaste, out target);
 
     // Walking into a grounded realm mob is harmless: the player shoves it (a heavy one barely moves)
     private void ShoveOffTargets(TMob mob, IReadOnlyList<IMobTarget> targets)

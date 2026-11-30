@@ -8,7 +8,7 @@ namespace VoxelEngine.Entities.Wildlife;
 /// <summary>
 /// A small flying critter (a firefly, a butterfly): one hit point (its entity file), never noticing anybody, so it
 /// only ever drifts about between wander points at its own <see cref="FlightTuning"/>, low over the ground, and never
-/// perches. It keeps its species' <see cref="Hours"/> (<see cref="WildlifeSpecies.HoursOf"/>). Its model needs only
+/// perches; a species may be drawn somewhere instead (<see cref="Lure"/>: a moth to a light). It keeps its species' <see cref="Hours"/> (<see cref="WildlifeSpecies.HoursOf"/>). Its model needs only
 /// the flyer's groups and the idle and fly clips. Main thread only.
 /// </summary>
 public abstract class FlyingCritter(EntityType type, Vector3 position, FlightTuning flight, bool spawnIn)
@@ -77,7 +77,15 @@ public abstract class FlyingCritter(EntityType type, Vector3 position, FlightTun
     /// <inheritdoc />
     protected override Vector3 Decide(float dist, Vector3 toward, ChunkManager chunks, IMobTarget target) => Vector3.Zero;
 
+    /// <summary>Where something draws it this frame instead of its wander point (a light it circles), or null:
+    /// nothing, by default. Asked once a frame, on the authoritative side.</summary>
+    protected virtual Vector3? Lure(float deltaTime, ChunkManager chunks) => null;
+
+    // Drawn somewhere it flies at its full speed; wandering, at the stroll every mob keeps
     /// <inheritdoc />
-    protected override void FlyToward(IMobTarget? target, Vector3? wander, float deltaTime, ChunkManager chunks) =>
-        Fly(wander, chasing: false, MobConfig.MobWanderSpeedFactor * MoveFactor, deltaTime, chunks);
+    protected override void FlyToward(IMobTarget? target, Vector3? wander, float deltaTime, ChunkManager chunks)
+    {
+        if (Lure(deltaTime, chunks) is { } lure) Fly(lure, chasing: false, MoveFactor, deltaTime, chunks);
+        else Fly(wander, chasing: false, MobConfig.MobWanderSpeedFactor * MoveFactor, deltaTime, chunks);
+    }
 }

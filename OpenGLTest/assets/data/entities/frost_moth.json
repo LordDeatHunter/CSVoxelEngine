@@ -1,0 +1,11 @@
+{
+  "name": "Frost Moth",
+  // The pale moth of the frozen caves, glowing faintly and drawn to anything that glows (Moth, LightLure,
+  // WildlifeConfig). A critter: one hit point, it never notices anybody. Its model is authored four times too big
+  "attitude": "neutral",
+  "hp": 1,
+  "scale": 0.25,
+  "emissive": 1.6,
+  "blood": { "color": [170, 220, 240] },
+  "model": "assets/models/entity/frost_moth.bbmodel"
+}

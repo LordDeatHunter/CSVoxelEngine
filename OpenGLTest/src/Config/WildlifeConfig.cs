@@ -15,6 +15,40 @@ public static class WildlifeConfig
     // An animal no target keeps in play (MobTargets.OutOfPlay at DespawnRadiusBlocks) fades out; unlike a
     // hostile mob it never despawns for standing idle.
     public const int WildlifeCap = 60;
+
+    // --- The critters' own budget and spawning (MobCaps.CritterCap, CritterSpawner) ---
+    // Up to CritterCap critters live around each player, beside the animals and never in their place. Every
+    // CritterSpawnIntervalSeconds (sooner the emptier, MobCaps.CritterSpawnHaste) one spot is searched in the
+    // CritterSpawnMin..MaxRadiusBlocks ring around a target, nearer than an animal's since a critter is too small
+    // to see from far: dry surface ground, or a cave or hell floor around a target standing in one
+    // (CritterCave*: any light will do, no critter shuns a torch). A flyer appears
+    // CritterAirLiftMin..MaxBlocks over its floor, low enough for a cave.
+    public const int CritterCap = 40;
+    public const float CritterSpawnIntervalSeconds = 4f;
+    public const float CritterSpawnMinRadiusBlocks = 14f;
+    public const float CritterSpawnMaxRadiusBlocks = 44f;
+    public const int CritterSpawnTries = 8;
+    public const float CritterCaveMinRadiusBlocks = 6f;
+    public const float CritterCaveMaxRadiusBlocks = 28f;
+    public const int CritterCaveSearchHalfHeight = 8;
+    public const int CritterCaveScanDepth = 12;
+    public const float CritterAirLiftMinBlocks = 0.3f;
+    public const float CritterAirLiftMaxBlocks = 1.2f;
+    // The rest of a group stands on the first floor found within CritterGroupFloorScanBlocks under a little above
+    // the first one's
+    public const int CritterGroupFloorScanBlocks = 6;
+
+    // By night LampTurnChance of the surface turns first look for lit ground LampSpawnMin..MaxRadiusBlocks from the
+    // target (block light of LampMinBlockLight or more where it would fly, LampSpawnTries columns), where a
+    // light-drawn species (WildlifeSpecies.IsLightDrawn) appears, unless LampMaxNearby of it already fly within
+    // LampCrowdRadiusBlocks: a lit base draws its moths without filling the critter cap with them.
+    public const float LampTurnChance = 0.5f;
+    public const float LampSpawnMinRadiusBlocks = 3f;
+    public const float LampSpawnMaxRadiusBlocks = 22f;
+    public const int LampSpawnTries = 10;
+    public const int LampMinBlockLight = 9;
+    public const int LampMaxNearby = 6;
+    public const float LampCrowdRadiusBlocks = 10f;
     public const float SpawnIntervalSeconds = 5f;
     public const float SpawnMinRadiusBlocks = 36f;
     public const float SpawnMaxRadiusBlocks = 64f;
@@ -635,4 +669,45 @@ public static class WildlifeConfig
     public const float FrogHalfExtent = 0.14f;
     public const float FrogWalkSpeed = 1.3f;
     public const float FrogJumpSpeed = 6f;
+
+    // --- Moths (Moth: the moth, the ember moth, the frost moth, the ash moth) ---
+    // One rig and body. The moth flies the surface nights and the ember moth the Charred ones, the frost moth the
+    // frozen caves and the ash moth hell's ashlands, at any hour. All but the ash moth are drawn to light.
+    public const float MothSpawnWeight = 4f;
+    public const float EmberMothSpawnWeight = 5f;
+    public const float FrostMothSpawnWeight = 5f;
+    public const float AshMothSpawnWeight = 5f;
+    public const int MothGroupMin = 2;
+    public const int MothGroupMax = 4;
+    public const int AshMothGroupMin = 4;
+    public const int AshMothGroupMax = 8;
+    public const float MothHeight = 0.1f;
+    public const float MothHalfExtent = 0.13f;
+    public const float MothCruiseSpeed = 2f;
+    public const float MothVerticalSpeed = 1.5f;
+    public const float MothAcceleration = 6f;
+    public const float MothHoverMinBlocks = 0.6f;
+    public const float MothHoverMaxBlocks = 3f;
+    public const float MothMinClearanceBlocks = 0.3f;
+    public const float MothBobBlocks = 0.35f;
+    public const float MothBobHz = 2.6f;
+    public const float AshMothCruiseSpeed = 0.9f;
+    public const float AshMothVerticalSpeed = 0.7f;
+    public const float AshMothBobBlocks = 0.2f;
+    public const float AshMothBobHz = 1.1f;
+
+    // --- The light lure (LightLure) ---
+    // A light-drawn flyer looks every LightLureScanSeconds for the nearest block emitting LightLureMinEmission or
+    // more within LightLureRangeBlocks (LightLureRangeUpBlocks up or down) that nothing solid hides, and circles it
+    // LightLureOrbitMin..MaxBlocks out at LightLureOrbitRadiansPerSecond, LightLureOrbitLiftBlocks over its center
+    // and bobbing LightLureOrbitBobBlocks.
+    public const float LightLureScanSeconds = 2.5f;
+    public const float LightLureRangeBlocks = 8f;
+    public const float LightLureRangeUpBlocks = 4f;
+    public const int LightLureMinEmission = 8;
+    public const float LightLureOrbitMinBlocks = 0.7f;
+    public const float LightLureOrbitMaxBlocks = 1.5f;
+    public const float LightLureOrbitRadiansPerSecond = 1.6f;
+    public const float LightLureOrbitLiftBlocks = 0.4f;
+    public const float LightLureOrbitBobBlocks = 0.3f;
 }

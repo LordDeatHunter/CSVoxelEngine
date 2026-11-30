@@ -1,0 +1,39 @@
+// Moths (Moth, EmberMoth, FrostMoth, AshMoth) and the light that draws them: run with
+// VOXEL_SCRIPT=visual-examples/moths.json VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/moths/.
+// The camera hovers low over goblins.json's forest clearing at midnight under a forced clear sky and plants a torch
+// in front of it. "lamp_moths" is the torch half a minute later, with whatever moths the critter
+// spawner's lamp turns brought to it; "moths_at_torch" adds three more spawned a few blocks off, which have flown in
+// to circle the flame; "all_moths" is the four species side by side from close up, just spawned in front of the camera (moth,
+// ember moth, frost moth, ash moth from left to right: the ember and frost moths' wing marks glow).
+{
+  "steps": [
+    { "op": "teleport", "pos": [-43.5, 13.5, 60.5], "yaw": -90, "pitch": -8 },
+    { "op": "fly" },
+    { "op": "wait", "seconds": 10 },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "chat", "action": "type", "text": "/time midnight" },
+    { "op": "chat", "action": "send" },
+    { "op": "teleport", "pos": [-43.5, 12.5, 60.0], "yaw": -90, "pitch": -45 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "give", "block": "torch", "count": 1 },
+    { "op": "place" },
+    { "op": "give", "block": "dirt", "count": 1 },
+    { "op": "teleport", "pos": [-43.5, 12.3, 62.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "screenshot", "name": "lamp_moths", "hideHud": true },
+    { "op": "spawn", "entity": "moth", "pos": [-47.5, 58.5] },
+    { "op": "spawn", "entity": "moth", "pos": [-40.5, 57.5] },
+    { "op": "spawn", "entity": "moth", "pos": [-43.5, 54.5] },
+    { "op": "wait", "seconds": 7 },
+    { "op": "screenshot", "name": "moths_at_torch", "hideHud": true },
+    { "op": "teleport", "pos": [-43.5, 11.6, 61.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "spawn", "entity": "moth", "pos": [-44.4, 11.1, 60.0] },
+    { "op": "spawn", "entity": "ember_moth", "pos": [-43.8, 11.1, 60.0] },
+    { "op": "spawn", "entity": "frost_moth", "pos": [-43.2, 11.1, 60.0] },
+    { "op": "spawn", "entity": "ash_moth", "pos": [-42.6, 11.1, 60.0] },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "all_moths", "hideHud": true }
+  ]
+}

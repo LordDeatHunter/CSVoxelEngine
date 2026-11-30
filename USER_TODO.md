@@ -440,6 +440,13 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   six humanoid group names (wings and front legs are `ArmL`/`ArmR`), everything nested under `Torso`, the clips `idle`,
   `fly` (firefly, butterfly) or `walk` (beetle, frog), `hurt`, `death` and `spawn`, and the firefly's mask matching its
   skin's layout. Delete the generator once the art is hand-made.
+- [ ] **Moths** — `moth.bbmodel`, `ember_moth.bbmodel`, `frost_moth.bbmodel`, `ash_moth.bbmodel` (one rig, four embedded
+  64x64 skins of 6-8 colors: brown with eye-spots, charcoal with ember marks, pale blue, ash gray) and the masks
+  `textures/entities_emissive/ember_moth.png` and `frost_moth.png` (the wing bands, spots and, on the ember moth, the
+  abdomen rings). Built in Blockbench through its MCP plugin from a throwaway session script (no generator in
+  `tools/`), authored four times too big and drawn at the entity files' `scale`. Keep the six humanoid group names
+  (the wings are `ArmL`/`ArmR`), everything nested under `Torso`, the clips `idle`, `fly`, `hurt`, `death` and `spawn`,
+  and each mask matching its skin's layout.
 - [ ] **Dragonfly, Crow and Deer** — `dragonfly.bbmodel`/`.png` (man-sized, 128x128 skin: green thorax, banded blue
   abdomen, red eyes, cutout wing cells), `crow.bbmodel`/`.png` (64x64, blue-black, cutout feather tips) and
   `deer.bbmodel`/`.png` (a spotted stag, 128x128). Made by `tools/generate-critter-models.py`. All three are wired in, and

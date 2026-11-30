@@ -30,6 +30,10 @@ public enum WildlifeKind : byte
     Beetle = 20,
     Frog = 21,
     Crab = 22,
+    Moth = 23,
+    EmberMoth = 24,
+    FrostMoth = 25,
+    AshMoth = 26,
 }
 
 /// <summary>
@@ -45,7 +49,8 @@ public static class WildlifeSpecies
          CorpseBloom.EntityName, Centipede.EntityName, Fish.CodName, Fish.SalmonName, Fish.TunaName, Shark.EntityName,
          Jellyfish.EntityName, Scorchback.EntityName, JungleStalker.EntityName, VenomSpitter.EntityName,
          FireSalamander.EntityName, FireWisp.EntityName, SkyJellyfish.EntityName, Firefly.EntityName,
-         Butterfly.EntityName, Beetle.EntityName, Frog.EntityName, Crab.EntityName];
+         Butterfly.EntityName, Beetle.EntityName, Frog.EntityName, Crab.EntityName,
+         Moth.MothName, Moth.EmberName, Moth.FrostName, Moth.AshName];
 
     /// <summary>The species an entity name belongs to, or null for any other entity.</summary>
     public static WildlifeKind? KindOf(string name)
@@ -84,6 +89,8 @@ public static class WildlifeSpecies
         WildlifeKind.Beetle => new Beetle(type, position, spawnIn),
         WildlifeKind.Frog => new Frog(type, position, spawnIn),
         WildlifeKind.Crab => new Crab(type, position, spawnIn),
+        WildlifeKind.Moth or WildlifeKind.EmberMoth or WildlifeKind.FrostMoth or WildlifeKind.AshMoth =>
+            new Moth(type, position, KindOf(type.Name)!.Value, spawnIn),
         _ => null,
     };
 
@@ -113,6 +120,9 @@ public static class WildlifeSpecies
             case WildlifeKind.Beetle: Beetle.ValidateContent(type); break;
             case WildlifeKind.Frog: Frog.ValidateContent(type); break;
             case WildlifeKind.Crab: Crab.ValidateContent(type); break;
+            case WildlifeKind.Moth or WildlifeKind.EmberMoth or WildlifeKind.FrostMoth or WildlifeKind.AshMoth:
+                Moth.ValidateContent(type);
+                break;
         }
     }
 
@@ -141,23 +151,33 @@ public static class WildlifeSpecies
         WildlifeKind.Beetle => WildlifeConfig.BeetleHeight,
         WildlifeKind.Frog => WildlifeConfig.FrogHeight,
         WildlifeKind.Crab => WildlifeConfig.CrabHeight,
+        WildlifeKind.Moth or WildlifeKind.EmberMoth or WildlifeKind.FrostMoth or WildlifeKind.AshMoth =>
+            WildlifeConfig.MothHeight,
         _ => 0f,
     };
 
     /// <summary>Whether <paramref name="kind"/> is a flyer, which spawns in the air over its column.</summary>
     public static bool Flies(WildlifeKind kind) =>
         kind is WildlifeKind.Crow or WildlifeKind.Dragonfly or WildlifeKind.FireWisp or WildlifeKind.SkyJellyfish
-            or WildlifeKind.Firefly or WildlifeKind.Butterfly;
+            or WildlifeKind.Firefly or WildlifeKind.Butterfly || IsMoth(kind);
+
+    // The four species of the one moth class
+    private static bool IsMoth(WildlifeKind kind) => kind is >= WildlifeKind.Moth and <= WildlifeKind.AshMoth;
 
     /// <summary>Whether <paramref name="kind"/> is a critter (<see cref="FlyingCritter"/>, <see cref="Critter"/>): one
     /// hit point, never noticing anybody, never a champion, spawned in a group.</summary>
-    public static bool IsCritter(WildlifeKind kind) => kind is >= WildlifeKind.Firefly and <= WildlifeKind.Frog;
+    public static bool IsCritter(WildlifeKind kind) =>
+        kind is >= WildlifeKind.Firefly and <= WildlifeKind.Frog || IsMoth(kind);
 
-    /// <summary>When <paramref name="kind"/> is about: fireflies by night, butterflies and beetles by day, every other
-    /// species at any hour.</summary>
+    /// <summary>Whether light draws <paramref name="kind"/> (<see cref="Moth.DrawOf"/>), so its spawner also looks
+    /// for it on lit ground near a player (the critter spawner's lamp turn).</summary>
+    public static bool IsLightDrawn(WildlifeKind kind) => Moth.DrawOf(kind) != LightDraw.None;
+
+    /// <summary>When <paramref name="kind"/> is about: fireflies, moths and ember moths by night, butterflies and
+    /// beetles by day, every other species at any hour.</summary>
     public static CritterHours HoursOf(WildlifeKind kind) => kind switch
     {
-        WildlifeKind.Firefly => CritterHours.Night,
+        WildlifeKind.Firefly or WildlifeKind.Moth or WildlifeKind.EmberMoth => CritterHours.Night,
         WildlifeKind.Butterfly or WildlifeKind.Beetle => CritterHours.Day,
         _ => CritterHours.Any,
     };
@@ -170,6 +190,9 @@ public static class WildlifeSpecies
         WildlifeKind.Butterfly => (WildlifeConfig.ButterflyGroupMin, WildlifeConfig.ButterflyGroupMax),
         WildlifeKind.Beetle => (WildlifeConfig.BeetleGroupMin, WildlifeConfig.BeetleGroupMax),
         WildlifeKind.Frog => (WildlifeConfig.FrogGroupMin, WildlifeConfig.FrogGroupMax),
+        WildlifeKind.Moth or WildlifeKind.EmberMoth or WildlifeKind.FrostMoth =>
+            (WildlifeConfig.MothGroupMin, WildlifeConfig.MothGroupMax),
+        WildlifeKind.AshMoth => (WildlifeConfig.AshMothGroupMin, WildlifeConfig.AshMothGroupMax),
         _ => (1, 1),
     };
 
@@ -201,6 +224,8 @@ public static class WildlifeSpecies
         WildlifeKind.Beetle => WildlifeConfig.BeetleHalfExtent,
         WildlifeKind.Frog => WildlifeConfig.FrogHalfExtent,
         WildlifeKind.Crab => WildlifeConfig.CrabHalfExtent,
+        WildlifeKind.Moth or WildlifeKind.EmberMoth or WildlifeKind.FrostMoth or WildlifeKind.AshMoth =>
+            WildlifeConfig.MothHalfExtent,
         _ => 0f,
     };
 }

@@ -9,7 +9,8 @@ namespace VoxelEngine.Entities;
 /// registered <see cref="IMobPopulation"/> together. A natural spawn (a manager's ring spawner) is
 /// refused once <see cref="NaturalCap"/> hostile mobs live (<see cref="MobConfig.MobNaturalCap"/> for each of
 /// the <see cref="Players"/> in play), and the wild animals (<see cref="IMobPopulation.IsWildlife"/>) fill a
-/// budget of their own beside it (<see cref="WildlifeCap"/>); a forced spawn (a slime
+/// budget of their own beside it (<see cref="WildlifeCap"/>), as the critters among them do beside both
+/// (<see cref="CritterCap"/>); a forced spawn (a slime
 /// splitting, a scenario, a save restore, a client mirroring its server) may pass that, but never
 /// <see cref="MobConfig.MobHardCap"/>, which is also what the healthbar buffers are sized
 /// by (<see cref="MobConfig.MobsMaxAlive"/>). <see cref="World"/> owns one and hands it to
@@ -53,11 +54,20 @@ public sealed class MobCaps
     public int WildlifeCap =>
         WildlifeConfig.WildlifeCap * Math.Clamp(Players, 1, MobConfig.MobNaturalCapMaxPlayers);
 
+    /// <summary>The most living critters their spawner fills up to: <see cref="WildlifeConfig.CritterCap"/> for
+    /// each player in play, like <see cref="NaturalCap"/>.</summary>
+    public int CritterCap =>
+        WildlifeConfig.CritterCap * Math.Clamp(Players, 1, MobConfig.MobNaturalCapMaxPlayers);
+
     /// <summary>Whether a ring spawner may add a hostile mob: fewer than the natural cap are alive.</summary>
     public bool AllowsNaturalSpawn => LivingOf(wildlife: false) < NaturalCap;
 
-    /// <summary>Whether the wildlife spawner may add an animal: fewer than the wildlife cap are alive.</summary>
+    /// <summary>Whether the wildlife spawner may add an animal: fewer than the wildlife cap are alive, the
+    /// critters not counted.</summary>
     public bool AllowsWildlifeSpawn => LivingOf(wildlife: true) < WildlifeCap;
+
+    /// <summary>Whether the critter spawner may add a critter: fewer than the critter cap are alive.</summary>
+    public bool AllowsCritterSpawn => LivingCritters < CritterCap;
 
     /// <summary>How fast the hostile ring spawners' timers run: 1 at the natural cap, rising evenly to
     /// 1 + <see cref="MobConfig.MobSpawnRefillHaste"/> with nothing alive, so an emptied world refills
@@ -67,16 +77,32 @@ public sealed class MobCaps
     /// <summary><see cref="SpawnHaste"/> for the wildlife spawner, against the wildlife cap.</summary>
     public float WildlifeSpawnHaste => Haste(LivingOf(wildlife: true), WildlifeCap);
 
+    /// <summary><see cref="SpawnHaste"/> for the critter spawner, against the critter cap.</summary>
+    public float CritterSpawnHaste => Haste(LivingCritters, CritterCap);
+
     private static float Haste(int living, int cap) =>
         1f + MobConfig.MobSpawnRefillHaste * (1f - Math.Min(1f, living / (float)cap));
 
-    // Living mobs of the wildlife populations, or of all the others
+    // Living animals of the wildlife populations (their critters apart), or the living mobs of all the others
     private int LivingOf(bool wildlife)
     {
         var living = 0;
         for (var i = 0; i < _populations.Count; i++)
-            if (_populations[i].IsWildlife == wildlife) living += _populations[i].LivingCount;
+            if (_populations[i].IsWildlife == wildlife)
+                living += _populations[i].LivingCount - _populations[i].LivingCritters;
         return living;
+    }
+
+    // Living critters of every population together
+    private int LivingCritters
+    {
+        get
+        {
+            var living = 0;
+            for (var i = 0; i < _populations.Count; i++)
+                living += _populations[i].LivingCritters;
+            return living;
+        }
     }
 
     /// <summary>The world's lighting clock (<see cref="World.LightingTime"/>), which the world sets each frame; a manager

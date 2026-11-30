@@ -6,13 +6,16 @@ using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Networking;
 using VoxelEngine.Simulation;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.Hell;
 using Xunit;
 
 namespace VoxelEngine.Tests.Entities.Wildlife;
 
 /// <summary>
 /// The critters' rules: one hit point, never noticing anybody, never a champion, keeping their hours when they spawn
-/// and fading out when the hours end, and each on the wire as its own kind.
+/// and fading out when the hours end, each on the wire as its own kind, a budget of their own beside the animals',
+/// each realm's species only in their own biomes, and the light that draws a moth.
 /// </summary>
 public sealed class CritterTests
 {
@@ -21,7 +24,8 @@ public sealed class CritterTests
     public CritterTests() => TestContent.EnsureLoaded();
 
     private static readonly WildlifeKind[] Critters =
-        [WildlifeKind.Firefly, WildlifeKind.Butterfly, WildlifeKind.Beetle, WildlifeKind.Frog];
+        [WildlifeKind.Firefly, WildlifeKind.Butterfly, WildlifeKind.Beetle, WildlifeKind.Frog, WildlifeKind.Moth,
+         WildlifeKind.EmberMoth, WildlifeKind.FrostMoth, WildlifeKind.AshMoth];
 
     private static WildlifeManager NewManager() =>
         new(WildlifeSpecies.Names.Select(EntityRegistry.Require), null);
@@ -60,6 +64,8 @@ public sealed class CritterTests
                 WildlifeSpawnRules.Pick(Biome.Forest, nearWater: true, roll, _ => true, night: 1f)?.Kind);
             Assert.NotEqual(WildlifeKind.Beetle,
                 WildlifeSpawnRules.Pick(Biome.Desert, nearWater: false, roll, _ => true, night: 1f)?.Kind);
+            Assert.NotEqual(WildlifeKind.Moth,
+                WildlifeSpawnRules.Pick(Biome.Forest, nearWater: true, roll, _ => true, night: 0f)?.Kind);
         }
 
         // ...and each is picked in its own hours
@@ -95,6 +101,112 @@ public sealed class CritterTests
         Assert.True(firefly.IsDying || firefly.IsDead || !manager.Mobs.Contains(firefly));
         Assert.False(frog.IsDying);
         Assert.Empty(drops.Drops);
+    }
+
+    [Fact]
+    public void CrittersFillABudgetOfTheirOwnBesideTheAnimals()
+    {
+        var caps = new MobCaps();
+        var manager = new WildlifeManager(WildlifeSpecies.Names.Select(EntityRegistry.Require), caps);
+        var emptyHaste = caps.WildlifeSpawnHaste;
+        Animal? last = null;
+        for (var i = 0; i < caps.CritterCap; i++)
+            last = SpawnAt(manager, WildlifeKind.Moth, new Vector3(8.5f, 2f + i, 8.5f));
+
+        // A full swarm stops its own spawner and takes no animal's place, nor slows the herds' refill
+        Assert.False(caps.AllowsCritterSpawn);
+        Assert.True(caps.AllowsWildlifeSpawn);
+        Assert.Equal(emptyHaste, caps.WildlifeSpawnHaste);
+
+        // An animal is no critter: it leaves the swarm's budget as it was, and one critter gone makes room again
+        SpawnAt(manager, WildlifeKind.Deer, new Vector3(4.5f, 2f, 4.5f));
+        Assert.False(caps.AllowsCritterSpawn);
+        last!.TakeDamage(1);
+        last.BeginDying();
+        Assert.True(caps.AllowsCritterSpawn);
+    }
+
+    [Fact]
+    public void ARealmsCritterIsOnlyEverPickedInABiomeOfItsOwn()
+    {
+        AssertKeepsToItsBiomes(CritterSpawnRules.Cave);
+        AssertKeepsToItsBiomes(CritterSpawnRules.Hell);
+    }
+
+    private static void AssertKeepsToItsBiomes<TBiome>(RealmCritterRule<TBiome>[] rules) where TBiome : struct, System.Enum
+    {
+        Assert.NotEmpty(rules);
+        foreach (var biome in System.Enum.GetValues<TBiome>())
+        {
+            for (var i = 0; i < 50; i++)
+            {
+                // Whatever the hour and the roll, the pick lives in the biome asked for, and is a critter
+                var night = i % 2;
+                if (CritterSpawnRules.Pick(rules, biome, night, i / 50f, _ => true) is not { } kind) continue;
+                Assert.True(WildlifeSpecies.IsCritter(kind));
+                Assert.Contains(rules, rule => rule.Kind == kind && rule.Biomes.Contains(biome));
+                Assert.True(CritterHoursRule.Admits(WildlifeSpecies.HoursOf(kind), night));
+            }
+
+            // A species whose content is not registered is never picked
+            Assert.Null(CritterSpawnRules.Pick(rules, biome, 1f, 0.5f, _ => false));
+        }
+
+        // Every rule is picked somewhere: in each of its biomes, in its hours, when it alone is available
+        foreach (var rule in rules)
+        foreach (var biome in rule.Biomes)
+        {
+            var night = WildlifeSpecies.HoursOf(rule.Kind) == CritterHours.Day ? 0f : 1f;
+            Assert.Equal(rule.Kind, CritterSpawnRules.Pick(rules, biome, night, 0.5f, kind => kind == rule.Kind));
+        }
+    }
+
+    [Fact]
+    public void ALightDrawsOnlyTheKindItIsAndOnlyInSight()
+    {
+        var stone = ContentRegistry.RequireBlock("stone").Id;
+        var chunks = MobTestWorld.Floor(stone);
+        var chunk = chunks.Chunks[Vector3.Zero];
+        // A torch in one corner, lava (a natural glow) in the other, too far apart to see both from either
+        chunk.SetBlockRaw(13, 1, 13, ContentRegistry.RequireBlock("torch").Id, 0);
+        chunk.SetBlockRaw(2, 1, 2, ContentRegistry.RequireBlock("lava").Id, 0);
+        var byTorch = new Vector3(13.5f, 1.5f, 10.5f);
+        var byLava = new Vector3(4.5f, 1.5f, 3.5f);
+
+        Assert.Equal((13, 1, 13), LightLure.Nearest(chunks, byTorch, LightDraw.ManMade));
+        Assert.Equal((13, 1, 13), LightLure.Nearest(chunks, byTorch, LightDraw.Any));
+        Assert.Null(LightLure.Nearest(chunks, byTorch, LightDraw.None));
+        // Lava is no man-made light: it draws only the kinds any glow draws
+        Assert.Null(LightLure.Nearest(chunks, byLava, LightDraw.ManMade));
+        Assert.Equal((2, 1, 2), LightLure.Nearest(chunks, byLava, LightDraw.Any));
+
+        // A wall between hides the torch
+        chunk.SetBlockRaw(13, 1, 12, stone, 0);
+        Assert.Null(LightLure.Nearest(chunks, byTorch, LightDraw.ManMade));
+    }
+
+    [Fact]
+    public void AMothGathersAtATorchAndAnAshMothHeedsNone()
+    {
+        var chunks = MobTestWorld.Floor(ContentRegistry.RequireBlock("stone").Id);
+        chunks.Chunks[Vector3.Zero].SetBlockRaw(12, 1, 8, ContentRegistry.RequireBlock("torch").Id, 0);
+        var torch = new Vector3(12.5f, 1.5f, 8.5f);
+        var manager = NewManager();
+        var moth = (Moth)SpawnAt(manager, WildlifeKind.Moth, new Vector3(7.5f, 2f, 8.5f));
+        var ash = (Moth)SpawnAt(manager, WildlifeKind.AshMoth, new Vector3(7.5f, 2f, 6.5f));
+
+        for (var t = 0f; t < 6f; t += Dt)
+        {
+            moth.Update(Dt, chunks, null, moth.WanderGoal(1, Dt, chunks));
+            ash.Update(Dt, chunks, null, ash.WanderGoal(1, Dt, chunks));
+        }
+
+        Assert.Equal((12, 1, 8), moth.Light);
+        Assert.Null(ash.Light);
+        // It circles the flame: within its widest circle of it, give or take its own bob and lag
+        var reach = WildlifeConfig.LightLureOrbitMaxBlocks + 1.5f;
+        Assert.True(Vector3.Distance(moth.Position, torch) <= reach,
+            $"the moth is {Vector3.Distance(moth.Position, torch):0.0} blocks from the torch after six seconds");
     }
 
     [Fact]

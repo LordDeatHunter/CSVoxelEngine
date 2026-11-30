@@ -156,6 +156,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   shards): launch (gravity share and life per missile), fly, the touch test (targets only,
                                #   never a mob), an immune target spared, the hits of the frame for the owning manager to bill
       SpawnOrigin.cs           # where a ring search is centered and how that center moves (a target's eye and velocity)
+      SpawnTurnTimer.cs        # one ring spawner's clock: a turn every interval (sooner under haste) while its cap allows, targets in turn
+      WeightedPick.cs          # GL-free: the weighted roll every spawn rule table shares
+      CritterSpawner.cs        # the critters' own spawn clock and budget: surface, cave and hell searches, groups, the lamp turn
+      CritterSpawnRules.cs     # GL-free: which critter a cave or hell floor spawns for its biome and hour, by weight
       MobSpawner.cs            # the ring spawn searches, leaning toward a running target's heading: dry land surface (never in a tower footprint), dark caves,
                                #   hell floors, sky island tops; none where man-made light reaches (IsLitByManMadeLight)
       RealmMobManager.cs       # the realm mob managers' shared frame: the capped list, forced spawn, mirrors, the update
@@ -167,7 +171,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       SaplingManager.cs        # the saplings planted in the world (an acorn, or any
                                #   ItemUseAction.PlantTree use), GL-free and main thread only
       WildlifeManager.cs       # the wild animals: heeded targets only, the boar's gore at its impact, herds spawned
-                               #   on dry surface under the wildlife budget, no idle despawn
+                               #   on dry surface under the wildlife budget, no idle despawn; its critters come from CritterSpawner
       WildlifeSpawnRules.cs    # GL-free: which species a surface spawn becomes for its biome, by weight; the sea species by water depth
       SkyMobManager.cs         # the sky mobs: the galeraptor's strike at its dive impact, the golem's shockwave at its
                                #   slam impact, the sky-band ring spawn on island tops (tier-scaled packs, big-zone golems)

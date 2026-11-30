@@ -49,7 +49,8 @@ public readonly record struct SeaSpawnRule(WildlifeKind Kind, float Weight, int 
 /// </summary>
 public static class WildlifeSpawnRules
 {
-    /// <summary>Every land species rule. The fire wisp has none: it rises over lava, wherever that lies
+    /// <summary>Every land species rule, the animals' (the wildlife manager's turns) and the surface critters' (the
+    /// critter spawner's) alike. The fire wisp has none: it rises over lava, wherever that lies
     /// (<c>WildlifeManager</c>'s own search, <see cref="MobSpawner.TryFindLavaSpawn"/>).</summary>
     public static readonly WildlifeSpawnRule[] All =
     [
@@ -76,6 +77,9 @@ public static class WildlifeSpawnRules
         new(WildlifeKind.Beetle, WildlifeConfig.BeetleSpawnWeight, [Biome.Desert, Biome.Savanna, Biome.Forest]),
         new(WildlifeKind.Frog, WildlifeConfig.FrogSpawnWeight, [Biome.Forest, Biome.Taiga, Biome.Savanna, Biome.Jungle],
             NearWater: true, AnywhereBiomes: [Biome.Jungle]),
+        new(WildlifeKind.Moth, WildlifeConfig.MothSpawnWeight,
+            [Biome.Forest, Biome.Desert, Biome.Taiga, Biome.Steppe, Biome.Savanna, Biome.Jungle]),
+        new(WildlifeKind.EmberMoth, WildlifeConfig.EmberMothSpawnWeight, [Biome.Charred]),
         new(WildlifeKind.Crab, WildlifeConfig.CrabSpawnWeight,
             [Biome.Forest, Biome.Desert, Biome.Taiga, Biome.Steppe, Biome.Savanna, Biome.Jungle], NearWater: true,
             Beach: true),
@@ -101,24 +105,8 @@ public static class WildlifeSpawnRules
     /// becomes for <paramref name="roll"/> (uniform in [0, 1)): one of those living there that
     /// <paramref name="available"/> holds, each as likely as its weight among them. Null when none lives there.
     /// </summary>
-    public static SeaSpawnRule? PickSea(Biome biome, int depth, float roll, Func<WildlifeKind, bool> available)
-    {
-        var total = 0f;
-        foreach (var rule in Sea)
-            if (rule.LivesIn(biome, depth) && available(rule.Kind)) total += rule.Weight;
-        if (total <= 0f) return null;
-
-        var at = roll * total;
-        SeaSpawnRule? last = null;
-        foreach (var rule in Sea)
-        {
-            if (!rule.LivesIn(biome, depth) || !available(rule.Kind)) continue;
-            last = rule;
-            if (at < rule.Weight) return rule;
-            at -= rule.Weight;
-        }
-        return last;
-    }
+    public static SeaSpawnRule? PickSea(Biome biome, int depth, float roll, Func<WildlifeKind, bool> available) =>
+        WeightedPick.Of(Sea, roll, rule => rule.LivesIn(biome, depth) && available(rule.Kind) ? rule.Weight : 0f);
 
     /// <summary>
     /// The rule of the species a spawn on a column of <paramref name="biome"/> becomes for
@@ -130,22 +118,7 @@ public static class WildlifeSpawnRules
     /// Null when none lives there.
     /// </summary>
     public static WildlifeSpawnRule? Pick(Biome biome, bool nearWater, float roll, Func<WildlifeKind, bool> available,
-        bool highland = false, float night = 0f, bool beach = false)
-    {
-        var total = 0f;
-        foreach (var rule in All)
-            if (rule.LivesIn(biome, nearWater, highland, night, beach) && available(rule.Kind)) total += rule.Weight;
-        if (total <= 0f) return null;
-
-        var at = roll * total;
-        WildlifeSpawnRule? last = null;
-        foreach (var rule in All)
-        {
-            if (!rule.LivesIn(biome, nearWater, highland, night, beach) || !available(rule.Kind)) continue;
-            last = rule;
-            if (at < rule.Weight) return rule;
-            at -= rule.Weight;
-        }
-        return last;
-    }
+        bool highland = false, float night = 0f, bool beach = false) =>
+        WeightedPick.Of(All, roll, rule =>
+            rule.LivesIn(biome, nearWater, highland, night, beach) && available(rule.Kind) ? rule.Weight : 0f);
 }

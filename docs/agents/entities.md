@@ -469,7 +469,9 @@ take a new species from it instead of naming it; adding one means a class, a row
 
 - **Budget.** Animals fill their own cap beside the hostile one (`IMobPopulation.IsWildlife`, `MobCaps.WildlifeCap`:
   `WildlifeConfig.WildlifeCap` per player, scaled like the natural cap, with its own `WildlifeSpawnHaste`), so a herd
-  never takes an enemy's place nor the other way round; both still count toward the one hard cap.
+  never takes an enemy's place nor the other way round; both still count toward the one hard cap. The critters among
+  them fill a third budget (`IMobPopulation.LivingCritters`, `MobCaps.CritterCap`: `WildlifeConfig.CritterCap` per
+  player, `CritterSpawnHaste`) and are left out of the animals' count, so a swarm never takes a herd's place either.
 - **Spawning.** Each spawn turn searches a dry surface column in the `SpawnMin..MaxRadiusBlocks` ring around a target
   on the surface (`MobSpawner.TryFindSurfaceSpawn`, leaning toward its heading like every ring), picks the species
   for the column's biome and whether surface water is near (`WildlifeSpawnRules.Pick` over
@@ -627,9 +629,9 @@ take a new species from it instead of naming it; adding one means a class, a row
 
 ### Critters
 
-The small life of the wild (`FlyingCritter`, `Critter`; `Firefly`, `Butterfly`, `Beetle`, `Frog`; tuning `WildlifeConfig`
-`Critter*`/`Firefly*`/`Butterfly*`/`Beetle*`/`Frog*`): wildlife species like any other (`WildlifeSpecies`, `NetEntityKind`
-36-39, protocol 108), with three rules of their own. They have **one hit point** and are **always passive**: `Heeds` is
+The small life of the wild (`FlyingCritter`, `Critter`; `Firefly`, `Butterfly`, `Beetle`, `Frog`, `Moth`; tuning `WildlifeConfig`
+`Critter*`/`Firefly*`/`Butterfly*`/`Beetle*`/`Frog*`/`Moth*`): wildlife species like any other (`WildlifeSpecies`, `NetEntityKind`
+36-39 and, for the moths, 41-44, protocols 108 and 119), with three rules of their own. They have **one hit point** and are **always passive**: `Heeds` is
 false and `Ignores` true for everybody, so they only wander (a flyer between wander points low over the ground at its
 `FlightTuning`, a walker on the ground), and a natural spawn never rolls them a champion (`WildlifeSpecies.IsCritter`).
 They keep **their hours** (`WildlifeSpecies.HoursOf`, `CritterHours`, `CritterHoursRule.Admits` against the night factor):
@@ -643,6 +645,38 @@ times too big and drawn at the entity file's `scale`; the config sizes are the d
 out (`DrawnHeight`), so the species table's size is the true one. The firefly's lantern glows (`emissive` and its mask).
 Placeholder art from `tools/generate-small-critter-models.py` (`USER_TODO.md`). `CritterTests`; `visual-examples/critters.json`
 (`VOXEL_TIME=147`: a firefly swarm at midnight, then butterflies, a beetle and a frog at noon, the fireflies gone).
+
+**Their own spawner** (`Simulation/CritterSpawner`, built and ticked by `WildlifeManager`; `CritterSpawnRules`,
+`SpawnTurnTimer`, `WeightedPick`). The wildlife turn never picks a critter (`WildlifeSpecies.IsCritter`); the critters
+come on a clock (`CritterSpawnIntervalSeconds`) and under a budget (`MobCaps.CritterCap`) of their own, nearer than an
+animal since they are too small to see from far (`CritterSpawnMin..MaxRadiusBlocks`). Each turn searches the realm its
+target stands in: on the **surface** a dry column whose species the animals' own rule table rolls
+(`WildlifeSpawnRules.Pick` among the critters); **underground** any cave floor, lit or dark
+(`MobSpawner.TryFindCaveSpawn` with a search that refuses no light), the species by cave biome
+(`CritterSpawnRules.Cave`); in **hell** a hell floor, the species by hell biome (`CritterSpawnRules.Hell`); none among
+the sky islands yet. A realm rule is a `RealmCritterRule<TBiome>` (kind, weight, biomes), and the hours hold there
+too. The group stands on floors found by `MobSpawner.TryScanFloor` around the first, and a flyer appears
+`CritterAirLiftMin..MaxBlocks` over its floor, low enough for a cave. By night `LampTurnChance` of the surface turns
+are **lamp turns** first: a column `LampSpawnMin..MaxRadiusBlocks` from the target whose air holds block light of
+`LampMinBlockLight` or more takes a group of a light-drawn species of its biome (`WildlifeSpecies.IsLightDrawn`),
+unless `LampMaxNearby` of it already fly within `LampCrowdRadiusBlocks`, so a lit base draws its moths without
+filling the cap with them.
+
+**Moths** (`Moth`, one class over four species on one rig, like `Fish`; `moth.json`, `ember_moth.json`,
+`frost_moth.json`, `ash_moth.json`; built in Blockbench by the session script recorded in `USER_TODO.md`). The
+**moth** flies the surface nights everywhere but the tundra and the Charred land; the **ember moth** the Charred
+nights (its wing marks glow: `emissive` and its mask); the **frost moth** the FrozenEcho caves at any hour (glowing
+too); the **ash moth** hell's Ashlands at any hour, slower and in bigger groups. What draws them is the reusable
+**light lure** (`Entities/Wildlife/LightLure`, `LightDraw`, `WildlifeConfig.LightLure*`): every
+`LightLureScanSeconds` it finds the nearest block emitting `LightLureMinEmission` or more within
+`LightLureRangeBlocks` that nothing solid hides (a straight-line check), or a burning station or lantern
+(`ChunkManager.ManMadePointLights`), and hands out a point circling it, which `FlyingCritter.Lure` flies to at full
+speed instead of the wander point. `Moth.DrawOf` says what counts: only man-made light for the moth
+(`BlockType.ManMadeEmission`: a torch, a lamp), any glow for the ember and frost moths (`BlockType.Emission`: lava
+and fire too), none for the ash moth. Authoritative side only; a client sees the flight in the mirrored positions.
+`CritterTests` (the budget, the realm rules, the lure's kinds and line of sight, a moth gathering at a torch);
+`visual-examples/moths.json` (`VOXEL_TIME=147`: a torch at midnight, the moths the lamp turns bring to it, then the
+four species side by side).
 
 ### Sea life
 
