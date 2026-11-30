@@ -103,6 +103,7 @@ public class PlayerModel
     private UsePose _usePose;
     private float _bowReleaseT = 1f;
     private float _bowReleaseCharge;
+    private float _bowCarry;
     // Hit-stop of the punch, slice and sword clocks: a swing that connected holds at its impact pose
     private readonly SwingHitStop _mineStop = new();
     private readonly SwingHitStop _sliceStop = new();
@@ -251,6 +252,20 @@ public class PlayerModel
     internal float FirstPersonBack => HoldingLantern || HoldingOffhandLantern ? 0f : FirstPersonBodyBack;
     internal float CarryShoulder => HoldingLantern ? LanternConfig.CarryShoulder : HoldShoulder;
     internal float CarryElbow => HoldingLantern ? LanternConfig.CarryElbow : HoldElbow;
+
+    /// <summary>Whether the item the right hand would hold is a bow: it is carried in the left hand instead, low
+    /// across the body, and the right arm hangs free for the string.</summary>
+    public bool HoldingBow { get; set; }
+
+    /// <summary>Smoothed 0..1 amount the selected item is a bow carried in the left hand.</summary>
+    public float BowCarry => _bowCarry;
+
+    // What the carried items add to the hanging arms' shoulder flexion and elbow bend: the right arm's own item
+    // (nothing for a bow, which the left hand takes), and the left arm's offhand item or the bow
+    internal float RightCarryShoulder => _holdBlend * CarryShoulder * (1f - _bowCarry);
+    internal float RightCarryElbow => _holdBlend * CarryElbow * (1f - _bowCarry);
+    internal float LeftCarryShoulder => _offhandBlend * OffhandCarryShoulder + _bowCarry * BowPose.CarryShoulder;
+    internal float LeftCarryElbow => _offhandBlend * OffhandCarryElbow + _bowCarry * BowPose.CarryElbow;
 
     /// <summary>Whether the left hand currently holds something; eases the left arm's carrying pose in and out.</summary>
     public bool HoldingOffhand { get; set; }
@@ -592,6 +607,7 @@ public class PlayerModel
         _airVelocity = verticalVelocity;
         _holdBlend = MathUtils.Damp(_holdBlend, HoldingItem ? 1f : 0f, PoseBuilder.MoveBlendRate, deltaTime);
         _offhandBlend = MathUtils.Damp(_offhandBlend, HoldingOffhand ? 1f : 0f, PoseBuilder.MoveBlendRate, deltaTime);
+        _bowCarry = MathUtils.Damp(_bowCarry, HoldingItem && HoldingBow ? 1f : 0f, PoseBuilder.MoveBlendRate, deltaTime);
         _guardBlend = MathUtils.Damp(_guardBlend, _guardTarget, ArmOverlays.GuardBlendRate, deltaTime);
 
         // Stride rate grows with speed so feet roughly keep up with the ground, plus an

@@ -354,6 +354,7 @@ internal sealed class LocalPlayer
         _hasHeld = _heldId != 0 && (Inventory.SelectedCount > 0 || Inventory.SelectedToolInstance > 0);
         Player.HoldingItem = _hasHeld;
         Player.HoldingLantern = _hasHeld && Simulation.Lanterns.LanternState.IsLantern(_heldId);
+        Player.HoldingBow = _hasHeld && ItemRegistry.TryGet(_heldId)?.Bow is not null;
         // A disabled offhand (a two-handed item in the main hand) is drawn empty
         _offhandId = Inventory.OffhandUsable ? Inventory.OffhandId : (ushort)0;
         HasOffhand = _offhandId != 0 && Inventory.OffhandCount > 0;
@@ -443,6 +444,9 @@ internal sealed class LocalPlayer
             case "release": Player.ReleaseThrow(1f); break;
             // A bow drawn to full and held, then let go (the world drives the same through RightClickAction)
             case "draw": Player.StartUseCharge(UsePose.Bow); Player.UpdateUseCharge(1f); break;
+            // The same draw held part-way: the string hand just on the string, and half pulled
+            case "nock": Player.StartUseCharge(UsePose.Bow); Player.UpdateUseCharge(0.3f); break;
+            case "halfdraw": Player.StartUseCharge(UsePose.Bow); Player.UpdateUseCharge(0.6f); break;
             case "loose": Player.CancelUseCharge(); break;
             // Looses the held bow's arrow at a full draw (ammo spent as a release would) and plays the release
             case "shoot": _world.Throws.ShootFor(LocalContext(), 1f, offhand: false); Player.CancelUseCharge(); break;

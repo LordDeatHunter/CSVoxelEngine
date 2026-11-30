@@ -278,7 +278,7 @@ public sealed class VisualScenario
             "player" => new VisualStep
             {
                 Op = "player",
-                Action = ReadChoice(element, index, "player", "action", ["hurt", "punch", "slice", "slicereturn", "cut", "backcut", "chop", "axechop", "axesplit", "hammerstrike", "equip", "charge", "release", "throw", "draw", "loose", "shoot", "cast", "slideleft", "slideright", "slideback", "die", "revive"]),
+                Action = ReadChoice(element, index, "player", "action", ["hurt", "punch", "slice", "slicereturn", "cut", "backcut", "chop", "axechop", "axesplit", "hammerstrike", "equip", "charge", "release", "throw", "draw", "nock", "halfdraw", "loose", "shoot", "cast", "slideleft", "slideright", "slideback", "die", "revive"]),
             },
             "select" => new VisualStep
             {

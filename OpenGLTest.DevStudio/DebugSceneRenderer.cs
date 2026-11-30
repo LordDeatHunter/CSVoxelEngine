@@ -165,6 +165,7 @@ public sealed class DebugSceneRenderer : IDisposable
         ApplyFrameUniforms(viewProj, eyePos, time, size);
 
         player.HoldingLantern = BlockType.ById[editor.SelectedId]?.Lantern == true;
+        player.HoldingBow = editor.IsPureItem && ItemRegistry.TryGet(editor.SelectedId)?.Bow is not null;
         // First person is the game's framing: the head is not drawn and the body slides back so
         // the eye sits forward of the chest, which is also where the held item is anchored.
         var backOffset = firstPerson ? player.FirstPersonBack : 0f;
@@ -348,6 +349,7 @@ public sealed class DebugSceneRenderer : IDisposable
         if (!editor.HasSelection) return;
 
         player.HoldingLantern = BlockType.ById[editor.SelectedId]?.Lantern == true;
+        player.HoldingBow = editor.IsPureItem && ItemRegistry.TryGet(editor.SelectedId)?.Bow is not null;
         // The shield guard mode carries the selection in the left hand, as a shield is in the game
         var offhand = player.HoldingOffhand;
         var hand = offhand ? player.GetOffhandAnchorMatrix(eyePos, bodyYaw, backOffset, bodyPitch)
@@ -369,11 +371,8 @@ public sealed class DebugSceneRenderer : IDisposable
             if (type.ThrowAligned)
                 model = HeldItemPose.Aimed(model, hand, player.ThrowAimWeight(offhand: false),
                     Vector3Utils.FromYawPitch(bodyYaw, bodyPitch), editor.ItemHeldScale * editor.Scale, editor.ItemGrip);
-            if (type.Bow is { } bow && player.Bow.BodyWeight() > 0f)
-                model = BowString.Held(model, bow,
-                    HeldItemPose.BowFist(player, hand, eyePos, bodyYaw, bodyPitch, backOffset, offhand),
-                    Vector3Utils.FromYawPitch(bodyYaw, bodyPitch), player.Bow.BodyWeight(),
-                    MathUtils.Clamp01(backOffset / PlayerModel.FirstPersonBodyBack), player.Bow.Tension(), player.Bow.Kick());
+            if (type.Bow is { } bow)
+                model = HeldItemPose.BowMatrix(player, bow, model, hand, eyePos, bodyYaw, bodyPitch, backOffset, offhand);
             Draw(mesh, model, viewProj);
             if (type.Bow is { } strung)
                 DrawBowString(viewProj, eyePos, bodyYaw, bodyPitch, player, strung, model, backOffset);

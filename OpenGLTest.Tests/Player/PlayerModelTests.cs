@@ -1040,8 +1040,8 @@ public sealed class PlayerModelTests
             Vector3.Transform(Vector3.Zero, m.GetPartMatrix("Head", eye, -90f, 0f)));
         Assert.True(ToHead(half) < ToHead(rest));
         Assert.True(ToHead(full) < ToHead(half));
-        Assert.True(MathF.Abs(full.Bow.TorsoTwist(0f)) > MathF.Abs(half.Bow.TorsoTwist(0f)));
-        Assert.Equal(0f, rest.Bow.TorsoTwist(0f), 3);
+        Assert.True(MathF.Abs(full.Bow.TorsoTwist()) > MathF.Abs(half.Bow.TorsoTwist()));
+        Assert.Equal(0f, rest.Bow.TorsoTwist(), 3);
     }
 
     [Theory]
@@ -1060,38 +1060,54 @@ public sealed class PlayerModelTests
         Assert.True(Vector3.Dot(Vector3.Normalize(arrow), Vector3Utils.FromYawPitch(-90f, pitch)) > 0.98f);
     }
 
-    private static Vector3 FirstPersonFist(PlayerModel player, string forearm, Vector3 eye, float pitch) =>
-        Vector3.Transform(new Vector3(0f, player.HandDepth(), 0f),
-            player.GetPartMatrix(forearm, eye, -90f, pitch, PlayerModel.FirstPersonBodyBack));
-
-    [Fact]
-    public void InFirstPersonBothHandsOfAFullDrawAreInView()
-    {
-        var player = Archer(1f, out var eye);
-        var aim = Vector3Utils.FromYawPitch(-90f, 0f);
-        // Both fists sit ahead of the eye and inside a narrow view about the look, so neither arm is lost off screen
-        foreach (var forearm in new[] { "ForearmL", "ForearmR" })
-        {
-            var fist = FirstPersonFist(player, forearm, eye, 0f) - eye;
-            var ahead = Vector3.Dot(fist, aim);
-            Assert.True(ahead > 0.1f, $"{forearm}'s fist is {ahead} ahead of the eye");
-            Assert.True((fist - aim * ahead).Length() < ahead, $"{forearm}'s fist is outside a 90 degree view");
-        }
-    }
-
     [Theory]
     [InlineData(0f)]
     [InlineData(35f)]
     [InlineData(-50f)]
-    public void InFirstPersonTheArrowOfAFullDrawRunsAlongTheLookWhereverTheArmsReach(float pitch)
+    public void FirstPersonShowsTheVeryHoldTheBodyHasFromOutside(float pitch)
     {
         var player = Archer(1f, out var eye);
-        var aim = Vector3Utils.FromYawPitch(-90f, pitch);
-        var bowHand = FirstPersonFist(player, "ForearmL", eye, pitch);
-        var stringHand = FirstPersonFist(player, "ForearmR", eye, pitch);
-        // The bow hand is the far one, and the arrow between them runs along the look
-        Assert.True(Vector3.Dot(bowHand - eye, aim) > Vector3.Dot(stringHand - eye, aim));
-        Assert.True(Vector3.Dot(Vector3.Normalize(bowHand - stringHand), aim) > 0.95f);
+        // First person only stands the body back behind the eye: both fists keep their place on it
+        var back = Vector3Utils.FromYawPitch(-90f, 0f) * -PlayerModel.FirstPersonBodyBack;
+        foreach (var forearm in new[] { "ForearmL", "ForearmR" })
+        {
+            var outside = Vector3.Transform(new Vector3(0f, player.HandDepth(), 0f),
+                player.GetPartMatrix(forearm, eye, -90f, pitch));
+            var inside = Vector3.Transform(new Vector3(0f, player.HandDepth(), 0f),
+                player.GetPartMatrix(forearm, eye, -90f, pitch, PlayerModel.FirstPersonBodyBack));
+            Assert.True(Vector3.Distance(outside + back, inside) < 1e-3f, $"{forearm}: {outside + back} vs {inside}");
+        }
+    }
+
+    [Fact]
+    public void AtFullDrawTheStringHandIsBackPastTheEyeWithItsElbowBehindIt()
+    {
+        var player = Archer(1f, out var eye);
+        var aim = Vector3Utils.FromYawPitch(-90f, 0f);
+        var stringHand = Hand(player, "ForearmR", eye);
+        var elbow = Vector3.Transform(Vector3.Zero, player.GetPartMatrix("ForearmR", eye, -90f, 0f));
+        Assert.True(Vector3.Dot(stringHand - eye, aim) < 0f);
+        Assert.True(Vector3.Dot(elbow - stringHand, aim) < -0.1f);
+    }
+
+    [Fact]
+    public void ABowIsCarriedByTheLeftArmWhileTheRightHangsFree()
+    {
+        PlayerModel Settled(bool item, bool bow)
+        {
+            var model = new PlayerModel { HoldingItem = item, HoldingBow = bow };
+            for (var i = 0; i < 240; i++) model.Update(1f / 60f, 0f);
+            return model;
+        }
+        var eye = new Vector3(0.5f, 70f, 0.5f);
+        var empty = Settled(false, false);
+        var tool = Settled(true, false);
+        var archer = Settled(true, true);
+        // The right hand hangs where an empty one does, and the left has come off its own hanging place
+        Assert.True(Vector3.Distance(Hand(archer, "ForearmR", eye), Hand(empty, "ForearmR", eye)) < 1e-3f);
+        Assert.True(Vector3.Distance(Hand(tool, "ForearmR", eye), Hand(empty, "ForearmR", eye)) > 0.05f);
+        Assert.True(Vector3.Distance(Hand(archer, "ForearmL", eye), Hand(empty, "ForearmL", eye)) > 0.05f);
+        Assert.True(Vector3.Distance(Hand(tool, "ForearmL", eye), Hand(empty, "ForearmL", eye)) < 1e-3f);
     }
 
     [Fact]

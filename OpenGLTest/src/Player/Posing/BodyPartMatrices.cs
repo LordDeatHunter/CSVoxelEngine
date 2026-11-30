@@ -22,15 +22,13 @@ internal sealed class BodyPartMatrices
         var feet = eyePos - new Vector3(0f, Camera.EyeHeight, 0f);
         // A body mod is applied on top of the torso lean: the swim tips the whole body forward about the hips.
         var mods = _model.Secondary.ComputeMods();
-        // A bow's draw turns the body side-on, the left shoulder (the bow's) leading (less so in first person), while
+        // A bow's draw turns the body side-on, the left shoulder (the bow's) leading, while
         // the head keeps looking down the arrow
         var bow = _model.Bow;
-        var firstPerson = MathUtils.Clamp01(backOffset / PlayerModel.FirstPersonBodyBack);
-        var cameraEye = eyePos;
         if (bow.BodyWeight() > 0f)
         {
-            var hips = -bow.RootTwist(firstPerson);
-            var waist = -bow.TorsoTwist(firstPerson);
+            var hips = -bow.RootTwist();
+            var waist = -bow.TorsoTwist();
             mods = mods with { RootYaw = mods.RootYaw + hips, TorsoYaw = mods.TorsoYaw + waist, HeadYaw = mods.HeadYaw - hips - waist };
         }
         if (backOffset != 0f)
@@ -112,9 +110,7 @@ internal sealed class BodyPartMatrices
             if (bow.BodyWeight() <= 0.001f || !Matrix4x4.Invert(torsoFrame, out var toTorso)) return;
             var aim = Vector3Utils.FromYawPitch(yawDeg, pitchDeg);
             var headEye = feet + new Vector3(0f, Camera.EyeHeight + pose.Bob, 0f);
-            var hands = BowPose.WithinReach(bow.Hands(cameraEye, headEye, aim, firstPerson),
-                Vector3.Transform(Pivot("UpperArmL") - Pivot("Torso"), torsoFrame),
-                PlayerRig.UpperArmLength - _model.HandDepth(), firstPerson);
+            var hands = bow.Hands(headEye, aim);
             var mirrored = _model.ArmsSwapped;
             var mirror = new Vector3(mirrored ? -1f : 1f, 1f, 1f);
             Vector3 Point(Vector3 world) => Vector3.Transform(world, toTorso) * mirror;

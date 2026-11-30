@@ -47,10 +47,10 @@ internal sealed class FlightPose
         return new Pose(
             MathUtils.Lerp(pose.LeftHip, leftHip, b), MathUtils.Lerp(pose.RightHip, rightHip, b),
             MathUtils.Lerp(pose.LeftKnee, leftKnee, b), MathUtils.Lerp(pose.RightKnee, rightKnee, b),
-            MathUtils.Lerp(pose.LeftShoulder, restShoulder, b),
-            MathUtils.Lerp(pose.RightShoulder, restShoulder + _model.HoldBlend * _model.CarryShoulder, b),
-            MathUtils.Lerp(pose.LeftElbow, restElbow, b),
-            MathUtils.Lerp(pose.RightElbow, restElbow + _model.HoldBlend * _model.CarryElbow, b),
+            MathUtils.Lerp(pose.LeftShoulder, restShoulder + _model.BowCarry * BowPose.CarryShoulder, b),
+            MathUtils.Lerp(pose.RightShoulder, restShoulder + _model.RightCarryShoulder, b),
+            MathUtils.Lerp(pose.LeftElbow, restElbow + _model.BowCarry * BowPose.CarryElbow, b),
+            MathUtils.Lerp(pose.RightElbow, restElbow + _model.RightCarryElbow, b),
             MathUtils.Lerp(pose.TorsoPitch, -PlayerConfig.FlightLean * share, b),
             MathUtils.Lerp(pose.Bob, 0f, b));
     }

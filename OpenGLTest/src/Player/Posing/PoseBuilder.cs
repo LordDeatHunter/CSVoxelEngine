@@ -69,13 +69,13 @@ internal sealed class PoseBuilder
         var leftKnee = -(Math.Max(0f, MathF.Sin(_model.WalkPhase - 0.7f)) * kneeAmp * _model.MoveBlend + 0.03f);
         var rightKnee = -(Math.Max(0f, MathF.Sin(_model.WalkPhase + MathF.PI - 0.7f)) * kneeAmp * _model.MoveBlend + 0.03f);
         var leftShoulder = PlayerModel.RestShoulderForward - swing + MathF.Sin(_model.PoseTime * 1.7f) * 0.02f
-            + _model.OffhandBlend * _model.OffhandCarryShoulder;
+            + _model.LeftCarryShoulder;
         var rightShoulder = PlayerModel.RestShoulderForward + swing - MathF.Sin(_model.PoseTime * 1.7f) * 0.02f
-            + _model.HoldBlend * _model.CarryShoulder;
+            + _model.RightCarryShoulder;
         var leftElbow = (Math.Max(0f, MathF.Sin(_model.WalkPhase)) * elbowAmp * _model.MoveBlend) + PlayerModel.RestElbow
-            + _model.OffhandBlend * _model.OffhandCarryElbow;
+            + _model.LeftCarryElbow;
         var rightElbow = (Math.Max(0f, -MathF.Sin(_model.WalkPhase)) * elbowAmp * _model.MoveBlend) + PlayerModel.RestElbow
-            + _model.HoldBlend * _model.CarryElbow;
+            + _model.RightCarryElbow;
 
         var bobAmp = MathUtils.Lerp(WalkBobAmp, RunBobAmp, _model.RunBlend);
         var bob = MathF.Abs(MathF.Cos(_model.WalkPhase)) * bobAmp * _model.MoveBlend;
@@ -100,11 +100,11 @@ internal sealed class PoseBuilder
         var airRightKnee = Math.Min(MinKneeBend,
             MathUtils.Lerp(JumpKneeBack, SprintJumpKneeBack, _model.AirRun) - rise * 0.2f + fall * 0.9f);
         var airLeftShoulder = MathUtils.Lerp(JumpShoulder, SprintJumpShoulderFront, _model.AirRun)
-            + _model.OffhandBlend * _model.OffhandCarryShoulder;
+            + _model.LeftCarryShoulder;
         var airRightShoulder = MathUtils.Lerp(JumpShoulder, SprintJumpShoulderBack, _model.AirRun)
-            + _model.HoldBlend * _model.CarryShoulder;
-        var airLeftElbow = JumpElbow + _model.OffhandBlend * _model.OffhandCarryElbow;
-        var airRightElbow = JumpElbow + _model.HoldBlend * _model.CarryElbow;
+            + _model.RightCarryShoulder;
+        var airLeftElbow = JumpElbow + _model.LeftCarryElbow;
+        var airRightElbow = JumpElbow + _model.RightCarryElbow;
         var airTorso = -MathUtils.Lerp(JumpTorso, SprintJumpTorso, _model.AirRun);
         var air = new Pose(airLeftHip, airRightHip, airLeftKnee, airRightKnee,
             airLeftShoulder, airRightShoulder, airLeftElbow, airRightElbow, airTorso, 0f);

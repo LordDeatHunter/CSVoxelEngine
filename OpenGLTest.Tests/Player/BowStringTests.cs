@@ -10,8 +10,8 @@ namespace VoxelEngine.Tests.Player;
 
 /// <summary>
 /// The bow string's geometry (<see cref="BowString"/>): at rest the nock sits midway between the limb tips, a full draw
-/// brings it to the drawing hand, a segment rod spans exactly its two ends, and the first-person presentation only
-/// moves the bow when the view is first person and the bow is drawn.
+/// brings it to the drawing hand, a segment rod spans exactly its two ends, and the bow sits in the left fist, carried
+/// low across the body at rest and stood up on the aim by the draw.
 /// </summary>
 public sealed class BowStringTests
 {
@@ -20,6 +20,23 @@ public sealed class BowStringTests
 
     private static readonly Matrix4x4 Sprite =
         Matrix4x4.CreateScale(0.8f) * Matrix4x4.CreateRotationY(0.7f) * Matrix4x4.CreateTranslation(3f, 70f, -2f);
+
+    [Fact]
+    public void ACarriedBowLiesAcrossTheBodyInTheFistWithItsStringTowardTheBody()
+    {
+        var fist = new Vector3(4f, 71f, -3f);
+        var front = Vector3.Normalize(new Vector3(1f, 0f, 0.3f));
+        var carried = BowString.Held(Sprite, Bow, fist, front, front, 0f, 0f, 0f);
+        AssertNear(fist, Vector3.Transform(new Vector3(Bow.Grip, 0f), carried));
+        var (top, nock, bottom) = BowString.Points(Bow, carried, fist, 0f);
+        // The upper limb points up and across to the right, the lower one down to the left
+        var right = Vector3.Cross(front, Vector3.UnitY);
+        Assert.True(top.Y > bottom.Y + 0.1f);
+        Assert.True(Vector3.Dot(top - bottom, right) > 0.3f);
+        // The string lies on the body's side of the grip and above it: the bow's belly faces forward and down
+        Assert.True(Vector3.Dot(fist - nock, front) > 0.05f);
+        Assert.True(nock.Y > fist.Y);
+    }
 
     [Fact]
     public void AtRestTheNockSitsMidwayAndAFullDrawBringsItToTheHand()
@@ -52,9 +69,7 @@ public sealed class BowStringTests
     {
         var fist = new Vector3(4f, 71f, -3f);
         var aim = Vector3.Normalize(new Vector3(1f, 0.2f, 0.3f));
-        Assert.Equal(Sprite, BowString.Held(Sprite, Bow, fist, aim, 0f, 0f, 0f, 0f));
-
-        var raised = BowString.Held(Sprite, Bow, fist, aim, 1f, 0f, 0f, 0f);
+        var raised = BowString.Held(Sprite, Bow, fist, aim, aim, 1f, 0f, 0f);
         AssertNear(fist, Vector3.Transform(new Vector3(Bow.Grip, 0f), raised));
         var (top, nock, bottom) = BowString.Points(Bow, raised, fist, 0f);
         // The chord stands up, and the string lies behind the grip along the aim
@@ -69,8 +84,8 @@ public sealed class BowStringTests
     {
         var fist = new Vector3(4f, 71f, -3f);
         var aim = Vector3.Normalize(new Vector3(1f, 0.2f, 0.3f));
-        var slack = BowString.Held(Sprite, Bow, fist, aim, 1f, 0f, 0f, 0f);
-        var bent = BowString.Held(Sprite, Bow, fist, aim, 1f, 0f, 1f, 0f);
+        var slack = BowString.Held(Sprite, Bow, fist, aim, aim, 1f, 0f, 0f);
+        var bent = BowString.Held(Sprite, Bow, fist, aim, aim, 1f, 1f, 0f);
         var grip = new Vector3(Bow.Grip, 0f);
         AssertNear(Vector3.Transform(grip, slack), Vector3.Transform(grip, bent));
 
@@ -85,8 +100,8 @@ public sealed class BowStringTests
     {
         var fist = new Vector3(4f, 71f, -3f);
         var aim = new Vector3(1f, 0f, 0f);
-        var still = BowString.Points(Bow, BowString.Held(Sprite, Bow, fist, aim, 1f, 0f, 0f, 0f), fist, 0f);
-        var rocked = BowString.Points(Bow, BowString.Held(Sprite, Bow, fist, aim, 1f, 0f, 0f, 1f), fist, 0f);
+        var still = BowString.Points(Bow, BowString.Held(Sprite, Bow, fist, aim, aim, 1f, 0f, 0f), fist, 0f);
+        var rocked = BowString.Points(Bow, BowString.Held(Sprite, Bow, fist, aim, aim, 1f, 0f, 1f), fist, 0f);
         Assert.True(Vector3.Dot(rocked.Top - still.Top, aim) > 0.05f);
         Assert.True(Vector3.Dot(rocked.Bottom - still.Bottom, aim) < -0.05f);
     }

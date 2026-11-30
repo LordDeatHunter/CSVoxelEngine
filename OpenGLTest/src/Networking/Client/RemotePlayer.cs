@@ -103,6 +103,7 @@ public sealed class RemotePlayer
         Model.HoldingOffhandLantern = Simulation.Lanterns.LanternState.IsLantern(offhandId);
         Model.HoldingItem = heldId != 0;
         Model.HoldingLantern = Simulation.Lanterns.LanternState.IsLantern(heldId);
+        Model.HoldingBow = ItemRegistry.TryGet(heldId)?.Bow is not null;
         if (!_hasTarget)
         {
             Eye = eye;

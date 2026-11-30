@@ -10,7 +10,8 @@ namespace VoxelEngine.Player.Posing;
 /// tests hold it to its rules. The string runs from the upper limb tip to the nock to the lower tip; at rest the nock
 /// sits midway between the tips (a straight string), and while drawn it follows the drawing hand by the draw's weight
 /// (<see cref="BowPose.DrawWeight"/>), so the string pulls back into a V to the jaw and snaps straight on release. The bow itself
-/// is stood up on the aim in the bow hand, the left (<see cref="Held"/>).
+/// is always in the left hand: carried low across the body at rest and stood up on the aim by the draw
+/// (<see cref="Held"/>).
 /// </summary>
 public static class BowString
 {
@@ -62,47 +63,45 @@ public static class BowString
     }
 
     // How far the drawn bow's chord leans its top over, radians, toward the bow hand's own side (the left): an archer
-    // cants the bow away from the face, and before the camera too it leans to the right, off the crosshair
-    private const float ThirdPersonCant = -0.14f;
-    private const float FirstPersonCant = -0.3f;
-    // How far the bow is turned about its chord before the camera, radians, so its flat is seen instead of its edge
-    private const float FirstPersonTurn = 0.2f;
-    // Before the camera the bow also stands tipped forward, radians: its tips curl back toward the eye, and upright
-    // the upper limb would be seen nearly end-on
-    private const float FirstPersonRock = 0.4f;
-    // The bow is shown a little smaller before the camera, where its full size would fill the view
-    private const float FirstPersonScale = 0.75f;
+    // cants the bow away from the face
+    private const float DrawnCant = -0.14f;
     // A fully bent bow: its tips drawn this much closer together and its belly this much deeper
     private const float FlexSquash = 0.07f;
     private const float FlexDeepen = 0.22f;
     // How far the bow rocks forward about its grip on a release, radians
     private const float KickRadians = 0.5f;
+    // Carried at rest the bow lies low across the front of the body in the left hand, nearly ready: its upper limb out
+    // to the right, up and forward, its belly to the front and down, the string toward the body (right, up, forward)
+    private static readonly Vector3 CarryChord = new(0.7f, 0.45f, 0.4f);
+    private static readonly Vector3 CarryBelly = new(0.1f, -0.5f, 0.85f);
 
     /// <summary>
-    /// <paramref name="held"/>, the bow's matrix carried in the hand, raised by <paramref name="weight"/>
-    /// (<see cref="BowPose.BodyWeight"/>) into the shooting hold for the unit <paramref name="aim"/>: its grip
-    /// (<see cref="BowProfile.Grip"/>) on the bow hand's fist at <paramref name="fist"/> (the left hand's, so a bow
-    /// carried in the right is passed over as it comes up), its chord upright (canted a
-    /// little) and its limbs bowed out along the aim, so the string faces the archer. <paramref name="firstPerson"/>
-    /// turns it to show its flat to the camera, <paramref name="tension"/> (<see cref="BowPose.Tension"/>) bends it
+    /// A held bow's matrix, from <paramref name="held"/> (its display matrix in the hand, which gives its size), its
+    /// grip (<see cref="BowProfile.Grip"/>) always on the left fist at <paramref name="fist"/>. At rest it is carried
+    /// nearly ready: lying low across the front of the body (<paramref name="front"/>, the body's level facing), its
+    /// upper limb out to the right and up, the string toward the body. <paramref name="weight"/>
+    /// (<see cref="BowPose.BodyWeight"/>) raises it into the shooting hold for the unit <paramref name="aim"/>: its
+    /// chord upright (canted a little) and its limbs bowed out along the aim, so the string faces the archer.
+    /// <paramref name="tension"/> (<see cref="BowPose.Tension"/>) bends it
     /// (the tips come together and back) and <paramref name="kick"/> (<see cref="BowPose.Kick"/>) rocks it forward
     /// about the grip. A bow sprite is drawn
     /// with its limbs to the left of the chord from the bottom tip to the top one (the upper-left for a diagonal bow).
     /// </summary>
-    public static Matrix4x4 Held(in Matrix4x4 held, BowProfile bow, Vector3 fist, Vector3 aim, float weight,
-        float firstPerson, float tension, float kick)
+    public static Matrix4x4 Held(in Matrix4x4 held, BowProfile bow, Vector3 fist, Vector3 front, Vector3 aim,
+        float weight, float tension, float kick)
     {
-        if (weight <= 0f || !Matrix4x4.Decompose(held, out var scale, out var rest, out _)) return held;
+        if (!Matrix4x4.Decompose(held, out var scale, out _, out _)) return held;
+        var (frontRight, frontUp) = ViewAxes(front);
+        var rest = Orient(bow, frontRight * CarryChord.X + frontUp * CarryChord.Y + front * CarryChord.Z,
+            frontRight * CarryBelly.X + frontUp * CarryBelly.Y + front * CarryBelly.Z);
         var (right, up) = ViewAxes(aim);
-        var bowSide = -right;
-        var target = Quaternion.Slerp(Facing(bow, aim, bowSide, up, ThirdPersonCant, 0f, kick * KickRadians),
-            Facing(bow, aim, bowSide, up, FirstPersonCant, FirstPersonTurn, kick * KickRadians + FirstPersonRock), MathUtils.Clamp01(firstPerson));
-        var shown = MathUtils.Lerp(1f, FirstPersonScale, MathUtils.Clamp01(firstPerson) * MathUtils.Clamp01(weight));
-        var posed = Flex(bow, tension) * Matrix4x4.CreateScale(scale * shown)
-            * Matrix4x4.CreateFromQuaternion(Quaternion.Slerp(rest, target, MathUtils.Clamp01(weight)));
-        var grip = new Vector3(bow.Grip, 0f);
-        var at = Vector3.Lerp(Vector3.Transform(grip, held), fist, MathUtils.Clamp01(weight));
-        return posed * Matrix4x4.CreateTranslation(at - Vector3.Transform(grip, posed));
+        var rock = kick * KickRadians;
+        var chordUp = MathF.Cos(DrawnCant) * up - MathF.Sin(DrawnCant) * right;
+        var drawn = Orient(bow, MathF.Cos(rock) * chordUp + MathF.Sin(rock) * aim,
+            MathF.Cos(rock) * aim - MathF.Sin(rock) * chordUp);
+        var posed = Flex(bow, tension) * Matrix4x4.CreateScale(scale)
+            * Matrix4x4.CreateFromQuaternion(Quaternion.Slerp(rest, drawn, MathUtils.Clamp01(weight)));
+        return posed * Matrix4x4.CreateTranslation(fist - Vector3.Transform(new Vector3(bow.Grip, 0f), posed));
     }
 
     // The sprite's chord (bottom tip to top) and the side its limbs bow toward, as a basis with the sprite's normal
@@ -116,16 +115,12 @@ public static class BowString
             0f, 0f, 0f, 1f);
     }
 
-    // The rotation that stands the sprite's chord up (leaning cant toward right) with its limbs out along the aim,
-    // turned by turn about the chord and rocked forward by rock
-    private static Quaternion Facing(BowProfile bow, Vector3 aim, Vector3 right, Vector3 up, float cant, float turn,
-        float rock)
+    // The rotation that lays the sprite's chord (bottom tip to top) along chordUp with its limbs bowed out toward
+    // limbsOut, as near as a direction square to the chord can be
+    private static Quaternion Orient(BowProfile bow, Vector3 chordUp, Vector3 limbsOut)
     {
-        var limbsOut = MathF.Cos(turn) * aim + MathF.Sin(turn) * right;
-        var chordUp = MathF.Cos(cant) * up + MathF.Sin(cant) * right;
-        chordUp = Vector3.Normalize(chordUp - limbsOut * Vector3.Dot(chordUp, limbsOut));
-        (chordUp, limbsOut) = (MathF.Cos(rock) * chordUp + MathF.Sin(rock) * limbsOut,
-            MathF.Cos(rock) * limbsOut - MathF.Sin(rock) * chordUp);
+        chordUp = Vector3.Normalize(chordUp);
+        limbsOut = Vector3.Normalize(limbsOut - chordUp * Vector3.Dot(limbsOut, chordUp));
         var normal = Vector3.Cross(chordUp, limbsOut);
         var world = new Matrix4x4(
             chordUp.X, chordUp.Y, chordUp.Z, 0f,

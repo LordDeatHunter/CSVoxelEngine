@@ -49,10 +49,8 @@ public static class HeldItemPose
         if (guard != Vector3.Zero)
             held = Turned(held, Pose(hand, type.DisplayMatrix(swing + guard), HeldItemScale, HeldItemGrip), hand,
                 HeldItemGrip, GuardGrip(player, offhand, HeldItemGrip));
-        if (type.Bow is { } bow && player.Bow.BodyWeight() > 0f)
-            held = BowString.Held(held, bow, BowFist(player, hand, eye, yawDeg, pitchDeg, backOffset, offhand),
-                Vector3Utils.FromYawPitch(yawDeg, pitchDeg), player.Bow.BodyWeight(),
-                MathUtils.Clamp01(backOffset / PlayerModel.FirstPersonBodyBack), player.Bow.Tension(), player.Bow.Kick());
+        if (type.Bow is { } bow)
+            held = BowMatrix(player, bow, held, hand, eye, yawDeg, pitchDeg, backOffset, offhand);
         if (!type.ThrowAligned) return held;
 
         var aim = Vector3Utils.FromYawPitch(yawDeg, pitchDeg);
@@ -61,9 +59,19 @@ public static class HeldItemPose
     }
 
     /// <summary>
-    /// Where the fist that holds a drawn bow is: always the left one (<see cref="BowPose"/>), which is
-    /// <paramref name="hand"/> itself for a bow carried in the offhand and the other hand's anchor for one carried in
-    /// the right, so that bow is passed over as it comes up.
+    /// A held bow's matrix (<see cref="BowString.Held"/>) for <paramref name="held"/>, its display matrix in
+    /// <paramref name="hand"/>: in the left fist (<see cref="BowFist"/>), carried low across the body's front at rest
+    /// and raised onto the aim by <paramref name="player"/>'s draw.
+    /// </summary>
+    internal static Matrix4x4 BowMatrix(PlayerModel player, BowProfile bow, in Matrix4x4 held, in Matrix4x4 hand,
+        Vector3 eye, float yawDeg, float pitchDeg, float backOffset, bool offhand) =>
+        BowString.Held(held, bow, BowFist(player, hand, eye, yawDeg, pitchDeg, backOffset, offhand),
+            Vector3Utils.FromYawPitch(yawDeg, 0f), Vector3Utils.FromYawPitch(yawDeg, pitchDeg),
+            player.Bow.BodyWeight(), player.Bow.Tension(), player.Bow.Kick());
+
+    /// <summary>
+    /// Where the fist that holds a bow is: always the left one (<see cref="BowPose"/>), which is
+    /// <paramref name="hand"/> itself for a bow in the offhand slot and the other hand's anchor for the selected one.
     /// </summary>
     internal static Vector3 BowFist(PlayerModel player, in Matrix4x4 hand, Vector3 eye, float yawDeg, float pitchDeg,
         float backOffset, bool offhand) =>

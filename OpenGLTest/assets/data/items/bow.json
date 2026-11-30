@@ -1,5 +1,6 @@
 { "name": "Bow", "texture": "assets/textures/items/bow.png",
   "display": { "rotation": [0, -90, 125], "translation": [0, 0.1, -0.02], "scale": 1.6 },
+  "hands": 2,
   "use": { "seconds": 1.0, "pose": "bow" },
   // A full draw looses an arrow at 50 blocks a second for 9; a quick release is a weak lob (BowShot). The string is
   // drawn by code between the limb tips (texels of bow.png from its top-left), so the sprite has none painted.

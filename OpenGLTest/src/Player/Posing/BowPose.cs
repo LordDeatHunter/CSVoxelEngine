@@ -8,10 +8,10 @@ namespace VoxelEngine.Player.Posing;
 /// A bow's two-handed draw (<see cref="UsePose.Bow"/>), as an archer shoots: the body turns side-on to the target with
 /// the head looking over the bow shoulder, the left arm pushes the bow out along the aim (whichever hand carried it:
 /// the bow is passed over as it comes up) while the right hand takes the string at the bow and pulls it straight back
-/// along the arrow to the corner of the jaw, the elbow high and behind. It holds at full draw; on release the string snaps forward at once, the string hand slips back
+/// along the arrow past the corner of the jaw to under the ear, the elbow high and behind. It holds at full draw; on release the string snaps forward at once, the string hand slips back
 /// past the jaw (the follow-through), the bow rocks forward in the hand, and only then do the arms come down. Both
 /// hands are placed on the arrow's line by a two-bone solve (<see cref="ApplyArm"/>), so they stay on it whatever the
-/// torso does. The draw rides the timed-use charge (<see cref="PlayerModel.UseCharge"/>), so the world and the
+/// torso does. The pose is the body's own: first person looks at the very same hold from the eye. The draw rides the timed-use charge (<see cref="PlayerModel.UseCharge"/>), so the world and the
 /// debugger drive it exactly alike.
 /// </summary>
 internal sealed class BowPose
@@ -39,28 +39,24 @@ internal sealed class BowPose
     // The body's turn at full draw, radians, shared between the hips and the waist: the bow shoulder leads
     private const float RootTurn = 0.5f;
     private const float WaistTurn = 0.72f;
-    // First person keeps the chest nearly square, so both arms reach into view from their own sides
-    private const float FirstPersonTurn = 0.3f;
     // The torso leans back a little into the draw
     private const float Lean = 0.05f;
 
-    // The arrow's line through the third-person head, from the eye (right, up, forward along the aim): the corner of
-    // the jaw on the string hand's side
-    private static readonly Vector3 JawAnchor = new(0.25f, -0.17f, 0.02f);
-    // The bow hand's distance from the jaw along the aim: bent in front of the chest as the bow comes up, pushed out
+    /// <summary>The left arm's shoulder flexion and elbow bend that carry a bow at rest, radians, added to the hanging
+    /// arm: the hand low before the hip, the arm nearly straight, the bow lying across the front of the body.</summary>
+    internal const float CarryShoulder = 0.3f;
+    internal const float CarryElbow = 0.35f;
+
+    // The arrow's line through the head, from the eye (right, up, forward along the aim): the string hand's anchor at
+    // full draw, back past the corner of the jaw on its own side, under the ear
+    private static readonly Vector3 JawAnchor = new(0.27f, -0.17f, -0.14f);
+    // The bow hand's distance from the anchor along the aim: bent in front of the chest as the bow comes up, pushed out
     // nearly straight at full draw
-    private const float BowReachRaised = 0.66f;
-    private const float BowReachDrawn = 0.8f;
+    private const float BowReachRaised = 0.8f;
+    private const float BowReachDrawn = 0.95f;
     /// <summary>Where the string sits ahead of the string hand before the pull, in blocks: the bow's brace height,
     /// its grip to its string.</summary>
     internal const float BraceHeight = 0.27f;
-
-    // First person: where the bow hand and the drawn string hand sit before the eye (right, up, forward). The bow
-    // stands just right of the crosshair, as far out as the left arm reaches across the chest, and the string hand
-    // comes back along the aim to the bottom of the view, short of the jaw, so both arms stay in the frame as they do
-    // from outside and the arrow points where the eye looks
-    private static readonly Vector3 FirstPersonBowHand = new(0.05f, -0.19f, 0.53f);
-    private static readonly Vector3 FirstPersonJaw = new(0.08f, -0.23f, 0.28f);
 
     // The elbows' pole directions in the bow's frame (toward the bow arm's own side, up, forward along the aim): the
     // bow arm's elbow out to its own side and down, the string arm's back, out and a little up
@@ -120,57 +116,29 @@ internal sealed class BowPose
     // The share of the full turn the body has made: it starts with the raise and finishes with the pull
     private float TurnWeight() => BodyWeight() * (0.55f + 0.45f * MathUtils.Clamp01(Pull()));
 
-    /// <summary>The hips' turn the draw adds, radians; <paramref name="firstPerson"/> is the first-person share.</summary>
-    internal float RootTwist(float firstPerson) =>
-        RootTurn * TurnWeight() * MathUtils.Lerp(1f, FirstPersonTurn, firstPerson);
+    /// <summary>The hips' turn the draw adds, radians.</summary>
+    internal float RootTwist() => RootTurn * TurnWeight();
 
     /// <summary>The waist's turn the draw adds on top of <see cref="RootTwist"/>, radians.</summary>
-    internal float TorsoTwist(float firstPerson) =>
-        WaistTurn * TurnWeight() * MathUtils.Lerp(1f, FirstPersonTurn, firstPerson);
+    internal float TorsoTwist() => WaistTurn * TurnWeight();
 
     /// <summary>The torso pitch the draw adds (a little back).</summary>
     internal float TorsoLean() => Lean * BodyWeight();
 
     /// <summary>
-    /// Where the two hands hold the bow in the world for an eye at <paramref name="eye"/> looking along the unit
-    /// <paramref name="aim"/>: the bow hand out on the arrow's line and the string hand <see cref="Pull"/> of the way
-    /// back along it from the string to the jaw. <paramref name="headEye"/> is the eye inside the drawn head (the
-    /// camera's own, less the first-person body shift), <paramref name="firstPerson"/> the first-person share, which
-    /// moves both hands to where the bow is shown before the camera. The bow hand is the left, the string hand the
-    /// right.
+    /// Where the two hands hold the bow in the world for the head's eye at <paramref name="eye"/> looking along the
+    /// unit <paramref name="aim"/>: the bow hand out on the arrow's line and the string hand <see cref="Pull"/> of the
+    /// way back along it from the string to the anchor under the ear. The bow hand is the left, the string hand the
+    /// right. The hold is the body's own, the same from every camera.
     /// </summary>
-    internal (Vector3 BowHand, Vector3 StringHand) Hands(Vector3 eye, Vector3 headEye, Vector3 aim, float firstPerson)
+    internal (Vector3 BowHand, Vector3 StringHand) Hands(Vector3 eye, Vector3 aim)
     {
         var pull = Pull();
-        var reach = MathUtils.Lerp(BowReachRaised, BowReachDrawn, MathUtils.Clamp01(pull));
-        var jaw = Vector3.Lerp(BowString.FromView(headEye, aim, JawAnchor),
-            BowString.FromView(eye, aim, FirstPersonJaw), firstPerson);
-        var bowHand = Vector3.Lerp(jaw + aim * reach, BowString.FromView(eye, aim, FirstPersonBowHand), firstPerson);
-        // The string hand starts on the string, a brace height behind the grip, and comes back to the jaw
-        var along = Vector3.Normalize(bowHand - jaw);
-        var onString = bowHand - along * BraceHeight;
+        var jaw = BowString.FromView(eye, aim, JawAnchor);
+        var bowHand = jaw + aim * MathUtils.Lerp(BowReachRaised, BowReachDrawn, MathUtils.Clamp01(pull));
+        // The string hand starts on the string, a brace height behind the grip, and comes back to the anchor
+        var onString = bowHand - aim * BraceHeight;
         return (bowHand, onString + (jaw - onString) * pull);
-    }
-
-    // The share of the bow arm's length its fist is held within, so the arm keeps a soft elbow
-    private const float ReachShare = 0.95f;
-
-    /// <summary>
-    /// <paramref name="hands"/> (<see cref="Hands"/>) moved, by the first-person share <paramref name="firstPerson"/>,
-    /// so the bow hand is within the bow arm's reach (<paramref name="armLength"/>) of its shoulder at
-    /// <paramref name="bowShoulder"/>: both hands shift together, so the arrow between them keeps its line. Before the
-    /// camera the body stands behind the eye and below it, and a look up or down would otherwise carry the bow out of
-    /// the arm's reach and leave the fist short of it, off the arrow's line.
-    /// </summary>
-    internal static (Vector3 BowHand, Vector3 StringHand) WithinReach((Vector3 BowHand, Vector3 StringHand) hands,
-        Vector3 bowShoulder, float armLength, float firstPerson)
-    {
-        var toHand = hands.BowHand - bowShoulder;
-        var distance = toHand.Length();
-        var reach = armLength * ReachShare;
-        if (firstPerson <= 0f || distance <= reach) return hands;
-        var shift = toHand * ((reach / distance - 1f) * firstPerson);
-        return (hands.BowHand + shift, hands.StringHand + shift);
     }
 
     /// <summary>
