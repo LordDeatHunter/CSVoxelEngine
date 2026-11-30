@@ -366,7 +366,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         InventoryCrafting.cs   # GL-free crafting rules behind Inventory's Craftable/CanCraftBatch/TryCraft forwarders
         InventoryPanelLayout.cs # [E] inventory list geometry: the filter chips, the search field, the catalog buttons, rows
                                #   and scrollbar hit-testing
-        SidePanelLayout.cs     # the side panel's geometry beside the list (ending above the HUD vitals): page buttons, recipe
+        SidePanelLayout.cs     # the side panel's geometry beside the list and as tall: page buttons, recipe
                                #   search and list, the craft card region, the equipment region; the chest card takes its place
         SidePage.cs            # which page the side panel shows: crafting or equipment
         InventorySaveCodec.cs  # Inventory's player.json mapping (Export/Import forwarders), HandledComponentTypes

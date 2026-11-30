@@ -52,14 +52,14 @@ public sealed class InventoryPanelLayoutTests
     [InlineData(1920f, 1080f)]
     [InlineData(2560f, 1080f)]
     [InlineData(1920f, 1440f)]
-    public void TheSidePanelSitsBesideTheListPanelOnScreenAndClearsTheVitals(float width, float height)
+    public void TheSidePanelSitsBesideTheListPanelOnScreenAndAsTall(float width, float height)
     {
         var screen = new Vector2(width, height);
         var side = SidePanelLayout.Panel(screen);
         Assert.True(side.Left >= InventoryPanelLayout.PanelLeft + InventoryPanelLayout.PanelWidth(screen));
         Assert.True(side.Right <= screen.X);
         Assert.Equal(InventoryPanelLayout.PanelTop, side.Top);
-        Assert.True(side.Bottom <= HotbarLayout.Top(screen) - SidePanelLayout.VitalsReserve);
+        Assert.Equal(InventoryPanelLayout.PanelHeight(screen), side.Size.Y, 3);
     }
 
     [Fact]

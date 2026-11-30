@@ -122,7 +122,7 @@ internal sealed class SidePanelRenderer(GL gl, UIRenderer ui)
 
         var screen = ui.ScreenSize;
         var region = SidePanelLayout.EquipmentRegion(screen);
-        var top = EquipmentCardLayout.Card(screen).Bottom + SidePanelLayout.Gap;
+        var top = EquipmentCardLayout.Card(screen).Bottom + SidePanelLayout.PreviewGap;
         var card = UiRect.FromTopLeft(new Vector2(region.Left, top), new Vector2(region.Size.X, region.Bottom - top));
         if (card.Size.Y < PreviewSize) return;
         ui.Bevel.Card(card);

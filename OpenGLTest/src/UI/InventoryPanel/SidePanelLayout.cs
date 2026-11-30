@@ -21,25 +21,18 @@ public static class SidePanelLayout
     public const float RowHeight = InventoryPanelLayout.RowHeight;
     public const float ScrollbarBand = 14f;
 
-    /// <summary>
-    /// How far above the hotbar the side panel ends: the HUD's vitals (the hearts, the air bubbles over them, the mana and
-    /// stamina bars under them) sit centered there and stay readable with the panel open.
-    /// </summary>
-    public const float VitalsReserve = 116f;
-
     /// <summary>The fewest and most recipe rows the list shows before it scrolls.</summary>
     public const int MinRecipeRows = 3;
-    public const int MaxRecipeRows = 6;
+    public const int MaxRecipeRows = 10;
 
-    /// <summary>The side panel: right of the inventory list a gap away and level with it, ending
-    /// <see cref="VitalsReserve"/> short of the list's bottom, as wide as the screen allows between
-    /// <see cref="WidthMin"/> and <see cref="WidthMax"/>.</summary>
+    /// <summary>The side panel: right of the inventory list a gap away, level with it and as tall, as wide as the
+    /// screen allows between <see cref="WidthMin"/> and <see cref="WidthMax"/>.</summary>
     public static UiRect Panel(Vector2 screen)
     {
         var left = InventoryPanelLayout.PanelLeft + InventoryPanelLayout.PanelWidth(screen) + InventoryPanelLayout.PanelGap;
         var width = Math.Clamp(screen.X - InventoryPanelLayout.PanelRightMargin - left, WidthMin, WidthMax);
         return UiRect.FromTopLeft(new Vector2(left, InventoryPanelLayout.PanelTop),
-            new Vector2(width, InventoryPanelLayout.PanelHeight(screen) - VitalsReserve));
+            new Vector2(width, InventoryPanelLayout.PanelHeight(screen)));
     }
 
     private static UiRect Inner(Vector2 screen)
@@ -82,7 +75,7 @@ public static class SidePanelLayout
     {
         var inner = Inner(screen);
         var top = SearchBox(screen).Bottom + Gap;
-        var rows = Math.Clamp((int)((inner.Bottom - top) * 0.3f / RowHeight), MinRecipeRows, MaxRecipeRows);
+        var rows = Math.Clamp((int)((inner.Bottom - top) * 0.45f / RowHeight), MinRecipeRows, MaxRecipeRows);
         return UiRect.FromTopLeft(new Vector2(inner.Left, top), new Vector2(inner.Size.X - ScrollbarBand, rows * RowHeight));
     }
 
@@ -120,6 +113,9 @@ public static class SidePanelLayout
         var top = RecipeList(screen).Bottom + Gap + 4f;
         return UiRect.FromTopLeft(new Vector2(inner.Left, top), new Vector2(inner.Size.X, MathF.Max(0f, inner.Bottom - top)));
     }
+
+    /// <summary>The space between the equipment card and the picked item's preview under it.</summary>
+    public const float PreviewGap = 32f;
 
     /// <summary>The equipment page's area under the page buttons, where the equipment card starts.</summary>
     public static UiRect EquipmentRegion(Vector2 screen)

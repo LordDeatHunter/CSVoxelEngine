@@ -97,12 +97,8 @@ public static class SettingsLayout
         return new UiRect(c.Center, new Vector2(c.Size.X - 2f * inset, TrackHeight));
     }
 
-    /// <summary>A toggle's switch, at the left of the control box.</summary>
-    public static UiRect SwitchRect(int row, Vector2 screenSize)
-    {
-        var c = ControlRect(row, screenSize);
-        return UiRect.FromTopLeft(new Vector2(c.Left, c.Center.Y - SwitchSize.Y * 0.5f), SwitchSize);
-    }
+    /// <summary>A toggle's switch, centered in the control box.</summary>
+    public static UiRect SwitchRect(int row, Vector2 screenSize) => new(ControlRect(row, screenSize).Center, SwitchSize);
 
     /// <summary>An options row's left (previous) and right (next) arrow chips at the control box's ends.</summary>
     public static (UiRect Previous, UiRect Next) ArrowRects(int row, Vector2 screenSize)
