@@ -96,8 +96,9 @@ public abstract class Mob
 
     private void Become(int tier, Random random, float chance)
     {
-        var (champion, trait) =
-            RegionDanger.RollChampion(chance, random.NextSingle(), random.NextSingle(), random.NextSingle());
+        // Only a hostile kind may spawn a champion: a neutral animal or a critter never does
+        var (champion, trait) = RegionDanger.RollChampion(RegionDanger.MayBeChampion(Type.Attitude) ? chance : 0f,
+            random.NextSingle(), random.NextSingle(), random.NextSingle());
         var scaleBefore = BodyScale;
         SetDanger(tier, champion, trait);
         Health = MaxHealth;

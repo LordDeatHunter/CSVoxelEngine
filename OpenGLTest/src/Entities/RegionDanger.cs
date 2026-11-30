@@ -13,7 +13,7 @@ namespace VoxelEngine.Entities;
 /// difficulty tier (<see cref="CaveDifficulty.TierAt"/>, so the caves' own scale is the one rule): any cave is at least
 /// 1, a deep one (<see cref="MobConfig.RegionDeepCaveTier"/>) 2 and the band above the barrier 3. A tier scales health
 /// and damage (<see cref="Multiplier"/>); cave, hell and sky mobs keep their own layer scaling and never take it. Any
-/// hostile but a boss may spawn a champion (CB-6, <see cref="RollChampion"/>): on the surface more often
+/// hostile kind (<see cref="MayBeChampion"/>) but a boss may spawn a champion (CB-6, <see cref="RollChampion"/>): on the surface more often
 /// the higher the tier (<see cref="ChampionChance"/>), elsewhere at <see cref="MobConfig.ChampionRealmChance"/>. A
 /// champion is bigger, tougher and harder-hitting, and may roll one <see cref="ChampionTrait"/>.
 /// </summary>
@@ -61,6 +61,10 @@ public static class RegionDanger
     /// in 0..1: whether it is a champion, whether it has a trait (<see cref="MobConfig.ChampionTraitChance"/>), and which.
     /// An ordinary mob never has a trait.
     /// </summary>
+    /// <summary>Whether a kind of <paramref name="attitude"/> may spawn a champion at all: only a hostile one; a
+    /// neutral animal or a critter never does.</summary>
+    public static bool MayBeChampion(EntityAttitude attitude) => attitude == EntityAttitude.Hostile;
+
     public static (bool Champion, ChampionTrait Trait) RollChampion(float chance, float championRoll, float traitChanceRoll,
         float traitRoll)
     {

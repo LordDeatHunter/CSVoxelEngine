@@ -91,7 +91,8 @@ from the origin (0 inside `RegionStarterRadiusBlocks`, 1, 2 past `RegionMidRadiu
 caves keep one scale). The tier scales `Mob.MaxHealth` and every blow the managers bill (`Mob.DangerDamage`) by
 `RegionDanger.Multiplier`. Cave, hell, sky, tower and boss mobs keep their own scaling.
 
-**Champions** (CB-6; they replace the elites). Any hostile but a boss may spawn a champion: a surface
+**Champions** (CB-6; they replace the elites). Any hostile kind but a boss may spawn a champion (a kind whose `attitude` is not hostile, every neutral animal
+and critter, never rolls one: `RegionDanger.MayBeChampion` inside `Mob`'s roll, `ChampionAttitudeTests`): a surface
 spawn in `ApplyRegionDanger` at `RegionDanger.ChampionChance(tier)` (`ChampionChanceBase` plus `ChampionChancePerTier`
 a tier), a natural cave, hell, sky or tower spawn (the cave and hell `SpawnOnFloor`, the sky `SpawnOnIsland`, a skeleton
 pile's `TrySpawn`) through `Mob.RollChampion` at `ChampionRealmChance`; a forced or scenario spawn never rolls
