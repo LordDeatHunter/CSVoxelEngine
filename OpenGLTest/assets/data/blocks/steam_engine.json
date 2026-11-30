@@ -1,0 +1,19 @@
+{
+  // A steam engine (plans/TODO.md P-19): set against a boiler, it turns its network at its output, carrying the largest
+  // load of any source, while the boiler is lit and has water at it (SteamSupply). Placed like a shaft. Drawn spinning by
+  // the power pass; the model is a placeholder (USER_TODO.md).
+  "name": "Steam Engine",
+  "model": "block/steam_engine",
+  "facing": "horizontal",
+  "axisFromFace": true,
+  "power": { "kind": "steam_engine", "output": 3, "capacity": 32 },
+  "hardness": 6,
+  "sfx": "hit_rock",
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.375, 0.375, 0], "max": [0.625, 0.625, 1] },
+    { "min": [0.0625, 0.0625, 0.375], "max": [0.9375, 0.9375, 0.625] }
+  ]
+}

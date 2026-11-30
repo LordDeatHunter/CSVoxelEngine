@@ -1,0 +1,27 @@
+{
+  // The boiler and the steam engine (plans/TODO.md P-19): run with VOXEL_SCRIPT=visual-examples/steam.json VOXEL_TIME=147
+  // from OpenGLTest/. Shots land in visual/steam/. On the grass of power.json (ground 13): a boiler built, fuelled with
+  // coal and lit, a water source against its west side, and a steam engine on its east side driving two shafts
+  // ("steam_a", "steam_b": the boiler's fire and the engine's flywheel turned between them; "steam_label": the shaft's
+  // speed and its network's load, the engine's large capacity).
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [146.5, 15.6, 279.5], "yaw": -90, "pitch": -15 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "kiln", "block": "boiler", "pos": [146, 14, 256], "state": 1, "fuel": 8, "lit": true },
+    { "op": "setblock", "pos": [145, 14, 256], "block": "water" },
+    { "op": "setblock", "pos": [148, 14, 257], "block": "steam_engine", "state": 2 },
+    { "op": "setblock", "pos": [149, 14, 257], "block": "shaft", "state": 2 },
+    { "op": "setblock", "pos": [150, 14, 257], "block": "shaft", "state": 2 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "teleport", "pos": [151.5, 16.2, 261.5], "yaw": -125, "pitch": -22 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "steam_a", "hideHud": true },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "steam_b", "hideHud": true },
+    { "op": "teleport", "pos": [150.5, 14.9, 259.3], "yaw": -90, "pitch": -13 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "steam_label" }
+  ]
+}

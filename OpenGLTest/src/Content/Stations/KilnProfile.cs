@@ -57,6 +57,10 @@ public sealed record KilnProfile(int FuelCap, float MeltSpeed, bool CanAlloy)
     /// small, so it only burns fuel and bakes).</summary>
     public bool HoldsCrucible => Layout.HasBowl;
 
+    /// <summary>Whether it is a boiler (<c>boiler</c>): lit, with water at it, it steams a steam engine against it
+    /// (<c>Simulation.Power.SteamSupply</c>).</summary>
+    public bool Boiler { get; init; }
+
     /// <summary>How it carburizes iron blooms into steel (<c>carburize</c>), or null when it does not.</summary>
     public CarburizeProfile? Carburize { get; init; }
 

@@ -1,0 +1,14 @@
+{
+  "name": "Boiler",
+  "model": { "parent": "block/cube_all", "textures": { "all": "stone_bricks" } },
+  "renderer": "multiblock_part",
+  "hasItem": false,
+  "hardness": 6,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "sfx": "hit_rock",
+  "loot": "boiler",
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true }
+}

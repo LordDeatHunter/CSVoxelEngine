@@ -1,0 +1,23 @@
+{
+  // A boiler (plans/TODO.md P-19): a 2x2x2 structure of boiler_plating converted by a bare-hand right-click, a kiln of
+  // its own that burns fuel (by hand or by pipe into its Fuel port) once lit; lit, with water against any of its cells or
+  // piped to one, it steams a steam engine against it (SteamSupply). The model is the kiln's, retiled (USER_TODO.md).
+  "name": "Boiler",
+  "model": "block/boiler",
+  "renderer": "multiblock",
+  "multiblock": {
+    "part": "block/boiler_part",
+    "source": "block/boiler_plating",
+    "boxes": [{"min": [0, 0, 0], "max": [2, 0.1875, 2]}, {"min": [0.125, 0.1875, 0.125], "max": [1.875, 1.5, 1.875]}, {"min": [0.3125, 1.5, 0.3125], "max": [1.6875, 1.75, 1.6875]}, {"min": [0.5625, 1.75, 0.5625], "max": [1.4375, 1.875, 1.4375]}, {"min": [0.6875, 1.875, 0.6875], "max": [1.3125, 2, 1.3125]}]
+  },
+  "kiln": { "fuelCap": 16, "fuels": "furnace_fuel", "boiler": true },
+  "hasItem": false,
+  "hardness": 6,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "sfx": "hit_rock",
+  "loot": "boiler",
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true }
+}

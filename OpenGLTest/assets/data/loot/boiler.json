@@ -1,0 +1,6 @@
+{
+  // Every mined cell of a boiler yields the one plating it was built from; the other cells revert to plating in place.
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "block/boiler_plating" } ] }
+  ]
+}

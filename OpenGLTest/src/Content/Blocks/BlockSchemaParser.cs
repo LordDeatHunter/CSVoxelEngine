@@ -323,11 +323,12 @@ internal static class BlockSchemaParser
             "crank" => PowerKind.Crank,
             "water_wheel" => PowerKind.WaterWheel,
             "windmill" => PowerKind.Windmill,
+            "steam_engine" => PowerKind.SteamEngine,
             "machine" => PowerKind.Machine,
             "gearbox" => PowerKind.Gearbox,
             "clutch" => PowerKind.Clutch,
             _ => throw new InvalidOperationException(
-                $"Block '{path}' has power.kind '{definition.Kind}'; expected shaft, crank, water_wheel, windmill, machine, gearbox or clutch."),
+                $"Block '{path}' has power.kind '{definition.Kind}'; expected shaft, crank, water_wheel, windmill, steam_engine, machine, gearbox or clutch."),
         };
         var profile = new PowerProfile(kind, definition.Output ?? 0f, ParseMachine(definition, kind, path),
             definition.Seconds ?? 0f, definition.Capacity ?? 0f, definition.Draw ?? 0f);
@@ -406,7 +407,7 @@ internal static class BlockSchemaParser
                 $"Block '{path}' has a kiln whose canAlloy and vesselMl disagree: an alloying kiln is a smeltery, its own vessel, and only it is.");
         profile = profile with
         {
-            FuelTag = definition.Fuels, BakeCap = bakeCap, VesselMl = vesselMl,
+            FuelTag = definition.Fuels, BakeCap = bakeCap, VesselMl = vesselMl, Boiler = definition.Boiler ?? false,
             Carburize = ParseCarburize(definition.Carburize, profile.CanAlloy, multiblockSize, path),
         };
 

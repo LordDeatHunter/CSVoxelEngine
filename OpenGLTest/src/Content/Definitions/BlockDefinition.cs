@@ -777,6 +777,9 @@ public sealed class BlockDefinition
         /// <summary>The item tag the hearth burns (<c>tags/&lt;name&gt;.json</c>). Default: any fuel.</summary>
         public string? Fuels { get; set; }
 
+        /// <summary>Whether it is a boiler: lit, with water at it, it steams a steam engine against it. Default false.</summary>
+        public bool? Boiler { get; set; }
+
         /// <summary>Units of one bake input the bake chamber holds, 0..64. Default 0 (no bake chamber).</summary>
         public int? BakeCap { get; set; }
 

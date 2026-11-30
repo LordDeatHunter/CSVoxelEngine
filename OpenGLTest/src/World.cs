@@ -607,6 +607,8 @@ public class World
             // The per-job components: each only stores its references here and reads this world lazily
             Strikes = new MobStrikes(this, _debris, Sounds, serverMode);
             FluidPipes = new FluidPipeManager(_kilns, _casting);
+            Power = new PowerManager(cell => SteamSupply.Steams(_chunkManager, _kilns, cell,
+                at => FluidPipes.SuppliesWater(_chunkManager, at)));
             // A trip hammer's stroke is a hand's hammer hit on the work station under it, its gap the stroke's own length
             Machines = new MachineManager(cell => FluidPipes.SuppliesWater(_chunkManager, cell),
                 (cell, gap) => Interactions?.WorkStationHit(new Vector3(cell.X, cell.Y - 1, cell.Z), gap, gap, null));
@@ -1227,7 +1229,7 @@ public class World
         Power, Machines, Pipes.Ports, FluidPipes.Ports);
 
     /// <summary>The power networks (plans/TODO.md P-19): hand cranks, water wheels and their shafts.</summary>
-    public PowerManager Power { get; } = new();
+    public PowerManager Power { get; }
 
     /// <summary>The powered machines (plans/TODO.md P-21): crushers, sawmills and mechanical bellows.</summary>
     /// <summary>The integrity sweep of the machine structures (a stamp mill): a blasted one reverts to its source block.</summary>

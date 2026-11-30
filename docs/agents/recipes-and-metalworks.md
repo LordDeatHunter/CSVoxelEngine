@@ -473,7 +473,8 @@ is no wrought iron: the bloom is the forge metal.
   bloom stacks, the recipe list on each, a pick and the hits that forge it.
 
 **Power networks** (`Simulation/Power/`, tuning `PowerConfig`, plans/TODO.md P-19) turn machines. A block's `power` object
-(`{"kind": "shaft" | "crank" | "water_wheel" | "windmill" | "machine" | "gearbox" | "clutch", "output", "capacity", "draw"}`,
+(`{"kind": "shaft" | "crank" | "water_wheel" | "windmill" | "steam_engine" | "machine" | "gearbox" | "clutch", "output",
+"capacity", "draw"}`,
 `PowerProfile`, `BlockSchemaParser.ParsePower`; the output, 0..4, and the capacity only on a source, the draw only on a
 machine, both above 0 and at most `PowerProfile.MaxLoad`) makes it a power block: it needs `facing: horizontal` and
 `axisFromFace` (upright on a floor or ceiling, or lying out of the wall it is placed against: the axis it turns about,
@@ -499,7 +500,8 @@ jammed one does, until a source is added or a machine taken off (`PowerManager.R
 back to the key cell's side of the gearboxes before the strongest one wins. The look-at label of a machine says so
 ("Stalled, overloaded", "Jammed by its gearboxes"), and every other power block shows its speed and its network's load
 (`StationBars.PowerDetail`: "Speed 3, load 4 of 8", "Disengaged"). The crank carries 4, the water wheel 8; the crusher
-draws 4, the sawmill 8, the mechanical bellows 2; the windmill carries 12.
+draws 4, the sawmill 8, the mechanical bellows 2; the windmill carries 12, the steam engine 32
+(`SteamEngineWorldTests`, `visual-examples/steam.json`).
 `PowerManager` (`World.Power`) rescans the loaded chunks whose palette holds a power block every `SweepSeconds` and rebuilds
 the networks, so no edit path needs a hook. On the authoritative side a right-click on a `hand_crank` (`BlockInteractions.
 TryTurnCrank`, so a client's `Use` intent turns it on the server) starts its spin over: its network turns at its output
@@ -508,7 +510,12 @@ fluid that does not glow) touches it below or beside; a `windmill` (a bronze gea
 reach two cells round the hub, so its model is far bigger than its cell and it collides as a plain cube) turns at its
 output scaled by the wind (`PowerManager.WindStrength`: 0 while anything solid stands in the disc of
 `PowerConfig.WindmillSweepRadius` round its hub across its axis, else from `WindmillCalmShare` at sea level up to all of
-it at `WindmillFullHeight` above); a network turns at its strongest source unless it stalls or jams, and
+it at `WindmillFullHeight` above); a `steam_engine` (two steel gears, two steel springs, a shaft and cobblestone; the
+largest capacity) turns at its output while it touches a lit **boiler** with water at it (`SteamSupply.Steams`, handed to
+`PowerManager` by `World`): the boiler is a 2x2x2 kiln of `boiler_plating` (a forged iron ring and two fire bricks each)
+whose `kiln.boiler` flag marks it, so it is tracked, fuelled (by hand or its pipe Fuel port), lit, saved, swept and
+mirrored like any kiln, and it counts as watered while a water cell stands against any of its cells or a fluid pipe brings
+water to one; a network turns at its strongest source unless it stalls or jams, and
 a machine reads its cell's speed with `PowerManager.SpeedAt`. A client builds the same networks, shifts and draws from its
 mirrored cells and takes only each network's speed, capacity and stall, by key, from the end of the station snapshot
 (`WriteNet`/`ReadNet`, a byte of `PowerProfile.MaxOutput`, a float and a bool, protocol 130); both sides turn each

@@ -65,6 +65,10 @@ public sealed class MachineTierTests
     }
 
     [Fact]
+    public void TheSteamEngineNeedsAPartForgedFromTheSteelBloom() =>
+        Assert.Contains(Ingredients(Tree("steam_engine")), Forged(SteelBloom).Contains);
+
+    [Fact]
     public void TheStampMillsFramesNeedAPartForgedFromABloom() =>
         Assert.Contains(Ingredients(Tree("stamp_mill_frame")), Forged(IronBloom).Contains);
 

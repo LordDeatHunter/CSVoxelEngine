@@ -1,0 +1,11 @@
+{
+  "result": "block/steam_engine",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/steel_gear", "count": 2 },
+    { "item": "item/steel_spring", "count": 2 },
+    { "item": "block/shaft", "count": 1 },
+    { "item": "block/cobblestone", "count": 4 }
+  ]
+}

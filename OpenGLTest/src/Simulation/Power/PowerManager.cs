@@ -22,7 +22,7 @@ namespace VoxelEngine.Simulation.Power;
 /// <see cref="ReadNet"/>, by the network's key at the end of the station snapshot). Both sides turn each network's angle
 /// by its speed for the power pass. Main thread only.
 /// </summary>
-public sealed class PowerManager
+public sealed class PowerManager(Func<(int X, int Y, int Z), bool>? steam = null)
 {
     private static HashSet<ushort>? _powerIds;
     private readonly Dictionary<(int X, int Y, int Z), PowerCell> _cells = new();
@@ -222,6 +222,7 @@ public sealed class PowerManager
                 PowerKind.Crank => cell.Profile.Output
                                    * MathUtils.Clamp01(_crankLeft.GetValueOrDefault(cell.Cell) / PowerConfig.CrankSpinSeconds),
                 PowerKind.Windmill => cell.Profile.Output * WindStrength(chunks, cell),
+                PowerKind.SteamEngine => steam?.Invoke(cell.Cell) == true ? cell.Profile.Output : 0f,
                 _ => WaterTouches(chunks, cell.Cell) ? cell.Profile.Output : 0f,
             };
             if (output <= 0f) continue;
