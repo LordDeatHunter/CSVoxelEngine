@@ -440,6 +440,9 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   six humanoid group names (wings and front legs are `ArmL`/`ArmR`), everything nested under `Torso`, the clips `idle`,
   `fly` (firefly, butterfly) or `walk` (beetle, frog), `hurt`, `death` and `spawn`, and the firefly's mask matching its
   skin's layout. Delete the generator once the art is hand-made.
+- [ ] **Squirrel** — `squirrel.bbmodel` (the mouse's rig in red-brown with a pale belly, tufted ears and a bushy
+  upright tail on the `Tail` group; clips `idle`, `walk`, `climb` (nose up, belly to the bark), `hurt`, `death`,
+  `spawn`), an embedded 64x64 skin, built in Blockbench through its MCP plugin from a throwaway session script.
 - [ ] **Earthworm and tumbleweed** — `earthworm.bbmodel` (four pink segments: `Head` the front, `LegR`/`LegL` the
   back and the tail; clips `idle`, `walk` (the wriggle), `hurt`, `death`, `spawn`) and `tumbleweed.bbmodel` (three
   crossed twig hoops round a core, every group under `Torso`, whose `walk` clip is one full roll), embedded 64x64

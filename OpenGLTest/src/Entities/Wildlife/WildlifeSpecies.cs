@@ -65,6 +65,7 @@ public enum WildlifeKind : byte
     WaterStrider = 54,
     Earthworm = 55,
     Tumbleweed = 56,
+    Squirrel = 57,
 }
 
 /// <summary>
@@ -166,6 +167,9 @@ public static class WildlifeSpecies
         new(Tumbleweed.EntityName, (t, p, s) => new Tumbleweed(t, p, s), Tumbleweed.ValidateContent,
             WildlifeConfig.TumbleweedSize, WildlifeConfig.TumbleweedSize * 0.5f, Critter: true,
             GroupMin: WildlifeConfig.TumbleweedGroupMin, GroupMax: WildlifeConfig.TumbleweedGroupMax),
+        new(Squirrel.EntityName, (t, p, s) => new Squirrel(t, p, s), Squirrel.ValidateContent,
+            WildlifeConfig.SquirrelHeight, WildlifeConfig.SquirrelHalfExtent, Critter: true, Hours: CritterHours.Day,
+            GroupMin: WildlifeConfig.SquirrelGroupMin, GroupMax: WildlifeConfig.SquirrelGroupMax),
     ];
 
     private static WildlifeSpeciesInfo BatKin(string name, WildlifeKind kind, CritterHours hours, int groupMin,

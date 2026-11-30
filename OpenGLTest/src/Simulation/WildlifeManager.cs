@@ -148,6 +148,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         SquashUnderfoot(targets);
         TouchBarefoot(targets);
         UpdateMobs(deltaTime, chunks, drops, targets, debris, WildlifeConfig.DespawnRadiusBlocks);
+        DropAcorns(drops);
         UpdateGlobs(deltaTime, chunks, targets);
         UpdateFirebolts(deltaTime, chunks, targets);
         RallyFlocks(targets);
@@ -237,6 +238,19 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             }
         }
     }
+
+    // A fright shook an acorn out of a squirrel: it lies where the squirrel was
+    private void DropAcorns(DropManager drops)
+    {
+        foreach (var mob in Mobs)
+        {
+            if (mob is not Squirrel squirrel || !squirrel.TakeAcorn()) continue;
+            if (_acornItem == 0) _acornItem = ContentRegistry.RequireItem(Squirrel.AcornItem).Id;
+            drops.SpawnAt(_acornItem, squirrel.Position);
+        }
+    }
+
+    private ushort _acornItem;
 
     // A thief that reached its prize flies off with it
     private void TakeLoot(DropManager drops)

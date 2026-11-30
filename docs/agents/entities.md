@@ -707,6 +707,20 @@ faster, it is a blow (`IsRamming`, the scorchback's rule): the first player or m
 `TumbleweedDamageMin..Max` and the weed breaks on it. Broken, by that or by a hand, it drops 1-2 `branch` items.
 `EarthAndWindTests`; `visual-examples/earth-and-wind.json`.
 
+**The squirrel** (`Squirrel`, forest and taiga days, a critter drawn at scale 0.8) is the **trunk climber**
+(`TrunkClimb`, the reusable rules). Whoever a hit could hurt within `SquirrelSpookRangeBlocks` spooks it for
+`SquirrelSpookSeconds`: it runs at `SquirrelDartFactor` for the foot of the nearest trunk
+(`TrunkClimb.FindTrunk`: a column of `TrunkMinHeightBlocks` of tree wood within `TrunkSearchBlocks`; with none it
+bolts straight away), and within reach of the bark it leaves the physics: it is moved up the trunk's side at
+`SquirrelClimbSpeed` (`ClingPoint`, flat against the bark at the cell's real width, `BarkHalfWidth`), at most
+`SquirrelClimbBlocks` and never through a solid cell (`CanRise`), in its looping `climb` clip, facing the trunk. It
+clings while the fright lasts and `SquirrelClingMin..MaxSeconds` after, then comes down (`AtFoot`). A trunk that
+goes from behind it (`Holds`) drops it. On the trunk is bit 0 of its posture, so a mirror plays the climb. A fresh
+fright rolls `SquirrelAcornChance` for an acorn, at most once per `SquirrelAcornCooldownSeconds`
+(`Squirrel.TakeAcorn`; `WildlifeManager.DropAcorns` drops the item). It does not sit on branches, and it climbs
+anything drawn as tree wood. `SquirrelTests`; `visual-examples/squirrel.json` (the squirrels on the ground and
+bolting; the climb is unfilmed).
+
 ### Critters
 
 The small life of the wild (`FlyingCritter`, `Critter`; `Firefly`, `Butterfly`, `Beetle`, `Frog`, `Moth`; tuning `WildlifeConfig`

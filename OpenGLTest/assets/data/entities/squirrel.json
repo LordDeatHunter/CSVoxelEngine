@@ -1,0 +1,11 @@
+{
+  "name": "Squirrel",
+  // The squirrel of the forest and the taiga days: spooked it runs up the nearest trunk, and a fright now and then
+  // shakes an acorn out of it (Squirrel, TrunkClimb, WildlifeConfig.Squirrel*). A critter of one hit point. Its
+  // model is drawn at this scale
+  "attitude": "neutral",
+  "hp": 1,
+  "scale": 0.8,
+  "blood": { "color": [150, 50, 50] },
+  "model": "assets/models/entity/squirrel.bbmodel"
+}

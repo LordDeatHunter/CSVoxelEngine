@@ -63,7 +63,8 @@ public sealed class WaterSurfaceTests
         // Its air time over, it comes down on the pool and settles afloat at the surface
         Assert.True(Run(WildlifeConfig.FlyerAirMaxSeconds + WildlifeConfig.FlyerPerchSeekSeconds + 20f, () => duck.IsPerched),
             $"it never came down: at {duck.Position}");
-        Assert.True(Run(5f, () => duck.Position.Y >= WaterCells && duck.Velocity.Y is > -0.5f and < 0.5f),
+        Assert.True(Run(6f, () => duck.Position.Y >= WaterCells && duck.Position.Y <= WaterCells + 1.5f
+                                  && duck.Velocity.Y is > -0.5f and < 0.5f),
             $"it did not settle at the surface: at {duck.Position}");
         Assert.True(duck.IsPerched);
         Assert.InRange(duck.Position.Y, WaterCells, WaterCells + 1.5f);

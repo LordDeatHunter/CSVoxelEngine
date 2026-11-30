@@ -101,6 +101,7 @@ public static class WildlifeSpawnRules
         new(WildlifeKind.Hummingbird, WildlifeConfig.HummingbirdSpawnWeight, [Biome.Jungle]),
         new(WildlifeKind.Mouse, WildlifeConfig.MouseSpawnWeight,
             [Biome.Forest, Biome.Taiga, Biome.Steppe, Biome.Savanna]),
+        new(WildlifeKind.Squirrel, WildlifeConfig.SquirrelSpawnWeight, [Biome.Forest, Biome.Taiga]),
         new(WildlifeKind.Lizard, WildlifeConfig.LizardSpawnWeight, [Biome.Desert, Biome.Savanna]),
         new(WildlifeKind.Grasshopper, WildlifeConfig.GrasshopperSpawnWeight,
             [Biome.Steppe, Biome.Savanna, Biome.Forest]),

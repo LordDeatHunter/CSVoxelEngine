@@ -800,6 +800,34 @@ public static class WildlifeConfig
     public const int WindSeedGroupMin = 3;
     public const int WindSeedGroupMax = 7;
 
+    // --- Squirrel (Squirrel, TrunkClimb) ---
+    // Whoever a hit could hurt within SquirrelSpookRangeBlocks spooks it for SquirrelSpookSeconds (again while they
+    // stay): it runs at SquirrelDartFactor times its walk for the foot of the nearest trunk within TrunkSearchBlocks
+    // (a column of TrunkMinHeightBlocks of tree wood), and within SquirrelTrunkReachBlocks of the bark goes up it at
+    // SquirrelClimbSpeed, at most SquirrelClimbBlocks, clinging TrunkClingGapBlocks off the bark. Once the fright is
+    // over it clings SquirrelClingMin..MaxSeconds more and comes down. SquirrelAcornChance of the frights shake an
+    // acorn out of it, at most one roll per SquirrelAcornCooldownSeconds.
+    public const float SquirrelHeight = 0.3f;
+    public const float SquirrelHalfExtent = 0.16f;
+    public const float SquirrelWalkSpeed = 1.8f;
+    public const float SquirrelDartFactor = 3f;
+    public const float SquirrelJumpSpeed = 7f;
+    public const float SquirrelSpookRangeBlocks = 5f;
+    public const float SquirrelSpookSeconds = 2.5f;
+    public const float SquirrelClimbSpeed = 3.5f;
+    public const float SquirrelClimbBlocks = 5f;
+    public const float SquirrelTrunkReachBlocks = 0.3f;
+    public const float SquirrelClingMinSeconds = 3f;
+    public const float SquirrelClingMaxSeconds = 8f;
+    public const float SquirrelAcornChance = 0.25f;
+    public const float SquirrelAcornCooldownSeconds = 30f;
+    public const float SquirrelSpawnWeight = 2f;
+    public const int SquirrelGroupMin = 1;
+    public const int SquirrelGroupMax = 2;
+    public const int TrunkSearchBlocks = 8;
+    public const int TrunkMinHeightBlocks = 3;
+    public const float TrunkClingGapBlocks = 0.03f;
+
     // --- Earthworm (Earthworm) ---
     // EarthwormChance of the mined blocks whose file says `worms` (dirt, grass) turn up a worm in the hole, when
     // solid ground lies under it. It wriggles about at EarthwormWalkSpeed and is gone once more than

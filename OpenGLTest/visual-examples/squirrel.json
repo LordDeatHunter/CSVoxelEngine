@@ -1,0 +1,27 @@
+// The squirrel: run with VOXEL_SCRIPT=visual-examples/squirrel.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
+// visual/squirrel/. The camera hovers at the edge of the forest north of goblins.json's clearing at noon with four
+// squirrels spawned on the ground in front of it: "foraging" is with the camera flying (a flying player is no
+// fright); "spooked" is a few seconds after the player stopped flying and landed among them. No trunk stands within
+// their reach at this spot, so they only bolt here: the climb itself is not filmed (SquirrelTests covers it).
+{
+  "steps": [
+    { "op": "teleport", "pos": [-43.5, 16.5, 44.5], "yaw": -90, "pitch": -20 },
+    { "op": "fly" },
+    { "op": "wait", "seconds": 10 },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "chat", "action": "type", "text": "/time noon" },
+    { "op": "chat", "action": "send" },
+    { "op": "spawn", "entity": "squirrel", "pos": [-45.5, 39.5] },
+    { "op": "spawn", "entity": "squirrel", "pos": [-42.5, 38.5] },
+    { "op": "spawn", "entity": "squirrel", "pos": [-40.5, 40.5] },
+    { "op": "spawn", "entity": "squirrel", "pos": [-43.5, 36.5] },
+    { "op": "wait", "seconds": 1.0 },
+    { "op": "screenshot", "name": "foraging", "hideHud": true },
+    { "op": "fly", "on": false },
+    { "op": "wait", "seconds": 5 },
+    { "op": "look", "yaw": -90, "pitch": 5 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "spooked", "hideHud": true }
+  ]
+}
