@@ -8,6 +8,7 @@ using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Logistics;
 using VoxelEngine.Simulation.Power;
 using VoxelEngine.UI.InventoryPanel;
+using VoxelEngine.UI.Quests;
 using VoxelEngine.VisualTest;
 
 namespace VoxelEngine.App;
@@ -82,6 +83,14 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
             case "earn":
                 // The creative Shift+click: the quest and every quest it depends on, each a real completion
                 log.ForceEarn(Named());
+                break;
+            case "equip":
+                // The details panel's EQUIP: the quest's requirements ride under the minimap
+                var equipped = Named();
+                if (!QuestTracker.CanEquip(log, equipped))
+                    throw new InvalidOperationException($"quest '{quest}' cannot be equipped (locked or complete).");
+                if (!QuestTracker.IsEquipped(questBook.View.Camera, equipped))
+                    QuestTracker.Toggle(log, questBook.View.Camera, equipped);
                 break;
             case "zoom":
                 questBook.ZoomAt(point, factor);

@@ -66,6 +66,21 @@
     { "op": "wait", "seconds": 0.2 },
     { "op": "screenshot", "name": "pause-settings" },
     { "op": "menu", "page": "close" },
-    { "op": "wait", "seconds": 0.2 }
+    { "op": "wait", "seconds": 0.2 },
+
+    // The quest book's details with an equipped quest, then its requirements riding under the minimap
+    { "op": "quests", "action": "open" },
+    { "op": "quests", "action": "complete", "quest": "sticks_and_stones" },
+    { "op": "quests", "action": "complete", "quest": "primitive_tools" },
+    { "op": "quests", "action": "complete", "quest": "timber" },
+    { "op": "quests", "action": "complete", "quest": "stone_age" },
+    { "op": "wait", "seconds": 4 },
+    { "op": "quests", "action": "select", "quest": "coal" },
+    { "op": "quests", "action": "equip", "quest": "coal" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "quest-details" },
+    { "op": "quests", "action": "close" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "quest-tracker" }
   ]
 }

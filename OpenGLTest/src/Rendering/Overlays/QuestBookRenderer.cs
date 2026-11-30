@@ -38,9 +38,8 @@ internal sealed class QuestBookRenderer : IDisposable
     private const float RowHeight = 34f;
     private const float RowIcon = 26f;
     private const float WrapLineHeight = 24f;
-    private static readonly Rgba TrackerFill = new(10, 12, 16, 150);
-    private const float TrackerWidth = 240f;
-    private const float TrackerRow = 26f;
+    private const float TrackerWidth = 320f;
+    private const float TrackerRow = 28f;
     private const float TrackerIcon = 20f;
     private const float TrackerPad = 8f;
     private const float TrackerGap = 8f;
@@ -81,7 +80,8 @@ internal sealed class QuestBookRenderer : IDisposable
         _ui.DrawTextCenteredY(QuestText.Tally(complete, book.Quests.Count),
             header.X + _ui.TextWidth(QuestText.Title, _ui.HeadScale) + 20f, header.Y, _ui.CountScale, TextDim);
         var hint = QuestBookLayout.Hint(canvas);
-        _ui.DrawTextCenteredY(QuestText.Hint, hint.X, hint.Y, _ui.CountScale, TextDim);
+        using (_ui.UseFont(UiFont.Body))
+            _ui.DrawTextCenteredY(QuestText.Hint, hint.X, hint.Y, _ui.CountScale, TextDim);
 
         if (view.Selected is { } selected)
             DrawDetails(selected, log, view.Camera, canvas, time);
@@ -221,8 +221,9 @@ internal sealed class QuestBookRenderer : IDisposable
             _ui.DrawTextMiddle("?", new Vector2(left + 20f, y + 4f), _ui.HeadScale, Rgba.White);
         else
             _ui.DrawQuestIcon(new Vector2(left + 20f, y + 4f), 40f, quest, time);
-        _ui.DrawTextCenteredY(_ui.FittedText(mystery ? QuestText.Unknown : quest.Title, _ui.HeadScale, width - 56f),
-            left + 52f, y, _ui.HeadScale, AccentGold);
+        var title = _ui.FitLine(mystery ? QuestText.Unknown : quest.Title, _ui.HeadScale, width - 56f);
+        _ui.DrawTextCenteredY(title.Text, left + 52f, y, title.Scale, AccentGold);
+        using var _ = _ui.UseFont(UiFont.Body);
         var done = log.IsComplete(quest);
         if (log.IsPreview(quest))
         {
@@ -234,9 +235,11 @@ internal sealed class QuestBookRenderer : IDisposable
         y += 64f;
 
         y = DrawWrapped(quest.Description, left, y, width, Rgba.White) + 14f;
-        _ui.DrawRect(new Vector2(panel.Center.X, y), new Vector2(width, 1.5f), SlotBorderColor);
+        _ui.DrawRect(new Vector2(panel.Center.X, y), new Vector2(width, 2f), AccentGold);
         y += 22f;
-        _ui.DrawTextCenteredY(quest.AnyOf ? QuestText.RequirementsAnyOf : QuestText.Requirements, left, y, _ui.CountScale, AccentGold);
+        using (_ui.UseFont(UiFont.Display))
+            _ui.DrawTextCenteredY(quest.AnyOf ? QuestText.RequirementsAnyOf : QuestText.Requirements, left, y,
+                _ui.CountScale, AccentGold);
         y += 28f;
 
         if (!quest.Readable && !done)
@@ -295,36 +298,57 @@ internal sealed class QuestBookRenderer : IDisposable
 
     /// <summary>
     /// The equipped quest's requirements under the minimap (icon, line and progress per row, green once met), with
-    /// no title or description. Nothing draws when no quest is equipped; a finished one is unequipped on the way.
+    /// no title or description. A requirement too long for its row wraps under itself and the row grows to fit, so no
+    /// line is ever cut. Nothing draws when no quest is equipped; a finished one is unequipped on the way.
     /// </summary>
     internal void DrawTracker(QuestLog log, VoxelEngine.Saves.QuestViewData camera, float time)
     {
         if (QuestTracker.Current(log, camera) is not { } quest) return;
+        using var _ = _ui.UseFont(UiFont.Body);
         var minimap = MapLayout.Minimap(_ui.ScreenSize);
         var width = MathF.Max(minimap.Size.X, TrackerWidth);
         var rows = quest.Requirements.Count;
-        var size = new Vector2(width, rows * TrackerRow + TrackerPad * 2f);
-        var panel = UiRect.FromTopLeft(new Vector2(minimap.Right - width, minimap.Bottom + TrackerGap), size);
-        _ui.DrawRect(panel.Center, panel.Size, TrackerFill);
+        var textLeftOffset = TrackerPad + TrackerIcon + 8f;
+
+        // Each row as tall as its wrapped line, then the panel as tall as the rows
+        Span<float> heights = stackalloc float[rows];
+        var total = TrackerPad * 2f;
+        for (var r = 0; r < rows; r++)
+        {
+            var progressWidth = _ui.TextWidth(QuestText.Progress(log.ProgressOf(quest, r), quest.Requirements[r].Count),
+                _ui.CountScale);
+            var block = _ui.TextBlocks.Measure(QuestText.Line(quest.Requirements[r]),
+                width - textLeftOffset - TrackerPad - progressWidth - 8f, float.PositiveInfinity, _ui.CountScale);
+            heights[r] = MathF.Max(TrackerRow, block.Height + 4f);
+            total += heights[r];
+        }
+        var panel = UiRect.FromTopLeft(new Vector2(minimap.Right - width, minimap.Bottom + TrackerGap), new Vector2(width, total));
+        _ui.Bevel.Draw(panel, Bevels.Panel with { FillTop = TrackerFill, FillBottom = TrackerFill, Chamfer = 1 });
         _ui.EnsureDepthCleared();
-        var y = panel.Top + TrackerPad + TrackerRow * 0.5f;
-        for (var r = 0; r < rows; r++, y += TrackerRow)
+        var top = panel.Top + TrackerPad;
+        for (var r = 0; r < rows; r++)
         {
             var requirement = quest.Requirements[r];
             var have = log.ProgressOf(quest, r);
             var met = have >= requirement.Count;
             var left = panel.Left + TrackerPad;
+            var firstLine = top + TrackerRow * 0.5f;
             if (requirement.Entity == null)
-                _ui.DrawIdIcon(new Vector2(left + TrackerIcon * 0.5f, y), TrackerIcon, requirement.Id, 0f, time);
+                _ui.DrawIdIcon(new Vector2(left + TrackerIcon * 0.5f, firstLine), TrackerIcon, requirement.Id, 0f, time);
             var progress = QuestText.Progress(have, requirement.Count);
             var progressWidth = _ui.TextWidth(progress, _ui.CountScale);
-            var textLeft = left + TrackerIcon + 8f;
-            _ui.DrawTextCenteredY(
-                _ui.FittedText(QuestText.Line(requirement), _ui.CountScale, panel.Right - TrackerPad - progressWidth - 8f - textLeft),
-                textLeft, y, _ui.CountScale, met ? ReadyGreen : Rgba.White);
-            _ui.DrawTextCenteredY(progress, panel.Right - TrackerPad - progressWidth, y, _ui.CountScale, met ? ReadyGreen : TextDim);
+            var textLeft = panel.Left + textLeftOffset;
+            var lineBox = UiRect.FromTopLeft(new Vector2(textLeft, top + (TrackerRow - _ui.TextBlocks.LineHeightPerScale
+                    * _ui.CountScale) * 0.5f), new Vector2(panel.Right - TrackerPad - progressWidth - 8f - textLeft, heights[r]));
+            _ui.TextBlocks.Draw(QuestText.Line(requirement), lineBox, _ui.CountScale, met ? ReadyGreen : Rgba.White);
+            _ui.DrawTextCenteredY(progress, panel.Right - TrackerPad - progressWidth, firstLine, _ui.CountScale,
+                met ? ReadyGreen : TextDim);
+            top += heights[r];
         }
     }
+
+    // The tracker's fill: a dark wash, translucent so the world reads through
+    private static readonly Rgba TrackerFill = new(14, 12, 18, 170);
 
     // Word-wrapped text from its top-left; returns the y under the last line
     private float DrawWrapped(string text, float left, float top, float width, Rgba color)
@@ -352,17 +376,19 @@ internal sealed class QuestBookRenderer : IDisposable
         var card = new UiRect(canvas - new Vector2(QuestConfig.ToastMarginRight, QuestConfig.ToastMarginBottom) - size * 0.5f, size);
         _ui.SetOverlay(new Vector2(slide, 0f), toasts.Alpha);
         _ui.ClearDepthForOverlay();
-        _ui.DrawRect(card.Center, card.Size, CardBackground);
-        _ui.DrawBorder(card.Center, card.Size, Border.Standard, SlotBorderColor);
-        _ui.DrawRect(new Vector2(card.Left + 3f, card.Center.Y), new Vector2(6f, card.Size.Y - 4f), AccentGold);
+        _ui.Bevel.Raised(card, Bevels.PanelOpaque);
+        _ui.DrawRect(new Vector2(card.Left + 8f, card.Center.Y), new Vector2(4f, card.Size.Y - 16f), AccentGold);
         var iconCenter = new Vector2(card.Left + 16f + 26f, card.Center.Y);
         _ui.DrawTexture(iconCenter, new Vector2(56f), quest.Shape == QuestShape.Hex ? _hexTexture : _circleTexture, NodeDone);
         _ui.DrawQuestIcon(iconCenter, 32f, quest, time);
         var textLeft = iconCenter.X + 40f;
         var textWidth = card.Right - textLeft - 12f;
         _ui.DrawTextCenteredY(QuestText.ToastHeading, textLeft, card.Center.Y - 14f, _ui.CountScale, AccentGold);
-        _ui.DrawTextCenteredY(_ui.FittedText(quest.Title, _ui.CountScale, textWidth), textLeft, card.Center.Y + 14f,
-            _ui.CountScale, Rgba.White);
+        using (_ui.UseFont(UiFont.Body))
+        {
+            var title = _ui.FitLine(quest.Title, _ui.CountScale, textWidth);
+            _ui.DrawTextCenteredY(title.Text, textLeft, card.Center.Y + 14f, title.Scale, Rgba.White);
+        }
         _ui.ClearOverlay();
     }
 

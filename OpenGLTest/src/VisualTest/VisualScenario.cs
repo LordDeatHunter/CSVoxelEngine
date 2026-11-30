@@ -495,10 +495,11 @@ public sealed class VisualScenario
     // checked only when the step runs, so parsing stays content-free.
     private static VisualStep ReadQuests(JsonElement element, int index)
     {
-        var action = ReadChoice(element, index, "quests", "action", ["open", "close", "select", "complete", "earn", "zoom", "pan"]);
+        var action = ReadChoice(element, index, "quests", "action",
+            ["open", "close", "select", "complete", "earn", "equip", "zoom", "pan"]);
         switch (action)
         {
-            case "select" or "complete" or "earn":
+            case "select" or "complete" or "earn" or "equip":
                 return new VisualStep
                 {
                     Op = "quests",

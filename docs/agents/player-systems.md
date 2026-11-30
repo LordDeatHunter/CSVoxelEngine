@@ -626,7 +626,8 @@ panel (UNEQUIP when it is the equipped one). **The equipped quest** is `QuestVie
 saved with the view in singleplayer, per session on a client; no wire change): `QuestTracker` (GL-free,
 `QuestTrackerTests`) holds the rules, and while playing `QuestBookRenderer.DrawTracker` (in `UiPasses.RenderQuests`, hidden
 with the HUD and under the map screen) lists just its requirements (icon, line, `have/count`) under the minimap, no title or
-description. A quest that completes is unequipped the next frame (`QuestTracker.Current` clears a stale id).
+description; a requirement line too long for its row wraps under itself in the body font and the row grows to fit, so
+none is ever cut. A quest that completes is unequipped the next frame (`QuestTracker.Current` clears a stale id).
 
 **The completion toast.** Each completion queues a card in `LocalPlayer.QuestToasts` (`QuestToastQueue`, one card at a time:
 slide in `ToastSlideInSeconds`, hold `ToastHoldSeconds`, slide out `ToastSlideOutSeconds`; `QuestToastQueueTests`), ticked in
