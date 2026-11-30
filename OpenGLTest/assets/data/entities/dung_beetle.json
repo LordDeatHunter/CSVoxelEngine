@@ -1,0 +1,10 @@
+{
+  "name": "Dung Beetle",
+  // The savanna's beetle, by day: it rolls its ball ahead of it, walking backward (the model faces its ball; Beetle,
+  // WildlifeConfig). A critter: one hit point, it never notices anybody. Its model is authored larger
+  "attitude": "neutral",
+  "hp": 1,
+  "scale": 0.35,
+  "blood": { "color": [90, 110, 60] },
+  "model": "assets/models/entity/dung_beetle.bbmodel"
+}

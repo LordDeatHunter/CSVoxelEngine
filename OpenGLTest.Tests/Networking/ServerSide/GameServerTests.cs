@@ -761,10 +761,12 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Theory]
-    [InlineData(VoxelEngine.Entities.Wildlife.Firefly.EntityName, NetEntityKind.Firefly)]
+    [InlineData(VoxelEngine.Entities.Wildlife.Firefly.FireflyName, NetEntityKind.Firefly)]
     [InlineData(VoxelEngine.Entities.Wildlife.Crab.EntityName, NetEntityKind.Crab)]
     [InlineData(VoxelEngine.Entities.Wildlife.Moth.MothName, NetEntityKind.Moth)]
     [InlineData(VoxelEngine.Entities.Wildlife.Moth.AshName, NetEntityKind.AshMoth)]
+    [InlineData(VoxelEngine.Entities.Wildlife.Beetle.ScarabName, NetEntityKind.Scarab)]
+    [InlineData(VoxelEngine.Entities.Wildlife.Firefly.EmberName, NetEntityKind.EmberFly)]
     public void AWildAnimalOnTheServerReachesAClientAsItsOwnKind(string name, NetEntityKind kind)
     {
         using var client = Connect("Watcher");

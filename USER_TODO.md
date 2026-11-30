@@ -440,6 +440,12 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   six humanoid group names (wings and front legs are `ArmL`/`ArmR`), everything nested under `Torso`, the clips `idle`,
   `fly` (firefly, butterfly) or `walk` (beetle, frog), `hurt`, `death` and `spawn`, and the firefly's mask matching its
   skin's layout. Delete the generator once the art is hand-made.
+- [ ] **Beetle kin and the ember fly** — `scarab.bbmodel`, `cinder_beetle.bbmodel`, `dung_beetle.bbmodel`,
+  `ladybug.bbmodel` (the beetle's eight groups; the dung beetle's body faces +Z behind a `Ball` group that its `walk`
+  clip spins) and `ember_fly.bbmodel` (the firefly's rig with its `Lantern` group), embedded 64x64 skins of 4-7
+  colors, and the masks `textures/entities_emissive/scarab.png`, `cinder_beetle.png` and `ember_fly.png`. Built in
+  Blockbench through its MCP plugin from a throwaway session script. Keep the group names, the clips `idle`, `walk`
+  (`fly` for the ember fly), `hurt`, `death` and `spawn`, and each mask matching its skin's layout.
 - [ ] **Moths** — `moth.bbmodel`, `ember_moth.bbmodel`, `frost_moth.bbmodel`, `ash_moth.bbmodel` (one rig, four embedded
   64x64 skins of 6-8 colors: brown with eye-spots, charcoal with ember marks, pale blue, ash gray) and the masks
   `textures/entities_emissive/ember_moth.png` and `frost_moth.png` (the wing bands, spots and, on the ember moth, the

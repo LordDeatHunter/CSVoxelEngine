@@ -15,7 +15,8 @@ namespace VoxelEngine.Tests.Entities.Wildlife;
 /// <summary>
 /// The critters' rules: one hit point, never noticing anybody, never a champion, keeping their hours when they spawn
 /// and fading out when the hours end, each on the wire as its own kind, a budget of their own beside the animals',
-/// each realm's species only in their own biomes, and the light that draws a moth.
+/// each realm's species only in their own biomes, the light that draws a moth, and the step that squashes the
+/// tiny ones.
 /// </summary>
 public sealed class CritterTests
 {
@@ -24,8 +25,7 @@ public sealed class CritterTests
     public CritterTests() => TestContent.EnsureLoaded();
 
     private static readonly WildlifeKind[] Critters =
-        [WildlifeKind.Firefly, WildlifeKind.Butterfly, WildlifeKind.Beetle, WildlifeKind.Frog, WildlifeKind.Moth,
-         WildlifeKind.EmberMoth, WildlifeKind.FrostMoth, WildlifeKind.AshMoth];
+        System.Enum.GetValues<WildlifeKind>().Where(WildlifeSpecies.IsCritter).ToArray();
 
     private static WildlifeManager NewManager() =>
         new(WildlifeSpecies.Names.Select(EntityRegistry.Require), null);
@@ -49,6 +49,7 @@ public sealed class CritterTests
         }
 
         Assert.False(WildlifeSpecies.IsCritter(WildlifeKind.Deer));
+        Assert.Contains(WildlifeKind.Firefly, Critters);
     }
 
     [Fact]
@@ -207,6 +208,50 @@ public sealed class CritterTests
         var reach = WildlifeConfig.LightLureOrbitMaxBlocks + 1.5f;
         Assert.True(Vector3.Distance(moth.Position, torch) <= reach,
             $"the moth is {Vector3.Distance(moth.Position, torch):0.0} blocks from the torch after six seconds");
+    }
+
+    [Fact]
+    public void AStepSquashesATinyCritterOfTheGroundAndACarefulOneSparesIt()
+    {
+        var chunks = MobTestWorld.Floor(ContentRegistry.RequireBlock("stone").Id);
+        var manager = NewManager();
+        var drops = new DropManager();
+        var beetle = SpawnAt(manager, WildlifeKind.Beetle, new Vector3(8.5f, 1.2f, 8.5f));
+        var frog = SpawnAt(manager, WildlifeKind.Frog, new Vector3(4.5f, 1.2f, 4.5f));
+        Assert.True(WildlifeSpecies.IsSquashable(beetle.Kind));
+        Assert.False(WildlifeSpecies.IsSquashable(frog.Kind), "a frog is too big to squash");
+        Assert.False(WildlifeSpecies.IsSquashable(WildlifeKind.Butterfly), "a flyer is never underfoot");
+
+        // Somebody far off: both settle on the floor
+        var player = new StubTarget(StubTarget.EyeAt(new Vector3(1.5f, 1f, 14.5f)));
+        var targets = new List<IMobTarget> { player };
+        for (var i = 0; i < 30; i++) manager.Update(Dt, chunks, drops, targets);
+        Assert.True(beetle.IsGrounded);
+
+        // Standing over it without moving, sneaking across it and flying over it all spare it
+        void StandOver(Animal critter) =>
+            player.Eye = StubTarget.EyeAt(new Vector3(critter.Position.X, 1f, critter.Position.Z));
+        StandOver(beetle);
+        manager.Update(Dt, chunks, drops, targets);
+        player.Velocity = new Vector3(3f, 0f, 0f);
+        player.IsSneaking = true;
+        StandOver(beetle);
+        manager.Update(Dt, chunks, drops, targets);
+        player.IsSneaking = false;
+        player.IsFlying = true;
+        StandOver(beetle);
+        manager.Update(Dt, chunks, drops, targets);
+        Assert.False(beetle.IsDead || beetle.IsDying, "a still, sneaking or flying player squashed the beetle");
+
+        // Walking over the frog does nothing; walking over the beetle squashes it, and it drops nothing
+        player.IsFlying = false;
+        StandOver(frog);
+        manager.Update(Dt, chunks, drops, targets);
+        Assert.False(frog.IsDead || frog.IsDying);
+        StandOver(beetle);
+        manager.Update(Dt, chunks, drops, targets);
+        Assert.True(beetle.IsDead || beetle.IsDying, "a walking player's step left the beetle alive");
+        Assert.Empty(drops.Drops);
     }
 
     [Fact]

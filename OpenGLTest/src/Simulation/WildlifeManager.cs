@@ -118,6 +118,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         _night = night;
 
         SendThieves(drops);
+        SquashUnderfoot(targets);
         UpdateMobs(deltaTime, chunks, drops, targets, debris, WildlifeConfig.DespawnRadiusBlocks);
         UpdateGlobs(deltaTime, chunks, targets);
         UpdateFirebolts(deltaTime, chunks, targets);
@@ -125,6 +126,21 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         TakeLoot(drops);
         UpdateSpawning(deltaTime, chunks, targets);
         _critters.Update(deltaTime, chunks, targets, night);
+    }
+
+    // A step squashes the tiny critters of the ground under it (WildlifeSpecies.IsSquashable, MobTargets.StepsOn)
+    private void SquashUnderfoot(IReadOnlyList<IMobTarget> targets)
+    {
+        foreach (var mob in Mobs)
+        {
+            if (mob.IsDying || mob.IsDead || !mob.IsGrounded || !WildlifeSpecies.IsSquashable(mob.Kind)) continue;
+            for (var t = 0; t < targets.Count; t++)
+            {
+                if (!MobTargets.StepsOn(targets[t], mob.Position, mob.BodyHalfHeight)) continue;
+                mob.TakeDamage(1);
+                break;
+            }
+        }
     }
 
     // Each calm crow with nothing in its claws picks the nearest loose item within its range; a prize another

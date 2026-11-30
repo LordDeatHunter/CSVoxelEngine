@@ -84,6 +84,28 @@ public static class MobTargets
     }
 
     /// <summary>
+    /// Whether <paramref name="target"/> steps on a small body on the ground whose center is <paramref name="center"/>
+    /// and half height <paramref name="halfHeight"/>: its feet's footprint lies over that center, at the body's
+    /// height (within <see cref="WildlifeConfig.CritterSquashSlackBlocks"/>), while it moves at
+    /// <see cref="WildlifeConfig.CritterSquashMinSpeed"/> or faster over the ground or comes down that fast. Never
+    /// one that sneaks (a careful step), flies or is dead, nor one standing still while the body walks under it.
+    /// </summary>
+    public static bool StepsOn(IMobTarget target, Vector3 center, float halfHeight)
+    {
+        if (target.IsSneaking || target.IsFlying || target.IsDead) return false;
+        var eye = target.Eye;
+        if (MathF.Abs(center.X - eye.X) > PlayerPhysics.PlayerRadius
+            || MathF.Abs(center.Z - eye.Z) > PlayerPhysics.PlayerRadius)
+            return false;
+        if (MathF.Abs(center.Y - (eye.Y - Camera.EyeHeight)) > halfHeight + WildlifeConfig.CritterSquashSlackBlocks)
+            return false;
+
+        var velocity = target.Velocity;
+        var speed = WildlifeConfig.CritterSquashMinSpeed;
+        return velocity.X * velocity.X + velocity.Z * velocity.Z >= speed * speed || velocity.Y <= -speed;
+    }
+
+    /// <summary>
     /// How far, horizontally, a mob notices <paramref name="target"/> from:
     /// <see cref="MobConfig.MobNoticeRadiusBlocks"/>, times
     /// <see cref="MobConfig.MobSneakNoticeFactor"/> while the target sneaks.

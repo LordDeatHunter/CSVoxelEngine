@@ -1,0 +1,10 @@
+{
+  "name": "Ladybug",
+  // The tiny red beetle of the woods and the jungle, by day (Beetle, WildlifeConfig). A critter: one hit point, it
+  // never notices anybody. Its model is authored larger
+  "attitude": "neutral",
+  "hp": 1,
+  "scale": 0.17,
+  "blood": { "color": [214, 51, 43] },
+  "model": "assets/models/entity/ladybug.bbmodel"
+}

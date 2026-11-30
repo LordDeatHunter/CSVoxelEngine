@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Numerics;
 
 namespace VoxelEngine.Entities.Wildlife;
@@ -34,23 +35,105 @@ public enum WildlifeKind : byte
     EmberMoth = 24,
     FrostMoth = 25,
     AshMoth = 26,
+    Scarab = 27,
+    CinderBeetle = 28,
+    DungBeetle = 29,
+    Ladybug = 30,
+    EmberFly = 31,
 }
 
 /// <summary>
-/// The one table of the wild animals: each <see cref="WildlifeKind"/>'s entity name, how to build its
-/// <see cref="Animal"/>, its content contract and its body height, so the manager, the saves, the network
-/// mirror, the renderer and DevStudio all take a new species from here instead of naming it.
+/// The one table of the wild animals: a <see cref="WildlifeSpeciesInfo"/> row for each <see cref="WildlifeKind"/>
+/// (its entity name, how to build its <see cref="Animal"/>, its content contract, its body size, how it moves and,
+/// for a critter, its hours and group), so the manager, the spawners, the saves, the network mirror, the renderer
+/// and DevStudio all take a new species from here instead of naming it.
 /// </summary>
 public static class WildlifeSpecies
 {
+    // One row per WildlifeKind, in its order
+    private static readonly WildlifeSpeciesInfo[] Table =
+    [
+        new(Deer.EntityName, (t, p, s) => new Deer(t, p, s), Deer.ValidateContent,
+            WildlifeConfig.DeerHeight, WildlifeConfig.DeerHalfExtent),
+        new(Boar.EntityName, (t, p, s) => new Boar(t, p, dire: false, s), Boar.ValidateContent,
+            WildlifeConfig.BoarHeight, WildlifeConfig.BoarHalfExtent),
+        new(Boar.DireEntityName, (t, p, s) => new Boar(t, p, dire: true, s), Boar.ValidateContent,
+            WildlifeConfig.DireBoarHeight, WildlifeConfig.DireBoarHalfExtent),
+        new(Crow.EntityName, (t, p, s) => new Crow(t, p, s), Crow.ValidateContent,
+            WildlifeConfig.CrowHeight, WildlifeConfig.CrowHalfExtent, Flies: true),
+        new(Dragonfly.EntityName, (t, p, s) => new Dragonfly(t, p, s), Dragonfly.ValidateContent,
+            WildlifeConfig.DragonflyHeight, WildlifeConfig.DragonflyHalfExtent, Flies: true),
+        new(CorpseBloom.EntityName, (t, p, s) => new CorpseBloom(t, p, s), CorpseBloom.ValidateContent,
+            WildlifeConfig.BloomHeight, WildlifeConfig.BloomHalfExtent),
+        new(Centipede.EntityName, (t, p, s) => new Centipede(t, p, s), Centipede.ValidateContent,
+            WildlifeConfig.CentipedeBodySize, WildlifeConfig.CentipedeBodySize * 0.5f),
+        Fish(Wildlife.Fish.CodName, WildlifeKind.Cod),
+        Fish(Wildlife.Fish.SalmonName, WildlifeKind.Salmon),
+        Fish(Wildlife.Fish.TunaName, WildlifeKind.Tuna),
+        new(Shark.EntityName, (t, p, s) => new Shark(t, p, s), Shark.ValidateContent,
+            WildlifeConfig.SharkHeight, WildlifeConfig.SharkHalfExtent, Swims: true),
+        new(Jellyfish.EntityName, (t, p, s) => new Jellyfish(t, p, s), Jellyfish.ValidateContent,
+            WildlifeConfig.JellyfishHeight, WildlifeConfig.JellyfishHalfExtent, Swims: true),
+        new(Scorchback.EntityName, (t, p, s) => new Scorchback(t, p, s), Scorchback.ValidateContent,
+            WildlifeConfig.ScorchbackHeight, WildlifeConfig.ScorchbackHalfExtent),
+        new(JungleStalker.EntityName, (t, p, s) => new JungleStalker(t, p, s), JungleStalker.ValidateContent,
+            WildlifeConfig.StalkerHeight, WildlifeConfig.StalkerHalfExtent),
+        new(VenomSpitter.EntityName, (t, p, s) => new VenomSpitter(t, p, s), VenomSpitter.ValidateContent,
+            WildlifeConfig.SpitterHeight, WildlifeConfig.SpitterHalfExtent),
+        new(FireSalamander.EntityName, (t, p, s) => new FireSalamander(t, p, s), FireSalamander.ValidateContent,
+            WildlifeConfig.SalamanderHeight, WildlifeConfig.SalamanderHalfExtent),
+        new(FireWisp.EntityName, (t, p, s) => new FireWisp(t, p, s), FireWisp.ValidateContent,
+            WildlifeConfig.WispHeight, WildlifeConfig.WispHalfExtent, Flies: true),
+        new(SkyJellyfish.EntityName, (t, p, s) => new SkyJellyfish(t, p, s), SkyJellyfish.ValidateContent,
+            WildlifeConfig.SkyJellyHeight, WildlifeConfig.SkyJellyHalfExtent, Flies: true),
+        Glowfly(Firefly.FireflyName, WildlifeKind.Firefly, CritterHours.Night,
+            WildlifeConfig.FireflyGroupMin, WildlifeConfig.FireflyGroupMax),
+        new(Butterfly.EntityName, (t, p, s) => new Butterfly(t, p, s), Butterfly.ValidateContent,
+            WildlifeConfig.ButterflyHeight, WildlifeConfig.ButterflyHalfExtent, Flies: true, Critter: true,
+            Hours: CritterHours.Day, GroupMin: WildlifeConfig.ButterflyGroupMin, GroupMax: WildlifeConfig.ButterflyGroupMax),
+        BeetleKin(Beetle.BeetleName, WildlifeKind.Beetle, CritterHours.Day),
+        new(Frog.EntityName, (t, p, s) => new Frog(t, p, s), Frog.ValidateContent,
+            WildlifeConfig.FrogHeight, WildlifeConfig.FrogHalfExtent, Critter: true,
+            GroupMin: WildlifeConfig.FrogGroupMin, GroupMax: WildlifeConfig.FrogGroupMax),
+        new(Crab.EntityName, (t, p, s) => new Crab(t, p, s), Crab.ValidateContent,
+            WildlifeConfig.CrabHeight, WildlifeConfig.CrabHalfExtent),
+        MothKin(Moth.MothName, WildlifeKind.Moth, CritterHours.Night, WildlifeConfig.MothGroupMin, WildlifeConfig.MothGroupMax),
+        MothKin(Moth.EmberName, WildlifeKind.EmberMoth, CritterHours.Night, WildlifeConfig.MothGroupMin, WildlifeConfig.MothGroupMax),
+        MothKin(Moth.FrostName, WildlifeKind.FrostMoth, CritterHours.Any, WildlifeConfig.MothGroupMin, WildlifeConfig.MothGroupMax),
+        MothKin(Moth.AshName, WildlifeKind.AshMoth, CritterHours.Any, WildlifeConfig.AshMothGroupMin, WildlifeConfig.AshMothGroupMax),
+        BeetleKin(Beetle.ScarabName, WildlifeKind.Scarab, CritterHours.Day),
+        BeetleKin(Beetle.CinderName, WildlifeKind.CinderBeetle, CritterHours.Any),
+        BeetleKin(Beetle.DungName, WildlifeKind.DungBeetle, CritterHours.Day),
+        BeetleKin(Beetle.LadybugName, WildlifeKind.Ladybug, CritterHours.Day),
+        Glowfly(Firefly.EmberName, WildlifeKind.EmberFly, CritterHours.Any,
+            WildlifeConfig.EmberFlyGroupMin, WildlifeConfig.EmberFlyGroupMax),
+    ];
+
+    private static WildlifeSpeciesInfo Fish(string name, WildlifeKind kind) =>
+        new(name, (t, p, s) => new Fish(t, p, kind, s), Wildlife.Fish.ValidateContent,
+            Wildlife.Fish.HeightOf(kind), Wildlife.Fish.HalfExtentOf(kind), Swims: true);
+
+    private static WildlifeSpeciesInfo MothKin(string name, WildlifeKind kind, CritterHours hours, int groupMin,
+        int groupMax) =>
+        new(name, (t, p, s) => new Moth(t, p, kind, s), Moth.ValidateContent,
+            WildlifeConfig.MothHeight, WildlifeConfig.MothHalfExtent, Flies: true, Critter: true, Hours: hours,
+            GroupMin: groupMin, GroupMax: groupMax);
+
+    private static WildlifeSpeciesInfo BeetleKin(string name, WildlifeKind kind, CritterHours hours) =>
+        new(name, (t, p, s) => new Beetle(t, p, kind, s), Beetle.ValidateContent,
+            Beetle.HeightOf(kind), Beetle.HalfExtentOf(kind), Critter: true, Hours: hours,
+            GroupMin: WildlifeConfig.BeetleGroupMin, GroupMax: WildlifeConfig.BeetleGroupMax);
+
+    private static WildlifeSpeciesInfo Glowfly(string name, WildlifeKind kind, CritterHours hours, int groupMin,
+        int groupMax) =>
+        new(name, (t, p, s) => new Firefly(t, p, kind, s), Firefly.ValidateContent,
+            WildlifeConfig.FireflyHeight, WildlifeConfig.FireflyHalfExtent, Flies: true, Critter: true, Hours: hours,
+            GroupMin: groupMin, GroupMax: groupMax);
+
     /// <summary>The entity file names (<c>assets/data/entities/&lt;name&gt;.json</c>), indexed by <see cref="WildlifeKind"/>.</summary>
-    public static readonly string[] Names =
-        [Deer.EntityName, Boar.EntityName, Boar.DireEntityName, Crow.EntityName, Dragonfly.EntityName,
-         CorpseBloom.EntityName, Centipede.EntityName, Fish.CodName, Fish.SalmonName, Fish.TunaName, Shark.EntityName,
-         Jellyfish.EntityName, Scorchback.EntityName, JungleStalker.EntityName, VenomSpitter.EntityName,
-         FireSalamander.EntityName, FireWisp.EntityName, SkyJellyfish.EntityName, Firefly.EntityName,
-         Butterfly.EntityName, Beetle.EntityName, Frog.EntityName, Crab.EntityName,
-         Moth.MothName, Moth.EmberName, Moth.FrostName, Moth.AshName];
+    public static readonly string[] Names = Table.Select(static row => row.Name).ToArray();
+
+    private static WildlifeSpeciesInfo Of(WildlifeKind kind) => Table[(int)kind];
 
     /// <summary>The species an entity name belongs to, or null for any other entity.</summary>
     public static WildlifeKind? KindOf(string name)
@@ -66,166 +149,48 @@ public static class WildlifeSpecies
 
     /// <summary>A new animal of <paramref name="type"/>'s species with its body center at
     /// <paramref name="position"/>, or null when the type is not a wild animal.</summary>
-    public static Animal? Create(EntityType type, Vector3 position, bool spawnIn = true) => KindOf(type.Name) switch
-    {
-        WildlifeKind.Deer => new Deer(type, position, spawnIn),
-        WildlifeKind.Boar => new Boar(type, position, dire: false, spawnIn),
-        WildlifeKind.DireBoar => new Boar(type, position, dire: true, spawnIn),
-        WildlifeKind.Crow => new Crow(type, position, spawnIn),
-        WildlifeKind.Dragonfly => new Dragonfly(type, position, spawnIn),
-        WildlifeKind.CorpseBloom => new CorpseBloom(type, position, spawnIn),
-        WildlifeKind.Centipede => new Centipede(type, position, spawnIn),
-        WildlifeKind.Cod or WildlifeKind.Salmon or WildlifeKind.Tuna => new Fish(type, position, KindOf(type.Name)!.Value, spawnIn),
-        WildlifeKind.Shark => new Shark(type, position, spawnIn),
-        WildlifeKind.Jellyfish => new Jellyfish(type, position, spawnIn),
-        WildlifeKind.Scorchback => new Scorchback(type, position, spawnIn),
-        WildlifeKind.JungleStalker => new JungleStalker(type, position, spawnIn),
-        WildlifeKind.VenomSpitter => new VenomSpitter(type, position, spawnIn),
-        WildlifeKind.FireSalamander => new FireSalamander(type, position, spawnIn),
-        WildlifeKind.FireWisp => new FireWisp(type, position, spawnIn),
-        WildlifeKind.SkyJellyfish => new SkyJellyfish(type, position, spawnIn),
-        WildlifeKind.Firefly => new Firefly(type, position, spawnIn),
-        WildlifeKind.Butterfly => new Butterfly(type, position, spawnIn),
-        WildlifeKind.Beetle => new Beetle(type, position, spawnIn),
-        WildlifeKind.Frog => new Frog(type, position, spawnIn),
-        WildlifeKind.Crab => new Crab(type, position, spawnIn),
-        WildlifeKind.Moth or WildlifeKind.EmberMoth or WildlifeKind.FrostMoth or WildlifeKind.AshMoth =>
-            new Moth(type, position, KindOf(type.Name)!.Value, spawnIn),
-        _ => null,
-    };
+    public static Animal? Create(EntityType type, Vector3 position, bool spawnIn = true) =>
+        KindOf(type.Name) is { } kind ? Of(kind).Create(type, position, spawnIn) : null;
 
     /// <summary>Throws, naming the model file, unless <paramref name="type"/>'s model has the groups, clips
     /// and events its species plays; does nothing for an entity that is not a wild animal.</summary>
     public static void ValidateContent(EntityType type)
     {
-        switch (KindOf(type.Name))
-        {
-            case WildlifeKind.Deer: Deer.ValidateContent(type); break;
-            case WildlifeKind.Boar or WildlifeKind.DireBoar: Boar.ValidateContent(type); break;
-            case WildlifeKind.Crow: Crow.ValidateContent(type); break;
-            case WildlifeKind.Dragonfly: Dragonfly.ValidateContent(type); break;
-            case WildlifeKind.CorpseBloom: CorpseBloom.ValidateContent(type); break;
-            case WildlifeKind.Centipede: Centipede.ValidateContent(type); break;
-            case WildlifeKind.Cod or WildlifeKind.Salmon or WildlifeKind.Tuna: Fish.ValidateContent(type); break;
-            case WildlifeKind.Shark: Shark.ValidateContent(type); break;
-            case WildlifeKind.Jellyfish: Jellyfish.ValidateContent(type); break;
-            case WildlifeKind.Scorchback: Scorchback.ValidateContent(type); break;
-            case WildlifeKind.JungleStalker: JungleStalker.ValidateContent(type); break;
-            case WildlifeKind.VenomSpitter: VenomSpitter.ValidateContent(type); break;
-            case WildlifeKind.FireSalamander: FireSalamander.ValidateContent(type); break;
-            case WildlifeKind.FireWisp: FireWisp.ValidateContent(type); break;
-            case WildlifeKind.SkyJellyfish: SkyJellyfish.ValidateContent(type); break;
-            case WildlifeKind.Firefly: Firefly.ValidateContent(type); break;
-            case WildlifeKind.Butterfly: Butterfly.ValidateContent(type); break;
-            case WildlifeKind.Beetle: Beetle.ValidateContent(type); break;
-            case WildlifeKind.Frog: Frog.ValidateContent(type); break;
-            case WildlifeKind.Crab: Crab.ValidateContent(type); break;
-            case WildlifeKind.Moth or WildlifeKind.EmberMoth or WildlifeKind.FrostMoth or WildlifeKind.AshMoth:
-                Moth.ValidateContent(type);
-                break;
-        }
+        if (KindOf(type.Name) is { } kind) Of(kind).Validate(type);
     }
 
     /// <summary>The body height of the named species (where a spawn puts its center above its feet), or 0
     /// for an entity that is not a wild animal.</summary>
-    public static float HeightOf(string name) => KindOf(name) switch
-    {
-        WildlifeKind.Deer => WildlifeConfig.DeerHeight,
-        WildlifeKind.Boar => WildlifeConfig.BoarHeight,
-        WildlifeKind.DireBoar => WildlifeConfig.DireBoarHeight,
-        WildlifeKind.Crow => WildlifeConfig.CrowHeight,
-        WildlifeKind.Dragonfly => WildlifeConfig.DragonflyHeight,
-        WildlifeKind.CorpseBloom => WildlifeConfig.BloomHeight,
-        WildlifeKind.Centipede => WildlifeConfig.CentipedeBodySize,
-        WildlifeKind.Cod or WildlifeKind.Salmon or WildlifeKind.Tuna => Fish.HeightOf(KindOf(name)!.Value),
-        WildlifeKind.Shark => WildlifeConfig.SharkHeight,
-        WildlifeKind.Jellyfish => WildlifeConfig.JellyfishHeight,
-        WildlifeKind.Scorchback => WildlifeConfig.ScorchbackHeight,
-        WildlifeKind.JungleStalker => WildlifeConfig.StalkerHeight,
-        WildlifeKind.VenomSpitter => WildlifeConfig.SpitterHeight,
-        WildlifeKind.FireSalamander => WildlifeConfig.SalamanderHeight,
-        WildlifeKind.FireWisp => WildlifeConfig.WispHeight,
-        WildlifeKind.SkyJellyfish => WildlifeConfig.SkyJellyHeight,
-        WildlifeKind.Firefly => WildlifeConfig.FireflyHeight,
-        WildlifeKind.Butterfly => WildlifeConfig.ButterflyHeight,
-        WildlifeKind.Beetle => WildlifeConfig.BeetleHeight,
-        WildlifeKind.Frog => WildlifeConfig.FrogHeight,
-        WildlifeKind.Crab => WildlifeConfig.CrabHeight,
-        WildlifeKind.Moth or WildlifeKind.EmberMoth or WildlifeKind.FrostMoth or WildlifeKind.AshMoth =>
-            WildlifeConfig.MothHeight,
-        _ => 0f,
-    };
+    public static float HeightOf(string name) => KindOf(name) is { } kind ? Of(kind).Height : 0f;
+
+    /// <summary>Half the horizontal edge of the named species' body, or 0 for an entity that is not a wild animal.</summary>
+    public static float HalfExtentOf(string name) => KindOf(name) is { } kind ? Of(kind).HalfExtent : 0f;
 
     /// <summary>Whether <paramref name="kind"/> is a flyer, which spawns in the air over its column.</summary>
-    public static bool Flies(WildlifeKind kind) =>
-        kind is WildlifeKind.Crow or WildlifeKind.Dragonfly or WildlifeKind.FireWisp or WildlifeKind.SkyJellyfish
-            or WildlifeKind.Firefly or WildlifeKind.Butterfly || IsMoth(kind);
+    public static bool Flies(WildlifeKind kind) => Of(kind).Flies;
 
-    // The four species of the one moth class
-    private static bool IsMoth(WildlifeKind kind) => kind is >= WildlifeKind.Moth and <= WildlifeKind.AshMoth;
+    /// <summary>Whether <paramref name="kind"/> is an animal of the sea (<see cref="AquaticAnimal"/>), which spawns
+    /// in the water of a column rather than on its ground.</summary>
+    public static bool Swims(WildlifeKind kind) => Of(kind).Swims;
 
     /// <summary>Whether <paramref name="kind"/> is a critter (<see cref="FlyingCritter"/>, <see cref="Critter"/>): one
     /// hit point, never noticing anybody, never a champion, spawned in a group.</summary>
-    public static bool IsCritter(WildlifeKind kind) =>
-        kind is >= WildlifeKind.Firefly and <= WildlifeKind.Frog || IsMoth(kind);
+    public static bool IsCritter(WildlifeKind kind) => Of(kind).Critter;
+
+    /// <summary>Whether a step squashes <paramref name="kind"/>: a critter of the ground no taller than
+    /// <see cref="WildlifeConfig.CritterSquashMaxHeight"/> (a beetle, never a frog or anything that flies).</summary>
+    public static bool IsSquashable(WildlifeKind kind) =>
+        Of(kind) is { Critter: true, Flies: false } row && row.Height <= WildlifeConfig.CritterSquashMaxHeight;
 
     /// <summary>Whether light draws <paramref name="kind"/> (<see cref="Moth.DrawOf"/>), so its spawner also looks
     /// for it on lit ground near a player (the critter spawner's lamp turn).</summary>
     public static bool IsLightDrawn(WildlifeKind kind) => Moth.DrawOf(kind) != LightDraw.None;
 
-    /// <summary>When <paramref name="kind"/> is about: fireflies, moths and ember moths by night, butterflies and
-    /// beetles by day, every other species at any hour.</summary>
-    public static CritterHours HoursOf(WildlifeKind kind) => kind switch
-    {
-        WildlifeKind.Firefly or WildlifeKind.Moth or WildlifeKind.EmberMoth => CritterHours.Night,
-        WildlifeKind.Butterfly or WildlifeKind.Beetle => CritterHours.Day,
-        _ => CritterHours.Any,
-    };
+    /// <summary>When <paramref name="kind"/> is about: a critter of the day or of the night in its own hours, every
+    /// other species at any hour.</summary>
+    public static CritterHours HoursOf(WildlifeKind kind) => Of(kind).Hours;
 
     /// <summary>How many of <paramref name="kind"/> one spawn places, smallest and largest: a critter's group, one of
     /// anything else.</summary>
-    public static (int Min, int Max) GroupOf(WildlifeKind kind) => kind switch
-    {
-        WildlifeKind.Firefly => (WildlifeConfig.FireflyGroupMin, WildlifeConfig.FireflyGroupMax),
-        WildlifeKind.Butterfly => (WildlifeConfig.ButterflyGroupMin, WildlifeConfig.ButterflyGroupMax),
-        WildlifeKind.Beetle => (WildlifeConfig.BeetleGroupMin, WildlifeConfig.BeetleGroupMax),
-        WildlifeKind.Frog => (WildlifeConfig.FrogGroupMin, WildlifeConfig.FrogGroupMax),
-        WildlifeKind.Moth or WildlifeKind.EmberMoth or WildlifeKind.FrostMoth =>
-            (WildlifeConfig.MothGroupMin, WildlifeConfig.MothGroupMax),
-        WildlifeKind.AshMoth => (WildlifeConfig.AshMothGroupMin, WildlifeConfig.AshMothGroupMax),
-        _ => (1, 1),
-    };
-
-    /// <summary>Whether <paramref name="kind"/> is an animal of the sea (<see cref="AquaticAnimal"/>), which spawns
-    /// in the water of a column rather than on its ground.</summary>
-    public static bool Swims(WildlifeKind kind) => kind is >= WildlifeKind.Cod and <= WildlifeKind.Jellyfish;
-
-    /// <summary>Half the horizontal edge of the named species' body, or 0 for an entity that is not a wild animal.</summary>
-    public static float HalfExtentOf(string name) => KindOf(name) switch
-    {
-        WildlifeKind.Deer => WildlifeConfig.DeerHalfExtent,
-        WildlifeKind.Boar => WildlifeConfig.BoarHalfExtent,
-        WildlifeKind.DireBoar => WildlifeConfig.DireBoarHalfExtent,
-        WildlifeKind.Crow => WildlifeConfig.CrowHalfExtent,
-        WildlifeKind.Dragonfly => WildlifeConfig.DragonflyHalfExtent,
-        WildlifeKind.CorpseBloom => WildlifeConfig.BloomHalfExtent,
-        WildlifeKind.Centipede => WildlifeConfig.CentipedeBodySize * 0.5f,
-        WildlifeKind.Cod or WildlifeKind.Salmon or WildlifeKind.Tuna => Fish.HalfExtentOf(KindOf(name)!.Value),
-        WildlifeKind.Shark => WildlifeConfig.SharkHalfExtent,
-        WildlifeKind.Jellyfish => WildlifeConfig.JellyfishHalfExtent,
-        WildlifeKind.Scorchback => WildlifeConfig.ScorchbackHalfExtent,
-        WildlifeKind.JungleStalker => WildlifeConfig.StalkerHalfExtent,
-        WildlifeKind.VenomSpitter => WildlifeConfig.SpitterHalfExtent,
-        WildlifeKind.FireSalamander => WildlifeConfig.SalamanderHalfExtent,
-        WildlifeKind.FireWisp => WildlifeConfig.WispHalfExtent,
-        WildlifeKind.SkyJellyfish => WildlifeConfig.SkyJellyHalfExtent,
-        WildlifeKind.Firefly => WildlifeConfig.FireflyHalfExtent,
-        WildlifeKind.Butterfly => WildlifeConfig.ButterflyHalfExtent,
-        WildlifeKind.Beetle => WildlifeConfig.BeetleHalfExtent,
-        WildlifeKind.Frog => WildlifeConfig.FrogHalfExtent,
-        WildlifeKind.Crab => WildlifeConfig.CrabHalfExtent,
-        WildlifeKind.Moth or WildlifeKind.EmberMoth or WildlifeKind.FrostMoth or WildlifeKind.AshMoth =>
-            WildlifeConfig.MothHalfExtent,
-        _ => 0f,
-    };
+    public static (int Min, int Max) GroupOf(WildlifeKind kind) => (Of(kind).GroupMin, Of(kind).GroupMax);
 }

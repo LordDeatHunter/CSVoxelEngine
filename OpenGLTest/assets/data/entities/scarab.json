@@ -1,0 +1,11 @@
+{
+  "name": "Scarab",
+  // The desert's beetle, by day, and its echo caves': a blue-green shell flecked with gold that glints (Beetle,
+  // WildlifeConfig). A critter: one hit point, it never notices anybody. Its model is authored larger
+  "attitude": "neutral",
+  "hp": 1,
+  "scale": 0.35,
+  "emissive": 1.4,
+  "blood": { "color": [60, 150, 150] },
+  "model": "assets/models/entity/scarab.bbmodel"
+}

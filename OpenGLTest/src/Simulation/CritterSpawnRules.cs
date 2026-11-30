@@ -30,12 +30,15 @@ public static class CritterSpawnRules
     public static readonly RealmCritterRule<CaveBiome>[] Cave =
     [
         new(WildlifeKind.FrostMoth, WildlifeConfig.FrostMothSpawnWeight, [CaveBiome.FrozenEcho]),
+        new(WildlifeKind.Scarab, WildlifeConfig.ScarabCaveSpawnWeight, [CaveBiome.DesertEcho]),
+        new(WildlifeKind.CinderBeetle, WildlifeConfig.CinderBeetleCaveSpawnWeight, [CaveBiome.MagmaDeep]),
     ];
 
     /// <summary>Every hell critter rule.</summary>
     public static readonly RealmCritterRule<HellBiome>[] Hell =
     [
         new(WildlifeKind.AshMoth, WildlifeConfig.AshMothSpawnWeight, [HellBiome.Ashlands]),
+        new(WildlifeKind.EmberFly, WildlifeConfig.EmberFlySpawnWeight, [HellBiome.MagmaCaverns]),
     ];
 
     /// <summary>

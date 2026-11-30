@@ -1,0 +1,11 @@
+{
+  "name": "Ember Fly",
+  // The firefly's kin of hell's magma caverns: red swarms that rise high like sparks, the lantern glowing (Firefly,
+  // WildlifeConfig). A critter: one hit point, it never notices anybody. Its model is authored four times too big
+  "attitude": "neutral",
+  "hp": 1,
+  "scale": 0.25,
+  "emissive": 2.5,
+  "blood": { "color": [255, 110, 40] },
+  "model": "assets/models/entity/ember_fly.bbmodel"
+}

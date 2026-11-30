@@ -458,8 +458,10 @@ public static class NetFraming
     /// client would misread the snapshot.
     /// 118: the air jump intent and player action (the cloud boots' poof the others see and hear).
     /// 119: the moths (<see cref="NetEntityKind.Moth"/>, <c>EmberMoth</c>, <c>FrostMoth</c>, <c>AshMoth</c>); an older
-    /// client would drop the unknown kinds and never see them.</summary>
-    public const int ProtocolVersion = 119;
+    /// client would drop the unknown kinds and never see them.
+    /// 120: the beetle's kin (<see cref="NetEntityKind.Scarab"/>, <c>CinderBeetle</c>, <c>DungBeetle</c>,
+    /// <c>Ladybug</c>) and the <c>EmberFly</c>, unknown kinds to an older client.</summary>
+    public const int ProtocolVersion = 120;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

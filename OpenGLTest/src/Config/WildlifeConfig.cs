@@ -625,6 +625,13 @@ public static class WildlifeConfig
     // every size below is the drawn body's own (the critter classes divide the model's scale out).
     public const float CritterGroupSpreadBlocks = 3f;
     public const float CritterShoveSpeed = 0.5f;
+    // A step squashes a critter of the ground no taller than CritterSquashMaxHeight (WildlifeSpecies.IsSquashable:
+    // the beetles, never a frog): the feet of a player moving at CritterSquashMinSpeed or faster (or coming down that
+    // fast), neither sneaking nor flying, over its center and within CritterSquashSlackBlocks of its height
+    // (MobTargets.StepsOn).
+    public const float CritterSquashMaxHeight = 0.16f;
+    public const float CritterSquashMinSpeed = 1f;
+    public const float CritterSquashSlackBlocks = 0.3f;
 
     public const float FireflySpawnWeight = 5f;
     public const int FireflyGroupMin = 4;
@@ -639,6 +646,16 @@ public static class WildlifeConfig
     public const float FireflyMinClearanceBlocks = 0.3f;
     public const float FireflyBobBlocks = 0.3f;
     public const float FireflyBobHz = 0.5f;
+    // The ember fly (Firefly's other species) of hell's magma caverns: bigger swarms that rise high, like sparks
+    public const float EmberFlySpawnWeight = 5f;
+    public const int EmberFlyGroupMin = 5;
+    public const int EmberFlyGroupMax = 10;
+    public const float EmberFlyCruiseSpeed = 1.4f;
+    public const float EmberFlyVerticalSpeed = 1.8f;
+    public const float EmberFlyHoverMinBlocks = 1f;
+    public const float EmberFlyHoverMaxBlocks = 5f;
+    public const float EmberFlyBobBlocks = 0.5f;
+    public const float EmberFlyBobHz = 0.8f;
 
     public const float ButterflySpawnWeight = 4f;
     public const int ButterflyGroupMin = 1;
@@ -661,6 +678,21 @@ public static class WildlifeConfig
     public const float BeetleHalfExtent = 0.12f;
     public const float BeetleWalkSpeed = 0.6f;
     public const float BeetleJumpSpeed = 4f;
+    // The beetle's kin (Beetle): the scarab of the desert and its echo caves, the cinder beetle of the Charred land
+    // and the magma caves (the big one), the dung beetle of the savanna (slowed by its ball) and the tiny ladybug of
+    // the woods and the jungle
+    public const float ScarabSpawnWeight = 2f;
+    public const float ScarabCaveSpawnWeight = 3f;
+    public const float CinderBeetleSpawnWeight = 3f;
+    public const float CinderBeetleCaveSpawnWeight = 4f;
+    public const float DungBeetleSpawnWeight = 2f;
+    public const float LadybugSpawnWeight = 3f;
+    public const float CinderBeetleHeight = 0.19f;
+    public const float CinderBeetleHalfExtent = 0.15f;
+    public const float LadybugHeight = 0.07f;
+    public const float LadybugHalfExtent = 0.06f;
+    public const float LadybugWalkSpeed = 0.9f;
+    public const float DungBeetleWalkSpeed = 0.45f;
 
     public const float FrogSpawnWeight = 3f;
     public const int FrogGroupMin = 1;

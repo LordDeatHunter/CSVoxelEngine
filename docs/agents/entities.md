@@ -462,10 +462,13 @@ no rest rotations, so parts the clips fold lie flat along an axis.
 ### Wildlife
 
 The animals of the wild are `Animal`s (`Entities/Wildlife/`): `RealmMob`s that are not hostile by nature, run by one
-`WildlifeManager` (a `RealmMobManager<Animal>`). `WildlifeSpecies` is the one table of them (`WildlifeKind`, entity
-name, factory, content contract, body size), so the manager, the saves, the client mirror, the renderer and DevStudio
-take a new species from it instead of naming it; adding one means a class, a row there, a
-`WildlifeSpawnRules` rule, a `NetEntityKind` after the last one and its numbers in `Config/WildlifeConfig`.
+`WildlifeManager` (a `RealmMobManager<Animal>`). `WildlifeSpecies` is the one table of them: a `WildlifeSpeciesInfo`
+row per `WildlifeKind` in the kinds' order (entity name, factory, content contract, body size, flies or swims, and for
+a critter its hours and group), so the manager, the spawners, the saves, the client mirror, the renderer and DevStudio
+take a new species from it instead of naming it; adding one means a class (or a new kind of a shared one: `Fish`,
+`Moth`, `Beetle`, `Firefly`), a `WildlifeKind` and its row, a spawn rule (`WildlifeSpawnRules`, or
+`CritterSpawnRules` under the surface), a `NetEntityKind` after the last one and its numbers in
+`Config/WildlifeConfig` (`WildlifeSpeciesTests` holds the table to the kinds, the bodies and the wire).
 
 - **Budget.** Animals fill their own cap beside the hostile one (`IMobPopulation.IsWildlife`, `MobCaps.WildlifeCap`:
   `WildlifeConfig.WildlifeCap` per player, scaled like the natural cap, with its own `WildlifeSpawnHaste`), so a herd
@@ -631,7 +634,7 @@ take a new species from it instead of naming it; adding one means a class, a row
 
 The small life of the wild (`FlyingCritter`, `Critter`; `Firefly`, `Butterfly`, `Beetle`, `Frog`, `Moth`; tuning `WildlifeConfig`
 `Critter*`/`Firefly*`/`Butterfly*`/`Beetle*`/`Frog*`/`Moth*`): wildlife species like any other (`WildlifeSpecies`, `NetEntityKind`
-36-39 and, for the moths, 41-44, protocols 108 and 119), with three rules of their own. They have **one hit point** and are **always passive**: `Heeds` is
+36-39 and 41-49, protocols 108, 119 and 120), with three rules of their own. They have **one hit point** and are **always passive**: `Heeds` is
 false and `Ignores` true for everybody, so they only wander (a flyer between wander points low over the ground at its
 `FlightTuning`, a walker on the ground), and a natural spawn never rolls them a champion (`WildlifeSpecies.IsCritter`).
 They keep **their hours** (`WildlifeSpecies.HoursOf`, `CritterHours`, `CritterHoursRule.Admits` against the night factor):
@@ -661,6 +664,19 @@ are **lamp turns** first: a column `LampSpawnMin..MaxRadiusBlocks` from the targ
 `LampMinBlockLight` or more takes a group of a light-drawn species of its biome (`WildlifeSpecies.IsLightDrawn`),
 unless `LampMaxNearby` of it already fly within `LampCrowdRadiusBlocks`, so a lit base draws its moths without
 filling the cap with them.
+
+**Beetles and glowing flies** (`Beetle` and `Firefly`, each one class over its species like `Fish`; Blockbench
+models, `USER_TODO.md`). Beside the beetle: the **scarab** of the desert days and the DesertEcho caves (gold flecks
+that glint: `emissive` and its mask), the **cinder beetle** of the Charred land and the MagmaDeep caves at any hour
+(the big one, its cracks glowing), the **dung beetle** of the savanna days (it rolls its ball ahead of it walking
+backward, which is its model's doing alone: the body is authored facing the `Ball` group its `walk` clip spins) and
+the tiny **ladybug** of the forest and jungle days. Beside the firefly: the **ember fly** of hell's MagmaCaverns, at
+any hour, in bigger swarms that rise high (`EmberFly*`). **A step squashes the tiny ones**
+(`WildlifeSpecies.IsSquashable`: a critter of the ground no taller than `CritterSquashMaxHeight`, so the beetles but
+the cinder beetle, never a frog or a flyer; `MobTargets.StepsOn`, `WildlifeManager.SquashUnderfoot`): the feet of a
+player moving at `CritterSquashMinSpeed` or faster, or coming down that fast, over its center. Sneaking, flying or
+standing still spares it. It runs on the authoritative side, so a client sees the death like any other.
+`CritterTests`; `visual-examples/beetle-kin.json`.
 
 **Moths** (`Moth`, one class over four species on one rig, like `Fish`; `moth.json`, `ember_moth.json`,
 `frost_moth.json`, `ash_moth.json`; built in Blockbench by the session script recorded in `USER_TODO.md`). The

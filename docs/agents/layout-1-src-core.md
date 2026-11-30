@@ -650,7 +650,7 @@ OpenGLTest/
         SquashPose.cs          # a pose with one bone squashed over it, its children kept their size (a sky jellyfish's bell)
         ChainFollow.cs         # GL-free: the follow-the-leader step of a body chain with its bend limit (sandworm)
       SkyMobs/                 # the sky islands' mobs (see "Sky mobs"): the shared base, the two kinds, the zone difficulty
-      Wildlife/                # the animals of the wild (see "Wildlife"): Animal (heeding, idle habits, gaits, sleep),
+      Wildlife/                # the animals of the wild (see "Wildlife"): WildlifeSpecies and WildlifeSpeciesInfo (the one table, a row per species), Animal (heeding, idle habits, gaits, sleep),
                                #   AnimalSleep (one animal's bedtime, drowsiness and startled wake-ups, GL-free), the
                                #   WildlifeSpecies table, Deer (watches, bolts, grazes), Boar (neutral until
                                #   hurt, then charges and gores; the dire boar is the same class oversized), Crab (beach
@@ -667,7 +667,7 @@ OpenGLTest/
                                #   AquaticAnimal (a swimmer: kept under the surface, beached it flops and suffocates; posture bits), Fish (cod, salmon, tuna: a school, darts from a threat), Shark (charges and bites), Jellyfish (drifts, stings what touches it),
                                #   SkyJellyfish (the sky islands' giant: glides down, pulses itself back up, carries whoever stands on its bell),
                                #   the critters (one hit point, never noticing anybody): FlyingCritter and Critter (their flying and walking
-                               #   bases), Firefly (night swarms, a glowing lantern), Butterfly (day flutterer), Beetle (day scarab), Frog
+                               #   bases), Firefly (the glowing flies: firefly night swarms and hell's ember fly), Butterfly (day flutterer), Beetle (the beetles: beetle, scarab, cinder beetle, dung beetle, ladybug), Frog
                                #   (waterside hopper), Moth (four species on one rig: moth, ember moth, frost moth, ash moth), LightLure (the
                                #   reusable light-drawn flight: the nearest glow in sight, circled), CritterHours (any / day / night, and the night-factor rule)
         SkyMob.cs              # abstract sky mob (a RealmMob): the zone tier it spawned in and its tier-scaled pool

@@ -468,7 +468,7 @@ public sealed class WildlifeTests
     [Theory]
     [InlineData(Crow.EntityName)]
     [InlineData(Dragonfly.EntityName)]
-    [InlineData(Firefly.EntityName)]
+    [InlineData(Firefly.FireflyName)]
     [InlineData(Butterfly.EntityName)]
     public void AFlyersMirrorTakesItsPostureFromTheServer(string name)
     {

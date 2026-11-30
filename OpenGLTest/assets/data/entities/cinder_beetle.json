@@ -1,0 +1,11 @@
+{
+  "name": "Cinder Beetle",
+  // The big black beetle of the Charred land and the magma caves, its shell cracked with glowing ember (Beetle,
+  // WildlifeConfig). A critter: one hit point, it never notices anybody. Its model is authored larger
+  "attitude": "neutral",
+  "hp": 1,
+  "scale": 0.42,
+  "emissive": 2.5,
+  "blood": { "color": [255, 120, 40] },
+  "model": "assets/models/entity/cinder_beetle.bbmodel"
+}
