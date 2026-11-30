@@ -71,18 +71,17 @@ public static class UiTheme
     public static readonly Rgba LampInk = new(44, 20, 4);
 
     /// <summary>
-    /// The pixel-bevel looks (<see cref="Bevel"/>), a machine's control plate: blued iron panels with a rivet in each
-    /// corner, verdigris enamel buttons worn through to bare metal where hands catch them, sunken slots and fields
+    /// The pixel-bevel looks (<see cref="Bevel"/>), a machine's control plate: blued iron panels,
+    /// verdigris enamel buttons, sunken slots and fields
     /// (their dark band on top), and amber lamp glass for whatever is lit (a chip that is on). Raised boxes cut their
     /// corners by two pixels, small ones (chips, scrollbars) by one.
     /// </summary>
     public static class Bevels
     {
         private static readonly Rgba Iron = new(6, 7, 8);
-        private static readonly Rgba Steel = new(150, 146, 134);
 
         public static readonly BevelStyle Panel = new(new Rgba(46, 51, 54, 240), new Rgba(30, 34, 37, 240), Iron,
-            new Rgba(86, 94, 98), new Rgba(15, 17, 19), Wear: 0.45f, Rivet: 3, Bare: new Rgba(150, 152, 146));
+            new Rgba(86, 94, 98), new Rgba(15, 17, 19));
 
         /// <summary>A panel over a busy canvas (the quest book's details, the group card): nothing shows through.</summary>
         public static readonly BevelStyle PanelOpaque = Panel with
@@ -92,15 +91,14 @@ public static class UiTheme
 
         /// <summary>The main title's plate: bare steel, the name stamped into it.</summary>
         public static readonly BevelStyle Nameplate = new(new Rgba(100, 106, 106), new Rgba(74, 79, 80), Iron,
-            new Rgba(146, 152, 150), new Rgba(40, 44, 46), Wear: 0.4f, Rivet: 3, Bare: new Rgba(178, 180, 172));
+            new Rgba(146, 152, 150), new Rgba(40, 44, 46));
 
         /// <summary>A raised section inside a panel (a card, a settings group).</summary>
         public static readonly BevelStyle Card = new(new Rgba(54, 60, 63, 228), new Rgba(42, 47, 50, 228),
-            new Rgba(12, 14, 15), new Rgba(84, 92, 96), new Rgba(24, 27, 29), Chamfer: 1, Wear: 0.2f,
-            Bare: new Rgba(104, 108, 108));
+            new Rgba(12, 14, 15), new Rgba(84, 92, 96), new Rgba(24, 27, 29), Chamfer: 1);
 
         public static readonly BevelStyle Button = new(new Rgba(56, 102, 88), new Rgba(40, 78, 66), new Rgba(7, 14, 12),
-            new Rgba(100, 146, 126), new Rgba(22, 46, 38), Wear: 0.55f, Bare: Steel);
+            new Rgba(100, 146, 126), new Rgba(22, 46, 38));
 
         /// <summary>A button under the pointer: the enamel a shade brighter (its label lights amber).</summary>
         public static readonly BevelStyle ButtonHover = Button with
@@ -115,14 +113,14 @@ public static class UiTheme
             Dark = new Rgba(84, 126, 108),
         };
 
-        /// <summary>A button that does nothing now: its enamel gone chalky and worn further.</summary>
+        /// <summary>A button that does nothing now: its enamel gone chalky.</summary>
         public static readonly BevelStyle ButtonDisabled = new(new Rgba(62, 70, 68, 230), new Rgba(50, 57, 56, 230),
-            new Rgba(14, 16, 16), new Rgba(80, 88, 86), new Rgba(32, 37, 36), Wear: 0.75f, Bare: new Rgba(96, 98, 96));
+            new Rgba(14, 16, 16), new Rgba(80, 88, 86), new Rgba(32, 37, 36));
 
         /// <summary>A filter or toggle chip; <see cref="ChipOn"/> when it is on.</summary>
         public static readonly BevelStyle Chip = Button with { Chamfer = 1 };
 
-        /// <summary>A chip that is on: amber lamp glass, unworn.</summary>
+        /// <summary>A chip that is on: amber lamp glass.</summary>
         public static readonly BevelStyle ChipOn = new(new Rgba(214, 134, 38), new Rgba(160, 90, 20), new Rgba(26, 12, 4),
             new Rgba(255, 204, 120), new Rgba(100, 52, 12), Chamfer: 1);
 
@@ -133,7 +131,7 @@ public static class UiTheme
         /// <summary>A focused text field: the sunken box ringed in amber.</summary>
         public static readonly BevelStyle InsetFocused = Inset with { Outline = AccentAmber };
 
-        public static readonly BevelStyle ScrollThumb = Button with { Chamfer = 1, Wear = 0.3f };
+        public static readonly BevelStyle ScrollThumb = Button with { Chamfer = 1 };
 
         public static readonly BevelStyle Shadow = BevelStyle.Gradient(new Rgba(0, 0, 0, 96), new Rgba(0, 0, 0, 120))
             with { Chamfer = 2 };

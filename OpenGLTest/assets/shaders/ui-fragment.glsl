@@ -50,13 +50,6 @@ uniform vec4 uBevelFillBottom;
 uniform vec4 uBevelOutline;
 uniform vec4 uBevelLight;
 uniform vec4 uBevelDark;
-// (wear 0..1, seed, rivet inset pixels (0 = none), 0)
-uniform vec4 uBevelWear;
-// the bare metal under the paint: chips and a rivet's lit pixel
-uniform vec4 uBevelBare;
-
-// Bevel.WearReach
-const float BevelWearReach = 4.0;
 
 out vec4 FragColor;
 
@@ -138,18 +131,7 @@ vec4 RarityChrome(vec2 uv)
     return vec4(rgb, a * uChromeColor.a);
 }
 
-// Bevel.Hash's twin, bit for bit: an art pixel's 0..1 chip roll under a seed
-float BevelHash(float x, float y, float seed)
-{
-    uint h = uint(x) * 0x8DA6B343u ^ uint(y) * 0xD8163841u ^ uint(seed) * 0xCB1AB31Fu;
-    h ^= h >> 13u;
-    h *= 0x5BD1E995u;
-    h ^= h >> 15u;
-    return float(h & 0xFFFFFFu) / 16777216.0;
-}
-
-// The bevel, Bevel.Classify/Shade's twin: whole pixels in from each edge, an L1 staircase at the corners, rivets
-// in the corners and the rim chipped to bare metal.
+// The bevel, Bevel.Classify/Shade's twin: whole pixels in from each edge, an L1 staircase at the corners.
 vec4 PixelBevel(vec2 uv)
 {
     vec2 size = uBevelBox.xy;
@@ -171,21 +153,6 @@ vec4 PixelBevel(vec2 uv)
         return vec4(0.0);
     if (edge < outline || corner < chamfer + outline)
         return uBevelOutline;
-    float rivet = uBevelWear.z;
-    if (rivet > 0.0 && nearX >= rivet && nearX <= rivet + 1.0 && nearY >= rivet && nearY <= rivet + 1.0)
-    {
-        bool litX = left <= right ? left == rivet : right == rivet + 1.0;
-        bool litY = top <= bottom ? top == rivet : bottom == rivet + 1.0;
-        return litX && litY ? uBevelBare : uBevelOutline;
-    }
-    float wear = uBevelWear.x;
-    if (wear > 0.0 && (edge < rim + 1.0 || corner < chamfer + rim + 1.0))
-    {
-        float along = corner - chamfer - outline;
-        float chance = wear * (1.0 - along / BevelWearReach);
-        if (BevelHash(left, top, uBevelWear.y) < chance)
-            return uBevelBare;
-    }
     if (edge < rim || corner < chamfer + rim)
         return min(top, left) <= min(bottom, right) ? uBevelLight : uBevelDark;
     return mix(uBevelFillTop, uBevelFillBottom, uv.y);

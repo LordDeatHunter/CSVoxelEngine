@@ -285,9 +285,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       BitmapFont.cs            # FontMetrics plus the baked atlas uploaded as a GL texture
       GlyphInstance.cs         # one laid-out glyph: center, size and atlas UV
       UiFont.cs                # the two faces: Display (kongtext: titles, buttons, tabs, counts) and Body (Pixel Operator, CC0: rows, labels, fields)
-      Bevel.cs                 # GL-free twin of ui-fragment.glsl's pixel bevel: Classify (outline, light/dark band, fill, cut corner,
-                               #   corner wear, rivets) and Shade per point, For packs the uBevel* uniforms, Hash and SeedOf the
-                               #   wear's roll; BevelStyle.cs (colors, chamfer, widths, wear, rivet, Lerp)
+      Bevel.cs                 # GL-free twin of ui-fragment.glsl's pixel bevel: Classify (outline, light/dark band, fill, cut corner)
+                               #   and Shade per point, For packs the uBevel* uniforms;
+                               #   BevelStyle.cs (colors, chamfer, widths, Lerp)
                                #   and BevelBand.cs beside it
       TextBlock.cs             # GL-free overflow rule for a box of text: wrap, shrink to a floor, cut the last line only then (FittedBlock)
       TextAlign.cs             # left, center or right lines in a text block

@@ -184,7 +184,7 @@ internal sealed class MenuRenderer : IDisposable
         }
     }
 
-    // The big title, stamped into a riveted nameplate, over a card of the four main buttons
+    // The big title, stamped into a steel nameplate, over a card of the four main buttons
     private void DrawMainPage(Vector2 screen)
     {
         const string name = "CSVOXELENGINE";

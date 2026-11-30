@@ -163,7 +163,7 @@ internal sealed class InventoryPanelRenderer
             var category = InventoryView.Filters[f];
             var on = view.IsFilterOn(f);
             var name = PanelTabLabels.Title(category).ToUpperInvariant();
-            _ui.Bevel.Chip(rect, "", on, Bevel.SeedOf(name));
+            _ui.Bevel.Chip(rect, "", on);
             var title = _ui.FitLine(name, _ui.CountScale, rect.Size.X - 8f);
             _ui.DrawTextMiddle(title.Text, rect.Center - new Vector2(0f, 10f), title.Scale, on ? LampInk : Paint);
             using var _ = _ui.UseFont(UiFont.Body);

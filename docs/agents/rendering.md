@@ -561,21 +561,15 @@ uncraftable recipe) draws it at `DimOpacity`; the row's accent bar stays its sta
 hit) on top. `visual-examples/inventory-rarity.json` (`VOXEL_TIME=147`) films every tier.
 
 **Pixel bevel.** Every panel, button, chip, field and scrollbar is a pixel-bevel box: `ui-fragment.glsl`'s `uBevel`
-mode (`uBevelBox` size, pixel size and chamfer; `uBevelShape` outline and band widths; `uBevelWear` wear, seed and
-rivet inset; six colors) with the same
+mode (`uBevelBox` size, pixel size and chamfer; `uBevelShape` outline and band widths; five colors) with the same
 0..1 unit-square `fTexCoord` as the chrome. The box is cut into art pixels of `Bevel.PixelSize` canvas units counted in
 from each edge, so a dark outline, a light band along the top and left, a dark band along the bottom and right and the
 fill's vertical gradient stay crisp and symmetric at any size; a corner's distance is the sum of its two edges' (an L1
 staircase), which cuts the corners by `Chamfer` pixels and steps the rings around them. A sunken box (a slot, a
-field) is the same with its band colors swapped. The look is a machine's control plate: blued iron panels with a
-2x2 rivet `Rivet` pixels in from each corner (its top-left pixel lit bare metal), verdigris enamel buttons and amber
-lamp glass for a chip that is on. A worn style (`BevelStyle.Wear`) chips its rim and the fill's first ring to the bare
-metal (`Bare`) at the corners only, the chance full at the cut and gone `Bevel.WearReach` pixels along; the roll is an
-integer hash of the art pixel and a seed (`Bevel.Hash`, bit-identical in the shader's `BevelHash`), and a labeled
-widget seeds by its label (`Bevel.SeedOf`, FNV-1a) so its chips hold still while it scrolls or is held, while an
-unlabeled box seeds by its size. Headings and resting labels are lettered in stencil `Paint`; amber (`AccentAmber`)
+field) is the same with its band colors swapped. The look is a machine's control plate: blued iron panels, verdigris enamel buttons and amber
+lamp glass for a chip that is on; the boxes stay clean (no rivets, chips or other corner decoration). Headings and resting labels are lettered in stencil `Paint`; amber (`AccentAmber`)
 means lit: a hovered or held button's label, a chip that is on (lettered in `LampInk`), a focused field, a picked
-row. The main menu's title is stamped into a riveted steel `Nameplate`. `BevelRenderer` (`Ui.Bevel`) draws one quad per box and sets `uBevel`
+row. The main menu's title is stamped into a steel `Nameplate`. `BevelRenderer` (`Ui.Bevel`) draws one quad per box and sets `uBevel`
 back to 0 right after, like the chrome; it composes the widgets: a raised box draws `Bevels.Shadow` offset down and
 right first, a button eases toward `Bevels.ButtonHover` over `UiConfig.HoverEaseSeconds` (`HoverTweens`, keyed by the
 button's rect) and draws `ButtonPressed` sunk by `UiConfig.PressDepth` while the left button is held over it

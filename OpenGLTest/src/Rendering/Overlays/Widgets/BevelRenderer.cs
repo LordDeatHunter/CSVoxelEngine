@@ -27,8 +27,6 @@ internal sealed class BevelRenderer
     private readonly int _locOutline;
     private readonly int _locLight;
     private readonly int _locDark;
-    private readonly int _locWear;
-    private readonly int _locBare;
 
     internal BevelRenderer(UIRenderer ui)
     {
@@ -42,19 +40,16 @@ internal sealed class BevelRenderer
         _locOutline = shader.GetUniformLocation("uBevelOutline");
         _locLight = shader.GetUniformLocation("uBevelLight");
         _locDark = shader.GetUniformLocation("uBevelDark");
-        _locWear = shader.GetUniformLocation("uBevelWear");
-        _locBare = shader.GetUniformLocation("uBevelBare");
     }
 
     // The clock the hover easing steps by: wall time, since the UI passes carry no frame time
     private static double Now => Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
 
-    /// <summary>One box of <paramref name="style"/> filling <paramref name="rect"/>, its wear laid out by
-    /// <paramref name="seed"/> (null: by the box's size).</summary>
-    internal void Draw(UiRect rect, in BevelStyle style, int? seed = null)
+    /// <summary>One box of <paramref name="style"/> filling <paramref name="rect"/>.</summary>
+    internal void Draw(UiRect rect, in BevelStyle style)
     {
         if (rect.Size.X <= 0f || rect.Size.Y <= 0f) return;
-        var inputs = Bevel.For(style, rect.Size, seed ?? Bevel.SeedOf(rect.Size));
+        var inputs = Bevel.For(style, rect.Size);
         var shader = _ui.UiShader;
         shader.Use();
         shader.SetUniform(_locBevel, 1);
@@ -65,8 +60,6 @@ internal sealed class BevelRenderer
         shader.SetUniform(_locOutline, inputs.Outline);
         shader.SetUniform(_locLight, inputs.Light);
         shader.SetUniform(_locDark, inputs.Dark);
-        shader.SetUniform(_locWear, inputs.Wear);
-        shader.SetUniform(_locBare, inputs.Bare);
         _ui.DrawMesh(_ui.UnitSquare, UIRenderer.RectTransform(rect.Center, rect.Size));
         // Every other ui draw (rects, icons, text, the chrome, the DevStudio) must see the plain path.
         shader.SetUniform(_locBevel, 0);
@@ -121,8 +114,7 @@ internal sealed class BevelRenderer
                 Rgba.Lerp(Ink, accent, 0.2f), Chamfer: 1)
             : Bevels.Chip with { Light = Rgba.Lerp(Bevels.Chip.Light, accent, 0.5f) };
         var t = _hover.Step(rect, _ui.IsHovered(rect.Center, rect.Size), Now);
-        Draw(rect, BevelStyle.Lerp(rest, on ? rest with { Light = Rgba.White } : Bevels.ButtonHover with { Chamfer = 1 }, t),
-            Bevel.SeedOf(label));
+        Draw(rect, BevelStyle.Lerp(rest, on ? rest with { Light = Rgba.White } : Bevels.ButtonHover with { Chamfer = 1 }, t));
         Label(rect, label, on ? Paint : TextDim);
     }
 
@@ -138,8 +130,7 @@ internal sealed class BevelRenderer
     /// A labeled button: eased toward its hover look under the pointer, sunk while held, chalky and dim when
     /// disabled. An <paramref name="accent"/> other than the plain border color (amber for the picked one, green to
     /// confirm, red to delete) colors its top-left rim and tints its face. The label is the display font, shrunk to
-    /// fit, in stencil paint that lights amber under the pointer like a lamp behind it; the label also seeds where
-    /// the enamel is worn, so each button keeps its own chips.
+    /// fit, in stencil paint that lights amber under the pointer like a lamp behind it.
     /// </summary>
     internal void Button(UiRect rect, string label, bool enabled, Rgba accent)
     {
@@ -150,16 +141,16 @@ internal sealed class BevelRenderer
             {
                 Chamfer = style.Chamfer,
             });
-        Draw(face, style, Bevel.SeedOf(label));
+        Draw(face, style);
         Label(face, label, enabled ? Rgba.Lerp(Paint, AccentAmber, lit) : TextDim);
     }
 
     /// <summary>A filter or toggle chip: amber lamp glass with dark lettering while <paramref name="on"/>, eased like a
-    /// button otherwise. Its wear is seeded by <paramref name="seed"/>, or by the label when null.</summary>
-    internal void Chip(UiRect rect, string label, bool on, int? seed = null)
+    /// button otherwise.</summary>
+    internal void Chip(UiRect rect, string label, bool on)
     {
         var (style, _, lit) = ButtonStyle(rect, enabled: true, on ? Bevels.ChipOn : Bevels.Chip, SlotBorderColor);
-        Draw(rect, style, seed ?? Bevel.SeedOf(label));
+        Draw(rect, style);
         Label(rect, label, on ? LampInk : Rgba.Lerp(Paint, AccentAmber, lit));
     }
 
