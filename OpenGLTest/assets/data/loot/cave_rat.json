@@ -1,0 +1,12 @@
+{
+  // Now and then a bone.
+  "pools": [
+    {
+      "rolls": 1,
+      "chance": 0.3,
+      "entries": [
+        { "item": "item/bone", "weight": 1, "count": 1 }
+      ]
+    }
+  ]
+}

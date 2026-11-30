@@ -52,6 +52,8 @@ public enum WildlifeKind : byte
     MountainGoat = 41,
     SnowHare = 42,
     Penguin = 43,
+    CaveRat = 44,
+    PlagueRat = 45,
 }
 
 /// <summary>
@@ -129,7 +131,12 @@ public static class WildlifeSpecies
         Grazer(Deer.GoatName, WildlifeKind.MountainGoat),
         Grazer(Deer.HareName, WildlifeKind.SnowHare),
         Grazer(Deer.PenguinName, WildlifeKind.Penguin),
+        RatKin(Rat.RatName, WildlifeKind.CaveRat),
+        RatKin(Rat.PlagueName, WildlifeKind.PlagueRat),
     ];
+
+    private static WildlifeSpeciesInfo RatKin(string name, WildlifeKind kind) =>
+        new(name, (t, p, s) => new Rat(t, p, kind, s), Rat.ValidateContent, Rat.HeightOf(kind), Rat.HalfExtentOf(kind));
 
     private static WildlifeSpeciesInfo Grazer(string name, WildlifeKind kind) =>
         new(name, (t, p, s) => new Deer(t, p, kind, s), Deer.ValidateContent,

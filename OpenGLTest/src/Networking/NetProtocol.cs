@@ -466,8 +466,10 @@ public static class NetFraming
     /// 122: the skittish critters (<see cref="NetEntityKind.Mouse"/>, <c>Lizard</c>, <c>Grasshopper</c>,
     /// <c>Jerboa</c>) and the <c>DartFrog</c>, unknown kinds to an older client.
     /// 123: the deer's kin (<see cref="NetEntityKind.MountainGoat"/>, <c>SnowHare</c>, <c>Penguin</c>), unknown kinds
-    /// to an older client.</summary>
-    public const int ProtocolVersion = 123;
+    /// to an older client.
+    /// 124: the rats (<see cref="NetEntityKind.CaveRat"/>, <c>PlagueRat</c>) and the plague, one more status effect in
+    /// the effect masks; an older client would drop the kinds and misread the mask.</summary>
+    public const int ProtocolVersion = 124;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

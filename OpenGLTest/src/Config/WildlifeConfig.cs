@@ -722,6 +722,42 @@ public static class WildlifeConfig
     public const float DartFrogSpawnWeight = 2f;
     public const float DartFrogVenomScale = 0.6f;
 
+    // --- Rats (Rat: the cave rat and the plague rat; hostile) ---
+    // A rat notices whoever a hit could hurt within RatNoticeRangeBlocks, runs in at RatRunSpeed, bites within
+    // RatBiteReach (RatBiteDamageMin..Max, every RatBiteCooldownSeconds) and backs off for RatRetreatSeconds before
+    // it comes again. The plague rat is PlagueRatSizeFactor the size, deals PlagueRatFactor times the damage (its
+    // entity file gives it that many times the health) and its bite leaves the plague.
+    // Spawning: RatSpawnChance of the wildlife turns round a target standing underground search a dark cave floor
+    // RatSpawnMin..MaxRadiusBlocks off for a pack of RatPackMin..Max, while the hostile cap has room. From depth tier
+    // PlagueRatMinTier down, PlagueRatChance of the packs are led by a plague rat (or are one alone).
+    public const float RatHeight = 0.32f;
+    public const float RatHalfExtent = 0.2f;
+    public const float RatWalkSpeed = 2f;
+    public const float RatRunSpeed = 6.5f;
+    public const float RatJumpSpeed = 7f;
+    public const float RatShoveSpeed = 2f;
+    public const float RatNoticeRangeBlocks = 11f;
+    public const float RatBiteReach = 1.3f;
+    public const int RatBiteDamageMin = 3;
+    public const int RatBiteDamageMax = 6;
+    public const float RatBiteCooldownSeconds = 1.2f;
+    public const float RatRetreatSeconds = 0.9f;
+    public const float RatKnockbackSpeed = 2f;
+    public const float PlagueRatSizeFactor = 1.25f;
+    public const int PlagueRatFactor = 2;
+    public const float RatSpawnChance = 0.5f;
+    public const float RatSpawnMinRadiusBlocks = 14f;
+    public const float RatSpawnMaxRadiusBlocks = 36f;
+    public const int RatSpawnTries = 8;
+    public const int RatSpawnSearchHalfHeight = 10;
+    public const int RatSpawnScanDepth = 16;
+    public const int RatSpawnMaxSkyLight = 3;
+    public const float RatPackSpreadBlocks = 3f;
+    public const int RatPackMin = 2;
+    public const int RatPackMax = 4;
+    public const int PlagueRatMinTier = 1;
+    public const float PlagueRatChance = 0.25f;
+
     // --- Skittish critters (SkittishCritter: the mouse, the lizard, the grasshopper, the jerboa) ---
     // Each strolls until somebody a hit could hurt is within its range, then bolts away from them (veering up to
     // SkittishVeerDegrees either way) at its dart factor for SkittishFleeSeconds, and again while they keep near.

@@ -4,11 +4,13 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Interaction;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
+using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Status;
 
 namespace VoxelEngine.Simulation;
@@ -378,7 +380,12 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
 
         // A wisp rises wherever lava lies open near the target, in a cave as on the surface
         if (Random.Shared.NextSingle() < WildlifeConfig.WispSpawnChance && TrySpawnWisp(chunks, target)) return;
-        if (MobSpawner.TargetUnderground(chunks, target.Eye)) return;
+        if (MobSpawner.TargetUnderground(chunks, target.Eye))
+        {
+            // Underground the turn is the rats', when it is anybody's
+            if (Random.Shared.NextSingle() < WildlifeConfig.RatSpawnChance) TrySpawnRats(chunks, target);
+            return;
+        }
         if (Random.Shared.NextSingle() < WildlifeConfig.SeaSpawnChance && TrySpawnSea(chunks, target)) return;
 
         if (!MobSpawner.TryFindSurfaceSpawn(chunks, SpawnOrigin.Of(target), WildlifeConfig.SpawnMinRadiusBlocks,
@@ -397,6 +404,42 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     /// <inheritdoc />
     protected override bool IsOutOfHours(Animal mob) =>
         !CritterHoursRule.Admits(WildlifeSpecies.HoursOf(mob.Kind), _night);
+
+    // Dark cave floors of any cave biome, torch-safe like every hostile spawn
+    private static readonly CaveSpawnSearch RatSearch = new(
+        WildlifeConfig.RatSpawnMinRadiusBlocks, WildlifeConfig.RatSpawnMaxRadiusBlocks, WildlifeConfig.RatSpawnTries,
+        WildlifeConfig.RatSpawnSearchHalfHeight, WildlifeConfig.RatSpawnScanDepth, WildlifeConfig.RatSpawnMaxSkyLight,
+        MobConfig.MobSpawnBlockLightLimit, CaveSpawnRules.AllBiomes);
+
+    // A turn of the caves: a pack of rats on a dark floor round a target standing underground, while the hostile cap
+    // has room for it (the rats are hostile, whatever budget their manager fills). Deep enough, some packs are led by
+    // a plague rat, or are one alone.
+    private void TrySpawnRats(ChunkManager chunks, IMobTarget target)
+    {
+        if (_types[(int)WildlifeKind.CaveRat] == null || !Caps.AllowsNaturalSpawn) return;
+        if (!MobSpawner.TryFindCaveSpawn(chunks, SpawnOrigin.Of(target), RatSearch, null, out var x, out var groundY,
+                out var z, out _))
+            return;
+
+        var plague = _types[(int)WildlifeKind.PlagueRat] != null
+                     && RatPack.LedByPlague(CaveDifficulty.TierAt(groundY + 1), Random.Shared.NextSingle());
+        var pack = RatPack.SizeOf(plague, Random.Shared.NextSingle(), Random.Shared.NextSingle());
+        for (var i = 0; i < pack; i++)
+        {
+            var kind = plague && i == 0 ? WildlifeKind.PlagueRat : WildlifeKind.CaveRat;
+            if (i == 0)
+            {
+                Place(chunks, kind, x, groundY, z);
+                continue;
+            }
+
+            var spread = WildlifeConfig.RatPackSpreadBlocks;
+            var nx = x + (int)MathF.Round((Random.Shared.NextSingle() * 2f - 1f) * spread);
+            var nz = z + (int)MathF.Round((Random.Shared.NextSingle() * 2f - 1f) * spread);
+            if (MobSpawner.TryScanFloor(chunks, nx, groundY + 3, nz, 6, out var floorY))
+                Place(chunks, kind, nx, floorY, nz);
+        }
+    }
 
     // A turn of the sea: when surface water lies near the target, one water column of the ring, the species its
     // depth and biome allow (a fish arrives with a school); false when there was none to place, so the turn falls

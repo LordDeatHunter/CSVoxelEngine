@@ -1,0 +1,10 @@
+{
+  "name": "Cave Rat",
+  // The caves' pest: it comes in packs that run in, bite and back off (Rat, WildlifeConfig.Rat*). Hostile. Its model
+  // is drawn at this scale
+  "hp": 12,
+  "scale": 0.9,
+  "blood": { "color": [120, 20, 28] },
+  "loot": "cave_rat",
+  "model": "assets/models/entity/cave_rat.bbmodel"
+}

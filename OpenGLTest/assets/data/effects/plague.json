@@ -1,0 +1,12 @@
+{
+  // A plague rat's bite (Rat, WildlifeManager): a stronger poison that takes less each time, far more often and for
+  // far longer (40 ticks of 0.6%: about a quarter of the pool). No HUD icon yet.
+  "name": "Plague",
+  "durationSeconds": 20,
+  "tickSeconds": 0.5,
+  "damageShare": 0.006,
+  "moveFactor": 0.9,
+  "tint": [176, 184, 64],
+  "particle": "smoke",
+  "deathMessage": "died of the plague"
+}

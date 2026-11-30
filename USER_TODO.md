@@ -440,6 +440,11 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   six humanoid group names (wings and front legs are `ArmL`/`ArmR`), everything nested under `Torso`, the clips `idle`,
   `fly` (firefly, butterfly) or `walk` (beetle, frog), `hurt`, `death` and `spawn`, and the firefly's mask matching its
   skin's layout. Delete the generator once the art is hand-made.
+- [ ] **Rats** — `cave_rat.bbmodel` and `plague_rat.bbmodel` (the mouse's rig with a snout, teeth and a `Tail` group;
+  gray, and sickly green with yellow sores and red eyes), embedded 64x64 skins of 6-7 colors, built in Blockbench
+  through its MCP plugin from a throwaway session script. Keep the six humanoid group names under `Torso` and the
+  clips `idle`, `walk`, `bite` (with its `impact` event), `hurt`, `death` and `spawn`. The plague effect has no HUD
+  icon yet.
 - [ ] **The deer's kin** — `mountain_goat.bbmodel` (white, horned, bearded), `snow_hare.bbmodel` and `penguin.bbmodel`,
   embedded 64x64 skins of 5-6 colors, built in Blockbench through its MCP plugin from a throwaway session script.
   Keep the six humanoid group names and `Tail` under `Torso` and the clips `idle`, `walk`, `run` (the penguin's is its

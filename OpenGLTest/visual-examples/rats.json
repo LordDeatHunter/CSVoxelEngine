@@ -1,0 +1,25 @@
+// The rats (cave rat, plague rat): run with VOXEL_SCRIPT=visual-examples/rats.json VOXEL_TIME=147 from OpenGLTest/.
+// Shots land in visual/rats/. The player stands on foot in goblins.json's forest clearing at noon with two cave rats
+// and a plague rat spawned a few blocks ahead: "rats" is the pack running in, "harried" the same view four seconds
+// on, with the HUD: the plague rat at the player's feet under its health bar, the cave rats darting in and out.
+{
+  "steps": [
+    { "op": "teleport", "pos": [-43.5, 13.5, 62.5], "yaw": -90, "pitch": -8 },
+    { "op": "fly" },
+    { "op": "wait", "seconds": 10 },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "chat", "action": "type", "text": "/time noon" },
+    { "op": "chat", "action": "send" },
+    { "op": "fly", "on": false },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "look", "yaw": -90, "pitch": -22 },
+    { "op": "spawn", "entity": "cave_rat", "pos": [-45.0, 57.5] },
+    { "op": "spawn", "entity": "cave_rat", "pos": [-42.0, 57.0] },
+    { "op": "spawn", "entity": "plague_rat", "pos": [-43.5, 56.5] },
+    { "op": "wait", "seconds": 0.7 },
+    { "op": "screenshot", "name": "rats", "hideHud": true },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "harried" }
+  ]
+}

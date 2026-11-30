@@ -158,6 +158,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       SpawnOrigin.cs           # where a ring search is centered and how that center moves (a target's eye and velocity)
       SpawnTurnTimer.cs        # one ring spawner's clock: a turn every interval (sooner under haste) while its cap allows, targets in turn
       WeightedPick.cs          # GL-free: the weighted roll every spawn rule table shares
+      RatPack.cs               # GL-free: which rat packs a plague rat leads (by cave depth tier) and how many rats come
       CritterSpawner.cs        # the critters' own spawn clock and budget: surface, cave and hell searches, groups, the lamp turn
       CritterSpawnRules.cs     # GL-free: which critter a cave or hell floor spawns for its biome and hour, by weight
       MobSpawner.cs            # the ring spawn searches, leaning toward a running target's heading: dry land surface (never in a tower footprint), dark caves,

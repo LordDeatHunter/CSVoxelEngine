@@ -70,6 +70,8 @@ public enum NetEntityKind : byte
     MountainGoat = 59,
     SnowHare = 60,
     Penguin = 61,
+    CaveRat = 62,
+    PlagueRat = 63,
 
     // The crawlers sit clear of the animals' run, which grows with every new species
     Spider = 64,

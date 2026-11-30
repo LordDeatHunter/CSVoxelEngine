@@ -640,6 +640,18 @@ clip a belly slide. `raw_hare` and `raw_goat` cook on a campfire like venison. T
 (`feather`, the former `crow_feather`: `SaveNames` resolves the old name in older saves). `WildlifeTests`,
 `WildlifeDropTests`; `visual-examples/deer-kin.json`.
 
+**Rats** (`Rat`, two hostile species; `cave_rat.json` hp 12, `plague_rat.json` hp 24 and larger; `WildlifeConfig.Rat*`).
+A rat **harries**: it notices whoever a hit could hurt within `RatNoticeRangeBlocks`, runs in at `RatRunSpeed`, bites
+in `RatBiteReach` (the blow at its `bite` clip's `impact` event, `RatBiteDamageMin..Max` rolled per bite, twice that
+for the plague rat) and then backs off for `RatRetreatSeconds` before it comes again. The plague rat's bite leaves the
+**plague** (`effects/plague.json`: 20 s, a tick every 0.5 s of 0.6%, so less a tick than poison but more often, longer
+and more in all; the eighth effect, `StatusEffect.MaxKinds`). They are wildlife species for their wiring (table row,
+wire kind, saves, mirror) but spawn like hostiles: `RatSpawnChance` of the wildlife turns round a target standing
+underground search a dark, torch-safe cave floor of any cave biome (`WildlifeManager.TrySpawnRats`) for a pack of
+`RatPackMin..Max`, only while the hostile natural cap has room; from cave depth tier `PlagueRatMinTier` down,
+`PlagueRatChance` of the packs are led by a plague rat or are one alone (`Simulation/RatPack`). Living rats count in
+the wildlife population, not the hostile one. `RatTests`; `visual-examples/rats.json`.
+
 ### Critters
 
 The small life of the wild (`FlyingCritter`, `Critter`; `Firefly`, `Butterfly`, `Beetle`, `Frog`, `Moth`; tuning `WildlifeConfig`

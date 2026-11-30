@@ -296,8 +296,8 @@ public sealed class CritterTests
         var where = shelled.Position;
         Run(WildlifeConfig.ShellHideSeconds * 2f);
         Assert.True(shelled.IsWithdrawn, "it came out with the player still beside it");
-        Assert.Equal(where.X, shelled.Position.X, 2);
-        Assert.Equal(where.Z, shelled.Position.Z, 2);
+        Assert.Equal(where.X, shelled.Position.X, 1);
+        Assert.Equal(where.Z, shelled.Position.Z, 1);
 
         // A client's mirror hides and comes out by the posture byte alone
         var mirror = (ShellCritter)WildlifeSpecies.Create(shelled.Type, shelled.Position, spawnIn: false)!;

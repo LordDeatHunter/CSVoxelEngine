@@ -1,0 +1,11 @@
+{
+  "name": "Plague Rat",
+  // The cave rat's rarer kin of the deeper caves: larger, twice its health and its bite, and that bite leaves the
+  // plague (Rat, WildlifeConfig.PlagueRat*). Hostile. Its model is drawn at this scale
+  "hp": 24,
+  "scale": 1.15,
+  "immune": ["plague"],
+  "blood": { "color": [96, 110, 30] },
+  "loot": "cave_rat",
+  "model": "assets/models/entity/plague_rat.bbmodel"
+}
