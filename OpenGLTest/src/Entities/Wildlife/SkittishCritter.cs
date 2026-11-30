@@ -126,7 +126,11 @@ public sealed class SkittishCritter(EntityType type, Vector3 position, WildlifeK
         if (dist <= _tuning.RangeBlocks)
         {
             if (!IsFleeing)
+            {
                 _veer = (Random.Shared.NextSingle() * 2f - 1f) * WildlifeConfig.SkittishVeerDegrees * (MathF.PI / 180f);
+                // A hopper resting from a stroll's leap does not sit the fright out
+                _hopRest = MathF.Min(_hopRest, WildlifeConfig.SkittishHopFleeRestSeconds);
+            }
             _fleeSeconds = WildlifeConfig.SkittishFleeSeconds;
         }
 

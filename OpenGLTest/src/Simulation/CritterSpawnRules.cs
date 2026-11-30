@@ -2,11 +2,12 @@ using System;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Hell;
+using VoxelEngine.WorldGen.Sky;
 
 namespace VoxelEngine.Simulation;
 
 /// <summary>
-/// Where one species of critter lives under the surface: the biomes of its realm (a cave biome, a hell biome) it
+/// Where one species of critter lives off the surface: the biomes of its realm (a cave, a hell or a sky biome) it
 /// spawns in and how likely it is among the species sharing a floor (a relative weight). It keeps its hours there as
 /// anywhere (<see cref="WildlifeSpecies.HoursOf"/>). The surface critters' rules are the animals' own
 /// (<see cref="WildlifeSpawnRule"/>).
@@ -21,7 +22,7 @@ public readonly record struct RealmCritterRule<TBiome>(WildlifeKind Kind, float 
 }
 
 /// <summary>
-/// Which critter a spawn under the surface becomes (<see cref="Pick"/>): the species whose biomes hold the floor,
+/// Which critter a spawn off the surface becomes (<see cref="Pick"/>): the species whose biomes hold the floor,
 /// weighted against each other. GL-free; the numbers live in <see cref="WildlifeConfig"/>.
 /// </summary>
 public static class CritterSpawnRules
@@ -33,6 +34,13 @@ public static class CritterSpawnRules
         new(WildlifeKind.Scarab, WildlifeConfig.ScarabCaveSpawnWeight, [CaveBiome.DesertEcho]),
         new(WildlifeKind.CrystalSnail, WildlifeConfig.CrystalSnailSpawnWeight, [CaveBiome.Crystal]),
         new(WildlifeKind.CinderBeetle, WildlifeConfig.CinderBeetleCaveSpawnWeight, [CaveBiome.MagmaDeep]),
+        new(WildlifeKind.CaveBat, WildlifeConfig.CaveBatSpawnWeight, Enum.GetValues<CaveBiome>()),
+    ];
+
+    /// <summary>Every sky critter rule.</summary>
+    public static readonly RealmCritterRule<SkyBiome>[] Sky =
+    [
+        new(WildlifeKind.WindSeed, WildlifeConfig.WindSeedSpawnWeight, [SkyBiome.Meadow]),
     ];
 
     /// <summary>Every hell critter rule.</summary>

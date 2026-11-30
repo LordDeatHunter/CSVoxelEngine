@@ -1,0 +1,27 @@
+// The small flyers (bat, cave bat, hummingbird, wind seed): run with VOXEL_SCRIPT=visual-examples/small-flyers.json
+// VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/small-flyers/. The camera hovers low over goblins.json's
+// forest clearing at noon, beside its flowers, with the four spawned in front of it (bat, cave bat, hummingbird, wind
+// seed, left to right): "aloft" is just after they spawned; "later" is the same view a few seconds on, the bats
+// jinking about (the surface bat, a night critter, fading out; with no ceiling over it the cave bat never roosts
+// here: SmallFlyerTests covers the roost), the hummingbird at or between the flowers, the seed drifting.
+{
+  "steps": [
+    { "op": "teleport", "pos": [-43.5, 13.5, 62.5], "yaw": -90, "pitch": -8 },
+    { "op": "fly" },
+    { "op": "wait", "seconds": 10 },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "chat", "action": "type", "text": "/time noon" },
+    { "op": "chat", "action": "send" },
+    { "op": "teleport", "pos": [-43.5, 11.6, 60.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "spawn", "entity": "bat", "pos": [-44.5, 58.5] },
+    { "op": "spawn", "entity": "cave_bat", "pos": [-43.8, 58.5] },
+    { "op": "spawn", "entity": "hummingbird", "pos": [-43.2, 58.5] },
+    { "op": "spawn", "entity": "wind_seed", "pos": [-42.5, 58.5] },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "aloft", "hideHud": true },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "later", "hideHud": true }
+  ]
+}

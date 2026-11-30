@@ -1,0 +1,11 @@
+{
+  "name": "Cave Bat",
+  // The bat of the caves: it comes in clusters, hangs under dark ceilings and bursts into flight when somebody or a
+  // light comes near (Bat, WildlifeConfig.Bat*). A critter: one hit point, harmless. Its model is authored twice too
+  // big
+  "attitude": "neutral",
+  "hp": 1,
+  "scale": 0.5,
+  "blood": { "color": [120, 30, 34] },
+  "model": "assets/models/entity/cave_bat.bbmodel"
+}

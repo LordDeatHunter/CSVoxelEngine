@@ -143,6 +143,10 @@ public sealed class BlockDefinition
     /// </summary>
     public bool? BlocksSight { get; set; }
 
+    /// <summary>Whether the block is a flower in bloom that nectar feeders visit (a hummingbird hovers at it).
+    /// Omitted is false.</summary>
+    public bool? Nectar { get; set; }
+
     /// <summary>
     /// Whether the crosshair can aim at the block at all (outline, mining, a click on it). Default true; false makes
     /// every ray walk through it as if it were air (a webshot bow's temporary web), so it can never be mined and a

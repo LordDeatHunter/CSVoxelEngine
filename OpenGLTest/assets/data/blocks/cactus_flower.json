@@ -28,5 +28,7 @@
   "supportBlock": "small_cactus",
   "blocksSight": false,
   "replaceableByPlacement": true,
-  "hitbox": { "min": [0.32, 0, 0.32], "max": [0.68, 0.5, 0.68] }
+  "hitbox": { "min": [0.32, 0, 0.32], "max": [0.68, 0.5, 0.68] },
+  // A flower in bloom: nectar feeders (the hummingbird) hover at it
+  "nectar": true
 }

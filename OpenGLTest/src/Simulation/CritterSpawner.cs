@@ -7,6 +7,7 @@ using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.WorldGen.Hell;
+using VoxelEngine.WorldGen.Sky;
 
 namespace VoxelEngine.Simulation;
 
@@ -14,8 +15,8 @@ namespace VoxelEngine.Simulation;
 /// Spawns the critters (<see cref="WildlifeSpecies.IsCritter"/>) into a <see cref="WildlifeManager"/>, on a clock
 /// and under a budget of their own (<see cref="MobCaps.CritterCap"/>) beside the animals'. Each turn searches the
 /// realm its target stands in: dry surface ground for the species of the column's biome
-/// (<see cref="WildlifeSpawnRules"/>), a cave floor for the species of its cave biome or a hell floor for those of its
-/// hell biome (<see cref="CritterSpawnRules"/>), and places a group of the one it rolled
+/// (<see cref="WildlifeSpawnRules"/>), a cave floor for the species of its cave biome, a hell floor for those of its
+/// hell biome or a sky island's top for those of its sky biome (<see cref="CritterSpawnRules"/>), and places a group of the one it rolled
 /// (<see cref="WildlifeSpecies.GroupOf"/>). By night a share of the surface turns look for lit ground near the
 /// target first, where the light-drawn species gather (<see cref="WildlifeSpecies.IsLightDrawn"/>). Authoritative
 /// side only. Main thread only.
@@ -42,9 +43,8 @@ public sealed class CritterSpawner(WildlifeManager wildlife, MobCaps caps)
             return;
 
         var feetY = MathUtils.FloorToInt(target.Eye.Y - Camera.EyeHeight);
-        // No critter lives among the sky islands
-        if (MobSpawner.InSkyBand(feetY)) return;
-        if (HellGenerator.InHell(feetY)) SpawnInHell(chunks, target, night);
+        if (MobSpawner.InSkyBand(feetY)) SpawnInSky(chunks, target, night);
+        else if (HellGenerator.InHell(feetY)) SpawnInHell(chunks, target, night);
         else if (MobSpawner.TargetUnderground(chunks, target.Eye)) SpawnInCave(chunks, target, night);
         else SpawnOnSurface(chunks, target, night);
     }
@@ -109,6 +109,18 @@ public sealed class CritterSpawner(WildlifeManager wildlife, MobCaps caps)
                 out var groundY, out var z))
             return;
         if (CritterSpawnRules.Pick(CritterSpawnRules.Hell, HellBiomes.At(x, groundY + 1, z), night,
+                Random.Shared.NextSingle(), _critter) is { } kind)
+            PlaceGroup(chunks, kind, x, groundY, z);
+    }
+
+    private void SpawnInSky(ChunkManager chunks, IMobTarget target, float night)
+    {
+        if (!MobSpawner.TryFindSkySpawn(chunks, SpawnOrigin.Of(target), WildlifeConfig.CritterSpawnMinRadiusBlocks,
+                WildlifeConfig.CritterSpawnMaxRadiusBlocks, WildlifeConfig.CritterSpawnTries,
+                WildlifeConfig.CritterCaveSearchHalfHeight, WildlifeConfig.CritterCaveScanDepth, out var x,
+                out var groundY, out var z))
+            return;
+        if (CritterSpawnRules.Pick(CritterSpawnRules.Sky, SkyBiomes.At(x + 0.5f, z + 0.5f), night,
                 Random.Shared.NextSingle(), _critter) is { } kind)
             PlaceGroup(chunks, kind, x, groundY, z);
     }

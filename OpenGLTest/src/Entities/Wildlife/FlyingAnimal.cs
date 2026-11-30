@@ -48,6 +48,10 @@ public abstract class FlyingAnimal : Animal
     /// <summary>The counted action that plays its landing clip.</summary>
     protected abstract int LandAction { get; }
 
+    /// <summary>Whether it ever comes down to rest. False keeps it in the air for good (a bat, which hangs instead,
+    /// a hummingbird, a drifting seed).</summary>
+    protected virtual bool Perches => true;
+
     /// <summary>Where it would rather land than on whatever ground lies below (a tree top), or null for any
     /// ground. Asked once per rest; a spot it cannot reach in time is given up.</summary>
     protected virtual Vector3? ChoosePerchSpot(ChunkManager chunks) => null;
@@ -143,7 +147,7 @@ public abstract class FlyingAnimal : Animal
             return;
         }
 
-        if (target != null || _postureTimer > 0f || Errand != null) return;
+        if (!Perches || target != null || _postureTimer > 0f || Errand != null) return;
 
         // Its air time is up: head for a high perch if it likes one, else (or once that has taken too long) any ground
         if (_perchSpot == null && _postureTimer > -WildlifeConfig.FlyerPerchSeekSeconds && !_perchSearched)
@@ -192,6 +196,10 @@ public abstract class FlyingAnimal : Animal
         SetVelocity(Velocity with { Y = Flight!.Value.VerticalSpeed });
         ApplyGait();
     }
+
+    /// <summary>Puts the clips of its state on again, for a species whose <see cref="AirClips"/> change with a state
+    /// of its own (a bat hanging).</summary>
+    protected void RefreshGait() => ApplyGait();
 
     // Asleep the sleep clip is its pair; the state's own comes back when it wakes (ApplyAwakeGait)
     private void ApplyGait(float blendSeconds = EntityAnimator.GaitBlendSeconds)

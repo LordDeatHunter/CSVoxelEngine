@@ -1,0 +1,10 @@
+{
+  "name": "Bat",
+  // The bat of the surface nights: an erratic flyer, gone by day (Bat, WildlifeConfig.Bat*). A critter: one hit
+  // point, it never notices anybody. Its model is authored twice too big
+  "attitude": "neutral",
+  "hp": 1,
+  "scale": 0.5,
+  "blood": { "color": [120, 30, 34] },
+  "model": "assets/models/entity/bat.bbmodel"
+}

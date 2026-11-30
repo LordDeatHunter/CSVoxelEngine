@@ -470,8 +470,10 @@ public static class NetFraming
     /// 124: the rats (<see cref="NetEntityKind.CaveRat"/>, <c>PlagueRat</c>) and the plague, one more status effect in
     /// the effect masks; an older client would drop the kinds and misread the mask.
     /// 125: the shy birds (<see cref="NetEntityKind.Owl"/>, <c>Seagull</c>, <c>Parrot</c>); an older client would
-    /// drop them.</summary>
-    public const int ProtocolVersion = 125;
+    /// drop them.
+    /// 126: the bats, the hummingbird and the wind seed (<see cref="NetEntityKind.Bat"/>, <c>CaveBat</c>,
+    /// <c>Hummingbird</c>, <c>WindSeed</c>); an older client would drop them.</summary>
+    public const int ProtocolVersion = 126;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

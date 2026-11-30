@@ -440,6 +440,11 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   six humanoid group names (wings and front legs are `ArmL`/`ArmR`), everything nested under `Torso`, the clips `idle`,
   `fly` (firefly, butterfly) or `walk` (beetle, frog), `hurt`, `death` and `spawn`, and the firefly's mask matching its
   skin's layout. Delete the generator once the art is hand-made.
+- [ ] **Small flyers** — `bat.bbmodel` and `cave_bat.bbmodel` (one rig; brown, and slate gray; clips `idle`, `fly`,
+  `hang` (upside down, wings wrapped), `hurt`, `death`, `spawn`), `hummingbird.bbmodel` (green, red throat, long
+  beak; `idle` and `fly` are both the wing blur) and `wind_seed.bbmodel` (a husk on a stalk under a white tuft; the
+  tuft arms are `ArmR`/`ArmL`/`LegR`/`LegL`), embedded 64x64 skins of 12-14 colors, built in Blockbench through its
+  MCP plugin from a throwaway session script. Keep the six humanoid group names under `Torso`.
 - [ ] **Shy birds** — `owl.bbmodel` (brown barred, pale face disc, amber eyes with the emissive mask
   `textures/entities_emissive/owl.png`), `seagull.bbmodel` (white, gray back, black wing tips, yellow beak) and
   `parrot.bbmodel` (red, blue and yellow wings, long tail), embedded 64x64 skins of 13-14 colors, built in Blockbench

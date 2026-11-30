@@ -723,6 +723,83 @@ public static class WildlifeConfig
     public const float DartFrogSpawnWeight = 2f;
     public const float DartFrogVenomScale = 0.6f;
 
+    // --- Bats (Bat: the bat of the surface nights, the cave bat) ---
+    // A bat never lands: it jinks about, making for a new point within BatJinkBlocks every BatJinkMin..MaxSeconds.
+    // The cave bat roosts: after BatFlightMin..MaxSeconds on the wing it looks straight up, BatRoostScanBlocks, for a
+    // ceiling whose air is darker than BatWakeBlockLight (retrying every BatRoostRetrySeconds), flies to
+    // BatRoostGapBlocks under it and, within BatRoostReach of the spot (and BatRoostSettleBlocks under it, as near as
+    // a flyer gets to a ceiling), hangs, drawing itself up at BatRoostSettleRate. Hanging, it checks the light every
+    // BatRoostCheckSeconds; light, a blow, or whoever a hit could hurt within BatWakeRangeBlocks bursts it into flight.
+    public const float BatHeight = 0.3f;
+    public const float BatHalfExtent = 0.2f;
+    public const float BatCruiseSpeed = 4.5f;
+    public const float BatVerticalSpeed = 3.5f;
+    public const float BatAcceleration = 14f;
+    public const float BatHoverMinBlocks = 1.5f;
+    public const float BatHoverMaxBlocks = 5f;
+    public const float BatMinClearanceBlocks = 0.3f;
+    public const float BatBobBlocks = 0.05f;
+    public const float BatBobHz = 1.5f;
+    public const float BatJinkMinSeconds = 0.4f;
+    public const float BatJinkMaxSeconds = 1.1f;
+    public const float BatJinkBlocks = 5f;
+    public const float BatFlightMinSeconds = 6f;
+    public const float BatFlightMaxSeconds = 14f;
+    public const int BatRoostScanBlocks = 10;
+    public const float BatRoostGapBlocks = 0.06f;
+    public const float BatRoostReach = 0.35f;
+    public const float BatRoostSettleBlocks = 0.8f;
+    public const float BatRoostSettleRate = 6f;
+    public const float BatRoostRetrySeconds = 2f;
+    public const float BatRoostCheckSeconds = 0.5f;
+    public const int BatWakeBlockLight = 6;
+    public const float BatWakeRangeBlocks = 5f;
+    public const float BatSpawnWeight = 2f;
+    public const float CaveBatSpawnWeight = 3f;
+    public const int BatGroupMin = 1;
+    public const int BatGroupMax = 3;
+    public const int CaveBatGroupMin = 3;
+    public const int CaveBatGroupMax = 6;
+
+    // --- Hummingbird (Hummingbird, NectarVisit) ---
+    // It holds a point for NectarDwellMin..MaxSeconds, then darts to the next: NectarHoverLiftBlocks over the base
+    // of a flower in bloom (a block with `nectar`) within NectarRangeBlocks (NectarRangeUpBlocks up or down), or,
+    // with none about, a point within NectarIdleDartBlocks.
+    public const float HummingbirdHeight = 0.12f;
+    public const float HummingbirdHalfExtent = 0.1f;
+    public const float HummingbirdCruiseSpeed = 6f;
+    public const float HummingbirdVerticalSpeed = 4f;
+    public const float HummingbirdAcceleration = 30f;
+    public const float HummingbirdHoverMinBlocks = 0.8f;
+    public const float HummingbirdHoverMaxBlocks = 2.5f;
+    public const float HummingbirdMinClearanceBlocks = 0.3f;
+    public const float HummingbirdBobBlocks = 0.04f;
+    public const float HummingbirdBobHz = 2f;
+    public const float HummingbirdSpawnWeight = 3f;
+    public const int HummingbirdGroupMin = 1;
+    public const int HummingbirdGroupMax = 2;
+    public const float NectarDwellMinSeconds = 1.5f;
+    public const float NectarDwellMaxSeconds = 4f;
+    public const int NectarRangeBlocks = 8;
+    public const int NectarRangeUpBlocks = 4;
+    public const float NectarHoverLiftBlocks = 1.1f;
+    public const float NectarIdleDartBlocks = 4f;
+
+    // --- Wind seed (WindSeed: the sky meadows' drifting seed) ---
+    public const float WindSeedHeight = 0.25f;
+    public const float WindSeedHalfExtent = 0.1f;
+    public const float WindSeedCruiseSpeed = 0.8f;
+    public const float WindSeedVerticalSpeed = 0.4f;
+    public const float WindSeedAcceleration = 1f;
+    public const float WindSeedHoverMinBlocks = 1.5f;
+    public const float WindSeedHoverMaxBlocks = 6f;
+    public const float WindSeedMinClearanceBlocks = 0.5f;
+    public const float WindSeedBobBlocks = 0.4f;
+    public const float WindSeedBobHz = 0.25f;
+    public const float WindSeedSpawnWeight = 4f;
+    public const int WindSeedGroupMin = 3;
+    public const int WindSeedGroupMax = 7;
+
     // --- Shy birds (Bird: the owl, the seagull, the parrot) ---
     // Each flies about and perches like any FlyingAnimal (in a tree when its tuning says so). Whoever a hit could hurt
     // within its flee range puts it to flight: it heads BirdFleeLeadBlocks straight away from them at

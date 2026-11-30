@@ -1,0 +1,10 @@
+{
+  "name": "Wind Seed",
+  // The tufted seed that rides the air over the sky's meadows (WindSeed, WildlifeConfig.WindSeed*). It lives by the
+  // critters' rules: one hit point, harmless. Its model is authored four times too big
+  "attitude": "neutral",
+  "hp": 1,
+  "scale": 0.25,
+  "blood": "none",
+  "model": "assets/models/entity/wind_seed.bbmodel"
+}

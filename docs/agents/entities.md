@@ -664,6 +664,21 @@ one rule now (`IItemThief`, `PrizeErrand`): the manager's `SendThieves`/`TakeLoo
 tuning has a thief range (the seagull) alike; a hurt thief drops its errand. The owl keeps no hours (it is about by
 day too) and its head does not follow the player. `BirdTests`; `visual-examples/birds.json`.
 
+**Small flyers** (critters that never land: `FlyingAnimal.Perches` false; Blockbench models, `USER_TODO.md`).
+The **bats** (`Bat`, two species): the **bat** of the surface nights (every biome but the frozen and charred ones)
+and the **cave bat** (any cave biome, clusters of `CaveBatGroupMin..Max`). Both jink (a new point within
+`BatJinkBlocks` every `BatJinkMin..MaxSeconds`). The cave bat **roosts**: its flight over, `Bat.FindRoost` looks
+straight up for a ceiling whose air is dark (`Bat.IsDark`, block light under `BatWakeBlockLight`), it flies under it
+(aiming exactly, `chasing`, so no hover band holds it down) and hangs in its `hang` clip, drawing itself up to the
+ceiling by position (a flyer keeps clear of one). Whoever a hit could hurt within `BatWakeRangeBlocks` (a hanging
+bat is the only one that heeds anybody), a light or a blow bursts it into flight (`Wake`). Hanging is bit 2 of its
+posture, so a mirror hangs with it. The surface bat does not come out of cave mouths: it just spawns by night. The
+**hummingbird** (`Hummingbird`, jungle days) flies the round of a `NectarVisit`: it holds a point for
+`NectarDwell*`, then darts over the next flower in bloom, a block whose file says `nectar` (`BlockType.Nectar`:
+flower, desert flower, cactus flower, ember bloom), never the one it just left when there is another, or with none
+about to some point near it. The **wind seed** (`WindSeed`, the sky's Meadow islands, groups) only drifts.
+`SmallFlyerTests`; `visual-examples/small-flyers.json`.
+
 ### Critters
 
 The small life of the wild (`FlyingCritter`, `Critter`; `Firefly`, `Butterfly`, `Beetle`, `Frog`, `Moth`; tuning `WildlifeConfig`
@@ -690,8 +705,9 @@ animal since they are too small to see from far (`CritterSpawnMin..MaxRadiusBloc
 target stands in: on the **surface** a dry column whose species the animals' own rule table rolls
 (`WildlifeSpawnRules.Pick` among the critters); **underground** any cave floor, lit or dark
 (`MobSpawner.TryFindCaveSpawn` with a search that refuses no light), the species by cave biome
-(`CritterSpawnRules.Cave`); in **hell** a hell floor, the species by hell biome (`CritterSpawnRules.Hell`); none among
-the sky islands yet. A realm rule is a `RealmCritterRule<TBiome>` (kind, weight, biomes), and the hours hold there
+(`CritterSpawnRules.Cave`); in **hell** a hell floor, the species by hell biome (`CritterSpawnRules.Hell`); in the
+**sky band** an island top (`MobSpawner.TryFindSkySpawn`), the species by sky biome (`CritterSpawnRules.Sky`: the
+wind seed over the meadows). A realm rule is a `RealmCritterRule<TBiome>` (kind, weight, biomes), and the hours hold there
 too. The group stands on floors found by `MobSpawner.TryScanFloor` around the first, and a flyer appears
 `CritterAirLiftMin..MaxBlocks` over its floor, low enough for a cave. By night `LampTurnChance` of the surface turns
 are **lamp turns** first: a column `LampSpawnMin..MaxRadiusBlocks` from the target whose air holds block light of

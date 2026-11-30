@@ -57,6 +57,10 @@ public enum WildlifeKind : byte
     Owl = 46,
     Seagull = 47,
     Parrot = 48,
+    Bat = 49,
+    CaveBat = 50,
+    Hummingbird = 51,
+    WindSeed = 52,
 }
 
 /// <summary>
@@ -139,7 +143,23 @@ public static class WildlifeSpecies
         BirdKin(Bird.OwlName, WildlifeKind.Owl),
         BirdKin(Bird.SeagullName, WildlifeKind.Seagull),
         BirdKin(Bird.ParrotName, WildlifeKind.Parrot, WildlifeConfig.ParrotGroupMin, WildlifeConfig.ParrotGroupMax),
+        BatKin(Bat.BatName, WildlifeKind.Bat, CritterHours.Night, WildlifeConfig.BatGroupMin, WildlifeConfig.BatGroupMax),
+        BatKin(Bat.CaveBatName, WildlifeKind.CaveBat, CritterHours.Any, WildlifeConfig.CaveBatGroupMin,
+            WildlifeConfig.CaveBatGroupMax),
+        new(Hummingbird.EntityName, (t, p, s) => new Hummingbird(t, p, s), Hummingbird.ValidateContent,
+            WildlifeConfig.HummingbirdHeight, WildlifeConfig.HummingbirdHalfExtent, Flies: true, Critter: true,
+            Hours: CritterHours.Day, GroupMin: WildlifeConfig.HummingbirdGroupMin,
+            GroupMax: WildlifeConfig.HummingbirdGroupMax),
+        new(WindSeed.EntityName, (t, p, s) => new WindSeed(t, p, s), WindSeed.ValidateContent,
+            WildlifeConfig.WindSeedHeight, WildlifeConfig.WindSeedHalfExtent, Flies: true, Critter: true,
+            GroupMin: WildlifeConfig.WindSeedGroupMin, GroupMax: WildlifeConfig.WindSeedGroupMax),
     ];
+
+    private static WildlifeSpeciesInfo BatKin(string name, WildlifeKind kind, CritterHours hours, int groupMin,
+        int groupMax) =>
+        new(name, (t, p, s) => new Bat(t, p, kind, s), Bat.ValidateContent, WildlifeConfig.BatHeight,
+            WildlifeConfig.BatHalfExtent, Flies: true, Critter: true, Hours: hours, GroupMin: groupMin,
+            GroupMax: groupMax);
 
     private static WildlifeSpeciesInfo BirdKin(string name, WildlifeKind kind, int groupMin = 1, int groupMax = 1) =>
         new(name, (t, p, s) => new Bird(t, p, kind, s), Bird.ValidateContent, Bird.TuningOf(kind).Height,

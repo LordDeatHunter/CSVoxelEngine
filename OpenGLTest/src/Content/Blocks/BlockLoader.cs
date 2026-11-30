@@ -180,6 +180,7 @@ internal static class BlockLoader
             SoftLanding = bodySurface.SoftLanding,
             Sink = bodySurface.Sink,
             BlocksSight = definition.BlocksSight ?? true,
+            Nectar = definition.Nectar ?? false,
             Targetable = BlockFieldRules.ParseTargetable(definition, solid, path),
             ContactDamage = ground.ContactDamage,
             CullSelf = definition.CullSelf ?? false,

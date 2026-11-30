@@ -75,6 +75,10 @@ public enum NetEntityKind : byte
     Owl = 64,
     Seagull = 65,
     Parrot = 66,
+    Bat = 67,
+    CaveBat = 68,
+    Hummingbird = 69,
+    WindSeed = 70,
 
     // The crawlers sit clear of the animals' run, which grows with every new species
     Spider = 64,

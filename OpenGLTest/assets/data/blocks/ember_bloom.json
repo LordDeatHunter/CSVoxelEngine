@@ -17,5 +17,7 @@
   "blocksSight": false,
   "replaceableByPlacement": true,
   "loot": "none",
-  "hitbox": { "min": [0.25, 0, 0.25], "max": [0.75, 0.7, 0.75] }
+  "hitbox": { "min": [0.25, 0, 0.25], "max": [0.75, 0.7, 0.75] },
+  // A flower in bloom: nectar feeders (the hummingbird) hover at it
+  "nectar": true
 }

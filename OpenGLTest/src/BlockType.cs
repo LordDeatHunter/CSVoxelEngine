@@ -306,6 +306,9 @@ public sealed record BlockType
     /// does. Read through <see cref="BlocksSightAt"/> by the sight-only ray walk.</summary>
     public bool BlocksSight { get; init; } = true;
 
+    /// <summary>Whether the block is a flower in bloom that nectar feeders visit (its file's <c>nectar</c>).</summary>
+    public bool Nectar { get; init; }
+
     /// <summary>Whether the crosshair can aim at the block (false: every ray walks through it, a temporary web). Read
     /// through <see cref="TargetableAt"/>.</summary>
     public bool Targetable { get; init; } = true;
