@@ -41,8 +41,6 @@ public static class UiTheme
     }
 
     // Translucent fills
-    public static readonly Rgba PanelBackground = Rgba.Gray(0.03f, 0.72f);
-    public static readonly Rgba CardBackground = Rgba.Gray(0.07f, 0.85f);
     public static readonly Rgba ChipBackground = Rgba.Gray(0.12f, 0.9f);
     public static readonly Rgba SlotBackground = Rgba.Gray(0.08f, 0.55f);
     public static readonly Rgba SelectedBackground = Rgba.Gray(0.18f, 0.65f);

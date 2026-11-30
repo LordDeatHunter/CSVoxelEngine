@@ -73,7 +73,7 @@ internal sealed class MapRenderer : IDisposable
         }
         else
         {
-            _ui.DrawRect(box.Center, box.Size, FrameColor);
+            _ui.Bevel.Raised(box, Bevels.Panel with { Chamfer = 1 });
             ScissorTo(inner);
         }
         try

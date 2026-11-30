@@ -21,7 +21,7 @@ internal sealed class ChatRenderer
     private const float LinkUnderlineHeight = 2f;
 
     // The completion popup and the usage hint cover the log lines behind them, so they are near opaque
-    private static readonly Rgba PopupBackground = Rgba.Gray(0.06f, 0.96f);
+    private static readonly Rgba LogBackground = Rgba.Gray(0f, 0.35f);
 
     private readonly UIRenderer _ui;
     private readonly ChatLogLayout _log = new();
@@ -42,6 +42,9 @@ internal sealed class ChatRenderer
     /// </summary>
     internal void DrawChat(ChatView view, float time)
     {
+        // The log, the input, its ghost and its popups all in the body font: the input field draws in it, so the ghost
+        // and the popup placement must measure in it too, and the log fits more per line
+        using var _ = _ui.UseFont(UiFont.Body);
         var screen = _ui.ScreenSize;
         _log.Build(view, screen, _measure);
         var lines = _log.Lines;
@@ -52,7 +55,7 @@ internal sealed class ChatRenderer
             var blockCenter = new Vector2(ChatLayout.Left + ChatLayout.MaxWidth * 0.5f,
                 bottom - visible * ChatLayout.LineHeight * 0.5f);
             _ui.DrawRect(blockCenter, new Vector2(ChatLayout.MaxWidth + 16f, visible * ChatLayout.LineHeight + 8f),
-                Rgba.Gray(0f, 0.35f));
+                LogBackground);
 
             // Lines[0] is the newest line and sits at the bottom; a fading line's alpha rides its color
             for (var i = 0; i < visible; i++)
@@ -123,8 +126,8 @@ internal sealed class ChatRenderer
     private void DrawPopupBox(float left, float bottom, float textWidth, int rows, Vector2 screen)
     {
         var size = new Vector2(textWidth + ChatLayout.SuggestionPad * 2f, rows * ChatLayout.LineHeight + ChatLayout.SuggestionPad * 2f);
-        _ui.DrawRect(new Vector2(MathF.Min(left + size.X * 0.5f, screen.X - size.X * 0.5f), bottom - size.Y * 0.5f), size,
-            PopupBackground);
+        _ui.Bevel.Draw(new UiRect(new Vector2(MathF.Min(left + size.X * 0.5f, screen.X - size.X * 0.5f), bottom - size.Y * 0.5f),
+            size), Bevels.PanelOpaque with { Chamfer = 1 });
     }
 
     private void DrawLine(in ChatLogLine line, ChatKind kind)
@@ -151,6 +154,8 @@ internal sealed class ChatRenderer
     /// hit.</summary>
     internal string? LinkCommandAt(Vector2 windowPosition, ChatView view)
     {
+        // Built in the face the log draws in, so the link's span is where it was drawn
+        using var _ = _ui.UseFont(UiFont.Body);
         _log.Build(view, _ui.ScreenSize, _measure);
         return _log.LinkAt(view, _ui.ToCanvas(windowPosition))?.Command;
     }

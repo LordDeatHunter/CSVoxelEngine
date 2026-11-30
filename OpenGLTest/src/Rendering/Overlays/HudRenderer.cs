@@ -60,7 +60,6 @@ internal sealed class HudRenderer : IDisposable
     // Hotbar metrics, in pixels
     // Aliases of the shared hotbar geometry (HotbarLayout), so the HUD draws read short names.
     private const float SlotSize = HotbarLayout.SlotSize;
-    private const float SlotGap = HotbarLayout.SlotGap;
     private const float BottomMargin = HotbarLayout.BottomMargin;
     // The toast row sits this far above the item-name row, so the two never overlap
     private const float ToastRowGap = 26f;
@@ -422,20 +421,22 @@ internal sealed class HudRenderer : IDisposable
     internal void DrawPlayerList(IReadOnlyList<string> names)
     {
         if (_ui.Font == null || names.Count == 0) return;
+        using var _ = _ui.UseFont(UiFont.Body);
 
-        var lineHeight = TextSize.Body + 6f;
+        var lineHeight = TextSize.Body + 10f;
         var width = PlayerListWidth;
         foreach (var name in names)
-            width = MathF.Max(width, _ui.Font.MeasureSize(name, _ui.CountScale).X + 32f);
-        var height = lineHeight * (names.Count + 1) + 16f;
+            width = MathF.Max(width, _ui.TextWidth(name, _ui.CountScale) + 40f);
+        var height = lineHeight * (names.Count + 1) + 24f;
         var center = new Vector2(_ui.ScreenSize.X * 0.5f, _ui.ScreenSize.Y * 0.28f);
-        _ui.DrawRect(center, new Vector2(width, height), PanelBackground);
+        _ui.Bevel.Panel(new UiRect(center, new Vector2(width, height)));
 
-        var top = center.Y - height * 0.5f + 8f;
-        _ui.DrawTextCentered($"Players ({names.Count})", center.X, top, _ui.CountScale, AccentGold);
+        var top = center.Y - height * 0.5f + 14f;
+        using (_ui.UseFont(UiFont.Display))
+            _ui.DrawTextCentered($"Players ({names.Count})", center.X, top, _ui.CountScale, AccentGold);
         for (var i = 0; i < names.Count; i++)
         {
-            _ui.DrawText(names[i], new Vector2(center.X - width * 0.5f + 16f, top + lineHeight * (i + 1)),
+            _ui.DrawText(names[i], new Vector2(center.X - width * 0.5f + 20f, top + lineHeight * (i + 1)),
                 _ui.CountScale, Rgba.White);
         }
     }
@@ -450,6 +451,8 @@ internal sealed class HudRenderer : IDisposable
         Rarity rarity, float time, float? barFraction = null)
     {
         if (_ui.Font == null || lines.Count == 0) return;
+        // Every line in the body font, measured in the same face the box is sized by
+        using var _ = _ui.UseFont(UiFont.Body);
 
         // Each source line wraps to the tooltip's width and keeps its own color on every wrapped row; the layout then clamps the
         // row count and places the box beside the anchor (canvas units) inside the canvas
@@ -466,13 +469,11 @@ internal sealed class HudRenderer : IDisposable
 
         var lineHeight = TextSize.Body + 6f;
         var layout = TooltipLayout.Compute(wrapped, anchor, _ui.ScreenSize, TooltipMaxTextWidth, TooltipMaxLines, lineHeight, Measure, barFraction.HasValue ? lineHeight : 0f);
-        _ui.DrawRect(layout.Box.Center, layout.Box.Size, PanelBackground);
-        // The chrome's border band stands in for the plain border
+        _ui.Bevel.Draw(layout.Box, Bevels.PanelOpaque with { Chamfer = 1 });
+        // The rarity chrome glows over the bevel's own rim
         var style = RarityStyle.Of(rarity);
         if (style.HasChrome)
             _ui.Chrome.DrawTooltip(layout.Box.Center, layout.Box.Size, style, time);
-        else
-            _ui.DrawBorder(layout.Box.Center, layout.Box.Size, Border.Standard, SlotBorderColor);
 
         var pad = UiTheme.Space.Md;
         if (barFraction is { } fuel)
@@ -502,14 +503,16 @@ internal sealed class HudRenderer : IDisposable
 
         var heartsTop = HotbarLayout.Top(_ui.ScreenSize) - HeartGap - HeartDrawHeight;
         var top = heartsTop - HotbarNameGap - TextSize.Body - ToastRowGap;
-        _ui.TextFade = a;
-        var size = _ui.Font.MeasureSize(text, _ui.CountScale);
-        // A small panel behind the line, so it reads over any scene
-        var panel = new Vector2(size.X + UiTheme.Space.Lg * 2f, TextSize.Body + UiTheme.Space.Md);
+        // A small bevel card behind the line, so it reads over any scene; the whole card fades through the overlay alpha
+        using var _ = _ui.UseFont(UiFont.Body);
+        _ui.SetOverlay(Vector2.Zero, a);
+        var line = _ui.FitLine(text, _ui.CountScale, _ui.ScreenSize.X - 4f * UiTheme.Space.Lg);
+        var width = _ui.TextWidth(line.Text, line.Scale);
         var center = new Vector2(_ui.ScreenSize.X * 0.5f, top + TextSize.Body * 0.5f);
-        _ui.DrawRect(center, panel, new Rgba(PanelBackground.R, PanelBackground.G, PanelBackground.B, (byte)(PanelBackground.A * a)));
-        _ui.DrawText(text, new Vector2((_ui.ScreenSize.X - size.X) * 0.5f, top), _ui.CountScale, Rgba.White);
-        _ui.TextFade = 1f;
+        _ui.Bevel.Draw(new UiRect(center, new Vector2(width + UiTheme.Space.Lg * 2f, TextSize.Body + UiTheme.Space.Md * 1.5f)),
+            Bevels.Panel with { Chamfer = 1 });
+        _ui.DrawTextMiddle(line.Text, center, line.Scale, Rgba.White);
+        _ui.ClearOverlay();
     }
 
     /// <summary>
@@ -530,18 +533,18 @@ internal sealed class HudRenderer : IDisposable
             if (a <= 0.004f) continue;
 
             var text = $"{Inventory.DisplayName(row.Id)} +{row.Gained} ({row.Total})";
-            var size = _ui.Font.MeasureSize(text, _ui.CountScale);
-            var width = iconSize + UiTheme.Space.Sm + size.X + UiTheme.Space.Lg * 2f;
+            using var _ = _ui.UseFont(UiFont.Body);
+            var textWidth = _ui.TextWidth(text, _ui.CountScale);
+            var width = iconSize + UiTheme.Space.Sm + textWidth + UiTheme.Space.Lg * 2f;
             var center = new Vector2(right - width * 0.5f,
                 bottom - rowHeight * 0.5f - (feed.Count - 1 - i) * (rowHeight + UiTheme.Space.Sm));
-            _ui.TextFade = a;
-            _ui.DrawRect(center, new Vector2(width, rowHeight),
-                new Rgba(PanelBackground.R, PanelBackground.G, PanelBackground.B, (byte)(PanelBackground.A * a)));
+            // Each row fades as a whole through the overlay alpha
+            _ui.SetOverlay(Vector2.Zero, a);
+            _ui.Bevel.Draw(new UiRect(center, new Vector2(width, rowHeight)), Bevels.Panel with { Chamfer = 1 });
             var left = center.X - width * 0.5f + UiTheme.Space.Lg;
             _ui.DrawIdIcon(new Vector2(left + iconSize * 0.5f, center.Y), iconSize, row.Id, headingDegrees, timeSeconds);
-            _ui.DrawText(text, new Vector2(left + iconSize + UiTheme.Space.Sm, center.Y - size.Y * 0.5f),
-                _ui.CountScale, Rgba.White);
-            _ui.TextFade = 1f;
+            _ui.DrawTextCenteredY(text, left + iconSize + UiTheme.Space.Sm, center.Y, _ui.CountScale, Rgba.White);
+            _ui.ClearOverlay();
         }
     }
 
@@ -634,10 +637,7 @@ internal sealed class HudRenderer : IDisposable
             var center = HotbarLayout.SlotCenter(i, screen);
             var selected = i == inventory.SelectedIndex;
 
-            _ui.DrawRect(center, slotSize, selected ? SelectedBackground : SlotBackground);
-            _ui.DrawBorder(center, slotSize,
-                selected ? Border.Selected : Border.Standard,
-                selected ? SelectedBorderColor : SlotBorderColor);
+            _ui.Bevel.Draw(new UiRect(center, slotSize), selected ? SelectedSlot : HotbarSlot);
             // A broken tool's slot flashes: a bright panel fading out (HotbarPickupPop.FlashAt)
             var flash = i < Inventory.SlotCount ? pops?.FlashAt(i) ?? 0f : 0f;
             if (flash > 0f)
@@ -713,6 +713,17 @@ internal sealed class HudRenderer : IDisposable
             }
         }
     }
+
+    // A hotbar slot: sunken and see-through; the selected one lighter, rimmed in gold
+    private static readonly BevelStyle HotbarSlot = Bevels.Inset with
+    {
+        FillTop = new Rgba(14, 13, 18, 150), FillBottom = new Rgba(24, 22, 28, 150),
+    };
+    private static readonly BevelStyle SelectedSlot = Bevels.Inset with
+    {
+        FillTop = new Rgba(70, 62, 50, 190), FillBottom = new Rgba(48, 42, 36, 190), Outline = AccentGold,
+        Light = new Rgba(30, 24, 18), Dark = new Rgba(246, 208, 118),
+    };
 
     // The two-handed mark, the dimming over a disabled offhand slot and the faded held item drawn over it
     private const string TwoHandedMark = "2H";

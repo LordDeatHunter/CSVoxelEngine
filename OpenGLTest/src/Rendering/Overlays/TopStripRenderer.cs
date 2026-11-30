@@ -6,6 +6,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Data;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
+using VoxelEngine.UI.Widgets;
 using static VoxelEngine.Rendering.Overlays.UIRenderer;
 using static VoxelEngine.UI.UiTheme;
 
@@ -94,6 +95,8 @@ internal sealed class TopStripRenderer
 
         var textTop = cubeCenter.Y + LookLabelNameGap;
         textTop = DrawWrappedCentered(label.Text, center.X, textTop, label.Mineable ? Rgba.White : DangerRed) + 2f;
+        // The name stays the display font; what it holds and its details read in the body font
+        using var _ = _ui.UseFont(UiFont.Body);
         var detailTop = textTop;
         if (label.DetailIcon != 0 && !string.IsNullOrEmpty(label.Detail))
             detailTop = DrawIconLine(label.DetailIcon, label.Detail, center.X, detailTop, time);
@@ -217,10 +220,16 @@ internal sealed class TopStripRenderer
     internal void DrawClock(int day, string timeOfDay)
     {
         var cx = _ui.ScreenSize.X * 0.5f;
-        _ui.DrawRect(new Vector2(cx, CompassTop + CompassHeight * 0.5f),
-            new Vector2(CompassWidth, CompassHeight), PanelBackground);
+        DrawStripPanel(cx);
         _ui.DrawTextCentered($"Day {day}   {timeOfDay}", cx, CompassTop + CompassReadoutTop,
             _ui.CountScale, Rgba.White);
+    }
+
+    // The top-center strip's bevel card, shared by the compass and the clock
+    private void DrawStripPanel(float centerX)
+    {
+        _ui.Bevel.Draw(new UiRect(new Vector2(centerX, CompassTop + CompassHeight * 0.5f),
+            new Vector2(CompassWidth, CompassHeight)), Bevels.Panel with { Chamfer = 1 });
     }
 
     /// <summary>
@@ -239,8 +248,7 @@ internal sealed class TopStripRenderer
         var cx = _ui.ScreenSize.X * 0.5f;
         var halfInner = CompassWidth * 0.5f - CompassSidePad;
 
-        _ui.DrawRect(new Vector2(cx, CompassTop + CompassHeight * 0.5f),
-            new Vector2(CompassWidth, CompassHeight), PanelBackground);
+        DrawStripPanel(cx);
 
         var readout = _ui.TextCache.CompassReadout(heading);
         _ui.DrawTextCentered(readout, cx, CompassTop + CompassReadoutTop, _ui.CountScale, Rgba.White);

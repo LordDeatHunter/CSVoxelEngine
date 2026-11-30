@@ -552,7 +552,7 @@ wash fading in from the row's left or the tooltip's top; a slanted white sheen t
 `SheenPeriodSeconds` (`MathUtils.Sweep`, staggered `SheenRowStaggerSeconds` per row so it cascades down a list)
 and rests between sweeps; and twinkling four-point sparkles in a hashed share of the cells, the hash rescaled so
 the stars twinkle out of step. `RarityStyle.Of` maps a rarity to `Rarities.Color` and the layer strengths of
-`RarityStyleConfig`: Common has none (no chrome draw, white name, the plain border), Uncommon the border and
+`RarityStyleConfig`: Common has none (no chrome draw, white name, the bevel's own rim), Uncommon the border and
 wash, Rare adds the glow and the sheen, Epic the pulse, Legendary the sparkles. The time curves (the sweep, the
 pulse, the twinkle phase) run on the CPU on the world's lighting clock; the shader does only the spatial work.
 `RarityChrome` is the GL-free twin (`For` packs the uniforms, `Shade` is the fragment): the formula, not the bits,
