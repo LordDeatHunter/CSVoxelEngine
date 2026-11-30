@@ -24,6 +24,7 @@ The one guide for every file in this folder. Agents: the `plan-docs` skill
 | [INVENTORY_UI.md](INVENTORY_UI.md) | Visual and UX cleanup of the list-based inventory UIs (designed; U-1 kit and tooling done) |
 | [QUICK_WINS.md](QUICK_WINS.md) | One-sitting features |
 | [VISUAL.md](VISUAL.md) | Particles, animations and other visual polish |
+| [MACHINES.md](MACHINES.md) | Power and machines: the residue of the machine batch and the parked machines (grindstone, pump, belts, drill...) |
 | [CRITTERS.md](CRITTERS.md) | Critters and passive wildlife: the residue of the first batch, the behaviors still to build and the parked species ideas |
 | [COMBAT.md](COMBAT.md) | The combat rework: stamina, blocking, two-handed items, heavy attacks, champions, mob guards, boss reworks |
 
