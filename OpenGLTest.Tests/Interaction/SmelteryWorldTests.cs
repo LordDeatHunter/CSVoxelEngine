@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Interaction;
+using VoxelEngine.Simulation.Logistics;
 using VoxelEngine.UI.InventoryPanel;
 using Xunit;
 
@@ -177,5 +178,40 @@ public sealed class SmelteryWorldTests : IDisposable
         _world.World.Casting.Update(0.5f, _world.Manager, _world.World.DropSpawner, inventory, 0, eye, World.InteractionReach,
             _world.World.Kilns);
         Assert.Equal(kept, cast.FilledMl);
+    }
+
+    [Fact]
+    public void AFluidPipePullingFromItPoursItsMetalIntoAMoldAtTheOtherEndWithNoStream()
+    {
+        var anchor = BuildSmeltery();
+        var state = _world!.World.Kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z)!;
+        var copper = ContentRegistry.MoltenMaterialByName("copper")!.Id;
+        var recipe = ContentRegistry.CastRecipesList.First(r => r.MaterialId == copper && r.AmountMl > 100);
+        state.Contents = new CrucibleComponent(copper, recipe.AmountMl * 2, 0);
+
+        // A fluid pipe against the east wall at the floor, a mold east of the pipe
+        var pipe = anchor + new Vector3(Smeltery.MultiblockSize, 0, 1);
+        var mold = pipe + Vector3.UnitX;
+        _world.Set((int)pipe.X, (int)pipe.Y, (int)pipe.Z, ContentRegistry.RequireBlock("fluid_pipe").Id);
+        _world.Set((int)mold.X, (int)mold.Y, (int)mold.Z, recipe.MoldId);
+        var pipes = _world.World.FluidPipes;
+        void Transfer() => pipes.Update(PipeConfig.FluidTransferSeconds, _world.Manager, _world.World.Smithing.Vats,
+            _ => false, (_, _) => false);
+        var key = ((int)pipe.X, (int)pipe.Y, (int)pipe.Z);
+
+        // Both ends deliver by default: nothing pours
+        Transfer();
+        Assert.Null(_world.World.Casting.StateAt((int)mold.X, (int)mold.Y, (int)mold.Z));
+
+        // The smeltery's side pulls: the mold starts pouring the smeltery's metal, drawn without a faucet's stream
+        const int west = 2;
+        pipes.Ports.Set(key, west, SideRole.Input);
+        Transfer();
+        var cast = _world.World.Casting.StateAt((int)mold.X, (int)mold.Y, (int)mold.Z);
+        Assert.True(cast is { Pouring: true, FromFaucet: false });
+        _world.World.Casting.Update(0.5f, _world.Manager, _world.World.DropSpawner, _world.Player.Inventory, 0, pipe,
+            World.InteractionReach, _world.World.Kilns);
+        Assert.True(cast!.FilledMl > 0);
+        Assert.Equal(recipe.AmountMl * 2 - cast.FilledMl, state.Contents.MoltenOf(copper));
     }
 }

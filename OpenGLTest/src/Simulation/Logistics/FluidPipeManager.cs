@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.Leatherwork;
@@ -17,10 +19,14 @@ namespace VoxelEngine.Simulation.Logistics;
 /// source scoops it, and a delivering end takes it, an outlet pouring it into the cell under it (air, or the same fluid
 /// flowing) and a dry vat whose water item pours that fluid filling with it. A side's role (<see cref="Ports"/>, a pipe's
 /// default delivers) is set with the wrench like an item pipe's. The scoop and the pour are the bucket's own edit paths
-/// (they run the fluid, leaf-decay, save and network hooks), so every client sees the cells change. Authoritative side
-/// only; main thread only.
+/// (they run the fluid, leaf-decay, save and network hooks), so every client sees the cells change. Molten metal rides
+/// the same pipes: a pulling end in a smeltery (a kiln that is its own vessel) holding molten metal starts a pour of the
+/// metal its faucets would pour into every delivering end's cast mold or basin that casts it, at a faucet's pace
+/// (<see cref="CastingManager.TryStartFaucetPour"/>, drawn with no stream); the metal never becomes a cell. Built without
+/// <paramref name="kilns"/> and <paramref name="casting"/> (a test's), it pours no metal. Authoritative side only; main
+/// thread only.
 /// </summary>
-public sealed class FluidPipeManager
+public sealed class FluidPipeManager(KilnManager? kilns = null, CastingManager? casting = null)
 {
     private float _clock;
     private int _turn;
@@ -52,12 +58,14 @@ public sealed class FluidPipeManager
         }
     }
 
-    // The first pulling end in a source whose fluid some delivering end takes gives that one source
+    // Molten metal first, then the first pulling end in a source whose fluid some delivering end takes gives that one
+    // source
     private void Transfer(List<PipeEnd> ends, ChunkManager chunks, TanningVatManager vats, Func<Vector3, bool> scoop,
         Func<Vector3, ushort, bool> pour)
     {
         var takers = ends.Where(e => Ports.Pushes(e.Pipe, e.Face)).ToList();
         if (takers.Count == 0) return;
+        PourMolten(ends, takers, chunks);
         foreach (var giver in ends.Where(e => Ports.Pulls(e.Pipe, e.Face)))
         {
             var (gx, gy, gz) = giver.Target;
@@ -71,6 +79,30 @@ public sealed class FluidPipeManager
                 if (!scoop(new Vector3(gx, gy, gz))) return;
                 Give(taker.Target, fluid, chunks, vats, pour);
                 return;
+            }
+        }
+    }
+
+    // Every pulling end in a smeltery with molten metal pours the metal its faucets would into each idle mold at a
+    // delivering end that casts it
+    private void PourMolten(List<PipeEnd> ends, List<PipeEnd> takers, ChunkManager chunks)
+    {
+        if (kilns == null || casting == null) return;
+        foreach (var giver in ends.Where(e => Ports.Pulls(e.Pipe, e.Face)))
+        {
+            var (gx, gy, gz) = giver.Target;
+            if (!Multiblock.TryResolveAnchor(chunks, gx, gy, gz, out var anchor, out _, out var type)
+                || type?.Kiln is not { IsVessel: true }
+                || kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z) is not { } state)
+                continue;
+            var material = KilnManager.PourMaterial(state);
+            if (material == 0) continue;
+            foreach (var taker in takers)
+            {
+                var (mx, my, mz) = taker.Target;
+                var mold = chunks.GetBlockGlobal(mx, my, mz);
+                if (!ContentRegistry.IsCastMold(mold) || casting.StateAt(mx, my, mz) is { Pouring: true }) continue;
+                casting.TryStartFaucetPour(new Vector3(mx, my, mz), mold, anchor, material, stream: false);
             }
         }
     }

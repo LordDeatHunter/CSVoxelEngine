@@ -619,7 +619,14 @@ item, so the vat rides the station snapshot as before). The scoop and the pour a
 (`IItemUseWorld.ScoopFluidCell`/`PourFluidCell`, which run the fluid, leaf-decay and edit hooks), so every client sees the
 cells change. `fluid_pipe` (eight from three crushed iron and a fireclay ball) and `fluid_outlet` (a fluid pipe and two
 crushed iron) are made at the workbench. `FluidPipeTests`, the fluid wrench case in `GameServerTests`;
-`visual-examples/fluid-pipes.json` (`VOXEL_TIME=147`).
+`visual-examples/fluid-pipes.json` (`VOXEL_TIME=147`). **Molten metal** rides the same (metal) pipes, though it never
+becomes a cell: a fluid pipe also reaches into a smeltery (a kiln that is its own vessel, any of its cells) and a cast
+mold or basin (`PipeShape.IsPort`), and each transfer a pulling end in a smeltery holding molten metal starts a pour of
+the metal its faucets would pour (`KilnManager.PourMaterial`) into every delivering end's idle mold that casts it
+(`FluidPipeManager.PourMolten` -> `CastingManager.TryStartFaucetPour` with `stream: false`: the faucet's drain at its
+pace, drawn with no stream, the mold's pool rising as it fills), which rides the cast's own snapshot
+(`SmelteryWorldTests.AFluidPipePullingFromItPoursItsMetalIntoAMoldAtTheOtherEndWithNoStream`;
+`visual-examples/smeltery.json`'s `pipe_pour`). A crucible kiln has no drain, so only the smeltery pours down a pipe.
 
 **Work stations** (`Simulation/WorkStations/WorkStationManager`, namespace `VoxelEngine.Simulation.WorkStations`) are
 one mechanic behind the anvil, the fleshing beam and the leather table: any plain model block with a `workstation` object

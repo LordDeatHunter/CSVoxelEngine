@@ -131,9 +131,10 @@ public sealed class CastingManager
     /// Starts (or resumes) pouring <paramref name="materialId"/> from the smeltery anchored at <paramref name="furnace"/>
     /// through a faucet into the mold at <paramref name="cell"/>. A half-filled mold only takes more of the metal it was
     /// started with; an empty one needs a cast recipe for that metal. Refuses a mold that is cooling or waiting to be
-    /// collected; a refusal never disturbs the state standing there.
+    /// collected; a refusal never disturbs the state standing there. A pour down a fluid pipe passes
+    /// <paramref name="stream"/> false: no faucet hangs over the mold, so no stream is drawn.
     /// </summary>
-    public bool TryStartFaucetPour(Vector3 cell, ushort moldId, Vector3 furnace, byte materialId)
+    public bool TryStartFaucetPour(Vector3 cell, ushort moldId, Vector3 furnace, byte materialId, bool stream = true)
     {
         if (materialId == 0) return false;
         var key = VoxelCoords.BlockCellOf(cell);
@@ -150,7 +151,7 @@ public sealed class CastingManager
         state.PourInstance = 0;
         state.PourSource = null;
         state.Faucet = VoxelCoords.BlockCellOf(furnace);
-        state.FromFaucet = true;
+        state.FromFaucet = stream;
         return true;
     }
 

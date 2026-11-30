@@ -11,6 +11,8 @@
   //   faucet    the faucet on the east wall over the mold, from the side
   //   pouring   the faucet pouring the picked metal: the stream and the pool rising in the mold
   //   cast      the full mold cooling into a bronze ingot
+  //   pipe_pour a fluid pipe against the west wall, its furnace side set to pull with a wrench, pouring the bronze into
+  //             the ingot mold at its other end (no stream: the pool rises in the mold)
   "steps": [
     { "op": "fly", "on": true },
     { "op": "teleport", "pos": [157.5, 60, 283.5], "yaw": -90, "pitch": -39 },
@@ -18,6 +20,8 @@
     { "op": "kiln", "block": "alloy_furnace", "pos": [156, 40, 277], "state": 1, "fuel": 8, "lit": true },
     { "op": "setblock", "block": "fired_mold_ingot", "pos": [159, 40, 278] },
     { "op": "setblock", "block": "faucet", "pos": [159, 41, 278], "state": 3 },
+    { "op": "setblock", "block": "fluid_pipe", "pos": [155, 40, 278] },
+    { "op": "setblock", "block": "fired_mold_ingot", "pos": [154, 40, 278] },
 
     { "op": "teleport", "pos": [157.5, 41.62, 283.5], "yaw": -90, "pitch": -2 },
     { "op": "give", "block": "copper_ingot", "count": 6 },
@@ -57,6 +61,17 @@
     { "op": "wait", "seconds": 0.3 },
     { "op": "screenshot", "name": "pouring_side", "hideHud": true },
     { "op": "wait", "seconds": 2 },
-    { "op": "screenshot", "name": "cast", "hideHud": true }
+    { "op": "screenshot", "name": "cast", "hideHud": true },
+
+    { "op": "give", "block": "item/wrench", "count": 1 },
+    { "op": "teleport", "pos": [152.5, 41.62, 280.5], "yaw": -40, "pitch": -15 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "sideconfig", "action": "open", "pos": [155, 40, 278] },
+    { "op": "sideconfig", "action": "set", "side": "east", "role": "pull" },
+    { "op": "sideconfig", "action": "close" },
+    { "op": "wait", "seconds": 1.2 },
+    { "op": "teleport", "pos": [151.5, 41.8, 280.5], "yaw": -34, "pitch": -24 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "pipe_pour", "hideHud": true }
   ]
 }

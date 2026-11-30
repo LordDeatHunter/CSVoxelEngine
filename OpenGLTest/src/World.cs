@@ -606,6 +606,7 @@ public class World
                 _sandworms = new SandwormManager(wormType, _mobCaps);
             // The per-job components: each only stores its references here and reads this world lazily
             Strikes = new MobStrikes(this, _debris, Sounds, serverMode);
+            FluidPipes = new FluidPipeManager(_kilns, _casting);
             // A pipe tracks a station nobody touched yet as its first right-click would (Interactions is built below)
             Pipes = new PipeManager(new StationPorts(_kilns, _smithing, _campfires, _querns, _casting,
                 cell => Interactions?.TrackStationAt(cell)));
@@ -1232,7 +1233,7 @@ public class World
     public PipeManager Pipes { get; }
 
     /// <summary>The fluid pipes (plans/TODO.md P-20) that carry fluid sources to outlets and vats.</summary>
-    public FluidPipeManager FluidPipes { get; } = new();
+    public FluidPipeManager FluidPipes { get; }
 
     /// <summary>
     /// One multiplayer-client frame: no local simulation, only the camera (and only once the chunk
