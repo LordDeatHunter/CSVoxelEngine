@@ -1147,6 +1147,51 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void AQuernUnderATurningCrankGrindsOnTheServerAndEveryClientSeesItsTopTurn()
+    {
+        using var miller = Connect("Miller");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(miller.Server!.Value.Spawn);
+        // A quern at eye height ahead with an upright crank standing on it
+        var quernCell = arena.Front;
+        SetCell(quernCell, ContentRegistry.RequireBlock("quern").Id);
+        SetCell(quernCell + Vector3.UnitY, ContentRegistry.RequireBlock("hand_crank").Id, Placement.UprightHollow);
+        var key = ((int)quernCell.X, (int)quernCell.Y, (int)quernCell.Z);
+        _world.Querns.Ensure(key.Item1, key.Item2, key.Item3);
+        Tick(PowerConfig.SweepSeconds + 0.1);
+        Assert.False(_world.Querns.IsSpinning(key.Item1, key.Item2, key.Item3), "a still crank turned the quern");
+
+        var inbox = InboxOf(watcher);
+        bool MirrorSpins()
+        {
+            if (inbox.Stations is not { } stations) return false;
+            var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+            try
+            {
+                mirror.GetChunkManager().Headless = true;
+                using var reader = new PacketReader(stations);
+                Assert.Equal(NetMessage.StationState, reader.Message);
+                mirror.ClientMirror.ApplyNetworkStations(reader);
+                return mirror.Querns.IsSpinning(key.Item1, key.Item2, key.Item3);
+            }
+            finally
+            {
+                mirror.SaveAndDispose();
+            }
+        }
+
+        // The crank is turned on the server as a player's turn would; the quern grinds by itself while it spins
+        var crankKey = (key.Item1, key.Item2 + 1, key.Item3);
+        var sw = Stopwatch.StartNew();
+        while (!MirrorSpins() && sw.Elapsed.TotalSeconds < 10)
+        {
+            _world.Power.Crank(_world.GetChunkManager(), crankKey);
+            Tick(0.1);
+        }
+        Assert.True(MirrorSpins(), "the watcher never saw the powered quern's top turn");
+    }
+
+    [Fact]
     public void ARemotePlayersWrenchSetsAPipesRoleAndCutsASideForEveryClient()
     {
         using var fitter = Connect("Fitter");

@@ -1,0 +1,9 @@
+{
+  // A steel saw blade, drawn out of 1 steel bloom and toothed; it comes off the anvil hot (recipes/quench).
+  "input": "item/steel_bloom",
+  "inputCount": 1,
+  "result": "item/hot_steel_saw_blade",
+  "count": 1,
+  "hits": 5,
+  "byproduct": { "item": "item/slag", "count": 1 }
+}

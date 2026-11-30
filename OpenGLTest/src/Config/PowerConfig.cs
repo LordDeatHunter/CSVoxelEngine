@@ -16,7 +16,4 @@ public static class PowerConfig
 
     /// <summary>The longest network the solver follows, in cells; a run past it is cut there.</summary>
     public const int MaxNetworkCells = 512;
-
-    /// <summary>The smallest speed change that marks the networks for the next station snapshot.</summary>
-    public const float SpeedEpsilon = 0.02f;
 }

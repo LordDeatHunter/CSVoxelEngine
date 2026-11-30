@@ -54,6 +54,12 @@ public sealed class PowerManager
     /// <summary>The speed of the network the cell belongs to (0 for a cell in none): what a machine there is driven at.</summary>
     public float SpeedAt((int X, int Y, int Z) cell) => _networkOf.TryGetValue(cell, out var network) ? network.Speed : 0f;
 
+    /// <summary>Whether an upright (y-axis) power block that spins (a shaft, a crank or a wheel, never a machine) stands at
+    /// the cell and its network turns: what drives a quern under it (<see cref="QuernManager"/>).</summary>
+    public bool TurnsUpright((int X, int Y, int Z) cell) =>
+        _cells.TryGetValue(cell, out var power) && power.Axis == 1 && power.Profile.Kind != PowerKind.Machine
+        && SpeedAt(cell) > 0f;
+
     /// <summary>
     /// One frame: rescans and rebuilds the networks every <see cref="PowerConfig.SweepSeconds"/>, sets each network's
     /// speed (from its sources when <paramref name="authoritative"/>, else from the server's) and turns its angle.

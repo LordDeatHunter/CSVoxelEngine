@@ -5,7 +5,10 @@
   // south one. The flier puts silver ore into the crusher and oak logs into the sawmill with right-clicks ("fed": the
   // machines at rest in the chunk, the shafts turning; "label": the look-at label on the crusher, its ore's icon and count,
   // progress bar and network speed; "quern_label": a quern beside them holding the ore, its icon and name), then waits while they work and looks at both from the east
-  // ("worked": crushed silver on top of the crusher, planks and sawdust on top of the sawmill).
+  // ("worked": crushed silver on top of the crusher, planks and sawdust on top of the sawmill). Then a quern with an
+  // upright hand crank standing on it is fed silver ore and the crank turned once: "powered_quern_a" and "_b", 0.6 s
+  // apart, show its top at two angles with nobody at its handle; "parts" is the hotbar holding the wooden gear, the bronze
+  // gear, the gear mold and the steel saw blade.
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
@@ -43,6 +46,27 @@
     { "op": "wait", "seconds": 0.5 },
     { "op": "screenshot", "name": "fed", "hideHud": true },
     { "op": "wait", "seconds": 10 },
-    { "op": "screenshot", "name": "worked", "hideHud": true }
+    { "op": "screenshot", "name": "worked", "hideHud": true },
+    { "op": "setblock", "pos": [151, 14, 277], "block": "quern" },
+    { "op": "setblock", "pos": [151, 15, 277], "block": "hand_crank", "state": 4 },
+    { "op": "give", "block": "item/argentite_ore", "count": 4 },
+    { "op": "teleport", "pos": [151.5, 14.9, 279.3], "yaw": -90, "pitch": -20 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "place" },
+    { "op": "select", "slot": 8 },
+    { "op": "teleport", "pos": [151.5, 15.9, 279.3], "yaw": -90, "pitch": -10 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "place" },
+    { "op": "teleport", "pos": [153.2, 16.4, 279.2], "yaw": -135, "pitch": -30 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "powered_quern_a", "hideHud": true },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "powered_quern_b", "hideHud": true },
+    { "op": "give", "block": "block/mold_gear", "count": 1 },
+    { "op": "give", "block": "item/steel_saw_blade", "count": 1 },
+    { "op": "give", "block": "item/bronze_gear", "count": 2 },
+    { "op": "give", "block": "item/wooden_gear", "count": 3 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "parts" }
   ]
 }

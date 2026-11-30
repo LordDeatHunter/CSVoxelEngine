@@ -1,0 +1,7 @@
+{
+  // A cog sawn out of planks (recipes/wooden_gear.json, needs a saw): the part that turns the hand crank and the water
+  // wheel (plans/TODO.md P-19). Useless on its own until a machine stands on the network. Placeholder sprite
+  // (tools/generate-machine-part-sprites.py, USER_TODO.md).
+  "name": "Wooden Gear",
+  "texture": "assets/textures/items/wooden_gear.png"
+}

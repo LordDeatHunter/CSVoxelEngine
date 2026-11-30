@@ -1,0 +1,7 @@
+{
+  // A steel saw blade straight off the anvil, still glowing: right-click water with it to quench it into the finished
+  // blade (recipes/quench/hot_steel_saw_blade.json). No crafting recipe takes it. Placeholder sprite
+  // (tools/generate-machine-part-sprites.py, USER_TODO.md).
+  "name": "Hot Steel Saw Blade",
+  "texture": "assets/textures/items/hot_steel_saw_blade.png"
+}

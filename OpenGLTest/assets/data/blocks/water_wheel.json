@@ -1,6 +1,6 @@
 {
   // A water wheel (plans/TODO.md P-19): turns its network at its output while water touches it below or beside, the
-  // steady source. Made at a workbench from a steel gear, a shaft and eight oak planks.
+  // steady source. Made at a workbench from two wooden gears, a shaft and eight oak planks.
   "name": "Water Wheel",
   "model": "block/water_wheel",
   "facing": "horizontal",

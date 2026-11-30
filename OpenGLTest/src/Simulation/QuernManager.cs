@@ -8,6 +8,7 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Networking;
 using VoxelEngine.Saves;
+using VoxelEngine.Simulation.Power;
 
 namespace VoxelEngine.Simulation;
 
@@ -126,12 +127,14 @@ public sealed class QuernManager
     /// <summary>
     /// Turns spinning tops and resolves each completed rotation: a 0.6 roll that consumes
     /// the waiting input and throws out its crush result, or keeps the input for the next
-    /// rotation. A quern keeps its state while its block stands — the top entity only draws
+    /// rotation. A quern under an upright power block that turns (<see cref="PowerManager.TurnsUpright"/>)
+    /// starts the next rotation by itself as soon as one ends, at the hand's pace and roll whatever the
+    /// network's speed. A quern keeps its state while its block stands — the top entity only draws
     /// for tracked cells, so dropping an idle one would blink it out of the world. Cells
     /// that stopped being querns (blasts, replacements) drop their input and are forgotten;
     /// unloaded cells freeze until their chunk is back.
     /// </summary>
-    public void Update(float deltaTime, ChunkManager chunks, DropManager drops)
+    public void Update(float deltaTime, ChunkManager chunks, DropManager drops, PowerManager power)
     {
         if (deltaTime <= 0f || _querns.Count == 0) return;
         _stale.Clear();
@@ -144,6 +147,8 @@ public sealed class QuernManager
                 _stale.Add(key);
                 continue;
             }
+            if (!state.Spinning && power.TurnsUpright((key.X, key.Y + 1, key.Z)))
+                state.Spinning = true;
             if (!state.Spinning) continue;
             state.Angle += TwoPi * deltaTime / FullRotationSeconds;
             if (state.Angle < TwoPi) continue;

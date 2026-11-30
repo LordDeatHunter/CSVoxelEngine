@@ -1,5 +1,5 @@
-# Generates the block models for the eighteen cast molds into assets/models/block/:
-# mold_pickaxe.json, mold_axe.json, mold_ingot.json, mold_sword.json, mold_ring.json, mold_dagger.json, mold_hammer.json, mold_saw.json, mold_scythe.json and
+# Generates the block models for the twenty cast molds into assets/models/block/:
+# mold_pickaxe.json, mold_axe.json, mold_ingot.json, mold_sword.json, mold_ring.json, mold_dagger.json, mold_hammer.json, mold_saw.json, mold_scythe.json, mold_gear.json and
 # their fired_mold_* twins (mold_sword.png is committed art). Each one is a
 # flat slab whose top is carved out into a pocket shaped like the tool the mold casts, so the
 # geometry is derived from the tool sprite rather than modelled by hand - never hand-edit the
@@ -251,6 +251,7 @@ Copy-IfMissing (Join-Path $itemsDir 'copper_axe.png')     (Join-Path $itemsDir '
 Copy-IfMissing (Join-Path $itemsDir 'copper_ingot.png')  (Join-Path $itemsDir 'mold_ingot.png')
 Copy-IfMissing (Join-Path $itemsDir 'copper_ring.png')   (Join-Path $itemsDir 'mold_ring.png')
 Copy-IfMissing (Join-Path $itemsDir 'copper_dagger.png')  (Join-Path $itemsDir 'mold_dagger.png')
+Copy-IfMissing (Join-Path $itemsDir 'bronze_gear.png')    (Join-Path $itemsDir 'mold_gear.png')
 
 # model name -> the sprite whose silhouette carves it and the atlas tile it wears. A fired mold is
 # the same geometry as its raw twin in a different tile, so both read the same mask.
@@ -264,6 +265,7 @@ $models = @(
     @{ Model = 'mold_hammer';        Sprite = 'mold_hammer';  Tile = 'mud' },
     @{ Model = 'mold_saw';           Sprite = 'mold_saw';     Tile = 'mud' },
     @{ Model = 'mold_scythe';        Sprite = 'mold_scythe';  Tile = 'mud' },
+    @{ Model = 'mold_gear';          Sprite = 'mold_gear';    Tile = 'mud' },
     @{ Model = 'fired_mold_pickaxe'; Sprite = 'mold_pickaxe'; Tile = 'fired_mud' },
     @{ Model = 'fired_mold_axe';     Sprite = 'mold_axe';     Tile = 'fired_mud' },
     @{ Model = 'fired_mold_ingot';   Sprite = 'mold_ingot';   Tile = 'fired_mud' },
@@ -272,7 +274,8 @@ $models = @(
     @{ Model = 'fired_mold_dagger';  Sprite = 'mold_dagger';  Tile = 'fired_mud' },
     @{ Model = 'fired_mold_hammer';  Sprite = 'mold_hammer';  Tile = 'fired_mud' },
     @{ Model = 'fired_mold_saw';     Sprite = 'mold_saw';     Tile = 'fired_mud' },
-    @{ Model = 'fired_mold_scythe';  Sprite = 'mold_scythe';  Tile = 'fired_mud' }
+    @{ Model = 'fired_mold_scythe';  Sprite = 'mold_scythe';  Tile = 'fired_mud' },
+    @{ Model = 'fired_mold_gear';    Sprite = 'mold_gear';    Tile = 'fired_mud' }
 )
 
 $masks = @{}

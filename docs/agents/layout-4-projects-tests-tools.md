@@ -302,7 +302,8 @@ tools/                                # asset generators: models, animation clip
 
   generate-skeleton-king-model.py     # deterministic skeleton_king .bbmodel (crowned rig with its club, clips) and palette
                                       #   skin, on the hell and skeleton scripts' machinery; listed in USER_TODO.md; --check
-  generate-mold-models.ps1            # the eighteen cast molds' block models under assets/models/block/, from their sprites' alpha silhouettes
+  generate-mold-models.ps1            # the twenty cast molds' block models under assets/models/block/, from their sprites' alpha silhouettes
+  generate-machine-part-sprites.py    # placeholder wooden gear, bronze gear and (hot) steel saw blade sprites; USER_TODO.md
   generate-sandworm-model.py          # deterministic sandworm .bbmodel, skin and fang sprite (placeholder art); --check
   generate-spell-sfx.py               # deterministic placeholder spell sounds (spell_cast/impact/fizzle.wav), --check
   generate-bone-pile-texture.py       # deterministic placeholder bone_pile tile (the pebble renderer's chips): ivory, 4 colors

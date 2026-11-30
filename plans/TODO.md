@@ -130,14 +130,16 @@ the other while still being faster together.
 #### Arc B — expert automation
 
 - [ ] **`P-19` · Power & rotation** — P2, L.
-  The hand crank, the water wheel and shaft networks shipped (recipes-and-metalworks.md "Power networks"). Left: the
-  windmill and steam as further sources, and a load model (a network's machines sharing its speed). **Milestone 3.**
+  The hand crank, the water wheel and shaft networks shipped (recipes-and-metalworks.md "Power networks"), from sawn
+  wooden gears, and a quern under an upright turning shaft grinds by itself. Left: the windmill and steam as further
+  sources, and a load model (a network's machines sharing its speed). **Milestone 3.**
 - [ ] **`P-20` · Logistics: belts / pipes / carts** — P2, L.
   Move items and fluids between machines. Machines pull from and push to the chests against them by per-side roles, item
   pipes carry items between them, fluid pipes carry fluid sources to outlets and vats, and the wrench sets each side (recipes-and-metalworks.md "Machine side roles", "Item
   pipes and the wrench", "Fluid pipes"). Left: belts, and carts (moving collision, `F-10`).
 - [ ] **`P-21` · Machine chains & processing** — P2, L.
-  The powered crusher, sawmill and mechanical bellows shipped (recipes-and-metalworks.md "Powered machines"). Left: a
+  The powered crusher (post-bronze, cast bronze gears), sawmill (steel tier, a forged steel saw blade) and mechanical
+  bellows shipped (recipes-and-metalworks.md "Powered machines"). Left: a
   powered smeltery and an assembler, and multi-step chains whose byproducts feed the next machine.
 - [ ] **`P-59` · Bloomery automation** — P3, M. *(after the bloomery lands; not in its scope)*
   The mechanical bellows shipped with `P-21`. Left: automated ore/fuel feeding (`P-20`), so a smelt can

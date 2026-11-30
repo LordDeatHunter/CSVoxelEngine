@@ -1,6 +1,6 @@
 {
   // A hand crank (plans/TODO.md P-19): right-click turns it, and its network spins up to its output and runs down over
-  // PowerConfig.CrankSpinSeconds (PowerManager.Crank). Made at a workbench from a steel gear, a shaft and two oak planks.
+  // PowerConfig.CrankSpinSeconds (PowerManager.Crank). Made at a workbench from a wooden gear, a shaft and two oak planks.
   "name": "Hand Crank",
   "model": "block/hand_crank",
   "facing": "horizontal",

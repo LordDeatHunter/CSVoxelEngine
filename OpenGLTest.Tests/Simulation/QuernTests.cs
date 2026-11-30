@@ -1,6 +1,8 @@
 using System;
 using System.Numerics;
+using VoxelEngine.Interaction;
 using VoxelEngine.Simulation;
+using VoxelEngine.Simulation.Power;
 using VoxelEngine.UI.InventoryPanel;
 using Xunit;
 
@@ -15,6 +17,9 @@ public sealed class QuernTests
     private static ushort Quern => ContentRegistry.RequireBlock("quern").Id;
     private static ushort Cobblestone => ContentRegistry.RequireBlock("cobblestone").Id;
     private static ushort Branch => ContentRegistry.RequireItem("branch").Id;
+
+    // No power block anywhere: a quern turns only by hand
+    private static PowerManager NoPower => new();
 
     private static (ChunkManager Manager, QuernManager Querns, DropManager Drops) QuernSetup()
     {
@@ -69,10 +74,10 @@ public sealed class QuernTests
         var (manager, querns, drops) = QuernSetup();
         querns.StartSpin(0, 0, 0);
         Assert.True(querns.IsSpinning(0, 0, 0));
-        querns.Update(1f, manager, drops);
+        querns.Update(1f, manager, drops, NoPower);
         Assert.True(querns.IsSpinning(0, 0, 0));
         Assert.Equal(MathF.PI, querns.StateAt(0, 0, 0)!.Angle, precision: 4);
-        querns.Update(1f, manager, drops);
+        querns.Update(1f, manager, drops, NoPower);
         Assert.False(querns.IsSpinning(0, 0, 0));
     }
 
@@ -82,7 +87,7 @@ public sealed class QuernTests
         var (manager, querns, drops) = QuernSetup();
         querns.StartSpin(0, 0, 0);
         querns.StartSpin(0, 0, 0);
-        querns.Update(QuernManager.FullRotationSeconds, manager, drops);
+        querns.Update(QuernManager.FullRotationSeconds, manager, drops, NoPower);
         Assert.False(querns.IsSpinning(0, 0, 0));
     }
 
@@ -91,7 +96,7 @@ public sealed class QuernTests
     {
         var (manager, querns, drops) = QuernSetup();
         querns.StartSpin(0, 0, 0);
-        querns.Update(QuernManager.FullRotationSeconds, manager, drops);
+        querns.Update(QuernManager.FullRotationSeconds, manager, drops, NoPower);
         Assert.False(querns.IsSpinning(0, 0, 0));
         Assert.NotNull(querns.StateAt(0, 0, 0));
         Assert.Equal(0f, querns.StateAt(0, 0, 0)!.Angle, precision: 5);
@@ -106,13 +111,53 @@ public sealed class QuernTests
         for (var i = 0; i < 40 && querns.StateAt(0, 0, 0)?.HasInput == true; i++)
         {
             querns.StartSpin(0, 0, 0);
-            querns.Update(QuernManager.FullRotationSeconds, manager, drops);
+            querns.Update(QuernManager.FullRotationSeconds, manager, drops, NoPower);
         }
         Assert.False(querns.StateAt(0, 0, 0)?.HasInput == true);
         Assert.Contains(drops.Drops, d => d.BlockId == CrushedCopper);
         Assert.NotNull(querns.StateAt(0, 0, 0));
         Assert.False(querns.StateAt(0, 0, 0)!.HasInput);
         Assert.Single(querns.QuernView());
+    }
+
+    [Fact]
+    public void AQuernUnderAnUprightTurningBlockTurnsByItselfAtTheHandsPace()
+    {
+        var (manager, querns, drops) = QuernSetup();
+        var crank = ContentRegistry.RequireBlock("hand_crank");
+        var power = new PowerManager();
+        // A crank lying west-east on top turns, but it shows the quern no upright end: no drive
+        manager.ChunkAt(0, 1, 0)!.SetBlockRaw(0, 1, 0, crank.Id, 2);
+        power.Update(PowerConfig.SweepSeconds, manager, authoritative: true);
+        power.Crank(manager, (0, 1, 0));
+        power.Update(0.05f, manager, authoritative: true);
+        Assert.True(power.SpeedAt((0, 1, 0)) > 0f);
+        querns.Update(0.05f, manager, drops, power);
+        Assert.False(querns.IsSpinning(0, 0, 0));
+
+        // Stood upright, still: no drive either
+        manager.ChunkAt(0, 1, 0)!.SetBlockRaw(0, 1, 0, crank.Id, Placement.UprightHollow);
+        power = new PowerManager();
+        power.Update(PowerConfig.SweepSeconds, manager, authoritative: true);
+        querns.Update(0.05f, manager, drops, power);
+        Assert.False(querns.IsSpinning(0, 0, 0));
+
+        // Upright and turning: the quern turns, one rotation in the hand's time whatever the network's speed
+        power.Crank(manager, (0, 1, 0));
+        power.Update(0.05f, manager, authoritative: true);
+        querns.Update(QuernManager.FullRotationSeconds / 2f, manager, drops, power);
+        Assert.True(querns.IsSpinning(0, 0, 0));
+        Assert.Equal(MathF.PI, querns.StateAt(0, 0, 0)!.Angle, precision: 4);
+
+        // And it keeps crushing what it is given by itself, by the hand's roll, until the crank runs down
+        Assert.True(querns.TryInsert(0, 0, 0, MalachiteChunk));
+        for (var i = 0; i < 40 && querns.StateAt(0, 0, 0)!.HasInput; i++)
+        {
+            power.Crank(manager, (0, 1, 0));
+            power.Update(0.05f, manager, authoritative: true);
+            querns.Update(QuernManager.FullRotationSeconds / 2f, manager, drops, power);
+        }
+        Assert.Contains(drops.Drops, d => d.BlockId == CrushedCopper);
     }
 
     [Fact]

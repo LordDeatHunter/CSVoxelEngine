@@ -1,0 +1,6 @@
+{
+  // A quenched steel saw blade, the part that makes the sawmill a steel-tier machine (plans/TODO.md P-21). Placeholder
+  // sprite (tools/generate-machine-part-sprites.py, USER_TODO.md).
+  "name": "Steel Saw Blade",
+  "texture": "assets/textures/items/steel_saw_blade.png"
+}

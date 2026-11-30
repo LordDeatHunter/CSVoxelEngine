@@ -1,0 +1,10 @@
+{
+  // Four planks sawn into a cog: the wooden gear of the hand crank and the water wheel, so the first power needs the
+  // bronze handsaw.
+  "result": "item/wooden_gear",
+  "count": 1,
+  "tool": "saw",
+  "ingredients": [
+    { "item": "item/plank", "count": 4 }
+  ]
+}
