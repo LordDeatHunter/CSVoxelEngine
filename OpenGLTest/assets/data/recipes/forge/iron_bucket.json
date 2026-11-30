@@ -1,0 +1,9 @@
+{
+  // The bucket: one iron bloom hammered into a pail on the anvil (blooms are never crafted).
+  "input": "item/bloom",
+  "inputCount": 1,
+  "result": "item/bucket",
+  "count": 1,
+  "hits": 4,
+  "byproduct": { "item": "item/slag", "count": 1 }
+}

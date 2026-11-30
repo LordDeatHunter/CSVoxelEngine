@@ -1,0 +1,8 @@
+{
+  // Four ash packed into one ash block (which breaks back into four, loot/ash.json).
+  "result": "block/ash",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/ash", "count": 4 }
+  ]
+}

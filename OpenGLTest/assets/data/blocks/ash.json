@@ -8,5 +8,6 @@
   "name": "Ash",
   "model": { "parent": "block/cube_all", "textures": { "all": "ash" } },
   "hardness": 3,
+  "loot": "ash",
   "footstepDust": true
 }

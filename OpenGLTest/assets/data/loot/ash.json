@@ -1,0 +1,6 @@
+{
+  // A broken ash block crumbles into four ash.
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/ash", "count": 4 } ] }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  // A branch shaft, a flint head lashed on with vine.
+  "result": "item/javelin",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/branch", "count": 2 },
+    { "item": "item/flint", "count": 1 },
+    { "item": "item/vine", "count": 1 }
+  ]
+}
