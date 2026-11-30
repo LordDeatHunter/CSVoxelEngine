@@ -117,6 +117,8 @@ uniform float uFlash;
 uniform float uHitFlash;
 // A mob's status-effect tint: rgb a linear color, a its mix weight (0 = none, the default).
 uniform vec4 uStatusTint;
+// A champion mob's aura (MobPasses.ChampionAuraOf): rgb its trait's linear color, a its strength (0 = none, the default).
+uniform vec4 uChampionAura;
 uniform float uAlphaCutoff;
 uniform float uTime;
 uniform vec3 uSunDir;
@@ -1375,6 +1377,16 @@ void main() {
         vec3 glow = glowColor * (mask * strength);
         col += glow;
         emit += glow;
+    }
+    // A champion's aura: its color glowing on the faces the eye grazes (the silhouette) with a faint band sweeping up
+    // the body. Emissive, so it reads at night too, and fogged with the rest; it leaves the body's own colors alone.
+    if (uChampionAura.a > 0.0) {
+        vec3 Vc = normalize(uCameraPos - fWorldPos);
+        float rim = pow(1.0 - abs(dot(N, Vc)), 2.5);
+        float sweep = smoothstep(0.85, 1.0, 0.5 + 0.5 * sin(fWorldPos.y * 4.0 - uTime * 3.0));
+        vec3 aura = uChampionAura.rgb * (rim * 0.8 + sweep * 0.3) * uChampionAura.a;
+        col += aura;
+        emit += aura;
     }
     vec3 fogDir = (fWorldPos - uCameraPos) / max(dist, 1e-4);
     float wetDist = dist;

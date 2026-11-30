@@ -103,7 +103,10 @@ the hitbox, the physics and the reach grow; `RiggedMob.BodyEffect` scales the ri
 has `ChampionHealthFactor` more health (`Mob.MaxHealth` wraps the kind's `BaseMaxHealth`) and deals
 `ChampionDamageFactor` more (`Mob.DangerDamage`, which the surface managers bill and the realm managers' `Strike` and
 missile launches apply), with "Champion" before its name (`Mob.LabelName`, the death messages). `ChampionTraitChance` of
-champions also roll one `ChampionTrait`, shown as a tint when no effect tints it (`StatusEffectConfig.Champion*Tint`):
+champions also roll one `ChampionTrait`. Every champion wears an aura in its trait's color (`StatusEffectConfig.Champion*Tint`,
+gold with no trait, `ChampionPlainTint`): `MobPasses.ChampionAuraOf` sets the world shader's `uChampionAura`, an emissive rim
+glow on the faces the eye grazes plus a faint band sweeping up the body, which leaves the body's own colors alone (a status
+effect's tint still recolors it):
 **armored** takes `ChampionArmoredShare` of a blow (`Mob.ScaleDamage`), **swift** moves `ChampionSwiftFactor` faster
 (`Mob.MoveFactor`), **fireproof** ignores burning and lava, and **venomous**, **searing** and **chilling** hits envenom,
 burn and slow (`RegionDanger.OnHit`). The tier, the champion flag and the trait are saved (`MobData.Danger`) and sent

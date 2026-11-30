@@ -130,19 +130,13 @@ internal sealed class MobPasses : IDisposable
         {
             var model = SlimeTransform(slime);
             _owner.SetDrawUniforms(model, model * viewProj, 1f, _owner.LightAt(slime.Position));
-            _owner.WorldShader.SetUniform(_owner.LocHitFlash, slime.HitFlash);
-            _owner.WorldShader.SetUniform(_owner.LocStatusTint, StatusTintOf(slime));
+            SetMobLook(slime);
             _slimeMesh.Render();
             drewFlash = true;
         }
 
-        // uHitFlash and uStatusTint are per-slime values, so put them back rather than tinting
-        // whatever draws next.
-        if (drewFlash)
-        {
-            _owner.WorldShader.SetUniform(_owner.LocHitFlash, 0f);
-            _owner.WorldShader.SetUniform(_owner.LocStatusTint, Vector4.Zero);
-        }
+        // The look is per slime, so put it back rather than tinting whatever draws next
+        if (drewFlash) ClearMobLook();
 
         _owner.BindEntityTextures(mirror);
     }
@@ -206,10 +200,8 @@ internal sealed class MobPasses : IDisposable
             }
         }
 
-        // uHitFlash and uStatusTint are per-goblin values, so put them back rather than tinting
-        // whatever draws next.
-        _owner.WorldShader.SetUniform(_owner.LocHitFlash, 0f);
-        _owner.WorldShader.SetUniform(_owner.LocStatusTint, Vector4.Zero);
+        // The look is per goblin, so put it back rather than tinting whatever draws next
+        ClearMobLook();
         _owner.BindEntityTextures(mirror);
     }
 
@@ -239,8 +231,7 @@ internal sealed class MobPasses : IDisposable
             DrawRigParts(mob, rig, viewProj, _owner.LightAt(mob.Position), mob.BodyEffect(mob.Feet));
         }
 
-        _owner.WorldShader.SetUniform(_owner.LocHitFlash, 0f);
-        _owner.WorldShader.SetUniform(_owner.LocStatusTint, Vector4.Zero);
+        ClearMobLook();
         _owner.BindEntityTextures(mirror);
     }
 
@@ -259,8 +250,7 @@ internal sealed class MobPasses : IDisposable
         Units.BindUnit(0, TextureTarget.Texture2DArray, _sandworm.Texture);
         foreach (var worm in worms)
         {
-            _owner.WorldShader.SetUniform(_owner.LocHitFlash, worm.HitFlash);
-            _owner.WorldShader.SetUniform(_owner.LocStatusTint, StatusTintOf(worm));
+            SetMobLook(worm);
             GatherSandwormParts(worm);
             foreach (var (model, mesh, lightAt) in _wormParts)
             {
@@ -269,8 +259,7 @@ internal sealed class MobPasses : IDisposable
             }
         }
 
-        _owner.WorldShader.SetUniform(_owner.LocHitFlash, 0f);
-        _owner.WorldShader.SetUniform(_owner.LocStatusTint, Vector4.Zero);
+        ClearMobLook();
         _owner.BindEntityTextures(mirror: false);
     }
 
@@ -311,8 +300,7 @@ internal sealed class MobPasses : IDisposable
     private void DrawRigParts(RiggedMob mob, RigMeshes rig, in Matrix4x4 viewProj, EntityLightSample light,
         in Matrix4x4 effect)
     {
-        _owner.WorldShader.SetUniform(_owner.LocHitFlash, mob.HitFlash);
-        _owner.WorldShader.SetUniform(_owner.LocStatusTint, StatusTintOf(mob));
+        SetMobLook(mob);
         for (var i = 0; i < rig.Meshes.Length; i++)
         {
             var model = rig.PartMatrix(mob, i) * effect;
@@ -360,13 +348,33 @@ internal sealed class MobPasses : IDisposable
         Units.BindUnit(0, TextureTarget.Texture2DArray, rig.Texture);
     }
 
+    // One mob's per-draw look: its hit flash, its status tint and a champion's aura
+    private void SetMobLook(Mob mob)
+    {
+        _owner.WorldShader.SetUniform(_owner.LocHitFlash, mob.HitFlash);
+        _owner.WorldShader.SetUniform(_owner.LocStatusTint, StatusTintOf(mob));
+        _owner.WorldShader.SetUniform(_owner.LocChampionAura, ChampionAuraOf(mob));
+    }
+
+    // Puts the per-mob look back, so it does not tint whatever draws next
+    private void ClearMobLook()
+    {
+        _owner.WorldShader.SetUniform(_owner.LocHitFlash, 0f);
+        _owner.WorldShader.SetUniform(_owner.LocStatusTint, Vector4.Zero);
+        _owner.WorldShader.SetUniform(_owner.LocChampionAura, Vector4.Zero);
+    }
+
     // The uStatusTint value of one mob: its first tinted active effect's linear color at the
     // configured mix weight, or zero (no tint) when none of its effects carries a tint.
-    // A champion with no tinted effect wears its trait's tint (iron for armored, pale for swift, green for venomous, a
-    // charred red for fireproof, orange for searing, ice blue for chilling)
-    private static Vector4 StatusTintOf(Mob mob)
+    private static Vector4 StatusTintOf(Mob mob) =>
+        mob.Effects.TryGetTint(out var tint) ? new Vector4(tint, StatusEffectConfig.MobTintStrength) : Vector4.Zero;
+
+    // The uChampionAura value of one mob: zero for an ordinary mob; a champion glows in its trait's color (iron for
+    // armored, pale for swift, green for venomous, a charred red for fireproof, orange for searing, ice blue for
+    // chilling), or gold with none
+    private static Vector4 ChampionAuraOf(Mob mob)
     {
-        if (mob.Effects.TryGetTint(out var tint)) return new Vector4(tint, StatusEffectConfig.MobTintStrength);
+        if (!mob.IsChampion) return Vector4.Zero;
         var color = mob.Trait switch
         {
             ChampionTrait.Armored => StatusEffectConfig.ChampionArmoredTint,
@@ -375,9 +383,9 @@ internal sealed class MobPasses : IDisposable
             ChampionTrait.Fireproof => StatusEffectConfig.ChampionFireproofTint,
             ChampionTrait.Searing => StatusEffectConfig.ChampionSearingTint,
             ChampionTrait.Chilling => StatusEffectConfig.ChampionChillingTint,
-            _ => (Vector3?)null,
+            _ => StatusEffectConfig.ChampionPlainTint,
         };
-        return color is { } c ? new Vector4(c, StatusEffectConfig.ChampionTintStrength) : Vector4.Zero;
+        return new Vector4(color, StatusEffectConfig.ChampionAuraStrength);
     }
 
     /// <summary>Frees the slime mesh and skin, then every rig's part meshes and skin.</summary>

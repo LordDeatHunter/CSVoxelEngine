@@ -27,9 +27,11 @@ public static class StatusEffectConfig
     /// alpha of the world shader's <c>uStatusTint</c>; under the hit flash, so a hit still reads.</summary>
     public const float MobTintStrength = 0.45f;
 
-    /// <summary>The mix weight of a champion's trait tint (RegionDanger), lighter than an effect's, and the linear
-    /// colors of its traits.</summary>
-    public const float ChampionTintStrength = 0.3f;
+    /// <summary>The strength of a champion's aura (RegionDanger; a rim glow and a faint upward sweep in the world shader,
+    /// which leave the body's own colors alone), the linear color of a champion with no trait, and the colors of its
+    /// traits.</summary>
+    public const float ChampionAuraStrength = 0.75f;
+    public static readonly System.Numerics.Vector3 ChampionPlainTint = new(1f, 0.78f, 0.3f);
     public static readonly System.Numerics.Vector3 ChampionArmoredTint = new(0.35f, 0.38f, 0.45f);
     public static readonly System.Numerics.Vector3 ChampionSwiftTint = new(0.9f, 0.85f, 0.4f);
     public static readonly System.Numerics.Vector3 ChampionVenomousTint = new(0.25f, 0.8f, 0.2f);
