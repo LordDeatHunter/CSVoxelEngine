@@ -1,4 +1,5 @@
 using System.Numerics;
+using VoxelEngine.UI.Widgets;
 
 namespace VoxelEngine.UI.Menus;
 
@@ -66,7 +67,11 @@ public static class DeathScreenLayout
 {
     public static float TitleTop(Vector2 screenSize) => screenSize.Y * 0.5f - 130f;
 
-    public static float MessageTop(Vector2 screenSize) => screenSize.Y * 0.5f - 50f;
+    /// <summary>The death line's box between the title and the button: wide enough for a long line, two lines tall.</summary>
+    public static UiRect MessageRect(Vector2 screenSize) =>
+        UiRect.FromTopLeft(new Vector2(screenSize.X * 0.5f - 400f, screenSize.Y * 0.5f - 70f), new Vector2(800f, 56f));
+
+    public const string RespawnLabel = "RESPAWN";
 
     public static Vector2 ButtonCenter(Vector2 screenSize) =>
         new(screenSize.X * 0.5f, screenSize.Y * 0.5f + 40f);

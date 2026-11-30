@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Rendering.Overlays;
+using VoxelEngine.Rendering.Overlays.Menus;
+using VoxelEngine.UI.Widgets;
 
 namespace VoxelEngine.UI.Menus;
 
@@ -103,13 +104,31 @@ public static class LoadingScreenLayout
     /// <summary>Brightness of the dots furthest behind the spinner's leading dot.</summary>
     public const float DotBrightnessFloor = 0.2f;
 
-    public static Vector2 BarSize => new(640f, 18f);
+    public static Vector2 BarSize => new(640f, 22f);
+
+    /// <summary>The card behind the title, the spinner, the caption, the bar and the percentage.</summary>
+    public static UiRect Card(Vector2 screenSize)
+    {
+        var top = TitleTop(screenSize) - 40f;
+        var bottom = PercentTop(screenSize) + 56f;
+        var width = BarSize.X + 96f;
+        return UiRect.FromTopLeft(new Vector2(screenSize.X * 0.5f - width * 0.5f, top), new Vector2(width, bottom - top));
+    }
 
     public static Vector2 BarCenter(Vector2 screenSize) =>
         new(screenSize.X * 0.5f, screenSize.Y * 0.5f + 60f);
 
     public static Vector2 SpinnerCenter(Vector2 screenSize) =>
         new(screenSize.X * 0.5f, screenSize.Y * 0.5f - 40f);
+
+    /// <summary>The world-name title's box above the spinner: the bar's width, room for two lines.</summary>
+    public static UiRect TitleRect(Vector2 screenSize)
+    {
+        var bottom = SpinnerCenter(screenSize).Y - SpinnerRadius - 16f;
+        var top = TitleTop(screenSize) - 12f;
+        return UiRect.FromTopLeft(new Vector2(screenSize.X * 0.5f - BarSize.X * 0.5f, top),
+            new Vector2(BarSize.X, bottom - top));
+    }
 
     /// <summary>Top edge of the world-name title, above the spinner.</summary>
     public static float TitleTop(Vector2 screenSize) =>

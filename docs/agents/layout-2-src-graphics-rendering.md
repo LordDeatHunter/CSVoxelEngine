@@ -698,8 +698,12 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                 #   scrolled to the caret) and its caret hit-test; Ui.InputFields
           TextBlockRenderer.cs # wrapped text fitted to a box by TextBlock's rule (wrap, shrink, cut last), cached; Ui.TextBlocks
           FontScope.cs         # what UIRenderer.UseFont returns: disposing it puts the previous font back
-        LoadingScreenRenderer.cs # the loading/saving screen and the fade over the first playing frames
-        MenuRenderer.cs        # the pause and settings menus and every main-menu page, with their hit-tests
+        Menus/                 # the menu renderers (namespace VoxelEngine.Rendering.Overlays.Menus)
+          LoadingScreenRenderer.cs # the loading/saving card (wrapped world name, spinner, caption, sunken bar) and the
+                                   #   fade over the first playing frames (through the overlay alpha)
+          MenuRenderer.cs      # the pause menu, the death screen and every main-menu page in pixel-bevel frames, with
+                               #   their hit-tests; names, details and notices in the body font
+          SettingsPageRenderer.cs # the shared settings page: two columns of section cards, switches, sliders, option arrows
         NoticePipRenderer.cs   # draws the "!" a goblin pops over its head the moment it first notices a player
         SelectionPasses.cs     # the mining and placement pop (RenderBlockPop), the selection outline and face
                                #   highlight (RenderBlockSelection) and the crack overlay (RenderBlockBreaking)

@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Rendering.Overlays;
+using VoxelEngine.Rendering.Overlays.Menus;
+using VoxelEngine.UI.Widgets;
 
 namespace VoxelEngine.UI.Menus;
 
@@ -8,11 +9,33 @@ namespace VoxelEngine.UI.Menus;
 /// Pure screen layout of the main menu in canvas units (see <see cref="UiCanvas"/>; origin
 /// top-left, Y down): button, list-row, field and popup rectangles plus click hit-testing, with
 /// no GL dependency. <see cref="MenuRenderer"/>'s drawing and <see cref="HitAt"/> both read these
-/// methods, so what is drawn and what is clicked cannot drift apart (the DrawPauseMenu rule).
-/// The main page reuses <see cref="PauseMenuLayout"/>'s three-button stack.
+/// methods, so what is drawn and what is clicked cannot drift apart (the DrawPauseMenu rule). Every
+/// fixed button label lives here too, beside the size it must fit (<see cref="Labels"/>), so the
+/// renderer and the label-fit test read the same words.
+/// <para>
+/// The list pages (worlds, multiplayer, host) share one tall frame: the title, a toolbar row under it (the
+/// multiplayer page's player name), the scrolled list, a notice line and a row of buttons. The form pages (create,
+/// edit, add server, direct connect) share one compact card with the title, one or two fields, the notice and the
+/// confirm / BACK pair. The main page is a card of four stacked buttons under the big title.
+/// </para>
 /// </summary>
 public static class MainMenuLayout
 {
+    /// <summary>The fixed button labels, each group drawn on buttons of the size beside its use.</summary>
+    public static class Labels
+    {
+        public static readonly string[] Main = ["START", "MULTIPLAYER", "SETTINGS", "EXIT"];
+        public static readonly string[] WorldRow = ["PLAY", "EDIT", "DELETE"];
+        public static readonly string[] ServerRow = ["CONNECT", "DELETE"];
+        public const string HostRow = "HOST";
+        public static readonly string[] MultiplayerBar = ["ADD SERVER", "DIRECT CONNECT", "HOST", "BACK"];
+        public static readonly string[] HostBar = ["UPNP: ON", "UPNP: OFF", "NEW WORLD", "BACK"];
+        /// <summary>Every confirm label a bottom pair shows, then its BACK.</summary>
+        public static readonly string[] BottomPair = ["CREATE", "SAVE", "ADD", "CONNECT", "BACK"];
+        public static readonly string[] Confirm = ["DELETE", "CANCEL"];
+        public const string SaveName = "SAVE";
+    }
+
     /// <summary>
     /// A world row's second line: the seed and when the world was last played, so two saves are
     /// told apart at a glance. A world with no play time yet (a fresh save) says so.
@@ -22,15 +45,18 @@ public static class MainMenuLayout
             ? $"seed {seed}   never played"
             : $"seed {seed}   played {DateTimeOffset.FromUnixTimeMilliseconds(lastPlayedUnixMs).ToLocalTime():yyyy-MM-dd HH:mm}";
 
-    // --- Worlds page ---
+    // --- List pages ---
     public const float RowHeight = 64f;
-    public const float PanelWidth = 960f;
-    public const float PanelTop = 140f;
+    public const float PanelWidth = QuadSlotCount * QuadSlotWidth + (QuadSlotCount - 1) * QuadSlotGap;
+    public const float PanelTop = 196f;
     public const float ListBottomMargin = 160f;
     public const float RowPad = 12f;
-    public const float RowButtonWidth = 120f;
+    public const float RowButtonWidth = 168f;
     public const float RowButtonHeight = 44f;
     public const float RowButtonGap = 12f;
+
+    /// <summary>How far the page frame reaches past the list panel on every side.</summary>
+    public const float FrameMargin = 32f;
 
     /// <summary>Rows one mouse-wheel notch scrolls the worlds list.</summary>
     public const float WheelStepRows = 3f;
@@ -40,6 +66,24 @@ public static class MainMenuLayout
     private const float BottomButtonGap = 32f;
 
     public static float PanelLeft(Vector2 screenSize) => (screenSize.X - PanelWidth) * 0.5f;
+
+    /// <summary>The list pages' frame: the list panel grown by <see cref="FrameMargin"/>, from above the title to the
+    /// bottom of the screen less the margin.</summary>
+    public static UiRect ListFrame(Vector2 screenSize) => UiRect.FromTopLeft(
+        new Vector2(PanelLeft(screenSize) - FrameMargin, TitleTopY - FrameMargin),
+        new Vector2(PanelWidth + 2f * FrameMargin, screenSize.Y - TitleTopY));
+
+    /// <summary>The list's well, where the rows scroll.</summary>
+    public static UiRect ListRect(Vector2 screenSize) =>
+        UiRect.FromTopLeft(new Vector2(PanelLeft(screenSize), ListTop()), new Vector2(PanelWidth, ListHeight(screenSize)));
+
+    /// <summary>The list's scrollbar track, in the frame's margin right of the well.</summary>
+    public static UiRect ScrollTrack(Vector2 screenSize)
+    {
+        var list = ListRect(screenSize);
+        return UiRect.FromTopLeft(new Vector2(list.Right + (FrameMargin - UiConfig.ScrollbarWidth) * 0.5f, list.Top),
+            new Vector2(UiConfig.ScrollbarWidth, list.Size.Y));
+    }
 
     // --- Main page: a four-button stack (START, MULTIPLAYER, SETTINGS, EXIT). The pause menu keeps
     // PauseMenuLayout's three-button stack, so the two pages no longer share a layout. ---
@@ -52,12 +96,18 @@ public static class MainMenuLayout
             top + index * (PauseMenuLayout.ButtonHeight + PauseMenuLayout.ButtonGap));
     }
 
-    public static float MainTitleTop(Vector2 screenSize)
+    /// <summary>The main page's card around its button stack.</summary>
+    public static UiRect MainCard(Vector2 screenSize)
     {
-        const int count = 4;
-        var total = count * PauseMenuLayout.ButtonHeight + (count - 1) * PauseMenuLayout.ButtonGap;
-        return screenSize.Y * 0.5f - total * 0.5f - 80f;
+        var first = MainButtonCenter(screenSize, 0);
+        var last = MainButtonCenter(screenSize, Labels.Main.Length - 1);
+        var top = first.Y - PauseMenuLayout.ButtonHeight * 0.5f - FrameMargin;
+        var bottom = last.Y + PauseMenuLayout.ButtonHeight * 0.5f + FrameMargin;
+        var width = PauseMenuLayout.ButtonWidth + 2f * FrameMargin;
+        return UiRect.FromTopLeft(new Vector2(screenSize.X * 0.5f - width * 0.5f, top), new Vector2(width, bottom - top));
     }
+
+    public static float MainTitleTop(Vector2 screenSize) => MainCard(screenSize).Top - 96f;
 
     public static float ListTop() => PanelTop;
 
@@ -98,8 +148,8 @@ public static class MainMenuLayout
     public static float NameLeft(Vector2 screenSize) => PanelLeft(screenSize) + RowPad;
 
     /// <summary>
-    /// Widest a row's name line may be (the FitText bound): the panel minus the pads and the
-    /// three buttons with their gaps, so a long name never runs under PLAY.
+    /// Widest a row's name line may be: the panel minus the pads and the three buttons with their gaps, so a long
+    /// name never runs under PLAY.
     /// </summary>
     public static float NameMaxWidth() =>
         PanelWidth - 3f * RowPad - 3f * RowButtonWidth - 2f * RowButtonGap;
@@ -113,28 +163,25 @@ public static class MainMenuLayout
     }
 
     /// <summary>Whether <paramref name="point"/> is over the worlds list's viewport (the wheel target).</summary>
-    public static bool IsOverList(Vector2 point, Vector2 screenSize)
-    {
-        var left = PanelLeft(screenSize);
-        var top = ListTop();
-        return point.X >= left && point.X <= left + PanelWidth
-            && point.Y >= top && point.Y < top + ListHeight(screenSize);
-    }
+    public static bool IsOverList(Vector2 point, Vector2 screenSize) => ListRect(screenSize).Contains(point);
 
     /// <summary>
-    /// Center of one of the two bottom buttons (0 left of center, 1 right): CREATE / BACK on the
-    /// worlds and create pages, SAVE / BACK on the edit page.
+    /// Center of one of the two bottom buttons (0 left of center, 1 right): CREATE / BACK under the worlds list, and
+    /// the confirm / BACK pair at the bottom of a form page's card.
     /// </summary>
-    public static Vector2 BottomButtonCenter(Vector2 screenSize, int index)
+    public static Vector2 BottomButtonCenter(Vector2 screenSize, int index, MainMenuPage page = MainMenuPage.Worlds)
     {
         var dx = (PauseMenuLayout.ButtonWidth + BottomButtonGap) * 0.5f;
-        return new Vector2(screenSize.X * 0.5f + (index == 0 ? -dx : dx),
-            screenSize.Y - ListBottomMargin * 0.5f);
+        var y = IsFormPage(page)
+            ? FormCard(screenSize).Bottom - FrameMargin - PauseMenuLayout.ButtonHeight * 0.5f
+            : screenSize.Y - ListBottomMargin * 0.5f;
+        return new Vector2(screenSize.X * 0.5f + (index == 0 ? -dx : dx), y);
     }
 
-    // Four bottom slots spanning the panel exactly: 4 x 210 + 3 x 40 = PanelWidth
-    private const float QuadSlotWidth = 210f;
-    private const float QuadSlotGap = 40f;
+    // Four bottom slots spanning the panel exactly, each wide enough for DIRECT CONNECT
+    private const int QuadSlotCount = 4;
+    private const float QuadSlotWidth = 296f;
+    private const float QuadSlotGap = 20f;
 
     /// <summary>
     /// Center of one of four bottom slots (0..3 left to right) spanning the panel: ADD SERVER / DIRECT CONNECT /
@@ -147,7 +194,7 @@ public static class MainMenuLayout
     public static Vector2 QuadButtonSize => new(QuadSlotWidth, PauseMenuLayout.ButtonHeight);
 
     /// <summary>The host page's port field: the right part of the first bottom slot, its PORT label on the left.</summary>
-    public static Vector2 PortFieldSize => new(120f, PauseMenuLayout.ButtonHeight);
+    public static Vector2 PortFieldSize => new(160f, PauseMenuLayout.ButtonHeight);
 
     public static Vector2 PortFieldCenter(Vector2 screenSize)
     {
@@ -158,18 +205,18 @@ public static class MainMenuLayout
     /// <summary>Left edge of the host page's PORT label, at the start of the first bottom slot.</summary>
     public static float PortLabelLeft(Vector2 screenSize) => QuadButtonCenter(screenSize, 0).X - QuadSlotWidth * 0.5f;
 
-    // --- Multiplayer page: the NAME label, the player-name field and its SAVE button, left of the centered title ---
-    public static Vector2 PlayerNameFieldSize => new(152f, 44f);
+    // --- Multiplayer page: the player-name toolbar row between the title and the server list ---
+    public static Vector2 PlayerNameFieldSize => new(440f, 44f);
 
-    public static Vector2 PlayerNameSaveSize => new(80f, 44f);
+    public static Vector2 PlayerNameSaveSize => new(120f, 44f);
 
-    private const float PlayerNameLabelWidth = 72f;
-    private const float PlayerNameGap = 8f;
+    private const float PlayerNameLabelWidth = 150f;
+    private const float PlayerNameGap = 12f;
 
     /// <summary>The vertical center of the player-name row, between the title and the server list.</summary>
-    public static float PlayerNameRowY() => (TitleTopY + PanelTop) * 0.5f;
+    public static float PlayerNameRowY() => PanelTop - 20f - PlayerNameFieldSize.Y * 0.5f;
 
-    /// <summary>Left edge of the NAME label, at the panel's left.</summary>
+    /// <summary>Left edge of the PLAYER NAME label, at the panel's left.</summary>
     public static float PlayerNameLabelLeft(Vector2 screenSize) => PanelLeft(screenSize);
 
     public static Vector2 PlayerNameFieldCenter(Vector2 screenSize) =>
@@ -183,35 +230,57 @@ public static class MainMenuLayout
     public static Vector2 HostRowButtonCenter(Vector2 screenSize, int row, float offset) =>
         RowButtonCenter(screenSize, row, offset, 0, 1);
 
-    /// <summary>Top of the notice line, between the list bottom and the bottom buttons.</summary>
-    public static float NoticeTop(Vector2 screenSize)
+    /// <summary>The notice's box: between the list and the bottom buttons on a list page, between the last field and
+    /// the buttons on a form page.</summary>
+    public static UiRect NoticeRect(Vector2 screenSize, MainMenuPage page)
     {
+        if (IsFormPage(page))
+        {
+            var card = FormCard(screenSize);
+            var top = SeedFieldCenter(screenSize).Y + FieldSize.Y * 0.5f + 8f;
+            var bottom = BottomButtonCenter(screenSize, 0, page).Y - PauseMenuLayout.ButtonHeight * 0.5f - 8f;
+            return UiRect.FromTopLeft(new Vector2(card.Left + FrameMargin, top),
+                new Vector2(card.Size.X - 2f * FrameMargin, bottom - top));
+        }
+
         var listBottom = ListTop() + ListHeight(screenSize);
         var buttonTop = BottomButtonCenter(screenSize, 0).Y - PauseMenuLayout.ButtonHeight * 0.5f;
-        return listBottom + (buttonTop - listBottom) * 0.25f;
+        return UiRect.FromTopLeft(new Vector2(PanelLeft(screenSize), listBottom + 4f),
+            new Vector2(PanelWidth, buttonTop - listBottom - 8f));
     }
 
-    // --- Create / Edit pages ---
+    // --- Form pages (create, edit, add server, direct connect) ---
     public static Vector2 FieldSize => new(560f, 56f);
 
+    /// <summary>Whether a page is one of the compact form cards.</summary>
+    public static bool IsFormPage(MainMenuPage page) =>
+        page is MainMenuPage.Create or MainMenuPage.Edit or MainMenuPage.AddServer or MainMenuPage.DirectConnect;
+
+    /// <summary>The form pages' card: the title, the fields, the notice and the button pair.</summary>
+    public static UiRect FormCard(Vector2 screenSize)
+    {
+        var size = new Vector2(FieldSize.X + 2f * (FrameMargin + 48f), 480f);
+        return new UiRect(screenSize * 0.5f + new Vector2(0f, 20f), size);
+    }
+
     public static Vector2 NameFieldCenter(Vector2 screenSize) =>
-        new(screenSize.X * 0.5f, screenSize.Y * 0.5f - 60f);
+        new(screenSize.X * 0.5f, FormCard(screenSize).Top + 160f);
 
     public static Vector2 SeedFieldCenter(Vector2 screenSize) =>
-        new(screenSize.X * 0.5f, screenSize.Y * 0.5f + 40f);
+        new(screenSize.X * 0.5f, NameFieldCenter(screenSize).Y + 100f);
 
     /// <summary>Top of the label drawn above a field centered at <paramref name="center"/>.</summary>
     public static float FieldLabelTop(Vector2 center) => center.Y - FieldSize.Y * 0.5f - 26f;
 
     // --- Delete confirmation popup ---
-    public static Vector2 ConfirmBoxSize => new(640f, 240f);
+    public static Vector2 ConfirmBoxSize => new(680f, 260f);
 
     public static Vector2 ConfirmBoxCenter(Vector2 screenSize) => screenSize * 0.5f;
 
     public static Vector2 ConfirmButtonSize => new(200f, 48f);
 
     private static float ConfirmButtonY(Vector2 screenSize) =>
-        ConfirmBoxCenter(screenSize).Y + ConfirmBoxSize.Y * 0.5f - 24f - ConfirmButtonSize.Y * 0.5f;
+        ConfirmBoxCenter(screenSize).Y + ConfirmBoxSize.Y * 0.5f - 28f - ConfirmButtonSize.Y * 0.5f;
 
     public static Vector2 ConfirmYesCenter(Vector2 screenSize) =>
         new(screenSize.X * 0.5f - 24f - ConfirmButtonSize.X * 0.5f, ConfirmButtonY(screenSize));
@@ -219,9 +288,22 @@ public static class MainMenuLayout
     public static Vector2 ConfirmNoCenter(Vector2 screenSize) =>
         new(screenSize.X * 0.5f + 24f + ConfirmButtonSize.X * 0.5f, ConfirmButtonY(screenSize));
 
+    /// <summary>The confirmation's box for the name it asks about: under the question, above the buttons.</summary>
+    public static UiRect ConfirmNameRect(Vector2 screenSize)
+    {
+        var box = new UiRect(ConfirmBoxCenter(screenSize), ConfirmBoxSize);
+        var top = box.Top + 84f;
+        var bottom = ConfirmButtonY(screenSize) - ConfirmButtonSize.Y * 0.5f - 12f;
+        return UiRect.FromTopLeft(new Vector2(box.Left + 40f, top), new Vector2(box.Size.X - 80f, bottom - top));
+    }
+
     /// <summary>Top edge (Y) of a page's title text.</summary>
-    public static float TitleTop(Vector2 screenSize, MainMenuPage page) =>
-        page == MainMenuPage.Main ? MainTitleTop(screenSize) : TitleTopY;
+    public static float TitleTop(Vector2 screenSize, MainMenuPage page) => page switch
+    {
+        MainMenuPage.Main => MainTitleTop(screenSize),
+        _ when IsFormPage(page) => FormCard(screenSize).Top + FrameMargin,
+        _ => TitleTopY,
+    };
 
     /// <summary>The center of the text field a field hit stands for, on the page that shows it (the address sits in the second slot on the add-server page and the first on direct connect).</summary>
     public static Vector2 FieldCenter(MainMenuPage page, MainMenuHitKind kind, Vector2 screenSize) => kind switch
@@ -247,7 +329,7 @@ public static class MainMenuLayout
         {
             case MainMenuPage.Main:
             {
-                for (var i = 0; i < 4; i++)
+                for (var i = 0; i < Labels.Main.Length; i++)
                 {
                     if (InBox(point, MainButtonCenter(screenSize, i), PauseMenuLayout.ButtonSize))
                         return new((MainMenuHitKind)((int)MainMenuHitKind.Start + i));
@@ -260,7 +342,7 @@ public static class MainMenuLayout
                 var count = view.Worlds.Count;
                 var offset = ClampedOffset(view.ScrollOffset, count, screenSize);
                 if (RowAt(point, screenSize, offset, count) is not { } row)
-                    return BottomHit(point, screenSize, MainMenuHitKind.Create);
+                    return BottomHit(point, screenSize, view.Page, MainMenuHitKind.Create);
 
                 for (var which = 0; which < 3; which++)
                     if (InBox(point, RowButtonCenter(screenSize, row, offset, which), RowButtonSize))
@@ -271,11 +353,11 @@ public static class MainMenuLayout
             case MainMenuPage.Create:
                 if (InBox(point, NameFieldCenter(screenSize), FieldSize)) return new(MainMenuHitKind.NameField);
                 if (InBox(point, SeedFieldCenter(screenSize), FieldSize)) return new(MainMenuHitKind.SeedField);
-                return BottomHit(point, screenSize, MainMenuHitKind.Confirm);
+                return BottomHit(point, screenSize, view.Page, MainMenuHitKind.Confirm);
 
             case MainMenuPage.Edit:
                 if (InBox(point, NameFieldCenter(screenSize), FieldSize)) return new(MainMenuHitKind.NameField);
-                return BottomHit(point, screenSize, MainMenuHitKind.Confirm);
+                return BottomHit(point, screenSize, view.Page, MainMenuHitKind.Confirm);
 
             case MainMenuPage.ConfirmDelete:
                 // The popup swallows every click beneath it: the rows are never tested here.
@@ -307,11 +389,11 @@ public static class MainMenuLayout
             case MainMenuPage.AddServer:
                 if (InBox(point, NameFieldCenter(screenSize), FieldSize)) return new(MainMenuHitKind.ServerNameField);
                 if (InBox(point, SeedFieldCenter(screenSize), FieldSize)) return new(MainMenuHitKind.AddressField);
-                return BottomHit(point, screenSize, MainMenuHitKind.Confirm);
+                return BottomHit(point, screenSize, view.Page, MainMenuHitKind.Confirm);
 
             case MainMenuPage.DirectConnect:
                 if (InBox(point, NameFieldCenter(screenSize), FieldSize)) return new(MainMenuHitKind.AddressField);
-                return BottomHit(point, screenSize, MainMenuHitKind.Connect);
+                return BottomHit(point, screenSize, view.Page, MainMenuHitKind.Connect);
 
             case MainMenuPage.ConfirmDeleteServer:
                 if (InBox(point, ConfirmYesCenter(screenSize), ConfirmButtonSize))
@@ -350,10 +432,11 @@ public static class MainMenuLayout
         return new(MainMenuHitKind.None);
     }
 
-    private static MainMenuHit BottomHit(Vector2 point, Vector2 screenSize, MainMenuHitKind left)
+    private static MainMenuHit BottomHit(Vector2 point, Vector2 screenSize, MainMenuPage page, MainMenuHitKind left)
     {
-        if (InBox(point, BottomButtonCenter(screenSize, 0), PauseMenuLayout.ButtonSize)) return new(left);
-        if (InBox(point, BottomButtonCenter(screenSize, 1), PauseMenuLayout.ButtonSize)) return new(MainMenuHitKind.Back);
+        if (InBox(point, BottomButtonCenter(screenSize, 0, page), PauseMenuLayout.ButtonSize)) return new(left);
+        if (InBox(point, BottomButtonCenter(screenSize, 1, page), PauseMenuLayout.ButtonSize))
+            return new(MainMenuHitKind.Back);
         return new(MainMenuHitKind.None);
     }
 

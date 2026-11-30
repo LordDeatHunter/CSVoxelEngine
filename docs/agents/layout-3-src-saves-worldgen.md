@@ -278,8 +278,11 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       StatusEffectBlockRule.cs # GL-free: which cell an ignite/freeze/thaw converts, and whether it holds something up
       StatusEffectBlockWriter.cs # the authoritative block writes with every edit hook, capped per pulse and per frame
     UI/                        # UI state, layout and rules, mostly GL-free (UIRenderer's page renderers in Rendering/Overlays draw them): canvas, font, settings
-      BitmapFont.cs            # TrueType font baked into a GL atlas; CPU glyph layout (printable ASCII, any run length, a cap-box-centered layout);
-                               #   MatchCapHeight scales a second font so one draw scale means one cap height in both
+      FontMetrics.cs           # GL-free TrueType bake and CPU glyph layout (printable ASCII, any run length, a cap-box-centered
+                               #   layout); MatchCapHeight scales a second font so one draw scale means one cap height in both;
+                               #   tests measure the real fonts with it (Support/UiFonts)
+      BitmapFont.cs            # FontMetrics plus the baked atlas uploaded as a GL texture
+      GlyphInstance.cs         # one laid-out glyph: center, size and atlas UV
       UiFont.cs                # the two faces: Display (kongtext: titles, buttons, tabs, counts) and Body (Pixel Operator, CC0: rows, labels, fields)
       Bevel.cs                 # GL-free twin of ui-fragment.glsl's pixel bevel: Classify (outline, light/dark band, fill, cut corner)
                                #   and Shade per point, For packs the uBevel* uniforms; BevelStyle.cs (colors, chamfer, widths, Lerp)
@@ -380,12 +383,16 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         MainMenu.cs            # main-menu pages, hit kinds, fields, keys, actions (ConnectTarget, HostTarget) and MainMenuView
         MainMenuController.cs  # every main-menu page transition, key rule and WorldStore call, the HOST page's port check
                                #   (TryParsePort) and new-world-then-host (tested)
-        MainMenuLayout.cs      # main-menu geometry + HitAt: buttons, scrolled world rows, fields, delete popup, the four bottom
-                               #   slots (QuadButtonCenter) and the host page's port field
+        MainMenuLayout.cs      # main-menu geometry + HitAt: the list pages' frame, well and scrollbar, scrolled rows, the
+                               #   player-name row, the form card and its fields, the delete popup, the four bottom slots
+                               #   (QuadButtonCenter), the host page's port field, and every fixed button label (Labels)
         PauseMenu.cs           # pause menu pages, hit kinds, view (HostLines while hosting) and PauseMenuLayout
-                               #   (RESUME/SETTINGS/SAVE & QUIT, CLOSE SERVER while hosting; StatusTop)
+                               #   (RESUME/SETTINGS/SAVE & QUIT, CLOSE SERVER while hosting; StatusTop; the card around them)
         RespawnPrompt.cs       # GL-free death screen rule (shows after the death plays, one respawn request per death) + DeathScreenLayout
-        SettingsMenu.cs        # settings page rows, tabs, sliders and SettingsLayout (shared by both menus)
+        SettingsMenu.cs        # settings rows (toggle, slider, options), their sections and the two columns they sit in
+        SettingsLayout.cs      # the settings page's geometry + HitAt (shared by both menus): section cards, rows, switch,
+                               #   slider track, option arrows (OptionStep: back on the left arrow), BACK
+        SettingsMenuView.cs    # the settings page's open state: the slider being dragged
         TextFieldState.cs      # one single-line text field: printable-ASCII (or digits-only) typing rules, length cap, caret
                                #   and selection
         TextFieldEditing.cs    # the editing keys every field shares (arrows, Home/End, Ctrl words, Shift select, Delete, Ctrl+A/C/X/V; Up/Down jump only where the owner asks), over an IClipboard

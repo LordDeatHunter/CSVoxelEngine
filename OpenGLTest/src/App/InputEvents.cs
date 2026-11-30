@@ -190,7 +190,7 @@ internal sealed class InputEvents
 
         if (!menuInput.SettingsPageOpen || button != MouseButton.Left || inputManager.Mouse == null)
             return;
-        var hit = renderManager.Ui.Menu.SettingsHitAt(inputManager.Mouse.Position, settingsMenuView);
+        var hit = renderManager.Ui.Menu.SettingsHitAt(inputManager.Mouse.Position);
         if (hit.Kind != SettingsHitKind.Slider || SettingsRows.All[hit.Row] is not SliderRow slider) return;
         settingsMenuView.DragRow = hit.Row;
         slider.Set(SettingsLayout.SliderValue(slider, hit.Fraction));

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Rendering.Overlays;
+using VoxelEngine.Rendering.Overlays.Menus;
+using VoxelEngine.UI.Widgets;
 
 namespace VoxelEngine.UI.Menus;
 
@@ -53,6 +54,31 @@ public static class PauseMenuLayout
 
     public static Vector2 ButtonSize => new(ButtonWidth, ButtonHeight);
 
+    /// <summary>The main page's button labels, top to bottom; the third reads <see cref="CloseServerLabel"/> while
+    /// this game hosts the world.</summary>
+    public static readonly string[] Labels = ["RESUME", "SETTINGS", "SAVE & QUIT"];
+
+    public const string CloseServerLabel = "CLOSE SERVER";
+
+    /// <summary>The main page's card: the title, the buttons and, while hosting, <paramref name="statusLines"/> lines
+    /// of where others join.</summary>
+    public static UiRect Card(Vector2 screenSize, int statusLines)
+    {
+        const float margin = 32f;
+        var top = TitleTop(screenSize, PauseMenuPage.Main) - margin;
+        var bottom = statusLines > 0
+            ? StatusTop(screenSize, statusLines - 1) + StatusLineHeight + margin * 0.5f
+            : MainButtonCenter(screenSize, 2).Y + ButtonHeight * 0.5f + margin;
+        return UiRect.FromTopLeft(new Vector2(screenSize.X * 0.5f - CardWidth * 0.5f, top),
+            new Vector2(CardWidth, bottom - top));
+    }
+
+    /// <summary>The main page card's width: the buttons with room either side for a host line.</summary>
+    public const float CardWidth = 560f;
+
+    /// <summary>The step between two status lines under the buttons.</summary>
+    public const float StatusLineHeight = 30f;
+
     /// <summary>Center of the Resume/Settings/Exit button on the main page.</summary>
     public static Vector2 MainButtonCenter(Vector2 screenSize, int index)
     {
@@ -61,14 +87,13 @@ public static class PauseMenuLayout
         return new Vector2(screenSize.X * 0.5f, top + index * (ButtonHeight + ButtonGap));
     }
 
-    /// <summary>Center of the Back button on the settings page.</summary>
-    public static Vector2 BackButtonCenter(Vector2 screenSize) =>
-        new(screenSize.X * 0.5f, screenSize.Y * 0.5f + 80f);
+    /// <summary>Center of the Back button on the settings page (the settings layout's own).</summary>
+    public static Vector2 BackButtonCenter(Vector2 screenSize) => SettingsLayout.BackCenter(screenSize);
 
     /// <summary>Top edge (Y) of the main page's status line <paramref name="line"/> (the hosting address), under
     /// the buttons.</summary>
     public static float StatusTop(Vector2 screenSize, int line) =>
-        MainButtonCenter(screenSize, 2).Y + ButtonHeight * 0.5f + 32f + line * 30f;
+        MainButtonCenter(screenSize, 2).Y + ButtonHeight * 0.5f + 32f + line * StatusLineHeight;
 
     /// <summary>Top edge (Y) of the page title text.</summary>
     public static float TitleTop(Vector2 screenSize, PauseMenuPage page) =>

@@ -1,16 +1,14 @@
 using System;
 using System.Linq;
-using System.Numerics;
 
 namespace VoxelEngine.UI.Menus;
 
-/// <summary>What a click on the settings page landed on; Row indexes <see cref="SettingsRows.All"/>,
-/// except for Tab where it indexes <see cref="SettingsRows.Tabs"/>.</summary>
+/// <summary>What a click on the settings page landed on; Row indexes <see cref="SettingsRows.All"/>. Fraction is how far
+/// along a slider's track, or an options row's control, the click fell (0..1).</summary>
 public enum SettingsHitKind
 {
     None,
     Back,
-    Tab,
     Toggle,
     Slider,
     Options,
@@ -49,7 +47,12 @@ public static class SettingsRows
     public const float FovMin = 60f;
     public const float FovMax = 100f;
 
-    public static readonly string[] Tabs = ["Display", "Graphics", "Water", "Audio", "Controls", "Gameplay"];
+    /// <summary>The sections in the page's two columns, top to bottom: each a card of its rows under its name.</summary>
+    public static readonly string[][] Columns =
+    [
+        ["Display", "Graphics", "Gameplay"],
+        ["Water", "Audio", "Controls"],
+    ];
 
     /// <summary>The GUI Scale row's labels: Auto, then every <see cref="GameSettings.GuiScales"/> entry
     /// through <see cref="UiCanvas.FormatScale"/>, so the length is always 1 + GuiScales.Length.</summary>
@@ -117,13 +120,13 @@ public static class SettingsRows
             () => GameSettings.PauseInPanels, v => GameSettings.PauseInPanels = v),
     ];
 
-    /// <summary>Indexes into <see cref="All"/> of the rows on one tab, in draw order.</summary>
-    public static int[] RowsInTab(string tab)
+    /// <summary>Indexes into <see cref="All"/> of the rows in one section, in draw order.</summary>
+    public static int[] RowsInSection(string section)
     {
         var rows = new int[All.Length];
         var n = 0;
         for (var i = 0; i < All.Length; i++)
-            if (All[i].Section == tab)
+            if (All[i].Section == section)
                 rows[n++] = i;
         Array.Resize(ref rows, n);
         return rows;
@@ -138,125 +141,3 @@ public static class SettingsRows
     };
 }
 
-/// <summary>Per-open state of the settings page: active tab and the slider being dragged
-/// (an index into <see cref="SettingsRows.All"/>).</summary>
-public sealed class SettingsMenuView
-{
-    public string Tab { get; set; } = SettingsRows.Tabs[0];
-    public int? DragRow { get; set; }
-}
-
-/// <summary>
-/// Pure settings-page geometry (no GL): tab strip, row rectangles, the slider track and
-/// click hit-testing, so tests cover the targets the renderer draws. Y down, pixels.
-/// Rows are addressed two ways: tab-relative for geometry, absolute (<see cref="SettingsRows.All"/>)
-/// in hit results.
-/// </summary>
-public static class SettingsLayout
-{
-    public const float PanelWidth = 960f;
-    public const float PanelTop = 64f;
-    public const float PanelBottomMargin = 16f;
-    public const float TitleHeight = 44f;
-    public const float TabHeight = 52f;
-    public const float RowHeight = 46f;
-    public const float BackHeight = 52f;
-    public const float BackGap = 12f;
-    public const float LabelWidth = 300f;
-    public const float ValueWidth = 110f;
-    public const float TrackHeight = 8f;
-    public const float ToggleSize = 24f;
-
-    public static float PanelLeft(Vector2 screenSize) => (screenSize.X - PanelWidth) * 0.5f;
-
-    public static float ListTop() => PanelTop + TitleHeight + TabHeight;
-
-    public static float ListBottom(Vector2 screenSize) =>
-        screenSize.Y - PanelBottomMargin - BackGap - BackHeight;
-
-    public static Vector2 BackCenter(Vector2 screenSize) =>
-        new(screenSize.X * 0.5f, ListBottom(screenSize) + BackGap + BackHeight * 0.5f);
-
-    public static float TabWidth() => PanelWidth / SettingsRows.Tabs.Length;
-
-    public static Vector2 TabCenter(int tab, Vector2 screenSize) =>
-        new(PanelLeft(screenSize) + TabWidth() * (tab + 0.5f),
-            PanelTop + TitleHeight + TabHeight * 0.5f);
-
-    public static float RowTop(int tabRow) =>
-        ListTop() + tabRow * RowHeight;
-
-    public static Vector2 RowCenter(int tabRow, Vector2 screenSize) =>
-        new(screenSize.X * 0.5f, RowTop(tabRow) + RowHeight * 0.5f);
-
-    /// <summary>Tab-relative position of an absolute row on its tab (-1 when off-tab).</summary>
-    public static int TabRowOf(string tab, int absRow)
-    {
-        var rows = SettingsRows.RowsInTab(tab);
-        for (var i = 0; i < rows.Length; i++)
-            if (rows[i] == absRow)
-                return i;
-        return -1;
-    }
-
-    /// <summary>Slider track rectangle: between the label column and the value slot.</summary>
-    public static (Vector2 Center, Vector2 Size) TrackRect(int tabRow, Vector2 screenSize)
-    {
-        var left = PanelLeft(screenSize) + LabelWidth;
-        var right = PanelLeft(screenSize) + PanelWidth - ValueWidth;
-        var y = RowCenter(tabRow, screenSize).Y;
-        return (new Vector2((left + right) * 0.5f, y), new Vector2(right - left, TrackHeight));
-    }
-
-    /// <summary>Right edge the slider/toggle value text aligns to.</summary>
-    public static float ValueRight(Vector2 screenSize) =>
-        PanelLeft(screenSize) + PanelWidth - 8f;
-
-    public static Vector2 ToggleCenter(int tabRow, Vector2 screenSize) =>
-        TrackRect(tabRow, screenSize).Center;
-
-    public static SettingsHit HitAt(Vector2 point, string tab, Vector2 screenSize)
-    {
-        if (Math.Abs(point.X - screenSize.X * 0.5f) <= PauseMenuLayout.ButtonWidth * 0.5f
-            && Math.Abs(point.Y - BackCenter(screenSize).Y) <= BackHeight * 0.5f)
-            return new SettingsHit(SettingsHitKind.Back);
-
-        var tabTop = PanelTop + TitleHeight;
-        if (point.Y >= tabTop && point.Y < tabTop + TabHeight
-            && point.X >= PanelLeft(screenSize)
-            && point.X < PanelLeft(screenSize) + PanelWidth)
-        {
-            var t = (int)((point.X - PanelLeft(screenSize)) / TabWidth());
-            if (t >= 0 && t < SettingsRows.Tabs.Length)
-                return new SettingsHit(SettingsHitKind.Tab, t);
-        }
-
-        var rows = SettingsRows.RowsInTab(tab);
-        for (var r = 0; r < rows.Length; r++)
-        {
-            var top = RowTop(r);
-            if (point.Y < top || point.Y >= top + RowHeight) continue;
-            if (point.X < PanelLeft(screenSize)
-                || point.X > PanelLeft(screenSize) + PanelWidth)
-                return new SettingsHit(SettingsHitKind.None);
-            return SettingsRows.All[rows[r]] switch
-            {
-                ToggleRow => new SettingsHit(SettingsHitKind.Toggle, rows[r]),
-                SliderRow => new SettingsHit(SettingsHitKind.Slider, rows[r],
-                    SliderFraction(point.X, r, screenSize)),
-                OptionsRow => new SettingsHit(SettingsHitKind.Options, rows[r]),
-                _ => new SettingsHit(SettingsHitKind.None),
-            };
-        }
-        return new SettingsHit(SettingsHitKind.None);
-    }
-
-    public static float SliderFraction(float x, int tabRow, Vector2 screenSize)
-    {
-        var (center, size) = TrackRect(tabRow, screenSize);
-        return MathUtils.Clamp01((x - (center.X - size.X * 0.5f)) / size.X);
-    }
-
-    public static float SliderValue(SliderRow row, float fraction) =>
-        row.Min + fraction * (row.Max - row.Min);
-}

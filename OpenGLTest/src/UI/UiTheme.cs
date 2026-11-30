@@ -19,6 +19,9 @@ public static class UiTheme
         public const float Lg = 16f;
     }
 
+    /// <summary>The room a button keeps between its label and each side; a label wider than the rest is shrunk.</summary>
+    public const float ButtonLabelPad = Space.Md;
+
     /// <summary>Outline widths: a hairline, the standard frame, and a selected or picked frame.</summary>
     public static class Border
     {

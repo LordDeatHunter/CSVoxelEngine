@@ -153,7 +153,7 @@ edited imported chunk is saved and wins on reload while unsaved chunks still com
 four-button page). It opens the multiplayer page, which is shaped exactly like the worlds page
 (`MainMenuPage.Multiplayer`): a scrolled list of `ServerStore.List()` (name over address) with
 CONNECT / DELETE per row, ADD SERVER / DIRECT CONNECT / BACK across the bottom, and an empty
-state. Left of its title sits the player's **name** (`MainMenuView.PlayerName`, `MainMenuLayout.PlayerNameFieldCenter`)
+state. Between its title and the list sits the player's **name** (`MainMenuView.PlayerName`, `MainMenuLayout.PlayerNameFieldCenter`)
 with a SAVE button (Enter in the field saves too): `PlayerNames.Validate` refuses spaces and anything outside 2..16
 printable ASCII characters with a notice, and a legal name is stored as `GameSettings.PlayerName` (a reset keeps it),
 which the client connects and hosts under and the chat shows. A fresh install picks a random `PlayerNames.NewDefault`

@@ -1,3 +1,4 @@
+using System;
 using System.Diagnostics;
 using System.Numerics;
 using VoxelEngine.Data;
@@ -146,11 +147,23 @@ internal sealed class BevelRenderer
         return (BevelStyle.Lerp(resting, Bevels.ButtonHover with { Chamfer = rest.Chamfer }, t), false);
     }
 
-    // A one-line label centered in the box, shrunk (then cut) to its inner width
+    /// <summary>A page or dialog title: <paramref name="text"/> in the display font at the head size, centered on
+    /// <paramref name="centerX"/> from <paramref name="top"/>, over a short gold rule.</summary>
+    internal void Heading(string text, float centerX, float top)
+    {
+        using var _ = _ui.UseFont(UiFont.Display);
+        _ui.DrawTextCentered(text, centerX, top, _ui.HeadScale, Rgba.White);
+        var width = _ui.TextWidth(text, _ui.HeadScale) + 2f * Space.Lg;
+        _ui.DrawRect(new Vector2(centerX, top + TextSize.Head + Space.Md), new Vector2(width, 2f), AccentGold);
+    }
+
+    // A one-line label centered in the box in the display font, shrunk (then cut) to its inner width
     private void Label(UiRect rect, string label, Rgba color)
     {
         if (string.IsNullOrEmpty(label)) return;
-        var width = rect.Size.X - 2f * Space.Sm;
+        using var _ = _ui.UseFont(UiFont.Display);
+        // A tiny chip (an arrow) keeps a fifth of its width per side rather than the full pad
+        var width = rect.Size.X - 2f * MathF.Min(ButtonLabelPad, rect.Size.X * 0.2f);
         var fitted = _ui.FitLine(label, _ui.CountScale, width);
         _ui.DrawTextMiddle(fitted.Text, rect.Center, fitted.Scale, color);
     }

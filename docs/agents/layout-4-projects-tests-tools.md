@@ -61,7 +61,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   MeshTestWorld, MobTestWorld, FlatWorldSource, StampedTree,
                                #   WideTreeSpecies, TreeWorldgenFixture, StubTarget, SkyZoneFinder (sky zones under the seed),
                                #   SyntheticGear (gear items with made-up abilities and modifiers), TowerSiteFixture
-                               #   (synthetic tower sites of any radius, floor count and turn), CaveTestWorld
+                               #   (synthetic tower sites of any radius, floor count and turn), CaveTestWorld,
+                               #   UiFonts (the two UI fonts baked headlessly, for label-fit tests)
                                #   (a carved, evenly lit cave for the cave spawn searches), StorageCells (cells with
                                #   N distinct ids and the smallest-storage rule, for the save and net codec tests),
                                #   RecordingCommandHost and RecordingCommandPlayer (a headless command world),

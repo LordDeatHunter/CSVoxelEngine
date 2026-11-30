@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using VoxelEngine.Networking;
-using VoxelEngine.Rendering.Overlays;
+using VoxelEngine.Rendering.Overlays.Menus;
 using VoxelEngine.Saves;
 
 namespace VoxelEngine.UI.Menus;

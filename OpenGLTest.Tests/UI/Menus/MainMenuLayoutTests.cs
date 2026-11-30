@@ -95,14 +95,14 @@ public sealed class MainMenuLayoutTests
         var create = new MainMenuView { Page = MainMenuPage.Create };
         Assert.Equal(MainMenuHitKind.NameField, KindAt(MainMenuLayout.NameFieldCenter(Screen), create));
         Assert.Equal(MainMenuHitKind.SeedField, KindAt(MainMenuLayout.SeedFieldCenter(Screen), create));
-        Assert.Equal(MainMenuHitKind.Confirm, KindAt(MainMenuLayout.BottomButtonCenter(Screen, 0), create));
-        Assert.Equal(MainMenuHitKind.Back, KindAt(MainMenuLayout.BottomButtonCenter(Screen, 1), create));
+        Assert.Equal(MainMenuHitKind.Confirm, KindAt(MainMenuLayout.BottomButtonCenter(Screen, 0, MainMenuPage.Create), create));
+        Assert.Equal(MainMenuHitKind.Back, KindAt(MainMenuLayout.BottomButtonCenter(Screen, 1, MainMenuPage.Create), create));
 
         var edit = new MainMenuView { Page = MainMenuPage.Edit };
         Assert.Equal(MainMenuHitKind.NameField, KindAt(MainMenuLayout.NameFieldCenter(Screen), edit));
         Assert.Equal(MainMenuHitKind.None, KindAt(MainMenuLayout.SeedFieldCenter(Screen), edit));
-        Assert.Equal(MainMenuHitKind.Confirm, KindAt(MainMenuLayout.BottomButtonCenter(Screen, 0), edit));
-        Assert.Equal(MainMenuHitKind.Back, KindAt(MainMenuLayout.BottomButtonCenter(Screen, 1), edit));
+        Assert.Equal(MainMenuHitKind.Confirm, KindAt(MainMenuLayout.BottomButtonCenter(Screen, 0, MainMenuPage.Edit), edit));
+        Assert.Equal(MainMenuHitKind.Back, KindAt(MainMenuLayout.BottomButtonCenter(Screen, 1, MainMenuPage.Edit), edit));
     }
 
     [Fact]

@@ -1,0 +1,120 @@
+using System.Numerics;
+using VoxelEngine.Data;
+using VoxelEngine.UI;
+using VoxelEngine.UI.Menus;
+using VoxelEngine.UI.Widgets;
+using static VoxelEngine.UI.UiTheme;
+
+namespace VoxelEngine.Rendering.Overlays.Menus;
+
+/// <summary>
+/// The settings page the main menu and the pause menu share: a framed panel with every setting at once, two columns
+/// of section cards (<see cref="SettingsLayout"/>), each row its label in the body font, its control (a sliding
+/// switch, a slider track with a gold fill and a knob, or the option arrows either side of the value) and its value,
+/// then BACK. Built by <see cref="MenuRenderer"/>; render thread only.
+/// </summary>
+internal sealed class SettingsPageRenderer(UIRenderer ui)
+{
+    private static readonly Rgba SliderFill = new(196, 150, 58);
+
+    internal void Draw(SettingsMenuView view)
+    {
+        var screen = ui.ScreenSize;
+        ui.Bevel.Panel(SettingsLayout.Panel(screen));
+        ui.Bevel.Heading("SETTINGS", screen.X * 0.5f, SettingsLayout.TitleTop(screen));
+
+        foreach (var column in SettingsRows.Columns)
+        foreach (var section in column)
+            DrawSection(section, view, screen);
+
+        ui.Bevel.Button(new UiRect(SettingsLayout.BackCenter(screen), SettingsLayout.BackSize), "BACK", true,
+            SlotBorderColor);
+    }
+
+    // A section's card: its name in gold over its rows
+    private void DrawSection(string section, SettingsMenuView view, Vector2 screen)
+    {
+        var card = SettingsLayout.SectionRect(section, screen);
+        ui.Bevel.Card(card);
+        ui.DrawTextCenteredY(section.ToUpperInvariant(), card.Left + Space.Lg, card.Top + SettingsLayout.SectionHeader * 0.5f,
+            ui.CountScale, AccentGold);
+
+        using var _ = ui.UseFont(UiFont.Body);
+        foreach (var row in SettingsRows.RowsInSection(section))
+            DrawRow(row, view, screen);
+    }
+
+    private void DrawRow(int row, SettingsMenuView view, Vector2 screen)
+    {
+        var def = SettingsRows.All[row];
+        var rect = SettingsLayout.RowRect(row, screen);
+        if (ui.IsHovered(rect.Center, rect.Size))
+            ui.DrawRect(rect.Center, rect.Size, new Rgba(255, 255, 255, 14));
+        var label = ui.FitLine(def.Label, ui.CountScale, SettingsLayout.LabelWidth);
+        ui.DrawTextCenteredY(label.Text, SettingsLayout.LabelLeft(row, screen), rect.Center.Y, label.Scale, Rgba.White);
+
+        switch (def)
+        {
+            case ToggleRow toggle:
+                DrawSwitch(SettingsLayout.SwitchRect(row, screen), toggle.Get());
+                DrawValue(row, screen, SettingsRows.FormatValue(def));
+                break;
+            case SliderRow slider:
+                DrawSlider(row, screen, slider, view.DragRow == row);
+                DrawValue(row, screen, SettingsRows.FormatValue(def));
+                break;
+            case OptionsRow:
+                // The GUI Scale row names the effective scale (this frame's Begin scale) while capped.
+                var value = ReferenceEquals(def, SettingsRows.GuiScaleRow)
+                    ? UiCanvas.ScaleLabel(GameSettings.RequestedGuiScale, ui.Scale)
+                    : SettingsRows.FormatValue(def);
+                DrawOptions(row, screen, value);
+                break;
+        }
+    }
+
+    // A switch: a sunken track with a raised knob, at the left while off and the right (gold) while on
+    private void DrawSwitch(UiRect track, bool on)
+    {
+        ui.Bevel.Draw(track, on ? Bevels.ChipOn with { Light = new Rgba(84, 60, 20), Dark = new Rgba(246, 208, 118) }
+            : Bevels.Inset);
+        var knob = new Vector2(track.Size.Y - 4f);
+        var x = on ? track.Right - 2f - knob.X * 0.5f : track.Left + 2f + knob.X * 0.5f;
+        ui.Bevel.Draw(new UiRect(new Vector2(x, track.Center.Y), knob), Bevels.Chip);
+    }
+
+    // A slider: the sunken track, its gold fill up to the value and a knob there (white while dragged)
+    private void DrawSlider(int row, Vector2 screen, SliderRow def, bool active)
+    {
+        var track = SettingsLayout.TrackRect(row, screen);
+        var fraction = MathUtils.Clamp01((def.Get() - def.Min) / (def.Max - def.Min));
+        ui.Bevel.Draw(track, Bevels.Inset with { Chamfer = 0 });
+        if (fraction > 0f)
+        {
+            var fill = UiRect.FromTopLeft(new Vector2(track.Left + 2f, track.Top + 2f),
+                new Vector2((track.Size.X - 4f) * fraction, track.Size.Y - 4f));
+            ui.DrawRect(fill.Center, fill.Size, SliderFill);
+        }
+        var knob = new UiRect(new Vector2(track.Left + track.Size.X * fraction, track.Center.Y), SettingsLayout.KnobSize);
+        ui.Bevel.Draw(knob, active ? Bevels.ButtonHover with { Chamfer = 1 } : Bevels.ScrollThumb);
+    }
+
+    // An options row: the previous and next arrows at the control's ends and the value between them
+    private void DrawOptions(int row, Vector2 screen, string value)
+    {
+        var (previous, next) = SettingsLayout.ArrowRects(row, screen);
+        ui.Bevel.Chip(previous, "<", false);
+        ui.Bevel.Chip(next, ">", false);
+        var control = SettingsLayout.ControlRect(row, screen);
+        var fitted = ui.FitLine(value, ui.CountScale, control.Size.X - 2f * (SettingsLayout.ArrowSize + Space.Sm));
+        ui.DrawTextMiddle(fitted.Text, control.Center, fitted.Scale, Rgba.White);
+    }
+
+    private void DrawValue(int row, Vector2 screen, string text)
+    {
+        var fitted = ui.FitLine(text, ui.CountScale, SettingsLayout.ValueWidth);
+        var width = ui.TextWidth(fitted.Text, fitted.Scale);
+        ui.DrawTextCenteredY(fitted.Text, SettingsLayout.ValueRight(row, screen) - width,
+            SettingsLayout.RowRect(row, screen).Center.Y, fitted.Scale, TextDim);
+    }
+}

@@ -8,6 +8,7 @@ using VoxelEngine.Content.Quests;
 using VoxelEngine.Data;
 using VoxelEngine.Graphics;
 using VoxelEngine.Items;
+using VoxelEngine.Rendering.Overlays.Menus;
 using VoxelEngine.Rendering.Overlays.Widgets;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Widgets;

@@ -11,7 +11,7 @@
     { "op": "menu", "page": "main", "sample": true },
     { "op": "wait", "seconds": 0.3 },
     { "op": "screenshot", "name": "menu-main" },
-    { "op": "hover", "pos": [960, 540] },
+    { "op": "hover", "pos": [960, 504] },
     { "op": "wait", "seconds": 0.3 },
     { "op": "screenshot", "name": "menu-main-hover" },
     { "op": "hover", "clear": true },

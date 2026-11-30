@@ -20,7 +20,9 @@ random, an integer is used verbatim, any other text is FNV-1a-hashed by `WorldSe
 Enter confirms the create and edit pages (never the delete popup), Tab switches field, and ESC
 steps back one page and does nothing on the main page. SETTINGS and EXIT are the pause menu's
 (the settings page is shared: the one `MenuInput.SettingsPageOpen` predicate drives the slider drag
-and its save on both menus). PLAY / CREATE never block inside the click: the click records the
+and its save on both menus). The settings page shows every setting at once in two columns of section cards
+(`SettingsRows.Columns`, `SettingsLayout`): a toggle is a sliding switch, a slider a track with a knob, and an options
+row steps back on its left arrow and forward on its right arrow, its value or its label (`SettingsLayout.OptionStep`). PLAY / CREATE never block inside the click: the click records the
 pending work, `OnRender` presents one loading-screen frame, and the next update runs
 `WorldSeed.Apply(seed, saved terrain profile)` -> `new ChunkSaveStore(dir)` -> `new World(..., store)`. The World owns
 the supplied store from the start of construction. If construction fails, it stops any started

@@ -117,8 +117,8 @@ internal sealed class MenuInput
             || inputManager.Mouse == null)
             return;
 
-        var tabRow = SettingsLayout.TabRowOf(settingsMenuView.Tab, settingsMenuView.DragRow.Value);
-        if (tabRow < 0 || !inputManager.Mouse.IsButtonPressed(MouseButton.Left))
+        var dragRow = settingsMenuView.DragRow.Value;
+        if (!inputManager.Mouse.IsButtonPressed(MouseButton.Left))
         {
             settingsMenuView.DragRow = null;
             GameSettings.Save();
@@ -127,13 +127,13 @@ internal sealed class MenuInput
         {
             var canvas = renderManager.Ui.ScreenSize;
             drag.Set(SettingsLayout.SliderValue(drag,
-                SettingsLayout.SliderFraction(renderManager.Ui.ToCanvas(inputManager.Mouse.Position).X, tabRow, canvas)));
+                SettingsLayout.SliderFraction(renderManager.Ui.ToCanvas(inputManager.Mouse.Position).X, dragRow, canvas)));
         }
     }
 
     internal void HandleSettingsClick(Vector2 position)
     {
-        var hit = renderManager.Ui.Menu.SettingsHitAt(position, settingsMenuView);
+        var hit = renderManager.Ui.Menu.SettingsHitAt(position);
         switch (hit.Kind)
         {
             case SettingsHitKind.Back:
@@ -141,10 +141,6 @@ internal sealed class MenuInput
                     menu.CloseSettings();
                 else
                     SetPauseMenu(PauseMenuPage.Main);
-                break;
-            case SettingsHitKind.Tab:
-                settingsMenuView.Tab = SettingsRows.Tabs[Math.Clamp(hit.Row, 0, SettingsRows.Tabs.Length - 1)];
-                settingsMenuView.DragRow = null;
                 break;
             case SettingsHitKind.Toggle when SettingsRows.All[hit.Row] is ToggleRow toggle:
                 toggle.Set(!toggle.Get());
@@ -155,7 +151,9 @@ internal sealed class MenuInput
                 GameSettings.Save();
                 break;
             case SettingsHitKind.Options when SettingsRows.All[hit.Row] is OptionsRow options:
-                options.Set((options.Get() + 1) % options.Options.Length);
+                var count = options.Options.Length;
+                var step = SettingsLayout.OptionStep(hit.Fraction, hit.Row, renderManager.Ui.ScreenSize);
+                options.Set(((options.Get() + step) % count + count) % count);
                 GameSettings.Save();
                 break;
         }
