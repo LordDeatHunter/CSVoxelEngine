@@ -22,7 +22,7 @@ The overworld shares the world with two realms: a Nether-like hell under it and 
 
 <ShotGallery slugs="hell_layer0" hero />
 
-Hell is a stack of layers, each with a cavern pocket over an unbroken slab of hellrock. Deeper layers are more open and pond more lava. The sky is a red fog, with no sun, moon or stars.
+Hell is a stack of layers, each with a cavern pocket over an unbroken slab of hellrock. Deeper layers are taller, more open and pond more lava. The sky is a red fog, with no sun, moon or stars.
 
 | Biome | Look |
 |---|---|
@@ -32,7 +32,7 @@ Hell is a stack of layers, each with a cavern pocket over an unbroken slab of he
 
 <ShotGallery slugs="hell_ashlands,hell_magma,hell_fungal,hell_layer1,hell_layer4" />
 
-Hell is lit only by lava and glowing blocks. Its mobs are the **hellbrute**, a slow, tanky charging melee brute, and the **cinderwitch**, a caster that throws fire bolts that set you burning. Both grow tougher the deeper the layer.
+Hell is lit by lava, glowing blocks and a dim ember glow that hangs in the air, with its fog pushed back far enough to see across a cavern. Its mobs are the **hellbrute**, a slow, tanky charging melee brute, and the **cinderwitch**, a caster that throws fire bolts that set you burning. Both grow tougher the deeper the layer.
 
 ### Halls and basalt ruins
 
@@ -46,7 +46,7 @@ In the heart of a hall may stand a **basalt ruin**: a few basalt rooms joined by
 
 <ShotGallery slugs="sky_cloud_patches,sky_cloud_sea,sky_zone" />
 
-Islands float everywhere in the band, so a flyer always has several in view, and crowd closer together inside zones. Each island is one of two biomes:
+Most of the sky's land is **landmasses**: huge floating plates hundreds of blocks across, cracked into pieces with gaps between them and ringed with small crumbs of rock, about one every kilometer. Ordinary islands float between them, everywhere in the band, so a flyer always has several in view, and crowd closer together inside zones. Some islands are **lake islands**, a wooded rim round a lake that never spills. Each island is one of two biomes:
 
 - **Meadow**: grass over dirt over stone, with tall grass, flowers, sparse vines and broad sky oaks.
 - **Frost highland**: frosted turf over permafrost, with crystal outcrops, frost ferns, thicker vines and glowing crystal trees.
