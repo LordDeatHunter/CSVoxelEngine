@@ -382,10 +382,8 @@ internal sealed class MenuRenderer : IDisposable
     // server's name wrapped under it, DELETE / CANCEL.
     private void DrawConfirmDelete(Vector2 screen, string question, string? name)
     {
-        _ui.DrawRect(screen * 0.5f, screen, Rgba.Gray(0f, 0.62f));
-
         var box = new UiRect(MainMenuLayout.ConfirmBoxCenter(screen), MainMenuLayout.ConfirmBoxSize);
-        _ui.Bevel.Panel(box, opaque: true);
+        _ui.Bevel.Dialog(box);
         _ui.Bevel.Heading(question, box.Center.X, box.Top + 28f);
         if (name is not null)
         {

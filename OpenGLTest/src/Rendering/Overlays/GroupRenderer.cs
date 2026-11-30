@@ -1,6 +1,8 @@
 using System.Numerics;
 using VoxelEngine.Data;
+using VoxelEngine.UI;
 using VoxelEngine.UI.Groups;
+using VoxelEngine.UI.Widgets;
 using static VoxelEngine.UI.UiTheme;
 
 namespace VoxelEngine.Rendering.Overlays;
@@ -25,6 +27,7 @@ internal sealed class GroupRenderer(UIRenderer ui)
         ui.DrawPanelFrame(card, opaque: true);
         ui.DrawTextMiddle("GROUP", new Vector2(card.Center.X, GroupLayout.Line(canvas, 34f)), ui.HeadScale, Rgba.White);
 
+        using var _ = ui.UseFont(UiFont.Body);
         if (!view.Connected)
             ui.DrawTextMiddle("Groups need a server: host or join one",
                 new Vector2(card.Center.X, GroupLayout.Line(canvas, 160f)), ui.CountScale, TextDim);
@@ -34,8 +37,8 @@ internal sealed class GroupRenderer(UIRenderer ui)
             DrawNoGroup(view, canvas, card.Center.X, time);
 
         if (!string.IsNullOrEmpty(view.Notice))
-            ui.DrawTextMiddle(ui.FittedText(view.Notice, ui.CountScale, card.Size.X - 40f),
-                new Vector2(card.Center.X, GroupLayout.NoticeY(canvas)), ui.CountScale, AccentGold);
+            ui.TextBlocks.Draw(view.Notice, new UiRect(new Vector2(card.Center.X, GroupLayout.NoticeY(canvas)),
+                new Vector2(card.Size.X - 40f, 44f)), ui.CountScale, AccentGold, TextAlign.Center, middle: true);
         ui.DrawButton(GroupLayout.CloseButton(canvas), "CLOSE", true, SlotBorderColor);
     }
 
@@ -56,7 +59,8 @@ internal sealed class GroupRenderer(UIRenderer ui)
     private void DrawGroup(Vector2 canvas, float centerX, string code, Networking.GroupStateData group)
     {
         ui.DrawTextMiddle("INVITE CODE", new Vector2(centerX, GroupLayout.Line(canvas, 84f)), ui.CountScale, TextDim);
-        ui.DrawTextMiddle(code, new Vector2(centerX, GroupLayout.Line(canvas, 124f)), ui.HeadScale, AccentGold);
+        using (ui.UseFont(UiFont.Display))
+            ui.DrawTextMiddle(code, new Vector2(centerX, GroupLayout.Line(canvas, 124f)), ui.HeadScale, AccentGold);
 
         var left = GroupLayout.MemberLeft(canvas);
         var rows = GroupLayout.MemberRows;

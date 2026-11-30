@@ -1,6 +1,7 @@
 using System.Numerics;
 using VoxelEngine.Data;
 using VoxelEngine.Simulation.Logistics;
+using VoxelEngine.UI;
 using VoxelEngine.UI.SideConfig;
 using VoxelEngine.UI.Widgets;
 using static VoxelEngine.UI.UiTheme;
@@ -46,8 +47,8 @@ internal sealed class SideConfigRenderer(UIRenderer ui)
         var hintText = view.RecipeMode ? RecipeHint(view, canvas)
             : view.IsPipe ? "Pull takes items out, push delivers them in"
             : "Pull takes input in, push hands output out";
-        ui.DrawTextCenteredY(ui.FittedText(hintText, ui.CountScale, hint.Size.X), hint.Left, hint.Center.Y, ui.CountScale,
-            TextDim);
+        using (ui.UseFont(UiFont.Body))
+            ui.TextBlocks.Draw(hintText, hint, ui.CountScale, TextDim, middle: true);
 
         if (view.RecipeMode)
             DrawRecipes(view, canvas, timeSeconds);
@@ -59,18 +60,17 @@ internal sealed class SideConfigRenderer(UIRenderer ui)
         {
             var recipe = SideConfigLayout.RecipeButton(canvas);
             var picked = view.Picked >= 0 && view.Picked < view.Recipes.Count ? view.Recipes[view.Picked].Name : "AUTO";
-            var label = view.RecipeMode ? "SIDES" : ui.FittedText($"RECIPE: {picked}", ui.CountScale, recipe.Size.X - Inset);
-            Button(recipe, label, Hovered(view, recipe), LinkBlue, lit: view.RecipeMode);
+            ui.Bevel.Toggle(recipe, view.RecipeMode ? "SIDES" : $"RECIPE: {picked}", view.RecipeMode, LinkBlue);
         }
 
-        var close = SideConfigLayout.CloseButton(canvas);
-        Button(close, "CLOSE", Hovered(view, close), SlotBorderColor, lit: false);
+        ui.Bevel.Button(SideConfigLayout.CloseButton(canvas), "CLOSE", true, SlotBorderColor);
     }
 
     private void DrawRow(SideConfigView view, int face, Vector2 canvas)
     {
         var name = SideConfigLayout.Name(face, canvas);
         var against = view.Neighbors[face];
+        ui.Bevel.Tile(name, hovered: view.IsPipe && view.PortNames[face] != null && Hovered(view, name));
         ui.DrawTextCenteredY(SideRoles.FaceNames[face].ToUpperInvariant(), name.Left + Inset, name.Center.Y - 10f,
             ui.CountScale, Rgba.White);
         var below = against ?? "nothing";
@@ -79,16 +79,16 @@ internal sealed class SideConfigRenderer(UIRenderer ui)
             var port = view.Ports[face];
             // The port first: a long station name is what gets cut
             below = $"{(port >= 0 && port < ports.Length ? ports[port] : "Auto")}: {against}";
-            if (Hovered(view, name)) ui.DrawRect(name.Center, name.Size, ButtonHover);
         }
-        ui.DrawTextCenteredY(ui.FittedText(below, ui.CountScale, name.Size.X - Inset), name.Left + Inset,
-            name.Center.Y + 12f, ui.CountScale, against != null ? TextDim : SlotBorderColor);
+        using (ui.UseFont(UiFont.Body))
+            ui.DrawTextCenteredY(ui.FittedText(below, ui.CountScale, name.Size.X - 2f * Inset), name.Left + Inset,
+                name.Center.Y + 12f, ui.CountScale, against != null ? TextDim : SlotBorderColor);
 
         if (view.IsPipe)
         {
             var toggle = SideConfigLayout.Toggle(face, canvas);
             var linked = view.Connected[face];
-            Button(toggle, linked ? "LINKED" : "CUT", Hovered(view, toggle), linked ? ReadyGreen : DangerRed, lit: true);
+            ui.Bevel.Toggle(toggle, linked ? "LINKED" : "CUT", true, linked ? ReadyGreen : DangerRed);
         }
 
         for (var i = 0; i < SideConfigLayout.RoleOrder.Length; i++)
@@ -96,7 +96,7 @@ internal sealed class SideConfigRenderer(UIRenderer ui)
             var role = SideConfigLayout.RoleOrder[i];
             var rect = SideConfigLayout.RoleButton(face, i, canvas);
             var picked = view.Roles[face] == role;
-            Button(rect, LabelOf(role), Hovered(view, rect), picked ? ColorOf(role) : SlotBorderColor, picked);
+            ui.Bevel.Toggle(rect, LabelOf(role), picked, ColorOf(role));
         }
     }
 
@@ -116,14 +116,8 @@ internal sealed class SideConfigRenderer(UIRenderer ui)
         {
             var rect = SideConfigLayout.RecipeCell(index, canvas);
             var picked = view.Picked == index - 1;
-            var hovered = Hovered(view, rect);
-            ui.DrawRect(rect.Center, rect.Size, picked ? Shade(ReadyGreen, 3) : hovered ? ButtonHover : ChipBackground);
-            ui.DrawBorder(rect.Center, rect.Size, Border.Standard, picked ? ReadyGreen : SlotBorderColor);
-            if (index == 0)
-            {
-                ui.DrawTextMiddle("AUTO", rect.Center, ui.CountScale, picked ? Rgba.White : TextDim);
-                continue;
-            }
+            ui.Bevel.Toggle(rect, index == 0 ? "AUTO" : "", picked, ReadyGreen);
+            if (index == 0) continue;
             var (resultId, count, _) = view.Recipes[index - 1];
             ui.DrawIdIcon(rect.Center, rect.Size.X - 18f, resultId, 0f, timeSeconds);
             if (count > 1)
@@ -132,17 +126,4 @@ internal sealed class SideConfigRenderer(UIRenderer ui)
     }
 
     private static bool Hovered(SideConfigView view, UiRect rect) => view.Hover is { } p && rect.Contains(p);
-
-    // A button: a picked one filled in a dark shade of its accent, a hovered one lit, its border in the accent
-    private void Button(UiRect rect, string label, bool hovered, Rgba accent, bool lit)
-    {
-        var fill = lit ? Shade(accent, 3) : hovered ? ButtonHover : ChipBackground;
-        ui.DrawRect(rect.Center, rect.Size, hovered && lit ? Shade(accent, 2) : fill);
-        ui.DrawBorder(rect.Center, rect.Size, Border.Standard, accent);
-        ui.DrawTextMiddle(label, rect.Center, ui.CountScale, lit ? Rgba.White : TextDim);
-    }
-
-    // The accent darkened to a 1/divisor share, nearly opaque
-    private static Rgba Shade(Rgba accent, int divisor) =>
-        new((byte)(accent.R / divisor), (byte)(accent.G / divisor), (byte)(accent.B / divisor), 240);
 }

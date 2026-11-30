@@ -571,7 +571,10 @@ back to 0 right after, like the chrome; it composes the widgets: a raised box dr
 right first, a button eases toward `Bevels.ButtonHover` over `UiConfig.HoverEaseSeconds` (`HoverTweens`, keyed by the
 button's rect) and draws `ButtonPressed` sunk by `UiConfig.PressDepth` while the left button is held over it
 (`UIRenderer.PointerDown`), and an accent (gold picked, green confirm, red delete) colors its top-left band and tints
-its face. `Bevel` is the GL-free twin (`Classify`, `Shade`, `For`); `BevelTests` locks the rules.
+its face. The other shared widgets are a dialog (a dim over the screen and an opaque panel), a sunken tile (a rune, a
+study item, a recipe card) outlined in an accent when picked and lit under the pointer, and a toggle whose face fills
+with a dark shade of its accent while on (the wrench's roles, the spell builder's stages and staff slots). A button's
+label is the display font shrunk to fit, then the body font, and only then cut. `Bevel` is the GL-free twin (`Classify`, `Shade`, `For`); `BevelTests` locks the rules.
 
 **UI text.** The UI has two faces (`UiFont`): kongtext for titles, buttons, tabs and counts and the narrower Pixel
 Operator (CC0, `assets/fonts/PixelOperator.ttf`) for body text, which fits about half again as many characters.

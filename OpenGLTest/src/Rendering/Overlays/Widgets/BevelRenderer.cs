@@ -84,6 +84,45 @@ internal sealed class BevelRenderer
     /// <summary>A sunken well: an item slot, a list's background.</summary>
     internal void Inset(UiRect rect) => Draw(rect, Bevels.Inset);
 
+    /// <summary>A dialog over the screen: a dim over everything drawn so far, then an opaque raised panel.</summary>
+    internal void Dialog(UiRect box)
+    {
+        var screen = _ui.ScreenSize;
+        _ui.DrawRect(screen * 0.5f, screen, DialogDim);
+        Panel(box, opaque: true);
+    }
+
+    /// <summary>
+    /// A sunken tile (a rune, a study item, a recipe card, a row of a picker): lit while <paramref name="hovered"/>, and
+    /// outlined in <paramref name="outline"/> when it is picked, met or ready.
+    /// </summary>
+    internal void Tile(UiRect rect, Rgba? outline = null, bool hovered = false)
+    {
+        var style = hovered ? Bevels.Inset with { FillTop = TileHover, FillBottom = TileHover } : Bevels.Inset;
+        Draw(rect, outline is { } color ? style with { Outline = color } : style);
+    }
+
+    /// <summary>
+    /// A toggle in <paramref name="accent"/>'s color: while <paramref name="on"/> its face fills with a dark shade of
+    /// the accent and its rim takes the accent, otherwise it is a plain chip with the accent along its rim; either eases
+    /// toward the hover look under the pointer. The label is white while on, dim while off.
+    /// </summary>
+    internal void Toggle(UiRect rect, string label, bool on, Rgba accent)
+    {
+        var rest = on
+            ? new BevelStyle(Rgba.Lerp(Ink, accent, 0.55f), Rgba.Lerp(Ink, accent, 0.35f), Ink, accent,
+                Rgba.Lerp(Ink, accent, 0.2f), Chamfer: 1)
+            : Bevels.Chip with { Light = Rgba.Lerp(Bevels.Chip.Light, accent, 0.5f) };
+        var t = _hover.Step(rect, _ui.IsHovered(rect.Center, rect.Size), Now);
+        Draw(rect, BevelStyle.Lerp(rest, on ? rest with { Light = Rgba.White } : Bevels.ButtonHover with { Chamfer = 1 }, t));
+        Label(rect, label, on ? Rgba.White : TextDim);
+    }
+
+    // The dim behind a dialog, a hovered tile's fill and the ink a toggle's accent is shaded toward
+    private static readonly Rgba DialogDim = Rgba.Gray(0f, 0.6f);
+    private static readonly Rgba TileHover = new(36, 33, 42, 235);
+    private static readonly Rgba Ink = new(10, 8, 12);
+
     /// <summary>A text field's sunken box, outlined gold while it has the keyboard.</summary>
     internal void Field(UiRect rect, bool focused) => Draw(rect, focused ? Bevels.InsetFocused : Bevels.Inset);
 

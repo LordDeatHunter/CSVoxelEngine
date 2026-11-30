@@ -20,13 +20,14 @@ namespace VoxelEngine.Rendering.Overlays;
 internal sealed class WaystoneRenderer
 {
     private const float Margin = 14f;
-    // Room for the widest tag ("underground") and a four-digit distance; a longer distance pushes the tag left
-    private const float DistanceColumn = 230f;
-    private const float RealmColumn = 240f;
+    // Room for the widest tag ("underground") and a four-digit distance in the body font; a longer distance pushes the
+    // tag left
+    private const float DistanceColumn = 130f;
+    private const float RealmColumn = 130f;
 
-    private static readonly Rgba Backdrop = Rgba.Gray(0f, 0.55f);
     private static readonly Rgba UndergroundColor = new(196, 172, 136);
     private static readonly Rgba SkyColor = new(150, 205, 255);
+    private static readonly Rgba RowFill = new(255, 255, 255, 8);
 
     private readonly GL _gl;
     private readonly UIRenderer _ui;
@@ -54,23 +55,16 @@ internal sealed class WaystoneRenderer
         }
     }
 
-    private void DrawDialogBox(UiRect box)
-    {
-        var canvas = _ui.ScreenSize;
-        _ui.DrawRect(canvas * 0.5f, canvas, Backdrop);
-        _ui.DrawRect(box.Center, box.Size, CardBackground);
-        _ui.DrawBorder(box.Center, box.Size, Border.Standard, SlotBorderColor);
-        _ui.DrawRect(new Vector2(box.Center.X, box.Top + 3f), new Vector2(box.Size.X - 4f, 2f), AccentGold);
-    }
-
     private void DrawPopup(WaystoneView view)
     {
         var canvas = _ui.ScreenSize;
         var box = WaystoneLayout.PopupBox(canvas);
-        DrawDialogBox(box);
-        _ui.DrawTextMiddle(_ui.FittedText(view.Name, _ui.HeadScale, box.Size.X - Margin * 4f),
-            WaystoneLayout.PopupNameCenter(canvas), _ui.HeadScale, AccentGold);
-        _ui.DrawTextMiddle(WaystoneText.DiscoveredLine, WaystoneLayout.PopupLineCenter(canvas), _ui.CountScale, Rgba.White);
+        _ui.Bevel.Dialog(box);
+        var name = _ui.FitLine(view.Name, _ui.HeadScale, box.Size.X - Margin * 4f);
+        _ui.DrawTextMiddle(name.Text, WaystoneLayout.PopupNameCenter(canvas), name.Scale, AccentGold);
+        using (_ui.UseFont(UiFont.Body))
+            _ui.DrawTextMiddle(WaystoneText.DiscoveredLine, WaystoneLayout.PopupLineCenter(canvas), _ui.CountScale,
+                Rgba.White);
         _ui.DrawButton(WaystoneLayout.ConfirmButton(canvas, view.CanRename), "CONFIRM", true, ReadyGreen);
         if (view.CanRename)
             _ui.DrawButton(WaystoneLayout.RenameButton(canvas), "RENAME", true, AccentGold);
@@ -80,11 +74,15 @@ internal sealed class WaystoneRenderer
     {
         var canvas = _ui.ScreenSize;
         var box = WaystoneLayout.RenameBox(canvas);
-        DrawDialogBox(box);
+        _ui.Bevel.Dialog(box);
         _ui.DrawTextMiddle(WaystoneText.RenameTitle, WaystoneLayout.RenameTitleCenter(canvas), _ui.HeadScale, Rgba.White);
         var field = WaystoneLayout.RenameField(canvas);
         _ui.DrawInputField(field.Center, field.Size, view.RenameField, focused: true, view.Name, time);
-        _ui.DrawTextMiddle(WaystoneText.RenameHint, WaystoneLayout.RenameHintCenter(canvas), _ui.CountScale, TextDim);
+        using (_ui.UseFont(UiFont.Body))
+        {
+            var hint = _ui.FitLine(WaystoneText.RenameHint, _ui.CountScale, box.Size.X - Margin * 2f);
+            _ui.DrawTextMiddle(hint.Text, WaystoneLayout.RenameHintCenter(canvas), hint.Scale, TextDim);
+        }
         _ui.DrawButton(WaystoneLayout.RenameOk(canvas), "RENAME", view.CanSubmitRename, ReadyGreen);
         _ui.DrawButton(WaystoneLayout.RenameCancel(canvas), "CANCEL", true, SlotBorderColor);
     }
@@ -95,24 +93,25 @@ internal sealed class WaystoneRenderer
         _ui.DrawPanelFrame(WaystoneLayout.Panel(canvas));
 
         var title = WaystoneLayout.Title(canvas);
-        _ui.DrawTextCenteredY(_ui.FittedText(view.Name, _ui.HeadScale, title.Size.X), title.Left, title.Center.Y,
-            _ui.HeadScale, AccentGold);
+        var name = _ui.FitLine(view.Name, _ui.HeadScale, title.Size.X);
+        _ui.DrawTextCenteredY(name.Text, title.Left, title.Center.Y, name.Scale, AccentGold);
 
         var search = WaystoneLayout.SearchBox(canvas);
         _ui.DrawInputField(search.Center, search.Size, view.Search.Text, view.SearchFocused, WaystoneText.SearchPlaceholder,
             time);
 
+        using var _ = _ui.UseFont(UiFont.Body);
         var footer = WaystoneLayout.Footer(canvas);
         var (mana, met) = WaystoneText.ManaLine(view.Mana.Free, view.Mana.MoreThanHalf);
-        _ui.DrawTextMiddle(_ui.FittedText(mana, _ui.CountScale, footer.Size.X), footer.Center, _ui.CountScale,
-            met ? ReadyGreen : DangerRed);
+        _ui.TextBlocks.Draw(mana, footer, _ui.CountScale, met ? ReadyGreen : DangerRed, TextAlign.Center, middle: true);
 
         var list = WaystoneLayout.List(canvas);
+        _ui.Bevel.Inset(list);
         var rows = view.LastRows;
         if (rows.Count == 0)
         {
             var empty = view.Search.IsEmpty ? WaystoneText.NoneFound : WaystoneText.NothingMatches;
-            _ui.DrawTextCenteredFitted(empty, list.Center.X, list.Top + 12f, _ui.CountScale, TextDim, list.Size.X);
+            _ui.TextBlocks.Draw(empty, list, _ui.CountScale, TextDim, TextAlign.Center, middle: true);
             return;
         }
 
@@ -139,7 +138,7 @@ internal sealed class WaystoneRenderer
     private void DrawRow(UiRect row, in WaystoneRow waystone, Vector2? hover, UiRect list)
     {
         var hovered = waystone.Selectable && hover is { } p && row.Contains(p) && list.Contains(p);
-        _ui.DrawRect(row.Center, row.Size, hovered ? HoverBackground : waystone.Current ? SelectedBackground : SlotBackground);
+        _ui.DrawRect(row.Center, row.Size, hovered ? HoverBackground : waystone.Current ? SelectedBackground : RowFill);
         if (waystone.Current)
             _ui.DrawRect(new Vector2(row.Left + 2f, row.Center.Y), new Vector2(4f, row.Size.Y), AccentGold);
 

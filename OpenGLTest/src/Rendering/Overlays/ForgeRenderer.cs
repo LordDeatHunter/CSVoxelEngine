@@ -39,21 +39,22 @@ internal sealed class ForgeRenderer
         if (view.Kind == ForgeListKind.Metals)
         {
             DrawMetals(view, canvas, time, headingDegrees);
-            DrawCloseButton(ForgeLayout.CloseButton(canvas), view.Hover);
+            DrawCloseButton(ForgeLayout.CloseButton(canvas));
             return;
         }
 
         var metal = Inventory.DisplayName(view.InputId);
         var line = ForgeLayout.StackLine(canvas);
-        _ui.DrawTextCenteredY(_ui.FittedText($"{metal} x{view.InputCount} on the {view.Title.ToLowerInvariant()}", _ui.CountScale, line.Size.X),
-            line.Left, line.Center.Y, _ui.CountScale, TextDim);
+        using var _ = _ui.UseFont(UiFont.Body);
+        _ui.TextBlocks.Draw($"{metal} x{view.InputCount} on the {view.Title.ToLowerInvariant()}", line, _ui.CountScale,
+            TextDim, middle: true);
 
         var recipes = view.Recipes;
         if (recipes.Count == 0)
         {
             var grid = ForgeLayout.Grid(canvas);
-            _ui.DrawTextCenteredFitted($"Not enough {metal} for any recipe yet: stack more on the {view.Title.ToLowerInvariant()}", grid.Center.X,
-                grid.Top + 12f, _ui.CountScale, TextDim, grid.Size.X);
+            _ui.TextBlocks.Draw($"Not enough {metal} for any recipe yet: stack more on the {view.Title.ToLowerInvariant()}",
+                grid, _ui.CountScale, TextDim, TextAlign.Center);
         }
         else
         {
@@ -65,7 +66,7 @@ internal sealed class ForgeRenderer
                     view.Hover, time, headingDegrees);
         }
 
-        DrawCloseButton(ForgeLayout.CloseButton(canvas), view.Hover);
+        DrawCloseButton(ForgeLayout.CloseButton(canvas));
     }
 
     // A smeltery's metal list: a line saying what a pick does, then one card per molten metal (its ingot's icon, its
@@ -73,13 +74,13 @@ internal sealed class ForgeRenderer
     private void DrawMetals(ForgeView view, Vector2 canvas, float time, float headingDegrees)
     {
         var line = ForgeLayout.StackLine(canvas);
-        _ui.DrawTextCenteredY(_ui.FittedText("Pick the metal its faucets pour", _ui.CountScale, line.Size.X),
-            line.Left, line.Center.Y, _ui.CountScale, TextDim);
+        using var _ = _ui.UseFont(UiFont.Body);
+        _ui.TextBlocks.Draw("Pick the metal its faucets pour", line, _ui.CountScale, TextDim, middle: true);
         var grid = ForgeLayout.Grid(canvas);
         if (view.Metals.Count == 0)
         {
-            _ui.DrawTextCenteredFitted("Nothing molten yet: charge it with metal and light it", grid.Center.X,
-                grid.Top + 12f, _ui.CountScale, TextDim, grid.Size.X);
+            _ui.TextBlocks.Draw("Nothing molten yet: charge it with metal and light it", grid, _ui.CountScale, TextDim,
+                TextAlign.Center);
             return;
         }
         _ui.EnsureDepthCleared();
@@ -89,11 +90,7 @@ internal sealed class ForgeRenderer
             var metal = view.Metals[i];
             var card = ForgeLayout.Card(i, canvas);
             var hovered = view.Hover is { } p && card.Contains(p);
-            _ui.DrawRect(card.Center, card.Size, hovered ? HoverBackground : SlotBackground);
-            if (metal.MaterialId == view.SelectedMaterial)
-                _ui.DrawBorder(card.Center, card.Size, Border.Standard, AccentGold);
-            else if (hovered)
-                _ui.DrawBorder(card.Center, card.Size, Border.Thin, AccentGold);
+            _ui.Bevel.Tile(card, metal.MaterialId == view.SelectedMaterial ? AccentGold : null, hovered);
             var iconCenter = new Vector2(card.Left + Margin + CardIcon * 0.5f, card.Center.Y);
             if (ContentRegistry.IconOfMaterial(metal.MaterialId) is var icon and not 0)
                 _ui.DrawIdIcon(iconCenter, CardIcon, icon, headingDegrees, time);
@@ -111,16 +108,12 @@ internal sealed class ForgeRenderer
         float time, float headingDegrees)
     {
         var hovered = hover is { } p && card.Contains(p);
-        _ui.DrawRect(card.Center, card.Size, hovered ? HoverBackground : SlotBackground);
+        // The recipe already picked on the station keeps a gold outline
+        _ui.Bevel.Tile(card, picked ? AccentGold : null, hovered);
 
         var style = RarityStyle.Of(Rarities.Of(recipe.ResultId, null));
         _ui.Chrome.DrawRow(card.Center, card.Size, style, time, index);
-        _ui.DrawRect(new Vector2(card.Left + 2f, card.Center.Y), new Vector2(4f, card.Size.Y), style.AccentOr(SlotBorderColor));
-        // The recipe already picked on the station keeps a heavy gold frame; hovering any other card a thin one
-        if (picked)
-            _ui.DrawBorder(card.Center, card.Size, Border.Standard, AccentGold);
-        else if (hovered)
-            _ui.DrawBorder(card.Center, card.Size, Border.Thin, AccentGold);
+        _ui.DrawRect(new Vector2(card.Left + 4f, card.Center.Y), new Vector2(4f, card.Size.Y - 8f), style.AccentOr(SlotBorderColor));
 
         var iconCenter = new Vector2(card.Left + Margin + CardIcon * 0.5f, card.Center.Y);
         _ui.DrawIdIcon(iconCenter, CardIcon, recipe.ResultId, headingDegrees, time);
@@ -135,11 +128,5 @@ internal sealed class ForgeRenderer
             card.Center.Y + 11f, _ui.CountScale, TextDim);
     }
 
-    private void DrawCloseButton(UiRect rect, Vector2? hover)
-    {
-        var hovered = hover is { } p && rect.Contains(p);
-        _ui.DrawRect(rect.Center, rect.Size, hovered ? ButtonHover : ChipBackground);
-        _ui.DrawBorder(rect.Center, rect.Size, Border.Standard, SlotBorderColor);
-        _ui.DrawTextMiddle("CLOSE", rect.Center, _ui.CountScale, Rgba.White);
-    }
+    private void DrawCloseButton(UiRect rect) => _ui.Bevel.Button(rect, "CLOSE", true, SlotBorderColor);
 }

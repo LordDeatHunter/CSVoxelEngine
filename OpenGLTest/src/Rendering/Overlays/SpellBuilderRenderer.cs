@@ -67,10 +67,9 @@ internal sealed class SpellBuilderRenderer
     {
         var canvas = _ui.ScreenSize;
         var panel = SpellBuilderLayout.PanelRect(canvas);
-        _ui.DrawRect(panel.Center, panel.Size, CardBackground);
-        _ui.DrawBorder(panel.Center, panel.Size, Border.Standard, SlotBorderColor);
-        _ui.DrawRect(new Vector2(panel.Center.X, panel.Top + 3f), new Vector2(panel.Size.X - 4f, 2f), AccentGold);
+        _ui.DrawPanelFrame(panel);
         _ui.DrawText(SpellBuilderText.Title, SpellBuilderLayout.TitleOrigin(canvas), _ui.HeadScale, Rgba.White);
+        using var _ = _ui.UseFont(UiFont.Body);
 
         if (!HeldStaff.TryGet(inventory, out var staff, out var stack))
         {
@@ -103,8 +102,9 @@ internal sealed class SpellBuilderRenderer
         for (var shelf = 0; shelf < SpellBuilderCatalog.Shelves.Length; shelf++)
         {
             var kind = SpellBuilderCatalog.Shelves[shelf];
-            _ui.DrawText(SpellBuilderText.ShelfHeaders[shelf], SpellBuilderLayout.ShelfHeaderOrigin(shelf, canvas),
-                _ui.CountScale, AccentGold);
+            using (_ui.UseFont(UiFont.Display))
+                _ui.DrawText(SpellBuilderText.ShelfHeaders[shelf], SpellBuilderLayout.ShelfHeaderOrigin(shelf, canvas),
+                    _ui.CountScale, AccentGold);
 
             var parts = view.Shelf(kind);
             var known = Math.Min(parts.Count, SpellBuilderLayout.TilesPerShelf);
@@ -114,12 +114,11 @@ internal sealed class SpellBuilderRenderer
                 var rect = SpellBuilderLayout.ShelfTileRect(shelf, index, canvas);
                 var used = view.Active.Contains(part);
                 var allowed = part.IsAllowedBy(staff.AllowedTags);
-                _ui.DrawRect(rect.Center, rect.Size,
-                    used ? SelectedBackground : _ui.IsHovered(rect.Center, rect.Size) ? HoverBackground : SlotBackground);
-                if (used) _ui.DrawBorder(rect.Center, rect.Size, Border.Standard, ColorOf(part));
+                _ui.Bevel.Tile(rect, used ? ColorOf(part) : null, _ui.IsHovered(rect.Center, rect.Size));
                 _ui.DrawTexture(new Vector2(rect.Left + 15f, rect.Center.Y), new Vector2(14f), circle,
                     allowed ? ColorOf(part) : TextDim);
-                _ui.DrawTextCenteredY(part.DisplayName, rect.Left + 28f, rect.Center.Y, small,
+                var name = _ui.FitLine(part.DisplayName, small, rect.Size.X - 34f);
+                _ui.DrawTextCenteredY(name.Text, rect.Left + 28f, rect.Center.Y, name.Scale,
                     !allowed ? DangerRed : used ? Rgba.White : TextDim);
             }
 
@@ -128,7 +127,7 @@ internal sealed class SpellBuilderRenderer
             for (var index = known; index < total; index++)
             {
                 var rect = SpellBuilderLayout.ShelfTileRect(shelf, index, canvas);
-                _ui.DrawRect(rect.Center, rect.Size, SlotBackground);
+                _ui.Bevel.Tile(rect);
                 _ui.DrawTextMiddle("?", rect.Center, small, TextDim);
             }
         }
@@ -220,12 +219,8 @@ internal sealed class SpellBuilderRenderer
         for (var i = 0; i < count; i++)
         {
             var rect = SpellBuilderLayout.StageChipRect(i, count, canvas);
-            var active = i == view.Stage;
-            _ui.DrawRect(rect.Center, rect.Size,
-                active ? SelectedBackground : _ui.IsHovered(rect.Center, rect.Size) ? HoverBackground : SlotBackground);
-            _ui.DrawBorder(rect.Center, rect.Size, Border.Standard, active ? SelectedBorderColor : SlotBorderColor);
-            _ui.DrawTextMiddle(SpellBuilderText.StageNames[Math.Min(i, SpellBuilderText.StageNames.Length - 1)],
-                rect.Center, _ui.CountScale, active ? Rgba.White : TextDim);
+            _ui.Bevel.Toggle(rect, SpellBuilderText.StageNames[Math.Min(i, SpellBuilderText.StageNames.Length - 1)],
+                i == view.Stage, AccentGold);
         }
     }
 
@@ -245,9 +240,7 @@ internal sealed class SpellBuilderRenderer
             var rect = SpellBuilderLayout.ReagentTileRect(i, canvas);
             var over = _ui.IsHovered(rect.Center, rect.Size);
             if (over) hovered = i;
-            _ui.DrawRect(rect.Center, rect.Size, over ? HoverBackground : SlotBackground);
-            _ui.DrawBorder(rect.Center, rect.Size, Border.Standard,
-                view.Active.Contains(reagents[i]) ? ReadyGreen : SlotBorderColor);
+            _ui.Bevel.Tile(rect, view.Active.Contains(reagents[i]) ? ReadyGreen : null, over);
             if (!ReferenceEquals(reagents[i], dragged))
                 _ui.DrawIdIcon(rect.Center, rect.Size.X - 14f, reagents[i].ItemId, 0f, time);
         }
@@ -266,11 +259,7 @@ internal sealed class SpellBuilderRenderer
             var rect = SpellBuilderLayout.SlotRect(slot, count, canvas);
             var chosen = slot == view.Slot;
             var bound = component.IsBound(slot);
-            _ui.DrawRect(rect.Center, rect.Size, chosen ? SelectedBackground : SlotBackground);
-            _ui.DrawBorder(rect.Center, rect.Size, Border.Standard,
-                chosen ? SelectedBorderColor : bound ? AccentGold : SlotBorderColor);
-            _ui.DrawTextMiddle(SlotLabels[slot], rect.Center, _ui.CountScale,
-                bound ? AccentGold : chosen ? Rgba.White : TextDim);
+            _ui.Bevel.Toggle(rect, SlotLabels[slot], chosen, bound ? AccentGold : SlotBorderColor);
         }
 
         var origin = SpellBuilderLayout.DescriptionOrigin(canvas);

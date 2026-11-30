@@ -14,14 +14,14 @@ namespace VoxelEngine.UI.SideConfig;
 /// </summary>
 public static class SideConfigLayout
 {
-    public const float PanelWidth = 860f;
+    public const float PanelWidth = 960f;
     public const float PanelHeight = 600f;
     public const float TitleHeight = 40f;
     public const float HintHeight = 28f;
     public const float RowHeight = 54f;
     public const float Gap = 8f;
     public const float NameWidth = 330f;
-    public const float ToggleWidth = 120f;
+    public const float ToggleWidth = 144f;
     public const float ButtonWidth = 200f;
     public const float ButtonHeight = 44f;
     public const float RecipeButtonWidth = 320f;

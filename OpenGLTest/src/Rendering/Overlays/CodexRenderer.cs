@@ -46,16 +46,15 @@ internal sealed class CodexRenderer
     {
         var canvas = _ui.ScreenSize;
         var panel = CodexLayout.PanelRect(canvas);
-        _ui.DrawRect(panel.Center, panel.Size, CardBackground);
-        _ui.DrawBorder(panel.Center, panel.Size, Border.Standard, SlotBorderColor);
-        _ui.DrawRect(new Vector2(panel.Center.X, panel.Top + 3f), new Vector2(panel.Size.X - 4f, 2f), AccentGold);
+        _ui.DrawPanelFrame(panel);
         _ui.DrawText(CodexText.Title, CodexLayout.TitleOrigin(canvas), _ui.HeadScale, Rgba.White);
         var spine = CodexLayout.SpineRect(canvas);
-        _ui.DrawRect(spine.Center, spine.Size, SlotBorderColor);
+        _ui.Bevel.Draw(spine, Bevels.Inset with { Chamfer = 0 });
 
         var aspects = AspectRegistry.All;
         if (aspects.Count == 0) return;
         RefreshTexts(inventory);
+        using var _ = _ui.UseFont(UiFont.Body);
         DrawAspectList(inventory, view, canvas);
         DrawPage(inventory, aspects[Math.Clamp(view.Aspect, 0, aspects.Count - 1)], view.Aspect, canvas, time);
         DrawStudyStrip(view, canvas, time);
@@ -77,16 +76,17 @@ internal sealed class CodexRenderer
             var rect = CodexLayout.AspectRect(i, canvas);
             var chosen = i == view.Aspect;
             var met = CodexText.IsMet(aspect, inventory.StudiedItems);
-            _ui.DrawRect(rect.Center, rect.Size,
-                chosen ? SelectedBackground : _ui.IsHovered(rect.Center, rect.Size) ? HoverBackground : SlotBackground);
-            if (chosen) _ui.DrawBorder(rect.Center, rect.Size, Border.Standard, SelectedBorderColor);
+            _ui.Bevel.Tile(rect, chosen ? AccentGold : null, _ui.IsHovered(rect.Center, rect.Size));
 
             _ui.DrawTexture(new Vector2(rect.Left + 22f, rect.Center.Y), new Vector2(Dot), circle,
                 met ? ColorOf(aspect) : TextDim);
-            _ui.DrawTextCenteredY(met ? aspect.DisplayName : CodexText.Unknown, rect.Left + 44f, rect.Center.Y,
-                _ui.CountScale, met ? Rgba.White : TextDim);
             var progress = _progressTexts[i];
-            _ui.DrawTextCenteredY(progress, rect.Right - 12f - _ui.TextWidth(progress, _ui.CountScale), rect.Center.Y,
+            var progressWidth = _ui.TextWidth(progress, _ui.CountScale);
+            _ui.DrawTextCenteredY(
+                _ui.FittedText(met ? aspect.DisplayName : CodexText.Unknown, _ui.CountScale,
+                    rect.Size.X - 44f - 24f - progressWidth), rect.Left + 44f, rect.Center.Y, _ui.CountScale,
+                met ? Rgba.White : TextDim);
+            _ui.DrawTextCenteredY(progress, rect.Right - 12f - progressWidth, rect.Center.Y,
                 _ui.CountScale, aspect.IsMastered(inventory.StudiedItems) ? AccentGold : TextDim);
         }
     }
@@ -97,13 +97,18 @@ internal sealed class CodexRenderer
         var studied = inventory.StudiedItems;
         if (!CodexText.IsMet(aspect, studied))
         {
-            _ui.DrawText(CodexText.Unknown, origin, _ui.HeadScale, TextDim);
+            using (_ui.UseFont(UiFont.Display))
+                _ui.DrawText(CodexText.Unknown, origin, _ui.HeadScale, TextDim);
             DrawWrapped(CodexText.UnknownHint, canvas);
             return;
         }
 
         var color = ColorOf(aspect);
-        _ui.DrawText(aspect.DisplayName, origin, _ui.HeadScale, color);
+        using (_ui.UseFont(UiFont.Display))
+        {
+            var title = _ui.FitLine(aspect.DisplayName, _ui.HeadScale, CodexLayout.PageWidth);
+            _ui.DrawText(title.Text, origin, title.Scale, color);
+        }
         DrawWrapped(aspect.Description, canvas);
 
         var studies = aspect.Studies(studied);
@@ -111,8 +116,7 @@ internal sealed class CodexRenderer
         {
             var rect = CodexLayout.StageRect(i, aspect.Stages.Count, canvas);
             var reached = studies >= aspect.Stages[i].Studies;
-            _ui.DrawRect(rect.Center, rect.Size, SlotBackground);
-            _ui.DrawBorder(rect.Center, rect.Size, Border.Standard, reached ? color : SlotBorderColor);
+            _ui.Bevel.Tile(rect, reached ? color : null);
             var name = reached ? _stageTexts[index][i] : CodexText.Unknown;
             _ui.DrawTextMiddle(_ui.FittedText(name, _ui.CountScale, rect.Size.X - 12f),
                 rect.Center - new Vector2(0f, LineHeight * 0.45f), _ui.CountScale, reached ? Rgba.White : TextDim);
@@ -126,8 +130,7 @@ internal sealed class CodexRenderer
         {
             var rect = CodexLayout.AspectItemRect(i, canvas, stages);
             var known = studied.Contains(aspect.Items[i].Id);
-            _ui.DrawRect(rect.Center, rect.Size, SlotBackground);
-            _ui.DrawBorder(rect.Center, rect.Size, Border.Standard, known ? color : SlotBorderColor);
+            _ui.Bevel.Tile(rect, known ? color : null);
             if (known) _ui.DrawIdIcon(rect.Center, rect.Size.X - 14f, aspect.Items[i].Id, 0f, time);
         }
         // The item icons wrote depth; the marks of the unstudied tiles go over them
@@ -153,8 +156,7 @@ internal sealed class CodexRenderer
             var rect = CodexLayout.StudyTileRect(i, canvas);
             var over = _ui.IsHovered(rect.Center, rect.Size);
             if (over) hovered = i;
-            _ui.DrawRect(rect.Center, rect.Size, over ? HoverBackground : SlotBackground);
-            _ui.DrawBorder(rect.Center, rect.Size, Border.Standard, rows[i].Ready ? ReadyGreen : SlotBorderColor);
+            _ui.Bevel.Tile(rect, rows[i].Ready ? ReadyGreen : null, over);
             if (lifted && dragged == rows[i].Id) continue;
             _ui.DrawIdIcon(rect.Center - new Vector2(0f, 6f), rect.Size.X - 22f, rows[i].Id, 0f, time);
         }
