@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Data;
 using VoxelEngine.UI;
@@ -21,7 +22,7 @@ internal sealed class SettingsPageRenderer(UIRenderer ui)
     {
         var screen = ui.ScreenSize;
         ui.Bevel.Panel(SettingsLayout.Panel(screen));
-        ui.Bevel.Heading("SETTINGS", screen.X * 0.5f, SettingsLayout.TitleTop(screen));
+        ui.Bevel.Heading("SETTINGS", screen.X * 0.5f, SettingsLayout.TitleTop(screen), HeaderIcons.Settings);
 
         foreach (var column in SettingsRows.Columns)
         foreach (var section in column)
@@ -36,8 +37,8 @@ internal sealed class SettingsPageRenderer(UIRenderer ui)
     {
         var card = SettingsLayout.SectionRect(section, screen);
         ui.Bevel.Card(card);
-        ui.DrawTextCenteredY(section.ToUpperInvariant(), card.Left + Space.Lg, card.Top + SettingsLayout.SectionHeader * 0.5f,
-            ui.CountScale, AccentGold);
+        ui.Bevel.SectionHeader(section.ToUpperInvariant(), card.Left + Space.Lg, card.Top + SettingsLayout.SectionHeader * 0.5f,
+            HeaderIcons.Sections.GetValueOrDefault(section));
 
         using var _ = ui.UseFont(UiFont.Body);
         foreach (var row in SettingsRows.RowsInSection(section))

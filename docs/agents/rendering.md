@@ -574,7 +574,9 @@ button's rect) and draws `ButtonPressed` sunk by `UiConfig.PressDepth` while the
 its face. The other shared widgets are a dialog (a dim over the screen and an opaque panel), a sunken tile (a rune, a
 study item, a recipe card) outlined in an accent when picked and lit under the pointer, and a toggle whose face fills
 with a dark shade of its accent while on (the wrench's roles, the spell builder's stages and staff slots). A button's
-label is the display font shrunk to fit, then the body font, and only then cut. `Bevel` is the GL-free twin (`Classify`, `Shade`, `For`); `BevelTests` locks the rules.
+label is the display font shrunk to fit, then the body font, and only then cut. Page titles and section headers carry an
+item or block icon beside them, named in one table (`HeaderIcons`, resolved through the content registry; a name that
+no longer resolves just draws no icon, and `HeaderIconsTests` catches it). `Bevel` is the GL-free twin (`Classify`, `Shade`, `For`); `BevelTests` locks the rules.
 
 **UI text.** The UI has two faces (`UiFont`): kongtext for titles, buttons, tabs and counts and the narrower Pixel
 Operator (CC0, `assets/fonts/PixelOperator.ttf`) for body text, which fits about half again as many characters.

@@ -57,7 +57,7 @@ internal sealed class MenuRenderer : IDisposable
 
         var card = PauseMenuLayout.Card(screen, view.HostLines.Count);
         _ui.Bevel.Panel(card);
-        _ui.Bevel.Heading("PAUSED", screen.X * 0.5f, PauseMenuLayout.TitleTop(screen, view.Page));
+        _ui.Bevel.Heading("PAUSED", screen.X * 0.5f, PauseMenuLayout.TitleTop(screen, view.Page), HeaderIcons.Paused);
         for (var i = 0; i < PauseMenuLayout.Labels.Length; i++)
         {
             var label = i == 2 && view.IsHosting ? PauseMenuLayout.CloseServerLabel : PauseMenuLayout.Labels[i];
@@ -127,7 +127,7 @@ internal sealed class MenuRenderer : IDisposable
                 break;
 
             case MainMenuPage.AddServer:
-                DrawFormCard(screen, view.Page, "ADD SERVER");
+                DrawFormCard(screen, view.Page, "ADD SERVER", HeaderIcons.Server);
                 DrawLabeledField(MainMenuLayout.NameFieldCenter(screen), "NAME", view.ServerName,
                     view.Focus == MenuField.ServerName, WorldNames.DefaultName, time);
                 DrawLabeledField(MainMenuLayout.SeedFieldCenter(screen), "ADDRESS", view.Address,
@@ -137,7 +137,7 @@ internal sealed class MenuRenderer : IDisposable
                 break;
 
             case MainMenuPage.DirectConnect:
-                DrawFormCard(screen, view.Page, "DIRECT CONNECT");
+                DrawFormCard(screen, view.Page, "DIRECT CONNECT", HeaderIcons.Server);
                 DrawLabeledField(MainMenuLayout.NameFieldCenter(screen), "ADDRESS", view.Address,
                     view.Focus == MenuField.Address, "192.168.1.10 or host:25566", time);
                 DrawNotice(view, screen);
@@ -154,7 +154,7 @@ internal sealed class MenuRenderer : IDisposable
                 break;
 
             case MainMenuPage.Create:
-                DrawFormCard(screen, view.Page, "NEW WORLD");
+                DrawFormCard(screen, view.Page, "NEW WORLD", HeaderIcons.NewWorld);
                 DrawLabeledField(MainMenuLayout.NameFieldCenter(screen), "NAME", view.Name,
                     view.Focus == MenuField.Name, WorldNames.DefaultName, time);
                 DrawLabeledField(MainMenuLayout.SeedFieldCenter(screen), "SEED", view.Seed,
@@ -163,7 +163,7 @@ internal sealed class MenuRenderer : IDisposable
                 break;
 
             case MainMenuPage.Edit:
-                DrawFormCard(screen, view.Page, "EDIT WORLD");
+                DrawFormCard(screen, view.Page, "EDIT WORLD", HeaderIcons.EditWorld);
                 DrawLabeledField(MainMenuLayout.NameFieldCenter(screen), "NAME", view.Name,
                     view.Focus == MenuField.Name, WorldNames.DefaultName, time);
                 DrawBottomPair(screen, view.Page, "SAVE");
@@ -197,10 +197,10 @@ internal sealed class MenuRenderer : IDisposable
     }
 
     // A form page's card with its title
-    private void DrawFormCard(Vector2 screen, MainMenuPage page, string title)
+    private void DrawFormCard(Vector2 screen, MainMenuPage page, string title, string icon)
     {
         _ui.Bevel.Panel(MainMenuLayout.FormCard(screen));
-        _ui.Bevel.Heading(title, screen.X * 0.5f, MainMenuLayout.TitleTop(screen, page));
+        _ui.Bevel.Heading(title, screen.X * 0.5f, MainMenuLayout.TitleTop(screen, page), icon);
     }
 
     // The confirm / BACK pair across the bottom of a form or list page.
@@ -254,7 +254,7 @@ internal sealed class MenuRenderer : IDisposable
     // The worlds list with its CREATE / BACK buttons.
     private void DrawWorldsPage(MainMenuView view, Vector2 screen)
     {
-        DrawListPage(view, screen, $"WORLDS ({view.Worlds.Count})", view.Worlds.Count, view.ScrollOffset,
+        DrawListPage(view, screen, $"WORLDS ({view.Worlds.Count})", HeaderIcons.Worlds, view.Worlds.Count, view.ScrollOffset,
             view.WorldListFailed ? "World list could not be read" : "No worlds yet - create one", WorldRow);
         DrawBottomPair(screen, MainMenuPage.Worlds, "CREATE");
     }
@@ -263,7 +263,7 @@ internal sealed class MenuRenderer : IDisposable
     // DIRECT CONNECT / HOST / BACK under it.
     private void DrawMultiplayerPage(MainMenuView view, Vector2 screen, float time)
     {
-        DrawListPage(view, screen, "MULTIPLAYER", view.Servers.Count, view.ServerScrollOffset,
+        DrawListPage(view, screen, "MULTIPLAYER", HeaderIcons.Multiplayer, view.Servers.Count, view.ServerScrollOffset,
             view.ServerListFailed ? "Server list unavailable" : "No servers yet - add one", ServerRow);
         var labels = MainMenuLayout.Labels.MultiplayerBar;
         for (var i = 0; i < labels.Length; i++)
@@ -282,7 +282,7 @@ internal sealed class MenuRenderer : IDisposable
     // NEW WORLD and BACK across the bottom.
     private void DrawHostPage(MainMenuView view, Vector2 screen, float time)
     {
-        DrawListPage(view, screen, "HOST A WORLD", view.Worlds.Count, view.ScrollOffset,
+        DrawListPage(view, screen, "HOST A WORLD", HeaderIcons.Host, view.Worlds.Count, view.ScrollOffset,
             view.WorldListFailed ? "World list could not be read" : "No worlds yet - make a new one", HostRow);
 
         var portCenter = MainMenuLayout.PortFieldCenter(screen);
@@ -300,11 +300,11 @@ internal sealed class MenuRenderer : IDisposable
     // A scrolled list page (worlds, multiplayer, host): the frame and title, the sunken well, the scissored rows
     // (name and detail on their own lines), the scrollbar and edge fades, the empty-state line and the notice. The
     // page draws its bottom buttons after.
-    private void DrawListPage(MainMenuView view, Vector2 screen, string title, int count, float scrollOffset,
+    private void DrawListPage(MainMenuView view, Vector2 screen, string title, string icon, int count, float scrollOffset,
         string emptyText, ListRowDrawer drawRow)
     {
         _ui.Bevel.Panel(MainMenuLayout.ListFrame(screen));
-        _ui.Bevel.Heading(title, screen.X * 0.5f, MainMenuLayout.TitleTopY);
+        _ui.Bevel.Heading(title, screen.X * 0.5f, MainMenuLayout.TitleTopY, icon);
 
         var list = MainMenuLayout.ListRect(screen);
         _ui.Bevel.Inset(list);

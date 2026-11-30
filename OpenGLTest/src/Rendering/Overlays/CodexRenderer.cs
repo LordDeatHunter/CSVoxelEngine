@@ -47,7 +47,7 @@ internal sealed class CodexRenderer
         var canvas = _ui.ScreenSize;
         var panel = CodexLayout.PanelRect(canvas);
         _ui.DrawPanelFrame(panel);
-        _ui.DrawText(CodexText.Title, CodexLayout.TitleOrigin(canvas), _ui.HeadScale, Rgba.White);
+        _ui.Bevel.Title(CodexText.Title, CodexLayout.TitleOrigin(canvas), HeaderIcons.Codex);
         var spine = CodexLayout.SpineRect(canvas);
         _ui.Bevel.Draw(spine, Bevels.Inset with { Chamfer = 0 });
 

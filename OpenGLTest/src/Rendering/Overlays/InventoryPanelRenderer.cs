@@ -54,8 +54,8 @@ internal sealed class InventoryPanelRenderer
         var screen = _ui.ScreenSize;
         var height = InventoryPanelLayout.PanelHeight(screen);
         _ui.DrawPanelFrame(UiRect.FromTopLeft(new Vector2(PanelLeft, PanelTop), new Vector2(PanelWidth, height)));
-        _ui.DrawTextCenteredY("INVENTORY", PanelLeft + PanelPad + Space.Sm,
-            PanelTop + PanelPad + InventoryPanelLayout.TitleHeight * 0.5f, _ui.CountScale, AccentGold);
+        _ui.Bevel.SectionHeader("INVENTORY", PanelLeft + PanelPad + Space.Sm,
+            PanelTop + PanelPad + InventoryPanelLayout.TitleHeight * 0.5f, HeaderIcons.Inventory);
 
         DrawFilterChips(inventory, view);
 

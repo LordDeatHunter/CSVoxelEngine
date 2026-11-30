@@ -68,7 +68,7 @@ internal sealed class SpellBuilderRenderer
         var canvas = _ui.ScreenSize;
         var panel = SpellBuilderLayout.PanelRect(canvas);
         _ui.DrawPanelFrame(panel);
-        _ui.DrawText(SpellBuilderText.Title, SpellBuilderLayout.TitleOrigin(canvas), _ui.HeadScale, Rgba.White);
+        _ui.Bevel.Title(SpellBuilderText.Title, SpellBuilderLayout.TitleOrigin(canvas), HeaderIcons.SpellWorkbench);
         using var _ = _ui.UseFont(UiFont.Body);
 
         if (!HeldStaff.TryGet(inventory, out var staff, out var stack))

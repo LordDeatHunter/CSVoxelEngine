@@ -290,6 +290,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   and BevelBand.cs beside it
       TextBlock.cs             # GL-free overflow rule for a box of text: wrap, shrink to a floor, cut the last line only then (FittedBlock)
       TextAlign.cs             # left, center or right lines in a text block
+      HeaderIcons.cs           # the item or block beside each page title and settings section header, by content name
       GameSettings.cs          # player settings with JSON persistence (settings.json), plus the HOST page's last port and
                                #   UPnP choice (HostPort, HostUpnp; not reset with the settings)
       Primitives.cs            # Vertex-layout mesh factories for simple shapes

@@ -187,14 +187,53 @@ internal sealed class BevelRenderer
     }
 
     /// <summary>A page or dialog title: <paramref name="text"/> in the display font at the head size, centered on
-    /// <paramref name="centerX"/> from <paramref name="top"/>, over a short gold rule.</summary>
-    internal void Heading(string text, float centerX, float top)
+    /// <paramref name="centerX"/> from <paramref name="top"/> together with its <see cref="HeaderIcons"/> icon
+    /// (<paramref name="icon"/>, a content name; null for none), over a short gold rule.</summary>
+    internal void Heading(string text, float centerX, float top, string? icon = null)
     {
         using var _ = _ui.UseFont(UiFont.Display);
-        _ui.DrawTextCentered(text, centerX, top, _ui.HeadScale, Rgba.White);
-        var width = _ui.TextWidth(text, _ui.HeadScale) + 2f * Space.Lg;
+        var textWidth = _ui.TextWidth(text, _ui.HeadScale);
+        var id = icon != null ? HeaderIcons.IdOf(icon) : (ushort)0;
+        var iconRoom = id != 0 ? HeadingIcon + Space.Sm : 0f;
+        var left = centerX - (textWidth + iconRoom) * 0.5f;
+        if (id != 0)
+            _ui.DrawIdIcon(new Vector2(left + HeadingIcon * 0.5f, top + TextSize.Head * 0.5f), HeadingIcon, id, 0f, 0f);
+        _ui.DrawText(text, new Vector2(left + iconRoom, top), _ui.HeadScale, Rgba.White);
+        var width = textWidth + iconRoom + 2f * Space.Lg;
         _ui.DrawRect(new Vector2(centerX, top + TextSize.Head + Space.Md), new Vector2(width, 2f), AccentGold);
     }
+
+    /// <summary>A page title left-aligned from <paramref name="topLeft"/>: its <see cref="HeaderIcons"/> icon (a content
+    /// name), then <paramref name="text"/> in the display font at the head size.</summary>
+    internal void Title(string text, Vector2 topLeft, string icon)
+    {
+        using var _ = _ui.UseFont(UiFont.Display);
+        var id = HeaderIcons.IdOf(icon);
+        if (id != 0)
+        {
+            _ui.DrawIdIcon(topLeft + new Vector2(HeadingIcon * 0.5f, TextSize.Head * 0.5f), HeadingIcon, id, 0f, 0f);
+            topLeft.X += HeadingIcon + Space.Sm;
+        }
+        _ui.DrawText(text, topLeft, _ui.HeadScale, Rgba.White);
+    }
+
+    /// <summary>A section header left-aligned at <paramref name="left"/> on the line through <paramref name="centerY"/>:
+    /// its <see cref="HeaderIcons"/> icon (a content name; null for none), then <paramref name="text"/> in gold.</summary>
+    internal void SectionHeader(string text, float left, float centerY, string? icon)
+    {
+        using var _ = _ui.UseFont(UiFont.Display);
+        var id = icon != null ? HeaderIcons.IdOf(icon) : (ushort)0;
+        if (id != 0)
+        {
+            _ui.DrawIdIcon(new Vector2(left + SectionIcon * 0.5f, centerY), SectionIcon, id, 0f, 0f);
+            left += SectionIcon + Space.Sm;
+        }
+        _ui.DrawTextCenteredY(text, left, centerY, _ui.CountScale, AccentGold);
+    }
+
+    // The icon sizes beside a page title and beside a section header
+    private const float HeadingIcon = 34f;
+    private const float SectionIcon = 24f;
 
     // A one-line label centered in the box: the display font shrunk to the inner width, the narrow body font when even
     // that would cut it, and cut only when neither fits
