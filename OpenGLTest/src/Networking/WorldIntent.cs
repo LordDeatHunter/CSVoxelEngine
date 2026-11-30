@@ -103,6 +103,11 @@ public enum NetIntentKind : byte
     /// purely cosmetic, the server only shows the others the poof when that player's gear grants one. Edits no cell
     /// (protocol 118).</summary>
     AirJump = 21,
+
+    /// <summary>The wrench's recipe pick on the machine at the cell the intent names: <see cref="WorldIntent.Slot"/> is an
+    /// index into its kind's <see cref="Simulation.Power.MachineRecipes.For"/>, or -1 for auto. The server judges the
+    /// wrench in hand and the reach; the pick reaches every client on the station snapshot (protocol 131).</summary>
+    PickRecipe = 22,
 }
 
 /// <summary>Which left-click attack an <see cref="NetIntentKind.Attack"/> intent carries (see
@@ -154,6 +159,7 @@ public enum NetAttackKind : byte
 /// <item><see cref="NetIntentKind.SideConfig"/>: the pipe's or machine's cell, the side (<see cref="Slot"/>) and the role
 /// and connection (<see cref="Material"/>).</item>
 /// <item><see cref="NetIntentKind.AirJump"/>: nothing beyond the eye and aim.</item>
+/// <item><see cref="NetIntentKind.PickRecipe"/>: the machine's cell and the recipe's index (<see cref="Slot"/>, -1 auto).</item>
 /// </list>
 /// GL-free and content-free.
 /// </summary>
@@ -199,7 +205,7 @@ public readonly record struct WorldIntent(
         Kind is NetIntentKind.BreakComplete or NetIntentKind.Place or NetIntentKind.Use or NetIntentKind.Throw
             or NetIntentKind.Cast or NetIntentKind.Hammer or NetIntentKind.Waystone or NetIntentKind.Forge
             or NetIntentKind.StumpHit or NetIntentKind.SelectMetal or NetIntentKind.UseCharge or NetIntentKind.HeavyCharge
-            or NetIntentKind.Shoot or NetIntentKind.SideConfig or NetIntentKind.AirJump;
+            or NetIntentKind.Shoot or NetIntentKind.SideConfig or NetIntentKind.AirJump or NetIntentKind.PickRecipe;
 
     public static WorldIntent BreakStart(Vector3 eye, Vector3 direction, Vector3 cell) =>
         new(NetIntentKind.BreakStart, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true);
@@ -275,6 +281,9 @@ public readonly record struct WorldIntent(
 
     /// <summary>Whether a <see cref="NetIntentKind.SideConfig"/> intent leaves a pipe's side connected.</summary>
     public bool SideConnected => (Material & SideConfigOffBit) == 0;
+
+    public static WorldIntent PickRecipe(Vector3 eye, Vector3 direction, Vector3 cell, int pick) =>
+        new(NetIntentKind.PickRecipe, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true, Slot: pick);
 
     public static WorldIntent SelectMetal(Vector3 eye, Vector3 direction, Vector3 cell, byte materialId) =>
         new(NetIntentKind.SelectMetal, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true,

@@ -17,4 +17,10 @@ public enum SideConfigHitKind : byte
 
     /// <summary>One of a side's role buttons.</summary>
     Role,
+
+    /// <summary>The RECIPE button, which switches between the side rows and the recipe grid (a machine's).</summary>
+    Recipes,
+
+    /// <summary>A cell of the recipe grid: auto or one recipe.</summary>
+    RecipeCell,
 }

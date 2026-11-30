@@ -479,8 +479,10 @@ public static class NetFraming
     /// client would drop them.
     /// 129: the squirrel (<see cref="NetEntityKind.Squirrel"/>); an older client would drop it.
     /// 130: each power network's capacity and stall after its speed (<c>PowerManager.WriteNet</c>); an older client would
-    /// misread the station snapshot.</summary>
-    public const int ProtocolVersion = 130;
+    /// misread the station snapshot.
+    /// 131: each machine's picked recipe on the station snapshot (<c>MachineManager.WriteNet</c>) and the
+    /// <see cref="NetIntentKind.PickRecipe"/> intent; an older peer would misread both.</summary>
+    public const int ProtocolVersion = 131;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

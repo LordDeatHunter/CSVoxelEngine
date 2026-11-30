@@ -219,7 +219,7 @@ internal sealed class UiPasses
             if (sideConfig.IsOpen)
             {
                 _owner.Ui.SetOverlay(new Vector2(0f, sideConfig.Transition.SlideY), sideConfig.Transition.Alpha);
-                _owner.Ui.SideConfig.Draw(sideConfig);
+                _owner.Ui.SideConfig.Draw(sideConfig, time);
                 _owner.Ui.ClearOverlay();
             }
         }

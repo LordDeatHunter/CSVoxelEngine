@@ -18,6 +18,9 @@ public sealed class StationSaveData
     /// <summary>The powered crushers and sawmills holding something (plans/TODO.md P-21).</summary>
     public List<MachineData>? Machines { get; set; }
 
+    /// <summary>The machines whose recipe was picked (plans/TODO.md P-21).</summary>
+    public List<MachinePickData>? MachinePicks { get; set; }
+
     /// <summary>The machines whose side roles were set away from the default (plans/TODO.md P-20).</summary>
     public List<SideRoleData>? SideRoles { get; set; }
 
@@ -238,6 +241,15 @@ public sealed class StationSaveData
         public string? Input { get; set; }
         public int Count { get; set; }
         public float Progress { get; set; }
+    }
+
+    /// <summary>One machine's picked recipe: its machine kind and the recipe's name (see
+    /// <see cref="Simulation.Power.MachineRecipes"/>).</summary>
+    public sealed class MachinePickData
+    {
+        public int[]? Cell { get; set; }
+        public string? Kind { get; set; }
+        public string? Recipe { get; set; }
     }
 
     /// <summary>One machine's six side roles (<see cref="Simulation.Logistics.SideRoles.Faces"/> order, each a

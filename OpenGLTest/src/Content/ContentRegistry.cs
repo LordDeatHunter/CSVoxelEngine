@@ -482,14 +482,6 @@ public static class ContentRegistry
         return null;
     }
 
-    /// <summary>The sawmill recipe taking this id, or null when a sawmill does nothing to it.</summary>
-    public static CrushRecipe? SawRecipeForInput(ushort id)
-    {
-        foreach (var recipe in SawRecipes)
-            if (recipe.InputId == id) return recipe;
-        return null;
-    }
-
     /// <summary>First crush recipe taking this id, or null when it is not crushable.</summary>
     public static CrushRecipe? CrushRecipeForInput(ushort id)
     {

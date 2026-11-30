@@ -579,10 +579,11 @@ public sealed class VisualScenario
 
     // sideconfig drives the wrench's side configuration like a player's clicks: "action" open (with "pos" [x, y, z], the
     // pipe's or machine's cell: a wrench's right-click there), set (with "side" north, south, west, east, up or down,
-    // "role" pull, push, both or none, and "linked", default true) or close.
+    // "role" pull, push, both or none, and "linked", default true), recipes (a machine's recipe grid, "on" default true),
+    // pick (with "recipe", a machine recipe's name, or "auto") or close.
     private static VisualStep ReadSideConfig(JsonElement element, int index)
     {
-        var action = ReadChoice(element, index, "sideconfig", "action", ["open", "set", "close"]);
+        var action = ReadChoice(element, index, "sideconfig", "action", ["open", "set", "recipes", "pick", "close"]);
         return action switch
         {
             "open" => new VisualStep { Op = "sideconfig", Action = action, Pos = ReadPos(element, index, "sideconfig") },
@@ -593,6 +594,15 @@ public sealed class VisualScenario
                 Row = 1 + Array.IndexOf(SideNames, ReadChoice(element, index, "sideconfig", "side", SideNames)),
                 Text = ReadChoice(element, index, "sideconfig", "role", ["pull", "push", "both", "none"]),
                 On = !element.TryGetProperty("linked", out var linked) || linked.GetBoolean(),
+            },
+            "recipes" => new VisualStep { Op = "sideconfig", Action = action, On = ReadOpen(element) },
+            "pick" => new VisualStep
+            {
+                Op = "sideconfig",
+                Action = action,
+                Text = element.TryGetProperty("recipe", out var recipe) && recipe.GetString() is { Length: > 0 } name
+                    ? name
+                    : throw new InvalidOperationException($"Step {index + 1}: sideconfig pick needs a \"recipe\" name or \"auto\"."),
             },
             _ => new VisualStep { Op = "sideconfig", Action = action },
         };

@@ -590,7 +590,8 @@ internal sealed class WorldPersistence
         if (saved == null)
             return;
         var skipped = _world.Lanterns.Restore(saved.Lanterns) + _campfires.Restore(saved.Campfires) + _querns.Restore(saved.Querns)
-            + _world.Machines.Restore(saved.Machines) + _world.Machines.Ports.Restore(saved.SideRoles)
+            + _world.Machines.Restore(saved.Machines) + _world.Machines.RestorePicks(saved.MachinePicks)
+            + _world.Machines.Ports.Restore(saved.SideRoles)
             + _world.Pipes.Ports.Restore(saved.PipeRoles) + _world.FluidPipes.Ports.Restore(saved.FluidPipeRoles)
             + _kilns.Restore(saved.Kilns) + _casting.Restore(saved.Casts) + _world.Chests.Restore(saved.Chests)
             + _world.Waystones.Restore(saved.Waystones) + _world.Smithing.Restore(saved)
@@ -613,6 +614,7 @@ internal sealed class WorldPersistence
             Campfires = _campfires.Capture(),
             Querns = _querns.Capture(),
             Machines = _world.Machines.Capture(),
+            MachinePicks = _world.Machines.CapturePicks(),
             SideRoles = _world.Machines.Ports.Capture(),
             PipeRoles = _world.Pipes.Ports.Capture(),
             FluidPipeRoles = _world.FluidPipes.Ports.Capture(),

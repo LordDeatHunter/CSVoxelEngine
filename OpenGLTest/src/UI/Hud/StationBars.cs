@@ -193,14 +193,16 @@ public static class StationBars
             : null;
 
     /// <summary>The status line of a machine: what a crusher or sawmill holds and how many (or that it is empty, and
-    /// its speed), and a bellows' speed; a stalled or jammed <paramref name="network"/> says so instead of its speed.</summary>
+    /// its speed), and what its picked recipe makes (<paramref name="makes"/>, null on auto), and a bellows' speed; a
+    /// stalled or jammed <paramref name="network"/> says so instead of its speed.</summary>
     public static string MachineDetail(MachineKind kind, float speed, MachineManager.MachineState? state,
-        PowerNetwork? network = null)
+        PowerNetwork? network = null, string? makes = null)
     {
         if (kind == MachineKind.Bellows) return Turning(speed, network);
+        var into = makes == null ? "" : $" into {makes}";
         return state is { Count: > 0 }
-            ? $"{state.Count} {Inventory.DisplayName(state.InputId)}"
-            : $"Empty, {Turning(speed, network).ToLowerInvariant()}";
+            ? $"{state.Count} {Inventory.DisplayName(state.InputId)}{into}"
+            : $"Empty{(makes == null ? "" : $", makes {makes}")}, {Turning(speed, network).ToLowerInvariant()}";
     }
 
     /// <summary>The status line of a power block that is not a machine (a source, a shaft, a gearbox, a clutch): its speed

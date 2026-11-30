@@ -81,7 +81,7 @@ public sealed class MachineTests
             power.Update(0.1f, manager, authoritative: true);
             machines.Update(0.1f, manager, power, drops, Chests, new PipeManager(), NoPump);
         }
-        var recipe = MachineManager.RecipeFor(kind, input)!;
+        var recipe = machines.RecipeFor(MachineCell, kind, input)!;
         var ids = drops.Drops.Select(d => d.BlockId).ToList();
         Assert.Equal(recipe.ResultCount, ids.Count(id => id == recipe.ResultId));
         foreach (var (id, count) in recipe.Byproducts)

@@ -207,7 +207,7 @@ internal sealed class BlockInteractions
         if (_world.IsClientMode) return true;
         var inventory = player.Inventory;
         var selected = inventory.SelectedBlockId;
-        if (selected != 0 && inventory.SelectedCount > 0 && MachineManager.RecipeFor(kind, selected) != null)
+        if (selected != 0 && inventory.SelectedCount > 0 && _world.Machines.RecipeFor(cell, kind, selected) != null)
         {
             var taken = _world.Machines.TryInsert(cell, kind, selected, inventory.SelectedCount);
             if (!player.IsCreative)

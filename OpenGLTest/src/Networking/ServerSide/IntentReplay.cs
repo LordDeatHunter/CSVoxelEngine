@@ -220,6 +220,10 @@ internal sealed class IntentReplay
                     && _state.World.Interactions.Smeltery.Select(intent.Cell, intent.Material);
             case NetIntentKind.SideConfig:
                 return SideConfigFor(player, intent);
+            case NetIntentKind.PickRecipe:
+                return SideConfigInteraction.IsWrench(player.Inventory.HeldItem)
+                       && Vector3.Distance(intent.Eye, intent.Cell + new Vector3(0.5f)) <= World.InteractionReach + 1f
+                       && _state.World.Interactions.SideConfig.ApplyPick((intent.X, intent.Y, intent.Z), intent.Slot);
             default:
                 return false;
         }

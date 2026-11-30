@@ -17,8 +17,10 @@ namespace VoxelEngine.Simulation.Power;
 /// <summary>
 /// The powered machines (plans/TODO.md P-21): the machine blocks of the power networks (<see cref="PowerKind.Machine"/>)
 /// worked at their network's speed. A crusher or a sawmill holds a stack of one input (up to
-/// <see cref="MachineConfig.InputCap"/>, put in by right-click, <see cref="TryInsert"/>) and works one unit for its block's
-/// <see cref="PowerProfile.Seconds"/> at speed 1, throwing the recipe's result and byproducts out on top of itself; a
+/// <see cref="MachineConfig.InputCap"/>, put in by right-click, <see cref="TryInsert"/>) and works one unit (its recipe's
+/// input count) for its block's <see cref="PowerProfile.Seconds"/> at speed 1 by the recipe its player picked
+/// (<see cref="Pick"/>, <see cref="MachineRecipes"/>; the first that takes the input until one is picked), throwing the
+/// recipe's result and byproducts out on top of itself; a
 /// mechanical bellows strokes the tuyere it stands against every <see cref="MachineConfig.BellowsStrokeSeconds"/> at speed
 /// 1. A crusher or a sawmill also moves items through the chests against it by its side roles (<see cref="Ports"/>,
 /// plans/TODO.md P-20): every <see cref="MachineConfig.PortSeconds"/> it pulls an input it has a recipe for from a chest
@@ -41,6 +43,7 @@ public sealed class MachineManager
     }
 
     private readonly Dictionary<(int X, int Y, int Z), MachineState> _machines = new();
+    private readonly Dictionary<(int X, int Y, int Z), (MachineKind Kind, int Index)> _picks = new();
     private readonly Dictionary<(int X, int Y, int Z), float> _strokeClocks = new();
     private readonly List<(int X, int Y, int Z)> _stale = new();
     private float _portClock;
@@ -51,13 +54,26 @@ public sealed class MachineManager
     /// <summary>What the machine at <paramref name="cell"/> holds, or null when it holds nothing.</summary>
     public MachineState? StateAt((int X, int Y, int Z) cell) => _machines.GetValueOrDefault(cell);
 
-    /// <summary>The recipe a <paramref name="kind"/> machine works <paramref name="inputId"/> by, or null for none.</summary>
-    public static CrushRecipe? RecipeFor(MachineKind kind, ushort inputId) => kind switch
+    /// <summary>The recipe the <paramref name="kind"/> machine at <paramref name="cell"/> was set to work (an index into
+    /// <see cref="MachineRecipes.For"/>), or <see cref="MachineRecipes.Auto"/> when nobody set one.</summary>
+    public int PickAt((int X, int Y, int Z) cell, MachineKind kind) =>
+        _picks.TryGetValue(cell, out var pick) && pick.Kind == kind ? pick.Index : MachineRecipes.Auto;
+
+    /// <summary>Sets the <paramref name="kind"/> machine at <paramref name="cell"/> to work recipe <paramref name="pick"/>
+    /// (or <see cref="MachineRecipes.Auto"/>); false when it is none of that kind's. What it holds stays: a stack the new
+    /// recipe does not take waits, unworked, to be taken back.</summary>
+    public bool Pick((int X, int Y, int Z) cell, MachineKind kind, int pick)
     {
-        MachineKind.Crush => ContentRegistry.CrushRecipeForInput(inputId),
-        MachineKind.Saw => ContentRegistry.SawRecipeForInput(inputId),
-        _ => null,
-    };
+        if (kind is MachineKind.None or MachineKind.Bellows || !MachineRecipes.IsPick(kind, pick)) return false;
+        if (pick == MachineRecipes.Auto) _picks.Remove(cell);
+        else _picks[cell] = (kind, pick);
+        return true;
+    }
+
+    /// <summary>The recipe the <paramref name="kind"/> machine at <paramref name="cell"/> works <paramref name="inputId"/>
+    /// by (its pick), or null when it takes none.</summary>
+    public MachineRecipe? RecipeFor((int X, int Y, int Z) cell, MachineKind kind, ushort inputId) =>
+        MachineRecipes.Resolve(kind, PickAt(cell, kind), inputId);
 
     /// <summary>The machine kind of the block at <paramref name="cell"/> (<see cref="MachineKind.None"/> for none).</summary>
     public static MachineKind KindAt(ChunkManager chunks, (int X, int Y, int Z) cell) =>
@@ -67,12 +83,12 @@ public sealed class MachineManager
 
     /// <summary>
     /// Puts up to <paramref name="count"/> of <paramref name="inputId"/> into the <paramref name="kind"/> machine at
-    /// <paramref name="cell"/>: only an input it has a recipe for, only onto an empty machine or a stack of the same
+    /// <paramref name="cell"/>: only an input its picked recipe takes, only onto an empty machine or a stack of the same
     /// input, and only up to <see cref="MachineConfig.InputCap"/>. Returns how many it took.
     /// </summary>
     public int TryInsert((int X, int Y, int Z) cell, MachineKind kind, ushort inputId, int count)
     {
-        if (count <= 0 || RecipeFor(kind, inputId) == null) return 0;
+        if (count <= 0 || RecipeFor(cell, kind, inputId) == null) return 0;
         if (!_machines.TryGetValue(cell, out var state))
         {
             state = new MachineState();
@@ -121,12 +137,13 @@ public sealed class MachineManager
             }
             if (pull) PullInput(cell, profile.Machine, chunks, chests);
             if (speed <= 0f || !_machines.TryGetValue(cell, out var state) || state.Count <= 0) continue;
+            // A stack its picked recipe does not take, or too few for one unit, waits
+            if (RecipeFor(cell, profile.Machine, state.InputId) is not { } recipe || state.Count < recipe.InputCount) continue;
             state.Progress += deltaTime * speed;
             if (state.Progress < profile.Seconds) continue;
             state.Progress = 0f;
-            state.Count--;
-            if (RecipeFor(profile.Machine, state.InputId) is { } recipe)
-                ThrowOut(cell, recipe, chunks, chests, pipes, drops);
+            state.Count -= recipe.InputCount;
+            ThrowOut(cell, recipe, chunks, chests, pipes, drops);
             if (state.Count == 0) _machines.Remove(cell);
         }
     }
@@ -144,7 +161,7 @@ public sealed class MachineManager
             for (var slot = 0; slot < chest.SlotCount; slot++)
             {
                 var stack = chest[slot];
-                if (stack.IsEmpty || stack.Instance != null || RecipeFor(kind, stack.Id) == null) continue;
+                if (stack.IsEmpty || stack.Instance != null || RecipeFor(cell, kind, stack.Id) == null) continue;
                 if (state is { Count: > 0 } && state.InputId != stack.Id) continue;
                 var taken = TryInsert(cell, kind, stack.Id, Math.Min(stack.Count, room));
                 if (taken <= 0) continue;
@@ -156,7 +173,7 @@ public sealed class MachineManager
 
     // One finished unit: the result and byproducts go into the chests and pipes on the pushing sides in turn, and what
     // none of them takes falls out on top of the machine
-    private void ThrowOut((int X, int Y, int Z) cell, CrushRecipe recipe, ChunkManager chunks, ChestManager chests,
+    private void ThrowOut((int X, int Y, int Z) cell, MachineRecipe recipe, ChunkManager chunks, ChestManager chests,
         PipeManager pipes, DropManager drops)
     {
         var top = new Vector3(cell.X, cell.Y + 1, cell.Z);
@@ -210,7 +227,7 @@ public sealed class MachineManager
         foreach (var (cell, state) in _machines)
         {
             if (chunks.ChunkAt(cell.X, cell.Y, cell.Z) == null) continue;
-            if (RecipeFor(KindAt(chunks, cell), state.InputId) == null) _stale.Add(cell);
+            if (!MachineRecipes.Accepts(KindAt(chunks, cell), state.InputId)) _stale.Add(cell);
         }
         foreach (var cell in _stale)
         {
@@ -224,10 +241,14 @@ public sealed class MachineManager
         foreach (var cell in Ports.Cells.Where(c => chunks.ChunkAt(c.X, c.Y, c.Z) != null
                      && KindAt(chunks, c) == MachineKind.None).ToList())
             Ports.Forget(cell);
+        foreach (var cell in _picks.Keys.Where(c => chunks.ChunkAt(c.X, c.Y, c.Z) != null
+                     && KindAt(chunks, c) != _picks[c].Kind).ToList())
+            _picks.Remove(cell);
     }
 
-    /// <summary>Writes every machine holding something (at most <see cref="StationNetCodec.MaxEntries"/>) and then the side
-    /// roles, for the station snapshot: what a client's look-at label shows and its wrench panel reads.</summary>
+    /// <summary>Writes every machine holding something (at most <see cref="StationNetCodec.MaxEntries"/>), the picked
+    /// recipes and then the side roles, for the station snapshot: what a client's look-at label shows and its wrench panel
+    /// reads.</summary>
     internal void WriteNet(PacketWriter writer)
     {
         var count = Math.Min(_machines.Count, StationNetCodec.MaxEntries);
@@ -238,6 +259,14 @@ public sealed class MachineManager
             writer.WriteId(state.InputId);
             writer.Write(state.Count);
             writer.Write(state.Progress);
+        }
+        var picks = Math.Min(_picks.Count, StationNetCodec.MaxEntries);
+        writer.Write(picks);
+        foreach (var ((x, y, z), pick) in _picks.Take(picks))
+        {
+            StationNetCodec.WriteCell(writer, x, y, z);
+            writer.Write((byte)pick.Kind);
+            writer.Write(pick.Index);
         }
         Ports.WriteNet(writer);
     }
@@ -258,6 +287,16 @@ public sealed class MachineManager
             var progress = StationNetCodec.ReadFinite(reader);
             _machines[cell] = new MachineState { InputId = input, Count = held, Progress = Math.Max(0f, progress) };
         }
+        var picks = StationNetCodec.ReadCount(reader);
+        _picks.Clear();
+        for (var i = 0; i < picks; i++)
+        {
+            var cell = StationNetCodec.ReadCell(reader);
+            var kind = (MachineKind)reader.ReadByte();
+            var index = reader.ReadInt();
+            if (index == MachineRecipes.Auto || !Pick(cell, kind, index))
+                throw new System.IO.InvalidDataException($"machine pick {kind}/{index}");
+        }
         Ports.ReadNet(reader);
     }
 
@@ -273,6 +312,38 @@ public sealed class MachineManager
             Progress = pair.Value.Progress,
         })
         .ToList();
+
+    /// <summary>Every picked recipe by its machine kind and recipe name, for <c>stations.json</c> (at most
+    /// <see cref="StationNetCodec.MaxEntries"/>).</summary>
+    internal List<StationSaveData.MachinePickData> CapturePicks() => _picks
+        .Take(StationNetCodec.MaxEntries)
+        .Select(pair => new StationSaveData.MachinePickData
+        {
+            Cell = [pair.Key.X, pair.Key.Y, pair.Key.Z],
+            Kind = pair.Value.Kind.ToString(),
+            Recipe = MachineRecipes.For(pair.Value.Kind)[pair.Value.Index].Name,
+        })
+        .ToList();
+
+    /// <summary>Adds the picks saved by <see cref="CapturePicks"/>; an entry with a bad cell or kind, or a recipe that no
+    /// longer exists, is dropped. Returns how many were dropped.</summary>
+    internal int RestorePicks(IReadOnlyList<StationSaveData.MachinePickData>? saved)
+    {
+        if (saved == null) return 0;
+        var skipped = 0;
+        foreach (var data in saved.Take(StationNetCodec.MaxEntries))
+        {
+            if (data == null || !StationSaveCodec.TryCell(data.Cell, out var cell)
+                || !Enum.TryParse<MachineKind>(data.Kind, out var kind))
+            {
+                skipped++;
+                continue;
+            }
+            var index = MachineRecipes.IndexOf(kind, data.Recipe);
+            if (index == MachineRecipes.Auto || !Pick(cell, kind, index)) skipped++;
+        }
+        return skipped;
+    }
 
     /// <summary>Adds the machines saved by <see cref="Capture"/>; an entry with a bad cell, count or an input that no
     /// longer resolves is dropped. Returns how many were dropped.</summary>

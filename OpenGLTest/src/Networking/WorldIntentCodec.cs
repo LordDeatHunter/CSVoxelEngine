@@ -20,6 +20,10 @@ public static class WorldIntentCodec
     /// <summary>Largest eye coordinate accepted: well past any reachable world position.</summary>
     public const float MaxCoordinate = 3.0e7f;
 
+    /// <summary>Largest recipe index a <see cref="NetIntentKind.PickRecipe"/> may name: far past any machine's recipe list
+    /// (a pick past the list parses and the server refuses it).</summary>
+    public const int MaxRecipePick = 4095;
+
     public static void Write(PacketWriter writer, int seq, in WorldIntent intent)
     {
         writer.Write(seq);
@@ -75,6 +79,10 @@ public static class WorldIntentCodec
             case NetIntentKind.Dodge:
                 writer.Write((byte)intent.Dodge);
                 break;
+            case NetIntentKind.PickRecipe:
+                WriteCell(writer, intent);
+                writer.Write(intent.Slot);
+                break;
             case NetIntentKind.BreakAbort:
                 WriteCell(writer, intent);
                 writer.Write(intent.Charge);
@@ -97,7 +105,7 @@ public static class WorldIntentCodec
     {
         seq = reader.ReadInt();
         var kind = (NetIntentKind)reader.ReadByte();
-        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.AirJump)
+        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.PickRecipe)
             throw new InvalidDataException($"unknown world intent {(byte)kind}");
 
         var eye = reader.ReadVector3();
@@ -207,6 +215,14 @@ public static class WorldIntentCodec
                 if (face >= 6 || (config & ~(WorldIntent.SideConfigOffBit | 3)) != 0)
                     throw new InvalidDataException($"bad side configuration {face}/{config}");
                 return new WorldIntent(kind, eye, direction, x, y, z, HasCell: true, Slot: face, Material: config);
+            }
+            case NetIntentKind.PickRecipe:
+            {
+                var (x, y, z) = ReadCell(reader);
+                var pick = reader.ReadInt();
+                if (pick is < -1 or > MaxRecipePick)
+                    throw new InvalidDataException($"bad recipe pick {pick}");
+                return new WorldIntent(kind, eye, direction, x, y, z, HasCell: true, Slot: pick);
             }
             default:
                 throw new InvalidDataException($"unknown world intent {(byte)kind}");

@@ -1,0 +1,84 @@
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
+using VoxelEngine.Content;
+using VoxelEngine.Content.Recipes;
+using VoxelEngine.Content.Stations;
+
+namespace VoxelEngine.Simulation.Power;
+
+/// <summary>
+/// The recipes each kind of powered machine works (plans/TODO.md P-21), GL-free and in a fixed order, so a recipe's index
+/// means the same on the server, every client and the wire: a crusher's are the quern's (<c>recipes/crush</c>); a sawmill's
+/// are its own (<c>recipes/saw</c>: a log into planks and sawdust) followed by every crafting recipe of one ingredient that
+/// needs the <c>saw</c> tool (planks, slabs, stairs, doors, trapdoors, the wooden gear), less the inputs a saw recipe of the
+/// same result already covers (a log is sawn into planks once, with its sawdust). A machine works the recipe its player
+/// picked (<see cref="Resolve"/>), or on <see cref="Auto"/> the first one that takes what it holds.
+/// </summary>
+public static class MachineRecipes
+{
+    /// <summary>The pick of a machine nobody set: it works the first recipe that takes its input.</summary>
+    public const int Auto = -1;
+
+    // The tool tag whose one-ingredient crafting recipes a sawmill works too
+    private const string SawTool = "saw";
+
+    // Built once from the loaded content, like the power block ids (content loads once a process)
+    private static readonly ConcurrentDictionary<MachineKind, IReadOnlyList<MachineRecipe>> Cache = new();
+
+    /// <summary>Every recipe a <paramref name="kind"/> machine works, in their fixed order (empty for a bellows).</summary>
+    public static IReadOnlyList<MachineRecipe> For(MachineKind kind) => Cache.GetOrAdd(kind, Build);
+
+    /// <summary>Whether a <paramref name="kind"/> machine has any recipe for <paramref name="id"/>.</summary>
+    public static bool Accepts(MachineKind kind, ushort id) => For(kind).Any(r => r.Accepts(id));
+
+    /// <summary>
+    /// The recipe a <paramref name="kind"/> machine with pick <paramref name="pick"/> works <paramref name="inputId"/> by:
+    /// the picked recipe when it takes the input, on <see cref="Auto"/> the first that does, else null.
+    /// </summary>
+    public static MachineRecipe? Resolve(MachineKind kind, int pick, ushort inputId)
+    {
+        var recipes = For(kind);
+        if (pick == Auto) return recipes.FirstOrDefault(r => r.Accepts(inputId));
+        return (uint)pick < (uint)recipes.Count && recipes[pick].Accepts(inputId) ? recipes[pick] : null;
+    }
+
+    /// <summary>Whether <paramref name="pick"/> is <see cref="Auto"/> or one of a <paramref name="kind"/> machine's recipes.</summary>
+    public static bool IsPick(MachineKind kind, int pick) => pick == Auto || (uint)pick < (uint)For(kind).Count;
+
+    /// <summary>The index of the <paramref name="kind"/> recipe named <paramref name="name"/>, or <see cref="Auto"/>.</summary>
+    public static int IndexOf(MachineKind kind, string? name)
+    {
+        var recipes = For(kind);
+        for (var i = 0; i < recipes.Count; i++)
+            if (recipes[i].Name == name) return i;
+        return Auto;
+    }
+
+    private static IReadOnlyList<MachineRecipe> Build(MachineKind kind)
+    {
+        switch (kind)
+        {
+            case MachineKind.Crush:
+                return ContentRegistry.CrushRecipes.Select(MachineRecipe.From).ToList();
+            case MachineKind.Saw:
+            {
+                var own = ContentRegistry.SawRecipes.Select(MachineRecipe.From).ToList();
+                var byHand = ContentRegistry.Recipes
+                    .Where(r => r.ToolTag == SawTool)
+                    .Select(MachineRecipe.From)
+                    .OfType<MachineRecipe>()
+                    .Select(r => r with
+                    {
+                        InputIds = r.InputIds
+                            .Where(id => !own.Any(s => s.ResultId == r.ResultId && s.Accepts(id)))
+                            .ToList(),
+                    })
+                    .Where(r => r.InputIds.Count > 0);
+                return [.. own, .. byHand];
+            }
+            default:
+                return [];
+        }
+    }
+}

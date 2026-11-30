@@ -7,6 +7,8 @@ using VoxelEngine.Networking.Client;
 using VoxelEngine.Platform;
 using VoxelEngine.Rendering;
 using VoxelEngine.Simulation.Logistics;
+using VoxelEngine.Simulation.Power;
+using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.SideConfig;
 
 namespace VoxelEngine.App;
@@ -64,6 +66,16 @@ internal sealed class SideConfigInput(InputManager inputManager, RenderManager r
         }
         var roles = w.Interactions.SideConfig.RolesFor(cell, target);
         View.IsPipe = target == SideConfigInteraction.Target.Pipe;
+        View.Recipes.Clear();
+        View.Picked = MachineRecipes.Auto;
+        if (!View.IsPipe)
+        {
+            var kind = MachineManager.KindAt(chunks, cell);
+            foreach (var recipe in MachineRecipes.For(kind))
+                View.Recipes.Add((recipe.ResultId, recipe.ResultCount, Inventory.DisplayName(recipe.ResultId)));
+            View.Picked = w.Machines.PickAt(cell, kind);
+        }
+        if (View.Recipes.Count == 0) View.RecipeMode = false;
         View.Title = BlockType.ById[id]?.DisplayName ?? "";
         for (var face = 0; face < SideRoles.Faces.Length; face++)
         {
@@ -81,9 +93,29 @@ internal sealed class SideConfigInput(InputManager inputManager, RenderManager r
     internal void HandleClick(Vector2 windowPos)
     {
         if (Program.ActiveWorld is not { IsPlaying: true } w || !View.IsOpen) return;
-        switch (SideConfigLayout.HitAt(renderManager.Ui.ToCanvas(windowPos), renderManager.Ui.ScreenSize, View.IsPipe,
+        var point = renderManager.Ui.ToCanvas(windowPos);
+        if (View.RecipeMode)
+        {
+            switch (SideConfigLayout.RecipeHitAt(point, renderManager.Ui.ScreenSize, View.Recipes.Count, out var pick))
+            {
+                case SideConfigHitKind.RecipeCell:
+                    Pick(w, pick);
+                    break;
+                case SideConfigHitKind.Recipes:
+                    View.RecipeMode = false;
+                    break;
+                case SideConfigHitKind.Close:
+                    Close();
+                    break;
+            }
+            return;
+        }
+        switch (SideConfigLayout.HitAt(point, renderManager.Ui.ScreenSize, View.IsPipe, View.Recipes.Count > 0,
                     out var face, out var role))
         {
+            case SideConfigHitKind.Recipes:
+                View.RecipeMode = true;
+                break;
             case SideConfigHitKind.Role:
                 Set(w, face, role, View.Connected[face]);
                 break;
@@ -106,6 +138,21 @@ internal sealed class SideConfigInput(InputManager inputManager, RenderManager r
                 new Vector3(cell.X, cell.Y, cell.Z), face, role, connected));
         Update(w);
     }
+
+    /// <summary>Sets the machine to work recipe <paramref name="pick"/> (-1 auto) as a click on the grid would: the scenario
+    /// seam. Predicted here and, connected, sent as a <see cref="NetIntentKind.PickRecipe"/> intent.</summary>
+    internal void Pick(World w, int pick)
+    {
+        var cell = View.Cell;
+        if (!w.Interactions.SideConfig.ApplyPick(cell, pick)) return;
+        if (session.Client != null)
+            w.RaiseIntent(WorldIntent.PickRecipe(w.Camera.Position, w.Camera.LastAimDirection,
+                new Vector3(cell.X, cell.Y, cell.Z), pick));
+        Update(w);
+    }
+
+    /// <summary>Shows the recipe grid (<paramref name="on"/>) or the side rows, as the RECIPE button would.</summary>
+    internal void ShowRecipes(bool on) => View.RecipeMode = on && View.Recipes.Count > 0;
 
     private void Capture(World w, bool open)
     {

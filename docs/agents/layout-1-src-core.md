@@ -371,6 +371,7 @@ OpenGLTest/
         CookRecipe.cs          # one compiled campfire recipe: raw input, cooked result and seconds on the fire
         CraftingRecipe.cs      # one compiled crafting recipe: what it makes and what one craft consumes
         CrushRecipe.cs         # one compiled quern recipe: crushable input and the crushed result
+        MachineRecipe.cs       # one recipe a powered machine works: accepted inputs, an input count a unit, result, byproducts
         WorkRecipe.cs          # one work-station recipe of a station folder: so many of an input stacked on the station ->
                                #   the result in hits (one per result), its byproduct and the item a waiting result needs
         MeltRecipe.cs          # block/item -> (material, ml)

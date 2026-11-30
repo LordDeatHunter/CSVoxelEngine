@@ -6,6 +6,7 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Magic;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Logistics;
+using VoxelEngine.Simulation.Power;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.VisualTest;
 
@@ -254,6 +255,18 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
                     _ => SideRole.Disabled,
                 }, linked);
                 break;
+            case "recipes":
+                sideConfig.ShowRecipes(linked);
+                break;
+            case "pick":
+            {
+                var kind = MachineManager.KindAt(world.GetChunkManager(), sideConfig.View.Cell);
+                var pick = MachineRecipes.IndexOf(kind, role);
+                if (pick == MachineRecipes.Auto && role != "auto")
+                    throw new InvalidOperationException($"the machine has no recipe named {role}.");
+                sideConfig.Pick(world, pick);
+                break;
+            }
             case "close":
                 sideConfig.Close();
                 break;

@@ -42,6 +42,7 @@ using VoxelEngine.Weather;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.Simulation.Logistics;
+using VoxelEngine.Simulation.Power;
 using VoxelEngine.Content.Shapes;
 using Xunit;
 using VoxelEngine.WorldGen.Hell;
@@ -1245,6 +1246,47 @@ public sealed class GameServerTests : IDisposable
         }
         Assert.True(Open(), "the watcher never saw the clutch disengage");
         Assert.True(Turning(), "the watcher never got the crank's network");
+    }
+
+    [Fact]
+    public void ARemotePlayersWrenchPicksASawmillsRecipeForEveryClient()
+    {
+        using var fitter = Connect("Fitter");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(fitter.Server!.Value.Spawn);
+        SetCell(arena.Front, ContentRegistry.RequireBlock("sawmill").Id, 2);
+        var key = ((int)arena.Front.X, (int)arena.Front.Y, (int)arena.Front.Z);
+        var pick = MachineRecipes.For(MachineKind.Saw).Count - 1;
+
+        // Bare-handed the pick is refused
+        Assert.False(AwaitResult(fitter, SendWorld(fitter, WorldIntent.PickRecipe(arena.Eye, arena.AimAtFront, arena.Front, pick))));
+        Assert.Equal(MachineRecipes.Auto, _world.Machines.PickAt(key, MachineKind.Saw));
+
+        GrantAsSurvival(fitter, ContentRegistry.RequireItem("wrench").Id, 1);
+        Assert.True(AwaitResult(fitter, SendWorld(fitter, WorldIntent.PickRecipe(arena.Eye, arena.AimAtFront, arena.Front, pick))));
+        Assert.Equal(pick, _world.Machines.PickAt(key, MachineKind.Saw));
+
+        var inbox = InboxOf(watcher);
+        bool Mirrored()
+        {
+            if (inbox.Stations is not { } stations) return false;
+            var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+            try
+            {
+                mirror.GetChunkManager().Headless = true;
+                using var reader = new PacketReader(stations);
+                Assert.Equal(NetMessage.StationState, reader.Message);
+                mirror.ClientMirror.ApplyNetworkStations(reader);
+                return mirror.Machines.PickAt(key, MachineKind.Saw) == pick;
+            }
+            finally
+            {
+                mirror.SaveAndDispose();
+            }
+        }
+        var sw = Stopwatch.StartNew();
+        while (!Mirrored() && sw.Elapsed.TotalSeconds < 10) Tick(0.1);
+        Assert.True(Mirrored(), "the watcher never got the sawmill's recipe");
     }
 
     [Fact]

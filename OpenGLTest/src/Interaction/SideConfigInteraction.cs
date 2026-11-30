@@ -62,6 +62,12 @@ internal sealed class SideConfigInteraction(World world, ChunkManager chunks, Ac
         return true;
     }
 
+    /// <summary>Sets the machine at <paramref name="cell"/> to work recipe <paramref name="pick"/> of its kind
+    /// (<see cref="MachineRecipes.For"/>, or <see cref="MachineRecipes.Auto"/>); false when the cell holds no machine or the
+    /// pick is none of its recipes.</summary>
+    internal bool ApplyPick((int X, int Y, int Z) cell, int pick) =>
+        TargetAt(chunks, cell) == Target.Machine && world.Machines.Pick(cell, MachineManager.KindAt(chunks, cell), pick);
+
     /// <summary>
     /// Sets side <paramref name="face"/> of the pipe or machine at <paramref name="cell"/> to <paramref name="role"/>
     /// and, on a pipe, switches that side's connection on or off (<paramref name="connected"/>; ignored on a machine).

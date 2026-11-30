@@ -140,7 +140,8 @@ the other while still being faster together.
   pipes and the wrench", "Fluid pipes"). Left: belts, and carts (moving collision, `F-10`).
 - [ ] **`P-21` · Machine chains & processing** — P2, L.
   The powered crusher (post-bronze, cast bronze gears), sawmill (steel tier, a forged steel saw blade) and mechanical
-  bellows shipped (recipes-and-metalworks.md "Powered machines"). Left: a
+  bellows shipped (recipes-and-metalworks.md "Powered machines"); the sawmill works every saw recipe by the recipe its
+  wrench picked. Left: a
   powered smeltery and an assembler, and multi-step chains whose byproducts feed the next machine.
 - [ ] **`P-59` · Bloomery automation** — P3, M. *(after the bloomery lands; not in its scope)*
   The mechanical bellows shipped with `P-21`. Left: automated ore/fuel feeding (`P-20`), so a smelt can

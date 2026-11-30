@@ -14,6 +14,7 @@ using VoxelEngine.Networking;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation.Smithing;
+using VoxelEngine.Simulation.Power;
 using VoxelEngine.Simulation.WorkStations;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
@@ -238,8 +239,12 @@ internal sealed class LeftClickAction
         if (type?.Tanning != null && _world.Smithing.Vats.StateAt(x, y, z) is { } vat)
             return SmithingReadout.Vat(vat);
         if (type?.Power is { Kind: PowerKind.Machine } power)
+        {
+            var pick = _world.Machines.PickAt((x, y, z), power.Machine);
+            var makes = pick == MachineRecipes.Auto ? null : Inventory.DisplayName(MachineRecipes.For(power.Machine)[pick].ResultId);
             return StationBars.MachineDetail(power.Machine, _world.Power.SpeedAt((x, y, z)), _world.Machines.StateAt((x, y, z)),
-                _world.Power.NetworkAt((x, y, z)));
+                _world.Power.NetworkAt((x, y, z)), makes);
+        }
         if (type?.Power is { } block)
             return StationBars.PowerDetail(_world.Power.NetworkAt((x, y, z)), _world.Power.SpeedAt((x, y, z)),
                 block.Kind == PowerKind.Clutch

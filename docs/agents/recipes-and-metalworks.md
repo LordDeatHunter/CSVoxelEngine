@@ -523,18 +523,26 @@ power blocks of kind `machine` with a `machine` (`"crush" | "saw" | "bellows"`, 
 sawmill, `seconds` a unit at speed 1 (`PowerProfile.Machine`/`Seconds`, `BlockSchemaParser.ParseMachine` refuses either on
 the wrong block). They join their network like a shaft, and also take a shaft's end against any side (`PowerNetworks.Joins`), but stand still:
 the chunk draws them and `PowerManager.PowerView` skips them; `PowerManager.Machines()` lists each with its network's speed.
-On the authoritative side only, a `crusher` (by the quern's `recipes/crush`, every unit) or a `sawmill` (by `recipes/saw`,
-the quern's schema with byproducts: a log into 16 planks and 2 `sawdust`, a quick fuel) holds a stack of one input up to
-`InputCap`: a right-click with an input it has a recipe for puts as much of the stack in as fits, anything else takes it
-back (`BlockInteractions.TryMachineInteract`, so a client's `Use` intent does it on the server). While its network turns
-its progress runs at the network's speed and each finished unit throws the recipe's result and byproducts out on top of it
-(`DropManager.SpawnCrushed`); a machine whose block is gone drops what it held. A `mechanical_bellows` set at a tuyere
+Each kind's recipes are `MachineRecipes.For` (GL-free, a fixed order, so an index means the same everywhere; each a
+`MachineRecipe`: accepted inputs, an input count a unit, the result and byproducts): a `crusher`'s are the quern's
+`recipes/crush` (every unit), a `sawmill`'s are all woodworking: its own `recipes/saw` (the quern's schema with byproducts:
+a log into 16 planks and 2 `sawdust`, a quick fuel) followed by every crafting recipe of one ingredient that needs the
+`saw` tool (planks from a hollow log, the slabs, stairs, doors and trapdoors, the wooden gear; the stone slabs and stairs
+the hand saw cuts too), less the inputs a saw recipe of the same result already covers. A machine works the recipe its
+player **picked** with the wrench (`MachineManager.Pick`/`PickAt`, below), or on auto the first that takes what it holds
+(`MachineRecipes.Resolve`). On the authoritative side only, a machine holds a stack of one input up to `InputCap`: a
+right-click with an input its pick takes puts as much of the stack in as fits, anything else takes it back
+(`BlockInteractions.TryMachineInteract`, so a client's `Use` intent does it on the server). While its network turns its
+progress runs at its cell's speed, a stack too small for one unit (the recipe's input count) or that the pick does not
+take waits, and each finished unit spends the input count and throws the recipe's result and byproducts out on top of it;
+a machine whose block is gone drops what it held. A `mechanical_bellows` set at a tuyere
 strokes every `BellowsStrokeSeconds` at speed 1, each stroke a press of `BellowsStrokeFallBlocks` through the same
 `World.PumpBellowsAt` a landing body uses (`BloomeryManager.PressBellows`, `KilnManager.PressBellows`). What a machine holds
 is saved (`StationSaveData.Machines`) and rides the station snapshot ahead of the machines' side roles
 (`MachineManager.WriteNet`/`ReadNet`, protocol 117), so a client's look-at label reads the same: a crusher or sawmill shows
 what it holds and how many after that item's icon (`LookLabelState.DetailIcon`; or that it is empty) and a bar of the
-unit's progress captioned with its network's speed, a bellows its speed (`StationBars.Machine`/`MachineDetail`); a quern
+unit's progress captioned with its network's speed ("... into <result>" or "makes <result>" once a recipe is picked),
+a bellows its speed (`StationBars.Machine`/`MachineDetail`); a quern
 likewise names the crushable waiting on it after its icon (`StationBars.QuernDetail`). All three are made at the workbench
 with a shaft, at their tier on the metal ladder (`MachineTierTests`): the crusher from two `bronze_gear` (200 ml of bronze
 cast in the fired `mold_gear`, which melts back), post-bronze like the power; the sawmill from a `steel_saw_blade` (forged
@@ -569,7 +577,13 @@ Items move at once, nothing travels inside a pipe. The `wrench` (`use.action: "c
 ConfigureSides`) right-clicked on a pipe, a crusher or a sawmill opens its side configuration (`SideConfigInteraction.
 TryOpen` claims the click first in the right-click chain, `RightClickOutcome.SideConfig`, `App/SideConfigInput`,
 `UI/SideConfig/`, `SideConfigRenderer`): one row per side, after EnderIO's conduit screen, with what stands against it, a
-pipe's LINKED/CUT toggle and EnderIO's PULL/PUSH/BOTH/NONE roles in its colors. Each click is one `SideConfigInteraction.
+pipe's LINKED/CUT toggle and EnderIO's PULL/PUSH/BOTH/NONE roles in its colors. On a machine its RECIPE button swaps the
+rows for a grid of its recipes' results, AUTO first (`SideConfigLayout.RecipeCell`, the hovered one named in the hint);
+a click picks one (`SideConfigInteraction.ApplyPick`: singleplayer here, a connected client predicting it and sending a
+`NetIntentKind.PickRecipe` intent with the index in `Slot`, -1 auto, which the server judges like a side change). The
+picks ride the station snapshot after the machines (`MachineManager.WriteNet`, each with its machine kind, protocol 131)
+and save by recipe name as `StationSaveData.MachinePicks` (`MachineRecipeTests`, the pick case in `GameServerTests`;
+`visual-examples/sawmill.json`). Each click is one `SideConfigInteraction.
 Apply` (the role in the pipe's or machine's `SideRoles`, a pipe's connection as a state write through the edit hooks):
 singleplayer here, a connected client predicting it and sending a `NetIntentKind.SideConfig` intent (cell, side in `Slot`,
 role and an off bit in `Material`; the server judges the wrench in hand and the reach). The cut reaches every client as a
