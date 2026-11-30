@@ -1,0 +1,10 @@
+{
+  "title": "Workbench",
+  "description": "Join six planks and two logs into a workbench two cells wide. Metal tools, shields, bows and metal chests are put together only while you stand at one.",
+  "icon": "workbench",
+  "pos": [-13.5, -5],
+  "parents": ["planks"],
+  "requirements": [
+    { "type": "craft", "item": "workbench" }
+  ]
+}

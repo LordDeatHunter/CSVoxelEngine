@@ -1,0 +1,10 @@
+{
+  "title": "Sling and Stone",
+  "description": "Two branches and a band of leather at the workbench make a slingshot. It shoots any pebble, flint or obsidian you carry, quick to pull.",
+  "icon": "item/slingshot",
+  "pos": [-11.5, 14.5],
+  "parents": ["leather"],
+  "requirements": [
+    { "type": "craft", "item": "item/slingshot" }
+  ]
+}

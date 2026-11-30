@@ -1,0 +1,11 @@
+{
+  "title": "Turning Point",
+  "description": "Saw planks into a wooden gear and build a hand crank on a shaft. Right-click it to spin everything joined to it along its axis.",
+  "icon": "hand_crank",
+  "pos": [4, 5.5],
+  "parents": ["handsaw"],
+  "requirements": [
+    { "type": "craft", "item": "item/wooden_gear" },
+    { "type": "craft", "item": "hand_crank" }
+  ]
+}

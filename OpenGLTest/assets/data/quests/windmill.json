@@ -1,0 +1,10 @@
+{
+  "title": "Tilting at Windmills",
+  "description": "A windmill wants height and open air: nothing solid in its sails' sweep, and the higher it stands the harder it turns.",
+  "icon": "windmill",
+  "pos": [6, 7],
+  "parents": ["crusher"],
+  "requirements": [
+    { "type": "craft", "item": "windmill" }
+  ]
+}

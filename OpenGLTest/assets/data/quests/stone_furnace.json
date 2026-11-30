@@ -1,0 +1,10 @@
+{
+  "title": "Stone Oven",
+  "description": "Eight cobblestone make a one-cell furnace. Its bake chamber fires mudballs into mud bricks and sand straight into glass, sixteen at a time.",
+  "icon": "stone_furnace",
+  "pos": [-4, -6.5],
+  "parents": ["stone_age"],
+  "requirements": [
+    { "type": "craft", "item": "stone_furnace" }
+  ]
+}

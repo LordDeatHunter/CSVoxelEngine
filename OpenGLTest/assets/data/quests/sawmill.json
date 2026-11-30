@@ -1,0 +1,10 @@
+{
+  "title": "Mill Work",
+  "description": "A sawmill works every woodworking recipe: a log into sixteen planks and sawdust, or the slabs, stairs, doors and gears you pick with the wrench.",
+  "icon": "sawmill",
+  "pos": [8, 9.5],
+  "parents": ["steel_parts"],
+  "requirements": [
+    { "type": "craft", "item": "sawmill" }
+  ]
+}

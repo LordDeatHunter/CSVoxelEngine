@@ -1,0 +1,10 @@
+{
+  "title": "Stamp Mill",
+  "description": "Stack eight stamp mill frames, made around a forged iron ring, into a 2x2x2 cube and press it together: a crusher three times as fast.",
+  "icon": "stamp_mill",
+  "pos": [8, 4],
+  "parents": ["crusher"],
+  "requirements": [
+    { "type": "build", "block": "stamp_mill" }
+  ]
+}

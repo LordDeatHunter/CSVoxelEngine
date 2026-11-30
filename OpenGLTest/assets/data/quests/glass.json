@@ -1,6 +1,6 @@
 {
   "title": "Clear as Glass",
-  "description": "Bake a raw casting basin on a campfire, melt sand in the kiln's crucible and pour it into the basin: a block of glass.",
+  "description": "Bake a raw casting basin on a campfire, melt sand in the kiln's crucible and pour it into the basin: a block of glass. A stone furnace bakes sand straight into glass, too.",
   "icon": "glass",
   "pos": [-9, 6],
   "parents": ["kiln"],

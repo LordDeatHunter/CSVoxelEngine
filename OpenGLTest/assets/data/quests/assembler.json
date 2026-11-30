@@ -1,0 +1,10 @@
+{
+  "title": "Assembly Line",
+  "description": "An assembler crafts the workbench recipe you pick with the wrench out of the chests it pulls from, one stroke at a time.",
+  "icon": "assembler",
+  "pos": [9.5, 8.5],
+  "parents": ["pipes"],
+  "requirements": [
+    { "type": "craft", "item": "assembler" }
+  ]
+}

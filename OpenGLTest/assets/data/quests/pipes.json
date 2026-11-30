@@ -1,0 +1,11 @@
+{
+  "title": "Plumbing",
+  "description": "Item pipes carry stacks between chests, machines and stations. The wrench sets each side to pull, push or both, and picks a machine's recipe.",
+  "icon": "item_pipe",
+  "pos": [8, 7],
+  "parents": ["steel_parts"],
+  "requirements": [
+    { "type": "craft", "item": "item_pipe" },
+    { "type": "craft", "item": "item/wrench" }
+  ]
+}

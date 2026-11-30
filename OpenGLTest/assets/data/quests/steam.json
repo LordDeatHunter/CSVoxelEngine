@@ -1,0 +1,11 @@
+{
+  "title": "Full Steam",
+  "description": "Build a 2x2x2 boiler of boiler plating, give it water and light it, and set a steam engine against it: the strongest power there is.",
+  "icon": "steam_engine",
+  "pos": [8, 11],
+  "parents": ["steel_parts"],
+  "requirements": [
+    { "type": "build", "block": "boiler" },
+    { "type": "craft", "item": "steam_engine" }
+  ]
+}

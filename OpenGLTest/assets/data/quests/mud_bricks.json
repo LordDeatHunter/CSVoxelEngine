@@ -1,6 +1,6 @@
 {
   "title": "Mud and Fire",
-  "description": "Dig mud for mudballs and bake them on a lit campfire into mud bricks: the start of every furnace.",
+  "description": "Dig mud for mudballs and bake them on a lit campfire into mud bricks: the start of every furnace. A stone furnace bakes sixteen at a time.",
   "icon": "item/mud_brick",
   "pos": [-12, 2],
   "requirements": [

@@ -573,7 +573,10 @@ visually (see "DevStudio" in `dev-tools.md`).
 The **Metalworks** branch follows the station chain (the `campfire` quest in Survival, then the kiln, fire bricks and
 coke, the smeltery and its faucet, the bloomery and bellows, the anvil and steel, one `build` quest per structure), and
 the **Leatherworking** branch (`labels/leatherworking.json`) the four leather steps, its `leather` quest a parent of the
-bellows. The wiki's hand-written guides `wiki/game/metalworking.md` and `wiki/game/leatherworking.md` walk the same steps
+bellows. The **Machines** branch (`labels/machines.json`) leaves the bronze kit for the handsaw and climbs the power
+tiers (crank, water wheel, gearbox, crusher, windmill, ore washer, stamp mill), then from the steel tools through the
+steel parts to the sawmill, trip hammer, mechanical bellows, pipes, assembler and steam; the `workbench` and
+`stone_furnace` quests sit in Survival. The wiki's hand-written guides `wiki/game/metalworking.md` and `wiki/game/leatherworking.md` walk the same steps
 and name each step's quests, so a renamed or moved quest is renamed there too.
 
 The rules are `QuestLog`'s (GL-free, one per player; `QuestLogTests`):

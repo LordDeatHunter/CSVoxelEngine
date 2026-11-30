@@ -1,0 +1,10 @@
+{
+  "title": "Tireless Smith",
+  "description": "Set a trip hammer on a work station and turn it: it lands the station's hits by itself.",
+  "icon": "trip_hammer",
+  "pos": [6, 11],
+  "parents": ["steel_parts"],
+  "requirements": [
+    { "type": "craft", "item": "trip_hammer" }
+  ]
+}

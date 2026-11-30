@@ -1,0 +1,10 @@
+{
+  "title": "Running Water",
+  "description": "A water wheel turns for as long as water touches it, beside or below. Twice the crank's capacity, and it never tires.",
+  "icon": "water_wheel",
+  "pos": [4, 7],
+  "parents": ["hand_crank"],
+  "requirements": [
+    { "type": "craft", "item": "water_wheel" }
+  ]
+}

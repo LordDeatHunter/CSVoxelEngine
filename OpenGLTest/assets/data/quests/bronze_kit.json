@@ -1,6 +1,6 @@
 {
   "title": "Bronze Kit",
-  "description": "A bronze pickaxe and a bronze sword.",
+  "description": "Haft a bronze pickaxe and a bronze sword at the workbench.",
   "icon": "item/bronze_sword",
   "pos": [-3, 7.5],
   "parents": ["bronze"],

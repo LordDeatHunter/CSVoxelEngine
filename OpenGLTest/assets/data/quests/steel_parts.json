@@ -1,0 +1,11 @@
+{
+  "title": "Springs and Cogs",
+  "description": "Forge steel gears and springs from a steel bloom on the anvil and quench them: the parts of every steel machine.",
+  "icon": "item/steel_gear",
+  "pos": [6, 9.5],
+  "parents": ["steel_tools"],
+  "requirements": [
+    { "type": "obtain", "item": "item/steel_gear" },
+    { "type": "obtain", "item": "item/steel_spring" }
+  ]
+}

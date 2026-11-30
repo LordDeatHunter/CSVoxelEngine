@@ -1,0 +1,11 @@
+{
+  "title": "Waterworks",
+  "description": "Fluid pipes scoop fluid sources and pour them out of outlets or into tanning vats. They also carry a smeltery's molten metal into molds.",
+  "icon": "fluid_pipe",
+  "pos": [9.5, 7],
+  "parents": ["pipes"],
+  "requirements": [
+    { "type": "craft", "item": "fluid_pipe" },
+    { "type": "craft", "item": "fluid_outlet" }
+  ]
+}
