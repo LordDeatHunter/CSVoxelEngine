@@ -634,7 +634,7 @@ take a new species from it instead of naming it; adding one means a class (or a 
 
 The small life of the wild (`FlyingCritter`, `Critter`; `Firefly`, `Butterfly`, `Beetle`, `Frog`, `Moth`; tuning `WildlifeConfig`
 `Critter*`/`Firefly*`/`Butterfly*`/`Beetle*`/`Frog*`/`Moth*`): wildlife species like any other (`WildlifeSpecies`, `NetEntityKind`
-36-39 and 41-53, protocols 108 and 119-121), with three rules of their own. They have **one hit point** and are **harmless**: by default `Heeds` is
+36-39 and 41-58, protocols 108 and 119-122), with three rules of their own. They have **one hit point** and are **harmless**: by default `Heeds` is
 false and `Ignores` true for everybody, so they only wander (a flyer between wander points low over the ground at its
 `FlightTuning`, a walker on the ground), and a natural spawn never rolls them a champion (`WildlifeSpecies.IsCritter`).
 They keep **their hours** (`WildlifeSpecies.HoursOf`, `CritterHours`, `CritterHoursRule.Admits` against the night factor):
@@ -686,6 +686,21 @@ within `ShellWithdrawRangeBlocks` (never a creative or flying player), stops and
 as its gait, so no action clip is involved), and comes out `ShellHideSeconds` after the last frame anybody was that
 near. Withdrawn is bit 0 of its `Posture`, so a client's mirror hides with it. The shell protects it from nothing: one
 hit point, and the snails and crabs are small enough to squash. `CritterTests`; `visual-examples/shell-critters.json`.
+
+**Skittish critters** (`SkittishCritter`, one class over four species, each with a `SkittishTuning` in
+`WildlifeConfig`; Blockbench models, `USER_TODO.md`): the **mouse** (forest, taiga, steppe, savanna, any hour), the
+**lizard** (desert and savanna days), the **grasshopper** (steppe, savanna and forest days) and the **jerboa**
+(desert nights); the last two are hoppers, which is their `walk` clip and a high jump speed. Like the deer, one
+heeds whoever a hit could hurt inside its range and bolts straight away from them, veering up to
+`SkittishVeerDegrees`, at its dart factor for `SkittishFleeSeconds`, again and again while they keep near; a client
+reads the dash from the mirrored velocity. `CritterTests`; `visual-examples/skittish-critters.json`.
+
+**The dart frog** (`Frog`'s second species, jungle only) carries a **touch effect** (`Animal.TouchEffect`, venom for
+`DartFrogVenomScale` of its time), the reusable rule for any skin that harms: `WildlifeManager.TouchBarefoot` puts it
+on a player whose body touches the animal unless `IMobTarget.FeetCovered` (boots in `GearSlot.Feet`:
+`Equipment.Wears`, set on the `Camera` by `LocalPlayer.ApplyGear` and computed by `ServerPlayer`), and
+`MobStrikes.StrikeMob` puts it on the striker of a melee blow without a blade unless gloves are worn
+(`GearSlot.Gloves`). Both run on the authoritative side.
 
 **Moths** (`Moth`, one class over four species on one rig, like `Fish`; `moth.json`, `ember_moth.json`,
 `frost_moth.json`, `ash_moth.json`; built in Blockbench by the session script recorded in `USER_TODO.md`). The

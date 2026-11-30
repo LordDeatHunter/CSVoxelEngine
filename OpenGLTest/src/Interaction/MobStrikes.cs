@@ -3,6 +3,7 @@ using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Entities.Guarding;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Items;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
@@ -80,6 +81,10 @@ internal sealed class MobStrikes
                     if (Random.Shared.NextSingle() < onHit.Chance)
                         StatusEffects.Apply(mob, onHit.Effect, onHit.Scale);
             if (!shrapnel.IsEmpty) _world.Shrapnel.Burst(mob, shrapnel, striker);
+            // A skin that carries an effect (a dart frog's) gives it to a bare hand: gloves keep it off, as a blade does
+            if (blow == MobBlow.Melee && weapon == null && striker is { Gear: var gear }
+                && mob is Animal { TouchEffect: { } touch } && gear?.Wears(GearSlot.Gloves) != true)
+                StatusEffects.Apply(striker, immune: false, touch, WildlifeConfig.DartFrogVenomScale);
         }
         ShowLandedHit(mob, hits);
         SpawnHitSparks(mob, from);

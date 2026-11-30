@@ -21,7 +21,6 @@
     { "op": "spawn", "entity": "skull_crab", "pos": [-42.6, 58.7] },
     { "op": "wait", "seconds": 1.0 },
     { "op": "screenshot", "name": "out", "hideHud": true },
-    { "op": "creative" },
     { "op": "fly", "on": false },
     { "op": "wait", "seconds": 1.5 },
     { "op": "look", "yaw": -90, "pitch": -50 },

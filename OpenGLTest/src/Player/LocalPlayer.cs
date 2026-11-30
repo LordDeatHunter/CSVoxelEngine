@@ -275,6 +275,7 @@ internal sealed class LocalPlayer
         Camera.GearAirJump = Inventory.Equipment.Has(GearAbility.AirJump);
         Camera.GearWaterSight = Inventory.Equipment.Has(GearAbility.ClearWaterSight);
         Camera.IsWispFriend = Inventory.Equipment.Has(GearAbility.WispFriend);
+        Camera.FeetCovered = Inventory.Equipment.Wears(GearSlot.Feet);
     }
 
     /// <summary>

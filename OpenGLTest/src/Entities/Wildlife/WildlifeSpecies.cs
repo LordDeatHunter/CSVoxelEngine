@@ -44,6 +44,11 @@ public enum WildlifeKind : byte
     CrystalSnail = 33,
     HermitCrab = 34,
     SkullCrab = 35,
+    Mouse = 36,
+    Lizard = 37,
+    Grasshopper = 38,
+    Jerboa = 39,
+    DartFrog = 40,
 }
 
 /// <summary>
@@ -96,9 +101,7 @@ public static class WildlifeSpecies
             WildlifeConfig.ButterflyHeight, WildlifeConfig.ButterflyHalfExtent, Flies: true, Critter: true,
             Hours: CritterHours.Day, GroupMin: WildlifeConfig.ButterflyGroupMin, GroupMax: WildlifeConfig.ButterflyGroupMax),
         BeetleKin(Beetle.BeetleName, WildlifeKind.Beetle, CritterHours.Day),
-        new(Frog.EntityName, (t, p, s) => new Frog(t, p, s), Frog.ValidateContent,
-            WildlifeConfig.FrogHeight, WildlifeConfig.FrogHalfExtent, Critter: true,
-            GroupMin: WildlifeConfig.FrogGroupMin, GroupMax: WildlifeConfig.FrogGroupMax),
+        FrogKin(Frog.FrogName, WildlifeKind.Frog),
         new(Crab.EntityName, (t, p, s) => new Crab(t, p, s), Crab.ValidateContent,
             WildlifeConfig.CrabHeight, WildlifeConfig.CrabHalfExtent),
         MothKin(Moth.MothName, WildlifeKind.Moth, CritterHours.Night, WildlifeConfig.MothGroupMin, WildlifeConfig.MothGroupMax),
@@ -115,7 +118,22 @@ public static class WildlifeSpecies
         Shelled(ShellCritter.CrystalSnailName, WildlifeKind.CrystalSnail),
         Shelled(ShellCritter.HermitCrabName, WildlifeKind.HermitCrab),
         Shelled(ShellCritter.SkullCrabName, WildlifeKind.SkullCrab),
+        Skittish(SkittishCritter.MouseName, WildlifeKind.Mouse, CritterHours.Any),
+        Skittish(SkittishCritter.LizardName, WildlifeKind.Lizard, CritterHours.Day),
+        Skittish(SkittishCritter.GrasshopperName, WildlifeKind.Grasshopper, CritterHours.Day),
+        Skittish(SkittishCritter.JerboaName, WildlifeKind.Jerboa, CritterHours.Night),
+        FrogKin(Frog.DartName, WildlifeKind.DartFrog),
     ];
+
+    private static WildlifeSpeciesInfo FrogKin(string name, WildlifeKind kind) =>
+        new(name, (t, p, s) => new Frog(t, p, kind, s), Frog.ValidateContent,
+            WildlifeConfig.FrogHeight, WildlifeConfig.FrogHalfExtent, Critter: true,
+            GroupMin: WildlifeConfig.FrogGroupMin, GroupMax: WildlifeConfig.FrogGroupMax);
+
+    private static WildlifeSpeciesInfo Skittish(string name, WildlifeKind kind, CritterHours hours) =>
+        new(name, (t, p, s) => new SkittishCritter(t, p, kind, s), SkittishCritter.ValidateContent,
+            SkittishCritter.TuningOf(kind).Height, SkittishCritter.TuningOf(kind).HalfExtent, Critter: true,
+            Hours: hours, GroupMin: WildlifeConfig.SkittishGroupMin, GroupMax: WildlifeConfig.SkittishGroupMax);
 
     private static WildlifeSpeciesInfo Shelled(string name, WildlifeKind kind) =>
         new(name, (t, p, s) => new ShellCritter(t, p, kind, s), ShellCritter.ValidateContent,

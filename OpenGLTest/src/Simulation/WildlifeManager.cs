@@ -119,6 +119,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
 
         SendThieves(drops);
         SquashUnderfoot(targets);
+        TouchBarefoot(targets);
         UpdateMobs(deltaTime, chunks, drops, targets, debris, WildlifeConfig.DespawnRadiusBlocks);
         UpdateGlobs(deltaTime, chunks, targets);
         UpdateFirebolts(deltaTime, chunks, targets);
@@ -139,6 +140,22 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
                 if (!MobTargets.StepsOn(targets[t], mob.Position, mob.BodyHalfHeight)) continue;
                 mob.TakeDamage(1);
                 break;
+            }
+        }
+    }
+
+    // A skin that carries an effect (a dart frog's venom) puts it on whoever walks into it without boots
+    private void TouchBarefoot(IReadOnlyList<IMobTarget> targets)
+    {
+        foreach (var mob in Mobs)
+        {
+            if (mob.IsDying || mob.TouchEffect is not { } effect) continue;
+            for (var t = 0; t < targets.Count; t++)
+            {
+                var target = targets[t];
+                if (target.IsImmune || target.FeetCovered) continue;
+                if (MobTargets.BodyTouches(target.Eye, mob.Position, mob.BodyHalfExtent))
+                    StatusEffects.Apply(target, effect, WildlifeConfig.DartFrogVenomScale);
             }
         }
     }

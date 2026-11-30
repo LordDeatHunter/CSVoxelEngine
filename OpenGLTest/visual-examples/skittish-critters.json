@@ -1,0 +1,32 @@
+// The skittish critters (Mouse, Lizard, Grasshopper, Jerboa) and the dart frog: run with
+// VOXEL_SCRIPT=visual-examples/skittish-critters.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
+// visual/skittish-critters/. The camera hovers low over goblins.json's forest clearing at noon with the five spawned
+// in a row on the ground in front of it (mouse, lizard, grasshopper, jerboa, dart frog, left to right). "row" is the
+// row with the camera flying (a flying player is no threat, so they stay; the jerboa, a night critter, is fading
+// out); "bolted" is the same ground a moment after the player stopped flying and landed beside it: the mouse, the
+// lizard and the grasshopper have run off, the dart frog has not moved.
+{
+  "steps": [
+    { "op": "teleport", "pos": [-43.5, 13.5, 60.5], "yaw": -90, "pitch": -8 },
+    { "op": "fly" },
+    { "op": "wait", "seconds": 10 },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "chat", "action": "type", "text": "/time noon" },
+    { "op": "chat", "action": "send" },
+    { "op": "teleport", "pos": [-43.5, 11.3, 59.7], "yaw": -90, "pitch": -40 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "spawn", "entity": "mouse", "pos": [-44.5, 58.7] },
+    { "op": "spawn", "entity": "lizard", "pos": [-44.0, 58.7] },
+    { "op": "spawn", "entity": "grasshopper", "pos": [-43.5, 58.7] },
+    { "op": "spawn", "entity": "jerboa", "pos": [-43.0, 58.7] },
+    { "op": "spawn", "entity": "dart_frog", "pos": [-42.5, 58.7] },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "row", "hideHud": true },
+    { "op": "fly", "on": false },
+    { "op": "wait", "seconds": 1.6 },
+    { "op": "look", "yaw": -90, "pitch": -50 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "bolted", "hideHud": true }
+  ]
+}

@@ -24,6 +24,9 @@ internal sealed class StubTarget(Vector3 eye) : IMobTarget
     /// <summary>Whether the fire wisps take it for one of their own (the wisp charm).</summary>
     public bool IsWispFriend { get; set; }
 
+    /// <summary>Whether it wears boots.</summary>
+    public bool FeetCovered { get; set; }
+
     /// <summary>The target's status effects; none (null) unless a test gives it a set.</summary>
     public StatusEffectSet? Effects { get; init; }
 

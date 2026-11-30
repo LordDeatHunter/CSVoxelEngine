@@ -153,6 +153,10 @@ public abstract class Animal : RealmMob
     /// hits a body once however long they overlap. Never for a species that does not ram.</summary>
     public virtual bool TryClaimRamHit(object victim) => false;
 
+    /// <summary>The status effect its skin puts on whoever touches it unprotected (a dart frog's venom: on a player
+    /// who walks into it barefoot, <c>WildlifeManager</c>, or strikes it bare-handed, <c>MobStrikes</c>), or null.</summary>
+    public virtual string? TouchEffect => null;
+
     /// <summary>What a client's mirror cannot read from the velocity alone (a flyer sitting on the ground),
     /// packed into the byte a server broadcasts beside the animal; 0 for a species with nothing to tell.</summary>
     public virtual byte Posture => 0;

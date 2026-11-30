@@ -5,6 +5,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Networking;
 using VoxelEngine.Simulation;
+using VoxelEngine.Status;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Hell;
@@ -16,7 +17,7 @@ namespace VoxelEngine.Tests.Entities.Wildlife;
 /// The critters' rules: one hit point, harmless, never a champion, keeping their hours when they spawn
 /// and fading out when the hours end, each on the wire as its own kind, a budget of their own beside the animals',
 /// each realm's species only in their own biomes, the light that draws a moth, the step that squashes the tiny
-/// ones, and the shell a shelled one withdraws into.
+/// ones, the shell a shelled one withdraws into, the bolt of a skittish one and the dart frog's skin.
 /// </summary>
 public sealed class CritterTests
 {
@@ -311,6 +312,73 @@ public sealed class CritterTests
         Assert.False(shelled.IsWithdrawn);
         mirror.MirrorNetPosture(shelled.NetPosture);
         Assert.False(mirror.IsWithdrawn);
+    }
+
+    [Theory]
+    [InlineData(WildlifeKind.Mouse)]
+    [InlineData(WildlifeKind.Grasshopper)]
+    public void ASkittishCritterBoltsFromWhoeverComesNearAndFasterThanItStrolls(WildlifeKind kind)
+    {
+        var chunks = MobTestWorld.WideFloor(ContentRegistry.RequireBlock("stone").Id);
+        var manager = NewManager();
+        var drops = new DropManager();
+        var tuning = SkittishCritter.TuningOf(kind);
+        var critter = (SkittishCritter)SpawnAt(manager, kind, new Vector3(8.5f, 1.2f, 8.5f));
+        var player = new StubTarget(StubTarget.EyeAt(new Vector3(8.5f + tuning.RangeBlocks * 0.5f, 1f, 8.5f)))
+        {
+            IsFlying = true,
+        };
+        var targets = new List<IMobTarget> { player };
+        void Run(float seconds)
+        {
+            for (var t = 0f; t < seconds; t += Dt) manager.Update(Dt, chunks, drops, targets);
+        }
+        float Gap() => Vector2.Distance(new Vector2(critter.Position.X, critter.Position.Z),
+            new Vector2(player.Eye.X, player.Eye.Z));
+
+        // A flying player beside it is no threat
+        Run(0.3f);
+        Assert.False(critter.IsFleeing);
+
+        // On foot they are: it bolts, away from them, covering more ground than its stroll could
+        player.IsFlying = false;
+        var gap = Gap();
+        const float Seconds = 1f;
+        Run(Seconds);
+        Assert.True(critter.IsFleeing);
+        Assert.True(Gap() - gap > tuning.WalkSpeed * Seconds,
+            $"it only got {Gap() - gap:0.00} blocks away in a second, no more than a stroll");
+
+        // Left alone it calms down
+        player.Eye = StubTarget.EyeAt(new Vector3(-12.5f, 1f, -12.5f));
+        Run(WildlifeConfig.SkittishFleeSeconds + 0.5f);
+        Assert.False(critter.IsFleeing);
+    }
+
+    [Fact]
+    public void ADartFrogsSkinPoisonsBareFeetAndBootsKeepItOff()
+    {
+        var chunks = MobTestWorld.Floor(ContentRegistry.RequireBlock("stone").Id);
+        var manager = NewManager();
+        var drops = new DropManager();
+        var dart = SpawnAt(manager, WildlifeKind.DartFrog, new Vector3(8.5f, 1.2f, 8.5f));
+        var frog = SpawnAt(manager, WildlifeKind.Frog, new Vector3(4.5f, 1.2f, 4.5f));
+        Assert.NotNull(dart.TouchEffect);
+        Assert.Null(frog.TouchEffect);
+
+        StubTarget At(Animal animal, bool boots) =>
+            new(StubTarget.EyeAt(new Vector3(animal.Position.X, 1f, animal.Position.Z)))
+            {
+                Effects = new StatusEffectSet(), FeetCovered = boots,
+            };
+        var barefoot = At(dart, boots: false);
+        var booted = At(dart, boots: true);
+        var onFrog = At(frog, boots: false);
+        manager.Update(Dt, chunks, drops, [barefoot, booted, onFrog]);
+
+        Assert.True(barefoot.Effects!.Mask != 0, "bare feet on a dart frog took no venom");
+        Assert.True(booted.Effects!.Mask == 0, "boots let the venom through");
+        Assert.True(onFrog.Effects!.Mask == 0, "an ordinary frog poisoned somebody");
     }
 
     [Fact]

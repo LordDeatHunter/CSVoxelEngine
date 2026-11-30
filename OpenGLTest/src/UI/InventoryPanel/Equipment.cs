@@ -115,6 +115,9 @@ public sealed class Equipment
     }
 
     /// <summary>Whether what is worn grants <paramref name="ability"/>.</summary>
+    /// <summary>Whether anything is worn in <paramref name="slot"/>.</summary>
+    public bool Wears(GearSlot slot) => InstanceAt((int)slot) != 0;
+
     public bool Has(GearAbility ability) => ability != GearAbility.None && (Abilities & ability) == ability;
 
     private void Refresh()

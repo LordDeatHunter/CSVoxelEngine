@@ -1,3 +1,5 @@
+using VoxelEngine.Entities.Wildlife;
+
 namespace VoxelEngine.Config;
 
 /// <summary>
@@ -701,6 +703,28 @@ public static class WildlifeConfig
     public const float FrogHalfExtent = 0.14f;
     public const float FrogWalkSpeed = 1.3f;
     public const float FrogJumpSpeed = 6f;
+    // The dart frog (Frog's other species) of the jungle: its skin puts venom, for DartFrogVenomScale of the effect's
+    // time, on whoever walks into it barefoot (IMobTarget.FeetCovered spares them) or strikes it bare-handed (gloves
+    // spare them, as does a blade)
+    public const float DartFrogSpawnWeight = 2f;
+    public const float DartFrogVenomScale = 0.6f;
+
+    // --- Skittish critters (SkittishCritter: the mouse, the lizard, the grasshopper, the jerboa) ---
+    // Each strolls until somebody a hit could hurt is within its range, then bolts away from them (veering up to
+    // SkittishVeerDegrees either way) at its dart factor for SkittishFleeSeconds, and again while they keep near.
+    // A tuning is: height, half width, walk speed, dart factor, range, jump speed.
+    public const float SkittishFleeSeconds = 1.5f;
+    public const float SkittishVeerDegrees = 35f;
+    public static readonly SkittishTuning MouseTuning = new(0.1f, 0.08f, 1.4f, 3f, 4f, 5f);
+    public static readonly SkittishTuning LizardTuning = new(0.08f, 0.1f, 1.2f, 4f, 3.5f, 4.5f);
+    public static readonly SkittishTuning GrasshopperTuning = new(0.1f, 0.07f, 0.9f, 4f, 2.5f, 7f);
+    public static readonly SkittishTuning JerboaTuning = new(0.18f, 0.09f, 1.6f, 3f, 5f, 7.5f);
+    public const float MouseSpawnWeight = 3f;
+    public const float LizardSpawnWeight = 3f;
+    public const float GrasshopperSpawnWeight = 4f;
+    public const float JerboaSpawnWeight = 3f;
+    public const int SkittishGroupMin = 1;
+    public const int SkittishGroupMax = 3;
 
     // --- Shell critters (ShellCritter: the snail, the crystal snail, the hermit crab, the skull crab) ---
     // Each strolls until somebody a hit could hurt is within ShellWithdrawRangeBlocks, then holds its hide pose

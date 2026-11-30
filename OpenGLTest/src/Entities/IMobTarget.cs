@@ -43,6 +43,10 @@ public interface IMobTarget
     /// <see cref="Items.GearAbility.WispFriend"/>, the wisp charm): a wisp leaves it be until it is hurt.</summary>
     bool IsWispFriend => false;
 
+    /// <summary>Whether the player wears something on its feet (boots in the <see cref="Items.GearSlot.Feet"/> slot),
+    /// which keeps a touch effect underfoot off its skin (a dart frog it steps on).</summary>
+    bool FeetCovered => false;
+
     /// <summary>Whether the player is dead: a dead body pushes nothing. A connected player
     /// reports its server-owned death here, the local camera its health pool's. Mobs lose interest in a dead player.</summary>
     bool IsDead => false;

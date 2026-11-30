@@ -158,6 +158,9 @@ public class Camera : IMobTarget
     /// <summary>Whether worn gear makes the fire wisps friendly (<see cref="GearAbility.WispFriend"/>, the wisp
     /// charm); set once a frame by the local player, read by the wisps through <see cref="IMobTarget"/>.</summary>
     public bool IsWispFriend { get; internal set; }
+    /// <summary>Whether boots are worn (the <see cref="GearSlot.Feet"/> slot holds something); set once a frame by
+    /// the local player, read through <see cref="IMobTarget"/> by what would touch bare feet.</summary>
+    public bool FeetCovered { get; internal set; }
     public float GroundFriction { get; private set; } = BlockType.DefaultFriction;
     public Vector2 HorizontalVelocity => _physics.HorizontalVelocity;
 

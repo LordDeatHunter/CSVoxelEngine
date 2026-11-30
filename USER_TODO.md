@@ -440,6 +440,11 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   six humanoid group names (wings and front legs are `ArmL`/`ArmR`), everything nested under `Torso`, the clips `idle`,
   `fly` (firefly, butterfly) or `walk` (beetle, frog), `hurt`, `death` and `spawn`, and the firefly's mask matching its
   skin's layout. Delete the generator once the art is hand-made.
+- [ ] **Skittish critters and the dart frog** — `mouse.bbmodel`, `lizard.bbmodel`, `jerboa.bbmodel` (each with an
+  extra `Tail` group), `grasshopper.bbmodel` (`LegL`/`LegR` the big hind legs) and `dart_frog.bbmodel` (blue with
+  black spots and yellow eyes), embedded 64x64 skins of 5-7 colors. Built in Blockbench through its MCP plugin from
+  a throwaway session script. Keep the six humanoid group names under `Torso` and the clips `idle`, `walk` (a hop
+  cycle for the grasshopper, the jerboa and the frog), `hurt`, `death` and `spawn`.
 - [ ] **Shell critters** — `snail.bbmodel`, `crystal_snail.bbmodel` (groups `Torso` > `Head` > `ArmL`/`ArmR` the eye
   stalks, `LegL`/`LegR` the two halves of the foot, `Shell`), `hermit_crab.bbmodel` and `skull_crab.bbmodel`
   (`Head` the eyes, `ArmL`/`ArmR` the claws, `LegL`/`LegR` two legs a side, `Shell`), embedded 64x64 skins of 6-7

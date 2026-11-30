@@ -282,6 +282,9 @@ public sealed class ServerPlayer : IMobTarget
     /// <summary>Whether this player's worn gear makes the fire wisps friendly (<see cref="GearAbility.WispFriend"/>).</summary>
     public bool IsWispFriend => Inventory.Equipment.Has(GearAbility.WispFriend);
 
+    /// <summary>Whether this player wears boots (<see cref="GearSlot.Feet"/>).</summary>
+    public bool FeetCovered => Inventory.Equipment.Wears(GearSlot.Feet);
+
     /// <summary>The accepted camera eye position.</summary>
     public Vector3 Position { get; set; }
 
