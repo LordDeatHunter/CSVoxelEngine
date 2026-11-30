@@ -61,11 +61,9 @@ public sealed class CraftCardLayoutTests
             Assert.Equal(CraftCardLayout.WidthFor(screen), layout.Width);
         }
 
-        var narrow = Reference;
-        while (CraftCardLayout.BandRight(narrow) - CraftCardLayout.BandLeft(narrow) >= CraftCardLayout.WidthMin)
-            narrow.X -= 10f;
-        Assert.Equal(CraftCardLayout.WidthMin, CraftCardLayout.WidthFor(narrow));
-        Assert.Equal(CraftCardLayout.BandLeft(narrow), CraftCardLayout.LeftFor(narrow));
+        // The side panel keeps its own minimum width, so even a narrow screen leaves the card its minimum
+        foreach (var width in new[] { 800f, 1280f })
+            Assert.True(CraftCardLayout.WidthFor(new Vector2(width, 1080f)) >= CraftCardLayout.WidthMin);
     }
 
     [Fact]
@@ -80,7 +78,7 @@ public sealed class CraftCardLayoutTests
             var h = Build(screen, huge, "Title", Labels(8, longLabel), ShortStatus, Mono);
             foreach (var layout in new[] { s, h })
             {
-                Assert.True(CraftCardLayout.Top + layout.ViewHeight <= HotbarLayout.Top(screen));
+                Assert.True(CraftCardLayout.TopFor(screen) + layout.ViewHeight <= HotbarLayout.Top(screen));
                 Assert.True(layout.ViewHeight <= CraftCardLayout.MaxHeight(screen));
             }
 
@@ -158,7 +156,9 @@ public sealed class CraftCardLayoutTests
         {
             var recipe = ThreeIngredients(CraftCardLayout.ChipsPerRowFor(screen) + 1);
             var layout = Build(screen, recipe, "Title", Labels(3), ShortStatus, Mono);
-            AssertEveryControlHits(layout, 0f, _ => true);
+            // A card taller than its region scrolls: only the controls in its view take a click
+            var top = CraftCardLayout.TopFor(screen);
+            AssertEveryControlHits(layout, 0f, c => c.Y >= top && c.Y <= top + layout.ViewHeight);
 
             // The chip that wrapped onto the second row sits below the +/- boxes.
             var second = layout.ChipCenter(1, layout.ChipsPerRow, 0f);
@@ -167,9 +167,9 @@ public sealed class CraftCardLayoutTests
 
             var mid = layout.CardCenter;
             Assert.Equal(CraftHitKind.None, layout.HitAt(new Vector2(layout.Left - 1f, mid.Y), 0f).Kind);
-            Assert.Equal(CraftHitKind.None, layout.HitAt(new Vector2(mid.X, CraftCardLayout.Top - 1f), 0f).Kind);
+            Assert.Equal(CraftHitKind.None, layout.HitAt(new Vector2(mid.X, CraftCardLayout.TopFor(screen) - 1f), 0f).Kind);
             Assert.Equal(CraftHitKind.None,
-                layout.HitAt(new Vector2(mid.X, CraftCardLayout.Top + layout.ViewHeight + 1f), 0f).Kind);
+                layout.HitAt(new Vector2(mid.X, CraftCardLayout.TopFor(screen) + layout.ViewHeight + 1f), 0f).Kind);
         }
     }
 
@@ -185,11 +185,11 @@ public sealed class CraftCardLayoutTests
         var scroll = layout.ClampScroll(float.MaxValue);
         Assert.Equal(layout.ContentHeight - layout.ViewHeight, scroll, 3);
 
-        bool Visible(Vector2 c) => c.Y >= CraftCardLayout.Top && c.Y <= CraftCardLayout.Top + layout.ViewHeight;
+        bool Visible(Vector2 c) => c.Y >= CraftCardLayout.TopFor(screen) && c.Y <= CraftCardLayout.TopFor(screen) + layout.ViewHeight;
         AssertEveryControlHits(layout, scroll, Visible);
 
         var batch = layout.BatchMinusCenter(scroll);
-        Assert.True(batch.Y < CraftCardLayout.Top);
+        Assert.True(batch.Y < CraftCardLayout.TopFor(screen));
         Assert.Equal(CraftHitKind.None, layout.HitAt(batch, scroll).Kind);
     }
 

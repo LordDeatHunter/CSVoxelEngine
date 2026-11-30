@@ -1,6 +1,4 @@
-using System;
 using System.Numerics;
-using VoxelEngine.Config;
 using VoxelEngine.UI.Widgets;
 
 namespace VoxelEngine.UI.InventoryPanel;
@@ -13,13 +11,11 @@ namespace VoxelEngine.UI.InventoryPanel;
 /// </summary>
 public static class EquipmentCardLayout
 {
-    public const float Width = 420f;
-
     /// <summary>Width of the slot label column of a row; the worn piece's icon and name start after it.</summary>
     public const float LabelColumnWidth = 132f;
     public const float HeaderHeight = 30f;
     public const float SlotRowHeight = 28f;
-    public const float StatLineHeight = 16f;
+    public const float StatLineHeight = 22f;
     public const float StatsGap = 10f;
 
     /// <summary>The stat lines the card has room for under the slots.</summary>
@@ -28,13 +24,11 @@ public static class EquipmentCardLayout
     /// <summary>The card: right of the list panel like the detail card, tall enough for every slot and the stats.</summary>
     public static UiRect Card(Vector2 screen)
     {
-        var detail = InventoryPanelLayout.DetailCardRect(screen);
+        var region = SidePanelLayout.EquipmentRegion(screen);
         var frame = PanelFrameLayout.Standard(new UiRect(Vector2.Zero, Vector2.Zero));
         var height = frame.BorderWidth * 2f + frame.AccentHeight + frame.Padding * 2f + HeaderHeight
             + GearConfig.EquipmentSlotCount * SlotRowHeight + StatsGap + StatLines * StatLineHeight;
-        var left = detail.Center.X - detail.Size.X * 0.5f;
-        left = MathF.Min(left, screen.X - InventoryPanelLayout.PanelRightMargin - Width);
-        return UiRect.FromTopLeft(new Vector2(left, InventoryPanelLayout.PanelTop), new Vector2(Width, height));
+        return UiRect.FromTopLeft(new Vector2(region.Left, region.Top), new Vector2(region.Size.X, height));
     }
 
     /// <summary>The row of equipment slot <paramref name="slot"/>.</summary>

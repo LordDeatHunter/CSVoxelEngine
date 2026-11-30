@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content;
 using VoxelEngine.Items;
 
 namespace VoxelEngine.UI.InventoryPanel;
@@ -25,27 +24,39 @@ public static class InventoryTabs
     }
 
     /// <summary>
-    /// Everything the player holds that <paramref name="tab"/> lists, counted stacks and instances together, name-sorted
-    /// (the fuller stack first, an older instance before a newer one). The Craft tab lists recipes, not items, so it is empty.
+    /// Everything the player holds that one of <paramref name="tabs"/> lists, counted stacks and instances together,
+    /// grouped by category in <paramref name="tabs"/>' order and name-sorted inside each (the fuller stack first, an
+    /// older instance before a newer one). Recipes are not items, so the Crafting category lists nothing.
     /// </summary>
-    public static IReadOnlyList<TabRow> Entries(Inventory inventory, InventoryCategory tab)
+    public static IReadOnlyList<TabRow> Entries(Inventory inventory, IReadOnlyList<InventoryCategory> tabs)
     {
-        if (tab == InventoryCategory.Crafting) return [];
-        var rows = new List<TabRow>();
+        var rows = new List<(int Group, TabRow Row)>();
         foreach (var pool in new[] { InventoryCategory.Blocks, InventoryCategory.Misc })
             foreach (var stack in inventory.StackEntries(pool))
-                if (TabOf(stack.Id) == tab)
-                    rows.Add(new TabRow(stack.Id, stack.Name, stack.Count, 0));
+                if (GroupOf(stack.Id, tabs) is { } group)
+                    rows.Add((group, new TabRow(stack.Id, stack.Name, stack.Count, 0)));
         foreach (var instance in inventory.ToolEntries().Concat(inventory.GearEntries()))
-            if (TabOf(instance.ItemId) == tab)
-                rows.Add(new TabRow(instance.ItemId, instance.Name, 1, instance.InstanceId));
+            if (GroupOf(instance.ItemId, tabs) is { } group)
+                rows.Add((group, new TabRow(instance.ItemId, instance.Name, 1, instance.InstanceId)));
         rows.Sort((a, b) =>
         {
-            var name = string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+            if (a.Group != b.Group) return a.Group.CompareTo(b.Group);
+            var name = string.Compare(a.Row.Name, b.Row.Name, StringComparison.OrdinalIgnoreCase);
             if (name != 0) return name;
-            var count = b.Count.CompareTo(a.Count);
-            return count != 0 ? count : a.InstanceId.CompareTo(b.InstanceId);
+            var count = b.Row.Count.CompareTo(a.Row.Count);
+            return count != 0 ? count : a.Row.InstanceId.CompareTo(b.Row.InstanceId);
         });
-        return rows;
+        return rows.ConvertAll(r => r.Row);
+    }
+
+    /// <summary>The place of <paramref name="id"/>'s category in <paramref name="tabs"/>, or null when none of them
+    /// lists it: the group a combined list sorts it into.</summary>
+    public static int? GroupOf(ushort id, IReadOnlyList<InventoryCategory> tabs)
+    {
+        if (TabOf(id) is not { } tab) return null;
+        for (var i = 0; i < tabs.Count; i++)
+            if (tabs[i] == tab)
+                return i;
+        return null;
     }
 }

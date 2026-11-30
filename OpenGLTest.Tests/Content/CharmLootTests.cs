@@ -67,7 +67,7 @@ public sealed class CharmLootTests
     [Fact]
     public void EveryCharmShowsInTheCreativeCatalog()
     {
-        var catalog = CreativeCatalog.Entries(InventoryCategory.Gear, Inventory.Empty()).Select(e => e.Id).ToHashSet();
+        var catalog = CreativeCatalog.Entries([InventoryCategory.Gear], Inventory.Empty()).Select(e => e.Id).ToHashSet();
         foreach (var id in CharmIds)
             Assert.Contains(id, catalog);
     }

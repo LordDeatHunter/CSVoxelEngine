@@ -18,44 +18,48 @@ public sealed class InventoryPanelLayoutTests
         (int)(InventoryPanelLayout.ListHeight(Screen) / InventoryPanelLayout.RowHeight) - 1;
 
     [Fact]
-    public void TabCentersHitTheirTabs()
+    public void FilterCentersHitTheirChips()
     {
-        for (var t = 0; t < InventoryPanelLayout.Tabs.Length; t++)
-            Assert.Equal(InventoryPanelLayout.Tabs[t],
-                InventoryPanelLayout.TabAt(InventoryPanelLayout.TabCenter(t, Screen), Screen));
+        for (var f = 0; f < InventoryView.Filters.Length; f++)
+            Assert.Equal(f, InventoryPanelLayout.FilterAt(InventoryPanelLayout.FilterCenter(f, Screen), Screen));
 
-        var above = new Vector2(InventoryPanelLayout.TabCenter(0, Screen).X, InventoryPanelLayout.PanelTop - 1f);
-        Assert.Null(InventoryPanelLayout.TabAt(above, Screen));
+        var above = new Vector2(InventoryPanelLayout.FilterCenter(0, Screen).X, InventoryPanelLayout.PanelTop - 1f);
+        Assert.Null(InventoryPanelLayout.FilterAt(above, Screen));
     }
 
     [Fact]
-    public void TabHitsAreExactlyTheDrawnRectsSoTheGapHitsNothing()
+    public void FilterHitsAreExactlyTheDrawnRectsSoTheGapHitsNothing()
     {
-        for (var t = 0; t + 1 < InventoryPanelLayout.Tabs.Length; t++)
+        for (var f = 0; f + 1 < InventoryView.Filters.Length; f++)
         {
-            var (center, size) = InventoryPanelLayout.TabRect(t, Screen);
-            var inside = new Vector2(center.X + size.X * 0.5f - 0.5f, center.Y);
-            Assert.Equal(InventoryPanelLayout.Tabs[t], InventoryPanelLayout.TabAt(inside, Screen));
-
-            var gap = new Vector2(center.X + size.X * 0.5f + InventoryPanelLayout.TabGap * 0.5f, center.Y);
-            Assert.Null(InventoryPanelLayout.TabAt(gap, Screen));
+            var rect = InventoryPanelLayout.FilterRect(f, Screen);
+            Assert.Equal(f, InventoryPanelLayout.FilterAt(new Vector2(rect.Right - 0.5f, rect.Center.Y), Screen));
+            var gap = new Vector2(rect.Right + InventoryPanelLayout.FilterGap * 0.5f, rect.Center.Y);
+            Assert.Null(InventoryPanelLayout.FilterAt(gap, Screen));
         }
     }
 
-    [Theory]
-    [InlineData(800f)]
-    [InlineData(1280f)]
-    [InlineData(1920f)]
-    public void TheDetailCardNeverOverlapsTheListPanelWhenThereIsRoomAndStaysOnScreen(float width)
+    [Fact]
+    public void TheChipsSearchAndListStackWithoutOverlapping()
     {
-        var screen = new Vector2(width, 1080f);
-        var (center, size) = InventoryPanelLayout.DetailCardRect(screen);
-        Assert.True(center.X + size.X * 0.5f <= screen.X);
+        var chips = InventoryPanelLayout.FilterRect(0, Screen);
+        var (searchCenter, searchSize) = InventoryPanelLayout.SearchBoxRect(Screen);
+        Assert.True(chips.Bottom <= searchCenter.Y - searchSize.Y * 0.5f);
+        Assert.True(searchCenter.Y + searchSize.Y * 0.5f <= InventoryPanelLayout.ListTop);
+    }
 
-        var panelRight = InventoryPanelLayout.PanelLeft + InventoryPanelLayout.PanelWidth(screen);
-        var room = screen.X - InventoryPanelLayout.PanelRightMargin - size.X >= panelRight + InventoryPanelLayout.DetailGap;
-        if (room)
-            Assert.True(center.X - size.X * 0.5f >= panelRight);
+    [Theory]
+    [InlineData(1920f, 1080f)]
+    [InlineData(2560f, 1080f)]
+    [InlineData(1920f, 1440f)]
+    public void TheSidePanelSitsBesideTheListPanelOnScreenAndClearsTheVitals(float width, float height)
+    {
+        var screen = new Vector2(width, height);
+        var side = SidePanelLayout.Panel(screen);
+        Assert.True(side.Left >= InventoryPanelLayout.PanelLeft + InventoryPanelLayout.PanelWidth(screen));
+        Assert.True(side.Right <= screen.X);
+        Assert.Equal(InventoryPanelLayout.PanelTop, side.Top);
+        Assert.True(side.Bottom <= HotbarLayout.Top(screen) - SidePanelLayout.VitalsReserve);
     }
 
     [Fact]

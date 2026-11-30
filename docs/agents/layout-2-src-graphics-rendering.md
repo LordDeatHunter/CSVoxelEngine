@@ -672,8 +672,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   leaf, fire and bubble particles and the slice trails (RenderSliceTrails)
         ChatRenderer.cs        # the chat HUD: draws the log from ChatLogLayout (link runs colored and underlined) and the
                                #   input line; LinkCommandAt, the click hit-test over the same layout
-        CraftCardRenderer.cs   # the [E] panel's crafting card and its hit-tests over the last drawn
-                               #   CraftCardLayout
+        CraftCardRenderer.cs   # the crafting page's card (bevel card, sunken ingredient boxes, steppers, CRAFT) and its
+                               #   hit-tests over the last drawn CraftCardLayout
         DamageNumberRenderer.cs # draws the floating damage numbers (DamageNumberPool)
                                 #   as world-space text that always faces the camera
         DropdownRenderer.cs    # draws a DropdownState: the box with the chosen option and a "v" marker, and the open list
@@ -687,8 +687,10 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         HudRenderer.cs         # crosshair, hearts, hotbar and its feedback, toasts, FPS and profiler, tooltip,
                                #   player list, the status effect icons (DrawEffects); owns the crosshair, heart and
                                #   effect icon sprites
-        InventoryPanelRenderer.cs # the [E] panel: tabs, search field, rows, creative catalog
-                                  #   buttons (on the tab's list and on creative item hits), preview, and its hit-tests
+        InventoryPanelRenderer.cs # the [E] panel's inventory list: title, filter chips, item search, rows of the shown
+                                  #   categories, creative catalog buttons, scrollbar; DrawEntryRow, the row both lists share
+        SidePanelRenderer.cs   # the [E] panel's side panel: CRAFTING / EQUIPMENT page buttons, the recipe search and list
+                               #   and the craft card, or the equipment card and the picked item's preview
         RarityChromeRenderer.cs # the rarity chrome over a list row or the tooltip box: one uChrome quad of the ui
                                 #   program (RarityChrome.For's uniforms), reset to 0 right after; Ui.Chrome
         Widgets/               # the shared widget renderers UIRenderer builds (namespace VoxelEngine.Rendering.Overlays.Widgets)

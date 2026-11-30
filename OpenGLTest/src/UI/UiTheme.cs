@@ -32,7 +32,7 @@ public static class UiTheme
 
     /// <summary>
     /// Text sizes as the pixel height of a digit (the font is sized by cap height so the size survives
-    /// swapping the font file); <see cref="UIRenderer"/> turns them into draw scales.
+    /// swapping the font file); <see cref="Rendering.Overlays.UIRenderer"/> turns them into draw scales.
     /// </summary>
     public static class TextSize
     {

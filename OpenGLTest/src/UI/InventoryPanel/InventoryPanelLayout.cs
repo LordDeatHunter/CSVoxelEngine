@@ -2,6 +2,7 @@ using System;
 using System.Numerics;
 using VoxelEngine.Rendering.Overlays;
 using VoxelEngine.UI.Menus;
+using VoxelEngine.UI.Widgets;
 
 namespace VoxelEngine.UI.InventoryPanel;
 
@@ -15,8 +16,8 @@ public enum ScrollbarHit
 }
 
 /// <summary>
-/// GL-free geometry of the [E] inventory panel's left half — the panel background, the tab
-/// strip, the scrolled row list and its scrollbar — in canvas units (see <see cref="UiCanvas"/>).
+/// GL-free geometry of the [E] inventory panel's left half — the panel background, the filter
+/// chips, the search field, the scrolled row list and its scrollbar — in canvas units (see <see cref="UiCanvas"/>).
 /// Every method takes the canvas size, mirroring <see cref="SettingsLayout"/>, so the draw in
 /// <see cref="InventoryPanelRenderer"/> and the click handling in <c>InventoryPanelInput</c> read one definition.
 /// </summary>
@@ -29,16 +30,21 @@ public static class InventoryPanelLayout
     public const float PanelWidthMin = 560f;
     public const float PanelWidthMax = 760f;
     public const float PanelPad = 10f;
-    public const float TabHeight = 60f;
+    /// <summary>The title row over the filter chips.</summary>
+    public const float TitleHeight = 40f;
+    public const float FilterHeight = 56f;
     public const float RowHeight = 42f;
 
-    // The search field sits between the tab strip and the list viewport, so the list starts
-    // below the field row instead of the tabs.
+    // The search field sits between the filter chips and the list viewport, so the list starts
+    // below the field row instead of the chips.
     public const float SearchHeight = 36f;
     public const float SearchGap = 8f;
 
-    /// <summary>Top of the search field's box, a gap under the tab strip.</summary>
-    public const float SearchTop = PanelTop + PanelPad + TabHeight + SearchGap;
+    /// <summary>Top of the filter chips, under the title.</summary>
+    public const float FilterTop = PanelTop + PanelPad + TitleHeight;
+
+    /// <summary>Top of the search field's box, a gap under the filter chips.</summary>
+    public const float SearchTop = FilterTop + FilterHeight + SearchGap;
 
     /// <summary>Top of the row list viewport, under the search field.</summary>
     public const float ListTop = SearchTop + SearchHeight + SearchGap;
@@ -53,12 +59,6 @@ public static class InventoryPanelLayout
     /// <summary>Rows one mouse-wheel notch scrolls by.</summary>
     public const int WheelStepRows = 3;
 
-    public static readonly InventoryCategory[] Tabs =
-    [
-        InventoryCategory.Blocks, InventoryCategory.Tools, InventoryCategory.Misc, InventoryCategory.Gear,
-        InventoryCategory.Crafting,
-    ];
-
     public static float PanelWidth(Vector2 screen) =>
         Math.Clamp((screen.X - PanelLeft - PanelGap - PanelRightMargin) * 0.58f,
             PanelWidthMin, PanelWidthMax);
@@ -67,10 +67,11 @@ public static class InventoryPanelLayout
     public static float PanelHeight(Vector2 screen) =>
         Math.Max(RowHeight * 2f, HotbarLayout.Top(screen) - 14f - PanelTop);
 
-    public static float TabWidth(Vector2 screen) => (PanelWidth(screen) - PanelPad * 2f) / Tabs.Length;
+    /// <summary>One filter chip's cell width: the panel inside its pads, split evenly.</summary>
+    public static float FilterWidth(Vector2 screen) => (PanelWidth(screen) - PanelPad * 2f) / InventoryView.Filters.Length;
 
-    public static Vector2 TabCenter(int t, Vector2 screen) =>
-        new(PanelLeft + PanelPad + TabWidth(screen) * (t + 0.5f), PanelTop + PanelPad + TabHeight * 0.5f);
+    public static Vector2 FilterCenter(int f, Vector2 screen) =>
+        new(PanelLeft + PanelPad + FilterWidth(screen) * (f + 0.5f), FilterTop + FilterHeight * 0.5f);
 
     /// <summary>
     /// Height of the list viewport. It ends <see cref="PanelPad"/> above the panel's bottom edge,
@@ -166,36 +167,20 @@ public static class InventoryPanelLayout
             ? ScrollbarHitLeft(screen)
             : PanelLeft + PanelWidth(screen) - PanelPad;
 
-    /// <summary>Gap between neighboring tab rectangles; the draw and the hit-test both leave it out.</summary>
-    public const float TabGap = 4f;
+    /// <summary>Gap between neighboring filter chips; the draw and the hit-test both leave it out.</summary>
+    public const float FilterGap = 6f;
 
-    /// <summary>The drawn (and hit) rectangle of tab <paramref name="t"/>: its strip cell minus the gap.</summary>
-    public static (Vector2 Center, Vector2 Size) TabRect(int t, Vector2 screen) =>
-        (TabCenter(t, screen), new Vector2(TabWidth(screen) - TabGap, TabHeight));
+    /// <summary>The drawn (and hit) rectangle of filter chip <paramref name="f"/> (an index into
+    /// <see cref="InventoryView.Filters"/>): its cell minus the gap.</summary>
+    public static UiRect FilterRect(int f, Vector2 screen) =>
+        new(FilterCenter(f, screen), new Vector2(FilterWidth(screen) - FilterGap, FilterHeight));
 
-    /// <summary>Panel tab under a canvas point, if any. Matches <see cref="TabRect"/>, so the gap hits nothing.</summary>
-    public static InventoryCategory? TabAt(Vector2 point, Vector2 screen)
+    /// <summary>The filter chip under a canvas point, if any. Matches <see cref="FilterRect"/>, so a gap hits nothing.</summary>
+    public static int? FilterAt(Vector2 point, Vector2 screen)
     {
-        for (var t = 0; t < Tabs.Length; t++)
-            if (InBox(point, TabRect(t, screen))) return Tabs[t];
+        for (var f = 0; f < InventoryView.Filters.Length; f++)
+            if (FilterRect(f, screen).Contains(point)) return f;
         return null;
-    }
-
-    /// <summary>Gap between the list panel and the detail card on its right.</summary>
-    public const float DetailGap = PanelGap;
-
-    /// <summary>Width and height of the detail card (the picked item's preview, later equipment and chest cards).</summary>
-    public static readonly Vector2 DetailCardSize = new(270f, 270f);
-
-    /// <summary>
-    /// The detail card's rectangle: right of the list panel, a gap away, its top level with the panel's.
-    /// Falls back to hugging the screen's right edge when the window is too narrow for both.
-    /// </summary>
-    public static (Vector2 Center, Vector2 Size) DetailCardRect(Vector2 screen)
-    {
-        var left = PanelLeft + PanelWidth(screen) + DetailGap;
-        left = MathF.Min(left, screen.X - PanelRightMargin - DetailCardSize.X);
-        return (new Vector2(left + DetailCardSize.X * 0.5f, PanelTop + DetailCardSize.Y * 0.5f), DetailCardSize);
     }
 
     /// <summary>List row under a canvas point for a list scrolled by <paramref name="offset"/>, if any.</summary>
@@ -213,13 +198,13 @@ public static class InventoryPanelLayout
         && point.Y >= ListTop && point.Y < ListTop + ListHeight(screen);
 
     /// <summary>
-    /// Whether a canvas point is over the [E] panel's own area: the list panel, or the detail card beside it (the craft
-    /// or equipment card). The chest card is judged by its own layout.
+    /// Whether a canvas point is over the [E] panel's own area: the list panel, or the side panel beside it (crafting or
+    /// equipment). The chest card is judged by its own layout.
     /// </summary>
     public static bool IsOverInventory(Vector2 point, Vector2 screen) =>
         (point.X >= PanelLeft && point.X <= PanelLeft + PanelWidth(screen)
          && point.Y >= PanelTop && point.Y <= PanelTop + PanelHeight(screen))
-        || InBox(point, DetailCardRect(screen));
+        || SidePanelLayout.Panel(screen).Contains(point);
 
     /// <summary>The track runs down the middle of the panel's right padding.</summary>
     public static float TrackCenterX(Vector2 screen) => PanelLeft + PanelWidth(screen) - PanelPad * 0.5f;

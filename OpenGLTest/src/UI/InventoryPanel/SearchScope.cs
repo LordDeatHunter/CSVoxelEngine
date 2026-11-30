@@ -1,8 +1,8 @@
 namespace VoxelEngine.UI.InventoryPanel;
 
 /// <summary>
-/// What the [E] panel's search lists (<see cref="InventorySearch.Search"/>): only items, or only recipes. The open
-/// tab decides (<see cref="InventoryView.SearchScope"/>): the Craft tab searches recipes, every other tab items.
+/// What a search lists (<see cref="InventorySearch.Search"/>): only items (the inventory list's search,
+/// <see cref="InventoryView.SearchHits"/>) or only recipes (the crafting page's, <see cref="InventoryView.RecipeHits"/>).
 /// </summary>
 public enum SearchScope
 {

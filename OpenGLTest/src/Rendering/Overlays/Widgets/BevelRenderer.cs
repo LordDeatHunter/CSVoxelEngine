@@ -157,7 +157,8 @@ internal sealed class BevelRenderer
         _ui.DrawRect(new Vector2(centerX, top + TextSize.Head + Space.Md), new Vector2(width, 2f), AccentGold);
     }
 
-    // A one-line label centered in the box in the display font, shrunk (then cut) to its inner width
+    // A one-line label centered in the box: the display font shrunk to the inner width, the narrow body font when even
+    // that would cut it, and cut only when neither fits
     private void Label(UiRect rect, string label, Rgba color)
     {
         if (string.IsNullOrEmpty(label)) return;
@@ -165,6 +166,11 @@ internal sealed class BevelRenderer
         // A tiny chip (an arrow) keeps a fifth of its width per side rather than the full pad
         var width = rect.Size.X - 2f * MathF.Min(ButtonLabelPad, rect.Size.X * 0.2f);
         var fitted = _ui.FitLine(label, _ui.CountScale, width);
+        if (fitted.Truncated)
+        {
+            _ui.TextFont = UiFont.Body;
+            fitted = _ui.FitLine(label, _ui.CountScale, width);
+        }
         _ui.DrawTextMiddle(fitted.Text, rect.Center, fitted.Scale, color);
     }
 }

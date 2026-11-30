@@ -260,17 +260,16 @@ internal sealed class InputEvents
                     var searching = !inventoryView.Search.IsEmpty;
                     var rowCount = searching
                         ? inventoryView.SearchHits(w.Inventory, w.Camera.IsCreative).Count
-                        : panelInput.RowCountFor(inventoryView.Tab);
+                        : panelInput.RowCount();
                     var delta = -wheel.Y * InventoryPanelLayout.WheelStepRows * InventoryPanelLayout.RowHeight;
                     panelInput.SetListScroll(InventoryPanelLayout.ClampedOffset(
                         (searching ? inventoryView.Search.ScrollOffset : inventoryView.ScrollOffset) + delta,
                         rowCount, canvas), searching);
                 }
-                else if (inventoryView.Tab == InventoryCategory.Crafting
-                         && renderManager.Ui.CraftCard.IsOverCraftCard(inputManager.Mouse.Position))
+                else if (!panelInput.Chest.IsOpen)
                 {
-                    inventoryView.CraftScrollOffset = renderManager.Ui.CraftCard.ClampCraftScroll(
-                        inventoryView.CraftScrollOffset - wheel.Y * CraftCardLayout.WheelStep);
+                    panelInput.Crafting.HandleScroll(inputManager.Mouse.Position, wheel.Y, w.Inventory,
+                        w.Camera.IsCreative);
                 }
 
                 break;

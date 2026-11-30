@@ -157,6 +157,8 @@ public class UIRenderer : IDisposable
     internal EquipmentCardRenderer EquipmentCard { get; }
     internal ChestCardRenderer ChestCard { get; }
     internal InventoryPanelRenderer Panel { get; }
+    /// <summary>The [E] panel's side panel: crafting or equipment.</summary>
+    internal SidePanelRenderer Side { get; }
     internal SpellBuilderRenderer SpellBuilder { get; }
     internal CodexRenderer Codex { get; }
     internal WaystoneRenderer Waystone { get; }
@@ -280,6 +282,7 @@ public class UIRenderer : IDisposable
         LoadingScreen = new LoadingScreenRenderer(this);
         Menu = new MenuRenderer(gl, this);
         Panel = new InventoryPanelRenderer(gl, this);
+        Side = new SidePanelRenderer(gl, this);
         SpellBuilder = new SpellBuilderRenderer(this);
         Codex = new CodexRenderer(this);
         Waystone = new WaystoneRenderer(gl, this);
@@ -562,7 +565,7 @@ public class UIRenderer : IDisposable
     /// <summary>
     /// One-line text starting at <paramref name="left"/> with the digit cap box centered on
     /// <paramref name="centerY"/>: the shared vertical-centering rule for labels in a box, independent
-    /// of the glyphs in the string (see <see cref="BitmapFont.LayoutCentered"/>).
+    /// of the glyphs in the string (see <see cref="FontMetrics.LayoutCentered"/>).
     /// </summary>
     public void DrawTextCenteredY(string text, float left, float centerY, float scale, Rgba color)
     {
@@ -632,6 +635,9 @@ public class UIRenderer : IDisposable
     /// <summary>The display font (kongtext), shared with the world-space text (floating damage numbers); null when
     /// the font file failed to load.</summary>
     public BitmapFont? DisplayFont => _display;
+
+    /// <summary>The body font (the display font when it failed to load); null with no font at all.</summary>
+    internal BitmapFont? BodyFont => _body ?? _display;
 
     /// <summary>Draw scale mapping a digit's cap-height to <paramref name="pixels"/>, for
     /// callers that do not hold the font (DevStudio) and size their own text with it.</summary>

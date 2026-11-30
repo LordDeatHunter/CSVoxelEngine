@@ -353,22 +353,27 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         CrucibleComponent.cs   # what a crucible holds: one CrucibleMetal per molten material (molten + pending ml),
                                #   immutable, sorted, empty metals dropped; the last charged input
         CrucibleMetal.cs       # one metal in a crucible: material id, molten ml, pending ml
-        CraftingSession.cs     # the crafting tab's open recipe, copies and fed reservations
-        CreativeCatalog.cs     # GL-free browsable catalog of every item, grouped by tab and name-sorted
-        InventoryTabs.cs       # GL-free: which panel tab lists an id (TabOf) and what a tab lists (Entries: stacks and instances together), apart from the storage pool
+        CraftingSession.cs     # the crafting page's open recipe, copies and fed reservations
+        CreativeCatalog.cs     # GL-free browsable catalog of every item of the shown categories, grouped by category and name-sorted
+        InventoryTabs.cs       # GL-free: which category lists an id (TabOf) and what the shown categories list (Entries: stacks and
+                               #   instances together, grouped in the filters' order), apart from the storage pool
         HotbarLayout.cs        # hotbar strip geometry shared by the draw, its hit-test and the panel
         HotbarSlot.cs          # one hotbar slot: a stackable id or a tool instance (the default is empty)
         HandScope.cs           # using-scope that points Inventory's Selected* readers at the offhand while a use runs
         Inventory.cs, ItemStack.cs  # the three pools, the hotbar, stacks and their components
         InventoryCategory.cs   # which storage pool an id belongs to (Blocks, Tools, Misc, Crafting)
         InventoryCrafting.cs   # GL-free crafting rules behind Inventory's Craftable/CanCraftBatch/TryCraft forwarders
-        InventoryPanelLayout.cs # [E] panel geometry, tabs, the search field, the catalog buttons, rows
+        InventoryPanelLayout.cs # [E] inventory list geometry: the filter chips, the search field, the catalog buttons, rows
                                #   and scrollbar hit-testing
+        SidePanelLayout.cs     # the side panel's geometry beside the list (ending above the HUD vitals): page buttons, recipe
+                               #   search and list, the craft card region, the equipment region; the chest card takes its place
+        SidePage.cs            # which page the side panel shows: crafting or equipment
         InventorySaveCodec.cs  # Inventory's player.json mapping (Export/Import forwarders), HandledComponentTypes
         InventorySearch.cs     # GL-free matching of owned items or recipes behind the search field (survival: only the
-                               #   recipes the Craft tab lists), picked by a SearchScope
-        InventoryView.cs       # [E] panel selection/scroll/focus state, the tab-driven search scope; ResetForNewWorld between worlds
-        PanelTabLabels.cs      # the tab strip's titles and counts (survival's Craft count names no recipe total)
+                               #   recipes the crafting page lists), picked by a SearchScope
+        InventoryView.cs       # [E] panel state: the filter chips (multi-toggle, none on = all), the side page, the item and
+                               #   recipe searches, picks, scrolls, focus; ResetForNewWorld between worlds
+        PanelTabLabels.cs      # the filter chips' titles and counts, and the CRAFTING page's count (survival names no recipe total)
         RowEquip.cs            # equipping a listed row: the right-click (gear worn or taken off, a tool or a stackable into
                                #   the selected hotbar slot), a drop onto a hotbar or equipment slot, and whether a row is
                                #   on the hotbar or worn; returns the intent that mirrors a change
@@ -378,7 +383,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         StaffComponent.cs      # a staff's bound spells (part keys per slot) and selected slot, immutable
         PanelTransition.cs     # the [E] panel's open/close easing: eased alpha and slide from a self-clocked progress
         SearchFieldState.cs    # a dropdown search field's query, suggestion cursor and scroll
-        SearchScope.cs         # what the [E] search lists: only items, or only recipes (the Craft tab searches recipes)
+        SearchScope.cs         # what a search lists: only items (the inventory list's) or only recipes (the crafting page's)
       Menus/                   # main, pause and settings menus, the loading screen, text fields
         LoadingScreen.cs       # LoadingScreenView (eased monotone progress, fade-out) + LoadingScreenLayout (spinner)
         MenuBackdrop.cs        # GL-free backdrop motion: the snapshot's drifting cover, the drawn sky's clouds and hill steps

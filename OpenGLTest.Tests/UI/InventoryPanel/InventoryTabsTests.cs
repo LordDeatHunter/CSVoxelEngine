@@ -22,11 +22,11 @@ public sealed class InventoryTabsTests
         Assert.True(inventory.Add(Stone, 3));
         Assert.True(inventory.Add(Lantern));
 
-        var blocks = InventoryTabs.Entries(inventory, InventoryCategory.Blocks);
+        var blocks = InventoryTabs.Entries(inventory, [InventoryCategory.Blocks]);
         var row = Assert.Single(blocks, r => r.Id == Lantern);
         Assert.NotEqual(0, row.InstanceId);
         Assert.Equal(3, Assert.Single(blocks, r => r.Id == Stone).Count);
-        Assert.DoesNotContain(InventoryTabs.Entries(inventory, InventoryCategory.Tools), r => r.Id == Lantern);
+        Assert.DoesNotContain(InventoryTabs.Entries(inventory, [InventoryCategory.Tools]), r => r.Id == Lantern);
     }
 
     [Fact]
@@ -38,7 +38,7 @@ public sealed class InventoryTabsTests
         Assert.True(inventory.Add(Stone, 2));
 
         var listed = new[] { InventoryCategory.Blocks, InventoryCategory.Tools, InventoryCategory.Misc, InventoryCategory.Gear }
-            .SelectMany(tab => InventoryTabs.Entries(inventory, tab).Where(r => r.InstanceId != 0))
+            .SelectMany(tab => InventoryTabs.Entries(inventory, [tab]).Where(r => r.InstanceId != 0))
             .Select(r => r.InstanceId)
             .ToArray();
 

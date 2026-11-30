@@ -22,14 +22,11 @@ public static class ChestCardLayout
     /// <summary>The wheel scrolls this many rows a notch.</summary>
     public const int WheelStepRows = 3;
 
-    /// <summary>The card: right of the list panel and as tall as it.</summary>
+    /// <summary>The card: in the side panel's place, right of the list panel and as tall as it.</summary>
     public static UiRect Card(Vector2 screen)
     {
-        var detail = InventoryPanelLayout.DetailCardRect(screen);
-        var left = detail.Center.X - detail.Size.X * 0.5f;
-        left = MathF.Min(left, screen.X - InventoryPanelLayout.PanelRightMargin - Width);
-        return UiRect.FromTopLeft(new Vector2(left, InventoryPanelLayout.PanelTop),
-            new Vector2(Width, InventoryPanelLayout.PanelHeight(screen)));
+        var side = SidePanelLayout.Panel(screen);
+        return UiRect.FromTopLeft(new Vector2(side.Left, side.Top), new Vector2(Width, side.Size.Y));
     }
 
     private static UiRect Content(Vector2 screen) => PanelFrameLayout.Standard(Card(screen)).Content;

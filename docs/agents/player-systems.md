@@ -277,9 +277,10 @@ is simulated, the mana max and regen (`PlayerMana.SetGear`); `Camera.GearMoveFac
 mining and attack pace and `Combat.*Damage` read the mining, attack-speed and damage factors on the client
 (`LeftClickAction`) and the server (`BreakProgress.Start`, `AttackPacing`). Wearing is a `NetInventoryAction.EquipGear` /
 `UnequipGear` intent (protocol 19), judged by `Equipment.TryEquip`; the worn ids save as `InventoryData.Equipped`. The
-[E] panel's Gear tab lists the pieces over `EquipmentCardLayout`/`EquipmentCardRenderer`: pick a row, then
+[E] panel's inventory list shows the pieces (the GEAR filter chip alone narrows it to them) beside the side panel's
+EQUIPMENT page, `EquipmentCardLayout`/`EquipmentCardRenderer`: pick a row, then
 click a lit slot to wear it, drag the row onto a slot, or right-click the row (or a gear search hit) to wear it or take it
-off in one click (`RowEquip`; a second left click only picks again). Hovering a worn piece's row shows its tooltip (`InventoryPanelInput.HoveredTooltip`, the `EquipmentCardLayout.SlotAt` hit), and a worn name too wide for its row is never cut with an ellipsis: it scrolls back and forth inside the row (`UIRenderer.DrawTextMarqueeY`, the timing in `TextMarquee` and `HudConfig.Marquee*`). Every list of the panel (a tab's rows, the search
+off in one click (`RowEquip`; a second left click only picks again). Hovering a worn piece's row shows its tooltip (`InventoryPanelInput.HoveredTooltip`, the `EquipmentCardLayout.SlotAt` hit), and a worn name too wide for its row is never cut with an ellipsis: it scrolls back and forth inside the row (`UIRenderer.DrawTextMarqueeY`, the timing in `TextMarquee` and `HudConfig.Marquee*`). Every list of the panel (the filtered rows, the search
 results and the creative catalog) marks an equipped row the same way (`EquippedMark`): a green accent bar, "worn" in
 place of the count for a worn piece, and the hotbar key on a chip over the icon for an item on the hotbar. A left click
 never puts a row on the hotbar: a pick goes there by a click on a slot, a drag onto it (`RowDragInput`, `RowDrag`: a press

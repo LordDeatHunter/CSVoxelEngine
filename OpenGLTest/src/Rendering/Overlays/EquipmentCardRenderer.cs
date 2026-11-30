@@ -1,6 +1,5 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Config;
 using VoxelEngine.Data;
 using VoxelEngine.Items;
 using VoxelEngine.UI;
@@ -31,11 +30,12 @@ internal sealed class EquipmentCardRenderer
     {
         var screen = _ui.ScreenSize;
         var card = EquipmentCardLayout.Card(screen);
-        _ui.DrawPanelFrame(card);
+        _ui.Bevel.Card(card);
 
         var content = PanelFrameLayout.Standard(card).Content;
-        _ui.DrawTextCenteredFitted("Equipment", content.Center.X, content.Top + 4f, _ui.HeadScale, Rgba.White,
-            content.Size.X);
+        _ui.DrawTextCenteredY("WORN GEAR", content.Left, content.Top + EquipmentCardLayout.HeaderHeight * 0.5f - 4f,
+            _ui.CountScale, AccentGold);
+        using var _ = _ui.UseFont(UiFont.Body);
 
         var equipment = inventory.Equipment;
         // Slot labels are a size under the body text, so a column of them stays narrow
@@ -50,10 +50,9 @@ internal sealed class EquipmentCardRenderer
             var worn = equipment.StackAt(slot);
             var fits = selectedKind is { } kind && GearSlots.Fits(kind, slot);
             var hovered = hover is { } p && row.Contains(p);
-            _ui.DrawRect(row.Center, row.Size,
-                fits ? SelectedBackground : hovered ? HoverBackground : SlotBackground);
-            if (fits)
-                _ui.DrawBorder(row.Center, row.Size, Border.Thin, ReadyGreen);
+            _ui.Bevel.Draw(row, fits
+                ? Bevels.Inset with { Outline = ReadyGreen }
+                : hovered ? Bevels.Inset with { FillTop = HoverBackground, FillBottom = HoverBackground } : Bevels.Inset);
 
             var label = GearSlots.Label(GearSlots.KindOf(slot));
 

@@ -47,7 +47,7 @@ public sealed class CraftCardLayout
     public const float BatchCountW = 34f;
     public const float BatchGap = 8f;
     /// <summary>Width of the [max] box; narrow enough that the batch row still fits the minimum card width.</summary>
-    public const float MaxButtonW = 36f;
+    public const float MaxButtonW = 56f;
     public const float IngPad = 10f;
     public const float IngTitleLineH = 20f;
     public const float IngBarH = 6f;
@@ -65,8 +65,8 @@ public sealed class CraftCardLayout
     public const float ThumbMinLength = 24f;
     /// <summary>Canvas pixels one mouse-wheel notch scrolls the card by.</summary>
     public const float WheelStep = 60f;
-    /// <summary>Canvas Y of the card's top edge, level with the inventory panel.</summary>
-    public const float Top = InventoryPanelLayout.PanelTop;
+    /// <summary>Canvas Y of the card's top edge: the top of the side panel's card region.</summary>
+    public static float TopFor(Vector2 screen) => SidePanelLayout.CardRegion(screen).Top;
 
     /// <summary>One ingredient card's content-relative geometry; no arrays, so builds compare by value.</summary>
     public readonly record struct IngredientLayout(float Top, float Height, float TitleY, float BarY,
@@ -74,12 +74,11 @@ public sealed class CraftCardLayout
 
     // ---- width / no-overlap policy ----
 
-    /// <summary>Left edge of the free band: the panel's right edge plus the panel gap.</summary>
-    public static float BandLeft(Vector2 screen) =>
-        InventoryPanelLayout.PanelLeft + InventoryPanelLayout.PanelWidth(screen) + InventoryPanelLayout.PanelGap;
+    /// <summary>Left edge of the free band: the side panel's card region's.</summary>
+    public static float BandLeft(Vector2 screen) => SidePanelLayout.CardRegion(screen).Left;
 
-    /// <summary>Right edge of the free band: the screen's right margin.</summary>
-    public static float BandRight(Vector2 screen) => screen.X - InventoryPanelLayout.PanelRightMargin;
+    /// <summary>Right edge of the free band: the side panel's card region's.</summary>
+    public static float BandRight(Vector2 screen) => SidePanelLayout.CardRegion(screen).Right;
 
     /// <summary>Card width: the free band, clamped to [<see cref="WidthMin"/>, <see cref="WidthMax"/>].</summary>
     public static float WidthFor(Vector2 screen) =>
@@ -92,8 +91,8 @@ public sealed class CraftCardLayout
     public static float LeftFor(Vector2 screen) =>
         MathF.Max(BandLeft(screen), BandRight(screen) - WidthFor(screen));
 
-    /// <summary>Tallest viewport: the list panel's height, ending the same gap above the hotbar.</summary>
-    public static float MaxHeight(Vector2 screen) => InventoryPanelLayout.PanelHeight(screen);
+    /// <summary>Tallest viewport: the side panel's card region.</summary>
+    public static float MaxHeight(Vector2 screen) => SidePanelLayout.CardRegion(screen).Size.Y;
 
     public static float InnerWidthFor(Vector2 screen) => WidthFor(screen) - 2f * Pad;
 
@@ -111,6 +110,8 @@ public sealed class CraftCardLayout
 
     public Vector2 Screen { get; }
     public CraftingRecipe Recipe { get; }
+    /// <summary>Canvas Y of the card's top edge (<see cref="TopFor"/>).</summary>
+    public float Top { get; }
     public float Left { get; }
     public float Width { get; }
     public float InnerWidth { get; }
@@ -140,6 +141,7 @@ public sealed class CraftCardLayout
     {
         Screen = screen;
         Recipe = recipe;
+        Top = TopFor(screen);
         Left = LeftFor(screen);
         Width = WidthFor(screen);
         InnerWidth = InnerWidthFor(screen);

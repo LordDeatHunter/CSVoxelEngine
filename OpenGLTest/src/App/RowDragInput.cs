@@ -36,7 +36,7 @@ internal sealed class RowDragInput(
                 inventoryView.Drag = new RowDrag(inventory.IdAt(slot), inventory.ToolInstanceAt(slot), canvas, slot);
             return;
         }
-        if (inventoryView.Tab == InventoryCategory.Gear && !panel.Chest.IsOpen
+        if (inventoryView.Page == SidePage.Equipment && !panel.Chest.IsOpen
             && EquipmentCardLayout.SlotAt(canvas, renderManager.Ui.ScreenSize) is { } gearSlot
             && world.Inventory.Equipment.StackAt(gearSlot) is { } worn)
         {
@@ -50,7 +50,7 @@ internal sealed class RowDragInput(
             return;
         }
         var creative = world.Camera.IsCreative;
-        if (panel.EntryAt(window, world.Inventory, creative) is not { Recipe: null } entry) return;
+        if (panel.EntryAt(window, world.Inventory, creative) is not { } entry) return;
         if (creative && panel.IsOnCatalogButton(window, world.Inventory)) return;
         inventoryView.Drag = new RowDrag(entry.Id, entry.ToolInstance, canvas);
     }
@@ -97,8 +97,8 @@ internal sealed class RowDragInput(
         {
             DepositListedRow(world, drag);
         }
-        // The equipment card shows on the Gear tab only, and an open chest's card covers it
-        else if (inventoryView.Tab == InventoryCategory.Gear && !panel.Chest.IsOpen
+        // The equipment card shows on the equipment page only, and an open chest's card covers it
+        else if (inventoryView.Page == SidePage.Equipment && !panel.Chest.IsOpen
                  && EquipmentCardLayout.SlotAt(renderManager.Ui.ToCanvas(window), renderManager.Ui.ScreenSize) is { } gearSlot)
         {
             EnsureOwned(world, drag);

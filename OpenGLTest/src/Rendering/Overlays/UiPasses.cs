@@ -149,7 +149,6 @@ internal sealed class UiPasses
                 _owner.Ui.Hud.DrawHotbarName(hotbarName.Name, hotbarName.Alpha);
         }
         view.Transition.Step(view.IsOpen, time);
-        view.StepMotion(time);
         if (view.IsOpen || view.Transition.Visible)
         {
             _owner.Ui.SetOverlay(new Vector2(0f, view.Transition.SlideY), view.Transition.Alpha);
@@ -277,7 +276,7 @@ internal sealed class UiPasses
         Units.InvalidateTextureUnits();
     }
 
-    /// <summary>Draws the death screen (see <see cref="MenuRenderer.DrawDeathScreen"/>) in its own UI pass over the world and the HUD.</summary>
+    /// <summary>Draws the death screen (see <see cref="Menus.MenuRenderer.DrawDeathScreen"/>) in its own UI pass over the world and the HUD.</summary>
     internal void RenderDeathScreen(IWindow window, string? deathLine)
     {
         var windowSize = new Vector2(window.Size.X, window.Size.Y);

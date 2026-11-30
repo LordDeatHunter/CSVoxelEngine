@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.UI.InventoryPanel;
 using Xunit;
@@ -118,14 +117,22 @@ public sealed class InventorySearchTests
     }
 
     [Fact]
-    public void OnlyTheCraftTabSearchesRecipesAndEveryOtherTabSearchesItems()
+    public void TheItemSearchListsOnlyItemsOfTheShownCategoriesAndTheRecipeSearchOnlyRecipes()
     {
+        var inventory = TestInventory.Stocked();
         var view = new InventoryView();
-        foreach (var tab in Enum.GetValues<InventoryCategory>())
-        {
-            view.Tab = tab;
-            Assert.Equal(tab == InventoryCategory.Crafting ? SearchScope.Recipes : SearchScope.Items, view.SearchScope);
-        }
+        view.Search.Text.Set("o");
+        view.RecipeSearch.Text.Set("o");
+        var all = view.SearchHits(inventory, creative: true);
+        Assert.NotEmpty(all);
+        Assert.All(all, h => Assert.False(h.IsRecipe));
+        Assert.All(view.RecipeHits(inventory, creative: true), h => Assert.True(h.IsRecipe));
+
+        view.ShowOnly(InventoryCategory.Blocks);
+        var blocks = view.SearchHits(inventory, creative: true);
+        Assert.NotEmpty(blocks);
+        Assert.All(blocks, h => Assert.Equal(InventoryCategory.Blocks, h.Category));
+        Assert.True(blocks.Count < all.Count);
     }
 
     [Fact]
