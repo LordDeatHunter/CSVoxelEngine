@@ -16,5 +16,7 @@
   },
   "pebbleWeight": 0.3,
   "loot": "grass",
-  "pebbles": { "pile": "block/stone_pebble_pile", "weight": 0.4 }
+  "pebbles": { "pile": "block/stone_pebble_pile", "weight": 0.4 },
+  // Earth that worms live in: mining it now and then turns up an earthworm (Earthworm)
+  "worms": true
 }

@@ -81,6 +81,8 @@ public enum NetEntityKind : byte
     WindSeed = 70,
     Duck = 71,
     WaterStrider = 72,
+    Earthworm = 73,
+    Tumbleweed = 74,
 
     // The crawlers sit clear of the animals' run, which grows with every new species
     Spider = 64,

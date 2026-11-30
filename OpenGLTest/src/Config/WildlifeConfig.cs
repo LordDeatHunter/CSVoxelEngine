@@ -800,6 +800,37 @@ public static class WildlifeConfig
     public const int WindSeedGroupMin = 3;
     public const int WindSeedGroupMax = 7;
 
+    // --- Earthworm (Earthworm) ---
+    // EarthwormChance of the mined blocks whose file says `worms` (dirt, grass) turn up a worm in the hole, when
+    // solid ground lies under it. It wriggles about at EarthwormWalkSpeed and is gone once more than
+    // EarthwormLeashBlocks from where it surfaced. Killed, it drops the worm item.
+    public const float EarthwormChance = 0.12f;
+    public const float EarthwormLeashBlocks = 2f;
+    public const float EarthwormHeight = 0.06f;
+    public const float EarthwormHalfExtent = 0.1f;
+    public const float EarthwormWalkSpeed = 0.35f;
+
+    // --- Tumbleweed (Tumbleweed) ---
+    // The wind (Wind.Direction, told to every animal by the manager) rolls it at TumbleweedRollSpeed; it bounces off
+    // what it meets with TumbleweedRestitution and hops a step at TumbleweedHopSpeed. Windy is a storm: weather whose
+    // Storm part is WindyStormLevel or more. Then it comes at TumbleweedStormSpeed, and rolling at
+    // TumbleweedRamMinSpeed or faster the first player or mob it touches takes TumbleweedDamageMin..Max (and a shove
+    // of TumbleweedKnockbackSpeed) and the weed breaks on it.
+    public const float WindyStormLevel = 0.25f;
+    public const float TumbleweedSize = 0.7f;
+    public const float TumbleweedRollSpeed = 1.6f;
+    public const float TumbleweedStormSpeed = 6f;
+    public const float TumbleweedRamMinSpeed = 3f;
+    public const float TumbleweedRestitution = 0.5f;
+    public const float TumbleweedHopSpeed = 6.5f;
+    public const float TumbleweedShoveSpeed = 3f;
+    public const int TumbleweedDamageMin = 1;
+    public const int TumbleweedDamageMax = 2;
+    public const float TumbleweedKnockbackSpeed = 2.5f;
+    public const float TumbleweedSpawnWeight = 2f;
+    public const int TumbleweedGroupMin = 1;
+    public const int TumbleweedGroupMax = 3;
+
     // --- Water strider (WaterStrider) ---
     // It skates the water in jerks: a stroke of StriderStrokeSeconds at half StriderStrokeSpeed (a walker afloat
     // paddles at half its walk), then a glide of StriderGlideMin..MaxSeconds; no stroke where the water does not

@@ -5,5 +5,7 @@
   "footprintPersistence": 15,
   "name": "Dirt",
   "model": { "parent": "block/cube_all", "textures": { "all": "dirt" } },
-  "footstepDust": true
+  "footstepDust": true,
+  // Earth that worms live in: mining it now and then turns up an earthworm (Earthworm)
+  "worms": true
 }

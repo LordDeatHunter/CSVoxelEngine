@@ -218,6 +218,11 @@ internal sealed class BlockEditor
         if (!_clientMode && BlockIdAt(blockPos) == 0 && BlockType.ById[brokenId]?.Hatch is { } hatch)
             _world.Dens?.Hatch(blockPos, hatch);
 
+        // Mined earth now and then turns up a worm (a block whose file says `worms`); a client turns up nothing, the
+        // server's worm reaches it as a mob
+        if (!_clientMode && BlockIdAt(blockPos) == 0 && BlockType.ById[brokenId] is { Worms: true })
+            _world.TurnUpWorm(blockPos);
+
         // Water beside or above the hole pours into it on the next fluid tick
         _fluidManager.ScheduleAround(blockPos);
         // Leaves fed by a mined tip, and wood whose parent this was, re-derive on the next decay tick

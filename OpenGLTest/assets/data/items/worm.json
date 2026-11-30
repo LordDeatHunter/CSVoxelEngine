@@ -1,0 +1,6 @@
+{
+  // An earthworm's drop (loot/earthworm.json): what mined dirt or grass now and then turns up. No use yet; it is
+  // meant as fishing bait (plans/TODO.md, F-9). The sprite is placeholder art (tools/generate-worm-sprite.py).
+  "name": "Worm",
+  "texture": "assets/textures/items/worm.png"
+}

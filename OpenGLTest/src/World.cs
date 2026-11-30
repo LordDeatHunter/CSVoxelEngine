@@ -741,6 +741,10 @@ public class World
     /// <summary>Rebuilds <see cref="Mobs"/> (see <see cref="MobDirector.RefreshMobs"/>).</summary>
     internal void RefreshMobs() => Director.RefreshMobs();
 
+    /// <summary>A block of earth was mined at <paramref name="cell"/>: now and then an earthworm turns up in the hole
+    /// (see <see cref="MobDirector.TurnUpWorm"/>).</summary>
+    internal void TurnUpWorm(Vector3 cell) => Director.TurnUpWorm(cell);
+
     /// <summary>Spawns one mob of the named kind with its feet at <paramref name="feet"/>, the scenario
     /// <c>spawn</c> op (see <see cref="MobDirector.SpawnEntity"/>).</summary>
     public bool SpawnEntity(string name, Vector3 feet, int size = SlimeSize.Min, int tier = 0) =>

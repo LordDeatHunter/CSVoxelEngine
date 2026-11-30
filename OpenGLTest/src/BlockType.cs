@@ -309,6 +309,9 @@ public sealed record BlockType
     /// <summary>Whether the block is a flower in bloom that nectar feeders visit (its file's <c>nectar</c>).</summary>
     public bool Nectar { get; init; }
 
+    /// <summary>Whether mining the block now and then turns up an earthworm (its file's <c>worms</c>).</summary>
+    public bool Worms { get; init; }
+
     /// <summary>Whether the crosshair can aim at the block (false: every ray walks through it, a temporary web). Read
     /// through <see cref="TargetableAt"/>.</summary>
     public bool Targetable { get; init; } = true;

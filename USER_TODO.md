@@ -440,6 +440,11 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   six humanoid group names (wings and front legs are `ArmL`/`ArmR`), everything nested under `Torso`, the clips `idle`,
   `fly` (firefly, butterfly) or `walk` (beetle, frog), `hurt`, `death` and `spawn`, and the firefly's mask matching its
   skin's layout. Delete the generator once the art is hand-made.
+- [ ] **Earthworm and tumbleweed** — `earthworm.bbmodel` (four pink segments: `Head` the front, `LegR`/`LegL` the
+  back and the tail; clips `idle`, `walk` (the wriggle), `hurt`, `death`, `spawn`) and `tumbleweed.bbmodel` (three
+  crossed twig hoops round a core, every group under `Torso`, whose `walk` clip is one full roll), embedded 64x64
+  skins of 9 colors, built in Blockbench through its MCP plugin from a throwaway session script. Item sprite
+  `worm.png` (32x32, 5 colors) from `tools/generate-worm-sprite.py`.
 - [ ] **Duck and water strider** — `duck.bbmodel` (a mallard: green head, white ring, brown chest, blue wing patch;
   the shy birds' rig and clips) and `water_strider.bbmodel` (a thin body on four long legs: `ArmR`/`ArmL` the mid
   pair, `LegR`/`LegL` the hind pair; clips `idle`, `walk` (the stroke), `hurt`, `death`, `spawn`), embedded 64x64

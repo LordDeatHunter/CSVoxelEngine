@@ -204,6 +204,7 @@ internal sealed class MobDirector
         // The animals of the wild graze, flee and, provoked, charge; after dark they sleep
         if (_wildlife != null)
         {
+            _wildlife.SetWind(Wind.Direction(LightingTime), _world.WeatherNow.Storm >= WildlifeConfig.WindyStormLevel);
             _wildlife.Update((float)deltaTime, _chunkManager, _dropManager, _mobTargets, _serverMode ? null : _debris,
                 DayCycle.NightFactor(LightingTime));
             BillLocalPlayer(_wildlife.DamageDealtThisFrame);
@@ -478,6 +479,13 @@ internal sealed class MobDirector
             killed++;
         }
         return killed;
+    }
+
+    /// <summary>A block of earth was mined at <paramref name="cell"/>: the wildlife manager rolls for an earthworm
+    /// in the hole (<see cref="WildlifeManager.TurnUpWorm"/>).</summary>
+    public void TurnUpWorm(Vector3 cell)
+    {
+        if (_wildlife?.TurnUpWorm(_chunkManager, cell, Random.Shared.NextSingle()) != null) RefreshMobs();
     }
 
     /// <summary>

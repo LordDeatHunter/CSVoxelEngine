@@ -181,6 +181,7 @@ internal static class BlockLoader
             Sink = bodySurface.Sink,
             BlocksSight = definition.BlocksSight ?? true,
             Nectar = definition.Nectar ?? false,
+            Worms = definition.Worms ?? false,
             Targetable = BlockFieldRules.ParseTargetable(definition, solid, path),
             ContactDamage = ground.ContactDamage,
             CullSelf = definition.CullSelf ?? false,

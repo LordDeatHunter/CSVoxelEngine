@@ -1,0 +1,10 @@
+{
+  "name": "Tumbleweed",
+  // No animal: a dry ball the wind rolls over the steppe and the desert; in a storm it hits whoever it meets and
+  // breaks on them, and broken it leaves its sticks (Tumbleweed, WildlifeConfig.Tumbleweed*). One hit point
+  "attitude": "neutral",
+  "hp": 1,
+  "blood": "none",
+  "loot": "tumbleweed",
+  "model": "assets/models/entity/tumbleweed.bbmodel"
+}

@@ -1,0 +1,28 @@
+// The earthworm and the tumbleweed: run with VOXEL_SCRIPT=visual-examples/earth-and-wind.json VOXEL_TIME=147 from
+// OpenGLTest/. Shots land in visual/earth-and-wind/. The camera hovers low over goblins.json's forest clearing at
+// noon with an earthworm and two tumbleweeds spawned in front of it: "calm" is a moment on, the worm wriggling on
+// its patch and the weeds rolling slowly downwind; "storm" is a few seconds into a storm, the weeds rolled well away.
+{
+  "steps": [
+    { "op": "teleport", "pos": [-43.5, 13.5, 62.5], "yaw": -90, "pitch": -8 },
+    { "op": "fly" },
+    { "op": "wait", "seconds": 10 },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "chat", "action": "type", "text": "/time noon" },
+    { "op": "chat", "action": "send" },
+    { "op": "teleport", "pos": [-43.5, 11.6, 60.5], "yaw": -90, "pitch": -30 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "spawn", "entity": "earthworm", "pos": [-43.5, 59.3] },
+    { "op": "spawn", "entity": "tumbleweed", "pos": [-45.0, 58.0] },
+    { "op": "spawn", "entity": "tumbleweed", "pos": [-42.0, 58.0] },
+    { "op": "wait", "seconds": 1.0 },
+    { "op": "screenshot", "name": "calm", "hideHud": true },
+    { "op": "chat", "action": "type", "text": "/weather storm 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "wait", "seconds": 4 },
+    { "op": "look", "yaw": -90, "pitch": -15 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "storm", "hideHud": true }
+  ]
+}

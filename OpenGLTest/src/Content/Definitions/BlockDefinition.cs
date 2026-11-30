@@ -143,6 +143,10 @@ public sealed class BlockDefinition
     /// </summary>
     public bool? BlocksSight { get; set; }
 
+    /// <summary>Whether the block is earth that worms live in: mining it now and then turns one up (dirt, grass).
+    /// Omitted is false.</summary>
+    public bool? Worms { get; set; }
+
     /// <summary>Whether the block is a flower in bloom that nectar feeders visit (a hummingbird hovers at it).
     /// Omitted is false.</summary>
     public bool? Nectar { get; set; }

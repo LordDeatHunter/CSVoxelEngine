@@ -157,6 +157,17 @@ public abstract class Animal : RealmMob
     /// who walks into it barefoot, <c>WildlifeManager</c>, or strikes it bare-handed, <c>MobStrikes</c>), or null.</summary>
     public virtual string? TouchEffect => null;
 
+    /// <summary>Whether it has left where it belongs for good (an earthworm off its patch of earth): the manager then
+    /// fades it out like a critter whose hours ended. False by default.</summary>
+    public virtual bool HasStrayed => false;
+
+    /// <summary>The wind this frame, told to every animal before it moves: the unit downwind
+    /// <paramref name="direction"/> (x, z) and whether a storm blows. Nothing by default; what the wind carries (a
+    /// tumbleweed) keeps it.</summary>
+    public virtual void FeelWind(Vector2 direction, bool stormy)
+    {
+    }
+
     /// <summary>What a client's mirror cannot read from the velocity alone (a flyer sitting on the ground),
     /// packed into the byte a server broadcasts beside the animal; 0 for a species with nothing to tell.</summary>
     public virtual byte Posture => 0;

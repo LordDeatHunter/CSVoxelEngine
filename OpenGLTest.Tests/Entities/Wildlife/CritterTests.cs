@@ -84,8 +84,9 @@ public sealed class CritterTests
             .Select(i => WildlifeSpawnRules.Pick(Biome.Forest, true, i / 400f, _ => true, night: 0f)?.Kind);
         Assert.Contains(WildlifeKind.Firefly, nightPicks.OfType<WildlifeKind>());
         Assert.Contains(WildlifeKind.Butterfly, dayPicks.OfType<WildlifeKind>());
-        // A spawn turn that picks a critter places a group of it
-        foreach (var kind in Critters)
+        // A spawn turn that picks a critter places a group of it (the earthworm is no spawn turn's: mined earth
+        // turns it up, one at a time)
+        foreach (var kind in Critters.Where(kind => kind != WildlifeKind.Earthworm))
             Assert.True(WildlifeSpecies.GroupOf(kind).Max > 1, $"{kind} comes alone");
     }
 

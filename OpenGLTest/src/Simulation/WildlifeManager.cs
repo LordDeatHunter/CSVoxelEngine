@@ -98,6 +98,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     protected override int PickTarget(Animal mob, IReadOnlyList<IMobTarget> targets, float deltaTime, ChunkManager chunks)
     {
         mob.TickSleep(_night, targets, deltaTime);
+        mob.FeelWind(_wind, _stormy);
         if (mob.IsAsleep || !mob.Heeds(targets)) return -1;
         var picked = mob.PickTarget(targets, deltaTime, chunks);
         return picked >= 0 && mob.Ignores(targets[picked]) ? -1 : picked;
@@ -108,6 +109,30 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         WildlifeSpecies.KindOf(kind) is { } species && _types[(int)species] is { } type
             ? WildlifeSpecies.Create(type, position, spawnIn)
             : null;
+
+    private Vector2 _wind;
+    private bool _stormy;
+
+    /// <summary>The wind the animals feel from now on (<see cref="Animal.FeelWind"/>): the unit downwind
+    /// <paramref name="direction"/> (x, z; zero for still air) and whether a storm blows. Authoritative side.</summary>
+    public void SetWind(Vector2 direction, bool stormy)
+    {
+        _wind = direction;
+        _stormy = stormy;
+    }
+
+    /// <summary>
+    /// A block of earth was mined at <paramref name="cell"/> (the cell is air now): for <paramref name="roll"/>
+    /// (uniform in [0, 1)) under <see cref="WildlifeConfig.EarthwormChance"/>, with solid ground under the hole and
+    /// room in the hard cap, an earthworm turns up in it. Returns the worm, or null.
+    /// </summary>
+    public Animal? TurnUpWorm(ChunkManager chunks, Vector3 cell, float roll)
+    {
+        if (!Earthworm.TurnsUp(roll) || _types[(int)WildlifeKind.Earthworm] == null) return null;
+        var (x, y, z) = cell.BlockCell();
+        if (!BlockType.IsSolid(chunks.GetBlockGlobal(x, y - 1, z))) return null;
+        return Spawn(Earthworm.EntityName, new Vector3(x + 0.5f, y + WildlifeConfig.EarthwormHeight * 0.5f, z + 0.5f));
+    }
 
     /// <summary>Ticks every animal against <paramref name="targets"/>, then the herd spawner.
     /// <paramref name="night"/> is the lighting clock's <c>DayCycle.NightFactor</c> (0 full day .. 1 full night),
@@ -414,7 +439,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
 
     /// <inheritdoc />
     protected override bool IsOutOfHours(Animal mob) =>
-        !CritterHoursRule.Admits(WildlifeSpecies.HoursOf(mob.Kind), _night);
+        mob.HasStrayed || !CritterHoursRule.Admits(WildlifeSpecies.HoursOf(mob.Kind), _night);
 
     // Dark cave floors of any cave biome, torch-safe like every hostile spawn
     private static readonly CaveSpawnSearch RatSearch = new(

@@ -690,6 +690,23 @@ lakes and rivers, never the sea) stands on the water (a tiny floating walker) an
 (`MobSpawner.TryFindWaterSpawn`) and place a group of `CritterSpawnRules.WaterSurface`'s species on water tops.
 `WaterSurfaceTests` (the duck's too); no scenario films these two yet (no open water at the known coordinates).
 
+**The earthworm** (`Earthworm`, a critter no spawn turn picks): mining a block whose file says `worms`
+(`BlockType.Worms`: dirt, grass) turns one up in the hole for `EarthwormChance` of them, when solid ground lies
+under it (`BlockEditor.RemoveBlock` -> `World.TurnUpWorm` -> `MobDirector` -> `WildlifeManager.TurnUpWorm`,
+authoritative side only; the worm reaches a client as a mob). It wriggles about and, more than
+`EarthwormLeashBlocks` from where it surfaced, has strayed (`Animal.HasStrayed`), which the manager treats like a
+critter out of its hours: it fades, without a drop. Killed, its loot table drops the `worm` item (no use yet: bait
+for `F-9` in `plans/TODO.md`). A worm loaded from a save takes where it lies for its patch.
+
+**The tumbleweed** (`Tumbleweed`, steppe and desert; it lives by the critters' rules, hp 1, no blood) is rolled by
+the **wind**: each frame the manager tells every animal the wind (`Animal.FeelWind`; `WildlifeManager.SetWind`, set
+by `MobDirector` from `Wind.Direction(LightingTime)` and whether the weather's `Storm` part reaches
+`WindyStormLevel`), and the weed tumbles downwind (`RiggedMob.Tumble`: bounces, hops a step) at
+`TumbleweedRollSpeed`, or `TumbleweedStormSpeed` in a storm. Only then, rolling at `TumbleweedRamMinSpeed` or
+faster, it is a blow (`IsRamming`, the scorchback's rule): the first player or mob it touches takes
+`TumbleweedDamageMin..Max` and the weed breaks on it. Broken, by that or by a hand, it drops 1-2 `branch` items.
+`EarthAndWindTests`; `visual-examples/earth-and-wind.json`.
+
 ### Critters
 
 The small life of the wild (`FlyingCritter`, `Critter`; `Firefly`, `Butterfly`, `Beetle`, `Frog`, `Moth`; tuning `WildlifeConfig`

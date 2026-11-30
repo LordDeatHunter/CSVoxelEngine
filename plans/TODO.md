@@ -276,6 +276,8 @@ single-arc player.
 - [ ] **`F-7` · Climbing — ladders, vines, ropes** — P2, M.
 - [ ] **`F-8` · Sandbox toys — bounce, launch pads, fans** — P3, M.
 - [ ] **`F-9` · Fishing** — P3, M. Ties `P-56` and food.
+  The `worm` item (an earthworm's drop: mined dirt or grass now and then turns one up) has no use yet and is meant
+  as the bait.
 - [ ] **`F-10` · Boats / minecarts / transport** — P3, L.
   Moving collision and passenger handling; engine-heavy. Feeds `P-20` carts.
 - [ ] **`F-11` · Ambience moments** — P2, S.

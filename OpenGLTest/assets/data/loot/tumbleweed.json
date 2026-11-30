@@ -1,0 +1,6 @@
+{
+  // A stick or two (branch items).
+  "pools": [
+    { "rolls": { "min": 1, "max": 2 }, "entries": [ { "item": "item/branch" } ] }
+  ]
+}

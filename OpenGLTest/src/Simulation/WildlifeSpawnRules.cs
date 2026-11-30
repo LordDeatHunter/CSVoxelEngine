@@ -105,6 +105,7 @@ public static class WildlifeSpawnRules
         new(WildlifeKind.Grasshopper, WildlifeConfig.GrasshopperSpawnWeight,
             [Biome.Steppe, Biome.Savanna, Biome.Forest]),
         new(WildlifeKind.Jerboa, WildlifeConfig.JerboaSpawnWeight, [Biome.Desert]),
+        new(WildlifeKind.Tumbleweed, WildlifeConfig.TumbleweedSpawnWeight, [Biome.Steppe, Biome.Desert]),
         new(WildlifeKind.DartFrog, WildlifeConfig.DartFrogSpawnWeight, [Biome.Jungle]),
         new(WildlifeKind.Snail, WildlifeConfig.SnailSpawnWeight,
             [Biome.Forest, Biome.Taiga, Biome.Steppe, Biome.Jungle], NearWater: true, AnywhereBiomes: [Biome.Jungle]),
