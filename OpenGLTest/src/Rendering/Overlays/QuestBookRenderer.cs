@@ -26,8 +26,6 @@ namespace VoxelEngine.Rendering.Overlays;
 internal sealed class QuestBookRenderer : IDisposable
 {
     private static readonly Rgba Backdrop = new(36, 42, 54);
-    // The details panel is opaque, so no node under it shows through
-    private static readonly Rgba DetailsFill = new(20, 22, 28);
     private static readonly Rgba GridLine = new(255, 255, 255, 14);
     private static readonly Rgba EdgeOpen = new(122, 96, 96);
     private static readonly Rgba EdgeDone = new(110, 200, 96);
@@ -212,7 +210,7 @@ internal sealed class QuestBookRenderer : IDisposable
         var panel = QuestBookLayout.Details(canvas);
         // Node icons wrote depth where the panel now covers them; the panel's own icons must draw over
         _ui.ClearDepthForOverlay();
-        _ui.DrawPanelFrame(panel, DetailsFill);
+        _ui.DrawPanelFrame(panel, opaque: true);
         var left = panel.Left + PanelPad;
         var width = panel.Size.X - PanelPad * 2f;
         var y = panel.Top + PanelPad + 16f;

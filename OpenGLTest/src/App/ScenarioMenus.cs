@@ -1,0 +1,99 @@
+using System;
+using System.IO;
+using VoxelEngine.Saves;
+using VoxelEngine.UI.Menus;
+
+namespace VoxelEngine.App;
+
+/// <summary>
+/// A visual scenario's menu op (<see cref="VisualTest.IScenarioUi.Menu"/>): it shows a main-menu page, the loading or
+/// saving screen in place of the scripted world (<see cref="ShownScreen"/>, which Program's render reads), or opens
+/// the pause menu over it, and can first fill the menu with long made-up entries so a shot shows how each page copes
+/// with long text. Nothing here is saved. Built by Program for a scenario run; main thread only.
+/// </summary>
+internal sealed class ScenarioMenus(MenuInput menuInput, MainMenuView menu, LoadingScreenView loading)
+{
+    /// <summary>The screen Program draws instead of the world (<see cref="AppScreen.Menu"/> or
+    /// <see cref="AppScreen.Loading"/>), null while the world shows.</summary>
+    internal AppScreen? ShownScreen { get; private set; }
+
+    internal void Show(string page, bool sample)
+    {
+        if (sample)
+            FillSample();
+        Close();
+        switch (page)
+        {
+            case "close":
+                return;
+            case "pause":
+                menuInput.SetPauseMenu(PauseMenuPage.Main);
+                return;
+            case "pause-settings":
+                menuInput.SetPauseMenu(PauseMenuPage.Settings);
+                return;
+            case "loading" or "saving":
+                loading.Begin(page == "loading" ? LoadingScreenKind.Loading : LoadingScreenKind.Saving,
+                    menu.Worlds.Count > 0 ? menu.Worlds[0].Name : "New World",
+                    page == "loading" ? "Generating the terrain around the spawn point..." : "Saving the world...");
+                loading.Update(0.42f, false, 1f);
+                ShownScreen = AppScreen.Loading;
+                return;
+        }
+
+        menu.Page = page switch
+        {
+            "main" => MainMenuPage.Main,
+            "worlds" => MainMenuPage.Worlds,
+            "create" => MainMenuPage.Create,
+            "edit" => MainMenuPage.Edit,
+            "confirm-delete" => MainMenuPage.ConfirmDelete,
+            "settings" => MainMenuPage.Settings,
+            "multiplayer" => MainMenuPage.Multiplayer,
+            "add-server" => MainMenuPage.AddServer,
+            "direct-connect" => MainMenuPage.DirectConnect,
+            "confirm-delete-server" => MainMenuPage.ConfirmDeleteServer,
+            "host" => MainMenuPage.Host,
+            _ => throw new InvalidOperationException($"unknown menu page '{page}'."),
+        };
+        if (menu.SelectedRow < 0 && menu.Worlds.Count > 0) menu.SelectedRow = 0;
+        if (menu.SelectedServerRow < 0 && menu.Servers.Count > 0) menu.SelectedServerRow = 0;
+        ShownScreen = AppScreen.Menu;
+    }
+
+    // Puts the world back: no menu page, no pause menu, no loading screen
+    private void Close()
+    {
+        ShownScreen = null;
+        menuInput.SetPauseMenu(PauseMenuPage.Closed);
+        loading.Finish();
+    }
+
+    // Long names and addresses in every list and field, and a long notice, so the shots stress the layout
+    private void FillSample()
+    {
+        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        menu.Worlds.Clear();
+        string[] worlds =
+        [
+            "The Endless Copper Valley Of Forgotten Kings", "Home", "Sky Islands Survival (hardcore attempt 3)",
+            "Building Test", "A World Whose Name Fills The Whole Field",
+        ];
+        for (var i = 0; i < worlds.Length; i++)
+            menu.Worlds.Add(new WorldInfo($"sample-{i}", worlds[i], 1234567 * (i + 1), now - i * 86_400_000L,
+                now - i * 3_600_000L, 1, Path.Combine(Path.GetTempPath(), $"sample-{i}")));
+        menu.Servers.Clear();
+        menu.Servers.Add(new ServerInfo("s0", "The Unreasonably Long Community Server Name",
+            "play.a-very-long-hostname-for-testing.example.net", 25565, now));
+        menu.Servers.Add(new ServerInfo("s1", "Friends", "192.168.1.20", 41234, now - 86_400_000L));
+        menu.Servers.Add(new ServerInfo("s2", "Creative Build Server", "build.example.org", 41234, 0));
+        menu.Name.Set("A World Whose Name Fills The Whole Field");
+        menu.Seed.Set("-2147483648");
+        menu.ServerName.Set("The Unreasonably Long Community Server Name");
+        menu.Address.Set("play.a-very-long-hostname-for-testing.example.net:25565");
+        menu.PlayerName.Set("SomeoneWithALongName");
+        menu.Notice = "Could not reach play.a-very-long-hostname-for-testing.example.net: the connection timed out.";
+        menu.SelectedRow = 0;
+        menu.SelectedServerRow = 0;
+    }
+}

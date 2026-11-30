@@ -19,9 +19,12 @@ namespace VoxelEngine.App;
 /// Built by Program from its own components; main thread only.
 /// </summary>
 internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arcanaInput, WaystoneInput waystoneInput,
-    ForgeInput forgeInput, ChatInput chatInput, QuestBookInput questBook, MapInput map, SideConfigInput sideConfig)
+    ForgeInput forgeInput, ChatInput chatInput, QuestBookInput questBook, MapInput map, SideConfigInput sideConfig,
+    ScenarioMenus menus)
     : IScenarioUi
 {
+    public void Menu(string page, bool sample) => menus.Show(page, sample);
+
     public void Map(string action, float factor, Vector2? point)
     {
         var world = RequirePlaying("map");

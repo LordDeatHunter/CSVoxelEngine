@@ -278,14 +278,22 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       StatusEffectBlockRule.cs # GL-free: which cell an ignite/freeze/thaw converts, and whether it holds something up
       StatusEffectBlockWriter.cs # the authoritative block writes with every edit hook, capped per pulse and per frame
     UI/                        # UI state, layout and rules, mostly GL-free (UIRenderer's page renderers in Rendering/Overlays draw them): canvas, font, settings
-      BitmapFont.cs            # TrueType font baked into a GL atlas; CPU glyph layout (printable ASCII, any run length, a cap-box-centered layout)
+      BitmapFont.cs            # TrueType font baked into a GL atlas; CPU glyph layout (printable ASCII, any run length, a cap-box-centered layout);
+                               #   MatchCapHeight scales a second font so one draw scale means one cap height in both
+      UiFont.cs                # the two faces: Display (kongtext: titles, buttons, tabs, counts) and Body (Pixel Operator, CC0: rows, labels, fields)
+      Bevel.cs                 # GL-free twin of ui-fragment.glsl's pixel bevel: Classify (outline, light/dark band, fill, cut corner)
+                               #   and Shade per point, For packs the uBevel* uniforms; BevelStyle.cs (colors, chamfer, widths, Lerp)
+                               #   and BevelBand.cs beside it
+      TextBlock.cs             # GL-free overflow rule for a box of text: wrap, shrink to a floor, cut the last line only then (FittedBlock)
+      TextAlign.cs             # left, center or right lines in a text block
       GameSettings.cs          # player settings with JSON persistence (settings.json), plus the HOST page's last port and
                                #   UPnP choice (HostPort, HostUpnp; not reset with the settings)
       Primitives.cs            # Vertex-layout mesh factories for simple shapes
       ScrollList.cs            # scrolled equal-height row math: clamp, visible range, row at a point
       TextFit.cs               # GL-free single-line fit: shrink to a floor, then an ellipsis, reporting whether it cut
       TextWrap.cs              # GL-free word wrap against a measure delegate (+ WrapRanges: the same lines as slices of the source)
-      UiTheme.cs               # the spacing scale, border widths, text sizes and palette every list-based UI draws with
+      UiTheme.cs               # the spacing scale, border widths, text sizes and palette every list-based UI draws with, and
+                               #   the bevel looks (Bevels: panel, card, button and its hover/press/disabled, chip, inset, shadow)
       RarityStyle.cs           # how a rarity dresses an item: its color and chrome layer strengths (RarityStyleConfig);
                                #   the one table the [E] rows, chest rows and tooltip share; Common has no chrome
       RarityChrome.cs          # GL-free twin of ui-fragment.glsl's rarity chrome: packs the uChrome* uniforms (For)
@@ -295,7 +303,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   TabStripLayout, ListRowLayout, TextBoxLayout, ScrollViewLayout, TooltipLayout, PointerDrag (one press-drag-release
                                #   carrying a payload: a release in place is a click, elsewhere a drop), DropdownState (a drop-down list's
                                #   open flag, row geometry and click rule, drawn by DropdownRenderer); the kit the [E] panel,
-                               #   craft card, spell builder and the gear and chest panels build on (plans/INVENTORY_UI.md)
+                               #   craft card, spell builder and the gear and chest panels build on (plans/INVENTORY_UI.md);
+                               #   ScrollbarLayout (a list's thumb and which edges have more past them) and HoverTweens (a button's
+                               #   eased hover, keyed by its rect)
       SideConfig/              # the wrench's side configuration panel, GL-free: SideConfigView, SideConfigLayout (rows, toggles,
                                #   role buttons, CLOSE, HitAt), SideConfigHitKind
       Forge/                   # a work station's recipe list or a smeltery's metal list, GL-free (ForgeRenderer draws it,
@@ -425,7 +435,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
     VisualTest/                # the VOXEL_SCRIPT scenario runner: parsed scenario, director, scripted keyboard, PNG capture
       ScriptedKeyboard.cs      # an IKeyboard whose pressed keys are set by code instead of the OS
       VisualCapture.cs         # reads the finished frame back from the GPU and writes it as a PNG
-      IScenarioUi.cs           # what a scenario may do to the live UI (panel, tab, search, row, hover, spell builder, codex, waystone, forge, chat)
+      IScenarioUi.cs           # what a scenario may do to the live UI (panel, tab, search, row, hover, spell builder, codex, waystone, forge, chat, menu)
       VisualDirector.cs        # runs a VisualScenario inside the live game
       VisualScenario.cs        # a scripted in-game run:
                                #   teleport/look/wait/walk/mine/place/fly/give/spawn/grow/damage/effect/screenshot

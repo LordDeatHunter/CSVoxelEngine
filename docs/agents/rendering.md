@@ -560,6 +560,29 @@ since GPU `sin` differs, so `RarityChromeTests` asserts relations (see the shade
 uncraftable recipe) draws it at `DimOpacity`; the row's accent bar stays its status (equipped, ready, a recipe
 hit) on top. `visual-examples/inventory-rarity.json` (`VOXEL_TIME=147`) films every tier.
 
+**Pixel bevel.** Every panel, button, chip, field and scrollbar is a pixel-bevel box: `ui-fragment.glsl`'s `uBevel`
+mode (`uBevelBox` size, pixel size and chamfer; `uBevelShape` outline and band widths; five colors) with the same
+0..1 unit-square `fTexCoord` as the chrome. The box is cut into art pixels of `Bevel.PixelSize` canvas units counted in
+from each edge, so a dark outline, a light band along the top and left, a dark band along the bottom and right and the
+fill's vertical gradient stay crisp and symmetric at any size; a corner's distance is the sum of its two edges' (an L1
+staircase), which cuts the corners by `Chamfer` pixels and steps the rings around them. A sunken box (a slot, a
+field) is the same with its band colors swapped. `BevelRenderer` (`Ui.Bevel`) draws one quad per box and sets `uBevel`
+back to 0 right after, like the chrome; it composes the widgets: a raised box draws `Bevels.Shadow` offset down and
+right first, a button eases toward `Bevels.ButtonHover` over `UiConfig.HoverEaseSeconds` (`HoverTweens`, keyed by the
+button's rect) and draws `ButtonPressed` sunk by `UiConfig.PressDepth` while the left button is held over it
+(`UIRenderer.PointerDown`), and an accent (gold picked, green confirm, red delete) colors its top-left band and tints
+its face. `Bevel` is the GL-free twin (`Classify`, `Shade`, `For`); `BevelTests` locks the rules.
+
+**UI text.** The UI has two faces (`UiFont`): kongtext for titles, buttons, tabs and counts and the narrower Pixel
+Operator (CC0, `assets/fonts/PixelOperator.ttf`) for body text, which fits about half again as many characters.
+`BitmapFont.MatchCapHeight` scales the body font so one draw scale gives the same digit cap height in both, so every
+scale constant (`CountScale`, `HeadScale`) keeps its meaning; `UIRenderer.UseFont` switches the face every draw and
+measure uses until its scope ends, and `Begin` resets it to the display face. Text that does not fit its box follows
+one rule: the layout grows the box to its text where it can (`TextBlockRenderer.Measure` with an unbounded height),
+else `TextBlock.Fit` wraps it, shrinks it down to `UiConfig.TextMinScaleShare`, and only then cuts the last line with an
+ellipsis and reports it (`FittedBlock.Truncated`) so the caller can show the full text in a tooltip; a one-line label
+(a button's) shrinks then cuts by `TextFit.SingleLine`.
+
 **Round minimap clip.** `ui-fragment.glsl` drops every fragment outside `uClipCircle` (center x, center y, radius in
 framebuffer pixels, `gl_FragCoord`'s space, y up) when its radius is above 0. `MapRenderer` sets it for the round
 minimap's frame and map (carrying the canvas circle over the way `UiCanvas.ScissorRect` carries a rect, overlay

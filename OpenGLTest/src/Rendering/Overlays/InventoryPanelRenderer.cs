@@ -61,7 +61,7 @@ internal sealed class InventoryPanelRenderer
         var height = InventoryPanelLayout.PanelHeight(_ui.ScreenSize);
         var panel = new Vector2(PanelLeft + PanelWidth * 0.5f, top + height * 0.5f);
         _hover = view.HoverCanvas;
-        _ui.DrawPanelFrame(new UiRect(panel, new Vector2(PanelWidth, height)), PanelBackground);
+        _ui.DrawPanelFrame(new UiRect(panel, new Vector2(PanelWidth, height)));
 
         var tabs = InventoryPanelLayout.Tabs;
         var tabWidth = InventoryPanelLayout.TabWidth(_ui.ScreenSize);
@@ -403,7 +403,7 @@ internal sealed class InventoryPanelRenderer
         if (id == 0) return;
 
         var (center, cardSize) = InventoryPanelLayout.DetailCardRect(_ui.ScreenSize);
-        _ui.DrawPanelFrame(new UiRect(center, cardSize), PanelBackground);
+        _ui.DrawPanelFrame(new UiRect(center, cardSize));
 
         // Everything is placed from the card's top edge, so the content always stays inside the frame.
         var cardTop = center.Y - cardSize.Y * 0.5f;

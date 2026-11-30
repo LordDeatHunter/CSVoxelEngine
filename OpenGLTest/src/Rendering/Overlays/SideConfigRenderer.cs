@@ -39,7 +39,7 @@ internal sealed class SideConfigRenderer(UIRenderer ui)
     internal void Draw(SideConfigView view, float timeSeconds)
     {
         var canvas = ui.ScreenSize;
-        ui.DrawPanelFrame(SideConfigLayout.Panel(canvas), CardBackground);
+        ui.DrawPanelFrame(SideConfigLayout.Panel(canvas));
         var title = SideConfigLayout.Title(canvas);
         ui.DrawTextCenteredY(view.Title, title.Left, title.Center.Y, ui.HeadScale, AccentGold);
         var hint = SideConfigLayout.Hint(canvas);

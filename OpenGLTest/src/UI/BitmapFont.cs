@@ -41,6 +41,8 @@ public sealed class BitmapFont : IDisposable
     private readonly UvRect?[] _glyphUv = new UvRect?[NumChars];
     private readonly int _atlasSide;
     private readonly uint _texture;
+    // Multiplies every draw scale, so one scale means the same digit cap height in every font (MatchCapHeight).
+    private float _unit = 1f;
     private bool _disposed;
 
     /// <summary>The baked atlas; passed to the UI draw as the text texture.</summary>
@@ -75,10 +77,23 @@ public sealed class BitmapFont : IDisposable
     /// Draw scale mapping the digit cap-height to <paramref name="pixels"/> on screen, so
     /// callers size text by its actual digit height instead of the font's em size.
     /// </summary>
-    public float ScaleForCapHeight(float pixels)
+    public float ScaleForCapHeight(float pixels) => pixels / (DigitHeight * _unit);
+
+    /// <summary>
+    /// Rescales this font so a draw scale gives the same digit cap height as it does in <paramref name="reference"/>:
+    /// a second font then takes the scales already computed for the first, and only the glyph shapes and widths
+    /// change.
+    /// </summary>
+    public void MatchCapHeight(BitmapFont reference) => _unit = reference.DigitHeight * reference._unit / DigitHeight;
+
+    // The baked digit's height in atlas pixels: the cap height every size is measured by
+    private float DigitHeight
     {
-        var digit = _baked['0' - FirstChar];
-        return pixels / Math.Max(1, digit.y1 - digit.y0);
+        get
+        {
+            var digit = _baked['0' - FirstChar];
+            return Math.Max(1, digit.y1 - digit.y0);
+        }
     }
 
     /// <summary>Pixel size of <paramref name="text"/> at <paramref name="scale"/>, for anchoring.</summary>
@@ -111,7 +126,7 @@ public sealed class BitmapFont : IDisposable
         Span<GlyphInstance> outInstances)
     {
         var digit = _baked['0' - FirstChar];
-        var capCenter = (digit.yoff + (digit.y1 - digit.y0) * 0.5f) * scale;
+        var capCenter = (digit.yoff + (digit.y1 - digit.y0) * 0.5f) * scale * _unit;
         return Scan(text, scale, outInstances, out _, out _, out _, new Vector2(left, centerY), capCenter);
     }
 
@@ -186,6 +201,7 @@ public sealed class BitmapFont : IDisposable
     {
         minY = 0f;
         maxY = 0f;
+        scale *= _unit;
 
         var n = 0;
         var x = 0f;

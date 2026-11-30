@@ -10,14 +10,17 @@ namespace VoxelEngine.UI.Widgets;
 /// </summary>
 public readonly record struct PanelFrameLayout(UiRect Outer, float BorderWidth, float AccentHeight, float Padding)
 {
-    /// <summary>The standard frame: the standard border, a 2px accent bar and medium padding.</summary>
+    /// <summary>The standard frame: the bevel's rim (outline and band, <see cref="UiTheme.Bevels.Panel"/>), a 2px accent
+    /// bar and medium padding.</summary>
     public static PanelFrameLayout Standard(UiRect outer) =>
-        new(outer, UiTheme.Border.Standard, 2f, UiTheme.Space.Md);
+        new(outer, (UiTheme.Bevels.Panel.OutlinePixels + UiTheme.Bevels.Panel.BevelPixels) * Bevel.PixelSize, 2f,
+            UiTheme.Space.Md);
 
-    /// <summary>The accent bar: the full inner width, right under the top border.</summary>
+    /// <summary>The accent bar: right under the top border, inset from the sides by the border twice so it clears
+    /// the bevel's cut corners.</summary>
     public UiRect AccentBar =>
-        UiRect.FromTopLeft(new Vector2(Outer.Left + BorderWidth, Outer.Top + BorderWidth),
-            new Vector2(MathF.Max(0f, Outer.Size.X - BorderWidth * 2f), AccentHeight));
+        UiRect.FromTopLeft(new Vector2(Outer.Left + BorderWidth * 2f, Outer.Top + BorderWidth),
+            new Vector2(MathF.Max(0f, Outer.Size.X - BorderWidth * 4f), AccentHeight));
 
     /// <summary>Where the panel's own content goes: inside the border, below the accent bar, padded.</summary>
     public UiRect Content

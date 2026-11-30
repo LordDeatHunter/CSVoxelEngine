@@ -38,5 +38,13 @@ public readonly record struct Rgba(byte R, byte G, byte B, byte A = 255)
     /// <summary>0..1 components, for shader uniforms.</summary>
     public Vector4 ToVector4() => new(R / 255f, G / 255f, B / 255f, A / 255f);
 
+    /// <summary>Each channel <paramref name="t"/> (clamped to 0..1) of the way from <paramref name="a"/> to
+    /// <paramref name="b"/>, in the stored (gamma) bytes.</summary>
+    public static Rgba Lerp(Rgba a, Rgba b, float t)
+    {
+        var v = Vector4.Lerp(a.ToVector4(), b.ToVector4(), MathUtils.Clamp01(t));
+        return FromFloat(v.X, v.Y, v.Z, v.W);
+    }
+
     private static byte ToByte(float value) => (byte)(MathUtils.Clamp01(value) * 255f + 0.5f);
 }

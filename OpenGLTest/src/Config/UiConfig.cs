@@ -1,0 +1,29 @@
+namespace VoxelEngine.Config;
+
+/// <summary>Tuning for the menus' and panels' feel (the pixel bevel's look is <c>UiTheme.Bevels</c>).</summary>
+public static class UiConfig
+{
+    /// <summary>How long a button's hover highlight takes to ease fully in or out.</summary>
+    public const float HoverEaseSeconds = 0.12f;
+
+    /// <summary>How far a held button's face and label sink, in canvas units.</summary>
+    public const float PressDepth = 2f;
+
+    /// <summary>How far a raised box's drop shadow falls down and right, in canvas units.</summary>
+    public const float ShadowOffset = 4f;
+
+    /// <summary>The height of the fade over a scrolling list's top and bottom edges when more lies past them.</summary>
+    public const float ScrollFadeHeight = 18f;
+
+    /// <summary>The width of a scrolling list's scrollbar.</summary>
+    public const float ScrollbarWidth = 10f;
+
+    /// <summary>The shortest a scrollbar's thumb gets, so a long list's stays easy to see.</summary>
+    public const float ScrollThumbMinLength = 24f;
+
+    /// <summary>A wrapped block's line step, in cap heights.</summary>
+    public const float TextLineSpacing = 1.7f;
+
+    /// <summary>The share of the requested text scale a wrapped block may shrink to before its last line is cut.</summary>
+    public const float TextMinScaleShare = 0.8f;
+}

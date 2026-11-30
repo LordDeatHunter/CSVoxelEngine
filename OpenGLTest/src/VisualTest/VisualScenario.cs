@@ -407,6 +407,12 @@ public sealed class VisualScenario
             "chat" => ReadChat(element, index),
             "quests" => ReadQuests(element, index),
             "map" => ReadMap(element, index),
+            "menu" => new VisualStep
+            {
+                Op = "menu",
+                Action = ReadChoice(element, index, "menu", "page", MenuPages),
+                On = element.TryGetProperty("sample", out var sample) && sample.ValueKind == JsonValueKind.True,
+            },
             "towerclear" => new VisualStep { Op = "towerclear", Floor = ReadInt(element, "floor") },
             "altar" => new VisualStep { Op = "altar", Pos = ReadPos(element, index, "altar") },
             "towerdefeat" => new VisualStep { Op = "towerdefeat" },
@@ -520,6 +526,16 @@ public sealed class VisualScenario
                 return new VisualStep { Op = "quests", Action = action };
         }
     }
+
+    /// <summary>
+    /// The pages the menu op shows: every main-menu page (over the world, as the menu draws them), the pause menu and its
+    /// settings, the loading and saving screens, and <c>close</c>, which puts the world back.
+    /// </summary>
+    public static readonly string[] MenuPages =
+    [
+        "main", "worlds", "create", "edit", "confirm-delete", "settings", "multiplayer", "add-server",
+        "direct-connect", "confirm-delete-server", "host", "pause", "pause-settings", "loading", "saving", "close",
+    ];
 
     // map drives the [M] map screen: "action" open, close, center, square, round (the minimap's shape), zoom (with
     // "factor", above 0, and an optional "at" [x, y] canvas point) or pan (with "by" [x, y], a drag's canvas travel)

@@ -35,8 +35,7 @@ public static class Program
     private static WindowManager windowManager;
     private static InputManager inputManager;
     private static RenderManager renderManager;
-    private static AmbienceManager? ambience;
-    private static RainAmbience? rain;
+    private static WorldAmbience? ambience;
     private static SfxManager? sfx;
     private static AppScreen screen;
     private static World? world;
@@ -53,6 +52,8 @@ public static class Program
     // frame can never be skipped; the blocking call then runs on the next update.
     private static bool pendingFramePresented;
     private static VisualDirector? visualDirector;
+    // The scenario's menu op; null outside a scenario run
+    private static ScenarioMenus? scenarioMenus;
     private static bool visualScriptFailed;
     private static ConnectTarget pendingConnect;
     private static HostTarget pendingHost;
@@ -187,8 +188,7 @@ public static class Program
             keyboard.KeyDown += (_, key, _) => inputEvents.OnKeyDown(key);
         }
 
-        ambience = new AmbienceManager();
-        rain = new RainAmbience();
+        ambience = new WorldAmbience();
 
         diagnostics.DebugEnabled = Environment.GetEnvironmentVariable(DevDiagnostics.DebugVariable)?.Trim() is "1" or "true";
 
@@ -203,8 +203,9 @@ public static class Program
 
         try
         {
+            scenarioMenus = new ScenarioMenus(menuInput, menu.View, loadingView);
             visualDirector = new VisualDirector(VisualScenario.Load(script.Trim()), world!, new ScenarioUi(panelInput, arcanaInput, waystoneInput, gameplay.Forge, chatInput, gameplay.QuestBook, gameplay.Map,
-                gameplay.SideConfig));
+                gameplay.SideConfig, scenarioMenus));
         }
         catch (Exception e)
         {
@@ -549,40 +550,24 @@ public static class Program
         FrameProfiler.End(ProfileSection.DebugLog);
     }
 
-    /// <summary>The surface ambience and the rain bed, read from this frame's lighting at an eye at <paramref name="eyeY"/>.</summary>
-    private static void UpdateAmbience(double deltaTime, float eyeY)
-    {
-        var lighting = renderManager.Lighting;
-        var dt = (float)MathUtils.Clamp(deltaTime, 0.0, 0.25);
-        ambience?.Update(lighting.Dayness, lighting.Air.Outdoor, lighting.UnderwaterT, dt);
-        rain?.Update(lighting.Air.Weather.Rain, lighting.EyeSkyLight, lighting.UnderwaterT, lighting.EyeDepthBelowGround,
-            eyeY, dt);
-    }
-
-    /// <summary>
-    /// The menu, loading and saving screens have no world to hear: the lighting there is a default (night, open
-    /// sky) or the last world's, so the eye is reported indoors with no rain, which mutes a clip still playing,
-    /// starts no new one and eases the rain loop out.
-    /// </summary>
-    private static void SilenceAmbience(double deltaTime)
-    {
-        var dt = (float)MathUtils.Clamp(deltaTime, 0.0, 0.25);
-        ambience?.Update(dayness: 0f, outdoor: 0f, underwater: 0f, dt);
-        rain?.Update(rain: 0f, skyLight: 0f, underwater: 0f, depthBelowGround: 0f, eyeY: 0f, dt);
-    }
-
     private static void OnRender(double deltaTime)
     {
+        renderManager.Ui.PointerDown = panelInput.PointerHeld();
         // Menu, loading and saving frames draw no world at all: one flat UI pass into the
         // default framebuffer, no HDR target and no GPU timer frame (so none is closed either).
         // Presenting this frame is what releases pending work to the next update.
-        if (screen != AppScreen.Playing)
+        // A scenario's menu op shows a menu page or the loading screen in place of its world
+        var scenarioScreen = scenarioMenus?.ShownScreen;
+        if (screen != AppScreen.Playing || scenarioScreen != null)
         {
+            var shown = scenarioScreen ?? screen;
             FrameProfiler.Begin(ProfileSection.RenderShell);
             renderManager.UiPasses.RenderMenuFrame(windowManager.Window,
-                screen == AppScreen.Menu ? menu.View : null, settingsMenuView,
-                screen == AppScreen.Menu ? null : loadingView, windowManager.Window.Time, panelInput.PointerWindow());
-            SilenceAmbience(deltaTime);
+                shown == AppScreen.Menu ? menu.View : null, settingsMenuView,
+                shown == AppScreen.Menu ? null : loadingView, windowManager.Window.Time, panelInput.PointerWindow());
+            if (scenarioScreen != null)
+                gameplay.CaptureScreenshotIfDue(visualDirector, windowManager.Window.FramebufferSize);
+            ambience?.Silence(deltaTime);
             sfx?.Update();
             if (pending != PendingWork.None)
                 pendingFramePresented = true;
@@ -606,7 +591,7 @@ public static class Program
         renderManager.Lighting.SetLighting(world.LightingTime, world.Camera, world.PrimedTnt,
             world.Camera.IsEyeInWater, world.Camera.IsEyeInLava, world.FireCells, eyeCaveBiome: world.EyeCaveBiome,
             eyeSurfaceBiome: world.EyeSurfaceBiome, weather: world.WeatherNow);
-        UpdateAmbience(deltaTime, world.Camera.Position.Y);
+        ambience?.Update(renderManager.Lighting, deltaTime, world.Camera.Position.Y);
         sfx?.SetListener(world.Camera.Position, world.Camera.Forward);
         sfx?.Update();
         world.Ambient.UpdateRainRipples((float)deltaTime, renderManager.Lighting.Air.Weather.Rain);
@@ -693,7 +678,6 @@ public static class Program
         }
 
         ambience?.Dispose();
-        rain?.Dispose();
         sfx?.Dispose();
         // The last scripted step is usually a screenshot whose encode is still on a
         // worker; drain it before tearing down GL and the log queue.

@@ -38,6 +38,19 @@ uniform vec4 uChromeShape;
 // (sheen center along p.x + slant * p.y, pulse factor, twinkle phase 0..1, wash lead: 0 left edge, 1 top edge)
 uniform vec4 uChromeMotion;
 
+// Pixel bevel (BevelRenderer; GL-free twin Bevel). With uBevel 1 the quad is a panel, button, chip, field or
+// scrollbar: fTexCoord runs 0..1 across it with y down, and the draw's color and texture are ignored.
+uniform int uBevel;
+// (size x, size y, pixel size, chamfer pixels), sizes in canvas units
+uniform vec4 uBevelBox;
+// (outline pixels, bevel pixels, 0, 0)
+uniform vec4 uBevelShape;
+uniform vec4 uBevelFillTop;
+uniform vec4 uBevelFillBottom;
+uniform vec4 uBevelOutline;
+uniform vec4 uBevelLight;
+uniform vec4 uBevelDark;
+
 out vec4 FragColor;
 
 // Exact piecewise sRGB encode; GLSL twin of ColorSpace.LinearToSrgb (and of post-fragment.glsl's).
@@ -118,10 +131,44 @@ vec4 RarityChrome(vec2 uv)
     return vec4(rgb, a * uChromeColor.a);
 }
 
+// The bevel, Bevel.Classify/Shade's twin: whole pixels in from each edge, an L1 staircase at the corners.
+vec4 PixelBevel(vec2 uv)
+{
+    vec2 size = uBevelBox.xy;
+    vec2 p = uv * size;
+    float px = uBevelBox.z;
+    float left = floor(p.x / px);
+    float right = floor((size.x - p.x) / px);
+    float top = floor(p.y / px);
+    float bottom = floor((size.y - p.y) / px);
+    float nearX = min(left, right);
+    float nearY = min(top, bottom);
+    float edge = min(nearX, nearY);
+    float corner = nearX + nearY;
+    float chamfer = uBevelBox.w;
+    float outline = uBevelShape.x;
+    float rim = outline + uBevelShape.y;
+
+    if (corner < chamfer)
+        return vec4(0.0);
+    if (edge < outline || corner < chamfer + outline)
+        return uBevelOutline;
+    if (edge < rim || corner < chamfer + rim)
+        return min(top, left) <= min(bottom, right) ? uBevelLight : uBevelDark;
+    return mix(uBevelFillTop, uBevelFillBottom, uv.y);
+}
+
 void main()
 {
     if (uClipCircle.z > 0.0 && distance(gl_FragCoord.xy, uClipCircle.xy) > uClipCircle.z)
         discard;
+
+    if (uBevel != 0)
+    {
+        FragColor = PixelBevel(fTexCoord);
+        FragColor.a *= uFade;
+        return;
+    }
 
     if (uChrome != 0)
     {

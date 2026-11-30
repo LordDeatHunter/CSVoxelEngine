@@ -8,6 +8,7 @@ using VoxelEngine.Content.Quests;
 using VoxelEngine.Data;
 using VoxelEngine.Graphics;
 using VoxelEngine.Items;
+using VoxelEngine.Rendering.Overlays.Widgets;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Widgets;
 using static VoxelEngine.UI.UiTheme;
@@ -48,6 +49,8 @@ public class UIRenderer : IDisposable
     // Hotbar count text, in pixels. Counts sit in the slot's bottom-right corner, sized
     // by digit cap-height so the size survives swapping the font file.
     private const string CountFontPath = "assets/fonts/kongtext.ttf";
+    // The narrow body font (UiFont.Body), scaled to kongtext's cap height so every scale means the same size
+    private const string BodyFontPath = "assets/fonts/PixelOperator.ttf";
 
     // Durability bar under a tool icon: fraction of the slot width, a few px tall.
     internal const float DurabilityHeight = 5f;
@@ -88,9 +91,13 @@ public class UIRenderer : IDisposable
     // Unit shapes, scaled per draw so a color or size change costs no buffer work
     private readonly Mesh _unitSquare;
 
-    // Count font, baked once from the TTF. Null when the file is missing or broken, in
-    // which case the hotbar simply draws no counts.
-    private readonly BitmapFont? _font;
+    // The display font (kongtext), baked once from the TTF. Null when the file is missing or broken, in
+    // which case the UI simply draws no text. _body is the narrow body font (null falls back to the display
+    // one) and _font the one text draws and measures with right now (TextFont).
+    private readonly BitmapFont? _display;
+    private readonly BitmapFont? _body;
+    private BitmapFont? _font;
+    private UiFont _fontKind;
     private readonly float _countScale;
     private readonly float _headScale;
 
@@ -137,7 +144,7 @@ public class UIRenderer : IDisposable
     // strings would otherwise be formatted every frame. Fitted strings are keyed by
     // the raw text, scale and width they were fitted to, and cleared when the canvas size changes.
     private const int MaxFittedTexts = 256;
-    private readonly Dictionary<(string Text, float Scale, float Width), string> _fittedTexts = new();
+    private readonly Dictionary<(string Text, float Scale, float Width, UiFont Font), string> _fittedTexts = new();
     private Vector2 _fitCacheScreen;
 
     // The pages, built in the constructor; each draws through this renderer's primitives and reads
@@ -166,6 +173,12 @@ public class UIRenderer : IDisposable
     internal EntityIconRenderer EntityIcons { get; }
     /// <summary>The rarity chrome over list rows and the hover tooltip.</summary>
     internal RarityChromeRenderer Chrome { get; }
+    /// <summary>The pixel-bevel panels, buttons, chips, fields and scrollbars every page is framed with.</summary>
+    internal BevelRenderer Bevel { get; }
+    /// <summary>The one-line text fields (menu fields, search boxes).</summary>
+    internal InputFieldRenderer InputFields { get; }
+    /// <summary>Wrapped blocks of text fitted to a box (the overflow rule, <see cref="TextBlock"/>).</summary>
+    internal TextBlockRenderer TextBlocks { get; }
 
     /// <param name="gl">The GL context every UI resource is created on.</param>
     /// <param name="atlasTexture">The block atlas array texture the block icons sample.</param>
@@ -211,7 +224,7 @@ public class UIRenderer : IDisposable
 
         try
         {
-            _font = new BitmapFont(gl, CountFontPath);
+            _display = _font = new BitmapFont(gl, CountFontPath);
             _countScale = _font.ScaleForCapHeight(TextSize.Body);
             _headScale = _font.ScaleForCapHeight(TextSize.Head);
         }
@@ -219,6 +232,21 @@ public class UIRenderer : IDisposable
         {
             Log.WriteLine($"Warning: count font '{CountFontPath}' not loaded ({e.Message}); hotbar counts hidden.");
         }
+        try
+        {
+            if (_display != null)
+            {
+                _body = new BitmapFont(gl, BodyFontPath);
+                _body.MatchCapHeight(_display);
+            }
+        }
+        catch (Exception e) when (e is IOException or InvalidOperationException)
+        {
+            Log.WriteLine($"Warning: body font '{BodyFontPath}' not loaded ({e.Message}); body text uses the display font.");
+        }
+        Bevel = new BevelRenderer(this);
+        InputFields = new InputFieldRenderer(this);
+        TextBlocks = new TextBlockRenderer(this);
 
         Chrome = new RarityChromeRenderer(this);
         CraftCard = new CraftCardRenderer(gl, this);
@@ -287,6 +315,7 @@ public class UIRenderer : IDisposable
             _fitCacheScreen = _screenSize;
         }
         _textFade = 1f;
+        TextFont = UiFont.Display;
         _overlayOffset = Vector2.Zero;
         _projection = Matrix4x4.CreateOrthographicOffCenter(
             0f, _screenSize.X, _screenSize.Y, 0f, -DepthRange, DepthRange);
@@ -344,6 +373,9 @@ public class UIRenderer : IDisposable
     /// <see cref="IsHovered"/> tests, so every button lights up the same way.</summary>
     internal Vector2? Pointer { get; set; }
 
+    /// <summary>Whether the left button is held, set with <see cref="Pointer"/>: a hovered button draws pressed.</summary>
+    internal bool PointerDown { get; set; }
+
     /// <summary>Whether the pointer is over the box of this center and size.</summary>
     internal bool IsHovered(Vector2 center, Vector2 size) => Pointer is { } p && new UiRect(center, size).Contains(p);
 
@@ -359,6 +391,26 @@ public class UIRenderer : IDisposable
         set => _textFade = value;
     }
     internal UITextCache TextCache => _textCache;
+
+    /// <summary>The font text draws and measures with (<see cref="Font"/>, <see cref="TextWidth"/>, the fitting);
+    /// <see cref="Begin(Vector2D{int}, Vector2D{int}, float)"/> resets it to the display font.</summary>
+    internal UiFont TextFont
+    {
+        get => _fontKind;
+        set
+        {
+            _fontKind = value;
+            _font = value == UiFont.Body && _body != null ? _body : _display;
+        }
+    }
+
+    /// <summary>Switches <see cref="TextFont"/> until the returned scope is disposed.</summary>
+    internal FontScope UseFont(UiFont font)
+    {
+        var scope = new FontScope(this, _fontKind);
+        TextFont = font;
+        return scope;
+    }
     internal Shader UiShader => _shader;
     internal int AlphaCutoffLocation => _locAlphaCutoff;
     internal uint AtlasTexture => _atlasTexture;
@@ -381,29 +433,22 @@ public class UIRenderer : IDisposable
     public void DrawTexture(Vector2 center, Vector2 size, uint texture, Rgba? tint = null) =>
         DrawMesh(_unitSquare, RectTransform(center, size), tint, texture);
 
-    /// <summary>An outline drawn as four rectangles just inside the given bounds.</summary>
     /// <summary>
-    /// The frame every panel and card shares (<see cref="PanelFrameLayout"/>): the fill, a border just inside
-    /// the outer rectangle and the thin gold accent bar under its top edge.
+    /// The frame every panel and card shares (<see cref="PanelFrameLayout"/>): a beveled panel with a drop shadow
+    /// and the thin gold accent bar under its top edge; <paramref name="opaque"/> for one over a busy canvas.
     /// </summary>
-    internal void DrawPanelFrame(UiRect outer, Rgba fill)
+    internal void DrawPanelFrame(UiRect outer, bool opaque = false)
     {
         var frame = PanelFrameLayout.Standard(outer);
-        DrawRect(outer.Center, outer.Size, fill);
-        DrawBorder(outer.Center, outer.Size, frame.BorderWidth, SlotBorderColor);
+        Bevel.Panel(outer, opaque);
         DrawRect(frame.AccentBar.Center, frame.AccentBar.Size, AccentGold);
     }
 
-    /// <summary>A labeled button: lit under the pointer, its border in <paramref name="accent"/>; a disabled one is
-    /// flat and dim.</summary>
-    internal void DrawButton(UiRect rect, string label, bool enabled, Rgba accent)
-    {
-        DrawRect(rect.Center, rect.Size,
-            enabled ? IsHovered(rect.Center, rect.Size) ? ButtonHover : ChipBackground : SlotBackground);
-        DrawBorder(rect.Center, rect.Size, Border.Standard, enabled ? accent : SlotBorderColor);
-        DrawTextMiddle(label, rect.Center, _countScale, enabled ? Rgba.White : TextDim);
-    }
+    /// <summary>A labeled beveled button (<see cref="BevelRenderer.Button"/>), lit under the pointer.</summary>
+    internal void DrawButton(UiRect rect, string label, bool enabled, Rgba accent) =>
+        Bevel.Button(rect, label, enabled, accent);
 
+    /// <summary>An outline drawn as four rectangles just inside the given bounds.</summary>
     public void DrawBorder(Vector2 center, Vector2 size, float thickness, Rgba color)
     {
         var half = size * 0.5f;
@@ -579,9 +624,13 @@ public class UIRenderer : IDisposable
         DrawTextBatch(n * 2);
     }
 
-    /// <summary>The HUD's baked font, shared with the world-space text (floating damage numbers);
-    /// null when the font file failed to load.</summary>
+    /// <summary>The font text draws with right now (<see cref="TextFont"/>); null when the font file failed to
+    /// load.</summary>
     public BitmapFont? Font => _font;
+
+    /// <summary>The display font (kongtext), shared with the world-space text (floating damage numbers); null when
+    /// the font file failed to load.</summary>
+    public BitmapFont? DisplayFont => _display;
 
     /// <summary>Draw scale mapping a digit's cap-height to <paramref name="pixels"/>, for
     /// callers that do not hold the font (DevStudio) and size their own text with it.</summary>
@@ -675,95 +724,13 @@ public class UIRenderer : IDisposable
         _gl.BindVertexArray(0);
     }
 
-    /// <summary>
-    /// A one-line text field: the text left-aligned, the placeholder dimmed while it is empty,
-    /// and while focused a caret after the text blinking twice a second on the window clock.
-    /// Shared by the main menu and the inventory search field; callers size the text to the
-    /// box's length cap.
-    /// </summary>
+    /// <summary>A one-line text field (<see cref="InputFieldRenderer.Draw"/>).</summary>
     public void DrawInputField(Vector2 center, Vector2 size, TextFieldState field, bool focused,
-        string placeholder, float time)
-    {
-        var box = new TextBoxLayout(new UiRect(center, size));
-        DrawRect(center, size, SlotBackground);
-        DrawBorder(center, size, Border.Standard, focused ? SelectedBorderColor : SlotBorderColor);
+        string placeholder, float time) => InputFields.Draw(center, size, field, focused, placeholder, time);
 
-        if (field.IsEmpty)
-        {
-            DrawTextCenteredY(placeholder, box.TextLeft, box.CenterY, _countScale, TextDim);
-            if (focused && ((int)(time * 2f)) % 2 == 0)
-            {
-                var emptyCaret = box.Caret(0f);
-                DrawRect(emptyCaret.Center, emptyCaret.Size, Rgba.White);
-            }
-            return;
-        }
-
-        // A field wider than its box scrolls to keep the caret in view; the visible slice is
-        // what fits after the view start.
-        var text = field.Text;
-        var start = KeepCaretVisible(field, box.TextBudget);
-        var end = text.Length;
-        while (end > start + 1 && TextWidth(text[start..end], _countScale) > box.TextBudget) end--;
-        var shown = text[start..end];
-
-        if (focused && field.HasSelection)
-        {
-            var from = Math.Clamp(field.SelectionStart, start, end);
-            var to = Math.Clamp(field.SelectionEnd, start, end);
-            if (to > from)
-            {
-                var x0 = box.TextLeft + TextWidth(text[start..from], _countScale);
-                var x1 = box.TextLeft + TextWidth(text[start..to], _countScale);
-                DrawRect(new Vector2((x0 + x1) * 0.5f, box.CenterY), new Vector2(x1 - x0, TextBoxLayout.CaretHeight),
-                    Faded(SelectedBorderColor, 0.55f));
-            }
-        }
-        DrawTextCenteredY(shown, box.TextLeft, box.CenterY, _countScale, Rgba.White);
-
-        if (focused && ((int)(time * 2f)) % 2 == 0)
-        {
-            var caretEnd = Math.Clamp(field.Caret, start, end);
-            var caret = box.Caret(TextWidth(text[start..caretEnd], _countScale));
-            DrawRect(caret.Center, caret.Size, Rgba.White);
-        }
-    }
-
-    /// <summary>
-    /// Moves <see cref="TextFieldState.ViewStart"/> the least that keeps the caret inside
-    /// <paramref name="budget"/> and shows as much text as fits after a delete; returns it.
-    /// </summary>
-    private int KeepCaretVisible(TextFieldState field, float budget)
-    {
-        var text = field.Text;
-        var start = Math.Clamp(field.ViewStart, 0, field.Caret);
-        while (start < field.Caret && TextWidth(text[start..field.Caret], _countScale) > budget) start++;
-        while (start > 0 && TextWidth(text[(start - 1)..], _countScale) <= budget) start--;
-        field.ViewStart = start;
-        return start;
-    }
-
-    /// <summary>
-    /// The character boundary of <paramref name="field"/> nearest to the canvas x
-    /// <paramref name="canvasX"/> when drawn in the box at <paramref name="center"/>/<paramref name="size"/>
-    /// (the mouse's caret placement).
-    /// </summary>
-    public int CaretIndexAt(Vector2 center, Vector2 size, TextFieldState field, float canvasX)
-    {
-        var local = canvasX - new TextBoxLayout(new UiRect(center, size)).TextLeft;
-        var text = field.Text;
-        var start = Math.Clamp(field.ViewStart, 0, text.Length);
-        var best = start;
-        var bestDistance = float.MaxValue;
-        for (var i = start; i <= text.Length; i++)
-        {
-            var distance = MathF.Abs(TextWidth(text[start..i], _countScale) - local);
-            if (distance >= bestDistance) break;
-            best = i;
-            bestDistance = distance;
-        }
-        return best;
-    }
+    /// <summary>The caret index under a canvas x (<see cref="InputFieldRenderer.CaretIndexAt"/>).</summary>
+    public int CaretIndexAt(Vector2 center, Vector2 size, TextFieldState field, float canvasX) =>
+        InputFields.CaretIndexAt(center, size, field, canvasX);
 
     // A color with its alpha multiplied by factor (clamped to 0..1).
     internal static Rgba Faded(Rgba color, float factor) =>
@@ -772,10 +739,10 @@ public class UIRenderer : IDisposable
     // FitText through the cache: each (text, width) pair is fitted once per canvas size.
     internal string FittedText(string text, float scale, float maxWidth)
     {
-        if (_fittedTexts.TryGetValue((text, scale, maxWidth), out var fitted)) return fitted;
+        if (_fittedTexts.TryGetValue((text, scale, maxWidth, _fontKind), out var fitted)) return fitted;
         if (_fittedTexts.Count >= MaxFittedTexts) _fittedTexts.Clear();
         fitted = FitText(text, scale, maxWidth);
-        _fittedTexts[(text, scale, maxWidth)] = fitted;
+        _fittedTexts[(text, scale, maxWidth, _fontKind)] = fitted;
         return fitted;
     }
 
@@ -902,6 +869,11 @@ public class UIRenderer : IDisposable
     internal string FitText(string text, float scale, float maxWidth) =>
         _font == null ? text : TextFit.SingleLine(text, scale, maxWidth, Measure, minScaleShare: 1f).Text;
 
+    /// <summary>One line fitted to <paramref name="maxWidth"/> in the current font: shrunk first, cut with an
+    /// ellipsis only at the floor (<see cref="TextFit.SingleLine"/>).</summary>
+    internal FittedLine FitLine(string text, float scale, float maxWidth) =>
+        _font == null ? new FittedLine(text, scale, false) : TextFit.SingleLine(text, scale, maxWidth, Measure);
+
     internal void DrawTextCenteredFitted(string text, float centerX, float topY, float scale,
         Rgba color, float maxWidth)
     {
@@ -970,7 +942,8 @@ public class UIRenderer : IDisposable
     public void Dispose()
     {
         // _blockCubes is owned by RenderManager and shared with the world passes
-        _font?.Dispose();
+        _display?.Dispose();
+        _body?.Dispose();
         _unitSquare.Dispose();
         _shader.Dispose();
         _gl.DeleteBuffer(_textVbo);

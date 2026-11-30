@@ -92,7 +92,7 @@ internal sealed class WaystoneRenderer
     private void DrawList(WaystoneView view, float time)
     {
         var canvas = _ui.ScreenSize;
-        _ui.DrawPanelFrame(WaystoneLayout.Panel(canvas), CardBackground);
+        _ui.DrawPanelFrame(WaystoneLayout.Panel(canvas));
 
         var title = WaystoneLayout.Title(canvas);
         _ui.DrawTextCenteredY(_ui.FittedText(view.Name, _ui.HeadScale, title.Size.X), title.Left, title.Center.Y,

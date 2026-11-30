@@ -1,0 +1,157 @@
+using System.Diagnostics;
+using System.Numerics;
+using VoxelEngine.Data;
+using VoxelEngine.UI;
+using VoxelEngine.UI.Widgets;
+using static VoxelEngine.UI.UiTheme;
+
+namespace VoxelEngine.Rendering.Overlays.Widgets;
+
+/// <summary>
+/// Draws the pixel-bevel boxes every page is framed with (<see cref="Bevel"/>, the look's GL-free twin): one quad of
+/// the ui program with <c>uBevel</c> on, which it turns back off so no later rect, icon or text sees it. On top of the
+/// plain <see cref="Draw"/> it composes the shared widgets: shadowed panels, buttons and chips that ease their hover
+/// and sink while held, sunken fields and wells, and a list's scrollbar and edge fades. Built by
+/// <see cref="UIRenderer"/>; render thread only.
+/// </summary>
+internal sealed class BevelRenderer
+{
+    private readonly UIRenderer _ui;
+    private readonly HoverTweens _hover = new();
+    private readonly int _locBevel;
+    private readonly int _locBox;
+    private readonly int _locShape;
+    private readonly int _locFillTop;
+    private readonly int _locFillBottom;
+    private readonly int _locOutline;
+    private readonly int _locLight;
+    private readonly int _locDark;
+
+    internal BevelRenderer(UIRenderer ui)
+    {
+        _ui = ui;
+        var shader = ui.UiShader;
+        _locBevel = shader.GetUniformLocation("uBevel");
+        _locBox = shader.GetUniformLocation("uBevelBox");
+        _locShape = shader.GetUniformLocation("uBevelShape");
+        _locFillTop = shader.GetUniformLocation("uBevelFillTop");
+        _locFillBottom = shader.GetUniformLocation("uBevelFillBottom");
+        _locOutline = shader.GetUniformLocation("uBevelOutline");
+        _locLight = shader.GetUniformLocation("uBevelLight");
+        _locDark = shader.GetUniformLocation("uBevelDark");
+    }
+
+    // The clock the hover easing steps by: wall time, since the UI passes carry no frame time
+    private static double Now => Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
+
+    /// <summary>One box of <paramref name="style"/> filling <paramref name="rect"/>.</summary>
+    internal void Draw(UiRect rect, in BevelStyle style)
+    {
+        if (rect.Size.X <= 0f || rect.Size.Y <= 0f) return;
+        var inputs = Bevel.For(style, rect.Size);
+        var shader = _ui.UiShader;
+        shader.Use();
+        shader.SetUniform(_locBevel, 1);
+        shader.SetUniform(_locBox, inputs.Box);
+        shader.SetUniform(_locShape, inputs.Shape);
+        shader.SetUniform(_locFillTop, inputs.FillTop);
+        shader.SetUniform(_locFillBottom, inputs.FillBottom);
+        shader.SetUniform(_locOutline, inputs.Outline);
+        shader.SetUniform(_locLight, inputs.Light);
+        shader.SetUniform(_locDark, inputs.Dark);
+        _ui.DrawMesh(_ui.UnitSquare, UIRenderer.RectTransform(rect.Center, rect.Size));
+        // Every other ui draw (rects, icons, text, the chrome, the DevStudio) must see the plain path.
+        shader.SetUniform(_locBevel, 0);
+    }
+
+    /// <summary>A raised box with its drop shadow under it.</summary>
+    internal void Raised(UiRect rect, in BevelStyle style)
+    {
+        Draw(new UiRect(rect.Center + new Vector2(UiConfig.ShadowOffset), rect.Size), Bevels.Shadow with
+        {
+            Chamfer = style.Chamfer,
+        });
+        Draw(rect, style);
+    }
+
+    /// <summary>A page's panel: raised, translucent unless <paramref name="opaque"/>.</summary>
+    internal void Panel(UiRect rect, bool opaque = false) => Raised(rect, opaque ? Bevels.PanelOpaque : Bevels.Panel);
+
+    /// <summary>A raised section inside a panel.</summary>
+    internal void Card(UiRect rect) => Draw(rect, Bevels.Card);
+
+    /// <summary>A sunken well: an item slot, a list's background.</summary>
+    internal void Inset(UiRect rect) => Draw(rect, Bevels.Inset);
+
+    /// <summary>A text field's sunken box, outlined gold while it has the keyboard.</summary>
+    internal void Field(UiRect rect, bool focused) => Draw(rect, focused ? Bevels.InsetFocused : Bevels.Inset);
+
+    /// <summary>
+    /// A labeled button: eased toward its hover look under the pointer, sunk while held, flat and dim when disabled.
+    /// An <paramref name="accent"/> other than the plain border color (gold for the picked one, green to confirm, red
+    /// to delete) colors its top-left rim and tints its face. The label is the display font, shrunk to fit.
+    /// </summary>
+    internal void Button(UiRect rect, string label, bool enabled, Rgba accent)
+    {
+        var (style, pressed) = ButtonStyle(rect, enabled, Bevels.Button, accent);
+        var face = pressed ? new UiRect(rect.Center + new Vector2(0f, UiConfig.PressDepth * 0.5f), rect.Size) : rect;
+        if (!pressed && enabled)
+            Draw(new UiRect(rect.Center + new Vector2(0f, UiConfig.PressDepth), rect.Size), Bevels.Shadow with
+            {
+                Chamfer = style.Chamfer,
+            });
+        Draw(face, style);
+        Label(face, label, enabled ? Rgba.White : TextDim);
+    }
+
+    /// <summary>A filter or toggle chip: gold while <paramref name="on"/>, eased like a button otherwise.</summary>
+    internal void Chip(UiRect rect, string label, bool on)
+    {
+        var (style, _) = ButtonStyle(rect, enabled: true, on ? Bevels.ChipOn : Bevels.Chip, SlotBorderColor);
+        Draw(rect, style);
+        Label(rect, label, Rgba.White);
+    }
+
+    /// <summary>
+    /// A list's scrollbar along <paramref name="track"/> and the fades over the list's edges where more lies past
+    /// them; nothing when the content fits. <paramref name="list"/> is the list's visible box and
+    /// <paramref name="background"/> the color behind it, which the fades blend toward.
+    /// </summary>
+    internal void Scroll(UiRect list, UiRect track, float content, float view, float offset, Rgba background)
+    {
+        if (ScrollbarLayout.Thumb(track, content, view, offset) is not { } thumb) return;
+        Draw(track, Bevels.Inset with { Chamfer = 1 });
+        Draw(thumb, Bevels.ScrollThumb);
+        var (above, below) = ScrollbarLayout.Overflow(content, view, offset);
+        var fade = new Vector2(list.Size.X, UiConfig.ScrollFadeHeight);
+        var clear = background with { A = 0 };
+        if (above)
+            Draw(UiRect.FromTopLeft(new Vector2(list.Left, list.Top), fade), BevelStyle.Gradient(background, clear));
+        if (below)
+            Draw(UiRect.FromTopLeft(new Vector2(list.Left, list.Bottom - fade.Y), fade),
+                BevelStyle.Gradient(clear, background));
+    }
+
+    // The resting look eased toward the hover one (or the pressed one while held), an accent folded in
+    private (BevelStyle Style, bool Pressed) ButtonStyle(UiRect rect, bool enabled, in BevelStyle rest, Rgba accent)
+    {
+        if (!enabled) return (Bevels.ButtonDisabled with { Chamfer = rest.Chamfer }, false);
+        var hot = _ui.IsHovered(rect.Center, rect.Size);
+        var t = _hover.Step(rect, hot, Now);
+        var resting = accent == SlotBorderColor || accent == default
+            ? rest
+            : rest with { Light = accent, FillTop = Rgba.Lerp(rest.FillTop, accent, 0.18f) };
+        if (hot && _ui.PointerDown)
+            return (Bevels.ButtonPressed with { Chamfer = rest.Chamfer }, true);
+        return (BevelStyle.Lerp(resting, Bevels.ButtonHover with { Chamfer = rest.Chamfer }, t), false);
+    }
+
+    // A one-line label centered in the box, shrunk (then cut) to its inner width
+    private void Label(UiRect rect, string label, Rgba color)
+    {
+        if (string.IsNullOrEmpty(label)) return;
+        var width = rect.Size.X - 2f * Space.Sm;
+        var fitted = _ui.FitLine(label, _ui.CountScale, width);
+        _ui.DrawTextMiddle(fitted.Text, rect.Center, fitted.Scale, color);
+    }
+}

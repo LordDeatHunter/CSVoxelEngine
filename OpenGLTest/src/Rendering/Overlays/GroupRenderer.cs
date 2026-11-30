@@ -13,8 +13,6 @@ namespace VoxelEngine.Rendering.Overlays;
 /// </summary>
 internal sealed class GroupRenderer(UIRenderer ui)
 {
-    private static readonly Rgba OpaqueCard = Rgba.Gray(0.07f);
-
     internal void Draw(GroupView view, float time)
     {
         var canvas = ui.ScreenSize;
@@ -24,7 +22,7 @@ internal sealed class GroupRenderer(UIRenderer ui)
         // Opaque: the UI pass is composited over the world, so a translucent card would let the world show through the
         // screen's own opaque backdrop
         var card = GroupLayout.Card(canvas);
-        ui.DrawPanelFrame(card, OpaqueCard);
+        ui.DrawPanelFrame(card, opaque: true);
         ui.DrawTextMiddle("GROUP", new Vector2(card.Center.X, GroupLayout.Line(canvas, 34f)), ui.HeadScale, Rgba.White);
 
         if (!view.Connected)

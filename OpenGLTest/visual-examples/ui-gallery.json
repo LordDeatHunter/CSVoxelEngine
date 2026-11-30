@@ -1,0 +1,65 @@
+{
+  // Every UI screen with long text, for the UI polish: run with VOXEL_SCRIPT=visual-examples/ui-gallery.json
+  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/ui-gallery/. The menu op shows each main-menu page in place
+  // of the world after "sample" filled its lists and fields with long made-up names (in memory only), then the pause
+  // menu, its settings and the loading and saving screens. A hovered button shows the hover look.
+  "steps": [
+    { "op": "wait", "seconds": 8 },
+    { "op": "teleport", "pos": [-43.5, 12.5, 62.5], "yaw": -90, "pitch": -10 },
+    { "op": "wait", "seconds": 2 },
+
+    { "op": "menu", "page": "main", "sample": true },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "menu-main" },
+    { "op": "hover", "pos": [960, 540] },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "menu-main-hover" },
+    { "op": "hover", "clear": true },
+    { "op": "menu", "page": "worlds" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "menu-worlds" },
+    { "op": "menu", "page": "create" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "menu-create" },
+    { "op": "menu", "page": "edit" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "menu-edit" },
+    { "op": "menu", "page": "confirm-delete" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "menu-confirm-delete" },
+    { "op": "menu", "page": "settings" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "menu-settings" },
+    { "op": "menu", "page": "multiplayer" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "menu-multiplayer" },
+    { "op": "menu", "page": "add-server" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "menu-add-server" },
+    { "op": "menu", "page": "direct-connect" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "menu-direct-connect" },
+    { "op": "menu", "page": "confirm-delete-server" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "menu-confirm-delete-server" },
+    { "op": "menu", "page": "host" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "menu-host" },
+    { "op": "menu", "page": "loading" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "loading" },
+    { "op": "menu", "page": "saving" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "saving" },
+
+    // The pause menu and its settings over the world
+    { "op": "menu", "page": "pause" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "pause" },
+    { "op": "menu", "page": "pause-settings" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "pause-settings" },
+    { "op": "menu", "page": "close" },
+    { "op": "wait", "seconds": 0.2 }
+  ]
+}

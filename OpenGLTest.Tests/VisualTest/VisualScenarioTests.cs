@@ -495,4 +495,29 @@ public sealed class VisualScenarioTests
             VisualScenario.Parse($$"""{ "steps": [{{step}}] }""", "bad"));
         Assert.Contains("waystone", ex.Message);
     }
+
+    [Fact]
+    public void AMenuStepParsesItsPageAndWhetherToFillTheSample()
+    {
+        var scenario = VisualScenario.Parse("""
+            { "steps": [
+              { "op": "menu", "page": " Multiplayer ", "sample": true },
+              { "op": "menu", "page": "close" },
+            ] }
+            """, "tour");
+        Assert.Equal("multiplayer", scenario.Steps[0].Action);
+        Assert.True(scenario.Steps[0].On);
+        Assert.Equal("close", scenario.Steps[1].Action);
+        Assert.False(scenario.Steps[1].On);
+    }
+
+    [Theory]
+    [InlineData("""{ "op": "menu" }""")]
+    [InlineData("""{ "op": "menu", "page": "credits" }""")]
+    public void AMenuStepWithoutAKnownPageIsRefused(string step)
+    {
+        var ex = Assert.Throws<InvalidOperationException>(() =>
+            VisualScenario.Parse($$"""{ "steps": [{{step}}] }""", "bad"));
+        Assert.Contains("menu", ex.Message);
+    }
 }

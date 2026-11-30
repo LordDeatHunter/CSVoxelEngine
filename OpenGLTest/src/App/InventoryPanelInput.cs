@@ -62,6 +62,10 @@ internal sealed class InventoryPanelInput
         return inputManager?.Mouse is { } mouse ? new Vector2(mouse.Position.X, mouse.Position.Y) : null;
     }
 
+    /// <summary>Whether the mouse's left button is held (never under a scripted pointer), for the pressed button look.</summary>
+    internal bool PointerHeld() =>
+        ScriptedPointer == null && inputManager?.Mouse is { } mouse && mouse.IsButtonPressed(MouseButton.Left);
+
     /// <summary>The pointer in canvas units (the scripted one, else the mouse), for button hover looks; null with no pointer.</summary>
     internal Vector2? UiPointerCanvas() =>
         PointerWindow() is { } window && renderManager != null ? renderManager.Ui.ToCanvas(window) : null;

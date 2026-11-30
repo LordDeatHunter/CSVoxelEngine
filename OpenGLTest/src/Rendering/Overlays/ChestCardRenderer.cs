@@ -34,7 +34,7 @@ internal sealed class ChestCardRenderer
     {
         var screen = _ui.ScreenSize;
         var card = ChestCardLayout.Card(screen);
-        _ui.DrawPanelFrame(card, PanelBackground);
+        _ui.DrawPanelFrame(card);
 
         var contents = view.Contents;
         var title = ChestCardLayout.Title(screen);

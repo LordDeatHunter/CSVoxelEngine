@@ -57,6 +57,9 @@ OpenGLTest/
       ScenarioUi.cs            # the app's IScenarioUi: lets a VOXEL_SCRIPT run open the [E] panel and the spell builder, pick a tab or row,
                                #   type a search, hold the pointer and drive the waystone screen, the anvil's recipe list, the chat, the quest book and the map screen
                                #   through the real input components
+      WorldAmbience.cs         # the surface ambience and rain bed, driven from the frame's lighting while a world plays, silenced on the menus
+      ScenarioMenus.cs         # a scenario's menu op: shows a main-menu page or the loading/saving screen in place of the world
+                               #   (ShownScreen, read by Program's render), opens the pause menu, and can fill the menu with long sample entries
       ArcanaInput.cs           # the input of the two arcana screens, only one ever open: the spell builder (open from the
                                #   table, or the hold-a-staff toast) and the codex (open from the Codex Arcana); close on E/Escape,
                                #   a changed held staff or a lost codex; cursor and look capture; press, drag and release;
@@ -216,6 +219,8 @@ OpenGLTest/
       AudioConfig.cs           # ambience clip folders, volume, gaps and outdoor gate; the rain loop's fades and muffle; the sfx volume
       BloomeryConfig.cs        # iron smelting: the bloomery's heat band, cold reverse rate, bellows landing heat, smelt time, the anvil's slack
       HudConfig.cs             # selection outline and pulse, hotbar name fade, pop and flash, the loading screen
+      UiConfig.cs              # the menus' and panels' feel: hover ease, press depth, drop shadow, scroll fades and scrollbar,
+                               #   wrapped text's line spacing and shrink floor
       RarityStyleConfig.cs     # the rarity chrome's per-rarity layer strengths (opacity, wash, glow, sheen, sparkle,
                                #   pulse depth) and its shape and motion knobs; Common all zero
       JuiceConfig.cs           # landing and footstep dust, slime splat, hit sparks, death poof, blast shake and

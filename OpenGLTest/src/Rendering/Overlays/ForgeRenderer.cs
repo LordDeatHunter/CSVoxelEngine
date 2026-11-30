@@ -32,7 +32,7 @@ internal sealed class ForgeRenderer
     internal void Draw(ForgeView view, float time, float headingDegrees)
     {
         var canvas = _ui.ScreenSize;
-        _ui.DrawPanelFrame(ForgeLayout.Panel(canvas), CardBackground);
+        _ui.DrawPanelFrame(ForgeLayout.Panel(canvas));
 
         var title = ForgeLayout.Title(canvas);
         _ui.DrawTextCenteredY(view.Title, title.Left, title.Center.Y, _ui.HeadScale, AccentGold);

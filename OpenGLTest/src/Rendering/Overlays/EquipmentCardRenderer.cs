@@ -31,7 +31,7 @@ internal sealed class EquipmentCardRenderer
     {
         var screen = _ui.ScreenSize;
         var card = EquipmentCardLayout.Card(screen);
-        _ui.DrawPanelFrame(card, PanelBackground);
+        _ui.DrawPanelFrame(card);
 
         var content = PanelFrameLayout.Standard(card).Content;
         _ui.DrawTextCenteredFitted("Equipment", content.Center.X, content.Top + 4f, _ui.HeadScale, Rgba.White,

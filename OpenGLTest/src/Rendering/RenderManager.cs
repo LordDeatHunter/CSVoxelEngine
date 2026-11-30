@@ -657,7 +657,7 @@ public class RenderManager : IDisposable
         Doors = new DoorPasses(gl, this);
         ui = new UIRenderer(gl, textureAtlas, blockCubes, itemMeshes, atlasIsSrgb: true);
         // The damage numbers are laid out from the HUD's font; without one there is nothing to draw
-        if (ui.Font is { } font)
+        if (ui.DisplayFont is { } font)
         {
             _damageNumbers = new DamageNumberRenderer(gl, font);
             _noticePips = new NoticePipRenderer(gl, font);
