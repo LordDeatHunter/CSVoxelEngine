@@ -99,10 +99,11 @@ public sealed class LoadingScreenView
 public static class LoadingScreenLayout
 {
     public const float SpinnerRadius = 28f;
-    public const float DotSize = 10f;
+    /// <summary>Stroke width of the spinner's ring and arc.</summary>
+    public const float SpinnerThickness = 4f;
 
-    /// <summary>Brightness of the dots furthest behind the spinner's leading dot.</summary>
-    public const float DotBrightnessFloor = 0.2f;
+    /// <summary>Brightness of the faint full ring the arc runs along.</summary>
+    public const float SpinnerTrackBrightness = 0.15f;
 
     public static Vector2 BarSize => new(640f, 22f);
 
@@ -154,27 +155,24 @@ public static class LoadingScreenLayout
         return phase >= 1f ? 0f : phase;
     }
 
-    /// <summary>Center of dot <paramref name="dot"/> of <paramref name="dotCount"/> on the spinner ring.</summary>
-    public static Vector2 DotCenter(Vector2 screenSize, int dot, int dotCount)
+    /// <summary>The point <paramref name="turns"/> of a revolution around the spinner ring, starting at the top and
+    /// running clockwise (Y is down); any real number, so a point behind the head may go below zero.</summary>
+    public static Vector2 SpinnerPoint(Vector2 screenSize, float turns)
     {
-        var angle = dotCount > 0 ? dot * MathF.Tau / dotCount : 0f;
-        // Start at the top and run clockwise (Y is down).
+        var angle = turns * MathF.Tau;
         return SpinnerCenter(screenSize) + new Vector2(MathF.Sin(angle), -MathF.Cos(angle)) * SpinnerRadius;
     }
 
     /// <summary>
-    /// Brightness of one spinner dot: 1 for the dot the phase points at, then falling linearly
-    /// for each dot further behind it down to <see cref="DotBrightnessFloor"/>, so the ring reads
-    /// as a comet with a trailing tail.
+    /// Brightness of the spinner's arc <paramref name="behindTurns"/> of a revolution behind its head: 1 at the head,
+    /// a smoothstep down to 0 at <see cref="HudConfig.LoadingSpinnerTailTurns"/> and 0 past it, so the arc holds a bright
+    /// head and its tail dissolves into the track rather than ending on an edge.
     /// </summary>
-    public static float DotBrightness(int dot, int dotCount, float phase)
+    public static float ArcBrightness(float behindTurns)
     {
-        if (dotCount <= 1)
-            return 1f;
-
-        var lead = (int)(MathUtils.Clamp01(phase) * dotCount) % dotCount;
-        var behind = ((lead - dot) % dotCount + dotCount) % dotCount;
-        var step = (1f - DotBrightnessFloor) / (dotCount - 1);
-        return MathF.Max(DotBrightnessFloor, 1f - behind * step);
+        if (behindTurns <= 0f) return 1f;
+        var t = behindTurns / HudConfig.LoadingSpinnerTailTurns;
+        if (t >= 1f) return 0f;
+        return 1f - t * t * (3f - 2f * t);
     }
 }

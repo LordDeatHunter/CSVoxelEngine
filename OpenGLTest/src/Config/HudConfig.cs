@@ -32,8 +32,11 @@ public static class HudConfig
     public const double LoadingSpinnerPeriodSeconds = 1.2;
     // The loading overlay fades out over this many seconds once the world plays.
     public const float LoadingFadeSeconds = 0.5f;
-    // Dots around the loading screen's spinner ring.
-    public const int LoadingSpinnerDots = 8;
+    // Straight segments the loading spinner's ring and its arc are each drawn from; enough that
+    // neither shows a corner at the ring's radius, nor a visible overlap where two translucent segments meet.
+    public const int LoadingSpinnerSegments = 96;
+    // Length of the spinner's bright arc in turns: it fades from full at its head to nothing at its tail.
+    public const float LoadingSpinnerTailTurns = 0.7f;
 
     // --- HUD feedback (HotbarNameFade, HotbarPickupPop) ---
     // Selecting a hotbar slot (or the selected slot changing item) shows the item's name above

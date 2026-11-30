@@ -57,14 +57,7 @@ internal sealed class LoadingScreenRenderer
                 _ui.DrawTextCentered(view.Caption, screen.X * 0.5f, LoadingScreenLayout.CaptionTop(screen),
                     _ui.CountScale, TextDim);
 
-            const int dots = HudConfig.LoadingSpinnerDots;
-            var phase = LoadingScreenLayout.SpinnerPhase(time);
-            for (var d = 0; d < dots; d++)
-            {
-                var brightness = LoadingScreenLayout.DotBrightness(d, dots, phase);
-                _ui.DrawSquare(LoadingScreenLayout.DotCenter(screen, d, dots), LoadingScreenLayout.DotSize,
-                    Faded(AccentAmber, brightness));
-            }
+            DrawSpinner(screen, LoadingScreenLayout.SpinnerPhase(time));
 
             if (view.Kind == LoadingScreenKind.Loading)
             {
@@ -84,6 +77,30 @@ internal sealed class LoadingScreenRenderer
         finally
         {
             _ui.ClearOverlay();
+        }
+    }
+
+    /// <summary>
+    /// The spinner: a faint full ring, then a bright arc laid out backward from the head at
+    /// <paramref name="phase"/>. The arc's segments follow the head rather than sitting on fixed ring
+    /// positions, so it turns continuously instead of stepping from slot to slot.
+    /// </summary>
+    private void DrawSpinner(Vector2 screen, float phase)
+    {
+        const int segments = HudConfig.LoadingSpinnerSegments;
+        const float thickness = LoadingScreenLayout.SpinnerThickness;
+        var track = Faded(AccentAmber, LoadingScreenLayout.SpinnerTrackBrightness);
+        for (var s = 0; s < segments; s++)
+            _ui.Quests.DrawLine(LoadingScreenLayout.SpinnerPoint(screen, (float)s / segments),
+                LoadingScreenLayout.SpinnerPoint(screen, (float)(s + 1) / segments), thickness, track);
+
+        const float step = HudConfig.LoadingSpinnerTailTurns / segments;
+        for (var s = 0; s < segments; s++)
+        {
+            var brightness = LoadingScreenLayout.ArcBrightness((s + 0.5f) * step);
+            _ui.Quests.DrawLine(LoadingScreenLayout.SpinnerPoint(screen, phase - s * step),
+                LoadingScreenLayout.SpinnerPoint(screen, phase - (s + 1) * step), thickness,
+                Faded(AccentAmber, brightness));
         }
     }
 

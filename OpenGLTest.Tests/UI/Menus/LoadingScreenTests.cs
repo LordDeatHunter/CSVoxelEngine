@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using VoxelEngine.UI.Menus;
 using Xunit;
 
@@ -101,34 +102,38 @@ public sealed class LoadingScreenTests
     }
 
     [Fact]
-    public void TheLeadingDotIsTheBrightest()
+    public void TheArcFadesSmoothlyFromItsHeadToNothing()
     {
-        var n = HudConfig.LoadingSpinnerDots;
-        for (var d = 0; d < n; d++)
+        var tail = HudConfig.LoadingSpinnerTailTurns;
+        Assert.Equal(1f, LoadingScreenLayout.ArcBrightness(0f));
+        Assert.Equal(0f, LoadingScreenLayout.ArcBrightness(tail));
+        Assert.Equal(0f, LoadingScreenLayout.ArcBrightness(tail + 0.1f));
+
+        // Strictly dimmer the further behind the head, with no jump anywhere along the tail.
+        const int samples = 200;
+        var previous = 1f;
+        for (var i = 1; i <= samples; i++)
         {
-            // The middle of the phase slice that points at dot d.
-            var phase = (d + 0.5f) / n;
-            Assert.Equal(1f, LoadingScreenLayout.DotBrightness(d, n, phase));
-
-            for (var other = 0; other < n; other++)
-            {
-                if (other == d) continue;
-                var b = LoadingScreenLayout.DotBrightness(other, n, phase);
-                Assert.True(b < 1f);
-                Assert.True(b >= LoadingScreenLayout.DotBrightnessFloor);
-            }
-
-            var previous = 1f;
-            var sawStrictDrop = false;
-            for (var k = 1; k < n; k++)
-            {
-                var dot = ((d - k) % n + n) % n;
-                var b = LoadingScreenLayout.DotBrightness(dot, n, phase);
-                Assert.True(b <= previous);
-                if (k == 1 && b < previous) sawStrictDrop = true;
-                previous = b;
-            }
-            Assert.True(sawStrictDrop);
+            var b = LoadingScreenLayout.ArcBrightness(tail * i / samples);
+            Assert.True(b < previous);
+            Assert.True(previous - b < 0.05f);
+            previous = b;
         }
+    }
+
+    [Fact]
+    public void SpinnerPointsLieOnTheRingAndWrapEachTurn()
+    {
+        var screen = new Vector2(1920f, 1080f);
+        var center = LoadingScreenLayout.SpinnerCenter(screen);
+        foreach (var turns in new[] { -0.3f, 0f, 0.25f, 0.6f })
+        {
+            var point = LoadingScreenLayout.SpinnerPoint(screen, turns);
+            Assert.Equal(LoadingScreenLayout.SpinnerRadius, Vector2.Distance(point, center), 3);
+            var wrapped = LoadingScreenLayout.SpinnerPoint(screen, turns + 1f);
+            Assert.True(Vector2.Distance(point, wrapped) < 0.01f);
+        }
+        // The head starts at the top of the ring.
+        Assert.True(LoadingScreenLayout.SpinnerPoint(screen, 0f).Y < center.Y);
     }
 }
