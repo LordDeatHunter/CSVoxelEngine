@@ -16,7 +16,7 @@ public static class HotbarLayout
 
     /// <summary>The gap between the offhand slot and the strip's first slot; much wider than <see cref="SlotGap"/> so
     /// the offhand reads as its own slot. The strip itself stays centered without it.</summary>
-    public const float OffhandGap = 56f;
+    public const float OffhandGap = 112f;
 
     /// <summary>Width of the whole strip, first slot's left edge to last slot's right edge.</summary>
     public static float RowWidth() =>
