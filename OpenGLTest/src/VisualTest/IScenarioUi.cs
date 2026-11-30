@@ -109,8 +109,8 @@ public interface IScenarioUi
     /// Shows a menu page (one of <see cref="VisualScenario.MenuPages"/>) in place of the world, or <c>close</c> to put
     /// the world back. With <paramref name="sample"/> the menu's lists, fields and notice are filled with long
     /// made-up entries first (in memory only), so a shot shows how the page copes with long text. A
-    /// <paramref name="backdrop"/> of <c>snapshot</c> puts the snapshot the run's pause menu took behind the menu, <c>sky</c>
-    /// the drawn sky; null leaves it as it was.
+    /// <paramref name="backdrop"/> of <c>snapshot</c> puts the snapshot the run's pause menu took behind the menu, <c>none</c>
+    /// none (black); null leaves it as it was.
     /// </summary>
     void Menu(string page, bool sample, string? backdrop);
 }

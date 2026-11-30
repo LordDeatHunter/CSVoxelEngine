@@ -387,7 +387,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         SearchScope.cs         # what a search lists: only items (the inventory list's) or only recipes (the crafting page's)
       Menus/                   # main, pause and settings menus, the loading screen, text fields
         LoadingScreen.cs       # LoadingScreenView (eased monotone progress, fade-out) + LoadingScreenLayout (spinner)
-        MenuBackdrop.cs        # GL-free backdrop motion: the snapshot's drifting cover, the drawn sky's clouds and hill steps
+        MenuBackdrop.cs        # GL-free backdrop motion: the snapshot's drifting cover
         BackdropImage.cs       # GL-free shrink (box average) and box blur that turn a captured frame into the backdrop
         MainMenu.cs            # main-menu pages, hit kinds, fields, keys, actions (ConnectTarget, HostTarget) and MainMenuView
         MainMenuController.cs  # every main-menu page transition, key rule and WorldStore call, the HOST page's port check

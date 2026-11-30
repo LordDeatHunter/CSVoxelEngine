@@ -33,7 +33,7 @@ internal sealed class MenuRenderer : IDisposable
         Backdrop = new MenuBackdropRenderer(gl, ui);
     }
 
-    /// <summary>The snapshot or drawn sky behind the main menu, and behind the loading screen that follows it.</summary>
+    /// <summary>The snapshot (or black) behind the main menu, and behind the loading screen that follows it.</summary>
     internal MenuBackdropRenderer Backdrop { get; }
 
     public void Dispose() => Backdrop.Dispose();

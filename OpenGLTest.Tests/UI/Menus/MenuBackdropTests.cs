@@ -7,8 +7,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.UI.Menus;
 
-/// <summary>The main menu's backdrop: the drifting snapshot, the drawn sky, the snapshot's image work and which
-/// world's snapshot is shown.</summary>
+/// <summary>The main menu's backdrop: the drifting snapshot, its image work and which world's snapshot is shown.</summary>
 public sealed class MenuBackdropTests
 {
     private static readonly Vector2[] Screens = [UiCanvas.ReferenceSize, new(2560f, 1080f), new(1920f, 1440f)];
@@ -38,43 +37,6 @@ public sealed class MenuBackdropTests
         var start = MenuBackdrop.Cover(screen, image, 3f).Center;
         var back = MenuBackdrop.Cover(screen, image, 3f + MenuBackdrop.DriftPeriodSeconds).Center;
         Assert.True(Vector2.Distance(start, back) < 0.5f);
-    }
-
-    [Fact]
-    public void CloudsStayInTheUpperSkyAndWrapAcrossTheScreen()
-    {
-        var screen = UiCanvas.ReferenceSize;
-        for (var i = 0; i < MenuBackdrop.CloudCount; i++)
-        {
-            var width = MenuBackdrop.CloudSize(i).X;
-            var seenLeft = false;
-            var seenRight = false;
-            for (var t = 0f; t < 2000f; t += 1f)
-            {
-                var at = MenuBackdrop.Cloud(i, screen, width, t);
-                Assert.True(at.Y >= 0f && at.Y <= screen.Y * 0.5f);
-                Assert.True(at.X >= -width && at.X <= screen.X);
-                seenLeft |= at.X < screen.X * 0.25f;
-                seenRight |= at.X > screen.X * 0.75f;
-            }
-            Assert.True(seenLeft && seenRight, $"cloud {i} never crosses");
-        }
-    }
-
-    [Fact]
-    public void TheFarRidgeStandsTallerAndHillsStepInWholeHalfSteps()
-    {
-        var screen = UiCanvas.ReferenceSize;
-        var columns = (int)(screen.X / MenuBackdrop.HillStep);
-        var far = Enumerable.Range(0, columns).Select(c => MenuBackdrop.HillHeight(0, c, screen)).ToArray();
-        var near = Enumerable.Range(0, columns).Select(c => MenuBackdrop.HillHeight(1, c, screen)).ToArray();
-        Assert.True(far.Max() > near.Max());
-        Assert.All(far.Concat(near), h =>
-        {
-            Assert.True(h >= 0f && h < screen.Y * 0.5f);
-            var steps = h / (MenuBackdrop.HillStep * 0.5f);
-            Assert.Equal(steps, System.MathF.Round(steps), 3);
-        });
     }
 
     [Fact]

@@ -8,7 +8,7 @@ call lives in the GL-free, tested `MainMenuController`, drawn by `MenuRenderer.D
 through `UiPasses.RenderMenuFrame`, which writes framebuffer 0 directly with no HDR pass,
 lighting or GPU timer). Behind the menu's cards is a backdrop (`MenuBackdropRenderer`): the most recently played
 world's `backdrop.png` (`WorldBackdrop.Latest`, re-read whenever the main page or the worlds list opens), drifting
-slowly under a dim gradient, or a drawn dusk sky with blocky clouds and stepped hills when no world has one; the
+slowly under a dim gradient, or pure black when no world has one; the
 loading screen after a PLAY keeps it. A world's snapshot is taken each time its pause menu opens (`BackdropCapture`:
 the frame's world image before the UI pass, shrunk and blurred, written on a worker). START opens the worlds page, a scrollable list from `WorldStore.TryList()`
 (most recently played first) with PLAY / EDIT (rename) / DELETE (a confirm popup, DELETE /

@@ -705,8 +705,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         Menus/                 # the menu renderers (namespace VoxelEngine.Rendering.Overlays.Menus)
           LoadingScreenRenderer.cs # the loading/saving card (wrapped world name, spinner, caption, sunken bar) and the
                                    #   fade over the first playing frames (through the overlay alpha)
-          MenuBackdropRenderer.cs # the main menu's backdrop: the latest world snapshot drifting under a dim, or a drawn dusk
-                                  #   sky with blocky clouds and stepped hills; kept for the loading screen after it
+          MenuBackdropRenderer.cs # the main menu's backdrop: the latest world snapshot drifting under a dim, or pure
+                                  #   black; kept for the loading screen after it
           MenuRenderer.cs      # the pause menu, the death screen and every main-menu page in pixel-bevel frames, with
                                #   their hit-tests; names, details and notices in the body font
           SettingsPageRenderer.cs # the shared settings page: two columns of section cards, switches, sliders, option arrows
