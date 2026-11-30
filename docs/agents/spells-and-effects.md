@@ -76,7 +76,7 @@ stage takes. It is paid for **once, when it enters a slot**: `HeldStaff.TryBind`
 and the server's rule alike) works out `ReagentCost.Owed`, every reagent of the new design not matched one
 for one by a reagent of the slot's bound spell, refuses the bind when the inventory does not hold the
 items, and spends them on success. A rebind that keeps a reagent pays nothing more, clearing a slot
-refunds nothing, and creative pays nothing. Shipped: `crow_feather` (speed, range), `slimeball` (radius),
+refunds nothing, and creative pays nothing. Shipped: `feather` (speed, range), `slimeball` (radius),
 `crystal` (damage), `spider_silk` (+1 chain target), `ember_shard` (effect duration), `jellyfish_gel`
 (cost), `cloud_shard` (range). `ReagentCostTests`, `SpellRecipeTests`.
 

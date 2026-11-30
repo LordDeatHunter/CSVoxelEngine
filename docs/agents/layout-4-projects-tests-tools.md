@@ -271,6 +271,7 @@ tools/                                # asset generators: models, animation clip
                                       #   ember_bed tiles for the multiblock models; stdlib PNG; listed in USER_TODO.md; --check
   generate-bellows-textures.py        # deterministic placeholder bellows_side/bellows_top and bloomery_tuyere tiles, read off
                                       #   the committed planks, bricks and fired mud; stdlib PNG; listed in USER_TODO.md; --check
+  generate-game-meat-sprites.py       # raw/cooked hare and goat item sprites: the venison sprites palette-swapped
   generate-small-critter-models.py    # deterministic firefly, butterfly, beetle and frog .bbmodels (authored 4x, drawn at the
                                       #   entity file's scale), clips, skins and the firefly's emissive mask, on the critter and
                                       #   hell scripts' machinery; listed in USER_TODO.md; --check

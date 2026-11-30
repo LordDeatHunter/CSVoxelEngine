@@ -30,38 +30,70 @@ public sealed class Deer : Animal
     private bool _alerted;
     private float _grazeIn = Roll(WildlifeConfig.DeerGrazeMinSeconds, WildlifeConfig.DeerGrazeMaxSeconds);
 
+    /// <inheritdoc cref="EntityName" />
+    public const string GoatName = "mountain_goat";
+
+    /// <inheritdoc cref="EntityName" />
+    public const string HareName = "snow_hare";
+
+    /// <inheritdoc cref="EntityName" />
+    public const string PenguinName = "penguin";
+
+    private readonly WildlifeKind _kind;
+    private readonly GrazerTuning _tuning;
+
+    /// <summary>A deer with its body center at <paramref name="position"/>.</summary>
     public Deer(EntityType type, Vector3 position, bool spawnIn = true)
-        : base(type, position, WildlifeConfig.DeerWalkSpeed, spawnIn)
+        : this(type, position, WildlifeKind.Deer, spawnIn)
     {
     }
 
-    /// <inheritdoc />
-    public override WildlifeKind Kind => WildlifeKind.Deer;
+    /// <summary>One of the deer's kin (<paramref name="kind"/>: the deer, the mountain goat, the snow hare, the
+    /// penguin) with its body center at <paramref name="position"/>.</summary>
+    public Deer(EntityType type, Vector3 position, WildlifeKind kind, bool spawnIn = true)
+        : base(type, position, TuningOf(kind).WalkSpeed, spawnIn)
+    {
+        _kind = kind;
+        _tuning = TuningOf(kind);
+    }
+
+    /// <summary>The numbers of <paramref name="kind"/> (<see cref="WildlifeConfig"/>).</summary>
+    public static GrazerTuning TuningOf(WildlifeKind kind) => kind switch
+    {
+        WildlifeKind.Deer => WildlifeConfig.DeerTuning,
+        WildlifeKind.MountainGoat => WildlifeConfig.GoatTuning,
+        WildlifeKind.SnowHare => WildlifeConfig.HareTuning,
+        WildlifeKind.Penguin => WildlifeConfig.PenguinTuning,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "not one of the deer's kin"),
+    };
 
     /// <inheritdoc />
-    protected override float BaseBodyHeight => WildlifeConfig.DeerHeight;
+    public override WildlifeKind Kind => _kind;
 
     /// <inheritdoc />
-    protected override float BaseBodyHalfWidth => WildlifeConfig.DeerHalfExtent;
+    protected override float BaseBodyHeight => _tuning.Height / Type.Scale;
 
     /// <inheritdoc />
-    public override float ShoveSpeed => WildlifeConfig.DeerShoveSpeed;
+    protected override float BaseBodyHalfWidth => _tuning.HalfExtent / Type.Scale;
 
     /// <inheritdoc />
-    protected override float WalkSpeed => WildlifeConfig.DeerWalkSpeed;
+    public override float ShoveSpeed => _tuning.ShoveSpeed;
 
     /// <inheritdoc />
-    protected override float JumpSpeed => WildlifeConfig.DeerJumpSpeed;
+    protected override float WalkSpeed => _tuning.WalkSpeed;
+
+    /// <inheritdoc />
+    protected override float JumpSpeed => _tuning.JumpSpeed;
 
     /// <inheritdoc />
     protected override float GroundSpeedFactor =>
-        IsFleeing ? WildlifeConfig.DeerRunSpeed / WildlifeConfig.DeerWalkSpeed : 1f;
+        IsFleeing ? _tuning.RunSpeed / _tuning.WalkSpeed : 1f;
 
     /// <inheritdoc />
     protected override string RunClip => GallopClip;
 
     /// <inheritdoc />
-    protected override float RunSpeed => WildlifeConfig.DeerRunSpeed;
+    protected override float RunSpeed => _tuning.RunSpeed;
 
     /// <inheritdoc />
     public override string AttackClip => GrazeClip;
@@ -91,7 +123,7 @@ public sealed class Deer : Animal
     /// <inheritdoc />
     public override bool Heeds(IReadOnlyList<IMobTarget> targets) =>
         IsFleeing || NearestThreatSquared(targets)
-        <= WildlifeConfig.DeerAlertRangeBlocks * WildlifeConfig.DeerAlertRangeBlocks;
+        <= _tuning.AlertRangeBlocks * _tuning.AlertRangeBlocks;
 
     /// <summary>Throws, naming the model file, unless the model is a four-legged rig on the humanoid group
     /// names with idle, walk, run, graze and alert clips.</summary>
@@ -116,7 +148,7 @@ public sealed class Deer : Animal
     /// <inheritdoc />
     protected override Vector3 Decide(float dist, Vector3 toward, ChunkManager chunks, IMobTarget target)
     {
-        if (dist <= WildlifeConfig.DeerFleeRangeBlocks) Bolt();
+        if (dist <= _tuning.FleeRangeBlocks) Bolt();
         if (IsFleeing)
         {
             // Away from the player, turned by this flight's veer

@@ -1,0 +1,9 @@
+{
+  "name": "Mountain Goat",
+  // The deer's kin of the bare mountain tops of every land: it watches from afar, bolts from anyone who comes
+  // close and jumps like a climber (Deer, WildlifeConfig.GoatTuning)
+  "attitude": "neutral",
+  "hp": 16,
+  "loot": "mountain_goat",
+  "model": "assets/models/entity/mountain_goat.bbmodel"
+}

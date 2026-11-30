@@ -1,0 +1,7 @@
+{
+  // A bird's flight feather (a crow's, an owl's, a gull's, a duck's, a penguin's): fletching that makes more arrows
+  // than a bone does
+  // (recipes/flint_arrow_from_feather.json). The sprite is placeholder art.
+  "name": "Feather",
+  "texture": "assets/textures/items/feather.png"
+}

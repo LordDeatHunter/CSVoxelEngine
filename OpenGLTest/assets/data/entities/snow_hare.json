@@ -1,0 +1,10 @@
+{
+  "name": "Snow Hare",
+  // The white hare of the taiga and the tundra: the deer's habits at a hare's size (Deer,
+  // WildlifeConfig.HareTuning). Its model is drawn at this scale
+  "attitude": "neutral",
+  "hp": 8,
+  "scale": 0.6,
+  "loot": "snow_hare",
+  "model": "assets/models/entity/snow_hare.bbmodel"
+}

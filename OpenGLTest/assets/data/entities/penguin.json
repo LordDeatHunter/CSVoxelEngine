@@ -1,0 +1,10 @@
+{
+  "name": "Penguin",
+  // The bird of the tundra's shores: it waddles, preens, and flees on its belly from anyone who comes close (Deer,
+  // WildlifeConfig.PenguinTuning; its run clip is the slide). Its model is drawn at this scale
+  "attitude": "neutral",
+  "hp": 10,
+  "scale": 0.85,
+  "loot": "penguin",
+  "model": "assets/models/entity/penguin.bbmodel"
+}

@@ -613,4 +613,56 @@ public sealed class WildlifeTests
         foreach (var kind in System.Enum.GetValues<NetEntityKind>())
             if (!kinds.Contains(kind)) Assert.False(NetEntity.TryGetWildlife(kind, out _), $"{kind} read as a wild animal");
     }
+    [Theory]
+    [InlineData(WildlifeKind.MountainGoat)]
+    [InlineData(WildlifeKind.SnowHare)]
+    [InlineData(WildlifeKind.Penguin)]
+    public void TheDeersKinWatchFromAfarAndBoltFromWhoeverComesClose(WildlifeKind kind)
+    {
+        var chunks = MobTestWorld.WideFloor(ContentRegistry.RequireBlock("stone").Id);
+        var manager = new WildlifeManager(WildlifeSpecies.Names.Select(EntityRegistry.Require), null);
+        var drops = new DropManager();
+        var tuning = Deer.TuningOf(kind);
+        var name = WildlifeSpecies.NameOf(kind);
+        var animal = Assert.IsType<Deer>(manager.Spawn(name,
+            new Vector3(0.5f, 1f + WildlifeSpecies.HeightOf(name) * 0.5f, 0.5f), spawnIn: false));
+        Assert.Equal(kind, animal.Kind);
+        var player = new StubTarget(StubTarget.EyeAt(new Vector3(0.5f + tuning.AlertRangeBlocks + 6f, 1f, 0.5f)));
+        var targets = new List<IMobTarget> { player };
+        void Run(float seconds)
+        {
+            for (var t = 0f; t < seconds; t += 1f / 60f) manager.Update(1f / 60f, chunks, drops, targets);
+        }
+
+        // Out of its alert range it heeds nobody
+        Run(0.3f);
+        Assert.False(animal.Heeds(targets));
+
+        // Inside the alert range but outside the flee range it watches and stays
+        player.Eye = StubTarget.EyeAt(new Vector3(animal.Position.X + (tuning.AlertRangeBlocks + tuning.FleeRangeBlocks) * 0.5f, 1f, animal.Position.Z));
+        Run(0.3f);
+        Assert.True(animal.Heeds(targets));
+        Assert.False(animal.IsFleeing);
+
+        // Inside the flee range it bolts, away, faster than its walk
+        player.Eye = StubTarget.EyeAt(new Vector3(animal.Position.X + tuning.FleeRangeBlocks * 0.5f, 1f, animal.Position.Z));
+        var gap = MathF.Abs(animal.Position.X - player.Eye.X);
+        Run(1f);
+        Assert.True(animal.IsFleeing);
+        Assert.True(Vector2.Distance(new Vector2(animal.Position.X, animal.Position.Z), new Vector2(player.Eye.X, player.Eye.Z)) - gap
+                    > tuning.WalkSpeed, $"{kind} did not outrun its own walk");
+    }
+
+    [Fact]
+    public void AHighlandOnlySpeciesLivesOnNothingButMountainColumns()
+    {
+        var rules = WildlifeSpawnRules.All.Where(rule => rule.HighlandOnly).ToArray();
+        Assert.NotEmpty(rules);
+        foreach (var rule in rules)
+        foreach (var biome in rule.Biomes)
+        {
+            Assert.True(rule.LivesIn(biome, nearWater: false, highland: true));
+            Assert.False(rule.LivesIn(biome, nearWater: false, highland: false), $"{rule.Kind} came down to the lowland");
+        }
+    }
 }

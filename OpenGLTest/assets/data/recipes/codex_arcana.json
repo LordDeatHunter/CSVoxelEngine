@@ -5,6 +5,6 @@
   "ingredients": [
     { "item": "item/leather", "count": 2 },
     { "item": "item/cotton", "count": 4 },
-    { "item": "item/crow_feather", "count": 1 }
+    { "item": "item/feather", "count": 1 }
   ]
 }

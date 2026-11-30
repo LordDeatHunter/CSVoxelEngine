@@ -4,7 +4,7 @@ Writes, under OpenGLTest/assets/textures/items:
   raw_venison.png, cooked_venison.png      a deer's steak, raw and off the campfire
   raw_boar_meat.png, cooked_boar_meat.png  a boar's haunch, raw and cooked
   hide.png                                 a stretched pelt (deer and boar)
-  crow_feather.png                         a crow's flight feather
+  feather.png                              a bird's flight feather
   boar_tusk.png, dire_tusk.png             a boar's tusk and the dire boar's stained trophy
   dragonfly_wing.png                       a glassy, veined wing (its film is half transparent)
 
@@ -169,7 +169,7 @@ SPRITES = [
     ("raw_boar_meat", HAUNCH, RAW_HAUNCH),
     ("cooked_boar_meat", HAUNCH, COOKED_HAUNCH),
     ("hide", HIDE, {"#": (64, 42, 28), "h": (120, 82, 50), "H": (150, 106, 64), "l": (176, 130, 84)}),
-    ("crow_feather", FEATHER, {"#": (12, 12, 18), "f": (30, 30, 40), "s": (58, 66, 104), "q": (210, 206, 196)}),
+    ("feather", FEATHER, {"#": (12, 12, 18), "f": (30, 30, 40), "s": (58, 66, 104), "q": (210, 206, 196)}),
     ("boar_tusk", TUSK, {"#": (90, 76, 58), "t": (226, 214, 184), "T": (246, 238, 218), "b": (168, 150, 120)}),
     ("dire_tusk", DIRE_TUSK,
      {"#": (70, 56, 40), "t": (214, 198, 152), "T": (236, 224, 186), "r": (150, 40, 34), "b": (140, 122, 92)}),

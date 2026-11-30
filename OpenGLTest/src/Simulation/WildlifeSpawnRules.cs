@@ -10,13 +10,16 @@ namespace VoxelEngine.Simulation;
 /// waterside (<see cref="NearWater"/>, except in the <see cref="AnywhereBiomes"/> where its haunt is the whole biome,
 /// such as the jungle's damp air). A <see cref="Highland"/> species also roams a mountain column (one at or above the
 /// height where a biome's own cover gives way to bare rock and snow); every other one keeps to the lowland its biome
-/// actually shows, so a jungle's centipede never turns up on a bare peak that only the dithered climate calls jungle.
+/// actually shows, so a jungle's centipede never turns up on a bare peak that only the dithered climate calls jungle;
+/// a <see cref="HighlandOnly"/> one (a <see cref="Highland"/> species too) lives on nothing but mountain columns (the
+/// mountain goat).
 /// A <see cref="Beach"/> species lives only on a beach column (<see cref="MobSpawner.IsBeach"/>: sand or gravel in the
 /// shoreline band beside water). A species keeps its hours (<see cref="WildlifeSpecies.HoursOf"/>: the critters' day
 /// or night).
 /// </summary>
 public readonly record struct WildlifeSpawnRule(WildlifeKind Kind, float Weight, Biome[] Biomes,
-    bool NearWater = false, Biome[]? AnywhereBiomes = null, bool Highland = false, bool Beach = false)
+    bool NearWater = false, Biome[]? AnywhereBiomes = null, bool Highland = false, bool Beach = false,
+    bool HighlandOnly = false)
 {
     /// <summary>Whether the species spawns on a column of <paramref name="biome"/> that has surface water
     /// nearby or not (<paramref name="nearWater"/>), is a mountain column or not (<paramref name="highland"/>) and a
@@ -25,6 +28,7 @@ public readonly record struct WildlifeSpawnRule(WildlifeKind Kind, float Weight,
     public bool LivesIn(Biome biome, bool nearWater, bool highland = false, float night = 0f, bool beach = false) =>
         Array.IndexOf(Biomes, biome) >= 0
         && (!highland || Highland)
+        && (highland || !HighlandOnly)
         && (beach || !Beach)
         && CritterHoursRule.Admits(WildlifeSpecies.HoursOf(Kind), night)
         && (nearWater || !NearWater || (AnywhereBiomes != null && Array.IndexOf(AnywhereBiomes, biome) >= 0));
@@ -56,6 +60,11 @@ public static class WildlifeSpawnRules
     [
         new(WildlifeKind.Deer, WildlifeConfig.DeerSpawnWeight,
             [Biome.Forest, Biome.Taiga, Biome.Steppe], Highland: true),
+        new(WildlifeKind.MountainGoat, WildlifeConfig.GoatSpawnWeight,
+            [Biome.Forest, Biome.Desert, Biome.Taiga, Biome.Frozen, Biome.Steppe, Biome.Savanna, Biome.Jungle],
+            Highland: true, HighlandOnly: true),
+        new(WildlifeKind.SnowHare, WildlifeConfig.HareSpawnWeight, [Biome.Taiga, Biome.Frozen], Highland: true),
+        new(WildlifeKind.Penguin, WildlifeConfig.PenguinSpawnWeight, [Biome.Frozen], NearWater: true),
         new(WildlifeKind.Boar, WildlifeConfig.BoarSpawnWeight,
             [Biome.Forest, Biome.Taiga, Biome.Savanna]),
         new(WildlifeKind.DireBoar, WildlifeConfig.DireBoarSpawnWeight, [Biome.Forest, Biome.Taiga]),

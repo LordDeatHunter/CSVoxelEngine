@@ -1,0 +1,18 @@
+{
+  // One cut of meat, now and then a small hide.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/raw_hare", "weight": 1, "count": 1 }
+      ]
+    },
+    {
+      "rolls": 1,
+      "chance": 0.3,
+      "entries": [
+        { "item": "item/hide", "weight": 1, "count": 1 }
+      ]
+    }
+  ]
+}

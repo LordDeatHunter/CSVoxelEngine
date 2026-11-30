@@ -129,6 +129,19 @@ public static class WildlifeConfig
     public const float DeerGrazeMinSeconds = 7f;
     public const float DeerGrazeMaxSeconds = 18f;
 
+    // The deer and its kin share its habits (Deer: watch from the alert range, bolt inside the flee range, graze
+    // between), each at its own size and pace. A tuning is: height, half width, walk, run, jump, shove, alert range,
+    // flee range. The mountain goat keeps to the mountain columns of every land (it jumps like a climber), the snow
+    // hare to the taiga and the tundra, the penguin to the tundra's shores (its run is a belly slide).
+    public static readonly GrazerTuning DeerTuning = new(DeerHeight, DeerHalfExtent, DeerWalkSpeed, DeerRunSpeed,
+        DeerJumpSpeed, DeerShoveSpeed, DeerAlertRangeBlocks, DeerFleeRangeBlocks);
+    public static readonly GrazerTuning GoatTuning = new(1.2f, 0.35f, 2.2f, 11f, 12f, 3f, 12f, 6f);
+    public static readonly GrazerTuning HareTuning = new(0.45f, 0.2f, 2f, 12f, 8f, 1.5f, 9f, 5f);
+    public static readonly GrazerTuning PenguinTuning = new(0.8f, 0.25f, 1.2f, 5f, 5f, 2f, 6f, 3f);
+    public const float GoatSpawnWeight = 4f;
+    public const float HareSpawnWeight = 3f;
+    public const float PenguinSpawnWeight = 4f;
+
     // --- Scorchback (Scorchback) ---
     // The Charred province's plated beast minds its own business (basking every ScorchbackBaskMin..MaxSeconds)
     // until it is hurt. Then it curls into a ball for ScorchbackAngerSeconds past its last sight of its attacker:

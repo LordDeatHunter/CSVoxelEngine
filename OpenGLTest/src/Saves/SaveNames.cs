@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using VoxelEngine.Content;
 using VoxelEngine.Items;
 
@@ -31,6 +32,13 @@ public static class SaveNames
     /// <summary>Prefix of a pure item name: <c>item/&lt;Item.SourceName&gt;</c>.</summary>
     public const string ItemPrefix = "item/";
 
+    // Items that were renamed, by the name older saves still hold: a stack saved under one resolves to the item's
+    // name of today instead of being dropped
+    private static readonly Dictionary<string, string> RenamedItems = new(StringComparer.Ordinal)
+    {
+        ["crow_feather"] = "feather",
+    };
+
     /// <summary>
     /// The save name of a block or item id, or null for air and for an id nothing is registered
     /// under. A synthetic item with no JSON behind it has no stable name either and also yields
@@ -56,9 +64,10 @@ public static class SaveNames
         if (string.IsNullOrEmpty(name)) return false;
         if (name.StartsWith(BlockPrefix, StringComparison.Ordinal))
             return ContentRegistry.TryResolveBlock(name[BlockPrefix.Length..], out id);
-        if (name.StartsWith(ItemPrefix, StringComparison.Ordinal))
-            return ContentRegistry.TryResolveItem(name[ItemPrefix.Length..], out id);
-        return false;
+        if (!name.StartsWith(ItemPrefix, StringComparison.Ordinal)) return false;
+        var item = name[ItemPrefix.Length..];
+        return ContentRegistry.TryResolveItem(item, out id)
+               || (RenamedItems.TryGetValue(item, out var renamed) && ContentRegistry.TryResolveItem(renamed, out id));
     }
 
     /// <summary>The file name of a molten material, or null for 0 ("no material") and

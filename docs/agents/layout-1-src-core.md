@@ -650,7 +650,7 @@ OpenGLTest/
         SquashPose.cs          # a pose with one bone squashed over it, its children kept their size (a sky jellyfish's bell)
         ChainFollow.cs         # GL-free: the follow-the-leader step of a body chain with its bend limit (sandworm)
       SkyMobs/                 # the sky islands' mobs (see "Sky mobs"): the shared base, the two kinds, the zone difficulty
-      Wildlife/                # the animals of the wild (see "Wildlife"): WildlifeSpecies and WildlifeSpeciesInfo (the one table, a row per species), Animal (heeding, idle habits, gaits, sleep),
+      Wildlife/                # the animals of the wild (see "Wildlife"): WildlifeSpecies and WildlifeSpeciesInfo (the one table, a row per species), Animal (heeding, idle habits, gaits, sleep), Deer and GrazerTuning (the deer and its kin: mountain goat, snow hare, penguin),
                                #   AnimalSleep (one animal's bedtime, drowsiness and startled wake-ups, GL-free), the
                                #   WildlifeSpecies table, Deer (watches, bolts, grazes), Boar (neutral until
                                #   hurt, then charges and gores; the dire boar is the same class oversized), Crab (beach

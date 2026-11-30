@@ -1,4 +1,0 @@
-{
-  // Light and quick: a bolt flies faster and farther.
-  "name": "Crow Feather", "item": "crow_feather", "count": 2, "speedFactor": 1.4, "rangeFactor": 1.25
-}

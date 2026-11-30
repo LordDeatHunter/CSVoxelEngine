@@ -630,6 +630,16 @@ take a new species from it instead of naming it; adding one means a class (or a 
   `visual-examples/wildlife.json` (`VOXEL_TIME=147`) films a herd calm, then reacting to a player on foot, and
   `visual-examples/wildlife-flyers.json` the crows aloft and resting and a dragonfly coming in.
 
+**The deer's kin** (`Deer` runs four species, each with a `GrazerTuning` in `WildlifeConfig`: size, walk, run, jump,
+shove, alert and flee ranges; Blockbench models on the deer's clip contract `idle`/`walk`/`run`/`graze`/`alert`,
+with `sleep`). All keep the deer's habits: watch from the alert range, bolt inside the flee range, graze between.
+The **mountain goat** (hp 16, `raw_goat` and a hide) lives on mountain columns only, in every land (a
+`HighlandOnly` spawn rule) and jumps like a climber; the **snow hare** (hp 8, `raw_hare`, drawn at scale 0.6) in the
+taiga and the tundra; the **penguin** (hp 10, feathers, scale 0.85) on the tundra's shores (`NearWater`), its `run`
+clip a belly slide. `raw_hare` and `raw_goat` cook on a campfire like venison. The **feather** is one shared item
+(`feather`, the former `crow_feather`: `SaveNames` resolves the old name in older saves). `WildlifeTests`,
+`WildlifeDropTests`; `visual-examples/deer-kin.json`.
+
 ### Critters
 
 The small life of the wild (`FlyingCritter`, `Critter`; `Firefly`, `Butterfly`, `Beetle`, `Frog`, `Moth`; tuning `WildlifeConfig`

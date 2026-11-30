@@ -464,8 +464,10 @@ public static class NetFraming
     /// 121: the shell critters (<see cref="NetEntityKind.Snail"/>, <c>CrystalSnail</c>, <c>HermitCrab</c>,
     /// <c>SkullCrab</c>), their posture byte saying whether one is withdrawn; unknown kinds to an older client.
     /// 122: the skittish critters (<see cref="NetEntityKind.Mouse"/>, <c>Lizard</c>, <c>Grasshopper</c>,
-    /// <c>Jerboa</c>) and the <c>DartFrog</c>, unknown kinds to an older client.</summary>
-    public const int ProtocolVersion = 122;
+    /// <c>Jerboa</c>) and the <c>DartFrog</c>, unknown kinds to an older client.
+    /// 123: the deer's kin (<see cref="NetEntityKind.MountainGoat"/>, <c>SnowHare</c>, <c>Penguin</c>), unknown kinds
+    /// to an older client.</summary>
+    public const int ProtocolVersion = 123;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

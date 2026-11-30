@@ -1,0 +1,7 @@
+{
+  // Raw Hare roasted on a lit campfire.
+  "input": "item/raw_hare",
+  "result": "item/cooked_hare",
+  "count": 1,
+  "cookSeconds": 10
+}

@@ -49,6 +49,9 @@ public enum WildlifeKind : byte
     Grasshopper = 38,
     Jerboa = 39,
     DartFrog = 40,
+    MountainGoat = 41,
+    SnowHare = 42,
+    Penguin = 43,
 }
 
 /// <summary>
@@ -123,7 +126,14 @@ public static class WildlifeSpecies
         Skittish(SkittishCritter.GrasshopperName, WildlifeKind.Grasshopper, CritterHours.Day),
         Skittish(SkittishCritter.JerboaName, WildlifeKind.Jerboa, CritterHours.Night),
         FrogKin(Frog.DartName, WildlifeKind.DartFrog),
+        Grazer(Deer.GoatName, WildlifeKind.MountainGoat),
+        Grazer(Deer.HareName, WildlifeKind.SnowHare),
+        Grazer(Deer.PenguinName, WildlifeKind.Penguin),
     ];
+
+    private static WildlifeSpeciesInfo Grazer(string name, WildlifeKind kind) =>
+        new(name, (t, p, s) => new Deer(t, p, kind, s), Deer.ValidateContent,
+            Deer.TuningOf(kind).Height, Deer.TuningOf(kind).HalfExtent);
 
     private static WildlifeSpeciesInfo FrogKin(string name, WildlifeKind kind) =>
         new(name, (t, p, s) => new Frog(t, p, kind, s), Frog.ValidateContent,

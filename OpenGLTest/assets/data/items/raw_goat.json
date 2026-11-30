@@ -1,0 +1,6 @@
+{
+  // A mountain goat's meat (loot/mountain_goat.json). Inedible raw: a lit campfire cooks it (recipes/cook/raw_goat.json).
+  // The sprite is placeholder art (tools/generate-game-meat-sprites.py).
+  "name": "Raw Goat Meat",
+  "texture": "assets/textures/items/raw_goat.png"
+}

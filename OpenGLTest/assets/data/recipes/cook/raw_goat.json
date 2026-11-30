@@ -1,0 +1,7 @@
+{
+  // Raw Goat Meat roasted on a lit campfire.
+  "input": "item/raw_goat",
+  "result": "item/cooked_goat",
+  "count": 1,
+  "cookSeconds": 10
+}

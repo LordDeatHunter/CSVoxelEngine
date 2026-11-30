@@ -112,7 +112,7 @@ body wears.
   `tools/generate-crawler-item-sprites.py`: replace them by editing that generator (or remove it in the same change), or a
   re-run puts the placeholder back.
 - [ ] **Wildlife drops** — `raw_venison.png`, `cooked_venison.png`, `raw_boar_meat.png`, `cooked_boar_meat.png`,
-  `hide.png`, `crow_feather.png`, `boar_tusk.png`, `dire_tusk.png`, `dragonfly_wing.png` (32x32, drawn at half
+  `hide.png`, `feather.png`, `boar_tusk.png`, `dire_tusk.png`, `dragonfly_wing.png` (32x32, drawn at half
   resolution, small palettes; the wing's film is half transparent). Made by
   `tools/generate-wildlife-item-sprites.py`: replace them by editing that generator (or remove it in the same
   change), or a re-run puts the placeholders back.
@@ -440,6 +440,13 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   six humanoid group names (wings and front legs are `ArmL`/`ArmR`), everything nested under `Torso`, the clips `idle`,
   `fly` (firefly, butterfly) or `walk` (beetle, frog), `hurt`, `death` and `spawn`, and the firefly's mask matching its
   skin's layout. Delete the generator once the art is hand-made.
+- [ ] **The deer's kin** — `mountain_goat.bbmodel` (white, horned, bearded), `snow_hare.bbmodel` and `penguin.bbmodel`,
+  embedded 64x64 skins of 5-6 colors, built in Blockbench through its MCP plugin from a throwaway session script.
+  Keep the six humanoid group names and `Tail` under `Torso` and the clips `idle`, `walk`, `run` (the penguin's is its
+  belly slide), `graze` (the penguin preens), `alert`, `sleep`, `hurt`, `death` and `spawn`. Item sprites
+  `raw_hare.png`, `cooked_hare.png`, `raw_goat.png`, `cooked_goat.png`: the venison sprites palette-swapped by
+  `tools/generate-game-meat-sprites.py` (delete it once they are drawn). `feather.png` is still the crow's dark
+  feather, now shared by every bird.
 - [ ] **Skittish critters and the dart frog** — `mouse.bbmodel`, `lizard.bbmodel`, `jerboa.bbmodel` (each with an
   extra `Tail` group), `grasshopper.bbmodel` (`LegL`/`LegR` the big hind legs) and `dart_frog.bbmodel` (blue with
   black spots and yellow eyes), embedded 64x64 skins of 5-7 colors. Built in Blockbench through its MCP plugin from

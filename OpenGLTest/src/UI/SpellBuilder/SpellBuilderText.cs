@@ -127,7 +127,7 @@ public static class SpellBuilderText
         text.Append(", ").Append(name).Append(" x").Append(factor.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture));
     }
 
-    /// <summary>What a bind will spend, or what it is short of: "<paramref name="lead"/> 2 Crow Feather, 1 Slimeball".</summary>
+    /// <summary>What a bind will spend, or what it is short of: "<paramref name="lead"/> 2 Feather, 1 Slimeball".</summary>
     public static string Items(string lead, Dictionary<ushort, int> owed)
     {
         var text = new StringBuilder(lead);
