@@ -1,6 +1,8 @@
 using System.Numerics;
 using Silk.NET.Input;
+using System.Linq;
 using VoxelEngine.Content.Shapes;
+using VoxelEngine.Content.Stations;
 using VoxelEngine.Interaction;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
@@ -84,6 +86,9 @@ internal sealed class SideConfigInput(InputManager inputManager, RenderManager r
             var (dx, dy, dz) = SideRoles.Faces[face];
             var against = chunks.GetBlockGlobal(cell.X + dx, cell.Y + dy, cell.Z + dz);
             View.Neighbors[face] = against != 0 && !BlockType.IsFluid(against) ? BlockType.ById[against]?.DisplayName : null;
+            var ports = View.IsPipe ? StationPorts.PortsAt(chunks, (cell.X + dx, cell.Y + dy, cell.Z + dz), out _) : [];
+            View.PortNames[face] = ports.Count > 0 ? ports.Select(StationPortCatalog.NameOf).ToArray() : null;
+            View.Ports[face] = roles.PortOf(cell, face);
         }
         View.Hover = inputManager.Mouse is { } mouse ? renderManager.Ui.ToCanvas(mouse.Position) : null;
     }
@@ -110,17 +115,26 @@ internal sealed class SideConfigInput(InputManager inputManager, RenderManager r
             }
             return;
         }
+        var portable = View.PortNames.Select(p => p != null).ToArray();
         switch (SideConfigLayout.HitAt(point, renderManager.Ui.ScreenSize, View.IsPipe, View.Recipes.Count > 0,
-                    out var face, out var role))
+                    out var face, out var role, portable))
         {
+            case SideConfigHitKind.Port:
+            {
+                // AUTO, then each port in turn, then AUTO again
+                var next = View.Ports[face] + 1;
+                Set(w, face, View.Roles[face], View.Connected[face],
+                    next < View.PortNames[face]!.Length ? next : SideRoles.AutoPort);
+                break;
+            }
             case SideConfigHitKind.Recipes:
                 View.RecipeMode = true;
                 break;
             case SideConfigHitKind.Role:
-                Set(w, face, role, View.Connected[face]);
+                Set(w, face, role, View.Connected[face], View.Ports[face]);
                 break;
             case SideConfigHitKind.Connection:
-                Set(w, face, View.Roles[face], !View.Connected[face]);
+                Set(w, face, View.Roles[face], !View.Connected[face], View.Ports[face]);
                 break;
             case SideConfigHitKind.Close:
                 Close();
@@ -128,14 +142,15 @@ internal sealed class SideConfigInput(InputManager inputManager, RenderManager r
         }
     }
 
-    /// <summary>Sets side <paramref name="face"/> as a click would: the scenario seam.</summary>
-    internal void Set(World w, int face, SideRole role, bool connected)
+    /// <summary>Sets side <paramref name="face"/> as a click would, on station port <paramref name="port"/> (-1 auto): the
+    /// scenario seam.</summary>
+    internal void Set(World w, int face, SideRole role, bool connected, int port)
     {
         var cell = View.Cell;
-        if (!w.Interactions.SideConfig.Apply(cell, face, role, connected)) return;
+        if (!w.Interactions.SideConfig.Apply(cell, face, role, connected, port)) return;
         if (session.Client != null)
             w.RaiseIntent(WorldIntent.SideConfig(w.Camera.Position, w.Camera.LastAimDirection,
-                new Vector3(cell.X, cell.Y, cell.Z), face, role, connected));
+                new Vector3(cell.X, cell.Y, cell.Z), face, role, connected, port));
         Update(w);
     }
 

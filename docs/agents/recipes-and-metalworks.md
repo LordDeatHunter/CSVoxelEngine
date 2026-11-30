@@ -565,7 +565,8 @@ side against an item pipe hands the output to the pipe (`PipeManager.Deliver`). 
 **Item pipes and the wrench** (`Simulation/Logistics/PipeManager`, `World.Pipes`, tuning `PipeConfig`, plans/TODO.md P-20).
 A block with `renderer: "pipe"` and a `pipe` object (`{"kind": "item" | "fluid"}`, `PipeKind`, `BlockFieldRules.ParsePipe`,
 `BlockType.PipeKindById`) is a pipe: `PipeShape` (GL-free) gives it a 6 px core and an arm toward every pipe of its kind and
-every container it reaches into (an item pipe: a chest, a crusher, a sawmill), on the sides its state byte leaves on (bit
+every container it reaches into (an item pipe: a chest, a crusher, a sawmill or a station with ports, below), on the sides
+its state byte leaves on (bit
 `d` switches the connection toward `CubeFaces` direction `d` off, so two pipes join unless either cut the side between
 them); `PipeEmitter` meshes exactly those boxes and `BlockShape` hands them to the raycast and collision. Its model only
 gives the tile and the icon (`block/pipe_inventory`). Every `TransferSeconds` the authoritative side finds the item pipes
@@ -573,11 +574,25 @@ gives the tile and the icon (`block/pipe_inventory`). Every `TransferSeconds` th
 side's role (`PipeManager.Ports`, default `SideRoles.PipeDefault`: deliver): a pulling end takes up to `ItemsPerTransfer`
 of the first stack in its chest that another end takes, and hands them to the delivering ends in turn (a chest by
 `ChestTransfer.Place`, a crusher or sawmill by `MachineManager.TryInsert`); a machine's output rides in through `Deliver`.
-Items move at once, nothing travels inside a pipe. The `wrench` (`use.action: "configure_sides"`, `ItemUseAction.
+Items move at once, nothing travels inside a pipe. **Stations** are containers too: every station with an inventory has
+**ports** by what its block is (`StationPortCatalog`, GL-free, `StationPort`; a multiblock part has its anchor's): a kiln
+(the stone furnace, the mud brick kiln, the alloy furnace) its Fuel and Melt and, by its profile, Bake/Baked and
+Carburizer/Steel, a bloomery Ore, Fuel and Bloom, a campfire Food and Cooked, a quern Grind, a tanning vat Hides, Tannin
+and Leather, a work station Stack (what its hits make waits for the hand its recipe names), a cast mold or basin Cast.
+`Simulation/Logistics/StationPorts` (built by `World` over the station managers) works them by each station's own one-unit
+rules, after tracking a station nobody touched yet (`BlockInteractions.TrackStationAt`). Each pipe side also names a
+**port** (`SideRoles.PortOf`, `AutoPort` by default): a delivering end puts an item into that in-port, or on auto into
+the first in-port that takes it (so fuel finds a kiln's hearth and ore a bloomery's charge); a pulling end takes
+everything waiting at that out-port, or on auto at each out-port in turn, hands it on, and what no end takes falls out
+on top of the station, like a machine's output. The port rides with the side's role on the station snapshot and in the
+save (`SideRoles.WriteNet`, a byte after each role; `StationSaveData.SideRoleData.Ports`; protocol 132)
+(`StationPortTests`, the port case in `GameServerTests`; `visual-examples/station-pipes.json`). The `wrench` (`use.action: "configure_sides"`, `ItemUseAction.
 ConfigureSides`) right-clicked on a pipe, a crusher or a sawmill opens its side configuration (`SideConfigInteraction.
 TryOpen` claims the click first in the right-click chain, `RightClickOutcome.SideConfig`, `App/SideConfigInput`,
 `UI/SideConfig/`, `SideConfigRenderer`): one row per side, after EnderIO's conduit screen, with what stands against it, a
-pipe's LINKED/CUT toggle and EnderIO's PULL/PUSH/BOTH/NONE roles in its colors. On a machine its RECIPE button swaps the
+pipe's LINKED/CUT toggle and EnderIO's PULL/PUSH/BOTH/NONE roles in its colors; a pipe side facing a station names the
+port it works before the station ("Fuel: Stone Furnace"), and a click on that name cell cycles auto and each port in
+turn (the `SideConfig` intent carries the port, plus one, in `Recipe`). On a machine its RECIPE button swaps the
 rows for a grid of its recipes' results, AUTO first (`SideConfigLayout.RecipeCell`, the hovered one named in the hint);
 a click picks one (`SideConfigInteraction.ApplyPick`: singleplayer here, a connected client predicting it and sending a
 `NetIntentKind.PickRecipe` intent with the index in `Slot`, -1 auto, which the server judges like a side change). The

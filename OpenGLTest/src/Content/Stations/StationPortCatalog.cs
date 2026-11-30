@@ -1,0 +1,62 @@
+using System.Collections.Generic;
+using VoxelEngine.Content.Blocks;
+
+namespace VoxelEngine.Content.Stations;
+
+/// <summary>
+/// Which <see cref="StationPort"/>s each station block has, by what its block says it is (plans/TODO.md P-20), GL-free:
+/// a kiln its fuel and melt (and its bake chamber and carburizer when its profile has them), a bloomery its ore, fuel and
+/// blooms, a campfire its grill, a quern its crushable, a tanning vat its hides, tannin and leather, a cast mold or basin
+/// its cast, a work station its stack. A multiblock's part has its anchor's ports. Everything else has
+/// none. Every station with a port takes an item pipe's arm (<c>PipeShape.IsPort</c>).
+/// </summary>
+public static class StationPortCatalog
+{
+    private static readonly StationPort[] None = [];
+    private static StationPort[]?[]? _byId;
+
+    /// <summary>The ports of block <paramref name="id"/>, in the order the wrench lists them (empty for no station).</summary>
+    public static IReadOnlyList<StationPort> PortsOf(ushort id)
+    {
+        // Built lazily per id (the mesher's workers read it too: a race only builds the same list twice), and afresh when
+        // the content load resized the block table
+        var byId = _byId;
+        if (byId == null || byId.Length != BlockType.ById.Length)
+            _byId = byId = new StationPort[]?[BlockType.ById.Length];
+        if (id >= byId.Length) return None;
+        return byId[id] ??= Build(id);
+    }
+
+    /// <summary>Whether things come out of <paramref name="port"/> (else they go in).</summary>
+    public static bool IsOutput(StationPort port) =>
+        port is StationPort.Baked or StationPort.Steel or StationPort.Bloom or StationPort.Cooked or StationPort.Tanned
+            or StationPort.Cast;
+
+    /// <summary>The port's name as the wrench shows it.</summary>
+    public static string NameOf(StationPort port) => port switch
+    {
+        StationPort.Carburize => "Carburizer",
+        StationPort.Tanned => "Leather",
+        _ => port.ToString(),
+    };
+
+    private static StationPort[] Build(ushort id)
+    {
+        if (BlockType.ById[id] is not { } type) return None;
+        if (type.MultiblockAnchorId != 0 && BlockType.ById[type.MultiblockAnchorId] is { } anchor) type = anchor;
+        if (type.Kiln is { } kiln)
+        {
+            var ports = new List<StationPort> { StationPort.Fuel, StationPort.Melt };
+            if (kiln.BakeCap > 0) ports.AddRange([StationPort.Bake, StationPort.Baked]);
+            if (kiln.Carburize != null) ports.AddRange([StationPort.Carburize, StationPort.Steel]);
+            return [.. ports];
+        }
+        if (type.Bloomery != null) return [StationPort.Ore, StationPort.Fuel, StationPort.Bloom];
+        if (type.Renderer == BlockRenderer.BranchPile) return [StationPort.Food, StationPort.Cooked];
+        if (type.Renderer == BlockRenderer.Quern) return [StationPort.Grind];
+        if (type.Tanning != null) return [StationPort.Hides, StationPort.Tannin, StationPort.Tanned];
+        if (type.WorkStation != null) return [StationPort.Stack];
+        if (ContentRegistry.IsCastMold(type.Id)) return [StationPort.Cast];
+        return None;
+    }
+}

@@ -77,7 +77,7 @@ public interface IScenarioUi
     /// <c>SideRoles.Faces</c> order) the role named <paramref name="role"/> (pull, push, both or none) and the connection
     /// <paramref name="linked"/>, and <c>close</c> closes it.
     /// </summary>
-    void SideConfig(string action, Vector3? cell, int face, string? role, bool linked);
+    void SideConfig(string action, Vector3? cell, int face, string? role, bool linked, string? port);
 
     /// <summary>
     /// Drives the chat input: <c>type</c> opens the chat if it is closed and types <paramref name="text"/>, <c>tab</c>

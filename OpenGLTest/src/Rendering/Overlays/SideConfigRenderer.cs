@@ -73,7 +73,15 @@ internal sealed class SideConfigRenderer(UIRenderer ui)
         var against = view.Neighbors[face];
         ui.DrawTextCenteredY(SideRoles.FaceNames[face].ToUpperInvariant(), name.Left + Inset, name.Center.Y - 10f,
             ui.CountScale, Rgba.White);
-        ui.DrawTextCenteredY(ui.FittedText(against ?? "nothing", ui.CountScale, name.Size.X - Inset), name.Left + Inset,
+        var below = against ?? "nothing";
+        if (view.IsPipe && view.PortNames[face] is { } ports)
+        {
+            var port = view.Ports[face];
+            // The port first: a long station name is what gets cut
+            below = $"{(port >= 0 && port < ports.Length ? ports[port] : "Auto")}: {against}";
+            if (Hovered(view, name)) ui.DrawRect(name.Center, name.Size, ButtonHover);
+        }
+        ui.DrawTextCenteredY(ui.FittedText(below, ui.CountScale, name.Size.X - Inset), name.Left + Inset,
             name.Center.Y + 12f, ui.CountScale, against != null ? TextDim : SlotBorderColor);
 
         if (view.IsPipe)

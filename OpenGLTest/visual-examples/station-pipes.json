@@ -1,0 +1,42 @@
+{
+  // Item pipes into stations (plans/TODO.md P-20): run with VOXEL_SCRIPT=visual-examples/station-pipes.json VOXEL_TIME=147
+  // from OpenGLTest/. Shots land in visual/station-pipes/. On the grass of power.json (ground 13): a water wheel standing
+  // in water drives a sawmill, and an item pipe south of the sawmill leads into a stone furnace. The flier feeds the
+  // sawmill oak logs and waits ("arms": the pipe's arms reach into the sawmill and the furnace; "furnace": the furnace's
+  // look-at label, its hearth holding the sawn fuel the pipe delivered on its auto port). With a wrench it opens the pipe's
+  // side configuration ("ports": the south row names the furnace and its auto port) and points that side at the bake
+  // chamber ("bake": the row reads Bake).
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [146.5, 15.6, 279.5], "yaw": -90, "pitch": -15 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "setblock", "pos": [146, 13, 256], "block": "water" },
+    { "op": "setblock", "pos": [146, 14, 256], "block": "water_wheel", "state": 2 },
+    { "op": "setblock", "pos": [147, 14, 256], "block": "sawmill", "state": 2 },
+    { "op": "setblock", "pos": [147, 14, 257], "block": "item_pipe" },
+    { "op": "setblock", "pos": [147, 14, 258], "block": "stone_furnace", "state": 1 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "give", "block": "block/oak_log", "count": 4 },
+    { "op": "teleport", "pos": [149.3, 14.9, 256.5], "yaw": 180, "pitch": -8 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "place" },
+    { "op": "select", "slot": 8 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "teleport", "pos": [149.6, 16.0, 259.6], "yaw": -125, "pitch": -30 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "arms", "hideHud": true },
+    { "op": "teleport", "pos": [147.5, 14.9, 260.3], "yaw": -90, "pitch": -14 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "furnace" },
+    { "op": "give", "block": "item/wrench", "count": 1 },
+    { "op": "teleport", "pos": [149.3, 14.9, 257.5], "yaw": 180, "pitch": -12 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "sideconfig", "action": "open", "pos": [147, 14, 257] },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "ports" },
+    { "op": "sideconfig", "action": "set", "side": "south", "role": "push", "port": "bake" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "bake" }
+  ]
+}

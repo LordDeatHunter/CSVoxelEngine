@@ -579,7 +579,8 @@ public sealed class VisualScenario
 
     // sideconfig drives the wrench's side configuration like a player's clicks: "action" open (with "pos" [x, y, z], the
     // pipe's or machine's cell: a wrench's right-click there), set (with "side" north, south, west, east, up or down,
-    // "role" pull, push, both or none, and "linked", default true), recipes (a machine's recipe grid, "on" default true),
+    // "role" pull, push, both or none, "linked", default true, and "port", a station port's name or "auto", default the
+    // side's current port), recipes (a machine's recipe grid, "on" default true),
     // pick (with "recipe", a machine recipe's name, or "auto") or close.
     private static VisualStep ReadSideConfig(JsonElement element, int index)
     {
@@ -594,6 +595,7 @@ public sealed class VisualScenario
                 Row = 1 + Array.IndexOf(SideNames, ReadChoice(element, index, "sideconfig", "side", SideNames)),
                 Text = ReadChoice(element, index, "sideconfig", "role", ["pull", "push", "both", "none"]),
                 On = !element.TryGetProperty("linked", out var linked) || linked.GetBoolean(),
+                Select = element.TryGetProperty("port", out var port) ? port.GetString() : null,
             },
             "recipes" => new VisualStep { Op = "sideconfig", Action = action, On = ReadOpen(element) },
             "pick" => new VisualStep

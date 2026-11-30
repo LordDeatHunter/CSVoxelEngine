@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Shapes;
@@ -12,24 +13,29 @@ namespace VoxelEngine.Simulation.Logistics;
 
 /// <summary>
 /// The item pipes (plans/TODO.md P-20): item pipes joined arm to arm form a network (<see cref="PipeNetworks"/>), and each
-/// arm into a container is one of its ends, with that pipe side's role (<see cref="Ports"/>, a pipe's default delivers).
-/// Every <see cref="PipeConfig.TransferSeconds"/> each end on a pulling side takes up to
-/// <see cref="PipeConfig.ItemsPerTransfer"/> of the first stack in its chest that some other end takes, and hands them to
-/// the delivering ends in turn (a chest, or a crusher or sawmill with a recipe for them). A machine pushes what it makes
-/// into a pipe against a pushing side through <see cref="Deliver"/>. Items move at once; nothing travels inside a pipe,
-/// so a client sees only the chests and the machines change. Authoritative side only; main thread only.
+/// arm into a container is one of its ends, with that pipe side's role and port (<see cref="Ports"/>, a pipe's default
+/// delivers, on the auto port). Every <see cref="PipeConfig.TransferSeconds"/> each end on a pulling side takes up to
+/// <see cref="PipeConfig.ItemsPerTransfer"/> of the first stack in its chest that some other end takes, or everything
+/// waiting at its station's out-port (the side's port, or on auto each out-port in turn; what no end takes falls out on
+/// top of the station), and hands them to the delivering ends in turn: a chest, a crusher or sawmill with a recipe for
+/// them, or a station's in-port (the side's, or on auto the first that takes them, <see cref="StationPorts"/>). A machine
+/// pushes what it makes into a pipe against a pushing side through <see cref="Deliver"/>. Items move at once; nothing
+/// travels inside a pipe, so a client sees only the chests, machines and stations change. Authoritative side only; main
+/// thread only. Built without <paramref name="stations"/> (a test's), it reaches no station.
 /// </summary>
-public sealed class PipeManager
+public sealed class PipeManager(StationPorts? stations = null)
 {
+    private readonly List<ushort> _pulled = [];
     private float _clock;
     private int _turn;
 
-    /// <summary>Each pipe's side roles: which arms into a container take items out of it and which deliver into it.</summary>
+    /// <summary>Each pipe's side roles and ports: which arms into a container take items out of it and which deliver into
+    /// it, and through which of a station's ports.</summary>
     public SideRoles Ports { get; } = new(SideRoles.PipeDefault);
 
     /// <summary>One authoritative frame: every <see cref="PipeConfig.TransferSeconds"/>, finds the item pipes of the loaded
     /// chunks, forgets the side roles of pipes that are gone and runs one transfer along each network.</summary>
-    public void Update(float deltaTime, ChunkManager chunks, ChestManager chests, MachineManager machines)
+    public void Update(float deltaTime, ChunkManager chunks, ChestManager chests, MachineManager machines, DropManager drops)
     {
         if (deltaTime <= 0f) return;
         _clock -= deltaTime;
@@ -40,10 +46,11 @@ public sealed class PipeManager
             Ports.Forget(cell);
         _turn++;
         var seen = new HashSet<(int X, int Y, int Z)>();
+        var world = new Containers(chunks, chests, machines, stations);
         foreach (var pipe in pipes)
         {
             if (seen.Contains(pipe)) continue;
-            Transfer(PipeNetworks.EndsOf(pipe, chunks, seen), chunks, chests, machines);
+            Transfer(PipeNetworks.EndsOf(pipe, chunks, seen), world, drops);
         }
     }
 
@@ -62,51 +69,94 @@ public sealed class PipeManager
             || Ports.RoleOf(pipe, face) == SideRole.Disabled)
             return 0;
         var ends = PipeNetworks.EndsOf(pipe, chunks, new HashSet<(int X, int Y, int Z)>());
-        return Hand(ends.Where(e => e.Target != from && Ports.Pushes(e.Pipe, e.Face)).ToList(), id, count, chunks, chests,
-            machines);
+        return Hand(ends.Where(e => e.Target != from && Ports.Pushes(e.Pipe, e.Face)).ToList(), id, count,
+            new Containers(chunks, chests, machines, stations));
     }
 
+    // What a transfer reaches: the chests, machines and stations of the world
+    private readonly record struct Containers(ChunkManager Chunks, ChestManager Chests, MachineManager Machines,
+        StationPorts? Stations);
+
     // Every pulling end of the network gives one stack's worth of something a delivering end takes
-    private void Transfer(List<PipeEnd> ends, ChunkManager chunks, ChestManager chests, MachineManager machines)
+    private void Transfer(List<PipeEnd> ends, Containers world, DropManager drops)
     {
         var givers = ends.Where(e => Ports.Pulls(e.Pipe, e.Face)).ToList();
         if (givers.Count == 0) return;
         var takers = ends.Where(e => Ports.Pushes(e.Pipe, e.Face)).ToList();
         foreach (var giver in givers)
         {
-            if (chests.Open(chunks, giver.Target.X, giver.Target.Y, giver.Target.Z) is not { } source) continue;
             var others = takers.Where(t => t.Target != giver.Target).ToList();
             if (others.Count == 0) continue;
-            for (var slot = 0; slot < source.SlotCount; slot++)
+            if (world.Chests.Open(world.Chunks, giver.Target.X, giver.Target.Y, giver.Target.Z) is { } source)
             {
-                var stack = source[slot];
-                if (stack.IsEmpty || stack.Instance != null) continue;
-                var moved = Hand(others, stack.Id, Math.Min(stack.Count, PipeConfig.ItemsPerTransfer), chunks, chests,
-                    machines);
-                if (moved <= 0) continue;
-                source.Set(slot, stack with { Count = stack.Count - moved });
-                break;
+                GiveFromChest(source, others, world);
+                continue;
             }
+            GiveFromStation(giver, others, world, drops);
+        }
+    }
+
+    private void GiveFromChest(ChestState source, List<PipeEnd> takers, Containers world)
+    {
+        for (var slot = 0; slot < source.SlotCount; slot++)
+        {
+            var stack = source[slot];
+            if (stack.IsEmpty || stack.Instance != null) continue;
+            var moved = Hand(takers, stack.Id, Math.Min(stack.Count, PipeConfig.ItemsPerTransfer), world);
+            if (moved <= 0) continue;
+            source.Set(slot, stack with { Count = stack.Count - moved });
+            return;
+        }
+    }
+
+    // Everything waiting at the station's out-port (the side's, or on auto each in turn) goes to the takers; what none
+    // takes falls out on top of the station
+    private void GiveFromStation(PipeEnd giver, List<PipeEnd> takers, Containers world, DropManager drops)
+    {
+        if (world.Stations == null) return;
+        var ports = StationPorts.PortsAt(world.Chunks, giver.Target, out var anchor);
+        var chosen = Ports.PortOf(giver.Pipe, giver.Face);
+        for (var i = 0; i < ports.Count; i++)
+        {
+            if ((chosen != SideRoles.AutoPort && chosen != i) || !StationPortCatalog.IsOutput(ports[i])) continue;
+            _pulled.Clear();
+            if (!world.Stations.Extract(anchor, ports[i], _pulled)) continue;
+            var top = new Vector3(giver.Target.X, giver.Target.Y + 1, giver.Target.Z);
+            foreach (var group in _pulled.GroupBy(id => id))
+            {
+                var left = group.Count() - Hand(takers, group.Key, group.Count(), world);
+                for (var n = 0; n < left; n++) drops.Spawn(group.Key, top);
+            }
+            return;
         }
     }
 
     // Hands up to count of id to the takers, starting at a different one each transfer so they share
-    private int Hand(List<PipeEnd> takers, ushort id, int count, ChunkManager chunks, ChestManager chests,
-        MachineManager machines)
+    private int Hand(List<PipeEnd> takers, ushort id, int count, Containers world)
     {
         var left = count;
         for (var i = 0; i < takers.Count && left > 0; i++)
-            left -= Take(takers[(i + _turn) % takers.Count].Target, id, left, chunks, chests, machines);
+            left -= Take(takers[(i + _turn) % takers.Count], id, left, world);
         return count - left;
     }
 
-    // What the container at the cell takes of count units of id: a chest what fits, a crusher or a sawmill what it has a
-    // recipe for and room
-    private static int Take((int X, int Y, int Z) cell, ushort id, int count, ChunkManager chunks, ChestManager chests,
-        MachineManager machines)
+    // What the container at the end's target takes of count units of id: a chest what fits, a crusher or a sawmill what
+    // it has a recipe for and room, a station what its in-port (the side's, or the first that takes it) takes
+    private int Take(PipeEnd end, ushort id, int count, Containers world)
     {
-        if (chests.Open(chunks, cell.X, cell.Y, cell.Z) is { } chest) return ChestTransfer.Place(chest, id, count);
-        var kind = MachineManager.KindAt(chunks, cell);
-        return kind is MachineKind.Crush or MachineKind.Saw ? machines.TryInsert(cell, kind, id, count) : 0;
+        var cell = end.Target;
+        if (world.Chests.Open(world.Chunks, cell.X, cell.Y, cell.Z) is { } chest) return ChestTransfer.Place(chest, id, count);
+        var kind = MachineManager.KindAt(world.Chunks, cell);
+        if (kind is MachineKind.Crush or MachineKind.Saw) return world.Machines.TryInsert(cell, kind, id, count);
+        if (world.Stations == null) return 0;
+        var ports = StationPorts.PortsAt(world.Chunks, cell, out var anchor);
+        var chosen = Ports.PortOf(end.Pipe, end.Face);
+        for (var i = 0; i < ports.Count; i++)
+        {
+            if ((chosen != SideRoles.AutoPort && chosen != i) || StationPortCatalog.IsOutput(ports[i])) continue;
+            var taken = world.Stations.Insert(anchor, ports[i], id, count);
+            if (taken > 0) return taken;
+        }
+        return 0;
     }
 }

@@ -20,7 +20,7 @@ public static class SideConfigLayout
     public const float HintHeight = 28f;
     public const float RowHeight = 54f;
     public const float Gap = 8f;
-    public const float NameWidth = 250f;
+    public const float NameWidth = 330f;
     public const float ToggleWidth = 120f;
     public const float ButtonWidth = 200f;
     public const float ButtonHeight = 44f;
@@ -127,11 +127,12 @@ public static class SideConfigLayout
     }
 
     /// <summary>What <paramref name="point"/> lands on; <paramref name="face"/> and <paramref name="role"/> name the side
-    /// and role of a <see cref="SideConfigHitKind.Connection"/> or <see cref="SideConfigHitKind.Role"/> hit. A machine's
-    /// rows have no connection toggle (<paramref name="pipe"/> false), and only a machine with recipes
-    /// (<paramref name="recipes"/>) has the RECIPE button.</summary>
+    /// and role of a <see cref="SideConfigHitKind.Connection"/>, <see cref="SideConfigHitKind.Role"/> or
+    /// <see cref="SideConfigHitKind.Port"/> hit. A machine's rows have no connection toggle (<paramref name="pipe"/>
+    /// false), only a pipe side facing a station (<paramref name="ports"/>, per side) cycles a port on its name cell, and
+    /// only a machine with recipes (<paramref name="recipes"/>) has the RECIPE button.</summary>
     public static SideConfigHitKind HitAt(Vector2 point, Vector2 canvas, bool pipe, bool recipes, out int face,
-        out SideRole role)
+        out SideRole role, bool[]? ports = null)
     {
         face = -1;
         role = SideRole.Disabled;
@@ -143,6 +144,7 @@ public static class SideConfigLayout
             if (!Row(side, canvas).Contains(point)) continue;
             face = side;
             if (pipe && Toggle(side, canvas).Contains(point)) return SideConfigHitKind.Connection;
+            if (pipe && ports?[side] == true && Name(side, canvas).Contains(point)) return SideConfigHitKind.Port;
             for (var i = 0; i < RoleOrder.Length; i++)
             {
                 if (!RoleButton(side, i, canvas).Contains(point)) continue;

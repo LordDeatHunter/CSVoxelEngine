@@ -606,6 +606,9 @@ public class World
                 _sandworms = new SandwormManager(wormType, _mobCaps);
             // The per-job components: each only stores its references here and reads this world lazily
             Strikes = new MobStrikes(this, _debris, Sounds, serverMode);
+            // A pipe tracks a station nobody touched yet as its first right-click would (Interactions is built below)
+            Pipes = new PipeManager(new StationPorts(_kilns, _smithing, _campfires, _querns, _casting,
+                cell => Interactions?.TrackStationAt(cell)));
             // Each side sounds the lids it sees swing (they follow the viewers everywhere), so a server never sends them
             if (!serverMode) ChestLids.LidStarted += (c, open) => Sounds.PlayAt(open ? SfxLibrary.ChestOpenGroup
                 : SfxLibrary.ChestCloseGroup, new Vector3(c.X + 0.5f, c.Y + 0.5f, c.Z + 0.5f));
@@ -1226,7 +1229,7 @@ public class World
     public MachineManager Machines { get; } = new();
 
     /// <summary>The item pipes (plans/TODO.md P-20) that carry items between chests and machines.</summary>
-    public PipeManager Pipes { get; } = new();
+    public PipeManager Pipes { get; }
 
     /// <summary>The fluid pipes (plans/TODO.md P-20) that carry fluid sources to outlets and vats.</summary>
     public FluidPipeManager FluidPipes { get; } = new();
@@ -1439,7 +1442,7 @@ public class World
         Power.Update((float)deltaTime, _chunkManager, authoritative: true);
         _querns.Update((float)deltaTime, _chunkManager, _dropManager, Power);
         Machines.Update((float)deltaTime, _chunkManager, Power, _dropManager, _chests, Pipes, PumpBellowsAt);
-        Pipes.Update((float)deltaTime, _chunkManager, _chests, Machines);
+        Pipes.Update((float)deltaTime, _chunkManager, _chests, Machines, _dropManager);
         FluidPipes.Update((float)deltaTime, _chunkManager, _smithing.Vats, ((IItemUseWorld)ItemUse).ScoopFluidCell,
             ((IItemUseWorld)ItemUse).PourFluidCell);
         Stumps.Update((float)deltaTime, _chunkManager, _dropManager);

@@ -1,0 +1,57 @@
+namespace VoxelEngine.Content.Stations;
+
+/// <summary>
+/// One slot of a station a pipe can work (plans/TODO.md P-20): what goes in through it (fuel, a melt charge, an ore, a
+/// food, a hide) or comes out of it (a baked brick, a steel bloom, a bloom, a cooked food, a cast, a forged part).
+/// <see cref="StationPortCatalog"/> lists each station's; <c>Simulation.Logistics.StationPorts</c> works them.
+/// </summary>
+public enum StationPort : byte
+{
+    /// <summary>A kiln's or a bloomery's hearth (in).</summary>
+    Fuel,
+
+    /// <summary>A kiln's vessel: a charge of something that melts (in).</summary>
+    Melt,
+
+    /// <summary>A kiln's bake chamber (in).</summary>
+    Bake,
+
+    /// <summary>What a kiln's bake chamber finished (out).</summary>
+    Baked,
+
+    /// <summary>A smeltery's carburizer: an iron bloom or its fuel (in).</summary>
+    Carburize,
+
+    /// <summary>The steel blooms a smeltery's carburizer finished (out).</summary>
+    Steel,
+
+    /// <summary>A bloomery's ore (in).</summary>
+    Ore,
+
+    /// <summary>The blooms a bloomery finished (out).</summary>
+    Bloom,
+
+    /// <summary>A campfire's grill (in).</summary>
+    Food,
+
+    /// <summary>What a campfire cooked (out).</summary>
+    Cooked,
+
+    /// <summary>A quern's crushable (in; the quern throws its result out on top of itself).</summary>
+    Grind,
+
+    /// <summary>A tanning vat's batch (in).</summary>
+    Hides,
+
+    /// <summary>A tanning vat's tannin (in).</summary>
+    Tannin,
+
+    /// <summary>What a tanning vat tanned (out).</summary>
+    Tanned,
+
+    /// <summary>A finished cast in a mold or basin (out).</summary>
+    Cast,
+
+    /// <summary>A work station's stack (in; what its hits make waits for the hand that collects it).</summary>
+    Stack,
+}

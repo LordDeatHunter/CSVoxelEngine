@@ -156,8 +156,8 @@ public enum NetAttackKind : byte
 /// <item><see cref="NetIntentKind.UseCharge"/>: the hand (<see cref="Slot"/>, 1 the offhand).</item>
 /// <item><see cref="NetIntentKind.Shoot"/>: the draw's charge, 0..1, and the hand (<see cref="Slot"/>).</item>
 /// <item><see cref="NetIntentKind.Reap"/>: the cell the scythe's harvest is centered on.</item>
-/// <item><see cref="NetIntentKind.SideConfig"/>: the pipe's or machine's cell, the side (<see cref="Slot"/>) and the role
-/// and connection (<see cref="Material"/>).</item>
+/// <item><see cref="NetIntentKind.SideConfig"/>: the pipe's or machine's cell, the side (<see cref="Slot"/>), the role
+/// and connection (<see cref="Material"/>) and the station port, plus one (<see cref="Recipe"/>, 0 auto).</item>
 /// <item><see cref="NetIntentKind.AirJump"/>: nothing beyond the eye and aim.</item>
 /// <item><see cref="NetIntentKind.PickRecipe"/>: the machine's cell and the recipe's index (<see cref="Slot"/>, -1 auto).</item>
 /// </list>
@@ -272,9 +272,12 @@ public readonly record struct WorldIntent(
     public const byte SideConfigOffBit = 4;
 
     public static WorldIntent SideConfig(Vector3 eye, Vector3 direction, Vector3 cell, int face,
-        Simulation.Logistics.SideRole role, bool connected) =>
+        Simulation.Logistics.SideRole role, bool connected, int port = Simulation.Logistics.SideRoles.AutoPort) =>
         new(NetIntentKind.SideConfig, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true, Slot: face,
-            Material: (byte)((byte)role | (connected ? 0 : SideConfigOffBit)));
+            Material: (byte)((byte)role | (connected ? 0 : SideConfigOffBit)), Recipe: (ushort)(port + 1));
+
+    /// <summary>The station port a <see cref="NetIntentKind.SideConfig"/> intent points the side at (-1 auto).</summary>
+    public int SidePort => Recipe - 1;
 
     /// <summary>The role a <see cref="NetIntentKind.SideConfig"/> intent sets.</summary>
     public Simulation.Logistics.SideRole SideRole => (Simulation.Logistics.SideRole)(Material & 3);

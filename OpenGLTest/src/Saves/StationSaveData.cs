@@ -258,6 +258,9 @@ public sealed class StationSaveData
     {
         public int[]? Cell { get; set; }
         public int[]? Roles { get; set; }
+
+        /// <summary>Each side's port (-1 auto); null when every side works the auto port.</summary>
+        public int[]? Ports { get; set; }
     }
 
     public sealed class QuernData

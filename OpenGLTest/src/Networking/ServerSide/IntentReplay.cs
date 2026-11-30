@@ -237,7 +237,7 @@ internal sealed class IntentReplay
         return SideConfigInteraction.IsWrench(player.Inventory.HeldItem)
                && Vector3.Distance(intent.Eye, center) <= World.InteractionReach + 1f
                && _state.World.Interactions.SideConfig.Apply((intent.X, intent.Y, intent.Z), intent.Slot, intent.SideRole,
-                   intent.SideConnected);
+                   intent.SideConnected, intent.SidePort);
     }
 
     // A wind-up the others see only when the hand it names holds an item with a timed use (a bow's draw holds until its

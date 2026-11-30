@@ -481,8 +481,10 @@ public static class NetFraming
     /// 130: each power network's capacity and stall after its speed (<c>PowerManager.WriteNet</c>); an older client would
     /// misread the station snapshot.
     /// 131: each machine's picked recipe on the station snapshot (<c>MachineManager.WriteNet</c>) and the
-    /// <see cref="NetIntentKind.PickRecipe"/> intent; an older peer would misread both.</summary>
-    public const int ProtocolVersion = 131;
+    /// <see cref="NetIntentKind.PickRecipe"/> intent; an older peer would misread both.
+    /// 132: a station port per side after each side role on the station snapshot (<c>SideRoles.WriteNet</c>) and in the
+    /// <see cref="NetIntentKind.SideConfig"/> intent; an older peer would misread both.</summary>
+    public const int ProtocolVersion = 132;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

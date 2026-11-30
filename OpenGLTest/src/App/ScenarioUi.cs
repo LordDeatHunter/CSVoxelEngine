@@ -234,7 +234,20 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
         waystoneInput.Update(world);
     }
 
-    public void SideConfig(string action, Vector3? cell, int face, string? role, bool linked)
+    // The port a sideconfig step names on side face: the side's own without a name, -1 for auto, else the station's port
+    // of that name
+    private int PortIndex(int face, string? port)
+    {
+        if (port == null) return sideConfig.View.Ports[face];
+        if (port.Equals("auto", StringComparison.OrdinalIgnoreCase)) return SideRoles.AutoPort;
+        var names = sideConfig.View.PortNames[face]
+                    ?? throw new InvalidOperationException($"side {face} of the pipe faces no station.");
+        var index = Array.FindIndex(names, n => n.Equals(port, StringComparison.OrdinalIgnoreCase));
+        return index >= 0 ? index
+            : throw new InvalidOperationException($"the station has no port {port} (it has {string.Join(", ", names)}).");
+    }
+
+    public void SideConfig(string action, Vector3? cell, int face, string? role, bool linked, string? port)
     {
         var world = RequirePlaying("sideconfig");
         switch (action)
@@ -253,7 +266,7 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
                     "push" => SideRole.Output,
                     "both" => SideRole.Both,
                     _ => SideRole.Disabled,
-                }, linked);
+                }, linked, PortIndex(face, port));
                 break;
             case "recipes":
                 sideConfig.ShowRecipes(linked);

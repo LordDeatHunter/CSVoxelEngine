@@ -75,6 +75,7 @@ public static class WorldIntentCodec
                 WriteCell(writer, intent);
                 writer.Write((byte)intent.Slot);
                 writer.Write(intent.Material);
+                writer.Write((byte)intent.Recipe);
                 break;
             case NetIntentKind.Dodge:
                 writer.Write((byte)intent.Dodge);
@@ -212,9 +213,12 @@ public static class WorldIntentCodec
                 var (x, y, z) = ReadCell(reader);
                 var face = reader.ReadByte();
                 var config = reader.ReadByte();
-                if (face >= 6 || (config & ~(WorldIntent.SideConfigOffBit | 3)) != 0)
-                    throw new InvalidDataException($"bad side configuration {face}/{config}");
-                return new WorldIntent(kind, eye, direction, x, y, z, HasCell: true, Slot: face, Material: config);
+                var port = reader.ReadByte();
+                if (face >= 6 || (config & ~(WorldIntent.SideConfigOffBit | 3)) != 0
+                    || !Simulation.Logistics.SideRoles.IsPort(port - 1))
+                    throw new InvalidDataException($"bad side configuration {face}/{config}/{port}");
+                return new WorldIntent(kind, eye, direction, x, y, z, HasCell: true, Slot: face, Material: config,
+                    Recipe: port);
             }
             case NetIntentKind.PickRecipe:
             {

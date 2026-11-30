@@ -123,7 +123,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       Logistics/               # item movement (P-20): SideRole (disabled, input, output, both), SideRoles (six side roles per
                                #   cell with a store's defaults, saved and on the station snapshot), PipeNetworks (the pipe
                                #   walk both kinds share: the pipes of a kind, a network's ends, PipeEnd), PipeManager (the item
-                               #   pipes' transfer, Deliver), FluidPipeManager (the fluid pipes: one source a transfer to
+                               #   pipes' transfer, Deliver), StationPorts (a station's ports worked for the pipes),
+                               #   FluidPipeManager (the fluid pipes: one source a transfer to
                                #   outlets and vats), see "Machine side roles", "Item pipes and the wrench", "Fluid pipes"
         TanningRules.cs        # GL-free: a batch tans with water and a tannin unit per input, pauses without, and finishes
                                #   into the result while spending the tannin and the water

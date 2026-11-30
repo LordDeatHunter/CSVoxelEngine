@@ -18,6 +18,9 @@ public enum SideConfigHitKind : byte
     /// <summary>One of a side's role buttons.</summary>
     Role,
 
+    /// <summary>The name cell of a pipe side facing a station: cycles the port it works.</summary>
+    Port,
+
     /// <summary>The RECIPE button, which switches between the side rows and the recipe grid (a machine's).</summary>
     Recipes,
 

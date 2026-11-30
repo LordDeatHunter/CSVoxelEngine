@@ -70,15 +70,17 @@ internal sealed class SideConfigInteraction(World world, ChunkManager chunks, Ac
 
     /// <summary>
     /// Sets side <paramref name="face"/> of the pipe or machine at <paramref name="cell"/> to <paramref name="role"/>
-    /// and, on a pipe, switches that side's connection on or off (<paramref name="connected"/>; ignored on a machine).
-    /// False when the cell holds neither or the face is no side.
+    /// and, on a pipe, switches that side's connection on or off (<paramref name="connected"/>; ignored on a machine) and
+    /// points it at port <paramref name="port"/> of the station against it (<see cref="SideRoles.AutoPort"/> for
+    /// whichever fits; a machine's sides always work auto). False when the cell holds neither, the face is no side or the
+    /// port is none a side may name.
     /// </summary>
-    internal bool Apply((int X, int Y, int Z) cell, int face, SideRole role, bool connected)
+    internal bool Apply((int X, int Y, int Z) cell, int face, SideRole role, bool connected, int port = SideRoles.AutoPort)
     {
-        if ((uint)face >= SideRoles.Faces.Length || role > SideRole.Both) return false;
+        if ((uint)face >= SideRoles.Faces.Length || role > SideRole.Both || !SideRoles.IsPort(port)) return false;
         var target = TargetAt(chunks, cell);
         if (target == Target.None) return false;
-        RolesFor(cell, target).Set(cell, face, role);
+        RolesFor(cell, target).Set(cell, face, role, target == Target.Pipe ? port : SideRoles.AutoPort);
         if (target != Target.Pipe || !chunks.TryGetCell(cell.X, cell.Y, cell.Z, out _, out var state)) return true;
         var next = PipeShape.WithOff(state, face, !connected);
         if (next != state) writeState(new Vector3(cell.X, cell.Y, cell.Z), next);

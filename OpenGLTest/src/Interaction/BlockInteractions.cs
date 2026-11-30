@@ -574,6 +574,17 @@ internal sealed class BlockInteractions
 
     /// <summary>Makes sure the work station block at <paramref name="cell"/> is tracked and gives its profile. False
     /// when the cell is no work station.</summary>
+    /// <summary>Makes sure the station the cell belongs to is tracked (a kiln, a bloomery, a tanning vat or a work station,
+    /// each tracked on its first use otherwise), so a pipe can work its ports before anyone touched it.</summary>
+    internal void TrackStationAt((int X, int Y, int Z) cell)
+    {
+        if (TryTrackKilnAt(cell.X, cell.Y, cell.Z, out _) || TryTrackBloomeryAt(cell.X, cell.Y, cell.Z, out _)) return;
+        var at = new Vector3(cell.X, cell.Y, cell.Z);
+        if (TryTrackWorkStationAt(at, out _)) return;
+        if (_chunkManager.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out _) && BlockType.ById[id]?.Tanning != null)
+            _world.Smithing.Vats.Ensure(at, id);
+    }
+
     internal bool TryTrackWorkStationAt(Vector3 cell, out WorkStationProfile profile)
     {
         profile = null!;

@@ -34,6 +34,12 @@ public sealed class SideConfigView
     /// <summary>The name of what stands against each side, or null for nothing a pipe or machine works with.</summary>
     public string?[] Neighbors { get; } = new string?[6];
 
+    /// <summary>The names of the ports of the station against each side of a pipe, or null for no station there.</summary>
+    public string[]?[] PortNames { get; } = new string[]?[6];
+
+    /// <summary>The port each side works (an index into <see cref="PortNames"/>, -1 auto).</summary>
+    public int[] Ports { get; } = new int[6];
+
     /// <summary>Whether the recipe grid shows instead of the side rows (a machine's RECIPE button switches).</summary>
     public bool RecipeMode { get; set; }
 

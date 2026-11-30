@@ -456,7 +456,8 @@ OpenGLTest/
         KilnLayout.cs          # one kiln model's opening (the stove's one cell, the kiln's, the furnace's) and its bowl (HasBowl), fire, fuel rows (FuelSlotLocal), ember bed,
                                #   flue and mouth spots, per structure size (Kiln 2, Furnace 3, ForSize), and
                                #   ToWorld onto a facing
-        PowerProfile.cs        # a power block's compiled `power` object (PowerKind: shaft, crank, water wheel, machine; a source's output; a machine's kind and seconds)
+        PowerProfile.cs        # a power block's compiled `power` object (PowerKind: shaft, crank, water wheel, machine, gearbox,
+                               #   clutch; a source's output and capacity; a machine's kind, seconds and draw)
         MachineKind.cs         # what a powered machine does: crush, saw, bellows
         KilnProfile.cs         # a kiln anchor's compiled `kiln` object: fuel cap, melt speed (MeltSeconds), can-alloy,
                                #   fuels tag, bake cap and the Layout of its multiblock size
@@ -467,6 +468,8 @@ OpenGLTest/
         TanningProfile.cs      # a tanning vat's compiled `tanning` object: input, result per input, tannin, water item,
                                #   capacity, seconds, liquid height
         WorkStationProfile.cs  # a work station's compiled `workstation` object: tool tag, recipe folder, surface height
+        StationPort.cs         # one slot of a station a pipe works: fuel, melt, bake/baked, carburize/steel, ore, bloom, ...
+        StationPortCatalog.cs  # which ports each station block has (a part its anchor's), in or out, their names
         SpritePose.cs          # the face-up pose and size-dependent resting lift
                                #   shared by every item sprite lying on a station
                                #   (the cooled cast, kiln fuel)

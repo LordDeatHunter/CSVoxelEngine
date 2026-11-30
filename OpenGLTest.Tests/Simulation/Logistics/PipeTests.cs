@@ -63,7 +63,7 @@ public sealed class PipeTests
                 if (t % 1f < 0.1f) Power.Crank(Chunks, (2, 2, 2));
                 Power.Update(0.1f, Chunks, authoritative: true);
                 Machines.Update(0.1f, Chunks, Power, Drops, Chests, Pipes, (_, _) => false);
-                Pipes.Update(0.1f, Chunks, Chests, Machines);
+                Pipes.Update(0.1f, Chunks, Chests, Machines, new DropManager());
             }
         }
     }

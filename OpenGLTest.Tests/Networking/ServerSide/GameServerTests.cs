@@ -1290,6 +1290,47 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ARemotePlayersWrenchPointsAPipeSideAtAStationPortForEveryClient()
+    {
+        using var fitter = Connect("Fitter");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(fitter.Server!.Value.Spawn);
+        // A pipe at eye height ahead with a stone furnace east of it
+        SetCell(arena.Front, ContentRegistry.RequireBlock("item_pipe").Id);
+        SetCell(arena.Front + Vector3.UnitX, ContentRegistry.RequireBlock("stone_furnace").Id);
+        var key = ((int)arena.Front.X, (int)arena.Front.Y, (int)arena.Front.Z);
+        const int east = 3;
+        var port = StationPortCatalog.PortsOf(ContentRegistry.RequireBlock("stone_furnace").Id).Count - 1;
+
+        GrantAsSurvival(fitter, ContentRegistry.RequireItem("wrench").Id, 1);
+        Assert.True(AwaitResult(fitter, SendWorld(fitter,
+            WorldIntent.SideConfig(arena.Eye, arena.AimAtFront, arena.Front, east, SideRole.Input, connected: true, port))));
+        Assert.Equal(port, _world.Pipes.Ports.PortOf(key, east));
+
+        var inbox = InboxOf(watcher);
+        bool Mirrored()
+        {
+            if (inbox.Stations is not { } stations) return false;
+            var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+            try
+            {
+                mirror.GetChunkManager().Headless = true;
+                using var reader = new PacketReader(stations);
+                Assert.Equal(NetMessage.StationState, reader.Message);
+                mirror.ClientMirror.ApplyNetworkStations(reader);
+                return mirror.Pipes.Ports.PortOf(key, east) == port;
+            }
+            finally
+            {
+                mirror.SaveAndDispose();
+            }
+        }
+        var sw = Stopwatch.StartNew();
+        while (!Mirrored() && sw.Elapsed.TotalSeconds < 10) Tick(0.1);
+        Assert.True(Mirrored(), "the watcher never got the pipe side's port");
+    }
+
+    [Fact]
     public void ARemotePlayersWrenchSetsAPipesRoleAndCutsASideForEveryClient()
     {
         using var fitter = Connect("Fitter");
