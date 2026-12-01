@@ -51,42 +51,17 @@ public sealed class WidgetLayoutTests
     }
 
     [Fact]
-    public void TheUnderlineSlidesBetweenTabsWithoutJumping()
-    {
-        var strip = new TabStripLayout(UiRect.FromTopLeft(new Vector2(0f, 0f), new Vector2(500f, 40f)), 4, 4f);
-        Assert.Equal(strip.Tab(1).Left, strip.Underline(1f).Left, 3);
-        var previous = strip.Underline(0f).Left;
-        for (var p = 0.1f; p <= 3f; p += 0.1f)
-        {
-            var left = strip.Underline(p).Left;
-            Assert.True(left >= previous - 0.001f);
-            previous = left;
-        }
-    }
-
-    [Fact]
     public void AButtonStateFollowsOneRuleAndDisabledIgnoresThePointer()
     {
-        Assert.Equal(WidgetState.Disabled, ButtonLayout.StateOf(false, true, true));
-        Assert.Equal(WidgetState.Pressed, ButtonLayout.StateOf(true, true, true));
-        Assert.Equal(WidgetState.Hover, ButtonLayout.StateOf(true, true, false));
-        Assert.Equal(WidgetState.Normal, ButtonLayout.StateOf(true, false, true));
+        Assert.Equal(WidgetState.Disabled, WidgetStates.Of(false, true, true));
+        Assert.Equal(WidgetState.Pressed, WidgetStates.Of(true, true, true));
+        Assert.Equal(WidgetState.Hover, WidgetStates.Of(true, true, false));
+        Assert.Equal(WidgetState.Normal, WidgetStates.Of(true, false, true));
         var states = new[]
         {
             WidgetState.Disabled, WidgetState.Pressed, WidgetState.Hover, WidgetState.Normal,
         };
         Assert.Equal(states.Length, states.Distinct().Count());
-    }
-
-    [Fact]
-    public void AButtonOnlyHitsInsideItsRectangleWhileEnabled()
-    {
-        var button = new ButtonLayout(UiRect.FromTopLeft(new Vector2(100f, 100f), new Vector2(160f, 48f)));
-        Assert.True(button.Hit(button.Rect.Center, true));
-        Assert.False(button.Hit(button.Rect.Center, false));
-        Assert.False(button.Hit(button.Rect.Center + new Vector2(200f, 0f), true));
-        Assert.Equal(WidgetState.Hover, button.StateAt(button.Rect.Center, false, true));
-        Assert.Equal(WidgetState.Normal, button.StateAt(null, false, true));
     }
 
     [Fact]

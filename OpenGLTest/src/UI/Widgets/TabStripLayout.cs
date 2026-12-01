@@ -4,8 +4,8 @@ using System.Numerics;
 namespace VoxelEngine.UI.Widgets;
 
 /// <summary>
-/// A row of equal-width tabs with a gap between them, GL-free. The hit-test uses the very rectangles the
-/// draw does, so a point in a gap belongs to no tab.
+/// A row of equal-width tabs with a gap between them, GL-free (the [E] panel's filter chips and its side panel's page
+/// buttons). The hit-test uses the very rectangles the draw does, so a point in a gap belongs to no tab.
 /// </summary>
 public readonly record struct TabStripLayout(UiRect Strip, int Count, float Gap)
 {
@@ -22,19 +22,5 @@ public readonly record struct TabStripLayout(UiRect Strip, int Count, float Gap)
         for (var i = 0; i < Count; i++)
             if (Tab(i).Contains(point)) return i;
         return -1;
-    }
-
-    /// <summary>The underline's left edge and width for a (possibly fractional, mid-slide) tab position, so the
-    /// underline can ease between tabs by interpolating its neighbors' rectangles.</summary>
-    public (float Left, float Width) Underline(float position)
-    {
-        if (Count <= 0) return (Strip.Left, 0f);
-        var clamped = Math.Clamp(position, 0f, Count - 1);
-        var from = (int)MathF.Floor(clamped);
-        var to = Math.Min(Count - 1, from + 1);
-        var t = clamped - from;
-        var a = Tab(from);
-        var b = Tab(to);
-        return (a.Left + (b.Left - a.Left) * t, TabWidth);
     }
 }

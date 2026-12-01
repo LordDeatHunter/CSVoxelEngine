@@ -275,7 +275,7 @@ internal sealed class InventoryPanelRenderer
     private Rgba RowFill(UiRect row, bool hovered)
     {
         var hover = _ui.Bevel.HoverEase(row, hovered);
-        return ButtonLayout.StateOf(enabled: true, hovered, _ui.PointerDown) == WidgetState.Pressed
+        return WidgetStates.Of(enabled: true, hovered, _ui.PointerDown) == WidgetState.Pressed
             ? PressedBackground
             : Rgba.Lerp(SlotBackground, HoverBackground, hover);
     }

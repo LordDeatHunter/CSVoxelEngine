@@ -21,9 +21,9 @@ public sealed class InventoryPanelLayoutTests
     public void FilterCentersHitTheirChips()
     {
         for (var f = 0; f < InventoryView.Filters.Length; f++)
-            Assert.Equal(f, InventoryPanelLayout.FilterAt(InventoryPanelLayout.FilterCenter(f, Screen), Screen));
+            Assert.Equal(f, InventoryPanelLayout.FilterAt(InventoryPanelLayout.FilterRect(f, Screen).Center, Screen));
 
-        var above = new Vector2(InventoryPanelLayout.FilterCenter(0, Screen).X, InventoryPanelLayout.PanelTop - 1f);
+        var above = new Vector2(InventoryPanelLayout.FilterRect(0, Screen).Center.X, InventoryPanelLayout.PanelTop - 1f);
         Assert.Null(InventoryPanelLayout.FilterAt(above, Screen));
     }
 

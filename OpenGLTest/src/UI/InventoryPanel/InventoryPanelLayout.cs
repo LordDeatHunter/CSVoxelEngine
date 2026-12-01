@@ -67,11 +67,11 @@ public static class InventoryPanelLayout
     public static float PanelHeight(Vector2 screen) =>
         Math.Max(RowHeight * 2f, HotbarLayout.Top(screen) - 14f - PanelTop);
 
-    /// <summary>One filter chip's cell width: the panel inside its pads, split evenly.</summary>
-    public static float FilterWidth(Vector2 screen) => (PanelWidth(screen) - PanelPad * 2f) / InventoryView.Filters.Length;
-
-    public static Vector2 FilterCenter(int f, Vector2 screen) =>
-        new(PanelLeft + PanelPad + FilterWidth(screen) * (f + 0.5f), FilterTop + FilterHeight * 0.5f);
+    /// <summary>The filter chips as a tab strip: the panel inside its pads, less half a gap at each end so the outer
+    /// chips sit as far from the pads as from their neighbors.</summary>
+    public static TabStripLayout FilterStrip(Vector2 screen) =>
+        new(UiRect.FromTopLeft(new Vector2(PanelLeft + PanelPad + FilterGap * 0.5f, FilterTop),
+            new Vector2(PanelWidth(screen) - PanelPad * 2f - FilterGap, FilterHeight)), InventoryView.Filters.Length, FilterGap);
 
     /// <summary>
     /// Height of the list viewport. It ends <see cref="PanelPad"/> above the panel's bottom edge,
@@ -178,17 +178,12 @@ public static class InventoryPanelLayout
     public const float FilterGap = 6f;
 
     /// <summary>The drawn (and hit) rectangle of filter chip <paramref name="f"/> (an index into
-    /// <see cref="InventoryView.Filters"/>): its cell minus the gap.</summary>
-    public static UiRect FilterRect(int f, Vector2 screen) =>
-        new(FilterCenter(f, screen), new Vector2(FilterWidth(screen) - FilterGap, FilterHeight));
+    /// <see cref="InventoryView.Filters"/>).</summary>
+    public static UiRect FilterRect(int f, Vector2 screen) => FilterStrip(screen).Tab(f);
 
     /// <summary>The filter chip under a canvas point, if any. Matches <see cref="FilterRect"/>, so a gap hits nothing.</summary>
-    public static int? FilterAt(Vector2 point, Vector2 screen)
-    {
-        for (var f = 0; f < InventoryView.Filters.Length; f++)
-            if (FilterRect(f, screen).Contains(point)) return f;
-        return null;
-    }
+    public static int? FilterAt(Vector2 point, Vector2 screen) =>
+        FilterStrip(screen).TabAt(point) is var f and >= 0 ? f : null;
 
     /// <summary>List row under a canvas point for a list scrolled by <paramref name="offset"/>, if any.</summary>
     public static int? RowAt(Vector2 point, Vector2 screen, float offset, int rowCount)

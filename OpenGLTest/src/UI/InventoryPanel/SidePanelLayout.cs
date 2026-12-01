@@ -43,23 +43,20 @@ public static class SidePanelLayout
             new Vector2(panel.Size.X - 2f * Pad, panel.Size.Y - rim - 2f * Pad));
     }
 
-    /// <summary>Page button <paramref name="page"/>, side by side across the top.</summary>
-    public static UiRect PageButton(SidePage page, Vector2 screen)
+    // The page buttons as a tab strip across the top
+    private static TabStripLayout PageStrip(Vector2 screen)
     {
         var inner = Inner(screen);
-        var width = (inner.Size.X - Gap) * 0.5f;
-        return UiRect.FromTopLeft(new Vector2(inner.Left + (int)page * (width + Gap), inner.Top),
-            new Vector2(width, PageButtonHeight));
+        return new TabStripLayout(UiRect.FromTopLeft(new Vector2(inner.Left, inner.Top),
+            new Vector2(inner.Size.X, PageButtonHeight)), Enum.GetValues<SidePage>().Length, Gap);
     }
 
+    /// <summary>Page button <paramref name="page"/>, side by side across the top.</summary>
+    public static UiRect PageButton(SidePage page, Vector2 screen) => PageStrip(screen).Tab((int)page);
+
     /// <summary>The page button under a canvas point, if any.</summary>
-    public static SidePage? PageAt(Vector2 point, Vector2 screen)
-    {
-        foreach (var page in Enum.GetValues<SidePage>())
-            if (PageButton(page, screen).Contains(point))
-                return page;
-        return null;
-    }
+    public static SidePage? PageAt(Vector2 point, Vector2 screen) =>
+        PageStrip(screen).TabAt(point) is var page and >= 0 ? (SidePage)page : null;
 
     private static float PageBottom(Vector2 screen) => Inner(screen).Top + PageButtonHeight + Gap;
 
