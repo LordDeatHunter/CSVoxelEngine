@@ -238,7 +238,7 @@ internal sealed class InventoryPanelRenderer
     {
         var layout = new ListRowLayout(row, RowIcon, trailing);
         var hovered = !selected && _ui.Pointer is { } pointer && row.Contains(pointer) && list.Contains(pointer);
-        _ui.DrawRect(row.Center, row.Size, selected ? RowSelected : hovered ? HoverBackground : SlotBackground);
+        _ui.DrawRect(row.Center, row.Size, selected ? RowSelected : RowFill(row, hovered));
         var style = RarityStyle.Of(rarity);
         _ui.Chrome.DrawRow(row.Center, row.Size, style, timeSeconds, index, dim ? RarityStyleConfig.DimOpacity : 1f);
 
@@ -261,6 +261,15 @@ internal sealed class InventoryPanelRenderer
 
         if (durability == null) return;
         _ui.DrawDurabilityBar(layout.SublineCenter, ListRowLayout.SublineWidth, durability.Value);
+    }
+
+    // An unpicked row's fill: eased toward the hover look under the pointer, pressed in while held
+    private Rgba RowFill(UiRect row, bool hovered)
+    {
+        var hover = _ui.Bevel.HoverEase(row, hovered);
+        return ButtonLayout.StateOf(enabled: true, hovered, _ui.PointerDown) == WidgetState.Pressed
+            ? PressedBackground
+            : Rgba.Lerp(SlotBackground, HoverBackground, hover);
     }
 
     // An owned item hit wears the same equipped marks as the list's own rows
@@ -307,10 +316,9 @@ internal sealed class InventoryPanelRenderer
 
     private void DrawCatalogButton(Vector2 center, string label, bool danger)
     {
-        var size = new Vector2(InventoryPanelLayout.CatalogButtonWidth, InventoryPanelLayout.CatalogButtonHeight);
-        _ui.Bevel.Draw(new UiRect(center, size), _ui.IsHovered(center, size)
-            ? Bevels.ButtonHover with { Chamfer = 1 }
-            : Bevels.Chip with { Light = danger ? DangerRed : AccentAmber });
+        var face = _ui.Bevel.InlineButton(new UiRect(center,
+            new Vector2(InventoryPanelLayout.CatalogButtonWidth, InventoryPanelLayout.CatalogButtonHeight)),
+            danger ? DangerRed : AccentAmber);
         if (_ui.Font == null) return;
 
         // Cap-sized, then shrunk to fit the button's inner width so "+100" never spills into its neighbor
@@ -319,7 +327,7 @@ internal sealed class InventoryPanelRenderer
         var width = _ui.Font.MeasureSize(label.AsSpan(), scale).X;
         if (width > maxWidth)
             scale *= maxWidth / width;
-        _ui.DrawTextMiddle(label, center, scale, danger ? DangerRed : Rgba.White);
+        _ui.DrawTextMiddle(label, face.Center, scale, danger ? DangerRed : Rgba.White);
     }
 
     // The hotbar key ("1".."9", "0") of the slot showing a row's item, on a chip over the icon's top-left corner

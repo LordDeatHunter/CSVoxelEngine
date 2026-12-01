@@ -45,6 +45,8 @@ public static class UiTheme
     public static readonly Rgba SlotBackground = Rgba.Gray(0.08f, 0.55f);
     public static readonly Rgba SelectedBackground = Rgba.Gray(0.18f, 0.65f);
     public static readonly Rgba HoverBackground = Rgba.Gray(0.14f, 0.6f);
+    /// <summary>A row held under the pointer: darker than the hover, as if pressed in.</summary>
+    public static readonly Rgba PressedBackground = Rgba.Gray(0.05f, 0.7f);
     /// <summary>A button under the pointer: lighter and more opaque than any resting button fill.</summary>
     public static readonly Rgba ButtonHover = Rgba.Gray(0.28f, 0.95f);
 

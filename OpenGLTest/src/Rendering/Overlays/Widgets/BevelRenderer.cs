@@ -145,6 +145,23 @@ internal sealed class BevelRenderer
         Label(face, label, enabled ? Rgba.Lerp(Paint, AccentAmber, lit) : TextDim);
     }
 
+    /// <summary>
+    /// A small inline button lettered by the caller (a catalog row's +1/+10/+100/X): a chip with
+    /// <paramref name="accent"/> along its rim, eased toward the hover look and sunk while held. Returns the face the
+    /// label goes on.
+    /// </summary>
+    internal UiRect InlineButton(UiRect rect, Rgba accent)
+    {
+        var (style, pressed, _) = ButtonStyle(rect, enabled: true, Bevels.Chip, accent);
+        var face = pressed ? new UiRect(rect.Center + new Vector2(0f, UiConfig.PressDepth * 0.5f), rect.Size) : rect;
+        Draw(face, style);
+        return face;
+    }
+
+    /// <summary>The eased hover (0..1) of something drawn at <paramref name="rect"/> that is not a bevel, such as a list
+    /// row, moved toward <paramref name="hot"/>.</summary>
+    internal float HoverEase(UiRect rect, bool hot) => _hover.Step(rect, hot, Now);
+
     /// <summary>A filter or toggle chip: amber lamp glass with dark lettering while <paramref name="on"/>, eased like a
     /// button otherwise.</summary>
     internal void Chip(UiRect rect, string label, bool on)
