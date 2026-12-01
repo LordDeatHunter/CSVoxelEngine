@@ -329,7 +329,7 @@ internal static class GreatLakes
     /// </summary>
     private static bool HoldsRiver(float x, float z, int level, out float forest)
     {
-        var land = TerrainGenerator.LandHeight(x, z, out var biome, out var ocean, out var desert, out forest);
+        var land = TerrainGenerator.ValleyFreeLandHeight(x, z, out var biome, out var ocean, out var desert, out forest);
         return ocean <= 0f && WaterBodies.SurfaceWaterGate(desert) >= 1f && WaterBodies.CanHoldSurfaceWater(biome)
                && land >= level + WorldGenerationConfig.GreatLakeRiverBankRise;
     }
@@ -400,7 +400,7 @@ internal static class GreatLakes
                 var (x, z) = OutflowRingPoint(lobe, i, count);
                 if (!IsOutflowCandidate(site, k, x, z)) continue;
 
-                var land = TerrainGenerator.LandHeight(x, z, out _, out _, out _, out _);
+                var land = TerrainGenerator.ValleyFreeLandHeight(x, z, out _, out _, out _, out _);
                 if (land >= bestLand) continue;
 
                 bestLand = land;
@@ -597,7 +597,7 @@ internal static class GreatLakes
                     z += MathF.Sin(angle) * r;
                 }
 
-                var h = TerrainGenerator.LandHeight(x, z, out var biome, out var ocean, out var desert, out _);
+                var h = TerrainGenerator.ValleyFreeLandHeight(x, z, out var biome, out var ocean, out var desert, out _);
                 if (ocean > 0f || WaterBodies.SurfaceWaterGate(desert) < 1f || !WaterBodies.CanHoldSurfaceWater(biome))
                     return false;
 
@@ -619,7 +619,7 @@ internal static class GreatLakes
     // The pre-blend forest profile at (x, z), which a river's lowland fade reads.
     private static float ForestHeight(float x, float z)
     {
-        TerrainGenerator.LandHeight(x, z, out _, out _, out _, out var forest);
+        TerrainGenerator.ValleyFreeLandHeight(x, z, out _, out _, out _, out var forest);
         return forest;
     }
 
@@ -896,5 +896,49 @@ internal static class GreatLakes
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// 0..1 how strongly an elevated great lake (<see cref="GreatLakeSite.Surface"/> above
+    /// <see cref="WorldGenerationConfig.SeaLevel"/>) shields (x, z) from a river valley
+    /// (<see cref="WaterBodies.WithRiverValley"/>): 1 inside its footprint (the lobes grown by the guard, or by
+    /// <see cref="RiverReach"/> for a ramped site), easing to 0 over <see cref="WorldGenerationConfig.RiverValleyLakeBlend"/>
+    /// past it. A site's verdict is measured on land without valleys (<see cref="TerrainGenerator.ValleyFreeLandHeight"/>),
+    /// so the land must stay valley-free wherever the verdict holds: a valley pressed to sea level would
+    /// otherwise cut the rim of a lake standing above it or the banks of its raised river ramp. Reading the
+    /// verdicts here cannot recurse, since their factory never reads a valley.
+    /// </summary>
+    internal static float RiverValleyShield(float x, float z)
+    {
+        const float blend = WorldGenerationConfig.RiverValleyLakeBlend;
+        const float clear = WorldGenerationConfig.GreatLakeSpawnClearRadius - blend;
+        if (clear > 0f && x * x + z * z < clear * clear) return 0f;
+
+        const int cellBlocks = WorldGenerationConfig.GreatLakeCellBlocks;
+        TerrainSites.CellRange(x, cellBlocks, MaxReach + Guard + blend, out var minX, out var maxX);
+        TerrainSites.CellRange(z, cellBlocks, MaxReach + Guard + blend, out var minZ, out var maxZ);
+        var shield = 0f;
+        for (var gx = minX; gx <= maxX; gx++)
+        for (var gz = minZ; gz <= maxZ; gz++)
+        {
+            if (!TerrainSites.TryRoll(gx, gz, cellBlocks, Salt, Chance, WorldGenerationConfig.GreatLakeRadiusSkew,
+                    out _, out var centerX, out var centerZ, out var size))
+                continue;
+
+            var nominal = MathUtils.Lerp(WorldGenerationConfig.GreatLakeMinRadius, WorldGenerationConfig.GreatLakeMaxRadius, size);
+            var cx = x - centerX;
+            var cz = z - centerZ;
+            var cull = RiverCull(nominal) + blend;
+            if (cx * cx + cz * cz >= cull * cull) continue;
+
+            var site = SiteAt(gx, gz);
+            if (!site.Exists || site.Surface <= WorldGenerationConfig.SeaLevel) continue;
+
+            var grow = site.RampLength > 0f ? RiverReach : Guard;
+            var s = 1f - MathUtils.SmoothStep(grow, grow + blend, Beyond(site, x, z));
+            if (s > shield) shield = s;
+        }
+
+        return shield;
     }
 }

@@ -192,10 +192,24 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float RiverMaskFrequency = 1f / 700f;
     public const float RiverMaskStart = 0.4f;
     public const float RiverMaskEnd = 0.6f;
-    public const float RiverWidth = 0.045f;
+    public const float RiverWidth = 0.06f;
     public const float RiverBedDepth = 3f;
     public const float RiverLowStart = 14f;    // at or below: full channel carve
     public const float RiverLowEnd = 30f;      // at or above: no carve (dry wash)
+    // River valleys (WaterBodies.WithRiverValley): over a band of the same ridge field, RiverValleyWidth
+    // noise units on each side of the center line (about 7x the channel), the forest profile eases down
+    // to a floodplain RiverValleyFloorHeight above the sea, so a river runs between low open banks in a
+    // broad valley instead of a trench. The inner RiverFloodplainShare of the band is flat floodplain,
+    // keeping RiverFloodplainRelief of the land's own relief; the valley fades out as the land climbs
+    // from RiverValleyLandStart to RiverValleyLandEnd, so rivers do not gorge mountains (the channel
+    // fades with it). An elevated great lake shields RiverValleyLakeBlend blocks past its footprint.
+    public const float RiverValleyWidth = 0.4f;
+    public const float RiverValleyFloorHeight = 2f;
+    public const float RiverFloodplainShare = 0.25f;
+    public const float RiverFloodplainRelief = 0.1f;
+    public const float RiverValleyLandStart = 45f;
+    public const float RiverValleyLandEnd = 85f;
+    public const float RiverValleyLakeBlend = 48f;
 
     // --- Snow and ice ---
     // Cold columns freeze their surface water into a walkable ice sheet and lay snow on dry ground.

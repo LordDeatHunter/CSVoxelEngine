@@ -383,19 +383,73 @@ internal static class WaterBodies
     /// <summary>0..1 river weight: a warped ridge band (|noise| near zero) gated by a rarity mask.</summary>
     internal static float RiverWeight(float x, float z)
     {
-        var mask = MathUtils.SmoothStep(WorldGenerationConfig.RiverMaskStart,
-            WorldGenerationConfig.RiverMaskEnd, TerrainNoise.RiverMask.GetNoise(x, z));
-        if (mask <= 0f) return 0f;
-
-        var warpedX = x;
-        var warpedZ = z;
-        TerrainNoise.RiverWarp.DomainWarp(ref warpedX, ref warpedZ);
-
-        var ridge = MathF.Abs(TerrainNoise.RiverRidge.GetNoise(warpedX, warpedZ));
+        var ridge = RiverRidge(x, z, out var mask);
         if (ridge >= WorldGenerationConfig.RiverWidth) return 0f;
 
         var t = ridge / WorldGenerationConfig.RiverWidth;
         return mask * (1f - t * t);
+    }
+
+    /// <summary>
+    /// The river field at (x, z): |warped ridge noise|, 0 on a river's center line, and the rarity
+    /// <paramref name="mask"/> that gates it. Returns <see cref="float.MaxValue"/> where the mask is
+    /// closed, so every band test against it fails without sampling the ridge.
+    /// </summary>
+    private static float RiverRidge(float x, float z, out float mask)
+    {
+        mask = MathUtils.SmoothStep(WorldGenerationConfig.RiverMaskStart,
+            WorldGenerationConfig.RiverMaskEnd, TerrainNoise.RiverMask.GetNoise(x, z));
+        if (mask <= 0f) return float.MaxValue;
+
+        var warpedX = x;
+        var warpedZ = z;
+        TerrainNoise.RiverWarp.DomainWarp(ref warpedX, ref warpedZ);
+        return MathF.Abs(TerrainNoise.RiverRidge.GetNoise(warpedX, warpedZ));
+    }
+
+    /// <summary>
+    /// The forest-profile <paramref name="land"/> with a river's valley pressed into it. A river runs at
+    /// its own level near the sea, so cutting its channel straight into land a dozen or more blocks
+    /// higher left a narrow trench between walls; instead, over a band <see cref="WorldGenerationConfig.RiverValleyWidth"/>
+    /// wide on each side of the channel the land eases down to a floodplain <see cref="WorldGenerationConfig.RiverValleyFloorHeight"/>
+    /// above the sea, flat near the channel and rising smoothly back to the untouched land at the band's
+    /// edge, so the channel cut later sits a block or two below open banks.
+    /// <para>The valley fades out with the river's own fades (the rarity mask, the desert gate, the Charred
+    /// gate) and as the land climbs (<paramref name="climb"/>, 1 below <see cref="WorldGenerationConfig.RiverValleyLandStart"/>,
+    /// 0 at <see cref="WorldGenerationConfig.RiverValleyLandEnd"/>, which <see cref="TerrainGenerator.Compute"/>
+    /// also scales the channel by), so a river heading into high ground climbs a shallowing valley and
+    /// dries into a wash. Both fades reach full depth at half their value: by the time the channel is
+    /// strong enough to hold water its valley is already fully cut, so the water never ends up at the
+    /// bottom of a half-dug trench. It yields to an elevated great lake (<see cref="GreatLakes.RiverValleyShield"/>),
+    /// whose rim and raised river ramp are measured on valley-free land. It only ever lowers land, and is
+    /// the exact identity outside the band.</para>
+    /// </summary>
+    internal static float WithRiverValley(float x, float z, float land, float oceanWeight, float desertWeight,
+        out float climb)
+    {
+        climb = 1f - MathUtils.SmoothStep(WorldGenerationConfig.RiverValleyLandStart,
+            WorldGenerationConfig.RiverValleyLandEnd, land);
+        var floor = WorldGenerationConfig.SeaLevel + WorldGenerationConfig.RiverValleyFloorHeight;
+        if (!WorldGenerationConfig.LakesAndRiversEnabled || land <= floor || climb <= 0f) return land;
+
+        var ridge = RiverRidge(x, z, out var mask);
+        if (ridge >= WorldGenerationConfig.RiverValleyWidth) return land;
+
+        var fades = mask * SurfaceWaterGate(desertWeight);
+        if (fades <= 0f) return land;
+        fades *= CharredRiverGate(x, z, oceanWeight);
+        var strength = MathF.Min(1f, 2f * fades) * MathF.Min(1f, 2f * climb);
+        if (strength <= 0f) return land;
+        strength *= 1f - GreatLakes.RiverValleyShield(x, z);
+        if (strength <= 0f) return land;
+
+        // Flat floodplain over the inner share, then a smooth rise whose slope eases to 0 at the
+        // band edge; a little of the land's own relief stays on the floor so it is not a table.
+        var rise = MathUtils.SmoothStep(WorldGenerationConfig.RiverFloodplainShare, 1f,
+            ridge / WorldGenerationConfig.RiverValleyWidth);
+        var shape = WorldGenerationConfig.RiverFloodplainRelief
+                    + (1f - WorldGenerationConfig.RiverFloodplainRelief) * rise;
+        return MathUtils.Lerp(land, floor + (land - floor) * shape, strength);
     }
 
     /// <summary>

@@ -89,6 +89,11 @@ public sealed class WorldgenTests
 
                 var lx = i >> Chunk.SizeShift;
                 var lz = i & Chunk.SizeMask;
+                // On land the band is a beach only where it rims water: a dry river-valley floodplain
+                // or ravine floor at this height keeps its grass
+                float wx = cx * Chunk.Size + lx, wz = cz * Chunk.Size + lz;
+                if (TerrainGenerator.BiomeAt(wx, wz) != Biome.Ocean && TerrainGenerator.SurfaceWaterWeight(wx, wz) <= 0f)
+                    continue;
                 var chunk = new Chunk(null!, new Vector3(cx, h >> Chunk.SizeShift, cz),
                     generateBlockData: true);
                 var ly = h - (int)chunk.Position.Y * Chunk.Size;
