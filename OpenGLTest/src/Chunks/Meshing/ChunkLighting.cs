@@ -21,6 +21,46 @@ internal static class ChunkLighting
     // padded one), read by SmoothCornerLight
     private static readonly int[][] LightAODeltas = new int[6][];
 
+    /// <summary>How far past the chunk's own cells the mesh build reads light: one cell, the AO side and corner
+    /// samples and the cell in front of a border face.</summary>
+    internal const int ReadMargin = 1;
+
+    // Per light-volume cell: the level a cell must exceed to spread, max(1, its Manhattan distance to the read box
+    // (the chunk's cells plus ReadMargin)). Light loses one level per step and no path is shorter than that distance,
+    // so a cell at or under it cannot light a cell the build reads, while every cell on a path that does light one is
+    // above it: the read box comes out exactly as from the full flood, the color slot rule included, and the rest of
+    // the volume (never read) is left partial. Most of a cave's glow lies far out in the 46^3 volume.
+    private static readonly byte[] SpreadFloor = BuildSpreadFloor();
+
+    private static byte[] BuildSpreadFloor()
+    {
+        const int low = LightBorder - ReadMargin;
+        const int high = LightBorder + Size - 1 + ReadMargin;
+        var floor = new byte[LightCount];
+        for (var lx = 0; lx < LightSize; lx++)
+        for (var ly = 0; ly < LightSize; ly++)
+        for (var lz = 0; lz < LightSize; lz++)
+        {
+            var distance = AxisDistance(lx) + AxisDistance(ly) + AxisDistance(lz);
+            floor[(lx * LightSize + ly) * LightSize + lz] = (byte)Math.Clamp(distance, 1, 255);
+        }
+        return floor;
+
+        static int AxisDistance(int l) => l < low ? low - l : l > high ? l - high : 0;
+    }
+
+    /// <summary>Whether light-volume index <paramref name="i"/> lies in the box the mesh build reads (the chunk's cells
+    /// plus <see cref="ReadMargin"/>): the only cells the flood promises full values for.</summary>
+    internal static bool InReadBox(int i)
+    {
+        const int low = LightBorder - ReadMargin;
+        const int high = LightBorder + Size - 1 + ReadMargin;
+        var lx = i / LightSq;
+        var ly = i / LightSize % LightSize;
+        var lz = i % LightSize;
+        return lx >= low && lx <= high && ly >= low && ly <= high && lz >= low && lz <= high;
+    }
+
     static ChunkLighting()
     {
         for (var i = 0; i < 6; i++)
@@ -377,6 +417,7 @@ internal static class ChunkLighting
     /// </summary>
     internal static void SpreadBlockLight(ushort[] ids, byte[] levels, int[] queue, ref int head, ref int tail)
     {
+        var floor = SpreadFloor;
         // The seeds are queued unmarked at [head, tail); mark them
         for (var i = head; i < tail; i++) levels[queue[i]] |= QueuedMark;
         var count = tail - head;
@@ -390,7 +431,7 @@ internal static class ChunkLighting
             var value = (byte)(levels[c] & ~QueuedMark);
             levels[c] = value;
             var level = value & BlockLevelMask;
-            if (level <= 1) continue;
+            if (level <= floor[c]) continue;
             var next = level - 1;
             var slotBits = value & BlockSlotMask;
 
@@ -456,11 +497,12 @@ internal static class ChunkLighting
     internal static void SpreadLight(ushort[] ids, byte[] levels, int[] queue, ref int head, ref int tail)
     {
         var passes = BlockType.PassesLightById;
+        var floor = SpreadFloor;
         while (head < tail)
         {
             var c = queue[head++];
             var level = levels[c];
-            if (level <= 1) continue;
+            if (level <= floor[c]) continue;
             var next = (byte)(level - 1);
 
             var lx = c / LightSq;

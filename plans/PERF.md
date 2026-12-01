@@ -203,12 +203,12 @@ justify one.
     `MeshBuildCostProbe` and `WorldgenCostProbe` pairs against the pre-widening commit. **Invariant**: tables are
     never reallocated while workers run.
 
-- [ ] **`G11` Block light flood on every rebuild underground** - P1, M.
-  - **Measured** (2026-12-01, sampled): `ChunkLighting.SpreadBlockLight` is 33% of mesh CPU at y -219 (10% at the
-    surface): the lava and glow flood runs again on every rebuild of a chunk and its neighbors. Ideas: skip the flood
-    when no emitter lies within the light radius of the build volume, cache a chunk's own emitter seeds, a tighter
-    queue. **Files**: `Chunks/Meshing/ChunkLighting.cs`. **Verify**: `MeshBuildCostProbe.GeneratedTerrainMeshCost`
-    (caves case), identical light bytes. **Invariant**: light identical to the full flood.
+- [ ] **`G11` Block light flood: what is left after the read-box pruning** - P2, M. The pruning (see Landed results)
+  took the cave build from 0.89 to 0.52 ms headless. Left: the tinted flood still re-processes ~20% of its cells (a FIFO
+  over seeds of mixed levels; a bucket queue by level processes each cell once), and the flood runs again for every
+  rebuild of a chunk and its neighbors. **Files**: `Chunks/Meshing/ChunkLighting.cs`. **Verify**:
+  `MeshBuildCostProbe.GeneratedTerrainMeshCost`, `LightFloodTests`. **Invariant**: the read box identical to the full
+  flood.
 
 - [ ] **`G12` Mesher lock contention** - P2, S. `Monitor.Enter_Slowpath` is 6-8% of mesh CPU (2026-12-01, sampled):
   the single `MeshBufferPool._lock` (rents on 4 workers, returns on the main thread) and `WoodDamage.TryGet`. Ideas:
@@ -409,6 +409,19 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Light flood read-box pruning (2026-12-01)**. Both floods stop spreading from a cell whose level is at or under its
+  Manhattan distance to the cells the mesh build reads (`ChunkLighting.SpreadFloor`); the read box is exact, so meshes
+  are byte-identical (checked on 27 generated surface, cave and hell chunks against the unpruned flood).
+  - **Measured**: `MeshBuildCostProbe.GeneratedTerrainMeshCost` (now returning lists to the pool, plus a hell case;
+    `DOTNET_TieredCompilation=0`) surface 480 -> 455, caves 890 -> 520, hell 563 -> 317 us a build. In game (RTX 3070,
+    Release, two interleaved pairs of each `perf-explore-*` scenario, before = 1b739b72): mesh-build CPU underground
+    198/197 -> 144/147 s a run (770 -> 545 us a build) while 4% more builds finished, surface 80/79 -> 71/72 s; frame
+    times unchanged (the frame is bound by the main thread and the GPU, not the mesh workers).
+  - **Trap**: EventPipe's sample profiler stops a thread at a GC safepoint, so a tight loop's time lands on the next
+    call boundary: an `Array.Clear` or `Buffer.ZeroMemory` after a hot loop collects that loop's samples. "Zeroing" in
+    `EmitGreedyFaces`, `ChunkVisibility.Compute` and `OreNoiseLattice` was this bias twice over (both fixes measured
+    within noise). Time a suspect directly (a `// TEMP-DIAG` stopwatch, or a toggle and a probe) before acting.
 
 - **Drop draw culling and sweep masks (2026-12-01)**. `ObjectPasses.RenderItemDrops` draws only the drops inside the
   view frustum and the chunk render radius (thousands piled up out of sight, F20); `PaletteSweep` tests ids through a

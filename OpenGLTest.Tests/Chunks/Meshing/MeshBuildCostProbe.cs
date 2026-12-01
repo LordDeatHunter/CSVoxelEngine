@@ -114,10 +114,12 @@ public sealed class MeshBuildCostProbe
         var surfaceChunkY = VoxelCoords.WorldToChunk(ColumnCache.GetHeights(0, 0)[0]);
         MeasureGenerated("surface", surfaceChunkY);
         MeasureGenerated("caves (y -219)", VoxelCoords.WorldToChunk(-219));
+        MeasureGenerated("hell (y -650)", VoxelCoords.WorldToChunk(-650));
     }
 
     // Generates a 5x3x5 block of chunks and times greedy builds of the 3x1x3 core, every one of which has its face
-    // neighbors and its 3x3 columns ready
+    // neighbors and its 3x3 columns ready. Each build's lists go back to the pool as the game's upload returns them,
+    // so the probe times the build, not a fresh list allocation per build
     private void MeasureGenerated(string label, int centerY)
     {
         var manager = new ChunkManager(null!);
@@ -138,14 +140,19 @@ public sealed class MeshBuildCostProbe
             core[n++] = manager.Chunks[new Vector3(x, centerY, z)];
 
         foreach (var chunk in core)
-            chunk.GenerateMeshData(manager, greedy: true);
+            if (chunk.GenerateMeshData(manager, greedy: true) is { } warm)
+                manager.MeshBuffers.Return(warm);
 
         const int rounds = 60;
         var vertices = 0;
         var sw = Stopwatch.StartNew();
         for (var i = 0; i < rounds; i++)
             foreach (var chunk in core)
-                vertices += chunk.GenerateMeshData(manager, greedy: true)?.Vertices.Count ?? 0;
+            {
+                if (chunk.GenerateMeshData(manager, greedy: true) is not { } mesh) continue;
+                vertices += mesh.Vertices.Count;
+                manager.MeshBuffers.Return(mesh);
+            }
         sw.Stop();
 
         Assert.True(vertices > 0, $"{label}: the core chunks emitted no geometry");

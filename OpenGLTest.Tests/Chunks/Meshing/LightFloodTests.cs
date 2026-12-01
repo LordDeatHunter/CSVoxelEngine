@@ -249,11 +249,13 @@ public sealed class LightFloodTests
         }
     }
 
+    // Only the cells the mesh build reads must match: the flood leaves the rest of the volume partial
+    // (ChunkLighting.InReadBox)
     private static void AssertSameVolume(string what, byte[] expected, byte[] actual)
     {
         for (var i = 0; i < LightCount; i++)
         {
-            if (expected[i] == actual[i]) continue;
+            if (!ChunkLighting.InReadBox(i) || expected[i] == actual[i]) continue;
             var lx = i / LightSq;
             var ly = i / LightSize % LightSize;
             var lz = i % LightSize;

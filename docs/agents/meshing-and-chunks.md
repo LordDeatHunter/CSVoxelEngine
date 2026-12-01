@@ -151,7 +151,13 @@ palette tint, not RGB propagation: each block-light cell stores `level | slot <<
 `BlockType.LightSlot`; a chunk with no tinted seed runs the unchanged `SpreadLight`, one with any
 runs its twin `SpreadBlockLight`, where the brighter source wins and a tie at equal level goes to
 the **lower slot** (re-queued so it propagates), which makes the result depend only on the seed
-set, never on BFS order. `SmoothCornerLight` resolves the corner's four (level, slot) samples
+set, never on BFS order. Both floods stop spreading from a cell whose level is at or under its Manhattan distance
+to the **read box** (the chunk's cells plus `ChunkLighting.ReadMargin`, the one cell the corner samples reach past
+them; the per-cell `SpreadFloor` table): no path is shorter than that distance, so such a cell cannot light a read
+cell, while every cell on a path that does is above it. The read box therefore matches the full flood byte for byte,
+color slots included, and the rest of the 46^3 volume is left partial and must never be read (`LightFloodTests`
+compares the read box against a naive full flood; cave and hell builds ~29% cheaper in game, 2026-12-01).
+`SmoothCornerLight` resolves the corner's four (level, slot) samples
 through `LightTint.FromSamples` into `slotA | slotB << 3 | q << 6`, B's share being `q / 30`
 (`LightTint.WeightDivisor`, t ≤ 0.5, canonical so equal mixes give equal codes), returned in
 bits 12-21 of the corner code; the merge never crosses a tint change either, and the shader
