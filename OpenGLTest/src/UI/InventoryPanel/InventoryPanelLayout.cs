@@ -71,7 +71,7 @@ public static class InventoryPanelLayout
     /// chips sit as far from the pads as from their neighbors.</summary>
     public static TabStripLayout FilterStrip(Vector2 screen) =>
         new(UiRect.FromTopLeft(new Vector2(PanelLeft + PanelPad + FilterGap * 0.5f, FilterTop),
-            new Vector2(PanelWidth(screen) - PanelPad * 2f - FilterGap, FilterHeight)), InventoryView.Filters.Length, FilterGap);
+            new Vector2(PanelWidth(screen) - PanelPad * 2f - FilterGap, FilterHeight)), InventoryView.TabCount, FilterGap);
 
     /// <summary>
     /// Height of the list viewport. It ends <see cref="PanelPad"/> above the panel's bottom edge,
@@ -178,7 +178,7 @@ public static class InventoryPanelLayout
     public const float FilterGap = 6f;
 
     /// <summary>The drawn (and hit) rectangle of filter chip <paramref name="f"/> (an index into
-    /// <see cref="InventoryView.Filters"/>).</summary>
+    /// <see cref="InventoryView.Filters"/> plus one; 0 is the All tab).</summary>
     public static UiRect FilterRect(int f, Vector2 screen) => FilterStrip(screen).Tab(f);
 
     /// <summary>The filter chip under a canvas point, if any. Matches <see cref="FilterRect"/>, so a gap hits nothing.</summary>

@@ -20,7 +20,7 @@ public sealed class InventoryPanelLayoutTests
     [Fact]
     public void FilterCentersHitTheirChips()
     {
-        for (var f = 0; f < InventoryView.Filters.Length; f++)
+        for (var f = 0; f < InventoryView.TabCount; f++)
             Assert.Equal(f, InventoryPanelLayout.FilterAt(InventoryPanelLayout.FilterRect(f, Screen).Center, Screen));
 
         var above = new Vector2(InventoryPanelLayout.FilterRect(0, Screen).Center.X, InventoryPanelLayout.PanelTop - 1f);
@@ -30,7 +30,7 @@ public sealed class InventoryPanelLayoutTests
     [Fact]
     public void FilterHitsAreExactlyTheDrawnRectsSoTheGapHitsNothing()
     {
-        for (var f = 0; f + 1 < InventoryView.Filters.Length; f++)
+        for (var f = 0; f + 1 < InventoryView.TabCount; f++)
         {
             var rect = InventoryPanelLayout.FilterRect(f, Screen);
             Assert.Equal(f, InventoryPanelLayout.FilterAt(new Vector2(rect.Right - 0.5f, rect.Center.Y), Screen));

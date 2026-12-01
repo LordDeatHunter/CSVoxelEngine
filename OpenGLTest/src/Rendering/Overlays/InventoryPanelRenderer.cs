@@ -158,24 +158,33 @@ internal sealed class InventoryPanelRenderer
             _ui.Side.Draw(inventory, view, time, headingDegrees, creative);
     }
 
-    // The filter chips: each category's name and its used/capacity count, lit amber while on
+    // The list's tab strip: All, then each category's name and its used/capacity count, the selected one lit amber
     private void DrawFilterChips(Inventory inventory, InventoryView view)
     {
         var screen = _ui.ScreenSize;
-        for (var f = 0; f < InventoryView.Filters.Length; f++)
+        for (var f = 0; f < InventoryView.TabCount; f++)
         {
             var rect = InventoryPanelLayout.FilterRect(f, screen);
-            var category = InventoryView.Filters[f];
-            var on = view.IsFilterOn(f);
-            var name = PanelTabLabels.Title(category).ToUpperInvariant();
+            var on = view.IsTabSelected(f);
+            var name = f == 0 ? "ALL" : PanelTabLabels.Title(InventoryView.Filters[f - 1]).ToUpperInvariant();
             _ui.Bevel.Chip(rect, "", on);
             var title = _ui.FitLine(name, _ui.CountScale, rect.Size.X - 8f);
             _ui.DrawTextMiddle(title.Text, rect.Center - new Vector2(0f, 10f), title.Scale, on ? LampInk : Paint);
             using var _ = _ui.UseFont(UiFont.Body);
-            var count = _ui.FitLine(PanelTabLabels.Subtitle(inventory, category, creative: false), _ui.CountScale,
+            var subtitle = f == 0 ? AllCount(inventory) : PanelTabLabels.Subtitle(inventory, InventoryView.Filters[f - 1], creative: false);
+            var count = _ui.FitLine(subtitle, _ui.CountScale,
                 rect.Size.X - 8f);
             _ui.DrawTextMiddle(count.Text, rect.Center + new Vector2(0f, 12f), count.Scale, on ? LampInk : TextDim);
         }
+    }
+
+    // The All tab's count: everything held, across the pools the other tabs show
+    private static string AllCount(Inventory inventory)
+    {
+        var used = 0;
+        foreach (var category in InventoryView.Filters)
+            used += inventory.UsedOf(category);
+        return used.ToString();
     }
 
     // An item list row's rectangle: the row's own band, short of the scrollbar band while the list overflows

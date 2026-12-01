@@ -667,7 +667,7 @@ internal sealed class InventoryPanelInput
 
         if (renderManager.Ui.Panel.FilterAt(position) is { } filter)
         {
-            inventoryView.ToggleFilter(filter);
+            inventoryView.SelectTab(filter);
             return;
         }
 

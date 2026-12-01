@@ -21,14 +21,14 @@ public enum InventoryFocus
 }
 
 /// <summary>
-/// Selection state of the [E] inventory panel: which item categories the list shows (<see cref="Filters"/>), which
+/// Selection state of the [E] inventory panel: which tab the list shows (All or one of <see cref="Filters"/>), which
 /// page the side panel shows (<see cref="Page"/>), the two searches, and which list row is picked for preview (a
 /// stackable id, or a tool instance). Owned by <see cref="Program"/>; the panel in
 /// <see cref="InventoryPanelRenderer"/> only reads it.
 /// </summary>
 public sealed class InventoryView
 {
-    /// <summary>The categories the list's filter chips toggle, in the list's order.</summary>
+    /// <summary>The categories the list's tabs select between, after the All tab, in the list's order.</summary>
     public static readonly InventoryCategory[] Filters =
         [InventoryCategory.Blocks, InventoryCategory.Tools, InventoryCategory.Misc, InventoryCategory.Gear];
 
@@ -37,8 +37,11 @@ public sealed class InventoryView
     /// <summary>The panel's open and close easing, stepped by the UI pass.</summary>
     public PanelTransition Transition { get; } = new();
 
-    // Which filter chips are on, by index into Filters; none on lists every category
-    private readonly bool[] _filterOn = new bool[Filters.Length];
+    /// <summary>How many tabs the list's strip has: the All tab (index 0) and one per <see cref="Filters"/> entry.</summary>
+    public static readonly int TabCount = Filters.Length + 1;
+
+    // The selected tab: 0 is All, i + 1 is Filters[i]
+    private int _tab;
 
     /// <summary>The side panel's page.</summary>
     public SidePage Page { get; set; } = SidePage.Crafting;
@@ -49,21 +52,12 @@ public sealed class InventoryView
     /// <summary>The crafting page's recipe search field; an empty query shows every recipe the player may see.</summary>
     public SearchFieldState RecipeSearch { get; } = new();
 
-    /// <summary>Whether filter chip <paramref name="filter"/> (an index into <see cref="Filters"/>) is on.</summary>
-    public bool IsFilterOn(int filter) => _filterOn[filter];
+    /// <summary>Whether tab <paramref name="tab"/> (0 is All, else an index into <see cref="Filters"/> plus one) is the
+    /// selected one.</summary>
+    public bool IsTabSelected(int tab) => _tab == tab;
 
-    /// <summary>Whether the list shows <paramref name="category"/>: its chip is on, or no chip is.</summary>
-    public bool Lists(InventoryCategory category)
-    {
-        var any = false;
-        for (var i = 0; i < Filters.Length; i++)
-        {
-            if (!_filterOn[i]) continue;
-            if (Filters[i] == category) return true;
-            any = true;
-        }
-        return !any;
-    }
+    /// <summary>Whether the list shows <paramref name="category"/>: the All tab is selected, or its own tab is.</summary>
+    public bool Lists(InventoryCategory category) => _tab == 0 || Filters[_tab - 1] == category;
 
     /// <summary>The categories the list shows, in <see cref="Filters"/> order.</summary>
     public IReadOnlyList<InventoryCategory> ListedCategories()
@@ -75,20 +69,19 @@ public sealed class InventoryView
         return listed;
     }
 
-    /// <summary>Turns chip <paramref name="filter"/> on or off; the list restarts at its top.</summary>
-    public void ToggleFilter(int filter)
+    /// <summary>Selects tab <paramref name="tab"/> (see <see cref="IsTabSelected"/>); the list restarts at its top.</summary>
+    public void SelectTab(int tab)
     {
-        _filterOn[filter] = !_filterOn[filter];
+        _tab = tab;
         ScrollOffset = 0f;
         Search.ScrollOffset = 0f;
         Search.Highlight = -1;
     }
 
-    /// <summary>Shows <paramref name="category"/> alone (or every category for null), as if only its chip were on.</summary>
+    /// <summary>Shows <paramref name="category"/> alone (or every category for null) by selecting its tab.</summary>
     public void ShowOnly(InventoryCategory? category)
     {
-        for (var i = 0; i < Filters.Length; i++)
-            _filterOn[i] = Filters[i] == category;
+        _tab = category is { } c ? Array.IndexOf(Filters, c) + 1 : 0;
         ScrollOffset = 0f;
         Search.ScrollOffset = 0f;
         Search.Highlight = -1;
@@ -230,7 +223,7 @@ public sealed class InventoryView
         CraftScrollOffset = 0f;
         ScrollOffset = 0f;
         RecipeScrollOffset = 0f;
-        Array.Clear(_filterOn);
+        _tab = 0;
         Page = SidePage.Crafting;
     }
 }
