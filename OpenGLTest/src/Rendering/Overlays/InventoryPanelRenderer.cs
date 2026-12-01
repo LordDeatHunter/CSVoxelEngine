@@ -234,8 +234,9 @@ internal sealed class InventoryPanelRenderer
     /// </summary>
     internal void DrawEntryRow(UiRect row, UiRect list, int index, ushort id, string name, string count, bool selected,
         bool dim, float headingDegrees, float timeSeconds, Rarity rarity, Rgba? accent = null, float? durability = null,
-        float countInset = 0f, int hotbarSlot = -1)
+        float trailing = 0f, int hotbarSlot = -1)
     {
+        var layout = new ListRowLayout(row, RowIcon, trailing);
         var hovered = !selected && _ui.Pointer is { } pointer && row.Contains(pointer) && list.Contains(pointer);
         _ui.DrawRect(row.Center, row.Size, selected ? RowSelected : hovered ? HoverBackground : SlotBackground);
         var style = RarityStyle.Of(rarity);
@@ -244,26 +245,22 @@ internal sealed class InventoryPanelRenderer
         // The accent bar drawn over the chrome stays the row's status (equipped, ready, a recipe hit); the rarity
         // shows through the chrome and the name color (Uncommon's green equals the ready green).
         var barColor = accent ?? (selected ? SelectedBorderColor : SlotBorderColor);
-        _ui.DrawRect(new Vector2(row.Left + 2f, row.Center.Y), new Vector2(4f, row.Size.Y), dim ? TextDim : barColor);
+        _ui.DrawRect(layout.Accent.Center, layout.Accent.Size, dim ? TextDim : barColor);
 
-        var iconCenter = new Vector2(row.Left + RowIcon * 0.5f + 10f, row.Center.Y);
-        _ui.DrawIdIcon(iconCenter, RowIcon, id, headingDegrees, timeSeconds);
+        _ui.DrawIdIcon(layout.Icon.Center, RowIcon, id, headingDegrees, timeSeconds);
         if (hotbarSlot >= 0)
-            DrawHotbarChip(iconCenter, hotbarSlot);
+            DrawHotbarChip(layout.HotbarChip, hotbarSlot);
 
-        var countRight = row.Right - 8f - countInset;
-        var countWidth = _ui.TextWidth(count, _ui.CountScale);
-        _ui.DrawTextCenteredY(count, countRight - countWidth, row.Center.Y, _ui.CountScale,
+        var countWidth = count.Length == 0 ? 0f : _ui.TextWidth(count, _ui.CountScale);
+        _ui.DrawTextCenteredY(count, layout.CountLeft(countWidth), row.Center.Y, _ui.CountScale,
             dim && !selected ? TextDim : Rgba.White);
 
-        var nameLeft = iconCenter.X + RowIcon * 0.5f + 10f;
         using var _ = _ui.UseFont(UiFont.Body);
-        _ui.DrawTextCenteredY(_ui.FittedText(name, _ui.CountScale, countRight - countWidth - 12f - nameLeft), nameLeft,
-            row.Center.Y - (durability != null ? 4f : 0f), _ui.CountScale, dim && !selected ? TextDim : style.Color);
+        _ui.DrawTextCenteredY(_ui.FittedText(name, _ui.CountScale, layout.NameWidth(countWidth)), layout.NameLeft,
+            layout.NameCenterY(durability != null), _ui.CountScale, dim && !selected ? TextDim : style.Color);
 
         if (durability == null) return;
-        const float barWidth = 140f;
-        _ui.DrawDurabilityBar(new Vector2(nameLeft + barWidth * 0.5f, row.Center.Y + 11f), barWidth, durability.Value);
+        _ui.DrawDurabilityBar(layout.SublineCenter, ListRowLayout.SublineWidth, durability.Value);
     }
 
     // An owned item hit wears the same equipped marks as the list's own rows
@@ -291,7 +288,7 @@ internal sealed class InventoryPanelRenderer
         DrawEntryRow(ItemRow(row, offset, rowCount), ListClip(), row, id, name, mark.CountLabel(count.ToString()), selected,
             false, headingDegrees, timeSeconds, RowRarity(inventory, id, instance), mark.Accent,
             instance != 0 ? inventory.ToolDurabilityFraction(instance) : null,
-            InventoryPanelLayout.CatalogButtonGroupWidth + 12f, mark.HotbarSlot);
+            InventoryPanelLayout.CatalogButtonsTrailing, mark.HotbarSlot);
         for (var which = 0; which < InventoryPanelLayout.CatalogButtonCount; which++)
         {
             if (!InventoryPanelLayout.ShowsCatalogButton((InventoryPanelLayout.CatalogButton)which, id, instance)) continue;
@@ -326,12 +323,10 @@ internal sealed class InventoryPanelRenderer
     }
 
     // The hotbar key ("1".."9", "0") of the slot showing a row's item, on a chip over the icon's top-left corner
-    private void DrawHotbarChip(Vector2 iconCenter, int slot)
+    private void DrawHotbarChip(UiRect chip, int slot)
     {
-        var center = iconCenter - new Vector2(RowIcon * 0.5f - 4f);
-        var size = new Vector2(19f);
-        _ui.DrawRect(center, size, ChipBackground);
-        _ui.DrawBorder(center, size, Border.Thin, ReadyGreen);
-        _ui.DrawTextMiddle(EquippedMark.HotbarKey(slot), center, _ui.CapHeightScale(11f), Rgba.White);
+        _ui.DrawRect(chip.Center, chip.Size, ChipBackground);
+        _ui.DrawBorder(chip.Center, chip.Size, Border.Thin, ReadyGreen);
+        _ui.DrawTextMiddle(EquippedMark.HotbarKey(slot), chip.Center, _ui.CapHeightScale(11f), Rgba.White);
     }
 }

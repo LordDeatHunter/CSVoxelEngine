@@ -126,6 +126,22 @@ public sealed class WidgetLayoutTests
     }
 
     [Fact]
+    public void AListRowsTrailingButtonsPushTheCountLeftAndItsPartsStayInsideTheRow()
+    {
+        var rect = UiRect.FromTopLeft(new Vector2(40f, 0f), new Vector2(400f, 42f));
+        var plain = new ListRowLayout(rect, 30f);
+        var trailing = new ListRowLayout(rect, 30f, 120f);
+        Assert.True(trailing.CountRight <= plain.CountRight - 120f);
+        foreach (var row in new[] { plain, trailing })
+        {
+            Assert.True(row.Accent.Right <= row.Icon.Left);
+            Assert.True(row.Icon.Right < row.NameLeft);
+            Assert.True(row.NameCenterY(true) < row.SublineCenter.Y);
+            Assert.True(row.HotbarChip.Top >= rect.Top && row.HotbarChip.Left >= rect.Left);
+        }
+    }
+
+    [Fact]
     public void TheFrameContentIsInsideTheBorderAndBelowTheAccentBar()
     {
         var frame = PanelFrameLayout.Standard(UiRect.FromTopLeft(new Vector2(40f, 80f), new Vector2(400f, 300f)));

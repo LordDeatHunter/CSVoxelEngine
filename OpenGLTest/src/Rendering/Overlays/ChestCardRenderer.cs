@@ -18,8 +18,6 @@ namespace VoxelEngine.Rendering.Overlays;
 /// </summary>
 internal sealed class ChestCardRenderer
 {
-    private const float RowIcon = 28f;
-
     private readonly GL _gl;
     private readonly UIRenderer _ui;
 
@@ -29,8 +27,8 @@ internal sealed class ChestCardRenderer
         _ui = ui;
     }
 
-    /// <summary>Draws the card; <paramref name="hover"/> is the pointer in canvas units for the row hover look.</summary>
-    internal void Draw(ChestView view, bool searchFocused, Vector2? hover, float time, float headingDegrees)
+    /// <summary>Draws the card.</summary>
+    internal void Draw(ChestView view, bool searchFocused, float time, float headingDegrees)
     {
         var screen = _ui.ScreenSize;
         var card = ChestCardLayout.Card(screen);
@@ -90,7 +88,7 @@ internal sealed class ChestCardRenderer
         try
         {
             for (var i = first; i < end; i++)
-                DrawRow(ChestCardLayout.RowRect(i, screen, offset), i, contents[rows[i]], hover, list, time, headingDegrees);
+                DrawRow(ChestCardLayout.RowRect(i, screen, offset), i, contents[rows[i]], list, time, headingDegrees);
         }
         finally
         {
@@ -98,27 +96,13 @@ internal sealed class ChestCardRenderer
         }
     }
 
-    private void DrawRow(UiRect row, int index, ChestSlot slot, Vector2? hover, UiRect list, float time,
-        float headingDegrees)
+    // A chest row is an inventory list row: the rarity's own accent, no pick and no hotbar mark
+    private void DrawRow(UiRect row, int index, ChestSlot slot, UiRect list, float time, float headingDegrees)
     {
-        var hovered = hover is { } p && row.Contains(p) && list.Contains(p);
-        _ui.DrawRect(row.Center, row.Size, hovered ? HoverBackground : SlotBackground);
-
-        var style = RarityStyle.Of(Rarities.Of(slot.Id, slot.Instance));
-        _ui.Chrome.DrawRow(row.Center, row.Size, style, time, index);
-        _ui.DrawRect(new Vector2(row.Left + 2f, row.Center.Y), new Vector2(4f, row.Size.Y), style.AccentOr(SlotBorderColor));
-
-        var iconCenter = new Vector2(row.Left + RowIcon * 0.5f + 10f, row.Center.Y);
-        _ui.DrawIdIcon(iconCenter, RowIcon, slot.Id, headingDegrees, time);
-
-        var count = slot.Instance != null ? "" : slot.Count.ToString();
-        var countWidth = _ui.TextWidth(count, _ui.CountScale);
-        var nameLeft = iconCenter.X + RowIcon * 0.5f + 8f;
-        var nameWidth = row.Right - 8f - countWidth - nameLeft - 8f;
-        _ui.DrawTextCenteredY(_ui.FitText(ChestView.NameOf(slot), _ui.CountScale, nameWidth), nameLeft, row.Center.Y,
-            _ui.CountScale, style.Color);
-        if (count.Length > 0)
-            _ui.DrawTextCenteredY(count, row.Right - 8f - countWidth, row.Center.Y, _ui.CountScale, Rgba.White);
+        var rarity = Rarities.Of(slot.Id, slot.Instance);
+        _ui.Panel.DrawEntryRow(row, list, index, slot.Id, ChestView.NameOf(slot),
+            slot.Instance != null ? "" : slot.Count.ToString(), false, false, headingDegrees, time, rarity,
+            RarityStyle.Of(rarity).AccentOr(SlotBorderColor));
     }
 
     private static int Used(ChestState chest)

@@ -162,7 +162,7 @@ internal sealed class UiPasses
             if (chest.IsOpen || chest.Transition.Visible)
             {
                 _owner.Ui.SetOverlay(new Vector2(0f, chest.Transition.SlideY), chest.Transition.Alpha);
-                _owner.Ui.ChestCard.Draw(chest, view.Focus == InventoryFocus.ChestSearch, view.HoverCanvas, time, heading);
+                _owner.Ui.ChestCard.Draw(chest, view.Focus == InventoryFocus.ChestSearch, time, heading);
                 _owner.Ui.ClearOverlay();
             }
         }

@@ -341,13 +341,8 @@ internal sealed class InventoryPanelInput
     private void EnsureSearchHighlightVisible(int count)
     {
         var screen = renderManager.Ui.ScreenSize;
-        var viewport = InventoryPanelLayout.ListHeight(screen);
-        var rowTop = inventoryView.Search.Highlight * InventoryPanelLayout.RowHeight;
-        var offset = inventoryView.Search.ScrollOffset;
-        if (rowTop < offset)
-            offset = rowTop;
-        else if (rowTop + InventoryPanelLayout.RowHeight > offset + viewport)
-            offset = rowTop + InventoryPanelLayout.RowHeight - viewport;
+        var offset = ScrollList.OffsetToReveal(inventoryView.Search.Highlight, inventoryView.Search.ScrollOffset,
+            InventoryPanelLayout.RowHeight, InventoryPanelLayout.ListHeight(screen));
         inventoryView.Search.ScrollOffset = InventoryPanelLayout.ClampedOffset(offset, count, screen);
     }
 

@@ -124,9 +124,16 @@ public static class InventoryPanelLayout
     public static float CatalogButtonGroupWidth =>
         CatalogButtonCount * CatalogButtonWidth + (CatalogButtonCount - 1) * CatalogButtonGap;
 
+    /// <summary>Gap between the button group and the row's right edge.</summary>
+    public const float CatalogButtonInset = 6f;
+
+    /// <summary>The width a catalog row keeps free at its right for the button group (its
+    /// <see cref="Widgets.ListRowLayout.Trailing"/>), so the count ends left of the buttons.</summary>
+    public static float CatalogButtonsTrailing => CatalogButtonGroupWidth + CatalogButtonInset;
+
     /// <summary>Center of a catalog row's button <paramref name="which"/> (0..3), right-aligned.</summary>
     public static Vector2 CatalogButtonCenter(int row, float offset, Vector2 screen, int rowCount, int which) =>
-        new(RowRight(screen, rowCount) - 6f
+        new(RowRight(screen, rowCount) - CatalogButtonInset
             - (CatalogButtonCount - 1 - which) * (CatalogButtonWidth + CatalogButtonGap)
             - CatalogButtonWidth * 0.5f,
             RowCenterY(row, offset));

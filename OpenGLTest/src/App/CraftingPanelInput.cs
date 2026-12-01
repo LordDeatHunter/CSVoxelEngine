@@ -6,6 +6,7 @@ using VoxelEngine.Content.Recipes;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Rendering;
+using VoxelEngine.UI;
 using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.App;
@@ -222,13 +223,8 @@ internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryV
     private void KeepHighlightVisible(int count)
     {
         var search = view.RecipeSearch;
-        var viewport = SidePanelLayout.RecipeList(Screen).Size.Y;
-        var rowTop = search.Highlight * SidePanelLayout.RowHeight;
-        var offset = search.ScrollOffset;
-        if (rowTop < offset)
-            offset = rowTop;
-        else if (rowTop + SidePanelLayout.RowHeight > offset + viewport)
-            offset = rowTop + SidePanelLayout.RowHeight - viewport;
+        var offset = ScrollList.OffsetToReveal(search.Highlight, search.ScrollOffset, SidePanelLayout.RowHeight,
+            SidePanelLayout.RecipeList(Screen).Size.Y);
         search.ScrollOffset = SidePanelLayout.ClampedRecipeOffset(offset, count, Screen);
     }
 }
