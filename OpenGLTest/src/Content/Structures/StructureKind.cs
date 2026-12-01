@@ -19,5 +19,9 @@ public enum StructureKind
     Room,
 
     /// <summary>A hut of an abandoned cave outpost, stood on its hall's floor (<c>OutpostSites</c>); never a ruin.</summary>
-    Outpost
+    Outpost,
+
+    /// <summary>The surface building over a dungeon's shaft (<c>DungeonSpec.Entrance</c>), its rope hanging from the first
+    /// solid cell over its center column; never a ruin.</summary>
+    Entrance
 }

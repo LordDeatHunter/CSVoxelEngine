@@ -130,6 +130,9 @@ body wears.
   5 colors) and `blocks/tattered_canvas.png` (the abandoned campsite's tent cloth, 8 colors), 32x32 opaque, made by
   `tools/generate-poi-ruin-tiles.py`. Redraw at single-texel detail with 4-8 well-separated shades per hue (the bone
   reads on every face, since ribs run every way), then delete the generator.
+- [ ] **Saint's Knucklebone** — `items/saints_knucklebone.png` (the catacombs' relic, 32x32, 10 colors: a gold-bound
+  knucklebone on a red cord), made by `tools/generate-catacomb-relic-sprite.py`. Redraw, then delete the generator. The
+  `catacomb_chest` wears the miner's chest skin and the `reliquary_chest` the iron chest's until they have their own.
 - [ ] **Spider silk and scorpion stinger** — `spider_silk.png`, `scorpion_stinger.png` (32x32, drawn at half
   resolution, small palettes). Made by
   `tools/generate-crawler-item-sprites.py`: replace them by editing that generator (or remove it in the same change), or a

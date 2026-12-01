@@ -16,6 +16,7 @@ using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
 using Xunit;
 using Stage = VoxelEngine.WorldGen.WorldgenStageTimer.Stage;
+using VoxelEngine.WorldGen.Structures.Dungeons;
 
 namespace VoxelEngine.Tests.WorldGen;
 
@@ -100,6 +101,8 @@ public sealed class StampGateTests
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => RuinPlacement.StampUnderground(b, ref s, x, y, z), false),
         new("WaystonesSurface", Stage.WaystonesSurface, (_, nb) => WaystonePlacement.SurfaceBand(nb),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => WaystonePlacement.StampSurface(b, ref s, x, y, z), false),
+        new("Dungeons", Stage.Dungeons, (_, nb) => DungeonPlacement.WriteBand(nb),
+            (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => DungeonPlacement.Stamp(b, ref s, x, y, z), false),
         new("WaystonesUnderground", Stage.WaystonesUnderground, (_, nb) => WaystonePlacement.UndergroundBand(nb),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => WaystonePlacement.StampUnderground(b, ref s, x, y, z), false),
         new("Geodes", Stage.Geodes, (_, _) => GeodeGenerator.WriteBand(),

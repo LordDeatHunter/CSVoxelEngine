@@ -1,0 +1,44 @@
+namespace VoxelEngine.Content.Definitions;
+
+/// <summary>
+/// The JSON shape of <c>data/dungeons/&lt;name&gt;.json</c>: a buried room-set dungeon reached down a rope shaft from a
+/// surface entrance (<c>Content.Dungeons.DungeonLoader</c> compiles it to a <c>DungeonSpec</c>).
+/// </summary>
+public sealed class DungeonDefinition
+{
+    /// <summary>The room set its rooms come from (<c>"kind": "room"</c> templates naming it).</summary>
+    public string? Set { get; set; }
+
+    /// <summary>Optional: a room of the set always laid first, at the bottom floor's center (the relic chamber).</summary>
+    public string? Heart { get; set; }
+
+    /// <summary>The <c>"kind": "entrance"</c> template stood on the ground over the shaft.</summary>
+    public string? Entrance { get; set; }
+
+    /// <summary>Log2 of the hashed cell edge in blocks; each cell rolls <see cref="Chance"/> for one dungeon.</summary>
+    public int? CellShift { get; set; }
+
+    /// <summary>The share of cells holding a dungeon, before the site rules refuse some.</summary>
+    public float? Chance { get; set; }
+
+    /// <summary>Optional: the surface biome names its entrance may stand in; omitted means every land biome.</summary>
+    public string[]? Biomes { get; set; }
+
+    /// <summary>The fewest and most floors, <c>[min, max]</c>.</summary>
+    public int[]? Floors { get; set; }
+
+    /// <summary>The most rooms per floor, bottom floor first; the last entry repeats for higher floors.</summary>
+    public int[]? MaxRooms { get; set; }
+
+    /// <summary>How far any room may reach from the layout's center, in columns on each axis.</summary>
+    public int? MaxExtent { get; set; }
+
+    /// <summary>The fewest and most rows of ground over the top floor's ceiling at the shaft, <c>[min, max]</c>.</summary>
+    public int[]? Cover { get; set; }
+
+    /// <summary>The block lining the shaft.</summary>
+    public string? ShaftWall { get; set; }
+
+    /// <summary>The climbable block hanging down the shaft.</summary>
+    public string? ShaftRope { get; set; }
+}

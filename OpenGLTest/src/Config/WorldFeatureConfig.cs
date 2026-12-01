@@ -199,6 +199,16 @@ public static class WorldFeatureConfig
     // Rock an underground room keeps between its roof and the ground over its center
     public const int RuinUndergroundCover = 16;
 
+    // --- Buried dungeons (DungeonPlacement): data/dungeons room-set layouts under a rope shaft from a surface entrance ---
+    public const bool DungeonsEnabled = true;
+    // Rows of ground every sampled column over a dungeon keeps above its top ceiling, so no room breaks out of a hillside
+    public const int DungeonMinCover = 3;
+    // Rows a dungeon's bottom floor keeps over the barrier's top
+    public const int DungeonBarrierMargin = 8;
+    public const int DungeonLayoutAttempts = 200;
+    public const int DungeonCacheCapacity = 512;
+    public const int DungeonCacheGenerations = 4;
+
     // --- Basalt ruins (BasaltRuinPlacement): a basalt_ruin room-set layout in a hell hall's core, 1-3 floors, collapsed ---
     public const bool BasaltRuinsEnabled = true;
     // One hashed cell of 1 << shift blocks per hell layer may hold one; the site must land in a hall core

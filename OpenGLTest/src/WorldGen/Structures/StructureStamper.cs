@@ -16,6 +16,20 @@ public static class StructureStamper
     /// <summary>The footprint's west-north corner column for a template centered on column <paramref name="center"/>.</summary>
     public static int OriginOf(int center, StructureTemplate template) => center - template.Size / 2;
 
+    /// <summary>Writes block <paramref name="id"/> at chunk cell <paramref name="index"/> with <paramref name="cellState"/>
+    /// assigned, never ORed (the block id decides what the state byte means), allocating the chunk's state array only once a
+    /// cell needs one. The one cell write every worldgen stamp of packed or stateful cells shares.</summary>
+    internal static void WriteCell(ushort[] blocks, ref byte[]? state, int index, ushort id, byte cellState)
+    {
+        blocks[index] = id;
+        if (cellState != 0 || state != null)
+            (state ??= new byte[Chunk.Size * Chunk.Size * Chunk.Size])[index] = cellState;
+    }
+
+    /// <summary><see cref="WriteCell(ushort[], ref byte[], int, ushort, byte)"/> for a packed <see cref="StructureCell"/>.</summary>
+    internal static void WriteCell(ushort[] blocks, ref byte[]? state, int index, int cell) =>
+        WriteCell(blocks, ref state, index, StructureCell.BlockOf(cell), StructureCell.StateOf(cell));
+
     /// <summary>
     /// Writes the cells of <paramref name="template"/>, turned <paramref name="turns"/> quarter turns clockwise, whose west-north
     /// bottom corner sits at (<paramref name="originX"/>, <paramref name="originY"/>, <paramref name="originZ"/>), into the chunk
@@ -56,14 +70,10 @@ public static class StructureStamper
                 wrote = true;
                 continue;
             }
-            blocks[index] = id;
-
-            // Assign, never OR: the block id decides what the state byte means
             var cellState = StructureCell.StateOf(cell);
             if (chestBiomes != null && id != BlockType.Air && BlockType.ById[id].Chest is { TierTables: not null })
                 cellState |= ChestProfile.TierState(chestBiomes.Cells[index]);
-            if (cellState != 0 || state != null)
-                (state ??= new byte[Chunk.Size * Chunk.Size * Chunk.Size])[index] = cellState;
+            WriteCell(blocks, ref state, index, id, cellState);
             wrote = true;
         }
         return wrote;

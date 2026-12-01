@@ -1,0 +1,26 @@
+{
+  // Sunken catacombs: run with VOXEL_SCRIPT=visual-examples/catacombs.json VOXEL_TIME=147 from OpenGLTest/ (default seed,
+  // Dynamic). Films the four-floor catacombs at (-654, 13, 398): the crypt-house entrance from the south and the east, the
+  // top room the shaft drops into (with the rope) and the reliquary at the bottom floor's center.
+  // Shots land in visual/catacombs/.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-654.5, 30, 405.5], "yaw": -90, "pitch": -62 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "screenshot", "name": "entrance-south", "hideHud": true },
+    { "op": "teleport", "pos": [-647.5, 30, 398.5], "yaw": 180, "pitch": -62 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "entrance-east", "hideHud": true },
+    { "op": "give", "block": "torch", "count": 1 },
+    { "op": "teleport", "pos": [-652.5, 5.0, 400.5], "yaw": -135, "pitch": 5 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "look", "yaw": -125, "pitch": 5 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "look", "yaw": -135, "pitch": 5 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "top-room-rope", "hideHud": true },
+    { "op": "teleport", "pos": [-655.5, -8.5, 410.0], "yaw": 90, "pitch": -25 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "reliquary", "hideHud": true }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  // The catacombs' reliquary (blocks/reliquary_chest.json): always the relic, the saint's knucklebone, on top of a crypt
+  // chest's haul.
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/saints_knucklebone", "rarity": { "min": "epic", "max": "legendary" } } ] },
+    { "rolls": 1, "entries": [ { "table": "ruin_catacomb" } ] },
+    { "rolls": 1, "entries": [ { "table": "ruin_catacomb" } ] }
+  ]
+}

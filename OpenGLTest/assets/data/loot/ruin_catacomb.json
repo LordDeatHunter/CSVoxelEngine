@@ -1,0 +1,8 @@
+{
+  // A crypt chest of the sunken catacombs (blocks/catacomb_chest.json): the underground ruin table plus grave goods.
+  "pools": [
+    { "rolls": 1, "entries": [ { "table": "ruin_underground" } ] },
+    { "chance": 0.8, "rolls": { "min": 1, "max": 2 }, "entries": [ { "item": "item/bone", "count": { "min": 2, "max": 6 } }, { "item": "item/spider_silk", "count": { "min": 1, "max": 3 } }, { "item": "item/flint_arrow", "count": { "min": 2, "max": 6 } }, { "item": "item/silver_flecks", "count": { "min": 1, "max": 3 } } ] },
+    { "chance": 0.3, "rolls": 1, "entries": [ { "item": "item/silver_ring", "rarity": { "min": "uncommon", "max": "rare" } }, { "item": "item/gold_ring", "rarity": { "min": "uncommon", "max": "rare" } }, { "item": "item/mana_draught", "count": { "min": 1, "max": 2 } } ] }
+  ]
+}

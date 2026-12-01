@@ -166,11 +166,7 @@ public static class TowerGenerator
             {
                 var cell = Merge(site, ring, step, x, y, z);
                 if (cell < 0) continue;
-                var index = Chunk.Idx(x - worldX0, y - worldY0, z - worldZ0);
-                blocks[index] = StructureCell.BlockOf(cell);
-                var cellState = StructureCell.StateOf(cell);
-                if (cellState != 0 || state != null)
-                    (state ??= new byte[Chunk.Size * Chunk.Size * Chunk.Size])[index] = cellState;
+                StructureStamper.WriteCell(blocks, ref state, Chunk.Idx(x - worldX0, y - worldY0, z - worldZ0), cell);
             }
         }
     }

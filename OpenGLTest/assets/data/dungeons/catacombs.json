@@ -1,0 +1,16 @@
+{
+  // The sunken catacombs: two to four floors of burial halls (room set catacombs) under a small crypt house, reached down
+  // a rope in a stone-lined shaft into the top floor; the reliquary, holding the relic, is always at the bottom floor's
+  // center. Placed by DungeonPlacement (WorldGen/Structures/Dungeons).
+  "set": "catacombs",
+  "heart": "catacomb_reliquary",
+  "entrance": "catacomb_entrance",
+  "cellShift": 9,
+  "chance": 0.5,
+  "floors": [2, 4],
+  "maxRooms": [7, 5, 4, 3],
+  "maxExtent": 24,
+  "cover": [5, 10],
+  "shaftWall": "stone_bricks",
+  "shaftRope": "rope"
+}

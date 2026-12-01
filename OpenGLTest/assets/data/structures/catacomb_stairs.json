@@ -1,0 +1,78 @@
+{
+  // A stair room of the catacombs: a two-wide flight climbs east along the south wall through a hole in the
+  // ceiling to the floor above (stairsUp).
+  "kind": "room",
+  "set": "catacombs",
+  "weight": 1.5,
+  "palette": {"b": "stone_bricks", "m": "mossy_cobblestone", "k": "cobblestone", "s": "cobblestone_slab", "B": "bone_block", "x": "bone_pile", "K": "bleached_skull", "w": "cobweb", "L": "lantern", "C": {"block": "catacomb_chest", "facing": "south"}, "R": {"block": "reliquary_chest", "facing": "north"}},
+  "doors": [{"side": "north", "offset": 4}, {"side": "west", "offset": 4}],
+  "stairsUp": [[4, 6], [5, 6], [4, 7], [5, 7]],
+  "layers": [
+    [
+      "bbbbbbbbb",
+      "bbbbbkbmb",
+      "bbbkbmbbb",
+      "bkbmbbbbb",
+      "bmbbbbkbb",
+      "bbbbkbbbb",
+      "bbkbbbmbb",
+      "bbbbmbbkb",
+      "bbbbbbbbb"
+    ],
+    [
+      "bmbbbbbmb",
+      "m.......b",
+      "b.......b",
+      "b.......b",
+      "b.......b",
+      "b.......m",
+      "b.bkkk..b",
+      "m.bkkk..b",
+      "bbbbbmbbb"
+    ],
+    [
+      "bbmbbbbbm",
+      "b.......b",
+      "m.......b",
+      "b.......b",
+      "b.......b",
+      "b.......b",
+      "b..bkk..m",
+      "b..bkk..b",
+      "mbbbbbmbb"
+    ],
+    [
+      "bbbmbbbbb",
+      "b.......m",
+      "b.......b",
+      "m.......b",
+      "b.......b",
+      "b.......b",
+      "b...bk..b",
+      "b...bk..m",
+      "bmbbbbbmb"
+    ],
+    [
+      "bbbbmbbbb",
+      "bw.....wb",
+      "b.......m",
+      "b.......b",
+      "m.......b",
+      "b.......b",
+      "b....b..b",
+      "b....b.wb",
+      "bbmbbbbbm"
+    ],
+    [
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb"
+    ]
+  ]
+}

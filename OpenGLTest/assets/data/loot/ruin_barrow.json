@@ -1,0 +1,8 @@
+{
+  // A burial barrow (structures/burial_barrow.json): the surface ruin table plus grave goods and the spiders' leavings.
+  "pools": [
+    { "rolls": 1, "entries": [ { "table": "ruin_surface" } ] },
+    { "chance": 0.8, "rolls": 1, "entries": [ { "item": "item/spider_silk", "count": { "min": 1, "max": 4 } }, { "item": "item/bone", "count": { "min": 2, "max": 5 } } ] },
+    { "chance": 0.3, "rolls": 1, "entries": [ { "item": "item/copper_ring", "rarity": { "min": "common", "max": "uncommon" } }, { "item": "item/copper_dagger" }, { "item": "item/gold_ingot" } ] }
+  ]
+}

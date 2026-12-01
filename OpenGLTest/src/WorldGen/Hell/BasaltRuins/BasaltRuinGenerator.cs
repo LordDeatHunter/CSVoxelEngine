@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Structures;
+using VoxelEngine.WorldGen.Structures;
 
 namespace VoxelEngine.WorldGen.Hell.BasaltRuins;
 
@@ -72,11 +73,6 @@ public static class BasaltRuinGenerator
 
     private static void Write(ushort[] blocks, ref byte[]? state, int x, int y, int z, int cell)
     {
-        if (cell < 0) return;
-        var index = Chunk.Idx(x, y, z);
-        blocks[index] = StructureCell.BlockOf(cell);
-        var cellState = StructureCell.StateOf(cell);
-        if (cellState != 0 || state != null)
-            (state ??= new byte[Chunk.Size * Chunk.Size * Chunk.Size])[index] = cellState;
+        if (cell >= 0) StructureStamper.WriteCell(blocks, ref state, Chunk.Idx(x, y, z), cell);
     }
 }

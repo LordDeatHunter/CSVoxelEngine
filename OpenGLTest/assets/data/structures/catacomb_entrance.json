@@ -1,0 +1,73 @@
+{
+  // The catacombs' entrance (dungeons/catacombs.json): a small stone crypt house, its door to the south, a hole in
+  // its floor over the shaft and the rope hung from the middle of its stepped roof down into the catacombs.
+  "kind": "entrance",
+  "weight": 1,
+  "groundLayer": 1,
+  "palette": {"b": "stone_bricks", "m": "mossy_cobblestone", "k": "cobblestone", "s": "cobblestone_slab", "B": "bone_block", "x": "bone_pile", "K": "bleached_skull", "w": "cobweb", "L": "lantern", "C": {"block": "catacomb_chest", "facing": "south"}, "R": {"block": "reliquary_chest", "facing": "north"}},
+  "layers": [
+    [
+      "bbbbbbb",
+      "bbbbbbb",
+      "bbbbbbb",
+      "bbb.bbb",
+      "bbbbbbb",
+      "bbbbbbb",
+      "bbbbbbb"
+    ],
+    [
+      "       ",
+      " bmbbb ",
+      " m..xm ",
+      " b...b ",
+      " b...b ",
+      " bm.bb ",
+      "       "
+    ],
+    [
+      "       ",
+      " mbbbm ",
+      " b...b ",
+      " b...b ",
+      " b...b ",
+      " mb.bm ",
+      "       "
+    ],
+    [
+      "       ",
+      " bbbmb ",
+      " bw..b ",
+      " b...b ",
+      " m..wm ",
+      " bbbmb ",
+      "       "
+    ],
+    [
+      "sssssss",
+      "sbbbbbs",
+      "sbbbbbs",
+      "sbbbbbs",
+      "sbbbbbs",
+      "sbbbbbs",
+      "sssssss"
+    ],
+    [
+      "       ",
+      " sssss ",
+      " sbbbs ",
+      " sbbbs ",
+      " sbbbs ",
+      " sssss ",
+      "       "
+    ],
+    [
+      "       ",
+      "       ",
+      "       ",
+      "   s   ",
+      "       ",
+      "       ",
+      "       "
+    ]
+  ]
+}

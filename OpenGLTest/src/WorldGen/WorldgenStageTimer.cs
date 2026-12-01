@@ -109,6 +109,8 @@ internal sealed class WorldgenStageTimer
         RuinsUnderground,
         /// <summary>WaystonePlacement.StampUnderground.</summary>
         WaystonesUnderground,
+        /// <summary>DungeonPlacement.Stamp: the buried room-set dungeons, their shafts and entrances.</summary>
+        Dungeons,
         /// <summary>IceSpikeGenerator.Stamp.</summary>
         IceSpikes,
         /// <summary>SnowGenerator.StampGround and StampCanopy.</summary>

@@ -6,6 +6,7 @@ using VoxelEngine.Audio;
 using VoxelEngine.Content.Aspects;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Definitions;
+using VoxelEngine.Content.Dungeons;
 using VoxelEngine.Content.Loot;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Content.Quests;
@@ -169,6 +170,7 @@ public static class ContentRegistry
         EntityLoader.ValidateHatches();
         GearSetLoader.LoadSets(Path.Combine(assetsRoot, "data", "sets"));
         StructureLoader.LoadStructures(Path.Combine(assetsRoot, "data", "structures"));
+        DungeonLoader.LoadDungeons(Path.Combine(assetsRoot, "data", "dungeons"));
         QuestLoader.LoadQuests(Path.Combine(assetsRoot, "data", "quests"));
         ChampionLootTiers.Load(Path.Combine(assetsRoot, "data", "loot", "champion", "tiers.json"));
     }

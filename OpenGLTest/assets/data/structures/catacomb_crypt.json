@@ -1,0 +1,76 @@
+{
+  // A family crypt (room set catacombs): four slab-lidded sarcophagi in two rows and a chest against the east wall.
+  "kind": "room",
+  "set": "catacombs",
+  "weight": 1.5,
+  "palette": {"b": "stone_bricks", "m": "mossy_cobblestone", "k": "cobblestone", "s": "cobblestone_slab", "B": "bone_block", "x": "bone_pile", "K": "bleached_skull", "w": "cobweb", "L": "lantern", "C": {"block": "catacomb_chest", "facing": "south"}, "R": {"block": "reliquary_chest", "facing": "north"}},
+  "doors": [{"side": "north", "offset": 4}, {"side": "south", "offset": 4}],
+  "layers": [
+    [
+      "bbbbbbbbb",
+      "bbbbbkbmb",
+      "bbbkbmbbb",
+      "bkbmbbbbb",
+      "bmbbbbkbb",
+      "bbbbkbbbb",
+      "bbkbbbmbb",
+      "bbbbmbbkb",
+      "bbbbbbbbb"
+    ],
+    [
+      "bmbbbbbmb",
+      "m.......b",
+      "b.b...b.b",
+      "b.b...b.b",
+      "bx.....Cb",
+      "b.b...b.m",
+      "b.b...b.b",
+      "m.......b",
+      "bbbbbmbbb"
+    ],
+    [
+      "bbmbbbbbm",
+      "b.......b",
+      "m.s...s.b",
+      "b.s...s.b",
+      "b.......b",
+      "b.s...s.b",
+      "b.s...s.m",
+      "b.......b",
+      "mbbbbbmbb"
+    ],
+    [
+      "bbbmbbbbb",
+      "b.......m",
+      "b.......b",
+      "m.......b",
+      "b.......b",
+      "b.......b",
+      "b.......b",
+      "b.......m",
+      "bmbbbbbmb"
+    ],
+    [
+      "bbbbmbbbb",
+      "bw.....wb",
+      "b.......m",
+      "b.......b",
+      "m.......b",
+      "b.......b",
+      "b.......b",
+      "bw.....wb",
+      "bbmbbbbbm"
+    ],
+    [
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb"
+    ]
+  ]
+}

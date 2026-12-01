@@ -31,7 +31,7 @@ public static class RoomLayoutBuilder
         var links = new List<RoomLink>();
         var linked = new HashSet<(int X, int Z, int Floor)>();
 
-        var first = Pick(templates, rng);
+        var first = options.FirstRoom ?? Pick(templates, rng);
         rooms.Add(new PlacedRoom(first, rng.NextInt(4), -first.Size / 2, -first.Size / 2, 0));
         GrowFloor(0, rooms, links, linked, templates, rng, options);
         for (var floor = 1; floor < options.Floors; floor++)

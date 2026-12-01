@@ -153,7 +153,8 @@ outpost lantern case in `ChestServerTests` (its hanging and standing lanterns re
 
 A structure is a hand-authored template under `assets/data/structures/<name>.json`, loaded after the blocks by
 `StructureLoader` into `StructureRegistry` (`Content/Structures/`; errors name the file): `kind` (`surface`, `underground`,
-`hell`, `sky`; `outpost` is a hut of an abandoned outpost, never a ruin), `weight`, optional `biomes` (surface only), `groundLayer` (the layer standing on the anchor floor level;
+`hell`, `sky`; `outpost` is a hut of an abandoned outpost and `entrance` the surface building over a buried dungeon's shaft
+(see "Buried dungeons"), neither ever a ruin), `weight`, optional `biomes` (surface only), `groundLayer` (the layer standing on the anchor floor level;
 the layers under it are dug in), a `palette` (a key to a block name, or `{"block", "facing"}`) and `layers`, bottom first, each
 an array of rows north to south of palette keys west to east (a space writes nothing, `.` writes air). A footprint is square, at
 most `StructureRegistry.MaxSize` (17) wide (a `room` template `MaxRoomSize`, 33) and `MaxHeight` (24) tall. A compiled cell is an `int` packed by
@@ -179,15 +180,17 @@ actual maximum reach.
 site (jittered), its template and its turn from the hash, a pure function of (cell, seed). **Surface** ruins (stage
 `RuinsSurface`, after the wells) need a land biome, dry ground and a footprint within `RuinSurfaceMaxStep` of level; a
 template's own `maxStep` (surface ruins only) allows rougher ground and sits it on the footprint's lowest column, so higher
-ground buries part of it and none of it hangs in the air (`fossil_ribcage` in the dunes). Seven ship: `ruined_hall` and
+ground buries part of it and none of it hangs in the air (`fossil_ribcage` in the dunes). Eight ship: `ruined_hall` and
 `watch_pillars` anywhere, `abandoned_campsite` (forest, taiga, steppe: a collapsed `tattered_canvas` tent, a cold fire ring),
 `standing_stones` (steppe, forest, frozen: a menhir ring round an altar), `abandoned_farmstead` (forest, steppe, savanna: a
 roofless cottage, a fenced field of cotton, a two-deep well), `collapsed_watchtower` (every wooded or grass biome: a 5x5 shell
-fallen east) and `fossil_ribcage` (desert: `bone_block` ribs and skull half sunk in the sand, its chest buried under them).
+fallen east), `fossil_ribcage` (desert: `bone_block` ribs and skull half sunk in the sand, its chest buried under them) and
+`burial_barrow` (taiga, frozen, steppe: a grassy mound over a sunken stone chamber, entered down four steps, holding a bier,
+cobwebs and a few `spider_egg_sac`s, which hatch only when broken or landed on: the den's proximity burst is the den's own).
 A ruin may carry its realm's `ruin_chest_<kind>` or a chest of its own (`ruin_chest_campsite`, `_farmstead`,
-`_watchtower`, `_stones`, `_fossil`: the weathered chest's skin with a `loot/ruin_<place>` table nesting `ruin_surface` plus a
+`_watchtower`, `_stones`, `_fossil`, `_barrow`: the weathered chest's skin with a `loot/ruin_<place>` table nesting `ruin_surface` plus a
 flavor pool); `StructureTests` holds every ruin to some loot chest. `visual-examples/places-of-interest.json`
-(`VOXEL_TIME=147`, Dynamic) films the nearest of the five.
+(`VOXEL_TIME=147`, Dynamic) films the nearest of the six, the barrow inside and out.
 **Underground** rooms (`RuinsUnderground`) sit at a hashed depth between the barrier and `RuinUndergroundCover` under the
 ground at their center and are sealed by their own walls; they (and their waystone chambers) are stamped after the geodes, the
 cave life, the gravel pockets and the pools, so none of those is left inside a room. Their `ruin_chest_underground` is a
@@ -212,7 +215,8 @@ corner, at least one), and optional `stairsUp` lists `[x, z]` inner cells whose 
 climb through them). Every room of one set shares a height, so floors stack on one rhythm (`StructureLoader.ValidateRoomSets`);
 `RoomSpec` holds the set, doors and stairs for the four turns, and `StructureRegistry.RoomsOf(set)` lists a set.
 `RoomLayoutBuilder.Build(set, hash, RoomLayoutOptions)` (`WorldGen/Structures/Rooms/`) is the generic, pure layout any structure
-can reuse: one room centered on the origin, then again and again an open door picks a template and turn with a door on the
+can reuse: one room centered on the origin (`RoomLayoutOptions.FirstRoom` when given, a dungeon's heart, else a weighted
+pick), then again and again an open door picks a template and turn with a door on the
 facing wall, placed so the two doors share one wall cell, kept when it stays inside `MaxExtent` and overlaps no room of its floor
 (wall to wall is allowed). Rooms of different sizes leave gaps, so a layout is irregular, not a grid; a placed room's door that
 meets another room's facing door opens too (a loop), and a door with no partner stays wall. A higher floor starts with a room
@@ -275,5 +279,35 @@ origin): a pure function of the seed (salt `0x5A57`) that tries `WaystoneSpawnSi
 distance stepping out from `WaystoneSpawnMinDistance` to `WaystoneSpawnMaxDistance`, the first site passing `TrySurfaceGround`
 winning with a surface satellite of that site's biome. It is worldgen, so an older save gains it only in chunks it never
 saved.
+
+### Buried dungeons
+
+A **buried dungeon** is a room-set layout sunk under the ground and reached down a rope shaft from a building on the surface,
+one kind per `assets/data/dungeons/<name>.json` (`DungeonLoader` into `DungeonRegistry`, `Content/Dungeons/`, after the
+structures; errors name the file): `set` (a room set, see "Room sets"), optional `heart` (a room of the set laid first at the
+bottom floor's center: the relic chamber), `entrance` (a template of kind `entrance`, odd and level like a surface ruin, whose
+center column holds a solid cell over open rows above its ground layer: the rope's anchor), `cellShift` and `chance`, optional
+`biomes`, `floors` `[min, max]`, `maxRooms` per floor (bottom first), `maxExtent`, `cover` `[min, max]` (rows of ground over the
+top ceiling at the shaft) and the `shaftWall` and `shaftRope` blocks. `DungeonPlacement` (`WorldGen/Structures/Dungeons/`,
+tuning `WorldFeatureConfig.Dungeon*`, stage `Dungeons` after the underground ruins and their waystones, before the snow)
+hashes one cell per kind (salt: a stable hash of the file name), rolls the floors and grows the layout
+(`RoomLayoutBuilder`, the heart first, refusing a layout under its minimum floors so the shaft never lands in the heart); the
+shaft drops over the inside center of the top floor's first room, and the site stands only where the entrance finds a surface
+ruin's ground there (`RuinPlacement.TrySurfaceGround`, in an allowed biome), every sampled column over the rooms keeps
+`DungeonMinCover` rows of ground over the top ceiling (no room breaks out of a hillside), the bottom stays
+`DungeonBarrierMargin` over the barrier and no owned volcano box meets it. `DungeonGenerator.CellAt` is the one cell rule the
+stamp and any point query share: the rope down the shaft's center from the anchor to the lowest open cell of the room under it,
+else the entrance's own cell, else the lining ringing the shaft from the top ceiling to the ground, else the layout's cell.
+Every room should keep its center column clear, since the shaft may drop into any of them. Cached per (kind, cell); worldgen
+only, so the far LOD draws none (`DungeonTests`, a `StampGateTests` row).
+
+The **sunken catacombs** (`dungeons/catacombs.json`, cell 512, chance 0.5, two to four floors) are the first: the `catacombs`
+set (`catacomb_niche_hall`, `_ossuary`, `_crypt`, `_stairs`, `_crossing` and the heart `catacomb_reliquary`, six rows each)
+under `catacomb_entrance`, a small stone crypt house; stone-brick halls of bone niches, bone banks and slab-lidded sarcophagi,
+`catacomb_chest`s (`loot/ruin_catacomb`, nesting `ruin_underground`) in the crypts, and in the reliquary, lit by four lanterns
+on its dais, the `reliquary_chest` (the iron chest's skin, `loot/catacomb_reliquary`): always the **Saint's Knucklebone**, an
+epic-to-legendary accessory (more health, more damage to the undead) found nowhere else, over two crypt hauls. About one in
+eight 512-block cells holds them on the default seed, the nearest 300 blocks out; `visual-examples/catacombs.json`
+(`VOXEL_TIME=147`) films the four-floor one at (-654, 13, 398): the entrance, the top room under the rope and the reliquary.
 
 Issue #10 translates the entire barrier band and hell entry down exactly 200 blocks. The existing magma-deep entry stays at -264, extending the overworld deep band by 200 blocks; cave/ore bands, ruins, LOD underground bounds, mob spawns, fog, difficulty and waystone realms all read these shared bounds. Hell noise remains world-aligned; newly generated terrain changes, while modified saved chunks keep their snapshots.

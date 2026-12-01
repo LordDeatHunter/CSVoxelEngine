@@ -685,7 +685,13 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   the distance
         StructureLocator.cs    # /locate: the nearest tower (TowerLocateRings), volcano (VolcanoLocateRings), den, outpost or grove from worldgen,
                                #   exact by roll distance, and the landing beside it; main thread, never on a client
-        StructureStamper.cs    # writes a template part inside one chunk, clipped at its border and to a y window
+        StructureStamper.cs    # writes a template part inside one chunk, clipped at its border and to a y window; WriteCell,
+                               #   the one id + state cell write every packed-cell stamp shares
+        Dungeons/              # the buried dungeons (see "Buried dungeons"), namespace VoxelEngine.WorldGen.Structures.Dungeons
+          DungeonPlacement.cs  # per kind: hashed cells, the layout (heart first), the shaft over the top floor's first room,
+                               #   the entrance's ground, cover, burial and barrier checks; cached; the band and the stamp
+          DungeonGenerator.cs  # the one cell rule (rope, entrance, shaft lining, rooms) and the per-chunk stamp
+          DungeonSite.cs       # one accepted dungeon: layout origin, shaft, ground, entrance turn, rope bottom; bounds
         LootChestSeal.cs       # seals every loot chest a chunk generated (ChestProfile.SealedBit), and on a save's restore the
                                #   ones no player placed, so only a generated chest rolls its loot
         Rooms/                 # the generic room layout (see "Room sets"), namespace VoxelEngine.WorldGen.Structures.Rooms
@@ -693,7 +699,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
           RoomLayout.cs        # the joined rooms of one set on 1+ floors; CellAt (doors opened, stair holes cut), RoomAt
           RoomLayoutBuilder.cs # grows a layout from a set, a hash and options: rooms attached door to door, loops,
                                #   higher floors over stair rooms; pure
-          RoomLayoutOptions.cs # floors, max rooms per floor, extent, attempts
+          RoomLayoutOptions.cs # floors, max rooms per floor, extent, attempts, an optional fixed first room (a heart)
           RoomLink.cs          # an opened door: the two rooms and the shared wall cell
         WaystonePlacement.cs   # a waystone satellite a short walk from a placed ruin, by the ruin's realm rule
         TowerPlacement.cs      # the battle towers: 1536-block hashed cells (salt 0x5E7F), the cached

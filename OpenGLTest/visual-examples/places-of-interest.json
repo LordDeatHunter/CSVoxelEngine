@@ -1,8 +1,8 @@
 {
   // Surface places of interest: run with VOXEL_SCRIPT=visual-examples/places-of-interest.json VOXEL_TIME=147 from
   // OpenGLTest/ (default seed, Dynamic). Frames the nearest abandoned campsite, standing stones, farmstead, collapsed
-  // watchtower (from just over the ground, under its forest canopy) and desert ribcage from the south and the east.
-  // Shots land in visual/places-of-interest/.
+  // watchtower (from just over the ground, under its forest canopy) and desert ribcage from the south and the east, then
+  // the burial barrow from outside and from inside its chamber. Shots land in visual/places-of-interest/.
   "steps": [
     { "op": "fly", "on": true },
     { "op": "teleport", "pos": [-100.5, 22, 169.5], "yaw": -90, "pitch": -48 },
@@ -34,6 +34,13 @@
     { "op": "screenshot", "name": "ribcage-s", "hideHud": true },
     { "op": "teleport", "pos": [1917.5, 42, 2202.5], "yaw": 180, "pitch": -48 },
     { "op": "wait", "seconds": 3 },
-    { "op": "screenshot", "name": "ribcage-e", "hideHud": true }
+    { "op": "screenshot", "name": "ribcage-e", "hideHud": true },
+    { "op": "teleport", "pos": [204.5, 26, -41.5], "yaw": 90, "pitch": -26 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "screenshot", "name": "barrow-n", "hideHud": true },
+    { "op": "give", "block": "torch", "count": 1 },
+    { "op": "teleport", "pos": [204.5, 14.2, -22.5], "yaw": 116, "pitch": -8 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "barrow-inside", "hideHud": true }
   ]
 }

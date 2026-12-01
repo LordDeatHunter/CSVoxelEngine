@@ -1,0 +1,8 @@
+{
+  // Saint's Knucklebone: the sunken catacombs' relic, found only in their reliquary (loot/catacomb_reliquary.json). An
+  // accessory: hardier against the dead and quicker to mend. Placeholder sprite (USER_TODO.md).
+  "name": "Saint's Knucklebone",
+  "texture": "assets/textures/items/saints_knucklebone.png",
+  "rarity": "epic",
+  "equip": { "slot": "accessory", "modifiers": { "maxHealth": 12, "undeadDamage": 0.25 }, "visible": false }
+}

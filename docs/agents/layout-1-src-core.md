@@ -353,6 +353,7 @@ OpenGLTest/
         SpellPartDefinition.cs # JSON shape of assets/data/spell/<kind>/<name>.json
         AspectDefinition.cs, AspectStageDefinition.cs # JSON shape of assets/data/aspects/<name>.json and one of its stages
         StatusEffectDefinition.cs # JSON shape of assets/data/effects/<name>.json
+        DungeonDefinition.cs   # JSON shape of assets/data/dungeons/<name>.json, one buried dungeon kind
         IFileNamedDefinition.cs # a definition whose id is its file name (a quest, a quest book label)
         QuestDefinition.cs     # JSON shape of assets/data/quests/<id>.json, one quest (its id is the file name)
         QuestLabelDefinition.cs # JSON shape of assets/data/quests/labels/<name>.json, one free text in the quest book
@@ -360,6 +361,11 @@ OpenGLTest/
         RoomDoorDefinition.cs  # JSON shape of one room template door (side, offset)
         TagDefinition.cs       # JSON shape of assets/data/tags/<name>.json
         TreeSpeciesDefinition.cs # JSON DTO of assets/data/trees/<species>.json
+      Dungeons/                # buried dungeon kinds (see "Buried dungeons")
+        DungeonSpec.cs         # one compiled kind: room set, heart, entrance and its anchor row, cell, chance, salt,
+                               #   biomes, floors, room caps, extent, cover, shaft blocks; Reach, Allows
+        DungeonLoader.cs       # data/dungeons/*.json -> specs, after the structures; Compile is pure, errors name the file
+        DungeonRegistry.cs     # every kind in file-name order (its Index), published once by ContentRegistry.Load
       Loot/                    # compiled loot tables, loot context, wood loot bands
         LootTable.cs, LootContext.cs  # compiled loot tables and the world cell they roll at
         ChampionLootTiers.cs     # champion loot: the age tiers by the killer's quests and the boss bonuses (data/loot/champion/tiers.json)
@@ -448,13 +454,14 @@ OpenGLTest/
         RoomDoor.cs            # one door of a room template: its wall cell and RoomSide
         RoomSide.cs            # North / South / West / East: the wall of a room footprint a door lies on
         RoomSpec.cs            # a room template's set, doors and stair hole cells, precomputed for its four turns
-        StructureKind.cs       # Surface / Underground / Hell / Sky / TowerFloor / TowerAltar / Room: which placement uses it
+        StructureKind.cs       # Surface / Underground / Hell / Sky / TowerFloor / TowerAltar / Room / Outpost / Entrance:
+                               #   which placement uses it
         StructureLoader.cs     # data/structures/*.json -> templates; a two-cell block stands whole, a satellite holds
                                #   exactly one waystone, a ruin none; a room's doors, stairs and set height (CompileRoom)
         StructureRegistry.cs   # templates by kind and role: Of (ruins), SatellitesOf (waystones), TryPick(..., satellite),
                                #   RoomsOf(set)
-        StructureTemplate.cs   # one compiled template: kind, Satellite, weight, size, height, ground layer, four turns,
-                               #   its RoomSpec when a room
+        StructureTemplate.cs   # one compiled template: kind, Satellite, weight, size, height, ground layer, MaxStep, four
+                               #   turns, its RoomSpec when a room
       Stations/                # GL-free render constants of the kiln, quern and casting passes, molten materials
         KilnRenderer.cs, QuernRenderer.cs,
           CastingRenderer.cs   # GL-free placement/animation

@@ -15,6 +15,7 @@ using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
 using static VoxelEngine.Chunks.Chunk;
 using Stage = VoxelEngine.WorldGen.WorldgenStageTimer.Stage;
+using VoxelEngine.WorldGen.Structures.Dungeons;
 
 namespace VoxelEngine.WorldGen;
 
@@ -444,6 +445,16 @@ internal static class ChunkTerrainFill
             chunk.StateArray = state;
         }
         timer?.Mark(Stage.WaystonesUnderground);
+
+        // Buried dungeons after the sealed rooms (a dungeon's walls win where they meet), before the snow settles on
+        // their entrances
+        if (WorldFeatureConfig.DungeonsEnabled && Admits(stampGates, DungeonPlacement.WriteBand(neighborhoodMaxHeight), lowerBoundY))
+        {
+            var state = chunk.StateArray;
+            DungeonPlacement.Stamp(blocks, ref state, worldX0, lowerBoundY, worldZ0);
+            chunk.StateArray = state;
+        }
+        timer?.Mark(Stage.Dungeons);
 
         // Frozen-only ice spikes go down before the snow, so a spike keeps its base cell
         if (WorldGenerationConfig.SnowAndIceEnabled

@@ -1,0 +1,89 @@
+{
+  // An ossuary (room set catacombs): bones stacked in banks along the north and south walls, skulls on top, loose
+  // bones in the aisle between the east and west doors.
+  "kind": "room",
+  "set": "catacombs",
+  "weight": 1.5,
+  "palette": {"b": "stone_bricks", "m": "mossy_cobblestone", "k": "cobblestone", "s": "cobblestone_slab", "B": "bone_block", "x": "bone_pile", "K": "bleached_skull", "w": "cobweb", "L": "lantern", "C": {"block": "catacomb_chest", "facing": "south"}, "R": {"block": "reliquary_chest", "facing": "north"}},
+  "doors": [{"side": "west", "offset": 5}, {"side": "east", "offset": 5}],
+  "layers": [
+    [
+      "bbbbbbbbbbb",
+      "bbbbbkbmbbb",
+      "bbbkbmbbbbb",
+      "bkbmbbbbkbb",
+      "bmbbbbkbbbb",
+      "bbbbkbbbmbb",
+      "bbkbbbmbbkb",
+      "bbbbmbbkbbb",
+      "bbmbbkbbbbb",
+      "bbbkbbbbbmb",
+      "bbbbbbbbbbb"
+    ],
+    [
+      "bmbbbbbmbbb",
+      "mBBBBBBBBBb",
+      "bBBBBBBBBBb",
+      "bBB.BBB.BBm",
+      "b......x..b",
+      "b..x......b",
+      "b.x.....x.b",
+      "mBB.BBB.BBb",
+      "bBBBBBBBBBb",
+      "bBBBBBBBBBm",
+      "bbbmbbbbbmb"
+    ],
+    [
+      "bbmbbbbbmbb",
+      "bBBBBBBBBBb",
+      "mB.BBB.BBBb",
+      "b.....K..Kb",
+      "b.........m",
+      "b.........b",
+      "b.........b",
+      "b.K..K..K.b",
+      "mBBBKBBB.Bb",
+      "bBBBBBBBBBb",
+      "bbbbmbbbbbm"
+    ],
+    [
+      "bbbmbbbbbmb",
+      "b.BBBKBBB.b",
+      "bK..K..K..b",
+      "m.........b",
+      "b.........b",
+      "b.........m",
+      "b.........b",
+      "b.........b",
+      "bK.....K..b",
+      "m.BBB.BBBKb",
+      "bbbbbmbbbbb"
+    ],
+    [
+      "bbbbmbbbbbm",
+      "bwK.....Kwb",
+      "b.........b",
+      "b.........b",
+      "m.........b",
+      "b.........b",
+      "b.........m",
+      "b.........b",
+      "b.........b",
+      "bw.K..K..wb",
+      "mbbbbbmbbbb"
+    ],
+    [
+      "bbbbbbbbbbb",
+      "bbbbbbbbbbb",
+      "bbbbbbbbbbb",
+      "bbbbbbbbbbb",
+      "bbbbbbbbbbb",
+      "bbbbbbbbbbb",
+      "bbbbbbbbbbb",
+      "bbbbbbbbbbb",
+      "bbbbbbbbbbb",
+      "bbbbbbbbbbb",
+      "bbbbbbbbbbb"
+    ]
+  ]
+}

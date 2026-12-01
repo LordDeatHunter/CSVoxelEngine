@@ -3,6 +3,7 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Structures;
 
 namespace VoxelEngine.WorldGen.Dens;
 
@@ -75,11 +76,8 @@ public static class SpiderDenStamp
         for (var y = yMin; y <= yMax; y++)
         {
             if (!site.Holds(x, y, z)) continue;
-            var index = Chunk.Idx(x - worldX0, y - worldY0, z - worldZ0);
             var (id, cellState) = DressCavernCell(site, x, y, z, heartX, heartY, heartZ);
-            blocks[index] = id;
-            if (state != null || cellState != 0)
-                (state ??= new byte[Chunk.Size * Chunk.Size * Chunk.Size])[index] = cellState;
+            StructureStamper.WriteCell(blocks, ref state, Chunk.Idx(x - worldX0, y - worldY0, z - worldZ0), id, cellState);
         }
     }
 

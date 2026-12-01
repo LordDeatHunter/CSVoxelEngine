@@ -1,0 +1,77 @@
+{
+  // A hall of burial niches (room set catacombs): every wall cut with niches two and three rows high, bones and
+  // skulls laid in them; a door on each side.
+  "kind": "room",
+  "set": "catacombs",
+  "weight": 2.0,
+  "palette": {"b": "stone_bricks", "m": "mossy_cobblestone", "k": "cobblestone", "s": "cobblestone_slab", "B": "bone_block", "x": "bone_pile", "K": "bleached_skull", "w": "cobweb", "L": "lantern", "C": {"block": "catacomb_chest", "facing": "south"}, "R": {"block": "reliquary_chest", "facing": "north"}},
+  "doors": [{"side": "north", "offset": 4}, {"side": "south", "offset": 4}, {"side": "west", "offset": 4}, {"side": "east", "offset": 4}],
+  "layers": [
+    [
+      "bbbbbbbbb",
+      "bbbbbkbmb",
+      "bbbkbmbbb",
+      "bkbmbbbbb",
+      "bmbbbbkbb",
+      "bbbbkbbbb",
+      "bbkbbbmbb",
+      "bbbbmbbkb",
+      "bbbbbbbbb"
+    ],
+    [
+      "bmxbbbxmb",
+      "m.......b",
+      "x.......x",
+      "b.......b",
+      "b.......b",
+      "b.......m",
+      "x.......x",
+      "m.......b",
+      "bbKbbmxbb"
+    ],
+    [
+      "bb.bbb.bm",
+      "b.......b",
+      ".........",
+      "b.......b",
+      "b.......b",
+      "b.......b",
+      ".........",
+      "b.......b",
+      "mb.bbb.bb"
+    ],
+    [
+      "bb.mbbbbb",
+      "b.......m",
+      ".........",
+      "m.......b",
+      "b.......b",
+      "b.......b",
+      "b.......b",
+      "b.......m",
+      "bm.bbbbmb"
+    ],
+    [
+      "bbbbmbbbb",
+      "bw.....wb",
+      "b.......m",
+      "b.......b",
+      "m.......b",
+      "b.......b",
+      "b.......b",
+      "bw.....wb",
+      "bbmbbbbbm"
+    ],
+    [
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb"
+    ]
+  ]
+}

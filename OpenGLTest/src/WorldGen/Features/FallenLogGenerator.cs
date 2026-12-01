@@ -1,5 +1,6 @@
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.WorldGen.Structures;
 
 namespace VoxelEngine.WorldGen.Features;
 
@@ -151,10 +152,7 @@ public static class FallenLogGenerator
                 if ((uint)lx >= Chunk.Size || (uint)lz >= Chunk.Size) continue;
                 var index = Chunk.Idx(lx, ly, lz);
                 if (blocks[index] != BlockType.Air) continue;
-                blocks[index] = log;
-                // Assign, never OR: the block id decides the state byte's meaning (a facing here)
-                if (facing != 0 || state != null)
-                    (state ??= new byte[Chunk.Size * Chunk.Size * Chunk.Size])[index] = facing;
+                StructureStamper.WriteCell(blocks, ref state, index, log, facing);
             }
         }
     }
