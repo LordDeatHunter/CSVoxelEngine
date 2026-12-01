@@ -69,6 +69,14 @@ internal sealed class FieldPointer(InputManager inputManager, RenderManager rend
                     Begin(world.ChestPanel.Search.Text, chestBox.Center, chestBox.Size, position);
                     return;
                 }
+                var recipeBox = SidePanelLayout.SearchBox(screen);
+                if (inventoryView.Page == SidePage.Crafting && recipeBox.Contains(point))
+                {
+                    inventoryView.Focus = InventoryFocus.RecipeSearch;
+                    Begin(inventoryView.RecipeSearch.Text, recipeBox.Center, recipeBox.Size, position,
+                        inventoryView.RecipeSearch.Clear);
+                    return;
+                }
                 if (!InventoryPanelLayout.SearchBoxAt(point, screen)) return;
                 var (center, size) = InventoryPanelLayout.SearchBoxRect(screen);
                 inventoryView.Focus = InventoryFocus.Search;
