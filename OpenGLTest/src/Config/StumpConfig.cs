@@ -6,6 +6,10 @@ namespace VoxelEngine.Config;
 /// </summary>
 public static class StumpConfig
 {
+    /// <summary>Smallest thickness code (see <c>WoodState.Thickness</c>) a trunk's root may have and still leave a stump when
+    /// felled: only the largest trees do, a sapling-sized trunk leaves nothing.</summary>
+    public const int MinRootThickness = 13;
+
     /// <summary>Width of the standing log, in blocks.</summary>
     public const float LogWidth = 0.5f;
 

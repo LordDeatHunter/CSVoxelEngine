@@ -29,13 +29,30 @@ public sealed class TreeStumpTests
     }
 
     [Fact]
-    public void BreakingTheRootLeavesAStump()
+    public void BreakingTheRootLeavesAStumpOnlyWhenTheTrunkIsThickEnough()
     {
+        var sawThick = false;
         foreach (var species in StampedTree.WorldgenSpecies.Where(s => BlockType.ById[s.WoodId]!.StumpId != 0))
         {
             var tree = StampedTree.Stamp(species, Seed, RootX, RootY, RootZ);
-            Assert.True(Find(tree, TreeGraph.Root), species.Name);
+            var cell = tree.CellOf(TreeGraph.Root);
+            var (_, state) = tree.Read(((int)cell.X, (int)cell.Y, (int)cell.Z));
+            var thick = WoodState.Thickness(state) >= StumpConfig.MinRootThickness;
+            sawThick |= thick;
+            Assert.Equal(thick, Find(tree, TreeGraph.Root));
         }
+
+        Assert.True(sawThick, "no stump-leaving species grew a thick enough root");
+    }
+
+    [Fact]
+    public void ASlimTrunkLeavesNoStump()
+    {
+        var wood = BlockType.ById.First(b => b is { StumpId: not 0 })!;
+        var slim = WoodState.Encode(StumpConfig.MinRootThickness - 1, WoodState.ParentRoot, false);
+        var thick = WoodState.Encode(StumpConfig.MinRootThickness, WoodState.ParentRoot, false);
+        Assert.False(TreeStump.TryFind(wood.Id, slim, out _));
+        Assert.True(TreeStump.TryFind(wood.Id, thick, out _));
     }
 
     [Fact]
