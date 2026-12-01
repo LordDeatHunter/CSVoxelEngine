@@ -26,8 +26,19 @@ public static class SpellBuilderLayout
     public const float ShelfTileGap = 4f;
     public const float ShelfGap = 10f;
 
-    /// <summary>How many tiles one shelf shows, two a row.</summary>
+    /// <summary>How many tiles one shelf shows at once, two a row; a shelf with more scrolls by rows.</summary>
     public const int TilesPerShelf = 6;
+
+    /// <summary>Tiles a shelf row holds.</summary>
+    public const int TilesPerRow = 2;
+
+    /// <summary>The rows a shelf shows at once.</summary>
+    public const int ShelfRows = (TilesPerShelf + TilesPerRow - 1) / TilesPerRow;
+
+    /// <summary>Side of the colored dot at a shelf tile's left, and the room it keeps before the name.</summary>
+    public const float TileDot = 14f;
+    private const float TileDotInset = 15f;
+    private const float TileNameInset = 28f;
 
     public const float SideWidth = 380f;
     public const float SlotHeight = 36f;
@@ -81,15 +92,61 @@ public static class SpellBuilderLayout
     /// <summary>Top-left corner of the caption of shelf <paramref name="shelf"/>.</summary>
     public static Vector2 ShelfHeaderOrigin(int shelf, Vector2 canvas) => new(Left(canvas) + Pad, ShelfTop(shelf, canvas));
 
-    /// <summary>Tile <paramref name="index"/> of shelf <paramref name="shelf"/>, two a row.</summary>
+    /// <summary>The tile in visible place <paramref name="index"/> (0 to <see cref="TilesPerShelf"/>) of shelf
+    /// <paramref name="shelf"/>, two a row; which part it shows depends on the shelf's scroll.</summary>
     public static UiRect ShelfTileRect(int shelf, int index, Vector2 canvas)
     {
         var width = (ShelfWidth - ShelfTileGap) * 0.5f;
         return UiRect.FromTopLeft(
-            new Vector2(Left(canvas) + Pad + index % 2 * (width + ShelfTileGap),
-                ShelfTop(shelf, canvas) + ShelfHeaderHeight + index / 2 * (ShelfTileHeight + ShelfTileGap)),
+            new Vector2(Left(canvas) + Pad + index % TilesPerRow * (width + ShelfTileGap),
+                ShelfTilesTop(shelf, canvas) + index / TilesPerRow * ShelfRowHeight),
             new Vector2(width, ShelfTileHeight));
     }
+
+    private static float ShelfTilesTop(int shelf, Vector2 canvas) => ShelfTop(shelf, canvas) + ShelfHeaderHeight;
+
+    /// <summary>The pitch of one shelf row (a tile and the gap under it), what one wheel notch scrolls a shelf by.</summary>
+    public const float ShelfRowHeight = ShelfTileHeight + ShelfTileGap;
+
+    /// <summary>The area shelf <paramref name="shelf"/>'s visible tiles fill (the wheel scrolls the shelf there).</summary>
+    public static UiRect ShelfBody(int shelf, Vector2 canvas) =>
+        UiRect.FromTopLeft(new Vector2(Left(canvas) + Pad, ShelfTilesTop(shelf, canvas)),
+            new Vector2(ShelfWidth, ShelfRows * ShelfRowHeight - ShelfTileGap));
+
+    /// <summary>The thin scrollbar track in the gap right of shelf <paramref name="shelf"/>.</summary>
+    public static UiRect ShelfTrack(int shelf, Vector2 canvas)
+    {
+        var body = ShelfBody(shelf, canvas);
+        return UiRect.FromTopLeft(new Vector2(body.Right + (Pad - UiConfig.ScrollbarWidth) * 0.5f, body.Top),
+            new Vector2(UiConfig.ScrollbarWidth, body.Size.Y));
+    }
+
+    /// <summary>The shelf whose tiles (or track) are under <paramref name="point"/>, if any.</summary>
+    public static int? ShelfAt(Vector2 point, Vector2 canvas)
+    {
+        for (var shelf = 0; shelf < SpellBuilderCatalog.Shelves.Length; shelf++)
+        {
+            var body = ShelfBody(shelf, canvas);
+            if (body.Contains(point) || ShelfTrack(shelf, canvas).Contains(point)) return shelf;
+        }
+        return null;
+    }
+
+    /// <summary>The furthest row a shelf of <paramref name="tiles"/> tiles scrolls to (0 when they all fit).</summary>
+    public static int MaxShelfRow(int tiles) =>
+        Math.Max(0, (tiles + TilesPerRow - 1) / TilesPerRow - ShelfRows);
+
+    /// <summary>The first tile shown with the shelf scrolled to row <paramref name="firstRow"/>.</summary>
+    public static int FirstShelfTile(int firstRow) => firstRow * TilesPerRow;
+
+    /// <summary>Center of the colored dot at the left of a shelf tile.</summary>
+    public static Vector2 TileDotCenter(UiRect tile) => new(tile.Left + TileDotInset, tile.Center.Y);
+
+    /// <summary>Left edge of a shelf tile's name, past its dot.</summary>
+    public static float TileNameLeft(UiRect tile) => tile.Left + TileNameInset;
+
+    /// <summary>The width a shelf tile's name may use.</summary>
+    public static float TileNameWidth(UiRect tile) => MathF.Max(0f, tile.Right - UiTheme.Space.Xs - TileNameLeft(tile));
 
     // ---- the spell circle ----------------------------------------------------------------
 
@@ -204,14 +261,15 @@ public static class SpellBuilderLayout
     }
 
     /// <summary>
-    /// What <paramref name="point"/> lands on. A shelf tile counts only below
-    /// <c>min(tilesInShelf(shelf), TilesPerShelf)</c>; a staff with <paramref name="slotCount"/> slots shows that
+    /// What <paramref name="point"/> lands on. A shelf shows <see cref="TilesPerShelf"/> of its
+    /// <c>tilesInShelf(shelf)</c> known tiles from row <c>shelfFirstRow(shelf)</c> on (row 0 without it), and a hit
+    /// names the tile's index in the whole shelf; a staff with <paramref name="slotCount"/> slots shows that
     /// many slot buttons and <paramref name="reagentSockets"/> reagent sockets; <paramref name="stageCount"/>
     /// chips show when the spell has more than one stage; <paramref name="reagentTiles"/> held reagents are listed.
     /// A point on the circle that is on no socket is <see cref="SpellBuilderHitKind.Circle"/>.
     /// </summary>
     public static SpellBuilderHit HitAt(Vector2 point, Vector2 canvas, Func<int, int> tilesInShelf, int slotCount,
-        int stageCount, int reagentTiles, int reagentSockets)
+        int stageCount, int reagentTiles, int reagentSockets, Func<int, int>? shelfFirstRow = null)
     {
         if (!PanelRect(canvas).Contains(point)) return new SpellBuilderHit(SpellBuilderHitKind.None);
 
@@ -222,10 +280,11 @@ public static class SpellBuilderLayout
 
         for (var shelf = 0; shelf < SpellBuilderCatalog.Shelves.Length; shelf++)
         {
-            var tiles = Math.Min(tilesInShelf(shelf), TilesPerShelf);
+            var first = FirstShelfTile(shelfFirstRow?.Invoke(shelf) ?? 0);
+            var tiles = Math.Min(tilesInShelf(shelf) - first, TilesPerShelf);
             for (var index = 0; index < tiles; index++)
                 if (ShelfTileRect(shelf, index, canvas).Contains(point))
-                    return new SpellBuilderHit(SpellBuilderHitKind.Part, shelf, index);
+                    return new SpellBuilderHit(SpellBuilderHitKind.Part, shelf, first + index);
         }
 
         if (stageCount > 1)

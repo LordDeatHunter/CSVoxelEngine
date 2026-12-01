@@ -215,7 +215,11 @@ internal sealed class InputEvents
 
         if (chatView.IsOpen || gameplay.DeathScreenUp(w)) return;
         // The open spell builder owns the mouse: the wheel never steps the hotbar or the staff slot behind it
-        if (arcanaInput.IsOpen) return;
+        if (arcanaInput.IsOpen)
+        {
+            if (inputManager.Mouse != null) arcanaInput.HandleScroll(inputManager.Mouse.Position, wheel.Y);
+            return;
+        }
         // ...and so does the waystone screen, whose list takes the wheel over its panel
         if (inputManager.Mouse != null && waystoneInput.HandleScroll(inputManager.Mouse.Position, wheel.Y)) return;
         // ...and the anvil's recipe list, so the wheel never steps the hammer out of the hand behind it

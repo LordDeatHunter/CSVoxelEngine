@@ -23,6 +23,8 @@ public sealed class SpellBuilderView
     private static readonly IReadOnlyList<SpellPart> NoParts = Array.Empty<SpellPart>();
 
     private readonly IReadOnlyList<SpellPart>[] _shelves = [NoParts, NoParts, NoParts, NoParts];
+    // Each shelf's first shown row, by shelf index (clamped on read, so a shelf that shrank never shows past its end)
+    private readonly int[] _shelfRow = new int[SpellBuilderCatalog.Shelves.Length];
     private readonly List<SpellPart> _reagents = new();
     private readonly List<SpellBuilderStage> _stages = [new SpellBuilderStage()];
     private int _maxStages = SpellConfig.MaxStages;
@@ -70,6 +72,24 @@ public sealed class SpellBuilderView
     public IReadOnlyList<SpellPart> Shelf(SpellPartKind kind) =>
         (int)kind < _shelves.Length ? _shelves[(int)kind] : NoParts;
 
+    /// <summary>How many tiles shelf <paramref name="shelf"/> draws: its known parts, and the ones still to be
+    /// discovered as blanks after them.</summary>
+    public int ShelfTiles(int shelf)
+    {
+        var kind = SpellBuilderCatalog.Shelves[shelf];
+        return Math.Max(Shelf(kind).Count, SpellBuilderCatalog.Total(kind));
+    }
+
+    /// <summary>The first row shelf <paramref name="shelf"/> shows (<see cref="SpellBuilderLayout.MaxShelfRow"/>
+    /// at most).</summary>
+    public int ShelfFirstRow(int shelf) =>
+        Math.Clamp(_shelfRow[shelf], 0, SpellBuilderLayout.MaxShelfRow(ShelfTiles(shelf)));
+
+    /// <summary>Scrolls shelf <paramref name="shelf"/> by <paramref name="rows"/> rows (positive is down), within its
+    /// tiles.</summary>
+    public void ScrollShelf(int shelf, int rows) =>
+        _shelfRow[shelf] = Math.Clamp(ShelfFirstRow(shelf) + rows, 0, SpellBuilderLayout.MaxShelfRow(ShelfTiles(shelf)));
+
     /// <summary>The reagents the player holds enough of to bind (<see cref="SpellBuilderCatalog.HeldReagents"/>), as of the last <see cref="Refresh"/>.</summary>
     public IReadOnlyList<SpellPart> Reagents => _reagents;
 
@@ -79,7 +99,7 @@ public sealed class SpellBuilderView
     /// </summary>
     public SpellBuilderHit HitAt(Vector2 point, Vector2 canvas, StaffItem staff) =>
         SpellBuilderLayout.HitAt(point, canvas, shelf => Shelf(SpellBuilderCatalog.Shelves[shelf]).Count, staff.Slots,
-            _stages.Count, _reagents.Count, staff.ReagentSockets);
+            _stages.Count, _reagents.Count, staff.ReagentSockets, ShelfFirstRow);
 
     /// <summary>The rune or reagent <paramref name="hit"/> names: a shelf tile's, a held reagent's, or what sits in a socket; null for anything else.</summary>
     public SpellPart? PartAt(SpellBuilderHit hit) => hit.Kind switch
@@ -232,6 +252,7 @@ public sealed class SpellBuilderView
         Slot = 0;
         _maxStages = SpellConfig.MaxStages;
         _builtInventory = null;
+        Array.Clear(_shelfRow);
         Invalidate();
     }
 

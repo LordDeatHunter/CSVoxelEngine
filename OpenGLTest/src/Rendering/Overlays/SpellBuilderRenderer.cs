@@ -106,30 +106,36 @@ internal sealed class SpellBuilderRenderer
                 _ui.DrawText(SpellBuilderText.ShelfHeaders[shelf], SpellBuilderLayout.ShelfHeaderOrigin(shelf, canvas),
                     _ui.CountScale, AccentAmber);
 
+            // The known parts, then what is still to be discovered in the codex as blanks, from the shelf's scroll on
             var parts = view.Shelf(kind);
-            var known = Math.Min(parts.Count, SpellBuilderLayout.TilesPerShelf);
-            for (var index = 0; index < known; index++)
+            var tiles = view.ShelfTiles(shelf);
+            var firstRow = view.ShelfFirstRow(shelf);
+            var first = SpellBuilderLayout.FirstShelfTile(firstRow);
+            for (var index = 0; index < SpellBuilderLayout.TilesPerShelf && first + index < tiles; index++)
             {
-                var part = parts[index];
                 var rect = SpellBuilderLayout.ShelfTileRect(shelf, index, canvas);
+                if (first + index >= parts.Count)
+                {
+                    _ui.Bevel.Tile(rect);
+                    _ui.DrawTextMiddle("?", rect.Center, small, TextDim);
+                    continue;
+                }
+                var part = parts[first + index];
                 var used = view.Active.Contains(part);
                 var allowed = part.IsAllowedBy(staff.AllowedTags);
                 _ui.Bevel.Tile(rect, used ? ColorOf(part) : null, _ui.IsHovered(rect.Center, rect.Size));
-                _ui.DrawTexture(new Vector2(rect.Left + 15f, rect.Center.Y), new Vector2(14f), circle,
+                _ui.DrawTexture(SpellBuilderLayout.TileDotCenter(rect), new Vector2(SpellBuilderLayout.TileDot), circle,
                     allowed ? ColorOf(part) : TextDim);
-                var name = _ui.FitLine(part.DisplayName, small, rect.Size.X - 34f);
-                _ui.DrawTextCenteredY(name.Text, rect.Left + 28f, rect.Center.Y, name.Scale,
+                var name = _ui.FitLine(part.DisplayName, small, SpellBuilderLayout.TileNameWidth(rect));
+                _ui.DrawTextCenteredY(name.Text, SpellBuilderLayout.TileNameLeft(rect), rect.Center.Y, name.Scale,
                     !allowed ? DangerRed : used ? Rgba.White : TextDim);
             }
 
-            // What is still to be discovered in the codex
-            var total = Math.Min(SpellBuilderCatalog.Total(kind), SpellBuilderLayout.TilesPerShelf);
-            for (var index = known; index < total; index++)
-            {
-                var rect = SpellBuilderLayout.ShelfTileRect(shelf, index, canvas);
-                _ui.Bevel.Tile(rect);
-                _ui.DrawTextMiddle("?", rect.Center, small, TextDim);
-            }
+            // A shelf with more rows than it shows wears a scrollbar (and nothing otherwise)
+            var rows = (tiles + SpellBuilderLayout.TilesPerRow - 1) / SpellBuilderLayout.TilesPerRow;
+            _ui.Bevel.Scroll(SpellBuilderLayout.ShelfBody(shelf, canvas), SpellBuilderLayout.ShelfTrack(shelf, canvas),
+                rows * SpellBuilderLayout.ShelfRowHeight, SpellBuilderLayout.ShelfRows * SpellBuilderLayout.ShelfRowHeight,
+                firstRow * SpellBuilderLayout.ShelfRowHeight, Bevels.Panel.FillTop);
         }
     }
 

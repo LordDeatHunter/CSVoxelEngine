@@ -47,6 +47,25 @@ public sealed class SpellBuilderViewTests
     }
 
     [Fact]
+    public void AShelfScrollsOnlyWithinItsTilesAndAResetPutsItBackAtTheTop()
+    {
+        var view = new SpellBuilderView();
+        view.Refresh(StaffFixture.Holding(DeepStaff.SourceName, out _, out _), creative: true);
+        for (var shelf = 0; shelf < SpellBuilderCatalog.Shelves.Length; shelf++)
+        {
+            var max = SpellBuilderLayout.MaxShelfRow(view.ShelfTiles(shelf));
+            view.ScrollShelf(shelf, 100);
+            Assert.Equal(max, view.ShelfFirstRow(shelf));
+            view.ScrollShelf(shelf, -100);
+            Assert.Equal(0, view.ShelfFirstRow(shelf));
+            view.ScrollShelf(shelf, 100);
+        }
+        view.Reset();
+        for (var shelf = 0; shelf < SpellBuilderCatalog.Shelves.Length; shelf++)
+            Assert.Equal(0, view.ShelfFirstRow(shelf));
+    }
+
+    [Fact]
     public void AnySequenceOfEditsLeavesEveryStageWellFormed()
     {
         var view = new SpellBuilderView();

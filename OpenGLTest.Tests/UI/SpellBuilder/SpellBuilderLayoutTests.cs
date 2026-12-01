@@ -88,6 +88,38 @@ public class SpellBuilderLayoutTests
     }
 
     [Fact]
+    public void AScrolledShelfHitsTheTileItShowsAndNothingPastItsEnd()
+    {
+        const int tiles = SpellBuilderLayout.TilesPerShelf + 3;
+        var maxRow = SpellBuilderLayout.MaxShelfRow(tiles);
+        Assert.True(maxRow > 0);
+        Assert.Equal(0, SpellBuilderLayout.MaxShelfRow(SpellBuilderLayout.TilesPerShelf));
+
+        var place = SpellBuilderLayout.ShelfTileRect(2, 0, Canvas).Center;
+        var scrolled = SpellBuilderLayout.HitAt(place, Canvas, _ => tiles, 4, 3, 0, 3, _ => maxRow);
+        Assert.Equal(new SpellBuilderHit(SpellBuilderHitKind.Part, 2, SpellBuilderLayout.FirstShelfTile(maxRow)), scrolled);
+
+        // At the last row, the visible places past the shelf's last tile hit nothing
+        var shown = tiles - SpellBuilderLayout.FirstShelfTile(maxRow);
+        for (var index = shown; index < SpellBuilderLayout.TilesPerShelf; index++)
+            Assert.NotEqual(SpellBuilderHitKind.Part, SpellBuilderLayout.HitAt(
+                SpellBuilderLayout.ShelfTileRect(2, index, Canvas).Center, Canvas, _ => tiles, 4, 3, 0, 3, _ => maxRow).Kind);
+    }
+
+    [Fact]
+    public void TheWheelFindsTheShelfUnderItsTilesAndTrack()
+    {
+        for (var shelf = 0; shelf < SpellBuilderCatalog.Shelves.Length; shelf++)
+        {
+            Assert.Equal(shelf, SpellBuilderLayout.ShelfAt(SpellBuilderLayout.ShelfTileRect(shelf, 5, Canvas).Center, Canvas));
+            Assert.Equal(shelf, SpellBuilderLayout.ShelfAt(SpellBuilderLayout.ShelfTrack(shelf, Canvas).Center, Canvas));
+            Assert.True(SpellBuilderLayout.ShelfTrack(shelf, Canvas).Right
+                        < SpellBuilderLayout.CircleCenter(Canvas).X - SpellBuilderLayout.OuterRadius);
+        }
+        Assert.Null(SpellBuilderLayout.ShelfAt(SpellBuilderLayout.CircleCenter(Canvas), Canvas));
+    }
+
+    [Fact]
     public void TheCircleTakesADropBetweenItsSocketsAndNothingOutsideIt()
     {
         var center = SpellBuilderLayout.CircleCenter(Canvas);

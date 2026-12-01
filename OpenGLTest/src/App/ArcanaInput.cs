@@ -1,3 +1,4 @@
+using System;
 using System.Numerics;
 using Silk.NET.Input;
 using VoxelEngine.Content.Aspects;
@@ -48,6 +49,14 @@ internal sealed class ArcanaInput
 
     /// <summary>Whether either screen is up (it owns the mouse while it is).</summary>
     internal bool IsOpen => view.IsOpen || codex.IsOpen;
+
+    /// <summary>The wheel over a rune shelf of the open builder scrolls that shelf a row a notch.</summary>
+    internal void HandleScroll(Vector2 windowPos, float wheelY)
+    {
+        if (!view.IsOpen || wheelY == 0f) return;
+        if (SpellBuilderLayout.ShelfAt(renderManager.Ui.ToCanvas(windowPos), renderManager.Ui.ScreenSize) is { } shelf)
+            view.ScrollShelf(shelf, -Math.Sign(wheelY));
+    }
 
     /// <summary>
     /// Opens the builder, or closes whichever screen is open: the mouse is freed for clicking (and the look
