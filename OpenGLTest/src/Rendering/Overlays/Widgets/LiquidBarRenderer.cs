@@ -18,7 +18,7 @@ internal sealed class LiquidBarRenderer
     private readonly int _locTrack;
     private readonly int _locFlow;
     private readonly int _locShape;
-    private readonly int _locMotes;
+    private readonly int _locRamp;
 
     internal LiquidBarRenderer(UIRenderer ui)
     {
@@ -31,7 +31,7 @@ internal sealed class LiquidBarRenderer
         _locTrack = shader.GetUniformLocation("uLiquidTrack");
         _locFlow = shader.GetUniformLocation("uLiquidFlow");
         _locShape = shader.GetUniformLocation("uLiquidShape");
-        _locMotes = shader.GetUniformLocation("uLiquidMotes");
+        _locRamp = shader.GetUniformLocation("uLiquidRamp");
     }
 
     /// <summary>The bar of the size in <paramref name="inputs"/>, centered on <paramref name="center"/>.</summary>
@@ -46,7 +46,7 @@ internal sealed class LiquidBarRenderer
         shader.SetUniform(_locTrack, inputs.Track);
         shader.SetUniform(_locFlow, inputs.Flow);
         shader.SetUniform(_locShape, inputs.Shape);
-        shader.SetUniform(_locMotes, inputs.Motes);
+        shader.SetUniform(_locRamp, inputs.Ramp);
         _ui.DrawMesh(_ui.UnitSquare, UIRenderer.RectTransform(center, new Vector2(inputs.Box.X, inputs.Box.Y)));
         // Every other ui draw (rects, icons, text, the chrome, the DevStudio) must see the plain path.
         shader.SetUniform(_locLiquid, 0);

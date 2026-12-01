@@ -36,7 +36,6 @@ public sealed class LiquidBarTests
             Assert.InRange(inputs.Flow.X, 0f, LiquidBarConfig.NoisePeriodCells);
             Assert.InRange(inputs.Flow.Y, 0f, LiquidBarConfig.NoisePeriodCells);
             Assert.InRange(inputs.Flow.W, 0f, 1f);
-            Assert.InRange(inputs.Motes.X, 0f, LiquidBarConfig.MotePeriodPixels);
             Assert.InRange(inputs.Flow.Z, 1f - Style.PulseDepth - 1e-4f, 1f + 1e-4f);
         }
     }

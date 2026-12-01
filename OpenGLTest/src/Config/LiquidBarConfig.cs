@@ -28,7 +28,13 @@ public static class LiquidBarConfig
     /// <summary>How far the noise swings the fill between its deep and its bright color.</summary>
     public const float NoiseContrast = 0.95f;
 
-    /// <summary>White added along the gloss line near the top of the fill.</summary>
+    /// <summary>
+    /// Colors the fill is posterized to, deep to bright inclusive, dithered on the art pixel grid: the fill keeps
+    /// a closed pixel-art ramp and its flow reads as crawling dither bands.
+    /// </summary>
+    public const float RampSteps = 4f;
+
+    /// <summary>Energy added along the gloss row near the top of the fill, lifting it a ramp step.</summary>
     public const float GlossStrength = 0.2f;
 
     /// <summary>Distance over which the white-hot fill edge falls to 1/e, into the fill and onto the track.</summary>
@@ -40,17 +46,8 @@ public static class LiquidBarConfig
     /// </summary>
     public const float EdgeFadeShare = 0.03f;
 
-    /// <summary>Cycles per second of the edge ripple and the mote twinkle.</summary>
+    /// <summary>Cycles per second of the edge ripple.</summary>
     public const float PhaseHz = 0.7f;
-
-    /// <summary>Art pixels per second the motes are carried along, and the columns their pattern repeats after
-    /// (ui-fragment.glsl's <c>LiquidMotePeriod</c>).</summary>
-    public const float MoteDriftPixelsPerSecond = 9f;
-    public const float MotePeriodPixels = 256f;
-
-    /// <summary>Share of the fill's art pixels that hold a mote, and the white a mote adds at its brightest.</summary>
-    public const float MoteDensity = 0.06f;
-    public const float MoteStrength = 0.55f;
 
     /// <summary>Per-second rate the pale drain ghost closes on the fill after a spend (MathUtils.Damp).</summary>
     public const float GhostDampRate = 6f;

@@ -65,8 +65,8 @@ uniform vec4 uLiquidTrack;
 uniform vec4 uLiquidFlow;
 // (art pixel size, noise cell size, edge glow reach, gloss strength), sizes in canvas units
 uniform vec4 uLiquidShape;
-// (mote drift in whole art pixels wrapped at LiquidMotePeriod, mote density, mote strength, noise contrast)
-uniform vec4 uLiquidMotes;
+// (ramp steps between the deep and the bright color, noise contrast)
+uniform vec2 uLiquidRamp;
 
 out vec4 FragColor;
 
@@ -176,9 +176,8 @@ vec4 PixelBevel(vec2 uv)
 }
 
 // The liquid bar. Everything is evaluated at art pixel centers, so the flow moves in whole pixels of the UI's grain.
-// Twin constants: LiquidBarConfig.NoisePeriodCells and MotePeriodPixels, where the CPU wraps the offsets it sends.
+// Twin constant: LiquidBarConfig.NoisePeriodCells, where the CPU wraps the offsets it sends.
 const float LiquidPeriod = 64.0;
-const float LiquidMotePeriod = 256.0;
 
 // Value noise, periodic over LiquidPeriod cells along x so a wrapped scroll offset never pops.
 float LiquidNoise(vec2 q)
@@ -195,10 +194,19 @@ float LiquidNoise(vec2 q)
     return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 
+// The 4x4 ordered-dither threshold of an art pixel, in (0, 1).
+float Bayer4(vec2 grid)
+{
+    ivec2 g = ivec2(mod(grid, 4.0));
+    int b = ((g.x ^ g.y) & 1) * 8 + (g.y & 1) * 4 + ((g.x ^ g.y) & 2) + ((g.y & 2) >> 1);
+    return (float(b) + 0.5) / 16.0;
+}
+
 // The bar's straight-alpha color before uFade: left of the fill edge a lit tube of flowing liquid (two noise
-// layers drifting at different speeds, a gloss line, twinkling motes carried along), a white-hot edge that
-// ripples a pixel either way and spills its glow onto the track, a pale ghost where the bar just drained from,
-// and the dark track beyond.
+// layers drifting at different speeds, a gloss row), posterized to uLiquidRamp.x steps between the deep and the
+// bright color with an ordered dither on the art pixel grid, so the flow shows as dither bands crawling toward
+// the edge in a closed palette; a white-hot edge that ripples a pixel either way and spills its glow onto the
+// track, a pale ghost where the bar just drained from, and the dark track beyond.
 vec4 LiquidBar(vec2 uv)
 {
     vec2 size = uLiquidBox.xy;
@@ -229,21 +237,13 @@ vec4 LiquidBar(vec2 uv)
     vec2 q = vec2(p.x / (3.0 * uLiquidShape.y), p.y / uLiquidShape.y);
     float n = 0.6 * LiquidNoise(q - vec2(uLiquidFlow.x, 0.0))
             + 0.4 * LiquidNoise(q * 2.0 - vec2(uLiquidFlow.y, 3.7));
-    float energy = clamp(0.55 * tube + uLiquidMotes.w * (n - 0.5) + 0.2, 0.0, 1.0) * uLiquidFlow.z;
-    vec3 rgb = mix(uLiquidDeep.rgb, uLiquidBright.rgb, energy);
-
-    rgb += vec3(uLiquidShape.w) * (1.0 - smoothstep(0.0, 0.2, abs(v - 0.25)));
-    rgb *= mix(1.0, 0.72, smoothstep(0.6, 1.0, v));
-
-    // Motes: single art pixels in a hashed share of the cells of a grid that drifts with the flow
-    vec2 moteCell = vec2(mod(grid.x - uLiquidMotes.x, LiquidMotePeriod), grid.y + 17.0);
-    float h = ChromeHash(moteCell);
-    if (h < uLiquidMotes.y)
-    {
-        float u = h / uLiquidMotes.y;
-        float twinkle = pow(max(0.0, 0.5 + 0.5 * sin(6.2831853 * (uLiquidFlow.w + u))), 4.0);
-        rgb += vec3(uLiquidMotes.z * twinkle);
-    }
+    float energy = (0.55 * tube + uLiquidRamp.y * (n - 0.5) + 0.2) * uLiquidFlow.z;
+    // The gloss row and the shaded underside are ramp steps too, not a white wash on top of the palette
+    energy += uLiquidShape.w * (1.0 - smoothstep(0.0, 0.2, abs(v - 0.25)));
+    energy -= 0.35 * smoothstep(0.6, 1.0, v);
+    float steps = uLiquidRamp.x - 1.0;
+    float level = clamp(floor(clamp(energy, 0.0, 1.0) * steps + Bayer4(grid)), 0.0, steps) / steps;
+    vec3 rgb = mix(uLiquidDeep.rgb, uLiquidBright.rgb, level);
 
     rgb = mix(rgb, vec3(1.0), 0.9 * clamp(glow, 0.0, 1.0));
     return vec4(min(rgb, vec3(1.0)), uLiquidDeep.a);
