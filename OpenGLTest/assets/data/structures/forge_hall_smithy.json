@@ -1,0 +1,102 @@
+{
+  // A smithy of a deep forge hall: two cold bloomery shells against the north wall, two anvils still standing, a smith's
+  // chest in the corner.
+  "kind": "room",
+  "set": "forge_hall",
+  "weight": 1.5,
+  "palette": {"b": "stone_bricks", "S": "slag_bricks", "k": "cobblestone", "f": "cobblestone_slab", "m": "mossy_cobblestone", "B": "bloomery_bricks", "A": "anvil", "L": "lantern", "F": "oak_fence", "t": "oak_planks_slab", "g": "gold_block", "u": "bronze_ingot_block", "p": "copper_ingot_block", "n": "tin_ingot_block", "w": "cobweb", "C": {"block": "forge_hall_chest", "facing": "south"}, "R": {"block": "forge_vault_chest", "facing": "south"}, "x": "stone_pebble_pile"},
+  "doors": [{"side": "south", "offset": 5}, {"side": "north", "offset": 5}],
+  "layers": [
+    [
+      "bbbbbbbbbbb",
+      "bSbSbSbSbSb",
+      "bbSbSbSbSbb",
+      "bSbSbSbSbSb",
+      "bbSbSbSbSbb",
+      "bSbSbSbSbSb",
+      "bbSbSbSbSbb",
+      "bSbSbSbSbSb",
+      "bbSbSbSbSbb",
+      "bSbSbSbSbSb",
+      "bbbbbbbbbbb"
+    ],
+    [
+      "bbbbbbmbbbb",
+      "b.........b",
+      "b.BB...BB.b",
+      "m..B....B.b",
+      "b.........b",
+      "b.........b",
+      "b..A...A..b",
+      "b.........m",
+      "b.x.....C.b",
+      "b.........b",
+      "bbbbmbbbbbb"
+    ],
+    [
+      "bbbmbbbbbbb",
+      "b.........m",
+      "b.BB...BB.b",
+      "b.BB...BB.b",
+      "b.........b",
+      "b.........b",
+      "m.........b",
+      "b.........b",
+      "b.........b",
+      "b.........b",
+      "bmbbbbbbbbm"
+    ],
+    [
+      "mSSSSSSSSSb",
+      "S.........S",
+      "S.BB...BB.S",
+      "S.BB...BB.S",
+      "S.........S",
+      "S.........S",
+      "S.........S",
+      "S.........S",
+      "S.........S",
+      "S.........S",
+      "bSSSSSSSSSb"
+    ],
+    [
+      "bbbbbbmbbbb",
+      "b.........b",
+      "b.B....B..b",
+      "m.........b",
+      "b.........b",
+      "bL.......Lb",
+      "b.........b",
+      "b.........m",
+      "b.........b",
+      "b.........b",
+      "bbbbmbbbbbb"
+    ],
+    [
+      "bbbmbbbbbbb",
+      "b.........m",
+      "b.........b",
+      "b.........b",
+      "b.........b",
+      "b.........b",
+      "m.........b",
+      "b.........b",
+      "b.........b",
+      "b.........b",
+      "bmbbbbbbbbm"
+    ],
+    [
+      "bbbbbbbbbbb",
+      "bbbbbbbbbbb",
+      "bbbbbbbbbbb",
+      "bbbbbbbbbbb",
+      "bbbbbbbbbbb",
+      "bbbbbbbbbbb",
+      "bbbbbbbbbbb",
+      "bbbbbbbbbbb",
+      "bbbbbbbbbbb",
+      "bbbbbbbbbbb",
+      "bbbbbbbbbbb"
+    ]
+  ]
+}

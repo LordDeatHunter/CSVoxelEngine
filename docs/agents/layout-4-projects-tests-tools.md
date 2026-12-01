@@ -330,6 +330,8 @@ tools/                                # asset generators: models, animation clip
                                       #   (10 colors); USER_TODO.md
   generate-dungeon-map-icons.py       # deterministic placeholder map pin of the goblin hideout (ui/map/hideout.png, 9 colors);
                                       #   USER_TODO.md
+  generate-forge-relic-sprite.py      # deterministic placeholder sprite of the Forgefather's Signet, the deep forge hall's
+                                      #   relic (10 colors); USER_TODO.md
   generate-crawler-item-sprites.py    # deterministic placeholder sprites of the crawlers' drops (spider silk, scorpion
                                       #   stinger); --check
   generate-crab-item-sprites.py       # deterministic placeholder sprites of the crab's drops (crab claw raw and cooked, sharp claw);

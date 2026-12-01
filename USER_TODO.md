@@ -135,6 +135,9 @@ body wears.
 - [ ] **Goblin hideout map pin** — `ui/map/hideout.png` (32x32, 9 colors: a grassy mound with a plank door and two
   red eyes in the doorway, outlined like the other pins), made by `tools/generate-dungeon-map-icons.py`. Redraw (it sits
   low in contrast on forest green), then delete the generator.
+- [ ] **Forgefather's Signet** — `items/forgefathers_signet.png` (the deep forge hall's relic, 32x32, 10 colors: a gold
+  signet ring, an ember anvil on its black stone), made by `tools/generate-forge-relic-sprite.py`. Redraw, then delete the
+  generator. The `forge_hall_chest` wears the bronze chest's skin and the `forge_vault_chest` the iron chest's.
 - [ ] **Saint's Knucklebone** — `items/saints_knucklebone.png` (the catacombs' relic, 32x32, 10 colors: a gold-bound
   knucklebone on a red cord), made by `tools/generate-catacomb-relic-sprite.py`. Redraw, then delete the generator. The
   `catacomb_chest` wears the miner's chest skin and the `reliquary_chest` the iron chest's until they have their own.

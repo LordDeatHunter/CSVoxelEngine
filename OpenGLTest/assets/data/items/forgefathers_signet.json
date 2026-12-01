@@ -1,0 +1,8 @@
+{
+  // Forgefather's Signet: the deep forge hall's relic, found only in its vault (loot/forge_vault.json). A ring for the
+  // accessory slot: the smiths' strength in the arm and the miner's eye for the seam. Placeholder sprite (USER_TODO.md).
+  "name": "Forgefather's Signet",
+  "texture": "assets/textures/items/forgefathers_signet.png",
+  "rarity": "epic",
+  "equip": { "slot": "accessory", "armor": 2, "modifiers": { "attackDamage": 0.12, "miningSpeed": 0.2 }, "visible": false }
+}

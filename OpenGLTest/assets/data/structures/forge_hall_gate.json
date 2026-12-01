@@ -1,0 +1,73 @@
+{
+  // The gate of a deep forge hall (dungeons/deep_forge_hall.json): a squat stone-brick gatehouse banded in slag brick,
+  // its door to the south, the rope hung from its roof down a long stone shaft to the hall below.
+  "kind": "entrance",
+  "weight": 1,
+  "groundLayer": 1,
+  "palette": {"b": "stone_bricks", "S": "slag_bricks", "k": "cobblestone", "f": "cobblestone_slab", "m": "mossy_cobblestone", "B": "bloomery_bricks", "A": "anvil", "L": "lantern", "F": "oak_fence", "t": "oak_planks_slab", "g": "gold_block", "u": "bronze_ingot_block", "p": "copper_ingot_block", "n": "tin_ingot_block", "w": "cobweb", "C": {"block": "forge_hall_chest", "facing": "south"}, "R": {"block": "forge_vault_chest", "facing": "south"}, "x": "stone_pebble_pile"},
+  "layers": [
+    [
+      "SSSSSSS",
+      "SSSSSSS",
+      "SSSSSSS",
+      "SSS.SSS",
+      "SSSSSSS",
+      "SSSSSSS",
+      "SSSSSSS"
+    ],
+    [
+      "       ",
+      " bbbbb ",
+      " b...b ",
+      " b...b ",
+      " b...b ",
+      " bb.bb ",
+      "       "
+    ],
+    [
+      "       ",
+      " bbbbb ",
+      " b...b ",
+      " b...b ",
+      " b...b ",
+      " bb.bb ",
+      "       "
+    ],
+    [
+      "       ",
+      " SSSSS ",
+      " S...S ",
+      " L...S ",
+      " S...S ",
+      " SSSSS ",
+      "       "
+    ],
+    [
+      "fffffff",
+      "fbbbbbf",
+      "fbbbbbf",
+      "fbbbbbf",
+      "fbbbbbf",
+      "fbbbbbf",
+      "fffffff"
+    ],
+    [
+      "       ",
+      "       ",
+      "  SSS  ",
+      "  SSS  ",
+      "  SSS  ",
+      "       ",
+      "       "
+    ],
+    [
+      "       ",
+      "       ",
+      "       ",
+      "   f   ",
+      "       ",
+      "       ",
+      "       "
+    ]
+  ]
+}

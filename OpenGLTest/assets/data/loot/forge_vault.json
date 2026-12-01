@@ -1,0 +1,9 @@
+{
+  // A deep forge hall's vault (blocks/forge_vault_chest.json): always the relic, the Forgefather's Signet, over two
+  // smith's chests' hauls and a bar of gold.
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/forgefathers_signet", "rarity": { "min": "epic", "max": "legendary" } } ] },
+    { "rolls": 2, "entries": [ { "table": "ruin_forge_hall" } ] },
+    { "rolls": 1, "entries": [ { "item": "item/gold_ingot", "count": { "min": 2, "max": 4 } } ] }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  // A deep forge hall's chest (blocks/forge_hall_chest.json): the underground ruin table plus the smiths' stock: ingots,
+  // fuel and now and then a finished tool head.
+  "pools": [
+    { "rolls": 1, "entries": [ { "table": "ruin_underground" } ] },
+    { "rolls": { "min": 1, "max": 3 }, "entries": [ { "item": "item/copper_ingot", "count": { "min": 2, "max": 5 } }, { "item": "item/tin_ingot", "count": { "min": 1, "max": 3 } }, { "item": "item/bronze_ingot", "count": { "min": 1, "max": 3 } }, { "item": "item/coke", "count": { "min": 2, "max": 6 } } ] },
+    { "chance": 0.35, "rolls": 1, "entries": [ { "item": "item/bronze_pickaxe_head" }, { "item": "item/bronze_axe_head" }, { "item": "item/bronze_sword_head" }, { "item": "item/bronze_hammer_head" } ] }
+  ]
+}

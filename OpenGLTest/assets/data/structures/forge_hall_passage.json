@@ -1,0 +1,73 @@
+{
+  // A crossing in a deep forge hall, four ways out, a lantern in a corner.
+  "kind": "room",
+  "set": "forge_hall",
+  "weight": 1.5,
+  "palette": {"b": "stone_bricks", "S": "slag_bricks", "k": "cobblestone", "f": "cobblestone_slab", "m": "mossy_cobblestone", "B": "bloomery_bricks", "A": "anvil", "L": "lantern", "F": "oak_fence", "t": "oak_planks_slab", "g": "gold_block", "u": "bronze_ingot_block", "p": "copper_ingot_block", "n": "tin_ingot_block", "w": "cobweb", "C": {"block": "forge_hall_chest", "facing": "south"}, "R": {"block": "forge_vault_chest", "facing": "south"}, "x": "stone_pebble_pile"},
+  "doors": [{"side": "north", "offset": 3}, {"side": "south", "offset": 3}, {"side": "west", "offset": 3}, {"side": "east", "offset": 3}],
+  "layers": [
+    [
+      "bbbbbbb",
+      "bSbSbSb",
+      "bbSbSbb",
+      "bSbSbSb",
+      "bbSbSbb",
+      "bSbSbSb",
+      "bbbbbbb"
+    ],
+    [
+      "bbbbbbm",
+      "b.....b",
+      "b.....b",
+      "m.....b",
+      "b.....b",
+      "b.....b",
+      "bbbmbbb"
+    ],
+    [
+      "bbbmbbb",
+      "b.....b",
+      "b.....b",
+      "b.....m",
+      "b.....b",
+      "b.....b",
+      "mbbbbbb"
+    ],
+    [
+      "mSSSSSb",
+      "S.....S",
+      "S.....S",
+      "S.....S",
+      "S.....S",
+      "S.....S",
+      "bSSSSSm"
+    ],
+    [
+      "bbbbbbm",
+      "bL....b",
+      "b.....b",
+      "m.....b",
+      "b.....b",
+      "b.....b",
+      "bbbmbbb"
+    ],
+    [
+      "bbbmbbb",
+      "b.....b",
+      "b.....b",
+      "b.....m",
+      "b.....b",
+      "b.....b",
+      "mbbbbbb"
+    ],
+    [
+      "bbbbbbb",
+      "bbbbbbb",
+      "bbbbbbb",
+      "bbbbbbb",
+      "bbbbbbb",
+      "bbbbbbb",
+      "bbbbbbb"
+    ]
+  ]
+}

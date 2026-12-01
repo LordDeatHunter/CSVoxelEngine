@@ -1,0 +1,87 @@
+{
+  // A storeroom of a deep forge hall: copper, bronze and tin ingot blocks stacked in the corners, a smith's chest.
+  "kind": "room",
+  "set": "forge_hall",
+  "weight": 1.5,
+  "palette": {"b": "stone_bricks", "S": "slag_bricks", "k": "cobblestone", "f": "cobblestone_slab", "m": "mossy_cobblestone", "B": "bloomery_bricks", "A": "anvil", "L": "lantern", "F": "oak_fence", "t": "oak_planks_slab", "g": "gold_block", "u": "bronze_ingot_block", "p": "copper_ingot_block", "n": "tin_ingot_block", "w": "cobweb", "C": {"block": "forge_hall_chest", "facing": "south"}, "R": {"block": "forge_vault_chest", "facing": "south"}, "x": "stone_pebble_pile"},
+  "doors": [{"side": "west", "offset": 4}],
+  "layers": [
+    [
+      "bbbbbbbbb",
+      "bSbSbSbSb",
+      "bbSbSbSbb",
+      "bSbSbSbSb",
+      "bbSbSbSbb",
+      "bSbSbSbSb",
+      "bbSbSbSbb",
+      "bSbSbSbSb",
+      "bbbbbbbbb"
+    ],
+    [
+      "bbbbbbmbb",
+      "bpu...pub",
+      "bn.....nb",
+      "m.......b",
+      "b.......b",
+      "b.......b",
+      "bp......b",
+      "bun...C.b",
+      "bbbbbbbbm"
+    ],
+    [
+      "bbbmbbbbb",
+      "bp....p.b",
+      "b.......m",
+      "b.......b",
+      "b.......b",
+      "b.......b",
+      "mp......b",
+      "b.......b",
+      "bbbbbmbbb"
+    ],
+    [
+      "mSSSSSSSb",
+      "S.......S",
+      "S.......S",
+      "S.......S",
+      "S.......S",
+      "S.......S",
+      "S.......S",
+      "S.......S",
+      "bSSSSSSSb"
+    ],
+    [
+      "bbbbbbmbb",
+      "b.......b",
+      "b.......b",
+      "m.......b",
+      "b......Lb",
+      "b.......b",
+      "b.......b",
+      "b.......b",
+      "bbbbbbbbm"
+    ],
+    [
+      "bbbmbbbbb",
+      "b.......b",
+      "b.......m",
+      "b.......b",
+      "b.......b",
+      "b.......b",
+      "m.......b",
+      "b.......b",
+      "bbbbbmbbb"
+    ],
+    [
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb"
+    ]
+  ]
+}

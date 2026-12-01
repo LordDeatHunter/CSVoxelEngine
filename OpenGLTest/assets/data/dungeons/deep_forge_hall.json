@@ -1,0 +1,17 @@
+{
+  // The deep forge hall: the smith-folk's halls one or two floors deep (room set forge_hall) far under a squat gatehouse,
+  // reached down a long rope in a stone shaft: a pillared great hall, cold smithies with their anvils, storerooms of
+  // ingots, and always the vault at the bottom floor's center, holding the Forgefather's Signet. Placed by
+  // DungeonPlacement.
+  "set": "forge_hall",
+  "heart": "forge_hall_vault",
+  "entrance": "forge_hall_gate",
+  "cellShift": 9,
+  "chance": 0.4,
+  "floors": [1, 2],
+  "maxRooms": [7, 4],
+  "maxExtent": 26,
+  "cover": [30, 48],
+  "shaftWall": "stone_bricks",
+  "shaftRope": "rope"
+}

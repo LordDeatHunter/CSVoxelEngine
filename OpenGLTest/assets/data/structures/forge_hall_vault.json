@@ -1,0 +1,88 @@
+{
+  // The vault of a deep forge hall (dungeons/deep_forge_hall.json lays it first, at the bottom floor's center): the
+  // vault chest, holding the relic, on a bronze plinth set with gold, lanterns on its four corner posts.
+  "kind": "room",
+  "set": "forge_hall",
+  "weight": 0.05,
+  "palette": {"b": "stone_bricks", "S": "slag_bricks", "k": "cobblestone", "f": "cobblestone_slab", "m": "mossy_cobblestone", "B": "bloomery_bricks", "A": "anvil", "L": "lantern", "F": "oak_fence", "t": "oak_planks_slab", "g": "gold_block", "u": "bronze_ingot_block", "p": "copper_ingot_block", "n": "tin_ingot_block", "w": "cobweb", "C": {"block": "forge_hall_chest", "facing": "south"}, "R": {"block": "forge_vault_chest", "facing": "south"}, "x": "stone_pebble_pile"},
+  "doors": [{"side": "north", "offset": 4}],
+  "layers": [
+    [
+      "bbbbbbbbb",
+      "bSbSbSbSb",
+      "bbSbSbSbb",
+      "bSbSbSbSb",
+      "bbSbSbSbb",
+      "bSbSbSbSb",
+      "bbSbSbSbb",
+      "bSbSbSbSb",
+      "bbbbbbbbb"
+    ],
+    [
+      "bbbbbbmbb",
+      "bS.....Sb",
+      "b.......b",
+      "m..uuu..b",
+      "b..uuu..b",
+      "b..uuu..b",
+      "b.......b",
+      "bS.....Sb",
+      "bbbbbbbbm"
+    ],
+    [
+      "bbbmbbbbb",
+      "bL.....Lb",
+      "b.......m",
+      "b..g.g..b",
+      "b...R...b",
+      "b..g.g..b",
+      "m.......b",
+      "bL.....Lb",
+      "bbbbbmbbb"
+    ],
+    [
+      "mSSSSSSSb",
+      "S.......S",
+      "S.......S",
+      "S.......S",
+      "S.......S",
+      "S.......S",
+      "S.......S",
+      "S.......S",
+      "bSSSSSSSb"
+    ],
+    [
+      "bbbbbbmbb",
+      "b.......b",
+      "b.......b",
+      "m.......b",
+      "b.......b",
+      "b.......b",
+      "b.......b",
+      "b.......b",
+      "bbbbbbbbm"
+    ],
+    [
+      "bbbmbbbbb",
+      "b.......b",
+      "b.......m",
+      "b.......b",
+      "b.......b",
+      "b.......b",
+      "m.......b",
+      "b.......b",
+      "bbbbbmbbb"
+    ],
+    [
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb"
+    ]
+  ]
+}

@@ -324,6 +324,17 @@ epic-to-legendary accessory (more health, more damage to the undead) found nowhe
 eight 512-block cells holds them on the default seed, the nearest 300 blocks out; `visual-examples/catacombs.json`
 (`VOXEL_TIME=147`) films the four-floor one at (-654, 13, 398): the entrance, the top room under the rope and the reliquary.
 
+The **deep forge hall** (`dungeons/deep_forge_hall.json`, cell 512, chance 0.4, one or two floors) is the smith-folk's
+halls 30 to 48 rows under `forge_hall_gate`, a squat stone gatehouse banded in slag brick, reached down a long rope in a
+stone-brick shaft: the `forge_hall` set (seven rows tall: `forge_hall_great`, a pillared great hall with lanterns and two long
+tables; `_smithy`, two cold bloomery shells and two real anvils; `_store`, ingot blocks stacked in the corners; `_passage`;
+`_stairs`; and the heart `forge_hall_vault`) in stone brick with slag-brick floors and bands. `forge_hall_chest`s (the
+bronze chest's skin, `loot/ruin_forge_hall`: `ruin_underground`, ingots and coke, now and then a bronze tool head) stand in
+the smithies and stores, and the vault's `forge_vault_chest` (`loot/forge_vault`) always holds the **Forgefather's Signet**,
+an epic-to-legendary ring (more damage and mining speed) found nowhere else. Ten stand within 1,600 blocks of spawn, the
+nearest at (94, 554); `visual-examples/forge-hall.json` (`VOXEL_TIME=147`) films its gate, the room its rope drops into and
+the vault.
+
 The **goblin hideout** (`dungeons/goblin_hideout.json`, cell 256, chance 0.6, one floor, under forest, taiga, steppe,
 savanna, jungle or frozen hills) is an adit: the `hideout` set (`hideout_bunks`, `_den`, `_store`, `_passage` and the heart
 `hideout_stash`, five rows each: dirt walls flecked with cobblestone, plank floors, corner posts) reached through a climbing

@@ -1,0 +1,18 @@
+{
+  // Deep forge hall: run with VOXEL_SCRIPT=visual-examples/forge-hall.json VOXEL_TIME=147 from OpenGLTest/ (default seed,
+  // Dynamic). Films the two-floor forge hall at (94, 554): its gatehouse, the room its long rope drops into, and the vault
+  // at the bottom floor's center with the relic's chest. Shots land in visual/forge-hall/.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [102.5, 36, 551.5], "yaw": -90, "pitch": -35 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "screenshot", "name": "gate", "hideHud": true },
+    { "op": "give", "block": "torch", "count": 1 },
+    { "op": "teleport", "pos": [102.5, -12.0, 543.5], "yaw": -90, "pitch": 12 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "under-the-shaft", "hideHud": true },
+    { "op": "teleport", "pos": [94.5, -17.5, 551.0], "yaw": 90, "pitch": -25 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "vault", "hideHud": true }
+  ]
+}

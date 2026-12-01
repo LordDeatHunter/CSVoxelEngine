@@ -1,0 +1,89 @@
+{
+  // A stair room of a deep forge hall: a two-wide flight climbs east along the south wall through a hole in the ceiling
+  // to the floor above (stairsUp).
+  "kind": "room",
+  "set": "forge_hall",
+  "weight": 1.0,
+  "palette": {"b": "stone_bricks", "S": "slag_bricks", "k": "cobblestone", "f": "cobblestone_slab", "m": "mossy_cobblestone", "B": "bloomery_bricks", "A": "anvil", "L": "lantern", "F": "oak_fence", "t": "oak_planks_slab", "g": "gold_block", "u": "bronze_ingot_block", "p": "copper_ingot_block", "n": "tin_ingot_block", "w": "cobweb", "C": {"block": "forge_hall_chest", "facing": "south"}, "R": {"block": "forge_vault_chest", "facing": "south"}, "x": "stone_pebble_pile"},
+  "doors": [{"side": "north", "offset": 4}, {"side": "west", "offset": 4}],
+  "stairsUp": [[5, 6], [6, 6], [5, 7], [6, 7]],
+  "layers": [
+    [
+      "bbbbbbbbb",
+      "bSbSbSbSb",
+      "bbSbSbSbb",
+      "bSbSbSbSb",
+      "bbSbSbSbb",
+      "bSbSbSbSb",
+      "bbSbSbSbb",
+      "bSbSbSbSb",
+      "bbbbbbbbb"
+    ],
+    [
+      "bbbbbbmbb",
+      "b.......b",
+      "b.......b",
+      "m.......b",
+      "b.......b",
+      "b.......b",
+      "b.Sbbbb.b",
+      "b.Sbbbb.b",
+      "bbbbbbbbm"
+    ],
+    [
+      "bbbmbbbbb",
+      "b.......b",
+      "b.......m",
+      "b.......b",
+      "b.......b",
+      "b.......b",
+      "m..Sbbb.b",
+      "b..Sbbb.b",
+      "bbbbbmbbb"
+    ],
+    [
+      "mSSSSSSSb",
+      "S.......S",
+      "S.......S",
+      "S.......S",
+      "S.......S",
+      "S.......S",
+      "S...Sbb.S",
+      "S...Sbb.S",
+      "bSSSSSSSb"
+    ],
+    [
+      "bbbbbbmbb",
+      "b.......b",
+      "b.......b",
+      "m.......b",
+      "b.......b",
+      "b.......b",
+      "b....Sb.b",
+      "b....Sb.b",
+      "bbbbbbbbm"
+    ],
+    [
+      "bbbmbbbbb",
+      "b.......b",
+      "b.......m",
+      "b.......b",
+      "b.......b",
+      "b.......b",
+      "m.....S.b",
+      "b.....S.b",
+      "bbbbbmbbb"
+    ],
+    [
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb",
+      "bbbbbbbbb"
+    ]
+  ]
+}
