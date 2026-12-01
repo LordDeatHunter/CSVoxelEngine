@@ -200,7 +200,7 @@ other clients. The body and view are in `animation.md` ("Dodge").
 `guard` block (`Item.Guard`, a `GuardProfile`: the stamina a block costs, the raise time, whether it turns heavy blows,
 whether it stops projectiles, the block sound, how the raised item is turned). `GuardRules.SourceOf` picks it: a guarding item in a usable offhand (a shield) first, else the main
 hand's (every sword). `RightClickAction.TryUseSelected` reports `RightClickOutcome.Guard` (unclaimed, so no intent) when
-the main hand claimed nothing and something guards; a sword gives way only to a throwable in the offhand, while a shield
+the main hand claimed nothing and something guards (a main-hand item with its own right-click action, `Item.HasRightClickAction`: a use action, a timed use, a staff, never lets the click fall through to the offhand or a guard, so a finished firestarter or bandage does not fire the offhand item); a sword gives way only to a throwable in the offhand, while a shield
 beats the rest of the offhand. `GameplayInput` then raises it (`LocalGuard.Begin`, on the press or as soon as a button already
 held gets something to guard with), holds it while the button is down (no repeat use under it) and lowers it on release
 or when a panel, menu or chat takes the input. The state is

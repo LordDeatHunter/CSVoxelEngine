@@ -230,6 +230,13 @@ public abstract class Item
     /// </summary>
     public float UseSeconds { get; internal init; }
 
+    /// <summary>
+    /// Whether right-click means something for this item on its own (a use action, a timed use, a staff's cast), even
+    /// when it has nothing to act on right now. Such an item in the main hand keeps the click from falling through to the
+    /// offhand, so a finished firestarter or bandage never fires the offhand item.
+    /// </summary>
+    public bool HasRightClickAction => UseAction != ItemUseAction.None || UseSeconds > 0f || this is StaffItem;
+
     /// <summary>The pose held while the timed use charges (<see cref="UseSeconds"/>).</summary>
     public UsePose UsePose { get; internal init; }
 

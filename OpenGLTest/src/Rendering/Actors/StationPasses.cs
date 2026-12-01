@@ -135,13 +135,16 @@ internal sealed class StationPasses : IDisposable
             var mesh = BindStationMesh(itemId, ref atlasBound);
             if (mesh == null) continue;
 
-            var scale = ItemDrop.Size * (ItemRegistry.IsItem(itemId) ? 1.5f : 1f);
+            var isItem = ItemRegistry.IsItem(itemId);
+            var scale = ItemDrop.Size * (isItem ? 1.5f : 1f);
             var offset = CampfireManager.SlotOffsets[slot % CampfireManager.SlotOffsets.Length];
-            // Food lies face-down on the fire with its bottom toward the fire's center, so each
-            // slot's yaw points from its offset back to the middle of the cell.
+            var yaw = MathF.Atan2(offset.X, offset.Z);
+            // Food item sprites lie face-down on the fire with their bottom toward the fire's center, so each
+            // slot's yaw points from its offset back to the middle of the cell. A block is a solid cube and
+            // sits upright, resting on the fire (its mesh is centered, so it lifts by half its size).
             var placed = Matrix4x4.CreateScale(scale)
-                        * SpritePose.LyingFaceDown(MathF.Atan2(offset.X, offset.Z))
-                        * Matrix4x4.CreateTranslation(cell + new Vector3(0.5f, 0f, 0.5f) + offset);
+                        * (isItem ? SpritePose.LyingFaceDown(yaw) : Matrix4x4.CreateRotationY(yaw))
+                        * Matrix4x4.CreateTranslation(cell + new Vector3(0.5f, isItem ? 0f : scale * 0.5f, 0.5f) + offset);
 
             _owner.SetDrawUniforms(placed, placed * viewProj, 1f, _owner.LightAt(cell + new Vector3(0.5f)));
             mesh.Render();

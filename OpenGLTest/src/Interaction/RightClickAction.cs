@@ -139,6 +139,9 @@ internal sealed class RightClickAction
         LastUseOffhand = false;
         if (TryUseHand(maxDistance, player, out outcome, allowPlace, beginTimedUse))
             return true;
+        // A main-hand item with a right-click action of its own owns the button, even when it found nothing to act on
+        // (a finished firestarter or bandage): the offhand never takes its click
+        if (player.Inventory.HeldItem is { HasRightClickAction: true }) return false;
         // What the main hand left unclaimed raises a guard when anything in hand guards: a shield beats the rest of the
         // offhand, and a sword gives way only to a throwable in the offhand (which throws on the same button)
         if (GuardRules.SourceOf(player.Inventory, out var shieldInOffhand) != null

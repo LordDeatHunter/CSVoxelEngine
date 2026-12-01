@@ -84,6 +84,24 @@ public sealed class UseTimeTests : IDisposable
     }
 
     [Fact]
+    public void AMainHandItemWithARightClickActionNeverPassesTheClickToTheOffhand()
+    {
+        var world = NewClientWorld(out var bandage);
+        var firestarter = ContentRegistry.RequireItem("firestarter");
+        Assert.True(world.Inventory.Add(firestarter.Id));
+        world.Inventory.Select(1);
+        Assert.Equal(firestarter.Id, world.Inventory.SelectedBlockId);
+        world.Inventory.EquipStackable(Inventory.OffhandIndex, bandage.Id);
+
+        // Nothing in reach to light: the firestarter finds no use, and the hurt player's offhand bandage must stay unused
+        var claimed = world.RightClick.TryUseSelected(World.InteractionReach);
+        Assert.False(claimed);
+        Assert.False(world.RightClick.LastUseOffhand);
+        Assert.False(world.RightClick.IsUseCharging);
+        Assert.Equal(40, world.Health);
+    }
+
+    [Fact]
     public void AnItemWithoutAUseTimeIsNotCharged()
     {
         var world = NewClientWorld(out var bandage);
