@@ -46,8 +46,7 @@ internal sealed class ChestSessions(ServerState state)
         // A locked chest's first opening took a key
         if (locked) player.InventoryChanged = true;
         player.OpenChest = (x, y, z);
-        state.World.Towers.AlarmPilesNear((x, y, z));
-        state.World.Towers.BeginRitualFromChest((x, y, z));
+        state.World.OnChestOpened((x, y, z));
         SendContents(client, x, y, z, chest);
         _sentVersions[(x, y, z)] = chest.Version;
     }

@@ -1199,6 +1199,15 @@ public class World
     /// display-only mirrors.</summary>
     public TowerManager Towers => _towers;
 
+    /// <summary>A player opened the chest at <paramref name="cell"/> (singleplayer's chest input, the server's chest
+    /// session): a tower's piles round it rise and its altar's ritual may begin, and a dungeon's sleepers wake.</summary>
+    internal void OnChestOpened((int X, int Y, int Z) cell)
+    {
+        _towers.AlarmPilesNear(cell);
+        _towers.BeginRitualFromChest(cell);
+        Director.AlarmSleepersAt(cell);
+    }
+
     /// <summary>Clears floor <paramref name="floor"/> of the tower around <paramref name="near"/> at once (the
     /// scenario op): its piles deplete and its tagged skeletons die. Never on a client.</summary>
     public bool ClearTowerFloor(Vector3 near, int floor) => !_clientMode && _towers.ClearFloor(near, floor, Skeletons);

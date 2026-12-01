@@ -216,6 +216,9 @@ public sealed class GoblinManager : IMobPopulation
     /// <paramref name="z"/>): a goblin's, lifted by its bigger body (its kind's scale).</summary>
     public Vector3 ChieftainCenter(int x, int groundY, int z) => BodyCenter(x, groundY, z) + ChieftainLift;
 
+    /// <summary>The body center of a chieftain whose feet stand at <paramref name="feet"/>.</summary>
+    public Vector3 ChieftainCenterAt(Vector3 feet) => feet + new Vector3(0f, Goblin.Height * 0.5f, 0f) + ChieftainLift;
+
     // How far above a goblin's body center a chieftain's sits on the same ground: half its extra height
     private Vector3 ChieftainLift => new(0f, ((_chieftainType?.Scale ?? 1f) - 1f) * Goblin.Height * 0.5f, 0f);
 
@@ -290,14 +293,15 @@ public sealed class GoblinManager : IMobPopulation
         for (var i = _goblins.Count - 1; i >= 0; i--)
         {
             var goblin = _goblins[i];
-            // Its noticed target while it keeps interest (Mob.PickTarget), else a wander goal
-            var chased = goblin.PickTarget(targets, deltaTime, chunks);
+            // Its noticed target while it keeps interest (Mob.PickTarget), else a wander goal; a dormant sleeper
+            // (DungeonSleepers) heeds nobody and lies where it is
+            var chased = goblin.IsDormant ? -1 : goblin.PickTarget(targets, deltaTime, chunks);
             var dodge = dodgeAimed && IsAimedAt(goblin.Position, aimOrigin!.Value, aimDirection!.Value);
             // A carried torch is out while it is dark (night or underground), lighting the goblin's
             // own patch of the world through its flame point
             goblin.SetDark(night, IsUnderground(chunks, goblin.Position));
             goblin.Update(deltaTime, chunks, chased >= 0 && !goblin.IsDying ? targets[chased] : null,
-                chased < 0 ? goblin.WanderGoal(targets.Count, deltaTime) : null, dodge);
+                chased < 0 && !goblin.IsDormant ? goblin.WanderGoal(targets.Count, deltaTime) : null, dodge && !goblin.IsDormant);
             goblin.UpdateHazards(deltaTime, chunks);
 
             // A goblin that just noticed a player pulls its whole pack forward
@@ -360,10 +364,10 @@ public sealed class GoblinManager : IMobPopulation
                 }
             }
 
-            // Past every target's despawn radius, or idle long and far off: fades out through the
-            // death pose, dropping nothing
+            // Past every target's despawn radius, or idle long and far off (never a sleeper, whose rest is not
+            // idling): fades out through the death pose, dropping nothing
             if (targets.Count > 0 && (MobTargets.OutOfPlay(targets, goblin.Position, MobConfig.GoblinDespawnRadiusBlocks)
-                                      || goblin.ShouldIdleDespawn(targets)))
+                                      || (!goblin.IsDormant && goblin.ShouldIdleDespawn(targets))))
                 goblin.BeginDying();
         }
 

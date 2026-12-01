@@ -28,6 +28,12 @@ public sealed class Goblin : RiggedMob
     /// <summary>The goblin chieftain's entity kind (CB-12): the camp's leader.</summary>
     public const string ChieftainEntityName = "goblin_chieftain";
 
+    /// <summary>The bit of a goblin's wire item field (over its torch count) that says it lies dormant.</summary>
+    public const ushort DormantNetBit = 0x100;
+
+    /// <summary>The goblin's wire item field: its torch count, and <see cref="DormantNetBit"/> while it lies dormant.</summary>
+    public ushort NetItemField => (ushort)((byte)Torches | (IsDormant ? DormantNetBit : 0));
+
     /// <summary>The part that holds and throws the stone.</summary>
     public const string HandPart = "ArmR";
 

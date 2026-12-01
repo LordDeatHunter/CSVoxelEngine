@@ -244,6 +244,22 @@ public static class MobConfig
     public const int GoblinSpawnTries = 8;
     public const float GoblinDespawnRadiusBlocks = 100f;
 
+    // --- Sleepers (DungeonSleepers, RiggedMob.Doze): mobs lying asleep on a dungeon's bedrolls ---
+    // A sleeper is spawned dormant on its bed once a player comes within this many blocks of it (inside the despawn
+    // radius, so a sleeper never flickers in and out), checked this often
+    public const float SleeperSpawnRadiusBlocks = 40f;
+    public const float SleeperScanSeconds = 1f;
+    // A non-immune player this close wakes a sleeper; a sneaking one only within this share of it
+    public const float SleeperWakeRadiusBlocks = 5f;
+    public const float SleeperSneakWakeFactor = 0.4f;
+    // One sleeper waking (or hit) wakes every sleeper this close to it: the pack alarm
+    public const float SleeperAlarmRadiusBlocks = 10f;
+    // A hit on a dormant mob deals this many times its damage (the ambush), then wakes it
+    public const int SleeperAmbushFactor = 2;
+    // Seconds a mob takes to settle into its sleep clip, and to get up out of it
+    public const float SleeperSettleSeconds = 0.5f;
+    public const float SleeperRiseSeconds = 0.25f;
+
     // --- Goblin camps (GoblinCamps): met by chance at night, far from the player ---
     /// <summary>How dark the night must be (DayCycle.NightFactor) before a camp may be pitched.</summary>
     public const float GoblinCampNightFactor = 0.6f;

@@ -19,6 +19,7 @@ using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation.Camps;
+using VoxelEngine.Simulation.Dungeons;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Status;
@@ -61,6 +62,7 @@ internal sealed class MobDirector
     private readonly List<IMobTarget> _mobTargets = [];
     // The night's goblin camp; null without goblins and on a client, which never pitches one
     private readonly GoblinCamps? _camps;
+    private readonly DungeonSleepers? _sleepers;
     private readonly CampfireManager _campfires;
     private readonly MobCaps _caps;
 
@@ -80,6 +82,11 @@ internal sealed class MobDirector
         _campfires = campfires;
         _caps = caps;
         if (goblins != null && !clientMode) _camps = new GoblinCamps(goblins, PitchCampfire);
+        // A dungeon's sleepers are laid down and woken only where the world is authoritative; a woken one's bed is vacated
+        // through the edit path, so the change is saved and sent
+        if (!clientMode)
+            _sleepers = new DungeonSleepers((name, feet) => SpawnMob(name, feet),
+                (x, y, z, state) => _world.Interactions.WriteCellState(new Vector3(x, y, z), state));
         _hellMobs = hellMobs;
         _skyMobs = skyMobs;
         _caveMobs = caveMobs;
@@ -192,6 +199,9 @@ internal sealed class MobDirector
             BillLocalPlayer(_goblins.DamageDealtThisFrame);
             _camps?.Update((float)deltaTime, _chunkManager, _mobTargets, DayCycle.NightFactor(LightingTime));
         }
+
+        // The dungeons' sleepers lie down near the players and wake to them, after the mobs that may have struck them
+        _sleepers?.Update((float)deltaTime, _chunkManager, _mobTargets);
 
         // Hell's brutes slam and its casters throw fire bolts (which also set the target burning)
         if (_hellMobs != null)
@@ -495,81 +505,60 @@ internal sealed class MobDirector
     /// registered, or a full hard cap. <paramref name="size"/> is a slime's size and
     /// <paramref name="tier"/> a cave mob's depth tier (other kinds ignore it); a cave mob given no tier (0) takes the depth tier of its feet (<see cref="CaveDifficulty.TierAt"/>).
     /// </summary>
-    internal bool SpawnEntity(string name, Vector3 feet, int size = SlimeSize.Min, int tier = 0)
+    internal bool SpawnEntity(string name, Vector3 feet, int size = SlimeSize.Min, int tier = 0) =>
+        SpawnMob(name, feet, size, tier) != null;
+
+    /// <summary>
+    /// <see cref="SpawnEntity"/>, returning the spawned mob (a goblin chieftain too, by
+    /// <see cref="Goblin.ChieftainEntityName"/>), or null when it could not be spawned.
+    /// </summary>
+    internal Mob? SpawnMob(string name, Vector3 feet, int size = SlimeSize.Min, int tier = 0)
+    {
+        var mob = SpawnUnlisted(name, feet, size, tier);
+        if (mob != null) RefreshMobs();
+        return mob;
+    }
+
+    private Mob? SpawnUnlisted(string name, Vector3 feet, int size, int tier)
     {
         if (string.Equals(name, "slime", StringComparison.OrdinalIgnoreCase))
-        {
-            var center = feet + new Vector3(0f, Slime.HalfExtentFor(size), 0f);
-            if (_slimes?.Spawn(center, size) == null) return false;
-            RefreshMobs();
-            return true;
-        }
+            return _slimes?.Spawn(feet + new Vector3(0f, Slime.HalfExtentFor(size), 0f), size);
         if (string.Equals(name, "goblin", StringComparison.OrdinalIgnoreCase))
-        {
-            if (_goblins?.Spawn(feet + new Vector3(0f, Goblin.Height * 0.5f, 0f)) == null) return false;
-            RefreshMobs();
-            return true;
-        }
+            return _goblins?.Spawn(feet + new Vector3(0f, Goblin.Height * 0.5f, 0f));
+        if (string.Equals(name, Goblin.ChieftainEntityName, StringComparison.OrdinalIgnoreCase))
+            return _goblins?.SpawnChieftain(_goblins.ChieftainCenterAt(feet));
         if (_hellMobs != null && HellMobManager.HeightOf(name) > 0f)
-        {
-            if (_hellMobs.Spawn(name, feet + new Vector3(0f, HellMobManager.HeightOf(name) * 0.5f, 0f)) == null)
-                return false;
-            RefreshMobs();
-            return true;
-        }
+            return _hellMobs.Spawn(name, feet + new Vector3(0f, HellMobManager.HeightOf(name) * 0.5f, 0f));
         if (_wildlife != null && WildlifeSpecies.HeightOf(name) > 0f)
-        {
-            if (_wildlife.Spawn(name, feet + new Vector3(0f, WildlifeSpecies.HeightOf(name) * 0.5f, 0f)) == null)
-                return false;
-            RefreshMobs();
-            return true;
-        }
+            return _wildlife.Spawn(name, feet + new Vector3(0f, WildlifeSpecies.HeightOf(name) * 0.5f, 0f));
         if (_skyMobs != null && SkyMobManager.HeightOf(name) > 0f)
-        {
-            if (_skyMobs.Spawn(name, feet + new Vector3(0f, SkyMobManager.HeightOf(name) * 0.5f, 0f)) == null)
-                return false;
-            RefreshMobs();
-            return true;
-        }
+            return _skyMobs.Spawn(name, feet + new Vector3(0f, SkyMobManager.HeightOf(name) * 0.5f, 0f));
         if (_caveMobs != null && CaveMobManager.HeightOf(name) > 0f)
         {
             // A scenario's tier overrides the depth tier
             var caveTier = tier > 0 ? tier : CaveDifficulty.TierAt(feet.Y);
-            if (_caveMobs.Spawn(name, feet + new Vector3(0f, CaveMobManager.HeightOf(name) * 0.5f, 0f), caveTier) == null)
-                return false;
-            RefreshMobs();
-            return true;
+            return _caveMobs.Spawn(name, feet + new Vector3(0f, CaveMobManager.HeightOf(name) * 0.5f, 0f), caveTier);
         }
         if (_skeletons != null && SkeletonManager.HeightOf(name) > 0f)
         {
             // The named kind's role, in an outfit rolled like a pile's
             var role = Skeleton.RoleOf(name);
             var outfit = SkeletonOutfit.Roll(role, Random.Shared.NextSingle(), Random.Shared.NextSingle());
-            if (_skeletons.Spawn(feet + new Vector3(0f, SkeletonManager.HeightOf(name) * 0.5f, 0f), role, outfit) == null)
-                return false;
-            RefreshMobs();
-            return true;
+            return _skeletons.Spawn(feet + new Vector3(0f, SkeletonManager.HeightOf(name) * 0.5f, 0f), role, outfit);
         }
+        // A scenario king is bound to no tower: it leashes to where it was spawned
         if (_kings != null && SkeletonKingManager.HeightOf(name) > 0f)
-        {
-            // A scenario king is bound to no tower: it leashes to where it was spawned
-            if (_kings.Spawn(feet + new Vector3(0f, SkeletonKingManager.HeightOf(name) * 0.5f, 0f),
-                    SkeletonKingHome.Unbound(feet)) == null)
-                return false;
-            RefreshMobs();
-            return true;
-        }
+            return _kings.Spawn(feet + new Vector3(0f, SkeletonKingManager.HeightOf(name) * 0.5f, 0f),
+                SkeletonKingHome.Unbound(feet));
+        // A scenario worm starts burrowed, its head one burrow depth under the given feet (the surface
+        // point it will rise at: the terrain top for the [x, z] form of the spawn op)
         if (string.Equals(name, Sandworm.EntityName, StringComparison.OrdinalIgnoreCase) && _sandworms != null)
-        {
-            // A scenario worm starts burrowed, its head one burrow depth under the given feet (the surface
-            // point it will rise at: the terrain top for the [x, z] form of the spawn op)
-            if (_sandworms.Spawn(new Vector3(feet.X, feet.Y - SandwormConfig.BurrowDepthBlocks, feet.Z)) == null)
-                return false;
-            RefreshMobs();
-            return true;
-        }
-        return false;
+            return _sandworms.Spawn(new Vector3(feet.X, feet.Y - SandwormConfig.BurrowDepthBlocks, feet.Z));
+        return null;
     }
+
+    /// <summary>A chest at <paramref name="cell"/> was opened: the sleepers of a dungeon holding it wake.</summary>
+    internal void AlarmSleepersAt((int X, int Y, int Z) cell) => _sleepers?.AlarmChest(_chunkManager, cell);
 
     /// <summary>Whether the boss <paramref name="entity"/> could be woken at the solid <paramref name="cell"/> now
     /// (the summon item's rule, the same a client predicts).</summary>

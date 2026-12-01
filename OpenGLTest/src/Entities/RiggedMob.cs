@@ -66,6 +66,7 @@ public abstract class RiggedMob : Mob
     protected RiggedMob(EntityType type, Vector3 position, float walkReferenceSpeed, bool spawnIn,
         FlightTuning? flight = null) : base(type, position)
     {
+        _walkReferenceSpeed = walkReferenceSpeed;
         flight?.Validate();
         Flight = flight;
         if (flight is { } tuning)
@@ -218,10 +219,67 @@ public abstract class RiggedMob : Mob
 
     private Vector3 HalfExtents => new(BodyHalfWidth, BodyHeight * 0.5f, BodyHalfWidth);
 
+    /// <summary>The looping clip a dormant mob lies in (a dungeon's sleeper, <see cref="Doze"/>).</summary>
+    public const string SleepClip = "sleep";
+
+    private readonly float _walkReferenceSpeed;
+    private bool _roused;
+
+    /// <summary>Whether the mob lies dormant: it lies in its <see cref="SleepClip"/>, and its manager hands it no target
+    /// and no wander goal until it is roused (<see cref="Rouse"/>; a hit rouses it too).</summary>
+    public bool IsDormant { get; private set; }
+
+    /// <summary>Whether the kind's model authors a <see cref="SleepClip"/>, so it can lie dormant.</summary>
+    public bool CanDoze => Animation.HasClip(SleepClip);
+
+    /// <summary>Lays the mob down dormant (a sleeper spawned on its bed, or a client mirroring one); nothing for a kind
+    /// with no sleep clip or a dying mob.</summary>
+    public void Doze()
+    {
+        if (IsDormant || !CanDoze || IsDying) return;
+        IsDormant = true;
+        Animation.SetGait(SleepClip, SleepClip, _walkReferenceSpeed, MobConfig.SleeperSettleSeconds);
+    }
+
+    /// <summary>Wakes a dormant mob: it gets up into its idle and walk; the next <see cref="TakeRoused"/> reports it once.
+    /// Nothing for one awake.</summary>
+    public void Rouse()
+    {
+        if (!IsDormant) return;
+        IsDormant = false;
+        _roused = true;
+        Animation.SetGait(EntityAnimator.IdleClip, MoveClip, _walkReferenceSpeed, MobConfig.SleeperRiseSeconds);
+    }
+
+    /// <summary>True once after the mob was roused (by <see cref="Rouse"/> or a hit), for the sleeper tracker's alarm.</summary>
+    public bool TakeRoused()
+    {
+        var roused = _roused;
+        _roused = false;
+        return roused;
+    }
+
+    /// <summary>A client mirrors the server's dormant flag: lies down or gets up as told, reporting nothing.</summary>
+    public void MirrorDormant(bool dormant)
+    {
+        if (dormant) Doze();
+        else if (IsDormant)
+        {
+            Rouse();
+            _roused = false;
+        }
+    }
+
     /// <inheritdoc />
     public override void TakeDamage(int amount)
     {
         var wasDying = IsDying;
+        // An ambush: a blow on a dormant mob lands harder, and wakes it
+        if (amount > 0 && IsDormant)
+        {
+            amount *= MobConfig.SleeperAmbushFactor;
+            Rouse();
+        }
         base.TakeDamage(amount);
         // A flinch on top of whatever is playing, so a hit never cancels an attack.
         if (amount > 0 && !wasDying) Animation.PlayOverlay(HurtClip);

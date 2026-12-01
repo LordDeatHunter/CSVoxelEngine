@@ -254,6 +254,7 @@ internal static class BlockLoader
             HardensToId = 0,
             HardensTouchingId = 0,
             Flammable = definition.Flammable ?? false,
+            SleeperEntity = string.IsNullOrWhiteSpace(definition.Sleeper) ? null : definition.Sleeper.Trim(),
             Unbreakable = definition.Unbreakable ?? false,
             CoversSky = definition.CoversSky ?? false
         };

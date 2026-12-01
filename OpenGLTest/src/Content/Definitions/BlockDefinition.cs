@@ -671,6 +671,14 @@ public sealed class BlockDefinition
     public string? Loot { get; set; }
 
     /// <summary>
+    /// A sleeper bed: the entity name of the mob that lies asleep on it (a dungeon's bedroll). While its state's
+    /// <c>SleeperBed.VacatedBit</c> is clear, its sleeper is spawned dormant on it near a player and the bit is set once
+    /// that sleeper wakes or dies, so it never comes back. The entity's model must author a <c>sleep</c> clip.
+    /// Omitted: not a bed.
+    /// </summary>
+    public string? Sleeper { get; set; }
+
+    /// <summary>
     /// Sound group played while this block is mined (see <see cref="SfxManager"/>), e.g.
     /// <c>"hit_rock"</c> or <c>"hit_wood"</c>. Omitted, or naming a group with no files under
     /// <c>assets/sfx</c>, falls back to <see cref="SfxLibrary.DefaultGroup"/> with a warning.

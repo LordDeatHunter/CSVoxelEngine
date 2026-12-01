@@ -21,10 +21,6 @@ namespace VoxelEngine.Entities.Wildlife;
 /// </summary>
 public abstract class Animal : RealmMob
 {
-    /// <summary>The looping clip a sleeping animal lies in. A species whose model authors it sleeps at night;
-    /// one without it (the sea's, a plant) never does.</summary>
-    public const string SleepClip = "sleep";
-
     /// <summary>The bit of the wire posture (<see cref="NetPosture"/>) that says a species that sleeps is asleep.</summary>
     public const byte AsleepBit = 0x80;
 

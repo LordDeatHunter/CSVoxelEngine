@@ -6,6 +6,7 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
+using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
 using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.SkyMobs;
@@ -493,6 +494,25 @@ public sealed class NetworkEntitySyncTests : IDisposable
         _world.ClientMirror.ApplyNetworkEntities([]);
         Assert.Empty(_world.Mobs);
         Assert.Empty(_world.Drops);
+    }
+
+    [Fact]
+    public void ADungeonSleeperMirrorsLyingDownAndGetsUpWhenTheServerWakesIt()
+    {
+        WorldSeed.Apply(WorldSeed.Default);
+        _world = new World(null!, null!, null!, null!, null!, null!, null, null);
+
+        // The item field carries the torch count and, over it, the dormant bit (Goblin.NetItemField)
+        var pos = new Vector3(4f, 60f, 4f);
+        var asleep = (ushort)(Goblin.DormantNetBit | 1);
+        _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.Goblin, 21, pos, 0f, 10, 0, asleep, Vector3.Zero)]);
+        var goblin = Assert.Single(_world.Goblins);
+        Assert.True(goblin.IsDormant);
+        Assert.Equal(1, goblin.Torches);
+
+        _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.Goblin, 21, pos, 0f, 10, 0, 1, Vector3.Zero)]);
+        Assert.Same(goblin, Assert.Single(_world.Goblins));
+        Assert.False(goblin.IsDormant);
     }
 
     [Fact]

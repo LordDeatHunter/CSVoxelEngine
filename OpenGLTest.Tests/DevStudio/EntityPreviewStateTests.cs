@@ -31,9 +31,11 @@ public sealed class EntityPreviewStateTests
         return state;
     }
 
-    private static bool IsLocomotionOrHurt(string mode) =>
+    // The looping modes (idle, walk, the sleeper's sleep) and the hurt pulse: every other mode is a one-shot
+    private static bool IsLoopOrHurt(string mode) =>
         string.Equals(mode, EntityAnimator.IdleClip, StringComparison.OrdinalIgnoreCase) ||
         string.Equals(mode, EntityAnimator.WalkClip, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(mode, RiggedMob.SleepClip, StringComparison.OrdinalIgnoreCase) ||
         mode == EntityPreviewState.HurtMode;
 
     // Sum of how far two bone transforms are apart: translation, scale and rotation.
@@ -48,7 +50,7 @@ public sealed class EntityPreviewStateTests
         var state = Goblin();
         var oneShots = new List<string>();
         foreach (var mode in state.Modes)
-            if (!IsLocomotionOrHurt(mode)) oneShots.Add(mode);
+            if (!IsLoopOrHurt(mode)) oneShots.Add(mode);
         Assert.NotEmpty(oneShots);
 
         foreach (var mode in oneShots)

@@ -156,10 +156,10 @@ public sealed class EntityPreviewState : IPreviewDriver
         || IsLocomotion(Mode)
         || IsSleep;
 
-    // An animal's sleep mode: the preview puts the real animal to sleep as a client's mirror is told to, so it
-    // lies down and breathes exactly as in the game, rather than playing the clip as a one-shot
-    private bool IsSleep =>
-        _rigged is Animal && string.Equals(Mode, Animal.SleepClip, StringComparison.OrdinalIgnoreCase);
+    // A sleep mode (an animal's night sleep, a dungeon sleeper's rest): the preview puts the real mob to sleep as a
+    // client's mirror is told to, so it lies down and breathes exactly as in the game, rather than playing the clip as a
+    // one-shot
+    private bool IsSleep => string.Equals(Mode, RiggedMob.SleepClip, StringComparison.OrdinalIgnoreCase);
 
     // The moving clips (a walker's walk, a flyer's fly), which the preview plays by moving the mob at the
     // clip's reference speed
@@ -372,6 +372,7 @@ public sealed class EntityPreviewState : IPreviewDriver
         mob.NetworkSetState(center, 0f, mob.Health, walking ? new Vector3(0f, 0f, along) : Vector3.Zero);
         if (mob is Animal animal)
             animal.MirrorNetPosture((byte)(IsSleep ? animal.NetPosture | Animal.AsleepBit : animal.NetPosture & ~Animal.AsleepBit));
+        else mob.MirrorDormant(IsSleep);
 
         if (string.Equals(Mode, DeathMode, StringComparison.OrdinalIgnoreCase))
         {

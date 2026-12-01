@@ -67,8 +67,7 @@ internal sealed class ChestInput
                 world.ChestLids.Wobble(x, y, z);
                 return;
             }
-            world.Towers.AlarmPilesNear((x, y, z));
-            world.Towers.BeginRitualFromChest((x, y, z));
+            world.OnChestOpened((x, y, z));
         }
         panel.SetInventoryOpen(true);
         world.ChestPanel.Show((x, y, z), type.DisplayName, contents);

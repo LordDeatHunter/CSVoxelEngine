@@ -372,6 +372,27 @@ pitches one first, on a ring spot by the fire (`GoblinCamps.PitchChieftain`, `Go
 (`GoblinManager.RollsChieftainRoam`). It shows the goblin healthbar, may roll a champion, is saved by its kind name and
 travels as `NetEntityKind.GoblinChieftain` (protocol 91). `GoblinChieftainTests`.
 
+**Sleepers** (a goblin hideout's goblins and chieftains, see "Buried dungeons" in `layers-and-structures.md`). A
+`RiggedMob` whose model authors a `sleep` clip (`RiggedMob.SleepClip`; the goblin's, shared by the chieftain, from
+`tools/generate-goblin-clips.py`: flat on its back, breathing) can lie **dormant** (`Doze`): it lies in that clip, its
+manager hands it no target and no wander goal, it never idle-despawns (only the out-of-play radius takes it) and it is never
+saved. `Rouse` gets it up into its idle and walk (`TakeRoused` reports it once); a blow on a dormant mob is an **ambush**:
+`RiggedMob.TakeDamage` multiplies it by `MobConfig.SleeperAmbushFactor` (2) and rouses it. `Simulation/Dungeons/DungeonSleepers`
+(owned by `MobDirector` on authoritative worlds, ticked after the mobs) lays them down and wakes them: every
+`SleeperScanSeconds` it reads the sleeper beds (`WorldGen/Structures/Dungeons/SleeperCells`, the layout cells whose block
+names a `sleeper`, `BlockType.SleeperEntity`) within `SleeperSpawnRadiusBlocks` of a player and spawns the named kind
+(`MobDirector.SpawnMob`, which also spawns a chieftain by name) dormant on each loaded bed still occupied
+(`SleeperBed`: state bit 0 clear), facing a way hashed from the cell. A sleeper wakes when a non-immune player comes within
+`SleeperWakeRadiusBlocks` (`SleeperSneakWakeFactor` of it while sneaking), when struck, or by an alarm: each waking wakes the
+sleepers within `SleeperAlarmRadiusBlocks` of it in a cascade, and opening a chest inside a dungeon wakes every sleeper in it
+(`World.OnChestOpened`, the one hook the singleplayer chest input and the server's chest session call, which also alarms a
+tower's piles and may begin its ritual). A woken or killed sleeper's bed is vacated through `BlockInteractions.WriteCellState`
+(the edit hooks, so the bit is saved and sent) and never lays another; one that despawns asleep leaves its bed occupied, which
+lays it down again. On the wire a goblin's item field carries `Goblin.DormantNetBit` over its torch count
+(`Goblin.NetItemField`, protocol 134), which a client mirrors (`RiggedMob.MirrorDormant`). DevStudio's `sleep` mode lays any
+such model down as a mirror would. `DungeonSleepersTests`, `NetworkEntitySyncTests`;
+`visual-examples/goblin-hideout.json` films the stash's chieftains asleep and waking.
+
 Every mob shares three more hazards. **Fall damage**: `Mob.NoteLanding` bills `MobFallDamage.Damage`
 over the drop its impact speed implies — free up to `Mob.SafeFallBlocks` (plus a slime's own hop
 peak), then `MobFallDamagePerBlockShare` of the pool per whole block, nothing when the feet were in

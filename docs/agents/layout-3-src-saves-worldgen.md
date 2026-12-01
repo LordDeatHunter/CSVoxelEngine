@@ -83,6 +83,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       GoblinManager.cs         # goblins: AI tick, their thrown stones, melee damage at the impact
                                #   event, loot + carried flint on death, ring spawning (night surface; caves by biome weight)
       Camps/                   # goblin camps, namespace VoxelEngine.Simulation.Camps (see "Goblin camps")
+      Dungeons/                # a dungeon's sleepers, namespace VoxelEngine.Simulation.Dungeons (see "Sleepers")
+        DungeonSleepers.cs     # lays sleepers dormant on occupied beds near players, wakes them (near, struck, alarms,
+                               #   a chest opened), vacates their beds through the edit path
+        SleeperBed.cs          # a sleeper bed's state: VacatedBit, IsOccupied
         GoblinCamps.cs         # one camp a dark night by chance, far from a player: a lit fire and torch-bearing goblins
                                #   milling round it (MobDirector owns it, pitching the fire through BlockPlacer)
       Lanterns/                # per-instance fuel/storage (LanternState, LanternComponent), target/precedence/access
@@ -695,6 +699,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
           DungeonSite.cs       # one accepted dungeon: layout origin, floor row, its shaft opening or tunnels; bounds
           ShaftOpening.cs      # a shaft's column, ground, entrance turn and rope bottom; the entrance and anchor rows
           AditTunnel.cs        # one tunnel: wall cell, heading, floor (FloorAt when it climbs), length, hidden; Local
+          SleeperCells.cs      # a site's sleeper beds from its layout (cells whose block names a sleeper), world coords
         LootChestSeal.cs       # seals every loot chest a chunk generated (ChestProfile.SealedBit), and on a save's restore the
                                #   ones no player placed, so only a generated chest rolls its loot
         Rooms/                 # the generic room layout (see "Room sets"), namespace VoxelEngine.WorldGen.Structures.Rooms

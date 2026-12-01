@@ -751,6 +751,9 @@ public sealed record BlockType
     /// <summary>Whether an igniting status effect burns this block away to air, dropping nothing.</summary>
     public bool Flammable { get; init; }
 
+    /// <summary>The entity that sleeps on this block, a dungeon's bedroll (<c>DungeonSleepers</c>), or null.</summary>
+    public string? SleeperEntity { get; init; }
+
     /// <summary>Whether no gameplay path may remove this block (see <see cref="IsUnbreakable"/>).</summary>
     public bool Unbreakable { get; init; }
 

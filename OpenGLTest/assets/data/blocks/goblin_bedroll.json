@@ -1,6 +1,8 @@
 {
   // Goblin Bedroll: a straw-stuffed hide mat on a goblin hideout's floor (structures/hideout_*.json).
   // A worldgen-only mat (models/block/trapdoor_bottom's 3 px hatch, no facing); breaking it gives back a little leather.
+  // A sleeper bed: a goblin lies asleep on it (DungeonSleepers) until a player comes close, strikes it, or an alarm
+  // wakes it; its state bit 0 (SleeperBed.VacatedBit) is set once its sleeper woke or died, so it never lays another.
   // Placeholder art (USER_TODO.md).
   "name": "Goblin Bedroll",
   "model": { "parent": "block/trapdoor_bottom", "textures": { "texture": "goblin_bedroll" } },
@@ -12,6 +14,7 @@
   "collidesByHitbox": true,
   "hasItem": false,
   "needsSupport": true,
+  "sleeper": "goblin",
   "loot": "goblin_bedroll",
   "hitbox": { "min": [0, 0, 0], "max": [1, 0.1875, 1] }
 }

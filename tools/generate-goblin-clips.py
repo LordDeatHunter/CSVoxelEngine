@@ -12,7 +12,8 @@ Contract with Goblin.ValidateContent: clips idle, walk, throw and melee must exi
 "release" event and melee an "impact" event; their TIMES are pinned by gameplay pacing, so keep them
 (release at 0.42 s, impact at 0.30 s). hurt, death and spawn are optional extras: hurt plays as an
 additive overlay, death and spawn as ordinary one-shot actions. guard and guard_break are the goblin chieftain's
-(CB-12, its entity file's "guard"), which shares this model.
+(CB-12, its entity file's "guard"), which shares this model. sleep is the loop a dungeon's sleeper lies in
+(RiggedMob.Doze).
 """
 import json
 import os
@@ -231,6 +232,24 @@ def guard_break():
     return c
 
 
+def sleep():
+    c = Clip("sleep", 3.2, "loop", "00000000-0000-4000-8000-00000000030a")
+    # A dungeon sleeper (RiggedMob.Doze) lying on its back on a bedroll: the torso leant back flat and the legs raised
+    # flat, both lowered so the body rests on the ground, the head lolled to one side, an arm flopped across the chest,
+    # breathing slowly. Torso and legs are separate roots, so they share the drop to stay joined at the hip.
+    breath = [(0, v(0, -4.6)), (1.6, v(0, -4.25)), (3.2, v(0, -4.6))]
+    c.rot(TORSO, [(0, v(-90)), (3.2, v(-90))])
+    c.pos(TORSO, breath)
+    c.rot(LEG_R, [(0, v(-90, 0, 4)), (3.2, v(-90, 0, 4))])
+    c.rot(LEG_L, [(0, v(-88, 0, -6)), (3.2, v(-88, 0, -6))])
+    c.pos(LEG_R, [(0, v(0, -4.6)), (3.2, v(0, -4.6))])
+    c.pos(LEG_L, [(0, v(0, -4.6)), (3.2, v(0, -4.6))])
+    c.rot(HEAD, [(0, v(0, 28, 6)), (1.6, v(-4, 30, 6)), (3.2, v(0, 28, 6))])
+    c.rot(ARM_R, [(0, v(-20, 0, 30)), (1.6, v(-24, 0, 32)), (3.2, v(-20, 0, 30))])
+    c.rot(ARM_L, [(0, v(0, 0, -12)), (3.2, v(0, 0, -12))])
+    return c
+
+
 def main():
     with open(PATH, "rb") as f:
         raw = f.read()
@@ -238,7 +257,8 @@ def main():
     # replace the rest, so the rig and cubes never move in the diff.
     marker = b'    "animations": ['
     head = raw[:raw.index(marker)]
-    anims = [c.build() for c in (idle(), walk(), throw(), melee(), hurt(), death(), spawn(), guard(), guard_break())]
+    anims = [c.build() for c in (idle(), walk(), throw(), melee(), hurt(), death(), spawn(), guard(), guard_break(),
+                                     sleep())]
     nl = chr(13) + chr(10)
     body = json.dumps({"animations": anims}, indent=4).split(chr(10))[1:-1]
     out = head + nl.join(body).encode("utf-8") + nl.encode() + b"}"

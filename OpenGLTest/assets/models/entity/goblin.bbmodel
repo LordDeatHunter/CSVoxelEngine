@@ -3906,6 +3906,351 @@
                     ]
                 }
             }
+        },
+        {
+            "uuid": "00000000-0000-4000-8000-00000000030a",
+            "name": "sleep",
+            "loop": "loop",
+            "override": false,
+            "length": 3.2,
+            "snapping": 24,
+            "selected": false,
+            "anim_time_update": "",
+            "blend_weight": "",
+            "start_delay": "",
+            "loop_delay": "",
+            "animators": {
+                "00000000-0000-4000-8000-000000000001": {
+                    "name": "Torso",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "-90",
+                                    "y": "0",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "00000000-0000-4000-8000-0000000010e5",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "-90",
+                                    "y": "0",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "00000000-0000-4000-8000-0000000010e6",
+                            "time": 3.2,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "position",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-4.6",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "00000000-0000-4000-8000-0000000010e7",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "position",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-4.25",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "00000000-0000-4000-8000-0000000010e8",
+                            "time": 1.6,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "position",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-4.6",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "00000000-0000-4000-8000-0000000010e9",
+                            "time": 3.2,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                },
+                "00000000-0000-4000-8000-000000000002": {
+                    "name": "Head",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "28",
+                                    "z": "6"
+                                }
+                            ],
+                            "uuid": "00000000-0000-4000-8000-0000000010ea",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "-4",
+                                    "y": "30",
+                                    "z": "6"
+                                }
+                            ],
+                            "uuid": "00000000-0000-4000-8000-0000000010eb",
+                            "time": 1.6,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "28",
+                                    "z": "6"
+                                }
+                            ],
+                            "uuid": "00000000-0000-4000-8000-0000000010ec",
+                            "time": 3.2,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                },
+                "00000000-0000-4000-8000-000000000003": {
+                    "name": "ArmR",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "-20",
+                                    "y": "0",
+                                    "z": "30"
+                                }
+                            ],
+                            "uuid": "00000000-0000-4000-8000-0000000010ed",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "-24",
+                                    "y": "0",
+                                    "z": "32"
+                                }
+                            ],
+                            "uuid": "00000000-0000-4000-8000-0000000010ee",
+                            "time": 1.6,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "-20",
+                                    "y": "0",
+                                    "z": "30"
+                                }
+                            ],
+                            "uuid": "00000000-0000-4000-8000-0000000010ef",
+                            "time": 3.2,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                },
+                "00000000-0000-4000-8000-000000000004": {
+                    "name": "ArmL",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "-12"
+                                }
+                            ],
+                            "uuid": "00000000-0000-4000-8000-0000000010f0",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "0",
+                                    "z": "-12"
+                                }
+                            ],
+                            "uuid": "00000000-0000-4000-8000-0000000010f1",
+                            "time": 3.2,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                },
+                "00000000-0000-4000-8000-000000000005": {
+                    "name": "LegR",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "-90",
+                                    "y": "0",
+                                    "z": "4"
+                                }
+                            ],
+                            "uuid": "00000000-0000-4000-8000-0000000010f2",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "-90",
+                                    "y": "0",
+                                    "z": "4"
+                                }
+                            ],
+                            "uuid": "00000000-0000-4000-8000-0000000010f3",
+                            "time": 3.2,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "position",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-4.6",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "00000000-0000-4000-8000-0000000010f4",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "position",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-4.6",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "00000000-0000-4000-8000-0000000010f5",
+                            "time": 3.2,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                },
+                "00000000-0000-4000-8000-000000000006": {
+                    "name": "LegL",
+                    "type": "bone",
+                    "keyframes": [
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "-88",
+                                    "y": "0",
+                                    "z": "-6"
+                                }
+                            ],
+                            "uuid": "00000000-0000-4000-8000-0000000010f6",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "rotation",
+                            "data_points": [
+                                {
+                                    "x": "-88",
+                                    "y": "0",
+                                    "z": "-6"
+                                }
+                            ],
+                            "uuid": "00000000-0000-4000-8000-0000000010f7",
+                            "time": 3.2,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "position",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-4.6",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "00000000-0000-4000-8000-0000000010f8",
+                            "time": 0,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        },
+                        {
+                            "channel": "position",
+                            "data_points": [
+                                {
+                                    "x": "0",
+                                    "y": "-4.6",
+                                    "z": "0"
+                                }
+                            ],
+                            "uuid": "00000000-0000-4000-8000-0000000010f9",
+                            "time": 3.2,
+                            "color": -1,
+                            "interpolation": "catmullrom"
+                        }
+                    ]
+                }
+            }
         }
     ]
 }

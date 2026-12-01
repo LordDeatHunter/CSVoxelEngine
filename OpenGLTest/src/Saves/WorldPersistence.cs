@@ -518,7 +518,9 @@ internal sealed class WorldPersistence
         var slimes = Slimes;
         var mobs = (from t in slimes where !t.IsDead select MobSaveCodec.Capture(t, null, t.Size)).ToList();
         var goblins = Goblins;
-        mobs.AddRange(from t in goblins where !t.IsDead select MobSaveCodec.Capture(t, t.Ammo, torches: t.Torches));
+        // A dormant sleeper is not saved: its bedroll still holds it and lays it down again (DungeonSleepers)
+        mobs.AddRange(from t in goblins where !t.IsDead && !t.IsDormant
+            select MobSaveCodec.Capture(t, t.Ammo, torches: t.Torches));
         mobs.AddRange(from t in HellMobs where !t.IsDead select MobSaveCodec.Capture(t, null));
         mobs.AddRange(from t in SkyMobs where !t.IsDead select MobSaveCodec.Capture(t, null));
         mobs.AddRange(from t in _world.Wildlife where !t.IsDead select MobSaveCodec.Capture(t, null));

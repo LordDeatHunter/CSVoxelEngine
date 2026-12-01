@@ -775,7 +775,9 @@ internal sealed class BlockInteractions
 
     /// <summary>Writes a cell's new <paramref name="state"/> (an openable's open bit, a pipe's connections) and runs the
     /// hooks every edit path runs: the fluid and leaf-decay schedules and the client's prediction report.</summary>
-    private void WriteCellState(Vector3 cell, byte state)
+    /// <summary>Writes a state-only change to <paramref name="cell"/> through the edit hooks (fluid, leaf decay, the
+    /// edit event that saves and sends it); nothing for an unloaded cell.</summary>
+    internal void WriteCellState(Vector3 cell, byte state)
     {
         var chunk = _chunkManager.ChunkAt((int)cell.X, (int)cell.Y, (int)cell.Z);
         if (chunk == null || !chunk.SetStateAt(cell, state, _chunkManager)) return;

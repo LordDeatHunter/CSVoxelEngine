@@ -173,6 +173,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Simulation/                  # the main-thread simulations: fluids, falling blocks, leaf decay, tree growth
                                #   and felling, saplings, the stations, drops, the mob managers and spawning
     Camps/                     # goblin camps: the fire first, torch-bearing goblins round it, one a dark night
+    Dungeons/                  # a dungeon's sleepers (DungeonSleepersTests: laid down near a player only, woken by a
+                               #   player close but not sneaking, the ambush and pack alarm, the chest alarm, a killed
+                               #   one's bed spent while a despawned one's lays another, every bed's kind can lie down)
     Caves/                     # the cave spawn filter and rules, the cave mob manager (spawns by biome, tier, caps, attacks)
     Dens/                      # the living den: hatching, trampled and nearby sac bursts, the broodmother's rise,
                                #   cooldown and its save, the den's spider spawns, the webshot bow's temporary webs
