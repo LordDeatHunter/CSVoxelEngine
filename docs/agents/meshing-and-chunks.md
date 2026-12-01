@@ -90,18 +90,21 @@ translucent but its tile is opaque, so it needs no alpha handling in the translu
 `VOXEL_TIME=405` places a patch of ice on the frozen plain and frames the highlight, the grazing
 sheen and an overhead view.
 
-The **ore twinkle** rides the material path itself (`oreTile`, a non-zero `material.metallic`,
-inside the near fade): an `OreTwinkleDensity` share of the texels, hashed with `Pcg3d` from the
+The **ore glint** rides the material path itself (`oreTile`, a non-zero `material.metallic`,
+inside the near fade): an `OreGlintDensity` share of the texels, hashed with `Pcg3d` from the
 texel's place on the face's plane exactly like the snow glint (salted so the two never pick the same
-texels), flash once per cycle on their own hashed rate (`OreTwinkleRateMin..Max` per second) and
-phase, a squared tent of half-width `OreTwinkleWidth` (in cycles) around mid-cycle, added untinted as
-`OreTwinkleStrength` times the direct sun. Gated like the snow glint by skylight, a thresholded
+texels), are sparkle centers, counted only where the material mask (the material atlas alpha, sampled
+at the center) reaches `OreGlintGrainMask`, so the stone around the grains never sparkles. Each runs
+its own cycle (`OreGlintPeriodMin..MaxSeconds`, hashed phase) and is lit for `OreGlintActiveShare` of
+it in three pixel-art frames: a dot, a plus (the center and its four neighbors) and the plus without
+its center, then dark (`OreGlintLevel` in the shader holds the frame brightness table, twin
+`OreGlint.Level`); a fragment checks its own texel and its four neighbors as centers. Added faintly as
+`OreGlintStrength` times the direct sun in the ore's hue leaned `OreGlintWhiteMix` toward white. Gated like the snow glint by skylight, a thresholded
 shadow and cloud shadow and the sun on the face's side, and faded out between
-`OreTwinkleFadeNearBlocks` and `OreTwinkleFadeFarBlocks`, so ore in a cave (no skylight) never
-twinkles. Twin `OreTwinkle` (`Cycle`, `Flash`, `Gate`; `OreTwinkleTests`); `uOreTwinkle` 0 switches
-it off. `ores.json`'s spawn spot now sits under a canopy, so `visual-examples/ore-twinkle.json`
-(`VOXEL_TIME=147`) lays coal, malachite and obsidian on the frozen plain and takes four shots 0.4 s
-apart.
+`OreGlintFadeNearBlocks` and `OreGlintFadeFarBlocks`, so ore in a cave (no skylight) never glints.
+Twin `OreGlint` (`IsGrain`, `Cycle`, `Frame`, `Level`, `Gate`; `OreGlintTests`); `uOreGlint` 0
+switches it off. `visual-examples/ore-glint.json` (`VOXEL_TIME=147`) sets coal, malachite and
+obsidian floating in the open air above the frozen plain and takes eight shots 0.15 s apart.
 
 **Chunk meshing.** The column terrain a build reads (heights for the sun seeding, water levels,
 the tint climate) comes from the 3x3 chunk columns around it, resolved once:

@@ -576,7 +576,7 @@ OpenGLTest/
         IceGlint.cs            # GL-free twin of the ice tile term: fresnel sky sheen weight, gated sun highlight
         LavaPulse.cs           # GL-free twin of the lava glow pulse: the slow noise field and the brightness factor
         LeafBacklight.cs       # GL-free twin of the leaf backlight: lobe around the sun, sun and light-through gates
-        OreTwinkle.cs          # GL-free twin of the ore twinkle: per-texel cycle, the flash tent, sun/distance gate
+        OreGlint.cs            # GL-free twin of the ore glint: grain mask, sparkle cycle, dot/plus/ring frames, sun/distance gate
       Water/                   # deep-water and ocean fog, the underwater view ray, the wet waterline fresnel, sun glitter
         DeepWaterFog.cs        # the deep-water darkness curve: per-channel fog dim from the eye's depth, red first
         OpenWater.cs           # how open the water around a submerged eye is (probe share, weight), the ocean fog shade

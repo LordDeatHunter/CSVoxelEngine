@@ -4,7 +4,7 @@
   // Shots land in visual/iron/.
   //
   // Lays malachite then hematite (the second lands against the first's near face) in a row on the barren frozen plain of
-  // snow-sparkle.json and ore-twinkle.json ((-1112, 584), ground 18 under a snow drift, flat for
+  // snow-sparkle.json and ore-glint.json ((-1112, 584), ground 18 under a snow drift, flat for
   // six blocks around; ores.json's spawn spot now sits under a canopy) under a high noon sun, so
   // both sit under identical light: malachite is on the reflective material path and catches the
   // sun, while hematite has no `material` object and must read as plain diffuse beside it. Two

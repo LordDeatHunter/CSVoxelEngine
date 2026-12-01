@@ -30,24 +30,29 @@ public static class SurfaceShadingConfig
     /// </summary>
     public const float OreSpecLinearScale = 0.1f;
 
-    // --- Ore twinkle (test-fragment.glsl, OreTwinkle) ---
+    // --- Ore glint (test-fragment.glsl, OreGlint) ---
     /// <summary>
-    /// Brightness of an ore twinkle at its peak, as a multiple of the direct sun (uOreTwinkle): a
-    /// single texel, so like a snow glint it is meant to reach white. 0 switches the term off.
+    /// Brightness of an ore sparkle at its peak, as a multiple of the direct sun in the ore's own hue
+    /// (uOreGlint): faint, so it blends into the ore instead of sitting on it. 0 switches the term off.
     /// </summary>
-    public const float OreTwinkleStrength = 1.5f;
-    /// <summary>Share of an ore tile's texels that twinkle at all (uOreTwinkleDensity).</summary>
-    public const float OreTwinkleDensity = 0.04f;
-    /// <summary>Slowest and fastest twinkle, in flashes per second; each texel hashes its own rate between.</summary>
-    public const float OreTwinkleRateMin = 0.2f;
-    public const float OreTwinkleRateMax = 0.5f;
-    /// <summary>Half-width of a flash as a fraction of its texel's cycle: the flash lights
-    /// 2 * this of the cycle, so twinkles stay occasional.</summary>
-    public const float OreTwinkleWidth = 0.04f;
-    /// <summary>Distances from the eye, in blocks, over which the twinkle fades out, before a 32 px
-    /// texel turns subpixel and a flash would only shimmer.</summary>
-    public const float OreTwinkleFadeNearBlocks = 12f;
-    public const float OreTwinkleFadeFarBlocks = 28f;
+    public const float OreGlintStrength = 0.25f;
+    /// <summary>Material mask (the material atlas alpha) a sparkle's center needs to count as an ore
+    /// grain: the stone around the grains never sparkles.</summary>
+    public const float OreGlintGrainMask = 0.5f;
+    /// <summary>Share of the texels that are sparkle centers at all.</summary>
+    public const float OreGlintDensity = 0.03f;
+    /// <summary>Share of its cycle a sparkle is lit, split evenly over its three frames (dot, plus,
+    /// plus without its center); dark for the rest.</summary>
+    public const float OreGlintActiveShare = 0.12f;
+    /// <summary>Shortest and longest sparkle cycle, in seconds; each center hashes its own between.</summary>
+    public const float OreGlintPeriodMinSeconds = 3f;
+    public const float OreGlintPeriodMaxSeconds = 7f;
+    /// <summary>How far a sparkle's color leans from the ore's hue toward white (0 the pure hue).</summary>
+    public const float OreGlintWhiteMix = 0.25f;
+    /// <summary>Distances from the eye, in blocks, over which the glint fades out, before a 32 px
+    /// texel turns subpixel and a glint would only shimmer.</summary>
+    public const float OreGlintFadeNearBlocks = 12f;
+    public const float OreGlintFadeFarBlocks = 28f;
 
     // --- Snow sparkle (test-fragment.glsl) ---
     /// <summary>

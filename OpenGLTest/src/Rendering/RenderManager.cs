@@ -730,14 +730,15 @@ public class RenderManager : IDisposable
         // and a world with no reflective tiles safe.
         program.SetUniform("uMaterialCount", materialSsbo != 0 ? TileMaterials.ByLayer.Length : 0);
         program.SetUniform("uOreSpecScale", SurfaceShadingConfig.OreSpecLinearScale);
-        // Texels of the reflective tiles flashing now and then in the sun (OreTwinkle)
-        program.SetUniform("uOreTwinkle", SurfaceShadingConfig.OreTwinkleStrength);
-        program.SetUniform("uOreTwinkleDensity", SurfaceShadingConfig.OreTwinkleDensity);
-        program.SetUniform("uOreTwinkleRate",
-            new Vector2(SurfaceShadingConfig.OreTwinkleRateMin, SurfaceShadingConfig.OreTwinkleRateMax));
-        program.SetUniform("uOreTwinkleWidth", SurfaceShadingConfig.OreTwinkleWidth);
-        program.SetUniform("uOreTwinkleFade",
-            new Vector2(SurfaceShadingConfig.OreTwinkleFadeNearBlocks, SurfaceShadingConfig.OreTwinkleFadeFarBlocks));
+        // Ore grains sparkling now and then in the sun: dot, plus, ring (OreGlint)
+        program.SetUniform("uOreGlint", SurfaceShadingConfig.OreGlintStrength);
+        program.SetUniform("uOreGlintShape", new Vector4(SurfaceShadingConfig.OreGlintGrainMask,
+            SurfaceShadingConfig.OreGlintDensity, SurfaceShadingConfig.OreGlintActiveShare,
+            SurfaceShadingConfig.OreGlintWhiteMix));
+        program.SetUniform("uOreGlintPeriod",
+            new Vector2(SurfaceShadingConfig.OreGlintPeriodMinSeconds, SurfaceShadingConfig.OreGlintPeriodMaxSeconds));
+        program.SetUniform("uOreGlintFade",
+            new Vector2(SurfaceShadingConfig.OreGlintFadeNearBlocks, SurfaceShadingConfig.OreGlintFadeFarBlocks));
         // The snow glints key off the snow block's own tile; strength 0 (a program that never sets
         // it, like the DevStudio's) leaves the term off whatever slice that is.
         program.SetUniform("uSnowLayer", (float)ContentRegistry.RequireBlock("snow").Top);

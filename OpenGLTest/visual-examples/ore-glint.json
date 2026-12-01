@@ -1,0 +1,37 @@
+{
+  // Ore glint check: run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/ore-glint.json
+  // Shots land in visual/ore-glint/. The ground at (-1112, 584) is under a canopy now, so this sets the
+  // three reflective tiles - coal, malachite and obsidian, left to right - floating in the open air at
+  // y 70 under a morning sun and hovers a couple of blocks off them. Now and then an ore grain sparkles
+  // faintly in the ore's own hue (OreGlint, test-fragment.glsl): a dot, a plus, the plus without its
+  // center, gone; a_..h_ are 0.15 s apart, so a sparkle shows its frames across them. Never on the
+  // stone between the grains, in shade, at night or past a couple of dozen blocks.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-1111.5, 75.5, 587.0], "yaw": -90, "pitch": -24 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "setblock", "pos": [-1113, 70, 581], "block": "coal_ore" },
+    { "op": "setblock", "pos": [-1112, 70, 581], "block": "malachite_ore" },
+    { "op": "setblock", "pos": [-1111, 70, 581], "block": "obsidian" },
+    { "op": "select", "slot": 9 },
+    { "op": "teleport", "pos": [-1111.5, 71.8, 583.2], "yaw": -90, "pitch": -24 },
+    { "op": "wait", "seconds": 1 },
+
+    { "op": "screenshot", "name": "a", "hideHud": true },
+    { "op": "wait", "seconds": 0.15 },
+    { "op": "screenshot", "name": "b", "hideHud": true },
+    { "op": "wait", "seconds": 0.15 },
+    { "op": "screenshot", "name": "c", "hideHud": true },
+    { "op": "wait", "seconds": 0.15 },
+    { "op": "screenshot", "name": "d", "hideHud": true },
+    { "op": "wait", "seconds": 0.15 },
+    { "op": "screenshot", "name": "e", "hideHud": true },
+    { "op": "wait", "seconds": 0.15 },
+    { "op": "screenshot", "name": "f", "hideHud": true },
+    { "op": "wait", "seconds": 0.15 },
+    { "op": "screenshot", "name": "g", "hideHud": true },
+    { "op": "wait", "seconds": 0.15 },
+    { "op": "screenshot", "name": "h", "hideHud": true }
+  ]
+}
