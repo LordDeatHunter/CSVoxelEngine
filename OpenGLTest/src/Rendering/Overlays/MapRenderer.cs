@@ -41,6 +41,8 @@ internal sealed class MapRenderer : IDisposable
     private readonly uint _arrowTexture;
     private readonly uint _waystoneTexture;
     private readonly uint _towerTexture;
+    // A dungeon kind's map icon, loaded the first time one of its pins draws
+    private readonly Dictionary<string, uint> _icons = [];
     private readonly MapRegionTextures _regions;
     private readonly int _locClipCircle;
     private int _readoutX = int.MinValue, _readoutZ = int.MinValue;
@@ -116,7 +118,7 @@ internal sealed class MapRenderer : IDisposable
             var at = MapLayout.ToCanvas(pin.Position, view.Center, view.Zoom, whole.Center);
             if (!whole.Inset(-MapConfig.PlayerPinSize).Contains(at)) continue;
             DrawPin(pin, at, SizeOf(pin.Kind));
-            if (pin.Kind is MapPinKind.Waystone or MapPinKind.Tower && view.Hover is { } pointer
+            if (pin.IsPlace && view.Hover is { } pointer
                 && Vector2.Distance(pointer, at) <= MapConfig.PlaceHoverRadius)
                 hovered = pin;
         }
@@ -187,16 +189,16 @@ internal sealed class MapRenderer : IDisposable
     private static float SizeOf(MapPinKind kind) => kind switch
     {
         MapPinKind.Self or MapPinKind.Player => MapConfig.PlayerPinSize,
-        MapPinKind.Waystone or MapPinKind.Tower => MapConfig.PlacePinSize,
+        MapPinKind.Waystone or MapPinKind.Tower or MapPinKind.Dungeon => MapConfig.PlacePinSize,
         _ => MapConfig.MobPinSize,
     };
 
     // An arrow turned to its heading and tinted by kind, or a place's icon upright
     private void DrawPin(MapPin pin, Vector2 at, float size)
     {
-        if (pin.Kind is MapPinKind.Waystone or MapPinKind.Tower)
+        if (pin.IsPlace)
         {
-            _ui.DrawTexture(at, new Vector2(size), pin.Kind == MapPinKind.Tower ? _towerTexture : _waystoneTexture);
+            _ui.DrawTexture(at, new Vector2(size), PlaceTexture(pin));
             return;
         }
         var color = pin.Kind switch
@@ -240,8 +242,19 @@ internal sealed class MapRenderer : IDisposable
         _ui.UiShader.SetUniform(_locClipCircle, Vector3.Zero);
     }
 
+    private uint PlaceTexture(MapPin pin)
+    {
+        if (pin.Kind == MapPinKind.Tower) return _towerTexture;
+        if (pin.Kind != MapPinKind.Dungeon || pin.Icon is not { } icon) return _waystoneTexture;
+        if (!_icons.TryGetValue(icon, out var texture))
+            _icons[icon] = texture = TextureLoader.LoadFromFile(_gl, $"assets/textures/ui/map/{icon}.png");
+        return texture;
+    }
+
     public void Dispose()
     {
+        foreach (var texture in _icons.Values) _gl.DeleteTexture(texture);
+        _icons.Clear();
         _gl.DeleteTexture(_arrowTexture);
         _gl.DeleteTexture(_waystoneTexture);
         _gl.DeleteTexture(_towerTexture);

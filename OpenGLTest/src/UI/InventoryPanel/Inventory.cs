@@ -9,6 +9,7 @@ using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.Simulation.Lanterns;
 using VoxelEngine.UI.Hud;
+using VoxelEngine.Simulation.Dungeons;
 
 namespace VoxelEngine.UI.InventoryPanel;
 
@@ -73,6 +74,10 @@ public class Inventory
 
     /// <summary>The battle towers this player has marked with a tower map; saved and synced like <see cref="Waystones"/>.</summary>
     public TowerMarks TowerMarks { get; } = new();
+
+    /// <summary>The dungeons this player has come near and marked on their map; saved and synced like
+    /// <see cref="Waystones"/>.</summary>
+    public DungeonMarks DungeonMarks { get; } = new();
 
     // The same instances, handed to the static helpers that work on this inventory
     // (InventoryCrafting, InventorySaveCodec); state lives only here

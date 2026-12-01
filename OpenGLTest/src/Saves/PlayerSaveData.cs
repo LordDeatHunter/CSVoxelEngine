@@ -95,6 +95,18 @@ public sealed class PlayerSaveData
         /// <summary>The battle towers this player has marked with a tower map, as [x, z] center columns, oldest first.
         /// Null in an inventory saved before tower maps existed.</summary>
         public List<int[]>? TowerMarks { get; set; }
+
+        /// <summary>The dungeons this player has come near, oldest first. Null in an inventory saved before dungeons were
+        /// marked.</summary>
+        public List<DungeonMarkData>? DungeonMarks { get; set; }
+    }
+
+    /// <summary>One discovered dungeon: its kind's name and the [x, z] column of its way in.</summary>
+    public sealed class DungeonMarkData
+    {
+        public string? Dungeon { get; set; }
+
+        public int[]? Column { get; set; }
     }
 
     /// <summary>One discovered waystone: its cell and the name the player knows it by.</summary>

@@ -41,6 +41,20 @@ public static class DungeonPlacement
     public static DungeonSite? SiteOf(DungeonSpec spec, int cellX, int cellZ) =>
         Cache.GetOrAdd((spec.Index, cellX, cellZ), BuildFor);
 
+    /// <summary>Every site, of every kind, whose cells may reach within <paramref name="margin"/> columns of column
+    /// (<paramref name="x"/>, <paramref name="z"/>).</summary>
+    public static IEnumerable<DungeonSite> SitesNear(int x, int z, int margin)
+    {
+        foreach (var spec in DungeonRegistry.All)
+        {
+            var reach = spec.Reach + margin;
+            for (var cx = (x - reach) >> spec.CellShift; cx <= (x + reach) >> spec.CellShift; cx++)
+            for (var cz = (z - reach) >> spec.CellShift; cz <= (z + reach) >> spec.CellShift; cz++)
+                if (SiteOf(spec, cx, cz) is { } site)
+                    yield return site;
+        }
+    }
+
     /// <summary>Stamps every dungeon whose cells reach the chunk whose minimum corner is (worldX0, worldY0, worldZ0).</summary>
     public static void Stamp(ushort[] blocks, ref byte[]? state, int worldX0, int worldY0, int worldZ0)
     {

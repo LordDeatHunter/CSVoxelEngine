@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
-using VoxelEngine.Content.Dungeons;
 using VoxelEngine.Entities;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Structures.Dungeons;
@@ -61,7 +60,7 @@ internal sealed class DungeonSleepers(Func<string, Vector3, Mob?> spawn, Action<
     internal void AlarmChest(ChunkManager chunks, (int X, int Y, int Z) cell)
     {
         _gone.Clear();
-        foreach (var site in SitesNear(cell.X, cell.Z, 0))
+        foreach (var site in DungeonPlacement.SitesNear(cell.X, cell.Z, 0))
         {
             if (cell.X < site.MinX || cell.X > site.MaxX || cell.Z < site.MinZ || cell.Z > site.MaxZ || cell.Y < site.BottomY
                 || cell.Y > site.TopY)
@@ -77,7 +76,7 @@ internal sealed class DungeonSleepers(Func<string, Vector3, Mob?> spawn, Action<
     private void LayDownNear(ChunkManager chunks, Vector3 eye)
     {
         const float r = MobConfig.SleeperSpawnRadiusBlocks;
-        foreach (var site in SitesNear((int)MathF.Floor(eye.X), (int)MathF.Floor(eye.Z), (int)r))
+        foreach (var site in DungeonPlacement.SitesNear((int)MathF.Floor(eye.X), (int)MathF.Floor(eye.Z), (int)r))
         {
             if (eye.X < site.MinX - r || eye.X > site.MaxX + r || eye.Z < site.MinZ - r || eye.Z > site.MaxZ + r) continue;
             foreach (var (x, y, z, entity) in BedsOf(site))
@@ -157,18 +156,5 @@ internal sealed class DungeonSleepers(Func<string, Vector3, Mob?> spawn, Action<
         beds = SleeperCells.Of(site);
         _beds[key] = beds;
         return beds;
-    }
-
-    // Every site whose cells may reach within margin columns of column (x, z)
-    private static IEnumerable<DungeonSite> SitesNear(int x, int z, int margin)
-    {
-        foreach (var spec in DungeonRegistry.All)
-        {
-            var reach = spec.Reach + margin;
-            for (var cx = (x - reach) >> spec.CellShift; cx <= (x + reach) >> spec.CellShift; cx++)
-            for (var cz = (z - reach) >> spec.CellShift; cz <= (z + reach) >> spec.CellShift; cz++)
-                if (DungeonPlacement.SiteOf(spec, cx, cz) is { } site)
-                    yield return site;
-        }
     }
 }

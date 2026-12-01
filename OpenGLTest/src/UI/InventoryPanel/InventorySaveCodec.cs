@@ -7,6 +7,7 @@ using VoxelEngine.Items;
 using VoxelEngine.Simulation.Lanterns;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Waystones;
+using VoxelEngine.Simulation.Dungeons;
 
 namespace VoxelEngine.UI.InventoryPanel;
 
@@ -78,6 +79,8 @@ public static class InventorySaveCodec
                 .Select(e => new PlayerSaveData.DiscoveredWaystoneData { Cell = [e.X, e.Y, e.Z], Name = e.Name })
                 .ToList(),
             TowerMarks = inventory.TowerMarks.Towers.Select(t => new[] { t.X, t.Z }).ToList(),
+            DungeonMarks = inventory.DungeonMarks.Items
+                .Select(m => new PlayerSaveData.DungeonMarkData { Dungeon = m.Dungeon, Column = [m.X, m.Z] }).ToList(),
         };
         if (unnamed.Count > 0)
             Log.Warn($"Player save: left out content with no save name: {string.Join(", ", unnamed)}");
@@ -227,6 +230,9 @@ public static class InventorySaveCodec
         inventory.ReplaceStudied(studied);
         inventory.Waystones.Replace(ImportWaystones(data.Waystones, dropped));
         inventory.TowerMarks.Replace((data.TowerMarks ?? []).Where(t => t is { Length: 2 }).Select(t => (t[0], t[1])));
+        inventory.DungeonMarks.Replace((data.DungeonMarks ?? [])
+            .Where(m => m is { Dungeon: { Length: > 0 }, Column.Length: 2 })
+            .Select(m => new DungeonMark(m.Dungeon!, m.Column![0], m.Column[1])));
 
         ImportStore(data.Blocks, InventoryCategory.Blocks, inventory.Blocks, dropped);
         ImportStore(data.Misc, InventoryCategory.Misc, inventory.Misc, dropped);

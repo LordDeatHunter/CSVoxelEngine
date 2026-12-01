@@ -175,7 +175,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Camps/                     # goblin camps: the fire first, torch-bearing goblins round it, one a dark night
     Dungeons/                  # a dungeon's sleepers (DungeonSleepersTests: laid down near a player only, woken by a
                                #   player close but not sneaking, the ambush and pack alarm, the chest alarm, a killed
-                               #   one's bed spent while a despawned one's lays another, every bed's kind can lie down)
+                               #   one's bed spent while a despawned one's lays another, every bed's kind can lie down;
+                               #   DungeonDiscoveryTests: marked once near a mapped kind, never an unmapped one, the marks
+                               #   through the save and the snapshot)
     Caves/                     # the cave spawn filter and rules, the cave mob manager (spawns by biome, tier, caps, attacks)
     Dens/                      # the living den: hatching, trampled and nearby sac bursts, the broodmother's rise,
                                #   cooldown and its save, the den's spider spawns, the webshot bow's temporary webs
@@ -325,6 +327,8 @@ tools/                                # asset generators: models, animation clip
                                       #   (7) and chieftain_bedroll (6) tiles of the places of interest; USER_TODO.md
   generate-catacomb-relic-sprite.py   # deterministic placeholder sprite of the saint's knucklebone, the catacombs' relic
                                       #   (10 colors); USER_TODO.md
+  generate-dungeon-map-icons.py       # deterministic placeholder map pin of the goblin hideout (ui/map/hideout.png, 9 colors);
+                                      #   USER_TODO.md
   generate-crawler-item-sprites.py    # deterministic placeholder sprites of the crawlers' drops (spider silk, scorpion
                                       #   stinger); --check
   generate-crab-item-sprites.py       # deterministic placeholder sprites of the crab's drops (crab claw raw and cooked, sharp claw);

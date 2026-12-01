@@ -466,7 +466,8 @@ internal sealed class WorldRenderer
         _mapTime = Now;
         var eye = Camera.Position;
         tracker.Update(eye, deltaTime);
-        _mapPins.Collect(tracker.Layer, eye, Camera.Yaw, _remotePlayers, Mobs, Inventory.Waystones, Inventory.TowerMarks);
+        _mapPins.Collect(tracker.Layer, eye, Camera.Yaw, _remotePlayers, Mobs, Inventory.Waystones, Inventory.TowerMarks,
+            Inventory.DungeonMarks);
         var focus = new Vector2(eye.X, eye.Z);
         screen.Follow(focus);
         return new MapFrame(tracker, _mapPins.Pins, focus, screen);

@@ -20,6 +20,10 @@ public sealed record DungeonSite(
     ShaftOpening? Shaft,
     IReadOnlyList<AditTunnel> Tunnels)
 {
+    /// <summary>The column of its way in: the shaft, or the mouth of its entry tunnel.</summary>
+    public (int X, int Z) WayIn => Shaft is { } shaft ? (shaft.X, shaft.Z)
+        : (Tunnels[0].WallX + Tunnels[0].DirX * Tunnels[0].Length, Tunnels[0].WallZ + Tunnels[0].DirZ * Tunnels[0].Length);
+
     /// <summary>The top floor's ceiling row, the shaft's bottom.</summary>
     public int CeilingY => FloorY + Layout.Height - 1;
 

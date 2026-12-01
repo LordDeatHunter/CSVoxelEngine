@@ -291,7 +291,9 @@ floor (bottom first), `maxExtent`, `cover` `[min, max]` (rows of ground over the
 surface ruin, whose center column holds a solid cell over open rows above its ground layer, the rope's anchor, and the
 `shaftWall` and `shaftRope` blocks) or, given an `adit` object, an **adit** (`AditAccess`: `maxLength`, `lining`, `beam`, an
 optional half-block `step` that makes the tunnel climb a row every two cells, a two-cell `door`, and an optional `backExit`
-block that hides the mouth of a second tunnel). `DungeonPlacement` (`WorldGen/Structures/Dungeons/`,
+block that hides the mouth of a second tunnel), and optionally a `mapIcon` (`assets/textures/ui/map/<icon>.png`, refused
+when missing) with its `mapLabel`: a place to be conquered, marked on a player's map once they come near (see "Dungeon
+marks" in `player-systems.md`). `DungeonPlacement` (`WorldGen/Structures/Dungeons/`,
 tuning `WorldFeatureConfig.Dungeon*`, stage `Dungeons` after the underground ruins and their waystones, before the snow)
 hashes one cell per kind (salt: a stable hash of the file name), rolls the floors and grows the layout
 (`RoomLayoutBuilder`, the heart first, refusing a layout under its minimum floors); the way in leads into the **entry room**,
@@ -329,7 +331,8 @@ plank tunnel from an oak door in the slope (`oak_planks_slab` steps), with a bac
 `chieftain_bedroll`s (a chieftain each) round the `hideout_stash_chest` (`loot/hideout_stash`: two hideout hauls,
 copper and gold, half the time a chieftain's piece); the other chests are `hideout_chest`s (`loot/ruin_hideout`, nesting
 `ruin_surface`). About a third of its rolled cells hold one on the default seed, the nearest some 250 blocks out;
-`visual-examples/goblin-hideout.json` (`VOXEL_TIME=147`) films the one at (-205, -134): the door, the tunnel, the stash's
-chieftains asleep and then waking to a player on foot.
+It is mapped (`mapIcon` `hideout`, a mound with a door, `tools/generate-dungeon-map-icons.py`).
+`visual-examples/goblin-hideout.json` (`VOXEL_TIME=147`) films the one at (-205, -134): the door, its pin on the [M] map,
+the tunnel, the stash's chieftains asleep and then waking to a player on foot.
 
 Issue #10 translates the entire barrier band and hell entry down exactly 200 blocks. The existing magma-deep entry stays at -264, extending the overworld deep band by 200 blocks; cave/ore bands, ruins, LOD underground bounds, mob spawns, fog, difficulty and waystone realms all read these shared bounds. Hell noise remains world-aligned; newly generated terrain changes, while modified saved chunks keep their snapshots.

@@ -43,6 +43,13 @@ public sealed class DungeonDefinition
     /// <summary>Shaft access: the climbable block hanging down the shaft.</summary>
     public string? ShaftRope { get; set; }
 
+    /// <summary>Optional: the map icon (<c>assets/textures/ui/map/&lt;mapIcon&gt;.png</c>) a player's map marks it with once
+    /// they come near it; only a dungeon to be conquered (one with sleepers or a boss) names one. Omitted: never marked.</summary>
+    public string? MapIcon { get; set; }
+
+    /// <summary>The name its map pin shows under the pointer (required with <see cref="MapIcon"/>).</summary>
+    public string? MapLabel { get; set; }
+
     /// <summary>Adit access instead of a shaft: a tunnel out to a slope (then entrance and the shaft blocks are unused).</summary>
     public AditDefinition? Adit { get; set; }
 }

@@ -9,7 +9,8 @@ namespace VoxelEngine.Content.Dungeons;
 /// to <see cref="MaxCover"/> rows of ground, reached from the surface by its <see cref="Access"/> (a rope shaft or a
 /// tunnel to a slope) into the entry room, the top floor's room farthest from the heart. <see cref="Index"/> is its place
 /// in <see cref="DungeonRegistry.All"/> and <see cref="Salt"/> a stable hash of its name, so two kinds never roll the same
-/// cells alike. Immutable.
+/// cells alike. A kind naming a <see cref="MapIcon"/> is marked on a player's map, labeled <see cref="MapLabel"/>, once they
+/// come near one (<c>DungeonDiscovery</c>). Immutable.
 /// </summary>
 public sealed record DungeonSpec(
     string Name,
@@ -26,7 +27,9 @@ public sealed record DungeonSpec(
     int MaxExtent,
     int MinCover,
     int MaxCover,
-    DungeonAccess Access)
+    DungeonAccess Access,
+    string? MapIcon = null,
+    string? MapLabel = null)
 {
     /// <summary>The farthest any of its cells lies from the cell-hashed center column, with a column of slack: the layout's
     /// extent plus what its access reaches past it (the entrance's half, or the tunnel).</summary>

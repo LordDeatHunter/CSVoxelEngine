@@ -208,6 +208,10 @@ public static class WorldFeatureConfig
     public const int DungeonLayoutAttempts = 200;
     public const int DungeonCacheCapacity = 512;
     public const int DungeonCacheGenerations = 4;
+    // A player this close to a mapped dungeon (horizontally, from its rooms, tunnels or entrance) discovers it, checked
+    // this often
+    public const int DungeonDiscoverRadiusBlocks = 16;
+    public const float DungeonDiscoverSeconds = 1f;
 
     // --- Basalt ruins (BasaltRuinPlacement): a basalt_ruin room-set layout in a hell hall's core, 1-3 floors, collapsed ---
     public const bool BasaltRuinsEnabled = true;

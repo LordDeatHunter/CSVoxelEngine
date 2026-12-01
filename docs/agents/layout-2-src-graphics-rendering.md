@@ -235,7 +235,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       MapColumnScanner.cs      # one chunk column into a MapTile for a layer: the first visible cell, fluid and cave depth, relief
       MapLayer.cs              # the scan window (surface, sky band, cave slice at the eye) and the rule that picks it
       MapLayerSelector.cs      # the current layer with the hold on a kind change
-      MapPins.cs               # the frame's pins: the player, other players, mobs by attitude, discovered waystones
+      MapPins.cs               # the frame's pins: the player, other players, mobs by attitude, discovered waystones,
+                               #   marked towers and discovered dungeons (their kind's icon and label)
       MapTile.cs               # one chunk column of one layer: 16x16 packed sRGB texels (alpha 0 unexplored) and heights
       MapTracker.cs            # the tiles of a client world: rescans a column on its chunks' remesh or when it comes in
                                #   range, nearest first a few a frame; the roof probe

@@ -67,10 +67,21 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   `RockColor`, and every texel is lit or shaded by its height against its northern neighbor (the relief).
   `MapColumnScannerTests`, `MapTrackerTests`.
 - **Pins.** `MapPins` collects the local player, every `RemotePlayer`, every live mob (hostile or neutral by its kind's
-  `attitude`, see "Entities" in `entities.md`), every discovered waystone (`Inventory.Waystones`) and every battle tower
-  marked with a tower map (`Inventory.TowerMarks`, below), the last two rebuilt only when their list's `Version` moves;
-  on a cave slice only the mobs in its height band (`MapPins.ShowsMobAt`). On the minimap a far player, waystone or
-  tower is held to the rim (`MapLayout.ClampToRim`) and a far mob left out. `MapPinsTests`, `MapLayoutTests`.
+  `attitude`, see "Entities" in `entities.md`), every discovered waystone (`Inventory.Waystones`), every battle tower
+  marked with a tower map (`Inventory.TowerMarks`, below) and every dungeon discovered (`Inventory.DungeonMarks`, below),
+  the places rebuilt only when one of their lists' `Version` moves (each a `Core/VersionedSet`); on a cave slice only the
+  mobs in its height band (`MapPins.ShowsMobAt`). On the minimap a far player or place is held to the rim
+  (`MapLayout.ClampToRim`) and a far mob left out. A place pin (`MapPin.IsPlace`) is drawn upright with its icon and shows
+  its label under the [M] map's pointer; a dungeon's icon is its kind's (`MapPin.Icon`, loaded by `MapRenderer` the first
+  time one draws). `MapPinsTests`, `MapLayoutTests`.
+- **Dungeon marks.** A dungeon kind whose file names a `mapIcon` (and `mapLabel`), the places to be conquered (the goblin
+  hideout, with its sleepers), is marked on a player's map once they come within `DungeonDiscoverRadiusBlocks`
+  (horizontally) of any of its cells (`Simulation/Dungeons/DungeonDiscovery`, every `DungeonDiscoverSeconds` from
+  `MobDirector` on authoritative worlds: the local inventory, or each `ServerPlayer`'s, flagging `InventoryChanged`), at
+  the column of its way in (`DungeonSite.WayIn`: the shaft, or the entry tunnel's mouth). The marks are the player's
+  `DungeonMarks` (kind name and column, discovery order), saved in `player.json` (`InventoryData.DungeonMarks`) and carried
+  in the inventory snapshot (protocol 135). They are never shared with a party nor forgotten. `DungeonDiscoveryTests`;
+  `visual-examples/goblin-hideout.json` films the hideout's pin on the [M] map.
 - **Tower maps.** `tower_map` (`use.action: "mark_tower"`, `TowerMapItem`, found in surface ruin chests:
   `loot/ruin_surface.json`) is used like a scroll: a right-click marks the nearest battle tower the player has neither
   marked nor conquered (`TowerMarking.TryMarkNearest`, the `/locate tower` search over `StructureLocator.TryFindTower`

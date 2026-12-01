@@ -63,6 +63,7 @@ internal sealed class MobDirector
     // The night's goblin camp; null without goblins and on a client, which never pitches one
     private readonly GoblinCamps? _camps;
     private readonly DungeonSleepers? _sleepers;
+    private float _discover;
     private readonly CampfireManager _campfires;
     private readonly MobCaps _caps;
 
@@ -202,6 +203,7 @@ internal sealed class MobDirector
 
         // The dungeons' sleepers lie down near the players and wake to them, after the mobs that may have struck them
         _sleepers?.Update((float)deltaTime, _chunkManager, _mobTargets);
+        DiscoverDungeons((float)deltaTime);
 
         // Hell's brutes slam and its casters throw fire bolts (which also set the target burning)
         if (_hellMobs != null)
@@ -555,6 +557,22 @@ internal sealed class MobDirector
         if (string.Equals(name, Sandworm.EntityName, StringComparison.OrdinalIgnoreCase) && _sandworms != null)
             return _sandworms.Spawn(new Vector3(feet.X, feet.Y - SandwormConfig.BurrowDepthBlocks, feet.Z));
         return null;
+    }
+
+    // Marks the mapped dungeons each player comes near on their map (authoritative only; a client takes its marks
+    // from the inventory snapshot)
+    private void DiscoverDungeons(float deltaTime)
+    {
+        if (_clientMode || (_discover -= deltaTime) > 0f) return;
+        _discover = WorldFeatureConfig.DungeonDiscoverSeconds;
+        if (!_serverMode)
+        {
+            DungeonDiscovery.Discover(_world.Inventory.DungeonMarks, Camera.Position);
+            return;
+        }
+        foreach (var player in ServerPlayers)
+            if (DungeonDiscovery.Discover(player.Inventory.DungeonMarks, player.Position))
+                player.InventoryChanged = true;
     }
 
     /// <summary>A chest at <paramref name="cell"/> was opened: the sleepers of a dungeon holding it wake.</summary>

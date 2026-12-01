@@ -56,8 +56,15 @@ internal static class DungeonLoader
         if (d.Cover is not [var minCover, var maxCover] || minCover < 1 || maxCover < minCover)
             throw new InvalidOperationException(Fail("needs cover [min, max] with 1 <= min <= max."));
         var extent = d.MaxExtent ?? 0;
+        if (d.MapIcon != null)
+        {
+            if (string.IsNullOrWhiteSpace(d.MapLabel))
+                throw new InvalidOperationException(Fail("names a mapIcon but no mapLabel for its pin."));
+            var icon = Path.Combine(Path.GetDirectoryName(path) ?? "", "..", "..", "textures", "ui", "map", d.MapIcon + ".png");
+            if (!File.Exists(icon)) throw new InvalidOperationException(Fail($"names mapIcon '{d.MapIcon}', which has no {icon}."));
+        }
         var spec = new DungeonSpec(name, index, set, heart, shift, chance, StableHash(name), biomes, minFloors, maxFloors,
-            maxRooms, extent, minCover, maxCover, d.Adit is { } adit ? Adit(adit, Fail) : Shaft(d, Fail));
+            maxRooms, extent, minCover, maxCover, d.Adit is { } adit ? Adit(adit, Fail) : Shaft(d, Fail), d.MapIcon, d.MapLabel);
         if (extent < rooms.Max(t => t.Size) || 2 * spec.Reach >= 1 << shift)
             throw new InvalidOperationException(Fail(
                 $"has maxExtent {extent}: it must hold its largest room and, with its access, fit twice inside a {1 << shift}-block cell."));

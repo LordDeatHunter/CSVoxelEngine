@@ -487,8 +487,10 @@ public static class NetFraming
     /// 133: a drop's merged stack size in its entity entry's <see cref="NetEntity.Health"/>; an older client would draw
     /// and count a stack as one item.
     /// 134: a goblin's dormant bit (<c>Goblin.DormantNetBit</c>) over its torch count in the item field; an older client
-    /// would draw a dungeon's sleeper standing.</summary>
-    public const int ProtocolVersion = 134;
+    /// would draw a dungeon's sleeper standing.
+    /// 135: the inventory snapshot carries the dungeons the player discovered (<c>InventoryData.DungeonMarks</c>); an older
+    /// client would never draw them.</summary>
+    public const int ProtocolVersion = 135;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

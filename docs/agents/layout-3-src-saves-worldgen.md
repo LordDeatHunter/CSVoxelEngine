@@ -87,6 +87,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         DungeonSleepers.cs     # lays sleepers dormant on occupied beds near players, wakes them (near, struck, alarms,
                                #   a chest opened), vacates their beds through the edit path
         SleeperBed.cs          # a sleeper bed's state: VacatedBit, IsOccupied
+        DungeonDiscovery.cs    # marks the mapped dungeons a player comes near, at their way in
+        DungeonMarks.cs        # one player's discovered dungeons (DungeonMark: kind, column), saved and synced
         GoblinCamps.cs         # one camp a dark night by chance, far from a player: a lit fire and torch-bearing goblins
                                #   milling round it (MobDirector owns it, pitching the fire through BlockPlacer)
       Lanterns/                # per-instance fuel/storage (LanternState, LanternComponent), target/precedence/access
@@ -224,7 +226,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   bone shrapnel, the bone volley (both MobMissiles), the summoned minions (capped), the
                                #   empty-server fade, client mirrors
         KingStatus.cs          # None / Alive / Killed (health 0) / Fading (a despawn with health left): what a tower's king is
-        TowerMarks.cs          # the towers one player marked with tower maps (center columns, marking order), saved and synced in the inventory
+        TowerMarks.cs          # the towers one player marked with tower maps (center columns, marking order; a VersionedSet), saved and synced in the inventory
         TowerMarking.cs        # the tower map's rules: mark the nearest unmarked, unconquered tower; forget the conquered ones
         TowerAltarState.cs     # Dormant / Ritual / Awake / Defeated: a tower's altar
         AltarVerdict.cs        # Begin / Sealed / Stirring / Awake / Defeated / NoTower: what an altar click comes to

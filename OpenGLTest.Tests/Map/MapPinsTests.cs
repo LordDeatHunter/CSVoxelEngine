@@ -1,8 +1,11 @@
 using System;
+using System.Linq;
 using System.Numerics;
+using VoxelEngine.Content.Dungeons;
 using VoxelEngine.Entities;
 using VoxelEngine.Map;
 using VoxelEngine.Networking.Client;
+using VoxelEngine.Simulation.Dungeons;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.UI.Hud;
@@ -31,7 +34,7 @@ public sealed class MapPinsTests
         var towers = new TowerMarks();
         var waystones = new DiscoveredWaystones();
         void Collect() => pins.Collect(MapLayer.Surface, Vector3.Zero, 0f, Array.Empty<RemotePlayer>(), Array.Empty<Mob>(),
-            waystones, towers);
+            waystones, towers, new DungeonMarks());
 
         Collect();
         Assert.DoesNotContain(pins.Pins, p => p.Kind == MapPinKind.Tower);
@@ -47,6 +50,26 @@ public sealed class MapPinsTests
         Assert.DoesNotContain(pins.Pins, p => p.Kind == MapPinKind.Tower);
         // The local player's own arrow is always there, drawn last
         Assert.Equal(MapPinKind.Self, pins.Pins[^1].Kind);
+    }
+
+    [Fact]
+    public void ADiscoveredDungeonIsAPinWithItsKindsIconAndLabelWhileItsKindIsMapped()
+    {
+        var pins = new MapPins();
+        var dungeons = new DungeonMarks();
+        void Collect() => pins.Collect(MapLayer.Surface, Vector3.Zero, 0f, Array.Empty<RemotePlayer>(), Array.Empty<Mob>(),
+            new DiscoveredWaystones(), new TowerMarks(), dungeons);
+
+        var mapped = DungeonRegistry.All.First(s => s.MapIcon != null);
+        dungeons.Add(new DungeonMark(mapped.Name, 96, -32));
+        // A kind that is no longer loaded has no icon to draw
+        dungeons.Add(new DungeonMark("no_such_dungeon", 0, 0));
+        Collect();
+        var pin = Assert.Single(pins.Pins, p => p.Kind == MapPinKind.Dungeon);
+        Assert.Equal(new Vector2(96.5f, -31.5f), pin.Position);
+        Assert.Equal(mapped.MapIcon, pin.Icon);
+        Assert.Equal(mapped.MapLabel, pin.Label);
+        Assert.True(pin.IsPlace);
     }
 
     [Fact]

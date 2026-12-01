@@ -67,6 +67,12 @@ public sealed class DungeonTests
             d => d.Biomes = ["ocean"],
             d => d.Adit = new AditDefinition { MaxLength = 12, Lining = "oak_planks", Beam = "oak_support_beam", Door = "oak_planks" },
             d => d.Adit = new AditDefinition { MaxLength = 1, Lining = "oak_planks", Beam = "oak_support_beam", Door = "oak_door" },
+            d => d.MapIcon = "no_such_icon",
+            d =>
+            {
+                d.MapIcon = "hideout";
+                d.MapLabel = null;
+            },
         };
         foreach (var breakIt in cases)
         {

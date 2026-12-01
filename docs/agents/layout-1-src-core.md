@@ -516,6 +516,7 @@ OpenGLTest/
       TraceRecorder.cs         # opt-in VOXEL_TRACE timeline: every profiler section call and worker zone, written as a Chrome trace at exit
       Vector2Utils.cs          # extension operations on Vector2 mirroring Vector3Utils
       Vector3Utils.cs          # extension operations on Vector3 that are repeated across gameplay, physics and render code
+      VersionedSet.cs          # an ordered set counting its real changes (Version): the marked towers, the dungeon marks
       VoxelCoords.cs           # chunk/world coordinate math shared by generation, physics and scheduling code
     Data/                      # Vertex struct (32 B: float pos, rgba, float tile-local UV, sun/block bytes, a normal/sway/tint
                                #   ushort, ushort array-texture layer), cube geometry, frustum/plane math, direction tables
