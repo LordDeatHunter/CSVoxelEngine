@@ -116,11 +116,13 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     /// <see cref="OpaqueInitialUnits"/> pool filled to 99.7 % and doubled in every long flight (RTX 3070, 2026-12-01),
     /// and that doubling froze the game for 0.7-1.5 s while the driver placed the new pair beside the old one
     /// (PERF.md F15). A card with room starts at the doubled size, which the flight reaches anyway, so it never
-    /// grows in play; a smaller or unknown card keeps the smaller start and the growth.
+    /// grows in play; a smaller or unknown card keeps the smaller start and the growth. The translucent pool starts at
+    /// four times its base there: the cave and hell flights doubled it twice, to 256 MB, and the second doubling still
+    /// cost a 73 ms frame.
     /// </summary>
     public static (int Opaque, int Translucent) InitialUnitsFor(int? vramMb) =>
         vramMb >= LargePoolMinVramMb
-            ? (OpaqueInitialUnits * 2, TranslucentInitialUnits * 2)
+            ? (OpaqueInitialUnits * 2, TranslucentInitialUnits * 4)
             : (OpaqueInitialUnits, TranslucentInitialUnits);
 
     private readonly GL _gl;

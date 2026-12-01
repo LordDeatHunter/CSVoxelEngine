@@ -80,29 +80,11 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   - **Files**: `Rendering/ReflectionPass.cs`. **Verify**: perf-fly `reflect` GPU pairs and a water screenshot.
     **Invariant**: no visible mirror lag on the player's own reflection.
 
-- [ ] **`F17` Skip the LOD passes where no far terrain can be seen** - P1, M.
-  - **Measured** (2026-12-01): `lodPass` 1.4-1.6 ms GPU at y -219 and in hell, where the far terrain is behind rock;
-    2.3-2.6 ms at the surface.
-  - **Partly landed** (2026-12-01): the camera's LOD pass is skipped when the cave-cull walk never left the drawn chunks
-    (`ChunkVisibilityGraph.SeesBeyondLoaded`). In the perf-explore caves it barely fires (`lodPass` GPU 1.47-1.53 ->
-    1.42-1.48 ms): the big cave systems and the streaming holes reach the load radius. Left: cull the LOD regions
-    themselves, either F9's Hi-Z extended to LOD regions or a region-level visibility test against the walk's reached
-    edge cells; the shadow and mirror LOD draws.
-  - **Files**: `Rendering/TerrainPasses.cs`, `Chunks/ChunkVisibilityGraph.cs`. **Verify**: perf-explore-underground
-    `lodPass` GPU and a surface screenshot unchanged. **Invariant**: never a hole on the horizon at the surface or at a
-    cave mouth.
-
 - [ ] **`F18` 16-byte chunk vertex** - P2, L.
   - **Files**: `Data/Vertex.cs` (32 B: float3 position, float2 uv, packed color, light/normal/layer bytes), every chunk
     shader (`shader-sync`), the mesh builders. Chunk-local ushort positions and tile-unit uvs fit 16 B.
   - **Win**: estimated; halves the 2 GB opaque pool (F15), the upload bandwidth and the vertex fetch of `worldPass`,
     the shadows and `reflect`. **Verify**: perf-fly GPU pairs, every visual scenario.
-
-- [ ] **`F19` Sun shadows underground** - P2, S.
-  - **Measured** (2026-12-01): `shadowNear` still 0.5-0.9 ms CPU (`DrawChunkCasters`, `DrawRigCaster`,
-    `DrawRealmCasters`) at y -219 and in hell. Skip or shrink the cascades when the camera has no sky exposure (the
-    cave cull or the eye's sky light). **Files**: `Rendering/ShadowPass.cs`. **Invariant**: no shadow pop at a cave
-    mouth.
 
 - [ ] **`F21` Palette sweeps with no machines in the world** - P2, S.
   - **Measured** (2026-12-01): `PowerManager.Sweep`, `PipeNetworks.Pipes` (item and fluid) and `MachineStructures.Update`
@@ -389,6 +371,18 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **No sun shadows or far terrain where the view sees no sky (F17, F19, 2026-12-01)**. The cave-cull walk records
+  `SeesSky` (a reached chunk whose flood lit a cell with sun, or a terrain estimate where no flood says); without it the
+  shadow pass and the LOD pass are skipped. The translucent pool also starts at four times its base on a large GPU (the
+  cave flights doubled it twice).
+  - **Measured** (RTX 3070, Release, two interleaved pairs of each `perf-explore-*` scenario, before = b3141c45):
+    underground frames 23,859 -> 26,072 and 23,803 -> 25,584 (+7.5-9.3%), p50 4.38-4.42 -> 4.19-4.23 ms; the shadow
+    pass skipped in ~25% of the underground frames (deep caves, the hell) and `lodPass` GPU 1.46 -> 1.25-1.29 ms; no
+    pool grew in any run. Surface within noise (-1.6% and +10% against a slow before-run).
+  - **Left**: the walk still sees sky in most cave frames (shallow caves reach entrances; big systems reach the
+    load radius), so `lodPass` keeps most of its underground cost; culling LOD regions individually (Hi-Z or against
+    the walk's exits) is the next step, and only pays where the frame is GPU-bound.
 
 - **Chunk pools sized from the GPU's memory (F15, 2026-12-01)**. On a card with at least
   `ChunkGeometryPool.LargePoolMinVramMb` (read through `GpuMemory`: `GL_NVX_gpu_memory_info` or `GL_ATI_meminfo`) the

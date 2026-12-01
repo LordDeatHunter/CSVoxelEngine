@@ -52,6 +52,9 @@ public static class ColumnCache
     /// </summary>
     public static int[] GetHeights(int chunkX, int chunkZ) => Get(chunkX, chunkZ).Heights;
 
+    /// <summary>The column if it is already cached, never computing it (a caller on the main thread).</summary>
+    public static bool TryPeek(int chunkX, int chunkZ, out ColumnData? column) => Cache.TryPeek((chunkX, chunkZ), out column);
+
     /// <summary>Per-column biomes for a chunk column, indexed like
     /// <see cref="GetHeights"/>. The far LOD reads this to pick biome surface tiles.</summary>
     public static Biome[] GetBiomes(int chunkX, int chunkZ) => Get(chunkX, chunkZ).Biomes;

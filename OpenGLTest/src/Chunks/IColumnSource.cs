@@ -21,4 +21,11 @@ public interface IColumnSource
     /// i.e. a streamed column that has not arrived yet; the worldgen source always succeeds.
     /// </summary>
     bool TryGet(int chunkX, int chunkZ, out ColumnTerrain terrain);
+
+    /// <summary>
+    /// <see cref="TryGet"/> for a caller that must never compute a column (the main thread's cave cull): false where
+    /// the column is not at hand. Only a generating source (<see cref="WorldgenColumnSource"/>) narrows it to its
+    /// cache; a stored or streamed table answers as <see cref="TryGet"/> does.
+    /// </summary>
+    bool TryPeek(int chunkX, int chunkZ, out ColumnTerrain terrain) => TryGet(chunkX, chunkZ, out terrain);
 }

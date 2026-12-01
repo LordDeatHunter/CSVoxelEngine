@@ -24,4 +24,13 @@ public sealed class WorldgenColumnSource : IColumnSource
         terrain = new ColumnTerrain(column.Heights, column.WaterLevel, column.CornerWarmth, column.CornerWetness);
         return true;
     }
+
+    /// <inheritdoc/>
+    public bool TryPeek(int chunkX, int chunkZ, out ColumnTerrain terrain)
+    {
+        terrain = default;
+        if (!ColumnCache.TryPeek(chunkX, chunkZ, out var column) || column == null) return false;
+        terrain = new ColumnTerrain(column.Heights, column.WaterLevel, column.CornerWarmth, column.CornerWetness);
+        return true;
+    }
 }

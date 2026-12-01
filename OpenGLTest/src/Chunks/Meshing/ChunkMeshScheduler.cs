@@ -300,6 +300,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
             MeshBeforeApplyForTests?.Invoke(chunk, meshData);
             var wasMeshed = chunk.IsMeshed;
             var oldVisibility = chunk.Visibility;
+            var oldSky = chunk.HasSkyLight;
             if (manager.Headless)
                 chunk.MarkMeshedHeadless(meshData);
             else
@@ -313,7 +314,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
             if (!wasMeshed) renderLists.MeshVersion++;
             // Only a remesh: a first mesh already moved MeshVersion, which the cave cull re-walks on at its slower
             // streaming pace, while a set changed by an edit (a tunnel dug through) re-walks at once
-            else if (chunk.Visibility != oldVisibility) renderLists.VisibilityVersion++;
+            else if (chunk.Visibility != oldVisibility || chunk.HasSkyLight != oldSky) renderLists.VisibilityVersion++;
         }
         catch
         {

@@ -75,17 +75,19 @@ internal static class ChunkMeshBuilder
             // by this build alone, published by UpdateMesh with the mesh it belongs to. A chunk
             // lit by colored light appends a second half holding each cell's color slot.
             var packed = new byte[anyTinted ? BlockCount * 2 : BlockCount];
+            var anySun = false;
             for (var x = 0; x < Size; x++)
             for (var y = 0; y < Size; y++)
             for (var z = 0; z < Size; z++)
             {
                 var li = LightIdx(x, y, z);
                 var b = blockLight[li];
+                anySun |= sunLight[li] != 0;
                 packed[Idx(x, y, z)] = (byte)(sunLight[li] << 4 | (b & BlockLevelMask));
                 if (anyTinted) packed[BlockCount + Idx(x, y, z)] = (byte)(b >> 4);
             }
             return GenerateMeshDataFromSnapshot(chunk, padded, paddedState, sunLight, blockLight, chunkManager.MeshBuffers, greedy, chunkManager.ChopDamage, chunkManager.SwingingCells)
-                with { Light = packed, Visibility = visibility };
+                with { Light = packed, Visibility = visibility, HasSkyLight = anySun };
         }
         finally
         {

@@ -1,3 +1,4 @@
+using System;
 using System.Numerics;
 using VoxelEngine.Chunks.Meshing;
 using Xunit;
@@ -84,6 +85,58 @@ public sealed class ChunkVisibilityGraphTests
         graph.Update(new Vector3(8f, 8f, 8f), 1, 2);
 
         Assert.True(graph.Sees(cave));
+    }
+
+    // Flat terrain at Height in every column
+    private sealed class FlatColumns(int height) : IColumnSource
+    {
+        public bool IsReady(int chunkX, int chunkZ) => true;
+
+        public bool TryGet(int chunkX, int chunkZ, out ColumnTerrain terrain)
+        {
+            var heights = new int[Chunk.Size * Chunk.Size];
+            Array.Fill(heights, height);
+            terrain = new ColumnTerrain(heights, new int[Chunk.Size * Chunk.Size], 0.5f, 0.5f);
+            return true;
+        }
+    }
+
+    private static void Mesh(Chunk chunk, bool skyLight) =>
+        chunk.UpdateMesh(new ChunkMeshData([], [], [], [], false)
+            { Visibility = ChunkVisibility.Compute(chunk.Storage), HasSkyLight = skyLight }, null, null);
+
+    [Fact]
+    public void AViewOfSunlessRockDeepUnderTheTerrainSeesNoSkyAndALitChunkOrAShallowFrontierDoes()
+    {
+        var map = new ChunkMap();
+        // Deep under terrain at y 64: the camera's chunk and its six neighbors, solid, meshed, no sky light
+        const int deep = -10;
+        Mesh(Solid(map, 0, deep, 0), skyLight: false);
+        foreach (var (x, y, z) in new[] { (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1) })
+            Mesh(Solid(map, x, deep + y, z), skyLight: false);
+        var graph = new ChunkVisibilityGraph(map);
+        var eye = new Vector3(8f, deep * Chunk.Size + 8f, 8f);
+        var terrain = new FlatColumns(64);
+
+        graph.Update(eye, 1, 1, terrain);
+        Assert.False(graph.SeesSky, "a walk sealed in sunless rock was said to see sky");
+
+        // A reached chunk whose flood lit a cell with sun sees sky
+        Mesh(Solid(map, 1, deep, 0), skyLight: true);
+        graph.Update(eye, 1, 2, terrain);
+        Assert.True(graph.SeesSky);
+        Mesh(Solid(map, 1, deep, 0), skyLight: false);
+
+        // An unmeshed neighbor is open, so the walk runs on through the unloaded space past it, judged by the terrain
+        // estimate: all of it far under a high terrain stays sunless, while the same space under the y 64 terrain
+        // comes within sun's reach of it, and unknown terrain may always see sky
+        Solid(map, 0, deep + 1, 0);
+        graph.Update(eye, 1, 3, new FlatColumns(100_000));
+        Assert.False(graph.SeesSky, "space far under the terrain was said to see sky");
+        graph.Update(eye, 1, 4, terrain);
+        Assert.True(graph.SeesSky, "open space reaching up to the terrain was said to stay sunless");
+        graph.Update(eye, 1, 5);
+        Assert.True(graph.SeesSky, "with no terrain known the walk must assume sky");
     }
 
     [Fact]

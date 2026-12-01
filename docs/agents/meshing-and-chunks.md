@@ -359,7 +359,12 @@ open. Reached chunks carry the walk's stamp (`Chunk.CaveStamp`), and `TerrainPas
 the rest (`ChunkVisibilityGraph.Sees`), so a sealed cave, or the underside of the surface seen from inside the rock, is
 never drawn. A walk that never reached the load radius's edge or an unloaded or unmeshed chunk
 (`ChunkVisibilityGraph.SeesBeyondLoaded` false) also skips the camera's LOD pass (`TerrainPasses.RenderLod`): no line
-of sight leaves the drawn chunks. The shadow cascades and the mirror are not cave-culled (a hidden chunk can still cast onto a visible one),
+of sight leaves the drawn chunks. The walk also records `SeesSky`: whether it reached a chunk whose last light flood lit a
+cell with sun (`Chunk.HasSkyLight`, from `ChunkMeshData.HasSkyLight`; a change bumps `VisibilityVersion`), or, where no
+flood says (an unmeshed, unloaded, all-air or enclosed chunk, the load radius's edge), one whose top lies within
+`Chunk.LightBorder` of the lowest terrain of its 3x3 columns (`IColumnSource.TryPeek`, which never generates a column on
+the main thread; unknown terrain counts as sky). With it false (deep caves, the hell) `WorldRenderer.Render` skips the
+sun shadow pass and the LOD pass, which runs after the cull now. The shadow cascades and the mirror are not cave-culled (a hidden chunk can still cast onto a visible one),
 and the LOD cover still counts every meshed chunk. `PostProcessConfig.ChunkCaveCullEnabled` switches it off;
 `ChunkVisibilityGraphTests`.
 

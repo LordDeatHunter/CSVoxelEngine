@@ -40,7 +40,7 @@ public class ChunkManager
     /// <summary>Re-walks the cave cull from <paramref name="eye"/> when the camera's chunk or the meshed chunks
     /// changed (<see cref="ChunkVisibilityGraph.Update"/>). Main thread only, before the chunk passes.</summary>
     public void UpdateCaveCull(Vector3 eye) =>
-        CaveCull.Update(eye, _renderLists.MeshVersion, _renderLists.VisibilityVersion);
+        CaveCull.Update(eye, _renderLists.MeshVersion, _renderLists.VisibilityVersion, ColumnSource);
 
     /// <summary>Builds an empty manager: nothing is loaded until a generation worker or a stream registers chunks.</summary>
     /// <param name="gl">The GL context new chunks are constructed with.</param>

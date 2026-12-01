@@ -177,6 +177,10 @@ public class Chunk : IDisposable
     /// (<see cref="ChunkVisibility"/>); every pair before the first. Main thread only.</summary>
     public ulong Visibility { get; private set; } = ChunkVisibility.All;
 
+    /// <summary>Whether any of this chunk's cells held sky light at its last mesh, or null when that build ran no light
+    /// flood (<see cref="ChunkMeshData.HasSkyLight"/>). Read by the cave cull. Main thread only.</summary>
+    public bool? HasSkyLight { get; private set; }
+
     /// <summary>The <see cref="ChunkVisibilityGraph"/> walk that last reached this chunk. Main thread only.</summary>
     internal int CaveStamp { get; set; }
 
@@ -676,6 +680,7 @@ public class Chunk : IDisposable
     {
         IsMeshed = true;
         Visibility = meshData.Visibility;
+        HasSkyLight = meshData.HasSkyLight;
         PublishLight(meshData.Light);
         ReleaseSlices();
 
@@ -712,6 +717,7 @@ public class Chunk : IDisposable
     {
         IsMeshed = true;
         Visibility = meshData.Visibility;
+        HasSkyLight = meshData.HasSkyLight;
         PublishLight(meshData.Light);
         HasWaterMesh = meshData.HasWater && meshData.TranslucentVertices.Count > 0;
         HotFluidVents = meshData.HotFluidVents;

@@ -40,7 +40,22 @@ public sealed class ChunkVisibilityGraph(ChunkMap chunks)
     /// </summary>
     public bool SeesBeyondLoaded => !PostProcessConfig.ChunkCaveCullEnabled || _escaped;
 
+    /// <summary>
+    /// Whether the last walk reached anything that may hold sky light: a chunk whose last light flood lit a cell with
+    /// sun (<see cref="Chunk.HasSkyLight"/>), or, where no flood says (a chunk not loaded or meshed yet, an all-air or
+    /// enclosed one, the load radius's edge), one whose top lies within <see cref="Chunk.LightBorder"/> of the lowest
+    /// terrain around its column, the deepest sun can spread. False means the camera sees only sunless chunks, deep in
+    /// a cave or the hell: the sun's shadows fall on nothing in view and the far terrain, sky-exposed by definition,
+    /// cannot show.
+    /// </summary>
+    public bool SeesSky => !PostProcessConfig.ChunkCaveCullEnabled || _seesSky;
+
     private bool _escaped = true;
+    private bool _seesSky = true;
+    // The walk's column source (null: no terrain known, so every estimate says "may see sky") and the lowest terrain
+    // height per column it has read, which never changes for a column of one world
+    private IColumnSource? _columns;
+    private readonly Dictionary<(int X, int Z), int> _columnFloor = new();
 
     /// <summary>
     /// Re-walks the graph from the chunk holding <paramref name="eye"/> at once when the camera changed chunk or
@@ -48,8 +63,11 @@ public sealed class ChunkVisibilityGraph(ChunkMap chunks)
     /// <see cref="PostProcessConfig.CaveCullMeshRewalkFrames"/> frames when only <paramref name="meshVersion"/> moved
     /// (streaming; see <see cref="ChunkRenderLists"/>).
     /// </summary>
-    public void Update(Vector3 eye, int meshVersion, int visibilityVersion)
+    public void Update(Vector3 eye, int meshVersion, int visibilityVersion, IColumnSource? columns = null)
     {
+        // The floors cached below belong to one source
+        if (!ReferenceEquals(columns, _columns)) _columnFloor.Clear();
+        _columns = columns;
         var camChunk = (eye / Chunk.Size).Floor();
         _framesSinceWalk++;
         if (camChunk == _lastCamChunk)
@@ -76,6 +94,7 @@ public sealed class ChunkVisibilityGraph(ChunkMap chunks)
 
         _queue.Clear();
         _escaped = false;
+        _seesSky = false;
         Visit(cx, cy, cz, cx, cy, cz);
         Mark(cx, cy, cz);
         for (var face = 0; face < ChunkVisibility.Faces; face++)
@@ -98,6 +117,15 @@ public sealed class ChunkVisibilityGraph(ChunkMap chunks)
     {
         var (dx, dy, dz) = ChunkVisibility.Step(face);
         var (nx, ny, nz) = (x + dx, y + dy, z + dz);
+        var (ox, oy, oz) = (nx - cx, ny - cy, nz - cz);
+        if (ox * ox + oy * oy + oz * oz > Reach * Reach)
+        {
+            // The sight line leaves the load radius here; the chunk it leaves stands in for what lies past it, whose
+            // columns may not exist yet
+            _escaped = true;
+            NoteSky(x, y, z, null);
+            return;
+        }
         if (!Visit(cx, cy, cz, nx, ny, nz)) return;
         _queue.Enqueue((nx, ny, nz, face ^ 1, dirs | 1 << face));
     }
@@ -106,11 +134,6 @@ public sealed class ChunkVisibilityGraph(ChunkMap chunks)
     private bool Visit(int cx, int cy, int cz, int x, int y, int z)
     {
         var (ox, oy, oz) = (x - cx, y - cy, z - cz);
-        if (ox * ox + oy * oy + oz * oz > Reach * Reach)
-        {
-            _escaped = true;
-            return false;
-        }
         var i = ((ox + Reach) * Span + oy + Reach) * Span + oz + Reach;
         if (_visited[i] == _stamp) return false;
         _visited[i] = _stamp;
@@ -123,11 +146,48 @@ public sealed class ChunkVisibilityGraph(ChunkMap chunks)
         if (!chunks.TryGetValue(x, y, z, out var chunk))
         {
             _escaped = true;
+            NoteSky(x, y, z, null);
             return ChunkVisibility.All;
         }
         chunk.CaveStamp = _stamp;
-        if (chunk.IsMeshed) return chunk.Visibility;
+        if (chunk.IsMeshed)
+        {
+            NoteSky(x, y, z, chunk.HasSkyLight);
+            return chunk.Visibility;
+        }
         _escaped = true;
+        NoteSky(x, y, z, null);
         return ChunkVisibility.All;
+    }
+
+    // Folds one reached chunk into SeesSky: its flood's answer when it has one, else the terrain estimate
+    private void NoteSky(int x, int y, int z, bool? known)
+    {
+        if (_seesSky) return;
+        _seesSky = known ?? MaySeeSky(x, y, z);
+    }
+
+    // Sun seeds at the terrain height and spreads at most LightBorder cells, sideways too, so a chunk whose top lies
+    // deeper than that under the lowest terrain of its 3x3 columns holds none. Unknown terrain may see sky.
+    private bool MaySeeSky(int x, int y, int z)
+    {
+        var top = (y + 1) * Chunk.Size - 1;
+        for (var dx = -1; dx <= 1; dx++)
+        for (var dz = -1; dz <= 1; dz++)
+        {
+            if (!TryColumnFloor(x + dx, z + dz, out var floor)) return true;
+            if (top + Chunk.LightBorder >= floor) return true;
+        }
+        return false;
+    }
+
+    private bool TryColumnFloor(int x, int z, out int floor)
+    {
+        if (_columnFloor.TryGetValue((x, z), out floor)) return true;
+        if (_columns == null || !_columns.TryPeek(x, z, out var terrain) || terrain.IsEmpty) return false;
+        floor = int.MaxValue;
+        foreach (var height in terrain.Heights) floor = Math.Min(floor, height);
+        _columnFloor[(x, z)] = floor;
+        return true;
     }
 }

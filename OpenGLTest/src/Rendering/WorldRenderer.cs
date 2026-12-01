@@ -148,20 +148,24 @@ internal sealed class WorldRenderer
 
     internal void Render(RenderManager renderManager)
     {
+        // The cave cull first: the passes below read what it reached
+        _chunkManager.UpdateCaveCull(Camera.RenderEye);
+
         // Depth-only sun pass first: every world draw below samples the shadow map it fills. It
-        // times itself as the shadowNear and shadowFar rows.
-        renderManager.Shadows.RenderShadows(Camera, _chunkManager.Renderable, _tntManager.Primed, _falling.Falling, _toppling, Player, Slimes,
-            _lodManager.RegionList, goblins: Goblins, hellMobs: _world.HellMobs,
-            skyMobs: _world.SkyMobs, sandworms: _world.Sandworms, skeletons: _world.Skeletons,
-            skeletonKings: _world.SkeletonKings, caveMobs: _world.CaveMobs, wildlife: _world.Wildlife,
-            chestChunks: _chunkManager.ChestChunks, chestLids: _world.ChestLids,
-            doorSwings: _world.DoorSwings.Active);
+        // times itself as the shadowNear and shadowFar rows. Skipped where the camera sees nothing sky-lit (deep in a
+        // cave or the hell): the sun's shadows would fall on nothing in view
+        if (_chunkManager.CaveCull.SeesSky)
+            renderManager.Shadows.RenderShadows(Camera, _chunkManager.Renderable, _tntManager.Primed, _falling.Falling, _toppling, Player, Slimes,
+                _lodManager.RegionList, goblins: Goblins, hellMobs: _world.HellMobs,
+                skyMobs: _world.SkyMobs, sandworms: _world.Sandworms, skeletons: _world.Skeletons,
+                skeletonKings: _world.SkeletonKings, caveMobs: _world.CaveMobs, wildlife: _world.Wildlife,
+                chestChunks: _chunkManager.ChestChunks, chestLids: _world.ChestLids,
+                doorSwings: _world.DoorSwings.Active);
 
         FrameProfiler.Begin(ProfileSection.Reflection);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.Reflection);
         // One frustum pass over the translucent draws feeds both this and the water pass, and
         // tells the reflection whether there is any water on screen to be worth rendering
-        _chunkManager.UpdateCaveCull(Camera.RenderEye);
         renderManager.Terrain.CullWater(Camera, _chunkManager.TranslucentRenderable, _lodManager.RegionList,
             _chunkManager.CaveCull);
         renderManager.Reflection.RenderReflection(Camera, _chunkManager.Renderable, _lodManager.RegionList,
@@ -175,8 +179,9 @@ internal sealed class WorldRenderer
         SetGlow(renderManager, true);
         FrameProfiler.Begin(ProfileSection.LodPass);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.LodPass);
-        // A sealed cave (the walk never left the drawn chunks) cannot see the far terrain
-        if (_chunkManager.CaveCull.SeesBeyondLoaded)
+        // A sealed cave (the walk never left the drawn chunks) cannot see the far terrain, nor can a view that reaches
+        // nothing sky-lit, since the far terrain is all sky-exposed
+        if (_chunkManager.CaveCull.SeesBeyondLoaded && _chunkManager.CaveCull.SeesSky)
             renderManager.Terrain.RenderLod(Camera, _lodManager.RegionList);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.LodPass);
         FrameProfiler.End(ProfileSection.LodPass);

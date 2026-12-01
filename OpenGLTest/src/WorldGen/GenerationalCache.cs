@@ -292,8 +292,9 @@ public sealed class GenerationalCache<TKey, TValue> where TKey : notnull
 
     /// <summary>
     /// Probes every generation without promoting and without inserting, so a fact can ask "is this
-    /// key still resident" without changing the answer. Diagnostics and the facts only - the engine
-    /// goes through <see cref="GetOrAdd"/>.
+    /// key still resident" without changing the answer. The engine generates through <see cref="GetOrAdd"/>; a peek
+    /// serves only a caller that must never compute on its thread (the main thread's cave cull,
+    /// <see cref="Chunks.ColumnCache.TryPeek"/>).
     /// </summary>
     public bool TryPeek(TKey key, out TValue? value)
     {

@@ -45,4 +45,8 @@ public record ChunkMeshData(List<Vertex> Vertices, List<ushort> Indices,
     /// <summary>Which of the chunk's faces see each other through its open cells (<see cref="ChunkVisibility"/>):
     /// every pair for an all-air chunk, none for a solid one.</summary>
     public ulong Visibility { get; init; } = ChunkVisibility.All;
+
+    /// <summary>Whether any of the chunk's own cells holds sun (sky) light, from the light flood; null when the build
+    /// ran no flood (an all-air or fully enclosed chunk), where the cave cull estimates it from the terrain.</summary>
+    public bool? HasSkyLight { get; init; }
 }
