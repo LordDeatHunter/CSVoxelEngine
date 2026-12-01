@@ -1,0 +1,26 @@
+{
+  // Profiling run underground: hover in the cave biomes, then noclip-fly through rock and caves
+  // at cruise and sprint speed, then the shallow caves and a fly through hell. Run with VOXEL_DEBUG=1 VOXEL_TIME=147
+  // and optionally VOXEL_TRACE=<file.json> for the per-call timeline.
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [3.5, -219.38, 3.5], "yaw": -90, "pitch": -20 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "cave_settled" },
+    { "op": "wait", "seconds": 10 },
+    { "op": "walk", "keys": ["W"], "seconds": 20 },
+    { "op": "screenshot", "name": "cave_cruise" },
+    { "op": "look", "yaw": 0, "pitch": 0 },
+    { "op": "walk", "keys": ["W", "ShiftLeft"], "seconds": 15 },
+    { "op": "screenshot", "name": "cave_sprint" },
+    { "op": "teleport", "pos": [0.5, -60.5, 0.5], "yaw": 90, "pitch": -10 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "walk", "keys": ["W"], "seconds": 15 },
+    { "op": "screenshot", "name": "shallow_caves" },
+    { "op": "teleport", "pos": [0.5, -650.5, 0.5], "yaw": -90, "pitch": -10 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "walk", "keys": ["W", "ShiftLeft"], "seconds": 10 },
+    { "op": "screenshot", "name": "hell" }
+  ]
+}

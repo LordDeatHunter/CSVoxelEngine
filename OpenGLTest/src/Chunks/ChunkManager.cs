@@ -467,6 +467,7 @@ public class ChunkManager
     {
         var cx = MathUtils.FloorToInt(pos.X);
         var cz = MathUtils.FloorToInt(pos.Z);
+        using var _ = TraceRecorder.Zone("chunkGen");
         if (_saveStore != null && _saveStore.TryLoad(key, out var snapshot))
         {
             var restored = new Chunk(_gl, pos, generateBlockData: false) { WriteHook = CellWrites };

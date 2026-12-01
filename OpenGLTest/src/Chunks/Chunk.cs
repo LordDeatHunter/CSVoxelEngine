@@ -633,8 +633,11 @@ public class Chunk : IDisposable
     /// field is the chunk's own, from the stored corner climate of its lattice columns
     /// (<see cref="BiomeTint.FieldsFromNeighborhood"/>).
     /// </summary>
-    internal ChunkMeshData? GenerateMeshData(ChunkManager chunkManager, bool greedy) =>
-        ChunkMeshBuilder.GenerateMeshData(this, chunkManager, greedy);
+    internal ChunkMeshData? GenerateMeshData(ChunkManager chunkManager, bool greedy)
+    {
+        using var _ = TraceRecorder.Zone("meshBuild");
+        return ChunkMeshBuilder.GenerateMeshData(this, chunkManager, greedy);
+    }
 
     /// <summary>
     /// Local <see cref="Idx"/> indices of the exposed hot-fluid cells of the last applied mesh

@@ -589,15 +589,25 @@ public static class Program
 
         FrameProfiler.Begin(ProfileSection.Lighting);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.Lighting);
-        renderManager.Lighting.SetLighting(world.LightingTime, world.Camera, world.PrimedTnt,
-            world.Camera.IsEyeInWater, world.Camera.IsEyeInLava, world.FireCells, eyeCaveBiome: world.EyeCaveBiome,
-            eyeSurfaceBiome: world.EyeSurfaceBiome, weather: world.WeatherNow);
-        ambience?.Update(renderManager.Lighting, deltaTime, world.Camera.Position.Y);
-        sfx?.SetListener(world.Camera.Position, world.Camera.Forward);
-        sfx?.Update();
-        world.Ambient.UpdateRainRipples((float)deltaTime, renderManager.Lighting.Air.Weather.Rain);
-        renderManager.WaterRipples.Pack(world.Ambient.Ripples.Ripples, world.Camera.RenderEye);
-        renderManager.BeginFrame(world.Camera);
+        using (TraceRecorder.Zone("light.set"))
+            renderManager.Lighting.SetLighting(world.LightingTime, world.Camera, world.PrimedTnt,
+                world.Camera.IsEyeInWater, world.Camera.IsEyeInLava, world.FireCells, eyeCaveBiome: world.EyeCaveBiome,
+                eyeSurfaceBiome: world.EyeSurfaceBiome, weather: world.WeatherNow);
+        using (TraceRecorder.Zone("light.audio"))
+        {
+            ambience?.Update(renderManager.Lighting, deltaTime, world.Camera.Position.Y);
+            sfx?.SetListener(world.Camera.Position, world.Camera.Forward);
+            sfx?.Update();
+        }
+
+        using (TraceRecorder.Zone("light.ripples"))
+        {
+            world.Ambient.UpdateRainRipples((float)deltaTime, renderManager.Lighting.Air.Weather.Rain);
+            renderManager.WaterRipples.Pack(world.Ambient.Ripples.Ripples, world.Camera.RenderEye);
+        }
+
+        using (TraceRecorder.Zone("light.beginFrame"))
+            renderManager.BeginFrame(world.Camera);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.Lighting);
         FrameProfiler.End(ProfileSection.Lighting);
 
@@ -687,6 +697,7 @@ public static class Program
         VisualCapture.WaitForPending();
         renderManager?.Dispose();
         inputManager?.Dispose();
+        TraceRecorder.Flush();
         Log.Shutdown();
     }
 }

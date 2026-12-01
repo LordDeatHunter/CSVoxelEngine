@@ -1,0 +1,25 @@
+{
+  // Profiling run above ground: settle, cruise-fly at flight speed, sprint-fly (10x) to force
+  // streaming and LOD churn, then walk on foot. Run with VOXEL_DEBUG=1 VOXEL_TIME=147 and
+  // optionally VOXEL_TRACE=<file.json> for the per-call timeline.
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [0.5, 75.5, 0.5], "yaw": -90, "pitch": -15 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "settled" },
+    { "op": "wait", "seconds": 10 },
+    { "op": "walk", "keys": ["W"], "seconds": 20 },
+    { "op": "screenshot", "name": "cruise" },
+    { "op": "look", "yaw": 0, "pitch": -10 },
+    { "op": "walk", "keys": ["W", "ShiftLeft"], "seconds": 20 },
+    { "op": "screenshot", "name": "sprint" },
+    { "op": "look", "yaw": 135, "pitch": -10 },
+    { "op": "walk", "keys": ["W", "ShiftLeft"], "seconds": 15 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "fly", "on": false },
+    { "op": "wait", "seconds": 5 },
+    { "op": "walk", "keys": ["W", "ShiftLeft"], "seconds": 15 },
+    { "op": "screenshot", "name": "walk" }
+  ]
+}

@@ -98,10 +98,13 @@ public static class FrameProfiler
     // Per-frame scratch, cleared by EndFrame
     private static readonly long[] _startTicks = new long[Labels.Length];
     private static readonly long[] _frameTicks = new long[Labels.Length];
+    private static readonly int[] _frameCalls = new int[Labels.Length];
 
     // Accumulated over the publish window
     private static readonly long[] _accumTicks = new long[Labels.Length];
     private static readonly long[] _maxTicks = new long[Labels.Length];
+    private static readonly long[] _accumCalls = new long[Labels.Length];
+    private static readonly int[] _maxCalls = new int[Labels.Length];
 
     private static long _lastFrameEnd;
     private static long _accumWallTicks;
@@ -119,6 +122,14 @@ public static class FrameProfiler
     private static int _gcBase1;
     private static int _gcBase2;
     private static bool _gcBaseTaken;
+
+    // GC pause instrument: the window's summed blocking pause (off the runtime's cumulative
+    // total) and its longest single GC with that GC's generation, sampled when a frame sees
+    // the gen0 count move. Console line ONLY, as `gcp`.
+    private static TimeSpan _gcPauseBase;
+    private static int _gcSeen;
+    private static double _gcMaxPauseMs;
+    private static int _gcMaxPauseGen;
 
     private static int _chunkCount;
     private static int _visibleChunkCount;
@@ -174,7 +185,10 @@ public static class FrameProfiler
     public static void End(ProfileSection section)
     {
         var index = (int)section;
-        _frameTicks[index] += Stopwatch.GetTimestamp() - _startTicks[index];
+        var now = Stopwatch.GetTimestamp();
+        _frameTicks[index] += now - _startTicks[index];
+        _frameCalls[index]++;
+        if (TraceRecorder.Enabled) TraceRecorder.Record(Labels[index], _startTicks[index], now);
     }
 
     /// <summary>
@@ -258,6 +272,7 @@ public static class FrameProfiler
 
         // The very first frame has no previous boundary to measure from
         var wall = _lastFrameEnd == 0 ? 0 : now - _lastFrameEnd;
+        if (TraceRecorder.Enabled && _lastFrameEnd != 0) TraceRecorder.Record("frame", _lastFrameEnd, now);
         _lastFrameEnd = now;
 
         long sum = 0;
@@ -267,6 +282,10 @@ public static class FrameProfiler
             _frameTicks[i] = 0;
             _accumTicks[i] += ticks;
             if (ticks > _maxTicks[i]) _maxTicks[i] = ticks;
+            var calls = _frameCalls[i];
+            _frameCalls[i] = 0;
+            _accumCalls[i] += calls;
+            if (calls > _maxCalls[i]) _maxCalls[i] = calls;
             sum += ticks;
         }
 
@@ -293,6 +312,24 @@ public static class FrameProfiler
             _geoFrameSteps[i] = delta;
             geoFrameSteps += delta;
             if (_geoFree[i] > _geoFreeWindowMax[i]) _geoFreeWindowMax[i] = _geoFree[i];
+        }
+
+        var gcCount = GC.CollectionCount(0);
+        if (gcCount != _gcSeen)
+        {
+            _gcSeen = gcCount;
+            var info = GC.GetGCMemoryInfo(GCKind.Any);
+            double pauseMs = 0;
+            foreach (var pause in info.PauseDurations) pauseMs += pause.TotalMilliseconds;
+            if (pauseMs > _gcMaxPauseMs)
+            {
+                _gcMaxPauseMs = pauseMs;
+                _gcMaxPauseGen = info.Generation;
+            }
+
+            if (TraceRecorder.Enabled && pauseMs > 0)
+                TraceRecorder.Record(info.Generation switch { 0 => "gc0", 1 => "gc1", _ => "gc2" },
+                    now - (long)(pauseMs * TicksPerMillisecond), now);
         }
 
         if (geoFrameSteps > _geoWorstFrameSteps)
@@ -354,12 +391,21 @@ public static class FrameProfiler
         }
 
         var wgenText = FormatWorldgen(seconds);
+        var gcPauseTotal = GC.GetTotalPauseDuration();
+        var gcPauseMs = (gcPauseTotal - _gcPauseBase).TotalMilliseconds;
+        _gcPauseBase = gcPauseTotal;
+
+        // Process working set (what the OS charges the game, GL driver buffers included) and the
+        // managed heap the GC holds, both sampled once per window
+        var workingSetMb = Environment.WorkingSet >> 20;
+        var heapMb = GC.GetTotalMemory(false) >> 20;
 
         _lines.Clear();
         _lines.Add($"frame {frameMs,5:F2} ms  {fps,3} fps");
         _lines.Add($"cpu {cpuMs,5:F2}  gpu {gpuText,6}");
         _lines.Add($"gc {gc0 - _gcBase0}/{gc1 - _gcBase1}/{gc2 - _gcBase2} per s");
         _lines.Add($"chunks {_chunkCount} vis {_visibleChunkCount}");
+        _lines.Add($"mem {workingSetMb} MB  heap {heapMb} MB");
 
         for (var i = 0; i < SectionCount; i++)
             _lines.Add(FormatRow(Labels[i], ToMilliseconds(_accumTicks[i]) / frames,
@@ -372,7 +418,9 @@ public static class FrameProfiler
         _consoleLine =
             $"perf frame {frameMs:F2}ms {fps}fps cpu {cpuMs:F2} gpu {gpuText} " +
             $"gc {gc0 - _gcBase0}/{gc1 - _gcBase1}/{gc2 - _gcBase2} " +
+            $"gcp {gcPauseMs:F1}ms max {_gcMaxPauseMs:F1}ms g{_gcMaxPauseGen} " +
             $"chunks {_chunkCount}/{_visibleChunkCount} " +
+            $"mem {workingSetMb}/{heapMb}MB " +
             // LodGen throughput instrument: cumulative builds / live regions. Console line ONLY —
             // the overlay rows are fixed-width, and every gate screenshot passes hideHud:true while
             // perf-fly bakes the HUD in, so keeping this off _lines guarantees it cannot move a
@@ -404,9 +452,13 @@ public static class FrameProfiler
         _gcBase0 = gc0;
         _gcBase1 = gc1;
         _gcBase2 = gc2;
+        _gcMaxPauseMs = 0;
+        _gcMaxPauseGen = 0;
 
         Array.Clear(_accumTicks);
         Array.Clear(_maxTicks);
+        Array.Clear(_accumCalls);
+        Array.Clear(_maxCalls);
         _accumWallTicks = 0;
         _accumOtherTicks = 0;
         _maxOtherTicks = 0;
@@ -472,16 +524,21 @@ public static class FrameProfiler
         $"{label,-10}{avgMs,6:F2}{maxMs,7:F2}{gpuMs,6}";
 
     // One section per `label avg~max`, with a `/gpuAvg~gpuMax` suffix where a render
-    // pass reported GPU samples. `~` is the worst single frame in the publish window,
-    // `/` separates the CPU pair from the GPU pair — the overlay's fixed-width rows
-    // cannot fit the GPU max, so this console line is the record for spike hunting.
+    // pass reported GPU samples and an `xCalls^maxCalls` suffix (Begin/End pairs per frame,
+    // window average and worst frame), which tells one large call from many small ones.
+    // `~` is the worst single frame in the publish window, `/` separates the CPU pair from
+    // the GPU pair — the overlay's fixed-width rows cannot fit the GPU max or the call counts,
+    // so this console line is the record for spike hunting.
     private static string JoinSections(int frames, double[] gpuAvgMs, double[] gpuMaxMs, int[] gpuSamples)
     {
         var parts = new string[SectionCount];
         for (var i = 0; i < SectionCount; i++)
+        {
+            var calls = $" x{_accumCalls[i] / (double)frames:F1}^{_maxCalls[i]}";
             parts[i] = gpuSamples[i] > 0
-                ? $"{Labels[i]} {ToMilliseconds(_accumTicks[i]) / frames:F2}~{ToMilliseconds(_maxTicks[i]):F2}/{gpuAvgMs[i]:F2}~{gpuMaxMs[i]:F2}"
-                : $"{Labels[i]} {ToMilliseconds(_accumTicks[i]) / frames:F2}~{ToMilliseconds(_maxTicks[i]):F2}";
+                ? $"{Labels[i]} {ToMilliseconds(_accumTicks[i]) / frames:F2}~{ToMilliseconds(_maxTicks[i]):F2}/{gpuAvgMs[i]:F2}~{gpuMaxMs[i]:F2}{calls}"
+                : $"{Labels[i]} {ToMilliseconds(_accumTicks[i]) / frames:F2}~{ToMilliseconds(_maxTicks[i]):F2}{calls}";
+        }
         return string.Join(" | ", parts)
                + $" | {OtherLabel} {ToMilliseconds(_accumOtherTicks) / frames:F2}~{ToMilliseconds(_maxOtherTicks):F2}";
     }

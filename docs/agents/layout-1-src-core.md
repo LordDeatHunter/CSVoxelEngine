@@ -495,11 +495,12 @@ OpenGLTest/
       FastNoiseLite.cs         # vendored, don't reformat
       FileUtils.cs             # ReadFile: reads a file by path (assets are opened relative to the working directory)
       FrameProfiler.cs         # per-frame CPU timing, collected on every frame, plus
-                               #   per-pass GPU timing, which is gated by GpuTimingGate
+                               #   per-pass GPU timing, which is gated by GpuTimingGate, call counts and GC pauses
       LaunchMode.cs            # GL-free rule: VOXEL_SCRIPT/SPAWN/LOOK bypass the menu (storeless world)
       Log.cs                   # async console sink: every diagnostic line is enqueued and written by one background thread in order
       MathUtils.cs             # lerp/easing/pulse/sweep helpers for animation curves + shared constants
       Spring.cs                # a damped spring that carries its own velocity
+      TraceRecorder.cs         # opt-in VOXEL_TRACE timeline: every profiler section call and worker zone, written as a Chrome trace at exit
       Vector2Utils.cs          # extension operations on Vector2 mirroring Vector3Utils
       Vector3Utils.cs          # extension operations on Vector3 that are repeated across gameplay, physics and render code
       VoxelCoords.cs           # chunk/world coordinate math shared by generation, physics and scheduling code

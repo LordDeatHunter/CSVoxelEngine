@@ -255,6 +255,7 @@ tools/                                # asset generators: models, animation clip
                                       #   below still write the entity models/skins and a few placeholder sprites (listed
                                       #   in USER_TODO.md)
   generate-goblin-clips.py            # deterministic generator of the goblin's animation clips (goblin.bbmodel)
+  profiling/                          # analyzers for VOXEL_TRACE timelines and dotnet-trace speedscope captures (dev-tools.md, "Deep profiling")
   generate-hell-mob-models.py         # deterministic hellbrute/cinderwitch .bbmodel (rig + clips) and skins, and the
                                       #   ember_shard sprite; its header pins the rig and clip contract, --check
   generate-sky-mob-models.py          # deterministic galeraptor/cloudgolem .bbmodel (rig + clips) and skins, and the

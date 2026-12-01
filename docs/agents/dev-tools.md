@@ -156,7 +156,9 @@ The app opens a window and grabs the mouse. Controls: WASD to move, mouse to loo
            (FPS/position/water state to console), `P` to open the quest book (drag to pan, wheel to zoom, click a quest for its details; see "Quests (U-15)"), Escape to open the pause menu (it freezes a singleplayer world only; connected, the world runs on behind it) (RESUME / SETTINGS / SAVE & QUIT;        Escape on its settings page steps back to it, and on the main page resumes). SAVE & QUIT presents a `Saving...` frame, calls `World.SaveAndDispose` on the next update and returns to the main menu's worlds page. None of these keys act while a world is still loading.
 
 `X` also raises the **frame profiler overlay** under the FPS counter, and prints the same
-snapshot to the console once a second so a headless run's log carries it. Console writes go
+snapshot to the console once a second so a headless run's log carries it. Its header rows include
+`mem <MB>  heap <MB>`: the process working set (GL driver buffers included) and the managed heap,
+sampled once a second (`mem ws/heapMB` on the console line). Console writes go
 through the async `Log` queue (`OpenGLTest/src/Core/Log.cs`), so a slow terminal never stalls the
 frame that logged; `Log.Shutdown` drains it on exit. Each row is a section
 of the frame — `camera`, the three `chunk*` rows from `ChunkManager.Update`, `lod`, `entities`,
@@ -189,3 +191,21 @@ renderer, vendor and version (which must report a 4.6 core context) — so a mea
 records which build and which GPU produced it. Timing lives in `OpenGLTest/src/Core/FrameProfiler.cs`;
 wrap new work in `FrameProfiler.Begin`/`End` (main thread only) rather than adding another ad-hoc
 stopwatch.
+
+**Deep profiling.** The console line adds two things the overlay has no room for: every section ends in
+`xCalls^maxCalls` (Begin/End pairs per frame, window average and worst frame), which tells one large call
+from many small ones, and the header carries `gcp <ms> max <ms> g<gen>` (the window's summed blocking GC
+pause and its longest single GC with that GC's generation, so a hitch that lands in a random section can be
+pinned on the GC). `VOXEL_TRACE=<file.json>` (`Core/TraceRecorder`) keeps every section call on the main
+thread plus `TraceRecorder.Zone` spans on any thread (`chunkGen`, `meshBuild`, `lodBuild`, the `light.*`
+split of the `lighting` row, and `gc0/1/2` pauses) and writes a Chrome trace at exit, for
+https://ui.perfetto.dev or `tools/profiling/analyze-trace.py <log> <trace>` (per-call percentiles, worst
+frames with their sections, worker busy time); off it costs one bool test. For method-level hotspots on
+every thread, run the game under `dotnet-trace collect --profile dotnet-sampled-thread-time,gc-collect -o
+x.nettrace -- ./bin/Release/net9.0/VoxelEngine.exe` (a global tool), `dotnet-trace convert --format
+speedscope` it (pass absolute paths; it appends `.speedscope.json`), then
+`tools/profiling/speedscope-hotspots.py <file> [focus...]` (per thread group: exclusive and inclusive share of
+busy time, children of each focus method) and `speedscope-callers.py <file> <thread-signature> <method>`
+(which engine callers a runtime frame such as `ZeroMemoryInternal` or `Monitor.Enter_Slowpath` comes from).
+`visual-examples/perf-explore-surface.json` and `perf-explore-underground.json` are the matching fly-around
+scenarios (settle, cruise, 10x sprint, on foot; cave biomes, shallow caves, hell).

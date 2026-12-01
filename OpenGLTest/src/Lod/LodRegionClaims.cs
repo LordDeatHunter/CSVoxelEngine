@@ -314,6 +314,7 @@ internal sealed class LodRegionClaims(LodManager owner)
 
         try
         {
+            using var _ = TraceRecorder.Zone("lodBuild");
             EnqueueCompletedMesh(LodRegion.BuildMeshData(key.Level, key.X, key.Z, _owner.MeshBuffers, source: _owner.WorldSource));
         }
         finally
