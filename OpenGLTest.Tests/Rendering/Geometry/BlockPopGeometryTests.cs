@@ -172,6 +172,25 @@ public sealed class BlockPopGeometryTests
         Assert.All(flat, v => Assert.Equal(0.5f, v.Position.X, 5));
     }
 
+    /// <summary>A block set in a wall shows one face, yet pops as the whole block: the face swells out toward the eye
+    /// by half the growth instead of only widening in its own plane, level with the chunk mesh it should cover.</summary>
+    [Fact]
+    public void ABlockShowingOneFacePopsOutOfItsWall()
+    {
+        var stone = Block("stone");
+        var (manager, center) = MeshTestWorld.WalledArea();
+        for (var x = 3; x <= 5; x++)
+        for (var y = 3; y <= 4; y++)
+        for (var z = 3; z <= 5; z++)
+            center.SetBlockRaw(x, y, z, stone, 0);
+
+        var pop = new BlockPopGeometry();
+        const float grow = 0.2f;
+        Assert.True(pop.TryBuild(manager, new Vector3(4, 4, 4), stone, grow));
+        Assert.Equal(4, pop.Vertices.Count);
+        Assert.All(pop.Vertices, v => Assert.Equal(5f + grow * 0.5f, v.Position.Y, 4));
+    }
+
     /// <summary>Only blocks the chunk mesh draws whole, in their own cell, pop; a placement that grows a stack does not.</summary>
     [Fact]
     public void OnlyBlocksTheChunkMeshDrawsWholePop()

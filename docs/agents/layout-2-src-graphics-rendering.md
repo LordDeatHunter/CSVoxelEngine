@@ -654,7 +654,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Geometry/                # CPU-side geometry for draws: the chunk geometry pools and their allocator, the indirect draw
                                #   batch, the mesh list pool, the block pop
         BlockPopGeometry.cs    # GL-free mining and placement pop: the cell's own chunk geometry (CellMesher) grown about its
-                               #   bounds, rebuilt each frame; CanPop (not a quern, multiblock, fluid, or a stack being placed)
+                               #   bounds and hitboxes, rebuilt each frame; CanPop (not a quern, multiblock, fluid, or a stack being placed)
         ChunkDrawBatch.cs      # persistent-mapped 3-slot ring of DrawElementsIndirectCommands +
                                #   the vec4(origin, alpha) ChunkInfo SSBO read via gl_DrawID; DrawRange
                                #   issues a pass as consecutive segments (the opaque occlusion cull)

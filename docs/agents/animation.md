@@ -289,12 +289,15 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
 - **Placement pop.** A placed block pops in a little too big and settles with one small overshoot.
   The mining and placement pop is the cell's own chunk geometry, grown: `BlockPopGeometry` meshes the cell with
   `CellMesher` (the chunk build's neighborhood resolve and padded snapshot, then `VoxelEmitter`, the per-cell emitter
-  dispatch the chunk build itself runs) and grows the result about its own bounds; `SelectionPasses.RenderBlockPop`
+  dispatch the chunk build itself runs) and grows the result about the block's bounds (the geometry's together with
+  its hitboxes from `BlockShape.BoxesAt`, since a cube set in a wall emits one face, a flat quad that would only
+  widen in its own plane instead of swelling toward the eye); `SelectionPasses.RenderBlockPop`
   only streams it. Every block, whatever its renderer, therefore pops with exactly the tiles, shape, facing, biome
   tint (baked into the vertices like the chunk's), sway and neighbor connections the world shows (a beam's stubs, a
   pane's arms, a stone's face hidden by its neighbor, a chopped trunk's bite), and a new block or renderer needs no
   pop work. It is rebuilt every frame it is drawn, so there is no cache to go stale. Each axis grows by the same
-  absolute amount, so a tiny block jumps as visibly as a cube, and a flat axis stays flat.
+  absolute amount, so a tiny block jumps as visibly as a cube, and an axis flat in both the geometry and the shape
+  stays flat.
   `BlockPopGeometry.CanPop` keeps out only what the chunk mesh draws in part or across cells (a quern's spinning top, a
   multiblock anchor, a fluid) and a placement that grows a stack; a cell the chunk mesh leaves empty (a chest, an ingot
   pile) draws no pop. `BlockPopGeometryTests` holds the rule: every poppable block's pop at rest is its cell's chunk mesh.

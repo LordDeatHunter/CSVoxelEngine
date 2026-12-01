@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Content.Shapes;
 using VoxelEngine.Data;
 using VoxelEngine.Graphics;
 
@@ -51,7 +52,7 @@ internal sealed class BlockPopGeometry
             return false;
         if (Vertices.Count == 0 && !TryStaticModel(blockId, chunks.GetStateGlobal(x, y, z)))
             return false;
-        Grow(Vertices, grow, new Vector3(x, y, z));
+        Grow(Vertices, grow, new Vector3(x, y, z), BlockShape.BoxesAt(blockId, chunks, x, y, z));
         return true;
     }
 
@@ -67,13 +68,16 @@ internal sealed class BlockPopGeometry
     }
 
     /// <summary>
-    /// Grows cell-local <paramref name="vertices"/> about the middle of their own bounds by <paramref name="grow"/>
-    /// blocks along every axis and moves them to <paramref name="origin"/>. Growing about the geometry's own middle,
-    /// not the cell's, swells a low block (a stump, a slab) up as well as out instead of sinking its top under the
+    /// Grows cell-local <paramref name="vertices"/> about the middle of the block's bounds by <paramref name="grow"/>
+    /// blocks along every axis and moves them to <paramref name="origin"/>. The bounds are the geometry's together with
+    /// the block's <paramref name="shape"/> (its cell-local hitboxes, which the outline grows from too): the geometry
+    /// alone is only the faces its neighbors leave uncovered, and a cube set in a wall shows one face, a flat quad that
+    /// would only widen in its own plane and never swell toward the eye. Growing about the block's own middle, not the
+    /// cell's, swells a low block (a stump, a slab) up as well as out instead of sinking its top under the
     /// still-drawn chunk mesh; the same absolute amount on every axis makes a tiny block jump as visibly as a cube,
-    /// and a flat axis (a crossed plant's quad) stays flat.
+    /// and an axis flat in both (a lone quad with no shape) stays flat.
     /// </summary>
-    internal static void Grow(List<Vertex> vertices, float grow, Vector3 origin)
+    internal static void Grow(List<Vertex> vertices, float grow, Vector3 origin, ReadOnlySpan<BlockHitbox> shape = default)
     {
         var min = new Vector3(float.MaxValue);
         var max = new Vector3(float.MinValue);
@@ -81,6 +85,11 @@ internal sealed class BlockPopGeometry
         {
             min = Vector3.Min(min, vertex.Position);
             max = Vector3.Max(max, vertex.Position);
+        }
+        foreach (var box in shape)
+        {
+            min = Vector3.Min(min, box.Min);
+            max = Vector3.Max(max, box.Max);
         }
 
         var center = (min + max) * 0.5f;
