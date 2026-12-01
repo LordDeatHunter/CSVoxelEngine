@@ -157,16 +157,18 @@ public class DropManager
 
     /// <summary>
     /// Puts back a drop a save recorded, with its exact position, velocity and age and no pop.
-    /// A null <paramref name="pickupDelaySeconds"/> keeps the legacy default.
+    /// A null <paramref name="pickupDelaySeconds"/> keeps the legacy default; <paramref name="count"/> is a merged
+    /// stack's <see cref="ItemDrop.Count"/> (ignored for a drop with an instance, which is always one).
     /// False (and nothing added) for an id that is neither a block nor an item, the same guard
     /// as <see cref="SpawnAt"/>.
     /// </summary>
     public bool SpawnRestored(ushort blockId, Vector3 position, Vector3 velocity, float age,
-        UI.InventoryPanel.ItemStack? instance = null, float? pickupDelaySeconds = null)
+        UI.InventoryPanel.ItemStack? instance = null, float? pickupDelaySeconds = null, int count = 1)
     {
         if (BlockType.ById[blockId] == null && !ItemRegistry.IsItem(blockId)) return false;
 
-        _drops.Add(new ItemDrop(blockId, position, velocity, age, pickupDelaySeconds) { Instance = instance });
+        _drops.Add(new ItemDrop(blockId, position, velocity, age, pickupDelaySeconds)
+            { Instance = instance, Count = instance == null ? Math.Max(1, count) : 1 });
         return true;
     }
 
@@ -334,10 +336,98 @@ public class DropManager
             // Belt and braces: a drop that latched before its pool filled still needs room
             if (!wanted && !(canCollect?.Invoke(drop.BlockId) ?? true)) continue;
 
+            Collect(drop, collector: -1);
+            _drops.RemoveAt(i);
+        }
+    }
+
+    // Reports a taken drop: one Collected entry per item it carries (a merged stack credits its whole count through
+    // the same per-item path as single drops); collector -1 is the single-player overload, which fills no CollectedBy
+    private void Collect(ItemDrop drop, int collector)
+    {
+        for (var n = 0; n < drop.Count; n++)
+        {
             _collected.Add(drop.BlockId);
             _collectedInstances.Add(drop.Instance);
             _collectedAt.Add(drop.Position);
-            _drops.RemoveAt(i);
+            if (collector >= 0) _collectedBy.Add(collector);
+        }
+    }
+
+    private float _mergeClock;
+    // Reused by MergeAndExpire: the indices of the mergeable drops per (id, merge-grid cell), and the spare lists
+    private readonly Dictionary<(ushort Id, int X, int Y, int Z), List<int>> _mergeGrid = new();
+    private readonly Stack<List<int>> _mergeLists = new();
+    private readonly HashSet<ItemDrop> _absorbed = [];
+
+    /// <summary>
+    /// The authoritative housekeeping of the loose drops (singleplayer and the server, never a client, whose drops
+    /// mirror the server's): every <see cref="SimulationConfig.DropMergeIntervalSeconds"/> it removes the drops older
+    /// than <see cref="SimulationConfig.DropDespawnSeconds"/> and merges the loose drops of one id lying within
+    /// <see cref="SimulationConfig.DropMergeRadius"/> of each other into one carrying their summed
+    /// <see cref="ItemDrop.Count"/> (at most <see cref="SimulationConfig.DropMaxMergedCount"/>), so fluids washing out a
+    /// field of plants or a blast leave a few stacks rather than hundreds of entities to simulate and draw. The older
+    /// drop (the lower index) keeps its place and takes the others in. Drops with their own instance data, stuck ones
+    /// and ones flying to a collector take part in neither.
+    /// </summary>
+    public void MergeAndExpire(float deltaTime)
+    {
+        _mergeClock -= deltaTime;
+        if (_mergeClock > 0f) return;
+        _mergeClock = SimulationConfig.DropMergeIntervalSeconds;
+
+        _drops.RemoveAll(d => d.CanMerge && d.Age >= SimulationConfig.DropDespawnSeconds);
+        if (_drops.Count < 2) return;
+
+        // Bucket every mergeable drop by id and a grid of DropMergeRadius cells; a pair within the radius always lies
+        // in the same or a neighboring cell
+        const float cell = SimulationConfig.DropMergeRadius;
+        foreach (var list in _mergeGrid.Values) { list.Clear(); _mergeLists.Push(list); }
+        _mergeGrid.Clear();
+        for (var i = 0; i < _drops.Count; i++)
+        {
+            var drop = _drops[i];
+            if (!drop.CanMerge) continue;
+            var key = (drop.BlockId, (int)MathF.Floor(drop.Position.X / cell), (int)MathF.Floor(drop.Position.Y / cell),
+                (int)MathF.Floor(drop.Position.Z / cell));
+            if (!_mergeGrid.TryGetValue(key, out var bucket))
+                _mergeGrid[key] = bucket = _mergeLists.Count > 0 ? _mergeLists.Pop() : [];
+            bucket.Add(i);
+        }
+
+        _absorbed.Clear();
+        for (var i = 0; i < _drops.Count; i++)
+        {
+            var keeper = _drops[i];
+            if (!keeper.CanMerge || _absorbed.Contains(keeper)) continue;
+            MergeAround(keeper, i, cell);
+        }
+        if (_absorbed.Count > 0) _drops.RemoveAll(_absorbed.Contains);
+        _absorbed.Clear();
+    }
+
+    // Takes into keeper (index i) every later mergeable drop of its id within the radius, while its count has room
+    private void MergeAround(ItemDrop keeper, int i, float cell)
+    {
+        var cx = (int)MathF.Floor(keeper.Position.X / cell);
+        var cy = (int)MathF.Floor(keeper.Position.Y / cell);
+        var cz = (int)MathF.Floor(keeper.Position.Z / cell);
+        for (var dx = -1; dx <= 1; dx++)
+        for (var dy = -1; dy <= 1; dy++)
+        for (var dz = -1; dz <= 1; dz++)
+        {
+            if (!_mergeGrid.TryGetValue((keeper.BlockId, cx + dx, cy + dy, cz + dz), out var bucket)) continue;
+            foreach (var j in bucket)
+            {
+                if (j <= i) continue;
+                var other = _drops[j];
+                if (_absorbed.Contains(other)) continue;
+                if (keeper.Count + other.Count > SimulationConfig.DropMaxMergedCount) continue;
+                if (Vector3.DistanceSquared(keeper.Position, other.Position)
+                    > SimulationConfig.DropMergeRadius * SimulationConfig.DropMergeRadius) continue;
+                keeper.Absorb(other);
+                _absorbed.Add(other);
+            }
         }
     }
 
@@ -419,10 +509,7 @@ public class DropManager
             }
             if (!drop.Update(deltaTime, target, inRange, chunks)) continue;
 
-            _collected.Add(drop.BlockId);
-            _collectedInstances.Add(drop.Instance);
-            _collectedAt.Add(drop.Position);
-            _collectedBy.Add(nearest);
+            Collect(drop, nearest);
             _drops.RemoveAt(i);
         }
     }

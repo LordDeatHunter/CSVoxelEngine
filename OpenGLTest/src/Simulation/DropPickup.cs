@@ -105,6 +105,8 @@ internal sealed class DropPickup
         var goblinCollectors = _dropCollectors.Count;
         if (!_clientMode)
             _goblins?.AppendCollectors(_dropCollectors);
+        // Merging and expiry are the authoritative side's: a client's drops mirror the server's stacks
+        if (!_clientMode) _dropManager.MergeAndExpire((float)deltaTime);
         _dropManager.Update((float)deltaTime, _dropCollectors, _chunkManager);
 
         var pickedUp = false;

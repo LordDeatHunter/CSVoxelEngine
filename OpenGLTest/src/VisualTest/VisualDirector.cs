@@ -127,6 +127,15 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "drop":
+                // Count loose drops of the id popped out at one point, as a broken block's loot pops
+                var dropId = ContentRegistry.Require(step.Block!);
+                for (var i = 0; i < step.Count; i++)
+                    world.DropSpawner.SpawnAt(dropId, step.Pos!.Value);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} drop {step.Count} {step.Block} at {step.Pos}");
+                Advance();
+                break;
+
             case "spawn":
                 // The entity name is validated here rather than at parse time, so parsing stays
                 // registry-free for the tests.

@@ -484,6 +484,11 @@ public sealed class NetworkEntitySyncTests : IDisposable
             _world.ClientMirror.AnimateDrops((float)Dt);
         Assert.True(Vector3.Distance(moved, drop.Position) < 0.01f);
 
+        // A merged stack's size rides the health field, and a change of size updates the same mirror
+        _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.Drop, 9, moved, 0f, 5, 0, stone, Vector3.Zero)]);
+        Assert.Same(drop, Assert.Single(_world.Drops));
+        Assert.Equal(5, drop.Count);
+
         // An empty snapshot removes everything.
         _world.ClientMirror.ApplyNetworkEntities([]);
         Assert.Empty(_world.Mobs);

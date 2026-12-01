@@ -123,6 +123,9 @@ public sealed class EntitySaveData
 
         public PlayerSaveData.ToolData? Instance { get; set; }
 
+        /// <summary>A merged stack's size (<c>ItemDrop.Count</c>); omitted for a single drop, and in older saves.</summary>
+        public int? Count { get; set; }
+
         /// <summary>The heading of the tip of a throw stuck in the terrain (a landed javelin); omitted for a loose
         /// drop. One stuck in a mob is saved loose, since it falls out when the mob is gone.</summary>
         public float[]? Stuck { get; set; }

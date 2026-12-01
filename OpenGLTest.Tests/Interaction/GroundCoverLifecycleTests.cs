@@ -179,6 +179,33 @@ public sealed class GroundCoverLifecycleTests : IDisposable
     }
 
     [Fact]
+    public void AFlowWashesOutWorldgenPlantsWithoutLootButAPlayerPlacedOneDropsIt()
+    {
+        var (chunks, center) = MeshTestWorld.WalledArea();
+        var stone = Id("stone");
+        for (var x = 0; x < Chunk.Size; x++)
+        for (var z = 0; z < Chunk.Size; z++)
+            center.SetBlockRaw(x, 0, z, stone, 0);
+        var water = Id("water");
+        var fern = Id("fern");
+        center.SetBlockRaw(8, 1, 8, water, FluidState.Source);
+        // A worldgen fern on one side of the source, one the player placed on the other
+        center.SetBlockRaw(9, 1, 8, fern, 0);
+        center.SetBlockRaw(7, 1, 8, fern, 0);
+        chunks.MarkPlayerPlaced(7, 1, 8);
+
+        var drops = new DropManager();
+        var fluid = new FluidManager();
+        fluid.ScheduleAround(8, 1, 8);
+        fluid.Update(1f, chunks, drops);
+
+        Assert.Equal(water, chunks.GetBlockGlobal(9, 1, 8));
+        Assert.Equal(water, chunks.GetBlockGlobal(7, 1, 8));
+        Assert.NotEmpty(drops.Drops);
+        Assert.All(drops.Drops, d => Assert.True(d.Position.X < 8f, "the worldgen fern washed out into loot"));
+    }
+
+    [Fact]
     public void WaterBucketOnNamedFernBaseDoesNotStrandItsTop()
     {
         _world = new GroundCoverPlayerWorld(_output);

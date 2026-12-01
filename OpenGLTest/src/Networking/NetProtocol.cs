@@ -483,8 +483,10 @@ public static class NetFraming
     /// 131: each machine's picked recipe on the station snapshot (<c>MachineManager.WriteNet</c>) and the
     /// <see cref="NetIntentKind.PickRecipe"/> intent; an older peer would misread both.
     /// 132: a station port per side after each side role on the station snapshot (<c>SideRoles.WriteNet</c>) and in the
-    /// <see cref="NetIntentKind.SideConfig"/> intent; an older peer would misread both.</summary>
-    public const int ProtocolVersion = 132;
+    /// <see cref="NetIntentKind.SideConfig"/> intent; an older peer would misread both.
+    /// 133: a drop's merged stack size in its entity entry's <see cref="NetEntity.Health"/>; an older client would draw
+    /// and count a stack as one item.</summary>
+    public const int ProtocolVersion = 133;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

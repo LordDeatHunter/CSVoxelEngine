@@ -300,11 +300,14 @@ internal sealed class ClientMirror
             var itemId = BlockTables.RequireAssigned(netEntity.ItemId);
             var stick = (DropStick)netEntity.Ammo;
             _netDropsSeen.Add(netEntity.Id);
+            // A drop's merged stack size; an instance drop is always one
+            var count = Math.Max(1, netEntity.Health);
             if (_netDrops.TryGetValue(netEntity.Id, out var existing))
             {
                 if (existing.BlockId == itemId && existing.Stick == stick && stick == DropStick.None)
                 {
                     existing.MirrorSetState(netEntity.Position, netEntity.Velocity);
+                    if (existing.Instance == null) existing.Count = count;
                     continue;
                 }
                 // A stuck drop stays put until it moves (one riding a mob's body moves with it)
@@ -317,7 +320,7 @@ internal sealed class ClientMirror
             var spawned = stick is DropStick.Terrain or DropStick.Body
                 ? _dropManager.SpawnRestoredStuck(itemId, netEntity.Position, netEntity.Velocity, stick == DropStick.Body, 0f)
                 : _dropManager.SpawnRestored(itemId, netEntity.Position, netEntity.Velocity, 0f, netEntity.Instance == null ? null
-                    : UI.InventoryPanel.InventorySaveCodec.ImportInstance(0, netEntity.Instance, new List<string>()));
+                    : UI.InventoryPanel.InventorySaveCodec.ImportInstance(0, netEntity.Instance, new List<string>()), count: count);
             if (!spawned) continue;
             var drop = _dropManager.Drops[^1];
             drop.MirrorSetState(netEntity.Position, netEntity.Velocity);

@@ -99,26 +99,47 @@ internal sealed class ObjectPasses
                 if (mesh == null) continue;
             }
 
-            // The shape is centered on its own origin, so it spins in place; a stuck one keeps the pose and size it
-            // flew with, quivers about its buried tip as it bites, and is lit from its tail, which is outside whatever
-            // it is stuck in
-            var shown = drop.IsStuck ? drop.ShownHeading : Vector3.Zero;
-            var model = drop.IsStuck
-                ? Matrix4x4.CreateScale(ThrownProjectile.ScaleOf(drop.BlockId))
-                  * ThrownProjectile.AlignedRotation(shown)
-                  * Matrix4x4.CreateTranslation(drop.Position
-                      + (drop.StuckHeading - shown) * ThrownProjectile.TipReach(drop.BlockId))
-                : Matrix4x4.CreateScale(drop.Scale)
-                  * Matrix4x4.CreateRotationY(drop.Spin)
-                  * Matrix4x4.CreateTranslation(drop.Position);
-            var lightAt = drop.IsStuck
-                ? drop.Position - drop.StuckHeading * ThrownProjectile.TipReach(drop.BlockId)
-                : drop.Position;
+            // A stuck one keeps the pose and size it flew with, quivers about its buried tip as it bites, and is lit
+            // from its tail, which is outside whatever it is stuck in
+            if (drop.IsStuck)
+            {
+                var shown = drop.ShownHeading;
+                var stuck = Matrix4x4.CreateScale(ThrownProjectile.ScaleOf(drop.BlockId))
+                            * ThrownProjectile.AlignedRotation(shown)
+                            * Matrix4x4.CreateTranslation(drop.Position
+                                + (drop.StuckHeading - shown) * ThrownProjectile.TipReach(drop.BlockId));
+                _owner.SetDrawUniforms(stuck, stuck * viewProj, 1f,
+                    _owner.LightAt(drop.Position - drop.StuckHeading * ThrownProjectile.TipReach(drop.BlockId)));
+                mesh.Render();
+                continue;
+            }
 
-            _owner.SetDrawUniforms(model, model * viewProj, 1f, _owner.LightAt(lightAt));
-            mesh.Render();
+            // The shape is centered on its own origin, so it spins in place; a merged stack draws a second and a third
+            // copy offset and turned within the same spin, so it reads as several
+            var light = _owner.LightAt(drop.Position);
+            var copies = drop.Count < StackCopyOffsets.Length ? drop.Count : StackCopyOffsets.Length;
+            for (var k = 0; k < copies; k++)
+            {
+                var (offset, turn) = StackCopyOffsets[k];
+                var model = Matrix4x4.CreateScale(drop.Scale)
+                            * Matrix4x4.CreateRotationY(turn)
+                            * Matrix4x4.CreateTranslation(offset * drop.Scale)
+                            * Matrix4x4.CreateRotationY(drop.Spin)
+                            * Matrix4x4.CreateTranslation(drop.Position);
+                _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
+                mesh.Render();
+            }
         }
     }
+
+    // Where a merged stack's copies sit in its spin frame, in units of the drop's size, and how far each is turned
+    // about the vertical: the first is the drop itself, a stack of two adds the second, three or more the third
+    private static readonly (Vector3 Offset, float Turn)[] StackCopyOffsets =
+    [
+        (Vector3.Zero, 0f),
+        (new Vector3(0.45f, 0.35f, 0.3f), 0.5f),
+        (new Vector3(-0.35f, 0.7f, -0.35f), -0.4f),
+    ];
 
     internal void RenderThrown(Camera camera, IReadOnlyList<ThrownProjectile> thrown)
     {

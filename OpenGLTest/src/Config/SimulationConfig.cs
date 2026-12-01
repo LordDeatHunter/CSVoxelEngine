@@ -129,6 +129,17 @@ public static class SimulationConfig
     // aimed tree, spent from the stack ---
     public const int AshGrowthPulses = 3;
 
+    // --- Item drops (DropManager.MergeAndExpire), authoritative side only ---
+    // Loose drops of the same id within DropMergeRadius blocks merge into one carrying their summed count, up to
+    // DropMaxMergedCount a drop; the pass runs every DropMergeIntervalSeconds
+    public const float DropMergeRadius = 1f;
+    public const float DropMergeIntervalSeconds = 0.5f;
+    public const int DropMaxMergedCount = 64;
+
+    // A loose drop nobody took vanishes after this long (a drop with its own instance data, a tool or a piece of gear,
+    // and one stuck in something never expire)
+    public const float DropDespawnSeconds = 300f;
+
     // --- Saplings (SaplingManager): a planted sapling grows one pulse at a time until its
     // species' maturity step, one pulse per SaplingPulseSeconds jittered by SaplingPulseJitter ---
     public const float SaplingPulseSeconds = 6f;

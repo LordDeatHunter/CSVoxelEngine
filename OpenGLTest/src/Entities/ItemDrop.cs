@@ -62,6 +62,24 @@ public class ItemDrop
     /// <summary>Block or item id this drop collects as (see <see cref="ItemRegistry.IsItem"/>).</summary>
     public ushort BlockId { get; }
 
+    /// <summary>
+    /// How many of <see cref="BlockId"/> this one drop carries: nearby drops of the same id merge into one
+    /// (<see cref="Simulation.DropManager.MergeAndExpire"/>), which collects as that many. Always 1 for a drop with
+    /// an <see cref="Instance"/>.
+    /// </summary>
+    public int Count { get; internal set; } = 1;
+
+    /// <summary>Whether this drop may take part in a merge: a plain stackable lying loose, not one with its own
+    /// instance data, stuck in something or already flying to a collector.</summary>
+    internal bool CanMerge => Instance == null && !IsStuck && Host == null && !_attracted;
+
+    /// <summary>Takes <paramref name="other"/>'s items into this drop. The stack keeps the age of its youngest member,
+    /// so merging never brings a fresh drop's expiry forward.</summary>
+    internal void Absorb(ItemDrop other)
+    {
+        Count += other.Count;
+        _age = MathF.Min(_age, other._age);
+    }
     /// <summary>Owned instance payload; never simulated while dropped.</summary>
     public UI.InventoryPanel.ItemStack? Instance { get; internal set; }
     public Vector3 Position { get; private set; }

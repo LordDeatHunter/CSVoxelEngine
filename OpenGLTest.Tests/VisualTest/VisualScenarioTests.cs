@@ -341,6 +341,24 @@ public sealed class VisualScenarioTests
     }
 
     [Fact]
+    public void DropNamesItsBlockCountAndPointAndNeedsThePoint()
+    {
+        var scenario = VisualScenario.Parse("""{ "steps": [{ "op": "drop", "block": "stone", "count": 7, "pos": [4, 11, -6] }] }""", "tour");
+        var step = scenario.Steps[0];
+        Assert.Equal("drop", step.Op);
+        Assert.Equal("stone", step.Block);
+        Assert.Equal(7, step.Count);
+        Assert.Equal(new System.Numerics.Vector3(4f, 11f, -6f), step.Pos);
+
+        var missing = Assert.Throws<InvalidOperationException>(
+            () => VisualScenario.Parse("""{ "steps": [{ "op": "drop", "block": "stone" }] }""", "bad"));
+        Assert.Contains("'pos'", missing.Message);
+        var unknown = Assert.Throws<InvalidOperationException>(
+            () => VisualScenario.Parse("""{ "steps": [{ "op": "dance" }] }""", "bad"));
+        Assert.Contains("drop", unknown.Message);
+    }
+
+    [Fact]
     public void PrimeNamesTheCellToPrimeAndTheUnknownOpErrorListsIt()
     {
         var scenario = VisualScenario.Parse("""{ "steps": [{ "op": "prime", "pos": [4, 11, -6] }] }""", "tour");

@@ -200,10 +200,13 @@ internal sealed class FluidSpread
 
         if (previous != 0)
         {
-            drops.SpawnLoot(previous, new Vector3(x, y, z),
-                DropManager.PileCount(previous, previousState),
-                DropManager.PileSecondary(previous, previousState),
-                previousState);
+            // Only a block a player placed leaves loot. A worldgen plant washed out drops nothing: every pond and lava
+            // fall settling as its chunks stream in washes out plants, and their loot piled up by the thousand
+            if (_cells.Chunks.IsPlayerPlaced(x, y, z))
+                drops.SpawnLoot(previous, new Vector3(x, y, z),
+                    DropManager.PileCount(previous, previousState),
+                    DropManager.PileSecondary(previous, previousState),
+                    previousState);
             _cells.Chunks.UnmarkPlayerPlaced(x, y, z);
         }
 
@@ -213,9 +216,10 @@ internal sealed class FluidSpread
         if (previous != 0 && _cells.TryGetCell(x, y + 1, z, out var top, out var topState)
             && top != 0 && BlockType.ById[top]?.SupportBlockId == previous)
         {
-            drops.SpawnLoot(top, new Vector3(x, y + 1, z),
-                DropManager.PileCount(top, topState),
-                DropManager.PileSecondary(top, topState), topState);
+            if (_cells.Chunks.IsPlayerPlaced(x, y + 1, z))
+                drops.SpawnLoot(top, new Vector3(x, y + 1, z),
+                    DropManager.PileCount(top, topState),
+                    DropManager.PileSecondary(top, topState), topState);
             _cells.Chunks.UnmarkPlayerPlaced(x, y + 1, z);
             _cells.Write(x, y + 1, z, 0, 0);
             _schedule.ScheduleAround(x, y + 1, z);

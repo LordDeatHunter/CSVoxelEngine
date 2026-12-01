@@ -286,7 +286,7 @@ internal sealed class WorldPersistence
                     drop.Age ?? 0f, drop.PickupDelay)
                 : _dropManager.SpawnRestored(id, position, ToVector(drop.Velocity), drop.Age ?? 0f,
                     drop.Instance == null ? null : InventorySaveCodec.ImportInstance(0, drop.Instance, new List<string>()),
-                    drop.PickupDelay);
+                    drop.PickupDelay, drop.Count ?? 1);
             if (!restored)
                 (dropped ??= []).Add($"drop '{drop.Item}'");
             _pendingDrops.RemoveAt(i);
@@ -559,6 +559,7 @@ internal sealed class WorldPersistence
                 Instance = drop.Instance == null ? null : InventorySaveCodec.ExportInstance(drop.Instance, new List<string>()),
                 Age = drop.Age,
                 PickupDelay = drop.PickupDelay,
+                Count = drop.Count > 1 ? drop.Count : null,
                 Stuck = drop.Stick == DropStick.Terrain ? [drop.StuckHeading.X, drop.StuckHeading.Y, drop.StuckHeading.Z] : null
             });
         }

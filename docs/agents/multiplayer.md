@@ -397,7 +397,14 @@ connected players from `World.ServerPlayers` (the server's list) and `DropManage
 multi-collector overload (`DropCollector`) flies each drop in a loaded chunk to the nearest player
 whose inventory has room (a drop in an unloaded chunk is neither collected nor simulated; one
 nobody can take lets go and falls), crediting that player's inventory and flagging
-`ServerPlayer.InventoryChanged`, which the next `Pump` answers with that player's snapshot; the
+`ServerPlayer.InventoryChanged`, which the next `Pump` answers with that player's snapshot. The authoritative
+side also runs `DropManager.MergeAndExpire` (`DropPickup.Update`, never on a client): every
+`SimulationConfig.DropMergeIntervalSeconds` it removes loose drops older than `DropDespawnSeconds` (a drop with its
+own instance data or stuck in something never expires) and merges loose drops of one id within `DropMergeRadius` into
+one carrying their summed `ItemDrop.Count` (capped at `DropMaxMergedCount`, keeping the youngest member's age); a
+stack collects as that many items, one `Collected` entry each, and draws as two or three offset copies
+(`ObjectPasses.DrawItemDrops`). The count rides the drop entry's `Health` field (protocol 133) and the save's
+`DropData.Count`; the
 server camera and `World.Inventory` never collect.
 
 **World sounds.** Every sound a `World` component makes goes through `World.Sounds` (`Audio/WorldSounds.cs`):

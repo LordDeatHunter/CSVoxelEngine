@@ -1108,7 +1108,8 @@ public sealed partial class WorldLifecycleTests : IDisposable
         {
             Drops =
             [
-                new EntitySaveData.DropData { Item = rock, Position = [1f, High, 1f] },
+                // A merged stack keeps its size across the restore and the next save
+                new EntitySaveData.DropData { Item = rock, Position = [1f, High, 1f], Count = 4 },
                 new EntitySaveData.DropData { Item = rock, Position = [far.X, far.Y, far.Z] }
             ]
         });
@@ -1143,7 +1144,9 @@ public sealed partial class WorldLifecycleTests : IDisposable
             "the far drop never spawned once its chunk streamed in");
         // Horizontal only: the drop has had one frame of gravity since it spawned
         Assert.Contains(world.Drops, d => MathF.Abs(d.Position.X - far.X) < 0.5f && MathF.Abs(d.Position.Z - far.Z) < 0.5f);
+        Assert.Contains(world.Drops, d => d.Count == 4);
         Assert.True(world.SaveAndDispose());
+        Assert.Contains(ReadEntitiesFile()!.Drops!, d => d.Count == 4);
     }
 
     [Fact]

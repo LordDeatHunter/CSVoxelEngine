@@ -114,16 +114,6 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
     cave cull or the eye's sky light). **Files**: `Rendering/ShadowPass.cs`. **Invariant**: no shadow pop at a cave
     mouth.
 
-- [ ] **`F20` Item drops pile up and simulate every frame** - P1, S.
-  - **Measured** (2026-12-01): the underground fly-through, with no player action, ends with 3,100+ drops: fluids
-    settling as chunks stream in wash out plants (`FluidSpread.Flow` -> `DropManager.SpawnLoot`), and drops never
-    expire. The camera's drop draw is now culled to the frustum and the chunk render radius (see Landed results); left:
-    `DropPickup.Update` still runs every drop's physics each frame (4.4% of the main thread in the sampled run), and the
-    count grows without bound over a session. Whether washed-out plants should drop at all, or drops should expire, is a
-    gameplay call (ask the user). Then let a drop at rest sleep until a block next to it changes, and instance the draw.
-    **Files**: `Simulation/DropManager.cs`, `Entities/ItemDrop.cs`, `Simulation/Fluids/FluidSpread.cs`. **Invariant**: a
-    drop on a mined block still falls; multiplayer drop sync unchanged.
-
 - [ ] **`F21` Palette sweeps with no machines in the world** - P2, S.
   - **Measured** (2026-12-01): `PowerManager.Sweep`, `PipeNetworks.Pipes` (item and fluid) and `MachineStructures.Update`
     each walk `PaletteSweep.CellsHolding` over the whole ring every 0.5-1.5 s: 4.5 ms a sweep (max 11 ms) on a
@@ -409,6 +399,15 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Drops: no loot from natural wash-outs, merging, expiry (F20, 2026-12-01, the user's call)**. A flow washing out a
+  block drops its loot only when a player placed it; `DropManager.MergeAndExpire` merges loose drops of one id within a
+  block into a stack (`ItemDrop.Count`, drawn as two or three offset copies, collected as that many items) and removes
+  loose drops after five minutes. Before it, the underground fly-through ended with 3,100+ drops (fluids settling as
+  chunks streamed in washed out plants) that never expired, each simulated and drawn every frame.
+  - **Measured** (RTX 3070, Release, 2026-12-01, one `perf-explore-underground` run against the two after-runs of the
+    light-pruning batch, same HEAD otherwise): frames 22,024-22,319 -> 23,928, p50 4.56-4.59 -> 4.37 ms, p99 14.1 ->
+    12.5, `entities` 0.89 -> 0.44 ms, `entityPass` 0.83-1.04 -> 0.62 ms.
 
 - **Light flood read-box pruning (2026-12-01)**. Both floods stop spreading from a cell whose level is at or under its
   Manhattan distance to the cells the mesh build reads (`ChunkLighting.SpreadFloor`); the read box is exact, so meshes

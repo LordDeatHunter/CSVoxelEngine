@@ -145,7 +145,7 @@ internal sealed class ServerBroadcasts
         {
             var drop = drops[i];
             // A stuck drop sends what it is stuck in and, in the velocity field, the heading of its tip
-            NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.Drop, IdFor(drop), drop.Position, 0f, 0, (int)drop.Stick,
+            NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.Drop, IdFor(drop), drop.Position, 0f, drop.Count, (int)drop.Stick,
                 drop.BlockId, drop.IsStuck ? drop.StuckHeading : drop.Velocity, Instance: drop.Instance == null ? null
                     : VoxelEngine.UI.InventoryPanel.InventorySaveCodec.ExportInstance(drop.Instance, new List<string>())));
         }
