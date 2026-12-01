@@ -73,7 +73,7 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
         }
 
         // Leave the shared alpha uniform where every other entity pass expects it
-        owner.WorldShader.SetUniform(owner.LocAlpha, 1f);
+        owner.SetDrawAlpha(1f);
     }
 
     private void DrawBloomery(Vector3 anchor, int facing, BloomeryManager.BloomeryState state, Matrix4x4 viewProj,

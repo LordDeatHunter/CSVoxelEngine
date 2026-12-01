@@ -147,6 +147,12 @@ public class RenderManager : IDisposable
     // The emissive source the plain world program was last told (uEmissiveMode), and the mask bound
     // for it, so SetDrawUniforms only writes them when a draw changes them
     private int _drawEmissiveMode = -1;
+    // The per-draw scalars the plain world program was last told, for the same reason: consecutive entity draws mostly
+    // repeat them (one alpha a pass, one light per body), so only a change costs a glUniform call
+    private float _drawAlpha = float.NaN;
+    private float _drawSun = float.NaN;
+    private float _drawBlock = float.NaN;
+    private int _drawTint = -1;
     // A 1x1 white mask: what a self-lit draw (EntityLightSample.Glows) glows through
     private uint _whiteMask;
     private uint _drawEmissiveMask;
@@ -432,7 +438,6 @@ public class RenderManager : IDisposable
     internal int LocBiomeTint => _locBiomeTint;
     internal ItemMeshCache ItemMeshes => itemMeshes;
     internal BlockCubeCache BlockCubes => blockCubes;
-    internal int LocAlpha => _locAlpha;
     internal int LocFlash => _locFlash;
     internal int LocHitFlash => _locHitFlash;
     internal int LocStatusTint => _locStatusTint;
@@ -1132,11 +1137,32 @@ public class RenderManager : IDisposable
     {
         worldShader.SetUniform(_locModel, model);
         worldShader.SetUniform(_locMvp, mvp);
-        worldShader.SetUniform(_locAlpha, alpha);
-        worldShader.SetUniform(_locEntitySun, light.Sun);
-        worldShader.SetUniform(_locEntityBlock, light.Block);
-        worldShader.SetUniform(_locEntityTint, (int)light.Tint);
+        SetDrawAlpha(alpha);
+        if (light.Sun != _drawSun)
+        {
+            worldShader.SetUniform(_locEntitySun, light.Sun);
+            _drawSun = light.Sun;
+        }
+        if (light.Block != _drawBlock)
+        {
+            worldShader.SetUniform(_locEntityBlock, light.Block);
+            _drawBlock = light.Block;
+        }
+        if (light.Tint != _drawTint)
+        {
+            worldShader.SetUniform(_locEntityTint, (int)light.Tint);
+            _drawTint = light.Tint;
+        }
         SetDrawEmissive(light.Glows);
+    }
+
+    /// <summary>The plain world program's <c>uAlpha</c>, written only when it changes. Every writer of it goes through
+    /// here, so the cached value never drifts from the program's.</summary>
+    internal void SetDrawAlpha(float alpha)
+    {
+        if (alpha == _drawAlpha) return;
+        worldShader.SetUniform(_locAlpha, alpha);
+        _drawAlpha = alpha;
     }
 
     /// <summary>

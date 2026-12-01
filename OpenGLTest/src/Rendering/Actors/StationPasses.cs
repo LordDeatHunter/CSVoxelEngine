@@ -623,7 +623,7 @@ internal sealed class StationPasses : IDisposable
         }
 
         // Leave the shared alpha uniform where every other entity pass expects it
-        _owner.WorldShader.SetUniform(_owner.LocAlpha, 1f);
+        _owner.SetDrawAlpha(1f);
     }
 
     /// <summary>

@@ -96,9 +96,10 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
 - [ ] **`F22` Map scanning** - P3, S. `MapTracker.ScanDue` / `MapColumnScanner`: 4.0% of the main thread at the surface
   (2026-12-01). Budget it in us per frame, or move the column scan to a worker. **Files**: `Map/`.
 
-- [ ] **`F23` Uniform churn** - P3, M. `SetDrawUniforms`, `UniformMatrix4`, `Shader.SetUniform`, `UseProgram`: 5-7% of
-  the main thread together (2026-12-01), per-draw uniforms for entities, drops and rig parts. A per-frame UBO plus
-  per-object instance data would drop most of them.
+- [ ] **`F23` Uniform churn: the per-draw matrices** - P3, M. `SetDrawUniforms` now writes alpha and the entity light
+  only when they change (see Landed results); every entity, drop and rig-part draw still uploads its model and MVP
+  matrices. Computing the MVP in the vertex shader from a per-pass view-projection would drop one of the two, and a
+  per-frame UBO plus per-object instance data most of the rest.
 
 ### B. Worldgen, meshing and streaming
 
@@ -371,6 +372,13 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Redundant per-draw uniforms filtered (F23, 2026-12-01)**. `RenderManager.SetDrawUniforms` keeps the alpha, sun,
+  block and tint it last wrote to the plain world program and skips unchanged ones; every `uAlpha` writer goes through
+  `SetDrawAlpha` so the cache cannot drift.
+  - **Measured** (RTX 3070, Release, two interleaved pairs of each `perf-explore-*` scenario, before = 5f33e310):
+    underground frames +2.7% and +5.8%, p99 13.1-13.8 -> 10.7-12.2 ms, `entityPass` per call 146-148 -> 111-131 us;
+    surface within noise (fewer entity draws).
 
 - **No sun shadows or far terrain where the view sees no sky (F17, F19, 2026-12-01)**. The cave-cull walk records
   `SeesSky` (a reached chunk whose flood lit a cell with sun, or a terrain estimate where no flood says); without it the
