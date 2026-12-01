@@ -1,0 +1,6 @@
+{
+  // A goblin's bedroll tears into a little leather
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/leather", "weight": 1 }, { "empty": true, "weight": 1 } ] }
+  ]
+}

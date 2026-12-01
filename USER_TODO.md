@@ -127,7 +127,9 @@ body wears.
   vertically tileable. Replace with hand-drawn art and delete the generator. The
   `oak_support_beam` wears the oak log's tiles and the `outpost_chest` the wooden chest's skin until they have their own.
 - [ ] **Places of interest tiles** — `blocks/bone_block.png` (Giant Bone, the desert ribcage's ribs and skull,
-  5 colors) and `blocks/tattered_canvas.png` (the abandoned campsite's tent cloth, 8 colors), 32x32 opaque, made by
+  5 colors), `blocks/tattered_canvas.png` (the abandoned campsite's tent cloth, 8 colors), `blocks/goblin_bedroll.png`
+  and `blocks/chieftain_bedroll.png` (the goblin hideout's mats, a straw-headed hide and a red-trimmed fur), 32x32 opaque,
+  made by
   `tools/generate-poi-ruin-tiles.py`. Redraw at single-texel detail with 4-8 well-separated shades per hue (the bone
   reads on every face, since ribs run every way), then delete the generator.
 - [ ] **Saint's Knucklebone** — `items/saints_knucklebone.png` (the catacombs' relic, 32x32, 10 colors: a gold-bound

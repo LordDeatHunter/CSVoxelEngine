@@ -1,0 +1,15 @@
+{
+  // Hideout Chest: a goblin hideout's bunk and store chests (dungeons/goblin_hideout.json), the wooden chest's skin. A chest block entity (ChestManager): generation seals it, and it rolls "ruin_hideout" from the hash of its cell and the
+  // world seed when first opened or broken.
+  "name": "Hideout Chest",
+  "model": { "parent": "block/chest", "textures": { "front": "chest_wooden_front", "back": "chest_wooden_back", "left": "chest_wooden_left", "right": "chest_wooden_right", "bottom": "chest_wooden_bottom", "top": "chest_wooden_top" } },
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "facesViewer": true,
+  "hardness": 4,
+  "sfx": "hit_wood",
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.875, 0.9375] },
+  "chest": { "slots": 18, "skin": "chest_wooden", "loot": "ruin_hideout" }
+}

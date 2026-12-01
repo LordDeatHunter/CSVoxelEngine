@@ -1,0 +1,8 @@
+{
+  // A goblin hideout's bunk or store chest (blocks/hideout_chest.json): the surface ruin table plus what goblins hoard.
+  "pools": [
+    { "rolls": 1, "entries": [ { "table": "ruin_surface" } ] },
+    { "chance": 0.8, "rolls": { "min": 1, "max": 2 }, "entries": [ { "item": "item/flint", "count": { "min": 2, "max": 5 } }, { "item": "item/stone_pebble", "count": { "min": 3, "max": 8 } }, { "item": "item/raw_boar_meat", "count": { "min": 1, "max": 2 } }, { "item": "item/bandage", "count": { "min": 1, "max": 2 } } ] },
+    { "chance": 0.25, "rolls": 1, "entries": [ { "item": "item/copper_dagger" }, { "item": "item/slingshot" }, { "item": "item/wooden_shield" } ] }
+  ]
+}

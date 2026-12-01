@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Dungeons;
 using VoxelEngine.Content.Structures;
@@ -11,10 +12,12 @@ namespace VoxelEngine.WorldGen.Structures.Dungeons;
 /// Where the buried dungeons stand (<see cref="DungeonRegistry"/>): for each kind, one hashed cell of
 /// <c>2^CellShift</c> blocks rolls its chance and a center kept the kind's reach inside the cell. The hash then rolls the
 /// floors and grows the room set's layout (<see cref="RoomLayoutBuilder"/>, the heart room first at the bottom floor's
-/// center); the shaft drops over the inside center of the top floor's first room, and the site stands only where its
-/// entrance finds a surface ruin's ground there (<see cref="RuinPlacement.TrySurfaceGround"/>: dry, level, in an allowed
-/// biome, clear of towers and owned volcano boxes), the top ceiling lies a hashed cover under that ground, every column
-/// over the layout keeps <see cref="WorldFeatureConfig.DungeonMinCover"/> rows of ground over it, and the bottom stays
+/// center); the way in leads into the entry room, the top floor's room farthest from the heart, whose inside center must lie
+/// under an allowed biome. A shaft drops over that center, and the site stands only where its entrance finds a surface
+/// ruin's ground there (<see cref="RuinPlacement.TrySurfaceGround"/>: dry, level, clear of towers and owned volcano boxes);
+/// an adit needs dry ground there and a tunnel from the room's wall to open ground within its length (<c>TryTunnel</c>),
+/// so it stands only under a slope. Either way the top ceiling lies a hashed cover under that ground, every column over the
+/// layout keeps <see cref="WorldFeatureConfig.DungeonMinCover"/> rows of ground over it, and the bottom stays
 /// <see cref="WorldFeatureConfig.DungeonBarrierMargin"/> over the barrier. A pure function of (kind, cell, seed), judged once
 /// and cached.
 /// </summary>
@@ -75,32 +78,109 @@ public static class DungeonPlacement
 
         var floors = spec.MinFloors + (int)(SplitMix64.Unit(hash, 3) * (spec.MaxFloors - spec.MinFloors + 1));
         var layout = RoomLayoutBuilder.Build(spec.Set, SplitMix64.Mix(hash + 7),
-            new RoomLayoutOptions(floors, spec.MaxRooms, spec.MaxExtent,
-                WorldFeatureConfig.DungeonLayoutAttempts, spec.Heart));
-        // A layout that found no room over the stairs below stops short; one under the minimum is refused, so the shaft never
-        // drops straight into the heart
+            new RoomLayoutOptions(floors, spec.MaxRooms, spec.MaxExtent, WorldFeatureConfig.DungeonLayoutAttempts, spec.Heart));
+        // A layout that found no room over the stairs below stops short; one under the minimum is refused
         if (layout == null || layout.Floors < spec.MinFloors) return null;
 
-        // The shaft drops into the top floor's first room, through the middle of its inside
-        var top = layout.Floors - 1;
-        PlacedRoom entry = default;
-        foreach (var room in layout.Rooms)
-            if (room.Floor == top) { entry = room; break; }
-        var shaftX = x + entry.X + entry.Size / 2;
-        var shaftZ = z + entry.Z + entry.Size / 2;
-        if (!spec.Allows(TerrainGenerator.BiomeAt(shaftX, shaftZ))
-            || !RuinPlacement.TrySurfaceGround(spec.Entrance, shaftX, shaftZ, out var ground))
-            return null;
+        // The way in leads into the top floor's room farthest from the heart, through the middle of its inside
+        var entry = Farthest(layout, layout.Floors - 1, 0, 0);
+        var entryX = x + entry.X + entry.Size / 2;
+        var entryZ = z + entry.Z + entry.Size / 2;
+        if (!spec.Allows(TerrainGenerator.BiomeAt(entryX, entryZ))) return null;
+
+        int ground;
+        if (spec.Access is ShaftAccess shaftAccess)
+        {
+            if (!RuinPlacement.TrySurfaceGround(shaftAccess.Entrance, entryX, entryZ, out ground)) return null;
+        }
+        else
+        {
+            ground = RuinPlacement.HeightAt(entryX, entryZ);
+            if (TerrainGenerator.IsWaterColumn(entryX, entryZ, ground)) return null;
+        }
 
         var cover = spec.MinCover + (int)(SplitMix64.Unit(hash, 5) * (spec.MaxCover - spec.MinCover + 1));
-        var floorY = ground - Math.Min(cover, spec.MaxCover) - (layout.Height - 1);
+        var floorY = ground - cover - (layout.Height - 1);
         if (floorY < WorldGenerationConfig.BarrierTopY + WorldFeatureConfig.DungeonBarrierMargin) return null;
         if (!Buried(layout, x, z, floorY + layout.Height - 1)) return null;
         if (FeatureExclusion.Intersects(x + layout.MinX, z + layout.MinZ, x + layout.MaxX, z + layout.MaxZ)) return null;
 
-        return new DungeonSite(spec, x, z, floorY, shaftX, shaftZ, ground, (int)(SplitMix64.Mix(hash + 9) & 3),
-            RopeBottom(layout, entry, floorY, shaftX - x, shaftZ - z), layout);
+        ShaftOpening? shaft = null;
+        var tunnels = new List<AditTunnel>();
+        if (spec.Access is ShaftAccess access)
+            shaft = new ShaftOpening(access, entryX, entryZ, ground, (int)(SplitMix64.Mix(hash + 9) & 3),
+                RopeBottom(layout, entry, floorY, entryX - x, entryZ - z));
+        else if (spec.Access is AditAccess adit)
+        {
+            // The entry tunnel must reach open ground; the back exit, from the room farthest from the entry, is a bonus
+            var tunnelFloor = floorY + layout.FloorRow(entry.Floor);
+            if (TryTunnel(layout, entry, x, z, tunnelFloor, adit, hash, null) is not { } way) return null;
+            tunnels.Add(way);
+            var back = Farthest(layout, entry.Floor, entry.X + entry.Size / 2, entry.Z + entry.Size / 2);
+            if (adit.HasBackExit && back != entry
+                && TryTunnel(layout, back, x, z, tunnelFloor, adit, SplitMix64.Mix(hash + 11), way) is { } exit)
+                tunnels.Add(exit);
+        }
+
+        return new DungeonSite(spec, x, z, floorY, layout, shaft, tunnels);
     }
+
+    // The room of the floor whose inside center lies farthest from layout column (fromX, fromZ)
+    private static PlacedRoom Farthest(RoomLayout layout, int floor, int fromX, int fromZ)
+    {
+        PlacedRoom best = default;
+        var bestDistance = -1;
+        foreach (var room in layout.Rooms)
+        {
+            if (room.Floor != floor) continue;
+            var dx = room.X + room.Size / 2 - fromX;
+            var dz = room.Z + room.Size / 2 - fromZ;
+            if (dx * dx + dz * dz <= bestDistance) continue;
+            best = room;
+            bestDistance = dx * dx + dz * dz;
+        }
+        return best;
+    }
+
+    private static readonly (int X, int Z)[] Directions = [(1, 0), (0, 1), (-1, 0), (0, -1)];
+
+    // The shortest tunnel from the middle of one of the room's walls straight out, from its floor (climbing when the access
+    // has a step), to the first column whose ground lies at or under the tunnel's floor there, crossing no other room and
+    // opening onto dry ground; ties go to the hashed first direction. A back exit (it avoids the entry tunnel, a column
+    // clear of its walls) is hidden
+    private static AditTunnel? TryTunnel(RoomLayout layout, PlacedRoom room, int x, int z, int floorY, AditAccess adit,
+        ulong hash, AditTunnel? avoid)
+    {
+        var hidden = avoid != null;
+        var maxLength = adit.MaxLength;
+        AditTunnel? best = null;
+        var start = (int)(SplitMix64.Mix(hash + 13) & 3);
+        var half = room.Size / 2;
+        for (var i = 0; i < 4; i++)
+        {
+            var (dx, dz) = Directions[(start + i) & 3];
+            var wallLx = room.X + half + dx * half;
+            var wallLz = room.Z + half + dz * half;
+            for (var k = 1; k <= maxLength + 1 && (best == null || k <= best.Length); k++)
+            {
+                var lx = wallLx + dx * k;
+                var lz = wallLz + dz * k;
+                if (layout.RoomAt(room.Floor, lx, lz) != null || layout.RoomAt(room.Floor, lx + dz, lz + dx) != null
+                    || layout.RoomAt(room.Floor, lx - dz, lz - dx) != null || Near(avoid, x + lx, z + lz))
+                    break;
+                var candidate = new AditTunnel(x + wallLx, z + wallLz, dx, dz, floorY, k - 1, adit.Climbs, hidden);
+                var h = RuinPlacement.HeightAt(x + lx, z + lz);
+                if (h > candidate.FloorAt(k)) continue;
+                if (k >= 2 && !TerrainGenerator.IsWaterColumn(x + lx, z + lz, h)) best = candidate;
+                break;
+            }
+        }
+        return best;
+    }
+
+    // Whether column (x, z), with its side walls, comes within a column of the tunnel's walls
+    private static bool Near(AditTunnel? tunnel, int x, int z) =>
+        tunnel != null && x >= tunnel.MinX - 2 && x <= tunnel.MaxX + 2 && z >= tunnel.MinZ - 2 && z <= tunnel.MaxZ + 2;
 
     // Every sampled column over a room keeps DungeonMinCover rows of ground over the top ceiling, so no room breaks out
     // of a hillside

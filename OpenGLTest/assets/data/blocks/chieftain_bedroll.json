@@ -1,0 +1,17 @@
+{
+  // Chieftain's Bedroll: a dark fur with a red-dyed trim, where a goblin hideout's chieftains sleep (its stash room).
+  // A worldgen-only mat (models/block/trapdoor_bottom's 3 px hatch, no facing); breaking it gives back a little leather.
+  // Placeholder art (USER_TODO.md).
+  "name": "Chieftain's Bedroll",
+  "model": { "parent": "block/trapdoor_bottom", "textures": { "texture": "chieftain_bedroll" } },
+  "hardness": 1,
+  "sfx": "hit_grass",
+  "flammable": true,
+  "castsAO": false,
+  "occludes": false,
+  "collidesByHitbox": true,
+  "hasItem": false,
+  "needsSupport": true,
+  "loot": "chieftain_bedroll",
+  "hitbox": { "min": [0, 0, 0], "max": [1, 0.1875, 1] }
+}

@@ -354,6 +354,7 @@ OpenGLTest/
         AspectDefinition.cs, AspectStageDefinition.cs # JSON shape of assets/data/aspects/<name>.json and one of its stages
         StatusEffectDefinition.cs # JSON shape of assets/data/effects/<name>.json
         DungeonDefinition.cs   # JSON shape of assets/data/dungeons/<name>.json, one buried dungeon kind
+        AditDefinition.cs      # JSON shape of a dungeon's "adit" object: tunnel length, lining, beam, step, door, back exit
         IFileNamedDefinition.cs # a definition whose id is its file name (a quest, a quest book label)
         QuestDefinition.cs     # JSON shape of assets/data/quests/<id>.json, one quest (its id is the file name)
         QuestLabelDefinition.cs # JSON shape of assets/data/quests/labels/<name>.json, one free text in the quest book
@@ -362,8 +363,11 @@ OpenGLTest/
         TagDefinition.cs       # JSON shape of assets/data/tags/<name>.json
         TreeSpeciesDefinition.cs # JSON DTO of assets/data/trees/<species>.json
       Dungeons/                # buried dungeon kinds (see "Buried dungeons")
-        DungeonSpec.cs         # one compiled kind: room set, heart, entrance and its anchor row, cell, chance, salt,
-                               #   biomes, floors, room caps, extent, cover, shaft blocks; Reach, Allows
+        DungeonSpec.cs         # one compiled kind: room set, heart, cell, chance, salt, biomes, floors, room caps, extent,
+                               #   cover and its access; Reach, Allows
+        DungeonAccess.cs       # how a dungeon is reached (its Reach past the layout): ShaftAccess or AditAccess
+        ShaftAccess.cs         # the rope shaft: entrance template, its anchor row, lining and rope blocks
+        AditAccess.cs          # the tunnel: max length, lining, beam, step (Climbs), door and its upper half, back exit plug
         DungeonLoader.cs       # data/dungeons/*.json -> specs, after the structures; Compile is pure, errors name the file
         DungeonRegistry.cs     # every kind in file-name order (its Index), published once by ContentRegistry.Load
       Loot/                    # compiled loot tables, loot context, wood loot bands

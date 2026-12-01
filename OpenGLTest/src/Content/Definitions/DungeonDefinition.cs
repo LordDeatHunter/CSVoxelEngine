@@ -2,7 +2,8 @@ namespace VoxelEngine.Content.Definitions;
 
 /// <summary>
 /// The JSON shape of <c>data/dungeons/&lt;name&gt;.json</c>: a buried room-set dungeon reached down a rope shaft from a
-/// surface entrance (<c>Content.Dungeons.DungeonLoader</c> compiles it to a <c>DungeonSpec</c>).
+/// surface entrance, or through a tunnel out to a slope (<see cref="Adit"/>); <c>Content.Dungeons.DungeonLoader</c>
+/// compiles it to a <c>DungeonSpec</c>.
 /// </summary>
 public sealed class DungeonDefinition
 {
@@ -12,7 +13,7 @@ public sealed class DungeonDefinition
     /// <summary>Optional: a room of the set always laid first, at the bottom floor's center (the relic chamber).</summary>
     public string? Heart { get; set; }
 
-    /// <summary>The <c>"kind": "entrance"</c> template stood on the ground over the shaft.</summary>
+    /// <summary>Shaft access: the <c>"kind": "entrance"</c> template stood on the ground over the shaft.</summary>
     public string? Entrance { get; set; }
 
     /// <summary>Log2 of the hashed cell edge in blocks; each cell rolls <see cref="Chance"/> for one dungeon.</summary>
@@ -36,9 +37,12 @@ public sealed class DungeonDefinition
     /// <summary>The fewest and most rows of ground over the top floor's ceiling at the shaft, <c>[min, max]</c>.</summary>
     public int[]? Cover { get; set; }
 
-    /// <summary>The block lining the shaft.</summary>
+    /// <summary>Shaft access: the block lining the shaft.</summary>
     public string? ShaftWall { get; set; }
 
-    /// <summary>The climbable block hanging down the shaft.</summary>
+    /// <summary>Shaft access: the climbable block hanging down the shaft.</summary>
     public string? ShaftRope { get; set; }
+
+    /// <summary>Adit access instead of a shaft: a tunnel out to a slope (then entrance and the shaft blocks are unused).</summary>
+    public AditDefinition? Adit { get; set; }
 }

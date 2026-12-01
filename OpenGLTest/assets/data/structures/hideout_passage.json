@@ -1,0 +1,45 @@
+{
+  // A short timbered crossing between a goblin hideout's rooms.
+  "kind": "room",
+  "set": "hideout",
+  "weight": 1.0,
+  "palette": {"d": "dirt", "k": "cobblestone", "p": "oak_planks", "g": "gravel", "P": {"block": "oak_support_beam", "facing": "up"}, "b": "goblin_bedroll", "B": "chieftain_bedroll", "C": {"block": "hideout_chest", "facing": "south"}, "S": {"block": "hideout_stash_chest", "facing": "south"}, "L": "lantern", "f": "oak_fence", "t": "oak_planks_slab", "x": "bone_pile", "r": "branch_pile", "s": "oak_planks_slab"},
+  "doors": [{"side": "north", "offset": 2}, {"side": "south", "offset": 2}, {"side": "west", "offset": 2}, {"side": "east", "offset": 2}],
+  "layers": [
+    [
+      "ddddd",
+      "dpppd",
+      "dppgd",
+      "dpgpd",
+      "ddddd"
+    ],
+    [
+      "kdddd",
+      "dP.Pd",
+      "d...d",
+      "dP.Pd",
+      "ddddk"
+    ],
+    [
+      "kdddd",
+      "dP.Pd",
+      "d...d",
+      "dP.Pd",
+      "ddddk"
+    ],
+    [
+      "kdddd",
+      "dP.Pd",
+      "d...d",
+      "dP.Pd",
+      "ddddk"
+    ],
+    [
+      "ddddd",
+      "dpppd",
+      "dpdpd",
+      "dpppd",
+      "ddddd"
+    ]
+  ]
+}

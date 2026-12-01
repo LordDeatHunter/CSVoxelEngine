@@ -1,4 +1,5 @@
-"""Placeholder tiles for the surface places of interest: blocks/bone_block.png and tattered_canvas.png (32x32, opaque).
+"""Placeholder tiles for the places of interest: blocks/bone_block.png, tattered_canvas.png, goblin_bedroll.png and
+chieftain_bedroll.png (32x32, opaque).
 
 Single-texel detail, a few well-separated shades per hue (the oak planks / tower altar top style). Deterministic.
 Run from the repo root: python tools/generate-poi-ruin-tiles.py. Replace with hand-drawn art, then delete this
@@ -101,3 +102,40 @@ def canvas():
 
 bone()
 canvas()
+
+# Bedrolls: a straw-stuffed hide mat with a rolled head end; the chieftain's a dark fur with a red-dyed trim
+HIDE = [(70, 46, 28), (106, 72, 44), (140, 100, 62), (172, 130, 84)]
+STRAW = [(150, 118, 52), (196, 160, 74), (228, 196, 110)]
+FUR = [(36, 30, 32), (62, 52, 52), (92, 80, 76), (124, 110, 102)]
+TRIM = [(110, 30, 26), (168, 50, 38)]
+
+
+def bedroll(name, body, edge, seed):
+    rng = random.Random(seed)
+    img = Image.new("RGB", (SIZE, SIZE))
+    for y in range(SIZE):
+        for x in range(SIZE):
+            # Hair or hide grain: short vertical strokes stepped between the middle shades
+            shade = 2 if (x * 3 + (y // 3) * 5) % 7 < 3 else 1
+            img.putpixel((x, y), body[shade])
+    for _ in range(60):
+        x, y = rng.randrange(SIZE), rng.randrange(SIZE)
+        for dy in range(rng.randint(2, 4)):
+            img.putpixel((x, (y + dy) % SIZE), body[3] if rng.random() < 0.5 else body[0])
+    # The rolled head end: the top quarter, a ridge of edge color shaded round
+    for y in range(0, 8):
+        for x in range(SIZE):
+            ramp = [0, 1, 1, 2, 2, 1, 1, 0][y] if len(edge) >= 3 else [0, 1, 1, 1, 1, 1, 0, 0][y]
+            img.putpixel((x, y), edge[min(ramp, len(edge) - 1)])
+    for x in range(0, SIZE, 5):
+        img.putpixel((x, 3), edge[0])
+        img.putpixel((x, 4), edge[0])
+    # A dark border so the mat reads as a separate piece on the floor
+    for i in range(SIZE):
+        for x, y in ((i, SIZE - 1), (0, i), (SIZE - 1, i)):
+            img.putpixel((x, y), body[0])
+    save(img, name)
+
+
+bedroll("goblin_bedroll.png", HIDE, STRAW, 0xBED1)
+bedroll("chieftain_bedroll.png", FUR, TRIM, 0xBED2)

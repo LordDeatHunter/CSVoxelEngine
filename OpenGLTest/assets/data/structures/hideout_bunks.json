@@ -1,0 +1,65 @@
+{
+  // A bunk room of a goblin hideout: five bedrolls in two rows, a chest between them, a lantern on the wall.
+  "kind": "room",
+  "set": "hideout",
+  "weight": 2.0,
+  "palette": {"d": "dirt", "k": "cobblestone", "p": "oak_planks", "g": "gravel", "P": {"block": "oak_support_beam", "facing": "up"}, "b": "goblin_bedroll", "B": "chieftain_bedroll", "C": {"block": "hideout_chest", "facing": "south"}, "S": {"block": "hideout_stash_chest", "facing": "south"}, "L": "lantern", "f": "oak_fence", "t": "oak_planks_slab", "x": "bone_pile", "r": "branch_pile", "s": "oak_planks_slab"},
+  "doors": [{"side": "west", "offset": 4}, {"side": "east", "offset": 4}],
+  "layers": [
+    [
+      "ddddddddd",
+      "dpppgpppd",
+      "dppgppppd",
+      "dpgppppgd",
+      "dgppppgpd",
+      "dppppgppd",
+      "dpppgpppd",
+      "dppgppppd",
+      "ddddddddd"
+    ],
+    [
+      "kddddkddd",
+      "dP.....Pd",
+      "d.b.b.b.d",
+      "d.......k",
+      "d.......d",
+      "k.......d",
+      "d.b.C.b.d",
+      "dP.....Pd",
+      "dddkddddk"
+    ],
+    [
+      "kddddkddd",
+      "dP.....Pd",
+      "d.......d",
+      "d.......k",
+      "d.......d",
+      "k.......d",
+      "d.......d",
+      "dP.....Pd",
+      "dddkddddk"
+    ],
+    [
+      "kddddkddd",
+      "dP.....Pd",
+      "d.......d",
+      "d.......k",
+      "dL......d",
+      "k.......d",
+      "d.......d",
+      "dP.....Pd",
+      "dddkddddk"
+    ],
+    [
+      "ddddddddd",
+      "dpppdpppd",
+      "dpdpppppd",
+      "dpppppdpd",
+      "dpppdpppd",
+      "dpdpppppd",
+      "dpppppdpd",
+      "dpppdpppd",
+      "ddddddddd"
+    ]
+  ]
+}

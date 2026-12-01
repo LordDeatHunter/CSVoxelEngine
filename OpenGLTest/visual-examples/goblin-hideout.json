@@ -1,0 +1,21 @@
+{
+  // Goblin hideout: run with VOXEL_SCRIPT=visual-examples/goblin-hideout.json VOXEL_TIME=147 from OpenGLTest/ (default
+  // seed, Dynamic). Films the hideout at (-205, -134): the door in its slope from outside and from the side, the timbered
+  // tunnel climbing from the rooms to it, and the stash room. Shots land in visual/goblin-hideout/.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-214.5, 16.5, -147.5], "yaw": 90, "pitch": -8 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "screenshot", "name": "door-in-slope", "hideHud": true },
+    { "op": "teleport", "pos": [-219.5, 17.5, -146.5], "yaw": 45, "pitch": -12 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "door-side", "hideHud": true },
+    { "op": "give", "block": "torch", "count": 1 },
+    { "op": "teleport", "pos": [-214.5, 14.1, -139.5], "yaw": 90, "pitch": -14 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "tunnel", "hideHud": true },
+    { "op": "teleport", "pos": [-205.5, 9.6, -131.5], "yaw": -90, "pitch": -15 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "stash", "hideHud": true }
+  ]
+}

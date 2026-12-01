@@ -35,14 +35,6 @@ internal static class DungeonLoader
         if (d.Heart != null && (heart = rooms.FirstOrDefault(t => t.Name == d.Heart)) == null)
             throw new InvalidOperationException(Fail($"names heart '{d.Heart}', which is no room of set '{set}'."));
 
-        var entrance = StructureRegistry.Of(StructureKind.Entrance).FirstOrDefault(t => t.Name == d.Entrance)
-                       ?? throw new InvalidOperationException(Fail($"names entrance '{d.Entrance}', which is no entrance template."));
-        if (entrance.Size % 2 == 0)
-            throw new InvalidOperationException(Fail($"has entrance '{entrance.Name}' {entrance.Size} wide; it needs a center column, an odd width."));
-        var anchor = EntranceAnchor(entrance)
-                     ?? throw new InvalidOperationException(Fail(
-                         $"has entrance '{entrance.Name}' with no solid cell over its center column's open rows for the rope to hang from."));
-
         var shift = d.CellShift ?? 0;
         if (shift is < 6 or > 12) throw new InvalidOperationException(Fail("needs a cellShift of 6..12."));
         var chance = d.Chance ?? 0f;
@@ -64,13 +56,36 @@ internal static class DungeonLoader
         if (d.Cover is not [var minCover, var maxCover] || minCover < 1 || maxCover < minCover)
             throw new InvalidOperationException(Fail("needs cover [min, max] with 1 <= min <= max."));
         var extent = d.MaxExtent ?? 0;
-        var spec = new DungeonSpec(name, index, set, heart, entrance, anchor, shift, chance, StableHash(name), biomes,
-            minFloors, maxFloors, maxRooms, extent, minCover, maxCover, Block(d.ShaftWall, "shaftWall", Fail),
-            Block(d.ShaftRope, "shaftRope", Fail));
+        var spec = new DungeonSpec(name, index, set, heart, shift, chance, StableHash(name), biomes, minFloors, maxFloors,
+            maxRooms, extent, minCover, maxCover, d.Adit is { } adit ? Adit(adit, Fail) : Shaft(d, Fail));
         if (extent < rooms.Max(t => t.Size) || 2 * spec.Reach >= 1 << shift)
             throw new InvalidOperationException(Fail(
-                $"has maxExtent {extent}: it must hold its largest room and, with the entrance, fit twice inside a {1 << shift}-block cell."));
+                $"has maxExtent {extent}: it must hold its largest room and, with its access, fit twice inside a {1 << shift}-block cell."));
         return spec;
+    }
+
+    private static ShaftAccess Shaft(DungeonDefinition d, Func<string, string> fail)
+    {
+        var entrance = StructureRegistry.Of(StructureKind.Entrance).FirstOrDefault(t => t.Name == d.Entrance)
+                       ?? throw new InvalidOperationException(fail($"names entrance '{d.Entrance}', which is no entrance template."));
+        if (entrance.Size % 2 == 0)
+            throw new InvalidOperationException(fail($"has entrance '{entrance.Name}' {entrance.Size} wide; it needs a center column, an odd width."));
+        var anchor = EntranceAnchor(entrance)
+                     ?? throw new InvalidOperationException(fail(
+                         $"has entrance '{entrance.Name}' with no solid cell over its center column's open rows for the rope to hang from."));
+        return new ShaftAccess(entrance, anchor, Block(d.ShaftWall, "shaftWall", fail), Block(d.ShaftRope, "shaftRope", fail));
+    }
+
+    private static AditAccess Adit(AditDefinition a, Func<string, string> fail)
+    {
+        var length = a.MaxLength ?? 0;
+        if (length is < 2 or > 64) throw new InvalidOperationException(fail("needs an adit maxLength of 2..64."));
+        var door = Block(a.Door, "adit door", fail);
+        var upper = BlockType.ById[door]!.UpperHalfId;
+        if (upper == BlockType.Air) throw new InvalidOperationException(fail($"names adit door '{a.Door}', which is no two-cell block."));
+        return new AditAccess(length, Block(a.Lining, "adit lining", fail), Block(a.Beam, "adit beam", fail),
+            a.Step == null ? BlockType.Air : Block(a.Step, "adit step", fail), door, upper,
+            a.BackExit == null ? BlockType.Air : Block(a.BackExit, "adit backExit", fail));
     }
 
     // The layer of the entrance's first solid cell over its center column above the ground layer, every layer between

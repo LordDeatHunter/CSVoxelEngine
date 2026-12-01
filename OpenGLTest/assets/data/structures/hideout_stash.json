@@ -1,0 +1,66 @@
+{
+  // The stash of a goblin hideout (dungeons/goblin_hideout.json lays it first): the stash chest at the back wall and
+  // the chieftains' furs round the room. One door, to the south.
+  "kind": "room",
+  "set": "hideout",
+  "weight": 0.05,
+  "palette": {"d": "dirt", "k": "cobblestone", "p": "oak_planks", "g": "gravel", "P": {"block": "oak_support_beam", "facing": "up"}, "b": "goblin_bedroll", "B": "chieftain_bedroll", "C": {"block": "hideout_chest", "facing": "south"}, "S": {"block": "hideout_stash_chest", "facing": "south"}, "L": "lantern", "f": "oak_fence", "t": "oak_planks_slab", "x": "bone_pile", "r": "branch_pile", "s": "oak_planks_slab"},
+  "doors": [{"side": "south", "offset": 4}],
+  "layers": [
+    [
+      "ddddddddd",
+      "dpppgpppd",
+      "dppgppppd",
+      "dpgppppgd",
+      "dgppppgpd",
+      "dppppgppd",
+      "dpppgpppd",
+      "dppgppppd",
+      "ddddddddd"
+    ],
+    [
+      "kddddkddd",
+      "dP.....Pd",
+      "d...S.C.d",
+      "d.......k",
+      "d.B...B.d",
+      "k.......d",
+      "d...B...d",
+      "dP.....Pd",
+      "dddkddddk"
+    ],
+    [
+      "kddddkddd",
+      "dPL....Pd",
+      "d.......d",
+      "d.......k",
+      "d.......d",
+      "k.......d",
+      "d.......d",
+      "dP.....Pd",
+      "dddkddddk"
+    ],
+    [
+      "kddddkddd",
+      "dP.....Pd",
+      "d.......d",
+      "d.......k",
+      "d.......d",
+      "k.......d",
+      "d.......d",
+      "dP.....Pd",
+      "dddkddddk"
+    ],
+    [
+      "ddddddddd",
+      "dpppdpppd",
+      "dpdpppppd",
+      "dpppppdpd",
+      "dpppdpppd",
+      "dpdpppppd",
+      "dpppppdpd",
+      "dpppdpppd",
+      "ddddddddd"
+    ]
+  ]
+}

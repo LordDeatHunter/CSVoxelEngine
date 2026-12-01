@@ -236,8 +236,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   point query equals stamp, generated chunks, every floor's piles), the /locate search
                                #   (StructureLocatorTests: exactly the nearest, the ring cap, the landing), the loot chest seal
                                #   (LootChestSealTests: a generated tower's chests are sealed), the buried dungeons
-                               #   (Dungeons/DungeonTests: bad files refused, heart first, floors, cover, the unbroken rope,
-                               #   stamp equals point query) (mirrors src/WorldGen/Structures)
+                               #   (Dungeons/DungeonTests: bad files refused, heart first, floors, cover, the way in never into
+                               #   the heart, the unbroken rope, the open walkable tunnel to its mouth, stamp equals point
+                               #   query) (mirrors src/WorldGen/Structures)
     Trees/                     # the tree growth engine, flat over src's Trees/Shape, Logics and Features
     Volcanoes/                 # pure Charred classifier, cone/caldera/deep-shaft/chamber geometry and content/profile controls;
                                #   opt-in frozen S5a fill retains off-axis bed and asserts the S5b pierce;
@@ -317,8 +318,8 @@ tools/                                # asset generators: models, animation clip
                                       #   webshot bow (bow.png recolored)
   generate-cobweb-texture.py          # deterministic placeholder cobweb tile: an orb web of 1 px threads, 3 colors
   generate-rope-texture.py            # deterministic placeholder rope tile: a 4 px twisted strand, 4 colors
-  generate-poi-ruin-tiles.py          # deterministic placeholder bone_block (5 colors) and tattered_canvas (8 colors) tiles
-                                      #   of the surface places of interest; USER_TODO.md
+  generate-poi-ruin-tiles.py          # deterministic placeholder bone_block (5 colors), tattered_canvas (8), goblin_bedroll
+                                      #   (7) and chieftain_bedroll (6) tiles of the places of interest; USER_TODO.md
   generate-catacomb-relic-sprite.py   # deterministic placeholder sprite of the saint's knucklebone, the catacombs' relic
                                       #   (10 colors); USER_TODO.md
   generate-crawler-item-sprites.py    # deterministic placeholder sprites of the crawlers' drops (spider silk, scorpion

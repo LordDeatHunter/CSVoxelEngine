@@ -1,0 +1,15 @@
+{
+  // A goblin hideout: a few dug rooms (room set hideout) under a hill, reached through a timbered tunnel climbing from a door in
+  // the slope, with a hidden back exit behind a bush. Its stash room, always laid first, is the farthest from the door.
+  // Placed by DungeonPlacement (WorldGen/Structures/Dungeons) as an adit.
+  "set": "hideout",
+  "heart": "hideout_stash",
+  "cellShift": 8,
+  "chance": 0.6,
+  "biomes": ["forest", "taiga", "steppe", "savanna", "jungle", "frozen"],
+  "floors": [1, 1],
+  "maxRooms": [5],
+  "maxExtent": 16,
+  "cover": [3, 6],
+  "adit": { "maxLength": 20, "lining": "oak_planks", "beam": "oak_support_beam", "step": "oak_planks_slab", "door": "oak_door", "backExit": "bush" }
+}

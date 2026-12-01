@@ -1,0 +1,9 @@
+{
+  // A goblin hideout's stash (blocks/hideout_stash_chest.json), the prize of clearing it: two hideout hauls, the
+  // goblins' copper and coin, and a fair chance of a chieftain's weapon or gear.
+  "pools": [
+    { "rolls": 2, "entries": [ { "table": "ruin_hideout" } ] },
+    { "rolls": 1, "entries": [ { "item": "item/copper_ingot", "count": { "min": 2, "max": 5 } }, { "item": "item/gold_ingot", "count": { "min": 1, "max": 2 } } ] },
+    { "chance": 0.5, "rolls": 1, "entries": [ { "item": "item/obsidian_dagger" }, { "item": "item/copper_ring", "rarity": { "min": "uncommon", "max": "rare" } }, { "item": "item/leather_tunic", "rarity": { "min": "uncommon", "max": "rare" } }, { "item": "item/bow" } ] }
+  ]
+}

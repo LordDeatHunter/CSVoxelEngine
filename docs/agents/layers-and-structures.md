@@ -282,23 +282,34 @@ saved.
 
 ### Buried dungeons
 
-A **buried dungeon** is a room-set layout sunk under the ground and reached down a rope shaft from a building on the surface,
-one kind per `assets/data/dungeons/<name>.json` (`DungeonLoader` into `DungeonRegistry`, `Content/Dungeons/`, after the
+A **buried dungeon** is a room-set layout sunk under the ground and reached down a rope shaft from a building on the surface
+or through a tunnel from a door in a slope, one kind per `assets/data/dungeons/<name>.json` (`DungeonLoader` into `DungeonRegistry`, `Content/Dungeons/`, after the
 structures; errors name the file): `set` (a room set, see "Room sets"), optional `heart` (a room of the set laid first at the
-bottom floor's center: the relic chamber), `entrance` (a template of kind `entrance`, odd and level like a surface ruin, whose
-center column holds a solid cell over open rows above its ground layer: the rope's anchor), `cellShift` and `chance`, optional
-`biomes`, `floors` `[min, max]`, `maxRooms` per floor (bottom first), `maxExtent`, `cover` `[min, max]` (rows of ground over the
-top ceiling at the shaft) and the `shaftWall` and `shaftRope` blocks. `DungeonPlacement` (`WorldGen/Structures/Dungeons/`,
+bottom floor's center: the relic chamber), `cellShift` and `chance`, optional `biomes`, `floors` `[min, max]`, `maxRooms` per
+floor (bottom first), `maxExtent`, `cover` `[min, max]` (rows of ground over the top ceiling at the way in) and its access
+(`Content/Dungeons/DungeonAccess`): a **shaft** (`ShaftAccess`: `entrance`, a template of kind `entrance`, odd and level like a
+surface ruin, whose center column holds a solid cell over open rows above its ground layer, the rope's anchor, and the
+`shaftWall` and `shaftRope` blocks) or, given an `adit` object, an **adit** (`AditAccess`: `maxLength`, `lining`, `beam`, an
+optional half-block `step` that makes the tunnel climb a row every two cells, a two-cell `door`, and an optional `backExit`
+block that hides the mouth of a second tunnel). `DungeonPlacement` (`WorldGen/Structures/Dungeons/`,
 tuning `WorldFeatureConfig.Dungeon*`, stage `Dungeons` after the underground ruins and their waystones, before the snow)
 hashes one cell per kind (salt: a stable hash of the file name), rolls the floors and grows the layout
-(`RoomLayoutBuilder`, the heart first, refusing a layout under its minimum floors so the shaft never lands in the heart); the
-shaft drops over the inside center of the top floor's first room, and the site stands only where the entrance finds a surface
-ruin's ground there (`RuinPlacement.TrySurfaceGround`, in an allowed biome), every sampled column over the rooms keeps
+(`RoomLayoutBuilder`, the heart first, refusing a layout under its minimum floors); the way in leads into the **entry room**,
+the top floor's room farthest from the heart (so it never opens into the heart while another room stands on that floor),
+whose inside center must lie under an allowed biome. A shaft drops over that center, and the site stands only where the
+entrance finds a surface ruin's ground there (`RuinPlacement.TrySurfaceGround`). An adit needs dry ground there and a tunnel
+(`AditTunnel`): from the middle of one of the room's walls straight out at its floor, climbing with a step, to the first
+column whose ground lies at or under the tunnel's floor there, within `maxLength`, crossing no room and opening onto dry
+ground, the shortest of the four directions; the back exit leaves the room farthest from the entry the same way, kept two
+columns clear of the entry tunnel, and is dropped when none fits. So an adit dungeon stands only under a slope. Every sampled
+column over the rooms keeps
 `DungeonMinCover` rows of ground over the top ceiling (no room breaks out of a hillside), the bottom stays
 `DungeonBarrierMargin` over the barrier and no owned volcano box meets it. `DungeonGenerator.CellAt` is the one cell rule the
-stamp and any point query share: the rope down the shaft's center from the anchor to the lowest open cell of the room under it,
-else the entrance's own cell, else the lining ringing the shaft from the top ceiling to the ground, else the layout's cell.
-Every room should keep its center column clear, since the shaft may drop into any of them. Cached per (kind, cell); worldgen
+stamp and any point query share: a tunnel's cells first (a three-high passage lined on every side, posts and a cross beam every
+four cells, a half step on each odd cell of a climbing one, the room wall cut two high, the mouth a door under a lintel or,
+hidden, plugged), then the rope down the shaft's center from the anchor to the lowest open cell of the room under it, the
+entrance's own cell and the lining ringing the shaft from the top ceiling to the ground, else the layout's cell. A shaft-reached
+set's rooms should keep their center column clear, since the shaft may drop into any of them. Cached per (kind, cell); worldgen
 only, so the far LOD draws none (`DungeonTests`, a `StampGateTests` row).
 
 The **sunken catacombs** (`dungeons/catacombs.json`, cell 512, chance 0.5, two to four floors) are the first: the `catacombs`
@@ -309,5 +320,14 @@ on its dais, the `reliquary_chest` (the iron chest's skin, `loot/catacomb_reliqu
 epic-to-legendary accessory (more health, more damage to the undead) found nowhere else, over two crypt hauls. About one in
 eight 512-block cells holds them on the default seed, the nearest 300 blocks out; `visual-examples/catacombs.json`
 (`VOXEL_TIME=147`) films the four-floor one at (-654, 13, 398): the entrance, the top room under the rope and the reliquary.
+
+The **goblin hideout** (`dungeons/goblin_hideout.json`, cell 256, chance 0.6, one floor, under forest, taiga, steppe,
+savanna, jungle or frozen hills) is an adit: the `hideout` set (`hideout_bunks`, `_den`, `_store`, `_passage` and the heart
+`hideout_stash`, five rows each: dirt walls flecked with cobblestone, plank floors, corner posts) reached through a climbing
+plank tunnel from an oak door in the slope (`oak_planks_slab` steps), with a back exit hidden behind a `bush`. Bunks hold
+`goblin_bedroll`s, the stash `chieftain_bedroll`s round the `hideout_stash_chest` (`loot/hideout_stash`: two hideout hauls,
+copper and gold, half the time a chieftain's piece); the other chests are `hideout_chest`s (`loot/ruin_hideout`, nesting
+`ruin_surface`). About a third of its rolled cells hold one on the default seed, the nearest some 250 blocks out;
+`visual-examples/goblin-hideout.json` (`VOXEL_TIME=147`) films the one at (-205, -134): the door, the tunnel and the stash.
 
 Issue #10 translates the entire barrier band and hell entry down exactly 200 blocks. The existing magma-deep entry stays at -264, extending the overworld deep band by 200 blocks; cave/ore bands, ruins, LOD underground bounds, mob spawns, fog, difficulty and waystone realms all read these shared bounds. Hell noise remains world-aligned; newly generated terrain changes, while modified saved chunks keep their snapshots.

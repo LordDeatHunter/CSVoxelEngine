@@ -688,10 +688,13 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         StructureStamper.cs    # writes a template part inside one chunk, clipped at its border and to a y window; WriteCell,
                                #   the one id + state cell write every packed-cell stamp shares
         Dungeons/              # the buried dungeons (see "Buried dungeons"), namespace VoxelEngine.WorldGen.Structures.Dungeons
-          DungeonPlacement.cs  # per kind: hashed cells, the layout (heart first), the shaft over the top floor's first room,
-                               #   the entrance's ground, cover, burial and barrier checks; cached; the band and the stamp
-          DungeonGenerator.cs  # the one cell rule (rope, entrance, shaft lining, rooms) and the per-chunk stamp
-          DungeonSite.cs       # one accepted dungeon: layout origin, shaft, ground, entrance turn, rope bottom; bounds
+          DungeonPlacement.cs  # per kind: hashed cells, the layout (heart first), the entry room (farthest from the heart),
+                               #   the shaft's ground or the adit's tunnels (TryTunnel), cover, burial and barrier checks;
+                               #   cached; the band and the stamp
+          DungeonGenerator.cs  # the one cell rule (tunnels, rope, entrance, shaft lining, rooms) and the per-chunk stamp
+          DungeonSite.cs       # one accepted dungeon: layout origin, floor row, its shaft opening or tunnels; bounds
+          ShaftOpening.cs      # a shaft's column, ground, entrance turn and rope bottom; the entrance and anchor rows
+          AditTunnel.cs        # one tunnel: wall cell, heading, floor (FloorAt when it climbs), length, hidden; Local
         LootChestSeal.cs       # seals every loot chest a chunk generated (ChestProfile.SealedBit), and on a save's restore the
                                #   ones no player placed, so only a generated chest rolls its loot
         Rooms/                 # the generic room layout (see "Room sets"), namespace VoxelEngine.WorldGen.Structures.Rooms
