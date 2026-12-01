@@ -19,13 +19,15 @@ namespace VoxelEngine.UI.Hud;
 /// </summary>
 public static class StationBars
 {
-    /// <summary>The bars of the branch pile at a cell: while it burns, the fuel left across its branches and one bar per
+    /// <summary>The bars of the branch pile at a cell: the sticks it holds while unlit; while it burns, the fuel left across its branches and one bar per
     /// cooking slot.</summary>
     public static List<StationBar>? Campfire(CampfireManager campfires, int x, int y, int z, byte state, int stackMax)
     {
-        if (campfires.BurnLeftAt(x, y, z) is not { } left) return null;
         var max = stackMax >= 2 ? stackMax : 4;
         var branches = BranchPileGenerator.CountWithState(state, max);
+        // An unlit pile shows how many sticks it holds toward a full fire
+        if (campfires.BurnLeftAt(x, y, z) is not { } left)
+            return [new StationBar($"Sticks {branches}/{max}", branches / (float)max, StationBarKind.Fuel)];
         var seconds = (branches - 1) * CampfireManager.BurnSeconds + left;
         var bars = new List<StationBar>
         {

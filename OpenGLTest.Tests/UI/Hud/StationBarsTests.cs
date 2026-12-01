@@ -11,9 +11,13 @@ public sealed class StationBarsTests
     public StationBarsTests() => TestContent.EnsureLoaded();
 
     [Fact]
-    public void AnUnlitPileShowsNoBars()
+    public void AnUnlitPileShowsOneStickBarThatGrowsWithTheSticks()
     {
-        Assert.Null(StationBars.Campfire(new CampfireManager(), 0, 0, 0, 4, 4));
+        var fires = new CampfireManager();
+        var one = Assert.Single(StationBars.Campfire(fires, 0, 0, 0, 1, 4)!);
+        var four = Assert.Single(StationBars.Campfire(fires, 0, 0, 0, 4, 4)!);
+        Assert.True(one.Fraction < four.Fraction);
+        Assert.InRange(four.Fraction, 0f, 1f);
     }
 
     [Fact]

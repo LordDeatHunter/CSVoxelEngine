@@ -4,9 +4,9 @@ HUD and feedback, swimming and water depth states, drowning, lava, regeneration,
 
 **HUD and feedback.** The crosshair is drawn as five pieces cropped out of its 16x16 texture (a
 center dot and four pills): the arms slide outward with the eased `Camera.ThrowCharge` while a throw
-is charged, a ring of dots around it fills with `LeftClickAction.Crosshair.BreakProgress` (0 in creative or
+is charged, a smooth ring (96 line segments, like the loading spinner; the only progress ring, `HudRenderer.DrawProgressRing`) around it fills with `LeftClickAction.Crosshair.Progress` (a mined block's break, or the axe's split of the log on an aimed stump; 0 in creative or
 with no target), and the hit marker flashes an X at the connecting-hit sites the hit-stop uses (a
-landed punch, slice or sword swing), fading over `HitMarker.Seconds` (`HitMarkerTests`). At the top of the
+landed punch, slice or sword swing) and on every swing of a tool that cannot mine the aimed block, fading over `HitMarker.Seconds` (`HitMarkerTests`). At the top of the
 screen the **look-at label** shows the targeted block: its name and a small spinning 3D render of
 it, pushed below the compass or clock strip while one is equipped (`TopStripRenderer.DrawLookLabel` and
 its `LookLabelTop` over `BlockCubeCache`), the name in red while the held item cannot mine

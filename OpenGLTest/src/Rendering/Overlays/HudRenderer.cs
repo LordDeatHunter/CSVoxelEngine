@@ -183,11 +183,11 @@ internal sealed class HudRenderer : IDisposable
     /// <summary>
     /// The crosshair, cropped out of the 16x16 texture into its five pieces: the center dot stays
     /// put while the four arms slide outward with a throw's charge (snapping back on release), a
-    /// ring of segments around them fills with <paramref name="breakProgress"/> while a block is
-    /// mined (nothing at zero, so creative never shows it) and an X flashes at
+    /// smooth ring around them fills with <paramref name="progress"/> while a block is
+    /// mined or a log split (nothing at zero, so creative never shows it) and an X flashes at
     /// <paramref name="hitMarker"/> when a hit lands.
     /// </summary>
-    internal void DrawCrosshair(float throwCharge = 0f, float breakProgress = 0f, float hitMarker = 0f)
+    internal void DrawCrosshair(float throwCharge = 0f, float progress = 0f, float hitMarker = 0f)
     {
         var center = _ui.ScreenCenter;
         var unit = CrosshairSize / CrosshairTextureSize;
@@ -216,19 +216,9 @@ internal sealed class HudRenderer : IDisposable
             _ui.DrawMesh(_crosshairArmMeshes[i], RectTransform(position, size * unit), Rgba.White, _crosshairTexture);
         }
 
-        // The mining ring: segments around the crosshair, the lit share of them following the
-        // block's break progress
-        var progress = MathUtils.Clamp01(breakProgress);
-        if (progress > 0.001f)
-        {
-            var lit = (int)MathF.Ceiling(progress * CrosshairRingSegments);
-            for (var i = 0; i < CrosshairRingSegments; i++)
-            {
-                var angle = i / (float)CrosshairRingSegments * MathF.Tau - MathF.PI * 0.5f;
-                var position = center + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * CrosshairRingRadius;
-                _ui.DrawRect(position, new Vector2(CrosshairRingDot), i < lit ? Rgba.White : Rgba.Gray(1f, 0.22f));
-            }
-        }
+        // The progress ring around the crosshair: a faint track and the finished share drawn over it, smooth like the
+        // loading spinner's, for a mined block's break or a log's split (nothing at zero, so creative never shows it)
+        DrawProgressRing(center, MathUtils.Clamp01(progress));
 
         // The hit marker: two bars crossed at 45 degrees, fading out with the mark
         var mark = MathUtils.Clamp01(hitMarker);
@@ -246,14 +236,39 @@ internal sealed class HudRenderer : IDisposable
         }
     }
 
+    // The progress ring: a track of short line segments, and an arc of them from the top clockwise to the share done
+    private void DrawProgressRing(Vector2 center, float progress)
+    {
+        if (progress <= 0.001f) return;
+        const int segments = HudConfig.CrosshairRingSegments;
+        // Opaque, so no translucent overlap shows where two segments meet
+        var track = Rgba.Gray(0.25f);
+        var lit = (int)MathF.Ceiling(progress * segments);
+        for (var s = 0; s < segments; s++)
+        {
+            var from = RingPoint(center, (float)s / segments);
+            var to = RingPoint(center, (float)(s + 1) / segments);
+            _ui.Quests.DrawLine(from, to, CrosshairRingThickness, track);
+            if (s >= lit) continue;
+            // The last lit segment ends exactly at the progress, so the arc grows continuously
+            var end = MathF.Min((s + 1f) / segments, progress);
+            _ui.Quests.DrawLine(from, RingPoint(center, end), CrosshairRingThickness, Rgba.White);
+        }
+    }
+
+    private static Vector2 RingPoint(Vector2 center, float turns)
+    {
+        var angle = turns * MathF.Tau;
+        return center + new Vector2(MathF.Sin(angle), -MathF.Cos(angle)) * CrosshairRingRadius;
+    }
+
     // The crosshair texture's edge in pixels (its pieces' rects are authored against it)
     private const float CrosshairTextureSize = 16f;
     // How far a fully charged throw pushes the arms outward, in canvas units
     private const float CrosshairSpreadPx = 7f;
-    // The mining ring: segments around the crosshair and the ring's radius and dot size
-    private const int CrosshairRingSegments = 12;
+    // The progress ring's radius and line thickness
     private const float CrosshairRingRadius = 18f;
-    private const float CrosshairRingDot = 3.5f;
+    private const float CrosshairRingThickness = 3f;
     // The hit marker's bars: their length and thickness
     private const float CrosshairMarkerLength = 26f;
     private const float CrosshairMarkerWidth = 3f;

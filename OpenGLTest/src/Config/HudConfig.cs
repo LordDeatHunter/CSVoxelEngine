@@ -37,6 +37,8 @@ public static class HudConfig
     public const int LoadingSpinnerSegments = 96;
     // Length of the spinner's bright arc in turns: it fades from full at its head to nothing at its tail.
     public const float LoadingSpinnerTailTurns = 0.7f;
+    /// <summary>Line segments in the crosshair's progress ring (a mined block's break, a log's split): enough to read as a smooth circle.</summary>
+    public const int CrosshairRingSegments = 96;
 
     // --- HUD feedback (HotbarNameFade, HotbarPickupPop) ---
     // Selecting a hotbar slot (or the selected slot changing item) shows the item's name above

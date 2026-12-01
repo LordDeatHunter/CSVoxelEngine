@@ -333,7 +333,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         ChatLogLine.cs         # one laid-out log line: its message, text, top, alpha and its part of the link
         Clock.cs               # pure clock math behind the HUD's held-clock readout (see TopStripRenderer.DrawClock)
         Compass.cs             # HUD compass heading math
-        CrosshairState.cs      # throw charge, break progress and hit marker, handed to the UI pass
+        CrosshairState.cs      # throw charge, break or split progress and hit marker, handed to the UI pass
         DayToast.cs            # the dawn watch behind "Day N"
         HitMarker.cs           # the crosshair's connecting-hit X: its flash clock and fade
         LiquidBar.cs           # GL-free side of ui-fragment.glsl's liquid bar (mana, stamina): For packs the uLiquid*

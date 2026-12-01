@@ -166,8 +166,27 @@ internal sealed class LeftClickAction
     /// </summary>
     internal CrosshairState Crosshair =>
         new(Camera.ThrowCharge ?? 0f,
-            _isBreaking && !Camera.IsCreative ? BreakProgress : 0f,
+            Camera.IsCreative ? 0f : _isBreaking ? BreakProgress : StumpSplitProgress,
             _hitMarker.Alpha);
+
+    // How far the axe has split the log on the aimed stump, 0..1: the blows taken plus the swing in flight toward the next
+    private float StumpSplitProgress
+    {
+        get
+        {
+            if (!_hasSelectedBlock || !Mining.IsAxe(HeldItem())) return 0f;
+            var (x, y, z) = _selectedBlockPosition.BlockCell();
+            if (_world.Stumps.LogAt(x, y, z) is not { } log) return 0f;
+            if (BlockType.ById[log.LogId] is not { SplitLoot: not null, SplitHits: > 0 } block) return 0f;
+            var swing = 0f;
+            if (_splitCell != null)
+            {
+                var impact = StumpConfig.SplitSwingSeconds * PlayerModel.SwordImpactProgress(SwordSwing.AxeSplit);
+                swing = 1f - Math.Clamp(_splitImpactIn / impact, 0f, 1f);
+            }
+            return Math.Clamp((log.SplitHits + swing) / block.SplitHits, 0f, 1f);
+        }
+    }
 
     /// <summary>
     /// The look-at label's state under the crosshair, or null with no target (see
@@ -512,6 +531,8 @@ internal sealed class LeftClickAction
                 PlayHitSfx(_breakingBlockId, _breakingBlockPosition);
                 if (_breakAllowed)
                     BreakMined(_selectedBlockPosition, player);
+                else
+                    _hitMarker.Show();
             }
             StopBreaking();
             return;
@@ -549,7 +570,11 @@ internal sealed class LeftClickAction
             // A refused tool still swings and sounds, but deals nothing: no damage, no debris
             // and no progress, so the block can never come down that way
             if (!_breakAllowed)
+            {
+                // The red X: this tool cannot mine the block
+                _hitMarker.Show();
                 continue;
+            }
 
             _breakDamage += _breakPower;
 

@@ -96,7 +96,7 @@ internal sealed class UiPasses
         var hasClock = camera != null && HasClockEquipped(inventory);
         if (!panelUp && (menu == null || !menu.IsOpen))
         {
-            _owner.Ui.Hud.DrawCrosshair(crosshair.ThrowCharge, crosshair.BreakProgress, crosshair.HitMarker);
+            _owner.Ui.Hud.DrawCrosshair(crosshair.ThrowCharge, crosshair.Progress, crosshair.HitMarker);
             // The boss bar takes the spot under the strip, pushing the look-at label below it
             var labelTop = TopStripRenderer.LookLabelTop(hasCompass, hasClock, showCoordinates);
             if (boss is { } bar)
