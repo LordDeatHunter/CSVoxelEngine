@@ -444,11 +444,15 @@ internal static class WaterBodies
         if (strength <= 0f) return land;
 
         // Flat floodplain over the inner share, then a smooth rise whose slope eases to 0 at the
-        // band edge; a little of the land's own relief stays on the floor so it is not a table.
-        var rise = MathUtils.SmoothStep(WorldGenerationConfig.RiverFloodplainShare, 1f,
-            ridge / WorldGenerationConfig.RiverValleyWidth);
-        var shape = WorldGenerationConfig.RiverFloodplainRelief
-                    + (1f - WorldGenerationConfig.RiverFloodplainRelief) * rise;
+        // band edge. A little of the land's own relief comes back on the floodplain so it is not a
+        // table, but only past the channel: across the channel the floor is exactly the floodplain,
+        // so its banks stand just over the water instead of walling it in.
+        var t = ridge / WorldGenerationConfig.RiverValleyWidth;
+        var rise = MathUtils.SmoothStep(WorldGenerationConfig.RiverFloodplainShare, 1f, t);
+        var relief = WorldGenerationConfig.RiverFloodplainRelief * MathUtils.SmoothStep(
+            WorldGenerationConfig.RiverWidth / WorldGenerationConfig.RiverValleyWidth,
+            WorldGenerationConfig.RiverFloodplainShare, t);
+        var shape = relief + (1f - relief) * rise;
         return MathUtils.Lerp(land, floor + (land - floor) * shape, strength);
     }
 

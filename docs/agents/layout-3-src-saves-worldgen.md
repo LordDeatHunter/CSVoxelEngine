@@ -530,7 +530,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   Stamp and the far-LOD canopy lookups (TryGetCanopy, PoisonCanopy)
       TreeStamper.cs           # stamping the batch shapes that cross a chunk into its blocks and state bytes
       WaterBodies.cs           # the surface-water model: WaterLevelAt (ocean, rivers at their own level, lakes on their own rim), lake bowls,
-                               #   river channels, IsWaterColumn and the desert gate SurfaceWaterGate; lake candidates
+                               #   river channels and the river valleys they run in (WithRiverValley), IsWaterColumn and the
+                               #   desert gate SurfaceWaterGate; lake candidates
                                #   roll through TerrainSites, their verdict held in the per-cell pond verdict cache
                                #   (PondSiteAt); SampleSurfaceWater composes ponds, rivers and great lakes
       WorldgenReads.cs         # test hook: a flag-gated counter of worldgen entries, noted on a ColumnCache

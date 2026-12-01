@@ -152,7 +152,9 @@ public sealed class TerrainPeaksTests
             if (s.LonePeak > 0f) continue;
 
             // Outside both terms the full land is the relief land too
-            var land = TerrainGenerator.LandHeight(s.X, s.Z, out var biome, out var ocean, out var desert, out var forest);
+            // Valley-free: the river valley is its own layer over the peaks (RiverValleyTests)
+            var land = TerrainGenerator.ValleyFreeLandHeight(s.X, s.Z, out var biome, out var ocean, out var desert,
+                out var forest);
             AssertProfilesBitEqual(s.X, s.Z, "relief land", land, biome, ocean, desert, forest,
                 relief, reliefBiome, reliefOcean, reliefDesert, reliefForest);
         }
@@ -172,7 +174,9 @@ public sealed class TerrainPeaksTests
                 Assert.True(BitEqual(s.LonePeak, 0f), $"a lone peak rises at ({s.X}, {s.Z}) inside the spawn clearing");
             }
 
-            var land = TerrainGenerator.LandHeight(s.X, s.Z, out var biome, out var ocean, out var desert, out var forest);
+            // Valley-free: the river valley is its own layer over the peaks (RiverValleyTests)
+            var land = TerrainGenerator.ValleyFreeLandHeight(s.X, s.Z, out var biome, out var ocean, out var desert,
+                out var forest);
             var pre = TerrainGenerator.PreFeatureLandHeight(s.X, s.Z, out var preBiome, out var preOcean,
                 out var preDesert, out var preForest);
             if (s.LonePeak > 0f)

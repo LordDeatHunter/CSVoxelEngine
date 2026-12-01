@@ -484,7 +484,14 @@ forest alternates between rolling woodland and open grass instead of one uniform
 `worldgen.openness`, so a taiga keeps more of its spruce, while the desert's cactus takes all of it and spacing 4, so a desert alternates
 between cactus groves and empty dunes). On land a hashed lake bowl and a warped river ridge carve below
 their own water level and flood only those (every land biome but the desert; both fade out toward a
-desert so a pond closes on its own rim) — see the Water invariant below. Far from the spawn (past
+desert so a pond closes on its own rim) — see the Water invariant below. A river runs in a **valley**
+(`WaterBodies.WithRiverValley`): over a band of its ridge field about seven channels wide the forest
+profile eases down to a flat floodplain `RiverValleyFloorHeight` over the sea and rises smoothly back to
+the land, so its water sits a block or two below open sandy banks between terraced slopes instead of at
+the bottom of a walled trench; the valley shallows as the land climbs past `RiverValleyLandStart` (the
+channel fades with it, so a river dries into a wash rather than gorging a range) and yields to an
+elevated great lake (`GreatLakes.RiverValleyShield`), whose verdict reads valley-free land
+(`TerrainGenerator.ValleyFreeLandHeight`) (`RiverValleyTests`). Far from the spawn (past
 `GreatLakeSpawnClearRadius`, 1536 blocks) rare **great lakes** (`WorldGen/GreatLakes.cs`, phase D)
 spread over lobed bowls a few hundred blocks across: their surface is chosen from their rim like a
 pond's, they stand only on lake-holding ground with no ocean, desert, massif or lone peak inside and no

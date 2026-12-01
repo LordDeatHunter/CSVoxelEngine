@@ -1,0 +1,23 @@
+{
+  // River valleys: run with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/rivers.json (working directory
+  // OpenGLTest/, the default Dynamic world). Shots land in visual/rivers/. A river should sit a block or
+  // two below sandy banks on a flat floodplain between terraced valley sides, never at the bottom of a
+  // walled trench. Spot 0 is a forest river, spot 1 a steppe river under a volcano's flank.
+  "steps": [
+    { "op": "wait", "seconds": 8 },
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [-2357.5, 40.5, 2908.5], "yaw": 0, "pitch": -25 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "screenshot", "name": "forest_high", "hideHud": true },
+    { "op": "teleport", "pos": [-2284.5, 9.5, 2920.5], "yaw": 225, "pitch": -15 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "forest_low", "hideHud": true },
+    { "op": "teleport", "pos": [-1006.5, 40.5, 2697.5], "yaw": 0, "pitch": -25 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "screenshot", "name": "steppe_high", "hideHud": true },
+    { "op": "teleport", "pos": [-945.5, 42.5, 2636.5], "yaw": 90, "pitch": -25 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "steppe_along", "hideHud": true }
+  ]
+}

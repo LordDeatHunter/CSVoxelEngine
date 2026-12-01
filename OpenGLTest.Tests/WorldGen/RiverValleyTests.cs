@@ -10,14 +10,21 @@ namespace VoxelEngine.Tests.WorldGen;
 /// of a narrow, walled trench. The valley lowers the land around a channel to a floodplain just over
 /// the water, so the banks beside a river stay low, and it only ever lowers land.
 /// </summary>
+[Collection("Worldgen seed")]
 public sealed class RiverValleyTests
 {
     public RiverValleyTests() => TestContent.EnsureLoaded();
 
     private const int Range = 4000;
 
-    [Fact]
-    public void TheValleyOnlyLowersLandAndCutsSomewhere()
+    public static TheoryData<WorldGenProfile> Profiles => [WorldGenProfile.Legacy, WorldGenProfile.Dynamic];
+
+    [Theory]
+    [MemberData(nameof(Profiles))]
+    public void TheValleyOnlyLowersLandAndCutsSomewhere(WorldGenProfile profile) =>
+        InProfile(profile, ValleyOnlyLowersLand);
+
+    private static void ValleyOnlyLowersLand()
     {
         var lowered = 0;
         for (var x = -Range; x <= Range; x += 23)
@@ -39,10 +46,13 @@ public sealed class RiverValleyTests
     /// land. Measured on the generated columns, away from an elevated great lake (whose raised river ramp
     /// keeps its own banks) and from the sea.
     /// </summary>
-    [Fact]
-    public void RiverWaterRunsBetweenLowBanks()
+    [Theory]
+    [MemberData(nameof(Profiles))]
+    public void RiverWaterRunsBetweenLowBanks(WorldGenProfile profile) => InProfile(profile, WaterRunsBetweenLowBanks);
+
+    private static void WaterRunsBetweenLowBanks()
     {
-        const int ring = 6;
+        const int ring = 8;
         const float bankRise = WorldGenerationConfig.RiverValleyFloorHeight + WorldGenerationConfig.RiverBedDepth;
         var wet = 0;
         var trenched = 0;
@@ -57,22 +67,38 @@ public sealed class RiverValleyTests
             if (biome == Biome.Ocean || ocean > 0f) continue;
 
             wet++;
-            // The lowest of the ring's eight points: a trench has high walls on both sides, while a
-            // valley side may still climb on one hand where a hill meets the floodplain
-            var lowest = int.MaxValue;
-            for (var dx = -1; dx <= 1; dx++)
-            for (var dz = -1; dz <= 1; dz++)
+            // A trench walls the water in on both sides: along some axis through the column (the four
+            // pairs of opposite ring points), both ends stand high. Along the river both ends are water,
+            // and a valley side may climb on one hand where a hill meets the floodplain, never on both.
+            var walled = false;
+            foreach (var (dx, dz) in Axes)
             {
-                if (dx == 0 && dz == 0) continue;
-                lowest = Math.Min(lowest, Column(x + dx * ring, z + dz * ring).Height);
+                var a = Column(x + dx * ring, z + dz * ring).Height;
+                var b = Column(x - dx * ring, z - dz * ring).Height;
+                if (Math.Min(a, b) > level + bankRise) walled = true;
             }
 
-            if (lowest > level + bankRise) trenched++;
+            if (walled) trenched++;
         }
 
         Assert.True(wet >= 20, $"only {wet} wet river columns in the scanned region");
-        Assert.True(trenched * 20 <= wet, $"{trenched} of {wet} river columns lie in a trench");
+        Assert.True(trenched * 10 <= wet, $"{trenched} of {wet} river columns lie in a trench");
     }
+
+    // Runs a check on the default seed under one generation profile, restoring the shared seed after
+    private static void InProfile(WorldGenProfile profile, Action check)
+    {
+        var seed = WorldSeed.Value;
+        var previous = WorldSeed.Profile;
+        try
+        {
+            WorldSeed.Apply(WorldSeed.Default, profile);
+            check();
+        }
+        finally { WorldSeed.Apply(seed, previous); }
+    }
+
+    private static readonly (int Dx, int Dz)[] Axes = [(1, 0), (0, 1), (1, 1), (1, -1)];
 
     private static (int Height, int Level) Column(int x, int z)
     {
