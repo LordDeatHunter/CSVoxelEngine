@@ -566,6 +566,8 @@ internal sealed class GameplayInput
         {
             middleWasPressed = false;
             w.HoldLightingClock(deltaTime);
+            // A quest card and its chime play on while the world holds still (World.Update, which steps them, is skipped)
+            w.LocalPlayer.UpdateQuestToasts((float)deltaTime);
         }
     }
 }
