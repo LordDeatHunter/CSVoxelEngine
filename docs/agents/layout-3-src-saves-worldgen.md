@@ -306,13 +306,14 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       RarityChrome.cs          # GL-free twin of ui-fragment.glsl's rarity chrome: packs the uChrome* uniforms (For)
                                #   and evaluates the border, glow, wash, sheen and sparkles (Shade)
       UiCanvas.cs              # the virtual UI canvas: reference size, uniform scale, scissor rects
-      Widgets/                 # GL-free widget layouts the renderers only draw: UiRect, PanelFrameLayout, ButtonLayout (+ WidgetState),
-                               #   TabStripLayout, ListRowLayout, TextBoxLayout, ScrollViewLayout, TooltipLayout, PointerDrag (one press-drag-release
-                               #   carrying a payload: a release in place is a click, elsewhere a drop), DropdownState (a drop-down list's
-                               #   open flag, row geometry and click rule, drawn by DropdownRenderer); the kit the [E] panel,
-                               #   craft card, spell builder and the gear and chest panels build on (plans/INVENTORY_UI.md);
-                               #   ScrollbarLayout (a list's thumb and which edges have more past them) and HoverTweens (a button's
-                               #   eased hover, keyed by its rect)
+      Widgets/                 # GL-free widget layouts the renderers only draw: UiRect, PanelFrameLayout, WidgetState and the
+                               #   WidgetStates rule, TabStripLayout, ListRowLayout, TextBoxLayout, ScrollViewLayout, TooltipLayout,
+                               #   PointerDrag (one press-drag-release carrying a payload: a release in place is a click, elsewhere a
+                               #   drop), DropdownState (a drop-down list's open flag, row geometry and click rule, drawn by
+                               #   DropdownRenderer); the kit the [E] panel, craft card, chest card and spell builder build on
+                               #   (see "List-based UIs" in rendering.md); ScrollbarLayout (a list's thumb and which edges have more
+                               #   past them), HoverTweens (a button's eased hover, keyed by its rect), SmoothScroll (a list's eased
+                               #   scroll: a target and the shown offset) and SelectionFade (a list pick's cross-fade)
       SideConfig/              # the wrench's side configuration panel, GL-free: SideConfigView, SideConfigLayout (rows, toggles,
                                #   role buttons, CLOSE, HitAt), SideConfigHitKind
       Forge/                   # a work station's recipe list or a smeltery's metal list, GL-free (ForgeRenderer draws it,
@@ -424,7 +425,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   there are in all, the reagents held
         SpellBuilderHit.cs     # one hit-test result: kind, shelf or socket kind, index
         SpellBuilderHitKind.cs # None / Panel / Circle / Part / Reagent / Socket / Stage / Slot / Bind / Clear
-        SpellBuilderLayout.cs  # virtual-canvas geometry shared by the draw and HitAt: shelves, the spell circle and its
+        SpellBuilderLayout.cs  # virtual-canvas geometry shared by the draw and HitAt: shelves (and their scroll), the spell circle and its
                                #   sockets, stage chips, held reagents, slots, the sentence, stats and buttons
         SpellBuilderStage.cs   # one stage on the circle: element, form, on-hit rune, distinct modifiers and reagents
         SpellSocketKind.cs     # Element / Shape / Trigger / Modifier / Reagent

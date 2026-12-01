@@ -605,6 +605,27 @@ else `TextBlock.Fit` wraps it, shrinks it down to `UiConfig.TextMinScaleShare`, 
 ellipsis and reports it (`FittedBlock.Truncated`) so the caller can show the full text in a tooltip; a one-line label
 (a button's) shrinks then cuts by `TextFit.SingleLine`.
 
+**List-based UIs.** The inventory is a list of shared counts against a count capacity, never a grid of slots (a standing
+rule; the hotbar is the only slot row), and the [E] panel, its craft card, the chest card, the spell builder and the other
+list screens are built from one GL-free kit in `UI/Widgets/`: the geometry comes from a layout (`PanelFrameLayout` for
+every panel and card frame, `ListRowLayout` for a list row's accent bar, icon, hotbar chip, fitted name, count, subline
+and any trailing buttons, `TabStripLayout` for a row of equal tabs such as the filter chips and the side panel's pages,
+`ScrollList` for row ranges and reveals), and the draw and the hit-test read the same rectangles, so a click lands on
+what was drawn; a renderer keeps no geometry of its own. Rows draw through one method
+(`InventoryPanelRenderer.DrawEntryRow`, shared by the inventory, recipe and chest lists). Motion is kept to small
+interactions: a widget's look follows `WidgetStates.Of` (disabled, then pressed, then hover), hover eases
+(`HoverTweens`, `BevelRenderer.HoverEase` for a list row), a held row or button presses in, the pick highlight
+cross-fades from the last pick to the new one over `UiConfig.SelectionFadeSeconds` (`SelectionFade`), and a list's
+scroll glides (`SmoothScroll`: the wheel, a track click and a reveal ease its target, a thumb drag or a reset jumps, and
+the draw and the hit-test both read the shown offset, so a click mid-glide hits the row under it). A clicked row that is
+only partly in view, and a keyboard-highlighted search hit, glide just far enough to show whole. A spell builder shelf
+with more parts than it shows scrolls a row a wheel notch, with a scrollbar only while it overflows. Keyboard navigation
+of the lists is out of scope. Layout rules are locked by GL-free layout and fit tests (no overflow at the narrowest panel,
+hit-tests equal draw rects, `WidgetLayoutTests`, `CraftCardLayoutTests`, `SpellBuilderLayoutTests`, `ListMotionTests`),
+and the look by `visual-examples/inventory-ui.json` at `VOXEL_TIME=147` (see "VOXEL_SCRIPT" in `dev-tools.md`), filmed
+before and after a UI change; a standalone UI preview tool was ruled out in favor of those scenario ops, which use the
+real renderer.
+
 **Round minimap clip.** `ui-fragment.glsl` drops every fragment outside `uClipCircle` (center x, center y, radius in
 framebuffer pixels, `gl_FragCoord`'s space, y up) when its radius is above 0. `MapRenderer` sets it for the round
 minimap's frame and map (carrying the canvas circle over the way `UiCanvas.ScissorRect` carries a rect, overlay

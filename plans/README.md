@@ -15,8 +15,7 @@ The one guide for every file in this folder. Agents: the `plan-docs` skill
 | [SANDWORM.md](SANDWORM.md) | The summoned desert sandworm boss: shipped, with the balance and polish follow-ups |
 | [WAYSTONES.md](WAYSTONES.md) | Natural waystones next to ruins, teleported between for mana: shipped, the decisions and future ideas |
 | [TREES.md](TREES.md) | Residue of the tree rework |
-| [INVENTORY.md](INVENTORY.md) | Gear, chests and ruin loot (designed; U-1 kit and tooling done) |
-| [INVENTORY_UI.md](INVENTORY_UI.md) | Visual and UX cleanup of the list-based inventory UIs (designed; U-1 kit and tooling done) |
+| [INVENTORY.md](INVENTORY.md) | Gear, chests and ruin loot |
 | [QUICK_WINS.md](QUICK_WINS.md) | One-sitting features |
 | [VISUAL.md](VISUAL.md) | Particles, animations and other visual polish |
 | [MACHINES.md](MACHINES.md) | Power and machines: the residue of the machine batch and the parked machines (grindstone, pump, belts, drill...) |

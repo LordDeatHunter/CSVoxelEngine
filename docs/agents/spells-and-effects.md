@@ -155,7 +155,9 @@ those only by BIND.
 - **Rune shelves** on the left, one per kind (`SpellBuilderCatalog.Shelves`: element, form, on hit,
   modifier): a tile per rune the player knows (`KnownSpellParts`: what the codex taught, creative always
   all), tinted by kind (an element by its effect's tint), red when the held staff's tags forbid it, plus a
-  `?` tile for every rune of that kind still undiscovered.
+  `?` tile for every rune of that kind still undiscovered. A shelf shows `TilesPerShelf` tiles, two a row; one
+  that holds more scrolls a row a wheel notch (`SpellBuilderView.ScrollShelf`, clamped to its tiles, back at the top on
+  `Reset`) and wears a thin scrollbar while it does.
 - **The spell circle** in the middle shows one stage (`SpellBuilderStage`): the element in the center, the
   form on top of the inner ring, the on-hit rune at its bottom, up to `ModifierSockets` modifiers at its
   sides, and the staff's reagent sockets on the outer ring. A rune is socketed by dragging it from its
