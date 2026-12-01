@@ -93,6 +93,7 @@ OpenGLTest/
                                #   queued for the players in earshot (see "World sounds")
     Chunks/                    # chunk storage and lifecycle, the column cache and column terrain, the light
                                #   query entities read (EntityLight); meshing, world sources and streaming below
+      BlockIdMask.cs           # a fixed set of block ids as one flag per id, for the per-entry tests of a sweep over every loaded chunk
       BoxSweep.cs              # GL-free, state-free solid-box axis sweep every loose body shares (drops, TNT, falling
                                #   blocks, projectiles, goblins, slimes, debris): StepSize, OffsetAxis, IsColliding, MoveOnAxis
       BurningFluid.cs          # GL-free burning-fluid (lava) cell test over a box, behind MobLava.BodyInLava and
@@ -132,6 +133,7 @@ OpenGLTest/
                                #   for the mob spawn searches' torch-safe ground
       IColumnSource.cs         # the seam a mesh build, the fluid-surface query and the pop/debris tint read
                                #   chunk-column terrain through (ChunkManager.ColumnSource): IsReady + TryGet
+      PaletteSweep.cs          # every loaded cell holding one of a BlockIdMask's ids, skipping chunks whose palette holds none (power, pipes, machines)
       PlayerPlacedIndex.cs     # the player-placed cells bucketed by chunk, the restored-placement queue and its adoption, the unload snapshot's placed indices
       Meshing/                 # the mesh build: the greedy pass, the procedural emitters, the light volume and corner light
         CellBatchMesher.cs     # GL-free: meshes any TreeCell set with the real chunk mesher over scratch chunks

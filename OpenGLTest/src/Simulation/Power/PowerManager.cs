@@ -24,7 +24,7 @@ namespace VoxelEngine.Simulation.Power;
 /// </summary>
 public sealed class PowerManager(Func<(int X, int Y, int Z), bool>? steam = null)
 {
-    private static HashSet<ushort>? _powerIds;
+    private static BlockIdMask? _powerIds;
     private readonly Dictionary<(int X, int Y, int Z), PowerCell> _cells = new();
     private readonly Dictionary<(int X, int Y, int Z), PowerNetwork> _networkOf = new();
     private readonly Dictionary<(int X, int Y, int Z), float> _crankLeft = new();
@@ -42,9 +42,9 @@ public sealed class PowerManager(Func<(int X, int Y, int Z), bool>? steam = null
     public bool HasAny => _networks.Count > 0;
 
     // Every power block, and the parts of every machine structure (they join through their anchor)
-    private static HashSet<ushort> PowerIds => _powerIds ??= BlockType.Types.Values
+    private static BlockIdMask PowerIds => _powerIds ??= new BlockIdMask(BlockType.Types.Values
         .Where(t => t.Power != null || (t.MultiblockAnchorId != 0 && BlockType.ById[t.MultiblockAnchorId]?.Power != null))
-        .Select(t => t.Id).ToHashSet();
+        .Select(t => t.Id));
 
     /// <summary>A player turned the crank at <paramref name="cell"/>: its spin starts over. False when no crank stands
     /// there. Authoritative (a client's own call only predicts what the server sends back).</summary>

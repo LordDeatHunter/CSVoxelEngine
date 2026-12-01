@@ -16,14 +16,14 @@ namespace VoxelEngine.Simulation.Power;
 /// </summary>
 public sealed class MachineStructures
 {
-    private static HashSet<ushort>? _ids;
+    private static BlockIdMask? _ids;
     private float _clock;
 
     // The anchors and parts of every multiblock whose anchor is a power block
-    private static HashSet<ushort> Ids => _ids ??= BlockType.Types.Values
+    private static BlockIdMask Ids => _ids ??= new BlockIdMask(BlockType.Types.Values
         .Where(t => (t.MultiblockSize > 0 && t.Power != null)
                     || (t.MultiblockAnchorId != 0 && BlockType.ById[t.MultiblockAnchorId]?.Power != null))
-        .Select(t => t.Id).ToHashSet();
+        .Select(t => t.Id));
 
     /// <summary>One authoritative frame: every <see cref="PowerConfig.SweepSeconds"/>, reverts the loaded machine structures
     /// that lost a cell.</summary>

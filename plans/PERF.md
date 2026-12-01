@@ -114,16 +114,22 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
     cave cull or the eye's sky light). **Files**: `Rendering/ShadowPass.cs`. **Invariant**: no shadow pop at a cave
     mouth.
 
-- [ ] **`F20` Item drops: one draw call and full physics per drop per frame** - P2, S.
-  - **Measured** (2026-12-01, underground sampled run): `DrawItemDrops` 5.8% and `DropPickup.Update` 4.4% of the main
-    thread. Count the drops in that scene first (a `// TEMP-DIAG`); then instance the drop draw, and let a drop at rest
-    sleep until a block next to it changes. **Files**: `Rendering/Actors/ObjectPasses.cs`, `Simulation/DropManager.cs`,
-    `Entities/ItemDrop.cs`. **Invariant**: a drop on a mined block still falls; multiplayer drop sync unchanged.
+- [ ] **`F20` Item drops pile up and simulate every frame** - P1, S.
+  - **Measured** (2026-12-01): the underground fly-through, with no player action, ends with 3,100+ drops: fluids
+    settling as chunks stream in wash out plants (`FluidSpread.Flow` -> `DropManager.SpawnLoot`), and drops never
+    expire. The camera's drop draw is now culled to the frustum and the chunk render radius (see Landed results); left:
+    `DropPickup.Update` still runs every drop's physics each frame (4.4% of the main thread in the sampled run), and the
+    count grows without bound over a session. Whether washed-out plants should drop at all, or drops should expire, is a
+    gameplay call (ask the user). Then let a drop at rest sleep until a block next to it changes, and instance the draw.
+    **Files**: `Simulation/DropManager.cs`, `Entities/ItemDrop.cs`, `Simulation/Fluids/FluidSpread.cs`. **Invariant**: a
+    drop on a mined block still falls; multiplayer drop sync unchanged.
 
-- [ ] **`F21` Per-frame palette sweeps with no machines in the world** - P2, S.
-  - **Measured** (2026-12-01): `PowerManager.Sweep`, `PipeNetworks.Pipes` (item and fluid), `MachineStructures.Update`
-    and `LanternManager.StockUnclaimed` walk `PaletteSweep.CellsHolding` / `ChunkMap.Values` every frame: 3.6% of the
-    main thread underground. Gate each on a loaded count per block id, or an index the edit and load hooks feed.
+- [ ] **`F21` Palette sweeps with no machines in the world** - P2, S.
+  - **Measured** (2026-12-01): `PowerManager.Sweep`, `PipeNetworks.Pipes` (item and fluid) and `MachineStructures.Update`
+    each walk `PaletteSweep.CellsHolding` over the whole ring every 0.5-1.5 s: 4.5 ms a sweep (max 11 ms) on a
+    17,000-chunk ring, about six sweeps a second. `BlockIdMask` halved it (see Landed results) to 2.2 ms (max 10.5);
+    left is the walk itself. Gate each on a loaded count per block id, or an index the edit and load hooks feed.
+    (`LanternManager.StockUnclaimed` is already incremental.)
 
 - [ ] **`F22` Map scanning** - P3, S. `MapTracker.ScanDue` / `MapColumnScanner`: 4.0% of the main thread at the surface
   (2026-12-01). Budget it in us per frame, or move the column scan to a worker. **Files**: `Map/`.
@@ -402,6 +408,15 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Drop draw culling and sweep masks (2026-12-01)**. `ObjectPasses.RenderItemDrops` draws only the drops inside the
+  view frustum and the chunk render radius (thousands piled up out of sight, F20); `PaletteSweep` tests ids through a
+  `BlockIdMask` instead of a `HashSet` (F21).
+  - **Measured** (RTX 3070, Release, 2026-12-01, two interleaved pairs of each `perf-explore-*` scenario, before =
+    38e904e7): underground frames rendered 19,854 -> 21,789 and 19,175 -> 21,993 (+10-15%), p50 4.99-5.10 ->
+    4.57-4.66 ms, p90 8.1-8.4 -> 7.3-7.4, p99 17.8-17.9 -> 14.0-14.7, `entityPass` CPU 23 -> 13.7 s a run; surface
+    frames +1.5-2%, p99 equal or better. One underground after-run's extra slow frames all fell in its first 10 s
+    (the startup mob-draw spike earlier batches saw on both arms). A sweep 4.5 -> 2.2 ms mean.
 
 - **Main-thread passes that ran every frame for no change (2026-12-01)**. `LodTreeCoverPass` reruns only when
   `MeshVersion` or the region set moved or a fade it read is unfinished (it rebuilt ~580 regions' masks and allocated

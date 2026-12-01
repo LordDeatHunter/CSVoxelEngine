@@ -10,9 +10,9 @@ namespace VoxelEngine.Chunks;
 public static class PaletteSweep
 {
     /// <summary>Every loaded cell whose block is in <paramref name="ids"/>, with that block.</summary>
-    public static IEnumerable<((int X, int Y, int Z) Cell, ushort Id)> CellsHolding(ChunkManager chunks, HashSet<ushort> ids)
+    public static IEnumerable<((int X, int Y, int Z) Cell, ushort Id)> CellsHolding(ChunkManager chunks, BlockIdMask ids)
     {
-        if (ids.Count == 0) yield break;
+        if (ids.IsEmpty) yield break;
         foreach (var chunk in chunks.Chunks.Values)
         {
             if (!chunk.IsBlockDataReady || !Holds(chunk, ids)) continue;
@@ -27,7 +27,7 @@ public static class PaletteSweep
         }
     }
 
-    private static bool Holds(Chunk chunk, HashSet<ushort> ids)
+    private static bool Holds(Chunk chunk, BlockIdMask ids)
     {
         foreach (var id in chunk.Storage.IdSpan)
             if (ids.Contains(id)) return true;

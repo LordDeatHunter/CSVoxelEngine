@@ -16,14 +16,14 @@ public readonly record struct PipeEnd((int X, int Y, int Z) Pipe, int Face, (int
 /// </summary>
 public static class PipeNetworks
 {
-    private static readonly Dictionary<PipeKind, HashSet<ushort>> IdsByKind = new();
+    private static readonly Dictionary<PipeKind, BlockIdMask> IdsByKind = new();
 
     /// <summary>Every loaded pipe cell of <paramref name="kind"/>.</summary>
     public static HashSet<(int X, int Y, int Z)> Pipes(ChunkManager chunks, PipeKind kind)
     {
         if (!IdsByKind.TryGetValue(kind, out var ids))
         {
-            ids = BlockType.Types.Values.Where(t => t.Pipe == kind).Select(t => t.Id).ToHashSet();
+            ids = new BlockIdMask(BlockType.Types.Values.Where(t => t.Pipe == kind).Select(t => t.Id));
             IdsByKind[kind] = ids;
         }
         return PaletteSweep.CellsHolding(chunks, ids).Select(c => c.Cell).ToHashSet();

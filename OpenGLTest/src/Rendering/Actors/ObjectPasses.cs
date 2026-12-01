@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
+using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
 using VoxelEngine.Graphics;
 using VoxelEngine.Items;
@@ -29,6 +30,13 @@ internal sealed class ObjectPasses
 
     private TextureUnits Units => _owner.Units;
 
+    // The drops the camera pass draws this frame (reused; cleared after the draw so it holds no drop between frames)
+    private readonly List<ItemDrop> _visibleDrops = new(256);
+
+    // A drop's draw stays inside this box about its position, with room for a stuck thrown weapon's model and its
+    // offset tip
+    private const float DropCullRadius = 3f;
+
     internal ObjectPasses(GL gl, RenderManager owner)
     {
         _gl = gl;
@@ -39,11 +47,25 @@ internal sealed class ObjectPasses
     /// Draws the floating item drops, each spinning about its own center and pulsing in scale.
     /// Block drops draw their atlas cube; pure items (see <see cref="Item"/>) draw their
     /// extruded sprite with its own texture bound (the shader's sampler just reads unit 0).
+    /// Only the drops inside the view frustum and the chunk render radius are drawn: drops never expire, so a long
+    /// session (fluids washing out plants as chunks stream in) can hold thousands, nearly all out of sight.
     /// </summary>
     internal void RenderItemDrops(Camera camera, IReadOnlyList<ItemDrop> drops)
     {
         if (camera == null || drops.Count == 0) return;
-        DrawItemDrops(drops, camera.GetViewProjection(), mirror: false);
+        var frustum = camera.GetViewFrustum();
+        var eye = camera.RenderEye;
+        const float maxDistance = StreamingConfig.ChunkRadius * Chunk.Size;
+        var extent = new Vector3(DropCullRadius);
+        _visibleDrops.Clear();
+        foreach (var drop in drops)
+        {
+            if (Vector3.DistanceSquared(drop.Position, eye) > maxDistance * maxDistance) continue;
+            if (!frustum.IntersectsAABB(drop.Position - extent, drop.Position + extent)) continue;
+            _visibleDrops.Add(drop);
+        }
+        if (_visibleDrops.Count > 0) DrawItemDrops(_visibleDrops, camera.GetViewProjection(), mirror: false);
+        _visibleDrops.Clear();
     }
 
     internal void DrawItemDrops(IReadOnlyList<ItemDrop> drops, in Matrix4x4 viewProj, bool mirror)
