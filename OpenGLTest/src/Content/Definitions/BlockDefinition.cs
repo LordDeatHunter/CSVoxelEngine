@@ -474,7 +474,7 @@ public sealed class BlockDefinition
     /// What the block does in a power network (plans/TODO.md P-19, P-21): <c>{"kind": "shaft" | "crank" | "water_wheel" |
     /// "machine", "output", "machine": "crush" | "saw" | "bellows", "seconds"}</c>, the output (0..4, a source's full
     /// speed) required of a crank or a water wheel and refused on anything else, the machine required of a machine (and its
-    /// seconds a unit, of a crusher or a sawmill) and refused on anything else. A power block needs
+    /// seconds a unit, of a stamp mill or a sawmill) and refused on anything else. A power block needs
     /// <c>facing: horizontal</c> and <c>axisFromFace</c> (the axis it turns about); all but a machine are drawn spinning by
     /// the power pass, never by the chunk.
     /// </summary>

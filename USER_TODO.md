@@ -23,7 +23,7 @@
   boxes wearing `oak_log_side` and `oak_planks`. Replace with Blockbench models
   authored along Z about the cell's center axis (the power pass spins them about it); keep each axle end to end so a run
   reads as one shaft, and keep the hitbox boxes equal to the model's parts.
-- [ ] **Powered machines** — `models/block/crusher.json`, `sawmill.json` and `mechanical_bellows.json` are hand-written
+- [ ] **Powered machines** — `models/block/sawmill.json` and `mechanical_bellows.json` are hand-written
   one-box placeholders wearing `stone_bricks`/`cobblestone`, `oak_planks`/`anvil` and the hand bellows' tiles (the
   Blockbench MCP server was down that session). Replace with Blockbench models authored along Z (north and south are the
   ends a shaft meets), no face covering a whole cell side, with the hitbox boxes equal to the model's parts.

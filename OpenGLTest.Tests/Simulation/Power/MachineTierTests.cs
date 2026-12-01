@@ -15,7 +15,7 @@ public sealed class MachineTierTests
 {
     public MachineTierTests() => TestContent.EnsureLoaded();
 
-    private static readonly string[] PostBronze = ["hand_crank", "water_wheel", "crusher", "windmill", "ore_washer", "gearbox", "clutch"];
+    private static readonly string[] PostBronze = ["hand_crank", "water_wheel", "windmill", "ore_washer", "gearbox", "clutch"];
 
     // Every item a forge recipe makes out of a bloom (iron) or a steel bloom, and what quenching makes of it
     private static HashSet<ushort> Forged(ushort bloom)
@@ -51,7 +51,7 @@ public sealed class MachineTierTests
         tree.SelectMany(r => r.Ingredients).SelectMany(i => i.AcceptedIds);
 
     [Fact]
-    public void ThePowerSourcesAndTheCrusherNeedNothingForgedOnTheAnvil()
+    public void ThePowerSourcesNeedNothingForgedOnTheAnvil()
     {
         var forged = Forged(IronBloom);
         forged.UnionWith(Forged(SteelBloom));

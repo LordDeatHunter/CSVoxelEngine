@@ -194,7 +194,7 @@ internal sealed class BlockInteractions
     }
 
     /// <summary>
-    /// Right-click on a crusher or a sawmill (<see cref="Simulation.Power.MachineManager"/>): holding an input it has a
+    /// Right-click on a stamp mill or a sawmill (<see cref="Simulation.Power.MachineManager"/>): holding an input it has a
     /// recipe for puts as much of the stack in as fits, anything else takes what it holds back out. A client only claims
     /// the click; its <c>Use</c> intent does the work on the server.
     /// </summary>

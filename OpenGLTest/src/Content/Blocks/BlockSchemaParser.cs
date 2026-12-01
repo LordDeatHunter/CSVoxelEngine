@@ -340,7 +340,7 @@ internal static class BlockSchemaParser
             throw new InvalidOperationException($"Block '{path}' gives power.output, but only a crank, a water wheel or a windmill gives power.");
         var works = MachineKinds.HasRecipes(profile.Machine) || profile.Machine == MachineKind.Hammer;
         if (works && !(profile.Seconds > 0f))
-            throw new InvalidOperationException($"Block '{path}' has power.seconds {definition.Seconds}; a crusher or a sawmill takes above 0.");
+            throw new InvalidOperationException($"Block '{path}' has power.seconds {definition.Seconds}; a stamp mill or a sawmill takes above 0.");
         if (!works && definition.Seconds != null)
             throw new InvalidOperationException($"Block '{path}' gives power.seconds, but only a crush or saw machine works units.");
         return profile;

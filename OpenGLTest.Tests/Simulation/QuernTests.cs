@@ -161,6 +161,34 @@ public sealed class QuernTests
     }
 
     [Fact]
+    public void AQuernAtTheEndOfAnyTurningBlockTurnsButOneBesideItsSideDoesNot()
+    {
+        var (manager, querns, drops) = QuernSetup();
+        var crank = ContentRegistry.RequireBlock("hand_crank");
+        const byte alongX = 2, alongZ = 0;
+
+        bool TurnsWith(byte state)
+        {
+            manager.ChunkAt(1, 0, 0)!.SetBlockRaw(1, 0, 0, crank.Id, state);
+            var power = new PowerManager();
+            power.Update(PowerConfig.SweepSeconds, manager, authoritative: true);
+            power.Crank(manager, (1, 0, 0));
+            power.Update(0.05f, manager, authoritative: true);
+            return power.TurnsQuern((0, 0, 0));
+        }
+
+        Assert.True(TurnsWith(alongX), "a crank pointing its end at the quern did not drive it");
+        Assert.False(TurnsWith(alongZ), "a crank lying across the quern's side drove it");
+        manager.ChunkAt(1, 0, 0)!.SetBlockRaw(1, 0, 0, crank.Id, alongX);
+        var driven = new PowerManager();
+        driven.Update(PowerConfig.SweepSeconds, manager, authoritative: true);
+        driven.Crank(manager, (1, 0, 0));
+        driven.Update(0.05f, manager, authoritative: true);
+        querns.Update(0.05f, manager, drops, driven);
+        Assert.True(querns.IsSpinning(0, 0, 0));
+    }
+
+    [Fact]
     public void BrokenQuernDropsWaitingInput()
     {
         var (_, querns, drops) = QuernSetup();

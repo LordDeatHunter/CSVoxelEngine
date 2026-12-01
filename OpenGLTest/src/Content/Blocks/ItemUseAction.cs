@@ -87,7 +87,7 @@ public enum ItemUseAction
     MarkTower,
 
     /// <summary>
-    /// Opens the side configuration of the pipe, crusher or sawmill under the crosshair (a wrench, plans/TODO.md P-20,
+    /// Opens the side configuration of the pipe, stamp mill or sawmill under the crosshair (a wrench, plans/TODO.md P-20,
     /// <c>Interaction.SideConfigInteraction</c>): each side's connection and role. The click itself changes nothing and
     /// spends nothing; the panel's changes go to the server as their own intents.
     /// </summary>

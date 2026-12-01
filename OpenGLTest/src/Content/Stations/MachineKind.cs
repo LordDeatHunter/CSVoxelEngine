@@ -24,14 +24,14 @@ public enum MachineKind : byte
     Hammer,
 
     /// <summary>Crafts its picked workbench recipe out of the chests on its pulling sides, one craft every
-    /// <see cref="PowerProfile.Seconds"/> at speed 1, and pushes the result out like a crusher.</summary>
+    /// <see cref="PowerProfile.Seconds"/> at speed 1, and pushes the result out like a stamp mill.</summary>
     Assemble,
 }
 
 /// <summary>The rules every machine kind shares.</summary>
 public static class MachineKinds
 {
-    /// <summary>Whether a <paramref name="kind"/> machine holds a stack of input it works into results (a crusher, a
+    /// <summary>Whether a <paramref name="kind"/> machine holds a stack of input it works into results (a stamp mill, a
     /// sawmill, an ore washer; not a bellows): it takes items by hand and by pipe, and has recipes and side roles.</summary>
     public static bool HoldsInput(MachineKind kind) => kind is MachineKind.Crush or MachineKind.Saw or MachineKind.Wash;
 

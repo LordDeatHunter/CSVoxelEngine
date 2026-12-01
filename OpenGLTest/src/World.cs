@@ -1231,7 +1231,7 @@ public class World
     /// <summary>The power networks (plans/TODO.md P-19): hand cranks, water wheels and their shafts.</summary>
     public PowerManager Power { get; }
 
-    /// <summary>The powered machines (plans/TODO.md P-21): crushers, sawmills and mechanical bellows.</summary>
+    /// <summary>The powered machines (plans/TODO.md P-21): stamp mills, sawmills and mechanical bellows.</summary>
     /// <summary>The integrity sweep of the machine structures (a stamp mill): a blasted one reverts to its source block.</summary>
     public MachineStructures MachineStructureSweep { get; } = new();
 

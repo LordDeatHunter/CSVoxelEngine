@@ -17,7 +17,7 @@ namespace VoxelEngine.Simulation.Logistics;
 /// delivers, on the auto port). Every <see cref="PipeConfig.TransferSeconds"/> each end on a pulling side takes up to
 /// <see cref="PipeConfig.ItemsPerTransfer"/> of the first stack in its chest that some other end takes, or everything
 /// waiting at its station's out-port (the side's port, or on auto each out-port in turn; what no end takes falls out on
-/// top of the station), and hands them to the delivering ends in turn: a chest, a crusher or sawmill with a recipe for
+/// top of the station), and hands them to the delivering ends in turn: a chest, a stamp mill or sawmill with a recipe for
 /// them, or a station's in-port (the side's, or on auto the first that takes them, <see cref="StationPorts"/>). A machine
 /// pushes what it makes into a pipe against a pushing side through <see cref="Deliver"/>. Items move at once; nothing
 /// travels inside a pipe, so a client sees only the chests, machines and stations change. Authoritative side only; main
@@ -140,7 +140,7 @@ public sealed class PipeManager(StationPorts? stations = null)
         return count - left;
     }
 
-    // What the container at the end's target takes of count units of id: a chest what fits, a crusher or a sawmill what
+    // What the container at the end's target takes of count units of id: a chest what fits, a stamp mill or a sawmill what
     // it has a recipe for and room, a station what its in-port (the side's, or the first that takes it) takes
     private int Take(PipeEnd end, ushort id, int count, Containers world)
     {

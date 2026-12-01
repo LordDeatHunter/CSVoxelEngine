@@ -13,7 +13,7 @@ Each machine sits on a rung of the [metal ladder](/game/progression), by the gea
 | Gear | Made by | Unlocks |
 |---|---|---|
 | [Wooden gear](/game/items/wooden_gear) | four planks sawn with a [bronze handsaw](/game/items/bronze_handsaw) | [hand crank](/game/blocks/hand_crank), [water wheel](/game/blocks/water_wheel), [gearbox](/game/blocks/gearbox), [clutch](/game/blocks/clutch) |
-| [Bronze gear](/game/items/bronze_gear) | bronze cast in a fired gear mold | [crusher](/game/blocks/crusher), [windmill](/game/blocks/windmill), [ore washer](/game/blocks/ore_washer) |
+| [Bronze gear](/game/items/bronze_gear) | bronze cast in a fired gear mold | [windmill](/game/blocks/windmill), [ore washer](/game/blocks/ore_washer) |
 | Forged iron | an iron ring from the [anvil](/game/blocks/anvil) | [stamp mill](/game/structures/stamp_mill), [boiler](/game/structures/boiler) |
 | [Steel gear](/game/items/steel_gear) and [spring](/game/items/steel_spring) | forged from a steel bloom and quenched | [sawmill](/game/blocks/sawmill), [trip hammer](/game/blocks/trip_hammer), [assembler](/game/blocks/assembler), [mechanical bellows](/game/blocks/mechanical_bellows), [steam engine](/game/blocks/steam_engine), the [wrench](/game/items/wrench) |
 
@@ -34,7 +34,7 @@ The sources:
 | [Windmill](/game/blocks/windmill) | nothing solid stands in its sails' sweep; the higher above the sea, the harder it turns | 12 |
 | [Steam engine](/game/blocks/steam_engine) | it touches a lit, watered [boiler](/game/structures/boiler) | 32 |
 
-Every running machine draws from its network's capacity (the [crusher](/game/blocks/crusher) 4, the
+Every running machine draws from its network's capacity (the [quern](/game/blocks/quern) 2, the
 [sawmill](/game/blocks/sawmill) 8, the [stamp mill](/game/structures/stamp_mill) 8, the
 [mechanical bellows](/game/blocks/mechanical_bellows) 2). A network that draws more than its sources carry **stalls** and
 stands still until you add a source or take a machine off. Look at any power block to read its speed and load
@@ -45,30 +45,28 @@ slow end. Gearboxes that bring a loop back round at a different speed **jam** th
 [clutch](/game/blocks/clutch) is a shaft you can right-click to disengage, cutting off everything past it, and click again
 to engage.
 
-A [quern](/game/blocks/quern) under an upright spinning block grinds on its own while the network turns.
+A [quern](/game/blocks/quern) with the end of a spinning block (a shaft, a wheel, a crank) against it, from above or any side, grinds on its own while the network turns, one rotation at the hand's pace.
 
 <RecipeCard kind="craft" id="wooden_gear" />
 <RecipeCard kind="craft" id="hand_crank" />
 
 ## 2. Grinding and washing ore
 
-*Quests: Crushing It, Tilting at Windmills, Wash Day, Stamp Mill*
+*Quests: Tilting at Windmills, Wash Day, Stamp Mill*
 
 A machine joins a shaft end to end like another shaft, and also takes a shaft's end against any of its sides. Right-click
 an input into it to load a stack, right-click with anything else to take the stack back. While the network turns it works
 one unit at a time, as fast as its speed, and throws the result out on top (or into the chests and pipes around it, see
 below).
 
-- The [crusher](/game/blocks/crusher) grinds everything the quern does ([crushing recipes](/game/reference/crafting#crushing)).
 - The [ore washer](/game/blocks/ore_washer) needs water against it, or piped to it. It rinses crushed ore into washed
   ore, which melts into half as much metal again as crushed ore, and sifts out flecks of the metal the ore carries:
   copper gives tin, tin copper, lead silver, silver lead, gold silver. Iron is not washed
   ([ore washing](/game/reference/crafting#ore-washing)).
-- The [stamp mill](/game/structures/stamp_mill), a 2×2×2 structure of stamp mill frames, crushes three times as fast for
-  twice the power.
+- The [stamp mill](/game/structures/stamp_mill), a 2×2×2 structure of stamp mill frames, crushes everything the quern does ([crushing recipes](/game/reference/crafting#crushing)), a unit a second, for
+  8 power.
 
 <RecipeCard kind="cast" id="bronze_gear" />
-<RecipeCard kind="craft" id="crusher" />
 <RecipeCard kind="wash" id="crushed_copper" />
 
 ## 3. Steel machines
@@ -97,7 +95,7 @@ water.
 
 *Quests: Plumbing, Waterworks, Assembly Line*
 
-Each of a machine's six sides has a role. Untouched, the top **pulls** (a crusher or sawmill takes from a chest on it) and
+Each of a machine's six sides has a role. Untouched, the top **pulls** (a stamp mill or sawmill takes from a chest on it) and
 every other side **pushes** (results go into a chest against it). [Item pipes](/game/blocks/item_pipe) join each other and
 reach into every chest, machine and station they touch; an item never travels inside a pipe, it moves from one end to the
 other at once.
@@ -127,7 +125,7 @@ fits what it holds.
 the molds at its other ends, no faucet needed.
 
 The [assembler](/game/blocks/assembler) holds nothing of its own: pick a workbench recipe for it with the wrench and, once
-a stroke, it crafts it from the chests on its pulling sides, pushing the result out like a crusher.
+a stroke, it crafts it from the chests on its pulling sides, pushing the result out like a stamp mill.
 
 <RecipeCard kind="craft" id="item_pipe" />
 <RecipeCard kind="craft" id="wrench" />

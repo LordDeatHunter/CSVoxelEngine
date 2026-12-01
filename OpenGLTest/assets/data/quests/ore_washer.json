@@ -3,7 +3,7 @@
   "description": "An ore washer with water against it rinses crushed ore into washed ore, which melts into more metal, and sifts out flecks of the trace metal it carries.",
   "icon": "ore_washer",
   "pos": [8, 5.5],
-  "parents": ["crusher"],
+  "parents": ["hand_crank"],
   "requirements": [
     { "type": "craft", "item": "ore_washer" },
     { "type": "obtain", "item": "item/washed_copper" }

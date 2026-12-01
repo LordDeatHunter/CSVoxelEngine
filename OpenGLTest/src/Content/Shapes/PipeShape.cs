@@ -40,7 +40,7 @@ public static class PipeShape
         (byte)(off ? state | 1 << dir : state & ~(1 << dir));
 
     /// <summary>Whether block <paramref name="id"/> is a container a <paramref name="kind"/> pipe reaches into: for an item
-    /// pipe a chest, a crusher, a sawmill or any station with a port (<see cref="StationPortCatalog"/>); for a fluid pipe a
+    /// pipe a chest, a stamp mill, a sawmill or any station with a port (<see cref="StationPortCatalog"/>); for a fluid pipe a
     /// fluid, a fluid outlet, a tanning vat, a smeltery (a kiln that is its own vessel, any of its cells) or a cast mold or
     /// basin.</summary>
     public static bool IsPort(PipeKind kind, ushort id) => BlockType.ById[id] is { } type && kind switch

@@ -1,9 +1,9 @@
 {
   // Machines and chests (plans/TODO.md P-20): run with VOXEL_SCRIPT=visual-examples/machine-chests.json VOXEL_TIME=147
   // from OpenGLTest/. Shots land in visual/machine-chests/. On the grass of machines.json (ground 13): a water wheel drives
-  // a crusher through two shafts, with a chest against the crusher's south side (a pushing side by default). The flier
-  // feeds the crusher silver ore by hand, waits while it works ("worked": nothing lies on top of the crusher), then opens
-  // the chest ("chest": the crushed silver is inside).
+  // a sawmill through two shafts, with a chest against the sawmill's south side (a pushing side by default). The flier
+  // feeds the sawmill oak logs by hand, waits while it works ("worked": nothing lies on top of the sawmill), then opens
+  // the chest ("chest": the planks and sawdust are inside).
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
@@ -13,10 +13,10 @@
     { "op": "setblock", "pos": [146, 14, 272], "block": "water_wheel", "state": 2 },
     { "op": "setblock", "pos": [147, 14, 272], "block": "shaft", "state": 2 },
     { "op": "setblock", "pos": [148, 14, 272], "block": "shaft", "state": 2 },
-    { "op": "setblock", "pos": [149, 14, 272], "block": "crusher", "state": 2 },
+    { "op": "setblock", "pos": [149, 14, 272], "block": "sawmill", "state": 2 },
     { "op": "setblock", "pos": [149, 14, 273], "block": "wooden_chest" },
     { "op": "wait", "seconds": 1 },
-    { "op": "give", "block": "item/argentite_ore", "count": 4 },
+    { "op": "give", "block": "block/oak_log", "count": 4 },
     { "op": "teleport", "pos": [151.3, 14.9, 272.5], "yaw": 180, "pitch": -8 },
     { "op": "wait", "seconds": 0.5 },
     { "op": "place" },

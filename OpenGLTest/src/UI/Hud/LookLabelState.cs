@@ -9,7 +9,7 @@ namespace VoxelEngine.UI.Hud;
 /// (<see cref="LookLabel.State"/>), the targeted cell and its block's state byte, and the voxel
 /// light there (for the debug lines the profiler overlay adds), and an optional status line
 /// (<see cref="Detail"/>, the heat of a bloomery, a hammered piece) drawn after the icon of <see cref="DetailIcon"/> when
-/// one is set (what a crusher or a quern holds), and the station's progress <see cref="Bars"/>. Built by the world from
+/// one is set (what a stamp mill or a quern holds), and the station's progress <see cref="Bars"/>. Built by the world from
 /// the selection raycast; null with no target.
 /// </summary>
 public readonly record struct LookLabelState(

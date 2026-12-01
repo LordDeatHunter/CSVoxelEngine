@@ -127,7 +127,7 @@ public sealed class QuernManager
     /// <summary>
     /// Turns spinning tops and resolves each completed rotation: a 0.6 roll that consumes
     /// the waiting input and throws out its crush result, or keeps the input for the next
-    /// rotation. A quern under an upright power block that turns (<see cref="PowerManager.TurnsUpright"/>)
+    /// rotation. A quern at the end of a power block that turns (<see cref="PowerManager.TurnsQuern"/>)
     /// starts the next rotation by itself as soon as one ends, at the hand's pace and roll whatever the
     /// network's speed. A quern keeps its state while its block stands — the top entity only draws
     /// for tracked cells, so dropping an idle one would blink it out of the world. Cells
@@ -147,7 +147,7 @@ public sealed class QuernManager
                 _stale.Add(key);
                 continue;
             }
-            if (!state.Spinning && power.TurnsUpright((key.X, key.Y + 1, key.Z)))
+            if (!state.Spinning && power.TurnsQuern(key))
                 state.Spinning = true;
             if (!state.Spinning) continue;
             state.Angle += TwoPi * deltaTime / FullRotationSeconds;

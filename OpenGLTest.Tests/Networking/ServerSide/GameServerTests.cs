@@ -1087,27 +1087,28 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
-    public void ARemotePlayerFeedsAPoweredCrusherAndEveryClientSeesWhatItCrushes()
+    public void ARemotePlayerFeedsAPoweredSawmillAndEveryClientSeesWhatItSaws()
     {
         using var miller = Connect("Miller");
         using var watcher = Connect("Watcher");
         var arena = PrepareArena(miller.Server!.Value.Spawn);
-        // A crusher at eye height ahead, driven by a crank two cells along a west-east shaft
+        // A sawmill at eye height ahead, driven by a crank two cells along a west-east shaft and another beside it
         const byte alongX = 2;
-        var crusherCell = arena.Front;
-        SetCell(crusherCell, ContentRegistry.RequireBlock("crusher").Id, alongX);
-        SetCell(crusherCell + Vector3.UnitX, ContentRegistry.RequireBlock("shaft").Id, alongX);
-        SetCell(crusherCell + 2 * Vector3.UnitX, ContentRegistry.RequireBlock("hand_crank").Id, alongX);
+        var sawmillCell = arena.Front;
+        SetCell(sawmillCell, ContentRegistry.RequireBlock("sawmill").Id, alongX);
+        SetCell(sawmillCell + 3 * Vector3.UnitX, ContentRegistry.RequireBlock("hand_crank").Id, alongX);
+        SetCell(sawmillCell + Vector3.UnitX, ContentRegistry.RequireBlock("shaft").Id, alongX);
+        SetCell(sawmillCell + 2 * Vector3.UnitX, ContentRegistry.RequireBlock("hand_crank").Id, alongX);
         Tick(PowerConfig.SweepSeconds + 0.1);
 
-        var recipe = ContentRegistry.CrushRecipes[0];
+        var recipe = ContentRegistry.SawRecipes[0];
         GrantAsSurvival(miller, recipe.InputId, 1);
-        Assert.True(AwaitResult(miller, SendWorld(miller, WorldIntent.Use(arena.Eye, arena.AimAtFront, crusherCell))),
-            "the crusher refused the ore");
-        var key = ((int)crusherCell.X, (int)crusherCell.Y, (int)crusherCell.Z);
+        Assert.True(AwaitResult(miller, SendWorld(miller, WorldIntent.Use(arena.Eye, arena.AimAtFront, sawmillCell))),
+            "the sawmill refused the log");
+        var key = ((int)sawmillCell.X, (int)sawmillCell.Y, (int)sawmillCell.Z);
         Assert.Equal(1, _world.Machines.StateAt(key)?.Count);
 
-        // The watcher's mirror learns what the crusher holds from the station snapshot, for its look-at label
+        // The watcher's mirror learns what the sawmill holds from the station snapshot, for its look-at label
         var inbox = InboxOf(watcher);
         bool MirrorHoldsOre()
         {
@@ -1128,14 +1129,15 @@ public sealed class GameServerTests : IDisposable
         }
         var wait = Stopwatch.StartNew();
         while (!MirrorHoldsOre() && wait.Elapsed.TotalSeconds < 10) Tick(0.1);
-        Assert.True(MirrorHoldsOre(), "the watcher never saw what the crusher holds");
+        Assert.True(MirrorHoldsOre(), "the watcher never saw what the sawmill holds");
 
-        // The crank is turned on the server as a player's turn would; the crusher works the ore while it spins
+        // The cranks are turned on the server as a player's turn would; the sawmill works the log while they spin
         var crankKey = (key.Item1 + 2, key.Item2, key.Item3);
         var sw = Stopwatch.StartNew();
         while (!_world.Drops.Any(d => d.BlockId == recipe.ResultId) && sw.Elapsed.TotalSeconds < 20)
         {
             _world.Power.Crank(_world.GetChunkManager(), crankKey);
+            _world.Power.Crank(_world.GetChunkManager(), (key.Item1 + 3, key.Item2, key.Item3));
             Tick(0.25);
         }
         Assert.Contains(_world.Drops, d => d.BlockId == recipe.ResultId);
@@ -1188,6 +1190,7 @@ public sealed class GameServerTests : IDisposable
         while (!MirrorSpins() && sw.Elapsed.TotalSeconds < 10)
         {
             _world.Power.Crank(_world.GetChunkManager(), crankKey);
+            _world.Power.Crank(_world.GetChunkManager(), (key.Item1 + 3, key.Item2, key.Item3));
             Tick(0.1);
         }
         Assert.True(MirrorSpins(), "the watcher never saw the powered quern's top turn");

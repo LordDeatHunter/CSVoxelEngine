@@ -67,12 +67,24 @@ public sealed class PowerManager(Func<(int X, int Y, int Z), bool>? steam = null
     public float SpeedAt((int X, int Y, int Z) cell) =>
         _networkOf.TryGetValue(cell, out var network) ? network.SpeedOf(cell) : 0f;
 
-    /// <summary>Whether an upright (y-axis) power block that spins (a shaft, a crank, a wheel or a clutch) stands at the
-    /// cell and its network turns: what drives a quern under it (<see cref="QuernManager"/>).</summary>
-    public bool TurnsUpright((int X, int Y, int Z) cell) =>
-        _cells.TryGetValue(cell, out var power) && DrivesQuernBelow(power) && SpeedAt(cell) > 0f;
+    /// <summary>Whether a power block that spins (a shaft, a crank, a wheel or a clutch) points its end at the quern in
+    /// <paramref name="quern"/> (it lies along the axis the quern is on, in the next cell) and its network turns: what
+    /// drives the quern (<see cref="QuernManager"/>).</summary>
+    public bool TurnsQuern((int X, int Y, int Z) quern)
+    {
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var (sx, sy, sz) = PowerNetworks.Step(axis);
+            foreach (var sign in new[] { 1, -1 })
+            {
+                var next = (quern.X + sx * sign, quern.Y + sy * sign, quern.Z + sz * sign);
+                if (_cells.TryGetValue(next, out var power) && DrivesQuern(power, axis) && SpeedAt(next) > 0f) return true;
+            }
+        }
+        return false;
+    }
 
-    private static bool DrivesQuernBelow(PowerCell power) => power.Axis == 1 && power.Profile.Spins;
+    private static bool DrivesQuern(PowerCell power, int axisToQuern) => power.Axis == axisToQuern && power.Profile.Spins;
 
     /// <summary>
     /// One frame: rescans and rebuilds the networks every <see cref="PowerConfig.SweepSeconds"/>, sets each network's
@@ -187,10 +199,13 @@ public sealed class PowerManager(Func<(int X, int Y, int Z), bool>? steam = null
             foreach (var cell in network.Cells)
             {
                 _networkOf[cell.Cell] = network;
-                // A quern under an upright spinning block is driven by it, and draws on its network like a machine
-                if (DrivesQuernBelow(cell) && chunks.TryGetCell(cell.Cell.X, cell.Cell.Y - 1, cell.Cell.Z, out var below, out _)
-                    && BlockType.ById[below]?.Renderer == BlockRenderer.Quern)
-                    network.Draw += PowerConfig.QuernDraw * network.RatioOf(cell.Cell);
+                // A quern at the end of a spinning block is driven by it, and draws on its network like a machine
+                if (!cell.Profile.Spins) continue;
+                var (sx, sy, sz) = PowerNetworks.Step(cell.Axis);
+                foreach (var sign in new[] { 1, -1 })
+                    if (chunks.TryGetCell(cell.Cell.X + sx * sign, cell.Cell.Y + sy * sign, cell.Cell.Z + sz * sign, out var end, out _)
+                        && BlockType.ById[end]?.Renderer == BlockRenderer.Quern)
+                        network.Draw += PowerConfig.QuernDraw * network.RatioOf(cell.Cell);
             }
         }
         // A crank that is gone stops counting

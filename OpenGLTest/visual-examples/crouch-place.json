@@ -1,15 +1,15 @@
 {
   // A crouched right-click with a block in hand places it instead of working the block aimed at: run with
   // VOXEL_SCRIPT=visual-examples/crouch-place.json VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/crouch-place/.
-  // On the grass of power.json (ground 13): a crusher and a wooden chest side by side. Holding a chest, a plain click on
+  // On the grass of power.json (ground 13): a sawmill and a wooden chest side by side. Holding a chest, a plain click on
   // each claims it ("plain": nothing placed), then crouched clicks put a chest on top of the
-  // crusher and another on top of the chest ("crouched").
+  // sawmill and another on top of the chest ("crouched").
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
     { "op": "teleport", "pos": [146.5, 15.6, 279.5], "yaw": -90, "pitch": -15 },
     { "op": "wait", "seconds": 14 },
-    { "op": "setblock", "pos": [147, 14, 274], "block": "crusher", "state": 2 },
+    { "op": "setblock", "pos": [147, 14, 274], "block": "sawmill", "state": 2 },
     { "op": "setblock", "pos": [149, 14, 274], "block": "wooden_chest" },
     { "op": "wait", "seconds": 1 },
     { "op": "give", "block": "block/wooden_chest", "count": 4 },

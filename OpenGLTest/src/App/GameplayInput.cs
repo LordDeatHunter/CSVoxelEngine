@@ -83,7 +83,7 @@ internal sealed class GameplayInput
     /// <summary>The anvil's recipe list, opened by a hammer's right-click on an anvil holding a metal stack.</summary>
     internal ForgeInput Forge { get; }
 
-    /// <summary>The wrench's side configuration, opened by a wrench's right-click on a pipe, a crusher or a sawmill.</summary>
+    /// <summary>The wrench's side configuration, opened by a wrench's right-click on a pipe, a stamp mill or a sawmill.</summary>
     internal SideConfigInput SideConfig { get; }
 
     /// <summary>The [P] quest book.</summary>

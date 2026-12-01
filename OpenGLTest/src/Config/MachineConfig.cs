@@ -1,13 +1,13 @@
 namespace VoxelEngine.Config;
 
-/// <summary>Tuning of the powered machines (<c>Simulation/Power/MachineManager</c>, plans/TODO.md P-21): the crusher, the
+/// <summary>Tuning of the powered machines (<c>Simulation/Power/MachineManager</c>, plans/TODO.md P-21): the stamp mill, the
 /// mechanical bellows and the sawmill.</summary>
 public static class MachineConfig
 {
-    /// <summary>Most units of one input a crusher or a sawmill holds.</summary>
+    /// <summary>Most units of one input a stamp mill or a sawmill holds.</summary>
     public const int InputCap = 16;
 
-    /// <summary>Seconds between two pulls of a crusher or a sawmill from the chests on its pulling sides.</summary>
+    /// <summary>Seconds between two pulls of a stamp mill or a sawmill from the chests on its pulling sides.</summary>
     public const float PortSeconds = 0.5f;
 
     /// <summary>Seconds between two strokes of a mechanical bellows on a network turning at speed 1 (faster networks

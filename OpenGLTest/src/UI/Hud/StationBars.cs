@@ -184,7 +184,7 @@ public static class StationBars
             ? [new StationBar("Grinding", state.Angle / MathF.Tau, StationBarKind.Progress)]
             : null;
 
-    /// <summary>The bar of a crusher or sawmill holding something: how far the unit being worked is
+    /// <summary>The bar of a stamp mill or sawmill holding something: how far the unit being worked is
     /// (<paramref name="seconds"/> a unit at speed 1), captioned with its speed, or why its <paramref name="network"/>
     /// stands still. Null for an empty machine.</summary>
     public static List<StationBar>? Machine(MachineManager.MachineState? state, float seconds, float speed,
@@ -194,7 +194,7 @@ public static class StationBars
                 StationBarKind.Progress)]
             : null;
 
-    /// <summary>The status line of a machine: what a crusher or sawmill holds and how many (or that it is empty, and
+    /// <summary>The status line of a machine: what a stamp mill or sawmill holds and how many (or that it is empty, and
     /// its speed), and what its picked recipe makes (<paramref name="makes"/>, null on auto), and a bellows' speed; a
     /// stalled or jammed <paramref name="network"/> says so instead of its speed.</summary>
     public static string MachineDetail(MachineKind kind, float speed, MachineManager.MachineState? state,

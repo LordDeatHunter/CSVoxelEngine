@@ -1,10 +1,10 @@
 {
   // Item pipes and the wrench (plans/TODO.md P-20): run with VOXEL_SCRIPT=visual-examples/pipes.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/pipes/. On the grass of machines.json (ground 13): a water wheel drives a crusher;
+  // OpenGLTest/. Shots land in visual/pipes/. On the grass of machines.json (ground 13): a water wheel drives a sawmill;
   // two item pipes run south from it into a chest, a pipe branches east off the second one (a T), and one more pipe east
   // of that switched its west side off (state 4), so it stands alone with no arm toward the branch. The flier feeds the
-  // crusher silver ore ("pipes": the run, the T and the cut pipe), waits while the crushed silver rides the pipes, opens
-  // the chest ("chest": the crushed silver inside), then opens the side configuration of the pipe at the T with a wrench, cuts its east side and
+  // sawmill oak logs ("pipes": the run, the T and the cut pipe), waits while the planks ride the pipes, opens
+  // the chest ("chest": the planks inside), then opens the side configuration of the pipe at the T with a wrench, cuts its east side and
   // sets its north side to both ("wrench": the panel, one row per side), and looks again ("cut": the branch stands apart).
   "steps": [
     { "op": "creative", "on": true },
@@ -15,14 +15,14 @@
     { "op": "setblock", "pos": [146, 14, 272], "block": "water_wheel", "state": 2 },
     { "op": "setblock", "pos": [147, 14, 272], "block": "shaft", "state": 2 },
     { "op": "setblock", "pos": [148, 14, 272], "block": "shaft", "state": 2 },
-    { "op": "setblock", "pos": [149, 14, 272], "block": "crusher", "state": 2 },
+    { "op": "setblock", "pos": [149, 14, 272], "block": "sawmill", "state": 2 },
     { "op": "setblock", "pos": [149, 14, 273], "block": "item_pipe" },
     { "op": "setblock", "pos": [149, 14, 274], "block": "item_pipe" },
     { "op": "setblock", "pos": [149, 14, 275], "block": "wooden_chest" },
     { "op": "setblock", "pos": [150, 14, 274], "block": "item_pipe" },
     { "op": "setblock", "pos": [151, 14, 274], "block": "item_pipe", "state": 4 },
     { "op": "wait", "seconds": 1 },
-    { "op": "give", "block": "item/argentite_ore", "count": 4 },
+    { "op": "give", "block": "block/oak_log", "count": 4 },
     { "op": "teleport", "pos": [151.3, 14.9, 272.5], "yaw": 180, "pitch": -8 },
     { "op": "wait", "seconds": 0.5 },
     { "op": "place" },

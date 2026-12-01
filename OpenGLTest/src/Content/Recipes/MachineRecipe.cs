@@ -6,7 +6,7 @@ namespace VoxelEngine.Content.Recipes;
 /// <summary>
 /// One recipe a powered machine works (plans/TODO.md P-21): any of <see cref="InputIds"/>, <see cref="InputCount"/> of it a
 /// unit, into <see cref="ResultCount"/> of <see cref="ResultId"/> and the <see cref="Byproducts"/>. Made from a machine's own
-/// recipe folder (a crusher's <c>recipes/crush</c>, a sawmill's <c>recipes/saw</c>, one input a unit) or from a crafting recipe
+/// recipe folder (a stamp mill's <c>recipes/crush</c>, a sawmill's <c>recipes/saw</c>, one input a unit) or from a crafting recipe
 /// of one ingredient that the machine's tool would work by hand (the sawmill takes every <c>saw</c> recipe).
 /// </summary>
 public sealed record MachineRecipe(string Name, IReadOnlyList<ushort> InputIds, int InputCount, ushort ResultId,

@@ -237,7 +237,7 @@ internal sealed class LeftClickAction
         return StationBars.Mold(blockId, _world.Casting.StateAt(x, y, z));
     }
 
-    // The item a crusher, sawmill or quern under the crosshair holds, drawn beside its status line; 0 for anything else
+    // The item a stamp mill, sawmill or quern under the crosshair holds, drawn beside its status line; 0 for anything else
     private ushort DetailIconAt(ushort blockId, int x, int y, int z)
     {
         var type = BlockType.ById[blockId];

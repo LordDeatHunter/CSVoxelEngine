@@ -13,7 +13,7 @@ using Xunit;
 namespace VoxelEngine.Tests.Simulation.Power;
 
 /// <summary>
-/// The powered machines (plans/TODO.md P-21): a crusher or a sawmill works its input only while its network turns and
+/// The powered machines (plans/TODO.md P-21): a sawmill works its input only while its network turns and
 /// throws out its recipe's result and byproducts; it takes only an input it has a recipe for, never a second kind on top of
 /// the first, and stops at its cap; a mechanical bellows strokes only while turning; a machine whose block is gone drops
 /// what it held; and what a machine holds survives a save.
@@ -141,21 +141,18 @@ public sealed class MachineTests
 
     private static bool NoPump((int X, int Y, int Z) cell, float fall) => false;
 
-    // An input the machine has a recipe for
-    private static ushort InputOf(string machine) =>
-        machine == "crusher" ? ContentRegistry.CrushRecipes[0].InputId : ContentRegistry.SawRecipes[0].InputId;
+    // An input the sawmill has a recipe for
+    private static ushort SawInput => ContentRegistry.SawRecipes[0].InputId;
 
-    [Theory]
-    [InlineData("crusher")]
-    [InlineData("sawmill")]
-    public void AMachineWorksOnlyWhileItsNetworkTurnsAndThrowsOutItsRecipe(string machine)
+    [Fact]
+    public void AMachineWorksOnlyWhileItsNetworkTurnsAndThrowsOutItsRecipe()
     {
-        var (manager, _) = PoweredMachine(machine);
+        var (manager, _) = PoweredMachine("sawmill");
         var power = new PowerManager();
         var machines = new MachineManager();
         var drops = new DropManager();
         var kind = MachineManager.KindAt(manager, MachineCell);
-        var input = InputOf(machine);
+        var input = SawInput;
         Assert.Equal(2, machines.TryInsert(MachineCell, kind, input, 2));
 
         // Still: nothing happens however long it waits
@@ -185,16 +182,16 @@ public sealed class MachineTests
     [Fact]
     public void TheLookAtBarShowsWhatAMachineHoldsAndFillsWhileItWorks()
     {
-        var (manager, _) = PoweredMachine("crusher");
+        var (manager, _) = PoweredMachine("sawmill");
         var power = new PowerManager();
         var machines = new MachineManager();
-        var seconds = BlockType.ById[ContentRegistry.RequireBlock("crusher").Id]!.Power!.Seconds;
+        var seconds = BlockType.ById[ContentRegistry.RequireBlock("sawmill").Id]!.Power!.Seconds;
         Assert.Null(StationBars.Machine(machines.StateAt(MachineCell), seconds, 1f));
 
-        var input = InputOf("crusher");
-        machines.TryInsert(MachineCell, MachineKind.Crush, input, 3);
+        var input = SawInput;
+        machines.TryInsert(MachineCell, MachineKind.Saw, input, 3);
         var before = Assert.Single(StationBars.Machine(machines.StateAt(MachineCell), seconds, 1f)!);
-        var detail = StationBars.MachineDetail(MachineKind.Crush, 1f, machines.StateAt(MachineCell));
+        var detail = StationBars.MachineDetail(MachineKind.Saw, 1f, machines.StateAt(MachineCell));
         Assert.Contains(Inventory.DisplayName(input), detail);
         Assert.Contains("3", detail);
 
@@ -202,7 +199,7 @@ public sealed class MachineTests
         power.Update(0.1f, manager, authoritative: true);
         machines.Update(0.1f, manager, power, new DropManager(), Chests, new PipeManager(), NoPump);
         var after = Assert.Single(StationBars.Machine(machines.StateAt(MachineCell), seconds, power.SpeedAt(MachineCell))!);
-        Assert.True(after.Fraction > before.Fraction, "the bar did not fill while the crusher worked");
+        Assert.True(after.Fraction > before.Fraction, "the bar did not fill while the sawmill worked");
         Assert.InRange(after.Fraction, 0f, 1f);
     }
 
@@ -210,8 +207,8 @@ public sealed class MachineTests
     public void AMachineTakesOnlyItsOwnInputsOneKindAtATimeUpToItsCap()
     {
         var machines = new MachineManager();
-        var crushable = InputOf("crusher");
-        var sawable = InputOf("sawmill");
+        var crushable = ContentRegistry.CrushRecipes[0].InputId;
+        var sawable = SawInput;
         Assert.Equal(0, machines.TryInsert(MachineCell, MachineKind.Crush, sawable, 1));
         Assert.Equal(0, machines.TryInsert(MachineCell, MachineKind.Bellows, crushable, 1));
 
@@ -263,12 +260,12 @@ public sealed class MachineTests
     [Fact]
     public void AMachineWhoseBlockIsGoneDropsWhatItHeld()
     {
-        var (manager, chunk) = PoweredMachine("crusher");
+        var (manager, chunk) = PoweredMachine("sawmill");
         var power = new PowerManager();
         var machines = new MachineManager();
         var drops = new DropManager();
-        var input = InputOf("crusher");
-        machines.TryInsert(MachineCell, MachineKind.Crush, input, 3);
+        var input = SawInput;
+        machines.TryInsert(MachineCell, MachineKind.Saw, input, 3);
 
         chunk.SetBlockRaw(MachineCell.X, MachineCell.Y, MachineCell.Z, 0, 0);
         machines.Update(0.1f, manager, power, drops, Chests, new PipeManager(), NoPump);
@@ -280,7 +277,7 @@ public sealed class MachineTests
     public void WhatAMachineHoldsSurvivesASave()
     {
         var machines = new MachineManager();
-        var input = InputOf("sawmill");
+        var input = SawInput;
         machines.TryInsert(MachineCell, MachineKind.Saw, input, 5);
 
         var restored = new MachineManager();

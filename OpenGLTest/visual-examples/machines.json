@@ -1,11 +1,11 @@
 {
   // Powered machines (plans/TODO.md P-21): run with VOXEL_SCRIPT=visual-examples/machines.json VOXEL_TIME=147 from
   // OpenGLTest/. Shots land in visual/machines/. On the grass of power.json (ground 13): two water wheels standing in water,
-  // each driving a west-east run of two shafts, a crusher on the end of the north run and a sawmill on the end of the
-  // south one. The flier puts silver ore into the crusher and oak logs into the sawmill with right-clicks ("fed": the
-  // machines at rest in the chunk, the shafts turning; "label": the look-at label on the crusher, its ore's icon and count,
+  // each driving a west-east run of two shafts, a quern on the end of the north run and a sawmill on the end of the
+  // south one. The flier puts silver ore into the quern and oak logs into the sawmill with right-clicks ("fed": the
+  // machines at rest in the chunk, the shafts turning; "label": the look-at label on the sawmill, its logs' icon and count,
   // progress bar and network speed; "quern_label": a quern beside them holding the ore, its icon and name), then waits while they work and looks at both from the east
-  // ("worked": crushed silver on top of the crusher, planks and sawdust on top of the sawmill). Then a quern with an
+  // ("worked": crushed silver on top of the quern, planks and sawdust on top of the sawmill). Then a quern with an
   // upright hand crank standing on it is fed silver ore and the crank turned once: "powered_quern_a" and "_b", 0.6 s
   // apart, show its top at two angles with nobody at its handle; "parts" is the hotbar holding the wooden gear, the bronze
   // gear, the gear mold and the steel saw blade. Last eight stamp mill frames are built into a cube and converted by a
@@ -39,7 +39,7 @@
     { "op": "setblock", "pos": [146, 14, 272], "block": "water_wheel", "state": 2 },
     { "op": "setblock", "pos": [147, 14, 272], "block": "shaft", "state": 2 },
     { "op": "setblock", "pos": [148, 14, 272], "block": "shaft", "state": 2 },
-    { "op": "setblock", "pos": [149, 14, 272], "block": "crusher", "state": 2 },
+    { "op": "setblock", "pos": [149, 14, 272], "block": "quern" },
     { "op": "wait", "seconds": 1 },
     { "op": "give", "block": "block/oak_log", "count": 4 },
     { "op": "teleport", "pos": [149.5, 14.9, 279.3], "yaw": -90, "pitch": -8 },

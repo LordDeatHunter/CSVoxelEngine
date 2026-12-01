@@ -56,7 +56,7 @@ public sealed class PowerNetwork
     /// <summary>The summed capacity of the sources running now (the server's in multiplayer).</summary>
     public float Capacity { get; set; }
 
-    /// <summary>The summed draw of its machines (and the querns its upright blocks drive), each scaled by its ratio.</summary>
+    /// <summary>The summed draw of its machines (and the querns the ends of its blocks drive), each scaled by its ratio.</summary>
     public float Draw { get; set; }
 
     /// <summary>Whether its draw is more than its running sources carry: a stalled network stands still.</summary>

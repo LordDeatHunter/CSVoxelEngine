@@ -170,7 +170,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       QuernManager.cs          # block-entity registry for querns: one crushable unit per cell plus a one-rotation spin timer
       Power/                   # the power networks (P-19): PowerNetworks (GL-free joining and keys, PowerCell, PowerNetwork),
                                #   PowerManager (the sweep, cranks and wheels, speeds and angles, the speeds on the wire),
-                               #   MachineManager (P-21: crushers, sawmills and mechanical bellows worked at their network's speed,
+                               #   MachineManager (P-21: stamp mills, sawmills and mechanical bellows worked at their network's speed,
                                #   the picked recipes), MachineRecipes (each machine kind's recipe list, fixed order; auto and picks),
                                #   MachineStructures (the machine multiblocks' integrity sweep), SteamSupply (a steam engine's
                                #   boiler: lit and watered)

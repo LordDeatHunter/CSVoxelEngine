@@ -17,13 +17,13 @@ namespace VoxelEngine.Simulation.Power;
 
 /// <summary>
 /// The powered machines (plans/TODO.md P-21): the machine blocks of the power networks (<see cref="PowerKind.Machine"/>)
-/// worked at their network's speed. A crusher or a sawmill holds a stack of one input (up to
+/// worked at their network's speed. A stamp mill or a sawmill holds a stack of one input (up to
 /// <see cref="MachineConfig.InputCap"/>, put in by right-click, <see cref="TryInsert"/>) and works one unit (its recipe's
 /// input count) for its block's <see cref="PowerProfile.Seconds"/> at speed 1 by the recipe its player picked
 /// (<see cref="Pick"/>, <see cref="MachineRecipes"/>; the first that takes the input until one is picked), throwing the
 /// recipe's result and byproducts out on top of itself; a
 /// mechanical bellows strokes the tuyere it stands against every <see cref="MachineConfig.BellowsStrokeSeconds"/> at speed
-/// 1. A crusher or a sawmill also moves items through the chests against it by its side roles (<see cref="Ports"/>,
+/// 1. A stamp mill or a sawmill also moves items through the chests against it by its side roles (<see cref="Ports"/>,
 /// plans/TODO.md P-20): every <see cref="MachineConfig.PortSeconds"/> it pulls an input it has a recipe for from a chest
 /// on a pulling side, and what it makes goes into a chest or an item pipe (<see cref="PipeManager.Deliver"/>) on a pushing
 /// side, or out on top of it when none takes it.
@@ -35,7 +35,7 @@ public sealed class MachineManager(
     Func<(int X, int Y, int Z), bool>? pipedWater = null,
     Action<(int X, int Y, int Z), float>? strike = null)
 {
-    /// <summary>What one crusher or sawmill holds: its input, how many, and how far the unit being worked is.</summary>
+    /// <summary>What one stamp mill or sawmill holds: its input, how many, and how far the unit being worked is.</summary>
     public sealed class MachineState
     {
         public ushort InputId;
@@ -126,7 +126,7 @@ public sealed class MachineManager(
     }
 
     /// <summary>
-    /// One authoritative frame: drops what a machine whose block is gone held, lets the crushers and sawmills pull from
+    /// One authoritative frame: drops what a machine whose block is gone held, lets the stamp mills and sawmills pull from
     /// the chests on their pulling sides every <see cref="MachineConfig.PortSeconds"/>, then works every machine of
     /// <paramref name="power"/>'s turning networks. A finished unit goes into the chests on the machine's pushing sides,
     /// and what none takes out on top of it; a bellows stroke calls <paramref name="pumpBellows"/> with its cell and

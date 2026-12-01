@@ -13,7 +13,7 @@ namespace VoxelEngine.Interaction;
 
 /// <summary>
 /// The wrench's side configuration (plans/TODO.md P-20): a right-click with a wrench (<see cref="ItemUseAction.ConfigureSides"/>)
-/// on an item or fluid pipe, a crusher or a sawmill opens its panel (<see cref="TryOpen"/>, the local player's own business), and
+/// on an item or fluid pipe, a stamp mill or a sawmill opens its panel (<see cref="TryOpen"/>, the local player's own business), and
 /// each change on it is one <see cref="Apply"/>: a side's role (<see cref="SideRoles"/>: the pipe's or the machine's) and,
 /// on a pipe, whether that side connects at all (a bit of the pipe's state byte, <see cref="PipeShape.IsOff"/>, written
 /// through the edit hooks so it meshes, saves and reaches every client as a cell change). Singleplayer applies it here; a
@@ -51,7 +51,7 @@ internal sealed class SideConfigInteraction(World world, ChunkManager chunks, Ac
             : world.Pipes.Ports;
     }
 
-    /// <summary>A right-click with a wrench on a pipe, a crusher or a sawmill claims the click and names the cell, whose
+    /// <summary>A right-click with a wrench on a pipe, a stamp mill or a sawmill claims the click and names the cell, whose
     /// panel the local player opens; it changes nothing.</summary>
     internal bool TryOpen(float maxDistance, PlayerContext player, out Vector3 cell)
     {

@@ -16,7 +16,7 @@ using VoxelEngine.UI.SideConfig;
 namespace VoxelEngine.App;
 
 /// <summary>
-/// The wrench's side configuration input (plans/TODO.md P-20): a right-click with a wrench on an item pipe, a crusher or a
+/// The wrench's side configuration input (plans/TODO.md P-20): a right-click with a wrench on an item pipe, a stamp mill or a
 /// sawmill (<see cref="RightClickOutcome.SideConfig"/>) opens the panel; a click on a role button sets that side's role,
 /// a click on a pipe's LINKED/CUT toggle switches that side's connection (<see cref="SideConfigInteraction.Apply"/>). The
 /// cursor is free and the look frozen while it is up; it closes on CLOSE, E or Escape, the pause menu, the death screen,

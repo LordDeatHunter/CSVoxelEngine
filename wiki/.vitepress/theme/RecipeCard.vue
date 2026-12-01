@@ -14,7 +14,7 @@ const recipe = ref<any>(null)
 const STATIONS: Record<string, { label: string; block?: string }> = {
   craft: { label: 'Crafting' },
   cook: { label: 'Campfire', block: 'branch_pile' },
-  crush: { label: 'Quern or crusher', block: 'quern' },
+  crush: { label: 'Quern or stamp mill', block: 'quern' },
   saw: { label: 'Sawmill', block: 'sawmill' },
   wash: { label: 'Ore washer', block: 'ore_washer' },
   bake: { label: 'Bake chamber', block: 'mud_brick_kiln' },

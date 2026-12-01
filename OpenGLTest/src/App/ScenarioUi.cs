@@ -269,7 +269,7 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
                     throw new InvalidOperationException("opening a side configuration needs a wrench in hand (give one first).");
                 sideConfig.Open(world, cell!.Value);
                 if (!sideConfig.IsOpen)
-                    throw new InvalidOperationException($"{cell} is no pipe, crusher or sawmill in reach.");
+                    throw new InvalidOperationException($"{cell} is no pipe, stamp mill or sawmill in reach.");
                 break;
             case "set":
                 sideConfig.Set(world, face, role switch

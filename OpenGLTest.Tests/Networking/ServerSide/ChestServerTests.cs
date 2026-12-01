@@ -484,11 +484,11 @@ public sealed class ChestServerTests : IDisposable
     }
 
     [Fact]
-    public void ACrusherFillsTheChestBesideItFromTheChestAboveAndAViewerSeesItArrive()
+    public void ASawmillFillsTheChestBesideItFromTheChestAboveAndAViewerSeesItArrive()
     {
         var a = Connect("Alice");
-        // The output chest, with a crusher east of it (the chest is on its west side, a pushing side by default), a chest
-        // on top of the crusher (its pulling side) and a crank turning it from two cells further east
+        // The output chest, with a sawmill east of it (the chest is on its west side, a pushing side by default), a chest
+        // on top of the sawmill (its pulling side) and two cranks turning it, one two cells further east
         var output = PlaceChest(a);
         var manager = _world.GetChunkManager();
         void Set(int dx, int dy, string block, byte state)
@@ -499,11 +499,12 @@ public sealed class ChestServerTests : IDisposable
             manager.ChunkAt(x, y, z)!.SetBlockRaw(lx, ly, lz, ContentRegistry.RequireBlock(block).Id, state);
         }
         const byte alongX = 2;
-        Set(1, 0, "crusher", alongX);
+        Set(1, 0, "sawmill", alongX);
+        Set(4, 0, "hand_crank", alongX);
         Set(2, 0, "shaft", alongX);
         Set(3, 0, "hand_crank", alongX);
         Set(1, 1, "wooden_chest", 0);
-        var recipe = ContentRegistry.CrushRecipes[0];
+        var recipe = ContentRegistry.SawRecipes[0];
         ChestTransfer.Place(_world.Chests.Open(manager, output.X + 1, output.Y + 1, output.Z)!, recipe.InputId, 1);
 
         Open(a, output);
@@ -512,6 +513,7 @@ public sealed class ChestServerTests : IDisposable
         while (!(_inboxes[a].Contents?.CountOf(recipe.ResultId) > 0) && sw.Elapsed.TotalSeconds < 20)
         {
             _world.Power.Crank(manager, crank);
+            _world.Power.Crank(manager, (crank.Item1 + 1, crank.Item2, crank.Item3));
             for (var i = 0; i < 10; i++) Tick(0.05);
         }
         Assert.Equal(recipe.ResultCount, _inboxes[a].Contents!.CountOf(recipe.ResultId));

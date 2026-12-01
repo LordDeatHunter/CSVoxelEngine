@@ -61,18 +61,18 @@ public sealed class PowerTests
     [Fact]
     public void AMachineTakesAShaftEndAgainstAnySideWhateverItsOwnAxis()
     {
-        var crusher = ContentRegistry.RequireBlock("crusher");
+        var machine = ContentRegistry.RequireBlock("ore_washer");
         var cells = new Dictionary<(int X, int Y, int Z), PowerCell>();
         void Add(PowerCell c) => cells[c.Cell] = c;
-        // An upright crusher (placed on a floor) with a west-east shaft's end against its east side
-        Add(Cell(0, 0, 0, crusher, Upright));
+        // An upright machine (placed on a floor) with a west-east shaft's end against its east side
+        Add(Cell(0, 0, 0, machine, Upright));
         Add(Cell(1, 0, 0, Shaft, AlongX));
-        // A north-south shaft's end against its south side: the crusher links the two runs
+        // A north-south shaft's end against its south side: the machine links the two runs
         Add(Cell(0, 0, 1, Shaft, AlongZ));
-        // A shaft lying across the crusher's north side (along X) shows no end to it: apart
+        // A shaft lying across the machine's north side (along X) shows no end to it: apart
         Add(Cell(0, 0, -1, Shaft, AlongX));
         // A second machine beside the first on a different axis: machines do not join each other across
-        Add(Cell(-1, 0, 0, crusher, AlongZ));
+        Add(Cell(-1, 0, 0, machine, AlongZ));
 
         var networks = PowerNetworks.Build(cells);
         var joined = Assert.Single(networks, n => n.Cells.Any(c => c.Cell == (0, 0, 0)));
@@ -183,19 +183,19 @@ public sealed class PowerTests
         Assert.True(high > low && low > 0f, $"wind {low} low, {high} high");
     }
 
-    private static BlockType Crusher => ContentRegistry.RequireBlock("crusher");
+    private static BlockType Machine => ContentRegistry.RequireBlock("ore_washer");
     private static BlockType Gearbox => ContentRegistry.RequireBlock("gearbox");
     private static BlockType Clutch => ContentRegistry.RequireBlock("clutch");
 
     [Fact]
     public void ANetworkStallsWhenItsMachinesDrawMoreThanItsRunningSourcesCarry()
     {
-        // A crank driving a west-east run of crushers end to end, as many as its capacity carries
-        var fits = (int)(Crank.Power!.Capacity / Crusher.Power!.Draw);
-        Assert.True(fits >= 1, "one crank carries no crusher at all");
+        // A crank driving a west-east run of machines end to end, as many as its capacity carries
+        var fits = (int)(Crank.Power!.Capacity / Machine.Power!.Draw);
+        Assert.True(fits >= 1, "one crank carries no machine at all");
         var (manager, chunk) = Area();
         chunk.SetBlockRaw(1, 2, 2, Crank.Id, AlongX);
-        for (var i = 0; i < fits; i++) chunk.SetBlockRaw(2 + i, 2, 2, Crusher.Id, AlongX);
+        for (var i = 0; i < fits; i++) chunk.SetBlockRaw(2 + i, 2, 2, Machine.Id, AlongX);
         var power = new PowerManager();
         power.Update(PowerConfig.SweepSeconds, manager, authoritative: true);
         power.Crank(manager, (1, 2, 2));
@@ -203,8 +203,8 @@ public sealed class PowerTests
         Assert.True(power.SpeedAt((2, 2, 2)) > 0f, "a crank carrying what it can stood still");
         Assert.False(power.NetworkAt((2, 2, 2))!.Stalled);
 
-        // One more crusher is more than it carries: the whole run stands still, the sources' turn spent on nothing
-        chunk.SetBlockRaw(2 + fits, 2, 2, Crusher.Id, AlongX);
+        // One more machine is more than it carries: the whole run stands still, the sources' turn spent on nothing
+        chunk.SetBlockRaw(2 + fits, 2, 2, Machine.Id, AlongX);
         power.Update(PowerConfig.SweepSeconds, manager, authoritative: true);
         power.Crank(manager, (1, 2, 2));
         power.Update(0.05f, manager, authoritative: true);
@@ -216,7 +216,7 @@ public sealed class PowerTests
     [Fact]
     public void AGearboxDoublesTheSpeedAndTheDrawPastItsFastEndAndHalvesThemPastItsSlowEnd()
     {
-        // crank, shaft, gearbox, shaft, crusher along X; the gearbox's fast end (its facing) east, toward the crusher
+        // crank, shaft, gearbox, shaft, machine along X; the gearbox's fast end (its facing) east, toward the machine
         const byte facingEast = 3, facingWest = 2;
         PowerNetwork Run(byte gearboxFacing)
         {
@@ -226,7 +226,7 @@ public sealed class PowerTests
             Add(Cell(1, 0, 0, Shaft, AlongX));
             Add(Cell(2, 0, 0, Gearbox, gearboxFacing));
             Add(Cell(3, 0, 0, Shaft, AlongX));
-            Add(Cell(4, 0, 0, Crusher, AlongX));
+            Add(Cell(4, 0, 0, Machine, AlongX));
             return Assert.Single(PowerNetworks.Build(cells));
         }
 
@@ -234,7 +234,7 @@ public sealed class PowerTests
         Assert.False(up.Jammed);
         Assert.Equal(up.RatioOf((1, 0, 0)), up.RatioOf((2, 0, 0)));
         Assert.Equal(PowerProfile.GearboxRatio * up.RatioOf((1, 0, 0)), up.RatioOf((3, 0, 0)));
-        Assert.Equal(Crusher.Power!.Draw * up.RatioOf((4, 0, 0)), up.Draw, 3);
+        Assert.Equal(Machine.Power!.Draw * up.RatioOf((4, 0, 0)), up.Draw, 3);
 
         var down = Run(facingWest);
         Assert.Equal(1f / PowerProfile.GearboxRatio, down.RatioOf((3, 0, 0)) / down.RatioOf((1, 0, 0)), 4);
@@ -256,15 +256,15 @@ public sealed class PowerTests
     [Fact]
     public void ALoopWhoseGearboxesBringItBackAtAnotherSpeedJams()
     {
-        // A square of four crushers at the corners joined by shafts, flat on the ground
+        // A square of four machines at the corners joined by shafts, flat on the ground
         Dictionary<(int X, int Y, int Z), PowerCell> Ring(bool gearbox)
         {
             var cells = new Dictionary<(int X, int Y, int Z), PowerCell>();
             void Add(PowerCell c) => cells[c.Cell] = c;
-            Add(Cell(0, 0, 0, Crusher, AlongX));
-            Add(Cell(2, 0, 0, Crusher, AlongX));
-            Add(Cell(2, 0, 2, Crusher, AlongX));
-            Add(Cell(0, 0, 2, Crusher, AlongX));
+            Add(Cell(0, 0, 0, Machine, AlongX));
+            Add(Cell(2, 0, 0, Machine, AlongX));
+            Add(Cell(2, 0, 2, Machine, AlongX));
+            Add(Cell(0, 0, 2, Machine, AlongX));
             Add(Cell(1, 0, 0, Shaft, AlongX));
             Add(Cell(2, 0, 1, Shaft, AlongZ));
             Add(Cell(1, 0, 2, Shaft, AlongX));

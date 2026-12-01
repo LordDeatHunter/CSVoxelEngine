@@ -9,7 +9,7 @@ namespace VoxelEngine.Simulation.Power;
 
 /// <summary>
 /// The recipes each kind of powered machine works (plans/TODO.md P-21), GL-free and in a fixed order, so a recipe's index
-/// means the same on the server, every client and the wire: a crusher's are the quern's (<c>recipes/crush</c>); a sawmill's
+/// means the same on the server, every client and the wire: a stamp mill's are the quern's (<c>recipes/crush</c>); a sawmill's
 /// are its own (<c>recipes/saw</c>: a log into planks and sawdust) followed by every crafting recipe of one ingredient that
 /// needs the <c>saw</c> tool (planks, slabs, stairs, doors, trapdoors, the wooden gear), less the inputs a saw recipe of the
 /// same result already covers (a log is sawn into planks once, with its sawdust). A machine works the recipe its player

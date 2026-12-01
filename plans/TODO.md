@@ -141,10 +141,10 @@ the other while still being faster together.
   pipes and the wrench", "Fluid pipes"); item pipes feed and empty every station with an inventory through its named
   ports. Left: belts, and carts (moving collision, `F-10`).
 - [ ] **`P-21` · Machine chains & processing** — P2, L.
-  The powered crusher (post-bronze, cast bronze gears), sawmill (steel tier, a forged steel saw blade) and mechanical
+  The sawmill (steel tier, a forged steel saw blade) and mechanical
   bellows shipped (recipes-and-metalworks.md "Powered machines"); the sawmill works every saw recipe by the recipe its
   wrench picked; the ore washer turns crushed ore into washed ore and a trace metal's flecks (a two-step chain with a
-  byproduct); the stamp mill is the crusher's iron-tier multiblock step, and the trip hammer lands an anvil's hits by
+  byproduct); the stamp mill is the powered crusher, an iron-tier multiblock (the quern turns by a shaft's end against it), and the trip hammer lands an anvil's hits by
   itself, and the assembler crafts a picked workbench recipe out of the chests feeding it. Left: a
   powered smeltery (pipes feed the smeltery already; a machine that lights and runs it is left), and longer chains
   whose byproducts feed the next machine.

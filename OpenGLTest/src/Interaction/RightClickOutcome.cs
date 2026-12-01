@@ -28,7 +28,7 @@ public enum RightClickOutcome
     /// (<see cref="RightClickAction.LastForgeCell"/>).</summary>
     Forge,
 
-    /// <summary>A wrench on a pipe, a crusher or a sawmill: the local player opens its side configuration
+    /// <summary>A wrench on a pipe, a stamp mill or a sawmill: the local player opens its side configuration
     /// (<see cref="RightClickAction.LastSideConfigCell"/>).</summary>
     SideConfig,
     /// <summary>An empty hand on a smeltery took it: a local player opens its metal list

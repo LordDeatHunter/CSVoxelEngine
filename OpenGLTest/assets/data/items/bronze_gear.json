@@ -1,6 +1,6 @@
 {
   // A bronze gear cast in a fired gear mold (recipes/cast/bronze_gear.json): the part of the first powered machines, the
-  // crusher and the sawmill's drive (plans/TODO.md P-21). Melts back into the bronze it took. Placeholder sprite
+  // stamp mill and the sawmill's drive (plans/TODO.md P-21). Melts back into the bronze it took. Placeholder sprite
   // (tools/generate-machine-part-sprites.py, USER_TODO.md).
   "name": "Bronze Gear",
   "texture": "assets/textures/items/bronze_gear.png"

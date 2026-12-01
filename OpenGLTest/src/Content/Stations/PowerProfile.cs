@@ -35,7 +35,7 @@ public enum PowerKind : byte
 /// A block's <c>power</c> object compiled (<see cref="BlockType.Power"/>): its <see cref="Kind"/> and, for a source, the
 /// speed it gives its network at full strength (<see cref="Output"/>, turns a second scaled by
 /// <c>PowerConfig.RevolutionsPerSecond</c>) and the load it carries while it runs (<see cref="Capacity"/>); for a machine,
-/// what it does (<see cref="Machine"/>), the seconds one unit takes at speed 1 (<see cref="Seconds"/>, a crusher's or a
+/// what it does (<see cref="Machine"/>), the seconds one unit takes at speed 1 (<see cref="Seconds"/>, a stamp mill's or a
 /// sawmill's) and the load it puts on its network (<see cref="Draw"/>). Every power block lies along the axis its state
 /// byte names (it is placed with <c>axisFromFace</c>); all but a machine and a gearbox spin about it as a whole, drawn by
 /// the power pass rather than the chunk (<see cref="Spins"/>), and those two stand still in the chunk.

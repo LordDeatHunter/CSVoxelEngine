@@ -482,7 +482,7 @@ none of it (`VoxelEmitter`) and `StationPasses.RenderPower` draws its block mode
 angle and laid along the cell's axis. `PowerNetworks.Build` (GL-free, deterministic) joins a
 block to the block in the next cell along its own axis, either way, when that one lies along the same axis (a shaft carries
 the turn end to end; two side by side or across never touch), and a machine to a block on any of its six sides that lies
-along the axis toward it, whatever the machine's own axis (`PowerNetworks.Joins`: a shaft's end drives a crusher placed on a
+along the axis toward it, whatever the machine's own axis (`PowerNetworks.Joins`: a shaft's end drives a sawmill placed on a
 floor, and a machine between two shafts on different axes links them like a gearbox; two machines join only end to end), up
 to `MaxNetworkCells`; a network's key is its lowest cell. A **clutch** (`clutch`, two shafts and a wooden gear) is a shaft
 a right-click disengages and engages again (`BlockInteractions.TryToggleClutch`, the state byte's
@@ -493,12 +493,12 @@ planks; drawn standing still by the chunk) joins like a shaft, but its fast end,
 `Build` gives every cell a shift, a power of that ratio of the key cell's speed (`PowerNetworks.ShiftAcross`,
 `PowerNetwork.RatioOf`/`SpeedOf`), and a loop whose gearboxes bring it back at another speed, or a shift past `MaxShift`,
 **jams** the network (`PowerNetwork.Jammed`). The **load model** is Create's: every running source (a crank while its
-spin lasts, a wheel in water) adds its `capacity`, every machine its `draw` times its ratio (and a quern under an upright
-spinning block `PowerConfig.QuernDraw`), and a network whose draw is over its capacity **stalls**: it stands still, as a
+spin lasts, a wheel in water) adds its `capacity`, every machine its `draw` times its ratio (and a quern at the end of a spinning
+block `PowerConfig.QuernDraw`), and a network whose draw is over its capacity **stalls**: it stands still, as a
 jammed one does, until a source is added or a machine taken off (`PowerManager.RunSources`). A source's output is taken
 back to the key cell's side of the gearboxes before the strongest one wins. The look-at label of a machine says so
 ("Stalled, overloaded", "Jammed by its gearboxes"), and every other power block shows its speed and its network's load
-(`StationBars.PowerDetail`: "Speed 3, load 4 of 8", "Disengaged"). The crank carries 4, the water wheel 8; the crusher
+(`StationBars.PowerDetail`: "Speed 3, load 4 of 8", "Disengaged"). The crank carries 4, the water wheel 8; the ore washer
 draws 4, the sawmill 8, the mechanical bellows 2; the windmill carries 12, the steam engine 32
 (`SteamEngineWorldTests`, `visual-examples/steam.json`).
 `PowerManager` (`World.Power`) rescans the loaded chunks whose palette holds a power block every `SweepSeconds` and rebuilds
@@ -522,19 +522,20 @@ network's angle at `RevolutionsPerSecond` per unit of speed, within `PowerNetwor
 on without a jump. The `shaft` (four from two oak planks), the
 `hand_crank` and the `water_wheel` (a shaft, planks and one or two `wooden_gear`, four planks sawn into a cog with the
 `saw` tool, at the workbench) are the first blocks, so power needs the bronze handsaw and is useless until a machine
-stands on it; machines come with P-21 (below). A **quern** under an upright power block that spins (not a machine) turns by
-itself while that block's network turns (`PowerManager.TurnsUpright`, `QuernManager.Update`): each rotation starts as the
+stands on it; machines come with P-21 (below). A **quern** with the end of a power block that spins (not a machine) against it, from above, below or any side
+(the block lies along the axis toward the quern), turns by itself while that block's network turns
+(`PowerManager.TurnsQuern`, `QuernManager.Update`): each rotation starts as the
 last one ends, at the hand's `FullRotationSeconds` and `SuccessChance` whatever the network's speed, and rides the quern's
 own snapshot as before (`QuernTests`). `PowerTests`, the crank, quern and clutch cases in `GameServerTests`;
 `visual-examples/power.json` (`VOXEL_TIME=147`, with the gearbox, stall and clutch labels).
 
 **Powered machines** (`Simulation/Power/MachineManager`, `World.Machines`, tuning `MachineConfig`, plans/TODO.md P-21) are
-power blocks of kind `machine` with a `machine` (`"crush" | "saw" | "bellows"`, `MachineKind`) and, for a crusher or a
+power blocks of kind `machine` with a `machine` (`"crush" | "saw" | "bellows"`, `MachineKind`) and, for a stamp mill or a
 sawmill, `seconds` a unit at speed 1 (`PowerProfile.Machine`/`Seconds`, `BlockSchemaParser.ParseMachine` refuses either on
 the wrong block). They join their network like a shaft, and also take a shaft's end against any side (`PowerNetworks.Joins`), but stand still:
 the chunk draws them and `PowerManager.PowerView` skips them; `PowerManager.Machines()` lists each with its network's speed.
 Each kind's recipes are `MachineRecipes.For` (GL-free, a fixed order, so an index means the same everywhere; each a
-`MachineRecipe`: accepted inputs, an input count a unit, the result and byproducts): a `crusher`'s are the quern's
+`MachineRecipe`: accepted inputs, an input count a unit, the result and byproducts): a `stamp_mill`'s are the quern's
 `recipes/crush` (every unit), a `sawmill`'s are all woodworking: its own `recipes/saw` (the quern's schema with byproducts:
 a log into 16 planks and 2 `sawdust`, a quick fuel) followed by every crafting recipe of one ingredient that needs the
 `saw` tool (planks from a hollow log, the slabs, stairs, doors and trapdoors, the wooden gear; the stone slabs and stairs
@@ -552,8 +553,8 @@ whose network pulls from a water source, `FluidPipeManager.SuppliesWater`; the w
 becomes its `washed_<metal>` (melting into 150 ml against crushed ore's 100) and the trace its ore carries as
 `<metal>_flecks` (20 ml: copper gives tin, tin copper, lead silver, silver lead, gold silver); iron is not washed (the
 bloomery takes crushed iron). The **stamp mill** (`stamp_mill`, a 2x2x2 machine structure of `stamp_mill_frame`, two
-frames from a forged `iron_ring`, planks and cobblestone, so iron tier) is the crusher's next step: a `crush` machine on
-the multiblock anchor, three times as fast for twice the draw. A shaft's end against any of its cells drives it, a
+frames from a forged `iron_ring`, planks and cobblestone, so iron tier) is the powered crusher: a `crush` machine on
+the multiblock anchor, a unit a second for a draw of 8. A shaft's end against any of its cells drives it, a
 right-click, a pipe or the wrench on any cell works its anchor (`MachineManager.AnchorOf`; `KindAt` answers a part with
 its anchor's machine), and its results come out over the whole structure (`StampMillWorldTests`;
 `visual-examples/machines.json`'s `stamp_mill`). A **trip hammer** (`trip_hammer`, kind `hammer`, two steel gears, a steel
@@ -565,20 +566,20 @@ station's Stack port, so a bloom line forges unattended (`TripHammerWorldTests`)
 workbench recipe a hand crafts without a tool (`MachineRecipes.For`, `MachineRecipe.Whole` with its `Ingredients`), its
 wrench picks one (`MachineKinds.HasRecipes`: it has side roles and a RECIPE grid, but takes no stack), and once a stroke
 (`seconds` at speed 1) it crafts that recipe out of the chests on its pulling sides when they hold every ingredient
-(tools with their own wear left aside), pushing the result out like a crusher (`MachineManager.Assemble`; the label says
+(tools with their own wear left aside), pushing the result out like a stamp mill (`MachineManager.Assemble`; the label says
 what it makes; `MachineTests`, `visual-examples/assembler.json`). A `mechanical_bellows` set at a tuyere
 strokes every `BellowsStrokeSeconds` at speed 1, each stroke a press of `BellowsStrokeFallBlocks` through the same
 `World.PumpBellowsAt` a landing body uses (`BloomeryManager.PressBellows`, `KilnManager.PressBellows`). What a machine holds
 is saved (`StationSaveData.Machines`) and rides the station snapshot ahead of the machines' side roles
-(`MachineManager.WriteNet`/`ReadNet`, protocol 117), so a client's look-at label reads the same: a crusher or sawmill shows
+(`MachineManager.WriteNet`/`ReadNet`, protocol 117), so a client's look-at label reads the same: a stamp mill or sawmill shows
 what it holds and how many after that item's icon (`LookLabelState.DetailIcon`; or that it is empty) and a bar of the
 unit's progress captioned with its network's speed ("... into <result>" or "makes <result>" once a recipe is picked),
 a bellows its speed (`StationBars.Machine`/`MachineDetail`); a quern
 likewise names the crushable waiting on it after its icon (`StationBars.QuernDetail`). All three are made at the workbench
-with a shaft, at their tier on the metal ladder (`MachineTierTests`): the crusher from two `bronze_gear` (200 ml of bronze
+with a shaft, at their tier on the metal ladder (`MachineTierTests`): the ore washer from a `bronze_gear` (bronze
 cast in the fired `mold_gear`, which melts back), post-bronze like the power; the sawmill from a `steel_saw_blade` (forged
 hot from a steel bloom and quenched), a steel spring and a bronze gear, steel tier; the mechanical bellows from a hand
-bellows and a steel spring. `MachineTests`, the crusher case in
+bellows and a steel spring. `MachineTests`, the sawmill case in
 `GameServerTests`; `visual-examples/machines.json` (`VOXEL_TIME=147`).
 
 **Machine side roles** (`Simulation/Logistics/`, plans/TODO.md P-20): each of a machine's six sides (`SideRoles.Faces`, the
@@ -586,17 +587,17 @@ mesher's face order: north, south, west, east, up, down) has a `SideRole` (`Disa
 cell in `MachineManager.Ports`; a side nobody set keeps its store's default (`SideRoles.MachineDefault`, hopper-like: the
 top an input, every other side an output), and only the sides set away from it are stored and saved
 (`StationSaveData.SideRoles`). Every
-`MachineConfig.PortSeconds` a crusher or a sawmill with room pulls from the chests against its pulling sides the first
+`MachineConfig.PortSeconds` a stamp mill or a sawmill with room pulls from the chests against its pulling sides the first
 stack it has a recipe for (and that matches what it holds), up to its cap; each finished unit's result and byproducts go
 into the chests against its pushing sides (`ChestTransfer.Place`), and what none takes falls out on top as before. The
 chests are the server's, so a client with one open sees it fill through the chest versions (`ChestSessions`); a pushing
 side against an item pipe hands the output to the pipe (`PipeManager.Deliver`). The wrench sets the roles (below).
-`MachinePortTests`, the crusher case in `ChestServerTests`; `visual-examples/machine-chests.json` (`VOXEL_TIME=147`).
+`MachinePortTests`, the sawmill case in `ChestServerTests`; `visual-examples/machine-chests.json` (`VOXEL_TIME=147`).
 
 **Item pipes and the wrench** (`Simulation/Logistics/PipeManager`, `World.Pipes`, tuning `PipeConfig`, plans/TODO.md P-20).
 A block with `renderer: "pipe"` and a `pipe` object (`{"kind": "item" | "fluid"}`, `PipeKind`, `BlockFieldRules.ParsePipe`,
 `BlockType.PipeKindById`) is a pipe: `PipeShape` (GL-free) gives it a 6 px core and an arm toward every pipe of its kind and
-every container it reaches into (an item pipe: a chest, a crusher, a sawmill or a station with ports, below), on the sides
+every container it reaches into (an item pipe: a chest, a stamp mill, a sawmill or a station with ports, below), on the sides
 its state byte leaves on (bit
 `d` switches the connection toward `CubeFaces` direction `d` off, so two pipes join unless either cut the side between
 them); `PipeEmitter` meshes exactly those boxes and `BlockShape` hands them to the raycast and collision. Its model only
@@ -604,7 +605,7 @@ gives the tile and the icon (`block/pipe_inventory`). Every `TransferSeconds` th
 (`PaletteSweep`, shared with the power sweep), and each network's ends (an arm into a container) move items by the pipe
 side's role (`PipeManager.Ports`, default `SideRoles.PipeDefault`: deliver): a pulling end takes up to `ItemsPerTransfer`
 of the first stack in its chest that another end takes, and hands them to the delivering ends in turn (a chest by
-`ChestTransfer.Place`, a crusher or sawmill by `MachineManager.TryInsert`); a machine's output rides in through `Deliver`.
+`ChestTransfer.Place`, a stamp mill or sawmill by `MachineManager.TryInsert`); a machine's output rides in through `Deliver`.
 Items move at once, nothing travels inside a pipe. **Stations** are containers too: every station with an inventory has
 **ports** by what its block is (`StationPortCatalog`, GL-free, `StationPort`; a multiblock part has its anchor's): a kiln
 (the mud brick kiln, the alloy furnace) its Fuel and Melt and, by its profile, Bake/Baked and
@@ -618,7 +619,7 @@ everything waiting at that out-port, or on auto at each out-port in turn, hands 
 on top of the station, like a machine's output. The port rides with the side's role on the station snapshot and in the
 save (`SideRoles.WriteNet`, a byte after each role; `StationSaveData.SideRoleData.Ports`; protocol 132)
 (`StationPortTests`, the port case in `GameServerTests`; `visual-examples/station-pipes.json`). The `wrench` (`use.action: "configure_sides"`, `ItemUseAction.
-ConfigureSides`) right-clicked on a pipe, a crusher or a sawmill opens its side configuration (`SideConfigInteraction.
+ConfigureSides`) right-clicked on a pipe, a stamp mill or a sawmill opens its side configuration (`SideConfigInteraction.
 TryOpen` claims the click first in the right-click chain, `RightClickOutcome.SideConfig`, `App/SideConfigInput`,
 `UI/SideConfig/`, `SideConfigRenderer`): one row per side, after EnderIO's conduit screen, with what stands against it, a
 pipe's LINKED/CUT toggle and EnderIO's PULL/PUSH/BOTH/NONE roles in its colors; a pipe side facing a station names the

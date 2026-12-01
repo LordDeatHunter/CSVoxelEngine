@@ -445,7 +445,7 @@ faster); there is no such thing as too hot. The top piece of the pile shrinks as
 pile up at the front of the arch: collect them with an empty hand and forge them on an [anvil](/game/blocks/anvil):
 stack them, pick a recipe with a smithing hammer, then hammer it out (see the
 [anvil recipes](/game/reference/crafting#anvil)).`],
-  stamp_mill: ['Crushing', `A stamp mill is a powered crusher three times as fast, for twice the power. A turning shaft's end against any of its
+  stamp_mill: ['Crushing', `A stamp mill is a powered crusher that works every unit you put in it, a unit a second at full speed, for 8 power. A turning shaft's end against any of its
 cells drives it (see the [machines guide](/game/machines)). Right-click ore into any cell, or pipe it in, and it crushes it
 by the [crushing recipes](/game/reference/crafting#crushing); the results come out over the whole structure, or into the
 chests and pipes against it.`],
@@ -536,7 +536,7 @@ const byKind = (k) => recipes.filter((r) => r.kind === k)
 const kindText = {
   craft: ['Crafting', 'Shapeless recipes made in the inventory. A recipe marked **Workbench** is made only while you stand at a [workbench](/game/blocks/workbench) (metal tools, shields, bows, metal chests and the machines); one that names a tool needs that tool in your inventory. The [sawmill](/game/blocks/sawmill) works every recipe that needs a saw by itself.'],
   cook: ['Campfire cooking', 'Right-click a lit [campfire](/game/blocks/branch_pile) with the item.'],
-  crush: ['Crushing', 'Crushing in a [quern](/game/blocks/quern), turned by hand or by a spinning block above it. A powered [crusher](/game/blocks/crusher) or [stamp mill](/game/structures/stamp_mill) works the same recipes on its own.'],
+  crush: ['Crushing', 'Crushing in a [quern](/game/blocks/quern), turned by hand or by the end of a spinning block (a shaft, a wheel, a crank) against it. A powered [stamp mill](/game/structures/stamp_mill) works the same recipes on its own.'],
   saw: ['Sawmill', 'A powered [sawmill](/game/blocks/sawmill) cuts logs into planks and sawdust, a unit at a time. Pick any other woodworking recipe for it with the [wrench](/game/items/wrench); see the [machines guide](/game/machines).'],
   wash: ['Ore washing', 'A powered [ore washer](/game/blocks/ore_washer) with water against it rinses crushed ore into washed ore, which melts into more metal, and sifts out flecks of the trace metal the ore carries.'],
   bake: ['Baking', 'Load the item into the bake chamber of a lit [kiln](/game/structures/mud_brick_kiln) (coal while sneaking); it bakes while the fire burns.'],

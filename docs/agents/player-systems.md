@@ -13,7 +13,7 @@ its `LookLabelTop` over `BlockCubeCache`), the name in red while the held item c
 it, and "Unknown" with a flat dark silhouette until its item has been obtained; creative mode and a
 block with no item at all always know, and `X` adds id, state, sun/block light and cell debug lines
 (`LookLabel`, `LeftClickAction.LookAt`, `LookLabelTests`, `look-label.json`). A station's status line may lead with an
-item's icon (`LookLabelState.DetailIcon`, what a crusher, sawmill or quern holds; `TopStripRenderer.DrawIconLine`). "Obtained" is the inventory's own
+item's icon (`LookLabelState.DetailIcon`, what a stamp mill, sawmill or quern holds; `TopStripRenderer.DrawIconLine`). "Obtained" is the inventory's own
 set (`Inventory.Knows`, marked in `Add` and by `MarkKnown` when the player finishes mining the block, never by TNT or other non-player breaks, saved as names in `player.json` and riding the
 `InventoryNetCodec` snapshot, so a server's player and a client agree), which also drives the
 "New: <name>" toast on a first pickup or `/give`. `HudToast` draws one line above the item-name row
@@ -574,7 +574,7 @@ The **Metalworks** branch follows the station chain (the `campfire` quest in Sur
 coke, the smeltery and its faucet, the bloomery and bellows, the anvil and steel, one `build` quest per structure), and
 the **Leatherworking** branch (`labels/leatherworking.json`) the four leather steps, its `leather` quest a parent of the
 bellows. The **Machines** branch (`labels/machines.json`) leaves the bronze kit for the handsaw and climbs the power
-tiers (crank, water wheel, gearbox, crusher, windmill, ore washer, stamp mill), then from the steel tools through the
+tiers (crank, water wheel, gearbox, windmill, ore washer, stamp mill), then from the steel tools through the
 steel parts to the sawmill, trip hammer, mechanical bellows, pipes, assembler and steam; the `workbench` quest sits in Survival. The wiki's hand-written guides `wiki/game/metalworking.md` and `wiki/game/leatherworking.md` walk the same steps
 and name each step's quests, so a renamed or moved quest is renamed there too.
 

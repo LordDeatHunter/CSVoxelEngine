@@ -1,8 +1,9 @@
 {
-  // A stamp mill (plans/TODO.md P-21): the crusher's iron-tier step, a 2x2x2 structure of stamp_mill_frame (the anchor
-  // draws the whole volume; stamp_mill_part fills the rest). It crushes by the quern's recipes like a crusher, three times
-  // as fast for twice the draw, and takes a shaft's end against any cell of it (PowerManager, the structure's cells join
-  // its network through the anchor). Right-click any cell with ore puts it in; pipes and the wrench work it like a crusher.
+  // A stamp mill (plans/TODO.md P-21): the powered crusher, a 2x2x2 structure of stamp_mill_frame (the anchor
+  // draws the whole volume; stamp_mill_part fills the rest). It crushes by the quern's recipes (recipes/crush), every unit,
+  // one a second at speed 1 for a draw of 8, and takes a shaft's end against any cell of it (PowerManager, the structure's
+  // cells join its network through the anchor). Right-click any cell with ore puts it in; pipes and the wrench work it like a
+  // sawmill.
   // The model is a placeholder (USER_TODO.md).
   "name": "Stamp Mill",
   "model": "block/stamp_mill",

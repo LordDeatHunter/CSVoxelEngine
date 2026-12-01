@@ -28,7 +28,7 @@ Nothing.
 - [ ] **`MA-2` Film the unfilmed.** P3, S. The ore washer and the trip hammer have no scenario.
 - [ ] **`MA-3` Boiler semantics.** P3, M. The boiler is a kiln flagged `boiler`, so it also takes a crucible and melts;
   it has no steam or pressure quantity (lit and watered is all), and its water is never used up.
-- [ ] **`MA-4` Stamp mill depth.** P3, S. It is the crusher's recipes three times as fast; the planned extra byproduct
+- [ ] **`MA-4` Stamp mill depth.** P3, S. It works the quern's recipes at a unit a second; the planned extra byproduct
   (gravel, a second crushed unit) is not there, and its output leaves only through the anchor cell's sides.
 - [ ] **`MA-5` Washer trace as a chance.** P3, S. Every wash gives one trace's flecks; the recipe schema has no chance
   field for a rarer trace. Iron is not washed.
@@ -56,5 +56,5 @@ Nothing.
 
 - The lathe was folded into the sawmill on purpose (the sawmill works every saw recipe).
 - Tiers as built: wooden gear (needs the bronze handsaw) for the crank, water wheel, gearbox and clutch; bronze gear for
-  the crusher, windmill and ore washer; forged iron for the stamp mill and the boiler plating; forged steel for the
+  the windmill and ore washer; forged iron for the stamp mill and the boiler plating; forged steel for the
   sawmill, trip hammer, assembler and steam engine. `MachineTierTests` holds the line.

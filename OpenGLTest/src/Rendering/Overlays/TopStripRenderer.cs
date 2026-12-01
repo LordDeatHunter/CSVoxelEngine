@@ -118,7 +118,7 @@ internal sealed class TopStripRenderer
             _ui.DrawTextCentered(lines[i], center.X, linesTop + i * (TextSize.Body + 4f), _ui.CountScale, TextDim);
     }
 
-    // One line of an item's icon and then `text`, the pair centered together (what a crusher or a quern holds); returns
+    // One line of an item's icon and then `text`, the pair centered together (what a stamp mill or a quern holds); returns
     // the y below it
     private float DrawIconLine(ushort icon, string text, float centerX, float top, float time)
     {

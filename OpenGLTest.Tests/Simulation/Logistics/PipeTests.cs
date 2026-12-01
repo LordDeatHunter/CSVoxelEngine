@@ -37,7 +37,7 @@ public sealed class PipeTests
         // Off on some other side of the neighbor changes nothing here
         Assert.True(PipeShape.ConnectsTo(PipeKind.Item, 0, East, Pipe, PipeShape.WithOff(0, East, true)));
         Assert.True(PipeShape.ConnectsTo(PipeKind.Item, 0, East, Chest, 0));
-        Assert.True(PipeShape.ConnectsTo(PipeKind.Item, 0, East, ContentRegistry.RequireBlock("crusher").Id, 2));
+        Assert.True(PipeShape.ConnectsTo(PipeKind.Item, 0, East, ContentRegistry.RequireBlock("sawmill").Id, 2));
         Assert.False(PipeShape.ConnectsTo(PipeKind.Item, 0, East, Stone, 0));
         Assert.False(PipeShape.ConnectsTo(PipeKind.Item, 0, East, 0, 0));
 
@@ -60,7 +60,11 @@ public sealed class PipeTests
         {
             for (var t = 0f; t < seconds; t += 0.1f)
             {
-                if (t % 1f < 0.1f) Power.Crank(Chunks, (2, 2, 2));
+                if (t % 1f < 0.1f)
+                {
+                    Power.Crank(Chunks, (2, 2, 2));
+                    Power.Crank(Chunks, (5, 2, 2));
+                }
                 Power.Update(0.1f, Chunks, authoritative: true);
                 Machines.Update(0.1f, Chunks, Power, Drops, Chests, Pipes, (_, _) => false);
                 Pipes.Update(0.1f, Chunks, Chests, Machines, new DropManager());
@@ -110,20 +114,21 @@ public sealed class PipeTests
     }
 
     [Fact]
-    public void ACrushersOutputRidesAPipeIntoAChest()
+    public void ASawmillsOutputRidesAPipeIntoAChest()
     {
         var (manager, chunk) = MeshTestWorld.WalledArea();
         const byte alongX = 2;
         chunk.SetBlockRaw(2, 2, 2, ContentRegistry.RequireBlock("hand_crank").Id, alongX);
         chunk.SetBlockRaw(3, 2, 2, ContentRegistry.RequireBlock("shaft").Id, alongX);
-        chunk.SetBlockRaw(4, 2, 2, ContentRegistry.RequireBlock("crusher").Id, alongX);
-        // South of the crusher a pipe runs two cells to a chest
+        chunk.SetBlockRaw(4, 2, 2, ContentRegistry.RequireBlock("sawmill").Id, alongX);
+        chunk.SetBlockRaw(5, 2, 2, ContentRegistry.RequireBlock("hand_crank").Id, alongX);
+        // South of the sawmill a pipe runs two cells to a chest
         chunk.SetBlockRaw(4, 2, 3, Pipe, 0);
         chunk.SetBlockRaw(4, 2, 4, Pipe, 0);
         chunk.SetBlockRaw(4, 2, 5, Chest, 0);
         var line = new Line { Chunks = manager };
-        var recipe = ContentRegistry.CrushRecipes[0];
-        line.Machines.TryInsert((4, 2, 2), MachineKind.Crush, recipe.InputId, 1);
+        var recipe = ContentRegistry.SawRecipes[0];
+        line.Machines.TryInsert((4, 2, 2), MachineKind.Saw, recipe.InputId, 1);
 
         line.Run(20f);
         Assert.Equal(recipe.ResultCount, line.Chest(4, 2, 5).CountOf(recipe.ResultId));
