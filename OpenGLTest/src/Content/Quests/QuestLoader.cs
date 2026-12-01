@@ -216,6 +216,8 @@ internal static class QuestLoader
                 return new QuestRequirement(kind, aspect.Items[0].Id, null, count, aspect.DisplayName,
                     aspect.Items.Select(item => item.Id).ToHashSet());
             case QuestRequirementKind.Break or QuestRequirementKind.Place:
+                if (definition.Tag != null)
+                    return CompileTagRequirement(definition, kind, count, quest, path);
                 if (definition.Block == null || !ContentRegistry.BlockIds.TryGetValue(StripPrefix(definition.Block, "block/"), out var block))
                     throw new InvalidOperationException($"Quest '{quest}' in '{path}' names block '{definition.Block}', which is not a registered block.");
                 return new QuestRequirement(kind, block, null, count, BlockType.ById[block]!.DisplayName);

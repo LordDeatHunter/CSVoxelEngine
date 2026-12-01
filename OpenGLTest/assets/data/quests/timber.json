@@ -1,10 +1,10 @@
 {
   "title": "Timber!",
-  "description": "Chop into an oak.",
+  "description": "Fell any tree.",
   "icon": "oak_log",
   "pos": [-10, -4],
   "parents": ["primitive_tools"],
   "requirements": [
-    { "type": "break", "block": "oak_log", "count": 4 }
+    { "type": "break", "tag": "log", "label": "Any log", "count": 4 }
   ]
 }
