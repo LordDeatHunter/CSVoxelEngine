@@ -109,7 +109,7 @@ behind, its floor is loaded and `MobCaps.AllowsMiniboss` agrees; her death is ke
 ### Abandoned outposts
 
 An **abandoned outpost** is a mining camp carved into the caves (`WorldGen/Outposts/`, tuning `OutpostConfig`, Dynamic
-worlds only). `OutpostSites` decides where, a cheap pure function of (cell, seed): a 2^`CellShift`-block cell (256) rolls
+worlds only). Some are reached from the surface down a collapsed mineshaft's rope (see "Buried dungeons": OutpostShafts). `OutpostSites` decides where, a cheap pure function of (cell, seed): a 2^`CellShift`-block cell (256) rolls
 `Chance`, its center jittered `CellMargin` inside the cell, its hall's roof `Cover` under the ground and its depth hashed up
 to `DepthRange` below that (never within `BarrierMargin` of the barrier); a volcano's owned box or a spider den's center
 within `DenClearance` refuses it. The **hall** (`OutpostSite`) is the den's shape, a warped oval cut flat at its floor (the
@@ -288,8 +288,9 @@ structures; errors name the file): `set` (a room set, see "Room sets"), optional
 bottom floor's center: the relic chamber), `cellShift` and `chance`, optional `biomes`, `floors` `[min, max]`, `maxRooms` per
 floor (bottom first), `maxExtent`, `cover` `[min, max]` (rows of ground over the top ceiling at the way in) and its access
 (`Content/Dungeons/DungeonAccess`): a **shaft** (`ShaftAccess`: `entrance`, a template of kind `entrance`, odd and level like a
-surface ruin, whose center column holds a solid cell over open rows above its ground layer, the rope's anchor, and the
-`shaftWall` and `shaftRope` blocks) or, given an `adit` object, an **adit** (`AditAccess`: `maxLength`, `lining`, `beam`, an
+surface ruin, whose center column holds a solid cell over open rows above its ground layer, the rope's anchor, the
+`shaftWall` and `shaftRope` blocks, and an optional `linkOutposts` share of the abandoned outposts the same shaft also drops
+into, see below) or, given an `adit` object, an **adit** (`AditAccess`: `maxLength`, `lining`, `beam`, an
 optional half-block `step` that makes the tunnel climb a row every two cells, a two-cell `door`, and an optional `backExit`
 block that hides the mouth of a second tunnel), and optionally a `mapIcon` (`assets/textures/ui/map/<icon>.png`, refused
 when missing) with its `mapLabel`: a place to be conquered, marked on a player's map once they come near (see "Dungeon
@@ -332,6 +333,21 @@ plank tunnel from an oak door in the slope (`oak_planks_slab` steps), with a bac
 copper and gold, half the time a chieftain's piece); the other chests are `hideout_chest`s (`loot/ruin_hideout`, nesting
 `ruin_surface`). About a third of its rolled cells hold one on the default seed, the nearest some 250 blocks out;
 It is mapped (`mapIcon` `hideout`, a mound with a door, `tools/generate-dungeon-map-icons.py`).
+
+The **collapsed mineshaft** (`dungeons/collapsed_mineshaft.json`, cell 256, chance 0.35, one floor of up to five rooms, any
+land biome) is a shaft: the `mineshaft` set (`mineshaft_landing`, `_drift`, `_bend`, `_cavein` and `_vein`, seven
+wide and five rows, each a block of stone with its timbered passage carved through it: framed drifts, a gravel cave-in with a
+crawl over it, and the vein face of coal, hematite and tin with the miners' `outpost_chest`) under `mineshaft_headframe`, four
+timber posts and crossed beams over the shaft's hole in a plank deck, the shaft lined with planks. No ladder block exists, so
+the rope is its ladder. Its `linkOutposts` (0.4) lends the same shaft to the abandoned outposts (**OutpostShafts**,
+`WorldGen/Structures/Dungeons/`, stamped in the dungeons' stage after the outposts, Dynamic worlds only): an outpost rolling
+it (salt 0x5E83) gets the shaft halfway out from its hall's center, in the first of eight hashed directions whose column
+(with its ring) keeps off the huts and timber props, the rope hung from the headframe to the hall's floor, the lining run
+through the rock over the hall's ceiling and never across its open air (`DungeonGenerator.ShaftCell`, shared with the
+dungeons' own shafts), and none when the headframe finds no surface ruin's ground or the hall's top lies deeper than
+`DungeonOutpostShaftMaxDepth` (60) under it. About half the rolled cells hold a mineshaft (the nearest some 220 blocks from
+spawn) and an outpost link lies 160 blocks out; `visual-examples/mineshafts.json` (`VOXEL_TIME=147`) films a headframe, the
+drift at the foot of its rope, a linked headframe and its rope hanging into the outpost's hall.
 `visual-examples/goblin-hideout.json` (`VOXEL_TIME=147`) films the one at (-205, -134): the door, its pin on the [M] map,
 the tunnel, the stash's chieftains asleep and then waking to a player on foot.
 

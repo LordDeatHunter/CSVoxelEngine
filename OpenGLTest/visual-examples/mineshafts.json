@@ -1,0 +1,22 @@
+{
+  // Collapsed mineshafts: run with VOXEL_SCRIPT=visual-examples/mineshafts.json VOXEL_TIME=147 from OpenGLTest/ (default
+  // seed, Dynamic). Films the standalone mineshaft at (197, -85): its headframe and the drift at the foot of its shaft;
+  // then the headframe at (67, 145) whose shaft drops into an abandoned outpost, and the rope hanging into the outpost's
+  // hall. Shots land in visual/mineshafts/.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [197.5, 27, -76.5], "yaw": -90, "pitch": -30 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "screenshot", "name": "headframe", "hideHud": true },
+    { "op": "give", "block": "torch", "count": 1 },
+    { "op": "teleport", "pos": [197.5, 9.2, -82.5], "yaw": -90, "pitch": 10 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "shaft-foot", "hideHud": true },
+    { "op": "teleport", "pos": [67.5, 17, 153.5], "yaw": -90, "pitch": -30 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "screenshot", "name": "linked-headframe", "hideHud": true },
+    { "op": "teleport", "pos": [70.5, -50.5, 148.5], "yaw": -135, "pitch": 20 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "outpost-rope", "hideHud": true }
+  ]
+}

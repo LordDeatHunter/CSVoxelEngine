@@ -175,6 +175,40 @@ public sealed class DungeonTests
     }
 
     [Fact]
+    public void ALinkedOutpostsShaftHangsItsRopeToTheHallFloorAndNeverWallsTheHall()
+    {
+        var links = 0;
+        for (var cx = -10; cx <= 10; cx++)
+        for (var cz = -10; cz <= 10; cz++)
+        {
+            if (OutpostShafts.Of(cx, cz) is not { } link) continue;
+            links++;
+            var (opening, ceilingY, site) = link;
+            Assert.InRange(opening.GroundY - ceilingY, 3, WorldFeatureConfig.DungeonOutpostShaftMaxDepth);
+            Assert.Equal(site.FloorY + 1, opening.RopeBottomY);
+            for (var y = opening.RopeBottomY; y < opening.AnchorY; y++)
+                Assert.Equal(opening.Access.Rope,
+                    StructureCell.BlockOf(DungeonGenerator.ShaftCell(opening, opening.X, y, opening.Z, ceilingY)));
+
+            // The stamp keeps the lining out of the hall's open cells
+            for (var y0 = (opening.RopeBottomY & ~Chunk.SizeMask); y0 <= opening.TopY; y0 += Chunk.Size)
+            {
+                var blocks = new ushort[Chunk.Size * Chunk.Size * Chunk.Size];
+                byte[]? state = null;
+                var x0 = opening.X & ~Chunk.SizeMask;
+                var z0 = opening.Z & ~Chunk.SizeMask;
+                OutpostShafts.Stamp(blocks, ref state, x0, y0, z0);
+                for (var x = 0; x < Chunk.Size; x++)
+                for (var y = 0; y < Chunk.Size; y++)
+                for (var z = 0; z < Chunk.Size; z++)
+                    if (blocks[Chunk.Idx(x, y, z)] == opening.Access.Wall && site.Holds(x0 + x, y0 + y, z0 + z))
+                        Assert.Fail($"the shaft's lining walls the hall at ({x0 + x}, {y0 + y}, {z0 + z})");
+            }
+        }
+        Assert.True(links > 0, "no outpost got a shaft");
+    }
+
+    [Fact]
     public void TheStampEqualsThePointQueryAcrossChunkSeams()
     {
         const ushort sentinel = 1;

@@ -702,6 +702,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
           ShaftOpening.cs      # a shaft's column, ground, entrance turn and rope bottom; the entrance and anchor rows
           AditTunnel.cs        # one tunnel: wall cell, heading, floor (FloorAt when it climbs), length, hidden; Local
           SleeperCells.cs      # a site's sleeper beds from its layout (cells whose block names a sleeper), world coords
+          OutpostShafts.cs     # a linking dungeon's shaft dropped into a share of the outposts' halls; cached; its stamp
         LootChestSeal.cs       # seals every loot chest a chunk generated (ChestProfile.SealedBit), and on a save's restore the
                                #   ones no player placed, so only a generated chest rolls its loot
         Rooms/                 # the generic room layout (see "Room sets"), namespace VoxelEngine.WorldGen.Structures.Rooms

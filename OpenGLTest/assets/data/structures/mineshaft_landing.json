@@ -1,0 +1,56 @@
+{
+  // The landing of a collapsed mineshaft (room set mineshaft): a timbered chamber at the foot of the shaft, a passage
+  // out every way. Its middle stays clear for the rope.
+  "kind": "room",
+  "set": "mineshaft",
+  "weight": 1.5,
+  "palette": {"s": "stone", "k": "cobblestone", "r": "gravel", "d": "dirt", "p": "oak_planks", "t": "oak_planks_slab", "P": {"block": "oak_support_beam", "facing": "up"}, "X": {"block": "oak_support_beam", "facing": "east"}, "Z": {"block": "oak_support_beam", "facing": "north"}, "L": "lantern", "w": "cobweb", "c": "coal_ore", "n": "cassiterite_ore", "h": "hematite_ore", "C": {"block": "outpost_chest", "facing": "south"}, "x": "stone_pebble_pile"},
+  "doors": [{"side": "north", "offset": 3}, {"side": "south", "offset": 3}, {"side": "west", "offset": 3}, {"side": "east", "offset": 3}],
+  "layers": [
+    [
+      "kssssss",
+      "spprpps",
+      "sprppps",
+      "srppprs",
+      "sppprpk",
+      "spprpps",
+      "sskssss"
+    ],
+    [
+      "sssssss",
+      "sP...Ps",
+      "s.....s",
+      "s.....s",
+      "s.....s",
+      "sPx..Ps",
+      "sssssss"
+    ],
+    [
+      "sssssss",
+      "sP...Ps",
+      "s.....s",
+      "s.....s",
+      "s.....s",
+      "sP...Ps",
+      "sssssss"
+    ],
+    [
+      "sssssss",
+      "sP.w.Ps",
+      "s.....s",
+      "s.....s",
+      "s.....s",
+      "sP...Ps",
+      "sssssss"
+    ],
+    [
+      "sssssss",
+      "sssssss",
+      "sssssss",
+      "sssssss",
+      "sssssss",
+      "sssssss",
+      "sssssss"
+    ]
+  ]
+}

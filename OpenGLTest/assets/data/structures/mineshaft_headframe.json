@@ -1,0 +1,60 @@
+{
+  // The headframe of a collapsed mineshaft (dungeons/collapsed_mineshaft.json): four timber posts round the shaft's hole
+  // in a plank deck, crossed beams on top and the rope hung from a plank block where they meet. The same headframe
+  // stands over the shafts the mineshaft lends the abandoned outposts (OutpostShafts).
+  "kind": "entrance",
+  "weight": 1,
+  "groundLayer": 1,
+  "palette": {"s": "stone", "k": "cobblestone", "r": "gravel", "d": "dirt", "p": "oak_planks", "t": "oak_planks_slab", "P": {"block": "oak_support_beam", "facing": "up"}, "X": {"block": "oak_support_beam", "facing": "east"}, "Z": {"block": "oak_support_beam", "facing": "north"}, "L": "lantern", "w": "cobweb", "c": "coal_ore", "n": "cassiterite_ore", "h": "hematite_ore", "C": {"block": "outpost_chest", "facing": "south"}, "x": "stone_pebble_pile"},
+  "layers": [
+    [
+      "ppppp",
+      "ppppp",
+      "pp.pp",
+      "ppppp",
+      "ppppp"
+    ],
+    [
+      "P t P",
+      "     ",
+      "  .  ",
+      "     ",
+      "Px  P"
+    ],
+    [
+      "P   P",
+      "     ",
+      "  .  ",
+      "     ",
+      "P   P"
+    ],
+    [
+      "P   P",
+      "     ",
+      "  .  ",
+      "     ",
+      "P   P"
+    ],
+    [
+      "P   P",
+      "     ",
+      "  .  ",
+      "     ",
+      "P   P"
+    ],
+    [
+      "  Z  ",
+      "  Z  ",
+      "XXpXX",
+      "  Z  ",
+      "  Z  "
+    ],
+    [
+      "     ",
+      "     ",
+      "  t  ",
+      "     ",
+      "     "
+    ]
+  ]
+}

@@ -71,6 +71,7 @@ public static class DungeonPlacement
                 DungeonGenerator.StampSite(site, blocks, ref state, worldX0, worldY0, worldZ0);
             }
         }
+        OutpostShafts.Stamp(blocks, ref state, worldX0, worldY0, worldZ0);
     }
 
     /// <summary>The cell's roll for <paramref name="spec"/>: its hash and, when the chance passes, the center a site there

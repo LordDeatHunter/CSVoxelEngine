@@ -43,6 +43,10 @@ public sealed class DungeonDefinition
     /// <summary>Shaft access: the climbable block hanging down the shaft.</summary>
     public string? ShaftRope { get; set; }
 
+    /// <summary>Optional, shaft access: the share (0..1) of the abandoned outposts this kind's shaft also drops into from
+    /// the surface (<c>OutpostShafts</c>); omitted means none.</summary>
+    public float? LinkOutposts { get; set; }
+
     /// <summary>Optional: the map icon (<c>assets/textures/ui/map/&lt;mapIcon&gt;.png</c>) a player's map marks it with once
     /// they come near it; only a dungeon to be conquered (one with sleepers or a boss) names one. Omitted: never marked.</summary>
     public string? MapIcon { get; set; }

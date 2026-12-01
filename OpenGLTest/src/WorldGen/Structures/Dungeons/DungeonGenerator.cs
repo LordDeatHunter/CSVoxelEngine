@@ -37,7 +37,11 @@ public static class DungeonGenerator
         return site.Layout.CellAt(x - site.CenterX, y - site.FloorY, z - site.CenterZ);
     }
 
-    private static int ShaftCell(ShaftOpening shaft, int x, int y, int z, int ceilingY)
+    /// <summary>A shaft's cell at world (x, y, z): the rope down its center from the entrance's anchor to
+    /// <see cref="ShaftOpening.RopeBottomY"/>, else the entrance's own cell, else the lining ringing the rope over
+    /// <paramref name="ceilingY"/> up to the ground; <see cref="StructureCell.None"/> elsewhere. Shared by a dungeon's
+    /// shaft and an outpost's (<see cref="OutpostShafts"/>).</summary>
+    internal static int ShaftCell(ShaftOpening shaft, int x, int y, int z, int ceilingY)
     {
         var access = shaft.Access;
         var dx = x - shaft.X;

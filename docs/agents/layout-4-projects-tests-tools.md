@@ -242,8 +242,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   (StructureLocatorTests: exactly the nearest, the ring cap, the landing), the loot chest seal
                                #   (LootChestSealTests: a generated tower's chests are sealed), the buried dungeons
                                #   (Dungeons/DungeonTests: bad files refused, heart first, floors, cover, the way in never into
-                               #   the heart, the unbroken rope, the open walkable tunnel to its mouth, stamp equals point
-                               #   query) (mirrors src/WorldGen/Structures)
+                               #   the heart, the unbroken rope, the open walkable tunnel to its mouth, an outpost's linked
+                               #   shaft roped to its floor and never walling its hall, stamp equals point query) (mirrors
+                               #   src/WorldGen/Structures)
     Trees/                     # the tree growth engine, flat over src's Trees/Shape, Logics and Features
     Volcanoes/                 # pure Charred classifier, cone/caldera/deep-shaft/chamber geometry and content/profile controls;
                                #   opt-in frozen S5a fill retains off-axis bed and asserts the S5b pierce;

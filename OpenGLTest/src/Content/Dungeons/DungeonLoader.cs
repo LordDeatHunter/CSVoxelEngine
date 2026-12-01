@@ -80,7 +80,10 @@ internal static class DungeonLoader
         var anchor = EntranceAnchor(entrance)
                      ?? throw new InvalidOperationException(fail(
                          $"has entrance '{entrance.Name}' with no solid cell over its center column's open rows for the rope to hang from."));
-        return new ShaftAccess(entrance, anchor, Block(d.ShaftWall, "shaftWall", fail), Block(d.ShaftRope, "shaftRope", fail));
+        var link = d.LinkOutposts ?? 0f;
+        if (!(link is >= 0f and <= 1f)) throw new InvalidOperationException(fail("needs a linkOutposts share in [0, 1]."));
+        return new ShaftAccess(entrance, anchor, Block(d.ShaftWall, "shaftWall", fail), Block(d.ShaftRope, "shaftRope", fail),
+            link);
     }
 
     private static AditAccess Adit(AditDefinition a, Func<string, string> fail)

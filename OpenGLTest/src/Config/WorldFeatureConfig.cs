@@ -212,6 +212,8 @@ public static class WorldFeatureConfig
     // this often
     public const int DungeonDiscoverRadiusBlocks = 16;
     public const float DungeonDiscoverSeconds = 1f;
+    // An outpost whose hall lies deeper than this under the ground gets no shaft from a linking dungeon (OutpostShafts)
+    public const int DungeonOutpostShaftMaxDepth = 60;
 
     // --- Basalt ruins (BasaltRuinPlacement): a basalt_ruin room-set layout in a hell hall's core, 1-3 floors, collapsed ---
     public const bool BasaltRuinsEnabled = true;

@@ -150,6 +150,7 @@ public static class WorldSeed
         HellTrees.ResetCache();
         BasaltRuinPlacement.ResetCache();
         DungeonPlacement.ResetCache();
+        OutpostShafts.ResetCache();
         SkyTrees.ResetCache();
         TowerPlacement.ResetCache();
         TerrainPeaks.ResetCaches();

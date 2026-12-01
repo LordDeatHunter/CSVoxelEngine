@@ -1,0 +1,16 @@
+{
+  // A collapsed mineshaft: a short timbered drift (room set mineshaft) under a headframe, reached down a rope in a
+  // plank-lined shaft; its vein room holds the miners' chest. The same shaft drops into some of the abandoned outposts
+  // (linkOutposts), so a headframe in the woods may lead down into one. Placed by DungeonPlacement.
+  "set": "mineshaft",
+  "entrance": "mineshaft_headframe",
+  "cellShift": 8,
+  "chance": 0.35,
+  "floors": [1, 1],
+  "maxRooms": [5],
+  "maxExtent": 14,
+  "cover": [6, 12],
+  "shaftWall": "oak_planks",
+  "shaftRope": "rope",
+  "linkOutposts": 0.4
+}

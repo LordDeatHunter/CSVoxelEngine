@@ -1,0 +1,56 @@
+{
+  // The vein at the end of a collapsed mineshaft: the face the miners worked, still showing coal, hematite and tin, and
+  // their chest left beside it.
+  "kind": "room",
+  "set": "mineshaft",
+  "weight": 1.0,
+  "palette": {"s": "stone", "k": "cobblestone", "r": "gravel", "d": "dirt", "p": "oak_planks", "t": "oak_planks_slab", "P": {"block": "oak_support_beam", "facing": "up"}, "X": {"block": "oak_support_beam", "facing": "east"}, "Z": {"block": "oak_support_beam", "facing": "north"}, "L": "lantern", "w": "cobweb", "c": "coal_ore", "n": "cassiterite_ore", "h": "hematite_ore", "C": {"block": "outpost_chest", "facing": "south"}, "x": "stone_pebble_pile"},
+  "doors": [{"side": "south", "offset": 3}],
+  "layers": [
+    [
+      "kssssss",
+      "sssssks",
+      "sprppps",
+      "srppprs",
+      "sppprpk",
+      "spprpps",
+      "sskssss"
+    ],
+    [
+      "sssssss",
+      "scsnshs",
+      "s...C.s",
+      "s.x...s",
+      "sP...Ps",
+      "s.....s",
+      "sssssss"
+    ],
+    [
+      "sssssss",
+      "schnchs",
+      "s.....s",
+      "s.....s",
+      "sP...Ps",
+      "sL....s",
+      "sssssss"
+    ],
+    [
+      "sssssss",
+      "sssssss",
+      "s.....s",
+      "s.....s",
+      "sP...Ps",
+      "s.....s",
+      "sssssss"
+    ],
+    [
+      "sssssss",
+      "sssssss",
+      "sssssss",
+      "sssssss",
+      "sXXXXXs",
+      "sssssss",
+      "sssssss"
+    ]
+  ]
+}
