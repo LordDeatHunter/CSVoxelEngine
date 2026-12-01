@@ -1,0 +1,140 @@
+{
+    // A placeholder power hub (plans/TODO.md P-19, USER_TODO.md), drawn standing still by the chunk: a plank casing one texel in from every side with an axle stub out of each of its six faces, since it gives the turn out of every side.
+
+    "textures": {
+        "particle": "#side",
+        "side": "oak_planks",
+        "end": "oak_log_top",
+        "rod": "oak_log_side"
+    },
+    "elements": [
+        {
+            "from": [
+                1,
+                1,
+                1
+            ],
+            "to": [
+                15,
+                15,
+                15
+            ],
+            "faces": {
+                "north": {
+                    "texture": "#side"
+                },
+                "south": {
+                    "texture": "#side"
+                },
+                "west": {
+                    "texture": "#side"
+                },
+                "east": {
+                    "texture": "#side"
+                },
+                "up": {
+                    "texture": "#side"
+                },
+                "down": {
+                    "texture": "#side"
+                }
+            }
+        },
+        {
+            "from": [
+                0,
+                6,
+                6
+            ],
+            "to": [
+                16,
+                10,
+                10
+            ],
+            "faces": {
+                "west": {
+                    "texture": "#end"
+                },
+                "east": {
+                    "texture": "#end"
+                },
+                "north": {
+                    "texture": "#rod"
+                },
+                "south": {
+                    "texture": "#rod"
+                },
+                "up": {
+                    "texture": "#rod"
+                },
+                "down": {
+                    "texture": "#rod"
+                }
+            }
+        },
+        {
+            "from": [
+                6,
+                0,
+                6
+            ],
+            "to": [
+                10,
+                16,
+                10
+            ],
+            "faces": {
+                "up": {
+                    "texture": "#end"
+                },
+                "down": {
+                    "texture": "#end"
+                },
+                "north": {
+                    "texture": "#rod"
+                },
+                "south": {
+                    "texture": "#rod"
+                },
+                "west": {
+                    "texture": "#rod"
+                },
+                "east": {
+                    "texture": "#rod"
+                }
+            }
+        },
+        {
+            "from": [
+                6,
+                6,
+                0
+            ],
+            "to": [
+                10,
+                10,
+                16
+            ],
+            "faces": {
+                "north": {
+                    "texture": "#end"
+                },
+                "south": {
+                    "texture": "#end"
+                },
+                "west": {
+                    "texture": "#rod"
+                },
+                "east": {
+                    "texture": "#rod"
+                },
+                "up": {
+                    "texture": "#rod"
+                },
+                "down": {
+                    "texture": "#rod"
+                }
+            }
+        }
+    ]
+}

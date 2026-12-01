@@ -15,7 +15,7 @@ public sealed class MachineTierTests
 {
     public MachineTierTests() => TestContent.EnsureLoaded();
 
-    private static readonly string[] PostBronze = ["hand_crank", "water_wheel", "windmill", "ore_washer", "gearbox", "clutch"];
+    private static readonly string[] PostBronze = ["hand_crank", "water_wheel", "windmill", "ore_washer", "gearbox", "clutch", "power_hub"];
 
     // Every item a forge recipe makes out of a bloom (iron) or a steel bloom, and what quenching makes of it
     private static HashSet<ushort> Forged(ushort bloom)

@@ -77,9 +77,9 @@ public sealed class PowerNetwork
 /// The power networks of a set of power blocks, GL-free and deterministic (plans/TODO.md P-19): a block joins the block
 /// in the next cell along its own axis, either way, when that block lies along the same axis, so a shaft carries the turn
 /// end to end and a crank or a wheel on a shaft's end drives it, but two shafts side by side never touch; a machine also
-/// takes a shaft's end against any of its sides, whatever its own axis (<see cref="Joins"/>), and a disengaged clutch
-/// joins nothing. Across a gearbox the speed doubles toward its fast end (<see cref="PowerNetwork.Shifts"/>). A network's
-/// key is its lowest cell, so a client that mirrors the cells finds the same networks, keys and shifts as the server and
+/// takes a shaft's end against any of its sides, whatever its own axis (<see cref="Joins"/>), a hub joins on all six
+/// sides and a disengaged clutch joins nothing. Across a gearbox the speed doubles toward its fast end
+/// (<see cref="PowerNetwork.Shifts"/>). A network's key is its lowest cell, so a client that mirrors the cells finds the same networks, keys and shifts as the server and
 /// takes only their speeds and capacities off the wire.
 /// </summary>
 public static class PowerNetworks
@@ -187,8 +187,9 @@ public static class PowerNetworks
     /// <summary>
     /// Whether two power blocks in neighboring cells along <paramref name="axis"/> join: when both lie along it (end to
     /// end), or when one is a machine and the other lies along it (a shaft's end against any side of a machine, whichever
-    /// way the machine was placed, so a machine between two shafts on different axes links them); never through a
-    /// disengaged clutch. Symmetric.
+    /// way the machine was placed, so a machine between two shafts on different axes links them); a hub joins like a
+    /// machine on all six sides and also joins a machine or another hub on any side, so it gives the turn out of every
+    /// side; never through a disengaged clutch. Symmetric.
     /// </summary>
     public static bool Joins(PowerCell a, PowerCell b, int axis)
     {
@@ -199,6 +200,10 @@ public static class PowerNetworks
         if (aAlong && bAlong) return true;
         var aMachine = a.Profile.Kind == PowerKind.Machine;
         var bMachine = b.Profile.Kind == PowerKind.Machine;
+        var aHub = a.Profile.Kind == PowerKind.Hub;
+        var bHub = b.Profile.Kind == PowerKind.Hub;
+        if (aHub && (bHub || bMachine || bAlong)) return true;
+        if (bHub && (aMachine || aAlong)) return true;
         return (aMachine && !bMachine && bAlong) || (bMachine && !aMachine && aAlong);
     }
 

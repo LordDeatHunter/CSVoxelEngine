@@ -276,6 +276,62 @@ public sealed class PowerTests
         Assert.True(Assert.Single(PowerNetworks.Build(Ring(gearbox: true))).Jammed);
     }
 
+    private static BlockType Hub => ContentRegistry.RequireBlock("power_hub");
+    private static BlockType Sawmill => ContentRegistry.RequireBlock("sawmill");
+
+    [Fact]
+    public void AHubGivesTheTurnOutOfEverySideToWhatLiesTowardItAtTheSameSpeed()
+    {
+        // A hub at the origin, whichever way it was placed: a crank on its west, a shaft along each other axis on the
+        // other five sides, and a machine on top of one of those shafts' far end
+        foreach (var hubState in new[] { AlongX, AlongZ, Upright })
+        {
+            var cells = new Dictionary<(int X, int Y, int Z), PowerCell>();
+            void Add(PowerCell c) => cells[c.Cell] = c;
+            Add(Cell(0, 0, 0, Hub, hubState));
+            Add(Cell(-1, 0, 0, Crank, AlongX));
+            Add(Cell(1, 0, 0, Shaft, AlongX));
+            Add(Cell(0, 1, 0, Shaft, Upright));
+            Add(Cell(0, -1, 0, Shaft, Upright));
+            Add(Cell(0, 0, 1, Shaft, AlongZ));
+            Add(Cell(0, 0, -1, Shaft, AlongZ));
+            var network = Assert.Single(PowerNetworks.Build(cells));
+            Assert.Equal(cells.Count, network.Cells.Count);
+            Assert.False(network.Jammed);
+            Assert.All(cells.Keys, c => Assert.Equal(network.RatioOf((-1, 0, 0)), network.RatioOf(c)));
+        }
+
+        // A shaft lying across a side (not pointing at the hub) still does not touch it; a machine or another hub on any
+        // side does, whatever way they lie
+        var across = new Dictionary<(int X, int Y, int Z), PowerCell>
+        {
+            [(0, 0, 0)] = Cell(0, 0, 0, Hub, AlongX),
+            [(0, 0, 1)] = Cell(0, 0, 1, Shaft, AlongX),
+        };
+        Assert.Equal(2, PowerNetworks.Build(across).Count);
+        var touching = new Dictionary<(int X, int Y, int Z), PowerCell>
+        {
+            [(0, 0, 0)] = Cell(0, 0, 0, Hub, AlongX),
+            [(0, 0, 1)] = Cell(0, 0, 1, Sawmill, AlongX),
+            [(0, 1, 0)] = Cell(0, 1, 0, Hub, AlongZ),
+        };
+        Assert.Single(PowerNetworks.Build(touching));
+
+        // In the world: a crank on one side turns shafts leaving the hub on two others at its own speed
+        var (manager, chunk) = Area();
+        chunk.SetBlockRaw(2, 2, 2, Crank.Id, AlongX);
+        chunk.SetBlockRaw(3, 2, 2, Hub.Id, Upright);
+        chunk.SetBlockRaw(3, 3, 2, Shaft.Id, Upright);
+        chunk.SetBlockRaw(3, 2, 3, Shaft.Id, AlongZ);
+        var power = new PowerManager();
+        power.Update(PowerConfig.SweepSeconds, manager, authoritative: true);
+        power.Crank(manager, (2, 2, 2));
+        power.Update(0.05f, manager, authoritative: true);
+        Assert.True(power.SpeedAt((2, 2, 2)) > 0f);
+        Assert.Equal(power.SpeedAt((2, 2, 2)), power.SpeedAt((3, 3, 2)), 3);
+        Assert.Equal(power.SpeedAt((2, 2, 2)), power.SpeedAt((3, 2, 3)), 3);
+    }
+
     [Fact]
     public void ADisengagedClutchCutsItsRunInTwo()
     {

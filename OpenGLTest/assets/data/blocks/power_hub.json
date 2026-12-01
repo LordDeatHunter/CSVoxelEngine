@@ -1,0 +1,25 @@
+{
+  // A power hub (plans/TODO.md P-19): takes the turn of a power network on any side and gives it out of every side at the
+  // same speed (PowerKind.Hub, PowerNetworks.Joins): any block lying along the axis toward it joins it, as does a machine
+  // or another hub on any side, so one water wheel drives shafts running off in all six directions. Stands still in the
+  // chunk. Made at a workbench from three wooden gears, a shaft and four oak planks. The model is a placeholder
+  // (USER_TODO.md).
+  "name": "Power Hub",
+  "model": "block/power_hub",
+  "facing": "horizontal",
+  // Every power block has an axis; a hub's only decides how its model sits, since it joins on all six sides
+  "axisFromFace": true,
+  "power": { "kind": "hub" },
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  // The casing and the three crossing axles, one stub out of every face
+  "hitbox": [
+    { "min": [0.0625, 0.0625, 0.0625], "max": [0.9375, 0.9375, 0.9375] },
+    { "min": [0, 0.375, 0.375], "max": [1, 0.625, 0.625] },
+    { "min": [0.375, 0, 0.375], "max": [0.625, 1, 0.625] },
+    { "min": [0.375, 0.375, 0], "max": [0.625, 0.625, 1] }
+  ],
+  "hardness": 5,
+  "sfx": "hit_wood"
+}

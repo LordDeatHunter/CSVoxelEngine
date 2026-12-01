@@ -472,12 +472,12 @@ is no wrought iron: the bloom is the forge metal.
   bloom stacks, the recipe list on each, a pick and the hits that forge it.
 
 **Power networks** (`Simulation/Power/`, tuning `PowerConfig`, plans/TODO.md P-19) turn machines. A block's `power` object
-(`{"kind": "shaft" | "crank" | "water_wheel" | "windmill" | "steam_engine" | "machine" | "gearbox" | "clutch", "output",
+(`{"kind": "shaft" | "crank" | "water_wheel" | "windmill" | "steam_engine" | "machine" | "gearbox" | "clutch" | "hub", "output",
 "capacity", "draw"}`,
 `PowerProfile`, `BlockSchemaParser.ParsePower`; the output, 0..4, and the capacity only on a source, the draw only on a
 machine, both above 0 and at most `PowerProfile.MaxLoad`) makes it a power block: it needs `facing: horizontal` and
 `axisFromFace` (upright on a floor or ceiling, or lying out of the wall it is placed against: the axis it turns about,
-`PowerNetworks.AxisOf`), and all but a machine and a gearbox spin as a whole (`PowerProfile.Spins`), so the chunk draws
+`PowerNetworks.AxisOf`), and all but a machine, a gearbox and a hub spin as a whole (`PowerProfile.Spins`), so the chunk draws
 none of it (`VoxelEmitter`) and `StationPasses.RenderPower` draws its block model, authored along Z, turned about Z by its
 angle and laid along the cell's axis. `PowerNetworks.Build` (GL-free, deterministic) joins a
 block to the block in the next cell along its own axis, either way, when that one lies along the same axis (a shaft carries
@@ -487,7 +487,11 @@ floor, and a machine between two shafts on different axes links them like a gear
 to `MaxNetworkCells`; a network's key is its lowest cell. A **clutch** (`clutch`, two shafts and a wooden gear) is a shaft
 a right-click disengages and engages again (`BlockInteractions.TryToggleClutch`, the state byte's
 `PowerProfile.ClutchOpenBit` written through the edit hooks, so a client's `Use` intent does it on the server and every
-client sees the cell change): disengaged it joins nothing. A **gearbox** (`gearbox`, two wooden gears, a shaft and four
+client sees the cell change): disengaged it joins nothing. A **power hub** (`power_hub`, kind `hub`, three wooden gears,
+a shaft and four planks; drawn standing still by the chunk, its model a casing with an axle stub out of every face) takes
+the turn on any side and gives it out of every side at the same speed: it joins like a machine on all six sides (any
+block lying along the axis toward it, whatever the hub's own axis) and also joins a machine or another hub on any side
+(`PowerTests.AHubGivesTheTurnOutOfEverySide...`). A **gearbox** (`gearbox`, two wooden gears, a shaft and four
 planks; drawn standing still by the chunk) joins like a shaft, but its fast end, its model's north face (the side it faces,
 `PowerNetworks.FastSignOf`; the bottom when upright), turns `PowerProfile.GearboxRatio` times as fast as its slow end:
 `Build` gives every cell a shift, a power of that ratio of the key cell's speed (`PowerNetworks.ShiftAcross`,

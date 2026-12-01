@@ -1,0 +1,10 @@
+{
+  "result": "block/power_hub",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/wooden_gear", "count": 3 },
+    { "item": "block/shaft", "count": 1 },
+    { "item": "block/oak_planks", "count": 4 }
+  ]
+}

@@ -327,8 +327,9 @@ internal static class BlockSchemaParser
             "machine" => PowerKind.Machine,
             "gearbox" => PowerKind.Gearbox,
             "clutch" => PowerKind.Clutch,
+            "hub" => PowerKind.Hub,
             _ => throw new InvalidOperationException(
-                $"Block '{path}' has power.kind '{definition.Kind}'; expected shaft, crank, water_wheel, windmill, steam_engine, machine, gearbox or clutch."),
+                $"Block '{path}' has power.kind '{definition.Kind}'; expected shaft, crank, water_wheel, windmill, steam_engine, machine, gearbox, clutch or hub."),
         };
         var profile = new PowerProfile(kind, definition.Output ?? 0f, ParseMachine(definition, kind, path),
             definition.Seconds ?? 0f, definition.Capacity ?? 0f, definition.Draw ?? 0f);
