@@ -222,11 +222,12 @@ justify one.
   - **Files**: `WorldGen/GenerationalCache.cs`, `WorldGen/Features/Underground/CaveLavaLakes.cs`. **Invariant**: G8's
     no-more-LodGen-threads rule; caches stay pure.
 
-- [ ] **`G14` `OreNoiseLattice.StampHostCells` zeroing** - P2, S. The sampled profile puts ~20% of chunkGen CPU in
-  `ZeroMemoryInternal` under it (2026-12-01): a 729-float `stackalloc` (zeroed by `localsinit`) then `Fill(NaN)`, once
-  per ore deposit per chunk. Treat the share with suspicion: the same profile pinned 28% of the mesher on zeroing that
-  turned out to be pool misses. Confirm with `WorldgenCostProbe` (`DOTNET_TieredCompilation=0`) before changing it;
-  then `[SkipLocalsInit]`, or one scratch shared by the deposits of a chunk.
+- [ ] **`G14` Ore lattice stamps: one host scan per deposit** - P2, S. The sampled profile put ~20% of chunkGen CPU in
+  `ZeroMemoryInternal` under `OreNoiseLattice.StampHostCells` (2026-12-01), but `[SkipLocalsInit]` on it measured
+  within noise in `WorldgenCostProbe` (`DOTNET_TieredCompilation=0`, warm mix median 0.49 ms/chunk both ways, every
+  stamp unchanged): like the mesher's, that attribution is wrong. The stamps are still GravelPockets 9-14%, Coal, Tin
+  and Malachite 5-9% each of a warm fill; each `Stamp` scans all 4,096 cells for hosts. Idea: one host scan per chunk
+  shared by the deposits whose hosts agree (`StampHostCells` already takes a precomputed mask).
 
 - [ ] **`G15` Audio and ambience threads** - P3, S. Three `AudioOutput.Pump` threads poll every 5 ms
   (`AudioConfig.OutputPollMilliseconds`, ~5% of a core each); `AmbienceManager.LoadPool` decodes the MP3 pool on the
