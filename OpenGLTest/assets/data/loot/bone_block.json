@@ -1,0 +1,6 @@
+{
+  // A block of a giant's bone
+  "pools": [
+    { "rolls": { "min": 2, "max": 4 }, "entries": [ { "item": "item/bone" } ] }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  // Under the desert ribcage (structures/fossil_ribcage.json): the surface ruin table plus what the sand kept.
+  "pools": [
+    { "rolls": 1, "entries": [ { "table": "ruin_surface" } ] },
+    { "chance": 0.8, "rolls": 1, "entries": [ { "item": "item/bone", "count": { "min": 3, "max": 7 } }, { "item": "item/salt", "count": { "min": 1, "max": 3 } }, { "item": "item/flint", "count": { "min": 2, "max": 4 } } ] },
+    { "chance": 0.25, "rolls": 1, "entries": [ { "item": "item/dire_tusk" }, { "item": "item/sandworm_fang" }, { "item": "item/scorpion_stinger" } ] }
+  ]
+}

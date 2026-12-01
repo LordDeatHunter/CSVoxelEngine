@@ -1,0 +1,84 @@
+{
+  // A ring of standing stones (a surface ruin, RuinPlacement): eight weathered menhirs round a mossy floor, one
+  // toppled and broken in two, two short ones snapped off, and at the center an altar of two stone-brick blocks and
+  // slabs with the offering chest between them.
+  "kind": "surface",
+  "weight": 1,
+  "biomes": ["steppe", "forest", "frozen"],
+  "groundLayer": 1,
+  "palette": {
+    "o": "overgrown_stone",
+    "O": "stone",
+    "m": "mossy_cobblestone",
+    "b": "stone_bricks",
+    "l": "cobblestone_slab",
+    "C": {"block": "ruin_chest_stones", "facing": "south"}
+  },
+  "layers": [
+    [
+      "           ",
+      "     o     ",
+      "  o     o  ",
+      "           ",
+      "    mmm    ",
+      " o  mmm  o ",
+      "    mmm    ",
+      "           ",
+      "  o     o  ",
+      "     o     ",
+      "           "
+    ],
+    [
+      "           ",
+      "     o     ",
+      "  o     O  ",
+      "           ",
+      "           ",
+      " O  bCb  O ",
+      "O          ",
+      "m          ",
+      "  m     O  ",
+      "     O   m ",
+      "           "
+    ],
+    [
+      "           ",
+      "     m     ",
+      "  o     O  ",
+      "           ",
+      "           ",
+      "    l l  o ",
+      "           ",
+      "           ",
+      "  m        ",
+      "     m     ",
+      "           "
+    ],
+    [
+      "           ",
+      "     O     ",
+      "  O     m  ",
+      "           ",
+      "           ",
+      "         m ",
+      "           ",
+      "           ",
+      "  o        ",
+      "     m     ",
+      "           "
+    ],
+    [
+      "           ",
+      "     O     ",
+      "           ",
+      "           ",
+      "           ",
+      "         m ",
+      "           ",
+      "           ",
+      "  m        ",
+      "           ",
+      "           "
+    ]
+  ]
+}

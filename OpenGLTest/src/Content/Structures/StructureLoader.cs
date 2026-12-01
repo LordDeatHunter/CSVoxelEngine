@@ -124,6 +124,13 @@ internal static class StructureLoader
                     throw new InvalidOperationException(Fail($"names unknown biome '{names[i]}'."));
         }
 
+        if (d.MaxStep is { } maxStep)
+        {
+            if (kind != StructureKind.Surface || satellite)
+                throw new InvalidOperationException(Fail("sets maxStep but is not a surface ruin."));
+            if (maxStep < 0) throw new InvalidOperationException(Fail("sets a negative maxStep."));
+        }
+
         RoomSpec? room = null;
         if (kind == StructureKind.Room)
         {
@@ -134,7 +141,8 @@ internal static class StructureLoader
         else if (d.Set != null || d.Doors != null || d.StairsUp != null)
             throw new InvalidOperationException(Fail("has a set, doors or stairsUp but is not a room (\"kind\": \"room\")."));
 
-        return new StructureTemplate(name, kind, satellite, weight, size, layers.Length, groundLayer, biomes, cells, facing, room);
+        return new StructureTemplate(name, kind, satellite, weight, size, layers.Length, groundLayer, biomes, cells, facing, room,
+            d.MaxStep);
     }
 
     // A room stands on its own floor (layer 0) under its own ceiling (its top layer), names its set, and opens at least one

@@ -217,14 +217,31 @@ public sealed class StructureTests
     }
 
     [Fact]
-    public void EveryRuinKindHasTemplatesThatHoldTheirOwnLootChest()
+    public void OnlyASurfaceRuinMayAllowRougherGround()
     {
+        var def = Definition([["s.s", "...", "s.s"]]);
+        def.MaxStep = 5;
+        Assert.Equal(5, StructureLoader.Compile("test", def, "test.json").MaxStep);
+        Assert.Null(StructureLoader.Compile("test", Definition([["s.s", "...", "s.s"]]), "test.json").MaxStep);
+
+        def.Kind = "underground";
+        Assert.Throws<InvalidOperationException>(() => StructureLoader.Compile("test", def, "test.json"));
+        def.Kind = "surface";
+        def.MaxStep = -1;
+        Assert.Throws<InvalidOperationException>(() => StructureLoader.Compile("test", def, "test.json"));
+    }
+
+    [Fact]
+    public void EveryRuinKindHasTemplatesThatEachHoldALootChest()
+    {
+        // A ruin may carry its realm's chest or one of its own (a camp chest, a fossil chest), but always one that
+        // rolls loot
         foreach (var kind in new[] { StructureKind.Surface, StructureKind.Underground, StructureKind.Hell, StructureKind.Sky })
         {
-            var chest = ContentRegistry.RequireBlock($"ruin_chest_{kind.ToString().ToLowerInvariant()}").Id;
             Assert.NotEmpty(StructureRegistry.Of(kind));
             foreach (var template in StructureRegistry.Of(kind))
-                Assert.True(Histogram(template, 0).Blocks.GetValueOrDefault(chest) > 0, $"{template.Name} holds no {kind} loot chest");
+                Assert.True(Histogram(template, 0).Blocks.Keys.Any(id => BlockType.ById[id]?.Chest is { HasLoot: true }),
+                    $"{template.Name} holds no {kind} loot chest");
         }
     }
 

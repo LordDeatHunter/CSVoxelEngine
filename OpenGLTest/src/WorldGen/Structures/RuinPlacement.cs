@@ -61,7 +61,8 @@ public static class RuinPlacement
 
     /// <summary>The ground height under <paramref name="template"/> centered on (x, z) of a land column: false on water, where
     /// the footprint (grown by a column) meets a battle tower's footprint (<see cref="TowerPlacement.Meets"/>), or where the
-    /// footprint steps more than <see cref="WorldFeatureConfig.RuinSurfaceMaxStep"/>. Surface ruins and their waystone
+    /// footprint steps more than <see cref="WorldFeatureConfig.RuinSurfaceMaxStep"/> (or the template's own
+    /// <see cref="StructureTemplate.MaxStep"/>, which then lowers the ground to the footprint's lowest column). Surface ruins and their waystone
     /// satellites both pass through here, so neither ever stands inside a tower; towers never read ruins, so the dependency
     /// is one-way.</summary>
     internal static bool TrySurfaceGround(StructureTemplate template, int x, int z, out int ground)
@@ -73,13 +74,19 @@ public static class RuinPlacement
         if (FeatureExclusion.Intersects(x - half, z - half, x + half, z + half)) return false;
         if (WorldGenerationConfig.TowersEnabled && TowerPlacement.Meets(x - half - 1, z - half - 1, x + half + 1, z + half + 1))
             return false;
+        var step = template.MaxStep ?? WorldFeatureConfig.RuinSurfaceMaxStep;
+        var lowest = ground;
         for (var dx = -half; dx <= half; dx++)
         for (var dz = -half; dz <= half; dz++)
         {
             var h = HeightAt(x + dx, z + dz);
-            if (Math.Abs(h - ground) > WorldFeatureConfig.RuinSurfaceMaxStep || TerrainGenerator.IsWaterColumn(x + dx, z + dz, h))
+            if (Math.Abs(h - ground) > step || TerrainGenerator.IsWaterColumn(x + dx, z + dz, h))
                 return false;
+            lowest = Math.Min(lowest, h);
         }
+        // A template allowed rougher ground sits on its lowest column, so the higher ground buries it rather than any
+        // of it hanging in the air
+        if (template.MaxStep != null) ground = lowest;
         return true;
     }
 

@@ -1,0 +1,6 @@
+{
+  // Old tent cloth tears into a little cotton
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/cotton", "weight": 2 }, { "empty": true, "weight": 1 } ] }
+  ]
+}

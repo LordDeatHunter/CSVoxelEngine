@@ -1,0 +1,138 @@
+{
+  // A collapsed watchtower (a surface ruin, RuinPlacement): a 5x5 stone-brick shell standing tall on its west side
+  // and broken down to a stub on its east, its rubble spilled east across the ground; inside, the fallen upper floor
+  // leans in slabs and planks round the chest.
+  "kind": "surface",
+  "weight": 2,
+  "biomes": ["forest", "taiga", "frozen", "steppe", "savanna", "jungle"],
+  "groundLayer": 1,
+  "palette": {
+    "k": "cobblestone",
+    "b": "stone_bricks",
+    "m": "mossy_cobblestone",
+    "r": "gravel",
+    "x": "stone_pebble_pile",
+    "s": "cobblestone_slab",
+    "p": "oak_planks",
+    "C": {"block": "ruin_chest_watchtower", "facing": "east"}
+  },
+  "layers": [
+    [
+      "           ",
+      "           ",
+      "           ",
+      " kkkkk     ",
+      " kkkkk     ",
+      " kkkkk     ",
+      " kkkkk     ",
+      " kkkkk     ",
+      "           ",
+      "           ",
+      "           "
+    ],
+    [
+      "           ",
+      "           ",
+      "           ",
+      " kbbbk xmm ",
+      " b.s.mmm   ",
+      " mC..br s  ",
+      " m.pskxm   ",
+      " mb.bbmrs  ",
+      "       s   ",
+      "      r    ",
+      "           "
+    ],
+    [
+      "           ",
+      "           ",
+      "           ",
+      " bbbb      ",
+      " bs.. m    ",
+      " b.p.      ",
+      " b... m    ",
+      " bm.b      ",
+      "       k   ",
+      "           ",
+      "           "
+    ],
+    [
+      "           ",
+      "           ",
+      "           ",
+      " bbb       ",
+      " m         ",
+      " m         ",
+      " b         ",
+      " kb b      ",
+      "           ",
+      "           ",
+      "           "
+    ],
+    [
+      "           ",
+      "           ",
+      "           ",
+      " mbk       ",
+      " k         ",
+      " b         ",
+      " b         ",
+      " bb        ",
+      "           ",
+      "           ",
+      "           "
+    ],
+    [
+      "           ",
+      "           ",
+      "           ",
+      " bmk       ",
+      " b         ",
+      " b         ",
+      " b         ",
+      " bm        ",
+      "           ",
+      "           ",
+      "           "
+    ],
+    [
+      "           ",
+      "           ",
+      "           ",
+      " bb        ",
+      " k         ",
+      " b         ",
+      " m         ",
+      " b         ",
+      "           ",
+      "           ",
+      "           "
+    ],
+    [
+      "           ",
+      "           ",
+      "           ",
+      " k         ",
+      " b         ",
+      " k         ",
+      " m         ",
+      " b         ",
+      "           ",
+      "           ",
+      "           "
+    ],
+    [
+      "           ",
+      "           ",
+      "           ",
+      " k         ",
+      " b         ",
+      "           ",
+      " k         ",
+      " b         ",
+      "           ",
+      "           ",
+      "           "
+    ]
+  ]
+}

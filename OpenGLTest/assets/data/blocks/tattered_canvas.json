@@ -1,0 +1,12 @@
+{
+  // Weathered tent cloth, patched and stained: the collapsed tent of an abandoned campsite
+  // (structures/abandoned_campsite.json). Burns, and tears into a little cotton (loot/tattered_canvas.json).
+  // Worldgen only. Placeholder art (USER_TODO.md).
+  "name": "Tattered Canvas",
+  "model": { "parent": "block/cube_all", "textures": { "all": "tattered_canvas" } },
+  "hardness": 2,
+  "sfx": "hit_grass",
+  "flammable": true,
+  "hasItem": false,
+  "loot": "tattered_canvas"
+}

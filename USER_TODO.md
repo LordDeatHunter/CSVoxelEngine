@@ -126,6 +126,10 @@ body wears.
   (a 4 px twisted strand down the middle, 4 colors, tiling vertically every 8 px). Keep the strand centered and
   vertically tileable. Replace with hand-drawn art and delete the generator. The
   `oak_support_beam` wears the oak log's tiles and the `outpost_chest` the wooden chest's skin until they have their own.
+- [ ] **Places of interest tiles** — `blocks/bone_block.png` (Giant Bone, the desert ribcage's ribs and skull,
+  5 colors) and `blocks/tattered_canvas.png` (the abandoned campsite's tent cloth, 8 colors), 32x32 opaque, made by
+  `tools/generate-poi-ruin-tiles.py`. Redraw at single-texel detail with 4-8 well-separated shades per hue (the bone
+  reads on every face, since ribs run every way), then delete the generator.
 - [ ] **Spider silk and scorpion stinger** — `spider_silk.png`, `scorpion_stinger.png` (32x32, drawn at half
   resolution, small palettes). Made by
   `tools/generate-crawler-item-sprites.py`: replace them by editing that generator (or remove it in the same change), or a

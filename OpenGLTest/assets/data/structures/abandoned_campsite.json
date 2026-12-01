@@ -1,0 +1,62 @@
+{
+  // An abandoned campsite (a surface ruin, RuinPlacement): a collapsed tent of tattered canvas on two fence posts, its
+  // chest still inside, a cold fire ring of cobblestone slabs round a patch of ash and a fallen log for a seat.
+  "kind": "surface",
+  "weight": 2,
+  "biomes": ["forest", "taiga", "steppe"],
+  "groundLayer": 1,
+  "palette": {
+    "a": "ash",
+    "s": "cobblestone_slab",
+    "H": {"block": "hollow_oak_log", "facing": "east"},
+    "c": "tattered_canvas",
+    "F": "oak_fence",
+    "C": {"block": "ruin_chest_campsite", "facing": "south"}
+  },
+  "layers": [
+    [
+      "         ",
+      "         ",
+      "         ",
+      "         ",
+      "    a    ",
+      "         ",
+      "         ",
+      "         ",
+      "         "
+    ],
+    [
+      "     cccc",
+      "     FC.c",
+      "     cccc",
+      "   sss   ",
+      "   s.s   ",
+      "   sss   ",
+      "         ",
+      "  HHH    ",
+      "         "
+    ],
+    [
+      "         ",
+      "     Fcc ",
+      "     cc  ",
+      "         ",
+      "         ",
+      "         ",
+      "         ",
+      "         ",
+      "         "
+    ],
+    [
+      "         ",
+      "     c   ",
+      "         ",
+      "         ",
+      "         ",
+      "         ",
+      "         ",
+      "         ",
+      "         "
+    ]
+  ]
+}

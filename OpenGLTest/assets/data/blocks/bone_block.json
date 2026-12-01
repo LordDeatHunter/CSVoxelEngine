@@ -1,0 +1,11 @@
+{
+  // Bone of a long-dead giant, the desert ribcage's ribs and skull (structures/fossil_ribcage.json): a column of old
+  // bone that breaks into two to four bones (loot/bone_block.json). Worldgen only.
+  // Placeholder art (USER_TODO.md).
+  "name": "Giant Bone",
+  "model": { "parent": "block/cube_all", "textures": { "all": "bone_block" } },
+  "hardness": 10,
+  "sfx": "hit_rock",
+  "hasItem": false,
+  "loot": "bone_block"
+}

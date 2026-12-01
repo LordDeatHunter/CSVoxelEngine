@@ -185,7 +185,9 @@ public static class WorldFeatureConfig
     // --- Ruins (RuinPlacement): hand-authored structure templates with loot chests, stamped on a hashed cell grid ---
     public const bool RuinsEnabled = true;
     public const int RuinCellShift = 7;
-    public const float RuinSurfaceChance = 0.12f;
+    // Raised from 0.12 when the campsite, standing stones, farmstead, watchtower and desert ribcage joined the two
+    // older surface ruins, so those keep about their old rate and the new ones come on top
+    public const float RuinSurfaceChance = 0.3f;
     public const float RuinUndergroundChance = 0.3f;
     public const float RuinHellChance = 0.35f;
     public const float RuinSkyChance = 0.2f;

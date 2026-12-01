@@ -316,6 +316,8 @@ tools/                                # asset generators: models, animation clip
                                       #   webshot bow (bow.png recolored)
   generate-cobweb-texture.py          # deterministic placeholder cobweb tile: an orb web of 1 px threads, 3 colors
   generate-rope-texture.py            # deterministic placeholder rope tile: a 4 px twisted strand, 4 colors
+  generate-poi-ruin-tiles.py          # deterministic placeholder bone_block (5 colors) and tattered_canvas (8 colors) tiles
+                                      #   of the surface places of interest; USER_TODO.md
   generate-crawler-item-sprites.py    # deterministic placeholder sprites of the crawlers' drops (spider silk, scorpion
                                       #   stinger); --check
   generate-crab-item-sprites.py       # deterministic placeholder sprites of the crab's drops (crab claw raw and cooked, sharp claw);

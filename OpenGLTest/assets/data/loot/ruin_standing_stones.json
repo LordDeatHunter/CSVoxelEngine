@@ -1,0 +1,8 @@
+{
+  // The altar of a ring of standing stones (structures/standing_stones.json): the surface ruin table plus old offerings.
+  "pools": [
+    { "rolls": 1, "entries": [ { "table": "ruin_surface" } ] },
+    { "chance": 0.75, "rolls": 1, "entries": [ { "item": "item/mana_draught", "count": { "min": 1, "max": 2 } }, { "item": "item/cloud_shard" }, { "item": "item/feather", "count": { "min": 2, "max": 4 } } ] },
+    { "chance": 0.2, "rolls": 1, "entries": [ { "item": "item/feather_charm", "rarity": { "min": "common", "max": "rare" } }, { "item": "item/focus_ring", "rarity": { "min": "common", "max": "rare" } }, { "item": "item/magic_bean" } ] }
+  ]
+}

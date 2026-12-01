@@ -177,7 +177,17 @@ actual maximum reach.
 
 `RuinPlacement` (`WorldGen/Structures/`) decides where: a hashed cell of `RuinCellShift` blocks per kind rolls its chance, its
 site (jittered), its template and its turn from the hash, a pure function of (cell, seed). **Surface** ruins (stage
-`RuinsSurface`, after the wells) need a land biome, dry ground and a footprint within `RuinSurfaceMaxStep` of level.
+`RuinsSurface`, after the wells) need a land biome, dry ground and a footprint within `RuinSurfaceMaxStep` of level; a
+template's own `maxStep` (surface ruins only) allows rougher ground and sits it on the footprint's lowest column, so higher
+ground buries part of it and none of it hangs in the air (`fossil_ribcage` in the dunes). Seven ship: `ruined_hall` and
+`watch_pillars` anywhere, `abandoned_campsite` (forest, taiga, steppe: a collapsed `tattered_canvas` tent, a cold fire ring),
+`standing_stones` (steppe, forest, frozen: a menhir ring round an altar), `abandoned_farmstead` (forest, steppe, savanna: a
+roofless cottage, a fenced field of cotton, a two-deep well), `collapsed_watchtower` (every wooded or grass biome: a 5x5 shell
+fallen east) and `fossil_ribcage` (desert: `bone_block` ribs and skull half sunk in the sand, its chest buried under them).
+A ruin may carry its realm's `ruin_chest_<kind>` or a chest of its own (`ruin_chest_campsite`, `_farmstead`,
+`_watchtower`, `_stones`, `_fossil`: the weathered chest's skin with a `loot/ruin_<place>` table nesting `ruin_surface` plus a
+flavor pool); `StructureTests` holds every ruin to some loot chest. `visual-examples/places-of-interest.json`
+(`VOXEL_TIME=147`, Dynamic) films the nearest of the five.
 **Underground** rooms (`RuinsUnderground`) sit at a hashed depth between the barrier and `RuinUndergroundCover` under the
 ground at their center and are sealed by their own walls; they (and their waystone chambers) are stamped after the geodes, the
 cave life, the gravel pockets and the pools, so none of those is left inside a room. Their `ruin_chest_underground` is a

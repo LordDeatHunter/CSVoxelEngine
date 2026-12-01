@@ -15,9 +15,10 @@ public sealed class StructureTemplate
     private readonly int[][] _turns;
 
     internal StructureTemplate(string name, StructureKind kind, bool satellite, float weight, int size, int height,
-        int groundLayer, Biome[]? biomes, int[] cells, bool[] facingCells, RoomSpec? room = null)
+        int groundLayer, Biome[]? biomes, int[] cells, bool[] facingCells, RoomSpec? room = null, int? maxStep = null)
     {
         Name = name;
+        MaxStep = maxStep;
         Room = room;
         Kind = kind;
         Satellite = satellite;
@@ -64,6 +65,10 @@ public sealed class StructureTemplate
 
     /// <summary>The surface biomes it may stand in, or null for every one.</summary>
     public Biome[]? Biomes { get; }
+
+    /// <summary>Surface only: the rougher ground step it allows, sitting on its footprint's lowest column, or null for
+    /// the shared level rule (<see cref="WorldFeatureConfig.RuinSurfaceMaxStep"/>, anchored at the center).</summary>
+    public int? MaxStep { get; }
 
     /// <summary>Its set, doors and stairs when it is a <see cref="StructureKind.Room"/>, else null.</summary>
     public RoomSpec? Room { get; }

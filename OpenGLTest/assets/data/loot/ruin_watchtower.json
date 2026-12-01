@@ -1,0 +1,8 @@
+{
+  // A collapsed watchtower (structures/collapsed_watchtower.json): the surface ruin table plus a sentry's kit.
+  "pools": [
+    { "rolls": 1, "entries": [ { "table": "ruin_surface" } ] },
+    { "chance": 0.8, "rolls": 1, "entries": [ { "item": "item/flint_arrow", "count": { "min": 3, "max": 8 } }, { "item": "item/javelin", "count": { "min": 1, "max": 2 } } ] },
+    { "chance": 0.35, "rolls": 1, "entries": [ { "item": "item/bow" }, { "item": "item/copper_dagger" }, { "item": "item/copper_shield" }, { "item": "item/compass" } ] }
+  ]
+}

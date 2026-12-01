@@ -1,0 +1,39 @@
+{
+  // Surface places of interest: run with VOXEL_SCRIPT=visual-examples/places-of-interest.json VOXEL_TIME=147 from
+  // OpenGLTest/ (default seed, Dynamic). Frames the nearest abandoned campsite, standing stones, farmstead, collapsed
+  // watchtower (from just over the ground, under its forest canopy) and desert ribcage from the south and the east.
+  // Shots land in visual/places-of-interest/.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-100.5, 22, 169.5], "yaw": -90, "pitch": -48 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "screenshot", "name": "campsite-s", "hideHud": true },
+    { "op": "teleport", "pos": [-89.5, 22, 158.5], "yaw": 180, "pitch": -48 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "campsite-e", "hideHud": true },
+    { "op": "teleport", "pos": [199.5, 32, 539.5], "yaw": -90, "pitch": -48 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "screenshot", "name": "stones-s", "hideHud": true },
+    { "op": "teleport", "pos": [212.5, 32, 526.5], "yaw": 180, "pitch": -48 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "stones-e", "hideHud": true },
+    { "op": "teleport", "pos": [16.5, 31, 82.5], "yaw": -90, "pitch": -48 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "screenshot", "name": "farmstead-s", "hideHud": true },
+    { "op": "teleport", "pos": [33.5, 31, 65.5], "yaw": 180, "pitch": -48 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "farmstead-e", "hideHud": true },
+    { "op": "teleport", "pos": [-38.5, 21, -88.5], "yaw": -90, "pitch": -22 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "screenshot", "name": "watchtower-s", "hideHud": true },
+    { "op": "teleport", "pos": [-28.5, 21, -98.5], "yaw": 180, "pitch": -22 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "watchtower-e", "hideHud": true },
+    { "op": "teleport", "pos": [1898.5, 42, 2221.5], "yaw": -90, "pitch": -48 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "screenshot", "name": "ribcage-s", "hideHud": true },
+    { "op": "teleport", "pos": [1917.5, 42, 2202.5], "yaw": 180, "pitch": -48 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "ribcage-e", "hideHud": true }
+  ]
+}

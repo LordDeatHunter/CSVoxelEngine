@@ -21,6 +21,11 @@ public sealed class StructureDefinition
     /// <summary>Surface only: the biome names it may stand in; omitted means every land biome.</summary>
     public string[]? Biomes { get; set; }
 
+    /// <summary>Surface only: the largest ground step its footprint may span, when rougher ground than
+    /// <c>WorldFeatureConfig.RuinSurfaceMaxStep</c> suits it (a half-buried fossil); it then sits on the footprint's
+    /// lowest column, so higher ground buries part of it and none of it hangs in the air.</summary>
+    public int? MaxStep { get; set; }
+
     /// <summary>Index of the layer whose cells sit on the anchor's floor level (default 0): the layers under it are dug in.</summary>
     public int? GroundLayer { get; set; }
 

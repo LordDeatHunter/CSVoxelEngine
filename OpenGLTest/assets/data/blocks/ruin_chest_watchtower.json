@@ -1,0 +1,16 @@
+{
+  // The chest of a collapsed watchtower (a surface ruin template, structures/). It is the Weathered Chest
+  // (ruin_chest_surface) with its own table: sealed by generation, it rolls "ruin_watchtower" (which nests ruin_surface)
+  // when first opened or broken.
+  "name": "Watchtower Chest",
+  "model": { "parent": "block/chest", "textures": { "front": "chest_ruin_surface_front", "back": "chest_ruin_surface_back", "left": "chest_ruin_surface_left", "right": "chest_ruin_surface_right", "bottom": "chest_ruin_surface_bottom", "top": "chest_ruin_surface_top" } },
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "facesViewer": true,
+  "hardness": 4,
+  "sfx": "hit_wood",
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.875, 0.9375] },
+  "chest": { "slots": 18, "skin": "chest_ruin_surface", "loot": "ruin_watchtower" }
+}
