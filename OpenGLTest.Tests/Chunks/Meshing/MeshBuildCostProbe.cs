@@ -1,6 +1,8 @@
 using System;
 using System.Diagnostics;
 using System.Linq;
+using System.Numerics;
+using VoxelEngine.WorldGen;
 using VoxelEngine.Chunks.Meshing;
 using Xunit;
 using Xunit.Abstractions;
@@ -24,6 +26,9 @@ namespace VoxelEngine.Tests.Chunks.Meshing;
 /// every second lamp for <c>blue_lamp</c> and only runs once that block exists. Cases C1 and C2 measure the battle
 /// tower's sky cover (BT-10): C1 raises the cover flag with no covering cell in the volume (every column scanned, none
 /// covered), C2 lays a brick roof over the volume's top.
+///
+/// <see cref="GeneratedTerrainMeshCost"/> meshes real worldgen output instead (the surface at the origin and the cave
+/// band under it), the mix a streaming game actually builds, where most slices hold few faces.
 /// </summary>
 public sealed class MeshBuildCostProbe
 {
@@ -101,6 +106,51 @@ public sealed class MeshBuildCostProbe
         for (var z = 0; z < Chunk.Size; z++)
             above.SetBlockRaw(x, 14, z, brick, 0);
         Measure("C2 (brick roof over the volume)", manager, center);
+    }
+
+    [Fact]
+    public void GeneratedTerrainMeshCost()
+    {
+        var surfaceChunkY = VoxelCoords.WorldToChunk(ColumnCache.GetHeights(0, 0)[0]);
+        MeasureGenerated("surface", surfaceChunkY);
+        MeasureGenerated("caves (y -219)", VoxelCoords.WorldToChunk(-219));
+    }
+
+    // Generates a 5x3x5 block of chunks and times greedy builds of the 3x1x3 core, every one of which has its face
+    // neighbors and its 3x3 columns ready
+    private void MeasureGenerated(string label, int centerY)
+    {
+        var manager = new ChunkManager(null!);
+        for (var x = -2; x <= 2; x++)
+        for (var y = centerY - 1; y <= centerY + 1; y++)
+        for (var z = -2; z <= 2; z++)
+        {
+            var chunk = new Chunk(null!, new Vector3(x, y, z), generateBlockData: false);
+            ChunkTerrainFill.GenerateBlockData(chunk);
+            chunk.IsBlockDataReady = true;
+            manager.Chunks[chunk.Position] = chunk;
+        }
+
+        var core = new Chunk[9];
+        var n = 0;
+        for (var x = -1; x <= 1; x++)
+        for (var z = -1; z <= 1; z++)
+            core[n++] = manager.Chunks[new Vector3(x, centerY, z)];
+
+        foreach (var chunk in core)
+            chunk.GenerateMeshData(manager, greedy: true);
+
+        const int rounds = 60;
+        var vertices = 0;
+        var sw = Stopwatch.StartNew();
+        for (var i = 0; i < rounds; i++)
+            foreach (var chunk in core)
+                vertices += chunk.GenerateMeshData(manager, greedy: true)?.Vertices.Count ?? 0;
+        sw.Stop();
+
+        Assert.True(vertices > 0, $"{label}: the core chunks emitted no geometry");
+        _output.WriteLine($"generated {label}: mean {sw.Elapsed.TotalMilliseconds * 1000.0 / (rounds * core.Length):F1} " +
+                          $"us/build over {rounds * core.Length} builds, {vertices / rounds} vertices per round");
     }
 
     private void Measure(string label, ChunkManager manager, Chunk center)

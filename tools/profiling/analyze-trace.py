@@ -13,7 +13,7 @@ heads = []
 for line in open(log, encoding='utf-8', errors='replace'):
     if not line.startswith('perf frame'): continue
     head, _, body = line.partition(' | ')
-    m = re.search(r'frame ([\d.]+)ms (\d+)fps cpu ([\d.]+) gpu ([\d.-]+) gc (\d+)/(\d+)/(\d+) chunks (\d+)/(\d+)', head)
+    m = re.search(r'frame ([\d.]+)ms (\d+)fps cpu ([\d.]+) gpu ([\d.-]+) gc (\d+)/(\d+)/(\d+) .*?chunks (\d+)/(\d+)', head)
     heads.append(m.groups())
     for part in body.split(' | '):
         mm = sec.match(part.strip())

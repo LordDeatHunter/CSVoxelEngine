@@ -8,7 +8,9 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-11-30.
+and 2026-11-05). Last updated 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+(`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
+sampled shares are per thread group and only rank the work.
 
 ## In progress
 
@@ -41,7 +43,9 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   - **Files**: measure first with `// TEMP-DIAG` `GC.GetAllocatedBytesForCurrentThread` around the main-thread
     sections and around worker `GenerateBlockData`/`GenerateMeshData`, or `dotnet-counters` if installed.
     Legitimate: `Chunk` arrays, `TerrainGenerator.Compute`'s per-column arrays (retained by `ColumnCache`).
-    Suspects: `MeshBufferPool` misses, LOH-sized LOD lists.
+    Suspects: `MeshBufferPool` misses, LOH-sized LOD lists. The largest pool-miss source, the unbounded finished-mesh
+    backlog, is fixed (see "Mesh start backpressure" under Landed results); attribute what is left with
+    `dotnet-trace collect --profile gc-verbose`.
   - **Win**: estimated; fewer gen0 pauses during streaming. **Verify**: the `gc` token pair.
     **Invariant**: no new per-frame allocation; pools hold no edit state.
   - **Scoped result (PR5 refresh, master `996fdf2`)**: eager translucent rents made a dry full mesh
@@ -68,6 +72,62 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   - **Win**: estimated; the worst frame of a collapse. **Verify**: rerun the probe and an in-game `X` capture of the
     `entities` row during a `towerdefeat`. **Invariant**: every edit-path hook still runs for every cell; the ruin is
     unchanged.
+
+- [ ] **`F15` Geometry pool growth freezes the frame for 0.8-1.5 s** - P1, M.
+  - **Measured** (RTX 3070, 2026-12-01, perf-explore surface and underground): the opaque chunk pool doubles from 1 GB
+    to 2 GB of vertex storage mid-flight (`Chunk geometry pool 'opaque' grew to 1048576 units`), the translucent one
+    64 -> 128 -> 256 MB. The main thread sat 819 ms in `ChunkGeometryPool.Upload` (surface) and 1.5 s in the
+    `ChunkDrawBatch.BeginFrame` fence wait while the GPU copied (underground): the two worst frames of both runs.
+  - **Files**: `Rendering/Geometry/ChunkGeometryPool.cs` (`Grow`). Ideas: grow by adding a second arena instead of
+    realloc + full copy, or pre-size during loading from the ring's measured need. F18 would halve the need.
+  - **Win**: removes the worst hitch of a long flight. **Verify**: `VOXEL_TRACE` worst frames over the two perf-explore
+    scenarios. **Invariant**: one MDI per pass (or one per arena), GL on the main thread.
+
+- [ ] **`F16` `reflect` is the largest GPU pass** - P2, M.
+  - **Measured** (2026-12-01): 2.4 ms GPU at rest, 3.1 streaming at the surface, plus 1-2 ms CPU (p99 8 ms),
+    `DrawMirrorEntities` 43% of that CPU. F13's exact cuts were ruled out; untried: a lower-resolution mirror target, a
+    distance cutoff for mirrored entities and LOD, updating the mirror every other frame.
+  - **Files**: `Rendering/ReflectionPass.cs`. **Verify**: perf-fly `reflect` GPU pairs and a water screenshot.
+    **Invariant**: no visible mirror lag on the player's own reflection.
+
+- [ ] **`F17` Skip the LOD passes where no far terrain can be seen** - P1, S.
+  - **Measured** (2026-12-01): `lodPass` 1.4-1.6 ms GPU at y -219 and in hell, where the far terrain is behind rock;
+    2.3-2.6 ms at the surface. Gate `TerrainPasses.RenderLod` (and its shadow and mirror draws) on the cave cull: when
+    the walk from the camera reaches no chunk with sky exposure and no loaded edge, the far terrain is unreachable.
+    Extending the F9 Hi-Z cull to LOD regions is the general version.
+  - **Files**: `Rendering/TerrainPasses.cs`, `Chunks/ChunkVisibilityGraph.cs`. **Verify**: perf-explore-underground
+    `lodPass` GPU and a surface screenshot unchanged. **Invariant**: never a hole on the horizon at the surface or at a
+    cave mouth.
+
+- [ ] **`F18` 16-byte chunk vertex** - P2, L.
+  - **Files**: `Data/Vertex.cs` (32 B: float3 position, float2 uv, packed color, light/normal/layer bytes), every chunk
+    shader (`shader-sync`), the mesh builders. Chunk-local ushort positions and tile-unit uvs fit 16 B.
+  - **Win**: estimated; halves the 2 GB opaque pool (F15), the upload bandwidth and the vertex fetch of `worldPass`,
+    the shadows and `reflect`. **Verify**: perf-fly GPU pairs, every visual scenario.
+
+- [ ] **`F19` Sun shadows underground** - P2, S.
+  - **Measured** (2026-12-01): `shadowNear` still 0.5-0.9 ms CPU (`DrawChunkCasters`, `DrawRigCaster`,
+    `DrawRealmCasters`) at y -219 and in hell. Skip or shrink the cascades when the camera has no sky exposure (the
+    cave cull or the eye's sky light). **Files**: `Rendering/ShadowPass.cs`. **Invariant**: no shadow pop at a cave
+    mouth.
+
+- [ ] **`F20` Item drops: one draw call and full physics per drop per frame** - P2, S.
+  - **Measured** (2026-12-01, underground sampled run): `DrawItemDrops` 5.8% and `DropPickup.Update` 4.4% of the main
+    thread. Count the drops in that scene first (a `// TEMP-DIAG`); then instance the drop draw, and let a drop at rest
+    sleep until a block next to it changes. **Files**: `Rendering/Actors/ObjectPasses.cs`, `Simulation/DropManager.cs`,
+    `Entities/ItemDrop.cs`. **Invariant**: a drop on a mined block still falls; multiplayer drop sync unchanged.
+
+- [ ] **`F21` Per-frame palette sweeps with no machines in the world** - P2, S.
+  - **Measured** (2026-12-01): `PowerManager.Sweep`, `PipeNetworks.Pipes` (item and fluid), `MachineStructures.Update`
+    and `LanternManager.StockUnclaimed` walk `PaletteSweep.CellsHolding` / `ChunkMap.Values` every frame: 3.6% of the
+    main thread underground. Gate each on a loaded count per block id, or an index the edit and load hooks feed.
+
+- [ ] **`F22` Map scanning** - P3, S. `MapTracker.ScanDue` / `MapColumnScanner`: 4.0% of the main thread at the surface
+  (2026-12-01). Budget it in us per frame, or move the column scan to a worker. **Files**: `Map/`.
+
+- [ ] **`F23` Uniform churn** - P3, M. `SetDrawUniforms`, `UniformMatrix4`, `Shader.SetUniform`, `UseProgram`: 5-7% of
+  the main thread together (2026-12-01), per-draw uniforms for entities, drops and rig parts. A per-frame UBO plus
+  per-object instance data would drop most of them.
 
 ### B. Worldgen, meshing and streaming
 
@@ -133,6 +193,36 @@ justify one.
     loop that still reads it per cell (`ChunkLighting.SpreadLight` already does). **Verify**: perf-fly fps pairs,
     `MeshBuildCostProbe` and `WorldgenCostProbe` pairs against the pre-widening commit. **Invariant**: tables are
     never reallocated while workers run.
+
+- [ ] **`G11` Block light flood on every rebuild underground** - P1, M.
+  - **Measured** (2026-12-01, sampled): `ChunkLighting.SpreadBlockLight` is 33% of mesh CPU at y -219 (10% at the
+    surface): the lava and glow flood runs again on every rebuild of a chunk and its neighbors. Ideas: skip the flood
+    when no emitter lies within the light radius of the build volume, cache a chunk's own emitter seeds, a tighter
+    queue. **Files**: `Chunks/Meshing/ChunkLighting.cs`. **Verify**: `MeshBuildCostProbe.GeneratedTerrainMeshCost`
+    (caves case), identical light bytes. **Invariant**: light identical to the full flood.
+
+- [ ] **`G12` Mesher lock contention** - P2, S. `Monitor.Enter_Slowpath` is 6-8% of mesh CPU (2026-12-01, sampled):
+  the single `MeshBufferPool._lock` (rents on 4 workers, returns on the main thread) and `WoodDamage.TryGet`. Ideas:
+  per-thread free lists with a shared overflow, a lock-free read path for `WoodDamage`.
+
+- [ ] **`G13` Shared worldgen cache lock contention** - P2, S.
+  - **Measured** (2026-12-01, sampled): on the LodGen thread `Monitor.Enter_Slowpath` is 14-17% of its CPU and
+    `GenerationalCache.Insert` 14.5% (`ConcurrentDictionary.TryAdd` bucket locks, all of them on growth), shared with
+    the 4 chunkGen threads. In chunkGen, `CaveLavaLakes.Stamp`/`Plan` lock waits are ~5% underground. Ideas:
+    pre-size the dictionaries to the generation capacity, stripe the caches, single-flight per key in `CaveLavaLakes`.
+  - **Files**: `WorldGen/GenerationalCache.cs`, `WorldGen/Features/Underground/CaveLavaLakes.cs`. **Invariant**: G8's
+    no-more-LodGen-threads rule; caches stay pure.
+
+- [ ] **`G14` `OreNoiseLattice.StampHostCells` zeroing** - P2, S. The sampled profile puts ~20% of chunkGen CPU in
+  `ZeroMemoryInternal` under it (2026-12-01): a 729-float `stackalloc` (zeroed by `localsinit`) then `Fill(NaN)`, once
+  per ore deposit per chunk. Treat the share with suspicion: the same profile pinned 28% of the mesher on zeroing that
+  turned out to be pool misses. Confirm with `WorldgenCostProbe` (`DOTNET_TieredCompilation=0`) before changing it;
+  then `[SkipLocalsInit]`, or one scratch shared by the deposits of a chunk.
+
+- [ ] **`G15` Audio and ambience threads** - P3, S. Three `AudioOutput.Pump` threads poll every 5 ms
+  (`AudioConfig.OutputPollMilliseconds`, ~5% of a core each); `AmbienceManager.LoadPool` decodes the MP3 pool on the
+  thread pool and takes 5-7% of the mesh pool's time in the first seconds of streaming. One pump for all outputs, and
+  decode after the first ring has meshed.
 
 ## Reference
 
@@ -309,6 +399,27 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Mesh start backpressure (2026-12-01)**. `ProcessDirtyChunks` starts no build while the queued, running and
+  finished-but-not-uploaded builds cover `StreamingConfig.MeshBacklogFrames` (4) frames of `MeshUploadBudget`.
+  - **Why**: starts (64 a frame) outran uploads (32), so a streaming burst piled up to 10,357 finished meshes, each
+    holding its pooled vertex lists (the managed heap reached 2.3-3.2 GB, and the pool's 128 cap threw returns away,
+    so later rents missed and allocated 128 KB LOH arrays); `ApplyCompletedMeshes` re-sorted the whole backlog every
+    frame; and ~12% of all builds went stale (out of range or unloaded) before their upload. Raising the pool cap to
+    512 instead barely moved the misses: the backlog, not the pool, was the problem.
+  - **Measured** (RTX 3070, Release, 2026-12-01, two interleaved pairs of each `perf-explore-*` scenario with
+    `VOXEL_TRACE`, before = 68ece83e): peak working set 4.2-4.6 GB -> 3.1-3.5 GB, peak managed heap 2.3-3.2 GB ->
+    0.9-1.1 GB, summed GC pause 3.4-3.6 -> 2.7-2.9 s underground and 2.5 -> 1.7 s at the surface (gen2 count -10 to
+    -25%), `chunkApply` 0.48-0.55 -> 0.19-0.23 ms underground and 1.17-1.20 -> 0.63-0.67 ms at the surface, mesh-build
+    CPU 212-219 -> 180-191 s underground and 115-118 -> 76-77 s at the surface. Frame p50/p90 within noise, surface
+    frames over 33 ms 64/49 -> 37/38; one underground after-run had a mob-draw spike in its first seconds
+    (`entityPass`), unrelated.
+  - **Trap**: the sampled profile blamed `Buffer.ZeroMemoryInternal` under `ChunkMesher.EmitGreedyFaces` for 28% of
+    mesh CPU; clearing only the used plane-table slots measured within noise. The real cost was allocation of fresh
+    lists, found with an EventPipe capture of `MeshBuildCostProbe` (`DOTNET_EnableEventPipe=1`,
+    `DOTNET_EventPipeOutputPath=<dir>/probe-{pid}.nettrace`; the `{pid}` keeps MSBuild's own trace apart).
+    `MeshBuildCostProbe.GeneratedTerrainMeshCost` now times real surface and cave chunks (0.51 / 0.92 ms a build,
+    matching the game's 0.57 / 0.91 ms) next to the worst-case soup.
 
 - **Final-world `ColumnCache` release (PR #7, merged 2026-11-11)**.
   - **Files**: `WorldSeed.EndWorld`, `ColumnCache.Reset`; no cache-size, hot-read or GC change. The

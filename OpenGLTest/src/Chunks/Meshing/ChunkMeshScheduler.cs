@@ -196,6 +196,13 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
     {
         if (_dirtyChunks.IsEmpty) return;
 
+        // Backpressure (StreamingConfig.MeshBacklogFrames): builds queued, running (at most one per runner) and
+        // finished but not uploaded. Uploads, not the workers, bound mesh throughput, so starting past this only
+        // grows the backlog; the held-back chunks stay dirty and are ranked again next frame.
+        var backlog = _pendingMeshWork.Count + Volatile.Read(ref _activeMeshRunners) + _completedMeshQueue.Count;
+        var startBudget = Math.Min(DirtyStartBudget, MeshUploadBudget * StreamingConfig.MeshBacklogFrames - backlog);
+        if (startBudget <= 0) return;
+
         _dirtyCandidates.Clear();
 
         // The set holds thousands of entries mid-stream and every one costs several
@@ -259,16 +266,16 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
             _dirtyCandidates.Add((key, pos, chunk, distSq));
         }
 
-        if (_dirtyCandidates.Count > DirtyStartBudget)
+        if (_dirtyCandidates.Count > startBudget)
         {
             // Only sorted when the budget actually has to choose between candidates
             _dirtyCandidates.Sort((a, b) => a.distSq.CompareTo(b.distSq));
 
-            for (var i = 0; i < DirtyStartBudget; i++)
+            for (var i = 0; i < startBudget; i++)
                 StartMeshGeneration(_dirtyCandidates[i].key, _dirtyCandidates[i].pos, _dirtyCandidates[i].chunk);
 
             // Everything past the budget goes back in the dirty set for next frame
-            for (var i = DirtyStartBudget; i < _dirtyCandidates.Count; i++)
+            for (var i = startBudget; i < _dirtyCandidates.Count; i++)
                 _dirtyChunks.TryAdd(_dirtyCandidates[i].key, 0);
         }
         else

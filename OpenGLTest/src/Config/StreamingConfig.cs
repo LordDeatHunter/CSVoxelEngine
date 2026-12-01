@@ -16,6 +16,13 @@ public static class StreamingConfig
     // How many dirty chunks to process per frame (kick off mesh gen)
     public const int MaxDirtyChunksPerFrame = 64;
 
+    // Backpressure on mesh starts, in frames of the upload budget: no new build starts while the queued, running
+    // and finished-but-not-uploaded builds already cover this many frames of uploads. Starts outran uploads (64 vs
+    // 32 a frame), so a streaming burst piled up to ~10,000 finished meshes holding their vertex lists (a GB of
+    // heap), re-sorted every frame, and one build in eight went stale before its upload; a chunk held back stays
+    // in the dirty set and is ranked by the distance current when it starts (2026-12-01).
+    public const int MeshBacklogFrames = 4;
+
     // How many dirty-set entries one frame scans for mesh candidates. The set holds
     // thousands of entries mid-stream, so an uncapped scan is milliseconds by itself;
     // leftovers simply wait for the next frames (item 19).
