@@ -749,6 +749,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         LilyPadGenerator.cs    # lily pads floating on ponds (PlantClumps)
         LavaPoolCrust.cs       # the obsidian bed and shore of a Charred lava lake (ColumnData.LavaPool), and IsShore for snow
         MeteorGenerator.cs     # a blast crater with scattered meteor rock
+        CenoteGenerator.cs     # a jungle or savanna sinkhole: an overhanging lip, a sealed pool, vines, lily pads; IsNear
         OasisGenerator.cs      # a desert oasis: a water disc, a grass ring and palms (worldgen.oasis)
         PebbleGenerator.cs     # ankle-high stones: 1-3 small boxes sharing one air cell above the surface, the rare flint
                                #   piles and, where none lies, the commoner pile of the surface's own stone (Dynamic only)

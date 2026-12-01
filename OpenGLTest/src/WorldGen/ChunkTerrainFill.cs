@@ -309,6 +309,14 @@ internal static class ChunkTerrainFill
             MeteorGenerator.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.Meteors);
 
+        if (Admits(stampGates, CenoteGenerator.WriteBand(column), lowerBoundY))
+        {
+            var state = chunk.StateArray;
+            CenoteGenerator.Stamp(blocks, ref state, worldX0, lowerBoundY, worldZ0);
+            chunk.StateArray = state;
+        }
+        timer?.Mark(Stage.Cenotes);
+
         // Pond plants, after the water: reeds may replace the shallow cell they stand in, and a
         // lily pad floats on the cell above a lake's top water cell
         if (WorldFeatureConfig.ReedsEnabled && Admits(stampGates, ReedGenerator.WriteBand(column), lowerBoundY))

@@ -648,6 +648,16 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
 - **Oases** (`OasisGenerator`): a desert water disc with a grass ring and palms — the one place the
   `palm` species (a worldgen species with `worldgen.oasis`) is planted, since the ordinary desert
   placement never picks it.
+- **Cenotes** (`CenoteGenerator`, Dynamic only, stage `Cenotes` after the meteors, tuning `WorldFeatureConfig.Cenote*`): a
+  round sinkhole in the jungle or the savanna, one per 128-block cell at most (chance 0.8, salt 0x5E84), on dry ground whose
+  rim ring stays within `CenoteMaxStep` of the center and clear of the `FeatureExclusion` footprints. It is cut from the
+  center's ground: a lip `CenoteMinRadius..MaxRadius` wide three rows down, then widening two columns under it, dropping
+  `CenoteMinDepth..MaxDepth` rows to a clear pool `CenoteMinPoolDepth..MaxPoolDepth` deep, sealed by a stone ring and a sand
+  floor so no water flows out. `CenoteVineStrands` jungle vines hang from the lip's rock at hashed bearings, short of the
+  water, and `CenoteLilyPadShare` of the surface cells hold a lily pad. No tree is planted within `CenoteTreeMargin` of its rim
+  (`CenoteGenerator.IsNear`, read by `TreeGenerator.SpeciesAt`). The far LOD shows the uncut ground. `CenoteTests`, a
+  `StampGateTests` row; `visual-examples/cenotes.json` (`VOXEL_TIME=147`) films the savanna one at (423, -272), the nearest
+  of eight within 3,000 blocks of spawn (most lie in the jungle far to the east).
 - **Reeds** (`ReedGenerator`) and **lily pads** (`LilyPadGenerator`): shore reeds on the shallow
   water edge and pads floating on ponds, both over `PlantClumps`.
 - **Glow mushrooms** (`GlowMushroomGenerator`) on dry, dark cave floors, and **cave formations**

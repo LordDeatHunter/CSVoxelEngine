@@ -1,0 +1,14 @@
+{
+  // Cenotes: run with VOXEL_SCRIPT=visual-examples/cenotes.json VOXEL_TIME=147 from OpenGLTest/ (default seed, Dynamic).
+  // Films the savanna cenote at (423, -272): the sinkhole from over its rim, and from just over its pool, looking up the
+  // walls at the vines hanging from the lip. Shots land in visual/cenotes/.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [423.5, 33, -272.5], "yaw": -90, "pitch": -89 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "screenshot", "name": "from-the-rim", "hideHud": true },
+    { "op": "teleport", "pos": [425.5, 14.5, -268.5], "yaw": -120, "pitch": 18 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "over-the-pool", "hideHud": true }
+  ]
+}

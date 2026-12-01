@@ -73,7 +73,7 @@ public static class TreeGenerator
     private static readonly ProfileTable DynamicTable;
     private static ProfileTable ActiveTable => WorldSeed.Profile == WorldGenProfile.Dynamic ? DynamicTable : LegacyTable;
 
-    /// <summary>The species planted at a column: an oasis palm inside its disc, otherwise the
+    /// <summary>The species planted at a column: an oasis palm inside its disc, none round a Dynamic cenote, otherwise the
     /// Legacy first biome member or a separately rolled Dynamic eligible member.</summary>
     private static TreeSpecies? SpeciesAt(int x, int z)
     {
@@ -83,6 +83,8 @@ public static class TreeGenerator
                 : SpeciesByBiome[(int)TerrainGenerator.FloraBiomeAt(x, z)];
 
         if (DynamicTable.Oasis != null && OasisGenerator.IsDisc(x, z)) return DynamicTable.Oasis;
+        // No tree stands over a cenote's pit or close round its rim
+        if (CenoteGenerator.IsNear(x, z)) return null;
         return DynamicSpeciesFor(TerrainGenerator.FloraBiomeAt(x, z), x, z);
     }
 

@@ -109,6 +109,8 @@ public sealed class StampGateTests
             (ushort[] b, ref byte[]? _, ColumnData _, int x, int y, int z) => GeodeGenerator.Stamp(b, x, y, z), true),
         new("Meteors", Stage.Meteors, (c, _) => MeteorGenerator.WriteBand(c),
             (ushort[] b, ref byte[]? _, ColumnData c, int x, int y, int z) => MeteorGenerator.Stamp(b, c, x, y, z), true),
+        new("Cenotes", Stage.Cenotes, (c, _) => CenoteGenerator.WriteBand(c),
+            (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => CenoteGenerator.Stamp(b, ref s, x, y, z), false),
         new("Reeds", Stage.Reeds, (c, _) => ReedGenerator.WriteBand(c),
             (ushort[] b, ref byte[]? _, ColumnData c, int x, int y, int z) => ReedGenerator.Stamp(b, c, x, y, z), false),
         new("LilyPads", Stage.LilyPads, (c, _) => LilyPadGenerator.WriteBand(c),

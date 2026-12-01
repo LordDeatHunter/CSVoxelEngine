@@ -278,6 +278,24 @@ public static class WorldFeatureConfig
     public const int GeodeMinRadius = 2;
     public const int GeodeMaxRadius = 3;
 
+    // --- Cenotes (CenoteGenerator): a round sinkhole in the jungle or the savanna down to a clear pool (Dynamic only) ---
+    public const bool CenotesEnabled = true;
+    public const int CenoteCellShift = 7;
+    public const float CenoteChance = 0.8f;
+    // The pit's radius at its rim, its depth from the ground to the water and the pool's depth
+    public const int CenoteMinRadius = 4;
+    public const int CenoteMaxRadius = 7;
+    public const int CenoteMinDepth = 10;
+    public const int CenoteMaxDepth = 16;
+    public const int CenoteMinPoolDepth = 3;
+    public const int CenoteMaxPoolDepth = 6;
+    // The most the ground round the rim may step from the center's, and how far round the rim no tree is planted
+    public const int CenoteMaxStep = 3;
+    public const int CenoteTreeMargin = 4;
+    // Vine strands hung under the lip, and the share of the water's surface cells that hold a lily pad
+    public const int CenoteVineStrands = 5;
+    public const float CenoteLilyPadShare = 0.12f;
+
     // --- Meteor craters (MeteorGenerator): a rare obsidian-lined bowl in the land ---
     public const bool MeteorsEnabled = true;
     public const int MeteorCellShift = 8;

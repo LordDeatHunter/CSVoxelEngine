@@ -77,6 +77,8 @@ internal sealed class WorldgenStageTimer
         Geodes,
         /// <summary>MeteorGenerator.Stamp.</summary>
         Meteors,
+        /// <summary>CenoteGenerator.Stamp: the sinkholes down to their pools.</summary>
+        Cenotes,
         /// <summary>ReedGenerator.Stamp.</summary>
         Reeds,
         /// <summary>LilyPadGenerator.Stamp.</summary>
