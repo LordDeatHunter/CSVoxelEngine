@@ -666,43 +666,6 @@ public sealed class ChestServerTests : IDisposable
             "the client never saw both outpost lanterns lit");
     }
 
-    [Fact]
-    public void ALitStoneFurnaceReachesEveryClientLitWithItsBakeUnderWay()
-    {
-        var a = Connect("Smith");
-        var cell = PlaceChest(a);
-        var chunks = _world.GetChunkManager();
-        var (lx, ly, lz) = VoxelCoords.LocalOf(cell.X, cell.Y, cell.Z);
-        var furnace = ContentRegistry.RequireBlock("stone_furnace");
-        chunks.ChunkAt(cell.X, cell.Y, cell.Z)!.SetBlockRaw(lx, ly, lz, furnace.Id, 0);
-        var anchor = new Vector3(cell.X, cell.Y, cell.Z);
-        _world.Kilns.Ensure(anchor, 0, furnace.Id);
-        Assert.True(_world.Kilns.TryLoadBake(anchor, ContentRegistry.RequireBlock("sand").Id));
-        Assert.True(_world.Kilns.TryAddFuel(anchor, ContentRegistry.RequireItem("coal")));
-        Assert.True(_world.Kilns.Ignite(anchor));
-
-        TickUntil(() => _inboxes[a].Stations is { } s && AClientMirrorsTheFurnaceLit(s, cell), "the client never saw the furnace lit");
-    }
-
-    // Whether a client that applies this station snapshot holds a lit stone furnace baking at the cell
-    private static bool AClientMirrorsTheFurnaceLit(byte[] stations, (int X, int Y, int Z) cell)
-    {
-        var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
-        try
-        {
-            mirror.GetChunkManager().Headless = true;
-            using var reader = new PacketReader(stations);
-            Assert.Equal(NetMessage.StationState, reader.Message);
-            mirror.ClientMirror.ApplyNetworkStations(reader);
-            return mirror.Kilns.StateAt(cell.X, cell.Y, cell.Z) is { Lit: true, Bake.InputCount: > 0 } state
-                   && !state.Profile.HoldsCrucible;
-        }
-        finally
-        {
-            mirror.SaveAndDispose();
-        }
-    }
-
     // Whether a client that applies this station snapshot holds a burning lantern at the cell
     private static bool AClientMirrorsItLit(byte[] stations, (int X, int Y, int Z) cell)
     {

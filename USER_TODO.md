@@ -60,9 +60,6 @@
   are generated 32x32 five-color stand-ins (`tools/generate-machine-part-sprites.py`; delete it once they are replaced).
   `items/mold_gear.png` is a copy of the bronze gear, the silhouette input of `tools/generate-mold-models.ps1`: keep it a
   silhouette of the gear and re-run that script after changing it.
-- [ ] **Stone furnace** — `models/block/stone_furnace.json` wears the `cobblestone` tile outside and `stone` inside its
-  hearth; give it its own front, top and soot-stained hearth tiles (32x32, the hearth opening is x 2..14, y 3..10 of the
-  front face). No generator wrote these.
 - [ ] **Plant tint tiles** — `blocks/bush_textureless.png`, `fern_textureless.png`, `tall_fern_bottom_textureless.png` and `tall_fern_top_textureless.png` are generated from their colored twins (`tools/generate-plant-textureless.py`, four grays). Hand-shade them if the quartile cut reads noisy; keep the twins' alpha masks and a mean gray near 98, then delete the generator.
 
 Paths are under `OpenGLTest/assets/textures/items/`. All sprites are 32x32 RGBA unless noted, with

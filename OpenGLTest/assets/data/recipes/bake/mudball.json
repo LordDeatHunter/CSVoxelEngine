@@ -1,6 +1,6 @@
 {
   // A mudball fired in a bake chamber hardens into a mud brick (plans/TODO.md P-3), as it does on a campfire
-  // (recipes/cook/mudball.json), but sixteen at a time in a stone furnace.
+  // (recipes/cook/mudball.json), but several at a time in a kiln.
   "input": "item/mudball",
   "result": "item/mud_brick",
   "count": 1,

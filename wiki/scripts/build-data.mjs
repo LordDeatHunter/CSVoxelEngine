@@ -539,7 +539,7 @@ const kindText = {
   crush: ['Crushing', 'Crushing in a [quern](/game/blocks/quern), turned by hand or by a spinning block above it. A powered [crusher](/game/blocks/crusher) or [stamp mill](/game/structures/stamp_mill) works the same recipes on its own.'],
   saw: ['Sawmill', 'A powered [sawmill](/game/blocks/sawmill) cuts logs into planks and sawdust, a unit at a time. Pick any other woodworking recipe for it with the [wrench](/game/items/wrench); see the [machines guide](/game/machines).'],
   wash: ['Ore washing', 'A powered [ore washer](/game/blocks/ore_washer) with water against it rinses crushed ore into washed ore, which melts into more metal, and sifts out flecks of the trace metal the ore carries.'],
-  bake: ['Baking', 'Load the item into the bake chamber of a lit [stone furnace](/game/blocks/stone_furnace) or [kiln](/game/structures/mud_brick_kiln) (coal while sneaking); it bakes while the fire burns.'],
+  bake: ['Baking', 'Load the item into the bake chamber of a lit [kiln](/game/structures/mud_brick_kiln) (coal while sneaking); it bakes while the fire burns.'],
   melt: ['Melting', 'Put the item in a crucible inside a lit kiln, or straight into a lit [alloy furnace](/game/structures/alloy_furnace).'],
   cast: ['Casting', 'Pour molten metal from a crucible, or from the alloy furnace through a [faucet](/game/blocks/faucet), into a fired mold.'],
   alloy: ['Alloys', 'Only made in the [alloy furnace](/game/structures/alloy_furnace), on its own: whenever its molten metals make a full set of the parts, they become the same total amount of the result. A metal can be part of several alloys; the one with the most full sets goes first.'],

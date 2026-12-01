@@ -96,7 +96,7 @@ public sealed record KilnLayout(
         EmberMax: new Vector2(38f / 16f, 36f / 16f),
         FlueLocal: new Vector3(1.5f, 3f, 1.5f));
 
-    /// <summary>The stone furnace, a kiln in one cell (no multiblock): a hearth x 2..14, y 3..10, z 0..10 behind its front
+    /// <summary>A stove, a kiln in one cell (no multiblock): a hearth x 2..14, y 3..10, z 0..10 behind its front
     /// (the body inset a pixel from the cell, its front face at z 1), too small for a crucible, the fuel lying at its back
     /// and the flue in the middle of its top.</summary>
     public static readonly KilnLayout Stove = new(

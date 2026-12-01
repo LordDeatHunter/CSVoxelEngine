@@ -354,19 +354,6 @@ hearth floor beside the bowl (`StationPasses.DrawBakeStack` at `KilnLayout.BakeL
 one side, the baked results on the other, up to `KilnRenderer.MaxBakeShown` each; `visual-examples/kiln-bake.json`
 films both (the kiln op's `bake` loads raw fire bricks). `KilnBakeTests`.
 
-**The stone furnace** (`stone_furnace`, eight cobblestone, plans/TODO.md P-3) is the cheap kiln: one cell, no multiblock.
-A `kiln` object on a block that is no multiblock anchor makes a **stove** (`BlockFieldRules.ValidateMultiblock` allows it
-as long as it neither alloys, holds its own metal nor carburizes): its profile takes `KilnLayout.Stove`, a hearth x 2..14,
-y 3..10 cut 10 px into the front of a body inset a pixel from the cell (`models/block/stone_furnace.json`), which has no bowl
-(`KilnLayout.HasBowl` false, so `KilnProfile.HoldsCrucible` is false and `KilnManager.TryPlaceCrucible` refuses one) and
-splits its floor between the waiting and the baked stacks. Everything else is the kiln's: it faces the player who set it
-down (`facingFromLook`), `BlockInteractions.TryTrackKilnAt` tracks it from its own cell and state (`TryStoveAt`), fuel,
-lighting, the bake chamber (`bakeCap` 16), the bars, the save and the station snapshot are the same records, and
-`KilnManager.Update` skips the multiblock checks for it, so a mined or blasted furnace is swept like a broken kiln and
-hands back its fuel and bakes. The scenario `kiln` op sets one down as itself. `KilnBakeTests`, `KilnProfileTests`, the
-furnace case in `ChestServerTests` (a lit furnace reaches a client lit and baking); `visual-examples/stone-furnace.json`
-(`VOXEL_TIME=147`).
-
 **The kiln** (`Simulation/KilnManager.cs`, keyed by the structure's anchor cell) is the furnace half.
 How a kiln behaves is its anchor block's `KilnProfile` (the `kiln` object, `BlockType.Kiln`), which
 `KilnState.Profile` caches from `KilnState.AnchorId` whenever a kiln is registered, restored or
@@ -620,7 +607,7 @@ of the first stack in its chest that another end takes, and hands them to the de
 `ChestTransfer.Place`, a crusher or sawmill by `MachineManager.TryInsert`); a machine's output rides in through `Deliver`.
 Items move at once, nothing travels inside a pipe. **Stations** are containers too: every station with an inventory has
 **ports** by what its block is (`StationPortCatalog`, GL-free, `StationPort`; a multiblock part has its anchor's): a kiln
-(the stone furnace, the mud brick kiln, the alloy furnace) its Fuel and Melt and, by its profile, Bake/Baked and
+(the mud brick kiln, the alloy furnace) its Fuel and Melt and, by its profile, Bake/Baked and
 Carburizer/Steel, a bloomery Ore, Fuel and Bloom, a campfire Food and Cooked, a quern Grind, a tanning vat Hides, Tannin
 and Leather, a work station Stack (what its hits make waits for the hand its recipe names), a cast mold or basin Cast.
 `Simulation/Logistics/StationPorts` (built by `World` over the station managers) works them by each station's own one-unit
@@ -635,7 +622,7 @@ ConfigureSides`) right-clicked on a pipe, a crusher or a sawmill opens its side 
 TryOpen` claims the click first in the right-click chain, `RightClickOutcome.SideConfig`, `App/SideConfigInput`,
 `UI/SideConfig/`, `SideConfigRenderer`): one row per side, after EnderIO's conduit screen, with what stands against it, a
 pipe's LINKED/CUT toggle and EnderIO's PULL/PUSH/BOTH/NONE roles in its colors; a pipe side facing a station names the
-port it works before the station ("Fuel: Stone Furnace"), and a click on that name cell cycles auto and each port in
+port it works before the station ("Fuel: Kiln"), and a click on that name cell cycles auto and each port in
 turn (the `SideConfig` intent carries the port, plus one, in `Recipe`). On a machine its RECIPE button swaps the
 rows for a grid of its recipes' results, AUTO first (`SideConfigLayout.RecipeCell`, the hovered one named in the hint);
 a click picks one (`SideConfigInteraction.ApplyPick`: singleplayer here, a connected client predicting it and sending a

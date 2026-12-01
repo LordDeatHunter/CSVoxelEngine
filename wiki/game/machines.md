@@ -109,7 +109,7 @@ cycles through them:
 
 | Station | Ports |
 |---|---|
-| Stone furnace, kiln, smeltery, boiler | Fuel, Melt, Bake / Baked, Carburizer / Steel |
+| Kiln, smeltery, boiler | Fuel, Melt, Bake / Baked, Carburizer / Steel |
 | Bloomery | Ore, Fuel, Bloom |
 | Campfire | Food, Cooked |
 | Quern | Grind |

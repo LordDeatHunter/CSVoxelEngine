@@ -1,11 +1,11 @@
 {
   // Item pipes into stations (plans/TODO.md P-20): run with VOXEL_SCRIPT=visual-examples/station-pipes.json VOXEL_TIME=147
   // from OpenGLTest/. Shots land in visual/station-pipes/. On the grass of power.json (ground 13): a water wheel standing
-  // in water drives a sawmill, and an item pipe south of the sawmill leads into a stone furnace. The flier feeds the
-  // sawmill oak logs and waits ("arms": the pipe's arms reach into the sawmill and the furnace; "furnace": the furnace's
+  // in water drives a sawmill, and an item pipe south of the sawmill leads into a branch pile. The flier feeds the
+  // sawmill oak logs and waits ("arms": the pipe's arms reach into the sawmill and the pile; "furnace": the pile's
   // look-at label, its hearth holding the sawn fuel the pipe delivered on its auto port). With a wrench it opens the pipe's
-  // side configuration ("ports": the south row names the furnace and its auto port) and points that side at the bake
-  // chamber ("bake": the row reads Bake).
+  // side configuration ("ports": the south row names the pile and its auto port) and points that side at the food
+  // chamber ("bake": the row reads Food).
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
@@ -15,7 +15,7 @@
     { "op": "setblock", "pos": [146, 14, 256], "block": "water_wheel", "state": 2 },
     { "op": "setblock", "pos": [147, 14, 256], "block": "sawmill", "state": 2 },
     { "op": "setblock", "pos": [147, 14, 257], "block": "item_pipe" },
-    { "op": "setblock", "pos": [147, 14, 258], "block": "stone_furnace", "state": 1 },
+    { "op": "setblock", "pos": [147, 14, 258], "block": "branch_pile" },
     { "op": "wait", "seconds": 1 },
     { "op": "give", "block": "block/oak_log", "count": 4 },
     { "op": "teleport", "pos": [149.3, 14.9, 256.5], "yaw": 180, "pitch": -8 },
@@ -35,7 +35,7 @@
     { "op": "sideconfig", "action": "open", "pos": [147, 14, 257] },
     { "op": "wait", "seconds": 0.5 },
     { "op": "screenshot", "name": "ports" },
-    { "op": "sideconfig", "action": "set", "side": "south", "role": "push", "port": "bake" },
+    { "op": "sideconfig", "action": "set", "side": "south", "role": "push", "port": "food" },
     { "op": "wait", "seconds": 0.3 },
     { "op": "screenshot", "name": "bake" }
   ]

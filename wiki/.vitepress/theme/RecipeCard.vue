@@ -17,7 +17,7 @@ const STATIONS: Record<string, { label: string; block?: string }> = {
   crush: { label: 'Quern or crusher', block: 'quern' },
   saw: { label: 'Sawmill', block: 'sawmill' },
   wash: { label: 'Ore washer', block: 'ore_washer' },
-  bake: { label: 'Bake chamber', block: 'stone_furnace' },
+  bake: { label: 'Bake chamber', block: 'mud_brick_kiln' },
   melt: { label: 'Kiln', block: 'mud_brick_kiln' },
   cast: { label: 'Casting', block: 'casting_basin' },
   alloy: { label: 'Alloy furnace', block: 'alloy_furnace' },

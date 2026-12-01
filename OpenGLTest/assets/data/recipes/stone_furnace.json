@@ -1,7 +1,0 @@
-{
-  "result": "block/stone_furnace",
-  "count": 1,
-  "ingredients": [
-    { "item": "block/cobblestone", "count": 8 }
-  ]
-}

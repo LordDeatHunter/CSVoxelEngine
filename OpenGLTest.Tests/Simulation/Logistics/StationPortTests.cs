@@ -84,29 +84,6 @@ public sealed class StationPortTests
     private static ushort Coal => ContentRegistry.RequireItem("coal").Id;
 
     [Fact]
-    public void OnAutoAFuelGoesIntoTheHearthAndAPortPickedElsewhereTakesNone()
-    {
-        var rig = ChestToStation("stone_furnace");
-        var furnace = ContentRegistry.RequireBlock("stone_furnace");
-        rig.Kilns.Ensure(new Vector3(6, 2, 4), 0, furnace.Id);
-        var ports = StationPortCatalog.PortsOf(furnace.Id);
-        var melt = ports.ToList().IndexOf(StationPort.Melt);
-        rig.Pipes.Ports.Set((3, 2, 4), West, SideRole.Input);
-        // Pointed at the furnace's melt port, coal goes nowhere: it melts into nothing
-        rig.Pipes.Ports.Set((5, 2, 4), East, SideRole.Output, melt);
-        ChestTransfer.Place(rig.Chest(2, 2, 4), Coal, 3);
-        rig.Run(3f);
-        Assert.Equal(0, rig.Kilns.StateAt(6, 2, 4)!.Fuel);
-        Assert.Equal(3, rig.Chest(2, 2, 4).CountOf(Coal));
-
-        // On auto it finds the hearth
-        rig.Pipes.Ports.Set((5, 2, 4), East, SideRole.Output, SideRoles.AutoPort);
-        rig.Run(3f);
-        Assert.Equal(3, rig.Kilns.StateAt(6, 2, 4)!.Fuel);
-        Assert.Equal(0, rig.Chest(2, 2, 4).CountOf(Coal));
-    }
-
-    [Fact]
     public void APullingEndTakesWhatACampfireCookedIntoAChest()
     {
         var rig = ChestToStation("branch_pile");

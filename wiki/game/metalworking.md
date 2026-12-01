@@ -23,10 +23,6 @@ from:
 - a raw cast mold, pressed from mudballs, hardens into its fired form;
 - a [raw casting basin](/game/blocks/casting_basin_raw) hardens into a [casting basin](/game/blocks/casting_basin).
 
-*Quest: Stone Oven.* Eight cobblestone make a [stone furnace](/game/blocks/stone_furnace), a one-cell kiln with no room
-for a crucible. Its bake chamber fires sixteen mudballs at a time into mud bricks, and sand straight into
-[glass](/game/blocks/glass).
-
 ## 2. Ore and the quern
 
 *Quests: Getting a Grip, Raw Ore, Grind Stone, Crushed Hopes*
@@ -58,7 +54,7 @@ The molds are the [ingot](/game/blocks/fired_mold_ingot), [pickaxe](/game/blocks
 two vines is a tool. Every cast melts back into exactly the metal it took.
 
 **Glass** (*quest: Clear as Glass*): sand melts in the crucible too. Pour it into a casting basin instead of a mold and it
-cools into a block of [glass](/game/blocks/glass). A kiln or stone furnace with no crucible in it bakes sand straight
+cools into a block of [glass](/game/blocks/glass). A kiln with no crucible in it bakes sand straight
 into glass.
 
 **Lead** (*quest: Heavy Metal*): [galena](/game/blocks/galena_ore) lies deeper and needs a copper pickaxe. It is

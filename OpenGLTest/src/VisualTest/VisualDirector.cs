@@ -587,7 +587,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             kilns.Ignite(anchor);
     }
 
-    // A one-cell kiln (the stone furnace) at the step's position, facing its state
+    // A one-cell kiln (a stove) at the step's position, facing its state
     private Vector3 SetStove(VisualStep step, BlockType type)
     {
         var cell = step.Pos!.Value;

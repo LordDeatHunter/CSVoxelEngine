@@ -1295,12 +1295,12 @@ public sealed class GameServerTests : IDisposable
         using var fitter = Connect("Fitter");
         using var watcher = Connect("Watcher");
         var arena = PrepareArena(fitter.Server!.Value.Spawn);
-        // A pipe at eye height ahead with a stone furnace east of it
+        // A pipe at eye height ahead with a campfire east of it
         SetCell(arena.Front, ContentRegistry.RequireBlock("item_pipe").Id);
-        SetCell(arena.Front + Vector3.UnitX, ContentRegistry.RequireBlock("stone_furnace").Id);
+        SetCell(arena.Front + Vector3.UnitX, ContentRegistry.RequireBlock("branch_pile").Id);
         var key = ((int)arena.Front.X, (int)arena.Front.Y, (int)arena.Front.Z);
         const int east = 3;
-        var port = StationPortCatalog.PortsOf(ContentRegistry.RequireBlock("stone_furnace").Id).Count - 1;
+        var port = StationPortCatalog.PortsOf(ContentRegistry.RequireBlock("branch_pile").Id).Count - 1;
 
         GrantAsSurvival(fitter, ContentRegistry.RequireItem("wrench").Id, 1);
         Assert.True(AwaitResult(fitter, SendWorld(fitter,
