@@ -28,6 +28,16 @@ public sealed class LodGeometryPoolTests
     }
 
     [Fact]
+    public void AnUnknownGpuStartsLikeASmallOneAndALargeOneStartsBigger()
+    {
+        var small = ChunkGeometryPool.InitialUnitsFor(ChunkGeometryPool.LargePoolMinVramMb - 1);
+        Assert.Equal(small, ChunkGeometryPool.InitialUnitsFor(null));
+        var large = ChunkGeometryPool.InitialUnitsFor(ChunkGeometryPool.LargePoolMinVramMb);
+        Assert.True(large.Opaque > small.Opaque);
+        Assert.True(large.Translucent > small.Translucent);
+    }
+
+    [Fact]
     public void UnitsForIsTheLargerOfTheTwoCeilings()
     {
         // One unit covers 64 vertices AND 96 indices, so a mesh needs whichever ceiling is bigger.

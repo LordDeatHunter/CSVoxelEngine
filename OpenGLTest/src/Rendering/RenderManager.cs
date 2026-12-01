@@ -471,7 +471,8 @@ public class RenderManager : IDisposable
 
         // Which GPU actually ran matters for every timing: a hybrid laptop happily renders
         // this on the iGPU unless told otherwise, and the numbers then mean nothing.
-        Log.WriteLine($"GPU: {gl.GetStringS(StringName.Renderer)} | {gl.GetStringS(StringName.Vendor)} | GL {gl.GetStringS(StringName.Version)}");
+        var vramMb = GpuMemory.TotalMb(gl);
+        Log.WriteLine($"GPU: {gl.GetStringS(StringName.Renderer)} | {gl.GetStringS(StringName.Vendor)} | GL {gl.GetStringS(StringName.Version)} | {(vramMb is { } mb ? $"{mb} MB" : "memory unknown")}");
 
         GpuTimer = new GpuPassTimer(gl);
 
@@ -602,8 +603,9 @@ public class RenderManager : IDisposable
         // commands in. All four issue GL calls, so they belong here on the render thread; World
         // (and through it ChunkManager and Chunk.UpdateMesh, and LodManager) is handed the three
         // pools by Program.
-        OpaqueChunkGeometry = new ChunkGeometryPool(gl, ChunkGeometryPool.OpaqueInitialUnits, "opaque");
-        TranslucentChunkGeometry = new ChunkGeometryPool(gl, ChunkGeometryPool.TranslucentInitialUnits, "translucent");
+        var (opaqueUnits, translucentUnits) = ChunkGeometryPool.InitialUnitsFor(GpuMemory.TotalMb(gl));
+        OpaqueChunkGeometry = new ChunkGeometryPool(gl, opaqueUnits, "opaque");
+        TranslucentChunkGeometry = new ChunkGeometryPool(gl, translucentUnits, "translucent");
         LodGeometry = new ChunkGeometryPool(gl, ChunkGeometryPool.LodInitialUnits, "lod");
         LodTrees = new LodTreeGpuPool(gl);
         _chunkDraws = new ChunkDrawBatch(gl);

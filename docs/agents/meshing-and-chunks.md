@@ -317,7 +317,9 @@ paths, overlay order, no merge fragmentation, the field override, leaves keep sw
 index lists into the two `ChunkGeometryPool`s owned by `RenderManager` (opaque and translucent:
 one `BufferStorage` VBO + EBO + VAO each, allocated by `GeometryAllocator`, a first-fit free list
 with coalescing in units of 64 vertices / 96 indices — one unit covers both buffers at the same
-offset, since quads are exactly 4:6 — growing by doubling plus `CopyBufferSubData`), and keeps a
+offset, since quads are exactly 4:6 — growing by doubling plus `CopyBufferSubData`; a GPU with at least
+`LargePoolMinVramMb` of memory, `GpuMemory`, starts both pools at the size a long flight grows them to,
+`ChunkGeometryPool.InitialUnitsFor`, since a doubling mid-play froze the frame for 0.7-1.5 s), and keeps a
 `GeometrySlice` per list (`OpaqueSlice`/`TranslucentSlice`; `HasMesh`/`HasTranslucentMesh` are
 just those being non-null). Every frame each chunk pass — shadow, reflection, opaque
 front-to-back, translucent back-to-front — frustum-culls and sorts on the CPU exactly as before,

@@ -73,16 +73,6 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
     `entities` row during a `towerdefeat`. **Invariant**: every edit-path hook still runs for every cell; the ruin is
     unchanged.
 
-- [ ] **`F15` Geometry pool growth freezes the frame for 0.8-1.5 s** - P1, M.
-  - **Measured** (RTX 3070, 2026-12-01, perf-explore surface and underground): the opaque chunk pool doubles from 1 GB
-    to 2 GB of vertex storage mid-flight (`Chunk geometry pool 'opaque' grew to 1048576 units`), the translucent one
-    64 -> 128 -> 256 MB. The main thread sat 819 ms in `ChunkGeometryPool.Upload` (surface) and 1.5 s in the
-    `ChunkDrawBatch.BeginFrame` fence wait while the GPU copied (underground): the two worst frames of both runs.
-  - **Files**: `Rendering/Geometry/ChunkGeometryPool.cs` (`Grow`). Ideas: grow by adding a second arena instead of
-    realloc + full copy, or pre-size during loading from the ring's measured need. F18 would halve the need.
-  - **Win**: removes the worst hitch of a long flight. **Verify**: `VOXEL_TRACE` worst frames over the two perf-explore
-    scenarios. **Invariant**: one MDI per pass (or one per arena), GL on the main thread.
-
 - [ ] **`F16` `reflect` is the largest GPU pass** - P2, M.
   - **Measured** (2026-12-01): 2.4 ms GPU at rest, 3.1 streaming at the surface, plus 1-2 ms CPU (p99 8 ms),
     `DrawMirrorEntities` 43% of that CPU. F13's exact cuts were ruled out; untried: a lower-resolution mirror target, a
@@ -399,6 +389,16 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Chunk pools sized from the GPU's memory (F15, 2026-12-01)**. On a card with at least
+  `ChunkGeometryPool.LargePoolMinVramMb` (read through `GpuMemory`: `GL_NVX_gpu_memory_info` or `GL_ATI_meminfo`) the
+  opaque and translucent pools start at the size a long flight grows them to; a smaller or unknown card keeps the old
+  start and the growth. The growth was real demand, not fragmentation: at the doubling the opaque pool held 522,841
+  of 524,288 units in 337 small free blocks (the 2026-12 ring needs ~1 GB of opaque vertices).
+  - **Measured** (RTX 3070 8 GB, Release, two interleaved pairs of each `perf-explore-*` scenario, before = 98ed8edf):
+    the worst frame 719-755 -> 92-101 ms in every run, frames over 100 ms 2-3 -> 0-1, frame counts within noise, peak
+    working set at the surface 3.4 -> 1.5 GB (the driver no longer stages the old pair). What remains at the top is
+    the first frame (JIT and spawns) and one translucent doubling underground.
 
 - **Drops: no loot from natural wash-outs, merging, expiry (F20, 2026-12-01, the user's call)**. A flow washing out a
   block drops its loot only when a player placed it; `DropManager.MergeAndExpire` merges loose drops of one id within a

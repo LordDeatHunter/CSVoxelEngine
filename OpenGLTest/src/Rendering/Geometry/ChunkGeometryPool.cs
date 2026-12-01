@@ -106,6 +106,23 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     /// <see cref="TranslucentInitialUnits"/> documents.</summary>
     public const int LodInitialUnits = 163840;
 
+    /// <summary>Dedicated GPU memory, in MB, from which the chunk pools start doubled (an "8 GB" card reports a little
+    /// under 8192).</summary>
+    public const int LargePoolMinVramMb = 7168;
+
+    /// <summary>
+    /// The opaque and translucent pools' starting units for a GPU with <paramref name="vramMb"/> of memory (null: the
+    /// driver does not say). The streamed ring of 2026-12 needs about 1 GB of opaque vertices, so the
+    /// <see cref="OpaqueInitialUnits"/> pool filled to 99.7 % and doubled in every long flight (RTX 3070, 2026-12-01),
+    /// and that doubling froze the game for 0.7-1.5 s while the driver placed the new pair beside the old one
+    /// (PERF.md F15). A card with room starts at the doubled size, which the flight reaches anyway, so it never
+    /// grows in play; a smaller or unknown card keeps the smaller start and the growth.
+    /// </summary>
+    public static (int Opaque, int Translucent) InitialUnitsFor(int? vramMb) =>
+        vramMb >= LargePoolMinVramMb
+            ? (OpaqueInitialUnits * 2, TranslucentInitialUnits * 2)
+            : (OpaqueInitialUnits, TranslucentInitialUnits);
+
     private readonly GL _gl;
     private readonly GeometryAllocator _allocator;
     private readonly string _name;
