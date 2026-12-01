@@ -228,7 +228,8 @@ single-layer only when every face of every table material has at most one tile. 
 regions use a second reusable 72-vertex/108-index trunk/crown/cap template; a dual
 base+tint face anywhere retains the original 144-vertex/216-index template. Both
 modes retain original part/face decoding, per-face tint choice, order and coverage,
-and share one region draw in the opaque world, reflection and far-shadow passes. The terrain and water
+and share one region draw in the opaque world and far-shadow passes; the water mirror leaves the tree proxies out
+(PERF.md F16: a third instanced pass for trees that read as texture reflected across the water). The terrain and water
 meshes keep their separate geometry. `LodTreeCoverPass` masks a proxy tile only after
 finer proxy or full-detail draw readiness covers its Y interval, while ground burial stays
 independent. It reruns only when `ChunkManager.MeshVersion` or the region set's `Version` moved, or its last pass read

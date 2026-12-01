@@ -636,7 +636,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   GL's -w near clip, which Frustum's z >= 0 near plane does not)
         CloudRenderer.cs       # draws the cloud layer: one static mesh built once from CloudField, drawn as
                                #   frustum-culled tile runs (CloudTiles), one MultiDrawElementsIndirect per
-                               #   sweep (depth pre-pass, then color), main view and mirror each culled with
+                               #   sweep (depth pre-pass, then color; the water mirror one color sweep with depth
+                               #   writes, singleSweep), main view and mirror each culled with
                                #   its own viewProj; WarmUp, called at the end of RenderManager.LoadResources,
                                #   pays the first-use draw cost at load (one triangle into a private 1x1
                                #   RGBA16F/Depth24 target under both cull faces, every state restored)

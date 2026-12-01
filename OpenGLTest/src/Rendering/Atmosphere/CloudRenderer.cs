@@ -149,7 +149,8 @@ public sealed class CloudRenderer : IDisposable
     /// </summary>
     public void Render(Matrix4x4 viewProj, Vector3 cameraPos, double time,
         Vector3 sunDir, Vector3 sunColor, float sunIntensity, Vector3 ambient,
-        Vector3 fogColor, float fogNear, float fogFar, in SkyPalette sky, float fogWet, int sceneUnit)
+        Vector3 fogColor, float fogNear, float fogFar, in SkyPalette sky, float fogWet, int sceneUnit,
+        bool singleSweep = false)
     {
         if (GameSettings.CloudOpacity <= 0f)
             return;
@@ -198,7 +199,8 @@ public sealed class CloudRenderer : IDisposable
         _gl.BindVertexArray(_vao);
         _gl.BindBuffer(BufferTargetARB.DrawIndirectBuffer, _commandBuffer);
 
-        DrawSweeps(commandCount);
+        if (singleSweep) DrawSingleSweep(commandCount);
+        else DrawSweeps(commandCount);
 
         _gl.BindBuffer(BufferTargetARB.DrawIndirectBuffer, 0);
         _gl.BindVertexArray(0);
@@ -227,13 +229,30 @@ public sealed class CloudRenderer : IDisposable
     }
 
     /// <summary>
+    /// The water mirror's cheaper draw: one color sweep with depth writes and no pre-pass, so the nearest piece wins
+    /// where the fillets overlap except where they overlap within the one draw, which may blend twice. The mirror is
+    /// half resolution and the water's ripples shift every tap, so that rare overlap does not read, and the mirrored
+    /// clouds cost one geometry pass instead of two (PERF.md F16).
+    /// </summary>
+    private void DrawSingleSweep(int commandCount)
+    {
+        _gl.DepthMask(true);
+        _gl.TextureBarrier();
+        _gl.Disable(EnableCap.Blend);
+        DrawCopies(commandCount);
+        _gl.Enable(EnableCap.Blend);
+        _gl.DepthMask(false);
+    }
+
+    /// <summary>
     /// Pays the cloud draw's first-use cost during load instead of on the first frames: the
     /// driver finishes the program for the state it actually runs under, and the first
     /// command and instance uploads and multi-draws happen here, not in the first frame's
     /// main view or the mirror's first frame. It draws the field's first triangle into a private
     /// 1x1 target of the scene target's formats (RGBA16F color, DepthComponent24 depth),
     /// reading that target's color through <paramref name="sceneUnit"/>, through both sweeps
-    /// under each cull face the passes use (back in the main view, front in the mirror), each
+    /// under each cull face the passes use (back in the main view, front in the mirror, which also warms its single
+    /// sweep), each
     /// after its own uploads. Changes no frame drawn after load: every GL state it touches is
     /// put back, the program through <see cref="Shader.Use"/>'s cache (the cloud program stays
     /// current, as after the constructor), and the scene unit is bound and unbound through
@@ -306,6 +325,8 @@ public sealed class CloudRenderer : IDisposable
             _gl.NamedBufferSubData(_instanceVbo, 0, offsets[..1]);
             _gl.NamedBufferSubData(_commandBuffer, 0, _commands.AsSpan(0, 1));
             DrawSweeps(1);
+            // The mirror draws through its own single sweep (front faces), a pipeline state of its own
+            if (face == TriangleFace.Front) DrawSingleSweep(1);
         }
 
         units.BindUnit(sceneUnit, TextureTarget.Texture2D, 0);

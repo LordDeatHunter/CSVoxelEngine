@@ -73,13 +73,6 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
     `entities` row during a `towerdefeat`. **Invariant**: every edit-path hook still runs for every cell; the ruin is
     unchanged.
 
-- [ ] **`F16` `reflect` is the largest GPU pass** - P2, M.
-  - **Measured** (2026-12-01): 2.4 ms GPU at rest, 3.1 streaming at the surface, plus 1-2 ms CPU (p99 8 ms),
-    `DrawMirrorEntities` 43% of that CPU. F13's exact cuts were ruled out; untried: a lower-resolution mirror target, a
-    distance cutoff for mirrored entities and LOD, updating the mirror every other frame.
-  - **Files**: `Rendering/ReflectionPass.cs`. **Verify**: perf-fly `reflect` GPU pairs and a water screenshot.
-    **Invariant**: no visible mirror lag on the player's own reflection.
-
 - [ ] **`F18` 16-byte chunk vertex** - P2, L.
   - **Files**: `Data/Vertex.cs` (32 B: float3 position, float2 uv, packed color, light/normal/layer bytes), every chunk
     shader (`shader-sync`), the mesh builders. Chunk-local ushort positions and tile-unit uvs fit 16 B.
@@ -372,6 +365,15 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **A cheaper water mirror (F16, 2026-12-01, the user's call on the look)**. The mirror leaves out the far terrain's tree
+  proxies and draws its clouds in one color sweep with depth writes instead of a depth pre-pass plus color
+  (`CloudRenderer.Render(singleSweep: true)`, warmed up with the rest). Both change the reflection: distant reflected
+  trees are gone, and overlapping cloud pieces may blend twice in the half-resolution, rippled mirror. Filmed over the
+  deep ocean and a jungle bank: at most 0.13% of pixels differ by more than 40, the wave and particle noise.
+  - **Measured** (RTX 3070, Release, two interleaved surface pairs plus `clouds-mirror.json`, before = b3e96959):
+    surface frames 13,054 -> 15,446 and 13,041 -> 15,216 (+17-18%), p50 7.6 -> 5.9 ms, `reflect` GPU 1.97-2.23 ->
+    1.20-1.35 ms; `clouds-mirror` `reflect` GPU 1.75-2.43 -> 0.92-1.05 ms.
 
 - **Redundant per-draw uniforms filtered (F23, 2026-12-01)**. `RenderManager.SetDrawUniforms` keeps the alpha, sun,
   block and tint it last wrote to the plain world program and skips unchanged ones; every `uAlpha` writer goes through
