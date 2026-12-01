@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using VoxelEngine.Rendering.Overlays;
+using VoxelEngine.UI.Widgets;
 
 namespace VoxelEngine.UI.InventoryPanel;
 
@@ -124,16 +125,41 @@ public sealed class InventoryView
     /// </summary>
     public CraftingSession Craft { get; } = new();
 
-    /// <summary>
-    /// Canvas pixels the inventory list is scrolled by. The input handlers clamp on write, and both the draw and the
-    /// hit-test clamp on read through <see cref="InventoryPanelLayout.ClampedOffset"/> with that frame's row count, so
-    /// the two always agree. <see cref="InventoryPanelRenderer"/> never writes it.
-    /// </summary>
-    public float ScrollOffset { get; set; }
+    /// <summary>The inventory list's eased scroll; the wheel and the track ease it, a thumb drag jumps it.</summary>
+    public SmoothScroll Scroll { get; } = new();
 
-    /// <summary>Canvas pixels the recipe list is scrolled by, clamped on read like <see cref="ScrollOffset"/>
-    /// (<see cref="SidePanelLayout.ClampedRecipeOffset"/>); a recipe search scrolls by its field's own offset.</summary>
-    public float RecipeScrollOffset { get; set; }
+    /// <summary>The recipe list's eased scroll; a recipe search scrolls by its field's own.</summary>
+    public SmoothScroll RecipeScroll { get; } = new();
+
+    /// <summary>
+    /// Canvas pixels the inventory list is drawn scrolled by (<see cref="SmoothScroll.Shown"/>; setting it jumps). The
+    /// input handlers clamp on write, and both the draw and the hit-test clamp on read through
+    /// <see cref="InventoryPanelLayout.ClampedOffset"/> with that frame's row count, so the two always agree.
+    /// <see cref="InventoryPanelRenderer"/> never writes it.
+    /// </summary>
+    public float ScrollOffset
+    {
+        get => Scroll.Shown;
+        set => Scroll.JumpTo(value);
+    }
+
+    /// <summary>Canvas pixels the recipe list is drawn scrolled by, clamped on read like <see cref="ScrollOffset"/>
+    /// (<see cref="SidePanelLayout.ClampedRecipeOffset"/>); setting it jumps.</summary>
+    public float RecipeScrollOffset
+    {
+        get => RecipeScroll.Shown;
+        set => RecipeScroll.JumpTo(value);
+    }
+
+    /// <summary>Glides every list's scroll toward its target; the UI pass calls it once a frame with its render
+    /// time, before anything reads an offset.</summary>
+    public void StepScrolls(float timeSeconds)
+    {
+        Scroll.Step(timeSeconds);
+        RecipeScroll.Step(timeSeconds);
+        Search.Scroll.Step(timeSeconds);
+        RecipeSearch.Scroll.Step(timeSeconds);
+    }
 
     /// <summary>
     /// Canvas pixels the crafting card's content is scrolled by. Both the draw and the hit-test

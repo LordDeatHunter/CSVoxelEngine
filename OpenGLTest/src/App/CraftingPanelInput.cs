@@ -170,11 +170,11 @@ internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryV
         var p = Canvas(window);
         if (SidePanelLayout.RecipeList(Screen).Contains(p))
         {
-            var (recipes, offset) = CurrentList(inventory, creative);
-            var next = SidePanelLayout.ClampedRecipeOffset(
-                offset - wheelY * InventoryPanelLayout.WheelStepRows * SidePanelLayout.RowHeight, recipes.Count, Screen);
-            if (view.RecipeSearch.IsEmpty) view.RecipeScrollOffset = next;
-            else view.RecipeSearch.ScrollOffset = next;
+            var (recipes, _) = CurrentList(inventory, creative);
+            var scroll = view.RecipeSearch.IsEmpty ? view.RecipeScroll : view.RecipeSearch.Scroll;
+            scroll.EaseTo(SidePanelLayout.ClampedRecipeOffset(
+                scroll.Target - wheelY * InventoryPanelLayout.WheelStepRows * SidePanelLayout.RowHeight, recipes.Count,
+                Screen));
             return true;
         }
         if (!renderManager.Ui.CraftCard.IsOverCraftCard(window)) return false;
@@ -223,8 +223,8 @@ internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryV
     private void KeepHighlightVisible(int count)
     {
         var search = view.RecipeSearch;
-        var offset = ScrollList.OffsetToReveal(search.Highlight, search.ScrollOffset, SidePanelLayout.RowHeight,
+        var offset = ScrollList.OffsetToReveal(search.Highlight, search.Scroll.Target, SidePanelLayout.RowHeight,
             SidePanelLayout.RecipeList(Screen).Size.Y);
-        search.ScrollOffset = SidePanelLayout.ClampedRecipeOffset(offset, count, Screen);
+        search.Scroll.EaseTo(SidePanelLayout.ClampedRecipeOffset(offset, count, Screen));
     }
 }

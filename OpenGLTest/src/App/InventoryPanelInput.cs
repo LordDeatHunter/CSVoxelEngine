@@ -11,6 +11,7 @@ using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
+using VoxelEngine.UI.Widgets;
 
 namespace VoxelEngine.App;
 
@@ -255,12 +256,12 @@ internal sealed class InventoryPanelInput
                 inventoryView.ThumbDragRowCount = rowCount;
                 break;
             case ScrollbarHit.TrackAbove:
-                SetListScroll(InventoryPanelLayout.ClampedOffset(
-                    offset - InventoryPanelLayout.ListHeight(canvas), rowCount, canvas), searching);
+                EaseListScroll(InventoryPanelLayout.ClampedOffset(
+                    ListScroll(searching).Target - InventoryPanelLayout.ListHeight(canvas), rowCount, canvas), searching);
                 break;
             case ScrollbarHit.TrackBelow:
-                SetListScroll(InventoryPanelLayout.ClampedOffset(
-                    offset + InventoryPanelLayout.ListHeight(canvas), rowCount, canvas), searching);
+                EaseListScroll(InventoryPanelLayout.ClampedOffset(
+                    ListScroll(searching).Target + InventoryPanelLayout.ListHeight(canvas), rowCount, canvas), searching);
                 break;
         }
     }
@@ -341,9 +342,7 @@ internal sealed class InventoryPanelInput
     private void EnsureSearchHighlightVisible(int count)
     {
         var screen = renderManager.Ui.ScreenSize;
-        var offset = ScrollList.OffsetToReveal(inventoryView.Search.Highlight, inventoryView.Search.ScrollOffset,
-            InventoryPanelLayout.RowHeight, InventoryPanelLayout.ListHeight(screen));
-        inventoryView.Search.ScrollOffset = InventoryPanelLayout.ClampedOffset(offset, count, screen);
+        RevealRow(inventoryView.Search.Highlight, count, searching: true);
     }
 
     private void ApplyHighlightedSearchHit()
@@ -452,10 +451,23 @@ internal sealed class InventoryPanelInput
                    renderManager.Ui.ScreenSize, entry.Id, entry.ToolInstance) != null;
     }
 
-    internal void SetListScroll(float offset, bool searching)
+    /// <summary>The scroll of the list on show: the search hits' while searching, else the list's own.</summary>
+    internal SmoothScroll ListScroll(bool searching) => searching ? inventoryView.Search.Scroll : inventoryView.Scroll;
+
+    /// <summary>Puts the list at <paramref name="offset"/> at once (a thumb drag).</summary>
+    internal void SetListScroll(float offset, bool searching) => ListScroll(searching).JumpTo(offset);
+
+    /// <summary>Glides the list toward <paramref name="offset"/> (the wheel, a track click, a reveal).</summary>
+    internal void EaseListScroll(float offset, bool searching) => ListScroll(searching).EaseTo(offset);
+
+    // Glides the list just far enough that the row is wholly in view
+    private void RevealRow(int row, int count, bool searching)
     {
-        if (searching) inventoryView.Search.ScrollOffset = offset;
-        else inventoryView.ScrollOffset = offset;
+        var screen = renderManager.Ui.ScreenSize;
+        var scroll = ListScroll(searching);
+        var offset = ScrollList.OffsetToReveal(row, scroll.Target, InventoryPanelLayout.RowHeight,
+            InventoryPanelLayout.ListHeight(screen));
+        scroll.EaseTo(InventoryPanelLayout.ClampedOffset(offset, count, screen));
     }
 
     /// <summary>The list the panel shows this frame: the search hits (null when not searching), their or the
@@ -551,10 +563,12 @@ internal sealed class InventoryPanelInput
             // slot or a right-click on the row wears it
             inventoryView.SelectedToolInstance = listed.InstanceId;
             inventoryView.SelectedId = 0;
+            RevealRow(row, list.RowCount, searching: false);
             return;
         }
         inventoryView.SelectedId = listed.Id;
         inventoryView.SelectedToolInstance = 0;
+        RevealRow(row, list.RowCount, searching: false);
         if (inventoryView.Craft.Recipe != null)
             inventoryView.Craft.FeedFromInventory(listed.Id, inventory, textKeys.ShiftHeld);
     }

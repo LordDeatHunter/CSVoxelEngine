@@ -36,6 +36,8 @@ internal sealed class InventoryPanelRenderer
 
     private readonly GL _gl;
     private readonly UIRenderer _ui;
+    // The list's pick highlight, cross-fading from the last pick to the new one
+    private readonly SelectionFade _pickFade = new();
 
     internal InventoryPanelRenderer(GL gl, UIRenderer ui)
     {
@@ -87,6 +89,7 @@ internal sealed class InventoryPanelRenderer
             new Vector2(PanelWidth - 2f * PanelPad, listHeight));
         _ui.Bevel.Inset(list);
         var (first, end) = ScrollList.VisibleRange(offset, RowHeight, rowCount, listHeight);
+        _pickFade.Step(SelectionFade.KeyOf(view.SelectedId, view.SelectedToolInstance), time);
 
         // A glClear honors the scissor, so the pass's one full-screen depth clear must happen before the scissor goes
         // on; otherwise the icons would z-fight the world's depth. Nothing but the row loops may run while it is
@@ -106,7 +109,7 @@ internal sealed class InventoryPanelRenderer
                     var highlighted = i == view.Search.Highlight;
                     if (creative)
                         DrawCatalogRow(i, offset, rowCount, inventory, hits[i].Id, hits[i].Name, hits[i].Count,
-                            hits[i].ToolInstance, highlighted, headingDegrees, time);
+                            hits[i].ToolInstance, highlighted, headingDegrees, time, null);
                     else
                         DrawItemHit(i, offset, rowCount, inventory, hits[i], highlighted, headingDegrees, time);
                 }
@@ -117,7 +120,8 @@ internal sealed class InventoryPanelRenderer
                     DrawCatalogRow(i, offset, rowCount, inventory, catalog[i].Id, catalog[i].Name, catalog[i].Count,
                         catalog[i].InstanceId,
                         catalog[i].InstanceId != 0 && view.SelectedToolInstance == catalog[i].InstanceId,
-                        headingDegrees, time);
+                        headingDegrees, time,
+                        catalog[i].InstanceId != 0 ? _pickFade.Amount(catalog[i].InstanceId, time) : null);
             }
             else if (rows != null)
             {
@@ -131,7 +135,8 @@ internal sealed class InventoryPanelRenderer
                         instance ? mark.CountLabel("1") : row.Count.ToString(),
                         instance ? view.SelectedToolInstance == row.InstanceId : view.SelectedId == row.Id, false,
                         headingDegrees, time, RowRarity(inventory, row.Id, row.InstanceId), mark.Accent,
-                        instance ? inventory.ToolDurabilityFraction(row.InstanceId) : null, hotbarSlot: mark.HotbarSlot);
+                        instance ? inventory.ToolDurabilityFraction(row.InstanceId) : null, hotbarSlot: mark.HotbarSlot,
+                        pick: _pickFade.Amount(SelectionFade.KeyOf(row.Id, row.InstanceId), time));
                 }
             }
             if (rowCount == 0)
@@ -231,14 +236,17 @@ internal sealed class InventoryPanelRenderer
     /// One list row in <paramref name="row"/> (hovered only while the pointer is also inside <paramref name="list"/>,
     /// the clip): the fill, the rarity chrome, the status accent bar, the icon (with its hotbar key chip), the name in the
     /// body font cut to the room the count leaves, the count and, for a worn instance, its durability bar.
+    /// <paramref name="pick"/> is how strongly it shows the pick highlight while a pick cross-fades
+    /// (<see cref="SelectionFade"/>); without one the highlight follows <paramref name="selected"/> at once.
     /// </summary>
     internal void DrawEntryRow(UiRect row, UiRect list, int index, ushort id, string name, string count, bool selected,
         bool dim, float headingDegrees, float timeSeconds, Rarity rarity, Rgba? accent = null, float? durability = null,
-        float trailing = 0f, int hotbarSlot = -1)
+        float trailing = 0f, int hotbarSlot = -1, float? pick = null)
     {
         var layout = new ListRowLayout(row, RowIcon, trailing);
-        var hovered = !selected && _ui.Pointer is { } pointer && row.Contains(pointer) && list.Contains(pointer);
-        _ui.DrawRect(row.Center, row.Size, selected ? RowSelected : RowFill(row, hovered));
+        var picked = pick ?? (selected ? 1f : 0f);
+        var hovered = picked < 1f && _ui.Pointer is { } pointer && row.Contains(pointer) && list.Contains(pointer);
+        _ui.DrawRect(row.Center, row.Size, Rgba.Lerp(RowFill(row, hovered), RowSelected, picked));
         var style = RarityStyle.Of(rarity);
         _ui.Chrome.DrawRow(row.Center, row.Size, style, timeSeconds, index, dim ? RarityStyleConfig.DimOpacity : 1f);
 
@@ -288,7 +296,7 @@ internal sealed class InventoryPanelRenderer
     // A creative catalog row: a kind (granted by its + buttons, cleared by its X unless it is held as instances) or one
     // owned instance of a tool or gear kind (its own wear and marks, removed by its X)
     private void DrawCatalogRow(int row, float offset, int rowCount, Inventory inventory, ushort id, string name, int count,
-        int instance, bool selected, float headingDegrees, float timeSeconds)
+        int instance, bool selected, float headingDegrees, float timeSeconds, float? pick)
     {
         // The kind's own row of a tool or gear holds nothing, so only its instance rows wear the equipped marks
         var mark = instance == 0 && Inventory.IsInstanceKind(id)
@@ -297,7 +305,7 @@ internal sealed class InventoryPanelRenderer
         DrawEntryRow(ItemRow(row, offset, rowCount), ListClip(), row, id, name, mark.CountLabel(count.ToString()), selected,
             false, headingDegrees, timeSeconds, RowRarity(inventory, id, instance), mark.Accent,
             instance != 0 ? inventory.ToolDurabilityFraction(instance) : null,
-            InventoryPanelLayout.CatalogButtonsTrailing, mark.HotbarSlot);
+            InventoryPanelLayout.CatalogButtonsTrailing, mark.HotbarSlot, pick);
         for (var which = 0; which < InventoryPanelLayout.CatalogButtonCount; which++)
         {
             if (!InventoryPanelLayout.ShowsCatalogButton((InventoryPanelLayout.CatalogButton)which, id, instance)) continue;

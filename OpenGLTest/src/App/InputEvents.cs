@@ -262,9 +262,8 @@ internal sealed class InputEvents
                         ? inventoryView.SearchHits(w.Inventory, w.Camera.IsCreative).Count
                         : panelInput.RowCount();
                     var delta = -wheel.Y * InventoryPanelLayout.WheelStepRows * InventoryPanelLayout.RowHeight;
-                    panelInput.SetListScroll(InventoryPanelLayout.ClampedOffset(
-                        (searching ? inventoryView.Search.ScrollOffset : inventoryView.ScrollOffset) + delta,
-                        rowCount, canvas), searching);
+                    panelInput.EaseListScroll(InventoryPanelLayout.ClampedOffset(
+                        panelInput.ListScroll(searching).Target + delta, rowCount, canvas), searching);
                 }
                 else if (!panelInput.Chest.IsOpen)
                 {

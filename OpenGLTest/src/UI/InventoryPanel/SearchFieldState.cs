@@ -1,4 +1,5 @@
 using VoxelEngine.UI.Menus;
+using VoxelEngine.UI.Widgets;
 
 namespace VoxelEngine.UI.InventoryPanel;
 
@@ -21,8 +22,16 @@ public sealed class SearchFieldState
     /// trims to nothing: the list then shows the tab's own rows instead of an empty result.</summary>
     public bool IsEmpty => string.IsNullOrWhiteSpace(Text.Text);
 
-    /// <summary>Canvas pixels the suggestion list is scrolled by; the draw and hit-test clamp on read.</summary>
-    public float ScrollOffset { get; set; }
+    /// <summary>The suggestion list's eased scroll.</summary>
+    public SmoothScroll Scroll { get; } = new();
+
+    /// <summary>Canvas pixels the suggestion list is drawn scrolled by (<see cref="SmoothScroll.Shown"/>); the draw and
+    /// hit-test clamp on read. Setting it jumps; the wheel eases through <see cref="Scroll"/>.</summary>
+    public float ScrollOffset
+    {
+        get => Scroll.Shown;
+        set => Scroll.JumpTo(value);
+    }
 
     /// <summary>Index into the current suggestions, or -1 for none.</summary>
     public int Highlight { get; set; } = -1;

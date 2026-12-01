@@ -6,6 +6,12 @@ public static class UiConfig
     /// <summary>How long a button's hover highlight takes to ease fully in or out.</summary>
     public const float HoverEaseSeconds = 0.12f;
 
+    /// <summary>How long a list's eased scroll takes to cover most (95%) of a jump.</summary>
+    public const float ScrollEaseSeconds = 0.16f;
+
+    /// <summary>How long a list row's pick highlight takes to fade in, and the last pick's to fade out.</summary>
+    public const float SelectionFadeSeconds = 0.14f;
+
     /// <summary>How far a held button's face and label sink, in canvas units.</summary>
     public const float PressDepth = 2f;
 
