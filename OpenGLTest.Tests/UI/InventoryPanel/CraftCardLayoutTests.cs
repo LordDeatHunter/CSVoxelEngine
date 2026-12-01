@@ -150,6 +150,33 @@ public sealed class CraftCardLayoutTests
     }
 
     [Fact]
+    public void AnIngredientsPartsStayInsideItsCardAndTheFedTextClearsTheSteppers()
+    {
+        foreach (var screen in Screens)
+        {
+            var recipe = ThreeIngredients(CraftCardLayout.ChipsPerRowFor(screen) + 1);
+            var layout = Build(screen, recipe, "Title", Labels(3), ShortStatus, Mono);
+            for (var i = 0; i < recipe.Ingredients.Length; i++)
+            {
+                var card = layout.IngredientCard(i, 0f);
+                var bar = layout.IngBar(i, 0f);
+                Assert.True(bar.Left >= card.Left && bar.Right <= card.Right);
+                Assert.True(layout.FedIconCenter(i, 0f).X - CraftCardLayout.FedIcon * 0.5f >= card.Left);
+                Assert.True(layout.FedTextLeft(i, 0f) + layout.FedTextWidth(i, 0f)
+                            <= layout.IngMinusCenter(i, 0f).X - CraftCardLayout.IngStepBox * 0.5f);
+                for (var c = 0; c < layout.Ingredients[i].MemberCount; c++)
+                {
+                    var chip = layout.ChipCenter(i, c, 0f);
+                    var corner = layout.ChipCountCorner(i, c, 0f);
+                    Assert.True(corner.X <= chip.X + CraftCardLayout.ChipSize * 0.5f
+                                && corner.Y <= chip.Y + CraftCardLayout.ChipSize * 0.5f);
+                }
+            }
+            Assert.True(layout.Separator(0f).Center.Y < layout.IngredientCard(0, 0f).Top);
+        }
+    }
+
+    [Fact]
     public void ControlCentersHitTheirControls()
     {
         foreach (var screen in Screens)

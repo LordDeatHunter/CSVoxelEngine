@@ -119,9 +119,9 @@ internal sealed class CraftCardRenderer
             // Same idiom as DrawInventoryPanel's row loop: DrawInventoryPanel already ran
             // EnsureDepthCleared before its own list scissor, so the spinning icons' latched
             // depth clear never happens under this scissor. Nothing may return from inside.
-            var (sx, sy, sw, sh) = UiCanvas.ScissorRect(
-                new Vector2(layout.Left, top + 2f) + _ui.OverlayOffset, new Vector2(layout.Width, layout.ViewHeight - 4f),
-                _ui.Scale, _ui.WindowSize, _ui.FramebufferSize);
+            var viewport = layout.Viewport;
+            var (sx, sy, sw, sh) = UiCanvas.ScissorRect(new Vector2(viewport.Left, viewport.Top) + _ui.OverlayOffset,
+                viewport.Size, _ui.Scale, _ui.WindowSize, _ui.FramebufferSize);
             _gl.Enable(EnableCap.ScissorTest);
             _gl.Scissor(sx, sy, (uint)sw, (uint)sh);
         }
@@ -147,20 +147,17 @@ internal sealed class CraftCardRenderer
     private void DrawCraftContent(Inventory inventory, InventoryView view, CraftCardLayout layout,
         float scroll, float time, float headingDegrees)
     {
-        const float pad = CraftCardLayout.Pad;
-        const float ingPad = CraftCardLayout.IngPad;
         var session = view.Craft;
         var recipe = layout.Recipe;
         var ready = session.IsReady(inventory);
         var cardCenterX = layout.CardCenter.X;
-        var innerWidth = layout.InnerWidth;
 
         var iconCenter = layout.IconCenter(scroll);
         var spin = time * 0.9f;
         if (ItemRegistry.IsItem(recipe.ResultId))
-            _ui.DrawItemIcon(iconCenter, 56f, recipe.ResultId, spin);
+            _ui.DrawItemIcon(iconCenter, CraftCardLayout.ResultItemIcon, recipe.ResultId, spin);
         else
-            _ui.DrawBlockIconSpinning(iconCenter, 60f, recipe.ResultId, spin);
+            _ui.DrawBlockIconSpinning(iconCenter, CraftCardLayout.ResultBlockIcon, recipe.ResultId, spin);
 
         var textX = layout.TextX;
         var titleY = layout.ContentY(layout.TitleY, scroll);
@@ -187,16 +184,13 @@ internal sealed class CraftCardRenderer
         DrawBoxButton(batchMax, new Vector2(CraftCardLayout.MaxButtonW, CraftCardLayout.StepBox), "max",
             session.CanSetBatchToMax(inventory));
 
-        var separatorY = layout.ContentY(pad + layout.HeaderHeight + CraftCardLayout.HeaderGap - 5f, scroll);
-        _ui.DrawRect(new Vector2(cardCenterX, separatorY), new Vector2(innerWidth, Border.Thin), SlotBorderColor);
+        var separator = layout.Separator(scroll);
+        _ui.DrawRect(separator.Center, separator.Size, SlotBorderColor);
 
-        var ingLeft = layout.Left + pad + ingPad;
         for (var i = 0; i < recipe.Ingredients.Length; i++)
         {
             var ing = layout.Ingredients[i];
-            var cardTop = layout.ContentY(ing.Top, scroll);
-            _ui.Bevel.Inset(new UiRect(new Vector2(cardCenterX, cardTop + ing.Height * 0.5f),
-                new Vector2(innerWidth, ing.Height)));
+            _ui.Bevel.Inset(layout.IngredientCard(i, scroll));
 
             var need = session.NeedAt(i);
             var fed = session.FedAt(i);
@@ -204,33 +198,27 @@ internal sealed class CraftCardRenderer
             var titleLines = layout.IngredientTitleLines[i];
             using (_ui.UseFont(UiFont.Body))
                 for (var k = 0; k < titleLines.Length; k++)
-                    _ui.DrawText(titleLines[k], new Vector2(ingLeft, ingTitleY + k * CraftCardLayout.IngTitleLineH),
+                    _ui.DrawText(titleLines[k], new Vector2(layout.IngLeft, ingTitleY + k * CraftCardLayout.IngTitleLineH),
                         _ui.CountScale, Rgba.White);
 
-            var barY = layout.ContentY(ing.BarY, scroll);
-            var barW = innerWidth - ingPad * 2f;
-            _ui.DrawRect(new Vector2(ingLeft + barW * 0.5f, barY + CraftCardLayout.IngBarH * 0.5f),
-                new Vector2(barW, CraftCardLayout.IngBarH), Bevels.Inset.Outline);
+            var bar = layout.IngBar(i, scroll);
+            _ui.DrawRect(bar.Center, bar.Size, Bevels.Inset.Outline);
             var fill = MathUtils.Clamp01(need > 0 ? fed.Count / (float)need : 1f);
             if (fill > 0f)
-                _ui.DrawRect(new Vector2(ingLeft + barW * fill * 0.5f, barY + CraftCardLayout.IngBarH * 0.5f),
-                    new Vector2(barW * fill, CraftCardLayout.IngBarH), fill >= 1f ? ReadyGreen : AccentAmber);
+                _ui.DrawRect(new Vector2(bar.Left + bar.Size.X * fill * 0.5f, bar.Center.Y),
+                    bar.Size with { X = bar.Size.X * fill }, fill >= 1f ? ReadyGreen : AccentAmber);
 
-            var fedY = layout.ContentY(ing.FedY, scroll);
-            var fedCx = ingLeft + 16f;
-            var fedCy = fedY + CraftCardLayout.IngFedH * 0.5f;
+            var fedIcon = layout.FedIconCenter(i, scroll);
             if (fed.MemberId != 0)
-                _ui.DrawIdIcon(new Vector2(fedCx, fedCy), 30f, fed.MemberId, headingDegrees, time);
+                _ui.DrawIdIcon(fedIcon, CraftCardLayout.FedIcon, fed.MemberId, headingDegrees, time);
             else
-                _ui.DrawTextMiddle("?", new Vector2(fedCx, fedCy), _ui.CountScale, TextDim);
+                _ui.DrawTextMiddle("?", fedIcon, _ui.CountScale, TextDim);
 
             var minus = layout.IngMinusCenter(i, scroll);
             var plus = layout.IngPlusCenter(i, scroll);
-            var fedText = $"{fed.Count} / {need} fed";
-            var fedAvail = minus.X - CraftCardLayout.IngStepBox * 0.5f - (fedCx + 24f) - 8f;
             using (_ui.UseFont(UiFont.Body))
-                _ui.DrawTextCenteredY(_ui.FitText(fedText, _ui.CountScale, Math.Max(20f, fedAvail)),
-                    fedCx + 24f, fedCy, _ui.CountScale,
+                _ui.DrawTextCenteredY(_ui.FitText($"{fed.Count} / {need} fed", _ui.CountScale, layout.FedTextWidth(i, scroll)),
+                    layout.FedTextLeft(i, scroll), fedIcon.Y, _ui.CountScale,
                     fed.Count >= need ? ReadyGreen : Rgba.White);
             var ingStep = new Vector2(CraftCardLayout.IngStepBox);
             DrawBoxButton(minus, ingStep, "-");
@@ -246,15 +234,14 @@ internal sealed class CraftCardRenderer
                 var isPicked = picked != 0 && picked == members[c];
                 _ui.Bevel.Draw(new UiRect(chipC, new Vector2(chipSize)),
                     isPicked ? Bevels.ChipOn : owned > 0 ? Bevels.Chip : Bevels.Inset);
-                _ui.DrawIdIcon(chipC with { Y = chipC.Y - 3f }, 26f, members[c], headingDegrees, time);
+                _ui.DrawIdIcon(layout.ChipIconCenter(i, c, scroll), CraftCardLayout.ChipIcon, members[c], headingDegrees,
+                    time);
                 var ownedText = owned.ToString();
                 if (_ui.Font != null)
                 {
                     var size = _ui.Font.MeasureSize(ownedText.AsSpan(), _ui.CountScale);
-                    _ui.DrawText(ownedText,
-                        new Vector2(chipC.X + chipSize * 0.5f - 3f - size.X,
-                            chipC.Y + chipSize * 0.5f - 3f - size.Y),
-                        _ui.CountScale, owned > 0 ? Rgba.White : TextDim);
+                    _ui.DrawText(ownedText, layout.ChipCountCorner(i, c, scroll) - size, _ui.CountScale,
+                        owned > 0 ? Rgba.White : TextDim);
                 }
             }
         }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Content.Recipes;
+using VoxelEngine.UI.Widgets;
 
 namespace VoxelEngine.UI.InventoryPanel;
 
@@ -234,7 +235,67 @@ public sealed class CraftCardLayout
     /// <summary>Left edge of the header text, right of the icon column.</summary>
     public float TextX => Left + Pad + IconColumn;
 
+    /// <summary>The result's icon size: an item's flat sprite, or a block's spinning cube, which reads smaller at
+    /// the same size and gets a little more.</summary>
+    public const float ResultItemIcon = 56f;
+    public const float ResultBlockIcon = 60f;
+
+    /// <summary>An ingredient's fed-member icon, and a member chip's icon.</summary>
+    public const float FedIcon = 30f;
+    public const float ChipIcon = 26f;
+
+    // The fed icon's center from the ingredient's left edge, and the fed text's left from the icon's center
+    private const float FedIconInset = 16f;
+    private const float FedTextOffset = 24f;
+    // A chip's icon rides this far above the chip's middle, clear of the owned count in its bottom-right corner,
+    // which sits this far inside the chip's corner
+    private const float ChipIconLift = 3f;
+    private const float ChipCountInset = 3f;
+    // The fed text never shrinks narrower than this, even when the steppers crowd it
+    private const float FedTextMinWidth = 20f;
+
     public Vector2 IconCenter(float scroll) => new(Left + Pad + 32f, ContentY(Pad, scroll) + 38f);
+
+    /// <summary>The scissor the scrolled content is clipped to: the card inside its rim.</summary>
+    public UiRect Viewport => UiRect.FromTopLeft(new Vector2(Left, Top + 2f), new Vector2(Width, ViewHeight - 4f));
+
+    /// <summary>The hairline between the header and the ingredients, across the inner width.</summary>
+    public UiRect Separator(float scroll) =>
+        new(new Vector2(Left + Width * 0.5f, ContentY(Pad + HeaderHeight + HeaderGap - 5f, scroll)),
+            new Vector2(InnerWidth, UiTheme.Border.Thin));
+
+    /// <summary>Left edge of an ingredient's content (its title, bar and chips).</summary>
+    public float IngLeft => Left + Pad + IngPad;
+
+    /// <summary>Ingredient <paramref name="i"/>'s sunken card, across the inner width.</summary>
+    public UiRect IngredientCard(int i, float scroll) =>
+        UiRect.FromTopLeft(new Vector2(Left + Pad, ContentY(Ingredients[i].Top, scroll)),
+            new Vector2(InnerWidth, Ingredients[i].Height));
+
+    /// <summary>Ingredient <paramref name="i"/>'s fed bar (the full track; the fill takes a share from its left).</summary>
+    public UiRect IngBar(int i, float scroll) =>
+        UiRect.FromTopLeft(new Vector2(IngLeft, ContentY(Ingredients[i].BarY, scroll)),
+            new Vector2(InnerWidth - IngPad * 2f, IngBarH));
+
+    /// <summary>Center of ingredient <paramref name="i"/>'s fed-member icon (a "?" while nothing is fed).</summary>
+    public Vector2 FedIconCenter(int i, float scroll) =>
+        new(IngLeft + FedIconInset, ContentY(Ingredients[i].FedY, scroll) + IngFedH * 0.5f);
+
+    /// <summary>Left edge of ingredient <paramref name="i"/>'s "n / m fed" text, right of its icon.</summary>
+    public float FedTextLeft(int i, float scroll) => FedIconCenter(i, scroll).X + FedTextOffset;
+
+    /// <summary>The width ingredient <paramref name="i"/>'s fed text may use before it meets the minus stepper.</summary>
+    public float FedTextWidth(int i, float scroll) =>
+        MathF.Max(FedTextMinWidth,
+            IngMinusCenter(i, scroll).X - IngStepBox * 0.5f - FedTextLeft(i, scroll) - UiTheme.Space.Sm);
+
+    /// <summary>Where member chip <paramref name="pos"/>'s icon goes: lifted clear of its owned count.</summary>
+    public Vector2 ChipIconCenter(int i, int pos, float scroll) =>
+        ChipCenter(i, pos, scroll) - new Vector2(0f, ChipIconLift);
+
+    /// <summary>The bottom-right corner member chip <paramref name="pos"/>'s owned count ends at.</summary>
+    public Vector2 ChipCountCorner(int i, int pos, float scroll) =>
+        ChipCenter(i, pos, scroll) + new Vector2(ChipSize * 0.5f - ChipCountInset);
 
     public Vector2 BatchMinusCenter(float scroll) =>
         new(TextX + BatchLabelWidth + BatchGap + StepBox * 0.5f, ContentY(BatchCenterY, scroll));
