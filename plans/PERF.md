@@ -90,11 +90,14 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   - **Files**: `Rendering/ReflectionPass.cs`. **Verify**: perf-fly `reflect` GPU pairs and a water screenshot.
     **Invariant**: no visible mirror lag on the player's own reflection.
 
-- [ ] **`F17` Skip the LOD passes where no far terrain can be seen** - P1, S.
+- [ ] **`F17` Skip the LOD passes where no far terrain can be seen** - P1, M.
   - **Measured** (2026-12-01): `lodPass` 1.4-1.6 ms GPU at y -219 and in hell, where the far terrain is behind rock;
-    2.3-2.6 ms at the surface. Gate `TerrainPasses.RenderLod` (and its shadow and mirror draws) on the cave cull: when
-    the walk from the camera reaches no chunk with sky exposure and no loaded edge, the far terrain is unreachable.
-    Extending the F9 Hi-Z cull to LOD regions is the general version.
+    2.3-2.6 ms at the surface.
+  - **Partly landed** (2026-12-01): the camera's LOD pass is skipped when the cave-cull walk never left the drawn chunks
+    (`ChunkVisibilityGraph.SeesBeyondLoaded`). In the perf-explore caves it barely fires (`lodPass` GPU 1.47-1.53 ->
+    1.42-1.48 ms): the big cave systems and the streaming holes reach the load radius. Left: cull the LOD regions
+    themselves, either F9's Hi-Z extended to LOD regions or a region-level visibility test against the walk's reached
+    edge cells; the shadow and mirror LOD draws.
   - **Files**: `Rendering/TerrainPasses.cs`, `Chunks/ChunkVisibilityGraph.cs`. **Verify**: perf-explore-underground
     `lodPass` GPU and a surface screenshot unchanged. **Invariant**: never a hole on the horizon at the surface or at a
     cave mouth.
@@ -399,6 +402,16 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Main-thread passes that ran every frame for no change (2026-12-01)**. `LodTreeCoverPass` reruns only when
+  `MeshVersion` or the region set moved or a fade it read is unfinished (it rebuilt ~580 regions' masks and allocated
+  four arrays per region every frame); the cave cull re-walks at most every `CaveCullMeshRewalkFrames` (4) frames on a
+  streaming-only `MeshVersion` change (an edit's `VisibilityVersion` still re-walks at once; first meshes no longer
+  bump it); and a sealed walk skips the camera's LOD pass (F17).
+  - **Measured** (RTX 3070, Release, 2026-12-01, two interleaved pairs of each `perf-explore-*` scenario, before =
+    065b11b6): underground frames rendered 18,094 -> 20,260 and 17,571 -> 19,253 (+10-12%), p50 5.37 -> 4.93-5.06 ms,
+    `lod` 0.86-0.89 -> 0.50 ms (shallow caves 1.02 -> 0.32); surface `lod` 1.0 -> 0.66 ms, frame percentiles within
+    noise. Screenshots of every scenario stop match apart from particles.
 
 - **Mesh start backpressure (2026-12-01)**. `ProcessDirtyChunks` starts no build while the queued, running and
   finished-but-not-uploaded builds cover `StreamingConfig.MeshBacklogFrames` (4) frames of `MeshUploadBudget`.

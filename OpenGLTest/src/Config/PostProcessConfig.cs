@@ -134,6 +134,12 @@ public static class PostProcessConfig
     /// cells, so a sealed cave or the underside of the surface seen from inside the rock is never drawn.</summary>
     public const bool ChunkCaveCullEnabled = true;
 
+    /// <summary>Frames between cave-cull re-walks that only a mesh change asks for (the camera changing chunk still
+    /// re-walks at once). While streaming the meshed set changes every frame and the ~1 ms walk ran every frame; a
+    /// walk up to this many frames old only draws a chunk the newer one would cull, or holds a newly meshed one back
+    /// for those frames inside its half-second fade.</summary>
+    public const int CaveCullMeshRewalkFrames = 4;
+
     /// <summary>Where the front-to-back opaque run is split, as shares of its chunk count, ascending:
     /// after each split the pyramid is rebuilt from the depth drawn so far and every later chunk is
     /// tested against it (<see cref="Rendering.HizOcclusion.SegmentStarts"/>). Each split costs one

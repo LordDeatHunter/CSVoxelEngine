@@ -175,7 +175,9 @@ internal sealed class WorldRenderer
         SetGlow(renderManager, true);
         FrameProfiler.Begin(ProfileSection.LodPass);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.LodPass);
-        renderManager.Terrain.RenderLod(Camera, _lodManager.RegionList);
+        // A sealed cave (the walk never left the drawn chunks) cannot see the far terrain
+        if (_chunkManager.CaveCull.SeesBeyondLoaded)
+            renderManager.Terrain.RenderLod(Camera, _lodManager.RegionList);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.LodPass);
         FrameProfiler.End(ProfileSection.LodPass);
 

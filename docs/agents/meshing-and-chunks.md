@@ -340,14 +340,18 @@ flips the winding) and the translucent pass (a water surface seen from below) ke
 **Cave cull.** Every mesh build also records the chunk's face-to-face visibility set (`ChunkVisibility.Compute`, a
 flood fill over its open, non-occluding cells: bit `a * 6 + b` when one open run touches faces a and b; all-air chunks
 see through everything, enclosed ones through nothing), carried by `ChunkMeshData.Visibility` onto `Chunk.Visibility`;
-a remesh that changes it bumps `ChunkRenderLists.VisibilityVersion`. `WorldRenderer.Render` calls
-`ChunkManager.UpdateCaveCull` before the chunk passes, and `ChunkVisibilityGraph` re-walks (only when the camera's chunk,
-`MeshVersion` or `VisibilityVersion` moved) from the camera's chunk, open on every face, breadth-first over the load
+a remesh that changes it bumps `ChunkRenderLists.VisibilityVersion` (a first mesh moves `MeshVersion` instead).
+`WorldRenderer.Render` calls `ChunkManager.UpdateCaveCull` before the chunk passes, and `ChunkVisibilityGraph` re-walks
+at once when the camera's chunk or `VisibilityVersion` moved (an edit opened or closed a set), and at most every
+`PostProcessConfig.CaveCullMeshRewalkFrames` frames when only `MeshVersion` moved (streaming, which changes the meshed
+set every frame), from the camera's chunk, open on every face, breadth-first over the load
 sphere: a chunk entered through one face is left only through the faces its set joins to it and never back against a
 direction the path already took (Minecraft's advanced cave culling); a position with no loaded, meshed chunk counts as
 open. Reached chunks carry the walk's stamp (`Chunk.CaveStamp`), and `TerrainPasses.RenderWorld` and `CullWater` skip
 the rest (`ChunkVisibilityGraph.Sees`), so a sealed cave, or the underside of the surface seen from inside the rock, is
-never drawn. The shadow cascades and the mirror are not cave-culled (a hidden chunk can still cast onto a visible one),
+never drawn. A walk that never reached the load radius's edge or an unloaded or unmeshed chunk
+(`ChunkVisibilityGraph.SeesBeyondLoaded` false) also skips the camera's LOD pass (`TerrainPasses.RenderLod`): no line
+of sight leaves the drawn chunks. The shadow cascades and the mirror are not cave-culled (a hidden chunk can still cast onto a visible one),
 and the LOD cover still counts every meshed chunk. `PostProcessConfig.ChunkCaveCullEnabled` switches it off;
 `ChunkVisibilityGraphTests`.
 

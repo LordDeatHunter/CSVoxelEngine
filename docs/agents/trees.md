@@ -231,7 +231,8 @@ modes retain original part/face decoding, per-face tint choice, order and covera
 and share one region draw in the opaque world, reflection and far-shadow passes. The terrain and water
 meshes keep their separate geometry. `LodTreeCoverPass` masks a proxy tile only after
 finer proxy or full-detail draw readiness covers its Y interval, while ground burial stays
-independent. The current LOD network format carries the logical tree layer and atlas
+independent. It reruns only when `ChunkManager.MeshVersion` or the region set's `Version` moved, or its last pass read
+a chunk or finer region whose fade had not finished (the one input that changes with time alone). The current LOD network format carries the logical tree layer and atlas
 remapping to clients (protocol 69); no baked per-tree opaque-vertex tail is required.
 The shader box approximation and tile-edge clipping still require matched natural visual,
 multiplayer and measured build/draw acceptance; source integration alone does not establish

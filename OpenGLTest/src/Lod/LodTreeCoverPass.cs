@@ -7,16 +7,41 @@ namespace VoxelEngine.Lod;
 /// One main-thread coverage adapter for all tree draw passes. A finer tile replaces a
 /// coarse tree only when its own result is empty, its fade has finished, or a still
 /// finer/full-detail result completely covers the same tile and Y interval.
+/// <para>
+/// The result depends only on which chunks are loaded, meshed and drawn (<see cref="ChunkManager.MeshVersion"/>),
+/// on the region set (<see cref="LodRegionSet.Version"/>) and on fades still running, so the production
+/// <see cref="Update(ChunkManager)"/> skips the pass while neither version moved and the last pass read no
+/// unfinished fade (a fade is the one input that changes with time alone).
+/// </para>
 /// </summary>
 internal sealed class LodTreeCoverPass(LodRegionSet regions)
 {
-    internal void Update(ChunkManager chunks) =>
-        Update((cx, cz, minY, maxY) => FullY(chunks, cx, cz, minY, maxY));
+    private int _lastMeshVersion = -1;
+    private int _lastRegionSetVersion = -1;
+    // Set when the last pass read a chunk or finer region whose fade had not finished
+    private bool _readUnfinishedFade;
+    private ChunkManager? _fullReadyChunks;
+    private Func<int, int, int, int, bool>? _fullReady;
+
+    internal void Update(ChunkManager chunks)
+    {
+        if (!_readUnfinishedFade && chunks.MeshVersion == _lastMeshVersion && regions.Version == _lastRegionSetVersion)
+            return;
+        _lastMeshVersion = chunks.MeshVersion;
+        _lastRegionSetVersion = regions.Version;
+        if (!ReferenceEquals(_fullReadyChunks, chunks))
+        {
+            _fullReadyChunks = chunks;
+            _fullReady = (cx, cz, minY, maxY) => FullY(chunks, cx, cz, minY, maxY);
+        }
+        Update(_fullReady!);
+    }
 
     // The callback is the exact production full-detail readiness seam. Tests can
     // supply explicit chunk draw states without initializing a world or renderer.
     internal void Update(Func<int, int, int, int, bool> fullReady)
     {
+        _readUnfinishedFade = false;
         foreach (var region in regions.RegionList)
             UpdateRegion(region, fullReady);
     }
@@ -26,13 +51,13 @@ internal sealed class LodTreeCoverPass(LodRegionSet regions)
         if (region.TreeSourceTiles.Length == 0) return;
         // The ground trees and the sky boxes hand over apart: an island's chunks hundreds of blocks overhead load long
         // after the grove under it, and must not keep the grove's proxies drawn (or the grove the island's)
-        region.SetTreeCoverage(LayerCoverage(region, false, fullReady), LayerCoverage(region, true, fullReady));
+        region.SetTreeCoverage(LayerCoverage(region, false, fullReady).Words, LayerCoverage(region, true, fullReady).Words);
     }
 
     private static (int[] Min, int[] Max) Layer(LodRegion region, bool sky) =>
         sky ? (region.TreeSkyYMin, region.TreeSkyYMax) : (region.TreeYMin, region.TreeYMax);
 
-    private ulong[] LayerCoverage(LodRegion region, bool sky, Func<int, int, int, int, bool> fullReady)
+    private LodTreeCoverage LayerCoverage(LodRegion region, bool sky, Func<int, int, int, int, bool> fullReady)
     {
         var (yMin, yMax) = Layer(region, sky);
         var side = region.SizeBlocks / Chunk.Size;
@@ -55,7 +80,7 @@ internal sealed class LodTreeCoverPass(LodRegionSet regions)
                 child[i] = ReadyAt(region.Level - 1, cx, cz, yMin[i], yMax[i], sky, fullReady);
         }
         return LodTreeCoverage.Build(region.SizeBlocks, region.Level,
-            supplied[..(side * side)], child[..(side * side)], full[..(side * side)]).Words.ToArray();
+            supplied[..(side * side)], child[..(side * side)], full[..(side * side)]);
     }
 
     private bool ReadyAt(int level, int cx, int cz, int minY, int maxY, bool sky,
@@ -73,12 +98,13 @@ internal sealed class LodTreeCoverPass(LodRegionSet regions)
             (finer.TreeSourceTiles[i >> 6] & (1UL << (i & 63))) == 0 ||
             finer.Lifetime >= LodRegion.MAX_LIFETIME)
             return true;
+        _readUnfinishedFade = true;
         return level == 0
             ? fullReady(cx, cz, minY, maxY)
             : ReadyAt(level - 1, cx, cz, minY, maxY, sky, fullReady);
     }
 
-    private static bool FullY(ChunkManager chunks, int cx, int cz, int minY, int maxY)
+    private bool FullY(ChunkManager chunks, int cx, int cz, int minY, int maxY)
     {
         if (minY >= maxY) return true;
         var first = minY >> Chunk.SizeShift;
@@ -90,7 +116,10 @@ internal sealed class LodTreeCoverPass(LodRegionSet regions)
                 return false;
             if ((chunk.HasMesh || chunk.HasTranslucentMesh) &&
                 chunk.lifetime < Chunk.MAX_LIFETIME)
+            {
+                _readUnfinishedFade = true;
                 return false;
+            }
         }
         return true;
     }

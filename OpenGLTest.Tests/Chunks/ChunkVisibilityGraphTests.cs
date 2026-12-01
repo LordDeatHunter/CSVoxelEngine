@@ -85,4 +85,26 @@ public sealed class ChunkVisibilityGraphTests
 
         Assert.True(graph.Sees(cave));
     }
+
+    [Fact]
+    public void OnlyAWalkThatLeavesTheMeshedChunksSeesBeyondThem()
+    {
+        var map = new ChunkMap();
+        // The camera's chunk and all six neighbors solid and meshed: the walk ends at the neighbors
+        Mesh(Solid(map, 0, 0, 0));
+        foreach (var (x, y, z) in new[] { (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1) })
+            Mesh(Solid(map, x, y, z));
+        var graph = new ChunkVisibilityGraph(map);
+        graph.Update(new Vector3(8f, 8f, 8f), 1, 1);
+        Assert.False(graph.SeesBeyondLoaded, "a walk sealed in meshed rock was said to see past it");
+
+        // A neighbor not meshed yet counts as open: the far terrain may show through it
+        var hole = Solid(map, 0, 1, 0);
+        graph.Update(new Vector3(8f, 8f, 8f), 1, 2);
+        Assert.True(graph.SeesBeyondLoaded, "a walk through an unmeshed chunk was said to stay sealed");
+
+        Mesh(hole);
+        graph.Update(new Vector3(8f, 8f, 8f), 1, 3);
+        Assert.False(graph.SeesBeyondLoaded);
+    }
 }
