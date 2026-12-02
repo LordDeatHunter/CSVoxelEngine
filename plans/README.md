@@ -20,6 +20,7 @@ The one guide for every file in this folder. Agents: the `plan-docs` skill
 | [VISUAL.md](VISUAL.md) | Particles, animations and other visual polish |
 | [MACHINES.md](MACHINES.md) | Power and machines: the residue of the machine batch and the parked machines (grindstone, pump, belts, drill...) |
 | [CRITTERS.md](CRITTERS.md) | Critters and passive wildlife: the residue of the first batch, the behaviors still to build and the parked species ideas |
+| [PLACES.md](PLACES.md) | Places of interest: the parked ruins, dungeons and minibiomes and the first batch's follow-ups |
 
 Architecture, content schema and threading rules live in `AGENTS.md`, not here.
 
