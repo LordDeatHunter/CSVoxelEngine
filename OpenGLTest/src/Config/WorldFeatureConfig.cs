@@ -278,6 +278,23 @@ public static class WorldFeatureConfig
     public const int GeodeMinRadius = 2;
     public const int GeodeMaxRadius = 3;
 
+    // --- Sky citadels (SkyCitadels): a ruined keep and its towers across neighboring islands, joined by plank bridges ---
+    public const bool CitadelsEnabled = true;
+    public const int CitadelCellShift = 10;
+    public const float CitadelChance = 0.7f;
+    // How far from the cell's rolled point the keep's island may lie, and how far from the keep a tower's island
+    public const int CitadelSearchRadius = 160;
+    public const int CitadelLinkMaxDistance = 150;
+    // The smallest island a keep and a tower stand on, and the most a bridge may climb per column it spans
+    public const float CitadelMinKeepRadius = 16f;
+    public const float CitadelMinTowerRadius = 8f;
+    public const float CitadelMaxSlope = 0.5f;
+    public const int CitadelMaxTowers = 2;
+    // A bridge's fence rail is left out at this share of its columns (the ruin's gaps)
+    public const float CitadelRailGapShare = 0.15f;
+    public const int CitadelCacheCapacity = 256;
+    public const int CitadelCacheGenerations = 4;
+
     // --- Cenotes (CenoteGenerator): a round sinkhole in the jungle or the savanna down to a clear pool (Dynamic only) ---
     public const bool CenotesEnabled = true;
     public const int CenoteCellShift = 7;

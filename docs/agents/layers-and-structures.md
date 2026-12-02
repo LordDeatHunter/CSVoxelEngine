@@ -163,8 +163,8 @@ outpost lantern case in `ChestServerTests` (its hanging and standing lanterns re
 
 A structure is a hand-authored template under `assets/data/structures/<name>.json`, loaded after the blocks by
 `StructureLoader` into `StructureRegistry` (`Content/Structures/`; errors name the file): `kind` (`surface`, `underground`,
-`hell`, `sky`; `outpost` is a hut of an abandoned outpost and `entrance` the surface building over a buried dungeon's shaft
-(see "Buried dungeons"), neither ever a ruin), `weight`, optional `biomes` (surface only), `groundLayer` (the layer standing on the anchor floor level;
+`hell`, `sky`; `outpost` is a hut of an abandoned outpost, `entrance` the surface building over a buried dungeon's shaft
+(see "Buried dungeons") and `citadel` a sky citadel's keep or tower (see "Sky citadels"), none ever a ruin), `weight`, optional `biomes` (surface only), `groundLayer` (the layer standing on the anchor floor level;
 the layers under it are dug in), a `palette` (a key to a block name, or `{"block", "facing"}`) and `layers`, bottom first, each
 an array of rows north to south of palette keys west to east (a space writes nothing, `.` writes air). A footprint is square, at
 most `StructureRegistry.MaxSize` (17) wide (a `room` template `MaxRoomSize`, 33) and `MaxHeight` (24) tall. A compiled cell is an `int` packed by
@@ -289,6 +289,27 @@ origin): a pure function of the seed (salt `0x5A57`) that tries `WaystoneSpawnSi
 distance stepping out from `WaystoneSpawnMinDistance` to `WaystoneSpawnMaxDistance`, the first site passing `TrySurfaceGround`
 winning with a surface satellite of that site's biome. It is worldgen, so an older save gains it only in chunks it never
 saved.
+
+### Sky citadels
+
+A **sky citadel** (`WorldGen/Structures/Citadels/`, tuning `WorldFeatureConfig.Citadel*`, stage `Citadels` last in the sky
+path) is a ruined keep and one or two towers on neighboring sky islands joined by plank bridges. `SkyCitadels` hashes one
+1,024-block cell (`CitadelCellShift`, salt 0x5E86), rolls `CitadelChance` and a point; the keep (`structures/citadel_keep.json`,
+15 wide, kind `citadel`, stood unturned) takes the biggest usable island (ordinary, not a lake, an orchard, a sky ruin's or a
+waystone's, at least `CitadelMinKeepRadius`) within `CitadelSearchRadius` of the point whose top is level under it
+(`RuinPlacement.TrySkyTop`); a tower (`citadel_tower`, 9 wide, on islands of `CitadelMinTowerRadius` or more) takes each of
+the nearest usable islands within `CitadelLinkMaxDistance` whose bridge would climb no more than `CitadelMaxSlope` (half a
+row) per column, up to `CitadelMaxTowers`; a site with no tower is refused. A bridge (`CitadelBridge`) runs from the cell
+outside the keep's door on the side facing the tower to the cell outside the tower's door facing back: a three-wide plank
+deck along the longer axis, its height rounded to the half-row grid (a half slab where it stands halfway, so it climbs in
+half steps), head room cleared over it, fence rails on both sides missing `CitadelRailGapShare`. The keep and the tower are
+stone-brick shells with a doorway in the middle of every wall, crystal-crowned corner turrets, blue lamps and walls fallen
+toward their middles; `citadel_chest`s (the sky ruin chest's skin, `loot/ruin_citadel`, nesting `ruin_sky`) stand in each,
+and the keep's dais holds the `citadel_vault_chest` (`loot/citadel_vault`): always the **Windwalker's Pendant**, an
+epic-to-legendary accessory (move speed, more mana) found nowhere else. `SkyCitadels.CellAt` is the one cell rule the stamp
+and any point query share (a building's footprint is its own, then the bridges, clipped to the sky's band). Cached per cell;
+seven stand within about 5,000 blocks of spawn, the nearest with its keep at (156, -658); `SkyCitadelTests`, a
+`StampGateTests` row; `visual-examples/sky-citadel.json` (`VOXEL_TIME=147`) films the keep, a bridge and the vault.
 
 ### Buried dungeons
 

@@ -23,5 +23,9 @@ public enum StructureKind
 
     /// <summary>The surface building over a dungeon's shaft (<c>DungeonSpec.Entrance</c>), its rope hanging from the first
     /// solid cell over its center column; never a ruin.</summary>
-    Entrance
+    Entrance,
+
+    /// <summary>A sky citadel's keep or tower (<c>SkyCitadels</c>), stood unturned on its island's top, a door in the middle of
+    /// every wall for its bridges; never a ruin.</summary>
+    Citadel
 }

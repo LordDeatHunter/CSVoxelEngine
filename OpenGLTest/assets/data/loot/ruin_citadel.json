@@ -1,0 +1,7 @@
+{
+  // A sky citadel's chest (blocks/citadel_chest.json): the sky ruin table plus the garrison's leavings.
+  "pools": [
+    { "rolls": 1, "entries": [ { "table": "ruin_sky" } ] },
+    { "chance": 0.8, "rolls": { "min": 1, "max": 2 }, "entries": [ { "item": "item/cloud_shard", "count": { "min": 1, "max": 3 } }, { "item": "item/feather", "count": { "min": 2, "max": 5 } }, { "item": "item/flint_arrow", "count": { "min": 3, "max": 8 } }, { "item": "item/mana_draught" } ] }
+  ]
+}

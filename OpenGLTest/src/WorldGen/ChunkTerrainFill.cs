@@ -16,6 +16,7 @@ using VoxelEngine.WorldGen.Volcanoes;
 using static VoxelEngine.Chunks.Chunk;
 using Stage = VoxelEngine.WorldGen.WorldgenStageTimer.Stage;
 using VoxelEngine.WorldGen.Structures.Dungeons;
+using VoxelEngine.WorldGen.Structures.Citadels;
 
 namespace VoxelEngine.WorldGen;
 
@@ -607,6 +608,14 @@ internal static class ChunkTerrainFill
             chunk.StateArray = state;
         }
         timer?.Mark(Stage.WaystonesSky);
+
+        if (WorldFeatureConfig.CitadelsEnabled && SkyIslandConfig.SkyIslandsEnabled && Admits(stampGates, RuinPlacement.SkyBand(), worldY0))
+        {
+            var state = chunk.StateArray;
+            SkyCitadels.Stamp(blocks, ref state, worldX0, worldY0, worldZ0);
+            chunk.StateArray = state;
+        }
+        timer?.Mark(Stage.Citadels);
     }
 
     // The waystone satellites stand only beside ruins, so they need both switches

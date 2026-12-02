@@ -696,6 +696,11 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   exact by roll distance, and the landing beside it; main thread, never on a client
         StructureStamper.cs    # writes a template part inside one chunk, clipped at its border and to a y window; WriteCell,
                                #   the one id + state cell write every packed-cell stamp shares
+        Citadels/              # the sky citadels (see "Sky citadels"), namespace VoxelEngine.WorldGen.Structures.Citadels
+          SkyCitadels.cs       # per cell: the keep's island, the towers' islands, the bridges; cached; CellAt and the stamp
+          CitadelSite.cs       # one accepted citadel: its keep, towers and bridges and the bounds it writes
+          CitadelBuilding.cs   # a keep or tower: its template, center column and origin row; FloorY
+          CitadelBridge.cs     # a bridge from one door's outside cell to the other's, deck rows at both ends; Steps
         Dungeons/              # the buried dungeons (see "Buried dungeons"), namespace VoxelEngine.WorldGen.Structures.Dungeons
           DungeonPlacement.cs  # per kind: hashed cells, the layout (heart first), the entry room (farthest from the heart),
                                #   the shaft's ground or the adit's tunnels (TryTunnel), cover, burial and barrier checks;

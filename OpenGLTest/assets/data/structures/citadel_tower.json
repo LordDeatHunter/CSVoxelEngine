@@ -1,0 +1,142 @@
+{
+  // A tower of a sky citadel (SkyCitadels): a ruined 9x9 stone shell on a neighboring island, a doorway in the middle
+  // of every wall, crystal-crowned turrets, a citadel chest and a plank table inside.
+  "kind": "citadel",
+  "weight": 1,
+  "groundLayer": 1,
+  "palette": {"b": "stone_bricks", "m": "mossy_cobblestone", "k": "cobblestone", "s": "cobblestone_slab", "c": "crystal_block", "L": "blue_lamp", "w": "cobweb", "F": "oak_fence", "C": {"block": "citadel_chest", "facing": "south"}, "R": {"block": "citadel_vault_chest", "facing": "south"}},
+  "layers": [
+    [
+      "kbkbkbkbk",
+      "bkbkbkbkb",
+      "kbkbkbkbk",
+      "bkbkbkbkb",
+      "kbkbcbkbk",
+      "bkbkbkbkb",
+      "kbkbkbkbk",
+      "bkbkbkbkb",
+      "kbkbkbkbk"
+    ],
+    [
+      "mbbb.bbbb",
+      "b.......b",
+      "b...C...b",
+      "b.......b",
+      ".........",
+      "b.......b",
+      "b...F...m",
+      "b.......b",
+      "bbmm.bbbm"
+    ],
+    [
+      "bbbb.mbmm",
+      "b.......b",
+      "b.......m",
+      "b.......b",
+      ".........",
+      "b.......b",
+      "b...s...m",
+      "b.......m",
+      "bbbm.bbbm"
+    ],
+    [
+      "mbms bbbb",
+      "bL.....Lb",
+      "b.....w.b",
+      " .......b",
+      " .......s",
+      "b....... ",
+      "b.......b",
+      "bL.....Lb",
+      "bbbbmbbbb"
+    ],
+    [
+      "bbbb  bbm",
+      "m       b",
+      "m       b",
+      "         ",
+      "        s",
+      "         ",
+      "b       b",
+      "b       b",
+      "mbb  mbbm"
+    ],
+    [
+      "bmb  sbbb",
+      "b       m",
+      "m        ",
+      "         ",
+      "         ",
+      "         ",
+      "b       b",
+      "b       b",
+      "bbm  sbbb"
+    ],
+    [
+      "bbb    bb",
+      "b       m",
+      "b       b",
+      "         ",
+      "         ",
+      "         ",
+      "        b",
+      "b       b",
+      "bb     bm"
+    ],
+    [
+      "bb     bb",
+      "m       b",
+      "s        ",
+      "         ",
+      "         ",
+      "         ",
+      "         ",
+      "b       b",
+      "mbs    bb"
+    ],
+    [
+      "bb     sb",
+      "s        ",
+      "         ",
+      "         ",
+      "         ",
+      "         ",
+      "         ",
+      "m       m",
+      "ms     bb"
+    ],
+    [
+      "bb      b",
+      "        b",
+      "         ",
+      "         ",
+      "         ",
+      "         ",
+      "         ",
+      "         ",
+      "bb      m"
+    ],
+    [
+      "b       b",
+      "         ",
+      "         ",
+      "         ",
+      "         ",
+      "         ",
+      "         ",
+      "        s",
+      "bs      b"
+    ],
+    [
+      "c       c",
+      "         ",
+      "         ",
+      "         ",
+      "         ",
+      "         ",
+      "         ",
+      "         ",
+      "c       c"
+    ]
+  ]
+}

@@ -15,6 +15,7 @@ using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
 using VoxelEngine.WorldGen.Structures.Dungeons;
+using VoxelEngine.WorldGen.Structures.Citadels;
 
 namespace VoxelEngine;
 
@@ -152,6 +153,7 @@ public static class WorldSeed
         DungeonPlacement.ResetCache();
         OutpostShafts.ResetCache();
         CenoteGenerator.ResetCache();
+        SkyCitadels.ResetCache();
         SkyTrees.ResetCache();
         TowerPlacement.ResetCache();
         TerrainPeaks.ResetCaches();

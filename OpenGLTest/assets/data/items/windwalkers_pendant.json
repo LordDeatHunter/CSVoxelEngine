@@ -1,0 +1,8 @@
+{
+  // Windwalker's Pendant: the sky citadel's relic, found only in its vault (loot/citadel_vault.json). An accessory: a
+  // lighter step and a deeper well of mana. Placeholder sprite (tools/generate-citadel-relic-sprite.py, USER_TODO.md).
+  "name": "Windwalker's Pendant",
+  "texture": "assets/textures/items/windwalkers_pendant.png",
+  "rarity": "epic",
+  "equip": { "slot": "accessory", "modifiers": { "moveSpeed": 0.1, "maxMana": 30 }, "visible": false }
+}

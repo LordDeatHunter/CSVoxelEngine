@@ -1,0 +1,20 @@
+{
+  // Sky citadel: run with VOXEL_SCRIPT=visual-examples/sky-citadel.json VOXEL_TIME=147 from OpenGLTest/ (default seed,
+  // Dynamic). Films the citadel whose keep stands at (156, -658): the keep from the east (the sky's mobs cleared), along the bridge west to a tower, and
+  // the vault chest on the keep's dais. Shots land in visual/sky-citadel/.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [196.5, 492, -636.5], "yaw": -150, "pitch": -22 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "chat", "action": "type", "text": "/killmobs" },
+    { "op": "chat", "action": "send" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "keep", "hideHud": true },
+    { "op": "teleport", "pos": [118.5, 480.6, -658.5], "yaw": 180, "pitch": 4 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "bridge-west", "hideHud": true },
+    { "op": "teleport", "pos": [156.5, 474, -652.5], "yaw": -90, "pitch": -25 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "vault", "hideHud": true }
+  ]
+}

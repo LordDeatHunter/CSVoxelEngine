@@ -1,0 +1,16 @@
+{
+  // Citadel Vault: the chest on a sky citadel's keep dais, the one that always holds the relic (the Windwalker's
+  // Pendant); the iron chest's skin. A chest block entity (ChestManager): generation seals it, and it rolls "citadel_vault" from the hash of its cell and the
+  // world seed when first opened or broken.
+  "name": "Citadel Vault",
+  "model": { "parent": "block/chest", "textures": { "front": "chest_iron_front", "back": "chest_iron_back", "left": "chest_iron_left", "right": "chest_iron_right", "bottom": "chest_iron_bottom", "top": "chest_iron_top" } },
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "facesViewer": true,
+  "hardness": 4,
+  "sfx": "hit_wood",
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.875, 0.9375] },
+  "chest": { "slots": 18, "skin": "chest_iron", "loot": "citadel_vault" }
+}

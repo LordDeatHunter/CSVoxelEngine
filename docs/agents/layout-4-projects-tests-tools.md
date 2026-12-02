@@ -243,8 +243,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   (LootChestSealTests: a generated tower's chests are sealed), the buried dungeons
                                #   (Dungeons/DungeonTests: bad files refused, heart first, floors, cover, the way in never into
                                #   the heart, the unbroken rope, the open walkable tunnel to its mouth, an outpost's linked
-                               #   shaft roped to its floor and never walling its hall, stamp equals point query) (mirrors
-                               #   src/WorldGen/Structures)
+                               #   shaft roped to its floor and never walling its hall, stamp equals point query), the sky
+                               #   citadels (Citadels/SkyCitadelTests: keep and towers in reach, the slope, a walkable deck
+                               #   with head room, the vault, stamp equals point query) (mirrors src/WorldGen/Structures)
     Trees/                     # the tree growth engine, flat over src's Trees/Shape, Logics and Features
     Volcanoes/                 # pure Charred classifier, cone/caldera/deep-shaft/chamber geometry and content/profile controls;
                                #   opt-in frozen S5a fill retains off-axis bed and asserts the S5b pierce;
@@ -332,6 +333,8 @@ tools/                                # asset generators: models, animation clip
                                       #   USER_TODO.md
   generate-forge-relic-sprite.py      # deterministic placeholder sprite of the Forgefather's Signet, the deep forge hall's
                                       #   relic (10 colors); USER_TODO.md
+  generate-citadel-relic-sprite.py    # deterministic placeholder sprite of the Windwalker's Pendant, the sky citadel's relic
+                                      #   (8 colors); USER_TODO.md
   generate-apple-tree-tiles.py        # placeholder apple_leaves (the sky oak's leaves with apples set in) and hanging_apple
                                       #   tiles, cut from the user's items/apple.png; USER_TODO.md
   generate-crawler-item-sprites.py    # deterministic placeholder sprites of the crawlers' drops (spider silk, scorpion

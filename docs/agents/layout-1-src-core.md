@@ -458,7 +458,7 @@ OpenGLTest/
         RoomDoor.cs            # one door of a room template: its wall cell and RoomSide
         RoomSide.cs            # North / South / West / East: the wall of a room footprint a door lies on
         RoomSpec.cs            # a room template's set, doors and stair hole cells, precomputed for its four turns
-        StructureKind.cs       # Surface / Underground / Hell / Sky / TowerFloor / TowerAltar / Room / Outpost / Entrance:
+        StructureKind.cs       # Surface / Underground / Hell / Sky / TowerFloor / TowerAltar / Room / Outpost / Entrance / Citadel:
                                #   which placement uses it
         StructureLoader.cs     # data/structures/*.json -> templates; a two-cell block stands whole, a satellite holds
                                #   exactly one waystone, a ruin none; a room's doors, stairs and set height (CompileRoom)

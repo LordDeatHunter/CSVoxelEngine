@@ -1,0 +1,8 @@
+{
+  // A sky citadel's vault (blocks/citadel_vault_chest.json): always the relic, the Windwalker's Pendant, over two
+  // citadel chests' hauls.
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/windwalkers_pendant", "rarity": { "min": "epic", "max": "legendary" } } ] },
+    { "rolls": 2, "entries": [ { "table": "ruin_citadel" } ] }
+  ]
+}

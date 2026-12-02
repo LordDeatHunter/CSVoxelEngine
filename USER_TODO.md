@@ -141,6 +141,9 @@ body wears.
 - [ ] **Apple tree** — `blocks/apple_leaves.png` (the sky oak's leaf tile with three 11-texel apples set in) and
   `blocks/hanging_apple.png` (the apple at half size on a stem), made by `tools/generate-apple-tree-tiles.py` from the
   user's `items/apple.png` (committed art). Redraw both (the leaves keep the sky oak's teal), then delete the generator.
+- [ ] **Windwalker's Pendant** — `items/windwalkers_pendant.png` (the sky citadel's relic, 32x32, 8 colors: a crystal
+  teardrop in a silver cap on a chain), made by `tools/generate-citadel-relic-sprite.py`. Redraw, then delete the generator.
+  The `citadel_chest` wears the sky ruin chest's skin and the `citadel_vault_chest` the iron chest's.
 - [ ] **Saint's Knucklebone** — `items/saints_knucklebone.png` (the catacombs' relic, 32x32, 10 colors: a gold-bound
   knucklebone on a red cord), made by `tools/generate-catacomb-relic-sprite.py`. Redraw, then delete the generator. The
   `catacomb_chest` wears the miner's chest skin and the `reliquary_chest` the iron chest's until they have their own.

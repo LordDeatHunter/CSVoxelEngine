@@ -143,6 +143,8 @@ internal sealed class WorldgenStageTimer
         RuinsSky,
         /// <summary>WaystonePlacement.StampSky.</summary>
         WaystonesSky,
+        /// <summary>SkyCitadels.Stamp: the keeps, towers and bridges across the islands.</summary>
+        Citadels,
         /// <summary>BarrierGenerator.Stamp.</summary>
         Barrier,
         /// <summary>HellGenerator.Stamp.</summary>
