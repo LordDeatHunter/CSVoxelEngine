@@ -138,6 +138,9 @@ body wears.
 - [ ] **Forgefather's Signet** — `items/forgefathers_signet.png` (the deep forge hall's relic, 32x32, 10 colors: a gold
   signet ring, an ember anvil on its black stone), made by `tools/generate-forge-relic-sprite.py`. Redraw, then delete the
   generator. The `forge_hall_chest` wears the bronze chest's skin and the `forge_vault_chest` the iron chest's.
+- [ ] **Apple tree** — `blocks/apple_leaves.png` (the sky oak's leaf tile with three 11-texel apples set in) and
+  `blocks/hanging_apple.png` (the apple at half size on a stem), made by `tools/generate-apple-tree-tiles.py` from the
+  user's `items/apple.png` (committed art). Redraw both (the leaves keep the sky oak's teal), then delete the generator.
 - [ ] **Saint's Knucklebone** — `items/saints_knucklebone.png` (the catacombs' relic, 32x32, 10 colors: a gold-bound
   knucklebone on a red cord), made by `tools/generate-catacomb-relic-sprite.py`. Redraw, then delete the generator. The
   `catacomb_chest` wears the miner's chest skin and the `reliquary_chest` the iron chest's until they have their own.

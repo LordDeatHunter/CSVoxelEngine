@@ -1,0 +1,19 @@
+{
+  // Floating orchards and lake islands: run with VOXEL_SCRIPT=visual-examples/sky-orchards.json VOXEL_TIME=147 from
+  // OpenGLTest/ (default seed, Dynamic). Films the orchard at (-10, -140) from above and its apple trees from the side (the sky's mobs cleared first),
+  // then the lake island at (-343, 175), now always a lush meadow. Shots land in visual/sky-orchards/.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-10.5, 482, -112.5], "yaw": -90, "pitch": -35 },
+    { "op": "wait", "seconds": 18 },
+    { "op": "screenshot", "name": "orchard", "hideHud": true },
+    { "op": "chat", "action": "type", "text": "/killmobs" },
+    { "op": "chat", "action": "send" },
+    { "op": "teleport", "pos": [-38.5, 462, -150.5], "yaw": 15, "pitch": 4 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "orchard-close", "hideHud": true },
+    { "op": "teleport", "pos": [-343.5, 445, 230.5], "yaw": -90, "pitch": -32 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "screenshot", "name": "lake-island", "hideHud": true }
+  ]
+}

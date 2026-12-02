@@ -1,0 +1,7 @@
+{
+  // Apple leaves: the leaves' own small chances, and an apple shaken out now and then
+  "pools": [
+    { "rolls": 1, "entries": [ { "table": "leaves" } ] },
+    { "rolls": 1, "chance": 0.15, "entries": [ { "item": "item/apple" } ] }
+  ]
+}

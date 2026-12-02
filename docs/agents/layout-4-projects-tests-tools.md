@@ -332,6 +332,8 @@ tools/                                # asset generators: models, animation clip
                                       #   USER_TODO.md
   generate-forge-relic-sprite.py      # deterministic placeholder sprite of the Forgefather's Signet, the deep forge hall's
                                       #   relic (10 colors); USER_TODO.md
+  generate-apple-tree-tiles.py        # placeholder apple_leaves (the sky oak's leaves with apples set in) and hanging_apple
+                                      #   tiles, cut from the user's items/apple.png; USER_TODO.md
   generate-crawler-item-sprites.py    # deterministic placeholder sprites of the crawlers' drops (spider silk, scorpion
                                       #   stinger); --check
   generate-crab-item-sprites.py       # deterministic placeholder sprites of the crab's drops (crab claw raw and cooked, sharp claw);

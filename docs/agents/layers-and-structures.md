@@ -32,7 +32,17 @@ in quotes. The ideas left for later are `P-64` in `plans/TODO.md`.
   clouds", "Sky islands" (with the cloud sea) and "Sky biomes" (meadow and frost highland, their flora and the
   `sky_oak` and `crystal_tree` through `SkyTrees`) under `WorldGen/Sky/`, where a chunk in the sky takes a
   short path that stamps only the sky. Both realms' trees are `GenerationalCache` sites cleared by
-  `WorldSeed.Apply`.
+  `WorldSeed.Apply`. An island's palette is one lookup, `SkyBiomes.PaletteOfColumn` (the stamp, its trees and the far LOD's
+  proxies share it): a **lake island** (only on islands of `LakeMinRadius` or more, its basin `LakeShoreShare` 0.72 of the
+  radius) always wears a lush meadow palette whatever the climate (flowers and bushes among the tall grass every
+  `LakePlantRate` cells, a tree in nearly every cell), and its tree cells try `LakeRootTries` root points while each misses
+  the land, so the thin rim ring is wooded all round. A **floating orchard** (`SkyOrchards`: `OrchardShare` of the meadow's
+  ordinary dome, mesa and terraced islands of `OrchardMinRadius` or more, salt 0x5E85) wears the orchard palette: the
+  `apple_tree` (`trees/apple_tree.json`, the sky oak's wood under `apple_leaves`, red apples set into the leaf tile, with
+  `hanging_apple`s hung under its crown as its one-cell "vines"; both and the leaves drop the `apple`, a small heal) in nearly
+  every tree cell over a carpet of flowers, round a square irrigation pool `OrchardPoolHalf` wide at the center, its level the
+  center column's top and ringed by a curb raised to it (`SkyIslandShapes.TryGetColumn`). `SkyOrchardTests`;
+  `visual-examples/sky-orchards.json` (`VOXEL_TIME=147`) films an orchard and a lake island.
 - **Look**: "Realm layer fog" (`Effects/Sky/LayerClimate.cs`: red fog and no sky in hell, a deeper blue
   aloft, read by `FrameLighting` with no shader change). Hell is lit by a dim ember glow on every surface
   (`LayerClimate.HellGlow`, the world shader's `uRealmGlow`), and over it by lava and its glowing blocks, in

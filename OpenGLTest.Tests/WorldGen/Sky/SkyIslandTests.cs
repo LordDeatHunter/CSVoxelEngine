@@ -533,7 +533,7 @@ public sealed class SkyIslandTests
                     foreach (var candidate in union[..count])
                     {
                         if (!SkyIslandGenerator.TryGetColumn(candidate, chunkX0 + x, z0 + z, out var bottom, out var top)) continue;
-                        var palette = SkyBiomes.Palette(SkyBiomes.OfColumn(candidate, chunkX0 + x, z0 + z));
+                        var palette = SkyBiomes.PaletteOfColumn(candidate, chunkX0 + x, z0 + z);
                         expected = SkyFlora.BlockAt(palette, chunkX0 + x, y0 + y, z0 + z, bottom, top);
                         if (expected != BlockType.Air) break;
                     }

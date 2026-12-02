@@ -1,0 +1,8 @@
+{
+  // An apple off a floating orchard's apple tree (trees/apple_tree.json): picked from a hanging apple, now and then
+  // shaken out of its leaves. Food that restores a little health, one per use. Sprite drawn by the user.
+  "name": "Apple",
+  "texture": "assets/textures/items/apple.png",
+  "use": { "action": "heal", "seconds": 0.9 },
+  "heals": 12
+}

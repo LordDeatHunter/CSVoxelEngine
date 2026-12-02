@@ -93,15 +93,21 @@ internal static class SkyTrees
         var hash = SplitMix64.Hash(cellX, cellZ, WorldGenerationConfig.Seed ^ Salt);
         var x0 = cellX * CellBlocks;
         var z0 = cellZ * CellBlocks;
-        var x = x0 + Margin + (int)(SplitMix64.Unit(hash, 0) * RootSpan);
-        var z = z0 + Margin + (int)(SplitMix64.Unit(hash, 1) * RootSpan);
-
-        if (!TryPickRootIsland(x, z, SplitMix64.Unit(hash, 3), out var island, out var top)) return null;
-        var palette = SkyBiomes.Palette(SkyBiomes.OfColumn(island, x, z));
-        // A lake island's rim is wooded round its water
-        var chance = island.Shape == SkyIslandShape.Lake
-            ? Math.Max(palette.TreeChance, SkyIslandConfig.LakeTreeChance)
-            : palette.TreeChance;
+        // The root point, and while it misses (under water, or in open sky) in a cell a lake island crosses, a few more
+        // hashed points, so a lake island's thin rim ring is wooded nearly cell by cell; any other cell keeps its one point
+        int x = 0, z = 0, top = -1;
+        SkyIsland island = default;
+        var rooted = false;
+        var tries = CrossesLake(x0, z0) ? SkyIslandConfig.LakeRootTries : 1;
+        for (var attempt = 0; attempt < tries && !rooted; attempt++)
+        {
+            x = x0 + Margin + (int)(SplitMix64.Unit(hash, attempt == 0 ? 0 : 10 + 2 * attempt) * RootSpan);
+            z = z0 + Margin + (int)(SplitMix64.Unit(hash, attempt == 0 ? 1 : 11 + 2 * attempt) * RootSpan);
+            rooted = TryPickRootIsland(x, z, SplitMix64.Unit(hash, 3), out island, out top);
+        }
+        if (!rooted) return null;
+        var palette = SkyBiomes.PaletteOfColumn(island, x, z);
+        var chance = palette.TreeChance;
         if (palette.Tree is not { } species || SplitMix64.Unit(hash, 2) >= chance) return null;
         if (SkyFlora.IsSparkle(palette, x, z)) return null;
 
@@ -116,6 +122,16 @@ internal static class SkyTrees
     /// <summary>The island a tree in column (x, z) roots on and its top there: where islands stack, the 0..1
     /// <paramref name="roll"/> picks one of them, so land under an overhang grows trees too. False in open sky and
     /// under a lake's water.</summary>
+    // Whether a lake island reaches into the tree cell whose west-north corner is (x0, z0)
+    private static bool CrossesLake(int x0, int z0)
+    {
+        Span<SkyIsland> islands = stackalloc SkyIsland[SkyIslands.MaxIslandsPerBox];
+        var count = SkyIslands.CollectIslands(x0, z0, x0 + CellBlocks - 1, z0 + CellBlocks - 1, islands);
+        for (var k = 0; k < count; k++)
+            if (islands[k].Shape == SkyIslandShape.Lake) return true;
+        return false;
+    }
+
     private static bool TryPickRootIsland(int x, int z, float roll, out SkyIsland island, out int top)
     {
         Span<SkyIsland> islands = stackalloc SkyIsland[SkyIslands.MaxIslandsPerBox];

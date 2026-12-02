@@ -636,7 +636,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   over a broad cover noise (seed 172) and a detail noise (seed 173)
         SkyBiome.cs            # the sky biomes (L-13): Meadow, FrostHighland; apart from the surface Biome enum
         SkyBiomes.cs           # the sky biome at a column (a 2D noise, seed 174; an island takes its center's) and
-                               #   each biome's palette; the column hash the flora scatters by
+                               #   each biome's palette; PaletteOfColumn (a lake island's lush meadow, an orchard's, else
+                               #   the biome's); the column hash the flora scatters by
+        SkyOrchards.cs         # which meadow islands are floating orchards, and their pool and curb columns
         SkyFlora.cs            # an island column's sparkle top, the plant over it and the vine under it: part of the
                                #   one column rule BlockAt and the stamp share
         SkyLandmasses.cs       # the great sky landmasses: sites, the warped elliptical coast, the per-plate column rule,
@@ -655,7 +657,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   to fill a cell keeps it
         SkyIslandPalette.cs    # what a sky biome builds its islands of: top, soil, core, the sparkle, plants, vine
                                #   rate and tree species
-        SkyTrees.cs            # sky trees: one per 16x16 cell rooted on an island's plain top, a pure function grown
+        SkyTrees.cs            # sky trees: one per 16x16 cell rooted on an island's plain top (a cell a lake island
+                               #   crosses retries its root point while it misses the land), a pure function grown
                                #   in a SkyTreeSpace and cached (the twelfth GenerationalCache), stamped after the islands
         SkyTreeSpace.cs        # the ITreeSpace a sky tree grows in: its own cell's columns, the band's open sky only,
                                #   clear of every stacked island's span

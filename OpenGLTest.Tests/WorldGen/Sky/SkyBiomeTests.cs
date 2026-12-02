@@ -40,7 +40,7 @@ public sealed class SkyBiomeTests : IDisposable
     }
 
     /// <summary>The first <paramref name="count"/> islands of <paramref name="biome"/> a ring scan of island
-    /// cells finds around the origin.</summary>
+    /// cells finds around the origin that wear the biome's own palette (not a lake island's or an orchard's).</summary>
     private static List<SkyIsland> IslandsOf(SkyBiome biome, int count)
     {
         var found = new List<SkyIsland>();
@@ -49,7 +49,8 @@ public sealed class SkyBiomeTests : IDisposable
         for (var gz = -ring; gz <= ring; gz++)
         {
             if (Math.Max(Math.Abs(gx), Math.Abs(gz)) != ring || found.Count >= count) continue;
-            if (SkyIslands.TryGetIsland(gx, gz, out var island) && SkyBiomes.OfIsland(island) == biome)
+            if (SkyIslands.TryGetIsland(gx, gz, out var island) && SkyBiomes.OfIsland(island) == biome
+                && SkyBiomes.PaletteOfColumn(island, island.CenterX, island.CenterZ) == SkyBiomes.Palette(biome))
                 found.Add(island);
         }
 
@@ -200,7 +201,7 @@ public sealed class SkyBiomeTests : IDisposable
             {
                 Assert.True(SkyIslandGenerator.TryGetColumn(tree.X, tree.Z, out var island, out _, out var top));
                 // A landmass's biome changes along it: the root column's biome picks the species
-                var rootPalette = SkyBiomes.Palette(SkyBiomes.OfColumn(island, tree.X, tree.Z));
+                var rootPalette = SkyBiomes.PaletteOfColumn(island, tree.X, tree.Z);
                 Assert.Same(rootPalette.Tree, tree.Species);
                 Assert.Equal(top + 1, tree.BaseY);
                 Assert.Equal(rootPalette.Top, SkyIslandGenerator.BlockAt(tree.X, top, tree.Z));

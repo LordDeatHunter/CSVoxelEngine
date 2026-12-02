@@ -1,0 +1,6 @@
+{
+  // A hanging apple picked off its stem
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/apple" } ] }
+  ]
+}

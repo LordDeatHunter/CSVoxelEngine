@@ -37,6 +37,8 @@ internal static class SkyIslandShapes
 
         var shape = 0;
         while (shape < ShapeShares.Length - 1 && roll >= ShapeShares[shape]) shape++;
+        // Only a big island holds a lake; a smaller one that rolled it is a plain dome
+        if ((SkyIslandShape)shape == SkyIslandShape.Lake && radius < SkyIslandConfig.LakeMinRadius) return SkyIslandShape.Dome;
         return (SkyIslandShape)shape;
     }
 
@@ -78,6 +80,29 @@ internal static class SkyIslandShapes
     /// (<see cref="LakeLevel"/>), where the cells over the top up to that level are its lake.
     /// </summary>
     internal static bool TryGetColumn(in SkyIsland island, int x, int z, out int bottom, out int top, out int water)
+    {
+        if (!TryGetPlainColumn(island, x, z, out bottom, out top, out water)) return false;
+        // An orchard's square irrigation pool, its surface level with the island's center column, ringed by a curb of top
+        // raised to that level so no dip beside it lets the water out
+        if (SkyOrchards.IsNearPool(island, x, z)
+            && TryGetPlainColumn(island, (int)MathF.Floor(island.CenterX), (int)MathF.Floor(island.CenterZ), out _, out var level, out _))
+        {
+            if (SkyOrchards.IsPool(island, x, z))
+            {
+                water = level;
+                top = level - SkyIslandConfig.OrchardPoolDepth;
+            }
+            else
+            {
+                top = Math.Max(top, level);
+                water = top;
+            }
+        }
+        return true;
+    }
+
+    // The column of the island's own shape (its lake's water included), before an orchard's pool
+    private static bool TryGetPlainColumn(in SkyIsland island, int x, int z, out int bottom, out int top, out int water)
     {
         bottom = 0;
         top = -1;

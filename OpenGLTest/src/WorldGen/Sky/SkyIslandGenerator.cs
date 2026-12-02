@@ -148,6 +148,6 @@ public static class SkyIslandGenerator
     private static ushort ColumnBlock(in SkyIsland island, int x, int y, int z, int bottom, int top, int water)
     {
         if (y > top && y <= water) return WaterBlock;
-        return SkyFlora.BlockAt(SkyBiomes.Palette(SkyBiomes.OfColumn(island, x, z)), x, y, z, bottom, top);
+        return SkyFlora.BlockAt(SkyBiomes.PaletteOfColumn(island, x, z), x, y, z, bottom, top);
     }
 }

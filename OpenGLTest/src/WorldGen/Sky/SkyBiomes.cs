@@ -16,6 +16,8 @@ public static class SkyBiomes
     private static FastNoiseLite BiomeNoise;
 
     private static readonly SkyIslandPalette[] Palettes;
+    private static readonly SkyIslandPalette LakePalette;
+    private static readonly SkyIslandPalette OrchardPalette;
 
     static SkyBiomes()
     {
@@ -36,6 +38,19 @@ public static class SkyBiomes
             Plants: [Block("frost_fern")], PlantRate: SkyIslandConfig.FrostPlantRate,
             VineRate: SkyIslandConfig.FrostVineRate,
             Tree: TreeSpeciesRegistry.Require("crystal_tree"), TreeChance: SkyIslandConfig.FrostTreeChance);
+        // A lake island is always a meadow, whatever the sky's climate there, its rim lusher: flowers and bushes among the
+        // tall grass, a tree in nearly every cell
+        var meadow = Palettes[(int)SkyBiome.Meadow];
+        LakePalette = meadow with
+        {
+            Plants = [Block("tall_grass"), Block("flower"), Block("flower"), Block("bush")], PlantRate = SkyIslandConfig.LakePlantRate,
+            TreeChance = SkyIslandConfig.LakeTreeChance,
+        };
+        OrchardPalette = meadow with
+        {
+            Plants = [Block("flower"), Block("flower"), Block("tall_grass")], PlantRate = SkyIslandConfig.OrchardPlantRate,
+            Tree = TreeSpeciesRegistry.Require("apple_tree"), TreeChance = SkyIslandConfig.OrchardTreeChance,
+        };
     }
 
     /// <summary>Builds the noise from the current seed (static constructor and <see cref="WorldSeed.Apply"/>).</summary>
@@ -55,6 +70,16 @@ public static class SkyBiomes
 
     /// <summary>The palette of <paramref name="biome"/>.</summary>
     public static SkyIslandPalette Palette(SkyBiome biome) => Palettes[(int)biome];
+
+    /// <summary>The palette column (x, z) of <paramref name="island"/> is built of: a lake island's lush meadow, an
+    /// orchard's (<see cref="SkyOrchards"/>), else its biome's (<see cref="OfColumn"/>). The one lookup the island stamp,
+    /// its trees and the far LOD share.</summary>
+    public static SkyIslandPalette PaletteOfColumn(in SkyIsland island, float x, float z)
+    {
+        if (island.Shape == SkyIslandShape.Lake) return LakePalette;
+        if (SkyOrchards.IsOrchard(island)) return OrchardPalette;
+        return Palette(OfColumn(island, x, z));
+    }
 
     /// <summary>A hash of column (x, z), <paramref name="salt"/> and the seed: each salt picks its own
     /// scatter, so two features hashing one column never line up.</summary>

@@ -132,7 +132,7 @@ internal sealed class LodTreeProxyEmitter
                 if (!SkyIslandGenerator.TryGetColumn(island, x, z, out var bottom, out var top, out var water)) continue;
 
                 // The column's own layers (SkyIslandPalette.BlockAt): core, soil, the top cell, and a lake's water over it
-                var palette = SkyBiomes.Palette(SkyBiomes.OfColumn(island, x, z));
+                var palette = SkyBiomes.PaletteOfColumn(island, x, z);
                 var soil = Math.Max(bottom, top - palette.SoilDepth);
                 AddIslandLayer(bx, bz, bottom, soil, palette.Core, palette.Core);
                 AddIslandLayer(bx, bz, soil, top, palette.Core, palette.Soil);

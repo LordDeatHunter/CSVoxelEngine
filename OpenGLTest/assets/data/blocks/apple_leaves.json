@@ -1,0 +1,16 @@
+{
+  // The crown of an apple tree (trees/apple_tree.json), red apples among the leaves: the species' leaves, so a crown cut
+  // off its trunk decays. Drops what any leaves do, and now and then an apple (loot/apple_leaves.json). Placeholder tile
+  // (tools/generate-apple-tree-tiles.py, over the sky oak's leaves; USER_TODO.md).
+  "name": "Apple Leaves",
+  "model": { "parent": "block/cube_all", "textures": { "all": "apple_leaves" } },
+  "hardness": 1,
+  "flammable": true,
+  "movementSpeed": 0.5,
+  "cutout": true,
+  "sway": true,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "loot": "apple_leaves"
+}

@@ -165,7 +165,30 @@ public static class SkyIslandConfig
     public const float LakeRisePerRadius = 0.3f;
 
     /// <summary>Share of a lake island's radius (of its wobbled outline) the lake's basin takes; the rim ring takes the rest.</summary>
-    public const float LakeShoreShare = 0.62f;
+    public const float LakeShoreShare = 0.72f;
+
+    /// <summary>The smallest island a lake rolls on; a smaller island that rolls one is a dome, so every lake island is a big
+    /// one.</summary>
+    public const float LakeMinRadius = 26f;
+
+    /// <summary>One top cell in this many of a lake island's rim grows a plant (flowers, tall grass, bushes): lusher than a
+    /// meadow's.</summary>
+    public const int LakePlantRate = 2;
+
+    /// <summary>How many root points a sky tree cell a lake island crosses tries while each misses its land.</summary>
+    public const int LakeRootTries = 6;
+
+    /// <summary>The share of the meadow's ordinary islands of at least <see cref="OrchardMinRadius"/> that are orchards
+    /// (SkyOrchards), the half-width of an orchard's square pool round its center, its depth, and how often its top grows a
+    /// flower.</summary>
+    public const float OrchardShare = 0.3f;
+    public const float OrchardMinRadius = 14f;
+    public const int OrchardPoolHalf = 2;
+    public const int OrchardPoolDepth = 2;
+    public const int OrchardPlantRate = 2;
+
+    /// <summary>The chance an orchard's tree cell roots an apple tree.</summary>
+    public const float OrchardTreeChance = 0.95f;
 
     /// <summary>Share of a lake island's rise its water level stands at: the inner half of the rim always stands over it,
     /// so the lake never spills.</summary>
