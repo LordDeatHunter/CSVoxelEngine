@@ -1,4 +1,5 @@
 { "name": "Bow", "texture": "assets/textures/items/bow.png",
+  "description": "Hold right-click to draw and let go to shoot a flint arrow. A full draw hits hardest.",
   "display": { "rotation": [0, -90, 125], "translation": [0, 0.1, -0.02], "scale": 1.6 },
   "hands": 2,
   "use": { "seconds": 1.0, "pose": "bow" },

@@ -2,6 +2,7 @@
   // The alloy furnace's building block: two fire bricks (recipes/alloy_bricks.json). A 3x3x3 cube of them is what the multiblock converter presses
   // into an alloy furnace. The tile is committed art.
   "name": "Alloy Bricks",
+  "description": "Build a 3x3x3 shell of them and right-click it with a bare hand to form an alloy furnace: a coal-fired smeltery that melts metals together and pours them out through faucets.",
   "model": { "parent": "block/cube_all", "textures": { "all": "alloy_bricks" } },
   "sfx": "hit_rock",
   "requiresTool": true,

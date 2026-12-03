@@ -4,6 +4,7 @@
   // a shaft against the end of one. Made at a workbench from a bronze gear, a shaft and eight oak planks. Drawn spinning
   // by the power pass; the model is a placeholder (USER_TODO.md).
   "name": "Windmill",
+  "description": "A power source while the disc its sails sweep is open air. The higher it stands, the faster it turns.",
   "model": "block/windmill",
   "facing": "horizontal",
   // Upright on a floor or ceiling, or lying out of the wall it is placed against: the axis it turns about

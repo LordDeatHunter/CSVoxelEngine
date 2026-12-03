@@ -61,6 +61,8 @@ public static class UiTheme
     /// <summary>A clickable chat link (the <c>/locate</c> coordinates), drawn underlined.</summary>
     public static readonly Rgba LinkBlue = new(110, 180, 255);
     public static readonly Rgba TextDim = Rgba.Gray(0.55f, 1f);
+    /// <summary>A block's or item's description on its hover tooltip: a pale parchment, quieter than the stats.</summary>
+    public static readonly Rgba DescriptionTint = new(196, 186, 150);
     public static readonly Rgba TextShadow = new(0, 0, 0, 180);
 
     /// <summary>The flat backdrop the loading screen fades out over the first playing frames.</summary>

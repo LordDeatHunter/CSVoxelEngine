@@ -5,6 +5,7 @@
   // metal its ore carries as flecks. Right-click with crushed ore puts the stack in; anything else takes it back. Placed
   // like a shaft. A plain box for now: the model is a placeholder (USER_TODO.md).
   "name": "Ore Washer",
+  "description": "While powered and touching water, washes crushed ore into washed ore, which melts into more metal, plus flecks of the trace metal it carries.",
   "model": "block/ore_washer",
   "facing": "horizontal",
   "axisFromFace": true,

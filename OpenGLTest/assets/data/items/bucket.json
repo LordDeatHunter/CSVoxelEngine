@@ -1,5 +1,6 @@
 {
   "name": "Bucket",
+  "description": "Right-click a fluid source to scoop it up.",
   "texture": "assets/textures/items/bucket.png",
   "use": { "action": "pickup_fluid", "fluid": "block/water", "result": "item/water_bucket" }
 }

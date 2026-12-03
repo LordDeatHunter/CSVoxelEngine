@@ -4,6 +4,7 @@
   // Base, waist and a top with a horn (models/block/anvil.json, tile hand-authored). The body collides with its hitbox
   // boxes.
   "name": "Anvil",
+  "description": "Stack blooms on it, pick a recipe with a smithing hammer's right-click, then hammer them into parts and armor.",
   "model": "block/anvil",
   "hardness": 5,
   "sfx": "hit_rock",

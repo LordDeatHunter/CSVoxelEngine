@@ -9,6 +9,7 @@
   //
   // TODO: placeholder art - crucible.png is a byte copy of bucket.png until the real sprite lands.
   "name": "Crucible",
+  "description": "Holds molten metal. Set it in a lit kiln with ore to melt it, then pour it into a fired mold.",
   "texture": "assets/textures/items/crucible.png",
   "model": "block/crucible",
   "crucible": { "capacityMl": 800 }

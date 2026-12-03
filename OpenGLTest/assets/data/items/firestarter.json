@@ -1,4 +1,5 @@
 { "name": "Firestarter", "texture": "assets/textures/items/firestarter.png",
+  "description": "Hold right-click on a branch pile or a fueled kiln to try to light it.",
   "durability": 10, "useDelay": 1.5,
   // use.seconds is the strike's wind-up (hold right-click); useDelay stays the cooldown after it
   "use": { "action": "ignite_campfire", "block": "block/branch_pile", "chance": 0.15, "seconds": 0.9 } }

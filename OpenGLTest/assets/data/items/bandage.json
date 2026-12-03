@@ -3,6 +3,7 @@
   // refused at full health so the stack is never spent for nothing, and spent one per use
   // otherwise. Crafted from two cotton (recipes/bandage.json). The sprite is committed art.
   "name": "Bandage",
+  "description": "Hold right-click to restore some health.",
   "texture": "assets/textures/items/bandage.png",
   "use": { "action": "heal", "seconds": 1.2 }
 }

@@ -2,6 +2,7 @@
   // A distinct fuelled lantern. State 0 hangs from the ceiling; bit 0 set stands on the floor.
   // Fuel/storage live on the instance/block entity, and active lanterns use dynamic point lights.
   "name": "Lantern",
+  "description": "Burns the fuel stored in it to light its surroundings. Right-click a placed lantern, or right-click in air while holding it, to add fuel. Crouch and right-click to pick a placed one up.",
   "model": "block/lantern",
   "hardness": 1,
   "solid": false,

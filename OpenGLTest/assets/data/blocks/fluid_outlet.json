@@ -3,6 +3,7 @@
   // cell under it while that cell is air or the same fluid flowing (FluidPipeManager). A hand-written placeholder model
   // (USER_TODO.md).
   "name": "Fluid Outlet",
+  "description": "Pours the fluid a fluid pipe delivers into the cell below it.",
   "model": "block/fluid_outlet",
   "fluidOutlet": true,
   "hardness": 4,

@@ -5,6 +5,7 @@
   // no block entity and no state. It reuses the crystal top over a planks body, so it needs
   // no tile of its own (and declares no material, the crystal tile already has one).
   "name": "Spell Table",
+  "description": "Right-click it with a staff in hand to put spells together and bind them to the staff.",
   "model": {
     "parent": "block/cube_bottom_top",
     "textures": { "top": "crystal_block", "bottom": "oak_planks", "side": "oak_planks" }

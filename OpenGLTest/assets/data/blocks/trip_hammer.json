@@ -5,6 +5,7 @@
   // the last hit drops the result. Pipes feed the station's stack. Placed like a shaft. A plain box for now: the model
   // is a placeholder (USER_TODO.md).
   "name": "Trip Hammer",
+  "description": "Set it on top of an anvil, fleshing beam or leather table. While powered, it does the hammering or cutting there for you.",
   "model": "block/trip_hammer",
   "facing": "horizontal",
   "axisFromFace": true,

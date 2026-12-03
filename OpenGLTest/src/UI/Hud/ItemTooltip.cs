@@ -14,7 +14,7 @@ namespace VoxelEngine.UI.Hud;
 
 /// <summary>
 /// The hover tooltip's lines, GL-free: the display name, what the thing is (a block, a tool, a
-/// plain pickup) and whichever of the item's own numbers it actually has — tool power and hit
+/// plain pickup), its description when its JSON has one, and whichever of the item's own numbers it actually has — tool power and hit
 /// pace, block and entity damage, durability left, fuel seconds, a crucible's capacity and metals, a staff's tier and bound spells, the spell parts a scroll teaches (which is
 /// how the hint scroll shows its example combo). Any item's title takes its rarity's color
 /// (<see cref="RarityStyle"/>), and <see cref="Hover"/> packs the lines with that rarity for the box. A slice of
@@ -56,11 +56,11 @@ public static class ItemTooltip
         if (BlockType.ById[id] is { } block)
         {
             lines.Add("Block");
+            AddDescription(lines, colors, block.Description);
             if (block.Lantern)
             {
                 var fuel = LanternState.Of(stack);
                 lines.Add(fuel?.Endless == true ? "Everfuel" : $"Fuel {fuel?.Remaining ?? 0f:0.#} s");
-                lines.Add("Right-click in air to fuel");
             }
             lines.Add($"Hardness {block.Hardness:0.#}");
             if (block.LightEmission > 0) lines.Add($"Light {block.LightEmission}");
@@ -72,6 +72,7 @@ public static class ItemTooltip
         // Above Common the kind line names the rarity ("Rare Tool"); gear overwrites it with rarity and slot
         var kind = item.IsTool ? "Tool" : "Item";
         lines.Add(style.HasChrome ? $"{Rarities.Label(rarity)} {kind}" : kind);
+        AddDescription(lines, colors, item.Description);
         if (item.IsTool) lines.Add($"Power {item.ToolPower:0.##}   Hit {Mining.BlockHitGapMs(item)} ms");
         if (item.BlockDamage > Mining.DefaultBlockDamage) lines.Add($"Block damage {item.BlockDamage:0.##}");
         if (item.EntityDamage > Mining.DefaultEntityDamage) lines.Add($"Damage {item.EntityDamage}");
@@ -90,6 +91,14 @@ public static class ItemTooltip
         if (item is GearItem gear)
             AddGearLines(lines, colors, gear, stack, worn, rarity, style);
         return lines;
+    }
+
+    // The description sits right under the kind line (which gear rewrites in place), in its own quieter tint
+    private static void AddDescription(List<string> lines, Dictionary<int, Rgba> colors, string? description)
+    {
+        if (string.IsNullOrWhiteSpace(description)) return;
+        colors[lines.Count] = DescriptionTint;
+        lines.Add(description.Trim());
     }
 
     /// <summary>

@@ -2,6 +2,7 @@
   // Boiler plating (plans/TODO.md P-19): fire brick bound with forged iron. Eight built into a 2x2x2 cube and right-clicked
   // with a bare hand become a boiler (blocks/boiler.json); mining a cell of it hands one plating back.
   "name": "Boiler Plating",
+  "description": "Build a 2x2x2 cube of it and right-click it with a bare hand to form a boiler. Lit and given water, it drives a steam engine set against it.",
   "model": { "parent": "block/cube_all", "textures": { "all": "stone_bricks" } },
   "hardness": 6,
   "sfx": "hit_rock",

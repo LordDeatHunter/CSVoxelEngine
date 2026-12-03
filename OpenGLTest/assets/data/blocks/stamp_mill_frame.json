@@ -3,6 +3,7 @@
   // with a bare hand become a stamp mill (blocks/stamp_mill.json); mining any cell of the mill hands one frame back and
   // turns the rest back into frames.
   "name": "Stamp Mill Frame",
+  "description": "Build a 2x2x2 cube of them and right-click it with a bare hand to form a stamp mill, a powered ore crusher.",
   "model": { "parent": "block/cube_all", "textures": { "all": "oak_planks" } },
   "hardness": 5,
   "sfx": "hit_wood"

@@ -2,5 +2,6 @@
   // Volcanic Key: unlocks one volcanic chest (its chest.lock), used up by that first opening. Dropped now and then by
   // the volcano dungeon's mobs. Placeholder sprite from tools/generate-volcanic-key-sprite.py (USER_TODO.md).
   "name": "Volcanic Key",
+  "description": "Unlocks one volcanic chest, and is used up doing so.",
   "texture": "assets/textures/items/volcanic_key.png"
 }

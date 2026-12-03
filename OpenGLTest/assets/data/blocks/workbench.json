@@ -6,6 +6,7 @@
   // PlayerConfig.CraftingStationReachBlocks of either half (CraftingStations). Six oak planks over two logs
   // (recipes/workbench.json). Faces the player who set it down.
   "name": "Workbench",
+  "description": "A crafting station: recipes that need a workbench can be made while you stand near it.",
   "model": "block/workbench",
   "facing": "horizontal",
   "facingFromLook": true,

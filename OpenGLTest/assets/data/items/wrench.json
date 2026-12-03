@@ -3,6 +3,7 @@
   // each side's connection (a pipe's) and role (pull, push, both or disabled) are set (SideConfigInteraction). The sprite
   // is EnderIO's Yeta wrench (CC0, CREDITS.md).
   "name": "Wrench",
+  "description": "Right-click a pipe or machine to set which of its sides pull, push or stay closed, and to pick a machine's recipe.",
   "texture": "assets/textures/items/wrench.png",
   "use": { "action": "configure_sides" }
 }

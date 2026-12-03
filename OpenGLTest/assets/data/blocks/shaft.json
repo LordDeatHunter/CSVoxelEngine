@@ -3,6 +3,7 @@
   // crank or a water wheel on one end drives a machine on the other. Four from two oak planks (recipes/shaft.json). Drawn
   // spinning at its network's speed by the power pass.
   "name": "Shaft",
+  "description": "Carries power end to end along its axis, from a power source to a machine.",
   "model": "block/shaft",
   "facing": "horizontal",
   // Upright on a floor or ceiling, or lying out of the wall it is placed against: the axis it turns about

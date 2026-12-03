@@ -3,6 +3,7 @@
   // (TanningVatManager). Fill it with a water bucket, add bark (one unit per hide) and up to four salted hides; it tans
   // the batch while it has water and bark enough, and an empty hand collects the leather.
   "name": "Tanning Vat",
+  "description": "Fill it with water, add bark and salted hides, and it tans them into leather. Collect the leather with an empty hand.",
   "model": "block/tanning_vat",
   "hardness": 3,
   "sfx": "hit_wood",

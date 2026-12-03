@@ -53,6 +53,10 @@ public abstract class Item
     /// </summary>
     public string SourceName { get; internal init; } = "";
 
+    /// <summary>What the item does, from its JSON <c>description</c> (a block item's is its block's), shown on its
+    /// hover tooltip; null for most items.</summary>
+    public string? Description { get; internal init; }
+
     /// <summary>What right-clicking with this item does; <see cref="ItemUseAction.None"/> for a
     /// plain pickup.</summary>
     public ItemUseAction UseAction { get; internal init; }
@@ -355,6 +359,7 @@ public abstract class Item
         Name = spec.Name;
         TexturePath = spec.TexturePath;
         SourceName = spec.SourceName;
+        Description = spec.Description;
         UseAction = spec.Action;
         UseResultId = spec.ResultId;
         UseFluidId = spec.FluidId;

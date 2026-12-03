@@ -261,7 +261,8 @@ internal static class ItemLoader
                 Reach: reach,
                 Sweep: sweep,
                 Bow: bow,
-                MineDelayMs: mineDelay));
+                MineDelayMs: mineDelay,
+                Description: definition.Description));
         }
 
         ItemRegistry.Publish(types, new Dictionary<string, ushort>(ContentRegistry.ItemIds, StringComparer.Ordinal));

@@ -3,6 +3,7 @@
   // set. Leather stacked on it is worked with a knife: its right-click picks a pattern (recipes/cut/), its strokes cut
   // it (WorkStationManager). Crafted from planks and logs.
   "name": "Leather Table",
+  "description": "Lay leather on it, pick a pattern with a knife's right-click, then cut it into leather gear.",
   "model": "block/leather_table",
   "hardness": 3,
   "sfx": "hit_wood",

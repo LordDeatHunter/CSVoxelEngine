@@ -160,6 +160,7 @@ internal static class BlockLoader
         {
             Name = name,
             DisplayName = definition.Name ?? name,
+            Description = definition.Description,
             Id = id,
             Sfx = ResolveSfx(path, definition.Sfx),
             StepSfx = ResolveStepSfx(path, definition.StepSfx),

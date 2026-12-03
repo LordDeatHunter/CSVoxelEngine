@@ -1,4 +1,5 @@
 { "name": "Compass", "texture": "assets/textures/items/compass.png",
+  "description": "While it is in your hotbar, the top of the screen shows a compass bar.",
   // 128x128 sheet of 32x32 needles, row-major clockwise: frame 0 faces north.
   "spritesheet": { "cols": 4, "rows": 4, "mode": "heading" },
   // Held facing up-back toward the holder instead of like a tool: smaller, centered

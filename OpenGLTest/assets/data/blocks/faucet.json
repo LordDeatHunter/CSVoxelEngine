@@ -4,6 +4,7 @@
   // Placed facing the player, so its spout points away from the furnace the player stands at.
   // Placeholder model and tile (tools/generate-progression-sprites.py, USER_TODO.md).
   "name": "Faucet",
+  "description": "Set it against an alloy furnace. Right-click to pour the furnace's picked metal into the mold or basin below.",
   "model": "block/faucet",
   "facing": "horizontal",
   "facingFromLook": true,

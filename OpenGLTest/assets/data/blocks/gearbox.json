@@ -4,6 +4,7 @@
   // end draws twice the load (PowerNetworks.ShiftAcross). Stands still in the chunk. Made at a workbench from two wooden
   // gears, a shaft and four oak planks. A plain box for now: the model is a placeholder (USER_TODO.md).
   "name": "Gearbox",
+  "description": "Carries power like a shaft, but its fast end turns twice as fast, and machines past it draw twice the load.",
   "model": "block/gearbox",
   "facing": "horizontal",
   // Upright on a floor or ceiling, or lying out of the wall it is placed against: the axis it turns about

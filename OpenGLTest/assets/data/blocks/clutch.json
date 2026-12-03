@@ -3,6 +3,7 @@
   // the state byte's PowerProfile.ClutchOpenBit); disengaged it joins nothing, so it cuts its run in two. Made at a
   // workbench from two shafts and a wooden gear. Drawn spinning at its network's speed by the power pass.
   "name": "Clutch",
+  "description": "A shaft that a right-click disengages or engages again, cutting its run of power in two.",
   "model": "block/clutch",
   "facing": "horizontal",
   // Upright on a floor or ceiling, or lying out of the wall it is placed against: the axis it turns about

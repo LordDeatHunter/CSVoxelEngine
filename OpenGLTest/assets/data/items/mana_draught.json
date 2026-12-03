@@ -4,6 +4,7 @@
   // per use otherwise. Crafted from a crystal block and cotton (recipes/mana_draught.json). The sprite is
   // committed placeholder art.
   "name": "Mana Draught",
+  "description": "Hold right-click to drink it and restore mana.",
   "texture": "assets/textures/items/mana_draught.png",
   "use": { "action": "restore_mana", "seconds": 1.0 },
   "restoresMana": 0.4

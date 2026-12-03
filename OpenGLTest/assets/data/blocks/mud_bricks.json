@@ -1,5 +1,6 @@
 {
   "name": "Mud Bricks",
+  "description": "Build a 2x2x2 cube of them and right-click it with a bare hand to form a kiln, which melts ore in a crucible and bakes fire bricks and coke.",
   "model": { "parent": "block/cube_all", "textures": { "all": "mud_bricks" } },
   "sfx": "hit_rock",
   "requiresTool": true,

@@ -5,6 +5,7 @@
   // (waystone_volcano_upper) stands above it. Placeholder tiles recolored from the deep waystone's by
   // tools/generate-volcano-waystone-textures.py (USER_TODO.md).
   "name": "Volcanic Waystone",
+  "description": "Right-click to discover it. From a discovered waystone you can travel to any other one that has been discovered.",
   "model": { "parent": "block/waystone", "textures": { "stone": "waystone_volcano_stone", "runes": "waystone_volcano_runes" } },
   "emissive": { "strength": 1.5, "tiles": ["waystone_volcano_runes"] },
   "upperHalf": "block/waystone_volcano_upper",

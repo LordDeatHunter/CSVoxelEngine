@@ -4,6 +4,7 @@
   // on the beam until a right-click with salt takes it off as a salted hide (WorkStationManager). Crafted from a log
   // and planks.
   "name": "Fleshing Beam",
+  "description": "Lay raw hides on it and scrape them with a knife. Right-click a scraped hide with salt to take it off salted.",
   "model": "block/fleshing_beam",
   "hardness": 3,
   "sfx": "hit_wood",

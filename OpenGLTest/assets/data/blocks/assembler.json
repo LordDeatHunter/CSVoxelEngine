@@ -4,6 +4,7 @@
   // into the chests and pipes on its pushing sides, or out on top (MachineManager). It holds nothing of its own: pipes
   // feed the chests. Placed like a shaft. A plain box for now: the model is a placeholder (USER_TODO.md).
   "name": "Assembler",
+  "description": "While powered, crafts the workbench recipe picked with a wrench out of the chests on its input sides.",
   "model": "block/assembler",
   "facing": "horizontal",
   "axisFromFace": true,

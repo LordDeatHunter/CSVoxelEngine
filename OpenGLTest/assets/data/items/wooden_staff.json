@@ -5,6 +5,7 @@
   //
   // TODO: placeholder art.
   "name": "Wooden Staff",
+  "description": "Bind spells to it at a spell table, then right-click to cast. Left Ctrl + mouse wheel picks the spell.",
   "emissive": 1.0,
   "texture": "assets/textures/items/wooden_staff.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.6 },

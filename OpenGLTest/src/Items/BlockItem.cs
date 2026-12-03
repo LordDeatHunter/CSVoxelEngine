@@ -18,6 +18,7 @@ public sealed class BlockItem : Item
     internal BlockItem(BlockType block) : base(block.Id, block.DisplayName)
     {
         Block = block;
+        Description = block.Description;
     }
 
     public override InventoryCategory StorageCategory => Block.Lantern ? InventoryCategory.Tools : InventoryCategory.Blocks;

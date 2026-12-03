@@ -7,6 +7,7 @@
   // waystone lost for everyone who found it and breaks it into stone bricks (loot/waystone.json). The runes glow in
   // the fungal teal, an existing block-light palette slot. Tiles are committed art.
   "name": "Mossy Waystone",
+  "description": "Right-click to discover it. From a discovered waystone you can travel to any other one that has been discovered.",
   "model": { "parent": "block/waystone", "textures": { "stone": "waystone_surface_stone", "runes": "waystone_surface_runes" } },
   "emissive": { "strength": 1.5, "tiles": ["waystone_surface_runes"] },
   "upperHalf": "block/waystone_surface_upper",

@@ -5,6 +5,7 @@
   // chunk. Made at a workbench from three wooden gears, a shaft and four oak planks. The model is a placeholder
   // (USER_TODO.md).
   "name": "Power Hub",
+  "description": "Takes power in on any side and gives it out of every side at the same speed.",
   "model": "block/power_hub",
   "facing": "horizontal",
   // Every power block has an axis; a hub's only decides how its model sits, since it joins on all six sides

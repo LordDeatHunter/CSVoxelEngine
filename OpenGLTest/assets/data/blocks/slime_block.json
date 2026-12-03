@@ -4,6 +4,7 @@
   // FallTracker). Crafted from nine slimeballs (recipes/slime_block.json). The tile is
   // committed placeholder art.
   "name": "Slime Block",
+  "description": "Bounces whatever lands on it back up, and the landing does no fall damage.",
   "model": { "parent": "block/cube_all", "textures": { "all": "slime_block" } },
   "hardness": 3,
   "bounce": true

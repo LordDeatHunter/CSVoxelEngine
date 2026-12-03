@@ -6,6 +6,7 @@
   // (recipes/rope.json, rope_from_vine.json); abandoned outposts hang them from their bridges.
   // Placeholder art (USER_TODO.md).
   "name": "Rope",
+  "description": "Hangs under a block. Climb it with Space and crouch to slide down. Use a rope on a rope to lengthen it.",
   "model": { "parent": "block/cross", "textures": { "cross": "rope" } },
   "hardness": 1,
   "solid": false,

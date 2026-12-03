@@ -5,6 +5,7 @@
   // Placed like a shaft (facing horizontal, axisFromFace): it lies along the axis of the face it was put against and
   // joins the power network along it (PowerNetworks), so put it against a shaft's end. The chunk draws it standing still.
   "name": "Sawmill",
+  "description": "While powered, saws logs into planks and sawdust, and cuts any wooden part a saw would.",
   "model": "block/sawmill",
   "facing": "horizontal",
   "axisFromFace": true,

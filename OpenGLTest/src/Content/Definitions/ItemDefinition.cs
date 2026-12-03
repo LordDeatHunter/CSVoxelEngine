@@ -11,6 +11,10 @@ public sealed class ItemDefinition
     /// <summary>Display name; defaults to the file name when omitted.</summary>
     public string? Name { get; set; }
 
+    /// <summary>What the item does, shown on its hover tooltip; omitted for an item with nothing to explain (only
+    /// items with a use of their own carry one).</summary>
+    public string? Description { get; set; }
+
     /// <summary>Sprite path relative to the working directory, like every other asset.</summary>
     public string? Texture { get; set; }
 

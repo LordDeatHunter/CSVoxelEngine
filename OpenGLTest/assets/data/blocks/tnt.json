@@ -1,5 +1,6 @@
 {
   "name": "TNT",
+  "description": "Breaking it lights the fuse: it explodes a moment later.",
   "model": {
     "parent": "block/cube_column",
     "textures": { "end": "tnt_top", "side": "tnt_side" }

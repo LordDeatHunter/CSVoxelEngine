@@ -1,5 +1,6 @@
 {
   "name": "Cloud",
+  "description": "Soft underfoot: you sink in a little, and a fall onto it does no harm.",
   "model": { "parent": "block/cube_all", "textures": { "all": "cloud_block" } },
   "hardness": 1,
   "translucent": true,

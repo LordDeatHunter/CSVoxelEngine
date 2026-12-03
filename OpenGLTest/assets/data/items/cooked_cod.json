@@ -1,6 +1,7 @@
 {
   // Cod off the campfire (use.action "heal" with heals; HealItem). The sprite is placeholder art.
   "name": "Cooked Cod",
+  "description": "Hold right-click to eat it and restore some health.",
   "texture": "assets/textures/items/cooked_cod.png",
   "use": { "action": "heal", "seconds": 1.2 },
   "heals": 30

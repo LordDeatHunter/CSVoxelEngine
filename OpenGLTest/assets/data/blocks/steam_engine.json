@@ -3,6 +3,7 @@
   // load of any source, while the boiler is lit and has water at it (SteamSupply). Placed like a shaft. Drawn spinning by
   // the power pass; the model is a placeholder (USER_TODO.md).
   "name": "Steam Engine",
+  "description": "The strongest power source. Set it against a lit boiler that has water.",
   "model": "block/steam_engine",
   "facing": "horizontal",
   "axisFromFace": true,

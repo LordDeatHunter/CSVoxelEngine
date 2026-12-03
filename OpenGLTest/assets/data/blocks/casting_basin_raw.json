@@ -4,6 +4,7 @@
   // it hardens into casting_basin (recipes/cook/casting_basin_raw.json). Not a cast mold itself.
   // Its hitbox boxes are the model's elements, so the outline follows the bowl.
   "name": "Raw Casting Basin",
+  "description": "Bake it on a lit campfire to fire it into a casting basin.",
   "model": "block/casting_basin_raw",
   "hardness": 2,
   "sfx": "hit_default",

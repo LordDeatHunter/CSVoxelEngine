@@ -3,6 +3,7 @@
   // [M] screen and the minimap), spending one map; each use reveals the next tower out. Refused and kept when no such
   // tower lies within /locate's range. Found in surface ruin chests. Conquering a tower takes its mark off the map.
   "name": "Tower Map",
+  "description": "Right-click to mark the nearest battle tower you have not yet found or conquered on your map.",
   "texture": "assets/textures/items/tower_map.png",
   "use": { "action": "mark_tower" }
 }

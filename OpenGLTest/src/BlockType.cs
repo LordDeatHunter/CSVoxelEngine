@@ -199,6 +199,9 @@ public sealed record BlockType
     /// <summary>Display name for inventory rows and preview headings.</summary>
     public required string DisplayName { get; init; }
 
+    /// <summary>What the block does, from its JSON <c>description</c>, shown on its item's tooltip; null for most blocks.</summary>
+    public string? Description { get; init; }
+
     /// <summary>Id assigned at load; what chunk storage holds.</summary>
     public required ushort Id { get; init; }
 

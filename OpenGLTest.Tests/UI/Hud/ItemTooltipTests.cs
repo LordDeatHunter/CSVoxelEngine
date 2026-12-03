@@ -30,6 +30,33 @@ public sealed class ItemTooltipTests
     }
 
     [Fact]
+    public void ADescriptionShowsUnderTheKindLineInItsOwnTint()
+    {
+        // A pure item reads its own JSON's description, a block item its block's
+        var described = new[]
+        {
+            ItemRegistry.All.First(i => i is not BlockItem && i.Description != null),
+            ItemRegistry.All.First(i => i is BlockItem && i.Description != null),
+        };
+        foreach (var item in described)
+        {
+            var lines = ItemTooltip.Lines(item.Id, null, null, out var colors);
+            Assert.Equal(item.Description, lines[2]);
+            Assert.Equal(UiTheme.DescriptionTint, colors[2]);
+        }
+    }
+
+    [Fact]
+    public void AnUndescribedItemShowsNoDescriptionLine()
+    {
+        foreach (var item in ItemRegistry.All.Where(i => i.Description == null))
+        {
+            ItemTooltip.Lines(item.Id, null, null, out var colors);
+            Assert.DoesNotContain(UiTheme.DescriptionTint, colors.Values);
+        }
+    }
+
+    [Fact]
     public void ABlockShowsItsHardnessAndLight()
     {
         var stone = ContentRegistry.RequireBlock("stone").Id;

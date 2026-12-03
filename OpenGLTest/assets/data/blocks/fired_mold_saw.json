@@ -5,6 +5,7 @@
   // mold, wearing the fired_mud tile) and is never hand-edited; the hitbox height below must
   // equal that script's (MoldTests pins that they follow the drawn top).
   "name": "Fired Saw Mold",
+  "description": "Pour molten metal into it from a crucible or a faucet to cast a part in its shape.",
   "model": "block/fired_mold_saw",
   "hardness": 2,
   "sfx": "hit_rock",

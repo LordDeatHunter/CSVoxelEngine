@@ -23,6 +23,10 @@ public sealed class BlockDefinition
     /// <summary>Display name; defaults to the file name when omitted.</summary>
     public string? Name { get; set; }
 
+    /// <summary>What the block does, shown on its item's hover tooltip; omitted for a block with nothing to explain
+    /// (only functional blocks, a waystone or a machine, carry one).</summary>
+    public string? Description { get; set; }
+
     /// <summary>Model file name (<c>"block/cube_all"</c>) or an inline model object.</summary>
     public JsonElement Model { get; set; }
 

@@ -4,6 +4,7 @@
   // sits in, and a delivering arm hands it on, into an outlet that pours it out below or a dry vat that takes it as its
   // water (FluidPipeManager), one source a transfer. The tile is placeholder art (tools/generate-pipe-sprites.py).
   "name": "Fluid Pipe",
+  "description": "Carries fluid from a source it reaches into to a fluid outlet or a tanning vat. Use a wrench to set each end to pull or push.",
   "renderer": "pipe",
   "pipe": { "kind": "fluid" },
   "model": { "parent": "block/pipe_inventory", "textures": { "texture": "fluid_pipe" } },

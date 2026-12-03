@@ -8,6 +8,7 @@
   // drawn squashed down to the feet standing in it and swells back to a full block once they leave (BellowsSquash).
   // A squashed bellows no longer fills its cell, so it must not hide its neighbors' faces.
   "name": "Bellows",
+  "description": "Set it against a bloomery's tuyere and land on it to blow the fire hotter. The higher the fall, the more heat.",
   "model": {
     "parent": "block/cube_bottom_top",
     "textures": { "side": "bellows_side", "top": "bellows_top", "bottom": "bellows_side" }

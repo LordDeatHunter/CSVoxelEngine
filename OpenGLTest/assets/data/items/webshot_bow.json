@@ -1,4 +1,5 @@
 { "name": "Webshot Bow", "texture": "assets/textures/items/webshot_bow.png",
+  "description": "Hold right-click to draw and let go to shoot a flint arrow that strings sticky webs where it strikes.",
   // A bow strung with the broodmother's royal silk: its arrows fly like a bow's and string a few temporary webs where they
   // strike (TempWebs), holding whatever is caught there for a moment. Placeholder sprite, bow.png recolored
   // (tools/generate-brood-item-sprites.py, USER_TODO.md); the string is drawn by code between the same limb tips.

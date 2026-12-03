@@ -84,7 +84,8 @@ public static class ItemFactory
         float? Reach = null,
         SweepProfile? Sweep = null,
         BowProfile? Bow = null,
-        float? MineDelayMs = null);
+        float? MineDelayMs = null,
+        string? Description = null);
 
     /// <summary>
     /// Per-item code classes by file name. The factory consults these before the action mapping,

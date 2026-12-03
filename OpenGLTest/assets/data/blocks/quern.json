@@ -5,6 +5,7 @@
   // handle spin as a dynamic entity, so keep every top quad at y >= 7 and every base
   // quad at y <= 6 or the split misfires.
   "name": "Quern",
+  "description": "Right-click with ore to put it in, then right-click to turn the stone and grind it. A spinning shaft against it turns it for you.",
   "model": {
     "textures": { "base": "cobblestone", "plate": "stone", "rod_side": "oak_log_side", "rod_top": "oak_log_top" },
     "elements": [

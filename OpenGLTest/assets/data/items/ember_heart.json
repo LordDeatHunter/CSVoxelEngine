@@ -4,6 +4,7 @@
   // in one of them per volcano (the *_heart tiers). Placeholder sprite from tools/generate-ember-heart-sprite.py
   // (USER_TODO.md).
   "name": "Ember Heart",
+  "description": "Throw it into the lava at the center of the volcano's arena to wake its guardian.",
   "emissive": 2.0,
   "texture": "assets/textures/items/ember_heart.png"
 }

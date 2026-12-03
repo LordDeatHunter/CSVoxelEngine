@@ -1,4 +1,5 @@
 { "name": "Slingshot", "texture": "assets/textures/items/slingshot.png",
+  "description": "Hold right-click to draw and let go to shoot a stone pebble, flint or obsidian.",
   // A forked branch with a leather band: drawn like a bow (the bow pose; quicker to pull) but held upright with the fork
   // facing the shooter, its band stretching back from the prong tips to the pouch in the string hand. It shoots any stone
   // pebble, flint or obsidian, stone pebbles first, and each adds its own thrown damage to the slingshot's (BowShot), so a

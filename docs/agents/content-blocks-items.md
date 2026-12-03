@@ -60,6 +60,7 @@ trailing commas.
 |---|---|---|
 | `model` | required | a `"block/cube_all"`-style path under `assets/models/`, **or** an inline model object with the same schema |
 | `name` | file name | display name for inventory rows and preview headings (`BlockType.DisplayName`) |
+| `description` | none | what the block does, shown under the kind line of its item's hover tooltip in `UiTheme.DescriptionTint` (`BlockType.Description`, carried to the `BlockItem`; `ItemTooltip`). Only functional blocks carry one (waystones, chests, stations, machines, power and pipe blocks, the multiblock building blocks, molds); a plain building or terrain block has none |
 | `hardness` | 5 | float damage the block absorbs before breaking; each hit deals the held tool's power (`Item.ToolPower`, bare hand 1), so 5 with a power-1 tool is five hits; `0` breaks on first contact (pebble). On a `tree_wood` block it is the hardness of a full-thickness cell, and a thinner cell scales down linearly with the thickness in its state byte to `wood.tipHardness` of it (`Mining.HardnessOf(id, state)`: `hardness * (tipHardness + (1 - tipHardness) * thickness / 15)`). See `Mining` |
 | `requiresTool` | false | when true, a hit only damages the block if the held item belongs to one of the `tools` tags at or above the required power; the wrong kind or a lower tier deals 0 damage and no progress. When false, any tool or bare hand mines it and `tools` is ignored |
 | `tools` | none | tag name to minimum tool power, e.g. `{"pickaxe": 1.0}` admits any item listed in the `pickaxe` tag (`assets/data/tags/pickaxe.json`) whose `tool.power` is at least 1.0; `0` admits any member. Only read while `requiresTool` is true; a tag no item provides warns yellow at startup |
@@ -621,7 +622,7 @@ fills where it stands instead of hovering beside it (`PlacementTests`).
 { "name": "Flint", "texture": "assets/textures/items/flint.png" }
 ```
 
-`name` and `texture` are all a plain pickup needs. An optional `use` object gives the item a
+`name` and `texture` are all a plain pickup needs. An optional `description` (what the item does) shows under the kind line of its hover tooltip (`Item.Description`, `ItemTooltip`); only items with a use of their own carry one (buckets, food, staffs, bows, the wrench, clock and compass, summoning items), never a plain material, tool or piece of gear, whose tooltip already lists its numbers. An optional `use` object gives the item a
 right-click behavior (`RightClickAction.TryUseSelected` -> `WorldItemUse.DispatchUse`):
 
 ```json

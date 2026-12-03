@@ -5,6 +5,7 @@
   // wrench can also switch a side's connection off (the pipe's state byte). The tile is placeholder art
   // (tools/generate-pipe-sprites.py).
   "name": "Item Pipe",
+  "description": "Moves items between chests and machines. Use a wrench to set each end to pull or push.",
   "renderer": "pipe",
   "pipe": { "kind": "item" },
   "model": { "parent": "block/pipe_inventory", "textures": { "texture": "item_pipe" } },
