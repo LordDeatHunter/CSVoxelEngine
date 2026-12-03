@@ -717,6 +717,9 @@ public class World
             // imported edit state still round-trips through a save untouched. A client gets its
             // far LOD from the server (S2), so it starts none either.
             // A source without a far LOD (a void test world) starts none either.
+            if (!clientMode && _chunkManager.WorldSource.DrawsFarLod)
+                _lodManager.StartScanning(_chunkManager, Focus, () => _generationWorker.NearRingComplete,
+                    _saveStore?.WorldDirectory);
             if (!serverMode && !clientMode && _chunkManager.WorldSource.DrawsFarLod)
                 _lodManager.Start(Camera);
             else if (clientMode)

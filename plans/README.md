@@ -15,6 +15,7 @@ The one guide for every file in this folder. Agents: the `plan-docs` skill
 | [SANDWORM.md](SANDWORM.md) | The summoned desert sandworm boss: shipped, with the balance and polish follow-ups |
 | [WAYSTONES.md](WAYSTONES.md) | Natural waystones next to ruins, teleported between for mana: shipped, the decisions and future ideas |
 | [TREES.md](TREES.md) | Residue of the tree rework |
+| [LOD.md](LOD.md) | The far LOD rebuilt from the world's real blocks (data layer, voxel mesher, near rule, old LOD removal) |
 | [INVENTORY.md](INVENTORY.md) | Gear, chests and ruin loot |
 | [QUICK_WINS.md](QUICK_WINS.md) | One-sitting features |
 | [VISUAL.md](VISUAL.md) | Particles, animations and other visual polish |

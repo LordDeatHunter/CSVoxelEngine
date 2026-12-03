@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Sources;
+using VoxelEngine.Chunks.Streaming;
+using VoxelEngine.Lod.Cells;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering.Geometry;
 
@@ -131,8 +133,36 @@ public class LodManager
     /// <inheritdoc cref="LodWorkerPool.Start"/>
     public void Start(Camera camera) => _workers.Start(camera);
 
-    /// <inheritdoc cref="LodWorkerPool.Stop"/>
-    public bool Stop() => _workers.Stop();
+    /// <summary>The far-LOD cells every region build reads (plans/LOD.md); in memory until
+    /// <see cref="StartScanning"/> opens the world's folder.</summary>
+    internal LodCellStore Cells { get; private set; } = new();
+
+    private LodFarScanner? _scanner;
+
+    /// <summary>
+    /// Starts the background scanner that records the world's real blocks out to the outer ring around every focus
+    /// of <paramref name="focus"/> (<see cref="LodFarScanner"/>), persisting under <paramref name="worldFolder"/> when
+    /// there is one, and has every chunk write of <paramref name="chunks"/> re-read. Singleplayer and a server; never
+    /// a client, whose far LOD comes from its server.
+    /// </summary>
+    internal void StartScanning(ChunkManager chunks, StreamingFocus focus, Func<bool> nearRingComplete,
+        string? worldFolder)
+    {
+        if (_scanner != null) return;
+        Cells = worldFolder == null ? new LodCellStore() : new LodCellStore(worldFolder);
+        _scanner = new LodFarScanner(Cells, chunks, focus, nearRingComplete);
+        chunks.CellWrites.LodStale = _scanner.Enqueue;
+        _scanner.Start();
+    }
+
+    /// <summary>Stops the LodGen workers and the scanner (writing what it recorded); false when a thread did not
+    /// stop in time (see <see cref="LodWorkerPool.Stop"/>).</summary>
+    public bool Stop()
+    {
+        var scannerStopped = _scanner?.Stop() ?? true;
+        if (scannerStopped) _scanner = null;
+        return _workers.Stop() & scannerStopped;
+    }
 
     /// <summary>
     /// Unloads every region at once and empties every table this manager keeps, handing each

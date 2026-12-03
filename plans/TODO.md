@@ -505,7 +505,7 @@ single-arc player.
   `F-3`, `F-13`, `F-14`.
 
 ## Reference
-- [ ] **`M-29` Far LOD for 3D terrain.** P2, XL. Rework the far LOD to batch real blocks into groups instead of a heightmap shell, so cavern pockets and hell layers show at distance (the layers shipped without it; the sky islands already show
+- [ ] **`M-29` Far LOD for 3D terrain.** P2, XL. In progress in `plans/LOD.md`. Rework the far LOD to batch real blocks into groups instead of a heightmap shell, so cavern pockets and hell layers show at distance (the layers shipped without it; the sky islands already show
   as tree-layer boxes, `LodTreeProxyEmitter.AddSkyIslands`). **Hook:** `Lod/LodMeshBuilder`.
 
 ### North star

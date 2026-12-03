@@ -412,7 +412,19 @@ public class Chunk : IDisposable
     private void MarkModified()
     {
         if (!ModifiedSinceSave) ModifiedSinceSave = true;
+        if (!_lodStale && WriteHook?.LodStale is { } stale)
+        {
+            _lodStale = true;
+            stale(this);
+        }
     }
+
+    // Set by the first write after the far LOD last read this chunk, so a burst of writes reports it once
+    private bool _lodStale;
+
+    /// <summary>The far LOD is about to read this chunk's cells: the next write reports it stale again
+    /// (<see cref="CellWriteHook.LodStale"/>). Called from the far-LOD scanner thread.</summary>
+    internal void TakeLodStale() => _lodStale = false;
 
     /// <summary>Writes one id, returns the one it replaced and publishes an upgraded storage (see <c>_blocks</c>).</summary>
     private ushort WriteId(int i, ushort id)

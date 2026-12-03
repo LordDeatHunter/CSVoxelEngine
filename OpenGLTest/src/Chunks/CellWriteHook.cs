@@ -12,4 +12,8 @@ public sealed class CellWriteHook
     /// <summary>Called with every raw cell write (world x, y, z, id, state); null when nobody observes. A server
     /// sets it to journal its writes for its clients.</summary>
     public Action<int, int, int, ushort, byte>? Written { get; set; }
+
+    /// <summary>Called once with a chunk whose cells changed since the far LOD last read it (see
+    /// <see cref="Chunk.TakeLodStale"/>); null when no far-LOD scanner runs (a client), so nothing queues up.</summary>
+    public Action<Chunk>? LodStale { get; set; }
 }

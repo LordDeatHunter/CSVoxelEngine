@@ -145,6 +145,15 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       ToolShatter.cs           # GL-free rules of a tool that ran out of durability
       WorkHitJolt.cs           # GL-free twin of the jolt a tool's hit gives the pile on a work station (SmithingPasses.DrawPile)
     Lod/                       # far-terrain LOD: region builds, the manager, sky exposure, surface overrides
+      Cells/                   # the far LOD from real blocks (plans/LOD.md): the data the region builds will read
+        LodCellRules.cs        # the one rule turning a 2x2x2 group of blocks or cells into a cell (solid/fluid/air, the
+                               #   exposed-first representative block, the fluid surface)
+        LodChunkCells.cs       # one chunk's cells at 2, 4 and 8 blocks, compact (uniform or palette + byte per cell)
+        LodColumnRecord.cs     # one chunk column's scanned band of LodChunkCells, immutable (WithChunk publishes anew)
+        LodCellStore.cs        # every scanned column: in memory, persisted per world in lod/ groups, changed-column queue,
+                               #   eviction of saved groups far from every focus
+        LodFarScanner.cs       # the LodScan thread: nearest-first columns around every focus out to the outer ring, read
+                               #   live, else saved, else IWorldSource.Fill; re-reads chunks a write made stale
       LodBuildOutcome.cs       # what one LodGen worker spin did (Built / Idle / Throttled), which picks its back-off
       LodColumnCaps.cs         # the process-global mined-column LOD caps (MIN semantics): LowerColumnBelow, export/import for
                                #   lod-edits.bin, the per-world reset

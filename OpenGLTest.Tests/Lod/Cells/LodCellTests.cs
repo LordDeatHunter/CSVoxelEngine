@@ -1,0 +1,225 @@
+using System;
+using System.IO;
+using System.Numerics;
+using System.Text.Json;
+using VoxelEngine.Chunks.Sources;
+using VoxelEngine.Chunks.Streaming;
+using VoxelEngine.Lod.Cells;
+using Xunit;
+
+namespace VoxelEngine.Tests.Lod.Cells;
+
+/// <summary>
+/// The far LOD's data layer (plans/LOD.md): a group of real blocks becomes one cell by <see cref="LodCellRules"/>
+/// (thin features survive the finest level, a lone block does not, a grass top stays grass, a fluid cell remembers
+/// its real surface), the <see cref="LodCellStore"/> gives back exactly what it was given across a disk round trip and
+/// an eviction, and the <see cref="LodFarScanner"/> records a column's real blocks, a tall structure included, and
+/// re-reads an edited chunk.
+/// </summary>
+public sealed class LodCellTests
+{
+    public LodCellTests() => TestContent.EnsureLoaded();
+
+    private static ushort Id(string name) =>
+        ContentRegistry.TryResolveBlock(name, out var id) ? id : throw new InvalidOperationException(name);
+
+    private static LodChunkCells Cells(Action<ushort[]> fill)
+    {
+        var dense = new ushort[Chunk.BlockCount];
+        fill(dense);
+        return LodChunkCells.FromBlocks(ChunkBlocks.FromDense(dense))!;
+    }
+
+    private static void Set(ushort[] dense, int x, int y, int z, ushort id) => dense[Chunk.Idx(x, y, z)] = id;
+
+    [Fact]
+    public void AOneBlockTrunkSurvivesTheFinestLevelButALoneBlockDoesNot()
+    {
+        var log = Id("oak_log");
+        var cells = Cells(d =>
+        {
+            for (var y = 0; y < Chunk.Size; y++) Set(d, 4, y, 4, log);
+            Set(d, 12, 6, 12, Id("ash"));
+        });
+
+        for (var y = 0; y < 8; y++)
+            Assert.Equal(log, cells.Get(0, 2, y, 2));
+        Assert.Equal(0, cells.Get(0, 6, 3, 6));
+    }
+
+    [Fact]
+    public void ACellTakesTheBlockItShowsOnTopRatherThanTheOneBuriedUnderIt()
+    {
+        ushort dirt = Id("dirt"), grass = Id("grass");
+        var cells = Cells(d =>
+        {
+            for (var x = 0; x < Chunk.Size; x++)
+            for (var z = 0; z < Chunk.Size; z++)
+            {
+                for (var y = 0; y < 7; y++) Set(d, x, y, z, dirt);
+                Set(d, x, 7, z, grass);
+            }
+        });
+
+        // The top cell holds as much dirt as grass, but only the grass is exposed
+        Assert.Equal(grass, cells.Get(0, 3, 3, 3));
+        Assert.Equal(dirt, cells.Get(0, 3, 2, 3));
+        Assert.Equal(grass, cells.Get(1, 1, 1, 1));
+    }
+
+    [Fact]
+    public void AFluidCellRemembersItsRealSurfaceAtEveryLevel()
+    {
+        var water = Id("water");
+        const int surface = 4; // the highest water block
+        var cells = Cells(d =>
+        {
+            for (var x = 0; x < Chunk.Size; x++)
+            for (var z = 0; z < Chunk.Size; z++)
+            for (var y = 0; y <= surface; y++)
+                Set(d, x, y, z, water);
+        });
+
+        for (var level = 0; level < LodChunkCells.Levels; level++)
+        {
+            var size = LodChunkCells.CellBlocks(level);
+            var cy = surface / size;
+            Assert.Equal(water, cells.Get(level, 0, cy, 0));
+            Assert.Equal(surface - cy * size, cells.FluidTop(level, 0, cy, 0));
+        }
+    }
+
+    [Fact]
+    public void AnAllAirChunkStoresNothingAndAUniformOneJustItsBlock()
+    {
+        Assert.Null(LodChunkCells.FromBlocks(ChunkBlocks.Air));
+        var stone = Id("stone");
+        var cells = LodChunkCells.FromBlocks(ChunkBlocks.Uniform(stone))!;
+        Assert.True(cells.IsUniform(out var id));
+        Assert.Equal(stone, id);
+        Assert.Equal(stone, cells.Get(2, 1, 1, 1));
+    }
+
+    private static LodColumnRecord SampleColumn(int cx, int cz) => new(cx, cz, -1,
+    [
+        LodChunkCells.FromBlocks(ChunkBlocks.Uniform(Id("stone"))),
+        null,
+        Cells(d =>
+        {
+            for (var x = 0; x < Chunk.Size; x++)
+            for (var z = 0; z < Chunk.Size; z++)
+            {
+                Set(d, x, 0, z, Id("dirt"));
+                Set(d, x, 1, z, x < 8 ? Id("grass") : Id("water"));
+                Set(d, x, 2, z, x < 8 ? Id("oak_log") : Id("water"));
+            }
+        }),
+    ]);
+
+    private static void AssertSameCells(LodColumnRecord expected, LodColumnRecord actual)
+    {
+        Assert.Equal(expected.CyMin, actual.CyMin);
+        Assert.Equal(expected.CyMax, actual.CyMax);
+        for (var cy = expected.CyMin; cy <= expected.CyMax; cy++)
+        {
+            var a = expected.Get(cy);
+            var b = actual.Get(cy);
+            Assert.Equal(a == null, b == null);
+            if (a == null) continue;
+            for (var level = 0; level < LodChunkCells.Levels; level++)
+            {
+                var side = LodChunkCells.Side(level);
+                for (var x = 0; x < side; x++)
+                for (var y = 0; y < side; y++)
+                for (var z = 0; z < side; z++)
+                {
+                    Assert.Equal(a.Get(level, x, y, z), b!.Get(level, x, y, z));
+                    Assert.Equal(a.FluidTop(level, x, y, z), b.FluidTop(level, x, y, z));
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void TheStoreGivesBackWhatItWasGivenAcrossADiskRoundTripAndAnEviction()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "lod-cells-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var near = SampleColumn(1, -2);
+            var far = SampleColumn(5000, 5000);
+            var store = new LodCellStore(folder);
+            store.Put(near);
+            store.Put(far);
+            store.SaveDirty();
+
+            // An evicted column loads back from disk on the next ask
+            store.EvictBeyond([Vector3.Zero], LodFarScanner.RadiusColumns);
+            Assert.True(store.TryGet(5000, 5000, out var reloaded));
+            AssertSameCells(far, reloaded);
+
+            var reopened = new LodCellStore(folder);
+            Assert.True(reopened.TryGet(1, -2, out var read));
+            AssertSameCells(near, read);
+            Assert.False(reopened.TryGet(2, -2, out _));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    private static TestWorldSource Source(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        return new TestWorldSource(TestWorldLayout.Parse(document.RootElement));
+    }
+
+    [Fact]
+    public void TheScannerRecordsAColumnsRealBlocksUpToTheTopOfATallStructure()
+    {
+        var source = Source("""
+            {
+              "floor": { "top": 0, "thickness": 4 },
+              "shapes": [ { "shape": "box", "block": "stone", "min": [2, 1, 2], "max": [5, 200, 5] } ]
+            }
+            """);
+        var store = new LodCellStore();
+        var scanner = new LodFarScanner(store, new ChunkManager(null!) { WorldSource = source }, new StreamingFocus(),
+            () => true);
+        scanner.ScanColumn(0, 0);
+
+        Assert.True(store.TryGet(0, 0, out var record));
+        Assert.True(record.TryGetFilledRange(out _, out var highest));
+        Assert.True((highest + 1) * Chunk.Size > 200, "the band stopped under the top of the pillar");
+        for (var cy = record.CyMin; cy <= record.CyMax; cy++)
+        {
+            var chunk = new Chunk(null!, new Vector3(0, cy, 0), generateBlockData: false);
+            source.Fill(chunk);
+            var expected = LodChunkCells.FromBlocks(chunk.Storage);
+            AssertSameCells(new LodColumnRecord(0, 0, cy, [expected]), new LodColumnRecord(0, 0, cy, [record.Get(cy)]));
+        }
+    }
+
+    [Fact]
+    public void AnEditToALoadedChunkReachesItsColumnRecord()
+    {
+        var source = Source("""{ "floor": { "top": 0, "thickness": 4 } }""");
+        var manager = new ChunkManager(null!) { WorldSource = source };
+        var store = new LodCellStore();
+        var scanner = new LodFarScanner(store, manager, new StreamingFocus(), () => true);
+        manager.CellWrites.LodStale = scanner.Enqueue;
+        manager.QueueChunk(new Vector3(0, 0, 0));
+        scanner.ScanColumn(0, 0);
+
+        var ash = Id("ash");
+        Assert.True(manager.Chunks.TryGetValue(0, 0, 0, out var chunk));
+        for (var x = 4; x < 8; x++)
+        for (var y = 4; y < 8; y++)
+            chunk.SetBlockRaw(x, y, 6, ash, 0);
+        Assert.True(scanner.RefreshStale());
+
+        Assert.True(store.TryGet(0, 0, out var record));
+        Assert.Equal(ash, record.Get(0)!.Get(0, 2, 2, 3));
+    }
+}

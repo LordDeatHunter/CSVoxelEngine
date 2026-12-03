@@ -16,6 +16,11 @@ public class ChunkGenerationWorker(ChunkManager chunkManager, StreamingFocus foc
 {
     private volatile bool _isRunning;
 
+    /// <summary>Whether the last scan found every chunk of the load sphere around every focus loaded. The far-LOD
+    /// scanner leaves the columns inside the near ring alone until it is, so it never generates what these workers
+    /// are about to (and then reads them live instead).</summary>
+    internal volatile bool NearRingComplete;
+
     // One frontier per focus index, shared by all MaxConcurrentBlockDataGenerations threads this
     // instance starts; see ChunkScanFrontier for the invariant the threads share (PERF_TODO C3).
     // Grown on demand (FrontiersFor) to the focus count and never shrunk: a slot whose focus moved
@@ -136,6 +141,7 @@ public class ChunkGenerationWorker(ChunkManager chunkManager, StreamingFocus foc
             try
             {
                 var pos = FindClosestNeededChunk();
+                NearRingComplete = !pos.HasValue;
 
                 if (pos.HasValue)
                 {

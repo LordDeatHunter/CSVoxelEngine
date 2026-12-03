@@ -130,7 +130,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   timed use), the staff slot binding and the hierarchy; its own helper StubItemUseWorld
   Juice/                       # game-feel rules: blast shake, damage direction and fringe,
                                #   hit-stop, the vignette, pops, FOV and tilt, droplets, tool shatter
-  Lod/                         # far-LOD regions, the manager, build pool and buffers, column caps, surface
+  Lod/                         # (Cells/: the real-block cell rules, the store's disk round trip, the scanner) far-LOD regions, the manager, build pool and buffers, column caps, surface
                                #   overrides and their save state, sky exposure, source/edit-aware tree anchors;
                                #   FixedShoreCoverageTests freezes 39 seed-serialized shore regions;
                                #   compact tree descriptor/material/template/coverage foundation and live integration facts; the build-cost probe

@@ -241,6 +241,7 @@ OpenGLTest/
       LanternConfig.cs         # eight fuel slots, slime duration ratio and raised hanging carry pose
       LightingConfig.cs        # alpha cutoff, atlas anisotropy, light spread, shadow cascades, point and fire
                                #   lights, fog, tonemap exposure, eye adaptation
+      LodConfig.cs             # the far LOD from real blocks: cell solidity thresholds, the scanned band, scanner pacing
       ManaConfig.cs            # the mana pool: start max, growth per known part and its cap, the refill time
       CommandConfig.cs         # chat command tuning: /spawn's look reach and miss distance, /killmobs' widest radius
       CombatConfig.cs          # combat tuning: the stamina pool (max, refill per activity, sprint drain, spend pause, jump cost,
