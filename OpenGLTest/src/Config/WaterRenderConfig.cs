@@ -46,6 +46,13 @@ public static class WaterRenderConfig
     /// plane, both feed the reflection's entity-motion signal and are drawn in the mirror.
     /// </summary>
     public const float ReflectionEntityRadius = 64f;
+    /// <summary>
+    /// A rigged mob shorter than this (blocks) is still drawn in the mirror but never forces it to
+    /// refresh (<c>ReflectionReuse.StirsMirror</c>): butterflies, beetles, bats and rats move
+    /// every frame, and the one frame their reflection may lag is a pixel or two. Before this gate a
+    /// meadow's critters kept the mirror re-rendering every frame and defeated the reuse.
+    /// </summary>
+    public const float ReflectionStirMinBodyHeight = 0.5f;
 
     // Wave normal steepness multiplier for the water shading (geometry moves less than it looks)
     public const float WaterNormalScale = 2.0f;

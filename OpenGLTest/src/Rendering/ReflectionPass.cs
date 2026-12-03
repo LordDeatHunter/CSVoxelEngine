@@ -171,7 +171,8 @@ internal sealed class ReflectionPass
     /// mirrored across the sea surface into the reflection texture, which the water in
     /// <see cref="TerrainPasses.RenderWorldTranslucent"/> then samples projectively. Below-plane
     /// geometry is clipped via <c>uClipY</c> so the seabed never shows up in the mirror.
-    /// Skipped (leaving <c>uReflValid</c> at 0) when there is no water to reflect in, or
+    /// Skipped (leaving <c>uReflValid</c> at 0) when there is no water to reflect in, when no water
+    /// pixel has shown lately (<see cref="WaterSight"/>), or
     /// when the eye is below the sea plane or submerged in any water
     /// (<see cref="ReflectionReuse.MirrorApplies"/>). Runs after <see cref="ShadowPass.RenderShadows"/> so the
     /// shadow map it samples is already filled.
@@ -196,12 +197,16 @@ internal sealed class ReflectionPass
         var nothingToReflect = camera == null || !Terrain.WaterVisible || !Terrain.NearWaterVisible;
         var mirrorInvalid = !reflectionsOff && !nothingToReflect
             && !ReflectionReuse.MirrorApplies(camera!.RenderEye.Y, RenderManager.WaterPlaneY, camera.IsEyeInWater);
-        if (reflectionsOff || nothingToReflect || mirrorInvalid || _reflFbo == 0)
+        // Near water in the frustum that no pixel of has shown lately (behind a hill, under a canopy):
+        // the mirror would re-render the world for a texture nothing samples.
+        var waterHidden = !reflectionsOff && !nothingToReflect && !Terrain.WaterSight.MayBeVisible;
+        if (reflectionsOff || nothingToReflect || mirrorInvalid || waterHidden || _reflFbo == 0)
         {
             // SSR follows the reflection setting (off costs nothing), and takes over entirely
             // where the mirror is wrong for eye reasons; with no near water or no target the
-            // fancy water branch would not reach it anyway.
-            _owner.SetWorldUniform("uWaterSsrMode", mirrorInvalid ? 2f : 0f);
+            // fancy water branch would not reach it anyway. Hidden water takes SSR too: its answer
+            // lands a few frames late, and water coming into view meanwhile still reflects something.
+            _owner.SetWorldUniform("uWaterSsrMode", mirrorInvalid || waterHidden ? 2f : 0f);
             // A frame that fell through here must never be reused from: however old the
             // texture is, it no longer stands in any known relation to the current camera.
             _reflMirrorValid = false;
@@ -390,6 +395,8 @@ internal sealed class ReflectionPass
     /// in the fixed order drops, thrown, primed, falling, slimes, goblins, toppling, rigged mobs. An entity counts only
     /// within <see cref="WaterRenderConfig.ReflectionEntityRadius"/> (horizontally) of the eye
     /// and no lower than a block under the water plane; the player is covered by the camera pose.
+    /// A rigged mob too small to stir the mirror (<see cref="ReflectionReuse.StirsMirror"/>) is drawn
+    /// but left out of the motion signal.
     /// </summary>
     private void GatherMirrorEntities(Vector3 eye, in ReflectionEntities entities)
     {
@@ -424,16 +431,17 @@ internal sealed class ReflectionPass
         if (entities.Rigged is not { } rigged) return;
         foreach (var kind in rigged)
             foreach (var mob in kind)
-                if (KeepForMirror(eye, mob.Position)) _mirrorRigged.Add(mob);
+                if (KeepForMirror(eye, mob.Position, ReflectionReuse.StirsMirror(mob.BodyHeight)))
+                    _mirrorRigged.Add(mob);
     }
 
-    private bool KeepForMirror(Vector3 eye, Vector3 position)
+    private bool KeepForMirror(Vector3 eye, Vector3 position, bool stirs = true)
     {
         var dx = position.X - eye.X;
         var dz = position.Z - eye.Z;
         var r = WaterRenderConfig.ReflectionEntityRadius;
         if (dx * dx + dz * dz > r * r || position.Y < RenderManager.WaterPlaneY - 1f) return false;
-        _reflEntityScratch.Add(position);
+        if (stirs) _reflEntityScratch.Add(position);
         return true;
     }
 

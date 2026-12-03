@@ -545,7 +545,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   (top + TopMarginBlocks at or above WaterPlaneY); the rest draw no pixel;
                                #   MirrorView is the one mirror pose and MirrorMayRender the conservative
                                #   could-render gate the shadow pass reads before the mirror decides
-      ReflectionReuse.cs       # the GL-free decision behind the reflection pass's temporal reuse
+      ReflectionReuse.cs       # the GL-free decision behind the reflection pass's temporal reuse (and which mobs
+                               #   stir it: StirsMirror)
       RenderManager.cs         # the composition root of the frame's GL state: owns every GL resource and fixes
                                #   their creation and disposal order (LoadResources, Dispose); the world programs,
                                #   their one-time and per-frame uniforms (InitWorldProgram, ApplyFrameUniforms,
@@ -596,10 +597,12 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       TerrainPasses.cs         # the chunk and far-LOD draws: RenderLod (coarsest level first, buried regions
                                #   skipped), RenderWorld (opaque, front to back), CullWater (the translucent and
                                #   water draw lists) and RenderWorldTranslucent (back to front); the four chunk
-                               #   passes are one MultiDrawElementsIndirect each, and the mirror shares its scratch lists
+                               #   passes are one MultiDrawElementsIndirect each, and the mirror shares its scratch lists;
+                               #   owns the any-samples-passed query ring around the water draw that feeds WaterSight
       TextureUnitCache.cs      # the GL-free bookkeeping behind the render-state rebind cache (PERF_TODO R5)
       TextureUnits.cs          # the one texture-unit binder every pass binds through (ActiveUnit, BindUnit,
                                #   BindLazy, InvalidateTextureUnits) over the one TextureUnitCache
+      WaterSight.cs            # GL-free: whether a water pixel showed lately (the mirror's pixel gate rules)
       WorldRenderer.cs         # World component: the world's frame (Render, every pass in order) and its UI (RenderUI)
       Actors/                  # the entity and station draws: mobs, loose objects, the player, the stations
         DoorPasses.cs          # the swinging doors' draws: both halves as one panel turned by DoorSwingShape.PanelMatrix,

@@ -83,6 +83,13 @@ internal static class ReflectionReuse
     }
 
     /// <summary>
+    /// Whether a rigged mob <paramref name="bodyHeight"/> blocks tall feeds the motion signal
+    /// (<see cref="EntitiesMoved"/>); a smaller one is drawn in the mirror without forcing refreshes
+    /// (<see cref="WaterRenderConfig.ReflectionStirMinBodyHeight"/>).
+    /// </summary>
+    internal static bool StirsMirror(float bodyHeight) => bodyHeight >= WaterRenderConfig.ReflectionStirMinBodyHeight;
+
+    /// <summary>
     /// True when the mirrored entities are not where the cached mirror drew them: the counts
     /// differ, or any index-matched pair is farther apart than <paramref name="maxMoveBlocks"/>.
     /// Both lists must be built in the same stable order (entity kind, then list order), or an

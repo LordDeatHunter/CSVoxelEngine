@@ -236,4 +236,14 @@ public sealed class ReflectionReuseTests
         Assert.True(ReflectionReuse.ShouldRefresh(Pose(eye, Vector3.Zero), cached,
             hasCachedMirror: true, targetRecreated: false, reusedLastFrame: false));
     }
+
+    [Fact]
+    public void OnlyAMobAtLeastTheStirHeightFeedsTheMotionSignal()
+    {
+        var line = WaterRenderConfig.ReflectionStirMinBodyHeight;
+
+        Assert.True(ReflectionReuse.StirsMirror(line));
+        Assert.True(ReflectionReuse.StirsMirror(line * 3f));
+        Assert.False(ReflectionReuse.StirsMirror(line * 0.5f));
+    }
 }

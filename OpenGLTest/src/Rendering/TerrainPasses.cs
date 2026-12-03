@@ -13,12 +13,14 @@ namespace VoxelEngine.Rendering;
 /// The terrain passes: the far LOD regions, the opaque chunks and, after the entities, the
 /// translucent chunks and LOD water sheets, each culled and sorted on the CPU and issued as one
 /// indirect draw of the CHUNK_DRAW world program. <see cref="CullWater"/> also decides once a
-/// frame whether any water is on screen, which gates the water mirror and the scene copies.
+/// frame whether any water is on screen, which gates the water mirror and the scene copies, and
+/// <see cref="WaterSight"/> keeps whether any water pixel survived the depth test lately, which
+/// gates the mirror further.
 /// The programs, the geometry pools and the <see cref="ChunkDrawBatch"/> stay owned by
 /// <see cref="RenderManager"/>, and the water mirror shares this class's scratch lists.
 /// Render thread only.
 /// </summary>
-internal sealed class TerrainPasses
+internal sealed class TerrainPasses : IDisposable
 {
     private readonly GL _gl;
     private readonly RenderManager _owner;
@@ -32,12 +34,32 @@ internal sealed class TerrainPasses
     internal bool WaterVisible => _waterVisible;
     internal bool NearWaterVisible => _nearWaterVisible;
 
+    /// <summary>Whether a water pixel showed lately, answered by the query around <see cref="RenderWorldTranslucent"/>.</summary>
+    internal WaterSight WaterSight { get; } = new();
+
+    // The WaterSight query ring: one any-samples-passed query per slot, read back oldest first only
+    // once the driver has it, so the CPU never waits on one. Sized like GpuPassTimer's ring, to
+    // outlast how far the chunk draw ring lets the CPU run ahead of the GPU.
+    private const int SightRing = ChunkDrawBatch.Slots + 2;
+    private readonly uint[] _sightQueries = new uint[SightRing];
+    private readonly int[] _sightEpochs = new int[SightRing];
+    private readonly bool[] _sightPending = new bool[SightRing];
+    private int _sightSlot;
+
     private RenderTargets Targets => _owner.Targets;
 
     internal TerrainPasses(GL gl, RenderManager owner)
     {
         _gl = gl;
         _owner = owner;
+        for (var i = 0; i < SightRing; i++)
+            _sightQueries[i] = gl.GenQuery();
+    }
+
+    public void Dispose()
+    {
+        foreach (var query in _sightQueries)
+            _gl.DeleteQuery(query);
     }
 
     // Wall-clock timestamp of the previous RenderWorld, so the chunk fade-in can advance by
@@ -190,7 +212,12 @@ internal sealed class TerrainPasses
         _translucentRegions.Clear();
         _waterVisible = false;
         _nearWaterVisible = false;
-        if (camera == null) return;
+        DrainSightQueries();
+        if (camera == null)
+        {
+            WaterSight.NoNearWater();
+            return;
+        }
 
         var frustum = camera.GetViewFrustum();
         var camChunkPos = (camera.RenderEye / Chunk.Size).Floor();
@@ -248,6 +275,24 @@ internal sealed class TerrainPasses
         // this ordering is also the glMultiDrawElementsIndirect submission order.
         _translucentRegions.Sort((a, b) =>
             LodRegion.CompareWaterDraw(a.region.Level, a.distSq, b.region.Level, b.distSq));
+
+        if (!_nearWaterVisible) WaterSight.NoNearWater();
+    }
+
+    // Lands every finished WaterSight query, oldest first. Queries finish in the order they were
+    // issued, so the first one still pending means every later one is too.
+    private void DrainSightQueries()
+    {
+        for (var k = 0; k < SightRing; k++)
+        {
+            var slot = (_sightSlot + k) % SightRing;
+            if (!_sightPending[slot]) continue;
+            _gl.GetQueryObject(_sightQueries[slot], QueryObjectParameterName.ResultAvailable, out int available);
+            if (available == 0) return;
+            _gl.GetQueryObject(_sightQueries[slot], QueryObjectParameterName.Result, out int anyPassed);
+            _sightPending[slot] = false;
+            WaterSight.Landed(_sightEpochs[slot], anyPassed != 0);
+        }
     }
 
     /// <summary>
@@ -279,6 +324,16 @@ internal sealed class TerrainPasses
         var viewProj = camera.GetViewProjection();
         _owner.ChunkShader.SetUniform(_owner.LocChunkViewProj, viewProj);
 
+        // Brackets the chunk translucent and the LOD water draws: did any of their pixels pass the
+        // depth test (see WaterSight)? Only near water feeds the mirror, so only then is it asked.
+        var askSight = _nearWaterVisible;
+        if (askSight)
+        {
+            _gl.BeginQuery(QueryTarget.AnySamplesPassedConservative, _sightQueries[_sightSlot]);
+            _sightEpochs[_sightSlot] = WaterSight.Epoch;
+            _sightPending[_sightSlot] = true;
+        }
+
         _owner.ChunkDraws.BeginPass(_translucentChunks.Count);
 
         foreach (var (chunk, _) in _translucentChunks)
@@ -298,6 +353,12 @@ internal sealed class TerrainPasses
                 MathF.Min(1f, (float)(region.Lifetime / LodRegion.MAX_LIFETIME)));
 
         _owner.ChunkDraws.Draw(_owner.LodGeometry.Vao, _owner.ChunkShader, _owner.LocChunkDrawBase);
+
+        if (askSight)
+        {
+            _gl.EndQuery(QueryTarget.AnySamplesPassedConservative);
+            _sightSlot = (_sightSlot + 1) % SightRing;
+        }
 
         // Later chunk passes reuse this program and need the cutout behavior back.
         _owner.ChunkShader.SetUniform(_owner.LocChunkAlphaCutoff, LightingConfig.AlphaCutoff);
@@ -388,3 +449,5 @@ internal sealed class TerrainPasses
         _translucentRegions.Clear();
     }
 }
+        // A query still in flight saw the old world: the next one has to answer for the new world.
+        WaterSight.NoNearWater();

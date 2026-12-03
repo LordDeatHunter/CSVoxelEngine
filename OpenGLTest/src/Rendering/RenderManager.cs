@@ -1225,6 +1225,7 @@ public class RenderManager : IDisposable
         sunShader.Dispose();
         moonShader.Dispose();
         Occlusion.Dispose();
+        Terrain.Dispose();
         gl.DeleteTexture(_moonTexture);
         gl.DeleteTexture(_whiteMask);
         _clouds?.Dispose();
