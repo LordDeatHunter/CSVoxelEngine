@@ -108,6 +108,33 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
     and shadow quality, LOD distance) for 4 GB / Max-Q class cards. **Verify**: perf-lab worldgen-settled GPU column,
     interleaved pairs. **Invariant**: no visual change at the default quality on a desktop GPU.
 
+- [ ] **`F26` The water mirror renders for water nobody can see** - P1, S-M. **Measured** (2026-12-03, Quadro T1000 Max-Q,
+  Release, reflection quality at full resolution (`ReflectionIndex` 2), timestamp queries inside the `reflect` range and a
+  samples-passed query on the chunk water draw, since removed; the patch was kept out of the tree):
+  - **Where the mirror's time goes**: the opaque chunk draw is ~90% of it (jungle: chunks 19-31 ms, LOD 1.5-2.2, clouds 0.3,
+    sky + entities + clear 0.3). It is geometry-bound: 680 chunks / 4.76 M triangles, and a quarter-res mirror still
+    spends 14.7 ms on them (half res ~20, full 30). The main pass draws as many triangles in 13 ms because it has the cave
+    cull, the Hi-Z cull and back-face culling; the mirror has none (cave cull alone: 680 -> 450 chunks but only 4.76 M ->
+    4.39 M triangles, within noise; back-face alone: within noise).
+  - **The waste**: the gate (`TerrainPasses.WaterVisible && NearWaterVisible`) is a frustum test, so water hidden behind
+    trees or a ruin still renders the whole mirror. The perf-lab jungle pose drew **0 water fragments in 100% of frames**
+    while the mirror cost 21-34 ms a frame. The `CopyScene` refraction copy rides the same gate.
+  - **No reuse where there is wildlife**: any mirror entity within `ReflectionEntityRadius` (64 blocks) moving more than
+    0.02 blocks forces a refresh, so a butterfly keeps the every-other-frame reuse off (jungle: renders == frames; the
+    shore, with nothing moving, reuses every other frame).
+  - **Where water is on screen** (shore pose, 55% water): the mirror is ~11 ms a render, every other frame (~5 ms a frame:
+    chunks 6.8, LOD 3.3); the water surface shader with all its stacked effects is `waterPass` ~2.5 ms, and turning
+    refraction, waves, caustics or the mirror off one at a time moves it within run-to-run noise. Not the problem.
+  - **Prototype**: skipping the mirror when the previous frame's chunk water passed 0 samples took the jungle from
+    60.4/64.0 ms to 51.1/44.4 ms (interleaved pairs), `reflect` 21-22 -> 0.
+  - **Fix order**: (1) gate the mirror and the scene copy on the water's samples-passed count (a frame or a ring lap
+    late; the SSR fallback covers the frames until the query lands); (2) only count entities the mirror could show (near
+    the water, not within 64 blocks of the eye anywhere) and ignore the critters, so reuse survives wildlife; (3) cull the
+    mirror's chunks to what can reflect: the water's screen rect turned into a tighter mirrored frustum, then the Hi-Z cull;
+    (4) consider a cheaper mirror shader (no shadow taps, no caustics) and half res as the default on weak GPUs. **Verify**:
+    perf-lab worldgen and a shore pose, interleaved, plus `visual-examples/water.json` for pixels. **Invariant**: identical
+    mirror wherever water is visible; the first frame water appears may use the SSR fallback.
+
 - [ ] **`F25` Worldgen feature isolation in the perf lab** - P2, M. The `WorldGenerationConfig` / `WorldFeatureConfig`
   `*Enabled` flags are `const`, so switching one off means a rebuild. Read them as `static readonly` from a
   `VOXEL_WORLDGEN_OFF=caves,trees,...` (or an allow-list) list parsed once at startup, so a perf-lab run can
