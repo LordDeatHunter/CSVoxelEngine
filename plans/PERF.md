@@ -108,7 +108,7 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
     and shadow quality, LOD distance) for 4 GB / Max-Q class cards. **Verify**: perf-lab worldgen-settled GPU column,
     interleaved pairs. **Invariant**: no visual change at the default quality on a desktop GPU.
 
-- [ ] **`F26` The water mirror renders for water nobody can see** - P1, S-M. **Measured** (2026-12-03, Quadro T1000 Max-Q,
+- [ ] **`F26` The water mirror renders for water nobody can see** - P1, M (fixes 1-2 landed). **Measured** (2026-12-03, Quadro T1000 Max-Q,
   Release, reflection quality at full resolution (`ReflectionIndex` 2), timestamp queries inside the `reflect` range and a
   samples-passed query on the chunk water draw, since removed; the patch was kept out of the tree):
   - **Where the mirror's time goes**: the opaque chunk draw is ~90% of it (jungle: chunks 19-31 ms, LOD 1.5-2.2, clouds 0.3,
@@ -125,15 +125,35 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   - **Where water is on screen** (shore pose, 55% water): the mirror is ~11 ms a render, every other frame (~5 ms a frame:
     chunks 6.8, LOD 3.3); the water surface shader with all its stacked effects is `waterPass` ~2.5 ms, and turning
     refraction, waves, caustics or the mirror off one at a time moves it within run-to-run noise. Not the problem.
-  - **Prototype**: skipping the mirror when the previous frame's chunk water passed 0 samples took the jungle from
-    60.4/64.0 ms to 51.1/44.4 ms (interleaved pairs), `reflect` 21-22 -> 0.
-  - **Fix order**: (1) gate the mirror and the scene copy on the water's samples-passed count (a frame or a ring lap
-    late; the SSR fallback covers the frames until the query lands); (2) only count entities the mirror could show (near
-    the water, not within 64 blocks of the eye anywhere) and ignore the critters, so reuse survives wildlife; (3) cull the
-    mirror's chunks to what can reflect: the water's screen rect turned into a tighter mirrored frustum, then the Hi-Z cull;
-    (4) consider a cheaper mirror shader (no shadow taps, no caustics) and half res as the default on weak GPUs. **Verify**:
-    perf-lab worldgen and a shore pose, interleaved, plus `visual-examples/water.json` for pixels. **Invariant**: identical
-    mirror wherever water is visible; the first frame water appears may use the SSR fallback.
+  - **Landed 2026-12-03** (fixes 1-2, `WaterSight` and `ReflectionReuse.StirsMirror`, see "Water rendering" in
+    `docs/agents/rendering.md`): the mirror is skipped while the any-samples-passed query around the water draw says no
+    water pixel showed, and mobs under `ReflectionStirMinBodyHeight` no longer force refreshes. Interleaved pairs (T1000,
+    full-res mirror, before/after): jungle pose 67.6/62.2 -> 54.6/54.4 ms, `reflect` 22-24 -> 0 GPU ms; shore pose
+    63.9/52.2 -> 53.6/50.9 ms (the mirror still renders there and the water still reflects; within noise). The
+    `CopyScene` refraction copy stays on the frustum gate (a stale copy would refract the wrong frame).
+  - **Left**: (3) cull the mirror's chunks to what can reflect: the water's screen rect turned into a tighter mirrored
+    frustum, then the Hi-Z cull; (4) a cheaper mirror shader (no shadow taps, no caustics) and half res as the default on
+    weak GPUs; (5) the shadow pass still unions the mirrored caster pyramid (`ReflectionCull.MirrorMayRender`) on frames
+    `WaterSight` skips the mirror. **Verify**: perf-lab worldgen and the shore pose, interleaved, plus
+    `visual-examples/water.json` for pixels. **Invariant**: identical mirror wherever water is visible; the first frames
+    water appears may use the SSR fallback.
+
+- [ ] **`F27` The far LOD costs 20x the flat floor's** - P1, M. `lodPass` is 24-27 GPU ms on the T1000 in the generated
+  world (worldgen-settled and the F26 shore pose) against 1.2 on the perf-lab flat floor, and with the mirror gated
+  (F26) it is the largest pass left: after F26 fixes 1-2 the jungle pose reads `lodPass` 21-22 of a 54 ms frame and
+  the shore 24-26 of 51-54 (it read 16-17 in the jungle before, so part of it is the GPU-bound attribution shifting). Levels (`LodRegion.Levels`): L0 2-block cells to 512 blocks, L1 4-block to 1024,
+  L2 8-block to 2048; chunks load to 256, so L0's inner half sits under drawn chunks unless a whole region is buried.
+  - **Instruments in the tree**: the `lodPass` row is the far terrain alone and `lodTrees` its instanced tree proxies
+    (split 2026-12-03), so the first capture already says which half it is.
+  - **Suspects, cheapest test first**: (1) tree proxies (read `lodTrees`); (2) overdraw: the LOD draws before the chunks
+    and coarsest level first, so every near pixel is shaded as LOD and then again as a chunk (test: a `// TEMP-DIAG`
+    samples-passed query per level, and a pair with the LOD drawn after `worldPass`, which the depth test then rejects
+    under the chunks); (3) the shader: the LOD rides the full chunk program (shadow taps, AO, fog, the material
+    terms) where a far pixel needs little of it; (4) triangle count per level (skirts on steep relief, the
+    `ProxyCanopy` extrusion) against region count; (5) the partly covered L0 regions under the chunk ring.
+  - **Protocol**: interleaved pairs at the perf-lab worldgen-settled pose and the shore pose (`refl-shore`: 4325.5, 6.5,
+    -75.5, yaw 85, pitch -8) on the T1000, before/after worktrees as in the perf-capture skill. **Invariant**: the far
+    terrain looks the same; LOD nesting and burial unchanged; GL on the main thread.
 
 - [ ] **`F25` Worldgen feature isolation in the perf lab** - P2, M. The `WorldGenerationConfig` / `WorldFeatureConfig`
   `*Enabled` flags are `const`, so switching one off means a rebuild. Read them as `static readonly` from a

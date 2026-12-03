@@ -367,7 +367,8 @@ internal sealed class TerrainPasses : IDisposable
     private readonly List<(LodRegion region, float distSq)> _visibleRegions = new(256);
 
     /// <summary>
-    /// Draws far-terrain LOD regions. Called before RenderWorld so full-detail chunks
+    /// Draws far-terrain LOD regions' terrain; <see cref="RenderLodTrees"/> then draws their tree
+    /// proxies from the list culled here. Called before RenderWorld so full-detail chunks
     /// draw over the LOD wherever both exist (the LOD sits strictly below the real surface).
     /// <paramref name="regions"/> is <see cref="LodManager.RegionList"/>, every loaded region;
     /// the buried and mesh-less ones are skipped below.
@@ -424,8 +425,16 @@ internal sealed class TerrainPasses : IDisposable
         // chunkShader's uAlphaCutoff is already 0.5 (set once at construction and restored by
         // RenderManager.BeginFrame), which is exactly what worldShader carried here.
         _owner.ChunkDraws.Draw(_owner.LodGeometry.Vao, _owner.ChunkShader, _owner.LocChunkDrawBase);
+    }
+
+    /// <summary>
+    /// Draws the instanced tree proxies of the regions the <see cref="RenderLod"/> call just before it
+    /// culled, a separate call so the profiler times them as their own row (<c>lodTrees</c>).
+    /// </summary>
+    internal void RenderLodTrees(Camera camera)
+    {
         _owner.TreeShader.Use();
-        _owner.TreeShader.SetUniform(_owner.LocTreeViewProj, viewProj);
+        _owner.TreeShader.SetUniform(_owner.LocTreeViewProj, camera.GetViewProjection());
         _owner.LodTrees.Bind();
         _owner.ChunkDraws.BeginPass(_visibleRegions.Count);
         foreach (var (region, _) in _visibleRegions)
@@ -447,7 +456,7 @@ internal sealed class TerrainPasses : IDisposable
         _translucentChunks.Clear();
         _visibleRegions.Clear();
         _translucentRegions.Clear();
-    }
-}
         // A query still in flight saw the old world: the next one has to answer for the new world.
         WaterSight.NoNearWater();
+    }
+}
