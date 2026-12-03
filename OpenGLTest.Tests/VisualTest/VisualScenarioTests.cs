@@ -110,6 +110,51 @@ public sealed class VisualScenarioTests
     }
 
     [Fact]
+    public void AGridRepeatsASpawnOrGrowStepAndDefaultsToOne()
+    {
+        var scenario = VisualScenario.Parse("""
+            { "steps": [
+              { "op": "spawn", "entity": "goblin", "pos": [0, 0], "grid": [4, 3], "spacing": 2.5 },
+              { "op": "grow", "species": "oak", "pos": [0, 0], "steps": 5, "grid": [2, 2] },
+              { "op": "spawn", "entity": "goblin", "pos": [0, 0] }
+            ] }
+            """, "grid");
+
+        Assert.Equal((4, 3, 2.5f), (scenario.Steps[0].GridX, scenario.Steps[0].GridZ, scenario.Steps[0].Spacing));
+        Assert.Equal((2, 2), (scenario.Steps[1].GridX, scenario.Steps[1].GridZ));
+        Assert.Equal((1, 1), (scenario.Steps[2].GridX, scenario.Steps[2].GridZ));
+    }
+
+    [Theory]
+    [InlineData("""{ "op": "spawn", "entity": "goblin", "pos": [0, 0], "grid": [0, 2] }""")]
+    [InlineData("""{ "op": "spawn", "entity": "goblin", "pos": [0, 0], "grid": [2] }""")]
+    [InlineData("""{ "op": "grow", "species": "oak", "pos": [0, 0], "steps": 5, "grid": ["a", 2] }""")]
+    [InlineData("""{ "op": "grow", "species": "oak", "pos": [0, 0], "steps": 5, "grid": [2, 2], "spacing": 0 }""")]
+    public void ABadGridIsRefused(string step)
+    {
+        var e = Assert.Throws<InvalidOperationException>(() => VisualScenario.Parse($$"""{ "steps": [ {{step}} ] }""", "bad"));
+        Assert.Contains("Step 1", e.Message);
+    }
+
+    [Fact]
+    public void AMarkNamesItsPhaseAndNeedsAName()
+    {
+        var scenario = VisualScenario.Parse("""{ "steps": [ { "op": "mark", "name": "water-view" } ] }""", "marks");
+        Assert.Equal("mark", scenario.Steps[0].Op);
+        Assert.Equal("water-view", scenario.Steps[0].ShotName);
+        Assert.Throws<InvalidOperationException>(() => VisualScenario.Parse("""{ "steps": [ { "op": "mark" } ] }""", "marks"));
+    }
+
+    [Fact]
+    public void ATestWorldIsReadOnlyWhenTheScenarioHasOne()
+    {
+        Assert.Null(VisualScenario.Parse("""{ "steps": [] }""", "plain").TestWorld);
+        var lab = VisualScenario.Parse("""{ "testWorld": { "floor": { } }, "steps": [] }""", "lab");
+        Assert.NotNull(lab.TestWorld);
+        Assert.NotNull(lab.TestWorld!.FloorTop);
+    }
+
+    [Fact]
     public void SpawnWithThreeCoordinatesIsExact()
     {
         var scenario = VisualScenario.Parse(
@@ -417,12 +462,16 @@ public sealed class VisualScenarioTests
         while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "OpenGLTest", "visual-examples")))
             dir = dir.Parent;
         Assert.NotNull(dir);
-        var files = Directory.GetFiles(Path.Combine(dir.FullName, "OpenGLTest", "visual-examples"), "*.json");
+        var files = Directory.GetFiles(Path.Combine(dir.FullName, "OpenGLTest", "visual-examples"), "*.json",
+            SearchOption.AllDirectories);
         Assert.NotEmpty(files);
         foreach (var file in files)
         {
             var scenario = VisualScenario.Load(file);
             Assert.True(scenario.Steps.Any(step => step.Op == "screenshot"), $"{file} takes no screenshot");
+            // tools/perf-lab.ps1 reads only the profiler lines after a mark
+            if (Path.GetFileName(Path.GetDirectoryName(file)) == "perf-lab")
+                Assert.True(scenario.Steps.Any(step => step.Op == "mark"), $"{file} marks no phase");
         }
     }
 

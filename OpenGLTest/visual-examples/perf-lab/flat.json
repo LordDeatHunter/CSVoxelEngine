@@ -1,0 +1,14 @@
+{
+  // Perf lab: an endless grass floor with the far LOD on, nothing else. The terrain baseline every other
+  // flat scenario is compared to.
+  "testWorld": { "floor": { } },
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [0.5, 9, 0.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "mark", "name": "flat" },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "flat" }
+  ]
+}

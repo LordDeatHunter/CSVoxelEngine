@@ -1,0 +1,25 @@
+{
+  // Perf lab: one 192x192 pool, 12 deep, dug into the flat floor (16 deep, so the
+  // pool's walls and bed are floor) in front of the camera. 'water-view' looks
+  // across it, 'water-away' turns to face dry floor in the same process (same chunks loaded).
+  "testWorld": {
+    "floor": { "thickness": 16 },
+    "shapes": [
+      { "shape": "box", "block": "water", "min": [-96, -11, -210], "max": [95, 0, -19] }
+    ]
+  },
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [0.5, 9, 0.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "mark", "name": "water-view" },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "water-view" },
+    { "op": "look", "yaw": 90, "pitch": -12 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "mark", "name": "water-away" },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "water-away" }
+  ]
+}

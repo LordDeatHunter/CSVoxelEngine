@@ -137,46 +137,29 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 break;
 
             case "spawn":
-                // The entity name is validated here rather than at parse time, so parsing stays
-                // registry-free for the tests.
-                var feet = step.Pos!.Value;
-                if (step.SnapToGround)
-                {
-                    if (!world.TryGroundHeight((int)MathF.Floor(feet.X), (int)MathF.Floor(feet.Z), out var ground))
-                        throw new InvalidOperationException(
-                            $"Step {_step + 1} spawns on column ({feet.X}, {feet.Z}), whose ground height is unavailable.");
-                    feet.Y = ground + 1;
-                }
-                if (!world.SpawnEntity(step.Entity!, feet, step.Size, step.Tier))
-                    throw new InvalidOperationException(
-                        $"Step {_step + 1} cannot spawn '{step.Entity}': an unknown entity, or the mob hard cap is full.");
-                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} spawn {step.Entity} (size {step.Size}, tier {step.Tier}) at {feet}");
+                for (var gx = 0; gx < step.GridX; gx++)
+                for (var gz = 0; gz < step.GridZ; gz++)
+                    SpawnAt(step, GridPoint(step, gx, gz));
                 Advance();
                 break;
 
             case "grow":
-            {
                 // The species name is validated here rather than at parse time, so parsing stays
                 // registry-free for the tests.
-                var column = step.Pos!.Value;
-                var gx = (int)MathF.Floor(column.X);
-                var gz = (int)MathF.Floor(column.Z);
-                if (!world.TryGroundHeight(gx, gz, out var growGround))
-                    throw new InvalidOperationException(
-                        $"Step {_step + 1} grows on column ({gx}, {gz}), whose ground height is unavailable.");
                 if (TreeSpeciesRegistry.TryGet(step.Species!) == null)
                     throw new InvalidOperationException(
                         $"Step {_step + 1} grows unknown tree species '{step.Species}'.");
-                var result = world.TryGrowTree(step.Species!, gx, growGround + 1, gz, step.GrowSteps);
-                if (!result.Succeeded)
-                    throw new InvalidOperationException(
-                        $"Step {_step + 1} could not grow {step.Species} on column ({gx}, {gz}): {result.Status}.");
-                Log.WriteLine(
-                    $"[visual] {_step + 1}/{scenario.Steps.Count} grow {step.Species} at ({gx}, {gz}): "
-                    + $"{result.Status}, +{result.NodesAdded} nodes, {result.CellsWritten} cells");
+                for (var gx = 0; gx < step.GridX; gx++)
+                for (var gz = 0; gz < step.GridZ; gz++)
+                    GrowAt(step, GridPoint(step, gx, gz));
                 Advance();
                 break;
-            }
+
+            case "mark":
+                // The perf-lab runner (tools/perf-lab.ps1) groups the profiler lines that follow under this name
+                Log.WriteLine($"perf-mark {step.ShotName}");
+                Advance();
+                break;
 
             case "damage":
                 if (step.Target == "player")
@@ -737,6 +720,44 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
         {
             throw new InvalidOperationException($"Step {_step + 1} ({op}): {e.Message}", e);
         }
+    }
+
+    // A grid step's (gx, gz)th point: the step's position moved Spacing blocks per neighbor along X and Z
+    private static Vector3 GridPoint(VisualStep step, int gx, int gz) =>
+        step.Pos!.Value + new Vector3(gx * step.Spacing, 0f, gz * step.Spacing);
+
+    // One spawn of a spawn step. The entity name is validated here rather than at parse time, so parsing stays
+    // registry-free for the tests.
+    private void SpawnAt(VisualStep step, Vector3 feet)
+    {
+        if (step.SnapToGround)
+        {
+            if (!world.TryGroundHeight((int)MathF.Floor(feet.X), (int)MathF.Floor(feet.Z), out var ground))
+                throw new InvalidOperationException(
+                    $"Step {_step + 1} spawns on column ({feet.X}, {feet.Z}), whose ground height is unavailable.");
+            feet.Y = ground + 1;
+        }
+        if (!world.SpawnEntity(step.Entity!, feet, step.Size, step.Tier))
+            throw new InvalidOperationException(
+                $"Step {_step + 1} cannot spawn '{step.Entity}': an unknown entity, or the mob hard cap is full.");
+        Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} spawn {step.Entity} (size {step.Size}, tier {step.Tier}) at {feet}");
+    }
+
+    // One tree of a grow step, on the ground of the column under the point
+    private void GrowAt(VisualStep step, Vector3 point)
+    {
+        var gx = (int)MathF.Floor(point.X);
+        var gz = (int)MathF.Floor(point.Z);
+        if (!world.TryGroundHeight(gx, gz, out var growGround))
+            throw new InvalidOperationException(
+                $"Step {_step + 1} grows on column ({gx}, {gz}), whose ground height is unavailable.");
+        var result = world.TryGrowTree(step.Species!, gx, growGround + 1, gz, step.GrowSteps);
+        if (!result.Succeeded)
+            throw new InvalidOperationException(
+                $"Step {_step + 1} could not grow {step.Species} on column ({gx}, {gz}): {result.Status}.");
+        Log.WriteLine(
+            $"[visual] {_step + 1}/{scenario.Steps.Count} grow {step.Species} at ({gx}, {gz}): "
+            + $"{result.Status}, +{result.NodesAdded} nodes, {result.CellsWritten} cells");
     }
 
     private void Advance() => _step++;

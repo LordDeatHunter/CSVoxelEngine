@@ -59,15 +59,19 @@ public sealed class MobCaps
     public int CritterCap =>
         WildlifeConfig.CritterCap * Math.Clamp(Players, 1, MobConfig.MobNaturalCapMaxPlayers);
 
+    /// <summary>Whether the spawners populate the world at all (on by default). A profiling test world turns it off,
+    /// so its scenario's forced spawns are the only mobs; forced spawns never read it.</summary>
+    public bool NaturalSpawns { get; set; } = true;
+
     /// <summary>Whether a ring spawner may add a hostile mob: fewer than the natural cap are alive.</summary>
-    public bool AllowsNaturalSpawn => LivingOf(wildlife: false) < NaturalCap;
+    public bool AllowsNaturalSpawn => NaturalSpawns && LivingOf(wildlife: false) < NaturalCap;
 
     /// <summary>Whether the wildlife spawner may add an animal: fewer than the wildlife cap are alive, the
     /// critters not counted.</summary>
-    public bool AllowsWildlifeSpawn => LivingOf(wildlife: true) < WildlifeCap;
+    public bool AllowsWildlifeSpawn => NaturalSpawns && LivingOf(wildlife: true) < WildlifeCap;
 
     /// <summary>Whether the critter spawner may add a critter: fewer than the critter cap are alive.</summary>
-    public bool AllowsCritterSpawn => LivingCritters < CritterCap;
+    public bool AllowsCritterSpawn => NaturalSpawns && LivingCritters < CritterCap;
 
     /// <summary>How fast the hostile ring spawners' timers run: 1 at the natural cap, rising evenly to
     /// 1 + <see cref="MobConfig.MobSpawnRefillHaste"/> with nothing alive, so an emptied world refills

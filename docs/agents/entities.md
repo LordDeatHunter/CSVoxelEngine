@@ -57,7 +57,8 @@ stop at the **natural cap** (`MobCaps.NaturalCap`: `MobNaturalCap` for each play
 (a slime splitting, a scenario, a save restore, a client mirroring its server) — may pass it but
 returns null at the **hard cap** (`MobHardCap`, `MobHardCapFactor` times the natural one, which is
 `MobsMaxAlive`). Both count living mobs only (`LivingCount`, dying excluded), so a new kind needs no
-cap of its own: it registers with the world's `MobCaps`.
+cap of its own: it registers with the world's `MobCaps`. `MobCaps.NaturalSpawns` (on by default; `World.NaturalMobSpawns`) shuts every natural spawner off while
+forced spawns still land: a perf-lab test world turns it off so its scenario's crowd is exact.
 **Minibosses** (an entity file's `miniboss`, `EntityType.IsMiniboss`: the dire boar, the goblin chieftain, the
 broodmother) spawn naturally only when `MobCaps.AllowsMiniboss` agrees: the lighting clock (`MobCaps.WorldTime`, set
 by `MobDirector.Update`) is past `MobConfig.MinibossGraceSeconds` (the first 36 game hours: day 1, night 1, day 2) and

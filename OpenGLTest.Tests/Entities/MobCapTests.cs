@@ -59,6 +59,25 @@ public sealed class MobCapTests
     }
 
     [Fact]
+    public void WithNaturalSpawnsOffTheRingPlacesNothingButAForcedSpawnStillLands()
+    {
+        var (caps, slimes, goblins) = SharedManagers();
+        caps.NaturalSpawns = false;
+
+        Assert.False(caps.AllowsNaturalSpawn);
+        Assert.False(caps.AllowsWildlifeSpawn);
+        Assert.False(caps.AllowsCritterSpawn);
+        RunSlimeRing(slimes, MobTestWorld.Surface(), HighCamera());
+        Assert.Empty(slimes.Slimes);
+        Assert.NotNull(goblins.Spawn(GoblinBody, ammo: 0));
+
+        // Back on, the same empty world spawns again
+        caps.NaturalSpawns = true;
+        RunSlimeRing(slimes, MobTestWorld.Surface(), HighCamera());
+        Assert.NotEmpty(slimes.Slimes);
+    }
+
+    [Fact]
     public void ADyingMobFreesItsPlaceUnderTheNaturalCap()
     {
         var (caps, slimes, goblins) = SharedManagers();

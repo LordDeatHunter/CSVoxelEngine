@@ -209,4 +209,28 @@ speedscope` it (pass absolute paths; it appends `.speedscope.json`), then
 busy time, children of each focus method) and `speedscope-callers.py <file> <thread-signature> <method>`
 (which engine callers a runtime frame such as `ZeroMemoryInternal` or `Monitor.Enter_Slowpath` comes from).
 `visual-examples/perf-explore-surface.json` and `perf-explore-underground.json` are the matching fly-around
-scenarios (settle, cruise, 10x sprint, on foot; cave biomes, shallow caves, hell).
+scenarios (settle, cruise, 10x sprint, on foot; cave biomes, shallow caves, hell). The `lighting` row is
+mostly `light.beginFrame`, and that is mostly `ChunkDrawBatch.BeginFrame`'s fence wait: CPU time spent waiting
+for the GPU to catch up, so a large `lighting` with an idle CPU means a GPU-bound frame, not slow lighting.
+
+**Test worlds and the perf lab.** A scenario with a top-level `testWorld` object plays in a
+`Chunks/Sources/TestWorldSource` instead of worldgen, so a capture measures one feature alone instead of
+everything worldgen overlaps. Its fields (`TestWorldLayout.Parse`): `floor` (`{ "top", "block", "fill",
+"thickness" }`, defaults sea level, grass, dirt, 4; omit it for a void), `pad` (`[x, y, z]` or false; a void
+gets one stone at the origin at sea level to stand on), `padBlock`, `biome`, `farLod` (default: on over a floor,
+off in a void), `naturalMobs` (default false: `MobCaps.NaturalSpawns` goes off and the scenario's `spawn`
+steps are the only mobs) and `shapes`, stamped in order (a later one wins a cell): `{ "shape": "box", "block",
+"min": [x, y, z], "max": [x, y, z] }`, `{ "shape": "sphere", "block", "center": [x, y, z], "radius" }` and
+`{ "shape": "cylinder", "block", "center": [x, z], "y": [y0, y1], "radius" }`; `"block": "air"` carves. Each
+column reports its topmost solid cell and topmost fluid cell as its height and water level, so the ground snap,
+the fluid wake and the far LOD read the test world, and a `water` box dug into the floor lies still like a lake
+(keep the floor deeper than the pool, or its bed is the void and it drains). The floor sits at sea level
+because the planar water mirror only reflects there (`RenderManager.WaterPlaneY`). The player spawns standing on
+the origin column. `spawn` and `grow` take an optional `"grid": [nx, nz]` and `"spacing"` (default 8) that
+repeat the step over a grid from `pos`, and `mark` (`{ "op": "mark", "name": "water-view" }`) logs
+`perf-mark <name>`. `tools/perf-lab.ps1 [-Scenario a,b]` runs `visual-examples/perf-lab/*.json` (void, flat,
+flat-nolod, water, shapes, trees, mobs and the generated world as the reference) with `VOXEL_DEBUG=1`, averages
+the `perf` lines after each mark (the first dropped, as its window straddles the mark) and prints one row per
+phase (frame, fps, CPU, GPU, chunks, the costliest sections) plus a `results.csv` with every section. Compare
+rows of one run (machine clocks drift between sessions), and set the generated world's settled row against
+the sum of the isolated ones.

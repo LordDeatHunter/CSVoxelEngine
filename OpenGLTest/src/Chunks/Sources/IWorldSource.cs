@@ -39,4 +39,11 @@ public interface IWorldSource : IColumnSource
     /// the fluid frontier are set, exactly as generating or restoring the chunk leaves them.
     /// </summary>
     void Fill(Chunk chunk);
+
+    /// <summary>
+    /// Whether the world's far LOD runs over this source's columns (true for worldgen and an imported map). A
+    /// <see cref="TestWorldSource"/> over a void says false, since a heightmap of nothing draws nothing but costs
+    /// the LodGen threads all the same.
+    /// </summary>
+    bool DrawsFarLod => true;
 }

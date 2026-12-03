@@ -4,6 +4,7 @@ using System.IO;
 using System.Numerics;
 using System.Text.Json;
 using Silk.NET.Input;
+using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Items;
 using VoxelEngine.UI.InventoryPanel;
 
@@ -52,6 +53,20 @@ public sealed class VisualStep
 
     /// <summary>The growth pulses a <c>grow</c> step runs.</summary>
     public int GrowSteps { get; init; }
+
+    /// <summary>How many columns along X a <c>spawn</c> or <c>grow</c> step repeats over (its <c>grid</c>; 1 by
+    /// default), <see cref="Spacing"/> apart starting at <see cref="Pos"/>.</summary>
+    public int GridX { get; init; } = 1;
+
+    /// <summary>How many rows along Z a <c>spawn</c> or <c>grow</c> step repeats over (its <c>grid</c>; 1 by
+    /// default).</summary>
+    public int GridZ { get; init; } = 1;
+
+    /// <summary>The distance in blocks between a <c>grid</c>'s neighbors.</summary>
+    public float Spacing { get; init; } = DefaultGridSpacing;
+
+    /// <summary>A <c>grid</c>'s spacing when the step names none.</summary>
+    public const float DefaultGridSpacing = 8f;
 
     /// <summary>Health a <c>damage</c> step takes off every live mob, or off the player.</summary>
     public int Amount { get; init; }
@@ -143,11 +158,16 @@ public sealed class VisualScenario
     public string OutputDir { get; }
     public IReadOnlyList<VisualStep> Steps { get; }
 
-    private VisualScenario(string name, string outputDir, List<VisualStep> steps)
+    /// <summary>The profiling world the scenario plays in instead of worldgen (its <c>testWorld</c> object), or null
+    /// for the normal generated world.</summary>
+    public TestWorldLayout? TestWorld { get; }
+
+    private VisualScenario(string name, string outputDir, List<VisualStep> steps, TestWorldLayout? testWorld)
     {
         Name = name;
         OutputDir = outputDir;
         Steps = steps;
+        TestWorld = testWorld;
     }
 
     public static VisualScenario Load(string path)
@@ -170,6 +190,22 @@ public sealed class VisualScenario
         catch (JsonException e)
         {
             throw new InvalidOperationException($"Visual scenario '{path}' is not valid JSON: {e.Message}", e);
+        }
+    }
+
+    /// <summary>Loads the <c>VOXEL_SCRIPT</c> scenario at <paramref name="path"/>: null when none is named, or
+    /// (logged) when it does not load, and the run then plays the plain dev world.</summary>
+    public static VisualScenario? TryLoad(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return null;
+        try
+        {
+            return Load(path.Trim());
+        }
+        catch (Exception e)
+        {
+            Log.WriteLine($"Ignoring {LaunchMode.ScriptVariable}=\"{path}\": {e.Message}");
+            return null;
         }
     }
 
@@ -198,7 +234,10 @@ public sealed class VisualScenario
                 steps.Add(ParseStep(element, ++index));
         }
 
-        return new VisualScenario(name, outputDir, steps);
+        var testWorld = root.TryGetProperty("testWorld", out var testWorldElement)
+            ? TestWorldLayout.Parse(testWorldElement)
+            : null;
+        return new VisualScenario(name, outputDir, steps, testWorld);
     }
 
     private static VisualStep ParseStep(JsonElement element, int index)
@@ -427,6 +466,15 @@ public sealed class VisualScenario
             "altar" => new VisualStep { Op = "altar", Pos = ReadPos(element, index, "altar") },
             "towerdefeat" => new VisualStep { Op = "towerdefeat" },
             "goblincamp" => ReadGoblinCamp(element, index),
+            "mark" => new VisualStep
+            {
+                Op = "mark",
+                ShotName = element.TryGetProperty("name", out var markName)
+                           && markName.ValueKind == JsonValueKind.String
+                           && !string.IsNullOrWhiteSpace(markName.GetString())
+                    ? markName.GetString()!.Trim()
+                    : throw new InvalidOperationException($"Step {index} (mark) needs 'name'."),
+            },
             "screenshot" => new VisualStep
             {
                 Op = "screenshot",
@@ -434,7 +482,7 @@ public sealed class VisualScenario
                 HideHud = element.TryGetProperty("hideHud", out var hide) && hide.GetBoolean(),
             },
             _ => throw new InvalidOperationException(
-                $"Step {index} has unknown op '{op}'; expected teleport, look, wait, walk, mine, place, prime, fly, creative, give, drop, spawn, grow, damage, effect, cast, codex, study, rune, spellstage, bind, view, player, select, panel, tab, search, row, hover, spellbuilder, setblock, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp or screenshot."),
+                $"Step {index} has unknown op '{op}'; expected teleport, look, wait, walk, mine, place, prime, fly, creative, give, drop, spawn, grow, damage, effect, cast, codex, study, rune, spellstage, bind, view, player, select, panel, tab, search, row, hover, spellbuilder, setblock, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp, mark or screenshot."),
         };
     }
 
@@ -709,17 +757,20 @@ public sealed class VisualScenario
             throw new InvalidOperationException($"Step {index} (spawn) needs 'tier' to be an integer from 0.");
 
         var values = ReadPosValues(element, index, "spawn", "[x, z] or [x, y, z]");
+        var (gridX, gridZ, spacing) = ReadGrid(element, index, "spawn");
         return values.Count switch
         {
             2 => new VisualStep
             {
                 Op = "spawn", Entity = entity.GetString()!.Trim(), Size = size, Tier = tier,
                 Pos = new Vector3(values[0], 0f, values[1]), SnapToGround = true,
+                GridX = gridX, GridZ = gridZ, Spacing = spacing,
             },
             3 => new VisualStep
             {
                 Op = "spawn", Entity = entity.GetString()!.Trim(), Size = size, Tier = tier,
                 Pos = new Vector3(values[0], values[1], values[2]),
+                GridX = gridX, GridZ = gridZ, Spacing = spacing,
             },
             _ => throw new InvalidOperationException(
                 $"Step {index} (spawn) needs 'pos' with 2 or 3 numbers, got {values.Count}."),
@@ -758,12 +809,30 @@ public sealed class VisualScenario
             || steps <= 0)
             throw new InvalidOperationException($"Step {index} (grow) needs 'steps' above 0.");
 
+        var (gridX, gridZ, spacing) = ReadGrid(element, index, "grow");
         return new VisualStep
         {
             Op = "grow", Species = species.GetString()!.Trim(),
             Pos = new Vector3(values[0], 0f, values[1]), SnapToGround = true,
-            GrowSteps = steps,
+            GrowSteps = steps, GridX = gridX, GridZ = gridZ, Spacing = spacing,
         };
+    }
+
+    /// <summary>A <c>spawn</c> or <c>grow</c> step's optional repeat: <c>grid</c> is <c>[nx, nz]</c> (integers from
+    /// 1; one step by default) and <c>spacing</c> the blocks between neighbors (above 0,
+    /// <see cref="VisualStep.DefaultGridSpacing"/> by default).</summary>
+    private static (int X, int Z, float Spacing) ReadGrid(JsonElement element, int index, string op)
+    {
+        var spacing = ReadOptionalFloat(element, "spacing") ?? VisualStep.DefaultGridSpacing;
+        if (spacing <= 0f)
+            throw new InvalidOperationException($"Step {index} ({op}) needs 'spacing' above 0.");
+        if (!element.TryGetProperty("grid", out var grid)) return (1, 1, spacing);
+
+        if (grid.ValueKind != JsonValueKind.Array || grid.GetArrayLength() != 2
+            || grid[0].ValueKind != JsonValueKind.Number || grid[1].ValueKind != JsonValueKind.Number
+            || !grid[0].TryGetInt32(out var nx) || !grid[1].TryGetInt32(out var nz) || nx < 1 || nz < 1)
+            throw new InvalidOperationException($"Step {index} ({op}) needs 'grid' as [nx, nz], integers from 1.");
+        return (nx, nz, spacing);
     }
 
     /// <summary>An <c>effect</c> step: <c>effect</c> names the status effect (validated against the

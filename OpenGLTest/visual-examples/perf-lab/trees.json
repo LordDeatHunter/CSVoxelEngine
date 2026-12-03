@@ -1,0 +1,17 @@
+{
+  // Perf lab: a dense grove of fully grown oaks on the flat floor (leaves, foliage sway, shadows of canopy).
+  "testWorld": { "floor": { } },
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [0.5, 9, 0.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "mark", "name": "trees-0" },
+    { "op": "wait", "seconds": 8 },
+    { "op": "grow", "species": "oak", "pos": [-60, -132], "steps": 60, "grid": [9, 9], "spacing": 14 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "mark", "name": "trees-81" },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "trees" }
+  ]
+}

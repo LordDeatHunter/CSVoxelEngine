@@ -4,8 +4,10 @@ using Silk.NET.Input;
 using Silk.NET.Maths;
 using VoxelEngine.App;
 using VoxelEngine.Audio;
+using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Platform;
+using VoxelEngine.Player;
 using VoxelEngine.Rendering;
 using VoxelEngine.Saves;
 using VoxelEngine.UI;
@@ -158,13 +160,20 @@ public static class Program
         // A dev override (VOXEL_SCRIPT/SPAWN/LOOK) starts a storeless Dynamic world directly;
         // S0 uses the same terrain recipe, and no override can reach a saved world.
         var bypassMenu = LaunchMode.BypassesMenu(Environment.GetEnvironmentVariable);
+        var script = Environment.GetEnvironmentVariable(LaunchMode.ScriptVariable);
+        // Parsed before the world is built, since a scenario's testWorld decides where its terrain comes from
+        var scenario = bypassMenu ? VisualScenario.TryLoad(script) : null;
+        visualScriptFailed = bypassMenu && !string.IsNullOrWhiteSpace(script) && scenario == null;
         if (bypassMenu)
         {
             WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
+            var testWorld = scenario?.TestWorld is { } layout ? new TestWorldSource(layout) : null;
             var devWorld = new World(renderManager.gl, renderManager.OpaqueChunkGeometry,
                 renderManager.TranslucentChunkGeometry, renderManager.LodGeometry,
                 windowManager.Window, inputManager.InputContext, sfx,
-                lodTreePool: renderManager.LodTrees);
+                spawn: testWorld?.SpawnEye(Camera.EyeHeight),
+                worldSource: testWorld, lodTreePool: renderManager.LodTrees);
+            if (testWorld != null) devWorld.NaturalMobSpawns = testWorld.Layout.NaturalMobs;
             world = devWorld;
             devWorld.TimeOffset = timeOffset;
             devWorld.Player.Rig = renderManager.Players.PlayerRig;
@@ -199,20 +208,11 @@ public static class Program
             return;
         }
 
-        var script = Environment.GetEnvironmentVariable(LaunchMode.ScriptVariable);
-        if (string.IsNullOrWhiteSpace(script)) return;
+        if (scenario == null) return;
 
-        try
-        {
-            scenarioMenus = new ScenarioMenus(menuInput, menu.View, loadingView);
-            visualDirector = new VisualDirector(VisualScenario.Load(script.Trim()), world!, new ScenarioUi(panelInput, arcanaInput, waystoneInput, gameplay.Forge, chatInput, gameplay.QuestBook, gameplay.Map,
-                gameplay.SideConfig, scenarioMenus));
-        }
-        catch (Exception e)
-        {
-            Log.WriteLine($"Ignoring {LaunchMode.ScriptVariable}=\"{script}\": {e.Message}");
-            visualScriptFailed = true;
-        }
+        scenarioMenus = new ScenarioMenus(menuInput, menu.View, loadingView);
+        visualDirector = new VisualDirector(scenario, world!, new ScenarioUi(panelInput, arcanaInput, waystoneInput, gameplay.Forge, chatInput, gameplay.QuestBook, gameplay.Map,
+            gameplay.SideConfig, scenarioMenus));
     }
 
     /// <summary>Shows the main menu's first page with a free cursor.</summary>

@@ -1,0 +1,24 @@
+{
+  // Perf lab: big solid geometry on the flat floor (stone spheres and towers), the chunk meshes, shadows and
+  // occlusion cull under load without any worldgen detail.
+  "testWorld": {
+    "floor": { },
+    "shapes": [
+      { "shape": "sphere", "block": "stone", "center": [-60, 17, -90], "radius": 28 },
+      { "shape": "sphere", "block": "stone", "center": [50, 12, -120], "radius": 22 },
+      { "shape": "sphere", "block": "sandstone", "center": [0, 27, -200], "radius": 36 },
+      { "shape": "cylinder", "block": "stone", "center": [-20, -60], "y": [1, 77], "radius": 6 },
+      { "shape": "cylinder", "block": "stone", "center": [25, -45], "y": [1, 57], "radius": 5 },
+      { "shape": "box", "block": "stone", "min": [-150, 1, -260], "max": [150, 47, -250] }
+    ]
+  },
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [0.5, 9, 0.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "mark", "name": "shapes" },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "shapes" }
+  ]
+}

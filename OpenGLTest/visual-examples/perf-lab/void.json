@@ -1,0 +1,14 @@
+{
+  // Perf lab: the floor of every capture. A void with one stone pad under the spawn: only the sky, clouds,
+  // post passes and the UI draw. Run with tools/perf-lab.ps1 (VOXEL_DEBUG=1 VOXEL_TIME=147).
+  "testWorld": { },
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [0.5, 3, 0.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "mark", "name": "void" },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "void" }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  // Perf lab: the flat floor with the far LOD off; flat minus this is what the far LOD costs over the
+  // simplest possible terrain.
+  "testWorld": { "floor": { }, "farLod": false },
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [0.5, 9, 0.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "mark", "name": "flat-nolod" },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "flat-nolod" }
+  ]
+}

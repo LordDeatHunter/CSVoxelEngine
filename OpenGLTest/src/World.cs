@@ -716,7 +716,8 @@ public class World
             // A server never renders the far LOD, so it does not start the LodGen threads; the
             // imported edit state still round-trips through a save untouched. A client gets its
             // far LOD from the server (S2), so it starts none either.
-            if (!serverMode && !clientMode)
+            // A source without a far LOD (a void test world) starts none either.
+            if (!serverMode && !clientMode && _chunkManager.WorldSource.DrawsFarLod)
                 _lodManager.Start(Camera);
             else if (clientMode)
                 _lodManager.BindCamera(Camera);
@@ -771,6 +772,14 @@ public class World
     /// <summary>Wakes the boss <paramref name="entity"/> at the solid <paramref name="cell"/> when
     /// <see cref="CanSummonBoss"/> allows; the summon item's entry point, authoritative worlds only.</summary>
     public bool TrySummonBoss(string entity, Vector3 cell) => IsPlaying && Director.SummonBoss(entity, cell);
+
+    /// <summary>Whether the mob spawners populate the world (<see cref="MobCaps.NaturalSpawns"/>); a profiling test
+    /// world turns it off so its scenario's spawns are the only mobs.</summary>
+    public bool NaturalMobSpawns
+    {
+        get => _mobCaps.NaturalSpawns;
+        set => _mobCaps.NaturalSpawns = value;
+    }
 
     /// <summary>
     /// The terrain height of the column at (<paramref name="x"/>, <paramref name="z"/>) from the

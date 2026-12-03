@@ -176,6 +176,11 @@ OpenGLTest/
         IWorldSource.cs        # where a world's terrain comes from (extends IColumnSource): GetColumn (a complete
                                #   ColumnData), Supplies, Fill(chunk); thread-safe, deterministic (see "World sources")
         SuppliedColumns.cs     # thread-static: the map columns whose rooted trees a fill beside an imported map skips
+        TestWorldLayout.cs     # a profiling scenario's testWorld: void or flat floor, pad, biome, far LOD, natural mobs,
+                               #   shapes; parsed GL- and registry-free (dev-tools.md, "Test worlds and the perf lab")
+        TestWorldShape.cs      # one block-filled box, sphere or vertical cylinder of a TestWorldLayout
+        TestWorldSource.cs     # the IWorldSource over a TestWorldLayout: every column supplied, heights and water levels
+                               #   read off its cells, no far LOD in a void
         WorldgenColumnSource.cs # the singleplayer/generated-server IColumnSource over ColumnCache; a server
                                 #   with a custom world source uses that source, the client's is the ClientChunkStreamer
       Streaming/               # the chunk-generation workers, their shared scan frontier and the streaming foci

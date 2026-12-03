@@ -377,6 +377,8 @@ tools/                                # asset generators: models, animation clip
   generate-leather-sprites.py         # deterministic placeholder sprites of the leather works (salt, salted
                                       #   hide, leather, bark) and the rock salt tile; --check
   generate-wiki-shots.mjs             # the wiki's screenshot scenarios (visual-examples/wiki-*.json) and wiki/data/screenshots.json from one spec of poses and captions
+  perf-lab.ps1                        # runs visual-examples/perf-lab/*.json (one feature per test world) and tabulates
+                                      #   frame/CPU/GPU and the costliest sections per marked phase, plus results.csv
   scroll-sprite.py                    # utility: lays one sprite out as a scrolling animation sheet (frames wrapped toward a direction,
                                       #   N px/frame, vertical/horizontal/square), PNG in and out, stdlib only
 ```

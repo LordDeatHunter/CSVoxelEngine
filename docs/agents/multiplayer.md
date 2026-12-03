@@ -51,7 +51,10 @@ complete `ColumnData` of a chunk column (heights, bed, water levels, biomes, dir
 climate; never null); `Supplies(cx, cz)`, whether the source supplies that column and its whole
 chunk stack itself or defers both to worldgen (cheap: no computation, no allocation); and
 `Fill(chunk)`, which fills a chunk built with `generateBlockData: false` and leaves
-`IsBlockDataReady`, the surface floor, the non-air count and the fluid frontier set. A source is
+`IsBlockDataReady`, the surface floor, the non-air count and the fluid frontier set; a fourth,
+`DrawsFarLod` (true unless overridden), lets a source with nothing for the far LOD to draw (a void
+`TestWorldSource`, dev-tools.md "Test worlds and the perf lab") keep `World` from starting the LodGen
+threads. A source is
 called on the generation workers, the pool mesh builds, the LodGen threads and the main thread, so
 it must be thread-safe and deterministic, never touch GL and **never write into a
 `GenerationalCache`**: those hold pure functions of their key, which a custom source's terrain is

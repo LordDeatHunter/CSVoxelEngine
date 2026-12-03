@@ -1,0 +1,26 @@
+{
+  // Perf lab: the entity cost alone. Natural spawning is off, so the crowd is exactly what the steps spawn,
+  // a few blocks in front of a hovering (creative, immune) camera.
+  "testWorld": { "floor": { } },
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [0.5, 9, 0.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "mark", "name": "mobs-0" },
+    { "op": "wait", "seconds": 8 },
+    { "op": "spawn", "entity": "goblin", "pos": [-12, -40], "grid": [10, 5], "spacing": 2.5 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "mark", "name": "mobs-50" },
+    { "op": "wait", "seconds": 8 },
+    { "op": "spawn", "entity": "deer", "pos": [-12, -60], "grid": [10, 10], "spacing": 2.5 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "mark", "name": "mobs-150" },
+    { "op": "wait", "seconds": 8 },
+    { "op": "spawn", "entity": "slime", "pos": [-24, -90], "grid": [15, 10], "spacing": 3 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "mark", "name": "mobs-300" },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "mobs" }
+  ]
+}

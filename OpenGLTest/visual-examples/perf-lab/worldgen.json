@@ -1,0 +1,16 @@
+{
+  // Perf lab: the real generated world (no testWorld) from the same pose, hovering, after the same settle:
+  // the sum the isolated scenarios are measured against. "worldgen-streaming" still meshes the
+  // spawn area; "worldgen-settled" is the steady state after 45 s.
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [0.5, 110, 0.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "mark", "name": "worldgen-streaming" },
+    { "op": "wait", "seconds": 30 },
+    { "op": "mark", "name": "worldgen-settled" },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "worldgen" }
+  ]
+}
