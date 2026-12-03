@@ -1,0 +1,26 @@
+{
+  // A breakable: a tall clay urn, the rarer of the cave floor's pots (CaveDressing), shattered like the clay pot by
+  // any blade swing that reaches it or a punch, and holding a little more (loot/clay_urn.json). Solid by its
+  // hitboxes, the model's stacked boxes one by one (models/block/clay_urn.json). Placeholder art (USER_TODO.md).
+  "name": "Clay Urn",
+  "model": { "parent": "block/clay_urn", "textures": { "side": "clay_urn_side", "top": "clay_pot_top" } },
+  "hardness": 0.5,
+  "cutBySwings": true,
+  "collidesByHitbox": true,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "hasItem": false,
+  "needsSupport": true,
+  "blocksSight": false,
+  "sfx": "hit_rock",
+  "hitbox": [
+    { "min": [0.3125, 0, 0.3125], "max": [0.6875, 0.0625, 0.6875] },
+    { "min": [0.25, 0.0625, 0.25], "max": [0.75, 0.1875, 0.75] },
+    { "min": [0.1875, 0.1875, 0.1875], "max": [0.8125, 0.5, 0.8125] },
+    { "min": [0.25, 0.5, 0.25], "max": [0.75, 0.625, 0.75] },
+    { "min": [0.3125, 0.625, 0.3125], "max": [0.6875, 0.6875, 0.6875] },
+    { "min": [0.375, 0.6875, 0.375], "max": [0.625, 0.875, 0.625] },
+    { "min": [0.3125, 0.875, 0.3125], "max": [0.6875, 0.9375, 0.6875] }
+  ]
+}

@@ -5,6 +5,7 @@
   "name": "Reed",
   "model": { "parent": "block/cross", "textures": { "cross": "reed" } },
   "hardness": 0,
+  "cutBySwings": true,
   "flammable": true,
   "solid": false,
   "occludes": false,

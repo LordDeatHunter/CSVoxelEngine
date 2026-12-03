@@ -403,7 +403,7 @@ single-arc player.
 - [ ] **`M-2` · Gameplay SFX** — P1, M.
   `SfxManager`/`SfxMixer` play per-block hit groups and pickup, with an SFX volume slider. Still
   open: **place/step/splash/fire/UI** sounds, and the **scorchback** (hit, death, the roll's rumble, a lunge's
-  impact, a bask bellow through `WildlifeCallSet`), the **fire salamander** (hit, death, its hiss) and the **fire wisp** (hit, death, a crackle through `WildlifeCallSet`, the firebolt's cast and impact): they ship silent. Note: audio decodes with NAudio.Core + NLayer and plays through Silk.NET.OpenAL (`AudioOutput`).
+  impact, a bask bellow through `WildlifeCallSet`), the **fire salamander** (hit, death, its hiss) and the **fire wisp** (hit, death, a crackle through `WildlifeCallSet`, the firebolt's cast and impact): they ship silent. The **clay pot and urn** (the cave breakables) knock with `hit_rock` until a pottery shatter group exists (a clip set and `"sfx"` on `blocks/clay_pot.json`/`clay_urn.json`). Note: audio decodes with NAudio.Core + NLayer and plays through Silk.NET.OpenAL (`AudioOutput`).
 - [ ] **`M-25` · Mining sound pitch by hardness** — P3, S. *(reconsider before doing)*
   Pitch the block-hit sound a little lower on harder blocks so stone sounds heavier than dirt;
   one multiplier in `SfxManager`. Open question: whether per-hardness pitch beats authoring

@@ -2,6 +2,7 @@
   "name": "Desert Flower",
   "model": { "parent": "block/cross", "textures": { "cross": "desert_flower" } },
   "hardness": 0,
+  "cutBySwings": true,
   "flammable": true,
   "solid": false,
   "occludes": false,

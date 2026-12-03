@@ -20,8 +20,21 @@ public static class BlockRaycaster
     /// cannot be hit. Uses the same box-aware walk as <see cref="Raycast"/> (so flowers and
     /// thin wood are aimed through), and fluids never block.
     /// </summary>
-    public static bool SegmentHitsBlock(Vector3 from, Vector3 to, ChunkManager chunkManager)
+    public static bool SegmentHitsBlock(Vector3 from, Vector3 to, ChunkManager chunkManager) =>
+        SightHit(from, to, chunkManager, out _);
+
+    /// <summary>
+    /// Whether the segment from <paramref name="from"/> to the center of <paramref name="cell"/> (its minimum corner)
+    /// meets no sight-blocking block before that cell: the cell itself never shields itself, so a swing reaches a
+    /// bush it faces even though a bush stops a punch aimed at a mob behind it.
+    /// </summary>
+    public static bool ClearLineToCell(Vector3 from, Vector3 cell, ChunkManager chunkManager) =>
+        !SightHit(from, cell + new Vector3(0.5f), chunkManager, out var hit) || hit == cell;
+
+    // The first sight-blocking cell (its minimum corner) on the segment, if any
+    private static bool SightHit(Vector3 from, Vector3 to, ChunkManager chunkManager, out Vector3 hitCell)
     {
+        hitCell = Vector3.Zero;
         var delta = to - from;
         var distance = delta.Length();
         if (distance < 1e-4f) return false;
@@ -31,7 +44,7 @@ public static class BlockRaycaster
         // is sight-only: a plant never stops a punch (BlockType.BlocksSightAt).
         var steps = Math.Max(1, (int)MathF.Ceiling(distance * 3f) + 2);
         return Raycast(from, delta / distance, distance, steps, stopAtRange: true,
-            chunkManager, out _, out _, out _, out _, includeFluids: false, sightOnly: true);
+            chunkManager, out hitCell, out _, out _, out _, includeFluids: false, sightOnly: true);
     }
 
     /// <summary>

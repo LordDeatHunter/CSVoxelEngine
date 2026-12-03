@@ -2,6 +2,7 @@
   "name": "Bush",
   "model": { "parent": "block/cube_all", "textures": { "all": "bush" } },
   "hardness": 0,
+  "cutBySwings": true,
   "flammable": true,
   "movementSpeed": 0.5,
   "solid": false,

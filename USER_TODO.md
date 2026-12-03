@@ -117,6 +117,15 @@ body wears.
 - [ ] **Spider egg sac** — `models/block/spider_egg_sac.json` (four boxes, built in Blockbench through the MCP and
   exported with the Java block codec) and its tile `blocks/spider_egg_sac.png` (32x32, 5 colors, painted procedurally in
   the same session). Reshape or repaint in Blockbench; keep the block's four hitboxes on the model's elements.
+- [ ] **Clay pots** — `models/block/clay_pot.json` and `clay_urn.json` (six and seven stacked boxes stepping in and out,
+  hand-written in the Java block format) and their tiles `blocks/clay_pot_side.png`, `clay_urn_side.png` and
+  `clay_pot_top.png` (32x32, painted once by a throwaway script, no generator to remove: terracotta, glaze and slip
+  ramps, each element shaded across its own columns, painted bands, cracks, a rim chip, grime). The side faces carry
+  no `uv`, so each crops its side tile at its own rows and columns: a repainted tile keeps its parts on the elements
+  (pot: rim rows 10-11, neck 12-15, shoulder 16-17, belly 18-27, lower belly 28-29, foot 30-31; urn: rim 2-3, neck
+  4-9, shoulder 10-11, upper belly 12-15, belly 16-25, lower body 26-29, foot 30-31; each element's columns are twice
+  its model x range), and the top tile's opening stays inside px 12-19. A reshaped model keeps the blocks' hitboxes on
+  its elements.
 - [ ] **Bone pile** — `blocks/bone_pile.png` (32x32, the pebble renderer cuts a den floor's bone chips from it), made by
   `tools/generate-bone-pile-texture.py` (ivory with a darker grain, 4 colors). Replace with hand-drawn art and delete the
   generator. The den's `den_chest` wears the miner's chest skin (`chest_ruin_underground`) until it has its own.

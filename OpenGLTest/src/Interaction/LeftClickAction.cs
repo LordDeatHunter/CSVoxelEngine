@@ -1212,15 +1212,16 @@ internal sealed class LeftClickAction
     }
 
     /// <summary>A blade swing breaks every <see cref="BlockType.CutBySwings"/> block it reaches (<see cref="Combat.SwingCells"/>,
-    /// as far as the held weapon reaches) with a clear line from the eye, through the full break path (an egg sac hatches,
-    /// a cobweb drops its silk). The authoritative world only: a client's cells come from the server.</summary>
+    /// as far as the held weapon reaches) with a clear line from the eye (the cell itself never in the way), through the
+    /// full break path (an egg sac hatches, a cobweb drops its silk, a pot spills its loot). The authoritative world
+    /// only: a client's cells come from the server.</summary>
     private void CutSwingBlocks(PlayerContext player, bool cone)
     {
         if (_clientMode) return;
         foreach (var cell in Combat.SwingCells(player.Eye, player.ViewDirection, cone, Combat.ReachOf(HeldItem(player.Inventory))))
         {
             if (BlockType.ById[Edits.BlockIdAt(cell)] is not { CutBySwings: true }) continue;
-            if (BlockRaycaster.SegmentHitsBlock(player.Eye, cell + new Vector3(0.5f), _chunkManager)) continue;
+            if (!BlockRaycaster.ClearLineToCell(player.Eye, cell, _chunkManager)) continue;
             _world.BreakBlockFor(player, cell);
         }
     }

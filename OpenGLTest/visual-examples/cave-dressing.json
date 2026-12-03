@@ -1,6 +1,6 @@
 {
   // The scattered cave dressing (CaveDressing): a loam cave under the forest with its grass floor, a hanging vine,
-  // a webbed cave corner and an iced frozen cave. Run from OpenGLTest/ with VOXEL_TIME=147
+  // a webbed cave corner, a hoard of clay pots and an iced frozen cave. Run from OpenGLTest/ with VOXEL_TIME=147
   // VOXEL_SCRIPT=visual-examples/cave-dressing.json (seed 1337). The eyes and yaws are the ones
   // CaveDressingSpotTests prints (a hover three cells from each, looking back at it); a held torch lights the cave.
   "steps": [
@@ -24,6 +24,13 @@
     { "op": "screenshot", "name": "web", "hideHud": true },
     { "op": "look", "yaw": 180, "pitch": 30 },
     { "op": "screenshot", "name": "web_up", "hideHud": true },
+
+    { "op": "teleport", "pos": [14.5, -44.38, 8.5], "yaw": 180, "pitch": -20 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "pots", "hideHud": true },
+    { "op": "look", "yaw": 150, "pitch": -25 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "pots_left", "hideHud": true },
 
     { "op": "teleport", "pos": [-1081.5, -18.38, -1084.5], "yaw": 180, "pitch": 0 },
     { "op": "wait", "seconds": 22 },

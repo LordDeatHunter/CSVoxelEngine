@@ -14,6 +14,8 @@ namespace VoxelEngine.WorldGen.Caves;
 /// <list type="bullet">
 /// <item><b>Cobwebs</b> in cave corners (an air cell under a ceiling and against a wall), in batches: a coarse
 /// <see cref="ValueLattice"/> leaves most of the caves bare and webs the rest.</item>
+/// <item><b>Pots</b> (the breakables a blade swing shatters, see <see cref="BlockType.CutBySwings"/>): clay pots and
+/// now and then a tall urn on cave floors, mostly against a wall, in hoards on a coarser lattice of their own.</item>
 /// <item><b>Vines</b> hanging from the ceilings near the surface of the biomes that grow them
 /// (<see cref="BiomeTraits.HangsCaveVines"/>), each cell under a solid ceiling or the vine cell over it.</item>
 /// <item><b>Loam</b>: under grassy land (<see cref="BiomeTraits.GrassFilled"/>) the faces of the plain caves near the
@@ -25,15 +27,17 @@ namespace VoxelEngine.WorldGen.Caves;
 public static class CaveDressing
 {
     private const ulong WebSalt = 0x3EB5UL;
+    private const ulong PotSalt = 0x9075UL;
     private const ulong VineSalt = 0x71E5UL;
     private const ulong VineLengthSalt = 0x71E6UL;
     private const ulong LoamSalt = 0x10A3UL;
     private const ulong PlantSalt = 0x10A4UL;
     private const int WebClusterSalt = 0x3EB6;
+    private const int PotClusterSalt = 0x9076;
     private const int LushSalt = 0x10A5;
     private const int IceSalt = 0x1CE5;
 
-    private static readonly ushort Rock, Dirt, Grass, Moss, Fern, TallGrass, GlowFern, Vine, Cobweb;
+    private static readonly ushort Rock, Dirt, Grass, Moss, Fern, TallGrass, GlowFern, Vine, Cobweb, Pot, Urn;
     private static readonly ushort Ice, FrostStone, Permafrost, Water;
 
     // The ice cells of the chunk being stamped, gathered before any is written: ice does not occlude, so writing one
@@ -52,6 +56,8 @@ public static class CaveDressing
         GlowFern = Block("glow_fern");
         Vine = Block("jungle_vine");
         Cobweb = Block("cobweb");
+        Pot = Block("clay_pot");
+        Urn = Block("clay_urn");
         Ice = Block("ice");
         FrostStone = Block("frost_stone");
         Permafrost = Block("permafrost");
@@ -131,10 +137,12 @@ public static class CaveDressing
         foreach (var idx in ice) blocks[idx] = Ice;
     }
 
-    // An air cell under a ceiling: a vine near the surface of a column that grows them, else a web in a corner
+    // An air cell on a floor: a pot now and then. Under a ceiling: a vine near the surface of a column that grows
+    // them, else a web in a corner
     private static void DressAir(ushort[] blocks, int x, int y, int z, int wx, int wy, int wz, int depth, CaveBiome cave,
         int vineRate)
     {
+        if (TryPot(blocks, x, y, z, wx, wy, wz, depth, cave)) return;
         if (y >= Chunk.SizeMask) return;
         var above = blocks[Chunk.Idx(x, y + 1, z)];
         // A ceiling of rock or soil: nothing hangs under a root or a buried log
@@ -157,11 +165,37 @@ public static class CaveDressing
 
     /// <summary>The share of cave corners webbed around world cell (x, y, z): 0 through most of the caves, rising to
     /// <see cref="CaveLifeConfig.WebChance"/> at the heart of a cluster.</summary>
-    internal static float WebChanceAt(int x, int y, int z)
+    internal static float WebChanceAt(int x, int y, int z) =>
+        CaveLifeConfig.WebChance * ClusterAt(x, y, z, CaveLifeConfig.WebClusterSpacing, WebClusterSalt,
+            CaveLifeConfig.WebClusterFrom, CaveLifeConfig.WebClusterFull);
+
+    /// <summary>The share of cave floor cells against a wall that hold a pot around world cell (x, y, z): 0 through
+    /// most of the caves, rising to <see cref="CaveLifeConfig.PotChance"/> at the heart of a hoard.</summary>
+    internal static float PotChanceAt(int x, int y, int z) =>
+        CaveLifeConfig.PotChance * ClusterAt(x, y, z, CaveLifeConfig.PotClusterSpacing, PotClusterSalt,
+            CaveLifeConfig.PotClusterFrom, CaveLifeConfig.PotClusterFull);
+
+    // How deep world cell (x, y, z) lies in a batch of a lattice: 0 under from, easing to 1 at full
+    private static float ClusterAt(int x, int y, int z, float spacing, int salt, float from, float full)
     {
-        var cluster = ValueLattice.Sample(x + 0.5f, y + 0.5f, z + 0.5f, CaveLifeConfig.WebClusterSpacing, WebClusterSalt);
-        return CaveLifeConfig.WebChance * MathUtils.SmoothStep(MathUtils.Clamp01(
-            (cluster - CaveLifeConfig.WebClusterFrom) / (CaveLifeConfig.WebClusterFull - CaveLifeConfig.WebClusterFrom)));
+        var cluster = ValueLattice.Sample(x + 0.5f, y + 0.5f, z + 0.5f, spacing, salt);
+        return MathUtils.SmoothStep(MathUtils.Clamp01((cluster - from) / (full - from)));
+    }
+
+    // An air cell standing on a rock or soil floor below the cave mouths, in a hoard: a pot, against a wall more
+    // often than out in the open, now and then a tall urn. Never in the magma deep, whose floors run with lava
+    private static bool TryPot(ushort[] blocks, int x, int y, int z, int wx, int wy, int wz, int depth, CaveBiome cave)
+    {
+        if (y == 0 || depth < CaveLifeConfig.PotMinDepth || cave == CaveBiome.MagmaDeep) return false;
+        var below = blocks[Chunk.Idx(x, y - 1, z)];
+        if (!BlockType.IsSolid(below) || !BlockType.Occludes(below) || BlockType.IsTreeWood(below)) return false;
+        var chance = PotChanceAt(wx, wy, wz);
+        if (chance <= 0f) return false;
+        if (!AgainstWall(blocks, x, y, z)) chance *= CaveLifeConfig.PotOpenFloorShare;
+        var hash = HellBiomes.Hash(wx, wy, wz, PotSalt);
+        if (SplitMix64.Unit(hash, 0) >= chance) return false;
+        blocks[Chunk.Idx(x, y, z)] = SplitMix64.Unit(hash, 1) * CaveLifeConfig.UrnRate < 1f ? Urn : Pot;
+        return true;
     }
 
     // Whether some in-chunk cell beside (x, y, z) is closed rock

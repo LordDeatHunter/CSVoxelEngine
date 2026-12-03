@@ -1,0 +1,83 @@
+{
+    // A squat clay pot (blocks/clay_pot.json): a foot, a lower belly, the wide belly, a shoulder, a narrow neck and a
+    // lipped rim, stacked boxes stepping in and out so the silhouette rounds, in the Java block format (opens in
+    // Blockbench). No uv: each side face crops #side at its own height and width, so the tile is painted against these
+    // elements (each one shaded across its own columns). The block's hitboxes trace them one by one.
+    "textures": {
+        "particle": "#side"
+    },
+    "elements": [
+        {
+            "from": [5, 0, 5],
+            "to": [11, 1, 11],
+            "faces": {
+                "north": { "texture": "#side" },
+                "south": { "texture": "#side" },
+                "west": { "texture": "#side" },
+                "east": { "texture": "#side" },
+                "up": { "texture": "#top" },
+                "down": { "texture": "#top", "cullface": "down" }
+            }
+        },
+        {
+            "from": [4, 1, 4],
+            "to": [12, 2, 12],
+            "faces": {
+                "north": { "texture": "#side" },
+                "south": { "texture": "#side" },
+                "west": { "texture": "#side" },
+                "east": { "texture": "#side" },
+                "up": { "texture": "#top" },
+                "down": { "texture": "#top" }
+            }
+        },
+        {
+            "from": [3, 2, 3],
+            "to": [13, 7, 13],
+            "faces": {
+                "north": { "texture": "#side" },
+                "south": { "texture": "#side" },
+                "west": { "texture": "#side" },
+                "east": { "texture": "#side" },
+                "up": { "texture": "#top" },
+                "down": { "texture": "#top" }
+            }
+        },
+        {
+            "from": [4, 7, 4],
+            "to": [12, 8, 12],
+            "faces": {
+                "north": { "texture": "#side" },
+                "south": { "texture": "#side" },
+                "west": { "texture": "#side" },
+                "east": { "texture": "#side" },
+                "up": { "texture": "#top" },
+                "down": { "texture": "#top" }
+            }
+        },
+        {
+            "from": [6, 8, 6],
+            "to": [10, 10, 10],
+            "faces": {
+                "north": { "texture": "#side" },
+                "south": { "texture": "#side" },
+                "west": { "texture": "#side" },
+                "east": { "texture": "#side" },
+                "up": { "texture": "#top" },
+                "down": { "texture": "#top" }
+            }
+        },
+        {
+            "from": [5, 10, 5],
+            "to": [11, 11, 11],
+            "faces": {
+                "north": { "texture": "#side" },
+                "south": { "texture": "#side" },
+                "west": { "texture": "#side" },
+                "east": { "texture": "#side" },
+                "up": { "texture": "#top" },
+                "down": { "texture": "#top" }
+            }
+        }
+    ]
+}

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Caves;
 using Xunit;
@@ -163,6 +164,40 @@ public sealed class CaveDressingTests
             for (var x = 0; x < Size; x++)
             for (var z = 0; z < Size; z++)
                 Assert.NotEqual(web, shallow[Chunk.Idx(x, y, z)]);
+        }
+    }
+
+    [Fact]
+    public void PotsStandOnCaveFloorsInHoardsBelowTheirCover()
+    {
+        var pot = Id("clay_pot");
+        var urn = Id("clay_urn");
+        int potted = 0, bare = 0;
+        // Deep chunks along a line: some lie in a hoard, most do not
+        for (var cx = 0; cx < 160; cx++)
+        {
+            var blocks = Tunneled(Id("stone"));
+            CaveDressing.Stamp(blocks, Column(600, Biome.Desert), null, cx * Size, 0, 0);
+            var count = 0;
+            foreach (var (x, y, z) in Cells(blocks, pot).Concat(Cells(blocks, urn)))
+            {
+                count++;
+                var floor = blocks[Chunk.Idx(x, y - 1, z)];
+                Assert.True(BlockType.IsSolid(floor) && BlockType.Occludes(floor), $"the pot at ({x}, {y}, {z}) stands on nothing");
+                Assert.True(CaveDressing.PotChanceAt(cx * Size + x, y, z) > 0f, "a pot stands outside every hoard");
+            }
+            if (count > 0) potted++;
+            else bare++;
+        }
+        Assert.True(potted > 0, "no chunk of the sample held a pot");
+        Assert.True(bare > potted, "pots should leave most of the caves bare");
+
+        // A cave mouth holds none, whatever its hoard
+        for (var cx = 0; cx < 60; cx++)
+        {
+            var shallow = Tunneled(Id("stone"));
+            CaveDressing.Stamp(shallow, Column(Size + 2, Biome.Desert), null, cx * Size, 0, 0);
+            Assert.Equal(0, Count(shallow, pot) + Count(shallow, urn));
         }
     }
 

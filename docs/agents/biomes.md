@@ -756,12 +756,17 @@ DesertEcho uses its own carve: the existing two tunnel fields sampled with X sca
 Historical issue #10 verification used `visual-examples/cave-revamp.json` (seed 1337, VOXEL_TIME=147). Its prefilled lava-bowl fixtures predate PR13 comment319; use the follow-up scenario below for current cave verification.
 
 **Cave dressing** (`WorldGen/Caves/CaveDressing.cs`, `Stage.CaveDressing` after the cave palette and before the spider dens,
-tuning `CaveLifeConfig`, Dynamic only, a `StampGateTests` row) scatters four things through the carved caves, each a hash of
+tuning `CaveLifeConfig`, Dynamic only, a `StampGateTests` row) scatters five things through the carved caves, each a hash of
 the cell and the seed read against the chunk's own cells (a neighbor outside the chunk counts as closed, like
 `CaveBiomes.RoleAt`, so a face lying on a chunk plane can be missed):
 - **Cobwebs** (`blocks/cobweb.json`, the dens' block) in cave corners: an air cell under a rock ceiling and against a wall, at
   least `WebMinDepth` under its column's top and never in the magma deep. A coarse `ValueLattice` (`WebClusterSpacing`)
   leaves most of the caves bare and webs the rest in batches (`CaveDressing.WebChanceAt`, up to `WebChance` of the corners).
+- **Pots** (`clay_pot`, one in `UrnRate` a `clay_urn`; the breakables a blade swing shatters, see `cutBySwings` in
+  `content-blocks-items.md`) on cave floors: an air cell over solid rock or soil, at least `PotMinDepth` under its
+  column's top and never in the magma deep. A coarser `ValueLattice` of its own (`PotClusterSpacing`) gathers them in
+  hoards (`CaveDressing.PotChanceAt`, up to `PotChance` of the floor cells against a wall, `PotOpenFloorShare` of that
+  out in the open). A floor cell is tried before the ceiling rules, so a low gap holds a pot rather than a web.
 - **Vines** (`jungle_vine`) under the ceilings within `VineMaxDepth` of the surface in the biomes that grow them
   (`BiomeTraits.HangsCaveVines`: forest, savanna, jungle; one ceiling cell in `VineRate`, a jungle's in `VineJungleRate`),
   1..`VineMaxLength` cells, each under a solid ceiling or the vine over it. Nothing hangs under tree wood.

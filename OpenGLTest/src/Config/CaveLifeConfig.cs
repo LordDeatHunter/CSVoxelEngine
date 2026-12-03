@@ -2,8 +2,8 @@ namespace VoxelEngine.Config;
 
 /// <summary>
 /// Tuning of the scattered cave dressing (<see cref="VoxelEngine.WorldGen.Caves.CaveDressing"/>): the cobwebs strung in
-/// cave corners, the vines hanging near the surface, the loam (dirt and grass) the shallow caves of grassy land wear,
-/// and the ice regions of the frozen caves.
+/// cave corners, the clay pots standing in hoards on the floors, the vines hanging near the surface, the loam (dirt and
+/// grass) the shallow caves of grassy land wear, and the ice regions of the frozen caves.
 /// </summary>
 public static class CaveLifeConfig
 {
@@ -25,6 +25,28 @@ public static class CaveLifeConfig
 
     /// <summary>The share of corner cells webbed at the heart of a cluster.</summary>
     public const float WebChance = 0.4f;
+
+    // --- Pots (the breakables) ---
+
+    /// <summary>Blocks under its column's top before a cave floor can hold a pot: none at a cave mouth.</summary>
+    public const int PotMinDepth = 16;
+
+    /// <summary>Spacing of the lattice the pot hoards follow, blocks: pots stand in groups, far apart.</summary>
+    public const float PotClusterSpacing = 36f;
+
+    /// <summary>The cluster value pots start at and the one they are thickest from (0..1); most of the caves lie
+    /// under the first and hold none.</summary>
+    public const float PotClusterFrom = 0.7f;
+    public const float PotClusterFull = 0.85f;
+
+    /// <summary>The share of floor cells against a wall that hold a pot at the heart of a hoard.</summary>
+    public const float PotChance = 0.3f;
+
+    /// <summary>A floor cell out in the open holds a pot this much less often than one against a wall.</summary>
+    public const float PotOpenFloorShare = 0.2f;
+
+    /// <summary>One pot in this many is a tall urn.</summary>
+    public const int UrnRate = 4;
 
     // --- Hanging vines ---
 

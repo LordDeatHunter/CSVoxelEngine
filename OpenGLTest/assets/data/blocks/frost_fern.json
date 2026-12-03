@@ -4,6 +4,7 @@
   "name": "Frost Fern",
   "model": { "parent": "block/cross", "textures": { "cross": "frost_fern" } },
   "hardness": 0,
+  "cutBySwings": true,
   "solid": false,
   "occludes": false,
   "castsAO": false,

@@ -6,6 +6,7 @@
   "name": "Jungle Vine",
   "model": { "parent": "block/cross", "textures": { "cross": "jungle_vine" } },
   "hardness": 0,
+  "cutBySwings": true,
   "solid": false,
   "occludes": false,
   "castsAO": false,

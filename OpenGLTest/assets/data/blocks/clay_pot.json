@@ -1,0 +1,27 @@
+{
+  // A breakable: an old clay pot standing on a cave floor (CaveDressing). Any blade swing that reaches it shatters it
+  // (cutBySwings, like a cobweb), and so does a punch or a pick in a moment, spilling a little loot
+  // (loot/clay_pot.json). Solid by its hitboxes, the model's stacked boxes one by one
+  // (models/block/clay_pot.json), and it never blocks a swing's line, so a row of pots goes in one sweep.
+  // Placeholder art (USER_TODO.md).
+  "name": "Clay Pot",
+  "model": { "parent": "block/clay_pot", "textures": { "side": "clay_pot_side", "top": "clay_pot_top" } },
+  "hardness": 0.5,
+  "cutBySwings": true,
+  "collidesByHitbox": true,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "hasItem": false,
+  "needsSupport": true,
+  "blocksSight": false,
+  "sfx": "hit_rock",
+  "hitbox": [
+    { "min": [0.3125, 0, 0.3125], "max": [0.6875, 0.0625, 0.6875] },
+    { "min": [0.25, 0.0625, 0.25], "max": [0.75, 0.125, 0.75] },
+    { "min": [0.1875, 0.125, 0.1875], "max": [0.8125, 0.4375, 0.8125] },
+    { "min": [0.25, 0.4375, 0.25], "max": [0.75, 0.5, 0.75] },
+    { "min": [0.375, 0.5, 0.375], "max": [0.625, 0.625, 0.625] },
+    { "min": [0.3125, 0.625, 0.3125], "max": [0.6875, 0.6875, 0.6875] }
+  ]
+}
