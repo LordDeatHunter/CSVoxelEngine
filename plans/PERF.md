@@ -145,12 +145,16 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   L2 8-block to 2048; chunks load to 256, so L0's inner half sits under drawn chunks unless a whole region is buried.
   - **Instruments in the tree**: the `lodPass` row is the far terrain alone and `lodTrees` its instanced tree proxies
     (split 2026-12-03), so the first capture already says which half it is.
-  - **Suspects, cheapest test first**: (1) tree proxies (read `lodTrees`); (2) overdraw: the LOD draws before the chunks
-    and coarsest level first, so every near pixel is shaded as LOD and then again as a chunk (test: a `// TEMP-DIAG`
-    samples-passed query per level, and a pair with the LOD drawn after `worldPass`, which the depth test then rejects
-    under the chunks); (3) the shader: the LOD rides the full chunk program (shadow taps, AO, fog, the material
-    terms) where a far pixel needs little of it; (4) triangle count per level (skirts on steep relief, the
-    `ProxyCanopy` extrusion) against region count; (5) the partly covered L0 regions under the chunk ring.
+  - **First split (2026-12-03, one run each)**: it is the tree proxies. Shore: `lodPass` 3.8 + `lodTrees` 19.5 GPU ms of
+    a 48 ms frame; jungle: 2.2 + 16.9 of 49. The far terrain itself is cheap.
+  - **Suspects, cheapest test first**: (1) the proxy fragment shader opens with `discard` (`TreeTileVisible`, the
+    per-tile visibility mask in `test-fragment.glsl`), which on most GPUs turns off early depth rejection for the whole
+    draw, and the proxies draw before `worldPass`, so every proxy pixel under the chunk ring runs the full chunk shader
+    and is then overdrawn (test: a `// TEMP-DIAG` pair without the discard, and one with `lodTrees` drawn after
+    `worldPass`); (2) instance and triangle counts per level (`LodTreeGpuPool` templates x instances) against the
+    pixels they cover (a samples-passed query per level); (3) the shader: proxies ride the full chunk program (shadow
+    taps, AO, fog, material terms) where a far pixel needs little of it; (4) the shadow pass draws proxies too
+    (`shadowFar`); (5) the partly covered L0 regions under the chunk ring.
   - **Protocol**: interleaved pairs at the perf-lab worldgen-settled pose and the shore pose (`refl-shore`: 4325.5, 6.5,
     -75.5, yaw 85, pitch -8) on the T1000, before/after worktrees as in the perf-capture skill. **Invariant**: the far
     terrain looks the same; LOD nesting and burial unchanged; GL on the main thread.
