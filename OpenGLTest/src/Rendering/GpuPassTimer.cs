@@ -1,5 +1,6 @@
 using System;
 using Silk.NET.OpenGL;
+using VoxelEngine.Rendering.Geometry;
 
 namespace VoxelEngine.Rendering;
 
@@ -16,11 +17,14 @@ internal sealed class GpuPassTimer : IDisposable
     // ring slot (see BeginGpuPass). GL forbids nesting TIME_ELAPSED, but consecutive
     // non-overlapping ranges are legal, so the passes are bracketed one after another and
     // each range lands in its own query. A result is only ever read when its slot comes
-    // back around, a few frames late, so this never stalls. Three slots cover the usual
-    // one-to-two frame latency. EntityPass runs in three segments per frame (the opaque entities,
-    // the depth-less and blended ones after the contact-AO pass, then
+    // back around, a few frames late, so this never stalls. The ring must outlast how far the CPU can
+    // run ahead of the GPU, or a GPU-bound frame finds every query still pending and drops it (the
+    // overlay then reads "--" exactly when the GPU is the bottleneck): the chunk draw ring lets the CPU
+    // get ChunkDrawBatch.Slots frames ahead, and this frame's drain runs before that frame's fence
+    // wait, so a result is certain only two frames past that. EntityPass runs in three segments per
+    // frame (the opaque entities, the depth-less and blended ones after the contact-AO pass, then
     // bubbles after the water pass), hence up to MaxGpuSegments ranges per (pass, slot).
-    private const int GpuRingSize = 3;
+    private const int GpuRingSize = ChunkDrawBatch.Slots + 2;
     private const int MaxGpuSegments = 3;
     // Every section, not just the render passes: UiPass is no longer the last enum value, and an
     // out-of-range index inside BeginGpuPass would fail silently, so size by the enum.
@@ -79,8 +83,8 @@ internal sealed class GpuPassTimer : IDisposable
         // The drain stays UNCONDITIONAL whatever the gate says, and that is load-bearing: a
         // _gpuPassPending entry written while the gate was open must still be cleared after the gate
         // closes, or that slot is reused with a stale pending flag forever. It also means a
-        // gate-closed frame is not necessarily query-free — with GpuRingSize == 3 the queries issued on
-        // a timed frame k are drained on frame k+3, which is itself a gate-closed frame.
+        // gate-closed frame is not necessarily query-free — the queries issued on a timed frame k are
+        // drained on frame k + GpuRingSize, which is itself a gate-closed frame.
         for (var s = 0; s < GpuSectionCount; s++)
         for (var g = 0; g < MaxGpuSegments; g++)
         {
@@ -140,7 +144,8 @@ internal sealed class GpuPassTimer : IDisposable
         _gpuPassSegUsed[s]++;
     }
 
-    /// <summary>Moves the query ring on; the drained slot is reused two frames later.</summary>
+    /// <summary>Moves the query ring on; a slot is drained and reused <see cref="GpuRingSize"/> frames after it was
+    /// filled.</summary>
     internal void EndGpuFrame()
     {
         _gpuSlot = (_gpuSlot + 1) % GpuRingSize;
