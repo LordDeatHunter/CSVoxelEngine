@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -93,6 +93,27 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   only when they change (see Landed results); every entity, drop and rig-part draw still uploads its model and MVP
   matrices. Computing the MVP in the vertex shader from a per-pass view-projection would drop one of the two, and a
   per-frame UBO plus per-object instance data most of the rest.
+
+- [ ] **`F24` The generated world on a low-end GPU** - P1, M. **Measured** (2026-12-03, Quadro T1000 Max-Q 4 GB laptop,
+  Release, `tools/perf-lab.ps1`, VOXEL_TIME=147, one run): the settled generated world (`perf-lab/worldgen.json`,
+  hovering at the origin, 17,077 chunks, 889 visible) is GPU-bound at 96 ms (10 fps): `reflect` 32.0, `lodPass` 24.1,
+  `worldPass` 13.2, `shadowNear` 12.2, `shadowFar` 9.9 GPU ms. Every isolated lab row runs at 65-320 fps: void 3.1 ms,
+  flat 6.5 (`lodPass` 1.2 GPU), flat without LOD 5.3, a sea-level 192x192 pool in view 11.7, 81 grown oaks 15.0
+  (`shadowNear` 3.5 GPU, `chunkApply` 3.2 CPU), 300 mobs 7.6 (`entityPass` + `shadowNear` CPU 4.3), big stone
+  shapes 7.6. So no single lab feature explains the 96 ms: the cost is in what worldgen adds on top, first the mirror
+  (it redraws the opaque world) and the far LOD (20x the flat floor's).
+  - **Next**: (1) at the worldgen pose, pair runs with `GameSettings.WaterReflections` off and the reflection quality
+    lowered to price the mirror; (2) find what makes the generated LOD 20x the flat one (tree proxies, region count,
+    terrain relief) with a lab scenario per suspect or the F25 toggles; (3) once priced, a GPU-tier default (reflection
+    and shadow quality, LOD distance) for 4 GB / Max-Q class cards. **Verify**: perf-lab worldgen-settled GPU column,
+    interleaved pairs. **Invariant**: no visual change at the default quality on a desktop GPU.
+
+- [ ] **`F25` Worldgen feature isolation in the perf lab** - P2, M. The `WorldGenerationConfig` / `WorldFeatureConfig`
+  `*Enabled` flags are `const`, so switching one off means a rebuild. Read them as `static readonly` from a
+  `VOXEL_WORLDGEN_OFF=caves,trees,...` (or an allow-list) list parsed once at startup, so a perf-lab run can
+  generate the real world minus one feature (or with one feature only) and narrow F24 down segment by segment.
+  **Invariant**: with the variable unset, worldgen is byte-identical (the tier-1 JIT folds a `static readonly` bool
+  like a const); worldgen stays a pure function of position and seed.
 
 ### B. Worldgen, meshing and streaming
 
