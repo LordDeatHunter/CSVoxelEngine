@@ -104,6 +104,9 @@ public enum NetEntityKind : byte
 
     // One body segment of a sandworm, sharing its worm's id
     SandwormSegment = 78,
+
+    // A player's cast fishing lure (F-9)
+    Lure = 79,
 }
 
 /// <summary>
@@ -134,6 +137,8 @@ public enum NetEntityKind : byte
 /// King's shrapnel) uses <see cref="ItemId"/> (the item it is drawn as), <see cref="Velocity"/> (which a client flies it on
 /// along between snapshots) and <see cref="Ammo"/> (its thrower's player id, 0 for a mob's, so the thrower's own client,
 /// which draws its own copy, skips it).
+/// A fishing lure uses <see cref="Ammo"/> (its angler's player id), <see cref="ItemId"/> (the bait on its hook, 0 for
+/// none), <see cref="Health"/> (<see cref="NetLureFloating"/> and <see cref="NetLureBitten"/>) and <see cref="Velocity"/>.
 /// Every entry ends with
 /// <see cref="Effects"/>, a mob's active status effects as a bitmask of each effect's
 /// <c>StatusEffect.Bit</c> (0 for every other kind); the client drops the bits no loaded effect owns.
@@ -147,6 +152,12 @@ public readonly record struct NetEntity(NetEntityKind Kind, int Id, Vector3 Posi
     /// <summary>The flag a <see cref="NetEntityKind.Projectile"/> entry's health field carries for a critical bow shot
     /// (<see cref="Entities.ThrownProjectile.Critical"/>); its yaw field carries the projectile's gravity share (protocol 107).</summary>
     public const int NetProjectileCritical = 1;
+
+    /// <summary>The flag a <see cref="NetEntityKind.Lure"/> entry's health field carries while it floats on water.</summary>
+    public const int NetLureFloating = 1;
+
+    /// <summary>The flag a <see cref="NetEntityKind.Lure"/> entry's health field carries while a fish has it.</summary>
+    public const int NetLureBitten = 2;
 
     /// <summary>Whether <paramref name="kind"/> is a mob (a slime, a goblin, a hell, sky, cave or tower mob or a wild
     /// animal), the only kinds the client's mob reconcile spawns; drops, primed TNT and falling blocks are mirrored apart.</summary>

@@ -59,6 +59,16 @@ public static class WorldIntentCodec
                 break;
             case NetIntentKind.Respawn:
             case NetIntentKind.AirJump:
+            case NetIntentKind.FishReel:
+                break;
+            case NetIntentKind.FishCast:
+                writer.Write(intent.Charge);
+                break;
+            case NetIntentKind.FishInput:
+                writer.Write((byte)intent.Slot);
+                break;
+            case NetIntentKind.FishBait:
+                writer.WriteId(intent.Recipe);
                 break;
             case NetIntentKind.Cast:
                 writer.Write((byte)intent.Slot);
@@ -106,7 +116,7 @@ public static class WorldIntentCodec
     {
         seq = reader.ReadInt();
         var kind = (NetIntentKind)reader.ReadByte();
-        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.PickRecipe)
+        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.FishBait)
             throw new InvalidDataException($"unknown world intent {(byte)kind}");
 
         var eye = reader.ReadVector3();
@@ -172,7 +182,24 @@ public static class WorldIntentCodec
             }
             case NetIntentKind.Respawn:
             case NetIntentKind.AirJump:
+            case NetIntentKind.FishReel:
                 return new WorldIntent(kind, eye, direction);
+            case NetIntentKind.FishCast:
+            {
+                var charge = reader.ReadFloat();
+                if (!float.IsFinite(charge))
+                    throw new InvalidDataException("world intent charge is not finite");
+                return new WorldIntent(kind, eye, direction, Charge: Math.Clamp(charge, 0f, 1f));
+            }
+            case NetIntentKind.FishInput:
+            {
+                var buttons = reader.ReadByte();
+                if ((buttons & ~(WorldIntent.FishLeftBit | WorldIntent.FishRightBit)) != 0)
+                    throw new InvalidDataException($"bad fishing buttons {buttons}");
+                return new WorldIntent(kind, eye, direction, Slot: buttons);
+            }
+            case NetIntentKind.FishBait:
+                return new WorldIntent(kind, eye, direction, Recipe: reader.ReadId());
             case NetIntentKind.UseCharge:
             case NetIntentKind.HeavyCharge:
                 return new WorldIntent(kind, eye, direction, Slot: reader.ReadBool() ? 1 : 0);

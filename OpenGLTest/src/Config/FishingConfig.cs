@@ -13,6 +13,8 @@ public static class FishingConfig
     public const float LineDangleBlocks = 0.45f;
     public const float LineSagPerBlock = 0.08f;
     public const float LineMaxSagBlocks = 1.2f;
+    // Under a cast bobber the hook hangs LureLeaderBlocks down its leader
+    public const float LureLeaderBlocks = 0.35f;
 
     // --- The cast (FishingCast) ---
     // Holding right-click winds the rod up over CastChargeSeconds; a release below CastMinCharge casts nothing. The lure
@@ -26,22 +28,29 @@ public static class FishingConfig
 
     // --- The lure (FishingLure) ---
     // It falls under LureGravityScale of the usual pull, floats on water with its middle LureFloatDepthBlocks under the
-    // surface (the BodyMotion float, damped) and rests on any solid it lands on. Out further than MaxLineBlocks from its
+    // surface and rests on any solid it lands on. A bobber is light: the water kills its plunge at LureFloatDrag and it
+    // bobs back up at LureBuoyancyStiffness per block under, at most LureRiseSpeed. Out further than MaxLineBlocks from its
     // angler, or longer than LureMaxSeconds out, it is reeled in by itself. A bitten lure dips LureBiteDipBlocks under.
     public const float LureGravityScale = 0.7f;
     public const float LureHalfExtent = 0.12f;
     public const float LureFloatDepthBlocks = 0.05f;
     public const float LureBiteDipBlocks = 0.18f;
     public const float LureWaterDrag = 3.5f;
+    public const float LureFloatDrag = 12f;
+    public const float LureBuoyancyStiffness = 12f;
+    public const float LureRiseSpeed = 4f;
     public const float MaxLineBlocks = 30f;
     public const float LureMaxSeconds = 300f;
 
     // --- Attraction and the bite (FishingLure, FishingManager) ---
     // A lure that has floated LureSettleSeconds draws fish: every AttractIntervalSeconds the nearest calm fish within
     // LureRangeBlocks (times the bait's range) that no lure draws yet turns toward it, swimming at
-    // LureApproachSpeedFactor of its cruise. Within BiteReachBlocks of the lure a drawn fish bites with
+    // LureApproachSpeedFactor of its cruise. Within BiteReachBlocks of the lure (across; BiteReachUpDownBlocks up or
+    // down) a drawn fish bites with
     // BiteChancePerSecond (times the bait's bite) each second; a bitten lure is the one fish's alone. A fish that has
-    // nosed about for LureLoseInterestSeconds without biting swims off.
+    // nosed about for LureLoseInterestSeconds without biting swims off, shunning lures for LureShunSeconds. A drawn fish
+    // noses LureNoseDepthBlocks under the lure; a hooked one thrashes in a loop HookedThrashBlocks wide about it at
+    // HookedThrashHz.
     public const float LureSettleSeconds = 1.2f;
     public const float AttractIntervalSeconds = 1f;
     public const float LureRangeBlocks = 9f;
@@ -49,6 +58,11 @@ public static class FishingConfig
     public const float BiteReachBlocks = 1.1f;
     public const float BiteChancePerSecond = 0.3f;
     public const float LureLoseInterestSeconds = 20f;
+    public const float LureShunSeconds = 15f;
+    public const float LureNoseDepthBlocks = 0.5f;
+    public const float HookedThrashBlocks = 0.9f;
+    public const float HookedThrashHz = 0.6f;
+    public const float BiteReachUpDownBlocks = 1.5f;
 
     // --- The reel minigame (FishingMinigame) ---
     // The marker starts at 0. The fish pulls it toward one end with PullBase plus PullPerBlock per block of its body
@@ -70,7 +84,14 @@ public static class FishingConfig
     public const float OutsideRecoverRate = 0.5f;
     public const float SpookSeconds = 6f;
 
+    // A finished game's bar stays up ResultShowSeconds, naming how it ended.
+    public const float ResultShowSeconds = 1.6f;
+
     // --- The catch ---
-    // A landed fish flies from the lure to its angler as a drop launched at CatchFlightSeconds' worth of arc.
+    // A landed fish's loot leaves CatchLaunchLiftBlocks above the lure and flies to CatchAimBelowEyeBlocks under its
+    // angler's eye in CatchFlightSeconds. While hooked, the fish tugs the lure toward itself at LureTugAccel.
     public const float CatchFlightSeconds = 0.8f;
+    public const float CatchLaunchLiftBlocks = 0.5f;
+    public const float CatchAimBelowEyeBlocks = 0.6f;
+    public const float LureTugAccel = 6f;
 }

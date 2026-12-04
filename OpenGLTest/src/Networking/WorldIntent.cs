@@ -108,6 +108,21 @@ public enum NetIntentKind : byte
     /// index into its kind's <see cref="Simulation.Power.MachineRecipes.For"/>, or -1 for auto. The server judges the
     /// wrench in hand and the reach; the pick reaches every client on the station snapshot (protocol 131).</summary>
     PickRecipe = 22,
+
+    /// <summary>A fishing rod's cast at <see cref="WorldIntent.Charge"/> (0..1) from the eye along the aim: the server throws
+    /// the lure (<see cref="Simulation.Fishing.FishingManager.Cast"/>).</summary>
+    FishCast = 23,
+
+    /// <summary>Reels the player's cast lure back in (refused while a fish is on the hook).</summary>
+    FishReel = 24,
+
+    /// <summary>The reel minigame's buttons: <see cref="WorldIntent.Slot"/> bit 0 holds left, bit 1 right. Sent on every
+    /// change while a fish is on the hook; the server's minigame reads the last one.</summary>
+    FishInput = 25,
+
+    /// <summary>The bait menu's pick: <see cref="WorldIntent.Recipe"/> is the bait item put on the selected rod's hook, or 0
+    /// to take it off (<see cref="Simulation.Fishing.RodBaiting.Apply"/>).</summary>
+    FishBait = 26,
 }
 
 /// <summary>Which left-click attack an <see cref="NetIntentKind.Attack"/> intent carries (see
@@ -196,7 +211,7 @@ public readonly record struct WorldIntent(
     /// answers it with an inventory snapshot.</summary>
     public bool PredictsInventory =>
         Kind is NetIntentKind.Place or NetIntentKind.Use or NetIntentKind.Throw or NetIntentKind.Forge
-            or NetIntentKind.Shoot;
+            or NetIntentKind.Shoot or NetIntentKind.FishBait;
 
     /// <summary>Whether the intent may only be sent at the edit rate
     /// (<see cref="NetworkConfig.NetEditIntentsPerSecond"/>). A cast draws one edit token too, as a
@@ -205,7 +220,8 @@ public readonly record struct WorldIntent(
         Kind is NetIntentKind.BreakComplete or NetIntentKind.Place or NetIntentKind.Use or NetIntentKind.Throw
             or NetIntentKind.Cast or NetIntentKind.Hammer or NetIntentKind.Waystone or NetIntentKind.Forge
             or NetIntentKind.StumpHit or NetIntentKind.SelectMetal or NetIntentKind.UseCharge or NetIntentKind.HeavyCharge
-            or NetIntentKind.Shoot or NetIntentKind.SideConfig or NetIntentKind.AirJump or NetIntentKind.PickRecipe;
+            or NetIntentKind.Shoot or NetIntentKind.SideConfig or NetIntentKind.AirJump or NetIntentKind.PickRecipe
+            or NetIntentKind.FishCast or NetIntentKind.FishReel or NetIntentKind.FishBait;
 
     public static WorldIntent BreakStart(Vector3 eye, Vector3 direction, Vector3 cell) =>
         new(NetIntentKind.BreakStart, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true);
@@ -236,6 +252,21 @@ public readonly record struct WorldIntent(
 
     public static WorldIntent Shoot(Vector3 eye, Vector3 direction, float charge01, bool offhand) =>
         new(NetIntentKind.Shoot, eye, direction, Charge: charge01, Slot: offhand ? 1 : 0);
+
+    public static WorldIntent FishCast(Vector3 eye, Vector3 direction, float charge01) =>
+        new(NetIntentKind.FishCast, eye, direction, Charge: charge01);
+
+    public static WorldIntent FishReel(Vector3 eye, Vector3 direction) =>
+        new(NetIntentKind.FishReel, eye, direction);
+
+    /// <summary>The bit of <see cref="Slot"/> a <see cref="NetIntentKind.FishInput"/> sets for each held button.</summary>
+    public const int FishLeftBit = 1, FishRightBit = 2;
+
+    public static WorldIntent FishInput(Vector3 eye, Vector3 direction, bool left, bool right) =>
+        new(NetIntentKind.FishInput, eye, direction, Slot: (left ? FishLeftBit : 0) | (right ? FishRightBit : 0));
+
+    public static WorldIntent FishBait(Vector3 eye, Vector3 direction, ushort baitId) =>
+        new(NetIntentKind.FishBait, eye, direction, Recipe: baitId);
 
     public static WorldIntent AttackWith(Vector3 eye, Vector3 direction, NetAttackKind attack) =>
         new(NetIntentKind.Attack, eye, direction, Attack: attack);

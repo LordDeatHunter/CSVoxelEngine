@@ -224,12 +224,21 @@ public class World
     /// <summary>Throwing: the Q-drop, the throw charge and release, and the flying thrown items.</summary>
     internal ThrowAction Throws { get; }
 
-    /// <summary>The local player's id among the anglers whose rods the renderer draws.</summary>
-    internal int LocalAnglerId => 0;
+    /// <summary>Fishing: the lures, bites and reel minigames (authoritative worlds; a client mirrors only the lures).</summary>
+    internal FishingManager Fishing { get; }
 
-    /// <summary>What the held rod of player <paramref name="playerId"/> shows (<see cref="AnglerLook"/>).</summary>
-    internal AnglerLook AnglerLookOf(int playerId) =>
-        playerId == LocalAnglerId ? new AnglerLook(null, false, RodBait.Of(RodBait.HeldRod(Inventory)).BaitId) : default;
+    /// <summary>Every lure out: this world's own, or a client's mirrors of the server's.</summary>
+    internal IReadOnlyList<FishingLure> Lures => _clientMode ? ClientMirror.Lures.Lures : Fishing.Lures;
+
+    /// <summary>The local player's reel minigame bar: its own game's, or the server's (null while none is up).</summary>
+    internal FishingBarState? LocalFishingBar => _clientMode ? ClientMirror.FishingBar : Fishing.BarOf(LocalAnglerId);
+
+    /// <summary>The local player's id among the anglers (0 in singleplayer, the server's id for this client).</summary>
+    internal int LocalAnglerId => _clientMode ? ClientMirror.SelfId : 0;
+
+    /// <summary>What the held rod of player <paramref name="playerId"/> shows, its hook baited with
+    /// <paramref name="heldBait"/> while no lure is out (<see cref="AnglerLook.Of"/>).</summary>
+    internal AnglerLook AnglerLookOf(int playerId, ushort heldBait) => AnglerLook.Of(playerId, Lures, heldBait);
 
     /// <summary>The station and openable right-clicks: campfire, quern, kiln, cast mold, door and trapdoor.</summary>
     internal BlockInteractions Interactions { get; }
@@ -657,6 +666,7 @@ public class World
             Throws = new ThrowAction(this, _chunkManager, _dropManager, _goblins, _hellMobs, _caveMobs, _skeletons, _kings,
                 _sandworms, _wildlife, _mobs, _projectiles, clientMode, serverMode ? null : _leaves);
             DoorSwings = new DoorSwings(_chunkManager);
+            Fishing = new FishingManager(FlagInventoryChanged);
             Interactions = new BlockInteractions(this, _chunkManager, _dropManager, _campfires, _querns, _kilns,
                 _casting, _fluidManager, _leafDecay);
             ItemUse = new WorldItemUse(this, _chunkManager, _dropManager, _fluidManager, _leafDecay, _falling,
@@ -1167,7 +1177,7 @@ public class World
     }
 
     // A server resends a player's inventory snapshot once its discovered list changed
-    private void FlagInventoryChanged(PlayerContext player)
+    internal void FlagInventoryChanged(PlayerContext player)
     {
         if (!_serverMode) return;
         foreach (var connected in ServerPlayers)
@@ -1352,6 +1362,7 @@ public class World
         Throws.UpdateThrown((float)deltaTime);
         // The server's projectiles fly on between its snapshots
         ClientMirror.AdvanceProjectiles((float)deltaTime);
+        ClientMirror.Lures.Advance((float)deltaTime);
         ClientMirror.AnimateDrops((float)deltaTime);
         Throws.RefreshProjectiles();
         Ambient.UpdateSplashes((float)deltaTime);
@@ -1523,6 +1534,9 @@ public class World
         // The mobs: their targets, the slime and goblin updates and the damage they deal (MobDirector)
         Director.Update(deltaTime);
         TempWebs.Update((float)deltaTime, _mobs);
+        // After the fish moved; the local angler's eye is refreshed for the line's reach (a server's players carry theirs)
+        if (!_serverMode) LocalPlayer.LocalContext();
+        Fishing.Update((float)deltaTime, _chunkManager, Wildlife, _dropManager);
         _skeletonRattle?.Tick((float)deltaTime, Skeletons, Camera.Position);
         if (_wildlifeCalls != null)
             foreach (var calls in _wildlifeCalls)

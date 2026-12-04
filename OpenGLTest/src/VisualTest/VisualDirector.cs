@@ -392,6 +392,12 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "fish":
+                Fish(step);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} fish {step.Action} {step.Text}");
+                Advance();
+                break;
+
             case "forge":
                 RunUi("forge", u => u.Forge(step.Action!, step.Pos, step.Row - 1));
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} forge {step.Action}");
@@ -708,6 +714,40 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
 
     // A UI step runs against the live UI; a refusal (no world playing, a creative row, no staff) stops the run
     // naming the step, like the other run-time checks.
+    // The rod's menu goes through the live UI; the cast, the bite, the held buttons and the reel act on the world's
+    // fishing as the rod's input does in singleplayer
+    private void Fish(VisualStep step)
+    {
+        var context = world.LocalPlayer.LocalContext();
+        switch (step.Action)
+        {
+            case "menu" or "bait":
+                RunUi("fish", u => u.Fish(step.Action!, step.Text));
+                return;
+            case "cast":
+                if (!world.Fishing.Cast(context, step.Scale, world.GetChunkManager()))
+                    throw new InvalidOperationException($"Step {_step + 1} (fish cast) cast nothing: select a rod with no line out.");
+                world.Player.ReleaseThrow(step.Scale);
+                return;
+            case "bite":
+                // A fish that already bit by itself is as good as a forced one
+                if (world.Fishing.IsPlaying(world.LocalAnglerId)) return;
+                if (!world.Fishing.ForceBite(world.LocalAnglerId, world.Wildlife))
+                {
+                    var lure = world.Fishing.LureOf(world.LocalAnglerId);
+                    throw new InvalidOperationException($"Step {_step + 1} (fish bite) found no calm fish near a floating lure "
+                        + $"(lure {lure?.Position}, floating {lure?.InWater}, bitten {lure?.IsBitten}).");
+                }
+                return;
+            case "hold":
+                world.Fishing.SetInput(world.LocalAnglerId, step.Text == "left", step.Text == "right");
+                return;
+            case "reel":
+                world.Fishing.Reel(context);
+                return;
+        }
+    }
+
     private void RunUi(string op, Action<IScenarioUi> action)
     {
         if (ui == null)

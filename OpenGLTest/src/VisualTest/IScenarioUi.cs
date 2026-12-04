@@ -72,6 +72,12 @@ public interface IScenarioUi
     void Forge(string action, Vector3? cell, int card);
 
     /// <summary>
+    /// Drives the fishing rod's bait menu: <c>menu</c> opens it (a rod in hand, as a crouched right-click needs) and
+    /// <c>bait</c> picks the bait item named <paramref name="item"/> (a file name) in it.
+    /// </summary>
+    void Fish(string action, string? item);
+
+    /// <summary>
     /// Drives the wrench's side configuration: <c>open</c> opens it on the pipe or machine at <paramref name="cell"/> (a
     /// wrench in hand, as a right-click needs), <c>set</c> gives side <paramref name="face"/> (0-based,
     /// <c>SideRoles.Faces</c> order) the role named <paramref name="role"/> (pull, push, both or none) and the connection

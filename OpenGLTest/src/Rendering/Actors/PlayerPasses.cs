@@ -35,6 +35,11 @@ internal sealed class PlayerPasses : IDisposable
     // Rods of a bow string, a fishing line or a hook: one unit cube per color, stretched per segment (BowString.Segment)
     private readonly Dictionary<Rgba, Mesh> _stringRods = new();
 
+    // The cast lure's bobber model and skin, loaded on the first lure drawn
+    private const string BobberModelPath = "assets/models/item/fishing_bobber.bbmodel";
+    private Mesh? _bobberMesh;
+    private uint _bobberTexture;
+
     // Armor shells, built on first use per (part, piece): the part's cuboids grown a little and tinted by the piece
     private readonly Dictionary<(string Part, ushort Piece), Mesh> _armorMeshes = new();
 
@@ -47,12 +52,15 @@ internal sealed class PlayerPasses : IDisposable
     /// <summary>The armor the local player wears, set once a frame by the world renderer; the mirror pass reads it too.</summary>
     internal ArmorLook LocalArmor { get; set; } = ArmorLook.None;
 
-    /// <summary>What each player's held fishing rod shows (where its line ends, its bait), by player id, set once a frame
-    /// by the world renderer; the local player's own is <see cref="LocalAnglerId"/>'s.</summary>
-    internal Func<int, AnglerLook>? AnglerOf { get; set; }
+    /// <summary>What a player's held fishing rod shows (where its line ends, its bait), by player id and the bait on the
+    /// held rod's hook, set by the world renderer; the local player's own is <see cref="LocalAnglerId"/>'s.</summary>
+    internal Func<int, ushort, AnglerLook>? AnglerOf { get; set; }
 
     /// <summary>The local player's id among the anglers (0 in singleplayer, the session's own id when connected).</summary>
     internal int LocalAnglerId { get; set; }
+
+    /// <summary>The bait on the local player's held rod, set once a frame by the world renderer.</summary>
+    internal ushort LocalBait { get; set; }
 
     // The hook's rods: a dull iron
     private static readonly Rgba HookColor = new(96, 100, 108);
@@ -201,7 +209,7 @@ internal sealed class PlayerPasses : IDisposable
         if (DrawItemSprite(item, 0, model, viewProj, light, inHand: true) && item.Bow is { } bow)
             DrawBowString(remote.Model, bow, model, remote.Eye, remote.Yaw, remote.Pitch, 0f, viewProj, light);
         if (!offhand && item.Rod is { } rod)
-            DrawRodLine(rod, model, 0f, AnglerOf?.Invoke(remote.Id) ?? default, Vector3Utils.FromYawPitch(remote.Yaw, 0f),
+            DrawRodLine(rod, model, 0f, AnglerOf?.Invoke(remote.Id, remote.HeldBait) ?? default, Vector3Utils.FromYawPitch(remote.Yaw, 0f),
                 viewProj, light);
         _owner.BindEntityTextures(false);
     }
@@ -312,7 +320,7 @@ internal sealed class PlayerPasses : IDisposable
                     light);
             if (!offhand && type.Rod is { } rod)
                 DrawRodLine(rod, model, backOffset / PlayerModel.FirstPersonBodyBack,
-                    AnglerOf?.Invoke(LocalAnglerId) ?? default, Vector3Utils.FromYawPitch(camera.PlayerYaw, 0f), viewProj,
+                    AnglerOf?.Invoke(LocalAnglerId, LocalBait) ?? default, Vector3Utils.FromYawPitch(camera.PlayerYaw, 0f), viewProj,
                     light);
             _owner.BindWorldTextures();
             return;
@@ -404,6 +412,53 @@ internal sealed class PlayerPasses : IDisposable
             DrawItemSprite(bait, 0, FishingLine.Bait(end, facing), viewProj, light);
     }
 
+    /// <summary>
+    /// Draws every cast lure (<see cref="FishingLure"/>): the bobber riding the water with its water line at the surface
+    /// (<see cref="FishingLine.Bobber"/>, so a bitten lure's dip pulls it under), and below it the short leader to the hook
+    /// and the bait it carries. Leaves the white texture (or the bait's) on unit 0.
+    /// </summary>
+    internal void RenderLures(Camera camera, IReadOnlyList<FishingLure> lures)
+    {
+        if (camera == null || lures.Count == 0) return;
+        _owner.WorldShader.Use();
+        _owner.BindWorldTextures();
+        var viewProj = camera.GetViewProjection();
+        var facing = Vector3Utils.FromYawPitch(camera.Yaw, 0f);
+        foreach (var lure in lures)
+        {
+            var light = _owner.LightAt(lure.Position);
+            DrawBobber(lure.Position, viewProj, light);
+            Units.BindUnit(0, TextureTarget.Texture2DArray, _whiteTex);
+            var end = FishingLine.Leader(lure.Position);
+            DrawRod(RodOf(LeaderColor), BowString.Segment(lure.Position, end, LeaderThickness), viewProj, light);
+            var hook = RodOf(HookColor);
+            var (shank, bend) = FishingLine.Hook(end, facing);
+            DrawRod(hook, shank, viewProj, light);
+            DrawRod(hook, bend, viewProj, light);
+            if (lure.BaitId != 0 && ItemRegistry.TryGet(lure.BaitId) is { } bait)
+                DrawItemSprite(bait, 0, FishingLine.Bait(end, facing), viewProj, light);
+        }
+    }
+
+    // The leader under a bobber: a thin pale line
+    private static readonly Rgba LeaderColor = new(220, 220, 210);
+    private const float LeaderThickness = 0.012f;
+
+    private void DrawBobber(Vector3 lure, in Matrix4x4 viewProj, EntityLightSample light)
+    {
+        if (_bobberMesh == null)
+        {
+            var model = HeldModel.Load(BobberModelPath);
+            _bobberMesh = PlayerRig.BuildTransformedMesh(_gl, model.Part, Matrix4x4.Identity);
+            _bobberTexture = TextureLoader.Upload(_gl, model.TexturePixels, model.TextureWidth, model.TextureHeight,
+                srgb: true);
+        }
+        Units.BindUnit(0, TextureTarget.Texture2DArray, _bobberTexture);
+        var at = Matrix4x4.CreateTranslation(FishingLine.Bobber(lure));
+        _owner.SetDrawUniforms(at, at * viewProj, 1f, light);
+        _bobberMesh.Render();
+    }
+
     // One cached unit cube per rod color (a bow string, a fishing line, a hook)
     private Mesh RodOf(Rgba color)
     {
@@ -426,6 +481,10 @@ internal sealed class PlayerPasses : IDisposable
         foreach (var rod in _stringRods.Values)
             rod.Dispose();
         _stringRods.Clear();
+        _bobberMesh?.Dispose();
+        _bobberMesh = null;
+        if (_bobberTexture != 0) _gl.DeleteTexture(_bobberTexture);
+        _bobberTexture = 0;
         foreach (var mesh in _playerMeshes.Values)
             mesh.Dispose();
         _playerMeshes.Clear();

@@ -24,6 +24,13 @@ public static class FishingLine
     /// <summary>Where the hook hangs from a rod tipped at <paramref name="tip"/> while no lure is out.</summary>
     public static Vector3 Dangle(Vector3 tip) => tip - new Vector3(0f, FishingConfig.LineDangleBlocks, 0f);
 
+    /// <summary>Where a lure whose middle is at <paramref name="lure"/> draws its bobber's origin (the model's water line):
+    /// at the surface it floats on, <see cref="FishingConfig.LureFloatDepthBlocks"/> above its middle.</summary>
+    public static Vector3 Bobber(Vector3 lure) => lure + new Vector3(0f, FishingConfig.LureFloatDepthBlocks, 0f);
+
+    /// <summary>Where the hook hangs under a lure whose middle is at <paramref name="lure"/>, the leader's length down.</summary>
+    public static Vector3 Leader(Vector3 lure) => lure - new Vector3(0f, FishingConfig.LureLeaderBlocks, 0f);
+
     /// <summary>The line's thickness in world blocks: the rod's own (in sprite units) at the sprite's drawn size, thinned
     /// in first person by the share <paramref name="firstPerson"/> as a bow string is.</summary>
     public static float Thickness(RodProfile rod, in Matrix4x4 sprite, float firstPerson = 0f) =>

@@ -12,6 +12,7 @@ using VoxelEngine.Player;
 using VoxelEngine.Rendering;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Chests;
+using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Groups;
 using VoxelEngine.UI.Hud;
@@ -316,6 +317,9 @@ internal sealed class ClientSession
                 chatView.AddMessage(message.Kind, message.Sender, message.Text, message.Link);
                 break;
             }
+            case NetMessage.FishingState:
+                w.ClientMirror.FishingBar = FishingBarState.ReadNet(reader);
+                break;
             case NetMessage.TimeSync:
                 w.SetLightingTime(reader.ReadDouble());
                 w.Weather.Mirror(new WeatherState(reader.ReadFloat(), reader.ReadFloat(), reader.ReadFloat()));
@@ -342,8 +346,10 @@ internal sealed class ClientSession
                     var offhandLit = reader.ReadBool();
                     var dead = reader.ReadBool();
                     var effects = reader.ReadByte();
+                    var heldBait = BlockTables.RequireAssigned(reader.ReadId());
                     remoteScratch.Add(new RemotePlayerSnapshot(id, name, eye, yaw, pitch, flags, action, actionSeq,
-                        VoxelEngine.Player.ArmorLook.FromWire(worn), heldId, heldLit, offhandId, offhandLit, dead, effects));
+                        VoxelEngine.Player.ArmorLook.FromWire(worn), heldId, heldLit, offhandId, offhandLit, dead, effects,
+                        heldBait));
                 }
                 w.ClientMirror.SyncRemotePlayers(remoteScratch, netPlayerId);
                 break;
