@@ -584,8 +584,11 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
 - **The chunk dirty set off the workers' locks (2026-12-04)**. `ChunkMeshScheduler`'s dirty set is a main-thread
   `HashSet` fed by a lock-free inbox; the `ConcurrentDictionary` it replaces had `ProcessDirtyChunks` in
   `Monitor.Enter_Slowpath` for about half its time (sampled), behind the generation workers' marks.
-  - **Measured** (T1000 Max-Q, Release, surface run, ONE interleaved pair: the other two were stopped when the machine
-    ran short of memory): `chunkDirty` avg 3.49 -> 1.17 ms, worst 747 -> 64 ms. Re-measure before quoting it.
+  - **Measured** (T1000 Max-Q, Release, `perf-explore-surface` at `high`, 2026-12-05, 3 interleaved pairs against the
+    change reverted on 69b2cf6c, no other game running but other sessions' builds and tests were; the third "after" run
+    was stopped for low memory at 73 of ~106 profiler lines, so pair 3 compares the same 73 lines): `chunkDirty` avg
+    1.64/1.08/1.68 -> 0.96/1.07/1.42 ms (mean -22%), worst 105/36/36 -> 66/38/77 ms (no consistent change). The first
+    single pair's 3.49 -> 1.17 avg and 747 -> 64 worst did not reproduce: a small average cut on a 1-2 ms row.
 
 - **Light-neutral edits rebuild only the chunks they touch (perf-lighting, 2026-12-04)**. A player place, break or
   state change, and a bucket, queued every loaded chunk in light radius (typically 26) even when the swap could not
