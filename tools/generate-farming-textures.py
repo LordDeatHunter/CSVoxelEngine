@@ -2,7 +2,7 @@
 
 blocks/  farmland_dry, farmland_wet (tops; the sides wear dirt), wheat_stage0..3, barley_stage0..3,
          wild_wheat, wild_barley, cotton_plant_picked (derived from cotton_plant: the bolls taken, the burrs open)
-items/   primitive_hoe, iron_hoe, iron_hoe_head, wheat_seeds, barley_seeds, wheat, barley
+items/   wheat_seeds, barley_seeds, wheat, barley
 
 Run from the repo root: python -I tools/generate-farming-textures.py
 Every ramp is 4-8 contrasting shades, lit from the upper left (the pixel-art rules of the other generators).
@@ -12,7 +12,7 @@ import os
 import random
 import sys
 
-from PIL import Image, ImageDraw
+from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "OpenGLTest", "assets", "textures")
 BLOCKS = os.path.join(ROOT, "blocks")
@@ -40,10 +40,6 @@ STRAW = ramp("5c4b26", "7e6a35", "a28d4a", "c2ae62", "dccb82", "efe4b4")
 BARLEY_GREEN = ramp("1f4f40", "2f6e52", "4a8f62", "6fae74", "9ccd8e")
 
 OUTLINE = hexc("211919")
-WOOD = ramp("3a2a22", "523a2a", "6f5134", "8c6a44")
-FLINT = ramp("303131", "414444", "5b6060", "7a8181", "9aa2a2")
-VINE = ramp("36492f", "477739", "569845", "63b84c")
-IRON = ramp("282c34", "393e48", "555b67", "848c9a", "a9b1bd", "c4ccd7")
 TWINE = ramp("5a4524", "7d6234", "a2854a", "c4a868")
 
 
@@ -295,66 +291,6 @@ def shade_line(img, a, b, width, ramp_, light_side=1):
             img.putpixel((x, y), ramp_[max(0, min(len(ramp_) - 1, idx))])
 
 
-def polygon(img, points, ramp_, light=(-1, -1)):
-    """A filled polygon shaded by position along the light direction, with a bright rim on the lit edge."""
-    mask = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(mask).polygon(points, fill=255)
-    xs = [p[0] for p in points]
-    ys = [p[1] for p in points]
-    lx, ly = light
-    proj = [x * lx + y * ly for x, y in zip(xs, ys)]
-    lo, hi = min(proj), max(proj)
-    for y in range(S):
-        for x in range(S):
-            if not mask.getpixel((x, y)):
-                continue
-            p = (x * lx + y * ly - lo) / max(1e-6, hi - lo)
-            idx = int(p * (len(ramp_) - 1) + 0.5)
-            # The edge toward the light catches a highlight
-            if not mask.getpixel((max(0, x + int(math.copysign(1, lx))), max(0, y + int(math.copysign(1, ly))))) \
-                    if 0 <= x + lx < S and 0 <= y + ly < S else False:
-                idx = len(ramp_) - 1
-            img.putpixel((x, y), ramp_[max(0, min(len(ramp_) - 1, idx))])
-    return mask
-
-
-def hoe(head_ramp, lashing=None):
-    img = blank()
-    # The haft, bottom left to top right
-    shade_line(img, (2.5, 29.5), (20.5, 11.5), 2.6, WOOD)
-    # The blade: a thin plate set square to the haft at its top, reaching down and forward to a wider edge
-    blade = [(19.6, 11.2), (22.8, 8.6), (29.6, 15.2), (26.2, 18.6)]
-    polygon(img, blade, head_ramp, light=(-1, -1))
-    # The bevelled cutting edge along the plate's far end
-    for x, y in ((26, 18), (27, 17), (28, 16), (29, 15)):
-        put(img, x, y, head_ramp[-1])
-    if lashing:
-        # Vine lashings binding the flint to the haft
-        for x, y, c in ((18, 13, 2), (19, 12, 3), (20, 11, 2), (19, 14, 1), (20, 13, 2), (21, 12, 3),
-                        (17, 12, 1), (21, 14, 1)):
-            put(img, x, y, lashing[c])
-    else:
-        # The iron socket gripping the haft
-        for x, y, c in ((18, 13, 2), (19, 12, 4), (20, 11, 3), (19, 13, 1), (20, 12, 3), (21, 11, 1)):
-            put(img, x, y, IRON[c])
-    outline(img)
-    return img
-
-
-def hoe_head():
-    img = blank()
-    # The blade on its own, laid flat: socket at the upper left, the plate running down to its edge
-    blade = [(6.5, 11.5), (12.5, 5.5), (27.5, 20.5), (21.5, 26.5)]
-    polygon(img, blade, IRON, light=(-1, -1))
-    for x, y in ((21, 26), (22, 25), (23, 24), (24, 23), (25, 22), (26, 21), (27, 20)):
-        put(img, x, y, IRON[-1])
-    # The socket's eye at the heel, where the haft goes in
-    for x, y, c in ((8, 10, 0), (9, 9, 0), (10, 8, 0), (9, 10, 1), (10, 9, 1), (11, 10, 2), (10, 11, 2)):
-        put(img, x, y, IRON[c])
-    outline(img)
-    return img
-
-
 def seeds(grain, seed):
     rnd = random.Random(seed)
     img = blank()
@@ -415,9 +351,6 @@ def main():
     save(wild_crop("wheat", 301), BLOCKS, "wild_wheat")
     save(wild_crop("barley", 302), BLOCKS, "wild_barley")
     save(cotton_picked(), BLOCKS, "cotton_plant_picked")
-    save(hoe(FLINT, VINE), ITEMS, "primitive_hoe")
-    save(hoe(IRON), ITEMS, "iron_hoe")
-    save(hoe_head(), ITEMS, "iron_hoe_head")
     save(seeds(ramp("4a2f10", "6e4a1c", "94682a", "b98a3a", "d8ad58"), 401), ITEMS, "wheat_seeds")
     save(seeds(ramp("4d4426", "726537", "988a4e", "b9ab6a", "d6ca8e"), 402), ITEMS, "barley_seeds")
     save(sheaf(GOLD, None, 501), ITEMS, "wheat")

@@ -1,0 +1,14 @@
+{
+  // Gold Hoe: its head cast in a fired hoe mold, hafted in recipes/gold_hoe.json. Tills like the primitive hoe; its
+  // metal sets how fast and for how long. The sprite is the iron hoe's with the metal recolored (USER_TODO.md).
+  "name": "Gold Hoe",
+  "description": "Right-click dirt or grass to turn it into farmland.",
+  "texture": "assets/textures/items/gold_hoe.png",
+  "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
+  "blockDamage": 1.5,
+  "entityDamage": 2,
+  "tool": { "power": 1.5, "hitDelayMs": 150 },
+  "durability": 120,
+  "useDelay": 0.2,
+  "use": { "action": "till" }
+}

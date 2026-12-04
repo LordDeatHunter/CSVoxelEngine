@@ -1,0 +1,14 @@
+{
+  // Lead Hoe: its head cast in a fired hoe mold, hafted in recipes/lead_hoe.json. Tills like the primitive hoe; its
+  // metal sets how fast and for how long. The sprite is the iron hoe's with the metal recolored (USER_TODO.md).
+  "name": "Lead Hoe",
+  "description": "Right-click dirt or grass to turn it into farmland.",
+  "texture": "assets/textures/items/lead_hoe.png",
+  "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
+  "blockDamage": 2.25,
+  "entityDamage": 4,
+  "tool": { "power": 2.25, "hitDelayMs": 250 },
+  "durability": 210,
+  "useDelay": 0.225,
+  "use": { "action": "till" }
+}

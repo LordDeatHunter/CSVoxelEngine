@@ -576,8 +576,10 @@ default). The **acorn** plants an oak sapling the same way (`AcornTests`), the *
 found in basalt ruin chests) a magic stalk, and `World.TryGrowTree` is the reactive growth path behind them all
 (`### Trees`).
 
-**Farming** (`src/Farming/`): a **hoe** (`primitive_hoe`, crafted by hand from flint, branches and vine; `iron_hoe`, its
-`iron_hoe_head` forged at the anvil) tills `dirt` or `grass` into `farmland` (`tillsTo`, `use.action: "till"`). Farmland is
+**Farming** (`src/Farming/`): a **hoe** (`primitive_hoe`, crafted by hand from flint, branches and vine; one per tool metal, `<metal>_hoe` hafted
+from its `<metal>_hoe_head`: copper, tin, bronze, gold, silver and lead cast 200 ml in a `fired_mold_hoe`, iron, magmasteel
+and vulcanite forged from two of the metal at the anvil, steel forged hot and quenched; the better the metal, the higher
+its `durability` and the shorter its `useDelay`) tills `dirt` or `grass` into `farmland` (`tillsTo`, `use.action: "till"`). Farmland is
 a full cube that owns its state byte as its moisture stage (dry 0, wet 1, `Farming/FarmlandMoisture`), set on tilling and on
 every random tick (`randomTick: farmland`, see "Random ticks"); it breaks into dirt and picks as dirt. **Seeds**
 (`wheat_seeds`, `barley_seeds`, `use.action: "plant_crop"`) plant `wheat_crop`/`barley_crop` on farmland only
