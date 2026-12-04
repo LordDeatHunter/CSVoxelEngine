@@ -158,6 +158,12 @@ them; the per-cell `SpreadFloor` table): no path is shorter than that distance, 
 cell, while every cell on a path that does is above it. The read box therefore matches the full flood byte for byte,
 color slots included, and the rest of the 46^3 volume is left partial and must never be read (`LightFloodTests`
 compares the read box against a naive full flood; cave and hell builds ~29% cheaper in game, 2026-12-01).
+The seeding is cheap too: `RaiseSeedsUnderSkyCover` and `SeedSun` walk whole z rows (contiguous memory) instead of
+columns, a row of plain air skips the cover test in one vectorized check, and a row above every start and lateral start
+of its x plane is one 46-byte fill with nothing queued; the lamp scan reads only the neighborhood slots whose palette
+can hold an emitter (`ChunkLighting.EmitterChunks`, called after the snapshot copy since palettes are append-only) and
+searches their rows for the up to `MaxLampIds` emitting ids those palettes list with a vectorized `IndexOfAny`. Neither
+changes the result, since the flood depends on the seed set alone, never on its order.
 `SmoothCornerLight` resolves the corner's four (level, slot) samples
 through `LightTint.FromSamples` into `slotA | slotB << 3 | q << 6`, B's share being `q / 30`
 (`LightTint.WeightDivisor`, t ≤ 0.5, canonical so equal mixes give equal codes), returned in

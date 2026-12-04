@@ -210,10 +210,12 @@ justify one.
     `MeshBuildCostProbe` and `WorldgenCostProbe` pairs against the pre-widening commit. **Invariant**: tables are
     never reallocated while workers run.
 
-- [ ] **`G11` Block light flood: what is left after the read-box pruning** - P2, M. The pruning (see Landed results)
-  took the cave build from 0.89 to 0.52 ms headless. Left: the tinted flood still re-processes ~20% of its cells (a FIFO
-  over seeds of mixed levels; a bucket queue by level processes each cell once), and the flood runs again for every
-  rebuild of a chunk and its neighbors. **Files**: `Chunks/Meshing/ChunkLighting.cs`. **Verify**:
+- [ ] **`G11` Block light flood: what is left after the read-box pruning** - P3, M. The pruning (see Landed results)
+  took the cave build from 0.89 to 0.52 ms headless. The re-processing a bucket queue would remove is now small:
+  counted on the `GeneratedTerrainMeshCost` cave core (2026-12-04), ~5,700 spreading dequeues a build against ~6,300
+  cells lit above level 1, so a level-ordered queue saves well under 10% of the flood. Left: the flood runs again for
+  every rebuild of a chunk and its neighbors, and the light-volume id copy (`FillLightSnapshot`, ~200 us of a
+  ~1.5 ms build on the shared i7-10750H) and the two 97 KB clears (~110 us) now cost more than the seeding. **Files**: `Chunks/Meshing/ChunkLighting.cs`. **Verify**:
   `MeshBuildCostProbe.GeneratedTerrainMeshCost`, `LightFloodTests`. **Invariant**: the read box identical to the full
   flood.
 
@@ -416,6 +418,18 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Light seeding: row order and palette-gated lamp scan (perf-lighting, 2026-12-04)**. `RaiseSeedsUnderSkyCover` and
+  `SeedSun` walk z rows instead of strided columns, skip all-air rows in the cover scan and fill a row above every
+  start of its plane in one go; the lamp scan reads only slots whose palette lists an emitter and searches their rows
+  for those ids with `IndexOfAny`. Exact (`LightFloodTests` against the naive flood, now through the mask path).
+  - **Measured** (i7-10750H, 12 threads shared with four other sessions' builds and runs, Release,
+    `DOTNET_TieredCompilation=0`, a temporary min-of-150-builds-per-chunk harness over the `GeneratedTerrainMeshCost`
+    core chunks, three interleaved pairs against 21e6deea): surface 1,394-1,442 -> 1,059-1,241 us a build; caves
+    1,456-1,590 -> 1,466-1,608 and hell 1,003-1,043 -> 995-1,045 (within noise). Stage timers (mean, noisy) put the
+    surface sun seeding at 412 -> ~210 us and the lamp scan at 211 -> 22 us (surface), ~205 -> 60-115 us (caves, hell).
+  - **Trap**: with five sessions on one CPU, mean build times swung 1.7 -> 5.4 ms run to run; only per-chunk minimums
+    gave a stable comparison.
 
 - **The far LOD from real blocks (F27, 2026-12-04; plans/LOD.md)**. The noise shell and its instanced tree proxies
   are gone; regions are meshed from recorded real blocks, drawn exclusively of the chunks, with no per-corner AO (so

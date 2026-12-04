@@ -47,9 +47,14 @@ public sealed class LightFloodTests
         var center = neighbors[Center]!;
 
         var light = new ushort[LightCount];
-        ChunkLighting.FillLightSnapshot(light, neighbors.Select(c => c?.Storage).ToArray());
+        var storages = neighbors.Select(c => c?.Storage).ToArray();
+        ChunkLighting.FillLightSnapshot(light, storages);
 
-        var (sun, block, anyTinted) = Flood(center, light);
+        // The mesh build's lamp scan reads only the slots whose palette can hold an emitter, searching for the
+        // emitting ids those palettes list
+        var lampIds = new ushort[ChunkLighting.MaxLampIds];
+        var emitterChunks = ChunkLighting.EmitterChunks(storages, lampIds, out var lampIdCount);
+        var (sun, block, anyTinted) = Flood(center, light, emitterChunks, lampIds[..lampIdCount]);
         var (expectedSun, expectedBlock, expectedTinted) = ReferenceFlood(center, light);
 
         AssertSameVolume("sun", expectedSun, sun);
@@ -133,7 +138,8 @@ public sealed class LightFloodTests
 
     // ---- the engine flood ----
 
-    private static (byte[] Sun, byte[] Block, bool AnyTinted) Flood(Chunk center, ushort[] light)
+    private static (byte[] Sun, byte[] Block, bool AnyTinted) Flood(Chunk center, ushort[] light,
+        int emitterChunks = ChunkLighting.AllChunks, ushort[]? lampIds = null)
     {
         var sun = new byte[LightCount];
         var block = new byte[LightCount];
@@ -145,7 +151,7 @@ public sealed class LightFloodTests
         {
             Assert.True(ChunkLighting.FillColumns(WorldgenColumnSource.Instance,
                 (int)center.Position.X, (int)center.Position.Z, MeshScratch.Current.Columns));
-            var anyTinted = ChunkLighting.ComputeLight(center, light, sun, block, queue);
+            var anyTinted = ChunkLighting.ComputeLight(center, light, sun, block, queue, emitterChunks, lampIds);
             return (sun, block, anyTinted);
         }
         finally
