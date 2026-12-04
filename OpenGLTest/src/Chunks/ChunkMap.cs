@@ -30,8 +30,9 @@ namespace VoxelEngine.Chunks;
 /// that contract while appearing to strengthen it.
 /// </para>
 /// <para>
-/// There is deliberately no <c>GetEnumerator</c>: callers that want the chunks take
-/// <see cref="Values"/>, and the one place that wants the keys takes <see cref="Packed"/>. A
+/// There is deliberately no <c>GetEnumerator</c>: cold callers that want the chunks take
+/// <see cref="Values"/> (a locked copy), and the per-frame and per-sweep walks over the whole ring take
+/// <see cref="Packed"/> (lock-free, no copy), as do the places that want the keys. A
 /// future <c>foreach (var kvp in Chunks)</c> is therefore a compile error that forces the choice
 /// rather than silently picking one.
 /// </para>
@@ -94,7 +95,8 @@ public sealed class ChunkMap
     /// The packed table itself, so <see cref="ChunkManager"/>'s unload scan can enumerate keys
     /// that are already packed — it needs the key for four further dictionary removals per
     /// unloaded chunk, and unpacking only to re-pack would be the one place this wrapper cost
-    /// more than it saved.
+    /// more than it saved — and so the hot walks over every chunk (random ticks, the palette
+    /// sweeps) skip <see cref="Values"/>' locked copy.
     /// </summary>
     internal ConcurrentDictionary<long, Chunk> Packed
     {
