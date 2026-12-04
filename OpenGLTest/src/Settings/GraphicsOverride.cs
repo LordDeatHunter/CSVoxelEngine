@@ -55,6 +55,7 @@ public static class GraphicsOverride
         return name.ToLowerInvariant() switch
         {
             "shadows" when on is { } b => o with { Shadows = b },
+            "shadowquality" when number is { } n && n == MathF.Floor(n) => o with { ShadowQuality = (int)n },
             "fancyleaves" when on is { } b => o with { FancyLeaves = b },
             "godrays" when on is { } b => o with { Godrays = b },
             "contactao" when on is { } b => o with { ContactAo = b },

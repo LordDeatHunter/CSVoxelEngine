@@ -6,6 +6,7 @@ namespace VoxelEngine.Settings;
 /// rendering: nothing here changes what the server simulates or what goes on the wire.
 /// </summary>
 /// <param name="Shadows">The shadow map pass.</param>
+/// <param name="ShadowQuality">How the far shadow cascade is kept (<see cref="ShadowQualities"/>).</param>
 /// <param name="FancyLeaves">The bushy leaf look (<see cref="VoxelEngine.Chunks.Meshing.LeafStyle"/>).</param>
 /// <param name="Godrays">The light shafts through the canopy and clouds.</param>
 /// <param name="ContactAo">The screen-space contact AO pass.</param>
@@ -22,6 +23,7 @@ namespace VoxelEngine.Settings;
 /// <param name="WaterSunShafts">The underwater sun shafts, 0 skips the pass.</param>
 public readonly record struct GraphicsOptions(
     bool Shadows,
+    int ShadowQuality,
     bool FancyLeaves,
     bool Godrays,
     bool ContactAo,

@@ -27,6 +27,9 @@ public static class GameSettings
 
     // Graphics
     public static bool Shadows { get; set; }
+    /// <summary>How the far shadow cascade is kept (<see cref="ShadowQualities"/>): Low none, Medium a laxer cached map,
+    /// High the factory one.</summary>
+    public static int ShadowQuality { get; set; }
     /// <summary>The bushy leaf look (<see cref="VoxelEngine.Chunks.Meshing.LeafStyle"/>); applied by
     /// <c>MenuInput.SyncWindowSettings</c>, which remeshes the leaves when it changes.</summary>
     public static bool FancyLeaves { get; set; }
@@ -114,11 +117,12 @@ public static class GameSettings
     /// clamped like a load; values outside a row's range never come from a preset.</summary>
     public static GraphicsOptions Graphics
     {
-        get => new(Shadows, FancyLeaves, Godrays, ContactAo, LeafSway, SunSize, SunGlow, Bloom, CloudOpacity,
+        get => new(Shadows, ShadowQuality, FancyLeaves, Godrays, ContactAo, LeafSway, SunSize, SunGlow, Bloom, CloudOpacity,
             WaterReflections, ReflectionIndex, WaterWaves, WaterRefraction, WaterCaustics, WaterSunShafts);
         set
         {
             Shadows = value.Shadows;
+            ShadowQuality = Math.Clamp(value.ShadowQuality, ShadowQualities.Low, ShadowQualities.High);
             FancyLeaves = value.FancyLeaves;
             Godrays = value.Godrays;
             ContactAo = value.ContactAo;
@@ -202,6 +206,7 @@ public static class GameSettings
         if (dto.GuiScaleIndex is { } guiScale) GuiScaleIndex = Math.Clamp(guiScale, 0, GuiScales.Length);
         if (dto.MaxFpsIndex is { } maxFps) MaxFpsIndex = Math.Clamp(maxFps, 0, MaxFpsOptions.Length - 1);
         if (dto.Shadows is { } shadows) Shadows = shadows;
+        if (dto.ShadowQuality is { } shadowQuality) ShadowQuality = Math.Clamp(shadowQuality, ShadowQualities.Low, ShadowQualities.High);
         if (dto.FancyLeaves is { } fancyLeaves) FancyLeaves = fancyLeaves;
         if (dto.Godrays is { } godrays) Godrays = godrays;
         if (dto.ContactAo is { } contactAo) ContactAo = contactAo;
@@ -248,6 +253,7 @@ public static class GameSettings
             GuiScaleIndex = GuiScaleIndex,
             MaxFpsIndex = MaxFpsIndex,
             Shadows = Shadows,
+            ShadowQuality = ShadowQuality,
             GraphicsPreset = ShownPreset?.ToString() ?? CustomPreset,
             FancyLeaves = FancyLeaves,
             Godrays = Godrays,
@@ -298,6 +304,7 @@ public static class GameSettings
         public int? GuiScaleIndex { get; set; }
         public int? MaxFpsIndex { get; set; }
         public bool? Shadows { get; set; }
+        public int? ShadowQuality { get; set; }
         public string? GraphicsPreset { get; set; }
         public bool? FancyLeaves { get; set; }
         public bool? Godrays { get; set; }
@@ -328,7 +335,7 @@ public static class GameSettings
         // Whether any graphics option was in the file: every settings file written since the options
         // existed holds them all, so one is enough
         internal bool HasGraphics =>
-            Shadows != null || FancyLeaves != null || Godrays != null || ContactAo != null || LeafSway != null
+            Shadows != null || ShadowQuality != null || FancyLeaves != null || Godrays != null || ContactAo != null || LeafSway != null
             || SunSize != null || SunGlow != null || Bloom != null || CloudOpacity != null || WaterReflections != null
             || ReflectionIndex != null || WaterWaves != null || WaterRefraction != null || WaterCaustics != null
             || WaterSunShafts != null;

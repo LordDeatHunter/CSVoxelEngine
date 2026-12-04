@@ -1060,7 +1060,9 @@ public class RenderManager : IDisposable
         program.SetUniform("uShadowNormalOffset", LightingConfig.ShadowNormalOffsetTexels);
         program.SetUniform("uShadowBiasTexels", LightingConfig.ShadowBiasTexels);
         program.SetUniform("uShadowBiasScale", _nearShadow.BiasScale);
-        program.SetUniform("uLightViewProjFar", _farShadow.ViewProj);
+        // With the far cascade off (Shadow Quality Low) every fragment falls past the far map's depth range, so its
+        // fade is 0 and only the near cascade shadows
+        program.SetUniform("uLightViewProjFar", Lighting.FarCascadeOn ? _farShadow.ViewProj : ShadowCascade.NeverSampled);
         program.SetUniform("uShadowWorldTexelFar", _farShadow.WorldTexel);
         program.SetUniform("uShadowBiasScaleFar", _farShadow.BiasScale);
         // Cloud shadows track the drawn clouds: the same clock (Lighting.TimeD, window time plus

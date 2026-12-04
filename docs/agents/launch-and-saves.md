@@ -41,7 +41,11 @@ and only on a big machine, a dedicated card by its VRAM, unknown GPU or VRAM the
 (thresholds in `GraphicsConfig`). `RecommendedGraphics.Startup` logs the hardware and its preset; on a first start
 (`GameSettings.Load` returned false: no settings file, or one without any graphics option) it applies the recommendation
 and saves it, while a file that has graphics options keeps them. A file from before the selector shows whichever preset
-its options match exactly, else Custom.
+its options match exactly, else Custom. **Shadow Quality** (`ShadowQualities`, below the Shadows toggle) only changes
+the far shadow cascade, the 352-block map that shades past the near box: High re-renders it on the factory
+`FarShadowReuse` limits, Medium (the Medium preset) lets it lag the sun's turn, its age and far caster edits longer
+(`LightingConfig.FarShadowReuse*Medium`, about a fifth of the renders), and Low draws no far cascade, so shadows end
+at the near box (the Low preset turns shadows off altogether, with the quality at Low) (`FrameLighting.FarCascadeOn`; the far view-proj becomes `ShadowCascade.NeverSampled`).
 
 PLAY / CREATE never block inside the click: the click records the
 pending work, `OnRender` presents one loading-screen frame, and the next update runs

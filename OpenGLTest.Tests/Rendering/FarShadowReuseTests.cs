@@ -1,5 +1,6 @@
 using System.Numerics;
 using VoxelEngine.Rendering;
+using VoxelEngine.Settings;
 using Xunit;
 using static VoxelEngine.Rendering.FarShadowReuse;
 
@@ -168,5 +169,41 @@ public sealed class FarShadowReuseTests
         Assert.Equal(Refresh.KeyLightTurn, Decide(sun, Still(sun) with { KeyLight = Vector3.Zero }));
         Assert.Equal(Refresh.KeyLightTurn,
             FarShadowReuse.Decide(Cached(Vector3.Zero), Still(sun), true, 1, Radius, MapSize));
+    }
+    [Fact]
+    public void MediumQualityTakesEveryTurnAndAgeHighDoesAndMoreBesides()
+    {
+        var high = FarShadowReuse.Tolerance.Of(ShadowQualities.High);
+        var medium = FarShadowReuse.Tolerance.Of(ShadowQualities.Medium);
+        Assert.Equal(FarShadowReuse.Tolerance.High, high);
+        Assert.True(medium.MaxTurnTexels > high.MaxTurnTexels);
+        Assert.True(medium.MaxFrames > high.MaxFrames);
+        Assert.True(medium.GeometryMinFrames > high.GeometryMinFrames);
+
+        foreach (var sun in ShadowCenterTests.Suns)
+        {
+            var (right, _) = ShadowCascade.LightAxes(sun);
+            // A turn between the two bounds: High refreshes, Medium keeps the map
+            var turn = 0.5f * (high.MaxTurnTexels + medium.MaxTurnTexels) / high.MaxTurnTexels * MaxTurn;
+            var turned = Still(sun) with { KeyLight = Vector3.Transform(sun, Quaternion.CreateFromAxisAngle(right, turn)) };
+            Assert.Equal(Refresh.KeyLightTurn, FarShadowReuse.Decide(Cached(sun), turned, true, 1, Radius, MapSize, high));
+            Assert.Equal(Refresh.None, FarShadowReuse.Decide(Cached(sun), turned, true, 1, Radius, MapSize, medium));
+
+            // Past Medium's own bound it refreshes too
+            var far = Still(sun) with
+            {
+                KeyLight = Vector3.Transform(sun, Quaternion.CreateFromAxisAngle(right, 1.5f * medium.MaxTurnTexels / high.MaxTurnTexels * MaxTurn)),
+            };
+            Assert.Equal(Refresh.KeyLightTurn, FarShadowReuse.Decide(Cached(sun), far, true, 1, Radius, MapSize, medium));
+
+            Assert.Equal(Refresh.MaxAge, FarShadowReuse.Decide(Cached(sun), Still(sun), true, high.MaxFrames, Radius, MapSize, high));
+            Assert.Equal(Refresh.None, FarShadowReuse.Decide(Cached(sun), Still(sun), true, high.MaxFrames, Radius, MapSize, medium));
+            Assert.Equal(Refresh.MaxAge, FarShadowReuse.Decide(Cached(sun), Still(sun), true, medium.MaxFrames, Radius, MapSize, medium));
+
+            var changed = Still(sun) with { GeometryVersion = Version + 1 };
+            Assert.Equal(Refresh.Geometry, FarShadowReuse.Decide(Cached(sun), changed, true, high.GeometryMinFrames, Radius, MapSize, high));
+            Assert.Equal(Refresh.None, FarShadowReuse.Decide(Cached(sun), changed, true, high.GeometryMinFrames, Radius, MapSize, medium));
+            Assert.Equal(Refresh.Geometry, FarShadowReuse.Decide(Cached(sun), changed, true, medium.GeometryMinFrames, Radius, MapSize, medium));
+        }
     }
 }

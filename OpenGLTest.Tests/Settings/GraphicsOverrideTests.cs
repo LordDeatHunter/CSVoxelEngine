@@ -52,6 +52,7 @@ public sealed class GraphicsOverrideTests
     [InlineData("shadows=maybe")]
     [InlineData("bloom=lots")]
     [InlineData("reflectionindex=1.5")]
+    [InlineData("shadowquality=off")]
     [InlineData("noSuchOption=1")]
     [InlineData("99")]
     public void UnderstoodTokensApplyAndOthersAreRejectedWithoutEffect(string bad)

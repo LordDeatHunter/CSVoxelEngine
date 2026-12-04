@@ -65,6 +65,15 @@ public static class LightingConfig
     // shadow arrives at most three frames late, far outside the near cascade.
     public const int FarShadowReuseGeometryMinFrames = 4;
 
+    // The turn, age and geometry limits above at the Medium shadow quality (GameSettings.ShadowQuality). The sun
+    // turns ~5 far texels a second (DayLengthSeconds), so half a texel re-rendered the whole far box ~5 times a
+    // second at any frame rate, and random ticks change a caster inside the box every few frames in a settled
+    // world; Medium lets the far silhouettes (beyond the near box) step by up to ~0.7 block at the box edge about
+    // once a second and a far caster change show up to FarShadowReuseGeometryMinFramesMedium frames late (PERF F33).
+    public const float FarShadowReuseMaxTurnTexelsMedium = 2f;
+    public const int FarShadowReuseMaxFramesMedium = 120;
+    public const int FarShadowReuseGeometryMinFramesMedium = 20;
+
     // Whether the depth-only shadow pass runs at all (false leaves the world fully lit)
     public const bool ShadowsEnabled = true;
 
