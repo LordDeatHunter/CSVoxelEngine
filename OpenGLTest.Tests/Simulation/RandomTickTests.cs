@@ -14,7 +14,7 @@ namespace VoxelEngine.Tests.Simulation;
 /// exposed dirt in its 18-neighborhood (never across a corner diagonal, never dirt whose top a solid block
 /// fills, always dirt under a plant, a beam or air) and dies back to dirt when a block covers its own top; a
 /// vine grows one cell into the empty cell below its lowest cell only, until its strand reaches the hanging
-/// cap; and the manager's own clock reaches the cells of the loaded chunks. Soaking dirt into mud is
+/// cap; and the manager's own clock reaches the cells of the loaded chunks near a player and no others. Soaking dirt into mud is
 /// <see cref="MudTests"/>.
 /// </summary>
 public sealed class RandomTickTests
@@ -250,8 +250,24 @@ public sealed class RandomTickTests
         plot.Set(GX, GY, GZ, Dirt);
 
         for (var frame = 0; frame < 4000 && plot.At(GX, GY, GZ) == Dirt; frame++)
-            plot.Ticks.Update(SimulationConfig.RandomTickSeconds, plot.Chunks);
+            plot.Ticks.Update(SimulationConfig.RandomTickSeconds, plot.Chunks, [Vector3.Zero]);
 
         Assert.Equal(Grass, plot.At(GX, GY, GZ));
+    }
+
+    [Fact]
+    public void TheClockLeavesChunksBeyondThePlayersSimulationRadiusAlone()
+    {
+        var plot = new Plot(seed: 11);
+        for (var x = 0; x < Chunk.Size; x++)
+        for (var z = 0; z < Chunk.Size; z++)
+            plot.Set(x, GY, z, Grass);
+        plot.Set(GX, GY, GZ, Dirt);
+        Vector3[] farAway = [new(SimulationConfig.RandomTickChunkRadius + 1, 0, 0)];
+
+        for (var frame = 0; frame < 4000; frame++)
+            plot.Ticks.Update(SimulationConfig.RandomTickSeconds, plot.Chunks, farAway);
+
+        Assert.Equal(Dirt, plot.At(GX, GY, GZ));
     }
 }

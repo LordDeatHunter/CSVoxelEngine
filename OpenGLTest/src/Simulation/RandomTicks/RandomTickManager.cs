@@ -1,8 +1,10 @@
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using System.Numerics;
 using System.Runtime.InteropServices;
 using VoxelEngine.Chunks;
+using VoxelEngine.Chunks.Streaming;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
@@ -11,11 +13,16 @@ namespace VoxelEngine.Simulation.RandomTicks;
 
 /// <summary>
 /// Minecraft-style random ticks: every <see cref="SimulationConfig.RandomTickSeconds"/>, in every loaded chunk
-/// (a 16x16x16 chunk is the unit, like a Minecraft section), <see cref="SimulationConfig.RandomTickCellsPerChunk"/>
+/// within <see cref="SimulationConfig.RandomTickChunkRadius"/> chunks of a player (a 16x16x16 chunk is the unit,
+/// like a Minecraft section), <see cref="SimulationConfig.RandomTickCellsPerChunk"/>
 /// cells are drawn at random and each runs its block's behavior. Which behavior a block has is data: its JSON
 /// <c>randomTick.behavior</c>, parsed at load into <see cref="BlockType.RandomTick"/> and mapped here once, at
 /// construction, to one handler per block id, so the loop asks "what does this id do?" with one array read and
 /// never branches on an id. A block with no behavior does nothing.
+///
+/// <para><b>Simulation distance.</b> Only chunks near the world's streaming foci tick (the camera in singleplayer,
+/// every connected player on a server), like Minecraft's simulation distance: the far loaded ring costs one
+/// distance test per chunk.</para>
 ///
 /// <para><b>Cheap skip.</b> A chunk is passed over with one vectorized search of its palette
 /// (<see cref="ChunkBlocks.IdSpan"/>: the one id of a uniform chunk, the palette of an indexed one) for any
@@ -73,10 +80,11 @@ public sealed class RandomTickManager
     }
 
     /// <summary>
-    /// Advances the tick clock and runs whatever ticks are due (at most <see cref="SimulationConfig.MaxRandomTicksPerFrame"/>),
-    /// then remeshes what they changed in one batch. Called after every other edit path of the frame.
+    /// Advances the tick clock and runs whatever ticks are due (at most <see cref="SimulationConfig.MaxRandomTicksPerFrame"/>)
+    /// on the loaded chunks near <paramref name="foci"/> (chunk positions, <see cref="StreamingFocus.Chunks"/>), then
+    /// remeshes what they changed in one batch. Called after every other edit path of the frame.
     /// </summary>
-    public void Update(float deltaTime, ChunkManager chunks)
+    public void Update(float deltaTime, ChunkManager chunks, Vector3[] foci)
     {
         _accumulator += deltaTime;
         if (_accumulator < SimulationConfig.RandomTickSeconds) return;
@@ -86,7 +94,7 @@ public sealed class RandomTickManager
                             && _accumulator >= SimulationConfig.RandomTickSeconds; ticks++)
         {
             _accumulator -= SimulationConfig.RandomTickSeconds;
-            TickLoadedChunks(chunks);
+            TickLoadedChunks(chunks, foci);
         }
         if (_accumulator >= SimulationConfig.RandomTickSeconds) _accumulator = 0f;
         _cells.FlushDirty();
@@ -104,11 +112,13 @@ public sealed class RandomTickManager
         _cells.FlushDirty();
     }
 
-    private void TickLoadedChunks(ChunkManager chunks)
+    private void TickLoadedChunks(ChunkManager chunks, Vector3[] foci)
     {
+        if (foci.Length == 0) return;
         foreach (var (_, chunk) in chunks.Chunks.Packed)
         {
             if (!chunk.IsBlockDataReady) continue;
+            if (!StreamingFocus.WithinRadius(foci, chunk.Position, SimulationConfig.RandomTickChunkRadiusSq)) continue;
             if (MemoryMarshal.Cast<ushort, char>(chunk.Storage.IdSpan).IndexOfAny(_tickingIds) < 0) continue;
             TickChunk(chunk);
         }

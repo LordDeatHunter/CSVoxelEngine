@@ -1591,7 +1591,7 @@ public class World
         // Grass, mud and vines (RandomTickManager), after every other edit path like the decay; the server
         // journals what it changes to the clients, which never tick themselves
         FrameProfiler.Begin(ProfileSection.RandomTick);
-        _randomTicks.Update((float)deltaTime, _chunkManager);
+        _randomTicks.Update((float)deltaTime, _chunkManager, Focus.Chunks);
         FrameProfiler.End(ProfileSection.RandomTick);
 
         // A client never grows anything itself: the server owns the world and broadcasts its cells
