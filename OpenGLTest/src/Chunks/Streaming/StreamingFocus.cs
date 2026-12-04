@@ -81,7 +81,7 @@ public sealed class StreamingFocus
     /// Whether <paramref name="chunkPos"/> lies within <paramref name="radiusSq"/> (squared chunk
     /// distance, inclusive) of at least one focus. False when there is none.
     /// </summary>
-    public static bool WithinRadius(Vector3[] foci, Vector3 chunkPos, int radiusSq)
+    public static bool WithinRadius(ReadOnlySpan<Vector3> foci, Vector3 chunkPos, int radiusSq)
     {
         foreach (var focus in foci)
         {

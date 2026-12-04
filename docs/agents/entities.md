@@ -140,7 +140,8 @@ a wall blocks it; a pushed body slides through `BoxSweep` (`Mob.Nudge`), so no p
 silhouette and no push enters a solid cell. A pair is left with only a hair of overlap
 (`MobSeparation.TouchOverlap`), so `SlimeMerge` still sees two slimes as touching. A dying mob and a
 boss are left alone, and a pair that only meets at different heights is not pushed
-(`MobSeparationTests`). **Despawn fade**: a mob past every target's
+(`MobSeparationTests`). Pairs resolve in index order; the pair test reads flat copies of the bodies
+(centers re-read after each push), so the O(n^2) scan touches no virtual property. **Despawn fade**: a mob past every target's
 despawn radius is not removed outright; the manager calls `Mob.BeginDying` without rolling any loot,
 so it plays its death pose and is dropped once that has run, and like any dying mob it leaves
 `LivingCount`, the saves and the server's broadcast at once (`SlimeTests`, `GoblinManagerTests`,
