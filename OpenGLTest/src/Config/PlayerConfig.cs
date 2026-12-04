@@ -93,6 +93,14 @@ public static class PlayerConfig
     // cell's center its strand can be grabbed
     public const float ClimbSpeed = 3.2f;
     public const float ClimbGrabHalfWidth = 0.2f;
+    // Sprint on a rope: holding sprint while climbing up is a faster climb that drains stamina like a sprint does
+    // (ClimbSprintDrainFactor times CombatConfig.SprintDrainPerSecond; an empty pool climbs at ClimbSpeed), and
+    // holding it while descending is a slide at RopeSlideSpeed blocks per second, a free fall's speed after about
+    // 5 blocks and short of what a long drop reaches. The slide bills no fall damage: the rope holds the fall
+    // (PlayerBodyProbe.HoldsFall), and a body leaving the rope's end falls from there at the speed it has
+    public const float ClimbSprintSpeed = 4.6f;
+    public const float ClimbSprintDrainFactor = 1f;
+    public const float RopeSlideSpeed = 18f;
     // The climb pose: how fast it eases in and out, and the radians of the hand-over-hand cycle per block climbed
     public const float ClimbBlendRate = 10f;
     public const float ClimbReachPerBlock = 3.2f;
