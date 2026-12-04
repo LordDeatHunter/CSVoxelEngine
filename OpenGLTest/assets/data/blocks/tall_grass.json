@@ -8,7 +8,7 @@
   },
   "modelTint": "grass",
   "hardness": 0,
-  "cutBySwings": true,
+  // A blade swing walks past a one-block plant: only the two-block tall fern is cut (cutBySwings)
   "flammable": true,
   "solid": false,
   "occludes": false,
