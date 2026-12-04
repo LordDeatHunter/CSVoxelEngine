@@ -85,6 +85,20 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
     17,000-chunk ring, about six sweeps a second. `BlockIdMask` halved it (see Landed results) to 2.2 ms (max 10.5);
     left is the walk itself. Gate each on a loaded count per block id, or an index the edit and load hooks feed.
     (`LanternManager.StockUnclaimed` is already incremental.)
+  - **Since** (2026-12-04, Quadro T1000 Max-Q laptop, headless 16,810-chunk ring, 8 interleaved samples): the sweeps walk
+    `ChunkMap.Packed` instead of the locked `ConcurrentDictionary.Values` copy, 134,680 -> 184 B a sweep (no LOH copy),
+    time unchanged at 2.3-4.3 ms: what is left is the per-chunk pointer chase into each palette. The index is the fix.
+
+- [ ] **`F28` Mob rigs are draw-call bound** - P2, M. **Measured** (2026-12-04, Quadro T1000 Max-Q, `crowd-around`
+  scenario, ~290 mobs round the player): after the part cull (see Landed results) the main pass still issues ~450 rig
+  part draws and the near shadow ~800 caster draws a frame, each its own `glDrawElements` plus a model and MVP upload
+  (F23). Instancing the parts of one mesh (a per-instance model matrix and look in a buffer, one draw per part mesh
+  per pass) would collapse them to a few dozen. **Files**: `Rendering/Actors/MobPasses.cs`, `Rendering/ShadowPass.cs`,
+  the world and shadow vertex shaders (`shader-sync`). **Verify**: `entityPass`/`shadowNear` CPU on the crowd;
+  screenshots of hit flash, status tint, champion aura and armor shells. **Invariant**: pixel-identical.
+
+- [ ] **`F29` Mob healthbars** - P3, S. ~4% of `WorldRenderer.Render` main-thread samples on the crowd (2026-12-04,
+  sampled): one small draw per damaged mob. Batch them into one dynamic buffer per frame.
 
 - [ ] **`F22` Map scanning** - P3, S. `MapTracker.ScanDue` / `MapColumnScanner`: 4.0% of the main thread at the surface
   (2026-12-01). Budget it in us per frame, or move the column scan to a worker. **Files**: `Map/`.
@@ -145,7 +159,7 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   **Invariant**: with the variable unset, worldgen is byte-identical (the tier-1 JIT folds a `static readonly` bool
   like a const); worldgen stays a pure function of position and seed.
 
-- [ ] **`F28` Opaque geometry pool growth hitch on a small GPU** - P1, M. **Measured** (2026-12-04, Quadro T1000 Max-Q
+- [ ] **`F30` Opaque geometry pool growth hitch on a small GPU** - P1, M. **Measured** (2026-12-04, Quadro T1000 Max-Q
   4 GB, Release, surface run): growing the opaque `ChunkGeometryPool` from 1 to 2 GB took one 6.5 s frame (`chunkApply`
   6542 ms): a new buffer plus a GPU copy of the old one, likely paging on a card that cannot hold both. A settled surface view
   used 0.50-0.57 of the 1 GB, so a fly or a render-distance raise reaches the doubling. Ideas: grow by a fixed step into
@@ -153,7 +167,7 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   (`NVX_gpu_memory_info` where present) so it rarely grows. **Files**: `Rendering/Geometry/ChunkGeometryPool.cs`. **Verify**: `chunkApply`
   worst on a fly that crosses the growth. **Invariant**: GL on the main thread; no change to what is drawn.
 
-- [ ] **`F29` Inflated GC pauses while streaming** - P2, M. **Measured** (2026-12-04, T1000 Max-Q, `dotnet-trace
+- [ ] **`F31` Inflated GC pauses while streaming** - P2, M. **Measured** (2026-12-04, T1000 Max-Q, `dotnet-trace
   --profile gc-collect`, 124 s surface run): gen0 pauses averaged 32 ms, 9.8 s in all, far more than a gen0 of this heap
   costs. Suspect: the suspension waits for the `Lowest`-priority far scanner and the `BelowNormal` workers to reach a safe
   point on a loaded CPU. Capture `--profile gc-verbose` and split SuspendEE from the GC itself before changing a
@@ -161,7 +175,7 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   `Lod/Cells/LodFarScanner.cs`, `Chunks/Streaming/ChunkGenerationWorker.cs`. **Verify**: the `gc` row and the trace's
   pause times. **Invariant**: worldgen output unchanged.
 
-- [ ] **`F30` Chunk uploads in the driver** - P3, M. **Measured** (2026-12-04, T1000 Max-Q, sampled, surface run): on the
+- [ ] **`F32` Chunk uploads in the driver** - P3, M. **Measured** (2026-12-04, T1000 Max-Q, sampled, surface run): on the
   main thread `ChunkDrawBatch.BeginFrame`'s fence wait is 37% (GPU-bound) and `ChunkGeometryPool.Upload`
   (`NamedBufferSubData` in the driver) 15%. A staging ring moved the LOD's equivalent wait into its fences (see the F27
   trap), so measure on a machine that is not GPU-bound before trying one for chunks.
@@ -466,6 +480,24 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   `Monitor.Enter_Slowpath` for about half its time (sampled), behind the generation workers' marks.
   - **Measured** (T1000 Max-Q, Release, surface run, ONE interleaved pair: the other two were stopped when the machine
     ran short of memory): `chunkDirty` avg 3.49 -> 1.17 ms, worst 747 -> 64 ms. Re-measure before quoting it.
+
+- **Entity frame work (branch perf-entities, 2026-12-04)**. Five exact changes: mob separation tests pairs on flat
+  copies of the bodies (`MobSeparation`, bit-identical against the old pass over 20 seeds x 300 mobs x 6 rounds); mob
+  rig parts, held items, slimes, goblins, realm mobs and sandworms skip draws whose mesh box cannot reach a pixel
+  (`Frustum.MayDraw`, no near plane, `FrustumDrawCullTests`), and their near shadow casters also skip boxes no receiver
+  can see (`ShadowCasterCull`); random ticks look up the chunks within their radius of each player instead of walking
+  the ring; the palette sweeps walk the live table (F21); the per-body look uniforms are written only when they change.
+  - **Measured** (Quadro T1000 Max-Q laptop shared with four other sessions, Release): `MobSeparation.Separate` at 300
+    mobs 1.3-2.2 -> 0.32-0.52 ms a call; random tick on a headless 16,810-chunk ring 2.4-3.1 -> 0.30-0.60 ms a tick
+    (8 interleaved samples). `crowd-around` (~290 mobs): 70% of rig part draws (~1065 of ~1515) and ~48% of near
+    shadow casters (~750 of ~1550) culled; an in-frame `GL_ANY_SAMPLES_PASSED` check found 0 of 36,829 culled draws
+    would have written a sample (positive control 1734 of 2019). Sampled trace share of the main thread:
+    `WorldRenderer.Render` 29.3 -> 13.8%, `RenderShadows` 9.0 -> 4.3%, `World.Update` 14.1 -> 6.4%. Cleanest
+    interleaved wall-clock pair: `entityPass` 4.29 -> 3.31, `entities` 2.34 -> 1.65, `randomTick` 0.20 -> 0.11 ms;
+    the other two pairs were swamped by the shared machine (the same build swung 18-42 ms a frame).
+  - **Traps**: a cull against the `Frustum` near plane is not exact: System.Numerics projections put it at z = 0 and
+    GL clips at z = -w, so a part between the two still draws. Screenshot diffs across runs do not prove a cull exact
+    (the clouds move); an occlusion query per culled draw does.
 
 - **The far LOD from real blocks (F27, 2026-12-04; plans/LOD.md)**. The noise shell and its instanced tree proxies
   are gone; regions are meshed from recorded real blocks, drawn exclusively of the chunks, with no per-corner AO (so
