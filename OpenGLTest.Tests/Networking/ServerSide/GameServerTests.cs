@@ -20,6 +20,7 @@ using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Entities.TowerMobs;
+using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Content.Spells;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
@@ -32,6 +33,7 @@ using VoxelEngine.Player;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Dens;
+using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Status;
@@ -130,6 +132,14 @@ public sealed class GameServerTests : IDisposable
         /// <summary>Each listed player's status-effect mask from the newest <see cref="NetMessage.PlayerList"/>, by name.</summary>
         public readonly Dictionary<string, byte> ListedEffects = new();
 
+        /// <summary>The bait on each listed player's held rod from the newest <see cref="NetMessage.PlayerList"/>, by name.</summary>
+        public readonly Dictionary<string, ushort> ListedBait = new();
+
+        /// <summary>The newest reel minigame bar this angler was sent (<see cref="NetMessage.FishingState"/>), null for none
+        /// up, and every bar's outcome in arrival order.</summary>
+        public FishingBarState? Bar;
+        public readonly List<FishingOutcome> BarOutcomes = [];
+
         /// <summary>The newest <see cref="NetMessage.StationState"/> payload received, raw (message byte included).</summary>
         public byte[]? Stations;
 
@@ -224,11 +234,16 @@ public sealed class GameServerTests : IDisposable
                             reader.ReadBool();
                             ListedDead[name] = reader.ReadBool();
                             ListedEffects[name] = reader.ReadByte();
+                            ListedBait[name] = reader.ReadId();
                         }
                         break;
                     }
                     case NetMessage.StationState:
                         Stations = payload;
+                        break;
+                    case NetMessage.FishingState:
+                        Bar = FishingBarState.ReadNet(reader);
+                        if (Bar is { } bar) BarOutcomes.Add(bar.Outcome);
                         break;
                     case NetMessage.ChatMessage:
                         Chat.Add(ChatMessageCodec.Read(reader));
@@ -3157,6 +3172,89 @@ public sealed class GameServerTests : IDisposable
         Assert.Equal([SfxLibrary.SlimeJumpGroup], InboxOf(maker).Sounds.Select(s => s.Group));
         Assert.Equal([SfxLibrary.SlimeJumpGroup, SfxLibrary.StoneGroup], InboxOf(listener).Sounds.Select(s => s.Group));
         Assert.Empty(_world.Sounds.Pending);
+    }
+
+    // Ticks the world until ready holds, failing with what after a while
+    private void TickUntil(Func<bool> ready, string what, double seconds = 15)
+    {
+        var sw = Stopwatch.StartNew();
+        while (!ready() && sw.Elapsed.TotalSeconds < seconds)
+            Tick(0.02);
+        Assert.True(ready(), what);
+    }
+
+    // A pond on the arena floor (every floor cell but the one under the player) and a rod in the angler's hand
+    private Arena PrepareFishing(NetworkClient angler)
+    {
+        var arena = PrepareArena(angler.Server!.Value.Spawn);
+        var water = ContentRegistry.RequireBlock("water").Id;
+        for (var x = arena.X - 3; x <= arena.X + 3; x++)
+        for (var z = arena.Z - 3; z <= arena.Z + 3; z++)
+            if (x != arena.X || z != arena.Z)
+                SetCell(new Vector3(x, arena.Y - 1, z), water);
+        GrantAsSurvival(angler, ItemRegistry.All.First(i => i.Rod != null).Id, 1);
+        Assert.NotNull(RodBait.HeldRod(PlayerOf(angler).Inventory));
+        return arena;
+    }
+
+    [Fact]
+    public void ABaitedCastReachesTheOtherClientAndTheAnglersButtonsDecideTheFightOnTheServer()
+    {
+        using var angler = Connect("Angler");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareFishing(angler);
+        var player = PlayerOf(angler);
+        var bait = ItemRegistry.All.First(i => i.Bait != null).Id;
+        player.Inventory.Add(bait, 3, autoEquip: false);
+
+        // The bait goes on the server's rod, and the other client's player list shows it on the hook
+        var baited = SendWorld(angler, WorldIntent.FishBait(arena.Eye, Vector3.UnitX, bait));
+        Assert.True(AwaitResult(angler, baited), "the bait was refused");
+        Assert.Equal(new RodBait(bait, 3), RodBait.Of(RodBait.HeldRod(player.Inventory)));
+        var watching = InboxOf(watcher);
+        TickUntil(() => watching.ListedBait.GetValueOrDefault("Angler") == bait, "the watcher never saw the bait");
+
+        // The cast is the server's: the other client's entity list carries the lure with its angler and bait
+        var cast = SendWorld(angler, WorldIntent.FishCast(arena.Eye, arena.AimAtFloorAhead, FishingConfig.CastMinCharge));
+        Assert.True(AwaitResult(angler, cast), "the cast was refused");
+        WaitForEntities(watching, list => list.Exists(e => e.Kind == NetEntityKind.Lure && e.Ammo == player.Id
+                                                           && e.ItemId == bait));
+        TickUntil(() => _world.Fishing.LureOf(player.Id) is { InWater: true }, "the lure never floated on the pond");
+
+        // A fish takes it: the angler's client is sent the bar, the watcher sees the lure bitten
+        var lure = _world.Fishing.LureOf(player.Id)!;
+        Assert.True(_world.SpawnEntity(Fish.CodName, lure.Position with { Y = arena.Y - 1f }));
+        Assert.True(_world.Fishing.ForceBite(player.Id, _world.Wildlife));
+        var fishing = InboxOf(angler);
+        TickUntil(() => fishing.Bar is { Outcome: FishingOutcome.Playing }, "the angler was never sent the bar");
+        WaitForEntities(watching, list => list.Exists(e => e.Kind == NetEntityKind.Lure
+                                                           && (e.Health & NetEntity.NetLureBitten) != 0));
+        Assert.Null(InboxOf(watcher).Bar);
+
+        // Holding right through an intent drives the marker off the bar: the line snaps, the lure stays out
+        var held = SendWorld(angler, WorldIntent.FishInput(arena.Eye, Vector3.UnitX, left: false, right: true));
+        Assert.True(AwaitResult(angler, held));
+        TickUntil(() => fishing.BarOutcomes.Contains(FishingOutcome.Snapped), "the held button never ended the fight");
+        Assert.NotNull(_world.Fishing.LureOf(player.Id));
+        Assert.Equal(new RodBait(bait, 3), RodBait.Of(RodBait.HeldRod(player.Inventory)));
+
+        // The result is shown, then the bar comes down; a reel brings the lure back off the other client's screen
+        TickUntil(() => fishing.Bar == null, "the bar never came down");
+        var reeled = SendWorld(angler, WorldIntent.FishReel(arena.Eye, Vector3.UnitX));
+        Assert.True(AwaitResult(angler, reeled), "the reel was refused");
+        WaitForEntities(watching, list => !list.Exists(e => e.Kind == NetEntityKind.Lure));
+    }
+
+    [Fact]
+    public void ACastWithoutARodIsRefused()
+    {
+        using var angler = Connect("Angler");
+        var arena = PrepareArena(angler.Server!.Value.Spawn);
+
+        var cast = SendWorld(angler, WorldIntent.FishCast(arena.Eye, arena.AimAtFloorAhead, 1f));
+
+        Assert.False(AwaitResult(angler, cast), "a cast went out without a rod");
+        Assert.Empty(_world.Lures);
     }
 
     [Fact]
