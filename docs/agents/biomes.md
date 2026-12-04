@@ -576,7 +576,8 @@ from tuning), and `ChunkTerrainFill.GenerateBlockData` skips a stamp whose band 
 output is bit-identical; a new feature stamp must add its band and its row in `StampGateTests`' feature
 table (`stampGates: false` is the test-only ungated path, PERF_TODO G6). A stamp whose site can sit in
 a neighbor chunk column (fallen logs, boulders, wells) gets only an upper bound from
-`ChunkTerrainFill.NeighborhoodMaxHeight`, and the snow canopy pass (`SnowGenerator.StampCanopy`, beside
+`ChunkTerrainFill.NeighborhoodHeights` (the trees, `TreeGenerator.WriteBand`, take its lower bound too: a
+chunk below the neighborhood's lowest ground minus the deepest tree reach never reads the tree batches, PERF G20), and the snow canopy pass (`SnowGenerator.StampCanopy`, beside
 the gated `StampGround`) is never gated, since its leaves may come from neighbor trees:
 - **Fallen logs** (`FallenLogGenerator`): a rare hollow log of 3-5 cells lying along X or Z on the
   floor, one per 32-block cell (a log never leaves its cell, so two never cross). Its block is the

@@ -72,7 +72,7 @@ internal static class ChunkTerrainFill
         // TreeGenerator.ReachUp above its base), and overhanging limbs near cliffs can cross
         // from higher neighboring columns, so the test uses the tallest column in reach. The
         // same neighborhood maximum bounds the scenery whose site may sit in a neighbor column.
-        var neighborhoodMaxHeight = NeighborhoodMaxHeight((int)chunk.Position.X, (int)chunk.Position.Z);
+        var (neighborhoodMinHeight, neighborhoodMaxHeight) = NeighborhoodHeights((int)chunk.Position.X, (int)chunk.Position.Z);
         var maxHeight = column.MaxHeight;
         if (WorldGenerationConfig.TreesEnabled)
             maxHeight = neighborhoodMaxHeight + TreeGenerator.ReachUp + 1;
@@ -239,8 +239,10 @@ internal static class ChunkTerrainFill
         // Every species (cacti included) stamps here, wood and leaves with their state bytes.
         // Through a local: a ref to the volatile field is refused, and nothing else can see the
         // chunk until IsBlockDataReady flips below.
+        // Gated so a chunk deep under its neighborhood's lowest ground never asks for the tree batches round it
         var treeStart = System.Diagnostics.Stopwatch.GetTimestamp();
-        if (WorldGenerationConfig.TreesEnabled)
+        if (WorldGenerationConfig.TreesEnabled
+            && Admits(stampGates, TreeGenerator.WriteBand(neighborhoodMinHeight, neighborhoodMaxHeight), lowerBoundY))
         {
             var state = chunk.StateArray;
             TreeGenerator.Stamp(blocks, ref state, worldX0, lowerBoundY, worldZ0);
@@ -715,28 +717,30 @@ internal static class ChunkTerrainFill
         Math.Max(
             (Math.Max(Math.Max(BoulderGenerator.HorizontalReach, DesertWellGenerator.FootprintRadius),
                  WorldFeatureConfig.FallenLogMaxLength) + Chunk.Size - 1) / Chunk.Size,
-            // A tower's band reads NeighborhoodMaxHeight as an upper bound on its ground, so the scan
+            // A tower's band reads NeighborhoodHeights' maximum as an upper bound on its ground, so the scan
             // must reach the tower's center column from every chunk its footprint covers. Free while
             // TreeGenerator.ReachChunkRadius >= 2 (it is 2 today); kept so the band never under-covers.
             (TowerPlacement.Reach + Chunk.Size - 1) / Chunk.Size);
 
     /// <summary>
-    /// The tallest <see cref="ColumnData.MaxHeight"/> over the chunk columns within
-    /// <c>max(TreeGenerator.ReachChunkRadius, FeatureReachChunks)</c> of (cx, cz), the own column
-    /// included, so it bounds every ground height within that many chunks: the trees' reach for the
-    /// above-the-terrain early-out, and the neighbor-site scenery's bands.
+    /// The lowest <see cref="ColumnData.MinHeight"/> and the tallest <see cref="ColumnData.MaxHeight"/> over the
+    /// chunk columns within <c>max(TreeGenerator.ReachChunkRadius, FeatureReachChunks)</c> of (cx, cz), the own
+    /// column included, so they bound every ground height within that many chunks: the trees' reach for the
+    /// above-the-terrain early-out and the trees' band, and the neighbor-site scenery's bands.
     /// </summary>
-    internal static int NeighborhoodMaxHeight(int cx, int cz)
+    internal static (int Min, int Max) NeighborhoodHeights(int cx, int cz)
     {
         var reach = Math.Max(TreeGenerator.ReachChunkRadius, FeatureReachChunks);
+        var minHeight = int.MaxValue;
         var maxHeight = int.MinValue;
         for (var dx = -reach; dx <= reach; dx++)
         for (var dz = -reach; dz <= reach; dz++)
         {
-            var neighborMax = ColumnCache.Get(cx + dx, cz + dz).MaxHeight;
-            if (neighborMax > maxHeight) maxHeight = neighborMax;
+            var neighbor = ColumnCache.Get(cx + dx, cz + dz);
+            if (neighbor.MinHeight < minHeight) minHeight = neighbor.MinHeight;
+            if (neighbor.MaxHeight > maxHeight) maxHeight = neighbor.MaxHeight;
         }
-        return maxHeight;
+        return (minHeight, maxHeight);
     }
 
     /// <summary>
