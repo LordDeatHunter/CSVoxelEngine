@@ -1,5 +1,6 @@
 using Silk.NET.OpenGL;
 using System;
+using System.Numerics;
 using VoxelEngine.Data;
 using VoxelEngine.UI;
 
@@ -19,6 +20,7 @@ public class Mesh : IDisposable
     {
         _gl = gl;
         _indicesCount = (uint)indices.Length;
+        (BoundsMin, BoundsMax) = BoundsOf(vertices);
         var vertexDataSize = (nuint)(vertices.Length * Vertex.Size);
         var indexDataSize = (nuint)(_indicesCount * sizeof(ushort));
 
@@ -36,6 +38,26 @@ public class Mesh : IDisposable
         ConfigureVertexAttribs(_gl);
 
         _gl.BindVertexArray(0);
+    }
+
+    /// <summary>The smallest box holding every vertex position, in the mesh's own space (a zero box when it has
+    /// none): what a draw culls with (<see cref="Frustum.MayDraw"/>).</summary>
+    public Vector3 BoundsMin { get; }
+
+    /// <summary>The far corner of <see cref="BoundsMin"/>'s box.</summary>
+    public Vector3 BoundsMax { get; }
+
+    private static (Vector3 Min, Vector3 Max) BoundsOf(Span<Vertex> vertices)
+    {
+        if (vertices.Length == 0) return (Vector3.Zero, Vector3.Zero);
+        var min = vertices[0].Position;
+        var max = min;
+        for (var i = 1; i < vertices.Length; i++)
+        {
+            min = Vector3.Min(min, vertices[i].Position);
+            max = Vector3.Max(max, vertices[i].Position);
+        }
+        return (min, max);
     }
 
     /// <summary>

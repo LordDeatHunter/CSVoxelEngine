@@ -13,7 +13,8 @@ public static class PaletteSweep
     public static IEnumerable<((int X, int Y, int Z) Cell, ushort Id)> CellsHolding(ChunkManager chunks, BlockIdMask ids)
     {
         if (ids.IsEmpty) yield break;
-        foreach (var chunk in chunks.Chunks.Values)
+        // The live table, not Values: that one locks every bucket and copies the whole ring into a fresh list each sweep
+        foreach (var (_, chunk) in chunks.Chunks.Packed)
         {
             if (!chunk.IsBlockDataReady || !Holds(chunk, ids)) continue;
             int x0 = (int)chunk.Position.X * Chunk.Size, y0 = chunk.LowerBoundY, z0 = (int)chunk.Position.Z * Chunk.Size;
