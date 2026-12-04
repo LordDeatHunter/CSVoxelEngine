@@ -1,11 +1,15 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime;
+using VoxelEngine.Chunks.Meshing;
+using VoxelEngine.Settings;
+using VoxelEngine.UI;
 
 namespace VoxelEngine.App;
 
-/// <summary>The developer diagnostics: the startup build line, the VOXEL_TIME read, the live debug flag (the X key, VOXEL_DEBUG) and the X debug line it gates. Owned by Program; main thread only.</summary>
+/// <summary>The developer diagnostics: the startup build line, the VOXEL_TIME read, the VOXEL_GRAPHICS override, the live debug flag (the X key, VOXEL_DEBUG) and the X debug line it gates. Owned by Program; main thread only.</summary>
 internal sealed class DevDiagnostics
 {
     // Set to a number of seconds to jump the day/night cycle at startup
@@ -62,6 +66,26 @@ internal sealed class DevDiagnostics
     /// Parsed once here; an unparseable value is ignored with a warning, like VOXEL_SPAWN.
     /// </summary>
     internal static double ReadTimeOffset() => ParseTimeOffset(Environment.GetEnvironmentVariable(TimeOffsetVariable));
+
+    /// <summary>
+    /// Dev override: VOXEL_GRAPHICS (<see cref="GraphicsOverride"/>) sets graphics options for this run only, after
+    /// the saved or recommended ones are in, and is never saved (unless the settings page is opened and saved).
+    /// The leaf style is handed to the mesher here because a scripted run skips the frame that would sync it.
+    /// </summary>
+    internal static void ApplyGraphicsOverride()
+    {
+        var spec = Environment.GetEnvironmentVariable(GraphicsOverride.Variable);
+        if (string.IsNullOrWhiteSpace(spec))
+            return;
+
+        var rejected = new List<string>();
+        GameSettings.Graphics = GraphicsOverride.Apply(GameSettings.Graphics, spec, RecommendedGraphics.Preset, rejected);
+        GameSettings.PickedPreset = GraphicsPresets.Matching(GameSettings.Graphics);
+        LeafStyle.Apply(GameSettings.FancyLeaves, null);
+        if (rejected.Count > 0)
+            Log.WriteLine($"Ignoring {GraphicsOverride.Variable} tokens: {string.Join(", ", rejected)}");
+        Log.WriteLine($"Graphics: {GraphicsOverride.Variable}=\"{spec}\" -> {GameSettings.Graphics}");
+    }
 
     internal static double ParseTimeOffset(string? timeOverride)
     {

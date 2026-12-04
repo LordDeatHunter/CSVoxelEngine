@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using VoxelEngine.Settings;
 
 namespace VoxelEngine.Rendering;
 
@@ -8,7 +9,7 @@ namespace VoxelEngine.Rendering;
 /// rendered from and the state of the current frame, decide whether the map must be re-rendered or
 /// whether the existing depth texture (sampled with the view-projection that produced it) still holds.
 ///
-/// The class is deliberately dependency-free (<c>Vector3</c> and <c>MathF</c> only, no GL, no
+/// The class is deliberately GL-free (<c>Vector3</c>, <c>MathF</c> and the config, no GL, no
 /// <c>Camera</c>, no <c>ShadowPass</c>), because the shadow pass needs a live GL context to construct,
 /// so the only way to pin this policy headlessly is to keep it out here. Thresholds live in
 /// <c>LightingConfig</c> (FarShadowReuse*) so they can be retuned in one place.
@@ -37,6 +38,25 @@ internal static class FarShadowReuse
         bool MoonLit,
         int GeometryVersion);
 
+    /// <summary>How stale a cached far map may get before it is re-rendered: the key-light turn in far texels at
+    /// the box edge, the age in frames and the age before a caster change counts. <see cref="Of"/> picks them for a
+    /// shadow quality.</summary>
+    internal readonly record struct Tolerance(float MaxTurnTexels, int MaxFrames, int GeometryMinFrames)
+    {
+        /// <summary>The High shadow quality's, the factory look.</summary>
+        internal static readonly Tolerance High = new(LightingConfig.FarShadowReuseMaxTurnTexels,
+            LightingConfig.FarShadowReuseMaxFrames, LightingConfig.FarShadowReuseGeometryMinFrames);
+
+        /// <summary>The Medium shadow quality's: the far silhouettes lag the sun and the far casters' changes a little
+        /// more, for far fewer renders.</summary>
+        internal static readonly Tolerance Medium = new(LightingConfig.FarShadowReuseMaxTurnTexelsMedium,
+            LightingConfig.FarShadowReuseMaxFramesMedium, LightingConfig.FarShadowReuseGeometryMinFramesMedium);
+
+        /// <summary>The tolerance of <paramref name="shadowQuality"/> (<c>GameSettings.ShadowQuality</c>); Low
+        /// draws no far cascade at all, so only Medium and up ask.</summary>
+        internal static Tolerance Of(int shadowQuality) => shadowQuality >= ShadowQualities.High ? High : Medium;
+    }
+
     /// <summary>The current frame: the look-following point the box wants to center on, the eye, the
     /// key light, which body it is and the caster geometry version.</summary>
     internal readonly record struct Frame(
@@ -57,9 +77,11 @@ internal static class FarShadowReuse
     /// frame after a render).</param>
     /// <param name="radiusBlocks">The far box's half-extent.</param>
     /// <param name="mapSize">The far map's resolution in texels.</param>
+    /// <param name="tolerance">How far the key light may turn and how old the map may get (<see cref="Tolerance.High"/> when null).</param>
     internal static Refresh Decide(in Pose cached, in Frame current, bool hasMap, int framesSinceRender,
-        float radiusBlocks, int mapSize)
+        float radiusBlocks, int mapSize, Tolerance? tolerance = null)
     {
+        var limits = tolerance ?? Tolerance.High;
         if (!hasMap)
             return Refresh.NoMap;
 
@@ -69,7 +91,7 @@ internal static class FarShadowReuse
         if (cached.MoonLit != current.MoonLit)
             return Refresh.Handover;
 
-        if (KeyLightTurned(cached.KeyLight, current.KeyLight, radiusBlocks, mapSize))
+        if (KeyLightTurned(cached.KeyLight, current.KeyLight, radiusBlocks, mapSize, limits.MaxTurnTexels))
             return Refresh.KeyLightTurn;
 
         // The hysteresis re-center: the held center stays until the look-following target leaves a
@@ -84,19 +106,19 @@ internal static class FarShadowReuse
         if (MathF.Abs(depth) > LightingConfig.FarShadowReuseDepthMarginFraction * radiusBlocks)
             return Refresh.Depth;
 
-        if (framesSinceRender >= LightingConfig.FarShadowReuseMaxFrames)
+        if (framesSinceRender >= limits.MaxFrames)
             return Refresh.MaxAge;
 
         if (current.GeometryVersion != cached.GeometryVersion
-            && framesSinceRender >= LightingConfig.FarShadowReuseGeometryMinFrames)
+            && framesSinceRender >= limits.GeometryMinFrames)
             return Refresh.Geometry;
 
         return Refresh.None;
     }
 
-    /// <summary>True when the key light turned past <c>FarShadowReuseMaxTurnTexels</c> of a far texel
+    /// <summary>True when the key light turned past <paramref name="maxTurnTexels"/> of a far texel
     /// at the box edge, or either light is degenerate or the two face away from each other.</summary>
-    private static bool KeyLightTurned(Vector3 cached, Vector3 current, float radiusBlocks, int mapSize)
+    private static bool KeyLightTurned(Vector3 cached, Vector3 current, float radiusBlocks, int mapSize, float maxTurnTexels)
     {
         if (cached.LengthSquared() < 1e-12f || current.LengthSquared() < 1e-12f)
             return true;
@@ -106,7 +128,7 @@ internal static class FarShadowReuse
         // A turn of t radians moves the box edge (a radius out) by about r * t, so the bound in
         // radians is the allowed texels times the texel size over the radius. Compared as a sine:
         // the cosine of a ~1/2048 rad turn is below float resolution.
-        var maxTurn = LightingConfig.FarShadowReuseMaxTurnTexels * (2f * radiusBlocks / mapSize) / radiusBlocks;
+        var maxTurn = maxTurnTexels * (2f * radiusBlocks / mapSize) / radiusBlocks;
         return Vector3.Cross(Vector3.Normalize(cached), Vector3.Normalize(current)).Length() > maxTurn;
     }
 }

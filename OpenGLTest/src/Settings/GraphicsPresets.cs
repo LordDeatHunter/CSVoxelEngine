@@ -5,9 +5,9 @@ namespace VoxelEngine.Settings;
 /// <summary>
 /// The preset table: one full <see cref="GraphicsOptions"/> per <see cref="GraphicsPreset"/>, as data. High is the
 /// factory look (every option at its <c>VoxelEngine.Config</c> default, the mirror at medium resolution); Ultra raises
-/// the mirror to full resolution; Medium drops the fancy leaves, the godrays and the mirror's resolution; Low also
-/// drops the shadows, the mirror, the bloom, the clouds, the contact AO, the caustics, the underwater shafts and the
-/// leaf sway. The look options that cost nothing (sun size and glow, waves, refraction) stay at their defaults
+/// the mirror to full resolution; Medium drops the fancy leaves, the godrays, the mirror's resolution and the shadow
+/// quality to Medium; Low also drops the shadows (and their quality), the mirror, the bloom, the clouds, the contact
+/// AO, the caustics, the underwater shafts and the leaf sway. The look options that cost nothing (sun size and glow, waves, refraction) stay at their defaults
 /// throughout. The settings page's preset selector shows <see cref="Shown"/>: the preset last picked while every
 /// option still equals it, so any single edit afterwards turns it to Custom.
 /// </summary>
@@ -15,6 +15,7 @@ public static class GraphicsPresets
 {
     private static readonly GraphicsOptions High = new(
         Shadows: LightingConfig.ShadowsEnabled,
+        ShadowQuality: ShadowQualities.High,
         FancyLeaves: SurfaceShadingConfig.FancyLeaves,
         Godrays: PostProcessConfig.GodraysEnabled,
         ContactAo: PostProcessConfig.ContactAoEnabled,
@@ -35,6 +36,7 @@ public static class GraphicsPresets
         FancyLeaves = false,
         Godrays = false,
         ReflectionIndex = 0,
+        ShadowQuality = ShadowQualities.Medium,
     };
 
     private static readonly GraphicsOptions[] Table =
@@ -42,6 +44,7 @@ public static class GraphicsPresets
         Medium with
         {
             Shadows = false,
+            ShadowQuality = ShadowQualities.Low,
             ContactAo = false,
             LeafSway = 0f,
             Bloom = 0f,

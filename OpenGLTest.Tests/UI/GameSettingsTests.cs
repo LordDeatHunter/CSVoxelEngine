@@ -1,4 +1,5 @@
 using System.IO;
+using VoxelEngine.Settings;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Menus;
 using Xunit;
@@ -22,6 +23,7 @@ public sealed class GameSettingsTests
             GameSettings.MouseSensitivity = 0.42f;
             GameSettings.SfxVolume = 0.31f;
             GameSettings.GuiScaleIndex = 3;
+            GameSettings.ShadowQuality = ShadowQualities.Medium;
             GameSettings.Save(path);
 
             GameSettings.ResetToDefaults();
@@ -35,6 +37,7 @@ public sealed class GameSettingsTests
             Assert.Equal(0.42f, GameSettings.MouseSensitivity);
             Assert.Equal(0.31f, GameSettings.SfxVolume);
             Assert.Equal(3, GameSettings.GuiScaleIndex);
+            Assert.Equal(ShadowQualities.Medium, GameSettings.ShadowQuality);
         }
         finally
         {
@@ -76,6 +79,7 @@ public sealed class GameSettingsTests
             GameSettings.WaterCaustics = 1e9f;
             GameSettings.ResolutionIndex = 99;
             GameSettings.GuiScaleIndex = 99;
+            GameSettings.ShadowQuality = 99;
             GameSettings.Save(path);
 
             GameSettings.ResetToDefaults();
@@ -87,6 +91,7 @@ public sealed class GameSettingsTests
             // Index 0 is Auto, so the last fixed entry is GuiScales.Length, not Length - 1.
             Assert.Equal(GameSettings.GuiScales.Length, GameSettings.GuiScaleIndex);
             Assert.Equal(GameSettings.GuiScales[^1], GameSettings.RequestedGuiScale);
+            Assert.Equal(ShadowQualities.High, GameSettings.ShadowQuality);
 
             GameSettings.GuiScaleIndex = -5;
             GameSettings.Save(path);

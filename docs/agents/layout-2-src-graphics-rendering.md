@@ -528,7 +528,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   RenderManager.SetDrawUniforms off the draw's unit-0 binding
       FarShadowReuse.cs        # the GL-free gate behind the far cascade's reuse: re-render on no map, the moonlight
                                #   handover, a key-light turn, a re-center, eye depth along the light, age or a caster
-                               #   geometry change (LightingConfig.FarShadowReuse*); visual-examples/far-shadow.json
+                               #   geometry change (LightingConfig.FarShadowReuse*), within the Shadow Quality's
+                               #   Tolerance (High: the factory limits; Medium: a looser turn, age and caster-change
+                               #   limit, ~5x fewer renders); visual-examples/far-shadow.json
                                #   (VOXEL_TIME=400, shots near 430) is the far-shadow pop check
       FrameLighting.cs         # the frame's light, sky, fog and eye state, computed once a frame by SetLighting (the
                                #   sun/moon key light, eye adaptation, biome grade, glare, godrays and dazzle strength, point lights,

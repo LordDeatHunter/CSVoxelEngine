@@ -11,6 +11,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering.Atmosphere;
+using VoxelEngine.Settings;
 using VoxelEngine.UI;
 using VoxelEngine.Weather;
 using VoxelEngine.WorldGen;
@@ -594,22 +595,32 @@ internal sealed class FrameLighting
     /// center and view-proj are held (<see cref="ShadowCascade.UpdateReused"/>) and it is
     /// re-rendered only on a <see cref="FarShadowReuse"/> cause (no map, the moonlight handover,
     /// a key-light turn, a re-center, eye depth along the light, age or a caster geometry change,
-    /// <paramref name="moonLit"/> naming the handover). The decision is made here rather than in
+    /// <paramref name="moonLit"/> naming the handover), within the Shadow Quality's tolerance
+    /// (<see cref="FarShadowReuse.Tolerance.Of"/>); at Low there is no far cascade at all. The
+    /// decision is made here rather than in
     /// <see cref="ShadowPass"/> because <see cref="RenderManager.BeginFrame"/> uploads the far
     /// view-proj before the shadow pass runs. When the shadow pass will not run, the far map is
     /// invalidated so the next frame that does run re-renders it.
     /// </summary>
     private void UpdateShadowCamera(Camera? camera, bool moonLit)
     {
-        if (camera == null || _shadowStrengthDry <= 0f)
-        {
+        var quality = GameSettings.ShadowQuality;
+        FarCascadeOn = quality > ShadowQualities.Low;
+        if (camera == null || _shadowStrengthDry <= 0f || !FarCascadeOn)
             _owner.FarShadow.Invalidate();
+        if (camera == null || _shadowStrengthDry <= 0f)
             return;
-        }
 
         _owner.NearShadow.Update(camera.RenderEye, camera.ViewDirection, _sunDir);
-        _owner.FarShadow.UpdateReused(camera.RenderEye, camera.ViewDirection, _sunDir, moonLit, _owner.FarCasterVersion);
+        if (!FarCascadeOn)
+            return;
+        _owner.FarShadow.UpdateReused(camera.RenderEye, camera.ViewDirection, _sunDir, moonLit, _owner.FarCasterVersion,
+            FarShadowReuse.Tolerance.Of(quality));
     }
+
+    /// <summary>Whether the far shadow cascade is drawn and sampled this frame (Shadow Quality above Low), set by
+    /// <see cref="SetLighting"/>.</summary>
+    internal bool FarCascadeOn { get; private set; } = true;
 
     // The terrain height under the eye from its stored column (a client's streamed one too); null when unknown
     private float? GroundUnderEye(Camera? camera)

@@ -138,6 +138,7 @@ public static class Program
         inputManager = new InputManager(windowManager.Window);
         renderManager = new RenderManager(windowManager.Window);
         RecommendedGraphics.Startup(renderManager.Hardware, graphicsSaved);
+        DevDiagnostics.ApplyGraphicsOverride();
         sfx = new SfxManager();
         worldStore = new WorldStore(WorldStore.DefaultRoot);
         serverStore = new ServerStore(ServerStore.DefaultPath);

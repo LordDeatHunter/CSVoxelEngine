@@ -49,12 +49,14 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
     Settings/                  # GL-free graphics presets and the hardware's recommended one (see "Graphics presets")
       GraphicsOptions.cs       # every option a preset sets, as one comparable record
       GraphicsPreset.cs        # Low, Medium, High, Ultra
+      ShadowQualities.cs       # the Shadow Quality levels (Low: near cascade only; Medium: the far map reused longer; High)
       GraphicsPresets.cs       # the preset table as data; Shown (the selector's preset or Custom), Matching
       HardwareInfo.cs          # the detected machine: GL renderer and vendor, VRAM, cores, RAM (Unknown; ToString logs it)
       GpuKind.cs               # software, integrated, dedicated or unknown GPU
       PresetRecommender.cs     # the pure classification: KindOf (renderer and vendor patterns), Recommend (GPU tier, core
                                #   and RAM caps)
       RecommendedGraphics.cs   # the startup hardware and its preset: Startup (log; first start applies and saves), Apply
+      GraphicsOverride.cs      # the VOXEL_GRAPHICS dev override: presets and option=value tokens applied in order
     Simulation/                # the main-thread simulations World owns: gravity, TNT, tree growth,
                                #   saplings, the stations (campfire, quern, kiln, casting), drops, the mob managers
                                #   and spawner; the fluids are in Fluids/ and leaf decay in LeafDecay/ below

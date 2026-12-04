@@ -110,6 +110,8 @@ public static class SettingsRows
 
         new ToggleRow("Graphics", "Shadows",
             () => GameSettings.Shadows, v => GameSettings.Shadows = v),
+        new OptionsRow("Graphics", "Shadow Quality", ShadowQualities.Names,
+            () => GameSettings.ShadowQuality, v => GameSettings.ShadowQuality = v),
         new ToggleRow("Graphics", "Fancy Leaves",
             () => GameSettings.FancyLeaves, v => GameSettings.FancyLeaves = v),
         new ToggleRow("Graphics", "Godrays",

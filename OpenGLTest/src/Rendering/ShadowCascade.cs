@@ -119,14 +119,15 @@ internal sealed class ShadowCascade(float radiusBlocks, int mapSize)
     /// other cause the box re-centers through <see cref="Update"/> (whole-texel steps toward the
     /// look-following target) and <see cref="RenderThisFrame"/> is true until the renderer confirms
     /// with <see cref="MarkRendered"/>. A render that is never confirmed leaves no map, so the next
-    /// call reports <see cref="FarShadowReuse.Refresh.NoMap"/> and renders again.
+    /// call reports <see cref="FarShadowReuse.Refresh.NoMap"/> and renders again. <paramref name="tolerance"/> is the
+    /// shadow quality's limits (<see cref="FarShadowReuse.Tolerance.Of"/>), High's when null.
     /// </summary>
     internal FarShadowReuse.Refresh UpdateReused(Vector3 eye, Vector3 viewDir, Vector3 keyLight, bool moonLit,
-        int geometryVersion)
+        int geometryVersion, FarShadowReuse.Tolerance? tolerance = null)
     {
         var frame = new FarShadowReuse.Frame(TargetOf(eye, viewDir), eye, keyLight, moonLit, geometryVersion);
         var age = _framesSinceRender + 1;
-        var why = FarShadowReuse.Decide(_renderedPose, frame, _hasMap, age, RadiusBlocks, MapSize);
+        var why = FarShadowReuse.Decide(_renderedPose, frame, _hasMap, age, RadiusBlocks, MapSize, tolerance);
         if (why == FarShadowReuse.Refresh.None)
         {
             _framesSinceRender = age;
@@ -140,6 +141,14 @@ internal sealed class ShadowCascade(float radiusBlocks, int mapSize)
         RenderThisFrame = true;
         return why;
     }
+
+    /// <summary>A light view-proj no cascade lookup ever samples: every point lands past the depth range, where
+    /// <c>CascadeLookup</c>'s fade is 0 (the far cascade's stand-in at Shadow Quality Low).</summary>
+    internal static readonly Matrix4x4 NeverSampled = new(
+        0f, 0f, 0f, 0f,
+        0f, 0f, 0f, 0f,
+        0f, 0f, 0f, 0f,
+        0f, 0f, 2f, 1f);
 
     /// <summary>Confirms that the render <see cref="UpdateReused"/> asked for this frame happened, so
     /// the map now holds the pending pose. Does nothing on a reuse frame.</summary>
