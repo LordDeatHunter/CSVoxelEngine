@@ -271,12 +271,14 @@ internal static class ChunkMeshBuilder
     private static ChunkMeshData GenerateMeshDataFromSnapshot(Chunk chunk, ushort[] padded, byte[] paddedState,
         byte[] sunLight, byte[] blockLight, MeshBufferPool pool, bool greedy, WoodDamage chopDamage, SwingingCells swinging)
     {
-        // Rented, not allocated: ChunkManager returns them once the mesh is on the GPU. The blended lists are rented
-        // only at their first emission: a dry chunk must not consume pooled wet buffers, since empty translucent
-        // lists are deliberately not retained by the chunk pool.
+        // The opaque lists are a pooled build scratch, copied into pooled lists of the right size at the end
+        // (MeshBufferPool.TakeBuilt), which ChunkManager returns once the mesh is on the GPU. The blended lists are
+        // rented only at their first emission: a dry chunk must not consume pooled wet buffers, since empty
+        // translucent lists are deliberately not retained by the chunk pool.
+        var scratch = pool.RentBuildScratch();
         var emitter = new VoxelEmitter(padded, paddedState, sunLight, blockLight, MeshScratch.Current.Columns,
             (int)chunk.Position.X * Size, chunk.LowerBoundY, (int)chunk.Position.Z * Size, pool, chopDamage, swinging,
-            pool.RentVertices(), pool.RentIndices());
+            scratch.Vertices, scratch.Indices);
 
         if (greedy)
             ChunkMesher.EmitGreedyFaces(MeshScratch.Current, padded, paddedState, chunk.LowerBoundY,
@@ -292,7 +294,8 @@ internal static class ChunkMeshBuilder
             emitter.Emit(x, y, z);
         }
 
-        return new ChunkMeshData(emitter.Vertices, emitter.Indices, emitter.TVertices ?? new List<Vertex>(),
+        var (vertices, indices) = pool.TakeBuilt(emitter.Vertices, emitter.Indices);
+        return new ChunkMeshData(vertices, indices, emitter.TVertices ?? new List<Vertex>(),
             emitter.TIndices ?? new List<ushort>(), emitter.HasWater)
         {
             HotFluidVents = emitter.Vents?.ToArray(), SpringVents = emitter.SpringVents?.ToArray(),
