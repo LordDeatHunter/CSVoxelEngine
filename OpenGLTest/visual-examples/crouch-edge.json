@@ -1,0 +1,28 @@
+{
+  // A crouched player walking at a ledge stops with part of the body over the edge; the same walk uncrouched
+  // drops off it. Flat floor at y=20 with a one-block stone platform (x 0..3) the player starts on.
+  "testWorld": {
+    "floor": { "top": 20 },
+    "naturalMobs": false,
+    "shapes": [
+      { "shape": "box", "block": "stone", "min": [-3, 21, -3], "max": [3, 21, 3] }
+    ]
+  },
+  "steps": [
+    { "op": "creative" },
+    { "op": "wait", "seconds": 8 },
+    { "op": "teleport", "pos": [0.5, 22.5, 0.5], "yaw": 0, "pitch": -45 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "1-start", "hideHud": true },
+    { "op": "walk", "keys": ["W", "ControlLeft"], "seconds": 4 },
+    { "op": "look", "yaw": 180, "pitch": 5 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "2-crouched-at-edge", "hideHud": true },
+    { "op": "look", "yaw": 0, "pitch": 5 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "walk", "keys": ["W"], "seconds": 1.5 },
+    { "op": "look", "yaw": 180, "pitch": 5 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "3-uncrouched-dropped", "hideHud": true }
+  ]
+}
