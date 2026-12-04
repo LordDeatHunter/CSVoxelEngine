@@ -108,6 +108,11 @@ public abstract class Item
     /// except <paramref name="inHand"/> (carried in a player's hand) for one that keeps its sprite there.</summary>
     public bool DrawnAsModel(bool inHand) => HeldModel != null && !(inHand && SpriteInHand);
 
+    /// <summary>Whether the copy in a player's hand is the item's <see cref="BakedModel"/> (its JSON <c>model</c>, the
+    /// shape it stands as in a station or on the ground) posed by its <c>display</c> in the sprite's place, from its
+    /// JSON <c>modelInHand</c>: a crucible is carried as its bowl. The sprite stays the icon and the drop.</summary>
+    public bool ModelInHand { get; internal init; }
+
     /// <summary>Whether the item declares a <c>tool</c> block and therefore mines as a tool
     /// rather than at the bare-hand baseline. Membership in tool tags comes from the tag
     /// files, not from this flag.</summary>
@@ -405,6 +410,7 @@ public abstract class Item
         IngotBlockId = spec.IngotBlockId;
         HeldModel = spec.HeldModel;
         SpriteInHand = spec.SpriteInHand;
+        ModelInHand = spec.ModelInHand;
         ThrowChargeNeeded = spec.ThrowChargeNeeded;
         ThrowSpeedScale = spec.ThrowSpeedScale;
         Emissive = spec.Emissive;

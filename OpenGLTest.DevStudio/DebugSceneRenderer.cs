@@ -146,7 +146,7 @@ public sealed class DebugSceneRenderer : IDisposable
         _paletteTex = TextureLoader.Upload(gl, Rig.TexturePixels, Rig.TextureWidth, Rig.TextureHeight);
         _playerMeshes = PlayerRig.BuildMeshes(gl, Rig);
         _blockCubes = new BlockCubeCache(gl);
-        _itemMeshes = new ItemMeshCache(gl);
+        _itemMeshes = new ItemMeshCache(gl, blockAtlas: _atlasTexture);
         _sliceTrail = new SliceTrailRenderer(gl, linearOutput: false);
         Ui = new UIRenderer(gl, _atlasTexture, _blockCubes, _itemMeshes, atlasIsSrgb: false);
         _lavaLayer = ContentRegistry.RequireBlock("lava").Top;

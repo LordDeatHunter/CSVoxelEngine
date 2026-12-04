@@ -5,12 +5,15 @@
   // fills the mold.
   //
   // "model" is what the station renderer draws: the sprite below stays the inventory icon, but
-  // KilnManager's render pass shows the baked bowl sitting in the hearth.
+  // KilnManager's render pass shows the baked bowl sitting in the hearth. "modelInHand" carries
+  // that same bowl in a player's hand, posed by "display" in the sprite's place.
   //
   // TODO: placeholder art - crucible.png is a byte copy of bucket.png until the real sprite lands.
   "name": "Crucible",
   "description": "Holds molten metal. Set it in a lit kiln with ore to melt it, then pour it into a fired mold.",
   "texture": "assets/textures/items/crucible.png",
   "model": "block/crucible",
+  "modelInHand": true,
+  "display": { "rotation": [0, 0, 0], "translation": [0, 0.28, -0.02], "scale": 1.1 },
   "crucible": { "capacityMl": 800 }
 }

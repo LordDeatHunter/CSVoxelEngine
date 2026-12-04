@@ -70,6 +70,7 @@ public static class ItemFactory
         IReadOnlyList<GearPassive>? OnHit = null,
         HeldModel? HeldModel = null,
         bool SpriteInHand = false,
+        bool ModelInHand = false,
         float ThrowChargeNeeded = 0f,
         bool ThrowSticks = false,
         bool ShotOnly = false,
