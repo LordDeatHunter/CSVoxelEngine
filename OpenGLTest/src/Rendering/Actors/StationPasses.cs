@@ -13,6 +13,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Graphics;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
+using VoxelEngine.Player.Posing;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Crucibles;
 using VoxelEngine.Simulation.Ingots;
@@ -540,11 +541,46 @@ internal sealed class StationPasses : IDisposable
     // of the vessel's capacity. It glows on its own, as the flat quad's baked light always meant
     private void DrawMoltenPool(Vector3 bowl, float ml, byte material, int capacityMl, Matrix4x4 viewProj)
     {
-        if (ml <= 0f || ContentRegistry.MoltenMaterialById(material) is not { } molten) return;
+        if (capacityMl <= 0 || ml <= 0f) return;
+        DrawCruciblePool(Matrix4x4.CreateTranslation(bowl), ml / capacityMl, material, 1f, viewProj);
+    }
+
+    /// <summary>
+    /// The molten pool of a crucible bowl, in the bowl's own frame <paramref name="bowl"/> (its floor center at the
+    /// origin, as a kiln, the ground or a hand holds it): <paramref name="material"/> risen <paramref name="fill01"/> of
+    /// the way up, self-lit, at <paramref name="alpha"/>. The world atlas must be bound.
+    /// </summary>
+    internal void DrawCruciblePool(in Matrix4x4 bowl, float fill01, byte material, float alpha, Matrix4x4 viewProj)
+    {
+        if (fill01 <= 0f || alpha <= 0f || ContentRegistry.MoltenMaterialById(material) is not { } molten) return;
         var liquid = Matrix4x4.CreateScale(KilnRenderer.CrucibleInnerMax - KilnRenderer.CrucibleInnerMin)
-                    * Matrix4x4.CreateTranslation(bowl + new Vector3(0f, KilnRenderer.LiquidHeight(ml, capacityMl), 0f));
-        _owner.SetDrawUniforms(liquid, liquid * viewProj, 1f, EntityLightSample.SelfLit);
+                    * Matrix4x4.CreateTranslation(0f, KilnRenderer.LiquidHeightAt(fill01), 0f) * bowl;
+        _owner.SetDrawUniforms(liquid, liquid * viewProj, alpha, EntityLightSample.SelfLit);
         MoltenQuad(molten).Render();
+    }
+
+    /// <summary>
+    /// The molten stream a crucible pours from <paramref name="lip"/> into a mold at <paramref name="end"/>, falling along
+    /// <see cref="PourPose.StreamPoint"/>'s arc, in <paramref name="material"/>'s molten color, self-lit. While the pour
+    /// runs (<paramref name="flowing"/>) the stream reaches <paramref name="share"/> of the way down from the lip; once it
+    /// stops it is cut off at the lip and only the last <paramref name="share"/> is still falling into the mold. It sways
+    /// a little with <paramref name="time"/>. The world atlas must be bound.
+    /// </summary>
+    internal void DrawPourStream(Vector3 lip, Vector3 end, float share, bool flowing, byte material, float time,
+        Matrix4x4 viewProj)
+    {
+        if (share <= 0f || ContentRegistry.MoltenMaterialById(material) is not { } molten) return;
+        var quad = MoltenQuad(molten);
+        var from = flowing ? 0f : 1f - share;
+        var to = flowing ? share : 1f;
+        var sway = MathF.Sin(time * MathF.Tau * PourConfig.StreamWobbleHz);
+        var previous = PourPose.StreamPoint(lip, end, from, sway);
+        for (var i = 1; i <= PourConfig.StreamSegments; i++)
+        {
+            var next = PourPose.StreamPoint(lip, end, MathUtils.Lerp(from, to, i / (float)PourConfig.StreamSegments), sway);
+            DrawMoltenColumn(quad, previous, next, PourConfig.StreamWidth, viewProj);
+            previous = next;
+        }
     }
 
     // A bake stack: up to KilnRenderer.MaxBakeShown units of one id piled at foot, sprites lying flat face-up one on another,
@@ -634,19 +670,37 @@ internal sealed class StationPasses : IDisposable
     private void DrawFaucetStream(Vector3 cell, float liquidY, MoltenMaterial material, Matrix4x4 viewProj)
     {
         var top = 1f + CastingRenderer.FaucetSpoutY;
-        var length = top - liquidY;
-        if (length <= 0f) return;
-        var quad = MoltenQuad(material);
-        var center = cell + new Vector3(0.5f, liquidY + length * 0.5f, 0.5f);
+        if (top <= liquidY) return;
+        DrawMoltenColumn(MoltenQuad(material), cell + new Vector3(0.5f, top, 0.5f), cell + new Vector3(0.5f, liquidY, 0.5f),
+            CastingRenderer.FaucetStreamWidth, viewProj);
+    }
+
+    // A square column of molten metal from one point to another, width across: the metal's flat quad stood up along
+    // the column (its Z onto the column's axis), pushed out to the column's skin and turned to each of its four sides,
+    // so it reads from any side, self-lit like a pool
+    private void DrawMoltenColumn(Mesh quad, Vector3 from, Vector3 to, float width, Matrix4x4 viewProj)
+    {
+        var axis = to - from;
+        var length = axis.Length();
+        if (length <= 1e-5f) return;
+        var along = axis / length;
+        var across = Vector3.Cross(Vector3.UnitZ, along);
+        across = across.LengthSquared() > 1e-6f ? Vector3.Normalize(across) : Vector3.UnitX;
+        // The column's own frame: x across it, y along it, z the third way round
+        var third = Vector3.Cross(across, along);
+        var frame = new Matrix4x4(
+            across.X, across.Y, across.Z, 0f,
+            along.X, along.Y, along.Z, 0f,
+            third.X, third.Y, third.Z, 0f,
+            0f, 0f, 0f, 1f) * Matrix4x4.CreateTranslation((from + to) * 0.5f);
         for (var turn = 0; turn < 4; turn++)
         {
-            // The flat quad stood up (Z onto Y), pushed out to the column's skin and turned to each side
-            var stream = Matrix4x4.CreateScale(CastingRenderer.FaucetStreamWidth, 1f, length)
-                         * Matrix4x4.CreateRotationX(-MathF.PI / 2f)
-                         * Matrix4x4.CreateTranslation(0f, 0f, CastingRenderer.FaucetStreamWidth * 0.5f)
-                         * Matrix4x4.CreateRotationY(turn * MathF.PI / 2f)
-                         * Matrix4x4.CreateTranslation(center);
-            _owner.SetDrawUniforms(stream, stream * viewProj, 1f, EntityLightSample.SelfLit);
+            var side = Matrix4x4.CreateScale(width, 1f, length)
+                       * Matrix4x4.CreateRotationX(-MathF.PI / 2f)
+                       * Matrix4x4.CreateTranslation(0f, 0f, width * 0.5f)
+                       * Matrix4x4.CreateRotationY(turn * MathF.PI / 2f)
+                       * frame;
+            _owner.SetDrawUniforms(side, side * viewProj, 1f, EntityLightSample.SelfLit);
             quad.Render();
         }
     }

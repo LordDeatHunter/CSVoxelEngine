@@ -17,8 +17,10 @@ namespace VoxelEngine.Simulation;
 /// <summary>
 /// Block-entity registry for cast molds: one pour per mold cell. Right-clicking a fired mold with
 /// a crucible of molten metal binds that vessel to the cell and starts a pour, which drains it at
-/// <see cref="PourMlPerSecond"/> for as long as the same crucible stays selected, alive and within
-/// reach — stepping away or switching slots only pauses it, and another right-click resumes. A
+/// <see cref="PourMlPerSecond"/> only while the pourer holds the button (<see cref="PlayerContext.UseHeld"/>) and
+/// aims at that mold, with the same crucible selected, alive and within reach. Looking away holds the pour
+/// (it flows again when the aim comes back), letting go of the button, stepping away or switching slots
+/// unbinds it, all losing nothing, and the next held right-click resumes it. A
 /// smeltery's faucet over the mold pours the same way from the furnace instead
 /// (<see cref="TryStartFaucetPour"/>), until the mold is full, the metal runs out or it is turned off.
 /// Once the mold is brim-full it cools for the recipe's <see cref="CastRecipe.CoolSeconds"/> and
@@ -49,6 +51,10 @@ public sealed class CastingManager
 
         /// <summary>Tool instance currently pouring, or 0 while the pour is paused.</summary>
         public int PourInstance;
+
+        /// <summary>Whether metal ran from a crucible into the mold on the last <see cref="Update"/>: bound, held and
+        /// aimed. Authoritative only; a client's mirror knows a running pour by <see cref="Pouring"/>.</summary>
+        public bool Flowing;
 
         /// <summary>
         /// The player pouring when it is not the one <see cref="Update"/> is handed (a server's
@@ -188,7 +194,9 @@ public sealed class CastingManager
     /// the Update that completes the fill never also cools (the leftover pour time in it is
     /// discarded, which is a sub-frame cosmetic and keeps the state machine unambiguous).
     /// A pour pauses, keeping everything already poured, whenever its crucible stops being the
-    /// selected instance, goes out of <paramref name="reach"/>, is thrown away or runs dry.
+    /// selected instance, goes out of <paramref name="reach"/>, is thrown away, runs dry or its button
+    /// is let go, and it holds without flowing while the pourer looks away from the mold. A pour not bound
+    /// to another player (<see cref="CastState.PourSource"/>) runs against <paramref name="local"/>.
     /// Cells that stopped being their mold (blasts, replacements) throw out a finished cast and
     /// are forgotten; unloaded cells freeze until their chunk is back.
     /// </summary>
@@ -196,9 +204,7 @@ public sealed class CastingManager
         float dt,
         ChunkManager chunks,
         DropManager drops,
-        Inventory inventory,
-        int selectedInstance,
-        Vector3 playerPos,
+        PlayerContext local,
         float reach,
         KilnManager? kilns = null)
     {
@@ -221,17 +227,11 @@ public sealed class CastingManager
             else if (state.Pouring)
             {
                 // A pour bound to another player runs against that player, and pauses once it left
-                if (state.PourSource is { } source)
-                {
-                    if (source.Present)
-                        Pour(key, state, dt, source.Inventory, source.Inventory.SelectedToolInstance, source.Eye, reach);
-                    else
-                        state.PourInstance = 0;
-                }
+                var pourer = state.PourSource ?? local;
+                if (pourer.Present)
+                    Pour(key, state, dt, pourer, chunks, reach);
                 else
-                {
-                    Pour(key, state, dt, inventory, selectedInstance, playerPos, reach);
-                }
+                    Unbind(state);
             }
             else if (state.Cooling)
                 Cool(state, dt);
@@ -250,23 +250,28 @@ public sealed class CastingManager
         (int X, int Y, int Z) key,
         CastState state,
         float dt,
-        Inventory inventory,
-        int selectedInstance,
-        Vector3 playerPos,
+        PlayerContext pourer,
+        ChunkManager chunks,
         float reach)
     {
+        var inventory = pourer.Inventory;
         var stack = inventory.GetToolStack(state.PourInstance);
         var contents = stack?.Get<CrucibleComponent>() ?? default;
         var material = state.Recipe.MaterialId;
         var center = new Vector3(key.X + 0.5f, key.Y + 0.5f, key.Z + 0.5f);
         if (stack == null
-            || state.PourInstance != selectedInstance
-            || Vector3.Distance(playerPos, center) > reach
+            || !pourer.UseHeld
+            || state.PourInstance != inventory.SelectedToolInstance
+            || Vector3.Distance(pourer.Eye, center) > reach
             || contents.MoltenOf(material) <= 0)
         {
-            state.PourInstance = 0;
+            Unbind(state);
             return;
         }
+
+        // Looking away holds the pour where it is: it flows again as soon as the aim is back on the mold
+        state.Flowing = AimsAt(pourer, chunks, key, reach);
+        if (!state.Flowing) return;
 
         state.PourCarry += PourMlPerSecond * dt;
         var ml = Math.Min((int)state.PourCarry,
@@ -283,13 +288,35 @@ public sealed class CastingManager
         {
             state.Cooling = true;
             state.CoolLeft = state.Recipe.CoolSeconds;
-            state.PourInstance = 0;
+            Unbind(state);
             state.PourCarry = 0f;
         }
         else if (leftMolten == 0)
         {
-            state.PourInstance = 0;
+            Unbind(state);
         }
+    }
+
+    // A crucible pour let go: what it poured stays, and the next held right-click binds it again
+    private static void Unbind(CastState state)
+    {
+        state.PourInstance = 0;
+        state.Flowing = false;
+    }
+
+    /// <summary>Whether <paramref name="pourer"/>'s aim lands on the mold cell <paramref name="key"/> within
+    /// <paramref name="reach"/>: the same ray its right-click is judged by.</summary>
+    private static bool AimsAt(PlayerContext pourer, ChunkManager chunks, (int X, int Y, int Z) key, float reach) =>
+        pourer.Raycast(reach, chunks, out var hit, out _) && VoxelCoords.BlockCellOf(hit) == key;
+
+    /// <summary>The mold cell <paramref name="source"/>'s crucible is pouring into right now (bound to it and
+    /// flowing), or null: what the others are shown that player pouring into.</summary>
+    public (int X, int Y, int Z)? FlowingCellOf(PlayerContext source)
+    {
+        foreach (var (key, state) in _casts)
+            if (state.Flowing && state.PourSource == source)
+                return key;
+        return null;
     }
 
     // A faucet's pour: drains the furnace's molten metal at the crucible's pace; a furnace that is gone or out of the
@@ -434,7 +461,8 @@ public sealed class CastingManager
             writer.WriteId(state.Recipe.MoldId);
             writer.WriteMaterial(state.Recipe.MaterialId);
             writer.Write(state.FilledMl);
-            writer.Write(state.Pouring);
+            // Running, not merely bound: a held pour aimed away from its mold shows still on every client
+            writer.Write(state.Flowing || state.Faucet != null);
             writer.Write(state.FromFaucet);
             writer.Write(state.Cooling);
             writer.Write(state.CoolLeft);

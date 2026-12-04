@@ -7,6 +7,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Interaction;
+using VoxelEngine.Items;
 using VoxelEngine.Lod;
 using VoxelEngine.Map;
 using VoxelEngine.Networking.Client;
@@ -237,6 +238,8 @@ internal sealed class WorldRenderer
         foreach (var kind in RiggedKinds())
             renderManager.Mobs.RenderRealmMobs(Camera, kind);
         renderManager.Mobs.RenderSandworms(Camera, _world.Sandworms);
+        // A pour's stream takes the metal of the mold it runs into
+        renderManager.Players.Casting = _world.Casting;
         renderManager.Players.RenderRemotePlayers(Camera, _remotePlayers);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.EntityPass);
         FrameProfiler.End(ProfileSection.EntityPass);
@@ -268,6 +271,8 @@ internal sealed class WorldRenderer
         }
         renderManager.Players.LocalAnglerId = _world.LocalAnglerId;
         renderManager.Players.LocalBait = RodBait.Of(RodBait.HeldRod(Inventory)).BaitId;
+        CrucibleInventory.TryHeld(Inventory, out var heldCrucible, out var heldMolten01);
+        renderManager.Players.LocalCrucible = (heldCrucible.MostMoltenMaterial, heldMolten01);
         renderManager.Players.AnglerOf ??= _world.AnglerLookOf;
         renderManager.Players.RenderPlayer(Camera, Player);
         renderManager.Players.RenderHeldItem(Camera, Player, LocalPlayer.HeldId, LocalPlayer.HasHeld,

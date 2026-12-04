@@ -50,6 +50,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public const string Use = "use";
     public const string Bow = "bow";
     public const string Cast = "cast";
+    public const string Pour = "pour";
     public const string Hurt = "hurt";
     public const string Equip = "equip";
     public const string Death = "death";
@@ -66,7 +67,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public static readonly IReadOnlyList<string> AllModes =
     [
         Idle, Walk, Run, Sneak, Jump, SprintJump, Land, Swim, SwimIdle, Surface, Fly, Climb,
-        Punch, HeavyPunch, Slice, SliceBack, Cut, BackCut, Chop, Axe, AxeSplit, Hammer, Reap, Throw, Use, Bow, Cast, Hurt, Equip, Death,
+        Punch, HeavyPunch, Slice, SliceBack, Cut, BackCut, Chop, Axe, AxeSplit, Hammer, Reap, Throw, Use, Bow, Cast, Pour, Hurt, Equip, Death,
         Guard, ShieldGuard, Heavy, SlideLeft, SlideRight, SlideBack, SlideBackLeft, SlideBackRight,
     ];
 
@@ -109,6 +110,9 @@ public sealed class PlayerPreviewState : IPreviewDriver
     // A bow holds its full draw longer, to be looked at, before the release
     private const float BowHoldSeconds = 0.8f;
     private const float DeathHoldSeconds = 0.7f;
+    // A crucible pour holds the button this long, then lets go for the rest of the cycle
+    private const float PourHoldSeconds = 1.8f;
+    private const float PourCycleSeconds = 3f;
     private const float DeathFallSeconds = 0.9f;
     // A guard comes up over a sword's raise time, holds, then drops for the rest of the cycle
     private const float GuardRaiseSeconds = 0.15f;
@@ -156,7 +160,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public SliceTrailSampler? TrailSampler { get; set; }
 
     /// <summary>True for the poses with no start or end (idle, walk, run, sneak, swim): a clock wraps them.</summary>
-    public bool IsContinuous => Mode is Idle or Walk or Run or Sneak or Swim or SwimIdle or Surface or Fly or Climb or Guard or ShieldGuard;
+    public bool IsContinuous => Mode is Idle or Walk or Run or Sneak or Swim or SwimIdle or Surface or Fly or Climb or Guard or ShieldGuard or Pour;
 
     /// <summary>Seconds one play of the active mode lasts (a cycle for a continuous pose).</summary>
     public float Duration => Mode switch
@@ -190,6 +194,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         Equip => 1.2f,
         Death => DeathFallSeconds + DeathHoldSeconds,
         Guard or ShieldGuard => GuardCycleSeconds,
+        Pour => PourCycleSeconds,
         Heavy => HeavyHoldSeconds + PlayerModel.SwordDuration(SwordSwing.Heavy) + 0.1f,
         _ => 2f,
     };
@@ -243,6 +248,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         _model.CancelUseCharge();
         _model.DeathFall = 0f;
         _model.SetGuard(0f, offhand: false);
+        _model.SetPour(false);
         _model.CancelSwordCharge();
         Trail.Clear();
     }
@@ -250,6 +256,9 @@ public sealed class PlayerPreviewState : IPreviewDriver
     /// <summary>How the guard modes turn the raised item: the selected item's own
     /// <see cref="VoxelEngine.Items.GuardProfile.RaisedRotation"/>, set by the studio each frame.</summary>
     public Vector3 GuardRotation { get; set; }
+
+    /// <summary>Where the pour mode's crucible pours (the mold's surface in the scene), set by the studio.</summary>
+    public Vector3 PourTarget { get; set; }
 
     /// <summary>Advances the model by <paramref name="deltaTime"/> seconds in the active mode.</summary>
     public void Update(float deltaTime)
@@ -347,6 +356,11 @@ public sealed class PlayerPreviewState : IPreviewDriver
                 break;
             case Heavy:
                 Heaving(deltaTime);
+                break;
+            case Pour:
+                // The pour as a held right-click feeds it: on for the hold, then let go, so it lowers, tips and rights
+                _model.SetPour(_clock % PourCycleSeconds < PourHoldSeconds, PourTarget);
+                _model.Update(deltaTime, 0f);
                 break;
             default:
                 _model.Update(deltaTime, 0f);

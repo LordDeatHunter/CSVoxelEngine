@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Content.Recipes;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
+using VoxelEngine.Player;
 using VoxelEngine.Simulation;
 using VoxelEngine.UI.InventoryPanel;
 using Xunit;
@@ -191,7 +192,7 @@ public sealed class AlloyKilnTests
         var before = state.Contents.MoltenOf(copper.MaterialId);
         var inventory = Inventory.Empty();
         for (var t = 0f; t < recipe.AmountMl / CastingManager.PourMlPerSecond + 2f; t += 0.1f)
-            casting.Update(0.1f, manager, drops, inventory, 0, Vector3.Zero, 0f, kilns);
+            casting.Update(0.1f, manager, drops, new PlayerContext(inventory), 0f, kilns);
 
         var cast = casting.StateAt(8, 2, 8)!;
         Assert.False(cast.Pouring);
@@ -205,7 +206,7 @@ public sealed class AlloyKilnTests
         chunk.SetBlockRaw(sx, sy, sz, recipe.MoldId, 0);
         Assert.True(casting.TryStartFaucetPour(second, recipe.MoldId, anchor, copper.MaterialId));
         for (var t = 0f; t < recipe.AmountMl / CastingManager.PourMlPerSecond + 2f; t += 0.1f)
-            casting.Update(0.1f, manager, drops, inventory, 0, Vector3.Zero, 0f, kilns);
+            casting.Update(0.1f, manager, drops, new PlayerContext(inventory), 0f, kilns);
         var partial = casting.StateAt(9, 2, 8)!;
         Assert.False(partial.Pouring);
         Assert.Equal(copper.AmountMl, partial.FilledMl);

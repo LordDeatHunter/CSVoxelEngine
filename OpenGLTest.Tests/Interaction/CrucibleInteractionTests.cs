@@ -69,9 +69,9 @@ public sealed class CrucibleInteractionTests : IDisposable
         Assert.NotNull(state);
         Assert.Equal(stack.InstanceId, state!.PourInstance);
 
-        var inventory = _world.Player.Inventory;
-        _world.World.Casting.Update(1f, _world.Manager, new DropManager(), inventory, inventory.SelectedToolInstance,
-            _world.Player.Context.Eye, World.InteractionReach);
+        // The pour runs while the click's button is held
+        _world.Player.Context.UseHeld = true;
+        _world.World.Casting.Update(1f, _world.Manager, new DropManager(), _world.Player.Context, World.InteractionReach);
         Assert.True(state.FilledMl > 0);
         Assert.True(stack.Get<CrucibleComponent>().MoltenMl < 800);
     }
@@ -160,9 +160,9 @@ public sealed class CrucibleInteractionTests : IDisposable
         var state = _world.World.Casting.StateAt(-5, y, -5);
         Assert.NotNull(state);
 
-        var inventory = _world.Player.Inventory;
-        _world.World.Casting.Update(1f, _world.Manager, new DropManager(), inventory, inventory.SelectedToolInstance,
-            _world.Player.Context.Eye, World.InteractionReach);
+        // The pour runs while the click's button is held
+        _world.Player.Context.UseHeld = true;
+        _world.World.Casting.Update(1f, _world.Manager, new DropManager(), _world.Player.Context, World.InteractionReach);
         Assert.True(state!.FilledMl > 0);
         Assert.True(stack.Get<CrucibleComponent>().MoltenMl < 800);
     }

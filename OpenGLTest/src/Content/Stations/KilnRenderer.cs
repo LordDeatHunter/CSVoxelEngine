@@ -37,8 +37,11 @@ public static class KilnRenderer
     /// full, and reads as empty for a capacity of 0 (an item that is not a crucible).
     /// </summary>
     public static float LiquidHeight(float ml, int capacityMl) =>
-        MathUtils.Lerp(CrucibleFloorY + 0.03f, CrucibleTopY - 0.03f,
-            capacityMl > 0 ? MathUtils.Clamp01(ml / capacityMl) : 0f);
+        LiquidHeightAt(capacityMl > 0 ? ml / capacityMl : 0f);
+
+    /// <summary><see cref="LiquidHeight"/> for a crucible <paramref name="fill01"/> full (0..1, clamped).</summary>
+    public static float LiquidHeightAt(float fill01) =>
+        MathUtils.Lerp(CrucibleFloorY + 0.03f, CrucibleTopY - 0.03f, MathUtils.Clamp01(fill01));
 
     /// <summary>Edge length one stored unit of fuel is drawn at: a lump the size of a dropped
     /// item.</summary>

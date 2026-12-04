@@ -357,6 +357,11 @@ internal sealed class LocalPlayer
         var heldBow = _hasHeld ? ItemRegistry.TryGet(_heldId)?.Bow : null;
         Player.HoldingBow = heldBow != null;
         Player.NockedAmmoId = heldBow != null ? BowShot.AmmoIn(heldBow, Inventory) : (ushort)0;
+        // A held right-click pouring a crucible into a mold brings it down and tips it there (PourPose)
+        var pouring = Simulation.Crucibles.PourView.LocalPouring(_world.RightClick.PourHoldCell,
+            _world.LeftClick.HasSelectedBlock ? _world.LeftClick.SelectedBlockPosition : null, _world.Casting, Inventory,
+            out var pourEnd);
+        Player.SetPour(pouring, pourEnd);
         // A disabled offhand (a two-handed item in the main hand) is drawn empty
         _offhandId = Inventory.OffhandUsable ? Inventory.OffhandId : (ushort)0;
         HasOffhand = _offhandId != 0 && Inventory.OffhandCount > 0;

@@ -14,11 +14,14 @@ namespace VoxelEngine.Networking.Client;
 /// <summary>One player position from a server <c>PlayerList</c> broadcast, with the cosmetic state
 /// that poses their model: the movement <paramref name="Flags"/> and the last swing
 /// (<paramref name="Action"/>, counted by <paramref name="ActionSeq"/> so a repeat is noticed), the armor they wear and the
-/// bait on a held fishing rod's hook (<paramref name="HeldBait"/>, 0 for none).</summary>
+/// bait on a held fishing rod's hook (<paramref name="HeldBait"/>, 0 for none), the molten metal in a held crucible
+/// and how full it is (<paramref name="HeldMolten"/>, <paramref name="HeldFill"/> 0..1) and the mold it is pouring into
+/// (<paramref name="PourCell"/>, null when it pours into none).</summary>
 public readonly record struct RemotePlayerSnapshot(int Id, string Name, Vector3 Eye, float Yaw, float Pitch,
     NetPlayerFlags Flags = NetPlayerFlags.None, NetPlayerAction Action = NetPlayerAction.None, byte ActionSeq = 0,
     ArmorLook? Armor = null, ushort HeldId = 0, bool HeldLit = false, ushort OffhandId = 0, bool OffhandLit = false,
-    bool Dead = false, byte Effects = 0, ushort HeldBait = 0);
+    bool Dead = false, byte Effects = 0, ushort HeldBait = 0, byte HeldMolten = 0, float HeldFill = 0f,
+    (int X, int Y, int Z)? PourCell = null);
 
 /// <summary>
 /// A player connected to the same server, as the client sees them: a target pose from the last
@@ -77,6 +80,13 @@ public sealed class RemotePlayer
 
     /// <summary>The bait on the hook of the fishing rod they hold, 0 for none (or no rod).</summary>
     public ushort HeldBait { get; private set; }
+
+    /// <summary>The molten metal in the crucible they hold (0 for none) and how full of it the crucible is, 0..1.</summary>
+    public byte HeldMolten { get; private set; }
+    public float HeldFill { get; private set; }
+
+    /// <summary>The mold their crucible is pouring into, null when it pours into none.</summary>
+    public Vector3? PourCell { get; private set; }
     public bool HeldLit { get; private set; }
 
     /// <summary>The item in this player's left hand and whether it gives off light.</summary>
@@ -92,9 +102,21 @@ public sealed class RemotePlayer
     public NetPlayerAction SetTarget(Vector3 eye, float yaw, float pitch,
         NetPlayerFlags flags = NetPlayerFlags.None, NetPlayerAction action = NetPlayerAction.None, byte actionSeq = 0,
         ArmorLook? armor = null, ushort heldId = 0, bool heldLit = false, ushort offhandId = 0, bool offhandLit = false,
-        bool dead = false, byte effects = 0, ushort heldBait = 0)
+        bool dead = false, byte effects = 0, ushort heldBait = 0, byte heldMolten = 0, float heldFill = 0f,
+        (int X, int Y, int Z)? pourCell = null, Simulation.CastingManager? casting = null)
     {
         HeldBait = heldBait;
+        HeldMolten = heldMolten;
+        HeldFill = heldFill;
+        // Their pour, brought down over the mold the server says they pour into, onto its mirrored surface
+        PourCell = null;
+        var pourEnd = Vector3.Zero;
+        if (pourCell is { } cell)
+        {
+            PourCell = new Vector3(cell.X, cell.Y, cell.Z);
+            pourEnd = Simulation.Crucibles.PourView.EndOf(PourCell.Value, casting?.StateAt(cell.X, cell.Y, cell.Z));
+        }
+        Model.SetPour(PourCell != null, pourEnd);
         // A player first seen already dead lies where they fell; one dying in view falls over (Update)
         if (dead && !_hasTarget) Model.DeathFall = 1f;
         IsDead = dead;
