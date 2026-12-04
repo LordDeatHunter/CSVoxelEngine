@@ -206,9 +206,9 @@ for (const { id, file } of listJson(path.join(rdir, 'alloy'))) {
   const d = readJson(file)
   recipes.push({ kind: 'alloy', id, parts: d.parts, outputs: ['fluid/' + d.result], inputs: d.parts.map((p) => 'fluid/' + p.fluid) })
 }
-// Work station recipes: the input stacked on the station (the anvil, the fleshing beam, the leather table), picked with
-// its tool and worked in `hits` blows.
-for (const kind of ['forge', 'scrape', 'cut']) {
+// Work station recipes: the input stacked on the station (the anvil, the fleshing beam, the leather table, the potter's
+// table), picked with its tool (an empty hand on the potter's table) and worked in `hits` blows.
+for (const kind of ['forge', 'scrape', 'cut', 'shape']) {
   for (const { id, file } of listJson(path.join(rdir, kind))) {
     const d = readJson(file)
     const byproducts = byproductsOf(d)
@@ -547,7 +547,8 @@ const kindText = {
   forge: ['Anvil', 'Stack the metal on an [anvil](/game/blocks/anvil), pick the recipe with a smithing hammer (right-click), then hammer it out (left-click) in the given number of hits. Iron is forged straight from blooms, each leaving a slag; steel parts come off the anvil hot.'],
   quench: ['Quenching', 'Right-click water with a hot part from the anvil to harden it into the finished one.'],
   scrape: ['Fleshing beam', 'Stack hides on a [fleshing beam](/game/blocks/fleshing_beam) and work them with a knife; the scraped hide waits on the beam until salt takes it off (see [leatherworking](/game/leatherworking)).'],
-  cut: ['Leather table', 'Stack leather on a [leather table](/game/blocks/leather_table), pick a pattern with a knife and cut it out (see [leatherworking](/game/leatherworking)).']
+  cut: ['Leather table', 'Stack leather on a [leather table](/game/blocks/leather_table), pick a pattern with a knife and cut it out (see [leatherworking](/game/leatherworking)).'],
+  shape: ["Potter's table", "Load a [potter's table](/game/blocks/potters_table) with mudballs, pick the piece with an empty hand (right-click), then hold the left button to shape it in the given number of hits. A raw piece right-clicked back onto the table returns its mudballs."]
 }
 writePage('game/reference/crafting.md',
   `# Recipes\n\n` + Object.keys(kindText).map((k) => {
