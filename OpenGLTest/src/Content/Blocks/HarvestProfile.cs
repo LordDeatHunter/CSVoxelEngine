@@ -17,4 +17,11 @@ public sealed record HarvestProfile(LootTable Loot, byte Ripe, byte Reset)
     /// it sits below it, straight back to <see cref="Ripe"/> from a stage above it (a picked cotton plant), and
     /// <paramref name="state"/> itself once ripe.</summary>
     public byte NextStage(byte state) => state < Ripe ? (byte)(state + 1) : Ripe;
+
+    /// <summary>The stage <paramref name="stages"/> growth steps take <paramref name="state"/> to, stopping at <see cref="Ripe"/>.</summary>
+    public byte Advance(byte state, int stages)
+    {
+        for (var i = 0; i < stages && !IsRipe(state); i++) state = NextStage(state);
+        return state;
+    }
 }

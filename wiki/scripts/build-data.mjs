@@ -366,7 +366,7 @@ const treeName = (id) => id.charAt(0).toUpperCase() + id.slice(1).replace(/_/g, 
 const itemUse = (i) => {
   if (i.plants && trees[i.plants])
     return `\n## Use\n\nUse it on solid ground to plant a [${esc(treeName(i.plants))}](/game/trees/${i.plants}) sapling, which grows by itself to a young tree.\n`
-  if (i.use === 'grow_tree') {
+  if (i.use === 'grow') {
     const fed = Object.values(trees).filter((t) => t.feedPulses)
       .map((t) => `a [${esc(treeName(t.id))}](/game/trees/${t.id}) takes ${t.feedPulses} per use`)
     return `\n## Use\n\nUse it on a tree's wood or leaves to feed it a few growth pulses: the tree grows on from the ones it has` +

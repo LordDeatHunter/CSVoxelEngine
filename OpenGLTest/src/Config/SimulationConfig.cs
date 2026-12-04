@@ -125,7 +125,7 @@ public static class SimulationConfig
     // to spare, or a fell would silently skip the far side of its crown.
     public const int MaxLeafDecayBacklogCells = 1 << 18;
 
-    // --- Ash fertilizer (ItemUseAction.GrowTree): growth pulses one use of ash adds to the
+    // --- Ash fertilizer (ItemUseAction.Grow): growth pulses one use of ash adds to the
     // aimed tree, spent from the stack ---
     public const int AshGrowthPulses = 3;
 
