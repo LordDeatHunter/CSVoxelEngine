@@ -88,6 +88,24 @@ public sealed class SlingshotTests : IDisposable
     }
 
     [Fact]
+    public void TheAmmoCounterTotalsWhatItWouldShootAndIgnoresAnotherWeaponsAmmo()
+    {
+        var other = Sling.AlsoShoots[^1];
+        var inventory = VoxelEngine.UI.InventoryPanel.Inventory.Empty();
+        Assert.Equal(0, BowShot.AmmoCount(Sling, inventory));
+
+        inventory.Add(other, 3);
+        inventory.Add(Bow.AmmoId, 5);
+        Assert.Equal(3, BowShot.AmmoCount(Sling, inventory));
+
+        // Its own ammo wins as soon as any is carried, and then only that is counted, like the shot itself
+        inventory.Add(Sling.AmmoId, 2);
+        Assert.Equal(2, BowShot.AmmoCount(Sling, inventory));
+        Assert.Equal(inventory.CountFor(BowShot.AmmoIn(Sling, inventory)), BowShot.AmmoCount(Sling, inventory));
+        Assert.Equal(5, BowShot.AmmoCount(Bow, inventory));
+    }
+
+    [Fact]
     public void APebbleAddsItsThrownDamageAndAFullPullSitsBetweenAThrowAndAnArrow()
     {
         foreach (var ammo in Sling.AlsoShoots.Prepend(Sling.AmmoId))
