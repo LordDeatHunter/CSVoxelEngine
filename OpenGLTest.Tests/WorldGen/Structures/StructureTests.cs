@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
-using VoxelEngine.Chunks;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Structures;
 using VoxelEngine.WorldGen;

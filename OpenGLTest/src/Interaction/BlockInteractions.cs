@@ -13,7 +13,6 @@ using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.Simulation.Leatherwork;
-using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.Simulation.Power;
 using VoxelEngine.Simulation.WorkStations;

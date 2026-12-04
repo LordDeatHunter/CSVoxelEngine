@@ -2,7 +2,6 @@ using System;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Farming;
-using VoxelEngine.Interaction;
 using VoxelEngine.Tests.Interaction;
 using Xunit;
 
