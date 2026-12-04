@@ -465,9 +465,26 @@ internal sealed class PlayerPhysics
         }
 
         var horizontalStart = camera.Position;
-        var afterX = BodyCollision.MoveOnAxis(camera.Position, frameMovement.X, 0, chunkManager, out var collidedX);
-        var afterZ = BodyCollision.MoveOnAxis(afterX, frameMovement.Z, 2, chunkManager, out var collidedZ);
+        // A crouched body on the ground never walks off an edge (BodyCollision.MoveOnAxisKeepingSupport), per axis,
+        // so it slides along one. Jumping, flying, swimming and climbing are not grounded walking and skip it.
+        var edgeGuard = sneaking && camera.IsGrounded && !swimming && !IsClimbing;
+        bool collidedX, collidedZ, clippedX = false, clippedZ = false;
+        Vector3 afterX, afterZ;
+        if (edgeGuard)
+        {
+            afterX = BodyCollision.MoveOnAxisKeepingSupport(camera.Position, frameMovement.X, 0, chunkManager,
+                out collidedX, out clippedX);
+            afterZ = BodyCollision.MoveOnAxisKeepingSupport(afterX, frameMovement.Z, 2, chunkManager,
+                out collidedZ, out clippedZ);
+        }
+        else
+        {
+            afterX = BodyCollision.MoveOnAxis(camera.Position, frameMovement.X, 0, chunkManager, out collidedX);
+            afterZ = BodyCollision.MoveOnAxis(afterX, frameMovement.Z, 2, chunkManager, out collidedZ);
+        }
         camera.SetPosition(afterZ);
+        if (clippedX) _horizontalVelocity.X = 0f;
+        if (clippedZ) _horizontalVelocity.Y = 0f;
 
         // Auto-step: on foot and grounded, a low ledge is climbed instead of stopping the
         // move — sprinting clears a full block, walking only half. The raised attempt replays

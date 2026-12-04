@@ -133,6 +133,8 @@ server's `ServerPlayer.ObserveAcceptedState`). The model raises its arms up the 
 player's climb is derived on each client from the mirrored cells: an airborne remote body in a strand climbs
 (`RemotePlayer.Update(dt, chunks)`). `RopeTests`, `RemotePlayerAnimationTests`.
 
+**Crouch edge.** Ctrl on foot crouches (`SneakSpeedFactor`, no sprint, no dodge) and a crouched body standing on the ground never walks off an edge: `PlayerPhysics` moves it through `BodyCollision.MoveOnAxisKeepingSupport`, per axis, which stops the step before the footprint would have nothing under it (`BodyCollision.IsSupported`, `BodyCollides` 0.05 under the feet), so the body leans out while any part of its box still stands on a block, slides along an edge, and a drop of any height, a one-block step down included, is an edge. Airborne, flying, swimming and climbing bodies skip it, so a jump (which un-grounds the body before the move) leaves the edge. The server never simulates a body, so this rule exists once, in the client's physics, and the server only judges the resulting moves (`CrouchEdgeTests`).
+
 **Drowning.** With the eye under water (`PlayerBodyProbe.EyeInFluid`, the one eye rule the physics, the
 shoulder camera and the server share; lava never counts) the player's air (`Breath`, owned by `PlayerHealth`,
 `PlayerConfig.AirSeconds` 15) drains; out of the water it refills at `AirRefillPerSecond`, and at zero a
