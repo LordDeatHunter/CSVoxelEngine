@@ -187,6 +187,16 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   quiet GPU: `Slots` 3 vs 4, interleaved `flat` lab pairs; a real stall shows as a lower frame time, not just a
   smaller `lighting` row.
 
+- [ ] **`F35` A client relights the whole light reach of every chunk a cell batch touches** - P2, S. Found
+  2026-12-05 (perf-scans-tests, by reading, not measured). `ClientMirror.ApplyNetworkBlockChanges` ends with
+  `Chunk.RemeshAfterBatchEdit` on each touched chunk, which marks every chunk whose light volume overlaps it (up to 27)
+  whatever changed, so a server's settling water or a farm's crops rebuild ~27 chunks per touched chunk per batch on
+  every client, where singleplayer rebuilds only the touched chunks (`ChunkCellCache.Write`). Apply the same rule
+  there: the touched chunks always, the light reach (`MarkLightDirty`, per-chunk box) only for a swap
+  `ChunkCellCache.ChangesLightOrShadow` flags. **Verify**: a loopback `GameServerTests` case counting dirty chunks on
+  the client for a water flow (deterministic) and a lava flow (must still relight). **Invariant**: identical meshes
+  once settled.
+
 ### B. Worldgen, meshing and streaming
 
 Ranked by the G1 split (`WorldgenCostProbe`, medians of 3).
