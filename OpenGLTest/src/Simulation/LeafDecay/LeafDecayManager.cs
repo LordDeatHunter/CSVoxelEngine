@@ -6,6 +6,7 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Interaction;
 using VoxelEngine.Particles;
 using VoxelEngine.Simulation.Fluids;
+using VoxelEngine.Simulation.Support;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.WorldGen.Trees.Shape;
@@ -266,8 +267,10 @@ public class LeafDecayManager
         _tickCells.Sort(ScatterOrder);
     }
 
-    // A leaf of a leafy species, or the wood block of any species
-    private bool IsDecayCandidate(ushort id) =>
+    /// <summary>Whether <paramref name="id"/> is a leaf of a leafy species or the wood block of any species: the
+    /// cells the decay re-derives. An edit path that never writes or removes one, and never changes whether a cell
+    /// is solid ground under a trunk, need not schedule the decay.</summary>
+    internal bool IsDecayCandidate(ushort id) =>
         _speciesByLeaf[id] != null || (BlockType.IsTreeWood(id) && _speciesByWood[id] != null);
 
     private static int ScatterOrder(long a, long b) =>
@@ -353,7 +356,7 @@ public class LeafDecayManager
         _chunks.UnmarkPlayerPlaced(x, y, z);
         var cell = new Vector3(x, y, z);
         _drops.SpawnLoot(id, cell, state: state);
-        PopUnsupportedAround(cell);
+        SupportPop.PopAround(_cells, _drops, cell);
 
         // A leaf feeds nothing: no other leaf's hydration and no wood's support reads it, so a
         // decayed leaf schedules nothing. A reach box per decayed leaf would flood the backlog
@@ -365,30 +368,5 @@ public class LeafDecayManager
         }
 
         ScheduleAround(x, y, z);
-    }
-
-    /// <summary>
-    /// Pops, with its loot, every support-fragile block the removed cell <paramref name="holder"/>
-    /// held up (see <see cref="BlockSupport"/>): a torch hanging on a decayed leaf, or a pebble on
-    /// crumbled wood, would otherwise float, and so would whatever a popped block held up in turn (a
-    /// vine hanging below a vine). A popped block may emit light (a torch), so the light radius
-    /// around it rebuilds, not just its own chunk. An unloaded neighbor is left alone.
-    /// </summary>
-    private void PopUnsupportedAround(Vector3 holder)
-    {
-        for (var face = 0; face < 6; face++)
-        {
-            var cell = holder + Chunk.CubeFaces[face].normal;
-            int x = (int)cell.X, y = (int)cell.Y, z = (int)cell.Z;
-            if (!_cells.TryGetCell(x, y, z, out var id, out var state) || id == 0) continue;
-            if (!BlockSupport.IsHeldUpBy(id, state, cell, holder)) continue;
-
-            _cells.Write(x, y, z, 0, 0, remesh: true);
-            _chunks.UnmarkPlayerPlaced(x, y, z);
-            _chunks.MarkAreaDirty(cell, cell + Vector3.One, LightingConfig.LightPropagationRadius);
-            _drops.SpawnLoot(id, cell,
-                DropManager.PileCount(id, state), DropManager.PileSecondary(id, state), state);
-            PopUnsupportedAround(cell);
-        }
     }
 }
