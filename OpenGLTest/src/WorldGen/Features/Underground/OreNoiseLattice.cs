@@ -18,8 +18,10 @@ namespace VoxelEngine.WorldGen.Features.Underground;
 /// host cell with <c>max &gt; t</c> and <c>blend &gt; t</c> for its own <c>t = threshold + shift</c>,
 /// exactly what <see cref="Exceeds"/> tests when the caller passes that same sum, and it skips a whole
 /// lattice cell only when its largest corner is at or below the threshold plus the rule's lowest shift.
-/// A shift of 0 is the unshifted field bit for bit. A pure function of world position and the noise,
-/// and thread-safe: the noise is read-only after its reseed, and all scratch lives on the stack.
+/// A shift of 0 is the unshifted field bit for bit. The stamp samples every lattice point its host cells need in
+/// AVX2 batches (<see cref="OpenSimplex2Batch"/>, PERF G18), each sample bit for bit the scalar noise
+/// <see cref="Exceeds"/> reads. A pure function of world position and the noise, and thread-safe: the noise is
+/// read-only after its reseed, and all scratch lives on the stack.
 /// </summary>
 internal static class OreNoiseLattice
 {
@@ -49,7 +51,7 @@ internal static class OreNoiseLattice
     /// Whether the field of <paramref name="noise"/> at world cell (x, y, z) exceeds
     /// <paramref name="threshold"/>: exactly what <see cref="Stamp{TRule}"/> decides for that cell.
     /// </summary>
-    public static bool Exceeds(FastNoiseLite noise, int x, int y, int z, float threshold)
+    public static bool Exceeds(OpenSimplex2Batch noise, int x, int y, int z, float threshold)
     {
         // Two's complement masking floors negatives too, so the base is the lattice point at or below
         var bx = x & ~Mask;
@@ -76,7 +78,7 @@ internal static class OreNoiseLattice
     /// exceeds <paramref name="threshold"/> with <paramref name="rule"/>'s replacement. Lattice cells
     /// holding no host are never sampled, and lattice points are sampled lazily, once each.
     /// </summary>
-    public static void Stamp<TRule>(ushort[] blocks, FastNoiseLite noise, float threshold,
+    public static void Stamp<TRule>(ushort[] blocks, OpenSimplex2Batch noise, float threshold,
         int worldX0, int worldY0, int worldZ0, TRule rule) where TRule : struct, IOreLatticeRule
     {
         Span<bool> hostCells = stackalloc bool[CellCount];
@@ -106,13 +108,31 @@ internal static class OreNoiseLattice
     /// (by <see cref="CellOf"/>) every lattice cell holding a cell <paramref name="rule"/> hosts, and may mark more,
     /// since every cell is tested against the rule again. One scan can then serve several deposits.
     /// </summary>
-    public static void StampHostCells<TRule>(ushort[] blocks, FastNoiseLite noise, float threshold,
+    public static void StampHostCells<TRule>(ushort[] blocks, OpenSimplex2Batch noise, float threshold,
         int worldX0, int worldY0, int worldZ0, TRule rule, ReadOnlySpan<bool> hostCells)
         where TRule : struct, IOreLatticeRule
     {
-        // NaN marks a lattice point not sampled yet; the noise never returns NaN
+        // The lattice points some host cell's corners need: exactly the ones a lazy sampling would read
+        Span<bool> needed = stackalloc bool[GridCount];
+        for (var cx = 0; cx < Cells; cx++)
+        for (var cy = 0; cy < Cells; cy++)
+        for (var cz = 0; cz < Cells; cz++)
+        {
+            if (!hostCells[cx * Cells * Cells + cy * Cells + cz]) continue;
+
+            var corner = cx * GridSq + cy * Grid + cz;
+            needed[corner] = true;
+            needed[corner + 1] = true;
+            needed[corner + Grid] = true;
+            needed[corner + Grid + 1] = true;
+            needed[corner + GridSq] = true;
+            needed[corner + GridSq + 1] = true;
+            needed[corner + GridSq + Grid] = true;
+            needed[corner + GridSq + Grid + 1] = true;
+        }
+
         Span<float> samples = stackalloc float[GridCount];
-        samples.Fill(float.NaN);
+        SampleNeeded(noise, needed, samples, worldX0, worldY0, worldZ0);
 
         for (var cx = 0; cx < Cells; cx++)
         for (var cy = 0; cy < Cells; cy++)
@@ -120,23 +140,68 @@ internal static class OreNoiseLattice
         {
             if (!hostCells[cx * Cells * Cells + cy * Cells + cz]) continue;
 
-            StampCell(blocks, noise, threshold, worldX0, worldY0, worldZ0, rule, samples, cx, cy, cz);
+            StampCell(blocks, threshold, worldX0, worldY0, worldZ0, rule, samples, cx, cy, cz);
         }
     }
 
-    /// <summary>Stamps the host cells of one lattice cell (cx, cy, cz) of a chunk.</summary>
-    private static void StampCell<TRule>(ushort[] blocks, FastNoiseLite noise, float threshold,
-        int worldX0, int worldY0, int worldZ0, TRule rule, Span<float> samples, int cx, int cy, int cz)
+    /// <summary>
+    /// The noise at every <paramref name="needed"/> lattice point of the chunk at world origin (worldX0, worldY0,
+    /// worldZ0) into <paramref name="samples"/>, in batches; the other points are left alone.
+    /// </summary>
+    private static void SampleNeeded(OpenSimplex2Batch noise, ReadOnlySpan<bool> needed, Span<float> samples,
+        int worldX0, int worldY0, int worldZ0)
+    {
+        const int batch = 8 * OpenSimplex2Batch.Lanes;
+        Span<float> xs = stackalloc float[batch];
+        Span<float> ys = stackalloc float[batch];
+        Span<float> zs = stackalloc float[batch];
+        Span<float> values = stackalloc float[batch];
+        Span<int> points = stackalloc int[batch];
+        var count = 0;
+        for (var gx = 0; gx < Grid; gx++)
+        for (var gy = 0; gy < Grid; gy++)
+        for (var gz = 0; gz < Grid; gz++)
+        {
+            var point = gx * GridSq + gy * Grid + gz;
+            if (!needed[point]) continue;
+
+            // The same int coordinates a GetNoise(int, int, int) call converts
+            xs[count] = worldX0 + gx * Stride;
+            ys[count] = worldY0 + gy * Stride;
+            zs[count] = worldZ0 + gz * Stride;
+            points[count++] = point;
+            if (count < batch) continue;
+
+            Flush(noise, xs, ys, zs, values, points, samples);
+            count = 0;
+        }
+
+        if (count > 0)
+            Flush(noise, xs[..count], ys[..count], zs[..count], values[..count], points[..count], samples);
+    }
+
+    private static void Flush(OpenSimplex2Batch noise, ReadOnlySpan<float> xs, ReadOnlySpan<float> ys,
+        ReadOnlySpan<float> zs, Span<float> values, ReadOnlySpan<int> points, Span<float> samples)
+    {
+        noise.GetNoise(xs, ys, zs, values);
+        for (var i = 0; i < points.Length; i++)
+            samples[points[i]] = values[i];
+    }
+
+    /// <summary>Stamps the host cells of one lattice cell (cx, cy, cz) of a chunk from its sampled corners.</summary>
+    private static void StampCell<TRule>(ushort[] blocks, float threshold,
+        int worldX0, int worldY0, int worldZ0, TRule rule, ReadOnlySpan<float> samples, int cx, int cy, int cz)
         where TRule : struct, IOreLatticeRule
     {
-        var c000 = Corner(samples, noise, worldX0, worldY0, worldZ0, cx, cy, cz);
-        var c001 = Corner(samples, noise, worldX0, worldY0, worldZ0, cx, cy, cz + 1);
-        var c010 = Corner(samples, noise, worldX0, worldY0, worldZ0, cx, cy + 1, cz);
-        var c011 = Corner(samples, noise, worldX0, worldY0, worldZ0, cx, cy + 1, cz + 1);
-        var c100 = Corner(samples, noise, worldX0, worldY0, worldZ0, cx + 1, cy, cz);
-        var c101 = Corner(samples, noise, worldX0, worldY0, worldZ0, cx + 1, cy, cz + 1);
-        var c110 = Corner(samples, noise, worldX0, worldY0, worldZ0, cx + 1, cy + 1, cz);
-        var c111 = Corner(samples, noise, worldX0, worldY0, worldZ0, cx + 1, cy + 1, cz + 1);
+        var corner = cx * GridSq + cy * Grid + cz;
+        var c000 = samples[corner];
+        var c001 = samples[corner + 1];
+        var c010 = samples[corner + Grid];
+        var c011 = samples[corner + Grid + 1];
+        var c100 = samples[corner + GridSq];
+        var c101 = samples[corner + GridSq + 1];
+        var c110 = samples[corner + GridSq + Grid];
+        var c111 = samples[corner + GridSq + Grid + 1];
         var max = Max(c000, c001, c010, c011, c100, c101, c110, c111);
         // No cell's threshold is below threshold + MinThresholdShift (float addition is monotone)
         if (max <= threshold + rule.MinThresholdShift) return;
@@ -163,20 +228,6 @@ internal static class OreNoiseLattice
 
             blocks[i] = rule.Replacement(worldX0 + x, worldY0 + y, worldZ0 + z);
         }
-    }
-
-    /// <summary>
-    /// The noise at lattice point (gx, gy, gz) of the chunk at world origin (worldX0, worldY0, worldZ0),
-    /// sampled into <paramref name="samples"/> the first time it is asked for.
-    /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static float Corner(Span<float> samples, FastNoiseLite noise, int worldX0, int worldY0, int worldZ0,
-        int gx, int gy, int gz)
-    {
-        ref var slot = ref samples[gx * GridSq + gy * Grid + gz];
-        if (float.IsNaN(slot))
-            slot = noise.GetNoise(worldX0 + gx * Stride, worldY0 + gy * Stride, worldZ0 + gz * Stride);
-        return slot;
     }
 
     /// <summary>Whether the largest of the 8 corners is above the threshold.</summary>

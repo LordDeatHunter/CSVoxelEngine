@@ -527,7 +527,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       ColumnData.cs            # per-chunk-column arrays: Heights (ravines cut in), DirtDepth, EntranceWeight,
                                #   CaveIntensity, Biomes, Bed (pre-ravine profile: decides wetness), WaterLevel,
                                #   CornerWarmth/CornerWetness (the climate at the column's tint lattice point)
-      GenerationalCache.cs     # the shared eviction policy behind the deterministic worldgen caches (PERF_TODO D2)
+      GenerationalCache.cs     # the shared eviction policy behind the deterministic worldgen caches (PERF_TODO D2);
+                               #   joined worker threads share a miss instead of building it twice (point 12, PERF G17)
       GreatLakeLobe.cs         # one disc of a great lake's outline, or its island (Radius 0 = none)
       GreatLakeSite.cs         # one great-lake cell's cached verdict: surface, floor, shore share, river-fed, river
                                #   ramp length, outflow channel, up to three lobes and an island (default = no lake)
@@ -538,6 +539,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   NearAnyFootprint
       NoiseCaves.cs            # 3D-noise caves (cheese rooms, wide/narrow spaghetti, deep caverns) on a strided lattice,
                                #   nine channels (the ninth the cave sub-biomes' shape scale, seed offset 182)
+      SharedCacheBuilds.cs     # which threads share GenerationalCache misses (the chunk and LOD workers join; never main)
       SplitMix64.cs            # deterministic integer-hash PRNG so worms don't depend on System.Random internals
       TerrainGenerator.cs      # the 2D column build: the palette, LandHeight (with the relief layer, trenches and ravines), Compute ->
                                #   ColumnData, Climate, and the column queries (forwarding to BiomeClassifier, WaterBodies, TerrainNoise);

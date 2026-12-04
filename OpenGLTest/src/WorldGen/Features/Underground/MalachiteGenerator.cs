@@ -14,7 +14,7 @@ namespace VoxelEngine.WorldGen.Features.Underground;
 /// </summary>
 public static class MalachiteGenerator
 {
-    private static FastNoiseLite VeinNoise;
+    private static OpenSimplex2Batch VeinNoise;
 
     /// <summary>Block this generator stamps; resolved once in the static constructor.</summary>
     public static readonly ushort OreBlock;
@@ -35,7 +35,7 @@ public static class MalachiteGenerator
     /// Builds the noise from the current <see cref="WorldGenerationConfig.Seed"/>: once from the
     /// static constructor, and again by <see cref="WorldSeed.Apply"/> while no worker thread runs.
     /// </summary>
-    internal static void Reseed() => VeinNoise = TerrainGenerator.MakeNoise(141, WorldGenerationConfig.MalachiteFrequency);
+    internal static void Reseed() => VeinNoise = TerrainNoise.MakeBatchNoise(141, WorldGenerationConfig.MalachiteFrequency);
 
     /// <summary>Whether the cell is ore in a plain cave biome cell (<see cref="HasOre(int, int, int, CaveBiome)"/>).</summary>
     public static bool HasOre(int x, int y, int z) => HasOre(x, y, z, CaveBiome.Plain);

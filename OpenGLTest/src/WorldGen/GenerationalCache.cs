@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Threading;
 using VoxelEngine.Chunks;
 
@@ -107,6 +108,15 @@ namespace VoxelEngine.WorldGen;
 /// values while the process is between worlds. This is not a thread-safe reset: a reader still
 /// running could insert into an old node. The caller must serialize the clear with all readers,
 /// including direct callers outside a World.</para>
+///
+/// <para><b>12. Joined threads share a miss (PERF G17).</b> A thread that joined
+/// <see cref="SharedCacheBuilds"/> claims a key before building it, in a per-instance in-flight map; a joined thread
+/// that misses a claimed key waits for that build and returns its value, so concurrent workers entering a new tree
+/// batch, worm cell or outpost plan build it once instead of once each. The owner publishes into the generations
+/// before it releases its claim, and re-probes them after claiming, so a key is built at most once per residency in
+/// the common race too. A thread that has not joined never claims and never waits (the pre-G17 path). If the
+/// owner's factory throws, its waiters build the value themselves, exactly as without sharing. Values stay
+/// interchangeable by point 1, so sharing changes only how often a factory runs, never what a caller gets.</para>
 /// </summary>
 public sealed class GenerationalCache<TKey, TValue> where TKey : notnull
 {
@@ -129,8 +139,44 @@ public sealed class GenerationalCache<TKey, TValue> where TKey : notnull
     /// <summary>Per-instance scheduling seam for bounded rotation-race tests.</summary>
     internal Action? BeforeRotateForTests { get; set; }
 
+    /// <summary>Per-instance scheduling seam: runs when a joined thread is about to wait for a peer's build.</summary>
+    internal Action? BeforeSharedWaitForTests { get; set; }
+
+    /// <summary>
+    /// One joined thread's build of one key, which other joined threads missing that key wait on (point 12).
+    /// </summary>
+    private sealed class Flight
+    {
+        private TValue? _value;
+        // 0 building, 1 published, 2 the factory threw
+        private int _state;
+
+        /// <summary>Waits for the build to end; false if its factory threw.</summary>
+        internal bool TryWait(out TValue value)
+        {
+            lock (this)
+            {
+                while (_state == 0) Monitor.Wait(this);
+                value = _value!;
+                return _state == 1;
+            }
+        }
+
+        internal void End(TValue value, bool built)
+        {
+            lock (this)
+            {
+                _value = value;
+                _state = built ? 1 : 2;
+                Monitor.PulseAll(this);
+            }
+        }
+    }
+
     private Generation _current;
+    private readonly ConcurrentDictionary<TKey, Flight> _flights = new();
     private long _misses;
+    private long _sharedMisses;
     private long _promotions;
     private long _rotations;
 
@@ -196,10 +242,58 @@ public sealed class GenerationalCache<TKey, TValue> where TKey : notnull
             return oldest;
         }
 
+        if (SharedCacheBuilds.OnThisThread) return BuildShared(generation, key, factory);
+
         Interlocked.Increment(ref _misses);
         var value = factory(key);
         Insert(generation, key, value);
         return value;
+    }
+
+    /// <summary>
+    /// A joined thread's miss (point 12): waits for a peer already building <paramref name="key"/>, or claims the key,
+    /// re-probes the generations a peer may have filled since the caller's probe, builds, publishes and releases.
+    /// </summary>
+    private TValue BuildShared(Generation generation, TKey key, Func<TKey, TValue> factory)
+    {
+        var flight = new Flight();
+        var owner = _flights.GetOrAdd(key, flight);
+        if (!ReferenceEquals(owner, flight))
+        {
+            Interlocked.Increment(ref _sharedMisses);
+            BeforeSharedWaitForTests?.Invoke();
+            if (owner.TryWait(out var shared)) return shared;
+
+            // The owner's factory threw: build like a thread that never joined
+            Interlocked.Increment(ref _misses);
+            var own = factory(key);
+            Insert(generation, key, own);
+            return own;
+        }
+
+        var built = false;
+        TValue value = default!;
+        try
+        {
+            if (TryPeek(key, out var published))
+            {
+                value = published!;
+                built = true;
+                return value;
+            }
+
+            Interlocked.Increment(ref _misses);
+            value = factory(key);
+            Insert(generation, key, value);
+            built = true;
+            return value;
+        }
+        finally
+        {
+            // Published before the claim goes, so a later miss finds the value or the claim, never neither
+            flight.End(value, built);
+            _flights.TryRemove(new KeyValuePair<TKey, Flight>(key, flight));
+        }
     }
 
     /// <summary>
@@ -276,6 +370,10 @@ public sealed class GenerationalCache<TKey, TValue> where TKey : notnull
     /// <summary>Factory calls made, i.e. lookups that found nothing in any generation. Diagnostics
     /// and the facts only.</summary>
     public long Misses => Interlocked.Read(ref _misses);
+
+    /// <summary>Misses a joined thread served by waiting for a peer's build of the same key instead of calling the
+    /// factory (point 12). Diagnostics and the facts only.</summary>
+    public long SharedMisses => Interlocked.Read(ref _sharedMisses);
 
     /// <summary>Hits in the oldest generation, each of which cost one shared write. This is the one
     /// cost this policy adds over a plain probe. Diagnostics only.</summary>

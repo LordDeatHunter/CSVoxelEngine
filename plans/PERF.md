@@ -291,6 +291,8 @@ justify one.
     `GenerationalCache.Insert` 14.5% (`ConcurrentDictionary.TryAdd` bucket locks, all of them on growth), shared with
     the 4 chunkGen threads. In chunkGen, `CaveLavaLakes.Stamp`/`Plan` lock waits are ~5% underground. Ideas:
     pre-size the dictionaries to the generation capacity, stripe the caches, single-flight per key in `CaveLavaLakes`.
+    Since G17 (landed) the workers share misses, so the dictionaries are written about half as often and the
+    `CaveLavaLakes` waits are the shared build's (its `Lazy` already single-flighted); re-measure before acting.
   - **Files**: `WorldGen/GenerationalCache.cs`, `WorldGen/Features/Underground/CaveLavaLakes.cs`. **Invariant**: G8's
     no-more-LodGen-threads rule; caches stay pure.
 
@@ -299,7 +301,9 @@ justify one.
   within noise in `WorldgenCostProbe` (`DOTNET_TieredCompilation=0`, warm mix median 0.49 ms/chunk both ways, every
   stamp unchanged): like the mesher's, that attribution is wrong. The stamps are still GravelPockets 9-14%, Coal, Tin
   and Malachite 5-9% each of a warm fill; each `Stamp` scans all 4,096 cells for hosts. Idea: one host scan per chunk
-  shared by the deposits whose hosts agree (`StampHostCells` already takes a precomputed mask).
+  shared by the deposits whose hosts agree (`StampHostCells` already takes a precomputed mask). Since G18 (landed)
+  their noise is batched and each stamp costs about half (deepStone warm ~0.04-0.10 ms), so the scan is a larger share
+  of a smaller stage.
 
 - [ ] **`G15` Audio and ambience threads** - P3, S. Three `AudioOutput.Pump` threads poll every 5 ms
   (`AudioConfig.OutputPollMilliseconds`, ~5% of a core each); `AmbienceManager.LoadPool` decodes the MP3 pool on the
@@ -313,6 +317,24 @@ justify one.
   `LodChunkCells.FromBlocks`. Ideas: skip a sky-band chunk whose column holds no island box (`SkyIslands.CollectIslands`
   is cheap now), then profile again. **Files**: `Lod/Cells/LodFarScanner.cs`, `WorldGen/ChunkTerrainFill.cs`.
   **Verify**: `LodScanCostProbe` (ms a column, cell hash unchanged). **Invariant**: the recorded cells bit-identical.
+
+- [ ] **`G19` Noise cave carving per cell** - P2, M. With the lattice batched (G18), the NoiseCaves stage is still
+  0.2-0.55 ms warm for a carved chunk (`WorldgenCostProbe` 2026-12-04, tiered off), 25-40% of a deep fill, nearly all
+  of it `NoiseCaves.CarveBlocks`: per solid cell a surface gate `SmoothStep`, then 6-9 trilinear blends of 8 corners
+  each, recomputed per cell although `fx`/`fz` repeat every 4 cells. Ideas: blend each channel along z once per
+  (x, y-run) into a column of values, skip whole lattice cells whose 8 corners of every channel rule carving out (the
+  ore stamps' max-corner cull, `OreNoiseLattice`), or vectorize the y loop. **Files**: `WorldGen/NoiseCaves.cs`.
+  **Verify**: `WorldgenCostProbe` NoiseCaves stage, `RingFillProbe` hash unchanged. **Invariant**: bit-identical
+  carving (same float operation order per cell).
+
+- [ ] **`G20` Long serial builds: outpost plans and lava lakes** - P2, M. Since G17 joined workers wait for a peer's
+  build instead of duplicating it, so the longest single builds now serialize them: an outpost plan's
+  `CaveTerrainProbe` fills the deep, cave- and ore-heavy chunks its galleries cross (2-3 ms each warm, ~1.7 s a plan in
+  the cold `RingFillProbe` ring), and `CaveLavaLakes.Plan` does the same for its basin. Ideas: probe only the columns
+  and heights the plan reads (a cheaper terrain-only fill without ores and dressing), or plan from coarser lattice
+  queries. **Files**: `WorldGen/Outposts/OutpostPlans.cs`, `WorldGen/Features/Underground/CaveTerrainProbe.cs`,
+  `CaveLavaLakes.cs`.
+  **Verify**: `RingFillProbe` wall time and hash. **Invariant**: plans stay pure functions of their cell.
 
 ## Reference
 
@@ -507,6 +529,42 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
     ends shadows at the near box's edge (`ShadowCascade.NeverSampled` makes the far lookup's fade 0, no shader change).
   - **Tried and dropped**: an exact far caster watch (a signature over the far box's caster chunks instead of the global
     pool version) saved only ~5% of far renders at 0.36 ms CPU a check; random ticks really do change far casters.
+
+- **Batched AVX2 noise for the ore lattice stamps (G18, 2026-12-04, branch perf-worldgen)**. Every ore and pocket
+  stamp (`OreNoiseLattice`) sampled up to 17^3 lattice points one scalar `FastNoiseLite.GetNoise` at a time (~90 ns
+  a point single-octave, ~195 ns for the gravel's 2-octave FBm). `Core/OpenSimplex2Batch` evaluates eight points per
+  call with AVX2, bit for bit the scalar code (`OpenSimplex2BatchTests`: 4,099 points over five seed/frequency/octave
+  sets, every lane and the scalar tail); the stamp now marks the corners its host cells need and samples them in
+  batches. The sampled profile's `ZeroMemoryInternal` under `StampHostCells` (G14) was safe-point bias, as G14 said:
+  the time was the noise.
+  - **Measured** (RTX 3070 machine shared with four other perf sessions, Release, interleaved against d05e0cab):
+    microbenchmark 84-93 -> 16-26 ns a point single-octave, 189-196 -> 35-38 ns FBm (`DOTNET_TieredCompilation=0`).
+    `WorldgenCostProbe` deepStone warm (2 pairs, tiered off): GravelPockets 0.19-0.20 -> 0.10 ms, Tin 0.11 -> 0.06,
+    Malachite 0.10-0.12 -> 0.06, Coal 0.10 -> 0.06, Hematite 0.08 -> 0.04; whole chunk median 1.55-1.64 -> 1.21-1.27
+    ms. `RingFillProbe` (3 pairs, reps 1-2): process CPU mean 6.6 -> 5.9 s, wall mean 4.2 -> 3.3 s; hash unchanged
+    (8453624C17C74B8B).
+  - **Cave lattices too** (same day): `NoiseCaves.SampleLattice` (125 points x 9-11 channels a chunk) samples one
+    batched call per channel. `WorldgenCostProbe` NoiseCaves stage warm medians, 3 interleaved pairs against 361b627b
+    (tiered off): surface 0.27 -> 0.21 ms, deepStone 0.39 -> 0.36, caveHeavy 0.44 -> 0.41, seaFloor 0.13 -> 0.09,
+    echoCave 0.45 -> 0.35, deepBand 0.55 -> 0.54 (mean of pairs; single pairs overlap). Ring hash unchanged; the ring
+    wall/CPU moved within noise. The point queries stay scalar; `NoiseCaves.CarveBlocks`' per-cell work, not its
+    sampling, is the cave stage's remaining cost (see the Open item).
+
+- **Workers share worldgen cache misses (G17, 2026-12-04, branch perf-worldgen)**. A sampled profile of
+  `perf-explore-surface` (`dotnet-trace`, RTX 3070 machine shared with four other perf sessions) had the 4 chunkGen
+  threads busy 99% of the flight, and a `// TEMP-DIAG` count on `GenerationalCache` over the new `RingFillProbe` (two
+  radius-8 spheres, 4,218 chunks, cold caches, 4 threads) showed most misses built more than once at the same time:
+  outpost plans 12 of 16 (each ~1.7 s: its `CaveTerrainProbe` generates the chunks its galleries cross), tree batches
+  117 of 187, worm cells 173 of 337, columns 2,110 of 3,842, tree shapes 1,476 of 2,453. Joined threads now wait for
+  a peer's build (`SharedCacheBuilds`, point 12 of the cache doc); the main thread never joins.
+  - **Measured** (`RingFillProbe`, 3 interleaved pairs, same binary, `VOXEL_RING_SHARED=0/1`): process CPU 12.2-14.5
+    -> 5.3-7.3 s, allocations 518-589 -> 200.6 MB, gen0 GCs 82-98 -> 30, wall 3.6-5.3 vs 2.8-6.2 s (unchanged: the
+    waiters now wait out the long builds the duplicates used to run in parallel); output hash identical
+    (8453624C17C74B8B). In game (`perf-explore-surface`, 3 interleaved pairs against 21e6deea, GPU shared with
+    the other sessions, so the fps is noisy): mean frame 88.5/64.2/65.8 -> 54.8/53.5/52.3 ms, chunks generated during
+    the flight 93k/131k/185k -> 192k/206k/154k, summed GC pause 18.2/8.3/12.6 -> 4.2/3.2/10.7 s.
+  - **Left**: the long builds now serialize the workers that need them (an outpost plan's probe chunks are deep, cave-
+    and ore-heavy fills at 2-3 ms each warm, ~22 ms in the cold ring); see G20.
 
 - **Mesh lists by size class (F11, 2026-12-04)**. A chunk build fills a pooled scratch pair and copies it into a pooled
   list of its size class (4096 to 65536 vertices, `MeshBufferPool.TakeBuilt`); a dense chunk used to grow a rented 4096
