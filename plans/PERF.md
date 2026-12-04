@@ -506,9 +506,9 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   (up to ten quads a mob) and uploading them twice a frame. Now the CPU writes each row's center and `HeartFills` (8
   floats a mob) into an SSBO and `entity-heartrow-vertex.glsl` builds the quads from the vertex id, the same quad math
   term for term, shells then fills in one draw on a two-slice sprite (shell, full heart).
-  - **Measured** (same machine and A/B setup as F28, 2 rounds): `godPass` CPU (where the rows draw) at 300 mobs 0.51 /
-    0.30 -> 0.10 / 0.05 ms, at 50 mobs 0.17 / 0.19 -> 0.06 / 0.02; upload at 300 mobs ~384 KB -> 9.6 KB a frame, 2 draws
-    -> 1. **Look**: the `mob-looks.json` hit shot's partial hearts match the baseline's.
+  - **Measured, deterministic**: upload at 300 mobs ~384 KB -> 9.6 KB a frame, 2 draws -> 1, 12,000 CPU vertex writes
+    -> 2,400 floats. **Contaminated** (same busy machine and A/B setup as F28, 2 interleaved rounds): `godPass` CPU (where
+    the rows draw) at 300 mobs 0.51 / 0.30 -> 0.10 / 0.05 ms, at 50 mobs 0.17 / 0.19 -> 0.06 / 0.02. **Look**: the `mob-looks.json` hit shot's partial hearts match the baseline's.
 
 - **Instanced mob draws (F28, 2026-12-05, branch perf-instancing)**. Every visible mob part, armor shell and held item
   was its own `glDrawElements` with a model + MVP upload (and the look and light uniforms on a change), in the entity
@@ -517,10 +517,11 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   (model and MVP computed on the CPU exactly as before, light, alpha, hit flash, status tint, champion aura) sit in
   `EntityInstanceRing`, a persistent-mapped SSBO riding `ChunkDrawBatch`'s fence, read under the plain programs'
   `uInstanced` switch (see "Chunk drawing" in `docs/agents/meshing-and-chunks.md`).
-  - **Measured** (Quadro T1000 Max-Q laptop shared with four other perf sessions, Release, `tools/perf-lab.ps1 -Scenario
-    mobs`, interleaved against master 69b2cf6c, 3 rounds; one round was slowed machine-wide and is left out):
-    draw calls (deterministic, a temporary counter) at 300 mobs ~3,770 a frame -> 44 (main pass + near shadow);
-    `entityPass` CPU 3.38 / 3.33 -> 2.12 / 1.85 ms, `shadowNear` CPU 3.31 / 3.22 -> 2.10 / 1.82 ms; at 150 mobs
+  - **Measured, deterministic** (a temporary counter): draw calls at 300 mobs ~3,770 a frame -> 44 (main pass + near
+    shadow), each old one with its own model/MVP upload.
+  - **Measured, contaminated** (Quadro T1000 Max-Q laptop shared with four other perf sessions running the game and
+    tests, so every ms below is noisy; Release, `tools/perf-lab.ps1 -Scenario mobs`, interleaved against master
+    69b2cf6c, 3 rounds, one round slowed machine-wide left out; the direction held in every kept pair): `entityPass` CPU 3.38 / 3.33 -> 2.12 / 1.85 ms, `shadowNear` CPU 3.31 / 3.22 -> 2.10 / 1.82 ms; at 150 mobs
     `entityPass` 4.19 / 3.57 -> 1.70 / 2.81, `shadowNear` 4.17 / 3.72 -> 1.84 / 2.97. What is left in both rows is
     the CPU posing (`RigMeshes.PartMatrix` down the parent chain) and `LightAt`, not GL.
   - **Look**: verified with `visual-examples/mob-looks.json` before/after (champion auras, burning tint, hit flash, armor
