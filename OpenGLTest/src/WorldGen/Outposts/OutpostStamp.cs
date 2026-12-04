@@ -14,7 +14,7 @@ namespace VoxelEngine.WorldGen.Outposts;
 /// the world seed: each chunk writes its own share of every outpost that reaches it and the shares meet at the seams.
 /// The hall is cleared and propped (timber posts on a grid from its floor to its roof, a beam at each post's head, a
 /// standing lantern at some feet, cobwebs under the shell, planks wherever its floor lies over open cave); the
-/// galleries are dug three wide and high with a post-beam-post frame every few blocks, a lantern under some, and
+/// galleries are dug three wide and <see cref="OutpostConfig.GalleryHeight"/> high with a post-beam-post frame every few blocks, a lantern under some, and
 /// where their floor is open cave a plank deck with fence rails, props down to the ground under the frames, and ropes
 /// off a bridge's side and past an open end; the huts are template stamps on the hall's floor; worm cracks wander off the
 /// hall's wall between the galleries into the caves round it. The far LOD draws none.
@@ -178,7 +178,7 @@ public static class OutpostStamp
                 if (chunk.Holds(x, floor - 1, z) && !site.Holds(x, floor, z) && !BlockType.IsSolid(chunk.At(x, floor - 1, z)))
                     chunk.Set(x, floor - 1, z, Planks);
 
-                for (var h = 0; h <= 2; h++)
+                for (var h = 0; h < OutpostConfig.GalleryHeight; h++)
                 {
                     if (site.Holds(x, floor + h, z)) continue;
                     var (id, cellState) = GalleryCell(gallery, t, side, h, frame, decked, ropeHere, across, x, floor + h, z);
@@ -210,16 +210,16 @@ public static class OutpostStamp
     {
         if (frame)
         {
-            if (h == 2) return (Beam, across);
+            if (h == OutpostConfig.GalleryHeight - 1) return (Beam, across);
             // The post on the side a rope hangs off is left out, so the deck opens onto the rope
             if (side != 0) return ropeHere && side == gallery.RopeSide ? (BlockType.Air, (byte)0) : (Beam, Upright);
-            if (h == 1 && t / OutpostConfig.FrameStep % OutpostConfig.LanternEveryFrames == 0) return (Lantern, 0);
+            if (h == OutpostConfig.GalleryHeight - 2 && t / OutpostConfig.FrameStep % OutpostConfig.LanternEveryFrames == 0) return (Lantern, 0);
             return (BlockType.Air, 0);
         }
 
         // A bridge's edges are railed
         if (h == 0 && side != 0 && decked) return (Fence, 0);
-        if (h == 2 && SplitMix64.Unit(HellBiomes.Hash(x, y, z, WebSalt), 0) < OutpostConfig.GalleryWebChance)
+        if (h == OutpostConfig.GalleryHeight - 1 && SplitMix64.Unit(HellBiomes.Hash(x, y, z, WebSalt), 0) < OutpostConfig.GalleryWebChance)
             return (Cobweb, 0);
         return (BlockType.Air, 0);
     }
@@ -227,8 +227,8 @@ public static class OutpostStamp
     // A rope down a column from under a beam stub at the gallery's roof row: every cell hangs from the one over it
     private static void HangRope(ref Target chunk, (int X, int Z) column, int floor, int length, byte beamAxis)
     {
-        chunk.Set(column.X, floor + 2, column.Z, Beam, beamAxis);
+        chunk.Set(column.X, floor + OutpostConfig.GalleryHeight - 1, column.Z, Beam, beamAxis);
         for (var k = 0; k < length; k++)
-            chunk.Set(column.X, floor + 1 - k, column.Z, Rope);
+            chunk.Set(column.X, floor + OutpostConfig.GalleryHeight - 2 - k, column.Z, Rope);
     }
 }

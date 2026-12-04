@@ -300,6 +300,10 @@ internal ref struct VoxelEmitter
         var sway = type.Sway ? 1f : 0f;
         var lightBase = LightIdx(x, y, z);
         var quads = model.Quads;
+        // A hanging lantern's chain climbs through whatever gap the block above leaves under its own cell's top
+        if (type.Lantern && (paddedState[pIdx] & 1) == 0
+            && HangingReach.GapAbove(padded[pIdx + FaceNeighborDelta[4]], paddedState[pIdx + FaceNeighborDelta[4]]) is > 0f and var chainGap)
+            quads = HangingReach.ExtendChain(quads, chainGap);
 
         // Translucent blocks (glass) replay the same baked quads into the blended
         // lists drawn after the opaque world; culling, AO and lighting below are shared.
