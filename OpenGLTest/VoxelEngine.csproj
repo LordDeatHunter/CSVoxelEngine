@@ -14,6 +14,9 @@
              tradeoff the Release measurements were taken with. Server GC deliberately off. -->
         <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
         <TieredPGO>true</TieredPGO>
+        <!-- The .exe and the title bar icon: a 16 to 256 px icon made from a player-made sprite
+             (tools/generate-app-icon.py). -->
+        <ApplicationIcon>assets/icon/app.ico</ApplicationIcon>
     </PropertyGroup>
 
     <ItemGroup>

@@ -412,6 +412,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
     Platform/                  # Silk.NET window and input setup
       InputManager.cs          # keyboard/mouse context
       WindowManager.cs         # Silk.NET window setup
+      WindowIcon.cs            # the window's title bar and taskbar icon: the iron pickaxe sprite upscaled to 256 px, set on Load
     Player/                    # the player: camera, physics, water phases, body probes, health,
                                #   fall tracking, the rig and model (its posing components live in Posing/),
                                #   sprint toggle, death messages
