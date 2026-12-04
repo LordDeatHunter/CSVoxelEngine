@@ -4,7 +4,7 @@
 
 Replaces the heightmap far LOD (terrain noise shell, column caps, surface overrides, `lod-edits.bin`, the instanced
 tree proxies and their tile masks) with a voxel LOD downsampled from the world's real, final blocks: worldgen output,
-saved chunks and live edits. Backlog origin: `M-29` in `TODO.md`. Last updated 2026-12-04.
+saved chunks and live edits. Backlog origin: `M-29` in `TODO.md`. Last updated 2026-12-04 (L-2..L-5 landed; L-6 measured).
 
 The user's requirements, verbatim in spirit: the LOD is the actual final generated world, grouped into bigger
 blocks (a placed ash wall seen from afar is an ash LOD cell); the world far out is generated slowly and passively
@@ -14,21 +14,13 @@ so the new one must be cheaper to draw than the old (`lodPass` + `lodTrees` ~23 
 
 ## In progress
 
-- [~] **`L-2`..`L-5` Voxel regions, exclusive drawing, old LOD removed, multiplayer** - P0, L. Landed in code:
-  `LodVoxelMesher` meshes a region from the store (null until every column is recorded; the region waits in
-  `LodRegionClaims._waiting` until `MarkColumnChanged`), groups per chunk volume in Z order (`LodGroup`), and
-  `LodCoverPass` draws a group only outside `LodConfig.NearHideChunks`, where no real chunk shows in full and no
-  faded-in finer region covers it (`LodRegion.OpaqueRuns`/`WaterRuns`, one indirect command per run, back faces
-  culled). The heightmap shell, column caps, surface overrides, `lod-edits.bin`, tree proxies, `TreeCanopy` and every
-  per-edit-path LOD hook are deleted. The server builds from its store, refuses a region it has not scanned yet and
-  invalidates the regions of every changed column; the wire carries the group table (protocol 136). Left: the old LOD
-  tests and the docs that still describe the old system, the loopback test, and `L-6`.
+- [~] **`L-6` Measure and verify** - P1, S. Measured against the old LOD (PERF F27 under Landed results: the shore
+  pose went from 19-22 to 49-50 fps on the T1000) and filmed (`lod-ash-wall`: a placed ash wall reads as ash at 200,
+  330 and 600 blocks, no holes at the ring edges). Left: film the first frames at spawn and after a far teleport for
+  LOD next to the player.
 
 ## Open
 
-- [ ] **`L-6` Measure and verify** - P1, S. Perf-lab worldgen and the shore pose, interleaved against the old LOD
-  (PERF F27); a `VOXEL_SCRIPT` scenario that places an ash wall, flies away and screenshots it; a spawn scenario that
-  screenshots the first frames for LOD near the player.
 - [ ] **`L-7` Hell and deep views** - P2, M. The band scanned per column is the surface realm plus the sky layers;
   a focus below the barrier should scan the hell layers around it instead.
 

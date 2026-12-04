@@ -20,11 +20,14 @@ namespace VoxelEngine.Lod;
 /// </summary>
 public class LodRegion : IDisposable
 {
-    // Level 0 is meshed from 2-block cells and reaches past the full-detail chunks; each ring doubles cell and region
+    // Level 0 is meshed from 2-block cells and reaches just past the full-detail chunks (256 blocks), which hide most of
+    // it once loaded; each ring doubles cell and region. The ring edges keep a cell at about the same size on screen at
+    // every handover (a 4-block cell at 320 blocks, an 8-block one at 768) instead of spending half the LOD's
+    // vertices on 2-block cells out to 512 (PERF F27)
     public static readonly LodLevelSpec[] Levels =
     [
-        new(CellSize: 2, RegionBlocks: 64, RegionRadius: 8),  // to  512 blocks
-        new(CellSize: 4, RegionBlocks: 128, RegionRadius: 8), // to 1024 blocks
+        new(CellSize: 2, RegionBlocks: 64, RegionRadius: 5),  // to  320 blocks
+        new(CellSize: 4, RegionBlocks: 128, RegionRadius: 6), // to  768 blocks
         new(CellSize: 8, RegionBlocks: 256, RegionRadius: 8), // to 2048 blocks
     ];
 

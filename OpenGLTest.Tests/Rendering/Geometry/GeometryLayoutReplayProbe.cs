@@ -104,8 +104,8 @@ public sealed class GeometryLayoutReplayProbe
     private const ulong WorkloadSeed = 0xD5D5A110C5EEDUL;
 
     /// <summary>The resident LOD ceiling: LodManager generates inside <c>RegionRadius</c> but only
-    /// drops past <c>RegionRadius + 1</c>, so 253 offsets x 3 levels = 759 regions can be resident
-    /// at once. The same literal <c>GeometryAllocatorTests.ResidentRegions</c> pins.</summary>
+    /// drops past <c>RegionRadius + 1</c>; 759 was that ceiling when every ring had radius 8 (the
+    /// rings hold fewer now). The same literal <c>GeometryAllocatorTests.ResidentRegions</c> uses.</summary>
     private const int ResidentRegions = 759;
 
     /// <summary>Per-region combined shell-plus-sheet occupancy, the measured steady-state figure

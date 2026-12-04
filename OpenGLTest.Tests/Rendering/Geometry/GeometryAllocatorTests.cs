@@ -209,10 +209,10 @@ public sealed class GeometryAllocatorTests
         Assert.Equal(usedBefore, allocator.UsedUnits);
     }
 
-    // The resident-ceiling LOD set: LodManager generates regions inside RegionRadius but only
-    // drops them past RegionRadius + 1, so 253 offsets x 3 levels = 759 regions can be resident
-    // at once (pinned from LodRegion.Levels by LodGeometryPoolTests). Each one holds two slices,
-    // a terrain shell and a sea sheet, and both floor at 64 units.
+    // A full resident LOD set: LodManager generates regions inside RegionRadius but only drops
+    // them past RegionRadius + 1. 759 was that ceiling when every ring had radius 8, more than
+    // the rings hold now, so it still stands for the worst a teleport frees. Each one holds two
+    // slices, a terrain shell and a sea sheet, and both floor at 64 units.
     private const int ResidentRegions = 759;
     private const int SliceUnits = 64;
 

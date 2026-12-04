@@ -94,8 +94,9 @@ public sealed class ColumnCacheReplayProbe
     /// <summary><c>Chunk.Size</c>.</summary>
     private const int ChunkSize = 16;
 
-    /// <summary><c>LodRegion.Levels[*].RegionRadius</c> - the same 8 at every level, giving the 197
-    /// integer offsets inside the disc that <c>LodManager.BuildSortedOffsets</c> produces.</summary>
+    /// <summary>The outer ring's <c>LodRegion.Levels[^1].RegionRadius</c> (every ring had radius 8 when this
+    /// probe was written), giving the 197 integer offsets inside the disc that <c>LodManager.BuildSortedOffsets</c>
+    /// produces.</summary>
     private const int LodRegionRadius = 8;
 
     /// <summary><c>LodRegion.Levels[*].RegionBlocks</c>. With <see cref="ChunkSize"/> these give the

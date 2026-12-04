@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-04 (F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -137,27 +137,6 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
     `WaterSight` skips the mirror. **Verify**: perf-lab worldgen and the shore pose, interleaved, plus
     `visual-examples/water.json` for pixels. **Invariant**: identical mirror wherever water is visible; the first frames
     water appears may use the SSR fallback.
-
-- [ ] **`F27` The far LOD costs 20x the flat floor's** - P1, M. `lodPass` is 24-27 GPU ms on the T1000 in the generated
-  world (worldgen-settled and the F26 shore pose) against 1.2 on the perf-lab flat floor, and with the mirror gated
-  (F26) it is the largest pass left: after F26 fixes 1-2 the jungle pose reads `lodPass` 21-22 of a 54 ms frame and
-  the shore 24-26 of 51-54 (it read 16-17 in the jungle before, so part of it is the GPU-bound attribution shifting). Levels (`LodRegion.Levels`): L0 2-block cells to 512 blocks, L1 4-block to 1024,
-  L2 8-block to 2048; chunks load to 256, so L0's inner half sits under drawn chunks unless a whole region is buried.
-  - **Instruments in the tree**: the `lodPass` row is the far terrain alone and `lodTrees` its instanced tree proxies
-    (split 2026-12-03), so the first capture already says which half it is.
-  - **First split (2026-12-03, one run each)**: it is the tree proxies. Shore: `lodPass` 3.8 + `lodTrees` 19.5 GPU ms of
-    a 48 ms frame; jungle: 2.2 + 16.9 of 49. The far terrain itself is cheap.
-  - **Suspects, cheapest test first**: (1) the proxy fragment shader opens with `discard` (`TreeTileVisible`, the
-    per-tile visibility mask in `test-fragment.glsl`), which on most GPUs turns off early depth rejection for the whole
-    draw, and the proxies draw before `worldPass`, so every proxy pixel under the chunk ring runs the full chunk shader
-    and is then overdrawn (test: a `// TEMP-DIAG` pair without the discard, and one with `lodTrees` drawn after
-    `worldPass`); (2) instance and triangle counts per level (`LodTreeGpuPool` templates x instances) against the
-    pixels they cover (a samples-passed query per level); (3) the shader: proxies ride the full chunk program (shadow
-    taps, AO, fog, material terms) where a far pixel needs little of it; (4) the shadow pass draws proxies too
-    (`shadowFar`); (5) the partly covered L0 regions under the chunk ring.
-  - **Protocol**: interleaved pairs at the perf-lab worldgen-settled pose and the shore pose (`refl-shore`: 4325.5, 6.5,
-    -75.5, yaw 85, pitch -8) on the T1000, before/after worktrees as in the perf-capture skill. **Invariant**: the far
-    terrain looks the same; LOD nesting and burial unchanged; GL on the main thread.
 
 - [ ] **`F25` Worldgen feature isolation in the perf lab** - P2, M. The `WorldGenerationConfig` / `WorldFeatureConfig`
   `*Enabled` flags are `const`, so switching one off means a rebuild. Read them as `static readonly` from a
@@ -437,6 +416,22 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **The far LOD from real blocks (F27, 2026-12-04; plans/LOD.md)**. The noise shell and its instanced tree proxies
+  are gone; regions are meshed from recorded real blocks, drawn exclusively of the chunks, with no per-corner AO (so
+  same-block faces merge: 26-36% fewer vertices per region, `LodMeshDensityProbe`) and rings at 320/768/2048 blocks
+  instead of 512/1024/2048 (a cell is about the same size on screen at each handover; 257 -> 165 resident regions).
+  - **Measured** (Quadro T1000 Max-Q, Release, two interleaved pairs, old = d720befc): F27 shore pose 19-22 -> 49-50
+    fps, GPU 46-53 -> 19-20 ms (`lodTrees` 18-21 -> 0, `lodPass` 3.5-4.4 -> 0.8-0.9, `shadowFar` 2.9-3.6 -> 0.7,
+    `reflect` 7.6-8.6 -> 3.8-4.8); 170 blocks up over origin 20 -> 50 fps (`lodTrees` 26 -> 0, `lodPass` 4.1 -> 2.0).
+    **Caveat**: 50 s after the teleport the new rings were not fully scanned (137 regions against the old 547), so
+    part of that is geometry not there yet; a 7-minute stationary run with 250+ regions resident kept `lodPass` at
+    1.3-1.5 ms. The AO change alone: `lodPass` -25 to -40%; the ring change alone: `lodPass` -24 to -44%, `reflect`
+    -15%, whole frame within noise.
+  - **Traps**: the LOD's `lod` CPU row (up to 15 ms a frame while streaming) is GPU backpressure, not upload work: a
+    staging-ring upload (`CopyNamedBufferSubData` behind fences) moved the same wait into its fence calls, and a fixed
+    5-20 ms per upload whatever its size gave it away. Restricting the far shadow's re-render to LOD changes inside its
+    box changed nothing measurable (637 -> 616 geometry refreshes in 134 s): near chunk remeshes drive them.
 
 - **A cheaper water mirror (F16, 2026-12-01, the user's call on the look)**. The mirror leaves out the far terrain's tree
   proxies and draws its clouds in one color sweep with depth writes instead of a depth pre-pass plus color

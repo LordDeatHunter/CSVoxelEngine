@@ -171,12 +171,12 @@ public sealed class ChunkSaveStoreTests : IDisposable
                 newest = Snapshot("dirt", seed: i);
                 store.Enqueue(key, newest);
                 if (i == 50)
-                    store.EnqueueFile("lod-edits.bin", [4, 5, 6]);
+                    store.EnqueueFile("side-file.bin", [4, 5, 6]);
             }
 
             Assert.True(store.TryLoad(key, out var pending));
             AssertSameData(newest, pending);
-            Assert.Equal(new byte[] { 4, 5, 6 }, store.ReadFile("lod-edits.bin"));
+            Assert.Equal(new byte[] { 4, 5, 6 }, store.ReadFile("side-file.bin"));
             queued = store.QueuedCount;
         }
         finally
@@ -192,7 +192,7 @@ public sealed class ChunkSaveStoreTests : IDisposable
         {
             Assert.True(reopened.TryLoad(key, out var disk));
             AssertSameData(newest, disk);
-            Assert.Equal(new byte[] { 4, 5, 6 }, reopened.ReadFile("lod-edits.bin"));
+            Assert.Equal(new byte[] { 4, 5, 6 }, reopened.ReadFile("side-file.bin"));
         }
         finally
         {
@@ -310,7 +310,7 @@ public sealed class ChunkSaveStoreTests : IDisposable
     {
         Directory.CreateDirectory(ChunksDir);
         var chunkTmp = Path.Combine(ChunksDir, WorldStore.ChunkFileName(1, 2, 3) + ".tmp");
-        var sideCarTmp = Path.Combine(_world, "lod-edits.bin.tmp");
+        var sideCarTmp = Path.Combine(_world, "side-file.bin.tmp");
         File.WriteAllBytes(chunkTmp, [1, 2, 3]);
         File.WriteAllBytes(sideCarTmp, [4, 5, 6]);
 
@@ -335,21 +335,21 @@ public sealed class ChunkSaveStoreTests : IDisposable
         var store = new ChunkSaveStore(_world);
         try
         {
-            store.EnqueueFile("lod-edits.bin", bytes);
-            Assert.Equal(bytes, store.ReadFile("lod-edits.bin"));
+            store.EnqueueFile("side-file.bin", bytes);
+            Assert.Equal(bytes, store.ReadFile("side-file.bin"));
         }
         finally
         {
             ShutdownOrFail(store);
         }
 
-        Assert.Equal(bytes, store.ReadFile("lod-edits.bin"));
+        Assert.Equal(bytes, store.ReadFile("side-file.bin"));
         Assert.Null(store.ReadFile("missing.bin"));
 
         var reopened = new ChunkSaveStore(_world);
         try
         {
-            Assert.Equal(bytes, reopened.ReadFile("lod-edits.bin"));
+            Assert.Equal(bytes, reopened.ReadFile("side-file.bin"));
             Assert.Throws<ArgumentException>(() => reopened.ReadFile(Path.Combine("..", "escape.bin")));
         }
         finally
@@ -436,7 +436,7 @@ public sealed class ChunkSaveStoreTests : IDisposable
         try
         {
             if (wholeFile)
-                store.EnqueueFile("lod-edits.bin", bytes);
+                store.EnqueueFile("side-file.bin", bytes);
             else
                 store.Enqueue(key, snapshot);
             Assert.True(entered.Wait(ShutdownTimeout), "the writer did not reach the first move");
@@ -447,7 +447,7 @@ public sealed class ChunkSaveStoreTests : IDisposable
             if (enqueueAfterClose)
             {
                 if (wholeFile)
-                    store.EnqueueFile("lod-edits.bin", rejectedBytes);
+                    store.EnqueueFile("side-file.bin", rejectedBytes);
                 else
                     store.Enqueue(key, rejected);
             }
@@ -466,7 +466,7 @@ public sealed class ChunkSaveStoreTests : IDisposable
         try
         {
             if (wholeFile)
-                Assert.Equal(bytes, reopened.ReadFile("lod-edits.bin"));
+                Assert.Equal(bytes, reopened.ReadFile("side-file.bin"));
             else
             {
                 Assert.True(reopened.TryLoad(key, out var disk));
@@ -480,7 +480,7 @@ public sealed class ChunkSaveStoreTests : IDisposable
         Assert.Equal(initialCycleAttempts + 1, Volatile.Read(ref attempts));
         Assert.Equal(0, store.FailedCount);
         if (wholeFile && enqueueAfterClose)
-            Assert.Equal(rejectedBytes, store.ReadFile("lod-edits.bin"));
+            Assert.Equal(rejectedBytes, store.ReadFile("side-file.bin"));
         if (!wholeFile)
         {
             Assert.Equal(enqueueAfterClose ? 1 : 0, store.PendingCount);
@@ -503,7 +503,7 @@ public sealed class ChunkSaveStoreTests : IDisposable
         var blockerSnapshot = Snapshot("dirt", seed: 42);
         var acceptedBytes = Enumerable.Range(1, 64).Select(i => (byte)i).ToArray();
         var blockerBytes = Enumerable.Range(65, 64).Select(i => (byte)i).ToArray();
-        var failedFile = "lod-edits.bin";
+        var failedFile = "side-file.bin";
         var blockerFile = Path.Combine(WorldStore.PlayersDirectoryName, "retry-blocker.bin");
         var failedPath = Path.GetFullPath(wholeFile
             ? Path.Combine(_world, failedFile)

@@ -79,8 +79,10 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     /// <c>perf-fly.json</c> the pool peaked at <b>118004 of 131072</b> units (90 %) at 660
     /// resident regions and never grew across four runs — but 90 % is not headroom. Occupancy
     /// runs at a steady <b>176-181 units per resident region</b> (shell plus sheet), so the 759
-    /// resident ceiling below projects to <b>~137400 units</b>, which 131072 does not cover.
-    /// 163840 covers that projection with 19 % spare and still leaves the doubling in reserve.
+    /// regions the rings could then hold projected to <b>~137400 units</b>, which 131072 did not cover.
+    /// 163840 covered that projection with 19 % spare. The rings have since shrunk (PERF F27) and
+    /// the regions are meshed from real blocks, so it is now generous; LodGeometryPoolTests holds
+    /// it above every resident region at its floor.
     /// No size makes growth impossible — every region at its level's peak shell plus a full sheet
     /// would be ~331 units each, i.e. ~251000 — so this is sized for the measured world, not the
     /// arithmetic worst case.
@@ -90,20 +92,15 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     /// lifetimes never diverge and the chunk pools' size-driven opaque/translucent split (1024 MB
     /// vs 64 MB) does not transfer.
     ///
-    /// Sizing runs off the resident ceiling, not the settled count. The settled live set is 591
-    /// regions (197 integer offsets inside RegionRadius 8, times the three <c>LodRegion.Levels</c>),
-    /// but generation scans at <c>RegionRadius</c> (LodRegionClaims.BuildSortedOffsets) while retention
-    /// and the out-of-range upload drop test use <c>RegionRadius + 1</c> — 253 offsets per level, so
-    /// 759 regions can be resident at once. That hysteresis band is occupied exactly while the
-    /// camera is moving, which is when the pool is under pressure.
+    /// Sizing runs off the resident ceiling, not the settled count: generation scans at
+    /// <c>RegionRadius</c> (LodRegionClaims.BuildSortedOffsets) while retention and the out-of-range
+    /// upload drop test use <c>RegionRadius + 1</c>, and that hysteresis band is occupied exactly
+    /// while the camera is moving, which is when the pool is under pressure.
     ///
     /// A shell floors at 1024 top quads (every level is 32x32 cells and each cell emits at least a
     /// top quad) = 4096 vertices / 6144 indices = 64 units, and a full sea sheet is the same 64
-    /// units, so the degenerate sea-heavy floor is 759 * 128 = 97152 units. Measured per-level peak
-    /// shells are 336/285/180 units and a single pathological region can reach 1024 units (AddQuad
-    /// refuses past ~65532 vertices). 163840 therefore clears the degenerate floor with 69 %
-    /// headroom and leaves exactly one doubling in reserve — the posture
-    /// <see cref="TranslucentInitialUnits"/> documents.</summary>
+    /// units, so the degenerate sea-heavy floor is 128 units per resident region; a single
+    /// pathological region can reach 1024 units (AddQuad refuses past ~65532 vertices).</summary>
     public const int LodInitialUnits = 163840;
 
     /// <summary>Dedicated GPU memory, in MB, from which the chunk pools start doubled (an "8 GB" card reports a little

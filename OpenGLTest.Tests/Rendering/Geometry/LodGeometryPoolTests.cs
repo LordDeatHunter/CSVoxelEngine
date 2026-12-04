@@ -9,7 +9,7 @@ namespace VoxelEngine.Tests.Rendering.Geometry;
 /// into pool units, and whether <see cref="ChunkGeometryPool.LodInitialUnits"/> is actually large
 /// enough for the regions LOD can hold resident. Nothing here touches a GL context or a
 /// <c>LodRegion</c> instance — only constants, statics and the <c>LodRegion.Levels</c> table — so
-/// the sizing argument is asserted against exact numbers instead of eyeballed in the renderer.
+/// the sizing argument is asserted against the level table instead of eyeballed in the renderer.
 /// </summary>
 public sealed class LodGeometryPoolTests
 {
@@ -72,45 +72,19 @@ public sealed class LodGeometryPoolTests
     }
 
     [Fact]
-    public void TheSettledRegionSetIsFiveNinetyOne()
+    public void TheLodPoolHoldsEveryResidentRegionAtTheShellAndSheetFloor()
     {
-        // Derived from the level table rather than hard-coded: this is the number PERF_TODO quotes
-        // and C5's capture measured.
-        var total = 0;
+        // Generation scans at RegionRadius; retention and the out-of-range upload drop both test RegionRadius + 1, so
+        // that wider ring is what can be resident at once (while the camera moves). One pool holds shells AND sheets,
+        // and each floors at a full 32x32 sheet of quads.
+        var resident = 0;
         foreach (var level in LodRegion.Levels)
-        {
-            Assert.Equal(197, OffsetsWithin(level.RegionRadius));
-            total += OffsetsWithin(level.RegionRadius);
-        }
+            resident += OffsetsWithin(level.RegionRadius + 1);
 
-        Assert.Equal(3, LodRegion.Levels.Length);
-        Assert.Equal(591, total);
-    }
-
-    [Fact]
-    public void TheResidentCeilingIsSevenFiftyNine()
-    {
-        // Generation scans at RegionRadius; retention and the out-of-range upload drop both test
-        // RegionRadius + 1. The extra band is streaming hysteresis and is occupied exactly while
-        // the camera is moving, so this — not 591 — is what the pool has to hold.
-        var total = 0;
-        foreach (var level in LodRegion.Levels)
-        {
-            Assert.Equal(253, OffsetsWithin(level.RegionRadius + 1));
-            total += OffsetsWithin(level.RegionRadius + 1);
-        }
-
-        Assert.Equal(759, total);
-    }
-
-    [Fact]
-    public void TheLodPoolClearsTheDegenerateSeaHeavyFloor()
-    {
-        // One pool holds shells AND sheets, so the floor is the resident ceiling times both floors:
-        // 759 * (64 shell + 64 sheet) = 97152 units.
-        Assert.Equal(97152, 759 * (64 + 64));
-        Assert.True(ChunkGeometryPool.LodInitialUnits >= 97152,
-            $"LodInitialUnits {ChunkGeometryPool.LodInitialUnits} is below the degenerate sea-heavy floor of 97152 units.");
+        var floor = ChunkGeometryPool.UnitsFor(1024 * 4, 1024 * 6) +
+                    ChunkGeometryPool.UnitsFor(LodRegion.WaterVertexCapacity, LodRegion.WaterIndexCapacity);
+        Assert.True(ChunkGeometryPool.LodInitialUnits >= resident * floor,
+            $"LodInitialUnits {ChunkGeometryPool.LodInitialUnits} is below {resident} resident regions at {floor} units.");
     }
 
     [Fact]
