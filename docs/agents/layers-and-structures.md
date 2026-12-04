@@ -122,7 +122,7 @@ shared `WorldGen/Caves/WarpedOval` over a `ValueLattice`, which the dens' `Shell
 A site also rolls `MinHuts..MaxHuts` **huts** (templates of kind `outpost`: `outpost_hut`, `outpost_lean_to`,
 `outpost_store`, `outpost_smithy` (an anvil and a heap of coal ore behind a low cobblestone wall), `outpost_bunks` (two
 tiers of slab bunks), some holding an `outpost_chest`, which rolls `loot/outpost`; stood round the center off the gallery
-lanes), two to four **galleries** (`OutpostGallery`): straight corridors three wide and high leaving the center along the
+lanes), two to four **galleries** (`OutpostGallery`): straight corridors three wide and `GalleryHeight` (4) high leaving the center along the
 axes at floor level for `MinGalleryLength..MaxGalleryLength` blocks past the wall, and `MinCracks..MaxCracks` **cracks**:
 worm tunnels off the hall's floor on the diagonals, between the galleries, wandering `MinCrackLength..MaxCrackLength`
 blocks out into the caves round it (`WallCracks`, the dens' crack builder, drawn to `OutpostConfig.Crack*`: a heading
@@ -133,8 +133,8 @@ so it opens off the floor), so a hall in solid rock is not met only through its 
 `StampGateTests` row) writes a chunk's share. The hall is cleared and propped: upright `oak_support_beam` columns on a
 `PostGrid` from the floor to the roof (only where the column's foot is the hall's own floor), a horizontal `oak_support_beam` either
 side of each post's head, a standing lantern at some feet, cobwebs under the shell, and `oak_planks` wherever the floor
-lies over open cave, so a hall over a cavern is a plank platform. A gallery gets a post-beam-post frame every `FrameStep`,
-a hanging lantern under every `LanternEveryFrames`th and cobwebs under its roof; where its floor is open cave the cell's
+lies over open cave, so a hall over a cavern is a plank platform. A gallery gets a post-beam-post frame every `FrameStep` (the lintel beam is the corridor's top row),
+a hanging lantern under the lintel at every `LanternEveryFrames`th and cobwebs under its roof; where its floor is open cave the cell's
 own content makes it a plank deck. The huts are `StructureStamper` stamps on the floor. The cracks are carved first
 (`WormCarver.CarveNode`, as the dens' are), so the hall's own dressing wins where they meet.
 
@@ -372,7 +372,7 @@ It is mapped (`mapIcon` `hideout`, a mound with a door, `tools/generate-dungeon-
 
 The **collapsed mineshaft** (`dungeons/collapsed_mineshaft.json`, cell 256, chance 0.35, one floor of up to five rooms, any
 land biome) is a shaft: the `mineshaft` set (`mineshaft_landing`, `_drift`, `_bend`, `_cavein` and `_vein`, seven
-wide and five rows, each a block of stone with its timbered passage carved through it: framed drifts, a gravel cave-in with a
+wide and six rows (four of them the timbered passage, the top one the lintel beams), each a block of stone with its timbered passage carved through it: framed drifts, a gravel cave-in with a
 crawl over it, and the vein face of coal, hematite and tin with the miners' `outpost_chest`) under `mineshaft_headframe`, four
 timber posts and crossed beams over the shaft's hole in a plank deck, the shaft lined with planks. No ladder block exists, so
 the rope is its ladder. Its `linkOutposts` (0.4) lends the same shaft to the abandoned outposts (**OutpostShafts**,
