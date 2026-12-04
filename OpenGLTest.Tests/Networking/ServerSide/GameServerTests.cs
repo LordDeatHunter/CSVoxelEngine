@@ -3397,34 +3397,53 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
-    public void ARemoteSwordSwingShattersAPotAndCutsABushThatBlocksSightAndEveryClientSeesThemGo()
+    public void ARemoteSwordSwingShattersAPotAndCutsATwoTallFernAndEveryClientSeesThemGo()
     {
         using var knight = Connect("Knight");
         using var watcher = Connect("Watcher");
         var arena = PrepareArena(knight.Server!.Value.Spawn);
         var pot = ContentRegistry.RequireBlock("clay_pot").Id;
-        var bush = ContentRegistry.RequireBlock("bush").Id;
-        Assert.True(BlockType.ById[pot]!.CutBySwings && BlockType.ById[bush]!.CutBySwings);
-        // The bush stops sight, yet its own cell never shields it from the swing
-        Assert.True(BlockType.BlocksSightAt(bush));
-        // Both on the arena floor ahead, either side of the aim
+        var fernBase = ContentRegistry.RequireBlock("tall_fern").Id;
+        var fernTop = ContentRegistry.RequireBlock("tall_fern_top").Id;
+        // Both on the arena floor ahead, either side of the aim; the fern is two cells tall
         var potCell = new Vector3(arena.X + 2, arena.Y, arena.Z + 1);
-        var bushCell = new Vector3(arena.X + 2, arena.Y, arena.Z - 1);
+        var fernCell = new Vector3(arena.X + 2, arena.Y, arena.Z - 1);
         SetCell(potCell, pot);
-        SetCell(bushCell, bush);
+        SetCell(fernCell, fernBase);
+        SetCell(fernCell + Vector3.UnitY, fernTop);
         GrantAsSurvival(knight, ContentRegistry.RequireItem("bronze_sword").Id, 1);
 
         Assert.True(AwaitResult(knight, SendWorld(knight, WorldIntent.AttackWith(arena.Eye, arena.AimAtFront, NetAttackKind.SwordCut))));
         Assert.Equal(BlockType.Air, CellAt(potCell).Id);
-        Assert.Equal(BlockType.Air, CellAt(bushCell).Id);
+        Assert.Equal(BlockType.Air, CellAt(fernCell).Id);
+        Assert.Equal(BlockType.Air, CellAt(fernCell + Vector3.UnitY).Id);
 
         var inbox = InboxOf(watcher);
         bool Heard(Vector3 cell) => inbox.Broadcast.Any(c => (c.X, c.Y, c.Z) == ((int)cell.X, (int)cell.Y, (int)cell.Z)
                                                               && c.Id == BlockType.Air);
         var sw = Stopwatch.StartNew();
-        while (!(Heard(potCell) && Heard(bushCell)) && sw.Elapsed.TotalSeconds < 5)
+        while (!(Heard(potCell) && Heard(fernCell)) && sw.Elapsed.TotalSeconds < 5)
             Tick(0.05);
-        Assert.True(Heard(potCell) && Heard(bushCell), "the watcher never heard the pot and the bush go");
+        Assert.True(Heard(potCell) && Heard(fernCell), "the watcher never heard the pot and the fern go");
+    }
+
+    [Fact]
+    public void ARemoteSwordSwingLeavesOneBlockGrassAndBushesStandingInItsArc()
+    {
+        using var knight = Connect("Knight");
+        var arena = PrepareArena(knight.Server!.Value.Spawn);
+        var grass = ContentRegistry.RequireBlock("tall_grass").Id;
+        var bush = ContentRegistry.RequireBlock("bush").Id;
+        // Both on the arena floor ahead, either side of the aim, each one block tall
+        var grassCell = new Vector3(arena.X + 2, arena.Y, arena.Z + 1);
+        var bushCell = new Vector3(arena.X + 2, arena.Y, arena.Z - 1);
+        SetCell(grassCell, grass);
+        SetCell(bushCell, bush);
+        GrantAsSurvival(knight, ContentRegistry.RequireItem("bronze_sword").Id, 1);
+
+        Assert.True(AwaitResult(knight, SendWorld(knight, WorldIntent.AttackWith(arena.Eye, arena.AimAtFront, NetAttackKind.SwordCut))));
+        Assert.Equal(grass, CellAt(grassCell).Id);
+        Assert.Equal(bush, CellAt(bushCell).Id);
     }
 
     [Fact]

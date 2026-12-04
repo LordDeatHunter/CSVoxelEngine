@@ -4,7 +4,7 @@
   "name": "Frost Fern",
   "model": { "parent": "block/cross", "textures": { "cross": "frost_fern" } },
   "hardness": 0,
-  "cutBySwings": true,
+  // A blade swing walks past a one-block plant: only the two-block tall fern is cut (cutBySwings)
   "solid": false,
   "occludes": false,
   "castsAO": false,
