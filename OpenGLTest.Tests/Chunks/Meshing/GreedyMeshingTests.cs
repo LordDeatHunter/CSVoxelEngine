@@ -258,11 +258,54 @@ public sealed class GreedyMeshingTests
         Assert.Equal(scalar.Vertices.Count / 4 * 6, scalar.Indices.Count);
         Assert.All(scalar.Indices, i => Assert.True(i < scalar.Vertices.Count));
 
-        // Merged, the canopy's interior collapses to a few planes per slice
+        // Merged, the canopy's interior collapses to a few planes per slice: every cell face is still drawn, by quads
+        // that each cover many of them. The fringe fins on the faces that look out of the chunk are drawn per face by
+        // design (both paths emit the same ones) and stand off the cell grid, so they are left out of the count
         var greedy = center.GenerateMeshData(manager);
         Assert.NotNull(greedy);
-        Assert.True(greedy.Vertices.Count < scalar.Vertices.Count / 8, $"{greedy.Vertices.Count} vertices");
         Assert.All(greedy.Indices, i => Assert.True(i < greedy.Vertices.Count));
+        var planes = Quads(greedy.Vertices, greedy.Indices).Select(GridFaceCells).Where(cells => cells > 0).ToList();
+        Assert.Equal(6 * Chunk.BlockCount, planes.Sum());
+        Assert.True(planes.Count * 8 < planes.Sum(), $"{planes.Count} quads for {planes.Sum()} cell faces");
+    }
+
+    [Theory]
+    [InlineData("branch_pile")]
+    [InlineData("pebble")]
+    [InlineData("oak_log")]
+    public void AChunkOfManyQuadShapesStopsAtTheIndexCap(string name)
+    {
+        // Stacks and tree wood build their boxes from the shared quad primitive: a chunk full of them asks for more
+        // vertices than a ushort index reaches, and every path must stop at the cap instead of wrapping
+        var (manager, center) = MeshTestWorld.WalledArea(MeshTestWorld.HighAbove);
+        var id = Block(name);
+        var rng = new Random(5);
+        for (var i = 0; i < Chunk.BlockCount; i++)
+            center.SetBlockRaw(i >> 8, (i >> 4) & 15, i & 15, id, BlockType.IsTreeWood(id) ? (byte)rng.Next(256) : (byte)0);
+
+        foreach (var greedy in new[] { false, true })
+        {
+            var mesh = center.GenerateMeshData(manager, greedy);
+            Assert.NotNull(mesh);
+            Assert.True(mesh.Vertices.Count <= ushort.MaxValue + 1, $"{mesh.Vertices.Count} vertices");
+            Assert.All(mesh.Indices, i => Assert.True(i < mesh.Vertices.Count));
+        }
+    }
+
+    // How many unit cell faces a quad covers when it lies on the cell grid (all four corners on one integer plane of
+    // one axis), else 0
+    private static int GridFaceCells(Vertex[] quad)
+    {
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var plane = Axis(quad[0].Position, axis);
+            if (!IsInteger(plane) || quad.Any(v => MathF.Abs(Axis(v.Position, axis) - plane) > 1e-4f)) continue;
+            var (u, w) = ((axis + 1) % 3, (axis + 2) % 3);
+            var extentU = quad.Max(v => Axis(v.Position, u)) - quad.Min(v => Axis(v.Position, u));
+            var extentW = quad.Max(v => Axis(v.Position, w)) - quad.Min(v => Axis(v.Position, w));
+            return IsInteger(extentU) && IsInteger(extentW) ? (int)MathF.Round(extentU * extentW) : 0;
+        }
+        return 0;
     }
 
     // ---------------------------------------------------------------- differential equivalence
@@ -443,9 +486,11 @@ public sealed class GreedyMeshingTests
         var centerPosition = new Vector3(0, chunkY, 0);
         var (manager, center) = MeshTestWorld.WalledArea(centerPosition);
         var water = Block("water");
+        // Half air: a denser soup's per-quad build passes the ushort index cap (the content's per-cell output keeps
+        // growing), and a capped build legitimately differs from the greedy one
         ushort[] palette =
         [
-            0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
             Block("stone"), Block("stone"), Block("dirt"), Block("grass"), Block("oak_log"),
             Block("glass"), Block("glass"), Block("oak_leaves"), Block("oak_leaves"), Block("lamp"), Block("blue_lamp"),
             Block("pebble"), Block("branch_pile"), Block("spruce_log"), water,

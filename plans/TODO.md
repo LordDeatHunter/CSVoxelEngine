@@ -394,13 +394,6 @@ single-arc player.
 
 ### 5. Misc / foundations
 
-- [ ] **`M-34` · Greedy-vs-per-quad mesh tests trip the vertex guard** — P2, S.
-  `GreedyMeshingTests.GreedyMeshDrawsExactlyWhatThePerQuadPathDraws` (seeds 1-4) and
-  `FullLeafChunkStaysWithinUshortIndices` fail on master 21e6deea: the per-quad build of the random soup now emits
-  66-67k opaque vertices, past the tests' 60,000 guard, and the greedy all-leaf chunk keeps 24,960 vertices, more than
-  an eighth of its per-quad build (leaf faces stopped merging). Either content grew the per-quad output (blade grass,
-  fringes, leaf style) or the guard or the soup needs adjusting. *Hook:* `GreedyMeshingTests`.
-
 - [ ] **`M-32` Â· Two failing chunk save store tests** â€” P1, S.
   `ChunkSaveStoreTests.ArchiveFailureAtShutdownRetriesAcceptedPayloadAfterRejectedLateEnqueue(wholeFile: True)` and
   `ManualRetryAfterAdmissionClosesPreservesFailedWriteForShutdown(wholeFile: True)` fail deterministically (the first
