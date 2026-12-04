@@ -496,6 +496,11 @@ internal static class ChunkTerrainFill
             CottonGenerator.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.Cotton);
 
+        if (WorldSeed.Profile == WorldGenProfile.Dynamic
+            && Admits(stampGates, WildCropGenerator.WriteBand(column), lowerBoundY))
+            WildCropGenerator.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
+        timer?.Mark(Stage.WildCrops);
+
         if (WorldFeatureConfig.DesertFloraEnabled
             && Admits(stampGates, DesertFloraGenerator.WriteBand(column), lowerBoundY))
             DesertFloraGenerator.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);

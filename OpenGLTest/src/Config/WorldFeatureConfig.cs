@@ -102,6 +102,16 @@ public static class WorldFeatureConfig
     public const float CottonEdgeDensity = 0.1f;
     public const float CottonMaxDesertWeight = 0.5f - WorldGenerationConfig.BiomeBorderDither;
 
+    // --- Wild crops (WildCropGenerator over PlantClumps): wild wheat on the steppe, wild barley in the forest ---
+    // The cotton's clump shape, each crop with its own salt: at most one clump per 2^WildCropCellShift-block cell,
+    // accepted with WildCropClumpChance where the center stands in the crop's biome. Dynamic worlds only.
+    public const int WildCropCellShift = 6;
+    public const int WildCropJitter = 16;
+    public const int WildCropRadius = 3;
+    public const int WildCropMinMembers = 4;
+    public const float WildCropClumpChance = 0.35f;
+    public const float WildCropEdgeDensity = 0.15f;
+
     // --- Fallen logs (FallenLogGenerator): a rare hollow log of the biome's tree species on the floor ---
     public const bool FallenLogsEnabled = true;
     // One candidate log per 2^FallenLogCellShift-block cell, accepted with FallenLogChance

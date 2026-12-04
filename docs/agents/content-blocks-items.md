@@ -576,6 +576,20 @@ default). The **acorn** plants an oak sapling the same way (`AcornTests`), the *
 found in basalt ruin chests) a magic stalk, and `World.TryGrowTree` is the reactive growth path behind them all
 (`### Trees`).
 
+**Farming** (`src/Farming/`): a **hoe** (`primitive_hoe`, crafted by hand from flint, branches and vine; `iron_hoe`, its
+`iron_hoe_head` forged at the anvil) tills `dirt` or `grass` into `farmland` (`tillsTo`, `use.action: "till"`). Farmland is
+a full cube that owns its state byte as its moisture stage (dry 0, wet 1, `Farming/FarmlandMoisture`), set on tilling and on
+every random tick (`randomTick: farmland`, see "Random ticks"); it breaks into dirt and picks as dirt. **Seeds**
+(`wheat_seeds`, `barley_seeds`, `use.action: "plant_crop"`) plant `wheat_crop`/`barley_crop` on farmland only
+(`supportBlock: farmland`, `needsSupport`, so a crop pops, dropping its seeds, when its farmland goes). A crop is a cross
+with four `stages`; wet farmland grows it a stage per tick to ripe. Its `harvest` gives `wheat`/`barley` and sometimes a seed,
+by right-click or scythe sweep, and puts it back to its first stage; broken it drops a seed, plus the harvest when ripe.
+The **wild crops** (`wild_wheat`, `wild_barley`, worldgen scenery, see "Wild crops" in `biomes.md`, `replaceableByPlacement`)
+drop the plant, which crafts into two seeds (`recipes/<crop>_seeds.json`). The **cotton plant** is the same `harvest`
+shape the other way round: ripe in stage 0, picked into stage 1 (`cotton_plant_picked`) by hand or scythe, and grown back by
+`randomTick: ripen`. Tests: `FarmingTests`, `FarmlandTickTests`, the loopback `GameServerTests.ARemoteFarmer...` and
+`ARemoteScytheSweepHarvests...`.
+
 **Spell staffs** (`staff` in the item schema): the **wooden staff** (branches and a crystal block) and
 the **crystal staff** it is upgraded into (the wooden staff, crystal blocks and a copper ring), a
 higher tier with more slots and the `advanced` part tag beside `basic`. Their sprites are placeholders recorded in `USER_TODO.md` (`StaffContentTests`, `StaffBindingTests`).
