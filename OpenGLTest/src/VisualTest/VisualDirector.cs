@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Spells;
 using VoxelEngine.Content.StatusEffects;
@@ -351,6 +352,15 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 // The Bloom setting for this run only (never saved), for before/after shots
                 GameSettings.Bloom = Math.Max(0f, step.Scale);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} bloom {GameSettings.Bloom}");
+                Advance();
+                break;
+
+            case "fancyleaves":
+                // The Fancy Leaves setting for this run only (never saved). A scripted run skips the
+                // gameplay frame whose MenuInput.SyncWindowSettings would apply it, so apply it here
+                GameSettings.FancyLeaves = step.On;
+                LeafStyle.Apply(step.On, world.GetChunkManager());
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} fancyleaves {(step.On ? "on" : "off")}");
                 Advance();
                 break;
 

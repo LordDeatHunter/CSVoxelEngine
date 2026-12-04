@@ -23,6 +23,9 @@ public static class GameSettings
 
     // Graphics
     public static bool Shadows { get; set; }
+    /// <summary>The bushy leaf look (<see cref="VoxelEngine.Chunks.Meshing.LeafStyle"/>); applied by
+    /// <c>MenuInput.SyncWindowSettings</c>, which remeshes the leaves when it changes.</summary>
+    public static bool FancyLeaves { get; set; }
     public static float LeafSway { get; set; }
     public static float SunSize { get; set; }
     public static float SunGlow { get; set; }
@@ -111,6 +114,7 @@ public static class GameSettings
         GuiScaleIndex = 0;
         MaxFpsIndex = 0;
         Shadows = LightingConfig.ShadowsEnabled;
+        FancyLeaves = SurfaceShadingConfig.FancyLeaves;
         LeafSway = SurfaceShadingConfig.LeafSwayStrength;
         SunSize = SkyConfig.SunAngularRadiusDeg;
         SunGlow = SkyConfig.SunGlowIntensity;
@@ -159,6 +163,7 @@ public static class GameSettings
         if (dto.GuiScaleIndex is { } guiScale) GuiScaleIndex = Math.Clamp(guiScale, 0, GuiScales.Length);
         if (dto.MaxFpsIndex is { } maxFps) MaxFpsIndex = Math.Clamp(maxFps, 0, MaxFpsOptions.Length - 1);
         if (dto.Shadows is { } shadows) Shadows = shadows;
+        if (dto.FancyLeaves is { } fancyLeaves) FancyLeaves = fancyLeaves;
         if (dto.LeafSway is { } leafSway) LeafSway = Math.Clamp(leafSway, 0f, SettingsRows.LeafSwayMax);
         if (dto.SunSize is { } sunSize) SunSize = Math.Clamp(sunSize, SettingsRows.SunSizeMin, SettingsRows.SunSizeMax);
         if (dto.SunGlow is { } sunGlow) SunGlow = Math.Clamp(sunGlow, 0f, SettingsRows.SunGlowMax);
@@ -197,6 +202,7 @@ public static class GameSettings
             GuiScaleIndex = GuiScaleIndex,
             MaxFpsIndex = MaxFpsIndex,
             Shadows = Shadows,
+            FancyLeaves = FancyLeaves,
             LeafSway = LeafSway,
             SunSize = SunSize,
             SunGlow = SunGlow,
@@ -240,6 +246,7 @@ public static class GameSettings
         public int? GuiScaleIndex { get; set; }
         public int? MaxFpsIndex { get; set; }
         public bool? Shadows { get; set; }
+        public bool? FancyLeaves { get; set; }
         public float? LeafSway { get; set; }
         public float? SunSize { get; set; }
         public float? SunGlow { get; set; }

@@ -1,0 +1,46 @@
+{
+  // The Fancy Leaves setting (LeafStyle) on and off: run from OpenGLTest/ with VOXEL_TIME=147 (and
+  // VOXEL_DEBUG=1 for the framerate). Shots land in visual/fancy-leaves/. The `fancyleaves` op sets
+  // the setting for this run only and the next frame remeshes the leaves.
+  // 1-2: an oak grown on the open grass at the desert's edge (as in leaf-fringe.json), fancy then fast:
+  //      the fast crown is a closed block of leaves with its holes filled, no fins, no X-ray.
+  // 3-4: the same crown from below.
+  // 5-6: the forest canopy from above at (-80, 8) (tree-perf.json's forest leg), fancy then fast.
+  // Then four 15 s holds over the forest, fancy / fast / fancy / fast, for an interleaved framerate
+  // comparison: read the `perf` lines between the `[visual] ... fancyleaves` markers.
+  "steps": [
+    { "op": "wait", "seconds": 10 },
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [146.0, 16.0, 136.5], "yaw": 0, "pitch": -5 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "grow", "species": "oak", "pos": [154, 136], "steps": 40 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "oak-fancy", "hideHud": true },
+    { "op": "fancyleaves", "on": false },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "oak-fast", "hideHud": true },
+    { "op": "teleport", "pos": [150.0, 13.0, 133.0], "yaw": 40, "pitch": 35 },
+    { "op": "fancyleaves", "on": true },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "below-fancy", "hideHud": true },
+    { "op": "fancyleaves", "on": false },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "below-fast", "hideHud": true },
+    { "op": "teleport", "pos": [-80.5, 40.5, 8.5], "yaw": -90, "pitch": -25 },
+    { "op": "fancyleaves", "on": true },
+    { "op": "wait", "seconds": 10 },
+    { "op": "screenshot", "name": "forest-fancy", "hideHud": true },
+    { "op": "fancyleaves", "on": false },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "forest-fast", "hideHud": true },
+    { "op": "fancyleaves", "on": true },
+    { "op": "wait", "seconds": 15 },
+    { "op": "fancyleaves", "on": false },
+    { "op": "wait", "seconds": 15 },
+    { "op": "fancyleaves", "on": true },
+    { "op": "wait", "seconds": 15 },
+    { "op": "fancyleaves", "on": false },
+    { "op": "wait", "seconds": 15 }
+  ]
+}

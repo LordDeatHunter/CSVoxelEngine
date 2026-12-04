@@ -77,6 +77,8 @@ public static class SettingsRows
 
         new ToggleRow("Graphics", "Shadows",
             () => GameSettings.Shadows, v => GameSettings.Shadows = v),
+        new ToggleRow("Graphics", "Fancy Leaves",
+            () => GameSettings.FancyLeaves, v => GameSettings.FancyLeaves = v),
         new SliderRow("Graphics", "Leaf Sway", 0f, LeafSwayMax, 2, "",
             () => GameSettings.LeafSway, v => GameSettings.LeafSway = v),
         new SliderRow("Graphics", "Sun Size", SunSizeMin, SunSizeMax, 1, "deg",

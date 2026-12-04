@@ -1,8 +1,10 @@
 #version 460 core
 layout (location = 0) in vec3 vPosition;
 // rgb: shade (times the biome tint on a bit-4 face). Alpha: on a swaying vertex (bit 5) its sway
-// weight (Vertex.SwayWeight: 255 on canopy leaves, 0 at a plant's root up to 255 at its tip);
-// otherwise 254 flags water, 253 far-LOD foliage and 255 everything else.
+// weight (Vertex.SwayWeight: 255 on canopy leaves, 0 at a plant's root up to 255 at its tip), except
+// 253, which no weight encodes to: the opaque-foliage flag (Vertex.OpaqueFoliageAlpha) of a canopy leaf
+// meshed in the fast leaf style, which sways at full weight; otherwise 254 flags water, 253 opaque
+// foliage (far LOD crowns) and 255 everything else.
 layout (location = 1) in vec4 vColor;
 layout (location = 2) in vec2 vTexCoord;
 layout (location = 3) in float vSun;
@@ -99,7 +101,9 @@ void main() {
     // Bit 5 flags a swaying vertex, whose alpha is then its sway weight: uniform on canopy
     // leaves, eased from nothing at a rooted plant's base to full at its tip (Vertex.SwayWeight).
     bool swaying = (vNormalBits & 32u) != 0u;
-    float vSway = swaying ? vColor.a : 0.0;
+    // A fast-style canopy leaf keeps the opaque-foliage flag (253) through to the fragment stage
+    bool opaqueFoliage = int(vColor.a * 255.0 + 0.5) == 253;
+    float vSway = swaying ? (opaqueFoliage ? 1.0 : vColor.a) : 0.0;
 #ifdef CHUNK_DRAW
     vec4 chunkDraw = draws[uDrawBase + gl_DrawID].originAndAlpha;
     vec3 chunkOrigin = chunkDraw.xyz;
@@ -150,7 +154,7 @@ void main() {
 #endif
     // The sway weight is spent here: the fragment stage decodes the exact alpha byte as the
     // water / LOD-foliage flag, so a swaying vertex hands it a plain 255.
-    fColor = vec4(vColor.rgb, swaying ? 1.0 : vColor.a);
+    fColor = vec4(vColor.rgb, swaying && !opaqueFoliage ? 1.0 : vColor.a);
     // Vertex.Normal bit 4: biome-tinted face. Mirrors BiomeTint.Gain (4): the gray textureless
     // tiles need a multiplier above 1 to reach grass green, so the vertex rgb carries tint/4 and
     // the fragment scales it back.

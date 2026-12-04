@@ -281,6 +281,10 @@ public sealed class VisualScenario
                 Scale = ReadOptionalFloat(element, "strength")
                     ?? throw new InvalidOperationException($"Step {index} (bloom) needs 'strength'."),
             },
+            "fancyleaves" => new VisualStep
+            {
+                Op = "fancyleaves", On = !element.TryGetProperty("on", out var fancyOn) || fancyOn.GetBoolean(),
+            },
             "prime" => new VisualStep { Op = "prime", Pos = ReadPos(element, index, "prime") },
             "fly" => new VisualStep
             {

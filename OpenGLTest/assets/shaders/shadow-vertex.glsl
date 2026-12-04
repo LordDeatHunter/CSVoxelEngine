@@ -31,7 +31,8 @@ void main() {
     // Bit 5 flags a swaying vertex, whose alpha is then its sway weight: uniform on canopy
     // leaves, eased from nothing at a rooted plant's base to full at its tip (Vertex.SwayWeight).
     bool swaying = (vNormalBits & 32u) != 0u;
-    float vSway = swaying ? vColor.a : 0.0;
+    // A fast-style canopy leaf's opaque-foliage flag (253) sways at full weight, as in test-vertex.glsl
+    float vSway = swaying ? (int(vColor.a * 255.0 + 0.5) == 253 ? 1.0 : vColor.a) : 0.0;
 #ifdef CHUNK_DRAW
     vec3 chunkOrigin = draws[uDrawBase + gl_DrawID].originAndAlpha.xyz;
 #endif

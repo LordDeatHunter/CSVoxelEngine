@@ -796,7 +796,7 @@ float SkyGate(float sun) { return clamp(sun, 0.0, 1.0); }
 void main() {
     // The reflection pass clips everything below the sea surface out of the mirror.
     if (fWorldPos.y < uClipY) discard;
-    // ponytail: the water flag (254) and the opaque-LOD-foliage flag (253) ride in
+    // ponytail: the water flag (254) and the opaque-foliage flag (253: far LOD crowns, fast-style leaves) ride in
     // fColor.a (255 = everything else); vertex alpha is otherwise unused. Decode the
     // exact byte so the foliage flag is never mistaken for water.
     int alphaByte = int(fColor.a * 255.0 + 0.5);
@@ -823,7 +823,8 @@ void main() {
     // blending ghosts. The cutoff is a uniform: the opaque pass uses 0.5 for the leaf holes,
     // the translucent pass uses 0 so glass's faint interior blends instead of vanishing.
     // Far LOD crowns are opaque instead: holes fall back to the average leaf color so no
-    // sky shows through the magnified texels.
+    // sky shows through the magnified texels. Chunk leaves take the same path while the Fancy
+    // Leaves setting is off (LeafStyle), whose crowns are hollow behind their culled inner faces.
     if (lodLeaves) {
         // A biome-tinted canopy falls back to its textureless tile's gray (sRGB 98/255,
         // SurfaceShadingConfig.BiomeTintTextureGray, decoded) so the tint still applies in the holes.

@@ -2,6 +2,7 @@ using System;
 using System.Numerics;
 using Silk.NET.Input;
 using Silk.NET.Maths;
+using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Platform;
 using VoxelEngine.Rendering;
 using VoxelEngine.UI;
@@ -10,7 +11,7 @@ using VoxelEngine.UI.Menus;
 
 namespace VoxelEngine.App;
 
-/// <summary>The pause menu's and the shared settings page's input: opening and paging the pause menu, settings clicks and slider drags on either menu, and applying the window-level settings (VSync, size, frame cap) when they change. Owned by Program; main thread only.</summary>
+/// <summary>The pause menu's and the shared settings page's input: opening and paging the pause menu, settings clicks and slider drags on either menu, and applying the window-level settings (VSync, size, frame cap) and the leaf style when they change. Owned by Program; main thread only.</summary>
 internal sealed class MenuInput
 {
     private readonly WindowManager windowManager;
@@ -74,11 +75,13 @@ internal sealed class MenuInput
     }
 
     /// <summary>
-    /// Applies the window-level settings when they changed (VSync, size, frame cap); everything
-    /// else is read live by the engine. Cached so the window is only touched on change.
+    /// Applies the window-level settings when they changed (VSync, size, frame cap) and the leaf
+    /// style (<see cref="SyncLeafStyle"/>); everything else is read live by the engine. Cached so
+    /// the window is only touched on change.
     /// </summary>
     internal void SyncWindowSettings()
     {
+        SyncLeafStyle();
         if (appliedResolution < 0)
         {
             appliedVSync = windowManager.Window.VSync;
@@ -105,6 +108,11 @@ internal sealed class MenuInput
         windowManager.Window.UpdatesPerSecond = fps;
         windowManager.Window.FramesPerSecond = fps;
     }
+
+    /// <summary>Hands the Fancy Leaves setting to the mesher (<see cref="LeafStyle.Apply"/>), which
+    /// remeshes the live world's leaves when it changed.</summary>
+    private static void SyncLeafStyle() =>
+        LeafStyle.Apply(GameSettings.FancyLeaves, Program.ActiveWorld?.GetChunkManager());
 
     /// <summary>
     /// A slider drag tracks the cursor every frame until release (which saves), on whichever

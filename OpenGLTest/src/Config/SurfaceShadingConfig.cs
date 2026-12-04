@@ -181,6 +181,9 @@ public static class SurfaceShadingConfig
     public const float LeafSwayStrength = 1f;
 
     // --- Leaf fringe (LeafFringe, the bushy canopy outline) ---
+    // Factory default of the Fancy Leaves setting (GameSettings.FancyLeaves, LeafStyle): the fringe
+    // fins and open leaf-vs-leaf faces; off meshes canopies as closed opaque crowns
+    public const bool FancyLeaves = true;
     // How far a fringe fin sticks out of its leaf face, in blocks: each face picks a hashed height in
     // [min, max] so the tufts along a canopy's side are uneven
     public const float LeafFringeHeightMin = 0.25f;
