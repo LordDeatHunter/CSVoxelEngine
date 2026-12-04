@@ -21,7 +21,8 @@ namespace VoxelEngine.Tests.WorldGen;
 /// the output byte-identical.
 ///
 /// <para>Knobs: <c>VOXEL_RING_RADIUS</c> (chunks, default 8), <c>VOXEL_RING_THREADS</c> (default the game's count),
-/// <c>VOXEL_RING_REPS</c> (default 3). Run it with
+/// <c>VOXEL_RING_REPS</c> (default 3), <c>VOXEL_RING_DEPTH</c> (chunks to lower both centers by, default 0: an
+/// underground ring, as a player digging or an outpost plan's probe fills it). Run it with
 /// <c>VOXEL_RING_PROBE=1 dotnet test ... --no-build --filter FullyQualifiedName~RingFillProbe --logger "console;verbosity=detailed"</c>,
 /// and compare before/after builds interleaved: the hash must match, the timings drift between sessions.</para>
 /// </summary>
@@ -54,12 +55,13 @@ public sealed class RingFillProbe
         var radius = EnvInt("VOXEL_RING_RADIUS", 8);
         var threads = EnvInt("VOXEL_RING_THREADS", StreamingConfig.MaxConcurrentBlockDataGenerations);
         var reps = EnvInt("VOXEL_RING_REPS", 3);
+        var depth = new Vector3(0, EnvInt("VOXEL_RING_DEPTH", 0), 0);
         var offsets = Array.FindAll(ChunkGenerationWorker.SortedOffsets, o => o.LengthSquared() <= radius * radius);
 
         try
         {
             _output.WriteLine($"RingFillProbe: radius {radius} ({offsets.Length} chunks a center), {threads} threads, " +
-                              $"{Centers.Length} centers, {reps} reps, tiered compilation " +
+                              $"{Centers.Length} centers {depth.Y} chunks down, {reps} reps, tiered compilation " +
                               $"{Environment.GetEnvironmentVariable("DOTNET_TieredCompilation") ?? "default"}");
             for (var rep = 0; rep < reps; rep++)
             {
@@ -74,7 +76,7 @@ public sealed class RingFillProbe
                 var gc0 = GC.CollectionCount(0);
                 var t0 = Stopwatch.GetTimestamp();
                 for (var c = 0; c < Centers.Length; c++)
-                    FillRing(Centers[c], offsets, threads, hashes, c * offsets.Length);
+                    FillRing(Centers[c] - depth, offsets, threads, hashes, c * offsets.Length);
                 var wall = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
                 var cpu = (Process.GetCurrentProcess().TotalProcessorTime - cpu0).TotalMilliseconds;
                 var bytes = GC.GetTotalAllocatedBytes(true) - bytes0;

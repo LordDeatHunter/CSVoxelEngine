@@ -93,14 +93,17 @@ public static class OutpostSites
     }
 
     /// <summary>
-    /// Builds the bridge plans of the sites that reach the chunk at (<paramref name="worldX0"/>,
-    /// <paramref name="worldZ0"/>) now. A plan generates terrain of its own, so the chunk fill asks for it before it
-    /// starts on its own cells.
+    /// Builds the bridge plans of the sites whose galleries can reach the chunk at (<paramref name="worldX0"/>,
+    /// <paramref name="worldY0"/>, <paramref name="worldZ0"/>) now. A plan generates terrain of its own, so the chunk
+    /// fill asks for it before it starts on its own cells; a chunk outside a site's <see
+    /// cref="OutpostPlans.GalleryBand"/> never reads its plan, so it never waits for one. <paramref
+    /// name="stampGates"/> false (the ungated test path) builds every plan in reach, as the ungated stamp reads them.
     /// </summary>
-    internal static void Prepare(int worldX0, int worldZ0)
+    internal static void Prepare(int worldX0, int worldY0, int worldZ0, bool stampGates)
     {
         foreach (var (cellX, cellZ) in CellsReaching(worldX0, worldZ0))
-            if (TryGetSite(cellX, cellZ, out var site) && Reaches(site, worldX0, worldZ0))
+            if (TryGetSite(cellX, cellZ, out var site) && Reaches(site, worldX0, worldZ0)
+                && (!stampGates || OutpostPlans.GalleryBand(site).Reaches(worldY0)))
                 OutpostPlans.Of(site);
     }
 
