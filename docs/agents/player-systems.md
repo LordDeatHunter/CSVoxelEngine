@@ -126,7 +126,7 @@ simulated float and stroke hop).
 **Climbing.** A body whose box overlaps the middle of a `climbable` cell (`PlayerBodyProbe.OnClimbable`: the strand,
 `PlayerConfig.ClimbGrabHalfWidth` either side of the cell's center) and is off the ground, or holds Space, is held by it:
 `PlayerPhysics` drops gravity, Space climbs and crouch descends at `PlayerConfig.ClimbSpeed`, neither hangs still, and the
-air jump is ready again (`PlayerPhysics.IsClimbing`, `Camera.IsClimbing`). Walking off the strand lets go. Both fall
+air jump is ready again (`PlayerPhysics.IsClimbing`, `Camera.IsClimbing`). Walking off the strand lets go. Holding sprint on a rope (`PlayerPhysics.ClimbVelocity`, the one rule singleplayer, a client's prediction and the server's accepted states share): a descent becomes the slide at `PlayerConfig.RopeSlideSpeed`, an ascent the faster climb at `ClimbSprintSpeed`, which drains stamina like a sprint (`ClimbSprintDrainFactor` times `CombatConfig.SprintDrainPerSecond`) and falls back to `ClimbSpeed` once the pool is empty or exhausted. The slide bills no fall damage because the rope holds the fall (below); a body leaving the rope's end falls from there like any other. Other players see the same slide, since a remote climb animates from the mirrored body's motion. Both fall
 trackers forget the fall a rope catches, like a cobweb's (`PlayerBodyProbe.HoldsFall`, read by `LocalPlayer` and the
 server's `ServerPlayer.ObserveAcceptedState`). The model raises its arms up the rope hand over hand
 (`PlayerModel.Update`'s `climbing`, `ArmOverlays`; DevStudio mode `climb`). The player flags byte is full, so a remote

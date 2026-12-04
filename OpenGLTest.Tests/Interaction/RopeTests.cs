@@ -80,6 +80,49 @@ public sealed class RopeTests : IDisposable
         Assert.True(Run(camera, manager, 20, Key.ControlLeft) < climbed - 1f, "crouch should descend");
     }
 
+    // The height gained (or lost, negative) over a few frames on the rope with the given keys held and a given pool
+    private static float RopeTravel(Key[] held, PlayerStamina? stamina, int frames = 5)
+    {
+        var start = new Vector3(8.5f, 8f + Camera.EyeHeight, 8.5f);
+        var manager = RopeColumn(15, out var camera, start);
+        camera.Stamina = stamina;
+        return Run(camera, manager, frames, held) - start.Y;
+    }
+
+    [Fact]
+    public void SprintingDownARopeSlidesFasterThanTheNormalDescent()
+    {
+        var walk = RopeTravel([Key.ControlLeft], new PlayerStamina());
+        var slide = RopeTravel([Key.ControlLeft, Key.ShiftLeft], new PlayerStamina());
+        Assert.True(slide < walk - 1f, $"slide {slide} vs descent {walk}");
+        // Close to a free fall's speed but under what a long drop reaches
+        Assert.True(-slide / (5 * Dt) < PlayerPhysics.Gravity * 2f);
+    }
+
+    [Fact]
+    public void SprintingUpARopeClimbsFasterAndSpendsStamina()
+    {
+        var plainPool = new PlayerStamina();
+        var sprintPool = new PlayerStamina();
+        var plain = RopeTravel([Key.Space], plainPool);
+        var sprint = RopeTravel([Key.Space, Key.ShiftLeft], sprintPool);
+        Assert.True(sprint > plain + 0.1f, $"sprint {sprint} vs climb {plain}");
+        Assert.True(sprintPool.Current < plainPool.Current);
+    }
+
+    [Fact]
+    public void AnEmptyPoolClimbsAtTheNormalSpeedAndSprintingDownCostsNothing()
+    {
+        var empty = new PlayerStamina();
+        empty.Drain(empty.Max);
+        var plain = RopeTravel([Key.Space], new PlayerStamina());
+        Assert.Equal(plain, RopeTravel([Key.Space, Key.ShiftLeft], empty), 3);
+
+        var pool = new PlayerStamina();
+        RopeTravel([Key.ControlLeft, Key.ShiftLeft], pool);
+        Assert.True(pool.Current >= pool.Max - 1e-3f);
+    }
+
     [Fact]
     public void ABodyBesideTheStrandOrPastItsEndFalls()
     {

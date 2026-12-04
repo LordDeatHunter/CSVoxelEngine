@@ -421,7 +421,7 @@ internal sealed class PlayerPhysics
             // On a rope gravity lets go: Space climbs, crouch descends, neither hangs still. A body standing at the
             // rope's foot stays on the ordinary ground path until it starts up. The air jump is ready again
             var climb = (spaceDown ? 1f : 0f) - (keyboard.IsKeyPressed(Key.ControlLeft) ? 1f : 0f);
-            _verticalVelocity = climb * PlayerConfig.ClimbSpeed;
+            _verticalVelocity = ClimbVelocity(climb, camera.SprintHeld, camera.Stamina, staminaFree, deltaTime);
             _airJumpReady = true;
             IsClimbing = true;
             frameMovement.Y = _verticalVelocity * deltaTime;
@@ -716,6 +716,27 @@ internal sealed class PlayerPhysics
         }
 
         return found ? friction : BlockType.DefaultFriction;
+    }
+
+    /// <summary>
+    /// The vertical speed on a rope for a climb input (+1 up, -1 down, 0 hanging). Sprint held makes a descent the
+    /// slide (<see cref="PlayerConfig.RopeSlideSpeed"/>) and an ascent the faster climb
+    /// (<see cref="PlayerConfig.ClimbSprintSpeed"/>), which drains <paramref name="stamina"/> like a sprint
+    /// (<see cref="PlayerConfig.ClimbSprintDrainFactor"/>) unless <paramref name="free"/>; with none left (or
+    /// exhausted) it is the plain climb. Singleplayer, a client's own prediction and the server's accepted states all
+    /// run the same body, so there is one rule.
+    /// </summary>
+    internal static float ClimbVelocity(float climb, bool sprintHeld, PlayerStamina? stamina, bool free, float deltaTime)
+    {
+        if (!sprintHeld || climb == 0f)
+            return climb * PlayerConfig.ClimbSpeed;
+        if (climb < 0f)
+            return -PlayerConfig.RopeSlideSpeed;
+        if (!free && stamina is { CanSprint: false })
+            return PlayerConfig.ClimbSpeed;
+        if (!free)
+            stamina?.Drain(CombatConfig.SprintDrainPerSecond * PlayerConfig.ClimbSprintDrainFactor * deltaTime);
+        return PlayerConfig.ClimbSprintSpeed;
     }
 
     // A jump is paid from stamina first: a body too tired to cover CombatConfig.JumpCost stays on its feet.
