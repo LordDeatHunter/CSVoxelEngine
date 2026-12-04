@@ -98,7 +98,7 @@ public sealed class StampGateTests
         new("Outposts", Stage.Outposts, (_, nb) => OutpostStamp.WriteBand(nb.Max),
             (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) =>
             {
-                if (WorldSeed.Profile == WorldGenProfile.Dynamic) OutpostStamp.Stamp(b, ref s, c, x, y, z);
+                if (WorldSeed.Profile == WorldGenProfile.Dynamic) OutpostStamp.Stamp(b, ref s, c, x, y, z, stampGates: false);
             }, false),
         new("RuinsUnderground", Stage.RuinsUnderground, (_, nb) => RuinPlacement.UndergroundBand(nb.Max),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => RuinPlacement.StampUnderground(b, ref s, x, y, z), false),

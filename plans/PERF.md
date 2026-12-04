@@ -318,15 +318,6 @@ justify one.
   is cheap now), then profile again. **Files**: `Lod/Cells/LodFarScanner.cs`, `WorldGen/ChunkTerrainFill.cs`.
   **Verify**: `LodScanCostProbe` (ms a column, cell hash unchanged). **Invariant**: the recorded cells bit-identical.
 
-- [ ] **`G20` Long serial builds: outpost plans and lava lakes** - P2, M. Since G17 joined workers wait for a peer's
-  build instead of duplicating it, so the longest single builds now serialize them: an outpost plan's
-  `CaveTerrainProbe` fills the deep, cave- and ore-heavy chunks its galleries cross (2-3 ms each warm, ~1.7 s a plan in
-  the cold `RingFillProbe` ring), and `CaveLavaLakes.Plan` does the same for its basin. Ideas: probe only the columns
-  and heights the plan reads (a cheaper terrain-only fill without ores and dressing), or plan from coarser lattice
-  queries. **Files**: `WorldGen/Outposts/OutpostPlans.cs`, `WorldGen/Features/Underground/CaveTerrainProbe.cs`,
-  `CaveLavaLakes.cs`.
-  **Verify**: `RingFillProbe` wall time and hash. **Invariant**: plans stay pure functions of their cell.
-
 ## Reference
 
 ### How to measure
@@ -540,6 +531,26 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
     echoCave 0.45 -> 0.35, deepBand 0.55 -> 0.54 (mean of pairs; single pairs overlap). Ring hash unchanged; the ring
     wall/CPU moved within noise. The point queries stay scalar; `NoiseCaves.CarveBlocks`' per-cell work, not its
     sampling, is the cave stage's remaining cost (see the Open item).
+
+- **Long serial builds: outpost plans no longer block the ring (G20, 2026-12-05, branch perf-carve)**. A `// TEMP-DIAG`
+  count over `RingFillProbe` (radius 8, 4 threads, warm JIT) put ~5 s of the 4 workers' ~11 s in waits on peer builds,
+  4.9 s of it on the 4 outpost plans (~420 ms each: ~20 probe chunks a plan at ~20 ms, 68% of that in the Trees stage
+  building cold tree batches for chunks far under the ground). Two exact gates:
+  - **The tree stamp has a write band** (`TreeGenerator.WriteBand` over `ChunkTerrainFill.NeighborhoodHeights`' min
+    and max: a tree's cells lie within `ReachDown` under and `ReachUp` over its base, one over a ground height in the
+    neighborhood), so a chunk under the neighborhood's lowest ground never asks for the tree batches round it. With it
+    alone the 4 plans took 0.71 s instead of 1.7 s and their waits 1.6 s instead of 4.9 s; the batch builds move to the
+    surface chunks that need them.
+  - **Only a chunk in an outpost's `GalleryBand` reads its plan** (`OutpostSites.Prepare` and `OutpostStamp.Stamp`), so
+    the surface ring builds no outpost plan at all (4 -> 0, probe chunks 262 -> 180).
+  - **Measured** (i7-10750H laptop shared with other perf sessions running tests and the game, so wall and CPU times are
+    contaminated; `RingFillProbe` default tiering, 3 interleaved pairs against b19b02c4, reps 2): allocations 200.9 ->
+    170.4 MB and gen0 30-31 -> 26-27 on the surface rings, 262.0 -> 184.8 MB and gen0 41-42 -> 31 on a deep ring
+    (`VOXEL_RING_DEPTH=10`, new knob); both hashes unchanged (8453624C17C74B8B, 4741E9C74D16C8D1). Wall (warm rep)
+    surface 5.5/4.1/3.8 -> 3.3/5.3/2.3 s, deep 8.3/5.9/9.1 -> 6.6/8.1/4.6 s: within the machine's noise.
+  - **Left**: the ring's waits are now on the surface tree batches (G17's shared builds, ~3 s of thread time a warm
+    ring); a deep chunk inside a gallery band still waits for its outpost's plan, and `CaveLavaLakes.Plan` (9 plans,
+    ~0.45 s, ~3 ms a probe chunk) was not a measurable wait (single-flighted `Lazy`, ~0 ms waited).
 
 - **Noise cave carving per slice (G19, 2026-12-05, branch perf-carve)**. `NoiseCaves.CarveBlocks` walks the chunk one z
   slice at a time and blends each sampled channel along z and then y once per slice (5x5 z-blends and 5x16 y-blends a

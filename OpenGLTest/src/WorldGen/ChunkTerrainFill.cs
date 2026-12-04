@@ -116,7 +116,7 @@ internal static class ChunkTerrainFill
         // outposts, so it cannot recurse): the sites in reach are built now, before this chunk's own fill starts.
         // Dynamic only, so a Legacy world keeps generating exactly what it did
         var outposts = generateLakes && OutpostConfig.Enabled && WorldSeed.Profile == WorldGenProfile.Dynamic;
-        if (outposts) OutpostSites.Prepare((int)chunk.Position.X * Size, (int)chunk.Position.Z * Size);
+        if (outposts) OutpostSites.Prepare((int)chunk.Position.X * Size, lowerBoundY, (int)chunk.Position.Z * Size, stampGates);
 
         for (var x = 0; x < Size; x++)
         {
@@ -432,7 +432,7 @@ internal static class ChunkTerrainFill
         if (outposts && Admits(stampGates, OutpostStamp.WriteBand(neighborhoodMaxHeight), lowerBoundY))
         {
             var state = chunk.StateArray;
-            OutpostStamp.Stamp(blocks, ref state, column, worldX0, lowerBoundY, worldZ0);
+            OutpostStamp.Stamp(blocks, ref state, column, worldX0, lowerBoundY, worldZ0, stampGates);
             chunk.StateArray = state;
         }
         timer?.Mark(Stage.Outposts);
