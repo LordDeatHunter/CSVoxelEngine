@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
 using VoxelEngine.Content;
+using VoxelEngine.Data;
 using VoxelEngine.Entities;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities.CaveMobs;
@@ -125,10 +126,12 @@ internal sealed class MobPasses : IDisposable
         Units.BindUnit(0, TextureTarget.Texture2DArray, _slimeTexture);
 
         var drewFlash = false;
+        var frustum = new Frustum(viewProj);
 
         foreach (var slime in slimes)
         {
             var model = SlimeTransform(slime);
+            if (!frustum.MayDraw(model, _slimeMesh.BoundsMin, _slimeMesh.BoundsMax)) continue;
             _owner.SetDrawUniforms(model, model * viewProj, 1f, _owner.LightAt(slime.Position));
             SetMobLook(slime);
             _slimeMesh.Render();
@@ -171,22 +174,26 @@ internal sealed class MobPasses : IDisposable
         _owner.WorldShader.Use();
         _owner.BindEntityTextures(mirror);
         Units.BindUnit(0, TextureTarget.Texture2DArray, rig.Texture);
+        var frustum = new Frustum(viewProj);
 
         foreach (var goblin in goblins)
         {
             var feet = goblin.Feet;
             var light = _owner.LightAt(goblin.Position);
             var effect = goblin.BodyEffect(feet);
-            DrawRigParts(goblin, rig, viewProj, light, effect);
+            DrawRigParts(goblin, rig, viewProj, frustum, light, effect);
 
             if (goblin.Ammo > 0 && _owner.ItemMeshes.TryGet(_flintId, out var stone, out var stoneTexture))
             {
-                Units.BindUnit(0, TextureTarget.Texture2DArray, stoneTexture);
                 var held = Matrix4x4.CreateScale(Goblin.HeldStoneScale)
                            * goblin.Animation.HandAnchor(Goblin.HandPart, rig.Rig, feet, goblin.Facing) * effect;
-                _owner.SetDrawUniforms(held, held * viewProj, 1f, light);
-                stone.Render();
-                Units.BindUnit(0, TextureTarget.Texture2DArray, rig.Texture);
+                if (frustum.MayDraw(held, stone.BoundsMin, stone.BoundsMax))
+                {
+                    Units.BindUnit(0, TextureTarget.Texture2DArray, stoneTexture);
+                    _owner.SetDrawUniforms(held, held * viewProj, 1f, light);
+                    stone.Render();
+                    Units.BindUnit(0, TextureTarget.Texture2DArray, rig.Texture);
+                }
             }
 
             // A lit torch rides the off hand, where the flint rides the right; the world's fire
@@ -195,6 +202,7 @@ internal sealed class MobPasses : IDisposable
             {
                 var off = Matrix4x4.CreateScale(Goblin.HeldTorchScale)
                           * goblin.Animation.HandAnchor(Goblin.OffHandPart, rig.Rig, feet, goblin.Facing) * effect;
+                if (!frustum.MayDraw(off, torchCube.BoundsMin, torchCube.BoundsMax)) continue;
                 _owner.SetDrawUniforms(off, off * viewProj, 1f, light);
                 torchCube.Render();
             }
@@ -224,11 +232,12 @@ internal sealed class MobPasses : IDisposable
 
         _owner.WorldShader.Use();
         _owner.BindEntityTextures(mirror);
+        var frustum = new Frustum(viewProj);
         foreach (var mob in mobs)
         {
             if (!_realmRigs.TryGetValue(mob.Type, out var rig)) continue;
             Units.BindUnit(0, TextureTarget.Texture2DArray, rig.Texture);
-            DrawRigParts(mob, rig, viewProj, _owner.LightAt(mob.Position), mob.BodyEffect(mob.Feet));
+            DrawRigParts(mob, rig, viewProj, frustum, _owner.LightAt(mob.Position), mob.BodyEffect(mob.Feet));
         }
 
         ClearMobLook();
@@ -248,14 +257,17 @@ internal sealed class MobPasses : IDisposable
         _owner.WorldShader.Use();
         _owner.BindEntityTextures(mirror: false);
         Units.BindUnit(0, TextureTarget.Texture2DArray, _sandworm.Texture);
+        var frustum = new Frustum(viewProj);
         foreach (var worm in worms)
         {
             SetMobLook(worm);
             GatherSandwormParts(worm);
             foreach (var (model, mesh, lightAt) in _wormParts)
             {
+                var part = _sandworm.Meshes[mesh];
+                if (!frustum.MayDraw(model, part.BoundsMin, part.BoundsMax)) continue;
                 _owner.SetDrawUniforms(model, model * viewProj, 1f, _owner.LightAt(lightAt));
-                _sandworm.Meshes[mesh].Render();
+                part.Render();
             }
         }
 
@@ -295,54 +307,65 @@ internal sealed class MobPasses : IDisposable
     /// pass's lookup).</summary>
     internal RigMeshes? RealmRigOf(EntityType type) => _realmRigs.GetValueOrDefault(type);
 
-    // Every part of one rigged mob with its hit flash and status tint (the caller resets both after
-    // its last mob); the rig's skin is already bound on unit 0
-    private void DrawRigParts(RiggedMob mob, RigMeshes rig, in Matrix4x4 viewProj, EntityLightSample light,
-        in Matrix4x4 effect)
+    // Every part of one rigged mob that may reach a pixel of the frustum, with its hit flash and status tint (the
+    // caller resets both after its last mob); the rig's skin is already bound on unit 0
+    private void DrawRigParts(RiggedMob mob, RigMeshes rig, in Matrix4x4 viewProj, in Frustum frustum,
+        EntityLightSample light, in Matrix4x4 effect)
     {
         SetMobLook(mob);
         for (var i = 0; i < rig.Meshes.Length; i++)
         {
             var model = rig.PartMatrix(mob, i) * effect;
-            _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
-            rig.Meshes[i].Render();
+            var mesh = rig.Meshes[i];
             var piece = mob.ArmorPieceOn(rig.PartNames[i]);
-            if (piece != 0) DrawArmorShell(mob.Type, rig, i, piece);
+            var shell = piece != 0 ? ArmorShell(mob.Type, rig, i, piece) : null;
+            // A shell is the part grown a little, so it may reach a pixel the part does not
+            if (!frustum.MayDraw(model, mesh.BoundsMin, mesh.BoundsMax)
+                && (shell == null || !frustum.MayDraw(model, shell.BoundsMin, shell.BoundsMax)))
+                continue;
+            _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
+            mesh.Render();
+            if (shell != null) DrawArmorShell(rig, shell);
         }
-        DrawHeldItems(mob, rig, viewProj, light, effect);
+        DrawHeldItems(mob, rig, viewProj, frustum, light, effect);
     }
 
     // The items the kind holds (its entity file's held and offhand: the skeleton warrior's dagger, the chieftain's
     // shield) at their hands, swinging with those limbs, each on its own sprite texture with the mob's hit flash and
     // tint still set; the skin goes back after
-    private void DrawHeldItems(RiggedMob mob, RigMeshes rig, in Matrix4x4 viewProj, EntityLightSample light,
-        in Matrix4x4 effect)
+    private void DrawHeldItems(RiggedMob mob, RigMeshes rig, in Matrix4x4 viewProj, in Frustum frustum,
+        EntityLightSample light, in Matrix4x4 effect)
     {
         var held = mob.Type.Held;
         if (held.Count == 0) return;
         foreach (var item in held)
         {
             if (!_owner.ItemMeshes.TryGetShape(item.ItemId, out var mesh, out var texture)) continue;
-            Units.BindUnit(0, TextureTarget.Texture2DArray, texture);
             var model = item.Matrix(mob.Animation, rig.Rig, mob.Feet, mob.Facing) * effect;
+            if (!frustum.MayDraw(model, mesh.BoundsMin, mesh.BoundsMax)) continue;
+            Units.BindUnit(0, TextureTarget.Texture2DArray, texture);
             _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
             mesh.Render();
         }
         Units.BindUnit(0, TextureTarget.Texture2DArray, rig.Texture);
     }
 
-    // The armor shell over one already drawn part, with its uniforms still set: the part's cuboids grown a little and
-    // tinted by the piece's item color over the white texture (the player's own shells, PlayerPasses.DrawPart)
-    private void DrawArmorShell(EntityType type, RigMeshes rig, int part, ushort piece)
+    // The armor shell of one part: the part's cuboids grown a little and tinted by the piece's item color over the white
+    // texture (the player's own shells, PlayerPasses.DrawPart), built on first use; null when the rig lacks the part
+    private Mesh? ArmorShell(EntityType type, RigMeshes rig, int part, ushort piece)
     {
-        if (!_armorShells.TryGetValue((type, part, piece), out var shell))
-        {
-            if (!rig.Rig.Parts.TryGetValue(rig.PartNames[part], out var rigPart)) return;
-            // A helmet leaves the front (-Z, the model's facing) open, so the skull's face shows through it
-            shell = PlayerRig.BuildArmorMesh(_gl, rigPart, PlayerPasses.ArmorInflate, ArmorLook.ColorOf(piece),
-                rig.PartNames[part] == "Head" ? FrontFace : -1);
-            _armorShells[(type, part, piece)] = shell;
-        }
+        if (_armorShells.TryGetValue((type, part, piece), out var shell)) return shell;
+        if (!rig.Rig.Parts.TryGetValue(rig.PartNames[part], out var rigPart)) return null;
+        // A helmet leaves the front (-Z, the model's facing) open, so the skull's face shows through it
+        shell = PlayerRig.BuildArmorMesh(_gl, rigPart, PlayerPasses.ArmorInflate, ArmorLook.ColorOf(piece),
+            rig.PartNames[part] == "Head" ? FrontFace : -1);
+        _armorShells[(type, part, piece)] = shell;
+        return shell;
+    }
+
+    // The armor shell over one already drawn part, with its uniforms still set
+    private void DrawArmorShell(RigMeshes rig, Mesh shell)
+    {
         Units.BindUnit(0, TextureTarget.Texture2DArray, _owner.Players.WhiteTexture);
         shell.Render();
         Units.BindUnit(0, TextureTarget.Texture2DArray, rig.Texture);

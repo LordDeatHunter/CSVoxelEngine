@@ -545,7 +545,9 @@ OpenGLTest/
                                #   ushort, ushort array-texture layer), cube geometry, frustum/plane math, direction tables
       CubeVertexPositions.cs   # the eight named corner positions of the unit cube
       Frustum.cs               # the six normalized view-frustum planes of a view-projection
-                               #   matrix and an allocation-free AABB visibility test
+                               #   matrix and an allocation-free AABB visibility test; MayDraw / WorldBox /
+                               #   MayDrawBox: the exact cull of a model-transformed mesh box, near plane
+                               #   skipped since GL clips past it (FrustumDrawCullTests)
       Plane.cs                 # one plane (normal + distance): Normalize and the signed distance to a point
       Rgba.cs                  # straight (non-premultiplied) 8-bit RGBA color, matching the packing Vertex expects
       UvRect.cs                # an axis-aligned region of one slice of an array texture, in 0..1 UV space
