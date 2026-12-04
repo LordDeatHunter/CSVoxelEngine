@@ -166,6 +166,18 @@ public sealed class VisualScenarioTests
     }
 
     [Fact]
+    public void APourStepHoldsByDefaultAndAGiveCarriesItsCrucibleMetal()
+    {
+        var scenario = VisualScenario.Parse(
+            """{ "steps": [{ "op": "give", "block": "crucible", "metal": "copper" }, { "op": "pour" }, { "op": "pour", "on": false }] }""",
+            "pour");
+        Assert.Equal("copper", scenario.Steps[0].Metal);
+        Assert.Equal("pour", scenario.Steps[1].Op);
+        Assert.True(scenario.Steps[1].On);
+        Assert.False(scenario.Steps[2].On);
+    }
+
+    [Fact]
     public void ATowerClearStepParsesItsFloor()
     {
         var scenario = VisualScenario.Parse(

@@ -325,6 +325,7 @@ public static class DevStudioProgram
         _time += _shotAt != null ? dt : deltaTime;
         _simulated += dt;
         _playerAnim.GuardRotation = ItemRegistry.TryGet(Editor.SelectedId)?.Guard?.RaisedRotation ?? default;
+        _playerAnim.PourTarget = _modelOffset + PourMoldOffset;
 
         var motion = _mouseDelta;
         _mouseDelta = Vector2.Zero;
@@ -495,6 +496,9 @@ public static class DevStudioProgram
         Console.Out.Flush();
         _closing = true;
     }
+
+    // The pour mode's mold surface from the feet: a little ahead of the body (facing -Z), just above the floor
+    private static readonly Vector3 PourMoldOffset = new(0f, 0.15f, -1.2f);
 
     private static Vector3 BodyEye() => _modelOffset + new Vector3(0f, Camera.EyeHeight, 0f);
 

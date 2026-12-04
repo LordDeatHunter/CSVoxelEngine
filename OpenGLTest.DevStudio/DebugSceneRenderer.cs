@@ -146,7 +146,7 @@ public sealed class DebugSceneRenderer : IDisposable
         _paletteTex = TextureLoader.Upload(gl, Rig.TexturePixels, Rig.TextureWidth, Rig.TextureHeight);
         _playerMeshes = PlayerRig.BuildMeshes(gl, Rig);
         _blockCubes = new BlockCubeCache(gl);
-        _itemMeshes = new ItemMeshCache(gl);
+        _itemMeshes = new ItemMeshCache(gl, blockAtlas: _atlasTexture);
         _sliceTrail = new SliceTrailRenderer(gl, linearOutput: false);
         Ui = new UIRenderer(gl, _atlasTexture, _blockCubes, _itemMeshes, atlasIsSrgb: false);
         _lavaLayer = ContentRegistry.RequireBlock("lava").Top;
@@ -378,6 +378,9 @@ public sealed class DebugSceneRenderer : IDisposable
                     Vector3Utils.FromYawPitch(bodyYaw, bodyPitch), editor.ItemHeldScale * editor.Scale, editor.ItemGrip);
             if (type.Bow is { } bow)
                 model = HeldItemPose.BowMatrix(player, bow, model, hand, eyePos, bodyYaw, bodyPitch, backOffset, offhand);
+            // A crucible is carried level and tipped by its pour, as the game draws it (no stream without a world)
+            if (!offhand && type is CrucibleItem)
+                model = PourPose.Tipped(model, player.PourTarget, player.Pour.Tip(), out _);
             Draw(mesh, model, viewProj);
             if (type.Bow is { } strung)
                 DrawBowString(viewProj, eyePos, bodyYaw, bodyPitch, player, strung, model, backOffset);

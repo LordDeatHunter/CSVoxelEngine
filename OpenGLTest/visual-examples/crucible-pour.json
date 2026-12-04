@@ -1,0 +1,54 @@
+{
+  // Held crucible pour: run with VOXEL_SCRIPT=visual-examples/crucible-pour.json VOXEL_TIME=147 from OpenGLTest/.
+  // Shots land in visual/crucible-pour/. The flat desert patch of smeltery.json lifted clear of the ground: a dirt
+  // platform with a fired axe mold on it (200 ml, two seconds of pour), and a crucible full of molten copper in hand (the "metal" give).
+  //   held_1p      first person: the crucible carried as its bowl, the copper pool in it
+  //   pour_1p      first person, holding right-click on the mold: the crucible lowered and tipped, the stream running
+  //   released_1p  the button let go: the crucible back up, the mold's pool where it stopped
+  //   held_3p      third person (the shoulder view) carrying it
+  //   pour_3p      third person mid-pour: the body bowed, the arm reaching down, the stream into the mold
+  //   pour_front   the orbit view of the same pour
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [157.5, 60, 283.5], "yaw": -90, "pitch": -39 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "setblock", "block": "dirt", "pos": [156, 39, 277] },
+    { "op": "setblock", "block": "dirt", "pos": [157, 39, 277] },
+    { "op": "setblock", "block": "dirt", "pos": [158, 39, 277] },
+    { "op": "setblock", "block": "dirt", "pos": [156, 39, 278] },
+    { "op": "setblock", "block": "dirt", "pos": [157, 39, 278] },
+    { "op": "setblock", "block": "dirt", "pos": [158, 39, 278] },
+    { "op": "setblock", "block": "dirt", "pos": [156, 39, 279] },
+    { "op": "setblock", "block": "dirt", "pos": [157, 39, 279] },
+    { "op": "setblock", "block": "dirt", "pos": [158, 39, 279] },
+    { "op": "setblock", "block": "dirt", "pos": [156, 39, 280] },
+    { "op": "setblock", "block": "dirt", "pos": [157, 39, 280] },
+    { "op": "setblock", "block": "dirt", "pos": [158, 39, 280] },
+    { "op": "setblock", "block": "fired_mold_axe", "pos": [157, 40, 278] },
+    { "op": "give", "block": "crucible", "metal": "copper" },
+
+    { "op": "teleport", "pos": [157.5, 41.62, 280.3], "yaw": -90, "pitch": -45 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "held_1p" },
+    { "op": "pour" },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "pour_1p" },
+    { "op": "pour", "on": false },
+    { "op": "wait", "seconds": 1.0 },
+    { "op": "screenshot", "name": "released_1p" },
+
+    { "op": "view", "mode": "shoulder" },
+    { "op": "teleport", "pos": [157.5, 41.62, 280.3], "yaw": -90, "pitch": -20 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "held_3p", "hideHud": true },
+    { "op": "look", "pitch": -45 },
+    { "op": "pour" },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "pour_3p", "hideHud": true },
+    { "op": "view", "mode": "orbit" },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "pour_front", "hideHud": true },
+    { "op": "pour", "on": false },
+    { "op": "wait", "seconds": 0.5 }
+  ]
+}

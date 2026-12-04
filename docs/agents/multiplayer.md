@@ -486,7 +486,11 @@ empty. Then, by kind:
   firestarter strike claim the attempt (delay, wear, the Use intent) and light or prime nothing itself, so a fire or
   primed TNT appears only when the server's roll lands, through its station snapshot or entity list. The station
   snapshot (`ServerBroadcasts.BroadcastStations`) goes out every entity tick even when the server runs no station,
-  so a refused station prediction never lingers on a client.
+  so a refused station prediction never lingers on a client. A Use also marks the player's right-click held
+  (`PlayerContext.UseHeld`), which a crucible's pour into a mold needs every frame it runs.
+- **UseRelease** (protocol 138) — the client's right-click came up after a press that raised a Use
+  (`RightClickAction.SetUseHeld`): clears `UseHeld`, so a held pour stops on the server (see "Casting" in
+  `recipes-and-metalworks.md`). Cosmetic otherwise, never rate limited, no answer awaited.
 - **Throw** — `World.ThrowFor` launches the selected throwable at the intent's charge from the eye.
 - **Attack** — a swing needs the weapon that makes it in hand (`NetAttacks.PatternOf`: a slice a
   slicing blade, a sword swing a sword, a punch anything else), each at most once per its pace
@@ -840,6 +844,13 @@ velocity), mirrored by `LureMirror` (every client draws them, its own included, 
 its minigame bar each pump (`NetMessage.FishingState` 96, `FishingBarState.WriteNet`/`ReadNet`, sent by
 `ServerSide/FishingSessions`, one empty frame once it is down). `GameServerTests.ABaitedCastReachesTheOtherClient...`
 and `NetworkEntitySyncTests.LuresMirrorFromASnapshot...` hold it (see "Fishing" in `player-systems.md`).
+
+**Crucible pour** (version 138): the pour into a mold is held (the `Use` press, the `UseRelease` intent above), and each
+`PlayerList` entry ends, after the bait, with the held crucible's most molten metal and its fill (a byte of
+`CrucibleInventory.TryHeld`'s share) and the mold cell the player is pouring into while its metal runs
+(`CastingManager.FlowingCellOf`: a bool, then the cell). `RemotePlayer.SetTarget` turns that cell into the pour
+animation (`PlayerModel.SetPour`, the stream landing on `PourView.EndOf` of the mirrored cast), so every client sees
+the crucible lowered and tipped and the metal running (`GameServerTests.APourRunsOnTheServerWhileThePourersButtonIsHeldAndTheOtherClientSeesIt`).
 `NetworkEntitySyncTests.PrimedTntAndFallingBlocksMirrorFromASnapshot` locks the mirrors down and
 `GameServerTests.APrimedTntReachesTheClientsEntityList` the broadcast. **Felled trees** (protocol 95) are not entities: the server's `BlockEditor.FellWood` queues each fell
 (`TreeFell`: the felled blocks, the pivot and the tip direction) on `BlockEditor.PendingFells`, and
