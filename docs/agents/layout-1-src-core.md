@@ -31,6 +31,9 @@ OpenGLTest/
                                #   and the HUD's frame counter (CountFrame, ShownFps)
       SideConfigInput.cs       # the wrench's side configuration input (built by GameplayInput): open on a wrench's right-click,
                                #   role and LINKED/CUT clicks applied (and sent as a SideConfig intent when connected), closes
+      FishingInput.cs          # the rod's input (built by GameplayInput): crouch + right-click opens the bait menu, a held
+                               #   right-click winds up and casts, a click reels in, the reel minigame's buttons (sent as
+                               #   FishCast/FishReel/FishInput/FishBait intents when connected)
       ForgeInput.cs            # a work station's recipe list input, and a smeltery's metal list (OpenMetals, PickMetal), (built by GameplayInput): open on its tool's right-click on a
                                #   stacked station (anvil, leather table), cursor and look capture, card clicks pick, the close
                                #   rules; connected, predicts and sends the Forge intent

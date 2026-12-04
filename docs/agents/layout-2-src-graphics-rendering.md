@@ -284,6 +284,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ClientMirror.cs        # World component, client mode: applies the server's cells, entities, stations,
                                #   health and player list (ApplyNetwork*, SyncRemotePlayers)
         ClientPrediction.cs    # GL-free: a client's pending predictions vs the server's answers (sequence ids)
+        LureMirror.cs          # the server's fishing lures as a client sees them: reconciled by id, airborne ones flown on
         NetworkClient.cs       # the client: connect + handshake, reader thread, inbound queue, sends
         RemotePlayer.cs        # another player as the client sees them: pose smoothing + a PlayerModel
         WaystoneMirror.cs      # GL-free: the waystone rows the server sent, its activation answer and the trip awaiting
@@ -306,6 +307,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ChestSessions.cs       # the chest each player has open: open, take/put intents, the contents kept current
         ClientConnection.cs    # one connected socket: id, name, lock-guarded framed send, idle
                                #   clock (LastInboundAt), the far-LOD regions queued for it
+        FishingSessions.cs     # sends each angler its reel minigame bar every pump (FishingState), one null once it is down
         GameServer.cs          # the composition root: builds the components, owns the public surface,
                                #   Start/Stop and the Pump (one thread), and dispatches each inbound message (Handle)
         Inbound.cs             # one frame a reader thread queued (a null payload: remove it)
@@ -704,6 +706,10 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                 #   scrolled to the caret) and its caret hit-test; Ui.InputFields
           TextBlockRenderer.cs # wrapped text fitted to a box by TextBlock's rule (wrap, shrink, cut last), cached; Ui.TextBlocks
           FontScope.cs         # what UIRenderer.UseFont returns: disposing it puts the previous font back
+        Fishing/               # fishing's overlays (namespace VoxelEngine.Rendering.Overlays.Fishing)
+          BaitMenuRenderer.cs  # draws the bait menu (BaitMenuView at BaitMenuLayout): bait cards with their counts
+          FishingBarRenderer.cs # draws the reel minigame bar (FishingBarState): label by outcome, zone, pull side,
+                               #   marker, the catch's progress and the outside timer
         Menus/                 # the menu renderers (namespace VoxelEngine.Rendering.Overlays.Menus)
           LoadingScreenRenderer.cs # the loading/saving card (wrapped world name, spinner, caption, sunken bar) and the
                                    #   fade over the first playing frames (through the overlay alpha)

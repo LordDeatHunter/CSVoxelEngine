@@ -89,7 +89,11 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         GoblinCamps.cs         # one camp a dark night by chance, far from a player: a lit fire and torch-bearing goblins
                                #   milling round it (MobDirector owns it, pitching the fire through BlockPlacer)
       Fishing/                 # fishing (see "Fishing" in player-systems.md): RodBait (the bait on a rod's stack),
-                               #   AnglerLook (what a player's held rod shows the renderer)
+                               #   RodBaiting (the bait menu's rules), AnglerLook (what a player's held rod shows the
+                               #   renderer), FishingCast (the wind-up and launch), FishingLure (the cast bobber's
+                               #   physics and the one-fish bite), FishingMinigame (the reel bar), FishingOutcome,
+                               #   FishingBarState (the bar a client draws, and its wire form), FishingSession (one
+                               #   angler's line), FishingManager (the authoritative lures, attraction, fights, catches)
       Lanterns/                # per-instance fuel/storage (LanternState, LanternComponent), target/precedence/access
                                #   (LanternTarget, LanternAccess, LanternInteraction), placed ownership/ticking
                                #   (LanternManager, which also stocks generated lanterns), versioned persistence
@@ -321,6 +325,11 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   scroll: a target and the shown offset) and SelectionFade (a list pick's cross-fade)
       SideConfig/              # the wrench's side configuration panel, GL-free: SideConfigView, SideConfigLayout (rows, toggles,
                                #   role buttons, CLOSE, HitAt), SideConfigHitKind
+      Fishing/                 # fishing's UI, GL-free (see "Fishing" in player-systems.md; FishingInput drives it)
+        BaitMenuView.cs        # the bait menu's state: open flag, the baits held, the hook's bait, hover, the transition
+        BaitMenuLayout.cs      # the bait menu's geometry: panel, title, the hook line, bait cards, TAKE OFF, CLOSE; HitAt
+        BaitMenuHitKind.cs     # what a point on the bait menu hits
+        FishingBarLayout.cs    # the reel minigame bar's geometry: the track, zone, marker, progress and outside strips
       Forge/                   # a work station's recipe list or a smeltery's metal list, GL-free (ForgeRenderer draws it,
                                #   ForgeInput drives it)
         ForgeListKind.cs       # what the list lists: a station's recipes or a smeltery's molten metals
