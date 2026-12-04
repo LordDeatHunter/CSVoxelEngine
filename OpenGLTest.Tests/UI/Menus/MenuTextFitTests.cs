@@ -49,7 +49,7 @@ public sealed class MenuTextFitTests
         var scale = Support.UiFonts.CountScale;
         foreach (var row in SettingsRows.All)
             Assert.True(Support.UiFonts.BodyWidth(row.Label, scale) <= SettingsLayout.LabelWidth, row.Label);
-        foreach (var section in SettingsRows.Columns.SelectMany(c => c))
+        foreach (var section in SettingsRows.Sections)
             Assert.True(Support.UiFonts.DisplayWidth(section.ToUpperInvariant(), scale) <= SettingsLayout.ColumnWidth * 0.5f,
                 section);
     }

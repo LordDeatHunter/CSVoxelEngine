@@ -235,6 +235,8 @@ OpenGLTest/
       AudioConfig.cs           # ambience clip folders, volume, gaps and outdoor gate; the rain loop's fades and muffle; the sfx volume
       BloomeryConfig.cs        # iron smelting: the bloomery's heat band, cold reverse rate, bellows landing heat, smelt time, the anvil's slack
       HudConfig.cs             # selection outline and pulse, hotbar name fade, pop and flash, the loading screen
+      GraphicsConfig.cs        # the recommended-preset thresholds: VRAM, core and RAM per tier, the integrated GPU's cap
+                               #   and the machine it needs, the tier for an unknown GPU
       UiConfig.cs              # the menus' and panels' feel: hover ease, press depth, drop shadow, scroll fades and scrollbar,
                                #   wrapped text's line spacing and shrink floor
       LiquidBarConfig.cs       # the HUD liquid bars (mana, stamina): art pixel, flow speeds, edge glow, motes, drain ghost

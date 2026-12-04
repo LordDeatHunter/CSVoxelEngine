@@ -77,8 +77,9 @@ public static class PostProcessConfig
 
     // --- Contact AO (ContactAo, contact-ao-fragment.glsl, SH-28) ---
 
-    /// <summary>Master switch for the screen-space contact AO pass run mid entity pass
-    /// (ScreenPasses.RenderContactAo). Off, the frame is exactly what it was without it.</summary>
+    /// <summary>Factory default of the Screen-Space AO setting (GameSettings.ContactAo), the switch for the
+    /// contact AO pass run mid entity pass (ScreenPasses.RenderContactAo). Off, the frame is exactly what it was
+    /// without it.</summary>
     public const bool ContactAoEnabled = true;
 
     /// <summary>Most a pixel is darkened by the contact AO (1 - this is the darkest multiplier);
@@ -156,7 +157,8 @@ public static class PostProcessConfig
 
     // Godrays (Godrays, GodraysRenderer, godrays-fragment.glsl): light shafts through trees, clouds
     // and gaps in dry air when the sun is in view, the underwater shafts' march run over air.
-    /// <summary>Master switch for the godrays pass; off, it costs nothing and the frame is exactly what it was.</summary>
+    /// <summary>Factory default of the Godrays setting (GameSettings.Godrays), the switch for the godrays pass; off,
+    /// it costs nothing and the frame is exactly what it was.</summary>
     public const bool GodraysEnabled = true;
     /// <summary>Peak strength (Godrays.Intensity's cap), a multiplier on what the shafts add.</summary>
     public const float GodraysStrength = 1f;

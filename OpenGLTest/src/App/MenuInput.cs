@@ -139,11 +139,25 @@ internal sealed class MenuInput
         }
     }
 
+    /// <summary>Shows settings tab <paramref name="tab"/> (an index into <see cref="SettingsRows.Tabs"/>), as its chip does.</summary>
+    internal void ShowSettingsTab(int tab)
+    {
+        settingsMenuView.Tab = Math.Clamp(tab, 0, SettingsRows.Tabs.Length - 1);
+        settingsMenuView.DragRow = null;
+    }
+
     internal void HandleSettingsClick(Vector2 position)
     {
-        var hit = renderManager.Ui.Menu.SettingsHitAt(position);
+        var hit = renderManager.Ui.Menu.SettingsHitAt(position, settingsMenuView.Tab);
         switch (hit.Kind)
         {
+            case SettingsHitKind.Tab:
+                ShowSettingsTab(hit.Row);
+                break;
+            case SettingsHitKind.Button when SettingsRows.All[hit.Row] is ButtonRow button:
+                button.Press();
+                GameSettings.Save();
+                break;
             case SettingsHitKind.Back:
                 if (Screen == AppScreen.Menu)
                     menu.CloseSettings();
@@ -159,9 +173,7 @@ internal sealed class MenuInput
                 GameSettings.Save();
                 break;
             case SettingsHitKind.Options when SettingsRows.All[hit.Row] is OptionsRow options:
-                var count = options.Options.Length;
-                var step = SettingsLayout.OptionStep(hit.Fraction, hit.Row, renderManager.Ui.ScreenSize);
-                options.Set(((options.Get() + step) % count + count) % count);
+                SettingsRows.Step(options, SettingsLayout.OptionStep(hit.Fraction, hit.Row, renderManager.Ui.ScreenSize));
                 GameSettings.Save();
                 break;
         }

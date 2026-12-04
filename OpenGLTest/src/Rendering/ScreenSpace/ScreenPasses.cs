@@ -124,7 +124,7 @@ internal sealed class ScreenPasses : IDisposable
     /// </summary>
     internal void RenderContactAo(Camera camera)
     {
-        if (!PostProcessConfig.ContactAoEnabled || _contactAo == null || Targets.HdrColorOnlyFbo == 0) return;
+        if (!GameSettings.ContactAo || _contactAo == null || Targets.HdrColorOnlyFbo == 0) return;
         _gl.BindFramebuffer(FramebufferTarget.Framebuffer, Targets.HdrColorOnlyFbo);
         _gl.Viewport(Targets.ViewportSize);
         _gl.Disable(EnableCap.DepthTest);
@@ -271,12 +271,12 @@ internal sealed class ScreenPasses : IDisposable
     /// through the near shadow cascade, so it needs no scene copy, and composites through the
     /// color-only HDR framebuffer so that read is no feedback loop. Skipped when the frame's strength
     /// (<see cref="Godrays.Intensity"/>, set by <see cref="FrameLighting.SetLighting"/>) is negligible, when the
-    /// shadow passes did not run (shadows off, or the sun too low for them), and when
-    /// <see cref="PostProcessConfig.GodraysEnabled"/> is off.
+    /// shadow passes did not run (shadows off, or the sun too low for them), and when the
+    /// Godrays setting (<see cref="GameSettings.Godrays"/>) is off.
     /// </summary>
     internal void RenderGodrays(Camera? camera)
     {
-        if (camera == null || _godrays == null || !PostProcessConfig.GodraysEnabled) return;
+        if (camera == null || _godrays == null || !GameSettings.Godrays) return;
         if (Lighting.GodrayStrength <= 0.0005f || Lighting.ShadowStrengthDry <= 0f) return;
         if (Targets.RaysFbo == 0 || Targets.HdrColorOnlyFbo == 0) return;
         // The sun's place on screen, which the composite blurs toward

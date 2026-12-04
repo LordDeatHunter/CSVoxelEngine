@@ -12,6 +12,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
+using VoxelEngine.Settings;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Status;
 using VoxelEngine.UI;
@@ -364,6 +365,17 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "graphics":
+                // A graphics preset (or the hardware's recommended one) for this run only, never saved
+                if (step.Action == "recommended")
+                    RecommendedGraphics.Apply();
+                else
+                    GameSettings.ApplyPreset(Enum.Parse<GraphicsPreset>(step.Action!, ignoreCase: true));
+                LeafStyle.Apply(GameSettings.FancyLeaves, world.GetChunkManager());
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} graphics {step.Action}");
+                Advance();
+                break;
+
             case "lantern":
                 RunUi("lantern", u => u.OpenLantern());
                 Advance();
@@ -421,8 +433,8 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 break;
 
             case "menu":
-                RunUi("menu", u => u.Menu(step.Action!, step.On, step.Mode));
-                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} menu {step.Action}");
+                RunUi("menu", u => u.Menu(step.Action!, step.On, step.Mode, step.Tab));
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} menu {step.Action}{(step.Tab != null ? $" ({step.Tab})" : "")}");
                 Advance();
                 break;
 

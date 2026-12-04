@@ -24,9 +24,26 @@ random, an integer is used verbatim, any other text is FNV-1a-hashed by `WorldSe
 Enter confirms the create and edit pages (never the delete popup), Tab switches field, and ESC
 steps back one page and does nothing on the main page. SETTINGS and EXIT are the pause menu's
 (the settings page is shared: the one `MenuInput.SettingsPageOpen` predicate drives the slider drag
-and its save on both menus). The settings page shows every setting at once in two columns of section cards
-(`SettingsRows.Columns`, `SettingsLayout`): a toggle is a sliding switch, a slider a track with a knob, and an options
-row steps back on its left arrow and forward on its right arrow, its value or its label (`SettingsLayout.OptionStep`). PLAY / CREATE never block inside the click: the click records the
+and its save on both menus). The settings page has two tabs, General and Graphics (`SettingsRows.Tabs`, a chip strip
+under the title; `SettingsMenuView.Tab`, `MenuInput.ShowSettingsTab`), each showing its settings at once in two columns
+of section cards (`SettingsLayout`, whose `HitAt` only hits the open tab's rows): a toggle is a sliding switch, a slider
+a track with a knob, an options row steps back on its left arrow and forward on its right arrow, its value or its label
+(`SettingsLayout.OptionStep`), and a button row has one button (`ButtonRow`, saved after the press).
+
+**Graphics presets.** The Graphics tab's Quality card holds the preset selector (Low, Medium, High, Ultra: the
+`GraphicsPresets` table in `Settings/`, one full `GraphicsOptions` per preset, High being the factory look) and Reset to
+Recommended. Picking a preset sets every Graphics-tab option; the selector shows the preset picked last
+(`GameSettings.PickedPreset`, saved as `GraphicsPreset`) only while every option still equals it, so any edit turns it
+to Custom (`GraphicsPresets.Shown`). The recommended preset is `PresetRecommender.Recommend` of the `HardwareInfo`
+(GL renderer and vendor, dedicated VRAM, logical cores, RAM) that `HardwareProbe` reads once when the `RenderManager`
+is built: the lowest of a GPU tier (software rasterizer lowest, an integrated GPU capped at `GraphicsConfig.IntegratedMaxTier`
+and only on a big machine, a dedicated card by its VRAM, unknown GPU or VRAM the middle), a core cap and a RAM cap
+(thresholds in `GraphicsConfig`). `RecommendedGraphics.Startup` logs the hardware and its preset; on a first start
+(`GameSettings.Load` returned false: no settings file, or one without any graphics option) it applies the recommendation
+and saves it, while a file that has graphics options keeps them. A file from before the selector shows whichever preset
+its options match exactly, else Custom.
+
+PLAY / CREATE never block inside the click: the click records the
 pending work, `OnRender` presents one loading-screen frame, and the next update runs
 `WorldSeed.Apply(seed, saved terrain profile)` -> `new ChunkSaveStore(dir)` -> `new World(..., store)`. The World owns
 the supplied store from the start of construction. If construction fails, it stops any started

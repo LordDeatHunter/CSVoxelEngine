@@ -1,0 +1,49 @@
+{
+  // The settings page's tabs and the Graphics tab's presets: run with VOXEL_SCRIPT=visual-examples/graphics-settings.json
+  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/graphics-settings/. Nothing is saved: the `graphics` op
+  // applies a preset for this run only, and `bloom` edits one option, which turns the selector to Custom.
+  // 1 the General tab, 2 the Graphics tab as the run started, 3-6 the Low, Medium, High and Ultra presets, 7 Custom
+  // after one edit, 8 back on the recommended preset (its name in the Recommended row), 9 the pause menu's settings
+  // on the Graphics tab over the world, 10-11 the world on Low and on Ultra from the same spot.
+  "steps": [
+    { "op": "wait", "seconds": 8 },
+    { "op": "teleport", "pos": [-43.5, 12.5, 62.5], "yaw": -90, "pitch": -10 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "menu", "page": "pause" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "menu", "page": "settings", "backdrop": "snapshot", "tab": "general" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "tab-general" },
+    { "op": "menu", "page": "settings", "tab": "graphics" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "tab-graphics" },
+    { "op": "graphics", "preset": "low" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "preset-low" },
+    { "op": "graphics", "preset": "medium" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "preset-medium" },
+    { "op": "graphics", "preset": "high" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "preset-high" },
+    { "op": "graphics", "preset": "ultra" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "preset-ultra" },
+    { "op": "bloom", "strength": 0.37 },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "custom" },
+    { "op": "graphics", "preset": "recommended" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "recommended" },
+    { "op": "menu", "page": "pause-settings", "tab": "graphics" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "pause-settings-graphics" },
+    { "op": "menu", "page": "close" },
+    { "op": "graphics", "preset": "low" },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "world-low", "hideHud": true },
+    { "op": "graphics", "preset": "ultra" },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "world-ultra", "hideHud": true }
+  ]
+}

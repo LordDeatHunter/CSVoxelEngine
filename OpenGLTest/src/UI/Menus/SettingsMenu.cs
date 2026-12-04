@@ -1,17 +1,21 @@
 using System;
 using System.Linq;
+using VoxelEngine.Settings;
 
 namespace VoxelEngine.UI.Menus;
 
-/// <summary>What a click on the settings page landed on; Row indexes <see cref="SettingsRows.All"/>. Fraction is how far
-/// along a slider's track, or an options row's control, the click fell (0..1).</summary>
+/// <summary>What a click on the settings page landed on; Row indexes <see cref="SettingsRows.All"/> (or, for a Tab,
+/// <see cref="SettingsRows.Tabs"/>). Fraction is how far along a slider's track, or an options row's control, the
+/// click fell (0..1).</summary>
 public enum SettingsHitKind
 {
     None,
     Back,
+    Tab,
     Toggle,
     Slider,
     Options,
+    Button,
 }
 
 public readonly record struct SettingsHit(SettingsHitKind Kind, int Row = -1, float Fraction = 0f);
@@ -21,15 +25,26 @@ public sealed record ToggleRow(string Section, string Label, Func<bool> Get, Act
     : SettingsRow(Section, Label);
 public sealed record SliderRow(string Section, string Label, float Min, float Max, int Decimals,
     string Suffix, Func<float> Get, Action<float> Set) : SettingsRow(Section, Label);
+/// <summary>An options row. <paramref name="Unmatched"/>, when set, is what it shows while <c>Get</c> returns -1 (the
+/// preset row's Custom: the options match no entry); stepping from there goes to the first or the last entry.</summary>
 public sealed record OptionsRow(string Section, string Label, string[] Options,
-    Func<int> Get, Action<int> Set) : SettingsRow(Section, Label);
+    Func<int> Get, Action<int> Set, string? Unmatched = null) : SettingsRow(Section, Label);
+/// <summary>A row whose control is one button (<paramref name="Text"/>) that runs <paramref name="Press"/>; its value
+/// column shows <paramref name="Value"/>.</summary>
+public sealed record ButtonRow(string Section, string Label, string Text, Func<string> Value, Action Press)
+    : SettingsRow(Section, Label);
+
+/// <summary>One tab of the settings page: its name on the tab strip and its sections in two columns, each a card of
+/// its rows under its name, top to bottom.</summary>
+public sealed record SettingsTab(string Name, string[][] Columns);
 
 /// <summary>
-/// The settings page's rows: section, label, widget kind and the getter/setter into
+/// The settings page's tabs and rows: section, label, widget kind and the getter/setter into
 /// <see cref="GameSettings"/>. Setters only mutate + save (via <see cref="VoxelEngine.App.MenuInput"/>); the
-/// engine reads the values live, and window-level ones are synced per frame, so no row
-/// needs its own apply hook. The GUI Scale row is read by <c>UiPasses.RenderUI</c> every
-/// frame through <see cref="GameSettings.RequestedGuiScale"/>.
+/// engine reads the values live, and window-level ones (and the leaf style) are synced per frame, so no
+/// row needs its own apply hook. The GUI Scale row is read by <c>UiPasses.RenderUI</c> every
+/// frame through <see cref="GameSettings.RequestedGuiScale"/>. Every graphics option lives on the
+/// Graphics tab with the preset selector (<see cref="PresetRow"/>) and Reset to Recommended.
 /// </summary>
 public static class SettingsRows
 {
@@ -47,12 +62,26 @@ public static class SettingsRows
     public const float FovMin = 60f;
     public const float FovMax = 100f;
 
-    /// <summary>The sections in the page's two columns, top to bottom: each a card of its rows under its name.</summary>
-    public static readonly string[][] Columns =
+    /// <summary>The page's tabs, left to right on the tab strip; every section sits on exactly one.</summary>
+    public static readonly SettingsTab[] Tabs =
     [
-        ["Display", "Graphics", "Gameplay"],
-        ["Water", "Audio", "Controls"],
+        new("General", [["Display", "Gameplay"], ["Audio", "Controls"]]),
+        new("Graphics", [["Quality", "Graphics"], ["Water"]]),
     ];
+
+    /// <summary>Every section of every tab.</summary>
+    public static readonly string[] Sections = Tabs.SelectMany(t => t.Columns.SelectMany(c => c)).ToArray();
+
+    /// <summary>The tab a section sits on, an index into <see cref="Tabs"/>.</summary>
+    public static int TabOf(string section) =>
+        Array.FindIndex(Tabs, t => t.Columns.Any(c => Array.IndexOf(c, section) >= 0));
+
+    /// <summary>The preset selector: the picked preset while every graphics option still equals it, Custom once any
+    /// one differs (<see cref="GameSettings.ShownPreset"/>); picking one applies all of its options.</summary>
+    public static readonly OptionsRow PresetRow = new("Quality", "Preset",
+        [.. GraphicsPresets.All.ToArray().Select(p => p.ToString())],
+        () => GameSettings.ShownPreset is { } preset ? (int)preset : -1,
+        v => GameSettings.ApplyPreset((GraphicsPreset)v), "Custom");
 
     /// <summary>The GUI Scale row's labels: Auto, then every <see cref="GameSettings.GuiScales"/> entry
     /// through <see cref="UiCanvas.FormatScale"/>, so the length is always 1 + GuiScales.Length.</summary>
@@ -75,10 +104,18 @@ public static class SettingsRows
             ["Unlimited", "30", "60", "120", "144", "240"],
             () => GameSettings.MaxFpsIndex, v => GameSettings.MaxFpsIndex = v),
 
+        PresetRow,
+        new ButtonRow("Quality", "Recommended", "RESET", () => RecommendedGraphics.Preset.ToString(),
+            RecommendedGraphics.Apply),
+
         new ToggleRow("Graphics", "Shadows",
             () => GameSettings.Shadows, v => GameSettings.Shadows = v),
         new ToggleRow("Graphics", "Fancy Leaves",
             () => GameSettings.FancyLeaves, v => GameSettings.FancyLeaves = v),
+        new ToggleRow("Graphics", "Godrays",
+            () => GameSettings.Godrays, v => GameSettings.Godrays = v),
+        new ToggleRow("Graphics", "Screen-Space AO",
+            () => GameSettings.ContactAo, v => GameSettings.ContactAo = v),
         new SliderRow("Graphics", "Leaf Sway", 0f, LeafSwayMax, 2, "",
             () => GameSettings.LeafSway, v => GameSettings.LeafSway = v),
         new SliderRow("Graphics", "Sun Size", SunSizeMin, SunSizeMax, 1, "deg",
@@ -138,8 +175,20 @@ public static class SettingsRows
     {
         ToggleRow t => t.Get() ? "ON" : "OFF",
         SliderRow s => s.Get().ToString($"F{s.Decimals}") + (s.Suffix.Length > 0 ? $" {s.Suffix}" : ""),
+        OptionsRow { Unmatched: { } unmatched } o when o.Get() < 0 => unmatched,
         OptionsRow o => o.Options[Math.Clamp(o.Get(), 0, o.Options.Length - 1)],
+        ButtonRow b => b.Value(),
         _ => "",
     };
+
+    /// <summary>Steps an options row by <paramref name="step"/> (-1 or +1), wrapping; from its unmatched value (-1)
+    /// forward goes to the first entry and back to the last.</summary>
+    public static void Step(OptionsRow row, int step)
+    {
+        var count = row.Options.Length;
+        var current = row.Get();
+        if (current < 0) current = step > 0 ? -1 : count;
+        row.Set(((current + step) % count + count) % count);
+    }
 }
 

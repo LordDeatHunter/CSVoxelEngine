@@ -22,10 +22,11 @@ public static class HeaderIcons
     public const string Codex = "item/codex_arcana";
     public const string SpellWorkbench = "item/crystal_staff";
 
-    /// <summary>Each settings section's icon, by its name in <c>SettingsRows.Columns</c>.</summary>
+    /// <summary>Each settings section's icon, by its name in <c>SettingsRows.Sections</c>.</summary>
     public static readonly IReadOnlyDictionary<string, string> Sections = new Dictionary<string, string>
     {
         ["Display"] = "glass",
+        ["Quality"] = "crystal_block",
         ["Graphics"] = "blue_lamp",
         ["Gameplay"] = "item/primitive_pickaxe",
         ["Water"] = "item/water_bucket",

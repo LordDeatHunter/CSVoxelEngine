@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Text.Json;
 using VoxelEngine.Networking;
+using VoxelEngine.Settings;
 using VoxelEngine.UI.Menus;
 
 namespace VoxelEngine.UI;
@@ -10,7 +11,10 @@ namespace VoxelEngine.UI;
 /// Mutable player-facing settings with JSON persistence, shadowing the
 /// <c>VoxelEngine.Config</c> constants they override. Every value is read live
 /// (per frame or per draw), so changing one applies instantly with no rebuild; the config
-/// constants stay the factory defaults <see cref="ResetToDefaults"/> restores.
+/// constants stay the factory defaults <see cref="ResetToDefaults"/> restores. The graphics
+/// options also read and write as one <see cref="GraphicsOptions"/> (<see cref="Graphics"/>), the
+/// unit a <see cref="GraphicsPreset"/> sets; a first start with none saved takes the hardware's
+/// recommended preset (<see cref="RecommendedGraphics"/>).
 /// </summary>
 public static class GameSettings
 {
@@ -26,6 +30,10 @@ public static class GameSettings
     /// <summary>The bushy leaf look (<see cref="VoxelEngine.Chunks.Meshing.LeafStyle"/>); applied by
     /// <c>MenuInput.SyncWindowSettings</c>, which remeshes the leaves when it changes.</summary>
     public static bool FancyLeaves { get; set; }
+    /// <summary>The light shafts through the canopy and clouds (<c>ScreenPasses.RenderGodrays</c>).</summary>
+    public static bool Godrays { get; set; }
+    /// <summary>The screen-space contact AO pass (<c>ScreenPasses.RenderContactAo</c>).</summary>
+    public static bool ContactAo { get; set; }
     public static float LeafSway { get; set; }
     public static float SunSize { get; set; }
     public static float SunGlow { get; set; }
@@ -88,6 +96,46 @@ public static class GameSettings
     /// <summary>Whether the last world was hosted with a UPnP port mapping.</summary>
     public static bool HostUpnp { get; set; }
 
+    /// <summary>The graphics preset last picked (the selector, a first start or Reset to Recommended), null once
+    /// Custom was saved. The selector shows it only while every option still equals it (<see cref="ShownPreset"/>).</summary>
+    public static GraphicsPreset? PickedPreset { get; set; }
+
+    /// <summary>What the preset selector shows: <see cref="PickedPreset"/>, or null (Custom) once any option differs from it.</summary>
+    public static GraphicsPreset? ShownPreset => GraphicsPresets.Shown(PickedPreset, Graphics);
+
+    /// <summary>Sets every graphics option to <paramref name="preset"/> and marks it picked (the caller saves).</summary>
+    public static void ApplyPreset(GraphicsPreset preset)
+    {
+        Graphics = GraphicsPresets.Of(preset);
+        PickedPreset = preset;
+    }
+
+    /// <summary>Every graphics option at once (the Graphics tab of the settings page). Setting it writes them all,
+    /// clamped like a load; values outside a row's range never come from a preset.</summary>
+    public static GraphicsOptions Graphics
+    {
+        get => new(Shadows, FancyLeaves, Godrays, ContactAo, LeafSway, SunSize, SunGlow, Bloom, CloudOpacity,
+            WaterReflections, ReflectionIndex, WaterWaves, WaterRefraction, WaterCaustics, WaterSunShafts);
+        set
+        {
+            Shadows = value.Shadows;
+            FancyLeaves = value.FancyLeaves;
+            Godrays = value.Godrays;
+            ContactAo = value.ContactAo;
+            LeafSway = value.LeafSway;
+            SunSize = value.SunSize;
+            SunGlow = value.SunGlow;
+            Bloom = value.Bloom;
+            CloudOpacity = value.CloudOpacity;
+            WaterReflections = value.WaterReflections;
+            ReflectionIndex = Math.Clamp(value.ReflectionIndex, 0, ReflectionScales.Length - 1);
+            WaterWaves = value.WaterWaves;
+            WaterRefraction = value.WaterRefraction;
+            WaterCaustics = value.WaterCaustics;
+            WaterSunShafts = value.WaterSunShafts;
+        }
+    }
+
     /// <summary>Window sizes offered by the resolution option row.</summary>
     public static readonly (int W, int H)[] Resolutions =
         [(1280, 720), (1600, 900), (1920, 1080), (2560, 1440)];
@@ -113,19 +161,8 @@ public static class GameSettings
         ResolutionIndex = 2;
         GuiScaleIndex = 0;
         MaxFpsIndex = 0;
-        Shadows = LightingConfig.ShadowsEnabled;
-        FancyLeaves = SurfaceShadingConfig.FancyLeaves;
-        LeafSway = SurfaceShadingConfig.LeafSwayStrength;
-        SunSize = SkyConfig.SunAngularRadiusDeg;
-        SunGlow = SkyConfig.SunGlowIntensity;
-        Bloom = PostProcessConfig.BloomStrength;
-        CloudOpacity = SkyConfig.CloudOpacity;
-        WaterReflections = true;
-        ReflectionIndex = 1;
-        WaterWaves = WaterRenderConfig.WaterNormalScale;
-        WaterRefraction = WaterRenderConfig.WaterRefractStrength;
-        WaterCaustics = WaterRenderConfig.WaterCausticStrength;
-        WaterSunShafts = WaterRenderConfig.WaterRayStrength;
+        // The factory graphics are the High preset, every option at its config default
+        ApplyPreset(GraphicsPreset.High);
         AmbienceVolume = AudioConfig.AmbienceVolume;
         SfxVolume = AudioConfig.SfxVolume;
         Hrtf = AudioConfig.Hrtf;
@@ -142,8 +179,10 @@ public static class GameSettings
             "CSVoxelEngine", "settings.json");
 
     /// <summary>Loads the JSON file, clamping every value into range; missing or broken files
-    /// keep the current values (defaults at startup).</summary>
-    public static void Load(string? path = null)
+    /// keep the current values (defaults at startup). Returns whether the file held any graphics
+    /// option: false on a first start (no file) or a file from before the graphics options, which
+    /// is what lets the hardware's recommended preset be applied without overriding a player's choice.</summary>
+    public static bool Load(string? path = null)
     {
         path ??= FilePath;
         SettingsDto? dto;
@@ -153,9 +192,9 @@ public static class GameSettings
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
         {
-            return;
+            return false;
         }
-        if (dto == null) return;
+        if (dto == null) return false;
 
         if (dto.VSync is { } vSync) VSync = vSync;
         if (dto.ResolutionIndex is { } resolution) ResolutionIndex = Math.Clamp(resolution, 0, Resolutions.Length - 1);
@@ -164,6 +203,8 @@ public static class GameSettings
         if (dto.MaxFpsIndex is { } maxFps) MaxFpsIndex = Math.Clamp(maxFps, 0, MaxFpsOptions.Length - 1);
         if (dto.Shadows is { } shadows) Shadows = shadows;
         if (dto.FancyLeaves is { } fancyLeaves) FancyLeaves = fancyLeaves;
+        if (dto.Godrays is { } godrays) Godrays = godrays;
+        if (dto.ContactAo is { } contactAo) ContactAo = contactAo;
         if (dto.LeafSway is { } leafSway) LeafSway = Math.Clamp(leafSway, 0f, SettingsRows.LeafSwayMax);
         if (dto.SunSize is { } sunSize) SunSize = Math.Clamp(sunSize, SettingsRows.SunSizeMin, SettingsRows.SunSizeMax);
         if (dto.SunGlow is { } sunGlow) SunGlow = Math.Clamp(sunGlow, 0f, SettingsRows.SunGlowMax);
@@ -185,11 +226,16 @@ public static class GameSettings
         if (dto.MinimapRound is { } minimapRound) MinimapRound = minimapRound;
         if (dto.HostPort is { } hostPort) HostPort = Math.Clamp(hostPort, ServerAddress.MinPort, ServerAddress.MaxPort);
         if (dto.HostUpnp is { } hostUpnp) HostUpnp = hostUpnp;
+        // The picked preset, or for a file from before the selector the one its options match
+        PickedPreset = Enum.TryParse<GraphicsPreset>(dto.GraphicsPreset, out var picked) ? picked
+            : dto.GraphicsPreset == null ? GraphicsPresets.Matching(Graphics)
+            : null;
         if (PlayerNames.IsValid(dto.PlayerName))
         {
             PlayerName = dto.PlayerName!;
             _playerNameLoaded = true;
         }
+        return dto.HasGraphics;
     }
 
     public static void Save(string? path = null)
@@ -202,7 +248,10 @@ public static class GameSettings
             GuiScaleIndex = GuiScaleIndex,
             MaxFpsIndex = MaxFpsIndex,
             Shadows = Shadows,
+            GraphicsPreset = ShownPreset?.ToString() ?? CustomPreset,
             FancyLeaves = FancyLeaves,
+            Godrays = Godrays,
+            ContactAo = ContactAo,
             LeafSway = LeafSway,
             SunSize = SunSize,
             SunGlow = SunGlow,
@@ -237,6 +286,9 @@ public static class GameSettings
         }
     }
 
+    // What the file holds for a Custom selector (any name that is not a preset reads back as Custom)
+    private const string CustomPreset = "Custom";
+
     // Nullable so a settings file written before a field existed keeps that field's default
     // instead of clobbering it with 0/false (a missing SfxVolume must not mean "muted").
     private sealed class SettingsDto
@@ -246,7 +298,10 @@ public static class GameSettings
         public int? GuiScaleIndex { get; set; }
         public int? MaxFpsIndex { get; set; }
         public bool? Shadows { get; set; }
+        public string? GraphicsPreset { get; set; }
         public bool? FancyLeaves { get; set; }
+        public bool? Godrays { get; set; }
+        public bool? ContactAo { get; set; }
         public float? LeafSway { get; set; }
         public float? SunSize { get; set; }
         public float? SunGlow { get; set; }
@@ -269,5 +324,13 @@ public static class GameSettings
         public int? HostPort { get; set; }
         public bool? HostUpnp { get; set; }
         public string? PlayerName { get; set; }
+
+        // Whether any graphics option was in the file: every settings file written since the options
+        // existed holds them all, so one is enough
+        internal bool HasGraphics =>
+            Shadows != null || FancyLeaves != null || Godrays != null || ContactAo != null || LeafSway != null
+            || SunSize != null || SunGlow != null || Bloom != null || CloudOpacity != null || WaterReflections != null
+            || ReflectionIndex != null || WaterWaves != null || WaterRefraction != null || WaterCaustics != null
+            || WaterSunShafts != null;
     }
 }

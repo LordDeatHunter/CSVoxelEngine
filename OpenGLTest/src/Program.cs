@@ -10,6 +10,7 @@ using VoxelEngine.Platform;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering;
 using VoxelEngine.Saves;
+using VoxelEngine.Settings;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
@@ -90,6 +91,9 @@ public static class Program
     // same time of day however long the menu was open.
     private static double timeOffset;
 
+    // Whether the settings file held the graphics options; a first start without them takes the recommended preset
+    private static bool graphicsSaved;
+
     /// <summary>The live world, null on the menu and while connecting. Read live by the
     /// components; only the client session sets it (it builds and drops the client world).</summary>
     internal static World? ActiveWorld
@@ -112,7 +116,7 @@ public static class Program
         GCSettings.LatencyMode = GCLatencyMode.SustainedLowLatency;
 
         GameSettings.ResetToDefaults();
-        GameSettings.Load();
+        graphicsSaved = GameSettings.Load();
         GameSettings.EnsurePlayerName();
         chatView.LocalName = GameSettings.PlayerName;
         windowManager = new WindowManager();
@@ -133,6 +137,7 @@ public static class Program
 
         inputManager = new InputManager(windowManager.Window);
         renderManager = new RenderManager(windowManager.Window);
+        RecommendedGraphics.Startup(renderManager.Hardware, graphicsSaved);
         sfx = new SfxManager();
         worldStore = new WorldStore(WorldStore.DefaultRoot);
         serverStore = new ServerStore(ServerStore.DefaultPath);
