@@ -374,17 +374,13 @@ internal sealed class MobPasses : IDisposable
     // One mob's per-draw look: its hit flash, its status tint and a champion's aura
     private void SetMobLook(Mob mob)
     {
-        _owner.WorldShader.SetUniform(_owner.LocHitFlash, mob.HitFlash);
-        _owner.WorldShader.SetUniform(_owner.LocStatusTint, StatusTintOf(mob));
-        _owner.WorldShader.SetUniform(_owner.LocChampionAura, ChampionAuraOf(mob));
+        _owner.SetDrawLook(mob.HitFlash, StatusTintOf(mob), ChampionAuraOf(mob));
     }
 
     // Puts the per-mob look back, so it does not tint whatever draws next
     private void ClearMobLook()
     {
-        _owner.WorldShader.SetUniform(_owner.LocHitFlash, 0f);
-        _owner.WorldShader.SetUniform(_owner.LocStatusTint, Vector4.Zero);
-        _owner.WorldShader.SetUniform(_owner.LocChampionAura, Vector4.Zero);
+        _owner.SetDrawLook(0f, Vector4.Zero, Vector4.Zero);
     }
 
     // The uStatusTint value of one mob: its first tinted active effect's linear color at the
