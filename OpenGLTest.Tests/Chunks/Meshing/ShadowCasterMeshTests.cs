@@ -14,7 +14,8 @@ namespace VoxelEngine.Tests.Chunks.Meshing;
 /// The depth-only shadow caster range (<see cref="ShadowCasterMesh"/>) must change nothing but the
 /// shadow pass's vertex count: the camera range draws exactly the plain build's quads, and the caster
 /// range covers exactly the surface the camera range does as the depth-only shadow program sees it
-/// (positions, and the UV, slice and sway of any quad whose alpha test or wind can matter).
+/// (the area of every solid rectangle, and the positions, UV, slice and sway of any quad whose alpha test or wind
+/// can matter).
 /// </summary>
 [Collection("Leaf style")]
 public sealed class ShadowCasterMeshTests
@@ -91,18 +92,33 @@ public sealed class ShadowCasterMeshTests
     {
         var (manager, center) = Soup(seed);
         var mesh = center.GenerateMeshData(manager, greedy: true, shadowCasters: true)!;
-        Assert.True(mesh.CasterIndexCount > 0, "the soup's solid faces built no caster quads");
+        Assert.True(mesh.CasterIndexCount > 0, "the soup built no caster quads");
 
-        var (cameraSolid, cameraOther) = Coverage(Quads(mesh, 0, VisibleEnd(mesh)));
-        var (shadowSolid, shadowOther) = Coverage(Quads(mesh, mesh.CasterIndexStart, mesh.Indices.Count));
+        var (cameraSolid, cameraOther) = Classify(Quads(mesh, 0, VisibleEnd(mesh)));
+        var (shadowSolid, shadowOther) = Classify(Quads(mesh, mesh.CasterIndexStart, mesh.Indices.Count));
 
-        Assert.Equal(cameraSolid.OrderBy(c => c), shadowSolid.OrderBy(c => c));
-        // A non-solid quad lying wholly on solid cell faces (a grass side's cutout overlay) writes no new depth
-        cameraOther.RemoveWhere(q => q.Cells != null && q.Cells.All(cameraSolid.Contains));
-        shadowOther.RemoveWhere(q => q.Cells != null && q.Cells.All(cameraSolid.Contains));
-        Assert.Equal(cameraOther.Select(q => q.Key).OrderBy(k => k, StringComparer.Ordinal),
-            shadowOther.Select(q => q.Key).OrderBy(k => k, StringComparer.Ordinal));
-        // ...and the shadow pass draws less: the solid faces merge across textures and the twins draw once
+        // Per plane, the solid rectangles of both ranges cut on every edge any rectangle in that plane has: the two
+        // ranges must cover the same pieces
+        var planes = cameraSolid.Concat(shadowSolid).Concat(cameraOther.Concat(shadowOther).Where(o => o.Rect != null)
+                .Select(o => o.Rect!.Value))
+            .GroupBy(r => (r.Axis, r.Plane)).ToDictionary(g => g.Key, g => g.ToList());
+        foreach (var (plane, rects) in planes)
+        {
+            var aCuts = rects.SelectMany(r => new[] { r.A0, r.A1 }).Distinct().Order().ToArray();
+            var bCuts = rects.SelectMany(r => new[] { r.B0, r.B1 }).Distinct().Order().ToArray();
+            var camera = Pieces(cameraSolid.Where(r => (r.Axis, r.Plane) == plane), aCuts, bCuts);
+            var shadow = Pieces(shadowSolid.Where(r => (r.Axis, r.Plane) == plane), aCuts, bCuts);
+            Assert.True(camera.SetEquals(shadow), $"plane {plane}: the ranges cover different solid areas");
+
+            // A non-solid quad lying wholly on solid area (a grass side's cutout overlay) writes no new depth
+            cameraOther.RemoveWhere(o => o.Rect is { } r && (r.Axis, r.Plane) == plane
+                && Pieces([r], aCuts, bCuts).IsSubsetOf(camera));
+            shadowOther.RemoveWhere(o => o.Rect is { } r && (r.Axis, r.Plane) == plane
+                && Pieces([r], aCuts, bCuts).IsSubsetOf(camera));
+        }
+        Assert.Equal(cameraOther.Select(o => o.Key).Order(StringComparer.Ordinal),
+            shadowOther.Select(o => o.Key).Order(StringComparer.Ordinal));
+        // ...and the shadow pass draws less: solid faces and boxes merge across textures and the twins draw once
         Assert.True(mesh.Indices.Count - mesh.CasterIndexStart < VisibleEnd(mesh));
     }
 
@@ -122,57 +138,62 @@ public sealed class ShadowCasterMeshTests
         Assert.True(cameraTops > shadowTops);
     }
 
-    // Splits quads into the unit cell faces of solid axis-aligned quads (fully opaque slice, no sway: their alpha
-    // test always passes, so only their position matters) and the rest, keyed by what the shadow program reads,
-    // with the winding left out (the depth pass draws both). A rest quad on whole cell faces keeps its cells.
-    private static (HashSet<(int, float, int, int)> Solid, HashSet<(string Key, (int, float, int, int)[]? Cells)> Other)
-        Coverage(IEnumerable<Vertex[]> quads)
+    // An axis-aligned rectangle in plane `Plane` across axis `Axis`, spanning [A0, A1] x [B0, B1] on the two others
+    private readonly record struct Rect(int Axis, float Plane, float A0, float A1, float B0, float B1);
+
+    // Splits quads into solid axis-aligned rectangles (fully opaque slice, no sway: their alpha test always passes,
+    // so only their area matters) and the rest, keyed by what the shadow program reads with the winding left out (the
+    // depth pass draws both); a rest quad that is an axis-aligned rectangle keeps it
+    private static (List<Rect> Solid, HashSet<(string Key, Rect? Rect)> Other) Classify(IEnumerable<Vertex[]> quads)
     {
-        var solid = new HashSet<(int, float, int, int)>();
-        var other = new HashSet<(string, (int, float, int, int)[]?)>(new KeyOnly());
+        var solid = new List<Rect>();
+        var other = new HashSet<(string, Rect?)>(new KeyOnly());
         foreach (var quad in quads)
         {
-            var cells = CellFaces(quad);
-            var opaque = TextureAtlas.TileOpaque[quad[0].Layer] && !quad.Any(v => v.IsSwaying);
-            if (cells != null && opaque)
+            var rect = RectOf(quad);
+            if (rect != null && TextureAtlas.TileOpaque[quad[0].Layer] && !quad.Any(v => v.IsSwaying))
             {
-                solid.UnionWith(cells);
+                solid.Add(rect.Value);
                 continue;
             }
             var key = string.Join(";", quad
                 .Select(v => $"{v.Position}{v.Uv}{v.Layer}{v.IsSwaying}{(v.IsSwaying ? v.PackedColor >> 24 : 0)}")
                 .OrderBy(s => s, StringComparer.Ordinal));
-            other.Add((key, cells));
+            other.Add((key, rect));
         }
         return (solid, other);
     }
 
-    // The unit cell faces (axis, plane, a, b) an axis-aligned quad with whole-cell corners covers, or null
-    private static (int, float, int, int)[]? CellFaces(Vertex[] quad)
+    // The rectangle whose four corners a quad is, or null
+    private static Rect? RectOf(Vertex[] quad)
     {
         var min = quad.Aggregate(new Vector3(float.MaxValue), (m, v) => Vector3.Min(m, v.Position));
         var max = quad.Aggregate(new Vector3(float.MinValue), (m, v) => Vector3.Max(m, v.Position));
         var size = max - min;
         var axis = size.X == 0 ? 0 : size.Y == 0 ? 1 : size.Z == 0 ? 2 : -1;
-        if (axis < 0 || quad.Any(v => Axis(v.Position, axis) != Axis(min, axis))) return null;
-        int a0 = (axis + 1) % 3, b0 = (axis + 2) % 3;
-        float aMin = Axis(min, a0), aMax = Axis(max, a0), bMin = Axis(min, b0), bMax = Axis(max, b0);
-        if (aMin != MathF.Floor(aMin) || aMax != MathF.Floor(aMax) || bMin != MathF.Floor(bMin) || bMax != MathF.Floor(bMax))
-            return null;
-        var cells = new List<(int, float, int, int)>();
-        for (var a = (int)aMin; a < (int)aMax; a++)
-        for (var b = (int)bMin; b < (int)bMax; b++)
-            cells.Add((axis, Axis(min, axis), a, b));
-        return cells.ToArray();
+        if (axis < 0) return null;
+        int a = (axis + 1) % 3, b = (axis + 2) % 3;
+        if (quad.Select(v => (Axis(v.Position, a), Axis(v.Position, b))).Distinct().Count() != 4) return null;
+        return new Rect(axis, Axis(min, axis), Axis(min, a), Axis(max, a), Axis(min, b), Axis(max, b));
+    }
+
+    // The grid pieces (between consecutive cuts) the rectangles cover
+    private static HashSet<(int, int)> Pieces(IEnumerable<Rect> rects, float[] aCuts, float[] bCuts)
+    {
+        var pieces = new HashSet<(int, int)>();
+        foreach (var r in rects)
+            for (var i = Array.IndexOf(aCuts, r.A0); i < Array.IndexOf(aCuts, r.A1); i++)
+            for (var j = Array.IndexOf(bCuts, r.B0); j < Array.IndexOf(bCuts, r.B1); j++)
+                pieces.Add((i, j));
+        return pieces;
     }
 
     private static float Axis(Vector3 v, int axis) => axis switch { 0 => v.X, 1 => v.Y, _ => v.Z };
 
-    private sealed class KeyOnly : IEqualityComparer<(string Key, (int, float, int, int)[]? Cells)>
+    private sealed class KeyOnly : IEqualityComparer<(string Key, Rect? Rect)>
     {
-        public bool Equals((string Key, (int, float, int, int)[]? Cells) x, (string Key, (int, float, int, int)[]? Cells) y) =>
-            x.Key == y.Key;
+        public bool Equals((string Key, Rect? Rect) x, (string Key, Rect? Rect) y) => x.Key == y.Key;
 
-        public int GetHashCode((string Key, (int, float, int, int)[]? Cells) obj) => obj.Key.GetHashCode();
+        public int GetHashCode((string Key, Rect? Rect) obj) => obj.Key.GetHashCode();
     }
 }

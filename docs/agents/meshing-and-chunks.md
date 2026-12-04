@@ -366,19 +366,24 @@ flips the winding) and the translucent pass (a water surface seen from below) ke
 **Shadow caster range.** The shadow cascades draw a depth-only range of each chunk's opaque slice, not its camera
 mesh (`ShadowCasterMesh`, built off the main thread by the mesh scheduler's builds, `GenerateMeshData(..., shadowCasters:
 true)`; the tests and the felled-tree cell batches keep the plain build). The opaque list is laid out
-`[solid | twins | rest | casters]`: the camera and the mirror draw `[0, Chunk.OpaqueIndexCount)`, the cascades
+`[solid | moved | rest | casters]`: the camera and the mirror draw `[0, Chunk.OpaqueIndexCount)`, the cascades
 `[Chunk.CasterFirstIndex, end)` (`ChunkMeshData.CasterIndexStart`/`CasterIndexCount`). *Solid* holds the visible greedy
 quads of every solid caster face, `BlockType.SolidCasterFaces` (`ModelBakeSteps.ResolveSolidCasterFaces`: a non-swaying,
 non-translucent greedy cube face whose tile, or a biome-tinted face's base or tinted tile, is fully opaque,
 `TextureAtlas.TileOpaque`), and *casters* the same faces merged again per face slice as one bit plane, ignoring
 everything a depth map cannot see (texture, tint, AO, light), with plain vertices on `BlockType.SolidCasterTile` so the
-alpha test always passes. *Twins* are the first of every two consecutive quads that are the same quad wound the other
-way as the shadow program sees it (a fringe fin's or a cross plant's two sides; same positions, UVs, slice and sway):
-the depth pass culls no faces, so the second writes the same depth, and the first still draws before it in the camera
-order. A chunk whose three parts pass the ushort range drops the merged quads (its shadow range is then the whole mesh).
-`ShadowCasterMeshTests` locks that the camera range is the plain build and the shadow range covers the same surface;
-`MeshBuildCostProbe` prints the range's index share. Measured on the T1000 (PERF.md F34): 6.1 M -> 4.15 M near-cascade
-indices a frame at the perf-lab worldgen pose, and the frame identical in-process with either range.
+alpha test always passes. *Moved* holds the rest's quads the shadow range does without, in build order: the first of
+every two consecutive quads that are the same quad wound the other way as the shadow program sees it (a fringe fin's or
+a cross plant's two sides; same positions, UVs, slice and sway: the depth pass culls no faces, so the second writes the
+same depth, and the first still draws before it in the camera order), and every solid axis-aligned rectangle (fully
+opaque slice, no sway, its four corners a rectangle's: tree wood's node boxes, tubes and rim shells, snow layers) that
+`ShadowCasterMesh.CoalesceRectangles` joins with another sharing a whole edge in the same plane and face (along one axis,
+then the other), each joined group becoming one more caster quad. A chunk whose parts pass the ushort range keeps no
+caster quads and moves nothing (its shadow range is then the whole mesh). `ShadowCasterMeshTests` locks that the camera
+range is the plain build and that the shadow range covers the same solid area per plane and the same other quads;
+`MeshBuildCostProbe` prints the range's index share. Measured on the T1000 (PERF.md F34): near-cascade indices a frame
+at the perf-lab worldgen pose down 47% (3.9 M -> 2.0 M), and the frame identical in-process with either range within
+the re-render noise.
 
 **Cave cull.** Every mesh build also records the chunk's face-to-face visibility set (`ChunkVisibility.Compute`, a
 flood fill over its open, non-occluding cells: bit `a * 6 + b` when one open run touches faces a and b; all-air chunks

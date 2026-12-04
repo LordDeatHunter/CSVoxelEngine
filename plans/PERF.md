@@ -183,10 +183,20 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
     a cell edge, rounded differently by the two triangulations) plus sub-1e-5 depth rounding; the whole frame rendered
     twice in-process with each range is bit-identical at the jungle pose and within the re-render noise floor (a
     re-render of the same range differs as much) at a forest, a spruce taiga and the far-shadow pose at a low sun.
-  - **Left**: (2) tree wood: its node boxes, tubes and stair-stepped rim shells are 15-20% of the surface casters and never
-    merge, though a trunk's shell side is one plane up the trunk; a position-only coalescing of coplanar axis-aligned
-    quads in `ShadowCasterMesh.Compose` would cut them; (3) a lower near-map resolution or radius as a further Shadow
-    Quality step (a visible change, so behind the option). **Verify**: in-process A/B on `shadowNear` GPU and indices per
+  - **Landed 2026-12-05** (idea 2, tree wood): the solid axis-aligned rectangles of the per-voxel emitters (tree wood's
+    node boxes, tubes and rim shells, snow layers) that share a whole edge in one plane coalesce into one caster quad
+    (`ShadowCasterMesh.CoalesceRectangles`). **Deterministic**: the headless breakdown's surface shadow share 68% -> 52%
+    (origin), 65% -> 52%, 67% -> 58% (spruce taiga, where snow layers and leaves stay); log-side indices 153 k -> 10 k
+    at the origin block. In game, same A/B as above (one run; the machine had two other sessions' games and test hosts
+    running, so the ms are contaminated and only the within-run ratio counts): near indices 3.82-3.91 M -> 2.01-2.05 M
+    a frame (-47% against the pre-F34 mesh, against -32% before this step), `shadowNear` GPU median ~7.4 -> ~5.3 ms in
+    that run. The pose's caster set itself moves between runs (the lighting clock is window time plus `VOXEL_TIME`, so
+    a slower startup turns the sun), so compare only within a run. **Pixels**: as above, 12-34 differing near-map
+    texels of ~2.5 M, and every in-process full-vs-caster frame diff within the re-render floor (jungle pose: 369-807
+    px of max 3 against 930 px of max 4 between two renders of the same range).
+  - **Left**: the leaves themselves (fringe fins, now one side, ~45% of the remaining surface casters, and the
+    cutout leaf faces ~25%) cannot merge: they sway per vertex and alpha-test their own texels. (3) a lower near-map
+    resolution or radius as a further Shadow Quality step (a visible change, so behind the option). **Verify**: in-process A/B on `shadowNear` GPU and indices per
     frame, plus `visual-examples/far-shadow.json` for pixels. **Invariant**: identical shadows at High.
 
 - [ ] **`F30` Opaque geometry pool growth hitch on a small GPU** - P1, M. **Measured** (2026-12-04, Quadro T1000 Max-Q
