@@ -336,7 +336,7 @@ internal static class LodVoxelMesher
             var shade = ChunkFaceTables.ShadeLut[(face << 2) | 3];
             Span<byte> shades = [shade, shade, shade, shade];
             var sun = (key >> 24 & 1) != 0 ? 1f : LodConfig.CoveredSkyExposure;
-            var alpha = (byte)(block.Cutout ? 253 : 255);
+            var alpha = block.Cutout ? Vertex.OpaqueFoliageAlpha : (byte)255;
 
             if (block.BiomeTint is { } tint)
             {

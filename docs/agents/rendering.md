@@ -380,7 +380,7 @@ common period (`UnderwaterWobble.WrapTime`), so it never jumps. `UnderwaterWobbl
 
 **Godrays.** Light shafts through trees, clouds and gaps in dry air when the sun is in view:
 `ScreenPasses.RenderGodrays` (`GodraysRenderer`), its own `godPass` profiler row right after
-`raysPass`, switched off by `GodraysEnabled`. Two draws. The march (`godrays-fragment.glsl`) is the
+`raysPass`, switched off by the Godrays setting (`GameSettings.Godrays`, factory default `PostProcessConfig.GodraysEnabled`). Two draws. The march (`godrays-fragment.glsl`) is the
 underwater shafts' march run over air into their half-resolution target (borrowed: the two never
 need it at once): each pixel's ray up to `GodraysMaxDistance` (inside the near cascade) in
 `GodraysSteps` jittered samples, summing the sunlit blocks that pass the near shadow map and the
@@ -533,7 +533,8 @@ within `ContactAoReachNear..ReachFar` tap radii of the center point (`ContactAo.
 pebble beside the point is that close, the upper part of a post is not; with every occluder in reach
 the crease is exactly the plain midpoint crease. The cost is that a corner seen at a grazing angle
 keeps a band about that reach wide in the world rather than a tap radius wide on screen.
-`ContactAoEnabled = false` skips the pass entirely.
+The Screen-Space AO setting off (`GameSettings.ContactAo`, factory default `PostProcessConfig.ContactAoEnabled`)
+skips the pass entirely.
 
 **Baked vertex AO floor.** The mesher's per-corner AO level (`ChunkFaceTables.VertexAO`, 0..3) becomes the
 vertex shade through `ChunkFaceTables.AoBrightness`, a linear ramp from `LightingConfig.VertexAoFloor` to 1.

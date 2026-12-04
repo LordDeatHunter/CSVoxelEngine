@@ -46,6 +46,15 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       WorldBackdrop.cs         # a world's backdrop.png (its last view, the main menu's backdrop) and which world's the menu shows
       WorldStore.cs            # the saves root: list (most recent first), create, rename, delete, touch (TryTouchLastPlayed only warns);
                                #   writes `source` back only when set, so an unset one never appears
+    Settings/                  # GL-free graphics presets and the hardware's recommended one (see "Graphics presets")
+      GraphicsOptions.cs       # every option a preset sets, as one comparable record
+      GraphicsPreset.cs        # Low, Medium, High, Ultra
+      GraphicsPresets.cs       # the preset table as data; Shown (the selector's preset or Custom), Matching
+      HardwareInfo.cs          # the detected machine: GL renderer and vendor, VRAM, cores, RAM (Unknown; ToString logs it)
+      GpuKind.cs               # software, integrated, dedicated or unknown GPU
+      PresetRecommender.cs     # the pure classification: KindOf (renderer and vendor patterns), Recommend (GPU tier, core
+                               #   and RAM caps)
+      RecommendedGraphics.cs   # the startup hardware and its preset: Startup (log; first start applies and saves), Apply
     Simulation/                # the main-thread simulations World owns: gravity, TNT, tree growth,
                                #   saplings, the stations (campfire, quern, kiln, casting), drops, the mob managers
                                #   and spawner; the fluids are in Fluids/ and leaf decay in LeafDecay/ below
@@ -311,7 +320,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       TextBlock.cs             # GL-free overflow rule for a box of text: wrap, shrink to a floor, cut the last line only then (FittedBlock)
       TextAlign.cs             # left, center or right lines in a text block
       HeaderIcons.cs           # the item or block beside each page title and settings section header, by content name
-      GameSettings.cs          # player settings with JSON persistence (settings.json), plus the HOST page's last port and
+      GameSettings.cs          # player settings with JSON persistence (settings.json; Load reports whether graphics were
+                               #   saved), the Graphics options as one record, the picked preset, plus the HOST page's last port and
                                #   UPnP choice (HostPort, HostUpnp; not reset with the settings)
       Primitives.cs            # Vertex-layout mesh factories for simple shapes
       ScrollList.cs            # scrolled equal-height row math: clamp, visible range, row at a point
@@ -428,10 +438,11 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         PauseMenu.cs           # pause menu pages, hit kinds, view (HostLines while hosting) and PauseMenuLayout
                                #   (RESUME/SETTINGS/SAVE & QUIT, CLOSE SERVER while hosting; StatusTop; the card around them)
         RespawnPrompt.cs       # GL-free death screen rule (shows after the death plays, one respawn request per death) + DeathScreenLayout
-        SettingsMenu.cs        # settings rows (toggle, slider, options), their sections and the two columns they sit in
+        SettingsMenu.cs        # settings rows (toggle, slider, options, button), their sections, the General and Graphics
+                               #   tabs and the two columns each tab's sections sit in; the preset row and Reset to Recommended
         SettingsLayout.cs      # the settings page's geometry + HitAt (shared by both menus): section cards, rows, switch,
-                               #   slider track, option arrows (OptionStep: back on the left arrow), BACK
-        SettingsMenuView.cs    # the settings page's open state: the slider being dragged
+                               #   slider track, option arrows (OptionStep: back on the left arrow), tab chips, row buttons, BACK
+        SettingsMenuView.cs    # the settings page's open state: the open tab, the slider being dragged
         TextFieldState.cs      # one single-line text field: printable-ASCII (or digits-only) typing rules, length cap, caret
                                #   and selection
         TextFieldEditing.cs    # the editing keys every field shares (arrows, Home/End, Ctrl words, Shift select, Delete, Ctrl+A/C/X/V; Up/Down jump only where the owner asks), over an IClipboard

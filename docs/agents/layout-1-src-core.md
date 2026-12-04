@@ -160,6 +160,7 @@ OpenGLTest/
       ChunkMesher.cs         # the binary greedy pass, the biome-tinted cube face and model-tint helpers, and the box-face/quad primitives the emitters share
         FaceLight.cs           # a cell face's four smooth corner-light codes, bilinearly sampled by the procedural emitters
         FluidEmitter.cs        # a fluid cell's surface and side quads: order-independent corner heights, corner light, per-corner flow codes
+        LeafStyle.cs           # the Fancy Leaves setting as the mesher reads it: fast leaves cull leaf-vs-leaf, grow no fringe, fill holes
         LeafFringe.cs          # the bushy canopy outline: the sparse quad in front of a fringe leaf block's outward faces, shared by both mesh paths
         GreedyKey.cs           # the greedy pass's packed face key (id 0-15, AO 16-23, submerged 24, water surface 25-31): Pack, WithSurface and the decoders
         MeshScratch.cs         # per-thread scratch buffers of a mesh build: the greedy pass, the neighborhood, the columns, the face corners
@@ -235,6 +236,8 @@ OpenGLTest/
       AudioConfig.cs           # ambience clip folders, volume, gaps and outdoor gate; the rain loop's fades and muffle; the sfx volume
       BloomeryConfig.cs        # iron smelting: the bloomery's heat band, cold reverse rate, bellows landing heat, smelt time, the anvil's slack
       HudConfig.cs             # selection outline and pulse, hotbar name fade, pop and flash, the loading screen
+      GraphicsConfig.cs        # the recommended-preset thresholds: VRAM, core and RAM per tier, the integrated GPU's cap
+                               #   and the machine it needs, the tier for an unknown GPU
       UiConfig.cs              # the menus' and panels' feel: hover ease, press depth, drop shadow, scroll fades and scrollbar,
                                #   wrapped text's line spacing and shrink floor
       LiquidBarConfig.cs       # the HUD liquid bars (mana, stamina): art pixel, flow speeds, edge glow, motes, drain ghost

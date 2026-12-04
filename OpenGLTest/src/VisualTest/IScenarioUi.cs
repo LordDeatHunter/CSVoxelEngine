@@ -116,7 +116,8 @@ public interface IScenarioUi
     /// the world back. With <paramref name="sample"/> the menu's lists, fields and notice are filled with long
     /// made-up entries first (in memory only), so a shot shows how the page copes with long text. A
     /// <paramref name="backdrop"/> of <c>snapshot</c> puts the snapshot the run's pause menu took behind the menu, <c>none</c>
-    /// none (black); null leaves it as it was.
+    /// none (black); null leaves it as it was. A <paramref name="tab"/> (<c>general</c> or <c>graphics</c>) picks the
+    /// settings page's tab; null leaves it as it was.
     /// </summary>
-    void Menu(string page, bool sample, string? backdrop);
+    void Menu(string page, bool sample, string? backdrop, string? tab);
 }

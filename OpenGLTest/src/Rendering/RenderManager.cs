@@ -18,6 +18,7 @@ using VoxelEngine.Rendering.Atmosphere;
 using VoxelEngine.Rendering.Geometry;
 using VoxelEngine.Rendering.Overlays;
 using VoxelEngine.Rendering.ScreenSpace;
+using VoxelEngine.Settings;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.UI;
 
@@ -445,6 +446,9 @@ public class RenderManager : IDisposable
     internal float ClipY { get => _clipY; set => _clipY = value; }
     internal DamageVignetteRenderer? Vignette => _vignette;
 
+    /// <summary>The machine this context runs on (<see cref="HardwareProbe"/>), read once at construction.</summary>
+    internal HardwareInfo Hardware { get; }
+
     public RenderManager(IWindow window)
     {
         gl = window.CreateOpenGL();
@@ -463,8 +467,8 @@ public class RenderManager : IDisposable
 
         // Which GPU actually ran matters for every timing: a hybrid laptop happily renders
         // this on the iGPU unless told otherwise, and the numbers then mean nothing.
-        var vramMb = GpuMemory.TotalMb(gl);
-        Log.WriteLine($"GPU: {gl.GetStringS(StringName.Renderer)} | {gl.GetStringS(StringName.Vendor)} | GL {gl.GetStringS(StringName.Version)} | {(vramMb is { } mb ? $"{mb} MB" : "memory unknown")}");
+        Hardware = HardwareProbe.Read(gl);
+        Log.WriteLine($"GPU: {Hardware.Renderer} | {Hardware.Vendor} | GL {gl.GetStringS(StringName.Version)} | {(Hardware.VramMb is { } mb ? $"{mb} MB" : "memory unknown")}");
 
         GpuTimer = new GpuPassTimer(gl);
 
@@ -580,7 +584,7 @@ public class RenderManager : IDisposable
         // commands in. All four issue GL calls, so they belong here on the render thread; World
         // (and through it ChunkManager and Chunk.UpdateMesh, and LodManager) is handed the three
         // pools by Program.
-        var (opaqueUnits, translucentUnits) = ChunkGeometryPool.InitialUnitsFor(GpuMemory.TotalMb(gl));
+        var (opaqueUnits, translucentUnits) = ChunkGeometryPool.InitialUnitsFor(Hardware.VramMb);
         OpaqueChunkGeometry = new ChunkGeometryPool(gl, opaqueUnits, "opaque");
         TranslucentChunkGeometry = new ChunkGeometryPool(gl, translucentUnits, "translucent");
         LodGeometry = new ChunkGeometryPool(gl, ChunkGeometryPool.LodInitialUnits, "lod");

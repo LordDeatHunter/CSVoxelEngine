@@ -9,10 +9,10 @@ using static VoxelEngine.UI.UiTheme;
 namespace VoxelEngine.Rendering.Overlays.Menus;
 
 /// <summary>
-/// The settings page the main menu and the pause menu share: a framed panel with every setting at once, two columns
-/// of section cards (<see cref="SettingsLayout"/>), each row its label in the body font, its control (a sliding
-/// switch, a slider track with a amber fill and a knob, or the option arrows either side of the value) and its value,
-/// then BACK. Built by <see cref="MenuRenderer"/>; render thread only.
+/// The settings page the main menu and the pause menu share: a framed panel with the tab strip under the title and
+/// the shown tab's two columns of section cards (<see cref="SettingsLayout"/>), each row its label in the body font,
+/// its control (a sliding switch, a slider track with an amber fill and a knob, the option arrows either side of the
+/// value, or a button) and its value, then BACK. Built by <see cref="MenuRenderer"/>; render thread only.
 /// </summary>
 internal sealed class SettingsPageRenderer(UIRenderer ui)
 {
@@ -24,7 +24,10 @@ internal sealed class SettingsPageRenderer(UIRenderer ui)
         ui.Bevel.Panel(SettingsLayout.Panel(screen));
         ui.Bevel.Heading("SETTINGS", screen.X * 0.5f, SettingsLayout.TitleTop(screen), HeaderIcons.Settings);
 
-        foreach (var column in SettingsRows.Columns)
+        for (var tab = 0; tab < SettingsRows.Tabs.Length; tab++)
+            ui.Bevel.Chip(SettingsLayout.TabRect(tab, screen), SettingsRows.Tabs[tab].Name.ToUpperInvariant(), tab == view.Tab);
+
+        foreach (var column in SettingsRows.Tabs[view.Tab].Columns)
         foreach (var section in column)
             DrawSection(section, view, screen);
 
@@ -62,6 +65,10 @@ internal sealed class SettingsPageRenderer(UIRenderer ui)
                 break;
             case SliderRow slider:
                 DrawSlider(row, screen, slider, view.DragRow == row);
+                DrawValue(row, screen, SettingsRows.FormatValue(def));
+                break;
+            case ButtonRow button:
+                ui.Bevel.Button(SettingsLayout.ButtonRect(row, screen), button.Text, true, SlotBorderColor);
                 DrawValue(row, screen, SettingsRows.FormatValue(def));
                 break;
             case OptionsRow:

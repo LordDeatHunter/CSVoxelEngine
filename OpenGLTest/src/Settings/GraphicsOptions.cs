@@ -1,0 +1,38 @@
+namespace VoxelEngine.Settings;
+
+/// <summary>
+/// Every graphics option at once: the values a <see cref="GraphicsPreset"/> fixes and the Graphics tab of the
+/// settings page edits (<c>GameSettings.Graphics</c> reads and writes them as one). All of it is client-side
+/// rendering: nothing here changes what the server simulates or what goes on the wire.
+/// </summary>
+/// <param name="Shadows">The shadow map pass.</param>
+/// <param name="FancyLeaves">The bushy leaf look (<see cref="VoxelEngine.Chunks.Meshing.LeafStyle"/>).</param>
+/// <param name="Godrays">The light shafts through the canopy and clouds.</param>
+/// <param name="ContactAo">The screen-space contact AO pass.</param>
+/// <param name="LeafSway">The canopy wind's strength, 0 still.</param>
+/// <param name="SunSize">The sun disc's angular radius, in degrees.</param>
+/// <param name="SunGlow">The glow around the sun disc.</param>
+/// <param name="Bloom">The bloom's strength, 0 skips the pass.</param>
+/// <param name="CloudOpacity">The cloud layer's opacity, 0 skips the pass.</param>
+/// <param name="WaterReflections">The planar water mirror.</param>
+/// <param name="ReflectionIndex">The mirror's resolution, an index into <c>GameSettings.ReflectionScales</c>.</param>
+/// <param name="WaterWaves">The water's wave normal strength.</param>
+/// <param name="WaterRefraction">How far the water bends what is under it.</param>
+/// <param name="WaterCaustics">The caustic net on submerged faces.</param>
+/// <param name="WaterSunShafts">The underwater sun shafts, 0 skips the pass.</param>
+public readonly record struct GraphicsOptions(
+    bool Shadows,
+    bool FancyLeaves,
+    bool Godrays,
+    bool ContactAo,
+    float LeafSway,
+    float SunSize,
+    float SunGlow,
+    float Bloom,
+    float CloudOpacity,
+    bool WaterReflections,
+    int ReflectionIndex,
+    float WaterWaves,
+    float WaterRefraction,
+    float WaterCaustics,
+    float WaterSunShafts);

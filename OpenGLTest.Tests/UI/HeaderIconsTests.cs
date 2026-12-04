@@ -25,7 +25,7 @@ public sealed class HeaderIconsTests
     [Fact]
     public void EverySettingsSectionHasAnIcon()
     {
-        foreach (var section in SettingsRows.Columns.SelectMany(c => c))
+        foreach (var section in SettingsRows.Sections)
             Assert.True(HeaderIcons.Sections.ContainsKey(section), section);
     }
 }

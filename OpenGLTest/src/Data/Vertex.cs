@@ -197,16 +197,26 @@ public struct Vertex
     /// How far the wind moves this vertex, 0..1: on a swaying vertex (<see cref="IsSwaying"/>) the
     /// alpha byte is its sway weight (<see cref="EncodeSwayWeight"/>), 0 everywhere else. Canopy
     /// leaves carry 255 and sway uniformly; a rooted plant's vertices ease from 0 at the root to
-    /// 1 at the tip. The world and shadow vertex shaders read it the same way and then hand the
-    /// fragment stage an alpha of 1, so the weight never meets the water/LOD-foliage flags there.
+    /// 1 at the tip. The one exception is <see cref="OpaqueFoliageAlpha"/>, which no weight encodes
+    /// to: a fast-leaves canopy vertex keeps that flag and sways at full weight. The world and shadow
+    /// vertex shaders read it the same way and then hand the fragment stage an alpha of 1 (the
+    /// opaque-foliage flag itself on such a vertex), so the weight never meets the water/foliage
+    /// flags there.
     /// </summary>
-    public readonly float SwayWeight => IsSwaying ? (PackedColor >> 24) / 255f : 0f;
+    public readonly float SwayWeight => !IsSwaying ? 0f
+        : PackedColor >> 24 == OpaqueFoliageAlpha ? 1f : (PackedColor >> 24) / 255f;
+
+    /// <summary>The alpha byte that flags opaque foliage: a cutout leaf face whose texture holes the
+    /// world fragment fills with the leaf color instead of discarding them (<c>lodLeaves</c> in
+    /// test-fragment.glsl). Far LOD crowns carry it, and so do chunk leaves while the Fancy Leaves
+    /// setting is off (<see cref="VoxelEngine.Chunks.Meshing.LeafStyle"/>).</summary>
+    public const byte OpaqueFoliageAlpha = 253;
 
     /// <summary>
     /// The alpha byte that carries a sway weight of <paramref name="weight"/> (clamped to 0..1).
     /// A weight that would round to 253 or 254 snaps to a full 255 (a hair at the very tip), so a
-    /// swaying vertex never carries the fluid (254) or far-LOD foliage (253) alpha that CPU-side
-    /// readers check without looking at the sway bit.
+    /// swaying vertex never carries the fluid (254) or opaque-foliage (<see cref="OpaqueFoliageAlpha"/>)
+    /// alpha that CPU-side readers check without looking at the sway bit.
     /// </summary>
     public static byte EncodeSwayWeight(float weight)
     {

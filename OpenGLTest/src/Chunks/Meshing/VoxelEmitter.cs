@@ -334,6 +334,8 @@ internal ref struct VoxelEmitter
                 // so no coplanar double quad z-fights). CullSelf additionally hides a
                 // face against the same block, the way glass panes fuse.
                 if (BlockType.Occludes(neighbor) || (type.CullSelf && neighbor == blockId)) continue;
+                // The fast leaf style closes the crown (LeafStyle), exactly as the greedy pass does
+                if (LeafStyle.Hides(type, neighbor)) continue;
                 // Stacked full-thickness tree wood hides its shared faces itself - unless the
                 // neighbor is a beveled pixel-rim shell whose face toward this cell is
                 // carved, which would open a hole (a core, a detached log or a mask-0 shell
@@ -424,7 +426,8 @@ internal ref struct VoxelEmitter
                         tTint[j] = (ushort)(code >> 12);
                     }
                     ChunkMesher.EmitTintedCubeFace(dstVertices, dstIndices, ref dstOffset, face, basePos, Vector3.One,
-                        tShade, tSun, tBlock, tTint, bt, fields.Field(bt.Palette), submerged, waterSurface, sway);
+                        tShade, tSun, tBlock, tTint, bt, fields.Field(bt.Palette), submerged, waterSurface, sway,
+                        LeafStyle.FaceAlpha(type));
                     if (LeafFringe.Grows(type, padded[pIdx + FaceNeighborDelta[face]]))
                         LeafFringe.Emit(dstVertices, dstIndices, ref dstOffset, type, face, x, y, z,
                             tShade, tSun, tBlock, tTint, in fields);

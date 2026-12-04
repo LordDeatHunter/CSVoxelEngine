@@ -70,8 +70,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   RecordingCommandHost and RecordingCommandPlayer (a headless command world),
                                #   RawOreCost (an item's ore chunks and processing steps, walked back through the recipes),
                                #   ChestStates (a chest cell state as generation writes it, tier and seal)
-                               #   and the four [CollectionDefinition]s (ContentRegistrySwapCollection
-                               #   runs the tests that swap the registry)
+                               #   and the six [CollectionDefinition]s (ContentRegistrySwapCollection
+                               #   runs the tests that swap the registry, LeafStyleCollection and
+                               #   GameSettingsCollection the ones that set the leaf style and the settings)
   Audio/                       # the sfx library, the ambience clips and scheduler, and the rain loop
   Commands/                    # the command trees: branch order, rights over a subtree, the answers, every game
                                #   command (CommandDispatcherTests), completion (CommandSuggestionTests) and the
@@ -177,6 +178,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   and server saves, names, seed parsing, world sources; the explored map's save
                                #   (MapSaveTests: round trip, damaged file, cave never saved, a world hands it to the next),
                                #   entity numeric-field admission (EntitySaveNumericAdmissionTests)
+  Settings/                    # the recommended-preset rule (never higher on a weaker machine, the integrated cap,
+                               #   software and unknown hardware, the GPU kind from real strings) and the presets
+                               #   (apply every option, Custom after an edit, first start vs a saved file, Reset)
   Simulation/                  # the main-thread simulations: fluids, falling blocks, leaf decay, tree growth
                                #   and felling, saplings, the stations, drops, the mob managers and spawning; the random
                                #   tick (RandomTickTests: grass spread and die-back, vine growth and its cap, the clock;

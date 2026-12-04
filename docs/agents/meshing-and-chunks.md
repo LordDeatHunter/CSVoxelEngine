@@ -19,7 +19,8 @@ sampler's REPEAT tiles it, so UVs are never atlas-absolute), sun/block bytes at 
 `IsSwaying`; attribute 6 is gone; on a sway vertex the **alpha byte is its sway weight**,
 `Vertex.SwayWeight`/`EncodeSwayWeight`: 255 on canopy leaves, eased from 0 at a rooted plant's base
 to 255 at its tip, never 253/254, and the vertex shader hands the fragment an alpha of 1, so
-the exact-byte water/LOD-foliage flags only ever see non-swaying vertices), the `ushort Layer` at 28 (attribute location 7, an integer attribute) and the `ushort
+the exact-byte water/opaque-foliage flags only ever see non-swaying vertices; the one exception is a fast-style
+canopy leaf, which keeps `Vertex.OpaqueFoliageAlpha` (253), sways at full weight and hands the flag on, see "Leaf fringe"), the `ushort Layer` at 28 (attribute location 7, an integer attribute) and the `ushort
 WaterSurface` at 30 (attribute location 8, also integer): the baked water surface over a
 submerged face in quarter blocks (`Vertex.EncodeWaterSurface`, 0 on every dry face). The mesher
 gets it from `WaterSurfaceCodes.SubmergedSurfaceCode`, which walks the fluid column in the padded snapshot and
@@ -223,6 +224,17 @@ from both sides and wearing a sparse tile of loose clumps, so the crown's outlin
 it from the face's keying step with the face's own decoded corner values, and the per-voxel replay right after the face's
 quad, so both paths agree (`LeafFringeTests`). It sways and takes the leaves' biome tint (sampled at the face's corners)
 and is an alpha-tested tile in `BlockType.CutoutTiles`. A felled crown (`CellBatchMesher`) carries it too.
+
+**Fancy Leaves.** The fringe and the open leaf-vs-leaf faces are the fancy style, the graphics setting
+`GameSettings.FancyLeaves` (default `SurfaceShadingConfig.FancyLeaves`), which `MenuInput.SyncWindowSettings` hands to the
+mesher as `LeafStyle.Fancy` (a volatile static the mesh threads read). Off is the fast style: `LeafFringe.Grows` grows no
+fin, `LeafStyle.Hides` culls a fringe leaf's face against another fringe leaf in both mesh paths (the crown closes like a
+solid block), and `LeafStyle.FaceAlpha` gives every remaining leaf face `Vertex.OpaqueFoliageAlpha`, the far LOD's
+opaque-foliage flag, so `test-fragment.glsl`'s `lodLeaves` path fills the texture holes with the leaf color (gray times
+the biome tint, or `uLodLeafColor` on an untinted species) instead of showing the hollow crown through them. The shadow
+pass still cuts the holes. A change remeshes every loaded chunk whose palette may hold a fringe leaf
+(`ChunkManager.RemeshFoliage`); a build already in flight meshes again. Client-side only: the server meshes nothing.
+`LeafStyleTests`; `visual-examples/fancy-leaves.json` (the `fancyleaves` scenario op) films a forest both ways.
 
 **Biome-tinted grass and leaves.** Grass and every species' leaves (`oak_leaves`, `spruce_leaves`,
 `baobab_leaves`, `stone_pine_leaves`, all on the `foliage` palette) take their color from the

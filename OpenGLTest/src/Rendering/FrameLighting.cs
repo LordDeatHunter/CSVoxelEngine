@@ -506,7 +506,7 @@ internal sealed class FrameLighting
             : SunGlare.Intensity(Vector3.Dot(camera.ViewDirection, _skySunDir), elevation, _glareCloud) * (1f - wet) * open * sunShare;
         // Godrays: strongest facing a low sun, a fraction at noon, dimmed by the cloud over it and
         // gone under water, where the underwater shafts take over (Godrays.Intensity)
-        _godrayStrength = camera == null || !PostProcessConfig.GodraysEnabled
+        _godrayStrength = camera == null || !GameSettings.Godrays
             ? 0f
             : Godrays.Intensity(Vector3.Dot(camera.ViewDirection, _skySunDir), elevation, _glareCloud, wet) * open * sunShare;
         // The dazzle: the blinding bloom of looking straight at the sun, over the whole frame. It

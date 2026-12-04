@@ -5,6 +5,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.UI;
 
+[Collection("Game settings")]
 public sealed class GameSettingsTests
 {
     [Fact]
@@ -116,7 +117,8 @@ public sealed class GameSettingsTests
                     break;
                 case OptionsRow o:
                     Assert.NotEmpty(o.Options);
-                    Assert.InRange(o.Get(), 0, o.Options.Length - 1);
+                    // Only a row with an unmatched label (the preset selector's Custom) may read -1
+                    Assert.InRange(o.Get(), o.Unmatched == null ? 0 : -1, o.Options.Length - 1);
                     break;
             }
             Assert.False(string.IsNullOrWhiteSpace(SettingsRows.FormatValue(row)));

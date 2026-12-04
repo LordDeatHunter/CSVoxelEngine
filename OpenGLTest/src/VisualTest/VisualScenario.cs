@@ -100,7 +100,7 @@ public sealed class VisualStep
     public string[] Parts { get; init; } = [];
 
     /// <summary>The [E] panel tab a <c>tab</c> step opens (<c>blocks</c>, <c>tools</c>, <c>misc</c> or
-    /// <c>crafting</c>).</summary>
+    /// <c>crafting</c>), or the settings tab a <c>menu</c> step shows (<c>general</c> or <c>graphics</c>).</summary>
     public string? Tab { get; init; }
 
     /// <summary>The text a <c>search</c> step types into the [E] panel's search field, or a <c>waystone</c> or
@@ -280,6 +280,10 @@ public sealed class VisualScenario
                 Op = "bloom",
                 Scale = ReadOptionalFloat(element, "strength")
                     ?? throw new InvalidOperationException($"Step {index} (bloom) needs 'strength'."),
+            },
+            "fancyleaves" => new VisualStep
+            {
+                Op = "fancyleaves", On = !element.TryGetProperty("on", out var fancyOn) || fancyOn.GetBoolean(),
             },
             "prime" => new VisualStep { Op = "prime", Pos = ReadPos(element, index, "prime") },
             "fly" => new VisualStep
@@ -462,6 +466,14 @@ public sealed class VisualScenario
                 Mode = element.TryGetProperty("backdrop", out _)
                     ? ReadChoice(element, index, "menu", "backdrop", ["snapshot", "none"])
                     : null,
+                Tab = element.TryGetProperty("tab", out _)
+                    ? ReadChoice(element, index, "menu", "tab", ["general", "graphics"])
+                    : null,
+            },
+            "graphics" => new VisualStep
+            {
+                Op = "graphics",
+                Action = ReadChoice(element, index, "graphics", "preset", ["low", "medium", "high", "ultra", "recommended"]),
             },
             "towerclear" => new VisualStep { Op = "towerclear", Floor = ReadInt(element, "floor") },
             "altar" => new VisualStep { Op = "altar", Pos = ReadPos(element, index, "altar") },

@@ -157,6 +157,8 @@ internal static class ChunkMesher
                     // mask already handled opaque neighbors)
                     var faceType = BlockType.ById[id]!;
                     if (neighbor == id && faceType.CullSelf) continue;
+                    // The fast leaf style closes the crown: a leaf face against another leaf is inside it
+                    if (LeafStyle.Hides(faceType, neighbor)) continue;
 
                     var lightBase = LightIdx(x, y, z);
                     var ao = 0;
@@ -286,6 +288,7 @@ internal static class ChunkMesher
             : (ushort)0;
         var layer = type.FaceTiles[f];
         var sway = type.Sway ? 1f : 0f;
+        var alpha = LeafStyle.FaceAlpha(type);
         var normal = CubeFaces[f].normal;
         var corners = CubeFaces[f].face;
 
@@ -355,7 +358,7 @@ internal static class ChunkMesher
                 if (biomeTint is { } bt)
                 {
                     EmitTintedCubeFace(vertices, indices, ref indexOffset, f, origin, extent,
-                        tShade, tSun, tBlock, tTint, bt, fields.Field(bt.Palette), submerged, waterSurface, sway);
+                        tShade, tSun, tBlock, tTint, bt, fields.Field(bt.Palette), submerged, waterSurface, sway, alpha);
                     continue;
                 }
 
@@ -367,7 +370,7 @@ internal static class ChunkMesher
                     var shade = ChunkFaceTables.ShadeLut[(f << 2) | ((ao >> (2 * j)) & 3)];
                     var sun = (int)((light >> (12 * j)) & 63) / ChunkFaceTables.SmoothLightDivisor;
                     var block = (int)((light >> (12 * j + 6)) & 63) / ChunkFaceTables.SmoothLightDivisor;
-                    vertices.Add(new Vertex(origin + local, shade, shade, shade, 255,
+                    vertices.Add(new Vertex(origin + local, shade, shade, shade, alpha,
                         ChunkFaceTables.TiledUv(f, local, extent), layer, sun, block, normal, sway, submerged, waterSurface,
                         (ushort)((tint >> (10 * j)) & 0x3FF)));
                 }
@@ -392,11 +395,12 @@ internal static class ChunkMesher
     /// fragment shader applies <see cref="BiomeTint.Gain"/>. The base goes first so the overlay,
     /// at identical depth, wins under Lequal. Corner values are in <see cref="CubeFaces"/> order;
     /// the field is sampled at the chunk-local vertex position, so neighboring chunks agree.
+    /// <paramref name="alpha"/> is every vertex's alpha byte (<see cref="LeafStyle.FaceAlpha"/>).
     /// </summary>
     internal static void EmitTintedCubeFace(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
         int f, Vector3 origin, Vector3 extent, ReadOnlySpan<byte> shade, ReadOnlySpan<float> sun,
         ReadOnlySpan<float> block, ReadOnlySpan<ushort> lightTint, BiomeTintFaces bt, in BiomeTintField field,
-        bool submerged, ushort waterSurface, float sway)
+        bool submerged, ushort waterSurface, float sway, byte alpha)
     {
         var normal = CubeFaces[f].normal;
         var corners = CubeFaces[f].face;
@@ -408,7 +412,7 @@ internal static class ChunkMesher
             for (var j = 0; j < 4; j++)
             {
                 var local = corners[j] * extent;
-                vertices.Add(new Vertex(origin + local, shade[j], shade[j], shade[j], 255,
+                vertices.Add(new Vertex(origin + local, shade[j], shade[j], shade[j], alpha,
                     ChunkFaceTables.TiledUv(f, local, extent), layer, sun[j], block[j], normal, sway, submerged, waterSurface,
                     lightTint[j]));
             }
@@ -424,7 +428,7 @@ internal static class ChunkMesher
                 var local = corners[j] * extent;
                 var position = origin + local;
                 BiomeTint.Shade(shade[j], field.Sample(position.X, position.Z), out var r, out var g, out var b);
-                vertices.Add(new Vertex(position, r, g, b, 255,
+                vertices.Add(new Vertex(position, r, g, b, alpha,
                     ChunkFaceTables.TiledUv(f, local, extent), layer, sun[j], block[j], normal, sway, submerged, waterSurface,
                     lightTint[j], biomeTint: true));
             }
@@ -460,10 +464,11 @@ internal static class ChunkMesher
     /// The alpha byte of a model-path vertex at cell-space height <paramref name="cellY"/>: a
     /// rooted plant's sway weight (<see cref="BlockType.SwayWeightAt"/>, so its roots stay put
     /// and its tip moves fully), 255 for every other block - full weight on canopy leaves, and
-    /// the plain opaque alpha on a block that does not sway at all.
+    /// the plain opaque alpha on a block that does not sway at all - except a fast-style canopy
+    /// leaf's opaque-foliage flag (<see cref="LeafStyle.FaceAlpha"/>).
     /// </summary>
     internal static byte ModelVertexAlpha(BlockType type, float cellY) =>
-        type.SwaysFromRoot ? Vertex.EncodeSwayWeight(type.SwayWeightAt(cellY)) : (byte)255;
+        type.SwaysFromRoot ? Vertex.EncodeSwayWeight(type.SwayWeightAt(cellY)) : LeafStyle.FaceAlpha(type);
 
     /// <summary>One axis-aligned face of the [min, max] box (cell-local), with flat shading
     /// and cropped UVs (see <see cref="ChunkFaceTables.CropUv"/>).</summary>
