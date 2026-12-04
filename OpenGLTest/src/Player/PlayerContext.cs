@@ -53,6 +53,12 @@ public sealed class PlayerContext(Inventory inventory)
     /// <see cref="RemoteSneaking"/>. A crouched right-click takes a whole stack off an anvil.</summary>
     public bool IsSneaking => Camera?.IsSneaking ?? RemoteSneaking;
 
+    /// <summary>Whether the player holds the use (right) button: a crucible pours into a mold only while it does
+    /// (<see cref="Simulation.CastingManager"/>). The local player's input sets it every frame; a server's player
+    /// takes it from its client, raised by a <see cref="Networking.NetIntentKind.Use"/> and dropped by a
+    /// <see cref="Networking.NetIntentKind.UseRelease"/>.</summary>
+    public bool UseHeld { get; set; }
+
     /// <summary>
     /// False once the player has left: anything bound to it (a pour from its crucible) pauses
     /// instead of running against an inventory nobody is holding.

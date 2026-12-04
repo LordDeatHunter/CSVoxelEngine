@@ -104,6 +104,10 @@ public class PlayerModel
     private float _bowReleaseT = 1f;
     private float _bowReleaseCharge;
     private float _bowCarry;
+    // A crucible's pour (PourPose): its progress, whether it is flowing, and where into
+    private float _pourProgress;
+    private bool _pouring;
+    private Vector3 _pourTarget;
     // Hit-stop of the punch, slice and sword clocks: a swing that connected holds at its impact pose
     private readonly SwingHitStop _mineStop = new();
     private readonly SwingHitStop _sliceStop = new();
@@ -202,6 +206,9 @@ public class PlayerModel
     /// <summary>A bow's two-handed draw.</summary>
     internal BowPose Bow { get; }
 
+    /// <summary>A crucible's pour into a mold.</summary>
+    internal PourPose Pour { get; }
+
     /// <summary>The throw and timed-use arm overrides.</summary>
     internal ThrowPose ThrowArm { get; }
 
@@ -225,6 +232,7 @@ public class PlayerModel
         Swim = new SwimPose(this);
         Flight = new FlightPose(this);
         Bow = new BowPose(this);
+        Pour = new PourPose(this);
         ThrowArm = new ThrowPose(this);
         Secondary = new SecondaryMotion(this);
         Jab = new PunchPose(this);
@@ -256,6 +264,27 @@ public class PlayerModel
     /// <summary>Whether the item the right hand would hold is a bow: it is carried in the left hand instead, low
     /// across the body, and the right arm hangs free for the string.</summary>
     public bool HoldingBow { get; set; }
+
+    /// <summary>
+    /// Sets the pour the pose follows (<see cref="PourPose"/>): whether a crucible in the right hand is pouring, and the
+    /// point it pours onto (a mold's pocket surface, in the world). While it pours the crucible comes down and tips
+    /// over toward <paramref name="target"/>; once it stops the motion plays back toward the last target.
+    /// </summary>
+    public void SetPour(bool pouring, Vector3 target = default)
+    {
+        _pouring = pouring;
+        if (pouring) _pourTarget = target;
+    }
+
+    /// <summary>The pour's progress, 0 (carried) to 1 (tipped and running), over <see cref="PourConfig.LowerSeconds"/>
+    /// each way.</summary>
+    public float PourProgress => _pourProgress;
+
+    /// <summary>Where the newest pour runs to, in the world.</summary>
+    public Vector3 PourTarget => _pourTarget;
+
+    /// <summary>Whether the pour is running (its progress rising), rather than stopping or never begun.</summary>
+    public bool Pouring => _pouring;
 
     /// <summary>What the held bow would shoot out of this player's inventory (<see cref="Interaction.BowShot.AmmoIn"/>),
     /// the item drawn nocked on it; 0 where the inventory is not known (a remote player), which shows the bow's own
@@ -613,6 +642,11 @@ public class PlayerModel
         _holdBlend = MathUtils.Damp(_holdBlend, HoldingItem ? 1f : 0f, PoseBuilder.MoveBlendRate, deltaTime);
         _offhandBlend = MathUtils.Damp(_offhandBlend, HoldingOffhand ? 1f : 0f, PoseBuilder.MoveBlendRate, deltaTime);
         _bowCarry = MathUtils.Damp(_bowCarry, HoldingItem && HoldingBow ? 1f : 0f, PoseBuilder.MoveBlendRate, deltaTime);
+        // A pour runs on at an even pace (PourPose eases its stages), and only while something is in hand to pour
+        var pourStep = deltaTime / PourConfig.LowerSeconds;
+        _pourProgress = _pouring && HoldingItem
+            ? MathF.Min(1f, _pourProgress + pourStep)
+            : MathF.Max(0f, _pourProgress - pourStep);
         _guardBlend = MathUtils.Damp(_guardBlend, _guardTarget, ArmOverlays.GuardBlendRate, deltaTime);
 
         // Stride rate grows with speed so feet roughly keep up with the ground, plus an

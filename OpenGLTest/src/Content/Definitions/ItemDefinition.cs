@@ -404,6 +404,13 @@ public sealed class ItemDefinition
     public string? Model { get; set; }
 
     /// <summary>
+    /// With a <see cref="Model"/>: the copy carried in a player's hand is that block model (the crucible held as the
+    /// very bowl that stands on the ground), posed by <see cref="Display"/> in the sprite's place. The sprite stays
+    /// the icon and the drop. Not with a <see cref="HeldModel"/>, which already is the item's in-world shape.
+    /// </summary>
+    public bool ModelInHand { get; set; }
+
+    /// <summary>
     /// Optional Blockbench project (a path like <see cref="Texture"/>, e.g.
     /// <c>assets/models/item/javelin.bbmodel</c>) the item is drawn as in the world: in a hand, thrown and
     /// dropped. The sprite stays the inventory icon, and the model takes the sprite's place in its own

@@ -633,7 +633,7 @@ public class RenderManager : IDisposable
         _healthbars = new EntityHealthbarRenderer(gl);
 
         blockCubes = new BlockCubeCache(gl);
-        itemMeshes = new ItemMeshCache(gl, srgb: true);
+        itemMeshes = new ItemMeshCache(gl, srgb: true, blockAtlas: textureAtlas);
         // Item textures are uploaded lazily, on first sight, from inside the entity and UI passes,
         // and TextureLoader.Upload binds on whatever unit is live. UIRenderer shares this instance,
         // so one hook covers both callers.

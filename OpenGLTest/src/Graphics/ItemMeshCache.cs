@@ -22,6 +22,9 @@ public class ItemMeshCache : IDisposable
     private readonly GL _gl;
     private readonly Dictionary<ushort, (Mesh Mesh, Dictionary<int, uint> Textures)> _entries = new();
     private readonly Dictionary<ushort, (Mesh Mesh, uint Texture)> _models = new();
+    // The block models of the items carried as one (Item.ModelInHand), which sample the block atlas
+    private readonly Dictionary<ushort, Mesh> _blockModels = new();
+    private readonly uint _blockAtlas;
     // The emissive masks this cache uploaded beside its glowing items' textures (RegisterGlow)
     private readonly List<uint> _masks = [];
     private static readonly byte[] WhiteTexel = [255, 255, 255, 255];
@@ -30,10 +33,14 @@ public class ItemMeshCache : IDisposable
     /// <param name="srgb">Upload every texture this cache builds as <c>SRGB8_ALPHA8</c>, for
     /// item meshes drawn in the lit (tonemapped) world; the UI reads <see cref="IsSrgb"/> to
     /// re-encode them for the gamma framebuffer.</param>
-    public ItemMeshCache(GL gl, bool srgb = false)
+    /// <param name="blockAtlas">The block texture array a block model samples, which <see cref="TryGetShape"/> hands
+    /// back for an item carried as its block model (<see cref="Item.ModelInHand"/>); 0 where nothing draws one in a
+    /// hand (the UI's icons), which keeps such an item its sprite.</param>
+    public ItemMeshCache(GL gl, bool srgb = false, uint blockAtlas = 0)
     {
         _gl = gl;
         IsSrgb = srgb;
+        _blockAtlas = blockAtlas;
     }
 
     /// <summary>Whether every texture this cache builds is sRGB-encoded (decoded to linear on
@@ -58,10 +65,19 @@ public class ItemMeshCache : IDisposable
     /// What an item is drawn as in the world (held, thrown, dropped): its <see cref="Item.HeldModel"/> with
     /// that model's skin when it has one, otherwise the sprite of <see cref="TryGetFrame"/>. Icons and the
     /// flat sprites lying in stations keep asking for the sprite, and so does the copy <paramref name="inHand"/>
-    /// (carried in a player's hand) of an item that keeps its sprite there (<see cref="Item.DrawnAsModel"/>).
+    /// (carried in a player's hand) of an item that keeps its sprite there (<see cref="Item.DrawnAsModel"/>). The
+    /// copy in hand of an item carried as its block model (<see cref="Item.ModelInHand"/>) is that model, centered on
+    /// the origin like the sprite, with the block atlas as its texture.
     /// </summary>
     public bool TryGetShape(ushort itemId, out Mesh mesh, out uint texture, int frame = 0, bool inHand = false)
     {
+        if (inHand && _blockAtlas != 0 && ItemRegistry.TryGet(itemId) is { ModelInHand: true, BakedModel: { } baked })
+        {
+            if (!_blockModels.TryGetValue(itemId, out mesh!))
+                _blockModels[itemId] = mesh = Primitives.CreateBlockModel(_gl, baked);
+            texture = _blockAtlas;
+            return true;
+        }
         if (ItemRegistry.TryGet(itemId) is not { HeldModel: { } model } item || !item.DrawnAsModel(inHand))
             return TryGetFrame(itemId, frame, out mesh, out texture);
 
@@ -184,6 +200,9 @@ public class ItemMeshCache : IDisposable
             _gl.DeleteTexture(texture);
         }
         _models.Clear();
+        foreach (var mesh in _blockModels.Values)
+            mesh.Dispose();
+        _blockModels.Clear();
         foreach (var mask in _masks)
             _gl.DeleteTexture(mask);
         _masks.Clear();
