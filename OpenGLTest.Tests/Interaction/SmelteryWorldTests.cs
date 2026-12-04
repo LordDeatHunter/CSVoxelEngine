@@ -166,7 +166,7 @@ public sealed class SmelteryWorldTests : IDisposable
         Assert.NotNull(cast);
         Assert.True(cast!.Pouring);
 
-        _world.World.Casting.Update(0.5f, _world.Manager, _world.World.DropSpawner, inventory, 0, eye, World.InteractionReach,
+        _world.World.Casting.Update(0.5f, _world.Manager, _world.World.DropSpawner, player.Context, World.InteractionReach,
             _world.World.Kilns);
         Assert.True(cast.FilledMl > 0);
         Assert.Equal(recipe.AmountMl * 2 - cast.FilledMl, state.Contents.MoltenOf(copper));
@@ -175,7 +175,7 @@ public sealed class SmelteryWorldTests : IDisposable
         Assert.True(Use(out _));
         Assert.False(cast.Pouring);
         var kept = cast.FilledMl;
-        _world.World.Casting.Update(0.5f, _world.Manager, _world.World.DropSpawner, inventory, 0, eye, World.InteractionReach,
+        _world.World.Casting.Update(0.5f, _world.Manager, _world.World.DropSpawner, player.Context, World.InteractionReach,
             _world.World.Kilns);
         Assert.Equal(kept, cast.FilledMl);
     }
@@ -209,7 +209,7 @@ public sealed class SmelteryWorldTests : IDisposable
         Transfer();
         var cast = _world.World.Casting.StateAt((int)mold.X, (int)mold.Y, (int)mold.Z);
         Assert.True(cast is { Pouring: true, FromFaucet: false });
-        _world.World.Casting.Update(0.5f, _world.Manager, _world.World.DropSpawner, _world.Player.Inventory, 0, pipe,
+        _world.World.Casting.Update(0.5f, _world.Manager, _world.World.DropSpawner, _world.Player.Context,
             World.InteractionReach, _world.World.Kilns);
         Assert.True(cast!.FilledMl > 0);
         Assert.Equal(recipe.AmountMl * 2 - cast.FilledMl, state.Contents.MoltenOf(copper));

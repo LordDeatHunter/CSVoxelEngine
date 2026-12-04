@@ -93,6 +93,8 @@ internal sealed class RightClickAction
     private bool UseLocal(float maxDistance, bool beginTimedUse, out RightClickOutcome outcome)
     {
         var claimed = TryUseSelected(maxDistance, LocalPlayer.LocalContext(), out outcome, beginTimedUse: beginTimedUse);
+        if (outcome == RightClickOutcome.Pour)
+            PourHoldCell = Interactions.LastPourCell;
         // A charge that just began is no use yet: its completion runs the click again, and that one raises the intent
         if (outcome == RightClickOutcome.UseCharge) return true;
         // A connected client predicted the click; the server replays it for this player. A
@@ -105,10 +107,40 @@ internal sealed class RightClickAction
         else if (outcome == RightClickOutcome.Cast)
             _world.RaiseIntent(WorldIntent.Cast(Camera.AimEye, Camera.LastAimDirection, _castSlot));
         else
+        {
             _world.RaiseIntent(WorldIntent.Use(Camera.AimEye, Camera.LastAimDirection,
                 LeftClick.HasSelectedBlock ? LeftClick.SelectedBlockPosition : null));
+            // The server holds the button from this Use on, so letting go has to reach it too
+            _useIntentThisHold = true;
+        }
 
         return claimed;
+    }
+
+    // Whether this hold of the button raised a Use intent, which its let-go answers with a UseRelease
+    private bool _useIntentThisHold;
+
+    /// <summary>The mold the local player's held right-click is pouring into: set by the press whose chain bound the
+    /// pour (<see cref="RightClickOutcome.Pour"/>) and cleared when the button is let go. While it is set the input holds
+    /// the click instead of repeating it.</summary>
+    internal System.Numerics.Vector3? PourHoldCell { get; private set; }
+
+    /// <summary>
+    /// The input's report of the use (right) button each frame: the local player's
+    /// <see cref="PlayerContext.UseHeld"/>, which a crucible pours on. Letting it go ends the pour hold and, on a
+    /// connected client whose hold raised a Use, tells the server with a <see cref="NetIntentKind.UseRelease"/>.
+    /// </summary>
+    internal void SetUseHeld(bool held)
+    {
+        var local = LocalPlayer.LocalContext();
+        if (local.UseHeld && !held)
+        {
+            PourHoldCell = null;
+            if (_clientMode && _useIntentThisHold)
+                _world.RaiseIntent(WorldIntent.UseRelease(Camera.AimEye, Camera.LastAimDirection));
+            _useIntentThisHold = false;
+        }
+        local.UseHeld = held;
     }
 
     /// <summary>
@@ -198,6 +230,7 @@ internal sealed class RightClickAction
             return true;
         }
 
+        Interactions.LastPourCell = null;
         if (Interactions.TryCookOrCollect(maxDistance, player) || Interactions.TryTurnCrank(maxDistance, player)
                                                   || Interactions.TryToggleClutch(maxDistance, player)
                                                   || Interactions.TryMachineInteract(maxDistance, player)
@@ -213,6 +246,12 @@ internal sealed class RightClickAction
                                                   || Interactions.Harvest.TryHarvest(maxDistance, player)
                                                   || Interactions.TryToggleOpenable(maxDistance, player))
         {
+            // A pour is the crucible's own lowering, never a punch
+            if (Interactions.LastPourCell != null)
+            {
+                outcome = RightClickOutcome.Pour;
+                return true;
+            }
             LocalPlayer.PunchSwing();
             outcome = RightClickOutcome.Station;
             return true;

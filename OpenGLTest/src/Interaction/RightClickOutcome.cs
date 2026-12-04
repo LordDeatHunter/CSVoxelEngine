@@ -46,4 +46,8 @@ public enum RightClickOutcome
     /// <summary>Nothing in the main hand claimed the click and something in hand guards (a shield in the offhand, a
     /// sword): a local player raises its guard for as long as the button is held. Unclaimed, so no intent is sent.</summary>
     Guard,
+    /// <summary>A crucible in hand started (or resumed) a pour into a cast mold
+    /// (<see cref="BlockInteractions.LastPourCell"/>): it runs for as long as the button stays held on that mold, so the
+    /// local player holds the click there instead of repeating it, and nobody sees a punch.</summary>
+    Pour,
 }
