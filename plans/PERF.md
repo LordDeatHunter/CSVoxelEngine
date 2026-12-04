@@ -226,6 +226,8 @@ justify one.
     `GenerationalCache.Insert` 14.5% (`ConcurrentDictionary.TryAdd` bucket locks, all of them on growth), shared with
     the 4 chunkGen threads. In chunkGen, `CaveLavaLakes.Stamp`/`Plan` lock waits are ~5% underground. Ideas:
     pre-size the dictionaries to the generation capacity, stripe the caches, single-flight per key in `CaveLavaLakes`.
+    Since G16 (landed) the workers share misses, so the dictionaries are written about half as often and the
+    `CaveLavaLakes` waits are the shared build's (its `Lazy` already single-flighted); re-measure before acting.
   - **Files**: `WorldGen/GenerationalCache.cs`, `WorldGen/Features/Underground/CaveLavaLakes.cs`. **Invariant**: G8's
     no-more-LodGen-threads rule; caches stay pure.
 
@@ -234,7 +236,9 @@ justify one.
   within noise in `WorldgenCostProbe` (`DOTNET_TieredCompilation=0`, warm mix median 0.49 ms/chunk both ways, every
   stamp unchanged): like the mesher's, that attribution is wrong. The stamps are still GravelPockets 9-14%, Coal, Tin
   and Malachite 5-9% each of a warm fill; each `Stamp` scans all 4,096 cells for hosts. Idea: one host scan per chunk
-  shared by the deposits whose hosts agree (`StampHostCells` already takes a precomputed mask).
+  shared by the deposits whose hosts agree (`StampHostCells` already takes a precomputed mask). Since G17 (landed)
+  their noise is batched and each stamp costs about half (deepStone warm ~0.04-0.10 ms), so the scan is a larger share
+  of a smaller stage.
 
 - [ ] **`G15` Audio and ambience threads** - P3, S. Three `AudioOutput.Pump` threads poll every 5 ms
   (`AudioConfig.OutputPollMilliseconds`, ~5% of a core each); `AmbienceManager.LoadPool` decodes the MP3 pool on the
@@ -416,6 +420,22 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Batched AVX2 noise for the ore lattice stamps (G17, 2026-12-04, branch perf-worldgen)**. Every ore and pocket
+  stamp (`OreNoiseLattice`) sampled up to 17^3 lattice points one scalar `FastNoiseLite.GetNoise` at a time (~90 ns
+  a point single-octave, ~195 ns for the gravel's 2-octave FBm). `Core/OpenSimplex2Batch` evaluates eight points per
+  call with AVX2, bit for bit the scalar code (`OpenSimplex2BatchTests`: 4,099 points over five seed/frequency/octave
+  sets, every lane and the scalar tail); the stamp now marks the corners its host cells need and samples them in
+  batches. The sampled profile's `ZeroMemoryInternal` under `StampHostCells` (G14) was safe-point bias, as G14 said:
+  the time was the noise.
+  - **Measured** (RTX 3070 machine shared with four other perf sessions, Release, interleaved against d05e0cab):
+    microbenchmark 84-93 -> 16-26 ns a point single-octave, 189-196 -> 35-38 ns FBm (`DOTNET_TieredCompilation=0`).
+    `WorldgenCostProbe` deepStone warm (2 pairs, tiered off): GravelPockets 0.19-0.20 -> 0.10 ms, Tin 0.11 -> 0.06,
+    Malachite 0.10-0.12 -> 0.06, Coal 0.10 -> 0.06, Hematite 0.08 -> 0.04; whole chunk median 1.55-1.64 -> 1.21-1.27
+    ms. `RingFillProbe` (3 pairs, reps 1-2): process CPU mean 6.6 -> 5.9 s, wall mean 4.2 -> 3.3 s; hash unchanged
+    (8453624C17C74B8B).
+  - **Not done**: the cave lattices (`NoiseCaves.SampleLattice`, 125 points x 9-11 channels a chunk, ~40 us) and the
+    point queries stay scalar; `NoiseCaves.CarveBlocks`' per-cell work, not its sampling, is the cave stage's cost.
 
 - **Workers share worldgen cache misses (G16, 2026-12-04, branch perf-worldgen)**. A sampled profile of
   `perf-explore-surface` (`dotnet-trace`, RTX 3070 machine shared with four other perf sessions) had the 4 chunkGen

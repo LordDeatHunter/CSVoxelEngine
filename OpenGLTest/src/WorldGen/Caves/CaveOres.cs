@@ -22,7 +22,7 @@ public static class CaveOres
     private static readonly int BiomeCount = Enum.GetValues<CaveBiome>().Length;
 
     // Indexed by CaveBiome; only the three sub-band biomes carry an ore
-    private static readonly FastNoiseLite?[] Noises = new FastNoiseLite?[BiomeCount];
+    private static readonly OpenSimplex2Batch?[] Noises = new OpenSimplex2Batch?[BiomeCount];
     private static readonly ushort[] Ores = new ushort[BiomeCount];
     private static readonly float[] Thresholds = new float[BiomeCount];
     private static readonly int[] MaxYs = new int[BiomeCount];
@@ -53,9 +53,9 @@ public static class CaveOres
     /// </summary>
     internal static void Reseed()
     {
-        Noises[(int)CaveBiome.Crystal] = TerrainGenerator.MakeNoise(183, WorldGenerationConfig.CaveAmethystFrequency);
-        Noises[(int)CaveBiome.Fungal] = TerrainGenerator.MakeNoise(184, WorldGenerationConfig.CaveJadeFrequency);
-        Noises[(int)CaveBiome.MagmaDeep] = TerrainGenerator.MakeNoise(185, WorldGenerationConfig.CaveCinnabarFrequency);
+        Noises[(int)CaveBiome.Crystal] = TerrainNoise.MakeBatchNoise(183, WorldGenerationConfig.CaveAmethystFrequency);
+        Noises[(int)CaveBiome.Fungal] = TerrainNoise.MakeBatchNoise(184, WorldGenerationConfig.CaveJadeFrequency);
+        Noises[(int)CaveBiome.MagmaDeep] = TerrainNoise.MakeBatchNoise(185, WorldGenerationConfig.CaveCinnabarFrequency);
     }
 
     /// <summary>The ore exclusive to <paramref name="biome"/>, or 0 when it has none (plain and the echoes).</summary>

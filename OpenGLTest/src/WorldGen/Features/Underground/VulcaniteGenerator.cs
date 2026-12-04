@@ -16,7 +16,7 @@ namespace VoxelEngine.WorldGen.Features.Underground;
 /// </summary>
 public static class VulcaniteGenerator
 {
-    private static FastNoiseLite VeinNoise;
+    private static OpenSimplex2Batch VeinNoise;
 
     /// <summary>Block this generator stamps; resolved once in the static constructor.</summary>
     public static readonly ushort OreBlock;
@@ -32,7 +32,7 @@ public static class VulcaniteGenerator
     }
 
     /// <summary>Builds the noise from the current seed (static constructor and <see cref="WorldSeed.Apply"/>).</summary>
-    internal static void Reseed() => VeinNoise = TerrainGenerator.MakeNoise(186, WorldGenerationConfig.VulcaniteFrequency);
+    internal static void Reseed() => VeinNoise = TerrainNoise.MakeBatchNoise(186, WorldGenerationConfig.VulcaniteFrequency);
 
     /// <summary>
     /// How close cell (x, y, z) lies to lava, 0..1, from the generators' own pure fields and never a neighbor chunk.
