@@ -8,6 +8,7 @@ using VoxelEngine.Content.Quests;
 using VoxelEngine.Data;
 using VoxelEngine.Graphics;
 using VoxelEngine.Items;
+using VoxelEngine.Rendering.Overlays.Fishing;
 using VoxelEngine.Rendering.Overlays.Menus;
 using VoxelEngine.Rendering.Overlays.Widgets;
 using VoxelEngine.UI;
@@ -163,6 +164,10 @@ public class UIRenderer : IDisposable
     internal CodexRenderer Codex { get; }
     internal WaystoneRenderer Waystone { get; }
     internal ForgeRenderer Forge { get; }
+    /// <summary>The fishing rod's bait menu.</summary>
+    internal BaitMenuRenderer BaitMenu { get; }
+    /// <summary>The reel minigame's HUD bar.</summary>
+    internal FishingBarRenderer FishingBar { get; }
     /// <summary>The wrench's side configuration panel.</summary>
     internal SideConfigRenderer SideConfig { get; }
     internal QuestBookRenderer Quests { get; }
@@ -290,6 +295,8 @@ public class UIRenderer : IDisposable
         Codex = new CodexRenderer(this);
         Waystone = new WaystoneRenderer(gl, this);
         Forge = new ForgeRenderer(this);
+        BaitMenu = new BaitMenuRenderer(this);
+        FishingBar = new FishingBarRenderer(this);
         SideConfig = new SideConfigRenderer(this);
         Quests = new QuestBookRenderer(gl, this);
         TopStrip = new TopStripRenderer(gl, this);

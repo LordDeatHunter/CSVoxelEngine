@@ -80,6 +80,7 @@ public sealed class GameServer : IDisposable
     private readonly IntentReplay _intents;
     private readonly ChestSessions _chests;
     private readonly LanternSessions _lanterns;
+    private readonly FishingSessions _fishing;
     private readonly WaystoneSessions _waystones;
     private readonly GroupSessions _groups;
     private double _playerSaveTimer;
@@ -103,6 +104,7 @@ public sealed class GameServer : IDisposable
         _intents = new IntentReplay(_state, _waystones);
         _chests = new ChestSessions(_state);
         _lanterns = new LanternSessions(_state);
+        _fishing = new FishingSessions(_state);
         _groups = new GroupSessions(_state);
         _sessions.PlayerLeft = player => _groups.OnLeft(player.Name);
         _state.World.ServerPlayers = _state.PlayerList;
@@ -200,6 +202,7 @@ public sealed class GameServer : IDisposable
         _sessions.SendChangedInventories();
         _sessions.SendChangedQuests();
         _chests.Tick();
+        _fishing.Tick();
         _waystones.Tick(deltaTime);
         _sessions.TickPlayers(deltaTime);
 

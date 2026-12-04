@@ -3,6 +3,7 @@ using System.Numerics;
 using VoxelEngine.Content.Quests;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Interaction;
+using VoxelEngine.Items;
 using VoxelEngine.Magic;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Logistics;
@@ -21,7 +22,7 @@ namespace VoxelEngine.App;
 /// </summary>
 internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arcanaInput, WaystoneInput waystoneInput,
     ForgeInput forgeInput, ChatInput chatInput, QuestBookInput questBook, MapInput map, SideConfigInput sideConfig,
-    ScenarioMenus menus)
+    FishingInput fishing, ScenarioMenus menus)
     : IScenarioUi
 {
     public void Menu(string page, bool sample, string? backdrop) => menus.Show(page, sample, backdrop);
@@ -327,6 +328,22 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
             throw new InvalidOperationException($"{cell} is not a work station with a stack in reach.");
         if (action == "metals" && !forgeInput.IsOpen)
             throw new InvalidOperationException($"{cell} is not a smeltery in reach (the metal list needs an empty hand).");
+    }
+
+    public void Fish(string action, string? item)
+    {
+        var world = RequirePlaying("fish");
+        if (!FishingInput.HoldsRod(world))
+            throw new InvalidOperationException("the bait menu needs a fishing rod in hand (give and select one first).");
+        if (action == "menu")
+        {
+            fishing.OpenMenu(world);
+            return;
+        }
+        if (ItemRegistry.FindByFileName(item!) is not { Bait: not null } bait)
+            throw new InvalidOperationException($"'{item}' is no bait item.");
+        if (!fishing.PickBait(world, bait.Id))
+            throw new InvalidOperationException($"'{item}' could not go on the hook (none in the pack?).");
     }
 
     // The work station profile of the block at the cell, null when it is none

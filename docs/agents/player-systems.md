@@ -649,3 +649,54 @@ slide in `ToastSlideInSeconds`, hold `ToastHoldSeconds`, slide out `ToastSlideOu
 both `World.Update` and `UpdateClient`; as each card starts, `quest_complete.wav` plays centered
 (`SfxLibrary.QuestCompleteGroup`). The card (accent bar, node frame with the icon, "Quest Complete!", the title) is drawn
 bottom-right by `QuestBookRenderer.DrawToast`, over the world or the book, hidden with the HUD.
+
+**Fishing (F-9).** The fishing rod (`items/fishing_rod.json`, a `rod` object: `RodProfile`, see the item schema in
+`content-blocks-items.md`; crafted at a workbench from branches, spider silk and a bone) is a 3D item (`heldModel`
+`models/item/fishing_rod.bbmodel`) with durability. Its line is drawn by code like a bow string (`PlayerPasses.DrawRodLine`, the
+geometry GL-free in `Player/Posing/FishingLine`): from the model's tip (`RodProfile.Tip`, the held model's highest cube
+top through `HeldModel.ToSpriteSpace` and the drawn matrix) to the hook, which dangles `FishingConfig.LineDangleBlocks`
+under the tip with its bait while nothing is cast; a slack line sags by `LineSagPerBlock` of its length (at most
+`LineMaxSagBlocks`) and a fish on the hook pulls it taut. The renderer reads each player's `AnglerLook` (where the line
+ends, whether it is taut, the bait) through `World.AnglerLookOf`. DevStudio draws the same dangling line, hook and the bait
+`DEV_STUDIO_BAIT=<item>` names (`DEV_STUDIO_SELECT=fishing_rod`). The bait rides the rod's own stack as a `RodBait`
+component (`Simulation/Fishing/RodBait`: the bait item and how many), saved as `ToolData.Bait` by name.
+
+*Bait.* Crouch + right-click with the rod opens the bait menu (`App/FishingInput`, `UI/Fishing/BaitMenuView`,
+`BaitMenuLayout`, `Rendering/Overlays/Fishing/BaitMenuRenderer`): a card per bait kind held (an item with a `bait` object),
+TAKE OFF and CLOSE. Picking one moves every unit of it onto the hook and gives the old bait back (`RodBaiting.Apply`, the
+`FishBait` intent on a client, predicted); each landed fish eats one (`RodBaiting.Consume`). A bait's `range` widens the
+reach the lure draws fish from and its `bite` raises the bite chance.
+
+*Cast and lure.* Holding right-click with the rod winds up like a bow draw (`FishingCast.ChargeOf`, full over
+`CastChargeSeconds`); a release under `CastMinCharge` casts nothing, otherwise the lure leaves at the rod's `castSpeed`
+times `PowerOf(charge)` (`FishingCast.Launch`), so a longer hold throws further. The lure (`FishingLure`, GL-free) falls
+under `LureGravityScale`, floats on water with a stiff, fast buoyancy (`LureBuoyancyStiffness`, `LureRiseSpeed`, the
+plunge killed at `LureFloatDrag`), rests on solids and burns in lava. Right-click again, outside a fight, reels it in;
+so does putting the rod away, the lure going past `MaxLineBlocks` or `LureMaxSeconds`. The bobber is drawn from
+`models/item/fishing_bobber.bbmodel` with a short leader to the hook and its bait (`PlayerPasses.RenderLures`), and the
+rod's line runs to it (`AnglerLook.Of`).
+
+*Attraction and the bite.* `FishingManager` (the authoritative side: `World.Fishing`, ticked in `World.Update`) runs one
+`FishingSession` per angler. A lure that has floated `LureSettleSeconds` draws one fish at a time: every
+`AttractIntervalSeconds` the nearest calm fish (`Fish.TakesLure`) within `LureRangeBlocks` times the bait's range swims to
+it (`Fish.DrawTo`); within `BiteReachBlocks` it bites at `BiteChancePerSecond` times the bait's bite. A bitten lure is that
+fish's alone (`FishingLure.TryBite` refuses every other). A drawn fish that noses about `LureLoseInterestSeconds` without
+biting swims off and shuns lures `LureShunSeconds`; a threat scares it off (see "Fish" in `entities.md`).
+
+*The reel minigame.* A bite starts a `FishingMinigame`: a bar from -1 to 1 with a zone of ±`ZoneHalfWidth`; the marker
+starts at 0 and the fish pulls it toward a random end, turning now and then, at `PullOf(body height)`. Left-click pushes
+it left and right-click right (while it runs, the buttons drive it and never blocks: `GameplayInput` skips breaking and
+using, `InputEvents` blocks the scroll). In the zone the catch fills over `CatchSeconds`; out of it a timer runs (drawn as
+the red strip) and at `OutsideLimitSeconds` the fish gets away; past either end the line snaps. A loss spooks the fish
+(`Fish.Spook`) and leaves the lure out, free for the next fish. A catch rolls the fish's loot, tosses it from the lure to
+the angler (`FishingManager.CatchToss`), eats one bait, wears the rod and reels the line in. The bar
+(`FishingBarState`, drawn by `Rendering/Overlays/Fishing/FishingBarRenderer` at `UI/Fishing/FishingBarLayout`) stays up
+`ResultShowSeconds` naming the outcome.
+
+*Multiplayer.* The server owns the lure, the bite, the fish and the outcome. A client sends `FishCast` (the charge),
+`FishReel`, `FishInput` (the held buttons, only on change) and `FishBait` intents; lures travel as `NetEntityKind.Lure`
+entries (owner, bait, floating and bitten flags) mirrored by `LureMirror`; the angler alone is sent its bar each pump
+(`NetMessage.FishingState`, `ServerSide/FishingSessions`, one null once it is down); the player list carries each player's
+held bait so everyone sees it on the hook. Covered by the `FishingManagerTests`, `FishingMinigameTests`,
+`FishingLureTests` and the loopback `GameServerTests`/`NetworkEntitySyncTests` cases; filmed by
+`visual-examples/fishing.json`.

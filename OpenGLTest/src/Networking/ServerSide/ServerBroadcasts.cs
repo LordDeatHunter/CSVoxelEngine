@@ -67,6 +67,7 @@ internal sealed class ServerBroadcasts
         var primed = _state.World.PrimedTnt;
         var falling = _state.World.Falling;
         var projectiles = _state.World.Projectiles;
+        var lures = _state.World.Fishing.Lures;
         _entitySeen.Clear();
 
         using var writer = new PacketWriter(NetMessage.EntityList);
@@ -79,7 +80,7 @@ internal sealed class ServerBroadcasts
             wormExtras += worm.Chain.Count - 1;
             if (worm.SendsSurfacePoint) wormExtras++;
         }
-        writer.Write(mobs.Count + wormExtras + drops.Count + primed.Count + falling.Count + projectiles.Count);
+        writer.Write(mobs.Count + wormExtras + drops.Count + primed.Count + falling.Count + projectiles.Count + lures.Count);
         for (var i = 0; i < mobs.Count; i++)
         {
             var mob = mobs[i];
@@ -175,6 +176,16 @@ internal sealed class ServerBroadcasts
             NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.Projectile, IdFor(projectile), projectile.Position,
                 projectile.GravityScale, projectile.Critical ? NetEntity.NetProjectileCritical : 0, projectile.ThrowerId,
                 projectile.ItemId, projectile.Velocity));
+        }
+
+        // Every cast lure, which every client draws on its angler's line: whether it floats and whether a fish has it ride
+        // the health field, the angler the ammo field and the bait the item field
+        for (var i = 0; i < lures.Count; i++)
+        {
+            var lure = lures[i];
+            var flags = (lure.InWater ? NetEntity.NetLureFloating : 0) | (lure.IsBitten ? NetEntity.NetLureBitten : 0);
+            NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.Lure, IdFor(lure), lure.Position, 0f, flags,
+                lure.OwnerId, lure.BaitId, lure.Velocity));
         }
 
         _state.Broadcast(writer.ToArray());

@@ -16,12 +16,14 @@ using VoxelEngine.Saves;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering.Geometry;
 using VoxelEngine.Simulation;
+using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
 using VoxelEngine.UI.Codex;
 using VoxelEngine.UI.SpellBuilder;
+using VoxelEngine.UI.Fishing;
 using VoxelEngine.UI.Forge;
 using VoxelEngine.UI.SideConfig;
 using VoxelEngine.UI.Map;
@@ -214,6 +216,7 @@ internal sealed class WorldRenderer
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.EntityPass);
         renderManager.Objects.RenderItemDrops(Camera, _dropManager.Drops);
         renderManager.Objects.RenderThrown(Camera, _projectiles);
+        renderManager.Players.RenderLures(Camera, _world.Lures);
         renderManager.Objects.RenderTempWebs(Camera, _world.TempWebs.Visible);
         renderManager.Stations.RenderCampfireCooking(Camera, _campfires);
         renderManager.Stations.RenderQuerns(Camera, _querns);
@@ -263,6 +266,9 @@ internal sealed class WorldRenderer
             _armorVersion = armorVersion;
             _armorSeen = true;
         }
+        renderManager.Players.LocalAnglerId = _world.LocalAnglerId;
+        renderManager.Players.LocalBait = RodBait.Of(RodBait.HeldRod(Inventory)).BaitId;
+        renderManager.Players.AnglerOf ??= _world.AnglerLookOf;
         renderManager.Players.RenderPlayer(Camera, Player);
         renderManager.Players.RenderHeldItem(Camera, Player, LocalPlayer.HeldId, LocalPlayer.HasHeld,
             (float)Now, Compass.HeadingFromYaw(Camera.Yaw));
@@ -422,18 +428,20 @@ internal sealed class WorldRenderer
     /// Draws the HUD. <paramref name="showProfiler"/> adds the frame-timing table under the FPS
     /// counter (the same flag that turns the debug console logging on). <paramref name="builder"/> is the
     /// spell builder panel, <paramref name="codex"/> the codex screen, <paramref name="waystone"/> the waystone screen and
-    /// <paramref name="forge"/> the anvil's recipe list and <paramref name="sideConfig"/> the wrench's side configuration,
-    /// each drawn over the HUD while open.
+    /// <paramref name="forge"/> the anvil's recipe list, <paramref name="sideConfig"/> the wrench's side configuration and
+    /// <paramref name="baitMenu"/> the fishing rod's bait menu, each drawn over the HUD while open; the local player's reel
+    /// minigame bar rides the HUD while a fish is on.
     /// </summary>
     internal void RenderUI(RenderManager renderManager, InventoryView view, float time,
         int fps, bool showProfiler, bool showCoordinates = true, PauseMenuView? menu = null,
         SettingsMenuView? settings = null, SpellBuilderView? builder = null, WaystoneView? waystone = null,
-        ForgeView? forge = null, MapScreenView? mapScreen = null, CodexView? codex = null, SideConfigView? sideConfig = null)
+        ForgeView? forge = null, MapScreenView? mapScreen = null, CodexView? codex = null, SideConfigView? sideConfig = null,
+        BaitMenuView? baitMenu = null)
     {
         renderManager.UiPasses.RenderUI(_window!, Inventory, view, time, fps, showProfiler, Camera, showCoordinates, menu, settings,
             _health.Health, _health.Breath.Fraction, _health.Mana.Fraction, _health.DamageFlash, _hotbarName, _hotbarPops, LightingTime, Toast, _world.PickupFeed, LeftClick.Crosshair, LeftClick.LookAt,
             _staffSlot.Label(Inventory), _health.Effects.Mask, builder, _health.Max, _world.ChestPanel, waystone, BossSelection.Nearest(Mobs, Camera.Position), forge,
-            UpdateMap(mapScreen), codex, sideConfig);
+            UpdateMap(mapScreen), codex, sideConfig, baitMenu, _world.LocalFishingBar);
     }
 
     /// <summary>

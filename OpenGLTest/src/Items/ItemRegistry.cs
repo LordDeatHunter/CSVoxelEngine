@@ -38,6 +38,10 @@ public static class ItemRegistry
         throw new System.InvalidOperationException($"No item named '{name}' is registered.");
     }
 
+    /// <summary>The pure item registered under that JSON file name, or null when there is none.</summary>
+    public static Item? FindByFileName(string name) =>
+        _names.TryGetValue(name, out var id) ? _byId.GetValueOrDefault(id) : null;
+
     /// <summary>First pure item declaring this use action, or null when none does. Used for spawn
     /// stock (the first pickup_fluid item is the starting bucket).</summary>
     public static Item? FindByAction(ItemUseAction action) =>

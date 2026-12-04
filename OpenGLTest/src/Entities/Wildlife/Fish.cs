@@ -11,7 +11,11 @@ namespace VoxelEngine.Entities.Wildlife;
 /// proportions and speeds (<see cref="WildlifeConfig"/>). Neutral: it wanders, in a school that follows its first
 /// fish (<see cref="Follow"/>); a threat within <see cref="WildlifeConfig.FishDartRangeBlocks"/> (further for
 /// <see cref="WildlifeConfig.FishAlarmSeconds"/> after a blow) sends it fleeing on its <c>dart</c> clip.
-/// Out of water it flops (<see cref="AquaticAnimal"/>). Main thread only.
+/// Out of water it flops (<see cref="AquaticAnimal"/>). A floating fishing lure can draw a calm fish
+/// (<see cref="DrawTo"/>), which then noses toward it until it bites (<see cref="Hook"/>: it thrashes about the lure and
+/// heeds no threat), loses interest (<see cref="ReleaseLure"/>) or is spooked (<see cref="Spook"/>: it darts off and
+/// shuns lures for <see cref="FishingConfig.SpookSeconds"/>); a landed fish leaves the water at once (<see cref="Land"/>).
+/// Main thread only.
 /// </summary>
 public sealed class Fish : AquaticAnimal
 {
@@ -29,6 +33,12 @@ public sealed class Fish : AquaticAnimal
     private Fish? _leader;
     private Vector3 _schoolOffset;
     private float _alarmSeconds;
+    private Vector3? _lure;
+    private bool _hooked;
+    private bool _landed;
+    private float _lureCooldown;
+    private float _spookSeconds;
+    private Vector3 _spookFrom;
 
     public Fish(EntityType type, Vector3 position, WildlifeKind kind, bool spawnIn = true)
         : base(type, position, TuningOf(kind), spawnIn)
@@ -112,15 +122,76 @@ public sealed class Fish : AquaticAnimal
         _schoolOffset = new Vector3(Roll(-spread, spread), Roll(-spread * 0.4f, spread * 0.4f), Roll(-spread, spread));
     }
 
-    /// <summary>The range inside which a threat sends a fish fleeing, <paramref name="alarmed"/> after a blow.</summary>
-    public static float AlertRange(bool alarmed) =>
-        WildlifeConfig.FishDartRangeBlocks * (alarmed ? WildlifeConfig.FishAlarmFactor : 1f);
+    /// <summary>The range inside which a threat sends a fish fleeing, <paramref name="alarmed"/> after a blow, from a
+    /// <paramref name="swimmer"/> in the water further.</summary>
+    public static float AlertRange(bool alarmed, bool swimmer) =>
+        WildlifeConfig.FishDartRangeBlocks * (alarmed ? WildlifeConfig.FishAlarmFactor : 1f)
+        * (swimmer ? WildlifeConfig.FishSwimmerAlertFactor : 1f);
+
+    /// <summary>Whether it is on a lure's hook.</summary>
+    public bool IsHooked => _hooked;
+
+    /// <summary>Whether a lure draws it (or has it hooked).</summary>
+    public bool IsLured => _lure != null;
+
+    /// <summary>Whether a lure can draw it now: alive in the water, calm, drawn by no lure, and not shunning lures after
+    /// losing interest or a scare.</summary>
+    public bool TakesLure => !IsDying && !IsDead && !IsBeached && !Darting && _lure == null && !_hooked
+                             && _lureCooldown <= 0f && _spookSeconds <= 0f;
+
+    /// <summary>Draws it toward the lure floating at <paramref name="lure"/> (called again as the lure drifts).</summary>
+    public void DrawTo(Vector3 lure) => _lure = lure;
+
+    /// <summary>It bites: it stays on the lure, thrashing, until the line is landed or lost.</summary>
+    public void Hook() => _hooked = true;
+
+    /// <summary>The lure lets it go calmly (reeled in, or it lost interest): it shuns lures for
+    /// <paramref name="shunSeconds"/>.</summary>
+    public void ReleaseLure(float shunSeconds)
+    {
+        _lure = null;
+        _hooked = false;
+        _lureCooldown = shunSeconds;
+    }
+
+    /// <summary>A lost fight scares it: off the lure, it darts away from <paramref name="from"/> and stays wary for
+    /// <see cref="FishingConfig.SpookSeconds"/>, shunning lures twice as long.</summary>
+    public void Spook(Vector3 from)
+    {
+        _lure = null;
+        _hooked = false;
+        _spookFrom = from;
+        _spookSeconds = FishingConfig.SpookSeconds;
+        _alarmSeconds = MathF.Max(_alarmSeconds, WildlifeConfig.FishAlarmSeconds);
+        _lureCooldown = FishingConfig.SpookSeconds * 2f;
+    }
+
+    /// <summary>It is landed: it leaves the world at once, dropping nothing of its own (the catch rolls its loot).</summary>
+    public void Land()
+    {
+        _landed = true;
+        _lure = null;
+        _hooked = false;
+        BeginDying();
+    }
+
+    /// <inheritdoc />
+    public override float DeathSeconds => _landed ? 0f : base.DeathSeconds;
 
     /// <inheritdoc />
     public override bool Heeds(IReadOnlyList<IMobTarget> targets)
     {
-        var range = AlertRange(_alarmSeconds > 0f);
-        return NearestThreatSquared(targets) <= range * range;
+        // On the hook it fights the line, whoever comes near
+        if (_hooked) return false;
+        var alarmed = _alarmSeconds > 0f;
+        foreach (var target in targets)
+        {
+            if (target.IsImmune) continue;
+            var range = AlertRange(alarmed, target.IsInWater);
+            var across = new Vector2(target.Eye.X - Position.X, target.Eye.Z - Position.Z);
+            if (across.LengthSquared() <= range * range) return true;
+        }
+        return false;
     }
 
     /// <inheritdoc />
@@ -131,7 +202,12 @@ public sealed class Fish : AquaticAnimal
     }
 
     /// <inheritdoc />
-    protected override void TickCooldowns(float scaledDelta) => _alarmSeconds = MathF.Max(0f, _alarmSeconds - scaledDelta);
+    protected override void TickCooldowns(float scaledDelta)
+    {
+        _alarmSeconds = MathF.Max(0f, _alarmSeconds - scaledDelta);
+        _lureCooldown = MathF.Max(0f, _lureCooldown - scaledDelta);
+        _spookSeconds = MathF.Max(0f, _spookSeconds - scaledDelta);
+    }
 
     // The move it flees along; it only sets the facing, the swim goal is picked in SwimToward
     /// <inheritdoc />
@@ -142,12 +218,25 @@ public sealed class Fish : AquaticAnimal
     {
         if (target != null)
         {
-            Darting = true;
-            var away = DirectionTo(target.Eye, Position);
-            // Straight away from the threat, a little less steeply than it came
-            away.Y *= 0.5f;
-            Swim(Position + away * WildlifeConfig.FishFleeBlocks, chasing: true, WildlifeConfig.FishDartSpeedFactor,
-                deltaTime, chunks);
+            // A threat scares it off a lure that was drawing it
+            if (_lure != null)
+            {
+                _lure = null;
+                _lureCooldown = MathF.Max(_lureCooldown, WildlifeConfig.FishScaredOffLureSeconds);
+            }
+            Flee(target.Eye, deltaTime, chunks);
+            return;
+        }
+
+        if (_spookSeconds > 0f)
+        {
+            Flee(_spookFrom, deltaTime, chunks);
+            return;
+        }
+
+        if (_lure is { } lure)
+        {
+            SwimToLure(lure, deltaTime, chunks);
             return;
         }
 
@@ -159,5 +248,28 @@ public sealed class Fish : AquaticAnimal
         }
 
         Swim(wander, chasing: false, wander == null ? 1f : MobConfig.MobWanderSpeedFactor, deltaTime, chunks);
+    }
+
+    // Straight away from the threat at its dart, a little less steeply than it came
+    private void Flee(Vector3 from, float deltaTime, ChunkManager chunks)
+    {
+        Darting = true;
+        var away = DirectionTo(from, Position);
+        away.Y *= 0.5f;
+        Swim(Position + away * WildlifeConfig.FishFleeBlocks, chasing: true, WildlifeConfig.FishDartSpeedFactor,
+            deltaTime, chunks);
+    }
+
+    // Drawn, it noses up under the lure; hooked, it thrashes in a loop about it, tugging the line
+    private void SwimToLure(Vector3 lure, float deltaTime, ChunkManager chunks)
+    {
+        Darting = _hooked;
+        var goal = lure - new Vector3(0f, FishingConfig.LureNoseDepthBlocks, 0f);
+        if (_hooked)
+        {
+            var t = AgeSeconds * FishingConfig.HookedThrashHz * MathF.Tau;
+            goal += new Vector3(MathF.Sin(t), 0f, MathF.Cos(t * 0.7f)) * FishingConfig.HookedThrashBlocks;
+        }
+        Swim(goal, chasing: _hooked, _hooked ? 1f : FishingConfig.LureApproachSpeedFactor, deltaTime, chunks);
     }
 }

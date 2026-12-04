@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Content.Blocks;
@@ -12,6 +13,7 @@ using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Entities.TowerMobs;
+using VoxelEngine.Items;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.WorldGen;
@@ -791,5 +793,45 @@ public sealed class NetworkEntitySyncTests : IDisposable
         Assert.Equal(later.Position, flying.Position);
         _world.ClientMirror.ApplyNetworkEntities([], self);
         Assert.Empty(_world.ClientMirror.Projectiles);
+    }
+
+    [Fact]
+    public void LuresMirrorFromASnapshotFlyOnWhileAirborneHoldWhileFloatingAndGoWhenReeledIn()
+    {
+        WorldSeed.Apply(WorldSeed.Default);
+        _world = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        _world.GetChunkManager().Headless = true;
+        var bait = ItemRegistry.All.First(i => i.Bait != null).Id;
+        const int self = 3;
+
+        // This client's own lure in flight and another angler's floating, bitten one: both are drawn
+        var flying = new NetEntity(NetEntityKind.Lure, 31, new Vector3(0f, 200f, 0f), 0f, 0, self, bait,
+            new Vector3(6f, 0f, 0f));
+        var floating = new NetEntity(NetEntityKind.Lure, 32, new Vector3(5f, 200f, 5f), 0f,
+            NetEntity.NetLureFloating | NetEntity.NetLureBitten, 5, 0, Vector3.Zero);
+        _world.ClientMirror.ApplyNetworkEntities([flying, floating], self);
+
+        Assert.Equal(2, _world.Lures.Count);
+        var mine = Assert.Single(_world.Lures, l => l.OwnerId == self);
+        var theirs = Assert.Single(_world.Lures, l => l.OwnerId == 5);
+        Assert.Equal(bait, mine.BaitId);
+        Assert.True(theirs.InWater);
+        Assert.True(theirs.IsBitten);
+        Assert.Empty(_world.Mobs);
+
+        // Between snapshots the airborne one flies on and falls, the floating one holds
+        _world.Update(Dt, null);
+        Assert.True(mine.Position.X > flying.Position.X);
+        Assert.True(mine.Position.Y < flying.Position.Y);
+        Assert.Equal(floating.Position, theirs.Position);
+
+        // The next snapshot corrects the same copy; one it no longer lists was reeled in
+        var landed = flying with { Position = new Vector3(2f, 198f, 0f), Health = NetEntity.NetLureFloating };
+        _world.ClientMirror.ApplyNetworkEntities([landed], self);
+        Assert.Same(mine, Assert.Single(_world.Lures));
+        Assert.True(mine.InWater);
+        Assert.Equal(landed.Position, mine.Position);
+        _world.ClientMirror.ApplyNetworkEntities([], self);
+        Assert.Empty(_world.Lures);
     }
 }

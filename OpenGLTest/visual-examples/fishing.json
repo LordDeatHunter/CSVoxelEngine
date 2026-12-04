@@ -1,0 +1,35 @@
+{
+  // Fishing: run with VOXEL_SCRIPT=visual-examples/fishing.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
+  // visual/fishing/. The player hovers over the open sea at (620, 600) (default seed, see mob-water-mirror.json) facing +X with a rod and
+  // worms: the bait menu, the worm on the dangling hook, a cast and the bobber floating with its line, a cod forced onto
+  // the lure (the reel minigame's bar on the HUD), the right button held, and the catch.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [620.5, 4.5, 600.5], "yaw": 0, "pitch": -30 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "give", "block": "item/worm", "count": 6 },
+    { "op": "give", "block": "item/fishing_rod", "count": 1 },
+    { "op": "fish", "action": "menu" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "bait-menu" },
+    { "op": "fish", "action": "bait", "item": "worm" },
+    { "op": "view", "mode": "shoulder" },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "baited", "hideHud": true },
+    { "op": "fish", "action": "cast", "strength": 0.6 },
+    { "op": "wait", "seconds": 2.5 },
+    { "op": "screenshot", "name": "cast", "hideHud": true },
+    { "op": "spawn", "entity": "cod", "pos": [627.5, -0.5, 600.5] },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "fish", "action": "bite" },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "bite" },
+    { "op": "fish", "action": "hold", "side": "right" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "reel" },
+    { "op": "fish", "action": "hold", "side": "none" },
+    { "op": "view", "mode": "first" },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "first-person" }
+  ]
+}

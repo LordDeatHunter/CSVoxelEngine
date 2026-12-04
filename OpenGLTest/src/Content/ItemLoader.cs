@@ -212,6 +212,7 @@ internal static class ItemLoader
             var reach = ParseReach(definition.Reach, attack, path);
             var sweep = ParseSweep(definition.Sweep, path);
             var bow = BowParser.Parse(definition.Bow, usePose, definition.Texture, path);
+            var rod = RodParser.Parse(definition.Rod, heldModel, path);
 
             types[id] = ItemFactory.Create(name, new ItemFactory.ItemSpec(
                 id, definition.Name ?? name, definition.Texture,
@@ -261,6 +262,8 @@ internal static class ItemLoader
                 Reach: reach,
                 Sweep: sweep,
                 Bow: bow,
+                Rod: rod,
+                Bait: RodParser.ParseBait(definition.Bait, path),
                 MineDelayMs: mineDelay,
                 Description: definition.Description));
         }

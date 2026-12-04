@@ -70,6 +70,7 @@ internal sealed class GameplayInput
         this.diagnostics = diagnostics;
         Forge = new ForgeInput(inputManager, renderManager, session);
         SideConfig = new SideConfigInput(inputManager, renderManager, session);
+        Fishing = new FishingInput(inputManager, renderManager, session);
         Group = new GroupInput(renderManager, session);
         QuestBook = new QuestBookInput(inputManager, renderManager, session, Group);
         Map = new MapInput(inputManager, renderManager, Group);
@@ -86,6 +87,9 @@ internal sealed class GameplayInput
     /// <summary>The wrench's side configuration, opened by a wrench's right-click on a pipe, a stamp mill or a sawmill.</summary>
     internal SideConfigInput SideConfig { get; }
 
+    /// <summary>The fishing rod in hand: its bait menu, the cast and the reel minigame's buttons.</summary>
+    internal FishingInput Fishing { get; }
+
     /// <summary>The [P] quest book.</summary>
     internal QuestBookInput QuestBook { get; }
 
@@ -95,9 +99,9 @@ internal sealed class GameplayInput
     private World? ActiveWorld => Program.ActiveWorld;
 
     /// <summary>A panel owns the mouse: the [E] panel, the spell builder, the waystone screen, the anvil's recipe list,
-    /// the quest book or the map screen is open.</summary>
+    /// the rod's bait menu, the quest book or the map screen is open.</summary>
     private bool PanelOpen => inventoryView.IsOpen || arcanaInput.IsOpen || waystoneInput.IsOpen || Forge.IsOpen
-                              || SideConfig.IsOpen || QuestBook.IsOpen || Map.IsOpen;
+                              || SideConfig.IsOpen || Fishing.MenuOpen || QuestBook.IsOpen || Map.IsOpen;
 
     /// <summary>Whether the world holds still this frame (singleplayer only: a server keeps ticking, so a connected
     /// client's body keeps falling, swimming and being hit behind any menu): the pause menu is up, or (with
@@ -166,6 +170,7 @@ internal sealed class GameplayInput
             waystoneInput.Close();
             Forge.Close();
             SideConfig.Close();
+            Fishing.CloseMenu();
             QuestBook.Close();
             Map.Close();
             menuInput.SetPauseMenu(PauseMenuPage.Closed);
@@ -314,6 +319,8 @@ internal sealed class GameplayInput
                 Forge.Close();
             else if (SideConfig.IsOpen)
                 SideConfig.Close();
+            else if (Fishing.MenuOpen)
+                Fishing.CloseMenu();
             // An open group card closes before the screen under it
             else if (Group.IsOpen && (QuestBook.IsOpen || Map.IsOpen))
                 Group.View.Close();
@@ -370,6 +377,8 @@ internal sealed class GameplayInput
                 Forge.Close();
             else if (SideConfig.IsOpen)
                 SideConfig.Close();
+            else if (Fishing.MenuOpen)
+                Fishing.CloseMenu();
             else if (QuestBook.IsOpen)
                 QuestBook.Close();
             else if (Map.IsOpen)
@@ -425,7 +434,16 @@ internal sealed class GameplayInput
         // so a mudball cooks on a lit campfire instead of sailing over it. Hold to charge,
         // release to throw.
         var rightDown = inputManager.Mouse?.IsButtonPressed(MouseButton.Right) == true;
-        var rightHeld = rightDown && !PanelOpen && !pauseMenuView.IsOpen && !chatView.IsOpen && !downed;
+        // A fish on the line takes both buttons for the reel minigame: neither uses, places nor breaks meanwhile
+        var reeling = FishingInput.Reeling(w);
+        if (reeling)
+        {
+            var free = !PanelOpen && !pauseMenuView.IsOpen && !chatView.IsOpen && !downed;
+            Fishing.UpdateReel(w, free && inputManager.Mouse?.IsButtonPressed(MouseButton.Left) == true, free && rightDown);
+        }
+        else
+            Fishing.ResetReel();
+        var rightHeld = rightDown && !reeling && !PanelOpen && !pauseMenuView.IsOpen && !chatView.IsOpen && !downed;
         var rightPressed = rightHeld && !rightWasDown;
         switch (rightHeld)
         {
@@ -438,9 +456,18 @@ internal sealed class GameplayInput
             case true when w.Throws.IsThrowCharging:
                 w.Throws.UpdateThrowCharge((float)deltaTime);
                 break;
+            case true when Fishing.IsCharging:
+                Fishing.UpdateCharge(w, (float)deltaTime);
+                break;
             case true when rightPressed || placeTimer >= MAX_PLACE_TIMER:
             {
                 placeTimer = 0;
+                // A rod in hand claims the click from every block: the bait menu, a reel or the wind-up, once per press
+                if (FishingInput.HoldsRod(w))
+                {
+                    if (rightPressed) Fishing.Press(w);
+                    break;
+                }
                 FrameProfiler.Begin(ProfileSection.UsePlace);
                 // A timed use (use.seconds) charges instead of firing on the click, and runs only
                 // when the hold completes, but only once no block under the crosshair claimed the click
@@ -488,6 +515,12 @@ internal sealed class GameplayInput
             case false when w.LocalPlayer.Guard.Held:
                 w.LocalPlayer.Guard.End();
                 break;
+            case false when Fishing.IsCharging:
+                // Only a button really let go casts; a menu or chat taking it lowers the rod
+                if (rightDown) Fishing.CancelCharge(w);
+                else Fishing.ReleaseCharge(w);
+                placeTimer = 0;
+                break;
             case false when w.Throws.IsThrowCharging || w.RightClick.IsUseCharging:
             {
                 FrameProfiler.Begin(ProfileSection.UsePlace);
@@ -511,13 +544,16 @@ internal sealed class GameplayInput
         {
             Forge.Close(recapture: false);
             SideConfig.Close(recapture: false);
+            Fishing.CloseMenu(recapture: false);
         }
         Forge.Update(w);
         SideConfig.Update(w);
+        Fishing.Update(w);
         panelInput.Chest.Update(w);
         if (!rightHeld && (PanelOpen || pauseMenuView.IsOpen || chatView.IsOpen || downed))
         {
             if (w.Throws.IsThrowCharging) w.Throws.CancelThrowCharge();
+            if (Fishing.IsCharging) Fishing.CancelCharge(w);
             if (w.RightClick.IsUseCharging) w.RightClick.CancelUseCharge();
             if (w.LocalPlayer.Guard.Held) w.LocalPlayer.Guard.End();
         }
@@ -546,7 +582,7 @@ internal sealed class GameplayInput
 
             FrameProfiler.Begin(ProfileSection.Breaking);
             w.LeftClick.UpdateBlockBreaking(deltaTime,
-                !PanelOpen && !chatView.IsOpen && !downed && !pauseMenuView.IsOpen
+                !PanelOpen && !chatView.IsOpen && !downed && !pauseMenuView.IsOpen && !FishingInput.Reeling(w)
                 && inputManager.Mouse?.IsButtonPressed(MouseButton.Left) == true);
             FrameProfiler.End(ProfileSection.Breaking);
 
