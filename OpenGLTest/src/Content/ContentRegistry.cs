@@ -59,6 +59,10 @@ public static class ContentRegistry
     // beside the closed model in BakeModels
     internal static readonly Dictionary<ushort, BlockModel> OpenModels = new();
 
+    // The stage models of every staged block (its "stages" array, a crop's growth), flattened at load and baked in
+    // BakeModels into BlockType.StageModels
+    internal static readonly Dictionary<ushort, BlockModel[]> StageModels = new();
+
     // Items that declare a "model": flattened at load like a block's, baked in BakeModels so a
     // station can draw the item as real geometry (the crucible standing in a kiln's hearth).
     internal static readonly Dictionary<ushort, BlockModel> ItemModels = new();
@@ -311,7 +315,7 @@ public static class ContentRegistry
                 // state byte's open bit beside the facing (DoorState.OpenBit)
                 if (type.Openable)
                 {
-                    var open = ModelBakeSteps.BakeOpenModel(type, OpenModels[id]);
+                    var open = ModelBakeSteps.BakeExtraModel(type, OpenModels[id], "open");
                     ModelBakeSteps.ValidateFacingBake(type, open);
                     type.RotatedModels = [.. type.RotatedModels, .. HorizontalFacing.RotateModels(open)];
                     // A side-hinged block's mirrored closed and open models follow those, picked by
@@ -326,12 +330,18 @@ public static class ContentRegistry
                 }
             }
 
+            // A staged block (a crop, farmland) draws the model of the stage its state byte names
+            if (StageModels.TryGetValue(id, out var stages))
+                type.StageModels = Array.ConvertAll(stages, stage => ModelBakeSteps.BakeExtraModel(type, stage, "stage"));
+
             BlockType.OccludesById[id] = type.OccludesNeighbors;
             BlockType.FullCubeById[id] = type.Solid && type.Renderer == BlockRenderer.Model && !type.Fluid && baked.IsFullCube;
             BlockType.PassesLightById[id] = type.PassesLight;
             // A bellows leaves the chunk mesh while it is pressed down (BellowsSquash), which only the per-quad
             // path can do per cell, so it never joins the greedy pass
+            // nor does a staged block, whose look changes with the state byte the greedy pass never reads
             BlockType.GreedyById[id] = type.Renderer == BlockRenderer.Model && !type.Fluid && !type.IsBellows
+                                       && type.StageModels == null
                                        && ModelBakeSteps.BakesGreedy(baked);
         }
 
@@ -587,6 +597,7 @@ public static class ContentRegistry
         WorkRecipesList.Clear();
         BlockModels.Clear();
         OpenModels.Clear();
+        StageModels.Clear();
         ItemModels.Clear();
         BlockDefinitions.Clear();
         TextureSheetRegistry.Reset();

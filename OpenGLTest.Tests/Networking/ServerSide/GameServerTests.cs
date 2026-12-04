@@ -28,7 +28,6 @@ using VoxelEngine.Magic;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Tests.Networking;
 using VoxelEngine.Player;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
@@ -3459,6 +3458,78 @@ public sealed class GameServerTests : IDisposable
         // One swing, one harvest
         var again = SendWorld(reaper, WorldIntent.Reap(arena.Eye, aim, center));
         Assert.False(AwaitResult(reaper, again), "a second harvest was cut for one swing");
+    }
+
+    // Ticks until the watcher has heard cell (x, y, z) become id in stage state
+    private void AwaitHeard(NetworkClient watcher, Vector3 cell, ushort id, byte state, string what)
+    {
+        var inbox = InboxOf(watcher);
+        bool Heard() => inbox.Broadcast.Any(c => (c.X, c.Y, c.Z) == ((int)cell.X, (int)cell.Y, (int)cell.Z) && c.Id == id && c.State == state);
+        var sw = Stopwatch.StartNew();
+        while (!Heard() && sw.Elapsed.TotalSeconds < 10)
+            Tick(0.05);
+        Assert.True(Heard(), $"the watcher never heard {what}");
+    }
+
+    [Fact]
+    public void ARemoteFarmerTillsPlantsAndHarvestsOnTheServerAndEveryClientSeesIt()
+    {
+        using var farmer = Connect("Farmer");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(farmer.Server!.Value.Spawn);
+        var farmland = ContentRegistry.RequireBlock("farmland").Id;
+        var wheat = ContentRegistry.RequireBlock("wheat_crop");
+        var harvest = wheat.Harvest!;
+        var soil = arena.FloorAhead;
+        var crop = soil + Vector3.UnitY;
+
+        GrantAsSurvival(farmer, ContentRegistry.RequireItem("primitive_hoe").Id, 1);
+        Assert.True(AwaitResult(farmer, SendWorld(farmer, WorldIntent.Use(arena.Eye, arena.AimAtFloorAhead, soil))), "the till was refused");
+        Assert.Equal(farmland, CellAt(soil).Id);
+        AwaitHeard(watcher, soil, farmland, CellAt(soil).State, "the tilled farmland");
+
+        var seeds = ContentRegistry.RequireItem("wheat_seeds").Id;
+        GrantAsSurvival(farmer, seeds, 2);
+        Assert.True(AwaitResult(farmer, SendWorld(farmer, WorldIntent.Use(arena.Eye, arena.AimAtFloorAhead, soil))), "the planting was refused");
+        Assert.Equal((wheat.Id, harvest.Reset), CellAt(crop));
+        Assert.Equal(1, PlayerOf(farmer).Inventory.CountFor(seeds));
+        AwaitHeard(watcher, crop, wheat.Id, harvest.Reset, "the planted crop");
+
+        // Ripe, the next right-click takes the harvest and leaves the plant to grow again
+        SetCell(crop, wheat.Id, harvest.Ripe);
+        var aim = Vector3.Normalize(crop + new Vector3(0.5f, 0.4f, 0.5f) - arena.Eye);
+        Assert.True(AwaitResult(farmer, SendWorld(farmer, WorldIntent.Use(arena.Eye, aim, crop))), "the harvest was refused");
+        Assert.Equal((wheat.Id, harvest.Reset), CellAt(crop));
+        Assert.Contains(_world.Drops, d => d.BlockId == ContentRegistry.RequireItem("wheat").Id);
+        AwaitHeard(watcher, crop, wheat.Id, harvest.Reset, "the harvested crop's reset");
+    }
+
+    [Fact]
+    public void ARemoteScytheSweepHarvestsRipeCropsWithoutBreakingThem()
+    {
+        using var reaper = Connect("Reaper");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(reaper.Server!.Value.Spawn);
+        var farmland = ContentRegistry.RequireBlock("farmland").Id;
+        var wheat = ContentRegistry.RequireBlock("wheat_crop");
+        var harvest = wheat.Harvest!;
+        var center = new Vector3(arena.X + 1, arena.Y, arena.Z);
+        var crops = new List<Vector3>();
+        for (var dz = -1; dz <= 1; dz++)
+        {
+            var cell = center + new Vector3(0, 0, dz);
+            SetCell(cell - Vector3.UnitY, farmland);
+            SetCell(cell, wheat.Id, harvest.Ripe);
+            crops.Add(cell);
+        }
+        GrantAsSurvival(reaper, ContentRegistry.RequireItem("copper_scythe").Id, 1);
+        var aim = Vector3.Normalize(center + new Vector3(0.5f) - arena.Eye);
+
+        Assert.True(AwaitResult(reaper, SendWorld(reaper, WorldIntent.AttackWith(arena.Eye, aim, NetAttackKind.ScytheReap))), "the sweep was refused");
+        Assert.True(AwaitResult(reaper, SendWorld(reaper, WorldIntent.Reap(arena.Eye, aim, center))), "the sweep's harvest was refused");
+        Assert.All(crops, cell => Assert.Equal((wheat.Id, harvest.Reset), CellAt(cell)));
+        foreach (var cell in crops)
+            AwaitHeard(watcher, cell, wheat.Id, harvest.Reset, "a reaped crop's reset");
     }
 
     [Fact]

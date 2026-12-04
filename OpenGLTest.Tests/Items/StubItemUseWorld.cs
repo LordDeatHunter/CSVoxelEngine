@@ -205,5 +205,17 @@ internal sealed class StubItemUseWorld : IItemUseWorld
         return TowerToMark;
     }
 
+    /// <summary>Cells <see cref="Till"/> accepts, and every call it got.</summary>
+    public HashSet<(int, int, int)> Tillable { get; } = new();
+
+    public List<(int X, int Y, int Z)> TillCalls { get; } = new();
+
+    public bool Till(Vector3 cell)
+    {
+        var key = ((int)cell.X, (int)cell.Y, (int)cell.Z);
+        TillCalls.Add(key);
+        return Tillable.Contains(key);
+    }
+
     public void ConsumeSelected() => Consumed++;
 }

@@ -1,0 +1,6 @@
+{
+  // Farmland mines back into the dirt it was turned from
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "block/dirt", "count": 1 } ] }
+  ]
+}

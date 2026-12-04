@@ -1,0 +1,32 @@
+{
+  // Wheat: planted from wheat seeds on farmland only (supportBlock), so it pops when its soil stops being farmland.
+  // Its stage (the state byte) grows 0..3 when the wet farmland under it random-ticks (FarmlandTick); a right-click or a
+  // scythe on a ripe plant (stage 3) yields its harvest and sets it back to stage 0 (Farming/CropHarvest). Breaking it
+  // drops a seed, and a ripe plant its harvest too.
+  "sfx": "hit_grass",
+  "stepSfx": "step_grass",
+  "name": "Wheat",
+  "model": { "parent": "block/cross", "textures": { "cross": "wheat_stage0" } },
+  "stages": [
+    { "parent": "block/cross", "textures": { "cross": "wheat_stage0" } },
+    { "parent": "block/cross", "textures": { "cross": "wheat_stage1" } },
+    { "parent": "block/cross", "textures": { "cross": "wheat_stage2" } },
+    { "parent": "block/cross", "textures": { "cross": "wheat_stage3" } }
+  ],
+  "harvest": { "loot": "wheat_harvest", "ripe": 3, "reset": 0 },
+  "hardness": 0,
+  "flammable": true,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "sway": true,
+  "light": { "passes": true },
+  "hasItem": false,
+  "needsSupport": true,
+  "supportBlock": "farmland",
+  // A punch or a goblin throw reaches through the plant (BlockRaycaster sightOnly)
+  "blocksSight": false,
+  "loot": "wheat_crop",
+  "hitbox": { "min": [0.15, 0, 0.15], "max": [0.85, 0.85, 0.85] }
+}

@@ -1,0 +1,6 @@
+{
+  // Wild wheat: one wheat, which crafts into seeds (recipes/wheat_seeds.json)
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/wheat", "count": 1 } ] }
+  ]
+}

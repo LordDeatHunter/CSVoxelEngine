@@ -1,0 +1,7 @@
+{
+  // Planted on farmland by right-click (Farming/PlantCropItem); crafted from barley (recipes/barley_seeds.json)
+  "name": "Barley Seeds",
+  "description": "Right-click farmland to plant barley.",
+  "texture": "assets/textures/items/barley_seeds.png",
+  "use": { "action": "plant_crop", "block": "block/barley_crop" }
+}

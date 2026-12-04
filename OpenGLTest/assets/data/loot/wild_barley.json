@@ -1,0 +1,6 @@
+{
+  // Wild barley: one barley, which crafts into seeds (recipes/barley_seeds.json)
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/barley", "count": 1 } ] }
+  ]
+}

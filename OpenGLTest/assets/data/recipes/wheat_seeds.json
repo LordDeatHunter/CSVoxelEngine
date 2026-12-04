@@ -1,0 +1,8 @@
+{
+  // Threshing a sheaf of wheat for seed
+  "result": "item/wheat_seeds",
+  "count": 2,
+  "ingredients": [
+    { "item": "item/wheat", "count": 1 }
+  ]
+}

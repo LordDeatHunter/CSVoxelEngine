@@ -1,0 +1,8 @@
+{
+  // Threshing a sheaf of barley for seed
+  "result": "item/barley_seeds",
+  "count": 2,
+  "ingredients": [
+    { "item": "item/barley", "count": 1 }
+  ]
+}

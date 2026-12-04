@@ -482,7 +482,7 @@ public class World
     /// the clock runs off the summed <see cref="Update"/> deltas.
     /// <para>
     /// The constructor registers the world as live (<see cref="WorldSeed.BeginWorld"/>), so
-    /// <see cref="WorldSeed.Apply"/> refuses to run from here on: its worker threads read the
+    /// <see cref="WorldSeed.Apply(int, WorldGenProfile)"/> refuses to run from here on: its worker threads read the
     /// worldgen statics unsynchronized. <see cref="SaveAndDispose"/> is the teardown; it stops the
     /// workers and calls <see cref="WorldSeed.EndWorld"/> last. A constructor that throws stops what
     /// it started, closes its store and ends the world itself when workers joined.
@@ -987,6 +987,12 @@ public class World
         {
             foreach (var cell in ScytheSweep.Cells(center, sweep.Radius))
             {
+                // A ripe crop or cotton plant is picked, not cut: it stays standing, back at its reset stage
+                if (Interactions.Harvest.TryHarvestCell(cell))
+                {
+                    reaped++;
+                    continue;
+                }
                 var id = Edits.BlockIdAt(cell);
                 if (!ContentRegistry.IsInTag(sweep.Tag, id) || !Edits.BreakBlockFor(player, cell)) continue;
                 player.Quests?.OnBroke(id);
@@ -1714,7 +1720,7 @@ public class World
     /// the shared pools (<see cref="ChunkManager.ReleaseAll"/>, <see cref="LodManager.ReleaseAll"/>),
     /// the toppling-tree meshes are disposed and <see cref="WorldSeed.EndWorld"/> runs last. A
     /// timed-out join leaves all of that in place (freeing a slice a straggler may still write to
-    /// would be worse) and keeps <see cref="WorldSeed.Apply"/> illegal; the process must not open
+    /// would be worse) and keeps <see cref="WorldSeed.Apply(int, WorldGenProfile)"/> illegal; the process must not open
     /// another world then.</item>
     /// <item><paramref name="renderManager"/>, when given, forgets its references into this world
     /// (<see cref="RenderManager.ForgetWorld"/>); its pools and programs stay alive.</item>

@@ -167,6 +167,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         GrassSpread.cs         # grassSpread: covered grass dies to dirt, else greens one exposed dirt of its 18-neighborhood
         Soak.cs                # soak: dirt under water with enough water around turns to mud
         GrowDown.cs            # growDown: a vine grows into the air below its strand, up to VineMaxHangLength
+        FarmlandTick.cs        # farmland: moisture stage, grow the crop on wet farmland, dry bare or covered reverts to dirt
+        Ripen.cs               # ripen: a harvestable plant (cotton) grows one stage back toward ripe
       Support/                 # SupportPop: pops what a changed cell no longer holds up (leaf decay, random tick)
       MobDirector.cs           # World component: the per-frame mob job (the targets, the slime and goblin updates and
                                #   their damage, the blast shove, the mob list and its scenario spawn/damage seams,
@@ -757,6 +759,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         TerrainCanyons.cs      # Dynamic warped dry open-canyon cut after water planning, with shore and elevated-water guards
         TerrainShelves.cs      # Dynamic highland plateau lift and continuous narrow escarpment risers
         CottonGenerator.cs     # wild cotton clumps in the savanna (PlantClumps + a climate gate)
+        WildCropGenerator.cs   # Dynamic wild wheat (steppe) and wild barley (forest) clumps, one PlantClumpSpec per crop
         DesertWellGenerator.cs # the desert's ring-and-roof well, dug into sand over sandstone
         FallenLogGenerator.cs  # a rare 3-5 cell hollow log of the biome's tree species lying on the floor
         FlowerGenerator.cs     # meadow flowers on warm, open grass

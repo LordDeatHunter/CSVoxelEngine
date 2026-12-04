@@ -62,6 +62,8 @@ internal static class BlockLoader
                 ContentRegistry.ModelTintPending.Add((id, definition.ModelTint, path));
 
             ContentRegistry.BlockModels[id] = ResolveModel(definition.Model, path);
+            if (definition.Stages is { } stages)
+                ContentRegistry.StageModels[id] = Array.ConvertAll(stages, stage => ResolveModel(stage, path));
             ContentRegistry.BlockDefinitions[id] = definition;
             types[id] = type;
             RegisterTables(type, stackSolidAt);
@@ -153,6 +155,7 @@ internal static class BlockLoader
             hitboxes = PipeShape.Boxes(0);
             collidesByHitbox = solid;
         }
+        var stageCount = StageFieldRules.ParseStageCount(definition, renderer, horizontalFacing, stack.StackMax, fluid, path);
         var bodySurface = BlockFieldRules.ParseBodySurface(definition, renderer, fluid, solid, ground.MovementSpeed,
             collidesByHitbox, stack.StackMax, path);
 
@@ -237,6 +240,8 @@ internal static class BlockLoader
             SupportAbove = supportAbove,
             HangsFromItself = BlockFieldRules.ParseHangsFromItself(definition, supportAbove, path),
             RandomTick = BlockFieldRules.ParseRandomTick(definition, supportAbove, path),
+            StageCount = stageCount,
+            Harvest = StageFieldRules.ParseHarvest(definition, stageCount, path),
             HasHorizontalFacing = horizontalFacing,
             FacingFromLook = facingFromLook,
             FacesViewer = facesViewer,

@@ -554,6 +554,11 @@ inside the cell (so centers are at least `MinCenterSpacing` apart), a disc whose
 cells always belong and whose rest thin toward the rim, and a column asks every cell that can reach
 it, so a clump is never cut at a cell or chunk border. A pure hash of (cell, seed), no noise, so no
 reseed; a later clumped plant needs only its own spec and gate.
+**Wild crops** are the second user (`WildCropGenerator`, Dynamic worlds only so the Legacy recipe stays frozen):
+`wild_wheat` clumps on the steppe and `wild_barley` clumps in the forest, each crop its own `PlantClumpSpec` (the
+shared `WorldFeatureConfig.WildCrop*` shape, its own salt) gated by the undithered biome at the clump's center, stamped
+right after the cotton on dry grass with air above, off beaches and water columns. Breaking one drops the plant
+(`wheat`, `barley`) that crafts into its seeds (see "**Farming**" in `content-blocks-items.md`); `WildCropTests`.
 How a tree is grown, stamped, felled and decays is in `### Trees`. Mob spawning (`MobSpawner`,
 shared by slimes and goblins) takes a column whose biome spawns mobs (`MobSpawner.SpawnsMobs`:
 every land biome, so only the ocean spawns nothing; a supplied column's stored biome, a generated column's undithered

@@ -24,6 +24,7 @@ internal sealed class BlockLinkResolver
     private readonly List<(ushort Id, string Target, string Path)> _pick = [];
     private readonly List<(ushort Id, string Stump, string Path)> _stump = [];
     private readonly List<(ushort Id, string Holder, string Path)> _support = [];
+    private readonly List<(ushort Id, string Target, string Path)> _till = [];
     private readonly List<(ushort Id, string? Pile, float? Weight, string Path)> _pebbles = [];
     private readonly List<(ushort Id, string? Item, string? Tile, string Path)> _pileSecondary = [];
 
@@ -53,6 +54,8 @@ internal sealed class BlockLinkResolver
             _stump.Add((id, definition.Wood.Stump, path));
         if (definition.PickAs != null)
             _pick.Add((id, definition.PickAs, path));
+        if (definition.TillsTo != null)
+            _till.Add((id, definition.TillsTo, path));
         if (definition.Pebbles != null)
             _pebbles.Add((id, definition.Pebbles.Pile, definition.Pebbles.Weight, path));
         if (definition.PileSecondary != null)
@@ -112,7 +115,7 @@ internal sealed class BlockLinkResolver
         {
             var type = types[pendingId];
             type.RandomTickTargetId = ResolveFluidLink(target, "randomTick.target", pendingPath,
-                requireFluid: type.RandomTick == RandomTickKind.Soak, ownerId: pendingId);
+                requireFluid: type.RandomTick is RandomTickKind.Soak or RandomTickKind.Farmland, ownerId: pendingId);
             type.RandomTickBecomesId = ResolveFluidLink(becomes, "randomTick.becomes", pendingPath, requireFluid: false, ownerId: pendingId);
             if (type.RandomTickBecomesId == pendingId)
                 throw new InvalidOperationException($"Block '{pendingPath}' names itself in randomTick.becomes.");
@@ -189,6 +192,15 @@ internal sealed class BlockLinkResolver
             if (holderId == pendingId)
                 throw new InvalidOperationException($"Block '{pendingPath}' names itself in supportBlock.");
             owner.SupportBlockId = holderId;
+        }
+
+        // A hoe's result may load before or after the block it tills (dirt before farmland, grass after)
+        foreach (var (pendingId, target, pendingPath) in _till)
+        {
+            var tilled = ResolveFluidLink(target, "tillsTo", pendingPath, requireFluid: false, ownerId: pendingId);
+            if (tilled == pendingId)
+                throw new InvalidOperationException($"Block '{pendingPath}' names itself in tillsTo.");
+            types[pendingId].TillsToId = tilled;
         }
 
         // A pile's second rock: the item is resolved by name alone (items load after blocks), the tile must be a block

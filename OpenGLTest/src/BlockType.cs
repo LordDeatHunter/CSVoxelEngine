@@ -680,12 +680,14 @@ public sealed record BlockType
 
     /// <summary>
     /// The model a cell of this block with state byte <paramref name="state"/> draws: a log lying on its side its
-    /// <see cref="LyingModels"/> entry, a facing, openable or multiblock anchor its <see cref="RotatedModels"/> shape, and
-    /// anything else its <see cref="BakedModel"/>. The one rule the chunk mesher reads (and through it the mining and
-    /// placement pop, which draws the cell's own chunk geometry).
+    /// <see cref="LyingModels"/> entry, a facing, openable or multiblock anchor its <see cref="RotatedModels"/> shape, a
+    /// staged block (a crop) its stage's <see cref="StageModels"/> entry, and anything else its <see cref="BakedModel"/>.
+    /// The one rule the chunk mesher reads (and through it the mining and placement pop, which draws the cell's own chunk
+    /// geometry).
     /// </summary>
     public BakedModel? ModelForState(byte state)
     {
+        if (StageModels != null) return StageModels[Math.Min(state, StageModels.Length - 1)];
         var lyingAxis = LyingModels != null ? WoodState.LyingAxis(state) : -1;
         if (lyingAxis >= 0) return LyingModels![lyingAxis];
         return RotatedModels != null ? RotatedModels[ShapeIndex(state, RotatedModels.Length)] : BakedModel;
@@ -787,6 +789,19 @@ public sealed record BlockType
     /// <summary>The block a random tick turns this one into (<c>randomTick.becomes</c>: covered grass's
     /// dirt, soaked dirt's mud), or 0.</summary>
     public ushort RandomTickBecomesId { get; internal set; }
+
+    /// <summary>The model of each growth stage (<c>stages</c>), picked by the state byte (<see cref="ModelForState"/>,
+    /// a stage past the last draws the last); null for a block with one look.</summary>
+    public BakedModel[]? StageModels { get; internal set; }
+
+    /// <summary>How many <c>stages</c> the block has (0 without), so the loaders can check a stage before the bake.</summary>
+    public byte StageCount { get; init; }
+
+    /// <summary>What harvesting a ripe cell yields and leaves (<c>harvest</c>), or null.</summary>
+    public HarvestProfile? Harvest { get; init; }
+
+    /// <summary>The block a hoe turns this one into (<c>tillsTo</c>: dirt and grass into farmland), or 0.</summary>
+    public ushort TillsToId { get; internal set; }
 
     /// <summary>What happens when the block is destroyed.</summary>
     public BlockBreakAction OnBreak { get; init; } = BlockBreakAction.Drop;
