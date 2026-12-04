@@ -60,6 +60,10 @@ public static class OutpostConfig
     /// <summary>A gallery's timber frame stands every this many blocks, a lantern hangs under every
     /// <see cref="LanternEveryFrames"/>th, and this share of its roof cells holds a cobweb.</summary>
     public const int FrameStep = 5;
+
+    /// <summary>How many cells high a gallery is dug, and so how far its frame's posts and lintel beam reach: the
+    /// lintel is the top row, a hanging lantern the row under it.</summary>
+    public const int GalleryHeight = 4;
     public const int LanternEveryFrames = 3;
     public const float GalleryWebChance = 0.08f;
 
