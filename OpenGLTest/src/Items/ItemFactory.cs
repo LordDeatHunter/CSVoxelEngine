@@ -126,7 +126,7 @@ public static class ItemFactory
             ItemUseAction.PlaceIngot => new PlaceIngotItem(spec),
             ItemUseAction.IgniteCampfire => new IgniteItem(spec),
             ItemUseAction.Heal => new HealItem(spec),
-            ItemUseAction.GrowTree => new GrowTreeItem(spec),
+            ItemUseAction.Grow => new GrowItem(spec),
             ItemUseAction.PlantTree => new PlantTreeItem(spec),
             ItemUseAction.RestoreMana => new RestoreManaItem(spec),
             ItemUseAction.Summon => new SummonItem(spec),

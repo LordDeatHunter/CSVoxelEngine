@@ -129,12 +129,12 @@ public interface IItemUseWorld
     bool RestoreMana(float share);
 
     /// <summary>
-    /// Grows the tree the targeted cell belongs to (ash on a trunk or a canopy) by a few pulses
+    /// Grows what the targeted cell is (ash): the tree it belongs to by a few pulses
     /// (<see cref="SimulationConfig.AshGrowthPulses"/>), through the same reactive growth
-    /// path a sapling uses. False when the cell holds no tree, so the use is never spent for
-    /// nothing.
+    /// path a sapling uses, or the unripe crop it holds by <see cref="FarmingConfig.AshCropStages"/> stages. False when the
+    /// cell holds neither (or a ripe crop), so the use is never spent for nothing.
     /// </summary>
-    bool GrowTree(Vector3 cell);
+    bool Grow(Vector3 cell);
 
     /// <summary>
     /// Plants a sapling of <paramref name="species"/> on the ground cell the aim hit

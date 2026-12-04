@@ -3572,6 +3572,28 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ARemoteAshUseGrowsAnUnripeCropOnTheServerAndEveryClientSeesIt()
+    {
+        using var farmer = Connect("Farmer");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(farmer.Server!.Value.Spawn);
+        var wheat = ContentRegistry.RequireBlock("wheat_crop");
+        var harvest = wheat.Harvest!;
+        var crop = arena.FloorAhead + Vector3.UnitY;
+        SetCell(arena.FloorAhead, ContentRegistry.RequireBlock("farmland").Id, 0);
+        SetCell(crop, wheat.Id, harvest.Reset);
+        var ash = ContentRegistry.RequireItem("ash").Id;
+        GrantAsSurvival(farmer, ash, 1);
+
+        var aim = Vector3.Normalize(crop + new Vector3(0.5f, 0.4f, 0.5f) - arena.Eye);
+        Assert.True(AwaitResult(farmer, SendWorld(farmer, WorldIntent.Use(arena.Eye, aim, crop))), "the ash was refused");
+        var grown = CellAt(crop);
+        Assert.Equal(wheat.Id, grown.Id);
+        Assert.True(grown.State > harvest.Reset && grown.State <= harvest.Ripe);
+        Assert.Equal(0, PlayerOf(farmer).Inventory.CountFor(ash));
+        AwaitHeard(watcher, crop, wheat.Id, grown.State, "the fertilized crop's new stage");
+    }
+    [Fact]
     public void ARemoteScytheSweepHarvestsRipeCropsWithoutBreakingThem()
     {
         using var reaper = Connect("Reaper");
