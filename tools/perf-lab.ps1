@@ -21,16 +21,28 @@
 .PARAMETER Top
     How many of the costliest sections each row lists.
 
+.PARAMETER Graphics
+    Graphics variants to compare: each is a VOXEL_GRAPHICS value (a preset and/or option=value list, see
+    "Test worlds and the perf lab" in docs/agents/dev-tools.md), 'saved' for the saved settings; separate them with ';' (a variant holds commas). Every
+    scenario runs once per variant, the variants back to back, so a toggle's cost is read from adjacent runs.
+
+.PARAMETER Repeat
+    How many rounds of every scenario and variant to run (interleaved: round 1 of every variant, then round 2).
+    The summary averages the rounds and shows the spread of the GPU column.
+
 .EXAMPLE
     pwsh tools/perf-lab.ps1
     pwsh tools/perf-lab.ps1 -Scenario void,flat,water
+    pwsh tools/perf-lab.ps1 -Scenario worldgen -Graphics 'high;high,shadows=off;high,waterreflections=off' -Repeat 3
 #>
 param(
     [string[]]$Scenario,
     [string]$Out,
     [double]$Time = 147,
     [int]$Top = 6,
-    [int]$TimeoutSeconds = 300
+    [int]$TimeoutSeconds = 300,
+    [string[]]$Graphics = @(''),
+    [int]$Repeat = 1
 )
 
 $ErrorActionPreference = 'Stop'
@@ -69,16 +81,25 @@ function Get-Mean($values) {
     return ($list | Measure-Object -Average).Average
 }
 
+# pwsh -File passes 'a','b' as one string too; a variant itself holds commas, so only ';' splits there
+$Graphics = @($Graphics | ForEach-Object { $_ -split ';' } | ForEach-Object { if ($_ -eq 'saved') { '' } else { $_ } })
+if (-not $Graphics) { $Graphics = @('') }
+
 $rows = [System.Collections.Generic.List[object]]::new()
+foreach ($round in 1..$Repeat) {
 foreach ($name in $Scenario) {
+foreach ($variant in $Graphics) {
     $script = Join-Path $labDir "$name.json"
     if (-not (Test-Path $script)) { Write-Warning "No scenario $script"; continue }
-    $log = Join-Path $Out "$name.log"
-    Write-Host "== $name" -ForegroundColor Cyan
+    $label = if ($variant) { $variant } else { 'saved' }
+    $tag = ($label -replace '[^A-Za-z0-9=]+', '_') -replace '=', '-'
+    $log = Join-Path $Out "$name.$tag.r$round.log"
+    Write-Host "== $name [$label] round $round" -ForegroundColor Cyan
 
     $env:VOXEL_DEBUG = '1'
     $env:VOXEL_SCRIPT = $script
     $env:VOXEL_TIME = "$Time"
+    if ($variant) { $env:VOXEL_GRAPHICS = $variant } else { Remove-Item Env:VOXEL_GRAPHICS -ErrorAction SilentlyContinue }
     try {
         $process = Start-Process -FilePath $exe -WorkingDirectory $game -RedirectStandardOutput $log `
             -RedirectStandardError "$log.err" -PassThru -NoNewWindow
@@ -88,7 +109,7 @@ foreach ($name in $Scenario) {
         }
     }
     finally {
-        Remove-Item Env:VOXEL_DEBUG, Env:VOXEL_SCRIPT, Env:VOXEL_TIME -ErrorAction SilentlyContinue
+        Remove-Item Env:VOXEL_DEBUG, Env:VOXEL_SCRIPT, Env:VOXEL_TIME, Env:VOXEL_GRAPHICS -ErrorAction SilentlyContinue
     }
 
     $samples = [ordered]@{}
@@ -117,7 +138,7 @@ foreach ($name in $Scenario) {
         }
         $costliest = $sections | Sort-Object { [Math]::Max($_.cpu, $_.gpu) } -Descending | Select-Object -First $Top
         $rows.Add([pscustomobject]@{
-            scenario = $name; phase = $phase; n = $list.Count
+            scenario = $name; phase = $phase; graphics = $label; round = $round; n = $list.Count
             frameMs = [Math]::Round((Get-Mean ($list | ForEach-Object frame)), 2)
             fps = [Math]::Round((Get-Mean ($list | ForEach-Object fps)), 0)
             cpuMs = [Math]::Round((Get-Mean ($list | ForEach-Object cpu)), 2)
@@ -129,14 +150,33 @@ foreach ($name in $Scenario) {
         })
     }
 }
+}
+}
 
-$rows | Select-Object scenario, phase, n, frameMs, fps, cpuMs, gpuMs, chunks, visible, top | Format-Table -AutoSize -Wrap
+$rows | Select-Object scenario, phase, graphics, round, n, frameMs, fps, cpuMs, gpuMs, chunks, visible, top | Format-Table -AutoSize -Wrap
+
+if ($Repeat -gt 1 -or $Graphics.Count -gt 1) {
+    # One row per scenario, phase and variant over the rounds: means, plus the GPU column's per-round range
+    $summary = $rows | Group-Object scenario, phase, graphics | ForEach-Object {
+        $group = $_.Group
+        $gpus = @($group | ForEach-Object gpuMs | Where-Object { $null -ne $_ })
+        [pscustomobject]@{
+            scenario = $group[0].scenario; phase = $group[0].phase; graphics = $group[0].graphics; rounds = $group.Count
+            frameMs = [Math]::Round((Get-Mean ($group | ForEach-Object frameMs)), 2)
+            cpuMs = [Math]::Round((Get-Mean ($group | ForEach-Object cpuMs)), 2)
+            gpuMs = if ($gpus) { [Math]::Round((Get-Mean $gpus), 2) } else { $null }
+            gpuRange = if ($gpus) { '{0:F2}-{1:F2}' -f ($gpus | Measure-Object -Minimum).Minimum, ($gpus | Measure-Object -Maximum).Maximum } else { '' }
+        }
+    }
+    Write-Host 'Summary over rounds' -ForegroundColor Cyan
+    $summary | Format-Table -AutoSize
+}
 
 # Wide CSV: one column pair (cpu, gpu) per section, for diffing two runs
 $allSections = $rows | ForEach-Object { $_.sections.name } | Sort-Object -Unique
 $csv = foreach ($row in $rows) {
     $record = [ordered]@{
-        scenario = $row.scenario; phase = $row.phase; n = $row.n; frameMs = $row.frameMs; fps = $row.fps
+        scenario = $row.scenario; phase = $row.phase; graphics = $row.graphics; round = $row.round; n = $row.n; frameMs = $row.frameMs; fps = $row.fps
         cpuMs = $row.cpuMs; gpuMs = $row.gpuMs; chunks = $row.chunks; visible = $row.visible
     }
     foreach ($section in $allSections) {

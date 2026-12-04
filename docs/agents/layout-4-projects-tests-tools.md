@@ -181,7 +181,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   entity numeric-field admission (EntitySaveNumericAdmissionTests)
   Settings/                    # the recommended-preset rule (never higher on a weaker machine, the integrated cap,
                                #   software and unknown hardware, the GPU kind from real strings) and the presets
-                               #   (apply every option, Custom after an edit, first start vs a saved file, Reset)
+                               #   (apply every option, Custom after an edit, first start vs a saved file, Reset), the
+                               #   VOXEL_GRAPHICS override's token order and rejects (GraphicsOverrideTests)
   Simulation/                  # the main-thread simulations: fluids, falling blocks, leaf decay, tree growth
                                #   and felling, saplings, the stations, drops, the mob managers and spawning; the random
                                #   tick (RandomTickTests: grass spread and die-back, vine growth and its cap, the clock;
@@ -394,7 +395,8 @@ tools/                                # asset generators: models, animation clip
                                       #   hide, leather, bark) and the rock salt tile; --check
   generate-wiki-shots.mjs             # the wiki's screenshot scenarios (visual-examples/wiki-*.json) and wiki/data/screenshots.json from one spec of poses and captions
   perf-lab.ps1                        # runs visual-examples/perf-lab/*.json (one feature per test world) and tabulates
-                                      #   frame/CPU/GPU and the costliest sections per marked phase, plus results.csv
+                                      #   frame/CPU/GPU and the costliest sections per marked phase, plus results.csv;
+                                      #   -Graphics runs each scenario once per VOXEL_GRAPHICS variant, -Repeat interleaves rounds
   scroll-sprite.py                    # utility: lays one sprite out as a scrolling animation sheet (frames wrapped toward a direction,
                                       #   N px/frame, vertical/horizontal/square), PNG in and out, stdlib only
   generate-farming-textures.py        # deterministic placeholder farming art: farmland dry/wet, wheat and barley stages, wild

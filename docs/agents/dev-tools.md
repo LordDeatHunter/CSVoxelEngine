@@ -234,7 +234,16 @@ flat-nolod, water, shapes, trees, mobs and the generated world as the reference)
 the `perf` lines after each mark (the first dropped, as its window straddles the mark) and prints one row per
 phase (frame, fps, CPU, GPU, chunks, the costliest sections) plus a `results.csv` with every section. Compare
 rows of one run (machine clocks drift between sessions), and set the generated world's settled row against
-the sum of the isolated ones.
+the sum of the isolated ones. To price a graphics feature, `-Graphics 'high;high,shadows=off'` runs every scenario
+once per variant back to back and `-Repeat 3` interleaves rounds (round 1 of every variant, then round 2), adding a
+summary over the rounds with the GPU column's range. Each variant is a `VOXEL_GRAPHICS` value
+(`Settings/GraphicsOverride`, applied by `DevDiagnostics.ApplyGraphicsOverride` after the saved or recommended
+graphics are in, never saved unless the settings page saves): comma-separated tokens applied in order, a preset
+(`low`, `medium`, `high`, `ultra`, `recommended`) or `option=value` with a `GraphicsOptions` member name, case
+ignored (`shadows=off`, `cloudopacity=0`, `reflectionindex=2`); unknown tokens are logged and skipped. Without it a
+scripted run uses the settings file, which differs per machine and session, so pin `high` for comparable rows. On a
+shared machine the whole-frame `gpu` column swings with other processes' GPU work; compare per-pass GPU rows, or
+alternate the two cases inside one process.
 
 **Releases (GitHub Actions).** `.github/workflows/release.yml` builds and publishes game builds, and only when asked:
 a push to `master` where **any commit message of the push contains `[release]`**, or a manual run (Actions tab, "Release",

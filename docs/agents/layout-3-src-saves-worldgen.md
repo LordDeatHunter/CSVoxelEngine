@@ -55,6 +55,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       PresetRecommender.cs     # the pure classification: KindOf (renderer and vendor patterns), Recommend (GPU tier, core
                                #   and RAM caps)
       RecommendedGraphics.cs   # the startup hardware and its preset: Startup (log; first start applies and saves), Apply
+      GraphicsOverride.cs      # the VOXEL_GRAPHICS dev override: presets and option=value tokens applied in order
     Simulation/                # the main-thread simulations World owns: gravity, TNT, tree growth,
                                #   saplings, the stations (campfire, quern, kiln, casting), drops, the mob managers
                                #   and spawner; the fluids are in Fluids/ and leaf decay in LeafDecay/ below
