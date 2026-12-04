@@ -112,7 +112,7 @@ internal sealed class SpellBlockImpact
     private void Grow(SpellPart element, ushort id, Vector3 cell, Vector3 normal)
     {
         if (TreeSpeciesRegistry.ForBlock(id) != null)
-            _use.GrowTree(cell);
+            _use.Grow(cell);
         else if (element.Plant != null)
             _use.PlantTree(element.Plant, cell, normal);
     }

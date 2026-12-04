@@ -10,6 +10,9 @@
 
 - [ ] **Arid strata** — `blocks/red_sandstone.png` and `blocks/ochre_clay.png` are generated 32x32 opaque stand-ins. Replace with hand-drawn rust and warm ochre stone tiles; keep seamless cube faces, opaque pixels and distinct band colors.
 
+- [ ] **Raw crucible** — `items/crucible_raw.png` is `items/crucible.png` lifted and grayed toward wet clay (generated
+  once in Python; no generator to remove). Draw the unfired bowl as its own 32x32 sprite that reads apart from the fired
+  crucible (paler, softer, no fired sheen).
 - [ ] **Everfuels** — `items/everfuel.json` (Eternal Everfuel) and `items/fragile_everfuel.json` both reuse `items/coal.png`; give each its own 32x32 sprite (the fragile one visibly cracked or brittle) so the two read apart from coal and from each other.
 - [ ] **Stumps** — `blocks/<species>_stump.json` reuse each log's side and end tiles on `models/block/stump.json`; give them their own cut-wood tile if the ring should differ from a log's end.
 - [ ] **Jungle** — `blocks/jungle_mud.png` is the dirt tile darkened (generated once in PowerShell; no generator to remove), and `jungle_log`, `jungle_leaves`, `jungle_stump` and the distinct `jungle_giant_*` blocks reuse the oak log/leaf tiles; give them their own jungle art (a mossy mud, a darker bark, broad glossy leaves). Keep `jungle_mud.png` 32x32.
@@ -314,6 +317,9 @@ fully opaque and tileable on both axes.
 
 - [ ] **Oak trapdoor tile** — `oak_trapdoor.png`. Fully opaque (holes would need `cutout: true` on
   `oak_trapdoor.json`); the models crop it with default UVs.
+- [ ] **Potter's table** — `models/block/potters_table.json` is hand-written JSON boxes (a plank top on four log legs
+  with a 1 px clay pad) wearing `oak_planks`, `oak_log_side` and `mud`. Give it its own tiles or a Blockbench model;
+  keep the work surface (the pad's top) at the block's `workstation.surface` (14/16) and one hitbox box per element.
 - [ ] **Anvil** — `anvil.png`. The model crops it with default UVs across the base, waist, top and
   horn, so every part must read on its own. Keep it symmetric.
 - [ ] **Bellows** — `bellows_side.png`, `bellows_top.png` on a plain cube (`blocks/bellows.json`); the block wants a

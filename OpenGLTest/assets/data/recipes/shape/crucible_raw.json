@@ -1,0 +1,9 @@
+{
+  // A raw crucible, a clay bowl shaped out of four mudballs on the potter's table; put back on the table it returns
+  // them. Fires into the crucible on a lit campfire via cook/crucible_raw.json.
+  "input": "item/mudball",
+  "inputCount": 4,
+  "result": "item/crucible_raw",
+  "count": 1,
+  "hits": 8
+}

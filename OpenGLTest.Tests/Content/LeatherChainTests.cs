@@ -67,7 +67,7 @@ public sealed class LeatherChainTests
     [Fact]
     public void BothLeatherStationsTakeAKnifeThatIsCraftedWithoutIron()
     {
-        var stations = BlockType.Types.Values.Where(b => b.WorkStation is { } p && p.Recipes != "forge").ToList();
+        var stations = BlockType.Types.Values.Where(b => b.WorkStation is { BareHanded: false } p && p.Recipes != "forge").ToList();
         Assert.NotEmpty(stations);
         foreach (var station in stations)
         {

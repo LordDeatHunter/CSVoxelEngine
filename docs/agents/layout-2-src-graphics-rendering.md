@@ -100,7 +100,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       CrucibleInventory.cs     # GL-free helper that adds a crucible and hands back its stack
       CrucibleItem.cs          # a vessel whose molten contents ride on its own ItemStack
       FirestarterItem.cs       # the firestarter's own code class: the worked example of a per-item override
-      GrowTreeItem.cs          # grows the tree the targeted cell belongs to by a few pulses (ash on a trunk or a canopy)
+      GrowItem.cs              # ash: grows the tree the targeted cell belongs to by a few pulses, or the unripe crop it holds by a few stages
       GuardProfile.cs          # how an item guards (JSON guard): stamina per block, raise time, heavy blows, sound
       HeavyProfile.cs          # a sword's charged heavy blow (JSON heavy): charge time, damage factor, stamina cost
       HealItem.cs              # restores health (a bandage): heals the player the use

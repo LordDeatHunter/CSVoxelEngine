@@ -112,10 +112,11 @@ public sealed class IronChainTests
         Assert.All(ContentRegistry.CraftingRecipes.Where(r => r.Ingredients.Any(i => forged.Any(f => i.Accepts(f.ResultId)))),
             r => Assert.True(obtainable.Contains(r.ResultId), $"{r.Name} needs a forged part but cannot be reached"));
 
-        // A station of that recipe folder whose block and tool are both obtainable
+        // A station of that recipe folder whose block and tool (none for a bare-handed one) are both obtainable
         bool HasStation(string station) => BlockType.Types.Values.Any(b => b.WorkStation is { } profile
             && profile.Recipes == station && obtainable.Contains(b.Id)
-            && ItemRegistry.All.Any(i => obtainable.Contains(i.Id) && ContentRegistry.IsInTag(profile.ToolTag, i.Id)));
+            && (profile.ToolTag is not { } tool
+                || ItemRegistry.All.Any(i => obtainable.Contains(i.Id) && ContentRegistry.IsInTag(tool, i.Id))));
     }
 
     [Fact]

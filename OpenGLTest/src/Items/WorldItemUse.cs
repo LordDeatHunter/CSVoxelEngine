@@ -390,13 +390,30 @@ internal sealed class WorldItemUse : IItemUseWorld
         return false;
     }
 
-    bool IItemUseWorld.GrowTree(Vector3 cell)
+    bool IItemUseWorld.Grow(Vector3 cell)
     {
+        var (x, y, z) = cell.BlockCell();
+        // A growing crop (a harvest it has not reached the ripe stage of) takes a few stages toward ripe through the state
+        // write's edit path; the server's write reaches every client, a client's own is its prediction. The aim ray passes
+        // through a crop's thin model onto the soil under it, so the cell above the aimed one counts too
+        if (TryGrowCrop(x, y, z) is { } crop) return crop;
+        if (TryGrowCrop(x, y + 1, z) is { } cropAbove) return cropAbove;
+
         // The aimed cell names the species (its wood or leaves); the growth writer then finds
         // the tree's root (up the wood's parent chain, or down that column) and feeds it the
         // species' pulses per use, or plants a sapling when there is none
         if (TreeSpeciesRegistry.ForBlock(Edits.BlockIdAt(cell)) is not { } species) return false;
         return _world.TryGrowTree(species.Name, (int)cell.X, (int)cell.Y, (int)cell.Z, species.FeedPulses).Succeeded;
+    }
+
+    // Null when the cell holds no harvestable plant; else whether it grew (false on a ripe one)
+    private bool? TryGrowCrop(int x, int y, int z)
+    {
+        if (!_chunkManager.TryGetCell(x, y, z, out var id, out var state) || BlockType.ById[id]?.Harvest is not { } harvest)
+            return null;
+        if (harvest.IsRipe(state)) return false;
+        Interactions.WriteCellState(new Vector3(x, y, z), harvest.Advance(state, FarmingConfig.AshCropStages));
+        return true;
     }
 
     bool IItemUseWorld.Till(Vector3 cell)

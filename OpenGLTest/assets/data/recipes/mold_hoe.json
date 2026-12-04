@@ -1,9 +1,0 @@
-{
-  // Three mudballs pressed into a raw hoe-head cast mold. Uncrafts back through
-  // mudball_from_mold_hoe.json, and fires on a lit campfire via cook/mold_hoe.json.
-  "result": "block/mold_hoe",
-  "count": 1,
-  "ingredients": [
-    { "item": "item/mudball", "count": 3 }
-  ]
-}

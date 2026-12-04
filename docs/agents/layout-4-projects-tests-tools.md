@@ -125,7 +125,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Interaction/                 # raycast and targeting, mining, combat and the slice combo,
                                #   placement, support, doors and stairs, multiblocks, the selection
                                #   outline, the bow's shot (BowShotTests), the stray on the move (AimSpreadTests), the slingshot's ammo, damage and fork hold (SlingshotTests), the cobweb and its blade and fall flags
-                               #   (CobwebTests), the rope's climb, chain and flags (RopeTests), a blade's on-hit
+                               #   (CobwebTests), the rope's climb, chain and flags (RopeTests), the potter's table
+                               #   (PotteryWorldTests), a blade's on-hit
                                #   effects (OnHitEffectsTests); its own helper
                                #   SupportTestWorld
   DevStudio/                   # the OpenGLTest.DevStudio project: the timeline, the
@@ -197,7 +198,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   cooldown and its save, the den's spider spawns, the webshot bow's temporary webs
     Leatherwork/               # the tanning vat: water, bark and batch rules, the pause, the finish, collect, sweep, save, wire
     WorkStations/              # the work station on the anvil and the fleshing beam: stack, offer, pick or auto-pick, hits,
-                               #   a result waiting for its collect item, sweep, save, wire
+                               #   a result waiting for its collect item, sweep, save, wire; the pool station (PoolStationTests)
     Chests/                    # chests, tower chests, the underground ruin chests' cave biome tables (CaveChestTests) and
                                #   the lid: open while viewed, the wobble, the model's facing, no chunk quads (ChestLidTests)
     Tower/                     # the skeleton manager: forced spawn and the hard cap, no natural spawn, rake, arrows,

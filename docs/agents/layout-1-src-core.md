@@ -366,7 +366,7 @@ OpenGLTest/
         CookRecipeDefinition.cs # JSON shape of assets/data/recipes/cook/<name>.json
         CrushRecipeDefinition.cs # JSON shape of assets/data/recipes/crush/<name>.json
         EntityDefinition.cs    # JSON shape of assets/data/entities/<name>.json
-        WorkRecipeDefinition.cs # JSON shape of assets/data/recipes/<station>/<result>.json (forge, scrape, cut): input +
+        WorkRecipeDefinition.cs # JSON shape of assets/data/recipes/<station>/<result>.json (forge, scrape, cut, shape): input +
                                #   inputCount -> result + count in hits, optional byproduct and collectWith
         MeltRecipeDefinition.cs # block/item -> (material, ml)
         MoltenMaterialDefinition.cs # a molten metal: id, tile, tint
@@ -513,7 +513,8 @@ OpenGLTest/
         TuyereCells.cs         # the shared tuyere rule: validate the cells against a volume, and match a turned bellows cell
         TanningProfile.cs      # a tanning vat's compiled `tanning` object: input, result per input, tannin, water item,
                                #   capacity, seconds, liquid height
-        WorkStationProfile.cs  # a work station's compiled `workstation` object: tool tag, recipe folder, surface height
+        WorkStationProfile.cs  # a work station's compiled `workstation` object: tool tag (null: an empty hand), recipe
+                               #   folder, surface height, stack, pool
         StationPort.cs         # one slot of a station a pipe works: fuel, melt, bake/baked, carburize/steel, ore, bloom, ...
         StationPortCatalog.cs  # which ports each station block has (a part its anchor's), in or out, their names
         SpritePose.cs          # the face-up pose and size-dependent resting lift

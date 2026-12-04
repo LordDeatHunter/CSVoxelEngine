@@ -115,6 +115,57 @@ public sealed class FarmingTests : IDisposable
     }
 
     [Fact]
+    public void AshGrowsAnUnripeCropTowardRipeNeverPastItAndSpendsOnePerUse()
+    {
+        _world.Set(X, _ground, Z, Farmland);
+        _world.Set(X, _ground + 1, Z, Wheat, BlockType.ById[Wheat]!.Harvest!.Reset);
+        var ash = Item("ash");
+        Hold(ash, 20);
+        var ripe = Ripe;
+
+        byte last = _world.StateAt(X, _ground + 1, Z);
+        var uses = 0;
+        while (last != ripe)
+        {
+            Assert.True(RightClickAt(X, _ground + 1, Z), "ash was refused on an unripe crop");
+            uses++;
+            var now = _world.StateAt(X, _ground + 1, Z);
+            Assert.True(now > last && now <= ripe);
+            last = now;
+            Assert.Equal(20 - uses, _world.Player.Inventory.CountFor(ash));
+            Assert.True(uses < 20);
+        }
+
+        // Ripe, the click harvests instead (the harvest comes first in the chain) and the stack keeps its ash
+        Assert.True(RightClickAt(X, _ground + 1, Z));
+        Assert.Equal(BlockType.ById[Wheat]!.Harvest!.Reset, _world.StateAt(X, _ground + 1, Z));
+        Assert.Equal(20 - uses, _world.Player.Inventory.CountFor(ash));
+    }
+
+    [Fact]
+    public void AshAimedAtTheSoilUnderAnUnripeCropGrowsTheCrop()
+    {
+        _world.Set(X, _ground, Z, Farmland);
+        var reset = BlockType.ById[Wheat]!.Harvest!.Reset;
+        _world.Set(X, _ground + 1, Z, Wheat, reset);
+        Hold(Item("ash"));
+
+        Assert.True(RightClickAt(X, _ground, Z));
+        Assert.True(_world.StateAt(X, _ground + 1, Z) > reset);
+    }
+
+    [Fact]
+    public void AshOnAPickedCottonPlantRipensItAgain()
+    {
+        var cotton = ContentRegistry.RequireBlock("cotton_plant");
+        _world.Set(X, _ground, Z, Block("dirt"));
+        _world.Set(X, _ground + 1, Z, cotton.Id, cotton.Harvest!.Reset);
+        Hold(Item("ash"));
+
+        Assert.True(RightClickAt(X, _ground + 1, Z));
+        Assert.True(cotton.Harvest.IsRipe(_world.StateAt(X, _ground + 1, Z)));
+    }
+    [Fact]
     public void ARightClickHarvestsARipeCropAndResetsItButLeavesAnUnripeOne()
     {
         _world.Set(X, _ground, Z, Farmland);

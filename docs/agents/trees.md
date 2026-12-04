@@ -37,7 +37,7 @@ islands (see "The magic stalk" below). Fifteen species ship in all. See
 | `growth.maturitySteps` | required | `[min, max]`, `1 <= min <= max`: the pulse count a tree grows to maturity, rolled per tree |
 | `growth.maxY` | none | an absolute world-y ceiling: the grower masks every direction into a cell above `TreeSpecies.CeilingFor(rootY)` (`TreeGrower.MaskBlocked`), so a tree rooted high grows less, never a height over its root |
 | `growth.minHeight` | 0 | >= 0: rows over its root a tree may always reach, so a root at or over `maxY` still grows a stub (`CeilingFor` = max(`maxY`, root + `minHeight`)) |
-| `growth.feedPulses` | `AshGrowthPulses` | >= 1: the pulses one ash use feeds the tree (`WorldItemUse.GrowTree`) |
+| `growth.feedPulses` | `AshGrowthPulses` | >= 1: the pulses one ash use feeds the tree (`WorldItemUse.Grow`) |
 | `growth.overgrows` | none | a tag (`data/tags`, checked at load) of blocks reactive growth grows through, replacing them (`TreeSpecies.Overgrows`, read by `WorldTreeSpace` and the writer's `IsOwnGrowable`): the stalk's `magic_stalk_overgrows` holds `cloud_block`, so it breaks through the solid clouds and the cloud sea |
 | `growth.overgrowsFoliage` | false | reactive growth also replaces other trees' non-persistent leaves and placement-replaceable cover (grass, flowers, snow layers); never another tree's wood, so no crown is orphaned |
 | `thickness.tipPx` | required, 1..16 | diameter of a branch tip in pixels |

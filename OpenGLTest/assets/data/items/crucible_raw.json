@@ -1,0 +1,9 @@
+{
+  // The unfired crucible: a clay bowl shaped on the potter's table (recipes/shape/crucible_raw.json), fired into the
+  // crucible on a lit campfire (recipes/cook/crucible_raw.json). Plain clay holds nothing yet, so it stacks.
+  //
+  // TODO: placeholder art - crucible_raw.png is crucible.png tinted to wet clay until the real sprite lands.
+  "name": "Raw Crucible",
+  "description": "Bake it on a lit campfire to fire it into a crucible.",
+  "texture": "assets/textures/items/crucible_raw.png"
+}

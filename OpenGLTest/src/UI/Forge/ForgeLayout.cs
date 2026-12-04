@@ -6,18 +6,19 @@ namespace VoxelEngine.UI.Forge;
 
 /// <summary>
 /// GL-free geometry of the anvil's recipe list (and a smeltery's metal list, the same cards) in canvas units (see <see cref="UiCanvas"/>), centered on the canvas: a
-/// title row, a line naming the metal stack on the anvil, a two-column grid of recipe cards (result icon, name, metal
+/// title row, a line naming the metal stack on the anvil, a three-column grid of recipe cards (wide enough for the potter's
+/// table's every pattern) (result icon, name, metal
 /// cost) and a CLOSE button at the bottom. The draw (<c>ForgeRenderer</c>) and the clicks (<c>ForgeInput</c>) read this
 /// one definition through <see cref="HitAt"/>.
 /// </summary>
 public static class ForgeLayout
 {
-    public const float PanelWidth = 720f;
+    public const float PanelWidth = 960f;
     public const float PanelHeight = 600f;
     public const float TitleHeight = 40f;
     public const float StackLineHeight = 28f;
     public const float CardHeight = 56f;
-    public const int Columns = 2;
+    public const int Columns = 3;
     public const float Gap = 10f;
     public const float ButtonWidth = 200f;
     public const float ButtonHeight = 44f;

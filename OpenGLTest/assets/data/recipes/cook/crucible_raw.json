@@ -1,0 +1,7 @@
+{
+  // A raw crucible baked on a lit campfire hardens into the crucible, like the molds and the casting basin.
+  "input": "item/crucible_raw",
+  "result": "item/crucible",
+  "count": 1,
+  "cookSeconds": 12
+}
