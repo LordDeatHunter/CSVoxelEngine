@@ -34,9 +34,10 @@ internal sealed class FluidCells
 
     /// <summary>
     /// Writes a cell's id and state with no remesh of its own, queueing the chunks whose mesh
-    /// the change shows up in for the batch at the end of the tick. Fluids pass light and cast
-    /// no ambient occlusion, so only the cell's own chunk and the chunks across a border it
-    /// touches are affected — never the whole light radius.
+    /// the change shows up in for the batch at the end of the tick: the cell's own chunk and the
+    /// chunks across a border it touches, plus the light reach when the swap changes light (lava
+    /// flowing into air or hardening into rock; water never does), once per chunk a tick
+    /// (<see cref="ChunkCellCache.Write"/>).
     /// </summary>
     internal void Write(int x, int y, int z, ushort id, byte state) =>
         _cache.Write(x, y, z, id, state, remesh: true);

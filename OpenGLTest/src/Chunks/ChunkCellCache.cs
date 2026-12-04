@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
+using System.Runtime.InteropServices;
 
 namespace VoxelEngine.Chunks;
 
@@ -9,6 +11,22 @@ internal sealed class ChunkCellCache
     // Chunks touched by this frame's writes, remeshed by FlushDirty. Packed chunk keys (ChunkKey)
     // rather than Vector3 so the set never pays the float-vector hashing tax.
     private readonly HashSet<long> _dirtyChunks = [];
+
+    // The cells this frame's writes changed light or shadow in, as one box of chunk-local bounds per chunk holding
+    // them: FlushDirty relights the reach of each box once, however many writes of the frame fell in it (a lava front
+    // that steps through a chunk relights its neighbors once a tick, not once a cell)
+    private readonly Dictionary<long, CellBox> _relit = [];
+
+    private struct CellBox(int x, int y, int z)
+    {
+        public int MinX = x, MinY = y, MinZ = z, MaxX = x, MaxY = y, MaxZ = z;
+
+        public void Add(int x, int y, int z)
+        {
+            MinX = Math.Min(MinX, x); MinY = Math.Min(MinY, y); MinZ = Math.Min(MinZ, z);
+            MaxX = Math.Max(MaxX, x); MaxY = Math.Max(MaxY, y); MaxZ = Math.Max(MaxZ, z);
+        }
+    }
 
     // The manager this frame's reads and writes go through; set by BeginFrame before the ticks run
     private ChunkManager _chunks = null!;
@@ -39,17 +57,21 @@ internal sealed class ChunkCellCache
         _chunkCacheKeys.AsSpan().Fill(-1L);
     }
 
-    /// <summary>Marks every chunk this frame's writes touched dirty, once each, then forgets them.</summary>
+    /// <summary>Marks every chunk this frame's writes touched dirty, once each, plus the light reach of the cells
+    /// whose light or shadow they changed (<see cref="ChunkManager.MarkLightDirty"/>), then forgets them.</summary>
     internal void FlushDirty(ChunkManager chunks)
     {
-        if (_dirtyChunks.Count > 0)
+        foreach (var key in _dirtyChunks)
+            chunks.MarkDirty(ChunkKey.ToVector3(key));
+        _dirtyChunks.Clear();
+
+        foreach (var (key, box) in _relit)
         {
-            foreach (var key in _dirtyChunks)
-            {
-                chunks.MarkDirty(ChunkKey.ToVector3(key));
-            }
-            _dirtyChunks.Clear();
+            var origin = ChunkKey.ToVector3(key) * Chunk.Size;
+            chunks.MarkLightDirty(origin + new Vector3(box.MinX, box.MinY, box.MinZ),
+                origin + new Vector3(box.MaxX, box.MaxY, box.MaxZ));
         }
+        _relit.Clear();
     }
 
     /// <summary>
@@ -106,16 +128,26 @@ internal sealed class ChunkCellCache
     /// Writes a cell's id and state through the frame's chunk cache with no remesh of its own; false
     /// means the chunk is not loaded and nothing was written. With <paramref name="remesh"/> true it
     /// queues the chunks whose mesh the change shows up in for the <see cref="FlushDirty"/> batch:
-    /// only the cell's own chunk and the chunks across a border it touches, never the light radius,
-    /// which is right for fluids, leaves and tree wood, all of which pass light and cast no ambient
-    /// occlusion. A leaf decay hydration rewrite passes false: the mesher never reads <c>LeafState</c>.
+    /// the cell's own chunk and the chunks across a border it touches, and when the swap changes light
+    /// or shadow (<see cref="ChangesLightOrShadow"/>: lava flowing or hardening, a glowing leaf
+    /// decaying, never water) every chunk in its light reach. A leaf decay hydration rewrite passes
+    /// false: the mesher never reads <c>LeafState</c>.
     /// </summary>
     internal bool Write(int x, int y, int z, ushort id, byte state, bool remesh)
     {
         if (!TryGetChunk(x, y, z, out var chunk)) return false;
 
-        chunk!.SetBlockRaw(x & Chunk.SizeMask, y & Chunk.SizeMask, z & Chunk.SizeMask, id, state);
-        if (remesh) AddTouchedChunks(x, y, z, _dirtyChunks);
+        var lx = x & Chunk.SizeMask;
+        var ly = y & Chunk.SizeMask;
+        var lz = z & Chunk.SizeMask;
+        var previous = chunk!.SetBlockRaw(lx, ly, lz, id, state);
+        if (!remesh) return true;
+
+        AddTouchedChunks(x, y, z, _dirtyChunks);
+        if (!ChangesLightOrShadow(previous, id)) return true;
+        ref var box = ref CollectionsMarshal.GetValueRefOrAddDefault(_relit, ChunkKey.PackBlock(x, y, z), out var known);
+        if (known) box.Add(lx, ly, lz);
+        else box = new CellBox(lx, ly, lz);
         return true;
     }
 

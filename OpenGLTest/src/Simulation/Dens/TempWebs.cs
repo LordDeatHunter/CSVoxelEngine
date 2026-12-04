@@ -214,7 +214,7 @@ internal sealed class TempWebs
         chunk.SetBlockRaw(x & Chunk.SizeMask, y & Chunk.SizeMask, z & Chunk.SizeMask, id, state);
         _chunks.UnmarkPlayerPlaced(x, y, z);
         var cell = new Vector3(x, y, z);
-        _chunks.MarkAreaDirty(cell, cell + Vector3.One, LightingConfig.LightPropagationRadius);
+        _chunks.MarkLightDirty(cell, cell);
         _fluids?.ScheduleAround(x, y, z);
         return true;
     }

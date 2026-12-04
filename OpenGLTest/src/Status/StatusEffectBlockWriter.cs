@@ -22,7 +22,7 @@ namespace VoxelEngine.Status;
 /// <item>raw writer: <see cref="Chunk.SetBlockRaw"/>, which marks the chunk for the save and, on a
 /// server, journals the cell to the clients (<see cref="Chunk.WriteHook"/>); the state byte is the
 /// new block's own (0, or a fluid source), never the old one's;</item>
-/// <item>remesh: <see cref="ChunkManager.MarkAreaDirty"/> over the light radius, asynchronous like the
+/// <item>remesh: <see cref="ChunkManager.MarkLightDirty"/> over the light radius, asynchronous like the
 /// leaf decay, never a loop of immediate remeshes;</item>
 /// <item>fluids: <see cref="FluidManager.ScheduleAround(int, int, int)"/>, so water beside a burned or
 /// thawed cell flows and the thaw's own water settles;</item>
@@ -134,7 +134,7 @@ public sealed class StatusEffectBlockWriter(ChunkManager chunks, FluidManager fl
         chunks.UnmarkPlayerPlaced(x, y, z);
 
         var cell = new Vector3(x, y, z);
-        chunks.MarkAreaDirty(cell, cell + Vector3.One, LightingConfig.LightPropagationRadius);
+        chunks.MarkLightDirty(cell, cell);
         fluids.ScheduleAround(x, y, z);
         leafDecay.ScheduleAround(x, y, z);
         falling.TryTopple(chunks, fluids, x, y + 1, z);

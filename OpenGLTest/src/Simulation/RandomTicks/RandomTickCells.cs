@@ -75,10 +75,9 @@ internal sealed class RandomTickCells
     {
         if (!_cache.TryGetCell(x, y, z, out var previous, out _) || BlockType.IsUnbreakable(previous)) return false;
 
+        // The write queues the light radius itself when the swap changes light or shadow
         _cache.Write(x, y, z, id, state, remesh: true);
         var cell = new Vector3(x, y, z);
-        if (ChunkCellCache.ChangesLightOrShadow(previous, id))
-            Chunks.MarkAreaDirty(cell, cell + Vector3.One, LightingConfig.LightPropagationRadius);
         Chunks.UnmarkPlayerPlaced(x, y, z);
 
         _fluids.ScheduleAround(x, y, z);

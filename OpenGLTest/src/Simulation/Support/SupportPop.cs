@@ -29,9 +29,9 @@ internal static class SupportPop
             if (!BlockSupport.IsHeldUpBy(id, state, cell, holder)) continue;
             if (BlockSupport.CanHold(id, holderId, holderState)) continue;
 
+            // The write queues the light radius itself when the popped block changes light (a torch)
             cells.Write(x, y, z, 0, 0, remesh: true);
             cells.Chunks.UnmarkPlayerPlaced(x, y, z);
-            cells.Chunks.MarkAreaDirty(cell, cell + Vector3.One, LightingConfig.LightPropagationRadius);
             drops.SpawnLoot(id, cell, DropManager.PileCount(id, state), DropManager.PileSecondary(id, state), state);
             PopAround(cells, drops, cell);
         }

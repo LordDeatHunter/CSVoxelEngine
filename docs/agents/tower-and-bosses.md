@@ -214,7 +214,7 @@ cave mobs) came after it.
   (`TakeDiscardedTowerSkeletons`), so a reload never opens a door early. Opening is permanent.
 - **The writer** (`TowerBlockWriter`) is the one sanctioned path past `unbreakable`: `Chunk.CollapseWriteAt` (`TryClear` to air,
   `TryReplace` to any block and state, a replaced chest spilling through its `spillChest` hook), then
-  every edit-path hook (player-placed unmark, `MarkAreaDirty` over the light radius, fluid and leaf-decay schedules, a falls
+  every edit-path hook (player-placed unmark, `MarkLightDirty` over the light radius, fluid and leaf-decay schedules, a falls
   block toppling above, the support pop), capped at `TowerMaxBlockWritesPerFrame`; the
   raw write journals the cell to clients as `BlockChanges`. Each frame a sweep writes the open
   doors' remaining cells: a written or gone cell leaves the set, an unloaded one stays for later and never blocks the rest,

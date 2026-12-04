@@ -647,8 +647,7 @@ public class Chunk : IDisposable
     public void RemeshAfterBatchEdit(ChunkManager chunkManager)
     {
         var min = Position * Size;
-        chunkManager.MarkAreaDirty(min, min + new Vector3(Size),
-            LightingConfig.LightPropagationRadius);
+        chunkManager.MarkLightDirty(min, min + new Vector3(Size - 1));
     }
 
     // The chunk-local cell of a world position; false when it lies outside this chunk.
