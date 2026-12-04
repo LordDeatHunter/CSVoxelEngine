@@ -336,7 +336,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   and evaluates the border, glow, wash, sheen and sparkles (Shade)
       UiCanvas.cs              # the virtual UI canvas: reference size, uniform scale, scissor rects
       Widgets/                 # GL-free widget layouts the renderers only draw: UiRect, PanelFrameLayout, WidgetState and the
-                               #   WidgetStates rule, TabStripLayout, ListRowLayout, TextBoxLayout, ScrollViewLayout, TooltipLayout,
+                               #   WidgetStates rule, TabStripLayout, ListRowLayout, SlotMarkers (the corner each slot text marker owns), TextBoxLayout, ScrollViewLayout, TooltipLayout,
                                #   PointerDrag (one press-drag-release carrying a payload: a release in place is a click, elsewhere a
                                #   drop), DropdownState (a drop-down list's open flag, row geometry and click rule, drawn by
                                #   DropdownRenderer); the kit the [E] panel, craft card, chest card and spell builder build on

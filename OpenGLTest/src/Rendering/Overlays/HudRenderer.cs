@@ -74,9 +74,6 @@ internal sealed class HudRenderer : IDisposable
     // Fraction of a slot the icon's footprint fills, leaving a margin inside the border
     private const float IconFill = 0.72f;
 
-    private const float CountPadRight = 5f;
-    private const float CountPadBottom = 4f;
-
     // The FPS counter's top-left corner, in pixels; the profiler table starts one line below it
     private const float FpsTop = 10f;
 
@@ -707,15 +704,16 @@ internal sealed class HudRenderer : IDisposable
         // Slots share pool totals, so two slots showing one block show the same number.
         if (_ui.Font != null)
         {
-            // A two-handed item wears a small amber mark in its slot's top-left corner
+            // A two-handed item wears a small amber mark in its slot's bottom-left corner (SlotMarkers)
             for (var i = 0; i < Inventory.SlotCount; i++)
             {
                 if (inventory.IdAt(i) is var twoHandedId and not 0
                     && ItemRegistry.TryGet(twoHandedId) is { TwoHanded: true })
                 {
-                    var slotCenter = HotbarLayout.SlotCenter(i, screen);
-                    _ui.DrawText(TwoHandedMark, new Vector2(slotCenter.X - SlotSize * 0.5f + CountPadRight,
-                        slotCenter.Y - SlotSize * 0.5f + CountPadRight), _ui.CountScale * 0.8f, TwoHandedMarkColor);
+                    var markScale = _ui.CountScale * SlotMarkers.TwoHandedScale;
+                    var markSize = _ui.Font.MeasureSize(TwoHandedMark.AsSpan(), markScale);
+                    _ui.DrawText(TwoHandedMark, SlotMarkers.Origin(HotbarLayout.SlotCenter(i, screen), SlotSize,
+                        SlotMarkers.TwoHanded, markSize), markScale, TwoHandedMarkColor);
                 }
             }
 
@@ -726,18 +724,15 @@ internal sealed class HudRenderer : IDisposable
                 // The count pops with its icon, growing out of the slot's corner
                 var countScale = _ui.CountScale * PopScale(pops, i);
                 var size = _ui.Font.MeasureSize(text.AsSpan(), countScale);
-                var slotCenter = HotbarLayout.SlotCenter(i, screen);
-                var slotRight = slotCenter.X + SlotSize * 0.5f;
-                var slotBottom = slotCenter.Y + SlotSize * 0.5f;
                 _ui.DrawText(text,
-                    new Vector2(slotRight - CountPadRight - size.X, slotBottom - CountPadBottom - size.Y),
+                    SlotMarkers.Origin(HotbarLayout.SlotCenter(i, screen), SlotSize, SlotMarkers.Count, size),
                     countScale, Rgba.White);
                 DrawAmmoCounter(inventory, i, screen);
             }
         }
     }
 
-    // A bow's ammo counter sits in its slot's top-right corner, apart from the stack count at the bottom right:
+    // A bow's ammo counter sits in its slot's top-right corner (SlotMarkers), apart from the stack count and the two-handed mark:
     // cyan while it has a shot, red at 0
     private void DrawAmmoCounter(Inventory inventory, int slot, Vector2 screen)
     {
@@ -745,9 +740,9 @@ internal sealed class HudRenderer : IDisposable
         var ammo = BowShot.AmmoCount(bow, inventory);
         var text = _ui.TextCache.SlotAmmo(slot, ammo);
         var size = _ui.Font!.MeasureSize(text.AsSpan(), _ui.CountScale);
-        var center = HotbarLayout.SlotCenter(slot, screen);
-        _ui.DrawText(text, new Vector2(center.X + SlotSize * 0.5f - CountPadRight - size.X,
-            center.Y - SlotSize * 0.5f + CountPadRight), _ui.CountScale, ammo > 0 ? AmmoColor : AmmoEmptyColor);
+        _ui.DrawText(text,
+            SlotMarkers.Origin(HotbarLayout.SlotCenter(slot, screen), SlotSize, SlotMarkers.Ammo, size),
+            _ui.CountScale, ammo > 0 ? AmmoColor : AmmoEmptyColor);
     }
 
     internal static readonly Rgba AmmoColor = new(120, 220, 255, 255);
