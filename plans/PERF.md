@@ -145,6 +145,17 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   **Invariant**: with the variable unset, worldgen is byte-identical (the tier-1 JIT folds a `static readonly` bool
   like a const); worldgen stays a pure function of position and seed.
 
+- [ ] **`F28` Is the `light.beginFrame` fence wait ever a stall?** - P3, S (measure only). The `lighting` row is
+  `light.beginFrame` almost whole (flat lab trace, 2026-12-04: p50 10.1 ms of a 10.1 ms row; `light.set` 24 us p50,
+  `light.audio` and `light.ripples` negligible), and that is `ChunkDrawBatch.BeginFrame` waiting on the fence of the
+  frame three back. Analysis: with 3 slots the GPU still holds two queued frames when the wait returns, so the GPU
+  never idles on it; a deeper ring (or a fence right after the last chunk pass instead of at the next frame's top)
+  only moves the wait into `SwapBuffers`, whose driver queue throttles the same way, and adds input latency. Not
+  measurable on 2026-12-04: four other sessions' games shared the T1000, flat-lab frames swung 5.5-41 ms run to run
+  with `Slots` 3 and 4 interleaved, and their work landed in this process's `TIME_ELAPSED` queries. **Verify** on a
+  quiet GPU: `Slots` 3 vs 4, interleaved `flat` lab pairs; a real stall shows as a lower frame time, not just a
+  smaller `lighting` row.
+
 ### B. Worldgen, meshing and streaming
 
 Ranked by the G1 split (`WorldgenCostProbe`, medians of 3).
@@ -658,6 +669,13 @@ and steps the far key light by under half a texel between renders).
   `ColumnFileCodec`, `ChunkNetCodec`, `LodNetCodec`).
 
 ### Ruled out (do not retry without new evidence)
+
+- Sharing one array for a uniform light snapshot (perf-lighting, 2026-12-04): 35% of surface builds and 3.5% of
+  underground ones publish a uniform `packed` snapshot (`perf-explore-*`, 58,000 and 109,000 builds), but all
+  snapshots together are ~1.2 MB/s at ~290 builds/s against ~20 gen0/s, so sharing saves ~0.4 MB/s: no measurable GC.
+- Shader-side light decode: the tint decode is per vertex (`test-vertex.glsl`, two palette reads and a mix), the
+  fragment adds one `pow`; nothing to cut next to the rest of the world fragment shader.
+- A bucket (level-ordered) queue for the block-light flood: see G11, under 10% of a flood that is itself a minor stage.
 
 - Early-Z cutout/solid split: regressed spawn 1.72->1.87 and forest 1.83->2.13 ms GPU on an RTX
   3070; stashed, not in the tree.
