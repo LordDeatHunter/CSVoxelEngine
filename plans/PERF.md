@@ -434,8 +434,12 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
     Malachite 0.10-0.12 -> 0.06, Coal 0.10 -> 0.06, Hematite 0.08 -> 0.04; whole chunk median 1.55-1.64 -> 1.21-1.27
     ms. `RingFillProbe` (3 pairs, reps 1-2): process CPU mean 6.6 -> 5.9 s, wall mean 4.2 -> 3.3 s; hash unchanged
     (8453624C17C74B8B).
-  - **Not done**: the cave lattices (`NoiseCaves.SampleLattice`, 125 points x 9-11 channels a chunk, ~40 us) and the
-    point queries stay scalar; `NoiseCaves.CarveBlocks`' per-cell work, not its sampling, is the cave stage's cost.
+  - **Cave lattices too** (same day): `NoiseCaves.SampleLattice` (125 points x 9-11 channels a chunk) samples one
+    batched call per channel. `WorldgenCostProbe` NoiseCaves stage warm medians, 3 interleaved pairs against 361b627b
+    (tiered off): surface 0.27 -> 0.21 ms, deepStone 0.39 -> 0.36, caveHeavy 0.44 -> 0.41, seaFloor 0.13 -> 0.09,
+    echoCave 0.45 -> 0.35, deepBand 0.55 -> 0.54 (mean of pairs; single pairs overlap). Ring hash unchanged; the ring
+    wall/CPU moved within noise. The point queries stay scalar; `NoiseCaves.CarveBlocks`' per-cell work, not its
+    sampling, is the cave stage's remaining cost (see the Open item).
 
 - **Workers share worldgen cache misses (G16, 2026-12-04, branch perf-worldgen)**. A sampled profile of
   `perf-explore-surface` (`dotnet-trace`, RTX 3070 machine shared with four other perf sessions) had the 4 chunkGen
