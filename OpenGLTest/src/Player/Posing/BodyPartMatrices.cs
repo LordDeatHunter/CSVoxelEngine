@@ -91,6 +91,7 @@ internal sealed class BodyPartMatrices
             fore = LimbFrames.FrameOf(Matrix4x4.CreateFromAxisAngle(swingAxis, elbow));
             _model.Overlays.ApplyArmFrames(side, ref upper, ref fore);
             BowArm(pivot, side, ref upper, ref fore);
+            PourArm(pivot, side, ref upper, ref fore);
             // The arm now hangs off the torso, so the torso's twist turns it too. The authored poses (a blade
             // swing's sweep, the cocked throw, the cast, the punch) were tuned in body space, so while one is showing the twist
             // is taken back out of the arm's yaw and its hand path stays where it was; an idle arm simply follows
@@ -121,6 +122,19 @@ internal sealed class BodyPartMatrices
             bow.ApplyArm(bowArm ? 1f : -1f, shoulder, new Vector3(-side, 0f, 0f),
                 Point(bowArm ? hands.BowHand : hands.StringHand), Axis(-viewRight), Axis(viewUp), Axis(aim),
                 _model.HandDepth(), ref upper, ref fore);
+        }
+
+        // A pour's reach: the right fist is put on its hold point over the mold (PourPose.HandTarget), worked out in the
+        // world from the shoulder and brought into the torso's space like the bow's. The crucible is the main hand's,
+        // so only the right arm reaches, and not while the arms are swapped for an offhand action.
+        void PourArm(Vector3 pivot, float side, ref Quaternion upper, ref Quaternion fore)
+        {
+            if (side <= 0f || _model.ArmsSwapped || _model.Pour.Lower() <= 0.001f
+                || !Matrix4x4.Invert(torsoFrame, out var toTorso)) return;
+            var shoulder = pivot - Pivot("Torso") + _model.ShoulderPull(true);
+            var hand = PourPose.HandTarget(Vector3.Transform(shoulder, torsoFrame), _model.PourTarget,
+                PlayerRig.UpperArmLength - _model.HandDepth());
+            _model.Pour.ApplyArm(shoulder, Vector3.Transform(hand, toTorso), _model.HandDepth(), ref upper, ref fore);
         }
 
         // A shoulder sits where it rests on the torso, slid in toward the body as the arm lifts (the socket), plus its

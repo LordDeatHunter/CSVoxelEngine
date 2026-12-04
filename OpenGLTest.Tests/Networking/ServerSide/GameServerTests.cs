@@ -134,6 +134,10 @@ public sealed class GameServerTests : IDisposable
         /// <summary>The bait on each listed player's held rod from the newest <see cref="NetMessage.PlayerList"/>, by name.</summary>
         public readonly Dictionary<string, ushort> ListedBait = new();
 
+        /// <summary>The mold cell each listed player is pouring into from the newest <see cref="NetMessage.PlayerList"/>,
+        /// by name (null for none).</summary>
+        public readonly Dictionary<string, (int X, int Y, int Z)?> ListedPour = new();
+
         /// <summary>The newest reel minigame bar this angler was sent (<see cref="NetMessage.FishingState"/>), null for none
         /// up, and every bar's outcome in arrival order.</summary>
         public FishingBarState? Bar;
@@ -234,6 +238,9 @@ public sealed class GameServerTests : IDisposable
                             ListedDead[name] = reader.ReadBool();
                             ListedEffects[name] = reader.ReadByte();
                             ListedBait[name] = reader.ReadId();
+                            reader.ReadMaterial();
+                            reader.ReadByte();
+                            ListedPour[name] = reader.ReadBool() ? StationNetCodec.ReadCell(reader) : null;
                         }
                         break;
                     }
@@ -3217,6 +3224,52 @@ public sealed class GameServerTests : IDisposable
         GrantAsSurvival(angler, ItemRegistry.All.First(i => i.Rod != null).Id, 1);
         Assert.NotNull(RodBait.HeldRod(PlayerOf(angler).Inventory));
         return arena;
+    }
+
+    /// <summary>
+    /// A pour into a mold is held on the server: the Use press binds it and the metal runs while the button stays down,
+    /// the release intent stops it with nothing lost, the next press runs it on, and the other client's player list
+    /// carries the mold being poured into while (and only while) the metal runs.
+    /// </summary>
+    [Fact]
+    public void APourRunsOnTheServerWhileThePourersButtonIsHeldAndTheOtherClientSeesIt()
+    {
+        using var smith = Connect("Smith");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(smith.Server!.Value.Spawn);
+        var player = PlayerOf(smith);
+        var crucible = ContentRegistry.RequireItem("crucible").Id;
+        var copper = ContentRegistry.MoltenMaterialByName("copper")!.Id;
+        var stack = CrucibleInventory.Add(player.Inventory, crucible, new CrucibleComponent(copper, 800, 0))!;
+        Assert.True(player.Inventory.PickBlock(crucible));
+        var moldCell = arena.FloorAhead + Vector3.UnitY;
+        SetCell(moldCell, ContentRegistry.RequireBlock("fired_mold_ingot").Id);
+        var key = ((int)moldCell.X, (int)moldCell.Y, (int)moldCell.Z);
+        var aim = Vector3.Normalize(moldCell + new Vector3(0.5f, 0.1f, 0.5f) - arena.Eye);
+        var watching = InboxOf(watcher);
+        int Total() => (_world.Casting.StateAt(key.Item1, key.Item2, key.Item3)?.FilledMl ?? 0)
+                       + stack.Get<CrucibleComponent>().MoltenMl;
+        var start = Total();
+
+        // The press binds the pour, and the metal runs on later frames without another intent
+        Assert.True(AwaitResult(smith, SendWorld(smith, WorldIntent.Use(arena.Eye, aim, moldCell))), "the pour was refused");
+        var state = _world.Casting.StateAt(key.Item1, key.Item2, key.Item3)!;
+        TickUntil(() => state.FilledMl > 0, "the held pour never ran");
+        TickUntil(() => watching.ListedPour.GetValueOrDefault("Smith") == key, "the watcher never saw the pour");
+
+        // Letting go stops it with nothing lost, and the watcher sees the pour end
+        SendWorld(smith, WorldIntent.UseRelease(arena.Eye, aim));
+        TickUntil(() => !state.Pouring, "the release never stopped the pour");
+        TickUntil(() => watching.ListedPour.GetValueOrDefault("Smith") == null, "the watcher still sees a pour");
+        var released = state.FilledMl;
+        for (var i = 0; i < 10; i++) Tick(0.05);
+        Assert.Equal(released, state.FilledMl);
+        Assert.Equal(start, Total());
+
+        // The next press picks it up where it stopped
+        Assert.True(AwaitResult(smith, SendWorld(smith, WorldIntent.Use(arena.Eye, aim, moldCell))), "the second press was refused");
+        TickUntil(() => state.FilledMl > released, "the next hold never ran on");
+        Assert.Equal(start, Total());
     }
 
     [Fact]

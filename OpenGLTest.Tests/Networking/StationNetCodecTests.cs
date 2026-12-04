@@ -69,6 +69,8 @@ public sealed class StationNetCodecTests
             new CrucibleComponent(Copper, 500, 0));
         Assert.NotNull(stack);
         Assert.True(server.Casting.TryStartPour(new Vector3(12, 2, 3), moldId, stack!));
+        // Running, as an Update leaves a pour whose button is held on the mold (no world here to aim at)
+        server.Casting.StateAt(12, 2, 3)!.Flowing = true;
         return server;
     }
 
@@ -212,7 +214,8 @@ public sealed class StationNetCodecTests
         manager.Chunks[Vector3.Zero] = chunk;
         chunk.SetBlockRaw(0, 0, 0, moldId, 0);
 
-        var pourer = new PlayerContext(Inventory.Empty()) { Eye = new Vector3(0.5f, 1.5f, 0.5f) };
+        // Holding the button, looking down onto the mold
+        var pourer = new PlayerContext(Inventory.Empty()) { Eye = new Vector3(0.5f, 1.5f, 0.5f), Forward = -Vector3.UnitY, UseHeld = true };
         var stack = CrucibleInventory.Add(pourer.Inventory, ContentRegistry.RequireItem("crucible").Id,
             new CrucibleComponent(Copper, recipe.AmountMl * 2, 0));
         Assert.NotNull(stack);
@@ -222,18 +225,17 @@ public sealed class StationNetCodecTests
         Assert.True(casting.TryStartPour(Vector3.Zero, moldId, stack, pourer));
 
         // The world's own inventory and camera (the server's, standing nowhere near) do not matter
-        var nobody = Inventory.Empty();
-        var far = new Vector3(500f, 0f, 500f);
+        var nobody = new PlayerContext(Inventory.Empty()) { Eye = new Vector3(500f, 0f, 500f) };
         var drops = new DropManager();
         var step = recipe.AmountMl / CastingManager.PourMlPerSecond / 4f;
-        casting.Update(step, manager, drops, nobody, 0, far, 10f);
+        casting.Update(step, manager, drops, nobody, 10f);
         var poured = casting.StateAt(0, 0, 0)!.FilledMl;
         Assert.True(poured > 0, "the bound player's pour did not run");
         Assert.Equal(recipe.AmountMl * 2 - poured, stack.Get<CrucibleComponent>().MoltenMl);
 
         // Gone: the pour pauses with what it already holds
         pourer.Present = false;
-        casting.Update(step, manager, drops, nobody, 0, far, 10f);
+        casting.Update(step, manager, drops, nobody, 10f);
         Assert.Equal(poured, casting.StateAt(0, 0, 0)!.FilledMl);
         Assert.False(casting.StateAt(0, 0, 0)!.Pouring);
     }

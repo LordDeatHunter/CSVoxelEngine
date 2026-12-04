@@ -628,7 +628,8 @@ internal sealed class BlockInteractions
     /// when there is no room), otherwise a crucible in hand starts or resumes pouring its molten
     /// metal into the pocket. A crucible click is spent either way, so a refused pour never falls
     /// through to placing anything; a block in hand does fall through, so molds can still be
-    /// stacked against each other. Returns whether the click belonged to the mold.
+    /// stacked against each other. A pour it binds records the mold in <see cref="LastPourCell"/>. Returns whether
+    /// the click belonged to the mold.
     /// </summary>
     internal bool TryCastInteract(float maxDistance, PlayerContext player)
     {
@@ -653,12 +654,16 @@ internal sealed class BlockInteractions
         if (inventory.HeldItem is not CrucibleItem) return false;
         var instance = inventory.SelectedToolInstance;
         var stack = instance > 0 ? inventory.GetToolStack(instance) : null;
-        if (stack != null)
-            // A connected player's pour drains that player's crucible and follows its eye
-            _casting.TryStartPour(cell, hitId, stack, player.Camera == null ? player : null);
+        // A connected player's pour drains that player's crucible and follows its eye
+        if (stack != null && _casting.TryStartPour(cell, hitId, stack, player.Camera == null ? player : null))
+            LastPourCell = cell;
 
         return true;
     }
+
+    /// <summary>The mold cell the newest right-click chain bound a crucible's pour to, or null when it bound none
+    /// (<see cref="RightClickAction"/> clears it before each chain).</summary>
+    internal Vector3? LastPourCell { get; set; }
 
     /// <summary>
     /// Right-click on an openable block (a trapdoor, either half of a door;

@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using VoxelEngine.UI.InventoryPanel;
 
@@ -41,5 +42,22 @@ public static class CrucibleInventory
         var stack = inventory.GetToolStack(newest);
         stack?.Set(contents);
         return stack;
+    }
+
+    /// <summary>
+    /// What the crucible in <paramref name="inventory"/>'s hand holds, for drawing it in that hand: its contents and
+    /// how full of molten metal it is (0..1 of its capacity). False, with nothing out, when the hand holds no crucible.
+    /// </summary>
+    public static bool TryHeld(Inventory inventory, out CrucibleComponent contents, out float molten01)
+    {
+        contents = default;
+        molten01 = 0f;
+        if (inventory.HeldItem is not CrucibleItem crucible
+            || inventory.GetToolStack(inventory.SelectedToolInstance) is not { } stack) return false;
+        contents = stack.Get<CrucibleComponent>();
+        molten01 = crucible.CrucibleCapacityMl > 0
+            ? Math.Clamp(contents.MoltenMl / (float)crucible.CrucibleCapacityMl, 0f, 1f)
+            : 0f;
+        return true;
     }
 }
