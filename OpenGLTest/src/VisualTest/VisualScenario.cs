@@ -137,7 +137,8 @@ public sealed class VisualStep
     /// <summary>Hammer hits an <c>anvil</c> step has already put in the recipe it picks (<see cref="Select"/>).</summary>
     public int Hits { get; init; }
 
-    /// <summary>The forge metal an <c>anvil</c> step stacks (<see cref="Count"/> of it); null for a bare anvil.</summary>
+    /// <summary>The forge metal an <c>anvil</c> step stacks (<see cref="Count"/> of it); null for a bare anvil. On a
+    /// <c>give</c> of a crucible, the molten material it comes filled with to its capacity.</summary>
     public string? Metal { get; init; }
 
     /// <summary>The result (an item name) of the forge recipe an <c>anvil</c> step picks for its stack; null picks
@@ -302,7 +303,9 @@ public sealed class VisualScenario
                 Block = ReadGiveBlock(element, index),
                 Count = ReadGiveCount(element, index),
                 Rarity = ReadGiveRarity(element, index),
+                Metal = element.TryGetProperty("metal", out var giveMetal) ? giveMetal.GetString() : null,
             },
+            "pour" => new VisualStep { Op = "pour", On = !element.TryGetProperty("on", out var pourOn) || pourOn.GetBoolean() },
             "drop" => new VisualStep
             {
                 Op = "drop",

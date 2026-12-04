@@ -378,6 +378,9 @@ public sealed class DebugSceneRenderer : IDisposable
                     Vector3Utils.FromYawPitch(bodyYaw, bodyPitch), editor.ItemHeldScale * editor.Scale, editor.ItemGrip);
             if (type.Bow is { } bow)
                 model = HeldItemPose.BowMatrix(player, bow, model, hand, eyePos, bodyYaw, bodyPitch, backOffset, offhand);
+            // A crucible is carried level and tipped by its pour, as the game draws it (no stream without a world)
+            if (!offhand && type is CrucibleItem)
+                model = PourPose.Tipped(model, player.PourTarget, player.Pour.Tip(), out _);
             Draw(mesh, model, viewProj);
             if (type.Bow is { } strung)
                 DrawBowString(viewProj, eyePos, bodyYaw, bodyPitch, player, strung, model, backOffset);

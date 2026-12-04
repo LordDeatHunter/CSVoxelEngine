@@ -8,7 +8,7 @@ namespace VoxelEngine.Config;
 public static class PourConfig
 {
     /// <summary>Seconds the whole lowering and tipping takes; letting go plays it back the other way.</summary>
-    public const float LowerSeconds = 0.75f;
+    public const float LowerSeconds = 0.5f;
 
     /// <summary>The share of the pour's progress the crucible spends coming down before it starts to tip.</summary>
     public const float TipStart = 0.45f;

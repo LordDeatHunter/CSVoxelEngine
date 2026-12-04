@@ -125,7 +125,17 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             case "give":
                 var id = ContentRegistry.Require(step.Block!);
                 if (step.Rarity is { } rarity) GiveRolled(id, rarity, step);
+                else if (step.Metal != null) GiveFilledCrucible(id, step);
                 else Give(id, step);
+                Advance();
+                break;
+
+            case "pour":
+                // A held right-click as GameplayInput feeds it: the press runs the chain (a crucible on a mold binds
+                // its pour), and the button stays down until a "pour" step with "on": false lets it go
+                if (step.On) world.RightClick.TryUseSelected(World.InteractionReach);
+                world.RightClick.SetUseHeld(step.On);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} pour {(step.On ? "held" : "released")}");
                 Advance();
                 break;
 
@@ -540,6 +550,20 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
         else if (world.Inventory.IdAt(world.Inventory.SelectedIndex) != id)
             world.Inventory.EquipStackable(world.Inventory.SelectedIndex, id);
         Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} give {step.Count} {step.Block}");
+    }
+
+    // A give of a crucible with a "metal": one crucible filled with that molten material to its capacity, in hand
+    private void GiveFilledCrucible(ushort id, VisualStep step)
+    {
+        if (ItemRegistry.TryGet(id) is not CrucibleItem crucible)
+            throw new InvalidOperationException($"Step {_step + 1} gives {step.Block} a metal, but only a crucible holds one.");
+        var material = ContentRegistry.MoltenMaterialByName(step.Metal!)
+            ?? throw new InvalidOperationException($"Step {_step + 1} gives an unknown molten metal '{step.Metal}'.");
+        var stack = CrucibleInventory.Add(world.Inventory, id, new CrucibleComponent(material.Id, crucible.CrucibleCapacityMl, 0))
+            ?? throw new InvalidOperationException($"Step {_step + 1} gives {step.Block}, but the tools pool is full.");
+        if (world.Inventory.SelectedToolInstance != stack.InstanceId)
+            world.Inventory.EquipTool(world.Inventory.SelectedIndex, stack.InstanceId);
+        Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} give {step.Block} full of {step.Metal}");
     }
 
     // A give with a rarity: each piece is rolled at it (seeded by the step, so a run is repeatable) and left unworn,

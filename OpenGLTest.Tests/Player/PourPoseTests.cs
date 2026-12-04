@@ -8,7 +8,7 @@ namespace VoxelEngine.Tests.Player;
 
 /// <summary>
 /// The crucible's pour on the body (<see cref="PourPose"/>): it comes down before it tips, the stream only runs once it
-/// is tipped, letting go plays it back, the tip turns the bowl about its lip toward the mold, and the hand never reaches
+/// is tipped, letting go plays it back, the tip turns the bowl on the palm toward the mold, and the hand never reaches
 /// past the arm. Behavior only: no pose numbers.
 /// </summary>
 public sealed class PourPoseTests
@@ -70,18 +70,22 @@ public sealed class PourPoseTests
     }
 
     [Fact]
-    public void TheTipTurnsTheBowlAboutItsLipUntilItsMouthFacesTheMold()
+    public void TheTipTurnsTheBowlOnThePalmUntilItsMouthFacesTheMold()
     {
         var held = Matrix4x4.CreateScale(0.4f) * Matrix4x4.CreateTranslation(1f, 1.5f, -0.3f);
         var target = new Vector3(3f, 0f, 2f);
+        PourPose.Tipped(held, target, 0f, out var restingLip);
         var tipped = PourPose.Tipped(held, target, 1f, out var lip);
         Assert.True(Matrix4x4.Invert(held, out var toModel));
 
-        // The lip is the bowl's point nearest the mold, and the tip leaves it where it was
-        var rim = Vector3.Transform(Vector3.Zero, held);
-        Assert.True(Vector3.Distance(lip, target) < Vector3.Distance(rim, target));
-        var lipAfter = Vector3.Transform(Vector3.Transform(lip, toModel), tipped);
-        Assert.True(Vector3.Distance(lip, lipAfter) < 1e-4f);
+        // The lip is the bowl's point nearest the mold, the bowl stays on the palm, and the tip carries the lip with it,
+        // down toward the mold
+        var center = Vector3.Transform(Vector3.Zero, held);
+        Assert.True(Vector3.Distance(restingLip, target) < Vector3.Distance(center, target));
+        var palm = new Vector3(0f, -0.5f, 0f);
+        Assert.True(Vector3.Distance(Vector3.Transform(palm, held), Vector3.Transform(palm, tipped)) < 1e-4f);
+        Assert.True(Vector3.Distance(lip, Vector3.Transform(Vector3.Transform(restingLip, toModel), tipped)) < 1e-4f);
+        Assert.True(lip.Y < restingLip.Y);
 
         // The bowl's mouth now points past level toward the mold, so the metal leaves the lip
         var mouth = Vector3.TransformNormal(Vector3.UnitY, tipped);
@@ -89,8 +93,23 @@ public sealed class PourPoseTests
         Assert.True(Vector3.Dot(mouth, toward) > 0f);
         Assert.True(mouth.Y < 0f);
 
-        // Untipped, nothing moves
-        Assert.Equal(held, PourPose.Tipped(held, target, 0f, out _));
+        // Untipped, a level hold stays as it is
+        var untipped = PourPose.Tipped(held, target, 0f, out _);
+        Assert.True(Vector3.Distance(held.Translation, untipped.Translation) < 1e-5f);
+        Assert.True(Vector3.Distance(Vector3.UnitY, Vector3.Normalize(Vector3.TransformNormal(Vector3.UnitY, untipped))) < 1e-5f);
+    }
+
+    [Fact]
+    public void ACarriedCrucibleStaysLevelOnItsBottomWhateverTheHandsPitch()
+    {
+        var pitched = Matrix4x4.CreateScale(0.4f) * Matrix4x4.CreateRotationX(-0.8f) * Matrix4x4.CreateRotationY(0.6f)
+                      * Matrix4x4.CreateTranslation(1f, 1.5f, -0.3f);
+        var carried = PourPose.Tipped(pitched, new Vector3(3f, 0f, 2f), 0f, out _);
+
+        // Its mouth points straight up, and it still rests where the hand holds its bottom
+        Assert.True(Vector3.Distance(Vector3.UnitY, Vector3.Normalize(Vector3.TransformNormal(Vector3.UnitY, carried))) < 1e-5f);
+        var bottom = new Vector3(0f, -0.5f, 0f);
+        Assert.True(Vector3.Distance(Vector3.Transform(bottom, pitched), Vector3.Transform(bottom, carried)) < 1e-5f);
     }
 
     [Fact]

@@ -7,8 +7,8 @@ namespace VoxelEngine.Player.Posing;
 
 /// <summary>
 /// A crucible poured into a mold, as the body shows it: the pourer bows a little and reaches the crucible down toward
-/// the mold (the right arm put on the hold point by a two-bone solve, <see cref="ApplyArm"/>), then tips it over its
-/// lip toward the mold (<see cref="Tipped"/>) until the metal runs from the lip into the mold along a falling arc
+/// the mold (the right arm put on the hold point by a two-bone solve, <see cref="ApplyArm"/>), then tips it on its palm
+/// toward the mold (<see cref="Tipped"/>) until the metal runs from the lip into the mold along a falling arc
 /// (<see cref="StreamPoint"/>). It all rides one progress, <see cref="PlayerModel.PourProgress"/>, which runs up over
 /// <see cref="PourConfig.LowerSeconds"/> while the pour flows and back down when it stops, so letting go plays the
 /// same motion in reverse: the stream cuts off at the lip, the crucible rights itself, then comes back up. The local
@@ -88,26 +88,47 @@ internal sealed class PourPose
 
     /// <summary>
     /// The held crucible's matrix <paramref name="held"/> (its bowl model, centered on the origin in model space like a
-    /// held block) tipped by <paramref name="tip"/> (0..1) over the lip that faces <paramref name="target"/>: the bowl
-    /// turns about that lip, so the lip stays put and the metal leaves from it. <paramref name="lip"/> is that lip in the
-    /// world, where the stream starts.
+    /// held block) as it is carried: level, whatever the wrist's or the first-person view's pitch, so the metal lies flat
+    /// in it (only its turn about the vertical and its place are kept), then tipped by <paramref name="tip"/> (0..1)
+    /// toward <paramref name="target"/>: the bowl turns about its bottom, where it rests in the palm, so it stays in the
+    /// hand while its mouth comes over and down toward the mold. <paramref name="lip"/> is the lip that faces the target,
+    /// in the world, where the stream starts.
     /// </summary>
     internal static Matrix4x4 Tipped(in Matrix4x4 held, Vector3 target, float tip, out Vector3 lip)
     {
-        // The rim's center, and the model's scale in the world, read off the held matrix itself
-        var rim = Vector3.Transform(new Vector3(0f, KilnRenderer.CrucibleTopY - 0.5f, 0f), held);
-        var scale = Vector3.TransformNormal(Vector3.UnitX, held).Length();
-        var toward = new Vector3(target.X - rim.X, 0f, target.Z - rim.Z);
-        toward = toward.LengthSquared() > 1e-8f
-            ? Vector3.Normalize(toward)
-            : Vector3.Normalize(Vector3.TransformNormal(-Vector3.UnitZ, held) with { Y = 0f });
-        lip = rim + toward * (KilnRenderer.CrucibleOuterHalf * scale);
-        if (tip <= 0f) return held;
+        var level = Leveled(held, out var facing);
+        var palm = Vector3.Transform(new Vector3(0f, -0.5f, 0f), level);
 
-        // Turning about up x toward carries the bowl's top over toward the target
+        // The rim's center, and the model's scale in the world, read off the level matrix
+        var rim = Vector3.Transform(new Vector3(0f, KilnRenderer.CrucibleTopY - 0.5f, 0f), level);
+        var scale = Vector3.TransformNormal(Vector3.UnitX, level).Length();
+        var toward = new Vector3(target.X - rim.X, 0f, target.Z - rim.Z);
+        toward = toward.LengthSquared() > 1e-8f ? Vector3.Normalize(toward) : facing;
+        lip = rim + toward * (KilnRenderer.CrucibleOuterHalf * scale);
+        if (tip <= 0f) return level;
+
+        // Turning about up x toward carries the bowl's top over toward the target, about the palm
         var axis = Vector3.Normalize(Vector3.Cross(Vector3.UnitY, toward));
-        var turn = Matrix4x4.CreateFromAxisAngle(axis, MathUtils.ToRadians(PourConfig.TipDegrees) * tip);
-        return held * Matrix4x4.CreateTranslation(-lip) * turn * Matrix4x4.CreateTranslation(lip);
+        var turn = Matrix4x4.CreateTranslation(-palm)
+                   * Matrix4x4.CreateFromAxisAngle(axis, MathUtils.ToRadians(PourConfig.TipDegrees) * tip)
+                   * Matrix4x4.CreateTranslation(palm);
+        lip = Vector3.Transform(lip, turn);
+        return level * turn;
+    }
+
+    // The held matrix stood upright on the bottom of the bowl, where it rests in the palm: its scale, that bottom's place
+    // and its facing (the model's -Z laid flat). Standing it on its own center instead would lift it toward a
+    // first-person eye whose view pitches the hand
+    private static Matrix4x4 Leveled(in Matrix4x4 held, out Vector3 facing)
+    {
+        var scale = Vector3.TransformNormal(Vector3.UnitX, held).Length();
+        var bottom = Vector3.Transform(new Vector3(0f, -0.5f, 0f), held);
+        facing = Vector3.TransformNormal(-Vector3.UnitZ, held) with { Y = 0f };
+        // Facing straight up or down: the model's up laid flat names the facing instead
+        if (facing.LengthSquared() < 1e-8f) facing = Vector3.TransformNormal(Vector3.UnitY, held) with { Y = 0f };
+        facing = facing.LengthSquared() > 1e-8f ? Vector3.Normalize(facing) : -Vector3.UnitZ;
+        return Matrix4x4.CreateScale(scale) * Matrix4x4.CreateRotationY(MathF.Atan2(-facing.X, -facing.Z))
+               * Matrix4x4.CreateTranslation(bottom + new Vector3(0f, 0.5f * scale, 0f));
     }
 
     /// <summary>

@@ -14,6 +14,6 @@
   "texture": "assets/textures/items/crucible.png",
   "model": "block/crucible",
   "modelInHand": true,
-  "display": { "rotation": [0, 0, 0], "translation": [0, 0.28, -0.02], "scale": 1.1 },
+  "display": { "rotation": [0, 0, 0], "translation": [0, 0.22, -0.02], "scale": 0.9 },
   "crucible": { "capacityMl": 800 }
 }
