@@ -1,0 +1,14 @@
+{
+  // Ammo counter beside the two-handed mark: run from OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/ammo-two-handed.json
+  // Shots land in visual/ammo-two-handed/. A bow with arrows in the hotbar, then the open inventory panel.
+  "steps": [
+    { "op": "wait", "seconds": 6 },
+    { "op": "give", "block": "item/flint_arrow", "count": 12 },
+    { "op": "give", "block": "item/bow", "count": 1 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "hotbar" },
+    { "op": "panel", "open": true },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "panel" }
+  ]
+}
