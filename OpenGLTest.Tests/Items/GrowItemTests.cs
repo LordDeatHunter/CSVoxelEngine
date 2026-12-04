@@ -7,13 +7,13 @@ using Xunit;
 namespace VoxelEngine.Tests.Items;
 
 /// <summary>
-/// The ash fertilizer (<see cref="ItemUseAction.GrowTree"/> / <see cref="GrowTreeItem"/>): the
+/// The ash fertilizer (<see cref="ItemUseAction.Grow"/> / <see cref="GrowItem"/>): the
 /// aimed cell's wood or leaves name the species, the use spends one unit, and anything that is
 /// not a tree refuses it.
 /// </summary>
-public sealed class GrowTreeItemTests
+public sealed class GrowItemTests
 {
-    public GrowTreeItemTests() => TestContent.EnsureLoaded();
+    public GrowItemTests() => TestContent.EnsureLoaded();
 
     [Fact]
     public void AshGrowsTheAimedTreeAndSpendsOne()
@@ -25,7 +25,7 @@ public sealed class GrowTreeItemTests
 
         Assert.True(result.Applied);
         Assert.Equal(1, world.Consumed);
-        Assert.Equal((4, 5, 6), Assert.Single(world.GrowTreeCalls));
+        Assert.Equal((4, 5, 6), Assert.Single(world.GrowCalls));
     }
 
     [Fact]
@@ -38,12 +38,12 @@ public sealed class GrowTreeItemTests
         Assert.False(result.Applied);
         Assert.Equal(0, world.Consumed);
         // The aim still reached the world: the refusal came from the cell holding no tree
-        Assert.Single(world.GrowTreeCalls);
+        Assert.Single(world.GrowCalls);
 
         // A miss refuses before asking at all
         world.RaycastHits = false;
         Assert.False(ash.OnUse(new ItemUseContext(world, 4f, 0), null).Applied);
-        Assert.Single(world.GrowTreeCalls);
+        Assert.Single(world.GrowCalls);
     }
 
     [Fact]

@@ -48,10 +48,11 @@ public enum ItemUseAction
     Heal,
 
     /// <summary>
-    /// Grows the tree the targeted cell belongs to by a few pulses (ash on a trunk or a canopy),
-    /// spending one unit. Refused on anything that is not a tree.
+    /// Grows what the targeted cell is by one use of fertilizer (ash): the tree it belongs to by a few pulses (a trunk or a
+    /// canopy), or the growing crop it holds by a few stages toward ripe. Spends one unit. Refused on anything else, and on
+    /// a crop that is already ripe.
     /// </summary>
-    GrowTree,
+    Grow,
 
     /// <summary>
     /// Plants a sapling of the item's <see cref="Item.UseTreeName"/> species on the aimed ground

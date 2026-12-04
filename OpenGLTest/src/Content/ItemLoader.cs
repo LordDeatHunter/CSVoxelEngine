@@ -37,7 +37,7 @@ internal static class ItemLoader
                 "place_ingot" => ItemUseAction.PlaceIngot,
                 "ignite_campfire" => ItemUseAction.IgniteCampfire,
                 "heal" => ItemUseAction.Heal,
-                "grow_tree" => ItemUseAction.GrowTree,
+                "grow" => ItemUseAction.Grow,
                 "plant_tree" => ItemUseAction.PlantTree,
                 "open_codex" => ItemUseAction.OpenCodex,
                 "restore_mana" => ItemUseAction.RestoreMana,
@@ -47,7 +47,7 @@ internal static class ItemLoader
                 "till" => ItemUseAction.Till,
                 "plant_crop" => ItemUseAction.PlantCrop,
                 _ => throw new InvalidOperationException(
-                    $"Item '{path}' has unknown use.action '{use.Action}'; expected pickup_fluid, place_fluid, place_stack, place_ingot, ignite_campfire, heal, grow_tree, plant_tree, open_codex, restore_mana, summon, mark_tower, configure_sides, till or plant_crop."),
+                    $"Item '{path}' has unknown use.action '{use.Action}'; expected pickup_fluid, place_fluid, place_stack, place_ingot, ignite_campfire, heal, grow, plant_tree, open_codex, restore_mana, summon, mark_tower, configure_sides, till or plant_crop."),
             };
             var restoresMana = ParseRestoresMana(definition, action, path);
             var heals = ParseHeals(definition, action, path);
@@ -777,8 +777,8 @@ internal static class ItemLoader
                 case ItemUseAction.RestoreMana:
                     ValidateHeal(item, path, "restore_mana");
                     break;
-                case ItemUseAction.GrowTree:
-                    ValidateGrowTree(item, path);
+                case ItemUseAction.Grow:
+                    ValidateGrow(item, path);
                     break;
                 case ItemUseAction.PlantTree:
                     ValidatePlantTree(item, path);
@@ -872,14 +872,14 @@ internal static class ItemLoader
                 $"Item '{path}' has use.action '{action}' with a use.fluid or use.block: it targets nobody.");
     }
 
-    private static void ValidateGrowTree(Item item, string path)
+    private static void ValidateGrow(Item item, string path)
     {
         if (item.UseResultId != 0)
             throw new InvalidOperationException(
-                $"Item '{path}' has use.action 'grow_tree' with a use.result: a growth spends from its stack, it never morphs.");
+                $"Item '{path}' has use.action 'grow' with a use.result: a growth spends from its stack, it never morphs.");
         if (item.UseFluidId != 0 || item.UseBlockId != 0)
             throw new InvalidOperationException(
-                $"Item '{path}' has use.action 'grow_tree' with a use.fluid or use.block: the tree is read from the aimed cell.");
+                $"Item '{path}' has use.action 'grow' with a use.fluid or use.block: the tree or crop is read from the aimed cell.");
     }
 
     private static void ValidateSummon(Item item, string path)

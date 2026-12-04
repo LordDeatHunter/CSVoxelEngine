@@ -1,8 +1,8 @@
 {
-  // Ash from a burnt-out campfire. Used on a tree (any wood or leaf cell) it feeds it a few
-  // growth pulses (use.action "grow_tree"); anything else refuses the use. use.seconds is how long one use takes.
+  // Ash from a burnt-out campfire. Used on a tree (any wood or leaf cell) it feeds it a few growth pulses, used on an
+  // unripe crop it grows it a few stages (use.action "grow"); anything else refuses the use. use.seconds is how long one use takes.
   "name": "Ash",
-  "description": "Use it on a tree to make it grow.",
+  "description": "Use it on a tree or a growing crop to make it grow.",
   "texture": "assets/textures/items/ash.png",
-  "use": { "action": "grow_tree", "seconds": 0.45 }
+  "use": { "action": "grow", "seconds": 0.45 }
 }
