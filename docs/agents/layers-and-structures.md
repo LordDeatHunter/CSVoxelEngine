@@ -160,7 +160,8 @@ A structure is a hand-authored template under `assets/data/structures/<name>.jso
 `StructureLoader` into `StructureRegistry` (`Content/Structures/`; errors name the file): `kind` (`surface`, `underground`,
 `hell`, `sky`; `outpost` is a hut of an abandoned outpost, `entrance` the surface building over a buried dungeon's shaft
 (see "Buried dungeons") and `citadel` a sky citadel's keep or tower (see "Sky citadels"), none ever a ruin), `weight`, optional `biomes` (surface only), `groundLayer` (the layer standing on the anchor floor level;
-the layers under it are dug in), a `palette` (a key to a block name, or `{"block", "facing"}`) and `layers`, bottom first, each
+the layers under it are dug in), a `palette` (a key to a block name, or `{"block", "facing"}`, or `{"block", "stage"}` for a block with `stages`: the
+state byte the cell is written in, below the block's stage count and never with a facing) and `layers`, bottom first, each
 an array of rows north to south of palette keys west to east (a space writes nothing, `.` writes air). A footprint is square, at
 most `StructureRegistry.MaxSize` (17) wide (a `room` template `MaxRoomSize`, 33) and `MaxHeight` (24) tall. A compiled cell is an `int` packed by
 `Content/Structures/StructureCell` (the block id in bits 0-15, the state byte in 16-23, never negative; `StructureCell.None`,
@@ -188,7 +189,9 @@ template's own `maxStep` (surface ruins only) allows rougher ground and sits it 
 ground buries part of it and none of it hangs in the air (`fossil_ribcage` in the dunes). Eight ship: `ruined_hall` and
 `watch_pillars` anywhere, `abandoned_campsite` (forest, taiga, steppe: a collapsed `tattered_canvas` tent, a cold fire ring),
 `standing_stones` (steppe, forest, frozen: a menhir ring round an altar), `abandoned_farmstead` (forest, steppe, savanna: a
-roofless cottage, a fenced field of cotton, a two-deep well), `collapsed_watchtower` (every wooded or grass biome: a 5x5 shell
+roofless cottage; a fenced field of wet `farmland` either side of a water channel, its wheat and barley at every stage
+(the farmland's random tick grows them on once the chunk is near a player), a feral edge of wild wheat, wild barley and
+ripe and picked cotton; a two-deep well; its chest's `ruin_farmstead` table holds crops, seeds and sometimes a hoe), `collapsed_watchtower` (every wooded or grass biome: a 5x5 shell
 fallen east), `fossil_ribcage` (desert: `bone_block` ribs and skull half sunk in the sand, its chest buried under them) and
 `burial_barrow` (taiga, frozen, steppe: a grassy mound over a sunken stone chamber, entered down four steps, holding a bier,
 cobwebs and a few `spider_egg_sac`s, which hatch only when broken or landed on: the den's proximity burst is the den's own).

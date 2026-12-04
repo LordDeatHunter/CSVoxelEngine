@@ -1,7 +1,8 @@
 {
   // An abandoned farmstead (a surface ruin, RuinPlacement): a roofless cottage on oak posts, its plank walls over a
-  // cobblestone sill gapped and fallen, the chest by its back wall; a field of overgrown cotton and grass rows
-  // inside a broken fence, and a stone well two deep with water in it.
+  // cobblestone sill gapped and fallen, the chest by its back wall; inside a broken fence a field of farmland watered
+  // by a channel down its middle, its wheat and barley left at every stage of growth (the farmland's random tick grows
+  // them on), a feral edge of wild wheat, wild barley and cotton, some of it picked; and a stone well two deep with water.
   "kind": "surface",
   "weight": 2,
   "biomes": ["forest", "steppe", "savanna"],
@@ -16,7 +17,19 @@
     "t": "oak_planks_slab",
     "f": "oak_fence",
     "d": "dirt",
+    "F": {"block": "farmland", "stage": 1},
+    "a": {"block": "wheat_crop", "stage": 0},
+    "b": {"block": "wheat_crop", "stage": 1},
+    "e": {"block": "wheat_crop", "stage": 2},
+    "h": {"block": "wheat_crop", "stage": 3},
+    "i": {"block": "barley_crop", "stage": 0},
+    "j": {"block": "barley_crop", "stage": 1},
+    "l": {"block": "barley_crop", "stage": 2},
+    "m": {"block": "barley_crop", "stage": 3},
+    "w": "wild_wheat",
+    "x": "wild_barley",
     "c": "cotton_plant",
+    "o": {"block": "cotton_plant", "stage": 1},
     "g": "tall_grass",
     "C": {"block": "ruin_chest_farmstead", "facing": "south"}
   },
@@ -32,7 +45,7 @@
       "               ",
       "               ",
       "               ",
-      "               ",
+      "         ddddd ",
       "               ",
       "               ",
       "               ",
@@ -47,12 +60,12 @@
       "ppppppp        ",
       "               ",
       "               ",
-      "         ddddd ",
-      "               ",
-      "         ddddd ",
-      "               ",
-      "         ddddd ",
-      "               ",
+      "        dFFFFFd",
+      "        dFFFFFd",
+      "        d~~~~~d",
+      "        dFFFFFd",
+      "        dFFFFFd",
+      "        ddddddd",
       "               "
     ],
     [
@@ -64,12 +77,12 @@
       "Pkk.kkP        ",
       "               ",
       "        fff fff",
-      "        fcgccg ",
-      "        f     f",
-      "        fccgccf",
-      "              f",
-      "        fgccgcf",
-      "        f      ",
+      "        fhbheh ",
+      "        fmjmlif",
+      "        f.....f",
+      "         ehahbf",
+      "        fjmmlmf",
+      "        fwcxowg",
       "        ffff ff"
     ],
     [

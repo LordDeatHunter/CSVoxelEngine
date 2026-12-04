@@ -68,6 +68,22 @@ public sealed class StructureTests
     }
 
     [Fact]
+    public void AStagedEntryStampsItsBlockInThatStageEveryTurn()
+    {
+        var crop = ContentRegistry.RequireBlock("wheat_crop");
+        var stage = (byte)(crop.StageCount - 1);
+        var def = Definition([["sc", "ss"]]);
+        def.Palette!["c"] = Json($"{{\"block\": \"wheat_crop\", \"stage\": {stage}}}");
+        var template = StructureLoader.Compile("test", def, "test.json");
+        for (var turns = 0; turns < 4; turns++)
+        {
+            var cell = Enumerable.Range(0, 4).Select(i => template.CellAt(turns, i % 2, 0, i / 2))
+                .Single(c => StructureCell.BlockOf(c) == crop.Id);
+            Assert.Equal(stage, StructureCell.StateOf(cell));
+        }
+    }
+
+    [Fact]
     public void ATurnMovesEachCellClockwiseAndTurnsItsFacingWithIt()
     {
         var template = Compile([["t..", "...", "..s"]]);
@@ -137,6 +153,9 @@ public sealed class StructureTests
     [InlineData("ruinWithWaystone")]
     [InlineData("waystoneWithoutItsUpperHalf")]
     [InlineData("upperHalfWithoutItsWaystone")]
+    [InlineData("stageOfAnUnstagedBlock")]
+    [InlineData("stagePastTheLast")]
+    [InlineData("stageWithFacing")]
     public void ABadFileIsRefusedAndNamed(string what)
     {
         var def = WaystoneDefinition([["ss", "ss"]]);
@@ -152,6 +171,11 @@ public sealed class StructureTests
             case "ragged": def.Layers = [["ss", "s"]]; break;
             case "facing": def.Palette!["s"] = Json("{\"block\": \"stone\", \"facing\": \"north\"}"); break;
             case "missingBlock": def.Palette!["s"] = Json("\"no_such_block\""); break;
+            case "stageOfAnUnstagedBlock": def.Palette!["s"] = Json("{\"block\": \"stone\", \"stage\": 1}"); break;
+            case "stagePastTheLast":
+                def.Palette!["s"] = Json($"{{\"block\": \"wheat_crop\", \"stage\": {ContentRegistry.RequireBlock("wheat_crop").StageCount}}}");
+                break;
+            case "stageWithFacing": def.Palette!["s"] = Json("{\"block\": \"wheat_crop\", \"stage\": 1, \"facing\": \"north\"}"); break;
         }
         var error = Assert.Throws<InvalidOperationException>(() => StructureLoader.Compile("test", def, "bad/test.json"));
         Assert.Contains("bad/test.json", error.Message);
