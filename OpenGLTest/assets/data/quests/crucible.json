@@ -1,10 +1,11 @@
 {
   "title": "Hot Pot",
-  "description": "A crucible carries molten metal from the kiln to the mold.",
+  "description": "Shape a raw crucible on a potter's table and fire it on a lit campfire: it carries molten metal from the kiln to the mold.",
   "icon": "item/crucible",
   "pos": [-10, 2],
   "parents": ["mud_bricks"],
   "requirements": [
-    { "type": "craft", "item": "item/crucible" }
+    { "type": "craft", "item": "item/crucible_raw" },
+    { "type": "obtain", "item": "item/crucible" }
   ]
 }

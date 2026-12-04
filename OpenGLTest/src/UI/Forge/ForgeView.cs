@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Content.Recipes;
+using VoxelEngine.Content.Stations;
 using VoxelEngine.Simulation.WorkStations;
 using VoxelEngine.UI.InventoryPanel;
 
@@ -10,7 +11,7 @@ namespace VoxelEngine.UI.Forge;
 /// A work station's recipe list (the anvil's forge list, the leather table's patterns) or a smeltery's metal list
 /// (<see cref="Kind"/>), GL-free: whether it is up, the station it was opened on, the stack that station holds and the
 /// recipes offered for it (<see cref="WorkStationManager.Offered"/>: only that input's, and only those the stack
-/// covers), or the smeltery's molten metals and its pick, and the pointer for the hover look. What a click does to the world is <c>ForgeInput</c>, what is drawn
+/// covers; a pool station's every recipe, priced in its one material), or the smeltery's molten metals and its pick, and the pointer for the hover look. What a click does to the world is <c>ForgeInput</c>, what is drawn
 /// <c>ForgeRenderer</c>. Owned by <c>ForgeInput</c>; main thread only.
 /// </summary>
 public sealed class ForgeView
@@ -39,6 +40,13 @@ public sealed class ForgeView
     /// <summary>The station's recipe folder, null until <see cref="Show"/>.</summary>
     public string? Station { get; private set; }
 
+    /// <summary>Whether the station keeps its input as a pool (<see cref="WorkStationProfile.Pool"/>): its cards list
+    /// every recipe, and the ones the pool cannot pay for yet are marked.</summary>
+    public bool Pool { get; private set; }
+
+    /// <summary>Whether an empty hand works the station (<see cref="WorkStationProfile.BareHanded"/>).</summary>
+    public bool BareHanded { get; private set; }
+
     /// <summary>The station block's display name, for the title.</summary>
     public string Title { get; private set; } = "";
 
@@ -53,6 +61,13 @@ public sealed class ForgeView
 
     /// <summary>The recipes the stack can make, in the order the cards show them.</summary>
     public IReadOnlyList<WorkRecipe> Recipes { get; private set; } = [];
+
+    /// <summary>The input the cards price their recipes in: the stack's, or a pool station's one material even while
+    /// the pool is empty. 0 when there is neither.</summary>
+    public ushort PricedInputId => InputId != 0 ? InputId : Recipes.Count > 0 ? Recipes[0].InputId : (ushort)0;
+
+    /// <summary>Whether the stack shown pays for <paramref name="recipe"/>.</summary>
+    public bool Affords(WorkRecipe recipe) => InputId == recipe.InputId && InputCount >= recipe.InputCount;
 
     /// <summary>The pointer in canvas units, for the hover look; null when there is none.</summary>
     public Vector2? Hover { get; set; }
@@ -71,6 +86,8 @@ public sealed class ForgeView
         InputId = 0;
         InputCount = 0;
         Station = null;
+        Pool = false;
+        BareHanded = false;
         Title = "";
         SelectedResultId = 0;
         Recipes = [];
@@ -78,13 +95,16 @@ public sealed class ForgeView
     }
 
     /// <summary>Shows the station's current stack and pick; the cards are rebuilt only when the stack changed.</summary>
-    public void Show(string? station, string title, ushort inputId, int count, ushort selectedResultId)
+    public void Show(WorkStationProfile profile, string title, ushort inputId, int count, ushort selectedResultId)
     {
         SelectedResultId = selectedResultId;
         Title = title;
+        var station = profile.Recipes;
         if (_shown && station == Station && inputId == InputId && count == InputCount) return;
         _shown = true;
         Station = station;
+        Pool = profile.Pool;
+        BareHanded = profile.BareHanded;
         InputId = inputId;
         InputCount = count;
         Recipes = WorkStationManager.Offered(station, inputId, count);

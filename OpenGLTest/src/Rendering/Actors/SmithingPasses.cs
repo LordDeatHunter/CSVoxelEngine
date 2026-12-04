@@ -25,6 +25,12 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
     private const float WorkPieceSize = 0.36f;
     // How far apart along x a station's stack and its finished results lie when both are on it
     private const float WorkPileSpread = 0.2f;
+
+    // A pool station draws one piece of its material per this many units, so a deep pool stays a low heap
+    private const int PoolUnitsPerPiece = 6;
+
+    // The share of its size a result being shaped on a pool station shows at its first hit; it grows to full by its last
+    private const float FormingStartScale = 0.35f;
     // A tanning vat's inside: the liquid's width and the floor the finished leather lies on
     private const float VatInnerWidth = 12f / 16f;
     private const float VatFloorY = 2f / 16f;
@@ -142,12 +148,33 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
         var light = owner.LightAt(cell + new Vector3(0.5f, 1.2f, 0.5f));
         var spread = state.InputCount > 0 && state.FinishedCount > 0 ? WorkPileSpread : 0f;
         var surface = cell + new Vector3(0.5f, profile.SurfaceY, 0.5f);
+        if (profile.Pool)
+        {
+            DrawPool(state, surface, light, viewProj, ref atlasBound, sinceHit);
+            return;
+        }
         if (state.InputCount > 0)
             DrawPile(state.InputId, state.InputCount, 1f, surface + new Vector3(spread, 0f, 0f), 0f, WorkPieceSize, light,
                 viewProj, ref atlasBound, sinceHit);
         if (state.FinishedCount > 0)
             DrawPile(state.FinishedId, state.FinishedCount, 1f, surface - new Vector3(spread, 0f, 0f), 0f, WorkPieceSize,
                 light, viewProj, ref atlasBound);
+    }
+
+    // A pool station's material as a low heap of pieces, and beside it the picked result taking shape: it grows with
+    // the hits, so the work shows on the table as well as on the bar
+    private void DrawPool(WorkStationManager.State state, Vector3 surface, EntityLightSample light, Matrix4x4 viewProj,
+        ref bool atlasBound, float sinceHit)
+    {
+        var forming = state.Selected is { } recipe && state.Hits > 0 ? recipe : null;
+        var spread = forming != null ? WorkPileSpread : 0f;
+        var pieces = (state.InputCount + PoolUnitsPerPiece - 1) / PoolUnitsPerPiece;
+        DrawPile(state.InputId, pieces, 1f, surface + new Vector3(spread, 0f, 0f), 0f, WorkPieceSize, light, viewProj,
+            ref atlasBound, sinceHit);
+        if (forming == null) return;
+        var grown = FormingStartScale + (1f - FormingStartScale) * state.Hits / (float)forming.Hits;
+        DrawPile(forming.ResultId, 1, grown, surface - new Vector3(spread, 0f, 0f), 0f, WorkPieceSize * 1.4f, light,
+            viewProj, ref atlasBound, sinceHit);
     }
 
     // A vat's liquid at its profile's height, the batch's hides floating in it, and the leather on its floor once done

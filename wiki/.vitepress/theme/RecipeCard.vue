@@ -25,7 +25,8 @@ const STATIONS: Record<string, { label: string; block?: string }> = {
   carburize: { label: 'Alloy furnace', block: 'alloy_furnace' },
   quench: { label: 'Water', block: 'water' },
   scrape: { label: 'Fleshing beam', block: 'fleshing_beam' },
-  cut: { label: 'Leather table', block: 'leather_table' }
+  cut: { label: 'Leather table', block: 'leather_table' },
+  shape: { label: "Potter's table", block: 'potters_table' }
 }
 // A craft recipe that needs the workbench draws it as its station
 const station = computed(() => props.kind === 'craft' && recipe.value?.station
@@ -39,7 +40,7 @@ const inputs = computed<Slot[]>(() => {
     case 'craft': return r.ingredients.map((i: any) => ({ target: i.ref, count: i.count }))
     case 'cast': return [{ target: r.inputs[0] }, { target: r.inputs[1], ml: r.ml }]
     case 'alloy': return r.parts.map((p: any) => ({ target: `fluid/${p.fluid}`, ml: p.ml }))
-    case 'forge': case 'scrape': case 'cut': case 'saw': case 'wash': return [{ target: r.inputs[0], count: r.inputCount }]
+    case 'forge': case 'scrape': case 'cut': case 'shape': case 'saw': case 'wash': return [{ target: r.inputs[0], count: r.inputCount }]
     case 'carburize': return r.inputs.map((t: string) => ({ target: t, count: 1 }))
     default: return [{ target: r.inputs[0] }]
   }
@@ -122,6 +123,7 @@ onMounted(async () => {
 .rc[data-kind='saw'] { --accent: #a8743a; }
 .rc[data-kind='wash'] { --accent: #4aa3a0; }
 .rc[data-kind='scrape'], .rc[data-kind='cut'] { --accent: #9a6a43; }
+.rc[data-kind='shape'] { --accent: #8a6a52; }
 .rc-head {
   display: flex; justify-content: space-between; align-items: center; padding: 5px 12px;
   font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;

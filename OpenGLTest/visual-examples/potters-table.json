@@ -1,0 +1,43 @@
+{
+  // The potter's table: run with VOXEL_SCRIPT=visual-examples/potters-table.json VOXEL_TIME=147 from OpenGLTest/.
+  // Shots land in visual/potters-table/. A bare table on kiln-bake.json's desert patch, loaded with six mudballs by
+  // real right-clicks (the pool's heap), the empty hand's pattern list over every raw piece it makes, the raw pickaxe
+  // mold picked, then the empty hand's held left button shaping it (the piece growing on the table, the bar filling)
+  // until it drops and the pool keeps the rest. Last, the raw mold right-clicked back onto the table returns its clay.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [148.5, 14.6, 279.6], "yaw": -90, "pitch": -20 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "anvil", "block": "potters_table", "pos": [148, 13, 277] },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "bare" },
+
+    { "op": "give", "block": "item/mudball", "count": 6 },
+    { "op": "place" },
+    { "op": "place" },
+    { "op": "place" },
+    { "op": "place" },
+    { "op": "place" },
+    { "op": "place" },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "loaded" },
+
+    { "op": "select", "slot": 9 },
+    { "op": "forge", "action": "open", "pos": [148, 13, 277] },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "patterns" },
+
+    { "op": "forge", "action": "pick", "card": 9 },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "mine", "seconds": 1.4 },
+    { "op": "screenshot", "name": "shaping" },
+    { "op": "mine", "seconds": 1.6 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "shaped" },
+
+    { "op": "give", "block": "block/mold_pickaxe", "count": 1 },
+    { "op": "place" },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "returned" }
+  ]
+}

@@ -377,8 +377,8 @@ internal sealed class LeftClickAction
         var held = HeldItem();
         var player = LocalPlayer.LocalContext();
 
-        // A work station's tool (a hammer on an anvil, a knife on a fleshing beam) works the recipe on it instead of
-        // mining the station. It goes before the blades: a knife or a dagger is a blade too, and its slice would
+        // A work station's tool (a hammer on an anvil, a knife on a fleshing beam, an empty hand on a potter's table) works
+        // the recipe on it instead of mining the station. It goes before the blades: a knife or a dagger is a blade too, and its slice would
         // otherwise claim every click on the beam
         if (_hasSelectedBlock && Mining.IsStationTool(held, BlockType.ById[Edits.BlockIdAt(_selectedBlockPosition)]?.WorkStation))
         {
@@ -390,7 +390,7 @@ internal sealed class LeftClickAction
                 return;
             }
             Camera.NotifyPlayerAction();
-            UpdateWorkStationHit(held!);
+            UpdateWorkStationHit(held);
             return;
         }
 
@@ -624,7 +624,7 @@ internal sealed class LeftClickAction
     /// it (the swing, sound and chips, from the station it mirrors) and raises <see cref="NetIntentKind.Hammer"/>; the
     /// server judges the gap itself and its snapshot carries the result.
     /// </summary>
-    private void UpdateWorkStationHit(Item held)
+    private void UpdateWorkStationHit(Item? held)
     {
         if (_strikeCell != null) return;
 
@@ -637,7 +637,7 @@ internal sealed class LeftClickAction
             var lead = seconds * PlayerModel.SwordImpactProgress(SwordSwing.HammerStrike);
             if (_workCooldown > lead) return;
             _world.Interactions.TryTrackWorkStationAt(cell, out _);
-            if (_world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z) is not { Working: not null })
+            if (_world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z) is not { Workable: not null })
                 return;
             _strikeCell = cell;
             _strikeImpactIn = lead;
@@ -667,12 +667,12 @@ internal sealed class LeftClickAction
         if (!_hasSelectedBlock || _selectedBlockPosition != cell
             || !Mining.IsStationTool(held, BlockType.ById[Edits.BlockIdAt(cell)]?.WorkStation))
             return;
-        if (LandWorkStationHit(held!, cell))
+        if (LandWorkStationHit(held, cell))
             Player.HitStop(SwingHitStop.SecondsFor(1f));
     }
 
     // The held tool's gap between two hits on a work station, with the player's attack and mining factors
-    private float WorkGapSeconds(Item held) =>
+    private float WorkGapSeconds(Item? held) =>
         Mining.HitGapSeconds(held, (Camera.Effects?.AttackFactor ?? 1f) * Inventory.Equipment.Stats.MiningFactor);
 
     // The station the hammer blow in flight is aimed at (null when none) and the seconds until it comes down
@@ -682,16 +682,16 @@ internal sealed class LeftClickAction
     // Lands one tool hit on the work station at the cell and starts the tool's gap: the station counts it (a connected
     // client only predicts it from its mirror and raises the intent), with the knock, the chips and the view kick.
     // A hammer strikes sparks off the work instead of chipping the station. False when the station refuses it.
-    private bool LandWorkStationHit(Item held, Vector3 cell)
+    private bool LandWorkStationHit(Item? held, Vector3 cell)
     {
         var gap = WorkGapSeconds(held);
         // Read before the hit counts: the last hit of a recipe clears the pick
         var worked = _world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z);
-        var finishes = worked?.Working is { } recipe && worked.Hits + 1 >= recipe.Hits;
+        var finishes = worked?.Workable is { } recipe && worked.Hits + 1 >= recipe.Hits;
         if (_clientMode)
         {
             _world.Interactions.TryTrackWorkStationAt(cell, out _);
-            if (_world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z) is not { Working: not null })
+            if (_world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z) is not { Workable: not null })
                 return false;
         }
         else if (_world.WorkStationHitFor(cell, gap, 0f, LocalPlayer.LocalContext().Quests).Kind == WorkHitKind.Refused)

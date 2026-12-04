@@ -91,6 +91,9 @@ public static class ContentRegistry
     internal static readonly List<AlloyRecipe> AlloyRecipesList = [];
     internal static readonly List<WorkRecipe> WorkRecipesList = [];
 
+    /// <summary>The recipe folders whose stations keep their input as a pool (<see cref="Stations.WorkStationProfile.Pool"/>).</summary>
+    internal static readonly HashSet<string> PoolStations = new(StringComparer.Ordinal);
+
     // Blocks declaring a "biomeTint", validated at load (so a bad face names its file before any
     // GL) and resolved to atlas tiles in BakeModels, the first point the tiles exist.
     internal static readonly List<(ushort Id, BiomeTintPalette Palette, BlockDefinition.BiomeTintFaceDefinition?[] Faces, string Path)>
@@ -557,6 +560,10 @@ public static class ContentRegistry
         return null;
     }
 
+    /// <summary>Whether the stations of recipe folder <paramref name="station"/> keep their input as a pool of material
+    /// (<see cref="Stations.WorkStationProfile.Pool"/>: a potter's table's clay).</summary>
+    public static bool IsPoolStation(string? station) => station != null && PoolStations.Contains(station);
+
     /// <summary>Whether this id is an input of <paramref name="station"/>'s work recipes, so it stacks on such a
     /// station.</summary>
     public static bool IsWorkInput(string station, ushort id)
@@ -595,6 +602,7 @@ public static class ContentRegistry
         CastRecipes.Clear();
         AlloyRecipesList.Clear();
         WorkRecipesList.Clear();
+        PoolStations.Clear();
         BlockModels.Clear();
         OpenModels.Clear();
         StageModels.Clear();

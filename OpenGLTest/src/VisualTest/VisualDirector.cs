@@ -669,7 +669,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 throw new InvalidOperationException(
                     $"Step {_step + 1} stacks {step.Count} {step.Metal}, which that station does not take or more than its stack holds.");
         if (step.Select == null) return;
-        if (!anvils.TrySelect(cell, ContentRegistry.RequireItem(step.Select).Id))
+        if (!ContentFiles.TryResolve(step.Select, out var selected) || !anvils.TrySelect(cell, selected))
             throw new InvalidOperationException(
                 $"Step {_step + 1} picks {step.Select}, which no recipe of that station offers for {step.Count} {step.Metal}.");
         var state = anvils.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!;

@@ -43,11 +43,13 @@ internal sealed class ForgeRenderer
             return;
         }
 
-        var metal = Inventory.DisplayName(view.InputId);
+        var metal = Inventory.DisplayName(view.PricedInputId);
         var line = ForgeLayout.StackLine(canvas);
         using var _ = _ui.UseFont(UiFont.Body);
-        _ui.TextBlocks.Draw($"{metal} x{view.InputCount} on the {view.Title.ToLowerInvariant()}", line, _ui.CountScale,
-            TextDim, middle: true);
+        var station = view.Title.ToLowerInvariant();
+        _ui.TextBlocks.Draw(view.Pool
+                ? $"{metal} x{view.InputCount} in the {station}: pick one, then hold the left button to shape it"
+                : $"{metal} x{view.InputCount} on the {station}", line, _ui.CountScale, TextDim, middle: true);
 
         var recipes = view.Recipes;
         if (recipes.Count == 0)
@@ -63,7 +65,7 @@ internal sealed class ForgeRenderer
             var shown = Math.Min(recipes.Count, ForgeLayout.Capacity(canvas));
             for (var i = 0; i < shown; i++)
                 DrawCard(ForgeLayout.Card(i, canvas), i, recipes[i], metal, recipes[i].ResultId == view.SelectedResultId,
-                    view.Hover, time, headingDegrees);
+                    view.Affords(recipes[i]), view.Hover, time, headingDegrees);
         }
 
         DrawCloseButton(ForgeLayout.CloseButton(canvas));
@@ -104,8 +106,9 @@ internal sealed class ForgeRenderer
         }
     }
 
-    private void DrawCard(UiRect card, int index, WorkRecipe recipe, string metal, bool picked, Vector2? hover,
-        float time, float headingDegrees)
+    // A card whose recipe the stack cannot pay for (only ever listed on a pool station) prices it in red
+    private void DrawCard(UiRect card, int index, WorkRecipe recipe, string metal, bool picked, bool affordable,
+        Vector2? hover, float time, float headingDegrees)
     {
         var hovered = hover is { } p && card.Contains(p);
         // The recipe already picked on the station keeps a amber outline
@@ -125,7 +128,7 @@ internal sealed class ForgeRenderer
         _ui.DrawTextCenteredY(_ui.FittedText(name, _ui.CountScale, textWidth), textLeft, card.Center.Y - 11f,
             _ui.CountScale, style.Color);
         _ui.DrawTextCenteredY(_ui.FittedText($"{recipe.Hits} hits, {recipe.InputCount} {metal}", _ui.CountScale, textWidth), textLeft,
-            card.Center.Y + 11f, _ui.CountScale, TextDim);
+            card.Center.Y + 11f, _ui.CountScale, affordable ? TextDim : DangerRed);
     }
 
     private void DrawCloseButton(UiRect rect) => _ui.Bevel.Button(rect, "CLOSE", true, SlotBorderColor);

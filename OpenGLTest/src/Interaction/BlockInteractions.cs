@@ -472,20 +472,24 @@ internal sealed class BlockInteractions
     }
 
     /// <summary>
-    /// Right-click on a work station (an anvil, a fleshing beam, a leather table), which holds a stack of one input
-    /// (<see cref="WorkStationManager"/>): the item a finished result waits for (salt on a beam) takes one of it into the
-    /// inventory, an input of the station's recipes in hand stacks one more, and anything else (an empty hand or any
-    /// other item) takes one of the stack back, or all of it while sneaking. The station's tool never claims the click
-    /// here (it opens the recipe list, <see cref="TryOpenWorkList"/>, and works the recipe with the left button,
-    /// <see cref="WorkStationHit"/>), and on an empty station the click falls through, so a block still places against
-    /// it. Returns whether the click belonged to the station.
+    /// Right-click on a work station (an anvil, a fleshing beam, a leather table, a potter's table), which holds a stack
+    /// of one input (<see cref="WorkStationManager"/>): the item a finished result waits for (salt on a beam) takes one of
+    /// it into the inventory, an input of the station's recipes in hand stacks one more, a result of a pool station's
+    /// recipes goes back into its pool at its cost (a raw mold on a potter's table, <see cref="WorkStationManager.TryReclaim"/>;
+    /// one the full pool refuses is still claimed, so it never places on the table), and anything else (an empty hand or
+    /// any other item) takes one of the stack back, or all of it while sneaking. On a bare-handed station
+    /// (<see cref="WorkStationProfile.BareHanded"/>) only a crouched empty hand takes the stack back, all of it, and any
+    /// other item falls through. The station's tool never claims the click here (it opens the recipe list,
+    /// <see cref="TryOpenWorkList"/>, and works the recipe with the left button, <see cref="WorkStationHit"/>), and on an
+    /// empty station the click falls through, so a block still places against it. Returns whether the click belonged to
+    /// the station.
     /// </summary>
     internal bool TryWorkStationInteract(float maxDistance, PlayerContext player)
     {
         var inventory = player.Inventory;
         var held = inventory.HeldItem;
         if (!TryAimedWorkStation(maxDistance, player, out var cell, out var profile)
-            || Mining.IsStationTool(held, profile))
+            || (Mining.IsStationTool(held, profile) && !TakesBackBareHanded(profile, player)))
             return false;
 
         var stations = _world.Smithing.WorkStations;
@@ -503,8 +507,15 @@ internal sealed class BlockInteractions
                 SpendStationInput(inventory);
             return true;
         }
-        // An input that does not stack (a full stack, another input) takes nothing back
-        if (input) return false;
+        if (held != null && profile.Pool && ContentRegistry.WorkRecipeForResult(held.Id)?.Station == profile.Recipes)
+        {
+            if (stations.TryReclaim(cell, held.Id) && !player.IsCreative)
+                SpendStationInput(inventory);
+            return true;
+        }
+        // An input that does not stack (a full stack, another input) takes nothing back, and on a bare-handed station
+        // nothing in hand does
+        if (input || (profile.BareHanded && held != null)) return false;
         if (!stations.TryTake(cell, player.IsSneaking, out var taken, out var count)) return false;
         Give(inventory, taken, count, cell);
         return true;
@@ -555,15 +566,21 @@ internal sealed class BlockInteractions
     /// A right-click with a work station's tool on the station holding a stack it can work more than one way: claims
     /// the click (it changes nothing) and names the station in <paramref name="cell"/>, so the local player opens its
     /// recipe list on it to pick what to work. A bare station, and a stack with only one recipe offered (every input of
-    /// a fleshing beam: <see cref="WorkStationManager.State.Working"/> works it with no pick), is not claimed.
+    /// a fleshing beam: <see cref="WorkStationManager.State.Working"/> works it with no pick), is not claimed; a pool
+    /// station (a potter's table) offers every recipe of its folder, so its list opens on it bare too. A crouched empty
+    /// hand on a bare-handed station takes its stack back instead (<see cref="TryWorkStationInteract"/>).
     /// </summary>
     internal bool TryOpenWorkList(float maxDistance, PlayerContext player, out Vector3 cell)
     {
         if (!TryAimedWorkStation(maxDistance, player, out cell, out var profile)
-            || !Mining.IsStationTool(player.Inventory.HeldItem, profile))
+            || !Mining.IsStationTool(player.Inventory.HeldItem, profile) || TakesBackBareHanded(profile, player))
             return false;
         return _world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)?.OfferedHere.Count > 1;
     }
+
+    // A crouched empty hand on a bare-handed station takes its stack back instead of working it (its tool is the hand)
+    private static bool TakesBackBareHanded(WorkStationProfile profile, PlayerContext player) =>
+        profile.BareHanded && player.IsSneaking;
 
     // The work station under this player's crosshair, tracked; false when the ray lands on anything else
     private bool TryAimedWorkStation(float maxDistance, PlayerContext player, out Vector3 cell,

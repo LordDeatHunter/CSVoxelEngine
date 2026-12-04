@@ -72,8 +72,9 @@ internal sealed class ForgeInput
         if (recapture && Program.ActiveWorld is { } w) Capture(w, false);
     }
 
-    /// <summary>Every playing frame: closes the list once its station no longer holds a stack, the tool left the hand or
-    /// the player left the station's reach, else shows the current stack and the hover.</summary>
+    /// <summary>Every playing frame: closes the list once its station no longer holds a stack (a pool station's list
+    /// stays up empty), the tool left the hand or the player left the station's reach, else shows the current stack and
+    /// the hover.</summary>
     internal void Update(World w)
     {
         if (!View.IsOpen) return;
@@ -85,7 +86,8 @@ internal sealed class ForgeInput
             return;
         }
         // The reach is measured to the face the ray hits; the center may lie up to a block's half-diagonal further
-        if (!w.IsPlaying || w.Smithing.WorkStations.StateAt(x, y, z) is not { InputCount: > 0 } station
+        if (!w.IsPlaying || w.Smithing.WorkStations.StateAt(x, y, z) is not { } station
+            || (station.InputCount == 0 && !station.Pool)
             || BlockType.ById[station.BlockId] is not { WorkStation: { } profile } block
             || !Mining.IsStationTool(w.Inventory.HeldItem, profile)
             || Vector3.Distance(w.Camera.Position, center) > World.InteractionReach + 1f)
@@ -93,7 +95,7 @@ internal sealed class ForgeInput
             Close();
             return;
         }
-        View.Show(profile.Recipes, block.DisplayName, station.InputId, station.InputCount, station.SelectedResultId);
+        View.Show(profile, block.DisplayName, station.InputId, station.InputCount, station.SelectedResultId);
         View.Hover = inputManager.Mouse is { } mouse ? renderManager.Ui.ToCanvas(mouse.Position) : null;
     }
 
@@ -155,7 +157,10 @@ internal sealed class ForgeInput
         if (!w.Smithing.Select(cell, recipe.ResultId)) return;
         if (session.Client != null)
             w.RaiseIntent(WorldIntent.Forge(w.Camera.Position, w.Camera.LastAimDirection, cell, recipe.ResultId));
-        w.Toast.Show($"Work the {Inventory.DisplayName(recipe.ResultId)}: {recipe.Hits} hits");
+        var name = Inventory.DisplayName(recipe.ResultId);
+        w.Toast.Show(View.BareHanded
+            ? $"Shape the {name}: hold the left button ({recipe.Hits} hits)"
+            : $"Work the {name}: {recipe.Hits} hits");
         Close();
     }
 

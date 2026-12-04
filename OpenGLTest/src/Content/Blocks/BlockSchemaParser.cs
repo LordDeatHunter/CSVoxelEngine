@@ -543,8 +543,9 @@ internal static class BlockSchemaParser
         if (renderer is not BlockRenderer.Model)
             throw new InvalidOperationException(
                 $"Block '{path}' declares a workstation with renderer \"{renderer}\"; a work station is a plain model block.");
-        if (string.IsNullOrWhiteSpace(definition.Tool))
-            throw new InvalidOperationException($"Block '{path}' declares a workstation without a tool tag.");
+        if (definition.Tool != null && string.IsNullOrWhiteSpace(definition.Tool))
+            throw new InvalidOperationException(
+                $"Block '{path}' declares a workstation with a blank tool tag; leave it out for an empty hand.");
         if (string.IsNullOrWhiteSpace(definition.Recipes)
             || definition.Recipes.IndexOfAny(['/', '\\', '.']) >= 0)
             throw new InvalidOperationException(
@@ -555,7 +556,7 @@ internal static class BlockSchemaParser
         var stack = definition.Stack ?? 0;
         if (definition.Stack != null && stack is < 1 or > 64)
             throw new InvalidOperationException($"Block '{path}' has workstation stack {stack}; expected 1..64.");
-        return new WorkStationProfile(definition.Tool, definition.Recipes, surface, stack);
+        return new WorkStationProfile(definition.Tool, definition.Recipes, surface, stack, definition.Pool ?? false);
     }
 
     /// <summary>

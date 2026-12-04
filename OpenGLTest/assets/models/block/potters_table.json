@@ -1,0 +1,75 @@
+{
+  // The potter's table (blocks/potters_table.json), authored facing any way (symmetric): a 3 px plank top on four
+  // 2 x 2 px log legs, with a 1 px pad of clay on it where the work lies (the station's surface, 14/16). No face covers
+  // a whole cell side. One hitbox per element, in the same order.
+  "textures": { "particle": "#top", "top": "oak_planks", "leg": "oak_log_side", "clay": "mud" },
+  "elements": [
+    {
+      "from": [1, 10, 1],
+      "to": [15, 13, 15],
+      "faces": {
+        "north": { "texture": "#top" },
+        "south": { "texture": "#top" },
+        "west": { "texture": "#top" },
+        "east": { "texture": "#top" },
+        "up": { "texture": "#top" },
+        "down": { "texture": "#top" }
+      }
+    },
+    {
+      "from": [3, 13, 3],
+      "to": [13, 14, 13],
+      "faces": {
+        "north": { "texture": "#clay" },
+        "south": { "texture": "#clay" },
+        "west": { "texture": "#clay" },
+        "east": { "texture": "#clay" },
+        "up": { "texture": "#clay" }
+      }
+    },
+    {
+      "from": [2, 0, 2],
+      "to": [4, 10, 4],
+      "faces": {
+        "north": { "texture": "#leg" },
+        "south": { "texture": "#leg" },
+        "west": { "texture": "#leg" },
+        "east": { "texture": "#leg" },
+        "down": { "texture": "#leg", "cullface": "down" }
+      }
+    },
+    {
+      "from": [12, 0, 2],
+      "to": [14, 10, 4],
+      "faces": {
+        "north": { "texture": "#leg" },
+        "south": { "texture": "#leg" },
+        "west": { "texture": "#leg" },
+        "east": { "texture": "#leg" },
+        "down": { "texture": "#leg", "cullface": "down" }
+      }
+    },
+    {
+      "from": [2, 0, 12],
+      "to": [4, 10, 14],
+      "faces": {
+        "north": { "texture": "#leg" },
+        "south": { "texture": "#leg" },
+        "west": { "texture": "#leg" },
+        "east": { "texture": "#leg" },
+        "down": { "texture": "#leg", "cullface": "down" }
+      }
+    },
+    {
+      "from": [12, 0, 12],
+      "to": [14, 10, 14],
+      "faces": {
+        "north": { "texture": "#leg" },
+        "south": { "texture": "#leg" },
+        "west": { "texture": "#leg" },
+        "east": { "texture": "#leg" },
+        "down": { "texture": "#leg", "cullface": "down" }
+      }
+    }
+  ]
+}

@@ -1932,6 +1932,73 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void APottersTableIsFilledPickedAndShapedBareHandedOnTheServerAndItsPoolReachesTheClient()
+    {
+        using var client = Connect("Potter");
+        var arena = PrepareArena(client.Server!.Value.Spawn);
+        var table = BlockType.Types.Values.First(b => b.WorkStation is { Pool: true, BareHanded: true });
+        var cell = arena.Front;
+        SetCell(cell, table.Id);
+        var recipe = ContentRegistry.WorkRecipes.First(r => r.Station == table.WorkStation!.Recipes && r.Hits > 1);
+        // The table's middle is open between its legs, so aim at the clay pad on its top
+        var aim = Vector3.Normalize(cell + new Vector3(0.5f, 0.85f, 0.5f) - arena.Eye);
+        WorldIntent Use() => WorldIntent.Use(arena.Eye, aim, cell);
+
+        // Each Use with the material in hand fills the pool by one
+        GrantAsSurvival(client, recipe.InputId, recipe.InputCount);
+        for (var i = 0; i < recipe.InputCount; i++)
+            Assert.True(AwaitResult(client, SendWorld(client, Use())), $"fill {i + 1} was refused");
+        var state = _world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!;
+        Assert.Equal((recipe.InputId, recipe.InputCount), (state.InputId, state.InputCount));
+
+        // The emptied hand is the table's tool: it picks, and each of its hits lands once the bare hand's gap ran down
+        Assert.Null(PlayerOf(client).Inventory.HeldItem);
+        Assert.True(AwaitResult(client, SendWorld(client, WorldIntent.Forge(arena.Eye, aim, cell, recipe.ResultId))));
+        Assert.Equal(recipe.ResultId, state.SelectedResultId);
+        var gap = Mining.HitGapSeconds(null);
+        for (var hit = 1; hit <= recipe.Hits; hit++)
+        {
+            Assert.True(AwaitResult(client, SendWorld(client, WorldIntent.Hammer(arena.Eye, aim, cell))),
+                $"hit {hit} was refused");
+            for (var waited = 0.0; waited < gap + 0.1; waited += 0.25)
+                Tick(0.25);
+        }
+        Assert.Equal(0, state.InputCount);
+        Assert.True(_world.Drops.Any(d => d.BlockId == recipe.ResultId)
+                    || PlayerOf(client).Inventory.CountFor(recipe.ResultId) > 0, "the shaped piece never came off the table");
+
+        // With the pool empty the kept pick works nothing
+        Assert.False(AwaitResult(client, SendWorld(client, WorldIntent.Hammer(arena.Eye, aim, cell))));
+
+        // The piece put back on the table returns its cost, and the client's mirror sees the refilled pool
+        GrantAsSurvival(client, recipe.ResultId, 1);
+        Assert.True(AwaitResult(client, SendWorld(client, Use())));
+        Assert.Equal(recipe.InputCount, state.InputCount);
+
+        var inbox = InboxOf(client);
+        inbox.Stations = null;
+        var sw = Stopwatch.StartNew();
+        while (inbox.Stations == null && sw.Elapsed.TotalSeconds < 10)
+            Tick(0.05);
+        Assert.NotNull(inbox.Stations);
+        var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        try
+        {
+            mirror.GetChunkManager().Headless = true;
+            using var reader = new PacketReader(inbox.Stations!);
+            Assert.Equal(NetMessage.StationState, reader.Message);
+            mirror.ClientMirror.ApplyNetworkStations(reader);
+            var copy = mirror.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z);
+            Assert.NotNull(copy);
+            Assert.Equal((recipe.InputCount, recipe.ResultId), (copy!.InputCount, copy.SelectedResultId));
+        }
+        finally
+        {
+            mirror.SaveAndDispose();
+        }
+    }
+
+    [Fact]
     public void ALogIsStoodOnAStumpWobbledAndLiftedOffOnTheServer()
     {
         using var client = Connect("Woodsman");

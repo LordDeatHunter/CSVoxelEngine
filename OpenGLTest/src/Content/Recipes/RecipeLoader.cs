@@ -69,19 +69,25 @@ internal static class RecipeLoader
     /// Loads the work recipes of every work station kind the blocks declare: each distinct
     /// <see cref="Stations.WorkStationProfile.Recipes"/> folder under <paramref name="recipesRoot"/> (a missing folder is
     /// no recipes). Also refuses a station whose tool, or a kiln or bloomery whose fuels, names no loaded tag, so a typo
-    /// never leaves a station no tool works or a hearth nothing burns in.
+    /// never leaves a station no tool works or a hearth nothing burns in, and a recipe folder some stations keep as a
+    /// pool and others do not (<see cref="CheckPoolStation"/> holds a pool folder's recipes to one input).
     /// Runs after the blocks and the tags.
     /// </summary>
     internal static void LoadWorkRecipes(string recipesRoot)
     {
         var folders = new SortedSet<string>(StringComparer.Ordinal);
+        var plain = new HashSet<string>(StringComparer.Ordinal);
         foreach (var type in BlockType.Types.Values)
         {
             if (type.WorkStation is not { } station) continue;
-            if (!ContentRegistry.Tags.ContainsKey(station.ToolTag))
+            if (station.ToolTag != null && !ContentRegistry.Tags.ContainsKey(station.ToolTag))
                 throw new InvalidOperationException(
                     $"Block '{type.Name}' has workstation tool '{station.ToolTag}', which is not a loaded tag.");
             folders.Add(station.Recipes);
+            (station.Pool ? ContentRegistry.PoolStations : plain).Add(station.Recipes);
+            if (ContentRegistry.PoolStations.Overlaps(plain))
+                throw new InvalidOperationException(
+                    $"Block '{type.Name}' shares workstation recipes '{station.Recipes}' with a station that differs on pool.");
         }
         foreach (var type in BlockType.Types.Values)
         {
@@ -97,6 +103,25 @@ internal static class RecipeLoader
             foreach (var (name, path) in ContentFiles.JsonFilesIn(folder))
                 ContentRegistry.WorkRecipesList.Add(
                     CompileWorkRecipe(name, station, ContentFiles.ReadJson<WorkRecipeDefinition>(path), path));
+            if (ContentRegistry.IsPoolStation(station)) CheckPoolStation(station);
+        }
+    }
+
+    /// <summary>
+    /// Refuses a pool folder (<see cref="Stations.WorkStationProfile.Pool"/>) whose recipes do not all take the same
+    /// input, make one result, leave no byproduct and keep nothing waiting: the pool is one material, and a result put
+    /// back on the station returns exactly its recipe's cost.
+    /// </summary>
+    private static void CheckPoolStation(string station)
+    {
+        ushort input = 0;
+        foreach (var recipe in ContentRegistry.WorkRecipesList)
+        {
+            if (recipe.Station != station) continue;
+            if (input == 0) input = recipe.InputId;
+            if (recipe.InputId != input || recipe.ResultCount != 1 || recipe.ByproductId != 0 || recipe.CollectWithId != 0)
+                throw new InvalidOperationException(
+                    $"Work recipe '{recipe.Name}' of pool station '{station}' must take the folder's one input and make one result, with no byproduct or collect item.");
         }
     }
 

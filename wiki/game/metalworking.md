@@ -20,8 +20,14 @@ Right-click a lit pile with something cookable in hand and it bakes on the fire.
 from:
 
 - a [mudball](/game/items/mudball) (dug from [mud](/game/blocks/mud)) bakes into a [mud brick](/game/items/mud_brick);
-- a raw cast mold, pressed from mudballs, hardens into its fired form;
-- a [raw casting basin](/game/blocks/casting_basin_raw) hardens into a [casting basin](/game/blocks/casting_basin).
+- a raw cast mold hardens into its fired form;
+- a [raw casting basin](/game/blocks/casting_basin_raw) hardens into a [casting basin](/game/blocks/casting_basin);
+- a [raw crucible](/game/items/crucible_raw) hardens into a [crucible](/game/items/crucible).
+
+The raw pieces are shaped on a [potter's table](/game/blocks/potters_table) (three logs and two mudballs). Right-click
+mudballs onto it to fill it with clay, right-click it with an empty hand to pick what to make, then hold the left button
+to shape it; it takes its mudballs from the table. A raw piece right-clicked back onto the table turns back into its
+mudballs, and a crouched empty hand takes the clay back.
 
 ## 2. Ore and the quern
 
@@ -41,7 +47,8 @@ opening toward you. It burns any fuel.
 
 To cast:
 
-1. Craft a [crucible](/game/items/crucible) (four mud bricks) and right-click it into the kiln's mouth.
+1. Shape a raw crucible on the potter's table, fire it on the campfire, and right-click the
+   [crucible](/game/items/crucible) into the kiln's mouth.
 2. Right-click crushed ore into the crucible. A kiln's crucible holds one metal at a time.
 3. Feed the hearth fuel and light it with the firestarter. The metal melts a chunk at a time; a dead fire pauses it, it
    never loses progress.
