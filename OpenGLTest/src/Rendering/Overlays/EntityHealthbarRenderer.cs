@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
 using VoxelEngine.Entities;
 using StbImageSharp;
 using VoxelEngine.Graphics;
