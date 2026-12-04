@@ -122,9 +122,11 @@ public sealed class Fish : AquaticAnimal
         _schoolOffset = new Vector3(Roll(-spread, spread), Roll(-spread * 0.4f, spread * 0.4f), Roll(-spread, spread));
     }
 
-    /// <summary>The range inside which a threat sends a fish fleeing, <paramref name="alarmed"/> after a blow.</summary>
-    public static float AlertRange(bool alarmed) =>
-        WildlifeConfig.FishDartRangeBlocks * (alarmed ? WildlifeConfig.FishAlarmFactor : 1f);
+    /// <summary>The range inside which a threat sends a fish fleeing, <paramref name="alarmed"/> after a blow, from a
+    /// <paramref name="swimmer"/> in the water further.</summary>
+    public static float AlertRange(bool alarmed, bool swimmer) =>
+        WildlifeConfig.FishDartRangeBlocks * (alarmed ? WildlifeConfig.FishAlarmFactor : 1f)
+        * (swimmer ? WildlifeConfig.FishSwimmerAlertFactor : 1f);
 
     /// <summary>Whether it is on a lure's hook.</summary>
     public bool IsHooked => _hooked;
@@ -181,8 +183,15 @@ public sealed class Fish : AquaticAnimal
     {
         // On the hook it fights the line, whoever comes near
         if (_hooked) return false;
-        var range = AlertRange(_alarmSeconds > 0f);
-        return NearestThreatSquared(targets) <= range * range;
+        var alarmed = _alarmSeconds > 0f;
+        foreach (var target in targets)
+        {
+            if (target.IsImmune) continue;
+            var range = AlertRange(alarmed, target.IsInWater);
+            var across = new Vector2(target.Eye.X - Position.X, target.Eye.Z - Position.Z);
+            if (across.LengthSquared() <= range * range) return true;
+        }
+        return false;
     }
 
     /// <inheritdoc />
@@ -209,6 +218,12 @@ public sealed class Fish : AquaticAnimal
     {
         if (target != null)
         {
+            // A threat scares it off a lure that was drawing it
+            if (_lure != null)
+            {
+                _lure = null;
+                _lureCooldown = MathF.Max(_lureCooldown, WildlifeConfig.FishScaredOffLureSeconds);
+            }
             Flee(target.Eye, deltaTime, chunks);
             return;
         }

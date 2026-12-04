@@ -285,6 +285,9 @@ public sealed class ServerPlayer : IMobTarget
     /// <summary>Whether this player wears boots (<see cref="GearSlot.Feet"/>).</summary>
     public bool FeetCovered => Inventory.Equipment.Wears(GearSlot.Feet);
 
+    /// <summary>Whether the accepted body is in the water deep enough to swim, as of the last accepted state.</summary>
+    public bool IsInWater { get; private set; }
+
     /// <summary>The accepted camera eye position.</summary>
     public Vector3 Position { get; set; }
 
@@ -439,6 +442,7 @@ public sealed class ServerPlayer : IMobTarget
         var grounded = onPlatform || PlayerBodyProbe.Grounded(Position, chunks);
         IsGrounded = grounded;
         var inWater = PlayerBodyProbe.InWater(Position, chunks);
+        IsInWater = inWater;
         var fall = _fall.Observe(feet, grounded, Flying, inWater, Creative,
             NetValidation.AllowedDistance(stateGapSeconds, NetworkConfig.NetMaxMoveBlocksPerSecond),
             cushioned: onPlatform || PlayerBodyProbe.LandingCushioned(Position, chunks),
