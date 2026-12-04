@@ -419,6 +419,15 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
 
+- **Light-neutral edits rebuild only the chunks they touch (perf-lighting, 2026-12-04)**. A player place, break or
+  state change, and a bucket, queued every loaded chunk in light radius (typically 26) even when the swap could not
+  change any light; `ChunkMeshScheduler.MarkEditDirty` now applies the random ticks' rule
+  (`ChunkCellCache.ChangesLightOrShadow`), so breaking grass or a flower, harvesting a crop, placing glass or a slab
+  into air or growing a rock pile queues 0-3 chunks (`EditRemeshScopeTests`). Exact: the flood reads only a cell's
+  emission, color slot and light passing. **Win**: 23-26 fewer async builds per such edit, each ~0.5-1.5 ms of
+  mesh-worker CPU (`GeneratedTerrainMeshCost`), so a fast harvest no longer delays streaming meshes. A bucket of lava
+  now relights its radius (it used to rebuild only the touched chunks and left its glow cut off at chunk seams).
+
 - **Light seeding: row order and palette-gated lamp scan (perf-lighting, 2026-12-04)**. `RaiseSeedsUnderSkyCover` and
   `SeedSun` walk z rows instead of strided columns, skip all-air rows in the cover scan and fill a row above every
   start of its plane in one go; the lamp scan reads only slots whose palette lists an emitter and searches their rows

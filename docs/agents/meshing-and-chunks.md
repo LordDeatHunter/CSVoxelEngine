@@ -212,7 +212,10 @@ spawns read it. `ChunkLighting.RaiseSeedsUnderSkyCover` also scans each light-vo
 first seed above the highest block that does not pass light. Ordinary opaque roofs and generated overhangs therefore
 shade the cells below, including battle-tower interiors; glass, leaves, fluids and partial blocks still pass sky light.
 The scan uses the blocks already in the mesh snapshot, with no saved light or wire change. Placement and removal use
-the existing 15-block dirty radius to relight loaded chunks. The light volume extends only 15 cells beyond a chunk,
+the existing 15-block dirty radius to relight loaded chunks, but only when the swap changes light or shadow
+(`ChunkMeshScheduler.MarkEditDirty`, the rule `ChunkCellCache.ChangesLightOrShadow` the random ticks and the bucket
+share): breaking a flower or placing glass into air queues just the chunks the cell touches, not the ~26 in radius,
+because the flood reads nothing of a cell but its emission, color slot and light passing. The light volume extends only 15 cells beyond a chunk,
 so a roof above that ceiling can leave a tall room's lower chunk sunlit. An all-air chunk publishes no light snapshot,
 and a missing edge or corner neighbor reads as air: a build that lit with one absent sets `Chunk.LitWithMissingNeighbor`, and
 `ChunkManager.MarkNeighborsDirtyOnArrival` (both arrival paths, `QueueChunk` and `ApplyStreamedChunk`) re-dirties such a

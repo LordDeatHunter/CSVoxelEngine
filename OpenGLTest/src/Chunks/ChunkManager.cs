@@ -546,6 +546,10 @@ public class ChunkManager
         return marked;
     }
 
+    /// <inheritdoc cref="ChunkMeshScheduler.MarkEditDirty"/>
+    public void MarkEditDirty(Vector3 cell, ushort previous, ushort id, Vector3 own) =>
+        _meshScheduler.MarkEditDirty(cell, previous, id, own);
+
     /// <inheritdoc cref="ChunkMeshScheduler.MarkAreaDirty"/>
     public void MarkAreaDirty(Vector3 min, Vector3 max, int radiusBlocks, Vector3? skip = null) => _meshScheduler.MarkAreaDirty(min, max, radiusBlocks, skip);
 

@@ -51,9 +51,6 @@ public class FluidManager
     private readonly List<long> _tickCells = [];
     private int _tickCursor;
 
-    // Scratch for SetCellImmediate's border neighbors (kept off the tick's set)
-    private readonly HashSet<long> _borderScratch = [];
-
     /// <summary>
     /// False on a multiplayer client, which never ticks the fluids (the server simulates them and
     /// broadcasts the result): scheduling then returns at once, so the edit paths that still call
@@ -184,7 +181,8 @@ public class FluidManager
         var chunk = chunks.ChunkAt(x, y, z);
         if (chunk == null) return false;
         int lx = x & Chunk.SizeMask, ly = y & Chunk.SizeMask, lz = z & Chunk.SizeMask;
-        if (BlockType.IsUnbreakable(chunk.GetLocalBlock(lx, ly, lz))) return false;
+        var previous = chunk.GetLocalBlock(lx, ly, lz);
+        if (BlockType.IsUnbreakable(previous)) return false;
 
         chunk.SetBlockRaw(lx, ly, lz, id, state);
 
@@ -192,15 +190,9 @@ public class FluidManager
         chunks.ImmediateRemeshWithBorders(chunkPos, cell);
 
         // Border neighbors were already remeshed synchronously above; they still join the
-        // dirty set so their light catches up through the async budget.
-        var chunkKey = ChunkKey.PackBlock(x, y, z);
-        _borderScratch.Clear();
-        ChunkCellCache.AddTouchedChunks(x, y, z, _borderScratch);
-        foreach (var key in _borderScratch)
-        {
-            if (key == chunkKey) continue;
-            chunks.MarkDirty(ChunkKey.ToVector3(key));
-        }
+        // dirty set so their light catches up through the async budget, and a poured or scooped
+        // emitter (lava) relights its whole light radius.
+        chunks.MarkEditDirty(cell, previous, id, chunkPos);
 
         ScheduleAround(x, y, z);
         return true;
