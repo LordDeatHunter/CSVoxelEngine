@@ -1,7 +1,6 @@
 using System;
 using System.Numerics;
 using VoxelEngine.Data;
-using VoxelEngine.UI;
 using VoxelEngine.UI.Fishing;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Widgets;

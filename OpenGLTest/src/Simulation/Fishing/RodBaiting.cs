@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using VoxelEngine.Items;
 using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Simulation.Fishing;

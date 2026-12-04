@@ -5,7 +5,6 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content.Loot;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Player;
-using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Simulation.Fishing;
 
