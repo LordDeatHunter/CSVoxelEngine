@@ -1,0 +1,57 @@
+name: Release
+
+# Builds and publishes game builds only when a pushed commit message contains the keyword [release]
+# (any commit of the push counts), or when started by hand from the Actions tab.
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event_name == 'workflow_dispatch' || contains(toJSON(github.event.commits.*.message), '[release]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The projects target net9.0 but the code is C# 14, so building needs SDK 10 (AGENTS.md).
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      # The headless tests run for the log only: master carries known failures, so they never
+      # block a release.
+      - name: Run the headless tests (informational)
+        continue-on-error: true
+        run: dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release
+      - name: Publish and zip
+        run: |
+          set -euo pipefail
+          for rid in win-x64 linux-x64; do
+            # Self-contained: players need no .NET install. The game's assets/ folder is copied
+            # next to the executable by the csproj and is found through the working directory.
+            dotnet publish OpenGLTest/VoxelEngine.csproj -c Release -r "$rid" --self-contained -o "out/game-$rid"
+            # The server publish carries the game assembly and assets/ too (AssetRoot finds them).
+            dotnet publish OpenGLTest.Server/VoxelEngine.Server.csproj -c Release -r "$rid" --self-contained -o "out/server-$rid"
+            (cd "out/game-$rid" && zip -qr "../../VoxelEngine-$rid.zip" .)
+            (cd "out/server-$rid" && zip -qr "../../VoxelEngine-Server-$rid.zip" .)
+          done
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Passed through env so a commit message can never be read as shell.
+          COMMITS: ${{ toJSON(github.event.commits.*.message) }}
+        run: |
+          set -euo pipefail
+          tag="build-$(date -u +%Y%m%d)-${GITHUB_SHA::7}"
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            printf '%s' "$COMMITS" | jq -r '.[]' > notes.md
+          else
+            git log -1 --format=%B > notes.md
+          fi
+          gh release create "$tag" VoxelEngine-*.zip --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md
