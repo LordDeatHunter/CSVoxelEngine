@@ -55,6 +55,8 @@ internal sealed class UITextCache
     // what marks a slot as never formatted — a real count of 0 still formats on its first call.
     private readonly int[] _slotCounts = new int[Inventory.SlotCount + 1];
     private readonly string?[] _slotTexts = new string?[Inventory.SlotCount + 1];
+    private readonly int[] _ammoCounts = new int[Inventory.SlotCount + 1];
+    private readonly string?[] _ammoTexts = new string?[Inventory.SlotCount + 1];
 
     /// <summary>The FPS line, <c>HudRenderer.DrawFps</c>'s text. Changes about once a second.</summary>
     internal string Fps(int fps)
@@ -112,14 +114,19 @@ internal sealed class UITextCache
     /// the hotbar formats up to <see cref="Inventory.SlotCount"/> of these every frame and they
     /// only move on a pickup or a place.
     /// </summary>
-    internal string SlotCount(int slot, int count)
+    internal string SlotCount(int slot, int count) => Cached(_slotCounts, _slotTexts, slot, count);
+
+    /// <summary>The ammo counter drawn on hotbar slot <paramref name="slot"/>'s bow, cached like <see cref="SlotCount"/>.</summary>
+    internal string SlotAmmo(int slot, int count) => Cached(_ammoCounts, _ammoTexts, slot, count);
+
+    private static string Cached(int[] counts, string?[] texts, int slot, int count)
     {
-        if (_slotTexts[slot] is null || _slotCounts[slot] != count)
+        if (texts[slot] is null || counts[slot] != count)
         {
-            _slotCounts[slot] = count;
-            _slotTexts[slot] = count.ToString();
+            counts[slot] = count;
+            texts[slot] = count.ToString();
         }
 
-        return _slotTexts[slot]!;
+        return texts[slot]!;
     }
 }
