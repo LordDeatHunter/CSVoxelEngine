@@ -79,16 +79,6 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   - **Win**: estimated; halves the 2 GB opaque pool (F15), the upload bandwidth and the vertex fetch of `worldPass`,
     the shadows and `reflect`. **Verify**: perf-fly GPU pairs, every visual scenario.
 
-- [ ] **`F21` Palette sweeps with no machines in the world** - P2, S.
-  - **Measured** (2026-12-01): `PowerManager.Sweep`, `PipeNetworks.Pipes` (item and fluid) and `MachineStructures.Update`
-    each walk `PaletteSweep.CellsHolding` over the whole ring every 0.5-1.5 s: 4.5 ms a sweep (max 11 ms) on a
-    17,000-chunk ring, about six sweeps a second. `BlockIdMask` halved it (see Landed results) to 2.2 ms (max 10.5);
-    left is the walk itself. Gate each on a loaded count per block id, or an index the edit and load hooks feed.
-    (`LanternManager.StockUnclaimed` is already incremental.)
-  - **Since** (2026-12-04, Quadro T1000 Max-Q laptop, headless 16,810-chunk ring, 8 interleaved samples): the sweeps walk
-    `ChunkMap.Packed` instead of the locked `ConcurrentDictionary.Values` copy, 134,680 -> 184 B a sweep (no LOH copy),
-    time unchanged at 2.3-4.3 ms: what is left is the per-chunk pointer chase into each palette. The index is the fix.
-
 - [ ] **`F28` Mob rigs are draw-call bound** - P2, M. **Measured** (2026-12-04, Quadro T1000 Max-Q, `crowd-around`
   scenario, ~290 mobs round the player): after the part cull (see Landed results) the main pass still issues ~450 rig
   part draws and the near shadow ~800 caster draws a frame, each its own `glDrawElements` plus a model and MVP upload
@@ -511,6 +501,17 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Swept-chunk index for the palette sweeps (F21, 2026-12-05)**. `PowerManager.Sweep`, `PipeNetworks.Pipes` and
+  `MachineStructures.Update` (about six sweeps a second) walked every loaded chunk's palette; they now walk
+  `ChunkMap.Swept`, the chunks that may hold a `BlockType.SweptById` block (power, powered multiblock parts, pipes),
+  fed by the storage setter, every raw write and the table's set/remove, and pruned by a sweep that finds none left.
+  Exact: the same cells come back (`PaletteSweepTests`, the power/pipe/machine classes).
+  - **Measured** (2026-12-05, Quadro T1000 Max-Q laptop, Release, temp headless probe: a 16,428-chunk table of random
+    6-id palettes, the old loop and `CellsHolding` interleaved, 8 rounds each, other sessions loading the machine):
+    no machines 6.2-9.0 ms -> 0.006-0.008 ms a sweep; 10 machine chunks 5.2-9.0 -> 0.61-0.91 ms (what is left is the
+    cell walk of those 10 chunks). Before this the `ChunkMap.Packed` walk (2026-12-04) had cut the allocation
+    134,680 -> 184 B a sweep but not the time.
 
 - **Shadow Quality: the far cascade's re-render rate (F33, 2026-12-04)**. The cached far map (352 blocks, ~1,100 chunks
   and ~18 M indices a render) re-rendered whenever the sun turned half a far texel, ~5.4 times a second at any frame
