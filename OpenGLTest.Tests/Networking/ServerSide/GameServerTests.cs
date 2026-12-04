@@ -63,7 +63,7 @@ namespace VoxelEngine.Tests.Networking.ServerSide;
 /// status is the server's: a joiner is told its health, and a dead player acts on nothing until a
 /// respawn intent, judged ahead of the eye rule, brings it home. So is its position: a move into a
 /// solid cell is corrected and the client's states are ignored until it acks the correction, while
-/// a legal walk is never corrected.
+/// a legal walk is never corrected. A random tick's change on the server reaches every client.
 /// </summary>
 [Collection("Worldgen seed")]
 public sealed class GameServerTests : IDisposable
@@ -1713,6 +1713,29 @@ public sealed class GameServerTests : IDisposable
         Assert.Equal(0, inbox.Mirror().SelectedCount);
         Assert.Contains(inbox.Corrections, c => c.Seq == seq && c.Cell.X == (int)placed.X
             && c.Cell.Y == (int)placed.Y && c.Cell.Z == (int)placed.Z && c.Cell.Id == 0);
+    }
+
+    [Fact]
+    public void ARandomTickOnTheServerReachesEveryClient()
+    {
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(watcher.Server!.Value.Spawn);
+        var vine = ContentRegistry.RequireBlock("jungle_vine").Id;
+        // A vine hanging from a block at the top of the arena's air, over open air
+        var ceiling = arena.Front + 3 * Vector3.UnitY;
+        var strand = ceiling - Vector3.UnitY;
+        var grown = strand - Vector3.UnitY;
+        SetCell(ceiling, Stone);
+        SetCell(strand, vine);
+
+        _world.RandomTicks.ForceTick(_world.GetChunkManager(), (int)strand.X, (int)strand.Y, (int)strand.Z);
+        Assert.Equal(vine, CellAt(grown).Id);
+
+        var inbox = InboxOf(watcher);
+        bool Seen() => inbox.Broadcast.Any(c => (c.X, c.Y, c.Z) == ((int)grown.X, (int)grown.Y, (int)grown.Z) && c.Id == vine);
+        var wait = Stopwatch.StartNew();
+        while (!Seen() && wait.Elapsed.TotalSeconds < 10) Tick(0.1);
+        Assert.True(Seen(), "the watcher never saw the vine the server's random tick grew");
     }
 
     [Fact]

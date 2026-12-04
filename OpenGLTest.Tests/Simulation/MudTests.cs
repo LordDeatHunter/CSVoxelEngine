@@ -1,138 +1,128 @@
+using System;
 using System.Numerics;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
+using VoxelEngine.Simulation.LeafDecay;
+using VoxelEngine.Simulation.RandomTicks;
 using VoxelEngine.WorldGen;
 using Xunit;
 
 namespace VoxelEngine.Tests.Simulation;
 
+/// <summary>
+/// Mud: dirt turns to mud on its own random tick (<c>randomTick "soak"</c>) when water stands on it and enough
+/// water fills its 26-neighborhood, never on the fluid's tick, never from water beside it alone or from a single
+/// cell, and mud never dries back; and worldgen stamps mud wherever its water touches dirt.
+/// </summary>
 public sealed class MudTests
 {
     public MudTests() => TestContent.EnsureLoaded();
 
-    private static ChunkManager DirtBasin(out ushort dirt, out ushort mud, out ushort water)
+    /// <summary>One loaded chunk: a stone floor with one dirt cell on it at (8, 1, 8), and a random tick over it.</summary>
+    private sealed class Basin
     {
-        var manager = new ChunkManager(null!);
-        var chunk = new Chunk(null!, Vector3.Zero, generateBlockData: false);
-        chunk.IsBlockDataReady = true;
-        manager.Chunks[Vector3.Zero] = chunk;
-        dirt = ContentRegistry.RequireBlock("dirt").Id;
-        mud = ContentRegistry.RequireBlock("mud").Id;
-        water = ContentRegistry.RequireBlock("water").Id;
-        var stone = ContentRegistry.RequireBlock("stone").Id;
-        for (var x = 0; x < Chunk.Size; x++)
-        for (var z = 0; z < Chunk.Size; z++)
-            chunk.SetBlockRaw(x, 0, z, stone, 0);
-        chunk.SetBlockRaw(8, 1, 8, dirt, 0);
-        return manager;
+        public readonly ChunkManager Chunks = new(null!);
+        public readonly FluidManager Fluids = new();
+        public readonly RandomTickManager Ticks;
+        public readonly Chunk Chunk = new(null!, Vector3.Zero, generateBlockData: false) { IsBlockDataReady = true };
+        public readonly ushort Dirt = ContentRegistry.RequireBlock("dirt").Id;
+        public readonly ushort Mud = ContentRegistry.RequireBlock("mud").Id;
+        public readonly ushort Water = ContentRegistry.RequireBlock("water").Id;
+        public readonly ushort Stone = ContentRegistry.RequireBlock("stone").Id;
+
+        public Basin()
+        {
+            Chunks.Chunks[Vector3.Zero] = Chunk;
+            for (var x = 0; x < Chunk.Size; x++)
+            for (var z = 0; z < Chunk.Size; z++)
+                Chunk.SetBlockRaw(x, 0, z, Stone, 0);
+            Chunk.SetBlockRaw(8, 1, 8, Dirt, 0);
+            Ticks = new RandomTickManager(new DropManager(), Fluids, new LeafDecayManager(), new FallingBlockManager(),
+                new Random(5));
+        }
+
+        /// <summary>Fills (or empties) the 3x3 of sources over the dirt.</summary>
+        public void Flood(bool present)
+        {
+            for (var x = 7; x <= 9; x++)
+            for (var z = 7; z <= 9; z++)
+                Chunk.SetBlockRaw(x, 2, z, present ? Water : BlockType.Air, present ? FluidState.Source : (byte)0);
+        }
+
+        public void TickDirt() => Ticks.ForceTick(Chunks, 8, 1, 8);
+
+        public ushort DirtCell => Chunk.GetLocalBlock(8, 1, 8);
     }
 
-    private static void SetWater(ChunkManager manager, ushort water, bool present)
+    [Fact]
+    public void SubmergedDirtTurnsToMudOnItsRandomTick()
     {
-        var chunk = manager.Chunks[Vector3.Zero];
+        var basin = new Basin();
+        basin.Flood(true);
+
+        basin.TickDirt();
+
+        Assert.Equal(basin.Mud, basin.DirtCell);
+    }
+
+    [Fact]
+    public void TheFluidTickNoLongerTurnsDirtToMud()
+    {
+        var basin = new Basin();
+        basin.Flood(true);
         for (var x = 7; x <= 9; x++)
         for (var z = 7; z <= 9; z++)
-            chunk.SetBlockRaw(x, 2, z, present ? water : BlockType.Air, present ? FluidState.Source : (byte)0);
-    }
+            basin.Fluids.ScheduleAround(x, 2, z);
 
-    private static void ScheduleWater(FluidManager fluids)
-    {
-        for (var x = 7; x <= 9; x++)
-        for (var z = 7; z <= 9; z++)
-            fluids.ScheduleAround(x, 2, z);
-    }
+        for (var i = 0; i < 4; i++)
+            basin.Fluids.Update(1f, basin.Chunks, new DropManager());
 
-    private static ushort Cell(ChunkManager manager, int x, int y, int z)
-    {
-        Assert.True(manager.TryGetCell(x, y, z, out var id, out _));
-        return id;
+        Assert.Equal(basin.Dirt, basin.DirtCell);
     }
 
     [Fact]
-    public void SubmergedDirtConvertsOnTheFirstTick()
+    public void ASingleWaterCellOverDirtNeverTurnsIt()
     {
-        var manager = DirtBasin(out _, out var mud, out var water);
-        var fluids = new FluidManager();
-        var drops = new DropManager();
-        SetWater(manager, water, true);
-        ScheduleWater(fluids);
-
-        fluids.Update(SimulationConfig.FluidTickSeconds, manager, drops);
-        Assert.Equal(mud, Cell(manager, 8, 1, 8));
-    }
-
-    [Fact]
-    public void DirtPlacedAgainstSettledWaterConverts()
-    {
-        var manager = DirtBasin(out var dirt, out var mud, out var water);
-        var fluids = new FluidManager();
-        var drops = new DropManager();
-        manager.Chunks[Vector3.Zero].SetBlockRaw(8, 1, 8, 0, 0);
-        SetWater(manager, water, true);
-        ScheduleWater(fluids);
-        fluids.Update(1f, manager, drops);
-        fluids.Update(1f, manager, drops);
-
-        manager.Chunks[Vector3.Zero].SetBlockRaw(8, 1, 8, dirt, 0);
-        fluids.ScheduleAround(8, 1, 8);
-        fluids.Update(SimulationConfig.FluidTickSeconds, manager, drops);
-        Assert.Equal(mud, Cell(manager, 8, 1, 8));
-    }
-
-    [Fact]
-    public void SingleWaterCellNeverConvertsDirt()
-    {
-        var manager = DirtBasin(out var dirt, out _, out var water);
-        var fluids = new FluidManager();
-        var drops = new DropManager();
-        var chunk = manager.Chunks[Vector3.Zero];
-        chunk.SetBlockRaw(8, 2, 8, water, FluidState.Source);
-        var stone = ContentRegistry.RequireBlock("stone").Id;
+        var basin = new Basin();
+        basin.Chunk.SetBlockRaw(8, 2, 8, basin.Water, FluidState.Source);
         for (var dx = -1; dx <= 1; dx++)
         for (var dz = -1; dz <= 1; dz++)
         {
             if (dx == 0 && dz == 0) continue;
-            chunk.SetBlockRaw(8 + dx, 1, 8 + dz, stone, 0);
-            chunk.SetBlockRaw(8 + dx, 2, 8 + dz, stone, 0);
+            basin.Chunk.SetBlockRaw(8 + dx, 1, 8 + dz, basin.Stone, 0);
+            basin.Chunk.SetBlockRaw(8 + dx, 2, 8 + dz, basin.Stone, 0);
         }
-        fluids.ScheduleAround(8, 2, 8);
 
-        for (var i = 0; i < 4; i++)
-            fluids.Update(1f, manager, drops);
-        Assert.Equal(dirt, Cell(manager, 8, 1, 8));
+        for (var i = 0; i < 8; i++) basin.TickDirt();
+
+        Assert.Equal(basin.Dirt, basin.DirtCell);
     }
 
     [Fact]
-    public void DirtBesideWaterButOpenToAirNeverConverts()
+    public void WaterBesideDirtOpenToTheAirNeverTurnsIt()
     {
-        var manager = DirtBasin(out var dirt, out _, out var water);
-        var fluids = new FluidManager();
-        var drops = new DropManager();
-        var chunk = manager.Chunks[Vector3.Zero];
-        chunk.SetBlockRaw(9, 1, 8, water, FluidState.Source);
-        chunk.SetBlockRaw(9, 2, 8, water, FluidState.Source);
-        fluids.ScheduleAround(9, 1, 8);
+        var basin = new Basin();
+        basin.Chunk.SetBlockRaw(9, 1, 8, basin.Water, FluidState.Source);
+        basin.Chunk.SetBlockRaw(9, 2, 8, basin.Water, FluidState.Source);
+        basin.Chunk.SetBlockRaw(7, 1, 8, basin.Water, FluidState.Source);
 
-        for (var i = 0; i < 4; i++)
-            fluids.Update(1f, manager, drops);
-        Assert.Equal(dirt, Cell(manager, 8, 1, 8));
+        for (var i = 0; i < 8; i++) basin.TickDirt();
+
+        Assert.Equal(basin.Dirt, basin.DirtCell);
     }
 
     [Fact]
-    public void MudStaysMudAfterDrying()
+    public void MudStaysMudAfterTheWaterIsGone()
     {
-        var manager = DirtBasin(out _, out var mud, out var water);
-        var fluids = new FluidManager();
-        var drops = new DropManager();
-        SetWater(manager, water, true);
-        ScheduleWater(fluids);
-        fluids.Update(SimulationConfig.FluidTickSeconds, manager, drops);
-        Assert.Equal(mud, Cell(manager, 8, 1, 8));
+        var basin = new Basin();
+        basin.Flood(true);
+        basin.TickDirt();
+        Assert.Equal(basin.Mud, basin.DirtCell);
 
-        SetWater(manager, water, false);
-        ScheduleWater(fluids);
-        fluids.Update(1f, manager, drops);
-        Assert.Equal(mud, Cell(manager, 8, 1, 8));
+        basin.Flood(false);
+        for (var i = 0; i < 8; i++) basin.TickDirt();
+
+        Assert.Equal(basin.Mud, basin.DirtCell);
     }
 
     private static ChunkManager SubmergedStack(out ushort dirt, out ushort mud, out ushort water,

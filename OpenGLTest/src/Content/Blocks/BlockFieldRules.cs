@@ -362,6 +362,37 @@ internal static class BlockFieldRules
         return true;
     }
 
+    /// <summary>
+    /// The <c>randomTick.behavior</c> name as a <see cref="RandomTickKind"/>, checking which other
+    /// <c>randomTick</c> fields that behavior needs (its block links resolve later, in
+    /// <see cref="BlockLinkResolver"/>): <c>grassSpread</c> and <c>soak</c> need a <c>target</c> and a
+    /// <c>becomes</c>, and <c>growDown</c> needs neither and only fits a block hanging from the cell
+    /// above (<c>support: "above"</c>), so each cell it grows is held by the one before.
+    /// </summary>
+    internal static RandomTickKind ParseRandomTick(BlockDefinition definition, bool supportAbove, string path)
+    {
+        if (definition.RandomTick is not { } tick) return RandomTickKind.None;
+        var kind = tick.Behavior switch
+        {
+            "grassSpread" => RandomTickKind.GrassSpread,
+            "soak" => RandomTickKind.Soak,
+            "growDown" => RandomTickKind.GrowDown,
+            _ => throw new InvalidOperationException(
+                $"Block '{path}' has randomTick.behavior '{tick.Behavior}'; expected grassSpread, soak or growDown."),
+        };
+        var linked = kind != RandomTickKind.GrowDown;
+        if (linked && (tick.Target == null || tick.Becomes == null))
+            throw new InvalidOperationException(
+                $"Block '{path}' sets randomTick.behavior {tick.Behavior} without both randomTick.target and randomTick.becomes.");
+        if (!linked && (tick.Target != null || tick.Becomes != null))
+            throw new InvalidOperationException(
+                $"Block '{path}' sets randomTick.target or randomTick.becomes, which growDown never reads.");
+        if (kind == RandomTickKind.GrowDown && !supportAbove)
+            throw new InvalidOperationException(
+                $"Block '{path}' grows down by random tick without support \"above\": only a hanging block grows downward.");
+        return kind;
+    }
+
     /// <summary>The block's <c>climbable</c> flag: only a block the body can be inside (not solid, not a fluid) is climbed.</summary>
     internal static bool ParseClimbable(BlockDefinition definition, bool solid, bool fluid, string path)
     {

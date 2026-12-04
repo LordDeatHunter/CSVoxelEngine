@@ -16,6 +16,8 @@
   "hasItem": false,
   "needsSupport": true,
   "support": "above",
+  // Random tick (RandomTickManager): grows one cell down into air, up to SimulationConfig.VineMaxHangLength
+  "randomTick": { "behavior": "growDown" },
   "blocksSight": false,
   "replaceableByPlacement": true,
   "loot": "none",

@@ -236,6 +236,7 @@ internal static class BlockLoader
             SupportAttached = supportAttached,
             SupportAbove = supportAbove,
             HangsFromItself = BlockFieldRules.ParseHangsFromItself(definition, supportAbove, path),
+            RandomTick = BlockFieldRules.ParseRandomTick(definition, supportAbove, path),
             HasHorizontalFacing = horizontalFacing,
             FacingFromLook = facingFromLook,
             FacesViewer = facesViewer,

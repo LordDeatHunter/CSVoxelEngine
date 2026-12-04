@@ -16,6 +16,7 @@ internal sealed class BlockLinkResolver
     private readonly List<(ushort Id, string? To, string? Touching, string Path)> _harden = [];
     private readonly List<(ushort Id, string? FreezesTo, string? MeltsTo, string Path)> _status = [];
     private readonly List<(ushort Id, string Fluid, string Path)> _submerged = [];
+    private readonly List<(ushort Id, string? Target, string? Becomes, string Path)> _randomTick = [];
     private readonly List<(ushort Id, string? Part, string? Source, string Path)> _multiblock = [];
     private readonly List<(ushort Id, string Wall, string Path)> _wall = [];
     private readonly List<(ushort Id, string Upper, string Path)> _upper = [];
@@ -38,6 +39,8 @@ internal sealed class BlockLinkResolver
             _status.Add((id, definition.FreezesTo, definition.MeltsTo, path));
         if (definition.SubmergedIn != null)
             _submerged.Add((id, definition.SubmergedIn, path));
+        if (definition.RandomTick is { } tick)
+            _randomTick.Add((id, tick.Target, tick.Becomes, path));
         if (definition.Multiblock != null)
             _multiblock.Add((id, definition.Multiblock.Part, definition.Multiblock.Source, path));
         if (definition.WallBlock != null)
@@ -100,6 +103,19 @@ internal sealed class BlockLinkResolver
                     $"Block '{pendingPath}' sets submergedIn but is a fluid or solid; only a non-solid plant stands inside a fluid.");
             type.SubmergedInId = ResolveFluidLink(fluid, "submergedIn", pendingPath, requireFluid: true, ownerId: pendingId);
             BlockType.SubmergedInById[pendingId] = type.SubmergedInId;
+        }
+
+        // A random tick's target and result may load after the block: grass loads after dirt, dirt
+        // before mud and water. Soaking reacts to a fluid; everything else acts on and becomes a
+        // non-fluid block (ParseRandomTick already checked which behaviors name both).
+        foreach (var (pendingId, target, becomes, pendingPath) in _randomTick)
+        {
+            var type = types[pendingId];
+            type.RandomTickTargetId = ResolveFluidLink(target, "randomTick.target", pendingPath,
+                requireFluid: type.RandomTick == RandomTickKind.Soak, ownerId: pendingId);
+            type.RandomTickBecomesId = ResolveFluidLink(becomes, "randomTick.becomes", pendingPath, requireFluid: false, ownerId: pendingId);
+            if (type.RandomTickBecomesId == pendingId)
+                throw new InvalidOperationException($"Block '{pendingPath}' names itself in randomTick.becomes.");
         }
 
         // An anchor's part and source blocks may not exist yet while the anchor's own file is read.

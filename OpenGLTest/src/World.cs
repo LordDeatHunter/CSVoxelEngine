@@ -45,6 +45,7 @@ using VoxelEngine.Simulation.Dens;
 using VoxelEngine.Simulation.Doors;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
+using VoxelEngine.Simulation.RandomTicks;
 using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Simulation.Waystones;
@@ -106,6 +107,7 @@ public class World
     private readonly MobCaps _mobCaps = new();
     private readonly FluidManager _fluidManager = new();
     private readonly LeafDecayManager _leafDecay = new();
+    private readonly RandomTickManager _randomTicks;
     private readonly TreeGrowthWriter _treeGrowth = new();
     private readonly LeafParticleSystem _leaves = new();
     private readonly BlockDebrisSystem _debris = new();
@@ -500,6 +502,7 @@ public class World
             SpellFx = new WorldSpellFx(serverMode, fx => Feedback?.Play(fx));
             _serverMode = serverMode;
             _clientMode = clientMode;
+            _randomTicks = new RandomTickManager(_dropManager, _fluidManager, _leafDecay, _falling);
             // A client never searches the worldgen spawn: it has no terrain of its own, so it
             // starts at the server's spawn (or a fixed placeholder until one is known).
             Camera = new Camera(window, input, clientMode ? spawn ?? Camera.PlaceholderSpawn : spawn);
@@ -1173,6 +1176,9 @@ public class World
     /// <summary>Whether this world is a multiplayer client's mirror (the server decides outcomes).</summary>
     internal bool IsClientMode => _clientMode;
 
+    /// <summary>The world's random tick (grass, mud, vines), for a test to force a cell's tick.</summary>
+    internal RandomTickManager RandomTicks => _randomTicks;
+
     /// <summary>A body whose feet are at <paramref name="feet"/> (footprint <paramref name="halfWidth"/> to each side)
     /// landed after a fall of <paramref name="fallBlocks"/>: when it came down on a bellows
     /// (<see cref="BellowsProbe"/>), the lit bloomeries and carburizing smelteries with a tuyere against it heat up. The local player's landings
@@ -1581,6 +1587,12 @@ public class World
         FrameProfiler.Begin(ProfileSection.LeafDecay);
         _leafDecay.Update((float)deltaTime, _chunkManager, _dropManager, _leaves);
         FrameProfiler.End(ProfileSection.LeafDecay);
+
+        // Grass, mud and vines (RandomTickManager), after every other edit path like the decay; the server
+        // journals what it changes to the clients, which never tick themselves
+        FrameProfiler.Begin(ProfileSection.RandomTick);
+        _randomTicks.Update((float)deltaTime, _chunkManager);
+        FrameProfiler.End(ProfileSection.RandomTick);
 
         // A client never grows anything itself: the server owns the world and broadcasts its cells
         if (!_clientMode)

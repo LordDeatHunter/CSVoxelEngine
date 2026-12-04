@@ -37,4 +37,23 @@ public static class BlockShape
             return rotated[BlockType.ShapeIndex(chunks.GetStateGlobal(x, y, z), rotated.Length)];
         return type.Hitboxes;
     }
+
+    /// <summary>
+    /// Whether the block <paramref name="id"/> with <paramref name="state"/> at world cell (x, y, z) covers the
+    /// top of the cell below it: it is solid in that state (a fluid, a plant, a thin snow layer is not) and
+    /// one of its boxes (<see cref="BoxesAt"/>, so tree wood by its thickness, a slab by its half) fills the
+    /// whole bottom face of the cell. A full cube and a bottom slab cover; a top slab, a beam, a pane, a
+    /// thin trunk and air do not. Read by the random tick (grass dies under a cover, dirt under one is
+    /// never grown over).
+    /// </summary>
+    public static bool CoversCellBelow(ushort id, byte state, ChunkManager chunks, int x, int y, int z)
+    {
+        if (!BlockType.IsSolidCell(id, state)) return false;
+        foreach (var box in BoxesAt(id, chunks, x, y, z))
+        {
+            if (box.Min.Y <= 0f && box.Min.X <= 0f && box.Min.Z <= 0f && box.Max.X >= 1f && box.Max.Z >= 1f)
+                return true;
+        }
+        return false;
+    }
 }

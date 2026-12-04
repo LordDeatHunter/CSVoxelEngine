@@ -23,6 +23,7 @@ public enum ProfileSection
     FluidWake,
     FluidTick,
     LeafDecay,
+    RandomTick,
     Raycast,
     Breaking,
     ProgramUpdate,
@@ -84,7 +85,7 @@ public static class FrameProfiler
     private static readonly string[] Labels =
     [
         "camera", "chunkUnld", "chunkApply", "chunkDirty", "lod", "entities",
-        "fluidWake", "fluidTick", "leafDecay", "raycast", "breaking",
+        "fluidWake", "fluidTick", "leafDecay", "randomTick", "raycast", "breaking",
         "progUpdate", "usePlace", "debugLog", "player", "save",
         "lighting", "shadowNear", "shadowFar", "reflect", "lodPass", "worldPass", "entityPass", "aoPass", "waterPass",
         "cloudPass", "raysPass", "godPass", "selectPass", "bloomPass", "postPass", "uiPass",
