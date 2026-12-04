@@ -34,9 +34,9 @@ internal sealed class StreamRequests
 
     /// <summary>A column record changed on the server (<see cref="LodManager.ColumnRecordChanged"/>): every client
     /// holding a region over it re-asks, and a transfer or a refused build of such a region is stale.</summary>
-    internal void OnColumnRecordChanged(int cx, int cz)
+    internal void OnColumnRecordChanged(int cx, int cz, int levels)
     {
-        _invalidations.AddColumn(cx, cz);
+        _invalidations.AddColumn(cx, cz, levels);
         if (_active is { } active && _invalidations.Affects(active.Header.Region))
             active.Stale = true;
         foreach (var client in _state.Clients.Values)

@@ -130,10 +130,12 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   timed use), the staff slot binding and the hierarchy; its own helper StubItemUseWorld
   Juice/                       # game-feel rules: blast shake, damage direction and fringe,
                                #   hit-stop, the vignette, pops, FOV and tilt, droplets, tool shatter
-  Lod/                         # (Cells/: the real-block cell rules, the store's disk round trip, the scanner) the region
+  Lod/                         # (Cells/: the real-block cell rules, the store's disk round trip, the scanner, a re-read
+                               #   chunk reporting only the levels it changed) the region
                                #   mesher (a placed wall reads as its block, waits for every column, culled faces, fluid
                                #   sheets, groups), the cover pass (nothing near the camera, one of chunk and levels per
-                               #   chunk volume), draw order, buffer pool, an incomplete region waiting for its last column
+                               #   chunk volume), draw order, buffer pool, an incomplete region waiting for its last column;
+                               #   LodMeshDensityProbe, a measurement harness printing real regions' vertex budget
   Magic/                       # the cast rules, pacing and held-staff lookup, the spell effects (bolt flight,
                                #   impact rules, the element impacts on a server world), the stages (beam, aura,
                                #   burst, chain, payload, the hit budget, what a server announces), channeled spells, reagent costs,

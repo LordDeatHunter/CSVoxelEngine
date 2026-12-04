@@ -315,8 +315,8 @@ internal sealed class ReflectionPass
             // The mirror clips below RenderManager.WaterPlaneY, so geometry wholly under it draws no pixel.
             if (!ReflectionCull.MayReachPlane(region.YMax)) continue;
 
-            var min = new Vector3(region.X * region.SizeBlocks, region.YMin, region.Z * region.SizeBlocks);
-            var max = new Vector3(min.X + region.SizeBlocks, region.YMax, min.Z + region.SizeBlocks);
+            var min = region.BoundsMin;
+            var max = region.BoundsMax;
 
             if (!frustum.IntersectsAABB(min, max)) continue;
 

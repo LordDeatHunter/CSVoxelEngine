@@ -19,8 +19,9 @@ namespace VoxelEngine.Lod;
 /// of the region's level is a block <see cref="LodChunkCells.CellBlocks"/> wide wearing its representative block's
 /// tiles, one tile per cell, so a far ash wall reads as a giant ash block. Faces between occluding cells are culled;
 /// faces on the region's border are always kept, so neighboring regions, levels and hidden pieces never leave a crack.
-/// Same-key faces merge within each chunk volume (the texture repeats per cell), corners carry cell-scale AO, a face
-/// with open sky in front of it gets full sun, leaves fill their holes (alpha 253) and fluids are top sheets at their
+/// Same-key faces merge within each chunk volume (the texture repeats per cell); a face takes its direction's shade and
+/// full sun when open sky is in front of it (no per-corner AO, which at the LOD's range kept most faces from merging
+/// for a shading cue too small to see), leaves fill their holes (alpha 253) and fluids are top sheets at their
 /// real surface (alpha 254). The output is grouped per chunk volume (<see cref="LodGroup"/>) so a pass can skip any
 /// chunk-sized piece. Vertices are region-local in X/Z and absolute in Y. CPU only; safe on any thread.
 /// </summary>
@@ -272,12 +273,10 @@ internal static class LodVoxelMesher
                 {
                     var key = mask[u * side + v];
                     if (key == 0) continue;
-                    // Only fully open (unshaded) faces merge; an occluded corner keeps its own quad
-                    var merges = water || (key >> 16 & 0xFF) == 0xFF;
                     var w = 1;
-                    while (merges && u + w < side && mask[(u + w) * side + v] == key) w++;
+                    while (u + w < side && mask[(u + w) * side + v] == key) w++;
                     var h = 1;
-                    while (merges && v + h < side && RowMatches(mask, side, u, w, v + h, key)) h++;
+                    while (v + h < side && RowMatches(mask, side, u, w, v + h, key)) h++;
                     for (var a = 0; a < w; a++)
                     for (var b = 0; b < h; b++)
                         mask[(u + a) * side + v + b] = 0;
@@ -301,7 +300,7 @@ internal static class LodVoxelMesher
             return true;
         }
 
-        // 0 when the cell shows no face this way; else the block id, the four corners' AO (2 bits each) and the sun bit
+        // 0 when the cell shows no face this way; else the block id and the sun bit
         private uint FaceKey(int face, int x, int y, int z)
         {
             var kind = _kind[Index(x, y, z)];
@@ -313,22 +312,9 @@ internal static class LodVoxelMesher
             // A see-through block (glass, ice) shows no face against more of itself, as in a chunk
             if (kind == SeeThrough && IdAt(nx, ny, nz) == id) return 0;
 
-            uint ao = 0;
-            var corners = ChunkFaceTables.AONeighbors[face];
-            for (var c = 0; c < 4; c++)
-            {
-                var s1 = OccludesAt(x, y, z, corners[c][0]);
-                var s2 = OccludesAt(x, y, z, corners[c][1]);
-                var cr = OccludesAt(x, y, z, corners[c][2]);
-                ao |= (uint)ChunkFaceTables.VertexAO(s1, s2, cr) << (c * 2);
-            }
-
             var sun = SkyOpen(nx, ny, nz) ? 1u : 0u;
-            return 0x80000000u | sun << 24 | ao << 16 | id;
+            return 0x80000000u | sun << 24 | id;
         }
-
-        private bool OccludesAt(int x, int y, int z, Vector3 o) =>
-            Occludes(KindAt(x + (int)o.X, y + (int)o.Y, z + (int)o.Z));
 
         // A fluid cell under a cell that is neither fluid nor occluding shows its top sheet
         private uint WaterKey(int x, int y, int z)
@@ -347,9 +333,8 @@ internal static class LodVoxelMesher
             var min = new Vector3(x * _cell, _cyLo * Chunk.Size + y * _cell, z * _cell);
             var extent = new Vector3(size[0], size[1], size[2]);
             var max = min + extent * _cell;
-            Span<byte> shades = stackalloc byte[4];
-            for (var c = 0; c < 4; c++)
-                shades[c] = ChunkFaceTables.ShadeLut[(face << 2) | (int)(key >> (16 + c * 2) & 3)];
+            var shade = ChunkFaceTables.ShadeLut[(face << 2) | 3];
+            Span<byte> shades = [shade, shade, shade, shade];
             var sun = (key >> 24 & 1) != 0 ? 1f : LodConfig.CoveredSkyExposure;
             var alpha = (byte)(block.Cutout ? 253 : 255);
 

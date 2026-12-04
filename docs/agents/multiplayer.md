@@ -786,7 +786,7 @@ connections still call `LodManager.AddStreamedRegion` and upload the full result
 `LodTransfer.Rejected`, and the client leaves that key alone until it is invalidated or `NetLodResendSeconds` pass.
 A client never marks a change itself, since every cell it shows is the server's: the server's
 `LodManager.ColumnRecordChanged` (each column its scanner records, or re-reads after a write) feeds
-`StreamRequests.OnColumnRecordChanged`, which coalesces the region holding that column on each level in a
+`StreamRequests.OnColumnRecordChanged`, which coalesces the region holding that column on each level it changed on in a
 bounded `LodEditInvalidations` set; overflow sends one global invalidate, which only dirties
 resident or pending client keys. The old region remains drawable until the replacement has uploaded, and a reply
 whose request predates a change cannot replace it. `LodTransferCredit` owns one client transfer identity and

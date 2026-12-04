@@ -97,10 +97,11 @@ internal sealed class LodRegionClaims(LodManager owner)
     /// claimed is rebuilt, and one that waited for this column is tried again. A region reads only its own columns,
     /// so no neighbor is affected.
     /// </summary>
-    public void MarkColumnChanged(int cx, int cz)
+    public void MarkColumnChanged(int cx, int cz, int levels)
     {
         for (var level = 0; level < LodRegion.Levels.Length; level++)
         {
+            if ((levels >> level & 1) == 0) continue;
             var span = LodRegion.Levels[level].RegionBlocks / Chunk.Size;
             var key = (level, MathUtils.FloorDiv(cx, span), MathUtils.FloorDiv(cz, span));
             if (_waiting.TryRemove(key, out _) || _queued.ContainsKey(key))

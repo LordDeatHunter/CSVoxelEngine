@@ -255,8 +255,8 @@ internal sealed class TerrainPasses : IDisposable
             if (!region.DrawsWater)
                 continue;
 
-            var min = new Vector3(region.X * region.SizeBlocks, region.YMin, region.Z * region.SizeBlocks);
-            var max = new Vector3(min.X + region.SizeBlocks, region.YMax, min.Z + region.SizeBlocks);
+            var min = region.BoundsMin;
+            var max = region.BoundsMax;
 
             if (!frustum.IntersectsAABB(min, max))
                 continue;
@@ -388,8 +388,8 @@ internal sealed class TerrainPasses : IDisposable
             if (!region.DrawsOpaque)
                 continue;
 
-            var min = new Vector3(region.X * region.SizeBlocks, region.YMin, region.Z * region.SizeBlocks);
-            var max = new Vector3(min.X + region.SizeBlocks, region.YMax, min.Z + region.SizeBlocks);
+            var min = region.BoundsMin;
+            var max = region.BoundsMax;
             if (!frustum.IntersectsAABB(min, max))
                 continue;
 

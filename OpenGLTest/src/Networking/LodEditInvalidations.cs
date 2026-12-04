@@ -15,14 +15,15 @@ internal sealed class LodEditInvalidations
     internal bool All { get; private set; }
     internal int Count => _keys.Count;
 
-    /// <summary>Records that chunk column (<paramref name="cx"/>, <paramref name="cz"/>) changed: the region holding
-    /// it on every level is stale (a region reads only its own columns).</summary>
-    internal void AddColumn(int cx, int cz)
+    /// <summary>Records that chunk column (<paramref name="cx"/>, <paramref name="cz"/>) changed on <paramref name="levels"/> (bit l for
+    /// level l): the region holding it on each of those levels is stale (a region reads only its own columns).</summary>
+    internal void AddColumn(int cx, int cz, int levels)
     {
         Generation = Generation == int.MaxValue ? 1 : Generation + 1;
         if (All) return;
         for (var level = 0; level < LodRegion.Levels.Length; level++)
         {
+            if ((levels >> level & 1) == 0) continue;
             var span = LodRegion.Levels[level].RegionBlocks / Chunk.Size;
             _keys.Add(new LodTransfer.Key(level, MathUtils.FloorDiv(cx, span), MathUtils.FloorDiv(cz, span)));
             if (_keys.Count <= MaxPending) continue;

@@ -23,7 +23,8 @@ internal sealed class LodCellStore
     private const int Version = 1;
 
     private readonly ConcurrentDictionary<long, LodColumnRecord> _columns = new();
-    private readonly ConcurrentQueue<long> _changed = new();
+    // A changed column and the levels it changed on (bit l for level l)
+    private readonly ConcurrentQueue<(long Key, int Levels)> _changed = new();
     private readonly ConcurrentDictionary<long, byte> _dirtyGroups = new();
     private readonly HashSet<long> _groupsOnDisk = [];
     private readonly HashSet<long> _groupsLoaded = [];
@@ -67,32 +68,42 @@ internal sealed class LodCellStore
         return _columns.TryGetValue(key, out record!);
     }
 
-    /// <summary>Stores <paramref name="record"/> (replacing the column's old one) and reports the column changed.</summary>
-    internal void Put(LodColumnRecord record)
+    private const int AllLevels = (1 << LodChunkCells.Levels) - 1;
+
+    /// <summary>Stores <paramref name="record"/> (replacing the column's old one) and reports the column changed on
+    /// every level.</summary>
+    internal void Put(LodColumnRecord record) => Put(record, AllLevels);
+
+    private void Put(LodColumnRecord record, int levels)
     {
         var key = ColumnKey(record.Cx, record.Cz);
         _columns[key] = record;
         _dirtyGroups[GroupOf(record.Cx, record.Cz)] = 0;
-        _changed.Enqueue(key);
+        _changed.Enqueue((key, levels));
     }
 
-    /// <summary>Replaces one chunk's cells in its column's record; a column not scanned yet is left to the scanner,
+    /// <summary>Replaces one chunk's cells in its column's record, reporting only the levels whose cells changed (a
+    /// write that leaves every cell as it was reports nothing); a column not scanned yet is left to the scanner,
     /// which reads the chunk as it stands then.</summary>
     internal void ReplaceChunk(int cx, int cy, int cz, LodChunkCells? cells)
     {
-        if (TryGet(cx, cz, out var record)) Put(record.WithChunk(cy, cells));
+        if (!TryGet(cx, cz, out var record)) return;
+        var levels = LodChunkCells.ChangedLevels(record.Get(cy), cells);
+        if (levels != 0) Put(record.WithChunk(cy, cells), levels);
     }
 
-    /// <summary>A column whose record changed since the last call (main thread drains these).</summary>
-    internal bool TryDequeueChanged(out int cx, out int cz)
+    /// <summary>A column whose record changed since the last call and the levels it changed on (bit <c>l</c> for
+    /// level <c>l</c>); the main thread drains these.</summary>
+    internal bool TryDequeueChanged(out int cx, out int cz, out int levels)
     {
-        if (!_changed.TryDequeue(out var key))
+        if (!_changed.TryDequeue(out var entry))
         {
-            cx = cz = 0;
+            cx = cz = levels = 0;
             return false;
         }
 
-        UnpackColumn(key, out cx, out cz);
+        UnpackColumn(entry.Key, out cx, out cz);
+        levels = entry.Levels;
         return true;
     }
 
@@ -167,7 +178,7 @@ internal sealed class LodCellStore
                 foreach (var record in ReadGroup(GroupPath(group)))
                 {
                     var key = ColumnKey(record.Cx, record.Cz);
-                    if (_columns.TryAdd(key, record)) _changed.Enqueue(key);
+                    if (_columns.TryAdd(key, record)) _changed.Enqueue((key, AllLevels));
                 }
             }
             catch (Exception e) when (e is IOException or InvalidDataException or EndOfStreamException)

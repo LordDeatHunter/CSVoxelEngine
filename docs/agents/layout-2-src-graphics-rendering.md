@@ -164,7 +164,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   regions, unloads out-of-range regions, uploads finished builds, streamed regions, the camera
       LodMeshData.cs           # one finished region build (vertex/index lists, Y bounds, group table) on its way to the main thread
       LodRegion.cs             # an uploaded far-LOD region: the Levels table, its pool slices, groups and visible runs, the
-                               #   draw-order comparers; BuildMeshData forwards to LodVoxelMesher
+                               #   draw-order comparers, its bounds (BoundsMin/BoundsMax, which every LOD pass culls by);
+                               #   BuildMeshData forwards to LodVoxelMesher
       LodRegionClaims.cs       # the LodGen claim and build protocol: queued/dirty/building/waiting sets, the closest-first
                                #   scan, the in-flight cap, the finished-build queue, MarkColumnChanged
       LodRegionSet.cs          # the main-thread region set: RegionList swap-removes and the region-set version

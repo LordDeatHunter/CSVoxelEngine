@@ -75,6 +75,12 @@ public class LodRegion : IDisposable
     public readonly int SizeBlocks;
     public readonly float YMin, YMax;
 
+    /// <summary>The corners of the box this region's mesh lies in, in world blocks.</summary>
+    public Vector3 BoundsMin => new(X * SizeBlocks, YMin, Z * SizeBlocks);
+
+    /// <inheritdoc cref="BoundsMin"/>
+    public Vector3 BoundsMax => new((X + 1) * SizeBlocks, YMax, (Z + 1) * SizeBlocks);
+
     /// <summary>The mesh's chunk-sized pieces, in Z order of their columns (see <see cref="LodGroup"/>).</summary>
     internal readonly LodGroup[] Groups;
 

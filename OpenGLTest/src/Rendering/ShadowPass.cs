@@ -304,8 +304,8 @@ internal sealed class ShadowPass
                 var region = lodRegions[i];
                 if (!region.DrawsOpaque) continue;
 
-                var min = new Vector3(region.X * region.SizeBlocks, region.YMin, region.Z * region.SizeBlocks);
-                var max = new Vector3(min.X + region.SizeBlocks, region.YMax, min.Z + region.SizeBlocks);
+                var min = region.BoundsMin;
+                var max = region.BoundsMax;
                 if (!farFrustum.IntersectsAABB(min, max)) continue;
 
                 region.AddOpaqueDraws(_owner.ChunkDraws, 1f);

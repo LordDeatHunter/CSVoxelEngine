@@ -222,4 +222,45 @@ public sealed class LodCellTests
         Assert.True(store.TryGet(0, 0, out var record));
         Assert.Equal(ash, record.Get(0)!.Get(0, 2, 2, 3));
     }
+
+    [Fact]
+    public void AReplacedChunkReportsOnlyTheLevelsWhoseCellsChanged()
+    {
+        ushort stone = Id("stone"), ash = Id("ash");
+        var floor = Cells(d =>
+        {
+            for (var x = 0; x < Chunk.Size; x++)
+            for (var z = 0; z < Chunk.Size; z++)
+            for (var y = 0; y < 8; y++)
+                Set(d, x, y, z, stone);
+        });
+        var store = new LodCellStore();
+        store.Put(new LodColumnRecord(0, 0, 0, [floor]));
+        while (store.TryDequeueChanged(out _, out _, out _)) { }
+
+        // The same cells again: nothing to rebuild
+        store.ReplaceChunk(0, 0, 0, Cells(d =>
+        {
+            for (var x = 0; x < Chunk.Size; x++)
+            for (var z = 0; z < Chunk.Size; z++)
+            for (var y = 0; y < 8; y++)
+                Set(d, x, y, z, stone);
+        }));
+        Assert.False(store.TryDequeueChanged(out _, out _, out _));
+
+        // A 2x2x2 ash cube on the floor is one fine cell, too small to sway a coarse one
+        store.ReplaceChunk(0, 0, 0, Cells(d =>
+        {
+            for (var x = 0; x < Chunk.Size; x++)
+            for (var z = 0; z < Chunk.Size; z++)
+            for (var y = 0; y < 8; y++)
+                Set(d, x, y, z, stone);
+            for (var x = 4; x < 6; x++)
+            for (var y = 8; y < 10; y++)
+            for (var z = 4; z < 6; z++)
+                Set(d, x, y, z, ash);
+        }));
+        Assert.True(store.TryDequeueChanged(out _, out _, out var levels));
+        Assert.Equal(1, levels);
+    }
 }

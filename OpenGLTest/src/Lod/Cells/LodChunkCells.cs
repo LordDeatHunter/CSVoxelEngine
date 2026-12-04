@@ -140,6 +140,31 @@ internal sealed class LodChunkCells
         return true;
     }
 
+    /// <summary>The levels (bit <c>l</c> for level <c>l</c>) on which <paramref name="a"/> and <paramref name="b"/>
+    /// differ in any cell's block or fluid top; null is all air. 0 when a re-read chunk changed nothing the LOD shows,
+    /// so no region rebuilds for it.</summary>
+    internal static int ChangedLevels(LodChunkCells? a, LodChunkCells? b)
+    {
+        if (ReferenceEquals(a, b)) return 0;
+        var mask = 0;
+        for (var level = 0; level < Levels; level++)
+            if (LevelDiffers(a, b, level))
+                mask |= 1 << level;
+        return mask;
+    }
+
+    private static bool LevelDiffers(LodChunkCells? a, LodChunkCells? b, int level)
+    {
+        var side = SideOf[level];
+        for (var x = 0; x < side; x++)
+        for (var y = 0; y < side; y++)
+        for (var z = 0; z < side; z++)
+            if ((a?.Get(level, x, y, z) ?? 0) != (b?.Get(level, x, y, z) ?? 0) ||
+                (a?.FluidTop(level, x, y, z) ?? 0) != (b?.FluidTop(level, x, y, z) ?? 0))
+                return true;
+        return false;
+    }
+
     /// <summary>Copies every cell (all levels, level 0 first) into <paramref name="cells"/> and the fluid tops into
     /// <paramref name="fluidTops"/>; returns whether any cell holds fluid. For the store's writer.</summary>
     internal bool CopyTo(Span<ushort> cells, Span<byte> fluidTops)

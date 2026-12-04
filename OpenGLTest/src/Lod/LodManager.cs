@@ -182,12 +182,10 @@ public class LodManager
     public long CompletedBuildCount => _claims.CompletedBuildCount;
     /// <inheritdoc cref="LodRegionClaims.EnqueueCompletedMesh"/>
     internal void EnqueueCompletedMesh(LodMeshData data) => _claims.EnqueueCompletedMesh(data);
-    /// <inheritdoc cref="LodRegionClaims.MarkColumnChanged"/>
-    internal void MarkColumnChanged(int cx, int cz) => _claims.MarkColumnChanged(cx, cz);
-
-    /// <summary>Raised on the main thread for every chunk column whose record changed, after its regions were marked
-    /// for a rebuild: a server re-sends the far LOD of that column to its clients.</summary>
-    public event Action<int, int>? ColumnRecordChanged;
+    /// <summary>Raised on the main thread for every chunk column whose record changed, with the levels it changed on
+    /// (bit <c>l</c> for level <c>l</c>), after its regions were marked for a rebuild: a server re-sends the far LOD
+    /// of that column to its clients.</summary>
+    public event Action<int, int, int>? ColumnRecordChanged;
     /// <inheritdoc cref="LodRegionClaims.TakeDirtyRegion"/>
     internal (int Level, int X, int Z)? TakeDirtyRegion() => _claims.TakeDirtyRegion();
     /// <inheritdoc cref="LodRegionClaims.FindClosestNeededRegion"/>
@@ -222,10 +220,10 @@ public class LodManager
     {
         // Every column the scanner recorded or an edit re-read since the last frame rebuilds its regions; drained
         // without a camera too, so a server (which builds regions on request) still hears of every change
-        while (Cells.TryDequeueChanged(out var cx, out var cz))
+        while (Cells.TryDequeueChanged(out var cx, out var cz, out var levels))
         {
-            _claims.MarkColumnChanged(cx, cz);
-            ColumnRecordChanged?.Invoke(cx, cz);
+            _claims.MarkColumnChanged(cx, cz, levels);
+            ColumnRecordChanged?.Invoke(cx, cz, levels);
         }
 
         if (_camera == null) return;
