@@ -121,6 +121,8 @@ internal sealed class WorldgenStageTimer
         Pebbles,
         /// <summary>CottonGenerator.Stamp.</summary>
         Cotton,
+        /// <summary>WildCropGenerator.Stamp.</summary>
+        WildCrops,
         /// <summary>DesertFloraGenerator.Stamp.</summary>
         DesertFlora,
         /// <summary>JungleBushGenerator.Stamp.</summary>

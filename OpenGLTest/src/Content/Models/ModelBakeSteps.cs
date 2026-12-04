@@ -147,7 +147,9 @@ internal static class ModelBakeSteps
         }
     }
 
-    internal static BakedModel BakeOpenModel(BlockType type, BlockModel model)
+    /// <summary>Bakes one of a block's extra models (its <paramref name="role"/>: the open model, a growth stage), naming the
+    /// block and the role when the bake fails.</summary>
+    internal static BakedModel BakeExtraModel(BlockType type, BlockModel model, string role)
     {
         try
         {
@@ -156,7 +158,7 @@ internal static class ModelBakeSteps
         catch (Exception e) when (e is not InvalidOperationException)
         {
             throw new InvalidOperationException(
-                $"Failed to bake the open model of block '{type.Name}' ('{model.Source}'): {e.Message}", e);
+                $"Failed to bake the {role} model of block '{type.Name}' ('{model.Source}'): {e.Message}", e);
         }
     }
 

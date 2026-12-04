@@ -131,6 +131,8 @@ public static class ItemFactory
             ItemUseAction.RestoreMana => new RestoreManaItem(spec),
             ItemUseAction.Summon => new SummonItem(spec),
             ItemUseAction.MarkTower => new TowerMapItem(spec),
+            ItemUseAction.Till => new Farming.TillItem(spec),
+            ItemUseAction.PlantCrop => new Farming.PlantCropItem(spec),
             _ => new PlainItem(spec),
         };
     }

@@ -198,6 +198,11 @@ body wears.
   limb tips the item's `bow.string.top`/`bottom` name, texels from the top-left); a redrawn bow keeps no string and
   updates those two texels to its own limb tips.
 
+- [ ] **Hoes** — `items/primitive_hoe.png`, `items/iron_hoe.png` and `items/iron_hoe_head.png` (32x32, a thin blade
+  set across the end of a wooden haft, a flint blade lashed with vine and an iron one; 5-7 colors per ramp), made by
+  `tools/generate-farming-textures.py`. Keep the blade at the top-left and the haft running down to the bottom-right,
+  like the other tools. Replace with hand-drawn art, then drop the sprites from the generator.
+
 ### Ingot piles
 
 - [ ] **Ingot cube tiles** — `blocks/<metal>_ingot_block.png` (copper, tin, bronze, vulcanite) are flat generated 32x32 tiles squashed onto the ingots of a pile; replace with hand-drawn metal faces.
@@ -381,6 +386,16 @@ plinth and cap; both models are symmetric.
   `hollow_stone_pine_log_end.png`. The end tile's default UVs
   crop its outer 3/16 band, so keep a readable cross-section ring. The outside bark is the species'
   own log tile and is not listed here.
+
+### Farming
+
+- [ ] **Farmland and crops** — `blocks/farmland_dry.png`, `blocks/farmland_wet.png` (opaque, tileable: furrowed tilled
+  soil, the wet one darker), `blocks/wheat_stage0..3.png`, `blocks/barley_stage0..3.png` (cutout cross tiles from
+  sprouts to ripe golden ears, the bare stalks rooted at the bottom edge), `blocks/wild_wheat.png`,
+  `blocks/wild_barley.png` (a sparse wild tuft of the ripe plant), `blocks/cotton_plant_picked.png` (`cotton_plant.png`
+  with the bolls picked off, the burrs open and empty) and the items `wheat_seeds.png`, `barley_seeds.png`, `wheat.png`,
+  `barley.png` (32x32), all made by `tools/generate-farming-textures.py`. Keep the crop stages growing visibly taller
+  stage by stage, then delete the generator.
 
 ### Battle tower locks and altar
 

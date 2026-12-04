@@ -62,6 +62,8 @@ public sealed class RandomTickManager
         var grass = new GrassSpread();
         var soak = new Soak();
         var growDown = new GrowDown();
+        var farmland = new FarmlandTick();
+        var ripen = new Ripen();
         var ticking = new List<char>();
         foreach (var type in BlockType.Types.Values)
         {
@@ -69,7 +71,9 @@ public sealed class RandomTickManager
             {
                 RandomTickKind.GrassSpread => grass,
                 RandomTickKind.Soak => soak,
-                RandomTickKind.GrowDown => (IRandomTickBehavior)growDown,
+                RandomTickKind.GrowDown => growDown,
+                RandomTickKind.Farmland => farmland,
+                RandomTickKind.Ripen => (IRandomTickBehavior)ripen,
                 _ => null,
             };
             if (behavior == null) continue;

@@ -33,10 +33,11 @@ public sealed class GreedyMeshingTests
         // built-in parents); cross blocks like the flower are Model-rendered but not full
         // cubes, so they keep the per-quad path with the procedural renderers and water. A bellows is a
         // full cube that leaves the chunk mesh per cell while it is pressed down, which only the per-quad
-        // path can do, so it stays out too
+        // path can do, so it stays out too, and so does a staged block (farmland), whose look follows a state byte
+        // the greedy pass never reads
         foreach (var type in BlockType.Types.Values)
         {
-            var expected = type.Renderer == BlockRenderer.Model && !type.Fluid && !type.IsBellows
+            var expected = type.Renderer == BlockRenderer.Model && !type.Fluid && !type.IsBellows && type.StageModels == null
                 && type.BakedModel?.IsFullCube == true;
             Assert.True(expected == BlockType.IsGreedy(type.Id), $"{type.Name}: greedy should be {expected}");
         }

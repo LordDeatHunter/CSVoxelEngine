@@ -1,7 +1,8 @@
 {
-  // What a scythe's finished swing reaps (items/*_scythe.json, ScytheSweep): the grass, ferns and shrubs of the ground cover and the cobwebs, never flowers, crops or saplings, and never a block of the ground itself (the turf blocks are not in here: every member is a plant a body walks through).
+  // What a scythe's finished swing reaps (items/*_scythe.json, ScytheSweep): the grass, ferns and shrubs of the ground cover, the wild wheat and barley and the cobwebs, never flowers, crops or saplings, and never a block of the ground itself (the turf blocks are not in here: every member is a plant a body walks through). A ripe crop or cotton plant in the sweep is picked instead (World.ReapFor, Farming/CropHarvest), whatever this tag says.
   "items": ["block/tall_grass", "block/fern", "block/tall_fern", "block/tall_fern_top",
             "block/frost_fern", "block/glow_fern",
             "block/bush", "block/dead_shrub",
+            "block/wild_wheat", "block/wild_barley",
             "block/cobweb"]
 }

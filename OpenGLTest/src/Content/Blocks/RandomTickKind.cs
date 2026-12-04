@@ -22,4 +22,12 @@ public enum RandomTickKind : byte
     /// <summary>A hanging plant (a vine): grows one cell of itself into the empty cell below, up to a
     /// hanging length cap (<c>GrowDown</c>).</summary>
     GrowDown,
+
+    /// <summary>Farmland: wet or dry by the <c>target</c> fluid within reach (its state byte), turns into <c>becomes</c>
+    /// when covered or dry and bare, and while wet grows the crop it holds a stage (<c>FarmlandTick</c>).</summary>
+    Farmland,
+
+    /// <summary>A harvestable plant that grows back by itself (cotton): one growth step toward its ripe stage
+    /// (<c>Ripen</c>, <see cref="HarvestProfile.NextStage"/>).</summary>
+    Ripen,
 }

@@ -3,6 +3,8 @@
 File tree (part 4 of 4): DevStudio, the dedicated server, the wiki exporter, the test project, `USER_TODO.md` and `tools/`.
 
 ```
+.github/workflows/                    # CI: wiki.yml builds and deploys the wiki; release.yml publishes win/linux zips of the game
+                                      #   and server to a GitHub Release when a pushed commit message has [release] (dev-tools.md, "Releases")
 OpenGLTest.DevStudio/                 # the preview and authoring tool (ITEMS, ENTITIES, TREES and QUESTS tabs)
   VoxelEngine.DevStudio.csproj        # the project file (references the game project)
   GlobalUsings.cs                     # VoxelEngine.Core and the Shader alias
@@ -117,6 +119,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   Skeleton King's contract, leash, shockwave and volley fan, its brain's phases and choices
     Sandworms/                 # the sandworm's chain, brain and pose, its melee through the real punch path
     Slimes/                    # slime sizes, hops, knockback, split and merge (mirrors src/Entities/Slimes)
+  Farming/                     # FarmingTests: tilling needs an open top, seeds only on farmland, harvest by hand and by
+                               #   scythe resets the stage and drops the yield, a crop pops with its farmland, cotton picking
   Graphics/                    # shader defines and the chunk-draw shader guard, cutout mips, tile materials
   Interaction/                 # raycast and targeting, mining, combat and the slice combo,
                                #   placement, support, doors and stairs, multiblocks, the selection
@@ -180,7 +184,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Simulation/                  # the main-thread simulations: fluids, falling blocks, leaf decay, tree growth
                                #   and felling, saplings, the stations, drops, the mob managers and spawning; the random
                                #   tick (RandomTickTests: grass spread and die-back, vine growth and its cap, the clock;
-                               #   MudTests: dirt soaking to mud on its tick)
+                               #   MudTests: dirt soaking to mud on its tick; FarmlandTickTests: moisture reach, crops grow
+                               #   only on wet farmland, dry or covered farmland reverts, picked cotton regrows)
     Camps/                     # goblin camps: the fire first, torch-bearing goblins round it, one a dark night
     Dungeons/                  # a dungeon's sleepers (DungeonSleepersTests: laid down near a player only, woken by a
                                #   player close but not sneaking, the ambush and pack alarm, the chest alarm, a killed
@@ -391,6 +396,8 @@ tools/                                # asset generators: models, animation clip
                                       #   frame/CPU/GPU and the costliest sections per marked phase, plus results.csv
   scroll-sprite.py                    # utility: lays one sprite out as a scrolling animation sheet (frames wrapped toward a direction,
                                       #   N px/frame, vertical/horizontal/square), PNG in and out, stdlib only
+  generate-farming-textures.py        # deterministic placeholder farming art: farmland dry/wet, wheat and barley stages, wild
+                                      #   wheat/barley, picked cotton, hoes and head, seeds, wheat and barley; USER_TODO.md
 ```
 
 Lantern sessions live in `OpenGLTest/src/Networking/ServerSide/LanternSessions.cs`; lantern interaction rules are covered by

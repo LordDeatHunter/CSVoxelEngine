@@ -210,6 +210,7 @@ internal sealed class RightClickAction
                                                   || Interactions.Quench.TryQuench(maxDistance, player)
                                                   || Interactions.TryStandCrucible(maxDistance, player)
                                                   || Interactions.TryConvertMultiblockByHand(maxDistance, player)
+                                                  || Interactions.Harvest.TryHarvest(maxDistance, player)
                                                   || Interactions.TryToggleOpenable(maxDistance, player))
         {
             LocalPlayer.PunchSwing();

@@ -235,3 +235,14 @@ the `perf` lines after each mark (the first dropped, as its window straddles the
 phase (frame, fps, CPU, GPU, chunks, the costliest sections) plus a `results.csv` with every section. Compare
 rows of one run (machine clocks drift between sessions), and set the generated world's settled row against
 the sum of the isolated ones.
+
+**Releases (GitHub Actions).** `.github/workflows/release.yml` builds and publishes game builds, and only when asked:
+a push to `master` where **any commit message of the push contains `[release]`**, or a manual run (Actions tab, "Release",
+"Run workflow"; it releases the branch's head commit). Anything else skips the job. It installs the .NET 10 SDK, runs the
+headless tests **informationally** (`continue-on-error`: master carries known failures, so a red test run never blocks a
+release; read the log), then `dotnet publish`es the game (`OpenGLTest/VoxelEngine.csproj`) and the dedicated server
+(`OpenGLTest.Server`) for `win-x64` and `linux-x64`, self-contained (no .NET install needed). The csproj copies `assets/`
+next to the executable and the game reads it from its working directory; the server publish carries the game assembly and
+`assets/` too, where `AssetRoot` finds them. Each build is zipped (`VoxelEngine-<rid>.zip`, `VoxelEngine-Server-<rid>.zip`)
+and attached to a GitHub Release tagged `build-<yyyymmdd>-<short sha>`, whose notes are the push's commit messages. To
+release: end a commit message with `[release]` and push it to master.
