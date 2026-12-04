@@ -12,7 +12,7 @@ internal static class TestInventory
 {
     /// <summary>How many of every placeable block <see cref="Stocked"/> holds: small enough that every block fits in
     /// the shared block pool (<see cref="Inventory.BlockCapacity"/>) with room left for crafted results.</summary>
-    internal const int StartingStock = 12;
+    internal const int StartingStock = 10;
 
     private const int MaterialStock = 50;
 
@@ -29,6 +29,10 @@ internal static class TestInventory
             if (!type.HasItem || type.Fluid) continue;
             inventory.Add(type.Id, type.Lantern || IsTreeMaterial(type.Id) ? 1 : StartingStock, autoEquip: false);
         }
+        // A full pool would silently drop the last blocks and every add a test makes after this
+        if (inventory.UsedOf(InventoryCategory.Blocks) >= Inventory.BlockCapacity)
+            throw new System.InvalidOperationException(
+                $"The stocked blocks fill the block pool ({Inventory.BlockCapacity}); lower {nameof(StartingStock)}.");
         if (ItemRegistry.FindByAction(ItemUseAction.PickupFluid) is { } bucket)
             inventory.Add(bucket.Id, autoEquip: false);
         foreach (var name in new[] { "Copper Pickaxe", "Copper Axe", "Compass", "Obsidian Dagger" })

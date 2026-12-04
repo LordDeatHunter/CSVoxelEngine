@@ -1,0 +1,9 @@
+{
+  // A raw ring cast mold, shaped out of three mudballs on the potter's table; put back on the table it returns
+  // them. Fires on a lit campfire via cook/mold_ring.json.
+  "input": "item/mudball",
+  "inputCount": 3,
+  "result": "block/mold_ring",
+  "count": 1,
+  "hits": 5
+}

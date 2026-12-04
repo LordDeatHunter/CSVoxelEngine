@@ -41,8 +41,12 @@ public readonly record struct WorkHit(WorkHitKind Kind, ushort ResultId = 0, int
 /// down in <see cref="Update"/>, so the pace is judged by the simulation and not by a client's clock), and the hit that
 /// reaches the recipe's <see cref="WorkRecipe.Hits"/> takes its input off the stack and hands out its result and
 /// byproduct. A recipe with a <see cref="WorkRecipe.CollectWithId"/> keeps its result on the station instead (a scraped
-/// hide waits on the beam for salt) until <see cref="TryCollect"/>. Main thread only; saved with the world and mirrored
-/// to clients like the other stations. An entry whose block is gone is swept and its stack handed back as drops.
+/// hide waits on the beam for salt) until <see cref="TryCollect"/>. A station whose profile keeps a
+/// <see cref="WorkStationProfile.Pool"/> (the potter's table) treats its stack as a pool of one material: its list offers
+/// every recipe of its folder, a hit the pool cannot pay for is refused, the pick stays picked once made, and a result
+/// of its recipes put on it goes back into the pool at its cost (<see cref="TryReclaim"/>). Main thread only; saved with
+/// the world and mirrored to clients like the other stations. An entry whose block is gone is swept and its stack handed
+/// back as drops.
 /// </summary>
 public sealed class WorkStationManager
 {
@@ -82,6 +86,9 @@ public sealed class WorkStationManager
         /// <summary>Whether nothing lies on the station.</summary>
         public bool IsEmpty => InputCount == 0 && FinishedCount == 0;
 
+        /// <summary>Whether the station keeps its input as a pool of material (a potter's table's clay).</summary>
+        public bool Pool => ContentRegistry.IsPoolStation(Station);
+
         /// <summary>The picked recipe, or null when none is.</summary>
         public WorkRecipe? Selected =>
             SelectedResultId == 0 ? null : ContentRegistry.WorkRecipeForResult(SelectedResultId);
@@ -89,6 +96,13 @@ public sealed class WorkStationManager
         /// <summary>The recipe the next hit works: the picked one, or the only one offered for the stack when the
         /// station offers just one (a fleshing beam). Null when there is nothing to work.</summary>
         public WorkRecipe? Working => Selected ?? (OfferedHere is [var only] ? only : null);
+
+        /// <summary>The recipe the next hit works when the stack pays for it (<see cref="Affords"/>), else null: a pool
+        /// short of clay for its pick works nothing. On a station without a pool every recipe offered is paid for.</summary>
+        public WorkRecipe? Workable => Working is { } recipe && Affords(recipe) ? recipe : null;
+
+        /// <summary>Whether the stack holds <paramref name="recipe"/>'s input, at least as many as it takes.</summary>
+        public bool Affords(WorkRecipe recipe) => InputId == recipe.InputId && InputCount >= recipe.InputCount;
 
         /// <summary>The recipes offered for this station's stack.</summary>
         public IReadOnlyList<WorkRecipe> OfferedHere => Offered(Station, InputId, InputCount);
@@ -136,12 +150,18 @@ public sealed class WorkStationManager
 
     /// <summary>The recipes of <paramref name="station"/> a stack of <paramref name="count"/>
     /// <paramref name="inputId"/> can make: those of that input taking no more than the stack holds, in file-name
-    /// order. Empty for no stack.</summary>
-    public static IReadOnlyList<WorkRecipe> Offered(string? station, ushort inputId, int count) =>
-        station == null || inputId == 0 || count <= 0
+    /// order. Empty for no stack. A pool station (<see cref="ContentRegistry.IsPoolStation"/>) offers every recipe of
+    /// its folder whatever it holds, so its list shows what more clay would make.</summary>
+    public static IReadOnlyList<WorkRecipe> Offered(string? station, ushort inputId, int count)
+    {
+        if (station == null) return [];
+        if (ContentRegistry.IsPoolStation(station))
+            return ContentRegistry.WorkRecipes.Where(r => r.Station == station).ToArray();
+        return inputId == 0 || count <= 0
             ? []
             : ContentRegistry.WorkRecipes
                 .Where(r => r.Station == station && r.InputId == inputId && r.InputCount <= count).ToArray();
+    }
 
     /// <summary>Live state of the station at this cell, or null when none is tracked.</summary>
     public State? StateAt(int x, int y, int z) => _stations.GetValueOrDefault((x, y, z));
@@ -174,8 +194,25 @@ public sealed class WorkStationManager
     }
 
     /// <summary>
+    /// Puts a result of a pool station's recipes back into its pool (a raw mold squashed back into a potter's table's
+    /// clay): the pool grows by that recipe's input count, as if it had never been worked. Refused on a station without a
+    /// pool, for an id none of its recipes makes, and when the pool would pass its <see cref="CapOf"/>. The caller spends
+    /// the held item.
+    /// </summary>
+    public bool TryReclaim(Vector3 cell, ushort resultId)
+    {
+        if (!_stations.TryGetValue(KeyOf(cell), out var state) || !state.Pool) return false;
+        if (ContentRegistry.WorkRecipeForResult(resultId) is not { } recipe || recipe.Station != state.Station) return false;
+        if (state.InputCount + recipe.InputCount > CapOf(state, recipe.InputId)) return false;
+        state.InputId = recipe.InputId;
+        state.InputCount += recipe.InputCount;
+        return true;
+    }
+
+    /// <summary>
     /// Takes back one of the stack, or the whole stack when <paramref name="all"/>. A pick the smaller stack can no
-    /// longer pay for is forgotten with its hits. False with no stack (a finished result waiting is not the stack).
+    /// longer pay for is forgotten with its hits, except on a pool station, whose pick waits for more clay. False with no
+    /// stack (a finished result waiting is not the stack).
     /// </summary>
     public bool TryTake(Vector3 cell, bool all, out ushort item, out int count)
     {
@@ -226,21 +263,22 @@ public sealed class WorkStationManager
             state.InputCount = 0;
             state.InputId = 0;
         }
-        if (state.Selected is not { } picked || picked.InputCount > state.InputCount)
+        if (!state.Pool && (state.Selected is not { } picked || picked.InputCount > state.InputCount))
             state.ClearSelection();
     }
 
     /// <summary>
-    /// One tool hit. Refused unless there is a recipe to work (<see cref="State.Working"/>: the pick, or the only recipe
-    /// offered, which the hit picks) and the gap since the last hit has run down to within
+    /// One tool hit. Refused unless there is a recipe to work that the stack pays for (<see cref="State.Workable"/>: the
+    /// pick, or the only recipe offered, which the hit picks) and the gap since the last hit has run down to within
     /// <paramref name="slackSeconds"/> (network jitter on a server; 0 in singleplayer). A result that would wait on the
     /// station is refused while another result waits there or the waiting pile is full. A hit that lands starts a new
     /// gap of <paramref name="gapSeconds"/> (the tool's own pace); the one that reaches the recipe's hit count takes
-    /// its input off the stack, clears the pick and reports the result to drop (or keeps it waiting) and the byproduct.
+    /// its input off the stack, clears the pick (a pool station keeps it, its hits back at 0, to make another) and reports
+    /// the result to drop (or keeps it waiting) and the byproduct.
     /// </summary>
     public WorkHit TryHit(Vector3 cell, float gapSeconds, float slackSeconds)
     {
-        if (!_stations.TryGetValue(KeyOf(cell), out var state) || state.Working is not { } recipe) return default;
+        if (!_stations.TryGetValue(KeyOf(cell), out var state) || state.Workable is not { } recipe) return default;
         if (state.CooldownLeft > slackSeconds) return default;
         if (recipe.CollectWithId != 0
             && ((state.FinishedCount > 0 && state.FinishedId != recipe.ResultId)
@@ -254,7 +292,8 @@ public sealed class WorkStationManager
             return new WorkHit(WorkHitKind.Struck);
 
         TakeInput(state, recipe.InputCount);
-        state.ClearSelection();
+        if (state.Pool) state.Hits = 0;
+        else state.ClearSelection();
         var dropped = recipe.ResultCount;
         if (recipe.CollectWithId != 0)
         {

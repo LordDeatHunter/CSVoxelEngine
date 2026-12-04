@@ -556,7 +556,7 @@ public sealed class BlockDefinition
     /// <summary>The <c>"workstation"</c> object: <c>{"tool": "hammer", "recipes": "forge", "surface": 0.9375}</c>.</summary>
     public sealed class WorkStationDefinition
     {
-        /// <summary>The item tag whose members pick and hit on it; required.</summary>
+        /// <summary>The item tag whose members pick and hit on it; omitted, an empty hand does (a potter's table).</summary>
         public string? Tool { get; set; }
 
         /// <summary>The folder under <c>recipes/</c> its work recipes live in; required.</summary>
@@ -567,6 +567,10 @@ public sealed class BlockDefinition
 
         /// <summary>The most of one input it stacks, 1..64, when more than its largest recipe takes; optional.</summary>
         public int? Stack { get; set; }
+
+        /// <summary>Whether its input is a pool of material (a potter's table's clay): its list offers every recipe of
+        /// its folder, and a result of them put on it goes back into the pool at its recipe's cost. Default false.</summary>
+        public bool? Pool { get; set; }
     }
 
     /// <summary>Marks the block as a bloomery's bellows: a body landing on it beside one of a lit bloomery's

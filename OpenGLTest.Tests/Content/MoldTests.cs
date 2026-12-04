@@ -15,8 +15,9 @@ namespace VoxelEngine.Tests.Content;
 /// The cast-mold pipeline end to end, asserted through the baked tables rather than the JSON:
 /// the fourteen slab blocks bake to non-occluding quarter-height shapes inside their declared
 /// hitbox, their tops carry a rim and a sunken pocket, their only cullfaces sit on the cell
-/// boundary (so the pocket walls always draw), each raw mold crafts from and uncrafts to three
-/// mudballs, and a raw mold fires into its cooked twin on a lit campfire.
+/// boundary (so the pocket walls always draw), each raw mold is shaped on the potter's table's mudball pool and never
+/// made in the grid, a raw mold fires into its cooked twin on a lit campfire, and the crucible is fired from a raw one
+/// shaped the same way.
 /// </summary>
 public sealed class MoldTests
 {
@@ -226,66 +227,55 @@ public sealed class MoldTests
     }
 
     [Fact]
-    public void RawMoldsCraftFromAndUncraftToThreeMudballs()
+    public void RawMoldsAreShapedOnAPoolStationAndNeitherFormIsMadeOrTakenApartInTheGrid()
     {
         var mudball = ContentRegistry.RequireItem("mudball").Id;
-
         foreach (var (rawName, firedName) in Pairs)
         {
             var rawId = ContentRegistry.RequireBlock(rawName).Id;
             var firedId = ContentRegistry.RequireBlock(firedName).Id;
 
-            var craft = ContentRegistry.RecipeByName(rawName)!;
-            Assert.Equal(rawId, craft.ResultId);
-            Assert.Equal(1, craft.ResultCount);
-            var pressed = Assert.Single(craft.Ingredients);
-            Assert.False(pressed.IsTag);
-            Assert.Equal(mudball, pressed.Id);
-            Assert.Equal(3, pressed.Count);
-            Assert.Same(craft, ContentRegistry.RecipeForResult(rawId));
+            // Shaped out of the mudball pool, which takes the raw mold back at that cost
+            var shaped = ContentRegistry.WorkRecipeForResult(rawId);
+            Assert.NotNull(shaped);
+            Assert.True(ContentRegistry.IsPoolStation(shaped!.Station), rawName);
+            Assert.Equal(mudball, shaped.InputId);
 
-            var uncraft = ContentRegistry.RecipeByName($"mudball_from_{rawName}")!;
-            Assert.Equal(mudball, uncraft.ResultId);
-            Assert.Equal(3, uncraft.ResultCount);
-            var squashed = Assert.Single(uncraft.Ingredients);
-            Assert.False(squashed.IsTag);
-            Assert.Equal(rawId, squashed.Id);
-            Assert.Equal(1, squashed.Count);
-
-            // Firing is one way: nothing crafts a fired mold and nothing takes one apart.
-            Assert.DoesNotContain(ContentRegistry.CraftingRecipes,
-                r => r.ResultId == firedId || r.Ingredients.Any(i => i.Accepts(firedId)));
+            Assert.Null(ContentRegistry.WorkRecipeForResult(firedId));
+            Assert.DoesNotContain(ContentRegistry.CraftingRecipes, r => r.ResultId == rawId || r.ResultId == firedId
+                || r.Ingredients.Any(i => i.Accepts(rawId) || i.Accepts(firedId)));
         }
     }
 
     [Fact]
-    public void UncraftThenCraftRoundTripsThroughTheInventory()
+    public void NoGridRecipeMakesAMoldOrAPieceThatFiresIntoOne()
     {
-        var inventory = TestInventory.Stocked();
-        var mudball = ContentRegistry.RequireItem("mudball").Id;
-        var moldId = ContentRegistry.RequireBlock("mold_pickaxe").Id;
-        Assert.Equal(TestInventory.StartingStock, inventory.CountFor(moldId));
-        Assert.Equal(TestInventory.StartingStock, inventory.CountFor(ContentRegistry.RequireBlock("mold_axe").Id));
+        static bool IsMold(ushort id) => ContentRegistry.IsCastMold(id)
+                                         || ContentRegistry.CookRecipeForInput(id) is { } firing && ContentRegistry.IsCastMold(firing.ResultId);
+        Assert.DoesNotContain(ContentRegistry.CraftingRecipes, r => IsMold(r.ResultId));
+    }
 
-        var craft = ContentRegistry.RecipeByName("mold_pickaxe")!;
-        var uncraft = ContentRegistry.RecipeByName("mudball_from_mold_pickaxe")!;
+    [Fact]
+    public void TheCrucibleIsFiredOnACampfireFromARawCrucibleShapedOnAPoolStation()
+    {
+        var crucible = ContentRegistry.RequireItem("crucible").Id;
+        Assert.Null(ContentRegistry.RecipeForResult(crucible));
 
-        // A fresh inventory holds the molds but no mudballs, so the uncrafts into mudballs are
-        // affordable and the craft back from them is not.
-        var fresh = inventory.Craftable();
-        Assert.Contains(uncraft, fresh);
-        Assert.Contains(ContentRegistry.RecipeByName("mudball_from_mold_axe")!, fresh);
-        Assert.DoesNotContain(craft, fresh);
-        Assert.DoesNotContain(ContentRegistry.RecipeByName("mold_axe")!, fresh);
+        var raw = ItemRegistry.All.Single(i => ContentRegistry.CookRecipeForInput(i.Id)?.ResultId == crucible);
+        var shaped = ContentRegistry.WorkRecipeForResult(raw.Id);
+        Assert.NotNull(shaped);
+        Assert.True(ContentRegistry.IsPoolStation(shaped!.Station));
+        Assert.Null(ContentRegistry.RecipeForResult(raw.Id));
 
-        Assert.True(inventory.TryCraft(uncraft));
-        Assert.Equal(3, inventory.CountFor(mudball));
-        Assert.Equal(TestInventory.StartingStock - 1, inventory.CountFor(moldId));
-        Assert.Contains(craft, inventory.Craftable());
-
-        Assert.True(inventory.TryCraft(craft));
-        Assert.Equal(0, inventory.CountFor(mudball));
-        Assert.Equal(TestInventory.StartingStock, inventory.CountFor(moldId));
+        // The fired bowl comes off the fire as a vessel of its own
+        var manager = LitPile(out var fires, out var drops);
+        Assert.True(fires.TryPlaceFood(0, 0, 0, raw.Id));
+        fires.Update(ContentRegistry.CookRecipeForInput(raw.Id)!.CookSeconds, manager, drops);
+        Assert.Equal([crucible], fires.CollectFinished(0, 0, 0));
+        var inventory = Inventory.Empty();
+        Assert.True(inventory.Add(crucible));
+        Assert.True(inventory.PickBlock(crucible));
+        Assert.True(inventory.HeldItem!.CrucibleCapacityMl > 0);
     }
 
     [Theory]

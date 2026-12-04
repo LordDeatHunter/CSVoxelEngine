@@ -353,7 +353,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       Forge/                   # a work station's recipe list or a smeltery's metal list, GL-free (ForgeRenderer draws it,
                                #   ForgeInput drives it)
         ForgeListKind.cs       # what the list lists: a station's recipes or a smeltery's molten metals
-        ForgeView.cs           # open flag, the kind, the station, its name, its stack and the recipes offered for it (or the
+        ForgeView.cs           # open flag, the kind, the station (pool, bare-handed), its name, its stack and the recipes offered for it (or the
                                #   molten metals and the pick), hover, transition
         ForgeLayout.cs         # canvas geometry of the panel, the card grid and CLOSE, and HitAt; ForgeHitKind.cs
       Hud/                     # HUD widgets: chat, clock, compass, crosshair state,

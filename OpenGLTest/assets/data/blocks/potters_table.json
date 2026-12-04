@@ -1,0 +1,25 @@
+{
+  // The potter's table: the clay work station. It holds a pool of clay
+  // ("workstation.pool"): a mudball in hand adds one, a raw piece it makes (a raw mold, the raw casting basin, the raw
+  // crucible) put on it goes back into the pool at its recipe's cost, and a crouched empty hand takes the pool back. An
+  // empty hand is its tool (no "tool"): its right-click opens the list of every recipe in recipes/shape/, and holding
+  // its left button shapes the picked one out of the pool (WorkStationManager). Three logs and two mudballs
+  // (recipes/potters_table.json). The model's elements are the hitbox boxes.
+  "name": "Potter's Table",
+  "description": "Load it with mudballs, pick a pattern with an empty hand, then hold the left button to shape raw molds and vessels. A raw piece put back on it returns its clay.",
+  "model": "block/potters_table",
+  "hardness": 4,
+  "sfx": "hit_wood",
+  "workstation": { "recipes": "shape", "surface": 0.875, "stack": 32, "pool": true },
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.0625, 0.625, 0.0625], "max": [0.9375, 0.8125, 0.9375] },
+    { "min": [0.1875, 0.8125, 0.1875], "max": [0.8125, 0.875, 0.8125] },
+    { "min": [0.125, 0, 0.125], "max": [0.25, 0.625, 0.25] },
+    { "min": [0.75, 0, 0.125], "max": [0.875, 0.625, 0.25] },
+    { "min": [0.125, 0, 0.75], "max": [0.25, 0.625, 0.875] },
+    { "min": [0.75, 0, 0.75], "max": [0.875, 0.625, 0.875] }
+  ]
+}

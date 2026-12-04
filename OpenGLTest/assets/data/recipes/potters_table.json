@@ -1,0 +1,9 @@
+{
+  // The clay work station: a log table with a clay pad. Early on purpose: the first mold is shaped on it.
+  "result": "block/potters_table",
+  "count": 1,
+  "ingredients": [
+    { "tag": "log", "count": 3 },
+    { "item": "item/mudball", "count": 2 }
+  ]
+}

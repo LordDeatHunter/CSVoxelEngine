@@ -56,10 +56,6 @@ public sealed class CrucibleTests
         Assert.True(crucible.CrucibleCapacityMl > 0);
         Assert.Equal(InventoryCategory.Tools, Inventory.CategoryOf(crucible.Id));
 
-        var recipe = ContentRegistry.RecipeByName("crucible");
-        Assert.NotNull(recipe);
-        Assert.Equal(crucible.Id, recipe!.ResultId);
-
         var baked = crucible.BakedModel;
         Assert.NotNull(baked);
         var quads = baked!.Quads;

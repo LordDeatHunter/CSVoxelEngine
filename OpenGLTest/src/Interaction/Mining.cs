@@ -57,10 +57,11 @@ public static class Mining
     public static bool IsHammer(Item? held) => held != null && ContentRegistry.IsInTag("hammer", held.Id);
 
     /// <summary>Whether <paramref name="held"/> is the tool of <paramref name="station"/>: a member of the station's tool
-    /// tag (a hammer on an anvil, a knife on a fleshing beam), which picks and works its recipes
+    /// tag (a hammer on an anvil, a knife on a fleshing beam), or an empty hand on a bare-handed station (a potter's
+    /// table, <see cref="WorkStationProfile.BareHanded"/>), which picks and works its recipes
     /// (<see cref="Simulation.WorkStations.WorkStationManager"/>) instead of mining it. False with no station.</summary>
     public static bool IsStationTool(Item? held, WorkStationProfile? station) =>
-        held != null && station != null && ContentRegistry.IsInTag(station.ToolTag, held.Id);
+        station != null && (station.ToolTag is { } tag ? held != null && ContentRegistry.IsInTag(tag, held.Id) : held == null);
 
     /// <summary>Damage one hit deals, or 0 when the block's gate refuses the held item. An
     /// unbreakable block takes no damage from anything.</summary>

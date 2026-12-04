@@ -1,6 +1,6 @@
 {
   "title": "Into the Mold",
-  "description": "Shape an ingot mold to pour metal into, then harden it on a lit campfire.",
+  "description": "Shape an ingot mold out of mudballs on a potter's table, then harden it on a lit campfire.",
   "icon": "mold_ingot",
   "pos": [-10, 3.5],
   "parents": ["mud_bricks"],
