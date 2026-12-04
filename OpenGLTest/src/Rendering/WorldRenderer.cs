@@ -263,6 +263,8 @@ internal sealed class WorldRenderer
             _armorVersion = armorVersion;
             _armorSeen = true;
         }
+        renderManager.Players.LocalAnglerId = _world.LocalAnglerId;
+        renderManager.Players.AnglerOf ??= _world.AnglerLookOf;
         renderManager.Players.RenderPlayer(Camera, Player);
         renderManager.Players.RenderHeldItem(Camera, Player, LocalPlayer.HeldId, LocalPlayer.HasHeld,
             (float)Now, Compass.HeadingFromYaw(Camera.Yaw));

@@ -143,6 +143,9 @@ public sealed class PlayerSaveData
 
         public Simulation.Lanterns.LanternData? Lantern { get; set; }
 
+        /// <summary>The bait on a fishing rod's hook (<c>RodBait</c>) by name; only written for a baited rod.</summary>
+        public StackData? Bait { get; set; }
+
         /// <summary>A staff's bound spells; only written for a staff with something bound or selected.</summary>
         public StaffData? Staff { get; set; }
 

@@ -1,0 +1,11 @@
+{
+  // A long branch strung with spider silk, a bone hook at the end of the line
+  "result": "item/fishing_rod",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/branch", "count": 2 },
+    { "item": "item/spider_silk", "count": 3 },
+    { "item": "item/bone", "count": 1 }
+  ]
+}

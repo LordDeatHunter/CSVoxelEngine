@@ -205,6 +205,13 @@ public abstract class Item
     /// (<see cref="Interaction.BowShot"/>).</summary>
     public BowProfile? Bow { get; internal init; }
 
+    /// <summary>A fishing rod's cast and line (JSON <c>rod</c>), or null: its right-click winds up and casts a lure
+    /// (<see cref="Simulation.Fishing.FishingCast"/>).</summary>
+    public RodProfile? Rod { get; internal init; }
+
+    /// <summary>What the item does on a rod's hook (JSON <c>bait</c>), or null when it is no bait.</summary>
+    public BaitProfile? Bait { get; internal init; }
+
     /// <summary>Whether a thrown copy stays stuck where it lands (terrain or a mob) rather than becoming a loose drop.</summary>
     public bool ThrowSticks { get; internal init; }
 
@@ -410,6 +417,8 @@ public abstract class Item
         Reach = spec.Reach;
         Sweep = spec.Sweep;
         Bow = spec.Bow;
+        Rod = spec.Rod;
+        Bait = spec.Bait;
         ThrowSticks = spec.ThrowSticks;
         ShotOnly = spec.ShotOnly;
         Rarity = spec.Rarity;

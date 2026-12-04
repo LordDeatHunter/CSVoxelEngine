@@ -647,3 +647,14 @@ slide in `ToastSlideInSeconds`, hold `ToastHoldSeconds`, slide out `ToastSlideOu
 both `World.Update` and `UpdateClient`; as each card starts, `quest_complete.wav` plays centered
 (`SfxLibrary.QuestCompleteGroup`). The card (accent bar, node frame with the icon, "Quest Complete!", the title) is drawn
 bottom-right by `QuestBookRenderer.DrawToast`, over the world or the book, hidden with the HUD.
+
+**Fishing (F-9).** The fishing rod (`items/fishing_rod.json`, a `rod` object: `RodProfile`, see the item schema in
+`content-blocks-items.md`; crafted at a workbench from branches, spider silk and a bone) is a 3D item (`heldModel`
+`models/item/fishing_rod.bbmodel`) with durability. Its line is drawn by code like a bow string (`PlayerPasses.DrawRodLine`, the
+geometry GL-free in `Player/Posing/FishingLine`): from the model's tip (`RodProfile.Tip`, the held model's highest cube
+top through `HeldModel.ToSpriteSpace` and the drawn matrix) to the hook, which dangles `FishingConfig.LineDangleBlocks`
+under the tip with its bait while nothing is cast; a slack line sags by `LineSagPerBlock` of its length (at most
+`LineMaxSagBlocks`) and a fish on the hook pulls it taut. The renderer reads each player's `AnglerLook` (where the line
+ends, whether it is taut, the bait) through `World.AnglerLookOf`. DevStudio draws the same dangling line, hook and the bait
+`DEV_STUDIO_BAIT=<item>` names (`DEV_STUDIO_SELECT=fishing_rod`). The bait rides the rod's own stack as a `RodBait`
+component (`Simulation/Fishing/RodBait`: the bait item and how many), saved as `ToolData.Bait` by name.

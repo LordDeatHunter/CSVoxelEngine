@@ -92,6 +92,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   drops and recipes resolve both through ItemRegistry
       SweepProfile.cs          # a scythe's sweep (radius and block tag), from an item's sweep object
       BowProfile.cs            # a bow's ammo, speed, damage, arrow gravity and string, from an item's bow object
+      RodProfile.cs            # a fishing rod's cast speed and line (the tip in sprite space), from an item's rod object
+      BaitProfile.cs           # what an item does on a rod's hook (range and bite factors), from an item's bait object
       BucketPickupItem.cs      # scoops a targeted fluid source into the item (empty bucket)
       BucketPlaceItem.cs       # pours a fluid source into the targeted cell (full bucket), becoming the empty item again (kept full in creative)
       CrucibleInventory.cs     # GL-free helper that adds a crucible and hands back its stack
@@ -472,6 +474,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   hand back to the jaw), the release's snap, follow-through and kick (UsePose.Bow)
         BowString.cs           # GL-free bow string: the tips and the nock, the rod segments, the nocked arrow and the
                                #   bow stood up in the bow hand (Held: grip on the fist, flex, kick, the first-person look)
+        FishingLine.cs         # GL-free fishing line: the rod's tip, the dangling hook, the sag curve, the hook's rods and the
+                               #   bait sprite's matrix
         CastMotion.cs          # the staff cast's gesture as pure functions of the cast clock: raise, thrust, recoil, return
         DodgeMotion.cs         # the dodge's slide (whole-body lean, legs, arms) as pure functions of the dodge clock
       BladeSwingFrame.cs     # what the right arm, the body and the held blade do on one frame of a blade swing (a slice

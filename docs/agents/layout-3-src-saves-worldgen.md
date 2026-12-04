@@ -88,6 +88,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         DungeonMarks.cs        # one player's discovered dungeons (DungeonMark: kind, column), saved and synced
         GoblinCamps.cs         # one camp a dark night by chance, far from a player: a lit fire and torch-bearing goblins
                                #   milling round it (MobDirector owns it, pitching the fire through BlockPlacer)
+      Fishing/                 # fishing (see "Fishing" in player-systems.md): RodBait (the bait on a rod's stack),
+                               #   AnglerLook (what a player's held rod shows the renderer)
       Lanterns/                # per-instance fuel/storage (LanternState, LanternComponent), target/precedence/access
                                #   (LanternTarget, LanternAccess, LanternInteraction), placed ownership/ticking
                                #   (LanternManager, which also stocks generated lanterns), versioned persistence

@@ -43,6 +43,7 @@ using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Dens;
 using VoxelEngine.Simulation.Doors;
+using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.Simulation.Smithing;
@@ -222,6 +223,13 @@ public class World
 
     /// <summary>Throwing: the Q-drop, the throw charge and release, and the flying thrown items.</summary>
     internal ThrowAction Throws { get; }
+
+    /// <summary>The local player's id among the anglers whose rods the renderer draws.</summary>
+    internal int LocalAnglerId => 0;
+
+    /// <summary>What the held rod of player <paramref name="playerId"/> shows (<see cref="AnglerLook"/>).</summary>
+    internal AnglerLook AnglerLookOf(int playerId) =>
+        playerId == LocalAnglerId ? new AnglerLook(null, false, RodBait.Of(RodBait.HeldRod(Inventory)).BaitId) : default;
 
     /// <summary>The station and openable right-clicks: campfire, quern, kiln, cast mold, door and trapdoor.</summary>
     internal BlockInteractions Interactions { get; }

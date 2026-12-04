@@ -52,6 +52,11 @@ public sealed class DebugSceneRenderer : IDisposable
     private uint _dummyShadow;
     private uint _whiteTex;
     private Mesh? _stringRod;
+    private Mesh? _lineRod;
+    private Mesh? _hookRod;
+
+    /// <summary>The bait drawn on a held fishing rod's hook (DEV_STUDIO_BAIT), 0 for a bare hook.</summary>
+    internal ushort RodBait { get; set; }
     private readonly float _lavaLayer;
     private readonly Dictionary<string, Mesh> _playerMeshes;
     private readonly BlockCubeCache _blockCubes;
@@ -376,6 +381,8 @@ public sealed class DebugSceneRenderer : IDisposable
             Draw(mesh, model, viewProj);
             if (type.Bow is { } strung)
                 DrawBowString(viewProj, eyePos, bodyYaw, bodyPitch, player, strung, model, backOffset);
+            if (type.Rod is { } rod)
+                DrawRodLine(viewProj, rod, model, Vector3Utils.FromYawPitch(bodyYaw, 0f));
             return;
         }
 
@@ -405,6 +412,28 @@ public sealed class DebugSceneRenderer : IDisposable
         BindArray(0, texture);
         Draw(mesh, BowString.NockedArrow(nock, BowString.ArrowRest(bow, sprite),
             Vector3Utils.FromYawPitch(bodyYaw, bodyPitch), ammo.Id, seated: bow.Fork), viewProj);
+    }
+
+    // The held rod's line dangling from its tip with the hook and RodBait on it, as the game's player pass draws it
+    private void DrawRodLine(Matrix4x4 viewProj, RodProfile rod, in Matrix4x4 sprite, Vector3 facing)
+    {
+        var tip = FishingLine.Tip(rod, sprite);
+        var end = FishingLine.Dangle(tip);
+        Span<Vector3> points = stackalloc Vector3[FishingLine.Segments + 1];
+        FishingLine.Points(tip, end, FishingLine.Sag(tip, end, taut: false), points);
+        var thickness = FishingLine.Thickness(rod, sprite);
+        if (_whiteTex == 0) _whiteTex = TextureLoader.Upload(_gl, [255, 255, 255, 255], 1, 1, srgb: true);
+        _lineRod ??= Primitives.CreateCube(_gl, 1f, rod.LineColor);
+        _hookRod ??= Primitives.CreateCube(_gl, 1f, new Rgba(96, 100, 108));
+        BindArray(0, _whiteTex);
+        for (var i = 0; i < FishingLine.Segments; i++)
+            Draw(_lineRod, BowString.Segment(points[i], points[i + 1], thickness), viewProj);
+        var (shank, bend) = FishingLine.Hook(end, facing);
+        Draw(_hookRod, shank, viewProj);
+        Draw(_hookRod, bend, viewProj);
+        if (RodBait == 0 || !_itemMeshes.TryGetShape(RodBait, out var mesh, out var texture, 0)) return;
+        BindArray(0, texture);
+        Draw(mesh, FishingLine.Bait(end, facing), viewProj);
     }
 
     private void DrawPart(string part, in Matrix4x4 viewProj, Vector3 eyePos, float yaw, float pitch,
@@ -526,6 +555,8 @@ public sealed class DebugSceneRenderer : IDisposable
         _blockCubes.Dispose();
         _sliceTrail.Dispose();
         _stringRod?.Dispose();
+        _lineRod?.Dispose();
+        _hookRod?.Dispose();
         if (_whiteTex != 0) _gl.DeleteTexture(_whiteTex);
         foreach (var mesh in _playerMeshes.Values) mesh.Dispose();
         foreach (var preview in _entityPreviews.Values)

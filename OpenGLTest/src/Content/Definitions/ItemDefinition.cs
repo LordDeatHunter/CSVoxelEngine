@@ -140,6 +140,31 @@ public sealed class ItemDefinition
         public int[]? Color { get; set; }
     }
 
+    /// <summary>The <c>rod</c> object (a fishing rod, which needs a <c>heldModel</c>: its line leaves the model's tip). See
+    /// <see cref="Items.RodProfile"/> and <see cref="Content.RodParser"/>.</summary>
+    public RodDefinition? Rod { get; set; }
+
+    /// <summary>The <c>rod</c> object's fields: <c>castSpeed</c> (blocks per second the lure leaves at on a full wind-up,
+    /// required) and <c>line</c>, the drawn line's <c>thickness</c> in model pixels (16 to the block, default 0.4) and
+    /// <c>color</c>, three integers in 0..255 (default a pale cord).</summary>
+    public sealed class RodDefinition
+    {
+        public float? CastSpeed { get; set; }
+        public BowStringDefinition? Line { get; set; }
+    }
+
+    /// <summary>The <c>bait</c> object: an item that can be put on a fishing rod's hook. <c>range</c> multiplies how far a
+    /// cast lure draws fish from and <c>bite</c> how readily a fish at the lure bites (both default 1, 0.5..4). See
+    /// <see cref="Items.BaitProfile"/>.</summary>
+    public BaitDefinition? Bait { get; set; }
+
+    /// <summary>The <c>bait</c> object's fields.</summary>
+    public sealed class BaitDefinition
+    {
+        public float? Range { get; set; }
+        public float? Bite { get; set; }
+    }
+
     /// <summary>The <c>sweep</c> object's fields.</summary>
     public sealed class SweepDefinition
     {

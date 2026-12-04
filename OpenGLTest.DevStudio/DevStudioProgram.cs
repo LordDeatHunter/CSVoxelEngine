@@ -175,6 +175,16 @@ public static class DevStudioProgram
                 Log.Warn($"DEV_STUDIO_SELECT: no item, entity or tree species named '{select}'.");
         }
 
+        // The bait shown on a held fishing rod's hook (DEV_STUDIO_BAIT=worm): an item whose JSON makes it bait.
+        var bait = Environment.GetEnvironmentVariable("DEV_STUDIO_BAIT")?.Trim();
+        if (!string.IsNullOrEmpty(bait))
+        {
+            if (ItemRegistry.FindByFileName(bait) is { Bait: not null } baitItem)
+                _scene.RodBait = baitItem.Id;
+            else
+                Log.Warn($"DEV_STUDIO_BAIT: '{bait}' is not a bait item.");
+        }
+
         // The tree growth step to show: an integer (clamped to the species' range) or "mature".
         var treeStep = Environment.GetEnvironmentVariable("DEV_STUDIO_TREE_STEP")?.Trim();
         if (!string.IsNullOrEmpty(treeStep))
