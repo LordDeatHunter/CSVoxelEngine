@@ -109,7 +109,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       Crucibles/               # a crucible standing on the ground: StandingCrucibleManager (the vessel's own stack per cell,
                                #   pick-up, stale sweep, save, snapshot), StandingCrucibleData (its save and wire shape),
                                #   CrucibleCharge (the pieces a pending charge stands for: the kiln's drawn pile, and the
-                               #   unmelted charge dropped when a vessel leaves the hearth)
+                               #   unmelted charge dropped when a vessel leaves the hearth), PourView (where a pour's stream
+                               #   lands and whether the local player's held pour shows)
       Ingots/                  # IngotPileManager: the mixed ingots resting in each ingot pile cell (add, spill, stale sweep, save, snapshot)
       Stumps/                  # the log standing on a tree stump: StumpManager (placement, pick-up, wobble, save, snapshot),
                                #   StumpLog (one log's spot, turn and wobble), StumpInteraction (right-click place/lift, left-click blow)

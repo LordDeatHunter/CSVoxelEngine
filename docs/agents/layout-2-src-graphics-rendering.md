@@ -489,6 +489,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         LimbFrames.cs          # the arm-frame builders (FrameOf, UpperFrame, ForeFrame, Blend) and the shoulder socket
         PoseBuilder.cs         # assembles the frame's joint pose: gait and jump blend, then swim, mods, jab, throw and use in order
         PoseMods.cs            # the secondary-motion values ComputeMods hands to ApplyMods
+        PourPose.cs            # a crucible poured into a mold: the lower/tip/stream staging, the bow, the arm solved onto the hold
+                               #   point, the bowl tipped about its lip and the stream's falling arc
         PunchPose.cs           # the jab: phase weights and the two-bone IK that drives the fist along the aim
         SecondaryMotion.cs     # the body-wide mods (landing dip, crouch, flinch, sway, twist, swim tilt, death fall) and ApplyMods
         ShoulderReach.cs       # where each shoulder is pulled toward its reaching arm (the target of the owner's pull springs)
