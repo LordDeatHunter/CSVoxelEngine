@@ -43,7 +43,6 @@ public class FluidManager
     private readonly FluidCells _cells = new();
     private readonly FluidNeighborhood _neighborhood;
     private readonly FluidSpread _spread;
-    private readonly FluidMud _mud;
     private readonly FluidWakeScanner _wake;
 
     // The current tick's cells. A tick may span several frames: _tickCursor walks this list one
@@ -70,7 +69,6 @@ public class FluidManager
     {
         _neighborhood = new FluidNeighborhood(_cells);
         _spread = new FluidSpread(_cells, _schedule, _neighborhood, _hardened);
-        _mud = new FluidMud(_cells, _schedule);
         _wake = new FluidWakeScanner(_schedule);
     }
 
@@ -236,11 +234,6 @@ public class FluidManager
             ScheduleAround(x, y, z);
             return;
         }
-
-        // Mud watches settled water, so it runs after the early-outs: skipped slow-fluid
-        // ticks and hardening cells never pay the 26-neighborhood scan, and non-water
-        // fluids skip it inside (water neighbors convert the dirt on their own tick).
-        _mud.TryConvertMudAround(x, y, z, id);
 
         // Sources are infinite: they never thin out and never dry up
         if (!FluidState.IsSource(state))

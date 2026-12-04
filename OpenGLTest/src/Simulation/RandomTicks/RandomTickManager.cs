@@ -1,0 +1,145 @@
+using System;
+using System.Buffers;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Runtime.InteropServices;
+using VoxelEngine.Chunks;
+using VoxelEngine.Chunks.Streaming;
+using VoxelEngine.Content.Blocks;
+using VoxelEngine.Simulation.Fluids;
+using VoxelEngine.Simulation.LeafDecay;
+
+namespace VoxelEngine.Simulation.RandomTicks;
+
+/// <summary>
+/// Minecraft-style random ticks: every <see cref="SimulationConfig.RandomTickSeconds"/>, in every loaded chunk
+/// within <see cref="SimulationConfig.RandomTickChunkRadius"/> chunks of a player (a 16x16x16 chunk is the unit,
+/// like a Minecraft section), <see cref="SimulationConfig.RandomTickCellsPerChunk"/>
+/// cells are drawn at random and each runs its block's behavior. Which behavior a block has is data: its JSON
+/// <c>randomTick.behavior</c>, parsed at load into <see cref="BlockType.RandomTick"/> and mapped here once, at
+/// construction, to one handler per block id, so the loop asks "what does this id do?" with one array read and
+/// never branches on an id. A block with no behavior does nothing.
+///
+/// <para><b>Simulation distance.</b> Only chunks near the world's streaming foci tick (the camera in singleplayer,
+/// every connected player on a server), like Minecraft's simulation distance: the far loaded ring costs one
+/// distance test per chunk.</para>
+///
+/// <para><b>Cheap skip.</b> A chunk is passed over with one vectorized search of its palette
+/// (<see cref="ChunkBlocks.IdSpan"/>: the one id of a uniform chunk, the palette of an indexed one) for any
+/// random-ticking id, so the sky, solid stone and most of the underground cost a palette scan each.</para>
+///
+/// <para><b>Authority.</b> Runs only where the world is simulated: <see cref="World.Update"/> on a singleplayer
+/// world and on the dedicated server (a client returns into <c>UpdateClient</c> first), never while loading.
+/// Every change goes through <see cref="RandomTickCells.Replace"/>, the full edit path, whose raw writes the
+/// server journals to its clients like any other simulation step.</para>
+///
+/// <para><b>Tests.</b> The constructor takes the <see cref="Random"/> to draw from, so a seeded one makes a run
+/// repeatable, and <see cref="ForceTick"/> runs one cell's behavior directly (<c>World.RandomTicks</c> hands a
+/// world's own manager to a loopback test).</para>
+///
+/// Main thread only: it writes block data and schedules remeshes.
+/// </summary>
+public sealed class RandomTickManager
+{
+    private readonly IRandomTickBehavior?[] _behaviorById;
+
+    // Every random-ticking id as a char, the search set a chunk's palette is scanned with
+    private readonly SearchValues<char> _tickingIds;
+
+    private readonly RandomTickCells _cells;
+    private float _accumulator;
+
+    /// <summary>
+    /// Builds the behavior table from the loaded blocks, over the side systems every change runs through (see
+    /// <see cref="RandomTickCells.Replace"/>); <paramref name="random"/> defaults to a fresh, unseeded draw.
+    /// </summary>
+    public RandomTickManager(DropManager drops, FluidManager fluids, LeafDecayManager leafDecay, FallingBlockManager falling,
+        Random? random = null)
+    {
+        _cells = new RandomTickCells(random ?? new Random(), drops, fluids, leafDecay, falling);
+        _behaviorById = new IRandomTickBehavior?[BlockTables.IdCount];
+
+        var grass = new GrassSpread();
+        var soak = new Soak();
+        var growDown = new GrowDown();
+        var ticking = new List<char>();
+        foreach (var type in BlockType.Types.Values)
+        {
+            var behavior = type.RandomTick switch
+            {
+                RandomTickKind.GrassSpread => grass,
+                RandomTickKind.Soak => soak,
+                RandomTickKind.GrowDown => (IRandomTickBehavior)growDown,
+                _ => null,
+            };
+            if (behavior == null) continue;
+            _behaviorById[type.Id] = behavior;
+            ticking.Add((char)type.Id);
+        }
+        _tickingIds = SearchValues.Create(ticking.ToArray());
+    }
+
+    /// <summary>
+    /// Advances the tick clock and runs whatever ticks are due (at most <see cref="SimulationConfig.MaxRandomTicksPerFrame"/>)
+    /// on the loaded chunks near <paramref name="foci"/> (chunk positions, <see cref="StreamingFocus.Chunks"/>), then
+    /// remeshes what they changed in one batch. Called after every other edit path of the frame.
+    /// </summary>
+    public void Update(float deltaTime, ChunkManager chunks, Vector3[] foci)
+    {
+        _accumulator += deltaTime;
+        if (_accumulator < SimulationConfig.RandomTickSeconds) return;
+
+        _cells.BeginFrame(chunks);
+        for (var ticks = 0; ticks < SimulationConfig.MaxRandomTicksPerFrame
+                            && _accumulator >= SimulationConfig.RandomTickSeconds; ticks++)
+        {
+            _accumulator -= SimulationConfig.RandomTickSeconds;
+            TickLoadedChunks(chunks, foci);
+        }
+        if (_accumulator >= SimulationConfig.RandomTickSeconds) _accumulator = 0f;
+        _cells.FlushDirty();
+    }
+
+    /// <summary>
+    /// Test seam: runs the behavior of the block in world cell (x, y, z) once, as if the tick had drawn it.
+    /// Does nothing for an unloaded cell or a block with no behavior.
+    /// </summary>
+    internal void ForceTick(ChunkManager chunks, int x, int y, int z)
+    {
+        _cells.BeginFrame(chunks);
+        if (_cells.TryGetCell(x, y, z, out var id, out var state))
+            _behaviorById[id]?.Tick(_cells, BlockType.ById[id]!, x, y, z, state);
+        _cells.FlushDirty();
+    }
+
+    private void TickLoadedChunks(ChunkManager chunks, Vector3[] foci)
+    {
+        if (foci.Length == 0) return;
+        foreach (var (_, chunk) in chunks.Chunks.Packed)
+        {
+            if (!chunk.IsBlockDataReady) continue;
+            if (!StreamingFocus.WithinRadius(foci, chunk.Position, SimulationConfig.RandomTickChunkRadiusSq)) continue;
+            if (MemoryMarshal.Cast<ushort, char>(chunk.Storage.IdSpan).IndexOfAny(_tickingIds) < 0) continue;
+            TickChunk(chunk);
+        }
+    }
+
+    private void TickChunk(Chunk chunk)
+    {
+        var baseX = (int)chunk.Position.X * Chunk.Size;
+        var baseY = (int)chunk.Position.Y * Chunk.Size;
+        var baseZ = (int)chunk.Position.Z * Chunk.Size;
+        for (var i = 0; i < SimulationConfig.RandomTickCellsPerChunk; i++)
+        {
+            // Read through the chunk each draw: a behavior's write can publish a new storage
+            var index = _cells.Random.Next(Chunk.BlockCount);
+            var id = chunk.Storage.Get(index);
+            if (_behaviorById[id] is not { } behavior) continue;
+
+            var x = index >> (2 * Chunk.SizeShift);
+            var y = (index >> Chunk.SizeShift) & Chunk.SizeMask;
+            var z = index & Chunk.SizeMask;
+            behavior.Tick(_cells, BlockType.ById[id]!, baseX + x, baseY + y, baseZ + z, chunk.GetLocalState(x, y, z));
+        }
+    }
+}

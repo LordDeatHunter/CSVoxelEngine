@@ -2,7 +2,7 @@ namespace VoxelEngine.Config;
 
 /// <summary>
 /// Main-thread simulation tuning: the fluid tick, tree felling, reactive tree growth, leaf decay,
-/// ash fertilizer and the sapling clock.
+/// ash fertilizer, the sapling clock and the random tick.
 /// </summary>
 public static class SimulationConfig
 {
@@ -144,4 +144,24 @@ public static class SimulationConfig
     // species' maturity step, one pulse per SaplingPulseSeconds jittered by SaplingPulseJitter ---
     public const float SaplingPulseSeconds = 6f;
     public const float SaplingPulseJitter = 0.5f;
+
+    // --- Random ticks (RandomTickManager): every RandomTickSeconds each loaded chunk within
+    // RandomTickChunkRadius chunks of a player (the streaming focus) that holds a
+    // random-ticking block runs RandomTickCellsPerChunk random cells' behaviors (a cell is drawn with
+    // replacement, so one cell is ticked about every 4096 / 12 / 4 = 85 s on average). At most
+    // MaxRandomTicksPerFrame ticks run in a frame and leftover time is dropped, so a hitch never
+    // turns into a spiral of catch-up ticks ---
+    public const float RandomTickSeconds = 0.25f;
+    public const int RandomTickCellsPerChunk = 12;
+    public const int MaxRandomTicksPerFrame = 2;
+    public const int RandomTickChunkRadius = 8;
+    public const int RandomTickChunkRadiusSq = RandomTickChunkRadius * RandomTickChunkRadius;
+
+    // Dirt (randomTick "soak") with its target fluid directly above it and at least this many cells of
+    // it in its 26-neighborhood (faces, edges and corners alike) turns to mud on its random tick
+    public const int MudWaterNeighbors = 2;
+
+    // The longest a hanging plant (randomTick "growDown", the vines) grows itself by random ticks:
+    // a strand already this many cells long stops, so a vine over a chasm never reaches the floor
+    public const int VineMaxHangLength = 16;
 }

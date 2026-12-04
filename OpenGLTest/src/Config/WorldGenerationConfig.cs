@@ -497,12 +497,6 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const int VolcanoLocateRings = 12;
     public const int VolcanoLocateLandingGapBlocks = 2;
 
-    // --- Mud ---
-    // Dirt with water directly above it and at least this many water cells in its
-    // 26-neighborhood (faces, edges and corners alike) rots to mud the moment a
-    // neighboring fluid ticks and notices it.
-    public const int MudWaterNeighbors = 2;
-
     // --- Lava ---
     // Deep cave floors receive spaced source groups and contained natural depressions.
     // Sources sit at or below LavaMaxY and buried under the

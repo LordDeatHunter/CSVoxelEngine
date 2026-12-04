@@ -162,7 +162,7 @@ sampled once a second (`mem ws/heapMB` on the console line). Console writes go
 through the async `Log` queue (`OpenGLTest/src/Core/Log.cs`), so a slow terminal never stalls the
 frame that logged; `Log.Shutdown` drains it on exit. Each row is a section
 of the frame — `camera`, the three `chunk*` rows from `ChunkManager.Update`, `lod`, `entities`,
-`fluidWake`, `fluidTick`, `raycast`, `breaking`, plus the `progUpdate` input shell (`GameplayInput.Update`) and the
+`fluidWake`, `fluidTick`, `leafDecay`, `randomTick`, `raycast`, `breaking`, plus the `progUpdate` input shell (`GameplayInput.Update`) and the
 `player` spawn/animation shell on the update side (right-click use/place work and console
 logging (`DevDiagnostics.LogDebugLine`) are split out as `usePlace` and `debugLog`, and the autosave of a store-backed world is
 the one `save` row, see "Saves" below), then `lighting`, `shadowNear`/`shadowFar` (the two

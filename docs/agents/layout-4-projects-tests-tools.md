@@ -174,7 +174,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   (MapSaveTests: round trip, damaged file, cave never saved, a world hands it to the next),
                                #   entity numeric-field admission (EntitySaveNumericAdmissionTests)
   Simulation/                  # the main-thread simulations: fluids, falling blocks, leaf decay, tree growth
-                               #   and felling, saplings, the stations, drops, the mob managers and spawning
+                               #   and felling, saplings, the stations, drops, the mob managers and spawning; the random
+                               #   tick (RandomTickTests: grass spread and die-back, vine growth and its cap, the clock;
+                               #   MudTests: dirt soaking to mud on its tick)
     Camps/                     # goblin camps: the fire first, torch-bearing goblins round it, one a dark night
     Dungeons/                  # a dungeon's sleepers (DungeonSleepersTests: laid down near a player only, woken by a
                                #   player close but not sneaking, the ambush and pack alarm, the chest alarm, a killed

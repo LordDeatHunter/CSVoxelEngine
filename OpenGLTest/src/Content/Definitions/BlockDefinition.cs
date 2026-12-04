@@ -446,6 +446,10 @@ public sealed class BlockDefinition
     /// water behavior: every tick, full 7-block range, infinite sources, never hardens.</summary>
     public FlowDefinition? Flow { get; set; }
 
+    /// <summary>What a random tick does to a cell of this block (<c>RandomTickManager</c>): a behavior
+    /// name and the blocks it acts on. Omitted means random ticks pass the block by.</summary>
+    public RandomTickDefinition? RandomTick { get; set; }
+
     /// <summary>"model" | "tree_wood" | "pebbles" | "branch_pile" | "snow_layers" |
     /// "fluid" | "quern" | "multiblock" | "multiblock_part" | "pane" | "beam" | "pipe".</summary>
     public string? Renderer { get; set; }
@@ -984,5 +988,20 @@ public sealed class BlockDefinition
 
         /// <summary>Fluid whose contact hardens this one, e.g. lava's <c>"block/water"</c>.</summary>
         public string? HardensTouching { get; set; }
+    }
+
+    /// <summary>A block's random-tick behavior (<see cref="RandomTick"/>); see <c>RandomTickKind</c> for
+    /// what each behavior reads from <see cref="Target"/> and <see cref="Becomes"/>.</summary>
+    public sealed class RandomTickDefinition
+    {
+        /// <summary><c>"grassSpread"</c> | <c>"soak"</c> | <c>"growDown"</c>.</summary>
+        public string? Behavior { get; set; }
+
+        /// <summary>The block the behavior acts on or reacts to: the dirt grass spreads onto, the
+        /// fluid that soaks dirt.</summary>
+        public string? Target { get; set; }
+
+        /// <summary>The block this cell turns into: covered grass's dirt, soaked dirt's mud.</summary>
+        public string? Becomes { get; set; }
     }
 }
