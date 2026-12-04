@@ -108,6 +108,18 @@ public class Mesh : IDisposable
         unsafe { _gl.DrawElements(PrimitiveType.Triangles, _indicesCount, DrawElementsType.UnsignedShort, null); }
     }
 
+    /// <summary>Draws <paramref name="count"/> instances of the mesh whose records start at
+    /// <paramref name="baseInstance"/> (<c>gl_BaseInstance</c>; see <c>EntityInstanceBatch</c>).</summary>
+    public void RenderInstanced(uint count, uint baseInstance)
+    {
+        _gl.BindVertexArray(_vao);
+        unsafe
+        {
+            _gl.DrawElementsInstancedBaseInstance(PrimitiveType.Triangles, _indicesCount, DrawElementsType.UnsignedShort,
+                null, count, baseInstance);
+        }
+    }
+
     public void Dispose()
     {
         _gl.DeleteBuffer(_vbo);
