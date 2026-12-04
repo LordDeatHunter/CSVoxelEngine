@@ -3,6 +3,7 @@ using System.Threading;
 using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Streaming;
 using VoxelEngine.Player;
+using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Lod;
 
@@ -117,6 +118,8 @@ internal sealed class LodWorkerPool(LodManager owner, LodRegionClaims claims)
 
     private void WorkerLoop()
     {
+        // Shares column and site builds with the chunk-generation workers (PERF G16)
+        SharedCacheBuilds.JoinOnThisThread();
         while (_isRunning)
         {
             try

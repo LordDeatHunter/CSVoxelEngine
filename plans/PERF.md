@@ -417,6 +417,22 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
 
+- **Workers share worldgen cache misses (G16, 2026-12-04, branch perf-worldgen)**. A sampled profile of
+  `perf-explore-surface` (`dotnet-trace`, RTX 3070 machine shared with four other perf sessions) had the 4 chunkGen
+  threads busy 99% of the flight, and a `// TEMP-DIAG` count on `GenerationalCache` over the new `RingFillProbe` (two
+  radius-8 spheres, 4,218 chunks, cold caches, 4 threads) showed most misses built more than once at the same time:
+  outpost plans 12 of 16 (each ~1.7 s: its `CaveTerrainProbe` generates the chunks its galleries cross), tree batches
+  117 of 187, worm cells 173 of 337, columns 2,110 of 3,842, tree shapes 1,476 of 2,453. Joined threads now wait for
+  a peer's build (`SharedCacheBuilds`, point 12 of the cache doc); the main thread never joins.
+  - **Measured** (`RingFillProbe`, 3 interleaved pairs, same binary, `VOXEL_RING_SHARED=0/1`): process CPU 12.2-14.5
+    -> 5.3-7.3 s, allocations 518-589 -> 200.6 MB, gen0 GCs 82-98 -> 30, wall 3.6-5.3 vs 2.8-6.2 s (unchanged: the
+    waiters now wait out the long builds the duplicates used to run in parallel); output hash identical
+    (8453624C17C74B8B). In game (`perf-explore-surface`, 3 interleaved pairs against 21e6deea, GPU shared with
+    the other sessions, so the fps is noisy): mean frame 88.5/64.2/65.8 -> 54.8/53.5/52.3 ms, chunks generated during
+    the flight 93k/131k/185k -> 192k/206k/154k, summed GC pause 18.2/8.3/12.6 -> 4.2/3.2/10.7 s.
+  - **Left**: the long builds now serialize the workers that need them (an outpost plan's probe chunks are deep, cave-
+    and ore-heavy fills at 2-3 ms each warm, ~22 ms in the cold ring); see G17.
+
 - **The far LOD from real blocks (F27, 2026-12-04; plans/LOD.md)**. The noise shell and its instanced tree proxies
   are gone; regions are meshed from recorded real blocks, drawn exclusively of the chunks, with no per-corner AO (so
   same-block faces merge: 26-36% fewer vertices per region, `LodMeshDensityProbe`) and rings at 320/768/2048 blocks

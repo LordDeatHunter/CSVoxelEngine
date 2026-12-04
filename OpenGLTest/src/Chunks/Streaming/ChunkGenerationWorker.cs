@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using System.Threading;
 using VoxelEngine.Lod;
+using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Chunks.Streaming;
 
@@ -136,6 +137,8 @@ public class ChunkGenerationWorker(ChunkManager chunkManager, StreamingFocus foc
 
     private void WorkerLoop()
     {
+        // Workers entering a new tree batch, worm cell or outpost plan together build it once (PERF G16)
+        SharedCacheBuilds.JoinOnThisThread();
         while (_isRunning)
         {
             try

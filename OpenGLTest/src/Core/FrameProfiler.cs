@@ -159,7 +159,7 @@ public static class FrameProfiler
     // delta is taken against the value seen at the previous publish
     private static long _shapeMissesPrev;
     private static long _batchMissesPrev;
-    private static long _batchDuplicatesPrev;
+    private static long _batchSharedPrev;
     private static long _batchRotationsPrev;
 
     private static readonly List<string> _lines = [];
@@ -478,12 +478,12 @@ public static class FrameProfiler
     }
 
     // `wgen {chunks} {rate}/s {ms}ms/c trees {ms}/s {ms}/c grow {n} {ms}/s {ms}/t miss {n}
-    // batch {n} dup {n} brot {n} tot ...`: this window's generated chunks, their mean
+    // batch {n} shared {n} brot {n} tot ...`: this window's generated chunks, their mean
     // GenerateBlockData cost, the tree/cactus stamp's share per second and per chunk, the trees
     // grown (one entry per tree, solo or in a cell batch, on any thread), the SOLO shape-cache
-    // misses, the cell-batch cache's misses, the batch builds that duplicated one already in
-    // flight (GenerationalCache has no single-flight) and its generation rotations (thrash), then
-    // the lifetime totals. Every ratio is 0 on an empty window.
+    // misses, the cell-batch cache's misses, the batch misses that waited for a peer's build of the
+    // same cell instead of building it again (SharedCacheBuilds) and its generation rotations
+    // (thrash), then the lifetime totals. Every ratio is 0 on an empty window.
     private static string FormatWorldgen(double seconds)
     {
         WorldgenStats.TakeWindow(out var treeTicks, out var genTicks, out var chunks,
@@ -494,9 +494,9 @@ public static class FrameProfiler
         var batchMisses = TreeBatches.BatchCacheMisses;
         var batchMissDelta = batchMisses - _batchMissesPrev;
         _batchMissesPrev = batchMisses;
-        var duplicates = TreeBatches.BatchDuplicateBuilds;
-        var dupDelta = duplicates - _batchDuplicatesPrev;
-        _batchDuplicatesPrev = duplicates;
+        var shared = TreeBatches.BatchSharedMisses;
+        var sharedDelta = shared - _batchSharedPrev;
+        _batchSharedPrev = shared;
         var rotations = TreeBatches.BatchCacheRotations;
         var rotDelta = rotations - _batchRotationsPrev;
         _batchRotationsPrev = rotations;
@@ -514,7 +514,7 @@ public static class FrameProfiler
         return $"wgen {chunks} {chunkRate:F1}/s {msPerChunk:F2}ms/c " +
                $"trees {treeMsPerSecond:F1}ms/s {treeMsPerChunk:F2}ms/c " +
                $"grow {grows} {growMsPerSecond:F1}ms/s {growMsPerTree:F3}ms/t " +
-               $"miss {missDelta} batch {batchMissDelta} dup {dupDelta} brot {rotDelta} " +
+               $"miss {missDelta} batch {batchMissDelta} shared {sharedDelta} brot {rotDelta} " +
                $"tot {WorldgenStats.TotalChunks} {ToMilliseconds(WorldgenStats.TotalGenTicks):F0}ms " +
                $"{ToMilliseconds(WorldgenStats.TotalTreeTicks):F0}ms {WorldgenStats.TotalGrows} " +
                $"{ToMilliseconds(WorldgenStats.TotalGrowTicks):F0}ms ";

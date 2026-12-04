@@ -35,8 +35,8 @@ ms/chunk or grow ms/tree.
   divided by the 84-insert generation budget (capacity 336 / 4 generations), which is ordinary
   turnover. Forest batch ~21 trees, ~5250 cells (~82 KB); taiga ~79 trees, ~18400 cells (~288 KB);
   capacity 336 bounds an all-taiga cache near 95 MB.
-- Duplicate batch builds (two threads on the same cell) were 6-8 % of misses, clustered in the
-  cold-start windows. Under the 10 % gate, so a per-key single-flight was **not** added and the
-  miss path stays lock-free; revisit only if `dup` passes 10 %.
+- Duplicate batch builds (two threads on the same cell) are gone since PERF G16 (2026-12-04): the chunk and LOD
+  workers share a miss (`SharedCacheBuilds`), and the console's `shared` token counts the batch misses served by a
+  peer's build. The miss path of the main thread, which never joins, is unchanged.
 - Every tree is grown twice on the near side (solo as a neighbor obstacle, again in its batch);
   the far rings grow nothing, which more than pays for it.
