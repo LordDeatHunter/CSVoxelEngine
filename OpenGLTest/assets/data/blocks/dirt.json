@@ -9,5 +9,7 @@
   // Earth that worms live in: mining it now and then turns up an earthworm (Earthworm)
   "worms": true,
   // Random tick (RandomTickManager): turns to mud under water with more water around it
-  "randomTick": { "behavior": "soak", "target": "water", "becomes": "mud" }
+  "randomTick": { "behavior": "soak", "target": "water", "becomes": "mud" },
+  // A hoe turns it into farmland (Farming/Tilling)
+  "tillsTo": "farmland"
 }

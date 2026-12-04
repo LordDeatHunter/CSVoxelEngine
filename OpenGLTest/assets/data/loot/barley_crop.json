@@ -1,0 +1,6 @@
+{
+  // A barley plant broken at any stage gives its seed back (a ripe one rolls barley_harvest on top, BlockType.Harvest)
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/barley_seeds", "count": 1 } ] }
+  ]
+}

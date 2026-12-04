@@ -365,9 +365,10 @@ internal static class BlockFieldRules
     /// <summary>
     /// The <c>randomTick.behavior</c> name as a <see cref="RandomTickKind"/>, checking which other
     /// <c>randomTick</c> fields that behavior needs (its block links resolve later, in
-    /// <see cref="BlockLinkResolver"/>): <c>grassSpread</c> and <c>soak</c> need a <c>target</c> and a
-    /// <c>becomes</c>, and <c>growDown</c> needs neither and only fits a block hanging from the cell
-    /// above (<c>support: "above"</c>), so each cell it grows is held by the one before.
+    /// <see cref="BlockLinkResolver"/>): <c>grassSpread</c>, <c>soak</c> and <c>farmland</c> need a <c>target</c> and a
+    /// <c>becomes</c>, <c>growDown</c> and <c>ripen</c> neither. <c>growDown</c> only fits a block hanging from the cell
+    /// above (<c>support: "above"</c>), so each cell it grows is held by the one before; <c>farmland</c> keeps its
+    /// moisture as its stage (dry 0, wet 1), so it needs two <c>stages</c>; <c>ripen</c> grows a <c>harvest</c> back.
     /// </summary>
     internal static RandomTickKind ParseRandomTick(BlockDefinition definition, bool supportAbove, string path)
     {
@@ -377,19 +378,26 @@ internal static class BlockFieldRules
             "grassSpread" => RandomTickKind.GrassSpread,
             "soak" => RandomTickKind.Soak,
             "growDown" => RandomTickKind.GrowDown,
+            "farmland" => RandomTickKind.Farmland,
+            "ripen" => RandomTickKind.Ripen,
             _ => throw new InvalidOperationException(
-                $"Block '{path}' has randomTick.behavior '{tick.Behavior}'; expected grassSpread, soak or growDown."),
+                $"Block '{path}' has randomTick.behavior '{tick.Behavior}'; expected grassSpread, soak, growDown, farmland or ripen."),
         };
-        var linked = kind != RandomTickKind.GrowDown;
+        var linked = kind is not (RandomTickKind.GrowDown or RandomTickKind.Ripen);
         if (linked && (tick.Target == null || tick.Becomes == null))
             throw new InvalidOperationException(
                 $"Block '{path}' sets randomTick.behavior {tick.Behavior} without both randomTick.target and randomTick.becomes.");
         if (!linked && (tick.Target != null || tick.Becomes != null))
             throw new InvalidOperationException(
-                $"Block '{path}' sets randomTick.target or randomTick.becomes, which growDown never reads.");
+                $"Block '{path}' sets randomTick.target or randomTick.becomes, which {tick.Behavior} never reads.");
         if (kind == RandomTickKind.GrowDown && !supportAbove)
             throw new InvalidOperationException(
                 $"Block '{path}' grows down by random tick without support \"above\": only a hanging block grows downward.");
+        if (kind == RandomTickKind.Farmland && definition.Stages?.Length != 2)
+            throw new InvalidOperationException(
+                $"Block '{path}' is farmland by random tick without exactly two stages; its stage is its moisture (dry, wet).");
+        if (kind == RandomTickKind.Ripen && definition.Harvest == null)
+            throw new InvalidOperationException($"Block '{path}' ripens by random tick without a harvest to ripen toward.");
         return kind;
     }
 

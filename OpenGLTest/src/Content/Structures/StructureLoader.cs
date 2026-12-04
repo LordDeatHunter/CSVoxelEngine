@@ -221,17 +221,26 @@ internal static class StructureLoader
     {
         string blockName;
         string? facingName = null;
+        int? stage = null;
         if (value.ValueKind == JsonValueKind.String) blockName = value.GetString() ?? "";
         else if (value.ValueKind == JsonValueKind.Object && value.TryGetProperty("block", out var b) && b.ValueKind == JsonValueKind.String)
         {
             blockName = b.GetString() ?? "";
             if (value.TryGetProperty("facing", out var f)) facingName = f.GetString();
+            if (value.TryGetProperty("stage", out var s)) stage = s.GetInt32();
         }
-        else throw new InvalidOperationException(fail($"has palette entry '{key}' that is neither a block name nor a block and facing object."));
+        else throw new InvalidOperationException(fail($"has palette entry '{key}' that is neither a block name nor a block object."));
 
         if (blockName.StartsWith("block/", StringComparison.Ordinal)) blockName = blockName[6..];
         if (!ContentRegistry.TryResolveBlock(blockName, out var id))
             throw new InvalidOperationException(fail($"names block '{blockName}' (palette '{key}'), which does not exist."));
+        // A staged block (a crop at some growth, wet farmland) writes its stage as its state byte
+        if (stage is { } staged)
+        {
+            if (facingName != null || staged < 0 || staged >= BlockType.ById[id]!.StageCount)
+                throw new InvalidOperationException(fail($"gives '{blockName}' stage {staged}, which it does not have (or a facing beside it)."));
+            return (id, (byte)staged, false);
+        }
         if (facingName == null) return (id, 0, false);
         if (!BlockType.ById[id]!.HasHorizontalFacing)
             throw new InvalidOperationException(fail($"gives a facing to '{blockName}', which does not face."));

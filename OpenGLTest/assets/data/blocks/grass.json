@@ -21,5 +21,7 @@
   "worms": true,
   // Random tick (RandomTickManager): dies back to dirt under a block that covers its top, else greens
   // one exposed dirt cell of its 18-neighborhood
-  "randomTick": { "behavior": "grassSpread", "target": "dirt", "becomes": "dirt" }
+  "randomTick": { "behavior": "grassSpread", "target": "dirt", "becomes": "dirt" },
+  // A hoe turns it into farmland (Farming/Tilling)
+  "tillsTo": "farmland"
 }

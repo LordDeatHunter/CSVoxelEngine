@@ -1,0 +1,23 @@
+{
+  // Wild barley: scenery in clumps (WorldGen/Features/WildCropGenerator). Breaking it drops barley, which crafts into
+  // barley seeds; a scythe reaps it (tags/scythe_harvest).
+  "sfx": "hit_grass",
+  "stepSfx": "step_grass",
+  "name": "Wild Barley",
+  "model": { "parent": "block/cross", "textures": { "cross": "wild_barley" } },
+  "hardness": 0,
+  "flammable": true,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "sway": true,
+  "light": { "passes": true },
+  "hasItem": false,
+  "needsSupport": true,
+  "blocksSight": false,
+  // A placement aimed at the plant fills its own cell, discarding it (Placement)
+  "replaceableByPlacement": true,
+  "loot": "wild_barley",
+  "hitbox": { "min": [0.15, 0, 0.15], "max": [0.85, 0.8, 0.85] }
+}

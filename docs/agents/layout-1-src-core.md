@@ -1,6 +1,6 @@
-# Layout, part 1: src root through Entities
+# Layout, part 1: src root through Farming
 
-File tree of `OpenGLTest/` (part 1 of 4): the src root, App, Audio, Chunks, Config, Content, Core, Data, Effects, Entities. Grep it by file name.
+File tree of `OpenGLTest/` (part 1 of 4): the src root, App, Audio, Chunks, Config, Content, Core, Data, Effects, Entities, Farming. Grep it by file name.
 
 ```
 OpenGLTest/
@@ -226,6 +226,7 @@ OpenGLTest/
                                #   multiplayer-only)
     Config/                    # every tuning constant, one static class per domain (all const or static
                                #   readonly, read concurrently by every thread; namespace VoxelEngine.Config)
+      FarmingConfig.cs         # farming: farmland's water reach
       FootprintConfig.cs       # footprints: default visibility and persistence, fade share, cap, print size and tint
       AudioConfig.cs           # ambience clip folders, volume, gaps and outdoor gate; the rain loop's fades and muffle; the sfx volume
       BloomeryConfig.cs        # iron smelting: the bloomery's heat band, cold reverse rate, bellows landing heat, smelt time, the anvil's slack
@@ -337,7 +338,10 @@ OpenGLTest/
                                #   the status flags (ValidateStatusFlags), the random tick behavior (ParseRandomTick)
         BlockLinkResolver.cs   # the cross-block references (hardening, freezesTo/meltsTo, multiblock, wall block, upper half,
                                #   pickAs, randomTick target/becomes), queued per file and resolved once all load
-        RandomTickKind.cs      # a block's random tick behavior (randomTick.behavior): none, grassSpread, soak, growDown
+        RandomTickKind.cs      # a block's random tick behavior (randomTick.behavior): none, grassSpread, soak, growDown,
+                               #   farmland, ripen
+        StageFieldRules.cs     # a block JSON's stages (2..MaxStages models) and harvest (loot, ripe, reset) rules
+        HarvestProfile.cs      # a staged block's harvest: its loot, the ripe and reset stages, the next stage toward ripe
         BlockLoader.cs         # data/blocks -> BlockType and the per-id tables: LoadBlocks, BuildType and RegisterTables
         HatchProfile.cs        # a block's hatch: the entity and the min..max a break hatches (a spider egg sac)
         BlockSchemaParser.cs   # a block JSON's shape fields: material, flame, facing/support, pane, open, hitboxes, tree wood
@@ -346,6 +350,7 @@ OpenGLTest/
       Definitions/             # the JSON DTOs
         BlockDefinition.cs, ItemDefinition.cs,
           LootTableDefinition.cs, ModelDefinition.cs  # JSON DTOs
+        HarvestDefinition.cs   # JSON shape of a block's "harvest" object: loot, ripe, reset
         OneOrManyConverter.cs  # reads a field holding one object or an array of them as an array (a blade's onHit)
         AlloyRecipeDefinition.cs # JSON shape of assets/data/recipes/alloy/<name>.json: result + parts
         CastRecipeDefinition.cs # (fired mold, material) -> result + cooling
@@ -393,7 +398,8 @@ OpenGLTest/
         BlockModel.cs, ModelLoader.cs  # Minecraft model format: parent chains, #texture refs
         ChestModel.cs          # the one Blockbench model every chest is drawn with (models/block/chest.bbmodel): its rig,
                                #   the open/close/wobble clips, the contract check, SkinPath, Root (facing) and PartMatrix
-        ModelBakeSteps.cs      # BakeModels' steps: facing/multiblock bake checks, BakesGreedy, tint resolution, parent self-check
+        ModelBakeSteps.cs      # BakeModels' steps: facing/multiblock bake checks, BakesGreedy, tint resolution, parent self-check,
+                               #   BakeExtraModel (an open or stage model, baked like the block's own)
       Recipes/                 # compiled craft, cook, crush, melt, cast, alloy and forge recipes
         AlloyRecipe.cs         # one alloy: a set of molten parts (material, ml) -> the same ml of the result
         CastRecipe.cs          # (fired mold, material) -> result + cooling
@@ -787,4 +793,10 @@ OpenGLTest/
                                #   the merged size, center and health
         SlimeSize.cs           # GL-free per-size slime stats: body scale, health, contact damage,
                                #   loot rolls, each 1 + (size - 1) * its config step; the spawn size roll
+    Farming/                   # farming, namespace VoxelEngine.Farming: tilling, farmland moisture, crops, harvest
+      Tilling.cs               # GL-free: what a hoe makes of a cell (tillsTo, an open top, the plant over it) and its stage
+      TillItem.cs              # the hoe (use.action "till"): till the aimed cell, wear the hoe, its use delay
+      PlantCropItem.cs         # seeds (use.action "plant_crop"): plant the crop on its farmland in its reset stage
+      FarmlandMoisture.cs      # GL-free: wet while water stands within FarmlandWaterReach, same level or one above
+      CropHarvest.cs           # the right-click and scythe harvest of a ripe staged block: loot (authoritative), reset stage
 ```

@@ -92,4 +92,17 @@ public enum ItemUseAction
     /// spends nothing; the panel's changes go to the server as their own intents.
     /// </summary>
     ConfigureSides,
+
+    /// <summary>
+    /// Tills the aimed block into its <c>tillsTo</c> block (a hoe turning dirt or grass into farmland,
+    /// <see cref="Farming.TillItem"/>), wearing the tool and waiting out its use delay. Refused on a block that does not
+    /// till or whose top is covered.
+    /// </summary>
+    Till,
+
+    /// <summary>
+    /// Plants the item's <see cref="Item.UseBlockId"/> crop on the aimed soil (seeds on farmland,
+    /// <see cref="Farming.PlantCropItem"/>), spending one unit. Refused anywhere the crop cannot stand.
+    /// </summary>
+    PlantCrop,
 }

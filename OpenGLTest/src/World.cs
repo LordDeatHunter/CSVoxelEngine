@@ -969,6 +969,12 @@ public class World
         {
             foreach (var cell in ScytheSweep.Cells(center, sweep.Radius))
             {
+                // A ripe crop or cotton plant is picked, not cut: it stays standing, back at its reset stage
+                if (Interactions.Harvest.TryHarvestCell(cell))
+                {
+                    reaped++;
+                    continue;
+                }
                 var id = Edits.BlockIdAt(cell);
                 if (!ContentRegistry.IsInTag(sweep.Tag, id) || !Edits.BreakBlockFor(player, cell)) continue;
                 player.Quests?.OnBroke(id);

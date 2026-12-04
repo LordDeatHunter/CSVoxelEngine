@@ -450,6 +450,18 @@ public sealed class BlockDefinition
     /// name and the blocks it acts on. Omitted means random ticks pass the block by.</summary>
     public RandomTickDefinition? RandomTick { get; set; }
 
+    /// <summary>The block's growth stages: one model per stage (2..16), picked by the cell's state byte (a crop's
+    /// growth, farmland's moisture). Omitted means one model, <see cref="Model"/>, which must still name the first
+    /// stage's model (the block's icon and the shared defaults come from it).</summary>
+    public JsonElement[]? Stages { get; set; }
+
+    /// <summary>What a right-click or a scythe takes from a ripe cell (<see cref="HarvestDefinition"/>); needs
+    /// <see cref="Stages"/>.</summary>
+    public HarvestDefinition? Harvest { get; set; }
+
+    /// <summary>The block a hoe turns this one into (dirt and grass into farmland); omitted means a hoe does nothing.</summary>
+    public string? TillsTo { get; set; }
+
     /// <summary>"model" | "tree_wood" | "pebbles" | "branch_pile" | "snow_layers" |
     /// "fluid" | "quern" | "multiblock" | "multiblock_part" | "pane" | "beam" | "pipe".</summary>
     public string? Renderer { get; set; }
@@ -994,7 +1006,7 @@ public sealed class BlockDefinition
     /// what each behavior reads from <see cref="Target"/> and <see cref="Becomes"/>.</summary>
     public sealed class RandomTickDefinition
     {
-        /// <summary><c>"grassSpread"</c> | <c>"soak"</c> | <c>"growDown"</c>.</summary>
+        /// <summary><c>"grassSpread"</c> | <c>"soak"</c> | <c>"growDown"</c> | <c>"farmland"</c> | <c>"ripen"</c>.</summary>
         public string? Behavior { get; set; }
 
         /// <summary>The block the behavior acts on or reacts to: the dirt grass spreads onto, the

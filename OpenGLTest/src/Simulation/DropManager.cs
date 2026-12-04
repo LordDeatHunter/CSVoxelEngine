@@ -81,6 +81,17 @@ public class DropManager
         _drops.Add(new ItemDrop(stack.DefinitionId, position, toss, delay) { Instance = stack.CloneAs(0) });
     }
 
+    /// <summary>Rolls <paramref name="table"/> for the cell at <paramref name="blockPosition"/> (with its
+    /// <paramref name="state"/> in the context) and drops every rolled id at the cell's center: a harvest's yield, which
+    /// leaves the block standing.</summary>
+    public void SpawnTable(LootTable table, Vector3 blockPosition, byte state = 0)
+    {
+        _loot.Clear();
+        table.Roll(new LootContext((int)blockPosition.X, (int)blockPosition.Y, (int)blockPosition.Z, State: state), _loot);
+        foreach (var id in _loot)
+            Spawn(id, blockPosition);
+    }
+
     public void Spawn(ushort blockId, Vector3 blockPosition)
     {
         if (BlockType.ById[blockId] == null && !ItemRegistry.IsItem(blockId)) return;
@@ -177,7 +188,8 @@ public class DropManager
     /// or the block itself when it declares none (<see cref="LootTable.None"/> yields nothing).
     /// Every destruction path — mining, TNT, felling — rolls through here, so the yield never
     /// depends on how the block came down. Unknown ids (air, items) roll nothing. Tree wood
-    /// rolls the band its thickness (read from <see cref="LootContext.State"/>) falls in.
+    /// rolls the band its thickness (read from <see cref="LootContext.State"/>) falls in. A block broken in its
+    /// harvest's ripe stage (a ripe crop) rolls its harvest table too, so breaking it never yields less than picking it.
     /// </summary>
     public static void RollLoot(ushort blockId, LootContext context, List<ushort> into)
     {
@@ -192,13 +204,11 @@ public class DropManager
             return;
         }
 
-        if (type.LootTable == null)
-        {
-            into.Add(blockId);
-            return;
-        }
+        if (type.LootTable == null) into.Add(blockId);
+        else type.LootTable.Roll(context, into);
 
-        type.LootTable.Roll(context, into);
+        if (type.Harvest is { } harvest && harvest.IsRipe(context.State))
+            harvest.Loot.Roll(context, into);
     }
 
     /// <summary>

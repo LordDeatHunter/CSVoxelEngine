@@ -161,6 +161,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         GrassSpread.cs         # grassSpread: covered grass dies to dirt, else greens one exposed dirt of its 18-neighborhood
         Soak.cs                # soak: dirt under water with enough water around turns to mud
         GrowDown.cs            # growDown: a vine grows into the air below its strand, up to VineMaxHangLength
+        FarmlandTick.cs        # farmland: moisture stage, grow the crop on wet farmland, dry bare or covered reverts to dirt
+        Ripen.cs               # ripen: a harvestable plant (cotton) grows one stage back toward ripe
       Support/                 # SupportPop: pops what a changed cell no longer holds up (leaf decay, random tick)
       MobDirector.cs           # World component: the per-frame mob job (the targets, the slime and goblin updates and
                                #   their damage, the blast shove, the mob list and its scenario spawn/damage seams,

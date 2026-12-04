@@ -7,8 +7,9 @@ namespace VoxelEngine.Tests.Content;
 
 /// <summary>
 /// The <c>randomTick</c> block field at load: an unknown behavior is refused, a behavior that acts on other
-/// blocks must name both of them and one that does not must name neither, and only a hanging block grows
-/// down; the shipped random-ticking blocks link to registered blocks the way their behavior reads them.
+/// blocks must name both of them and one that does not must name neither, only a hanging block grows
+/// down, farmland keeps its moisture in exactly two stages and only a harvestable block ripens; the shipped
+/// random-ticking blocks link to registered blocks the way their behavior reads them.
 /// </summary>
 public sealed class RandomTickFieldTests
 {
@@ -24,6 +25,8 @@ public sealed class RandomTickFieldTests
         { "soak", null, "mud", true },
         { "growDown", "dirt", null, true },
         { "growDown", null, null, false },
+        { "farmland", "water", null, true },
+        { "ripen", "dirt", null, true },
     };
 
     [Theory]
@@ -47,6 +50,23 @@ public sealed class RandomTickFieldTests
     }
 
     [Fact]
+    public void FarmlandNeedsItsTwoMoistureStagesAndRipeningNeedsAHarvest()
+    {
+        var model = System.Text.Json.JsonDocument.Parse("\"block/cube_all\"").RootElement;
+        var farmland = Ticking("farmland", "water", "dirt");
+        Assert.Throws<InvalidOperationException>(() => BlockFieldRules.ParseRandomTick(farmland, false, "soil.json"));
+        farmland.Stages = [model, model];
+        Assert.Equal(RandomTickKind.Farmland, BlockFieldRules.ParseRandomTick(farmland, false, "soil.json"));
+        farmland.Stages = [model, model, model];
+        Assert.Throws<InvalidOperationException>(() => BlockFieldRules.ParseRandomTick(farmland, false, "soil.json"));
+
+        var ripen = Ticking("ripen");
+        Assert.Throws<InvalidOperationException>(() => BlockFieldRules.ParseRandomTick(ripen, false, "plant.json"));
+        ripen.Harvest = new HarvestDefinition { Loot = "cotton_plant", Ripe = 0, Reset = 1 };
+        Assert.Equal(RandomTickKind.Ripen, BlockFieldRules.ParseRandomTick(ripen, false, "plant.json"));
+    }
+
+    [Fact]
     public void EveryShippedRandomTickLinksTheBlocksItsBehaviorReads()
     {
         var ticking = 0;
@@ -61,10 +81,15 @@ public sealed class RandomTickFieldTests
                 case RandomTickKind.GrowDown:
                     Assert.True(type.SupportAbove, $"{type.Name} grows down but does not hang");
                     break;
+                case RandomTickKind.Ripen:
+                    Assert.NotNull(type.Harvest);
+                    Assert.Equal(0, type.RandomTickTargetId);
+                    break;
                 default:
                     Assert.NotEqual(0, type.RandomTickTargetId);
                     Assert.NotEqual(0, type.RandomTickBecomesId);
-                    Assert.Equal(type.RandomTick == RandomTickKind.Soak, BlockType.IsFluid(type.RandomTickTargetId));
+                    Assert.Equal(type.RandomTick is RandomTickKind.Soak or RandomTickKind.Farmland,
+                        BlockType.IsFluid(type.RandomTickTargetId));
                     Assert.False(BlockType.IsFluid(type.RandomTickBecomesId));
                     break;
             }

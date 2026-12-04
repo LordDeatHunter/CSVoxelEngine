@@ -1,0 +1,5 @@
+{
+  // Barley: the harvest of a ripe barley plant (loot/barley_harvest.json) and the drop of wild barley
+  "name": "Barley",
+  "texture": "assets/textures/items/barley.png"
+}

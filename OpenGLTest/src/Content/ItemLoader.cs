@@ -44,8 +44,10 @@ internal static class ItemLoader
                 "summon" => ItemUseAction.Summon,
                 "mark_tower" => ItemUseAction.MarkTower,
                 "configure_sides" => ItemUseAction.ConfigureSides,
+                "till" => ItemUseAction.Till,
+                "plant_crop" => ItemUseAction.PlantCrop,
                 _ => throw new InvalidOperationException(
-                    $"Item '{path}' has unknown use.action '{use.Action}'; expected pickup_fluid, place_fluid, place_stack, place_ingot, ignite_campfire, heal, grow_tree, plant_tree, open_codex, restore_mana, summon, mark_tower or configure_sides."),
+                    $"Item '{path}' has unknown use.action '{use.Action}'; expected pickup_fluid, place_fluid, place_stack, place_ingot, ignite_campfire, heal, grow_tree, plant_tree, open_codex, restore_mana, summon, mark_tower, configure_sides, till or plant_crop."),
             };
             var restoresMana = ParseRestoresMana(definition, action, path);
             var heals = ParseHeals(definition, action, path);
@@ -790,6 +792,12 @@ internal static class ItemLoader
                 case ItemUseAction.MarkTower:
                     ValidateMarkTower(item, path);
                     break;
+                case ItemUseAction.Till:
+                    ValidateHeal(item, path, "till");
+                    break;
+                case ItemUseAction.PlantCrop:
+                    ValidatePlantCrop(item, path);
+                    break;
                 default:
                     ValidateFluidAction(item, path);
                     break;
@@ -892,6 +900,16 @@ internal static class ItemLoader
         if (item is not TowerMapItem)
             throw new InvalidOperationException(
                 $"Item '{path}' has use.action 'mark_tower' but is not built as a tower map (gear or a tool cannot mark towers).");
+    }
+
+    private static void ValidatePlantCrop(Item item, string path)
+    {
+        if (BlockType.ById[item.UseBlockId] is not { Harvest: not null, SupportBlockId: not 0 })
+            throw new InvalidOperationException(
+                $"Item '{path}' has use.action 'plant_crop' whose use.block is not a crop (a block with a harvest and a supportBlock soil).");
+        if (item.UseResultId != 0 || item.UseFluidId != 0)
+            throw new InvalidOperationException(
+                $"Item '{path}' has use.action 'plant_crop' with a use.result or use.fluid: planting spends from its stack, it never morphs.");
     }
 
     private static void ValidatePlantTree(Item item, string path)

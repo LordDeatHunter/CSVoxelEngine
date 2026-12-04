@@ -1,0 +1,9 @@
+{
+  // A hoe blade, drawn out of two blooms on the anvil; hafted in recipes/iron_hoe.json.
+  "input": "item/bloom",
+  "inputCount": 2,
+  "result": "item/iron_hoe_head",
+  "count": 1,
+  "hits": 4,
+  "byproduct": { "item": "item/slag", "count": 2 }
+}

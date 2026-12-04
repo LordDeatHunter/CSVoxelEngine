@@ -5,6 +5,7 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Shapes;
+using VoxelEngine.Farming;
 using VoxelEngine.Interaction;
 using VoxelEngine.Juice;
 using VoxelEngine.Magic;
@@ -396,6 +397,25 @@ internal sealed class WorldItemUse : IItemUseWorld
         // species' pulses per use, or plants a sapling when there is none
         if (TreeSpeciesRegistry.ForBlock(Edits.BlockIdAt(cell)) is not { } species) return false;
         return _world.TryGrowTree(species.Name, (int)cell.X, (int)cell.Y, (int)cell.Z, species.FeedPulses).Succeeded;
+    }
+
+    bool IItemUseWorld.Till(Vector3 cell)
+    {
+        int x = (int)cell.X, z = (int)cell.Z;
+        var y = Tilling.SoilY(_chunkManager, x, (int)cell.Y, z);
+        cell.Y = y;
+        var tilled = Tilling.TilledId(_chunkManager, x, y, z, out var clearAbove);
+        if (tilled == 0) return false;
+        // The tall grass on top goes the way a break takes it (its loot, its own dependents), so the soil is bare
+        if (clearAbove) Edits.RemoveBlock(cell + Vector3.UnitY, ActiveContext);
+        var chunk = _chunkManager.ChunkAt(x, y, z);
+        if (chunk == null || chunk.ReplaceBlockAt(cell, tilled) == 0) return false;
+        // The stage write remeshes the cell and its borders; farmland starts wet or dry by the water already near it
+        chunk.SetStateAt(cell, Tilling.TilledStage(_chunkManager, tilled, x, y, z), _chunkManager);
+        _fluidManager.ScheduleAround(cell);
+        _leafDecay.ScheduleAround(cell);
+        Edits.RaiseBlockEdited(cell);
+        return true;
     }
 
     bool IItemUseWorld.PlantTree(string species, Vector3 hit, Vector3 normal)

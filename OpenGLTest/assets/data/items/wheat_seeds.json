@@ -1,0 +1,7 @@
+{
+  // Planted on farmland by right-click (Farming/PlantCropItem); crafted from wheat (recipes/wheat_seeds.json)
+  "name": "Wheat Seeds",
+  "description": "Right-click farmland to plant wheat.",
+  "texture": "assets/textures/items/wheat_seeds.png",
+  "use": { "action": "plant_crop", "block": "block/wheat_crop" }
+}

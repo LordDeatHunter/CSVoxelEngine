@@ -1,9 +1,18 @@
 {
+  // Cotton Plant: wild in the savanna (CottonGenerator). Stage 0 is in boll; a right-click or a scythe picks it
+  // (harvest: 1-2 cotton, Farming/CropHarvest) and leaves it at stage 1, its burrs open and empty, which its random
+  // tick (ripen) grows back to stage 0. Breaking a plant in boll drops the cotton, a picked one nothing.
   "name": "Cotton Plant",
   "model": {
     "parent": "block/cross",
     "textures": { "cross": "cotton_plant" }
   },
+  "stages": [
+    { "parent": "block/cross", "textures": { "cross": "cotton_plant" } },
+    { "parent": "block/cross", "textures": { "cross": "cotton_plant_picked" } }
+  ],
+  "harvest": { "loot": "cotton_plant", "ripe": 0, "reset": 1 },
+  "randomTick": { "behavior": "ripen" },
   "hardness": 0,
   "flammable": true,
   "solid": false,
@@ -17,6 +26,6 @@
   "blocksSight": false,
   // A placement aimed at the plant fills its own cell, discarding it (Placement)
   "replaceableByPlacement": true,
-  "loot": "cotton_plant",
+  "loot": "none",
   "hitbox": { "min": [0.15, 0, 0.15], "max": [0.85, 0.95, 0.85] }
 }

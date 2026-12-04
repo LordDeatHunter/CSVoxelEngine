@@ -4,6 +4,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Stations;
+using VoxelEngine.Farming;
 using VoxelEngine.Items;
 using VoxelEngine.Simulation.Crucibles;
 using VoxelEngine.Player;
@@ -58,7 +59,11 @@ internal sealed class BlockInteractions
         Smeltery = new SmelteryInteractions(world, chunkManager, kilns, casting);
         Quench = new QuenchInteraction(world, chunkManager);
         SideConfig = new SideConfigInteraction(world, chunkManager, WriteCellState);
+        Harvest = new CropHarvest(chunkManager, dropManager, WriteCellState, world.IsClientMode);
     }
+
+    /// <summary>Picking ripe crops and cotton by hand or with a scythe.</summary>
+    internal CropHarvest Harvest { get; }
 
     /// <summary>The wrench's side configuration of pipes and machines.</summary>
     internal SideConfigInteraction SideConfig { get; }

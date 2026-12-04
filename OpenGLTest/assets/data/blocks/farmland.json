@@ -1,0 +1,25 @@
+{
+  // Farmland: dirt or grass turned by a hoe (Farming/TillItem). Its state byte is its moisture, picked as its stage:
+  // dry (0) or wet (1, water within FarmingConfig.FarmlandWaterReach). Its random tick (FarmlandTick) keeps the moisture,
+  // grows the crop on it a stage while wet, and turns it back into dirt when covered or left dry and bare.
+  "sfx": "hit_grass",
+  "stepSfx": "step_grass",
+  "footprintVisibility": 0.3,
+  "footprintPersistence": 15,
+  "name": "Farmland",
+  "model": {
+    "parent": "block/cube_bottom_top",
+    "textures": { "top": "farmland_dry", "bottom": "dirt", "side": "dirt" }
+  },
+  "stages": [
+    { "parent": "block/cube_bottom_top", "textures": { "top": "farmland_dry", "bottom": "dirt", "side": "dirt" } },
+    { "parent": "block/cube_bottom_top", "textures": { "top": "farmland_wet", "bottom": "dirt", "side": "dirt" } }
+  ],
+  "footstepDust": true,
+  "worms": true,
+  // No item of its own: it mines into dirt and a middle-click picks dirt
+  "hasItem": false,
+  "pickAs": "dirt",
+  "loot": "farmland",
+  "randomTick": { "behavior": "farmland", "target": "water", "becomes": "dirt" }
+}
