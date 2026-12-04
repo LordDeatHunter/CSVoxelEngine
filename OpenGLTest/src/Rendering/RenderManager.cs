@@ -112,6 +112,9 @@ public class RenderManager : IDisposable
     // The persistent-mapped indirect-command ring + ChunkInfo SSBO the chunk passes fill and
     // draw with one MultiDrawElementsIndirect each.
     private ChunkDrawBatch _chunkDraws;
+    /// <summary>The instance records of the instanced entity draws (<see cref="EntityInstanceBatch"/>), rotating with
+    /// <see cref="ChunkDraws"/>.</summary>
+    internal EntityInstanceRing EntityInstances { get; private set; }
     private UIRenderer ui;
     private BlockCubeCache blockCubes;
     private ItemMeshCache itemMeshes;
@@ -161,6 +164,7 @@ public class RenderManager : IDisposable
     private uint _drawEmissiveMask;
     private int _locEmissiveMode;
     private int _locEmissiveStrength;
+    private int _locInstanced;
     /// <summary>Per-tile (metallic, roughness, normalStrength) for the world shader, at
     /// <see cref="MaterialSsboBinding"/>. Zero while no tile is reflective.</summary>
     private uint materialSsbo;
@@ -521,9 +525,6 @@ public class RenderManager : IDisposable
         // chunk program; the cutout default matches BeginFrame's. Both are set once because
         // nothing else on this program ever writes them.
         chunkShader.SetUniform("uFlash", 0f);
-        chunkShader.SetUniform("uHitFlash", 0f);
-        chunkShader.SetUniform("uStatusTint", Vector4.Zero);
-        chunkShader.SetUniform("uChampionAura", Vector4.Zero);
         chunkShader.SetUniform("uAlphaCutoff", LightingConfig.AlphaCutoff);
         // The HDR target first, so every creator after it restores to the scene target it made.
         Targets.CreateHdrTarget();
@@ -544,6 +545,7 @@ public class RenderManager : IDisposable
         _locEntityTint = worldShader.GetUniformLocation("uEntityTint");
         _locEmissiveMode = worldShader.GetUniformLocation("uEmissiveMode");
         _locEmissiveStrength = worldShader.GetUniformLocation("uEmissiveStrength");
+        _locInstanced = worldShader.GetUniformLocation("uInstanced");
         _locFlash = worldShader.GetUniformLocation("uFlash");
         _locHitFlash = worldShader.GetUniformLocation("uHitFlash");
         _locStatusTint = worldShader.GetUniformLocation("uStatusTint");
@@ -591,6 +593,7 @@ public class RenderManager : IDisposable
         TranslucentChunkGeometry = new ChunkGeometryPool(gl, translucentUnits, "translucent");
         LodGeometry = new ChunkGeometryPool(gl, ChunkGeometryPool.LodInitialUnits, "lod");
         _chunkDraws = new ChunkDrawBatch(gl);
+        EntityInstances = new EntityInstanceRing(gl);
         Occlusion = new ChunkOcclusionCuller(gl, this);
 
         sunShader = new Shader(gl, sunVs, sunFs);
@@ -921,6 +924,8 @@ public class RenderManager : IDisposable
         // Exactly once a frame, before any pass appends to it: the ring rolls onto its next
         // slot and waits on the fence that says the GPU is done reading it.
         _chunkDraws.BeginFrame();
+        // Right after it: the chunk ring's fence wait is what frees the instance ring's slot too
+        EntityInstances.BeginFrame();
 
         chunkShader.Use();
         // Opaque default: punch the leaf tiles' holes; the translucent pass lowers it.
@@ -1145,6 +1150,11 @@ public class RenderManager : IDisposable
         _drawChampionAura = championAura;
     }
 
+    /// <summary>Switches the plain world program to the instanced entity draws (<see cref="EntityInstanceBatch"/>): its
+    /// vertex stage then reads the model, MVP, light, alpha and look of each draw from <see cref="EntityInstances"/>
+    /// and ignores the per-draw uniforms. Whoever switches it on switches it off after its last instanced draw.</summary>
+    internal void SetInstanced(bool on) => worldShader.SetUniform(_locInstanced, on ? 1 : 0);
+
     /// <summary>The plain world program's <c>uAlpha</c>, written only when it changes. Every writer of it goes through
     /// here, so the cached value never drifts from the program's.</summary>
     internal void SetDrawAlpha(float alpha)
@@ -1163,7 +1173,7 @@ public class RenderManager : IDisposable
     /// item sprite, an entity skin) means its own mask on <see cref="EmissiveMaskUnit"/>, and anything
     /// else, or a unit 0 the cache no longer knows, means nothing.
     /// </summary>
-    private void SetDrawEmissive(bool selfLit)
+    internal void SetDrawEmissive(bool selfLit)
     {
         var bound = Units.BoundTexture(0);
         var mode = 0;
@@ -1245,6 +1255,7 @@ public class RenderManager : IDisposable
         // is torn down through World.SaveAndDispose before the render manager is disposed), so
         // freeing the buffers here cannot orphan a live slice.
         _chunkDraws.Dispose();
+        EntityInstances.Dispose();
         OpaqueChunkGeometry.Dispose();
         TranslucentChunkGeometry.Dispose();
         LodGeometry.Dispose();

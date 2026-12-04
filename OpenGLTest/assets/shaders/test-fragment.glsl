@@ -114,11 +114,22 @@ uniform vec2 uWindOffset;
 // already rides every vertex. See TileMaterials.
 layout (std430, binding = 1) readonly buffer TileMaterialBuffer { vec4 uTileMaterials[]; };
 uniform float uFlash;
-uniform float uHitFlash;
-// A mob's status-effect tint: rgb a linear color, a its mix weight (0 = none, the default).
-uniform vec4 uStatusTint;
-// A champion mob's aura (MobPasses.ChampionAuraOf): rgb its trait's linear color, a its strength (0 = none, the default).
-uniform vec4 uChampionAura;
+#ifdef CHUNK_DRAW
+// A chunk is never hurt, tinted or a champion
+const float bodyHitFlash = 0.0;
+const vec4 bodyStatusTint = vec4(0.0);
+const vec4 bodyChampionAura = vec4(0.0);
+#else
+// The per-body look, handed over by the vertex stage from the per-draw uniforms or the draw's instance record
+// (test-vertex.glsl): the hit flash; a mob's status-effect tint (rgb a linear color, a its mix weight, 0 = none); a
+// champion mob's aura (MobPasses.ChampionAuraOf: rgb its trait's linear color, a its strength, 0 = none).
+flat in float fHitFlash;
+flat in vec4 fStatusTint;
+flat in vec4 fChampionAura;
+#define bodyHitFlash fHitFlash
+#define bodyStatusTint fStatusTint
+#define bodyChampionAura fChampionAura
+#endif
 uniform float uAlphaCutoff;
 uniform float uTime;
 uniform vec3 uSunDir;
@@ -835,8 +846,8 @@ void main() {
     // Hit flash tints the albedo before lighting, so it goes dark with the scene instead of
     // glowing like the emissive uFlash mix at the end. A status tint goes under it, so a hit
     // still reads on a burning or frozen mob.
-    albedo = mix(albedo, uStatusTint.rgb, uStatusTint.a);
-    albedo = mix(albedo, vec3(1.0, 0.0, 0.0), uHitFlash * 0.6);
+    albedo = mix(albedo, bodyStatusTint.rgb, bodyStatusTint.a);
+    albedo = mix(albedo, vec3(1.0, 0.0, 0.0), bodyHitFlash * 0.6);
     vec3 N = normalize(fNormal);
     float ndl = max(dot(N, uSunDir), 0.0);
     float shadow = SampleShadow(fWorldPos, N, ndl, uShadowStrength);
@@ -1385,11 +1396,11 @@ void main() {
     }
     // A champion's aura: its color glowing on the faces the eye grazes (the silhouette) with a faint band sweeping up
     // the body. Emissive, so it reads at night too, and fogged with the rest; it leaves the body's own colors alone.
-    if (uChampionAura.a > 0.0) {
+    if (bodyChampionAura.a > 0.0) {
         vec3 Vc = normalize(uCameraPos - fWorldPos);
         float rim = pow(1.0 - abs(dot(N, Vc)), 2.5);
         float sweep = smoothstep(0.85, 1.0, 0.5 + 0.5 * sin(fWorldPos.y * 4.0 - uTime * 3.0));
-        vec3 aura = uChampionAura.rgb * (rim * 0.8 + sweep * 0.3) * uChampionAura.a;
+        vec3 aura = bodyChampionAura.rgb * (rim * 0.8 + sweep * 0.3) * bodyChampionAura.a;
         col += aura;
         emit += aura;
     }
