@@ -147,4 +147,16 @@ internal sealed class ChunkCellCache
         if (dx != 0) into.Add(ChunkKey.Pack(cx + dx, cy + dy, cz));
         if (dz != 0) into.Add(ChunkKey.Pack(cx, cy + dy, cz + dz));
     }
+
+    /// <summary>Whether swapping block <paramref name="a"/> for <paramref name="b"/> in a cell can change a mesh
+    /// beyond the chunks <see cref="AddTouchedChunks"/> names: the voxel light (emission, color slot, whether light
+    /// passes) reaches every chunk in light radius, and the ambient occlusion and face culling around the cell are
+    /// recomputed with it. The light flood reads nothing else of a cell, so when this is false every other chunk's
+    /// mesh comes out the same and only the touched ones need rebuilding.</summary>
+    internal static bool ChangesLightOrShadow(ushort a, ushort b) =>
+        BlockType.Emission[a] != BlockType.Emission[b]
+        || BlockType.LightSlot[a] != BlockType.LightSlot[b]
+        || BlockType.PassesLightById[a] != BlockType.PassesLightById[b]
+        || BlockType.CastsAoById[a] != BlockType.CastsAoById[b]
+        || BlockType.OccludesById[a] != BlockType.OccludesById[b];
 }

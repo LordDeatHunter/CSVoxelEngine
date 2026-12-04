@@ -546,6 +546,10 @@ public class ChunkManager
         return marked;
     }
 
+    /// <inheritdoc cref="ChunkMeshScheduler.MarkEditDirty"/>
+    public void MarkEditDirty(Vector3 cell, ushort previous, ushort id, Vector3 own) =>
+        _meshScheduler.MarkEditDirty(cell, previous, id, own);
+
     /// <inheritdoc cref="ChunkMeshScheduler.MarkAreaDirty"/>
     public void MarkAreaDirty(Vector3 min, Vector3 max, int radiusBlocks, Vector3? skip = null) => _meshScheduler.MarkAreaDirty(min, max, radiusBlocks, skip);
 
@@ -628,27 +632,6 @@ public class ChunkManager
     {
         var chunk = ChunkAt(x, y, z);
         return chunk?.GetLocalState(x & Chunk.SizeMask, y & Chunk.SizeMask, z & Chunk.SizeMask) ?? 0;
-    }
-
-    /// <summary>
-    /// Reads a world cell's sun and block light (0..15) from the snapshot its chunk's current
-    /// mesh was baked with. Returns false when the chunk is unloaded or has not published a
-    /// snapshot (not meshed yet, or an all-air/fully-enclosed chunk).
-    /// </summary>
-    public bool TryGetLightGlobal(int x, int y, int z, out byte sun, out byte block)
-    {
-        var chunk = ChunkAt(x, y, z);
-        if (chunk == null)
-        {
-            sun = 0;
-            block = 0;
-            return false;
-        }
-
-        var lx = x & Chunk.SizeMask;
-        var ly = y & Chunk.SizeMask;
-        var lz = z & Chunk.SizeMask;
-        return chunk.TryGetLocalLight(lx, ly, lz, out sun, out block);
     }
 
     /// <inheritdoc cref="ChunkFluidQueries.GetFluidSurfaceGlobal"/>

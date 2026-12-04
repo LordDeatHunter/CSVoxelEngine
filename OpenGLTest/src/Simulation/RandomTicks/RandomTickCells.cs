@@ -77,7 +77,7 @@ internal sealed class RandomTickCells
 
         _cache.Write(x, y, z, id, state, remesh: true);
         var cell = new Vector3(x, y, z);
-        if (ChangesLightOrShadow(previous, id))
+        if (ChunkCellCache.ChangesLightOrShadow(previous, id))
             Chunks.MarkAreaDirty(cell, cell + Vector3.One, LightingConfig.LightPropagationRadius);
         Chunks.UnmarkPlayerPlaced(x, y, z);
 
@@ -90,13 +90,4 @@ internal sealed class RandomTickCells
         SupportPop.PopAround(_cache, _drops, cell);
         return true;
     }
-
-    // Whether swapping a for b changes the voxel light or the ambient occlusion around the cell, so the
-    // meshes in light radius need rebuilding rather than only the cell's own and its border neighbors
-    private static bool ChangesLightOrShadow(ushort a, ushort b) =>
-        BlockType.Emission[a] != BlockType.Emission[b]
-        || BlockType.LightSlot[a] != BlockType.LightSlot[b]
-        || BlockType.PassesLightById[a] != BlockType.PassesLightById[b]
-        || BlockType.CastsAoById[a] != BlockType.CastsAoById[b]
-        || BlockType.OccludesById[a] != BlockType.OccludesById[b];
 }
