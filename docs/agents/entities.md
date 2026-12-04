@@ -23,7 +23,7 @@ holds: `{ "item", "part", "display" }`, a pure item drawn from its own extruded 
 `display` shape and parser (`ItemLoader.ParseDisplay`, `Item.ComposeDisplay`), plus an optional `offhand` item of the
 same shape in another hand. The loader checks each item and that every variant has the group; `EntityType.Held` lists
 them as `EntityHeldItem`s (held first), whose `Matrix` is the one world matrix the entity pass
-(`MobPasses.DrawRigParts`), the shadow casters (`ShadowPass.DrawRigCaster`) and DevStudio's entity preview draw each
+(`MobPasses.GatherRigParts`), the shadow casters (`ShadowPass.AddRigCasters`) and DevStudio's entity preview draw each
 with (the skeleton warrior's copper dagger; the goblin chieftain's obsidian dagger and wooden shield). An optional
 `scale` (above 0, default 1; `EntityType.Scale`) grows the body it draws and collides with (`Mob.BodyScale`, a champion
 growing on top of it), and an optional `damage` (above 0, default 1; `EntityType.DamageFactor`) scales every blow the
@@ -48,7 +48,7 @@ against each mob's body box, so a tall goblin is hit through its head and shins)
 (`EntityHealthbarRenderer`, buffers sized by `MobConfig.MobsMaxAlive`, the hard cap
 below) all read that one list. The render passes keep one list per kind, because the meshes differ; `ReflectionEntities`
 carries the slimes, the goblins and every clip-animated kind's list (`Rigged`: realm, cave and tower mobs, the Skeleton
-King, wildlife; `WorldRenderer.RiggedKinds`), which the water mirror draws through `MobPasses.DrawRealmMobs` like the entity pass. Ring spawning on dry, loaded forest surface goes through `Simulation/MobSpawner.cs`
+King, wildlife; `WorldRenderer.RiggedKinds`), which the water mirror draws through `MobPasses.DrawMirrorMobs` like the entity pass (`RenderMobs`). Ring spawning on dry, loaded forest surface goes through `Simulation/MobSpawner.cs`
 (`TryFindSurfaceSpawn`), and each manager wraps it with its own radii and body-center offset.
 **Two global caps** bound every kind together (`MobCaps`, owned by `World` and handed to each manager,
 which registers itself as an `IMobPopulation`; a manager built alone caps itself): the ring spawners

@@ -89,14 +89,6 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
     `ChunkMap.Packed` instead of the locked `ConcurrentDictionary.Values` copy, 134,680 -> 184 B a sweep (no LOH copy),
     time unchanged at 2.3-4.3 ms: what is left is the per-chunk pointer chase into each palette. The index is the fix.
 
-- [ ] **`F28` Mob rigs are draw-call bound** - P2, M. **Measured** (2026-12-04, Quadro T1000 Max-Q, `crowd-around`
-  scenario, ~290 mobs round the player): after the part cull (see Landed results) the main pass still issues ~450 rig
-  part draws and the near shadow ~800 caster draws a frame, each its own `glDrawElements` plus a model and MVP upload
-  (F23). Instancing the parts of one mesh (a per-instance model matrix and look in a buffer, one draw per part mesh
-  per pass) would collapse them to a few dozen. **Files**: `Rendering/Actors/MobPasses.cs`, `Rendering/ShadowPass.cs`,
-  the world and shadow vertex shaders (`shader-sync`). **Verify**: `entityPass`/`shadowNear` CPU on the crowd;
-  screenshots of hit flash, status tint, champion aura and armor shells. **Invariant**: pixel-identical.
-
 - [ ] **`F29` Mob healthbars** - P3, S. ~4% of `WorldRenderer.Render` main-thread samples on the crowd (2026-12-04,
   sampled): one small draw per damaged mob. Batch them into one dynamic buffer per frame.
 
@@ -511,6 +503,25 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Instanced mob draws (F28, 2026-12-05, branch perf-instancing)**. Every visible mob part, armor shell and held item
+  was its own `glDrawElements` with a model + MVP upload (and the look and light uniforms on a change), in the entity
+  pass, the water mirror and the near shadow cascade. Now each pass gathers them into an `EntityInstanceBatch` keyed by
+  (mesh, unit-0 texture, self-lit) and draws each group with one `glDrawElementsInstancedBaseInstance`; the records
+  (model and MVP computed on the CPU exactly as before, light, alpha, hit flash, status tint, champion aura) sit in
+  `EntityInstanceRing`, a persistent-mapped SSBO riding `ChunkDrawBatch`'s fence, read under the plain programs'
+  `uInstanced` switch (see "Chunk drawing" in `docs/agents/meshing-and-chunks.md`).
+  - **Measured** (Quadro T1000 Max-Q laptop shared with four other perf sessions, Release, `tools/perf-lab.ps1 -Scenario
+    mobs`, interleaved against master 69b2cf6c, 3 rounds; one round was slowed machine-wide and is left out):
+    draw calls (deterministic, a temporary counter) at 300 mobs ~3,770 a frame -> 44 (main pass + near shadow);
+    `entityPass` CPU 3.38 / 3.33 -> 2.12 / 1.85 ms, `shadowNear` CPU 3.31 / 3.22 -> 2.10 / 1.82 ms; at 150 mobs
+    `entityPass` 4.19 / 3.57 -> 1.70 / 2.81, `shadowNear` 4.17 / 3.72 -> 1.84 / 2.97. What is left in both rows is
+    the CPU posing (`RigMeshes.PartMatrix` down the parent chain) and `LightAt`, not GL.
+  - **Look**: verified with `visual-examples/mob-looks.json` before/after (champion auras, burning tint, hit flash, armor
+    shells, held items, shadows) and `mob-water-mirror.json`: indistinguishable. Not a pixel hash: mobs move and outfits
+    roll on `Random.Shared`, so two runs never frame the same scene.
+  - **Kept as found**: a goblin's lit torch is drawn on the goblin's skin texture and the slime casters are alpha-tested
+    against the block atlas (both bind what was bound before them); the batch keys preserve both.
 
 - **Shadow Quality: the far cascade's re-render rate (F33, 2026-12-04)**. The cached far map (352 blocks, ~1,100 chunks
   and ~18 M indices a render) re-rendered whenever the sun turned half a far texel, ~5.4 times a second at any frame
