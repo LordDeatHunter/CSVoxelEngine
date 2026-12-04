@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-05 (F34: the depth-only shadow caster range landed); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -169,12 +169,25 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   - **Ruled out on the way** (each within noise): leaving the mirror pyramid out of `ShadowCasterCull` (3 of 216 casters,
     F26 item 5), a front-to-back caster sort along the light, and skipping the opaque-layer fetch for full cubes. Front-face
     culling in the depth pass is not pixel-identical (thin and one-sided geometry, the normal-offset bias), so not tried.
-  - **Ideas**: (1) a depth-only caster mesh per chunk built on the mesh worker: the greedy mesher splits quads at every
-    texture, tint, AO and light change, none of which a depth map sees, so a position-only greedy pass over solid cells
-    should merge far more (estimate from the far LOD's 26-36% drop for removing AO alone); (2) a lower near-map resolution
-    or radius as a further Shadow Quality step (a visible change, so behind the option). **Verify**: in-process A/B on
-    `shadowNear` GPU and indices per frame, plus `visual-examples/far-shadow.json` for pixels. **Invariant**: identical
-    shadows at High.
+  - **Landed 2026-12-05** (idea 1, the depth-only caster range, see "Shadow caster range" in
+    `docs/agents/meshing-and-chunks.md`): the solid cube faces merge again per face slice ignoring texture, tint, AO and
+    light, and of every two-sided quad pair (fringe fins, cross plants) the depth pass draws one side. Where the surface
+    casters go (headless, 100-chunk blocks at three surface sites, before the change): leaf fringe fins 46-56% of the
+    indices, tree wood log sides 15-20%, leaf faces 10-14%, snow layers up to 9%; the greedy solid faces only 4-8%.
+    **Measured** (Quadro T1000 Max-Q, Release, perf-lab worldgen pose at High, other sessions' games on the same GPU,
+    in-process A/B flipping the cascades between the old and the new range every profiler line): near indices 6.08-6.12 M
+    -> 4.14-4.17 M a frame (-32%); `shadowNear` GPU median 11.0 -> 8.4 ms streaming, ~12.3 -> ~9.1 settled (means within
+    the other sessions' spikes). `MeshBuildCostProbe` (optimized JIT): shadow indices 56-61% of visible on the surface,
+    cave and hell blocks, build time within its noise; the opaque pool grows ~7% for the merged quads. **Pixels**: the
+    near map's chunk casters rendered both ways and read back differ in ~15-20 of 2.8 M covered texels (texel centers on
+    a cell edge, rounded differently by the two triangulations) plus sub-1e-5 depth rounding; the whole frame rendered
+    twice in-process with each range is bit-identical at the jungle pose and within the re-render noise floor (a
+    re-render of the same range differs as much) at a forest, a spruce taiga and the far-shadow pose at a low sun.
+  - **Left**: (2) tree wood: its node boxes, tubes and stair-stepped rim shells are 15-20% of the surface casters and never
+    merge, though a trunk's shell side is one plane up the trunk; a position-only coalescing of coplanar axis-aligned
+    quads in `ShadowCasterMesh.Compose` would cut them; (3) a lower near-map resolution or radius as a further Shadow
+    Quality step (a visible change, so behind the option). **Verify**: in-process A/B on `shadowNear` GPU and indices per
+    frame, plus `visual-examples/far-shadow.json` for pixels. **Invariant**: identical shadows at High.
 
 - [ ] **`F30` Opaque geometry pool growth hitch on a small GPU** - P1, M. **Measured** (2026-12-04, Quadro T1000 Max-Q
   4 GB, Release, surface run): growing the opaque `ChunkGeometryPool` from 1 to 2 GB took one 6.5 s frame (`chunkApply`

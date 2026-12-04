@@ -298,7 +298,7 @@ internal sealed class ReflectionPass
         _owner.ChunkDraws.BeginPass(Terrain.VisibleChunks.Count);
 
         foreach (var (chunk, _) in Terrain.VisibleChunks)
-            _owner.ChunkDraws.Add(chunk.OpaqueSlice!.Value, chunk.WorldMin,
+            _owner.ChunkDraws.AddRange(chunk.OpaqueSlice!.Value, 0, chunk.OpaqueIndexCount, chunk.WorldMin,
                 MathF.Min(1f, (float)(chunk.lifetime / Chunk.MAX_LIFETIME)));
 
         _owner.ChunkDraws.Draw(_owner.OpaqueChunkGeometry.Vao, _owner.ChunkShader, _owner.LocChunkDrawBase);

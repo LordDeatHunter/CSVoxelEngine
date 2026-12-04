@@ -164,6 +164,7 @@ OpenGLTest/
         LeafFringe.cs          # the bushy canopy outline: the sparse quad in front of a fringe leaf block's outward faces, shared by both mesh paths
         GreedyKey.cs           # the greedy pass's packed face key (id 0-15, AO 16-23, submerged 24, water surface 25-31): Pack, WithSurface and the decoders
         MeshScratch.cs         # per-thread scratch buffers of a mesh build: the greedy pass, the neighborhood, the columns, the face corners
+        ShadowCasterMesh.cs    # the depth-only shadow caster range: solid cube faces merged ignoring texture/AO/light, two-sided twins drawn once
         BeamEmitter.cs         # a timber beam cell from the padded snapshot: body along its axis + a stub to each beam pointing at it
         PipeEmitter.cs         # a pipe cell from the padded snapshot: core + an arm per connection, no end caps
         PaneEmitter.cs         # a pane cell from the padded snapshot: post + arms, no face between
