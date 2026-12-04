@@ -5,6 +5,7 @@ using System.Numerics;
 using VoxelEngine.Content.Recipes;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Items;
+using VoxelEngine.Player;
 using VoxelEngine.Simulation;
 using VoxelEngine.UI.InventoryPanel;
 using Xunit;
@@ -50,6 +51,23 @@ public sealed class CastingTests
         manager.Chunks[Vector3.Zero] = chunk;
         chunk.SetBlockRaw(0, 0, 0, moldId, 0);
         return manager;
+    }
+
+    /// <summary>
+    /// The local pourer: holding the button with its eye at <paramref name="eye"/>, looking straight down onto the
+    /// mold below it, and the crucible <paramref name="selectedInstance"/> selected (0 selects another slot).
+    /// </summary>
+    private static PlayerContext Pourer(Inventory inventory, int selectedInstance, Vector3 eye, bool held = true)
+    {
+        // Equipping the instance a slot already shows would clear it
+        if (selectedInstance > 0)
+        {
+            if (inventory.SelectedToolInstance != selectedInstance)
+                Assert.True(inventory.EquipTool(inventory.SelectedIndex, selectedInstance));
+        }
+        else if (inventory.SelectedToolInstance > 0)
+            inventory.Select(inventory.SelectedIndex + 1);
+        return new PlayerContext(inventory) { Eye = eye, Forward = -Vector3.UnitY, UseHeld = held };
     }
 
     private static void SetCell(ChunkManager manager, ushort id) =>
@@ -155,10 +173,10 @@ public sealed class CastingTests
         var drops = new DropManager();
 
         Assert.True(casting.TryStartPour(Cell, basin, stack));
-        casting.Update(recipe.AmountMl / CastingManager.PourMlPerSecond + 1f, chunks, drops, inventory,
-            stack.InstanceId, Standing, Reach);
+        casting.Update(recipe.AmountMl / CastingManager.PourMlPerSecond + 1f,
+            chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
         Assert.Equal(start - recipe.AmountMl, stack.Get<CrucibleComponent>().MoltenMl);
-        casting.Update(recipe.CoolSeconds + 0.01f, chunks, drops, inventory, stack.InstanceId, Standing, Reach);
+        casting.Update(recipe.CoolSeconds + 0.01f, chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
 
         Assert.Equal(Enumerable.Repeat(recipe.ResultId, recipe.ResultCount), casting.Collect(Cell));
 
@@ -176,7 +194,7 @@ public sealed class CastingTests
 
         // Half the mold's worth of pour time moves exactly that much metal
         var half = recipe.AmountMl / CastingManager.PourMlPerSecond / 2f;
-        casting.Update(half, chunks, drops, inventory, stack.InstanceId, Standing, Reach);
+        casting.Update(half, chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
 
         var state = casting.StateAt(0, 0, 0)!;
         Assert.NotNull(state);
@@ -185,7 +203,7 @@ public sealed class CastingTests
         Assert.Equal(startMolten - poured, stack.Get<CrucibleComponent>().MoltenMl);
 
         // Plenty of time to top it up: the mold takes exactly its amount and no more
-        casting.Update(half + 1f, chunks, drops, inventory, stack.InstanceId, Standing, Reach);
+        casting.Update(half + 1f, chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
         Assert.Equal(recipe.AmountMl, state.FilledMl);
         Assert.Equal(startMolten - recipe.AmountMl, stack.Get<CrucibleComponent>().MoltenMl);
         Assert.True(state.Cooling);
@@ -194,12 +212,62 @@ public sealed class CastingTests
         // The frame that completes the fill does not also cool
         Assert.Equal(recipe.CoolSeconds, state.CoolLeft, precision: 4);
 
-        casting.Update(recipe.CoolSeconds + 0.01f, chunks, drops, inventory, stack.InstanceId, Standing, Reach);
+        casting.Update(recipe.CoolSeconds + 0.01f, chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
         Assert.True(state.Done);
 
         Assert.Equal(Enumerable.Repeat(recipe.ResultId, recipe.ResultCount), casting.Collect(Cell));
         Assert.Null(casting.StateAt(0, 0, 0));
         Assert.Empty(casting.Collect(Cell));
+    }
+
+    /// <summary>
+    /// The pour is a hold: metal runs only while the pourer holds the button and aims at that mold. Looking away holds
+    /// it bound (it runs again when the aim comes back), letting go unbinds it, neither loses a drop, and only the next
+    /// press (a new <see cref="CastingManager.TryStartPour"/>) runs it again.
+    /// </summary>
+    [Fact]
+    public void APourRunsOnlyWhileItsButtonIsHeldOnTheMoldAndResumesOnTheNextHold()
+    {
+        var (casting, chunks, drops, inventory, stack, recipe, moldId) = Setup();
+        var start = stack.Get<CrucibleComponent>().MoltenMl;
+        var step = recipe.AmountMl / CastingManager.PourMlPerSecond / 5f;
+        var pourer = Pourer(inventory, stack.InstanceId, Standing);
+        int Total() => casting.StateAt(0, 0, 0)!.FilledMl + stack.Get<CrucibleComponent>().MoltenMl;
+
+        Assert.True(casting.TryStartPour(Cell, moldId, stack));
+        casting.Update(step, chunks, drops, pourer, Reach);
+        var state = casting.StateAt(0, 0, 0)!;
+        var held = state.FilledMl;
+        Assert.True(held > 0);
+        Assert.True(state.Flowing);
+
+        // Aimed off the mold: nothing runs, the pour stays bound
+        pourer.Forward = Vector3.UnitX;
+        casting.Update(step, chunks, drops, pourer, Reach);
+        Assert.Equal(held, state.FilledMl);
+        Assert.False(state.Flowing);
+        Assert.True(state.Pouring);
+
+        // Back on it with the button still held: it runs on without a new click
+        pourer.Forward = -Vector3.UnitY;
+        casting.Update(step, chunks, drops, pourer, Reach);
+        Assert.True(state.FilledMl > held);
+
+        // Let go: unbound, nothing lost, and holding again is not enough without a new press
+        pourer.UseHeld = false;
+        var released = state.FilledMl;
+        casting.Update(step, chunks, drops, pourer, Reach);
+        Assert.False(state.Pouring);
+        pourer.UseHeld = true;
+        casting.Update(step, chunks, drops, pourer, Reach);
+        Assert.Equal(released, state.FilledMl);
+        Assert.Equal(start, Total());
+
+        // The next held press picks it up where it stopped
+        Assert.True(casting.TryStartPour(Cell, moldId, stack));
+        casting.Update(step, chunks, drops, pourer, Reach);
+        Assert.True(state.FilledMl > released);
+        Assert.Equal(start, Total());
     }
 
     [Fact]
@@ -210,15 +278,15 @@ public sealed class CastingTests
 
         // Another hotbar slot: the bound crucible is no longer the selected instance
         Assert.True(casting.TryStartPour(Cell, moldId, stack));
-        casting.Update(pourTime, chunks, drops, inventory, 0, Standing, Reach);
+        casting.Update(pourTime, chunks, drops, Pourer(inventory, 0, Standing), Reach);
         var state = casting.StateAt(0, 0, 0)!;
         Assert.Equal(0, state.FilledMl);
         Assert.False(state.Pouring);
 
         // Walking off: the mold cell is further away than the interaction reach
         Assert.True(casting.TryStartPour(Cell, moldId, stack));
-        casting.Update(pourTime, chunks, drops, inventory, stack.InstanceId,
-            new Vector3(0.5f, 0.5f + Reach + 1f, 0.5f), Reach);
+        casting.Update(pourTime,
+            chunks, drops, Pourer(inventory, stack.InstanceId, new Vector3(0.5f, 0.5f + Reach + 1f, 0.5f)), Reach);
         Assert.Equal(0, state.FilledMl);
         Assert.False(state.Pouring);
 
@@ -226,7 +294,7 @@ public sealed class CastingTests
         var halfCharge = recipe.AmountMl / 2;
         stack.Set(new CrucibleComponent(Copper, halfCharge, 0));
         Assert.True(casting.TryStartPour(Cell, moldId, stack));
-        casting.Update(pourTime, chunks, drops, inventory, stack.InstanceId, Standing, Reach);
+        casting.Update(pourTime, chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
         Assert.Equal(halfCharge, state.FilledMl);
         var emptied = stack.Get<CrucibleComponent>();
         Assert.Equal(0, emptied.MoltenMl);
@@ -237,7 +305,7 @@ public sealed class CastingTests
         // A refilled vessel picks the same cast back up where it stopped
         stack.Set(new CrucibleComponent(Copper, recipe.AmountMl, 0));
         Assert.True(casting.TryStartPour(Cell, moldId, stack));
-        casting.Update(pourTime, chunks, drops, inventory, stack.InstanceId, Standing, Reach);
+        casting.Update(pourTime, chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
         Assert.Equal(recipe.AmountMl, state.FilledMl);
         Assert.True(state.Cooling);
     }
@@ -262,7 +330,7 @@ public sealed class CastingTests
         // A half-filled mold refuses a metal it has no recipe for, and keeps what it holds
         Assert.True(casting.TryStartPour(Cell, moldId, stack));
         casting.Update(recipe.AmountMl / CastingManager.PourMlPerSecond / 2f,
-            chunks, drops, inventory, stack.InstanceId, Standing, Reach);
+            chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
         var state = casting.StateAt(0, 0, 0)!;
         var partial = state.FilledMl;
         Assert.True(partial > 0);
@@ -276,8 +344,8 @@ public sealed class CastingTests
         // A set cast is not a vessel for more metal until it has been taken out
         stack.Set(new CrucibleComponent(Copper, recipe.AmountMl * 2, 0));
         Assert.True(casting.TryStartPour(Cell, moldId, stack));
-        casting.Update(pourTime, chunks, drops, inventory, stack.InstanceId, Standing, Reach);
-        casting.Update(recipe.CoolSeconds + 0.01f, chunks, drops, inventory, stack.InstanceId, Standing, Reach);
+        casting.Update(pourTime, chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
+        casting.Update(recipe.CoolSeconds + 0.01f, chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
         Assert.True(state.Done);
         Assert.False(casting.TryStartPour(Cell, moldId, stack));
 
@@ -291,7 +359,7 @@ public sealed class CastingTests
         var (casting, chunks, drops, inventory, stack, recipe, moldId) = Setup();
         Assert.True(casting.TryStartPour(Cell, moldId, stack));
         casting.Update(recipe.AmountMl / CastingManager.PourMlPerSecond + 1f,
-            chunks, drops, inventory, stack.InstanceId, Standing, Reach);
+            chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
         var state = casting.StateAt(0, 0, 0)!;
         Assert.True(state.Cooling);
         Assert.Equal(0f, state.Cool01);
@@ -301,7 +369,7 @@ public sealed class CastingTests
         var samples = new List<float> { state.Cool01 };
         for (var i = 0; i < steps + 1; i++)
         {
-            casting.Update(step, chunks, drops, inventory, stack.InstanceId, Standing, Reach);
+            casting.Update(step, chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
             samples.Add(state.Cool01);
         }
 
@@ -327,8 +395,8 @@ public sealed class CastingTests
 
         // A set cast survives the mold being mined
         Assert.True(casting.TryStartPour(Cell, moldId, stack));
-        casting.Update(pourTime, chunks, drops, inventory, stack.InstanceId, Standing, Reach);
-        casting.Update(recipe.CoolSeconds + 0.01f, chunks, drops, inventory, stack.InstanceId, Standing, Reach);
+        casting.Update(pourTime, chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
+        casting.Update(recipe.CoolSeconds + 0.01f, chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
         casting.NotifyBlockRemoved(Cell, drops);
         Assert.Equal(recipe.ResultCount, drops.Drops.Count);
         Assert.All(drops.Drops, drop => Assert.Equal(recipe.ResultId, drop.BlockId));
@@ -339,7 +407,7 @@ public sealed class CastingTests
         stack.Set(new CrucibleComponent(Copper, recipe.AmountMl * 2, 0));
         Assert.True(casting.TryStartPour(Cell, moldId, stack));
         casting.Update(recipe.AmountMl / CastingManager.PourMlPerSecond / 2f,
-            chunks, drops, inventory, stack.InstanceId, Standing, Reach);
+            chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
         casting.NotifyBlockRemoved(Cell, fresh);
         Assert.Empty(fresh.Drops);
         Assert.Null(casting.StateAt(0, 0, 0));
@@ -348,10 +416,10 @@ public sealed class CastingTests
         // next Update rather than holding it forever
         var blasted = new DropManager();
         Assert.True(casting.TryStartPour(Cell, moldId, stack));
-        casting.Update(pourTime, chunks, drops, inventory, stack.InstanceId, Standing, Reach);
-        casting.Update(recipe.CoolSeconds + 0.01f, chunks, drops, inventory, stack.InstanceId, Standing, Reach);
+        casting.Update(pourTime, chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
+        casting.Update(recipe.CoolSeconds + 0.01f, chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
         SetCell(chunks, ContentRegistry.RequireBlock("stone").Id);
-        casting.Update(0.1f, chunks, blasted, inventory, stack.InstanceId, Standing, Reach);
+        casting.Update(0.1f, chunks, blasted, Pourer(inventory, stack.InstanceId, Standing), Reach);
         Assert.Equal(recipe.ResultCount, blasted.Drops.Count);
         Assert.All(blasted.Drops, drop => Assert.Equal(recipe.ResultId, drop.BlockId));
         Assert.Null(casting.StateAt(0, 0, 0));
@@ -383,14 +451,14 @@ public sealed class CastingTests
         var (casting, chunks, drops, inventory, stack, recipe, moldId) = Setup();
         stack.Set(new CrucibleComponent(Copper, recipe.AmountMl / 2, 0));
         Assert.True(casting.TryStartPour(Cell, moldId, stack));
-        casting.Update(recipe.AmountMl / CastingManager.PourMlPerSecond, chunks, drops, inventory, stack.InstanceId,
-            Standing, Reach);
+        casting.Update(recipe.AmountMl / CastingManager.PourMlPerSecond,
+            chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
         var other = ContentRegistry.MoltenMaterials.First(m => m.Id != Copper && ContentRegistry.CastRecipeFor(moldId, m.Id) != null).Id;
         stack.Set(new CrucibleComponent([new CrucibleMetal(other, recipe.AmountMl * 4, 0),
             new CrucibleMetal(Copper, recipe.AmountMl, 0)]));
         Assert.True(casting.TryStartPour(Cell, moldId, stack));
-        casting.Update(recipe.AmountMl / CastingManager.PourMlPerSecond + 1f, chunks, drops, inventory, stack.InstanceId,
-            Standing, Reach);
+        casting.Update(recipe.AmountMl / CastingManager.PourMlPerSecond + 1f,
+            chunks, drops, Pourer(inventory, stack.InstanceId, Standing), Reach);
         var left = stack.Get<CrucibleComponent>();
         Assert.Equal(recipe.AmountMl * 4, left.MoltenOf(other));
         // The mold took only what it still lacked of its own metal: the half it already had

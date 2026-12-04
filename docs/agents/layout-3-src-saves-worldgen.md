@@ -109,7 +109,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       Crucibles/               # a crucible standing on the ground: StandingCrucibleManager (the vessel's own stack per cell,
                                #   pick-up, stale sweep, save, snapshot), StandingCrucibleData (its save and wire shape),
                                #   CrucibleCharge (the pieces a pending charge stands for: the kiln's drawn pile, and the
-                               #   unmelted charge dropped when a vessel leaves the hearth)
+                               #   unmelted charge dropped when a vessel leaves the hearth), PourView (where a pour's stream
+                               #   lands and whether the local player's held pour shows)
       Ingots/                  # IngotPileManager: the mixed ingots resting in each ingot pile cell (add, spill, stale sweep, save, snapshot)
       Stumps/                  # the log standing on a tree stump: StumpManager (placement, pick-up, wobble, save, snapshot),
                                #   StumpLog (one log's spot, turn and wobble), StumpInteraction (right-click place/lift, left-click blow)
@@ -525,7 +526,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   CaveIntensity, Biomes, Bed (pre-ravine profile: decides wetness), WaterLevel,
                                #   CornerWarmth/CornerWetness (the climate at the column's tint lattice point)
       GenerationalCache.cs     # the shared eviction policy behind the deterministic worldgen caches (PERF_TODO D2);
-                               #   joined worker threads share a miss instead of building it twice (point 12, PERF G16)
+                               #   joined worker threads share a miss instead of building it twice (point 12, PERF G17)
       GreatLakeLobe.cs         # one disc of a great lake's outline, or its island (Radius 0 = none)
       GreatLakeSite.cs         # one great-lake cell's cached verdict: surface, floor, shore share, river-fed, river
                                #   ramp length, outflow channel, up to three lobes and an island (default = no lake)

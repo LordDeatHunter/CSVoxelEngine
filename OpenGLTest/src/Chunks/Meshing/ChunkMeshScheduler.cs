@@ -23,9 +23,20 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
     ChunkGeometryPool? opaqueGeometry, ChunkGeometryPool? translucentGeometry)
 {
     /// <summary>Dirty-set size, for tests asserting the scan cap paces the drain.</summary>
-    internal int DirtyCount => _dirtyChunks.Count;
+    internal int DirtyCount
+    {
+        get
+        {
+            DrainDirtyInbox();
+            return _dirtyChunks.Count;
+        }
+    }
 
-    internal bool IsDirty(long key) => _dirtyChunks.ContainsKey(key);
+    internal bool IsDirty(long key)
+    {
+        DrainDirtyInbox();
+        return _dirtyChunks.Contains(key);
+    }
 
     /// <summary>Mesh-dispatcher state, for MeshSchedulingTests.</summary>
     internal int PendingMeshWorkCount => _pendingMeshWork.Count;
@@ -69,11 +80,21 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
     private readonly ConcurrentQueue<(Vector3 pos, Chunk chunk, ChunkMeshData meshData, long revision, long seq)> _completedMeshQueue = new();
     private long _meshSequence;
     // Keyed on ChunkKey.Pack rather than the Vector3 chunk position: every probe here sits on a
-    // hot path (the dirty scan, QueueChunk's six-neighbor fan-out, NeedsChunk on the generation
-    // workers' scan frontier) and a packed long hashes once where a Vector3 hashes three floats
-    // and compares twelve bytes per node visit (PERF_TODO D1). CellKey's block-cell keys share the
+    // hot path (the dirty scan, QueueChunk's six-neighbor fan-out) and a packed long hashes once
+    // where a Vector3 hashes three floats (PERF_TODO D1). CellKey's block-cell keys share the
     // same 21-bit bit math at block scale.
-    private readonly ConcurrentDictionary<long, byte> _dirtyChunks = new();
+    // Main thread only. Every other thread, and every caller outside this class, posts to
+    // _dirtyInbox instead, which DrainDirtyInbox folds in before any read. It used to be one shared
+    // ConcurrentDictionary, and the dirty scan's per-entry TryRemove then spent most of its time in
+    // Monitor.Enter_Slowpath on the stripe locks the BelowNormal generation workers held while
+    // adding (PERF.md "Dirty set off the workers' locks").
+    private readonly HashSet<long> _dirtyChunks = new();
+
+    // Marks from any thread, lock-free. Duplicates are fine: the set dedupes on drain. A mark drained
+    // after the scan that would have seen it is simply scanned next frame, and a mark is enqueued only
+    // after what it announces is published (QueueChunk's SetPacked), so a scan that runs after the
+    // drain that took it sees that state.
+    private readonly ConcurrentQueue<long> _dirtyInbox = new();
 
     // The value owns the claim. An unloaded chunk's old worker must not remove a replacement's
     // claim for the same packed position when it eventually leaves its finally block.
@@ -194,7 +215,9 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
 
     internal void ProcessDirtyChunks(Vector3[] foci)
     {
-        if (_dirtyChunks.IsEmpty) return;
+        // Before the backpressure return too, so the inbox never grows while the backlog is full
+        DrainDirtyInbox();
+        if (_dirtyChunks.Count == 0) return;
 
         // Backpressure (StreamingConfig.MeshBacklogFrames): builds queued, running (at most one per runner) and
         // finished but not uploaded. Uploads, not the workers, bound mesh throughput, so starting past this only
@@ -212,13 +235,13 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         // on sight and missing-neighbor ones are re-added by QueueChunk on arrival.
         var scanned = 0;
 
-        // Lock-free enumeration, no snapshot; removing through it while enumerating is safe
-        foreach (var kvp in _dirtyChunks)
+        // Removing the current entry while enumerating is safe (HashSet.Remove does not invalidate the
+        // enumerator); nothing is added until the loop is done
+        foreach (var key in _dirtyChunks)
         {
             if (++scanned > StreamingConfig.MaxDirtyScanPerFrame)
                 break;
 
-            var key = kvp.Key;
             // Unpacked once per entry and reused by everything below that still speaks Vector3:
             // the distance test, HasAllNeighbors and StartMeshGeneration. The Chunks probe takes
             // the packed key directly - it is the same key this entry is stored under.
@@ -229,7 +252,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
             // Out of range of every focus, or unloaded — just drop the entry
             if (distSq > StreamingConfig.ChunkRadiusSq || !manager.Chunks.TryGetPacked(key, out var chunk))
             {
-                _dirtyChunks.TryRemove(key, out _);
+                _dirtyChunks.Remove(key);
                 continue;
             }
 
@@ -243,19 +266,17 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
             if (!chunk.IsBlockDataReady)
                 continue;
 
-            // Claim the entry BEFORE the neighbor test, and drop a chunk that is still
-            // missing a face neighbor instead of retrying it every frame. QueueChunk
-            // re-dirties all six neighbors of a chunk when it arrives (with its block data
-            // already generated), so the missing neighbor's arrival is what wakes this chunk
-            // back up. Removing first closes the race where that TryAdd would be a no-op
-            // because this entry still existed. This is what lets _dirtyChunks reach empty at
+            // Claim the entry and drop a chunk that is still missing a face neighbor instead
+            // of retrying it every frame. QueueChunk re-dirties all six neighbors of a chunk
+            // when it arrives (with its block data already generated), so the missing
+            // neighbor's arrival is what wakes this chunk back up. This is what lets _dirtyChunks reach empty at
             // rest: the rim chunks of the load sphere never get their outer neighbor until
             // the camera moves, and used to be rescanned every single frame. A chunk whose
             // streamed columns have not arrived is dropped the same way:
             // ClientChunkStreamer.ApplyColumn re-dirties the 3x3 chunk columns around every
-            // column it stores, which is what wakes it.
-            if (!_dirtyChunks.TryRemove(key, out _))
-                continue;
+            // column it stores, which is what wakes it. The arrival's mark reaches the set
+            // through the inbox, drained above or next frame, never lost to this removal.
+            _dirtyChunks.Remove(key);
 
             if (!HasAllNeighbors(pos))
                 continue;
@@ -276,7 +297,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
 
             // Everything past the budget goes back in the dirty set for next frame
             for (var i = startBudget; i < _dirtyCandidates.Count; i++)
-                _dirtyChunks.TryAdd(_dirtyCandidates[i].key, 0);
+                _dirtyChunks.Add(_dirtyCandidates[i].key);
         }
         else
         {
@@ -446,7 +467,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
                 // that hole would bake border artifacts (or dark light and no water), so the
                 // build is dropped and the chunk retried once the world settles
                 if (manager.Chunks.TryGetPacked(key, out live) && ReferenceEquals(live, chunk))
-                    _dirtyChunks.TryAdd(key, 0);
+                    _dirtyInbox.Enqueue(key);
                 return;
             }
 
@@ -469,10 +490,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
     /// <summary>
     /// Marks a chunk as dirty (needs remeshing).
     /// </summary>
-    public void MarkDirty(Vector3 pos)
-    {
-        _dirtyChunks.TryAdd(ChunkKey.Pack(pos), 0);
-    }
+    public void MarkDirty(Vector3 pos) => _dirtyInbox.Enqueue(ChunkKey.Pack(pos));
 
     /// <summary>
     /// Marks every loaded chunk within <paramref name="radiusBlocks"/> of the world-space
@@ -500,8 +518,35 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
             var pos = new Vector3(x, y, z);
             if (skip.HasValue && pos == skip.Value) continue;
             if (manager.Chunks.ContainsKey(x, y, z))
-                _dirtyChunks.TryAdd(ChunkKey.Pack(x, y, z), 0);
+                _dirtyInbox.Enqueue(ChunkKey.Pack(x, y, z));
         }
+    }
+
+    // The chunks one cell edit touches, for MarkEditDirty. Main thread only, like every edit
+    private readonly HashSet<long> _touchedScratch = [];
+
+    /// <summary>
+    /// Queues the async rebuilds a one-cell edit from <paramref name="previous"/> to <paramref name="id"/> needs,
+    /// apart from chunk <paramref name="own"/>, which the caller remeshed synchronously: every loaded chunk in light
+    /// radius when the swap changes light or shadow (<see cref="ChunkCellCache.ChangesLightOrShadow"/>), otherwise
+    /// only the chunks the cell touches (<see cref="ChunkCellCache.AddTouchedChunks"/>), since nothing farther can
+    /// mesh differently. Breaking a flower or growing a rock pile then rebuilds up to three chunks instead of the
+    /// ~26 of the light radius.
+    /// </summary>
+    public void MarkEditDirty(Vector3 cell, ushort previous, ushort id, Vector3 own)
+    {
+        if (ChunkCellCache.ChangesLightOrShadow(previous, id))
+        {
+            MarkAreaDirty(cell, cell + Vector3.One, LightingConfig.LightPropagationRadius, skip: own);
+            return;
+        }
+
+        _touchedScratch.Clear();
+        ChunkCellCache.AddTouchedChunks((int)cell.X, (int)cell.Y, (int)cell.Z, _touchedScratch);
+        var ownKey = ChunkKey.Pack(own);
+        foreach (var key in _touchedScratch)
+            if (key != ownKey && manager.Chunks.ContainsPacked(key))
+                _dirtyInbox.Enqueue(key);
     }
 
     // While a batch of edits is open (BeginBatch .. EndBatch) the chunks they ask an immediate remesh of, each kept
@@ -551,7 +596,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         // ProcessDirtyChunks drops it until ApplyColumn wakes it, so nothing spins.
         if (!HasColumnNeighborhood(chunk, (int)pos.X, (int)pos.Z))
         {
-            _dirtyChunks.TryAdd(key, 0);
+            _dirtyInbox.Enqueue(key);
             return;
         }
 
@@ -559,7 +604,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         if (meshData == null)
         {
             // Lost a face neighbor to an unload mid-call: retry rather than bake a hole in
-            _dirtyChunks.TryAdd(key, 0);
+            _dirtyInbox.Enqueue(key);
             return;
         }
 
@@ -569,7 +614,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         // snapshot and overwrite this fresh mesh; leaving a dirty entry guarantees the
         // post-edit rebuild wins in the end.
         if (_generatingMeshes.ContainsKey(key))
-            _dirtyChunks.TryAdd(key, 0);
+            _dirtyInbox.Enqueue(key);
     }
 
     /// <summary>
@@ -640,13 +685,23 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
     }
 
     /// <summary>Marks the chunk with this packed key dirty; thread-safe, called by QueueChunk on the generation workers and by ApplyStreamedChunk.</summary>
-    internal void MarkDirtyKey(long key) => _dirtyChunks.TryAdd(key, 0);
+    internal void MarkDirtyKey(long key) => _dirtyInbox.Enqueue(key);
 
-    /// <summary>Forgets an unloading chunk's in-flight and dirty entries, in that order (the unload's own order).</summary>
+    /// <summary>Folds every mark posted since the last call into the main-thread set. Main thread only;
+    /// <see cref="ChunkManager"/> calls it every frame, even one with no focus, so the inbox stays bounded.</summary>
+    internal void DrainDirtyInbox()
+    {
+        while (_dirtyInbox.TryDequeue(out var key))
+            _dirtyChunks.Add(key);
+    }
+
+    /// <summary>Forgets an unloading chunk's in-flight and dirty entries, in that order (the unload's own order).
+    /// Main thread only. Drains the inbox first, so a mark posted before the unload is forgotten with it.</summary>
     internal void ForgetChunk(long key)
     {
         _generatingMeshes.TryRemove(key, out _);
-        _dirtyChunks.TryRemove(key, out _);
+        DrainDirtyInbox();
+        _dirtyChunks.Remove(key);
     }
 
     /// <summary>Empties every table of the pipeline for <see cref="ChunkManager.ReleaseAll"/>, under its precondition (no worker, no runner).</summary>
@@ -659,6 +714,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         // Empty by the precondition, drained anyway so no chunk reference outlives the world
         while (_pendingMeshWork.TryDequeue(out _)) { }
 
+        _dirtyInbox.Clear();
         _dirtyChunks.Clear();
         _generatingMeshes.Clear();
         _applyScratch.Clear();

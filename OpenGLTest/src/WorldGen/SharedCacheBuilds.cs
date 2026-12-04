@@ -3,7 +3,7 @@ using System;
 namespace VoxelEngine.WorldGen;
 
 /// <summary>
-/// Which threads share their <see cref="GenerationalCache{TKey,TValue}"/> misses (PERF G16). A thread that has called
+/// Which threads share their <see cref="GenerationalCache{TKey,TValue}"/> misses (PERF G17). A thread that has called
 /// <see cref="JoinOnThisThread"/> and misses a key another joined thread is already building waits for that build
 /// and takes its value instead of building the same value again; a thread that has not joined computes its own copy,
 /// as every thread did before. Only the background generators join (the chunk-generation and LOD workers, all

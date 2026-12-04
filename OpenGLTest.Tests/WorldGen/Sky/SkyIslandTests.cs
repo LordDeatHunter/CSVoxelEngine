@@ -15,7 +15,8 @@ namespace VoxelEngine.Tests.WorldGen.Sky;
 /// than small ones, islands that keep their gap or hang clear over one another, an island list that never
 /// overflows its shared buffer, a domed top over a tapering underside, several shapes among the larger
 /// islands, each inside the band, generated chunks that equal the point query across chunk seams, two
-/// neighboring stamps that equal one union stamp, and a layout that follows the world seed.
+/// neighboring stamps that equal one union stamp, and a layout that follows the world seed, a repeated island box
+/// included.
 /// </summary>
 [Collection("Worldgen seed")]
 public sealed class SkyIslandTests
@@ -581,6 +582,43 @@ public sealed class SkyIslandTests
             Assert.NotEmpty(first);
         }
         finally { WorldSeed.Apply(WorldSeed.Default); }
+    }
+
+    [Fact]
+    public void ARepeatedBoxAnswersForTheCurrentSeedOnly()
+    {
+        // CollectIslands remembers a thread's recent boxes: asking one again must give what a fresh walk gives, and a
+        // reseed must never be answered from the previous seed's islands
+        try
+        {
+            WorldSeed.Apply(WorldSeed.Default);
+            var box = FirstBoxHoldingIslands();
+            var first = Collect(box);
+            Assert.Equal(first, Collect(box));
+
+            WorldSeed.Apply(WorldSeed.Default + 7);
+            var reseeded = Collect(box);
+            Assert.NotEqual(first, reseeded);
+            Assert.Equal(reseeded, Collect(box));
+
+            WorldSeed.Apply(WorldSeed.Default);
+            Assert.Equal(first, Collect(box));
+        }
+        finally { WorldSeed.Apply(WorldSeed.Default); }
+    }
+
+    private static (int X, int Z) FirstBoxHoldingIslands()
+    {
+        for (var x = 0; x < 4096; x += Chunk.Size)
+            if (Collect((x, 0)).Length > 0) return (x, 0);
+        throw new InvalidOperationException("no sky island reaches the first 4096 blocks of the x axis");
+    }
+
+    private static SkyIsland[] Collect((int X, int Z) box)
+    {
+        Span<SkyIsland> islands = stackalloc SkyIsland[SkyIslands.MaxIslandsPerBox];
+        var count = SkyIslands.CollectIslands(box.X, box.Z, box.X + Chunk.Size - 1, box.Z + Chunk.Size - 1, islands);
+        return islands[..count].ToArray();
     }
 
     /// <summary>The island centers and the cloud sea columns over a fixed patch of the sky.</summary>

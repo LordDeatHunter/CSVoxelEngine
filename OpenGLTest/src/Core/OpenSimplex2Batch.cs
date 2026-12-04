@@ -8,7 +8,7 @@ namespace VoxelEngine.Core;
 /// <summary>
 /// The worldgen's 3D OpenSimplex2 noise (<see cref="FastNoiseLite"/> with <c>NoiseType.OpenSimplex2</c>, the default
 /// rotation, one octave or FBm at the default lacunarity, gain and weighted strength), evaluated eight points at a
-/// time with AVX2 (PERF G17). A batch is a GL-free twin of the vendored scalar code: every lane runs the same float and
+/// time with AVX2 (PERF G18). A batch is a GL-free twin of the vendored scalar code: every lane runs the same float and
 /// integer operations in the same order (<c>SingleOpenSimplex2</c>'s two lattices, <c>GradCoord</c>'s hash and dot,
 /// <c>GenFractalFBm</c>'s sum), taking both of a branch's sides and keeping the one the scalar code takes, so each
 /// result is bit for bit <see cref="GetNoise(float, float, float)"/> at that point (<c>OpenSimplex2BatchTests</c>).

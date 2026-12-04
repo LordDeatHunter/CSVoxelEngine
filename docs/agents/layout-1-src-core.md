@@ -291,6 +291,7 @@ OpenGLTest/
                                #   accents and plants, ice regions
       JungleGroveConfig.cs     # the jungle groves: cell and chance, cavern size and depth, pond, plants, vines, trees
       PowerConfig.cs           # the power networks: turns a second, a crank's spin, the sweep pace, the longest network
+      PourConfig.cs            # a crucible's pour on the body: lowering and tip timing and angle, the hold point, the bow, the stream's look
       PipeConfig.cs            # the pipes: the item and fluid transfer paces, items per transfer, the longest network
       MachineConfig.cs         # the powered machines: a machine's input cap, a mechanical bellows' stroke pace and press
       OutpostConfig.cs         # the abandoned outposts: cell and chance, hall size and cover, props, huts, gallery
@@ -547,7 +548,9 @@ OpenGLTest/
                                #   ushort, ushort array-texture layer), cube geometry, frustum/plane math, direction tables
       CubeVertexPositions.cs   # the eight named corner positions of the unit cube
       Frustum.cs               # the six normalized view-frustum planes of a view-projection
-                               #   matrix and an allocation-free AABB visibility test
+                               #   matrix and an allocation-free AABB visibility test; MayDraw / WorldBox /
+                               #   MayDrawBox: the exact cull of a model-transformed mesh box, near plane
+                               #   skipped since GL clips past it (FrustumDrawCullTests)
       Plane.cs                 # one plane (normal + distance): Normalize and the signed distance to a point
       Rgba.cs                  # straight (non-premultiplied) 8-bit RGBA color, matching the packing Vertex expects
       UvRect.cs                # an axis-aligned region of one slice of an array texture, in 0..1 UV space

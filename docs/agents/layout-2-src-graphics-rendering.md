@@ -13,7 +13,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       ItemMeshCache.cs         # lazily built extruded-sprite meshes plus their GL textures, one per Item, and the held-model mesh of a 3D item (TryGetShape)
       GpuMemory.cs             # the GPU's dedicated memory from the NVX or ATI extension (null when neither), read once at startup
       HardwareProbe.cs         # the thin GL adapter: GL renderer and vendor, GpuMemory, cores and RAM -> HardwareInfo
-      Mesh.cs                  # an indexed triangle mesh in the shared Vertex layout
+      Mesh.cs                  # an indexed triangle mesh in the shared Vertex layout, with its vertex
+                               #   bounds (BoundsMin/BoundsMax) for the entity draw culls
       Shader.cs                # a compiled GL program from vertex/fragment sources, with
                                #   an optional defines prefix (the CHUNK_DRAW variants); CreateCompute builds a
                                #   compute program (the Hi-Z build and cull)
@@ -489,6 +490,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         LimbFrames.cs          # the arm-frame builders (FrameOf, UpperFrame, ForeFrame, Blend) and the shoulder socket
         PoseBuilder.cs         # assembles the frame's joint pose: gait and jump blend, then swim, mods, jab, throw and use in order
         PoseMods.cs            # the secondary-motion values ComputeMods hands to ApplyMods
+        PourPose.cs            # a crucible poured into a mold: the lower/tip/stream staging, the bow, the arm solved onto the hold
+                               #   point, the bowl carried level and tipped on the palm and the stream's falling arc
         PunchPose.cs           # the jab: phase weights and the two-bone IK that drives the fist along the aim
         SecondaryMotion.cs     # the body-wide mods (landing dip, crouch, flinch, sway, twist, swim tilt, death fall) and ApplyMods
         ShoulderReach.cs       # where each shoulder is pulled toward its reaching arm (the target of the owner's pull springs)
@@ -591,7 +594,10 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   near chunk casters are culled to the box and then to the receiver hull
                                #   (ShadowCasterCull, pixel-identical), so a new shadow-map consumer or a
                                #   new world-program view must add its pyramid there or call KeepAll;
-                               #   entity casters are culled to the box only
+                               #   the mob casters (slimes, rig parts, held items: MayCast) take the same box
+                               #   and receiver tests on their mesh's world box (Frustum.WorldBox) and write
+                               #   only uLightMVP (uModel feeds the sway alone, which no entity vertex has);
+                               #   the other entity casters are not culled
       TerrainPasses.cs         # the chunk and far-LOD draws: RenderLod (each region's visible
                                #   runs, front to back, back faces culled), RenderWorld (opaque, front to back), CullWater (the translucent and
                                #   water draw lists) and RenderWorldTranslucent (back to front); the four chunk
@@ -610,7 +616,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   near-shadow passes
         MobPasses.cs           # the slime, goblin and hell mob draws (RenderSlimes, RenderGoblins, RenderHellMobs),
                                #   the slime mesh and skin, one RigMeshes per clip-animated kind, SlimeTransform,
-                               #   a rigged kind's held items (EntityType.Held) at their hands
+                               #   a rigged kind's held items (EntityType.Held) at their hands; every part, armor
+                               #   shell and held item is skipped when Frustum.MayDraw says it cannot reach a
+                               #   pixel of the pass's view (entity pass and water mirror alike)
         RigMeshes.cs           # one clip-animated kind's rig, part meshes (ordinal-sorted) and skin, PartMatrix
         ObjectPasses.cs        # drops, thrown items, primed TNT, falling blocks, mining debris, a collapsing tower's
                                #   thrown blocks (RenderCollapseDebris) and toppling trees
@@ -669,7 +677,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         GeometryAllocator.cs   # GL-free first-fit free list with coalescing, in units of
                                #   64 vertices / 96 indices; hands out the pools' GeometrySlices;
                                #   ContentVersion moves on every successful allocate and free, never on Grow
-        MeshBufferPool.cs      # recycles the vertex and index lists a mesh build fills
+        MeshBufferPool.cs      # recycles the vertex and index lists a mesh build fills, by size class, and its build scratch
       Overlays/                # drawn over the scene: the UI pass (UiPasses, UIRenderer and its page renderers, the text cache), the damage vignette, the
                                #   selection outline and mining pop, and the world-space healthbars, damage numbers, notice pips and particles
         BillboardPasses.cs     # the world-space billboard draws: healthbars, damage numbers, notice pips and the

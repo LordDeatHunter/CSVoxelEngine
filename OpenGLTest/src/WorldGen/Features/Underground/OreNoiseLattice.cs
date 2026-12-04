@@ -19,7 +19,7 @@ namespace VoxelEngine.WorldGen.Features.Underground;
 /// exactly what <see cref="Exceeds"/> tests when the caller passes that same sum, and it skips a whole
 /// lattice cell only when its largest corner is at or below the threshold plus the rule's lowest shift.
 /// A shift of 0 is the unshifted field bit for bit. The stamp samples every lattice point its host cells need in
-/// AVX2 batches (<see cref="OpenSimplex2Batch"/>, PERF G17), each sample bit for bit the scalar noise
+/// AVX2 batches (<see cref="OpenSimplex2Batch"/>, PERF G18), each sample bit for bit the scalar noise
 /// <see cref="Exceeds"/> reads. A pure function of world position and the noise, and thread-safe: the noise is
 /// read-only after its reseed, and all scratch lives on the stack.
 /// </summary>

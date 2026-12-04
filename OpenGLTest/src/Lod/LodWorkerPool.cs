@@ -118,7 +118,7 @@ internal sealed class LodWorkerPool(LodManager owner, LodRegionClaims claims)
 
     private void WorkerLoop()
     {
-        // Shares column and site builds with the chunk-generation workers (PERF G16)
+        // Shares column and site builds with the chunk-generation workers (PERF G17)
         SharedCacheBuilds.JoinOnThisThread();
         while (_isRunning)
         {

@@ -827,13 +827,22 @@ and alloys it, and `visual-examples/multiblock-models.json` films all three stru
 from the front, above and behind.
 
 **Casting** (`Simulation/CastingManager.cs`, one `CastState` per mold cell) is the other half.
-Right-clicking a fired mold with a crucible binds that tool instance and pours at
-`CastingManager.PourMlPerSecond`, draining the stack a little every frame. An empty mold takes, of
+Pressing right-click on a fired mold with a crucible binds that tool instance (`CastingManager.TryStartPour`, the click's
+outcome `RightClickOutcome.Pour`, which swings no punch and repeats no click), and the pour is a **hold**: the metal runs
+at `CastingManager.PourMlPerSecond`, draining the stack a little every frame, only while the pourer's right-click stays
+down (`PlayerContext.UseHeld`) and its aim is on that mold (`CastState.Flowing`, re-judged every frame from the pourer's
+own raycast). Looking away keeps the pour bound but stops the metal until the aim comes back; letting go unbinds it, and
+only the next press runs it on, both losing nothing (`CastingTests.APourRunsOnlyWhileItsButtonIsHeldOnTheMoldAndResumesOnTheNextHold`).
+The local player's `GameplayInput` feeds the button to `RightClickAction.SetUseHeld` every frame and does not repeat the
+click while a pour holds (`RightClickAction.PourHoldCell`); a client's `Use` press sets the server player's `UseHeld`
+and its release raises a `UseRelease` intent that clears it (`IntentReplay`;
+`GameServerTests.APourRunsOnTheServerWhileThePourersButtonIsHeldAndTheOtherClientSeesIt`). The pourer lowers and tips
+the crucible over the mold and a molten stream runs from its lip (see "Crucible pour" in `animation.md`). An empty mold takes, of
 the vessel's molten metals it has a cast recipe for, the one with the most ml (`CastingManager.PourRecipe`,
 the lowest material id on a tie), and a half-filled one only more of the metal it was started with,
-so a mixed crucible pours one metal and keeps the rest. The pour **pauses**
+so a mixed crucible pours one metal and keeps the rest. The pour also **stops**
 (losing nothing) when the crucible is deselected, carried out of `World.InteractionReach` or emptied
-of that metal, and another right-click resumes it. The frame that completes
+of that metal, and another held right-click resumes it. The frame that completes
 the fill starts the cooling instead of cooling in the same frame, so the two phases are never
 ambiguous; `Cool01` then runs 0..1 over the recipe's `coolSeconds` and the liquid dissolves into
 the result through `CastingRenderer.LiquidAlpha` / `ResultAlpha`, a complementary `MathUtils.SmoothStep`
@@ -853,8 +862,8 @@ server never routes through an interaction (`RightClickPriorityTests`, the crouc
 straight back when the tools pool is full), a crucible stands one in, a melt input charges it, fuel
 goes into the hearth, a **firestarter falls through** to its own `Item.OnUse` so it can strike and
 spend durability, and a **block in hand falls through** to placement against the structure — any
-other click on a kiln is spent. On a mold: a crucible click is spent either way, so a refused pour
-never places anything, while a block in hand still falls through and molds can be stacked against
+other click on a kiln is spent. On a mold: a crucible click is spent either way (a started pour as
+`RightClickOutcome.Pour`, its cell in `BlockInteractions.LastPourCell`), so a refused pour never places anything, while a block in hand still falls through and molds can be stacked against
 each other. After the mold step comes `TryToggleOpenable`: a click on an openable block (a
 trapdoor, either half of a door, which swings both) flips its open bit whatever is in hand, so
 nothing places against it. Then `TryOpenSpellTable`: a click on a `spellBuilder` block with anything

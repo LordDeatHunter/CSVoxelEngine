@@ -66,11 +66,13 @@ internal static class ChunkMeshBuilder
         {
             FillPaddedSnapshot(padded, paddedState, neighborBlocks, neighborStates);
             FillLightSnapshot(lightBlocks, neighborBlocks);
+            Span<ushort> lampIds = stackalloc ushort[MaxLampIds];
+            var emitterChunks = EmitterChunks(neighborBlocks, lampIds, out var lampIdCount);
             var visibility = ChunkVisibility.Compute(neighborBlocks[13]!);
             scratch.ClearNeighbors();
             Array.Clear(sunLight, 0, LightCount);
             Array.Clear(blockLight, 0, LightCount);
-            var anyTinted = ComputeLight(chunk, lightBlocks, sunLight, blockLight, queue);
+            var anyTinted = ComputeLight(chunk, lightBlocks, sunLight, blockLight, queue, emitterChunks, lampIds[..lampIdCount]);
             // Keep the chunk's own cells of the flood for entity lighting: a fresh array owned
             // by this build alone, published by UpdateMesh with the mesh it belongs to. A chunk
             // lit by colored light appends a second half holding each cell's color slot.
@@ -271,12 +273,14 @@ internal static class ChunkMeshBuilder
     private static ChunkMeshData GenerateMeshDataFromSnapshot(Chunk chunk, ushort[] padded, byte[] paddedState,
         byte[] sunLight, byte[] blockLight, MeshBufferPool pool, bool greedy, WoodDamage chopDamage, SwingingCells swinging)
     {
-        // Rented, not allocated: ChunkManager returns them once the mesh is on the GPU. The blended lists are rented
-        // only at their first emission: a dry chunk must not consume pooled wet buffers, since empty translucent
-        // lists are deliberately not retained by the chunk pool.
+        // The opaque lists are a pooled build scratch, copied into pooled lists of the right size at the end
+        // (MeshBufferPool.TakeBuilt), which ChunkManager returns once the mesh is on the GPU. The blended lists are
+        // rented only at their first emission: a dry chunk must not consume pooled wet buffers, since empty
+        // translucent lists are deliberately not retained by the chunk pool.
+        var scratch = pool.RentBuildScratch();
         var emitter = new VoxelEmitter(padded, paddedState, sunLight, blockLight, MeshScratch.Current.Columns,
             (int)chunk.Position.X * Size, chunk.LowerBoundY, (int)chunk.Position.Z * Size, pool, chopDamage, swinging,
-            pool.RentVertices(), pool.RentIndices());
+            scratch.Vertices, scratch.Indices);
 
         if (greedy)
             ChunkMesher.EmitGreedyFaces(MeshScratch.Current, padded, paddedState, chunk.LowerBoundY,
@@ -292,7 +296,8 @@ internal static class ChunkMeshBuilder
             emitter.Emit(x, y, z);
         }
 
-        return new ChunkMeshData(emitter.Vertices, emitter.Indices, emitter.TVertices ?? new List<Vertex>(),
+        var (vertices, indices) = pool.TakeBuilt(emitter.Vertices, emitter.Indices);
+        return new ChunkMeshData(vertices, indices, emitter.TVertices ?? new List<Vertex>(),
             emitter.TIndices ?? new List<ushort>(), emitter.HasWater)
         {
             HotFluidVents = emitter.Vents?.ToArray(), SpringVents = emitter.SpringVents?.ToArray(),

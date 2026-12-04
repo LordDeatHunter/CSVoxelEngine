@@ -445,10 +445,15 @@ internal sealed class GameplayInput
             Fishing.ResetReel();
         var rightHeld = rightDown && !reeling && !PanelOpen && !pauseMenuView.IsOpen && !chatView.IsOpen && !downed;
         var rightPressed = rightHeld && !rightWasDown;
+        // A crucible pours into a mold only while the button is held (CastingManager)
+        w.RightClick.SetUseHeld(rightHeld);
         switch (rightHeld)
         {
             // A raised guard holds for as long as the button does: no repeated use or placement under it
             case true when w.LocalPlayer.Guard.Held:
+                break;
+            // So does a pour: the press bound it, and repeating the click would only bind it again
+            case true when w.RightClick.PourHoldCell != null:
                 break;
             case true when w.RightClick.IsUseCharging:
                 w.RightClick.UpdateUseCharge((float)deltaTime);

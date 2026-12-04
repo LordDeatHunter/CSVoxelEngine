@@ -123,6 +123,11 @@ public enum NetIntentKind : byte
     /// <summary>The bait menu's pick: <see cref="WorldIntent.Recipe"/> is the bait item put on the selected rod's hook, or 0
     /// to take it off (<see cref="Simulation.Fishing.RodBaiting.Apply"/>).</summary>
     FishBait = 26,
+
+    /// <summary>The use (right) button was let go after a hold that raised a <see cref="Use"/>: the server drops that
+    /// player's <see cref="Player.PlayerContext.UseHeld"/>, which pauses a crucible's pour into a mold (protocol 138).
+    /// Carries nothing beyond the eye and aim and edits no cell.</summary>
+    UseRelease = 27,
 }
 
 /// <summary>Which left-click attack an <see cref="NetIntentKind.Attack"/> intent carries (see
@@ -175,6 +180,7 @@ public enum NetAttackKind : byte
 /// and connection (<see cref="Material"/>) and the station port, plus one (<see cref="Recipe"/>, 0 auto).</item>
 /// <item><see cref="NetIntentKind.AirJump"/>: nothing beyond the eye and aim.</item>
 /// <item><see cref="NetIntentKind.PickRecipe"/>: the machine's cell and the recipe's index (<see cref="Slot"/>, -1 auto).</item>
+/// <item><see cref="NetIntentKind.UseRelease"/>: nothing beyond the eye and aim.</item>
 /// </list>
 /// GL-free and content-free.
 /// </summary>
@@ -246,6 +252,9 @@ public readonly record struct WorldIntent(
         cell is { } c
             ? new(NetIntentKind.Use, eye, direction, (int)c.X, (int)c.Y, (int)c.Z, HasCell: true)
             : new(NetIntentKind.Use, eye, direction);
+
+    public static WorldIntent UseRelease(Vector3 eye, Vector3 direction) =>
+        new(NetIntentKind.UseRelease, eye, direction);
 
     public static WorldIntent Throw(Vector3 eye, Vector3 direction, float charge01) =>
         new(NetIntentKind.Throw, eye, direction, Charge: charge01);

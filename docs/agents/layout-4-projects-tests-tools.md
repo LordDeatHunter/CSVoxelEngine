@@ -142,7 +142,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   mesher (a placed wall reads as its block, waits for every column, culled faces, fluid
                                #   sheets, groups), the cover pass (nothing near the camera, one of chunk and levels per
                                #   chunk volume), draw order, buffer pool, an incomplete region waiting for its last column;
-                               #   LodMeshDensityProbe, a measurement harness printing real regions' vertex budget
+                               #   LodMeshDensityProbe, a measurement harness printing real regions' vertex budget;
+                               #   Cells/LodScanCostProbe, the scanner's ms per column and a hash of every recorded cell
   Magic/                       # the cast rules, pacing and held-staff lookup, the spell effects (bolt flight,
                                #   impact rules, the element impacts on a server world), the stages (beam, aura,
                                #   burst, chain, payload, the hit budget, what a server announces), channeled spells, reagent costs,

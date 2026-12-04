@@ -137,7 +137,7 @@ public class ChunkGenerationWorker(ChunkManager chunkManager, StreamingFocus foc
 
     private void WorkerLoop()
     {
-        // Workers entering a new tree batch, worm cell or outpost plan together build it once (PERF G16)
+        // Workers entering a new tree batch, worm cell or outpost plan together build it once (PERF G17)
         SharedCacheBuilds.JoinOnThisThread();
         while (_isRunning)
         {

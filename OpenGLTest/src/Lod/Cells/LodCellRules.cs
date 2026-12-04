@@ -32,6 +32,14 @@ internal static class LodCellRules
         for (var oy = 0; oy < outSide; oy++)
         for (var oz = 0; oz < outSide; oz++)
         {
+            var o = (ox * outSide + oy) * outSide + oz;
+            if (TryHalveUniform(ids, inSide, solidMinOfEight, ox * 2, oy * 2, oz * 2, out var uniform))
+            {
+                outIds[o] = uniform;
+                outFluidTop[o] = 0;
+                continue;
+            }
+
             int solid = 0, fluid = 0, clear = 0, top = -1;
             var m = 0;
             for (var dx = 0; dx < 2; dx++)
@@ -61,7 +69,6 @@ internal static class LodCellRules
                 }
             }
 
-            var o = (ox * outSide + oy) * outSide + oz;
             outFluidTop[o] = 0;
             if (solid >= solidMinOfEight)
             {
@@ -81,6 +88,25 @@ internal static class LodCellRules
         }
 
         return anyFluid;
+    }
+
+    // The common case of deep stone and open air: all 8 members one solid or clear block. The full rule gives that
+    // block (solid: every member is the most common, exposed or not) or air (clear), with no fluid top, so it is
+    // answered without the member counts. A fluid group still takes the full rule, which works out its top.
+    private static bool TryHalveUniform(ReadOnlySpan<ushort> ids, int inSide, int solidMinOfEight, int x0, int y0,
+        int z0, out ushort id)
+    {
+        var i0 = (x0 * inSide + y0) * inSide + z0;
+        id = ids[i0];
+        var x1 = i0 + inSide * inSide;
+        if (ids[i0 + 1] != id || ids[i0 + inSide] != id || ids[i0 + inSide + 1] != id ||
+            ids[x1] != id || ids[x1 + 1] != id || ids[x1 + inSide] != id || ids[x1 + inSide + 1] != id)
+            return false;
+
+        var kind = MapColors.KindOf(id);
+        if (kind == MapCellKind.Fluid || (kind == MapCellKind.Solid && solidMinOfEight > 8)) return false;
+        if (kind == MapCellKind.Clear) id = 0;
+        return true;
     }
 
     // The most common member of the given kind (only the exposed ones if asked), the first seen winning a tie so the

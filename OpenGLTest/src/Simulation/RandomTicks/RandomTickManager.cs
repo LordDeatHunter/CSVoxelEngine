@@ -116,15 +116,37 @@ public sealed class RandomTickManager
         _cells.FlushDirty();
     }
 
+    // Every chunk offset within the tick radius of a focus, so a tick looks up the few thousand chunks in reach
+    // instead of walking the whole loaded ring
+    private static readonly (int X, int Y, int Z)[] RadiusOffsets = BuildRadiusOffsets();
+
+    private static (int X, int Y, int Z)[] BuildRadiusOffsets()
+    {
+        const int r = SimulationConfig.RandomTickChunkRadius;
+        var offsets = new List<(int X, int Y, int Z)>();
+        for (var x = -r; x <= r; x++)
+        for (var y = -r; y <= r; y++)
+        for (var z = -r; z <= r; z++)
+            if (x * x + y * y + z * z <= SimulationConfig.RandomTickChunkRadiusSq)
+                offsets.Add((x, y, z));
+        return offsets.ToArray();
+    }
+
+    // Each loaded chunk within the radius of any focus once: a chunk a nearer-listed focus also reaches is that one's
     private void TickLoadedChunks(ChunkManager chunks, Vector3[] foci)
     {
-        if (foci.Length == 0) return;
-        foreach (var (_, chunk) in chunks.Chunks.Packed)
+        for (var f = 0; f < foci.Length; f++)
         {
-            if (!chunk.IsBlockDataReady) continue;
-            if (!StreamingFocus.WithinRadius(foci, chunk.Position, SimulationConfig.RandomTickChunkRadiusSq)) continue;
-            if (MemoryMarshal.Cast<ushort, char>(chunk.Storage.IdSpan).IndexOfAny(_tickingIds) < 0) continue;
-            TickChunk(chunk);
+            var focus = foci[f];
+            foreach (var (dx, dy, dz) in RadiusOffsets)
+            {
+                var position = focus + new Vector3(dx, dy, dz);
+                if (StreamingFocus.WithinRadius(foci.AsSpan(0, f), position, SimulationConfig.RandomTickChunkRadiusSq))
+                    continue;
+                if (!chunks.Chunks.TryGetValue(position, out var chunk) || !chunk.IsBlockDataReady) continue;
+                if (MemoryMarshal.Cast<ushort, char>(chunk.Storage.IdSpan).IndexOfAny(_tickingIds) < 0) continue;
+                TickChunk(chunk);
+            }
         }
     }
 

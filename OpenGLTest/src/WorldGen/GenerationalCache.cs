@@ -109,12 +109,12 @@ namespace VoxelEngine.WorldGen;
 /// running could insert into an old node. The caller must serialize the clear with all readers,
 /// including direct callers outside a World.</para>
 ///
-/// <para><b>12. Joined threads share a miss (PERF G16).</b> A thread that joined
+/// <para><b>12. Joined threads share a miss (PERF G17).</b> A thread that joined
 /// <see cref="SharedCacheBuilds"/> claims a key before building it, in a per-instance in-flight map; a joined thread
 /// that misses a claimed key waits for that build and returns its value, so concurrent workers entering a new tree
 /// batch, worm cell or outpost plan build it once instead of once each. The owner publishes into the generations
 /// before it releases its claim, and re-probes them after claiming, so a key is built at most once per residency in
-/// the common race too. A thread that has not joined never claims and never waits (the pre-G16 path). If the
+/// the common race too. A thread that has not joined never claims and never waits (the pre-G17 path). If the
 /// owner's factory throws, its waiters build the value themselves, exactly as without sharing. Values stay
 /// interchangeable by point 1, so sharing changes only how often a factory runs, never what a caller gets.</para>
 /// </summary>
