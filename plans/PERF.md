@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-04 (F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -144,6 +144,23 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   generate the real world minus one feature (or with one feature only) and narrow F24 down segment by segment.
   **Invariant**: with the variable unset, worldgen is byte-identical (the tier-1 JIT folds a `static readonly` bool
   like a const); worldgen stays a pure function of position and seed.
+
+- [ ] **`F34` The near shadow cascade is vertex-bound** - P1, L. **Measured** (2026-12-04, Quadro T1000 Max-Q, Release,
+  the perf-lab worldgen pose, in-process A/B with the mode flipped every profiler line so other sessions' load hits every
+  mode alike, 3+ blocks per mode): with F33 at Medium, `shadowNear` is the biggest pass after `worldPass`: ~10.4-10.6 GPU
+  ms for ~216 caster chunks and ~6 M indices a frame, against `worldPass` ~11.2 for the whole opaque view. Toggle prices
+  at that pose (High, GPU ms): shadows 14.5 (near ~10.4, far ~4.1 before F33), `worldPass` ~11.2, every other pass
+  (clouds, godrays, contact AO, bloom, post, ui, water at that pose) under 1 ms each; the mirror ~0 there (F26's
+  `WaterSight` skips it). It is the vertex count, not fill: the 2048-texel map over a 90-block box is cheap to raster.
+  - **Ruled out on the way** (each within noise): leaving the mirror pyramid out of `ShadowCasterCull` (3 of 216 casters,
+    F26 item 5), a front-to-back caster sort along the light, and skipping the opaque-layer fetch for full cubes. Front-face
+    culling in the depth pass is not pixel-identical (thin and one-sided geometry, the normal-offset bias), so not tried.
+  - **Ideas**: (1) a depth-only caster mesh per chunk built on the mesh worker: the greedy mesher splits quads at every
+    texture, tint, AO and light change, none of which a depth map sees, so a position-only greedy pass over solid cells
+    should merge far more (estimate from the far LOD's 26-36% drop for removing AO alone); (2) a lower near-map resolution
+    or radius as a further Shadow Quality step (a visible change, so behind the option). **Verify**: in-process A/B on
+    `shadowNear` GPU and indices per frame, plus `visual-examples/far-shadow.json` for pixels. **Invariant**: identical
+    shadows at High.
 
 ### B. Worldgen, meshing and streaming
 
@@ -416,6 +433,24 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Shadow Quality: the far cascade's re-render rate (F33, 2026-12-04)**. The cached far map (352 blocks, ~1,100 chunks
+  and ~18 M indices a render) re-rendered whenever the sun turned half a far texel, ~5.4 times a second at any frame
+  rate, plus on every caster geometry version bump after 4 frames (random ticks bump it every few frames in a settled
+  world). The new Graphics option **Shadow Quality** (`GameSettings.ShadowQuality`, `ShadowQualities`, see "Graphics
+  presets" in `docs/agents/launch-and-saves.md`) keeps those limits at High (pixel-identical to before), loosens them
+  at Medium (2 texels of turn, 120 frames of age, 20 frames before a caster change counts: `FarShadowReuse.Tolerance`)
+  and draws no far cascade at Low. The Medium preset now takes Medium.
+  - **Measured** (Quadro T1000 Max-Q, Release, perf-lab worldgen pose at VOXEL_TIME=147, in-process A/B cycling
+    High/Medium/Low/High one profiler line each, 4 runs): `shadowFar` GPU 3.01 -> 0.95 ms (Medium) -> 0.02 (Low), far
+    renders per frame 0.215 -> 0.038 -> 0; `shadowNear` (~10.55) and `worldPass` (~11.3) unchanged across modes.
+    Flat/void lab (`tools/perf-lab.ps1 -Graphics 'high;high,shadowquality=1;high,shadowquality=0' -Repeat 3`):
+    identical at every level (medians of 3: flat 4.9 ms frame / 4.45 GPU, `shadowFar` <= 0.04; void 2.72 / 2.26), as
+    expected with almost no far casters: the win is the generated world's, where the far box holds real terrain.
+  - **Look**: Medium is indistinguishable in a still shot; far shadows step about once a second instead of creeping. Low
+    ends shadows at the near box's edge (`ShadowCascade.NeverSampled` makes the far lookup's fade 0, no shader change).
+  - **Tried and dropped**: an exact far caster watch (a signature over the far box's caster chunks instead of the global
+    pool version) saved only ~5% of far renders at 0.36 ms CPU a check; random ticks really do change far casters.
 
 - **The far LOD from real blocks (F27, 2026-12-04; plans/LOD.md)**. The noise shell and its instanced tree proxies
   are gone; regions are meshed from recorded real blocks, drawn exclusively of the chunks, with no per-corner AO (so
