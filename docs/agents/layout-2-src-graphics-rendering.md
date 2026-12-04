@@ -701,7 +701,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   (hovered row lit, chosen one gold); used by DevStudio's quest editor
         DamageVignetteRenderer.cs # full-screen damage vignette: one oversized triangle with
                                   #   a radial fragment gradient, drawn inside the UI pass
-        EntityHealthbarRenderer.cs # five hearts floating above every live mob, always facing the camera
+        EntityHealthbarRenderer.cs # five hearts floating above every live mob, always facing the camera: one draw, the
+                               #   rows (center + HeartFills) in an SSBO at binding 4, the quads built from the
+                               #   vertex id by entity-heartrow-vertex.glsl on a two-slice sprite (shell, full)
         SideConfigRenderer.cs  # the wrench's side configuration panel: a row per side, LINKED/CUT, the four roles in EnderIO colors
         ForgeRenderer.cs       # a work station's recipe list: the station's name, the stacked input, a grid of recipe cards
                                #   (result icon, rarity name, input cost) with a hover look, CLOSE; geometry from ForgeLayout

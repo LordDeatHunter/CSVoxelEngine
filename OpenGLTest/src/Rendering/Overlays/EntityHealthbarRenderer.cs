@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Numerics;
 using Silk.NET.OpenGL;
 using VoxelEngine.Data;
 using VoxelEngine.Entities;
+using StbImageSharp;
 using VoxelEngine.Graphics;
 
 namespace VoxelEngine.Rendering.Overlays;
@@ -16,7 +18,10 @@ namespace VoxelEngine.Rendering.Overlays;
 /// occlude against terrain and fog out with distance like the other billboard batches.
 /// Each heart is an empty shell with a left-aligned fill overlay cropped to the exact
 /// fraction, so the row reads the HP percentage whatever the entity's pool is.
-/// Back-to-front so the blend reads correctly. Main thread only.
+/// Back-to-front so the blend reads correctly. One draw for every row: the CPU writes each row's center and heart
+/// fills (<see cref="HeartFills"/>) into an SSBO at binding 4, and <c>entity-heartrow-vertex.glsl</c> builds the quads
+/// from the vertex id, every empty shell first and every fill over them, on a two-slice sprite (shell, full heart).
+/// Main thread only.
 /// </summary>
 public sealed class EntityHealthbarRenderer : IDisposable
 {
@@ -34,70 +39,83 @@ public sealed class EntityHealthbarRenderer : IDisposable
     private const float HeartUMin = 1f / 32f;
     private const float HeartUMax = 31f / 32f;
 
+    // Binding point of the HeartRows SSBO (entity-heartrow-vertex.glsl); 0-3 are the chunk draws', the tile
+    // materials', the Hi-Z cull's and the entity instances'
+    private const uint RowsBinding = 4;
+
+    // Floats per row in the SSBO: the center, then a fill per heart
+    private const int RowFloats = 3 + HeartCount;
+
     private readonly GL _gl;
     private readonly Shader _shader;
+    private readonly int _locVp;
+    private readonly int _locCameraPos;
+    private readonly int _locRight;
+    private readonly int _locUp;
+    private readonly int _locRowCount;
+    private readonly int _locFogColor;
+    private readonly int _locFogNear;
+    private readonly int _locFogFar;
+    // No vertex buffer: the quads come from the vertex id, but a core context still needs a VAO bound to draw
     private readonly uint _vao;
-    private readonly uint _vbo;
-    private readonly uint _ebo;
-    private readonly uint _heartTexture;
-    private readonly uint _heartEmptyTexture;
-    private readonly int _maxQuads;
+    private readonly uint _rowsBuffer;
+    // Slice 0 the empty shell, slice 1 the full heart
+    private readonly uint _hearts;
     private bool _disposed;
 
-    private readonly Vertex[] _verts;
+    private readonly float[] _rows;
     private readonly float[] _depths;
     private readonly int[] _order;
-    private readonly float[] _fills = new float[HeartCount];
-
-    // Corner signs in the winding the billboard batches share: bottom-left, top-left,
-    // top-right, bottom-right.
-    private static readonly (float X, float Y)[] CornerSigns =
-        [(-1f, -1f), (-1f, 1f), (1f, 1f), (1f, -1f)];
 
     public EntityHealthbarRenderer(GL gl)
     {
         _gl = gl;
-        _maxQuads = MobConfig.MobsMaxAlive * HeartCount;
         _shader = new Shader(gl,
-            FileUtils.ReadFile("assets/shaders/entity-healthbar-vertex.glsl"),
+            FileUtils.ReadFile("assets/shaders/entity-heartrow-vertex.glsl"),
             FileUtils.ReadFile("assets/shaders/entity-healthbar-fragment.glsl"));
         _shader.Use();
         _shader.SetUniform("uSprite", 0);
-        _heartTexture = TextureLoader.LoadFromFile(gl, HeartSpritePath, srgb: true);
-        _heartEmptyTexture = TextureLoader.LoadFromFile(gl, HeartEmptySpritePath, srgb: true);
+        _shader.SetUniform("uSize", MobConfig.EntityHeartSizeBlocks);
+        _shader.SetUniform("uHearts", HeartCount);
+        _shader.SetUniform("uHeartU", new Vector2(HeartUMin, HeartUMax));
+        _locVp = _shader.GetUniformLocation("uVP");
+        _locCameraPos = _shader.GetUniformLocation("uCameraPos");
+        _locRight = _shader.GetUniformLocation("uRight");
+        _locUp = _shader.GetUniformLocation("uUp");
+        _locRowCount = _shader.GetUniformLocation("uRowCount");
+        _locFogColor = _shader.GetUniformLocation("uFogColor");
+        _locFogNear = _shader.GetUniformLocation("uFogNear");
+        _locFogFar = _shader.GetUniformLocation("uFogFar");
+        _hearts = LoadHearts(gl);
 
-        _verts = new Vertex[_maxQuads * 4];
+        _rows = new float[MobConfig.MobsMaxAlive * RowFloats];
         _depths = new float[MobConfig.MobsMaxAlive];
         _order = new int[MobConfig.MobsMaxAlive];
 
-        var indices = new ushort[_maxQuads * 6];
-        for (var i = 0; i < _maxQuads; i++)
-        {
-            var v = (ushort)(i * 4);
-            var o = i * 6;
-            indices[o + 0] = v;
-            indices[o + 1] = (ushort)(v + 1);
-            indices[o + 2] = (ushort)(v + 2);
-            indices[o + 3] = v;
-            indices[o + 4] = (ushort)(v + 2);
-            indices[o + 5] = (ushort)(v + 3);
-        }
-
         _vao = gl.GenVertexArray();
-        gl.BindVertexArray(_vao);
+        _rowsBuffer = gl.GenBuffer();
+        gl.BindBuffer(BufferTargetARB.ShaderStorageBuffer, _rowsBuffer);
+        gl.BufferData(BufferTargetARB.ShaderStorageBuffer, (nuint)(_rows.Length * sizeof(float)), ReadOnlySpan<float>.Empty,
+            BufferUsageARB.DynamicDraw);
+        // Bound once for good: nothing else binds this point
+        gl.BindBufferBase(BufferTargetARB.ShaderStorageBuffer, RowsBinding, _rowsBuffer);
+    }
 
-        _vbo = gl.GenBuffer();
-        gl.BindBuffer(BufferTargetARB.ArrayBuffer, _vbo);
-        gl.BufferData<Vertex>(BufferTargetARB.ArrayBuffer,
-            (nuint)(_verts.Length * Vertex.Size), _verts, BufferUsageARB.DynamicDraw);
+    // The empty shell and the full heart as the two slices of one sprite, sampled exactly as two single-slice ones
+    private static uint LoadHearts(GL gl)
+    {
+        var empty = LoadImage(HeartEmptySpritePath);
+        var full = LoadImage(HeartSpritePath);
+        if (empty.Width != full.Width || empty.Height != full.Height)
+            throw new InvalidOperationException(
+                $"'{HeartEmptySpritePath}' and '{HeartSpritePath}' must be the same size to share a sprite.");
+        return TextureLoader.UploadArray(gl, [empty.Data, full.Data], empty.Width, empty.Height, srgb: true);
+    }
 
-        _ebo = gl.GenBuffer();
-        gl.BindBuffer(BufferTargetARB.ElementArrayBuffer, _ebo);
-        gl.BufferData<ushort>(BufferTargetARB.ElementArrayBuffer,
-            (nuint)(indices.Length * sizeof(ushort)), indices, BufferUsageARB.StaticDraw);
-
-        Mesh.ConfigureVertexAttribs(gl);
-        gl.BindVertexArray(0);
+    private static ImageResult LoadImage(string path)
+    {
+        using var stream = File.OpenRead(path);
+        return ImageResult.FromStream(stream, ColorComponents.RedGreenBlueAlpha);
     }
 
     /// <summary>
@@ -131,8 +149,8 @@ public sealed class EntityHealthbarRenderer : IDisposable
         bodyCenterY + headAboveCenter + MobConfig.EntityHealthbarLiftBlocks;
 
     /// <summary>
-    /// Draws one five-heart row above each mob as two blended, depth-tested batches with
-    /// no depth writes: first every empty shell, then every non-empty fill over them.
+    /// Draws one five-heart row above each mob in one blended, depth-tested draw with no depth writes: every empty
+    /// shell first, then every non-empty fill over them, each far to near.
     /// </summary>
     public void Render(IReadOnlyList<Mob> mobs, Matrix4x4 viewProj, Vector3 cameraPos,
         Vector3 forward, Vector3 fogColor, float fogNear, float fogFar)
@@ -142,8 +160,6 @@ public sealed class EntityHealthbarRenderer : IDisposable
 
         forward.BillboardBasis(out var right, out var up);
 
-        var size = MobConfig.EntityHeartSizeBlocks;
-
         for (var i = 0; i < count; i++)
         {
             _depths[i] = Vector3.DistanceSquared(mobs[i].Position, cameraPos);
@@ -151,98 +167,39 @@ public sealed class EntityHealthbarRenderer : IDisposable
         }
         Array.Sort(_depths, _order, 0, count);
 
+        // Far to near: each row's center over the mob's head, then its hearts' fills
+        for (var slot = 0; slot < count; slot++)
+        {
+            var mob = mobs[_order[count - 1 - slot]];
+            var at = slot * RowFloats;
+            _rows[at] = mob.Position.X;
+            _rows[at + 1] = BarCenterY(mob.Position.Y, mob.HeadAboveCenter);
+            _rows[at + 2] = mob.Position.Z;
+            HeartFills(mob.Health, mob.MaxHealth, _rows.AsSpan(at + 3, HeartCount));
+        }
+        _gl.NamedBufferSubData(_rowsBuffer, 0, (nuint)(count * RowFloats * sizeof(float)),
+            new ReadOnlySpan<float>(_rows, 0, count * RowFloats));
+
         _shader.Use();
-        _shader.SetUniform("uVP", viewProj);
-        _shader.SetUniform("uCameraPos", cameraPos);
-        _shader.SetUniform("uFogColor", fogColor);
-        _shader.SetUniform("uFogNear", fogNear);
-        _shader.SetUniform("uFogFar", fogFar);
+        _shader.SetUniform(_locVp, viewProj);
+        _shader.SetUniform(_locCameraPos, cameraPos);
+        _shader.SetUniform(_locRight, right);
+        _shader.SetUniform(_locUp, up);
+        _shader.SetUniform(_locRowCount, count);
+        _shader.SetUniform(_locFogColor, fogColor);
+        _shader.SetUniform(_locFogNear, fogNear);
+        _shader.SetUniform(_locFogFar, fogFar);
 
         _gl.Enable(EnableCap.Blend);
         _gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
         _gl.DepthMask(false);
+        _gl.ActiveTexture(TextureUnit.Texture0);
+        _gl.BindTexture(TextureTarget.Texture2DArray, _hearts);
         _gl.BindVertexArray(_vao);
-        _gl.BindBuffer(BufferTargetARB.ArrayBuffer, _vbo);
-
-        // Every empty shell first, far to near.
-        var quads = 0;
-        for (var slot = 0; slot < count; slot++)
-        {
-            var mob = mobs[_order[count - 1 - slot]];
-            var center = new Vector3(mob.Position.X,
-                BarCenterY(mob.Position.Y, mob.HeadAboveCenter),
-                mob.Position.Z);
-            for (var h = 0; h < HeartCount; h++)
-            {
-                var heartCenter = center + right * ((h - (HeartCount - 1) * 0.5f) * size);
-                WriteQuad(quads * 4, heartCenter, size, right, up, HeartUMin, HeartUMax);
-                quads++;
-            }
-        }
-        DrawBatch(_heartEmptyTexture, quads);
-
-        // Then the fills over them: each heart's fraction as a left-aligned overlay cropped
-        // to that fraction of the sprite, so the row reads the exact percentage.
-        quads = 0;
-        for (var slot = 0; slot < count; slot++)
-        {
-            var mob = mobs[_order[count - 1 - slot]];
-            HeartFills(mob.Health, mob.MaxHealth, _fills);
-            var center = new Vector3(mob.Position.X,
-                BarCenterY(mob.Position.Y, mob.HeadAboveCenter),
-                mob.Position.Z);
-            for (var h = 0; h < HeartCount; h++)
-            {
-                var fill = _fills[h];
-                if (fill <= 0f) continue;
-                var heartCenter = center + right * ((h - (HeartCount - 1) * 0.5f) * size);
-                var width = size * fill;
-                var fillCenter = heartCenter + right * ((width - size) * 0.5f);
-                WriteQuad(quads * 4, fillCenter, width, right, up,
-                    HeartUMin, HeartUMin + (HeartUMax - HeartUMin) * fill);
-                quads++;
-            }
-        }
-        DrawBatch(_heartTexture, quads);
-
+        // Six vertices a heart, every row twice (the shells, then the fills)
+        _gl.DrawArrays(PrimitiveType.Triangles, 0, (uint)(count * HeartCount * 6 * 2));
         _gl.BindVertexArray(0);
         _gl.DepthMask(true);
-    }
-
-    private void WriteQuad(int baseVert, Vector3 center, float width, Vector3 right, Vector3 up,
-        float uMin, float uMax)
-    {
-        var size = MobConfig.EntityHeartSizeBlocks;
-        var halfW = width * 0.5f;
-        var halfH = size * 0.5f;
-        // V=0 is the image top (rows upload top-first), so the quad top takes V=0,
-        // exactly like the HUD hearts.
-        Span<Vector2> uvs = stackalloc Vector2[4];
-        uvs[0] = new Vector2(uMin, 1f);
-        uvs[1] = new Vector2(uMin, 0f);
-        uvs[2] = new Vector2(uMax, 0f);
-        uvs[3] = new Vector2(uMax, 1f);
-        for (var c = 0; c < 4; c++)
-        {
-            var (sx, sy) = CornerSigns[c];
-            _verts[baseVert + c] = new Vertex(
-                center + right * (sx * halfW) + up * (sy * halfH),
-                255, 255, 255, 255, uvs[c], 1f, 0f, Vector3.UnitY);
-        }
-    }
-
-    private void DrawBatch(uint texture, int quads)
-    {
-        if (quads == 0) return;
-        _gl.ActiveTexture(TextureUnit.Texture0);
-        _gl.BindTexture(TextureTarget.Texture2DArray, texture);
-        _gl.BufferSubData<Vertex>(BufferTargetARB.ArrayBuffer, 0,
-            new ReadOnlySpan<Vertex>(_verts, 0, quads * 4));
-        unsafe
-        {
-            _gl.DrawElements(PrimitiveType.Triangles, (uint)(quads * 6),
-                DrawElementsType.UnsignedShort, null);
-        }
     }
 
     public void Dispose()
@@ -250,10 +207,8 @@ public sealed class EntityHealthbarRenderer : IDisposable
         if (_disposed) return;
         _disposed = true;
         _shader.Dispose();
-        _gl.DeleteTexture(_heartTexture);
-        _gl.DeleteTexture(_heartEmptyTexture);
-        _gl.DeleteBuffer(_vbo);
-        _gl.DeleteBuffer(_ebo);
+        _gl.DeleteTexture(_hearts);
+        _gl.DeleteBuffer(_rowsBuffer);
         _gl.DeleteVertexArray(_vao);
         GC.SuppressFinalize(this);
     }

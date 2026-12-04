@@ -45,7 +45,7 @@ center), `Health`/`IsDead`, `Facing` (yaw, the model faces -Z at 0), `HitFlash`,
 manager has run and before `ThrowAction.UpdateThrown`, so a mob killed or despawned this frame is never hit or given
 a healthbar. The punch, the slice, the player's thrown items (`ThrownProjectile.Update`, an AABB overlap
 against each mob's body box, so a tall goblin is hit through its head and shins) and the healthbars
-(`EntityHealthbarRenderer`, buffers sized by `MobConfig.MobsMaxAlive`, the hard cap
+(`EntityHealthbarRenderer`, one draw whose row buffer is sized by `MobConfig.MobsMaxAlive`, the hard cap
 below) all read that one list. The render passes keep one list per kind, because the meshes differ; `ReflectionEntities`
 carries the slimes, the goblins and every clip-animated kind's list (`Rigged`: realm, cave and tower mobs, the Skeleton
 King, wildlife; `WorldRenderer.RiggedKinds`), which the water mirror draws through `MobPasses.DrawMirrorMobs` like the entity pass (`RenderMobs`). Ring spawning on dry, loaded forest surface goes through `Simulation/MobSpawner.cs`

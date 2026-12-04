@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-05 (F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -88,9 +88,6 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   - **Since** (2026-12-04, Quadro T1000 Max-Q laptop, headless 16,810-chunk ring, 8 interleaved samples): the sweeps walk
     `ChunkMap.Packed` instead of the locked `ConcurrentDictionary.Values` copy, 134,680 -> 184 B a sweep (no LOH copy),
     time unchanged at 2.3-4.3 ms: what is left is the per-chunk pointer chase into each palette. The index is the fix.
-
-- [ ] **`F29` Mob healthbars** - P3, S. ~4% of `WorldRenderer.Render` main-thread samples on the crowd (2026-12-04,
-  sampled): one small draw per damaged mob. Batch them into one dynamic buffer per frame.
 
 - [ ] **`F22` Map scanning** - P3, S. `MapTracker.ScanDue` / `MapColumnScanner`: 4.0% of the main thread at the surface
   (2026-12-01). Budget it in us per frame, or move the column scan to a worker. **Files**: `Map/`.
@@ -503,6 +500,15 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Mob heart rows built on the GPU (F29, 2026-12-05, branch perf-instancing)**. The rows were already two draws (every
+  shell, then every fill), not one per mob as the entry assumed; the cost was the CPU writing 4 `Vertex`es a heart quad
+  (up to ten quads a mob) and uploading them twice a frame. Now the CPU writes each row's center and `HeartFills` (8
+  floats a mob) into an SSBO and `entity-heartrow-vertex.glsl` builds the quads from the vertex id, the same quad math
+  term for term, shells then fills in one draw on a two-slice sprite (shell, full heart).
+  - **Measured** (same machine and A/B setup as F28, 2 rounds): `godPass` CPU (where the rows draw) at 300 mobs 0.51 /
+    0.30 -> 0.10 / 0.05 ms, at 50 mobs 0.17 / 0.19 -> 0.06 / 0.02; upload at 300 mobs ~384 KB -> 9.6 KB a frame, 2 draws
+    -> 1. **Look**: the `mob-looks.json` hit shot's partial hearts match the baseline's.
 
 - **Instanced mob draws (F28, 2026-12-05, branch perf-instancing)**. Every visible mob part, armor shell and held item
   was its own `glDrawElements` with a model + MVP upload (and the look and light uniforms on a change), in the entity
