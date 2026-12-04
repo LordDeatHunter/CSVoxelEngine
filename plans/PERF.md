@@ -145,6 +145,27 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   **Invariant**: with the variable unset, worldgen is byte-identical (the tier-1 JIT folds a `static readonly` bool
   like a const); worldgen stays a pure function of position and seed.
 
+- [ ] **`F28` Opaque geometry pool growth hitch on a small GPU** - P1, M. **Measured** (2026-12-04, Quadro T1000 Max-Q
+  4 GB, Release, surface run): growing the opaque `ChunkGeometryPool` from 1 to 2 GB took one 6.5 s frame (`chunkApply`
+  6542 ms): a new buffer plus a GPU copy of the old one, likely paging on a card that cannot hold both. A settled surface view
+  used 0.50-0.57 of the 1 GB, so a fly or a render-distance raise reaches the doubling. Ideas: grow by a fixed step into
+  a second buffer instead of doubling one, or size the first buffer from the card's free memory
+  (`NVX_gpu_memory_info` where present) so it rarely grows. **Files**: `Rendering/Geometry/ChunkGeometryPool.cs`. **Verify**: `chunkApply`
+  worst on a fly that crosses the growth. **Invariant**: GL on the main thread; no change to what is drawn.
+
+- [ ] **`F29` Inflated GC pauses while streaming** - P2, M. **Measured** (2026-12-04, T1000 Max-Q, `dotnet-trace
+  --profile gc-collect`, 124 s surface run): gen0 pauses averaged 32 ms, 9.8 s in all, far more than a gen0 of this heap
+  costs. Suspect: the suspension waits for the `Lowest`-priority far scanner and the `BelowNormal` workers to reach a safe
+  point on a loaded CPU. Capture `--profile gc-verbose` and split SuspendEE from the GC itself before changing a
+  priority; the allocation side is cut (see "Mesh lists by size class" under Landed results). **Files**:
+  `Lod/Cells/LodFarScanner.cs`, `Chunks/Streaming/ChunkGenerationWorker.cs`. **Verify**: the `gc` row and the trace's
+  pause times. **Invariant**: worldgen output unchanged.
+
+- [ ] **`F30` Chunk uploads in the driver** - P3, M. **Measured** (2026-12-04, T1000 Max-Q, sampled, surface run): on the
+  main thread `ChunkDrawBatch.BeginFrame`'s fence wait is 37% (GPU-bound) and `ChunkGeometryPool.Upload`
+  (`NamedBufferSubData` in the driver) 15%. A staging ring moved the LOD's equivalent wait into its fences (see the F27
+  trap), so measure on a machine that is not GPU-bound before trying one for chunks.
+
 ### B. Worldgen, meshing and streaming
 
 Ranked by the G1 split (`WorldgenCostProbe`, medians of 3).
@@ -240,6 +261,14 @@ justify one.
   (`AudioConfig.OutputPollMilliseconds`, ~5% of a core each); `AmbienceManager.LoadPool` decodes the MP3 pool on the
   thread pool and takes 5-7% of the mesh pool's time in the first seconds of streaming. One pump for all outputs, and
   decode after the first ring has meshed.
+
+- [ ] **`G16` Far scanner throughput** - P2, M. After "The far scanner's sky band" (Landed results) a column costs
+  23-25 ms (`LodScanCostProbe`, `DOTNET_TieredCompilation=0`, T1000 Max-Q laptop, 2026-12-04) on one `Lowest`-priority
+  thread, and in game (surface, 5 other games sharing the machine) the far rings held only 17 regions after 2 minutes.
+  Left: the rest of `ChunkTerrainFill.StampSky` for the 13 sky-band chunks of every column (320..520), and
+  `LodChunkCells.FromBlocks`. Ideas: skip a sky-band chunk whose column holds no island box (`SkyIslands.CollectIslands`
+  is cheap now), then profile again. **Files**: `Lod/Cells/LodFarScanner.cs`, `WorldGen/ChunkTerrainFill.cs`.
+  **Verify**: `LodScanCostProbe` (ms a column, cell hash unchanged). **Invariant**: the recorded cells bit-identical.
 
 ## Reference
 
@@ -416,6 +445,27 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Mesh lists by size class (F11, 2026-12-04)**. A chunk build fills a pooled scratch pair and copies it into a pooled
+  list of its size class (4096 to 65536 vertices, `MeshBufferPool.TakeBuilt`); a dense chunk used to grow a rented 4096
+  list on the large object heap and have it dropped on return. The LOD pool keeps 3 classes.
+  - **Measured** (Quadro T1000 Max-Q, Release, a 60 s surface run with `// TEMP-DIAG` byte counters around every mesh
+    build, one run after against two before): mesh builds 2488 MB over 18.5k builds (134 KB each; builds of 256 KB or
+    more were 93% of it) -> 198 MB over 17.1k (11.6 KB each); gen2 collections 34-38 -> 15 a run; the whole process
+    5.4 -> 3.5 GB allocated. The extra copy is one memcpy of the finished mesh.
+  - **Trap**: the scratch and class rents take `MeshBufferPool._lock` a few more times a build (G12).
+
+- **The far scanner's sky band (2026-12-04)**. `SkyIslands.CollectIslands` remembers its last 8 boxes per thread (the 13
+  sky-band chunks of a column asked for the same boxes; `VisitIslands` was 43% of the scanner), and `LodCellRules.Halve`
+  answers an 8-equal solid or clear group without the member counts.
+  - **Measured** (`LodScanCostProbe`, `DOTNET_TieredCompilation=0`, T1000 Max-Q laptop, 3 interleaved pairs against
+    21e6deea): 43.3/47.9/47.8 -> 25.2/25.1/23.3 ms a column (-47%), cell hash 9809EDD2AC947116 in every run (exact).
+
+- **The chunk dirty set off the workers' locks (2026-12-04)**. `ChunkMeshScheduler`'s dirty set is a main-thread
+  `HashSet` fed by a lock-free inbox; the `ConcurrentDictionary` it replaces had `ProcessDirtyChunks` in
+  `Monitor.Enter_Slowpath` for about half its time (sampled), behind the generation workers' marks.
+  - **Measured** (T1000 Max-Q, Release, surface run, ONE interleaved pair: the other two were stopped when the machine
+    ran short of memory): `chunkDirty` avg 3.49 -> 1.17 ms, worst 747 -> 64 ms. Re-measure before quoting it.
 
 - **The far LOD from real blocks (F27, 2026-12-04; plans/LOD.md)**. The noise shell and its instanced tree proxies
   are gone; regions are meshed from recorded real blocks, drawn exclusively of the chunks, with no per-corner AO (so
