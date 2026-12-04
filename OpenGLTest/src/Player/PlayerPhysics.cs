@@ -421,7 +421,7 @@ internal sealed class PlayerPhysics
             // On a rope gravity lets go: Space climbs, crouch descends, neither hangs still. A body standing at the
             // rope's foot stays on the ordinary ground path until it starts up. The air jump is ready again
             var climb = (spaceDown ? 1f : 0f) - (keyboard.IsKeyPressed(Key.ControlLeft) ? 1f : 0f);
-            _verticalVelocity = climb * PlayerConfig.ClimbSpeed;
+            _verticalVelocity = ClimbVelocity(climb, camera.SprintHeld, camera.Stamina, staminaFree, deltaTime);
             _airJumpReady = true;
             IsClimbing = true;
             frameMovement.Y = _verticalVelocity * deltaTime;
@@ -465,9 +465,26 @@ internal sealed class PlayerPhysics
         }
 
         var horizontalStart = camera.Position;
-        var afterX = BodyCollision.MoveOnAxis(camera.Position, frameMovement.X, 0, chunkManager, out var collidedX);
-        var afterZ = BodyCollision.MoveOnAxis(afterX, frameMovement.Z, 2, chunkManager, out var collidedZ);
+        // A crouched body on the ground never walks off an edge (BodyCollision.MoveOnAxisKeepingSupport), per axis,
+        // so it slides along one. Jumping, flying, swimming and climbing are not grounded walking and skip it.
+        var edgeGuard = sneaking && camera.IsGrounded && !swimming && !IsClimbing;
+        bool collidedX, collidedZ, clippedX = false, clippedZ = false;
+        Vector3 afterX, afterZ;
+        if (edgeGuard)
+        {
+            afterX = BodyCollision.MoveOnAxisKeepingSupport(camera.Position, frameMovement.X, 0, chunkManager,
+                out collidedX, out clippedX);
+            afterZ = BodyCollision.MoveOnAxisKeepingSupport(afterX, frameMovement.Z, 2, chunkManager,
+                out collidedZ, out clippedZ);
+        }
+        else
+        {
+            afterX = BodyCollision.MoveOnAxis(camera.Position, frameMovement.X, 0, chunkManager, out collidedX);
+            afterZ = BodyCollision.MoveOnAxis(afterX, frameMovement.Z, 2, chunkManager, out collidedZ);
+        }
         camera.SetPosition(afterZ);
+        if (clippedX) _horizontalVelocity.X = 0f;
+        if (clippedZ) _horizontalVelocity.Y = 0f;
 
         // Auto-step: on foot and grounded, a low ledge is climbed instead of stopping the
         // move — sprinting clears a full block, walking only half. The raised attempt replays
@@ -716,6 +733,27 @@ internal sealed class PlayerPhysics
         }
 
         return found ? friction : BlockType.DefaultFriction;
+    }
+
+    /// <summary>
+    /// The vertical speed on a rope for a climb input (+1 up, -1 down, 0 hanging). Sprint held makes a descent the
+    /// slide (<see cref="PlayerConfig.RopeSlideSpeed"/>) and an ascent the faster climb
+    /// (<see cref="PlayerConfig.ClimbSprintSpeed"/>), which drains <paramref name="stamina"/> like a sprint
+    /// (<see cref="PlayerConfig.ClimbSprintDrainFactor"/>) unless <paramref name="free"/>; with none left (or
+    /// exhausted) it is the plain climb. Singleplayer, a client's own prediction and the server's accepted states all
+    /// run the same body, so there is one rule.
+    /// </summary>
+    internal static float ClimbVelocity(float climb, bool sprintHeld, PlayerStamina? stamina, bool free, float deltaTime)
+    {
+        if (!sprintHeld || climb == 0f)
+            return climb * PlayerConfig.ClimbSpeed;
+        if (climb < 0f)
+            return -PlayerConfig.RopeSlideSpeed;
+        if (!free && stamina is { CanSprint: false })
+            return PlayerConfig.ClimbSpeed;
+        if (!free)
+            stamina?.Drain(CombatConfig.SprintDrainPerSecond * PlayerConfig.ClimbSprintDrainFactor * deltaTime);
+        return PlayerConfig.ClimbSprintSpeed;
     }
 
     // A jump is paid from stamina first: a body too tired to cover CombatConfig.JumpCost stays on its feet.

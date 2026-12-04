@@ -5,6 +5,7 @@ using Silk.NET.OpenGL;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Data;
 using VoxelEngine.Graphics;
+using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
 using VoxelEngine.UI;
@@ -731,9 +732,26 @@ internal sealed class HudRenderer : IDisposable
                 _ui.DrawText(text,
                     new Vector2(slotRight - CountPadRight - size.X, slotBottom - CountPadBottom - size.Y),
                     countScale, Rgba.White);
+                DrawAmmoCounter(inventory, i, screen);
             }
         }
     }
+
+    // A bow's ammo counter sits in its slot's top-right corner, apart from the stack count at the bottom right:
+    // cyan while it has a shot, red at 0
+    private void DrawAmmoCounter(Inventory inventory, int slot, Vector2 screen)
+    {
+        if (ItemRegistry.TryGet(inventory.IdAt(slot))?.Bow is not { } bow) return;
+        var ammo = BowShot.AmmoCount(bow, inventory);
+        var text = _ui.TextCache.SlotAmmo(slot, ammo);
+        var size = _ui.Font!.MeasureSize(text.AsSpan(), _ui.CountScale);
+        var center = HotbarLayout.SlotCenter(slot, screen);
+        _ui.DrawText(text, new Vector2(center.X + SlotSize * 0.5f - CountPadRight - size.X,
+            center.Y - SlotSize * 0.5f + CountPadRight), _ui.CountScale, ammo > 0 ? AmmoColor : AmmoEmptyColor);
+    }
+
+    internal static readonly Rgba AmmoColor = new(120, 220, 255, 255);
+    internal static readonly Rgba AmmoEmptyColor = new(235, 80, 70, 255);
 
     // A hotbar slot: sunken and see-through; the selected one lighter, rimmed in amber
     private static readonly BevelStyle HotbarSlot = Bevels.Inset with

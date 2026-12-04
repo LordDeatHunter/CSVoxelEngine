@@ -29,6 +29,8 @@ public class WindowManager : IDisposable
         };
 
         Window = Silk.NET.Windowing.Window.Create(windowOptions);
+        // The icon needs the native window, which exists once the window has loaded.
+        Window.Load += () => WindowIcon.Apply(Window);
     }
 
     public void Run()

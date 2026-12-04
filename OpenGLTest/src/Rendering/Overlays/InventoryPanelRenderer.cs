@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
 using VoxelEngine.Data;
+using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.UI;
 using VoxelEngine.UI.InventoryPanel;
@@ -136,7 +137,8 @@ internal sealed class InventoryPanelRenderer
                         instance ? view.SelectedToolInstance == row.InstanceId : view.SelectedId == row.Id, false,
                         headingDegrees, time, RowRarity(inventory, row.Id, row.InstanceId), mark.Accent,
                         instance ? inventory.ToolDurabilityFraction(row.InstanceId) : null, hotbarSlot: mark.HotbarSlot,
-                        pick: _pickFade.Amount(SelectionFade.KeyOf(row.Id, row.InstanceId), time));
+                        pick: _pickFade.Amount(SelectionFade.KeyOf(row.Id, row.InstanceId), time),
+                        ammo: AmmoOf(inventory, row.Id));
                 }
             }
             if (rowCount == 0)
@@ -250,7 +252,7 @@ internal sealed class InventoryPanelRenderer
     /// </summary>
     internal void DrawEntryRow(UiRect row, UiRect list, int index, ushort id, string name, string count, bool selected,
         bool dim, float headingDegrees, float timeSeconds, Rarity rarity, Rgba? accent = null, float? durability = null,
-        float trailing = 0f, int hotbarSlot = -1, float? pick = null)
+        float trailing = 0f, int hotbarSlot = -1, float? pick = null, int? ammo = null)
     {
         var layout = new ListRowLayout(row, RowIcon, trailing);
         var picked = pick ?? (selected ? 1f : 0f);
@@ -267,6 +269,14 @@ internal sealed class InventoryPanelRenderer
         _ui.DrawIdIcon(layout.Icon.Center, RowIcon, id, headingDegrees, timeSeconds);
         if (hotbarSlot >= 0)
             DrawHotbarChip(layout.HotbarChip, hotbarSlot);
+
+        if (ammo is { } shots)
+        {
+            var text = shots.ToString();
+            var size = _ui.Font!.MeasureSize(text.AsSpan(), _ui.CountScale);
+            _ui.DrawText(text, layout.Icon.Center + layout.Icon.Size * 0.5f - size, _ui.CountScale,
+                shots > 0 ? HudRenderer.AmmoColor : HudRenderer.AmmoEmptyColor);
+        }
 
         var countWidth = count.Length == 0 ? 0f : _ui.TextWidth(count, _ui.CountScale);
         _ui.DrawTextCenteredY(count, layout.CountLeft(countWidth), row.Center.Y, _ui.CountScale,
@@ -296,8 +306,13 @@ internal sealed class InventoryPanelRenderer
         var mark = EquippedMark.Of(inventory, hit.Id, hit.ToolInstance);
         DrawEntryRow(ItemRow(row, offset, rowCount), ListClip(), row, hit.Id, hit.Name,
             mark.CountLabel(hit.ToolInstance != 0 ? "1" : hit.Count.ToString()), selected, false, headingDegrees,
-            timeSeconds, RowRarity(inventory, hit.Id, hit.ToolInstance), mark.Accent, hotbarSlot: mark.HotbarSlot);
+            timeSeconds, RowRarity(inventory, hit.Id, hit.ToolInstance), mark.Accent, hotbarSlot: mark.HotbarSlot,
+            ammo: AmmoOf(inventory, hit.Id));
     }
+
+    // The shots a bow row's item has in the inventory (see BowShot.AmmoCount), null for anything that is no bow
+    private static int? AmmoOf(Inventory inventory, ushort id) =>
+        ItemRegistry.TryGet(id)?.Bow is { } bow ? BowShot.AmmoCount(bow, inventory) : null;
 
     private UiRect ListClip() => UiRect.FromTopLeft(new Vector2(InventoryPanelLayout.RowLeft, InventoryPanelLayout.ListTop),
         new Vector2(PanelWidth - 2f * PanelPad, InventoryPanelLayout.ListHeight(_ui.ScreenSize)));
