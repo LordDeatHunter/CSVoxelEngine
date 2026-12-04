@@ -328,7 +328,7 @@ tools/                                # asset generators: models, animation clip
 
   generate-skeleton-king-model.py     # deterministic skeleton_king .bbmodel (crowned rig with its club, clips) and palette
                                       #   skin, on the hell and skeleton scripts' machinery; listed in USER_TODO.md; --check
-  generate-mold-models.ps1            # the twenty cast molds' block models under assets/models/block/, from their sprites' alpha silhouettes
+  generate-mold-models.ps1            # the twenty-two cast molds' block models under assets/models/block/, from their sprites' alpha silhouettes
   generate-machine-part-sprites.py    # placeholder wooden gear, bronze gear and (hot) steel saw blade sprites; USER_TODO.md
   generate-washed-ore-sprites.py     # placeholder washed ores and trace flecks from the crushed sprites; USER_TODO.md
   generate-sandworm-model.py          # deterministic sandworm .bbmodel, skin and fang sprite (placeholder art); --check
@@ -397,7 +397,7 @@ tools/                                # asset generators: models, animation clip
   scroll-sprite.py                    # utility: lays one sprite out as a scrolling animation sheet (frames wrapped toward a direction,
                                       #   N px/frame, vertical/horizontal/square), PNG in and out, stdlib only
   generate-farming-textures.py        # deterministic placeholder farming art: farmland dry/wet, wheat and barley stages, wild
-                                      #   wheat/barley, picked cotton, hoes and head, seeds, wheat and barley; USER_TODO.md
+                                      #   wheat/barley, picked cotton, seeds, wheat and barley; USER_TODO.md
 ```
 
 Lantern sessions live in `OpenGLTest/src/Networking/ServerSide/LanternSessions.cs`; lantern interaction rules are covered by

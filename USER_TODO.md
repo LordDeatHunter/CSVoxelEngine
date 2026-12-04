@@ -198,10 +198,10 @@ body wears.
   limb tips the item's `bow.string.top`/`bottom` name, texels from the top-left); a redrawn bow keeps no string and
   updates those two texels to its own limb tips.
 
-- [ ] **Hoes** — `items/primitive_hoe.png`, `items/iron_hoe.png` and `items/iron_hoe_head.png` (32x32, a thin blade
-  set across the end of a wooden haft, a flint blade lashed with vine and an iron one; 5-7 colors per ramp), made by
-  `tools/generate-farming-textures.py`. Keep the blade at the top-left and the haft running down to the bottom-right,
-  like the other tools. Replace with hand-drawn art, then drop the sprites from the generator.
+- [ ] **Metal hoes** — `items/<metal>_hoe.png` and `items/<metal>_hoe_head.png` for copper, tin, bronze, gold, silver,
+  lead, steel, magmasteel and vulcanite, and the glowing `items/hot_steel_hoe_head.png`: the hand-drawn `iron_hoe.png`
+  and `iron_hoe_head.png` with the six iron shades swapped for the metal's own ramp (the haft kept), by a one-off script
+  that is not in the repo. Redraw them per metal, or recolor again after changing the iron hoe; keep them 32x32.
 
 ### Ingot piles
 

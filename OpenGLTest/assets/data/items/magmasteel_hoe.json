@@ -1,0 +1,14 @@
+{
+  // Magmasteel Hoe: its head forged at the anvil, hafted in recipes/magmasteel_hoe.json. Tills like the primitive hoe; its
+  // metal sets how fast and for how long. The sprite is the iron hoe's with the metal recolored (USER_TODO.md).
+  "name": "Magmasteel Hoe",
+  "description": "Right-click dirt or grass to turn it into farmland.",
+  "texture": "assets/textures/items/magmasteel_hoe.png",
+  "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
+  "blockDamage": 4.5,
+  "entityDamage": 8,
+  "tool": { "power": 4.0, "hitDelayMs": 190 },
+  "durability": 480,
+  "useDelay": 0.1,
+  "use": { "action": "till" }
+}

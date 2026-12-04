@@ -1,0 +1,14 @@
+{
+  // Copper Hoe: its head cast in a fired hoe mold, hafted in recipes/copper_hoe.json. Tills like the primitive hoe; its
+  // metal sets how fast and for how long. The sprite is the iron hoe's with the metal recolored (USER_TODO.md).
+  "name": "Copper Hoe",
+  "description": "Right-click dirt or grass to turn it into farmland.",
+  "texture": "assets/textures/items/copper_hoe.png",
+  "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
+  "blockDamage": 2.0,
+  "entityDamage": 4,
+  "tool": { "power": 2.0, "hitDelayMs": 250 },
+  "durability": 180,
+  "useDelay": 0.25,
+  "use": { "action": "till" }
+}

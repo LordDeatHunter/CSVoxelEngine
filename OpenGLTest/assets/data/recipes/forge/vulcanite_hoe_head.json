@@ -1,0 +1,8 @@
+{
+  // A hoe blade, drawn out of two refined vulcanite on the anvil; hafted in recipes/vulcanite_hoe.json.
+  "input": "item/refined_vulcanite",
+  "inputCount": 2,
+  "result": "item/vulcanite_hoe_head",
+  "count": 1,
+  "hits": 4
+}

@@ -1,0 +1,14 @@
+{
+  // Steel Hoe: its head forged at the anvil and quenched, hafted in recipes/steel_hoe.json. Tills like the primitive hoe; its
+  // metal sets how fast and for how long. The sprite is the iron hoe's with the metal recolored (USER_TODO.md).
+  "name": "Steel Hoe",
+  "description": "Right-click dirt or grass to turn it into farmland.",
+  "texture": "assets/textures/items/steel_hoe.png",
+  "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
+  "blockDamage": 3.5,
+  "entityDamage": 6.2,
+  "tool": { "power": 3.5, "hitDelayMs": 225 },
+  "durability": 360,
+  "useDelay": 0.125,
+  "use": { "action": "till" }
+}

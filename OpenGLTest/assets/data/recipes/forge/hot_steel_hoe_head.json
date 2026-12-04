@@ -1,0 +1,9 @@
+{
+  // A steel hoe head, hammered out of 2 steel blooms; it comes off the anvil hot (recipes/quench).
+  "input": "item/steel_bloom",
+  "inputCount": 2,
+  "result": "item/hot_steel_hoe_head",
+  "count": 1,
+  "hits": 6,
+  "byproduct": { "item": "item/slag", "count": 2 }
+}
