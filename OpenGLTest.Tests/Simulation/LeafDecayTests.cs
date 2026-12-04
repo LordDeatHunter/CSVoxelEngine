@@ -20,11 +20,8 @@ namespace VoxelEngine.Tests.Simulation;
 /// faster than the per-tick budget allows), rolling its loot; a leaf held by another live tip
 /// survives, a persistent leaf never decays, an unloaded neighbor freezes a cell instead of
 /// decaying it, and thin wood orphaned by a cut crumbles outward while the connected rest stands.
-/// Grown trees are stamped through <see cref="StampedTree"/>. In the LOD column caps collection,
-/// because a decay poisons the process-global felled-canopy markers of its column; the
-/// coordinates sit far from every column another test reads.
+/// Grown trees are stamped through <see cref="StampedTree"/>.
 /// </summary>
-[Collection("LOD column caps")]
 public sealed class LeafDecayTests
 {
     private const int Seed = 4242;

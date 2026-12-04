@@ -307,12 +307,11 @@ internal sealed class ReflectionPass
         // _reflViewProj.
 
         Terrain.VisibleRegions.Clear();
+        var runs = 0;
         for (var i = 0; i < regions.Count; i++)
         {
             var region = regions[i];
-            // The far terrain's tree proxies stay out of the mirror (PERF.md F16): they cost a third instanced pass
-            // for trees that, reflected at the far side of the water, read as texture
-            if (!region.HasMesh || region.IsBuried) continue;
+            if (!region.DrawsOpaque) continue;
             // The mirror clips below RenderManager.WaterPlaneY, so geometry wholly under it draws no pixel.
             if (!ReflectionCull.MayReachPlane(region.YMax)) continue;
 
@@ -322,20 +321,16 @@ internal sealed class ReflectionPass
             if (!frustum.IntersectsAABB(min, max)) continue;
 
             Terrain.VisibleRegions.Add((region, 0f));
+            runs += region.OpaqueRuns.Count;
         }
 
-        // Deliberately unsorted: the list above adds (region, 0f) and the mirror has always
-        // drawn regions in list order. Do not "fix" it into one of LodRegion's comparators —
-        // that would change what the mirror shows, which is not this item's business.
-
-        _owner.ChunkDraws.BeginPass(Terrain.VisibleRegions.Count);
+        // Unsorted: the levels never overlap, and the mirror is small enough that its order costs nothing
+        _owner.ChunkDraws.BeginPass(runs);
 
         // The mirror does not advance Lifetime; it reads the value TerrainPasses.RenderLod left
         // last frame.
         foreach (var (region, _) in Terrain.VisibleRegions)
-            _owner.ChunkDraws.Add(region.OpaqueSlice!.Value,
-                new Vector3(region.X * region.SizeBlocks, 0f, region.Z * region.SizeBlocks),
-                MathF.Min(1f, (float)(region.Lifetime / LodRegion.MAX_LIFETIME)));
+            region.AddOpaqueDraws(_owner.ChunkDraws, region.FadeAlpha);
 
         _owner.ChunkDraws.Draw(_owner.LodGeometry.Vao, _owner.ChunkShader, _owner.LocChunkDrawBase);
 

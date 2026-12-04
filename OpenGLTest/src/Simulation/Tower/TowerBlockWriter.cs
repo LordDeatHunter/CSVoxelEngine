@@ -2,10 +2,8 @@ using System;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
-using VoxelEngine.Lod;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Simulation.Tower;
 
@@ -28,11 +26,9 @@ namespace VoxelEngine.Simulation.Tower;
 /// <item>fluids: <see cref="FluidManager.ScheduleAround(int, int, int)"/>;</item>
 /// <item>leaf decay: <see cref="LeafDecayManager.ScheduleAround(int, int, int)"/>;</item>
 /// <item>gravity: <see cref="FallingBlockManager.TryTopple"/> on the cell above;</item>
-/// <item>far LOD: the <c>notifyLodEdit</c> hook (<c>BlockEditor.NotifyLodEdit</c>);</item>
+/// <item>far LOD: no hook, the raw write's <c>Chunk.MarkModified</c> reports the chunk to the LOD scanner;</item>
 /// <item>needs-support: the <c>popUnsupported</c> hook (<c>BlockEditor.PopUnsupportedAt</c>), which pops what
 /// the emptied cell held up;</item>
-/// <item>trees: <see cref="TreeGenerator.PoisonCanopy"/> and <see cref="LodManager.MarkEditedColumn"/> when the
-/// replaced block was tree wood or leaves;</item>
 /// <item>loot: none - a door opens and a spent pile crumbles, neither is mined - except that a replaced chest spills what it
 /// holds through the <c>spillChest</c> hook (<c>ChestManager.NotifyBlockRemoved</c>), so the collapse loses nothing;</item>
 /// <item>multiplayer: no player predicted the write, so no <c>World.BlockEdited</c>;</item>
@@ -46,8 +42,7 @@ namespace VoxelEngine.Simulation.Tower;
 /// </para>
 /// </summary>
 public sealed class TowerBlockWriter(ChunkManager chunks, FluidManager fluids, LeafDecayManager leafDecay,
-    FallingBlockManager falling, LodManager lod, Action<int, int, int> notifyLodEdit,
-    Action<int, int, int>? popUnsupported, Action<int, int, int, ChestProfile, byte>? spillChest = null,
+    FallingBlockManager falling, Action<int, int, int>? popUnsupported, Action<int, int, int, ChestProfile, byte>? spillChest = null,
     Action<int, int, int, ushort, ushort>? replaced = null)
 {
     private int _writesThisFrame;
@@ -86,14 +81,8 @@ public sealed class TowerBlockWriter(ChunkManager chunks, FluidManager fluids, L
         chunks.MarkAreaDirty(cell, cell + Vector3.One, LightingConfig.LightPropagationRadius);
         fluids.ScheduleAround(x, y, z);
         leafDecay.ScheduleAround(x, y, z);
-        falling.TryTopple(chunks, lod, fluids, x, y + 1, z);
-        notifyLodEdit(x, y, z);
+        falling.TryTopple(chunks, fluids, x, y + 1, z);
         popUnsupported?.Invoke(x, y, z);
-        if (TreeGenerator.IsTreeBlock(expected))
-        {
-            TreeGenerator.PoisonCanopy(x, z, TreeGenerator.SingleEditPoisonRadius);
-            lod.MarkEditedColumn(x, z);
-        }
         if (BlockType.ById[expected]?.Chest is { } profile)
             spillChest?.Invoke(x, y, z, profile, oldState);
         replaced?.Invoke(x, y, z, expected, block);

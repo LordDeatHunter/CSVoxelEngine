@@ -5,10 +5,15 @@ using VoxelEngine.Networking;
 
 namespace VoxelEngine.Tests.Networking;
 
-/// <summary>Consumes a complete protocol-69 region in loopback tests, including its credit ACK.</summary>
+/// <summary>Consumes a complete far-LOD region in loopback tests, including its credit ACK. A region the server
+/// cannot build yet (its columns are not all recorded) comes back refused: <see cref="Refused"/> counts those, and the
+/// test asks again.</summary>
 internal sealed class LodRegionTransferReader(Action<byte[]> send)
 {
     private LodTransfer.Assembly? _assembly;
+
+    /// <summary>How many requests the server answered with no region.</summary>
+    internal int Refused { get; private set; }
 
     internal LodMeshData? Accept(NetMessage message, PacketReader reader)
     {
@@ -32,7 +37,14 @@ internal sealed class LodRegionTransferReader(Action<byte[]> send)
                 var nonce = reader.ReadInt();
                 var key = new LodTransfer.Key(reader.ReadInt(), reader.ReadInt(), reader.ReadInt());
                 var generation = reader.ReadInt();
-                if (reader.ReadByte() != LodTransfer.Applied ||
+                var status = reader.ReadByte();
+                if (status == LodTransfer.Rejected && _assembly == null)
+                {
+                    Refused++;
+                    return null;
+                }
+
+                if (status != LodTransfer.Applied ||
                     _assembly is not { } assembly || assembly.Header.Region != key ||
                     assembly.Header.Generation != generation)
                     throw new InvalidDataException("Invalid test LOD completion.");

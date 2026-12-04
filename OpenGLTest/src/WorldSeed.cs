@@ -1,7 +1,6 @@
 using System;
 using System.Threading;
 using VoxelEngine.Chunks;
-using VoxelEngine.Lod;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Dens;
@@ -66,7 +65,6 @@ public static class WorldSeed
         if (Interlocked.Decrement(ref _liveWorlds) == 0)
         {
             ColumnCache.Reset();
-            LodFarRootCache.Natural.Reset();
             TerrainErg.ResetCache();
             TerrainMesas.ResetCache();
             VolcanoSites.ResetCache();
@@ -78,11 +76,9 @@ public static class WorldSeed
     public static bool WorldIsLive => Volatile.Read(ref _liveWorlds) > 0;
 
     /// <summary>
-    /// Sets the world seed, rebuilds every worldgen noise from it, clears every worldgen cache
-    /// and resets the process-global LOD edit state (column caps, felled-canopy markers, surface
-    /// overrides). It always does the full reset, even when <paramref name="seed"/> equals the
-    /// current seed, because a
-    /// different world sharing the seed still needs the previous world's derived and edit state
+    /// Sets the world seed, rebuilds every worldgen noise from it and clears every worldgen cache.
+    /// It always does the full reset, even when <paramref name="seed"/> equals the current seed,
+    /// because a different world sharing the seed still needs the previous world's derived state
     /// thrown away.
     /// </summary>
     /// <exception cref="InvalidOperationException">A world is live.</exception>
@@ -147,7 +143,6 @@ public static class WorldSeed
         OutpostSites.ResetCache();
         OutpostPlans.ResetCache();
         TreeGenerator.ResetCaches();
-        LodFarRootCache.Natural.Reset();
         HellTrees.ResetCache();
         BasaltRuinPlacement.ResetCache();
         DungeonPlacement.ResetCache();
@@ -161,10 +156,5 @@ public static class WorldSeed
         CaveLavaLakes.ResetCache();
         GreatLakes.ResetCaches();
         WaterBodies.ResetCaches();
-
-        // The previous world's edit state is process-global and must not leak into the next one.
-        LodColumnCaps.ResetColumnCaps();
-        TreeCanopy.ResetCanopyDisturbed();
-        LodSurface.Reset();
     }
 }

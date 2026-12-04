@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.WorldGen.Trees.Shape;
@@ -10,15 +9,15 @@ using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Trees;
 
-/// <summary>Opt-in normal fill and near/far canopy observation at a frozen batch-grown giant.</summary>
+/// <summary>Opt-in normal fill observation at a frozen batch-grown giant.</summary>
 [Collection("Worldgen seed")]
 public sealed class DynamicJungleGiantWitnessTests
 {
     private const string OptInVariable = "VOXEL_S4B_GIANT_WITNESS";
 
     [OptInWitnessFact]
-    [Trait("Purpose", "S4bFixedGiantStampAndCanopy")]
-    public void FrozenNaturalGiantStampsAndKeepsItsCanopySpecies()
+    [Trait("Purpose", "S4bFixedGiantStamp")]
+    public void FrozenNaturalGiantSurvivesTheNormalFill()
     {
         const int x = 4026;
         const int z = 778;
@@ -27,14 +26,10 @@ public sealed class DynamicJungleGiantWitnessTests
         var directRootCalls = 0;
         var batchCalls = 0;
         var fillCount = 0;
-        var grownColumns = 0;
-        var proxyColumns = 0;
         var shapeCells = 0;
         var fillComparisons = 0;
         var fillMatches = 0;
         var fillRefused = 0;
-        var grownSamples = 0;
-        var proxySamples = 0;
         using var log = new StreamWriter(Console.OpenStandardError()) { AutoFlush = true };
 
         try
@@ -136,29 +131,12 @@ public sealed class DynamicJungleGiantWitnessTests
             Assert.Equal(keys.Count, fillCount);
             Assert.True(fillMatches >= 2, "Both selected giant cells must survive the normal fill.");
             log.WriteLine($"S4B_WITNESS_FILL_COMPARE compared={fillComparisons} matched={fillMatches} refused={fillRefused}");
-
-            phase = "grown-canopy";
-            grownColumns++;
-            var grown = TreeCanopy.GetCanopyColumns(x >> Chunk.SizeShift, z >> Chunk.SizeShift);
-            phase = "proxy-canopy";
-            proxyColumns++;
-            var proxy = TreeCanopy.GetProxyCanopyColumns(x >> Chunk.SizeShift, z >> Chunk.SizeShift);
-            Assert.Equal(Chunk.Size * Chunk.Size, grown.Tops.Length);
-            Assert.Equal(grown.Tops.Length, proxy.Tops.Length);
-            for (var i = 0; i < grown.Tops.Length; i++)
-            {
-                if (grown.LeafBlocks[i] == giant.LeavesId && grown.Tops[i] > 0) grownSamples++;
-                if (proxy.LeafBlocks[i] == giant.LeavesId && proxy.Tops[i] > 0) proxySamples++;
-            }
-            log.WriteLine($"S4B_WITNESS_CANOPY chunk={x >> Chunk.SizeShift},{z >> Chunk.SizeShift} grownGiantOwned={grownSamples} proxyGiantOwned={proxySamples} proxyIsApproximation=true");
-            Assert.True(grownSamples > 0, "The root column's batch canopy must expose giant leaves.");
-            Assert.True(proxySamples > 0, "The root column's species proxy must expose giant leaves.");
         }
         finally
         {
             try
             {
-                log.WriteLine($"S4B_WITNESS_LEDGER phase={phase} directRootCalls={directRootCalls} batchCalls={batchCalls} fills={fillCount} grownColumns={grownColumns} proxyColumns={proxyColumns} shapeCells={shapeCells} fillComparisons={fillComparisons} fillMatches={fillMatches} fillRefused={fillRefused} grownSamples={grownSamples} proxySamples={proxySamples} growsOnThread={TreeBatches.GrowsOnThisThread}");
+                log.WriteLine($"S4B_WITNESS_LEDGER phase={phase} directRootCalls={directRootCalls} batchCalls={batchCalls} fills={fillCount} shapeCells={shapeCells} fillComparisons={fillComparisons} fillMatches={fillMatches} fillRefused={fillRefused} growsOnThread={TreeBatches.GrowsOnThisThread}");
             }
             finally
             {

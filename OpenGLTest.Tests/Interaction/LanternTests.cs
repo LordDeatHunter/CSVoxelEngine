@@ -9,7 +9,6 @@ using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Lanterns;
 using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Lod;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.Interaction;
 using Xunit;
@@ -369,7 +368,7 @@ public sealed class LanternTests : IDisposable
         drops.InstanceLoot = (id, cell) => World.Lanterns.DropRemoved(id, cell, drops);
         var tnt = new TntManager();
         tnt.Spawn(new Vector3(4, _test.Top + 1, 4), ContentRegistry.RequireBlock("tnt").Id, 0f);
-        tnt.Update(.0001f, _test.Manager, new LodManager(null!), drops, new FluidManager(), new FallingBlockManager());
+        tnt.Update(.0001f, _test.Manager, drops, new FluidManager(), new FallingBlockManager());
         World.Lanterns.Update(.1f, _test.Manager, drops);
         var drop = Assert.Single(drops.Drops, d => d.BlockId == Lantern);
         Assert.Equal(state.Remaining, LanternState.Of(drop.Instance)!.Remaining);

@@ -22,7 +22,7 @@ Nothing.
 - [ ] `src/World.cs` (~1,000 lines, has a stated reason): check whether anything is still worth
   extracting; AGENTS.md names no next candidate.
 - [ ] DevStudio `DevStudioUi.cs` / `DevStudioProgram.cs` (~665 lines each): borderline.
-- [ ] Test files over 700 lines (GameServerTests, LodManagerTests, TreeGrowthTests,
+- [ ] Test files over 700 lines (GameServerTests, TreeGrowthTests,
   TreeGrowerTests, GeometryAllocatorTests, MeshingTests, PlayerModelTests, LeafDecayTests): split
   by rule area. Lower priority.
 - [ ] `ChunkMeshScheduler.cs` (566) is over the ~550 target; if it grows, move the immediate-remesh
@@ -60,9 +60,9 @@ never touch it.
 ### 4. Early returns / nesting
 
 - [ ] Hot-path depth-4 blocks (`ChunkMeshBuilder` corner loops, `ChunkMesher`'s `while (true)` key probe
-  at ~line 187, `LodMeshBuilder.FillCell`): extract only against a before/after capture. Needs a
+  at ~line 187): extract only against a before/after capture. Needs a
   workflow run, not a quick edit: measure mesh-build cost before and after with
-  `MeshBuildCostProbe` / `LodBuildCostProbe` (OpenGLTest.Tests) plus the `perf-capture` skill's interleaved
+  `MeshBuildCostProbe` (OpenGLTest.Tests) plus the `perf-capture` skill's interleaved
   Release runs in a git worktree, one site per commit, and revert any extraction the JIT does not inline
   to the same speed (the loops are per-voxel and per-corner, so a call that is not inlined shows up).
 
@@ -73,8 +73,6 @@ Docs and build:
   `OpenGLTest.sln`); it is the user's file.
 - [ ] Stale comments still unchecked: `ChunkManager.cs` prose naming the scheduler's and
   `PlayerPlacedIndex`'s private fields, `LodManager.cs` (~73, 211-212).
-- [ ] `LodFaceEmitter`'s constructor takes 27 parameters (a grid bundle if it grows); measure the LodGen
-  build cost of the promoted fields with `LodBuildCostProbe`.
 - [ ] Spot-check `InventoryPanelInput.cs` for mojibake from its cp1252 -> UTF-8 re-encode.
 
 Code:
@@ -148,13 +146,11 @@ procedure for applying them lives in the **`code-cleanup` skill**
   `~/.dotnet/dotnet.exe` is a 9.0.100 SDK and fails with CS0079/CS0131/CS0411.
   - Build: `DOTNET_ROLL_FORWARD=LatestMajor dotnet build VoxelEngine.sln -c Release --no-incremental`
   - Test: `DOTNET_ROLL_FORWARD=LatestMajor dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --no-build`
-  - Baseline: 0 warnings, 2441 tests (last full run: 2440 passed, 1 failed: known flaky `LodBuildPoolTests.TheInFlightCapHoldsUnderThreeProducers`, which passed on class re-run 4/4).
+  - Baseline: 0 warnings, 2441 tests.
 - **Known flaky tests.** Re-run a failure alone, by class filter, before treating it as real
   (the workflow's verifier reads this list):
   - `GenerationalCacheTests.EveryKeyAlwaysReturnsItsOwnValueUnderFourThreads`
-  - `LodManagerTests.StopJoinsTheLodGenThreads`
   - `GameServerTests.TntOnePlayerPrimesDetonatesForEveryClient`
-  - the `LodBuildPoolTests` class (fails under CPU contention in a full run)
 - **Resuming an interrupted run.** `resumeFromRunId` only works in the same session and only
   with byte-identical args. In a new session, relaunch the workflow: with no args it picks the
   "In progress" task up again.

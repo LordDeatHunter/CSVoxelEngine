@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Tests.Lod;
 using VoxelEngine.WorldGen;
 using Xunit;
 using Xunit.Abstractions;
@@ -8,7 +7,7 @@ using Xunit.Abstractions;
 namespace VoxelEngine.Tests.Chunks;
 
 /// <summary>
-/// A MEASUREMENT HARNESS for item D2, in the explicit style of <see cref="LodBuildCostProbe"/>: it
+/// A MEASUREMENT HARNESS for item D2: it
 /// prints through <see cref="ITestOutputHelper"/> and asserts NO timing. Unlike a frame-time
 /// capture this probe's numbers are exact and deterministic - it replays fixed key sequences against
 /// private cache instances with a factory that does no work (<c>static key =&gt; key</c>), so it

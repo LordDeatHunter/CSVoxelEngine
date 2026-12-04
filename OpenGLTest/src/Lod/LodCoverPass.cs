@@ -5,160 +5,125 @@ using VoxelEngine.Chunks;
 namespace VoxelEngine.Lod;
 
 /// <summary>
-/// The far LOD's buried-flag pass: flags every region a loaded finer level or the meshed full-detail
-/// chunks already cover, so one LOD level is drawn per area, re-running only when its inputs move and
-/// spreading the level-0 cover tests over frames. Main thread only; <see cref="LodManager.Update"/> runs it last.
+/// Decides which chunk-sized groups of every far-LOD region draw (plans/LOD.md): a group draws only when (a) its
+/// column is farther than <see cref="LodConfig.NearHideChunks"/> from the camera's, (b) the real chunk in its place is
+/// not loaded, meshed and faded in, and (c) no faded-in finer region covers its column. So exactly one of the chunks
+/// and the three levels shows per chunk volume, levels never overlap, and nothing but real chunks shows next to the
+/// player. Re-runs only when its inputs move (and for one fade after), and skips a region whose inputs did not
+/// change. Main thread only; <see cref="LodManager.Update"/> runs it last. Headless-safe.
 /// </summary>
 internal sealed class LodCoverPass(LodRegionSet regionSet)
 {
+    // Chunks exist only this far from the camera's column, so a column beyond it never has one to stand in
+    private const int ChunkReach = StreamingConfig.ChunkRadius + 1;
+
     private readonly LodRegionSet _regionSet = regionSet;
+    private readonly LodDrawRuns _opaque = new();
+    private readonly LodDrawRuns _water = new();
 
-    // Inputs of the last buried-flag pass; see Update. -1 / null force the first pass.
-    private int _lastBuriedMeshVersion = -1;
-    private int _lastBuriedRegionSetVersion = -1;
-    private Vector3? _lastBuriedCamChunk;
+    private int _lastMeshVersion = -1;
+    private int _lastRegionSetVersion = -1;
+    private Vector3? _lastCamChunk;
 
-    // Round-robin cursor into RegionList for the unburied level-0 slice, and whether
-    // the slice has lapped it since the inputs last changed. While false the pass runs
-    // every frame, so a region added at rest still converges instead of waiting for
-    // the next input change that may never come.
-    private int _coverCursor;
-    private bool _coverConverged = true;
+    // Re-run until this clock time even when nothing moved: chunks and regions finish fading in after they appear
+    private double _clock;
+    private double _settleUntil;
 
     /// <summary>
-    /// Refreshes buried flags when their inputs moved, spreading the expensive unburied
-    /// level-0 cover tests over frames (see <see cref="UpdateBuriedFlags"/>). Headless-safe:
-    /// it needs only the region list and a chunk manager, so tests drive it directly.
+    /// Refreshes every region's visible runs when a chunk was meshed or unloaded, a region was added or removed, the
+    /// camera changed chunk, or a fade that started since may have finished. <paramref name="deltaTime"/> advances
+    /// the pass's clock.
     /// </summary>
-    internal void UpdateCoverFlags(ChunkManager chunkManager, Vector3 camChunk)
+    internal void UpdateCoverFlags(ChunkManager chunkManager, Vector3 camChunk, double deltaTime)
     {
-        if (chunkManager.MeshVersion != _lastBuriedMeshVersion
-            || _regionSet.Version != _lastBuriedRegionSetVersion
-            || camChunk != _lastBuriedCamChunk)
+        _clock += Math.Max(0, deltaTime);
+        var moved = chunkManager.MeshVersion != _lastMeshVersion || _regionSet.Version != _lastRegionSetVersion ||
+                    camChunk != _lastCamChunk;
+        if (moved)
         {
-            _lastBuriedMeshVersion = chunkManager.MeshVersion;
-            _lastBuriedRegionSetVersion = _regionSet.Version;
-            _lastBuriedCamChunk = camChunk;
-            _coverConverged = false;
+            _lastMeshVersion = chunkManager.MeshVersion;
+            _lastRegionSetVersion = _regionSet.Version;
+            _lastCamChunk = camChunk;
+            _settleUntil = _clock + 2 * Math.Max(Chunk.MAX_LIFETIME, LodRegion.MAX_LIFETIME);
+        }
+        else if (_clock > _settleUntil)
+        {
+            return;
         }
 
-        if (!_coverConverged)
-            _coverConverged = UpdateBuriedFlags(chunkManager, camChunk);
+        var camCx = (int)camChunk.X;
+        var camCz = (int)camChunk.Z;
+        foreach (var region in _regionSet.RegionList)
+            Refresh(region, chunkManager, camCx, camCz);
     }
 
-    /// <summary>The cover half of <see cref="LodManager.ReleaseAll"/>: leaves the pass converged with its cursor at the start. Main thread only.</summary>
+    /// <summary>The cover half of <see cref="LodManager.ReleaseAll"/>: the next pass runs whatever it sees.</summary>
     internal void ResetCover()
     {
-        _coverConverged = true;
-        _coverCursor = 0;
+        _lastMeshVersion = -1;
+        _lastRegionSetVersion = -1;
+        _lastCamChunk = null;
     }
 
-    /// <summary>
-    /// Flags every region whose whole footprint is already covered by loaded finer-level
-    /// regions so the renderer draws a single LOD level per area. The levels are nested
-    /// shells stacked below one another: drawing all of them is invisible from above the
-    /// terrain (the depth buffer sorts it out) but shows up as layered surfaces once the
-    /// camera goes underground. The finest level is likewise flagged where the full-detail
-    /// chunks are drawn, because caves cut into the band its shell occupies and would show it.
-    ///
-    /// Coverage is tested against the regions and chunks that actually exist rather than each
-    /// level's radius, so a finer region or chunk that has not been built yet can never open a
-    /// hole in the horizon — the coarser mesh keeps drawing until its replacement is loaded.
-    /// Runs only when a chunk was meshed or unloaded, a region was added or removed, or the
-    /// camera changed chunk; see <see cref="LodManager.Update"/>.
-    /// </summary>
-    private bool UpdateBuriedFlags(ChunkManager chunkManager, Vector3 camChunk)
-    {
-        // New regions first: they start unburied and the uploads cap additions per
-        // frame below the slice budget, so same-frame evaluation is preserved.
-        var budget = StreamingConfig.MaxLodCoverTestsPerFrame;
-        foreach (var region in _regionSet.PendingCover)
-        {
-            region.IsBuried = region.Level > 0
-                ? _regionSet.IsCoveredByFinerLevel(region.Level, region.X, region.Z)
-                : IsCoveredByChunks(region, chunkManager, camChunk);
-            if (region.Level == 0)
-                budget--;
-            region.PendingCoverIndex = -1;
-        }
-
-        // Every entry is leaving the list, so every index must go back to -1 here. Without this
-        // a region added in one pass and removed after a later one would swap-remove against a
-        // stale index and corrupt whichever region happens to sit there now.
-        _regionSet.PendingCover.Clear();
-
-        // Coarser levels cost four lookups each and a stale buried flag is a hole in
-        // the horizon, so both run every pass. Only stale-unburied is harmless
-        // (overdraw the depth buffer already hides from above), which is what the
-        // bounded slice below spends its budget on.
-        for (var i = 0; i < _regionSet.RegionList.Count; i++)
-        {
-            var region = _regionSet.RegionList[i];
-            if (region.Level > 0 || region.IsBuried)
-                region.IsBuried = region.Level > 0
-                    ? _regionSet.IsCoveredByFinerLevel(region.Level, region.X, region.Z)
-                    : IsCoveredByChunks(region, chunkManager, camChunk);
-        }
-
-        if (_regionSet.RegionList.Count == 0)
-            return true;
-
-        // Round-robin over the list; swap-removal may skip or repeat an entry when the
-        // list changes mid-cycle, which only ever delays overdraw, never a hole.
-        if (_coverCursor >= _regionSet.RegionList.Count || _coverCursor < 0)
-            _coverCursor = _regionSet.RegionList.Count - 1;
-        var idx = _coverCursor;
-        for (var visited = 0; visited < _regionSet.RegionList.Count; visited++)
-        {
-            var region = _regionSet.RegionList[idx];
-            if (region.Level == 0 && !region.IsBuried)
-            {
-                if (budget <= 0)
-                {
-                    _coverCursor = idx;
-                    return false;
-                }
-                region.IsBuried = IsCoveredByChunks(region, chunkManager, camChunk);
-                budget--;
-            }
-            if (--idx < 0)
-                idx = _regionSet.RegionList.Count - 1;
-        }
-        _coverCursor = idx;
-        return true;
-    }
-
-    /// <summary>
-    /// Whether every chunk this region's shell could show through is loaded and drawn. The
-    /// chunk ranges come from the region build (<see cref="LodRegion.ColumnCyMin"/>); presence
-    /// is tested per chunk rather than by distance because the load volume is a sphere, so
-    /// terrain far below the camera near its horizontal edge is not loaded.
-    /// </summary>
-    private static bool IsCoveredByChunks(LodRegion region, ChunkManager chunkManager, Vector3 camChunk)
+    private void Refresh(LodRegion region, ChunkManager chunkManager, int camCx, int camCz)
     {
         var span = region.SizeBlocks / Chunk.Size;
         var baseCx = region.X * span;
         var baseCz = region.Z * span;
+        var near = NearestColumnDistanceSq(baseCx, baseCz, span, camCx, camCz) <= ChunkReach * ChunkReach;
+        var mask = FinerCoverMask(region);
+        // Far from every chunk and covered as before: the runs cannot have changed
+        if (!near && !region.CoverNear && mask == region.CoverMask) return;
+        region.CoverMask = mask;
+        region.CoverNear = near;
 
-        // Chunks only exist within ChunkRadius of the camera, so a region whose nearest chunk
-        // column is farther than that cannot be covered; skips the lookups for most of the ring
-        var dx = Math.Max(0, Math.Max(baseCx - (int)camChunk.X, (int)camChunk.X - (baseCx + span - 1)));
-        var dz = Math.Max(0, Math.Max(baseCz - (int)camChunk.Z, (int)camChunk.Z - (baseCz + span - 1)));
-        if (dx * dx + dz * dz > StreamingConfig.ChunkRadiusSq)
-            return false;
-
-        for (var ci = 0; ci < span; ci++)
-        for (var cj = 0; cj < span; cj++)
+        _opaque.Clear();
+        _water.Clear();
+        var half = span / 2;
+        foreach (var g in region.Groups)
         {
-            var c = ci * span + cj;
-            for (var cy = region.ColumnCyMin[c]; cy <= region.ColumnCyMax[c]; cy++)
-            {
-                if (!chunkManager.Chunks.TryGetValue(baseCx + ci, cy, baseCz + cj, out var chunk)
-                    || !chunk.IsMeshed)
-                    return false;
-            }
+            if (mask != 0 && (mask >> ((g.Ci / half) * 2 + g.Cj / half) & 1) != 0) continue;
+            if (near && IsStoodInFor(baseCx + g.Ci, g.Cy, baseCz + g.Cj, chunkManager, camCx, camCz)) continue;
+            _opaque.Append(g.OpaqueFirst, g.OpaqueCount);
+            _water.Append(g.WaterFirst, g.WaterCount);
         }
 
-        return true;
+        region.SetVisibleRuns(_opaque, _water);
+    }
+
+    // Rules (a) and (b) for one chunk volume
+    private static bool IsStoodInFor(int cx, int cy, int cz, ChunkManager chunkManager, int camCx, int camCz)
+    {
+        var dx = cx - camCx;
+        var dz = cz - camCz;
+        var distSq = dx * dx + dz * dz;
+        if (distSq <= LodConfig.NearHideChunks * LodConfig.NearHideChunks) return true;
+        if (distSq > ChunkReach * ChunkReach) return false;
+        return chunkManager.Chunks.TryGetValue(cx, cy, cz, out var chunk) && IsShownInFull(chunk);
+    }
+
+    /// <summary>Whether a real chunk draws all of itself: meshed, and done fading in if it has anything to draw (an
+    /// empty chunk's fade never runs).</summary>
+    internal static bool IsShownInFull(Chunk chunk) =>
+        chunk.IsMeshed && (!(chunk.HasMesh || chunk.HasTranslucentMesh) || chunk.lifetime >= Chunk.MAX_LIFETIME);
+
+    // Rule (c): one bit per finer child (2x2, bit qi * 2 + qj) that is loaded and faded in
+    private int FinerCoverMask(LodRegion region)
+    {
+        if (region.Level == 0) return 0;
+        var mask = 0;
+        for (var qi = 0; qi < 2; qi++)
+        for (var qj = 0; qj < 2; qj++)
+            if (_regionSet.Regions.TryGetValue((region.Level - 1, region.X * 2 + qi, region.Z * 2 + qj), out var child)
+                && child.IsFadedIn)
+                mask |= 1 << (qi * 2 + qj);
+        return mask;
+    }
+
+    private static int NearestColumnDistanceSq(int baseCx, int baseCz, int span, int camCx, int camCz)
+    {
+        var dx = Math.Max(0, Math.Max(baseCx - camCx, camCx - (baseCx + span - 1)));
+        var dz = Math.Max(0, Math.Max(baseCz - camCz, camCz - (baseCz + span - 1)));
+        return dx * dx + dz * dz;
     }
 }

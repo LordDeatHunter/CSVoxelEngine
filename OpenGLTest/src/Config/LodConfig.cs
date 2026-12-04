@@ -35,4 +35,17 @@ public static class LodConfig
 
     /// <summary>The side of one on-disk group of column records, in chunk columns.</summary>
     public const int GroupColumns = 32;
+
+    /// <summary>
+    /// No far LOD draws within this many chunk columns of the camera (horizontally), whatever has loaded: right next
+    /// to the player only the real chunks ever show, at spawn and after a teleport too.
+    /// </summary>
+    public const int NearHideChunks = 6;
+
+    /// <summary>
+    /// The sun a far-LOD face gets when a solid cell stands over the open cell in front of it (a cliff under an
+    /// overhang, a wall under a canopy); a face with open sky above gets full sun. Coarse on purpose: the cells are
+    /// 2 to 8 blocks, so this stands in for the sky light a chunk would have propagated.
+    /// </summary>
+    public const float CoveredSkyExposure = 0.35f;
 }

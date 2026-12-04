@@ -1,10 +1,8 @@
 namespace VoxelEngine.WorldGen;
 
 /// <summary>
-/// Shared yes/no traits of a <see cref="Biome"/>, so the near chunk fill (<see cref="TerrainGenerator.Compute"/> and
-/// <c>ColumnCache.GenerateColumn</c>) and both far-LOD column paths (<c>LodMeshBuilder.ClassifyGenerated</c> for a
-/// generated column, <c>LodMeshBuilder.ClassifySupplied</c> for a world-source column) ask one rule instead of each
-/// listing biomes of its own.
+/// Shared yes/no traits of a <see cref="Biome"/>, so every column path (<see cref="TerrainGenerator.Compute"/> and
+/// <c>ColumnCache.GenerateColumn</c>) asks one rule instead of each listing biomes of its own.
 /// </summary>
 internal static class BiomeTraits
 {

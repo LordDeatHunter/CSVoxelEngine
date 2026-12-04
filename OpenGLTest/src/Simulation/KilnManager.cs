@@ -7,7 +7,6 @@ using VoxelEngine.Content.Recipes;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
-using VoxelEngine.Lod;
 using VoxelEngine.Networking;
 using VoxelEngine.Particles;
 using VoxelEngine.Saves;
@@ -437,10 +436,8 @@ public sealed class KilnManager
     /// built from, drops its fuel and is forgotten — that is the only cleanup a blast gets, since
     /// <see cref="TntManager"/> clears cells without knowing about structures. A kiln with a cell
     /// in an unloaded chunk freezes instead, so a half-loaded structure is never mangled.
-    /// <paramref name="lod"/> receives the surface change of each reverted cell (see
-    /// <see cref="LodSurface.RecordEdit"/>); null records nothing, which the headless tests use.
     /// </summary>
-    public void Update(float deltaTime, ChunkManager chunks, DropManager drops, LodManager? lod = null)
+    public void Update(float deltaTime, ChunkManager chunks, DropManager drops)
     {
         if (deltaTime <= 0f || _kilns.Count == 0) return;
         _stale.Clear();
@@ -508,7 +505,7 @@ public sealed class KilnManager
             changed = true;
 
             var anchor = new Vector3(key.X, key.Y, key.Z);
-            RevertStructure(chunks, lod, key, state.AnchorId, anchor);
+            RevertStructure(chunks, state.AnchorId, anchor);
             SpawnFuel(state, anchor, drops);
             SpawnCrucible(state, anchor, drops);
             SpawnBake(state, anchor, drops);
@@ -546,12 +543,11 @@ public sealed class KilnManager
     }
 
     /// <summary>
-    /// Puts a broken kiln's cells back to its source block and re-tiles the far LOD there.
+    /// Puts a broken kiln's cells back to its source block.
     /// The anchor's own block must still resolve; its fuel and crucible are handed back
     /// separately by the caller.
     /// </summary>
-    private static void RevertStructure(ChunkManager chunks, LodManager? lod, (int X, int Y, int Z) key,
-        ushort anchorId, Vector3 anchor)
+    private static void RevertStructure(ChunkManager chunks, ushort anchorId, Vector3 anchor)
     {
         // A one-cell stove has no parts to put back
         if (BlockType.ById[anchorId] is not { MultiblockSize: > 0 } anchorType) return;
@@ -561,15 +557,6 @@ public sealed class KilnManager
         foreach (var chunkPos in touchedChunks)
             if (chunks.Chunks.TryGetValue(chunkPos, out var touched))
                 touched.RemeshAfterBatchEdit(chunks);
-
-        // The cells went back to their source block, which can re-tile the far LOD
-        if (lod == null) return;
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(anchorType.MultiblockSize))
-        {
-            int cx = key.X + dx, cy = key.Y + dy, cz = key.Z + dz;
-            if (LodSurface.RecordEdit(chunks, cx, cy, cz))
-                lod.MarkEditedColumn(cx, cz);
-        }
     }
 
     private static (int X, int Y, int Z) KeyOf(Vector3 anchor) => VoxelCoords.BlockCellOf(anchor);

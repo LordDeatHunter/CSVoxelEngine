@@ -18,8 +18,6 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       InFlightSaves.cs         # saves and resumes primed TNT and falling blocks; throws and falling trees' loot as drops
       ImportedMapWriter.cs     # writes an imported map (columns/*.col + chunks/*.bin); ExportGenerated seeds
                                #   one from any IWorldSource (tool/test use)
-      LodEditState.cs          # lod-edits.bin: export/import of the LOD caps, surface overrides, canopy markers
-      LodEditStateReader.cs    # reads lod-edits.bin and marks parser-rejected bytes for preservation
       MobSaveCodec.cs          # a live Mob -> its EntitySaveData form (per-kind ammo)
       PlayerSaveCodec.cs       # reads/writes player.json
       PlayerSaveReader.cs      # marks rejected player JSON for .bad preservation before replacement
@@ -42,7 +40,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       MapSaveReader.cs         # reads map.bin and marks parser-rejected bytes for preservation before replacement
       WorldNames.cs            # name normalizing, the "Unnamed World" default, unique numeric suffix, folder slug
       WorldPersistence.cs      # World component: autosave, FlushAll, the player and entity capture and the
-                               #   pending entity restore and the station restore (player.json, entities.json, stations.json, lod-edits.bin)
+                               #   pending entity restore and the station restore (player.json, entities.json, stations.json)
       WorldSeedParser.cs       # seed field -> seed: empty = random, integer verbatim, else FNV-1a hash
       WorldSources.cs          # the server's named world sources (generated, imported): Create(name, worldDir)
       WorldBackdrop.cs         # a world's backdrop.png (its last view, the main menu's backdrop) and which world's the menu shows
@@ -66,8 +64,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       FallingBlockManager.cs   # owns gravity-affected blocks: topples a falls block
                                #   into a FallingBlock entity when its support goes away
       Fluids/                  # the fluid simulation, namespace VoxelEngine.Simulation.Fluids
-        FluidCells.cs          # the tick's cell access: its own ChunkCellCache plus the LodManager binding and the far-LOD
-                               #   hook in Write
+        FluidCells.cs          # the tick's cell access: its own ChunkCellCache and the Write hooks
         FluidFlow.cs           # the one definition of which way a fluid flows
         IFluidCellReader.cs    # the cell read seam FluidFlow is generic over (the live world, the mesher's padded snapshot)
         FluidManager.cs        # the fluid tick's composition root and facade: the tick and its slicing, SetCellImmediate,
@@ -485,7 +482,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   ClimateWarp-displaced position), BiomeWeights
                                #   over the Classify/ColdOf/WarmOf/DryOf/SemiDryOf seams, WetnessOf, ColdWeight, WarmWeight
                                #   and the desert border dither (DitherBiome)
-      BiomeTraits.cs           # shared biome yes/no rules the near fill and both far-LOD paths ask (ShowsBareRock,
+      BiomeTraits.cs           # shared biome yes/no rules the near fill and the drawn depth ask (ShowsBareRock,
                                #   RimsWaterWithSand)
       CaveNode.cs, Worm.cs     # one tunnel sphere (center + radius); a worm's node array plus its AABB
       ChunkTerrainFill.cs      # the worldgen fill of a fresh chunk (column fill, carvers, water, mud, lava, every feature
@@ -514,7 +511,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       TerrainErg.cs            # Dynamic wind dunes and pure cached all-Desert chunk-column core verdict/footprint checks
       TerrainMesas.cs          # cached Dynamic desert mesa sites, flat cap, cliff and sandy apron
       FeatureExclusion.cs     # shared erg and owned-caldera guard footprint rejection for surface writers
-      TerrainStrata.cs         # seeded Dynamic bare-arid rock bands; near fill and generated far LOD share the selector
+      TerrainStrata.cs         # seeded Dynamic bare-arid rock bands; the near fill reads the selector
       TerrainIslands.cs        # the ocean-gated island term folded into BiomeWeights (LandWeight: large and small
                                #   island noise) and the stateless hashed archipelago footprints
       TerrainPeaks.cs          # massifs and lone peaks: cached hashed sites, a pointed spurred massif, flatness-tested
@@ -528,12 +525,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       TreeBatch.cs             # every tree of one 64x64 XZ cell grown together in one VirtualTreeSpace
       TreeBatches.cs           # the grown tree caches: solo shapes (one tree alone, per trunk) and the
                                #   64x64-cell batches grown together (BuildBatch), their profiler counters
-      TreeCanopy.cs            # the far-LOD canopy: grown and crown-proxy canopy tops per chunk column, the
-                               #   felled-canopy markers (CanopyDisturbed, PoisonCanopy), the crowns a reactive growth
-                               #   added back (CanopyAdded, SetCanopyAdded) and their save export
       TreeGenerator.cs         # the tree worldgen front end: which columns root which species (worldgen
-                               #   rules, TryGetTree), the reach and leaf tables, the cache reset; forwards
-                               #   Stamp and the far-LOD canopy lookups (TryGetCanopy, PoisonCanopy)
+                               #   rules, TryGetTree), the reach and leaf tables, the cache reset; forwards Stamp
       TreeStamper.cs           # stamping the batch shapes that cross a chunk into its blocks and state bytes
       WaterBodies.cs           # the surface-water model: WaterLevelAt (ocean, rivers at their own level, lakes on their own rim), lake bowls,
                                #   river channels and the river valleys they run in (WithRiverValley), IsWaterColumn and the
@@ -560,13 +553,13 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         OceanHabitatField.cs   # four-corner generated warmth interpolation, fill admission and explicit-input labels
         OceanHabitatBlocks.cs  # one-time name resolution for coral and moss stamp IDs
         OceanFloorMaterial.cs # generated dominant-floor material kind
-        OceanFloorMaterials.cs # pure habitat-to-floor choice and generated-only LOD material code
+        OceanFloorMaterials.cs # pure habitat-to-floor choice
         OceanHabitats.cs      # late exact-source-water floor and whole-support coral mound stamp
         OceanFlora.cs          # kelp forests and seagrass meadows: submerged plants stacked into source water from the floor
         OceanRelief.cs         # the deep-floor heightmap raise: hills, warped ridge ranges and seamounts, faded by its admission
         OceanSediment.cs       # the stamp laying the sea floor's soft cover over the base bands; in-chunk slope
         OceanSedimentKind.cs   # sand, shell sand, gravel, clay, mud, silt, rock
-        OceanSediments.cs      # the pure cover rule (depth zones, patches, slope, outcrop regions), its blocks and LOD codes
+        OceanSediments.cs      # the pure cover rule (depth zones, patches, slope, outcrop regions), its blocks
         OceanSeamount.cs       # one hashed seamount: ellipse, roughened outline, peak/guyot/terraced profile
         OceanSeamountKind.cs   # the seamount profile family
         OceanFormationCaps.cs  # habitat floor material (or gravel) on formation tops that face open water
@@ -667,8 +660,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   over or under landmass plates (TryGetIsland, CollectIslands, MaxIslandsPerBox); the
                                #   outline/top/stalactite noises
         SkyZone.cs             # the zone at a point: weight, tier (bigger is rarer; L-15 spawns by it), radius, center
-      WorldgenStats.cs         # lock-free worldgen timing from the generation workers and
-                               #   the LOD builder, drained once a second by FrameProfiler
+      WorldgenStats.cs         # lock-free worldgen timing from the generation workers,
+                               #   drained once a second by FrameProfiler
       WormCarver.cs            # worm-carved tunnels: per-XZ-cell deterministic paths, cached, carved sphere by sphere
                                #   (CarveNode, shared with the dens' cracks);
                                #   a node's radius times its center's cave biome factor (RadiusFactorAt)
@@ -769,8 +762,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   columns), on a 2D noise; HasSalt is the point query
         RuinedPillarGenerator.cs # broken stone columns standing on the surface
         SeaStackGenerator.cs   # stone stacks rising out of the sea near a shore
-        SnowGenerator.cs       # cold weather: freezes surface water to ice (IsFrozenWater, the pack-ice band
-                               #   the far LOD shares), lays one layered-snow cell per cold column (StampGround)
+        SnowGenerator.cs       # cold weather: freezes surface water to ice (IsFrozenWater, the pack-ice band), lays one layered-snow cell per cold column (StampGround)
                                #   and dusts cold canopy tops (StampCanopy)
         SurfaceClearance.cs    # Dynamic surface-writer top-Y admission below the cloud slab; Legacy unchanged
         StampBand.cs           # the world-y band a feature stamp can write (WriteBand); ChunkTerrainFill skips a
@@ -826,9 +818,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
             StalkGrowthLogic.cs  # oak, conifer, cactus (pitchfork arms),
                                  #   baobab, umbrella (bare limbs), stalk (the magic stalk's trunk and spiral shoots) logics
           IGrowthLogic.cs, GrowthLogicRegistry.cs  # growth.logic: the direction chooser + its table
-        Shape/                 # rasterizing a graph: cells, leaf clusters, trunk shapes and rims, the far-LOD crown proxy
+        Shape/                 # rasterizing a graph: cells, leaf clusters, trunk shapes and rims
           LeafCluster.cs, LeafClusterShape.cs  # leaves around live tips and their hydration
-          LodCrownProxy.cs, LodCrownProfile.cs, TreeProxyReach.cs  # far-LOD crown silhouette and eligible-worldgen radius bound
           ShellOffset.cs, TrunkShape.cs, TrunkRim.cs  # wide-trunk shells: offsets, footprint, rim style
           TreeRasterizer.cs, TreeCell.cs  # graph -> wood/shell/leaf cells with their state bytes
   assets/shaders/, assets/textures/   # GLSL shaders; block tiles (loaded into a TEXTURE_2D_ARRAY,
@@ -854,7 +845,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
   assets/data/tags/<tag>.json         # tool tags (axe, pickaxe) a block's `tools` requirement names
   assets/data/entities/<name>.json    # slime, goblin: display name, hp, loot table, optional model
   assets/data/trees/<species>.json    # tree species (oak, spruce, cactus, baobab, stone_pine): wood and
-                                      #   leaves, growth, thickness, leaf cluster, features, LOD crown, worldgen
+                                      #   leaves, growth, thickness, leaf cluster, features, worldgen
   assets/data/molten/<name>.json      # molten materials (bronze, copper, glass, tin): tile + tint the liquid is drawn with
   assets/data/recipes/<out>.json      # crafting recipes: result, count, ingredients
   assets/data/recipes/cook/<in>.json  # campfire recipes: input -> result after cookSeconds

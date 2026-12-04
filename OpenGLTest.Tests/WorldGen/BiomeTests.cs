@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Lod;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
@@ -17,7 +16,7 @@ namespace VoxelEngine.Tests.WorldGen;
 /// weights the heights lerp by, the ragged desert border, the ocean depth ramp and its floor bands,
 /// the desert sand/sandstone column and which trees each biome grows. Classification scans read
 /// the undithered biome (<see cref="TerrainGenerator.BiomeAt"/>); only the dither test reads the
-/// dithered column biomes. The near-terrain and far-LOD views are checked separately.
+/// dithered column biomes.
 /// </summary>
 [Collection("Worldgen seed")]
 public sealed class BiomeTests
@@ -525,27 +524,6 @@ public sealed class BiomeTests
         }
 
         Assert.Fail("no tree found in 24 desert chunks");
-    }
-
-    [Fact]
-    public void LodWearsDesertSandAndCactusHasNoLeaves()
-    {
-        // Far LOD must show the desert as sand where the full-detail chunks do.
-        var sand = ContentRegistry.RequireBlock("sand").FaceTiles[4];
-        for (var cx = 0; cx <= 64; cx++)
-        for (var cz = -64; cz <= 64; cz++)
-        {
-            if (TerrainGenerator.BiomeAt(cx * Chunk.Size + 8, cz * Chunk.Size + 8) != Biome.Desert)
-                continue;
-
-            const int level = 1;
-            var regionBlocks = LodRegion.Levels[level].RegionBlocks;
-            var mesh = LodRegion.BuildMeshData(level, cx / (regionBlocks / Chunk.Size), cz / (regionBlocks / Chunk.Size));
-            Assert.Contains(mesh.Vertices, v => v.Layer == sand);
-            return;
-        }
-
-        Assert.Fail("no desert chunk found for the LOD check");
     }
 
     [Fact]

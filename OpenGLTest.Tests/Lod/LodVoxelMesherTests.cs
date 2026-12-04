@@ -1,0 +1,210 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using VoxelEngine.Content.Blocks;
+using VoxelEngine.Data;
+using VoxelEngine.Lod;
+using VoxelEngine.Lod.Cells;
+using VoxelEngine.Map;
+using VoxelEngine.Simulation.Fluids;
+using Xunit;
+using static VoxelEngine.Tests.Support.LodTestRegions;
+
+namespace VoxelEngine.Tests.Lod;
+
+/// <summary>
+/// The far LOD's region mesher (<see cref="LodVoxelMesher"/>, plans/LOD.md): a region is the world's real blocks
+/// grouped into cells, so a placed block wall reads as that block; it waits until every column it covers is recorded;
+/// faces buried between cells are culled while the region's border keeps its faces; fluids are sheets at their real
+/// surface and cutout blocks fill their holes; and its groups split the mesh into chunk-sized pieces, each square
+/// block of columns one contiguous range.
+/// </summary>
+public sealed class LodVoxelMesherTests
+{
+    private const int Level = 0;
+    private static readonly int Span = LodRegion.Levels[Level].RegionBlocks / Chunk.Size;
+    private static readonly int RegionBlocks = LodRegion.Levels[Level].RegionBlocks;
+
+    public LodVoxelMesherTests() => TestContent.EnsureLoaded();
+
+    private static LodCellStore RegionStore(Func<int, int, int, ushort> block, int cyMax = 1) =>
+        LodTestRegions.RegionStore(Level, block, cyMax);
+
+    private static LodMeshData Build(LodCellStore store) =>
+        LodVoxelMesher.Build(Level, 0, 0, store, Source()) ?? throw new InvalidOperationException("region incomplete");
+
+    private static byte Alpha(Vertex v) => (byte)(v.PackedColor >> 24);
+
+    // Whether a quad lies in one of the region's four border planes
+    private static bool OnBorder(List<Vertex> quad)
+    {
+        bool InPlane(Func<Vertex, float> axis, float at) => quad.All(v => axis(v) == at);
+        return InPlane(v => v.Position.X, 0) || InPlane(v => v.Position.X, RegionBlocks) ||
+               InPlane(v => v.Position.Z, 0) || InPlane(v => v.Position.Z, RegionBlocks);
+    }
+
+    // Every atlas tile a block's faces can wear, its biome-tinted quads' included
+    private static HashSet<ushort> TilesOf(ushort id)
+    {
+        var block = BlockType.ById[id]!;
+        var tiles = block.FaceTiles.ToHashSet();
+        if (block.BiomeTint is { } tint)
+            tiles.UnionWith(tint.Base.Concat(tint.Tinted).Where(t => t != BiomeTintFaces.NoTile));
+        return tiles;
+    }
+
+    [Fact]
+    public void APlacedWallFarAwayMeshesAsTheBlockItIsBuiltOf()
+    {
+        ushort stone = Id("stone"), ash = Id("ash");
+        var store = RegionStore((x, y, z) =>
+            y < 8 ? stone : x is >= 20 and < 28 && z is >= 20 and < 22 && y < 20 ? ash : (ushort)0);
+        var mesh = Build(store);
+
+        var ashTiles = TilesOf(ash);
+        var ashVertices = mesh.Vertices.Where(v => ashTiles.Contains(v.Layer)).ToList();
+        Assert.NotEmpty(ashVertices);
+        Assert.All(ashVertices, v =>
+        {
+            Assert.InRange(v.Position.X, 20, 28);
+            Assert.InRange(v.Position.Z, 20, 22);
+            Assert.InRange(v.Position.Y, 8, 20);
+        });
+        // Its top stands where the real wall's does
+        Assert.Equal(20f, ashVertices.Max(v => v.Position.Y));
+    }
+
+    [Fact]
+    public void ARegionWaitsUntilEveryColumnItCoversIsRecorded()
+    {
+        var stone = Id("stone");
+        Func<int, int, int, ushort> floor = (_, y, _) => y < 8 ? stone : (ushort)0;
+        var store = new LodCellStore();
+        for (var cx = 0; cx < Span; cx++)
+        for (var cz = 0; cz < Span; cz++)
+            if (cx != Span - 1 || cz != Span - 1)
+                Record(store, cx, cz, 0, 0, floor);
+
+        Assert.Null(LodVoxelMesher.Build(Level, 0, 0, store, Source()));
+        Record(store, Span - 1, Span - 1, 0, 0, floor);
+        Assert.NotNull(LodVoxelMesher.Build(Level, 0, 0, store, Source()));
+    }
+
+    [Fact]
+    public void AFlatFloorShowsOnlyItsTopExceptOnTheRegionBorder()
+    {
+        var stone = Id("stone");
+        var mesh = Build(RegionStore((_, y, _) => y < 8 ? stone : (ushort)0));
+
+        Assert.NotEmpty(mesh.Vertices);
+        for (var q = 0; q < mesh.Vertices.Count; q += 4)
+        {
+            var quad = mesh.Vertices.GetRange(q, 4);
+            if (quad.All(v => v.Position.Y == quad[0].Position.Y))
+            {
+                // The only horizontal face is the floor's top, never a bottom under the band
+                Assert.Equal(8f, quad[0].Position.Y);
+                continue;
+            }
+
+            Assert.True(OnBorder(quad), $"an inner side face at {quad[0].Position}");
+        }
+    }
+
+    [Fact]
+    public void AFluidIsASheetAtItsRealSurface()
+    {
+        ushort stone = Id("stone"), water = Id("water");
+        const int surface = 13; // the highest water block
+        var mesh = Build(RegionStore((_, y, _) => y < 8 ? stone : y <= surface ? water : (ushort)0));
+
+        Assert.NotEmpty(mesh.WaterVertices);
+        Assert.All(mesh.WaterVertices, v =>
+        {
+            Assert.Equal(surface + FluidState.SourceHeight, v.Position.Y, 3);
+            Assert.Equal(254, Alpha(v));
+        });
+        // The fluid's cells are not opaque: nothing opaque stands above the bed
+        Assert.All(mesh.Vertices, v => Assert.True(v.Position.Y <= 8f));
+    }
+
+    [Fact]
+    public void ACutoutBlockFillsItsHoles()
+    {
+        var stone = Id("stone");
+        var cutout = (ushort)Array.FindIndex(BlockType.ById,
+            b => b is { Cutout: true, Translucent: false } && MapColors.KindOf(b.Id) == MapCellKind.Solid);
+        Assert.True(cutout > 0, "no solid cutout block in the content");
+        var mesh = Build(RegionStore((x, y, z) =>
+            y < 8 ? stone : x is >= 16 and < 24 && z is >= 16 and < 24 && y < 16 ? cutout : (ushort)0));
+
+        var cutoutTiles = TilesOf(cutout);
+        var faces = mesh.Vertices.Where(v => v.Position.Y > 8 && cutoutTiles.Contains(v.Layer)).ToList();
+        Assert.NotEmpty(faces);
+        Assert.All(faces, v => Assert.Equal(253, Alpha(v)));
+    }
+
+    [Fact]
+    public void GroupsSplitTheMeshInOrderAndEachQuadrantIsOneRange()
+    {
+        ushort stone = Id("stone"), water = Id("water");
+        var mesh = Build(RegionStore((x, y, z) =>
+            y < 8 + (x * 7 + z * 3) % 9 ? stone : y < 14 ? water : (ushort)0, cyMax: 1));
+
+        int opaque = 0, fluid = 0;
+        foreach (var g in mesh.Groups)
+        {
+            Assert.Equal(opaque, g.OpaqueFirst);
+            Assert.Equal(fluid, g.WaterFirst);
+            opaque += g.OpaqueCount;
+            fluid += g.WaterCount;
+        }
+
+        Assert.Equal(mesh.Indices.Count, opaque);
+        Assert.Equal(mesh.WaterIndices.Count, fluid);
+
+        // Every quadrant's groups sit side by side, so a finer region standing in for it hides one range
+        var half = Span / 2;
+        var quadrants = mesh.Groups.Select(g => g.Ci / half * 2 + g.Cj / half).ToList();
+        var seen = new HashSet<int>();
+        for (var i = 0; i < quadrants.Count; i++)
+        {
+            if (i > 0 && quadrants[i] == quadrants[i - 1]) continue;
+            Assert.True(seen.Add(quadrants[i]), $"quadrant {quadrants[i]} split into two ranges");
+        }
+    }
+
+    [Fact]
+    public void ConcurrentBuildsOfOneRegionAreIdentical()
+    {
+        // The mesher's grids are per thread, so builds on several LodGen workers at once never see each other's cells
+        ushort stone = Id("stone"), water = Id("water");
+        var store = RegionStore((x, y, z) => y < 6 + (x * 5 + z * 11) % 13 ? stone : y < 12 ? water : (ushort)0);
+        var reference = Build(store);
+
+        var builds = new LodMeshData[8];
+        Parallel.For(0, builds.Length, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i => builds[i] = Build(store));
+
+        Assert.All(builds, b =>
+        {
+            Assert.True(reference.Vertices.SequenceEqual(b.Vertices));
+            Assert.True(reference.Indices.SequenceEqual(b.Indices));
+            Assert.True(reference.WaterVertices.SequenceEqual(b.WaterVertices));
+            Assert.Equal(reference.Groups, b.Groups);
+        });
+    }
+
+    [Fact]
+    public void TheZOrderWalkVisitsEveryColumnOnce()
+    {
+        var visited = new HashSet<(int, int)>();
+        for (var m = 0; m < Span * Span; m++)
+        {
+            var (ci, cj) = LodVoxelMesher.ColumnOfZOrder(m);
+            Assert.InRange(ci, 0, Span - 1);
+            Assert.InRange(cj, 0, Span - 1);
+            Assert.True(visited.Add((ci, cj)));
+        }
+    }
+}

@@ -57,9 +57,6 @@ islands (see "The magic stalk" below). Fifteen species ship in all. See
 | `helix` | none | `{ "block", "turnHeight" }`: a climbing spiral round the trunk (see "The magic stalk"). `block` is its own block (not the wood, the leaves or a fluid); `turnHeight` (>= 8, default 16) is the heights one turn climbs |
 | `features[].type` | none | a registered post-growth `ITreeFeature` (`TreeFeatureRegistry`): `roots` (feature nodes walked down through free cells) or `buttress` (full-cube fins along the four axes at the root's level); each at most once per species |
 | `features[].depth` | 0 | >= 0; `roots` needs >= 1 (its depth in blocks), `buttress` takes exactly 0 |
-| `lod.crownHeight` | required | `[min, max]`, `0 <= min <= max`: the far rings' proxy crown height, rolled per tree from its placement hash |
-| `lod.crownRadius` | required, >= 0 | the proxy crown radius in blocks |
-| `lod.profile` | `dome` | `dome`, `cone` or `column` (`LodCrownProfile`, the silhouette `LodCrownProxy.TopOffset` draws) |
 | `worldgen.biomes` | required | non-empty, duplicate-free list of `Biome` names (`forest`, `desert`, `ocean`, `taiga`, `frozen`) the species is planted in |
 | `worldgen.density` | required, 0..1 | chance per candidate column |
 | `worldgen.profiles` | both | optional nonempty `Legacy`/`Dynamic` eligibility; omitted existing files retain both profiles |
@@ -196,53 +193,18 @@ the member's share times its density affects its presence. Weighted members of a
 the same spacing so the shared placement stream remains symmetric. The Dynamic solo obstacle
 shape rechecks the actual chosen species, including oasis
 palms, against the batch species. Legacy keeps its historical first-by-biome solo recipe (including
-the oasis mismatch). The proxy crown follows the chosen species' own `lod` fields and approximates
-the grown canopy rather than copying its voxels. The emergent giant shares the oak tile art; the
+the oasis mismatch). The emergent giant shares the oak tile art; the
 mahogany has its own placeholder bark and leaves. Their distinct logical logs, leaves and stumps keep
 decay, felling and loot owned by each species. Their radius-3 leaves keep the registry-wide leaf-decay
 schedule reach at 4, while the giant's height gives Dynamic a horizontal reach of 21 and an up reach
-of 56 (chunk radius 2). Dynamic stamper, batch-neighbor, column-fill, arrival and canopy sweeps use
-that profile bound even outside Jungle. A manual giant felled in a Legacy world poisons
-its actual species reach through `FellPoisonRadiusFor`, while ordinary Legacy trees retain the old
-poison bound. `Stamp` writes wood with its state
+of 56 (chunk radius 2). Dynamic stamper, batch-neighbor, column-fill and arrival sweeps use
+that profile bound even outside Jungle. `Stamp` writes wood with its state
 into air or leaves, then leaves into air, in a fixed scan order (the root walk extends the trunk
 down through cave air only inside the chunk holding the base).
-The far LOD draws its terrain shell independently of trees (see "Render-only tree LOD" in
-`architecture-and-worldgen.md`). Its live tree path collects finite natural trunk/crown
-instances from batch-grown shapes in level 0 and accepted species proxy bounds in farther
-levels, without growing far roots. Leafless species retain their historical far omission.
-Saved added-canopy tops have no root or wood record, so they become two-block leaf caps.
-Natural proxy suppression tests each half-open footprint against the existing four-word
-per-chunk disturbed-marker buckets, including negative and cross-chunk rectangles, without
-scanning every fine column. A fully supplied region does no generated tree work; mixed
-regions check root and piece source ownership. Root anchors sample the source and edit
-height in a fixed neighborhood, applying shell overrides then caps; edits dirty regions
-through the anchor and tree reach. These are render approximations, not reductions of
-stamped voxels, and the terrain remains a heightmap approximation.
-
-The live tree layer stores bounded 64-byte logical instances, shared six-face log/leaf
-materials, grass and foliage tint lattices, generated 16-block tiles and proxy-Y intervals.
-`LodTreeGpuPayload` packs its region-local signed coordinates and materials for a shared
-GPU buffer; `LodTreeGpuPool` uploads them. Its private GPU header marks a region
-single-layer only when every face of every table material has at most one tile. Such
-regions use a second reusable 72-vertex/108-index trunk/crown/cap template; a dual
-base+tint face anywhere retains the original 144-vertex/216-index template. Both
-modes retain original part/face decoding, per-face tint choice, order and coverage,
-and share one region draw in the opaque world and far-shadow passes; the water mirror leaves the tree proxies out
-(PERF.md F16: a third instanced pass for trees that read as texture reflected across the water). The terrain and water
-meshes keep their separate geometry. `LodTreeCoverPass` masks a proxy tile only after
-finer proxy or full-detail draw readiness covers its Y interval, while ground burial stays
-independent. It reruns only when `ChunkManager.MeshVersion` or the region set's `Version` moved, or its last pass read
-a chunk or finer region whose fade had not finished (the one input that changes with time alone). The current LOD network format carries the logical tree layer and atlas
-remapping to clients (protocol 69); no baked per-tree opaque-vertex tail is required.
-The shader box approximation and tile-edge clipping still require matched natural visual,
-multiplayer and measured build/draw acceptance; source integration alone does not establish
-those outcomes.
-
-`TreeGenerator.TryGetCanopy` and the two column-top caches remain available for canopy queries/tests; the LOD no longer
-turns those tops into ground-to-crown leaf walls. The solo shapes, batches and canopy query
-tables remain `GenerationalCache` sites (`TreeShapeCache*`, `TreeBatchCache*`,
-`TreeCanopyCache*`, `TreeProxyCanopyCache*` in `WorldGenerationConfig`).
+The far LOD shows trees as what they are: it is built from the recorded real blocks (see "Far LOD from real
+blocks" in `architecture-and-worldgen.md`), so a tree's wood and leaves become cells like any other block, a felled
+or grown tree changes with its chunk, and no tree has a proxy of its own. The solo shapes and batches remain
+`GenerationalCache` sites (`TreeShapeCache*`, `TreeBatchCache*` in `WorldGenerationConfig`).
 
 **Leaf decay** (`Simulation/LeafDecay/LeafDecayManager.cs`, owned by `World`, main thread only, never while
 loading, the `leafDecay` profiler row) is a `FluidManager`-style scheduled-cell simulation. An edit
@@ -351,9 +313,8 @@ every original tip still in the world (never one whose wood the write skipped, w
 hang off wood that never landed) — and shells follow the **new-ring-only** rule (inside the footprint a core
 already had, existing shells are only re-coded, so a mined shell or a partial slice cut stays
 mined). All writes are `Chunk.SetBlockRaw`, followed by `FluidManager.ScheduleAround` per changed
-id, one `LeafDecayManager.ScheduleBox` over the written box (pruning is left to decay), a
-`ChunkManager.MarkDirty` per touched chunk and `TreeGenerator.PoisonCanopy(x, z, 0)` plus
-`LodManager.MarkEditedColumn` per changed column.
+id, one `LeafDecayManager.ScheduleBox` over the written box (pruning is left to decay), and a
+`ChunkManager.MarkDirty` per touched chunk (the far LOD re-reads the written chunks through `Chunk.MarkModified`).
 
 **The sapling clock** (`Simulation/SaplingManager.cs`, owned by `World`, main thread only, skipped on
 a client): a `plant_tree` use (an acorn on dirt or grass, `WorldItemUse.PlantTree`, which maps the hit
@@ -400,18 +361,8 @@ meshes it with `CellBatchMesher` (`src/Chunks/Meshing/CellBatchMesher.cs`): the 
 scratch chunks as the cells span, each at its real position inside an empty one-chunk ring, so a
 wide or tall tree is never clipped at a chunk seam and wears the real biome tint.
 
-A grown tree shows in the far LOD at once: after poisoning each written column, `TreeGrowthWriter`
-scans the loaded column for its topmost tree cell (a leaf or tree wood) and the unbroken run of tree cells under it
-(`TryFindTreeRun`) and records them through `TreeGenerator.SetCanopyAdded` (`TreeCanopy.CanopyAdded`, packed by
-`TreeCanopy.PackAdded`: the top, the run's depth and whether it holds wood, and the top cell's block per fine column,
-read before the disturbed marker and the generated canopy on every ring, cleared by any later `PoisonCanopy`, saved in
-`lod-edits.bin` (format version 4) with the block as a name, reset by `WorldSeed.Apply`; never in a
-`GenerationalCache`). A run on a sky island is not recorded (the far LOD never draws the island). The far LOD
-(`LodTreeProxyEmitter.AddGrown`) draws each occupied coarse cell whose run holds wood as a trunk from the run's bottom,
-wearing a two-block leaf cap when its top is a leaf, so a fed magic stalk stands as a column at range; a leaf-only run
-is the cap alone. Only a leaf top counts as a crown for the canopy queries (`TryGetCanopy`). A mined,
-felled, blasted or decayed column suppresses any natural proxy whose crown footprint contains
-it; edit invalidation reaches two profile tree radii across region seams. `CanopyAddedTests`, `AGrownCrownGoesBackToTheFarLod`.
+A grown tree shows in the far LOD once its chunks are re-read: its raw writes mark them stale
+(`Chunk.MarkModified`), the far-LOD scanner records their new cells and the regions holding them rebuild.
 
 Known gap, open: the wide-trunk residue of `M-14` — a wide core cut while its shells stand leaves
 the crown unreachable for reactive growth.

@@ -134,8 +134,7 @@ cave mobs) came after it.
   ground slab and every disc cell up to `TopY` is written. Consumers read `TowerSite` (`FloorY(k)`, `RoofY`, `Tier(k)`,
   `DoorCells(k)`, `AltarCell`, the block and chunk ranges), `TowerPlacement.TryGetSite`/`TryFindAt` and
   `TowerGenerator.CellAt`, a cached site at load, never per frame and never on a client. Tests: `TowerShellTests`,
-  `TowerPlacementTests`, the `Towers` row of `StampGateTests`, the tower cases of `StructureTests`. Known gaps: far-LOD
-  canopy bumps over the footprint; tree crowns cut at the disc edge leave floating leaves and orphan wood until a nearby
+  `TowerPlacementTests`, the `Towers` row of `StampGateTests`, the tower cases of `StructureTests`. Known gaps: tree crowns cut at the disc edge leave floating leaves and orphan wood until a nearby
   edit schedules decay; the stair's slab half-steps are breakable (a mined one leaves a pit over brick, never a bypass).
 - **Dark interiors (BT-10)**: the floors get no sun. The three palette bricks carry `coversSky`, so a mesh build over a
   tower chunk starts every sun seed above the slab over it ("Sky cover (BT-10)" under "Chunk meshing"); a floor is lit only
@@ -216,7 +215,7 @@ cave mobs) came after it.
 - **The writer** (`TowerBlockWriter`) is the one sanctioned path past `unbreakable`: `Chunk.CollapseWriteAt` (`TryClear` to air,
   `TryReplace` to any block and state, a replaced chest spilling through its `spillChest` hook), then
   every edit-path hook (player-placed unmark, `MarkAreaDirty` over the light radius, fluid and leaf-decay schedules, a falls
-  block toppling above, the LOD notify, the support pop, the canopy branch), capped at `TowerMaxBlockWritesPerFrame`; the
+  block toppling above, the support pop), capped at `TowerMaxBlockWritesPerFrame`; the
   raw write journals the cell to clients as `BlockChanges`. Each frame a sweep writes the open
   doors' remaining cells: a written or gone cell leaves the set, an unloaded one stays for later and never blocks the rest,
   and the cap ends the sweep. BT-8's collapse writes through it too, after the sweep and under the same cap.
@@ -238,7 +237,7 @@ cave mobs) came after it.
 - **Known gaps**: only a non-immune target raises piles, so a creative player who is not flying cannot clear a floor (a
   flying one noclips past the doors); a door's support pop on a server runs with the creative server camera's context and
   may drop nothing; a tower whose chunks were saved before BT-4 keeps air in its door cells and has no piles, so the
-  manager still tracks it but its doors read gone and open at once; the far LOD shows none of this; a pile whose nine
+  manager still tracks it but its doors read gone and open at once; a pile whose nine
   spawn columns are all walled in retries forever.
 - **Chests (BT-5)**: `tower_chest` (worldgen-only, breakable, spills like a ruin chest; placeholder tiles reused from the
   underground ruin chest, USER_TODO.md) stands 2 per floor in each `tower_floor_*` template and 1 on the roof in
@@ -491,7 +490,7 @@ The desert boss (plans/SANDWORM.md, tuning in `SandwormConfig`): a chain of 14 r
 with a **dragonfly wing** (`use.action: "summon"`, `use.entity: "sandworm"`, `SummonItem`, a drop of the dragonfly, never crafted),
 never spawned naturally. Right-clicking desert sand or sandstone (`SandwormManager.CanSummonAt`: loaded sand cell,
 desert column, none alive, room under the hard cap; a client judges the same rule to predict) starts a thump and then the hunt.
-It burrows **virtually**: it never edits a block, so the edit-path hooks, saves, LOD and the journal never see it; a segment under
+It burrows **virtually**: it never edits a block, so the edit-path hooks, saves and the journal never see it; a segment under
 the sand surface is simply not exposed.
 
 - **Content.** `assets/data/entities/sandworm.json` (hp 900, loot `sandworm`: one unique always, the `wormscale_tunic`

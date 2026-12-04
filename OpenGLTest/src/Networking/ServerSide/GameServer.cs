@@ -95,7 +95,7 @@ public sealed class GameServer : IDisposable
         _transport = new ServerTransport(port);
         _broadcasts = new ServerBroadcasts(_state);
         _streaming = new StreamRequests(_state);
-        _state.World.GetLodManager().RelevantColumnEdited += _streaming.OnEditedColumn;
+        _state.World.GetLodManager().ColumnRecordChanged += _streaming.OnColumnRecordChanged;
         _chat = new ServerChat(_state, _broadcasts);
         _sessions = new PlayerSessions(_state, _chat, worldName, seed);
         _sessions.ClientRemoved = _streaming.RemoveClient;
@@ -372,7 +372,7 @@ public sealed class GameServer : IDisposable
             client.Close();
         _state.Pending.Clear();
         _streaming.ClearLodQueue();
-        _state.World.GetLodManager().RelevantColumnEdited -= _streaming.OnEditedColumn;
+        _state.World.GetLodManager().ColumnRecordChanged -= _streaming.OnColumnRecordChanged;
         _state.Clients.Clear();
         _state.Players.Clear();
         _state.PlayerList.Clear();

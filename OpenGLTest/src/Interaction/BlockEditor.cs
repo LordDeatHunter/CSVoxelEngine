@@ -7,7 +7,6 @@ using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Entities;
 using VoxelEngine.Juice;
-using VoxelEngine.Lod;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
@@ -23,8 +22,9 @@ namespace VoxelEngine.Interaction;
 /// The block edit paths that take blocks away or rewrite them in place: a break with everything it
 /// sets off (felling, a multiblock revert, a tall block's partner, loot, station hand-backs, the
 /// support pops and topples), a multiblock conversion, the toppling trees a fell launches, and the
-/// edit hooks the other paths share (the far-LOD notify and a client's prediction report), each
-/// keeping the fluid, leaf-decay, gravity, LOD and canopy hooks in their order. Owned by
+/// edit hooks the other paths share (the support pops and a client's prediction report), each
+/// keeping the fluid, leaf-decay and gravity hooks in their order. The far LOD needs no hook: the
+/// raw write's <c>Chunk.MarkModified</c> reports the chunk to the LOD scanner. Owned by
 /// <see cref="World"/>, which keeps the toppling-tree list it fills; main thread only.
 /// </summary>
 internal sealed class BlockEditor
@@ -39,7 +39,6 @@ internal sealed class BlockEditor
     private readonly CastingManager _casting;
     private readonly FluidManager _fluidManager;
     private readonly LeafDecayManager _leafDecay;
-    private readonly LodManager _lodManager;
     private readonly LeafParticleSystem _leaves;
     private readonly FallingBlockManager _falling;
     private readonly List<TopplingTree> _toppling;
@@ -56,7 +55,7 @@ internal sealed class BlockEditor
 
     internal BlockEditor(World world, ChunkManager chunkManager, BlockDebrisSystem debris, DropManager dropManager,
         CampfireManager campfires, QuernManager querns, KilnManager kilns, CastingManager casting,
-        FluidManager fluidManager, LeafDecayManager leafDecay, LodManager lodManager, LeafParticleSystem leaves,
+        FluidManager fluidManager, LeafDecayManager leafDecay, LeafParticleSystem leaves,
         FallingBlockManager falling, List<TopplingTree> toppling, bool clientMode, bool serverMode)
     {
         _world = world;
@@ -69,7 +68,6 @@ internal sealed class BlockEditor
         _casting = casting;
         _fluidManager = fluidManager;
         _leafDecay = leafDecay;
-        _lodManager = lodManager;
         _leaves = leaves;
         _falling = falling;
         _toppling = toppling;
@@ -82,7 +80,7 @@ internal sealed class BlockEditor
     /// consequence a local break has (<see cref="RemoveBlock"/>): wood fells what it held up, any
     /// cell of a multiblock reverts the structure, loot drops unless the player is creative, a
     /// station hands back what it held, fragile blocks above pop and sand above topples, and the
-    /// fluid, leaf-decay, far-LOD and canopy hooks all run. A server calls it once a player's mining
+    /// fluid and leaf-decay hooks run. A server calls it once a player's mining
     /// was judged complete. Returns whether the cell was cleared; false for an unloaded chunk, air,
     /// a fluid or an unbreakable block (never mined), or while the world is not playing.
     /// </summary>
@@ -228,24 +226,8 @@ internal sealed class BlockEditor
         // Leaves fed by a mined tip, and wood whose parent this was, re-derive on the next decay tick
         _leafDecay.ScheduleAround(blockPos);
 
-        // Keep the far LOD on the current terrain: a mined top lowers the column's surface, a
-        // dig below it keeps the buried shell under the newly exposed hole
-        // (blockPos components are floored floats, so the int casts are exact)
-        NotifyLodEdit((int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z);
-
-        // Wood and leaves are never surface-solid and sit above the terrain, so the surface
-        // record above never fires for them - yet the far LOD draws their canopy. Disturb it
-        // and rebuild regardless. A client's far LOD is the server's (streamed through
-        // LodNetCodec), so it disturbs no canopy table of its own and only bursts the leaves.
         if (TreeGenerator.IsTreeBlock(brokenId))
-        {
-            if (!_clientMode)
-            {
-                TreeGenerator.PoisonCanopy((int)blockPos.X, (int)blockPos.Z, TreeGenerator.SingleEditPoisonRadius);
-                _lodManager.MarkEditedColumn((int)blockPos.X, (int)blockPos.Z);
-            }
             _leaves.Burst(blockPos, brokenId, ParticleConfig.LeafParticleBurstMined, columns: _chunkManager.ColumnSource);
-        }
 
         // Pebbles, torches and their kind need the block holding them up: pop whatever the break
         // held (the block right above, a wall torch on a side). This routes through the normal
@@ -259,8 +241,7 @@ internal sealed class BlockEditor
         // and its own check chains the rest of the column. A client simulates no falling
         // blocks: the server topples them and broadcasts the cells.
         if (!_clientMode)
-            _falling.TryTopple(_chunkManager, _lodManager, _fluidManager,
-                (int)above.X, (int)above.Y, (int)above.Z);
+            _falling.TryTopple(_chunkManager, _fluidManager, (int)above.X, (int)above.Y, (int)above.Z);
         // The mined cell ends as air on every path (plain break, felling, a multiblock revert);
         // a client tags it as predicted, so the server's answer to the break is told from older
         // broadcasts
@@ -323,10 +304,9 @@ internal sealed class BlockEditor
         {
             // A trunk with nothing above its root: the root itself becomes the stump
             var lone = new HashSet<Vector3>();
-            var loneLowest = new Dictionary<(int X, int Z), int>();
             var loneMin = blockPos;
             var loneMax = blockPos;
-            LeaveStump(blockPos, stumpId, lone, loneLowest, ref loneMin, ref loneMax);
+            LeaveStump(blockPos, stumpId, lone, ref loneMin, ref loneMax);
             foreach (var chunkPos in lone)
             {
                 if (!_chunkManager.Chunks.TryGetValue(chunkPos, out var touched)) continue;
@@ -352,7 +332,6 @@ internal sealed class BlockEditor
         if (leavesStump) collected.RemoveAll(block => block.Cell == blockPos);
 
         var touchedChunks = new HashSet<Vector3>();
-        var lowestY = new Dictionary<(int X, int Z), int>();
         var min = blockPos;
         var max = blockPos;
         foreach (var block in collected)
@@ -368,13 +347,9 @@ internal sealed class BlockEditor
             _fluidManager.ScheduleAround(block.Cell);
             min = Vector3.Min(min, block.Cell);
             max = Vector3.Max(max, block.Cell);
-
-            var key = ((int)block.Cell.X, (int)block.Cell.Z);
-            if (!lowestY.TryGetValue(key, out var lowest) || (int)block.Cell.Y < lowest)
-                lowestY[key] = (int)block.Cell.Y;
         }
 
-        if (leavesStump) LeaveStump(blockPos, stumpId, touchedChunks, lowestY, ref min, ref max);
+        if (leavesStump) LeaveStump(blockPos, stumpId, touchedChunks, ref min, ref max);
 
         // One box for the whole fell, never one per cell (a 500-cell fell times a reach box
         // would be hundreds of thousands of adds): the leaves left standing beyond the
@@ -397,23 +372,7 @@ internal sealed class BlockEditor
 
         // Sand stacked on the felled wood loses its support with it
         foreach (var block in collected)
-            _falling.TryTopple(_chunkManager, _lodManager, _fluidManager,
-                (int)block.Cell.X, (int)block.Cell.Y + 1, (int)block.Cell.Z);
-
-        foreach (var ((lx, lz), ly) in lowestY)
-            NotifyLodEdit(lx, ly, lz);
-
-        // The whole canopy came down above the caps: disturb it once at the break (its reach
-        // covers the crown) and rebuild every touched column so no ghost lingers at range. A
-        // cactus has no canopy, so it only needs the column rebuild. A client's far LOD is the
-        // server's, so it touches neither the canopy table nor its regions.
-        if (!_clientMode)
-        {
-            if (TreeGenerator.IsTreeBlock(brokenId))
-                TreeGenerator.PoisonCanopy((int)blockPos.X, (int)blockPos.Z, TreeGenerator.FellPoisonRadiusFor(brokenId));
-            foreach (var ((lx, lz), _) in lowestY)
-                _lodManager.MarkEditedColumn(lx, lz);
-        }
+            _falling.TryTopple(_chunkManager, _fluidManager, (int)block.Cell.X, (int)block.Cell.Y + 1, (int)block.Cell.Z);
 
         List<(Vector3 Cell, ushort Id)>? felledLeaves = null;
         foreach (var block in collected.Where(block => TreeGenerator.IsLeaf(block.Id)))
@@ -445,10 +404,9 @@ internal sealed class BlockEditor
     /// <summary>
     /// Breaking a trunk's root leaves the root cell as the wood's stump block (<see cref="TreeStump"/>), overwritten in place.
     /// Joins the batch <see cref="FellWood"/> is already running: the chunk it touches goes into
-    /// <paramref name="touchedChunks"/> to be remeshed, its column into <paramref name="lowestY"/> for the far LOD.
+    /// <paramref name="touchedChunks"/> to be remeshed.
     /// </summary>
-    private void LeaveStump(Vector3 root, ushort stumpId, HashSet<Vector3> touchedChunks,
-        Dictionary<(int X, int Z), int> lowestY, ref Vector3 min, ref Vector3 max)
+    private void LeaveStump(Vector3 root, ushort stumpId, HashSet<Vector3> touchedChunks, ref Vector3 min, ref Vector3 max)
     {
         var rootChunk = VoxelCoords.ChunkPosOf(root);
         if (!_chunkManager.Chunks.TryGetValue(rootChunk, out var holder) || holder.ReplaceBlockAt(root, stumpId) == 0) return;
@@ -458,7 +416,6 @@ internal sealed class BlockEditor
         _fluidManager.ScheduleAround(root);
         min = Vector3.Min(min, root);
         max = Vector3.Max(max, root);
-        lowestY[((int)root.X, (int)root.Z)] = (int)root.Y;
     }
 
     /// <summary>
@@ -500,7 +457,6 @@ internal sealed class BlockEditor
 
         var touchedChunks = new HashSet<Vector3>();
         Multiblock.Convert(_chunkManager, anchor, facing, anchorType, touchedChunks);
-        NotifyLodEditMultiblock(anchor, anchorType);
 
         _chunkManager.ImmediateRemeshWithBorders(VoxelCoords.ChunkPosOf(hitCell), hitCell);
         foreach (var chunkPos in touchedChunks)
@@ -544,7 +500,6 @@ internal sealed class BlockEditor
 
         var touchedChunks = new HashSet<Vector3>();
         Multiblock.Revert(_chunkManager, anchor, anchorType, blockPos, touchedChunks);
-        NotifyLodEditMultiblock(anchor, anchorType);
 
         _chunkManager.ImmediateRemeshWithBorders(VoxelCoords.ChunkPosOf(blockPos), blockPos);
         foreach (var chunkPos in touchedChunks)
@@ -571,7 +526,7 @@ internal sealed class BlockEditor
     /// Mining either half of a two-cell block (a door, <see cref="TallBlock"/>): the mined cell is
     /// cleared and drops the lower half once when <paramref name="dropsLoot"/>, and the other half,
     /// if it is still there, goes through the hooks a mined cell does (fluid and leaf-decay
-    /// schedules, the far LOD, the blocks it held up, a falls block above it, the client's
+    /// schedules, the blocks it held up, a falls block above it, the client's
     /// prediction report) without dropping anything of its own.
     /// </summary>
     private void RemoveTallBlock(Vector3 blockPos, ushort brokenId, Vector3 partnerCell, ushort partnerId, Chunk chunk,
@@ -587,10 +542,9 @@ internal sealed class BlockEditor
             || !partnerChunk.RemoveBlockAt(partnerCell, _chunkManager)) return;
         _fluidManager.ScheduleAround(partnerCell);
         _leafDecay.ScheduleAround(partnerCell);
-        NotifyLodEdit(px, py, pz);
         PopUnsupportedAround(partnerCell, player);
         if (!_clientMode)
-            _falling.TryTopple(_chunkManager, _lodManager, _fluidManager, px, py + 1, pz);
+            _falling.TryTopple(_chunkManager, _fluidManager, px, py + 1, pz);
         RaiseBlockEdited(partnerCell);
     }
 
@@ -748,22 +702,6 @@ internal sealed class BlockEditor
     }
 
     /// <summary>
-    /// Keeps the far LOD on the current terrain after the cell (x, y, z) was edited: records the
-    /// column's new surface (or its sub-surface removal cap) through
-    /// <see cref="LodSurface.RecordEdit"/> and rebuilds the regions that sample the column on
-    /// every level when it moved. Main thread only, called after the edit. A no-op on a client.
-    /// </summary>
-    internal void NotifyLodEdit(int x, int y, int z)
-    {
-        // A client's far LOD is the server's, streamed as finished regions through LodNetCodec:
-        // LodSurface, LodColumnCaps and TreeCanopy.CanopyDisturbed are worldgen-side
-        // tables a client must never touch.
-        if (_clientMode) return;
-        if (LodSurface.RecordEdit(_chunkManager, x, y, z))
-            _lodManager.MarkEditedColumn(x, z);
-    }
-
-    /// <summary>
     /// Pops every support-fragile block the emptied cell (x, y, z) was holding up, for a writer that
     /// cleared the cell itself (the battle tower's <c>TowerBlockWriter</c>). The pops run for the local
     /// player's context, so they roll loot only while it is not creative. Known gap: a dedicated server's
@@ -771,12 +709,4 @@ internal sealed class BlockEditor
     /// </summary>
     internal void PopUnsupportedAt(int x, int y, int z) =>
         PopUnsupportedAround(new Vector3(x, y, z), _world.LocalPlayer.LocalContext());
-
-    /// <summary>Runs <see cref="NotifyLodEdit"/> over every cell of the structure at
-    /// <paramref name="anchor"/>, after a convert or a revert rewrote them.</summary>
-    private void NotifyLodEditMultiblock(Vector3 anchor, BlockType anchorType)
-    {
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(anchorType.MultiblockSize))
-            NotifyLodEdit((int)anchor.X + dx, (int)anchor.Y + dy, (int)anchor.Z + dz);
-    }
 }

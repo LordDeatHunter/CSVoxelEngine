@@ -1,8 +1,6 @@
-using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Interaction;
-using VoxelEngine.Lod;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
@@ -17,7 +15,6 @@ namespace VoxelEngine.Tests.Status;
 /// (<see cref="StatusEffectBlockWriter"/>) runs every edit hook, never empties a cell that holds
 /// something up, never freezes the body in, skips unloaded cells and stays inside its caps.
 /// </summary>
-[Collection("LOD column caps")]
 public sealed class StatusEffectBlockTests
 {
     public StatusEffectBlockTests() => TestContent.EnsureLoaded();
@@ -32,7 +29,6 @@ public sealed class StatusEffectBlockTests
         public required LeafDecayManager LeafDecay;
         public required FallingBlockManager Falling;
         public required StatusEffectBlockWriter Writer;
-        public readonly List<(int X, int Y, int Z)> LodEdits = [];
     }
 
     // One loaded chunk at the origin with a stone floor at y = 0, and a writer over it
@@ -50,15 +46,11 @@ public sealed class StatusEffectBlockTests
         var fluids = new FluidManager();
         var leafDecay = new LeafDecayManager();
         var falling = new FallingBlockManager();
-        var lod = new LodManager(null!);
-        Rig? rig = null;
-        var writer = new StatusEffectBlockWriter(chunks, fluids, leafDecay, falling, lod,
-            (x, y, z) => rig!.LodEdits.Add((x, y, z)));
-        rig = new Rig
+        var writer = new StatusEffectBlockWriter(chunks, fluids, leafDecay, falling);
+        return new Rig
         {
             Chunks = chunks, Chunk = chunk, Fluids = fluids, LeafDecay = leafDecay, Falling = falling, Writer = writer,
         };
-        return rig;
     }
 
     [Fact]
@@ -144,7 +136,7 @@ public sealed class StatusEffectBlockTests
     }
 
     [Fact]
-    public void ABurnedLeafRunsTheFluidLeafDecayAndLodHooks()
+    public void ABurnedLeafRunsTheFluidAndLeafDecayHooks()
     {
         var rig = Setup();
         var leaf = Id("oak_leaves");
@@ -164,7 +156,6 @@ public sealed class StatusEffectBlockTests
         Assert.True(rig.Chunk.ModifiedSinceSave);
         Assert.True(rig.Fluids.PendingCells > 0);
         Assert.True(rig.LeafDecay.PendingCells > 0);
-        Assert.Contains((5, 1, 5), rig.LodEdits);
     }
 
     [Fact]
@@ -291,7 +282,6 @@ public sealed class StatusEffectBlockTests
         Assert.Equal(Id("stone"), rig.Chunks.GetBlockGlobal(5, 0, 5));
         Assert.True(rig.Chunk.ModifiedSinceSave);
         Assert.True(rig.LeafDecay.PendingCells > 0);
-        Assert.Contains((5, 2, 5), rig.LodEdits);
     }
 
     [Fact]

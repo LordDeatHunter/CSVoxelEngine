@@ -223,7 +223,7 @@ single-arc player.
 - [ ] **`P-26` · Structures & ruins** — P2, L.
   Huts, mineshaft scraps, camps, towers; routes through `DropManager` and needs `M-15`.
 - [ ] **`P-27` · Second dimension + portals** — P3, XL.
-  Separate seed/noise sets on the same chunk pipeline; new LOD palette. Base for `P-36`.
+  Separate seed/noise sets on the same chunk pipeline. Base for `P-36`.
 - [ ] **`P-64` · Realm depth (hell and sky)** — P3, L.
   The layers shipped (`docs/agents/layers-and-structures.md`); ideas left, to discuss before building: hell
   fortresses and sky structures with their own loot, heat in hell, low gravity and void hazards aloft, natural
@@ -449,21 +449,6 @@ single-arc player.
   old TODO.
 - [ ] **`M-9` · Mod / data-pack behavior hooks** — P3, XL.
   Data packs already exist; consider a scripting/behavior hook (`M-21`).
-- [ ] **`M-10` · `TreeCanopy.CanopyDisturbed` grows with every felled tree** — P3, S.
-  The interim fix landed: the markers are one bit per fine column in four 64-bit words per chunk
-  column (`TreeCanopy.MarkDisturbed`), so nothing is cleared wholesale and the LOD never redraws a
-  felled crown. Still open: the set is edit state that only grows (a fell is ~1000 columns, and
-  `lod-edits.bin` still lists them column by column, 8 bytes each, so a very long session writes a
-  large file); the real fix derives it from stored block data or writes the per-chunk-column words,
-  and is entangled with save/load. **Must NOT** move to `GenerationalCache` (eviction = data
-  loss). Sibling of `M-11`.
-- [ ] **`M-11` · `LodColumnCaps.ColumnCaps` grows unbounded** — P2, L, blocked on a design.
-  A process-global, never-shrinking `ConcurrentDictionary` of ~1 KB per edited chunk column.
-  Edit state, not a cache (eviction pops mined terrain back into the far LOD); cannot ride chunk
-  unload (LOD outlives chunks). A real fix re-derives caps from stored block data, so it is
-  entangled with save/load. Caps now persist per world (`LodEditState`); the growth stands. Must
-  preserve `LowerColumnBelow`'s publish ordering. **Expect `LodBuildPoolTests` /
-  `LodHeightSamplingTests` intermittents; never "fix" them by touching `ColumnCaps`.**
 - [ ] **`M-28` · Great-lake gaps** — P3, M.
   The great-lake tier (`BIOMEGEN.md` §6 great lakes, `WorldGen/GreatLakes.cs`) leaves three gaps: an
   elevated great lake (surface above `SeaLevel`) mirrors against the single sea-level reflection
@@ -505,8 +490,7 @@ single-arc player.
   `F-3`, `F-13`, `F-14`.
 
 ## Reference
-- [ ] **`M-29` Far LOD for 3D terrain.** P2, XL. In progress in `plans/LOD.md`. Rework the far LOD to batch real blocks into groups instead of a heightmap shell, so cavern pockets and hell layers show at distance (the layers shipped without it; the sky islands already show
-  as tree-layer boxes, `LodTreeProxyEmitter.AddSkyIslands`). **Hook:** `Lod/LodMeshBuilder`.
+- [ ] **`M-29` Far LOD for 3D terrain.** P2, XL. In progress in `plans/LOD.md`. Rework the far LOD to batch real blocks into groups instead of a heightmap shell, so cavern pockets and hell layers show at distance (the layers shipped without it; the sky islands show as real blocks, since the scanner records their layer). **Hook:** `Lod/Cells/LodFarScanner`.
 
 ### North star
 

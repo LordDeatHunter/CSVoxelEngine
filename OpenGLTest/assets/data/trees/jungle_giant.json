@@ -23,7 +23,6 @@
   "leafCluster": { "shape": "blob", "radius": 3, "hydration": 5, "tipMaxPx": 3, "minRadius": 1, "fullRadiusPx": 16 },
   "vines": { "block": "block/jungle_vine", "chance": 0.12, "maxLength": 10 },
   "features": [ { "type": "buttress" }, { "type": "roots", "depth": 4 } ],
-  "lod": { "crownHeight": [38, 46], "crownRadius": 11, "profile": "dome" },
   "worldgen": {
     "profiles": ["Dynamic"],
     "biomes": ["jungle"],

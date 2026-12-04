@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using VoxelEngine.Chunks;
 using VoxelEngine.Lod;
 
 namespace VoxelEngine.Networking;
 
-/// <summary>Bounded main-thread coalescing of region keys touched by relevant LOD edits.</summary>
+/// <summary>Bounded main-thread coalescing of the far-LOD regions whose column records changed since the last
+/// drain: the server tells its clients to re-ask for them.</summary>
 internal sealed class LodEditInvalidations
 {
     internal const int MaxPending = 512;
@@ -13,26 +15,20 @@ internal sealed class LodEditInvalidations
     internal bool All { get; private set; }
     internal int Count => _keys.Count;
 
-    internal void AddColumn(int x, int z, ReadOnlySpan<int> reaches)
+    /// <summary>Records that chunk column (<paramref name="cx"/>, <paramref name="cz"/>) changed: the region holding
+    /// it on every level is stale (a region reads only its own columns).</summary>
+    internal void AddColumn(int cx, int cz)
     {
-        if (reaches.Length != LodRegion.Levels.Length)
-            throw new ArgumentException("One reach is required per LOD level.", nameof(reaches));
         Generation = Generation == int.MaxValue ? 1 : Generation + 1;
         if (All) return;
-        for (var level = 0; level < reaches.Length; level++)
+        for (var level = 0; level < LodRegion.Levels.Length; level++)
         {
-            var spec = LodRegion.Levels[level];
-            var (x0, x1) = LodTreeAnchor.RegionRange(x, spec, reaches[level]);
-            var (z0, z1) = LodTreeAnchor.RegionRange(z, spec, reaches[level]);
-            for (var rx = x0; rx <= x1; rx++)
-            for (var rz = z0; rz <= z1; rz++)
-            {
-                _keys.Add(new LodTransfer.Key(level, rx, rz));
-                if (_keys.Count <= MaxPending) continue;
-                _keys.Clear();
-                All = true;
-                return;
-            }
+            var span = LodRegion.Levels[level].RegionBlocks / Chunk.Size;
+            _keys.Add(new LodTransfer.Key(level, MathUtils.FloorDiv(cx, span), MathUtils.FloorDiv(cz, span)));
+            if (_keys.Count <= MaxPending) continue;
+            _keys.Clear();
+            All = true;
+            return;
         }
     }
 

@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Lod;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Player;
 using VoxelEngine.WorldGen;
@@ -15,14 +14,13 @@ namespace VoxelEngine.Tests.Networking.Client;
 /// A multiplayer client derives nothing from worldgen: a client-mode <see cref="World"/> whose
 /// process seed is not the server's meshes the streamed chunks exactly as the server would, makes
 /// no worldgen read on the way (<see cref="WorldgenReads"/>, noted on every column computed and
-/// every climate evaluated), and its own edits never touch the far-LOD tables (the surface
-/// overrides, the column caps and the felled-canopy markers), whose far LOD is the server's.
+/// every climate evaluated), and its own edits read no worldgen either.
 /// </summary>
 /// <remarks>
 /// The client's seed is poisoned (<see cref="WorldSeed.Apply"/> with a seed the server never
 /// used), which also empties the column cache, so any worldgen read on the client path would both
-/// be counted and yield different terrain. The counter and the LOD edit versions are
-/// process-global, which is one reason this class runs in the serialized Worldgen seed collection.
+/// be counted and yield different terrain. The counter is process-global, which is one reason this
+/// class runs in the serialized Worldgen seed collection.
 /// </remarks>
 [Collection("Worldgen seed")]
 public sealed class ClientWorldgenIsolationTests
@@ -125,7 +123,7 @@ public sealed class ClientWorldgenIsolationTests
     }
 
     [Fact]
-    public void AClientEditNeverMovesTheFarLodTables()
+    public void AClientEditNeverReadsWorldgen()
     {
         var server = CaptureServer(Target.Surface);
         World? world = null;
@@ -149,21 +147,18 @@ public sealed class ClientWorldgenIsolationTests
 
             WorldgenReads.Enabled = true;
             var reads = WorldgenReads.Count;
-            var surfaces = LodSurface.EditVersion;
-            var caps = LodColumnCaps.CapEditVersion;
-            var canopy = TreeCanopy.CanopyEditVersion;
 
-            // Mining the surface top, which on a server lowers the column's far-LOD surface
+            // Mining the surface top
             Assert.True(client.BreakBlockFor(player, top));
             Assert.Equal(BlockType.Air, CellAt(manager, top));
 
-            // Placing a full cube back on it, which on a server raises it again
+            // Placing a full cube back on it
             Assert.True(client.Inventory.Add(dirt));
             Assert.True(client.Inventory.PickBlock(dirt));
             Assert.True(client.TryPlaceSelectedBlockAt(player, top - Vector3.UnitY, Vector3.UnitY));
             Assert.Equal(dirt, CellAt(manager, top));
 
-            // A leaf placed on it and mined, which on a server disturbs the column's canopy
+            // A leaf placed on it and mined
             Assert.True(client.Inventory.Add(leaves));
             Assert.True(client.Inventory.PickBlock(leaves));
             Assert.True(client.TryPlaceSelectedBlockAt(player, top, Vector3.UnitY));
@@ -171,9 +166,6 @@ public sealed class ClientWorldgenIsolationTests
             Assert.True(client.BreakBlockFor(player, above));
             Assert.Equal(BlockType.Air, CellAt(manager, above));
 
-            Assert.Equal(surfaces, LodSurface.EditVersion);
-            Assert.Equal(caps, LodColumnCaps.CapEditVersion);
-            Assert.Equal(canopy, TreeCanopy.CanopyEditVersion);
             Assert.Equal(reads, WorldgenReads.Count);
         }
         finally

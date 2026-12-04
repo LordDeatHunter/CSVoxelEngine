@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
-using VoxelEngine.Lod;
 using VoxelEngine.Simulation.LeafDecay;
 
 namespace VoxelEngine.Simulation.Fluids;
@@ -117,13 +116,13 @@ public class FluidManager
     /// Leftover time past the tick budget is dropped, so a hitch can never leave the simulation
     /// spiraling to catch up.
     /// </summary>
-    public void Update(float deltaTime, ChunkManager chunks, DropManager drops, LodManager? lod = null)
+    public void Update(float deltaTime, ChunkManager chunks, DropManager drops)
     {
         _hardened.Clear();
         if (!Enabled) return;
         _accumulator += deltaTime;
 
-        _cells.BeginFrame(chunks, lod);
+        _cells.BeginFrame(chunks);
 
         var ticks = 0;
         var processed = 0;

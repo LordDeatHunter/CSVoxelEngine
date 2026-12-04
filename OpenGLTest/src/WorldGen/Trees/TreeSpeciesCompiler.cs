@@ -192,14 +192,6 @@ internal static class TreeSpeciesCompiler
             }
         }
 
-        // Far LOD.
-        var lod = dto.Lod ?? throw Fail(path, "is missing 'lod'.");
-        var (crownMin, crownMax) = Range(path, "lod.crownHeight", lod.CrownHeight, 0);
-        int crownRadius = Require(path, "lod.crownRadius", lod.CrownRadius);
-        if (crownRadius < 0)
-            throw Fail(path, $"lod.crownRadius must be at least 0, got {crownRadius}.");
-        var profile = ParseEnum(path, "lod.profile", lod.Profile, LodCrownProfile.Dome);
-
         return new TreeSpecies
         {
             Name = name,
@@ -235,10 +227,6 @@ internal static class TreeSpeciesCompiler
             VineChance = vineChance,
             VineMaxLength = vineMaxLength,
             Features = features.ToArray(),
-            CrownHeightMin = crownMin,
-            CrownHeightMax = crownMax,
-            CrownRadius = crownRadius,
-            LodProfile = profile,
             Worldgen = dto.Worldgen == null ? null : Worldgen(path, dto.Worldgen, resolveBlock),
         };
     }

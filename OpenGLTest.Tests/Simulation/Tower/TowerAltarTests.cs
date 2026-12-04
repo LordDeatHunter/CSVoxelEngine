@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.TowerMobs;
-using VoxelEngine.Lod;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
@@ -22,7 +21,6 @@ namespace VoxelEngine.Tests.Simulation.Tower;
 /// a king that leaves unkilled frees the ritual unless its restore is pending, and a kill defeats the tower the same
 /// frame. Every record is synthetic, so nothing depends on the world seed.
 /// </summary>
-[Collection("LOD column caps")]
 public sealed class TowerAltarTests
 {
     public TowerAltarTests() => TestContent.EnsureLoaded();
@@ -46,7 +44,7 @@ public sealed class TowerAltarTests
     {
         chunks = MobTestWorld.Floor(ContentRegistry.RequireBlock("stone").Id);
         var writer = new TowerBlockWriter(chunks, new FluidManager(), new LeafDecayManager(), new FallingBlockManager(),
-            new LodManager(null!), (_, _, _) => { }, null);
+            null);
         return new TowerManager(writer, (_, _) => null);
     }
 

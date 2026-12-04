@@ -14,7 +14,7 @@ public static class ColumnCache
 {
     // The cap test used to be `ColumnCache.Count >= limit`, and ConcurrentDictionary.Count
     // acquires EVERY lock in the table; it was evaluated on every miss, on the path the four
-    // chunk-gen threads and the LOD builder share. GenerationalCache counts its own inserts
+    // chunk-gen threads and the far-LOD scanner (its IWorldSource.Fill) share. GenerationalCache counts its own inserts
     // with Interlocked instead. See GenerationalCache for the four-generation eviction rule.
     private static readonly GenerationalCache<(int X, int Z), ColumnData> Cache =
         new(WorldGenerationConfig.ColumnCacheCapacity, WorldGenerationConfig.ColumnCacheGenerations);

@@ -1,12 +1,9 @@
-using System;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Lod;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Status;
 
@@ -34,9 +31,8 @@ namespace VoxelEngine.Status;
 /// a fluid holds sand up;</item>
 /// <item>needs-support: none to pop, because a cell that holds a support-fragile neighbor is never
 /// emptied (<see cref="StatusEffectBlockRule.HoldsSomethingUp"/>);</item>
-/// <item>far LOD: the <c>notifyLodEdit</c> hook (<c>BlockEditor.NotifyLodEdit</c>), plus
-/// <see cref="TreeGenerator.PoisonCanopy"/> and <see cref="LodManager.MarkEditedColumn"/> for a burned
-/// leaf;</item>
+/// <item>far LOD: no hook, the raw write's <c>Chunk.MarkModified</c> reports the chunk to the LOD
+/// scanner;</item>
 /// <item>stations: never flammable, freezable or meltable, so none is ever removed here;</item>
 /// <item>loot: none - a burned or converted block was destroyed, not mined;</item>
 /// <item>multiplayer: a client never runs this; a server's raw writes reach the clients through the
@@ -49,7 +45,7 @@ namespace VoxelEngine.Status;
 /// </para>
 /// </summary>
 public sealed class StatusEffectBlockWriter(ChunkManager chunks, FluidManager fluids, LeafDecayManager leafDecay,
-    FallingBlockManager falling, LodManager lod, Action<int, int, int> notifyLodEdit)
+    FallingBlockManager falling)
 {
     private int _writesThisFrame;
 
@@ -141,13 +137,7 @@ public sealed class StatusEffectBlockWriter(ChunkManager chunks, FluidManager fl
         chunks.MarkAreaDirty(cell, cell + Vector3.One, LightingConfig.LightPropagationRadius);
         fluids.ScheduleAround(x, y, z);
         leafDecay.ScheduleAround(x, y, z);
-        falling.TryTopple(chunks, lod, fluids, x, y + 1, z);
-        notifyLodEdit(x, y, z);
-        if (TreeGenerator.IsTreeBlock(id))
-        {
-            TreeGenerator.PoisonCanopy(x, z, TreeGenerator.SingleEditPoisonRadius);
-            lod.MarkEditedColumn(x, z);
-        }
+        falling.TryTopple(chunks, fluids, x, y + 1, z);
         return true;
     }
 }

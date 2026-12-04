@@ -58,7 +58,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Support/                     # cross-area fixtures: TestContent (the headless content load, and
                                #   SwapIn/RestoreReal for the registry-swap tests), SyntheticContentRoot (a
                                #   temp asset root with N extra stone copies, so ids pass 255), TestInventory (a pre-stocked Inventory),
-                               #   MeshTestWorld, MobTestWorld, FlatWorldSource, StampedTree,
+                               #   MeshTestWorld, MobTestWorld, FlatWorldSource, LodTestRegions (recorded far-LOD columns), StampedTree,
                                #   WideTreeSpecies, TreeWorldgenFixture, StubTarget, SkyZoneFinder (sky zones under the seed),
                                #   SyntheticGear (gear items with made-up abilities and modifiers), TowerSiteFixture
                                #   (synthetic tower sites of any radius, floor count and turn), CaveTestWorld,
@@ -130,10 +130,10 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   timed use), the staff slot binding and the hierarchy; its own helper StubItemUseWorld
   Juice/                       # game-feel rules: blast shake, damage direction and fringe,
                                #   hit-stop, the vignette, pops, FOV and tilt, droplets, tool shatter
-  Lod/                         # (Cells/: the real-block cell rules, the store's disk round trip, the scanner) far-LOD regions, the manager, build pool and buffers, column caps, surface
-                               #   overrides and their save state, sky exposure, source/edit-aware tree anchors;
-                               #   FixedShoreCoverageTests freezes 39 seed-serialized shore regions;
-                               #   compact tree descriptor/material/template/coverage foundation and live integration facts; the build-cost probe
+  Lod/                         # (Cells/: the real-block cell rules, the store's disk round trip, the scanner) the region
+                               #   mesher (a placed wall reads as its block, waits for every column, culled faces, fluid
+                               #   sheets, groups), the cover pass (nothing near the camera, one of chunk and levels per
+                               #   chunk volume), draw order, buffer pool, an incomplete region waiting for its last column
   Magic/                       # the cast rules, pacing and held-staff lookup, the spell effects (bolt flight,
                                #   impact rules, the element impacts on a server world), the stages (beam, aura,
                                #   burst, chain, payload, the hit budget, what a server announces), channeled spells, reagent costs,
@@ -151,7 +151,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   the LAN address pick (HostingTests)
     ServerSide/                # the server player and its status (the eye's cave biome: ServerPlayerCaveBiomeTests),
                                #   movement and intent rules, operators, the loopback GameServer and the server-mode World;
-                               #   LodPagedEditLoopbackTests drives two framed LOD peers without a World or GL
+                               #   LodPagedEditLoopbackTests drives two framed LOD peers without a World or GL, a recorded
+                               #   column change invalidating their transfers
   Particles/                   # every particle system and the dust, splash and pop emitters
     Collapse/                  # a defeated tower's collapse show: its rule, thrown blocks burst and never write a cell
                                #   (TowerCollapseEffectsTests)
@@ -212,12 +213,11 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   the screen's buttons, zoom about the pointer, pan-stops-following and CENTER
   VisualTest/                  # scenario parsing and ops, PNG capture
   WorldGen/                    # terrain, biomes, lakes, ravines, clouds, the generational
-                               #   cache, the tree front end and batches (including sparse disturbed-canopy
-                               #   rectangle checks), worldgen stats,
+                               #   cache, the tree front end and batches, worldgen stats,
                                #   the worldgen cost probe and the stage-timer tests; WorldGenProfileIdentityTests
                                #   compare real column/chunk output to frozen EA identity fixture;
                                #   DynamicClimateOceanTests cover bounded spatial scale, basin, shore and ecotones;
-                               #   S2aTerrainTests cover actual Dynamic shelf/canyon columns, water, reset and LOD behavior;
+                               #   S2aTerrainTests cover actual Dynamic shelf/canyon columns, water and reset behavior;
                                #   S2MaterialsTests cover generated bare-arid rock bands and material boundaries
                                #   S3aTerrainTests cover connected sand cores, generated sand, outside-root feature exclusion and dune faces
     Features/                  # every feature generator (mirrors src/WorldGen/Features)

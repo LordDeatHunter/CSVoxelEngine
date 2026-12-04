@@ -144,8 +144,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       ThrowZoom.cs             # GL-free throw charge zoom: the FOV target from the charge and its spring step
       ToolShatter.cs           # GL-free rules of a tool that ran out of durability
       WorkHitJolt.cs           # GL-free twin of the jolt a tool's hit gives the pile on a work station (SmithingPasses.DrawPile)
-    Lod/                       # far-terrain LOD: region builds, the manager, sky exposure, surface overrides
-      Cells/                   # the far LOD from real blocks (plans/LOD.md): the data the region builds will read
+    Lod/                       # the far LOD from real blocks (plans/LOD.md): scanned cells, region meshes, exclusive visibility
+      Cells/                   # the recorded world the region builds read
         LodCellRules.cs        # the one rule turning a 2x2x2 group of blocks or cells into a cell (solid/fluid/air, the
                                #   exposed-first representative block, the fluid surface)
         LodChunkCells.cs       # one chunk's cells at 2, 4 and 8 blocks, compact (uniform or palette + byte per cell)
@@ -155,41 +155,21 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         LodFarScanner.cs       # the LodScan thread: nearest-first columns around every focus out to the outer ring, read
                                #   live, else saved, else IWorldSource.Fill; re-reads chunks a write made stale
       LodBuildOutcome.cs       # what one LodGen worker spin did (Built / Idle / Throttled), which picks its back-off
-      LodColumnCaps.cs         # the process-global mined-column LOD caps (MIN semantics): LowerColumnBelow, export/import for
-                               #   lod-edits.bin, the per-world reset
-      LodCoverPass.cs          # the buried-flag pass: regions covered by loaded finer regions or meshed chunks, re-run only
-                               #   when its inputs move, the level-0 cover tests spread over frames (IsCoveredByChunks)
-      LodFaceEmitter.cs        # a region build's terrain and water face emission
-      LodTreeBuild.cs          # compact tree instances/materials/tint/source mask of one region build
-      LodTreeGpuPayload.cs     # pure std430 payload pack shared by the live tree pool and ABI tests
-      LodTreeCoverPass.cs      # main-thread finer/full-detail replacement masks for finite tree tiles
-      LodLevelSpec.cs          # one LOD ring's parameters (cell size, region size and radius, sample margin, height bias,
-                               #   proxy canopy)
-      LodManager.cs            # the far-LOD composition root: builds the components, unloads out-of-range regions, uploads
-                               #   finished builds (ApplyCompletedMeshes), streamed regions, the camera; forwards the rest
-      LodMeshBuilder.cs        # the body of LodRegion.BuildMeshData, one instance per build: prefetch, fine-height grid, per-cell
-                               #   grids, burial ranges and clipped generated-only tree proxies
-      LodProxyBox.cs           # finite inclusive-low/exclusive-high bounds and XZ clipping of one tree proxy prism
-      LodProxyOwnership.cs     # source-first gates and original/cached X-then-Z far-root collection
-      LodFarRootCache.cs       # bounded immutable sparse natural proxy metadata per generated chunk column
-      LodTreeAnchor.cs         # region-independent source/edit-aware height lower bound and edit reach for tree trunks
-      LodTreeProxy.cs          # reusable grown/far species crown and trunk bounds, separate from the terrain shell
-      LodTreeProxyEmitter.cs   # one region's root enumeration, edit/source clipping and compact proxy collection
-      LodTreeInstance.cs       # canonical 64-byte signed tree descriptor and checked region-relative bounds
-      LodTreeMaterial.cs       # complete base/tinted six-face 32-byte material and atlas remap contract
-      LodTreeMaterialTable.cs  # build-local sharing of tree face materials by ushort block identity
-      LodTreeTemplate.cs       # reusable bounded trunk/crown/cap unit topology and part-bound selector
-      LodTreeTintLattice.cs    # explicit source-corner grass/foliage vec4 lattice for compact proxy tint
-      LodTreeCoverage.cs       # pure 16-block source/replacement/full-detail tree visibility tiles
-      LodMeshData.cs           # one finished region build (vertex/index lists, Y bounds, chunk-Y ranges) on its way to the main thread
-      LodRegion.cs             # an uploaded far-LOD region: the Levels table, its pool slices, burial flags and per-column chunk-Y
-                               #   ranges, the draw-order comparers; BuildMeshData forwards to LodMeshBuilder
-      LodRegionClaims.cs       # the LodGen claim and build protocol (item C5): queued/dirty/building sets, the closest-first
-                               #   scan, the in-flight cap, the finished-build queue, MarkEditedColumn
-      LodRegionSet.cs          # the main-thread region set: RegionList swap-removes, the pending-cover list, the finer-child
-                               #   counts and the region-set version
-      LodSkyExposure.cs        # GL-free coarse sky exposure the LOD mesher bakes into Vertex.Sun from its column-top grids
-      LodSurface.cs            # per-column far-LOD surface overrides (edited top height + tile), beside LodColumnCaps
+      LodCoverPass.cs          # per-frame exclusive visibility: which chunk-sized groups of each region draw (never within
+                               #   LodConfig.NearHideChunks, never under a chunk shown in full or a faded-in finer region)
+      LodDrawRuns.cs           # a region's visible index ranges, adjacent groups merged into one indirect command each
+      LodGroup.cs              # one chunk volume's slice of a region mesh (column, chunk y, opaque and water index ranges)
+      LodLevelSpec.cs          # one LOD ring's parameters (cell size, region size, region radius)
+      LodManager.cs            # the far-LOD composition root: builds the components, drains changed columns into dirty
+                               #   regions, unloads out-of-range regions, uploads finished builds, streamed regions, the camera
+      LodMeshData.cs           # one finished region build (vertex/index lists, Y bounds, group table) on its way to the main thread
+      LodRegion.cs             # an uploaded far-LOD region: the Levels table, its pool slices, groups and visible runs, the
+                               #   draw-order comparers; BuildMeshData forwards to LodVoxelMesher
+      LodRegionClaims.cs       # the LodGen claim and build protocol: queued/dirty/building/waiting sets, the closest-first
+                               #   scan, the in-flight cap, the finished-build queue, MarkColumnChanged
+      LodRegionSet.cs          # the main-thread region set: RegionList swap-removes and the region-set version
+      LodVoxelMesher.cs        # the region mesher: recorded cells into culled, AO-shaded, greedy-merged faces per chunk-volume
+                               #   group in Z order, water as sheets at their real surface; null until every column is recorded
       LodWorkerPool.cs         # the LodGen threads: Start (refused while a straggler lives), the worker loop, the joining Stop
     Magic/                     # the cast pipeline: the one SpellCaster seam and its GL-free rules (see the Cast intent)
       CastRisk.cs              # the pure fizzle roll and backfire damage, with the gear resistance hook
@@ -261,8 +241,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       LanternNetCodec.cs       # held/placed requests and versioned authoritative fuel/storage answers
       InventoryNetCodec.cs     # the server-owned inventory on the wire (the save JSON shape)
       QuestStateCodec.cs       # a player's quest progress on the wire (NetMessage.QuestState, the save JSON shape)
-      LodNetCodec.cs           # bounded protocol-69 terrain and compact tree logical payload
-      LodEditInvalidations.cs  # bounded relevant-edit region key coalescing and global fallback
+      LodNetCodec.cs           # bounded far-LOD region payload: the mesh lists and their chunk-volume group table
+      LodEditInvalidations.cs  # bounded changed-column region key coalescing (every level's region holding it) and global fallback
       LodTransfer.cs           # nonce, digest and ordered 64 KiB page exchange
       NetAttacks.cs            # what each NetAttackKind stands for: the attack pattern it needs in hand, the
                                #   sword swing it names, the NetPlayerAction it is rebroadcast as
@@ -589,7 +569,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   itself as shadowNear/shadowFar) run first
                                #   each frame into two cascades: the near one (90 blocks, unit 1)
                                #   with chunk and entity casters, then a coarse far one (352
-                               #   blocks, unit 7) with chunk casters plus the non-buried LOD
+                               #   blocks, unit 7) with chunk casters plus the LOD
                                #   regions (foliage cast opaque via uOpaqueCasters, no entities);
                                #   SampleShadow in test-fragment.glsl reads the near map and
                                #   blends in one far tap where the near box fades out, and LOD
@@ -603,8 +583,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   (ShadowCasterCull, pixel-identical), so a new shadow-map consumer or a
                                #   new world-program view must add its pyramid there or call KeepAll;
                                #   entity casters are culled to the box only
-      TerrainPasses.cs         # the chunk and far-LOD draws: RenderLod (coarsest level first, buried regions
-                               #   skipped), RenderWorld (opaque, front to back), CullWater (the translucent and
+      TerrainPasses.cs         # the chunk and far-LOD draws: RenderLod (each region's visible
+                               #   runs, front to back, back faces culled), RenderWorld (opaque, front to back), CullWater (the translucent and
                                #   water draw lists) and RenderWorldTranslucent (back to front); the four chunk
                                #   passes are one MultiDrawElementsIndirect each, and the mirror shares its scratch lists;
                                #   owns the any-samples-passed query ring around the water draw that feeds WaterSight
@@ -676,8 +656,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ChunkGeometryPool.cs   # the shared chunk vertex/index buffers (opaque, translucent, LOD):
                                #   BufferStorage VBO+EBO+VAO, NamedBufferSubData uploads, grow by copy;
                                #   ContentVersion (moves on every upload, free and NoteDrawSetChange, a LOD
-                               #   burial flip), summed by RenderManager.FarCasterVersion for the far shadow
-        LodTreeGpuPool.cs       # shared compact-tree SSBO and reusable instanced box template
+                               #   visible-run change), summed by RenderManager.FarCasterVersion for the far shadow
         GeometryAllocator.cs   # GL-free first-fit free list with coalescing, in units of
                                #   64 vertices / 96 indices; hands out the pools' GeometrySlices;
                                #   ContentVersion moves on every successful allocate and free, never on Grow

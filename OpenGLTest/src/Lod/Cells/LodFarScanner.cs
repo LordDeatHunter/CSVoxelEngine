@@ -35,6 +35,9 @@ internal sealed class LodFarScanner
     private readonly ManualResetEventSlim _wake = new(false);
     private Thread? _thread;
     private volatile bool _running;
+    // Set by Stop: a column part-way through its band drops out between two chunk reads instead of finishing, so a
+    // lowest-priority scan on a busy machine still joins in time
+    private volatile bool _stopRequested;
 
     // Per focus: the first offset that may still be unscanned, reset when the focus set changes
     private Vector3[] _cursorFoci = [];
@@ -60,6 +63,7 @@ internal sealed class LodFarScanner
     {
         if (_thread != null) return;
         _running = true;
+        _stopRequested = false;
         _thread = new Thread(Loop) { IsBackground = true, Name = "LodScan", Priority = ThreadPriority.Lowest };
         _thread.Start();
     }
@@ -69,6 +73,7 @@ internal sealed class LodFarScanner
     {
         if (_thread == null) return true;
         _running = false;
+        _stopRequested = true;
         _wake.Set();
         if (!_thread.Join(SaveConfig.WorkerStopJoinTimeoutMs)) return false;
         _thread = null;
@@ -155,8 +160,10 @@ internal sealed class LodFarScanner
                 continue;
             }
 
-            // Inside the near ring the chunk workers come first; the cursor waits here for them
-            if (!nearReady && dx * dx + dz * dz <= StreamingConfig.ChunkRadiusSq) continue;
+            // Inside the near ring the chunk workers come first: a column waits until they have loaded its band, which
+            // it then reads live, so the scanner keeps pace with them and never generates their chunks itself
+            if (!nearReady && dx * dx + dz * dz <= StreamingConfig.ChunkRadiusSq && !BandLoaded(fx + dx, fz + dz))
+                continue;
             ScanColumn(fx + dx, fz + dz);
             if (i == cursor) cursor++;
             return true;
@@ -173,20 +180,12 @@ internal sealed class LodFarScanner
     /// </summary>
     internal void ScanColumn(int cx, int cz)
     {
-        var source = _chunks.WorldSource;
-        var column = source.GetColumn(cx, cz);
-        var lowest = column.MinHeight;
-        for (var dx = -1; dx <= 1; dx++)
-        for (var dz = -1; dz <= 1; dz++)
-            if (dx != 0 || dz != 0)
-                lowest = Math.Min(lowest, source.GetColumn(cx + dx, cz + dz).MinHeight);
-
-        var cyMin = FloorDiv(lowest - LodConfig.BandDepthBlocks);
-        var ceiling = Math.Max(column.MaxHeight, column.MaxWaterLevel) + LodConfig.BandHeadroomBlocks;
+        var (cyMin, ceiling) = Band(cx, cz);
         var chunks = new List<LodChunkCells?>();
         var filled = true;
         for (var cy = cyMin; filled || cy * Chunk.Size <= ceiling; cy++)
         {
+            if (_stopRequested) return;
             var cells = Read(cx, cy, cz);
             chunks.Add(cells);
             filled = cells != null;
@@ -197,7 +196,10 @@ internal sealed class LodFarScanner
         var sky = new LodChunkCells?[skyHi - skyLo + 1];
         var anySky = false;
         for (var cy = Math.Max(skyLo, cyMin + chunks.Count); cy <= skyHi; cy++)
+        {
+            if (_stopRequested) return;
             anySky |= (sky[cy - skyLo] = Read(cx, cy, cz)) != null;
+        }
 
         if (anySky)
         {
@@ -207,6 +209,31 @@ internal sealed class LodFarScanner
 
         while (chunks.Count > 0 && chunks[^1] == null) chunks.RemoveAt(chunks.Count - 1);
         _store.Put(new LodColumnRecord(cx, cz, cyMin, chunks.ToArray()));
+    }
+
+    // The column's band: its lowest chunk, and the height its first all-air chunk must clear
+    private (int CyMin, int Ceiling) Band(int cx, int cz)
+    {
+        var source = _chunks.WorldSource;
+        var column = source.GetColumn(cx, cz);
+        var lowest = column.MinHeight;
+        for (var dx = -1; dx <= 1; dx++)
+        for (var dz = -1; dz <= 1; dz++)
+            if (dx != 0 || dz != 0)
+                lowest = Math.Min(lowest, source.GetColumn(cx + dx, cz + dz).MinHeight);
+
+        return (FloorDiv(lowest - LodConfig.BandDepthBlocks),
+            Math.Max(column.MaxHeight, column.MaxWaterLevel) + LodConfig.BandHeadroomBlocks);
+    }
+
+    // Whether every chunk of the column's band up to its ceiling is loaded, so a scan reads it all live
+    private bool BandLoaded(int cx, int cz)
+    {
+        var (cyMin, ceiling) = Band(cx, cz);
+        for (var cy = cyMin; cy * Chunk.Size <= ceiling; cy++)
+            if (!_chunks.Chunks.TryGetValue(cx, cy, cz, out var chunk) || !chunk.IsBlockDataReady)
+                return false;
+        return true;
     }
 
     // One chunk's cells: live when loaded (any later write re-reports it), else saved, else filled by the source

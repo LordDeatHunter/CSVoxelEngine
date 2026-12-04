@@ -12,7 +12,7 @@ namespace VoxelEngine.Saves;
 /// <summary>
 /// One world's chunk files (<c>&lt;world&gt;/chunks/&lt;cx&gt;_&lt;cy&gt;_&lt;cz&gt;.bin</c>, see
 /// <see cref="ChunkSaveCodec"/>) plus a few whole-file side cars in the world folder
-/// (<c>lod-edits.bin</c>) and the hosted players' files in its
+/// (<c>wood-damage.bin</c>, <c>map.bin</c>) and the hosted players' files in its
 /// <see cref="WorldStore.PlayersDirectoryName"/> subfolder. GL-free; <see cref="Log"/> is used only
 /// for warnings, never for correctness.
 /// <para>

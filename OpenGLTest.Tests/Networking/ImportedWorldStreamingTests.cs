@@ -39,8 +39,8 @@ public sealed class ImportedWorldStreamingTests : IDisposable
     // column is void (an absent chunk file is air).
     private const int MapDepthChunks = 2;
 
-    // How far above worldgen's terrain (and anything worldgen's far LOD draws there) the plateau
-    // stands, so no generated column could hold the same surface.
+    // How far above worldgen's terrain the plateau stands, so no generated column could hold the
+    // same surface.
     private const int PlateauLift = 24;
 
     private const float MapWarmth = 0.95f;
@@ -97,8 +97,8 @@ public sealed class ImportedWorldStreamingTests : IDisposable
         && v.Position.Z >= InteriorMin && v.Position.Z < InteriorMax;
 
     /// <summary>The map as written: its plateau top, the column every supplied column carries, and
-    /// worldgen's own far LOD of region (0, 0) to compare the server's against.</summary>
-    private sealed record Map(int Plateau, ColumnData Column, LodMeshData GeneratedLod);
+    /// worldgen's tallest surface under it to compare the server's far LOD against.</summary>
+    private sealed record Map(int Plateau, ColumnData Column, int GeneratedTallest);
 
     /// <summary>
     /// Writes the map with <see cref="ImportedMapWriter"/>: every column of
@@ -107,8 +107,7 @@ public sealed class ImportedWorldStreamingTests : IDisposable
     /// </summary>
     private Map BuildMap()
     {
-        var generatedLod = LodRegion.BuildMeshData(LodLevel, 0, 0);
-        var tallest = (int)MathF.Ceiling(generatedLod.Vertices.Where(InInterior).Max(v => v.Position.Y));
+        var tallest = int.MinValue;
         for (var cx = -MapRadius; cx <= MapRadius; cx++)
         for (var cz = -MapRadius; cz <= MapRadius; cz++)
             tallest = Math.Max(tallest, ColumnCache.Get(cx, cz).MaxHeight);
@@ -128,7 +127,7 @@ public sealed class ImportedWorldStreamingTests : IDisposable
                 ImportedMapWriter.WriteChunk(MapDir, cx, cy, cz, Slab(cy, plateau, Sandstone));
         }
 
-        return new Map(plateau, column, generatedLod);
+        return new Map(plateau, column, tallest);
     }
 
     private static ColumnData FlatColumn(int top)
@@ -306,14 +305,19 @@ public sealed class ImportedWorldStreamingTests : IDisposable
                 client.Send(request.ToArray());
             }
 
-            using (var request = new PacketWriter(NetMessage.LodRegionRequest))
+            // The server builds the region once its scanner has recorded every column of it, refusing until then
+            var nonce = 0;
+            void RequestRegion()
             {
+                using var request = new PacketWriter(NetMessage.LodRegionRequest);
                 request.Write(LodLevel);
                 request.Write(0);
                 request.Write(0);
-                request.Write(1);
+                request.Write(++nonce);
                 client.Send(request.ToArray());
             }
+
+            RequestRegion();
 
             var clientChunks = new ChunkManager(null!);
             var streamer = new ClientChunkStreamer(clientChunks, (_, _, _) => { }, (_, _) => { });
@@ -322,9 +326,16 @@ public sealed class ImportedWorldStreamingTests : IDisposable
             LodMeshData? region = null;
             var transfer = new LodRegionTransferReader(client.Send);
             var sw = Stopwatch.StartNew();
-            while ((!gotChunk || !gotColumn || region == null) && sw.Elapsed.TotalSeconds < 15)
+            var askedAt = 0.0;
+            while ((!gotChunk || !gotColumn || region == null) && sw.Elapsed.TotalSeconds < 60)
             {
                 server.Pump(0.01);
+                if (region == null && transfer.Refused > 0 && sw.Elapsed.TotalSeconds - askedAt > 0.5)
+                {
+                    askedAt = sw.Elapsed.TotalSeconds;
+                    RequestRegion();
+                }
+
                 while (client.Inbound.TryDequeue(out var payload))
                 {
                     using var reader = new PacketReader(payload);
@@ -380,13 +391,12 @@ public sealed class ImportedWorldStreamingTests : IDisposable
             Assert.True(WorldgenColumnSource.Instance.TryGet(0, 0, out var worldgen));
             Assert.False(streamed.ContentEquals(worldgen), "the client received worldgen's column, not the map's");
 
-            // (3) The far LOD the server built rose to the map's terrain, above anything worldgen's
-            // far LOD draws over the same interior
+            // (3) The far LOD the server built rose to the map's terrain, above worldgen's tallest
+            // surface under the same map
             Assert.Equal(LodLevel, region!.Level);
             var interior = region.Vertices.Where(InInterior).ToList();
             Assert.NotEmpty(interior);
-            var generatedMaxY = map.GeneratedLod.Vertices.Where(InInterior).Max(v => v.Position.Y);
-            Assert.True(interior.Max(v => v.Position.Y) > generatedMaxY,
+            Assert.True(interior.Max(v => v.Position.Y) > map.GeneratedTallest,
                 "the server's far LOD did not rise to the map's terrain");
         }
         finally

@@ -111,7 +111,7 @@ public sealed class TempWebsTests : IDisposable
     [Fact]
     public void AClientLearnsOfAWebFromItsCellLifeIncluded()
     {
-        var mirror = new TempWebs(_world.Manager, null, null, authoritative: false);
+        var mirror = new TempWebs(_world.Manager, null, authoritative: false);
         mirror.NoteCell(3, 70, 4, TempWebs.WebId, state: 16);
         var view = Assert.Single(mirror.Visible);
         Assert.Equal(4f, view.Life, 3);

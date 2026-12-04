@@ -4,7 +4,6 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Interaction;
-using VoxelEngine.Lod;
 using VoxelEngine.Particles;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.WorldGen;
@@ -74,9 +73,8 @@ namespace VoxelEngine.Simulation.LeafDecay;
 /// leaves and tree wood both pass light, cast no ambient occlusion and occlude nothing, so the
 /// light radius around them never changes.</para>
 ///
-/// <para><b>Far LOD.</b> A removed canopy block poisons its column's canopy marker with radius
-/// 0 and marks the column edited on the <see cref="LodManager"/>, deduplicated per column per
-/// frame. Tree blocks are never surface solids, so no <c>LodSurface</c> override is written.</para>
+/// <para><b>Far LOD.</b> Needs no hook: each removal's raw write (<c>Chunk.MarkModified</c>)
+/// reports the chunk to the LOD scanner.</para>
 ///
 /// <para><b>Chunk loads schedule nothing.</b> Worldgen leaves are consistent by construction.
 /// A restored chunk can hold leaves whose wood was cut before it was saved; those wait for the
@@ -101,10 +99,6 @@ public class LeafDecayManager
     // The current tick's cells, walked one per-frame slice at a time
     private readonly List<long> _tickCells = [];
     private int _tickCursor;
-
-    // Canopy columns (packed (x, 0, z)) that lost a tree block this frame, flushed to the far
-    // LOD once per frame so a dissolving crown marks each column once
-    private readonly HashSet<long> _editedColumns = [];
 
     // The species owning each leaf block and each wood block, by id
     private readonly TreeSpecies?[] _speciesByLeaf = new TreeSpecies?[BlockTables.IdCount];
@@ -195,10 +189,9 @@ public class LeafDecayManager
     /// <summary>
     /// Advances the tick clock and runs whatever is due, in slices of
     /// <see cref="SimulationConfig.MaxLeafDecayCellsPerFrame"/> cells. Leftover time past
-    /// the tick budget is dropped. Removals remesh and reach the far LOD once, at the end.
+    /// the tick budget is dropped. Removals remesh once, at the end.
     /// </summary>
-    public void Update(float deltaTime, ChunkManager chunks, DropManager drops, LodManager? lod = null,
-        LeafParticleSystem? leaves = null)
+    public void Update(float deltaTime, ChunkManager chunks, DropManager drops, LeafParticleSystem? leaves = null)
     {
         _accumulator += deltaTime;
 
@@ -244,17 +237,6 @@ public class LeafDecayManager
         if (_accumulator >= SimulationConfig.LeafDecayTickSeconds) _accumulator = 0f;
 
         _cells.FlushDirty(chunks);
-
-        if (_editedColumns.Count > 0)
-        {
-            foreach (var key in _editedColumns)
-            {
-                CellKey.Unpack(key, out var x, out _, out var z);
-                TreeGenerator.PoisonCanopy(x, z, 0);
-                lod?.MarkEditedColumn(x, z);
-            }
-            _editedColumns.Clear();
-        }
     }
 
     /// <summary>
@@ -359,8 +341,7 @@ public class LeafDecayManager
     }
 
     /// <summary>
-    /// Turns a decayed leaf or an orphaned wood cell into air: remeshes, rolls its loot and
-    /// reaches the far LOD. A leaf shakes a few leaves loose; a wood cell schedules its reach
+    /// Turns a decayed leaf or an orphaned wood cell into air: remeshes and rolls its loot. A leaf shakes a few leaves loose; a wood cell schedules its reach
     /// box, which covers the removed tip's leaves, a parent that turned into a tip and the
     /// children it orphaned.
     /// </summary>
@@ -373,8 +354,6 @@ public class LeafDecayManager
         var cell = new Vector3(x, y, z);
         _drops.SpawnLoot(id, cell, state: state);
         PopUnsupportedAround(cell);
-
-        if (TreeGenerator.IsTreeBlock(id)) _editedColumns.Add(CellKey.Pack(x, 0, z));
 
         // A leaf feeds nothing: no other leaf's hydration and no wood's support reads it, so a
         // decayed leaf schedules nothing. A reach box per decayed leaf would flood the backlog

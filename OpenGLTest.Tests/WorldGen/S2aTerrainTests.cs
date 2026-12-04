@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Lod;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen;
@@ -377,54 +376,6 @@ public sealed class S2aTerrainTests(ITestOutputHelper output)
         finally
         {
             output.WriteLine($"S2 direct entry probes: {probes}");
-            WorldSeed.Apply(WorldSeed.Default);
-        }
-    }
-
-    [Fact]
-    public void CanyonLodCapsStayInsideTheGeneratedHeightmapAndIndexBudget()
-    {
-        TestContent.EnsureLoaded();
-        var probes = 0;
-        try
-        {
-            WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
-            for (var level = 0; level < LodRegion.Levels.Length; level++)
-            {
-                var spec = LodRegion.Levels[level];
-                var rx = (int)MathF.Floor(CanyonX / (float)spec.RegionBlocks);
-                var rz = (int)MathF.Floor(CanyonZ / (float)spec.RegionBlocks);
-                var mesh = LodRegion.BuildMeshData(level, rx, rz);
-                Assert.NotEmpty(mesh.Vertices);
-                Assert.True(mesh.Vertices.Count <= ushort.MaxValue - 7);
-                var checkedTops = 0;
-                var stride = Math.Max(1, mesh.Vertices.Count / 64);
-                for (var q = 0; q < mesh.Vertices.Count; q += 4 * stride)
-                {
-                    var v = mesh.Vertices[q];
-                    if ((v.Normal & 7) != 4 || v.PackedColor >> 24 == 253) continue;
-                    var vx = rx * spec.RegionBlocks + (int)v.Position.X;
-                    var vz = rz * spec.RegionBlocks + (int)v.Position.Z;
-                    var ground = int.MaxValue;
-                    var wet = false;
-                    for (var x = vx - 1; x <= vx; x++)
-                    for (var z = vz - 1; z <= vz; z++)
-                    {
-                        var row = Read(x, z, ref probes);
-                        wet |= row.Water > row.Height;
-                        ground = Math.Min(ground, row.Height);
-                    }
-                    if (wet) continue;
-                    Assert.True(v.Position.Y <= ground, $"LOD {level} at ({vx},{vz}) rose above {ground}");
-                    checkedTops++;
-                }
-                Assert.True(checkedTops > 0);
-                output.WriteLine($"LOD {level} region ({rx},{rz}): vertices {mesh.Vertices.Count}, indices {mesh.Indices.Count}, vertex headroom {ushort.MaxValue - 7 - mesh.Vertices.Count}");
-            }
-        }
-        finally
-        {
-            output.WriteLine($"S2 direct entry probes: {probes}; mesh builds internally read dependent columns");
             WorldSeed.Apply(WorldSeed.Default);
         }
     }

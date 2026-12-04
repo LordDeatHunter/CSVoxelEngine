@@ -5,7 +5,8 @@ using VoxelEngine.Rendering.Geometry;
 namespace VoxelEngine.Lod;
 
 /// <summary>
-/// One finished region build on its way from the LodGen worker to the main thread.
+/// One finished region build on its way from the LodGen worker (or the server) to the main thread: the opaque and
+/// water meshes and the chunk-volume group table that says which index range each chunk-sized piece occupies.
 ///
 /// The four lists are rented from <see cref="LodManager"/>'s <see cref="MeshBufferPool"/> by
 /// <see cref="LodRegion.BuildMeshData"/> and are owned by whoever dequeues this record: the main
@@ -14,9 +15,4 @@ namespace VoxelEngine.Lod;
 /// itself — a completed build can sit in the upload queue for several frames.
 /// </summary>
 public record LodMeshData(int Level, int X, int Z, List<Vertex> Vertices, List<ushort> Indices,
-    List<Vertex> WaterVertices, List<ushort> WaterIndices, float YMin, float YMax,
-    int[] ColumnCyMin, int[] ColumnCyMax)
-{
-    /// <summary>Whole render-only trees; never part of the terrain vertex/index lists.</summary>
-    public LodTreeBuild Trees { get; init; } = LodTreeBuild.Empty;
-}
+    List<Vertex> WaterVertices, List<ushort> WaterIndices, float YMin, float YMax, LodGroup[] Groups);

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using VoxelEngine.Lod;
 using VoxelEngine.Saves;
-using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Networking.ServerSide;
 
@@ -11,7 +10,7 @@ namespace VoxelEngine.Networking.ServerSide;
 internal sealed class StreamRequests
 {
     private readonly ServerState _state;
-    private readonly Func<int, int, int, LodMeshData>? _meshProducer;
+    private readonly Func<int, int, int, LodMeshData?>? _meshProducer;
 
     // Far-LOD region requests waiting to be built, served NetLodBuildsPerPump per Pump. Each
     // connection's own set dedupes a region it re-asked for while still queued.
@@ -33,14 +32,11 @@ internal sealed class StreamRequests
         internal bool Stale;
     }
 
-    internal void OnEditedColumn(int x, int z)
+    /// <summary>A column record changed on the server (<see cref="LodManager.ColumnRecordChanged"/>): every client
+    /// holding a region over it re-asks, and a transfer or a refused build of such a region is stale.</summary>
+    internal void OnColumnRecordChanged(int cx, int cz)
     {
-        Span<int> reaches = stackalloc int[LodRegion.Levels.Length];
-        var disturbed = TreeCanopy.IsDisturbed(x, z);
-        for (var level = 0; level < reaches.Length; level++)
-            reaches[level] = LodTreeAnchor.EditReach(LodRegion.Levels[level],
-                TreeGenerator.ReachHorizontal, disturbed);
-        _invalidations.AddColumn(x, z, reaches);
+        _invalidations.AddColumn(cx, cz);
         if (_active is { } active && _invalidations.Affects(active.Header.Region))
             active.Stale = true;
         foreach (var client in _state.Clients.Values)
@@ -49,7 +45,7 @@ internal sealed class StreamRequests
                 client.LodFailedUntil = 0;
     }
 
-    internal StreamRequests(ServerState state, Func<int, int, int, LodMeshData>? meshProducer = null)
+    internal StreamRequests(ServerState state, Func<int, int, int, LodMeshData?>? meshProducer = null)
     {
         _state = state;
         _meshProducer = meshProducer;
@@ -145,6 +141,17 @@ internal sealed class StreamRequests
         if (_active is { } active && ReferenceEquals(active.Client, client)) _active = null;
     }
 
+    // Answers a request with no region: the client may ask again after the resend delay
+    private void Refuse(ClientConnection client, (int Level, int Rx, int Rz) key, int nonce, int level, int rx, int rz)
+    {
+        client.LodFailedKey = key;
+        client.LodFailedUntil = _state.Elapsed + NetworkConfig.NetLodResendSeconds;
+        SendComplete(client,
+            new LodTransfer.Begin(nonce, new LodTransfer.Key(level, rx, rz), _invalidations.Generation, 0, 0, []),
+            LodTransfer.Rejected);
+        client.LodLedger.CancelQueued(key, nonce);
+    }
+
     /// <summary>
     /// Builds and sends at most <see cref="NetworkConfig.NetLodBuildsPerPump"/> queued
     /// far-LOD regions, oldest first; an entry whose client has gone since is dropped unbuilt.
@@ -210,8 +217,16 @@ internal sealed class StreamRequests
                 {
                     var data = _meshProducer is null
                         ? LodRegion.BuildMeshData(request.Level, request.Rx, request.Rz,
-                            source: _state.World.GetChunkManager().WorldSource)
+                            _state.World.GetLodManager().Cells, _state.World.GetChunkManager().WorldSource)
                         : _meshProducer(request.Level, request.Rx, request.Rz);
+                    // A column of it is not scanned yet: refused for now, and asked again once that column's
+                    // record lands (OnColumnRecordChanged clears the refusal) or the resend delay passes
+                    if (data == null)
+                    {
+                        Refuse(client, key, nonce, request.Level, request.Rx, request.Rz);
+                        continue;
+                    }
+
                     bytes = LodNetCodec.Encode(data);
                     begin = LodTransfer.MakeBegin(nonce,
                         new LodTransfer.Key(request.Level, request.Rx, request.Rz), bytes,
@@ -221,13 +236,7 @@ internal sealed class StreamRequests
                                            ArgumentException or InvalidOperationException)
                 {
                     Log.Warn($"net: rejected LOD region {key}: {e.Message}");
-                    client.LodFailedKey = key;
-                    client.LodFailedUntil = _state.Elapsed + NetworkConfig.NetLodResendSeconds;
-                    SendComplete(client,
-                        new LodTransfer.Begin(nonce,
-                            new LodTransfer.Key(request.Level, request.Rx, request.Rz),
-                            _invalidations.Generation, 0, 0, []), LodTransfer.Rejected);
-                    client.LodLedger.CancelQueued(key, nonce);
+                    Refuse(client, key, nonce, request.Level, request.Rx, request.Rz);
                     continue;
                 }
                 if (!client.LodLedger.Begin(key, nonce, begin.Generation, _state.Elapsed))

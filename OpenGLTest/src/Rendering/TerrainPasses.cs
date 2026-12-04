@@ -111,8 +111,8 @@ internal sealed class TerrainPasses : IDisposable
 
             // Real delta time: the fade (Chunk.MAX_LIFETIME, 0.5 s) takes 0.5 s of wall clock at
             // any frame rate. It runs before the culls: a chunk off screen or sealed behind rock
-            // still finishes its fade, or LodTreeCoverPass, which waits for every chunk under a
-            // far tree's buried trunk to finish fading, would keep that proxy drawn forever.
+            // still finishes its fade, or LodCoverPass, which waits for a chunk to fade in before
+            // it hides the LOD group in its place, would keep that group drawn forever.
             chunk.lifetime += dt;
 
             if (!frustum.IntersectsAABB(chunk.WorldMin, chunk.WorldMax))
@@ -252,7 +252,7 @@ internal sealed class TerrainPasses : IDisposable
         for (var i = 0; i < regions.Count; i++)
         {
             var region = regions[i];
-            if (!region.HasWaterMesh || region.IsBuried)
+            if (!region.DrawsWater)
                 continue;
 
             var min = new Vector3(region.X * region.SizeBlocks, region.YMin, region.Z * region.SizeBlocks);
@@ -270,11 +270,8 @@ internal sealed class TerrainPasses : IDisposable
                 _nearWaterVisible = true;
         }
 
-        // Finest level first, then back to front within a level. The rationale lives on
-        // LodRegion.CompareWaterDraw, which is pinned headlessly (LodDrawOrderTests); since R10
-        // this ordering is also the glMultiDrawElementsIndirect submission order.
-        _translucentRegions.Sort((a, b) =>
-            LodRegion.CompareWaterDraw(a.region.Level, a.distSq, b.region.Level, b.distSq));
+        // Back to front (LodRegion.CompareWaterDraw); this is also the glMultiDrawElementsIndirect submission order
+        _translucentRegions.Sort((a, b) => LodRegion.CompareWaterDraw(a.distSq, b.distSq));
 
         if (!_nearWaterVisible) WaterSight.NoNearWater();
     }
@@ -345,12 +342,12 @@ internal sealed class TerrainPasses : IDisposable
         // The LOD water sheets ride the same program, the same ring and the same cutout-free
         // state the chunk water just used; only the pool VAO differs. Chunk translucent first,
         // LOD water second, exactly as before.
-        _owner.ChunkDraws.BeginPass(_translucentRegions.Count);
+        var waterRuns = 0;
+        foreach (var (region, _) in _translucentRegions) waterRuns += region.WaterRuns.Count;
+        _owner.ChunkDraws.BeginPass(waterRuns);
 
         foreach (var (region, _) in _translucentRegions)
-            _owner.ChunkDraws.Add(region.WaterSlice!.Value,
-                new Vector3(region.X * region.SizeBlocks, 0f, region.Z * region.SizeBlocks),
-                MathF.Min(1f, (float)(region.Lifetime / LodRegion.MAX_LIFETIME)));
+            region.AddWaterDraws(_owner.ChunkDraws, region.FadeAlpha);
 
         _owner.ChunkDraws.Draw(_owner.LodGeometry.Vao, _owner.ChunkShader, _owner.LocChunkDrawBase);
 
@@ -367,11 +364,9 @@ internal sealed class TerrainPasses : IDisposable
     private readonly List<(LodRegion region, float distSq)> _visibleRegions = new(256);
 
     /// <summary>
-    /// Draws far-terrain LOD regions' terrain; <see cref="RenderLodTrees"/> then draws their tree
-    /// proxies from the list culled here. Called before RenderWorld so full-detail chunks
-    /// draw over the LOD wherever both exist (the LOD sits strictly below the real surface).
-    /// <paramref name="regions"/> is <see cref="LodManager.RegionList"/>, every loaded region;
-    /// the buried and mesh-less ones are skipped below.
+    /// Draws the far-LOD regions' visible groups (<see cref="LodRegion.OpaqueRuns"/>), front to back with back faces
+    /// culled. The groups exclude every chunk volume a real chunk or a finer level draws, so the LOD never overlaps
+    /// them. <paramref name="regions"/> is <see cref="LodManager.RegionList"/>, every loaded region.
     /// </summary>
     internal void RenderLod(Camera camera, IReadOnlyList<LodRegion> regions)
     {
@@ -386,66 +381,36 @@ internal sealed class TerrainPasses : IDisposable
         var camPos = camera.RenderEye;
 
         _visibleRegions.Clear();
-
+        var runs = 0;
         for (var i = 0; i < regions.Count; i++)
         {
             var region = regions[i];
-
-            // Buried regions are fully covered by a finer level (or, for the finest level, by
-            // drawn chunks); drawing them too would stack shells visible from inside caves
-            if ((!region.HasMesh || region.IsBuried) && !region.HasVisibleTrees)
+            if (!region.DrawsOpaque)
                 continue;
 
             var min = new Vector3(region.X * region.SizeBlocks, region.YMin, region.Z * region.SizeBlocks);
             var max = new Vector3(min.X + region.SizeBlocks, region.YMax, min.Z + region.SizeBlocks);
-
             if (!frustum.IntersectsAABB(min, max))
                 continue;
 
             var center = (min + max) * 0.5f;
             _visibleRegions.Add((region, Vector3.DistanceSquared(center, camPos)));
+            runs += region.OpaqueRuns.Count;
         }
 
-        // Coarsest level first, then front to back within a level. The rationale lives on
-        // LodRegion.CompareOpaqueDraw, which is pinned headlessly (LodDrawOrderTests); since R10
-        // this ordering is also the glMultiDrawElementsIndirect submission order.
-        _visibleRegions.Sort((a, b) =>
-            LodRegion.CompareOpaqueDraw(a.region.Level, a.distSq, b.region.Level, b.distSq));
+        // Front to back (LodRegion.CompareOpaqueDraw); this is also the glMultiDrawElementsIndirect submission order
+        _visibleRegions.Sort((a, b) => LodRegion.CompareOpaqueDraw(a.distSq, b.distSq));
 
-        _owner.ChunkDraws.BeginPass(_visibleRegions.Count);
-
+        _owner.ChunkDraws.BeginPass(runs);
         foreach (var (region, _) in _visibleRegions)
-        {
-            if (region.HasMesh && !region.IsBuried)
-                _owner.ChunkDraws.Add(region.OpaqueSlice!.Value,
-                    new Vector3(region.X * region.SizeBlocks, 0f, region.Z * region.SizeBlocks),
-                    MathF.Min(1f, (float)(region.Lifetime / LodRegion.MAX_LIFETIME)));
-        }
+            region.AddOpaqueDraws(_owner.ChunkDraws, region.FadeAlpha);
 
         // chunkShader's uAlphaCutoff is already 0.5 (set once at construction and restored by
         // RenderManager.BeginFrame), which is exactly what worldShader carried here.
+        _gl.Enable(EnableCap.CullFace);
+        _gl.CullFace(TriangleFace.Back);
         _owner.ChunkDraws.Draw(_owner.LodGeometry.Vao, _owner.ChunkShader, _owner.LocChunkDrawBase);
-    }
-
-    /// <summary>
-    /// Draws the instanced tree proxies of the regions the <see cref="RenderLod"/> call just before it
-    /// culled, a separate call so the profiler times them as their own row (<c>lodTrees</c>).
-    /// </summary>
-    internal void RenderLodTrees(Camera camera)
-    {
-        _owner.TreeShader.Use();
-        _owner.TreeShader.SetUniform(_owner.LocTreeViewProj, camera.GetViewProjection());
-        _owner.LodTrees.Bind();
-        _owner.ChunkDraws.BeginPass(_visibleRegions.Count);
-        foreach (var (region, _) in _visibleRegions)
-        {
-            if (!region.HasVisibleTrees) continue;
-            _owner.ChunkDraws.AddInstanced(_owner.LodTrees.Template(region.TreeSlice),
-                new Vector3(region.X * region.SizeBlocks, 0f, region.Z * region.SizeBlocks),
-                MathF.Min(1f, (float)(region.Lifetime / LodRegion.MAX_LIFETIME)),
-                (uint)region.TreeSlice.Count, region.TreeSlice.BaseInstance);
-        }
-        _owner.ChunkDraws.Draw(_owner.LodTrees.Vao, _owner.TreeShader, _owner.LocTreeDrawBase);
+        _gl.Disable(EnableCap.CullFace);
     }
 
     /// <summary>Drops the per-frame chunk and region draw lists, which still point into the

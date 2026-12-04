@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Lod;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
@@ -20,7 +19,6 @@ public sealed class PackIceTests
 
     private const float Start = WorldGenerationConfig.PackIceColdStart;
     private const float Freeze = WorldGenerationConfig.FreezeColdThreshold;
-    private const int TopFace = 4;
 
     [Fact]
     public void IceThickensMonotonicallyWithCold()
@@ -97,84 +95,6 @@ public sealed class PackIceTests
 
         Assert.True(frozenChecked > 0, "no frozen sea column was checked");
         Assert.True(openChecked > 0, "no open cold sea column was checked");
-    }
-
-    [Fact]
-    public void TheFarLodSheetAgreesWithTheNearIce()
-    {
-        const int maxRegions = 12;
-        var spec = LodRegion.Levels[0];
-        var snowTiles = new HashSet<ushort>(BlockType.ById[TerrainGenerator.SnowBlock]!.FaceTiles);
-        var regions = new HashSet<(int Rx, int Rz)>();
-        var frozenCompared = 0;
-        var openCompared = 0;
-        var regionWithBoth = false;
-
-        // Level-0 regions over band ocean; the band is sparse near the origin, so the scan is wide
-        for (var cx = -256; cx <= 256 && regions.Count < maxRegions && !regionWithBoth; cx++)
-        for (var cz = -256; cz <= 256 && regions.Count < maxRegions && !regionWithBoth; cz++)
-        {
-            var x = cx * Chunk.Size + 8;
-            var z = cz * Chunk.Size + 8;
-            var cold = TerrainGenerator.ColdWeight(x, z);
-            if (cold <= Start || cold > Freeze) continue;
-            if (TerrainGenerator.BiomeAt(x, z) != Biome.Ocean) continue;
-
-            var rx = (int)Math.Floor(x / (float)spec.RegionBlocks);
-            var rz = (int)Math.Floor(z / (float)spec.RegionBlocks);
-            if (!regions.Add((rx, rz))) continue;
-
-            var mesh = LodRegion.BuildMeshData(0, rx, rz);
-            var frozenHere = 0;
-            var openHere = 0;
-            for (var q = 0; q + 3 < mesh.WaterVertices.Count; q += 4)
-            {
-                var first = mesh.WaterVertices[q];
-                if ((first.Normal & 7) != TopFace) continue;
-
-                var minX = float.MaxValue;
-                var minZ = float.MaxValue;
-                for (var c = 0; c < 4; c++)
-                {
-                    minX = MathF.Min(minX, mesh.WaterVertices[q + c].Position.X);
-                    minZ = MathF.Min(minZ, mesh.WaterVertices[q + c].Position.Z);
-                }
-
-                // The sheet vertices are region-local: every cell's corner lies inside the region
-                Assert.InRange(minX, 0f, spec.RegionBlocks - spec.CellSize);
-                Assert.InRange(minZ, 0f, spec.RegionBlocks - spec.CellSize);
-                var i = (int)minX / spec.CellSize;
-                var j = (int)minZ / spec.CellSize;
-                var centerX = rx * spec.RegionBlocks + i * spec.CellSize + spec.CellSize / 2;
-                var centerZ = rz * spec.RegionBlocks + j * spec.CellSize + spec.CellSize / 2;
-
-                // Below the rock line the sheet's cold is the plain climate cold, the near stamp's too
-                if (TerrainGenerator.WaterLevelAt(centerX, centerZ) > WorldGenerationConfig.MountainRockHeight)
-                    continue;
-
-                var open = (first.PackedColor >> 24) == 254u;
-                var frozen = SnowGenerator.IsFrozenWater(centerX, centerZ,
-                    TerrainGenerator.ColdWeight(centerX, centerZ));
-                Assert.True(frozen != open,
-                    $"the far sheet at ({centerX}, {centerZ}) is {(open ? "open" : "frozen")} against the pack-ice rule");
-                if (open)
-                {
-                    openHere++;
-                    continue;
-                }
-
-                // A frozen cell in or past the band always lies above the snow line, as on the near ice
-                Assert.Contains(first.Layer, snowTiles);
-                frozenHere++;
-            }
-
-            frozenCompared += frozenHere;
-            openCompared += openHere;
-            regionWithBoth |= frozenHere > 0 && openHere > 0;
-        }
-
-        Assert.True(regionWithBoth, "no far-LOD region over the pack-ice band holds both ice and open water");
-        Assert.True(frozenCompared > 0 && openCompared > 0, "no frozen or no open far sheet cell was compared");
     }
 
     [Fact]

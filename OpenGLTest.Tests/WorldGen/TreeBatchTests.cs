@@ -13,8 +13,8 @@ namespace VoxelEngine.Tests.WorldGen;
 /// a batch is a pure function of its cell whatever order cells are asked for in, its trunks are
 /// exactly the cell's placement in placement-hash order, no grown cell of one tree enters a cell
 /// already held by an earlier tree of the batch or a neighbor cell's solo shape, and every tree
-/// stays inside its species' reach, a tree crossing a cell border is stamped whole, and the
-/// first LOD ring's canopy is the canopy the chunks stamp. In the shape-cache collection because
+/// stays inside its species' reach, and a tree crossing a cell border is stamped whole. In the
+/// shape-cache collection because
 /// one fact resets the tree caches.
 /// </summary>
 [Collection("Worldgen shape cache")]
@@ -293,80 +293,5 @@ public sealed class TreeBatchTests
                 Assert.True(cell.Block != BlockType.Air,
                     $"leaf cell ({c.X}, {c.Y}, {c.Z}) of the tree at ({x}, {z}) was left air");
         }
-    }
-
-    /// <summary>
-    /// Wooded forest chunk columns whose 3x3 neighborhood is forest and whose whole 16x16 lies at
-    /// least <see cref="TreeGenerator.ReachHorizontal"/> from every cell border, so only their own
-    /// cell's trees reach them, searched in rings outward from the origin.
-    /// </summary>
-    // Wooded forest chunk columns, searched in rings from the origin. No margin from a tree
-    // cell's border is needed: a chunk's canopy aggregates every batch that can overhang it
-    // (TreeCanopy.GetCanopyColumns), so the comparison holds at any reach.
-    private static IEnumerable<(int Cx, int Cz)> WoodedForestColumns()
-    {
-        const int maxRadius = 96;
-        for (var ring = 1; ring <= maxRadius; ring++)
-        for (var cx = -ring; cx <= ring; cx++)
-        for (var cz = -ring; cz <= ring; cz++)
-        {
-            if (Math.Max(Math.Abs(cx), Math.Abs(cz)) != ring) continue;
-
-            var allForest = true;
-            for (var dx = -1; dx <= 1 && allForest; dx++)
-            for (var dz = -1; dz <= 1 && allForest; dz++)
-                allForest = TerrainGenerator.BiomeAt((cx + dx) * Chunk.Size + 8, (cz + dz) * Chunk.Size + 8) == Biome.Forest;
-            if (!allForest) continue;
-
-            var wooded = false;
-            for (var x = 0; x < Chunk.Size && !wooded; x++)
-            for (var z = 0; z < Chunk.Size && !wooded; z++)
-                wooded = TreeGenerator.TryGetTree(cx * Chunk.Size + x, cz * Chunk.Size + z, out _, out _);
-            if (wooded)
-                yield return (cx, cz);
-        }
-    }
-
-    [Fact]
-    public void FirstRingCanopyEqualsTheStampedCanopy()
-    {
-        var leafIds = TreeWorldgenFixture.LeafIds();
-        var canopied = 0;
-        var tried = 0;
-        foreach (var (cx, cz) in WoodedForestColumns())
-        {
-            // Widen the search until some column actually carries a canopy, a few columns at most
-            if (canopied > 0 || ++tried > 4) break;
-
-            var world = TreeWorldgenFixture.Generate(cx, cz, reverse: false,
-                radius: TreeGenerator.ReachChunkRadius);
-            var highest = new Dictionary<(int X, int Z), (int Y, ushort Leaf)>();
-            foreach (var ((x, y, z), (block, _)) in world)
-            {
-                if (x >> Chunk.SizeShift != cx || z >> Chunk.SizeShift != cz || !leafIds.Contains(block)) continue;
-                if (!highest.TryGetValue((x, z), out var top) || y > top.Y)
-                    highest[(x, z)] = (y, block);
-            }
-
-            // The cached canopy itself, not CanopyTop: the edit gate in front of it is a separate
-            // rule, and a parallel test may poison columns.
-            var canopy = TreeCanopy.GetCanopyColumns(cx, cz);
-            for (var lx = 0; lx < Chunk.Size; lx++)
-            for (var lz = 0; lz < Chunk.Size; lz++)
-            {
-                var x = cx * Chunk.Size + lx;
-                var z = cz * Chunk.Size + lz;
-                var i = (lx << Chunk.SizeShift) | lz;
-                var stamped = highest.TryGetValue((x, z), out var leaf) ? leaf.Y : 0;
-                Assert.True(stamped == canopy.Tops[i],
-                    $"column ({x}, {z}): the chunks stamp their highest leaf at {stamped}, the canopy reads {canopy.Tops[i]}");
-                if (stamped == 0) continue;
-
-                Assert.Equal(leaf.Leaf, canopy.LeafBlocks[i]);
-                canopied++;
-            }
-        }
-
-        Assert.True(canopied > 0, "no sampled column inside a cell carried a canopy");
     }
 }

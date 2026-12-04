@@ -489,8 +489,11 @@ public static class NetFraming
     /// 134: a goblin's dormant bit (<c>Goblin.DormantNetBit</c>) over its torch count in the item field; an older client
     /// would draw a dungeon's sleeper standing.
     /// 135: the inventory snapshot carries the dungeons the player discovered (<c>InventoryData.DungeonMarks</c>); an older
-    /// client would never draw them.</summary>
-    public const int ProtocolVersion = 135;
+    /// client would never draw them.
+    /// 136: a far-LOD region is meshed from real blocks and carries its chunk-volume group table instead of tree
+    /// proxies and column chunk ranges (<c>LodNetCodec</c>); the server refuses a region it has not scanned yet and
+    /// invalidates a region whenever one of its column records changes.</summary>
+    public const int ProtocolVersion = 136;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

@@ -720,7 +720,7 @@ with no long timers: **skin -> scrape and salt -> tan -> cut**.
   lays in the top `WorldGenerationConfig.RockSaltDepth` cells of bare surface stone: the deep sea floor (an ocean column
   below the gravel band) and every soil-stripped column (`DirtDepth` 0: bare-rock crests, ravine walls), in patches of a
   2D noise (seed offset 189, `RockSaltFrequency`/`RockSaltThreshold`), replacing stone only so a carved cave stays open.
-  It runs after the cave ores and before the water (`Stage.RockSalt`); the far LOD draws those cells as plain stone.
+  It runs after the cave ores and before the water (`Stage.RockSalt`).
   Highlands start far from spawn, so early salt comes from the sea. `RockSaltTests`.
 - **Tan** in the **tanning vat** (`tanning_vat`, an open plank tub), declared by a `tanning` object
   `{"input", "result", "count", "tannin", "water", "capacity", "seconds", "liquid"}` (`TanningProfile`,

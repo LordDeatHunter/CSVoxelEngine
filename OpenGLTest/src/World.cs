@@ -141,7 +141,7 @@ public class World
     // The glowing arcs behind swinging blades, the local player's and the remote players'; cosmetic
     private readonly SliceTrailSystem _sliceTrails = new();
 
-    // Where edited chunks, the far-LOD edit state, the player and the entities are persisted; null = no
+    // Where edited chunks, the player and the entities are persisted; null = no
     // persistence (tests, VOXEL_SCRIPT runs, and the game until the menu attaches one)
     private readonly ChunkSaveStore? _saveStore;
 
@@ -448,9 +448,7 @@ public class World
     /// <summary>
     /// Builds the world and starts its chunk-generation and LOD workers. With a
     /// <paramref name="saveStore"/>, edited chunks are snapshotted to it on unload and on autosave,
-    /// restored from it when they stream back in, the far-LOD edit state
-    /// (<see cref="LodEditState"/>) is imported from it before the first LOD region builds, and the
-    /// saved player (<see cref="PlayerSaveCodec.FileName"/>: pose, modes, health, inventory) is
+    /// restored from it when they stream back in, and the saved player (<see cref="PlayerSaveCodec.FileName"/>: pose, modes, health, inventory) is
     /// applied before the workers start, so they stream around the restored position; the saved mobs
     /// and drops (<see cref="EntitySaveCodec.FileName"/>) are spawned once loading finishes, each
     /// as soon as its chunk is loaded (<see cref="WorldPersistence.RestorePendingEntities"/>). A
@@ -478,7 +476,7 @@ public class World
     /// </para>
     /// <para>
     /// <paramref name="worldSource"/> is where the terrain comes from: the blocks of every chunk the
-    /// save store does not hold and the column data the fluid wake, the LOD edit hooks, the spawn
+    /// save store does not hold and the column data the fluid wake, the spawn
     /// settle, the mob spawn ring and the far LOD read (<see cref="ChunkManager.WorldSource"/>, and
     /// the mesher's <see cref="ChunkManager.ColumnSource"/>). A server passes the world's source
     /// (an imported map, say); null means worldgen, which leaves both manager defaults untouched.
@@ -487,7 +485,7 @@ public class World
     public World(GL gl, ChunkGeometryPool opaqueGeometry, ChunkGeometryPool translucentGeometry,
         ChunkGeometryPool lodGeometry, IWindow window, IInputContext input, SfxManager? sfx = null,
         ChunkSaveStore? saveStore = null, bool serverMode = false, bool clientMode = false,
-        Vector3? spawn = null, IWorldSource? worldSource = null, LodTreeGpuPool? lodTreePool = null)
+        Vector3? spawn = null, IWorldSource? worldSource = null)
     {
         ChunkGenerationWorker? generationWorker = null;
         LodManager? lodManager = null;
@@ -564,7 +562,7 @@ public class World
             // scan rather than idling until the first frame publishes a focus
             UpdateFocus();
             generationWorker = _generationWorker = new ChunkGenerationWorker(_chunkManager, Focus);
-            lodManager = _lodManager = new LodManager(lodGeometry, lodTreePool);
+            lodManager = _lodManager = new LodManager(lodGeometry);
             _lodManager.WorldSource = _chunkManager.WorldSource;
             if (EntityRegistry.TryGet("slime") is { } slimeType)
                 _slimes = new SlimeManager(slimeType, _mobCaps);
@@ -625,12 +623,12 @@ public class World
                 WormEffects = new SandwormEffects(Camera, _debris, _chunkManager);
             _dropManager.InstanceLoot = (id, cell) => Lanterns.DropRemoved(id, cell, _dropManager);
             Edits = new BlockEditor(this, _chunkManager, _debris, _dropManager, _campfires, _querns, _kilns, _casting,
-                _fluidManager, _leafDecay, _lodManager, _leaves, _falling, _toppling, clientMode, serverMode);
+                _fluidManager, _leafDecay, _leaves, _falling, _toppling, clientMode, serverMode);
             if (!clientMode)
                 _falling.PopUnsupported = Edits.PopUnsupportedAt;
             // Built before the persistence, whose constructor restores the stations (towers included)
             _towers = new TowerManager(clientMode ? null : new TowerBlockWriter(_chunkManager, _fluidManager, _leafDecay,
-                _falling, _lodManager, Edits.NotifyLodEdit, Edits.PopUnsupportedAt,
+                _falling, Edits.PopUnsupportedAt,
                 spillChest: (x, y, z, profile, state) => _chests.NotifyBlockRemoved(x, y, z, profile, state, _dropManager),
                 replaced: (x, y, z, before, after) => CollapseEffects?.OnCellChanged(x, y, z, before, after)));
             if (!serverMode)
@@ -639,22 +637,22 @@ public class World
                 ConqueredEffects = new FloorConqueredEffects(Camera, _towers, Sounds);
             // The temporary webs, and the dens' living side (authoritative only); built before the persistence, which
             // restores the webs still standing and the broodmothers' deaths
-            TempWebs = new TempWebs(_chunkManager, clientMode ? null : _fluidManager, Edits.NotifyLodEdit, !clientMode);
+            TempWebs = new TempWebs(_chunkManager, clientMode ? null : _fluidManager, !clientMode);
             if (_caveMobs != null && !clientMode)
             {
                 Dens = new SpiderDenManager(_caveMobs, _mobCaps);
                 _caveMobs.InDen = static point => SpiderDenSites.TryFindAt(point, out _);
             }
             LeftClick = new LeftClickAction(this, _chunkManager, _debris, _leaves, _hitMarker, _mobs, clientMode);
-            Placer = new BlockPlacer(this, _chunkManager, _falling, _querns, _fluidManager, _leafDecay,
-                _lodManager, _debris, clientMode, serverMode);
+            Placer = new BlockPlacer(this, _chunkManager, _falling, _querns, _fluidManager, _leafDecay, _debris,
+                clientMode, serverMode);
             Throws = new ThrowAction(this, _chunkManager, _dropManager, _goblins, _hellMobs, _caveMobs, _skeletons, _kings,
                 _sandworms, _wildlife, _mobs, _projectiles, clientMode, serverMode ? null : _leaves);
             DoorSwings = new DoorSwings(_chunkManager);
             Interactions = new BlockInteractions(this, _chunkManager, _dropManager, _campfires, _querns, _kilns,
                 _casting, _fluidManager, _leafDecay);
             ItemUse = new WorldItemUse(this, _chunkManager, _dropManager, _fluidManager, _leafDecay, _falling,
-                _lodManager, _tntManager, _campfires, _kilns, _health, _hotbarPops, _debris, clientMode, serverMode);
+                _tntManager, _campfires, _kilns, _health, _hotbarPops, _debris, clientMode, serverMode);
             RightClick = new RightClickAction(this, clientMode);
             Caster = new SpellCaster(this, clientMode);
             ClientMirror = new ClientMirror(this, _chunkManager, _dropManager, _tntManager, _falling, _slimes, _goblins, _hellMobs,
@@ -668,8 +666,7 @@ public class World
             // are mirrors, and the server's writes reach it through the journal
             var statusBlocks = clientMode
                 ? null
-                : new StatusEffectBlockWriter(_chunkManager, _fluidManager, _leafDecay, _falling, _lodManager,
-                    Edits.NotifyLodEdit);
+                : new StatusEffectBlockWriter(_chunkManager, _fluidManager, _leafDecay, _falling);
             Director = new MobDirector(this, _chunkManager, _dropManager, _slimes, _goblins, _hellMobs, _skyMobs, _caveMobs, _skeletons, _kings, _sandworms,
                 _debris, serverMode ? null : _fire, _health, _mobs, serverMode, clientMode, statusBlocks, _campfires,
                 _mobCaps, _wildlife);
@@ -710,12 +707,8 @@ public class World
             // A client never generates: its chunks stream from the server (ClientChunkStreamer).
             if (!clientMode)
                 _generationWorker.Start();
-            // Before the LOD workers start, so the first region builds already see the saved
-            // caps, surface overrides and felled canopies; a missing or corrupt file imports nothing.
-            LodEditStateReader.Read(_saveStore)?.Import();
-            // A server never renders the far LOD, so it does not start the LodGen threads; the
-            // imported edit state still round-trips through a save untouched. A client gets its
-            // far LOD from the server (S2), so it starts none either.
+            // A server never renders the far LOD, so it does not start the LodGen threads. A client
+            // gets its far LOD from the server (S2), so it starts none either.
             // A source without a far LOD (a void test world) starts none either.
             if (!clientMode && _chunkManager.WorldSource.DrawsFarLod)
                 _lodManager.StartScanning(_chunkManager, Focus, () => _generationWorker.NearRingComplete,
@@ -813,7 +806,7 @@ public class World
             return new TreeGrowthResult(TreeGrowthStatus.NotGrowable, x, yHint, z, 0, 0, 0, 0);
 
         var result = _treeGrowth.Grow(_chunkManager, species, x, yHint, z, steps, WorldGenerationConfig.Seed,
-            _fluidManager, _leafDecay, _lodManager, _falling.OverlapsAny);
+            _fluidManager, _leafDecay, _falling.OverlapsAny);
 
         // One synchronous remesh at the root so the grow frame already shows the base; the
         // writer's MarkDirty batch rebuilds every other touched chunk asynchronously. Never loop
@@ -1451,7 +1444,7 @@ public class World
 
         Pickup.Update(deltaTime);
 
-        _tntManager.Update((float)deltaTime, _chunkManager, _lodManager, _dropManager, _fluidManager, _falling, _leaves, _leafDecay);
+        _tntManager.Update((float)deltaTime, _chunkManager, _dropManager, _fluidManager, _falling, _leaves, _leafDecay);
         // Every blast this frame shoves the players and mobs in range and shakes the local camera by its
         // distance; a server's camera is nobody
         foreach (var blast in _tntManager.Blasts)
@@ -1460,7 +1453,7 @@ public class World
             if (!_serverMode)
                 Ambient.ShakeForBlast(blast);
         }
-        _falling.Update((float)deltaTime, _chunkManager, _dropManager, _fluidManager, _lodManager);
+        _falling.Update((float)deltaTime, _chunkManager, _dropManager, _fluidManager);
         // A cube that settled throws a skirt of its own chips; cosmetic, so never on a server
         if (!_serverMode)
             foreach (var landing in _falling.Landings)
@@ -1490,8 +1483,8 @@ public class World
         if (!_serverMode)
             DoorPush.PushPlayer(DoorSwings.Active, Camera, _chunkManager);
         _waystones.Update(_chunkManager);
-        _kilns.Update((float)deltaTime, _chunkManager, _dropManager, _lodManager);
-        _smithing.Update((float)deltaTime, _chunkManager, _dropManager, _lodManager);
+        _kilns.Update((float)deltaTime, _chunkManager, _dropManager);
+        _smithing.Update((float)deltaTime, _chunkManager, _dropManager);
         // A mob landing on a bellows works it like a player does (see PressBellows)
         foreach (var mob in _mobs)
             if (mob.TryTakeBellowsLanding(out var fall))
@@ -1576,7 +1569,7 @@ public class World
 
         // Runs after every path that can edit a block this frame, so the cells they scheduled
         // are all in the same tick
-        _fluidManager.Update((float)deltaTime, _chunkManager, _dropManager, _lodManager);
+        _fluidManager.Update((float)deltaTime, _chunkManager, _dropManager);
         // Lava that hardened this frame gives off steam; cosmetic, so never on a server
         if (!_serverMode)
             Ambient.PuffSteam(_fluidManager.HardenedCells);
@@ -1586,7 +1579,7 @@ public class World
         // Like the fluid tick: after every edit path of the frame, so the leaves and orphaned
         // wood they scheduled re-derive together, and never while loading (UpdateLoading skips it)
         FrameProfiler.Begin(ProfileSection.LeafDecay);
-        _leafDecay.Update((float)deltaTime, _chunkManager, _dropManager, _lodManager, _leaves);
+        _leafDecay.Update((float)deltaTime, _chunkManager, _dropManager, _leaves);
         FrameProfiler.End(ProfileSection.LeafDecay);
 
         // A client never grows anything itself: the server owns the world and broadcasts its cells

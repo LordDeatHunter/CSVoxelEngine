@@ -17,15 +17,15 @@ namespace VoxelEngine.Magic;
 /// <list type="bullet">
 /// <item><see cref="SpellImpact.Ignite"/>, <see cref="SpellImpact.Freeze"/> and
 /// <see cref="SpellImpact.Thaw"/> go through <see cref="StatusEffectBlockWriter"/>, whose cell
-/// conversion schedules the fluid tick and leaf decay, topples a falls block above, remeshes,
-/// unmarks player placement and runs the far-LOD and canopy hooks, capped per pulse and per frame.</item>
+/// conversion schedules the fluid tick and leaf decay, topples a falls block above, remeshes
+/// and unmarks player placement, capped per pulse and per frame.</item>
 /// <item><see cref="SpellImpact.Prime"/> goes through <see cref="WorldItemUse.PrimeTnt"/>
-/// (<c>RemoveCellForPrime</c>, which schedules leaf decay, then <c>ScheduleFluidAround</c> and
-/// <c>MarkLodColumnEdited</c>), the firestarter's path minus its chance roll.</item>
+/// (<c>RemoveCellForPrime</c>, which schedules leaf decay, then <c>ScheduleFluidAround</c>), the
+/// firestarter's path minus its chance roll.</item>
 /// <item><see cref="SpellImpact.Light"/> only lights a station (a fueled kiln, a full branch-pile
 /// campfire), writing no cell and removing no station.</item>
 /// <item><see cref="SpellImpact.Grow"/> goes through <see cref="World.TryGrowTree"/> and its
-/// <c>TreeGrowthWriter</c>, which schedules fluids and leaf decay, remeshes and poisons the canopy.</item>
+/// <c>TreeGrowthWriter</c>, which schedules fluids and leaf decay and remeshes.</item>
 /// </list>
 /// </summary>
 internal sealed class SpellBlockImpact

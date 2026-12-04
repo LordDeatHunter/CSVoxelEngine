@@ -7,7 +7,6 @@ using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Loot;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Interaction;
-using VoxelEngine.Lod;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.WorldGen.Trees;
@@ -326,7 +325,7 @@ public sealed class TorchTests : IDisposable
 
         var tnt = new TntManager();
         tnt.Spawn(origin + new Vector3(7, FloorY + 1, 9), ContentRegistry.RequireBlock("tnt").Id, 0f);
-        tnt.Update(1e-4f, manager, new LodManager(null!), new DropManager(), new FluidManager(), new FallingBlockManager());
+        tnt.Update(1e-4f, manager, new DropManager(), new FluidManager(), new FallingBlockManager());
 
         Assert.Equal(BlockType.Air, At(10, FloorY + 1, 8));
         Assert.Equal(_stone, At(11, FloorY, 8));

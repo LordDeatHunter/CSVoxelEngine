@@ -7,7 +7,6 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
-using VoxelEngine.Lod;
 using VoxelEngine.Networking;
 using VoxelEngine.Particles;
 using VoxelEngine.Saves;
@@ -224,9 +223,8 @@ public sealed class BloomeryManager
     /// Runs the fires and sweeps broken structures. A structure whose anchor cell no longer holds its anchor block,
     /// or that lost any cell of its volume, is reverted to the block it was built from, drops what it held and is
     /// forgotten (the only cleanup a blast gets); one with a cell in an unloaded chunk freezes instead.
-    /// <paramref name="lod"/> receives the surface change of each reverted cell; null records nothing.
     /// </summary>
-    public void Update(float deltaTime, ChunkManager chunks, DropManager drops, LodManager? lod = null)
+    public void Update(float deltaTime, ChunkManager chunks, DropManager drops)
     {
         if (deltaTime <= 0f || _bloomeries.Count == 0) return;
         _stale.Clear();
@@ -263,7 +261,7 @@ public sealed class BloomeryManager
             changed = true;
 
             var anchor = new Vector3(key.X, key.Y, key.Z);
-            RevertStructure(chunks, lod, key, state.AnchorId, anchor);
+            RevertStructure(chunks, state.AnchorId, anchor);
             SpawnContents(state, anchor, drops);
         }
 
@@ -313,8 +311,7 @@ public sealed class BloomeryManager
         return false;
     }
 
-    private static void RevertStructure(ChunkManager chunks, LodManager? lod, (int X, int Y, int Z) key,
-        ushort anchorId, Vector3 anchor)
+    private static void RevertStructure(ChunkManager chunks, ushort anchorId, Vector3 anchor)
     {
         if (BlockType.ById[anchorId] is not { } anchorType) return;
 
@@ -323,14 +320,6 @@ public sealed class BloomeryManager
         foreach (var chunkPos in touchedChunks)
             if (chunks.Chunks.TryGetValue(chunkPos, out var touched))
                 touched.RemeshAfterBatchEdit(chunks);
-
-        if (lod == null) return;
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(anchorType.MultiblockSize))
-        {
-            int cx = key.X + dx, cy = key.Y + dy, cz = key.Z + dz;
-            if (LodSurface.RecordEdit(chunks, cx, cy, cz))
-                lod.MarkEditedColumn(cx, cz);
-        }
     }
 
     private static (int X, int Y, int Z) KeyOf(Vector3 anchor) => VoxelCoords.BlockCellOf(anchor);

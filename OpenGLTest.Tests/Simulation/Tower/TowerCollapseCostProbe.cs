@@ -4,7 +4,6 @@ using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Structures;
-using VoxelEngine.Lod;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
@@ -24,9 +23,8 @@ namespace VoxelEngine.Tests.Simulation.Tower;
 /// Nothing here asserts a TIMING (a shared dev machine with no CI would make that a flake generator); the numbers are read by
 /// a human and recorded in plans/PERF.md (F14). The only assertions are anti-vacuity: the collapse finishes and changes
 /// cells. The remeshing the writes queue is not in the step's cost; it is bounded by the mesh scheduler's per-frame budgets.
-/// A synthetic site keeps it off the world seed; the writer lowers far-LOD column caps, hence the collection.
+/// A synthetic site keeps it off the world seed.
 /// </summary>
-[Collection("LOD column caps")]
 public sealed class TowerCollapseCostProbe(ITestOutputHelper output)
 {
     private const float Dt = 1f / 60f;
@@ -60,7 +58,7 @@ public sealed class TowerCollapseCostProbe(ITestOutputHelper output)
         var before = stamped.Select(c => c.Storage.ToDense()).ToArray();
 
         var writer = new TowerBlockWriter(chunks, new FluidManager(), new LeafDecayManager(), new FallingBlockManager(),
-            new LodManager(null!), (_, _, _) => { }, null);
+            null);
         var collapse = TowerCollapse.ForSite(site, 0f);
 
         var frameMs = new List<double>();

@@ -19,8 +19,7 @@ namespace VoxelEngine.Chunks.Sources;
 /// chunk file, or is all air when there is none. Every other column, and its chunks, comes from
 /// the wrapped fallback (worldgen by default), so terrain generated beside the map ignores it:
 /// seams at the map's edge are accepted (see <see cref="ImportedMapWriter"/> on padding), but a worldgen tree rooted in a
-/// supplied column is never drawn into a generated chunk beside it (<see cref="SuppliedColumns"/>; the far LOD skips it
-/// the same way, <c>LodTreeProxyEmitter</c>).
+/// supplied column is never drawn into a generated chunk beside it (<see cref="SuppliedColumns"/>).
 /// </summary>
 /// <remarks>
 /// Thread-safe and deterministic: the column table and the chunk-file index are built in the

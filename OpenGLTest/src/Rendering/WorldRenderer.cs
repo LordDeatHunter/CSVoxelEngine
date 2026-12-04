@@ -180,19 +180,11 @@ internal sealed class WorldRenderer
         FrameProfiler.Begin(ProfileSection.LodPass);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.LodPass);
         // A sealed cave (the walk never left the drawn chunks) cannot see the far terrain, nor can a view that reaches
-        // nothing sky-lit, since the far terrain is all sky-exposed
-        var seesFar = _chunkManager.CaveCull.SeesBeyondLoaded && _chunkManager.CaveCull.SeesSky;
-        if (seesFar)
+        // nothing sky-lit, since the far terrain draws only its sky-facing shell
+        if (_chunkManager.CaveCull.SeesBeyondLoaded && _chunkManager.CaveCull.SeesSky)
             renderManager.Terrain.RenderLod(Camera, _lodManager.RegionList);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.LodPass);
         FrameProfiler.End(ProfileSection.LodPass);
-
-        FrameProfiler.Begin(ProfileSection.LodTrees);
-        renderManager.GpuTimer.BeginGpuPass(ProfileSection.LodTrees);
-        if (seesFar)
-            renderManager.Terrain.RenderLodTrees(Camera);
-        renderManager.GpuTimer.EndGpuPass(ProfileSection.LodTrees);
-        FrameProfiler.End(ProfileSection.LodTrees);
 
         FrameProfiler.Begin(ProfileSection.WorldPass);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.WorldPass);

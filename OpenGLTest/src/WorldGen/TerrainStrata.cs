@@ -7,7 +7,7 @@ namespace VoxelEngine.WorldGen;
 
 /// <summary>Seeded horizontal rock bands on exposed Dynamic arid walls. The selector reads only
 /// position, biome and the current quiescent world seed; column and feature ownership stay with
-/// the fill and LOD callers.</summary>
+/// the fill callers.</summary>
 internal static class TerrainStrata
 {
     private static readonly ushort RedSandstone = ContentRegistry.RequireBlock("red_sandstone").Id;

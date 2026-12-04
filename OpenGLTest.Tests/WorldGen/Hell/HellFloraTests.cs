@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Lod;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Tests.Interaction;
@@ -363,7 +362,7 @@ public sealed class HellFloraTests : IDisposable
 
         var tnt = new TntManager();
         tnt.Spawn(origin + new Vector3(7, 11, 9), ContentRegistry.RequireBlock("tnt").Id, 0f);
-        tnt.Update(1e-4f, manager, new LodManager(null!), new DropManager(), new FluidManager(), new FallingBlockManager());
+        tnt.Update(1e-4f, manager, new DropManager(), new FluidManager(), new FallingBlockManager());
 
         Assert.Equal(BlockType.Air, At(9, 9, 9));
         for (var y = 8; y >= 2; y--)

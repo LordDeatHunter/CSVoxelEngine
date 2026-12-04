@@ -7,22 +7,21 @@ using System.Net.Sockets;
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
-using VoxelEngine.Effects.Climate;
 using VoxelEngine.Data;
 using VoxelEngine.Lod;
+using VoxelEngine.Lod.Cells;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.WorldGen.Trees.Shape;
 using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
 /// <summary>
 /// Real framed loopback for the LOD server/client components. The server's mesh producer is
-/// supplied explicitly so these facts start no World, terrain worker or GL context.
+/// supplied explicitly so these facts start no World, terrain worker or GL context; a change to the
+/// server's recorded cells reaches the clients through the real <see cref="LodManager.ColumnRecordChanged"/>.
 /// </summary>
-[Collection("Worldgen seed")]
 public sealed class LodPagedEditLoopbackTests
 {
     private enum ReceiptKind { FirstEight, Complete, RejectedComplete, TargetInvalidate }
@@ -108,10 +107,7 @@ public sealed class LodPagedEditLoopbackTests
     [Fact]
     public async Task EditInvalidationRejectsStalePagesAndReplacesResidentRegion()
     {
-        var priorSeed = WorldSeed.Value;
-        var priorProfile = WorldSeed.Profile;
-        TestContent.EnsureLoaded(); // OnEditedColumn reads the real tree reach table.
-        WorldSeed.Apply(WorldSeed.Default);
+        TestContent.EnsureLoaded();
         var state = new ServerState(null!);
         var builds = 0;
         var originals = new List<LodMeshData>();
@@ -121,8 +117,9 @@ public sealed class LodPagedEditLoopbackTests
             originals.Add(data);
             return data;
         });
-        var serverLod = new LodManager(null);
-        serverLod.RelevantColumnEdited += server.OnEditedColumn;
+        var serverLod = new LodManager();
+        var serverChunks = new ChunkManager(null!);
+        serverLod.ColumnRecordChanged += server.OnColumnRecordChanged;
         try
         {
             using var first = await Peer.Connect(state, server, 1, (0, 0, 0));
@@ -137,9 +134,9 @@ public sealed class LodPagedEditLoopbackTests
             Assert.Equal(8, first.Pages);
             Assert.Empty(first.Applied);
 
-            // The actual relevant-edit event invalidates the active transfer before its
-            // remaining pages. Region (1,0) is outside this column's level-0 reach.
-            serverLod.MarkEditedColumn(0, 0);
+            // A change to the server's recorded column invalidates the active transfer before its
+            // remaining pages. Region (1,0) does not hold this column on level 0.
+            RecordColumn(serverLod, serverChunks, 0, 0);
             using (var firstReceipt = first.Expect(ReceiptKind.RejectedComplete))
             using (var secondReceipt = second.Expect(ReceiptKind.FirstEight))
             {
@@ -181,8 +178,8 @@ public sealed class LodPagedEditLoopbackTests
             var oldY = oldPayload.Vertices[0].Position.Y;
             var staleComplete = first.LastCompleteFrame!;
 
-            // A later edit retains the old drawable region until a valid replacement arrives.
-            serverLod.MarkEditedColumn(0, 0);
+            // A later change retains the old drawable region until a valid replacement arrives.
+            RecordColumn(serverLod, serverChunks, 0, 0);
             using (var receipt = first.Expect(ReceiptKind.TargetInvalidate))
             {
                 server.ServeLodRequests();
@@ -217,13 +214,17 @@ public sealed class LodPagedEditLoopbackTests
         }
         finally
         {
-            try
-            {
-                serverLod.RelevantColumnEdited -= server.OnEditedColumn;
-                serverLod.ReleaseAll();
-            }
-            finally { WorldSeed.Apply(priorSeed, priorProfile); }
+            serverLod.ColumnRecordChanged -= server.OnColumnRecordChanged;
+            serverLod.ReleaseAll();
         }
+    }
+
+    // The server records column (cx, cz) anew, as its scanner does after an edit, and drains the change
+    private static void RecordColumn(LodManager lod, ChunkManager chunks, int cx, int cz)
+    {
+        var stone = ContentRegistry.TryResolveBlock("stone", out var id) ? id : throw new InvalidOperationException();
+        lod.Cells.Put(new LodColumnRecord(cx, cz, 0, [LodChunkCells.FromBlocks(ChunkBlocks.Uniform(stone))]));
+        lod.Update(chunks);
     }
 
     private static LodMeshData Fixture(int level, int x, int z, int revision)
@@ -235,74 +236,20 @@ public sealed class LodPagedEditLoopbackTests
         for (var i = 0; i < 20_000; i++) vertices.Add(vertex);
         var indices = new List<ushort>(30_000);
         for (var i = 0; i < 30_000; i++) indices.Add(0);
-
-        var originX = x * LodRegion.Levels[level].RegionBlocks;
-        var originZ = z * LodRegion.Levels[level].RegionBlocks;
-        var proxy = new LodTreeProxy(originX + 2, originZ + 3, 32, 40, 52,
-            originX, originX + 64, originZ, originZ + 64, 1, 11, 12, LodCrownProfile.Dome);
-        Assert.True(LodTreeInstance.TryCreate(proxy, 0, 1, 2, false, out var instance));
-        ushort[] woodFaces = [11, 12, 13, 14, 15, 16];
-        ushort[] leafFaces = [21, 22, 23, 24, 25, 26];
-        ushort[] leafTint = [31, 32, 33, 34, 35, 36];
-        ushort[] absent = [LodTreeMaterial.NoTile, LodTreeMaterial.NoTile,
-            LodTreeMaterial.NoTile, LodTreeMaterial.NoTile, LodTreeMaterial.NoTile,
-            LodTreeMaterial.NoTile];
-        Assert.True(LodTreeMaterial.TryCreate(woodFaces, absent, null, out var wood));
-        Assert.True(LodTreeMaterial.TryCreate(leafFaces, leafTint,
-            BiomeTintPalette.Foliage, out var leaves));
-        var grass = new Vector3[25];
-        var foliage = new Vector3[25];
-        Array.Fill(grass, new Vector3(0.3f, 0.5f, 0.7f));
-        Array.Fill(foliage, new Vector3(0.7f, 0.4f, 0.2f));
-        var min = new int[16];
-        var max = new int[16];
-        Array.Fill(min, int.MaxValue);
-        Array.Fill(max, int.MinValue);
-        min[0] = 32;
-        max[0] = 52;
-        var trees = new LodTreeBuild([instance], [wood, leaves],
-            new LodTreeTintLattice(4, grass, foliage),
-            [1UL], min, max);
-        var data = new LodMeshData(level, x, z, vertices, indices, [], [], 0, 64,
-            new int[16], new int[16]) { Trees = trees };
-        return data;
+        return new LodMeshData(level, x, z, vertices, indices, [], [], 0, 64,
+            [new LodGroup(0, 0, 0, 0, 12_000, 0, 0), new LodGroup(1, 0, 0, 12_000, 18_000, 0, 0)]);
     }
 
     private static void AssertPayload(LodMeshData data, LodMeshData original)
     {
         Assert.Equal((original.Level, original.X, original.Z), (data.Level, data.X, data.Z));
-        Assert.Equal(20_000, data.Vertices.Count);
-        Assert.Equal(30_000, data.Indices.Count);
+        Assert.Equal(original.Vertices.Count, data.Vertices.Count);
+        Assert.Equal(original.Indices.Count, data.Indices.Count);
         for (var i = 0; i < original.Vertices.Count; i++)
             Assert.Equal(original.Vertices[i], data.Vertices[i]);
         for (var i = 0; i < original.Indices.Count; i++)
             Assert.Equal(original.Indices[i], data.Indices[i]);
-        Assert.Single(data.Trees.Instances);
-        Assert.Equal(2, data.Trees.Materials.Length);
-        Span<byte> actualInstance = stackalloc byte[LodTreeInstance.ByteSize];
-        Span<byte> originalInstance = stackalloc byte[LodTreeInstance.ByteSize];
-        data.Trees.Instances[0].WriteLittleEndian(actualInstance);
-        original.Trees.Instances[0].WriteLittleEndian(originalInstance);
-        Assert.True(actualInstance.SequenceEqual(originalInstance));
-        Span<byte> actualMaterial = stackalloc byte[LodTreeMaterial.ByteSize];
-        Span<byte> originalMaterial = stackalloc byte[LodTreeMaterial.ByteSize];
-        for (var i = 0; i < 2; i++)
-        {
-            data.Trees.Materials[i].WriteLittleEndian(actualMaterial);
-            original.Trees.Materials[i].WriteLittleEndian(originalMaterial);
-            Assert.True(actualMaterial.SequenceEqual(originalMaterial));
-        }
-        Assert.Equal((ushort)11, data.Trees.Materials[0].BaseAt(0));
-        Assert.Equal((ushort)21, data.Trees.Materials[1].BaseAt(0));
-        Assert.Equal((ushort)31, data.Trees.Materials[1].TintedAt(0));
-        Assert.Equal(BiomeTintPalette.Foliage, data.Trees.Materials[1].Palette);
-        Assert.NotNull(data.Trees.Tint);
-        Assert.NotNull(original.Trees.Tint);
-        Assert.Equal(original.Trees.Tint!.Grass, data.Trees.Tint!.Grass);
-        Assert.Equal(original.Trees.Tint.Foliage, data.Trees.Tint.Foliage);
-        Assert.Equal(original.Trees.GeneratedTiles, data.Trees.GeneratedTiles);
-        Assert.Equal(original.Trees.ProxyYMin, data.Trees.ProxyYMin);
-        Assert.Equal(original.Trees.ProxyYMax, data.Trees.ProxyYMax);
+        Assert.Equal(original.Groups, data.Groups);
     }
 
     private sealed class Peer : IDisposable
@@ -316,7 +263,7 @@ public sealed class LodPagedEditLoopbackTests
 
         internal (int Level, int X, int Z) Target { get; }
         internal ClientConnection Connection { get; }
-        internal LodManager Lod { get; } = new(null);
+        internal LodManager Lod { get; } = new();
         internal ClientLodStreamer Streamer { get; }
         internal List<LodMeshData> Applied { get; } = [];
         internal int Pages { get; private set; }

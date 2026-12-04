@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
-using VoxelEngine.Lod;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.WorldGen;
@@ -61,12 +60,8 @@ namespace VoxelEngine.Simulation;
 /// ambient occlusion and occlude nothing, so no other cell's light changes.</para>
 ///
 /// <para><b>Hooks.</b> <see cref="FluidManager.ScheduleAround(int, int, int)"/> for every cell
-/// whose id changed; one <see cref="LeafDecayManager.ScheduleBox"/> over the written box; per
-/// deduplicated column with a mesh-affecting write, <see cref="TreeGenerator.PoisonCanopy"/> with
-/// radius 0 and <see cref="LodManager.MarkEditedColumn"/>. The poison removes the column's stale
-/// canopy bump; the crown that now stands over it (the highest leaf cell the loaded column holds)
-/// goes straight back through <see cref="TreeGenerator.SetCanopyAdded"/>, so the far LOD draws a
-/// grown tree at once and a later mine, fell or decay (which poison again) takes it away.</para>
+/// whose id changed; one <see cref="LeafDecayManager.ScheduleBox"/> over the written box. The far LOD
+/// needs no hook: each raw write's <c>Chunk.MarkModified</c> reports the chunk to the LOD scanner.</para>
 ///
 /// <para><b>RNG.</b> Each call seeds its stream from <see cref="GrowSeed"/>: the tree's
 /// <see cref="TreeGrower.SeedFor"/> seed (root cell, world seed, species), the rebuilt graph's
@@ -109,10 +104,9 @@ public sealed class TreeGrowthWriter
     /// <param name="worldSeed">The world seed the tree's growth stream is derived from.</param>
     /// <param name="fluids">Scheduled around every written cell; null skips it.</param>
     /// <param name="leafDecay">Scheduled over the written box; null skips it.</param>
-    /// <param name="lod">Told about every changed column; null skips it.</param>
     /// <param name="reserved">Cells growth must not fill (World passes the falling blocks' cells).</param>
     public TreeGrowthResult Grow(ChunkManager chunks, TreeSpecies species, int x, int yHint, int z, int steps,
-        int worldSeed, FluidManager? fluids = null, LeafDecayManager? leafDecay = null, LodManager? lod = null,
+        int worldSeed, FluidManager? fluids = null, LeafDecayManager? leafDecay = null,
         Func<int, int, int, bool>? reserved = null)
     {
         // Aimed at the tree's own wood: its parent chain leads straight to the root, wherever on the tree the cell is (a
@@ -123,7 +117,7 @@ public sealed class TreeGrowthWriter
             var rooted = TreeGraph.FromWorld(chunks.TryGetCell, species, rootX, foundRootY, rootZ);
             if (rooted == null)
                 return Refused(TreeGrowthStatus.NotGrowable, rootX, foundRootY, rootZ);
-            return GrowAndWrite(chunks, species, rooted, rooted.Count, steps, worldSeed, fluids, leafDecay, lod, reserved,
+            return GrowAndWrite(chunks, species, rooted, rooted.Count, steps, worldSeed, fluids, leafDecay, reserved,
                 new WriteLog(), TreeGrowthStatus.Grew);
         }
 
@@ -162,13 +156,13 @@ public sealed class TreeGrowthWriter
 
         if (rootY == int.MinValue)
             return Plant(chunks, species, x, z, groundY, groundId, groundState, yHint, steps, worldSeed,
-                fluids, leafDecay, lod, reserved);
+                fluids, leafDecay, reserved);
 
         var graph = TreeGraph.FromWorld(chunks.TryGetCell, species, x, rootY, z);
         if (graph == null)
             return Refused(TreeGrowthStatus.NotGrowable, x, rootY, z);
 
-        return GrowAndWrite(chunks, species, graph, graph.Count, steps, worldSeed, fluids, leafDecay, lod, reserved,
+        return GrowAndWrite(chunks, species, graph, graph.Count, steps, worldSeed, fluids, leafDecay, reserved,
             new WriteLog(), TreeGrowthStatus.Grew);
     }
 
@@ -187,7 +181,7 @@ public sealed class TreeGrowthWriter
     /// </summary>
     private TreeGrowthResult Plant(ChunkManager chunks, TreeSpecies species, int x, int z, int groundY,
         ushort groundId, byte groundState, int yHint, int steps, int worldSeed, FluidManager? fluids,
-        LeafDecayManager? leafDecay, LodManager? lod, Func<int, int, int, bool>? reserved)
+        LeafDecayManager? leafDecay, Func<int, int, int, bool>? reserved)
     {
         if (groundY == int.MinValue || !IsSaplingGround(species, groundId, groundState))
             return Refused(TreeGrowthStatus.NoGround, x, yHint, z);
@@ -202,7 +196,7 @@ public sealed class TreeGrowthWriter
             Write(chunks, x, rootY, z, 0, 0, log, idChanged: true, mesh: true);
 
         return GrowAndWrite(chunks, species, new TreeGraph(x, rootY, z, species.TipPx), 0, steps, worldSeed,
-            fluids, leafDecay, lod, reserved, log, TreeGrowthStatus.Planted);
+            fluids, leafDecay, reserved, log, TreeGrowthStatus.Planted);
     }
 
     // A cell the ground scan stops at: anything but air, leaves, attached tree wood (a canopy or
@@ -237,7 +231,7 @@ public sealed class TreeGrowthWriter
     /// </summary>
     private TreeGrowthResult GrowAndWrite(ChunkManager chunks, TreeSpecies species, TreeGraph graph,
         int originalCount, int steps, int worldSeed, FluidManager? fluids, LeafDecayManager? leafDecay,
-        LodManager? lod, Func<int, int, int, bool>? reserved, WriteLog log, TreeGrowthStatus status)
+        Func<int, int, int, bool>? reserved, WriteLog log, TreeGrowthStatus status)
     {
         int rx = graph[TreeGraph.Root].X, ry = graph[TreeGraph.Root].Y, rz = graph[TreeGraph.Root].Z;
 
@@ -416,7 +410,7 @@ public sealed class TreeGrowthWriter
             leavesPlaced++;
         }
 
-        FireHooks(chunks, log, fluids, leafDecay, lod, ry + TreeRasterizer.ReachOf(species).Up);
+        FireHooks(chunks, log, fluids, leafDecay);
         return new TreeGrowthResult(status, rx, ry, rz, added, woodWritten, leavesPlaced, hydrationRaised);
     }
 
@@ -434,13 +428,8 @@ public sealed class TreeGrowthWriter
         log.Record(x, y, z, idChanged, mesh);
     }
 
-    /// <summary>
-    /// Runs every edit hook once for the call's writes. <paramref name="scanTop"/> is the highest
-    /// world Y a leaf of this tree can stand at, where the far-LOD crown scan of each written
-    /// column starts.
-    /// </summary>
-    private static void FireHooks(ChunkManager chunks, WriteLog log, FluidManager? fluids,
-        LeafDecayManager? leafDecay, LodManager? lod, int scanTop)
+    /// <summary>Runs every edit hook once for the call's writes.</summary>
+    private static void FireHooks(ChunkManager chunks, WriteLog log, FluidManager? fluids, LeafDecayManager? leafDecay)
     {
         if (!log.Any)
             return;
@@ -456,61 +445,14 @@ public sealed class TreeGrowthWriter
         foreach (var key in log.Chunks)
             chunks.MarkDirty(ChunkKey.ToVector3(key));
 
-        // Each written column's old canopy bump is stale (poison), and the tree that now stands
-        // over it goes back to the far LOD (add), in that order: poisoning clears an added record
-        foreach (var (x, z) in log.Columns)
-        {
-            TreeGenerator.PoisonCanopy(x, z, 0);
-            // A tree on a sky island is above the far LOD's reach, which never draws the island under it
-            if (TryFindTreeRun(chunks, x, z, scanTop, (int)log.Min.Y, out var top, out var bottom, out var hasWood,
-                    out var topBlock) && bottom < WorldGenerationConfig.SkyIslandBottomY)
-                TreeGenerator.SetCanopyAdded(x, z, top, topBlock, bottom, hasWood);
-            lod?.MarkEditedColumn(x, z);
-        }
-
-        // No FallingBlockManager.TryTopple and no LodSurface edit (NotifyLodEdit): growth only
-        // fills air, leaves or cover and never removes or writes a surface solid, so nothing
-        // above can lose its support and no column's surface height changes.
+        // No FallingBlockManager.TryTopple: growth only fills air, leaves or cover and never
+        // removes a block, so nothing above can lose its support.
     }
-
-    /// <summary>
-    /// The highest leaf cell of column (x, z) between <paramref name="scanTop"/> and
-    /// <paramref name="scanBottom"/>, read from the loaded world (an unloaded cell reads as no
-    /// leaf), and the leaf block standing there: the crown the far LOD should draw over the column.
-    /// </summary>
-    // The topmost tree cell (a leaf or tree wood) of column (x, z) between the scan bounds, the block there, and the
-    // unbroken run of tree cells under it (down past the scan's bottom to the first other cell): its bottom and whether
-    // it holds wood, so the far LOD draws a tall tree's trunk (a magic stalk's) and not only a cap on its top
-    private static bool TryFindTreeRun(ChunkManager chunks, int x, int z, int scanTop, int scanBottom,
-        out int top, out int bottom, out bool hasWood, out ushort topBlock)
-    {
-        top = bottom = 0;
-        hasWood = false;
-        topBlock = BlockType.Air;
-        for (var y = scanTop; y >= scanBottom; y--)
-        {
-            if (!chunks.TryGetCell(x, y, z, out var id, out _) || !IsTreeCell(id))
-                continue;
-            top = bottom = y;
-            topBlock = id;
-            while (chunks.TryGetCell(x, bottom, z, out var below, out _) && IsTreeCell(below))
-            {
-                hasWood |= BlockType.IsTreeWood(below);
-                bottom--;
-            }
-            bottom++;
-            return true;
-        }
-
-        return false;
-    }
-
-    private static bool IsTreeCell(ushort id) => TreeGenerator.IsLeaf(id) || BlockType.IsTreeWood(id);
 
     /// <summary>
     /// The writes of one call: the box over every written cell, the chunks a mesh-affecting write
-    /// touched (its own and the face-adjacent chunk across each border it sits on), the cells whose
-    /// id changed and the columns with a mesh-affecting write.
+    /// touched (its own and the face-adjacent chunk across each border it sits on) and the cells whose
+    /// id changed.
     /// </summary>
     private sealed class WriteLog
     {
@@ -519,7 +461,6 @@ public sealed class TreeGrowthWriter
         public bool Any;
         public readonly List<(int X, int Y, int Z)> IdChanged = [];
         public readonly HashSet<long> Chunks = [];
-        public readonly HashSet<(int X, int Z)> Columns = [];
 
         public void Record(int x, int y, int z, bool idChanged, bool mesh)
         {
@@ -532,7 +473,6 @@ public sealed class TreeGrowthWriter
             if (!mesh)
                 return;
 
-            Columns.Add((x, z));
             ChunkCellCache.AddTouchedChunks(x, y, z, Chunks);
         }
     }

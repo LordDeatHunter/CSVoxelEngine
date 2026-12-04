@@ -20,7 +20,6 @@
   },
   "leafCluster": { "shape": "blob", "radius": 3, "hydration": 5, "tipMaxPx": 3, "minRadius": 1, "fullRadiusPx": 16 },
   "features": [ { "type": "roots", "depth": 4 } ],
-  "lod": { "crownHeight": [16, 20], "crownRadius": 7, "profile": "dome" },
   "worldgen": {
     // Legacy only: Legacy worlds keep their frozen jungle; Dynamic grows the mahogany instead
     "profiles": ["Legacy"],

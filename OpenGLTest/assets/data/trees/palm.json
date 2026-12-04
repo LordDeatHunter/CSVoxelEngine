@@ -29,7 +29,6 @@
   },
   "leafCluster": { "shape": "fan", "radius": 3, "hydration": 5, "tipMaxPx": 3, "minRadius": 1, "fullRadiusPx": 12 },
   "features": [ { "type": "roots", "depth": 3 } ],
-  "lod": { "crownHeight": [12, 15], "crownRadius": 10, "profile": "dome" },
   "worldgen": {
     "biomes": ["desert"],
     "oasis": true,

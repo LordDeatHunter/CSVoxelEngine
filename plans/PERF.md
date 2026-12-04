@@ -637,10 +637,7 @@ and steps the far key light by under half a texel between renders).
   fence wait is the GPU-bound symptom), `BlockCubeCache`, `ModelBaker`, `Vertex`, the station, drop
   and TNT managers, `Camera`.
 - Save and net compression already use `CompressionLevel.Fastest` (`ChunkSaveCodec`,
-  `ColumnFileCodec`, `LodEditState`, `ChunkNetCodec`, `LodNetCodec`).
-- `LodColumnCaps` growth is a correctness item (TODO.md `M-11`); it makes
-  `LodBuildPoolTests.RegionBuildsAreIdenticalWhicheverThreadRunsThem` and
-  `LodHeightSamplingTests.SeparableMinMatchesTheNestedWindowAtEveryLevel` intermittent. Never "fix" it here.
+  `ColumnFileCodec`, `ChunkNetCodec`, `LodNetCodec`).
 
 ### Ruled out (do not retry without new evidence)
 

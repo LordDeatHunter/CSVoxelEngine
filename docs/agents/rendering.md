@@ -687,8 +687,7 @@ DevStudio) switches it off. `visual-examples/leaf-backlight.json` (`VOXEL_TIME=1
 sun behind an oak crown).
 
 **Grass wind shimmer.** Soft bright bands lie across the wind on the grass tops and roll downwind
-with the leaf sway's gusts: on a biome-tinted up face (bit 4, face 4; never a swaying face nor the
-far LOD's crowns) the world fragment reads a crest pattern along `uWind` (normalized) at the
+with the leaf sway's gusts: on a biome-tinted up face (bit 4, face 4; never a swaying face) the world fragment reads a crest pattern along `uWind` (normalized) at the
 position less `uWindOffset` — the very offset the sway samples its gust wave at, which the fragment
 stage now declares too — weights it by the sway's own gust (`0.6 + 0.4 sin(...)`) and brightens the
 grass by `GrassShimmerStrength` of its own light, so the bands darken with shade and night. Bands

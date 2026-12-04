@@ -71,19 +71,10 @@ describe the live world go through it:
 - `ChunkManager.CreateChunk`, the single seam for where a chunk's blocks come from: the save
   store still wins (its restore reads the source's column), otherwise `WorldSource.Fill`;
 - `FluidWakeScanner`'s wake scans (`WakeLoadedChunks`, `WakeBorders`) and its generated-water test;
-- the LOD edit hooks, `LodSurface.TopOrHeight(source, x, z)` and
-  `LodColumnCaps.LowerColumnBelow(source, x, y, z)` (the source-less overload is worldgen's);
-- `LodRegion.BuildMeshData(..., source:)` (its body is `LodMeshBuilder`), from `LodRegionClaims.TryBuildOneRegion` and the server's
-  `LodRegionRequest` (`ChunkManager.WorldSource`). A supplied column's far LOD takes the biome and
-  water level at the cell center from its `ColumnData`, snow from a Taiga or Frozen biome, sea ice
-  from Frozen (it carries no cold weight, so this approximates the generated pack-ice band of
-  `SnowGenerator.IsFrozenWater`), beaches from `TerrainGenerator.IsBeachHeight` in the Ocean biome, bare rock from a
-  zero `DirtDepth` in a snowless grass biome (`BiomeTraits.ShowsBareRock`), a permafrost soil band
-  and lake bed in the Frozen biome (stone at a zero `DirtDepth`) and the tint lattice from the
-  stored corner climate, and it
-  draws no canopy bumps (its trees are in its blocks) and no gravel caps; an unsupplied column keeps
-  every worldgen read verbatim, so a generated region is byte-identical to the build without a
-  source;
+- the far-LOD scanner (`LodFarScanner`), which records a column it can read from no live or saved chunk
+  through `WorldSource.Fill`, so a supplied map's far LOD is the map's own blocks; the region mesher
+  (`LodVoxelMesher`, from `LodRegionClaims.TryBuildOneRegion` and the server's `LodRegionRequest`) asks the
+  source only for the tint lattice, from a supplied column's stored corner climate;
 - `World.TryGroundHeight` and the spawn settle (`PlayerArrival.BeginSurface`, which reads the column's
   heightmap through the world source);
 - `MobSpawner.TryFindSurfaceSpawn` (heights and water from the column; a supplied column's
@@ -94,7 +85,7 @@ describe the live world go through it:
 
 Worldgen's own pure functions deliberately stay static and never see the source:
 `ChunkTerrainFill.GenerateBlockData`, the carvers (`NoiseCaves`, `WormCarver`), `TreeGenerator` (placement,
-batches, the far-LOD canopy), `VirtualTreeSpace` and `SpawnOverrides.SpawnPosition` (a server's camera
+batches), `VirtualTreeSpace` and `SpawnOverrides.SpawnPosition` (a server's camera
 starts at the generated origin surface, harmless since it is creative and flying, and the spawn
 settle then re-settles it on the source's terrain). A generated chunk beside a supplied column
 therefore generates as if the source were not there (see the known gaps).
@@ -204,8 +195,7 @@ world (`HostSession.Tick` at the top of `Program.OnUpdate`), exactly as the loop
 world side by side, so no world state is shared across threads; its chunk workers run on their own threads as on a
 dedicated server. A failing tick stops the server (saving the world) instead of the game, and the client then
 returns to the menu. Two worlds in one process share only what is safe to share: the content registries, the seed's
-pure worldgen caches and the far-LOD edit tables (`LodSurface`, `LodColumnCaps`, `TreeCanopy`), which a client world
-never writes (`BlockEditor.NotifyLodEdit`); the one process-wide hook that was not safe, the raw cell-write journal,
+pure worldgen caches (each world's far-LOD cells are its own `LodManager.Cells`); the one process-wide hook that was not safe, the raw cell-write journal,
 is per world (`ChunkManager.CellWrites`). The join address is the LAN IPv4 of the gateway adapter
 (`LanAddress.Find`/`Pick`: up, not loopback, never link-local, private ranges preferred), shown once in the chat when
 the host is in (`HostSession.AnnounceOnce`) and under the pause menu's buttons (`PauseMenuView.HostLines`), whose
@@ -477,8 +467,8 @@ empty. Then, by kind:
   `World.BreakBlockFor` (forwarding to `BlockEditor.BreakBlockFor`), i.e. the full
   `BlockEditor.RemoveBlock`: felling (`FellWood`, which now runs on the
   server), multiblock revert, loot through `DropManager.SpawnLoot` (picked up by the nearest player
-  with room), a station's hand-back, needs-support pops, toppling and the fluid, leaf-decay, LOD
-  and canopy hooks.
+  with room), a station's hand-back, needs-support pops, toppling and the fluid and leaf-decay
+  hooks (the far LOD hears of the change through the raw write's `Chunk.MarkModified`).
 - **Place** — the ray must hit the named cell, and the named face must be the ray's own or another
   face of that cell turned toward the eye (`NetValidation.FaceFacesEye`: a third-person aim reports
   the camera ray's face; the far side of a wall never qualifies). `World.TryPlaceSelectedBlockAt`
@@ -785,27 +775,27 @@ regions (protocol 69 `LodRegionBegin`/`Page`/`Complete`, at most `NetLodInFlight
 outstanding). The server holds at most one 12 MiB logical region serialization at a time and
 sends at most eight 64 KiB pages per Pump. A checked nonce, ordered page count and SHA-256 guard
 the client's one active assembly; its ACK or cancellation returns one client credit. The
-`LodNetCodec` payload carries the server's terrain vertices and compact, bounded tree instances,
-face-material table, tint corners and generated-source mask. Both are remapped to the client's
-atlas before upload; the client never reads `ColumnCache`
+`LodNetCodec` payload carries the server's region mesh (its opaque and water lists) and its chunk-volume group table
+(`LodGroup`, refused unless every group addresses whole quads inside its lists and a column inside the region); the
+vertex layers are remapped to the client's atlas before upload, and the client never reads `ColumnCache`
 or `TreeGenerator`. A narrowly internal apply callback lets headless component tests inspect
-the decoded terrain and tree payload before storing a geometry-free resident region; live
-connections still call `LodManager.AddStreamedRegion` and upload the full result.
-For the same reason `BlockEditor.NotifyLodEdit` and the inline
-`TreeGenerator.PoisonCanopy`/`LodManager.MarkEditedColumn` sites in `RemoveBlock` and `FellWood`
-return early in client mode, so a client edit never touches `LodSurface`, `LodColumnCaps`
-or `TreeCanopy.CanopyDisturbed`. Incoming and predicted cell edits mark nearby streamed regions
-dirty using the same tree reach as the local LOD builder; the old region remains drawable until
-the replacement has uploaded, and a reply whose request predates an edit cannot replace it.
-The server's relevant `LodManager.MarkEditedColumn` event coalesces affected region keys in a
+the decoded payload before storing a geometry-free resident region; live
+connections still call `LodManager.AddStreamedRegion` and upload the full result, and the client's own
+`LodCoverPass` picks which groups draw. The server builds a region from its own recorded cells
+(`LodRegion.BuildMeshData` over `LodManager.Cells`); a region whose columns are not all recorded yet is answered
+`LodTransfer.Rejected`, and the client leaves that key alone until it is invalidated or `NetLodResendSeconds` pass.
+A client never marks a change itself, since every cell it shows is the server's: the server's
+`LodManager.ColumnRecordChanged` (each column its scanner records, or re-reads after a write) feeds
+`StreamRequests.OnColumnRecordChanged`, which coalesces the region holding that column on each level in a
 bounded `LodEditInvalidations` set; overflow sends one global invalidate, which only dirties
-resident or pending client keys. `LodTransferCredit` owns one client transfer identity and
+resident or pending client keys. The old region remains drawable until the replacement has uploaded, and a reply
+whose request predates a change cannot replace it. `LodTransferCredit` owns one client transfer identity and
 bounded queued nonces. Begin, each page, Complete and ACK carry the server build generation;
-an edit before completion rejects that build, while an edit after completion dirties the
+a change before completion rejects that build, while a change after completion dirties the
 resident key for replacement. A timeout releases raw bytes; matching ACK/cancel or
 disconnect releases peer credit. The
 one raw server slot, eight-page Pump and 64-entry queue scan remain separate bounds;
-socket sends retain their finite synchronous timeout. Protocol 69 is unpublished at this stage.
+socket sends retain their finite synchronous timeout.
 An unanswered request is retried after `NetLodResendSeconds`. `WorldgenReads` (off in production) is the counter
 `ClientWorldgenIsolationTests` turns on to prove a client world under a poisoned seed streams and
 meshes with no worldgen call and edits without moving the far-LOD tables, and
@@ -1030,13 +1020,10 @@ game's main menu ignores `world.json`'s `source`, so an `imported` world opened 
 regenerates (its saved chunks are restored into generated terrain); a generated chunk beside a
 supplied column is plain worldgen over worldgen's own heights (its caves, pebbles and flowers match its own terrain),
 except that a worldgen tree rooted in a supplied column is never drawn into it (`SuppliedColumns`, which
-`ImportedMapSource.Fill` holds around its fallback fill and `TreeStamper` reads; the far LOD skips such a tree the same
-way, `LodTreeProxyEmitter.RootSupplied`), so no half tree hangs at the map's edge;
+`ImportedMapSource.Fill` holds around its fallback fill and `TreeStamper` reads), so no half tree hangs at the map's edge;
 an imported pebble or snow cell whose state byte is 0 takes its count (and a pebble its loot)
 from worldgen's per-cell hash and noise like any untouched cell, so a map that means a specific
-count should store it in the state byte; a supplied column's far LOD approximates snow, sea ice, beaches and bare rock
-from its biome and dirt depth (its sea ice follows the stored Frozen biome, so it shows no ragged
-pack-ice band) and draws no canopy bumps or gravel caps; the fluid wake treats
+count should store it in the state byte; the fluid wake treats
 every imported chunk as restored (its border faces are always scanned at load), so a map whose
 water disagrees with its columns costs wake work, never a crash; `ImportedMapSource` loads every
 column file at construction, so a map of hundreds of thousands of columns costs hundreds of MB

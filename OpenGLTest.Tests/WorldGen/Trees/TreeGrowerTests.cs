@@ -166,7 +166,6 @@ public sealed class TreeGrowerTests
             },
             Thickness = new() { TipPx = 1, PipeExponent = 2f, MaxPx = 64, GirthProfile = girth },
             LeafCluster = new() { Radius = 2, Hydration = 3, TipMaxPx = 3 },
-            Lod = new() { CrownHeight = [4, 8], CrownRadius = 2 },
         };
 
         var flat = TreeSpeciesCompiler.Compile("girth", Definition(null), "girth-flat.json", Resolve);

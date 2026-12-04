@@ -40,8 +40,6 @@ internal sealed class ShadowPass
     private int _locChunkShadowWind;
     private int _locChunkShadowWindOffset;
     private int _locChunkShadowOpaque;
-    private readonly int _locTreeShadowViewProj;
-    private readonly int _locTreeShadowDrawBase;
 
     // The near cascade only: which chunk casters can reach a texel any consumer samples this frame.
     // The far map is cached (FarShadowReuse) and re-rendered from its whole box, never receiver-culled.
@@ -65,8 +63,6 @@ internal sealed class ShadowPass
         _locChunkShadowWind = _owner.ChunkShadowShader.GetUniformLocation("uWind");
         _locChunkShadowWindOffset = _owner.ChunkShadowShader.GetUniformLocation("uWindOffset");
         _locChunkShadowOpaque = _owner.ChunkShadowShader.GetUniformLocation("uOpaqueCasters");
-        _locTreeShadowViewProj = _owner.TreeShadowShader.GetUniformLocation("uViewProj");
-        _locTreeShadowDrawBase = _owner.TreeShadowShader.GetUniformLocation("uDrawBase");
     }
 
     /// <summary>
@@ -275,7 +271,7 @@ internal sealed class ShadowPass
 
     /// <summary>
     /// Re-renders the cached far map through its held view-proj: every opaque chunk caster and
-    /// every non-buried LOD region inside the far box, with no receiver cull, so the map stays
+    /// every drawn LOD group inside the far box, with no receiver cull, so the map stays
     /// valid for any view until <see cref="FarShadowReuse"/> next asks for a render. No entity
     /// casters - they are sub-texel at this range, and skipping them keeps the pass to two
     /// indirect draws. The caller restores the scene target and the blend state.
@@ -293,53 +289,30 @@ internal sealed class ShadowPass
         var farFrustum = new Frustum(_owner.FarShadow.ViewProj);
         DrawChunkCasters(chunks, farFrustum, null);
 
-        // The LOD ring casts into the far cascade only: the near box never reaches it. Buried
-        // regions are skipped because loaded chunks or finer regions already cast over their
-        // area. Lifetime and the fade-in alpha are TerrainPasses.RenderLod's alone and are not touched here;
-        // a caster is always drawn at full alpha. A partly covered, non-buried level-0 region
-        // also casts over the loaded chunks it overlaps - its shell sits under the real
-        // surface, but its opaque canopy pillars could double up tree shadows at the 256-block
-        // seam; if that ever shows, skip those regions here.
+        // The LOD ring casts into the far cascade only: the near box never reaches it. Only the groups that draw cast
+        // (LodRegion.OpaqueRuns): a chunk volume a real chunk or a finer level stands in for casts from there. A caster
+        // is always drawn at full alpha; the fade-in is TerrainPasses.RenderLod's alone.
         if (lodRegions != null)
         {
             _owner.ChunkShadowShader.SetUniform(_locChunkShadowOpaque, 1);
-            _owner.ChunkDraws.BeginPass(lodRegions.Count);
+            var runs = 0;
+            foreach (var region in lodRegions) runs += region.OpaqueRuns.Count;
+            _owner.ChunkDraws.BeginPass(runs);
 
             for (var i = 0; i < lodRegions.Count; i++)
             {
                 var region = lodRegions[i];
-                if ((!region.HasMesh || region.IsBuried) && !region.HasVisibleTrees) continue;
+                if (!region.DrawsOpaque) continue;
 
                 var min = new Vector3(region.X * region.SizeBlocks, region.YMin, region.Z * region.SizeBlocks);
                 var max = new Vector3(min.X + region.SizeBlocks, region.YMax, min.Z + region.SizeBlocks);
                 if (!farFrustum.IntersectsAABB(min, max)) continue;
 
-                if (region.HasMesh && !region.IsBuried)
-                    _owner.ChunkDraws.Add(region.OpaqueSlice!.Value,
-                        new Vector3(region.X * region.SizeBlocks, 0f, region.Z * region.SizeBlocks), 1f);
+                region.AddOpaqueDraws(_owner.ChunkDraws, 1f);
             }
 
             _owner.ChunkDraws.Draw(_owner.LodGeometry.Vao, _owner.ChunkShadowShader, _locChunkShadowDrawBase);
             _owner.ChunkShadowShader.SetUniform(_locChunkShadowOpaque, 0);
-            _owner.TreeShadowShader.Use();
-            _owner.TreeShadowShader.SetUniform(_locTreeShadowViewProj, _owner.FarShadow.ViewProj);
-            // The shared template includes cutout leaves; keep their alpha holes in the
-            // far shadow instead of treating every tree face as opaque terrain.
-            _owner.TreeShadowShader.SetUniform("uOpaqueCasters", 0);
-            _owner.LodTrees.Bind();
-            _owner.ChunkDraws.BeginPass(lodRegions.Count);
-            for (var i = 0; i < lodRegions.Count; i++)
-            {
-                var region = lodRegions[i];
-                if (!region.HasVisibleTrees) continue;
-                var min = new Vector3(region.X * region.SizeBlocks, region.YMin, region.Z * region.SizeBlocks);
-                var max = new Vector3(min.X + region.SizeBlocks, region.YMax, min.Z + region.SizeBlocks);
-                if (!farFrustum.IntersectsAABB(min, max)) continue;
-                _owner.ChunkDraws.AddInstanced(_owner.LodTrees.Template(region.TreeSlice),
-                    new Vector3(min.X, 0f, min.Z), 1f,
-                    (uint)region.TreeSlice.Count, region.TreeSlice.BaseInstance);
-            }
-            _owner.ChunkDraws.Draw(_owner.LodTrees.Vao, _owner.TreeShadowShader, _locTreeShadowDrawBase);
         }
     }
 

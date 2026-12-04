@@ -39,7 +39,6 @@ public sealed class TreeSpeciesContentTests
 
             Assert.True(s.TipPx <= s.MaxPx, s.Name);
             Assert.True(s.MaturityStepsMin <= s.MaturityStepsMax, s.Name);
-            Assert.True(s.CrownHeightMin <= s.CrownHeightMax, s.Name);
 
             if (s.Worldgen is not { } rules) continue;
             foreach (var biome in Enum.GetValues<Biome>())
@@ -128,8 +127,7 @@ public sealed class TreeSpeciesContentTests
           "wood": "{{wood}}",
           "growth": { "logic": "{{GrowthLogicRegistry.ByName.Keys.First()}}", "signalEnergy": 4,
                       "upProbability": 1, "lowestBranchHeight": 1, "maturitySteps": [2, 3] },
-          "thickness": { "tipPx": 1, "pipeExponent": 2.0, "maxPx": 4 },
-          "lod": { "crownHeight": [1, 2], "crownRadius": 1 }
+          "thickness": { "tipPx": 1, "pipeExponent": 2.0, "maxPx": 4 }
         }
         """;
 }

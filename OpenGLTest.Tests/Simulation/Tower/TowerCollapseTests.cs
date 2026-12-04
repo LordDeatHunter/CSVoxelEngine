@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Lod;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
@@ -17,7 +16,6 @@ namespace VoxelEngine.Tests.Simulation.Tower;
 /// holding up the rest and sweeps them once they load, resumes from its saved state to the same end, stays finished, and never
 /// fills a cell a body stands in.
 /// </summary>
-[Collection("LOD column caps")]
 public sealed class TowerCollapseTests
 {
     private const int MinX = 0, MaxX = 7, BottomY = 1, TopY = 12, MinZ = 0, MaxZ = 7;
@@ -38,9 +36,7 @@ public sealed class TowerCollapseTests
         var chunks = new ChunkManager(null!);
         foreach (var cx in loadedChunkXs) LoadStoneChunk(chunks, cx);
         var fluids = new FluidManager();
-        var lod = new LodManager(null!);
-        var writer = new TowerBlockWriter(chunks, fluids, new LeafDecayManager(), new FallingBlockManager(), lod,
-            (_, _, _) => { }, null);
+        var writer = new TowerBlockWriter(chunks, fluids, new LeafDecayManager(), new FallingBlockManager(), null);
         return new Rig { Chunks = chunks, Writer = writer };
     }
 

@@ -21,9 +21,8 @@ namespace VoxelEngine.WorldGen;
 /// nearby batch that crosses it, so neighbors agree without shared state. Growth only uses cells above the terrain
 /// heightmap, wood only replaces air or leaves and leaves only settle into air, so trees never
 /// bury terrain and caves (carved before this runs) never lose rock to them.
-/// The solo shapes and cell batches live in <see cref="TreeBatches"/>, the chunk stamp in
-/// <see cref="TreeStamper"/> and the far-LOD canopy in <see cref="TreeCanopy"/>; this class keeps
-/// the placement and forwards their public entry points.
+/// The solo shapes and cell batches live in <see cref="TreeBatches"/> and the chunk stamp in
+/// <see cref="TreeStamper"/>; this class keeps the placement and forwards their public entry points.
 /// </summary>
 public static class TreeGenerator
 {
@@ -31,21 +30,6 @@ public static class TreeGenerator
     // border and the gate order is identical for all of them.
     private const int PlacementSalt = 0x7E5715;
     private const ulong DynamicSpeciesSalt = 0xD1A0C5EEC15UL;
-
-    /// <summary>Poison radius for a single mined or blasted canopy cell: its own column and the
-    /// ring the far-LOD cell sampling can straddle.</summary>
-    public const int SingleEditPoisonRadius = 1;
-
-    /// <summary>Poison radius for a felled tree: everything any tree can reach from its trunk.</summary>
-    public static int FellPoisonRadius => ReachHorizontal;
-
-    /// <summary>Fell radius for an explicitly present species, including a manually placed
-    /// Dynamic-only giant in a Legacy world; ordinary Legacy trees retain their old bound.</summary>
-    public static int FellPoisonRadiusFor(ushort woodId)
-    {
-        var species = TreeSpeciesRegistry.ForBlock(woodId);
-        return species == null ? FellPoisonRadius : Math.Max(FellPoisonRadius, TreeRasterizer.ReachOf(species).Horizontal);
-    }
 
     /// <summary>Every registered species in ordinal name order (never dictionary order).</summary>
     private static readonly TreeSpecies[] Species;
@@ -66,7 +50,6 @@ public static class TreeGenerator
         internal required int ReachHorizontal { get; init; }
         internal required int ReachUp { get; init; }
         internal required int ReachChunkRadius { get; init; }
-        internal required int ProxyReach { get; init; }
     }
 
     private static readonly ProfileTable LegacyTable;
@@ -120,8 +103,8 @@ public static class TreeGenerator
     // a read must go through IsLeaf unless the id is known to be loaded content.
     internal static readonly bool[] LeafById;
 
-    // Wood and leaves of every species with a canopy: what disturbs the far-LOD canopy. A
-    // leafless species (cactus) has no canopy, so its wood is left out, as before.
+    // Wood and leaves of every species with a canopy. A leafless species (cactus) has no canopy,
+    // so its wood is left out.
     private static readonly bool[] CanopyBlockById;
 
     // The highest worldgen density: a column whose placement hash is at or above it can never
@@ -136,14 +119,6 @@ public static class TreeGenerator
 
     /// <summary><see cref="ReachHorizontal"/> in whole chunks, rounded up.</summary>
     public static int ReachChunkRadius => ActiveTable.ReachChunkRadius;
-
-    /// <summary>Leaf block the far LOD falls back to: the first leafy worldgen species' leaves (a species
-    /// kept out of worldgen never sets it, so adding one leaves the far LOD unchanged).</summary>
-    public static readonly ushort LeavesBlock;
-
-    // The widest LOD crown proxy of any leafy worldgen species: how far outside a chunk column
-    // the proxy sweep looks for trunks whose crown can overhang it.
-    internal static int ProxyReach => ActiveTable.ProxyReach;
 
     // Explicit so the tables are built the first time anything touches this class, not at
     // whatever point beforefieldinit would allow; RequireLoaded enforces that this is after
@@ -167,8 +142,6 @@ public static class TreeGenerator
             LeafById[species.LeavesId] = true;
             CanopyBlockById[species.LeavesId] = true;
             CanopyBlockById[species.WoodId] = true;
-            if (LeavesBlock == BlockType.Air && species.Worldgen?.Allows(WorldGenProfile.Legacy) == true)
-                LeavesBlock = species.LeavesId;
         }
     }
 
@@ -202,18 +175,13 @@ public static class TreeGenerator
             : Species.Where(s => s.Worldgen?.Allows(profile) == true).ToArray();
         var reachHorizontal = 0;
         var reachUp = 0;
-        var proxyReach = 0;
         var maxDensity = 0f;
         foreach (var species in eligible)
         {
             maxDensity = Math.Max(maxDensity, species.Worldgen!.DensityFor(profile));
             var (horizontal, up, _) = TreeRasterizer.ReachOf(species);
-            if (species.HasLeaves && !TreeProxyReach.FitsGrownReach(species.CrownRadius, horizontal))
-                throw new InvalidOperationException(
-                    $"{profile} tree {species.Name} LOD crown radius {species.CrownRadius} exceeds grown horizontal reach {horizontal}.");
             reachHorizontal = Math.Max(reachHorizontal, horizontal);
             reachUp = Math.Max(reachUp, up);
-            if (species.HasLeaves) proxyReach = Math.Max(proxyReach, species.CrownRadius);
         }
         if (2 * reachHorizontal > WorldGenerationConfig.TreeCellBlocks)
             throw new InvalidOperationException(
@@ -227,7 +195,6 @@ public static class TreeGenerator
             ReachHorizontal = reachHorizontal,
             ReachUp = reachUp,
             ReachChunkRadius = (reachHorizontal + Chunk.Size - 1) / Chunk.Size,
-            ProxyReach = proxyReach,
         };
     }
 
@@ -318,28 +285,13 @@ public static class TreeGenerator
     }
 
     // The raw placement bits of a column: PlacementHash derives the placement float from them, and
-    // any other per-tree roll (the LOD crown proxy) derives its own, so they all share one source.
+    // any other per-tree roll (the Dynamic species pick) derives its own, so they all share one source.
     private static ulong PlacementBits(int x, int z) =>
         SplitMix64.Hash(x, z, WorldGenerationConfig.Seed ^ PlacementSalt);
 
     /// <summary>The column's placement hash in [0, 1): the density gate, spacing and batch order.</summary>
     internal static float PlacementHash(int x, int z) =>
         (SplitMix64.Mix(PlacementBits(x, z) + 0x9E3779B97F4A7C15UL) >> 40) * (1f / (1 << 24));
-
-    private const ulong CrownSalt = 0xC0A5E1D5A17UL;
-
-    /// <summary>
-    /// The far-LOD proxy crown height of the tree rooted at (x, z), in [CrownHeightMin,
-    /// CrownHeightMax]: rolled from the same placement bits as the placement itself, so it is a
-    /// pure function of (x, z, seed) and the proxy and the real path agree on which column holds
-    /// which tree.
-    /// </summary>
-    internal static int CrownHeightOf(TreeSpecies species, int x, int z)
-    {
-        // 24 bits over 2^24: strictly below 1, so the roll never lands one past the range
-        var roll = (SplitMix64.Mix(PlacementBits(x, z) ^ CrownSalt) >> 40) * (1f / (1 << 24));
-        return species.CrownHeightMin + (int)(roll * (species.CrownHeightMax - species.CrownHeightMin + 1));
-    }
 
     /// <summary>
     /// The tree batch cell holding a coordinate. Arithmetic shift is floor division, so negative
@@ -359,8 +311,8 @@ public static class TreeGenerator
         return (uint)blockId < (uint)table.Length && table[blockId];
     }
 
-    /// <summary>Wood or leaves of a species with a canopy: the blocks whose removal disturbs the
-    /// far-LOD canopy. A leafless species' wood (cactus) is excluded because it has no canopy.
+    /// <summary>Wood or leaves of a species with a canopy: the blocks whose break shakes leaves loose.
+    /// A leafless species' wood (cactus) is excluded because it has no canopy.
     /// False for an id past the table, as <see cref="IsLeaf"/>.</summary>
     public static bool IsTreeBlock(ushort blockId)
     {
@@ -368,34 +320,9 @@ public static class TreeGenerator
         return (uint)blockId < (uint)table.Length && table[blockId];
     }
 
-    /// <summary>Highest canopy cell over the ground column (x, z), or 0 under open sky (<see cref="TreeCanopy.CanopyTop"/>).</summary>
-    public static int CanopyTop(int x, int z) => TreeCanopy.CanopyTop(x, z);
-
-    /// <summary>The leaf block wearing the canopy top over (x, z), air where there is none (<see cref="TreeCanopy.CanopyLeafBlock"/>).</summary>
-    public static ushort CanopyLeafBlock(int x, int z) => TreeCanopy.CanopyLeafBlock(x, z);
-
-    /// <summary>The grown canopy over (x, z) (<see cref="TreeCanopy.TryGetCanopy(int, int, out int, out ushort)"/>).</summary>
-    public static bool TryGetCanopy(int x, int z, out int top, out ushort leaf) =>
-        TreeCanopy.TryGetCanopy(x, z, out top, out leaf);
-
-    /// <summary>The grown or proxy canopy over (x, z) (<see cref="TreeCanopy.TryGetCanopy(int, int, bool, out int, out ushort)"/>).</summary>
-    public static bool TryGetCanopy(int x, int z, bool proxy, out int top, out ushort leaf) =>
-        TreeCanopy.TryGetCanopy(x, z, proxy, out top, out leaf);
-
-    /// <summary>Marks the canopy columns within Chebyshev <paramref name="radius"/> of (x, z) as disturbed (<see cref="TreeCanopy.PoisonCanopy"/>).</summary>
-    public static void PoisonCanopy(int x, int z, int radius) => TreeCanopy.PoisonCanopy(x, z, radius);
-
-    /// <summary>Records the tree a reactive growth left over ground column (x, z) for the far LOD; call after <see cref="PoisonCanopy"/> (<see cref="TreeCanopy.SetCanopyAdded"/>).</summary>
-    public static bool SetCanopyAdded(int x, int z, int top, ushort block, int? bottom = null, bool hasWood = false) =>
-        TreeCanopy.SetCanopyAdded(x, z, top, block, bottom, hasWood);
-
     /// <summary>
-    /// Drops the cached tree shapes, cell batches and canopy tops (real and proxy); only <see cref="WorldSeed.Apply"/> (and
-    /// tests) call it, since both are a function of the seed.
+    /// Drops the cached tree shapes and cell batches; only <see cref="WorldSeed.Apply"/> (and tests) call it, since
+    /// both are a function of the seed.
     /// </summary>
-    internal static void ResetCaches()
-    {
-        TreeBatches.ResetCaches();
-        TreeCanopy.ResetCaches();
-    }
+    internal static void ResetCaches() => TreeBatches.ResetCaches();
 }

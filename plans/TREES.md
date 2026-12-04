@@ -14,11 +14,6 @@ Nothing.
 
 ## Open
 
-- [ ] **`M-10` Felled-canopy markers only ever grow.** The interim fix landed (per-chunk-column
-  bitsets in `TreeCanopy.CanopyDisturbed`, never cleared at a cap); what is left is that the set
-  is edit state that only grows and `lod-edits.bin` lists it column by column. Real fix: derive
-  the set from stored block data (entangled with save/load). Must NOT move into
-  `GenerationalCache`.
 - [ ] **`M-14` Wide-trunk residue.**
   - [ ] Cutting a wide core while its shells stand strands the crown for reactive growth.
 
@@ -33,9 +28,7 @@ reading the console line's `wgen` token (`WorldgenStats`, published by `FramePro
 Machine: 12 CPUs, Quadro T1000 Max-Q, GL 4.6 NVIDIA 597.06.
 
 Last full capture (tree rework phase 9, median of three runs): **0.64 ms per generated chunk**
-overall, **0.295 ms to grow one tree**, the tree stamp itself ~12 ms/s on the generation workers
-(the first LOD ring reads cell batches out to 512 blocks, so at least two thirds of the growing
-runs on the one LOD builder thread). Gate used for tree changes: no more than 25 % worse on
+overall, **0.295 ms to grow one tree**, the tree stamp itself ~12 ms/s on the generation workers. Gate used for tree changes: no more than 25 % worse on
 ms/chunk or grow ms/tree.
 
 - Cell batches (64x64 XZ) are the cache unit: ~25 misses/s while flying, rotations equal misses
@@ -46,4 +39,4 @@ ms/chunk or grow ms/tree.
   cold-start windows. Under the 10 % gate, so a per-key single-flight was **not** added and the
   miss path stays lock-free; revisit only if `dup` passes 10 %.
 - Every tree is grown twice on the near side (solo as a neighbor obstacle, again in its batch);
-  the far rings grow nothing (crown proxy), which more than pays for it.
+  the far rings grow nothing, which more than pays for it.

@@ -4,8 +4,8 @@ using VoxelEngine.Chunks;
 namespace VoxelEngine.WorldGen;
 
 /// <summary>
-/// Lock-free worldgen timing, fed from the chunk generation workers and the LOD builder thread
-/// and drained once a second by <see cref="FrameProfiler"/> onto the console line (the
+/// Lock-free worldgen timing, fed from the chunk generation workers and drained
+/// once a second by <see cref="FrameProfiler"/> onto the console line (the
 /// <c>wgen</c> token). Every quantity is kept twice: a window copy that
 /// <see cref="TakeWindow"/> swaps back to zero, and a lifetime copy that only grows. Ticks are
 /// <see cref="System.Diagnostics.Stopwatch"/> ticks. GL-free; any thread may add.

@@ -60,7 +60,7 @@ public static class SnowGenerator
     /// <see cref="WorldGenerationConfig.SnowFullColdThreshold"/> up, and in between a coherent noise against a
     /// smoothstep of the cold, so the snow line is a ragged band of drifts and bare patches rather than a hard
     /// edge, the way the pack-ice edge breaks into floes. Monotone in the cold, pure, safe on any thread; the
-    /// near stamp, the drawn depth and the far LOD all call it.
+    /// near stamp and the drawn depth both call it.
     /// </summary>
     public static bool HasSnow(float x, float z, float cold)
     {
@@ -77,8 +77,8 @@ public static class SnowGenerator
     /// The coldness the snow rules read at a column: the climate's own
     /// <see cref="TerrainGenerator.ColdWeight"/>, raised by altitude so a peak above
     /// <see cref="WorldGenerationConfig.MountainRockHeight"/> wears snow even in a warm biome —
-    /// full snow at <see cref="WorldGenerationConfig.MountainSnowFullHeight"/>. The near stamp,
-    /// the drawn depth and the far LOD all read this one function, and both feed it to
+    /// full snow at <see cref="WorldGenerationConfig.MountainSnowFullHeight"/>. The near stamp
+    /// and the drawn depth both read this one function and feed it to
     /// <see cref="IsFrozenWater"/>, so their snow and ice lines agree.
     /// </summary>
     public static float ColdWeightAt(float x, float z, int height)
@@ -98,8 +98,7 @@ public static class SnowGenerator
     /// <see cref="WorldGenerationConfig.PackIceColdStart"/>, a solid sheet past
     /// <see cref="WorldGenerationConfig.FreezeColdThreshold"/>, and in between the coherent floe
     /// noise against a smoothstep of the cold, so the ice share rises with the cold. A hot spring
-    /// never freezes. A pure, stateless function of (x, z, seed), safe on any thread: the near
-    /// stamp and the generated far LOD both call it, so the two agree exactly.
+    /// never freezes. A pure, stateless function of (x, z, seed), safe on any thread.
     /// </summary>
     public static bool IsFrozenWater(float x, float z, float cold)
     {

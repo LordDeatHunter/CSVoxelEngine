@@ -3,7 +3,6 @@ using System.Numerics;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
-using VoxelEngine.Lod;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
@@ -21,7 +20,6 @@ namespace VoxelEngine.Tests.Interaction;
 /// status effect or spell impact, flowing water and a felled tree, while an ordinary block beside
 /// it goes the usual way. Only <see cref="Chunk.CollapseWriteAt"/> writes over it.
 /// </summary>
-[Collection("LOD column caps")]
 public sealed class UnbreakableTests
 {
     public UnbreakableTests() => TestContent.EnsureLoaded();
@@ -145,7 +143,7 @@ public sealed class UnbreakableTests
         var tnt = new TntManager();
         tnt.Spawn(new Vector3(8, 9, 8), Id("tnt"), 0f);
 
-        tnt.Update(1e-4f, manager, new LodManager(null!), new DropManager(), new FluidManager(), new FallingBlockManager());
+        tnt.Update(1e-4f, manager, new DropManager(), new FluidManager(), new FallingBlockManager());
 
         Assert.Single(tnt.Blasts);
         Assert.Equal(Brick, manager.GetBlockGlobal(9, 8, 8));
@@ -180,7 +178,7 @@ public sealed class UnbreakableTests
             chunk.SetBlockRaw(5 + dx, 1, 5 + dz, Brick, 0);
         chunk.SetBlockRaw(6, 1, 6, leaf, 0);
         var writer = new StatusEffectBlockWriter(chunks, new FluidManager(), new LeafDecayManager(),
-            new FallingBlockManager(), new LodManager(null!), (_, _, _) => { });
+            new FallingBlockManager());
 
         for (var i = 0; i < 5; i++)
         {

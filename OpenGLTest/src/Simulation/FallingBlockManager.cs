@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
-using VoxelEngine.Lod;
 using VoxelEngine.Particles;
 using VoxelEngine.Simulation.Fluids;
 
@@ -83,12 +82,9 @@ public class FallingBlockManager
     }
 
     /// <summary>
-    /// Moves every live cube and writes the rested ones back as blocks. <paramref name="lod"/>
-    /// receives the surface change of each landing (see <see cref="LodSurface.RecordEdit"/>);
-    /// null records nothing, which the headless tests use.
+    /// Moves every live cube and writes the rested ones back as blocks.
     /// </summary>
-    public void Update(float deltaTime, ChunkManager chunks, DropManager drops, FluidManager fluids,
-        LodManager? lod = null)
+    public void Update(float deltaTime, ChunkManager chunks, DropManager drops, FluidManager fluids)
     {
         _landings.Clear();
         // Ascending, because a toppled column is stored bottom-up: the lowest cube is written
@@ -114,7 +110,7 @@ public class FallingBlockManager
             if (!block.IsSettled) continue;
 
             _falling.RemoveAt(i);
-            Settle(block, chunks, drops, fluids, lod);
+            Settle(block, chunks, drops, fluids);
             i--; // the cube after this one shifted down into its slot
         }
     }
@@ -129,7 +125,7 @@ public class FallingBlockManager
     /// column stacks on sand and rebuilds instead of avalanching. A lone grain keeps the
     /// default and slides.
     /// </summary>
-    public bool TryTopple(ChunkManager chunks, LodManager lod, FluidManager fluids, int x, int y, int z)
+    public bool TryTopple(ChunkManager chunks, FluidManager fluids, int x, int y, int z)
     {
         if (!chunks.TryGetCell(x, y, z, out var id, out _) || !BlockType.IsFalling(id))
             return false;
@@ -170,17 +166,6 @@ public class FallingBlockManager
             for (var py = y; py < cy; py++)
                 PopUnsupported(x, py, z);
 
-        // The removals change the far LOD like any mined block, recorded once the whole run is
-        // clear: the highest cell first, which rescans down through the emptied run when it was
-        // the column's top, then the lowest, which caps the column when the run sat below the
-        // top. Recording bottom-up while cells still stood above would cap a column whose top
-        // simply fell away.
-        var lodChanged = LodSurface.RecordEdit(chunks, x, cy - 1, z);
-        if (cy - 1 > y)
-            lodChanged |= LodSurface.RecordEdit(chunks, x, y, z);
-        if (lodChanged)
-            lod.MarkEditedColumn(x, z);
-
         if (batch.Count > 1)
             foreach (var block in batch)
                 block.ChainCollapse = true;
@@ -191,11 +176,10 @@ public class FallingBlockManager
     /// Topples bottom-up over a column span, so a blast or felling that took out several
     /// blocks drops every unsupported <c>falls</c> block above the hole.
     /// </summary>
-    public void CheckColumn(ChunkManager chunks, LodManager lod, FluidManager fluids,
-        int x, int z, int yMin, int yMax)
+    public void CheckColumn(ChunkManager chunks, FluidManager fluids, int x, int z, int yMin, int yMax)
     {
         for (var y = yMin; y <= yMax; y++)
-            TryTopple(chunks, lod, fluids, x, y, z);
+            TryTopple(chunks, fluids, x, y, z);
     }
 
     /// <summary>
@@ -204,8 +188,7 @@ public class FallingBlockManager
     /// nothing is ever lost or duplicated. A cube resting half off a corner can report a
     /// floored cell with air underneath — that is dropped too rather than cemented floating.
     /// </summary>
-    private void Settle(FallingBlock block, ChunkManager chunks, DropManager drops, FluidManager fluids,
-        LodManager? lod)
+    private void Settle(FallingBlock block, ChunkManager chunks, DropManager drops, FluidManager fluids)
     {
         var x = (int)System.MathF.Floor(block.Position.X);
         var y = (int)System.MathF.Floor(block.Position.Y);
@@ -229,13 +212,6 @@ public class FallingBlockManager
         {
             _landings.Add(new FallingBlockLanding(cell, block.BlockId, block.FallBlocks, block.IsSubmerged));
             fluids.ScheduleAround(cell);
-
-            // A landing cube can raise or re-tile the far LOD's surface like a placement; only a
-            // surface-solid block is recorded, since anything else would read as a sub-surface
-            // removal and cap the column
-            if (lod != null && LodSurface.IsSurfaceSolid(block.BlockId)
-                && LodSurface.RecordEdit(chunks, x, y, z))
-                lod.MarkEditedColumn(x, z);
         }
         else
             drops.Spawn(block.BlockId, cell);

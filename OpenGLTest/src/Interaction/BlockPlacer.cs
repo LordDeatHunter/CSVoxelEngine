@@ -4,7 +4,6 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Juice;
-using VoxelEngine.Lod;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Particles;
@@ -33,7 +32,6 @@ internal sealed class BlockPlacer
     private readonly QuernManager _querns;
     private readonly FluidManager _fluidManager;
     private readonly LeafDecayManager _leafDecay;
-    private readonly LodManager _lodManager;
     private readonly BlockDebrisSystem _debris;
     private readonly bool _clientMode;
     private readonly bool _serverMode;
@@ -47,8 +45,8 @@ internal sealed class BlockPlacer
     private LeftClickAction LeftClick => _world.LeftClick;
 
     internal BlockPlacer(World world, ChunkManager chunkManager, FallingBlockManager falling,
-        QuernManager querns, FluidManager fluidManager, LeafDecayManager leafDecay, LodManager lodManager,
-        BlockDebrisSystem debris, bool clientMode, bool serverMode)
+        QuernManager querns, FluidManager fluidManager, LeafDecayManager leafDecay, BlockDebrisSystem debris,
+        bool clientMode, bool serverMode)
     {
         _debris = debris;
         _world = world;
@@ -57,7 +55,6 @@ internal sealed class BlockPlacer
         _querns = querns;
         _fluidManager = fluidManager;
         _leafDecay = leafDecay;
-        _lodManager = lodManager;
         _clientMode = clientMode;
         _serverMode = serverMode;
     }
@@ -194,8 +191,7 @@ internal sealed class BlockPlacer
         // client never ticks falling blocks, so it leaves the fall to the server, which topples
         // the placement it replays and broadcasts the cells.
         if (!_clientMode)
-            _falling.TryTopple(_chunkManager, _lodManager, _fluidManager,
-                (int)placePos.X, (int)placePos.Y, (int)placePos.Z);
+            _falling.TryTopple(_chunkManager, _fluidManager, (int)placePos.X, (int)placePos.Y, (int)placePos.Z);
         return true;
     }
 
@@ -316,12 +312,6 @@ internal sealed class BlockPlacer
         }
 
         if (!chunk.PlaceBlockAt(placePos, blockId, _chunkManager, state)) return false;
-
-        // A full solid cube can raise or re-tile the far LOD's surface. Anything else never
-        // counts as that surface (LodSurface.IsSurfaceSolid), and recording it would only read as
-        // a sub-surface removal and cap the column, so a torch in a cave never dents the LOD.
-        if (LodSurface.IsSurfaceSolid(blockId))
-            Edits.NotifyLodEdit((int)placePos.X, (int)placePos.Y, (int)placePos.Z);
 
         // The chunk only meshes a quern's base: register the cell so its plate draws at
         // rest until it is inserted into or spun.

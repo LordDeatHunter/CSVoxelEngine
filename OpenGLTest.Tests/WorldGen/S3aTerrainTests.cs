@@ -1,11 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content;
-using VoxelEngine.Lod;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Trees.Shape;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -177,72 +174,6 @@ public sealed class S3aTerrainTests(ITestOutputHelper output)
             output.WriteLine($"S3a reset direct={direct} normal_fills=0");
             var (builds, biomes) = TerrainErg.CoreReadCounts;
             output.WriteLine($"S3a internal core_builds={builds} stored_biomes={biomes}");
-            WorldSeed.Apply(WorldSeed.Default);
-            TerrainErg.ReadCountsEnabled = false;
-        }
-    }
-
-    [Fact]
-    public void GeneratedFarCoreKeepsSandOnExposedSides()
-    {
-        TestContent.EnsureLoaded();
-        var meshCells = 0;
-        var meshBuildCalls = 0;
-        var contentLookups = 0;
-        var quadCandidates = 0;
-        var coreVerdicts = 0;
-        var columnReads = 0;
-        try
-        {
-            TerrainErg.ReadCountsEnabled = true;
-            WorldSeed.Apply(42, WorldGenProfile.Dynamic);
-            const int x = -6904;
-            const int z = -6904;
-            var spec = LodRegion.Levels[0];
-            var rx = (int)MathF.Floor((float)x / spec.RegionBlocks);
-            var rz = (int)MathF.Floor((float)z / spec.RegionBlocks);
-            meshBuildCalls++;
-            var mesh = LodRegion.BuildMeshData(0, rx, rz);
-            meshCells = spec.Cells * spec.Cells;
-            contentLookups++;
-            var sand = VoxelEngine.BlockType.ById[ContentRegistry.RequireBlock("sand").Id]!.FaceTiles[0];
-            contentLookups++;
-            var sandstone = VoxelEngine.BlockType.ById[ContentRegistry.RequireBlock("sandstone").Id]!.FaceTiles[0];
-            var upperSideSand = 0;
-            var upperSideSandstone = 0;
-            var depthHistogram = new int[8, 2];
-            for (var i = 0; i < mesh.Vertices.Count; i += 4)
-            {
-                var vertex = mesh.Vertices[i];
-                if ((vertex.Normal & 7) >= 4) continue; // four lateral faces, never the cap
-                var localX = (mesh.Vertices[i].Position.X + mesh.Vertices[i + 2].Position.X) * 0.5f;
-                var localZ = (mesh.Vertices[i].Position.Z + mesh.Vertices[i + 2].Position.Z) * 0.5f;
-                if (localX < 1 || localX > spec.RegionBlocks - 1 || localZ < 1 || localZ > spec.RegionBlocks - 1)
-                    continue;
-                quadCandidates++;
-                var worldX = rx * spec.RegionBlocks + (int)localX;
-                var worldZ = rz * spec.RegionBlocks + (int)localZ;
-                coreVerdicts++;
-                if (!TerrainErg.IsCore(worldX >> Chunk.SizeShift, worldZ >> Chunk.SizeShift)) continue;
-                columnReads++;
-                var coreColumn = ColumnCache.Get(worldX >> Chunk.SizeShift, worldZ >> Chunk.SizeShift);
-                var ground = coreColumn.Heights[((worldX & Chunk.SizeMask) << Chunk.SizeShift) | (worldZ & Chunk.SizeMask)];
-                var faceY = (mesh.Vertices[i].Position.Y + mesh.Vertices[i + 2].Position.Y) * 0.5f;
-                if (faceY >= ground || faceY < ground - WorldGenerationConfig.SandstoneDepth - 6)
-                    continue;
-                var depthBin = Math.Clamp((int)(ground - faceY), 0, 7);
-                if (vertex.Layer == sand) { upperSideSand++; depthHistogram[depthBin, 0]++; }
-                if (vertex.Layer == sandstone) { upperSideSandstone++; depthHistogram[depthBin, 1]++; }
-            }
-            output.WriteLine($"generated core LOD below-top sand={upperSideSand} sandstone={upperSideSandstone}; mesh_build_calls={meshBuildCalls} mesh_cells={meshCells} quads_scanned={mesh.Vertices.Count / 4} quad_candidates={quadCandidates} explicit_core_queries={coreVerdicts} explicit_column_reads={columnReads} terrain_api={meshCells + coreVerdicts + columnReads} content_lookups={contentLookups} normal_fills=0");
-            for (var bin = 0; bin < 8; bin++) output.WriteLine($"LOD depth {bin}: sand={depthHistogram[bin, 0]} sandstone={depthHistogram[bin, 1]}");
-            Assert.True(upperSideSand > 0);
-            Assert.Equal(0, upperSideSandstone);
-        }
-        finally
-        {
-            var (builds, biomes) = TerrainErg.CoreReadCounts;
-            output.WriteLine($"S3a LOD terrain_api={meshCells + coreVerdicts + columnReads} explicit_core_queries={coreVerdicts} explicit_column_reads={columnReads} mesh_build_calls={meshBuildCalls} mesh_cells={meshCells} content_lookups={contentLookups} normal_fills=0 cumulative_builds={builds} cumulative_biomes={biomes}");
             WorldSeed.Apply(WorldSeed.Default);
             TerrainErg.ReadCountsEnabled = false;
         }

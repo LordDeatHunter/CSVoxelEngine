@@ -1035,8 +1035,9 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // CAPACITY is unchanged from the wholesale-Clear() era and sits one to two orders of magnitude
     // ABOVE this cache's working set: cells are 64 blocks (CarverCellShift = 6), Carve asks for a
     // (2 * WormReachCells + 1)^2 = 25-cell window per chunk, and the whole chunk load sphere
-    // (ChunkRadius = 16 chunks = 256 blocks) spans only on the order of 150 cells. The LOD builder
-    // never touches this cache at all -- it reads heightmaps only. So the old Clear() essentially
+    // (ChunkRadius = 16 chunks = 256 blocks) spans only on the order of 150 cells. The far-LOD
+    // scanner fills far chunks through the same Carve, but nearest-first, so it walks a moving frontier
+    // of cells rather than holding a wider set. So the old Clear() essentially
     // never fired in play and this conversion buys UNIFORMITY plus removal of the all-locks
     // ConcurrentDictionary.Count from the miss path, not a hit rate; the measurable half of item D2
     // is Chunk.ColumnCache. GENERATIONS matches the column cache so the two sites read alike.
@@ -1061,8 +1062,8 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // corner row is carved, at most half a cell so two rounds on one edge never meet
     public const int TreeRimBevelPx = 8;
 
-    // TreeBatches.ShapeCache and TreeCanopy.CanopyCache, both on the same GenerationalCache as
-    // the column and worm-path caches above (item D6).
+    // TreeBatches.ShapeCache, on the same GenerationalCache as the column and worm-path caches
+    // above (item D6).
     //
     // The SHAPE cache holds one grown, rasterized tree per accepted trunk column, keyed by (x, z):
     // one entry is a whole tree of roughly a thousand TreeCells, so its capacity is far below the
@@ -1070,17 +1071,11 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // four generation workers, and the near LOD reads batch-grown shapes directly. Re-price it
     // only against the tree-perf.json numbers in TREES_PLAN.md.
     //
-    // The CANOPY cache holds one CanopyColumns (the 16x16 tops and leaf blocks of a chunk column).
-    // Retained for canopy-query callers; the LOD now draws finite per-tree prisms instead of
-    // asking TryGetCanopy for every fine column of a region.
-    //
-    // GENERATIONS is 4 at both sites, matching ColumnCacheGenerations and CellCacheGenerations so
+    // GENERATIONS is 4, matching ColumnCacheGenerations and CellCacheGenerations so
     // all GenerationalCache sites read alike. G is the one-token re-pricing lever, and PERF_TODO's
     // lesson 4 allows moving it only against a real capture.
     public const int TreeShapeCacheCapacity = 4096;
     public const int TreeShapeCacheGenerations = 4;
-    public const int TreeCanopyCacheCapacity = 4096;
-    public const int TreeCanopyCacheGenerations = 4;
 
     // The tree batch cell: every tree rooted in one 64x64 XZ cell grows together (TreeBatch), the
     // same 64-block cell size as CarverCellShift's worm cells. TreeGenerator's static constructor
@@ -1093,28 +1088,11 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // whole 64x64 cell of grown trees, measured over the 3x3 cells around tree-perf.json's vantages:
     // forest ~21 trees x ~250 cells x 16 B per entry (~82 KB mean, max ~70 trees / ~250 KB), taiga
     // ~79 trees x ~230 cells x 16 B per entry (~288 KB mean, max ~350 KB). It is shared by Stamp on
-    // the generation workers and the first LOD ring's canopy sweep on the LOD builder, whose working
-    // set is the generation disc (~70 cells) plus the first LOD ring (~17x17 regions, each reading up
-    // to 4 cells, ~320 cells). Lowered from 384 so even an all-taiga cache stays under ~100 MB
+    // the generation workers and on the far-LOD scanner's fills, whose working set is the generation
+    // disc (~70 cells) plus the scanner's nearest-first frontier. Lowered from 384 so even an all-taiga cache stays under ~100 MB
     // (336 x ~288 KB ~ 95 MB); residency floor 252 at G = 4.
     public const int TreeBatchCacheCapacity = 336;
     public const int TreeBatchCacheGenerations = 4;
-
-    // TreeCanopy.ProxyCanopyCache: the proxy CanopyColumns of a chunk column that the far LOD
-    // rings formerly read instead of the grown canopy. Retained for canopy-query callers; the
-    // LOD now scans accepted roots once per region. G = 4 like every site; re-price only against a
-    // capture (PERF_TODO lesson 4).
-    public const int TreeProxyCanopyCacheCapacity = 4096;
-    public const int TreeProxyCanopyCacheGenerations = 4;
-
-    // Far LOD natural roots only: sparse immutable proxy arrays per generated 16x16 chunk
-    // column. The 4096-entry/4-generation cap retains several repeat region working sets.
-    // Worst case is 256 proxies/column at about 48 bytes each: ~48 MiB payload, plus arrays,
-    // dictionary nodes and transient duplicate pure builds. Typical columns are much sparser.
-    // Every eviction reconstructs from the same seed/profile recipe; source ownership is checked
-    // before any cache read or miss. No edit, anchor, material or supplied-source state is stored.
-    public const int LodFarRootCacheCapacity = 4096;
-    public const int LodFarRootCacheGenerations = 4;
 
     // --- Layers: the hell below and the sky above, as vertical bands of the one
     // world. Every Y range of the realms lives here (the visual cloud sea in SkyConfig), nowhere

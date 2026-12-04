@@ -282,8 +282,7 @@ support-fragile neighbor up (`HoldsSomethingUp`, so it never needs a pop path) a
 falling cube overlaps, and stops at `MaxBlockWritesPerPulse` per body and `MaxBlockWritesPerFrame` in
 all. Each write is `Chunk.SetBlockRaw` (saved, journaled to clients on a server) followed by every
 edit-path hook: `UnmarkPlayerPlaced`, an asynchronous `MarkAreaDirty`, `FluidManager.ScheduleAround`,
-`LeafDecayManager.ScheduleAround`, `FallingBlockManager.TryTopple` above, the LOD edit hook, and for a
-tree block `TreeGenerator.PoisonCanopy` plus `LodManager.MarkEditedColumn`. No loot, no
+`LeafDecayManager.ScheduleAround`, `FallingBlockManager.TryTopple` above (the far LOD re-reads the chunk through `Chunk.MarkModified`). No loot, no
 `World.BlockEdited`. `StatusEffectBlockTests`.
 
 **Visuals.** An affected mob is tinted by `uStatusTint` (a `vec4` in `test-fragment.glsl` mixed into

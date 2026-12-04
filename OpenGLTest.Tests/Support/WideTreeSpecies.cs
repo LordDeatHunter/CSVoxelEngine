@@ -53,10 +53,6 @@ internal static class WideTreeSpecies
             LeafMinRadius = baseSpecies.LeafMinRadius,
             LeafFullRadiusPx = baseSpecies.LeafFullRadiusPx,
             Features = feats,
-            CrownHeightMin = baseSpecies.CrownHeightMin,
-            CrownHeightMax = baseSpecies.CrownHeightMax,
-            CrownRadius = baseSpecies.CrownRadius,
-            LodProfile = baseSpecies.LodProfile,
             Worldgen = baseSpecies.Worldgen,
         };
     }
@@ -90,10 +86,6 @@ internal static class WideTreeSpecies
         LeafMinRadius = minRadius,
         LeafFullRadiusPx = fullRadiusPx,
         Features = baseSpecies.Features,
-        CrownHeightMin = baseSpecies.CrownHeightMin,
-        CrownHeightMax = baseSpecies.CrownHeightMax,
-        CrownRadius = baseSpecies.CrownRadius,
-        LodProfile = baseSpecies.LodProfile,
         Worldgen = baseSpecies.Worldgen,
     };
 

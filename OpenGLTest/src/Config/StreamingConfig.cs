@@ -119,18 +119,6 @@ public static class StreamingConfig
     // on the value at all -- the next spin simply re-checks the cap and retries (item C5).
     public const int LodBuildThrottleDelayMs = 1;
 
-    // How many unburied level-0 regions one buried-flag pass cover-tests. Level-0 tests
-    // walk 16 columns of chunk lookups each, so the uncapped pass is ~10 ms mid-stream;
-    // new regions, coarser levels and still-buried regions are always tested (item 19).
-    public const int MaxLodCoverTestsPerFrame = 64;
-
-    // Cells a removal of a column's top block scans down for the new LOD surface before giving up.
-    public const int LodSurfaceRescanDepth = 64;
-    // Deepest a far tree's trunk proxy may reach below its own root. The shared anchor takes the
-    // lowest edited or generated surface within 14 blocks; a mine shaft or rescan-lowered column next
-    // to a tree would otherwise stretch the trunk hundreds of blocks down, and the cover pass could never
-    // see that whole span loaded, so the proxy stayed drawn beside the real tree.
-    public const int LodTreeMaxTrunkDrop = 24;
     // Chunks around the camera that must be generated and meshed before a loaded world starts
     // playing; the sphere is ~123 chunks, kept far below ChunkRadius so meshing always has its neighbors.
     public const int LoadReadyRadiusChunks = 3;

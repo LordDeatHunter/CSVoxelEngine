@@ -5,7 +5,7 @@ namespace VoxelEngine.WorldGen.Ocean;
 
 /// <summary>
 /// The rule of what covers the Dynamic sea floor, shared by the near stamp (<see cref="OceanSediment"/>),
-/// the formation caps and the far LOD. Flat ground is soft: sand on the shelf, clay and mud down
+/// the formation caps. Flat ground is soft: sand on the shelf, clay and mud down
 /// the slopes, mud in the basins and silt in the abyss, each broken by patches of its neighbors,
 /// with the zone borders dithered so they are not contour lines. Stone shows only where the floor
 /// is steep and in the occasional outcrop region. A pure function of position, depth, slope and
@@ -71,18 +71,6 @@ internal static class OceanSediments
     /// floors may replace.
     /// </summary>
     internal static bool IsFloorBlock(ushort id) => Array.IndexOf(_blocks ??= ResolveBlocks(), id) >= 0;
-
-    /// <summary>The far LOD's floor code of a cover: the base fill's 0 sand, 1 gravel and 2 stone, then generated-only codes.</summary>
-    internal static byte LodCode(OceanSedimentKind kind) => kind switch
-    {
-        OceanSedimentKind.Sand => 0,
-        OceanSedimentKind.Gravel => 1,
-        OceanSedimentKind.ShellSand => 11,
-        OceanSedimentKind.Clay => 12,
-        OceanSedimentKind.Mud => 13,
-        OceanSedimentKind.Silt => 14,
-        _ => 2,
-    };
 
     // Indexed by OceanSedimentKind
     private static ushort[] ResolveBlocks() =>

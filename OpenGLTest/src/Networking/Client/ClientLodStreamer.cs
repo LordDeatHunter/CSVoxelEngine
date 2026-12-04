@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
 using VoxelEngine.Lod;
-using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Networking.Client;
 
@@ -28,6 +27,9 @@ public sealed class ClientLodStreamer
     private readonly Dictionary<(int Level, int X, int Z), (double At, int Nonce, int Revision)> _asked = new();
     private readonly HashSet<(int Level, int X, int Z)> _dirty = [];
     private readonly Dictionary<(int Level, int X, int Z), int> _revisions = new();
+    // Regions the server refused (a column not scanned yet) and when to ask again; a change to one of their columns
+    // (Invalidate) asks at once
+    private readonly Dictionary<(int Level, int X, int Z), double> _refusedUntil = new();
     private LodTransfer.Assembly? _assembly;
     private int _nextNonce;
     private readonly List<(int Level, int X, int Z)> _expired = [];
@@ -74,6 +76,7 @@ public sealed class ClientLodStreamer
         _assembly = null;
         _dirty.Clear();
         _revisions.Clear();
+        _refusedUntil.Clear();
     }
 
     /// <summary>Requests the regions around the camera that are not present yet, nearest first.</summary>
@@ -95,6 +98,11 @@ public sealed class ClientLodStreamer
             _dirty.Remove(key);
             _revisions.Remove(key);
         }
+
+        _expired.Clear();
+        foreach (var (key, until) in _refusedUntil)
+            if (_time >= until) _expired.Add(key);
+        foreach (var key in _expired) _refusedUntil.Remove(key);
         var budget = Math.Min(MaxRequestsPerUpdate, NetworkConfig.NetLodInFlightMax - _asked.Count);
 
         for (var level = 0; level < LodRegion.Levels.Length; level++)
@@ -117,7 +125,7 @@ public sealed class ClientLodStreamer
                     continue;
                 if (budget <= 0)
                     return;
-                if (_asked.ContainsKey(key))
+                if (_asked.ContainsKey(key) || _refusedUntil.ContainsKey(key))
                     continue;
                 var nonce = ++_nextNonce;
                 if (nonce <= 0) nonce = _nextNonce = 1;
@@ -174,7 +182,11 @@ public sealed class ClientLodStreamer
         if (status == LodTransfer.Rejected)
         {
             if (_asked.TryGetValue(tuple, out var pending) && pending.Nonce == nonce)
+            {
                 _asked.Remove(tuple);
+                _refusedUntil[tuple] = _time + NetworkConfig.NetLodResendSeconds;
+            }
+
             if (_assembly?.Header.Nonce == nonce) _assembly = null;
             _ack(nonce, key, generation, LodTransfer.Rejected);
             return;
@@ -211,22 +223,6 @@ public sealed class ClientLodStreamer
         }
     }
 
-    /// <summary>Keep the old region visible while a server edit's replacement is requested.</summary>
-    internal void MarkEditedColumn(int x, int z)
-    {
-        for (var level = 0; level < LodRegion.Levels.Length; level++)
-        {
-            var spec = LodRegion.Levels[level];
-            var reach = LodTreeAnchor.EditReach(spec, TreeGenerator.ReachHorizontal,
-                TreeCanopy.IsDisturbed(x, z));
-            var (rxMin, rxMax) = LodTreeAnchor.RegionRange(x, spec, reach);
-            var (rzMin, rzMax) = LodTreeAnchor.RegionRange(z, spec, reach);
-            for (var rx = rxMin; rx <= rxMax; rx++)
-            for (var rz = rzMin; rz <= rzMax; rz++)
-                MarkKey((level, rx, rz));
-        }
-    }
-
     /// <summary>Server-owned relevant edit; absent keys have no client history to retain.</summary>
     internal void Invalidate(PacketReader reader)
     {
@@ -246,6 +242,7 @@ public sealed class ClientLodStreamer
 
     private void MarkKey((int Level, int X, int Z) key)
     {
+        _refusedUntil.Remove(key);
         if (!_lod.Regions.ContainsKey(key) && !_asked.ContainsKey(key)) return;
         _dirty.Add(key);
         _revisions[key] = unchecked(_revisions.GetValueOrDefault(key) + 1);

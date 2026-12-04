@@ -66,7 +66,7 @@ climate borders bend and wander instead of tracing the smooth contours of the ra
 | File | Role |
 |---|---|
 | `WorldGen/BiomeClassifier.cs` | **The core.** `SampleClimate` (the only reader of the temperature and humidity noises and of the climate warp), `BiomeWeights` (two-out and three-out), `Classify`, `ColdOf`, `WarmOf`, `DryOf`, `SemiDryOf`, `WetnessOf`, `ColdWeight`, `WarmWeight`, `DitherBiome`. |
-| `WorldGen/BiomeTraits.cs` | Shared yes/no biome rules: `ShowsBareRock`, `RimsWaterWithSand` (near fill + both LOD paths). |
+| `WorldGen/BiomeTraits.cs` | Shared yes/no biome rules: `ShowsBareRock`, `RimsWaterWithSand` (near fill). |
 | `WorldGen/TerrainNoise.cs` | Every noise instance; `Reseed()` builds them from `WorldSeed`. `MakeNoise(seedOffset, freq, octaves)`. |
 | `Config/WorldGenerationConfig.cs` | All constants (continent/temperature/humidity ramps, ocean, desert, dither, water, snow, relief highlands, mountain ranges, massifs and lone peaks, the relief ceiling, islands and archipelagos, great lakes, openness, dry hills). |
 | `WorldGen/TerrainGenerator.cs` | `Compute(chunkX, chunkZ)` builds a `ColumnData`; `LandHeight` blends per-biome height profiles and adds the relief layer's terms and the hashed peaks (through the private `LandHeightCore`); `ReliefLandHeight` (no hashed peaks) and `PreFeatureLandHeight` (massifs, no lone peaks), the profiles the site tests read, and their static `Func` fields `LandHeightAt`/`ReliefHeightAt`/`PreFeatureHeightAt`; `Climate(x,z,out warmth01,out wetness01)`; public forwarders (`BiomeAt`, `BiomeWeights`, `ColdWeight`, `WarmWeight`); `PermafrostBlock`, the Frozen top and soil. |
@@ -78,13 +78,12 @@ climate borders bend and wander instead of tracing the smooth contours of the ra
 | `Chunks/ColumnCache.cs` | Column cache + `GenerateColumn` (surface/soil block per biome). |
 | `WorldGen/WaterBodies.cs` | Lakes/rivers/sea level; which biomes may hold surface water. Lake candidates roll, wobble and sample their rim through `TerrainSites`. `SampleSurfaceWater` is the one place ponds, rivers and great lakes compose (`WaterLevelAt`, `SurfaceWaterWeight`, `Compute`). |
 | `WorldGen/GreatLakes.cs`, `GreatLakeSite.cs`, `GreatLakeLobe.cs` | The great-lake tier (§6): the cached verdict `SiteAt` (built by `BuildSite`), the per-column `Sample` (bowl weight, surface, floor, ravine guard, river level, river bank, outflow weight), `RiverLevelAt` (the river ramp), `RampRiverBeside` (the bank-raise support test), `RiverShare`, `NearAnyFootprint` (the pond yield), `ResetCaches` (from `WorldSeed.Apply`); `GreatLakeSite` is one cell's verdict (`default` = none) with its ramp length and outflow channel, `GreatLakeLobe` one disc of its outline or its island. |
-| `WorldGen/Features/SnowGenerator.cs` | Snow, ice, `ColdWeightAt` (cold + altitude), `IsFrozenWater` (the pack-ice rule the far LOD shares). |
+| `WorldGen/Features/SnowGenerator.cs` | Snow, ice, `ColdWeightAt` (cold + altitude), `IsFrozenWater` (the pack-ice rule). |
 | `WorldGen/Features/*`, `WorldGen/Features/Underground/*` | Per-biome vegetation/scenery (see §8). |
 | `Simulation/MobSpawner.cs` | `SpawnsMobs(biome)`: which biomes ring-spawn mobs. |
 | `assets/data/trees/*.json` | `worldgen.biomes` per tree species. |
 | `Effects/Climate/BiomeTint.cs`, `EyeClimate.cs` | Grass/foliage color from climate (not from `Biome`). |
 | `Effects/Post/BiomeGrade.cs` | Post-process color grade from climate. |
-| `Lod/LodMeshBuilder.cs`, `Lod/LodFaceEmitter.cs` | Far-terrain LOD wears biome-specific tiles. |
 | `OpenGLTest.Tests/WorldGen/BiomeTests.cs` | The rule tests (see §10). |
 | `OpenGLTest.Tests/WorldGen/BiomeClimateTests.cs` | The climate-sample rules: one warped sample behind every reader, the warp's stretch bound (§10). |
 | `WorldGen/Caves/*` | The cave biomes (§12): the field and its point query (`CaveBiomes`, `CaveBiome`, `CaveCellRole`), the per-chunk map (`CaveBiomeMap`), the palettes (`CaveBiomePalette`), the cave shape (`CaveShape`), the ore richness (`CaveRichness`), the exclusive ores (`CaveOres`) and the eye's biome probe (`EyeCaveBiomeProbe`). |
@@ -190,7 +189,7 @@ ellipse per `ArchipelagoCellBlocks` cell, 1 over its `ArchipelagoCoreShare` core
 rim). The multiply happens only when the island weight is above 0, so land, the coast band and the
 spawn keep their bits. Every consumer of the ocean weight (the classification, the desert and arid
 weights, the ocean lerp and shore clamp, the ravine and entrance fades, water bodies, sea stacks,
-trees, mob spawns, the far LOD) sees the one folded weight with no edit of its own, so island land is
+trees, mob spawns) sees the one folded weight with no edit of its own, so island land is
 ordinary land of its climate biome. `ContinentNoise` is unchanged and `SampleClimate` is not warped
 by it.
 
@@ -449,7 +448,7 @@ else) and `WaterBodies.SampleSurfaceWater` passes it on, so the three readers ag
 `Compute`'s river carve targets `riverLevel - RiverBedDepth`, with the lowland fade
 (`WaterBodies.RiverLowland(forestHeight, riverLevel)`) measured above the river's own level, so a
 river dries into a wash relative to the step it runs on; `WaterLevelFor` stores that level as the
-column's `WaterLevel`; and `WaterLevelAt` (with it the far-LOD sheet) reports the same. The ramp is
+column's `WaterLevel`; and `WaterLevelAt` reports the same. The ramp is
 kept only when it **fits** (`RampFits`: at most `GreatLakeRampMaxLength 192`, the site's reach plus
 `GreatLakes.RiverReach` (= max ramp + 1 + the guard, 217) within `MaxReach + Guard` so two footprints
 still never meet under the lowest-hash spacing, and out of the spawn clearing) and every
@@ -490,8 +489,7 @@ outflow into the river weight, and where the great-lake weight is above 0 it rep
 the river weight is multiplied by `GreatLakes.RiverShare` (`1 - smooth(0, WaterBodyThreshold, w)`,
 exactly 0 wherever lake water stands, continuous, so a channel ends without a step); `WaterLevelAt`,
 `SurfaceWaterWeight` and `Compute` all read it, so the stored `WaterLevel`, the flood fill, the
-far-LOD sheet, the shore sand and the carve agree by construction (`ColumnCache` and `LodMeshBuilder`
-are untouched). A pond yields at site level: `TryLakeSite` first refuses a pond
+shore sand and the carve agree by construction (`ColumnCache` is untouched). A pond yields at site level: `TryLakeSite` first refuses a pond
 `GreatLakes.NearAnyFootprint` finds within its radius plus `GreatLakePondClearance 16` of a lobe grown
 by the guard, or by `RiverReach` for a ramped lake (its whole footprint, ramp included), so no column
 belongs to both tiers and no surface splits. `Compute` feeds `guard * WaterBodyThreshold` into
@@ -549,13 +547,9 @@ block (`assets/data/blocks/permafrost.json`, `hit_rock`, hand-diggable, drops it
   ice share rises with the cold until they close into the sheet (a dither of the freeze line, as
   `DitherBiome` raggeds the desert line). For a fixed column the result is monotone in the cold. Hot
   springs never freeze: `HotSpringGenerator.IsSite` is tested **last**, only for a column that would
-  otherwise freeze, so the LodGen threads never pay it per cell. Snow follows the ice: `Stamp` skips
+  otherwise freeze, so it is never paid per cell. Snow follows the ice: `Stamp` skips
   an open column's snow cell, and every ice cell lies above the snow line because
   `PackIceColdStart >= SnowColdThreshold`.
-* The near stamp and the generated far LOD's `_iceTop` call the same function, so their edges agree
-  cell for cell (`PackIceTests.TheFarLodSheetAgreesWithTheNearIce`). The far LOD's `_snowTop` stays the
-  plain snow line (it also decides snow on land); the ordering above is what makes every frozen sheet
-  cell snow-covered there too.
 * Because Taiga/Frozen need `cold >= 0.70`, snow starts (0.55) slightly **before** the biome line,
   floes appear in the band from 0.6, also before it, and the sheet is solid only past 0.72, just
   **after** it: a taiga column at cold 0.70..0.72 has snow but may still hold open leads, and the cold
@@ -680,13 +674,11 @@ test fails, lower the warp (or lower `TemperatureFrequency`, which widens the ba
 climate), never the rule. `TemperatureFrequency` went from 1/4500 to 1/5500 for exactly that room.
 
 Relief tuning rules: keep the tallest land below `SkyConfig.CloudHeight`
-(`TerrainReliefTests.TheTerrainStaysBelowTheCloudLayer`) and the far LOD under the AddQuad vertex
-ceiling over the steepest highland (`LodReliefTests`; highland peaks measured 17580 / 11812 / 9548
-vertices at levels 0 / 1 / 2, under the 24576 rent). `MountainRangeStretch` must stay well above 1,
+(`TerrainReliefTests.TheTerrainStaysBelowTheCloudLayer`). `MountainRangeStretch` must stay well above 1,
 or ranges stop being linear (`RangesRunAlongTheirCellsDirection` fails, correctly); a
 `MountainRangeBlend` past about 0.18 needs the core offsets of that test shrunk. Raising
 `HighlandMaskEnd` so no column in ±16000 saturates breaks the positive controls of
-`TerrainReliefTests` and the region search of `LodReliefTests`. Shrinking `ReliefSpawnClear*` re-lays
+`TerrainReliefTests`. Shrinking `ReliefSpawnClear*` re-lays
 the ground under many scenarios (with 48..120, 180 of about 421 vantages moved).
 
 Hashed-peak tuning rules: keep `MassifSpurShare` at or below 0.25, so the center stays the highest
@@ -697,19 +689,13 @@ shapes a crown (a summit pushed into it reads as a flat cap, which
 `SkyConfig.CloudHeight`, so no site pierces the cloud slab. `PeakSiteFlatness` trades count for
 flatness: raising it places more lone peaks on rolling ground, lowering it keeps them to true plains
 (at 6, 418 within ±16000). If a massif rule test fails, tune `MassifMinRise`, `MassifSharpness`,
-`MassifSpurShare`, the summit range or `MassifChance`, never the assertion. The far LOD over a
-massif and a lone peak stays well under the vertex ceiling (massif regions 11032 / 9856 / 7756
-vertices at levels 0 / 1 / 2, relief 47 / 89 / 111; lone-peak regions 10744 / 5988 / 5600, relief
-51 / 62 / 62); if it ever fails, tune the spur and peak shapes, never `LodRegion.Levels`.
+`MassifSpurShare`, the summit range or `MassifChance`, never the assertion. 
 
 Island tuning rules: the island values were tuned from the plan's starting knobs (large 0.30..0.60,
 small 0.50..0.75, drop 0.35), which put 17.5 % of deep ocean under islands and 3.1 % of the coast band;
 widening a channel's `Start..End` gives gentler flanks and fewer islands. Keep the coast band clear
-(island land well under the deep-ocean share there) and keep the far LOD's island shores within
-`LodReliefTests.IslandShoresLeaveNoMoreDryPitsInTheFarLodThanAContinentalCoast` (§11): a narrower
-ramp steepens the shore and widens the dry ring. `IslandLargeGain` above 1 is what lets a deep core
-saturate to whole land, which the island sites need. If the pit fact fails, retune the ramps (or add a
-monotone shore-band remap inside `TerrainIslands`), never the LOD builder or the assertion.
+(island land well under the deep-ocean share there). `IslandLargeGain` above 1 is what lets a deep core
+saturate to whole land, which the island sites need.
 
 Great-lake tuning rules: keep `SmoothStep(GreatLakeRimBandShare) >= WaterBodyThreshold`, the relation
 the rim walk and the river scan rely on (the annulus they sample must cover the whole sub-threshold
@@ -769,11 +755,8 @@ bare-rock caps and sandy water rims.
 `VolcanoStamp` runs after strata and before underground structures on both normal and
 `generateLakes:false` fills. The final crater floor, not nominal summit, owns each lava,
 side and bed lining cell; state bytes are reset. `Stage.Volcano` records that work.
-Generated LOD uses actual cone heights and an owned generated lava tile; supplied LOD
-keeps supplied columns authoritative and never infers lava. The far tile is opaque and
-nonemissive. Generated LOD and the near writer both omit snow inside the guard; coarse
-cell-center edges remain approximate. Near and generated far material use the same named
-48× sampling multiplier for ash/stone patches, separate from province classification.
+The far LOD shows the cone and lava as real blocks at cell resolution. Ash/stone patches use the named
+48× sampling multiplier, separate from province classification.
 Existing imported-edge mismatch remains. S5b deep conduit/chamber must
 extend the bounded classifier and exclusion, not rely on a full-volume S5a fill.
 
@@ -799,7 +782,7 @@ remain historical and are not rerun by this preparation.
 crater floor is solid with a magma rim, and `VolcanoShaft` cuts an open shaft with a helical
 ramp, magma lip studs and treasure alcoves down into the chamber, whose pool now rings a solid
 arena disc. The frozen S5a caldera-fill diagnostic (which pinned the lake) was deleted; the
-deep pipeline, normal-plan and LOD diagnostics now anchor the void, the arena and a lava-free
+deep pipeline and normal-plan diagnostics now anchor the void, the arena and a lava-free
 floor. Owning doc: `docs/agents/biomes.md`.
 
 **Volcano funnel and slab ramp (2026-11-21).** The crater floor is a funnel (`VolcanoShape.CraterFloorAt`) falling
@@ -843,21 +826,7 @@ Grep `Biome\.` to confirm; at time of writing:
 * **Mobs:** `Simulation/MobSpawner.cs` `SpawnsMobs` admits every non-Ocean biome, including Charred,
   subject to ordinary ground rules. A supplied column reads `Biomes[i]`, a generated one the
   undithered `BiomeAt`.
-* **LOD:** `Lod/LodMeshBuilder.cs` `ClassifyGenerated` (snow top above `SnowColdThreshold` of
-  `ColdWeightAt`, ice top on a water cell exactly where `SnowGenerator.IsFrozenWater` says so,
-  beach via `RimsWaterWithSand` (or Ocean), bare rock via `ShowsBareRock` above `MountainRockHeight`,
-  water-sheet kind) and `ClassifySupplied` (snow and ice from the stored Taiga/Frozen biome, the ice
-  an approximation of the pack-ice band since a supplied column has no cold weight; bare rock via
-  `ShowsBareRock` with `DirtDepth == 0`; beaches Ocean-only). Both paths fill the `_soilStripped` grid from the cell-center column's
-  `DirtDepth == 0` (the generated path reads the `ColumnData` `Prefetch` already holds), and
-  `FloorMaterial` gives a Frozen lake bed code 4, permafrost (2, stone, when stripped).
-  `Lod/LodFaceEmitter.cs` maps code 4 to permafrost and orders the soil side band Desert sandstone,
-  sea or rock stone, Frozen permafrost (stone when stripped), else the soil; the top chain is
-  untouched, since snow always wins on a Frozen cell. Steppe and Savanna fall to the tinted grass top
-  and the soil side band like Forest. For a world
-  source that *supplies* columns the LOD reads the stored `Biomes`; for generated it re-derives from
-  worldgen. **Any biome change must be mirrored in the LOD builder or distant terrain disagrees with
-  near chunks.**
+* **LOD:** none needed: the far LOD shows the world's real blocks (`plans/LOD.md`), so a biome change reaches distance through the blocks it writes.
 * **Net/save:** imported `ColumnFileCodec` stores a biome byte per column; `ChunkNetCodec` columns
   send heights, water level, warmth and wetness only. Adding an enum value changes a persisted byte's meaning space;
   append, don't reorder (`Biome` ordinals: Forest 0, Desert 1, Ocean 2, Taiga 3, Frozen 4, Steppe 5,
@@ -960,7 +929,7 @@ Grep `Biome\.` to confirm; at time of writing:
    the relief caches one way and is cleared by `WorldSeed.Apply` (`GreatLakes.ResetCaches`).
 17. **A river ramp has one level and never leaks.** The river level is one function,
    `GreatLakes.RiverLevelAt`, read by the carve, `WaterLevelFor` and `WaterLevelAt` alike (so the
-   stored `WaterLevel`, the flood and the far-LOD sheet agree); it equals the lake's surface at the
+   stored `WaterLevel` and the flood agree); it equals the lake's surface at the
    shore, never rises away from the lake, reaches `SeaLevel` at the ramp's end and differs by at most a
    block between 4-neighbors (`GreatLakeRiverTests.TheRiverLevelStepsDownFromTheSurfaceToTheSea`,
    `NeighboringColumnsInARampDifferByAtMostOneBlock`, `AnOutflowNeverStepsUpAwayFromItsLake`,
@@ -980,7 +949,7 @@ Grep `Biome\.` to confirm; at time of writing:
 ### 10. Tests and verification
 
 `DesertMesaTests` follows a natural seed 1337 mesa across a chunk seam, checks the generated
-rock and LOD cap, and checks that Legacy, the outer apron boundary and a same-seed reset
+rock, and checks that Legacy, the outer apron boundary and a same-seed reset
 follow their contracts. The natural views are in `visual-examples/dynamic-desert-mesas.json`.
 
 * `OpenGLTest.Tests/WorldGen/BiomeTests.cs` holds the rules, all relational:
@@ -999,23 +968,19 @@ follow their contracts. The natural views are in `visual-examples/dynamic-desert
   and shrinks somewhere, and it is exactly zero at the origin).
   Related: `BiomeTintTests` (`ClimateAgreesWithTheBiomeClassification`, `TheGrassDriesMonotonically`),
   `BiomeGradeTests`, `LakeTests`, `SnowCanopyTests`, `SceneryTests`, `CottonTests` (savanna only),
-  `FoliageTests`, `DeadTreeTests` (`ItNeverSharesABiomeWithALeafyWorldgenSpecies`), `WorldSourceLodTests`
-  (supplied steppe/savanna columns wear grass over dirt like forest; a stripped one shows rock),
+  `FoliageTests`, `DeadTreeTests` (`ItNeverSharesABiomeWithALeafyWorldgenSpecies`),
   `ClientWorldgenIsolationTests`.
 * The tundra (phase 3): `SnowIceTests.FrozenGroundIsPermafrostOverStone` (relational: a stripped
   column's surface is never permafrost, nothing deeper than the 2-cell soil band is permafrost, an
   undisturbed soiled column never tops out in dirt or grass, with non-vacuity counts) and
   `SnowSettlesOnColdDryGround` (skips shrub columns); `FoliageTests.TundraShrubsStandOnPermafrost` and
   the per-cell ground rules of `FoliageStampsOnlyOnItsOwnGround` (snow over permafrost may become a
-  shrub, snow over any other ground never does); `WorldSourceLodTests.ASuppliedFrozenColumnWearsPermafrostSoil`,
-  `AStrippedSuppliedFrozenColumnWearsStoneSoil` and `AGeneratedFrozenRegionsLodWearsPermafrost` (the far
-  LOD agrees on both column paths).
+  shrub, snow over any other ground never does).
 * The pack ice (phase 4): `OpenGLTest.Tests/WorldGen/Features/PackIceTests.cs`:
   `IceThickensMonotonicallyWithCold` (no ice at or below the band, solid past it, a column never thaws
   as the cold rises, the knob ordering of invariant 10), `HotSpringsNeverFreeze`,
   `TheNearSeaCellAgreesWithTheRule` (generated sea cells are ice exactly where the rule says),
-  `TheFarLodSheetAgreesWithTheNearIce` (a level-0 region's sheet is open or snow-covered ice cell for
-  cell by the same rule) and `TheIceEdgeIsRaggedPatchesNotAContour` (one cold holds both ice and open
+  `TheIceEdgeIsRaggedPatchesNotAContour` (one cold holds both ice and open
   water, neighbors agree well above independent coins, the ice share rises across the band); plus
   `SnowIceTests.ColdOceanFreezesAndWarmOceanStaysLiquid` in band form. `WaterRavineTests` and
   `LakeTests` check their fills only on columns at or below `PackIceColdStart`, where water is
@@ -1025,10 +990,7 @@ follow their contracts. The natural views are in `visual-examples/dynamic-desert
   `MountainRangesRiseOnlyInsideHighlands`, `HighlandsStandAboveTheLowlands`,
   `TheTerrainStaysBelowTheCloudLayer`, `RangesRunAlongTheirCellsDirection`,
   `TheRangeFieldNeverSwitchesCellsAbruptly`), `TerrainReliefSeedTests.TheReliefIsAPureFunctionOfPositionAndSeed`
-  (in the `Worldgen seed` collection) and `OpenGLTest.Tests/Lod/LodReliefTests.cs`
-  (`TheLodLevelsKeepTheirNestingInvariants`, `TheFarLodSitsInsideTheChunkTerrainOverAHighlandRange`:
-  every dry up face of a steep highland-range region sits at or below the lowest of its four
-  columns at every level, and the region stays under the AddQuad vertex ceiling).
+  (in the `Worldgen seed` collection).
   `WaterRavineTests.ARavineUnderAWaterBodyStaysWetAndFills` scans ±4096 now, since the highlands dry
   the rivers of its old window.
 * The hashed peaks (phase B): `OpenGLTest.Tests/WorldGen/TerrainSitesTests.cs`
@@ -1043,10 +1005,7 @@ follow their contracts. The natural views are in `visual-examples/dynamic-desert
   candidate on rough ground really is rejected), `NoLonePeakStandsOnAMassif`,
   `LonePeakSitesNeverCrowdEachOther`); `TerrainReliefSeedTests.TheSiteCachesFollowTheSeed` (after
   every `WorldSeed.Apply` the cached verdicts equal the uncached builders, and the sites move with the
-  seed; it is the only guard on the cache reset, since the relief fact passes without it); and
-  `LodReliefTests.TheFarLodSitsInsideTheChunkTerrainOverAMassif` (with a summit-exposure check: the
-  highest up face of the region holding a massif's crown carries the region's brightest
-  `Vertex.Sun`) and `TheFarLodSitsInsideTheChunkTerrainOverALonePeak`.
+  seed; it is the only guard on the cache reset, since the relief fact passes without it); .
   `TerrainReliefTests.TheTerrainStaysBelowTheCloudLayer` now accepts the highest land in a highland,
   a massif or a lone peak.
 * The islands (phase C): `OpenGLTest.Tests/WorldGen/TerrainIslandsTests.cs`
@@ -1057,11 +1016,7 @@ follow their contracts. The natural views are in `visual-examples/dynamic-desert
   `AnArchipelagoRunsAlongItsDirection`, `IslandLandIsDryLandOfItsClimate`);
   `TerrainPeaksTests.ASiteNeverStraddlesTheIslandFold` and
   `AnIslandSiteNeverRaisesTheShoreBandOrTheContinent`;
-  `TerrainReliefSeedTests.TheIslandTermIsAPureFunctionOfPositionAndSeed`; and
-  `LodReliefTests.TheFarLodSitsInsideTheChunkTerrainOverAnIsland` (with the summit-exposure check,
-  canopy excluded), `TheFarLodSitsInsideTheChunkTerrainOverAnArchipelago` and
-  `IslandShoresLeaveNoMoreDryPitsInTheFarLodThanAContinentalCoast` (the shore-pit metric of §11,
-  aggregated over several island and continental-coast regions per level).
+  `TerrainReliefSeedTests.TheIslandTermIsAPureFunctionOfPositionAndSeed`.
 * The great lakes (phase D): `OpenGLTest.Tests/WorldGen/GreatLakeSiteTests.cs`, over the accepted
   sites of a ±16000 cell scan (`ASitesWaterSitsUnderItsRimAndOverItsFloor`,
   `NoSiteReachesTheSpawnClearing`, `AcceptedSitesNeverOverlap`, `ALakeStandsWhollyOnLakeGround`,
@@ -1070,7 +1025,7 @@ follow their contracts. The natural views are in `visual-examples/dynamic-desert
   `OpenGLTest.Tests/WorldGen/GreatLakeTests.cs`, over the chunk columns of up to three real lakes (a
   river-fed ramped one and one with an outflow first, windows grown by each ramp) through
   `ColumnCache` (`TheStoredLevelIsTheLevelWaterLevelAtReports`, which pins the near water to the
-  far-LOD sheet, `GreatLakeBanksStandAtOrAboveTheWater` with `LakeTests`' leak rule over the lake
+  stored level, `GreatLakeBanksStandAtOrAboveTheWater` with `LakeTests`' leak rule over the lake
   and its ramp rivers, `NoRampWaterStandsMoreThanABlockOverItsWetNeighbor`,
   `NoRiverCarvesInsideAGreatLake`, `TheBowlIsDugDownToItsFloor`, `NoPondShareAGreatLakesGround` (the
   ramp and outflow count as lake ground), `ARiverMeetsItsLakeAtTheLakesOwnLevel` (renamed from
@@ -1080,7 +1035,6 @@ follow their contracts. The natural views are in `visual-examples/dynamic-desert
   (`AnElevatedLakeARiverReachesKeepsItsOwnSurface`, `TheRiverLevelStepsDownFromTheSurfaceToTheSea`,
   `NeighboringColumnsInARampDifferByAtMostOneBlock`, `AnOutflowLeavesThroughTheLowSideOfItsLake`,
   `AnOutflowNeverStepsUpAwayFromItsLake`, `AnOutflowsGroundStandsOverItsLevel`);
-  `LodReliefTests.TheFarLodSitsInsideTheChunkTerrainOverAGreatLake`;
   and the great-lake cells in `TerrainReliefSeedTests` (`TheReliefIsAPureFunctionOfPositionAndSeed`,
   and `TheSiteCachesFollowTheSeed`, which now also checks `GreatLakes.SiteAt` against `BuildSite`,
   ramp length and outflow length included).
@@ -1164,27 +1118,11 @@ follow their contracts. The natural views are in `visual-examples/dynamic-desert
     `RiverLowEnd`), and lakes reject rims that a peak raised, so lake counts drop near peaks.
   * Existing saves regenerate their unmodified chunks inside massif and lone-peak discs, so seams
     appear at the edge of edited chunks there; land outside every disc is bit-identical.
-  * The far LOD's valley darkening beside a massif (`LodSkyExposure`) is judged visually (the
-    `massif_lod_vista` shot shows no over-dark valley); only the summit's full exposure is asserted,
-    and on a region whose crown sits in the next region the border face below it is darkened, as
-    intended, which is why that check picks the region holding the summit.
   * No scenario vantage moved: every `visual-examples` teleport farther than 1536 blocks from the
     origin lies more than 64 blocks from any massif or lone-peak term.
   * Cost: two `CellRange` scans per `LandHeight` call, about +7 % of `TerrainGenerator.Compute` on
     ordinary ground (`PERF.md`).
 * **Islands and archipelagos (phase C):**
-  * A small island narrower than a coarse LOD cell vanishes under the far water sheet (the sheet is
-    dropped only where a cell's own footprint reaches the level), so distant islets thin out with the
-    LOD level.
-  * **Far-LOD shore pits.** A level cell draws its top at the eroded minimum over its footprint widened
-    by `SampleMargin`, so a dry cell whose window reaches deep water sinks below the sea with no sheet
-    over it; continental coasts already do this, and island shores, which are steeper, do it a little
-    more. Measured as the share of shore-window cells (window holds wet and dry columns) left uncovered
-    with a top below `SeaLevel - CellSize`, and as the ring width that implies, island vs continental
-    coast: level 0 0.231 / 0.95 blocks vs 0.167 / 0.68, level 1 0.523 / 6.25 vs 0.319 / 3.62, level 2
-    0.622 / 17.46 vs 0.431 / 12.06 (7 island and 6 coast regions; a single coast region swings from 0
-    to over 0.9, which is why the fact aggregates). The `island_lod_vista` shot shows no visible dry
-    ring.
   * Ravines, rivers and lakes cut island land under the ordinary rules, so a river can take a small
     island down to `SeaLevel - RiverBedDepth`, and an island in a highland region takes the lift.
   * Tree batches grow every tree of a 64x64 cell together, so an island tree can change the
@@ -1196,9 +1134,6 @@ follow their contracts. The natural views are in `visual-examples/dynamic-desert
   * There is no archipelago shelf (listed under Open).
   * Existing saves regenerate their unmodified ocean chunks wherever an island now rises, so seams
     appear at the edge of edited ocean chunks.
-  * The far LOD's summit exposure over an island is asserted only on summit corners clear of canopy:
-    `LodSkyExposure`'s horizon reads the neighbors' top cell, canopy bumps included, so a wooded summit
-    is rightly shaded below full sun (an existing rule, not island-specific).
 * **Great lakes (phase D):**
   * Existing saves regenerate their unmodified chunks inside every great-lake footprint (and where a
     pond near one now yields), so seams appear at the edge of edited chunks there; land elsewhere is
@@ -1263,22 +1198,15 @@ follow their contracts. The natural views are in `visual-examples/dynamic-desert
   lake spawn-clear radius 72).
 * Ocean is mob-free by the biome gate; other biomes use ordinary ground rules (`MobSpawner.SpawnsMobs`).
 * The snow line (0.55), the pack-ice band (0.6..0.72) and the Taiga line (0.70) overlap; see §6.
-* A supplied (imported) column's far LOD decides ice from its stored Frozen biome, so it shows no
-  ragged pack-ice band, and its beaches stay Ocean-only; only the generated path has a cold weight and
-  grass-biome beaches. A stored per-column ice flag would fix it but is a format change.
 * The pack-ice band re-laid cold water: existing saves regenerate their unmodified chunks under the
   band rule, so cold seas and lakes can show seams of ice against open water at the edge of edited
-  chunks. The near stamp reads `ColdWeightAt` at the column's bed height and the far LOD at the
-  cell's highest ground, so a lake above `MountainRockHeight` (where altitude raises the cold) can
-  disagree between near and far by a cell.
+  chunks.
 * Existing saves regenerate unmodified chunks under the new rules, so seams appear beside edited areas.
 * Tree biome lists are lowercase enum names; an unknown name fails at content load.
 * **The shrub-over-snow exception.** Every surface stamp writes into air only, except one: a tundra
   dead shrub replaces the snow cell `SnowGenerator` (which stamps before the foliage) laid over
   permafrost. It is confined to permafrost ground; snow over stone, sand or grass is never replaced.
   The snow cell's state byte is 0, so nothing else needs clearing.
-* The far LOD's soil side band is `NominalDirtDepth` deep for every biome, Frozen included, against the
-  near fill's 2 permafrost cells, so a distant tundra cut shows a deeper permafrost band than near.
 * Side effects of permafrost replacing the Frozen stone top: the rare pebble that could land on a
   Frozen stone top where the snow cell was skipped at a chunk border (a surface at local y 15) no longer
   appears, since permafrost has no `pebbleWeight`; and ore veins (malachite, coal), which replace only
@@ -1333,8 +1261,7 @@ and the chests in `docs/agents/player-systems.md`.
   `CaveBiomeSpotTests` (prints a spot per biome for `visual-examples/cave-biomes.json`), `LayerBandTests`
   and `StampGateTests`.
 * **Known gaps.** Hard vertical edges in rock where the stored column biome flips between Frozen or
-  Desert and anything else; frozen and desert cliffs deeper than the cover wear the echo stone while the
-  far LOD still draws stone; cave size and ore richness step hard at biome borders, like the palette;
+  Desert and anything else; frozen and desert cliffs deeper than the cover wear the echo stone; cave size and ore richness step hard at biome borders, like the palette;
   the exclusive ores have no use yet; existing saves regenerate their unmodified cave chunks, so seams
   show at the edge of edited chunks.
 

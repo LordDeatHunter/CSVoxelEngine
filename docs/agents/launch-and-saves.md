@@ -57,8 +57,8 @@ fixed at creation and never follows a rename): `world.json` (name, seed, created
 timestamps, format version, optional `terrain` profile, and an optional `source` only the dedicated server reads — see "World
 sources"), `backdrop.png` (the menu backdrop, see "Launch flow"), `chunks/<cx>_<cy>_<cz>.bin` (one Deflate-compressed,
 block-name-paletted snapshot per **modified** chunk, `ChunkSaveCodec`; an untouched chunk is
-never written and simply regenerates), `lod-edits.bin` (`LodEditState`: column caps,
-felled-canopy markers, grown crowns, surface overrides), `wood-damage.bin` (`WoodDamageCodec`: permanent natural-trunk chop damage, singleplayer and a multiplayer server; rejected contents remain ignored and are archived by the save store before a later changed-state replacement when its archive move succeeds; unchanged damage does not trigger a write), `map.bin` (`MapSaveCodec`: the explored map's surface and sky tiles, singleplayer only), `player.json` (`PlayerSaveCodec`: position and look,
+never written and simply regenerates), `lod/` (`LodCellStore`: the far LOD's recorded cells, one file per group of
+`LodConfig.GroupColumns`^2 chunk columns, block names behind a palette), `wood-damage.bin` (`WoodDamageCodec`: permanent natural-trunk chop damage, singleplayer and a multiplayer server; rejected contents remain ignored and are archived by the save store before a later changed-state replacement when its archive move succeeds; unchanged damage does not trigger a write), `map.bin` (`MapSaveCodec`: the explored map's surface and sky tiles, singleplayer only), `player.json` (`PlayerSaveCodec`: position and look,
 creative/flight, health, mana, respawn eye, lighting clock, the full inventory and hotbar (a staff's bound spells by part key), the known spell parts by key, the discovered waystones and the quest progress by quest id with the quest book's pan and zoom; no position
 while the spawn has not settled) and `entities.json` (`EntitySaveCodec`: the live mobs
 with health, facing, velocity, ammo, a slime's size and a skeleton's tower floor plus still-pending entries, up to
@@ -141,30 +141,17 @@ store-failure notice without escaping the input handler, while DELETE remains av
   `ChunkSaveStore` never reads or writes it (it indexes `chunks/*.bin` and clears leftover temp
   files in the world folder, `chunks/` and `players/` only), but deleting the world from the menu
   deletes it with the folder.
-- **The far LOD always reflects the current terrain.** `LodSurface` holds per-column surface
-  overrides (the real top height and the block wearing it, REPLACE semantics), beside
-  `LodColumnCaps` (MIN semantics, only ever falls, so a dug hole never exposes the buried
-  shell) and `TreeCanopy.CanopyDisturbed` (the edited-canopy markers `PoisonCanopy` writes: one bit per
-  fine column, kept as four 64-bit words per chunk column and never evicted or cleared; the file still
-  lists them column by column, TODO `M-10`) and `TreeCanopy.CanopyAdded` (the grown crowns a
-  reactive growth added back over those markers); a fine column's LOD height is
-  `min(override ?? generated, cap)`, fed in before the erosion window and bias so the nesting and
-  burial invariants hold by construction. `LodEditState` exports all four to `lod-edits.bin`
-  (only when their combined version moved) and imports them **before** `LodManager.Start`, so
-  the first region build already sees them. The file is v3: overrides and grown crowns are
-  `LodSurface.Pack` longs (the top in bits 16-47, a palette index in the low 16 bits) behind a
-  ushort-counted palette of block names. A file of any other version (v1/v2, written before ids
-  widened) is ignored with one warning by `LodEditState.TryParse`, so an old world's far LOD
-  loses only its old edits and the world itself loads as usual. Rejected non-null contents remain
-  ignored and are marked for the store's `.bad` set-aside before a later replacement; the original
-  bytes are retained when that archive move succeeds. Missing files and accepted unknown-block
-  fallback are not marked.
+- **The far LOD always reflects the current terrain.** It is built from the world's real blocks, which the
+  far-LOD scanner records (`LodFarScanner`, plans/LOD.md): every chunk write marks its chunk stale through
+  `Chunk.MarkModified` and the scanner re-reads it, so no edit path keeps LOD state of its own. The records
+  persist under `lod/`, written every `LodConfig.ScannerSaveIntervalSeconds` and when the scanner stops, so a
+  reopened world's far LOD is there before the scanner has walked out again; a group file of another version or a
+  bad magic is skipped and rescanned.
 - **`WorldSeed.Apply(seed)`** is how a world gets its seed (`WorldGenerationConfig.Seed` reads
   `WorldSeed.Value`; `WorldSeed.Default` is what tests and scripted runs use). It is legal only
   while no World is live (`WorldSeed.BeginWorld` in the World constructor, `EndWorld` at the very
   end of a clean teardown; `WorldIsLive` reports it), and it rebuilds every worldgen noise, clears
-  the thirteen `GenerationalCache` sites and resets the process-global LOD edit state — always, even
-  for the same seed, since another world sharing it must not inherit the previous one's edits.
+  the `GenerationalCache` sites — always, even for the same seed.
 - **The loading phase.** A World built with a store starts in `WorldPhase.Loading`. The saved
   player is applied before the workers start, so they stream around the restored position;
   `WorldLoadGate` flips the world to Playing once every chunk within `LoadReadyRadiusChunks` of
@@ -175,9 +162,9 @@ store-failure notice without escaping the input handler, while DELETE remains av
   `Camera.SuppressLook` until the flip — which is why Program opens no menu and runs no input
   while `!IsPlaying`. The far LOD never gates loading.
 - **`World.SaveAndDispose(renderManager)`** is the teardown, main thread only and blocking: the
-  camera detaches, the generation and LOD workers are stopped and joined
+  camera detaches, the generation and LOD workers and the LOD scanner (which writes its records) are stopped and joined
   (`WorkerStopJoinTimeoutMs` each) and the mesh runners drained (`MeshDrainTimeoutMs`) first, then
-  `WorldPersistence.FlushAll` hands every modified chunk, the LOD edit state, the player and the entities to the
+  `WorldPersistence.FlushAll` hands every modified chunk, the player and the entities to the
   store, then the store shuts down (`SaveWriterShutdownTimeoutSeconds`). Only when every join and
   the drain succeeded are the chunk and LOD slices released to the shared pools, the toppling-tree
   meshes disposed and `WorldSeed.EndWorld` run. The final live owner also drops the derivable

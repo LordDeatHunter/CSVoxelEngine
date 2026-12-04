@@ -2,10 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Content.Shapes;
-using VoxelEngine.Lod;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Trees;
 using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Features;
@@ -85,104 +83,6 @@ public sealed class SnowIceTests
         }
 
         Assert.Fail("no tree found in any taiga chunk");
-    }
-
-    [Fact]
-    public void LodTaigaCanopyWearsItsSpeciesLeaves()
-    {
-        var columnX = 0;
-        var columnZ = 0;
-        var rootX = 0;
-        var rootZ = 0;
-        var leafY = 0;
-        TreeSpecies? taiga = null;
-        for (var cx = -48; cx <= 48 && taiga == null; cx++)
-        for (var cz = -48; cz <= 48 && taiga == null; cz++)
-        {
-            if (TerrainGenerator.BiomeAt(cx * Chunk.Size + 8, cz * Chunk.Size + 8) != Biome.Taiga)
-                continue;
-            for (var x = 0; x < Chunk.Size && taiga == null; x++)
-            for (var z = 0; z < Chunk.Size && taiga == null; z++)
-            {
-                var wx = cx * Chunk.Size + x;
-                var wz = cz * Chunk.Size + z;
-                if (TerrainGenerator.BiomeAt(wx, wz) != Biome.Taiga
-                    || !TreeGenerator.TryGetTree(wx, wz, out var species, out _))
-                    continue;
-
-                // A leaf cell that is its column's canopy top, so the LOD must wear this species there
-                var shape = TreeBatches.BatchShapeOf(wx, wz);
-                for (var i = shape.WoodCount; i < shape.Cells.Length; i++)
-                {
-                    var cell = shape.Cells[i];
-                    if (!TreeGenerator.TryGetCanopy(cell.X, cell.Z, out var top, out var leaf) || top != cell.Y)
-                        continue;
-                    if (leaf != species.LeavesId)
-                        continue;
-                    columnX = cell.X;
-                    columnZ = cell.Z;
-                    rootX = wx;
-                    rootZ = wz;
-                    leafY = cell.Y;
-                    taiga = species;
-                    break;
-                }
-            }
-        }
-        Assert.NotNull(taiga);
-
-        var spec = LodRegion.Levels[0];
-        static int DivFloor(int a, int b) => a >= 0 ? a / b : (a - b + 1) / b;
-        var rx = DivFloor(columnX, spec.RegionBlocks);
-        var rz = DivFloor(columnZ, spec.RegionBlocks);
-        var mesh = LodRegion.BuildMeshData(0, rx, rz);
-        var leaves = BlockType.ById[taiga!.LeavesId]!;
-        var leafTiles = TestContent.WorldTiles(leaves);
-        var tintFaces = leaves.BiomeTint;
-        var baseTiles = tintFaces?.Base ?? leaves.FaceTiles;
-        var tintedTiles = tintFaces?.Tinted;
-        Assert.NotEmpty(mesh.Vertices); // the ground and tree draw data remain separate
-        Assert.Contains(mesh.Trees.Instances, tree =>
-        {
-            if (tree.RootX != rootX || tree.RootZ != rootZ || !tree.HasCrown ||
-                tree.CrownBottom > leafY || tree.CrownTop <= leafY ||
-                !LodTreeTemplate.TryPart(tree, 1, rx * spec.RegionBlocks, rz * spec.RegionBlocks,
-                    out _, out var materialIndex))
-                return false;
-            var material = mesh.Trees.Materials[materialIndex];
-            if (material.Palette != tintFaces?.Palette) return false;
-            for (var face = 0; face < 6; face++)
-            {
-                if (material.BaseAt(face) != baseTiles[face] ||
-                    material.TintedAt(face) != (tintedTiles?[face] ?? LodTreeMaterial.NoTile))
-                    return false;
-            }
-            for (var face = 0; face < 6; face++)
-                if (leafTiles.Contains(material.BaseAt(face)) || leafTiles.Contains(material.TintedAt(face)))
-                    return true;
-            return false;
-        });
-    }
-
-    [Fact]
-    public void LodFrozenSeaSheetShowsSnowCoveredIce()
-    {
-        Assert.True(TryFindColumn(
-            (x, z) => TerrainGenerator.BiomeAt(x, z) == Biome.Ocean
-                      && SnowGenerator.IsFrozenWater(x, z, TerrainGenerator.ColdWeight(x, z)),
-            out var iceX, out var iceZ));
-
-        var spec = LodRegion.Levels[0];
-        var mesh = LodRegion.BuildMeshData(0,
-            (int)Math.Floor(iceX / (float)spec.RegionBlocks),
-            (int)Math.Floor(iceZ / (float)spec.RegionBlocks));
-        var ice = BlockType.ById[TerrainGenerator.IceBlock]!;
-        var snow = BlockType.ById[TerrainGenerator.SnowBlock]!;
-        var frozenTiles = new HashSet<ushort>(ice.FaceTiles);
-        foreach (var tile in snow.FaceTiles)
-            frozenTiles.Add(tile);
-        Assert.Contains(mesh.WaterVertices,
-            v => (v.PackedColor >> 24) != 254u && frozenTiles.Contains(v.Layer));
     }
 
     [Fact]

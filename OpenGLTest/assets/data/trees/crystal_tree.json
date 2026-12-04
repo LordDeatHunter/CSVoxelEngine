@@ -19,7 +19,5 @@
     "trunkShape": "circle",
     "rim": "block"
   },
-  "leafCluster": { "shape": "cone", "radius": 2, "hydration": 4, "tipMaxPx": 2, "minRadius": 1, "fullRadiusPx": 8 },
-  // Never drawn (the sky has no far LOD); only has to stay valid
-  "lod": { "crownHeight": [6, 9], "crownRadius": 2, "profile": "cone" }
+  "leafCluster": { "shape": "cone", "radius": 2, "hydration": 4, "tipMaxPx": 2, "minRadius": 1, "fullRadiusPx": 8 }
 }

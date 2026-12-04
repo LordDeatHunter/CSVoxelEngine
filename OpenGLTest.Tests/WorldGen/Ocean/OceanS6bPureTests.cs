@@ -182,7 +182,7 @@ public sealed class OceanS6bPureTests
     }
 
     [Fact]
-    public void DominantHabitatsMapToDistinctGeneratedFloorCodes()
+    public void DominantHabitatsMapToTheirFloorMaterials()
     {
         Assert.Equal(OceanFloorMaterial.Coral,
             OceanFloorMaterials.Select(OceanHabitat.Reef, 0.8f, 12));
@@ -197,15 +197,5 @@ public sealed class OceanS6bPureTests
             OceanFloorMaterials.Select(OceanHabitat.DeepPlain, 0.4f, 60));
         Assert.Equal(OceanFloorMaterial.None,
             OceanFloorMaterials.Select(OceanHabitat.DeepPlain,
-                WorldFeatureConfig.OceanGlowMossMinWarmth, WorldFeatureConfig.OceanGlowMossMinDepth - 1));
-        var coral = OceanFloorMaterials.LodCode(OceanFloorMaterial.Coral);
-        var meadow = OceanFloorMaterials.LodCode(OceanFloorMaterial.SeaMoss);
-        var glow = OceanFloorMaterials.LodCode(OceanFloorMaterial.GlowMoss);
-        Assert.NotEqual(coral, meadow);
-        Assert.NotEqual(coral, glow);
-        Assert.NotEqual(meadow, glow);
-        Assert.NotEqual(OceanFloorMaterials.LodCode(OceanFloorMaterial.None), coral);
-        Assert.NotEqual(OceanFloorMaterials.LodCode(OceanFloorMaterial.None), meadow);
-        Assert.NotEqual(OceanFloorMaterials.LodCode(OceanFloorMaterial.None), glow);
-    }
+                WorldFeatureConfig.OceanGlowMossMinWarmth, WorldFeatureConfig.OceanGlowMossMinDepth - 1));    }
 }

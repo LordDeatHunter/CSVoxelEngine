@@ -1,6 +1,5 @@
 using System.Numerics;
 using VoxelEngine.Chunks;
-using VoxelEngine.Lod;
 using VoxelEngine.Networking;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Leatherwork;
@@ -39,9 +38,9 @@ public sealed class SmithingStations
     public bool Select(Vector3 cell, ushort resultId) => WorkStations.TrySelect(cell, resultId);
 
     /// <summary>Runs all three for one frame.</summary>
-    public void Update(float deltaTime, ChunkManager chunks, DropManager drops, LodManager? lod)
+    public void Update(float deltaTime, ChunkManager chunks, DropManager drops)
     {
-        Bloomeries.Update(deltaTime, chunks, drops, lod);
+        Bloomeries.Update(deltaTime, chunks, drops);
         WorkStations.Update(deltaTime, chunks, drops);
         Vats.Update(deltaTime, chunks, drops);
     }

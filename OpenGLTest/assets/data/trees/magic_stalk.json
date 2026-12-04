@@ -33,6 +33,5 @@
   "leafCluster": { "shape": "pad", "radius": 2, "hydration": 3, "tipMaxPx": 16, "minRadius": 1, "fullRadiusPx": 16 },
   // one turn every 12 heights, the shoots' own rhythm (one every 3 heights, a quarter turn each): the spiral and the
   // shoots turn together, so the spiral always passes a side 6 heights from that side's shoots and they never block it
-  "helix": { "block": "block/magic_stalk_pad", "turnHeight": 12 },
-  "lod": { "crownHeight": [6, 8], "crownRadius": 3, "profile": "column" }
+  "helix": { "block": "block/magic_stalk_pad", "turnHeight": 12 }
 }

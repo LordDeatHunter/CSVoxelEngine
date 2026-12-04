@@ -19,7 +19,7 @@ namespace VoxelEngine.Simulation.Dens;
 /// takes their cell over (<c>replaceableByPlacement</c>). The authoritative side strings them in the open cells nearest
 /// the hit (<see cref="String"/>), slows every mob caught in one but a spider (the <c>slowness</c> effect), and clears
 /// each once its life runs out, through the same hooks as any cell write: the raw writer (which marks the save and
-/// journals the cell to clients), a remesh, the fluids and the far-LOD hook. Each web's cell state byte is its life in
+/// journals the cell to clients and reports the chunk to the far LOD's scanner), a remesh and the fluids. Each web's cell state byte is its life in
 /// quarter seconds, so a client that hears of one (<see cref="NoteCell"/>) knows its life too; both sides keep the list
 /// <see cref="Visible"/> the renderer draws, each web off its cell's grid and spreading open as it appears. The lives
 /// left ride the station save (<see cref="Capture"/>), so a web saved in a chunk still goes. Main thread only.
@@ -39,7 +39,6 @@ internal sealed class TempWebs
 
     private readonly ChunkManager _chunks;
     private readonly FluidManager? _fluids;
-    private readonly Action<int, int, int>? _notifyLodEdit;
     private readonly bool _authoritative;
     private readonly Dictionary<(int X, int Y, int Z), Web> _webs = new();
     private readonly List<View> _visible = [];
@@ -55,13 +54,12 @@ internal sealed class TempWebs
     /// <summary>The webs standing now, for the renderer.</summary>
     internal IReadOnlyList<View> Visible => _visible;
 
-    /// <summary>An authoritative list writing through <paramref name="fluids"/> and <paramref name="notifyLodEdit"/>, or a
-    /// client's mirror (no fluids, <paramref name="authoritative"/> false) that only learns of webs as cells.</summary>
-    internal TempWebs(ChunkManager chunks, FluidManager? fluids, Action<int, int, int>? notifyLodEdit, bool authoritative)
+    /// <summary>An authoritative list writing through <paramref name="fluids"/>, or a client's mirror (no fluids,
+    /// <paramref name="authoritative"/> false) that only learns of webs as cells.</summary>
+    internal TempWebs(ChunkManager chunks, FluidManager? fluids, bool authoritative)
     {
         _chunks = chunks;
         _fluids = fluids;
-        _notifyLodEdit = notifyLodEdit;
         _authoritative = authoritative;
     }
 
@@ -208,7 +206,7 @@ internal sealed class TempWebs
     }
 
     // Writes one cell with the edit hooks a non-solid, non-tree cell needs: the raw writer (save and the clients'
-    // journal), a remesh over the light radius, the fluids and the far LOD. False for an unloaded cell
+    // journal), a remesh over the light radius and the fluids. False for an unloaded cell
     private bool Write(int x, int y, int z, ushort id, byte state)
     {
         var chunk = _chunks.ChunkAt(x, y, z);
@@ -218,7 +216,6 @@ internal sealed class TempWebs
         var cell = new Vector3(x, y, z);
         _chunks.MarkAreaDirty(cell, cell + Vector3.One, LightingConfig.LightPropagationRadius);
         _fluids?.ScheduleAround(x, y, z);
-        _notifyLodEdit?.Invoke(x, y, z);
         return true;
     }
 

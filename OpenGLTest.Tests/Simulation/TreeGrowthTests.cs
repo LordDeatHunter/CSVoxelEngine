@@ -18,14 +18,11 @@ namespace VoxelEngine.Tests.Simulation;
 /// nothing (not even into a mined crown), growth only appends to the tree and never thins it,
 /// never writes over a foreign block, never re-attaches a cut branch, writes leaves exactly as
 /// leaf decay re-derives them, is deterministic for the same history, advances its stream per
-/// call and fires the fluid, decay and far-LOD hooks; keeps a wide trunk's shells and leaves a
+/// call and fires the fluid and decay hooks; keeps a wide trunk's shells and leaves a
 /// mined shell mined; a column with no tree plants a rooted
 /// sapling only on legal ground under a plantable cell, taking over a ground cover, and plants
-/// deterministically. In the LOD column caps collection, because
-/// a grow poisons the process-global canopy markers of its columns; every test roots its tree on
-/// its own far column.
+/// deterministically.
 /// </summary>
-[Collection("LOD column caps")]
 public sealed class TreeGrowthTests
 {
     private const int Seed = 4242;
@@ -426,56 +423,6 @@ public sealed class TreeGrowthTests
     }
 
     [Fact]
-    public void AGrownCrownGoesBackToTheFarLod()
-    {
-        var test = 400;
-        var grewAny = false;
-        foreach (var species in LeafySpecies)
-        {
-            var rootX = RootXOf(test++);
-            var tree = StampLoaded(species, rootX);
-            var before = SnapshotReach(tree, rootX);
-
-            var grown = Grow(new TreeGrowthWriter(), tree, rootX, 120);
-            // A sample already grown out to its energy has nothing left to add, so nothing to check
-            if (grown.NodesAdded == 0)
-                continue;
-            grewAny = true;
-
-            var after = SnapshotReach(tree, rootX);
-            // Columns where a block appeared (a hydration raise alone remeshes nothing and touches no column)
-            var written = after.Where(kv => before[kv.Key].Id != kv.Value.Id).Select(kv => (kv.Key.X, kv.Key.Z)).ToHashSet();
-            var topLeaf = after.Where(kv => TreeGenerator.IsLeaf(kv.Value.Id))
-                .GroupBy(kv => (kv.Key.X, kv.Key.Z))
-                .ToDictionary(g => g.Key, g => g.MaxBy(kv => kv.Key.Y));
-            Assert.True(written.Count > 0, $"{species.Name}: the grow wrote nothing ({grown.Status}, {grown.NodesAdded} nodes)");
-
-            var checkedColumns = 0;
-            foreach (var column in written.Where(topLeaf.ContainsKey))
-            {
-                var expected = topLeaf[column];
-                Assert.True(TreeGenerator.TryGetCanopy(column.X, column.Z, proxy: false, out var top, out var leaf),
-                    $"{species.Name}: the far LOD has no crown over a written column that holds leaves");
-                Assert.Equal(expected.Key.Y, top);
-                Assert.Equal(expected.Value.Id, leaf);
-
-                // The far rings read it too
-                Assert.True(TreeGenerator.TryGetCanopy(column.X, column.Z, proxy: true, out var farTop, out _));
-                Assert.Equal(top, farTop);
-                checkedColumns++;
-            }
-
-            Assert.True(checkedColumns > 0, $"{species.Name}: the grow left no written column with leaves");
-
-            // A later edit over the column takes the grown crown away again
-            var first = written.First(topLeaf.ContainsKey);
-            TreeGenerator.PoisonCanopy(first.X, first.Z, 0);
-            Assert.False(TreeGenerator.TryGetCanopy(first.X, first.Z, proxy: false, out _, out _));
-        }
-        Assert.True(grewAny, "no species' sample grew, so the far-LOD rule went untested");
-    }
-
-    [Fact]
     public void GrowthFiresTheEditHooks()
     {
         var test = 90;
@@ -499,8 +446,6 @@ public sealed class TreeGrowthTests
             var after = SnapshotReach(tree, rootX);
             var idChanged = after.Where(kv => before[kv.Key].Id != kv.Value.Id).Select(kv => (kv.Key.X, kv.Key.Z)).ToHashSet();
             Assert.NotEmpty(idChanged);
-            Assert.True(TreeCanopy.ExportCanopyDisturbed().Any(idChanged.Contains),
-                $"{species.Name}: no grown column reached the far-LOD canopy markers");
         }
 
         // A refused grow: an all-air window holds no root and no ground

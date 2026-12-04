@@ -48,7 +48,7 @@ origin (raw climate exactly 0) stays forest. `BiomeWeights` also returns a smoot
 share, exactly 0 elsewhere), which `LandHeightCore` multiplies into the hill scale by `JungleHillReduction` for a gently rolling
 lowland (an exact identity where the weight is 0, so no other biome moves). The jungle uses the grass-over-dirt fill and the
 grass-tuft gate; its floor is **mud** (`JungleMud`, seed offset 188, `JungleMudFrequency/Threshold`) in noise patches laid by
-`ColumnCache.GenerateColumn` over jungle columns only (the far LOD draws grass there). Under Dynamic its canopy is the `mahogany`
+`ColumnCache.GenerateColumn` over jungle columns only. Under Dynamic its canopy is the `mahogany`
 (about 32 tall, spacing 2, `dynamicDensity` 0.13) with the emergent `jungle_giant` (about 45) over it, both hanging jungle vines
 (see "Trees"); Legacy keeps the old `jungle_tree`. The Dynamic floor skips the grass patch gate
 (`WorldFeatureConfig.DynamicJungleCoverDensity` of its columns grow cover, the jungle's `DynamicGroundCover` row leaning to
@@ -70,8 +70,7 @@ province alone does not promise a volcano. Its animals are the scorchback and th
 Charred land holds no surface water. A pond or great lake whose center classifies as Charred
 (`WaterBodies.IsCharredPool`, one verdict per lake so it never splits into water and lava) floods
 with lava: `SampleSurfaceWater`'s `lavaLake` becomes `ColumnData.LavaPool` in `TerrainGenerator.Compute`,
-`ChunkTerrainFill.FillWater` writes lava there, the mud stamp ignores it, and the far LOD draws the bowl
-in the owned-lava floor (`WaterBodies.WaterLevelAt(x, z, out lava)`, no lava sheet). Its bed and the banks
+`ChunkTerrainFill.FillWater` writes lava there and the mud stamp ignores it (`WaterBodies.WaterLevelAt(x, z, out lava)`). Its bed and the banks
 it laps (up to `WorldFeatureConfig.LavaCrustBankRise` above the surface) cool to obsidian
 (`Features/LavaPoolCrust`, right after the fluids), and snow skips that shore. Rivers close before the
 Charred line (`WaterBodies.CharredRiverGate`, from `CharredRiverFadeStart` to `VolcanicClassifyThreshold`
@@ -147,8 +146,7 @@ normal and lake-probe fills; `VolcanoShape.Classify` is the one point query.
 `VolcanoSites.IntersectsOwnedBox` independently rejects underground ruin and waystone boxes
 reaching the shaft and its dungeons (`VolcanoShaft.Reach`, the passages' outer lining, round the axis) or the chamber,
 even outside a small
-surface crater guard. The far LOD draws the crater funnel as rock; a heightfield cannot show the
-hole. `VolcanoShapeTests` (the funnel only falls toward the throat), `VolcanoDeepShapeTests` (a walk from the ramp's top
+surface crater guard. `VolcanoShapeTests` (the funnel only falls toward the throat), `VolcanoDeepShapeTests` (a walk from the ramp's top
 step, half a block up or down at a time, reaches the arena only through every dungeon and passes every chest and the
 waystone; the void edge is railed; every chest stands floored facing the axis with one guaranteed heart; owned air,
 dungeons included, is sealed; the pool is sealed; the platform is one block thick over the lava, rising outward round
@@ -180,13 +178,9 @@ owned volume. This is a classifier/whole-plan contract, not a new generic owners
 The soft ceiling bounds the cone below the
 writer clearance at 186, while the nominal summit is not the final apex height.
 
-Generated far LOD uses the selected Charred rock/ash and approximates the actual cone height;
-only a generated cell with an owned caldera floor gets a lava tile. Supplied/imported columns
-retain their biome/height authority and never infer generated lava. Far LOD lava is an opaque,
-nonemissive approximation, not a voxel-level match. Generated LOD omits snow at cell centers
-inside the caldera guard, as the near snow writer does; a coarse cell crossing the edge remains
-approximate. Rock/ash patches reuse the province field at a separate 48× sampling scale in
-both near fill and generated LOD, without changing the province verdict. The older imported-column edge seam
+The far LOD shows the cone, caldera and lava as the real blocks at cell resolution.
+Rock/ash patches reuse the province field at a separate 48× sampling scale,
+without changing the province verdict. The older imported-column edge seam
 remains. `Biome` is a stored byte in imported column files only; chunk-column packets send
 heights, water level, warmth and wetness. Appending value 8 needs no packet or save-layout
 change; unknown values still follow their existing decoder
@@ -236,7 +230,7 @@ two ramps that bind `min(warm, dry)`, a binding warmth gives steppe and a bindin
 and savanna borders share one grass fill and the taiga/frozen line lies under snow, so neither is
 dithered. Shared yes/no biome rules live in `WorldGen/BiomeTraits.cs` (`ShowsBareRock`: the
 snowless grass biomes whose stripped columns show stone; `RimsWaterWithSand`: the grass-fill
-biomes whose lake and river rims wear sand), so the near fill and both far-LOD column paths ask one
+biomes whose lake and river rims wear sand), so the near fill asks one
 rule. The ocean biome begins at `OceanShoreWeight`, and `Compute`
 fades the land's above-the-waterline clamp out across `[OceanShoreWeight, 0.5]` — clamping only
 while the biome was land put a hard step where the coast met the water, so the blended band is
@@ -248,8 +242,7 @@ the same undithered `BiomeAt` and height ownership. Dynamic stores a coherent, l
 ecotone choice only in the column's surface biome: nearby land biomes interleave within a narrow
 decision band, while a column outside the band keeps its pure biome. Trees, grass cover, flowers
 and fallen logs select that Dynamic surface biome; Legacy retains their historical undithered
-selection. Generated far LOD uses the same Dynamic surface choice for its material, while supplied
-columns keep their supplied biome. Dynamic also lowers the ocean basin and trench profiles and
+selection. Supplied columns keep their supplied biome. Dynamic also lowers the ocean basin and trench profiles and
 adds a seed-owned abyss term only inside a broad-ocean mask. The existing shallow-shelf slope,
 water-level rule, sea-stack shallow-depth admission and depth-based sand/gravel/stone materials
 still apply; the S1a deeper water by itself added no underwater habitat content. A generated fallback beside
@@ -266,11 +259,10 @@ columns with ocean weight above 0.5 and sufficiently deep incoming floor qualify
 fades from zero at both admission edges, never lowers a column and stays below sea level
 (`OceanRelief.Blend`). Dynamic sea stacks get a per-site stretched, turned footprint and
 steepness (`SeaStackGenerator.IrregularDrop`); Legacy stacks keep their cone.
-Ravine fade and canyon support are zero in that admitted range. Its final height is shared by
-near generation and generated LOD; Legacy, land, Charred and supplied columns keep their old
+Ravine fade and canyon support are zero in that admitted range. Legacy, land, Charred and supplied columns keep their old
 paths. A late `OceanFormations` pass, after VolcanoStamp and before the habitat floors, adds the
 ocean's 3D rock in **regional patches**: overhanging shelves, mushroom tops, pillars and arches that
-stand on the dressed floor (not part of the heightmap, so the far LOD does not show them). A
+stand on the dressed floor. A
 low-frequency mask (`OceanFormationRegion*`) leaves most of the sea without any, and the column
 strength (`ColumnStrength`) fades in with the floor depth, so the shelf and the shore keep an open
 floor. Two fields decide a cell (`IsRock`), both sampled on a world-aligned `OceanFormationStride`
@@ -285,7 +277,7 @@ under the sea. Stone, or charred stone over an abyssal floor. It replaces only s
 structures may still overwrite it. It
 never writes below the floor or into the deep volcanic chamber (whose top is -182), and it
 does not assume every volcano flank is non-Ocean. Generated fallback beside imported terrain
-retains the existing seam limitation; supplied chunks and their LOD remain authoritative
+retains the existing seam limitation; supplied chunks remain authoritative
 (`OceanFormationStampTests`, `OceanS6aPureTests`; `visual-examples/ocean-rework.json`).
 **The sea floor's cover.** The base fill still lays the depth bands (sand, gravel, then stone), and
 on a Dynamic world `OceanSediment` then covers them: after the formations and before the habitat
@@ -300,9 +292,7 @@ contour lines: sand on the shelf with `shell_sand` and gravel patches, mud down 
 Slope is the largest step to the four neighbors inside the chunk's own heights (`SlopeAt`, one-sided
 at a chunk edge), so no neighbor chunk is read. Only the base floor is replaced (stone, gravel, sand,
 and rock salt under soft ground, which a rock column keeps showing), so ore, formations and structures
-keep their cells. Formation tops cap with the same rule at slope 0 (none inside a rock region). The
-far LOD draws the same cover from `OceanSediments.LodCode` at slope 0 (its coarse cells carry no
-slope, so a distant steep flank wears sediment where the near chunks show rock). Habitat floors
+keep their cells. Formation tops cap with the same rule at slope 0 (none inside a rock region). Habitat floors
 (coral, sea moss, glow moss) now lie in patches (`OceanFloorMaterials.Covers`, the ocean detail noise
 against `OceanHabitatFloorPatch`), dressing whatever cover is at the floor, with the sediment showing
 between them, near and far alike (`OceanSedimentTests`, `OceanHabitatStampFacts`).
@@ -321,7 +311,7 @@ one cell, in its own meadow patches on the shallower floor. A column's plant is 
 position, floor depth and seed (`PlantHeightAt`), so a stalk crossing a chunk's top face is
 continued by the chunk above; a column carrying formations grows none, and a cell that is not source
 water, or does not stand on the solid floor or its own stalk, ends the stalk (`OceanFloraTests`;
-`visual-examples/ocean-flora.json`). The far LOD shows no plants. The formations run first; eligible reef, meadow
+`visual-examples/ocean-flora.json`). The formations run first; eligible reef, meadow
 and warmer deep floors replace the visible solid top at h only when its expected host and
 overlying source-water:0 cell remain intact. An independent OCOR hash admits a small coral
 mound only when the center floor is the lowest of five actual coral:0 supports: each
@@ -332,9 +322,7 @@ seven connected mound cells are written in ascending Y order with zero state.
 The deeper warm glow threshold is `OceanGlowMossMinWarmth`/`OceanGlowMossMinDepth` in
 `WorldFeatureConfig`; cold shelves and other deep floors keep their original material.
 Both normal and generateLakes:false probe fill stamp after volcano/rock and before underground rooms.
-Generated coarse floor codes represent coral, sea moss and glow moss from direct generated
-climate corners; supplied/imported floors and edit overrides retain authority. Small mounds,
-later host changes and propagated light remain absent from coarse LOD. Natural teal glow
+Natural teal glow
 moss uses the existing colored block-light slot. The one-step mound correction and its
 controls are source-prepared but UNRUN; natural mound placement and visuals remain unverified.
 The forest floor is a broad swell plus a positive-only
@@ -357,16 +345,13 @@ scenario's ground stay as they were; highlands begin on the horizon the far LOD 
 spawn. A highland's lift raises the forest-profile height past `RiverLowEnd`, so its rivers dry
 into washes, and its high ground reaches the rock and snow caps through the same altitude path as
 before: a crest above `MountainRockHeight` in a snowless grass biome (`BiomeTraits.ShowsBareRock`)
-is bare stone (`ColumnCache.GenerateColumn` reads the stripped soil, the far LOD a matching rock
-cap), so it reads as rock rather than another wooded hill, and `SnowGenerator.ColdWeightAt` caps a
+is bare stone (`ColumnCache.GenerateColumn` reads the stripped soil), so it reads as rock rather than another wooded hill, and `SnowGenerator.ColdWeightAt` caps a
 peak with snow. Every relief term is exactly neutral where the highland weight is 0 (no lift, a hill
 gain of exactly 1, no range), so land with zero weight is bit-identical to the terrain before the
 layer, except where an old out-of-highland mountain stood (those mountains are gone, so unmodified
 chunks of an old save re-lay there). `TerrainReliefTests` (neutral at zero, ranges only inside
 highlands, below the cloud layer, ranges run along their cell's direction, a continuous crossfade),
-`TerrainReliefSeedTests` (a pure function of position and seed) and `LodReliefTests` (the LOD
-nesting invariants, and the far LOD inside the chunk terrain over a steep highland range at every
-level) lock it down. **Massifs and lone peaks** (`WorldGen/TerrainPeaks.cs`, phase B) are hashed
+`TerrainReliefSeedTests` (a pure function of position and seed) lock it down. **Massifs and lone peaks** (`WorldGen/TerrainPeaks.cs`, phase B) are hashed
 sites rolled through the shared `TerrainSites` helper (the one lake candidates use too) and summed
 into the forest profile after the ranges (`WithMassif`, then `WithLonePeak`): a rare massif rolls an
 absolute summit (`MassifMinSummit..MaxSummit`) and rises from `ReliefLandHeight` to it with a pointed,
@@ -376,14 +361,14 @@ so nothing recurses, and its cached verdict (`MassifSiteAt`/`PeakSiteAt`) is res
 Both terms are exactly zero outside their discs and inside the spawn clear, so land there is
 bit-identical, and the soft `SoftCeiling` (`ReliefCeilingHeight`, knee `ReliefCeilingKnee`) keeps any
 spur under the clouds (`TerrainPeaksTests`, `TerrainSitesTests`, the site facts in
-`TerrainReliefSeedTests` and `LodReliefTests`). **Islands and archipelagos**
+`TerrainReliefSeedTests`). **Islands and archipelagos**
 (`WorldGen/TerrainIslands.cs`, phase C) rise out of deep water by lowering the ocean weight itself:
 `BiomeClassifier.BiomeWeights` takes the pre-island weight (`PreIslandOceanWeight`, the old ocean
 expression), asks `TerrainIslands.LandWeight` for an island land weight (the max of a large-island
 channel, `IslandNoise` offset 159, and a small-island one, `IslandSmallNoise` offset 160, scaled by how
 far past the shore band the water is), folds it as `pre * (1 - island)` only when that weight is above
 0 and hands the result to `WeightsForOcean`, so every consumer of the ocean weight (the
-classification, the height lerps and shore clamp, water bodies, trees, mobs, the far LOD) sees island
+classification, the height lerps and shore clamp, water bodies, trees, mobs) sees island
 land as ordinary land of its climate biome, sand-rimmed through the Ocean-classified 0.35..0.5 rim.
 A stateless hashed **archipelago** footprint (one elongated ellipse per `ArchipelagoCellBlocks` cell,
 no cache) lowers the small channel's threshold and raises its gain, so islets string out in chains.
@@ -394,8 +379,7 @@ wholly on saturated island land), and an island site (`TerrainSite.OnIsland`) is
 land weight at the column, so `BiomeWeights`, the peak terms and `LandHeight` are bit-identical on the
 continent and the coast band by construction (`TerrainIslandsTests`, the island facts of
 `TerrainPeaksTests` (`ASiteNeverStraddlesTheIslandFold`, `AnIslandSiteNeverRaisesTheShoreBandOrTheContinent`),
-`TerrainReliefSeedTests.TheIslandTermIsAPureFunctionOfPositionAndSeed` and the island, archipelago and
-shore-pit facts of `LodReliefTests`). `visual-examples/terrain-shape.json` (`VOXEL_TIME=1090`,
+`TerrainReliefSeedTests.TheIslandTermIsAPureFunctionOfPositionAndSeed`). `visual-examples/terrain-shape.json` (`VOXEL_TIME=1090`,
 so the long run stays in daylight) films the origin valley, a highland interior, a range along and
 across, an arid plateau, a highland border, a river wash, a range crossing a cell border, a far-LOD
 vista, a massif from afar, its flank and its crown, a lone peak and a massif in the far LOD, and an
@@ -413,11 +397,9 @@ cannot exceed 186, while the separate surface writer gates keep their blocks bel
 cloud slab starting at Y 198. Legacy keeps the earlier terrain formula and the frozen EA
 identity fixture. Dynamic high grass land begins showing bare rock at Y 96, occasional
 gravel scree appears from 96 through 120, and snow reaches full altitude weight at Y 140;
-`ColumnCache`, `SnowGenerator`, and generated far LOD use these same profile rules.
+`ColumnCache` and `SnowGenerator` use these same profile rules.
 The valley transfer flattens its low band while returning continuously to the original
 height at its knee; that return can steepen the upper transition band by up to about 1.22×.
-Dynamic far LOD shows snow over rocky or gravelly tops when the near snow pass does;
-Legacy keeps its prior rock-before-snow far-cap precedence.
 This S1b stage changes relief only; cliffs, dunes, new flora, volcanoes and habitats remain
 later issue #64 stages. `visual-examples/dynamic-relief-s1b.json` frames the bounded
 representative range, high summit, rock/snow/scree flanks, LOD vista, spawn horizon and valley knoll.
@@ -438,12 +420,8 @@ bands under their bare top in the upper 72 blocks. This is a bounded geology sla
 unexposed rock below canyon floors, Plain cave walls and bare arid crests; mining yields the
 selected material's normal drop. The fill replaces only exact Plain-cave stone left after
 carvers, ores, cave features and the cave palette; air, fluids, ores, other cave palettes,
-soil and deeper rock keep their owners. Generated far LOD samples the same selector for
-bare arid wall sides, while supplied columns keep saved material. The far stripped top can
-still use its older grass/sand approximation below the rock line, and coarse, sea/beach and
-imported LOD material chains remain approximations rather than cell-for-cell near matches.
-`ColumnCache`,
-generated chunks and far LOD read the same final height; supplied chunks keep their saved
+soil and deeper rock keep their owners. Supplied columns keep saved material. `ColumnCache` and
+generated chunks read the same final height; supplied chunks keep their saved
 data. These terms do not change Legacy generation, the 186 terrain ceiling or S1b's surface
 writer clearance gates. Optional undercuts and later issue #64
 content stages are still separate. `visual-examples/dynamic-canyons-s2a.json` records
@@ -464,16 +442,14 @@ put even part of a tree, log, boulder, well, ruin, waystone, tower, oasis disc o
 surface scenery into a core. Core ground is sand through the usual sandstone depth plus
 six cells (eleven cells including the top), with caves and ores retaining their existing
 ownership; ordinary stone and cave palettes still begin below that cover. Sand is a
-falling block, so edits and fluid exposure can move this thicker upper cover. Generated
-far LOD shows its sand cap and exposed upper sides at its represented resolution, not
-cell-for-cell near geometry; supplied columns remain authoritative. Legacy terrain and
+falling block, so edits and fluid exposure can move this thicker upper cover. Legacy terrain and
 saved-world profile selection are unchanged. Small desert flowers and cactus variants,
 richer vegetation, volcanoes and ocean habitats are later stages.
 
 Dynamic desert mesas rise above the dunes as rare, flat rock caps with steep banded sides
 and sandy aprons. `TerrainMesas` derives its sites from the world seed and desert climate,
 reserves entire sand-sea cores and possible oasis footprints, and shares the final height
-with chunk generation and far LOD. The inner face strips soil so the existing arid rock
+with chunk generation. The inner face strips soil so the existing arid rock
 strata appear below the top. Ravines and canyons can still cut through the rock. Legacy
 saves keep their terrain recipe. In existing Dynamic worlds, saved chunks can meet new
 mesa terrain where their neighbors regenerate.
@@ -514,7 +490,7 @@ as seams at the edge of the edited (saved) chunks of an old world.
 `SnowGenerator.ColdWeightAt` — the climate's `TerrainGenerator.ColdWeight` (a biome-generation input)
 so the snow line and the pack-ice band fade in as a column cools rather than snapping at a biome border,
 **raised by altitude** above `MountainRockHeight` and full at `MountainSnowFullHeight`, so a warm
-biome's peak wears a snow cap and the near stamp, the drawn depth and the far LOD all read the one
+biome's peak wears a snow cap and the near stamp and the drawn depth read the one
 function. It freezes a cold column's surface water into a
 walkable ice sheet (the top water cell becomes `ice`), lays one **layered snow** cell above the
 solid ground (or the ice) and dusts the canopy tops of a cold column's trees, so a taiga or frozen
@@ -524,30 +500,17 @@ in between a coherent floe noise (`TerrainNoise.PackIceNoise`, seed offset 152, 
 a wavelength of tens of blocks) decides ice or open water per column against a smoothstep of the
 cold, so the edge breaks into floes and open leads whose ice share rises with the cold until they
 close into the sheet. `SnowGenerator.IsFrozenWater(x, z, cold)` is that one rule, a pure function of
-(x, z, seed) that the near stamp and the generated far LOD's `_iceTop` both call, for the sea, lakes
-and rivers alike; hot springs never freeze (tested last, so the LodGen threads pay
-`HotSpringGenerator.IsSite` only for water that would otherwise freeze), and open water gets no
-snow. The far LOD's `_snowTop` stays the plain snow line (`SnowColdThreshold`), since it also
-decides snow on land; because `PackIceColdStart >= SnowColdThreshold`, every frozen sheet cell is
-snow-covered there exactly as the near stamp covers every ice cell it writes (`PackIceTests`). A snow cell's depth is drawn from `SnowGenerator.DepthAt` when its state
+(x, z, seed) that the near stamp calls, for the sea, lakes
+and rivers alike; hot springs never freeze (tested last, so
+`HotSpringGenerator.IsSite` is paid only for water that would otherwise freeze), and open water gets no
+snow. Because `PackIceColdStart >= SnowColdThreshold`, every frozen sheet cell is
+snow-covered exactly as the near stamp covers every ice cell it writes (`PackIceTests`). A snow cell's depth is drawn from `SnowGenerator.DepthAt` when its state
 byte is 0 and from the state byte when a player stacks it (`SnowShape`); each layer is 1/16 of a
 block, so a full stack is solid and partial layers are walked through (`BlockType.IsSolidCell`).
 `WorldGen/Features/IceSpikeGenerator.cs` grows occasional single-column ice spikes on the frozen plains.
 
-`ColumnData.Biomes` carries the per-column classification for the chunk mesher and the far LOD
-(`ColumnCache.GetBiomes`); the LOD samples it per cell and wears the matching tile (snow for a cold
-cell, snow-covered ice for a frozen sea sheet — snow tile when snow-covered, else ice, and never
-flagged water, since the flag alone selects the fragment-shader water model whatever the tile; on
-the generated path a sheet cell is frozen exactly when `SnowGenerator.IsFrozenWater` says so at its
-center, so the far pack-ice edge carries the same floes and leads as the near one, while a supplied
-column's sea ice still follows its stored Frozen biome), so a
-distant desert and sea floor agree with the near chunks. Its beach and bare-rock tops ask the same
-`BiomeTraits` rules as the near fill (`RimsWaterWithSand`, `ShowsBareRock`; a supplied column's rock
-rule is `ShowsBareRock` with a zero `DirtDepth`, its beaches stay ocean-only), and steppe and
-savanna fall through to the tinted grass top and the soil side band, exactly like the forest. A
-frozen cell's soil side band and lake bed wear permafrost on both column paths (stone where the
-cell-center column's `DirtDepth` is zero: `LodMeshBuilder`'s stripped-soil grid, read from the
-prefetched `ColumnData` on the generated path too), while its top stays snow.
+`ColumnData.Biomes` carries the per-column classification for the chunk mesher (`ColumnCache.GetBiomes`). The far
+LOD needs no biome rule: it shows the real blocks (snow, ice, sand, rock, permafrost) at cell resolution.
 Vegetation is biome-gated. Trees come from the species files (`assets/data/trees`), each planted
 only in its `worldgen.biomes`: `oak` in the forest, `spruce` in the taiga, the leafless `cactus`
 (a thick stem whose few arms bend upward, wearing its own `cactus_side`/`cactus_top` tiles)
@@ -566,7 +529,7 @@ hard sand-sea core (`DesertFloraGenerator`). The real stored Desert biome, sand 
 and empty surface cell must all agree before a plant is written; the S3a erg retention thins the
 fringe. Some small cacti carry a compact flower in the cell above: the base must have been placed
 in the same y chunk, so a cactus at its top cell stays unflowered. Legacy generation has none of
-these plants. Generated far LOD retains the sand/height but draws no plant proxy. The same pass lays
+these plants. The same pass lays
 **bones** on the open sand between the clumps (`DesertFloraGenerator.BonesAt`, a column no plant takes:
 `DesertBonesChance`, a `bleached_skull` for `DesertSkullShare` of them, a `bone_pile` scatter otherwise),
 under the same biome, sand, air and water checks; both are worldgen-only props mined for one to three
@@ -582,8 +545,7 @@ bushes on equally high grounded grass or Jungle mud, all-or-nothing inside one c
 Bushes are non-solid, slow movement and cannot hold another block or a full-face attachment;
 they are not species leaves, so a fluid washing them away does not schedule tree leaf decay.
 Hard erg-core intersections, occupied cells, water and insufficient cloud clearance reject whole
-plants. Legacy's former tuft and shrub decisions are unchanged; generated far LOD has no
-individual ground-cover proxy.
+plants. Legacy's former tuft and shrub decisions are unchanged.
 Wild cotton grows in **clumps** in the savanna (`CottonGenerator`: a savanna center whose desert
 weight stays under `CottonMaxDesertWeight`, where the savanna/sand dither starts, so a clump never
 lands on dithered sand), stamped after the pebbles and before the flowers and foliage. Placement is the reusable
@@ -591,7 +553,7 @@ lands on dithered sand), stamped after the pebbles and before the flowers and fo
 inside the cell (so centers are at least `MinCenterSpacing` apart), a disc whose `MinMembers` nearest
 cells always belong and whose rest thin toward the rim, and a column asks every cell that can reach
 it, so a clump is never cut at a cell or chunk border. A pure hash of (cell, seed), no noise, so no
-reseed; a later clumped plant needs only its own spec and gate. Like flowers, the far LOD draws none.
+reseed; a later clumped plant needs only its own spec and gate.
 How a tree is grown, stamped, felled and decays is in `### Trees`. Mob spawning (`MobSpawner`,
 shared by slimes and goblins) takes a column whose biome spawns mobs (`MobSpawner.SpawnsMobs`:
 every land biome, so only the ocean spawns nothing; a supplied column's stored biome, a generated column's undithered
@@ -601,7 +563,7 @@ rivers dry out, see **Charred**).
 
 **Scenery and landmarks** are pure per-cell functions like the rest of worldgen — each decided
 from a hash of (cell, seed) or a `PlantClumps` clump, stamped per chunk and clipped at its border,
-into air or stone only, and never drawn by the far LOD (`SceneryTests`, `PillarWellTests`,
+into air or stone only (`SceneryTests`, `PillarWellTests`,
 `GeodeMeteorTests`, `OasisTests`, `PoolCairnTests`, `PondPlantTests`, `CaveLifeTests`,
 `SpringStackTests`, `GravelPocketTests`, `SnowCanopyTests`). Each stamp also declares a conservative
 `WriteBand` (a `StampBand`: the world-y range its `Stamp` can write, derived from its own code, never
@@ -631,7 +593,7 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   (only the player: mobs, drops and projectiles see a full cell). Its `hardness` is half the
   species log's full-cube one with the same axe gate, so it mines in half the time; it is
   an item of its own that drops itself, and `stumpLog` lets it stand upright on a tree stump and split there in half the
-  blows (2) into half the planks (`loot/hollow_log_split.json`) of a whole log. The far LOD draws none. Known gap: snow does not settle on a taiga log, since the log
+  blows (2) into half the planks (`loot/hollow_log_split.json`) of a whole log. Known gap: snow does not settle on a taiga log, since the log
   takes the cell the snow pass would cover. `HollowLogTests` (half hardness and the same gate, the
   bark outside, the self drop, the pick, the stump split at half the blows and planks, the open shell that can be stood on, the stamped
   facings) and `SceneryTests` (a whole stamped log in every biome that has one, turned along its
@@ -655,7 +617,7 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   `CenoteMinDepth..MaxDepth` rows to a clear pool `CenoteMinPoolDepth..MaxPoolDepth` deep, sealed by a stone ring and a sand
   floor so no water flows out. `CenoteVineStrands` jungle vines hang from the lip's rock at hashed bearings, short of the
   water, and `CenoteLilyPadShare` of the surface cells hold a lily pad. No tree is planted within `CenoteTreeMargin` of its rim
-  (`CenoteGenerator.IsNear`, read by `TreeGenerator.SpeciesAt`). The far LOD shows the uncut ground. `CenoteTests`, a
+  (`CenoteGenerator.IsNear`, read by `TreeGenerator.SpeciesAt`). `CenoteTests`, a
   `StampGateTests` row; `visual-examples/cenotes.json` (`VOXEL_TIME=147`) films the savanna one at (423, -272), the nearest
   of eight within 3,000 blocks of spawn (most lie in the jungle far to the east).
 - **Reeds** (`ReedGenerator`) and **lily pads** (`LilyPadGenerator`): shore reeds on the shallow
@@ -705,7 +667,7 @@ so a cave face on a chunk plane still wears the biome stone. A per-lattice-cell 
 corner ranges, exactly; only cells near a line pay their own blend, and a lattice cell wholly under every echo line is
 classified a row at a time (`FillSubBandCell`). The cumulative worldgen cost against the build before the cave biomes is in
 plans/PERF.md (Reference, "Cave biomes"). Known gaps: hard vertical edges in rock where the stored column biome flips
-(a chunk has no climate gradient per cell); the far LOD draws stone where the echo stone shows on a deep cliff; cave size and
+(a chunk has no climate gradient per cell); cave size and
 ore richness step hard at biome borders; the cave motes' particle colors are fixed per kind, not tinted per biome, and a
 client's atmosphere lags one `PlayerStatus` after crossing a biome line. `CaveBiomeTests`, `CaveBiomeSpotTests` (prints a
 spot per biome), `LayerBandTests.CaveBiomeBandsLieAboveTheBarrierInOrder`; `visual-examples/cave-biomes.json`

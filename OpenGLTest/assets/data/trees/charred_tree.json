@@ -17,8 +17,6 @@
     "trunkShape": "circle",
     "rim": "block"
   },
-  // leafless: the crown proxy only has to stay valid (hell has no far LOD)
-  "lod": { "crownHeight": [3, 6], "crownRadius": 1, "profile": "column" },
   "worldgen": {
     "profiles": ["Dynamic"],
     "biomes": ["charred"],

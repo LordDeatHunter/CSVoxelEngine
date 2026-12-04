@@ -20,8 +20,6 @@
     "rim": "block"
   },
   "features": [ { "type": "roots", "depth": 2 } ],
-  // leafless: the crown proxy only has to stay valid (the far LOD draws no canopy)
-  "lod": { "crownHeight": [4, 7], "crownRadius": 1, "profile": "column" },
   "worldgen": {
     "biomes": ["desert", "frozen", "steppe"],
     "density": 0.004,

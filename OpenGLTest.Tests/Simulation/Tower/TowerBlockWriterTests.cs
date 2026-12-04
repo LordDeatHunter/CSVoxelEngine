@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Content.Blocks;
-using VoxelEngine.Lod;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
@@ -13,9 +12,8 @@ namespace VoxelEngine.Tests.Simulation.Tower;
 /// <summary>
 /// The battle tower's block writer (<see cref="TowerBlockWriter"/>): it clears the unbreakable cells mining refuses,
 /// only when they still hold the expected block, leaves an unloaded cell for later, stays inside its frame budget
-/// and runs the edit hooks (gravity, fluids, leaf decay, the far LOD, the save mark).
+/// and runs the edit hooks (gravity, fluids, leaf decay, the save mark).
 /// </summary>
-[Collection("LOD column caps")]
 public sealed class TowerBlockWriterTests
 {
     public TowerBlockWriterTests() => TestContent.EnsureLoaded();
@@ -30,7 +28,6 @@ public sealed class TowerBlockWriterTests
         public required LeafDecayManager LeafDecay;
         public required FallingBlockManager Falling;
         public required TowerBlockWriter Writer;
-        public readonly List<(int X, int Y, int Z)> LodEdits = [];
         public readonly List<(int X, int Y, int Z)> Pops = [];
         public readonly List<(int X, int Y, int Z, ChestProfile Profile, byte State)> Spills = [];
     }
@@ -50,10 +47,8 @@ public sealed class TowerBlockWriterTests
         var fluids = new FluidManager();
         var leafDecay = new LeafDecayManager();
         var falling = new FallingBlockManager();
-        var lod = new LodManager(null!);
         Rig? rig = null;
-        var writer = new TowerBlockWriter(chunks, fluids, leafDecay, falling, lod,
-            (x, y, z) => rig!.LodEdits.Add((x, y, z)), (x, y, z) => rig!.Pops.Add((x, y, z)),
+        var writer = new TowerBlockWriter(chunks, fluids, leafDecay, falling, (x, y, z) => rig!.Pops.Add((x, y, z)),
             (x, y, z, profile, state) => rig!.Spills.Add((x, y, z, profile, state)));
         rig = new Rig
         {
@@ -77,7 +72,6 @@ public sealed class TowerBlockWriterTests
         Assert.Equal(BlockType.Air, rig.Chunks.GetBlockGlobal(5, 1, 5));
         Assert.True(rig.Fluids.PendingCells > 0);
         Assert.True(rig.LeafDecay.PendingCells > 0);
-        Assert.Contains((5, 1, 5), rig.LodEdits);
         Assert.Contains((5, 1, 5), rig.Pops);
     }
 
@@ -94,7 +88,7 @@ public sealed class TowerBlockWriterTests
         Assert.Equal(TowerWriteResult.Gone, rig.Writer.TryClear(6, 1, 5, door));
 
         Assert.Equal(stone, rig.Chunks.GetBlockGlobal(5, 1, 5));
-        Assert.Empty(rig.LodEdits);
+        Assert.Equal(0, rig.Fluids.PendingCells);
     }
 
     [Fact]
@@ -106,7 +100,7 @@ public sealed class TowerBlockWriterTests
         rig.Writer.BeginFrame();
         Assert.Equal(TowerWriteResult.Unloaded, rig.Writer.TryClear(Chunk.Size + 4, 1, 5, door));
         Assert.Equal(TowerWriteResult.Unloaded, rig.Writer.TryClear(-3, 1, 5, door));
-        Assert.Empty(rig.LodEdits);
+        Assert.Equal(0, rig.Fluids.PendingCells);
     }
 
     [Fact]
@@ -188,7 +182,7 @@ public sealed class TowerBlockWriterTests
         rig.Writer.BeginFrame();
         Assert.Equal(TowerWriteResult.Gone, rig.Writer.TryReplace(5, 1, 5, Id("tower_bricks"), Id("cobblestone"), 0));
         Assert.Equal(stone, rig.Chunks.GetBlockGlobal(5, 1, 5));
-        Assert.Empty(rig.LodEdits);
+        Assert.Equal(0, rig.Fluids.PendingCells);
     }
 
     [Fact]

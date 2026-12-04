@@ -9,7 +9,7 @@ namespace VoxelEngine.Content.Definitions;
 /// <summary>
 /// JSON shape of <c>assets/data/trees/&lt;species&gt;.json</c>: one tree species, the wood and
 /// leaves it grows, how it grows, how thick it gets, how its leaves cluster, the post-growth
-/// features, its far-LOD crown and (optionally) where worldgen plants it. Every property is
+/// features and (optionally) where worldgen plants it. Every property is
 /// nullable so <see cref="TreeSpeciesCompiler"/> can tell "not written" from a written value and
 /// apply defaults or report the missing field, naming the file.
 /// </summary>
@@ -49,9 +49,6 @@ public sealed class TreeSpeciesDefinition
         /// <summary>The longest vine in blocks (at least 1). Required.</summary>
         public int? MaxLength { get; set; }
     }
-
-    /// <summary>The far-LOD crown approximation. Required.</summary>
-    public LodDefinition? Lod { get; set; }
 
     /// <summary>Worldgen placement; omitted means the species never generates naturally.</summary>
     public WorldgenDefinition? Worldgen { get; set; }
@@ -175,19 +172,6 @@ public sealed class TreeSpeciesDefinition
 
         /// <summary>Feature depth in blocks; default 0. <c>roots</c> needs at least 1, <c>buttress</c> takes 0.</summary>
         public int? Depth { get; set; }
-    }
-
-    /// <summary>The <c>lod</c> object.</summary>
-    public sealed class LodDefinition
-    {
-        /// <summary>Two ints <c>[min, max]</c> with 0 &lt;= min &lt;= max: crown height range. Required.</summary>
-        public int[]? CrownHeight { get; set; }
-
-        /// <summary>Crown radius in blocks, at least 0. Required.</summary>
-        public int? CrownRadius { get; set; }
-
-        /// <summary><c>dome</c> (default), <c>cone</c> or <c>column</c>; see <see cref="LodCrownProfile"/>.</summary>
-        public string? Profile { get; set; }
     }
 
     /// <summary>The <c>worldgen</c> object.</summary>

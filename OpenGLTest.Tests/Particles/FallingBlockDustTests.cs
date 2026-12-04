@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Entities;
-using VoxelEngine.Lod;
 using VoxelEngine.Particles;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
@@ -14,7 +13,6 @@ namespace VoxelEngine.Tests.Particles;
 /// the landings <see cref="FallingBlockManager"/> reports, and the skirt of chips
 /// <see cref="GroundDust.LandBlock"/> throws.
 /// </summary>
-[Collection("LOD column caps")]
 public sealed class FallingBlockDustTests
 {
     public FallingBlockDustTests() => TestContent.EnsureLoaded();
@@ -97,7 +95,7 @@ public sealed class FallingBlockDustTests
         var falling = new FallingBlockManager();
         var fluids = new FluidManager();
         var drops = new DropManager();
-        Assert.True(falling.TryTopple(chunks, new LodManager(null!), fluids, 1, y, 1));
+        Assert.True(falling.TryTopple(chunks, fluids, 1, y, 1));
         var landings = new List<FallingBlockLanding>();
         for (var i = 0; i < 600 && falling.Falling.Count > 0; i++)
         {

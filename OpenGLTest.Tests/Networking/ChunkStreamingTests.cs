@@ -184,21 +184,32 @@ public sealed class ChunkStreamingTests : IDisposable
 
             Assert.Equal(NetworkStatus.Handshaken, client.Status);
 
-            using (var request = new PacketWriter(NetMessage.LodRegionRequest))
+            // The server builds the region once its scanner has recorded every column of it, refusing until then
+            var nonce = 0;
+            void RequestRegion()
             {
+                using var request = new PacketWriter(NetMessage.LodRegionRequest);
                 request.Write(0);
                 request.Write(0);
                 request.Write(0);
-                request.Write(1);
+                request.Write(++nonce);
                 client.Send(request.ToArray());
             }
 
+            RequestRegion();
             LodMeshData? region = null;
             var transfer = new LodRegionTransferReader(client.Send);
             sw.Restart();
-            while (region == null && sw.Elapsed.TotalSeconds < 10)
+            var askedAt = 0.0;
+            while (region == null && sw.Elapsed.TotalSeconds < 60)
             {
                 server.Pump(0.01);
+                if (transfer.Refused > 0 && sw.Elapsed.TotalSeconds - askedAt > 0.5)
+                {
+                    askedAt = sw.Elapsed.TotalSeconds;
+                    RequestRegion();
+                }
+
                 while (client.Inbound.TryDequeue(out var payload))
                 {
                     using var reader = new PacketReader(payload);

@@ -138,14 +138,13 @@ public sealed unsafe class ChunkDrawBatch : IDisposable
     /// vertex stage reads at <c>uDrawBase + gl_DrawID</c>.
     /// </summary>
     public void Add(in GeometrySlice slice, Vector3 origin, float alpha)
-        => AddInstanced(slice, origin, alpha, 1, 0);
+        => AddRange(slice, 0, slice.IndexCount, origin, alpha);
 
     /// <summary>
-    /// One indirect command for a shared template drawn by many compact instances. It is
-    /// submitted only through the uncullled LOD tree pass: chunk Hi-Z zeros InstanceCount.
+    /// Appends a part of one slice: <paramref name="indexCount"/> indices from <paramref name="firstIndex"/> on,
+    /// relative to the slice (one visible run of a far-LOD region, see <c>LodRegion.AddOpaqueDraws</c>).
     /// </summary>
-    internal void AddInstanced(in GeometrySlice slice, Vector3 origin, float alpha,
-        uint instanceCount, uint baseInstance)
+    internal void AddRange(in GeometrySlice slice, int firstIndex, int indexCount, Vector3 origin, float alpha)
     {
         if (_cursor >= _capacityPerSlot)
             throw new InvalidOperationException(
@@ -155,11 +154,11 @@ public sealed unsafe class ChunkDrawBatch : IDisposable
 
         _cmds[i] = new DrawElementsIndirectCommand
         {
-            Count = (uint)slice.IndexCount,
-            InstanceCount = instanceCount,
-            FirstIndex = (uint)slice.IndexOffset,
+            Count = (uint)indexCount,
+            InstanceCount = 1,
+            FirstIndex = (uint)(slice.IndexOffset + firstIndex),
             BaseVertex = slice.VertexOffset,
-            BaseInstance = baseInstance
+            BaseInstance = 0
         };
         _draws[i] = new Vector4(origin, alpha);
 

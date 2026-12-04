@@ -7,7 +7,6 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Interaction;
 using VoxelEngine.Juice;
-using VoxelEngine.Lod;
 using VoxelEngine.Magic;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Particles;
@@ -38,7 +37,6 @@ internal sealed class WorldItemUse : IItemUseWorld
     private readonly FluidManager _fluidManager;
     private readonly LeafDecayManager _leafDecay;
     private readonly FallingBlockManager _falling;
-    private readonly LodManager _lodManager;
     private readonly TntManager _tntManager;
     private readonly CampfireManager _campfires;
     private readonly KilnManager _kilns;
@@ -60,7 +58,7 @@ internal sealed class WorldItemUse : IItemUseWorld
 
     internal WorldItemUse(World world, ChunkManager chunkManager, DropManager dropManager,
         FluidManager fluidManager, LeafDecayManager leafDecay, FallingBlockManager falling,
-        LodManager lodManager, TntManager tntManager, CampfireManager campfires, KilnManager kilns,
+        TntManager tntManager, CampfireManager campfires, KilnManager kilns,
         PlayerHealth health, HotbarPickupPop hotbarPops, BlockDebrisSystem debris, bool clientMode,
         bool serverMode)
     {
@@ -70,7 +68,6 @@ internal sealed class WorldItemUse : IItemUseWorld
         _fluidManager = fluidManager;
         _leafDecay = leafDecay;
         _falling = falling;
-        _lodManager = lodManager;
         _tntManager = tntManager;
         _campfires = campfires;
         _kilns = kilns;
@@ -122,7 +119,6 @@ internal sealed class WorldItemUse : IItemUseWorld
             return false;
         use.SpawnPrimedTnt(at, id);
         use.ScheduleFluidAround(at);
-        use.MarkLodColumnEdited(x, y, z);
         return true;
     }
 
@@ -239,8 +235,7 @@ internal sealed class WorldItemUse : IItemUseWorld
     {
         // As in TryPlaceBlockFromRaycast: a client leaves the fall to the server
         if (_clientMode) return;
-        _falling.TryTopple(_chunkManager, _lodManager, _fluidManager,
-            (int)pos.X, (int)pos.Y, (int)pos.Z);
+        _falling.TryTopple(_chunkManager, _fluidManager, (int)pos.X, (int)pos.Y, (int)pos.Z);
     }
 
     int IItemUseWorld.PileCountFor(ushort blockId, int x, int y, int z, byte state)
@@ -335,8 +330,6 @@ internal sealed class WorldItemUse : IItemUseWorld
     }
 
     void IItemUseWorld.ScheduleFluidAround(Vector3 cell) => _fluidManager.ScheduleAround(cell);
-
-    void IItemUseWorld.MarkLodColumnEdited(int x, int y, int z) => Edits.NotifyLodEdit(x, y, z);
 
     bool IItemUseWorld.ToolReady() =>
         _activeToolInstance > 0 && ActiveInventory.ToolReadyAt(_activeToolInstance, Now);

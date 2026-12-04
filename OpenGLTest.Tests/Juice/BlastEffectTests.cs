@@ -1,6 +1,5 @@
 using System.Numerics;
 using VoxelEngine.Juice;
-using VoxelEngine.Lod;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using Xunit;
@@ -99,7 +98,7 @@ public sealed class BlastEffectTests
         var dropBefore = drop.Velocity;
         var cubeBefore = cube.Velocity;
         var farBefore = far.Velocity;
-        tnt.Update(1e-4f, manager, new LodManager(null!), drops, new FluidManager(), falling);
+        tnt.Update(1e-4f, manager, drops, new FluidManager(), falling);
 
         Assert.Single(tnt.Blasts);
         Assert.True(other.Velocity.X - otherBefore.X > 1f);
@@ -114,16 +113,15 @@ public sealed class BlastEffectTests
         var (manager, _) = MeshTestWorld.WalledArea();
         var tnt = new TntManager();
         tnt.Spawn(new Vector3(8, 8, 8), ContentRegistry.RequireBlock("tnt").Id, 0f);
-        var lod = new LodManager(null!);
         var drops = new DropManager();
         var fluids = new FluidManager();
         var falling = new FallingBlockManager();
 
-        tnt.Update(1e-4f, manager, lod, drops, fluids, falling);
+        tnt.Update(1e-4f, manager, drops, fluids, falling);
         var blast = Assert.Single(tnt.Blasts);
         Assert.True(Vector3.Distance(blast, new Vector3(8.5f)) < 0.1f);
 
-        tnt.Update(1e-4f, manager, lod, drops, fluids, falling);
+        tnt.Update(1e-4f, manager, drops, fluids, falling);
         Assert.Empty(tnt.Blasts);
     }
 }

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
@@ -6,7 +5,6 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Entities;
 using VoxelEngine.Interaction;
 using VoxelEngine.Juice;
-using VoxelEngine.Lod;
 using VoxelEngine.Particles;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
@@ -134,7 +132,7 @@ public class TntManager
             || (chunks.TryGetCell(x, y, z - 1, out id, out _) && BlockType.IsFluid(id));
     }
 
-    public void Update(float deltaTime, ChunkManager chunks, LodManager lod, DropManager drops,
+    public void Update(float deltaTime, ChunkManager chunks, DropManager drops,
         FluidManager fluids, FallingBlockManager falling, LeafParticleSystem? leaves = null,
         LeafDecayManager? leafDecay = null)
     {
@@ -148,7 +146,7 @@ public class TntManager
             if (!_primed[i].IsDue) continue;
             var at = _primed[i].Position;
             _primed.RemoveAt(i);
-            Detonate(at, chunks, lod, drops, fluids, falling, leaves, leafDecay);
+            Detonate(at, chunks, drops, fluids, falling, leaves, leafDecay);
         }
 
         foreach (var (position, blockId, impulse) in _pendingSpawns)
@@ -163,12 +161,12 @@ public class TntManager
     /// <summary>
     /// Clears a sphere of blocks around <paramref name="center"/> (TNT blocks are primed instead
     /// of destroyed, so blasts chain; everything else drops like a mined block), remeshing each
-    /// touched chunk once, then moves the far LOD of every blasted column onto the crater. Fluid cells
+    /// touched chunk once. Fluid cells
     /// are left standing — clearing them would only be undone by the hundreds of sources around
     /// the crater — and the water around the blast is scheduled so it floods the hole instead.
     /// Unbreakable blocks are left standing too.
     /// </summary>
-    private void Detonate(Vector3 center, ChunkManager chunks, LodManager lod, DropManager drops,
+    private void Detonate(Vector3 center, ChunkManager chunks, DropManager drops,
         FluidManager fluids, FallingBlockManager falling, LeafParticleSystem? leaves = null,
         LeafDecayManager? leafDecay = null)
     {
@@ -176,9 +174,6 @@ public class TntManager
         var radius = BlastRadius;
         var radiusSq = radius * radius;
         var touchedChunks = new HashSet<Vector3>();
-        // Per blasted (x, z): the lowest destroyed y and the highest destroyed surface-solid y
-        // (int.MinValue while none), so each column updates the far LOD once
-        var blastedColumns = new Dictionary<(int X, int Z), (int Lowest, int HighestSolid)>();
         List<(Vector3 Cell, ushort Id)>? blastedLeaves = null;
 
         var min = (center - new Vector3(radius)).Floor();
@@ -211,11 +206,6 @@ public class TntManager
             chunks.UnmarkPlayerPlaced(x, y, z);
             touchedChunks.Add(chunkPos);
 
-            // A blasted canopy must not linger in the far LOD (its rebuild is already
-            // triggered per blasted column below, which then reads the poison)
-            if (TreeGenerator.IsTreeBlock(removed))
-                TreeGenerator.PoisonCanopy(x, z, TreeGenerator.SingleEditPoisonRadius);
-
             if (leaves != null && TreeGenerator.IsLeaf(removed))
             {
                 blastedLeaves ??= [];
@@ -237,12 +227,6 @@ public class TntManager
                     DropManager.PileSecondary(removed, removedState),
                     removedState);
             }
-
-            // The cell is air now either way, so the far LOD must follow it down
-            var solidY = LodSurface.IsSurfaceSolid(removed) ? y : int.MinValue;
-            blastedColumns[(x, z)] = blastedColumns.TryGetValue((x, z), out var span)
-                ? (Math.Min(span.Lowest, y), Math.Max(span.HighestSolid, solidY))
-                : (y, solidY);
         }
 
         // Pebbles, torches and their kind need support: pop survivors left hanging where the
@@ -251,7 +235,7 @@ public class TntManager
         // could have held up, and the scan runs after all clearing, bottom-up, so a block found
         // against air genuinely lost its support (or was already floating). A popped block's own
         // dependents follow it (a vine hanging below a popped vine cell), wherever they hang.
-        if (blastedColumns.Count > 0)
+        if (touchedChunks.Count > 0)
         {
             for (var x = (int)min.X - 1; x <= (int)max.X + 1; x++)
             for (var z = (int)min.Z - 1; z <= (int)max.Z + 1; z++)
@@ -275,25 +259,11 @@ public class TntManager
                 chunk.RemeshAfterBatchEdit(chunks);
         }
 
-        // The highest blasted surface-solid cell first: when it was the column's top, its removal
-        // rescans down through the crater to the new floor (a snow layer or pebble blown off above
-        // it is no surface, so it is not the cell to start from). The lowest blasted cell then caps
-        // a crater that sat below the surface (a buried blast), so the hole never exposes the
-        // shell; after a rescan it sits above the new top and records nothing.
-        foreach (var ((x, z), (lowestY, highestSolidY)) in blastedColumns)
-        {
-            var changed = highestSolidY != int.MinValue && LodSurface.RecordEdit(chunks, x, highestSolidY, z);
-            if (lowestY != highestSolidY)
-                changed |= LodSurface.RecordEdit(chunks, x, lowestY, z);
-            if (changed)
-                lod.MarkEditedColumn(x, z);
-        }
-
         // Sand above the crater loses its support with it: sweep bottom-up over the blast box
         // plus one layer, so stacked columns come down in order
         for (var x = (int)min.X; x <= (int)max.X; x++)
         for (var z = (int)min.Z; z <= (int)max.Z; z++)
-            falling.CheckColumn(chunks, lod, fluids, x, z, (int)min.Y, (int)max.Y + 1);
+            falling.CheckColumn(chunks, fluids, x, z, (int)min.Y, (int)max.Y + 1);
 
         // One box for the whole blast, grown by a block so the water just outside it notices
         fluids.ScheduleBox(min - Vector3.One, max + Vector3.One);

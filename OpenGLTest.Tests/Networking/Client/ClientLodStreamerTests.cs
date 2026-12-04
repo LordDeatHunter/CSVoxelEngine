@@ -64,8 +64,7 @@ public sealed class ClientLodStreamerTests
             (_, _, status) => acks.Add(status));
         streamer.Update(Vector3.Zero, 0.01);
         var first = asks[0];
-        var data = new LodMeshData(first.Level, first.X, first.Z, [], [], [], [],
-            0, 0, new int[16], new int[16]);
+        var data = new LodMeshData(first.Level, first.X, first.Z, [], [], [], [], 0, 0, []);
         var bytes = LodNetCodec.Encode(data);
         var begin = LodTransfer.MakeBegin(first.Nonce,
             new LodTransfer.Key(first.Level, first.X, first.Z), bytes);
@@ -76,8 +75,7 @@ public sealed class ClientLodStreamerTests
             Assert.Equal(NetMessage.LodRegionBegin, reader.Message);
             streamer.Begin(reader);
         }
-        streamer.MarkEditedColumn(first.X * LodRegion.Levels[first.Level].RegionBlocks,
-            first.Z * LodRegion.Levels[first.Level].RegionBlocks);
+        streamer.MarkRegionEdited(first.Level, first.X, first.Z);
         for (var ordinal = 0; ordinal < begin.Pages; ordinal++)
         {
             using var packet = new PacketWriter(NetMessage.LodRegionPage);

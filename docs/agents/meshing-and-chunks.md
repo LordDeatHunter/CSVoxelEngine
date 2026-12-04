@@ -278,12 +278,10 @@ are supplied art, and every leaf block has its own gray `<name>_leaves_texturele
 multiplies the same art at any species' color. Both chunk mesh paths go through the one `ChunkMesher.EmitTintedCubeFace`, which draws the
 base quad first and then the coplanar tinted quad, the overlay winning by draw order under
 `Lequal`; the reflection and shadow passes reuse the same lists and inherit the order, and the
-shadow pass's alpha test punches the overlay's holes over the opaque base. The far LOD reads the
-same lattice from the region's own origin (`rx * regionChunkSpan`, never the prefetch origin
-`baseChunkX`) through `LodFaceEmitter.AddBlockFace` for grass tops and sides, and through a
-compact per-tree tint lattice for the independent instanced crowns. A tinted crown's transparent
-texels fall back to the textureless gray (`vec3(0.1221)`, the decoded
-98) instead of `uLodLeafColor`, so the tint still applies there; chunks, LOD and the felled tree
+shadow pass's alpha test punches the overlay's holes over the opaque base. The far LOD (`LodVoxelMesher`)
+emits a tinted block face as a base quad plus a tinted quad like the chunk mesher, sampling the same
+lattice bilinearly across the region from the region's own origin (`rx * regionChunkSpan`, never the
+prefetch origin `baseChunkX`); chunks, LOD and the felled tree
 all bake the tint into their rgb. The felled tree is meshed by the real chunk mesher through
 `CellBatchMesher.Build` (one scratch chunk per chunk its cells span, each at its real position), so
 every chunk uses its own `BiomeTint.FieldsFor` and a falling canopy keeps the climate it stood in.
@@ -309,7 +307,7 @@ toward the desert edge, a grass rise, a broadleaf crown, the LOD meet, the taiga
 pop next to the default hotbar icon and a felled tree. Tests: `BiomeTintTests` (field continuity,
 the palette range Gain can reach, climate vs biome classification), `BiomeTintMeshTests` (both mesh
 paths, overlay order, no merge fragmentation, the field override, leaves keep sway),
-`BiomeTintLodTests` (the LOD matches the chunk mesher's field, canopies carry the foliage field),
+`BiomeTintLodTests` (the LOD matches the chunk mesher's field),
 `BiomeTintTextureTests` (the tiles are gray at the Gain's gray and keep their source holes),
 `BiomeTintDebrisTests`, `BlockPopGeometryTests`, `TopplingTreeTintTests` and the `biomeTint` rules in `ContentTests`.
 
@@ -330,8 +328,7 @@ with `FenceSync`/`ClientWaitSync`, since VSync is off) and issues one
 (`Shader`'s `defines` prefix): the `#define CHUNK_DRAW` variant reads the `ChunkInfo` SSBO at
 binding 0 at `uDrawBase + gl_DrawID` and transforms with `uViewProj`, while the plain variant
 keeps `uModel`/`uMVP`/`uAlpha` for drops, TNT, falling blocks, toppling trees, block pops and debris
-(`SetDrawUniforms`; the far terrain draws through `chunkShader`, while finite tree proxies use
-the `CHUNK_DRAW`/`TREE_PROXY` variant and a shared SSBO template), and takes its light per draw as `uEntitySun`/`uEntityBlock`, sampled from the
+(`SetDrawUniforms`; the far terrain draws through `chunkShader`), and takes its light per draw as `uEntitySun`/`uEntityBlock`, sampled from the
 world at the entity's cell by `EntityLight.Sample` (each chunk keeps its mesh-time light snapshot
 for that) and passed through `SetDrawUniforms`'s required `EntityLightSample` argument. Per-draw fade alpha reaches the fragment stage as the `flat` varying
 `fAlpha`, because a uniform cannot vary between the sub-draws of one multi-draw. The wave and

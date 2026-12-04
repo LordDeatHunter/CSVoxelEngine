@@ -3,23 +3,27 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Chunks.Meshing;
+using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Data;
 using VoxelEngine.Effects.Climate;
 using VoxelEngine.Lod;
+using VoxelEngine.Lod.Cells;
 using VoxelEngine.WorldGen;
 using Xunit;
+using static VoxelEngine.Tests.Support.LodTestRegions;
 
 namespace VoxelEngine.Tests.Effects.Climate;
 
 /// <summary>
-/// The far LOD's biome tint: tinted LOD vertices wear only tinted tiles, the LOD samples the very
-/// tint lattice the chunk mesher does (from the region's own chunk columns, not the prefetch
-/// origin one chunk before it), and untinted blocks stay gray.
+/// The far LOD's biome tint over recorded blocks: tinted LOD vertices wear only tinted tiles, grass
+/// and leaves sample the very tint lattice and palette the chunk mesher does (from the region's own
+/// chunk columns, not one chunk off), and untinted blocks stay gray.
 /// </summary>
 public sealed class BiomeTintLodTests
 {
     private const int Level = 0;
+    private const int FloorTop = 8;
 
     public BiomeTintLodTests() => TestContent.EnsureLoaded();
 
@@ -79,29 +83,34 @@ public sealed class BiomeTintLodTests
             .Sample(wx - cx * Chunk.Size, wz - cz * Chunk.Size);
     }
 
-    private static LodMeshData FirstForestRegionWithGrass(out int rx, out int rz)
-    {
-        foreach (var (x, z) in RegionsOver(Biome.Forest))
-        {
-            var mesh = LodRegion.BuildMeshData(Level, x, z);
-            if (!mesh.Vertices.Any(v => v.Layer == GrassTint.Tinted[4])) continue;
-            rx = x;
-            rz = z;
-            return mesh;
-        }
+    /// <summary>A grass floor with a sand stripe through it.</summary>
+    private static ushort GrassAndSandFloor(int x, int y, int z) =>
+        y >= FloorTop ? (ushort)0 : (x & 31) < 8 ? ContentRegistry.RequireBlock("sand").Id : Grass.Id;
 
-        throw new InvalidOperationException("no level-0 forest region with grass tops found");
+    /// <summary>
+    /// Region (<see cref="Level"/>, rx, rz) meshed from every column it covers recorded off <paramref name="block"/>,
+    /// tinted from worldgen's climate the way a generated world's far LOD is.
+    /// </summary>
+    private static LodMeshData Build(int rx, int rz, Func<int, int, int, ushort> block)
+    {
+        var store = new LodCellStore();
+        for (var cx = 0; cx < RegionChunkSpan; cx++)
+        for (var cz = 0; cz < RegionChunkSpan; cz++)
+            Record(store, rx * RegionChunkSpan + cx, rz * RegionChunkSpan + cz, 0, 0, block);
+        return LodRegion.BuildMeshData(Level, rx, rz, store, GeneratedWorldSource.Instance)
+               ?? throw new InvalidOperationException($"region ({rx}, {rz}) is missing a recorded column");
     }
 
     [Fact]
     public void TintedLodVerticesWearOnlyTintedTiles()
     {
-        var mesh = FirstForestRegionWithGrass(out _, out _);
+        var mesh = Build(0, 0, GrassAndSandFloor);
         var tintedTiles = BlockType.ById
             .Where(b => b?.BiomeTint != null)
             .SelectMany(b => Enumerable.Range(0, 6).Where(b!.BiomeTint!.IsTinted).Select(f => b!.BiomeTint!.Tinted[f]))
             .ToHashSet();
         var grassTinted = Enumerable.Range(0, 6).Where(GrassTint.IsTinted).Select(f => GrassTint.Tinted[f]).ToHashSet();
+        Assert.Contains(mesh.Vertices, v => grassTinted.Contains(v.Layer));
 
         foreach (var v in mesh.Vertices.Concat(mesh.WaterVertices))
         {
@@ -115,35 +124,18 @@ public sealed class BiomeTintLodTests
     [Fact]
     public void LodTintMatchesTheChunkMesherField()
     {
-        var regionBlocks = LodRegion.Levels[Level].RegionBlocks;
-        var discriminating = 0;
-        var checkedVertices = 0;
-        foreach (var (rx, rz) in RegionsOver(Biome.Forest))
-        {
-            var mesh = LodRegion.BuildMeshData(Level, rx, rz);
-            foreach (var v in mesh.Vertices)
-            {
-                if (v.Layer != GrassTint.Tinted[4] || Face(v) != 4) continue;
-                Assert.True(v.IsBiomeTinted);
+        var grass = Grass.Id;
+        AssertTintMatchesTheChunkMesherField((_, y, _) => y < FloorTop ? grass : (ushort)0, GrassTint.Tinted[4],
+            BiomeTintPalette.Grass, BiomeTintPalette.Foliage);
+    }
 
-                var wx = rx * regionBlocks + v.Position.X;
-                var wz = rz * regionBlocks + v.Position.Z;
-                var expected = ChunkMesherTint(BiomeTintPalette.Grass, wx, wz);
-                Assert.True(MatchesSomeShade(v, 4, expected),
-                    $"LOD grass at ({wx}, {wz}) is {Rgb(v)}, not shade * the chunk mesher's tint {expected}");
-                checkedVertices++;
-
-                // A lattice read one chunk off (the prefetch origin) would have produced this
-                // tint instead; count the vertices where that would have been caught.
-                if (!MatchesSomeShade(v, 4, ChunkMesherTint(BiomeTintPalette.Grass, wx, wz, shiftChunks: 1)))
-                    discriminating++;
-            }
-
-            if (discriminating > 0) break;
-        }
-
-        Assert.True(checkedVertices > 0, "no tinted LOD grass top found");
-        Assert.True(discriminating > 0, "no checked vertex would tell a one-chunk lattice shift apart");
+    [Fact]
+    public void LodLeavesCarryTheFoliageField()
+    {
+        var leaves = BlockType.ById.First(b => b?.BiomeTint is { Palette: BiomeTintPalette.Foliage } t && t.IsTinted(4))!;
+        var leafId = leaves.Id;
+        AssertTintMatchesTheChunkMesherField((_, y, _) => y < FloorTop ? leafId : (ushort)0, leaves.BiomeTint!.Tinted[4],
+            BiomeTintPalette.Foliage, BiomeTintPalette.Grass);
     }
 
     [Fact]
@@ -153,8 +145,7 @@ public sealed class BiomeTintLodTests
         Assert.Null(sand.BiomeTint);
         var sandTiles = sand.FaceTiles.ToHashSet();
 
-        var (rx, rz) = RegionsOver(Biome.Desert).First();
-        var mesh = LodRegion.BuildMeshData(Level, rx, rz);
+        var mesh = Build(0, 0, GrassAndSandFloor);
         Assert.Contains(mesh.Vertices, v => sandTiles.Contains(v.Layer));
 
         foreach (var v in mesh.Vertices.Concat(mesh.WaterVertices))
@@ -167,55 +158,46 @@ public sealed class BiomeTintLodTests
         Assert.DoesNotContain(mesh.Vertices, v => v.IsBiomeTinted && sandTiles.Contains(v.Layer));
     }
 
-    [Fact]
-    public void LodCanopyCarriesTheFoliageField()
+    /// <summary>
+    /// Every top vertex wearing <paramref name="tile"/> over a floor of forest regions is shade * the chunk mesher's
+    /// <paramref name="palette"/> field there, and some of them tell that field apart from both a lattice read one
+    /// chunk off and the <paramref name="other"/> palette.
+    /// </summary>
+    private static void AssertTintMatchesTheChunkMesherField(Func<int, int, int, ushort> floor, ushort tile,
+        BiomeTintPalette palette, BiomeTintPalette other)
     {
-        var foliageBlocks = BlockType.ById
-            .Where(b => b?.BiomeTint is { Palette: BiomeTintPalette.Foliage })
-            .Select(b => b!)
-            .ToList();
-        Assert.NotEmpty(foliageBlocks);
-        var leafTiles = foliageBlocks
-            .SelectMany(b => Enumerable.Range(0, 6).Where(b.BiomeTint!.IsTinted).Select(f => b.BiomeTint!.Tinted[f]))
-            .ToHashSet();
-
         var regionBlocks = LodRegion.Levels[Level].RegionBlocks;
-        var checkedTrees = 0;
-        var discriminating = 0;
-        foreach (var (rx, rz) in RegionsOver(Biome.Forest).Take(64))
+        var shiftCaught = 0;
+        var paletteCaught = 0;
+        var checkedVertices = 0;
+        foreach (var (rx, rz) in RegionsOver(Biome.Forest).Take(16))
         {
-            var mesh = LodRegion.BuildMeshData(Level, rx, rz);
-            foreach (var tree in mesh.Trees.Instances)
+            var mesh = Build(rx, rz, floor);
+            foreach (var v in mesh.Vertices)
             {
-                var x = tree.RootX - rx * regionBlocks + 0.5f;
-                var z = tree.RootZ - rz * regionBlocks + 0.5f;
-                if (!tree.HasCrown || x < 0 || z < 0 || x >= regionBlocks || z >= regionBlocks)
-                    continue;
-                var material = mesh.Trees.Materials[tree.LeafMaterial];
-                if (!Enumerable.Range(0, 6).Any(face => leafTiles.Contains(material.TintedAt(face))))
-                    continue;
-                Assert.Equal(BiomeTintPalette.Foliage, material.Palette);
-                var tint = Assert.IsType<LodTreeTintLattice>(mesh.Trees.Tint);
-                var wx = tree.RootX + 0.5f;
-                var wz = tree.RootZ + 0.5f;
-                var foliage = ChunkMesherTint(BiomeTintPalette.Foliage, wx, wz);
-                var grass = ChunkMesherTint(BiomeTintPalette.Grass, wx, wz);
-                var actual = tint.Sample(BiomeTintPalette.Foliage, x, z);
-                Assert.True(Vector3.Distance(actual, foliage) <= 0.00001f,
-                    $"LOD tree at ({wx}, {wz}) wears {actual}, not the chunk foliage field {foliage}");
-                checkedTrees++;
-                if (MathF.Max(MathF.Abs(foliage.X - grass.X),
-                        MathF.Max(MathF.Abs(foliage.Y - grass.Y), MathF.Abs(foliage.Z - grass.Z))) <= 2f / 255f)
-                    continue;
-                discriminating++;
-                Assert.True(Vector3.Distance(actual, grass) > 2f / 255f,
-                    $"LOD tree at ({wx}, {wz}) wears the grass palette");
+                if (v.Layer != tile || Face(v) != 4) continue;
+                Assert.True(v.IsBiomeTinted);
+
+                var wx = rx * regionBlocks + v.Position.X;
+                var wz = rz * regionBlocks + v.Position.Z;
+                var expected = ChunkMesherTint(palette, wx, wz);
+                Assert.True(MatchesSomeShade(v, 4, expected),
+                    $"LOD {palette} top at ({wx}, {wz}) is {Rgb(v)}, not shade * the chunk mesher's tint {expected}");
+                checkedVertices++;
+
+                // A lattice read one chunk off, or the wrong palette, would have produced this tint instead; count
+                // the vertices where that would have been caught.
+                if (!MatchesSomeShade(v, 4, ChunkMesherTint(palette, wx, wz, shiftChunks: 1)))
+                    shiftCaught++;
+                if (!MatchesSomeShade(v, 4, ChunkMesherTint(other, wx, wz)))
+                    paletteCaught++;
             }
 
-            if (checkedTrees > 0 && discriminating > 0) break;
+            if (shiftCaught > 0 && paletteCaught > 0) break;
         }
 
-        Assert.True(checkedTrees > 0, "no level-0 forest region carried a foliage-tinted tree");
-        Assert.True(discriminating > 0, "no LOD tree distinguished foliage from grass tint");
+        Assert.True(checkedVertices > 0, $"no tinted LOD {palette} top found");
+        Assert.True(shiftCaught > 0, "no checked vertex would tell a one-chunk lattice shift apart");
+        Assert.True(paletteCaught > 0, $"no checked vertex would tell {palette} from {other} apart");
     }
 }

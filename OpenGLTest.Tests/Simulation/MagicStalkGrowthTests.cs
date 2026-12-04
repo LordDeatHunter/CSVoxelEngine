@@ -1,6 +1,5 @@
 using System.Linq;
 using VoxelEngine.Simulation;
-using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.WorldGen.Trees.Shape;
 using Xunit;
@@ -11,10 +10,8 @@ namespace VoxelEngine.Tests.Simulation;
 /// Feeding a magic stalk in a loaded world (<see cref="TreeGrowthWriter"/>): growth aimed at the stalk's topmost wood reaches
 /// its root through the wood's parent chain; it breaks through a solid cloud slab; no wood ever rises over the species' ceiling; the base never thins from one
 /// feeding to the next; and the widening trunk takes its old spiral over, so no spiral pad is left inside the trunk's
-/// footprint. In the LOD column caps collection, because a grow poisons the process-global canopy markers of its columns;
-/// the stalk roots on its own far column.
+/// footprint.
 /// </summary>
-[Collection("LOD column caps")]
 public sealed class MagicStalkGrowthTests
 {
     private const int Seed = 4242;
@@ -95,9 +92,6 @@ public sealed class MagicStalkGrowthTests
         }
 
         var final = TreeGraph.FromWorld(tree.Chunks.TryGetCell, species, RootX, RootY, RootZ)!;
-        // The far LOD gets the trunk, not only a cap on the top: the root column's record runs wood down to the root
-        Assert.True(TreeCanopy.TryGetAdded(RootX, RootZ, out var lodTop, out var lodBottom, out var lodWood, out _));
-        Assert.True(lodWood && lodBottom <= RootY && lodTop > RootY, $"the far LOD sees {lodBottom}..{lodTop}, wood {lodWood}");
         Assert.True(final.MaxY > cloudY + 1, $"the stalk stopped under the cloud slab at y {final.MaxY}");
         Assert.True(TreeRasterizer.BlockRadius(previousBase) >= 1,
             $"eight feedings never widened the stalk: {final.Count} nodes, {final.MaxY - RootY} tall, base {previousBase} px");

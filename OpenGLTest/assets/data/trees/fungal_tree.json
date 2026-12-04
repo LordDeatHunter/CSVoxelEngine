@@ -19,7 +19,5 @@
     "trunkShape": "circle",
     "rim": "block"
   },
-  "leafCluster": { "shape": "pad", "radius": 2, "hydration": 5, "tipMaxPx": 4, "fullRadiusPx": 12 },
-  // Never drawn (hell has no far LOD); only has to stay valid
-  "lod": { "crownHeight": [5, 8], "crownRadius": 2, "profile": "dome" }
+  "leafCluster": { "shape": "pad", "radius": 2, "hydration": 5, "tipMaxPx": 4, "fullRadiusPx": 12 }
 }

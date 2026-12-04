@@ -135,8 +135,6 @@ internal sealed class StubItemUseWorld : IItemUseWorld
 
     public void ScheduleFluidAround(Vector3 cell) { }
 
-    public void MarkLodColumnEdited(int x, int y, int z) { }
-
     public bool ToolReady() => ToolReadyResult;
 
     public void MarkToolUsed(float delaySeconds) => ToolUsedDelays.Add(delaySeconds);

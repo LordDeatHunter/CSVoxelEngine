@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Lod;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Structures;
@@ -11,7 +10,7 @@ using Xunit.Abstractions;
 
 namespace VoxelEngine.Tests.WorldGen;
 
-/// <summary>Bounded behavioral checks of the Dynamic range, valley, knoll and LOD stage.</summary>
+/// <summary>Bounded behavioral checks of the Dynamic range, valley and knoll stage.</summary>
 [Collection("Worldgen seed")]
 public sealed class DynamicReliefTests(ITestOutputHelper output)
 {
@@ -293,7 +292,7 @@ public sealed class DynamicReliefTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void GeneratedDynamicLodSnowCapMatchesTheRealRockySurface()
+    public void GeneratedDynamicSnowCapLiesOnTheRealRockySurface()
     {
         TestContent.EnsureLoaded();
         try
@@ -334,31 +333,8 @@ public sealed class DynamicReliefTests(ITestOutputHelper output)
             }
             Assert.NotNull(chosen);
             var (chosenX, chosenZ, ground, near) = chosen.Value;
-            var nearX = chosenX + 1;
-            var nearZ = chosenZ + 1;
             Assert.Equal(TerrainGenerator.SnowBlock, near);
-
-            var spec = LodRegion.Levels[0];
-            var rx = chosenX / spec.RegionBlocks;
-            var rz = chosenZ / spec.RegionBlocks;
-            var mesh = LodRegion.BuildMeshData(0, rx, rz);
-            var localX = chosenX - rx * spec.RegionBlocks;
-            var localZ = chosenZ - rz * spec.RegionBlocks;
-            var topTiles = new List<ushort>();
-            for (var q = 0; q + 3 < mesh.Vertices.Count; q += 4)
-            {
-                var v = mesh.Vertices[q];
-                if ((v.Normal & 7) != 4 || v.PackedColor >> 24 == 253) continue;
-                var minX = MathF.Min(MathF.Min(mesh.Vertices[q].Position.X, mesh.Vertices[q + 1].Position.X),
-                    MathF.Min(mesh.Vertices[q + 2].Position.X, mesh.Vertices[q + 3].Position.X));
-                var minZ = MathF.Min(MathF.Min(mesh.Vertices[q].Position.Z, mesh.Vertices[q + 1].Position.Z),
-                    MathF.Min(mesh.Vertices[q + 2].Position.Z, mesh.Vertices[q + 3].Position.Z));
-                if (minX == localX && minZ == localZ) topTiles.Add(v.Layer);
-            }
-            Assert.NotEmpty(topTiles);
-            var snowTile = BlockType.ById[TerrainGenerator.SnowBlock]!.FaceTiles[4];
-            Assert.Contains(snowTile, topTiles);
-            output.WriteLine($"rocky snow cell ({nearX},{nearZ}) Y{ground}, near block {near}, LOD tiles [{string.Join(',', topTiles)}], snow tile {snowTile}, generated candidate chunks {chunks.Count}");
+            output.WriteLine($"rocky snow cell ({chosenX + 1},{chosenZ + 1}) Y{ground}, near block {near}, generated candidate chunks {chunks.Count}");
         }
         finally { WorldSeed.Apply(WorldSeed.Default); }
     }
@@ -398,57 +374,5 @@ public sealed class DynamicReliefTests(ITestOutputHelper output)
             Assert.Fail("no generated Dynamic scree surface in the bounded sample");
         }
         finally { WorldSeed.Apply(WorldSeed.Default); }
-    }
-
-    [Fact]
-    public void DynamicSteepLodMeshesStayInsideTheRealTerrainAndIndexBudget()
-    {
-        TestContent.EnsureLoaded();
-        try
-        {
-            WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
-            // A fixed representative from the bounded range matrix; all levels cover its slope.
-            const int x = 1200;
-            const int z = 6600;
-            foreach (var level in Enumerable.Range(0, LodRegion.Levels.Length))
-            {
-                var spec = LodRegion.Levels[level];
-                var rx = (int)MathF.Floor(x / (float)spec.RegionBlocks);
-                var rz = (int)MathF.Floor(z / (float)spec.RegionBlocks);
-                var mesh = LodRegion.BuildMeshData(level, rx, rz);
-                Assert.NotEmpty(mesh.Vertices);
-                Assert.True(mesh.Vertices.Count <= ushort.MaxValue - 7);
-                var checkedTops = 0;
-                var stride = Math.Max(1, mesh.Vertices.Count / 128);
-                for (var q = 0; q < mesh.Vertices.Count; q += 4 * stride)
-                {
-                    var v = mesh.Vertices[q];
-                    if ((v.Normal & 7) != 4 || v.PackedColor >> 24 == 253) continue;
-                    var vx = rx * spec.RegionBlocks + (int)v.Position.X;
-                    var vz = rz * spec.RegionBlocks + (int)v.Position.Z;
-                    if (!DryGroundMin(vx, vz, out var ground)) continue;
-                    Assert.True(v.Position.Y <= ground, $"LOD {level} at ({vx},{vz}) rose above {ground}");
-                    checkedTops++;
-                }
-                Assert.True(checkedTops > 0);
-                output.WriteLine($"LOD {level} region ({rx},{rz}): vertices {mesh.Vertices.Count}, indices {mesh.Indices.Count}");
-            }
-        }
-        finally { WorldSeed.Apply(WorldSeed.Default); }
-    }
-
-    private static bool DryGroundMin(int x, int z, out int ground)
-    {
-        ground = int.MaxValue;
-        for (var fx = x - 1; fx <= x; fx++)
-        for (var fz = z - 1; fz <= z; fz++)
-        {
-            var column = ColumnCache.Get(fx >> Chunk.SizeShift, fz >> Chunk.SizeShift);
-            var local = ((fx & Chunk.SizeMask) << Chunk.SizeShift) | (fz & Chunk.SizeMask);
-            var height = column.Heights[local];
-            if (column.WaterLevel[local] > height) return false;
-            ground = Math.Min(ground, height);
-        }
-        return true;
     }
 }

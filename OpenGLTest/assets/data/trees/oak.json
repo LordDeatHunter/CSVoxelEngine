@@ -23,11 +23,6 @@
   },
   "leafCluster": { "shape": "blob", "radius": 2, "hydration": 4, "tipMaxPx": 3, "minRadius": 1, "fullRadiusPx": 16 },
   "features": [ { "type": "roots", "depth": 4 } ],
-  // lod tuned against the 155 grown batch crowns of the 3x3 cells around (-80, 8): crown apex
-  // above base p20/p50/p80 4/11/12 (suppressed trees pull the low tail down, so the height
-  // brackets the median), leaf radius from the trunk column p50/p80 6/7, footprint-equivalent
-  // radius (sqrt(leaf columns / pi)) median 4.7
-  "lod": { "crownHeight": [10, 12], "crownRadius": 5, "profile": "dome" },
   "worldgen": {
     "biomes": ["forest"],
     "density": 0.02,

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using System.Reflection;
-using VoxelEngine.Lod;
 using VoxelEngine.WorldGen;
 using Xunit;
 
@@ -11,8 +10,8 @@ namespace VoxelEngine.Tests.Core;
 
 /// <summary>
 /// The re-seedable worldgen: <see cref="WorldSeed.Apply"/> rebuilds every static noise from the new
-/// seed, clears the worldgen caches and the LOD edit state, a swap and a swap back reproduce the
-/// original terrain, and a live world refuses the swap.
+/// seed, clears the worldgen caches, a swap and a swap back reproduce the original terrain, and a
+/// live world refuses the swap.
 /// </summary>
 [Collection("Worldgen seed")]
 public class WorldSeedTests
@@ -172,45 +171,6 @@ public class WorldSeedTests
         Assert.Equal(WorldGenProfile.Legacy, WorldSeed.Profile);
     }
 
-    [Fact]
-    public void ApplyResetsEditState()
-    {
-        try
-        {
-            // (1) A column cap far from every other test's columns.
-            var spec = LodRegion.Levels[1];
-            var fx = 3300 * spec.RegionBlocks + 5;
-            var fz = 3300 * spec.RegionBlocks + 9;
-            var local = ((fx & Chunk.SizeMask) << Chunk.SizeShift) | (fz & Chunk.SizeMask);
-            var y = ColumnCache.GetHeights(fx >> Chunk.SizeShift, fz >> Chunk.SizeShift)[local] - 40;
-            Assert.True(LodColumnCaps.LowerColumnBelow(fx, y, fz));
-            Assert.False(LodColumnCaps.LowerColumnBelow(fx, y, fz)); // the equal cap is refused while it stands
-
-            // (2) A felled-canopy marker on the nearest canopy column.
-            var (cx, cz) = FindCanopyColumn();
-            TreeGenerator.PoisonCanopy(cx, cz, TreeGenerator.SingleEditPoisonRadius);
-            Assert.False(TreeGenerator.TryGetCanopy(cx, cz, out _, out _));
-            // ...and a grown crown a reactive growth added back over it
-            TreeGenerator.SetCanopyAdded(cx, cz, y + 10, ContentRegistry.RequireBlock("oak_leaves").Id);
-            Assert.True(TreeGenerator.TryGetCanopy(cx, cz, out _, out _));
-
-            // (3) A surface override on another column of the same far region.
-            var (x3, z3) = (fx + 20, fz + 20);
-            LodSurface.Set(x3, z3, y + 60, TerrainGenerator.RockBlock);
-            Assert.True(LodSurface.TryGet(x3, z3, out _, out _));
-
-            // (4) The swap forgets all three.
-            WorldSeed.Apply(WorldSeed.Default);
-            Assert.True(LodColumnCaps.LowerColumnBelow(fx, y, fz), "the cap outlived the world swap");
-            Assert.True(TreeGenerator.TryGetCanopy(cx, cz, out _, out _), "the canopy marker outlived the world swap");
-            Assert.False(LodSurface.TryGet(x3, z3, out _, out _), "the surface override outlived the world swap");
-        }
-        finally
-        {
-            WorldSeed.Apply(WorldSeed.Default);
-        }
-    }
-
     private static int SurfaceChunkY()
     {
         var max = 0;
@@ -228,22 +188,5 @@ public class WorldSeedTests
         for (var z = 0; z < Chunk.Size; z++)
             blocks[i++] = chunk.GetLocalBlock(x, y, z);
         return blocks;
-    }
-
-    // Walks square rings outward from the origin to the first column under a canopy.
-    private static (int X, int Z) FindCanopyColumn()
-    {
-        const int MaxRadius = 512;
-        for (var r = 0; r <= MaxRadius; r++)
-        for (var x = -r; x <= r; x++)
-        {
-            // Only the ring's perimeter: the full rows at z = +-r, the two edge cells elsewhere.
-            var edge = Math.Abs(x) == r;
-            for (var z = -r; z <= r; z += edge || r == 0 ? 1 : 2 * r)
-                if (TreeGenerator.TryGetCanopy(x, z, out _, out _)) return (x, z);
-        }
-
-        Assert.Fail($"no canopy column within {MaxRadius} blocks of the origin");
-        return default;
     }
 }

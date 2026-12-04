@@ -53,7 +53,6 @@ public sealed class TreeSpeciesCompilerTests
         Thickness = new() { TipPx = 1, PipeExponent = 2f, MaxPx = 16 },
         LeafCluster = new() { Radius = 2, Hydration = 3, TipMaxPx = 3 },
         Features = [new() { Type = "roots", Depth = 3 }],
-        Lod = new() { CrownHeight = [4, 8], CrownRadius = 2 },
     };
 
     private static TreeSpeciesDefinition.WorldgenDefinition ValidWorldgen() => new()
@@ -127,21 +126,18 @@ public sealed class TreeSpeciesCompilerTests
         Assert.Equal(TrunkShape.Circle, species.TrunkShape);
         Assert.Equal(TrunkRim.Block, species.Rim);
         Assert.Equal(LeafClusterShape.Blob, species.LeafShape);
-        Assert.Equal(LodCrownProfile.Dome, species.LodProfile);
 
         // Enum strings parse case-insensitively; worldgen biomes come through in order.
         dto.Thickness!.TrunkShape = "SQUARE";
         dto.Thickness.Rim = "Pixel";
         dto.Thickness.GirthProfile = [[0f, 1.5f], [0.5f, 1f]];
         dto.LeafCluster!.Shape = "cOnE";
-        dto.Lod!.Profile = "COLUMN";
         dto.Worldgen = ValidWorldgen();
         dto.Worldgen.Biomes = ["TAIGA", "frozen"];
         species = Compile(dto);
         Assert.Equal(TrunkShape.Square, species.TrunkShape);
         Assert.Equal(TrunkRim.Pixel, species.Rim);
         Assert.Equal(LeafClusterShape.Cone, species.LeafShape);
-        Assert.Equal(LodCrownProfile.Column, species.LodProfile);
         Assert.Equal([(0f, 1.5f), (0.5f, 1f)], species.GirthProfile);
         Assert.NotNull(species.Worldgen);
         Assert.Equal([Biome.Taiga, Biome.Frozen], species.Worldgen!.Biomes);
@@ -287,18 +283,6 @@ public sealed class TreeSpeciesCompilerTests
         var dto = Valid();
         dto.Features = null;
         Assert.Empty(Compile(dto).Features);
-    }
-
-    [Fact]
-    public void RejectsBadLod()
-    {
-        Rejects(d => d.Lod = null);
-        Rejects(d => d.Lod!.CrownHeight = [8, 4]);
-        Rejects(d => d.Lod!.CrownHeight = [-1, 4]);
-        Rejects(d => d.Lod!.CrownHeight = [4]);
-        Rejects(d => d.Lod!.CrownRadius = -1);
-        Rejects(d => d.Lod!.CrownRadius = null);
-        Rejects(d => d.Lod!.Profile = "sphere");
     }
 
     [Fact]

@@ -32,8 +32,7 @@ in quotes. The ideas left for later are `P-64` in `plans/TODO.md`.
   clouds", "Sky islands" (with the cloud sea) and "Sky biomes" (meadow and frost highland, their flora and the
   `sky_oak` and `crystal_tree` through `SkyTrees`) under `WorldGen/Sky/`, where a chunk in the sky takes a
   short path that stamps only the sky. Both realms' trees are `GenerationalCache` sites cleared by
-  `WorldSeed.Apply`. An island's palette is one lookup, `SkyBiomes.PaletteOfColumn` (the stamp, its trees and the far LOD's
-  proxies share it): a **lake island** (only on islands of `LakeMinRadius` or more, its basin `LakeShoreShare` 0.72 of the
+  `WorldSeed.Apply`. An island's palette is one lookup, `SkyBiomes.PaletteOfColumn` (the stamp and its trees share it): a **lake island** (only on islands of `LakeMinRadius` or more, its basin `LakeShoreShare` 0.72 of the
   radius) always wears a lush meadow palette whatever the climate (flowers and bushes among the tall grass every
   `LakePlantRate` cells, a tree in nearly every cell), and its tree cells try `LakeRootTries` root points while each misses
   the land, so the thin rim ring is wooded all round. A **floating orchard** (`SkyOrchards`: `OrchardShare` of the meadow's
@@ -59,11 +58,8 @@ in quotes. The ideas left for later are `P-64` in `plans/TODO.md`.
   agree. On a server every realm mob rides `EntityList` and is mirrored with its attack clips ("A mirror's
   attack clip"); all four realm kinds and the three cave mobs (shardling, sporeling, magmaborn) are saved in
   `entities.json`.
-- **Far LOD**: the far LOD is a heightmap shell, so hell never shows at distance and the clouds pop in within the
-  load sphere (TODO `M-29`). The sky islands do show: `LodTreeProxyEmitter.AddSkyIslands` draws every coarse cell of
-  an island column (`SkyIslands.CollectIslands` over the whole region, the unbounded list overload) as a stack of boxes of the
-  far tree layer, one per layer the column is built of (`SkyIslandPalette`: its biome's core, soil and top block,
-  plus a lake island's water over its basin), so the cover pass hides it as the full-detail chunks draw (`LodSkyIslandTests`). The island boxes (`LodTreeInstance.IsSky`, a base in the island band) hand over apart from the ground trees: they stay out of the tiles' `ProxyYMin`/`ProxyYMax`, `LodTreeBuild.SkyRanges` derives their own per-tile interval from the instances (nothing new on the wire), `LodTreeCoverPass` builds a second mask from it, and the payload carries it after the ground mask (header word 9; the GPU-only instance flag `SkyLayerGpu` picks it in the tree shaders). An island hundreds of blocks overhead, whose chunks the load sphere never reaches, so never keeps the grove under it drawn as proxies.
+- **Far LOD**: hell never shows at distance (the far LOD scanner records only the band around the surface and the sky-island layer) and the clouds pop in within the
+  load sphere (TODO `M-29`). The sky islands show as their real blocks at cell resolution, because the scanner records their layer.
 - **Budgets**: content ids are `ushort` (up to 65,535 shared by blocks and items), so they are no longer a
   budget; entities take no id. Status effects: 3 of the 8 slots (`burning`, `frostburn`, `spore`). Seed offsets
   162 (barrier ramps), 163 (hell caverns), 164 and 165 (hell biomes and pools), 166 and 167 (cloud patches),
@@ -96,8 +92,7 @@ hash: a cobweb (`blocks/cobweb.json`) at `InteriorWebChance` in the middle risin
 way to the wall, more under the roof and less on the floor (`WebChance`), a bone pile (`blocks/bone_pile.json`, drawn by the
 pebble renderer) on `BoneChance` of the floor cells, webs strung across the first `CrackWebNodes` blocks of each crack, and the
 **heart chest** (`blocks/den_chest.json`, the `spider_den` loot table: silk, ingots, ore, arrows, a bandage, now and then an
-uncommon charm or a bow) on the floor under the center, the cells within `HeartClearRadius` of it left open. The far LOD draws
-none. `/locate den` (`StructureLocator.TryFindDen`, within `LocateRings` cells) names the nearest den's heart and links a
+uncommon charm or a bow) on the floor under the center, the cells within `HeartClearRadius` of it left open. `/locate den` (`StructureLocator.TryFindDen`, within `LocateRings` cells) names the nearest den's heart and links a
 teleport onto its floor beside the chest; `SpiderDenSites.TryFindAt` finds the den a point lies in. `SpiderDenTests`, a
 `StampGateTests` row; `visual-examples/spider-den.json` (`VOXEL_TIME=4947`, past the miniboss grace) films the den nearest
 the spawn and its broodmother rising.
@@ -152,7 +147,7 @@ side left out), and past the end either a rope down into the cave it opens on or
 life or outposts, so it cannot read itself; it costs about 0.14 s a site, so only the stamp asks for it (a search for
 sites never does), and `ChunkTerrainFill` builds the plans in reach before a chunk's own fill starts
 (`OutpostSites.Prepare`), never from inside a stage. Generated lanterns are stocked with a fragile everfuel like every
-structure's (see "Fragile everfuel" in `player-systems.md`), so an outpost is lit when found. The far LOD draws none.
+structure's (see "Fragile everfuel" in `player-systems.md`), so an outpost is lit when found.
 `/locate outpost` (`StructureLocator.TryFindOutpost`, within `LocateRings` cells) names the nearest hall and links a
 teleport onto its floor's center. `OutpostTests` (a pure site under its cover, every post standing on something, every
 rope and lantern held, the cracks opening off the hall and never crossing a gallery's lane, none in a Legacy world), the
@@ -213,8 +208,7 @@ path and the straddle path through `StampHellRuins`) stand on the first solid po
 per layer, with the whole footprint level and clear above, and their cells stay inside their layer. **Sky** ruins (`RuinsSky`,
 inside `StampSky` after the sky trees) take at most one per island, on its center top when the top is within
 `RuinSkyMaxStep` of level across the footprint. Every placement has a band (`SurfaceBand`, `UndergroundBand`, `SkyBand`, hell
-`HellGenerator.WriteBand`) and a `StampGateTests` row; `StructureTests` holds the template, seam and site rules, and `visual-examples/ruins.json` (`VOXEL_TIME=147`) frames a surface ruin. The far LOD
-draws none. A new ruin is a JSON file. Two more kinds, `towerFloor` and `towerAltar`, are never ruins: they dress a battle
+`HellGenerator.WriteBand`) and a `StampGateTests` row; `StructureTests` holds the template, seam and site rules, and `visual-examples/ruins.json` (`VOXEL_TIME=147`) frames a surface ruin. A new ruin is a JSON file. Two more kinds, `towerFloor` and `towerAltar`, are never ruins: they dress a battle
 tower's rooms and roof (`TowerGenerator`), and the loader holds them to an odd size, `groundLayer` 0,
 no satellite or waystone, at most a floor's or the altar's height, and an empty altar cell at the altar template's center;
 a `tower_bricks` cell is swapped for the site's palette brick.
@@ -344,7 +338,7 @@ four cells, a half step on each odd cell of a climbing one, the room wall cut tw
 hidden, plugged), then the rope down the shaft's center from the anchor to the lowest open cell of the room under it, the
 entrance's own cell and the lining ringing the shaft from the top ceiling to the ground, else the layout's cell. A shaft-reached
 set's rooms should keep their center column clear, since the shaft may drop into any of them. Cached per (kind, cell); worldgen
-only, so the far LOD draws none (`DungeonTests`, a `StampGateTests` row).
+only (`DungeonTests`, a `StampGateTests` row).
 
 The **sunken catacombs** (`dungeons/catacombs.json`, cell 512, chance 0.5, two to four floors) are the first: the `catacombs`
 set (`catacomb_niche_hall`, `_ossuary`, `_crypt`, `_stairs`, `_crossing` and the heart `catacomb_reliquary`, six rows each)
@@ -393,4 +387,4 @@ drift at the foot of its rope, a linked headframe and its rope hanging into the 
 `visual-examples/goblin-hideout.json` (`VOXEL_TIME=147`) films the one at (-205, -134): the door, its pin on the [M] map,
 the tunnel, the stash's chieftains asleep and then waking to a player on foot.
 
-Issue #10 translates the entire barrier band and hell entry down exactly 200 blocks. The existing magma-deep entry stays at -264, extending the overworld deep band by 200 blocks; cave/ore bands, ruins, LOD underground bounds, mob spawns, fog, difficulty and waystone realms all read these shared bounds. Hell noise remains world-aligned; newly generated terrain changes, while modified saved chunks keep their snapshots.
+Issue #10 translates the entire barrier band and hell entry down exactly 200 blocks. The existing magma-deep entry stays at -264, extending the overworld deep band by 200 blocks; cave/ore bands, ruins, mob spawns, fog, difficulty and waystone realms all read these shared bounds. Hell noise remains world-aligned; newly generated terrain changes, while modified saved chunks keep their snapshots.

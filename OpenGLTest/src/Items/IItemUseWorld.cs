@@ -108,9 +108,6 @@ public interface IItemUseWorld
     /// <summary>Neighbors of an edit recompute their fluid levels.</summary>
     void ScheduleFluidAround(Vector3 cell);
 
-    /// <summary>Destroyed blocks expose the buried LOD, which rebuilds below the hole.</summary>
-    void MarkLodColumnEdited(int x, int y, int z);
-
     /// <summary>Whether the selected tool instance's use delay has elapsed.</summary>
     bool ToolReady();
 

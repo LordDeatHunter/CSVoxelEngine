@@ -5,7 +5,6 @@ using System.IO;
 using System.Numerics;
 using System.Threading;
 using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Lod;
 using VoxelEngine.Player;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Fluids;
@@ -209,38 +208,6 @@ public sealed class WorldSourceTests : IDisposable
         {
             ShutdownOrFail(reopened);
         }
-    }
-
-    [Fact]
-    public void ALodEditReadsTheSourcesSurface()
-    {
-        var source = Plateau(3, 3);
-        var plateau = source.Top;
-        const int lx = 5;
-        const int lz = 9;
-        var x = 3 * Chunk.Size + lx;
-        var z = 3 * Chunk.Size + lz;
-
-        // With no override, the top is the source's height: the import's in the supplied column,
-        // worldgen's in the generated column beside it
-        Assert.Equal(plateau, LodSurface.TopOrHeight(source, x, z));
-        Assert.Equal(ColumnCache.GetHeights(2, 3)[VoxelCoords.ColumnIndex(lx, lz)],
-            LodSurface.TopOrHeight(source, 2 * Chunk.Size + lx, z));
-
-        // A dig three cells under the import's surface caps the column; judged against worldgen's
-        // surface, far below it, the same dig would be a removal above the LOD terrain
-        Assert.False(LodColumnCaps.LowerColumnBelow(x, plateau - 3, z), "worldgen's surface reached the plateau");
-        Assert.False(LodColumnCaps.LowerColumnBelow(source, x, plateau + 5, z));
-        Assert.True(LodColumnCaps.LowerColumnBelow(source, x, plateau - 3, z));
-
-        // The edit hook reads the manager's source: mining into the loaded plateau caps the column
-        var manager = new ChunkManager(null!) { WorldSource = source };
-        var dugX = x + 1;
-        var dugY = plateau - 3;
-        manager.QueueChunk(new Vector3(3, dugY >> Chunk.SizeShift, 3));
-        var (dlx, dly, dlz) = VoxelCoords.LocalOf(dugX, dugY, z);
-        manager.ChunkAt(dugX, dugY, z)!.SetBlockRaw(dlx, dly, dlz, BlockType.Air, 0);
-        Assert.True(LodSurface.RecordEdit(manager, dugX, dugY, z), "a dig under the import's surface was not capped");
     }
 
     // The top of a flooded plateau over chunk columns [1, 2] x [1, 2], PlateauLift above worldgen's

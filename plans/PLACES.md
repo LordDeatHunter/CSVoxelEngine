@@ -55,7 +55,7 @@ Nothing.
 
 - Pre-existing test failures seen during the batch, failing on the tree before it too (not caused by it):
   `TowerPlacementTests.TheGeneratedChunksHoldEveryTowerCell` (a tower chest's seal bit), `WorldGenProfileIdentityTests.LegacyGenerationMatchesFrozenEaMaster`,
-  `ChunkSaveStoreTests` (two `wholeFile: True` cases), `DesertMesaTests.DesertMesaHasAContinuousRockCapAcrossChunksAndInLod`,
+  `ChunkSaveStoreTests` (two `wholeFile: True` cases),
   `TreeWorldgenTests.EveryStampedWoodCellCarriesAGraphState`, `UnbreakableTests.AFelledTreeLeavesItStanding`.
   `GroundCoverLifecycleTests.AFlowWashesOutWorldgenPlantsWithoutLootButAPlayerPlacedOneDropsIt` failed once under load and
   passes alone.

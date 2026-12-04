@@ -172,7 +172,7 @@ public static class Program
                 renderManager.TranslucentChunkGeometry, renderManager.LodGeometry,
                 windowManager.Window, inputManager.InputContext, sfx,
                 spawn: testWorld?.SpawnEye(Camera.EyeHeight),
-                worldSource: testWorld, lodTreePool: renderManager.LodTrees);
+                worldSource: testWorld);
             if (testWorld != null) devWorld.NaturalMobSpawns = testWorld.Layout.NaturalMobs;
             world = devWorld;
             devWorld.TimeOffset = timeOffset;
@@ -364,8 +364,7 @@ public static class Program
             var store = new ChunkSaveStore(info.Directory);
             opened = new World(renderManager.gl, renderManager.OpaqueChunkGeometry,
                 renderManager.TranslucentChunkGeometry, renderManager.LodGeometry,
-                windowManager.Window, inputManager.InputContext, sfx, store,
-                lodTreePool: renderManager.LodTrees);
+                windowManager.Window, inputManager.InputContext, sfx, store);
         }
         catch (Exception e)
         {

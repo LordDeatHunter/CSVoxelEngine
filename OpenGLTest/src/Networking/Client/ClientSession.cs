@@ -175,8 +175,7 @@ internal sealed class ClientSession
             ActiveWorld = new World(renderManager.gl, renderManager.OpaqueChunkGeometry,
                 renderManager.TranslucentChunkGeometry, renderManager.LodGeometry,
                 windowManager.Window, inputManager.InputContext, sfx, null,
-                serverMode: false, clientMode: true, spawn: server.Spawn,
-                lodTreePool: renderManager.LodTrees)
+                serverMode: false, clientMode: true, spawn: server.Spawn)
             {
                 Player =
                 {
@@ -359,8 +358,6 @@ internal sealed class ClientSession
                 foreach (var change in netCellsScratch.Where(change => prediction.Offer(change, seq)))
                     netApplyScratch.Add(change);
                 w.ClientMirror.ApplyNetworkBlockChanges(netApplyScratch);
-                foreach (var change in netApplyScratch)
-                    clientLodStreamer?.MarkEditedColumn(change.X, change.Z);
                 break;
             }
             case NetMessage.IntentResult:
@@ -372,8 +369,6 @@ internal sealed class ClientSession
                 netApplyScratch.Clear();
                 prediction.Resolve(seq, netApplyScratch);
                 w.ClientMirror.ApplyNetworkBlockChanges(netApplyScratch);
-                foreach (var change in netApplyScratch)
-                    clientLodStreamer?.MarkEditedColumn(change.X, change.Z);
                 if (Waystones.NoteResult(seq, accepted) && !accepted)
                     w.Toast.Show(WaystoneText.TripRefused);
                 if (!accepted)
@@ -475,8 +470,6 @@ internal sealed class ClientSession
                 foreach (var change in netCellsScratch.Where(offerServerWrite))
                     netApplyScratch.Add(change);
                 w.ClientMirror.ApplyNetworkBlockChanges(netApplyScratch);
-                foreach (var change in netApplyScratch)
-                    clientLodStreamer?.MarkEditedColumn(change.X, change.Z);
                 break;
             }
             case NetMessage.LanternContents:
@@ -727,7 +720,6 @@ internal sealed class ClientSession
     private void StagePredictedCell(int x, int y, int z, ushort blockId, byte state)
     {
         prediction.Stage(x, y, z);
-        clientLodStreamer?.MarkEditedColumn(x, z);
     }
 
     /// <summary>

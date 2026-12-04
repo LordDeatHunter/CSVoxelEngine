@@ -197,10 +197,6 @@ internal sealed class WorldPersistence
     // Seconds since the last completed autosave pass
     private double _autosaveTimer;
 
-    // LodEditState.CombinedVersion when lod-edits.bin was last enqueued; -1 so the first
-    // autosave always writes it
-    private int _lodStateVersionSaved = -1;
-
     // WoodDamage.Version when wood-damage.bin was last enqueued; 0 is a store nothing ever changed, which writes nothing
     private int _woodDamageVersionSaved;
 
@@ -359,8 +355,7 @@ internal sealed class WorldPersistence
     /// <summary>
     /// One autosave pass: snapshots up to <see cref="SaveConfig.MaxAutosaveSnapshotsPerCall"/>
     /// modified loaded chunks to the save store (the copies are cheap; encoding and disk I/O run
-    /// on its writer thread), then the far-LOD edit state if it changed, the player and the
-    /// entities. A burst
+    /// on its writer thread), then the player and the entities. A burst
     /// that fills the cap leaves the timer due, so the rest continues next frame instead of
     /// stalling this one.
     /// </summary>
@@ -374,7 +369,6 @@ internal sealed class WorldPersistence
         }
 
         _autosaveTimer = 0;
-        SaveLodEditStateIfChanged();
         SaveWoodDamageIfChanged();
         SaveMapIfChanged(wait: false);
         SavePlayerState();
@@ -677,24 +671,7 @@ internal sealed class WorldPersistence
     }
 
     /// <summary>
-    /// Enqueues <see cref="LodEditState.FileName"/> when the LOD edit state moved since the last
-    /// write (<see cref="LodEditState.CombinedVersion"/>), or unconditionally when
-    /// <paramref name="force"/> is set. Main thread only: <see cref="LodEditState.Capture"/>
-    /// reads the process-global edit stores.
-    /// </summary>
-    private void SaveLodEditStateIfChanged(bool force = false)
-    {
-        if (_saveStore == null)
-            return;
-        var version = LodEditState.CombinedVersion;
-        if (!force && version == _lodStateVersionSaved)
-            return;
-        _saveStore.EnqueueFile(LodEditState.FileName, LodEditState.Capture().ToBytes());
-        _lodStateVersionSaved = version;
-    }
-
-    /// <summary>
-    /// Hands every modified loaded chunk, the far-LOD edit state, the player
+    /// Hands every modified loaded chunk, the player
     /// (<see cref="PlayerSaveCodec.FileName"/>) and the mobs and drops
     /// (<see cref="EntitySaveCodec.FileName"/>) to the save store, so what the player sees now is
     /// what the save holds once the writer drains. Main thread only; no GL, no profiler span and no
@@ -714,7 +691,6 @@ internal sealed class WorldPersistence
             return;
         }
         _chunkManager.FlushModified(int.MaxValue);
-        SaveLodEditStateIfChanged(force: true);
         SaveWoodDamageIfChanged();
         SaveMapIfChanged(wait: true);
         SavePlayerState();

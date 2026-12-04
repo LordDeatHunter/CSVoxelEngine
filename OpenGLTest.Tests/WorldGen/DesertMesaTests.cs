@@ -1,9 +1,6 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Lod;
 using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Features;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -13,7 +10,7 @@ namespace VoxelEngine.Tests.WorldGen;
 public sealed class DesertMesaTests(ITestOutputHelper output)
 {
     [Fact]
-    public void DesertMesaHasAContinuousRockCapAcrossChunksAndInLod()
+    public void DesertMesaHasAContinuousRockCapAcrossChunks()
     {
         TestContent.EnsureLoaded();
         var previousSeed = WorldSeed.Value;
@@ -51,16 +48,6 @@ public sealed class DesertMesaTests(ITestOutputHelper output)
             Assert.Equal(TerrainGenerator.RockBlock, chunk.Storage.Get(
                 Chunk.Idx(seamX & Chunk.SizeMask, height & Chunk.SizeMask, z & Chunk.SizeMask)));
 
-            var spec = LodRegion.Levels[0];
-            var rx = (int)MathF.Floor((float)seamX / spec.RegionBlocks);
-            var rz = (int)MathF.Floor((float)z / spec.RegionBlocks);
-            var localX = (seamX - rx * spec.RegionBlocks) / spec.CellSize * spec.CellSize;
-            var localZ = (z - rz * spec.RegionBlocks) / spec.CellSize * spec.CellSize;
-            var mesh = LodRegion.BuildMeshData(0, rx, rz);
-            var rockTile = BlockType.ById[TerrainGenerator.RockBlock].FaceTiles[4];
-            Assert.Contains(mesh.Vertices, v => (v.Normal & 7) == 4 && v.Layer == rockTile
-                && v.Position.X == localX && v.Position.Z == localZ);
-
             var unchanged = TerrainMesas.WithMesa(site.X + site.Radius + 1f, site.Z, -7f, 1f, out var rockOutside);
             Assert.Equal(-7f, unchanged);
             Assert.False(rockOutside);
@@ -85,7 +72,7 @@ public sealed class DesertMesaTests(ITestOutputHelper output)
             var x = (int)MathF.Round(site.X / Chunk.Size) * Chunk.Size;
             var z = (int)MathF.Round(site.Z);
             // Both sides of a chunk seam must reach the same plateau in the pure height
-            // field. The assertions exercise final column data, the fill and its LOD.
+            // field. The assertions exercise final column data and the fill.
             var left = TerrainGenerator.LandHeight(x - 1, z, out _, out _, out _, out _);
             var right = TerrainGenerator.LandHeight(x, z, out _, out _, out _, out _);
             if (left != site.Summit || right != site.Summit) continue;

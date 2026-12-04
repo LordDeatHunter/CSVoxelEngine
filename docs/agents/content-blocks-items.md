@@ -30,10 +30,9 @@ sorted by file name, then items sorted by file name. Blocks and items share one 
 table on `BlockType` to exactly the loaded id count. Code that has
 to name a specific block or item asks for it by file name — `ContentRegistry.RequireBlock("stone")`,
 `ContentRegistry.RequireItem("bucket")` — which throws naming the missing content at startup
-instead of silently mis-indexing. Hot paths must not do that per voxel: worldgen and the LOD
-mesher resolve their palette once in the owning feature's static constructor
-(`TerrainGenerator.SurfaceBlock/SoilBlock/RockBlock/SeaBlock`, `TreeGenerator.LeavesBlock` — the
-far LOD's fallback canopy leaf —, `PebbleGenerator.PebbleBlock`), a tree species resolves its
+instead of silently mis-indexing. Hot paths must not do that per voxel: worldgen
+resolves its palette once in the owning feature's static constructor
+(`TerrainGenerator.SurfaceBlock/SoilBlock/RockBlock/SeaBlock`, `PebbleGenerator.PebbleBlock`), a tree species resolves its
 blocks once at load (`TreeSpecies.WoodId`/`LeavesId`), and everything else reads those ids. Best of all is not naming
 a block: when the question is "what does this block do", add a data flag and read it (see the
 convention below). Every content error names the file it came from.
@@ -341,7 +340,7 @@ hinge into the cell. `BlockPlacer.PlaceBlockAtFace` checks the upper cell (`CanP
 free for a placement, no falling cube or player body) before writing the lower half, then writes
 the upper half with the same state (`PlaceUpperHalf`, with the fluid, leaf-decay and
 `BlockEdited` hooks); `BlockEditor.RemoveBlock` hands either half to `RemoveTallBlock`, which drops the
-lower half once and clears the partner through the hooks mining runs (fluid, leaf decay, far LOD,
+lower half once and clears the partner through the hooks mining runs (fluid, leaf decay,
 `PopUnsupportedAround`, a falls block above it, `BlockEdited`), the multiblock revert in
 miniature; `BlockInteractions.TryToggleOpenable` writes the clicked half's new state to its partner too. Both
 halves set `"hinge": "side"` in their `open` object (`BlockType.SideHinged`): the state byte's bit 3
@@ -517,8 +516,8 @@ below, then the island shapes in open sky).
 `SkyCloudSeaThickness`): a broad, low-threshold cover noise lays it over about three quarters of the
 sky with wide holes down to the world below, full thickness over most of it with an uneven top.
 Falling off an island lands in it without damage (the block's `softLanding`/`sink`); through a hole the
-fall is an ordinary one. Like the patches and the islands it exists only in full-detail chunks (the far
-LOD draws none, so it pops in within the load sphere), and the ground's sun light is unchanged (the sun
+fall is an ordinary one. Like the patches it exists only in full-detail chunks (it lies below the
+sky-island band the far LOD records, so it pops in within the load sphere), and the ground's sun light is unchanged (the sun
 seeds from the heightmap, so neither casts voxel shade). Mobs never spawn on either: the surface ring
 search reads the heightmap, and the cave search keeps to cells under their column's surface; the spawn
 settle and `World.TryGroundHeight` read the heightmap too. Measured with `WorldgenCostProbe`'s

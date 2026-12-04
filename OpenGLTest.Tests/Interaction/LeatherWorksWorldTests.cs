@@ -164,7 +164,7 @@ public sealed class LeatherWorksWorldTests : IDisposable
 
         // The world's own frame tans it
         for (var t = 0f; t <= profile.Seconds + 1f; t += 0.5f)
-            _world.World.Smithing.Update(0.5f, _world.World.GetChunkManager(), _world.World.DropSpawner, null);
+            _world.World.Smithing.Update(0.5f, _world.World.GetChunkManager(), _world.World.DropSpawner);
         Assert.Equal(2 * profile.ResultPerInput, state.Leather);
 
         var coal = ContentRegistry.RequireItem("coal").Id;

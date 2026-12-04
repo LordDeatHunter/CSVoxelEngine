@@ -17,8 +17,7 @@ namespace VoxelEngine.Tests.Rendering.Geometry;
 /// <see cref="GeometryAllocator"/> is output-preserving by construction: the same geometry reaches
 /// the GPU, only its placement in the shared buffer may move. The honest way to show that is to
 /// drive the REAL allocator through a REAL paired stream-in / churn / stream-out sequence on both
-/// trees and compare the resulting layout to the bit, and to drive the REAL
-/// <see cref="LodRegion.BuildMeshData"/> and compare the drawn geometry it produces. Nothing here
+/// trees and compare the resulting layout to the bit. Nothing here
 /// re-implements production, so nothing here can re-implement it wrongly: the two trees either
 /// print the same hash line or they do not. This file is written and its hashes recorded BEFORE
 /// the first production edit of the round, so it is a per-step tripwire for every later step
@@ -28,33 +27,29 @@ namespace VoxelEngine.Tests.Rendering.Geometry;
 /// point, so it names only API that exists at HEAD: <see cref="GeometryAllocator"/>'s constructor,
 /// <c>TryAllocate</c>, <c>Free</c>, <c>Grow</c>, <c>Capacity</c>, <c>UsedUnits</c>,
 /// <c>FreeBlockCount</c> and <c>LargestFreeBlock</c>; <see cref="ChunkGeometryPool.UnitsFor"/> and
-/// <see cref="ChunkGeometryPool.LodInitialUnits"/>; <see cref="GeometrySlice"/>;
-/// <see cref="LodRegion.BuildMeshData"/>, <see cref="LodMeshData"/> and
-/// <see cref="LodRegion.Levels"/>. It names NOTHING the D5 round introduces — not
+/// <see cref="ChunkGeometryPool.LodInitialUnits"/>; <see cref="GeometrySlice"/>. It names NOTHING the D5 round introduces — not
 /// <c>ScanSteps</c>, not <c>PeakFreeBlockCount</c>, not <c>AllocatorCalls</c>, not
 /// <c>UploadPair</c>. Any later step that makes this file stop compiling on the export has broken
 /// the gate, not fixed the probe.</para>
 ///
 /// <para><b>What the gate can and cannot see, stated here as the pre-registered rule states it.</b>
-/// These hashes gate branches (a) and (c). They CANNOT gate branch (b): branch (b) changes only
+/// This hash gates branches (a) and (c). It CANNOT gate branch (b): branch (b) changes only
 /// <c>ChunkGeometryPool.Upload</c>/<c>FreePair</c> and <see cref="LodRegion"/>'s constructor,
-/// neither of which is on either hash's code path — <see cref="GeometryAllocator"/> is untouched by
-/// (b) and <see cref="LodRegion.BuildMeshData"/> is a static pure builder — and the seam (b)
-/// changes needs a GL context and cannot be replayed headlessly. Under (b) both lines below are
+/// neither of which is on the hash's code path — <see cref="GeometryAllocator"/> is untouched by
+/// (b) — and the seam (b) changes needs a GL context and cannot be replayed headlessly. Under (b) the line below is
 /// byte-identical BY CONSTRUCTION and a match is not evidence; (b)'s gate is instead the new
 /// exact-equality facts over <see cref="GeometrySlice"/>'s derived draw parameters plus the
 /// <c>entity-binds</c> pixel check.</para>
 ///
-/// <para><b>What is folded, and what deliberately is not.</b> Fact 1 folds only POLICY-INDEPENDENT
+/// <para><b>What is folded, and what deliberately is not.</b> The fact folds only POLICY-INDEPENDENT
 /// state: per live client its <c>(clientId, unitCount)</c>, then <c>UsedUnits</c>, then
 /// <c>Capacity</c>. Capacity is folded deliberately — a policy that grows the pool more often is an
 /// observable regression even though it moves no pixel. Offsets, <c>FreeBlockCount</c> and
 /// <c>LargestFreeBlock</c> are NOT folded into the gate: a different allocation policy may
 /// legitimately move all three, and a gate that folded them would fail a correct change. They go on
-/// the separate <c>[d5offsets]</c> DIAGNOSTIC line instead, which is reported and never asserted.
-/// Fact 2 folds the drawn geometry itself, which no branch may move.</para>
+/// the separate <c>[d5offsets]</c> DIAGNOSTIC line instead, which is reported and never asserted.</para>
 ///
-/// <para><b>Determinism.</b> Both facts are exact and machine-independent. The workload sizes come
+/// <para><b>Determinism.</b> The fact is exact and machine-independent. The workload sizes come
 /// from a probe-local SplitMix64 seeded by fixed literals — not <c>System.Random</c>, whose
 /// sequence is a runtime implementation detail, and not the production SplitMix64, because a probe
 /// that seeds itself off production stops being a fixed workload the moment production retunes. No
@@ -408,125 +403,5 @@ public sealed class GeometryLayoutReplayProbe
 
         hash = FoldInt(hash, allocator.UsedUnits);
         return FoldInt(hash, allocator.Capacity);
-    }
-
-    // ---------------------------------------------------------------------------------------
-    // FACT 2 — the drawn geometry, which no branch may move.
-    // ---------------------------------------------------------------------------------------
-
-    /// <summary>
-    /// The far region coordinates. <c>LodColumnCaps</c> is process-global, reset only by
-    /// <c>WorldSeed.Apply</c> (which the parallel suite never calls), and xUnit runs test classes in parallel, so a near-origin build is contaminated by
-    /// whatever other class happened to mine a block — which is exactly why
-    /// <c>LodBuildPoolTests.RegionBuildsAreIdenticalWhicheverThreadRunsThem</c> and
-    /// <c>LodHeightSamplingTests.SeparableMinMatchesTheNestedWindowAtEveryLevel</c> are
-    /// intermittent. So this fact uses the 777 scale <c>LodColumnCapTests</c> uses (its comment
-    /// records that the rest of the suite stays near region index ~5) — but on a NEGATIVE Z,
-    /// because <c>LodColumnCapTests</c> itself mines at <c>rz = 777</c> and scans <c>rx</c> upward
-    /// from 777, and a gate must not share a chunk column with the one class that deliberately
-    /// writes caps.
-    /// </summary>
-    private const int FarRegionX = 777;
-
-    private const int FarRegionZ = -777;
-
-    /// <summary>How many consecutive region offsets the selection scan may try per level before
-    /// giving up on finding one of the two kinds.</summary>
-    private const int SelectionScanWindow = 24;
-
-    /// <summary>
-    /// THE DRAWN-GEOMETRY AUTHORITY. Builds real LOD region meshes at all three
-    /// <see cref="LodRegion.Levels"/> and folds what the draw call is derived from:
-    /// <c>Vertices.Count</c>, <c>Indices.Count</c>, <c>WaterVertices.Count</c>,
-    /// <c>WaterIndices.Count</c>, and the <see cref="ChunkGeometryPool.UnitsFor"/> result for each
-    /// of the two sides. <c>firstIndex</c>, <c>baseVertex</c> and the element count all derive from
-    /// these, so this is the quantity that must be invariant under EVERY branch of the round —
-    /// where a slice OFFSET may legitimately move under a new placement policy, the geometry it
-    /// points at may not.
-    ///
-    /// <para><b>The region set is SCANNED, not fixed.</b> Both kinds of region matter: one whose
-    /// <c>WaterVertices</c> list is non-empty (so a paired shell-plus-sheet allocation is exercised)
-    /// and one whose list is empty (so the one-sided landlocked case is too). Asserting that a
-    /// fixed coordinate has water would be asserting a property of the current terrain generator
-    /// blind, so the fact scans consecutive offsets for one of each instead and asserts what it
-    /// found. If a level's scan window turns up no water-free region, only the water-bearing half
-    /// is folded for that level and the <c>dry</c> field on the output line says so.</para>
-    /// </summary>
-    [Fact]
-    public void LodRegionDrawnGeometryIsIndependentOfPoolPlacement()
-    {
-        // (level, rx, rz) -> the build, collected then sorted so the fold order is fixed.
-        var selected = new List<(int Level, int Rx, int Rz, LodMeshData Data)>();
-        var wetLevels = 0;
-        var dryLevels = 0;
-
-        for (var level = 0; level < LodRegion.Levels.Length; level++)
-        {
-            (int Rx, int Rz, LodMeshData Data)? wet = null;
-            (int Rx, int Rz, LodMeshData Data)? dry = null;
-
-            for (var d = 0; d < SelectionScanWindow && (wet == null || dry == null); d++)
-            {
-                var rx = FarRegionX + d;
-                var data = LodRegion.BuildMeshData(level, rx, FarRegionZ);
-                if (data.WaterVertices.Count > 0) wet ??= (rx, FarRegionZ, data);
-                else dry ??= (rx, FarRegionZ, data);
-            }
-
-            Assert.True(wet != null,
-                $"level {level} found no water-bearing region in {SelectionScanWindow} offsets from " +
-                $"({FarRegionX}, {FarRegionZ}) — the paired-allocation case is unmeasured");
-
-            selected.Add((level, wet.Value.Rx, wet.Value.Rz, wet.Value.Data));
-            wetLevels++;
-            if (dry != null)
-            {
-                selected.Add((level, dry.Value.Rx, dry.Value.Rz, dry.Value.Data));
-                dryLevels++;
-            }
-        }
-
-        selected.Sort(static (a, b) =>
-        {
-            var byLevel = a.Level.CompareTo(b.Level);
-            if (byLevel != 0) return byLevel;
-            var byX = a.Rx.CompareTo(b.Rx);
-            return byX != 0 ? byX : a.Rz.CompareTo(b.Rz);
-        });
-
-        Assert.Equal(LodRegion.Levels.Length, wetLevels);
-
-        var hash = FnvOffsetBasis;
-        hash = FoldInt(hash, selected.Count);
-
-        var totalVertices = 0;
-        var totalWaterVertices = 0;
-        foreach (var (level, rx, rz, data) in selected)
-        {
-            // Every region actually produced a shell — a level whose builds came back empty would
-            // hash to a perfectly reproducible constant on both trees while measuring nothing.
-            Assert.True(data.Vertices.Count > 0,
-                $"level {level} region ({rx}, {rz}) built no terrain shell at all");
-
-            hash = FoldInt(hash, level);
-            hash = FoldInt(hash, rx);
-            hash = FoldInt(hash, rz);
-            hash = FoldInt(hash, data.Vertices.Count);
-            hash = FoldInt(hash, data.Indices.Count);
-            hash = FoldInt(hash, data.WaterVertices.Count);
-            hash = FoldInt(hash, data.WaterIndices.Count);
-            hash = FoldInt(hash, ChunkGeometryPool.UnitsFor(data.Vertices.Count, data.Indices.Count));
-            hash = FoldInt(hash,
-                ChunkGeometryPool.UnitsFor(data.WaterVertices.Count, data.WaterIndices.Count));
-
-            totalVertices += data.Vertices.Count;
-            totalWaterVertices += data.WaterVertices.Count;
-        }
-
-        Assert.True(totalWaterVertices > 0, "no selected region carried water — the fold is vacuous");
-
-        _output.WriteLine(
-            $"[d5hash-draw] hash=0x{hash:x16} regions={selected.Count} wetLevels={wetLevels} " +
-            $"dryLevels={dryLevels} verts={totalVertices} waterVerts={totalWaterVertices}");
     }
 }

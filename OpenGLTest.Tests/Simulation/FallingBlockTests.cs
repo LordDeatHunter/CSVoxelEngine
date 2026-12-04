@@ -1,6 +1,5 @@
 using System.Numerics;
 using VoxelEngine.Entities;
-using VoxelEngine.Lod;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
@@ -9,12 +8,11 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Simulation;
 
-[Collection("LOD column caps")]
 public sealed class FallingBlockTests
 {
     public FallingBlockTests() => TestContent.EnsureLoaded();
 
-    private static (ChunkManager Chunks, LodManager Lod, FluidManager Fluids, DropManager Drops,
+    private static (ChunkManager Chunks, FluidManager Fluids, DropManager Drops,
         FallingBlockManager Falling, ushort Stone, ushort Sand) Setup()
     {
         var chunks = new ChunkManager(null!);
@@ -22,7 +20,7 @@ public sealed class FallingBlockTests
         chunks.Chunks[Vector3.Zero].IsBlockDataReady = true;
         var stone = ContentRegistry.RequireBlock("stone").Id;
         var sand = ContentRegistry.RequireBlock("sand").Id;
-        return (chunks, new LodManager(null!), new FluidManager(), new DropManager(),
+        return (chunks, new FluidManager(), new DropManager(),
             new FallingBlockManager(), stone, sand);
     }
 
@@ -36,14 +34,14 @@ public sealed class FallingBlockTests
     [Fact]
     public void ToppledSandFallsAndLandsOnTheFloor()
     {
-        var (chunks, lod, fluids, drops, falling, stone, sand) = Setup();
+        var (chunks, fluids, drops, falling, stone, sand) = Setup();
         var chunk = chunks.Chunks[Vector3.Zero];
         for (var x = 0; x < 3; x++)
         for (var z = 0; z < 3; z++)
             chunk.SetBlockRaw(x, 0, z, stone, 0);
         chunk.SetBlockRaw(1, 3, 1, sand, 0);
 
-        Assert.True(falling.TryTopple(chunks, lod, fluids, 1, 3, 1));
+        Assert.True(falling.TryTopple(chunks, fluids, 1, 3, 1));
         Assert.Equal(BlockType.Air, chunks.GetBlockGlobal(1, 3, 1));
         Assert.Single(falling.Falling);
 
@@ -56,7 +54,7 @@ public sealed class FallingBlockTests
     [Fact]
     public void SandSlidesOffALonePillar()
     {
-        var (chunks, lod, fluids, drops, falling, stone, sand) = Setup();
+        var (chunks, fluids, drops, falling, stone, sand) = Setup();
         var chunk = chunks.Chunks[Vector3.Zero];
         for (var x = 0; x < 5; x++)
         for (var z = 0; z < 5; z++)
@@ -64,7 +62,7 @@ public sealed class FallingBlockTests
         chunk.SetBlockRaw(2, 1, 2, stone, 0);
         chunk.SetBlockRaw(2, 3, 2, sand, 0);
 
-        Assert.True(falling.TryTopple(chunks, lod, fluids, 2, 3, 2));
+        Assert.True(falling.TryTopple(chunks, fluids, 2, 3, 2));
 
         SettleAll(falling, chunks, drops, fluids);
 
@@ -86,7 +84,7 @@ public sealed class FallingBlockTests
     [Fact]
     public void ToppledTowerConservesEveryCube()
     {
-        var (chunks, lod, fluids, drops, falling, stone, sand) = Setup();
+        var (chunks, fluids, drops, falling, stone, sand) = Setup();
         var chunk = chunks.Chunks[Vector3.Zero];
         for (var x = 0; x < 7; x++)
         for (var z = 0; z < 7; z++)
@@ -97,7 +95,7 @@ public sealed class FallingBlockTests
 
         // Mine the bottom cube out from under the tower, like RemoveBlock does
         Assert.True(chunk.RemoveBlockAt(new Vector3(3, 1, 3), chunks));
-        Assert.True(falling.TryTopple(chunks, lod, fluids, 3, 2, 3));
+        Assert.True(falling.TryTopple(chunks, fluids, 3, 2, 3));
         Assert.Equal(2, falling.Falling.Count);
 
         SettleAll(falling, chunks, drops, fluids);
@@ -124,7 +122,7 @@ public sealed class FallingBlockTests
     [Fact]
     public void SevenTowerChainRebuildsFullyWithNoDrops()
     {
-        var (chunks, lod, fluids, drops, falling, stone, sand) = Setup();
+        var (chunks, fluids, drops, falling, stone, sand) = Setup();
         var chunk = chunks.Chunks[Vector3.Zero];
         for (var x = 0; x < 9; x++)
         for (var z = 0; z < 9; z++)
@@ -135,7 +133,7 @@ public sealed class FallingBlockTests
         // Mine the base: the six cubes above come down as one flagged batch, so every one
         // stacks and the column rebuilds at y 1..6 with nothing avalanching or popping out
         Assert.True(chunk.RemoveBlockAt(new Vector3(4, 1, 4), chunks));
-        Assert.True(falling.TryTopple(chunks, lod, fluids, 4, 2, 4));
+        Assert.True(falling.TryTopple(chunks, fluids, 4, 2, 4));
         Assert.Equal(6, falling.Falling.Count);
         Assert.All(falling.Falling, cube => Assert.True(cube.ChainCollapse));
 
@@ -151,7 +149,7 @@ public sealed class FallingBlockTests
     [Fact]
     public void SandSlidesOffSandPillarLikeStone()
     {
-        var (chunks, lod, fluids, drops, falling, stone, sand) = Setup();
+        var (chunks, fluids, drops, falling, stone, sand) = Setup();
         var chunk = chunks.Chunks[Vector3.Zero];
         for (var x = 0; x < 5; x++)
         for (var z = 0; z < 5; z++)
@@ -163,7 +161,7 @@ public sealed class FallingBlockTests
         // Mine the middle out: the top cube drops onto a lone sand support ringed by
         // air, which always slides — sand slumps like stone instead of stacking
         Assert.True(chunk.RemoveBlockAt(new Vector3(2, 2, 2), chunks));
-        Assert.True(falling.TryTopple(chunks, lod, fluids, 2, 3, 2));
+        Assert.True(falling.TryTopple(chunks, fluids, 2, 3, 2));
 
         // A lone grain is not a chain collapse, so it must slide rather than stack
         var lone = Assert.Single(falling.Falling);
@@ -189,12 +187,12 @@ public sealed class FallingBlockTests
     [Fact]
     public void SupportedSandNeverTopples()
     {
-        var (chunks, lod, fluids, _, falling, stone, sand) = Setup();
+        var (chunks, fluids, _, falling, stone, sand) = Setup();
         var chunk = chunks.Chunks[Vector3.Zero];
         chunk.SetBlockRaw(1, 0, 1, stone, 0);
         chunk.SetBlockRaw(1, 1, 1, sand, 0);
 
-        Assert.False(falling.TryTopple(chunks, lod, fluids, 1, 1, 1));
+        Assert.False(falling.TryTopple(chunks, fluids, 1, 1, 1));
         Assert.Empty(falling.Falling);
         Assert.Equal(sand, chunks.GetBlockGlobal(1, 1, 1));
     }
@@ -202,7 +200,7 @@ public sealed class FallingBlockTests
     [Fact]
     public void LiveCubeBlocksItsCellForPlacement()
     {
-        var (_, _, _, _, falling, _, sand) = Setup();
+        var (_, _, _, falling, _, sand) = Setup();
         falling.Spawn(new Vector3(2, 2, 2), sand);
 
         Assert.True(falling.OverlapsAny(2, 2, 2));
@@ -212,7 +210,7 @@ public sealed class FallingBlockTests
     [Fact]
     public void FallingCubeShovesPlayerAsideOneWay()
     {
-        var (chunks, _, _, _, _, _, sand) = Setup();
+        var (chunks, _, _, _, _, sand) = Setup();
         var camera = new Camera(null, null);
         camera.TestTeleport(new Vector3(1.5f, 1f, 1.5f), yaw: 0f, pitch: 0f);
         var cube = new FallingBlock(new Vector3(1.5f, 0.5f, 1.5f), sand);
@@ -228,7 +226,7 @@ public sealed class FallingBlockTests
     [Fact]
     public void WedgedCubeBreaksIntoDropsInsteadOfHovering()
     {
-        var (chunks, _, fluids, drops, falling, stone, sand) = Setup();
+        var (chunks, fluids, drops, falling, stone, sand) = Setup();
         chunks.Chunks[Vector3.Zero].SetBlockRaw(1, 1, 1, stone, 0);
         falling.Spawn(new Vector3(1, 1, 1), sand);
 

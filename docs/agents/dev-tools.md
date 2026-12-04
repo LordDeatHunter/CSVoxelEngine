@@ -172,7 +172,7 @@ amortized: about 0 on the frames that reuse the cached far map, the full far-box
 `FarShadowReuse` re-renders it, so its GPU figure is an average over cheap and expensive frames — see PERF_TODO F3; the GPU
 query ring is `ChunkDrawBatch.Slots + 2` deep, past how far the CPU can run ahead, so a GPU-bound frame's results
 still arrive instead of reading `--`), `reflect`,
-`lodPass` (the far terrain), `lodTrees` (its instanced tree proxies), `worldPass`, `entityPass`, `aoPass` (contact AO, see below), `waterPass`, `selectPass`, `postPass` (the tonemap resolve, see
+`lodPass` (the far terrain), `worldPass`, `entityPass`, `aoPass` (contact AO, see below), `waterPass`, `selectPass`, `postPass` (the tonemap resolve, see
 "Linear lighting" below), `uiPass` on the render side,
 and the `rendShell`/`screenshot`/`publish` frame shell —
 with its average and worst millisecond cost over the last second; `other` is the wall time no

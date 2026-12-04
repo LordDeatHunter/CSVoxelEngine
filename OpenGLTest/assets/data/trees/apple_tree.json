@@ -20,7 +20,5 @@
     "rim": "block"
   },
   "leafCluster": { "shape": "blob", "radius": 3, "hydration": 4, "tipMaxPx": 3, "minRadius": 2, "fullRadiusPx": 10 },
-  "vines": { "block": "block/hanging_apple", "chance": 0.12, "maxLength": 1 },
-  // Never drawn (the sky has no far LOD); only has to stay valid
-  "lod": { "crownHeight": [4, 6], "crownRadius": 3, "profile": "dome" }
+  "vines": { "block": "block/hanging_apple", "chance": 0.12, "maxLength": 1 }
 }

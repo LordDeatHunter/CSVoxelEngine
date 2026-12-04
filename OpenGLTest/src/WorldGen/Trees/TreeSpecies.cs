@@ -139,18 +139,6 @@ public sealed class TreeSpecies
     /// <summary>Post-growth features, each type at most once.</summary>
     public required IReadOnlyList<TreeFeatureSpec> Features { get; init; }
 
-    /// <summary>Lowest far-LOD crown height.</summary>
-    public required int CrownHeightMin { get; init; }
-
-    /// <summary>Highest far-LOD crown height.</summary>
-    public required int CrownHeightMax { get; init; }
-
-    /// <summary>Far-LOD crown radius.</summary>
-    public required int CrownRadius { get; init; }
-
-    /// <summary>Far-LOD crown silhouette.</summary>
-    public required LodCrownProfile LodProfile { get; init; }
-
     /// <summary>Worldgen placement, null when the species never generates naturally.</summary>
     public required TreeWorldgenRules? Worldgen { get; init; }
 }

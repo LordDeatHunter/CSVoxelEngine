@@ -1502,6 +1502,9 @@ public sealed class GameServerTests : IDisposable
         while (client.Inbound.TryDequeue(out _)) { }
 
         var distinct = NetworkConfig.NetLodBuildsPerPump + 2;
+        // Recorded up front, so every request builds instead of waiting for the scanner
+        for (var rx = 0; rx < distinct; rx++)
+            LodTestRegions.RecordStoneRegion(_world.GetLodManager().Cells, 0, rx, 0);
         void Request(int rx)
         {
             using var writer = new PacketWriter(NetMessage.LodRegionRequest);

@@ -4,7 +4,7 @@
 
 Replaces the heightmap far LOD (terrain noise shell, column caps, surface overrides, `lod-edits.bin`, the instanced
 tree proxies and their tile masks) with a voxel LOD downsampled from the world's real, final blocks: worldgen output,
-saved chunks and live edits. Backlog origin: `M-29` in `TODO.md`. Last updated 2026-12-03.
+saved chunks and live edits. Backlog origin: `M-29` in `TODO.md`. Last updated 2026-12-04.
 
 The user's requirements, verbatim in spirit: the LOD is the actual final generated world, grouped into bigger
 blocks (a placed ash wall seen from afar is an ash LOD cell); the world far out is generated slowly and passively
@@ -14,36 +14,18 @@ so the new one must be cheaper to draw than the old (`lodPass` + `lodTrees` ~23 
 
 ## In progress
 
-- [~] **`L-1` Data layer** - P0, M. `Lod/Cells/`: the cell rules (`LodCellRules`: which blocks count as solid,
-  fluid or clear, the representative block of a group), the per-chunk summary (`LodChunkCells`: 8x8x8 cells of 2
-  blocks, with the 4- and 8-block levels derived from it), the per-column record and the store (`LodCellStore`:
-  in memory, persisted per world under `lod/`), the background generator (`LodFarScanner`: nearest-first columns
-  around every focus, a loaded chunk read live, else the save, else `IWorldSource.Fill`, never registering a chunk),
-  and the stale-chunk queue every raw cell write feeds (`Chunk.MarkModified`), which replaces every per-edit-path LOD
-  hook.
+- [~] **`L-2`..`L-5` Voxel regions, exclusive drawing, old LOD removed, multiplayer** - P0, L. Landed in code:
+  `LodVoxelMesher` meshes a region from the store (null until every column is recorded; the region waits in
+  `LodRegionClaims._waiting` until `MarkColumnChanged`), groups per chunk volume in Z order (`LodGroup`), and
+  `LodCoverPass` draws a group only outside `LodConfig.NearHideChunks`, where no real chunk shows in full and no
+  faded-in finer region covers it (`LodRegion.OpaqueRuns`/`WaterRuns`, one indirect command per run, back faces
+  culled). The heightmap shell, column caps, surface overrides, `lod-edits.bin`, tree proxies, `TreeCanopy` and every
+  per-edit-path LOD hook are deleted. The server builds from its store, refuses a region it has not scanned yet and
+  invalidates the regions of every changed column; the wire carries the group table (protocol 136). Left: the old LOD
+  tests and the docs that still describe the old system, the loopback test, and `L-6`.
 
 ## Open
 
-- [ ] **`L-2` Voxel region mesher** - P0, M. `LodRegion.BuildMeshData` meshes a region's cells (level 0: 2-block,
-  1: 4-block, 2: 8-block) with face culling, per-cell AO, a coarse sky term from the cells above, one atlas tile per
-  cell (the "giant block" look), biome tint from the lattice, leaves with the 253 fill flag and water sheets at the
-  real fluid height. Vertices are grouped per chunk volume (column x cy) with a group table, so a pass can skip any
-  chunk-sized piece. Region borders always emit their faces (no cracks between levels or against hidden groups).
-  A region builds only once every column it covers has a record.
-- [ ] **`L-3` Exclusive drawing and the near rule** - P0, M. A chunk-sized group draws only where (a) it is outside
-  `LodNearHideChunks` of the camera horizontally, (b) its chunk is not loaded and meshed, and (c) no finer level's
-  region covering it is loaded. Exactly one of {chunk, L0, L1, L2} draws per volume, so the old height biases,
-  erosion and burial shells go. Fully visible regions stay one indirect command; straddling ones emit runs of
-  visible groups. LOD draws after `worldPass`, so the depth test rejects it under the chunks. Shadow and mirror
-  passes use the same visibility.
-- [ ] **`L-4` Delete the old LOD** - P0, M. `LodMeshBuilder`, `LodFaceEmitter`, `LodSkyExposure`, `LodSurface`,
-  `LodColumnCaps`, `LodEditState`(+reader, `lod-edits.bin`), every `LodTree*`/`LodProxy*` file, `LodFarRootCache`,
-  `LodTreeGpuPool`, the `TREE_PROXY` shader branches and programs, the `lodTrees` profiler row, the canopy
-  disturbed/added side tables if nothing else reads them, the per-edit-path `MarkEditedColumn`/`NotifyLodEdit`
-  calls, and the tests that pinned any of it.
-- [ ] **`L-5` Multiplayer** - P0, S. The server runs the scanner with every player as a focus and builds regions
-  from its store; `LodNetCodec` drops the tree payload and carries the group table; bump `NetFraming.ProtocolVersion`;
-  loopback test.
 - [ ] **`L-6` Measure and verify** - P1, S. Perf-lab worldgen and the shore pose, interleaved against the old LOD
   (PERF F27); a `VOXEL_SCRIPT` scenario that places an ash wall, flies away and screenshots it; a spawn scenario that
   screenshots the first frames for LOD near the player.

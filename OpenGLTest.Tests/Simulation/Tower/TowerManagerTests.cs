@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.TowerMobs;
-using VoxelEngine.Lod;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
@@ -20,7 +19,6 @@ namespace VoxelEngine.Tests.Simulation.Tower;
 /// in the tower; the scenario clear and the look-at line. Every record is synthetic, built inside one
 /// loaded chunk, so nothing depends on the world seed.
 /// </summary>
-[Collection("LOD column caps")]
 public sealed class TowerManagerTests
 {
     public TowerManagerTests() => TestContent.EnsureLoaded();
@@ -90,7 +88,7 @@ public sealed class TowerManagerTests
             chunk.SetBlockRaw(x, y, z, TowerPalette.DoorBlock, 0);
 
         var writer = new TowerBlockWriter(chunks, new FluidManager(), new LeafDecayManager(), new FallingBlockManager(),
-            new LodManager(null!), (_, _, _) => { }, null);
+            null);
         var towers = new TowerManager(writer, (_, _) => null);
         var record = TowerRecord.Build((5, -3), CenterX, CenterZ, 12,
         [

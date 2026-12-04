@@ -64,7 +64,6 @@ public class IgniteItem : Item
                     {
                         world.SpawnPrimedTnt(cell, hitId);
                         world.ScheduleFluidAround(cell);
-                        world.MarkLodColumnEdited(hx, hy, hz);
                     }
                     else
                     {

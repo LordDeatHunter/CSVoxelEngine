@@ -12,9 +12,10 @@ using VoxelEngine.Rendering.Geometry;
 namespace VoxelEngine.Lod;
 
 /// <summary>
-/// Manages far-terrain LOD regions across all LOD levels: a pool of
+/// Manages far-LOD regions across all LOD levels: a pool of
 /// <see cref="StreamingConfig.MaxConcurrentLodGenerations"/> BelowNormal LodGen threads
-/// builds region meshes from the heightmap cache (CPU only), the main thread uploads them into
+/// builds region meshes from the real-block cells the scanner records (<see cref="Cells"/>, CPU only), the main
+/// thread uploads them into
 /// the render manager's shared LOD <see cref="ChunkGeometryPool"/> with a per-frame cap and
 /// unloads regions that fall out of range. That constant ships at 1 — C5 measured a wider pool
 /// and declined it (the reasoning is on the constant) — but everything here is written for N
@@ -36,7 +37,6 @@ public class LodManager
     /// Render thread only, like the two chunk pools.
     /// </summary>
     private readonly ChunkGeometryPool? _lodGeometry;
-    private readonly LodTreeGpuPool? _trees;
 
     /// <summary>
     /// Finished region builds <see cref="ApplyCompletedMeshes"/> uploads per frame. Defaults to
@@ -46,7 +46,7 @@ public class LodManager
     public int UploadBudget { get; set; } = StreamingConfig.MaxLodUploadsPerFrame;
 
     /// <summary>
-    /// Where the far LOD reads its terrain: worldgen by default (<see cref="GeneratedWorldSource"/>),
+    /// Where the far LOD reads its biome tint: worldgen by default (<see cref="GeneratedWorldSource"/>),
     /// the world's own <see cref="ChunkManager.WorldSource"/> otherwise (World copies it). Set
     /// before <see cref="Start"/> (the LodGen <c>Thread.Start</c> publishes it) and never changed
     /// afterwards; read on the LodGen workers.
@@ -102,21 +102,15 @@ public class LodManager
     private Camera? _camera;
     private readonly LodRegionSet _regionSet;
     private readonly LodCoverPass _coverPass;
-    private readonly LodTreeCoverPass _treeCoverPass;
     private readonly LodRegionClaims _claims;
     private readonly LodWorkerPool _workers;
 
     /// <summary>Builds the manager's components. <paramref name="lodGeometry"/> is the shared LOD pool, or null headless (see <c>_lodGeometry</c>).</summary>
     public LodManager(ChunkGeometryPool? lodGeometry = null)
-        : this(lodGeometry, null) { }
-
-    internal LodManager(ChunkGeometryPool? lodGeometry, LodTreeGpuPool? trees)
     {
         _lodGeometry = lodGeometry;
-        _trees = trees;
         _regionSet = new LodRegionSet(Regions, RegionList);
         _coverPass = new LodCoverPass(_regionSet);
-        _treeCoverPass = new LodTreeCoverPass(_regionSet);
         _claims = new LodRegionClaims(this);
         _workers = new LodWorkerPool(this, _claims);
     }
@@ -188,14 +182,12 @@ public class LodManager
     public long CompletedBuildCount => _claims.CompletedBuildCount;
     /// <inheritdoc cref="LodRegionClaims.EnqueueCompletedMesh"/>
     internal void EnqueueCompletedMesh(LodMeshData data) => _claims.EnqueueCompletedMesh(data);
-    /// <inheritdoc cref="LodRegionClaims.MarkEditedColumn"/>
-    public event Action<int, int>? RelevantColumnEdited;
+    /// <inheritdoc cref="LodRegionClaims.MarkColumnChanged"/>
+    internal void MarkColumnChanged(int cx, int cz) => _claims.MarkColumnChanged(cx, cz);
 
-    public void MarkEditedColumn(int x, int z)
-    {
-        _claims.MarkEditedColumn(x, z);
-        RelevantColumnEdited?.Invoke(x, z);
-    }
+    /// <summary>Raised on the main thread for every chunk column whose record changed, after its regions were marked
+    /// for a rebuild: a server re-sends the far LOD of that column to its clients.</summary>
+    public event Action<int, int>? ColumnRecordChanged;
     /// <inheritdoc cref="LodRegionClaims.TakeDirtyRegion"/>
     internal (int Level, int X, int Z)? TakeDirtyRegion() => _claims.TakeDirtyRegion();
     /// <inheritdoc cref="LodRegionClaims.FindClosestNeededRegion"/>
@@ -228,6 +220,14 @@ public class LodManager
 
     public void Update(ChunkManager chunkManager, double deltaTime = 0)
     {
+        // Every column the scanner recorded or an edit re-read since the last frame rebuilds its regions; drained
+        // without a camera too, so a server (which builds regions on request) still hears of every change
+        while (Cells.TryDequeueChanged(out var cx, out var cz))
+        {
+            _claims.MarkColumnChanged(cx, cz);
+            ColumnRecordChanged?.Invoke(cx, cz);
+        }
+
         if (_camera == null) return;
 
         var camChunk = (_camera.Position / Chunk.Size).Floor();
@@ -264,13 +264,9 @@ public class LodManager
         foreach (var region in RegionList)
             region.Lifetime = Math.Min(LodRegion.MAX_LIFETIME, region.Lifetime + fadeStep);
 
-        // The flags depend only on which chunks are loaded and meshed (MeshVersion), which regions
-        // exist (_regionSetVersion) and the camera chunk (the distance early-out in
-        // IsCoveredByChunks), so the pass is skipped while none of them moved. A region added above
-        // starts with IsBuried == false; the add bumps the region-set version, so the pass always runs
-        // in the frame a region appears and never draws a shell for a frame it should not.
-        UpdateCoverFlags(chunkManager, camChunk);
-        _treeCoverPass.Update(chunkManager);
+        // A region added above draws nothing until this pass gives it its runs; the add bumps the region-set
+        // version, so the pass runs in the very frame it appears
+        UpdateCoverFlags(chunkManager, camChunk, deltaTime);
     }
 
     /// <summary>
@@ -303,17 +299,17 @@ public class LodManager
             // The key stays in _queued so the builder does not spin on it. The LodRegion
             // constructor's throw for this case was unreachable in every headless test, and this
             // is what lets a headless World drive Update over real terrain.
-            if (_lodGeometry == null && (data.Vertices.Count > 0 || data.WaterVertices.Count > 0 || data.Trees.Count > 0))
+            if (_lodGeometry == null && (data.Vertices.Count > 0 || data.WaterVertices.Count > 0))
             {
                 MeshBuffers.Return(data.Vertices, data.Indices, data.WaterVertices, data.WaterIndices);
                 uploaded++;
                 continue;
             }
 
-            // Construct the complete replacement first. A failed terrain/tree upload leaves
-            // the old resident and visible, with all newly allocated slices rolled back.
+            // Construct the complete replacement first. A failed upload leaves the old resident and visible, with
+            // all newly allocated slices rolled back.
             LodRegion region;
-            try { region = new LodRegion(_lodGeometry, _trees, data); }
+            try { region = new LodRegion(_lodGeometry, data); }
             finally { MeshBuffers.Return(data.Vertices, data.Indices, data.WaterVertices, data.WaterIndices); }
             if (Regions.TryRemove(key, out var replaced))
             {
@@ -327,7 +323,8 @@ public class LodManager
     }
 
     /// <inheritdoc cref="LodCoverPass.UpdateCoverFlags"/>
-    internal void UpdateCoverFlags(ChunkManager chunkManager, Vector3 camChunk) => _coverPass.UpdateCoverFlags(chunkManager, camChunk);
+    internal void UpdateCoverFlags(ChunkManager chunkManager, Vector3 camChunk, double deltaTime = 0) =>
+        _coverPass.UpdateCoverFlags(chunkManager, camChunk, deltaTime);
 
     /// <summary>
     /// Binds the camera without starting any LodGen worker: a multiplayer client's regions arrive
@@ -338,13 +335,13 @@ public class LodManager
 
     /// <summary>
     /// Adds a far-LOD region built by the server, uploading its mesh to this client's LOD pool and
-    /// handing it to the same lifetime/burial machinery as a locally built one. A key already
-    /// present is left alone (a rebuild the client did not ask for is stale).
+    /// handing it to the same lifetime and cover machinery as a locally built one; it replaces a region already
+    /// at its key.
     /// </summary>
     public void AddStreamedRegion(LodMeshData data)
     {
         var key = (data.Level, data.X, data.Z);
-        var region = new LodRegion(_lodGeometry, _trees, data);
+        var region = new LodRegion(_lodGeometry, data);
         if (Regions.TryRemove(key, out var replaced))
         {
             region.Lifetime = replaced.Lifetime;

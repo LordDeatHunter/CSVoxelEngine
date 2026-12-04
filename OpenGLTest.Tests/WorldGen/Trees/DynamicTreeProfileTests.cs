@@ -49,10 +49,6 @@ public sealed class DynamicTreeProfileTests
             Assert.Same(legacy, TreeGenerator.SpeciesByBiome[(int)Biome.Jungle]);
             var legacyReach = TreeGenerator.ReachHorizontal;
             Assert.Equal((legacyReach + Chunk.Size - 1) / Chunk.Size, TreeGenerator.ReachChunkRadius);
-            Assert.Equal(legacyReach, TreeGenerator.FellPoisonRadiusFor(legacy.WoodId));
-            foreach (var dynamic in new[] { canopy, giant })
-                Assert.True(TreeGenerator.FellPoisonRadiusFor(dynamic.WoodId)
-                    >= TreeRasterizer.ReachOf(dynamic).Horizontal);
             WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
             Assert.True(TreeGenerator.ReachHorizontal >= TreeRasterizer.ReachOf(giant).Horizontal);
             Assert.True(TreeGenerator.ReachHorizontal >= TreeRasterizer.ReachOf(canopy).Horizontal);

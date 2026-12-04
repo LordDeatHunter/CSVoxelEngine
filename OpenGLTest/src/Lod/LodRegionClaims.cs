@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Numerics;
 using System.Threading;
 using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Lod;
 
@@ -20,6 +19,10 @@ internal sealed class LodRegionClaims(LodManager owner)
 
     private readonly ConcurrentDictionary<(int Level, int X, int Z), byte> _queued = new();
     private readonly ConcurrentDictionary<(int Level, int X, int Z), byte> _dirtyRegions = new();
+
+    // Claimed regions whose build found a column not scanned yet: they keep their _queued claim (so the scan moves
+    // on past them) and go back to _dirtyRegions when one of their columns is recorded (MarkColumnChanged)
+    private readonly ConcurrentDictionary<(int Level, int X, int Z), byte> _waiting = new();
     private readonly ConcurrentQueue<LodMeshData> _completedMeshes = new();
     private long _completedBuildCount;
 
@@ -28,7 +31,7 @@ internal sealed class LodRegionClaims(LodManager owner)
     /// the key out and removed by <see cref="ReleaseRegion"/> once the build has been enqueued.
     /// It is the ONLY thing that stops two workers building the same region concurrently, which
     /// neither <c>_queued</c> nor <c>_dirtyRegions</c> can do -- a key stays in <c>_queued</c> for
-    /// its whole build, and <see cref="MarkEditedColumn"/> re-dirties exactly those keys. Item C5.
+    /// its whole build, and <see cref="MarkColumnChanged"/> re-dirties exactly those keys. Item C5.
     /// </summary>
     private readonly ConcurrentDictionary<(int Level, int X, int Z), byte> _building = new();
 
@@ -89,31 +92,19 @@ internal sealed class LodRegionClaims(LodManager owner)
     }
 
     /// <summary>
-    /// Marks the LOD regions (on every level) whose sampling window covers the edited
-    /// column for rebuild. An edit near a region border can affect adjacent regions.
+    /// Marks the region of every level that holds chunk column (<paramref name="cx"/>, <paramref name="cz"/>) for a
+    /// rebuild, because the column's record changed (scanned, or a chunk of it edited): a region that is loaded or
+    /// claimed is rebuilt, and one that waited for this column is tried again. A region reads only its own columns,
+    /// so no neighbor is affected.
     /// </summary>
-    public void MarkEditedColumn(int x, int z)
+    public void MarkColumnChanged(int cx, int cz)
     {
         for (var level = 0; level < LodRegion.Levels.Length; level++)
         {
-            var spec = LodRegion.Levels[level];
-            // Any effective-height edit can change a root anchor within its fixed window;
-            // that root's tree can then reach another region. Disturbed crowns also need
-            // the existing two-reach suppression footprint.
-            var reach = LodTreeAnchor.EditReach(spec, TreeGenerator.ReachHorizontal,
-                TreeCanopy.IsDisturbed(x, z));
-            var (rxMin, rxMax) = LodTreeAnchor.RegionRange(x, spec, reach);
-            var (rzMin, rzMax) = LodTreeAnchor.RegionRange(z, spec, reach);
-
-            for (var rx = rxMin; rx <= rxMax; rx++)
-            for (var rz = rzMin; rz <= rzMax; rz++)
-            {
-                var key = (level, rx, rz);
-                // Only rebuild regions that are loaded or being built; anything else picks
-                // up the column caps when it gets built later
-                if (_queued.ContainsKey(key))
-                    _dirtyRegions.TryAdd(key, 0);
-            }
+            var span = LodRegion.Levels[level].RegionBlocks / Chunk.Size;
+            var key = (level, MathUtils.FloorDiv(cx, span), MathUtils.FloorDiv(cz, span));
+            if (_waiting.TryRemove(key, out _) || _queued.ContainsKey(key))
+                _dirtyRegions.TryAdd(key, 0);
         }
     }
 
@@ -129,13 +120,13 @@ internal sealed class LodRegionClaims(LodManager owner)
     /// <see cref="ReleaseRegion"/> -- see <see cref="TryBuildOneRegion"/>. The <c>_building</c>
     /// probe at the top of the loop is a cheap PRE-FILTER and never the guarantee; the
     /// registration gated on <c>TryAdd</c>'s result, taken inside the same take, is. The window the
-    /// pre-filter alone leaves open is the subtlest fact of item C5: <see cref="MarkEditedColumn"/>
+    /// pre-filter alone leaves open is the subtlest fact of item C5: <see cref="MarkColumnChanged"/>
     /// re-dirties any key that is still in <c>_queued</c>, and a key stays in <c>_queued</c> for
     /// its whole build, so between worker A's <c>TryRemove</c> here and any registration made after
     /// the return, the main thread can re-add that same key and worker B can take it. Two builds of
     /// one region then run concurrently and apply in COMPLETION order, so the older snapshot can
     /// land last: a stale LOD shell left standing over a freshly mined column, which is exactly
-    /// what the region's column caps exist to prevent. An advisory mark plus an unchecked TryAdd
+    /// what the rebuild exists to prevent. An advisory mark plus an unchecked TryAdd
     /// after the return does not close that; branching on the TryAdd result does.
     /// </summary>
     internal (int Level, int X, int Z)? TakeDirtyRegion()
@@ -171,7 +162,7 @@ internal sealed class LodRegionClaims(LodManager owner)
     /// children cover well inside their ring is skipped (<see cref="LodRegion.IsSupersededByFinerRing"/>), so a
     /// new world or a long teleport builds the finest level under the camera and never a coarse shell there.
     /// Internal (rather than private) because it is the only path that fills <c>_queued</c>, and
-    /// <see cref="MarkEditedColumn"/> refuses to mark a region that is not in it — so a test of the
+    /// <see cref="MarkColumnChanged"/> refuses to mark a region that is not in it — so a test of the
     /// dirty-set drain can only produce a dirty region by going through this scan first.
     ///
     /// The returned key is ALREADY registered in <c>_building</c> and the caller must hand it to
@@ -315,7 +306,10 @@ internal sealed class LodRegionClaims(LodManager owner)
         try
         {
             using var _ = TraceRecorder.Zone("lodBuild");
-            EnqueueCompletedMesh(LodRegion.BuildMeshData(key.Level, key.X, key.Z, _owner.MeshBuffers, source: _owner.WorldSource));
+            var data = LodRegion.BuildMeshData(key.Level, key.X, key.Z, _owner.Cells, _owner.WorldSource,
+                _owner.MeshBuffers);
+            if (data == null) _waiting.TryAdd(key, 0);
+            else EnqueueCompletedMesh(data);
         }
         finally
         {
@@ -326,13 +320,18 @@ internal sealed class LodRegionClaims(LodManager owner)
     }
 
     /// <summary>Drops a region's <c>_queued</c> claim on the main thread, so the closest-needed scan may claim it again: <see cref="LodManager.Update"/>'s unload loop and <see cref="LodManager.ApplyCompletedMeshes"/>' out-of-range drop. Idempotent.</summary>
-    internal void Unqueue((int Level, int X, int Z) key) => _queued.TryRemove(key, out _);
+    internal void Unqueue((int Level, int X, int Z) key)
+    {
+        _queued.TryRemove(key, out _);
+        _waiting.TryRemove(key, out _);
+    }
 
     /// <summary>The claims half of <see cref="LodManager.ReleaseAll"/>, under its precondition: empties every claim set and hands every waiting build's lists back to <see cref="LodManager.MeshBuffers"/>. Main thread only.</summary>
     internal void ReleaseClaims()
     {
         _queued.Clear();
         _dirtyRegions.Clear();
+        _waiting.Clear();
         _building.Clear();
 
         while (_completedMeshes.TryDequeue(out var data))

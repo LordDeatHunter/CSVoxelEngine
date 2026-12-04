@@ -37,7 +37,6 @@ public enum ProfileSection
     ShadowFar,
     Reflection,
     LodPass,
-    LodTrees,
     WorldPass,
     EntityPass,
     AoPass,
@@ -87,7 +86,7 @@ public static class FrameProfiler
         "camera", "chunkUnld", "chunkApply", "chunkDirty", "lod", "entities",
         "fluidWake", "fluidTick", "leafDecay", "raycast", "breaking",
         "progUpdate", "usePlace", "debugLog", "player", "save",
-        "lighting", "shadowNear", "shadowFar", "reflect", "lodPass", "lodTrees", "worldPass", "entityPass", "aoPass", "waterPass",
+        "lighting", "shadowNear", "shadowFar", "reflect", "lodPass", "worldPass", "entityPass", "aoPass", "waterPass",
         "cloudPass", "raysPass", "godPass", "selectPass", "bloomPass", "postPass", "uiPass",
         "rendShell", "screenshot", "publish",
     ];
