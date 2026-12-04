@@ -3,6 +3,8 @@
 File tree (part 4 of 4): DevStudio, the dedicated server, the wiki exporter, the test project, `USER_TODO.md` and `tools/`.
 
 ```
+.github/workflows/                    # CI: wiki.yml builds and deploys the wiki; release.yml publishes win/linux zips of the game
+                                      #   and server to a GitHub Release when a pushed commit message has [release] (dev-tools.md, "Releases")
 OpenGLTest.DevStudio/                 # the preview and authoring tool (ITEMS, ENTITIES, TREES and QUESTS tabs)
   VoxelEngine.DevStudio.csproj        # the project file (references the game project)
   GlobalUsings.cs                     # VoxelEngine.Core and the Shader alias

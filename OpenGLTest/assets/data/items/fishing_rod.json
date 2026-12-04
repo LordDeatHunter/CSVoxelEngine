@@ -1,0 +1,9 @@
+{ "name": "Fishing Rod", "texture": "assets/textures/items/fishing_rod.png",
+  "description": "Hold right-click to wind up and let go to cast; right-click again to reel in. Crouch and right-click to bait the hook. When a fish bites, hold left and right click to keep the marker in the zone.",
+  // A cork-gripped rod with a reel (placeholder art: tools/generate-fishing-art.py, USER_TODO.md). Its line leaves the
+  // held model's tip and runs to the hook, which hangs a little below the tip until a cast throws the lure out
+  // (Simulation/Fishing). Each fish landed wears it by one use.
+  "heldModel": "assets/models/item/fishing_rod.bbmodel",
+  "display": { "rotation": [-20, 10, 0], "translation": [0, 0.1, 0], "scale": 1.2 },
+  "durability": 96,
+  "rod": { "castSpeed": 20, "line": { "thickness": 0.35, "color": [228, 226, 216] } } }

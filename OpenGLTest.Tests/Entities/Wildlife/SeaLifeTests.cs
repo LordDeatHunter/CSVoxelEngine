@@ -121,6 +121,31 @@ public sealed class SeaLifeTests
     }
 
     [Fact]
+    public void ASwimmerAlarmsAFishFromFurtherThanSomeoneOutOfTheWater()
+    {
+        var fish = (Fish)Spawned(NewManager(), WildlifeKind.Cod, new Vector3(8f, 5f, 8f));
+        var between = (Fish.AlertRange(false, swimmer: false) + Fish.AlertRange(false, swimmer: true)) / 2f;
+
+        Assert.False(fish.Heeds([PlayerAt(8f + between, 5.5f, 8f)]), "a fish fled someone out of the water beyond its range");
+        Assert.True(fish.Heeds([new StubTarget(new Vector3(8f + between, 5.5f, 8f)) { IsInWater = true }]));
+    }
+
+    [Fact]
+    public void AThreatScaresAFishOffALureThatWasDrawingIt()
+    {
+        var chunks = MobTestWorld.Pool(PoolDepth);
+        var manager = NewManager();
+        var fish = (Fish)Spawned(manager, WildlifeKind.Cod, new Vector3(8f, 3f, 8f));
+        fish.DrawTo(new Vector3(8f, PoolDepth + 0.9f, 10f));
+        Assert.True(fish.IsLured);
+
+        RunUntil(manager, chunks, [PlayerAt(9f, 5.5f, 8f)], 0.5f, () => !fish.IsLured);
+
+        Assert.False(fish.IsLured);
+        Assert.False(fish.TakesLure, "a scared fish came straight back for the lure");
+    }
+
+    [Fact]
     public void ASharkBitesASwimmerInReachAndNobodyOutOfItsRange()
     {
         var chunks = MobTestWorld.Pool(PoolDepth);

@@ -1,0 +1,210 @@
+{
+    "meta": {
+        "format_version": "4.0",
+        "model_format": "free",
+        "box_uv": false
+    },
+    "name": "fishing_bobber",
+    "resolution": {
+        "width": 32,
+        "height": 32
+    },
+    "textures": [
+        {
+            "id": "0",
+            "name": "fishing_bobber.png",
+            "source": "fishing_bobber.png",
+            "width": 32,
+            "height": 32,
+            "uv_width": 32,
+            "uv_height": 32,
+            "particle": false,
+            "use_as_default": false,
+            "render_mode": "default"
+        }
+    ],
+    "elements": [
+        {
+            "name": "keel",
+            "box_uv": false,
+            "rescale": false,
+            "locked": false,
+            "from": [-1, -3, -1],
+            "to": [1, -2, 1],
+            "autouv": 0,
+            "color": 0,
+            "origin": [0, 0, 0],
+            "rotation": [0, 0, 0],
+            "type": "cube",
+            "uuid": "4e110000-0000-4000-8000-00f200000001",
+            "faces": {
+                "north": {
+                    "uv": [0, 0, 2, 1],
+                    "texture": 0
+                },
+                "south": {
+                    "uv": [2, 0, 4, 1],
+                    "texture": 0
+                },
+                "west": {
+                    "uv": [4, 0, 6, 1],
+                    "texture": 0
+                },
+                "east": {
+                    "uv": [6, 0, 8, 1],
+                    "texture": 0
+                },
+                "up": {
+                    "uv": [8, 0, 10, 2],
+                    "texture": 0
+                },
+                "down": {
+                    "uv": [10, 0, 12, 2],
+                    "texture": 0
+                }
+            }
+        },
+        {
+            "name": "belly",
+            "box_uv": false,
+            "rescale": false,
+            "locked": false,
+            "from": [-2, -2, -2],
+            "to": [2, 0.5, 2],
+            "autouv": 0,
+            "color": 0,
+            "origin": [0, 0, 0],
+            "rotation": [0, 0, 0],
+            "type": "cube",
+            "uuid": "4e110000-0000-4000-8000-00f200000002",
+            "faces": {
+                "north": {
+                    "uv": [12, 0, 16, 2],
+                    "texture": 0
+                },
+                "south": {
+                    "uv": [16, 0, 20, 2],
+                    "texture": 0
+                },
+                "west": {
+                    "uv": [20, 0, 24, 2],
+                    "texture": 0
+                },
+                "east": {
+                    "uv": [24, 0, 28, 2],
+                    "texture": 0
+                },
+                "up": {
+                    "uv": [28, 0, 32, 4],
+                    "texture": 0
+                },
+                "down": {
+                    "uv": [0, 4, 4, 8],
+                    "texture": 0
+                }
+            }
+        },
+        {
+            "name": "cap",
+            "box_uv": false,
+            "rescale": false,
+            "locked": false,
+            "from": [-1.5, 0.5, -1.5],
+            "to": [1.5, 2, 1.5],
+            "autouv": 0,
+            "color": 0,
+            "origin": [0, 0, 0],
+            "rotation": [0, 0, 0],
+            "type": "cube",
+            "uuid": "4e110000-0000-4000-8000-00f200000003",
+            "faces": {
+                "north": {
+                    "uv": [4, 4, 7, 6],
+                    "texture": 0
+                },
+                "south": {
+                    "uv": [7, 4, 10, 6],
+                    "texture": 0
+                },
+                "west": {
+                    "uv": [10, 4, 13, 6],
+                    "texture": 0
+                },
+                "east": {
+                    "uv": [13, 4, 16, 6],
+                    "texture": 0
+                },
+                "up": {
+                    "uv": [16, 4, 19, 7],
+                    "texture": 0
+                },
+                "down": {
+                    "uv": [19, 4, 22, 7],
+                    "texture": 0
+                }
+            }
+        },
+        {
+            "name": "antenna",
+            "box_uv": false,
+            "rescale": false,
+            "locked": false,
+            "from": [-0.5, 2, -0.5],
+            "to": [0.5, 4.5, 0.5],
+            "autouv": 0,
+            "color": 0,
+            "origin": [0, 0, 0],
+            "rotation": [0, 0, 0],
+            "type": "cube",
+            "uuid": "4e110000-0000-4000-8000-00f200000004",
+            "faces": {
+                "north": {
+                    "uv": [22, 4, 23, 6],
+                    "texture": 0
+                },
+                "south": {
+                    "uv": [23, 4, 24, 6],
+                    "texture": 0
+                },
+                "west": {
+                    "uv": [24, 4, 25, 6],
+                    "texture": 0
+                },
+                "east": {
+                    "uv": [25, 4, 26, 6],
+                    "texture": 0
+                },
+                "up": {
+                    "uv": [26, 4, 27, 5],
+                    "texture": 0
+                },
+                "down": {
+                    "uv": [27, 4, 28, 5],
+                    "texture": 0
+                }
+            }
+        }
+    ],
+    "outliner": [
+        {
+            "name": "Bobber",
+            "origin": [0, 0, 0],
+            "color": 0,
+            "uuid": "4e110000-0000-4000-8000-00f200000100",
+            "export": true,
+            "mirror_uv": false,
+            "isOpen": true,
+            "locked": false,
+            "visibility": true,
+            "autouv": 0,
+            "rotation": [0, 0, 0],
+            "children": [
+                "4e110000-0000-4000-8000-00f200000001",
+                "4e110000-0000-4000-8000-00f200000002",
+                "4e110000-0000-4000-8000-00f200000003",
+                "4e110000-0000-4000-8000-00f200000004"
+            ]
+        }
+    ],
+    "animations": []
+}

@@ -130,6 +130,9 @@ public enum NetMessage : byte
     /// <summary>Server to a client: their group (<see cref="GroupNetCodec.WriteState"/>), on join, after each of their
     /// actions and whenever its members or who of them is online changed.</summary>
     GroupState = 95,
+    /// <summary>Server to a client: its reel minigame's bar (<see cref="Simulation.Fishing.FishingBarState.WriteNet"/>),
+    /// every pump while one is up and once with none when it goes.</summary>
+    FishingState = 96,
 }
 
 /// <summary>
@@ -492,8 +495,12 @@ public static class NetFraming
     /// client would never draw them.
     /// 136: a far-LOD region is meshed from real blocks and carries its chunk-volume group table instead of tree
     /// proxies and column chunk ranges (<c>LodNetCodec</c>); the server refuses a region it has not scanned yet and
-    /// invalidates a region whenever one of its column records changes.</summary>
-    public const int ProtocolVersion = 136;
+    /// invalidates a region whenever one of its column records changes.
+    /// 137: fishing: the <see cref="NetIntentKind.FishCast"/>, <see cref="NetIntentKind.FishReel"/>,
+    /// <see cref="NetIntentKind.FishInput"/> and <see cref="NetIntentKind.FishBait"/> intents, the
+    /// <see cref="NetEntityKind.Lure"/> entity, the <see cref="NetMessage.FishingState"/> bar and the held rod's bait at
+    /// the end of each <see cref="NetMessage.PlayerList"/> entry; an older peer would misread all of them.</summary>
+    public const int ProtocolVersion = 137;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

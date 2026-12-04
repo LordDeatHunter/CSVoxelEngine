@@ -7,7 +7,7 @@ namespace VoxelEngine.Networking;
 /// shape (<see cref="NetEntity"/> documents what each kind puts in the fields). The server writes the list
 /// through <see cref="Write"/> and the client reads it back through <see cref="Read"/>, so the two can never
 /// drift apart. A short frame throws <see cref="System.IO.EndOfStreamException"/>, which the client answers by
-/// leaving the server. Only a drop, a primed TNT and a falling block carry a block or item id in the item field
+/// leaving the server. Only a drop, a primed TNT, a falling block and a lure (its bait) carry a block or item id in the item field
 /// (<see cref="CarriesContentId"/>), so only theirs goes through the client's <see cref="WireIds"/>; a mob's look,
 /// tier or phase there is plain data. GL-free and content-free.
 /// </summary>
@@ -52,5 +52,5 @@ public static class NetEntityCodec
 
     /// <summary>Whether a kind's <see cref="NetEntity.ItemId"/> is a block or item id rather than mob data.</summary>
     internal static bool CarriesContentId(NetEntityKind kind) =>
-        kind is NetEntityKind.Drop or NetEntityKind.PrimedTnt or NetEntityKind.FallingBlock;
+        kind is NetEntityKind.Drop or NetEntityKind.PrimedTnt or NetEntityKind.FallingBlock or NetEntityKind.Lure;
 }

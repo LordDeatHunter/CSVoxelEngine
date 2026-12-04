@@ -449,6 +449,7 @@ public sealed class VisualScenario
             },
             "waystone" => ReadWaystone(element, index),
             "forge" => ReadForge(element, index),
+            "fish" => ReadFish(element, index),
             "sideconfig" => ReadSideConfig(element, index),
             "chat" => ReadChat(element, index),
             "quests" => ReadQuests(element, index),
@@ -630,6 +631,32 @@ public sealed class VisualScenario
         if (value.ValueKind != JsonValueKind.Array || value.GetArrayLength() != 2)
             throw new InvalidOperationException($"Step {index} needs '{field}' as [x, y].");
         return new Vector2((float)value[0].GetDouble(), (float)value[1].GetDouble());
+    }
+
+    // fish drives the fishing rod in hand: "action" menu (the bait menu a crouched right-click opens), bait (with "item",
+    // a bait item's file name: picked in that menu), cast (with "strength" 0..1, default 1: a wind-up let go), bite (the
+    // nearest calm fish takes the floating lure at once), hold (with "side" left, right or none: the reel minigame's
+    // buttons held from now on) or reel (the lure reeled in).
+    private static VisualStep ReadFish(JsonElement element, int index)
+    {
+        var action = ReadChoice(element, index, "fish", "action", ["menu", "bait", "cast", "bite", "hold", "reel"]);
+        return action switch
+        {
+            "bait" => new VisualStep
+            {
+                Op = "fish",
+                Action = action,
+                Text = element.TryGetProperty("item", out var item) && item.GetString() is { Length: > 0 } name
+                    ? name
+                    : throw new InvalidOperationException($"Step {index} (fish bait) needs 'item', a bait item's file name."),
+            },
+            "cast" => new VisualStep { Op = "fish", Action = action, Scale = ReadOptionalFloat(element, "strength") ?? 1f },
+            "hold" => new VisualStep
+            {
+                Op = "fish", Action = action, Text = ReadChoice(element, index, "fish hold", "side", ["left", "right", "none"]),
+            },
+            _ => new VisualStep { Op = "fish", Action = action },
+        };
     }
 
     // forge drives the anvil's recipe list like a player's clicks: "action" open (with "pos" [x, y, z], the anvil's cell:

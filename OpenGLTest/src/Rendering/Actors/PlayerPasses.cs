@@ -11,6 +11,7 @@ using VoxelEngine.Networking.Client;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Posing;
+using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.UI;
 
 namespace VoxelEngine.Rendering.Actors;
@@ -31,8 +32,13 @@ internal sealed class PlayerPasses : IDisposable
     private uint _whiteTex;
     private Dictionary<string, Mesh> _playerMeshes = new();
 
-    // A bow string's rods, one unit cube per string color, stretched per segment (BowString.Segment)
+    // Rods of a bow string, a fishing line or a hook: one unit cube per color, stretched per segment (BowString.Segment)
     private readonly Dictionary<Rgba, Mesh> _stringRods = new();
+
+    // The cast lure's bobber model and skin, loaded on the first lure drawn
+    private const string BobberModelPath = "assets/models/item/fishing_bobber.bbmodel";
+    private Mesh? _bobberMesh;
+    private uint _bobberTexture;
 
     // Armor shells, built on first use per (part, piece): the part's cuboids grown a little and tinted by the piece
     private readonly Dictionary<(string Part, ushort Piece), Mesh> _armorMeshes = new();
@@ -45,6 +51,19 @@ internal sealed class PlayerPasses : IDisposable
 
     /// <summary>The armor the local player wears, set once a frame by the world renderer; the mirror pass reads it too.</summary>
     internal ArmorLook LocalArmor { get; set; } = ArmorLook.None;
+
+    /// <summary>What a player's held fishing rod shows (where its line ends, its bait), by player id and the bait on the
+    /// held rod's hook, set by the world renderer; the local player's own is <see cref="LocalAnglerId"/>'s.</summary>
+    internal Func<int, ushort, AnglerLook>? AnglerOf { get; set; }
+
+    /// <summary>The local player's id among the anglers (0 in singleplayer, the session's own id when connected).</summary>
+    internal int LocalAnglerId { get; set; }
+
+    /// <summary>The bait on the local player's held rod, set once a frame by the world renderer.</summary>
+    internal ushort LocalBait { get; set; }
+
+    // The hook's rods: a dull iron
+    private static readonly Rgba HookColor = new(96, 100, 108);
 
     /// <summary>Blockbench project behind the player model; a missing or broken file falls back to built-in Steve.</summary>
     internal const string PlayerModelPath = "assets/models/player/player.bbmodel";
@@ -189,6 +208,9 @@ internal sealed class PlayerPasses : IDisposable
         var model = HeldItemPose.SpriteMatrix(remote.Model, item, remote.Eye, remote.Yaw, remote.Pitch, 0f, offhand);
         if (DrawItemSprite(item, 0, model, viewProj, light, inHand: true) && item.Bow is { } bow)
             DrawBowString(remote.Model, bow, model, remote.Eye, remote.Yaw, remote.Pitch, 0f, viewProj, light);
+        if (!offhand && item.Rod is { } rod)
+            DrawRodLine(rod, model, 0f, AnglerOf?.Invoke(remote.Id, remote.HeldBait) ?? default, Vector3Utils.FromYawPitch(remote.Yaw, 0f),
+                viewProj, light);
         _owner.BindEntityTextures(false);
     }
 
@@ -296,6 +318,10 @@ internal sealed class PlayerPasses : IDisposable
             if (type.Bow is { } bow)
                 DrawBowString(player, bow, model, camera.Position, camera.PlayerYaw, camera.Pitch, backOffset, viewProj,
                     light);
+            if (!offhand && type.Rod is { } rod)
+                DrawRodLine(rod, model, backOffset / PlayerModel.FirstPersonBodyBack,
+                    AnglerOf?.Invoke(LocalAnglerId, LocalBait) ?? default, Vector3Utils.FromYawPitch(camera.PlayerYaw, 0f), viewProj,
+                    light);
             _owner.BindWorldTextures();
             return;
         }
@@ -347,23 +373,105 @@ internal sealed class PlayerPasses : IDisposable
         var (top, nock, bottom) = BowString.Points(bow, sprite, drawHand.Translation, player.Bow.DrawWeight());
         var thickness = BowString.Thickness(bow, sprite, backOffset / PlayerModel.FirstPersonBodyBack);
 
-        if (!_stringRods.TryGetValue(bow.StringColor, out var rod))
-        {
-            rod = Primitives.CreateCube(_gl, 1f, bow.StringColor);
-            _stringRods[bow.StringColor] = rod;
-        }
+        var rod = RodOf(bow.StringColor);
         Units.BindUnit(0, TextureTarget.Texture2DArray, _whiteTex);
         foreach (var (from, to) in (ReadOnlySpan<(Vector3, Vector3)>)[(top, nock), (nock, bottom)])
-        {
-            var segment = BowString.Segment(from, to, thickness);
-            _owner.SetDrawUniforms(segment, segment * viewProj, 1f, light);
-            rod.Render();
-        }
+            DrawRod(rod, BowString.Segment(from, to, thickness), viewProj, light);
 
         var ammoId = player.NockedAmmoId != 0 ? player.NockedAmmoId : bow.AmmoId;
         if (!player.BowCharge.HasValue || ItemRegistry.TryGet(ammoId) is not { } ammo) return;
         var arrow = BowString.NockedArrow(nock, arrowRest, aim, ammo.Id, seated: bow.Fork);
         DrawItemSprite(ammo, 0, arrow, viewProj, light);
+    }
+
+    /// <summary>
+    /// Draws a held fishing rod's line (<see cref="FishingLine"/>) from its tip to the hook: to the cast lure when
+    /// <paramref name="angler"/> has one out, else dangling under the tip with the hook and its bait. <paramref name="sprite"/>
+    /// is the rod's drawn matrix, <paramref name="facing"/> the holder's horizontal look. Leaves the white texture (or the
+    /// bait's) on unit 0.
+    /// </summary>
+    private void DrawRodLine(RodProfile rod, in Matrix4x4 sprite, float firstPerson, AnglerLook angler, Vector3 facing,
+        in Matrix4x4 viewProj, EntityLightSample light)
+    {
+        var tip = FishingLine.Tip(rod, sprite);
+        var end = angler.Lure ?? FishingLine.Dangle(tip);
+        Span<Vector3> points = stackalloc Vector3[FishingLine.Segments + 1];
+        FishingLine.Points(tip, end, FishingLine.Sag(tip, end, angler.Taut), points);
+        var thickness = FishingLine.Thickness(rod, sprite, firstPerson);
+        Units.BindUnit(0, TextureTarget.Texture2DArray, _whiteTex);
+        var line = RodOf(rod.LineColor);
+        for (var i = 0; i < FishingLine.Segments; i++)
+            DrawRod(line, BowString.Segment(points[i], points[i + 1], thickness), viewProj, light);
+        // A cast lure carries the hook and the bait under the water (LurePasses); a dangling one shows them here
+        if (angler.Lure != null) return;
+        var hook = RodOf(HookColor);
+        var (shank, bend) = FishingLine.Hook(end, facing);
+        DrawRod(hook, shank, viewProj, light);
+        DrawRod(hook, bend, viewProj, light);
+        if (angler.Bait != 0 && ItemRegistry.TryGet(angler.Bait) is { } bait)
+            DrawItemSprite(bait, 0, FishingLine.Bait(end, facing), viewProj, light);
+    }
+
+    /// <summary>
+    /// Draws every cast lure (<see cref="FishingLure"/>): the bobber riding the water with its water line at the surface
+    /// (<see cref="FishingLine.Bobber"/>, so a bitten lure's dip pulls it under), and below it the short leader to the hook
+    /// and the bait it carries. Leaves the white texture (or the bait's) on unit 0.
+    /// </summary>
+    internal void RenderLures(Camera camera, IReadOnlyList<FishingLure> lures)
+    {
+        if (camera == null || lures.Count == 0) return;
+        _owner.WorldShader.Use();
+        _owner.BindWorldTextures();
+        var viewProj = camera.GetViewProjection();
+        var facing = Vector3Utils.FromYawPitch(camera.Yaw, 0f);
+        foreach (var lure in lures)
+        {
+            var light = _owner.LightAt(lure.Position);
+            DrawBobber(lure.Position, viewProj, light);
+            Units.BindUnit(0, TextureTarget.Texture2DArray, _whiteTex);
+            var end = FishingLine.Leader(lure.Position);
+            DrawRod(RodOf(LeaderColor), BowString.Segment(lure.Position, end, LeaderThickness), viewProj, light);
+            var hook = RodOf(HookColor);
+            var (shank, bend) = FishingLine.Hook(end, facing);
+            DrawRod(hook, shank, viewProj, light);
+            DrawRod(hook, bend, viewProj, light);
+            if (lure.BaitId != 0 && ItemRegistry.TryGet(lure.BaitId) is { } bait)
+                DrawItemSprite(bait, 0, FishingLine.Bait(end, facing), viewProj, light);
+        }
+    }
+
+    // The leader under a bobber: a thin pale line
+    private static readonly Rgba LeaderColor = new(220, 220, 210);
+    private const float LeaderThickness = 0.012f;
+
+    private void DrawBobber(Vector3 lure, in Matrix4x4 viewProj, EntityLightSample light)
+    {
+        if (_bobberMesh == null)
+        {
+            var model = HeldModel.Load(BobberModelPath);
+            _bobberMesh = PlayerRig.BuildTransformedMesh(_gl, model.Part, Matrix4x4.Identity);
+            _bobberTexture = TextureLoader.Upload(_gl, model.TexturePixels, model.TextureWidth, model.TextureHeight,
+                srgb: true);
+        }
+        Units.BindUnit(0, TextureTarget.Texture2DArray, _bobberTexture);
+        var at = Matrix4x4.CreateTranslation(FishingLine.Bobber(lure));
+        _owner.SetDrawUniforms(at, at * viewProj, 1f, light);
+        _bobberMesh.Render();
+    }
+
+    // One cached unit cube per rod color (a bow string, a fishing line, a hook)
+    private Mesh RodOf(Rgba color)
+    {
+        if (_stringRods.TryGetValue(color, out var rod)) return rod;
+        rod = Primitives.CreateCube(_gl, 1f, color);
+        _stringRods[color] = rod;
+        return rod;
+    }
+
+    private void DrawRod(Mesh rod, in Matrix4x4 model, in Matrix4x4 viewProj, EntityLightSample light)
+    {
+        _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
+        rod.Render();
     }
 
     /// <summary>Frees the part meshes and the palette texture, in the order the renderer always
@@ -373,6 +481,10 @@ internal sealed class PlayerPasses : IDisposable
         foreach (var rod in _stringRods.Values)
             rod.Dispose();
         _stringRods.Clear();
+        _bobberMesh?.Dispose();
+        _bobberMesh = null;
+        if (_bobberTexture != 0) _gl.DeleteTexture(_bobberTexture);
+        _bobberTexture = 0;
         foreach (var mesh in _playerMeshes.Values)
             mesh.Dispose();
         _playerMeshes.Clear();

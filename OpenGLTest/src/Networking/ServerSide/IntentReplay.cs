@@ -7,6 +7,7 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Magic;
 using VoxelEngine.Player.Dodge;
+using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.WorkStations;
 using VoxelEngine.WorldGen.Trees;
@@ -157,6 +158,10 @@ internal sealed class IntentReplay
             case NetIntentKind.Shoot:
                 player.NoteAction(intent.Charge > 0f ? NetPlayerAction.BowRelease : NetPlayerAction.BowLowered);
                 break;
+            // A cast swings the rod over for the others
+            case NetIntentKind.FishCast:
+                player.NoteAction(NetPlayerAction.Throw);
+                break;
         }
         switch (intent.Kind)
         {
@@ -220,6 +225,16 @@ internal sealed class IntentReplay
                     && _state.World.Interactions.Smeltery.Select(intent.Cell, intent.Material);
             case NetIntentKind.SideConfig:
                 return SideConfigFor(player, intent);
+            case NetIntentKind.FishCast:
+                return _state.World.Fishing.Cast(context, intent.Charge, _state.World.GetChunkManager());
+            case NetIntentKind.FishReel:
+                return _state.World.Fishing.Reel(context);
+            case NetIntentKind.FishInput:
+                _state.World.Fishing.SetInput(player.Id, (intent.Slot & WorldIntent.FishLeftBit) != 0,
+                    (intent.Slot & WorldIntent.FishRightBit) != 0);
+                return true;
+            case NetIntentKind.FishBait:
+                return RodBaiting.Apply(player.Inventory, intent.Recipe);
             case NetIntentKind.PickRecipe:
                 return SideConfigInteraction.IsWrench(player.Inventory.HeldItem)
                        && Vector3.Distance(intent.Eye, intent.Cell + new Vector3(0.5f)) <= World.InteractionReach + 1f

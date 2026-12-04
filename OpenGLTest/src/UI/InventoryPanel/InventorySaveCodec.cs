@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using VoxelEngine.Content.Spells;
 using VoxelEngine.Items;
+using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Lanterns;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Waystones;
@@ -32,6 +33,7 @@ public static class InventorySaveCodec
     [
         typeof(DurabilityComponent), typeof(CrucibleComponent), typeof(DisplayNameComponent),
         typeof(CooldownComponent), typeof(StaffComponent), typeof(ModifiersComponent), typeof(LanternComponent),
+        typeof(RodBait),
     ];
 
     /// <inheritdoc cref="Inventory.Export"/>
@@ -117,6 +119,8 @@ public static class InventorySaveCodec
         if (stack.Has<ModifiersComponent>())
             tool.Rolled = ExportRolled(stack.Get<ModifiersComponent>());
         if (LanternState.Of(stack) is { } lantern) tool.Lantern = LanternCodec.Export(lantern);
+        if (RodBait.Of(stack) is { IsBaited: true } bait && SaveNames.NameOf(bait.BaitId) is { } baitName)
+            tool.Bait = new PlayerSaveData.StackData { Name = baitName, Count = bait.Count };
         tool.CustomName = stack.Get<DisplayNameComponent>().CustomName;
         if (stack.Enchantments.Count > 0)
             tool.Enchantments = new Dictionary<string, int>(stack.Enchantments, StringComparer.Ordinal);
@@ -154,6 +158,13 @@ public static class InventorySaveCodec
             RestoreStaff(stack, staffItem, staffData, tool.Name, dropped);
         if (item is GearItem && tool.Rolled is { } rolled)
             RestoreRolled(stack, rolled, tool.Name, dropped);
+        if (item.Rod != null && tool.Bait is { Count: > 0 } bait)
+        {
+            // A bait whose item is gone, or that is no longer bait, comes off the hook
+            if (SaveNames.TryResolve(bait.Name, out var baitId) && RodBait.ProfileOf(baitId) != null)
+                stack.Set(new RodBait(baitId, bait.Count.Value));
+            else dropped.Add(bait.Name ?? "(no name)");
+        }
         if (tool.CustomName != null)
             stack.Rename(tool.CustomName);
         if (tool.Enchantments != null)

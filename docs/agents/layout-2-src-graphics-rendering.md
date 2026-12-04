@@ -92,6 +92,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   drops and recipes resolve both through ItemRegistry
       SweepProfile.cs          # a scythe's sweep (radius and block tag), from an item's sweep object
       BowProfile.cs            # a bow's ammo, speed, damage, arrow gravity and string, from an item's bow object
+      RodProfile.cs            # a fishing rod's cast speed and line (the tip in sprite space), from an item's rod object
+      BaitProfile.cs           # what an item does on a rod's hook (range and bite factors), from an item's bait object
       BucketPickupItem.cs      # scoops a targeted fluid source into the item (empty bucket)
       BucketPlaceItem.cs       # pours a fluid source into the targeted cell (full bucket), becoming the empty item again (kept full in creative)
       CrucibleInventory.cs     # GL-free helper that adds a crucible and hands back its stack
@@ -282,6 +284,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ClientMirror.cs        # World component, client mode: applies the server's cells, entities, stations,
                                #   health and player list (ApplyNetwork*, SyncRemotePlayers)
         ClientPrediction.cs    # GL-free: a client's pending predictions vs the server's answers (sequence ids)
+        LureMirror.cs          # the server's fishing lures as a client sees them: reconciled by id, airborne ones flown on
         NetworkClient.cs       # the client: connect + handshake, reader thread, inbound queue, sends
         RemotePlayer.cs        # another player as the client sees them: pose smoothing + a PlayerModel
         WaystoneMirror.cs      # GL-free: the waystone rows the server sent, its activation answer and the trip awaiting
@@ -304,6 +307,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ChestSessions.cs       # the chest each player has open: open, take/put intents, the contents kept current
         ClientConnection.cs    # one connected socket: id, name, lock-guarded framed send, idle
                                #   clock (LastInboundAt), the far-LOD regions queued for it
+        FishingSessions.cs     # sends each angler its reel minigame bar every pump (FishingState), one null once it is down
         GameServer.cs          # the composition root: builds the components, owns the public surface,
                                #   Start/Stop and the Pump (one thread), and dispatches each inbound message (Handle)
         Inbound.cs             # one frame a reader thread queued (a null payload: remove it)
@@ -473,6 +477,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   hand back to the jaw), the release's snap, follow-through and kick (UsePose.Bow)
         BowString.cs           # GL-free bow string: the tips and the nock, the rod segments, the nocked arrow and the
                                #   bow stood up in the bow hand (Held: grip on the fist, flex, kick, the first-person look)
+        FishingLine.cs         # GL-free fishing line: the rod's tip, the dangling hook, the sag curve, the hook's rods and the
+                               #   bait sprite's matrix
         CastMotion.cs          # the staff cast's gesture as pure functions of the cast clock: raise, thrust, recoil, return
         DodgeMotion.cs         # the dodge's slide (whole-body lean, legs, arms) as pure functions of the dodge clock
       BladeSwingFrame.cs     # what the right arm, the body and the held blade do on one frame of a blade swing (a slice
@@ -701,6 +707,10 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                 #   scrolled to the caret) and its caret hit-test; Ui.InputFields
           TextBlockRenderer.cs # wrapped text fitted to a box by TextBlock's rule (wrap, shrink, cut last), cached; Ui.TextBlocks
           FontScope.cs         # what UIRenderer.UseFont returns: disposing it puts the previous font back
+        Fishing/               # fishing's overlays (namespace VoxelEngine.Rendering.Overlays.Fishing)
+          BaitMenuRenderer.cs  # draws the bait menu (BaitMenuView at BaitMenuLayout): bait cards with their counts
+          FishingBarRenderer.cs # draws the reel minigame bar (FishingBarState): label by outcome, zone, pull side,
+                               #   marker, the catch's progress and the outside timer
         Menus/                 # the menu renderers (namespace VoxelEngine.Rendering.Overlays.Menus)
           LoadingScreenRenderer.cs # the loading/saving card (wrapped world name, spinner, caption, sunken bar) and the
                                    #   fade over the first playing frames (through the overlay alpha)

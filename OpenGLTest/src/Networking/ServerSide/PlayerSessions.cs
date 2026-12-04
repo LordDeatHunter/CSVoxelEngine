@@ -5,6 +5,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
 using VoxelEngine.Player;
 using VoxelEngine.Saves;
+using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Tower;
 
 namespace VoxelEngine.Networking.ServerSide;
@@ -370,6 +371,8 @@ internal sealed class PlayerSessions
             writer.Write(player.IsDead);
             // Its active status effects, which the others tint it with and shed the particles of
             writer.Write(player.Effects.Mask);
+            // The bait on its held rod's hook, which the others hang on its dangling line
+            writer.WriteId(RodBait.Of(RodBait.HeldRod(player.Inventory)).BaitId);
         }
         _state.Broadcast(writer.ToArray());
     }

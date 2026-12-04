@@ -489,9 +489,13 @@ public static class WildlifeConfig
     public const float FlopSideSpeed = 1.2f;
 
     // Fish (Cod, Salmon, Tuna): neutral. A threat within FishDartRangeBlocks (FishAlarmFactor times that for
-    // FishAlarmSeconds after a blow) sends it fleeing on its dart clip at FishDartSpeedFactor of its cruise.
-    // A school follows its first fish at a SchoolSpreadBlocks offset.
+    // FishAlarmSeconds after a blow) sends it fleeing on its dart clip at FishDartSpeedFactor of its cruise; a player
+    // in the water splashes, alarming it from FishSwimmerAlertFactor times as far. A threat scares a fish off a lure
+    // drawing it, and it shuns lures FishScaredOffLureSeconds after. A school follows its first fish at a
+    // SchoolSpreadBlocks offset.
     public const float FishDartRangeBlocks = 5f;
+    public const float FishSwimmerAlertFactor = 2.2f;
+    public const float FishScaredOffLureSeconds = 8f;
     public const float FishAlarmFactor = 2.5f;
     public const float FishAlarmSeconds = 4f;
     public const float FishDartSpeedFactor = 2.4f;
@@ -506,7 +510,7 @@ public static class WildlifeConfig
     public const float CodSpawnWeight = 4f;
     public const float CodHeight = 0.44f;
     public const float CodHalfExtent = 0.22f;
-    public const float CodCruiseSpeed = 1.6f;
+    public const float CodCruiseSpeed = 2.4f;
     public const float CodHoverMinBlocks = 0.5f;
     public const float CodHoverMaxBlocks = 6f;
     public const int CodMinWaterDepthBlocks = 3;
@@ -514,7 +518,7 @@ public static class WildlifeConfig
     public const float SalmonSpawnWeight = 3f;
     public const float SalmonHeight = 0.5f;
     public const float SalmonHalfExtent = 0.22f;
-    public const float SalmonCruiseSpeed = 1.9f;
+    public const float SalmonCruiseSpeed = 2.8f;
     public const float SalmonHoverMinBlocks = 0.5f;
     public const float SalmonHoverMaxBlocks = 8f;
     public const int SalmonMinWaterDepthBlocks = 3;
@@ -522,7 +526,7 @@ public static class WildlifeConfig
     public const float TunaSpawnWeight = 2f;
     public const float TunaHeight = 0.94f;
     public const float TunaHalfExtent = 0.5f;
-    public const float TunaCruiseSpeed = 2.8f;
+    public const float TunaCruiseSpeed = 3.8f;
     public const float TunaHoverMinBlocks = 2f;
     public const float TunaHoverMaxBlocks = 14f;
     public const int TunaMinWaterDepthBlocks = 8;

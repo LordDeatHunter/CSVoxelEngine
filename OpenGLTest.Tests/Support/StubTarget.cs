@@ -27,6 +27,9 @@ internal sealed class StubTarget(Vector3 eye) : IMobTarget
     /// <summary>Whether it wears boots.</summary>
     public bool FeetCovered { get; set; }
 
+    /// <summary>Whether it swims in the water.</summary>
+    public bool IsInWater { get; set; }
+
     /// <summary>The target's status effects; none (null) unless a test gives it a set.</summary>
     public StatusEffectSet? Effects { get; init; }
 

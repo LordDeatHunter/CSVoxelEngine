@@ -13,11 +13,12 @@ namespace VoxelEngine.Networking.Client;
 
 /// <summary>One player position from a server <c>PlayerList</c> broadcast, with the cosmetic state
 /// that poses their model: the movement <paramref name="Flags"/> and the last swing
-/// (<paramref name="Action"/>, counted by <paramref name="ActionSeq"/> so a repeat is noticed) and the armor they wear.</summary>
+/// (<paramref name="Action"/>, counted by <paramref name="ActionSeq"/> so a repeat is noticed), the armor they wear and the
+/// bait on a held fishing rod's hook (<paramref name="HeldBait"/>, 0 for none).</summary>
 public readonly record struct RemotePlayerSnapshot(int Id, string Name, Vector3 Eye, float Yaw, float Pitch,
     NetPlayerFlags Flags = NetPlayerFlags.None, NetPlayerAction Action = NetPlayerAction.None, byte ActionSeq = 0,
     ArmorLook? Armor = null, ushort HeldId = 0, bool HeldLit = false, ushort OffhandId = 0, bool OffhandLit = false,
-    bool Dead = false, byte Effects = 0);
+    bool Dead = false, byte Effects = 0, ushort HeldBait = 0);
 
 /// <summary>
 /// A player connected to the same server, as the client sees them: a target pose from the last
@@ -73,6 +74,9 @@ public sealed class RemotePlayer
 
     public PlayerModel Model { get; }
     public ushort HeldId { get; private set; }
+
+    /// <summary>The bait on the hook of the fishing rod they hold, 0 for none (or no rod).</summary>
+    public ushort HeldBait { get; private set; }
     public bool HeldLit { get; private set; }
 
     /// <summary>The item in this player's left hand and whether it gives off light.</summary>
@@ -88,8 +92,9 @@ public sealed class RemotePlayer
     public NetPlayerAction SetTarget(Vector3 eye, float yaw, float pitch,
         NetPlayerFlags flags = NetPlayerFlags.None, NetPlayerAction action = NetPlayerAction.None, byte actionSeq = 0,
         ArmorLook? armor = null, ushort heldId = 0, bool heldLit = false, ushort offhandId = 0, bool offhandLit = false,
-        bool dead = false, byte effects = 0)
+        bool dead = false, byte effects = 0, ushort heldBait = 0)
     {
+        HeldBait = heldBait;
         // A player first seen already dead lies where they fell; one dying in view falls over (Update)
         if (dead && !_hasTarget) Model.DeathFall = 1f;
         IsDead = dead;

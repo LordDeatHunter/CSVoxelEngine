@@ -830,6 +830,16 @@ client skips its own throws, which it already draws as a cosmetic copy, tagged w
 (`AdvanceProjectiles`, never hitting anything: the server bills the hits) and drawn with the client's own throws
 (`ThrowAction.RefreshProjectiles`); `NetworkEntitySyncTests` and
 `GameServerTests.AThrowReachesTheOtherClientsEntityListTaggedWithItsThrower` hold it.
+
+**Fishing** (version 137): the server's `FishingManager` owns every lure, bite, fish and outcome. A client sends
+`FishCast` (its charge), `FishReel`, `FishInput` (the minigame's held buttons as `Slot` bits, sent on change) and
+`FishBait` (the bait id in `Recipe`, predicted on the client's inventory) world intents. Lures ride `EntityList` as
+`NetEntityKind.Lure` (79: the owner in `Ammo`, the bait in `ItemId`, `NetLureFloating`/`NetLureBitten` in `Health`, and the
+velocity), mirrored by `LureMirror` (every client draws them, its own included, and flies an airborne one on); each
+`PlayerList` entry ends with the bait on the player's held rod, so every client draws it at the hook; the angler alone gets
+its minigame bar each pump (`NetMessage.FishingState` 96, `FishingBarState.WriteNet`/`ReadNet`, sent by
+`ServerSide/FishingSessions`, one empty frame once it is down). `GameServerTests.ABaitedCastReachesTheOtherClient...`
+and `NetworkEntitySyncTests.LuresMirrorFromASnapshot...` hold it (see "Fishing" in `player-systems.md`).
 `NetworkEntitySyncTests.PrimedTntAndFallingBlocksMirrorFromASnapshot` locks the mirrors down and
 `GameServerTests.APrimedTntReachesTheClientsEntityList` the broadcast. **Felled trees** (protocol 95) are not entities: the server's `BlockEditor.FellWood` queues each fell
 (`TreeFell`: the felled blocks, the pivot and the tip direction) on `BlockEditor.PendingFells`, and

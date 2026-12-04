@@ -17,6 +17,7 @@ using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Interaction;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
+using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Tower;
@@ -130,6 +131,15 @@ internal sealed class ClientMirror
     /// <summary>The server's projectiles in flight (every mob's missiles and the other players' throws), mirrored from its
     /// snapshots; drawn with the client's own throws.</summary>
     internal IReadOnlyList<ThrownProjectile> Projectiles => _netProjectileList;
+
+    /// <summary>This client's own player id on the server, as the last entity snapshot named it (0 before one).</summary>
+    internal int SelfId { get; private set; }
+
+    /// <summary>This client's reel minigame bar as the server last sent it, null while none is up.</summary>
+    internal FishingBarState? FishingBar { get; set; }
+
+    /// <summary>The server's fishing lures, every player's own included.</summary>
+    internal LureMirror Lures { get; } = new();
     private readonly List<(Vector3 Center, ushort BlockId)> _netFallingPrevious = [];
 
     /// <summary>
@@ -225,6 +235,7 @@ internal sealed class ClientMirror
     /// <param name="selfId">This client's own player id, whose throws it draws itself and so skips here.</param>
     internal void ApplyNetworkEntities(IReadOnlyList<NetEntity> entities, int selfId = 0)
     {
+        SelfId = selfId;
         _netMobsSeen.Clear();
         foreach (var entry in entities)
         {
@@ -282,6 +293,7 @@ internal sealed class ClientMirror
         {
             ApplyNetworkMirrors(entities);
             ApplyNetworkProjectiles(entities, selfId);
+            Lures.Apply(entities);
         }
 
         _world.RefreshMobs();
@@ -702,7 +714,8 @@ internal sealed class ClientMirror
                 remote.Name = entry.Name;
             }
             var started = remote.SetTarget(entry.Eye, entry.Yaw, entry.Pitch, entry.Flags, entry.Action, entry.ActionSeq,
-                entry.Armor, entry.HeldId, entry.HeldLit, entry.OffhandId, entry.OffhandLit, entry.Dead, entry.Effects);
+                entry.Armor, entry.HeldId, entry.HeldLit, entry.OffhandId, entry.OffhandLit, entry.Dead, entry.Effects,
+                entry.HeldBait);
             if (RemotePlayer.SoundOf(started) is { } sound)
                 _world.Sounds.PlayAt(sound, entry.Eye);
             if (started == NetPlayerAction.AirJump)

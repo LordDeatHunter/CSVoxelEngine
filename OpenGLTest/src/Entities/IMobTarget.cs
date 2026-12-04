@@ -47,6 +47,10 @@ public interface IMobTarget
     /// which keeps a touch effect underfoot off its skin (a dart frog it steps on).</summary>
     bool FeetCovered => false;
 
+    /// <summary>Whether the player's body is in the water deep enough to swim: a swimmer's splashing alarms fish from
+    /// further off (<see cref="Config.WildlifeConfig.FishSwimmerAlertFactor"/>).</summary>
+    bool IsInWater => false;
+
     /// <summary>Whether the player is dead: a dead body pushes nothing. A connected player
     /// reports its server-owned death here, the local camera its health pool's. Mobs lose interest in a dead player.</summary>
     bool IsDead => false;
