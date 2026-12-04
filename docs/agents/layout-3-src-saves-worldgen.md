@@ -69,7 +69,6 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         IFluidCellReader.cs    # the cell read seam FluidFlow is generic over (the live world, the mesher's padded snapshot)
         FluidManager.cs        # the fluid tick's composition root and facade: the tick and its slicing, SetCellImmediate,
                                #   TickCell; the schedule, wake and Update entry points
-        FluidMud.cs            # dirt beside settled water turning to mud
         FluidNeighborhood.cs   # the neighbor reads of the level rules: ComputeState, contact hardening, source count,
                                #   the Horizontals table
         FluidSchedule.cs       # the one set of cells waiting for the next tick and the Enabled gate on the edit paths
@@ -160,6 +159,15 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   ScheduleAround/ScheduleBox from every edit path, TickLeaf/TickWood and the removal
         OrphanWoodCheck.cs     # the orphaned-wood test: the parent-chain fast path, the full TreeSupport search, frame memos
         TipHydration.cs        # the leaf hydration rule on world cells: best-first tip offsets, live tips, tip support
+      RandomTicks/             # Minecraft-style random ticks, namespace VoxelEngine.Simulation.RandomTicks (see "Random ticks")
+        RandomTickManager.cs   # the clock, the palette skip, the random draws per loaded chunk, the behavior table by id,
+                               #   ForceTick (the test seam)
+        RandomTickCells.cs     # a behavior's cell access: cached reads, IsTopCovered, Replace (the full edit path)
+        IRandomTickBehavior.cs # what one behavior does to one cell
+        GrassSpread.cs         # grassSpread: covered grass dies to dirt, else greens one exposed dirt of its 18-neighborhood
+        Soak.cs                # soak: dirt under water with enough water around turns to mud
+        GrowDown.cs            # growDown: a vine grows into the air below its strand, up to VineMaxHangLength
+      Support/                 # SupportPop: pops what a changed cell no longer holds up (leaf decay, random tick)
       MobDirector.cs           # World component: the per-frame mob job (the targets, the slime and goblin updates and
                                #   their damage, the blast shove, the mob list and its scenario spawn/damage seams,
                                #   the drain of status-effect block actions into the StatusEffectBlockWriter)

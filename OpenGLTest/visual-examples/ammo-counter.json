@@ -1,0 +1,17 @@
+{
+  // Ammo counter: run from OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/ammo-counter.json
+  // Shots land in visual/ammo-counter/. A bow with arrows, a slingshot with none (red 0) and a
+  // slingshot with pebbles in the hotbar; then the inventory panel rows.
+  "steps": [
+    { "op": "wait", "seconds": 6 },
+    { "op": "give", "block": "item/slingshot", "count": 1 },
+    { "op": "give", "block": "item/bow", "count": 1 },
+    { "op": "give", "block": "item/flint_arrow", "count": 12 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "c-empty" },
+    { "op": "give", "block": "item/stone_pebble", "count": 7 },
+    { "op": "give", "block": "item/slingshot", "count": 1 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "c-pebbles" }
+  ]
+}

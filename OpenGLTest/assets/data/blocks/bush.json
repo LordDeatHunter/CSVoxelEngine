@@ -2,7 +2,7 @@
   "name": "Bush",
   "model": { "parent": "block/cube_all", "textures": { "all": "bush" } },
   "hardness": 0,
-  "cutBySwings": true,
+  // A blade swing walks past a one-block plant: only the two-block tall fern is cut (cutBySwings)
   "flammable": true,
   "movementSpeed": 0.5,
   "solid": false,

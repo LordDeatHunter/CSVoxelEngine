@@ -339,9 +339,10 @@ OpenGLTest/
           AttackPattern.cs, ItemUseAction.cs  # geometry/break/attack/use enums
         BiomeTintFaces.cs      # a block's resolved biomeTint: palette + per-face base/tinted tiles
         BlockFieldRules.cs     # a block JSON's plain per-field rules: renderer, flow, stacking, support, ground traits, tools,
-                               #   the status flags (ValidateStatusFlags)
+                               #   the status flags (ValidateStatusFlags), the random tick behavior (ParseRandomTick)
         BlockLinkResolver.cs   # the cross-block references (hardening, freezesTo/meltsTo, multiblock, wall block, upper half,
-                               #   pickAs), queued per file and resolved once all load
+                               #   pickAs, randomTick target/becomes), queued per file and resolved once all load
+        RandomTickKind.cs      # a block's random tick behavior (randomTick.behavior): none, grassSpread, soak, growDown
         BlockLoader.cs         # data/blocks -> BlockType and the per-id tables: LoadBlocks, BuildType and RegisterTables
         HatchProfile.cs        # a block's hatch: the entity and the min..max a break hatches (a spider egg sac)
         BlockSchemaParser.cs   # a block JSON's shape fields: material, flame, facing/support, pane, open, hitboxes, tree wood
@@ -424,6 +425,7 @@ OpenGLTest/
         PaneProfile.cs         # one pane block's dimensions (its "pane" JSON): post and
                                #   arm widths, the rails an arm fills, interned; its boxes
         BeamShape.cs           # the beam renderer's shape: axis from the state byte, which neighbor beams get a stub, the boxes
+        HangingReach.cs        # how far a hanging lantern's chain climbs into the block above (its lowest face) and the extended chain quads
         PipeShape.cs           # the pipe renderer's shape: core and arms, which neighbors join, the state's cut sides, boxes
         PaneShape.cs           # the pane renderer's shape: which neighbors get an arm,
                                #   post/arm boxes, the cached hitboxes per arm mask

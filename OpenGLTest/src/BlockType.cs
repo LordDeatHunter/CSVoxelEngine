@@ -776,6 +776,18 @@ public sealed record BlockType
     /// behind (<see cref="HoldsFluid"/>); 0 for a block that holds none.</summary>
     public ushort SubmergedInId { get; internal set; }
 
+    /// <summary>What a random tick does to a cell of this block (its JSON <c>randomTick.behavior</c>);
+    /// <see cref="RandomTickKind.None"/> for a block random ticks pass by.</summary>
+    public RandomTickKind RandomTick { get; init; }
+
+    /// <summary>The block this one's random tick acts on or reacts to (<c>randomTick.target</c>: the dirt
+    /// grass spreads onto, the fluid that soaks dirt), or 0.</summary>
+    public ushort RandomTickTargetId { get; internal set; }
+
+    /// <summary>The block a random tick turns this one into (<c>randomTick.becomes</c>: covered grass's
+    /// dirt, soaked dirt's mud), or 0.</summary>
+    public ushort RandomTickBecomesId { get; internal set; }
+
     /// <summary>What happens when the block is destroyed.</summary>
     public BlockBreakAction OnBreak { get; init; } = BlockBreakAction.Drop;
 

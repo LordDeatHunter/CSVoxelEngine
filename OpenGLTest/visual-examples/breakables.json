@@ -3,8 +3,8 @@
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/breakables.json
   // Shots land in visual/breakables/. Clay pots, urns and wild plants on a stone slab in the open sky: the slab from
   // above (overview), the player standing at it in survival with a copper dagger (before), one slice (after: the pots
-  // and plants in the swing's arc shattered and cut, their loot on the floor, the far row untouched) and the slab
-  // from above again (overview-after). A dagger rather than a sword: every sword has a heavy blow, which a held
+  // and the two-block tall fern in the swing's arc shattered and cut, their loot on the floor; the one-block grass,
+  // fern and bush stand, and the far row is untouched) and the slab from above again (overview-after). A dagger rather than a sword: every sword has a heavy blow, which a held
   // scripted click charges and never releases (a scenario has no release), while a dagger slices on the press.
   "steps": [
     { "op": "creative", "on": true },
@@ -125,6 +125,8 @@
     { "op": "setblock", "pos": [-2, 120, -1], "block": "block/bush" },
     { "op": "setblock", "pos": [2, 120, -1], "block": "block/tall_grass" },
     { "op": "setblock", "pos": [2, 120, -2], "block": "block/fern" },
+    { "op": "setblock", "pos": [1, 120, -1], "block": "block/tall_fern" },
+    { "op": "setblock", "pos": [1, 121, -1], "block": "block/tall_fern_top" },
     { "op": "setblock", "pos": [-2, 120, -2], "block": "block/flower" },
     { "op": "setblock", "pos": [-1, 120, -3], "block": "block/clay_urn" },
     { "op": "setblock", "pos": [1, 120, -3], "block": "block/clay_pot" },

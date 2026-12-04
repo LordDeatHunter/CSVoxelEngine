@@ -174,7 +174,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   (MapSaveTests: round trip, damaged file, cave never saved, a world hands it to the next),
                                #   entity numeric-field admission (EntitySaveNumericAdmissionTests)
   Simulation/                  # the main-thread simulations: fluids, falling blocks, leaf decay, tree growth
-                               #   and felling, saplings, the stations, drops, the mob managers and spawning
+                               #   and felling, saplings, the stations, drops, the mob managers and spawning; the random
+                               #   tick (RandomTickTests: grass spread and die-back, vine growth and its cap, the clock;
+                               #   MudTests: dirt soaking to mud on its tick)
     Camps/                     # goblin camps: the fire first, torch-bearing goblins round it, one a dark night
     Dungeons/                  # a dungeon's sleepers (DungeonSleepersTests: laid down near a player only, woken by a
                                #   player close but not sneaking, the ambush and pack alarm, the chest alarm, a killed
@@ -266,6 +268,8 @@ tools/                                # asset generators: models, animation clip
                                       #   below still write the entity models/skins and a few placeholder sprites (listed
                                       #   in USER_TODO.md)
   generate-goblin-clips.py            # deterministic generator of the goblin's animation clips (goblin.bbmodel)
+  generate-app-icon.py                # the application icon assets/icon/app.ico (16-256 px, nearest-neighbor from the
+                                      #   player-made iron pickaxe sprite); the .exe's ApplicationIcon; --check compares
   profiling/                          # analyzers for VOXEL_TRACE timelines and dotnet-trace speedscope captures (dev-tools.md, "Deep profiling")
   generate-hell-mob-models.py         # deterministic hellbrute/cinderwitch .bbmodel (rig + clips) and skins, and the
                                       #   ember_shard sprite; its header pins the rig and clip contract, --check

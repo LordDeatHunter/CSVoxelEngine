@@ -60,7 +60,7 @@ purpose). When you change code, edit the doc section that owns it (and nothing e
 | Tree species, growth engine, felling, leaf decay | `trees.md` | |
 | Recipes, kiln, casting, bloomery, anvil, iron, work stations, leatherworking, the barrier, hell generation | `recipes-and-metalworks.md` | `add-content` |
 | Spell parts, casts, status effects | `spells-and-effects.md` | `add-content` |
-| Threading model, state byte, edit-path hooks, fluid/gravity/TNT, worldgen invariants, far LOD | `architecture-and-worldgen.md` | `edit-path-checklist` |
+| Threading model, state byte, edit-path hooks, fluid/gravity/TNT, random ticks, worldgen invariants, far LOD | `architecture-and-worldgen.md` | `edit-path-checklist` |
 | Dedicated server, world sources, wire protocol, intents, client, chat | `multiplayer.md` | |
 | Biomes, terrain shape, water bodies, snow, scenery, cave biomes | `biomes.md` | `biome-worldgen` |
 | Realm layers (hell, sky), structures, ruins, buried dungeons, waystone satellites, spider dens | `layers-and-structures.md` | `biome-worldgen` |
