@@ -536,6 +536,8 @@ OpenGLTest/
       LaunchMode.cs            # GL-free rule: VOXEL_SCRIPT/SPAWN/LOOK bypass the menu (storeless world)
       Log.cs                   # async console sink: every diagnostic line is enqueued and written by one background thread in order
       MathUtils.cs             # lerp/easing/pulse/sweep helpers for animation curves + shared constants
+      OpenSimplex2Batch.cs     # the worldgen OpenSimplex2 (scalar FastNoiseLite built here, one octave or FBm) and its
+                               #   bit-identical AVX2 twin, eight points a call; the ore stamps and cave lattices sample through it
       Spring.cs                # a damped spring that carries its own velocity
       TraceRecorder.cs         # opt-in VOXEL_TRACE timeline: every profiler section call and worker zone, written as a Chrome trace at exit
       Vector2Utils.cs          # extension operations on Vector2 mirroring Vector3Utils

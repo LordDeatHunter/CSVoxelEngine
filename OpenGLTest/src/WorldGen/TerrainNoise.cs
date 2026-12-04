@@ -236,18 +236,10 @@ internal static class TerrainNoise
     }
 
     /// <summary>OpenSimplex2 noise seeded from the world seed; more than one octave turns on FBm.</summary>
-    internal static FastNoiseLite MakeNoise(int seedOffset, float frequency, int octaves = 1)
-    {
-        var noise = new FastNoiseLite(WorldGenerationConfig.Seed + seedOffset);
-        noise.SetNoiseType(FastNoiseLite.NoiseType.OpenSimplex2);
-        noise.SetFrequency(frequency);
+    internal static FastNoiseLite MakeNoise(int seedOffset, float frequency, int octaves = 1) =>
+        OpenSimplex2Batch.CreateScalar(WorldGenerationConfig.Seed + seedOffset, frequency, octaves);
 
-        if (octaves > 1)
-        {
-            noise.SetFractalType(FastNoiseLite.FractalType.FBm);
-            noise.SetFractalOctaves(octaves);
-        }
-
-        return noise;
-    }
+    /// <summary><see cref="MakeNoise"/> with its AVX2 twin, for a stamp that samples a whole lattice at once.</summary>
+    internal static OpenSimplex2Batch MakeBatchNoise(int seedOffset, float frequency, int octaves = 1) =>
+        new(WorldGenerationConfig.Seed + seedOffset, frequency, octaves);
 }

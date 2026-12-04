@@ -41,16 +41,17 @@ public static class NoiseCaves
     private const int ChDesertB = 11;
     private const int Channels = 12;
 
-    private static FastNoiseLite Cheese;
-    private static FastNoiseLite SpaghettiA;
-    private static FastNoiseLite SpaghettiB;
-    private static FastNoiseLite Thickness;
-    private static FastNoiseLite NarrowA;
-    private static FastNoiseLite NarrowB;
-    private static FastNoiseLite NarrowMask;
-    private static FastNoiseLite Cavern;
-    private static FastNoiseLite ShapeScale;
-    private static FastNoiseLite Pocket;
+    // Batched (AVX2) twins of the scalar noise: the lattice is sampled a whole channel at a time
+    private static OpenSimplex2Batch Cheese;
+    private static OpenSimplex2Batch SpaghettiA;
+    private static OpenSimplex2Batch SpaghettiB;
+    private static OpenSimplex2Batch Thickness;
+    private static OpenSimplex2Batch NarrowA;
+    private static OpenSimplex2Batch NarrowB;
+    private static OpenSimplex2Batch NarrowMask;
+    private static OpenSimplex2Batch Cavern;
+    private static OpenSimplex2Batch ShapeScale;
+    private static OpenSimplex2Batch Pocket;
 
     static NoiseCaves() => Reseed();
 
@@ -60,16 +61,16 @@ public static class NoiseCaves
     /// </summary>
     internal static void Reseed()
     {
-        Cheese = TerrainGenerator.MakeNoise(101, WorldGenerationConfig.CheeseFrequency, octaves: 2);
-        SpaghettiA = TerrainGenerator.MakeNoise(111, WorldGenerationConfig.SpaghettiFrequency);
-        SpaghettiB = TerrainGenerator.MakeNoise(112, WorldGenerationConfig.SpaghettiFrequency);
-        Thickness = TerrainGenerator.MakeNoise(113, WorldGenerationConfig.SpaghettiThicknessFrequency);
-        NarrowA = TerrainGenerator.MakeNoise(121, WorldGenerationConfig.NarrowSpaghettiFrequency);
-        NarrowB = TerrainGenerator.MakeNoise(122, WorldGenerationConfig.NarrowSpaghettiFrequency);
-        NarrowMask = TerrainGenerator.MakeNoise(123, WorldGenerationConfig.NarrowSpaghettiMaskFrequency);
-        Cavern = TerrainGenerator.MakeNoise(131, WorldGenerationConfig.CavernFrequency);
-        ShapeScale = TerrainGenerator.MakeNoise(182, WorldGenerationConfig.CaveShapeScaleFrequency);
-        Pocket = TerrainGenerator.MakeNoise(187, WorldGenerationConfig.CavePocketFrequency, octaves: 2);
+        Cheese = TerrainNoise.MakeBatchNoise(101, WorldGenerationConfig.CheeseFrequency, octaves: 2);
+        SpaghettiA = TerrainNoise.MakeBatchNoise(111, WorldGenerationConfig.SpaghettiFrequency);
+        SpaghettiB = TerrainNoise.MakeBatchNoise(112, WorldGenerationConfig.SpaghettiFrequency);
+        Thickness = TerrainNoise.MakeBatchNoise(113, WorldGenerationConfig.SpaghettiThicknessFrequency);
+        NarrowA = TerrainNoise.MakeBatchNoise(121, WorldGenerationConfig.NarrowSpaghettiFrequency);
+        NarrowB = TerrainNoise.MakeBatchNoise(122, WorldGenerationConfig.NarrowSpaghettiFrequency);
+        NarrowMask = TerrainNoise.MakeBatchNoise(123, WorldGenerationConfig.NarrowSpaghettiMaskFrequency);
+        Cavern = TerrainNoise.MakeBatchNoise(131, WorldGenerationConfig.CavernFrequency);
+        ShapeScale = TerrainNoise.MakeBatchNoise(182, WorldGenerationConfig.CaveShapeScaleFrequency);
+        Pocket = TerrainNoise.MakeBatchNoise(187, WorldGenerationConfig.CavePocketFrequency, octaves: 2);
     }
 
     /// <summary>
@@ -95,41 +96,55 @@ public static class NoiseCaves
 
     // Lattice points sit on world coordinates that are multiples of Stride, so adjacent chunks
     // sample identical values along their shared face. The shape channel is read only by a sub-biome
-    // cell, so a chunk without one never samples it
+    // cell, so a chunk without one never samples it. Each channel is one batched call over the whole
+    // lattice, its coordinates (world x, y scaled per channel, z) laid out in sample order
     private static void SampleLattice(float[] samples, int worldX0, int worldY0, int worldZ0, bool withShape, bool withDesert)
     {
+        Span<float> xs = stackalloc float[GridCount];
+        Span<float> ys = stackalloc float[GridCount];
+        Span<float> zs = stackalloc float[GridCount];
+        Span<float> scaled = stackalloc float[GridCount];
         for (var gx = 0; gx < Grid; gx++)
+        for (var gy = 0; gy < Grid; gy++)
+        for (var gz = 0; gz < Grid; gz++)
         {
-            var wx = worldX0 + gx * Stride;
-            for (var gy = 0; gy < Grid; gy++)
-            {
-                var wy = worldY0 + gy * Stride;
-                for (var gz = 0; gz < Grid; gz++)
-                {
-                    var wz = worldZ0 + gz * Stride;
-                    var g = gx * GridSq + gy * Grid + gz;
-
-                    samples[ChCheese * GridCount + g] = Cheese.GetNoise(wx, wy * WorldGenerationConfig.CheeseYScale, wz);
-                    samples[ChSpaghettiA * GridCount + g] = SpaghettiA.GetNoise(wx, wy * WorldGenerationConfig.SpaghettiYScale, wz);
-                    samples[ChSpaghettiB * GridCount + g] = SpaghettiB.GetNoise(wx, wy * WorldGenerationConfig.SpaghettiYScale, wz);
-                    samples[ChThickness * GridCount + g] = Thickness.GetNoise(wx, wy, wz);
-                    samples[ChNarrowA * GridCount + g] = NarrowA.GetNoise(wx, wy * WorldGenerationConfig.SpaghettiYScale, wz);
-                    samples[ChNarrowB * GridCount + g] = NarrowB.GetNoise(wx, wy * WorldGenerationConfig.SpaghettiYScale, wz);
-                    samples[ChCavern * GridCount + g] = Cavern.GetNoise(wx, wy * WorldGenerationConfig.CavernYScale, wz);
-                    samples[ChNarrowMask * GridCount + g] = NarrowMask.GetNoise(wx, wy, wz);
-                    samples[ChPocket * GridCount + g] = Pocket.GetNoise(wx, wy * WorldGenerationConfig.CavePocketYScale, wz);
-                    if (withDesert)
-                    {
-                        samples[ChDesertA * GridCount + g] = SpaghettiA.GetNoise(wx * WorldGenerationConfig.DesertTunnelXScale,
-                            wy * WorldGenerationConfig.SpaghettiYScale, wz);
-                        samples[ChDesertB * GridCount + g] = SpaghettiB.GetNoise(wx * WorldGenerationConfig.DesertTunnelXScale,
-                            wy * WorldGenerationConfig.SpaghettiYScale, wz);
-                    }
-                    if (withShape) samples[ChShapeScale * GridCount + g] = ShapeScale.GetNoise(wx, wy, wz);
-                }
-            }
+            var g = gx * GridSq + gy * Grid + gz;
+            xs[g] = worldX0 + gx * Stride;
+            ys[g] = worldY0 + gy * Stride;
+            zs[g] = worldZ0 + gz * Stride;
         }
+
+        Sample(Cheese, xs, ScaleInto(scaled, ys, WorldGenerationConfig.CheeseYScale), zs, samples, ChCheese);
+        Sample(Cavern, xs, ScaleInto(scaled, ys, WorldGenerationConfig.CavernYScale), zs, samples, ChCavern);
+        Sample(Pocket, xs, ScaleInto(scaled, ys, WorldGenerationConfig.CavePocketYScale), zs, samples, ChPocket);
+        Sample(Thickness, xs, ys, zs, samples, ChThickness);
+        Sample(NarrowMask, xs, ys, zs, samples, ChNarrowMask);
+        if (withShape) Sample(ShapeScale, xs, ys, zs, samples, ChShapeScale);
+
+        // The four tunnel fields share the spaghetti y scale, which is the last one written to the scratch
+        ScaleInto(scaled, ys, WorldGenerationConfig.SpaghettiYScale);
+        Sample(SpaghettiA, xs, scaled, zs, samples, ChSpaghettiA);
+        Sample(SpaghettiB, xs, scaled, zs, samples, ChSpaghettiB);
+        Sample(NarrowA, xs, scaled, zs, samples, ChNarrowA);
+        Sample(NarrowB, xs, scaled, zs, samples, ChNarrowB);
+        if (!withDesert) return;
+
+        // The desert's elongated tunnels: the spaghetti fields stretched along x
+        ScaleInto(xs, xs, WorldGenerationConfig.DesertTunnelXScale);
+        Sample(SpaghettiA, xs, scaled, zs, samples, ChDesertA);
+        Sample(SpaghettiB, xs, scaled, zs, samples, ChDesertB);
     }
+
+    private static Span<float> ScaleInto(Span<float> into, ReadOnlySpan<float> values, float scale)
+    {
+        for (var i = 0; i < values.Length; i++)
+            into[i] = values[i] * scale;
+        return into;
+    }
+
+    private static void Sample(OpenSimplex2Batch noise, ReadOnlySpan<float> xs, ReadOnlySpan<float> ys, ReadOnlySpan<float> zs,
+        float[] samples, int channel) =>
+        noise.GetNoise(xs, ys, zs, samples.AsSpan(channel * GridCount, GridCount));
 
     private static void CarveBlocks(ushort[] blocks, ColumnData column, int worldX0, int worldY0, int worldZ0, float[] samples,
         CaveBiomeMap? caves)

@@ -93,6 +93,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   the byte range, meshed, saved and streamed)
                                #   ColumnCacheGenerationTests compares material-query gating with the legacy column fill
   Core/                        # the Core utilities and the src-root types (World lifecycle, WorldSeed, WorldLoadGate);
+                               #   OpenSimplex2BatchTests: the AVX2 noise twin equals the scalar noise bit for bit;
                                #   pending saved-entity admission and teardown (WorldLifecycleTests.NullEntityAdmission)
   Effects/                     # mirrors src/Effects: one folder per sub-domain of shader twins
     Climate/                   # the biome tint field and its chunk, LOD, pop and texture consumers
@@ -229,7 +230,10 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   VisualTest/                  # scenario parsing and ops, PNG capture
   WorldGen/                    # terrain, biomes, lakes, ravines, clouds, the generational
                                #   cache, the tree front end and batches, worldgen stats,
-                               #   the worldgen cost probe and the stage-timer tests; WorldGenProfileIdentityTests
+                               #   the worldgen cost probe and the stage-timer tests; RingFillProbe (opt-in,
+                               #   VOXEL_RING_PROBE=1) fills chunk spheres on the workers' thread count from cold caches
+                               #   and prints wall, CPU, allocation and an output hash; SharedCacheBuildsTests pin the
+                               #   workers' shared cache misses; WorldGenProfileIdentityTests
                                #   compare real column/chunk output to frozen EA identity fixture;
                                #   DynamicClimateOceanTests cover bounded spatial scale, basin, shore and ecotones;
                                #   S2aTerrainTests cover actual Dynamic shelf/canyon columns, water and reset behavior;

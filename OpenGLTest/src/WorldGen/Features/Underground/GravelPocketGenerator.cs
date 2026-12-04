@@ -17,7 +17,7 @@ public static class GravelPocketGenerator
 {
     private const int MaterialSalt = 0x6B1E77;
 
-    private static FastNoiseLite PocketNoise;
+    private static OpenSimplex2Batch PocketNoise;
 
     /// <summary>Blocks this generator stamps; resolved once in the static constructor.</summary>
     public static readonly ushort GravelBlock;
@@ -37,7 +37,7 @@ public static class GravelPocketGenerator
     /// Builds the noise from the current <see cref="WorldGenerationConfig.Seed"/>: once from the
     /// static constructor, and again by <see cref="WorldSeed.Apply"/> while no worker thread runs.
     /// </summary>
-    internal static void Reseed() => PocketNoise = TerrainGenerator.MakeNoise(93, WorldFeatureConfig.GravelPocketFrequency, octaves: 2);
+    internal static void Reseed() => PocketNoise = TerrainNoise.MakeBatchNoise(93, WorldFeatureConfig.GravelPocketFrequency, octaves: 2);
 
     /// <summary>
     /// Whether the stone cell (x, y, z) is inside a pocket, buried at least

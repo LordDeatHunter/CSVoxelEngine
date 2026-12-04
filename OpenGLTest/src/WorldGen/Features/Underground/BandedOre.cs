@@ -16,7 +16,7 @@ internal sealed class BandedOre
     private readonly int _seedOffset;
     private readonly float _frequency;
     private readonly ushort _hostBlock;
-    private FastNoiseLite _veinNoise = null!;
+    private OpenSimplex2Batch _veinNoise = null!;
 
     /// <summary>An ore <paramref name="oreBlock"/> in stone over Y <paramref name="minY"/>..<paramref name="maxY"/>, on a
     /// noise of seed offset <paramref name="seedOffset"/> and <paramref name="frequency"/>, where the lattice field
@@ -51,7 +51,7 @@ internal sealed class BandedOre
     public CaveRichness Richness { get; }
 
     /// <summary>Builds the noise from the current seed.</summary>
-    public void Reseed() => _veinNoise = TerrainGenerator.MakeNoise(_seedOffset, _frequency);
+    public void Reseed() => _veinNoise = TerrainNoise.MakeBatchNoise(_seedOffset, _frequency);
 
     /// <summary>Whether a chunk spanning <paramref name="lowerBoundY"/>..+<see cref="Chunk.Size"/> can hold any of it,
     /// so a caller may skip the stamp (bit-identical) for a chunk wholly outside the band.</summary>
