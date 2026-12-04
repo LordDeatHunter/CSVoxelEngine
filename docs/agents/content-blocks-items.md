@@ -588,7 +588,8 @@ The **wild crops** (`wild_wheat`, `wild_barley`, worldgen scenery, see "Wild cro
 drop the plant, which crafts into two seeds (`recipes/<crop>_seeds.json`). The **cotton plant** is the same `harvest`
 shape the other way round: ripe in stage 0, picked into stage 1 (`cotton_plant_picked`) by hand or scythe, and grown back by
 `randomTick: ripen`. Tests: `FarmingTests`, `FarmlandTickTests`, the loopback `GameServerTests.ARemoteFarmer...` and
-`ARemoteScytheSweepHarvests...`.
+`ARemoteScytheSweepHarvests...`; filmed by `visual-examples/farming.json` (every stage on a showcase field) and
+`visual-examples/farmstead.json` (the ruin).
 
 **Spell staffs** (`staff` in the item schema): the **wooden staff** (branches and a crystal block) and
 the **crystal staff** it is upgraded into (the wooden staff, crystal blocks and a copper ring), a

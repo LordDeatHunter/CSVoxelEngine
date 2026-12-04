@@ -1,0 +1,28 @@
+{
+  // The abandoned farmstead (structures/abandoned_farmstead.json, a surface ruin): its watered farmland field, wheat and
+  // barley at mixed stages, the feral edge of wild crops and cotton, the roofless cottage and the well. Default seed,
+  // Dynamic: the nearest one stands centered on (16, 65), ground 12, turned three times (found with
+  // RuinPlacement.TryRollRuin + TryFindSurfaceSite). Run from OpenGLTest/ with
+  // VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/farmstead.json; shots land in visual/farmstead/.
+  "steps": [
+    {"op": "fly", "on": true},
+    {"op": "teleport", "pos": [16.5, 38, 68.5], "yaw": -90, "pitch": -75},
+    {"op": "wait", "seconds": 14},
+    {"op": "screenshot", "name": "farmstead_above", "hideHud": true},
+    {"op": "teleport", "pos": [16.5, 22, 80.5], "yaw": -90, "pitch": -30},
+    {"op": "wait", "seconds": 1.5},
+    {"op": "screenshot", "name": "farmstead_from_south", "hideHud": true},
+    {"op": "teleport", "pos": [16.5, 22, 50.5], "yaw": 90, "pitch": -30},
+    {"op": "wait", "seconds": 1.5},
+    {"op": "screenshot", "name": "farmstead_from_north", "hideHud": true},
+    {"op": "teleport", "pos": [31.5, 22, 65.5], "yaw": 180, "pitch": -30},
+    {"op": "wait", "seconds": 1.5},
+    {"op": "screenshot", "name": "farmstead_from_east", "hideHud": true},
+    {"op": "teleport", "pos": [1.5, 22, 65.5], "yaw": 0, "pitch": -30},
+    {"op": "wait", "seconds": 1.5},
+    {"op": "screenshot", "name": "farmstead_from_west", "hideHud": true},
+    {"op": "teleport", "pos": [16.5, 18, 69.5], "yaw": -90, "pitch": -45},
+    {"op": "wait", "seconds": 1.5},
+    {"op": "screenshot", "name": "farmstead_field", "hideHud": true}
+  ]
+}
