@@ -419,6 +419,7 @@ OpenGLTest/
         PaneProfile.cs         # one pane block's dimensions (its "pane" JSON): post and
                                #   arm widths, the rails an arm fills, interned; its boxes
         BeamShape.cs           # the beam renderer's shape: axis from the state byte, which neighbor beams get a stub, the boxes
+        HangingReach.cs        # how far a hanging lantern's chain climbs into the block above (its lowest face) and the extended chain quads
         PipeShape.cs           # the pipe renderer's shape: core and arms, which neighbors join, the state's cut sides, boxes
         PaneShape.cs           # the pane renderer's shape: which neighbors get an arm,
                                #   post/arm boxes, the cached hitboxes per arm mask

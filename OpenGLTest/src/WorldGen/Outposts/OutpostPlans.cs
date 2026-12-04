@@ -46,7 +46,7 @@ public static class OutpostPlans
         {
             var (x, z) = gallery.Column(site.CenterX, site.CenterZ, t, side);
             var length = 0;
-            while (length <= OutpostConfig.MaxRopeDrop && terrain.At(x, floor + 1 - length, z) == BlockType.Air) length++;
+            while (length <= OutpostConfig.MaxRopeDrop && terrain.At(x, floor + OutpostConfig.GalleryHeight - 2 - length, z) == BlockType.Air) length++;
             return length >= OutpostConfig.MinRopeDrop && length <= OutpostConfig.MaxRopeDrop ? length : 0;
         }
 

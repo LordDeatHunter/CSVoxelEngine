@@ -418,7 +418,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Breath.cs                # GL-free air under water: drain, refill, drowning ticks, the wire step (see "Drowning")
       BodyCollision.cs         # GL-free, state-free player-body collision rule (BodyCollides, which the server's
                                #   MovementRules and PlayerBodyProbe judge by), the stepped axis moves and auto-step, stepping by BoxSweep.StepSize,
-                               #   and the falling-cube shove behind Camera.PushOutOf
+                               #   the crouch edge rule (IsSupported, MoveOnAxisKeepingSupport), and the falling-cube shove behind Camera.PushOutOf
       Camera.cs                # the camera's pose, mouse look, eye water state and IMobTarget side, and the facade over
                                #   its components (ViewProjectionCache, ModeToggles, HeadMotion, ShoulderRig); the view and
                                #   projection matrices and the cache key; movement lives in PlayerPhysics.cs, the body

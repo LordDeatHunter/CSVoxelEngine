@@ -1,7 +1,7 @@
 namespace VoxelEngine.WorldGen.Outposts;
 
 /// <summary>
-/// One mine gallery of an outpost: a straight corridor three wide and three high leaving the hall's center along
+/// One mine gallery of an outpost: a straight corridor three wide and <see cref="OutpostConfig.GalleryHeight"/> high leaving the hall's center along
 /// (<see cref="DirX"/>, <see cref="DirZ"/>) at floor level, from step <see cref="Start"/> to <see cref="End"/>. What
 /// the terrain it crosses asks of it is its <see cref="OutpostBridge"/>.
 /// </summary>

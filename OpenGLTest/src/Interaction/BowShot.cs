@@ -30,6 +30,10 @@ internal static class BowShot
         return 0;
     }
 
+    /// <summary>How many shots <paramref name="bow"/> has in <paramref name="inventory"/>: the carried count of what
+    /// <see cref="AmmoIn"/> would fire (every stack of it), 0 with none. The ammo counter on the bow's slot shows it.</summary>
+    internal static int AmmoCount(BowProfile bow, Inventory inventory) => inventory.CountFor(AmmoIn(bow, inventory));
+
     /// <summary>Whether letting a draw go at <paramref name="charge01"/> shoots: a tap that drew nothing
     /// (<see cref="BowPose.MinReleaseCharge"/> or less) only drops the arms.</summary>
     internal static bool Fires(float charge01) => charge01 > BowPose.MinReleaseCharge;

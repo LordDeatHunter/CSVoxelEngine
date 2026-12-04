@@ -298,7 +298,7 @@ six copper rings and four glass panes. It hangs under a ceiling (historical stat
 It is stored as an instance in the Tools pool (it carries its own fuel) but listed in the panel's Blocks tab: a tab is
 `Item.TabCategory` read through `InventoryTabs`, separate from the pool, so moving an item between tabs changes that one
 property and no storage, save or wire code. It is non-solid and has no unconditional block emission: only a fuelled held or loaded placed lantern contributes
-to the existing warm dynamic point lights (the shader has `MaxPointLights` slots, given to the lights nearest the eye by `FireLightSelection`, so an outpost's dozens of lanterns light the ones around the player). The model crops a cage, lid and chain from one opaque tile; its held
+to the existing warm dynamic point lights (the shader has `MaxPointLights` slots, given to the lights nearest the eye by `FireLightSelection`, so an outpost's dozens of lanterns light the ones around the player). The model crops a cage, lid and chain from one opaque tile; a hanging one's chain climbs further, up into the cell it hangs from, until it meets that block's lowest face over the cell's middle (`HangingReach`, read from the block above's id and state alone, so a lantern under a beam lying across its cell gets the chain up to the beam, and a full block adds none; the mesher extends the chain's quads, so a client draws it from the cells it already has); its held
 transform keeps it upright below the raised hand. `HangingBlockTests`, `LanternTests` and
 `visual-examples/held-lanterns.json` cover support, progression and visuals (`VOXEL_TIME=1494`). A generated lantern
 (a structure's) comes stocked with a fragile everfuel: see "Fragile everfuel" in `player-systems.md`.
