@@ -1,0 +1,35 @@
+{
+  // Mob looks (PERF.md F28, the instanced mob draws): run with VOXEL_SCRIPT=visual-examples/mob-looks.json VOXEL_TIME=147
+  // from OpenGLTest/. Shots land in visual/mob-looks/. On the flat test floor under a hovering (creative, immune)
+  // camera: a skeleton warrior (dagger) beside a chilling champion one, a goblin beside a plain champion, a tower
+  // skeleton, a slime, a deer and a row of warriors, some likely in armor. Then every mob burns (the orange status
+  // tint), then a light hit flashes them red.
+  // Compare the shots of two builds for the hit flash, the status tint, the champion aura, held items and shadows.
+  "testWorld": { "floor": { } },
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [0.5, 4, 6.5], "yaw": -90, "pitch": -15 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "spawn", "entity": "skeleton_warrior", "pos": [-4.5, -2.5] },
+    { "op": "spawn", "entity": "skeleton_warrior", "pos": [-2, -2.5] },
+    { "op": "spawn", "entity": "goblin", "pos": [0.5, -2.5] },
+    { "op": "spawn", "entity": "goblin", "pos": [3, -2.5] },
+    { "op": "spawn", "entity": "skeleton", "pos": [5.5, -2.5] },
+    { "op": "spawn", "entity": "slime", "pos": [-3, -5.5], "size": 2 },
+    { "op": "spawn", "entity": "deer", "pos": [2, -6.5] },
+    // A row of warriors further back: an outfit (the copper armor shells) is a random roll per warrior
+    { "op": "spawn", "entity": "skeleton_warrior", "pos": [-7, -10], "grid": [6, 1], "spacing": 2.5 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "champion", "pos": [-2, 0, -2.5], "trait": "chilling" },
+    { "op": "champion", "pos": [3, 0, -2.5] },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "plain" },
+    { "op": "effect", "effect": "burning", "scale": 4 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "burning" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "damage", "amount": 1 },
+    { "op": "screenshot", "name": "hit" }
+  ]
+}

@@ -62,7 +62,7 @@ clips: idle, walk, `melee` (an `impact` event), `shoot` (a `release` event), `gu
   `SkeletonWarriorLeatherChance` and a copper piece with `SkeletonWarriorCopperChance`, an archer a single leather piece
   with `SkeletonArcherLeatherChance`. Each piece takes `SkeletonLeatherArmorShare`/`SkeletonCopperArmorShare` off every
   blow (`Skeleton.ScaleDamage`, never below 1) and is drawn as a tinted shell over its rig part (`RiggedMob.ArmorPieceOn`,
-  `MobPasses.DrawArmorShell` on `PlayerRig.BuildArmorMesh`, the player's own shells: leather in the leather piece's
+  `MobPasses.ArmorShell` on `PlayerRig.BuildArmorMesh`, the player's own shells: leather in the leather piece's
   sprite color, copper in the copper ingot's; a helmet leaves its front open so the skull shows; the arms stay bare). The
   pieces are a look, not items (no copper armor exists): they never drop. The outfit is saved
   (`MobData.Outfit`) and rides the wire with the role in the item byte (`Skeleton.PackLook`, protocol 43), so a mirror
@@ -90,7 +90,7 @@ clips: idle, walk, `melee` (an `impact` event), `shoot` (a `release` event), `gu
 - **Two attack clips over one count**: `AttackVariants` 2 (0 the rake, 1 the shot), so a mirror plays the right clip
   from the replicated count (see "A mirror's attack clip").
 - **Plumbing**: `World.Skeletons`, `MobDirector` (update, damage billing, status block actions, `RefreshMobs`, the
-  `spawn` op name `skeleton`), `ThrowAction` (the arrows), `MobPasses.RenderRealmMobs` and the
+  `spawn` op name `skeleton`), `ThrowAction` (the arrows), `MobPasses.RenderMobs` and the
   near shadow cascade (`ShadowPass.RenderShadows`' `skeletons`), `entities.json` by kind name, the
   `EntityList` kind (protocol 25) and `ClientMirror`'s reconcile, and DevStudio's ENTITIES tab. Tests:
   `SkeletonTests`, `SkeletonManagerTests`, `UndeadStrikeTests`, the realm round trip in
@@ -522,7 +522,7 @@ the sand surface is simply not exposed.
   retires a worm nobody is near or whose head strays `DesertLeaveBlocks` from the desert. Registered in `World`, `MobDirector` (update, billing, `RefreshMobs`, the `spawn` op: the worm's
   head starts one burrow depth under the given feet), `WorldPersistence` (a restored worm resumes hunting, never thumps again) and
   `ClientMirror`.
-- **Look.** `MobPasses.RenderSandworms` draws the visible segments (and `ShadowPass` casts them) with the jaw swung open while it
+- **Look.** `MobPasses.RenderMobs` draws the sandworm's visible segments (and `ShadowPass` casts them) with the jaw swung open while it
   breaches, flies and slides; a dying worm shrinks and sinks. `SandwormEffects` (cosmetic, never on a server) throws sand around the
   surfacing point with chips, speed and radius growing as it nears (`SandwormEffectRules`), a ring at the breach with a boom, a splash
   where it dives, dust along a dash, a pulsed rumble while thumping, and the earthquake: camera trauma by distance to the head, only

@@ -37,7 +37,21 @@ uniform int uEntityTint;
 // is drawn at many cells, so the tint cannot ride its rgb. White for every other draw
 // (RenderManager.InitWorldProgram sets the default; the chunk program never reads it).
 uniform vec3 uBiomeTint;
-#define TO_WORLD(p) ((uModel * vec4((p), 1.0)).xyz)
+// The per-body look (RenderManager.SetDrawLook): hit flash, status tint and champion aura, handed to the fragment
+// stage.
+uniform float uHitFlash;
+uniform vec4 uStatusTint;
+uniform vec4 uChampionAura;
+flat out float fHitFlash;
+flat out vec4 fStatusTint;
+flat out vec4 fChampionAura;
+// Instanced entity draws (EntityInstanceBatch): with uInstanced set, the model and MVP matrices, the light, the alpha
+// and the look above come from the draw's record at gl_BaseInstance + gl_InstanceID instead of the uniforms. The
+// layout is EntityInstance's, byte for byte, and shadow-vertex.glsl declares the same buffer.
+struct EntityInstance { mat4 model; mat4 mvp; vec4 lightAlpha; vec4 statusTint; vec4 championAura; vec4 look; };
+layout (std430, binding = 3) readonly buffer EntityInstances { EntityInstance instances[]; };
+uniform int uInstanced;
+#define TO_WORLD(p) ((entityModel * vec4((p), 1.0)).xyz)
 #endif
 uniform float uTime;
 uniform float uSwayStrength;
@@ -109,7 +123,22 @@ void main() {
     vec3 chunkOrigin = chunkDraw.xyz;
     fAlpha = chunkDraw.w;
 #else
-    fAlpha = uAlpha;
+    mat4 entityModel = uModel;
+    mat4 entityMvp = uMVP;
+    vec4 entityLight = vec4(uEntitySun, uEntityBlock, float(uEntityTint), uAlpha);
+    fHitFlash = uHitFlash;
+    fStatusTint = uStatusTint;
+    fChampionAura = uChampionAura;
+    if (uInstanced != 0) {
+        EntityInstance inst = instances[gl_BaseInstance + gl_InstanceID];
+        entityModel = inst.model;
+        entityMvp = inst.mvp;
+        entityLight = inst.lightAlpha;
+        fHitFlash = inst.look.x;
+        fStatusTint = inst.statusTint;
+        fChampionAura = inst.championAura;
+    }
+    fAlpha = entityLight.w;
 #endif
     // Canopy wind, shaderpack-style: broad sine waves rolling over world XZ breathe whole
     // crowns at once instead of jittering single blocks (per-block offsets would crack the
@@ -150,7 +179,7 @@ void main() {
 #ifdef CHUNK_DRAW
     gl_Position = uViewProj * vec4(fWorldPos, 1.0);
 #else
-    gl_Position = uMVP * vec4(displaced, 1.0);
+    gl_Position = entityMvp * vec4(displaced, 1.0);
 #endif
     // The sway weight is spent here: the fragment stage decodes the exact alpha byte as the
     // water / LOD-foliage flag, so a swaying vertex hands it a plain 255.
@@ -193,10 +222,10 @@ void main() {
     uint tc = vNormalBits >> 6u;
     fBlockTint = mix(uBlockLightPalette[tc & 7u], uBlockLightPalette[(tc >> 3u) & 7u], float(tc >> 6u) / 30.0);
 #else
-    // Per-draw light sampled from the world at the entity's anchor (see uEntitySun above).
-    fSun = uEntitySun;
-    fBlock = uEntityBlock;
-    fBlockTint = uBlockLightPalette[uEntityTint];
+    // Per-draw (or per-instance) light sampled from the world at the entity's anchor (see uEntitySun above).
+    fSun = entityLight.x;
+    fBlock = entityLight.y;
+    fBlockTint = uBlockLightPalette[int(entityLight.z)];
 #endif
     // uModel is a pure translation for chunks/LOD, so the normal is unchanged.
     // The mesher packs the face as a 0..5 index (Chunk.CubeFaces order) in bits 0-2 and
@@ -228,8 +257,8 @@ void main() {
     fTangent = vTangent;
     fBitangent = vBitangent;
 #else
-    fNormal = mat3(uModel) * vNormal;
-    fTangent = mat3(uModel) * vTangent;
-    fBitangent = mat3(uModel) * vBitangent;
+    fNormal = mat3(entityModel) * vNormal;
+    fTangent = mat3(entityModel) * vTangent;
+    fBitangent = mat3(entityModel) * vBitangent;
 #endif
 }
