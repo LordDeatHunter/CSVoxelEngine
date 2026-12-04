@@ -522,6 +522,33 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         }
     }
 
+    // The chunks one cell edit touches, for MarkEditDirty. Main thread only, like every edit
+    private readonly HashSet<long> _touchedScratch = [];
+
+    /// <summary>
+    /// Queues the async rebuilds a one-cell edit from <paramref name="previous"/> to <paramref name="id"/> needs,
+    /// apart from chunk <paramref name="own"/>, which the caller remeshed synchronously: every loaded chunk in light
+    /// radius when the swap changes light or shadow (<see cref="ChunkCellCache.ChangesLightOrShadow"/>), otherwise
+    /// only the chunks the cell touches (<see cref="ChunkCellCache.AddTouchedChunks"/>), since nothing farther can
+    /// mesh differently. Breaking a flower or growing a rock pile then rebuilds up to three chunks instead of the
+    /// ~26 of the light radius.
+    /// </summary>
+    public void MarkEditDirty(Vector3 cell, ushort previous, ushort id, Vector3 own)
+    {
+        if (ChunkCellCache.ChangesLightOrShadow(previous, id))
+        {
+            MarkAreaDirty(cell, cell + Vector3.One, LightingConfig.LightPropagationRadius, skip: own);
+            return;
+        }
+
+        _touchedScratch.Clear();
+        ChunkCellCache.AddTouchedChunks((int)cell.X, (int)cell.Y, (int)cell.Z, _touchedScratch);
+        var ownKey = ChunkKey.Pack(own);
+        foreach (var key in _touchedScratch)
+            if (key != ownKey && manager.Chunks.ContainsPacked(key))
+                _dirtyInbox.Enqueue(key);
+    }
+
     // While a batch of edits is open (BeginBatch .. EndBatch) the chunks they ask an immediate remesh of, each kept
     // once and meshed when the batch closes. Main thread only, like every immediate remesh
     private int _batchDepth;
