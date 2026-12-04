@@ -4,7 +4,7 @@
 
 Replaces the heightmap far LOD (terrain noise shell, column caps, surface overrides, `lod-edits.bin`, the instanced
 tree proxies and their tile masks) with a voxel LOD downsampled from the world's real, final blocks: worldgen output,
-saved chunks and live edits. Backlog origin: `M-29` in `TODO.md`. Last updated 2026-12-04 (L-2..L-5 landed; L-6 measured).
+saved chunks and live edits. Backlog origin: `M-29` in `TODO.md`. Last updated 2026-12-04 (L-2..L-6 landed).
 
 The user's requirements, verbatim in spirit: the LOD is the actual final generated world, grouped into bigger
 blocks (a placed ash wall seen from afar is an ash LOD cell); the world far out is generated slowly and passively
@@ -14,10 +14,9 @@ so the new one must be cheaper to draw than the old (`lodPass` + `lodTrees` ~23 
 
 ## In progress
 
-- [~] **`L-6` Measure and verify** - P1, S. Measured against the old LOD (PERF F27 under Landed results: the shore
-  pose went from 19-22 to 49-50 fps on the T1000) and filmed (`lod-ash-wall`: a placed ash wall reads as ash at 200,
-  330 and 600 blocks, no holes at the ring edges). Left: film the first frames at spawn and after a far teleport for
-  LOD next to the player.
+Nothing in progress. L-6 closed 2026-12-04: measured against the old LOD (PERF F27, Landed results) and filmed
+(`lod-ash-wall`: the placed wall reads as ash at 200, 330 and 600 blocks; spawn and a 4 km teleport: chunks fade in
+with no LOD cell next to the player).
 
 ## Open
 
