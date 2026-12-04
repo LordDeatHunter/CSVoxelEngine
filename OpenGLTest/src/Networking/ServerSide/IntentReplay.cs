@@ -181,7 +181,9 @@ internal sealed class IntentReplay
             {
                 // The right-click chain short of its placement fallback: a click the client did
                 // not place with never places here either. A waystone it claimed is discovered
-                // here, for this player, and its client told what to show.
+                // here, for this player, and its client told what to show. The button is held
+                // from here until the client's UseRelease, which a crucible's pour runs on.
+                context.UseHeld = true;
                 var used = _state.World.TryUseSelected(World.InteractionReach, context, out var outcome, allowPlace: false);
                 // Other clients see the swing on the arm that used it
                 if (used && outcome is RightClickOutcome.Station or RightClickOutcome.ItemUse)
@@ -235,6 +237,10 @@ internal sealed class IntentReplay
                 return true;
             case NetIntentKind.FishBait:
                 return RodBaiting.Apply(player.Inventory, intent.Recipe);
+            // The button let go: a pour into a mold stops with it
+            case NetIntentKind.UseRelease:
+                context.UseHeld = false;
+                return true;
             case NetIntentKind.PickRecipe:
                 return SideConfigInteraction.IsWrench(player.Inventory.HeldItem)
                        && Vector3.Distance(intent.Eye, intent.Cell + new Vector3(0.5f)) <= World.InteractionReach + 1f

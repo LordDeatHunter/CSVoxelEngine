@@ -11,6 +11,7 @@ using VoxelEngine.Networking.Client;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Posing;
+using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.UI;
 
@@ -61,6 +62,14 @@ internal sealed class PlayerPasses : IDisposable
 
     /// <summary>The bait on the local player's held rod, set once a frame by the world renderer.</summary>
     internal ushort LocalBait { get; set; }
+
+    /// <summary>The molten metal in the local player's held crucible and how full of it the crucible is (0..1), set
+    /// once a frame by the world renderer (a remote's comes on its broadcast).</summary>
+    internal (byte Material, float Fill01) LocalCrucible { get; set; }
+
+    /// <summary>The casts the world (or a client's mirror) holds, set by the world renderer: a pour's stream takes the
+    /// metal of the mold it runs into.</summary>
+    internal CastingManager? Casting { get; set; }
 
     // The hook's rods: a dull iron
     private static readonly Rgba HookColor = new(96, 100, 108);
@@ -157,9 +166,9 @@ internal sealed class PlayerPasses : IDisposable
             Units.BindUnit(0, TextureTarget.Texture2DArray, _playerPaletteTex);
             var light = _owner.LightAt(remote.Eye);
             // An affected player is tinted like an affected mob
-            _owner.WorldShader.SetUniform(_owner.LocStatusTint, remote.Effects.TryGetTint(out var tint)
+            _owner.SetDrawLook(0f, remote.Effects.TryGetTint(out var tint)
                 ? new Vector4(tint, StatusEffectConfig.MobTintStrength)
-                : Vector4.Zero);
+                : Vector4.Zero, Vector4.Zero);
             foreach (var part in PlayerModel.BodyParts)
             {
                 var model = remote.Model.GetPartMatrix(part, remote.Eye, remote.Yaw, remote.Pitch);
@@ -175,7 +184,7 @@ internal sealed class PlayerPasses : IDisposable
             DrawRemoteHeldItem(remote, remote.OffhandId, offhand: true, viewProj, light);
         }
 
-        _owner.WorldShader.SetUniform(_owner.LocStatusTint, Vector4.Zero);
+        _owner.SetDrawLook(0f, Vector4.Zero, Vector4.Zero);
         _owner.BindEntityTextures(false);
     }
 
@@ -206,8 +215,13 @@ internal sealed class PlayerPasses : IDisposable
         if (item == null) return;
 
         var model = HeldItemPose.SpriteMatrix(remote.Model, item, remote.Eye, remote.Yaw, remote.Pitch, 0f, offhand);
+        var crucible = !offhand && item is CrucibleItem;
+        var lip = Vector3.Zero;
+        if (crucible) model = PourPose.Tipped(model, remote.Model.PourTarget, remote.Model.Pour.Tip(), out lip);
         if (DrawItemSprite(item, 0, model, viewProj, light, inHand: true) && item.Bow is { } bow)
             DrawBowString(remote.Model, bow, model, remote.Eye, remote.Yaw, remote.Pitch, 0f, viewProj, light);
+        if (crucible)
+            DrawCrucibleContents(remote.Model, model, lip, (remote.HeldMolten, remote.HeldFill), viewProj);
         if (!offhand && item.Rod is { } rod)
             DrawRodLine(rod, model, 0f, AnglerOf?.Invoke(remote.Id, remote.HeldBait) ?? default, Vector3Utils.FromYawPitch(remote.Yaw, 0f),
                 viewProj, light);
@@ -314,7 +328,11 @@ internal sealed class PlayerPasses : IDisposable
                 Math.Max(0, type.FrameCount - 1));
             var model = HeldItemPose.SpriteMatrix(player, type, camera.Position, camera.PlayerYaw,
                 camera.Pitch, backOffset, offhand);
+            var crucible = !offhand && type is CrucibleItem;
+            var lip = Vector3.Zero;
+            if (crucible) model = PourPose.Tipped(model, player.PourTarget, player.Pour.Tip(), out lip);
             if (!DrawItemSprite(type, frame, model, viewProj, light, inHand: true)) return;
+            if (crucible) DrawCrucibleContents(player, model, lip, LocalCrucible, viewProj);
             if (type.Bow is { } bow)
                 DrawBowString(player, bow, model, camera.Position, camera.PlayerYaw, camera.Pitch, backOffset, viewProj,
                     light);
@@ -337,6 +355,33 @@ internal sealed class PlayerPasses : IDisposable
         _owner.SetDrawUniforms(blockModel, blockModel * viewProj, 1f, light);
         cube.Render();
     }
+
+    /// <summary>
+    /// What a crucible in <paramref name="player"/>'s hand holds and pours: the molten pool in its bowl (drawn with the
+    /// bowl's matrix <paramref name="bowl"/>, fading as the bowl tips past <see cref="PoolFadeTip"/>, since the metal
+    /// runs out over the lip) and, while the pour runs, the stream from its <paramref name="lip"/> into the mold
+    /// (<see cref="PourPose"/>), in the metal of the mold it runs into. Leaves the world atlas bound.
+    /// </summary>
+    private void DrawCrucibleContents(PlayerModel player, in Matrix4x4 bowl, Vector3 lip,
+        (byte Material, float Fill01) contents, in Matrix4x4 viewProj)
+    {
+        _owner.BindWorldTextures();
+        var tip = player.Pour.Tip();
+        // The bowl's floor center, half a block under the model's center (Primitives.CreateBlockModel centers the cell)
+        var floor = Matrix4x4.CreateTranslation(0f, -0.5f, 0f) * bowl;
+        _owner.Stations.DrawCruciblePool(floor, contents.Fill01, contents.Material,
+            1f - MathUtils.SmoothStep(0f, PoolFadeTip, tip), viewProj);
+        var share = player.Pour.Stream();
+        if (share <= 0f) return;
+        var target = player.PourTarget;
+        var mold = Casting?.StateAt((int)MathF.Floor(target.X), (int)MathF.Floor(target.Y), (int)MathF.Floor(target.Z));
+        _owner.Stations.DrawPourStream(lip, target, share, player.Pouring,
+            mold?.Recipe.MaterialId ?? contents.Material, player.PoseTime, viewProj);
+        _owner.SetDrawAlpha(1f);
+    }
+
+    /// <summary>The tip (0..1, <see cref="PourPose.Tip"/>) by which a held crucible's pool has run out of sight.</summary>
+    private const float PoolFadeTip = 0.4f;
 
     /// <summary>
     /// Draws an item's world shape (its held model, or one frame of its extruded sprite) with <paramref name="model"/> through the bound

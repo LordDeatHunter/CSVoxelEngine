@@ -46,7 +46,8 @@ public sealed class LanternManager
     internal void StockUnclaimed(ChunkManager chunks)
     {
         _sweepScratch.Clear();
-        foreach (var chunk in chunks.Chunks.Values)
+        // The live table, not Values: that one locks every bucket and copies the whole ring into a fresh list each sweep
+        foreach (var (_, chunk) in chunks.Chunks.Packed)
         {
             if (!chunk.IsBlockDataReady) continue;
             _sweepScratch.Add(chunk);

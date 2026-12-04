@@ -158,6 +158,12 @@ them; the per-cell `SpreadFloor` table): no path is shorter than that distance, 
 cell, while every cell on a path that does is above it. The read box therefore matches the full flood byte for byte,
 color slots included, and the rest of the 46^3 volume is left partial and must never be read (`LightFloodTests`
 compares the read box against a naive full flood; cave and hell builds ~29% cheaper in game, 2026-12-01).
+The seeding is cheap too: `RaiseSeedsUnderSkyCover` and `SeedSun` walk whole z rows (contiguous memory) instead of
+columns, a row of plain air skips the cover test in one vectorized check, and a row above every start and lateral start
+of its x plane is one 46-byte fill with nothing queued; the lamp scan reads only the neighborhood slots whose palette
+can hold an emitter (`ChunkLighting.EmitterChunks`, called after the snapshot copy since palettes are append-only) and
+searches their rows for the up to `MaxLampIds` emitting ids those palettes list with a vectorized `IndexOfAny`. Neither
+changes the result, since the flood depends on the seed set alone, never on its order.
 `SmoothCornerLight` resolves the corner's four (level, slot) samples
 through `LightTint.FromSamples` into `slotA | slotB << 3 | q << 6`, B's share being `q / 30`
 (`LightTint.WeightDivisor`, t ≤ 0.5, canonical so equal mixes give equal codes), returned in
@@ -206,7 +212,10 @@ spawns read it. `ChunkLighting.RaiseSeedsUnderSkyCover` also scans each light-vo
 first seed above the highest block that does not pass light. Ordinary opaque roofs and generated overhangs therefore
 shade the cells below, including battle-tower interiors; glass, leaves, fluids and partial blocks still pass sky light.
 The scan uses the blocks already in the mesh snapshot, with no saved light or wire change. Placement and removal use
-the existing 15-block dirty radius to relight loaded chunks. The light volume extends only 15 cells beyond a chunk,
+the existing 15-block dirty radius to relight loaded chunks, but only when the swap changes light or shadow
+(`ChunkMeshScheduler.MarkEditDirty`, the rule `ChunkCellCache.ChangesLightOrShadow` the random ticks and the bucket
+share): breaking a flower or placing glass into air queues just the chunks the cell touches, not the ~26 in radius,
+because the flood reads nothing of a cell but its emission, color slot and light passing. The light volume extends only 15 cells beyond a chunk,
 so a roof above that ceiling can leave a tall room's lower chunk sunlit. An all-air chunk publishes no light snapshot,
 and a missing edge or corner neighbor reads as air: a build that lit with one absent sets `Chunk.LitWithMissingNeighbor`, and
 `ChunkManager.MarkNeighborsDirtyOnArrival` (both arrival paths, `QueueChunk` and `ApplyStreamedChunk`) re-dirties such a

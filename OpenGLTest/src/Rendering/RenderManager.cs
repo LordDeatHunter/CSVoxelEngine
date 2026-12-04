@@ -151,6 +151,11 @@ public class RenderManager : IDisposable
     private float _drawSun = float.NaN;
     private float _drawBlock = float.NaN;
     private int _drawTint = -1;
+    // The per-body look (hit flash, status tint, champion aura) the plain program was last told: nearly every body
+    // draws with none, so a crowd of plain mobs costs no glUniform call for it
+    private float _drawHitFlash = float.NaN;
+    private Vector4 _drawStatusTint = new(float.NaN);
+    private Vector4 _drawChampionAura = new(float.NaN);
     // A 1x1 white mask: what a self-lit draw (EntityLightSample.Glows) glows through
     private uint _whiteMask;
     private uint _drawEmissiveMask;
@@ -431,9 +436,6 @@ public class RenderManager : IDisposable
     internal ItemMeshCache ItemMeshes => itemMeshes;
     internal BlockCubeCache BlockCubes => blockCubes;
     internal int LocFlash => _locFlash;
-    internal int LocHitFlash => _locHitFlash;
-    internal int LocStatusTint => _locStatusTint;
-    internal int LocChampionAura => _locChampionAura;
     internal Shader ShadowShader => shadowShader;
     internal Shader ChunkShadowShader => chunkShadowShader;
     internal ChunkDrawBatch ChunkDraws => _chunkDraws;
@@ -631,7 +633,7 @@ public class RenderManager : IDisposable
         _healthbars = new EntityHealthbarRenderer(gl);
 
         blockCubes = new BlockCubeCache(gl);
-        itemMeshes = new ItemMeshCache(gl, srgb: true);
+        itemMeshes = new ItemMeshCache(gl, srgb: true, blockAtlas: textureAtlas);
         // Item textures are uploaded lazily, on first sight, from inside the entity and UI passes,
         // and TextureLoader.Upload binds on whatever unit is live. UIRenderer shares this instance,
         // so one hook covers both callers.
@@ -1009,9 +1011,7 @@ public class RenderManager : IDisposable
         worldShader.Use();
         ApplyFrameUniformsTo(worldShader, _locPointPos, _locPointColor, _locBlockLightPalette);
         worldShader.SetUniform(_locFlash, 0f);
-        worldShader.SetUniform(_locHitFlash, 0f);
-        worldShader.SetUniform(_locStatusTint, Vector4.Zero);
-        worldShader.SetUniform(_locChampionAura, Vector4.Zero);
+        SetDrawLook(0f, Vector4.Zero, Vector4.Zero);
     }
 
     /// <summary>The body of <see cref="ApplyFrameUniforms"/>, run once per world program.
@@ -1123,6 +1123,26 @@ public class RenderManager : IDisposable
             _drawTint = light.Tint;
         }
         SetDrawEmissive(light.Glows);
+    }
+
+    /// <summary>The plain world program's per-body look, <c>uHitFlash</c>, <c>uStatusTint</c> and <c>uChampionAura</c>,
+    /// each written only when it changes. Every writer of them goes through here, and each puts all three back to zero
+    /// after its bodies, so a draw that sets none of them shows none.</summary>
+    internal void SetDrawLook(float hitFlash, Vector4 statusTint, Vector4 championAura)
+    {
+        if (hitFlash != _drawHitFlash)
+        {
+            worldShader.SetUniform(_locHitFlash, hitFlash);
+            _drawHitFlash = hitFlash;
+        }
+        if (statusTint != _drawStatusTint)
+        {
+            worldShader.SetUniform(_locStatusTint, statusTint);
+            _drawStatusTint = statusTint;
+        }
+        if (championAura == _drawChampionAura) return;
+        worldShader.SetUniform(_locChampionAura, championAura);
+        _drawChampionAura = championAura;
     }
 
     /// <summary>The plain world program's <c>uAlpha</c>, written only when it changes. Every writer of it goes through

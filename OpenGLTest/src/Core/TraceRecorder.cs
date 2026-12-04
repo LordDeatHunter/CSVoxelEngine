@@ -74,8 +74,10 @@ public static class TraceRecorder
     }
 
     /// <summary>
-    /// Writes everything recorded so far to the <c>VOXEL_TRACE</c> path. Call once at shutdown,
-    /// after the worker threads have stopped (a still-running worker's buffer may be mid-append).
+    /// Writes everything recorded so far to the <c>VOXEL_TRACE</c> path. Call once at shutdown. The game calls it
+    /// before its worker threads have stopped, so each buffer is read by index up to the count it had when its turn
+    /// came: a worker still appending only grows the list past that count, where nothing is read, instead of
+    /// failing the enumeration and losing the whole trace.
     /// </summary>
     public static void Flush()
     {
@@ -92,8 +94,11 @@ public static class TraceRecorder
                 var name = buffer.ThreadId == mainId ? "main" : buffer.ThreadName;
                 Separate(writer, ref first);
                 writer.Write($"{{\"name\":\"thread_name\",\"ph\":\"M\",\"pid\":1,\"tid\":{buffer.ThreadId},\"args\":{{\"name\":\"{name}\"}}}}");
-                foreach (var e in buffer.Events)
+                var events = buffer.Events;
+                var count = events.Count;
+                for (var i = 0; i < count; i++)
                 {
+                    var e = events[i];
                     Separate(writer, ref first);
                     writer.Write(string.Create(CultureInfo.InvariantCulture,
                         $"{{\"name\":\"{e.Name}\",\"ph\":\"X\",\"pid\":1,\"tid\":{buffer.ThreadId},\"ts\":{(e.Start - Origin) * usPerTick:F1},\"dur\":{e.Duration * usPerTick:F1}}}"));

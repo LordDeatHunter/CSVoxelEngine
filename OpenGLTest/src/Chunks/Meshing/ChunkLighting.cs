@@ -239,6 +239,13 @@ internal static class ChunkLighting
     /// <paramref name="sun"/> and <paramref name="block"/> must be zeroed and hold at
     /// least LightCount entries each, as must <paramref name="queue"/>.
     /// <para>
+    /// <paramref name="emitterChunks"/> is a bit per 3x3x3 neighborhood slot (<see cref="EmitterChunks"/>): the lamp
+    /// seed scan reads only the volume cells of the set slots, so a clear bit must mean the slot's chunk holds no
+    /// emitter. Leaving it at <see cref="AllChunks"/> scans the whole volume. <paramref name="lampIds"/>, when not
+    /// empty, must list every emitting id those slots hold: the scan then searches for them instead of looking up
+    /// each cell's emission.
+    /// </para>
+    /// <para>
     /// <paramref name="block"/> stores <c>level | slot &lt;&lt; 4</c>: the lamp level in bits 0-3
     /// (<see cref="BlockLevelMask"/>) and the <see cref="BlockLightPalette"/> slot of the light's
     /// color in bits 4-6, so every read of a level must mask. <paramref name="sun"/> is plain
@@ -253,7 +260,8 @@ internal static class ChunkLighting
     /// and generated copies compute the same light.
     /// </para>
     /// </summary>
-    internal static bool ComputeLight(Chunk chunk, ushort[] ids, byte[] sun, byte[] block, int[] queue)
+    internal static bool ComputeLight(Chunk chunk, ushort[] ids, byte[] sun, byte[] block, int[] queue,
+        int emitterChunks = AllChunks, ReadOnlySpan<ushort> lampIds = default)
     {
         var worldY0 = chunk.LowerBoundY - LightBorder;
 
@@ -290,44 +298,7 @@ internal static class ChunkLighting
         }
         RaiseSeedsUnderSkyCover(ids, seedStart);
 
-        // Every passable seed is set to 15, but only the seeds touching a passable non-seed cell
-        // are queued: the cell above a seed is a seed or opaque, the one below is a non-seed only
-        // at the column's first seed row, and a lateral one only under its own column's seedStart.
-        var passes = BlockType.PassesLightById;
-        for (var lx = 0; lx < LightSize; lx++)
-        for (var lz = 0; lz < LightSize; lz++)
-        {
-            var col = lx * LightSize + lz;
-            var start = seedStart[col];
-            if (start >= LightSize) continue;
-
-            var westStart = lx > 0 ? seedStart[col - LightSize] : 0;
-            var eastStart = lx < LightSize - 1 ? seedStart[col + LightSize] : 0;
-            var northStart = lz > 0 ? seedStart[col - 1] : 0;
-            var southStart = lz < LightSize - 1 ? seedStart[col + 1] : 0;
-            var sideTop = Math.Max(Math.Max(westStart, eastStart), Math.Max(northStart, southStart));
-
-            var columnBase = (lx * LightSize) * LightSize + lz;
-            for (var ly = start; ly < LightSize; ly++)
-            {
-                var i = columnBase + ly * LightSize;
-                if (!passes[ids[i]]) continue;
-                sun[i] = 15;
-
-                var touchesNonSeed = ly == start && ly > 0 && passes[ids[i - LightSize]];
-                if (!touchesNonSeed && ly < sideTop)
-                {
-                    // An absent neighbor column has start 0, which never exceeds ly
-                    touchesNonSeed = (westStart > ly && passes[ids[i - LightSq]])
-                        || (eastStart > ly && passes[ids[i + LightSq]])
-                        || (northStart > ly && passes[ids[i - 1]])
-                        || (southStart > ly && passes[ids[i + 1]]);
-                }
-
-                if (touchesNonSeed) queue[tail++] = i;
-            }
-        }
-
+        SeedSun(ids, sun, queue, seedStart, ref tail);
         SpreadLight(ids, sun, queue, ref head, ref tail);
 
         // Lamp seeds: emissive cells glow at full strength, then spread like sunlight, each
@@ -335,17 +306,12 @@ internal static class ChunkLighting
         head = 0;
         tail = 0;
         var anyTinted = false;
-        var emissionById = BlockType.Emission;
-        var slotById = BlockType.LightSlot;
-        for (var i = 0; i < LightCount; i++)
+        for (var xy = 0; xy < 9; xy++)
         {
-            var id = ids[i];
-            var emission = emissionById[id];
-            if (emission == 0) continue;
-            var slot = slotById[id];
-            block[i] = (byte)(emission | slot << 4);
-            anyTinted |= slot != 0;
-            queue[tail++] = i;
+            // The three z slots of one (x, y) slot pair; a row is searched once from its first set slot to its last
+            var zSlots = emitterChunks >> xy * 3 & 7;
+            if (zSlots != 0)
+                anyTinted |= SeedLamps(ids, block, queue, xy, zSlots, lampIds, ref tail);
         }
 
         // All-default light keeps the plain pass: the values (slot bits all 0) and the cost are
@@ -359,25 +325,210 @@ internal static class ChunkLighting
 
     /// <summary>
     /// Raises each volume column's first sun seed row to one above the highest light-blocking
-    /// cell at or above it, scanning top-down. Passing glass, leaves, fluids and partial blocks
+    /// cell at or above it. Passing glass, leaves, fluids and partial blocks
     /// still expose the cells below to sky. A covering block does not pass the flood either.
+    /// Scans each x plane top-down a whole z row at a time, so the reads stay contiguous: a column whose
+    /// start has been raised past the current row skips the rest of its cells, which is exactly the
+    /// per-column top-down scan stopping at its first cover. A row of nothing but air (the open sky) cannot
+    /// cover anything and is passed over with one vectorized test.
     /// </summary>
     private static void RaiseSeedsUnderSkyCover(ushort[] ids, Span<int> seedStart)
     {
         var passes = BlockType.PassesLightById;
+        var airPasses = passes[BlockType.Air];
+        for (var lx = 0; lx < LightSize; lx++)
+        {
+            var plane = seedStart.Slice(lx * LightSize, LightSize);
+            var lowest = Min(plane);
+            for (var ly = LightSize - 1; ly >= lowest; ly--)
+            {
+                var rowBase = (lx * LightSize + ly) * LightSize;
+                if (airPasses && ids.AsSpan(rowBase, LightSize).IndexOfAnyExcept(BlockType.Air) < 0) continue;
+                for (var lz = 0; lz < LightSize; lz++)
+                    if (ly >= plane[lz] && !passes[ids[rowBase + lz]])
+                        plane[lz] = ly + 1;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Sets every sun seed (each column's cells from its raised <paramref name="seedStart"/> up) to 15 and
+    /// queues the ones touching a passable non-seed cell: the cell above a seed is a seed or opaque, the one
+    /// below is a non-seed only at the column's first seed row, and a lateral one only under its own
+    /// column's start. Every cell at or above a raised start passes light (<see cref="RaiseSeedsUnderSkyCover"/>),
+    /// so the seeds need no test of their own. Walks whole z rows so the writes stay contiguous; the queue
+    /// order differs from a column walk, which the flood does not depend on (every seed enters at 15). A row
+    /// above every start of its plane and every lateral start beside them is all seeds with none queued: one fill.
+    /// </summary>
+    private static void SeedSun(ushort[] ids, byte[] sun, int[] queue, Span<int> seedStart, ref int tail)
+    {
+        var passes = BlockType.PassesLightById;
+        // An absent neighbor column counts as start 0, which never exceeds a row
+        Span<int> sideTop = stackalloc int[LightSq];
+        // Per x plane, the first row from which every cell is a seed queued by nobody
+        Span<int> fillFrom = stackalloc int[LightSize];
+        fillFrom.Clear();
         for (var lx = 0; lx < LightSize; lx++)
         for (var lz = 0; lz < LightSize; lz++)
         {
             var col = lx * LightSize + lz;
-            var start = seedStart[col];
-            var columnBase = (lx * LightSize) * LightSize + lz;
-            for (var ly = LightSize - 1; ly >= start; ly--)
+            var westStart = lx > 0 ? seedStart[col - LightSize] : 0;
+            var eastStart = lx < LightSize - 1 ? seedStart[col + LightSize] : 0;
+            var northStart = lz > 0 ? seedStart[col - 1] : 0;
+            var southStart = lz < LightSize - 1 ? seedStart[col + 1] : 0;
+            sideTop[col] = Math.Max(Math.Max(westStart, eastStart), Math.Max(northStart, southStart));
+            fillFrom[lx] = Math.Max(fillFrom[lx], Math.Max(sideTop[col], seedStart[col] + 1));
+        }
+
+        for (var lx = 0; lx < LightSize; lx++)
+        {
+            var colRow = lx * LightSize;
+            var plane = seedStart.Slice(colRow, LightSize);
+            for (var ly = Min(plane); ly < LightSize; ly++)
             {
-                if (passes[ids[columnBase + ly * LightSize]]) continue;
-                seedStart[col] = ly + 1;
-                break;
+                var rowBase = (colRow + ly) * LightSize;
+                if (ly >= fillFrom[lx])
+                {
+                    sun.AsSpan(rowBase, LightSize).Fill(15);
+                    continue;
+                }
+
+                for (var lz = 0; lz < LightSize; lz++)
+                {
+                    var start = plane[lz];
+                    if (ly < start) continue;
+                    var col = colRow + lz;
+                    var i = rowBase + lz;
+                    sun[i] = 15;
+
+                    var touchesNonSeed = ly == start && ly > 0 && passes[ids[i - LightSize]];
+                    if (!touchesNonSeed && ly < sideTop[col])
+                    {
+                        touchesNonSeed = (lx > 0 && seedStart[col - LightSize] > ly && passes[ids[i - LightSq]])
+                            || (lx < LightSize - 1 && seedStart[col + LightSize] > ly && passes[ids[i + LightSq]])
+                            || (lz > 0 && plane[lz - 1] > ly && passes[ids[i - 1]])
+                            || (lz < LightSize - 1 && plane[lz + 1] > ly && passes[ids[i + 1]]);
+                    }
+
+                    if (touchesNonSeed) queue[tail++] = i;
+                }
             }
         }
+    }
+
+    private static int Min(ReadOnlySpan<int> values)
+    {
+        var min = int.MaxValue;
+        foreach (var v in values) min = Math.Min(min, v);
+        return min;
+    }
+
+    /// <summary>Every bit of the 3x3x3 neighborhood: <see cref="ComputeLight"/> scans the whole volume for lamps.</summary>
+    internal const int AllChunks = (1 << 27) - 1;
+
+    /// <summary>The most distinct emitting ids <see cref="EmitterChunks"/> lists: the count a vectorized
+    /// <c>IndexOfAny</c> searches for at once. More fall back to a per-cell emission lookup.</summary>
+    internal const int MaxLampIds = 5;
+
+    /// <summary>
+    /// The neighborhood slots (bit <c>(cx * 3 + cy) * 3 + cz</c>, the <see cref="FillLightSnapshot"/> order)
+    /// whose storage may hold an emitting block, from each storage's id set rather than its cells: a
+    /// palette can keep stale ids, so a set bit only means "scan it". Call it after
+    /// <see cref="FillLightSnapshot"/> on the same storages: palettes are append-only, so every id the copy
+    /// read is still listed, even when an edit lands in between. A null slot reads as air and is clear.
+    /// <paramref name="lampIds"/> (<see cref="MaxLampIds"/> long) receives the distinct emitting ids of the set slots
+    /// and <paramref name="lampIdCount"/> their number, or 0 when they do not fit or a Direct storage leaves them
+    /// unknown (the scan then looks every cell up).
+    /// </summary>
+    internal static int EmitterChunks(ChunkBlocks?[] neighbors, Span<ushort> lampIds, out int lampIdCount)
+    {
+        var emission = BlockType.Emission;
+        var mask = 0;
+        lampIdCount = 0;
+        var idsKnown = true;
+        for (var slot = 0; slot < 27; slot++)
+        {
+            var storage = neighbors[slot];
+            if (storage == null) continue;
+            // A Direct storage's id set is its 4,096 cells: no cheaper than scanning them in the volume
+            if (storage.Mode == ChunkBlocks.StorageMode.Direct)
+            {
+                mask |= 1 << slot;
+                idsKnown = false;
+                continue;
+            }
+
+            foreach (var id in storage.IdSpan)
+            {
+                if (emission[id] == 0) continue;
+                mask |= 1 << slot;
+                if (!idsKnown || lampIds[..lampIdCount].Contains(id)) continue;
+                if (lampIdCount == MaxLampIds) idsKnown = false;
+                else lampIds[lampIdCount++] = id;
+            }
+        }
+
+        if (!idsKnown) lampIdCount = 0;
+        return mask;
+    }
+
+    /// <summary>
+    /// Seeds the lamps in the volume rows of neighborhood slot pair <paramref name="xy"/> (<c>cx * 3 + cy</c>), from
+    /// the first z slot set in <paramref name="zSlots"/> to the last: each emissive cell glows at its emission with its
+    /// color slot in bits 4-6, and is queued. A z slot in between that is not set holds no emitter, so searching it
+    /// too finds nothing extra. Returns whether any seed carries a non-default color slot. A non-empty
+    /// <paramref name="lampIds"/> holds every emitting id there, so each row is searched for them; otherwise every
+    /// cell's emission is looked up.
+    /// </summary>
+    private static bool SeedLamps(ushort[] ids, byte[] block, int[] queue, int xy, int zSlots,
+        ReadOnlySpan<ushort> lampIds, ref int tail)
+    {
+        var emissionById = BlockType.Emission;
+        var (x0, x1) = SlotRange(xy / 3);
+        var (y0, y1) = SlotRange(xy % 3);
+        var z0 = SlotRange(BitOperations.TrailingZeroCount(zSlots)).Start;
+        var z1 = SlotRange(BitOperations.Log2((uint)zSlots)).End;
+        var anyTinted = false;
+        for (var lx = x0; lx < x1; lx++)
+        for (var ly = y0; ly < y1; ly++)
+        {
+            var rowStart = (lx * LightSize + ly) * LightSize + z0;
+            if (lampIds.IsEmpty)
+            {
+                for (var i = rowStart; i < rowStart + z1 - z0; i++)
+                    if (emissionById[ids[i]] != 0) anyTinted |= SeedLamp(ids, block, queue, i, ref tail);
+                continue;
+            }
+
+            var row = ids.AsSpan(rowStart, z1 - z0);
+            for (var k = row.IndexOfAny(lampIds); k >= 0;)
+            {
+                anyTinted |= SeedLamp(ids, block, queue, rowStart + k, ref tail);
+                var next = row[(k + 1)..].IndexOfAny(lampIds);
+                k = next < 0 ? -1 : k + 1 + next;
+            }
+        }
+        return anyTinted;
+
+        // The volume rows of neighborhood index 0, 1 or 2 along one axis (BuildLightAxisMap)
+        static (int Start, int End) SlotRange(int index) => index switch
+        {
+            0 => (0, LightBorder),
+            1 => (LightBorder, LightBorder + Size),
+            _ => (LightBorder + Size, LightSize),
+        };
+    }
+
+    // One lamp seed at volume cell i: its emission with its color slot in bits 4-6, queued. Returns whether the slot
+    // is not the default one.
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool SeedLamp(ushort[] ids, byte[] block, int[] queue, int i, ref int tail)
+    {
+        var id = ids[i];
+        var colorSlot = BlockType.LightSlot[id];
+        block[i] = (byte)(BlockType.Emission[id] | colorSlot << 4);
+        queue[tail++] = i;
+        return colorSlot != 0;
     }
 
     /// <summary>

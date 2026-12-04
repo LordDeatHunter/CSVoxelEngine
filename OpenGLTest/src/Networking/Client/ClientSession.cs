@@ -347,9 +347,12 @@ internal sealed class ClientSession
                     var dead = reader.ReadBool();
                     var effects = reader.ReadByte();
                     var heldBait = BlockTables.RequireAssigned(reader.ReadId());
+                    var heldMolten = reader.ReadMaterial();
+                    var heldFill = reader.ReadByte() / (float)byte.MaxValue;
+                    (int X, int Y, int Z)? pourCell = reader.ReadBool() ? StationNetCodec.ReadCell(reader) : null;
                     remoteScratch.Add(new RemotePlayerSnapshot(id, name, eye, yaw, pitch, flags, action, actionSeq,
                         VoxelEngine.Player.ArmorLook.FromWire(worn), heldId, heldLit, offhandId, offhandLit, dead, effects,
-                        heldBait));
+                        heldBait, heldMolten, heldFill, pourCell));
                 }
                 w.ClientMirror.SyncRemotePlayers(remoteScratch, netPlayerId);
                 break;

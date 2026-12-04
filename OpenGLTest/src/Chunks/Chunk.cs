@@ -481,7 +481,7 @@ public class Chunk : IDisposable
         // Chop damage belongs to the wood that was here (a no-op unless the cell was chopped)
         chunkManager.ChopDamage.Clear((int)worldPos.X, (int)worldPos.Y, (int)worldPos.Z);
         chunkManager.ImmediateRemeshWithBorders(Position, worldPos);
-        MarkNeighborsDirty(worldPos, chunkManager);
+        chunkManager.MarkEditDirty(worldPos, existing, BlockType.Air, Position);
         WriteHook?.Written?.Invoke((int)worldPos.X, (int)worldPos.Y, (int)worldPos.Z, left, 0);
         return true;
     }
@@ -507,7 +507,7 @@ public class Chunk : IDisposable
 
         chunkManager.MarkPlayerPlaced((int)worldPos.X, (int)worldPos.Y, (int)worldPos.Z);
         chunkManager.ImmediateRemeshWithBorders(Position, worldPos);
-        MarkNeighborsDirty(worldPos, chunkManager);
+        chunkManager.MarkEditDirty(worldPos, existing, blockId, Position);
         return true;
     }
 
@@ -525,7 +525,7 @@ public class Chunk : IDisposable
 
         chunkManager.MarkPlayerPlaced((int)worldPos.X, (int)worldPos.Y, (int)worldPos.Z);
         chunkManager.ImmediateRemeshWithBorders(Position, worldPos);
-        MarkNeighborsDirty(worldPos, chunkManager);
+        chunkManager.MarkEditDirty(worldPos, id, id, Position);
         return true;
     }
 
@@ -606,18 +606,6 @@ public class Chunk : IDisposable
         var min = Position * Size;
         chunkManager.MarkAreaDirty(min, min + new Vector3(Size),
             LightingConfig.LightPropagationRadius);
-    }
-
-    /// <summary>
-    /// Schedules every chunk in voxel-light radius of an edited block for remeshing, so
-    /// lamp glow and skylight changes propagate their full 15 blocks instead of stopping
-    /// at the edited chunk's border. The edited chunk itself was already remeshed
-    /// synchronously by the caller and is skipped.
-    /// </summary>
-    private void MarkNeighborsDirty(Vector3 worldPos, ChunkManager chunkManager)
-    {
-        chunkManager.MarkAreaDirty(worldPos, worldPos + Vector3.One,
-            LightingConfig.LightPropagationRadius, skip: Position);
     }
 
     // The chunk-local cell of a world position; false when it lies outside this chunk.

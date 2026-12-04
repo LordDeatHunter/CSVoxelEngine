@@ -80,7 +80,8 @@ public class LodManager
     /// the bound is 8 + N. The ceiling is sized for the largest pool C5 measured (N = 3, bound 11)
     /// rather than for the N = 1 the measurement told it to ship, so that raising the constant
     /// stays a one-token experiment: 16 keeps the whole in-flight set recyclable with headroom for
-    /// the frame's returns at any N up to 8. Below the bound a steady fraction of returns would be
+    /// the frame's returns at any N up to 8 (16 at the rent capacity; a list that grew keeps its larger size class,
+    /// which holds half as many per doubling, up to four times the rent). Below the bound a steady fraction of returns would be
     /// dropped and re-rented as fresh LOH allocations, inverting the win C8 landed.
     /// The arithmetic, so the next round need not redo it: Vertex is 32 bytes, so one build's
     /// four lists are 24576*32 + 36864*2 + 4096*32 + 6144*2 ~= 1.00 MB; 11 in flight ~= 11 MB,
@@ -98,7 +99,8 @@ public class LodManager
         translucentIndexCapacity: LodRegion.WaterIndexCapacity,
         maxPooled: 16,
         maxPooledTranslucent: 16,
-        retainEmptyTranslucent: true);
+        retainEmptyTranslucent: true,
+        sizeClasses: 3);
     private Camera? _camera;
     private readonly LodRegionSet _regionSet;
     private readonly LodCoverPass _coverPass;

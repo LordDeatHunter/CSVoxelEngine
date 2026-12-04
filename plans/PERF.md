@@ -85,6 +85,20 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
     17,000-chunk ring, about six sweeps a second. `BlockIdMask` halved it (see Landed results) to 2.2 ms (max 10.5);
     left is the walk itself. Gate each on a loaded count per block id, or an index the edit and load hooks feed.
     (`LanternManager.StockUnclaimed` is already incremental.)
+  - **Since** (2026-12-04, Quadro T1000 Max-Q laptop, headless 16,810-chunk ring, 8 interleaved samples): the sweeps walk
+    `ChunkMap.Packed` instead of the locked `ConcurrentDictionary.Values` copy, 134,680 -> 184 B a sweep (no LOH copy),
+    time unchanged at 2.3-4.3 ms: what is left is the per-chunk pointer chase into each palette. The index is the fix.
+
+- [ ] **`F28` Mob rigs are draw-call bound** - P2, M. **Measured** (2026-12-04, Quadro T1000 Max-Q, `crowd-around`
+  scenario, ~290 mobs round the player): after the part cull (see Landed results) the main pass still issues ~450 rig
+  part draws and the near shadow ~800 caster draws a frame, each its own `glDrawElements` plus a model and MVP upload
+  (F23). Instancing the parts of one mesh (a per-instance model matrix and look in a buffer, one draw per part mesh
+  per pass) would collapse them to a few dozen. **Files**: `Rendering/Actors/MobPasses.cs`, `Rendering/ShadowPass.cs`,
+  the world and shadow vertex shaders (`shader-sync`). **Verify**: `entityPass`/`shadowNear` CPU on the crowd;
+  screenshots of hit flash, status tint, champion aura and armor shells. **Invariant**: pixel-identical.
+
+- [ ] **`F29` Mob healthbars** - P3, S. ~4% of `WorldRenderer.Render` main-thread samples on the crowd (2026-12-04,
+  sampled): one small draw per damaged mob. Batch them into one dynamic buffer per frame.
 
 - [ ] **`F22` Map scanning** - P3, S. `MapTracker.ScanDue` / `MapColumnScanner`: 4.0% of the main thread at the surface
   (2026-12-01). Budget it in us per frame, or move the column scan to a worker. **Files**: `Map/`.
@@ -162,6 +176,38 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
     `shadowNear` GPU and indices per frame, plus `visual-examples/far-shadow.json` for pixels. **Invariant**: identical
     shadows at High.
 
+- [ ] **`F30` Opaque geometry pool growth hitch on a small GPU** - P1, M. **Measured** (2026-12-04, Quadro T1000 Max-Q
+  4 GB, Release, surface run): growing the opaque `ChunkGeometryPool` from 1 to 2 GB took one 6.5 s frame (`chunkApply`
+  6542 ms): a new buffer plus a GPU copy of the old one, likely paging on a card that cannot hold both. A settled surface view
+  used 0.50-0.57 of the 1 GB, so a fly or a render-distance raise reaches the doubling. Ideas: grow by a fixed step into
+  a second buffer instead of doubling one, or size the first buffer from the card's free memory
+  (`NVX_gpu_memory_info` where present) so it rarely grows. **Files**: `Rendering/Geometry/ChunkGeometryPool.cs`. **Verify**: `chunkApply`
+  worst on a fly that crosses the growth. **Invariant**: GL on the main thread; no change to what is drawn.
+
+- [ ] **`F31` Inflated GC pauses while streaming** - P2, M. **Measured** (2026-12-04, T1000 Max-Q, `dotnet-trace
+  --profile gc-collect`, 124 s surface run): gen0 pauses averaged 32 ms, 9.8 s in all, far more than a gen0 of this heap
+  costs. Suspect: the suspension waits for the `Lowest`-priority far scanner and the `BelowNormal` workers to reach a safe
+  point on a loaded CPU. Capture `--profile gc-verbose` and split SuspendEE from the GC itself before changing a
+  priority; the allocation side is cut (see "Mesh lists by size class" under Landed results). **Files**:
+  `Lod/Cells/LodFarScanner.cs`, `Chunks/Streaming/ChunkGenerationWorker.cs`. **Verify**: the `gc` row and the trace's
+  pause times. **Invariant**: worldgen output unchanged.
+
+- [ ] **`F32` Chunk uploads in the driver** - P3, M. **Measured** (2026-12-04, T1000 Max-Q, sampled, surface run): on the
+  main thread `ChunkDrawBatch.BeginFrame`'s fence wait is 37% (GPU-bound) and `ChunkGeometryPool.Upload`
+  (`NamedBufferSubData` in the driver) 15%. A staging ring moved the LOD's equivalent wait into its fences (see the F27
+  trap), so measure on a machine that is not GPU-bound before trying one for chunks.
+
+- [ ] **`F28` Is the `light.beginFrame` fence wait ever a stall?** - P3, S (measure only). The `lighting` row is
+  `light.beginFrame` almost whole (flat lab trace, 2026-12-04: p50 10.1 ms of a 10.1 ms row; `light.set` 24 us p50,
+  `light.audio` and `light.ripples` negligible), and that is `ChunkDrawBatch.BeginFrame` waiting on the fence of the
+  frame three back. Analysis: with 3 slots the GPU still holds two queued frames when the wait returns, so the GPU
+  never idles on it; a deeper ring (or a fence right after the last chunk pass instead of at the next frame's top)
+  only moves the wait into `SwapBuffers`, whose driver queue throttles the same way, and adds input latency. Not
+  measurable on 2026-12-04: four other sessions' games shared the T1000, flat-lab frames swung 5.5-41 ms run to run
+  with `Slots` 3 and 4 interleaved, and their work landed in this process's `TIME_ELAPSED` queries. **Verify** on a
+  quiet GPU: `Slots` 3 vs 4, interleaved `flat` lab pairs; a real stall shows as a lower frame time, not just a
+  smaller `lighting` row.
+
 ### B. Worldgen, meshing and streaming
 
 Ranked by the G1 split (`WorldgenCostProbe`, medians of 3).
@@ -227,10 +273,12 @@ justify one.
     `MeshBuildCostProbe` and `WorldgenCostProbe` pairs against the pre-widening commit. **Invariant**: tables are
     never reallocated while workers run.
 
-- [ ] **`G11` Block light flood: what is left after the read-box pruning** - P2, M. The pruning (see Landed results)
-  took the cave build from 0.89 to 0.52 ms headless. Left: the tinted flood still re-processes ~20% of its cells (a FIFO
-  over seeds of mixed levels; a bucket queue by level processes each cell once), and the flood runs again for every
-  rebuild of a chunk and its neighbors. **Files**: `Chunks/Meshing/ChunkLighting.cs`. **Verify**:
+- [ ] **`G11` Block light flood: what is left after the read-box pruning** - P3, M. The pruning (see Landed results)
+  took the cave build from 0.89 to 0.52 ms headless. The re-processing a bucket queue would remove is now small:
+  counted on the `GeneratedTerrainMeshCost` cave core (2026-12-04), ~5,700 spreading dequeues a build against ~6,300
+  cells lit above level 1, so a level-ordered queue saves well under 10% of the flood. Left: the flood runs again for
+  every rebuild of a chunk and its neighbors, and the light-volume id copy (`FillLightSnapshot`, ~200 us of a
+  ~1.5 ms build on the shared i7-10750H) and the two 97 KB clears (~110 us) now cost more than the seeding. **Files**: `Chunks/Meshing/ChunkLighting.cs`. **Verify**:
   `MeshBuildCostProbe.GeneratedTerrainMeshCost`, `LightFloodTests`. **Invariant**: the read box identical to the full
   flood.
 
@@ -257,6 +305,14 @@ justify one.
   (`AudioConfig.OutputPollMilliseconds`, ~5% of a core each); `AmbienceManager.LoadPool` decodes the MP3 pool on the
   thread pool and takes 5-7% of the mesh pool's time in the first seconds of streaming. One pump for all outputs, and
   decode after the first ring has meshed.
+
+- [ ] **`G16` Far scanner throughput** - P2, M. After "The far scanner's sky band" (Landed results) a column costs
+  23-25 ms (`LodScanCostProbe`, `DOTNET_TieredCompilation=0`, T1000 Max-Q laptop, 2026-12-04) on one `Lowest`-priority
+  thread, and in game (surface, 5 other games sharing the machine) the far rings held only 17 regions after 2 minutes.
+  Left: the rest of `ChunkTerrainFill.StampSky` for the 13 sky-band chunks of every column (320..520), and
+  `LodChunkCells.FromBlocks`. Ideas: skip a sky-band chunk whose column holds no island box (`SkyIslands.CollectIslands`
+  is cheap now), then profile again. **Files**: `Lod/Cells/LodFarScanner.cs`, `WorldGen/ChunkTerrainFill.cs`.
+  **Verify**: `LodScanCostProbe` (ms a column, cell hash unchanged). **Invariant**: the recorded cells bit-identical.
 
 ## Reference
 
@@ -451,6 +507,66 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
     ends shadows at the near box's edge (`ShadowCascade.NeverSampled` makes the far lookup's fade 0, no shader change).
   - **Tried and dropped**: an exact far caster watch (a signature over the far box's caster chunks instead of the global
     pool version) saved only ~5% of far renders at 0.36 ms CPU a check; random ticks really do change far casters.
+
+- **Mesh lists by size class (F11, 2026-12-04)**. A chunk build fills a pooled scratch pair and copies it into a pooled
+  list of its size class (4096 to 65536 vertices, `MeshBufferPool.TakeBuilt`); a dense chunk used to grow a rented 4096
+  list on the large object heap and have it dropped on return. The LOD pool keeps 3 classes.
+  - **Measured** (Quadro T1000 Max-Q, Release, a 60 s surface run with `// TEMP-DIAG` byte counters around every mesh
+    build, one run after against two before): mesh builds 2488 MB over 18.5k builds (134 KB each; builds of 256 KB or
+    more were 93% of it) -> 198 MB over 17.1k (11.6 KB each); gen2 collections 34-38 -> 15 a run; the whole process
+    5.4 -> 3.5 GB allocated. The extra copy is one memcpy of the finished mesh.
+  - **Trap**: the scratch and class rents take `MeshBufferPool._lock` a few more times a build (G12).
+
+- **The far scanner's sky band (2026-12-04)**. `SkyIslands.CollectIslands` remembers its last 8 boxes per thread (the 13
+  sky-band chunks of a column asked for the same boxes; `VisitIslands` was 43% of the scanner), and `LodCellRules.Halve`
+  answers an 8-equal solid or clear group without the member counts.
+  - **Measured** (`LodScanCostProbe`, `DOTNET_TieredCompilation=0`, T1000 Max-Q laptop, 3 interleaved pairs against
+    21e6deea): 43.3/47.9/47.8 -> 25.2/25.1/23.3 ms a column (-47%), cell hash 9809EDD2AC947116 in every run (exact).
+
+- **The chunk dirty set off the workers' locks (2026-12-04)**. `ChunkMeshScheduler`'s dirty set is a main-thread
+  `HashSet` fed by a lock-free inbox; the `ConcurrentDictionary` it replaces had `ProcessDirtyChunks` in
+  `Monitor.Enter_Slowpath` for about half its time (sampled), behind the generation workers' marks.
+  - **Measured** (T1000 Max-Q, Release, surface run, ONE interleaved pair: the other two were stopped when the machine
+    ran short of memory): `chunkDirty` avg 3.49 -> 1.17 ms, worst 747 -> 64 ms. Re-measure before quoting it.
+
+- **Light-neutral edits rebuild only the chunks they touch (perf-lighting, 2026-12-04)**. A player place, break or
+  state change, and a bucket, queued every loaded chunk in light radius (typically 26) even when the swap could not
+  change any light; `ChunkMeshScheduler.MarkEditDirty` now applies the random ticks' rule
+  (`ChunkCellCache.ChangesLightOrShadow`), so breaking grass or a flower, harvesting a crop, placing glass or a slab
+  into air or growing a rock pile queues 0-3 chunks (`EditRemeshScopeTests`). Exact: the flood reads only a cell's
+  emission, color slot and light passing. **Win**: 23-26 fewer async builds per such edit, each ~0.5-1.5 ms of
+  mesh-worker CPU (`GeneratedTerrainMeshCost`), so a fast harvest no longer delays streaming meshes. A bucket of lava
+  now relights its radius (it used to rebuild only the touched chunks and left its glow cut off at chunk seams).
+
+- **Light seeding: row order and palette-gated lamp scan (perf-lighting, 2026-12-04)**. `RaiseSeedsUnderSkyCover` and
+  `SeedSun` walk z rows instead of strided columns, skip all-air rows in the cover scan and fill a row above every
+  start of its plane in one go; the lamp scan reads only slots whose palette lists an emitter and searches their rows
+  for those ids with `IndexOfAny`. Exact (`LightFloodTests` against the naive flood, now through the mask path).
+  - **Measured** (i7-10750H, 12 threads shared with four other sessions' builds and runs, Release,
+    `DOTNET_TieredCompilation=0`, a temporary min-of-150-builds-per-chunk harness over the `GeneratedTerrainMeshCost`
+    core chunks, three interleaved pairs against 21e6deea): surface 1,394-1,442 -> 1,059-1,241 us a build; caves
+    1,456-1,590 -> 1,466-1,608 and hell 1,003-1,043 -> 995-1,045 (within noise). Stage timers (mean, noisy) put the
+    surface sun seeding at 412 -> ~210 us and the lamp scan at 211 -> 22 us (surface), ~205 -> 60-115 us (caves, hell).
+  - **Trap**: with five sessions on one CPU, mean build times swung 1.7 -> 5.4 ms run to run; only per-chunk minimums
+    gave a stable comparison.
+
+- **Entity frame work (branch perf-entities, 2026-12-04)**. Five exact changes: mob separation tests pairs on flat
+  copies of the bodies (`MobSeparation`, bit-identical against the old pass over 20 seeds x 300 mobs x 6 rounds); mob
+  rig parts, held items, slimes, goblins, realm mobs and sandworms skip draws whose mesh box cannot reach a pixel
+  (`Frustum.MayDraw`, no near plane, `FrustumDrawCullTests`), and their near shadow casters also skip boxes no receiver
+  can see (`ShadowCasterCull`); random ticks look up the chunks within their radius of each player instead of walking
+  the ring; the palette sweeps walk the live table (F21); the per-body look uniforms are written only when they change.
+  - **Measured** (Quadro T1000 Max-Q laptop shared with four other sessions, Release): `MobSeparation.Separate` at 300
+    mobs 1.3-2.2 -> 0.32-0.52 ms a call; random tick on a headless 16,810-chunk ring 2.4-3.1 -> 0.30-0.60 ms a tick
+    (8 interleaved samples). `crowd-around` (~290 mobs): 70% of rig part draws (~1065 of ~1515) and ~48% of near
+    shadow casters (~750 of ~1550) culled; an in-frame `GL_ANY_SAMPLES_PASSED` check found 0 of 36,829 culled draws
+    would have written a sample (positive control 1734 of 2019). Sampled trace share of the main thread:
+    `WorldRenderer.Render` 29.3 -> 13.8%, `RenderShadows` 9.0 -> 4.3%, `World.Update` 14.1 -> 6.4%. Cleanest
+    interleaved wall-clock pair: `entityPass` 4.29 -> 3.31, `entities` 2.34 -> 1.65, `randomTick` 0.20 -> 0.11 ms;
+    the other two pairs were swamped by the shared machine (the same build swung 18-42 ms a frame).
+  - **Traps**: a cull against the `Frustum` near plane is not exact: System.Numerics projections put it at z = 0 and
+    GL clips at z = -w, so a part between the two still draws. Screenshot diffs across runs do not prove a cull exact
+    (the clouds move); an occlusion query per culled draw does.
 
 - **The far LOD from real blocks (F27, 2026-12-04; plans/LOD.md)**. The noise shell and its instanced tree proxies
   are gone; regions are meshed from recorded real blocks, drawn exclusively of the chunks, with no per-corner AO (so
@@ -670,6 +786,13 @@ and steps the far key light by under half a texel between renders).
   `ColumnFileCodec`, `ChunkNetCodec`, `LodNetCodec`).
 
 ### Ruled out (do not retry without new evidence)
+
+- Sharing one array for a uniform light snapshot (perf-lighting, 2026-12-04): 35% of surface builds and 3.5% of
+  underground ones publish a uniform `packed` snapshot (`perf-explore-*`, 58,000 and 109,000 builds), but all
+  snapshots together are ~1.2 MB/s at ~290 builds/s against ~20 gen0/s, so sharing saves ~0.4 MB/s: no measurable GC.
+- Shader-side light decode: the tint decode is per vertex (`test-vertex.glsl`, two palette reads and a mix), the
+  fragment adds one `pow`; nothing to cut next to the rest of the world fragment shader.
+- A bucket (level-ordered) queue for the block-light flood: see G11, under 10% of a flood that is itself a minor stage.
 
 - Early-Z cutout/solid split: regressed spawn 1.72->1.87 and forest 1.83->2.13 ms GPU on an RTX
   3070; stashed, not in the tree.

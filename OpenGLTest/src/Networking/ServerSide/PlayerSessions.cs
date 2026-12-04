@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
+using VoxelEngine.Items;
 using VoxelEngine.Player;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Fishing;
@@ -373,6 +374,15 @@ internal sealed class PlayerSessions
             writer.Write(player.Effects.Mask);
             // The bait on its held rod's hook, which the others hang on its dangling line
             writer.WriteId(RodBait.Of(RodBait.HeldRod(player.Inventory)).BaitId);
+            // The molten metal in its held crucible and how full it is, which the others draw in the bowl in its hand
+            CrucibleInventory.TryHeld(player.Inventory, out var held, out var molten01);
+            writer.WriteMaterial(held.MostMoltenMaterial);
+            writer.Write((byte)MathF.Round(molten01 * byte.MaxValue));
+            // The mold its crucible is pouring into, which the others see it bring the crucible down over and pour into
+            var pour = _state.World.Casting.FlowingCellOf(player.Context);
+            writer.Write(pour.HasValue);
+            if (pour is { } cell)
+                StationNetCodec.WriteCell(writer, cell.X, cell.Y, cell.Z);
         }
         _state.Broadcast(writer.ToArray());
     }
