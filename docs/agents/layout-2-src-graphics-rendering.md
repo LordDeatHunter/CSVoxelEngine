@@ -677,7 +677,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         GeometryAllocator.cs   # GL-free first-fit free list with coalescing, in units of
                                #   64 vertices / 96 indices; hands out the pools' GeometrySlices;
                                #   ContentVersion moves on every successful allocate and free, never on Grow
-        MeshBufferPool.cs      # recycles the vertex and index lists a mesh build fills
+        MeshBufferPool.cs      # recycles the vertex and index lists a mesh build fills, by size class, and its build scratch
       Overlays/                # drawn over the scene: the UI pass (UiPasses, UIRenderer and its page renderers, the text cache), the damage vignette, the
                                #   selection outline and mining pop, and the world-space healthbars, damage numbers, notice pips and particles
         BillboardPasses.cs     # the world-space billboard draws: healthbars, damage numbers, notice pips and the

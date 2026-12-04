@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 
 namespace VoxelEngine.WorldGen.Sky;
 
@@ -16,8 +17,9 @@ namespace VoxelEngine.WorldGen.Sky;
 /// crumbs, and only round a landmass, so they are sprinkled over, under and between its plates. Each is kept <see cref="SkyIslandConfig.IslandGapBlocks"/>
 /// clear of its lower-hash neighbors unless one hangs clear over the other, and clear over or under every
 /// landmass plate beneath it (<see cref="SkyLandmasses.TryFindPlates"/>), so islands stack. Everything is a pure
-/// function of position and <see cref="WorldGenerationConfig.Seed"/>, safe on any worker thread; nothing is
-/// cached, since a chunk asks for its few sites once (<see cref="CollectIslands"/>).
+/// function of position and <see cref="WorldGenerationConfig.Seed"/>, safe on any worker thread. The only cache is
+/// each thread's last few <see cref="CollectIslands(int, int, int, int, Span{SkyIsland})"/> answers: one sky chunk's
+/// stamps ask the same boxes several times, and the far LOD's scanner fills a column's whole sky band in a row.
 /// </summary>
 public static class SkyIslands
 {
@@ -49,9 +51,16 @@ public static class SkyIslands
 
     static SkyIslands() => Reseed();
 
+    // Bumped by every reseed, so a thread's remembered boxes from the previous seed are never answered again
+    private static int _generation;
+
+    // Per thread: the last few boxes CollectIslands answered and their islands (BoxMemo)
+    [ThreadStatic] private static BoxMemo? t_boxMemo;
+
     /// <summary>Builds the noises from the current seed (static constructor and <see cref="WorldSeed.Apply"/>).</summary>
     internal static void Reseed()
     {
+        Interlocked.Increment(ref _generation);
         ZoneNoise = TerrainGenerator.MakeNoise(168, SkyIslandConfig.ZoneWobbleFrequency);
         OutlineNoise = TerrainGenerator.MakeNoise(169, SkyIslandConfig.IslandWobbleFrequency);
         TopNoise = TerrainGenerator.MakeNoise(170, SkyIslandConfig.IslandTopDetailFrequency);
@@ -250,9 +259,69 @@ public static class SkyIslands
     /// </summary>
     public static int CollectIslands(int minX, int minZ, int maxX, int maxZ, Span<SkyIsland> into)
     {
+        var memo = t_boxMemo ??= new BoxMemo();
+        var generation = Volatile.Read(ref _generation);
+        var hit = memo.Find(generation, minX, minZ, maxX, maxZ);
+        if (hit != null)
+        {
+            if (hit.Count > into.Length)
+                throw new InvalidOperationException($"more than {into.Length} sky islands reach one box");
+            hit.Islands.AsSpan(0, hit.Count).CopyTo(into);
+            return hit.Count;
+        }
+
         var sink = new SpanSink(into, SkyLandmasses.Collect(minX, minZ, maxX, maxZ, into, 0));
         VisitIslands(minX, minZ, maxX, maxZ, ref sink);
+        memo.Remember(generation, minX, minZ, maxX, maxZ, into[..sink.Count]);
         return sink.Count;
+    }
+
+    /// <summary>
+    /// One thread's last <see cref="Capacity"/> answers of <see cref="CollectIslands(int, int, int, int, Span{SkyIsland})"/>,
+    /// replaced round robin. Exact: the islands are a pure function of the box and the seed, and an entry from before
+    /// the last <see cref="Reseed"/> never matches. A sky chunk asks the ruin box twice (ruins, then waystones) and the
+    /// chunk box twice (islands, then trees), and the far LOD's scanner fills the 13 chunks of a column's sky band one
+    /// after another, so most asks repeat a recent one.
+    /// </summary>
+    private sealed class BoxMemo
+    {
+        private const int Capacity = 8;
+
+        internal sealed class Entry
+        {
+            internal int Generation = -1;
+            internal int MinX, MinZ, MaxX, MaxZ, Count;
+            internal readonly SkyIsland[] Islands = new SkyIsland[MaxIslandsPerBox];
+        }
+
+        private readonly Entry[] _entries = CreateEntries();
+        private int _next;
+
+        private static Entry[] CreateEntries()
+        {
+            var entries = new Entry[Capacity];
+            for (var i = 0; i < Capacity; i++) entries[i] = new Entry();
+            return entries;
+        }
+
+        internal Entry? Find(int generation, int minX, int minZ, int maxX, int maxZ)
+        {
+            foreach (var e in _entries)
+                if (e.Generation == generation && e.MinX == minX && e.MinZ == minZ && e.MaxX == maxX && e.MaxZ == maxZ)
+                    return e;
+            return null;
+        }
+
+        internal void Remember(int generation, int minX, int minZ, int maxX, int maxZ, ReadOnlySpan<SkyIsland> islands)
+        {
+            // A box wider than the ruin box can hold more than an entry keeps; it is simply not remembered
+            if (islands.Length > MaxIslandsPerBox) return;
+            var e = _entries[_next];
+            _next = (_next + 1) % Capacity;
+            e.Generation = generation;
+            (e.MinX, e.MinZ, e.MaxX, e.MaxZ, e.Count) = (minX, minZ, maxX, maxZ, islands.Length);
+            islands.CopyTo(e.Islands);
+        }
     }
 
     /// <summary>The most landmasses whose bounding discs reach a box as wide as the far LOD's widest region: they keep

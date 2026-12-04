@@ -477,7 +477,7 @@ collects the few islands reaching the chunk once (`SkyIslands.CollectIslands`: t
 stack buffer is `SkyIslands.MaxIslandsPerBox` long; `IslandCellBlocks` must stay above
 2 * (`IslandMaxRadius` + 1) plus that box's 34 blocks), then writes every island's span of each column into
 air, in the collected order; `BlockAt` returns the first non-air block over the same order, so the point query
-equals the stamp across seams whether or not islands stack, a chunk reads no neighbor and nothing is cached.
+equals the stamp across seams whether or not islands stack and a chunk reads no neighbor. The one cache is per thread: `CollectIslands` remembers its last 8 boxes and their islands (`SkyIslands.BoxMemo`, dropped by every reseed), because one sky chunk asks the ruin box twice (ruins, waystones) and the chunk box twice (islands, trees), and the far LOD's scanner fills a column's 13 sky-band chunks in a row (halved the scanner's cost per column, PERF.md).
 `SkyIslandGenerator.TryGetColumn(x, z)` is the highest span of a column and `CollectSpans` every span; a sky
 tree roots on one of a column's islands by a roll and grows clear of all of them (`SkyTreeSpace`).
 

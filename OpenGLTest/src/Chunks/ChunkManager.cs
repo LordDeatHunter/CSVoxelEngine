@@ -246,6 +246,9 @@ public class ChunkManager
         // on the chunk, so neither order loses them)
         _placedIndex.AdoptRestoredPlacements();
 
+        // Every frame, so marks posted while no focus streams (a server with nobody on it) do not pile up
+        _meshScheduler.DrainDirtyInbox();
+
         if (foci.Length == 0) return;
 
         // A loaded chunk can only fall out of range when a focus crosses a chunk border (or one

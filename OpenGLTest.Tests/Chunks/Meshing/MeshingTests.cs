@@ -219,10 +219,38 @@ public sealed class MeshingTests
 
         var mesh = center.GenerateMeshData(manager);
         Assert.NotNull(mesh);
-        mesh.Vertices.Capacity = MeshBufferPool.VertexCapacity * 8;
+        // Past the largest size class: a one-off giant is left to the GC instead of pinned in the pool
+        mesh.Vertices.Capacity = MeshBufferPool.VertexCapacity << MeshBufferPool.ChunkSizeClasses;
 
         manager.MeshBuffers.Return(mesh);
         Assert.Equal(0, manager.MeshBuffers.PooledVertexLists);
+    }
+
+    [Fact]
+    public void ADenseChunkRebuildsIntoTheListsItsLastBuildReturned()
+    {
+        // A checkerboard shows every face of every block, far past the rent capacity: the build fills a scratch and
+        // takes a list of its size class, so the list comes back to the pool and serves the rebuild as it is, where a
+        // rented list used to grow on the large object heap and be dropped on return
+        var (manager, center) = MeshTestWorld.WalledArea();
+        var stone = ContentRegistry.RequireBlock("stone").Id;
+        for (var x = 0; x < Chunk.Size; x++)
+        for (var y = 0; y < Chunk.Size; y++)
+        for (var z = 0; z < Chunk.Size; z++)
+            if ((x + y + z) % 2 == 0)
+                center.SetBlockRaw(x, y, z, stone, 0);
+
+        var first = center.GenerateMeshData(manager);
+        Assert.NotNull(first);
+        Assert.True(first.Vertices.Count > MeshBufferPool.VertexCapacity);
+        var capacity = first.Vertices.Capacity;
+        manager.MeshBuffers.Return(first);
+
+        var second = center.GenerateMeshData(manager);
+        Assert.NotNull(second);
+        Assert.Same(first.Vertices, second.Vertices);
+        Assert.Same(first.Indices, second.Indices);
+        Assert.Equal(capacity, second.Vertices.Capacity);
     }
 
     [Fact]
