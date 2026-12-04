@@ -508,7 +508,9 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   fed by the storage setter, every raw write and the table's set/remove, and pruned by a sweep that finds none left.
   Exact: the same cells come back (`PaletteSweepTests`, the power/pipe/machine classes).
   - **Measured** (2026-12-05, Quadro T1000 Max-Q laptop, Release, temp headless probe: a 16,428-chunk table of random
-    6-id palettes, the old loop and `CellsHolding` interleaved, 8 rounds each, other sessions loading the machine):
+    6-id palettes, the old loop and `CellsHolding` interleaved, 8 rounds each). Deterministic: chunks a sweep visits
+    16,428 -> 0 with no machine loaded, -> 10 with 10 machine chunks (the index's size). Timings, taken while other
+    sessions' builds and tests loaded the machine (so only the order of magnitude counts):
     no machines 6.2-9.0 ms -> 0.006-0.008 ms a sweep; 10 machine chunks 5.2-9.0 -> 0.61-0.91 ms (what is left is the
     cell walk of those 10 chunks). Before this the `ChunkMap.Packed` walk (2026-12-04) had cut the allocation
     134,680 -> 184 B a sweep but not the time.
