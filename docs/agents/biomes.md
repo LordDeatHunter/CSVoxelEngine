@@ -392,7 +392,7 @@ far past the shore band the water is), folds it as `pre * (1 - island)` only whe
 0 and hands the result to `WeightsForOcean`, so every consumer of the ocean weight (the
 classification, the height lerps and shore clamp, water bodies, trees, mobs) sees island
 land as ordinary land of its climate biome, sand-rimmed through the Ocean-classified 0.35..0.5 rim.
-One continent read (`BiomeClassifier.ContinentAt`) feeds both the pre-island weight and the island term
+One continent read (`BiomeClassifier.ContinentAt`, at the coast-warped position) feeds both the pre-island weight and the island term
 (`BiomeClassifier.FoldedOceanWeight`, which `BiomeWeights` and `LandHeight` share). **Dynamic island
 relief:** an island never takes the raw inland relief, which runs on under the sea with its highlands
 and ranges (a partial island weight used to stand flat-sided towers of 40..180 blocks within a few
@@ -406,7 +406,7 @@ so the continent and the coast band keep their bits). Near a coast an **offshore
 (`TerrainIslands.Offshore`: 0 at `ContinentOceanStart`, 1 `IslandOffshoreSpan` of continent noise further
 out) raises both channels' noise ramps by up to `IslandShoreThresholdLift` and scales the budget down to
 `IslandShoreRiseShare`, so the water just off a coast holds few islands, a weak one stays under water, a
-strong core still saturates into whole land, and what rises there is low; tall islands (up to about 55
+strong core still saturates into whole land, and what rises there is low; tall islands (up to about 51
 blocks on the default seeds) stand only far out. Legacy keeps its bits (no lift, no profile)
 (`DynamicIslandReliefTests`). `visual-examples/island-spikes.json` films the old towers' spots.
 A stateless hashed **archipelago** footprint (one elongated ellipse per `ArchipelagoCellBlocks` cell,

@@ -432,11 +432,15 @@ lerp(IslandSmallRise, ArchipelagoSmallRise, a) * smooth(IslandSmallStart - drop,
 * deep * clear * lerp(IslandShoreRiseShare, 1, offshore)`: it ramps up to the noise top instead of
 saturating at the land threshold, so a flank climbs with the island. With the threshold lift of §4 the
 water just off a coast holds fewer islands and only low ones. Default seed and three others within
-±5000 (4-block stride, open sea past the full-ocean line): steep sea walls (a column 10+ above a
-neighbor 4 blocks off at or under +3) 4645 → about 250, the largest such drop 127 → 30..38; within 0.06
-of continent noise past the line 7..9 % of the sea was land up to 158..184 high, now 2..3 % up to 21..30;
-farther out 5..7 % up to 37..51; the highest open-sea island 55 above the sea
-(`DynamicIslandReliefTests`).
+±5000 (4-block stride, with the coast warp): steep sea walls (a column 10+ above a neighbor 4 blocks off
+at or under +3) 3342..5288 → 431..746, the largest such drop 75..84 → 31..44; within 0.06 of continent
+noise past the full-ocean line 6.9..9.3 % of the sea was land up to 158..184 high, now 2.2..3.9 % up to
+22..30; farther out 6..10 % up to 118..181 before, 3.7..7.3 % up to 32..51 now, so the highest open-sea
+island stands about 51 above the sea
+(`DynamicIslandReliefTests`). Cost: a smoothstep, two ramps and a lerp per ocean column past the shore band
+and one `exp` per island column, against one continent read now shared by the weight and the fade;
+`WorldgenCostProbe.ComputeCostPerColumnCategory` shows no change beyond this machine's noise (best of three
+warm medians, master then branch: ocean 0.38 / 0.43, land 0.43 / 0.33 ms per column).
 
 **The archipelago shelf (`WorldGen/Ocean/ArchipelagoShelf.cs`, Dynamic only).** After the shore clamp
 (before it, a lifted floor on an island's 0.35..0.5 sand rim was clamped up into a beach), `LandHeightCore` passes a Dynamic height with ocean weight above 0 through
