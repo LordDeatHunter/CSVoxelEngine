@@ -5,6 +5,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.WorldGen.Trees.Shape;
 
@@ -222,7 +223,8 @@ public static class TreeGenerator
         if (found?.Worldgen == null)
             return false;
         var reach = TreeRasterizer.ReachOf(found).Horizontal;
-        if (FeatureExclusion.Intersects(x - reach, z - reach, x + reach, z + reach))
+        if (FeatureExclusion.Intersects(x - reach, z - reach, x + reach, z + reach)
+            || WaystonePlacement.SpawnIntersects(x - reach, z - reach, x + reach, z + reach))
             return false;
         // A trunk never stands in a jungle shaft's mouth or on a grove's ramp (its crown may hang over one)
         if (JungleShafts.IntersectsDisc(x, z, TreeRasterizer.BlockRadius(found.MaxPx) + 1)

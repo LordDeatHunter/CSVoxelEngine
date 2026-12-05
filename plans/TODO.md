@@ -394,6 +394,14 @@ single-arc player.
 
 ### 5. Misc / foundations
 
+- [ ] **`M-35` - Surface structures cut the trees they land on** - P2, M.
+  Trees stamp before the surface ruins, towers, waystones, pillars and wells (`ChunkTerrainFill`), and only the spawn
+  waystone's footprint is refused by `TreeGenerator.TryGetTree` (`WaystonePlacement.SpawnIntersects`, 2026-12-05). Any
+  other stamp that lands on a tree replaces cells of it, leaving a trunk standing on, or hanging off, a ruin block (a
+  2026-12-05 probe of 12 forest columns found one: a trunk base turned to `oak_planks` near chunk (-261, 139)).
+  *Hook:* a shared surface-footprint query the tree gate reads, like `FeatureExclusion`, fed by the ruin, tower and
+  satellite-waystone sites; then widen `TreeWorldgenTests.EveryStampedWoodCellCarriesAGraphState` past the spawn.
+
 - [ ] **`M-32` · Two failing chunk save store tests** — P1, S.
   `ChunkSaveStoreTests.ArchiveFailureAtShutdownRetriesAcceptedPayloadAfterRejectedLateEnqueue(wholeFile: True)` and
   `ManualRetryAfterAdmissionClosesPreservesFailedWriteForShutdown(wholeFile: True)` fail deterministically (the first

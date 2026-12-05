@@ -285,7 +285,9 @@ films the nearest satellite of each realm on the default seed. Every world also 
 origin): a pure function of the seed (salt `0x5A57`) that tries `WaystoneSpawnSiteTries` hashed angles round the origin, the
 distance stepping out from `WaystoneSpawnMinDistance` to `WaystoneSpawnMaxDistance`, the first site passing `TrySurfaceGround`
 winning with a surface satellite of that site's biome. It is worldgen, so an older save gains it only in chunks it never
-saved.
+saved. The site is found once per seed and profile (reset by `WorldSeed.Apply`), and no tree roots where its crown reach
+meets the footprint (`WaystonePlacement.SpawnIntersects`, read by `TreeGenerator.TryGetTree`): the stamp runs after the
+trees and would otherwise cut one, leaving its trunk on a slab. Other surface stamps can still cut trees (plans/TODO.md M-35).
 
 ### Sky citadels
 
