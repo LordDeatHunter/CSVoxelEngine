@@ -46,6 +46,13 @@ the far shadow cascade, the 352-block map that shades past the near box: High re
 `FarShadowReuse` limits, Medium (the Medium preset) lets it lag the sun's turn, its age and far caster edits longer
 (`LightingConfig.FarShadowReuse*Medium`, about a fifth of the renders), and Low draws no far cascade, so shadows end
 at the near box (the Low preset turns shadows off altogether, with the quality at Low) (`FrameLighting.FarCascadeOn`; the far view-proj becomes `ShadowCascade.NeverSampled`).
+Below High the chunk casters' leaf alpha test also samples the atlas through `ShadowPass`'s sampler without anisotropy
+(`ShadowQualities.AnisotropicCasters`): seen from the sun most faces are grazing, and the anisotropic fetch cost about a
+third of the near cascade; a grazing leaf face then reads a coarser mip of its holes, which moves the speckle inside a
+canopy's shadow but not its outline.
+**Render Scale** (`RenderScales`, under the preset's Recommended row; 100% in every preset) renders the world at a share of
+the window (50% to 100%) and stretches it back over the window before the HUD, which always draws at the window's own
+size (see "Render scale" in `rendering.md`); Auto picks the share from the GPU's frame time (`AutoRenderScale`).
 **Leaf Fringe Distance** (`FringeDistance`, below Fancy Leaves: 32, 64, 128 blocks or All; High 128, Ultra All, Medium
 and Low have no fins) is how far from the eye a chunk still draws the fancy leaves' fringe fins (see "Shadow caster
 range" in `meshing-and-chunks.md`); a settings file from before it takes its picked preset's level.

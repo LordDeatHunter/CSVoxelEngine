@@ -6,10 +6,12 @@ using VoxelEngine.Rendering.ScreenSpace;
 namespace VoxelEngine.Rendering;
 
 /// <summary>
-/// The viewport size and the render targets sized to it: the linear HDR scene target every
+/// The window's size, the render size the world draws at (the window's scaled by the render scale,
+/// <see cref="VoxelEngine.Settings.RenderScales"/>) and the render targets sized to it: the linear HDR scene target every
 /// world pass renders into (and its color-only view), the scene copies the water pass
-/// refracts through, and the half-resolution target of the underwater ray march and the
-/// godrays. Creates, recreates on a resize and deletes them, binds the scene target back
+/// refracts through, the half-resolution target of the underwater ray march and the
+/// godrays, and below 100% the post pass's display-space image the upscale stretches over the window.
+/// Creates, recreates on a resize or a scale change and deletes them, binds the scene target back
 /// after every mid-frame detour and snapshots it for the water. Render thread only.
 /// </summary>
 internal sealed class RenderTargets
@@ -35,9 +37,18 @@ internal sealed class RenderTargets
     private uint _hdrColorOnlyFbo;
     private Vector2D<int> _hdrSize;
 
-    // The window's viewport, which every target here is sized to (RenderManager.SetViewport keeps
-    // it current).
+    // The render size, which every target here is sized to: the window's scaled by the render scale
+    // (RenderManager.SetViewport and ApplyRenderScale keep it current). Every world and screen pass draws at it.
     private Vector2D<int> _viewportSize;
+
+    // The window's framebuffer size: only the upscale (or, at 100%, the post pass) and the UI draw at it.
+    private Vector2D<int> _outputSize;
+
+    // Below a 100% render scale, the post pass's tonemapped, display-space image at the render size (RGBA8, linear
+    // filtered for the upscale's taps) and its framebuffer; both 0 at 100%, where the post pass writes the window.
+    private uint _upscaleFbo;
+    private uint _upscaleTex;
+    private Vector2D<int> _upscaleSize;
 
     // The scene copies the water pass refracts through: the HDR scene target's color on
     // unit 3 and its depth on unit 4, snapshotted by CopyScene just before the water draws.
@@ -58,6 +69,9 @@ internal sealed class RenderTargets
 
     // Live views of the targets for the passes that bind, sample or size against them.
     internal Vector2D<int> ViewportSize { get => _viewportSize; set => _viewportSize = value; }
+    internal Vector2D<int> OutputSize { get => _outputSize; set => _outputSize = value; }
+    internal uint UpscaleFbo => _upscaleFbo;
+    internal uint UpscaleTex => _upscaleTex;
     internal uint HdrFbo => _hdrFbo;
     internal uint HdrColorTex => _hdrColorTex;
     internal uint HdrDepthTex => _hdrDepthTex;
@@ -193,6 +207,47 @@ internal sealed class RenderTargets
         _gl.BindFramebuffer(FramebufferTarget.Framebuffer, _hdrFbo);
         _gl.BindTexture(TextureTarget.Texture2D, 0);
         // Recreate path only (the size-unchanged early return above binds nothing).
+        Units.InvalidateTextureUnits();
+    }
+
+    /// <summary>
+    /// Builds the post pass's render-size image (<see cref="UpscaleFbo"/>) while the render size is under the window's,
+    /// and deletes it at 100%, where the post pass writes the window directly. Recreates only when the render size
+    /// changed. Called from <see cref="RenderManager.LoadResources"/> and wherever the render size moves.
+    /// </summary>
+    internal void CreateUpscaleTarget()
+    {
+        if (_viewportSize == _outputSize)
+        {
+            DeleteUpscaleTarget();
+            return;
+        }
+        if (_upscaleFbo != 0 && _upscaleSize == _viewportSize) return;
+
+        DeleteUpscaleTarget();
+        _upscaleSize = _viewportSize;
+        _gl.CreateTextures(TextureTarget.Texture2D, 1, out _upscaleTex);
+        // 8-bit is the post pass's own output precision (it dithers for it), so nothing is lost here
+        _gl.TextureStorage2D(_upscaleTex, 1, SizedInternalFormat.Rgba8, (uint)_viewportSize.X, (uint)_viewportSize.Y);
+        _gl.TextureParameter(_upscaleTex, TextureParameterName.TextureMinFilter, (int)GLEnum.Linear);
+        _gl.TextureParameter(_upscaleTex, TextureParameterName.TextureMagFilter, (int)GLEnum.Linear);
+        _gl.TextureParameter(_upscaleTex, TextureParameterName.TextureWrapS, (int)GLEnum.ClampToEdge);
+        _gl.TextureParameter(_upscaleTex, TextureParameterName.TextureWrapT, (int)GLEnum.ClampToEdge);
+        _gl.CreateFramebuffers(1, out _upscaleFbo);
+        _gl.NamedFramebufferTexture(_upscaleFbo, FramebufferAttachment.ColorAttachment0, _upscaleTex, 0);
+        var status = _gl.CheckNamedFramebufferStatus(_upscaleFbo, FramebufferTarget.Framebuffer);
+        if (status != GLEnum.FramebufferComplete)
+            throw new Exception($"Upscale framebuffer incomplete: {status}");
+    }
+
+    internal void DeleteUpscaleTarget()
+    {
+        if (_upscaleFbo == 0) return;
+        _gl.DeleteFramebuffer(_upscaleFbo);
+        _gl.DeleteTexture(_upscaleTex);
+        _upscaleFbo = 0;
+        _upscaleTex = 0;
+        // Deleting a texture reverts its bindings to 0 on every unit of the current context.
         Units.InvalidateTextureUnits();
     }
 

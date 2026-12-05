@@ -114,6 +114,20 @@ constructor flag, `ItemMeshCache.IsSrgb`), so icons write the same bytes as befo
 the Snell window, the lava cave with and without the HUD and a high LOD/fog vista for comparing a
 lighting change against earlier shots.
 
+**Render scale.** Every world and screen pass draws at the render size (`RenderTargets.ViewportSize`): the window's
+(`RenderTargets.OutputSize`) times the Render Scale option (`GameSettings.RenderScale`, levels in `Settings/RenderScales`),
+which `RenderManager.BeginFrame` puts into effect before the frame's first draw (`RenderScaler`; a new size recreates the
+HDR, scene-copy, rays and mirror targets, so the mirror shrinks with it). At 100% the post pass writes the window as it
+always did. Below it the post pass (tonemap, FXAA, dither) resolves into an `RGBA8` image at the render size
+(`RenderTargets.UpscaleFbo`) and `UpscaleRenderer` (`upscale-fragment.glsl`) stretches that over the window with a
+hardware bilinear tap plus AMD-style contrast-adaptive sharpening over the four neighbors one source texel away
+(`PostProcessConfig.UpscaleSharpness`); the HUD then draws at the window's size, so text and icons stay sharp. Auto
+(`AutoRenderScale`, GL-free) is fed each timed frame's GPU time (the sum of `GpuPassTimer`'s pass ranges, one frame in
+`GpuTimingIdleInterval` while the overlay is down) against the frame budget (the Max FPS cap, else
+`AutoRenderScaleTargetFps`): over budget it steps down at once by what the pixel count says it must, under
+`AutoRenderScaleRaiseShare` of it it climbs one step a window, in 0.05 steps from 50% to 100%, and it drops the window
+right after a change. It reads GPU time, so a CPU-bound frame (whose passes the GPU rarely waits inside) does not drag it down.
+
 **World fog** is the squared linear ramp `f*f` over `FogNear..FogFar` toward `SkySample` in the
 view direction, reaching exactly the sky at FogFar so the LOD edge stays seamless. In dry air it is
 mixed in **display space** (`test-fragment.glsl` encodes the fragment, clamped to 1, and the fog

@@ -324,6 +324,9 @@ public class RenderManager : IDisposable
     /// <summary>The per-pass GPU timer ring every render pass brackets itself with.</summary>
     internal GpuPassTimer GpuTimer { get; }
 
+    // The Render Scale option's size pick, which the GPU timer feeds (BeginFrame applies it)
+    private readonly RenderScaler _scaler = new();
+
     /// <summary>The one texture-unit binder every pass binds through; its
     /// <see cref="TextureUnitCache"/> must stay the only one.</summary>
     internal TextureUnits Units { get; }
@@ -462,6 +465,7 @@ public class RenderManager : IDisposable
         gl.Enable(GLEnum.DepthTest);
         gl.DepthFunc(GLEnum.Lequal);
         Targets = new RenderTargets(gl, this);
+        Targets.OutputSize = window.Size;
         Targets.ViewportSize = window.Size;
         Lighting = new FrameLighting(this);
         Sky = new SkyPasses(gl, this);
@@ -476,7 +480,7 @@ public class RenderManager : IDisposable
         Hardware = HardwareProbe.Read(gl);
         Log.WriteLine($"GPU: {Hardware.Renderer} | {Hardware.Vendor} | GL {gl.GetStringS(StringName.Version)} | {(Hardware.VramMb is { } mb ? $"{mb} MB" : "memory unknown")}");
 
-        GpuTimer = new GpuPassTimer(gl);
+        GpuTimer = new GpuPassTimer(gl, _scaler.OnFrameGpuMs);
 
         LoadResources();
     }
@@ -879,15 +883,32 @@ public class RenderManager : IDisposable
         Units.InvalidateTextureUnits();
     }
 
+    /// <summary>The window's framebuffer was resized: the render size follows it at the current render scale.</summary>
     public void SetViewport(Vector2D<int> size)
     {
-        Targets.ViewportSize = size;
+        Targets.OutputSize = size;
         gl.Viewport(size);
+        ResizeTargets(RenderScaler.RenderSize(size, _scaler.Scale()));
+    }
+
+    // Puts the frame's render scale into effect: a new render size reallocates the targets
+    private void ApplyRenderScale()
+    {
+        var size = RenderScaler.RenderSize(Targets.OutputSize, _scaler.Scale());
+        if (size != Targets.ViewportSize)
+            ResizeTargets(size);
+    }
+
+    // Sizes every render-size target to size (each creator recreates only when its own size changed)
+    private void ResizeTargets(Vector2D<int> size)
+    {
+        Targets.ViewportSize = size;
         // The HDR target first, so the creators after it restore to the resized scene target.
         Targets.CreateHdrTarget();
         Reflection.CreateReflectionTarget();
         Targets.CreateSceneCopy();
         Targets.CreateRaysTarget();
+        Targets.CreateUpscaleTarget();
         // Belt-and-braces: each creator already invalidates on its own recreate path, but a
         // resize is rare enough that a second reset costs nothing and cannot be forgotten.
         Units.InvalidateTextureUnits();
@@ -901,6 +922,7 @@ public class RenderManager : IDisposable
     /// </summary>
     public void BeginFrame(Camera? camera)
     {
+        ApplyRenderScale();
         // The once-a-frame hard reset for the texture-unit cache: the UI pass, the particle
         // renderers and anything that rebuilt a GL texture ran since the last one.
         Units.InvalidateTextureUnits();
@@ -1244,12 +1266,14 @@ public class RenderManager : IDisposable
         _sunQuad.Dispose();
         gl.DeleteTexture(_sunTexture);
         gl.DeleteTexture(_breakProgressTexture);
+        Shadows.Dispose();
         _nearShadow.Dispose(gl);
         _farShadow.Dispose(gl);
         Reflection.DeleteReflectionTarget();
         Targets.DeleteSceneCopy();
         Targets.DeleteRaysTarget();
         Targets.DeleteHdrTarget();
+        Targets.DeleteUpscaleTarget();
         Selection.Dispose();
         GpuTimer.Dispose();
         // The chunks and LOD regions that hold slices in these pools are gone by now (the world

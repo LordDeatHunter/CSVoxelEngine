@@ -13,6 +13,7 @@ using VoxelEngine.Lod;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering.Actors;
 using VoxelEngine.Rendering.Geometry;
+using VoxelEngine.Settings;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Doors;
@@ -50,6 +51,12 @@ internal sealed class ShadowPass
     // The far map is cached (FarShadowReuse) and re-rendered from its whole box, never receiver-culled.
     private readonly ShadowCasterCull _nearCull = new();
 
+    // Below High Shadow Quality the chunk casters' alpha test samples the atlas through this sampler: the atlas's own
+    // filtering without the anisotropy. Seen from the sun most faces are grazing, so the anisotropic fetch of every leaf
+    // and fringe texel cost about a third of the near cascade; without it a grazing leaf face reads a coarser mip of its
+    // holes, which moves the speckle inside a canopy's shadow, not its outline (PERF F43).
+    private readonly uint _casterSampler;
+
     private FrameLighting Lighting => _owner.Lighting;
     private TextureUnits Units => _owner.Units;
     private RenderTargets Targets => _owner.Targets;
@@ -69,7 +76,17 @@ internal sealed class ShadowPass
         _locChunkShadowWindOffset = _owner.ChunkShadowShader.GetUniformLocation("uWindOffset");
         _locChunkShadowOpaque = _owner.ChunkShadowShader.GetUniformLocation("uOpaqueCasters");
         _locShadowInstanced = _owner.ShadowShader.GetUniformLocation("uInstanced");
+
+        _gl.CreateSamplers(1, out _casterSampler);
+        _gl.SamplerParameter(_casterSampler, SamplerParameterI.MinFilter, (int)GLEnum.NearestMipmapLinear);
+        _gl.SamplerParameter(_casterSampler, SamplerParameterI.MagFilter, (int)GLEnum.Nearest);
+        _gl.SamplerParameter(_casterSampler, SamplerParameterI.WrapS, (int)GLEnum.Repeat);
+        _gl.SamplerParameter(_casterSampler, SamplerParameterI.WrapT, (int)GLEnum.Repeat);
+        _gl.SamplerParameter(_casterSampler, (SamplerParameterF)GLEnum.TextureMaxAnisotropy, 1f);
     }
+
+    /// <summary>Deletes the caster sampler; <see cref="RenderManager.Dispose"/> calls it.</summary>
+    internal void Dispose() => _gl.DeleteSampler(_casterSampler);
 
     /// <summary>
     /// Depth-only passes that fill both shadow cascades. The near pass renders every caster
@@ -428,7 +445,11 @@ internal sealed class ShadowPass
                 _owner.ChunkDraws.AddRange(slice, firstB, countB, chunk.WorldMin, 1f);
         }
 
+        // The atlas is on unit 0 for these draws only (the entity casters bind their own skins there)
+        var cheap = !ShadowQualities.AnisotropicCasters(GameSettings.ShadowQuality);
+        if (cheap) _gl.BindSampler(0, _casterSampler);
         _owner.ChunkDraws.Draw(_owner.OpaqueChunkGeometry.Vao, _owner.ChunkShadowShader, _locChunkShadowDrawBase);
+        if (cheap) _gl.BindSampler(0, 0);
     }
 
     /// <summary>

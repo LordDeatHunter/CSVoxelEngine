@@ -108,6 +108,8 @@ public static class SettingsRows
         PresetRow,
         new ButtonRow("Quality", "Recommended", "RESET", () => RecommendedGraphics.Preset.ToString(),
             RecommendedGraphics.Apply),
+        new OptionsRow("Quality", "Render Scale", RenderScales.Names,
+            () => GameSettings.RenderScale, v => GameSettings.RenderScale = v),
 
         new ToggleRow("Graphics", "Shadows",
             () => GameSettings.Shadows, v => GameSettings.Shadows = v),

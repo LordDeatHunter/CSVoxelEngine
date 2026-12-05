@@ -533,11 +533,13 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   Tolerance (High: the factory limits; Medium: a looser turn, age and caster-change
                                #   limit, ~5x fewer renders); visual-examples/far-shadow.json
                                #   (VOXEL_TIME=400, shots near 430) is the far-shadow pop check
+      AutoRenderScale.cs       # GL-free: the Auto render scale's step controller (whole-frame GPU time vs the frame budget)
       FrameLighting.cs         # the frame's light, sky, fog and eye state, computed once a frame by SetLighting (the
                                #   sun/moon key light, eye adaptation, biome grade, glare, godrays and dazzle strength, point lights,
                                #   WindDirection) and read live by every pass; FireLightOffset
       GpuPassTimer.cs          # the per-pass TIME_ELAPSED query ring and its once-a-frame GpuTimingGate latch
-                               #   (BeginGpuFrame, BeginGpuPass/EndGpuPass, EndGpuFrame, LogQueryCounts)
+                               #   (BeginGpuFrame, BeginGpuPass/EndGpuPass, EndGpuFrame, LogQueryCounts); reports each
+                               #   whole timed frame's GPU time (the Auto render scale's input)
       GpuTimingGate.cs         # the GL-free decision behind the per-pass GPU timer queries
       HizOcclusion.cs          # GL-free twin of hiz-cull-compute.glsl: grown chunk box, its sub-boxes, outward screen
                                #   rect and nearest depth, the strict occlusion test, SegmentStarts; its exactness proof
@@ -567,9 +569,11 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   pass draws through; builds the pass components below and carries
                                #   the static facade DevStudio and tests read (PlayerModelPath,
                                #   the held-item sizing, PoseHeldItem, FireLightOffset, GroundAmbientOf)
-      RenderTargets.cs         # the HDR scene target (RGBA16F color, sampleable depth, the color-only FBO the
-                               #   contact AO draws through), the scene copies and the half-res rays target, all
-                               #   recreated with the viewport; BindSceneTarget (every mid-frame restore);
+      RenderScaler.cs          # the Render Scale option's pick of the frame's render size (fixed level or Auto)
+      RenderTargets.cs         # the window (OutputSize) and render (ViewportSize) sizes; the HDR scene target (RGBA16F
+                               #   color, sampleable depth, the color-only FBO the contact AO draws through), the scene
+                               #   copies, the half-res rays target and, below 100%, the post pass's RGBA8 image the
+                               #   upscale stretches, all recreated with the render size; BindSceneTarget (every mid-frame restore);
                                #   CopyScene snapshots the frame's color/depth to units 3/4
                                #   for the water pass's refraction (see Water rendering above)
       RippleUniforms.cs        # uploads the splash ripples (RippleField) and their wave packet to a world program's uRipple* uniforms
@@ -789,4 +793,6 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         SunDazzleRenderer.cs   # the sun dazzle and lens flare: a 1x1 eased depth-tap visibility of the sun's disc, then the glow
                                #   and the flare's circles over the frame
         UnderwaterRaysRenderer.cs # additive full-screen sun shafts while the eye is submerged
+        UpscaleRenderer.cs     # below a 100% render scale: the post pass's image stretched over the window with
+                               #   contrast-adaptive sharpening (upscale-fragment.glsl)
 ```

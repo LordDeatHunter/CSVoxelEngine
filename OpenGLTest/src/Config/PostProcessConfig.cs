@@ -161,6 +161,23 @@ public static class PostProcessConfig
     // eighth of the always-on GL query traffic. Moving it owes a counted capture, not a guess.
     public const int GpuTimingIdleInterval = 8;
 
+    // Render scale (Settings/RenderScales, Rendering/AutoRenderScale, upscale-fragment.glsl): the world drawn at a
+    // share of the window and stretched back over it before the HUD.
+    /// <summary>The frame rate the Auto render scale aims for when no Max FPS cap is set (with one, the cap).</summary>
+    public const int AutoRenderScaleTargetFps = 60;
+    /// <summary>GPU-timed frames Auto averages before each decision (one frame in <see cref="GpuTimingIdleInterval"/>
+    /// is timed while the overlay is down, so ~48 frames).</summary>
+    public const int AutoRenderScaleWindow = 6;
+    /// <summary>The scale's step: Auto only ever renders at whole steps, which bounds how often it reallocates the
+    /// targets.</summary>
+    public const double AutoRenderScaleStep = 0.05;
+    /// <summary>Auto steps back up only while the GPU time is under this share of the budget, so a scale whose
+    /// next step up would miss the budget again stays put.</summary>
+    public const double AutoRenderScaleRaiseShare = 0.75;
+    /// <summary>The upscale pass's contrast-adaptive sharpening, 0 (CAS's lightest, still a mild sharpen) to 1
+    /// (strongest). Anything stronger turned the grass texture's dark pixels into speckle at 70%.</summary>
+    public const float UpscaleSharpness = 0f;
+
     // Godrays (Godrays, GodraysRenderer, godrays-fragment.glsl): light shafts through trees, clouds
     // and gaps in dry air when the sun is in view, the underwater shafts' march run over air.
     /// <summary>Factory default of the Godrays setting (GameSettings.Godrays), the switch for the godrays pass; off,
