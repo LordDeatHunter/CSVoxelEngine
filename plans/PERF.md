@@ -411,6 +411,24 @@ The output comparison found 8,045 changed fine columns within the sampled mesa f
 Sampled origin and existing dunes, all sampled Legacy cells, and sampled water levels and
 oasis flags matched. This checks locality on the measured windows.
 
+#### 2026-12-05 Dynamic coast warp (headless)
+
+Branch coast-warp, Release, seed 1337, a temporary probe (deleted). The coast warp is two progressive
+OpenSimplex2 domain-warp octaves inside `BiomeClassifier.PreIslandOceanWeight`, so its cost is that read's:
+
+| Measure | Warp off | Warp on |
+|---|---:|---|
+| `PreIslandOceanWeight`, ns per read (2M reads, `DOTNET_TieredCompilation=0`, 3 runs) | 61-74 | 171-181 |
+| Reads per chunk column, cold `Compute` (counted) | 330 inland / 459 coastal | same |
+
+So about +110 ns a read, +36 us an inland and +50 us a coastal chunk column against a `Compute` of
+about 0.9-1.0 ms a column: roughly +4-5 %. The interleaved `Compute` A/B (9 pairs of 245 columns
+around five coasts and five inland points) ran while other sessions loaded the machine and only
+bounds it: inland medians matched within noise, coastal ones read 10-30 % higher, but the warp also
+moves which coastal columns are ocean, so that window computes different terrain. A single octave
+would halve the read's extra cost but only rounds the contour (no inlets); the spawn clearing
+skips the warp entirely.
+
 #### Worldgen and LOD (headless)
 
 Method: a temporary `Compute` probe, 64-column warm-up, median of 5 interleaved pairs in fresh

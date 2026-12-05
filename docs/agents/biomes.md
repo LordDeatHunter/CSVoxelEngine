@@ -238,7 +238,23 @@ ocean biome and slopes below the waterline into the sea. The ocean ramp falls to
 `OceanFloorHeight` with rare warped **trenches** cut in, and its floor wears sand, gravel or stone by
 depth (`OceanSandDepth`/`OceanGravelDepth`). Under a saved Dynamic profile, the temperature,
 humidity and continent fields use broader frequencies, while Legacy retains the EA values and
-the same undithered `BiomeAt` and height ownership. Dynamic stores a coherent, low-frequency
+the same undithered `BiomeAt` and height ownership. **Coast warp (Dynamic only).** The continent is
+read at a domain-warped position (`BiomeClassifier.CoastWarped`, inside `PreIslandOceanWeight`, the one
+reader of `ContinentNoise`; `TerrainNoise.CoastWarp`, seed offset 240, `WorldGenerationConfig.CoastWarp*`):
+two progressive OpenSimplex2 octaves at 1/200 and 1/100, peak shift about 63 blocks (bound
+`CoastWarpMaxShiftBlocks` 72; the amplitude is a `SetDomainWarpAmp` value, about three times the
+shift), so a coast bends into bays and headlands and now and then folds into a narrow inlet, a
+lagoon or a sea stack instead of tracing the smooth contour of the 4200-block continent noise.
+Every reader of the ocean weight (land height, the ocean biome and its water, the island gate,
+massif and peak site acceptance, volcano sites, the minimap and [M] map through the stored biome
+and heights, the far LOD through the real blocks) goes through that one function, so they agree;
+climate (`SampleClimate`) and every other channel read the unwarped position. The warp fades to
+exactly zero inside `DynamicReliefSpawnClear*` (the spawn's coast keeps its place) and is null in
+Legacy worlds (`TerrainNoise.CoastWarp` is built only for Dynamic, so Legacy coasts keep their
+bits); `CoastWarpEnabled` switches it off. It re-laid every Dynamic coast: Dynamic saves made
+before it regenerate their unmodified coastal chunks on the new shoreline, so an edited chunk near
+the sea can show a seam (the saved profile protects only Legacy worlds). Rules in
+`BiomeCoastWarpTests`; shots in `visual-examples/coast-warp.json`. Dynamic stores a coherent, low-frequency
 ecotone choice only in the column's surface biome: nearby land biomes interleave within a narrow
 decision band, while a column outside the band keeps its pure biome. Trees, grass cover, flowers
 and fallen logs select that Dynamic surface biome; Legacy retains their historical undithered

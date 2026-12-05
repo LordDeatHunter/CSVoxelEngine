@@ -108,8 +108,7 @@ public sealed class S2aTerrainTests(ITestOutputHelper output)
         try
         {
             WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
-            const int oasisX = 2285;
-            const int oasisZ = 1926;
+            var (oasisX, oasisZ) = FirstOasisCenter();
             Assert.True(OasisGenerator.TryGetDisc(oasisX, oasisZ, out _, out _, out var oasisSurface));
             Assert.True(OasisGenerator.IsPond(oasisX, oasisZ));
             var oasis = Read(oasisX, oasisZ, ref probes);
@@ -378,6 +377,16 @@ public sealed class S2aTerrainTests(ITestOutputHelper output)
             output.WriteLine($"S2 direct entry probes: {probes}");
             WorldSeed.Apply(WorldSeed.Default);
         }
+    }
+
+    /// <summary>The center of the first accepted oasis in a window around the origin, scanned cell by cell.</summary>
+    private static (int X, int Z) FirstOasisCenter()
+    {
+        for (var cellX = -32; cellX <= 32; cellX++)
+        for (var cellZ = -32; cellZ <= 32; cellZ++)
+            if (OasisGenerator.TryGetCenter(cellX, cellZ, out var x, out var z, out _))
+                return (x, z);
+        throw new InvalidOperationException("no oasis in the window");
     }
 
     private static (int Height, int Bed, int Water) Read(int x, int z, ref int probes)

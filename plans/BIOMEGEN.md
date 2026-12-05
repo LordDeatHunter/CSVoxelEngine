@@ -34,7 +34,6 @@ Terrain polish follows the same biome invariants. The remaining features are in 
 - [ ] **Plateaus and terraces.** Quantize a low-frequency height term into steps with `smoothstep` risers under a rarity mask, so an area reads as tablelands (badlands in the desert). Lowest priority.
 - [ ] **Scree or gravel band** between the rock line and the snow line on a massif.
 - [ ] **Archipelago shelf.** A shallower ocean ramp under a chain of islands so the water between them is light and wadeable (§11 notes it is absent).
-- [ ] **Coast warp.** A small-amplitude domain warp (about 1/200, a few tens of blocks) of the continent sample alone, for bays, headlands and fjord-like inlets. It must stay out of `SampleClimate` (invariant 8) and re-lays every coast, so it is gated on actually wanting it. Reefs, shipwrecks and deep-sea points of interest stay `P-56` content.
 
 ## Reference
 
@@ -86,6 +85,7 @@ climate borders bend and wander instead of tracing the smooth contours of the ra
 | `Effects/Post/BiomeGrade.cs` | Post-process color grade from climate. |
 | `OpenGLTest.Tests/WorldGen/BiomeTests.cs` | The rule tests (see §10). |
 | `OpenGLTest.Tests/WorldGen/BiomeClimateTests.cs` | The climate-sample rules: one warped sample behind every reader, the warp's stretch bound (§10). |
+| `OpenGLTest.Tests/WorldGen/BiomeCoastWarpTests.cs` | The Dynamic coast-warp rules: bounded shift, spawn and Legacy identity, climate untouched, a more ragged coast (§10). |
 | `WorldGen/Caves/*` | The cave biomes (§12): the field and its point query (`CaveBiomes`, `CaveBiome`, `CaveCellRole`), the per-chunk map (`CaveBiomeMap`), the palettes (`CaveBiomePalette`), the cave shape (`CaveShape`), the ore richness (`CaveRichness`), the exclusive ores (`CaveOres`) and the eye's biome probe (`EyeCaveBiomeProbe`). |
 
 ---------------------------------------------------------------------------------------------------
@@ -102,6 +102,7 @@ down, which matters for ramp thresholds).
 | `TemperatureNoise` | 71 | 1/5500 | **1** | cold/warm ramps |
 | `HumidityNoise` | 88 | 1/1700 | 2 | dry and semi-dry ramps |
 | `ClimateWarp` | 151 | 1/1400 | 1 (warp) | displaces the temperature and humidity sample position |
+| `CoastWarp` | 240 | 1/200 | 2 (progressive warp) | Dynamic only (null in Legacy): displaces the continent sample position (`BiomeClassifier.CoastWarped` only) |
 | `BiomeDitherNoise` | 89 | 1/28 | 1 | ragged desert material line |
 | `OpennessNoise` | 86 | 1/900 | 2 | forest woodland vs open (trees + hill flattening) |
 | `PackIceNoise` | 152 | 1/36 | 2 | floes vs open leads in the pack-ice band (`SnowGenerator.IsFrozenWater` only) |
@@ -150,7 +151,8 @@ inside the desert/snow separation (§9).
 Notation: `smooth(a, b, v)` = smoothstep 0 at `v<=a`, 1 at `v>=b`.
 
 ```
-continent   = ContinentNoise(x,z)
+(cx, cz)    = CoastWarped(x, z)                          // Dynamic: CoastWarp.DomainWarp, scaled by DynamicSpawnClear; Legacy: (x, z)
+continent   = ContinentNoise(cx, cz)
 pre         = 1 - smooth(ContinentOceanStart=-0.30, ContinentOceanEnd=-0.04, continent)   // PreIslandOceanWeight, 1 = deep ocean
 island      = TerrainIslands.LandWeight(x, z, pre)        // exactly 0 when pre <= OceanShoreWeight or SpawnClear == 0
 ocean       = island > 0 ? pre * (1 - island) : pre       // the folded weight every consumer reads
@@ -201,8 +203,16 @@ sea or the desert line and never moves a biome border.
 
 The warp sits inside `SampleClimate`, before every reader: `BiomeWeights`, `ColdWeight` (so the snow
 and ice lines through `SnowGenerator.ColdWeightAt`), `WarmWeight`, `DitherBiome`'s binding-ramp label,
-`HotSpringGenerator` and `Climate` (§5) all see the same warped sample. Continentalness is not warped,
-so coasts keep their shape; only the climate borders move.
+`HotSpringGenerator` and `Climate` (§5) all see the same warped sample. The climate warp never touches
+continentalness. The coast warp is a separate, smaller warp of the continent sample alone
+(`BiomeClassifier.CoastWarped`, called only by `PreIslandOceanWeight`, the one reader of
+`ContinentNoise`): Dynamic only, two progressive OpenSimplex2 octaves (1/200 and 1/100) with a peak shift
+of about 63 blocks (`CoastWarpMaxShiftBlocks` 72 bounds it), faded to exactly zero inside
+`DynamicReliefSpawnClear*`. It bends coasts into bays and headlands and folds the odd one into a narrow
+inlet, a lagoon or a sea stack. Climate, the island noises, the relief and every other channel read the
+unwarped (x, z); every reader of the ocean weight (land height, the ocean biome and water, the island
+gate, massif, lone-peak and volcano site acceptance, the stored biome and heights the minimap and [M] map
+draw, the far LOD's real blocks) goes through `PreIslandOceanWeight`, so they all see one coast.
 
 Key structural facts:
 
@@ -580,6 +590,8 @@ block (`assets/data/blocks/permafrost.json`, `hit_rock`, hand-diggable, drops it
 ```
 SeaLevel 0                    BeachAboveSeaLevel 2          BeachBelowSeaLevel 3
 ContinentFrequency 1/2800     ContinentOceanStart -0.30     ContinentOceanEnd -0.04
+CoastWarpEnabled true         CoastWarpFrequency 1/200      CoastWarpOctaves 2 (progressive)
+CoastWarpAmplitude 170 (a SetDomainWarpAmp value; peak shift ~63 blocks)   CoastWarpMaxShiftBlocks 72
 OceanShoreWeight 0.35         OceanShoreHeight 3            OceanFloorHeight -44      OceanDepthExponent 1.35
 OceanSandDepth 4              OceanGravelDepth 16
 TemperatureFrequency 1/5500   TemperatureColdStart -0.35    TemperatureColdEnd -0.05
@@ -943,6 +955,12 @@ Grep `Biome\.` to confirm; at time of writing:
    (`AnOutflowLeavesThroughTheLowSideOfItsLake`, `AnOutflowCarriesWaterAwayFromItsLake`), ramps are
    ravine-guarded out to `RampLength + 1`, and the ramp and outflow checks read `LandHeight`,
    `RiverWeight` and the relief caches one way, so nothing recurses.
+18. **The coast warp moves only the continent sample.** `BiomeClassifier.CoastWarped` is called only by
+   `PreIslandOceanWeight`; it shifts the sample by at most `CoastWarpMaxShiftBlocks`, exactly not at all
+   inside `DynamicReliefSpawnClearStart` and in a Legacy world (`TerrainNoise.CoastWarp` is null there),
+   and climate never reads it (`BiomeCoastWarpTests`). Every other channel, the island noises included,
+   reads the unwarped (x, z), and invariants 13-17 hold on the warped weight as they did on the plain one,
+   since each reads the ocean weight only through `PreIslandOceanWeight`.
 
 ---------------------------------------------------------------------------------------------------
 
@@ -960,6 +978,15 @@ follow their contracts. The natural views are in `visual-examples/dynamic-desert
   label rule), `EveryTreeGrowsInItsSpeciesBiome` (every land biome a non-oasis species names must grow
   a tree in the window), `SurfaceWaterFadeHasClosedOnEveryDesertColumn`, and the origin rule
   (`OriginColumnIsForest`).
+* `OpenGLTest.Tests/WorldGen/BiomeCoastWarpTests.cs` holds the coast-warp rules (Dynamic, three seeds):
+  `TheWarpedContinentIsTheUnwarpedOneSampledWithinTheShift` (every shift within
+  `CoastWarpMaxShiftBlocks`, the warped weight equal to the unwarped one at the shifted point, and the
+  peak a real share of the bound), `TheWarpVanishesInTheSpawnClearingAndInLegacyWorlds` (exactly no shift
+  inside `DynamicReliefSpawnClearStart` or anywhere in a Legacy world; the spawn column is dry, non-ocean
+  land), `ClimateAndTheClimateWeightsIgnoreTheWarp` (the climate sample and the climate half of the
+  weights are identical with the warp nulled) and `TheWarpedCoastlineIsMoreRaggedThanTheSmoothContour`
+  (more shore crossings along one-block transects than the unwarped contour: 751 against 642).
+  The shots are `visual-examples/coast-warp.json` (four temperate default-seed coasts).
 * `OpenGLTest.Tests/WorldGen/BiomeClimateTests.cs` holds the climate-sample rules:
   `EveryClimateReaderSeesTheOneSample` (`ColdWeight`, `WarmWeight`, `Climate`'s warmth and wetness,
   `BiomeWeights` and `BiomeAt` all agree with one `SampleClimate` call, relationally) and
@@ -1089,6 +1116,11 @@ follow their contracts. The natural views are in `visual-examples/dynamic-desert
   No latitude-style gradient, no hills or mountains biome, swamp, jungle or badlands. The steppe,
   the savanna and the tundra are plains through the arid weight, lifted plateaus inside a highland;
   there is no separate grassland height profile.
+* **The coast warp re-laid every Dynamic coast.** Dynamic saves made before it regenerate their
+  unmodified chunks on the new shoreline (up to ~63 blocks off the old one), so an edited chunk near
+  the sea can show a seam; the spawn clearing and Legacy worlds are untouched. Tuning any
+  `CoastWarp*` value or its seed offset re-lays the coasts again. The warp can fold a sliver of ocean
+  weight inland or of land weight offshore, which reads as a lagoon or a sea stack near a coast.
 * **Mesa save boundaries.** Legacy seeds keep the old terrain. Existing Dynamic worlds may
   show edges where previously saved or modified chunks border newly generated mesa columns.
 * **Steep highland coasts.** The highland lift goes into the forest and dune profiles but not the
