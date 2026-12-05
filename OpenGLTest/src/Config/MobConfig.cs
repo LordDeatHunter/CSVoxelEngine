@@ -14,10 +14,16 @@ public static class MobConfig
     // them; a forced spawn (a slime splitting, a scenario, a save restore, a client's mirror) may
     // pass it, but nothing ever spawns past the hard cap, which also sizes the healthbar buffers
     // (MobsMaxAlive).
-    public const int MobNaturalCap = 30;
+    public const int MobNaturalCap = 20;
     public const int MobNaturalCapMaxPlayers = 3;
     public const int MobHardCapFactor = 15;
     public const int MobHardCap = MobNaturalCap * MobHardCapFactor;
+
+    // --- Local crowd cap (MobCaps.AllowsNaturalSpawnAt) ---
+    // A ring spawn is refused where MobLocalCap living hostile mobs already stand within MobLocalCapRadiusBlocks
+    // (3D) of it, so a single cave or island never takes the whole natural cap; a pack stops growing there too.
+    public const int MobLocalCap = 4;
+    public const float MobLocalCapRadiusBlocks = 20f;
 
     // --- Minibosses (MobCaps.AllowsMiniboss) ---
     // A miniboss (an entity file's "miniboss": the dire boar, the goblin chieftain, the broodmother) never spawns
@@ -33,7 +39,7 @@ public static class MobConfig
     // MobSpawnAheadHalfAngleDegrees to either side of its heading, so mobs appear where it is going; and
     // a mob farther than MobLeftBehindBlocks behind such a target (in the rear third of the circle) no
     // longer counts as in play, which frees its place for one ahead.
-    public const float MobSpawnRefillHaste = 3f;
+    public const float MobSpawnRefillHaste = 1f;
     public const float MobSpawnAheadMinSpeed = 2.5f;
     public const float MobSpawnAheadShare = 0.8f;
     public const float MobSpawnAheadHalfAngleDegrees = 55f;
@@ -154,7 +160,7 @@ public static class MobConfig
     // around the player and are culled when they stray too far. Damage only lands while a slime
     // is airborne; a grounded touch shoves it instead. Combat values live here so a future
     // player-attack pass reads one place.
-    public const float SlimeSpawnIntervalSeconds = 8f;
+    public const float SlimeSpawnIntervalSeconds = 12f;
     // The ring's timer waits this long in full day instead (eased by the night factor), so
     // slimes are a bit rarer on the surface by day.
     public const float SlimeSpawnIntervalDaySeconds = 24f;
@@ -235,7 +241,7 @@ public static class MobConfig
     // throw band must stay inside the stone's level-ground range, v^2/g at GoblinStoneSpeed
     // under ThrownProjectile.Gravity, with margin for a chest-height target and the
     // semi-implicit Euler drop, or the far edge of the band has no solvable arc.
-    public const float GoblinSpawnIntervalSeconds = 7f;
+    public const float GoblinSpawnIntervalSeconds = 12f;
     /// <summary>The night factor (0 day, 1 night) below which no goblin spawns on the surface.</summary>
     public const float GoblinMinNightToSpawn = 0.35f;
 
@@ -337,7 +343,7 @@ public static class MobConfig
     // torched base stays clear; a lava-lit pool edge does not, lava's light being natural). The layer index scales each spawn's health,
     // damage and the caster's fire rate (LayerDifficulty) and the pack size: one more mob every
     // HellPackLayersPerExtra layers, up to HellPackMaxSize. HellCasterShare of the spawns are casters.
-    public const float HellSpawnIntervalSeconds = 5f;
+    public const float HellSpawnIntervalSeconds = 8f;
     public const float HellSpawnMinRadiusBlocks = 30f;
     public const float HellSpawnMaxRadiusBlocks = 52f;
     public const int HellSpawnTries = 10;
@@ -400,7 +406,7 @@ public static class MobConfig
     // 1 + tier * SkyDifficultyPerTier (SkyDifficulty) and its pack: SkyPackExtraPerTier more mobs per tier,
     // up to SkyPackMaxSize. Only a big zone spawns the golem, as SkyBruiserShare of its spawns; a galeraptor
     // appears SkyFlyerSpawnLiftMin..Max blocks over the island top it was found on.
-    public const float SkySpawnIntervalSeconds = 5f;
+    public const float SkySpawnIntervalSeconds = 18f;
     public const float SkySpawnMinRadiusBlocks = 24f;
     public const float SkySpawnMaxRadiusBlocks = 48f;
     public const int SkySpawnTries = 16;
@@ -408,7 +414,7 @@ public static class MobConfig
     public const int SkySpawnScanDepth = 40;
     public const float SkyDifficultyPerTier = 0.25f;
     public const int SkyPackExtraPerTier = 1;
-    public const int SkyPackMaxSize = 3;
+    public const int SkyPackMaxSize = 2;
     public const float SkyPackSpawnRadiusBlocks = 5f;
     public const float SkyBruiserShare = 0.35f;
     public const float SkyFlyerSpawnLiftMin = 6f;
@@ -420,7 +426,9 @@ public static class MobConfig
     // horizontally, plays its dive clip, stooping at the chest at GaleraptorDiveSpeedFactor of its flight;
     // the strike lands at the clip's "impact" event only on a target whose chest is then within
     // GaleraptorDiveReach of its body, then it climbs back to its hover. A fresh one waits
-    // GaleraptorFirstDiveDelaySeconds before its first dive.
+    // GaleraptorFirstDiveDelaySeconds before its first dive. It notices a target only within
+    // GaleraptorNoticeRadiusBlocks (shorter than the shared notice range: in the open sky nothing blocks its view).
+    public const float GaleraptorNoticeRadiusBlocks = 12f;
     public const float GaleraptorHeight = 0.9f;
     public const float GaleraptorHalfExtent = 0.45f;
     public const float GaleraptorCruiseSpeed = 6f;
@@ -434,8 +442,8 @@ public static class MobConfig
     public const float GaleraptorDiveRangeBlocks = 3f;
     public const float GaleraptorDiveSpeedFactor = 2.2f;
     public const float GaleraptorDiveReach = 1.8f;
-    public const float GaleraptorFirstDiveDelaySeconds = 1.5f;
-    public const float GaleraptorDiveCooldownSeconds = 2.8f;
+    public const float GaleraptorFirstDiveDelaySeconds = 3f;
+    public const float GaleraptorDiveCooldownSeconds = 4.5f;
     public const int GaleraptorDiveDamage = 6;
     public const float GaleraptorKnockbackSpeed = 5f;
     public const float GaleraptorKnockbackLift = 2f;
@@ -477,7 +485,7 @@ public static class MobConfig
     // CaveMobSearchHalfHeight of the target's feet, down at most CaveMobScanDepth cells, with at most
     // CaveMobMaxSkyLight sky light and under CaveMobSpawnBlockLightLimit block light. A pack of up to
     // CaveMobPackMaxSize stands within CaveMobPackSpawnRadiusBlocks of the leader, on its own biome.
-    public const float CaveMobSpawnIntervalSeconds = 6f;
+    public const float CaveMobSpawnIntervalSeconds = 12f;
     public const float CaveMobSpawnMinRadius = 20f;
     public const float CaveMobSpawnMaxRadius = 40f;
     public const int CaveMobSpawnTries = 16;

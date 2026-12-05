@@ -25,4 +25,9 @@ public interface IMobPopulation
     /// <summary>Whether a living miniboss (<see cref="EntityType.IsMiniboss"/>) of this kind stands within
     /// <paramref name="radius"/> blocks of <paramref name="at"/>. False for a kind that has none.</summary>
     bool HasMinibossWithin(Vector3 at, float radius) => false;
+
+    /// <summary>How many living mobs of this kind stand within <paramref name="radius"/> blocks of
+    /// <paramref name="at"/> (in 3D), what the local crowd cap counts (<see cref="MobCaps.AllowsNaturalSpawnAt"/>).
+    /// 0 for a kind that never crowds a spawn.</summary>
+    int LivingWithin(Vector3 at, float radius) => 0;
 }

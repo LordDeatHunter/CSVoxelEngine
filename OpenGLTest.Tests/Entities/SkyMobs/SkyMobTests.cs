@@ -15,8 +15,8 @@ namespace VoxelEngine.Tests.Entities.SkyMobs;
 /// model is no flyer's, and a model that falls short names its file), the zone difficulty never eases with the
 /// tier and only a big zone takes the bruiser, a mob of a bigger zone is tougher and the golem outclasses a
 /// first-layer hellbrute, an idle galeraptor holds its hover band over the island, its strike and the golem's
-/// shockwave land only at their clips' impact on targets in reach, and the golem's ledge caution keeps it on
-/// its island.
+/// shockwave land only at their clips' impact on targets in reach, the golem's ledge caution keeps it on
+/// its island, and the galeraptor notices a target only from its own shorter range.
 /// </summary>
 public sealed class SkyMobTests
 {
@@ -119,6 +119,26 @@ public sealed class SkyMobTests
         Assert.True(golem.MaxHealth > brute.MaxHealth);
         Assert.True(golem.SlamDamage > brute.MeleeDamage);
         Assert.True(new Cloudgolem(Golem, new Vector3(big.X, band, big.Y)).MaxHealth > golem.MaxHealth);
+    }
+
+    [Fact]
+    public void AGaleraptorNoticesOnlyWithinItsOwnShorterRange()
+    {
+        var chunks = StoneFloor();
+        var raptorRadius = MobConfig.GaleraptorNoticeRadiusBlocks;
+        Assert.True(raptorRadius < MobConfig.MobNoticeRadiusBlocks, "the galeraptor should be shorter-sighted");
+
+        // Between the two ranges: a golem (the shared range) chases the target, the galeraptor does not
+        var between = 8.5f + (raptorRadius + MobConfig.MobNoticeRadiusBlocks) * 0.5f;
+        IMobTarget[] far = [PlayerAt(between, 8.5f)];
+        var golem = new Cloudgolem(Golem, OnFloor(8.5f, 8.5f, MobConfig.CloudgolemHeight), spawnIn: false);
+        var raptor = new Galeraptor(Raptor, new Vector3(8.5f, FloorTop + 4f, 8.5f), spawnIn: false);
+        Assert.Equal(0, golem.PickTarget(far, Dt, chunks));
+        Assert.Equal(-1, raptor.PickTarget(far, Dt, chunks));
+
+        // Inside its own range it chases
+        IMobTarget[] near = [PlayerAt(8.5f + raptorRadius * 0.5f, 8.5f)];
+        Assert.Equal(0, raptor.PickTarget(near, Dt, chunks));
     }
 
     [Fact]

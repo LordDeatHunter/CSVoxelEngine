@@ -113,7 +113,9 @@ Both models, their skins and the `cloud_shard` sprite come from `tools/generate-
   `impact` event; its wings are `ArmL`/`ArmR` and its talons the legs). It hovers `HoverHeight` (inside
   `GaleraptorHoverMin..MaxBlocks`) over its target's eye (`FlightSteering.ChaseGoal`) and, off its cooldown
   with a clear line within `GaleraptorDiveRangeBlocks` horizontally, plays `dive` and stoops at the chest at
-  `GaleraptorDiveSpeedFactor` of its flight (`Galeraptor.Locomote` overrides the walk with `Fly`); at the
+  `GaleraptorDiveSpeedFactor` of its flight (`Galeraptor.Locomote` overrides the walk with `Fly`). It notices a target
+only within `GaleraptorNoticeRadiusBlocks` (its `NoticeRadiusBlocks` override, shorter than the shared range since the
+open sky never blocks its view); at the
   clip's `impact` the manager bills `DiveDamage` to every non-immune target whose chest is within
   `GaleraptorDiveReach` (`Galeraptor.InDiveReach`), then it climbs back to its hover. Idle it holds its hover
   band over the island; wandering it flies its 3D wander goal.

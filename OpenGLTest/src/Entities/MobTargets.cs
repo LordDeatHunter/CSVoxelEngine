@@ -106,12 +106,12 @@ public static class MobTargets
     }
 
     /// <summary>
-    /// How far, horizontally, a mob notices <paramref name="target"/> from:
-    /// <see cref="MobConfig.MobNoticeRadiusBlocks"/>, times
-    /// <see cref="MobConfig.MobSneakNoticeFactor"/> while the target sneaks.
+    /// How far, horizontally, a mob notices <paramref name="target"/> from: its kind's
+    /// <paramref name="noticeRadius"/> (<see cref="MobConfig.MobNoticeRadiusBlocks"/> unless the kind says
+    /// otherwise), times <see cref="MobConfig.MobSneakNoticeFactor"/> while the target sneaks.
     /// </summary>
-    public static float NoticeRadius(IMobTarget target) =>
-        MobConfig.MobNoticeRadiusBlocks * (target.IsSneaking ? MobConfig.MobSneakNoticeFactor : 1f);
+    public static float NoticeRadius(IMobTarget target, float noticeRadius = MobConfig.MobNoticeRadiusBlocks) =>
+        noticeRadius * (target.IsSneaking ? MobConfig.MobSneakNoticeFactor : 1f);
 
     /// <summary>
     /// Index of the target a mob at <paramref name="position"/> chases: the horizontally nearest
@@ -119,7 +119,8 @@ public static class MobTargets
     /// face a lone hovering camera. A target farther than its <see cref="NoticeRadius"/> (shorter
     /// while it sneaks) goes unnoticed. -1 when no target is noticed.
     /// </summary>
-    public static int Nearest(IReadOnlyList<IMobTarget> targets, Vector3 position)
+    public static int Nearest(IReadOnlyList<IMobTarget> targets, Vector3 position,
+        float noticeRadius = MobConfig.MobNoticeRadiusBlocks)
     {
         var best = -1;
         var bestImmune = -1;
@@ -131,7 +132,7 @@ public static class MobTargets
             var target = targets[i];
             if (target.IsDead) continue;
             var squared = HorizontalDistanceSquared(target.Eye, position);
-            var notice = NoticeRadius(target);
+            var notice = NoticeRadius(target, noticeRadius);
             if (squared > notice * notice) continue;
             if (target.IsImmune)
             {

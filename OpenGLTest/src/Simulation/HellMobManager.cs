@@ -160,11 +160,13 @@ public sealed class HellMobManager : RealmMobManager<HellMob>
     }
 
     // One ring spawn on floor cell (x, y, z): a caster with HellCasterShare, else a brute (whichever
-    // kinds are registered)
+    // kinds are registered); nothing where the spot is already crowded (MobCaps.AllowsNaturalSpawnAt)
     private void SpawnOnFloor(int x, int y, int z)
     {
         var caster = _casterType != null && (_bruteType == null || Random.Shared.NextSingle() < MobConfig.HellCasterShare);
         var kind = caster ? Cinderwitch.EntityName : Hellbrute.EntityName;
-        Spawn(kind, new Vector3(x + 0.5f, y + 1 + HeightOf(kind) * 0.5f, z + 0.5f))?.RollChampion(Random.Shared);
+        var at = new Vector3(x + 0.5f, y + 1 + HeightOf(kind) * 0.5f, z + 0.5f);
+        if (!Caps.AllowsNaturalSpawnAt(at)) return;
+        Spawn(kind, at)?.RollChampion(Random.Shared);
     }
 }

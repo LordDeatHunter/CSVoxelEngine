@@ -40,6 +40,9 @@ public sealed class Galeraptor : SkyMob
     }
 
     /// <inheritdoc />
+    protected override float NoticeRadiusBlocks => MobConfig.GaleraptorNoticeRadiusBlocks;
+
+    /// <inheritdoc />
     protected override float BaseBodyHeight => MobConfig.GaleraptorHeight;
 
     /// <inheritdoc />

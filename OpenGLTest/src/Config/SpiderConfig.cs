@@ -64,9 +64,9 @@ public static class SpiderConfig
     // CaveSpawnChance in a cave whose biome has no kind of its own and BiomeCaveSpawnChance where one lives. On the
     // surface they are rare: every SurfaceSpawnIntervalSeconds, at night only, one try with SurfaceSpawnChance. The
     // broodmother never spawns naturally: it is the spider den's miniboss (plans/TODO.md).
-    public const float CaveSpawnChance = 0.75f;
-    public const float BiomeCaveSpawnChance = 0.3f;
-    public const int CavePackMaxSize = 3;
+    public const float CaveSpawnChance = 0.45f;
+    public const float BiomeCaveSpawnChance = 0.2f;
+    public const int CavePackMaxSize = 2;
     public const float SurfaceSpawnIntervalSeconds = 20f;
     public const float SurfaceSpawnChance = 0.35f;
     public const float SurfaceSpawnMinRadius = 24f;

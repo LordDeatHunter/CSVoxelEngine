@@ -60,6 +60,9 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
     /// <inheritdoc />
     public bool HasMinibossWithin(Vector3 at, float radius) => MobCaps.AnyMinibossWithin(_mobs, at, radius);
 
+    /// <inheritdoc />
+    public int LivingWithin(Vector3 at, float radius) => MobCaps.CountLivingWithin(_mobs, at, radius);
+
     /// <summary>Mobs that are alive (not yet dying), what the global caps count.</summary>
     public int LivingCount
     {

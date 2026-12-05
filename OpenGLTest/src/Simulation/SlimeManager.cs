@@ -57,6 +57,9 @@ public sealed class SlimeManager : IMobPopulation
     /// (<see cref="Mob.IsDying"/>), which are no longer targets and do not count toward the cap.</summary>
     public IReadOnlyList<Slime> Slimes => _slimes;
 
+    /// <inheritdoc />
+    public int LivingWithin(Vector3 at, float radius) => MobCaps.CountLivingWithin(_slimes, at, radius);
+
     /// <summary>Slimes that are alive (not yet dying), what the global caps count.</summary>
     public int LivingCount
     {
@@ -309,7 +312,8 @@ public sealed class SlimeManager : IMobPopulation
         _spawnCursor = index + 1;
 
         if (TryFindSpawn(chunks, SpawnOrigin.Of(targets[index]), night, Random.Shared.NextSingle(), out var position,
-                out var size))
+                out var size)
+            && _caps.AllowsNaturalSpawnAt(position))
             Spawn(position, size)?.ApplyRegionDanger(Random.Shared);
     }
 

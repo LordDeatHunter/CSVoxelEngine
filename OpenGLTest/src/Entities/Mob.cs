@@ -321,6 +321,11 @@ public abstract class Mob
     /// <c>GoblinCamps</c>), so it mills about there; null wanders from wherever it stands. Not saved.</summary>
     public Vector3? WanderAnchor { get; set; }
 
+    /// <summary>How far, horizontally, this kind notices a target standing in the open
+    /// (<see cref="MobTargets.NoticeRadius"/>): the shared <see cref="MobConfig.MobNoticeRadiusBlocks"/> unless a
+    /// kind is shorter-sighted.</summary>
+    protected virtual float NoticeRadiusBlocks => MobConfig.MobNoticeRadiusBlocks;
+
     /// <summary>Where the mob looks from for its line of sight: a little above the body center.</summary>
     public Vector3 SightOrigin => Position + new Vector3(0f, BodyHalfHeight * 0.6f, 0f);
 
@@ -335,7 +340,7 @@ public abstract class Mob
     /// </summary>
     public int PickTarget(IReadOnlyList<IMobTarget> targets, float deltaTime, ChunkManager chunks)
     {
-        var index = MobTargets.Nearest(targets, Position);
+        var index = MobTargets.Nearest(targets, Position, NoticeRadiusBlocks);
         var chases = _interest.Update(index >= 0 ? targets[index] : null, SightOrigin, deltaTime, chunks);
         if (!chases) return -1;
         ForgetWanderGoal();

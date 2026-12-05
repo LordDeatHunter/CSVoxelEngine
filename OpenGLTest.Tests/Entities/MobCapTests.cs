@@ -13,7 +13,8 @@ namespace VoxelEngine.Tests.Entities;
 /// <summary>
 /// The two global mob caps (<see cref="MobCaps"/>): the ring spawners of every kind stop at the
 /// shared natural cap, a forced spawn passes it, nothing of any kind passes the hard cap, and a
-/// mob playing its death counts toward neither.
+/// mob playing its death counts toward neither; a natural spawn is also refused at a spot that is
+/// already crowded (<see cref="MobCaps.AllowsNaturalSpawnAt"/>).
 /// </summary>
 public sealed class MobCapTests
 {
@@ -75,6 +76,30 @@ public sealed class MobCapTests
         caps.NaturalSpawns = true;
         RunSlimeRing(slimes, MobTestWorld.Surface(), HighCamera());
         Assert.NotEmpty(slimes.Slimes);
+    }
+
+    [Fact]
+    public void ACrowdedSpotRefusesANaturalSpawnOfAnyKindWhileTheNaturalCapStillHasRoom()
+    {
+        var (caps, slimes, goblins) = SharedManagers();
+        var spot = GoblinBody;
+        var beyond = spot + new Vector3(MobConfig.MobLocalCapRadiusBlocks + 1f, 0f, 0f);
+
+        // Both kinds count together toward the local crowd
+        for (var i = 0; i < MobConfig.MobLocalCap; i++)
+        {
+            Assert.True(caps.AllowsNaturalSpawnAt(spot), $"refused with only {i} mobs at the spot");
+            if (i % 2 == 0) Assert.NotNull(goblins.Spawn(spot, ammo: 0));
+            else Assert.NotNull(slimes.Spawn(SlimeBody));
+        }
+
+        Assert.True(caps.AllowsNaturalSpawn);
+        Assert.False(caps.AllowsNaturalSpawnAt(spot));
+        Assert.True(caps.AllowsNaturalSpawnAt(beyond));
+
+        // A dying mob no longer crowds the spot
+        goblins.Goblins[0].BeginDying();
+        Assert.True(caps.AllowsNaturalSpawnAt(spot));
     }
 
     [Fact]

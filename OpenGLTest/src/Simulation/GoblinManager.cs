@@ -72,6 +72,9 @@ public sealed class GoblinManager : IMobPopulation
     /// <inheritdoc />
     public bool HasMinibossWithin(Vector3 at, float radius) => MobCaps.AnyMinibossWithin(_goblins, at, radius);
 
+    /// <inheritdoc />
+    public int LivingWithin(Vector3 at, float radius) => MobCaps.CountLivingWithin(_goblins, at, radius);
+
     /// <summary>Whether a miniboss (a chieftain) may spawn naturally at <paramref name="at"/> (<see cref="MobCaps.AllowsMiniboss"/>).</summary>
     public bool AllowsMiniboss(Vector3 at) => _caps.AllowsMiniboss(at);
 
@@ -522,9 +525,10 @@ public sealed class GoblinManager : IMobPopulation
                 out var caveX, out var caveY, out var caveZ, out var biome))
         {
             var leader = BodyCenter(caveX, caveY, caveZ);
+            if (!_caps.AllowsNaturalSpawnAt(leader)) return;
             var cavePack = 1 + Random.Shared.Next(MobConfig.GoblinPackMaxSize);
             Spawn(leader, torches: RollTorches(chunks, leader, night))?.ApplyRegionDanger(Random.Shared);
-            for (var member = 1; member < cavePack && _caps.AllowsNaturalSpawn; member++)
+            for (var member = 1; member < cavePack && _caps.AllowsNaturalSpawnAt(leader); member++)
             {
                 if (TryFindCavePackMate(chunks, caveX, caveY, caveZ, biome, null, out var mate))
                     Spawn(mate, torches: RollTorches(chunks, mate, night))?.ApplyRegionDanger(Random.Shared);
@@ -535,7 +539,7 @@ public sealed class GoblinManager : IMobPopulation
         // Goblins raid the surface only in the dark
         if (night < MobConfig.GoblinMinNightToSpawn) return;
 
-        if (TryFindSpawn(chunks, origin, out var position))
+        if (TryFindSpawn(chunks, origin, out var position) && _caps.AllowsNaturalSpawnAt(position))
         {
             // A ring spawn rolls a pack: the found cell leads, and one to two more join it within
             // GoblinPackSpawnRadiusBlocks while the shared natural cap still has room. Each member
@@ -554,7 +558,7 @@ public sealed class GoblinManager : IMobPopulation
                 pack = 1 + Random.Shared.Next(MobConfig.GoblinPackMaxSize);
                 Spawn(position, torches: RollTorches(chunks, position, night))?.ApplyRegionDanger(Random.Shared);
             }
-            for (var member = 1; member < pack && _caps.AllowsNaturalSpawn; member++)
+            for (var member = 1; member < pack && _caps.AllowsNaturalSpawnAt(position); member++)
             {
                 if (TryFindPackMate(chunks, position, out var mate))
                     Spawn(mate, torches: RollTorches(chunks, mate, night))?.ApplyRegionDanger(Random.Shared);

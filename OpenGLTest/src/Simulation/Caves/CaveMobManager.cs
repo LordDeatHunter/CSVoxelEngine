@@ -496,10 +496,12 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     }
 
     // One natural mob of the kind standing on floor cell (x, y, z) at the given tier, which may be a champion; null when
-    // the kind is not registered or the hard cap is full
+    // the kind is not registered, the spot is already crowded (MobCaps.AllowsNaturalSpawnAt) or the hard cap is full
     private CaveMob? SpawnOnFloor(string kind, int x, int y, int z, int tier)
     {
-        var mob = Spawn(kind, new Vector3(x + 0.5f, y + 1 + HeightOf(kind) * 0.5f, z + 0.5f), tier);
+        var at = new Vector3(x + 0.5f, y + 1 + HeightOf(kind) * 0.5f, z + 0.5f);
+        if (!Caps.AllowsNaturalSpawnAt(at)) return null;
+        var mob = Spawn(kind, at, tier);
         mob?.RollChampion(Random.Shared);
         return mob;
     }

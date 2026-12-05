@@ -66,6 +66,23 @@ public sealed class MobCaps
     /// <summary>Whether a ring spawner may add a hostile mob: fewer than the natural cap are alive.</summary>
     public bool AllowsNaturalSpawn => NaturalSpawns && LivingOf(wildlife: false) < NaturalCap;
 
+    /// <summary>Whether a ring spawner may add a hostile mob at <paramref name="at"/>: the natural cap has room
+    /// (<see cref="AllowsNaturalSpawn"/>) and fewer than <see cref="MobConfig.MobLocalCap"/> living hostile mobs stand
+    /// within <see cref="MobConfig.MobLocalCapRadiusBlocks"/> of it, so one cave or island never fills with the
+    /// whole world's share. A pack asks at its leader, so it stops growing once the spot is crowded.</summary>
+    public bool AllowsNaturalSpawnAt(Vector3 at)
+    {
+        if (!AllowsNaturalSpawn) return false;
+        var crowd = 0;
+        for (var i = 0; i < _populations.Count; i++)
+        {
+            if (_populations[i].IsWildlife) continue;
+            crowd += _populations[i].LivingWithin(at, MobConfig.MobLocalCapRadiusBlocks);
+            if (crowd >= MobConfig.MobLocalCap) return false;
+        }
+        return true;
+    }
+
     /// <summary>Whether the wildlife spawner may add an animal: fewer than the wildlife cap are alive, the
     /// critters not counted.</summary>
     public bool AllowsWildlifeSpawn => NaturalSpawns && LivingOf(wildlife: true) < WildlifeCap;
@@ -136,6 +153,20 @@ public sealed class MobCaps
                 return true;
         }
         return false;
+    }
+
+    /// <summary>How many living mobs among <paramref name="mobs"/> stand within <paramref name="radius"/> blocks of
+    /// <paramref name="at"/> in 3D: the one rule every population's <see cref="IMobPopulation.LivingWithin"/> runs.</summary>
+    public static int CountLivingWithin<TMob>(IReadOnlyList<TMob> mobs, Vector3 at, float radius) where TMob : Mob
+    {
+        var radiusSquared = radius * radius;
+        var count = 0;
+        for (var i = 0; i < mobs.Count; i++)
+        {
+            var mob = mobs[i];
+            if (!mob.IsDying && Vector3.DistanceSquared(mob.Position, at) <= radiusSquared) count++;
+        }
+        return count;
     }
 
     /// <summary>How many forced spawns still fit under the hard cap (0 once it is full).</summary>

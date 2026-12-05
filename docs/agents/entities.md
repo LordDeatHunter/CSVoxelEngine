@@ -57,7 +57,11 @@ stop at the **natural cap** (`MobCaps.NaturalCap`: `MobNaturalCap` for each play
 (a slime splitting, a scenario, a save restore, a client mirroring its server) — may pass it but
 returns null at the **hard cap** (`MobHardCap`, `MobHardCapFactor` times the natural one, which is
 `MobsMaxAlive`). Both count living mobs only (`LivingCount`, dying excluded), so a new kind needs no
-cap of its own: it registers with the world's `MobCaps`. `MobCaps.NaturalSpawns` (on by default; `World.NaturalMobSpawns`) shuts every natural spawner off while
+cap of its own: it registers with the world's `MobCaps`. A **local crowd cap** sits under the natural one: every
+hostile ring spawn (slime, goblin, cave, spider, scorpion, hell and sky, each member of a pack too) asks
+`MobCaps.AllowsNaturalSpawnAt(spot)`, which refuses once `MobLocalCap` living hostile mobs of any kind stand within
+`MobLocalCapRadiusBlocks` (3D) of it (`IMobPopulation.LivingWithin` over `MobCaps.CountLivingWithin`; wildlife is not
+counted), so one cave or island never soaks up the whole cap (`MobCapTests`). `MobCaps.NaturalSpawns` (on by default; `World.NaturalMobSpawns`) shuts every natural spawner off while
 forced spawns still land: a perf-lab test world turns it off so its scenario's crowd is exact.
 **Minibosses** (an entity file's `miniboss`, `EntityType.IsMiniboss`: the dire boar, the goblin chieftain, the
 broodmother) spawn naturally only when `MobCaps.AllowsMiniboss` agrees: the lighting clock (`MobCaps.WorldTime`, set
@@ -149,7 +153,8 @@ so it plays its death pose and is dropped once that has run, and like any dying 
 flint) is spawned with `DropManager.SpawnAt`'s toss set to `MobLoot.RandomToss()`, a random outward
 heading at `MobLootTossMinSpeed..MaxSpeed` plus `MobLootTossLift` on top of the drop's own pop, so
 the loot arcs out of the body (`MobLootTests`). **Notice range**: `MobTargets.Nearest` only picks a
-target within its `MobTargets.NoticeRadius`, `MobNoticeRadiusBlocks` horizontally, times
+target within its `MobTargets.NoticeRadius`, the kind's `Mob.NoticeRadiusBlocks` (`MobNoticeRadiusBlocks` unless a
+kind overrides it: the galeraptor's is shorter) horizontally, times
 `MobSneakNoticeFactor` while the target sneaks (`IMobTarget.IsSneaking`: the camera's own crouch, a
 `ServerPlayer`'s cosmetic `NetPlayerFlags.Sneaking`, untrusted but only ever helping the one who
 claims it); a target past it is neither chased nor faced, though despawning still measures every

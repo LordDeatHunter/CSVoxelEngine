@@ -135,9 +135,11 @@ public sealed class SkyMobManager : RealmMobManager<SkyMob>
 
     // One ring spawn on island top (x, y, z) of a zone of the given tier: a golem standing on it (big zones
     // only), else a galeraptor in the clear air SkyFlyerSpawnLiftMin..Max blocks over it; nothing when the
-    // rolled kind is not registered or the air over the top is not open.
+    // rolled kind is not registered, the spot is already crowded (MobCaps.AllowsNaturalSpawnAt) or the air over the
+    // top is not open.
     private void SpawnOnIsland(ChunkManager chunks, int x, int y, int z, int tier)
     {
+        if (!Caps.AllowsNaturalSpawnAt(new Vector3(x + 0.5f, y + 1f, z + 0.5f))) return;
         var kind = SkyDifficulty.KindFor(tier, Random.Shared.NextSingle());
         if (kind == Cloudgolem.EntityName)
         {
