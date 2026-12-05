@@ -516,7 +516,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       WorldGenProfile.cs      # persisted Legacy/Dynamic generation recipe selector
       Biome.cs                 # stored byte enum, Forest through appended Jungle 7 and Charred 8 (never reordered)
       BiomeClassifier.cs       # the biome climate split: SampleClimate (the one temperature/humidity reader, at the
-                               #   ClimateWarp-displaced position), BiomeWeights
+                               #   ClimateWarp-displaced position), BiomeWeights and FoldedOceanWeight (the island fold over one
+                               #   ContinentAt read)
                                #   over the Classify/ColdOf/WarmOf/DryOf/SemiDryOf seams, WetnessOf, ColdWeight, WarmWeight
                                #   and the desert border dither (DitherBiome)
       BiomeTraits.cs           # shared biome yes/no rules the near fill and the drawn depth ask (ShowsBareRock,
@@ -552,7 +553,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       FeatureExclusion.cs     # shared erg and owned-caldera guard footprint rejection for surface writers
       TerrainStrata.cs         # seeded Dynamic bare-arid rock bands; the near fill reads the selector
       TerrainIslands.cs        # the ocean-gated island term folded into BiomeWeights (LandWeight: large and small
-                               #   island noise) and the stateless hashed archipelago footprints
+                               #   island noise, plus the Dynamic rise budget and offshore fade), the Dynamic island land
+                               #   profile (IslandProfile) and the stateless hashed archipelago footprints
       TerrainPeaks.cs          # massifs and lone peaks: cached hashed sites, a pointed spurred massif, flatness-tested
                                #   lone peaks, the soft relief ceiling (SoftCeiling) under the clouds; sites accepted
                                #   all-or-nothing on the pre-island ocean weight, island sites scaled by island land

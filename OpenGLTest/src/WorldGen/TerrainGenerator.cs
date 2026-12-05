@@ -306,7 +306,9 @@ public static class TerrainGenerator
         // plains (steppe, savanna, tundra), dunes lift the desert share of the land, then the
         // ocean ramp empties the basins. All are weighted 0..1, so a border lerps between the
         // profiles and comes out as a slope, never a cliff.
-        biome = BiomeClassifier.BiomeWeights(worldX, worldZ, out oceanWeight, out desertWeight, out var aridWeight,
+        oceanWeight = BiomeClassifier.FoldedOceanWeight(worldX, worldZ, out var preOceanWeight, out var island,
+            out var islandRise);
+        biome = BiomeClassifier.WeightsForOcean(worldX, worldZ, oceanWeight, out desertWeight, out var aridWeight,
             out var jungleWeight);
         var hillScale = 1f - WorldGenerationConfig.OpennessHillReduction * openness;
         hillScale *= 1f - WorldGenerationConfig.DryHillReduction * aridWeight;
@@ -363,6 +365,11 @@ public static class TerrainGenerator
                 dune = TerrainMesas.WithMesa(worldX, worldZ, dune, desertWeight, out mesaRock);
             heightF = MathUtils.Lerp(heightF, dune, desertWeight);
         }
+
+        // A Dynamic island's share of the land takes its own capped profile, not the inland relief that runs
+        // on under the sea; before the ocean lerp, which a saturated island core (folded weight 0) skips
+        if (island > 0f && WorldSeed.Profile == WorldGenProfile.Dynamic)
+            heightF = TerrainIslands.IslandProfile(heightF, preOceanWeight, island, islandRise);
 
         if (oceanWeight > 0f)
         {

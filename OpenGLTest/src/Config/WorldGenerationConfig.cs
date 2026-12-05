@@ -854,6 +854,22 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float ArchipelagoCoreShare = 0.5f;        // share of the ellipse at full archipelago weight
     public const float ArchipelagoThresholdDrop = 0.45f;   // how far the small channel's ramp drops inside
     public const float ArchipelagoSmallGain = 1.25f;       // the small channel's gain inside an archipelago
+    // Dynamic island relief (TerrainIslands.Rise / IslandProfile). The island share of a column lerps
+    // toward SeaLevel plus the land profile soft-capped at a rise budget, never toward the raw inland
+    // profile (which under the sea still carries highlands and ranges, so a partial island weight stood
+    // walls of 40..90 blocks within a few blocks of open water). Each channel's budget ramps over its
+    // own noise from its land threshold to the noise top, so a flank climbs with the island instead of
+    // saturating at its rim. The budget eases from IslandShoreRiseShare of itself at the full-ocean line
+    // (ContinentOceanStart) to all of it IslandOffshoreSpan of continent noise further out, and both
+    // channels' noise ramps are raised by IslandShoreThresholdLift at the line easing to none there, so an
+    // island just off a coast is rarer (a weak one stays under water, a strong core still saturates into
+    // whole land, smaller) and low, and tall ones stand only far out.
+    public const float IslandLargeRise = 60f;              // blocks above the sea a large island's core may reach
+    public const float IslandSmallRise = 6f;               // a lone islet's budget...
+    public const float ArchipelagoSmallRise = 14f;         // ...and an islet's inside an archipelago core
+    public const float IslandOffshoreSpan = 0.12f;         // continent noise below ContinentOceanStart to the full budget
+    public const float IslandShoreRiseShare = 0.3f;        // share of the budget at the full-ocean line
+    public const float IslandShoreThresholdLift = 0.08f;   // island noise ramps raised this much at the line
 
     // --- Forest openness (woodland versus open grass) ---
     // A low-frequency mask that says how open the forest is at (x, z). Trees thin out to none

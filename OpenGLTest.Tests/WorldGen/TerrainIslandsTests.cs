@@ -52,6 +52,8 @@ public sealed class TerrainIslandsTests
 
     private static int Bits(float v) => BitConverter.SingleToInt32Bits(v);
 
+    private static float Offshore(float x, float z) => TerrainIslands.Offshore(BiomeClassifier.ContinentAt(x, z));
+
     [Fact]
     public void TheFoldOnlyEverLowersTheOceanWeightThroughTheIslandTerm()
     {
@@ -169,11 +171,11 @@ public sealed class TerrainIslandsTests
             var s = samples[n];
             foreach (var w in new[] { 0.5f, 0.75f, 1f })
             {
-                var previous = TerrainIslands.LandWeight(s.X, s.Z, w, 0f);
+                var previous = TerrainIslands.LandWeight(s.X, s.Z, w, 0f, Offshore(s.X, s.Z), out _);
                 for (var k = 1; k <= 16; k++)
                 {
                     var a = k / 16f;
-                    var island = TerrainIslands.LandWeight(s.X, s.Z, w, a);
+                    var island = TerrainIslands.LandWeight(s.X, s.Z, w, a, Offshore(s.X, s.Z), out _);
                     Assert.True(island >= previous,
                         $"({s.X}, {s.Z}) at ocean {w}: archipelago {a} lowered the island from {previous} to {island}");
                     if (island > previous) rising++;
@@ -202,9 +204,10 @@ public sealed class TerrainIslandsTests
                 var pre = BiomeClassifier.PreIslandOceanWeight(x, z);
                 if (pre <= WorldGenerationConfig.OceanShoreWeight) continue;
                 sampled++;
-                var island = TerrainIslands.LandWeight(x, z, pre, TerrainIslands.ArchipelagoWeight(x, z));
+                var island = TerrainIslands.LandWeight(x, z, pre, TerrainIslands.ArchipelagoWeight(x, z), Offshore(x, z),
+                    out _);
                 if (pre * (1f - island) < WorldGenerationConfig.OceanShoreWeight) with++;
-                if (pre * (1f - TerrainIslands.LandWeight(x, z, pre, 0f)) < WorldGenerationConfig.OceanShoreWeight)
+                if (pre * (1f - TerrainIslands.LandWeight(x, z, pre, 0f, Offshore(x, z), out _)) < WorldGenerationConfig.OceanShoreWeight)
                     without++;
             }
         }
