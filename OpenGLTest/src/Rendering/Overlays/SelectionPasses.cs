@@ -32,6 +32,13 @@ internal sealed class SelectionPasses : IDisposable
     private const int MaxOutlineBeams = 256;
     private readonly Vector3[] _outlineVertices = new Vector3[MaxOutlineBeams * SelectionOutlineMesh.CornersPerBeam];
     private readonly List<HitboxUnionEdges.Segment> _outlineSegments = [];
+    // What _outlineSegments and _faceRegion were built from: both are pure functions of it, so a still target (every
+    // frame the crosshair rests on a block) reuses them instead of rebuilding and allocating them each frame
+    private readonly List<BlockHitbox> _outlineBoxes = [];
+    private float _outlinePad = float.NaN;
+    private List<int> _faceRegion = [];
+    private int _faceRegionHit = -1;
+    private Vector3 _faceRegionNormal;
     private uint faceVao;
     private uint faceVbo;
 
@@ -121,7 +128,18 @@ internal sealed class SelectionPasses : IDisposable
         _gl.CullFace(TriangleFace.Back);
         // The outline inflates a hair past the grown box so it never z-fights the block
         // The boxes outline as one shape: no lines on the seams between overlapping boxes
-        HitboxUnionEdges.Build(boxes, 0.01f + grow, _outlineSegments);
+        var sameBoxes = boxes.AsSpan().SequenceEqual(CollectionsMarshal.AsSpan(_outlineBoxes));
+        if (!sameBoxes)
+        {
+            _outlineBoxes.Clear();
+            _outlineBoxes.AddRange(boxes);
+            _faceRegionHit = -1;
+        }
+        if (!sameBoxes || _outlinePad != 0.01f + grow)
+        {
+            _outlinePad = 0.01f + grow;
+            HitboxUnionEdges.Build(boxes, _outlinePad, _outlineSegments);
+        }
         var beams = Math.Min(_outlineSegments.Count, MaxOutlineBeams);
         // Thickness grows with distance so the beams keep roughly the same on-screen width
         var thickness = MathF.Max(HudConfig.SelectionOutlineMinThickness,
@@ -147,7 +165,14 @@ internal sealed class SelectionPasses : IDisposable
         var faceIndex = FaceIndexFromNormal(hitNormal);
         if (faceIndex >= 0)
         {
-            var region = HitboxFaceRegion.Connected(boxes, Math.Clamp(hitBoxIndex, 0, boxes.Length - 1), hitNormal);
+            var hit = Math.Clamp(hitBoxIndex, 0, boxes.Length - 1);
+            if (hit != _faceRegionHit || hitNormal != _faceRegionNormal)
+            {
+                _faceRegion = HitboxFaceRegion.Connected(boxes, hit, hitNormal);
+                _faceRegionHit = hit;
+                _faceRegionNormal = hitNormal;
+            }
+            var region = _faceRegion;
             // The face highlight mixes in display space (selection-fragment.glsl), so its color
             // stays sRGB and it reads the very target it writes: one quad touches each texel
             // once, which is what glTextureBarrier makes legal. Blending is off for that draw.
