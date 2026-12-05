@@ -16,9 +16,10 @@ namespace VoxelEngine.Tests.Simulation.Dungeons;
 /// <summary>
 /// The dungeons' sleepers (<see cref="DungeonSleepers"/>, <see cref="RiggedMob.Doze"/>): a sleeper lies down dormant on
 /// an occupied bed near a player and nowhere else; it wakes to a player too close but not to one sneaking at that distance;
-/// a hit on it lands harder and wakes it and the pack round it; a chest opened in the dungeon wakes them all; a woken or
-/// killed sleeper vacates its bed for good, while one that despawns asleep leaves it to lay another; and every sleeper bed
-/// names a kind that can lie down.
+/// a hit on it lands harder and wakes it and the pack round it; a chest opened in the dungeon wakes them all; a woken
+/// sleeper keeps its bed, which lays no second one down while it lives; a killed sleeper vacates its bed for good, while one
+/// that despawns, asleep or awake, leaves it to lay another; sleepers are never saved; and every sleeper bed names a kind
+/// that can lie down.
 /// </summary>
 [Collection("Worldgen seed")]
 public sealed class DungeonSleepersTests
@@ -141,7 +142,7 @@ public sealed class DungeonSleepersTests
         close.IsSneaking = false;
         rig.Tick(close);
         Assert.False(rig.On(0).IsDormant);
-        Assert.False(rig.Occupied(0));
+        Assert.True(rig.On(0).IsSleeper);
     }
 
     [Fact]
@@ -157,7 +158,6 @@ public sealed class DungeonSleepersTests
         Assert.False(struck.IsDormant);
 
         rig.Tick(watcher);
-        Assert.False(rig.Occupied(0));
         for (var i = 1; i < rig.Beds.Count; i++)
         {
             var near = Vector3.Distance(rig.BedFeet(i), rig.BedFeet(0)) <= MobConfig.SleeperAlarmRadiusBlocks - 1f;
@@ -175,7 +175,35 @@ public sealed class DungeonSleepersTests
         rig.Sleepers.AlarmChest(rig.Chunks, (rig.Site.CenterX, rig.Site.FloorY + 1, rig.Site.CenterZ));
         Assert.Equal(0, rig.Sleepers.DormantCount);
         Assert.All(rig.Goblins.Goblins, g => Assert.False(g.IsDormant));
-        for (var i = 0; i < rig.Beds.Count; i++) Assert.False(rig.Occupied(i));
+    }
+
+    [Fact]
+    public void AWokenSleeperHoldsItsBedUntilKilledAndOneThatDespawnsAwakeIsLaidDownAgain()
+    {
+        var rig = new Rig();
+        var watcher = new StubTarget(Watcher(rig));
+        rig.Tick(watcher);
+        var count = rig.Goblins.Goblins.Count;
+        rig.Sleepers.AlarmChest(rig.Chunks, (rig.Site.CenterX, rig.Site.FloorY + 1, rig.Site.CenterZ));
+        var despawned = rig.On(0);
+        var killed = rig.On(1);
+
+        // Awake and alive, every sleeper still holds its bed, and no bed lays a second one down
+        rig.Tick(watcher);
+        Assert.Equal(count, rig.Goblins.Goblins.Count);
+        for (var i = 0; i < rig.Beds.Count; i++) Assert.True(rig.Occupied(i));
+
+        // The player died and respawned far off: the awake one fades out alive; the other is slain
+        despawned.BeginDying();
+        killed.Slay();
+        rig.Tick(watcher);
+        Assert.True(rig.Occupied(0));
+        Assert.False(rig.Occupied(1));
+
+        rig.Tick(watcher);
+        Assert.NotSame(despawned, rig.On(0));
+        Assert.True(rig.On(0).IsDormant);
+        Assert.DoesNotContain(rig.Goblins.Goblins, g => g != killed && rig.Lies(g, 1));
     }
 
     [Fact]

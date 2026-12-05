@@ -229,6 +229,10 @@ public abstract class RiggedMob : Mob
     /// and no wander goal until it is roused (<see cref="Rouse"/>; a hit rouses it too).</summary>
     public bool IsDormant { get; private set; }
 
+    /// <summary>Whether the mob has ever lain dormant (<see cref="Doze"/>): a dungeon's sleeper, asleep or woken. Its bed,
+    /// not the save, brings it back (<c>DungeonSleepers</c>), so it is never saved.</summary>
+    public bool IsSleeper { get; private set; }
+
     /// <summary>Whether the kind's model authors a <see cref="SleepClip"/>, so it can lie dormant.</summary>
     public bool CanDoze => Animation.HasClip(SleepClip);
 
@@ -238,6 +242,7 @@ public abstract class RiggedMob : Mob
     {
         if (IsDormant || !CanDoze || IsDying) return;
         IsDormant = true;
+        IsSleeper = true;
         Animation.SetGait(SleepClip, SleepClip, _walkReferenceSpeed, MobConfig.SleeperSettleSeconds);
     }
 

@@ -2,7 +2,8 @@
   // Chieftain's Bedroll: a dark fur with a red-dyed trim, where a goblin hideout's chieftains sleep (its stash room).
   // A worldgen-only mat (models/block/trapdoor_bottom's 3 px hatch, no facing); breaking it gives back a little leather.
   // A sleeper bed: a goblin chieftain lies asleep on it (DungeonSleepers) until a player comes close, strikes it, or an alarm
-  // wakes it; its state bit 0 (SleeperBed.VacatedBit) is set once its sleeper woke or died, so it never lays another.
+  // wakes it; its state bit 0 (SleeperBed.VacatedBit) is set once its sleeper is killed, so it never lays another (one that
+  // only wandered off or despawned, asleep or awake, is laid down again).
   // Placeholder art (USER_TODO.md).
   "name": "Chieftain's Bedroll",
   "model": { "parent": "block/trapdoor_bottom", "textures": { "texture": "chieftain_bedroll" } },
