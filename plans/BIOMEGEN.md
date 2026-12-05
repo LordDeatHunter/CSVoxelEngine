@@ -31,7 +31,6 @@ Nothing.
 Terrain polish follows the same biome invariants. The remaining features are in rough priority order.
 
 - [ ] **Plateaus and terraces.** Quantize a low-frequency height term into steps with `smoothstep` risers under a rarity mask, so an area reads as tablelands (badlands in the desert). Lowest priority.
-- [ ] **Scree or gravel band** between the rock line and the snow line on a massif.
 - [ ] **Archipelago shelf.** A shallower ocean ramp under a chain of islands so the water between them is light and wadeable (§11 notes it is absent).
 - [ ] **Coast warp.** A small-amplitude domain warp (about 1/200, a few tens of blocks) of the continent sample alone, for bays, headlands and fjord-like inlets. It must stay out of `SampleClimate` (invariant 8) and re-lays every coast, so it is gated on actually wanting it. Reefs, shipwrecks and deep-sea points of interest stay `P-56` content.
 

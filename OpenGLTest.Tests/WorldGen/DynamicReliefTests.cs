@@ -375,4 +375,40 @@ public sealed class DynamicReliefTests(ITestOutputHelper output)
         }
         finally { WorldSeed.Apply(WorldSeed.Default); }
     }
+
+    [Fact]
+    public void ScreeLiesBetweenTheRockLineAndTheSnowLineAndOnlyOnGentleGround()
+    {
+        TestContent.EnsureLoaded();
+        try
+        {
+            var rock = (int)WorldGenerationConfig.DynamicMountainRockHeight;
+            var top = WorldGenerationConfig.DynamicScreeTopHeight + WorldGenerationConfig.ScreeEdgeJitter;
+            var found = 0;
+            var lowest = int.MaxValue;
+            var highest = int.MinValue;
+            WorldSeed.Apply(Seeds[0], WorldGenProfile.Dynamic);
+            for (var x = -1500; x < 1500; x += 3)
+            for (var z = -1500; z < 1500; z += 3)
+            {
+                for (var h = rock - 4; h <= top + 4; h++)
+                {
+                    if (!TerrainGenerator.IsScree(x, z, h)) continue;
+                    Assert.InRange(h, rock, top);
+                    found++;
+                    lowest = Math.Min(lowest, h);
+                    highest = Math.Max(highest, h);
+                    // gentle: every probed neighbor is within the step rule of this height
+                    var p = WorldGenerationConfig.ScreeSlopeProbe;
+                    Assert.True(Math.Abs(TerrainGenerator.LandHeight(x + p, z, out _, out _, out _, out _) - h)
+                                <= WorldGenerationConfig.ScreeMaxStep);
+                }
+            }
+            output.WriteLine($"scree samples {found}, heights {lowest}..{highest}");
+            // the edges wander: the same height is scree at one column and not at another
+            WorldSeed.Apply(Seeds[0], WorldGenProfile.Legacy);
+            Assert.False(TerrainGenerator.IsScree(0, 0, rock + 4));
+        }
+        finally { WorldSeed.Apply(WorldSeed.Default); }
+    }
 }
