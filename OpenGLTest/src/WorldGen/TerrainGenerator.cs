@@ -384,6 +384,11 @@ public static class TerrainGenerator
             heightF = MathUtils.Lerp(heightF, oceanHeight, oceanWeight);
         }
 
+        // The archipelago shelf lifts a Dynamic floor under an island chain to wadeable water. It is the exact
+        // identity outside every footprint and at or above the shelf top, so island land keeps its shape.
+        if (oceanWeight > 0f && WorldSeed.Profile == WorldGenProfile.Dynamic)
+            heightF = ArchipelagoShelf.Lift(worldX, worldZ, heightF);
+
         // Keep the land above the waterline, but ease the clamp out as the ocean blend
         // takes over. Clamping only while the biome was land put a hard step at the ocean
         // line, because the ocean side never clamped; fading it makes the coast a slope.
