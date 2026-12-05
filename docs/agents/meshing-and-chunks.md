@@ -474,13 +474,17 @@ adds its whole front-to-back run in one `BeginPass` but draws it as consecutive
 two, `hiz-build-compute.glsl`, twin `HizPyramid`) from the HDR depth the LOD and the earlier segments
 wrote, then `hiz-cull-compute.glsl` (twin `HizOcclusion`) tests every later command: the chunk box
 from its `ChunkInfo` origin grown by `HizOcclusion.ReachBlocks` (`ShadowCasterCull.CasterReachBlocks`:
-the multiblock overhang plus the sway; opaque vertices have no waves), projected with the very
-`uViewProj` the chunk program draws with, its rect rounded outward plus one texel, and a command whose
-nearest corner depth lies strictly behind the pyramid max over the rect plus `DepthMargin` gets its
-`InstanceCount` zeroed in place in the ring (a corner at or behind the eye plane always draws). Nothing
+the multiblock overhang plus the sway; opaque vertices have no waves), cut into
+`PostProcessConfig.ChunkOcclusionSubBoxes` cubed sub-boxes (`HizOcclusion.SubBox`), each projected with the very
+`uViewProj` the chunk program draws with, its rect rounded outward plus one texel; a command whose every sub-box is
+wholly off the frame or has its nearest corner depth strictly behind the pyramid max over its rect plus `DepthMargin`
+gets its `InstanceCount` zeroed in place in the ring (a sub-box corner at or behind the eye plane always draws;
+`HizOcclusion.IsBoxOccluded`). The sub-boxes' rects hug the chunk's footprint far tighter than the whole box's, so a
+chunk half behind a ridge is culled when its other half is off screen or behind something else. Nothing
 is reordered and a culled chunk has no fragment that could pass `LEQUAL`, fading or not, so the frame
 is pixel-identical (a temporary occlusion-query and bit-diff check found 0 differences across the
-scenarios, see PERF_TODO F9). Barriers: image access plus texture fetch after every pyramid level, the
+scenarios, see PERF_TODO F9; for the sub-boxes, every culled command redrawn against the final depth under a
+samples-passed query passed 0 samples in ~230 checks, PERF.md F51). Barriers: image access plus texture fetch after every pyramid level, the
 last included, and `COMMAND` after the cull. Bindings: SSBO 0 ChunkInfo, 1 tile materials, 2 the
 indirect ring (rebound every call, since a ring grow renames it); texture units
 `RenderManager.HizDepthUnit` (10, unbound again before the next segment draws into that depth) and

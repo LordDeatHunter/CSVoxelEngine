@@ -543,8 +543,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   (BeginGpuFrame, BeginGpuPass/EndGpuPass, EndGpuFrame, LogQueryCounts); reports each
                                #   whole timed frame's GPU time (the Auto render scale's input)
       GpuTimingGate.cs         # the GL-free decision behind the per-pass GPU timer queries
-      HizOcclusion.cs          # GL-free twin of hiz-cull-compute.glsl: grown chunk box, outward screen rect and nearest
-                               #   depth, the strict occlusion test, SegmentStarts; its exactness proof
+      HizOcclusion.cs          # GL-free twin of hiz-cull-compute.glsl: grown chunk box, its sub-boxes, outward screen
+                               #   rect and nearest depth, the strict occlusion test, SegmentStarts; its exactness proof
       HizPyramid.cs            # GL-free twin of hiz-build-compute.glsl: the padded max-depth pyramid, LevelFor, MaxOver
       ReflectionEntities.cs    # the live entities ReflectionPass.RenderReflection may draw into the water mirror
       ReflectionPass.cs        # the planar water mirror: its target (CreateReflectionTarget), the temporal reuse and

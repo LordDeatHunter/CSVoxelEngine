@@ -70,7 +70,7 @@ public sealed class HizOcclusionTests
         for (var b = 0; b < 300; b++)
         {
             var (min, max) = box(rng);
-            if (!HizOcclusion.TryScreenBounds(viewProj, min, max, width, height, out var rect, out var near)) continue;
+            if (HizOcclusion.ScreenBounds(viewProj, min, max, width, height, out var rect, out var near) != HizBounds.OnFrame) continue;
             bounded++;
             for (var s = 0; s < 60; s++)
             {
@@ -120,18 +120,18 @@ public sealed class HizOcclusionTests
             var side = Side(dir);
 
             // Containing the eye.
-            Assert.False(HizOcclusion.TryScreenBounds(viewProj, eye - Vector3.One, eye + Vector3.One, Width, Height, out _, out _));
+            Assert.Equal(HizBounds.CrossesEye, HizOcclusion.ScreenBounds(viewProj, eye - Vector3.One, eye + Vector3.One, Width, Height, out _, out _));
 
             // Off to the side, reaching from in front of the eye to behind it.
             var center = eye + side * 5f;
             var a = center + dir * 3f;
             var b = center - dir * 3f;
-            Assert.False(HizOcclusion.TryScreenBounds(viewProj, Vector3.Min(a, b) - new Vector3(0.5f), Vector3.Max(a, b) + new Vector3(0.5f),
-                Width, Height, out _, out _));
+            Assert.Equal(HizBounds.CrossesEye, HizOcclusion.ScreenBounds(viewProj, Vector3.Min(a, b) - new Vector3(0.5f),
+                Vector3.Max(a, b) + new Vector3(0.5f), Width, Height, out _, out _));
 
             // Wholly in front of the eye and on screen: bounded.
             var front = eye + dir * 30f;
-            Assert.True(HizOcclusion.TryScreenBounds(viewProj, front - Vector3.One, front + Vector3.One, Width, Height, out _, out _));
+            Assert.Equal(HizBounds.OnFrame, HizOcclusion.ScreenBounds(viewProj, front - Vector3.One, front + Vector3.One, Width, Height, out _, out _));
         }
     }
 
@@ -209,17 +209,106 @@ public sealed class HizOcclusionTests
         var pyramid = new HizPyramid();
         pyramid.Build(depth, w, h);
 
-        bool Occluded(Vector3 boxMin, Vector3 boxMax)
+        foreach (var n in new[] { 1, PostProcessConfig.ChunkOcclusionSubBoxes })
         {
-            HizOcclusion.GrowAabb(boxMin, boxMax, out var min, out var max);
-            return HizOcclusion.TryScreenBounds(viewProj, min, max, w, h, out var rect, out var near)
-                   && HizOcclusion.IsOccluded(near, pyramid.MaxOver(rect));
+            bool Occluded(Vector3 boxMin, Vector3 boxMax)
+            {
+                HizOcclusion.GrowAabb(boxMin, boxMax, out var min, out var max);
+                return HizOcclusion.IsBoxOccluded(pyramid, viewProj, min, max, w, h, n);
+            }
+
+            Assert.True(Occluded(new Vector3(-1f, -1f, -41f), new Vector3(1f, 1f, -39f)), "a box wholly behind the wall");
+            Assert.False(Occluded(new Vector3(-1f, -1f, -11f), new Vector3(1f, 1f, -9f)), "a box in front of the wall");
+            Assert.False(Occluded(new Vector3(-1f, -1f, -25f), new Vector3(1f, 1f, -15f)), "a box straddling the wall");
+            Assert.False(Occluded(new Vector3(20f, -1f, -41f), new Vector3(26f, 1f, -39f)), "a box reaching past the wall's edge");
+        }
+    }
+
+    [Fact]
+    public void SubBoxesTileTheWholeBox()
+    {
+        var rng = new Random(53);
+        for (var trial = 0; trial < 200; trial++)
+        {
+            var min = new Vector3(Range(rng, -3000f, 3000f), Range(rng, -100f, 300f), Range(rng, -3000f, 3000f));
+            var max = min + new Vector3(Range(rng, 0.1f, 40f), Range(rng, 0.1f, 40f), Range(rng, 0.1f, 40f));
+            var n = rng.Next(1, 9);
+            var boxes = new List<(Vector3 A, Vector3 B)>();
+            for (var sx = 0; sx < n; sx++)
+            for (var sy = 0; sy < n; sy++)
+            for (var sz = 0; sz < n; sz++)
+            {
+                HizOcclusion.SubBox(min, max, n, sx, sy, sz, out var a, out var b);
+                Assert.True(Vector3.Min(a, min) == min && Vector3.Max(b, max) == max, "a sub-box reaches out of the box");
+                boxes.Add((a, b));
+            }
+
+            // Points on the box's faces and corners as well as inside it
+            for (var s = 0; s < 100; s++)
+            {
+                var p = new Vector3(Pick(min.X, max.X), Pick(min.Y, max.Y), Pick(min.Z, max.Z));
+                Assert.Contains(boxes, b => Vector3.Min(p, b.A) == b.A && Vector3.Max(p, b.B) == b.B);
+            }
         }
 
-        Assert.True(Occluded(new Vector3(-1f, -1f, -41f), new Vector3(1f, 1f, -39f)), "a box wholly behind the wall");
-        Assert.False(Occluded(new Vector3(-1f, -1f, -11f), new Vector3(1f, 1f, -9f)), "a box in front of the wall");
-        Assert.False(Occluded(new Vector3(-1f, -1f, -25f), new Vector3(1f, 1f, -15f)), "a box straddling the wall");
-        Assert.False(Occluded(new Vector3(20f, -1f, -41f), new Vector3(26f, 1f, -39f)), "a box reaching past the wall's edge");
+        float Pick(float lo, float hi) => rng.Next(4) switch { 0 => lo, 1 => hi, _ => Range(rng, lo, hi) };
+    }
+
+    [Fact]
+    public void AnOccludedBoxHasNoPointInFrontOfTheDepthAndSubBoxesNeverDrawMore()
+    {
+        var rng = new Random(61);
+        var pyramid = new HizPyramid();
+        var occludedWhole = 0;
+        var occludedSplit = 0;
+        for (var pose = 0; pose < Poses.Length; pose++)
+        {
+            var viewProj = PoseViewProj(pose, out var eye, out var dir);
+            var side = Side(dir);
+            var up = Vector3.Cross(side, dir);
+
+            // A frame of blocky occluders: 16-pixel tiles at random distances, some left at the cleared far depth
+            var depth = new float[Width * Height];
+            var tiles = new float[(Width / 16 + 1) * (Height / 16 + 1)];
+            for (var t = 0; t < tiles.Length; t++)
+            {
+                var c = Vector4.Transform(new Vector4(eye + dir * Range(rng, 4f, 120f), 1f), viewProj);
+                tiles[t] = rng.Next(5) == 0 ? 1f : 0.5f * c.Z / c.W + 0.5f;
+            }
+
+            for (var y = 0; y < Height; y++)
+            for (var x = 0; x < Width; x++)
+                depth[y * Width + x] = tiles[y / 16 * (Width / 16 + 1) + x / 16];
+            pyramid.Build(depth, Width, Height);
+
+            for (var b = 0; b < 400; b++)
+            {
+                var center = eye + dir * Range(rng, 2f, 300f) + side * Range(rng, -150f, 150f) + up * Range(rng, -100f, 100f);
+                var half = new Vector3(Range(rng, 0.5f, 10f), Range(rng, 0.5f, 10f), Range(rng, 0.5f, 10f));
+                var whole = HizOcclusion.IsBoxOccluded(pyramid, viewProj, center - half, center + half, Width, Height, 1);
+                var split = HizOcclusion.IsBoxOccluded(pyramid, viewProj, center - half, center + half, Width, Height,
+                    PostProcessConfig.ChunkOcclusionSubBoxes);
+                Assert.True(split || !whole, "the sub-boxes drew a box the whole-box test culls");
+                if (whole) occludedWhole++;
+                if (!split) continue;
+                occludedSplit++;
+
+                for (var s = 0; s < 200; s++)
+                {
+                    var p = center + new Vector3(Range(rng, -half.X, half.X), Range(rng, -half.Y, half.Y), Range(rng, -half.Z, half.Z));
+                    var c = Vector4.Transform(new Vector4(p, 1f), viewProj);
+                    Assert.True(c.W > 0f);
+                    var sx = (c.X / c.W * 0.5f + 0.5f) * Width;
+                    var sy = (c.Y / c.W * 0.5f + 0.5f) * Height;
+                    if (sx < 0f || sy < 0f || sx >= Width || sy >= Height) continue;
+                    var stored = depth[(int)sy * Width + (int)sx];
+                    Assert.True(0.5f * c.Z / c.W + 0.5f > stored, $"pose {pose}: a point of a culled box is not behind the depth");
+                }
+            }
+        }
+
+        // The split must find boxes the whole-box test misses, or it buys nothing
+        Assert.True(occludedSplit > occludedWhole, $"split culled {occludedSplit}, whole {occludedWhole}");
     }
 
     [Fact]

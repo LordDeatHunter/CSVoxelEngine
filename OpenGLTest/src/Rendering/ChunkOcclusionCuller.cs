@@ -81,6 +81,7 @@ internal sealed class ChunkOcclusionCuller : IDisposable
         _cull.SetUniform("uMinClipW", HizOcclusion.MinClipW);
         _cull.SetUniform("uScreenClamp", HizOcclusion.ScreenClampPixels);
         _cull.SetUniform("uSafety", HizOcclusion.SafetyTexels);
+        _cull.SetUniform("uSubBoxes", PostProcessConfig.ChunkOcclusionSubBoxes);
         _locFirst = _cull.GetUniformLocation("uFirst");
         _locCount = _cull.GetUniformLocation("uCount");
         _locViewProj = _cull.GetUniformLocation("uViewProj");

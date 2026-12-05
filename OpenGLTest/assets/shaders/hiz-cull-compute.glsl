@@ -1,11 +1,12 @@
 #version 460 core
 // The occlusion cull of the opaque chunk pass (ChunkOcclusionCuller): for every not yet culled
-// command of a range, projects the chunk's box (grown by the reach of its drawn vertices) with the
-// very matrix the chunk vertex stage draws with, and zeroes the command's InstanceCount in place
-// when the box's nearest window depth lies strictly behind the max-depth pyramid over its
-// outward-rounded screen rect. Nothing else is written, so the draw order is untouched.
-// C# twin: HizOcclusion.TryScreenBounds / IsOccluded and HizPyramid.LevelFor / MaxOver; keep them
-// in step (shader-sync).
+// command of a range, cuts the chunk's box (grown by the reach of its drawn vertices) into
+// uSubBoxes^3 sub-boxes, projects each with the very matrix the chunk vertex stage draws with, and
+// zeroes the command's InstanceCount in place when every sub-box is wholly off the frame or its
+// nearest window depth lies strictly behind the max-depth pyramid over its outward-rounded screen
+// rect. Nothing else is written, so the draw order is untouched.
+// C# twin: HizOcclusion.ScreenBounds / SubBox / IsOccluded / IsBoxOccluded and HizPyramid.LevelFor /
+// MaxOver; keep them in step (shader-sync).
 layout(local_size_x = 64) in;
 
 struct ChunkDraw { vec4 originAndAlpha; };
@@ -25,17 +26,10 @@ uniform float uMinClipW;
 uniform float uScreenClamp;
 uniform int uSafety;
 uniform sampler2D uHiz;
+uniform int uSubBoxes;
 
-void main() {
-    int i = int(gl_GlobalInvocationID.x);
-    if (i >= uCount) return;
-    int idx = uFirst + i;
-    if (cmds[idx * 5 + 1] == 0u) return;
-
-    vec3 origin = draws[idx].originAndAlpha.xyz;
-    vec3 mn = origin - vec3(uReach);
-    vec3 mx = origin + vec3(uChunkSize + uReach);
-
+// Whether the box mn..mx draws no fragment that could pass LEQUAL against the pyramid.
+bool Hidden(vec3 mn, vec3 mx) {
     vec2 lo = vec2(3.0e38);
     vec2 hi = vec2(-3.0e38);
     float near = 3.0e38;
@@ -43,7 +37,7 @@ void main() {
         vec3 p = vec3((k & 1) != 0 ? mx.x : mn.x, (k & 2) != 0 ? mx.y : mn.y, (k & 4) != 0 ? mx.z : mn.z);
         vec4 c = uViewProj * vec4(p, 1.0);
         // A corner at or behind the eye plane: the box must be drawn.
-        if (!(c.w > uMinClipW)) return;
+        if (!(c.w > uMinClipW)) return false;
         vec2 s = clamp((c.xy / c.w * 0.5 + 0.5) * vec2(uViewport), vec2(-uScreenClamp), vec2(uScreenClamp));
         lo = min(lo, s);
         hi = max(hi, s);
@@ -52,7 +46,8 @@ void main() {
 
     ivec2 r0 = ivec2(floor(lo)) - uSafety;
     ivec2 r1 = ivec2(floor(hi)) + uSafety;
-    if (r1.x < 0 || r1.y < 0 || r0.x > uViewport.x - 1 || r0.y > uViewport.y - 1) return;
+    // Wholly off the frame: it rasterizes nothing.
+    if (r1.x < 0 || r1.y < 0 || r0.x > uViewport.x - 1 || r0.y > uViewport.y - 1) return true;
     r0 = max(r0, ivec2(0));
     r1 = min(r1, uViewport - 1);
 
@@ -69,5 +64,29 @@ void main() {
                   max(texelFetch(uHiz, ivec2(t0.x, t1.y), level).r, texelFetch(uHiz, t1, level).r));
 
     // Strictly behind, past the margin: a tie is never culled.
-    if (near > m + uDepthMargin) cmds[idx * 5 + 1] = 0u;
+    return near > m + uDepthMargin;
+}
+
+void main() {
+    int i = int(gl_GlobalInvocationID.x);
+    if (i >= uCount) return;
+    int idx = uFirst + i;
+    if (cmds[idx * 5 + 1] == 0u) return;
+
+    vec3 origin = draws[idx].originAndAlpha.xyz;
+    vec3 mn = origin - vec3(uReach);
+    vec3 mx = origin + vec3(uChunkSize + uReach);
+    // Every fragment comes from a point of the box, so from some sub-box: the last one on an axis
+    // ends at mx exactly, so they tile it.
+    int n = uSubBoxes;
+    vec3 cell = (mx - mn) / float(n);
+    for (int sx = 0; sx < n; sx++)
+    for (int sy = 0; sy < n; sy++)
+    for (int sz = 0; sz < n; sz++) {
+        ivec3 s = ivec3(sx, sy, sz);
+        vec3 a = mn + cell * vec3(s);
+        vec3 b = mix(mn + cell * vec3(s + 1), mx, vec3(equal(s + 1, ivec3(n))));
+        if (!Hidden(a, b)) return;
+    }
+    cmds[idx * 5 + 1] = 0u;
 }
