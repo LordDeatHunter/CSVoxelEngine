@@ -477,7 +477,7 @@ chunk half behind a ridge is culled when its other half is off screen or behind 
 is reordered and a culled chunk has no fragment that could pass `LEQUAL`, fading or not, so the frame
 is pixel-identical (a temporary occlusion-query and bit-diff check found 0 differences across the
 scenarios, see PERF_TODO F9; for the sub-boxes, every culled command redrawn against the final depth under a
-samples-passed query passed 0 samples in ~230 checks, PERF.md F45). Barriers: image access plus texture fetch after every pyramid level, the
+samples-passed query passed 0 samples in ~230 checks, PERF.md F51). Barriers: image access plus texture fetch after every pyramid level, the
 last included, and `COMMAND` after the cull. Bindings: SSBO 0 ChunkInfo, 1 tile materials, 2 the
 indirect ring (rebound every call, since a ring grow renames it); texture units
 `RenderManager.HizDepthUnit` (10, unbound again before the next segment draws into that depth) and
