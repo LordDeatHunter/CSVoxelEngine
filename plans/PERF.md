@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-05 (F30 landed: sparse geometry pools); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-05 (F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -175,14 +175,6 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
     or radius as a further Shadow Quality step (a visible change, so behind the option). **Verify**: in-process A/B on
     `shadowNear` GPU and indices per frame, plus `visual-examples/far-shadow.json` for pixels. **Invariant**: identical
     shadows at High.
-
-- [ ] **`F31` Inflated GC pauses while streaming** - P2, M. **Measured** (2026-12-04, T1000 Max-Q, `dotnet-trace
-  --profile gc-collect`, 124 s surface run): gen0 pauses averaged 32 ms, 9.8 s in all, far more than a gen0 of this heap
-  costs. Suspect: the suspension waits for the `Lowest`-priority far scanner and the `BelowNormal` workers to reach a safe
-  point on a loaded CPU. Capture `--profile gc-verbose` and split SuspendEE from the GC itself before changing a
-  priority; the allocation side is cut (see "Mesh lists by size class" under Landed results). **Files**:
-  `Lod/Cells/LodFarScanner.cs`, `Chunks/Streaming/ChunkGenerationWorker.cs`. **Verify**: the `gc` row and the trace's
-  pause times. **Invariant**: worldgen output unchanged.
 
 - [ ] **`F32` Chunk uploads in the driver** - P3, M. **Measured** (2026-12-04, T1000 Max-Q, sampled, surface run): on the
   main thread `ChunkDrawBatch.BeginFrame`'s fence wait is 37% (GPU-bound) and `ChunkGeometryPool.Upload`
@@ -857,6 +849,18 @@ and steps the far key light by under half a texel between renders).
 
 ### Ruled out (do not retry without new evidence)
 
+- Raising the worker priorities or the gen0 budget for F31's inflated GC pauses (perf-streaming, 2026-12-05). A
+  temporary in-process `EventListener` on the runtime's GC events (timed by each event's own `TimeStamp`: EventPipe
+  hands them over in batches, so the dispatch time is meaningless) split the pause on `perf-explore-surface` (T1000
+  Max-Q laptop, 12 threads, Release): with other sessions' builds and tests on the CPU, thread suspension was 10-37 s
+  of a run's 12-38 s of pauses (single suspensions up to 2.6 s) against 1.0-2.5 s of collecting; on the same machine
+  without them it was 0.12-0.13 s a run (max 1-3 ms), and with the game held to 4 cores (`DOTNET_PROCESSOR_COUNT=4` and
+  the process affinity) 0.08-0.10 s. So the suspension waits on the `BelowNormal`/`Lowest` workers only when another
+  program saturates the CPU and starves them; the game alone never does. Workers at `Normal` cut a loaded run's
+  suspension 2.7 s -> 0.13 s (one pair) but would hand that program's load to the main thread too; a 64 MB gen0
+  (`DOTNET_GCgen0size`) cut collections 1000 -> 104 a run and their time 2.2 -> 1.6 s, but each one grew to 15 ms on
+  average (31-33 one-second windows held a collection over 16 ms, max 51-67 ms, against 2 by default). `gcp` on the
+  console line includes the suspension, so read it as the machine's load as much as the game's.
 - Sharing one array for a uniform light snapshot (perf-lighting, 2026-12-04): 35% of surface builds and 3.5% of
   underground ones publish a uniform `packed` snapshot (`perf-explore-*`, 58,000 and 109,000 builds), but all
   snapshots together are ~1.2 MB/s at ~290 builds/s against ~20 gen0/s, so sharing saves ~0.4 MB/s: no measurable GC.
