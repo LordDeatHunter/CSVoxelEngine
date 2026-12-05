@@ -37,6 +37,26 @@ public sealed class LodGeometryPoolTests
         Assert.True(large.Translucent > small.Translucent);
     }
 
+    [Theory]
+    [InlineData(1000, 1, 250, 4000)]
+    [InlineData(1000, 600, 250, 4000)]
+    [InlineData(3900, 50, 250, 4000)]
+    [InlineData(3900, 100, 250, 4000)]
+    public void ASparseGrowFitsTheRequestWithinTheReservation(int capacity, int units, int step, int reserve)
+    {
+        var target = ChunkGeometryPool.SparseGrowTarget(capacity, units, step, reserve);
+
+        Assert.NotNull(target);
+        Assert.True(target - capacity >= units);
+        Assert.True(target <= reserve);
+        // A small request still commits a whole step where the reservation has room, so growth stays rare
+        if (capacity + step <= reserve) Assert.True(target - capacity >= step);
+    }
+
+    [Fact]
+    public void ASparseGrowPastTheReservationFallsBackToCopying() =>
+        Assert.Null(ChunkGeometryPool.SparseGrowTarget(3900, 101, 250, 4000));
+
     [Fact]
     public void UnitsForIsTheLargerOfTheTwoCeilings()
     {

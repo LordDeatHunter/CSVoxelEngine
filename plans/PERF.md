@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-05 (F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-05 (F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -108,26 +108,6 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   **Invariant**: with the variable unset, worldgen is byte-identical (the tier-1 JIT folds a `static readonly` bool
   like a const); worldgen stays a pure function of position and seed.
 
-- [ ] **`F30` Opaque geometry pool growth hitch on a small GPU** - P1, M. **Measured** (2026-12-04, Quadro T1000 Max-Q
-  4 GB, Release, surface run): growing the opaque `ChunkGeometryPool` from 1 to 2 GB took one 6.5 s frame (`chunkApply`
-  6542 ms): a new buffer plus a GPU copy of the old one, likely paging on a card that cannot hold both. A settled surface view
-  used 0.50-0.57 of the 1 GB, so a fly or a render-distance raise reaches the doubling. Ideas: grow by a fixed step into
-  a second buffer instead of doubling one, or size the first buffer from the card's free memory
-  (`NVX_gpu_memory_info` where present) so it rarely grows. **Files**: `Rendering/Geometry/ChunkGeometryPool.cs`. **Verify**: `chunkApply`
-  worst on a fly that crosses the growth. **Invariant**: GL on the main thread; no change to what is drawn.
-
-- [ ] **`F31` Inflated GC pauses while streaming** - P2, M. **Measured** (2026-12-04, T1000 Max-Q, `dotnet-trace
-  --profile gc-collect`, 124 s surface run): gen0 pauses averaged 32 ms, 9.8 s in all, far more than a gen0 of this heap
-  costs. Suspect: the suspension waits for the `Lowest`-priority far scanner and the `BelowNormal` workers to reach a safe
-  point on a loaded CPU. Capture `--profile gc-verbose` and split SuspendEE from the GC itself before changing a
-  priority; the allocation side is cut (see "Mesh lists by size class" under Landed results). **Files**:
-  `Lod/Cells/LodFarScanner.cs`, `Chunks/Streaming/ChunkGenerationWorker.cs`. **Verify**: the `gc` row and the trace's
-  pause times. **Invariant**: worldgen output unchanged.
-
-- [ ] **`F32` Chunk uploads in the driver** - P3, M. **Measured** (2026-12-04, T1000 Max-Q, sampled, surface run): on the
-  main thread `ChunkDrawBatch.BeginFrame`'s fence wait is 37% (GPU-bound) and `ChunkGeometryPool.Upload`
-  (`NamedBufferSubData` in the driver) 15%. A staging ring moved the LOD's equivalent wait into its fences (see the F27
-  trap), so measure on a machine that is not GPU-bound before trying one for chunks.
 
 - [ ] **`F28` Is the `light.beginFrame` fence wait ever a stall?** - P3, S (measure only). The `lighting` row is
   `light.beginFrame` almost whole (flat lab trace, 2026-12-04: p50 10.1 ms of a 10.1 ms row; `light.set` 24 us p50,
@@ -252,13 +232,6 @@ justify one.
   thread pool and takes 5-7% of the mesh pool's time in the first seconds of streaming. One pump for all outputs, and
   decode after the first ring has meshed.
 
-- [ ] **`G16` Far scanner throughput** - P2, M. After "The far scanner's sky band" (Landed results) a column costs
-  23-25 ms (`LodScanCostProbe`, `DOTNET_TieredCompilation=0`, T1000 Max-Q laptop, 2026-12-04) on one `Lowest`-priority
-  thread, and in game (surface, 5 other games sharing the machine) the far rings held only 17 regions after 2 minutes.
-  Left: the rest of `ChunkTerrainFill.StampSky` for the 13 sky-band chunks of every column (320..520), and
-  `LodChunkCells.FromBlocks`. Ideas: skip a sky-band chunk whose column holds no island box (`SkyIslands.CollectIslands`
-  is cheap now), then profile again. **Files**: `Lod/Cells/LodFarScanner.cs`, `WorldGen/ChunkTerrainFill.cs`.
-  **Verify**: `LodScanCostProbe` (ms a column, cell hash unchanged). **Invariant**: the recorded cells bit-identical.
 
 ## Reference
 
@@ -621,11 +594,61 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   - **Measured** (`LodScanCostProbe`, `DOTNET_TieredCompilation=0`, T1000 Max-Q laptop, 3 interleaved pairs against
     21e6deea): 43.3/47.9/47.8 -> 25.2/25.1/23.3 ms a column (-47%), cell hash 9809EDD2AC947116 in every run (exact).
 
+- **Chunk and LOD uploads in 64 KB pieces (F32, 2026-12-05)**. `ChunkGeometryPool.Upload` writes a mesh in
+  `glNamedBufferSubData` calls of at most `UploadPieceBytes` (64 KB), the same bytes at the same offsets.
+  - **Measured** (Quadro T1000 Max-Q, driver 597.06, Release, `perf-explore-surface` at `high`, no other game or test
+    running; temporary counters around the writes): one call per buffer wrote the opaque pool at 0.38-0.44 GB/s
+    (226-258 us a call, ~100 KB each; 14.0-15.7 s of a run's main thread) and the LOD pool at 0.17 GB/s (375 KB
+    each, 6.8 s), while the translucent pool's ~16 KB writes ran at 6 GB/s; at `low` the opaque writes ran at
+    1.75 GB/s, so the driver was waiting on the GPU for the big ones. Plain storage was as slow (0.35 GB/s), so not
+    F30's sparse buffers. In 64 KB pieces: opaque 7.19 GB/s (0.87 s a run), LOD 7.12 GB/s (0.16 s). The profiler
+    rows, 2 runs against 2 (interleaved with the counters' runs): `chunkApply` avg 4.18 / 5.30 -> 0.25 / 0.29 ms, worst
+    122 / 156 -> 5.9 ms; `lod` avg 2.05 -> 0.46 / 0.48 ms, worst 55 -> 7 ms. The mean frame barely moved
+    (22.2 / 23.2 -> 20.2 / 23.2 ms): the T1000 is GPU-bound and the `lighting` fence wait grew by what the uploads
+    gave back, so the win is the main thread's, for a CPU-bound machine and for the streaming hitches. Exact: the
+    `worldgen` lab view differs from the build before only in sway, mobs and the overlay's numbers.
+  - **Trap**: unlike F27's staging ring, which only moved the LOD's wait into its fences, this takes the wait away;
+    the threshold is this driver's (64 KB and 16 KB writes were both fast), so re-measure on another vendor before
+    raising it.
+
+- **Sparse geometry pools grow in place (F30, 2026-12-05)**. Where the driver has `GL_ARB_sparse_buffer` (the T1000
+  has it) each `ChunkGeometryPool` reserves 4x its starting size of address space and commits pages as it fills, a
+  quarter of the start per grow (256 MB of opaque vertices on a 4 GB card): no second buffer, no `CopyBufferSubData`, no
+  VAO rebind. Without the extension, or past the reservation, it still doubles by copying.
+  - **Measured** (Quadro T1000 Max-Q 4 GB, driver 597.06, Release, `perf-explore-surface` at `high`; other sessions'
+    builds and tests running, so only second-scale frames are read): the copy doubling 1 -> 2 GB, which the sprint leg
+    reached on its own in 4 of 10 copy-mode runs, cost one frame of `chunkApply` 7558 / 4078 / 1315 / 684 ms; forced
+    at 25 s in 3 runs it cost 2443 / 2289 ms of `chunkApply`, and in the third a 6.7 s frame (1786 ms `chunkApply` plus
+    4721 ms of the next fence wait in `lighting`, the F30 report's 6.5 s). A sparse step forced at the same point
+    (2 runs, interleaved): worst `chunkApply` 116 / 470 ms (the commit plus a `glFinish`, timed alone: 115 / 179 ms), no
+    later spike. Committing a whole 1 GB at once (2 runs) cost 354 / 475 ms, and once a 2 s GPU wait two seconds later,
+    which is why the step is a quarter. Drawing from the sparse buffers costs nothing measurable: the `worldgen` lab
+    settled row, 2026-12-05, `worldPass` GPU 12.21 / 11.54 ms sparse against 12.28 / 11.68 / 11.45 / 11.36 copy (two
+    other sparse rounds overlapped another session's game and read 18-28 ms; the process watch caught one).
+  - **Trap**: a forced test must ask for the mode's real grow (`Grow(1)`): forcing a doubling-sized commit measures a
+    1 GB commit nobody makes.
+
+- **Sky island column shapes kept per chunk column (G16, 2026-12-05)**. Split with temporary counters
+  (`LodScanCostProbe`, `DOTNET_TieredCompilation=0`, T1000 Max-Q laptop, quiet machine), a scanned column was 69% its
+  ground band (worldgen fills: the cave carving and stamps of G19/G20) and 30% its 13 sky-band chunks, 92% of which
+  come back all air; fills were 93% of the column, `LodChunkCells.FromBlocks` 3%. A warm sky chunk was 76% the island
+  stamp, and the islands it collects are mostly landmasses (936 of 1430) that it asked for 256 column shapes in every
+  chunk, reached or not. The stamp now keeps them per thread for the last chunk column (`SkyColumnShapes`); culling
+  ordinary islands by their `Floor`/`Ceiling` first was tried and measured nothing (their outline test is cheap).
+  - **Measured** (3 interleaved pairs, same build, memo switched by a temporary variable): a warm sky chunk 88-94 ->
+    47 us (island stamp 126-134 -> 48-49 ms over 1872 chunks); the scanner's sky band 466-476 -> 392-403 ms over 144
+    columns (-16%), about 0.5 ms of a 10.7 ms column; cell hash 9809EDD2AC947116 in every run (exact).
+  - **Left**: the ground band (see G19, G20) and `RuinPlacement.StampSky` (now 37% of a warm sky chunk). The column
+    cost on this date read 10.6-11.1 ms, not 23-25 (the worldgen wave's gains since, or a quieter machine).
+
 - **The chunk dirty set off the workers' locks (2026-12-04)**. `ChunkMeshScheduler`'s dirty set is a main-thread
   `HashSet` fed by a lock-free inbox; the `ConcurrentDictionary` it replaces had `ProcessDirtyChunks` in
   `Monitor.Enter_Slowpath` for about half its time (sampled), behind the generation workers' marks.
-  - **Measured** (T1000 Max-Q, Release, surface run, ONE interleaved pair: the other two were stopped when the machine
-    ran short of memory): `chunkDirty` avg 3.49 -> 1.17 ms, worst 747 -> 64 ms. Re-measure before quoting it.
+  - **Measured** (T1000 Max-Q, Release, `perf-explore-surface` at `high`, 2026-12-05, 3 interleaved pairs against the
+    change reverted on 69b2cf6c, no other game running but other sessions' builds and tests were; the third "after" run
+    was stopped for low memory at 73 of ~106 profiler lines, so pair 3 compares the same 73 lines): `chunkDirty` avg
+    1.64/1.08/1.68 -> 0.96/1.07/1.42 ms (mean -22%), worst 105/36/36 -> 66/38/77 ms (no consistent change). The first
+    single pair's 3.49 -> 1.17 avg and 747 -> 64 worst did not reproduce: a small average cut on a 1-2 ms row.
 
 - **Light-neutral edits rebuild only the chunks they touch (perf-lighting, 2026-12-04)**. A player place, break or
   state change, and a bucket, queued every loaded chunk in light radius (typically 26) even when the swap could not
@@ -885,6 +908,18 @@ and steps the far key light by under half a texel between renders).
 
 ### Ruled out (do not retry without new evidence)
 
+- Raising the worker priorities or the gen0 budget for F31's inflated GC pauses (perf-streaming, 2026-12-05). A
+  temporary in-process `EventListener` on the runtime's GC events (timed by each event's own `TimeStamp`: EventPipe
+  hands them over in batches, so the dispatch time is meaningless) split the pause on `perf-explore-surface` (T1000
+  Max-Q laptop, 12 threads, Release): with other sessions' builds and tests on the CPU, thread suspension was 10-37 s
+  of a run's 12-38 s of pauses (single suspensions up to 2.6 s) against 1.0-2.5 s of collecting; on the same machine
+  without them it was 0.12-0.13 s a run (max 1-3 ms), and with the game held to 4 cores (`DOTNET_PROCESSOR_COUNT=4` and
+  the process affinity) 0.08-0.10 s. So the suspension waits on the `BelowNormal`/`Lowest` workers only when another
+  program saturates the CPU and starves them; the game alone never does. Workers at `Normal` cut a loaded run's
+  suspension 2.7 s -> 0.13 s (one pair) but would hand that program's load to the main thread too; a 64 MB gen0
+  (`DOTNET_GCgen0size`) cut collections 1000 -> 104 a run and their time 2.2 -> 1.6 s, but each one grew to 15 ms on
+  average (31-33 one-second windows held a collection over 16 ms, max 51-67 ms, against 2 by default). `gcp` on the
+  console line includes the suspension, so read it as the machine's load as much as the game's.
 - The Hi-Z occlusion cull for the water mirror (F26 item 3, perf-shadow-mesh, 2026-12-05): `ChunkOcclusionCuller`
   run a second time with a pyramid of the mirror's own depth, segmented like the camera pass. Exact (the culled and
   unculled mirror read back in the same frame: 0 differing color or depth texels), but it culls nothing: at a sea shore

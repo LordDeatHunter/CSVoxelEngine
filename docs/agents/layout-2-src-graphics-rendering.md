@@ -681,9 +681,11 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         DrawElementsIndirectCommand.cs # one glMultiDrawElementsIndirect command (GL's layout), shared by the chunk
                                #   batch and the cloud tile runs
         ChunkGeometryPool.cs   # the shared chunk vertex/index buffers (opaque, translucent, LOD):
-                               #   BufferStorage VBO+EBO+VAO, NamedBufferSubData uploads, grow by copy;
+                               #   BufferStorage VBO+EBO+VAO, NamedBufferSubData uploads in 64 KB pieces, grow by committing
+                               #   sparse pages in place (SparseBufferPages) or else by copy;
                                #   ContentVersion (moves on every upload, free and NoteDrawSetChange, a LOD
                                #   visible-run change), summed by RenderManager.FarCasterVersion for the far shadow
+        SparseBufferPages.cs   # GL_ARB_sparse_buffer, loaded by name: reserve a sparse buffer, commit its pages
         GeometryAllocator.cs   # GL-free first-fit free list with coalescing, in units of
                                #   64 vertices / 96 indices; hands out the pools' GeometrySlices;
                                #   ContentVersion moves on every successful allocate and free, never on Grow

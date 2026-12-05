@@ -344,9 +344,13 @@ paths, overlay order, no merge fragmentation, the field override, leaves keep sw
 index lists into the two `ChunkGeometryPool`s owned by `RenderManager` (opaque and translucent:
 one `BufferStorage` VBO + EBO + VAO each, allocated by `GeometryAllocator`, a first-fit free list
 with coalescing in units of 64 vertices / 96 indices — one unit covers both buffers at the same
-offset, since quads are exactly 4:6 — growing by doubling plus `CopyBufferSubData`; a GPU with at least
+offset, since quads are exactly 4:6 — growing in place where the driver has `GL_ARB_sparse_buffer`
+(`SparseBufferPages`: the buffers reserve `SparseReserveFactor` times the starting size and a grow commits the next
+`SparseGrowthDivisor`th of it, so nothing is copied and the VAO keeps its buffers; the startup line `Chunk geometry
+pools grow ...` says which), else, or past the reservation, by doubling plus `CopyBufferSubData`; a GPU with at least
 `LargePoolMinVramMb` of memory, `GpuMemory`, starts both pools at the size a long flight grows them to,
-`ChunkGeometryPool.InitialUnitsFor`, since a doubling mid-play froze the frame for 0.7-1.5 s), and keeps a
+`ChunkGeometryPool.InitialUnitsFor`, since a doubling mid-play froze the frame for 0.7-1.5 s; an upload is written in
+`UploadPieceBytes` (64 KB) pieces, because the driver waited on the GPU for bigger writes, PERF.md F32), and keeps a
 `GeometrySlice` per list (`OpaqueSlice`/`TranslucentSlice`; `HasMesh`/`HasTranslucentMesh` are
 just those being non-null). Every frame each chunk pass — shadow, reflection, opaque
 front-to-back, translucent back-to-front — frustum-culls and sorts on the CPU exactly as before,
