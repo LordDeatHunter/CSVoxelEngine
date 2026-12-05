@@ -438,7 +438,10 @@ range is the plain build, that the shadow range covers the same solid area per p
 that a far chunk's ranges leave out exactly the fins (`FringeDistanceTests` the reach rule);
 `MeshBuildCostProbe` prints the range's index share. Measured on the T1000 (PERF.md F34): near-cascade indices a frame
 at the perf-lab worldgen pose down 47% (3.9 M -> 2.0 M), and the frame identical in-process with either range within
-the re-render noise.
+the re-render noise. `ShadowPass.DrawChunkCasters` hands the
+cascades' chunks to the GPU nearest the light first (`SortTowardLight`, by the clip depth of each chunk's center): a
+depth-only map keeps each texel's nearest depth in any order, so this changes no texel, but the crowns and roofs drawn
+first let the GPU reject the leaves and ground under them before their alpha-tested fetch (PERF.md F48).
 
 **Cave cull.** Every mesh build also records the chunk's face-to-face visibility set (`ChunkVisibility.Compute`, a
 flood fill over its open, non-occluding cells: bit `a * 6 + b` when one open run touches faces a and b; all-air chunks
