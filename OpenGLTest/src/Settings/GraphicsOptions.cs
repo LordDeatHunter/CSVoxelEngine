@@ -8,6 +8,7 @@ namespace VoxelEngine.Settings;
 /// <param name="Shadows">The shadow map pass.</param>
 /// <param name="ShadowQuality">How the far shadow cascade is kept (<see cref="ShadowQualities"/>).</param>
 /// <param name="FancyLeaves">The bushy leaf look (<see cref="VoxelEngine.Chunks.Meshing.LeafStyle"/>).</param>
+/// <param name="FringeDistance">How far the fancy leaves' fringe fins draw (<see cref="VoxelEngine.Chunks.Meshing.FringeDistance"/>).</param>
 /// <param name="Godrays">The light shafts through the canopy and clouds.</param>
 /// <param name="ContactAo">The screen-space contact AO pass.</param>
 /// <param name="LeafSway">The canopy wind's strength, 0 still.</param>
@@ -21,10 +22,12 @@ namespace VoxelEngine.Settings;
 /// <param name="WaterRefraction">How far the water bends what is under it.</param>
 /// <param name="WaterCaustics">The caustic net on submerged faces.</param>
 /// <param name="WaterSunShafts">The underwater sun shafts, 0 skips the pass.</param>
+/// <param name="RenderScale">The share of the window the world renders at (<see cref="RenderScales"/>), Auto first.</param>
 public readonly record struct GraphicsOptions(
     bool Shadows,
     int ShadowQuality,
     bool FancyLeaves,
+    int FringeDistance,
     bool Godrays,
     bool ContactAo,
     float LeafSway,
@@ -37,4 +40,5 @@ public readonly record struct GraphicsOptions(
     float WaterWaves,
     float WaterRefraction,
     float WaterCaustics,
-    float WaterSunShafts);
+    float WaterSunShafts,
+    int RenderScale);

@@ -15,8 +15,8 @@ namespace VoxelEngine.Rendering.ScreenSpace;
 
 /// <summary>
 /// The full-screen passes over the HDR scene: the bloom, the tonemap resolve into the default framebuffer,
-/// the screen-space contact AO, the underwater sun shafts, the mist, the falling weather, the godrays and the sun
-/// dazzle. Owns their eight renderers (built in its constructor, which <see cref="RenderManager"/> runs from LoadResources,
+/// the render-scale upscale, the screen-space contact AO, the underwater sun shafts, the mist, the falling weather, the
+/// godrays and the sun dazzle. Owns their nine renderers (built in its constructor, which <see cref="RenderManager"/> runs from LoadResources,
 /// and freed by <see cref="Dispose"/> at the same point of RenderManager's teardown); the targets,
 /// the texture units and the frame's light are read live through the owner. Render thread only.
 /// </summary>
@@ -39,6 +39,8 @@ internal sealed class ScreenPasses : IDisposable
     // The frame's resolve pass: tonemaps the HDR scene target into the default framebuffer at
     // the end of WorldRenderer.Render, before the UI (RenderPostProcess). Built by the constructor.
     private PostProcessRenderer? _post;
+    // Below a 100% render scale, the stretch of the post pass's image over the window (RenderPostProcess).
+    private UpscaleRenderer? _upscale;
     // The bloom chain over the glow buffer (RenderBloom). Built by the constructor.
     private BloomRenderer? _bloom;
     private ContactAoRenderer? _contactAo;
@@ -56,6 +58,7 @@ internal sealed class ScreenPasses : IDisposable
         _gl = gl;
         _owner = owner;
         _post = new PostProcessRenderer(gl);
+        _upscale = new UpscaleRenderer(gl);
         _bloom = new BloomRenderer(gl);
         _contactAo = new ContactAoRenderer(gl);
         _rays = new UnderwaterRaysRenderer(gl);
@@ -82,15 +85,19 @@ internal sealed class ScreenPasses : IDisposable
     /// <summary>
     /// Resolves the HDR scene target into the default framebuffer (exposure, clamp tonemap,
     /// sRGB encode and dither in post-fragment.glsl). Runs at the end of WorldRenderer.Render; the UI then
-    /// draws on top of the result in gamma space. The scene texture is unbound from unit 0 again
+    /// draws on top of the result in gamma space. Below a 100% render scale it resolves into the render-size
+    /// image instead (<see cref="RenderTargets.UpscaleFbo"/>), which <see cref="UpscaleRenderer"/> then stretches over
+    /// the window. The scene texture is unbound from unit 0 again
     /// afterwards so next frame's render target never sits on a sampler unit.
     /// <paramref name="damageFlash"/> is the player's damage flash (<see cref="PlayerHealth.DamageFlash"/>),
     /// which drives the damage chromatic fringe.
     /// </summary>
     internal void RenderPostProcess(float damageFlash = 0f, IReadOnlyList<Shockwave>? shockwaves = null)
     {
-        if (_post == null || Targets.HdrFbo == 0) return;
-        _gl.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
+        if (_post == null || _upscale == null || Targets.HdrFbo == 0) return;
+        // Below 100% the post pass writes the render-size image the upscale then stretches over the window
+        var scaled = Targets.UpscaleFbo != 0;
+        _gl.BindFramebuffer(FramebufferTarget.Framebuffer, scaled ? Targets.UpscaleFbo : 0);
         _gl.Viewport(Targets.ViewportSize);
         Units.BindUnit(0, TextureTarget.Texture2D, Targets.HdrColorTex);
         var bent = shockwaves is { Count: > 0 };
@@ -108,8 +115,15 @@ internal sealed class ScreenPasses : IDisposable
         _post.Render(Targets.ViewportSize, new PostEffects(LightingConfig.TonemapExposure * Lighting.EyeExposure, Lighting.Grade,
             DamageFringe.Strength(damageFlash), Lighting.EyeInLava ? 0f : MathUtils.SmoothStep(Lighting.UnderwaterT),
             UnderwaterWobble.WrapTime(Lighting.TimeD), shockwaves), Lighting.SceneViewProj, Lighting.InvViewProj);
-        Units.BindUnit(0, TextureTarget.Texture2D, 0);
         if (bent) Units.BindUnit(1, TextureTarget.Texture2D, 0);
+        if (scaled)
+        {
+            _gl.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
+            _gl.Viewport(Targets.OutputSize);
+            Units.BindUnit(0, TextureTarget.Texture2D, Targets.UpscaleTex);
+            _upscale.Render(Targets.ViewportSize, Targets.OutputSize);
+        }
+        Units.BindUnit(0, TextureTarget.Texture2D, 0);
     }
 
     /// <summary>
@@ -348,6 +362,7 @@ internal sealed class ScreenPasses : IDisposable
     public void Dispose()
     {
         _post?.Dispose();
+        _upscale?.Dispose();
         _contactAo?.Dispose();
         _rays?.Dispose();
         _godrays?.Dispose();

@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Settings;
 
 namespace VoxelEngine.UI.Menus;
@@ -107,6 +108,8 @@ public static class SettingsRows
         PresetRow,
         new ButtonRow("Quality", "Recommended", "RESET", () => RecommendedGraphics.Preset.ToString(),
             RecommendedGraphics.Apply),
+        new OptionsRow("Quality", "Render Scale", RenderScales.Names,
+            () => GameSettings.RenderScale, v => GameSettings.RenderScale = v),
 
         new ToggleRow("Graphics", "Shadows",
             () => GameSettings.Shadows, v => GameSettings.Shadows = v),
@@ -114,6 +117,8 @@ public static class SettingsRows
             () => GameSettings.ShadowQuality, v => GameSettings.ShadowQuality = v),
         new ToggleRow("Graphics", "Fancy Leaves",
             () => GameSettings.FancyLeaves, v => GameSettings.FancyLeaves = v),
+        new OptionsRow("Graphics", "Leaf Fringe Distance", FringeDistance.Names,
+            () => GameSettings.FringeDistance, v => GameSettings.FringeDistance = v),
         new ToggleRow("Graphics", "Godrays",
             () => GameSettings.Godrays, v => GameSettings.Godrays = v),
         new ToggleRow("Graphics", "Screen-Space AO",

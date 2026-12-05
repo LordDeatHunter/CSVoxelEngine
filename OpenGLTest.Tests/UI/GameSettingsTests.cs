@@ -24,6 +24,7 @@ public sealed class GameSettingsTests
             GameSettings.SfxVolume = 0.31f;
             GameSettings.GuiScaleIndex = 3;
             GameSettings.ShadowQuality = ShadowQualities.Medium;
+            GameSettings.RenderScale = RenderScales.Auto;
             GameSettings.Save(path);
 
             GameSettings.ResetToDefaults();
@@ -38,6 +39,7 @@ public sealed class GameSettingsTests
             Assert.Equal(0.31f, GameSettings.SfxVolume);
             Assert.Equal(3, GameSettings.GuiScaleIndex);
             Assert.Equal(ShadowQualities.Medium, GameSettings.ShadowQuality);
+            Assert.Equal(RenderScales.Auto, GameSettings.RenderScale);
         }
         finally
         {
@@ -80,6 +82,7 @@ public sealed class GameSettingsTests
             GameSettings.ResolutionIndex = 99;
             GameSettings.GuiScaleIndex = 99;
             GameSettings.ShadowQuality = 99;
+            GameSettings.RenderScale = 99;
             GameSettings.Save(path);
 
             GameSettings.ResetToDefaults();
@@ -92,6 +95,7 @@ public sealed class GameSettingsTests
             Assert.Equal(GameSettings.GuiScales.Length, GameSettings.GuiScaleIndex);
             Assert.Equal(GameSettings.GuiScales[^1], GameSettings.RequestedGuiScale);
             Assert.Equal(ShadowQualities.High, GameSettings.ShadowQuality);
+            Assert.Equal(RenderScales.Full, GameSettings.RenderScale);
 
             GameSettings.GuiScaleIndex = -5;
             GameSettings.Save(path);

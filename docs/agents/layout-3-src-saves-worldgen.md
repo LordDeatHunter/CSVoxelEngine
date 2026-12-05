@@ -49,7 +49,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
     Settings/                  # GL-free graphics presets and the hardware's recommended one (see "Graphics presets")
       GraphicsOptions.cs       # every option a preset sets, as one comparable record
       GraphicsPreset.cs        # Low, Medium, High, Ultra
-      ShadowQualities.cs       # the Shadow Quality levels (Low: near cascade only; Medium: the far map reused longer; High)
+      RenderScales.cs          # the Render Scale levels (Auto, then 50%..100%) and the render length at a scale
+      ShadowQualities.cs       # the Shadow Quality levels (Low: near cascade only; Medium: the far map reused longer; High);
+                               #   AnisotropicCasters (below High the leaf alpha test skips the anisotropy)
       GraphicsPresets.cs       # the preset table as data; Shown (the selector's preset or Custom), Matching
       HardwareInfo.cs          # the detected machine: GL renderer and vendor, VRAM, cores, RAM (Unknown; ToString logs it)
       GpuKind.cs               # software, integrated, dedicated or unknown GPU

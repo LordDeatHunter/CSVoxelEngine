@@ -45,9 +45,16 @@ internal sealed class GpuPassTimer : IDisposable
     private long _gpuTimedFrames;
     private long _gpuQueryCalls;
 
-    internal GpuPassTimer(GL gl)
+    // Told every whole timed frame's GPU time (the sum of its pass ranges, in ms) as it is drained
+    private readonly Action<double>? _onFrameGpuMs;
+
+    /// <param name="gl">The context.</param>
+    /// <param name="onFrameGpuMs">Told the GPU time of every timed frame whose ranges all came back (the sum of its
+    /// passes, in ms), a few frames late; the Auto render scale's input.</param>
+    internal GpuPassTimer(GL gl, Action<double>? onFrameGpuMs = null)
     {
         _gl = gl;
+        _onFrameGpuMs = onFrameGpuMs;
 
         for (var s = 0; s < GpuSectionCount; s++)
         for (var r = 0; r < GpuRingSize; r++)
@@ -85,11 +92,15 @@ internal sealed class GpuPassTimer : IDisposable
         // closes, or that slot is reused with a stale pending flag forever. It also means a
         // gate-closed frame is not necessarily query-free — the queries issued on a timed frame k are
         // drained on frame k + GpuRingSize, which is itself a gate-closed frame.
+        long frameNs = 0;
+        var pending = 0;
+        var read = 0;
         for (var s = 0; s < GpuSectionCount; s++)
         for (var g = 0; g < MaxGpuSegments; g++)
         {
             if (!_gpuPassPending[s, _gpuSlot, g]) continue;
             _gpuPassPending[s, _gpuSlot, g] = false;
+            pending++;
 
             _gl.GetQueryObject(_gpuPassQueries[s, _gpuSlot, g],
                 QueryObjectParameterName.ResultAvailable, out int available);
@@ -100,7 +111,12 @@ internal sealed class GpuPassTimer : IDisposable
                 QueryObjectParameterName.Result, out long nanoseconds);
             _gpuQueryCalls++;
             FrameProfiler.ReportGpuPass((ProfileSection)s, nanoseconds);
+            frameNs += nanoseconds;
+            read++;
         }
+        // A whole timed frame, only when none of its ranges was dropped
+        if (pending > 0 && read == pending)
+            _onFrameGpuMs?.Invoke(frameNs / 1e6);
 
         Array.Clear(_gpuPassSegUsed);
     }

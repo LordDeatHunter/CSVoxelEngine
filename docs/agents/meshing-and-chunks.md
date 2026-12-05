@@ -251,7 +251,9 @@ opaque-foliage flag, so `test-fragment.glsl`'s `lodLeaves` path fills the textur
 the biome tint, or `uLodLeafColor` on an untinted species) instead of showing the hollow crown through them. The shadow
 pass still cuts the holes. A change remeshes every loaded chunk whose palette may hold a fringe leaf
 (`ChunkManager.RemeshFoliage`); a build already in flight meshes again. Client-side only: the server meshes nothing.
-`LeafStyleTests`; `visual-examples/fancy-leaves.json` (the `fancyleaves` scenario op) films a forest both ways.
+`LeafStyleTests`; `visual-examples/fancy-leaves.json` (the `fancyleaves` scenario op) films a forest both ways. With
+the fancy style on, the **Leaf Fringe Distance** option draws the fins only on chunks within its reach (see "Shadow
+caster range"); `visual-examples/fringe-distance.json` (the `fringedistance` op) films and times every level.
 
 **Biome-tinted grass and leaves.** Grass and every species' leaves (`oak_leaves`, `spruce_leaves`,
 `baobab_leaves`, `stone_pine_leaves`, all on the `foliage` palette) take their color from the
@@ -389,11 +391,28 @@ A model element with no thickness (the `cross` plant planes) is baked with its b
 (`ModelBaker.BackSide`), so a plant still shows from both sides. The shadow cascades, the mirror (whose reflection
 flips the winding) and the translucent pass (a water surface seen from below) keep both sides.
 
+**Face buckets.** The rasterizer culls a back face only after the vertex stage has run on it, so the camera and the
+mirror also leave whole face directions out before the draw. The greedy pass emits the solid caster faces (the
+*solid* part, see "Shadow caster range" below) one face direction after the other, and `ChunkMeshData.SolidFaceEnds`
+(`FaceBucketEnds`, recorded by `ShadowCasterMesh.EndSolidFace`) says where each direction's bucket ends.
+`ChunkIndexRanges.FacingRuns` turns a pass's range into at most four index runs (one command each): the buckets that
+may face the eye (`FaceBucketEnds.MayFace`: a +axis face lies one to 16 blocks past the chunk box's minimum, so it
+faces away from every eye at or below it, and a -axis face mirrors that) and everything after the solid part, which
+draws as before. The camera tests its `RenderEye` (the view matrix adds the head bob and shake, which the box test's
+one-block margin covers); the mirror tests the mirrored eye, since a face turned away from it is never the first thing
+a reflected ray meets on the closed solid surface. Exact: a left-out face drew no pixel. A chunk's draw order changes
+only by the runs it leaves out. `ShadowCasterMeshTests` locks that each bucket holds its own direction and that every
+quad a run leaves out is a solid face turned away from the eye; measured at the perf-lab worldgen pose, `worldPass`
+10.74 -> 10.28 GPU ms (PERF.md F38). The shadow cascades keep their caster range whole: the same buckets on the merged
+caster quads, left out by the sun's direction, saved under 0.1 ms there.
+
 **Shadow caster range.** The shadow cascades draw a depth-only range of each chunk's opaque slice, not its camera
 mesh (`ShadowCasterMesh`, built off the main thread by the mesh scheduler's builds, `GenerateMeshData(..., shadowCasters:
 true)`; the tests and the felled-tree cell batches keep the plain build). The opaque list is laid out
-`[solid | moved | rest | casters]`: the camera and the mirror draw `[0, Chunk.OpaqueIndexCount)`, the cascades
-`[Chunk.CasterFirstIndex, end)` (`ChunkMeshData.CasterIndexStart`/`CasterIndexCount`). *Solid* holds the visible greedy
+`[solid | moved | rest | fins | casters]` and `Chunk.IndexRanges` (`ChunkIndexRanges`, from
+`ChunkMeshData.CasterIndexStart`/`CasterIndexCount`/`FinIndexStart`/`FinIndexCount`) says which ranges each pass draws:
+the camera everything before the casters, the cascades the rest onward (`ShadowRanges`: the rest, then the fins' second
+windings and the casters, two commands a chunk when it has fins). *Solid* holds the visible greedy
 quads of every solid caster face, `BlockType.SolidCasterFaces` (`ModelBakeSteps.ResolveSolidCasterFaces`: a non-swaying,
 non-translucent greedy cube face whose tile, or a biome-tinted face's base or tinted tile, is fully opaque,
 `TextureAtlas.TileOpaque`), and *casters* the same faces merged again per face slice as one bit plane, ignoring
@@ -404,9 +423,19 @@ a cross plant's two sides; same positions, UVs, slice and sway: the depth pass c
 same depth, and the first still draws before it in the camera order), and every solid axis-aligned rectangle (fully
 opaque slice, no sway, its four corners a rectangle's: tree wood's node boxes, tubes and rim shells, snow layers) that
 `ShadowCasterMesh.CoalesceRectangles` joins with another sharing a whole edge in the same plane and face (along one axis,
-then the other), each joined group becoming one more caster quad. A chunk whose parts pass the ushort range keeps no
-caster quads and moves nothing (its shadow range is then the whole mesh). `ShadowCasterMeshTests` locks that the camera
-range is the plain build and that the shadow range covers the same solid area per plane and the same other quads;
+then the other), each joined group becoming one more caster quad. *Fins* are the leaf fringe fins (`LeafFringe`): a twin pair on a
+fringe slice (`BlockType.IsFringeLayer`) leaves the rest for this part, every pair's first winding, then every pair's
+second, in build order, so they are the camera range's tail. That is what the **Leaf Fringe Distance** option
+(`FringeDistance`, `GameSettings.FringeDistance`: 32, 64, 128 blocks or All; High 128, Ultra All) cuts: a chunk whose box
+lies farther than the reach from the camera's eye draws its camera, mirror and shadow ranges without the fins
+(`FringeDistance.ShowsFins`, read every frame, so nothing remeshes), its crowns keeping their fancy cutout faces. The
+mirror culls no faces, so it draws only the first windings (the second would redraw the same fragments). Moving the
+fins to the tail changes the camera's draw order only among a chunk's own quads, which matters only for exactly
+equal-depth fragments. A grazing view over a forest stacks fins many layers deep at mid distance: at 128 blocks the
+camera pass at such a pose fell 23.7 -> 12.0 GPU ms (PERF.md F36). A chunk whose parts pass the ushort range keeps no
+caster quads, moves nothing and has no fins part (its shadow range is then the whole mesh). `ShadowCasterMeshTests` locks that the camera
+range is the plain build, that the shadow range covers the same solid area per plane and the same other quads, and
+that a far chunk's ranges leave out exactly the fins (`FringeDistanceTests` the reach rule);
 `MeshBuildCostProbe` prints the range's index share. Measured on the T1000 (PERF.md F34): near-cascade indices a frame
 at the perf-lab worldgen pose down 47% (3.9 M -> 2.0 M), and the frame identical in-process with either range within
 the re-render noise.

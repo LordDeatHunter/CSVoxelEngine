@@ -23,7 +23,9 @@ internal static class TreeWoodEmitter
     /// so a root or trunk on the ground meets it. Tubes and plugs carry
     /// only their four walls - the neighbor emits the matching tube from its side, so the two
     /// meet flush with no cap between them - and a node face is dropped where a tube or plug of its
-    /// own full width leaves it. The geometry is exactly <see cref="TreeWoodShape.GetBoxes"/>,
+    /// own full width leaves it. A tube of the node's full width continues the node's side faces in their
+    /// planes, so those walls merge into the node face (<see cref="MergeWalls"/>): a straight limb's side is
+    /// one quad, not three. The geometry is exactly <see cref="TreeWoodShape.GetBoxes"/>,
     /// so the hitboxes cover what is drawn. UVs are cropped (<see cref="ChunkFaceTables.CropUv"/>), so bark
     /// keeps the atlas texel density at every thickness.
     /// </summary>
@@ -49,29 +51,75 @@ internal static class TreeWoodEmitter
         var plugs = TreeWoodShape.PlugMask(state, nbIds);
         var half = TreeWoodShape.HalfWidth(WoodState.Thickness(state));
         TreeWoodShape.NodeBox(half, out var nodeMin, out var nodeMax);
+        // Each direction's tube or plug half width, 0 where there is none
+        Span<float> tubeHalves = stackalloc float[6];
+        for (var dir = 0; dir < 6; dir++)
+        {
+            var connected = (mask & 1 << dir) != 0;
+            tubeHalves[dir] = connected ? TreeWoodShape.TubeHalf(state, nbStates[dir]) : (plugs & 1 << dir) != 0 ? half : 0f;
+        }
+
+        // Per tube direction, the faces whose wall a node face took over
+        Span<int> mergedWalls = stackalloc int[6];
+        mergedWalls.Clear();
         for (var face = 0; face < 6; face++)
         {
             // A tube or plug as wide as the node continues its face, so that face is its mouth
-            if ((plugs & 1 << face) != 0) continue;
-            if ((mask & 1 << face) != 0 && TreeWoodShape.TubeHalf(state, nbStates[face]) >= half) continue;
+            if (tubeHalves[face] >= half) continue;
             var tile = face == 4 ? type.Top : face == 5 ? type.Bottom : type.Side;
-            ChunkMesher.EmitBoxFace(vertices, indices, ref indexOffset, basePos, nodeMin, nodeMax, face,
+            var min = nodeMin;
+            var max = nodeMax;
+            if (tile == type.Side && lights[face].IsLinear())
+                MergeWalls(face, half, tubeHalves, mergedWalls, ref min, ref max);
+            ChunkMesher.EmitBoxFace(vertices, indices, ref indexOffset, basePos, min, max, face,
                 tile, ChunkFaceTables.ShadeLut[(face << 2) | 3], lights[face]);
         }
 
         for (var dir = 0; dir < 6; dir++)
         {
-            var connected = (mask & 1 << dir) != 0;
-            if (!connected && (plugs & 1 << dir) == 0) continue;
-            var tubeHalf = connected ? TreeWoodShape.TubeHalf(state, nbStates[dir]) : half;
+            var tubeHalf = tubeHalves[dir];
+            if (tubeHalf <= 0f) continue;
             TreeWoodShape.TubeBox(dir, half, tubeHalf, out var min, out var max);
             var opposite = TreeWoodShape.Opposite(dir);
             for (var face = 0; face < 6; face++)
             {
-                if (face == dir || face == opposite) continue;
+                if (face == dir || face == opposite || (mergedWalls[dir] & 1 << face) != 0) continue;
                 ChunkMesher.EmitBoxFace(vertices, indices, ref indexOffset, basePos, min, max, face,
                     type.Side, ChunkFaceTables.ShadeLut[(face << 2) | 3], lights[face]);
             }
+        }
+    }
+
+    /// <summary>
+    /// Stretches node face <paramref name="face"/>'s rectangle over the walls the node's full-width tubes run in its
+    /// plane, along whichever of the face's two in-plane axes has more of them (both axes would make a cross, not a
+    /// rectangle), and records each wall it took over in <paramref name="mergedWalls"/>. A full-width tube's wall lies in
+    /// the node face's plane, spans the same extent across the axis and touches it edge to edge, so the stretched quad
+    /// covers exactly the same points; its cropped UVs and the face's linear light interpolate exactly what the pieces
+    /// did.
+    /// </summary>
+    private static void MergeWalls(int face, float half, ReadOnlySpan<float> tubeHalves, Span<int> mergedWalls,
+        ref Vector3 min, ref Vector3 max)
+    {
+        var bestPair = -1;
+        var bestCount = 0;
+        for (var pair = 0; pair < 3; pair++)
+        {
+            if (pair == face >> 1) continue;
+            var count = (tubeHalves[2 * pair] == half ? 1 : 0) + (tubeHalves[2 * pair + 1] == half ? 1 : 0);
+            if (count <= bestCount) continue;
+            bestPair = pair;
+            bestCount = count;
+        }
+        if (bestPair < 0) return;
+
+        for (var dir = 2 * bestPair; dir <= 2 * bestPair + 1; dir++)
+        {
+            if (tubeHalves[dir] != half) continue;
+            TreeWoodShape.TubeBox(dir, half, half, out var tubeMin, out var tubeMax);
+            min = Vector3.Min(min, tubeMin);
+            max = Vector3.Max(max, tubeMax);
+            mergedWalls[dir] |= 1 << face;
         }
     }
 
