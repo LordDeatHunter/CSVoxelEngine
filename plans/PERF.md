@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-05 (F36 landed: Leaf Fringe Distance; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-05 (F37 landed: thin wood wall merge; F36 landed: Leaf Fringe Distance; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -408,6 +408,16 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Thin wood wall merge (F37, 2026-12-05, branch perf-mesh-weight)**. A thin tree-wood cell drew its node's four
+  sides plus four walls per tube, so a straight limb or thin trunk segment was 12 side quads where 4 coplanar ones
+  show the same pixels: a full-width tube's walls lie in the node face's plane. `TreeWoodEmitter.MergeWalls` stretches
+  the node face over them (one in-plane axis, so the result stays a rectangle) when the face's light is linear
+  (`FaceLight.IsLinear`; the cropped UVs are a function of position, so they match anyway). Exact but for the light's
+  byte rounding at the vanished inner corners. Measured with the headless composition probe (three generated sites,
+  camera indices): forest (0, 0) 2.19 -> 2.11 M (-3.5%; bark side quads 293 k -> 219 k indices), snowy taiga
+  (-900, 700) 1.12 -> 1.10 M (-2.1%), the nearly treeless (400, -300) unchanged. Too small to separate from GPU noise; it shrinks
+  the vertex and index uploads by the same share.
 
 - **Leaf Fringe Distance (F36, 2026-12-05, branch perf-mesh-weight)**. A `// TEMP-DIAG` count of the indices each chunk
   pass submits (before the Hi-Z cull) at the perf-lab worldgen pose (Quadro T1000 Max-Q, Release, `high`): camera 14.3 M
