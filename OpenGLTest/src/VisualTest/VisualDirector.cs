@@ -375,6 +375,13 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "fringedistance":
+                // The Leaf Fringe Distance setting for this run only (never saved); the chunk passes read it every frame
+                GameSettings.FringeDistance = Math.Clamp(step.Tier, 0, FringeDistance.Names.Length - 1);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} fringedistance {FringeDistance.Names[GameSettings.FringeDistance]}");
+                Advance();
+                break;
+
             case "graphics":
                 // A graphics preset (or the hardware's recommended one) for this run only, never saved
                 if (step.Action == "recommended")

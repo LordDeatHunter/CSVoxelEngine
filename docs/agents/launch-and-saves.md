@@ -46,6 +46,9 @@ the far shadow cascade, the 352-block map that shades past the near box: High re
 `FarShadowReuse` limits, Medium (the Medium preset) lets it lag the sun's turn, its age and far caster edits longer
 (`LightingConfig.FarShadowReuse*Medium`, about a fifth of the renders), and Low draws no far cascade, so shadows end
 at the near box (the Low preset turns shadows off altogether, with the quality at Low) (`FrameLighting.FarCascadeOn`; the far view-proj becomes `ShadowCascade.NeverSampled`).
+**Leaf Fringe Distance** (`FringeDistance`, below Fancy Leaves: 32, 64, 128 blocks or All; High 128, Ultra All, Medium
+and Low have no fins) is how far from the eye a chunk still draws the fancy leaves' fringe fins (see "Shadow caster
+range" in `meshing-and-chunks.md`); a settings file from before it takes its picked preset's level.
 
 PLAY / CREATE never block inside the click: the click records the
 pending work, `OnRender` presents one loading-screen frame, and the next update runs

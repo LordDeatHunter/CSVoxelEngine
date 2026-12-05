@@ -12,10 +12,12 @@ namespace VoxelEngine.Chunks.Meshing;
 /// <summary>
 /// Per-thread builder of a chunk's depth-only shadow caster mesh, filled by the greedy pass
 /// (<see cref="ChunkMesher.EmitGreedyFaces"/>) and laid out by <see cref="Compose"/> as one opaque list
-/// <c>[solid | rest | casters]</c>:
+/// <c>[solid | moved | rest | fins | casters]</c>:
 /// the visible quads of every solid caster face (<see cref="BlockType.SolidCasterFaces"/>) first, then every other
-/// opaque quad, then this builder's merged quads. The camera and mirror draw the first two parts, the shadow
-/// cascades the last two, so a caster face is drawn once in each and both are one contiguous index range.
+/// opaque quad, the leaf fringe fins (<see cref="LeafFringe"/>) last of them, then this builder's merged quads. The
+/// camera and mirror draw everything before the casters, the shadow cascades the rest onward, so a caster face is drawn
+/// once in each; a chunk past the leaf fringe distance stops its camera range before the fins
+/// (<see cref="FringeDistance"/>).
 /// A depth map sees none of what splits the visible greedy merge (texture, tint, AO, light), so the solid faces
 /// of one face slice merge as a single bit plane into far fewer quads; their alpha test passes on every texel
 /// (the tile is fully opaque), so the map is the same as the visible quads would write. The build never awaits,
@@ -114,7 +116,7 @@ internal sealed class ShadowCasterMesh
     }
 
     /// <summary>
-    /// Lays the build out as <c>[solid | moved | rest | casters]</c> in pooled lists of the right size class, every
+    /// Lays the build out as <c>[solid | moved | rest | fins | casters]</c> in pooled lists of the right size class, every
     /// part's indices rebased to its place. The rest is the build scratch pair
     /// <paramref name="restVertices"/>/<paramref name="restIndices"/>, which goes back to <paramref name="pool"/>; the
     /// moved quads are the rest's quads the shadow range does without, still drawn in build order before the rest:
@@ -122,13 +124,18 @@ internal sealed class ShadowCasterMesh
     /// <see cref="ShadowTwins"/>: the depth pass draws both windings, so the second alone writes the same depth) and
     /// the solid axis-aligned rectangles <see cref="CoalesceRectangles"/> merges into fewer caster quads (tree wood's
     /// boxes and shells, snow layers). <paramref name="casterIndexStart"/> is where the shadow range starts and
-    /// <paramref name="casterIndexCount"/> how many trailing indices only it draws. A chunk whose parts would pass the
-    /// ushort index range keeps no caster quads and moves nothing (the shadow range is then the whole mesh), and one
-    /// whose visible parts alone pass it loses the overflowing quads at the tail, as the single-list build stops
-    /// emitting into a full list.
+    /// <paramref name="casterIndexCount"/> how many trailing indices only it draws. The leaf fringe fins (twin pairs on a
+    /// fringe slice, <see cref="BlockType.IsFringeLayer"/>) leave the rest for the fins part, every pair's first quads
+    /// then every pair's second, starting at <paramref name="finIndexStart"/> and <paramref name="finIndexCount"/> long,
+    /// so the fins are one tail of the camera range a far chunk leaves off, the mirror (which draws both windings) can
+    /// stop after the first halves, and the shadow range takes the second halves just before the casters. A chunk whose
+    /// parts would pass the ushort index range keeps no caster quads and moves nothing (the shadow range is then the
+    /// whole mesh, and it has no fins part), and one whose visible parts alone pass it loses the overflowing quads at the
+    /// tail, as the single-list build stops emitting into a full list.
     /// </summary>
     internal (List<Vertex> Vertices, List<ushort> Indices) Compose(MeshBufferPool pool,
-        List<Vertex> restVertices, List<ushort> restIndices, out int casterIndexStart, out int casterIndexCount)
+        List<Vertex> restVertices, List<ushort> restIndices, out int casterIndexStart, out int casterIndexCount,
+        out int finIndexStart, out int finIndexCount)
     {
         const int maxVertices = ushort.MaxValue + 1;
         var solidCount = SolidVertices.Count;
@@ -140,7 +147,9 @@ internal sealed class ShadowCasterMesh
         // Only quads of four own vertices and six own indices can move; any other layout keeps the rest as it is
         var quads = restCount / 4;
         var moved = _moved;
+        var fins = _fins;
         moved.Clear();
+        fins.Clear();
         if (restIndexCount == quads * 6 && OwnQuads(restIdx))
         {
             if (_movedFlags.Length < quads) _movedFlags = new bool[Math.Max(quads, _movedFlags.Length * 2)];
@@ -154,11 +163,22 @@ internal sealed class ShadowCasterMesh
             }
             CoalesceRectangles(rest, restIdx, flags);
             for (var q = 0; q < quads; q++)
-                if (flags[q]) moved.Add(q);
+            {
+                if (!flags[q]) continue;
+                // A twin pair's first quad on a fringe slice: the pair is a fin (a twin is never coalesced)
+                if (q + 1 < quads && BlockType.IsFringeLayer(rest[q * 4].Layer))
+                    fins.Add(q++);
+                else
+                    moved.Add(q);
+            }
         }
 
         var withCasters = solidCount + restCount + _casterVertices.Count <= maxVertices;
-        if (!withCasters) moved.Clear();
+        if (!withCasters)
+        {
+            moved.Clear();
+            fins.Clear();
+        }
         var casterCount = withCasters ? _casterVertices.Count : 0;
         var casterIndices = withCasters ? _casterIndices.Count : 0;
 
@@ -170,7 +190,8 @@ internal sealed class ShadowCasterMesh
         // The moved quads, then every other quad of the rest, each part in build order; with nothing to move the rest
         // goes over whole, whatever its layout
         var shadowStart = indices.Count + moved.Count * 6;
-        if (moved.Count == 0)
+        finIndexCount = fins.Count * 12;
+        if (moved.Count == 0 && fins.Count == 0)
         {
             vertices.AddRange(rest);
             AddRebased(indices, restIdx, solidCount);
@@ -179,17 +200,28 @@ internal sealed class ShadowCasterMesh
         {
             foreach (var q in moved)
                 AddQuad(vertices, indices, rest, restIdx, q);
-            var next = 0;
+            int nextMoved = 0, nextFin = 0;
             for (var q = 0; q < quads; q++)
             {
-                if (next < moved.Count && moved[next] == q)
+                if (nextMoved < moved.Count && moved[nextMoved] == q)
                 {
-                    next++;
+                    nextMoved++;
+                    continue;
+                }
+                if (nextFin < fins.Count && fins[nextFin] == q)
+                {
+                    nextFin++;
+                    q++;
                     continue;
                 }
                 AddQuad(vertices, indices, rest, restIdx, q);
             }
+            foreach (var q in fins)
+                AddQuad(vertices, indices, rest, restIdx, q);
+            foreach (var q in fins)
+                AddQuad(vertices, indices, rest, restIdx, q + 1);
         }
+        finIndexStart = indices.Count - finIndexCount;
         pool.ReturnBuildScratch(restVertices, restIndices);
 
         vertices.AddRange(CollectionsMarshal.AsSpan(_casterVertices)[..casterCount]);
@@ -202,6 +234,9 @@ internal sealed class ShadowCasterMesh
 
     // The quads Compose moves out of the shadow range, ascending, and the same as one flag per rest quad
     private readonly List<int> _moved = new();
+
+    // The first quad of every leaf fringe fin's twin pair, which Compose lays out as the fins part, ascending
+    private readonly List<int> _fins = new();
     private bool[] _movedFlags = [];
 
     // One solid axis-aligned rectangle of CoalesceRectangles: its face, its plane along the face's axis, its extent

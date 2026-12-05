@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-05 (F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-05 (F36 landed: Leaf Fringe Distance; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -408,6 +408,24 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Leaf Fringe Distance (F36, 2026-12-05, branch perf-mesh-weight)**. A `// TEMP-DIAG` count of the indices each chunk
+  pass submits (before the Hi-Z cull) at the perf-lab worldgen pose (Quadro T1000 Max-Q, Release, `high`): camera 14.3 M
+  over 889 chunks, near shadow 5.5 M, far LOD 0.3-0.8 M. A headless composition probe over three generated sites put the
+  leaf fringe fins at 34% of a forest site's camera indices (unit cube faces 34%, sub-cell boxes 23%; greedy merges
+  above one cell only 2-9% of the axis-aligned indices). Meshing without fins (a temporary switch, fancy cutout leaves
+  kept) took the settled frame 26.5 -> 18.2 GPU ms in two interleaved pairs (`worldPass` 12.6 -> 7.8, `shadowNear`
+  6.7 -> 4.0, `shadowFar` -1), camera indices 14.3 -> 7.8 M: the fins were 46% of them; the whole fast style reaches 15.0.
+  The fins are now the camera range's tail (see "Shadow caster range" in `docs/agents/meshing-and-chunks.md`) and the
+  new option draws them only on chunks within 32, 64 or 128 blocks of the eye, or All; the mirror also drops each fin's
+  redundant second winding. Measured: perf-lab worldgen, `-Repeat 2`, GPU ms All 25.3, 128 23.6, 64 20.6 (one clean
+  round), 32 19.4 (camera indices 14.3 / 10.2 / 8.6 / 8.0 M); in one process (`fringe-distance.json`'s holds, a pose
+  facing a forest across 64-128 blocks, 12 s per level, two rounds, spread under 1 ms) All 56.3, 128 39.4, 64 35.8,
+  32 35.6 GPU ms (`worldPass` 23.7 / 12.0 / 10.4 / 10.5, `reflect` 15.8 / 12.8 / 12.9 / 12.9; mirror indices 6.6 ->
+  4.6 M). The fins that cost are the mid-distance ones a grazing view stacks deep, not the far, tiny ones. High now
+  stops them at 128 blocks (the crowns' horizon silhouettes a little blockier side by side), Ultra draws all, Medium and
+  Low have fast leaves. Trimming a fin quad to its tile's opaque texels was ruled out by reading the tile (35% opaque,
+  scattered over the whole square); the discard is already the fragment shader's first test.
 
 - **Swept-chunk index for the palette sweeps (F21, 2026-12-05)**. `PowerManager.Sweep`, `PipeNetworks.Pipes` and
   `MachineStructures.Update` (about six sweeps a second) walked every loaded chunk's palette; they now walk

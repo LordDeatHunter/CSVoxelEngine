@@ -153,6 +153,7 @@ OpenGLTest/
         ChunkMeshBuilder.cs    # the per-chunk mesh build: neighborhood resolve, padded and light snapshots, the light flood,
                                #   the greedy pass and the VoxelEmitter loop over the rest (behind Chunk.GenerateMeshData)
         ChunkMeshData.cs       # CPU-side mesh of one chunk (opaque + translucent lists, light snapshot, vents, flame points, visibility set)
+        ChunkIndexRanges.cs    # where a chunk's opaque list parts lie and which index ranges the camera, mirror and shadow passes draw
         ChunkVisibility.cs     # a chunk's face-to-face visibility set for the cave cull: flood fill over its open cells at mesh time
         ChunkMeshScheduler.cs  # the dirty set, the per-frame dirty scan, the thread-pool mesh runners, the completed queue and budgeted upload,
                                #   the immediate remesh paths (behind ChunkManager.Update, MarkDirty, ImmediateRemesh*)
@@ -164,10 +165,11 @@ OpenGLTest/
         FluidEmitter.cs        # a fluid cell's surface and side quads: order-independent corner heights, corner light, per-corner flow codes
         LeafStyle.cs           # the Fancy Leaves setting as the mesher reads it: fast leaves cull leaf-vs-leaf, grow no fringe, fill holes
         LeafFringe.cs          # the bushy canopy outline: the sparse quad in front of a fringe leaf block's outward faces, shared by both mesh paths
+        FringeDistance.cs      # the Leaf Fringe Distance option's levels and rule: a chunk draws its fins while its box is within reach of the eye
         GreedyKey.cs           # the greedy pass's packed face key (id 0-15, AO 16-23, submerged 24, water surface 25-31): Pack, WithSurface and the decoders
         MeshScratch.cs         # per-thread scratch buffers of a mesh build: the greedy pass, the neighborhood, the columns, the face corners
         ShadowCasterMesh.cs    # the depth-only shadow caster range: solid cube faces merged ignoring texture/AO/light, solid
-                               #   sub-cell rectangles (tree wood, snow) coalesced, two-sided twins drawn once
+                               #   sub-cell rectangles (tree wood, snow) coalesced, two-sided twins drawn once; the fins laid out as the camera range's tail
         BeamEmitter.cs         # a timber beam cell from the padded snapshot: body along its axis + a stub to each beam pointing at it
         PipeEmitter.cs         # a pipe cell from the padded snapshot: core + an arm per connection, no end caps
         PaneEmitter.cs         # a pane cell from the padded snapshot: post + arms, no face between

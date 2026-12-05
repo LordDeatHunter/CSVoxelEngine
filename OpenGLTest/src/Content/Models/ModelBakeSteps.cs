@@ -103,6 +103,7 @@ internal static class ModelBakeSteps
     /// </summary>
     internal static void ResolveFringes()
     {
+        var fringeLayers = new bool[TextureAtlas.TileNames.Count];
         foreach (var (id, definition) in ContentRegistry.BlockDefinitions)
         {
             if (definition.Fringe is not { } tile) continue;
@@ -122,7 +123,9 @@ internal static class ModelBakeSteps
             }
 
             type.HasFringe = true;
+            fringeLayers[type.FringeTile] = true;
         }
+        BlockType.FringeLayers = fringeLayers;
     }
 
     /// <summary>

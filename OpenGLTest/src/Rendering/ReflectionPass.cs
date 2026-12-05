@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using VoxelEngine.Chunks;
+using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Data;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Goblins;
@@ -297,9 +298,14 @@ internal sealed class ReflectionPass
         _owner.ChunkShader.SetUniform(_owner.LocChunkViewProj, _reflViewProj);
         _owner.ChunkDraws.BeginPass(Terrain.VisibleChunks.Count);
 
+        // Leaf fringe fins by the camera's own eye, as the camera pass draws them (FringeDistance)
+        var fringeReach = FringeDistance.BlocksOf(GameSettings.FringeDistance);
         foreach (var (chunk, _) in Terrain.VisibleChunks)
-            _owner.ChunkDraws.AddRange(chunk.OpaqueSlice!.Value, 0, chunk.OpaqueIndexCount, chunk.WorldMin,
-                MathF.Min(1f, (float)(chunk.lifetime / Chunk.MAX_LIFETIME)));
+        {
+            var fins = FringeDistance.ShowsFins(chunk.WorldMin, camera.RenderEye, fringeReach);
+            _owner.ChunkDraws.AddRange(chunk.OpaqueSlice!.Value, 0, chunk.IndexRanges.MirrorIndexCount(fins),
+                chunk.WorldMin, MathF.Min(1f, (float)(chunk.lifetime / Chunk.MAX_LIFETIME)));
+        }
 
         _owner.ChunkDraws.Draw(_owner.OpaqueChunkGeometry.Vao, _owner.ChunkShader, _owner.LocChunkDrawBase);
         // The LOD regions below ride the same program and the same ring: _owner.ChunkShader is

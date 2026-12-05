@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
 using VoxelEngine.Chunks;
+using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Lod;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering.Geometry;
+using VoxelEngine.UI;
 
 namespace VoxelEngine.Rendering;
 
@@ -132,12 +134,14 @@ internal sealed class TerrainPasses : IDisposable
 
         _owner.ChunkDraws.BeginPass(_visibleChunks.Count);
 
+        var fringeReach = FringeDistance.BlocksOf(GameSettings.FringeDistance);
         foreach (var (chunk, _) in _visibleChunks)
         {
             // Water-only chunks are in the list purely to have their lifetime advanced
             if (chunk.OpaqueSlice is not { } slice) continue;
 
-            _owner.ChunkDraws.AddRange(slice, 0, chunk.OpaqueIndexCount, chunk.WorldMin,
+            var fins = FringeDistance.ShowsFins(chunk.WorldMin, camera.RenderEye, fringeReach);
+            _owner.ChunkDraws.AddRange(slice, 0, chunk.IndexRanges.CameraIndexCount(fins), chunk.WorldMin,
                 MathF.Min(1F, (float)(chunk.lifetime / Chunk.MAX_LIFETIME)));
         }
 

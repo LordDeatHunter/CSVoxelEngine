@@ -172,13 +172,10 @@ public class Chunk : IDisposable
     /// </summary>
     public GeometrySlice? OpaqueSlice { get; private set; }
 
-    /// <summary>How many of <see cref="OpaqueSlice"/>'s indices the camera and the mirror draw, from its first; the
-    /// rest are depth-only shadow caster quads (<see cref="ChunkMeshData.CasterIndexCount"/>).</summary>
-    public int OpaqueIndexCount { get; private set; }
-
-    /// <summary>First index of <see cref="OpaqueSlice"/>'s shadow caster range, which runs to its end: what the
-    /// shadow cascades draw (<see cref="ChunkMeshData.CasterIndexStart"/>).</summary>
-    public int CasterFirstIndex { get; private set; }
+    /// <summary>Which of <see cref="OpaqueSlice"/>'s indices each chunk pass draws: the camera and the mirror from its
+    /// first up to the depth-only shadow caster quads, the shadow cascades from its caster range on, either with or
+    /// without the leaf fringe fins (<see cref="ChunkMeshData.CasterIndexStart"/>, <see cref="ChunkMeshData.FinIndexStart"/>).</summary>
+    public ChunkIndexRanges IndexRanges { get; private set; }
 
     /// <summary>
     /// Where this chunk's fluid and glass geometry lives in the render manager's translucent
@@ -749,8 +746,7 @@ public class Chunk : IDisposable
                 ?? throw new InvalidOperationException("non-empty chunk mesh without a geometry pool");
             OpaqueSlice = _opaquePool.Upload(CollectionsMarshal.AsSpan(meshData.Vertices),
                 CollectionsMarshal.AsSpan(meshData.Indices));
-            OpaqueIndexCount = meshData.Indices.Count - meshData.CasterIndexCount;
-            CasterFirstIndex = meshData.CasterIndexStart;
+            IndexRanges = ChunkIndexRanges.Of(meshData);
         }
 
         if (meshData.TranslucentVertices.Count > 0)
