@@ -515,7 +515,10 @@ reserves entire sand-sea cores and possible oasis footprints, and shares the fin
 with chunk generation. The inner face strips soil so the existing arid rock
 strata appear below the top. Ravines and canyons can still cut through the rock. Legacy
 saves keep their terrain recipe. In existing Dynamic worlds, saved chunks can meet new
-mesa terrain where their neighbors regenerate.
+mesa terrain where their neighbors regenerate. `DesertMesaTests` follows a seed 1337 mesa
+across a chunk seam: one plateau height on both sides, and a filled cap of bare rock (any
+solid, non-falling, pickaxe-mined block, so stone, sandstone and every strata band count)
+with nothing solid on it; `visual-examples/dynamic-desert-mesas.json` films them.
 
 **openness** mask (`Openness*`) flattens the hills a little and thins the trees toward none, so the
 forest alternates between rolling woodland and open grass instead of one uniform canopy
