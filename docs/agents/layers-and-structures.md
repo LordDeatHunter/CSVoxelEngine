@@ -196,7 +196,8 @@ roofless cottage; a fenced field of wet `farmland` either side of a water channe
 (the farmland's random tick grows them on once the chunk is near a player), a feral edge of wild wheat, wild barley and
 ripe and picked cotton; a two-deep well; its chest's `ruin_farmstead` table holds crops, seeds and sometimes a hoe), `collapsed_watchtower` (every wooded or grass biome: a 5x5 shell
 fallen east), `fossil_ribcage` (desert: `bone_block` ribs and skull half sunk in the sand, its chest buried under them) and
-`burial_barrow` (taiga, frozen, steppe: a grassy mound over a sunken stone chamber, entered down four steps, holding a bier,
+`burial_barrow` (taiga, frozen, steppe: a grassy mound over a sunken stone chamber, entered down four steps each roofed three
+cells over its tread so it can be walked down and up, holding a bier with a skull on the floor before it,
 cobwebs and a few `spider_egg_sac`s, which hatch only when broken or landed on: the den's proximity burst is the den's own).
 A ruin may carry its realm's `ruin_chest_<kind>` or a chest of its own (`ruin_chest_campsite`, `_farmstead`,
 `_watchtower`, `_stones`, `_fossil`, `_barrow`: the weathered chest's skin with a `loot/ruin_<place>` table nesting `ruin_surface` plus a

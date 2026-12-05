@@ -1,7 +1,8 @@
 {
   // A burial barrow (a surface ruin, RuinPlacement): a grassy mound over a sunken stone chamber, entered down four steps
-  // from the south. Inside, a slab bier with a skull on it, the chest beside it, cobwebs in the corners and a few spider
-  // egg sacs on the floor (they hatch spiderlings when broken or landed on).
+  // from the south, each roofed three cells above its tread so the way down is walkable. Inside, a slab bier with a
+  // skull on the floor before it, the chest beside it, cobwebs in the corners and a few spider egg sacs on the floor
+  // (they hatch spiderlings when broken or landed on).
   "kind": "surface",
   "weight": 2,
   "biomes": ["taiga", "frozen", "steppe"],
@@ -42,7 +43,7 @@
       "   bbbbMbb   ",
       "   b...C.b   ",
       "   bxss..b   ",
-      "   b....eM   ",
+      "   b..K.eM   ",
       "   Me....b   ",
       "   b....eb   ",
       "   bbb.bbb   ",
@@ -56,7 +57,7 @@
       "             ",
       "   bbbMbbb   ",
       "   bw...wb   ",
-      "   b..K..M   ",
+      "   b.....M   ",
       "   M.....b   ",
       "   b.....b   ",
       "   b.....b   ",
@@ -75,7 +76,7 @@
       "   b.w...b   ",
       "   b...w.b   ",
       "   bw....b   ",
-      "   bMbbbbM   ",
+      "   bMb.bbM   ",
       "     b.b     ",
       "     b.b     ",
       "     bkb     ",
@@ -91,7 +92,7 @@
       "   bbbbbbb   ",
       "   bbbbbbb   ",
       "   bbbbbbb   ",
-      "     bbb     ",
+      "     b.b     ",
       "     b.b     ",
       "     b.b     ",
       "     bkb     "
@@ -106,8 +107,8 @@
       " GdddddddddG ",
       " GdddddddddG ",
       " GGdddddddGG ",
-      "  GGdddddGG  ",
-      "   GGbbbGG   ",
+      "  GGdbbbdGG  ",
+      "   GGb.bGG   ",
       "     b.b     ",
       "     b.b     "
     ],
@@ -122,8 +123,8 @@
       "  GGdddddGG  ",
       "   GdddddG   ",
       "    GGGGG    ",
-      "      G      ",
       "     bbb     ",
+      "     b.b     ",
       "     b.b     "
     ],
     [
@@ -138,8 +139,8 @@
       "    GGGGG    ",
       "             ",
       "             ",
-      "             ",
-      "     bbb     "
+      "     bbb     ",
+      "     b.b     "
     ],
     [
       "             ",
@@ -154,7 +155,7 @@
       "             ",
       "             ",
       "             ",
-      "             "
+      "     bbb     "
     ],
     [
       "             ",
