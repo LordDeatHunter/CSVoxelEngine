@@ -104,6 +104,26 @@ public sealed class GraphicsPresetTests : IDisposable
     }
 
     [Fact]
+    public void AFileFromBeforeTheFringeDistanceTakesItFromItsPickedPreset()
+    {
+        foreach (var preset in GraphicsPresets.All)
+        {
+            GameSettings.ApplyPreset(preset);
+            GameSettings.Save(_path);
+            var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(_path))!.AsObject();
+            Assert.True(json.Remove(nameof(GraphicsOptions.FringeDistance)));
+            File.WriteAllText(_path, json.ToJsonString());
+
+            // Start from another preset's level, so the load has to set it
+            GameSettings.ApplyPreset(GraphicsPresets.All.ToArray().First(p => GraphicsPresets.Of(p).FringeDistance
+                                                                              != GraphicsPresets.Of(preset).FringeDistance));
+            Assert.True(GameSettings.Load(_path));
+            Assert.Equal(GraphicsPresets.Of(preset).FringeDistance, GameSettings.FringeDistance);
+            Assert.Equal(preset, GameSettings.ShownPreset);
+        }
+    }
+
+    [Fact]
     public void AFirstStartTakesTheRecommendedPreset()
     {
         var recommended = PresetRecommender.Recommend(WeakMachine);

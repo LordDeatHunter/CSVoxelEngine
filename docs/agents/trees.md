@@ -163,7 +163,10 @@ capless tube toward every connection at the thinner of the two widths (`TubeHalf
 capless plug toward the solid occluding non-wood block below a root cell (`TreeWoodShape.PlugMask`: the
 ground only, never the sides or top, and never a limb or trunk cell lying over a ledge), so a thin trunk or root meets the ground it rests on instead of floating the node
 clear of it, with cropped
-UVs and smooth light; a full-thickness or detached cell takes the model path and culls against a
+UVs and smooth light. A tube as wide as the node continues the node's side faces in their planes, so its walls merge
+into the node face (`TreeWoodEmitter.MergeWalls`, along the face's in-plane axis with more such tubes, and only under
+a light `FaceLight.IsLinear` says interpolates the same however the face is split): a straight limb's side is one quad
+instead of three, the same pixels (`TreeWoodMeshTests`; PERF.md F37); a full-thickness or detached cell takes the model path and culls against a
 same-id full cube. A wood block whose species sets `rim: "pixel"` (`BlockType.PixelRimById`, filled
 by `TreeSpeciesLoader.LoadTreeSpecies`) gets its outer shells beveled from their eight horizontal
 neighbors: `TreeWoodShape.RimCornerMask` carves a corner when neither of its two edge neighbors
