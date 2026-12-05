@@ -46,6 +46,10 @@ the far shadow cascade, the 352-block map that shades past the near box: High re
 `FarShadowReuse` limits, Medium (the Medium preset) lets it lag the sun's turn, its age and far caster edits longer
 (`LightingConfig.FarShadowReuse*Medium`, about a fifth of the renders), and Low draws no far cascade, so shadows end
 at the near box (the Low preset turns shadows off altogether, with the quality at Low) (`FrameLighting.FarCascadeOn`; the far view-proj becomes `ShadowCascade.NeverSampled`).
+Below High the chunk casters' leaf alpha test also samples the atlas through `ShadowPass`'s sampler without anisotropy
+(`ShadowQualities.AnisotropicCasters`): seen from the sun most faces are grazing, and the anisotropic fetch cost about a
+third of the near cascade; a grazing leaf face then reads a coarser mip of its holes, which moves the speckle inside a
+canopy's shadow but not its outline.
 
 PLAY / CREATE never block inside the click: the click records the
 pending work, `OnRender` presents one loading-screen frame, and the next update runs

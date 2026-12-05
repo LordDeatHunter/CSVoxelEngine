@@ -1244,6 +1244,7 @@ public class RenderManager : IDisposable
         _sunQuad.Dispose();
         gl.DeleteTexture(_sunTexture);
         gl.DeleteTexture(_breakProgressTexture);
+        Shadows.Dispose();
         _nearShadow.Dispose(gl);
         _farShadow.Dispose(gl);
         Reflection.DeleteReflectionTarget();

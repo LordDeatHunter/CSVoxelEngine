@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-05 (F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-05 (F43 landed: no anisotropy in the leaf shadow alpha test below High Shadow Quality; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -408,6 +408,24 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **No anisotropy in the shadow casters' leaf alpha test below High Shadow Quality (F43, 2026-12-05, branch
+  perf-gl-driver)**. The near cascade's chunk casters alpha-test the block atlas, whose sampler is 8x anisotropic
+  (`LightingConfig.AtlasAnisotropy`); seen from the sun most faces are grazing, so every leaf and fringe texel took the
+  costly anisotropic path. Below High, `ShadowPass` now binds its own sampler on unit 0 around the chunk caster draws:
+  the atlas's filtering (`NearestMipmapLinear`, `Nearest` magnification) without anisotropy. Not exact, hence behind
+  the option (`ShadowQualities.AnisotropicCasters`; the Medium preset gets it).
+  - **Measured** (Quadro T1000 Max-Q, driver 597.06, Release, 1280x720, the perf-lab worldgen pose hovering at
+    (0.5, 110, 0.5), `VOXEL_TIME` 147, High preset otherwise, GPU lock held, two interleaved rounds, median of 15
+    one-second lines each): `shadowNear` GPU 6.60/6.42 -> 4.12/4.14 ms, frame 26.43/26.24 -> 23.82/23.94 ms (-9%);
+    every other pass within 0.1 ms. The same sampler with `NearestMipmapNearest` measured the same (4.17/4.17), so the
+    mip blend costs nothing; the anisotropy is the whole cost.
+    Through the option in the final code (High against `shadowquality=1`, two rounds): `shadowNear` 6.44/6.45 ->
+    4.12/4.12 ms.
+  - **Pixels**: the near map drawn both ways in one frame and read back (12 samples): 8.6-10.8% of the ~2.8 M covered
+    texels hold a different depth (inside canopies a hole now opens or closes onto the leaf or ground behind it), but
+    only 90-490 texels (<0.02%) flip between covered and uncovered, so the outline of every shadow is unchanged and the
+    speckle inside leaf shadows moves.
 
 - **Swept-chunk index for the palette sweeps (F21, 2026-12-05)**. `PowerManager.Sweep`, `PipeNetworks.Pipes` and
   `MachineStructures.Update` (about six sweeps a second) walked every loaded chunk's palette; they now walk
@@ -907,6 +925,10 @@ and steps the far key light by under half a texel between renders).
   `ColumnFileCodec`, `ChunkNetCodec`, `LodNetCodec`).
 
 ### Ruled out (do not retry without new evidence)
+
+- Lower anisotropy for the world's atlases (perf-gl-driver, 2026-12-05): `worldPass` GPU 12.79/12.51 ms at 1x,
+  12.38/12.33 at 4x, 12.44/12.28 at 8x (same pose and method as F43), so the camera's texture filtering is not where
+  its per-pixel time goes; no Texture Filtering option. The cost was all in the shadow casters (F43).
 
 - Raising the worker priorities or the gen0 budget for F31's inflated GC pauses (perf-streaming, 2026-12-05). A
   temporary in-process `EventListener` on the runtime's GC events (timed by each event's own `TimeStamp`: EventPipe
